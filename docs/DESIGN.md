@@ -90,6 +90,33 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   When dazed or badly hurt it's a struggle, with failed attempts, wobbling, and maybe going back down. More hurt means slower and shakier.
   The player can mash or hold to push up, and the same works for AI and remote players.
 
+### Visibility at night
+- Dark and creepy, but never impossibly dark. Without a light you can still make out the ground, tree trunks, paths, props and people
+  as moonlit shapes. Lights make things clearer and warmer, not visible at all. Tune exposure, moonlight, sky ambient and a subtle
+  dark-adaptation (eyes slowly adjust over ~20 s away from bright lights). Check by eye in screenshots on a normal monitor and a phone.
+  There's a Brightness setting, with a calibration screen on first launch ("adjust until the symbol is barely visible").
+
+### Monster quality
+- Sculpted and modelled really well: scary and absolutely creepy. Moving hair and fur (wind, motion, secondary physics on long hair),
+  breathing chest, twitching ears and lips, drool, a wet glinting mouth, long fingers with claws.
+- Eyes glow **red** while its night/heat vision is on, visible to people from afar. Otherwise there's a dim natural eyeshine.
+
+### Character customization (AAA-style)
+- Body: **male / female** body types (and a blend), height, build, head shape, face shape (jaw, cheekbones, nose, brow, eyes, lips, ears),
+  skin tone, age details.
+- Hair: style, colour, length. Facial hair: style, colour. None for female bodies by default, and hidden when not applicable.
+  Eyebrows, eye colour.
+- Clothing: tops, jackets, trousers, boots, hats, glasses and masks, gloves, each with colours and patterns.
+- Kit: starting item (torch, rock, stick, nothing), with live stats.
+- Organized into clear categories (Body, Face, Hair, Clothing, Kit, Feats), each with sub-sections, a randomize button,
+  undo/reset, and the camera framing the relevant part (face close-up for Face and Hair, full body for Clothing).
+
+### Cutscenes
+- **Sunset (start of the night):** the same camera framing every time, but the landscape, sky colours, clouds and props differ every match
+  (seeded by the match), so it never looks exactly the same.
+- **Sunrise (end of the night):** a new cutscene when dawn comes. The sky warms, light rises through the trees, mist burns off,
+  and survivors (or the monster) are shown. It leads into the results screen.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
