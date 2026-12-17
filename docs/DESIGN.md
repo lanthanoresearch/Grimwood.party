@@ -29,6 +29,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - The main menu has a Share Game button: the native share panel first; if that is not available, copy the link; if that fails, a
   popup with the link and a Copy text button; if that fails, "Can't share". It stops at the first method that works.
 - Phones, held sideways above all: every screen is sized for a phone in landscape with little or no scrolling.
+- Parties: once someone joins your game they stay with you. When a night ends everyone goes back with the host to the same
+  screen (results, lobby, game setup); when the host sets up a new game the party is automatically in it. The party only ends
+  when the host leaves to the main menu (members can leave on their own at any time).
 - Leaving the app (switching apps, locking the phone, hiding the tab) mutes all sound at once and pauses: solo games truly pause,
   online games open the pause screen (the world goes on for others). Sound comes back when you return and resume.
 - Measurements are shown in feet and inches by default (height 5'10"); a Units setting switches to metric.
@@ -109,6 +112,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   still read from far away.
 - Clouds really cover the moon now and then: the sky and the whole area go very dark for a while (about 10-20 m of sight without
   a light), with cloud shadows sweeping the land, then the moon comes back. The same sky for every player in a match.
+- Mostly cloudy and dark is the normal state of a night; the moon breaking through and brightening the forest is the occasional exception.
 - Dark and creepy, but never impossibly dark. Without a light you can still make out the ground, tree trunks, paths, props and people
   as moonlit shapes. Lights make things clearer and warmer, not visible at all. Tune exposure, moonlight, sky ambient and a subtle
   dark-adaptation (eyes slowly adjust over ~20 s away from bright lights). Check by eye in screenshots on a normal monitor and a phone.
@@ -167,6 +171,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Warm bodies glow, and fresh blood glows brighter than old.
 
 ### Friends, invites and notifications
+- Friending must be effortless: "Add friend" right on players you meet (lobby list, pause player list, results screen, recent
+  players), plus friend codes and share links; requests arrive as a notification you can accept or decline in one tap.
+  Then you get notified when a friend comes online or starts playing, and when they invite you (invites join in one tap).
 - Friends: every player (with or without an account; accounts make it permanent across devices) has a short **friend code**.
   Add a friend by code or from people you just played with. You can see a friends list with presence:
   online, in menu, in a lobby (joinable), playing.
