@@ -104,6 +104,11 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   The player can mash or hold to push up, and the same works for AI and remote players.
 
 ### Visibility at night
+- Owner feedback: it is too easy to see; you can see across the whole map. Clear moonlit nights show the ground and trunks nearby
+  and silhouettes to roughly 40-70 m, then the forest dissolves into darkness. Lights (lamps, fires, torches, the monster's eyes)
+  still read from far away.
+- Clouds really cover the moon now and then: the sky and the whole area go very dark for a while (about 10-20 m of sight without
+  a light), with cloud shadows sweeping the land, then the moon comes back. The same sky for every player in a match.
 - Dark and creepy, but never impossibly dark. Without a light you can still make out the ground, tree trunks, paths, props and people
   as moonlit shapes. Lights make things clearer and warmer, not visible at all. Tune exposure, moonlight, sky ambient and a subtle
   dark-adaptation (eyes slowly adjust over ~20 s away from bright lights). Check by eye in screenshots on a normal monitor and a phone.
