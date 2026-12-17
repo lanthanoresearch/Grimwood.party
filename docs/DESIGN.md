@@ -63,6 +63,12 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   open-games list, end screen), with unit tests in `scripts/test-filter.mjs`. Keep the word list in its own file, written obfuscated (for example base64),
   so the source stays readable.
 
+### Health recovery
+- After you're hurt, health slowly comes back on its own, but only up to a floor: about **40% of max health**. It never refills to full.
+  If you're above that you don't regenerate. Recovery starts after ~8 s without new damage, and gets from near-death to the floor in about
+  2–3 minutes. Bleeding stops it until bound. It's faster when sitting by a fire. Show it subtly on the HUD (the health bar slowly
+  creeping up). Healing items or binding wounds can still take you higher if the game has them.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
