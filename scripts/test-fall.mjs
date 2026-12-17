@@ -4,7 +4,7 @@ import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const S = +arg('s', 40), LIFE = +arg('life', 100), DIR = arg('dir', 'back'), MON = arg('mon', '');
 const g = await boot({out: arg('out', '.shots-gp/fall'), role: MON ? 'm' : 'h', w: 560, h: 420});
-await g.E(`window.__NOPOST=1;G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+60,0,e.pos[2]+60];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9,e.ai.ga=0)}});0`);
+await g.E(`window.__NOPOST=${arg("post","")?0:1};G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+60,0,e.pos[2]+60];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9,e.ai.ga=0)}});0`);
 await g.logic(20);
 const who = MON ? 'G.me' : 'G.me';
 await g.E(`const e=${who};e.life=${LIFE};const f=dirOf(e.yaw),d=${DIR == 'front' ? 'f' : DIR == 'back' ? 'mul(f,-1)' : '[f[2],0,-f[0]]'};e.fallK=mul(d,2);e.vel=add(mul(d,3),[0,1,0]);e.ground=false;${MON ? 'monTrip(e,d,1.4)' : arg('j','') ? `e.vel=[0,0,0];e.ground=true;jolt(e,${arg('j','')},d)` : `blowTo(e,${S},null,'claw')`};window.__ts=[];0`);

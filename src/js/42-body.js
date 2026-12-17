@@ -160,7 +160,7 @@ function monDownStep(m, dt) {
   m.gwait -= dt; if (m.gwait > 0) return;
   const left = max(.7, (m.downT || 2.8) - m.st + .4);
   m.gp = min(1, m.gp + dt / left);
-  if (m.gp >= 1) { standUp(m); m.blood = max(m.blood, .4); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+  if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
 }
 /* it can still put a foot wrong */
 function monTrip(m, dir, s = 1) {
