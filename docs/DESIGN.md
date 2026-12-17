@@ -184,6 +184,15 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 ### App
 - Installable PWA: `manifest.webmanifest`, icons, and a service worker that caches the game for fast loads and offline single player.
 
+### Brand: one look everywhere
+- Logo: **"Grimwood"** in bone white `#ece5d6` and **"Party"** in ember orange `#e8692b`, in the game's own title typeface (`GW` in fonts.css).
+  Both have a dark outline (about 0.04em, near-black `#0d0907`) and a soft drop shadow, with a faint moonlit highlight on the top edge
+  and subtle weathering. The app icon is the same treatment as a monogram: G in bone white, W in ember orange,
+  over the moonlit dead forest with the creature's eyes (`scripts/make-icons.mjs`).
+- The title on the loading screen, main menu, pause and results screens uses exactly this lockup (outline and shadow included, rendered
+  with CSS `-webkit-text-stroke`/`paint-order` or an SVG/canvas logo), so the icon and the game match.
+  UI accents use the same two colours. Ember orange is for the primary action and focus; bone white is for text.
+
 ## Working rules
 - Edit `src/`, never `index.html` directly. Run `node scripts/build.mjs` to rebuild and `node scripts/smoke.mjs` to check
   (it must print `smoke ok`). Look at the screenshots it saves in `.smoke/`.

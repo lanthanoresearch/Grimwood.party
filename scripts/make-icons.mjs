@@ -57,20 +57,20 @@ for (const [name, S, mask] of sizes) {
     // then the gradient face, weathered with speckles (on its own layer so the sky stays clean).
     g.textAlign = 'left';
     const wG = g.measureText('G').width, wW = g.measureText('W').width, gap = -.02 * fs, x0 = tx - (wG + wW + gap) / 2;
-    const L = [{ch: 'G', x: x0, face: ['#fbf4e4', '#e6dac0', '#a8977a'], rim: '#e8692b'},
-      {ch: 'W', x: x0 + wG + gap, face: ['#ffae74', '#e8692b', '#9a3a14'], rim: '#f2ead8'}];
+    // exactly the game's title colours (--ink #ece5d6 and --em #e8692b), lit gently from above
+    const L = [{ch: 'G', x: x0, face: ['#f6f0e3', '#ece5d6', '#c9bea8']},
+      {ch: 'W', x: x0 + wG + gap, face: ['#f08245', '#e8692b', '#c4521c']}];
     const ol = (small ? 3 : 13) * u, rim = (small ? 1.2 : 4.5) * u;
     const lay = document.createElement('canvas'); lay.width = lay.height = S; const k = lay.getContext('2d');
     k.font = g.font; k.textBaseline = 'alphabetic'; k.lineJoin = 'round'; k.miterLimit = 2;
     for (const l of L) { k.save(); k.shadowColor = 'rgba(0,0,0,.95)'; k.shadowBlur = 26 * u; k.shadowOffsetY = 9 * u; k.lineWidth = ol * 2; k.strokeStyle = '#050403'; k.strokeText(l.ch, l.x, ty); k.restore(); }
     for (const l of L) { k.lineWidth = ol * 2; k.strokeStyle = '#0d0907'; k.strokeText(l.ch, l.x, ty); }
-    for (const l of L) { k.lineWidth = rim * 2 + 2 * u; k.strokeStyle = l.rim; k.strokeText(l.ch, l.x, ty); }
     for (const l of L) { const fg = k.createLinearGradient(0, ty - fs * .78, 0, ty + fs * .02); fg.addColorStop(0, l.face[0]); fg.addColorStop(.5, l.face[1]); fg.addColorStop(1, l.face[2]); k.fillStyle = fg; k.fillText(l.ch, l.x, ty); }
     if (!small) {
       // weathering and a moonlit top edge, only where the letters are
       k.save(); k.globalCompositeOperation = 'source-atop';
-      for (let i = 0; i < 1100; i++) { k.fillStyle = `rgba(35,22,14,${.06 + r() * .28})`; k.beginPath(); k.arc(r() * S, (120 + r() * 300) * u, (.6 + r() * 2.4) * u, 0, 7); k.fill(); }
-      const hl = k.createLinearGradient(0, ty - fs * .8, 0, ty - fs * .45); hl.addColorStop(0, 'rgba(255,255,245,.35)'); hl.addColorStop(1, 'rgba(255,255,245,0)'); k.fillStyle = hl; k.fillRect(0, 0, S, S);
+      for (let i = 0; i < 1100; i++) { k.fillStyle = `rgba(35,22,14,${.04 + r() * .16})`; k.beginPath(); k.arc(r() * S, (120 + r() * 300) * u, (.6 + r() * 2.4) * u, 0, 7); k.fill(); }
+      const hl = k.createLinearGradient(0, ty - fs * .8, 0, ty - fs * .45); hl.addColorStop(0, 'rgba(255,255,245,.18)'); hl.addColorStop(1, 'rgba(255,255,245,0)'); k.fillStyle = hl; k.fillRect(0, 0, S, S);
       k.restore();
     }
     g.drawImage(lay, 0, 0);
