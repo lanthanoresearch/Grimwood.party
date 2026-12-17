@@ -1,0 +1,326 @@
+/* ===== Active ragdoll =====
+   Every fall, every death and every struggle to get back up runs through this. The body is a set of
+   particles (one per joint) held together by bone-length constraints, with joint limits so knees and
+   spines only bend the ways they can. On top of that sit muscles: while there is life in the body,
+   each limb is pulled toward a pose held in its parent's frame (arms in, knees up, chin tucked when
+   lying; hands out when falling), so the body is springy, never limp spaghetti. Getting up is the
+   same body chasing a sequence of poses (roll, push up, a knee under, a hand on a tree, stand)
+   laid out in a frame on the ground that the simulation decides and shares over the network.
+
+   Works in the rig's unscaled space (the monster is sculpted small and drawn at MK). */
+
+const RAGK = ['pel', 'spi', 'che', 'nec', 'hea', 'top', 'shL', 'elL', 'wrL', 'haL', 'shR', 'elR', 'wrR', 'haR', 'hiL', 'knL', 'anL', 'baL', 'hiR', 'knR', 'anR', 'baR'];
+const RAG_MASS = {pel: 3, spi: 2.4, che: 3, nec: .9, hea: 1.6, top: .5, sh: 1.3, el: .8, wr: .45, ha: .3, hi: 2, kn: 1.3, an: .6, ba: .3};
+const RAG_RAD = {pel: .11, spi: .11, che: .12, nec: .06, hea: .085, top: .075, sh: .07, el: .045, wr: .04, ha: .035, hi: .08, kn: .055, an: .045, ba: .035};
+const ragBase = k => k.replace(/[LR]$/, '');
+/* where each joint hangs from: pelvis frame (legs, spine) or chest frame (arms, head) */
+const RAG_PF = ['spi', 'che', 'hiL', 'hiR', 'knL', 'knR', 'anL', 'anR', 'baL', 'baR'], RAG_CF = ['nec', 'hea', 'top', 'shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'haL', 'haR'];
+
+/* ---------- poses ----------
+   A pose is joint positions in a local frame: x = the body's left, y = up, z = forward (for lying
+   poses, z is where the head points). Specs give the pelvis, which way the spine and the chest face,
+   a head nod, and where hands and ankles go; elbows and knees come from IK with a pole. */
+function ragPose(J, mon, s) {
+  const P = {}, sc = s.sc || 1, U = norm(s.up), X = norm(cross(U, s.fw)), F = cross(X, U);
+  const B = v => [X[0] * v[0] + U[0] * v[1] + F[0] * v[2], X[1] * v[0] + U[1] * v[1] + F[1] * v[2], X[2] * v[0] + U[2] * v[1] + F[2] * v[2]];
+  P.pel = mul(s.pel, sc);
+  for (const k of ['spi', 'che', 'nec', 'shL', 'shR', 'hiL', 'hiR']) P[k] = add(P.pel, B(sub(J[k], J.pel)));
+  const hp = s.head || 0, Uh = add(mul(U, cos(hp)), mul(F, sin(hp))), Fh = cross(X, Uh);
+  const Bh = v => [X[0] * v[0] + Uh[0] * v[1] + Fh[0] * v[2], X[1] * v[0] + Uh[1] * v[1] + Fh[1] * v[2], X[2] * v[0] + Uh[2] * v[1] + Fh[2] * v[2]];
+  P.hea = add(P.nec, Bh(sub(J.hea, J.nec)));
+  P.top = add(P.hea, mul(Uh, mon ? .26 : .2));
+  const fr = {X, U, F, sc}, la = dist(J.shL, J.elL), lb = dist(J.elL, J.wrL), lh = dist(J.wrL, J.haL), lt = dist(J.hiL, J.knL), ls = dist(J.knL, J.anL), lf = dist(J.anL, J.baL);
+  for (const [S, sg] of [['L', 1], ['R', -1]]) {
+    const a = s.arm(sg, P, fr), [el, wr] = ik(P['sh' + S], a.t, la, lb, norm(a.pole));
+    P['el' + S] = el; P['wr' + S] = wr; P['ha' + S] = madd(wr, norm(a.dir || sub(wr, el)), lh);
+    const g = s.leg(sg, P, fr), [kn, an] = ik(P['hi' + S], g.t, lt, ls, norm(g.pole));
+    P['kn' + S] = kn; P['an' + S] = an; P['ba' + S] = madd(an, norm(g.dir || F), lf);
+  }
+  return P;
+}
+const ragMirror = P => { const o = {}; for (const k in P) { const m = k.endsWith('L') ? k.slice(0, -1) + 'R' : k.endsWith('R') ? k.slice(0, -1) + 'L' : k; o[m] = [-P[k][0], P[k][1], P[k][2]] } return o };
+const vOn = (P, k, v, y) => { const q = add(P[k], v); if (y != null) q[1] = y; return q };
+const fX = (f, s) => mul(f.X, s);
+
+/* the poses, for people (mon=0) and the creature (mon=1) */
+function ragPoses(J, mon) {
+  const sc = mon ? 1.15 : J.pel[1] / .975, P = {}, pz = (s) => ragPose(J, mon, {sc, ...s});
+  /* face down, head forward, hands under the shoulders ready to push */
+  P.prone = pz({pel: [0, mon ? .17 : .12, 0], up: [0, .1, 1], fw: [0, -1, .02], head: -.45,
+    arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', add(fX(f, sg * .13 * sc), [0, 0, -.08 * sc]), .04), pole: add(fX(f, sg * .7), [0, .8, -.4])}),
+    leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', add(fX(f, sg * .05), [0, 0, -.84 * sc]), .07), pole: [0, -1, 0], dir: [0, -.7, -.7]})});
+  /* on the right side, chest toward +x, top knee drawn up (the recovery position) */
+  P.sideR = pz({pel: [0, mon ? .24 : .17, 0], up: [0, .04, 1], fw: [1, 0, 0], head: .15,
+    arm: (sg, Q, f) => sg < 0 ? {t: [.34 * sc, .04, .42 * sc], pole: [0, -.4, -.6]} : {t: [.30 * sc, .05, .16 * sc], pole: [0, .7, -.4]},
+    leg: (sg, Q, f) => sg < 0 ? {t: [.06 * sc, .07, -.82 * sc], pole: [1, 0, 0]} : {t: [.2 * sc, .1, -.5 * sc], pole: [1, .3, .2]}});
+  P.sideL = ragMirror(P.sideR);
+  /* on the back, arms at the sides, knees a little up */
+  P.supine = pz({pel: [0, mon ? .17 : .12, 0], up: [0, .08, 1], fw: [0, 1, .05], head: .25,
+    arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', add(fX(f, sg * .15 * sc), [0, 0, -.42 * sc]), .05), pole: add(fX(f, sg * .8), [0, 0, -.3])}),
+    leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', add(fX(f, sg * .05), [0, 0, -.8 * sc]), .07), pole: [0, 1, 0], dir: [0, .8, -.3]})});
+  if (mon) {
+    /* the creature gets up like an ape: chest off the ground on its long arms, then into its stance */
+    P.push = pz({pel: [0, .62, -.12], up: [0, .45, 1], fw: [0, -1, .45], head: -.6,
+      arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', [sg * .05 * sc, 0, .14 * sc], .1), pole: [0, 0, -1]}),
+      leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', [sg * .06, 0, -.62 * sc], .09), pole: [0, -1, .2], dir: [0, -.3, -1]})});
+    P.kneel = P.push;
+    P.crouch = pz({pel: [0, .86, -.05], up: [0, .62, 1], fw: [0, -1, .62], head: -.65,
+      arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', [sg * .1 * sc, 0, .3 * sc], .12), pole: [sg * .3, 0, -1]}),
+      leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', [sg * .1, 0, .05 * sc], .1), pole: [0, 0, 1]})});
+    P.stand = pz({pel: [0, .93, 0], up: [0, .62, 1], fw: [0, -1, .62], head: -.7,
+      arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', [sg * .08 * sc, 0, .34 * sc], .14), pole: [sg * .4, 0, -1]}),
+      leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', [sg * .08, 0, .04 * sc], .09), pole: [0, 0, 1]})});
+  } else {
+    /* hands and knees */
+    P.push = pz({pel: [0, .5, -.06], up: [0, .16, 1], fw: [0, -1, .16], head: -.55,
+      arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', [sg * .02, 0, .03 * sc], .04), pole: [0, 0, -1]}),
+      leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', [sg * .02, 0, -.44 * sc], .07), pole: [0, -1, .25], dir: [0, -.2, -1]})});
+    /* a knee under: left foot planted, right knee on the ground, a hand on the thigh and one on the ground */
+    P.kneel = pz({pel: [0, .55, -.06], up: [0, 1, .38], fw: [0, -.38, 1], head: -.25,
+      arm: (sg, Q, f) => sg > 0 ? {t: [.13 * sc, .52 * sc, .3 * sc], pole: [.5, 0, -1]} : {t: [-.27 * sc, .04, .28 * sc], pole: [-.5, .2, -1]},
+      leg: (sg, Q, f) => sg > 0 ? {t: [.13 * sc, .1, .38 * sc], pole: [0, 0, 1]} : {t: [-.13 * sc, .08, -.44 * sc], pole: [0, -1, .15], dir: [0, -.2, -1]}});
+    /* squatting, pushing up off the knees */
+    P.crouch = pz({pel: [0, .68, -.12], up: [0, 1, .62], fw: [0, -.62, 1], head: -.45,
+      arm: (sg, Q, f) => ({t: [sg * .14 * sc, .57 * sc, .22 * sc], pole: [sg * .6, -.2, -1]}),
+      leg: (sg, Q, f) => ({t: [sg * .14 * sc, .1, .03 * sc], pole: [sg * .15, 0, 1]})});
+    P.stand = pz({pel: [0, J.pel[1] / sc - .025, 0], up: [0, 1, .03], fw: [0, 0, 1], head: 0,
+      arm: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'shL' : 'shR', [sg * .07, -.5 * sc, .04]), pole: [sg * .2, 0, -1]}),
+      leg: (sg, Q, f) => ({t: vOn(Q, sg > 0 ? 'hiL' : 'hiR', [sg * .02, 0, .02], J.anL[1]), pole: [0, 0, 1]})});
+  }
+  /* muscle poses, used only relative to the body's own frames, so they work whatever way up it lies */
+  const up = {pel: [0, .9, 0]};
+  P.curl = pz({...up, up: [0, 1, .38], fw: [0, -.38, 1], head: .55,
+    arm: (sg, Q, f) => ({t: add(Q.hea, add(fX(f, sg * .1), add(mul(f.F, .17 * sc), [0, -.06 * sc, 0]))), pole: add(fX(f, sg * .3), [0, -1, -.4])}),
+    leg: (sg, Q, f) => ({t: add(Q['hi' + (sg > 0 ? 'L' : 'R')], [sg * .04, -.36 * sc, .3 * sc]), pole: [0, .4, 1]})});
+  P.brace = pz({...up, up: [0, 1, .1], fw: [0, -.1, 1], head: -.35,
+    arm: (sg, Q, f) => ({t: add(Q['sh' + (sg > 0 ? 'L' : 'R')], [sg * .08 * sc, -.22 * sc, .44 * sc]), pole: [sg * .5, -.4, -.7]}),
+    leg: (sg, Q, f) => ({t: add(Q['hi' + (sg > 0 ? 'L' : 'R')], [sg * .04, -.76 * sc, .14 * sc]), pole: [0, 0, 1]})});
+  P.rest = pz({...up, up: [0, 1, .12], fw: [0, -.12, 1], head: .2,
+    arm: (sg, Q, f) => ({t: add(Q['sh' + (sg > 0 ? 'L' : 'R')], [sg * .14 * sc, -.4 * sc, .16 * sc]), pole: [sg * .5, -.3, -.8]}),
+    leg: (sg, Q, f) => ({t: add(Q['hi' + (sg > 0 ? 'L' : 'R')], [sg * .07, -.8 * sc, .08 * sc]), pole: [0, 0, 1]})});
+  for (const k of ['curl', 'brace', 'rest']) P[k + 'Rel'] = ragRel(P[k]);
+  return P;
+}
+/* frames of a pose: pelvis (origin pel) and chest (origin che); x left, y up the body, z chest normal */
+function ragFrames(p) {
+  const fr = (o, upTo, l, r) => { const y = norm(sub(upTo, o)); let x = sub(l, r); x = norm(sub(x, mul(y, dot(x, y)))); return {o, x, y, z: cross(x, y)} };
+  return {P: fr(p.pel, p.spi, p.hiL, p.hiR), C: fr(p.che, p.nec, p.shL, p.shR)};
+}
+const ragLocal = (f, q) => { const d = sub(q, f.o); return [dot(d, f.x), dot(d, f.y), dot(d, f.z)] };
+const ragWorld = (f, l) => [f.o[0] + f.x[0] * l[0] + f.y[0] * l[1] + f.z[0] * l[2], f.o[1] + f.x[1] * l[0] + f.y[1] * l[1] + f.z[1] * l[2], f.o[2] + f.x[2] * l[0] + f.y[2] * l[1] + f.z[2] * l[2]];
+/* a pose as offsets in its own pelvis and chest frames */
+function ragRel(p) {
+  const F = ragFrames(p), o = {};
+  for (const k of RAG_PF) o[k] = ragLocal(F.P, p[k]);
+  for (const k of RAG_CF) o[k] = ragLocal(F.C, p[k]);
+  return o;
+}
+const RAG_POSES = new Map();
+const ragPosesOf = (J, mon) => { let q = RAG_POSES.get(J); if (!q) { q = ragPoses(J, mon); RAG_POSES.set(J, q) } return q };
+
+/* the way up from where you lie. a: which way the chest faces (0 down, PI up, +-PI/2 on a side).
+   Returns [[pose name, weight], ...]: the weights are how much of the climb each step takes */
+function getupPath(a, mon) {
+  a = wrapA(a);
+  const tail = mon ? [['push', 1], ['crouch', .8], ['stand', .5]] : [['push', 1], ['kneel', 1], ['crouch', .8], ['stand', .7]];
+  if (abs(a) < .55) return [['prone', .35], ...tail];
+  const side = a > 0 ? 'sideR' : 'sideL';
+  if (abs(a) < 2.3) return [[side, .4], ['prone', .6], ...tail];
+  return [['supine', .3], [side, .7], ['prone', .6], ...tail];
+}
+/* where in the path a progress value lands: {i, u} (step i, fraction u toward step i+1) */
+function getupAt(path, gp) {
+  const tot = path.reduce((s, q) => s + q[1], 0) - path[path.length - 1][1];
+  let x = clamp(gp) * tot;
+  for (let i = 0; i < path.length - 1; i++) { if (x <= path[i][1] || i == path.length - 2) return {i, u: clamp(x / path[i][1])}; x -= path[i][1] }
+  return {i: path.length - 2, u: 1};
+}
+/* the progress value at which step i begins */
+function getupMark(path, i) {
+  const tot = path.reduce((s, q) => s + q[1], 0) - path[path.length - 1][1];
+  let x = 0; for (let k = 0; k < i; k++) x += path[k][1];
+  return x / tot;
+}
+
+/* ---------- the body ---------- */
+Rig.prototype.ragStart = function (e) {
+  const P = this.P, J = this.J, M = this.mon; if (!P.pel) return;
+  const r = this.rag = {p: {}, o: {}, w: {}, rad: {}, c: [], t: 0, still: 0, acc: 0, hit: 0, air: 1, gs: 0};
+  const v = e.vel || [0, 0, 0], kick = e.fallK || [0, 0, 0], k = this.k || 1;
+  P.top = add(P.hea, m3v(P.Rh, [0, M ? .26 : .2, 0]));
+  for (const q of RAGK) {
+    const b = ragBase(q), h = clamp((P[q][1] - P.pel[1]) * 1.1 + 1, .3, 1.9);
+    r.p[q] = [...P[q]];
+    /* the blow lands high: the top of the body goes faster than the feet */
+    r.o[q] = madd(r.p[q], [(v[0] + kick[0] * h) / k + (random() - .5) * .25, (v[1] + kick[1]) / k, (v[2] + kick[2] * h) / k + (random() - .5) * .25], -1 / 90);
+    r.w[q] = 1 / RAG_MASS[b]; r.rad[q] = RAG_RAD[b] * (M ? 1.5 : 1);
+  }
+  const rest = (a, b) => a == 'top' || b == 'top' ? (b == 'hea' || a == 'hea' ? (M ? .26 : .2) : dist(J[a == 'top' ? b : a], add(J.hea, [0, M ? .26 : .2, 0]))) : dist(J[a], J[b]);
+  /* c: [a, b, rest, stiffness, min fraction, max fraction] */
+  const c = (a, b, s = 1, lo = 1, hi = 1) => r.c.push([a, b, rest(a, b), s, lo, hi]);
+  for (const q of ['pel spi', 'spi che', 'che nec', 'nec hea', 'hea top', 'che shL', 'che shR', 'nec shL', 'nec shR', 'shL shR', 'pel hiL', 'pel hiR', 'hiL hiR', 'spi hiL', 'spi hiR',
+    'shL elL', 'elL wrL', 'wrL haL', 'shR elR', 'elR wrR', 'wrR haR', 'hiL knL', 'knL anL', 'anL baL', 'hiR knR', 'knR anR', 'anR baR', 'knL baL', 'knR baR', 'nec top']) c(...q.split(' '));
+  /* the trunk bends but does not fold, twist round or concertina */
+  c('spi', 'shL', .6); c('spi', 'shR', .6); c('pel', 'che', .5, .9, 1.04); c('pel', 'nec', .5, .82, 1.03); c('shL', 'hiR', .35, .88, 1.08); c('shR', 'hiL', .35, .88, 1.08);
+  c('shL', 'hiL', .35, .8, 1.06); c('shR', 'hiR', .35, .8, 1.06); c('che', 'top', .6, .8, 1.02); c('shL', 'top', .4, .78, 1.1); c('shR', 'top', .4, .78, 1.1); c('spi', 'hea', .3, .8, 1.02);
+  /* limbs can fold, not invert or hyper-extend past straight */
+  c('hiL', 'anL', 1, .42, 1); c('hiR', 'anR', 1, .42, 1); c('shL', 'wrL', 1, .3, 1); c('shR', 'wrR', 1, .3, 1); c('knL', 'knR', .5, .4, 9); c('anL', 'anR', .4, .3, 9); c('elL', 'che', .3, .55, 9); c('elR', 'che', .3, .55, 9);
+  this.ragPoses = ragPosesOf(J, M);
+};
+
+/* which way the body lies: a (chest facing: 0 down, PI up, + right side down) and yaw of the head-ward axis */
+Rig.prototype.lieInfo = function () {
+  const r = this.rag; if (!r) return null;
+  const p = r.p, ax = sub(mix3(p.nec, p.hea, .5), mix3(p.pel, mix3(p.hiL, p.hiR, .5), .5));
+  const Z = norm([ax[0], 0, ax[2]]), X = [Z[2], 0, -Z[0]];
+  const Fc = ragFrames(p).C.z, a = atan2(dot(Fc, X), -Fc[1]);
+  const k = this.k || 1;
+  return {a, yaw: atan2(Z[0], Z[2]), pel: mul(p.pel, k), still: r.still};
+};
+
+/* hands, wrists and feet hold their pose a little more loosely */
+const RAG_SOFT = {haL: 1, haR: 1, wrL: 1, wrR: 1, baL: 1, baR: 1};
+
+Rig.prototype.ragStep = function (e, dt, G) {
+  const r = this.rag, M = this.mon, k = this.k || 1, h = 1 / 90, PS = this.ragPoses;
+  r.acc = min(r.acc + dt, .06); r.t += dt;
+  const grab = e.state == 'held' || e.state == 'pinned', AN = grab ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
+  const p = r.p, o = r.o, w = r.w;
+  /* ---- what the muscles want this frame ---- */
+  const hurt = M ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / 100), dz = clamp(e.daze ?? e.dz ?? 0), clk = this.clk = (this.clk || 0) + dt;
+  /* getting up: the pose to chase, laid out on the ground where the simulation says */
+  let GT = null, gw = 0;
+  if (e.state == 'down' && e.lie != null && e.go) {
+    this.gpS = this.gpS == null ? (e.gp || 0) : damp(this.gpS, e.gp || 0, e.gf > 0 ? 3 : 5, dt);
+    const path = getupPath(e.lie, M), at = getupAt(path, this.gpS), A = PS[path[at.i][0]], Bp = PS[path[at.i + 1][0]], u = smooth(0, 1, at.u);
+    const c = cos(e.gy), s = sin(e.gy), ox = e.go[0] / k, oz = e.go[1] / k;
+    /* the frame: z along e.gy, x the body's left */
+    const toW = l => [ox + l[0] * c + l[2] * s, l[1], oz - l[0] * s + l[2] * c];
+    GT = {};
+    const shake = (M ? .3 : 1) * (.012 + .05 * dz + .03 * hurt) * smooth(0, .25, this.gpS);
+    for (const q of RAGK) {
+      const l = mix3(A[q], Bp[q], u), t = toW(l), gy = G(t[0], t[2], (e.pos[1] / k) + 1) ;
+      t[1] = gy + l[1];
+      if (shake > .002 && !/^(ba|an)/.test(q)) { const ph = clk * (q.length * 3.1 + 7) + q.charCodeAt(0); t[0] += sin(ph) * shake * .5; t[1] += sin(ph * 1.3 + 1) * shake; t[2] += cos(ph * .9) * shake * .5 }
+      GT[q] = t;
+    }
+    /* a hand on a nearby trunk to steady yourself on the way up */
+    if (e.gtr && at.i >= path.length - 4) {
+      const T = [e.gtr[0] / k, 0, e.gtr[1] / k], rr = e.gtr[2] / k, side = (T[0] - ox) * c - (T[2] - oz) * s > 0 ? 'L' : 'R';
+      const sh = GT['sh' + side], d = norm([sh[0] - T[0], 0, sh[2] - T[2]]);
+      const hp = [T[0] + d[0] * (rr + .05), G(T[0], T[2], e.pos[1] / k + 1) + (M ? 1.1 : .95) * (.6 + .4 * this.gpS), T[2] + d[2] * (rr + .05)];
+      const q = smooth(.2, .45, this.gpS);
+      GT['ha' + side] = mix3(GT['ha' + side], hp, q); GT['wr' + side] = mix3(GT['wr' + side], madd(hp, d, .07), q);
+      GT['el' + side] = mix3(GT['el' + side], mix3(sh, hp, .5), q * .6);
+    }
+    /* muscles give way on a failed try: the body sags back under its own weight */
+    const fail = e.gf > 0 ? .12 : 1;
+    gw = smooth(0, .05, this.gpS) * fail * (M ? 1.15 : 1);
+  } else this.gpS = null;
+  /* the pose held in the body's own frames */
+  let REL = null, tone = 0;
+  if (live && !GT) {
+    /* falling: hands go out to meet the ground. Down: curl up, protect the head; more dazed, more slack */
+    const air = r.hit < .25 && r.t < 1.2;
+    REL = air ? PS.braceRel : PS.curlRel;
+    tone = air ? .05 : (r.t < 1.2 ? .045 : .028) * (1 - .55 * dz) * (1 - .3 * hurt);
+    if (grab) tone *= .35;
+  } else if (GT) {
+    REL = PS.curlRel; tone = .03 * (1 - gw);
+  } else if (dead) {
+    /* the tension drains out of a body over a second or two, but never to nothing */
+    REL = PS.restRel; tone = (e.how == 'bled' ? .012 : .03) * exp(-r.t * 1.6) + .0035;
+  }
+  /* held: kicking and pushing at the arms that hold them */
+  if (AN && !e.kst) {
+    const th = .45 + .75 * (e.thr || 0), C = ragFrames(p).C;
+    for (const [S, q] of [['L', 1], ['R', -1]]) {
+      const a = sin(clk * (9 + 3 * th) + q * 1.7), b = cos(clk * (7.5 + 3 * th) + q), f = .010 * th;
+      for (let i = 0; i < 3; i++) { p['an' + S][i] += f * (C.z[i] * a * .9 + C.x[i] * q * b * .3); p['kn' + S][i] += f * (C.z[i] * (.5 + .6 * a)) }
+      if (okL(e, q > 0 ? 0 : 1)) { const g = e.sk > .3 && e.hd2 ? mul(e.hd2, 1 / k) : mul(AN.che, 1 / k); for (let i = 0; i < 3; i++) p['wr' + S][i] += clamp(g[i] + (i == 1 ? .12 * b : C.x[i] * q * .16) - p['wr' + S][i], -.3, .3) * (e.sk > .3 ? .14 : .035) }
+    }
+  }
+  /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
+  const gnd = {};
+  for (const q of RAGK) gnd[q] = G(p[q][0], p[q][2], p[q][1] + .35);
+  /* random small twitches in a body that has just stopped */
+  if (dead && r.t < 2.2 && random() < .012 * (2.2 - r.t)) { const q = ['wrL', 'wrR', 'knL', 'knR', 'anL', 'haR'][floor(random() * 6)]; p[q][1] += .02 + random() * .02; p[q][0] += (random() - .5) * .03 }
+  const damp_ = GT ? lerp(.995, .955, gw) : live ? .993 : .996;
+  while (r.acc >= h) {
+    r.acc -= h;
+    /* integrate */
+    for (const q of RAGK) { const a = p[q], b = o[q]; for (let i = 0; i < 3; i++) { const v = (a[i] - b[i]) * damp_; b[i] = a[i]; a[i] += v } a[1] -= 9.8 / k * h * h }
+    /* muscles: each joint toward where the pose holds it in its parent's frame, the parent pushed back */
+    if (REL && tone > 0) {
+      const F = ragFrames(p);
+      /* a damped drive: most of the correction is positional (moves the old position too), only a little becomes speed */
+      const pull = (q, fr, org) => { const t = ragWorld(fr, REL[q]), a = p[q], b = o[q], A = p[org], Bo = o[org], wq = w[q], wo = w[org], s = tone * (RAG_SOFT[q] ? 1.6 : 2); for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s, dq = d * wq / (wq + wo), dr = d * wo / (wq + wo); a[i] += dq; b[i] += dq * .75; A[i] -= dr; Bo[i] -= dr * .75 } };
+      for (const q of RAG_PF) if (q != 'spi') pull(q, F.P, 'pel');
+      for (const q of RAG_CF) if (!AN || !/^(wr|ha|el)/.test(q)) pull(q, F.C, 'che');
+    }
+    /* getting up: the whole body chases the pose; the trunk leads, hands and feet plant */
+    if (GT && gw > 0) for (const q of RAGK) {
+      const t = GT[q], a = p[q], b = o[q], s = gw * (/^(pel|che|spi)/.test(q) ? .09 : /^(ha|ba|an|kn)/.test(q) ? .07 : .05);
+      for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s; a[i] += d; b[i] += d * .8 }
+    }
+    /* constraints, joint limits */
+    for (let it = 0, nIt = Q === QUAL.low ? 5 : 7; it < nIt; it++) {
+      for (const [a, b, L, s, lo, hi] of r.c) {
+        if (e.torn && (!!/^(pel|hi|kn|an|ba)/.test(a) != !!/^(pel|hi|kn|an|ba)/.test(b))) continue;
+        const P1 = p[a], P2 = p[b], x = P2[0] - P1[0], y = P2[1] - P1[1], z = P2[2] - P1[2], d = sqrt(x * x + y * y + z * z) || 1e-4;
+        const tg = d < L * lo ? L * lo : d > L * hi ? L * hi : d; if (tg == d) continue;
+        const wa = w[a], wb = w[b], f = (d - tg) / d / (wa + wb) * s;
+        P1[0] += x * f * wa; P1[1] += y * f * wa; P1[2] += z * f * wa; P2[0] -= x * f * wb; P2[1] -= y * f * wb; P2[2] -= z * f * wb;
+      }
+      if (it == 3) this.ragLimits(p);
+      if (AN) { const gk = smooth(0, .45, r.t); for (const q in AN) { const a = p[q], t = AN[q]; if (a && t) for (let i = 0; i < 3; i++) a[i] += (t[i] / k - a[i]) * (.10 + .55 * gk) } }
+    }
+    /* ground: no sinking, a little bounce, friction */
+    let mv = 0, hits = 0;
+    for (const q of RAGK) {
+      const a = p[q], b = o[q], g = gnd[q] + r.rad[q];
+      if (a[1] < g + .004) {/* resting on the ground: friction, and contacts soak up the jitter of the solver */
+        const vy = a[1] - b[1], fr = GT ? .5 : .4; if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 ? -vy * .15 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
+      if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
+    }
+    if (hits > 2) r.hit += h;
+    r.still = mv < .002 ? r.still + h : 0;
+  }
+  /* trunks, walls and props: pushed out sideways, once a frame */
+  if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
+  this.ragWrite(e);
+};
+
+/* knees hinge one way; hips do not swing far behind the body */
+Rig.prototype.ragLimits = function (p) {
+  const F = ragFrames(p).P;
+  for (const S of ['L', 'R']) {
+    const H = p['hi' + S], K = p['kn' + S], A = p['an' + S], HA = sub(A, H), L = len(HA) || 1e-4, u = mul(HA, 1 / L);
+    const proj = madd(H, u, dot(sub(K, H), u)), off = sub(K, proj), fwd = norm(cross(HA, F.x));
+    const f = dot(off, fwd);
+    if (f < .015) { const m = .015 - f; for (let i = 0; i < 3; i++) { K[i] += fwd[i] * m * .7; A[i] -= fwd[i] * m * .15; H[i] -= fwd[i] * m * .15 } }
+    /* the thigh does not go far behind the hips */
+    const th = sub(K, H), back = dot(th, F.z), tl = len(th) || 1e-4;
+    if (back < -.42 * tl) { const m = -.42 * tl - back; for (let i = 0; i < 3; i++) K[i] += F.z[i] * m * .6 }
+  }
+};
+
+/* bone matrices from the particles */
+Rig.prototype.ragWrite = function (e) {
+  const p = this.rag.p, P = this.P, J = this.J;
+  for (const k in p) P[k] = [...p[k]];
+  const F = (x, y) => { const Y = norm(y), Z = norm(cross(x, Y)), X = cross(Y, Z); return [...X, ...Y, ...Z] };
+  const Rc = F(sub(p.shL, p.shR), sub(p.nec, p.che)), Rp = F(sub(p.hiL, p.hiR), e.torn ? sub(mix3(p.hiL, p.hiR, .5), mix3(p.knL, p.knR, .5)) : sub(p.spi, p.pel)), Rs = F(add(sub(p.shL, p.shR), sub(p.hiL, p.hiR)), sub(p.che, p.spi));
+  const Rh = F([Rc[0], Rc[1], Rc[2]], sub(p.top, p.hea)), Rn = F([Rc[0], Rc[1], Rc[2]], sub(p.hea, p.nec));
+  P.Rc = Rc; P.Rh = Rh; P.fw = [Rc[6], Rc[7], Rc[8]]; P.lf = [Rc[0], Rc[1], Rc[2]];
+  this.set(0, Rp, J.pel, p.pel); this.set(1, e.torn ? Rc : Rs, J.spi, p.spi); this.set(2, Rc, J.che, p.che); this.set(3, Rn, J.nec, p.nec); this.set(4, Rh, J.hea, p.hea);
+  const JP = J.jaw || [0, J.hea[1] - .025, J.hea[2]], jaw = this.mon ? .28 : .42 * this.mouth(e, this.clk || 0);
+  this.set(17, m3m(Rh, rotYXZ(0, jaw, 0)), JP, add(p.hea, m3v(Rh, sub(JP, J.hea))));
+  const up = [Rp[6], Rp[7], Rp[8]], cf = [Rc[6], Rc[7], Rc[8]];
+  for (const [q, S] of [[0, 'L'], [3, 'R']]) {
+    this.limb(5 + q, p['sh' + S], p['el' + S], cf); this.limb(6 + q, p['el' + S], p['wr' + S], cf); this.limb(7 + q, p['wr' + S], p['ha' + S], cf);
+    { const o = (7 + q) * 16, b = this.B; P['gr' + S] = [b[o + 8], b[o + 9], b[o + 10]] }
+    this.limb(11 + q, p['hi' + S], p['kn' + S], up); this.limb(12 + q, p['kn' + S], p['an' + S], up); this.limb(13 + q, p['an' + S], p['ba' + S], norm(sub(p['kn' + S], p['an' + S])));
+  }
+  P.mv = 0;
+};

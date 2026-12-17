@@ -1,0 +1,196 @@
+/* ===== Balance, daze, falling down and getting back up =====
+   Host-authoritative rules (no DOM, no GL). The visible side of all this is the rig and the active
+   ragdoll (11-rig, 41-ragdoll); the screen side is in draw() (85).
+
+   balance  e.bal 0..1+ (how far off-balance), e.balA (world angle it is pushing toward). Over 1 you go down.
+   daze     e.dz 0..1.5 (hit strength scaled by how hurt you are); e.daze = min(1, e.dz) is what audio and
+            the screen read: shake, blur, double vision, sway, ringing ears, steering that drifts.
+   down     e.lie (which way the chest faces, set once the body settles), e.gy/e.go (the frame on the
+            ground to get up in), e.gp 0..1 (how far up), e.gf (a failed try, seconds), e.gtr (a trunk to lean on). */
+
+const injuryOf = e => e.mon ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / maxLife(e));
+const footingOf = e => e.mon ? 1.1 : heroStatsOf(e).footing.total / 100;
+
+/* A knock: s is how hard (0 a brush, .5 a solid hit, 1 enough to put most people down), dir the world
+   direction it shoves you (or null). Dazes you in proportion to the blow and to how hurt you already are,
+   and knocks you off balance. Returns true if it put you on the ground. */
+function jolt(e, s, dir, why = 'hit') {
+  if (!alive(e) || s <= 0) return false;
+  if (e.mon) {
+    /* it is very hard to knock over, but not impossible */
+    e.stag = max(e.stag || 0, min(.8, s * .5));
+    if (s > 1.3 && e.state == 'ok' && random() < (s - 1.3) * .35) { monTrip(e, dir, 1.4); return true }
+    return false;
+  }
+  const inj = injuryOf(e);
+  e.dz = min(1.5, max(e.dz || 0, s * (.45 + 1.05 * inj)) + s * .12);
+  if (dir) e.balA = atan2(dir[0], dir[2]);
+  else if (e.bal < .05 || e.balA == null) e.balA = e.yaw + PI + (random() - .5);
+  e.bal = (e.bal || 0) + s * (1.05 - .12 * (footingOf(e) - 1) * 3) * (1 + .4 * inj);
+  if (e.state == 'ok' && (e.bal > 1.15 || s > .95 + .25 * random())) {
+    const a = e.balA, d = [sin(a), 0, cos(a)];
+    fall(e, why); e.fallK = [d[0] * (1 + s), .25, d[2] * (1 + s)];
+    return true;
+  }
+  return false;
+}
+
+/* daze fades: a glancing knock in a few seconds, a heavy one over many; slower lying down bleeding */
+function dazeStep(e, dt) {
+  const dz = e.dz || 0;
+  e.dz = max(0, dz - dt * (.035 + .085 * min(1, dz)) * (bleeding(e) ? .5 : 1) * (e.state == 'down' ? .6 : 1));
+  e.daze = min(1, e.dz);
+}
+
+/* standing: off-balance steps, the drift of a dazed head, toppling. Returns the (possibly bent) move input */
+function balanceStep(e, wx, wz, dt) {
+  const dz = e.dz || 0, inj = injuryOf(e), ft = footingOf(e), wl = hypot(wx, wz);
+  /* a dazed head keeps tipping you a little */
+  if (dz > .18 && e.state == 'ok' && !e.seat) {
+    e.bw = (e.bw || 0) + dt * (.6 + random() * .8);
+    const sway = (dz - .18) * (dz - .18) * (wl > .2 ? 1.35 : .8) * (1 + inj * .8);
+    if (random() < dt * 1.4) { e.balA = (e.balA ?? e.yaw) + (random() - .5) * 2.4; e.bal = (e.bal || 0) + sway * (.25 + random() * .45) }
+  }
+  /* catching yourself: a step or two */
+  const rec = (1.05 + .5 * (ft - 1) * 3) * (1 - .4 * inj) * (1 - .45 * min(1, dz));
+  if (e.bal > 0) e.bal = max(0, e.bal - dt * rec * (e.bal > .7 ? .6 : 1));
+  if (e.bal > 1 && e.state == 'ok') {
+    const a = e.balA, d = [sin(a), 0, cos(a)];
+    fall(e, 'stagger'); e.fallK = [d[0] * 1.5, .1, d[2] * 1.5]; emit('snd', {n: 'grunt', p: e.pos, id: e.id});
+    return [0, 0];
+  }
+  /* staggering: the legs go where the weight goes */
+  const st = smooth(.18, .85, e.bal || 0);
+  if (st > 0 && e.balA != null) {
+    const k = st * (.9 + .9 * e.bal);
+    wx = lerp(wx, sin(e.balA) * k, st); wz = lerp(wz, cos(e.balA) * k, st);
+  }
+  /* steering drifts when the world swims */
+  if (dz > .06) {
+    const a = min(1, dz) * (.55 * sin(G.t * .63 + (e.seed || 0) * 7) + .3 * sin(G.t * 1.71 + (e.seed || 0) * 3)), c = cos(a), s = sin(a);
+    [wx, wz] = [wx * c + wz * s, -wx * s + wz * c];
+  }
+  return [wx, wz];
+}
+
+/* ---------- on the ground ---------- */
+function downReset(e) { e.lie = null; e.gp = 0; e.gf = 0; e.gtry = 0; e.go = null; e.gtr = 0; e.gmk = -1; e.gwait = 0 }
+
+/* the body has settled: which way up, which way along the ground, and anything to lean on */
+function downSettle(e) {
+  const R = e.rig && e.rig.rag ? e.rig.lieInfo() : null;
+  if (R) { e.lie = R.a; e.gy = R.yaw; e.go = [R.pel[0], R.pel[2]] }
+  else {
+    const k = e.fallK || [0, 0, 0], f = [sin(e.yaw), 0, cos(e.yaw)], fwd = k[0] * f[0] + k[2] * f[2] >= 0;
+    e.lie = fwd ? 0 : PI; e.gy = fwd ? e.yaw : e.yaw + PI; e.go = [e.pos[0], e.pos[2]];
+  }
+  e.lie = round(wrapA(e.lie) * 100) / 100; e.gy = round(wrapA(e.gy) * 100) / 100;
+  let tr = null, bd = e.mon ? 2.6 : 1.7;
+  treesNear(e.go[0], e.go[1], t => { const d = hypot(t.x - e.go[0], t.z - e.go[1]) - t.r; if (d < bd && t.r > .07) { bd = d; tr = t } });
+  e.gtr = tr ? [tr.x, tr.z, tr.r] : 0;
+  const inj = injuryOf(e);
+  e.gwait = e.mon ? .2 : .25 + (e.stun || 0) + min(1, e.dz || 0) * 1.4 + inj * 1.1;
+}
+
+/* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
+function downStep(e, I, dt) {
+  moveBody(e, 0, 0, 0, 1, dt);
+  const R = e.rig && e.rig.rag;
+  if (e.lie == null) {
+    /* the body is where the ragdoll put it */
+    if (R && G.host) { const p = e.rig.lieInfo().pel; e.pos[0] = damp(e.pos[0], p[0], 8, dt); e.pos[2] = damp(e.pos[2], p[2], 8, dt) }
+    if (e.st > .85 && (R ? R.still > .12 || e.st > 2.2 : e.st > 1.2)) downSettle(e);
+    return;
+  }
+  if (!canStand(e) || arms(e) == 0) { if (e.st > 1.5) { setState(e, 'crawl'); downReset(e) } return }
+  /* where the struggle happens */
+  e.pos[0] = damp(e.pos[0], e.go[0], 4, dt); e.pos[2] = damp(e.pos[2], e.go[1], 4, dt);
+  e.gwait -= dt;
+  const path = getupPath(e.lie, false), tot = path.reduce((s, q) => s + q[1], 0) - path[path.length - 1][1];
+  if (e.gf > 0) {/* a failed try: sink back */
+    e.gf -= dt; e.gp = max(e.gpF ?? 0, e.gp - dt * .6);
+    return;
+  }
+  if (e.gwait > 0) return;
+  const wl = hypot(I.mx || 0, I.mz || 0), push = e.ai || I.jumpHeld || I.jump || wl > .2 || e.st > 6 + (e.stun || 0);
+  const inj = injuryOf(e), dz = min(1, e.dz || 0), help = e.helpBy && G.ents.find(x => x.id == e.helpBy && alive(x) && dist2(x.pos, e.pos) < 1.6);
+  let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? 1.5 : 1);
+  if (!push) return;
+  vig = max(.18, vig);
+  /* mashing the button pushes harder, briefly */
+  if (I.jump) { e.gmash = .35; emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .4}) }
+  e.gmash = max(0, (e.gmash || 0) - dt);
+  const g0 = e.gp;
+  e.gp = min(1, e.gp + dt * vig * (1 + (e.gmash > 0 ? .7 : 0)) / (tot * .8));
+  /* the hard parts: getting a knee under you, and standing */
+  for (const nm of ['kneel', 'stand']) {
+    const i = path.findIndex(q => q[0] == nm); if (i < 0) continue;
+    const m = getupMark(path, i);
+    if (g0 < m && e.gp >= m && e.gmk < i) {
+      e.gmk = i;
+      const pf = clamp(dz * .62 + inj * .5 - .18 * (footingOf(e) - 1) * 3 - .14 * (e.gtry || 0), 0, .78) * (e.gtr ? .55 : 1) * (help ? .35 : 1);
+      if (random() < pf) {
+        e.gtry = (e.gtry || 0) + 1; e.gmk = -1; e.gf = .7 + random() * .5;
+        /* badly dazed, the whole way back down; otherwise back a step */
+        e.gpF = dz > .65 && random() < .4 ? 0 : max(0, getupMark(path, max(0, i - 1)) + .02);
+        e.gp = m - .01; emit('snd', {n: random() < .5 ? 'grunt' : 'gasp', p: e.pos, id: e.id});
+        return;
+      }
+    }
+  }
+  if (e.gp >= 1) standUp(e);
+}
+function standUp(e) {
+  setState(e, 'ok'); e.yaw = e.gy; e.vel = [0, 0, 0]; e.wv = [0, 0]; e.getup = e.mon ? .2 : .35;
+  /* still unsteady on your feet */
+  if (!e.mon) { e.bal = .18 * min(1, e.dz || 0) + .15 * injuryOf(e); e.balA = e.gy + (random() - .5) * 2 }
+  downReset(e); emit('snd', {n: 'cloth', p: e.pos, id: e.id});
+}
+
+/* the creature drops, finds its feet and comes up fast */
+function monDownStep(m, dt) {
+  moveBody(m, 0, 0, 0, 6, dt);
+  const R = m.rig && m.rig.rag;
+  if (m.lie == null) {
+    if (R && G.host) { const p = m.rig.lieInfo().pel; m.pos[0] = damp(m.pos[0], p[0], 8, dt); m.pos[2] = damp(m.pos[2], p[2], 8, dt) }
+    if (m.st > .55 && (R ? R.still > .08 || m.st > 1.4 : m.st > .8)) downSettle(m);
+    return;
+  }
+  m.pos[0] = damp(m.pos[0], m.go[0], 4, dt); m.pos[2] = damp(m.pos[2], m.go[1], 4, dt);
+  m.gwait -= dt; if (m.gwait > 0) return;
+  const left = max(.7, (m.downT || 2.8) - m.st + .4);
+  m.gp = min(1, m.gp + dt / left);
+  if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+}
+/* it can still put a foot wrong */
+function monTrip(m, dir, s = 1) {
+  if (m.state != 'ok' || m.anim) return;
+  const d = dir || dirOf(m.yaw);
+  m.fallK = [d[0] * 2 * s, .2, d[2] * 2 * s]; m.downT = 1.3 + .6 * s; m.charge = 0;
+  setState(m, 'down'); m.deadDir = 1; emit('snd', {n: 'land', p: m.pos, v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
+}
+/* sprinting over rough ground it can catch a foot, stumble, very rarely go down */
+function monBumble(m, dt, run) {
+  const v = hypot(m.vel[0], m.vel[2]);
+  m.daze = 0;
+  if (!run || !m.ground || v < 6.5 || m.anim || m.carryBig) return;
+  const rough = clamp(abs(m.slopeV || 0) / 4) + (m.kind == 'rock' || m.kind == 'wood' ? .5 : 0);
+  if (random() < dt * (.004 + .02 * rough) / MONSTER_STATS.footing) {
+    if (random() < .22) monTrip(m, norm([m.vel[0], 0, m.vel[2]]), .8);
+    else { m.stag = max(m.stag, .55); m.vel[0] *= .55; m.vel[2] *= .55; emit('snd', {n: 'mstep', p: m.pos, v: 1, id: m.id}); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+  }
+}
+
+/* ---------- network: the down / balance / asking / branch state clients need (70-net calls these) ---------- */
+const packDown = e => e.state == 'down' && e.lie != null ? [e.lie, e.gy, ...(e.go ? e.go.map(v => round(v * 100) / 100) : [0, 0]), round((e.gp || 0) * 100) / 100, round((e.gf || 0) * 100) / 100, e.gtr ? e.gtr.map(v => round(v * 100) / 100) : 0] : 0;
+function unpackGame(e, o) {
+  const d = o.gd;
+  if (d) { e.lie = d[0]; e.gy = d[1]; e.go = [d[2], d[3]]; e.gp = d[4]; e.gf = d[5]; e.gtr = d[6] || 0 }
+  else if (e.state != 'down') { e.lie = null; e.go = null; e.gp = 0; e.gf = 0 }
+  else e.lie = null;
+  e.bal = o.ba ? o.ba[0] : 0; if (o.ba) e.balA = o.ba[1];
+  e.daze = min(1, o.dz || 0);
+  e.ask = o.ak ? {by: o.ak[0], k: o.ak[1], t: o.ak[2]} : null;
+  e.asking = o.as || null;
+  const b = o.bb; e.brb = b ? {ph: b[0], t: b[1], g: [b[2], b[3], b[4]], dir: [b[5], b[6], b[7]]} : null;
+}
