@@ -139,30 +139,49 @@ function account(ws, m) {
 }
 
 /* ---------------- rooms ---------------- */
-// A room is keyed by its code: a 4-character lobby code, or a match id once a night has started.
-// meta (from the host's 'lob' messages) is what the open-games list shows.
-const rooms = new Map();                     // code -> {code, socks:Set, host, meta, playing, at}
-const roomOf = code => { let r = rooms.get(code); if (!r) { r = {code, socks: new Set(), host: null, meta: null, playing: false, at: Date.now()}; rooms.set(code, r); } return r; };
+// A room is a game, keyed by its 4-character code. The server hands out the code when the game is created
+// ({t:'host'}) and the game keeps it for its whole life: the lobby, every night, the results and the next night,
+// until the host closes it. The host proves it is the host with a secret key (only its hash is kept), so a
+// host that reloads the page or loses its connection takes its game back under the same code.
+// meta (from the host's 'lob' messages, sent in the lobby and every few seconds during a night) is what the
+// open-games list and a peek show.
+const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const KEEP_EMPTY = 10 * 60e3;               // an empty game with a host key keeps its code this long, for the host to come back
+const rooms = new Map();                     // code -> {code, socks:Set, host, key, meta, playing, at, empty}
+const roomOf = code => { let r = rooms.get(code); if (!r) { r = {code, socks: new Set(), host: null, key: null, meta: null, playing: false, at: Date.now(), empty: 0}; rooms.set(code, r); } return r; };
+const liveHost = r => !!(r && r.host && r.host.readyState === 1);
+function freeCode() {
+  for (let i = 0; i < 2000; i++) {
+    const c = Array.from(randomBytes(4), b => CODE_CH[b % CODE_CH.length]).join('');
+    if (!rooms.has(c)) return c;
+  }
+  return null;
+}
 function leave(ws, code) {
   const r = rooms.get(code); if (!r) return;
   r.socks.delete(ws); ws.rooms.delete(code);
-  if (r.host === ws) { r.host = null; r.meta = null; }
-  if (!r.socks.size) rooms.delete(code);
+  if (r.host === ws) r.host = null;
+  if (!r.socks.size) { if (r.key && !r.closed) r.empty = Date.now(); else rooms.delete(code); }
 }
+// cap on people from the host's own count (the host refuses too; this makes the answer instant)
+const hostFull = r => !!(r.meta && r.meta.cap && r.meta.n >= r.meta.cap);
 function openList() {
   const out = [];
   for (const r of rooms.values()) {
     const m = r.meta;
-    if (!m || !m.open || r.playing || !r.host || r.host.readyState !== 1) continue;
-    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, mon: m.mon, len: m.len, at: r.at});
+    if (!m || !m.open || !liveHost(r)) continue;
+    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, at: r.at});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
+setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.socks.size && now - r.empty > KEEP_EMPTY) rooms.delete(c); }, 30e3);
 
 /* ---------------- websocket relay ---------------- */
 const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_MSG, perMessageDeflate: false, clientTracking: true});
 function send(ws, o) { if (ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
 const isCode = c => typeof c === 'string' && c.length >= 3 && c.length <= 40 && /^[A-Za-z0-9_-]+$/.test(c);
+// relayed messages that only the host sends: from anyone else they are dropped
+const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello']);
 wss.on('connection', (ws, req) => {
   ws.id = null; ws.rooms = new Set(); ws.alive = true; ws.acc = null; ws.tokens = 400; ws.last = Date.now();
   if (ws._socket && ws._socket.setNoDelay) ws._socket.setNoDelay(true);   // no Nagle: send every packet at once
@@ -181,34 +200,63 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'acct') return account(ws, m);
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList()});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
+    // a new game: the server picks its code
+    if (m.t === 'host') {
+      const code = freeCode(); if (!code) return send(ws, {t: 'no', from: 'server', to: ws.id, why: 'busy'});
+      const r = roomOf(code); r.host = ws; r.key = typeof m.key === 'string' && m.key.length >= 8 && m.key.length <= 80 ? H(m.key) : null;
+      r.socks.add(ws); ws.rooms.add(code);
+      return send(ws, {t: 'code', from: 'server', to: ws.id, code});
+    }
     const code = m.code;
     if (!isCode(code)) return;
-    // Asking to join a lobby that does not exist gets an answer right away instead of a timeout.
+    // Asking to join a game that does not exist, or is full, gets an answer right away instead of a timeout.
+    // A game can be joined at any time, in the lobby or in the middle of a night.
     if (m.t === 'join' || m.t === 'peek') {
       const r = rooms.get(code);
-      if (!r || !r.host || r.host.readyState !== 1) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'none'});
-      if (r.playing) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'started'});
+      if (!liveHost(r)) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'none'});
+      if (!r.socks.has(ws) && (r.socks.size >= ROOM_MAX || hostFull(r))) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'full'});
       if (m.t === 'peek') return send(ws, {t: 'peek', from: 'server', to: ws.id, code, ok: 1, meta: r.meta});
     }
-    if (m.t === 'bye') { const r = rooms.get(code); if (r) { relay(r, ws, m, raw); leave(ws, code); } return; }
+    if (m.t === 'bye') {
+      const r = rooms.get(code);
+      if (r && r.socks.has(ws)) { if (m.host && r.host === ws) r.closed = 1; relay(r, ws, m, raw); leave(ws, code); }
+      return;
+    }
     const r = roomOf(code);
-    if (!r.socks.has(ws)) { if (r.socks.size >= ROOM_MAX) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'full'}); r.socks.add(ws); ws.rooms.add(code); }
+    if (!r.socks.has(ws)) { if (r.socks.size >= ROOM_MAX) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'full'}); r.socks.add(ws); ws.rooms.add(code); r.empty = 0; }
     // names in what is passed on are cut to size here too, so a modified page cannot send a wall of text
     let out = raw;
     if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); out = JSON.stringify(m); }
     if (m.t === 'lob') {
-      r.host = ws;
+      // only the game's own host (by key) speaks for it; a game made before keys (or by a page without one) takes the first
+      const k = typeof m.key === 'string' && m.key.length >= 8 && m.key.length <= 80 ? H(m.key) : null; delete m.key;
+      if (r.key && k !== r.key) return;
+      if (!r.key && k) r.key = k;
+      if (r.host !== ws && liveHost(r) && !r.key) return;
+      r.host = ws; r.closed = 0;
       if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
-      const c = m.cfg, P = Array.isArray(m.P) ? m.P : (m.P = []);
+      const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
+      m.P = P;
       for (const p of P) if (p && typeof p === 'object') p.name = txt(p.name, NAME_MAX);
       c.name = txt(c.name, TITLE_MAX);
-      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, mon: +c.mon || 1, len: +c.len || 0};
+      const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
+      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(ROOM_MAX, +c.cap || 0)), mon: +c.mon || 1, len: +c.len || 0, ph};
+      if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
       out = JSON.stringify(m);
     }
-    if (m.t === 'go') { r.playing = true; if (r.meta) r.meta.open = false; }
+    if (HOST_ONLY.has(m.t) && r.key && liveHost(r) && r.host !== ws) return;
+    if (m.t === 'go') r.playing = true;
     relay(r, ws, m, out);
   });
-  ws.on('close', () => { for (const code of [...ws.rooms]) leave(ws, code); });
+  // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1,
+  // so an AI can take over their person until they come back
+  ws.on('close', () => {
+    for (const code of [...ws.rooms]) {
+      const r = rooms.get(code);
+      if (r && ws.id && r.host !== ws) relay(r, ws, {}, JSON.stringify({t: 'bye', from: ws.id, code, drop: 1}));
+      leave(ws, code);
+    }
+  });
   ws.on('error', () => {});
 });
 function relay(r, from, m, raw) {

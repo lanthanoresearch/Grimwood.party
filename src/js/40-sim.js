@@ -244,3 +244,19 @@ function endGame(w){G.winner=w;G.endT=G.t;emit('end',{w,R:result(w)})}
 function result(w){const n1=v=>Math.round(v*10)/10,out={at:Date.now(),w,t:Math.round(G.t),len:G.len,P:[],M:[]};for(const h of hunters()){const m=G.ents.find(x=>x.id==h.by),ks=h.kst&&h.state!='dead',k=G.ents.find(x=>x.id==h.killer),ok=alive(h)&&!h.kst;out.P.push({id:h.id,n:h.name,ap:h.ap,ok:ok?1:0,how:ok?'':ks?['head','half','neck'][m?m.kv:2]:h.how,at:ok?0:Math.round(h.deadAt||G.t),lb:[...h.limb],bk:[...h.brk],wd:[...h.wound],g:n1(h.gore||0),hl:h.headless?1:0,tn:h.torn||ks&&m&&m.kv==1?1:0,hm:h.helm?1:0,nv:h.nvg?1:0,tl:h.tool?h.tool.k:null,lf:ok?Math.round(h.life):0,sd:Math.round(h.sd||0),sh:h.sh||0,wl:Math.round(h.wl||0),kb:k&&k!==h&&!k.mon&&/^(shot|m_|t_)/.test(h.how||'')?k.name:'',ai:h.ai?1:0})}
  for(const m of monsters()){const K=hunters().filter(h=>(!alive(h)||h.kst)&&(h.kst?h.by==m.id:h.lastMon==m.id)).map(h=>Math.round(h.deadAt||G.t)).sort((a,b)=>a-b);out.M.push({id:m.id,n:m.ai?'':m.name||'',lf:Math.max(0,Math.ceil(m.life)),ml:m.maxLife,ok:alive(m)?1:0,k:K.length,k1:K[0]||0,k2:K.length?K[K.length-1]:0,sd:Math.round(m.sd||0),sl:m.sl||0,wl:Math.round(m.wl||0),g:n1(m.gore||0),sk:m.skin||0})}return out}
 
+/* --- someone joining in the middle of a night (host) ---
+   They come in as a hunter next to living people, the ones furthest from the monster first; with nobody
+   left standing, on a trail near the start. Never within 45 m of a monster, never in or by water, never
+   near the rim, not inside a tree, on a rock or in a building, and not on a steep slope. */
+function lateSpot(){const M=monsters().filter(alive),mD=(x,z)=>M.reduce((d,m)=>min(d,hypot(m.pos[0]-x,m.pos[2]-z)),1e9);
+ const ok=(x,z,far)=>{if(rimDist(x,z)>-30||mD(x,z)<far||structAt(x,z))return false;for(const[a,b]of[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(waterAt(x+a,z+b)!=null)return false;
+  const h=terrainH(x,z);if(abs(terrainH(x+1,z)-h)>.55||abs(terrainH(x,z+1)-h)>.55||surf(x,z,h+3)>h+.15)return false;let t=0;treesNear(x,z,q=>{if(hypot(q.x-x,q.z-z)<(q.r||.4)+.9)t=1});return!t};
+ const at=(x,z,yaw)=>({p:[x,terrainH(x,z),z],yaw});
+ const H=hunters().filter(h=>alive(h)&&!h.kst&&h.state=='ok').sort((a,b)=>mD(b.pos[0],b.pos[2])-mD(a.pos[0],a.pos[2]));
+ for(const h of H){if(mD(h.pos[0],h.pos[2])<45)continue;for(const r of[3,4.5,6.5,9])for(let k=0;k<12;k++){const a=k/12*TAU+h.id,x=h.pos[0]+cos(a)*r,z=h.pos[2]+sin(a)*r;if(ok(x,z,45))return at(x,z,atan2(h.pos[0]-x,h.pos[2]-z))}}
+ for(const far of[60,45,30])for(const r of[5,14,28,50,80,120,170,220])for(let k=0;k<28;k++){const a=k/28*TAU+r,x=cos(a)*r,z=sin(a)*r;if((r<10||maskAt(x,z,0)>.35)&&ok(x,z,far))return at(x,z,atan2(-x,-z))}
+ for(let i=0;i<400;i++){const a=random()*TAU,r=sqrt(random())*280,x=cos(a)*r,z=sin(a)*r;if(ok(x,z,30))return at(x,z,atan2(-x,-z))}
+ return at(-4.2,0,-PI/2)}
+/* a person who joined late, made the same way on every machine from {id, own, name, ap} */
+function mkLate(d,p,yaw){const e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[...p],yaw,look:yaw});headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}else if(e.lt)e.lt.lit=1;
+ e.pos[1]=surf(e.pos[0],e.pos[2],500);e.late=1;refreshHold(e);return e}
