@@ -1,9 +1,10 @@
 /* Grimwood Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '86afd710d98a', CACHE = 'grimwood-' + VERSION;
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
+const VERSION = 'c352f9e4cff8', CACHE = 'grimwood-' + VERSION;
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=dd8b9756', 'icons/icon-512.png?v=dd8b9756', 'icons/favicon-32.png?v=dd8b9756', 'favicon.ico'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: 'reload' so a new version never copies stale files out of the browser's own cache
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -19,7 +20,7 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('index.html').then(r => r || caches.match('./'))));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req, {cache: 'no-cache'}).then(r => {
     if (r.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.webmanifest'))) { const c = r.clone(); caches.open(CACHE).then(k => k.put(req, c)); }
     return r;
   })));

@@ -73,7 +73,7 @@ async function serve(req, res) {
     const st = await stat(file); if (!st.isFile()) throw 0;
     const long = path.startsWith('/assets/') || path.startsWith('/icons/');
     res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': st.size,
-      'cache-control': path === '/sw.js' || path === '/version.json' ? 'no-store' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
+      'cache-control': path === '/sw.js' || path === '/version.json' ? 'no-store' : path.endsWith('.webmanifest') ? 'no-cache' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
     if (req.method === 'HEAD') { res.end(); return; }
     res.end(await readFile(file));
   } catch (e) { res.writeHead(404, {'content-type': 'text/plain'}).end('not found'); }
