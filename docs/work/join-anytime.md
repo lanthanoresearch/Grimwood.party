@@ -21,3 +21,18 @@ BUILD:
 3. Open games: if the game is set to "anyone can join" it appears in the menu's open-games list for its whole life, including while a night is in progress (show players count, phase like "In the woods" / "In the lobby", and its name through cleanText), and anyone can join it from there, mid-game too. Private games are joinable only by code.
 4. Pause shows the code: whenever you pause in a multiplayer game, the pause card shows "Game code" + the code in large letters + a Share button (shares a link https://grimwood.party/?join=CODE with text like "Join my GrimWood.Party game: CODE"); if the game is open it also says "Open game: anyone can join from the menu". Opening a ?join=CODE link goes straight to joining that code (after loading), with the instant yes/no check. In solo, the pause card shows nothing about codes.
 5. Protocol + server tests: update docs/PROTOCOL.md; write scripts/test-join.mjs that starts server/server.js on a random port and drives 3 Playwright browser contexts against http://127.0.0.1:<port>/ : A creates an open game and starts a night; B joins mid-night by code; C joins from the open-games list mid-night; assert all see each other, codes stayed identical through the night and into the next night, pause shows the code, ?join=CODE link works, a private game is not listed, full/none refusals still instant. Look at screenshots of the pause card and the open-games list on a phone landscape viewport.
+## Added later by the owner: clean game setup and the lobby
+"when you're setting up the game, the main options you should toggle are which game map do you want? Do you want the game filled up
+with bots? How many players do you want? How many monsters? Or just lock the monster, the density of objects, all the other things
+into a advanced options pop-up. Like which items do you even want spawned on the map? Like those need to be locked behind the
+advanced options. ... But when you're setting up a game, as long as you don't care about them, it's nice, clean setup and delivery.
+Make sure that whenever your game ends, everybody's still in your lobby and you can create another straight off the bat again.
+Everything should be really, really clean."
+- Game setup screen, main options only: Map (Deep Forest, Woodland, Meadows, Mixed, Farmland — see maps.md; show a small
+  preview/description), Fill with bots (on/off), Players (max), Monsters (how many: 1-3; multiple monsters must be supported
+  end to end: roles, AI, win/lose, HUD, results), Who is the monster (Random / pick a player / me), Anyone can join (open game).
+- Advanced options (a popup/sheet): object density (houses, cars, lamps...), which items spawn (each weapon/tool/light/medkit
+  toggle with sensible groups), night length, difficulty, bot skill, monster stats tweaks if any, friendly fire, and all other
+  existing options. Defaults are sensible; a "Reset to defaults" in the popup.
+- When a night ends, everybody stays in your lobby (party) and the host can start another straight away (Play again) with the same
+  settings or change them; see friends.md for parties.

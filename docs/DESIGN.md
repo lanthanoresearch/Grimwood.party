@@ -23,6 +23,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   `src/js/39-stats.js` (`heroStats(ap, kit)`) is the single source of truth, used by the simulation and the menu.
 
 ### Play flow and lobbies
+- Game setup shows only the main options (map, fill with bots, players, how many monsters, who is the monster, open game);
+  everything else (object density, which items spawn, night length, ...) is in an Advanced options popup.
 - A game gets its code when it is created and keeps it for its whole life (lobby, every night, results). Anyone with the code can
   join at any time, including in the middle of a night. Pausing a multiplayer game shows the code with a Share button; an open
   game also says anyone can join, and open games (including ones in progress) are listed in the menu.
@@ -218,6 +220,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   owner's bar for this game: the people and the monster are the top priority.
 
 ### World
+- Five map types chosen in game setup: Deep Forest, Woodland (forest with clearings), Meadows (mostly tall-grass clearings),
+  Mixed, Farmland. Every type still has houses, barns, broken-down cars, lamp posts and more everywhere, at a density chosen in
+  advanced options. Tall grass hides short or crouching characters; tall characters see over it. Physical things block heat.
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
   from the same core pieces (seeded by the match).
@@ -231,6 +236,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
 
 ### Controls, pause and settings
+- Settings are organized into clear tabs, with Graphics as its own tab (quality presets including Auto and Battery saver, and
+  individual options). Phones run cool and smooth: auto quality, 30 fps cap and low settings by default on phones.
 - Pause on **Esc** and **P**, without leaving fullscreen. Use the Keyboard Lock API in fullscreen so Esc doesn't exit, and P as a fallback.
 - Menus are organized so you find things where you expect them: Pause → Resume / Settings / How to play / Leave.
   Settings → Graphics / Audio / Controls / Account / Accessibility.
