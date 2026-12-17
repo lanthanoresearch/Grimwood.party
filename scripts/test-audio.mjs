@@ -144,13 +144,14 @@ for (const sc of SCENES) {
     await E(`for(const k of ['volAmb','volSfx','volVoice','volMusic'])delete S[k]`);
     if (inGame) await E(`hostGame(1);$('bGo').click();for(let i=0;i<30&&G.phase!='play';i++){G.ct=CUTL;logic(.05)}G.ents.forEach(e=>e.ai=null)`);
   }
-  const t0 = Date.now();
+  const t0 = Date.now(); if (process.env.V) console.log('render', sc.n);
   const r = await p.evaluate(([d, a, s]) => window.__E('__scene')(d, a, s), [sc.dur, sc.setup, sc.step]);
   const L = dec(r.l), R = dec(r.r), A = analyse(L, R, r.sr);
   wav(join(out, sc.n + '.wav'), [L, R], r.sr);
   const env = A.win.map(w => ' .:-=+*#%@'[Math.min(9, Math.max(0, Math.round((20 * Math.log10(w + 1e-9) + 60) / 6)))]).join('');
   console.log(`${sc.n.padEnd(18)} peak ${db(A.peak)} dB  rms ${db(A.rms)} dB  loud p10..p95 ${db(A.lo)}..${db(A.hi)} (max ${db(A.max)})  centroid ${A.centroid.toFixed(0)} Hz  bands <200/1k/4k/+ ${A.bands.map(x => (x * 100).toFixed(0)).join('/')}%  L/R corr ${A.corr.toFixed(2)}  clip ${A.clip}  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   if (process.env.EM) console.log('  emitters: ' + r.em);
+  if (process.env.V) console.log('  js heap ' + (await p.evaluate(() => performance.memory ? (performance.memory.usedJSHeapSize / 1e6).toFixed(0) : '?')) + ' MB, voices ' + await E('AU.vs.length'));
   console.log(`${''.padEnd(18)} |${env}|`);
   if (r.nan) fails.push(`${sc.n}: ${r.nan} NaN samples`);
   if (A.peak > .999) fails.push(`${sc.n}: peak ${A.peak.toFixed(3)} at full scale`);

@@ -31,6 +31,8 @@ if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
 console.log('phase', await E('G.phase'));
 for (let i = 0; i < 40; i++) { await E('IN.d.KeyW=1;IN.d.ShiftLeft=1;tick(.05)'); }
 console.log('play', await st());
+/* what the audio costs per frame: audioTick alone, timed over many calls against the frame's own inputs */
+console.log('audioTick cost', await E(`(()=>{const at=audioTick;let S0=null;audioTick=(dt,S)=>{S0=S};draw(.016);audioTick=at;if(!S0)return 'no tick';const ts=[];for(let i=0;i<240;i++){S0.time+=.016;const a=performance.now();audioTick(.016,S0);ts.push(performance.now()-a)}ts.sort((a,b)=>a-b);return 'median '+ts[120].toFixed(3)+' ms, p95 '+ts[228].toFixed(3)+' ms'})()`));
 await E('IN.d={}');
 await E(`sfx('roar',add(G.me.pos,[20,0,0]));sfx('shot',add(G.me.pos,[3,0,0]),1,{sg:1});sfx('snap',G.me.pos,1);sfx('howl',add(G.me.pos,[300,0,0]))`);
 for (let i = 0; i < 10; i++) await E('tick(.05)');
