@@ -264,7 +264,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s; a[i] += d; b[i] += d * .8 }
     }
     /* constraints, joint limits */
-    for (let it = 0; it < 7; it++) {
+    for (let it = 0, nIt = Q === QUAL.low ? 5 : 7; it < nIt; it++) {
       for (const [a, b, L, s, lo, hi] of r.c) {
         if (e.torn && (!!/^(pel|hi|kn|an|ba)/.test(a) != !!/^(pel|hi|kn|an|ba)/.test(b))) continue;
         const P1 = p[a], P2 = p[b], x = P2[0] - P1[0], y = P2[1] - P1[1], z = P2[2] - P1[2], d = sqrt(x * x + y * y + z * z) || 1e-4;
