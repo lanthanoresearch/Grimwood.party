@@ -1,0 +1,6 @@
+[Unit]
+Description=Grimwood Party: check GitHub for new game code
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/grimwood/deploy/autoupdate.sh

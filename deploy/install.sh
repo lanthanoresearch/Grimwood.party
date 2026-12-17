@@ -47,6 +47,10 @@ cp /opt/grimwood/deploy/99-grimwood-net.conf /etc/sysctl.d/ && sysctl --system >
 systemctl daemon-reload
 systemctl enable grimwood >/dev/null
 systemctl restart grimwood
+# check GitHub for new game code every 5 minutes and update by itself
+cp /opt/grimwood/deploy/grimwood-update.service /opt/grimwood/deploy/grimwood-update.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now grimwood-update.timer >/dev/null
 
 IP=$(curl -4 -fsS --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')
 SITE=${DOMAIN:-grimwood.$(echo "$IP" | tr . -).sslip.io}
