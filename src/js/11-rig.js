@@ -51,6 +51,18 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(M&&e.state=='kill'){const u=smooth(0,.5,at);cp=lerp(cp,e.kv==2?1.02:.16,u);if(e.kv==2){pel[1]-=.42*smooth(.1,.55,at);cp+=.10*smooth(1.2,1.6,at)+.07*sin(at*12)*smooth(1.5,1.9,at)*smooth(3.9,3.3,at)}else cp+=e.kv==0?.30*smooth(1.85,2.3,at)*smooth(2.95,2.55,at):-.16*smooth(2.0,2.4,at)*smooth(3.3,2.8,at);pr+=.05*sin(at*7)*u}
   if(M&&a.n=='claw'){/* weight goes back, then through the blow, then it has to catch itself */const w0=smooth(0,.22,at)*smooth(.34,.24,at),w1=smooth(.22,.40,at)*smooth(1.0,.52,at),sv=a.v==1?1:a.v==2?-1:0;cp+=(sv?.34:.46)*w1-.16*w0;const b=.34*w1-.16*w0;pel=add(pel,[fw[0]*b,-.16*w1-.05*w0,fw[2]*b]);cy+=sv*(-.62*w0+.78*w1);hipY+=sv*(-.22*w0+.34*w1);pr+=sv*(.10*w0-.14*w1)}
   if(stg>0){cp-=.35*stg;pr+=sin(c*23)*.1*stg}
+  /* pulling at a branch: weight back and down, the body shaking with it */
+  if(!M&&e.brb&&e.brb.ph>0){const B=e.brb,q=B.ph==2?smooth(0,.3,B.t):0,up=B.ph==1?smooth(0,.4,B.t):1,hy=clamp(B.g[1]-e.pos[1]-1.75,0,.5);
+   cp-=.2*q+.12*hy*up;pel=add(pel,[-fw[0]*.07*q,-.08*q+.06*hy*up*(1-q),-fw[2]*.07*q]);pr+=.04*sin(c*9.5)*q}
+  /* off balance: the body leans the way it is going over and the hips chase it; a dazed head wanders */
+  let flail=stu;
+  if(!M&&e.state=='ok'){
+    const b=smooth(.05,1,e.bal||0),ba=e.balA??yaw,ra=wrapA(ba-yaw),dz=min(1,e.daze||0);
+    this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
+    cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);
+    pel=add(pel,[sin(ba)*.09*b,-.07*b,cos(ba)*.09*b]);
+    flail=max(flail,smooth(.3,.95,e.bal||0));
+  }
   if(air&&M)cp=lerp(cp,e.vel[1]>0?.35:.75,this.air);
   if(tree){const n=e.tn||[1,0];cp=.12;pel=[x,y+J.pel[1]*.55,z];}
   if(held){pel=[x,y+J.pel[1],z];cp=-.25+.15*sin(c*17);pr=sin(c*14)*.16}
@@ -114,10 +126,15 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:k=='fork'?.42:.34;t=madd(P.wrR,g,sl);grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(k=='fork'||k=='shotgun'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
-    if(stu>.02){const w=c*11+i*PI;t=mix3(t,CR([sg*(.42+.12*sin(w)),.18+.2*cos(w),.30+.15*sin(w)]),min(1,stu*1.3)*(role?.6:1))}
+    if(flail>.02){const w=c*11+i*PI;t=mix3(t,CR([sg*(.42+.12*sin(w)),.18+.2*cos(w),.30+.15*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
     if(sk>.1&&!role){t=mix3(t,add(P['kn'+s]||sh,[0,.07,0]),sk);grip=null}
     if(hu>.25&&!role&&e.limb&&e.limb[i])t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
     if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q)}
+    if(e.brb&&e.brb.ph>0&&role!='light'){/* both free hands round the branch; pulling, they work it down and back */
+     const B=e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
+     const g=add(B.g,[B.dir[0]*sg*.07-fw[0]*.04*pl,(-.03-.07*pl+j*pl)*(1-.3*i),B.dir[2]*sg*.07-fw[2]*.04*pl]);
+     t=mix3(t,g,u);pole=[lf[0]*sg*.6,-.6,lf[2]*sg*.6];grip=null;hd=[0,-1,.2];
+     /* open while reaching, then the fingers close hard round the wood */this.fcSet(i,B.ph==1?(B.t<.32?.04:.92):.97,.08)}
     if(e.use&&e.use.k!='self'){const g=e.useP||add(e.pos,add(mul(fw,.5),[0,1,0])),u=smooth(0,.35,e.use.t),wb=sin(c*5.2+i*2.4);const free=role!='light'||e.use.k=='relight'||e.use.k=='lightit';if(e.use.k=='branch'){t=mix3(t,add(g,add(mul(lf,sg*.12),[0,.06*i-.05*abs(sin(c*2.6)),0])),u);grip=null}else if(e.use.k=='relight'||e.use.k=='lightit'){if(role=='light')t=mix3(t,mix3(sh,g,min(1,.52/max(.1,dist(sh,g)))),u)}else if(free||i==1){t=mix3(t,add(g,add(mul(lf,sg*.06+.035*wb),[0,.05+.035*cos(c*5.2+i*2),0])),u);grip=null}}
     if(sit>.02&&e.use){/* hands work the belt round their own stump */const L4=e.use.limb??2;const tg=L4<2?mix3(P['shL'],P['elL'],0):null;let g;if(L4>=2){const S=L4==2?'L':'R';g=mix3(P['hi'+S],P['kn'+S],.5);g=add(g,[0,.05,0])}else{const S=L4==0?'L':'R',q=L4==0?1:-1;g=add(rel(P.che,Rc,'che','sh'+S),m3v(Rc,[q*.05,-.12,.06]))}if(L4!=i){const ph3=c*3.4,pl=max(0,sin(c*1.15));t=mix3(t,add(g,add(mul(lf,(sg*.05+.06*sin(ph3+i*PI))),add([0,.03+.05*cos(ph3+i*PI)+pl*.07,0],mul(fw,.03)))),sit);grip=null;pole=m3v(Rc,[sg*.9,-.2,-.2])}}
     if(air&&!held)t=mix3(t,CR([sg*.45,.12,.25]),this.air*.7);

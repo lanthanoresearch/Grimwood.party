@@ -52,7 +52,7 @@ function balanceStep(e, wx, wz, dt) {
     if (random() < dt * 1.4) { e.balA = (e.balA ?? e.yaw) + (random() - .5) * 2.4; e.bal = (e.bal || 0) + sway * (.25 + random() * .45) }
   }
   /* catching yourself: a step or two */
-  const rec = (1.35 + .5 * (ft - 1) * 3) * (1 - .4 * inj) * (1 - .45 * min(1, dz));
+  const rec = (1.05 + .5 * (ft - 1) * 3) * (1 - .4 * inj) * (1 - .45 * min(1, dz));
   if (e.bal > 0) e.bal = max(0, e.bal - dt * rec * (e.bal > .7 ? .6 : 1));
   if (e.bal > 1 && e.state == 'ok') {
     const a = e.balA, d = [sin(a), 0, cos(a)];
