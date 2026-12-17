@@ -369,7 +369,7 @@ WAIST_Y = 1.0
 f_pants = np.minimum(WAIST_Y - y, .2)
 f_pants[legW + bw(0) < .2] = np.minimum(f_pants[legW + bw(0) < .2], -.01)
 f_pants[~isbody] = -.2
-BOOT_Y = JS['anL'][1] + .095
+BOOT_Y = JS['anL'][1] + .125
 f_boot = np.where(legW > .5, BOOT_Y - y + .012 * np.sign(z - JS['anL'][2]), -.2)
 f_boot[~isbody] = -.2
 
@@ -441,19 +441,60 @@ S_p = smoothstep(-.01, .01, f_pants) * (1 - S_j)
 S_b = smoothstep(-.012, .012, f_boot)
 foot = bw(13, 16)
 P0 = P.copy()
-P = taubin(P, np.clip(np.maximum(S_j * .9, S_p * .7) * (1 - handW), 0, 1) * isbody, 8)
+P = taubin(P, np.clip(np.maximum(S_j * .9, S_p) * (1 - handW), 0, 1) * isbody, 14)
 P = taubin(P, np.clip(foot * 1.2, 0, 1) * isbody, 40, lam=.6, mu=-.62)
 N = vnormals(P, F)
-infl = .0075 * S_j + .010 * S_j * smoothstep(1.08, .9, y) + .0045 * S_p + .0045 * S_b * (1 - foot) + .0065 * foot
+infl = .0075 * S_j + .010 * S_j * smoothstep(1.08, .9, y) + S_p * (.007 + .008 * smoothstep(.75, .45, y)) * (1 - S_b) + .0045 * S_b * (1 - foot)
 infl *= isbody
 P = P + N * infl[:, None]
 # the sole: flatten what is near the ground, push it down to y=0
 sole = isbody & (foot > .5) & (P[:, 1] < SOLE + .02)
 k = smoothstep(SOLE + .02, SOLE + .002, P[:, 1])
 P[:, 1] = np.where(sole, P[:, 1] * (1 - k) + 0 * k, P[:, 1])
-# give the toe a squarer work-boot cap
+# work boots: melt the toes away, then pull the foot onto a boot shape (heel, toe box, shaft, flat sole)
 toe = isbody & (foot > .5)
 P[toe, 1] = np.maximum(P[toe, 1], 0)
+bootW = np.clip(smoothstep(BOOT_Y + .01, BOOT_Y - .03, P[:, 1]) * legW, 0, 1) * isbody
+for _ in range(30):
+    L = (A @ P) / deg[:, None] - P
+    P = P + .6 * np.clip(foot * 1.5, 0, 1)[:, None] * isbody[:, None] * L
+
+
+def boot_sdf(Q, sd):
+    an, ba = np.array(JS['an' + sd]), np.array(JS['ba' + sd])
+    fv = isbody & (foot > .5) & (np.sign(P[:, 0]) == (1 if sd == 'L' else -1))
+    zt, zh = P0[fv, 2].max() + .012, P0[fv, 2].min() - .008
+    cx = lambda zz: an[0] + (ba[0] - an[0]) * np.clip((zz - an[2]) / (ba[2] - an[2]), 0, 1.3)  # noqa: E731
+
+    def ell(c, r):
+        q = (Q - c) / r
+        k0 = np.linalg.norm(q, axis=1)
+        return (k0 - 1) * r.min()
+
+    heel = ell(np.array([an[0] + .002 * np.sign(an[0]), .05, zh + .046]), np.array([.043, .056, .05]))
+    mid = ell(np.array([cx((zh + zt) / 2), .045, (zh + zt) / 2 + .01]), np.array([.05, .048, .085]))
+    tz = zt - .058
+    toe_ = ell(np.array([cx(tz), .038, tz]), np.array([.05, .04, .06]))
+    # shaft: a vertical round tube round the ankle, a little wider than the leg
+    d2 = np.hypot((Q[:, 0] - an[0]) / 1.0, (Q[:, 2] - an[2] - .004) / 1.12)
+    shaft = np.maximum(d2 - .052, np.maximum(.045 - Q[:, 1], Q[:, 1] - BOOT_Y - .02))
+    def smin(a, b, k):
+        h = np.clip(.5 + .5 * (b - a) / k, 0, 1)
+        return b * (1 - h) + a * h - k * h * (1 - h)
+    d = smin(smin(smin(heel, mid, .03), toe_, .03), shaft, .035)
+    return np.maximum(d, -Q[:, 1])
+
+
+for sd, sg in (('L', 1), ('R', -1)):
+    sel = (bootW > .01) & (np.sign(P[:, 0]) == sg)
+    Q = P[sel].copy()
+    for _ in range(12):
+        d0, e = boot_sdf(Q, sd), 1e-4
+        g = np.stack([(boot_sdf(Q + np.eye(3)[k] * e, sd) - d0) / e for k in range(3)], 1)
+        g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
+        Q = Q - g * d0[:, None]
+    w = bootW[sel][:, None]
+    P[sel] = P[sel] * (1 - w) + Q * w
 cloth_disp = np.linalg.norm(P - P0, axis=1)
 log('clothes fitted')
 

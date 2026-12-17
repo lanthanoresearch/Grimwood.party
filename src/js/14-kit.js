@@ -3,7 +3,7 @@
    plus the distance-field mesher that turns these parts (and the monster) into skinned meshes. */
 
 /* distance-field parts -> a skinned mesh in the character vertex layout (HUMV) */
-function sdfMesh(pr, res) {
+function sdfMesh(pr, res, warp) {
   const [v, ix] = nets(pr, res), n = v.length, B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B);
   const op = pr.find(q => q.open), add_ = pr.filter(q => !q.sub), w = new Float32Array(BN), FW = HUMV / 4;
   for (let i = 0; i < n; i++) {
@@ -14,6 +14,7 @@ function sdfMesh(pr, res) {
     /* cloth folds on fabric parts */
     if (mat == 1 || mat == 7) { const F = (x, y, z) => .0035 * (n3(x * 7 + 3, y * 13 + z * 5, z * 9) * .6 + n3(x * 15, y * 26 + x * 9, z * 17 + 5) * .4); const d0 = F(...p), e = .004, G_ = [F(p[0] + e, p[1], p[2]) - d0, F(p[0], p[1] + e, p[2]) - d0, F(p[0], p[1], p[2] + e) - d0]; const gn = dot(G_, N); const M_ = norm([0, 1, 2].map(k => N[k] - (G_[k] - gn * N[k]) / e * .9)); for (let k = 0; k < 3; k++) { p[k] += N[k] * d0; N[k] = M_[k] } }
     const ao = clamp(.35 + .65 * sdAll(pr, p[0] + N[0] * .045, p[1] + N[1] * .045, p[2] + N[2] * .045) / .045);
+    if (warp) warp(p, N);
     f[i * FW] = p[0]; f[i * FW + 1] = p[1]; f[i * FW + 2] = p[2]; const o = i * HUMV;
     for (let k = 0; k < 3; k++) i8[o + 12 + k] = N[k] * 127; i8[o + 15] = ao * 127; u8[o + 16] = mat; u8[o + 19] = 255;
     let sum = 0; for (let k = 0; k < 4; k++) { const q = s[k] ? round(s[k][0] / t * 255) : 0; u8[o + 20 + k] = q; sum += q; u8[o + 24 + k] = s[k] ? s[k][1] : 0 } u8[o + 20] += 255 - sum;
@@ -26,6 +27,13 @@ function sdfMesh(pr, res) {
    were shaped for it. Moving them onto the real head keeps their fit. */
 const KIT_D = [0, -.0265, .0497], KIT_ZF = .146, KIT_ZS = .94;
 const kitMap = v => [v[0] + KIT_D[0], v[1] + KIT_D[1], KIT_ZF + (v[2] + KIT_D[2] - KIT_ZF) * KIT_ZS];
+/* the real skull is narrower and flatter on top than the old one: squeeze what sits above the neck */
+function kitWarp(p, N) {
+  const q = kitMap(p), e = HUMLAND ? HUMLAND.eyeY : 1.672, h = smooth(HUMNECK, HUMNECK + .1, q[1]), sx = 1 - .07 * h;
+  let sy = 1; if (q[1] > e) { sy = .9; q[1] = e + (q[1] - e) * sy }
+  q[0] *= sx; p[0] = q[0]; p[1] = q[1]; p[2] = q[2];
+  const n = norm([N[0] / sx, N[1] / sy, N[2] / KIT_ZS]); N[0] = n[0]; N[1] = n[1]; N[2] = n[2];
+}
 
 function kitPrims(A) {
   const {p, c, m} = prims(), H = 4, fc = A.f | 0, ht = A.hat | 0, hr = A.hair | 0, bd = A.beard | 0;
@@ -59,7 +67,6 @@ function kitPrims(A) {
   if (ht == 6) { c([0, 1.765, -.012], [0, 1.772, -.014], .107 * big, .104 * big, H, 15, .004, {s: [.9, .92, 1.1]}); c([0, 1.748, .0], [0, 1.748, .0], .122, .122, H, 15, .004, {s: [.9, .07, 1.16]}); c([0, 1.85, -.07], [0, 1.855, .05], .014, .014, H, 15, .01); c([0, 1.79, .098], [0, 1.79, .122], .021, .024, H, 11, .003) }
   if (ht == 7) { c([0, 1.762, -.012], [0, 1.79, -.014], .1 * big, .088 * big, H, 5, .006, {s: [.9, .9, 1.05]}); c([0, 1.755, -.01], [0, 1.72, -.008], .108, .135, H, 5, .006, {s: [.93, .4, 1.04]}) }
   if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {shell: 1, s: [.93, 1.06, 1.06]}); c([0, 1.66, -.03], [0, 1.54, -.03], .092, .11, H, 1, .03, {shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
-  for (const q of p) { q.a = kitMap(q.a); q.b = kitMap(q.b) }
   return p;
 }
 const kitCache = new Map();
@@ -68,7 +75,7 @@ function kitOf(A) {
   let m = kitCache.get(k);
   if (!m) {
     const pr = kitPrims(A);
-    m = pr.some(q => !q.sub) ? sdfMesh(pr, Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062) : {n: 0};
+    m = pr.some(q => !q.sub) ? sdfMesh(pr, Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, kitWarp) : {n: 0};
     kitCache.set(k, m);
     if (kitCache.size > 24) { const [f] = kitCache.keys(); if (f != k) { const o = kitCache.get(f); o.va && gl.deleteVertexArray(o.va); kitCache.delete(f) } }
   }
