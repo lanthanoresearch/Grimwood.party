@@ -1,5 +1,29 @@
 # Setting up the Grimwood Party server (Vultr)
 
+## Quick way (what we use): one startup script, no typing
+
+1. Vultr → **Orchestration → Scripts → Add Startup Script**. Name `grimwood`, type **Boot**, content:
+   ```
+   #!/bin/bash
+   curl -fsSL https://raw.githubusercontent.com/lanthanoresearch/Grimwood.party/claude/peaceful-pasteur-k1ygtj/deploy/install.sh | bash
+   ```
+2. **Deploy New Server**: Cloud Compute (Shared CPU), ~$6 1 vCPU / 1 GB, Ubuntu 24.04, the location nearest your players,
+   and under Server Settings pick the `grimwood` startup script.
+3. After ~5 minutes, open `http://<server IP>` in a browser. It redirects to `https://grimwood.<ip-with-dashes>.sslip.io`, the game's address
+   until you have a domain.
+
+**Update to the newest game:** in the server console (Vultr → View Console, log in as root) run `bash /opt/grimwood/deploy/update.sh`.
+
+**Use a real domain later:** point its DNS `A` record at the server IP, then run
+`DOMAIN=grimwood.party bash /opt/grimwood/deploy/install.sh`.
+
+Install log: `/var/log/grimwood-install.log`.
+
+---
+
+## Manual way (what the script does, step by step)
+
+
 The server does three things: it serves the game, it passes messages between players over a WebSocket (`/ws`), and it keeps the open-games list and accounts.
 The host's browser runs the actual night, so the server only forwards small packets. A 1 vCPU / 1 GB machine handles many games at once.
 Most of the lag comes from **distance**, not CPU. Pick the Vultr location closest to where your players are.
