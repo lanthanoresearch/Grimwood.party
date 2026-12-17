@@ -118,7 +118,7 @@ function lobbyUI() {
   const al = LB.host && LB.solo, c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = al ? 'Alone with AI' : LB.host ? 'Create a game' : 'You joined';
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : cleanTitle(c.name) || 'A night in the woods';
-  $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
+  $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
   $('tFill').hidden = al; $('tSpec').hidden = al;
   $('code').textContent = LB.code;
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
@@ -216,3 +216,15 @@ Object.assign(Net.on, {
   },
   go(m) { if (!LB.host) startMatch(m.setup) },
 });
+
+/* ---------- compact option rows ----------
+   On a phone held sideways the game's options become one row each: the name, then the chosen value with arrows
+   either side (tap the value or an arrow to change it). The CSS decides when (.step); on bigger screens every choice shows. */
+function stepify(sg) {
+  if (sg.dataset.st) return; sg.dataset.st = 1; sg.classList.add('step');
+  const go = d => { const L = [...sg.querySelectorAll('button[data-v]')], i = L.findIndex(b => b.getAttribute('aria-pressed') == 'true'), n = L[(i + d + L.length) % L.length]; if (n && !n.disabled) n.click() };
+  const mk = d => { const a = el('button', 'sa'); a.type = 'button'; a.setAttribute('aria-label', d < 0 ? 'Previous' : 'Next'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6 8.5 12l6 6' : 'm9.5 6 6 6-6 6') + '"/></svg>'; a.onclick = e => { e.stopPropagation(); go(d) }; return a };
+  sg.prepend(mk(-1)); sg.append(mk(1));
+  sg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.getAttribute('aria-pressed') == 'true' && getComputedStyle(sg.firstChild).display != 'none') { e.stopPropagation(); go(1) } }, true);
+}
+document.querySelectorAll('#hostOnly .seg').forEach(stepify);
