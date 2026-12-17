@@ -142,6 +142,25 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - In the monster's night/heat vision, blood on the ground and on people glows clearly, so the monster can track a wounded person's trail.
   Warm bodies glow, and fresh blood glows brighter than old.
 
+### Friends, invites and notifications
+- Friends: every player (with or without an account; accounts make it permanent across devices) has a short **friend code**.
+  Add a friend by code or from people you just played with. You can see a friends list with presence:
+  online, in menu, in a lobby (joinable), playing.
+- **Invite** a friend to your lobby with one tap. They get an in-game notification with Join / Dismiss, wherever they are in the menus.
+- **Notifications when the game is closed:** opt in under Settings → Notifications (off until the person turns it on; ask for browser
+  permission only then). Uses Web Push through the service worker, so it works for the installed app on Android, desktop and iOS 16.4+ home-screen apps.
+  Choices: "Friend invites me" (on by default once notifications are enabled), "A friend starts playing / opens a lobby" (toggle),
+  per-friend mute. Tapping a notification opens the game straight into that lobby.
+- The server keeps friend lists, presence and push subscriptions (VAPID keys generated on first run and stored in server/data).
+  Rate-limit invites and pushes so nobody can spam.
+
+### Faces and coverings
+- Bandanas, balaclavas, masks, scarves and hoods are real cloth geometry over the face, not colour painted on the skin.
+  They have thickness, folds, a knot at the back with hanging tails, drape under the chin, gentle cloth motion while running,
+  and they shadow the face beneath. The same standard applies to all kit: real glasses with lenses and frames, real hats with brims and stitching.
+- The level of detail on people is incredible up close: pores, stubble, eyelashes, fingernails, laces, zippers, buttons,
+  pocket flaps, wear and dirt. Everything holds up in a close-up.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
