@@ -12,7 +12,7 @@ const views = process.argv[3] ? JSON.parse(readFileSync(process.argv[3], 'utf8')
   {n: 'spawn', cam: '[ -8, terrainH(-8,0)+1.7, 0 ]', at: '[ -30, terrainH(-30,4)+1.5, 4 ]'},
 ];
 const errs = [];
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: +(process.env.W || 960), height: +(process.env.H || 540)}});
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => (m.type() == 'error' || process.env.LOG) && errs.push('console: ' + m.text()));

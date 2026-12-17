@@ -27,8 +27,8 @@ function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.
  const hb=(o)=>{const R=P.Rh;return add(P.hea,m3v(R,o))};if(!e.headless&&!(e===CAMV.hide)){if(e.nvg)props.push({m:'nvg',p:hb([0,.114,.062]),q:m3q(P.Rh),ts:1});if(e.helm)props.push({m:'helm',p:hb([0,.142,-.016]),q:m3q(P.Rh),ts:1})}}
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
-function setEnv(dk,el,east){env.dk=dk;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:[.060*ml,.082*ml,.122*ml];env.lightI=useSun?sv:ml;
- env.amU=mix3([.115,.095,.125],[.0036,.0056,.0095],dk);env.amD=mix3([.04,.028,.028],[.0011,.0013,.0018],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.12,dk)}
+function setEnv(dk,el,east){env.dk=dk;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:[.085*ml,.112*ml,.165*ml];env.lightI=useSun?sv:ml;
+ env.amU=mix3([.115,.095,.125],[.0105,.0145,.0235],dk);env.amD=mix3([.04,.028,.028],[.0034,.0040,.0054],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.42,dk)*(S.bright||1)}
 /* --- camera --- */
 const CAMV={pos:[0,60,0],yaw:0,pitch:0,roll:0,fov:.62,hide:null,dst:3,spec:0};
 const IN={e:{},yaw:0,pitch:0,mx:0,my:0,lock:false,d:{}};
