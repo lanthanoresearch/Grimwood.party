@@ -23,6 +23,7 @@ await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 await E(`document.querySelectorAll('#menu,#warn,.scr,#hud').forEach(x=>x.style.visibility='hidden');0`);
 if (day) await E('window.DAY=1');
+await E('MF.t=1e9;MF.off=false;0');  // keep the menu monster where it stands
 const extra = (process.argv.find(a => a.startsWith('ap=')) || '').slice(3);
 if (extra) await E(`G.ents[1].ap=cleanAp({...G.ents[1].ap,${extra}});0`);
 // camera: target entity index, a point on it (height), view direction yaw around it, distance, fov
@@ -35,14 +36,14 @@ const poses = [
   ['hands', 1, 0.95, 0.6, 1.2, .25, -.1],
   ['feet', 1, 0.15, 0.5, 1.4, .25, -.25],
   ['mon-full', 0, 1.9, 0, 6.5, .42, 0],
-  ['mon-head', 0, 2.9, 0.3, 1.9, .3, 0],
+  ['mon-head', 0, -1, 0.3, 1.9, .3, 0],
 ];
 const tick = n => E(`for(let i=0;i<${n};i++)tick(1/30);0`);
 await tick(10);
 for (const [name, ei, hgt, yaw, d, fov, pt] of poses) {
   if (only.length && !only.includes(name)) continue;
   // freeze the character's idle turn so the pose angle is stable
-  await E(`(()=>{const c=G.ents[${ei}];const y=(c.yaw||0)+${yaw};const t=add(c.pos,[0,${hgt}*(c.mon?MK/1.42:1),0]);const D=[-Math.sin(y),${pt},-Math.cos(y)];const cam=madd(t,norm(D),-${d});window.__cf=[cam,D,${fov}];CAMV.force=window.__cf;return 0})()`);
+  await E(`(()=>{const c=G.ents[${ei}];const y=(c.yaw||0)+${yaw};const t=${hgt}<0&&c.rig.W&&c.rig.W.hea?add(c.rig.W.hea,[0,.05,0]):add(c.pos,[0,${hgt},0]);const D=[-Math.sin(y),${pt},-Math.cos(y)];const cam=madd(t,norm(D),-${d});window.__cf=[cam,D,${fov}];CAMV.force=window.__cf;return 0})()`);
   await tick(3);
   await p.screenshot({path: `${out}/${name}.png`});
   console.log('shot', name);

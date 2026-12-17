@@ -76,6 +76,9 @@ async function buildCharacters(tick) {
   kitCache.clear();
   await tick('Waking something else', .85);
   MS.mon = sdfMesh(monsterBody(), Q.res * 1.5); MS.monH = sdfMesh(monsterHead(), Q === QUAL.high ? .0085 : .0105);
+  /* a finer sculpt for close up (the coarse one carries the fur shells, shadows and distance) */
+  if (Q !== QUAL.low) { $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0)); MS.monD = sdfMesh(monsterBody(), Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = sdfMesh(monsterHead(), Q === QUAL.high ? .0062 : .0075) }
+  else MS.monD = MS.monHD = null;
 }
 
 /* what an appearance asks of the body shader */
@@ -125,7 +128,7 @@ function drawMonster(e, P, main, d) {
   if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0});
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
-  part(MS.mon); part(MS.monH);
+  if (main && d < 14 && MS.monD) { part(MS.monD); part(MS.monHD) } else { part(MS.mon); part(MS.monH) }
   if (main) {
     const n = d < 9 ? (Q === QUAL.high ? 14 : Q === QUAL.med ? 9 : 6) : d < 24 ? 6 : d < 50 ? 3 : 0;
     for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); part(MS.monH) }
