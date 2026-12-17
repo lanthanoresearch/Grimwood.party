@@ -19,12 +19,16 @@ let emptyVAO;const FSV='out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_Vert
 function fsq(P,u){gl.useProgram(P.p);setU(P,u);gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3)}
 
 /* Every texture is painted at load: leaves, needles and twigs on canvas, bark/rock/soil in shaders, then normal-mapped on the GPU */
-const L={PINE:0,OAK:1,ROCK:2,LITTER:3,MOSS:4,DIRT:5,FROND:6,FERN:7,GRASS:8,TWIG:9,BUSH:10,RINGS:11,RUST:12,PLANK:13,BIRCH:14,MAPLE:15,N:16};
+const L={PINE:0,OAK:1,ROCK:2,LITTER:3,MOSS:4,DIRT:5,FROND:6,FERN:7,GRASS:8,TWIG:9,BUSH:10,RINGS:11,RUST:12,PLANK:13,BIRCH:14,MAPLE:15,DEAD:16,GRAVEL:17,STONE:18,PAINT:19,N:20};
 const GLN=`
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.31);}
 vec2 h2(vec2 p){return vec2(h1(p+3.7),h1(p.yx+91.3));}
 float pn(vec2 p,float per){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
  return mix(mix(h1(mod(i,per)),h1(mod(i+vec2(1,0),per)),f.x),mix(h1(mod(i+vec2(0,1),per)),h1(mod(i+vec2(1,1),per)),f.x),f.y);}
+float pna(vec2 p,vec2 per){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
+ return mix(mix(h1(mod(i,per)),h1(mod(i+vec2(1,0),per)),f.x),mix(h1(mod(i+vec2(0,1),per)),h1(mod(i+vec2(1,1),per)),f.x),f.y);}
+/* fbm with separate periods in u and v: fibres, grain */
+float pa(vec2 u,vec2 per,int o){float s=0.,a=.5;for(int i=0;i<o;i++){s+=a*pna(u*per+float(i)*17.,per);per*=2.;a*=.5;}return s;}
 float pf(vec2 u,float per,int o){float s=0.,a=.5;for(int i=0;i<o;i++){s+=a*pn(u*per+float(i)*17.,per);per*=2.;a*=.5;}return s;}
 vec3 vor(vec2 p,vec2 per){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,per);vec2 r=g+.15+.7*h2(c)-f;float d=dot(r,r);if(d<a){b=a;a=d;id=h1(c+7.);}else if(d<b)b=d;}return vec3(sqrt(a),sqrt(b),id);}`;
 function cv(S){const c=document.createElement('canvas');c.width=c.height=S;return[c,c.getContext('2d',{willReadFrequently:false})]}
@@ -77,6 +81,26 @@ async function bakeTextures(S,tick){
  else if(uL==12){float rs=smoothstep(.47,.6,f1*.75+f2*.3);float sc=smoothstep(.55,.75,pf(u*vec2(1,1)+.15,12.,5));h=.5-.25*rs+.12*f3*rs;c=mix(vec3(.10,.17,.17)*(.8+.4*f1),mix(vec3(.12,.045,.02),vec3(.30,.13,.05),f3),rs);c=mix(c,vec3(.10,.08,.06),sc*.6);}
  else if(uL==13){float b=u.x*6.,id=floor(b);float e=min(fract(b),1.-fract(b));float g=pf(vec2(u.x*1.+id*.13,u.y*.12+id*.37),48.,4),g2=pf(vec2(u.x+id*.2,u.y*.25),16.,4);float k=smoothstep(0.,.05,e);h=k*(.5+.4*g)+.1*g2;c=mix(vec3(.09,.07,.055),vec3(.27,.235,.2),g*.7+g2*.35+.12*h1(vec2(id,3.)))*k;c*=.55+.7*f1;float nl=length((fract(vec2(b,u.y*3.))-vec2(.5,.5))*vec2(.17,.33));c=mix(c,vec3(.05,.025,.015),smoothstep(.012,.006,nl));}
  else if(uL==14){vec2 w=u+vec2(pf(u,5.,4)-.5)*.03;float pl=pf(w*vec2(1,1),7.,5);c=mix(vec3(.50,.47,.42),vec3(.72,.69,.63),pl)*(.75+.4*f3);float ln=0.;vec3 q=vor(w*vec2(5.,26.),vec2(5,26));ln=smoothstep(.30,.12,abs(fract(w.y*26.)-.5)*1.6+q.x*.35)*step(.5,q.z);vec3 k=vor(w*vec2(3.,4.)+1.,vec2(3,4));float kn=smoothstep(.30,.12,k.x)*step(.62,k.z);h=.6+.2*pl-.3*ln-.45*kn;c=mix(c,vec3(.05,.042,.036),max(ln*.85,kn));c=mix(c,vec3(.42,.24,.13),smoothstep(.6,.72,pf(w+.4,6.,4))*.35);}
+ else if(uL==16){/* weathered dead wood: silver fibres, long cracks, scraps of bark and lichen */
+  vec2 w=u+vec2(pa(u,vec2(3.,1.),3)-.5,0.)*.05;float fib=pa(w,vec2(96.,3.),4),fib2=pa(w+.4,vec2(220.,6.),3);
+  float crk=smoothstep(.045,.0,abs(pa(w+.3,vec2(14.,1.),3)-.5))*smoothstep(.35,.6,pf(u+.1,3.,3));
+  float bk=smoothstep(.56,.62,pf(u+.2,4.,5)+f3*.08);vec3 kn=vor(w*vec2(3.,2.),vec2(3,2));float knot=smoothstep(.16,.04,kn.x)*step(.7,kn.z);
+  h=.5+.22*fib+.1*fib2-.5*crk-.25*knot;c=mix(vec3(.25,.24,.22),vec3(.47,.45,.41),fib*.8+fib2*.35)*(.72+.45*f2);c*=1.-.8*crk;c=mix(c,vec3(.12,.09,.07),knot*.8);
+  c=mix(c,vec3(.075,.058,.045)*(.6+.8*f3),bk);h=mix(h,.65+.25*f3,bk);c=mix(c,vec3(.34,.37,.29),smoothstep(.62,.72,pf(u+.9,9.,5))*.45*(1.-bk));}
+ else if(uL==17){/* packed gravel and dirt: two sizes of stone pressed into the track */
+  vec2 w=u+(vec2(f1,f2)-.5)*.035;vec3 a=vor(w*30.,vec2(30)),b=vor(w*74.+5.,vec2(74));
+  float p1=smoothstep(.4,.24,a.x+(f3-.5)*.12)*step(.62,a.z),p2=smoothstep(.4,.2,b.x+(f1-.5)*.15)*step(.5,b.z)*smoothstep(.3,.6,f2);
+  vec3 dt=mix(vec3(.075,.062,.05),vec3(.16,.135,.11),f2*.8+f1*.3)*(.6+.55*f3);float tn=fract(a.z*7.),tn2=fract(b.z*5.);
+  vec3 pc=mix(vec3(.13,.125,.12),vec3(.27,.255,.235),tn)*(.65+.45*f3),pc2=mix(vec3(.1,.095,.085),vec3(.22,.2,.18),tn2);
+  c=mix(dt,pc2,p2*.75);c=mix(c,pc,p1*.9);c*=.85+.3*smoothstep(.0,.3,a.x);h=.25+.25*f2+p1*(.5-a.x*.6)+p2*(.3-b.x*.4);}
+ else if(uL==18){/* dressed stone blocks in mortar */
+  vec2 q=u*vec2(4.,8.);q.x+=step(1.,mod(floor(q.y),2.))*.5;vec2 id=floor(q),fq=fract(q);float e=min(min(fq.x,1.-fq.x)*.5,min(fq.y,1.-fq.y));
+  float m=smoothstep(.025,.07,e+(f2-.5)*.05);float rn=h1(mod(id,vec2(4,8))+3.);c=mix(vec3(.10,.095,.09),mix(vec3(.27,.26,.245),vec3(.43,.41,.38),rn)*(.7+.5*f2),m);
+  c=mix(c,vec3(.24,.28,.2),smoothstep(.58,.7,pf(u+.4,6.,5))*.5*m);c*=.85+.3*f3;h=m*(.55+.25*f2+.1*smoothstep(0.,.2,e))+.08*f3;}
+ else if(uL==19){/* painted boards: faded paint flaking off grey wood */
+  float b=u.x*6.,id=floor(b),e=min(fract(b),1.-fract(b));float k=smoothstep(0.,.05,e);float g=pa(vec2(u.x+id*.13,u.y),vec2(48.,3.),4);
+  vec3 wd=mix(vec3(.2,.185,.165),vec3(.36,.33,.29),g);float pl=smoothstep(.5,.55,pf(u+id*.17,6.,5)*.75+f3*.35);
+  vec3 pt=mix(vec3(.46,.44,.39),vec3(.38,.41,.36),h1(vec2(id,9.)))*(.82+.25*f2)*(.9+.1*g);c=mix(pt,wd,pl)*k;c*=1.-.25*smoothstep(.6,.9,f1);h=k*(.5+.12*g)+(1.-pl)*.1;}
  else{vec4 q=texture(uC,u);float a=q.a;vec3 k=pow(q.rgb,vec3(2.2));vec3 bl=pow(textureLod(uC,u,3.).rgb/max(textureLod(uC,u,3.).a,.05),vec3(2.2));c=a>.3?k:mix(uAvg,bl,step(.06,textureLod(uC,u,3.).a));o=vec4(c,a);return;}
  o=vec4(c,h);}`);
  const P2=prog(FSV,`in vec2 v;layout(location=0)out vec4 a;layout(location=1)out vec4 n;uniform sampler2D uS;uniform float uK,uF,uPx;float H(vec2 u){vec4 t=texture(uS,u);return uF>.5?dot(t.rgb,vec3(1.5,3.,1.))*t.a:t.a;}
@@ -85,7 +109,7 @@ async function bakeTextures(S,tick){
  const blank=tex2(1,1,gl.RGBA8),f2=gl.createFramebuffer();
  const up=(c)=>{const m=floor(Math.log2(c.width))+1,t=tex2(c.width,c.width,gl.RGBA8,{mips:m,rep:1});gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);return t};
  const paint={3:paintLitter,6:paintFrond,7:paintFern,8:paintGrass,9:paintTwig,10:paintBush,15:paintMaple},avg={6:[.012,.03,.012],7:[.03,.07,.012],8:[.08,.08,.025],9:[.05,.035,.025],10:[.02,.04,.012],15:[.09,.035,.01]};
- const K={0:5,1:5,2:4.5,3:3.4,4:2.1,5:4,6:5,7:4,8:3,9:5,10:5,11:2,12:2,13:4,14:2.4,15:5};
+ const K={0:5,1:5,2:4.5,3:3.4,4:2.1,5:4,6:5,7:4,8:3,9:5,10:5,11:2,12:2,13:4,14:2.4,15:5,16:4.5,17:3.6,18:3,19:3};
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
  for(let i=0;i<L.N;i++){let c=blank,h=blank;if(paint[i]){const r=paint[i](S);c=up(r[0]);if(r[1])h=up(r[1])}
   gl.viewport(0,0,S,S);gl.bindFramebuffer(gl.FRAMEBUFFER,sf);fsq(P1,{uL:i,uC:T(c,0),uH:T(h,1),uAvg:avg[i]||[0,0,0]});
