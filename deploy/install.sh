@@ -33,6 +33,8 @@ ufw allow OpenSSH >/dev/null; ufw allow 80 >/dev/null; ufw allow 443 >/dev/null;
 
 id grimwood >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /opt/grimwood --shell /usr/sbin/nologin grimwood
 mkdir -p /opt/grimwood && chown grimwood:grimwood /opt/grimwood
+# the updater runs as root on this grimwood-owned checkout: tell git that is fine
+git config --system --get-all safe.directory 2>/dev/null | grep -qx /opt/grimwood || git config --system --add safe.directory /opt/grimwood
 if [ -d /opt/grimwood/.git ]; then
   sudo -u grimwood git -C /opt/grimwood fetch --depth 1 origin "$BRANCH"
   sudo -u grimwood git -C /opt/grimwood checkout -B "$BRANCH" FETCH_HEAD
@@ -46,6 +48,8 @@ cp /opt/grimwood/deploy/grimwood.service /etc/systemd/system/grimwood.service
 cp /opt/grimwood/deploy/99-grimwood-net.conf /etc/sysctl.d/ && sysctl --system >/dev/null || true
 systemctl daemon-reload
 systemctl enable grimwood >/dev/null
+# tell everyone playing that the server restarts for an update, then restart it
+curl -fsS -X POST 'http://127.0.0.1:8080/admin/maint?eta=20' >/dev/null 2>&1 && sleep 2 || true
 systemctl restart grimwood
 # check GitHub for new game code every 5 minutes and update by itself
 cp /opt/grimwood/deploy/grimwood-update.service /opt/grimwood/deploy/grimwood-update.timer /etc/systemd/system/
@@ -82,6 +86,15 @@ https:// {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8080 {
 		flush_interval -1
+	}
+	# while the game server restarts for an update, show "The game is updating" (it reloads by itself)
+	handle_errors 502 503 504 {
+		root * /opt/grimwood/deploy
+		rewrite * /updating.html
+		header Cache-Control no-store
+		file_server {
+			status 503
+		}
 	}
 }
 # typing the bare IP in a browser takes you to the game

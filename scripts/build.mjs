@@ -1,5 +1,5 @@
-// Assembles src/ into the single-file index.html that is served.
-// Usage: node scripts/build.mjs            (writes index.html)
+// Assembles src/ into the single-file index.html that is served, plus sw.js and version.json.
+// Usage: node scripts/build.mjs            (writes index.html, sw.js, version.json)
 //        node scripts/build.mjs --check    (exits 1 if index.html is stale)
 import {readFileSync, writeFileSync, readdirSync} from 'node:fs';
 import {join, dirname} from 'node:path';
@@ -12,15 +12,36 @@ const js = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).sort
   .map(f => strip(rd('src/js/' + f))).join('\n');
 const css = readdirSync(join(root, 'src/css')).filter(f => f.endsWith('.css')).sort((a, b) => a == 'fonts.css' ? -1 : b == 'fonts.css' ? 1 : a.localeCompare(b))
   .map(f => strip(rd('src/css/' + f))).join('\n');
-const out = [strip(rd('src/html/head.html')), '<style>', css, '</style></head><body>', strip(rd('src/html/body.html')),
+const raw = [strip(rd('src/html/head.html')), '<style>', css, '</style></head><body>', strip(rd('src/html/body.html')),
   '<script>', '{', js, '}', '</script></body></html>'].join('\n') + '\n';
-// the service worker carries a hash of everything it caches, so a new build replaces the old cache
+// The build id is a hash of the page and the assets. The page carries it (<meta name="gw-build">), version.json
+// publishes it, and the service worker's cache is named after it, so a running game can tell when a newer one is out.
 let assetsSig = '';
 try { const walk = d => readdirSync(join(root, d), {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
   assetsSig = walk('assets').sort().map(f => f + readFileSync(join(root, f)).length).join(); } catch (e) {}
-const sw = rd('src/sw.js').replace('__VERSION__', createHash('sha256').update(out + assetsSig).digest('hex').slice(0, 12));
+// Icons keep their file names, so every reference to them carries ?v=<hash of the icon files>. When the icons
+// change, the addresses change, and browsers, the service worker and installed apps fetch the new ones.
+const iconFiles = readdirSync(join(root, 'icons')).filter(f => f.endsWith('.png')).sort();
+const iconV = createHash('sha256').update(Buffer.concat(iconFiles.map(f => readFileSync(join(root, 'icons', f))))).digest('hex').slice(0, 8);
+const withIconV = s => s.replace(/(icons\/[\w.-]+\.png)(\?v=\w+)?/g, `$1?v=${iconV}`);
+const build = createHash('sha256').update(raw + assetsSig + iconV).digest('hex').slice(0, 12);
+const out = withIconV(raw.replace('__BUILD__', build));
+const sw = withIconV(rd('src/sw.js').replace('__VERSION__', build));
+const manifest = withIconV(rd('manifest.webmanifest'));
+// favicon.ico (browsers ask for it on their own): an ICO holding the 32 and 64 px PNGs
+const ico = (() => { const pngs = ['favicon-32.png', 'favicon-64.png'].map(f => readFileSync(join(root, 'icons', f)));
+  const h = Buffer.alloc(6 + 16 * pngs.length); h.writeUInt16LE(0, 0); h.writeUInt16LE(1, 2); h.writeUInt16LE(pngs.length, 4);
+  let off = h.length; pngs.forEach((b, i) => { const e = 6 + 16 * i, sz = b.readUInt32BE(16);
+    h.writeUInt8(sz >= 256 ? 0 : sz, e); h.writeUInt8(sz >= 256 ? 0 : sz, e + 1); h.writeUInt16LE(1, e + 4); h.writeUInt16LE(32, e + 6);
+    h.writeUInt32LE(b.length, e + 8); h.writeUInt32LE(off, e + 12); off += b.length });
+  return Buffer.concat([h, ...pngs]) })();
+const version = JSON.stringify({build}) + '\n';
 if (process.argv.includes('--check')) {
   let cur = ''; try { cur = rd('index.html') } catch (e) {}
   if (cur !== out) { console.error('index.html is out of date: run node scripts/build.mjs'); process.exit(1) }
   console.log('index.html is up to date');
-} else { writeFileSync(join(root, 'index.html'), out); writeFileSync(join(root, 'sw.js'), sw); console.log('built index.html', out.length, 'bytes, and sw.js') }
+} else {
+  writeFileSync(join(root, 'index.html'), out); writeFileSync(join(root, 'sw.js'), sw); writeFileSync(join(root, 'version.json'), version);
+  writeFileSync(join(root, 'manifest.webmanifest'), manifest); writeFileSync(join(root, 'favicon.ico'), ico);
+  console.log('built index.html', out.length, 'bytes, sw.js and version.json, build', build);
+}

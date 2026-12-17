@@ -29,7 +29,7 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream',
   '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ktx2': 'image/ktx2', '.woff2': 'font/woff2'};
 // Only these top-level paths are public, so the server code and data are never served.
-const PUBLIC = [/^\/index\.html$/, /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/icons\/[\w.-]+$/, /^\/assets\/[\w./-]+$/, /^\/favicon\.ico$/, /^\/robots\.txt$/];
+const PUBLIC = [/^\/index\.html$/, /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/version\.json$/, /^\/icons\/[\w.-]+$/, /^\/assets\/[\w./-]+$/, /^\/favicon\.ico$/, /^\/robots\.txt$/];
 let indexCache = null;
 async function indexHtml() {
   if (indexCache && Date.now() - indexCache.at < 5000) return indexCache.body;
@@ -49,6 +49,16 @@ async function serve(req, res) {
     const d = String(new URL(req.url, 'http://x').searchParams.get('domain') || '').toLowerCase();
     res.writeHead(local && tlsAllowed(d) ? 200 : 403).end(); return;
   }
+  // The updater warns everyone before the server restarts (local requests only): POST /admin/maint?eta=seconds
+  if (path === '/admin/maint') {
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    if (!local || req.method !== 'POST') { res.writeHead(403).end(); return; }
+    const eta = Math.max(5, Math.min(600, +new URL(req.url, 'http://x').searchParams.get('eta') || 30));
+    const msg = JSON.stringify({t: 'maint', from: 'server', eta});
+    for (const c of wss.clients) send(c, msg);
+    log('maintenance notice sent, eta', eta, 's');
+    res.writeHead(200).end('ok'); return;
+  }
   // www.<domain> -> <domain>
   const host = String(req.headers.host || '').toLowerCase();
   if (host.startsWith('www.')) { res.writeHead(308, {location: 'https://' + host.slice(4) + req.url}).end(); return; }
@@ -63,7 +73,7 @@ async function serve(req, res) {
     const st = await stat(file); if (!st.isFile()) throw 0;
     const long = path.startsWith('/assets/') || path.startsWith('/icons/');
     res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': st.size,
-      'cache-control': path === '/sw.js' ? 'no-cache' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
+      'cache-control': path === '/sw.js' || path === '/version.json' ? 'no-store' : path.endsWith('.webmanifest') ? 'no-cache' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
     if (req.method === 'HEAD') { res.end(); return; }
     res.end(await readFile(file));
   } catch (e) { res.writeHead(404, {'content-type': 'text/plain'}).end('not found'); }
@@ -91,13 +101,19 @@ function saveAcc() {
 }
 const accByTok = tok => { if (!tok) return null; const h = H(tok); for (const a of Object.values(ACC.byId)) if (a.toks && a.toks[h]) return a; return null; };
 const meOf = a => ({id: a.id, name: a.name || '', ap: a.ap || null, set: a.set || null, devices: Object.keys(a.toks || {}).length});
+// Text people typed, before anyone else sees it: names 14 characters, game names 24, one line,
+// no control or invisible characters, whitespace collapsed. The same rules as limitText in the page.
+const NAME_MAX = 14, TITLE_MAX = 24;
+const INVIS = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb]|\udb40[\udc00-\udc7f]/g;
+const txt = (v, n) => [...String(v ?? '').replace(/[\t\n\r\v\f\u2028\u2029]/g, ' ').replace(INVIS, '').replace(/[<>]/g, '')
+  .replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, n).join('').trim();
 const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length <= n ? v : null; } catch (e) { return null; } };
 function account(ws, m) {
   const reply = o => send(ws, {t: 'acct', from: 'server', op: m.op, ...o});
   const op = m.op;
   if (op === 'new') {
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor();
-    ACC.byId[id] = {id, name: String(m.name || '').slice(0, 14), ap: clip(m.ap, 4000), set: clip(m.set, 20000), rc: H(code.replace(/-/g, '')), toks: {[H(tok)]: Date.now()}};
+    ACC.byId[id] = {id, name: txt(m.name, NAME_MAX), ap: clip(m.ap, 4000), set: clip(m.set, 20000), rc: H(code.replace(/-/g, '')), toks: {[H(tok)]: Date.now()}};
     saveAcc(); ws.acc = id; return reply({ok: 1, tok, code, me: meOf(ACC.byId[id])});
   }
   if (op === 'login') {
@@ -111,7 +127,7 @@ function account(ws, m) {
   if (!a) return reply(op === 'me' ? {out: 1} : {err: 'You are not logged in.'});
   ws.acc = a.id; a.toks[H(m.tok)] = Date.now();
   if (op === 'me') return reply({ok: 1, me: meOf(a)});
-  if (op === 'save') { if (m.name != null) a.name = String(m.name).slice(0, 14); const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st; saveAcc(); return; }
+  if (op === 'save') { if (m.name != null) a.name = txt(m.name, NAME_MAX); const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st; saveAcc(); return; }
   if (op === 'newcode') { const code = rcFor(); a.rc = H(code.replace(/-/g, '')); saveAcc(); return reply({ok: 1, code, me: meOf(a)}); }
   if (op === 'others') {
     const mine = H(m.tok), n = Object.keys(a.toks).length - 1; a.toks = {[mine]: Date.now()}; saveAcc();
@@ -138,7 +154,7 @@ function openList() {
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || r.playing || !r.host || r.host.readyState !== 1) continue;
-    out.push({code: r.code, host: m.host, n: m.n, max: m.max, mon: m.mon, len: m.len, at: r.at});
+    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, mon: m.mon, len: m.len, at: r.at});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
@@ -151,6 +167,7 @@ wss.on('connection', (ws, req) => {
   ws.id = null; ws.rooms = new Set(); ws.alive = true; ws.acc = null; ws.tokens = 400; ws.last = Date.now();
   if (ws._socket && ws._socket.setNoDelay) ws._socket.setNoDelay(true);   // no Nagle: send every packet at once
   ws.on('pong', () => { ws.alive = true; });
+  if (BUILD) send(ws, {t: 'ver', from: 'server', build: BUILD});
   ws.on('message', (data, binary) => {
     if (binary) return;
     // token bucket: 400 burst, refills 200/s. The host sends ~20 state packets a second.
@@ -159,7 +176,7 @@ wss.on('connection', (ws, req) => {
     const raw = data.toString();
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
-    if (typeof m.from === 'string' && m.from.length <= 40) { if (!ws.id) ws.id = m.from; else if (m.from !== ws.id) return; }
+    if (typeof m.from === 'string' && m.from.length <= 40 && m.from !== 'server') { if (!ws.id) ws.id = m.from; else if (m.from !== ws.id) return; }
     if (!ws.id) return;
     if (m.t === 'acct') return account(ws, m);
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList()});
@@ -176,13 +193,20 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'bye') { const r = rooms.get(code); if (r) { relay(r, ws, m, raw); leave(ws, code); } return; }
     const r = roomOf(code);
     if (!r.socks.has(ws)) { if (r.socks.size >= ROOM_MAX) return send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'full'}); r.socks.add(ws); ws.rooms.add(code); }
+    // names in what is passed on are cut to size here too, so a modified page cannot send a wall of text
+    let out = raw;
+    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); out = JSON.stringify(m); }
     if (m.t === 'lob') {
       r.host = ws;
-      const c = m.cfg || {}, P = Array.isArray(m.P) ? m.P : [];
-      r.meta = {open: !!c.open, host: String((P[0] && P[0].name) || 'Someone').slice(0, 14), n: P.length, max: +c.ppl || 0, mon: +c.mon || 1, len: +c.len || 0};
+      if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
+      const c = m.cfg, P = Array.isArray(m.P) ? m.P : (m.P = []);
+      for (const p of P) if (p && typeof p === 'object') p.name = txt(p.name, NAME_MAX);
+      c.name = txt(c.name, TITLE_MAX);
+      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, mon: +c.mon || 1, len: +c.len || 0};
+      out = JSON.stringify(m);
     }
     if (m.t === 'go') { r.playing = true; if (r.meta) r.meta.open = false; }
-    relay(r, ws, m, raw);
+    relay(r, ws, m, out);
   });
   ws.on('close', () => { for (const code of [...ws.rooms]) leave(ws, code); });
   ws.on('error', () => {});
@@ -198,6 +222,15 @@ setInterval(() => {
   const who = JSON.stringify({t: 'who', from: 'server', n: wss.clients.size, g, open: openList().length});
   for (const ws of wss.clients) send(ws, who);
 }, 4000);
+
+/* the game's build id: sent to everyone who connects, and to everyone at once when a new build lands on disk */
+let BUILD = '';
+async function readBuild() { try { return JSON.parse(await readFile(join(ROOT, 'version.json'), 'utf8')).build || ''; } catch (e) { return ''; } }
+BUILD = await readBuild();
+setInterval(async () => {
+  const b = await readBuild();
+  if (b && b !== BUILD) { BUILD = b; indexCache = null; log('new game build', b); const m = JSON.stringify({t: 'ver', from: 'server', build: b}); for (const c of wss.clients) send(c, m); }
+}, 5000);
 
 await loadAcc();
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));

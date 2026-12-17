@@ -7,36 +7,6 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
  update(e,dt,G){const k=this.k=this.mon?MK:(e.ap&&e.ap.h)||1;if(k==1){this.pose(e,dt,G);this.W=this.P;return}const i=1/k;const v=Object.create(e);v.pos=mul(e.pos,i);v.vel=mul(e.vel,i);if(e.tr)v.tr=e.tr*i;if(e.kp)v.kp=mul(e.kp,i);if(e.an){v.an={};for(const q in e.an)v.an[q]=mul(e.an[q],i)}if(e.hd2)v.hd2=mul(e.hd2,i);if(e.useP)v.useP=mul(e.useP,i);
   this.pose(v,dt,(x,z,y)=>G(x*k,z*k,y*k)*i);const b=this.B;for(let q=0;q<BN*16;q++)if(q%16!=15)b[q]*=k;const P=this.P,W={};for(const q in P)W[q]=Array.isArray(P[q])&&P[q].length==3&&!/^(fw|lf|gr|up|fx)/.test(q)?mul(P[q],k):P[q];this.W=W}
  get w(){return this.W||this.P}
- /* ragdoll: joints are particles, bones are rods. Used for every fall and every death */
- ragStart(e){const P=this.P,J=this.J;if(!P.pel)return;const K=['pel','spi','che','nec','hea','shL','elL','wrL','haL','shR','elR','wrR','haR','hiL','knL','anL','baL','hiR','knR','anR','baR'];const r=this.rag={p:{},o:{},c:[],t:0,still:0,acc:0};const v=e.vel,kick=e.fallK||[0,0,0];
-  for(const k of K){r.p[k]=[...P[k]];const h=clamp((P[k][1]-P.pel[1])*1.1+1,.3,1.9);r.o[k]=madd(r.p[k],[v[0]*h+kick[0]*h+(random()-.5)*.3,v[1]+kick[1],v[2]*h+kick[2]*h+(random()-.5)*.3],-1/90)}
-  r.p.top=add(P.hea,m3v(P.Rh,[0,this.mon?.26:.2,0]));r.o.top=add(r.p.top,sub(r.o.hea,r.p.hea));const rl=(a,b)=>a=='top'||b=='top'?(this.mon?.26:.2):dist(J[a],J[b]);
-  const c=(a,b,s=1,lo)=>r.c.push([a,b,rl(a,b),s,lo]);for(const q of['pel spi','spi che','che nec','nec hea','hea top','che shL','che shR','nec shL','nec shR','shL shR','pel hiL','pel hiR','hiL hiR','spi hiL','spi hiR','spi shL','spi shR','shL elL','elL wrL','wrL haL','shR elR','elR wrR','wrR haR','hiL knL','knL anL','anL baL','hiR knR','knR anR','anR baR','knL baL','knR baR'])c(...q.split(' '));
-  c('shL','hiL',.35);c('shR','hiR',.35);c('shL','hiR',.2);c('shR','hiL',.2);c('che','top',.5,.82);c('shL','top',.4,.8);c('shR','top',.4,.8);c('spi','hea',.3,.8);c('hiL','anL',1,.46);c('hiR','anR',1,.46);c('shL','wrL',1,.35);c('shR','wrR',1,.35);c('knL','knR',.5,.55);c('pel','nec',.3,.72)}
- ragStep(e,dt,G){const r=this.rag,h=1/90,M=this.mon,rad={top:M?.12:.07,hea:M?.14:.075,nec:.07,che:M?.24:.12,spi:M?.18:.11,pel:M?.17:.11,shL:M?.14:.065,shR:M?.14:.065};r.acc=min(r.acc+dt,.06);r.t+=dt;const tw=e.state=='dead'?max(0,1.6-r.t)*(e.how=='bled'?.2:1):0;
-  const low={pel:1,hiL:1,hiR:1,knL:1,knR:1,anL:1,anR:1,baL:1,baR:1};
-  /* muscles: while there is life the body braces, tucks and pushes back; in death the tension drains out of it */
-  const grab=e.state=='held'||e.state=='pinned',AN=grab?e.an:null,live=e.state=='down'||grab,P0=r.p,K_=M?1.25:1;let tone=live?(r.t<.7?.030:.018):(e.how=='bled'?.010:.020)*exp(-r.t*1.5)+(r.t<9?.0012:0);const air_=r.t<.55;
-  const chF=()=>{const y=norm(sub(P0.nec,P0.che)),z=norm(cross(sub(P0.shL,P0.shR),y));return[cross(y,z),y,z]},peF=()=>{const y=norm(sub(P0.spi,P0.pel)),z=norm(cross(sub(P0.hiL,P0.hiR),y));return[cross(y,z),y,z]};
-  const pull=(k,o,F,l,t)=>{const p=P0[k],g=[0,1,2].map(i=>o[i]+(F[0][i]*l[0]+F[1][i]*l[1]+F[2][i]*l[2])*K_);const b=o===P0.che||o===P0.shL||o===P0.shR?P0.che:P0.pel;for(let i=0;i<3;i++){const d=clamp(g[i]-p[i],-.25,.25)*t;p[i]+=d;b[i]-=d*.22}};
-  if(AN&&!e.kst){/* kicking and pushing at the arms that hold them */const c=this.clk=(this.clk||0)+dt,th=.45+.75*(e.thr||0),C=chF();for(const[S,q]of[['L',1],['R',-1]]){const k=sin(c*(9+3*th)+q*1.7),k2=cos(c*(7.5+3*th)+q);const f=.010*th;for(let i=0;i<3;i++){P0['an'+S][i]+=f*(C[2][i]*k*.9+C[0][i]*q*k2*.3);P0['kn'+S][i]+=f*(C[2][i]*(.5+.6*k))}if(okL(e,q>0?0:1)){const g=e.sk>.3&&e.hd2?e.hd2:AN.che;for(let i=0;i<3;i++)P0['wr'+S][i]+=clamp(g[i]+(i==1?.12*k2:C[0][i]*q*.16)-P0['wr'+S][i],-.3,.3)*(e.sk>.3?.14:.035)}}tone*=.35}
-  while(r.acc>=h){r.acc-=h;let mv=0;
-   if(tone>.0008){const C=chF(),Q_=peF(),vd=e.vel,vl=hypot(vd[0],vd[2]),fd=C[2][1]<0||vl>1.5;for(const[S,q]of[['L',1],['R',-1]]){if(!e.cut||!e.cut[S=='L'?0:1]){if(live&&air_){/* hands shoot out toward the ground */const o=P0['sh'+S],to=[o[0]+vd[0]*.07+C[2][0]*.3+C[0][0]*q*.12,min(o[1]-.35,P0.che[1]-.3),o[2]+vd[2]*.07+C[2][2]*.3+C[0][2]*q*.12];for(const[k,t]of[['wr'+S,tone*1.7],['haR'.replace('R',S),tone*1.4]]){const p=P0[k];for(let i=0;i<3;i++)p[i]+=clamp(to[i]-p[i],-.3,.3)*t}}
-      else if(live){pull('wr'+S,P0.che,C,[q*.27,.02+(r.t>1.2?-.05:0),.2],tone);pull('el'+S,P0.che,C,[q*.34,-.02,-.02],tone*.7)}else{pull('wr'+S,P0.che,C,[q*.16,-.08,.24],tone);pull('el'+S,P0.che,C,[q*.3,-.1,.05],tone*.6)}}
-     const bend=live?(r.t>1.1?.30:.16):.12;pull('kn'+S,P0['hi'+S],Q_,[q*.05,-.34,bend],tone);pull('an'+S,P0['kn'+S],Q_,[0,-.34,-bend*.9],tone*.8)}
-    pull('top',P0.hea,C,[0,.2,live?.05:.02],tone*1.6);if(live&&r.t>1.15&&!fd){}if(live&&r.t>1.15){/* gathers itself */const u=.0042*smooth(1.15,1.6,r.t);P0.che[1]+=u*.5;P0.nec[1]+=u*.6;P0.hea[1]+=u*.6}
-    if(!live&&r.t<2.2&&random()<.012*(2.2-r.t)){const k=['wrL','wrR','knL','knR','anL','haR'][floor(random()*6)],p=P0[k];p[1]+=.02+random()*.02;p[0]+=(random()-.5)*.03}}
-   for(const k in r.p){const p=r.p[k],o=r.o[k];for(let i=0;i<3;i++){const v=(p[i]-o[i])*.996;o[i]=p[i];p[i]+=v}p[1]-=9.8*h*h;}
-   for(let it=0;it<7;it++){for(const[a,b,L_,s_,lo]of r.c){if(e.torn&&!!low[a]!=!!low[b])continue;const p=r.p[a],q=r.p[b],x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],d=sqrt(x*x+y*y+z*z)||1e-4;const tg=lo!=null?L_*lo:L_;if(lo!=null&&d>=tg)continue;const f=(d-tg)/d*.5*s_;p[0]+=x*f;p[1]+=y*f;p[2]+=z*f;q[0]-=x*f;q[1]-=y*f;q[2]-=z*f}
-    if(AN){const gk=smooth(0,.45,r.t);for(const k in AN){const p=r.p[k],t=AN[k];if(p&&t)for(let i=0;i<3;i++)p[i]+=(t[i]-p[i])*(.10+.55*gk)}}
-    if(e.state=='down'){const p=r.p.pel;const f=.012;const X=(e.pos[0]-p[0])*f,Z=(e.pos[2]-p[2])*f;for(const k of['pel','hiL','hiR','spi']){r.p[k][0]+=X;r.p[k][2]+=Z}}}
-   for(const k in r.p){const p=r.p[k],o=r.o[k],g=G(p[0],p[2],p[1]+.35)+(rad[k]||(M?.08:.045));if(p[1]<g){const vy=p[1]-o[1];p[1]=g;o[1]=g+(vy<-.02?vy*.18:0);o[0]+=(p[0]-o[0])*.42;o[2]+=(p[2]-o[2])*.42}if(r.still<.4){const x0=p[0],z0=p[2];clearOf(p,rad[k]||(M?.08:.045),this.k);if(p[0]!=x0||p[2]!=z0){o[0]=p[0]-(p[0]-x0)*.1;o[2]=p[2]-(p[2]-z0)*.1}}mv=max(mv,abs(p[0]-o[0])+abs(p[1]-o[1])+abs(p[2]-o[2]))}
-   r.still=mv<.0016?r.still+h:0}
-  const p=r.p,P=this.P,J=this.J;for(const k in p)P[k]=[...p[k]];const F=(x,y)=>{const Y=norm(y),Z=norm(cross(x,Y)),X=cross(Y,Z);return[...X,...Y,...Z]};const Rc=F(sub(p.shL,p.shR),sub(p.nec,p.che)),Rp=F(sub(p.hiL,p.hiR),sub(e.torn?add(mix3(p.hiL,p.hiR,.5),mul(cross(sub(p.hiL,p.hiR),sub(p.knL,p.hiL)),0)):p.spi,p.pel)),Rs=F(add(sub(p.shL,p.shR),sub(p.hiL,p.hiR)),sub(p.che,p.spi));
-  const Rpp=e.torn?F(sub(p.hiL,p.hiR),sub(mix3(p.hiL,p.hiR,.5),mix3(p.knL,p.knR,.5))):Rp;const Rh=F([Rc[0],Rc[1],Rc[2]],sub(p.top,p.hea)),Rn=F([Rc[0],Rc[1],Rc[2]],sub(p.hea,p.nec));P.Rc=Rc;P.Rh=Rh;P.fw=[Rc[6],Rc[7],Rc[8]];P.lf=[Rc[0],Rc[1],Rc[2]];
-  this.set(0,Rpp,J.pel,p.pel);this.set(1,e.torn?Rc:Rs,J.spi,p.spi);this.set(2,Rc,J.che,p.che);this.set(3,Rn,J.nec,p.nec);this.set(4,Rh,J.hea,p.hea);const JP=J.jaw||[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,this.mon?.28:.12,0)),JP,add(p.hea,m3v(Rh,sub(JP,J.hea))));
-  const up=[Rpp[6],Rpp[7],Rpp[8]],cf=[Rc[6],Rc[7],Rc[8]];for(const[q,S]of[[0,'L'],[3,'R']]){this.limb(5+q,p['sh'+S],p['el'+S],cf);this.limb(6+q,p['el'+S],p['wr'+S],cf);this.limb(7+q,p['wr'+S],p['ha'+S],cf);{const o=(7+q)*16,b=this.B;P['gr'+S]=[b[o+8],b[o+9],b[o+10]]}this.limb(11+q,p['hi'+S],p['kn'+S],up);this.limb(12+q,p['kn'+S],p['an'+S],up);this.limb(13+q,p['an'+S],p['ba'+S],norm(sub(p['kn'+S],p['an'+S])))}
-  P.mv=0}
  pose(e,dt,G){this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt)}
  pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=new Float32Array(this.B);this.mix=1;this.down=1;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
   this.pose2(e,dt,G);if(this.mix>0){this.mix-=dt/.6;const k=smooth(0,1,max(0,this.mix)),A=this.mixB,B=this.B;for(let i=0;i<BN*16;i++)B[i]=lerp(B[i],A[i],k)}}
@@ -81,8 +51,23 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(M&&e.state=='kill'){const u=smooth(0,.5,at);cp=lerp(cp,e.kv==2?1.02:.16,u);if(e.kv==2){pel[1]-=.42*smooth(.1,.55,at);cp+=.10*smooth(1.2,1.6,at)+.07*sin(at*12)*smooth(1.5,1.9,at)*smooth(3.9,3.3,at)}else cp+=e.kv==0?.30*smooth(1.85,2.3,at)*smooth(2.95,2.55,at):-.16*smooth(2.0,2.4,at)*smooth(3.3,2.8,at);pr+=.05*sin(at*7)*u}
   if(M&&a.n=='claw'){/* weight goes back, then through the blow, then it has to catch itself */const w0=smooth(0,.22,at)*smooth(.34,.24,at),w1=smooth(.22,.40,at)*smooth(1.0,.52,at),sv=a.v==1?1:a.v==2?-1:0;cp+=(sv?.34:.46)*w1-.16*w0;const b=.34*w1-.16*w0;pel=add(pel,[fw[0]*b,-.16*w1-.05*w0,fw[2]*b]);cy+=sv*(-.62*w0+.78*w1);hipY+=sv*(-.22*w0+.34*w1);pr+=sv*(.10*w0-.14*w1)}
   if(stg>0){cp-=.35*stg;pr+=sin(c*23)*.1*stg}
+  /* pulling at a branch: weight back and down, the body shaking with it */
+  if(!M&&e.brb&&e.brb.ph>0){const B=e.brb,q=B.ph==2?smooth(0,.3,B.t):0,up=B.ph==1?smooth(0,.4,B.t):1,hy=clamp(B.g[1]-e.pos[1]-1.75,0,.5);
+   cp-=.2*q+.12*hy*up;pel=add(pel,[-fw[0]*.07*q,-.08*q+.06*hy*up*(1-q),-fw[2]*.07*q]);pr+=.04*sin(c*9.5)*q}
+  /* off balance: the body leans the way it is going over and the hips chase it; a dazed head wanders */
+  let flail=stu;
+  if(!M&&e.state=='ok'){
+    const b=smooth(.05,1,e.bal||0),ba=e.balA??yaw,ra=wrapA(ba-yaw),dz=min(1,e.daze||0);
+    this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
+    cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);
+    pel=add(pel,[sin(ba)*.09*b,-.07*b,cos(ba)*.09*b]);
+    flail=max(flail,smooth(.3,.95,e.bal||0));
+  }
   if(air&&M)cp=lerp(cp,e.vel[1]>0?.35:.75,this.air);
-  if(tree){const n=e.tn||[1,0];cp=.12;pel=[x,y+J.pel[1]*.55,z];}
+  /* onto and off a trunk the body moves across, it does not jump; on it, hands and feet climb hand over hand */
+  this.trK=damp(this.trK||0,tree?1:0,tree?9:6,dt);
+  if(tree||this.trK>.01){const k=smooth(0,1,this.trK);cp=lerp(cp,.12,k);pel=mix3(pel,[x,y+J.pel[1]*.55,z],k)}
+  let cgH=null,cgF=null;if(tree){const rs=!this.wasTree;cgH=this.climbGrips('h',pel[1],.5,1.32,.14,dt,rs);cgF=this.climbGrips('f',pel[1],-.98,-.34,.15,dt,rs)}this.wasTree=tree;
   if(held){pel=[x,y+J.pel[1],z];cp=-.25+.15*sin(c*17);pr=sin(c*14)*.16}
   if(dw>0){const g=gy(x,z),H=M?.2:.135;const by=e.deadDir??1;const ly=g+H;pel[1]=held?pel[1]:lerp(pel[1],ly,pow(dw,e.state=='dead'?1.6:1));const hg=gy(x+fw[0]*by*(M?.9:.55),z+fw[2]*by*(M?.9:.55));const sl=atan2(hg-g,M?.9:.55);cp=lerp(cp,by*PI/2-sl*by-(crawl?.22:0),dw);pr=pr*(1-dw)+(crawl?.16*sin(cw):0)}
   pel=add(pel,[0,br*(1-dw),0]);
@@ -103,7 +88,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    if(sk>.35){const q=add(hip,add(mul(fw,.44),mul(lf,sg*.05)));q[1]=gy(q[0],q[2])+.095;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sk);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.13),[0,-.065,0])),k);pole=norm(add(mul(fw,1),[0,.35,0]))}
    else if(sit>.35){const L_=.62+(i?.06:0),q=add(hip,add(mul(fw,L_),mul(lf,sg*.12)));q[1]=gy(q[0],q[2])+.07;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sit);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.08),[0,.11,0])),k);pole=norm(add([0,1,0],mul(fw,.3)))}
    else if(dw>.3||tree||held||air){const dwn=dw>.3;
-    if(tree){const n=e.tn,r=e.tr;const t=[-n[1],0,n[0]];const c0=[x-n[0]*(r+HUG),0,z-n[1]*(r+HUG)];const A=1.05;const q=[n[0]*cos(A)+t[0]*sin(A)*-sg,n[1]*cos(A)+t[2]*sin(A)*-sg];ba=[c0[0]+q[0]*(r+.06),pel[1]-.62-(i?.16:0)+.12*sin(c*1.3)*0+(e.climb||0)*.18*sin(e.cp*6+i*PI),c0[2]+q[1]*(r+.06)];an=add(ba,[q[0]*.26,-.05,q[1]*.26]);pole=norm([q[0]*1.2,.9,q[1]*1.2]);up=[q[0],0,q[1]]}
+    if(tree){const n=e.tn,r=e.tr/(this.k||1);const t=[-n[1],0,n[0]];const c0=[x-n[0]*(r+HUG),0,z-n[1]*(r+HUG)];const A=1.05;const q=[n[0]*cos(A)+t[0]*sin(A)*-sg,n[1]*cos(A)+t[2]*sin(A)*-sg];const lf_=cgF?cgF.lift[i]:0;ba=[c0[0]+q[0]*(r+.06+.14*lf_),cgF?cgF.y[i]:pel[1]-.62-(i?.16:0),c0[2]+q[1]*(r+.06+.14*lf_)];an=add(ba,[q[0]*.26,-.05,q[1]*.26]);pole=norm([q[0]*1.2,.9,q[1]*1.2]);up=[q[0],0,q[1]]}
     else if(held){const k=sin(c*15+i*2.4);an=add(hip,[fw[0]*k*.28+lf[0]*sg*.08,-.74+.12*abs(k),fw[2]*k*.28+lf[2]*sg*.08]);ba=add(an,add(mul(fw,.11),[0,-.08,0]))}
     else if(dwn){const by=e.deadDir??1;const L_=(this.l[2]+this.l[3])*(i?.93:.8);const d=add(mul(fw,-by),mul(lf,sg*(i?.2:.42)));const q=[hip[0]+d[0]*L_,0,hip[2]+d[2]*L_];q[1]=gy(q[0],q[2])+(M?.09:.07);if(crawl)q[1]+=0;const tw=crawl?0:e.state=='dead'?max(0,1.5-(e.deadT||0))*.12*sin(c*21+i):M?.08*sin(c*5+i):0;an=add(q,[0,tw*.3,0]);const bd=norm(add(mul(d,by>0?.35:.5),[lf[0]*sg*.5,by>0?-.4:.9,lf[2]*sg*.5]));ba=madd(an,bd,len(this.ah));ba[1]=max(ba[1],gy(ba[0],ba[2])+.03);pole=by>0?add(mul(lf,sg),[0,-.4,0]):add(mul(lf,sg*.7),[0,.9,0]);
       if(dw<1&&!air){const A0=this.ankle(F,yaw,gy,1);const k=smooth(.3,1,dw);an=mix3(A0.an,an,k);ba=mix3(A0.ba,ba,k)}}
@@ -126,7 +111,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      else if(!lead){/* the swinging arm: up and behind the shoulder, across, and on past */const up=CR([sg*1.02,.46,-.34]),mid=e.atP&&dist(e.atP,sh)<reach*1.2?e.atP:CR([sg*.18,-.18,1.22]),th=CR([-sg*.62,-.52,.62]);const q1=smooth(.24,.38,at),q2=smooth(.37,.54,at);t=mix3(mix3(mix3(mix3(t,up,k),mid,q1),th,q2),t,smooth(.60,fin,at));hd=[-sg*.7,-.2,.8]}
      else{/* the other hand stays low and braces */t=mix3(t,CR([sg*.62,-.82,.48]),k*(1-back))}}
     if(air){const g=CR([sg*.5,.45,.95]);t=mix3(t,g,this.air);hd=[0,0,1]}
-    if(tree){const n=e.tn,r=e.tr,tt=[-n[1],0,n[0]],c0=[x-n[0]*(r+HUG),0,z-n[1]*(r+HUG)],A=1.5,q=[n[0]*cos(A)-tt[0]*sin(A)*sg,n[1]*cos(A)-tt[2]*sin(A)*sg];t=[c0[0]+q[0]*(r+.1),sh[1]+.3+(i?.22:0)+(e.climb||0)*.2*sin(e.cp*6+i*PI+PI),c0[2]+q[1]*(r+.1)];pole=[q[0],-.5,q[1]];hd=null;grip=[0,1,0]}
+    if(tree){const n=e.tn,r=e.tr/(this.k||1),tt=[-n[1],0,n[0]],c0=[x-n[0]*(r+HUG),0,z-n[1]*(r+HUG)],A=1.5,q=[n[0]*cos(A)-tt[0]*sin(A)*sg,n[1]*cos(A)-tt[2]*sin(A)*sg];const lh=cgH?cgH.lift[i]:0;t=[c0[0]+q[0]*(r+.1+.16*lh),cgH?cgH.y[i]:sh[1]+.3+(i?.22:0),c0[2]+q[1]*(r+.1+.16*lh)];pole=[q[0],-.5,q[1]];hd=null;grip=[0,1,0]}
     if(e.state=='kill'){const k=smooth(0,.35,at);let g;if(e.kv==0)g=CR([sg*(.22+.02*sin(at*21)),-.10+.10*smooth(.4,1.1,at),.98-.22*smooth(1.8,2.3,at)]);else if(e.kv==1){const r=smooth(2.0,2.42,at),j=.03*sin(at*24)*smooth(1.2,1.9,at)*(1-r);g=CR([sg*(.10+.62*r+j),(i?-.30:.20)+(i?-.12:.14)*r,.92-.1*r])}else g=i?[e.kp[0],e.kp[1]+.14,e.kp[2]]:[e.kp[0]+lf[0]*.55-fw[0]*.2,gy(e.kp[0]+lf[0]*.55,e.kp[2]+lf[2]*.55)+.17,e.kp[2]+lf[2]*.55-fw[2]*.2];t=mix3(t,g,k*(1-smooth(a.len-.5,a.len,at)));hd=[0,0,1]}
     if(e.carry){const big=e.carry=='boulder';if(big||i==1)t=mix3(t,CR([sg*(big?.22:.4),big?.3:-.1,.5]),1-qd*.0)}
     if(a.n=='throw'){const q0=smooth(0,.2,at)*(1-smooth(.22,.34,at)),q=smooth(.22,.34,at)*(1-smooth(.5,.85,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.3,.95,-.25]),q0),CR([sg*.16,.1,1.0]),q)}
@@ -144,10 +129,15 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:k=='fork'?.42:.34;t=madd(P.wrR,g,sl);grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(k=='fork'||k=='shotgun'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
-    if(stu>.02){const w=c*11+i*PI;t=mix3(t,CR([sg*(.42+.12*sin(w)),.18+.2*cos(w),.30+.15*sin(w)]),min(1,stu*1.3)*(role?.6:1))}
+    if(flail>.02){const w=c*11+i*PI;t=mix3(t,CR([sg*(.42+.12*sin(w)),.18+.2*cos(w),.30+.15*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
     if(sk>.1&&!role){t=mix3(t,add(P['kn'+s]||sh,[0,.07,0]),sk);grip=null}
     if(hu>.25&&!role&&e.limb&&e.limb[i])t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
-    if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q)}
+    if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if((A.k=='give'||A.k=='recv')&&i==(A.w??1)&&A.p){t=mix3(t,mul(A.p,1/(this.k||1)),q);grip=A.k=='give'?grip:null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q)}
+    if(e.brb&&e.brb.ph>0&&role!='light'){/* both free hands round the branch; pulling, they work it down and back */
+     const B=e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
+     const g=add(B.g,[B.dir[0]*sg*.07-fw[0]*.04*pl,(-.03-.07*pl+j*pl)*(1-.3*i),B.dir[2]*sg*.07-fw[2]*.04*pl]);
+     t=mix3(t,g,u);pole=[lf[0]*sg*.6,-.6,lf[2]*sg*.6];grip=null;hd=[0,-1,.2];
+     /* open while reaching, then the fingers close hard round the wood */this.fcSet(i,B.ph==1?(B.t<.32?.04:.92):.97,.08)}
     if(e.use&&e.use.k!='self'){const g=e.useP||add(e.pos,add(mul(fw,.5),[0,1,0])),u=smooth(0,.35,e.use.t),wb=sin(c*5.2+i*2.4);const free=role!='light'||e.use.k=='relight'||e.use.k=='lightit';if(e.use.k=='branch'){t=mix3(t,add(g,add(mul(lf,sg*.12),[0,.06*i-.05*abs(sin(c*2.6)),0])),u);grip=null}else if(e.use.k=='relight'||e.use.k=='lightit'){if(role=='light')t=mix3(t,mix3(sh,g,min(1,.52/max(.1,dist(sh,g)))),u)}else if(free||i==1){t=mix3(t,add(g,add(mul(lf,sg*.06+.035*wb),[0,.05+.035*cos(c*5.2+i*2),0])),u);grip=null}}
     if(sit>.02&&e.use){/* hands work the belt round their own stump */const L4=e.use.limb??2;const tg=L4<2?mix3(P['shL'],P['elL'],0):null;let g;if(L4>=2){const S=L4==2?'L':'R';g=mix3(P['hi'+S],P['kn'+S],.5);g=add(g,[0,.05,0])}else{const S=L4==0?'L':'R',q=L4==0?1:-1;g=add(rel(P.che,Rc,'che','sh'+S),m3v(Rc,[q*.05,-.12,.06]))}if(L4!=i){const ph3=c*3.4,pl=max(0,sin(c*1.15));t=mix3(t,add(g,add(mul(lf,(sg*.05+.06*sin(ph3+i*PI))),add([0,.03+.05*cos(ph3+i*PI)+pl*.07,0],mul(fw,.03)))),sit);grip=null;pole=m3v(Rc,[sg*.9,-.2,-.2])}}
     if(air&&!held)t=mix3(t,CR([sg*.45,.12,.25]),this.air*.7);

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GrimWood.Party is updating</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060807">
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<!-- Shown by Caddy while the game server restarts for an update (see deploy/install.sh). It waits, then reloads by itself. -->
+<style>
+html,body{margin:0;height:100%;background:#060807;color:#ece5d6;font:17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box;
+ background:radial-gradient(ellipse at 50% 35%,#16201e 0,#060807 70%)}
+.lg{font:400 56px/.9 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill;text-shadow:0 3px 30px #000}
+.lg em{display:block;font-style:normal;font-size:.62em;color:#e8692b;margin:.08em 0 0 .12em}
+h2{font:400 28px/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:26px 0 6px}p{margin:0;color:#aca493}
+.bar{width:min(340px,80vw);height:3px;margin:22px auto 0;background:rgba(236,229,214,.16);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#e8692b;transition:width .25s linear}
+.eyes{margin:34px auto 0;width:60px;height:10px;position:relative;opacity:0;animation:blink 7s infinite}
+.eyes:before,.eyes:after{content:"";position:absolute;top:0;width:12px;height:6px;border-radius:50%;background:#ffd9b0;box-shadow:0 0 10px 3px rgba(232,105,43,.8)}
+.eyes:before{left:6px}.eyes:after{right:6px}
+@keyframes blink{0%,60%{opacity:0}66%,90%{opacity:.9}92%{opacity:0}94%{opacity:.9}100%{opacity:0}}
+</style></head><body>
+<div><div class="lg">Grimwood<em>Party</em></div>
+<h2 id="t">The game is updating</h2><p id="s">Back in a moment.</p><div class="bar" id="b"><i id="f"></i></div>
+<div class="eyes"></div></div>
+<script>
+const ETA = 45, start = +(sessionStorage.getItem('gwUpd') || Date.now()); sessionStorage.setItem('gwUpd', start);
+const t = document.getElementById('t'), s = document.getElementById('s'), f = document.getElementById('f'), b = document.getElementById('b');
+function tick() {
+  const el = (Date.now() - start) / 1000, left = ETA - el;
+  if (left > -30) { t.textContent = 'The game is updating'; s.textContent = left > 1 ? 'Back in about ' + Math.ceil(left) + ' seconds.' : 'Almost there.'; b.hidden = false; f.style.width = Math.min(100, el / ETA * 100) + '%'; }
+  else { t.textContent = 'The game is down for an update'; s.textContent = 'It will be back shortly. This page reconnects by itself.'; b.hidden = true; }
+}
+async function poll() {
+  try { const r = await fetch('/healthz?' + Date.now(), {cache: 'no-store'}); if (r.ok && (await r.text()).startsWith('ok')) { sessionStorage.removeItem('gwUpd'); f.style.width = '100%'; setTimeout(() => location.reload(), 300); return; } } catch (e) {}
+  setTimeout(poll, 2000);
+}
+tick(); setInterval(tick, 250); setTimeout(poll, 1500);
+</script></body></html>

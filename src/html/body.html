@@ -1,23 +1,121 @@
 <canvas id="c"></canvas>
 <div id="load"><h1>Grimwood<em>Party</em></h1><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p></div>
-<main id="menu" class="ui" hidden><div id="mp"><h1>Grimwood<em>Party</em></h1>
-<input type="text" id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
-<div class="seg" id="ltabs"><button data-v="face">Face</button><button data-v="hat">Head</button><button data-v="body">Body</button><button data-v="wear">Clothes</button><button data-v="kit">Kit</button><button data-v="feat">Feats</button></div>
-<div id="look"></div>
-<div class="row"><button class="big" id="bPlay" style="flex:1">Play</button><button class="ic" id="bDice" aria-label="Random look" style="width:56px;height:56px"></button></div></div></main>
+
+<!-- main menu: the woods, your person in a pool of light, and only the few things you need -->
+<main id="menu" class="ui" hidden>
+ <div id="mHome">
+  <h1>Grimwood<em>Party</em></h1>
+  <p class="tagline">One of you is the thing in the trees.</p>
+  <nav class="mnav">
+   <button class="big" id="bPlay">Play</button>
+   <button class="sm" id="bCust">Customize</button>
+  </nav>
+  <p class="mstat dim" id="mNet" role="status"></p>
+ </div>
+ <button class="hot" id="bHot" hidden><span>Customize</span></button>
+
+ <!-- character screen -->
+ <div id="cust" hidden>
+  <div class="cpanel">
+   <header class="chead">
+    <button class="back" id="bCDone" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button>
+    <input type="text" id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
+   </header>
+   <div class="ctabs" id="ctabs" role="tablist"></div>
+   <div class="cbody" id="cbody"></div>
+   <footer class="cfoot">
+    <button class="sm ico" id="bRand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></svg><span id="bRandT">Randomize</span></button>
+    <button class="sm ico" id="bUndo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg><span>Undo</span></button>
+    <button class="sm ico" id="bReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset</span></button>
+   </footer>
+  </div>
+  <aside class="spanel" id="spanel" aria-label="Your stats">
+   <h3>What it does</h3>
+   <div id="stats"></div>
+   <p class="dim small" id="sNote"></p>
+  </aside>
+  <p class="drag dim" id="dragHint">Drag to turn</p>
+  <button class="sm" id="bDice" hidden aria-label="Random look"></button>
+ </div>
+</main>
 <button class="ic" id="gear" aria-label="Settings" hidden></button>
-<section id="play" class="ui scr" hidden><div class="card"><button class="big" id="bBack2" hidden>Go back to your night</button><button class="big" id="bSolo">Play alone</button><p class="dim" style="margin-top:-8px">You and the AI. Works without internet, and you can pause.</p><p id="nst" role="status"></p><div id="mpl" hidden><button class="sm" id="bNew" style="min-height:56px;font:400 22px/1 var(--serif)">Make a game for friends</button><div class="f"><span>Or type a friend's code</span><input type="text" id="codeIn" maxlength="4" placeholder="----" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><button class="sm" id="bJoin" style="min-height:52px">Join</button><p id="jn" class="dim" role="status"></p></div><div class="row sb"><button class="txt" id="bPB">Back</button><button class="txt" id="bHist">Past nights</button></div></div></section>
-<section id="lobby" class="ui scr" hidden><div class="card w"><h2 id="soloH">Your night</h2><div class="row sb" id="codeRow"><div><p class="dim">Friends join with this code</p><div id="code"></div></div><button class="sm" id="bCopy">Copy code</button></div>
-<div class="cols"><div><div class="f"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div><ul id="plist"></ul><p class="dim" id="lnote"></p><div class="row"><button class="big" id="bGo">Start the night</button><button class="txt" id="bLeave">Leave</button></div></div>
-<div id="hostOnly"><div class="f"><span>People</span><div class="seg" id="sPpl"></div></div><button class="tog" id="tFill">Fill empty places with AI<i></i></button><div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">1</button><button data-v="2">2</button></div></div><div class="f"><span>Difficulty of an AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div><div class="f"><span>Competence of AI friends</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div><div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div><div class="f"><span>The woods</span><div class="seg" id="sLand"><button data-v="0">Mostly forest</button><button data-v="1">Some places</button><button data-v="2">Built up</button></div></div><div class="f"><span>Things to find</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div><button class="sm" id="bAdv">Advanced<span class="dim" id="advN"></span></button></div></div>
+
+<!-- play: create, join with a code, open games, or alone -->
+<section id="play" class="ui scr" hidden><div class="card w">
+ <div id="pChoose" class="pv">
+  <h2>Play</h2>
+  <button class="big" id="bBack2" hidden>Go back to your night</button>
+  <div class="choices">
+   <button class="choice" id="cCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Create a game</b><span>Pick the rules. Friends join with a code.</span></button>
+   <button class="choice" id="cJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6"/></svg><b>Join with a code</b><span>Type the four letters a friend gives you.</span></button>
+   <button class="choice" id="cOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Open games</b><span id="cOpenS">Games anyone can join, no code needed.</span></button>
+  </div>
+  <p id="nst" role="status"></p>
+  <div class="solo"><button class="sm" id="bSolo">Play alone with AI</button><span class="dim">Works without internet, and you can pause.</span></div>
+  <div class="row sb"><button class="txt" id="bPB">Back</button><button class="txt" id="bHist">Past nights</button></div>
+ </div>
+ <div id="pJoin" class="pv" hidden>
+  <h2>Join with a code</h2>
+  <p class="dim">Ask whoever made the game for its four-letter code.</p>
+  <input type="text" id="codeIn" maxlength="4" placeholder="----" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+  <div id="jn" class="jn" role="status" aria-live="polite"></div>
+  <button class="big" id="bJoin">Join</button>
+  <div class="row sb"><button class="txt" data-back>Back</button></div>
+ </div>
+ <div id="pOpen" class="pv" hidden>
+  <div class="row sb"><h2>Open games</h2><button class="sm" id="bRef">Refresh</button></div>
+  <div id="olist" role="list"></div>
+  <div id="oEmpty" class="empty" hidden></div>
+  <div class="row sb"><button class="txt" data-back>Back</button><button class="txt" id="bOCreate">Create one instead</button></div>
+ </div>
 </div></section>
+
+<!-- a game being set up: create-a-game options for the host, the waiting room for everyone -->
+<section id="lobby" class="ui scr" hidden><div class="card wl">
+ <header class="lhead"><div><p class="eyebrow" id="lKind">Your game</p><h2 id="soloH">Your night</h2></div><button class="txt" id="bLeave">Leave</button></header>
+ <div class="lcols">
+  <div class="lside">
+   <div class="codecard" id="codeRow"><div><p class="dim">Friends join with this code</p><div id="code"></div></div><button class="sm" id="bCopy">Copy</button></div>
+   <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
+   <div class="f" id="gnRow"><span>Game name</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Game name" autocomplete="off" spellcheck="false"></div>
+   <div class="f"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
+   <div id="pbox"><h3 id="pcount">People here</h3><ul id="plist"></ul></div>
+   <p class="dim" id="lnote"></p>
+   <button class="big" id="bGo">Start the night</button>
+  </div>
+  <div id="hostOnly" class="lopts">
+   <section class="osec"><h3>The night</h3>
+    <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
+    <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
+    <div class="f"><span>How hard an AI monster hunts</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
+   </section>
+   <section class="osec"><h3>People</h3>
+    <div class="f"><span>People in the woods</span><div class="seg" id="sPpl"></div></div>
+    <button class="tog" id="tFill">Fill empty places with AI<i></i></button>
+    <div class="f" id="compRow"><span>AI friends</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
+   </section>
+   <section class="osec"><h3>The woods</h3>
+    <div class="f"><span>Places in the woods</span><div class="seg" id="sLand"><button data-v="0">Mostly forest</button><button data-v="1">Some places</button><button data-v="2">Built up</button></div></div>
+    <div class="f"><span>Things to find</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>
+    <div class="f"><span>What can be found</span><div id="opts"></div></div>
+   </section>
+   <section class="osec"><h3>Rules</h3>
+    <button class="tog" id="tFF">Friendly fire<i></i></button>
+    <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
+   </section>
+  </div>
+ </div>
+</div></section>
+
 <div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
 <div id="touch" hidden><div id="stk" hidden><i></i></div></div><button class="ic" id="pz" hidden aria-label="Menu"></button>
+<button class="skip" id="bSkip" hidden>Skip</button>
+<div id="cap" hidden><p id="capT"></p><p id="capS"></p></div>
 <section id="pause" class="ui scr" hidden><div class="card"><h2 id="pt"></h2><p class="dim" id="pinfo"></p><button class="big" id="bRes">Back to the woods</button><button class="sm" id="bSet">Settings</button><button class="txt" id="bQuit">Leave game</button></div></section>
-<section id="adv" class="ui scr" hidden><div class="card"><h2>Advanced</h2><div id="advB"><button class="tog" id="tFF">Friendly fire<i></i></button><button class="tog" id="tSpec">The dead can watch the monster<i></i></button><h3>What can be found</h3><div id="opts"></div></div><button class="big" id="advX">Done</button></div></section>
+<section id="adv" class="ui scr" hidden></section>
 <section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS" style="min-height:56px">Skip, I know how to play</button></div></div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
-<section id="end" class="ui" hidden><div class="rp"><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
+<section id="end" class="ui" hidden><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
 <section id="hist" class="ui scr" hidden><div class="card"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
 <section id="warn" class="ui scr" hidden><div class="card"><h2>Before you go in</h2><p id="wP">This game has blood and gore in it. People get hurt, lose arms and legs, and die, and it is meant to be frightening. If you would rather not see that, this might not be the game for you.</p><div class="row"><button class="big" id="wY">I am fine with that</button><button class="txt" id="wN">Not for me</button></div></div></section>
 <section id="set" class="ui" hidden><div class="in"><div class="row sb"><h2>Settings</h2><button class="sm" id="bDone">Done</button></div><div id="tabs"></div><div id="pane"></div></div></section>
