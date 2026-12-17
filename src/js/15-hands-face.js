@@ -1,0 +1,87 @@
+/* Hands and face for people: finger bones that close around whatever is held, blinking, eye movement
+   and the mouth. Runs after every pose (including the ragdoll), in the rig's unscaled space.
+
+   Finger curl per hand lives in rig.fc[0|1] (0 open .. 1 fist round a handle), eased toward a target
+   picked from what the hand is doing. Anything can override a hand for a moment with rig.fcSet(i, v, secs). */
+
+/* 4x4 column-major helpers for the finger chains */
+function m4rot(j, a, t) {/* rotation by t about the axis a through point j */
+  const c = cos(t), s = sin(t), u = 1 - c, [x, y, z] = a;
+  const R = [c + x * x * u, y * x * u + z * s, z * x * u - y * s, x * y * u - z * s, c + y * y * u, z * y * u + x * s, x * z * u + y * s, y * z * u - x * s, c + z * z * u];
+  const tj = m3v(R, j);
+  return [R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, j[0] - tj[0], j[1] - tj[1], j[2] - tj[2], 1];
+}
+function m4mul(a, ao, b, out, oo) {
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0; for (let k = 0; k < 4; k++) s += a[ao + k * 4 + r] * b[c * 4 + k];
+    out[oo + c * 4 + r] = s;
+  }
+}
+const _fm = new Float32Array(16), _fc = new Float32Array(16);
+
+Rig.prototype.fcSet = function (i, v, t) { (this.fo || (this.fo = [null, null]))[i] = {v, t} };
+
+Rig.prototype.fingers = function (e, dt) {
+  const B = this.B;
+  if (this.mon || !HFING) {/* no finger rig: the finger bones follow the hand */
+    for (let s = 0; s < 2; s++) for (let k = 0; k < 15; k++) B.copyWithin((18 + 15 * s + k) * 16, (s ? 10 : 7) * 16, (s ? 10 : 7) * 16 + 16);
+    return;
+  }
+  const a = e.anim || {}, c = this.clk || 0, run = smooth(2, 5, this.sp || 0);
+  for (let s = 0; s < 2; s++) {
+    const H = (e.hold || [])[s], role = H && H.r;
+    let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
+    if (role == 'light' || role == 'tool') g = .92;
+    else if (role == 'off') g = .78;
+    if (e.state == 'tree') g = .72;
+    if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
+    if (this.rag) g = e.state == 'dead' ? .42 + .1 * s : .7;
+    if (e.cut && e.cut[s]) g = .5;
+    /* reaching for something: open, then close on it */
+    const A = e.act;
+    if (A && (A.k == 'take' || A.k == 'snuff') && s == (A.w ?? (A.k == 'snuff' ? 0 : 1))) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
+    if (e.use && e.use.k == 'branch' && !role) g = .2 + .7 * smooth(.25, .5, e.use.t || 0);
+    if (a.n == 'claw' || (a.n == 'stab' && !role)) g = .95;
+    const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }
+    this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
+    const C = this.fc[s], ch = HFING[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
+    for (let f = 0; f < 5; f++) {
+      const F = ch[f];
+      /* knuckle, middle and end joint angles; the little finger closes a touch more */
+      const th = f == 0 ? [.25 + C * .5, C * .35, C * .55] : [C * 1.28 * (1 + .05 * (f - 1)), .12 + C * 1.45, .08 + C * .9];
+      let T = null;
+      for (let k = 0; k < 3; k++) {
+        const R = m4rot(F.j[k], F.a[k], th[k]);
+        if (T) { m4mul(T, 0, R, _fc, 0); T = Float32Array.from(_fc) } else T = Float32Array.from(R);
+        m4mul(B, hb, T, B, (18 + 15 * s + 3 * f + k) * 16);
+      }
+    }
+  }
+};
+
+/* blinking, where the eyes look, pupils */
+Rig.prototype.face = function (e, dt) {
+  if (this.mon) return;
+  const c = this.clk || 0;
+  this.bk = (this.bk ?? 2 + random() * 3) - dt;
+  if (this.bk < 0) { this.bk = (random() < .2 ? .3 : 2 + random() * 4) * (e.state == 'held' ? .4 : 1); this.bs = 0 }
+  this.bs = (this.bs ?? 1) + dt / .16;
+  let b = this.bs < 1 ? sin(this.bs * PI) : 0;
+  if (e.state == 'dead') b = .55; else if (this.rag) b = .85;
+  if (this.sleep) b = 1;
+  this.blink = b;
+  /* small, quick eye movements between steady looks */
+  this.sk = (this.sk ?? 1) - dt;
+  if (this.sk < 0) { this.sk = .4 + random() * 2.2; this.lt = [(random() - .5) * .35, (random() - .5) * .2] }
+  const lt = this.lt || [0, 0], L = this.look || (this.look = [0, 0, 1, 0]);
+  L[0] = damp(L[0], lt[0], 30, dt); L[1] = damp(L[1], lt[1], 30, dt); L[2] = e.state == 'dead' ? 1.6 : 1 + .3 * sin(c * .3);
+};
+
+/* how open the mouth is (0..1): panting, screaming when held, slack when dead */
+Rig.prototype.mouth = function (e, c) {
+  if (e.state == 'held' || e.state == 'pinned') return .55 + .3 * sin(c * 9);
+  if (e.state == 'dead') return .3;
+  if (e.state == 'down') return .25 + .1 * sin(c * 3);
+  const tired = e.tired || (e.en ?? 100) < 30;
+  return (tired ? .22 + .12 * abs(sin(c * 4.2)) : .03 * (.5 + .5 * sin(c * .9))) + .12 * smooth(3, 6, this.sp || 0);
+};

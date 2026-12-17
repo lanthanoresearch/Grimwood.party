@@ -9,7 +9,7 @@ const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.smoke'); mkdirSync(out, {recursive: true});
 const url = 'file://' + resolve('index.html');
 const errs = [];
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: 1280, height: 720}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
