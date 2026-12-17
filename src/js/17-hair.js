@@ -86,16 +86,23 @@ function scatter(B, fieldAt, n, rnd, minF = -.001) {
   return out;
 }
 
-/* builds the hair (and beard) cards for a body; cached on it per style */
+/* builds the hair (and beard) cards for a body and style; cached (several people can share a body) */
+const HAIRCACHE = new Map();
 function hairFor(A, B) {
   const ht = A.hat | 0, fc = A.f | 0;
   const covered = ht == 3 || fc == 4 || fc == 9, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
   const hs = covered ? -1 : A.hair | 0, bd = masked || (isFem(A) && !(A.beard > 0)) ? 0 : A.beard | 0;
   const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? 1 : 0, bd, fc == 1 || fc == 8 ? 1 : 0].join();
-  if (B.hair && B.hair.key == key) return B.hair;
-  if (B.hair) B.hair.free();
-  B.hair = buildHair(A, B, hs, bd, key);
-  return B.hair;
+  const ck = (B.key || 'base') + '|' + key;
+  let h = HAIRCACHE.get(ck);
+  if (h) { HAIRCACHE.delete(ck); HAIRCACHE.set(ck, h); return h }
+  /* a few new heads of hair per frame at most */
+  if (BODY.hq >= 2) return {n: 0};
+  BODY.hq++;
+  h = buildHair(A, B, hs, bd, key);
+  HAIRCACHE.set(ck, h);
+  if (HAIRCACHE.size > 48) { const [k0, o] = HAIRCACHE.entries().next().value; HAIRCACHE.delete(k0); o.free() }
+  return h;
 }
 
 function buildHair(A, B, hs, bd, key) {

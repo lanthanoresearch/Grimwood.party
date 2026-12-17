@@ -278,7 +278,7 @@ function buildBody(A) {
   const tag = tagFrame(P, N, J);
   const disp = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) disp[i] = shapeOnly[i] - pos0[i];
   return {va, dyn, J, W, eyes, land, tag, P, N, disp, A: {...A},
-    free() { gl.deleteBuffer(dyn); gl.deleteVertexArray(va); if (this.hair) this.hair.free && this.hair.free() }};
+    free() { gl.deleteBuffer(dyn); gl.deleteVertexArray(va); this.hp = null }};
 }
 
 function vertexNormals(P, tri, nv) {

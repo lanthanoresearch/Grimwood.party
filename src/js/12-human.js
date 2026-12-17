@@ -79,7 +79,7 @@ const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4
 let _drawFrame = -1;
 /* draws characters for one pass. P is PR.ch (lit), PR.chD (depth only) or PR.chM; LU are the lighting uniforms */
 function drawChars(P, vp, f, LU, cam, ents) {
-  if (_drawFrame != frameNo) { _drawFrame = frameNo; BODY.queue = 0; tagFrameStart() }
+  if (_drawFrame != frameNo) { _drawFrame = frameNo; BODY.queue = 0; BODY.hq = 0; tagFrameStart() }
   gl.useProgram(P.p); if (LU) setU(P, LU);
   setU(P, {uVP: vp, uSh: 0, uHairT: T(HAIRT, 11)});
   if (LU) setU(P, {uFab: T(FABT, 10, gl.TEXTURE_2D_ARRAY), uTagT: T(TAGT, 12)});
