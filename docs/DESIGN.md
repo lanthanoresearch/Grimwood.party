@@ -238,8 +238,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
 
 ### Controls, pause and settings
-- On phones, menus, customizing and the lobby work held upright. Only when a night starts does the game turn sideways, and only
-  if the "Turn sideways when playing" setting is on (default on). Back in the menus the phone rotates freely again.
+- Outside gameplay (menus, customizing, lobby) the game leaves the device exactly as the player has it (upright or sideways,
+  full screen or not). Entering a night, it goes full screen and turns sideways on phones (settings "Full screen when playing"
+  and "Turn sideways when playing", both on by default) and keeps full screen during play. Back in the menus it restores how
+  the player had the device before the night (e.g. leaves full screen if they were not in it).
 - Settings are organized into clear tabs, with Graphics as its own tab (quality presets including Auto and Battery saver, and
   individual options). Phones run cool and smooth: auto quality, 30 fps cap and low settings by default on phones.
 - Pause on **Esc** and **P**, without leaving fullscreen. Use the Keyboard Lock API in fullscreen so Esc doesn't exit, and P as a fallback.
