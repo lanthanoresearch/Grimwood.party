@@ -25,7 +25,7 @@ await p.waitForTimeout(4000); await shot('01-menu');
 for (const role of ['h', 'm']) {
   await E(`SET.role='${role}';hostGame(1)`); await p.waitForTimeout(500);
   await E(`$('bGo').click()`);
-  for (let i = 0; i < 40; i++) { await p.waitForTimeout(500); if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); if (await E(`G.phase`) == 'play') break; }
+  for (let i = 0; i < 40; i++) { await p.waitForTimeout(500); if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); if (await E(`G.phase`) == 'cut') await E('G.ct=CUTL'); if (await E(`G.phase`) == 'play') break; }
   console.log(role, 'phase', await E('G.phase'));
   await p.waitForTimeout(5000); await shot(`02-play-${role}`);
   await E(`IN.d.KeyW=1`); await p.waitForTimeout(3000); await E(`IN.d={}`); await shot(`03-move-${role}`);

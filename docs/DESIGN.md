@@ -1,0 +1,73 @@
+# Grimwood Party: design brief and working rules
+
+This is the brief every contributor (human or agent) works from. Keep the concept and the vibe: a night-time
+monster party game in a huge dark forest, one player is the thing in the trees. Upgrade everything else.
+
+## The owner's requirements
+
+### Models
+- Every person has a realistic body, face, hands (fingers), feet and head. Hair, clothes and kit render at high quality.
+- The monster is heavily upgraded and looks great up close and far away.
+- Every person always has a head. First-person views never hide the head from other players, or in the intro zoom-in.
+  Hide it only from your own first-person camera, using near-plane/shader masking of your own body.
+
+### Main menu and character screen
+- On start: the dark woods. Your person stands in a pool of light holding what they are equipped with (a torch is a lit torch).
+  Monster eyes open in the dark now and then; a dark shape moves back and forth between the trees.
+  The customization controls are NOT in your face on first start.
+- A clear **Customize** button, plus a button that appears when you hover over or tap your character. Works the same on PC, touch and gamepad.
+- Opening Customize is AAA-style: the camera glides in and the character comes into focus (depth of field, rim light).
+  Switching items shows the swap happening physically (the hand puts one item away and takes the next; clothes change with a visible transition).
+- A stats panel sits beside the character. Changing feats or kit shows the effect live: run speed, stamina and the rest go up or down,
+  with the change highlighted. Feat points are shown as *added* on top of a base, not as the total.
+  `src/js/39-stats.js` (`heroStats(ap, kit)`) is the single source of truth, used by the simulation and the menu.
+
+### Play flow and lobbies
+- **Play** → three clear choices: **Create a game**, **Join with a code**, **Open games** (a list of public games to join with no code).
+- Join with a code: type the code and get an immediate, clear answer (joined / no such game / full / already started).
+- Create a game: every option (monsters, length, people, AI fill, land, difficulty, items, friendly fire, spectating...) laid out
+  professionally, plus **Anyone can join** (listed under Open games, no code needed) vs **Code only**.
+- Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.
+
+### Gameplay and physics
+- Realistic **active ragdoll**: limbs are springy and pull toward a natural protective pose (curl up, arms in), never limp spaghetti.
+  People and the monster stumble and trip first and fall only when it makes sense. They recover by getting up naturally.
+- The monster has every stat maxed: unlimited stamina, unlimited night/heat vision, the strongest and fastest.
+  It can still trip or bumble occasionally.
+- Tree climbing works smoothly and looks good.
+- Branches: you can only break a branch you can actually see on a tree, low enough to reach. Press E, the person walks to it,
+  reaches up, grabs it and breaks it off. No invisible freebie branches.
+- First-person works well for people and for the monster. The monster's first person must be usable (camera placement, foliage culling near the camera).
+
+### World
+- Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
+- Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
+  from the same core pieces (seeded by the match).
+- The edge of the world is a cliff drop into darkness. Falling off kills you. Nothing tall blocks the horizon, so the sky is always visible.
+- A great night sky and moonlight. The moon is fixed, so lighting and shadows for static things are **baked**.
+  Moving things (people, the monster, items) cast dynamic shadows.
+- All textures and lighting are high quality and realistic.
+
+### Audio
+- Engulfing, realistic soundscape: layered ambience (wind in canopy, distant animals, creaks), convolution reverb that changes with
+  surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
+
+### Controls, pause and settings
+- Pause on **Esc** and **P**, without leaving fullscreen. Use the Keyboard Lock API in fullscreen so Esc doesn't exit, and P as a fallback.
+- Menus are organized so you find things where you expect them: Pause → Resume / Settings / How to play / Leave.
+  Settings → Graphics / Audio / Controls / Account / Accessibility.
+- Full remapping: every action for keyboard + mouse, gamepad and touch. Touch layout editor (drag, resize) with **separate layouts for portrait and landscape**.
+  Simple and Advanced control presets with very good defaults.
+
+### App
+- Installable PWA: `manifest.webmanifest`, icons, and a service worker that caches the game for fast loads and offline single player.
+
+## Working rules
+- Edit `src/`, never `index.html` directly. Run `node scripts/build.mjs` to rebuild and `node scripts/smoke.mjs` to check
+  (it must print `smoke ok`). Look at the screenshots it saves in `.smoke/`.
+- JS files in `src/js/` are concatenated in name order into one script inside one block scope. Top-level names are shared between files.
+  Put new systems in **new files** (for example `12-ragdoll.js`) rather than growing old ones.
+- Runtime assets go in `assets/` (`assets/models`, `assets/textures`, `assets/audio`), loaded with `fetch`.
+  The service worker caches them. Keep them compact (GLB, KTX2/WebP, Ogg). Only use assets with a license that allows this (CC0 preferred),
+  and record the source and license in `assets/CREDITS.md`.
+- Performance target: 60 fps on a mid-range laptop at the default quality, and playable on phones at low quality.
