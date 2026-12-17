@@ -23,6 +23,12 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   `src/js/39-stats.js` (`heroStats(ap, kit)`) is the single source of truth, used by the simulation and the menu.
 
 ### Play flow and lobbies
+- A game gets its code when it is created and keeps it for its whole life (lobby, every night, results). Anyone with the code can
+  join at any time, including in the middle of a night. Pausing a multiplayer game shows the code with a Share button; an open
+  game also says anyone can join, and open games (including ones in progress) are listed in the menu.
+- The main menu has a Share Game button: the native share panel first; if that is not available, copy the link; if that fails, a
+  popup with the link and a Copy text button; if that fails, "Can't share". It stops at the first method that works.
+- Phones, held sideways above all: every screen is sized for a phone in landscape with little or no scrolling.
 - **Play** → three clear choices: **Create a game**, **Join with a code**, **Open games** (a list of public games to join with no code).
 - Join with a code: type the code and get an immediate, clear answer (joined / no such game / full / already started).
 - Create a game: every option (monsters, length, people, AI fill, land, difficulty, items, friendly fire, spectating...) laid out
