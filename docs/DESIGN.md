@@ -47,6 +47,22 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   They are never forced to. If they give it, it passes hand to hand (or they drop it for you) and you have it.
   Works the same in multiplayer.
 
+### Names and family-friendly mode
+- When another person is close (about 6 m, in view, not through walls), their name shows as a **name tag on their chest**:
+  embroidered or stitched-patch style, part of the 3D model and lit by the scene. Never a floating label above the head.
+  It fades in with distance.
+- Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,
+  no control or zero-width characters, collapsed whitespace. Lobby and game names: 24 characters.
+- **Family-friendly mode**, ON by default (Settings → Accessibility/Content). People can type anything; nothing is blocked from being sent.
+  On the viewer's own screen, offensive words in other people's names and text are shown as dashes (`-----`). This covers slurs and hate terms
+  (racial slurs and their variants, Nazi/Hitler and the like) and strong profanity. Detection must see through tricks: letter/number swaps (1→i, 3→e,
+  0→o, 4→a, $→s, @→a), repeated letters, spaces/dots/underscores between letters, mixed case, Unicode look-alikes (Cyrillic/Greek homoglyphs,
+  full-width letters, accents) and zero-width characters. It catches the word inside other text too, but must not flag innocent words that only
+  contain a fragment (the Scunthorpe problem). Use an allowlist of known-safe words that contain a blocked fragment.
+  Implement it as one pure function `cleanText(s)`, applied wherever other people's text is displayed (name tags, lobby list, scoreboard,
+  open-games list, end screen), with unit tests in `scripts/test-filter.mjs`. Keep the word list in its own file, written obfuscated (for example base64),
+  so the source stays readable.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
