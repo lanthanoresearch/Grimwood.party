@@ -140,8 +140,8 @@ function monTick(m, cam, dt) {
 const FRAMES = {
   home: {y: 1.0, fit: 3.3, yaw: 0, pitch: .02, dof: .35},
   body: {y: .92, fit: 2.25, yaw: .16, pitch: .04, dof: 1},
-  face: {y: 1.6, fit: .74, yaw: .22, pitch: .02, dof: 1},
-  hands: {y: 1.08, fit: 1.75, yaw: .5, pitch: .1, dof: 1},
+  face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
+  hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
 };
 /* the free part of the screen (not under a panel), in CSS pixels */
@@ -216,7 +216,10 @@ function menuLights(LC) {
   const h = c.ap.h || 1;
   LC.push({p: add(c.pos, add(mul(f, 2.1), add(mul(sd, 1.5), [0, 2.3 * h, 0]))), c: mul([7.5, 5.4, 3.6], (MF.off ? .06 : 1) * (1 - .25 * k)), r: 16});
   /* close up, the torch in their hand would burn out the face: hold it back while customizing */
-  for (const L of LC) if (L.i == c.id) L.c = mul(L.c, 1 - .6 * k);
+  for (const L of LC) if (L.i == c.id) {
+    const out = norm(sub([L.p[0], 0, L.p[2]], [c.pos[0], 0, c.pos[2]]));
+    L.c = mul(L.c, 1 - .78 * k); L.p = add(L.p, add(mul(out, .7 * k), [0, .5 * k, 0]));
+  }
   LC.push({p: add(c.pos, add(mul(f, -1.6 + .6 * k), add(mul(sd, -1.3 + .2 * k), [0, (2.2 - .4 * k) * h, 0]))), c: mul([2.2, 3.1, 4.6], 1 + 3.2 * k), r: 12});
   if (k > .01) LC.push({p: add(c.pos, add(mul(f, -1.1), add(mul(sd, 1.4), [0, 1.7 * h, 0]))), c: mul([9, 6.2, 3.8], k * (c.lt && c.lt.lit ? .35 : .8)), r: 6});
 }

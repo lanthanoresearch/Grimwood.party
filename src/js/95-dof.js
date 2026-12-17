@@ -20,7 +20,8 @@ void main(){vec3 c0=texture(uC,v).rgb;float z0=lin(texture(uD,v).r);float r0=coc
 function dofPass(R) {
   if (!DOF.on || DOF.amt < .02 || G.phase != 'menu') { DOF.on = 0; return }
   DOF.on = 0;
-  if (!DOF.P) DOF.P = prog(FSV, DOFF, Q === QUAL.low ? 'N 14' : Q === QUAL.high ? 'N 32' : 'N 22');
+  /* fewer taps on the low setting (phones); rebuilt when the setting changes */
+  if (!DOF.P || DOF.q !== Q) { DOF.q = Q; DOF.P = prog(FSV, DOFF, Q === QUAL.low ? 'N 14' : Q === QUAL.high ? 'N 32' : 'N 22') }
   if (DOF.fbTex !== R.c) { if (DOF.fb) gl.deleteFramebuffer(DOF.fb); DOF.fb = fbo([R.c]); DOF.fbTex = R.c }
   gl.bindFramebuffer(gl.FRAMEBUFFER, DOF.fb); gl.viewport(0, 0, R.w, R.h);
   fsq(DOF.P, {uC: T(R.c2, 3), uD: T(R.d, 4), uPx: [1 / R.w, 1 / R.h], uNF: [CAMN, CAMF], uF: DOF.focus, uA: DOF.amt, uR: R.h * .011});

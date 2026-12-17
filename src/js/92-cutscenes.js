@@ -124,7 +124,7 @@ function riseCam(dt) {
   const k = smooth(0, RISEL, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
-  const aim = add(C, [0, lerp(.25, -.05, k), 0]);
+  const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
   if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? 'It bled out' : 'Dawn', riseLine(R)) }

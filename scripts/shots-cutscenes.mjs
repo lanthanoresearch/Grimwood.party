@@ -23,7 +23,7 @@ await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 const tick = (n, dt = 1 / 30) => E(`for(let i=0;i<${n};i++)tick(${dt});0`);
 const settle = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) a.finish(); r(); }))));
-const shot = async n => { await settle(); await p.screenshot({path: `${out}/${n}.png`, timeout: 180000}); console.log('shot', n); };
+const shot = async n => { await settle(); await p.waitForTimeout(250); await settle(); await p.screenshot({path: `${out}/${n}.png`, timeout: 180000}); console.log('shot', n); };
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* start a solo night as one of the hunted and wait for the intro */
 async function startNight(role = 'h') {

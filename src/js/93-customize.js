@@ -293,8 +293,10 @@ let custPad = [];
 function custPadTick(dt) {
   const g = padOf(); if (!g) return;
   const B = g.buttons.map(b => b.pressed), P = i => B[i] && !custPad[i]; custPad = B;
+  /* B that just closed the settings over this screen should not also close the screen */
+  const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden;
   if (!custOpen()) return;
-  if (P(1)) closeCust();
+  if (P(1) && !setWas) closeCust();
   if (P(4)) custTab(-1); if (P(5)) custTab(1);
   if (P(3)) $('bRand').click();
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
