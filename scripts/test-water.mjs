@@ -1,0 +1,118 @@
+// Bodies in water: numerical scenario tests (and, with shots=1, posed screenshots).
+// Uses a fake straight river (WB.fake) on flat ground near the start, so the numbers do not depend on the
+// match seed; with real=1 it also looks for real water of the right kind when waterInfo() exists.
+// Usage: node scripts/test-water.mjs [only=a,b,...] [shots=1] [out=.shots-water]
+import {boot} from './lib-gp.mjs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
+const ONLY = arg('only', '').split(',').filter(Boolean), SHOTS = arg('shots', '') == '1';
+/* the numbers only need the sim and the rigs (both run in logic()); without shots=1 nothing is ever drawn,
+   which keeps this fast and light enough for software GL on a busy machine */
+async function bootLogic() {
+  const {chromium} = createRequire(import.meta.url)('playwright');
+  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
+  const p = await b.newPage({viewport: {width: 160, height: 100}}), errs = [];
+  p.on('pageerror', e => { errs.push(e.message); console.error('pageerror: ' + e.message) });
+  await p.addInitScript(() => { window.__T = 1; });
+  await p.goto('file://' + resolve('index.html'));
+  await p.waitForFunction(() => window.__E, null, {timeout: 120000});
+  await p.evaluate(() => window.__ready);
+  const E = s => p.evaluate(s => window.__E(s), s);
+  await E(`Q=QUAL.low;SET.role='h';hostGame(1)`); await E(`$('bGo').click()`);
+  for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;logic(.05)`);
+  return {E, close: async () => { await b.close(); if (errs.length) process.exitCode = 1 }};
+}
+const g = SHOTS ? await boot({out: arg('out', '.shots-water'), w: 480, h: 320}) : await bootLogic();
+const E = g.E;
+let fails = 0;
+const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + '  ' + info); if (!ok) fails++ };
+const want = k => !ONLY.length || ONLY.includes(k);
+
+/* everyone else out of the way and still; my input comes from window.__I */
+await E(`window.__NOPOST=1;G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);if(e.ai)e.ai.gone=1e9}});
+ window.__I={mx:0,mz:0,run:0,stance:0};readInput=e=>({...IDLE,...window.__I,yaw:e.look,pitch:0});0`);
+/* a flat, open stretch of ground for the fake river */
+const site = JSON.parse(await E(`(()=>{let b=null;for(let r=30;r<300&&!b;r+=10)for(let a=0;a<16&&!b;a++){const cx=cos(a/16*TAU)*r,cz=sin(a/16*TAU)*r;let lo=1e9,hi=-1e9,bad=0;for(let i=-6;i<=6;i+=1.5)for(let j=-16;j<=16;j+=1.5){const x=cx+i,z=cz+j,h=surf(x,z,999);lo=min(lo,h);hi=max(hi,h);if(waterAt(x,z)!=null||structAt(x,z))bad=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.8)bad=1});}if(!bad&&hi-lo<5)b=[cx,cz,lo]}return JSON.stringify(b)})()`));
+console.log('site', site);
+/* river(depth, speed, turb): flows along +x through the site, 16 m wide (z within +-8); the surface follows the ground so the depth is even */
+const river = (d, spd, turb = 0, W = 8) => E(`(()=>{const[cx,cz]=${JSON.stringify(site)};WB.fake=(x,z)=>{if(abs(z-cz)>${W}||abs(x-cx)>40)return null;const b=terrainH(x,z);return{L:b+${d},b,d:${d},vx:${spd},vz:0,spd:${spd},turb:${turb},kind:'river'}};return 0})()`);
+const place = (dx, dz, yaw = 0) => E(`(()=>{const e=G.me,[cx,cz]=${JSON.stringify(site)};e.pos=[cx+${dx},0,cz+${dz}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
+const run = (sec, I = {}) => E(`window.__I=Object.assign({mx:0,mz:0,run:0,stance:0},${JSON.stringify(I)});for(let i=0;i<${Math.round(sec * 30)};i++){T0+=1/30;logic(1/30)}0`);
+const me = k => E(`JSON.stringify(${k})`).then(JSON.parse);
+
+if (want('a')) {  /* a slow pool: standing in it, the current barely nudges */
+  await river(1.0, .2); await place(0, 0); await run(.5);
+  const p0 = await me('G.me.pos'); await run(5); const p1 = await me('G.me.pos');
+  const d = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+  check('a slow pool: drift < 0.3 m in 5 s', d < .3, `drift ${d.toFixed(3)} m, state ${await me('G.me.state')}`);
+}
+if (want('b')) {  /* a ford: run straight across, splashing, slower but still a run */
+  await E('WB.fake=null'); await place(0, -14, 0); await run(1.5, {mz: 1, run: 1});
+  const a0 = await me('G.me.pos'); await run(2, {mz: 1, run: 1}); const a1 = await me('G.me.pos');
+  const land = Math.hypot(a1[0] - a0[0], a1[2] - a0[2]) / 2;
+  await river(.4, .8); await place(0, -11, 0); await run(1, {mz: 1, run: 1});
+  const b0 = await me('G.me.pos'); await E('G.me.en=enMax(G.me)');
+  let down = 0, t = 0, b1 = b0;
+  for (; t < 12; t += .5) { await run(.5, {mz: 1, run: 1}); b1 = await me('G.me.pos'); if (await me('G.me.state') != 'ok') down = 1; if (b1[2] - b0[2] > 16) break }
+  const across = b1[2] - b0[2], wv = Math.hypot(b1[0] - b0[0], across) / (t + .5);
+  check('b ford 0.4 m at 0.8 m/s: run across, > 50% of land run', across > 16 && !down && wv > .5 * land && wv < .95 * land, `land ${land.toFixed(2)} m/s, ford ${wv.toFixed(2)} m/s (${(wv / land * 100).toFixed(0)}%), downstream drift ${(b1[0] - b0[0]).toFixed(2)} m, fell ${down}`);
+}
+if (want('c')) {  /* a chute: an idle person is taken off their feet and carried */
+  await river(1.0, 3.5, .5); await place(0, 0); await run(.1);
+  const p0 = await me('G.me.pos'); let fell = 0, p1;
+  for (let i = 0; i < 6; i++) { await run(.5); if (await me('G.me.state') == 'down') fell = 1 }
+  p1 = await me('G.me.pos');
+  const d = p1[0] - p0[0];
+  check('c chute 1 m at 3.5 m/s: dragged > 4 m in 3 s and falls', d > 4 && fell, `downstream ${d.toFixed(2)} m, fell ${fell}, state ${await me('G.me.state')}, under ${(await me('G.me.under')).toFixed(2)}`);
+  if (SHOTS) { await g.camAt('add(G.me.rig.w.pel,[0,.3,0])', 'G.me.yaw+2.2', 4.2, .5, -.35); await g.tick(1, .001); await g.shot('c-swept') }
+}
+if (want('d')) {  /* a deep pool: swimming, and it is hard work */
+  await river(2.3, 0); await place(0, -5, 0); await run(1, {mz: 1});
+  const sw = await me('G.me.wsw'); const e0 = await me('G.me.en'); await run(6, {mz: .2}); const e1 = await me('G.me.en');
+  check('d deep pool: swimming, stamina drains', sw == 1 && e1 < e0 - 8, `swim ${sw}, stamina ${e0.toFixed(0)} -> ${e1.toFixed(0)}, under ${(await me('G.me.under')).toFixed(2)}`);
+  if (SHOTS) for (const [n, I] of [['d-swim', {mz: .2}], ['d-tread', {}]]) { await run(1.5, I); for (const [k, y] of [['side', 'G.me.yaw+1.6'], ['front', 'G.me.yaw+3']]) { await g.camAt('add(G.me.pos,[0,1.2,0])', y, 3.2, .5, -.25); await g.tick(1, .001); await g.shot(n + '-' + k) } }
+}
+if (want('e')) {  /* face under water: about a minute of breath, then drowning until the head comes up */
+  await river(.5, 0); await place(0, 0); await run(1, {stance: 2});
+  const u = await me('G.me.under'), l0 = await me('G.me.life');
+  await run(58, {stance: 2}); const l1 = await me('G.me.life'), b1 = await me('G.me.brth');
+  await run(4, {stance: 2}); const l2 = await me('G.me.life'), dr = await me('G.me.drown');
+  await run(3, {stance: 0}); const l3 = await me('G.me.life'); await run(3, {stance: 0}); const l4 = await me('G.me.life');
+  check('e face under: breath ~60 s, then drowning damage, head up stops it', u > .5 && l1 == l0 && l2 < l1 - 3 && dr == 1 && l4 >= l3 - .01 && (await me('G.me.state')) != 'dead',
+    `under ${u.toFixed(2)}, life ${l0.toFixed(0)} @59s ${l1.toFixed(0)} (breath ${b1.toFixed(1)}) @63s ${l2.toFixed(1)} drowning ${dr}, up: ${l3.toFixed(1)} -> ${l4.toFixed(1)}, under ${(await me('G.me.under')).toFixed(2)}`);
+}
+if (want('f')) {  /* the dead sink to the bottom */
+  await river(2.3, 0); await place(0, 0); await run(.5);
+  await E(`killH(G.me,'test');0`);
+  for (let i = 0; i < 5; i++) { await run(2); console.log('  f', await E(`JSON.stringify([G.me.state,!!G.me.rig.rag,G.me.frozen,G.me.rig.w.pel[1]-terrainH(G.me.pos[0],G.me.pos[2]),G.me.pos[1]-terrainH(G.me.pos[0],G.me.pos[2]),G.me.rig.wt&&G.me.rig.wt.dead])`)) }
+  const r = await me(`[G.me.rig.w.pel[1],G.me.rig.w.che[1],terrainH(G.me.rig.w.pel[0],G.me.rig.w.pel[2]),WB.fake(G.me.pos[0],G.me.pos[2]).L]`);
+  check('f dead body sinks to the bed', r[0] - r[2] < .4 && r[1] - r[2] < .45, `pelvis ${(r[0] - r[2]).toFixed(2)} m above bed, chest ${(r[1] - r[2]).toFixed(2)}, surface ${(r[3] - r[2]).toFixed(2)} above bed`);
+  if (SHOTS) { await g.camAt('add(G.me.rig.w.pel,[0,.4,0])', '2.2', 3.5, .5, -.5); await g.tick(1, .001); await g.shot('f-sunk') }
+}
+if (want('g')) {  /* torches go out in the water: thrown in, and held by someone who goes under */
+  await river(1.4, .3); await place(0, -10, 0); await run(.3);
+  await E(`(()=>{const[cx,cz]=${JSON.stringify(site)};const it={id:G.nid++,k:'torch',lit:1,fuel:200,p:[cx,terrainH(cx,cz)+2.2,cz],d:[0,1,0],v:[0,-1,0],w:2};launchItem(it,-1);window.__it=it;return 0})()`);
+  await run(3);
+  const it = await me('[__it.lit,__it.wf||0,__it.p[1]-WB.fake(__it.p[0],__it.p[2]).L,__it.fly]');
+  const x0 = await me('__it.p[0]'); await run(3); const x1 = await me('__it.p[0]');
+  await river(2.3, 0); await place(0, 0); await run(2, {mz: .3}); await E(`(()=>{const e=G.me;e.lt={id:G.nid++,k:'torch',fuel:300,lit:1};e.tool=null;refreshHold(e);return 0})()`);
+  await run(3, {mz: .3}); const held = await me('G.me.lt&&G.me.lt.lit');
+  await E('G.me.wdk=3'); await run(2.5, {mz: .3}); const dunk = await me('G.me.lt&&G.me.lt.lit');
+  check('g torch: thrown in goes out and floats off; held up while swimming, out when dunked', it[0] == 0 && it[1] == 1 && x1 > x0 + .3 && held == 1 && !dunk,
+    `item lit ${it[0]} afloat ${it[1]} (y-L ${it[2].toFixed(3)}), drifted ${(x1 - x0).toFixed(2)} m; held while swimming lit ${held}, after dunk ${dunk}`);
+  if (SHOTS) { await run(.5); await g.camAt('add(G.me.pos,[0,1.3,0])', 'G.me.yaw+2.4', 3, .5, -.2); await g.tick(1, .001); await g.shot('g-torch-swim') }
+}
+if (want('h')) {  /* the creature in a medium current: it leans into it and stays up */
+  await E(`(()=>{const m=G.ents.find(e=>e.mon);window.__m=m;m.ai=null;return 0})()`);
+  await river(1.0, 2.2, .3);
+  await E(`(()=>{const m=__m,[cx,cz]=${JSON.stringify(site)};m.pos=[cx,0,cz];m.pos[1]=surf(cx,cz,99);m.vel=[0,0,0];m.state='ok';m.ground=true;m.rig=new Rig(true);return 0})()`);
+  let down = 0; for (let i = 0; i < 10; i++) { await run(.5); if (await me('__m.state') != 'ok') down = 1 }
+  const p = (await me('__m.wp')) || 0; console.log('  h', await E(`JSON.stringify([__m.state,__m.wL,__m.wd,__m.wsw,__m.pos])`));
+  check('h creature in a medium current is not knocked down', !down, `pressure ${p.toFixed(2)}, state ${await me('__m.state')}`);
+  if (SHOTS) { await g.camAt('add(__m.pos,[0,1.5,0])', '__m.yaw+2', 7, .5, -.2); await g.tick(1, .001); await g.shot('h-monster-current') }
+}
+await E('WB.fake=null');
+console.log(fails ? `${fails} FAILED` : 'all water tests passed');
+await g.close();
+if (fails) process.exitCode = 1;
