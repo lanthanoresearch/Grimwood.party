@@ -74,7 +74,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   The only exception is touch controls on touch devices. Everything else is told through the world and the body:
   breathing, heartbeat, limping, blood, screen vignette and desaturation, how hands and items look, and sound.
   Context prompts (like "Hold E to ask for it") appear only as small, brief hints near the thing, and can be turned off in Settings.
-  The monster's map of guesses and any optional HUD elements live behind Settings toggles, all off by default.
+  Exception: **the monster keeps its HUD** (its map of guesses where people are, night/heat-vision state, anything else that helps it hunt).
+  That's its advantage. Hunter HUD extras stay behind Settings toggles, all off by default.
 
 ### Run input
 - Default: **hold** the run button to run, release to stop, on keyboard, gamepad and touch. A Settings toggle switches to tap-to-toggle.
