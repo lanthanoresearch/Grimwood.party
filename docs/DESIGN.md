@@ -39,6 +39,14 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   reaches up, grabs it and breaks it off. No invisible freebie branches.
 - First-person works well for people and for the monster. The monster's first person must be usable (camera placement, foliage culling near the camera).
 
+### Teammates and asking for things
+- AI teammates are cooperative. When they are not in danger, they stop and hold still for you, for example while you light your torch
+  from theirs. They don't wander off or make it difficult. In danger they still look after themselves.
+- Walk up to someone (AI or player) and see what they carry (for example "Mara has a flashlight"). Prompt: **Hold E to ask for it**.
+  The other person sees that you are asking (a clear prompt for a player; an AI weighs it up). They may hand it over or say no.
+  They are never forced to. If they give it, it passes hand to hand (or they drop it for you) and you have it.
+  Works the same in multiplayer.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
