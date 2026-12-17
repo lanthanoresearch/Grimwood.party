@@ -29,6 +29,13 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - The main menu has a Share Game button: the native share panel first; if that is not available, copy the link; if that fails, a
   popup with the link and a Copy text button; if that fails, "Can't share". It stops at the first method that works.
 - Phones, held sideways above all: every screen is sized for a phone in landscape with little or no scrolling.
+- Leaving the app (switching apps, locking the phone, hiding the tab) mutes all sound at once and pauses: solo games truly pause,
+  online games open the pause screen (the world goes on for others). Sound comes back when you return and resume.
+- Measurements are shown in feet and inches by default (height 5'10"); a Units setting switches to metric.
+- Customize: changing height never sinks the character into the ground or makes it sit and pop back; feet stay planted on the
+  ground through every change. Reset and Randomize ask for confirmation (or live in a small menu you have to open first) and Undo works.
+- Settings is a gear icon on the main menu and in the pause screen. It is not on the customize screen and not on the in-game screen.
+- Everything is laid out professionally, like a shipped console game: consistent spacing, alignment, type scale and icons.
 - **Play** → three clear choices: **Create a game**, **Join with a code**, **Open games** (a list of public games to join with no code).
 - Join with a code: type the code and get an immediate, clear answer (joined / no such game / full / already started).
 - Create a game: every option (monsters, length, people, AI fill, land, difficulty, items, friendly fire, spectating...) laid out
