@@ -66,8 +66,19 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 ### Health recovery
 - After you're hurt, health slowly comes back on its own, but only up to a floor: about **40% of max health**. It never refills to full.
   If you're above that you don't regenerate. Recovery starts after ~8 s without new damage, and gets from near-death to the floor in about
-  2–3 minutes. Bleeding stops it until bound. It's faster when sitting by a fire. Show it subtly on the HUD (the health bar slowly
-  creeping up). Healing items or binding wounds can still take you higher if the game has them.
+  2–3 minutes. Bleeding stops it until bound. It's faster when sitting by a fire. There is NO health bar. Health shows only through the body and screen: breathing, limp, blood on the person,
+  vignette and desaturation when badly hurt, easing as you recover. Healing items or binding wounds can still take you higher if the game has them.
+
+### No HUD
+- Nothing is drawn on screen during play: no health bar, no stamina bar, no crosshair, no minimap by default.
+  The only exception is touch controls on touch devices. Everything else is told through the world and the body:
+  breathing, heartbeat, limping, blood, screen vignette and desaturation, how hands and items look, and sound.
+  Context prompts (like "Hold E to ask for it") appear only as small, brief hints near the thing, and can be turned off in Settings.
+  The monster's map of guesses and any optional HUD elements live behind Settings toggles, all off by default.
+
+### Run input
+- Default: **hold** the run button to run, release to stop, on keyboard, gamepad and touch. A Settings toggle switches to tap-to-toggle.
+  The same hold/toggle choice is offered for crouch and aim.
 
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
