@@ -108,7 +108,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const d = cam ? dist(e.pos, cam) : 0;
     /* only your own first-person view hides your head, and only once the camera is inside it */
     const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
-    setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: [0, 0, 0, 0]});
+    setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     if (e.mon) { drawMonster(e, P, main, d); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem});
