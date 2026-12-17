@@ -81,6 +81,15 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Default: **hold** the run button to run, release to stop, on keyboard, gamepad and touch. A Settings toggle switches to tap-to-toggle.
   The same hold/toggle choice is offered for crouch and aim.
 
+### Getting hurt, dazed and falling
+- The daze effect (shake, blur, double vision, sway, ringing ears, muffled sound) **scales with how hard the hit was and how hurt you are**.
+  A glancing hit is a brief wobble. A heavy hit when badly hurt makes you very dizzy: the screen reels, your steering drifts, you stumble,
+  and you may simply fall over. That's fine.
+- Falls go whichever way the physics sends you: onto your back, front or side, decided by the active ragdoll, not a fixed animation.
+- Getting up is dynamic and physical, from whatever position you landed in: rolling over, pushing up on hands, knees under you, a hand on a tree.
+  When dazed or badly hurt it's a struggle, with failed attempts, wobbling, and maybe going back down. More hurt means slower and shakier.
+  The player can mash or hold to push up, and the same works for AI and remote players.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
