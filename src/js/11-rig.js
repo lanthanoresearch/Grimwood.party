@@ -2,7 +2,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   this.ft=[0,1].map(()=>({p:[0,0,0],f:[0,0,0],s:-1,pit:0,yaw:0,y0:0}));this.hd=[0,1].map(()=>({p:[0,0,0],f:[0,0,0],s:-1}));
   const l=(a,b)=>dist(J[a],J[b]);this.l=[l('shL','elL'),l('elL','wrL'),l('hiL','knL'),l('knL','anL')];this.rb={};
   for(const k in LIMB){const[a,b]=LIMB[k];this.rb[k]=m3t(basis(sub(J[b],J[a]),k>=13&&(k-11)%3==2?[0,1,0]:[0,0,1]))}
-  this.hb=m3t(basis([0,0,1],sub(J.haL,J.wrL)));this.hbR=m3t(basis([0,0,1],sub(J.haR,J.wrR)));this.ah=sub(J.anL,J.baL);this.offU=[0,0,0];this.offL=[0,0,0]}
+  this.hb=m3t(basis(mon?[0,0,1]:HGRIP.L,sub(J.haL,J.wrL)));this.hbR=m3t(basis(mon?[0,0,1]:HGRIP.R,sub(J.haR,J.wrR)));this.fc=[.3,.3];this.ah=sub(J.anL,J.baL);this.offU=[0,0,0];this.offL=[0,0,0]}
  set(i,R,j,p){const b=this.B,o=i*16;b[o]=R[0];b[o+1]=R[1];b[o+2]=R[2];b[o+3]=0;b[o+4]=R[3];b[o+5]=R[4];b[o+6]=R[5];b[o+7]=0;b[o+8]=R[6];b[o+9]=R[7];b[o+10]=R[8];b[o+11]=0;const t=m3v(R,j);b[o+12]=p[0]-t[0];b[o+13]=p[1]-t[1];b[o+14]=p[2]-t[2];b[o+15]=1}
  update(e,dt,G){const k=this.k=this.mon?MK:(e.ap&&e.ap.h)||1;if(k==1){this.pose(e,dt,G);this.W=this.P;return}const i=1/k;const v=Object.create(e);v.pos=mul(e.pos,i);v.vel=mul(e.vel,i);if(e.tr)v.tr=e.tr*i;if(e.kp)v.kp=mul(e.kp,i);if(e.an){v.an={};for(const q in e.an)v.an[q]=mul(e.an[q],i)}if(e.hd2)v.hd2=mul(e.hd2,i);if(e.useP)v.useP=mul(e.useP,i);
   this.pose(v,dt,(x,z,y)=>G(x*k,z*k,y*k)*i);const b=this.B;for(let q=0;q<BN*16;q++)if(q%16!=15)b[q]*=k;const P=this.P,W={};for(const q in P)W[q]=Array.isArray(P[q])&&P[q].length==3&&!/^(fw|lf|gr|up|fx)/.test(q)?mul(P[q],k):P[q];this.W=W}
@@ -34,10 +34,11 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    r.still=mv<.0016?r.still+h:0}
   const p=r.p,P=this.P,J=this.J;for(const k in p)P[k]=[...p[k]];const F=(x,y)=>{const Y=norm(y),Z=norm(cross(x,Y)),X=cross(Y,Z);return[...X,...Y,...Z]};const Rc=F(sub(p.shL,p.shR),sub(p.nec,p.che)),Rp=F(sub(p.hiL,p.hiR),sub(e.torn?add(mix3(p.hiL,p.hiR,.5),mul(cross(sub(p.hiL,p.hiR),sub(p.knL,p.hiL)),0)):p.spi,p.pel)),Rs=F(add(sub(p.shL,p.shR),sub(p.hiL,p.hiR)),sub(p.che,p.spi));
   const Rpp=e.torn?F(sub(p.hiL,p.hiR),sub(mix3(p.hiL,p.hiR,.5),mix3(p.knL,p.knR,.5))):Rp;const Rh=F([Rc[0],Rc[1],Rc[2]],sub(p.top,p.hea)),Rn=F([Rc[0],Rc[1],Rc[2]],sub(p.hea,p.nec));P.Rc=Rc;P.Rh=Rh;P.fw=[Rc[6],Rc[7],Rc[8]];P.lf=[Rc[0],Rc[1],Rc[2]];
-  this.set(0,Rpp,J.pel,p.pel);this.set(1,e.torn?Rc:Rs,J.spi,p.spi);this.set(2,Rc,J.che,p.che);this.set(3,Rn,J.nec,p.nec);this.set(4,Rh,J.hea,p.hea);const JP=[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,.28,0)),JP,add(p.hea,m3v(Rh,sub(JP,J.hea))));
+  this.set(0,Rpp,J.pel,p.pel);this.set(1,e.torn?Rc:Rs,J.spi,p.spi);this.set(2,Rc,J.che,p.che);this.set(3,Rn,J.nec,p.nec);this.set(4,Rh,J.hea,p.hea);const JP=J.jaw||[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,this.mon?.28:.12,0)),JP,add(p.hea,m3v(Rh,sub(JP,J.hea))));
   const up=[Rpp[6],Rpp[7],Rpp[8]],cf=[Rc[6],Rc[7],Rc[8]];for(const[q,S]of[[0,'L'],[3,'R']]){this.limb(5+q,p['sh'+S],p['el'+S],cf);this.limb(6+q,p['el'+S],p['wr'+S],cf);this.limb(7+q,p['wr'+S],p['ha'+S],cf);{const o=(7+q)*16,b=this.B;P['gr'+S]=[b[o+8],b[o+9],b[o+10]]}this.limb(11+q,p['hi'+S],p['kn'+S],up);this.limb(12+q,p['kn'+S],p['an'+S],up);this.limb(13+q,p['an'+S],p['ba'+S],norm(sub(p['kn'+S],p['an'+S])))}
   P.mv=0}
- pose(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=new Float32Array(this.B);this.mix=1;this.down=1;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
+ pose(e,dt,G){this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt)}
+ pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=new Float32Array(this.B);this.mix=1;this.down=1;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
   this.pose2(e,dt,G);if(this.mix>0){this.mix-=dt/.6;const k=smooth(0,1,max(0,this.mix)),A=this.mixB,B=this.B;for(let i=0;i<BN*16;i++)B[i]=lerp(B[i],A[i],k)}}
  pose2(e,dt,G){
   const J=this.J,M=this.mon,P=this.P;this.clk+=dt;const c=this.clk;const[x,y,z]=e.pos;const tele=this.first||hypot(x-(this.lx??x),z-(this.lz??z))>6;this.lx=x;this.lz=z;
@@ -96,7 +97,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const rel=(o,R,j,k)=>add(o,m3v(R,sub(J[k],J[j])));
   P.pel=pel;P.spi=rel(pel,Rp,'pel','spi');P.che=rel(P.spi,Rs,'spi','che');P.nec=rel(P.che,Rc,'che','nec');P.hea=rel(P.nec,Rn,'nec','hea');P.Rc=Rc;P.Rh=Rh;P.fw=fw;P.lf=lf;
   this.set(0,Rp,J.pel,P.pel);this.set(1,Rs,J.spi,P.spi);this.set(2,Rc,J.che,P.che);this.set(3,Rn,J.nec,P.nec);this.set(4,Rh,J.hea,P.hea);
-  const jaw=M?clamp((e.jaw||0)+(e.state=='kill'?(e.kv==2?.25+.3*smooth(1.2,1.6,at)+.3*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?smooth(1.5,2.1,at)*(at<2.38?1.1:.1):.6*smooth(1.6,2.2,at)):0)+.1+.04*sin(c*1.6),0,1):0;const JP=[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,jaw*.75,0)),JP,add(P.hea,m3v(Rh,sub(JP,J.hea))));
+  const jaw=!M?this.mouth(e,c):clamp((e.jaw||0)+(e.state=='kill'?(e.kv==2?.25+.3*smooth(1.2,1.6,at)+.3*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?smooth(1.5,2.1,at)*(at<2.38?1.1:.1):.6*smooth(1.6,2.2,at)):0)+.1+.04*sin(c*1.6),0,1);const JP=J.jaw||[0,J.hea[1]-.025,J.hea[2]];this.set(17,m3m(Rh,rotYXZ(0,jaw*(M?.75:.42),0)),JP,add(P.hea,m3v(Rh,sub(JP,J.hea))));
   /* legs */
   for(let i=0;i<2;i++){const s=i?'R':'L',F=this.ft[i],sg=i?-1:1;const hip=rel(pel,Rp,'pel','hi'+s);P['hi'+s]=hip;let an,ba,up=[0,1,0],pole=norm(add(fw,mul(lf,sg*.12)));
    if(sk>.35){const q=add(hip,add(mul(fw,.44),mul(lf,sg*.05)));q[1]=gy(q[0],q[2])+.095;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sk);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.13),[0,-.065,0])),k);pole=norm(add(mul(fw,1),[0,.35,0]))}
