@@ -50,8 +50,20 @@ systemctl restart grimwood
 
 IP=$(curl -4 -fsS --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')
 SITE=${DOMAIN:-grimwood.$(echo "$IP" | tr . -).sslip.io}
+# remember the domain so later updates keep it
+mkdir -p /opt/grimwood/server/data && chown grimwood:grimwood /opt/grimwood/server/data
+if [ -n "${DOMAIN:-}" ]; then echo "$DOMAIN" > /opt/grimwood/server/data/domain.txt
+elif [ -s /opt/grimwood/server/data/domain.txt ]; then SITE=$(cat /opt/grimwood/server/data/domain.txt); DOMAIN=$SITE; fi
+EXTRA=""
+if [ -n "${DOMAIN:-}" ]; then
+  # www.<domain> redirects to <domain>; the old sslip.io address keeps working and redirects too
+  EXTRA="www.$SITE, grimwood.$(echo "$IP" | tr . -).sslip.io {
+	redir https://$SITE{uri} permanent
+}"
+fi
 cat > /etc/caddy/Caddyfile <<EOF
 # written by deploy/install.sh
+$EXTRA
 $SITE {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8080 {
