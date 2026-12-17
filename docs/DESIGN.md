@@ -105,6 +105,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   The same hold/toggle choice is offered for crouch and aim.
 
 ### Getting hurt, dazed and falling
+- Movement is organic and physical, never snappy: momentum, inertia, no snapping to things. Stepping onto nothing or uneven
+  footing makes you lose balance a little and actively recover; only big gaps or cliffs make you really fall.
 - Deaths never jiggle or bounce: bodies collapse believably and come to rest, perfectly still. Feet plant on the ground with no
   sliding or floating; walking, turning, idling and interacting look natural. The torch is held up and out of your face
   (no glare), with a quick way to raise or lower it and a setting.
@@ -256,6 +258,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - The title on the loading screen, main menu, pause and results screens uses exactly this lockup (outline and shadow included, rendered
   with CSS `-webkit-text-stroke`/`paint-order` or an SVG/canvas logo), so the icon and the game match.
   UI accents use the same two colours. Ember orange is for the primary action and focus; bone white is for text.
+
+### Achievements (secondary to core gameplay)
+- Many achievements (unique deaths, reaching the end of the world, and much more), with an Achievements button on the main
+  menu and in the pause screen, and a small unlock notification.
 
 ## Working rules
 - Edit `src/`, never `index.html` directly. Run `node scripts/build.mjs` to rebuild and `node scripts/smoke.mjs` to check
