@@ -34,3 +34,15 @@ eyes while its vision is on (see docs/DESIGN.md "Monster quality", "Skin and fle
   ragdoll, climbing), and full-body turnarounds; the monster close and in motion. Look at every image and iterate.
 - Automated interpenetration test: for each item and a set of appearances x animation frames, measure skin vertices inside the
   item's offset surface (or ray tests) and fail on any visible penetration.
+
+## Added later by the owner
+"The scarf still looks gross. Stuff, customization, clothing, outfits. There should be options for like Gila suits where you're
+completely blended in. Different things that reduce how much your thermal gives off, like it can reduce your thermal output."
+- Outfits: more and better clothing and complete outfits (hunting jacket, rain shell, wool coat, flannel, hoodie, overalls,
+  camo, etc.) and a ghillie suit (shaggy strips of burlap/foliage in forest colours, real geometry/cards that move a little,
+  covering head and body) that blends into the forest.
+- Thermal gear: items that lower your heat signature in the monster's heat vision (ghillie suit some, a thermal/insulated
+  poncho or space-blanket cloak a lot, mud/cold water briefly, a balaclava for the face). Expose heatOf(e) -> 0..1 multiplier
+  per body region (head, torso, limbs) computed from the outfit (and wet/mud state if available) for the heat-vision renderer
+  (stream monster-play reads it with a typeof guard). Balance in 39-stats (CARRY/kit/outfit stats: e.g. ghillie is noisy and
+  slower, thermal cloak is bulky) and show these effects in the customize stats panel.

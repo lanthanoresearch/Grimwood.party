@@ -103,6 +103,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   The same hold/toggle choice is offered for crouch and aim.
 
 ### Getting hurt, dazed and falling
+- Deaths never jiggle or bounce: bodies collapse believably and come to rest, perfectly still. Feet plant on the ground with no
+  sliding or floating; walking, turning, idling and interacting look natural. The torch is held up and out of your face
+  (no glare), with a quick way to raise or lower it and a setting.
 - The daze effect (shake, blur, double vision, sway, ringing ears, muffled sound) **scales with how hard the hit was and how hurt you are**.
   A glancing hit is a brief wobble. A heavy hit when badly hurt makes you very dizzy: the screen reels, your steering drifts, you stumble,
   and you may simply fall over. That's fine.
@@ -134,6 +137,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Eyes glow **red** while its night/heat vision is on, visible to people from afar. Otherwise there's a dim natural eyeshine.
 
 ### Character customization (AAA-style)
+- Complete outfits including a ghillie suit that blends into the forest, and thermal gear that lowers your heat signature in
+  the monster's heat vision, each with honest trade-offs shown in the stats panel.
 - Body: **male / female** body types (and a blend), height, build, head shape, face shape (jaw, cheekbones, nose, brow, eyes, lips, ears),
   skin tone, age details.
 - Hair: style, colour, length. Facial hair: style, colour. None for female bodies by default, and hidden when not applicable.
@@ -182,6 +187,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Warm bodies glow, and fresh blood glows brighter than old.
 
 ### Friends, invites and notifications
+- Accounts are automatic: every device has one from the first launch, no sign-up. You can use the same account on another
+  device with a sign-in code or link, or keep separate ones.
 - Friending must be effortless: "Add friend" right on players you meet (lobby list, pause player list, results screen, recent
   players), plus friend codes and share links; requests arrive as a notification you can accept or decline in one tap.
   Then you get notified when a friend comes online or starts playing, and when they invite you (invites join in one tap).

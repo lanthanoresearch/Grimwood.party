@@ -26,3 +26,13 @@ starts playing). See docs/DESIGN.md "Friends, invites and notifications" and "Pl
 - Tests: scripts/test-friends.mjs with a local server and several browser contexts (friend request flow, presence, invite join,
   party persistence across two nights and back to the lobby, host leaves -> party ends); push tested with the web-push library
   against a mock endpoint or the Chromium push service if available.
+
+## Added later by the owner: accounts are automatic
+"your account should be automatically created anytime someone creates a new device or something. It shouldn't even... It's not,
+do you make an account? It is, what is your account? Every person gets a unique device, unless they decide, you know what? It's
+always there if they want to sign in with that one on another device, unless they want to just have another one."
+- Every device automatically has an account the first time the game opens (no sign-up step ever). The settings/profile shows
+  "Your account" (name, friend code). To use the same account on another device: "Use this account on another device" shows a
+  sign-in code/QR/link (short-lived, one tap on the other device), plus a permanent recovery code the player can save. On the
+  new device, "Sign in with another account" switches to it (keeping or discarding the device's own fresh account). Friends,
+  appearance, settings and stats follow the account (server-side, small).
