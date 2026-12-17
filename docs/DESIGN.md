@@ -56,6 +56,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - First-person works well for people and for the monster. The monster's first person must be usable (camera placement, foliage culling near the camera).
 
 ### Teammates and asking for things
+- AI teammates lead their own lives: each has a personality and its own goals (scouting, searching for items, keeping lights lit,
+  holding a spot, checking on the hurt, hiding, sticking with a buddy). By default most do not follow you. You can tell nearby
+  teammates "Follow me" or "Go on your own" with a quick, discoverable command on every input (keyboard, pad, touch).
 - AI teammates are cooperative. When they are not in danger, they stop and hold still for you, for example while you light your torch
   from theirs. They don't wander off or make it difficult. In danger they still look after themselves.
 - Walk up to someone (AI or player) and see what they carry (for example "Mara has a flashlight"). Prompt: **Hold E to ask for it**.
