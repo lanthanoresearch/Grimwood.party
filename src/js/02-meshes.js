@@ -31,11 +31,11 @@ function conifer(seed,lod,o){const r=rng(seed),m=new Mesh(),H=o.H,r0=o.r;const b
   /* the dark inside of the tree, so you cannot see straight through it */for(let i=0;i<(lod?1:2);i++){const a=r()*TAU,d=norm([cos(a),.35+r()*.5,sin(a)]),l=L0*.62;m.card(cx(h),d,norm([-sin(a),r()-.5,cos(a)]),l,l*.55,L.FROND,{seg:1,sw:.5,sw0:.15,nb:[cos(a)*.4,.6,sin(a)*.4],ao:.16+.12*t})}
   h+=step*(.8+.5*r())*(1-.45*t);k++}
  for(let i=0;i<2;i++)m.card(cx(H*.94),[0,1,0],[cos(i*1.6),0,sin(i*1.6)],H*.075,.35,L.FROND,{seg:1,sw:.8,sw0:.6});
- if(!lod){for(let i=0;i<o.stub;i++){const y=lerp(1.6,H*o.lo,r()),a=r()*TAU,l=.35+r()*1.3,p=cx(y),d=norm([cos(a),.05-r()*.35,sin(a)]);m.tube([p,madd(p,d,l*.55),madd(madd(p,d,l),[0,-1,0],l*.16)],[.035,.022,.004],4,L.PINE,{ur:1});if(r()<.5)m.card(madd(p,d,l*.4),d,norm([-sin(a),r()-.5,cos(a)]),l*.9,l*.35,L.TWIG,{seg:1})}}
+ if(!lod){for(let i=0;i<o.stub;i++){const y=lerp(3.4,max(3.6,H*o.lo),r()),a=r()*TAU,l=.35+r()*1.3,p=cx(y),d=norm([cos(a),.05-r()*.35,sin(a)]);m.tube([p,madd(p,d,l*.55),madd(madd(p,d,l),[0,-1,0],l*.16)],[.035,.022,.004],4,L.PINE,{ur:1});if(r()<.5)m.card(madd(p,d,l*.4),d,norm([-sin(a),r()-.5,cos(a)]),l*.9,l*.35,L.TWIG,{seg:1})}}
  return m}
 function bareTree(seed,lod,o){const r=rng(seed),m=new Mesh(),ph=r()*9;
  const br=(p,d,l,rd,dep)=>{const n=lod?2:dep==0?9:dep==1?5:3,pts=[p],rad=[rd*(dep?1:1)];let e=d,c=p;const kids=[];for(let i=1;i<=n;i++){const w=dep?.34:.13;e=norm([e[0]+(r()-.5)*w*2,e[1]+(r()-.5)*w+(dep?.07:.03),e[2]+(r()-.5)*w*2]);c=madd(c,e,l/n);pts.push(c);const t=i/n;rad.push(rd*(1-t*(dep==0?.62:.78)));if(dep<(lod?2:3)&&(dep?t>.25:t>.42))kids.push([c,e,rad[i],t])}
-  m.tube(pts,rad,lod?(dep?3:6):[13,7,5,3][dep],L.OAK,{ur:dep==0?3:1,vs:.5,sw:dep>1?.25:0,flare:dep?null:(t,a,q)=>1+exp(-max(0,q[1])*1.5)*(.6+.7*max(0,sin(a*4+ph)))+(lod?0:.07*sin(a*3+q[1]))});
+  m.tube(pts,rad,lod?(dep?3:6):[13,7,5,3][dep],dep>1&&o.dk?L.DEAD:o.bark??L.OAK,{ur:dep==0?3:1,vs:.5,sw:dep>1?.25:0,flare:dep?null:(t,a,q)=>1+exp(-max(0,q[1])*1.5)*(.6+.7*max(0,sin(a*4+ph)))+(lod?0:.07*sin(a*3+q[1]))});
   for(const[k,q,kr,t]of kids){const nn=dep==0?2:(r()<.8?1:2);for(let j=0;j<nn;j++){const a=r()*TAU,s=norm(cross(q,[cos(a),.2,sin(a)])),dd=norm(add(mul(q,.55),mul(s,.85+.3*r())));if(dep==(lod?1:2)||kr<.03)m.card(k,dd,norm(cross(dd,[r()-.5,1,r()-.5])),l*.6,l*.26,L.TWIG,{seg:1,sw:.6,sw0:.3});else br(k,dd,l*(.5+.22*r())*(dep==0?.72:1),kr*.62,dep+1)}}
   if(dep==0)for(let j=0;j<2;j++)br(c,norm(add(e,[r()-.5,.2,r()-.5])),l*.42,rad[n]*.8,1)};
  br([0,-.6,0],[0,1,0],o.H*.72,o.r,0);return m}
@@ -46,14 +46,31 @@ function leafTree(seed,lod,o){const r=rng(seed),m=new Mesh(),ph=r()*9,B=o.bark,L
   if(dep>=(lod?1:1)){const q=lod?6:dep==2?7:5;for(let j=0;j<q;j++){const a=r()*TAU,dd=norm([e[0]+cos(a)*.9,e[1]+(r()-.25)*.8,e[2]+sin(a)*.9]),L_=(o.ls||1.5)*(lod?1.75:1)*(.75+.5*r()),at=pts[lod?n:min(n,1+floor(r()*n))];m.card(at,dd,norm(cross(dd,[r()-.5,1,r()-.5])),L_,L_*.48,LV,{seg:lod?1:2,g:.35,sw:.9,sw0:.35,ao:.28+.3*r(),nb:[dd[0]*.6,.7,dd[2]*.6]})}}};
  br([0,-.5,0],norm([o.ln||0,1,0]),o.H*.74,o.r,0);return m}
 /* a trunk snapped off by a storm, splinters and a few dead limbs */
-function snag(seed,lod,o){const r=rng(seed),m=new Mesh(),n=lod?4:11,pts=[],rad=[];let x=0,z=0;for(let i=0;i<=n;i++){const t=i/n;pts.push([x,-.6+t*(o.H+.6),z]);x+=(r()-.5)*.14;z+=(r()-.5)*.14;rad.push(o.r*(1-.42*t))}m.tube(pts,rad,lod?6:14,L.OAK,{ur:3,vs:.4,cap:L.RINGS,flare:(t,a,p)=>1+exp(-max(0,p[1])*1.5)*(.6+.6*max(0,sin(a*5)))+(lod?0:.08*sin(a*3+p[1]*1.3))});const T_=pts[n];
- for(let i=0;i<(lod?3:8);i++){const a=i/8*TAU,R_=rad[n]*.75,h=.5+r()*1.5;m.tube([add(T_,[cos(a)*R_,-.4,sin(a)*R_]),add(T_,[cos(a)*R_*1.02,h*.5,sin(a)*R_*1.02]),add(T_,[cos(a)*R_*.9,h,sin(a)*R_*.9])],[.11,.07,.006],4,L.OAK,{ur:1})}
- for(let i=0;i<(lod?4:10);i++){const y=2+r()*(o.H-2.6),a=r()*TAU,l=.6+r()*2.2,p=[pts[min(n,round(y/o.H*n))][0],y,pts[min(n,round(y/o.H*n))][2]],d=norm([cos(a),.2-r()*.5,sin(a)]);m.tube([p,madd(p,d,l*.5),madd(madd(p,d,l),[0,-1,0],l*.2)],[.07,.045,.008],lod?3:5,L.OAK,{ur:1});if(!lod&&r()<.7)m.card(madd(p,d,l*.5),d,[-sin(a),.3,cos(a)],l,l*.4,L.TWIG,{seg:1})}return m}
+function snag(seed,lod,o){const r=rng(seed),m=new Mesh(),n=lod?4:11,pts=[],rad=[];let x=0,z=0;for(let i=0;i<=n;i++){const t=i/n;pts.push([x,-.6+t*(o.H+.6),z]);x+=(r()-.5)*.14;z+=(r()-.5)*.14;rad.push(o.r*(1-.42*t))}m.tube(pts,rad,lod?6:14,o.bark??L.OAK,{ur:3,vs:.4,cap:L.RINGS,flare:(t,a,p)=>1+exp(-max(0,p[1])*1.5)*(.6+.6*max(0,sin(a*5)))+(lod?0:.08*sin(a*3+p[1]*1.3))});const T_=pts[n];
+ for(let i=0;i<(lod?3:8);i++){const a=i/8*TAU,R_=rad[n]*.75,h=.5+r()*1.5;m.tube([add(T_,[cos(a)*R_,-.4,sin(a)*R_]),add(T_,[cos(a)*R_*1.02,h*.5,sin(a)*R_*1.02]),add(T_,[cos(a)*R_*.9,h,sin(a)*R_*.9])],[.11,.07,.006],4,L.DEAD,{ur:1})}
+ for(let i=0;i<(o.H<6?0:lod?4:10);i++){const y=3.3+r()*(o.H-3.9),a=r()*TAU,l=.6+r()*2.2,p=[pts[min(n,round(y/o.H*n))][0],y,pts[min(n,round(y/o.H*n))][2]],d=norm([cos(a),.2-r()*.5,sin(a)]);m.tube([p,madd(p,d,l*.5),madd(madd(p,d,l),[0,-1,0],l*.2)],[.07,.045,.008],lod?3:5,L.DEAD,{ur:1});if(!lod&&r()<.7)m.card(madd(p,d,l*.5),d,[-sin(a),.3,cos(a)],l,l*.4,L.TWIG,{seg:1})}return m}
+/* a pine that died standing: grey trunk, whorls of bare limbs drooping, sometimes the top snapped off */
+function deadPine(seed,lod,o){
+ const r=rng(seed),m=new Mesh(),H=o.H,r0=o.r,ph=r()*9;const bx=(r()-.5)*.5,bz=(r()-.5)*.5,cx=h=>[bx*sin(h/H*2.4),h,bz*sin(h/H*2.1)];
+ const top=H*(o.broke?.8:.985),N=lod?6:14,pts=[],rad=[];
+ for(let i=0;i<=N;i++){const t=pow(i/N,1.4),h=-.6+t*(top+.6);pts.push(cx(h));rad.push(trunkR(max(0,h),H,r0))}
+ m.tube(pts,rad,lod?6:12,L.DEAD,{ur:3,vs:.42,cap:L.RINGS,flare:(t,a,p)=>1+exp(-max(0,p[1])*1.7)*(.55+.5*max(0,sin(a*5+ph))*1.2)+(lod?0:.05*sin(a*3+p[1]*.7))});
+ if(o.broke)for(let i=0;i<(lod?2:6);i++){const a=i/6*TAU+r(),R_=rad[N]*.8,h=.3+r()*.9,T_=pts[N];m.tube([add(T_,[cos(a)*R_,-.2,sin(a)*R_]),add(T_,[cos(a)*R_,h*.5,sin(a)*R_]),add(T_,[cos(a)*R_*.7,h,sin(a)*R_*.7])],[.05,.03,.004],4,L.DEAD,{ur:1})}
+ let h=3.3;while(h<top*.97){const t=h/H,n=lod?3:4+(r()*3|0),L0=o.w*pow(1-t,.8)+.4,a0=r()*TAU;
+  for(let i=0;i<n;i++){if(r()<.22)continue;const a=a0+i/n*TAU+(r()-.5)*.6,l=L0*(.6+.5*r())*(r()<.22?.35:1),d=norm([cos(a),-.2+r()*.25+t*.35,sin(a)]),p=cx(h+(r()-.5)*.3);
+   const q=[p];let e=d,c=p;for(let j=0;j<3;j++){c=madd(c,e,l/3);e=norm([e[0],e[1]-.2,e[2]]);q.push(c)}
+   m.tube(q,[.028+l*.016,.02+l*.01,.011,.003],lod?3:4,L.DEAD,{ur:1,sw:.08});
+   if(!lod)for(let j=1;j<3;j++)if(r()<.65)m.card(q[j],norm(add(d,[0,-.3,0])),norm([-sin(a),.2,cos(a)]),l*.55,l*.24,L.TWIG,{seg:1,sw:.3})}
+  h+=(lod?1.7:1.0)*(.8+.5*r())}
+ return m}
 /* young spruces of the undergrowth: as wide as they are dense, needles right down to the moss */
 const SAPS=[{seed:131,H:19,r:.2,lo:.03,w:6.2,a0:.02,st:2.0,s1:.85,n1:6,stub:0},{seed:139,H:7,r:.085,lo:.03,w:2.5,a0:.12,st:.82,s1:.85,n1:6,stub:0}];
-const TREES=[{seed:11,H:25,r:.36,lo:.42,w:3.3,a0:-.05,st:.86,stub:20,top:.6},{seed:23,H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.82,stub:8},{f:bareTree,seed:5,H:15,r:.33},{f:bareTree,seed:88,H:18,r:.42},
- {seed:41,H:34,r:.72,lo:.5,w:4.6,a0:-.18,st:1.15,stub:26},/* old giant */{seed:57,H:22,r:.24,lo:.08,w:2.0,a0:-.28,st:.8,stub:4},/* narrow fir */{seed:63,H:7,r:.10,lo:.06,w:1.7,a0:.05,st:.42,stub:2},/* young */
- {f:(s,l,o)=>leafTree(s,l,o),seed:71,H:17,r:.17,lo:.38,bark:L.BIRCH,leaf:L.MAPLE,vs:.5,up:.8,ls:1.25,bend:.05},/* birch */{f:(s,l,o)=>leafTree(s,l,o),seed:79,H:16,r:.46,lo:.28,bark:L.OAK,leaf:L.BUSH,up:.35,ls:1.9,bend:.11},/* oak */{f:(s,l,o)=>snag(s,l,o),seed:83,H:9,r:.4}];
+const TREES=[{seed:11,H:25,r:.36,lo:.42,w:3.3,a0:-.05,st:.86,stub:20,top:.6},{seed:23,H:19,r:.28,lo:.3,w:3.5,a0:-.12,st:.82,stub:8},{f:bareTree,seed:5,H:15,r:.33,dk:1,dead:1},{f:bareTree,seed:88,H:18,r:.42,dk:1,dead:1},
+ {seed:41,H:34,r:.72,lo:.5,w:4.6,a0:-.18,st:1.15,stub:26},/* old giant */{seed:57,H:22,r:.24,lo:.28,w:2.0,a0:-.28,st:.8,stub:4},/* narrow fir */{seed:63,H:7,r:.10,lo:.22,w:1.7,a0:.05,st:.42,stub:2},/* young */
+ {f:(s,l,o)=>leafTree(s,l,o),seed:71,H:17,r:.17,lo:.38,bark:L.BIRCH,leaf:L.MAPLE,vs:.5,up:.8,ls:1.25,bend:.05},/* birch */{f:(s,l,o)=>leafTree(s,l,o),seed:79,H:16,r:.46,lo:.28,bark:L.OAK,leaf:L.BUSH,up:.35,ls:1.9,bend:.11},/* oak */{f:(s,l,o)=>snag(s,l,o),seed:83,H:9,r:.4,dead:1},
+ /* the dead: pine skeletons, tall snags, broken stumps, a bare young birch */
+ {f:deadPine,seed:101,H:22,r:.34,w:2.4,dead:1},{f:(s,l,o)=>snag(s,l,o),seed:97,H:15,r:.46,bark:L.DEAD,dead:1},{f:(s,l,o)=>snag(s,l,o),seed:113,H:4.6,r:.52,dead:2},
+ {f:bareTree,seed:31,H:11,r:.19,bark:L.BIRCH,dk:1,dead:1},{f:deadPine,seed:107,H:17,r:.28,w:2,broke:1,dead:1}];
 /* one thick low branch, length 1 along +X */
 function limbMesh(){const r=rng(91),m=new Mesh();m.tube([[-.06,-.05,0],[.2,.0,.015],[.5,.035,-.01],[.78,.02,.03],[1,.05,.01]],[.034,.028,.022,.015,.006],7,L.OAK,{ur:1,vs:1.6});for(const[x,s]of[[.35,1],[.55,-1],[.72,1]]){m.tube([[x,.02,0],[x+.12,.05,s*.12],[x+.2,.04,s*.24]],[.012,.008,.002],4,L.OAK,{ur:1});m.card([x+.1,.04,s*.1],[.6,.1,s*.8],[.3,.4,-.2],.3,.11,L.TWIG,{seg:1,sw:.4})}return m}
 /* a small log cabin: door in front, one window, a bed, a table, half its roof gone */

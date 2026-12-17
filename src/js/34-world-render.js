@@ -1,0 +1,40 @@
+/* ===== Drawing the layout: props and branches go into the frame's instance batches ===== */
+function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
+  const pp = {}, pt = {}, ps = {}, brs = [[], [], [], [], [], []], brT = [[], [], []], brS = [[], [], []];
+  for (const c of vis) {
+    for (const p of c.props) {
+      const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
+      if (d > (T.far == 2 ? Q.R + 40 : T.far ? 240 : 160)) continue;
+      if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
+      (pp[p.k] || (pp[p.k] = [])).push(p);
+    }
+    if (c.d < 150) for (const b of c.br) {
+      const d = hypot(b.base[0] - cam[0], b.base[2] - cam[2]);
+      if (d > 85 || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
+      brs[b.kind * 2 + (d > 24 ? 1 : 0)].push(b);
+    }
+  }
+  for (const c of near) {
+    if (tp) {
+      for (const p of c.props) if (hypot(p.x - tp[0], p.z - tp[2]) < 26) (pt[p.k] || (pt[p.k] = [])).push(p);
+      for (const b of c.br) if (hypot(b.base[0] - tp[0], b.base[2] - tp[2]) < 16) brT[b.kind].push(b);
+    }
+    if (!bk) {   /* while the sun is the light (dusk), static things still go in the per-frame map */
+      for (const p of c.props) if (hypot(p.x - sunFoc[0], p.z - sunFoc[2]) < 45) (ps[p.k] || (ps[p.k] = [])).push(p);
+      for (const b of c.br) if (hypot(b.base[0] - sunFoc[0], b.base[2] - sunFoc[2]) < 40) brS[b.kind].push(b);
+    }
+  }
+  const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) };
+  const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
+  for (const k in pp) list(MS['p_' + k], P_(pp[k]));
+  for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
+  for (const k in ps) list(MS['p_' + k], P_(ps[k]), { sh: 1 });
+  brs.forEach((a, i) => a.length && list(MS.br[i >> 1][i & 1], B_(a)));
+  brT.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { ts: 1 }));
+  brS.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { sh: 1 }));
+}
+/* colour of the mist banks in the chasm: lit by the moon at night, by the sunset at dusk */
+function mistC() {
+  const f = env.fogC, k = env.dk;
+  return [f[0] * 1.5 + .004 * k, f[1] * 1.5 + .006 * k, f[2] * 1.5 + .01 * k];
+}
