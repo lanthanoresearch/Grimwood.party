@@ -9,7 +9,11 @@ const NET_SERVER=(()=>{const m=document.querySelector('meta[name=grimwood-server
 const rid=n=>{const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=random()*256}return[...a].map(v=>'abcdefghijkmnpqrstuvwxyz23456789'[v%32]||'x').join('')};
 const Net={id:rid(9),tr:null,kind:'offline',on:{},room:null,
  send(t,d={}){if(this.tr)try{this.tr({...d,t,from:this.id,code:d.code||this.room})}catch(e){}},
- rx(m){if(!m||typeof m!='object'||m.from==this.id||m.to&&m.to!=this.id)return;if(m.t=='acct'||m.t=='dup'||m.t=='who'){const f=this.on[m.t];f&&f(m);return}const f=this.on[m.t];if(f&&m.code==this.room)f(m)},
+ rx(m){if(!m||typeof m!='object'||typeof m.t!='string'||m.from==this.id||m.to&&m.to!=this.id)return;
+  /* the server's own answers (list, peek, pong, an instant 'no', who is online) are not tied to the room we are in */
+  if(m.from=='server'||m.t=='acct'||m.t=='dup'||m.t=='who'){const f=this.on[m.t];f&&f(m);return}const f=this.on[m.t];if(f&&m.code==this.room)f(m)},
+ /* round trip to the server in ms (Net.rtt), measured now and then */
+ ping(){if(this.kind=='online')this.send('ping',{c:performance.now()})},
  init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){return}s.onopen=()=>{this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
   if(NET_SERVER){ws();return}try{const b=new BroadcastChannel('grimwood-v2');b.onmessage=e=>this.rx(e.data);this.tr=m=>b.postMessage(JSON.parse(JSON.stringify(m)));this.kind='tabs'}catch(e){}}};
 const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.charCodeAt(0),16777619);return h>>>0};

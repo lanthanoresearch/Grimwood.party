@@ -22,6 +22,9 @@ It runs in the browser on WebGL 2 with a hand-written engine. It can be installe
 ```bash
 node scripts/build.mjs          # rebuild index.html after editing src/
 node scripts/smoke.mjs          # headless check: menu, a night as a hunter and as the monster
+node scripts/test-filter.mjs    # unit tests for the family-friendly name filter (src/js/71-filter.js)
+node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
+node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 
