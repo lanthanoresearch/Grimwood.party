@@ -43,7 +43,7 @@ const tick = n => E(`for(let i=0;i<${n};i++)tick(1/30);0`);
 await tick(10);
 /* camera: entity index, aim point (height above the feet, or 'head'), yaw around it, distance, fov, pitch */
 const shoot = async (name, ei, hgt, yaw, d, fov, pt, n = 3) => {
-  await E(`(()=>{const c=G.ents[${ei}];const y=(c.yaw||0)+${yaw};const W=c.rig.w;const t=${JSON.stringify(hgt)}=='head'&&W&&W.hea?add(W.hea,[0,${ei ? .06 : .1},0]):add(c.pos,[0,${+hgt || 0},0]);const D=[-Math.sin(y),${pt},-Math.cos(y)];const cam=madd(t,norm(D),-${d});window.__cf=[cam,D,${fov}];CAMV.force=window.__cf;return 0})()`);
+  await E(`(()=>{const c=G.ents[${ei}];const y=(c.yaw||0)+${yaw};const W=c.rig.w;const t=${JSON.stringify(hgt)}=='head'&&W&&W.hea?add(W.hea,[0,${ei ? .06 : .1},0]):${JSON.stringify(hgt)}=='eye'&&W&&W.hea?add(W.hea,m3v(W.Rh,[.033,.112,.1])):add(c.pos,[0,${+hgt || 0},0]);const D=[-Math.sin(y),${pt},-Math.cos(y)];const cam=madd(t,norm(D),-${d});window.__cf=[cam,D,${fov}];CAMV.force=window.__cf;return 0})()`);
   await tick(n);
   await p.screenshot({path: `${out}/${name}.png`});
   console.log('shot', name);
@@ -54,6 +54,8 @@ const basic = [
   ['full-back', 1, 0.95, Math.PI, 3.4, .36, 0],
   ['face', 1, 'head', 0.25, 0.75, .2, 0],
   ['face-side', 1, 'head', Math.PI / 2 - .1, 0.75, .2, 0],
+  ['face-close', 1, 'head', 0.15, 0.42, .2, 0],
+  ['eye', 1, 'eye', 0.2, 0.2, .12, 0],
   ['torso', 1, 1.2, 0.3, 1.5, .3, 0],
   ['hands', 1, 0.95, 0.6, 1.2, .25, -.1],
   ['feet', 1, 0.15, 0.5, 1.4, .25, -.25],

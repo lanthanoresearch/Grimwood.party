@@ -11,7 +11,7 @@ const HAIRV = 36;
 /* styles: len (m), segments, card width, lift off the scalp, volume (root offset), atlas column, cards */
 const HAIRS = {
   2: {len: .06, seg: 4, w: .012, lift: .12, vol: .006, col: 0, n: 950, flow: 'crown'},          // short
-  3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 820, flow: 'crown', fall: 1},  // long
+  3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 900, flow: 'part', fall: 1},  // long
   4: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'tie', tail: .26},   // ponytail
   5: {len: .075, seg: 5, w: .012, lift: .8, vol: .009, col: 1, n: 950, flow: 'messy'},            // messy
   6: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'bun'},              // bun
@@ -106,6 +106,8 @@ function buildHair(A, B, hs, bd, key) {
   const crown = [0, H.top - .012, J.hea[2] - .045];
   const hatY = J.hea[1] + .168;
   const grav = [0, -1, 0];
+  const eL = B.eyes.L, dh = J.hea[1] - BODY.J0.hea[1];
+  const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;
   /* grows one strand from a root: dir0 is the starting direction along the scalp */
   const grow = (root, n, dir0, L, seg, lift, vol, o = {}) => {
     const pts = []; let p = madd(root, n, vol), d = norm(madd(dir0, n, lift));
@@ -122,6 +124,8 @@ function buildHair(A, B, hs, bd, key) {
       d = norm(mix3(d, want, .55));
       p = madd(p, d, sl);
       H.pushOut(p, vol * (o.fall ? .9 : .7) + .0015);
+      /* hair never falls across the face: it parts round it like a curtain */
+      if (p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
       if (hatOn && o.underHat && p[1] > hatY - .015) { const [dd, nn] = H.sdf(p); if (dd > .004) p = madd(p, nn, .004 - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
@@ -190,7 +194,7 @@ function buildHair(A, B, hs, bd, key) {
     }
   }
   /* facial hair */
-  if (bd >= 1 && bd != 4 && !bandana) {
+  if (bd == 3 && !bandana) {
     const beardF = i => (st[i * BODY_ST + 13] << 24 >> 24) * FU, mousF = i => st[i * BODY_ST + 22] / 255 - .5;
     const lipTop = HUMLAND.lipTop + (J.hea[1] - BODY.J0.hea[1]);
     if (bd >= 2) {
@@ -198,18 +202,12 @@ function buildHair(A, B, hs, bd, key) {
       const roots = scatter(B, i => { let f = beardF(i); if (goatee) { const x = abs(H.P[i * 3]); f = min(f, .028 - x, lipTop - .005 - H.P[i * 3 + 1] + .03) } return f }, goatee ? 420 : 1100, rnd, -.001);
       for (const R of roots) {
         const {p, n} = R, chin = p[1] < J.hea[1] + .02;
+        if (long && !chin) continue;   // the short part of a long beard is shells
         const dir = norm(sub([0, -1, .15], mul(n, dot([0, -1, .15], n))));
         let L = (long ? (chin ? .09 + .05 * rnd() : .03) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
         const pts = grow(p, n, dir, L, long && chin ? 7 : 3, long ? .3 : .25, .0025, {fall: long && chin ? 1 : 0, curl: .25, ph: rnd() * 6});
         strands.push({pts, n, w: (long ? .009 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .6 + .4 * rnd(), skin: long && chin ? 1 : 0});
       }
-    }
-    /* the moustache */
-    const mr = scatter(B, i => mousF(i) * .02, 220, rnd, -.0001);
-    for (const R of mr) {
-      const {p, n} = R, out = norm([p[0] * 3, -1, .3]), dir = norm(sub(out, mul(n, dot(out, n))));
-      const pts = grow(p, n, dir, .011 + .006 * rnd(), 3, .3, .002, {curl: .15, ph: rnd() * 6});
-      strands.push({pts, n, w: .006, col: 3, ao: .7 + .3 * rnd(), skin: 0});
     }
   }
   return hairMesh(strands, key, J);
@@ -283,4 +281,20 @@ function drawHair(e, A, B, P, main, d) {
   if (a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   gl.bindVertexArray(H.va); gl.drawElements(gl.TRIANGLES, n, H.t, 0); ST.dc++; ST.tri += n / 3;
   if (a2c) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+}
+
+/* short hair as shells over the skin: lengths (m) of beard, scalp, brows and moustache for an appearance */
+function shellLens(A) {
+  const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9, covered = fc == 4 || fc == 9 || (A.hat | 0) == 3;
+  const bd = masked || fc == 1 || fc == 8 || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, hs = covered ? 0 : A.hair | 0;
+  return [bd == 2 || bd == 3 ? .009 : bd == 5 ? .008 : bd == 4 ? .0022 : 0, hs == 1 ? .0045 : hs >= 2 ? .005 : 0,
+    fc == 2 || fc == 3 || fc == 9 || fc == 4 ? 0 : .0026, bd == 1 || bd == 2 || bd == 3 || bd == 5 ? .008 : 0];
+}
+function drawShells(A, B, P, d) {
+  const L = shellLens(A); if (!(L[0] || L[1] || L[2] || L[3])) return;
+  const n = d < 1.5 ? 12 : d < 4 ? 8 : 5;
+  setU(P, {uKind: 0, uShL: L});
+  gl.bindVertexArray(B.va);
+  for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); gl.drawElements(gl.TRIANGLES, BODY.fur[1], gl.UNSIGNED_SHORT, BODY.fur[0] * 2); ST.dc++; ST.tri += BODY.fur[1] / 3 }
+  setU(P, {uSh: 0});
 }

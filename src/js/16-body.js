@@ -77,7 +77,7 @@ function morphWeights(A) {
   return w;
 }
 const shapeKey = A => ['sx', 'bw', 'b', 'mu', 'str', 'ag', 'hs', 'jw', 'cb', 'br', 'ns', 'nw', 'es', 'lp', 'er'].map(k => A[k] ?? '').join();
-const dressKey = A => ['top', 'jk', 'pt', 'bt', 'gl', 'f', 'hat'].map(k => A[k] ?? '').join();
+const dressKey = A => ['top', 'jk', 'pt', 'bt', 'gl', 'f', 'hat'].map(k => A[k] ?? '').join() + (scarfOn(A) ? 's' : '');
 
 /* the skeleton for a shape: base joints plus what each morph does to them */
 function jointsFor(W) {
@@ -88,21 +88,21 @@ function jointsFor(W) {
 
 /* garment descriptions: thickness (m), where they end, and how they hang */
 const TOPS = [
-  /* work jacket */  {t: .0085, sl: 'long', hem: -.13, neck: 'collar', hang: .012, fab: 0},
-  /* flannel shirt */{t: .0045, sl: 'long', hem: -.15, neck: 'collar', hang: .006, fab: 3},
-  /* sweater */      {t: .0075, sl: 'long', hem: -.1, neck: 'crew', hang: .002, fab: 2, rib: 1},
-  /* field jacket */ {t: .009, sl: 'long', hem: -.16, neck: 'collar', hang: .012, fab: 9},
-  /* t-shirt */      {t: .0032, sl: 'short', hem: -.12, neck: 'crew', hang: .004, fab: 4},
-  /* hoodie */       {t: .009, sl: 'long', hem: -.1, neck: 'crew', hang: .006, fab: 4, rib: 1},
-  /* long-sleeve */  {t: .0035, sl: 'long', hem: -.12, neck: 'crew', hang: .003, fab: 4},
-  /* fleece */       {t: .008, sl: 'long', hem: -.12, neck: 'zip', hang: .005, fab: 7},
+  /* work jacket */  {t: .0085, sl: 'long', hem: -.085, neck: 'collar', hang: .012, fab: 0},
+  /* flannel shirt */{t: .0045, sl: 'long', hem: -.08, neck: 'collar', hang: .006, fab: 3},
+  /* sweater */      {t: .0075, sl: 'long', hem: -.06, neck: 'crew', hang: .002, fab: 2, rib: 1},
+  /* field jacket */ {t: .009, sl: 'long', hem: -.09, neck: 'collar', hang: .012, fab: 9},
+  /* t-shirt */      {t: .0032, sl: 'short', hem: -.065, neck: 'crew', hang: .004, fab: 4},
+  /* hoodie */       {t: .009, sl: 'long', hem: -.06, neck: 'crew', hang: .006, fab: 4, rib: 1},
+  /* long-sleeve */  {t: .0035, sl: 'long', hem: -.065, neck: 'crew', hang: .003, fab: 4},
+  /* fleece */       {t: .008, sl: 'long', hem: -.07, neck: 'zip', hang: .005, fab: 7},
 ];
 const JACKETS = [null,
-  /* denim */   {t: .0085, sl: 'long', hem: -.1, open: .05, neck: 'collar', hang: .01},
-  /* down vest*/{t: .02, sl: 'none', hem: -.11, open: 0, neck: 'stand', hang: .006, puff: 1},
-  /* leather */ {t: .008, sl: 'long', hem: -.1, open: .045, neck: 'collar', hang: .008},
-  /* rain */    {t: .0075, sl: 'long', hem: -.16, open: 0, neck: 'stand', hang: .016},
-  /* coat */    {t: .011, sl: 'long', hem: -.33, open: .055, neck: 'collar', hang: .02},
+  /* denim */   {t: .0085, sl: 'long', hem: -.06, open: .05, neck: 'collar', hang: .01},
+  /* down vest*/{t: .02, sl: 'none', hem: -.07, open: 0, neck: 'stand', hang: .006, puff: 1},
+  /* leather */ {t: .008, sl: 'long', hem: -.06, open: .045, neck: 'collar', hang: .008},
+  /* rain */    {t: .0075, sl: 'long', hem: -.1, open: 0, neck: 'stand', hang: .016},
+  /* coat */    {t: .011, sl: 'long', hem: -.11, open: .055, neck: 'collar', hang: .02},
 ];
 const TROUSERS = [
   /* work */    {t: .0065, len: 'full', fab: 0},
@@ -148,7 +148,7 @@ function buildBody(A) {
   const shapeOnly = new Float32Array(P);
   /* 2. clothes: signed distances to every garment edge (+ inside), from the shaped body and its joints */
   const top = TOPS[clamp(A.top | 0, 0, TOPS.length - 1)], jk = JACKETS[A.jk | 0] || null, tr = TROUSERS[clamp(A.pt | 0, 0, 4)], bt = BOOTS[clamp(A.bt | 0, 0, 3)];
-  const gl_ = A.gl | 0, fc = A.f | 0;
+  const gl_ = A.gl | 0, fc = A.f | 0, scarf = scarfOn(A);
   const G = new Int8Array(nv * 8);
   const cover = new Float32Array(nv * 4);   // soft coverage: top/jacket, trousers, boots, face cover
   const infl = new Float32Array(nv);
@@ -182,7 +182,7 @@ function buildBody(A) {
     /* the top */
     const neckOf = (n, lo) => n == 'collar' ? neckF + .012 - sstep(-.005, .06, front) * max(0, .06 - ax) * 1.4
       : n == 'zip' ? neckF - .008 : n == 'stand' ? neckF - .022 : neckF + lo;
-    const hemOf = h => p[1] - (waistY + h) - (h < -.25 ? 0 : 0);
+    const hemOf = h => p[1] - (waistY + h);
     let fT = min(neckOf(top.neck, .006), hemOf(top.hem) + lw * 0, lerp(9, sA - sleeveAt(top.sl, a), onArm));
     if (hw > .5) fT = min(fT, -.05);
     if (hd > .7) fT = min(fT, -.05);
@@ -212,7 +212,9 @@ function buildBody(A) {
     if (gl_ && aw > .3) { fG = (gl_ == 2 ? .055 : .04) - sA; if (gl_ == 3 && fing[i] >= 2) fG = min(fG, -.004) }
     /* the collar band: the 3.5 cm above the neckline turned up as a collar */
     const collarOn = (jk && jk.neck != 'crew') || top.neck == 'collar' || top.neck == 'zip';
-    const cb = collarOn ? min(-neckF, neckF + (jk && jk.neck == 'stand' ? .05 : .035)) : -.2;
+    let cb = collarOn ? min(-neckF, neckF + (jk && jk.neck == 'stand' ? .05 : .035)) : -.2;
+    /* a scarf wrapped round the neck takes the collar's place: from just below the neckline up the neck */
+    if (scarf) { const r = hypot(p[0], (p[2] - J.nec[2]) * .9); cb = hd > .75 ? -.05 : min(.014 - neckF, neckF + .055, .095 - r) }
     const o = i * 8;
     G[o] = q8(fT); G[o + 1] = q8(fJ); G[o + 2] = q8(fP); G[o + 3] = q8(fB); G[o + 4] = q8(fG); G[o + 5] = q8(cb); G[o + 6] = q8(tr.pocket ? 0 : -.1); G[o + 7] = 0;
     /* how much cloth this vertex carries */
@@ -227,7 +229,8 @@ function buildBody(A) {
     if (top.sl == 'short' && aw > .4) t += cT * .006 * sstep(.04, 0, abs(fT - .02));
     if (tr.len == 'cuff') t -= cP * .004 * sstep(ankY + .14, ankY + .05, p[1]);
     if (bt.top > .1 && lw > .5) t += cB * .012 * sstep(HUMLAND.boot - .04, HUMLAND.boot + .1, p[1]);
-    if (cb > -.01) t += sstep(-.006, .006, cb) * .009;
+    if (scarf) { if (cb > -.012) { const a = atan2(p[0], p[2] - J.nec[2]); t += sstep(-.008, .008, cb) * (.016 + .005 * sin(a * 3 + p[1] * 90) + .004 * sin(p[1] * 260 + a)) } }
+    else if (cb > -.01) t += sstep(-.006, .006, cb) * .009;
     if (tr.pocket && lw > .5 && p[1] < hipY - .1 && p[1] > kneeY + .08 && abs(front) < .05) t += cP * .008 * sstep(.05, .02, abs(front));
     if (jk && jk.puff) t += cJ * .006 * (.5 + .5 * sin(p[1] * 105));
     infl[i] = t;
@@ -320,7 +323,12 @@ function bodyVAO(dyn) {
   gl.bindVertexArray(null); return va;
 }
 function bodyUpload() {
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, BODY.ixBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, BODY.idx, gl.STATIC_DRAW);
+  /* the triangles that can carry short hair (scalp, beard, moustache, brows): drawn again as shells */
+  const {tri, st} = BODY, fur = [], F = i => { const o = i * BODY_ST; return st[o + 8] == 0 && max(st[o + 12] << 24 >> 24, st[o + 13] << 24 >> 24, (st[o + 14] << 24 >> 24) + 2) > -4 || st[o + 22] > 128 };
+  for (let t = 0; t < tri.length; t += 3) if (F(tri[t]) || F(tri[t + 1]) || F(tri[t + 2])) fur.push(tri[t], tri[t + 1], tri[t + 2]);
+  const all = new Uint16Array(BODY.idx.length + fur.length); all.set(BODY.idx); all.set(fur, BODY.idx.length);
+  BODY.fur = [BODY.idx.length, fur.length];
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, BODY.ixBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, all, gl.STATIC_DRAW);
   BODY.base = buildBody(cleanAp({}));
   BODY.base.key = 'base'; BODY.cache.set(shapeKey(BODY.base.A) + '|' + dressKey(BODY.base.A), BODY.base);
 }

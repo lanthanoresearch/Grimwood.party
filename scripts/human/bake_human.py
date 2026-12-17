@@ -875,7 +875,14 @@ buf[:, 11] = u8(cav)
 for k, f_ in enumerate([f_scalp, f_beard, f_brow, f_cover, f_eye, f_collar]):
     buf[:, 12 + k] = i8(f_, FU).view(np.uint8)
 buf[:, 18] = u8(footW)
-for k, f_ in enumerate([lips_m, lid_m, smoothstep(-.002, .003, f_mous), nail_m, np.clip(mouth_m, 0, 1)]):
+# lashes carry how far out along the lash each point is (0 at the lid, 1 at the tips) in the nail byte
+nail_l = nail_m.copy()
+for s_, sg_ in (('L', 1), ('R', -1)):
+    sel_ = (vmat == MAT_LASH) & (np.sign(P[:, 0]) == sg_)
+    if sel_.any():
+        d_ = np.linalg.norm(P[sel_] - eyeC[s_], axis=1)
+        nail_l[sel_] = np.clip((d_ - np.percentile(d_, 3)) / max(np.percentile(d_, 97) - np.percentile(d_, 3), 1e-4), 0, 1)
+for k, f_ in enumerate([lips_m, lid_m, smoothstep(-.002, .003, f_mous), nail_l, np.clip(mouth_m, 0, 1)]):
     buf[:, 20 + k] = u8(f_)
 M_blink = lift(blink) * S
 M_blink[nb:] = 0

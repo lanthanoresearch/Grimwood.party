@@ -90,7 +90,7 @@ Rig.prototype.mouth = function (e, c) {
    Recomputes what the constructor derives from the joints; finger chains are carried with the hand. */
 Rig.prototype.setJ = function (J, B) {
   if (this.mon || !J || this.J === J) return;
-  this.J = J;
+  this.J = J; this.first = 1; this.drop = 0;   // feet re-plant for the new leg lengths
   const l = (a, b) => dist(J[a], J[b]);
   this.l = [l('shL', 'elL'), l('elL', 'wrL'), l('hiL', 'knL'), l('knL', 'anL')];
   this.rb = {};

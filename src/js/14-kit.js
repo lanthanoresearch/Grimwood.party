@@ -39,7 +39,11 @@ function kitWarp(p, N) {
 
 function kitPrims(A) {
   const {p, c, m} = prims(), H = 4, fc = A.f | 0, ht = A.hat | 0;
-  if (!A.scarfOff) { c([0, 1.515, -.022], [0, 1.545, -.016], .079, .069, 3, 7, .004, {s: [1, 1, 1.02]}); c([.03, 1.535, .05], [.045, 1.45, .098], .02, .026, 3, 7, .015, {s: [1, 1, .6]}) }
+  /* the scarf: its wraps are part of the body (16-body.js); here only the knot and the flat end hanging on the chest */
+  if (scarfOn(A)) { const K = v => [v[0], v[1] - KIT_D[1], (v[2] - KIT_ZF) / KIT_ZS + KIT_ZF - KIT_D[2]];
+    c(K([-.03, 1.475, .108]), K([-.034, 1.468, .11]), .016, .015, 2, 7, .012, {s: [1.25, .9, .8]});
+    c(K([-.032, 1.46, .113]), K([-.05, 1.33, .148]), .0085, .0085, 2, 7, .006, {s: [3.4, 1, .8]});
+    c(K([-.018, 1.455, .111]), K([-.006, 1.36, .14]), .008, .008, 2, 7, .006, {s: [3, 1, .8]}) }
   /* a hoodie's hood, down: a soft roll of cloth behind the neck, and its drawstrings */
   if (A.top == 5 && ht != 3) {
     c([-.07, 1.505, -.075], [.07, 1.505, -.075], .045, .045, 3, 16, .03, {s: [1, .8, 1]}); c([0, 1.47, -.11], [0, 1.53, -.098], .05, .04, 3, 16, .03, {s: [1.3, 1, .7]});
@@ -64,7 +68,8 @@ function kitPrims(A) {
   return p;
 }
 const kitCache = new Map(), kitFit = new Map();
-const kitKey = A => [A.f | 0, A.hat | 0, A.top == 5 ? 1 : 0, A.scarfOff ? 1 : 0].join();
+const scarfOn = A => (A.sf ?? 1) > 0 && !A.scarfOff;
+const kitKey = A => [A.f | 0, A.hat | 0, A.top == 5 ? 1 : 0, scarfOn(A) ? 1 : 0].join();
 function kitOf(A) {
   const k = kitKey(A);
   let m = kitCache.get(k);
@@ -76,12 +81,12 @@ function kitOf(A) {
   }
   return m;
 }
-/* for each kit vertex: the nearest head vertices of the base body, and how much each counts */
+/* for each kit vertex: the nearest head (and neck and chest) vertices of the base body, and how much each counts */
 function kitAnchors(m) {
   if (m.anc) return m.anc;
   const {nv, pos0, headW, st} = BODY, C = .02, grid = new Map(), key = (x, y, z) => x + ',' + y + ',' + z;
   for (let i = 0; i < nv; i++) {
-    if (headW[i] < .3 || st[i * BODY_ST + 8] != 0) continue;
+    if (st[i * BODY_ST + 8] != 0 || headW[i] < .3 && !(pos0[i * 3 + 1] > 1.25 && BODY.armW[i] < .3)) continue;
     const k = key(floor(pos0[i * 3] / C), floor(pos0[i * 3 + 1] / C), floor(pos0[i * 3 + 2] / C));
     let g = grid.get(k); if (!g) grid.set(k, g = []); g.push(i);
   }

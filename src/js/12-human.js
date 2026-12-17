@@ -74,7 +74,7 @@ function sty2Of(A) {
   let hs = covered ? 0 : A.hair | 0; if (hs >= 2 && !hairStyleHasCards(hs)) hs = 1;
   return [A.gl | 0, A.tpt | 0, fc, hs];
 }
-const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9; return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, 0, 0] };
+const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9; return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, scarfOn(A) ? 1 : 0, 0] };
 
 let _drawFrame = -1;
 /* draws characters for one pass. P is PR.ch (lit), PR.chD (depth only) or PR.chM; LU are the lighting uniforms */
@@ -97,6 +97,8 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const A = e.ap || AP0, B = bodyOf(A, G && G.phase == 'menu');
     if (!B) continue;
     if (r.setJ) r.setJ(B.J, B);
+    /* a new height rescales the space the rig poses in: plant the feet afresh (the menu changes it live) */
+    if (r._h !== (A.h || 1)) { if (r._h) { r.first = 1; r.drop = 0 } r._h = A.h || 1 }
     if (main) {
       const tg = tagOf(e, d, cam);
       setU(P, {uPal: palOf(A), uSty: styOf(A), uSty2: sty2Of(A), uSty3: sty3Of(A), uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0],
@@ -110,6 +112,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const kit = () => {
       if (!main && d > 14) return;
       const km = kitFor(A, B); if (km && km.n) { setU(P, {uKind: 1}); gl.bindVertexArray(km.va); gl.drawElements(gl.TRIANGLES, km.n, km.t, 0); ST.dc++; ST.tri += km.n / 3 }
+      if (main && d < 9 && !hide) drawShells(A, B, P, d);
       if (d < (main ? 30 : 10)) drawHair(e, A, B, P, main, d);
       setU(P, {uKind: 0});
     };

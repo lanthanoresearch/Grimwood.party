@@ -21,11 +21,14 @@ function monsterBody(){const{p,c,m}=prims(),J=MJ;
 function monsterHead(){const{p,c,m}=prims(),H=4,W=17;
  c([0,2.0,-.02],[0,2.17,.03],.11,.085,3,0,.04);m([.04,2.33,.05],[.09,2.28,.02],.03,.035,H,0,.04);
  c([0,2.29,.05],[0,2.27,.13],.098,.085,H,0,.05,{s:[.84,1,1.1]});c([0,2.235,.17],[0,2.2,.29],.062,.042,H,0,.05,{s:[.95,.9,1]});m([.03,2.292,.19],[.082,2.275,.12],.03,.028,H,0,.025);m([.062,2.22,.14],[.06,2.2,.07],.02,.024,H,0,.03);
- m([.045,2.252,.222],[.047,2.252,.215],.024,.026,H,12,.012,{sub:1});m([.044,2.251,.192],[.044,2.251,.192],.0145,.0145,H,8,.001);m([.012,2.222,.325],[.014,2.215,.315],.008,.009,H,12,.006,{sub:1});
+ m([.045,2.252,.222],[.047,2.252,.215],.024,.026,H,12,.012,{sub:1});m([.045,2.25,.186],[.045,2.25,.186],.0125,.0125,H,8,.001);m([.012,2.222,.325],[.014,2.215,.315],.008,.009,H,12,.006,{sub:1});
  c([0,2.165,.19],[0,2.15,.27],.034,.028,H,12,.02,{sub:1});
  m([.05,2.175,.09],[.043,2.09,.15],.02,.018,W,0,.02);m([.043,2.09,.15],[.018,2.06,.285],.018,.014,W,0,.02);c([0,2.062,.285],[0,2.065,.28],.018,.018,W,0,.015);c([0,2.085,.15],[0,2.07,.25],.026,.018,W,12,.015);
  for(let i=0;i<7;i++){const t=i/6,x=.009+.038*t,z=.318-.15*t,l=(i%2?.032:.05)*(1-t*.45);m([x,2.178+.004*t,z],[x*.95,2.178-l,z+.004],.0052,.0007,H,11,.003);const z2=.288-.13*t,l2=(i%2?.04:.027)*(1-t*.4);m([.006+.034*t,2.075+.016*t,z2],[.006+.033*t,2.075+.016*t+l2,z2+.004],.0048,.0007,W,11,.003)}
- 
+
+ /* a heavy brow that hides the eyes in shadow, hollow cheeks under hard cheekbones, a ridge down the skull */
+ m([.016,2.279,.228],[.09,2.272,.194],.02,.016,H,0,.016);m([.06,2.222,.2],[.088,2.228,.14],.013,.011,H,0,.014);m([.05,2.206,.185],[.05,2.206,.185],.016,.016,H,0,.012,{sub:1});
+ c([0,2.335,.1],[0,2.33,-.03],.018,.014,H,0,.03);
  m([.08,2.27,.04],[.125,2.31,-.04],.018,.004,H,0,.01,{s:[.5,1,1]});const h=MJ.hea,f=1.24,t=v=>[(v[0])*f+h[0],(v[1]-2.2)*f+h[1],(v[2]-.09)*f+h[2]];const zz=v=>v[2]>.165?[v[0]*(1+min(.22,(v[2]-.165)*1.6)),v[1],.165+(v[2]-.165)*.6]:v;for(const q of p){q.a=zz(q.a);q.b=zz(q.b);if(q.mat==11)q.ra*=1.35;q.a=t(q.a);q.b=t(q.b);q.ra*=f;q.rb*=f;q.k*=f}return p}
 /* ===== What a person looks like =====
    ME.ap / e.ap is a flat object of small numbers (it travels over the network and into storage).
@@ -50,7 +53,7 @@ const AP0 = {
   /* body */ sx: 0, ht: 0, bw: 0, mu: 0, ag: .15, sk: 1,
   /* face */ hs: 0, jw: 0, cb: 0, br: 0, ns: 0, nw: 0, es: 0, lp: 0, er: 0, ec: 1,
   /* hair */ hair: 2, hl: 0, hc: 1, bc: -1, beard: 0,
-  /* clothing */ hat: 1, tc: 5, f: 1, sc: 0, top: 1, tpt: 1, c1: 0, c2: 11, jk: 0, jc: 6, gl: 0, glc: 0, pt: 0, pc: 0, bt: 0, btc: 0,
+  /* clothing */ hat: 1, tc: 5, f: 1, sf: 1, sc: 0, top: 1, tpt: 1, c1: 0, c2: 11, jk: 0, jc: 6, gl: 0, glc: 0, pt: 0, pc: 0, bt: 0, btc: 0,
   /* derived (kept for older code): rig scale and build */ h: 1, b: 0,
 };
 const APN = {
@@ -59,6 +62,7 @@ const APN = {
   hair: ['Shaved', 'Buzz cut', 'Short', 'Long', 'Ponytail', 'Messy', 'Bun', 'Curly', 'Bob', 'Swept back'],
   beard: ['None', 'Moustache', 'Beard', 'Long beard', 'Stubble', 'Goatee'],
   f: ['Bare', 'Bandana', 'Hockey mask', 'Gas mask', 'Balaclava', 'Glasses', 'Sunglasses', 'Goggles', 'Bandana and shades', 'Sack'],
+  sf: ['None', 'Scarf'],
   hat: ['None', 'Beanie', 'Cap', 'Hood', 'Wide brim', 'Trapper hat', 'Hard hat', 'Bucket hat', 'Cap, backwards'],
   top: ['Work jacket', 'Flannel shirt', 'Sweater', 'Field jacket', 'T-shirt', 'Hoodie', 'Long-sleeve tee', 'Fleece'],
   tpt: ['Plain', 'Plaid', 'Stripes', 'Camouflage', 'Check'],
@@ -110,7 +114,7 @@ function randAp(r = random) {
     hs: pk([0, 0, 0, 1, 2, 3, 4, 5, 6, 7]), jw: g(.7), cb: g(.7), br: g(.6), ns: g(.7), nw: g(.7), es: g(.6), lp: g(.7), er: g(.6), ec: i(IRIS.length),
     hair: fem ? pk([2, 3, 3, 4, 4, 5, 6, 6, 7, 8, 8, 9]) : pk([0, 1, 1, 2, 2, 2, 3, 4, 5, 5, 7, 9]), hl: g(), hc: i(HAIRC.length), bc: pk([-1, -1, -1, i(HAIRC.length)]),
     beard: fem ? 0 : pk([0, 0, 1, 2, 2, 3, 4, 4, 5]),
-    hat: pk([0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8]), tc: i(CLOTH.length), f: pk([0, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 1, 9]), sc: i(CLOTH.length),
+    hat: pk([0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8]), tc: i(CLOTH.length), f: pk([0, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 1, 9]), sf: pk([0, 1, 1]), sc: i(CLOTH.length),
     top, tpt: top == 1 ? pk([1, 1, 4]) : top == 3 ? 3 : pk([0, 0, 0, 0, 2, 1]), c1: i(CLOTH.length), c2: i(CLOTH.length),
     jk: pk([0, 0, 0, 0, 1, 2, 3, 4, 5]), jc: i(CLOTH.length), gl: pk([0, 0, 0, 1, 1, 2, 3]), glc: i(LEATHER.length),
     pt: pk([0, 0, 1, 1, 2, 3, 4]), pc: i(TROU.length), bt: pk([0, 0, 1, 1, 2, 3]), btc: i(LEATHER.length),
@@ -148,7 +152,8 @@ const LOOK_FIELDS = [
   {k: 'hat', name: 'Hat', group: 'clothing', sub: 'Head', type: 'choice', opts: APN.hat, cam: 'face'},
   {k: 'tc', name: 'Hat colour', group: 'clothing', sub: 'Head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.hat > 0},
   {k: 'f', name: 'Glasses and masks', group: 'clothing', sub: 'Head', type: 'choice', opts: APN.f, cam: 'face'},
-  {k: 'sc', name: 'Bandana and scarf', group: 'clothing', sub: 'Head', type: 'colour', opts: CLOTH, cam: 'face'},
+  {k: 'sf', name: 'Scarf', group: 'clothing', sub: 'Head', type: 'choice', opts: APN.sf, cam: 'face'},
+  {k: 'sc', name: 'Scarf and bandana colour', group: 'clothing', sub: 'Head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.sf > 0 || ap.f == 1 || ap.f == 8},
   {k: 'top', name: 'Top', group: 'clothing', sub: 'Top', type: 'choice', opts: APN.top, cam: 'body'},
   {k: 'tpt', name: 'Pattern', group: 'clothing', sub: 'Top', type: 'choice', opts: APN.tpt, cam: 'body'},
   {k: 'c1', name: 'Top colour', group: 'clothing', sub: 'Top', type: 'colour', opts: CLOTH, cam: 'body'},
