@@ -246,10 +246,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* random small twitches in a body that has just stopped */
   if (dead && r.t < 2.2 && random() < .012 * (2.2 - r.t)) { const q = ['wrL', 'wrR', 'knL', 'knR', 'anL', 'haR'][floor(random() * 6)]; p[q][1] += .02 + random() * .02; p[q][0] += (random() - .5) * .03 }
   const damp_ = GT ? lerp(.995, .955, gw) : live ? .993 : .996;
+  /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
+  const WT = this.ragWaterPrep(e);
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate */
     for (const q of RAGK) { const a = p[q], b = o[q]; for (let i = 0; i < 3; i++) { const v = (a[i] - b[i]) * damp_; b[i] = a[i]; a[i] += v } a[1] -= 9.8 / k * h * h }
+    if (WT) this.ragWaterSub(WT, h);
     /* muscles: each joint toward where the pose holds it in its parent's frame, the parent pushed back */
     if (REL && tone > 0) {
       const F = ragFrames(p);
@@ -280,7 +283,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     for (const q of RAGK) {
       const a = p[q], b = o[q], g = gnd[q] + r.rad[q];
       if (a[1] < g + .004) {/* resting on the ground: friction, and contacts soak up the jitter of the solver */
-        const vy = a[1] - b[1], fr = GT ? .5 : .4; if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 ? -vy * .15 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
+        const vy = a[1] - b[1], fr = (GT ? .5 : .4) * (WT ? WT.f[q] : 1); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 ? -vy * .15 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
     }
     if (hits > 2) r.hit += h;
