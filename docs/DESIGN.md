@@ -198,6 +198,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Installable PWA: `manifest.webmanifest`, icons, and a service worker that caches the game for fast loads and offline single player.
 
 ### Brand: one look everywhere
+- The app's name is **GrimWood.Party** (capital G, W and P, with the dot): page title, installed app name and home-screen label.
 - Logo: **"Grimwood"** in bone white `#ece5d6` and **"Party"** in ember orange `#e8692b`, in the game's own title typeface (`GW` in fonts.css).
   Both have a dark outline (about 0.04em, near-black `#0d0907`) and a soft drop shadow, with a faint moonlit highlight on the top edge
   and subtle weathering. The app icon is the same treatment as a monogram: G in bone white, W in ember orange,
