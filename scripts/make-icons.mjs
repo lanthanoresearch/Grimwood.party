@@ -52,13 +52,28 @@ for (const [name, S, mask] of sizes) {
     g.font = `400 100px ${fam}`; const fs = 100 * want / g.measureText('GW').width;
     g.font = `400 ${fs}px ${fam}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const ty = (small ? 330 : mask ? 340 : 350) * u, tx = 256 * u;
-    // engraved: dark shadow, warm lit face, then a cold rim from the moon
-    g.save(); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = '#000'; g.fillText('GW', tx, ty); g.restore();
-    const tg = g.createLinearGradient(0, ty - fs * .75, 0, ty);
-    tg.addColorStop(0, '#f2ead8'); tg.addColorStop(.55, '#d9ccb0'); tg.addColorStop(1, '#9c8c72');
-    g.fillStyle = tg; g.fillText('GW', tx, ty);
-    // weathering: knock speckles out of the letters
-    if (!small) { g.save(); g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(40,30,20,${.05 + r() * .25})`; g.beginPath(); g.arc(r() * S, (160 + r() * 260) * u, (.6 + r() * 2.2) * u, 0, 7); g.fill(); } g.restore(); }
+    // The title colours: "Grimwood" is bone white, "Party" is ember orange. G takes the first, W the second.
+    // Each letter: soft drop shadow, a thick dark outline, a thin bright rim in the other letter's colour,
+    // then the gradient face, weathered with speckles (on its own layer so the sky stays clean).
+    g.textAlign = 'left';
+    const wG = g.measureText('G').width, wW = g.measureText('W').width, gap = -.02 * fs, x0 = tx - (wG + wW + gap) / 2;
+    const L = [{ch: 'G', x: x0, face: ['#fbf4e4', '#e6dac0', '#a8977a'], rim: '#e8692b'},
+      {ch: 'W', x: x0 + wG + gap, face: ['#ffae74', '#e8692b', '#9a3a14'], rim: '#f2ead8'}];
+    const ol = (small ? 3 : 13) * u, rim = (small ? 1.2 : 4.5) * u;
+    const lay = document.createElement('canvas'); lay.width = lay.height = S; const k = lay.getContext('2d');
+    k.font = g.font; k.textBaseline = 'alphabetic'; k.lineJoin = 'round'; k.miterLimit = 2;
+    for (const l of L) { k.save(); k.shadowColor = 'rgba(0,0,0,.95)'; k.shadowBlur = 26 * u; k.shadowOffsetY = 9 * u; k.lineWidth = ol * 2; k.strokeStyle = '#050403'; k.strokeText(l.ch, l.x, ty); k.restore(); }
+    for (const l of L) { k.lineWidth = ol * 2; k.strokeStyle = '#0d0907'; k.strokeText(l.ch, l.x, ty); }
+    for (const l of L) { k.lineWidth = rim * 2 + 2 * u; k.strokeStyle = l.rim; k.strokeText(l.ch, l.x, ty); }
+    for (const l of L) { const fg = k.createLinearGradient(0, ty - fs * .78, 0, ty + fs * .02); fg.addColorStop(0, l.face[0]); fg.addColorStop(.5, l.face[1]); fg.addColorStop(1, l.face[2]); k.fillStyle = fg; k.fillText(l.ch, l.x, ty); }
+    if (!small) {
+      // weathering and a moonlit top edge, only where the letters are
+      k.save(); k.globalCompositeOperation = 'source-atop';
+      for (let i = 0; i < 1100; i++) { k.fillStyle = `rgba(35,22,14,${.06 + r() * .28})`; k.beginPath(); k.arc(r() * S, (120 + r() * 300) * u, (.6 + r() * 2.4) * u, 0, 7); k.fill(); }
+      const hl = k.createLinearGradient(0, ty - fs * .8, 0, ty - fs * .45); hl.addColorStop(0, 'rgba(255,255,245,.35)'); hl.addColorStop(1, 'rgba(255,255,245,0)'); k.fillStyle = hl; k.fillRect(0, 0, S, S);
+      k.restore();
+    }
+    g.drawImage(lay, 0, 0);
     // eyes in the dark beneath the letters
     const eyes = (cx, cy, sc) => { for (const ex of [-1, 1]) { const x = cx + ex * 26 * u * sc, y = cy;
       const e = g.createRadialGradient(x, y, 0, x, y, 40 * u * sc); e.addColorStop(0, 'rgba(255,200,140,1)'); e.addColorStop(.1, 'rgba(240,90,30,.95)'); e.addColorStop(.35, 'rgba(200,40,10,.3)'); e.addColorStop(1, 'rgba(200,40,10,0)');
