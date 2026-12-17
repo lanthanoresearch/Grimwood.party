@@ -117,6 +117,31 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - **Sunrise (end of the night):** a new cutscene when dawn comes. The sky warms, light rises through the trees, mist burns off,
   and survivors (or the monster) are shown. It leads into the results screen.
 
+### Water
+- Rivers as well as creeks and ponds: at least one or two winding rivers across the map, with banks, shallows, deeper channels,
+  rocks, fallen logs as crossings and a few footbridges. They flow, with moving water and sound, and are generated per match like the rest.
+- Wading slows you. Deep water means swimming or struggling. If your face goes underwater (crawling, lying face-down, knocked down in water),
+  you hold your breath for about a minute: muffled sound, a darkening view, bubbles, panic breathing. After that you start drowning and
+  take damage until you get your head up.
+- Bodies don't float: the dead sink to the bottom. Items sink or float realistically (wood floats, metal sinks, torches go out).
+- Good variety across the map: dense dead stands, open meadows, rocky ridges, river valleys, marshy pond edges, cliffs, old farmland.
+
+### Skin and flesh
+- Human skin looks like skin: soft subsurface scattering, pores, micro-variation and low, broad specular. It must never shimmer,
+  look plastic or look metallic. The same goes for the monster's skin.
+- The monster is fleshy, monstrous and deranged: raw-looking stretched skin where fur is thin, veins, uneven teeth and gums, too-long
+  fingers, wrong proportions that read as madness. Creepy, not bloody or broken.
+
+### Damage, wounds and blood
+- Injuries are localized and visible: a hit to the head leaves a bruise and wound there, and cuts, bruises and torn clothing appear
+  where you were hit (arm, leg, torso). Wounds darken and swell over time. They show on other players too.
+- Blood is clean, realistic and readable: drips and small spatters where it makes sense, wet on the wound and clothing. No buckets of blood
+  dumped on the ground for every hit.
+- Bleeding leaves a **blood trail**: drops along the ground behind a bleeding person, heavy for a severed limb with no tourniquet,
+  far lighter once bound. Trail drops persist for a while and slowly dry and fade.
+- In the monster's night/heat vision, blood on the ground and on people glows clearly, so the monster can track a wounded person's trail.
+  Warm bodies glow, and fresh blood glows brighter than old.
+
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
