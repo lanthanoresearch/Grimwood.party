@@ -43,6 +43,15 @@ async function serve(req, res) {
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400).end(); return; }
   if (path === '/healthz') { res.writeHead(200, {'content-type': 'text/plain'}).end('ok ' + wss.clients.size); return; }
+  // Caddy asks here before fetching an HTTPS certificate for a name (on-demand TLS). Only local requests count.
+  if (path === '/tls-ask') {
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    const d = String(new URL(req.url, 'http://x').searchParams.get('domain') || '').toLowerCase();
+    res.writeHead(local && tlsAllowed(d) ? 200 : 403).end(); return;
+  }
+  // www.<domain> -> <domain>
+  const host = String(req.headers.host || '').toLowerCase();
+  if (host.startsWith('www.')) { res.writeHead(308, {location: 'https://' + host.slice(4) + req.url}).end(); return; }
   if (path === '/' || path === '/play' || path === '/index.html') {
     const body = await indexHtml();
     res.writeHead(200, {'content-type': TYPES['.html'], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff'}).end(req.method === 'HEAD' ? undefined : body);
@@ -59,6 +68,10 @@ async function serve(req, res) {
     res.end(await readFile(file));
   } catch (e) { res.writeHead(404, {'content-type': 'text/plain'}).end('not found'); }
 }
+// names this server will get certificates for: the game's domains, extras in GW_DOMAINS, and grimwood.<ip>.sslip.io
+const TLS_NAMES = new Set(['grimwood.party', 'www.grimwood.party', ...String(process.env.GW_DOMAINS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)]);
+for (const n of [...TLS_NAMES]) if (!n.startsWith('www.')) TLS_NAMES.add('www.' + n);
+const tlsAllowed = d => TLS_NAMES.has(d) || /^grimwood\.\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3}\.sslip\.io$/.test(d);
 const server = http.createServer((req, res) => serve(req, res).catch(e => { log('http error', e); try { res.writeHead(500).end(); } catch (x) {} }));
 
 /* ---------------- accounts ---------------- */

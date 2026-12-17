@@ -53,22 +53,32 @@ systemctl daemon-reload
 systemctl enable --now grimwood-update.timer >/dev/null
 
 IP=$(curl -4 -fsS --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')
-SITE=${DOMAIN:-grimwood.$(echo "$IP" | tr . -).sslip.io}
-# remember the domain so later updates keep it
+SSLIP="grimwood.$(echo "$IP" | tr . -).sslip.io"
 mkdir -p /opt/grimwood/server/data && chown grimwood:grimwood /opt/grimwood/server/data
+# Which address to call home: DOMAIN if given (remembered for later runs), else grimwood.party if its DNS
+# already points here, else the sslip.io address.
 if [ -n "${DOMAIN:-}" ]; then echo "$DOMAIN" > /opt/grimwood/server/data/domain.txt
-elif [ -s /opt/grimwood/server/data/domain.txt ]; then SITE=$(cat /opt/grimwood/server/data/domain.txt); DOMAIN=$SITE; fi
-EXTRA=""
-if [ -n "${DOMAIN:-}" ]; then
-  # www.<domain> redirects to <domain>; the old sslip.io address keeps working and redirects too
-  EXTRA="www.$SITE, grimwood.$(echo "$IP" | tr . -).sslip.io {
-	redir https://$SITE{uri} permanent
-}"
-fi
+elif [ -s /opt/grimwood/server/data/domain.txt ]; then DOMAIN=$(cat /opt/grimwood/server/data/domain.txt)
+elif getent ahostsv4 grimwood.party | awk '{print $1}' | grep -qx "$IP"; then DOMAIN=grimwood.party; fi
+SITE=${DOMAIN:-$SSLIP}
+GWD=""; [ -n "${DOMAIN:-}" ] && GWD="$DOMAIN"
+mkdir -p /etc/systemd/system/grimwood.service.d
+printf '[Service]\nEnvironment=GW_DOMAINS=%s\n' "$GWD" > /etc/systemd/system/grimwood.service.d/domains.conf
+systemctl daemon-reload && systemctl restart grimwood
+# HTTPS certificates are fetched on demand the first time a name is visited, for any name the game server
+# approves (/tls-ask: grimwood.party and www, this server's sslip.io name, and DOMAIN).
+# So pointing a domain's DNS at this server is all it takes.
 cat > /etc/caddy/Caddyfile <<EOF
 # written by deploy/install.sh
-$EXTRA
-$SITE {
+{
+	on_demand_tls {
+		ask http://127.0.0.1:8080/tls-ask
+	}
+}
+https:// {
+	tls {
+		on_demand
+	}
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8080 {
 		flush_interval -1
@@ -77,6 +87,9 @@ $SITE {
 # typing the bare IP in a browser takes you to the game
 http://$IP {
 	redir https://$SITE{uri}
+}
+http:// {
+	redir https://{host}{uri} permanent
 }
 EOF
 systemctl enable caddy >/dev/null
