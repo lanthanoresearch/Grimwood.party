@@ -123,6 +123,12 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Wading slows you. Deep water means swimming or struggling. If your face goes underwater (crawling, lying face-down, knocked down in water),
   you hold your breath for about a minute: muffled sound, a darkening view, bubbles, panic breathing. After that you start drowning and
   take damage until you get your head up.
+- Water must look completely convincing, never like a cheap effect pasted on top: real (or convincingly faked) ripple
+  physics so anything moving in it (feet, bodies, thrown things, a dropped torch, rain) makes rings that spread, reflect off
+  banks and interfere; waves on open water; flow you can read on the surface (flow-aligned streaks, eddies behind rocks,
+  standing waves and white water in rapids); depth-dependent colour, refraction and soft shorelines.
+- Rivers behave differently along their length: where a river is powerful it drags you downstream and can knock you over;
+  where it is shallow you splash straight across (big splashes, slower steps); deep slow pools mean swimming.
 - Bodies don't float: the dead sink to the bottom. Items sink or float realistically (wood floats, metal sinks, torches go out).
 - Good variety across the map: dense dead stands, open meadows, rocky ridges, river valleys, marshy pond edges, cliffs, old farmland.
 
@@ -160,6 +166,13 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   and they shadow the face beneath. The same standard applies to all kit: real glasses with lenses and frames, real hats with brims and stitching.
 - The level of detail on people is incredible up close: pores, stubble, eyelashes, fingernails, laces, zippers, buttons,
   pocket flaps, wear and dirt. Everything holds up in a close-up.
+- Owner feedback after playing: the scarf reads as an inappropriate shape, the hockey mask and other kit look plastered onto the
+  face, they clip through the head and they are not detailed. Every worn item must be modelled properly for its real shape
+  (a scarf wraps the neck and lower face in folds; a hockey mask is a moulded shell with eye holes, vent holes and straps
+  that sits off the face on its straps), fitted to the actual head and body of every appearance (all head shapes, both
+  sexes, all builds, with hats and hair together), never interpenetrate during any animation (talking, blinking, turning,
+  running, falling, ragdoll), and hold up in a close-up. "As long as the people are good and the monster is good" is the
+  owner's bar for this game: the people and the monster are the top priority.
 
 ### World
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
