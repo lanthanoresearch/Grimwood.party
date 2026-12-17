@@ -29,7 +29,7 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream',
   '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ktx2': 'image/ktx2', '.woff2': 'font/woff2'};
 // Only these top-level paths are public, so the server code and data are never served.
-const PUBLIC = [/^\/index\.html$/, /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/icons\/[\w.-]+$/, /^\/assets\/[\w./-]+$/, /^\/favicon\.ico$/, /^\/robots\.txt$/];
+const PUBLIC = [/^\/index\.html$/, /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/version\.json$/, /^\/icons\/[\w.-]+$/, /^\/assets\/[\w./-]+$/, /^\/favicon\.ico$/, /^\/robots\.txt$/];
 let indexCache = null;
 async function indexHtml() {
   if (indexCache && Date.now() - indexCache.at < 5000) return indexCache.body;
@@ -49,6 +49,16 @@ async function serve(req, res) {
     const d = String(new URL(req.url, 'http://x').searchParams.get('domain') || '').toLowerCase();
     res.writeHead(local && tlsAllowed(d) ? 200 : 403).end(); return;
   }
+  // The updater warns everyone before the server restarts (local requests only): POST /admin/maint?eta=seconds
+  if (path === '/admin/maint') {
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    if (!local || req.method !== 'POST') { res.writeHead(403).end(); return; }
+    const eta = Math.max(5, Math.min(600, +new URL(req.url, 'http://x').searchParams.get('eta') || 30));
+    const msg = JSON.stringify({t: 'maint', from: 'server', eta});
+    for (const c of wss.clients) send(c, msg);
+    log('maintenance notice sent, eta', eta, 's');
+    res.writeHead(200).end('ok'); return;
+  }
   // www.<domain> -> <domain>
   const host = String(req.headers.host || '').toLowerCase();
   if (host.startsWith('www.')) { res.writeHead(308, {location: 'https://' + host.slice(4) + req.url}).end(); return; }
@@ -63,7 +73,7 @@ async function serve(req, res) {
     const st = await stat(file); if (!st.isFile()) throw 0;
     const long = path.startsWith('/assets/') || path.startsWith('/icons/');
     res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': st.size,
-      'cache-control': path === '/sw.js' ? 'no-cache' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
+      'cache-control': path === '/sw.js' || path === '/version.json' ? 'no-store' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
     if (req.method === 'HEAD') { res.end(); return; }
     res.end(await readFile(file));
   } catch (e) { res.writeHead(404, {'content-type': 'text/plain'}).end('not found'); }
@@ -151,6 +161,7 @@ wss.on('connection', (ws, req) => {
   ws.id = null; ws.rooms = new Set(); ws.alive = true; ws.acc = null; ws.tokens = 400; ws.last = Date.now();
   if (ws._socket && ws._socket.setNoDelay) ws._socket.setNoDelay(true);   // no Nagle: send every packet at once
   ws.on('pong', () => { ws.alive = true; });
+  if (BUILD) send(ws, {t: 'ver', from: 'server', build: BUILD});
   ws.on('message', (data, binary) => {
     if (binary) return;
     // token bucket: 400 burst, refills 200/s. The host sends ~20 state packets a second.
@@ -198,6 +209,15 @@ setInterval(() => {
   const who = JSON.stringify({t: 'who', from: 'server', n: wss.clients.size, g, open: openList().length});
   for (const ws of wss.clients) send(ws, who);
 }, 4000);
+
+/* the game's build id: sent to everyone who connects, and to everyone at once when a new build lands on disk */
+let BUILD = '';
+async function readBuild() { try { return JSON.parse(await readFile(join(ROOT, 'version.json'), 'utf8')).build || ''; } catch (e) { return ''; } }
+BUILD = await readBuild();
+setInterval(async () => {
+  const b = await readBuild();
+  if (b && b !== BUILD) { BUILD = b; indexCache = null; log('new game build', b); const m = JSON.stringify({t: 'ver', from: 'server', build: b}); for (const c of wss.clients) send(c, m); }
+}, 5000);
 
 await loadAcc();
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));

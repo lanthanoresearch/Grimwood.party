@@ -41,9 +41,17 @@ const keyName=c=>c.replace(/^Key|^Digit/,'').replace('ShiftLeft','Left Shift').r
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 /* when the switch is on, every tap or click tries to get back to full screen; when it is off, the game never asks */
 const fsCan=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};let fsFail=0;
-function keepFull(e){if(!S.full||fsOn()||!fsCan()||fsFail>3||window.__T||capt||e&&e.target&&/INPUT/.test(e.target.tagName))return;const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0;try{DEV=='touch'&&screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}).catch(()=>fsFail++)}catch(x){fsFail++}}
+/* Full screen is offered, never forced. In the menus nothing happens. During a night, the first tap goes full screen
+   once (if the setting is on). If the person leaves full screen, it stays that way for the rest of that night; a new
+   night may ask once more, and the Settings switch always works. The screen is never locked to landscape: the game
+   has layouts for holding a phone either way. */
+let fsAsked='';
+function keepFull(e,force){if(!S.full||fsOn()||!fsCan()||fsFail>3||window.__T||capt||e&&e.target&&/INPUT/.test(e.target.tagName))return;
+ const night=typeof G!='undefined'&&G.setup&&G.phase!='menu'?G.setup.mid:'';
+ if(!force&&(!night||fsAsked==night))return;
+ fsAsked=night;const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0}).catch(()=>fsFail++)}catch(x){fsFail++}}
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
-function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}keepFull()}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function openSet(tab){setTab=tab||setTab;$('set').hidden=false;drawSet()}
 let ctlTab=null;
 function drawSet(){const T=[['game','Game'],['controls','Controls'],['account','Account']];const t=$('tabs');t.textContent='';for(const[v,n]of T){const b=el('button',null,n);b.setAttribute('aria-pressed',v==setTab);b.onclick=()=>{setTab=v;acMsg='';drawSet()};t.append(b)}

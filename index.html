@@ -3,7 +3,7 @@
 <meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content="">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="a806e106a38c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <style>
@@ -3335,9 +3335,17 @@ const keyName=c=>c.replace(/^Key|^Digit/,'').replace('ShiftLeft','Left Shift').r
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 /* when the switch is on, every tap or click tries to get back to full screen; when it is off, the game never asks */
 const fsCan=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};let fsFail=0;
-function keepFull(e){if(!S.full||fsOn()||!fsCan()||fsFail>3||window.__T||capt||e&&e.target&&/INPUT/.test(e.target.tagName))return;const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0;try{DEV=='touch'&&screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}).catch(()=>fsFail++)}catch(x){fsFail++}}
+/* Full screen is offered, never forced. In the menus nothing happens. During a night, the first tap goes full screen
+   once (if the setting is on). If the person leaves full screen, it stays that way for the rest of that night; a new
+   night may ask once more, and the Settings switch always works. The screen is never locked to landscape: the game
+   has layouts for holding a phone either way. */
+let fsAsked='';
+function keepFull(e,force){if(!S.full||fsOn()||!fsCan()||fsFail>3||window.__T||capt||e&&e.target&&/INPUT/.test(e.target.tagName))return;
+ const night=typeof G!='undefined'&&G.setup&&G.phase!='menu'?G.setup.mid:'';
+ if(!force&&(!night||fsAsked==night))return;
+ fsAsked=night;const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0}).catch(()=>fsFail++)}catch(x){fsFail++}}
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
-function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}keepFull()}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function openSet(tab){setTab=tab||setTab;$('set').hidden=false;drawSet()}
 let ctlTab=null;
 function drawSet(){const T=[['game','Game'],['controls','Controls'],['account','Account']];const t=$('tabs');t.textContent='';for(const[v,n]of T){const b=el('button',null,n);b.setAttribute('aria-pressed',v==setTab);b.onclick=()=>{setTab=v;acMsg='';drawSet()};t.append(b)}
@@ -3656,5 +3664,80 @@ if(window.__T)window.__E=s=>eval(s);window.__ready=boot();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.__T)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* remember the browser's install offer so a menu button can show it */
 let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;window.dispatchEvent(new Event('gw-installable'))});
+/* ===== Updates: always run the newest game =====
+   The page carries its build id (<meta name="gw-build">). On opening, on coming back to the tab, every few minutes,
+   and whenever the server says so, the game compares it with version.json. A newer build installs at once from the
+   menus (with a progress bar) or, during a night, right after it. If the server announces a restart ('maint'),
+   everyone sees "The game is updating" with a time bar; if it takes longer, "The game is down for an update". */
+const GW_BUILD=(document.querySelector('meta[name=gw-build]')||{}).content||'';
+const UPD={busy:0,pending:null,told:0,down:null,el:null};
+const updOnline=()=>/^https?:$/.test(location.protocol)&&!window.__T;
+const updInMatch=()=>typeof G!='undefined'&&G.phase&&G.phase!='menu';
+function updEl(){
+ if(UPD.el)return UPD.el;
+ const st=document.createElement('style');
+ st.textContent=`#upd{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(18,26,24,.94),rgba(3,5,4,.98));color:#ece5d6;font:17px/1.4 var(--sans,system-ui);text-align:center;padding:24px;transition:opacity .4s}
+#upd.banner{inset:auto 0 0 0;top:auto;background:linear-gradient(0deg,rgba(3,5,4,.92),rgba(3,5,4,0));padding:22px 20px calc(18px + var(--sb,0px));pointer-events:none}
+#upd .lg{font:400 54px/.9 var(--serif,Georgia,serif);color:#ece5d6;-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill;text-shadow:0 3px 30px #000}
+#upd .lg em{display:block;font-style:normal;font-size:.62em;color:#e8692b;margin:.08em 0 0 .12em}
+#upd.banner .lg{display:none}#upd h2{font:400 28px/1.15 var(--serif,Georgia,serif);margin:22px 0 6px}#upd.banner h2{font-size:21px;margin:0 0 4px}
+#upd p{margin:0;color:#aca493}#upd .bar{width:min(340px,80vw);height:3px;margin:20px auto 0;background:rgba(236,229,214,.16);border-radius:2px;overflow:hidden}
+#upd.banner .bar{margin-top:10px}#upd .bar i{display:block;height:100%;width:0;background:#e8692b;transition:width .25s linear}`;
+ document.head.append(st);
+ const d=document.createElement('div');d.id='upd';d.hidden=true;d.setAttribute('role','status');
+ d.innerHTML='<div><div class="lg">Grimwood<em>Party</em></div><h2></h2><p></p><div class="bar"><i></i></div></div>';
+ document.body.append(d);return UPD.el=d;
+}
+function updShow(title,text,frac,banner){const d=updEl();d.hidden=false;d.classList.toggle('banner',!!banner);d.querySelector('h2').textContent=title;d.querySelector('p').textContent=text;updBar(frac)}
+function updBar(f){const d=updEl();d.querySelector('.bar').hidden=f==null;if(f!=null)d.querySelector('.bar i').style.width=(clamp(f)*100).toFixed(1)+'%'}
+function updHide(){if(UPD.el)UPD.el.hidden=true}
+async function updCheck(){
+ if(!updOnline()||UPD.busy)return;
+ try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v.build)updSaw(v.build)}catch(e){}
+}
+function updSaw(b){
+ if(!b||!GW_BUILD||GW_BUILD.startsWith('__')||b==GW_BUILD)return;
+ UPD.pending=b;
+ if(updInMatch()){if(!UPD.told){UPD.told=1;try{toast('A new version of the game is ready. It installs when this night ends.')}catch(e){}}return}
+ updInstall();
+}
+/* download the new page (showing real progress), refresh the service worker, then restart into it */
+async function updInstall(){
+ if(UPD.busy)return;UPD.busy=1;
+ updShow('Updating the game','Getting the newest version. This only takes a moment.',.02);
+ const est=document.documentElement.outerHTML.length||6e5;
+ try{
+  const r=await fetch('./?update='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw 0;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;updBar(.05+.8*min(1,got/est))}}
+  else await r.text();
+  updBar(.9);
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(reg)await reg.update().catch(()=>{});
+  updBar(1);
+ }catch(e){}
+ setTimeout(()=>location.reload(),350);
+}
+/* the server is about to restart for an update */
+function updMaint(eta){
+ UPD.down={at:performance.now(),eta:max(5,+eta||30)};
+ updTick();clearInterval(UPD.t);UPD.t=setInterval(updTick,250);
+}
+function updTick(){
+ const D=UPD.down;if(!D){clearInterval(UPD.t);return}
+ const s=(performance.now()-D.at)/1000,left=D.eta-s,banner=updInMatch();
+ if(left>-25)updShow('The game is updating',left>1?'Back in about '+ceil(left)+(ceil(left)==1?' second.':' seconds.'):'Almost there.',s/D.eta,banner);
+ else updShow('The game is down for an update','It will be back shortly. This page will reconnect by itself.',null,banner);
+}
+function updBack(){if(!UPD.down)return;UPD.down=null;clearInterval(UPD.t);if(!UPD.busy)updHide();updCheck()}
+/* listen to the server: 'ver' (the current build) and 'maint' (a restart is coming) */
+{const rx0=Net.rx;Net.rx=function(m){if(m&&m.from=='server'&&(m.t=='ver'||m.t=='maint')){if(m.t=='ver'){updBack();updSaw(m.build)}else updMaint(m.eta);return}return rx0.call(this,m)};
+ const up0=Net.up;Net.up=function(){updBack();return up0&&up0.apply(this,arguments)}}
+if(updOnline()){
+ updCheck();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
+ setInterval(updCheck,4*60e3);
+ setInterval(()=>{if(UPD.pending&&!updInMatch()&&!UPD.busy)updInstall()},3000);
+}
 }
 </script></body></html>
