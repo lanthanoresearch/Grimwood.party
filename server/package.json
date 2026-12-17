@@ -1,0 +1,11 @@
+{
+  "name": "grimwood-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Serves Grimwood Party and relays messages between players.",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

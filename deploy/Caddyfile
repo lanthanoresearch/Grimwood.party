@@ -1,0 +1,8 @@
+# /etc/caddy/Caddyfile  — Caddy gets and renews the HTTPS certificate by itself.
+grimwood.party, www.grimwood.party {
+	encode zstd gzip
+	# WebSockets pass straight through; flush_interval -1 means nothing is buffered.
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+	}
+}
