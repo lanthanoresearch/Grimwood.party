@@ -1,2 +1,6 @@
 .smoke/
 node_modules/
+.cache/
+.smoke-*/
+.shots-*/
+__pycache__/
