@@ -1,31 +1,74 @@
-// Draws the app icons (dark woods, two eyes) with a headless browser. Usage: node scripts/make-icons.mjs
+// Draws the app icons with a headless browser: a "GW" monogram in the game's title typeface, carved out of the
+// night over a moonlit dead forest, with the creature's eyes in the dark.
+// Usage: node scripts/make-icons.mjs [variant]     (writes icons/*.png; variant for previews: a|b|c)
 import {createRequire} from 'node:module';
-import {writeFileSync} from 'node:fs';
+import {writeFileSync, readFileSync, mkdirSync} from 'node:fs';
 const {chromium} = createRequire(import.meta.url)('playwright');
+const fonts = readFileSync('src/css/fonts.css', 'utf8');
+const variant = process.argv[2] || 'a';
+const preview = process.argv.includes('--preview');
 const b = await chromium.launch(), p = await b.newPage();
-const sizes = [['icon-192.png', 192, 0], ['icon-512.png', 512, 0], ['icon-maskable-512.png', 512, 1], ['apple-touch-icon.png', 180, 0]];
+await p.setContent(`<style>${fonts}</style><div style="font-family:GW">GW</div><div style="font-family:GWT">GW</div>`);
+await p.evaluate(() => Promise.all([document.fonts.load('400 100px GW'), document.fonts.load('400 100px GWT')]));
+const sizes = preview ? [['preview-' + variant + '.png', 512, 0]] :
+  [['icon-192.png', 192, 0], ['icon-512.png', 512, 0], ['icon-maskable-512.png', 512, 1], ['apple-touch-icon.png', 180, 0], ['favicon-32.png', 32, 0], ['favicon-64.png', 64, 0]];
+mkdirSync('icons', {recursive: true});
 for (const [name, S, mask] of sizes) {
-  const data = await p.evaluate(([S, mask]) => {
+  const data = await p.evaluate(([S, mask, V]) => {
     const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), u = S / 512;
-    const bg = g.createRadialGradient(256 * u, 210 * u, 10 * u, 256 * u, 260 * u, 380 * u);
-    bg.addColorStop(0, '#1d2a22'); bg.addColorStop(.55, '#0b110d'); bg.addColorStop(1, '#030504');
+    let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const small = S <= 64;
+    // night sky: deep blue-green, lighter behind the moon
+    const bg = g.createRadialGradient(330 * u, 150 * u, 10 * u, 256 * u, 256 * u, 420 * u);
+    bg.addColorStop(0, '#2a3a3c'); bg.addColorStop(.35, '#121b1b'); bg.addColorStop(1, '#040606');
     g.fillStyle = bg; g.fillRect(0, 0, S, S);
-    // moon
-    g.fillStyle = 'rgba(230,226,210,.9)'; g.beginPath(); g.arc(360 * u, 128 * u, 34 * u, 0, 7); g.fill();
-    g.fillStyle = 'rgba(230,226,210,.08)'; g.beginPath(); g.arc(360 * u, 128 * u, 70 * u, 0, 7); g.fill();
-    // trees: dead trunks with branches
-    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const tree = (x, w, shade) => { g.fillStyle = shade; g.beginPath(); g.moveTo(x - w, 520 * u); g.lineTo(x - w * .35, -10); g.lineTo(x + w * .35, -10); g.lineTo(x + w, 520 * u); g.fill();
-      g.strokeStyle = shade; g.lineCap = 'round'; for (let i = 0; i < 5; i++) { const y = (60 + r() * 300) * u, s = r() < .5 ? -1 : 1; g.lineWidth = (2 + r() * 5) * u; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * (40 + r() * 70) * u, y - (20 + r() * 50) * u); g.stroke(); } };
-    tree(70 * u, 26 * u, '#060908'); tree(450 * u, 30 * u, '#050706'); tree(165 * u, 14 * u, '#0a0f0c'); tree(330 * u, 12 * u, '#0a0f0c');
+    // moon with halo
+    if (!small) {
+      const mx = 372 * u, my = 104 * u;
+      const h = g.createRadialGradient(mx, my, 20 * u, mx, my, 150 * u); h.addColorStop(0, 'rgba(220,225,210,.22)'); h.addColorStop(1, 'rgba(220,225,210,0)');
+      g.fillStyle = h; g.fillRect(0, 0, S, S);
+      g.fillStyle = '#e9e6d6'; g.beginPath(); g.arc(mx, my, 40 * u, 0, 7); g.fill();
+      g.fillStyle = 'rgba(150,150,135,.35)'; for (const [dx, dy, rr] of [[-12, -8, 9], [10, 6, 6], [-4, 14, 5], [14, -14, 4]]) { g.beginPath(); g.arc(mx + dx * u, my + dy * u, rr * u, 0, 7); g.fill(); }
+    }
+    // dead forest silhouettes, far (lighter) to near (black)
+    const tree = (x, w, col, top) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(x - w, 530 * u); g.lineTo(x - w * .4, top * u); g.lineTo(x + w * .4, top * u); g.lineTo(x + w, 530 * u); g.fill();
+      g.strokeStyle = col; g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) { const y = (top + 20 + r() * 300) * u, s = r() < .5 ? -1 : 1, l = (30 + r() * 80) * u; g.lineWidth = (2 + r() * 6) * u;
+        g.beginPath(); g.moveTo(x, y); const ex = x + s * l, ey = y - (15 + r() * 45) * u; g.quadraticCurveTo(x + s * l * .5, y - 4 * u, ex, ey); g.stroke();
+        g.lineWidth *= .5; g.beginPath(); g.moveTo(x + s * l * .6, y - 10 * u); g.lineTo(x + s * l * (.75 + r() * .3), y - (40 + r() * 30) * u); g.stroke(); }
+    };
+    if (!small) {
+      for (const [x, w] of [[120, 9], [200, 7], [300, 8], [420, 10], [470, 7]]) tree(x * u, w * u, '#18211f', 40 + r() * 120);
+      for (const [x, w] of [[40, 22], [490, 26]]) tree(x * u, w * u, '#070a09', -20);
+    }
     // ground mist
-    const m = g.createLinearGradient(0, 380 * u, 0, 512 * u); m.addColorStop(0, 'rgba(120,140,130,0)'); m.addColorStop(1, 'rgba(120,140,130,.18)'); g.fillStyle = m; g.fillRect(0, 380 * u, S, 140 * u);
-    // eyes
-    for (const ex of [222, 290]) { const e = g.createRadialGradient(ex * u, 290 * u, 0, ex * u, 290 * u, 46 * u); e.addColorStop(0, 'rgba(255,190,120,1)'); e.addColorStop(.12, 'rgba(232,105,43,.95)'); e.addColorStop(.4, 'rgba(200,60,20,.25)'); e.addColorStop(1, 'rgba(200,60,20,0)'); g.fillStyle = e; g.beginPath(); g.arc(ex * u, 290 * u, 46 * u, 0, 7); g.fill();
-      g.fillStyle = '#ffe2b8'; g.beginPath(); g.ellipse(ex * u, 290 * u, 11 * u, 6 * u, ex < 256 ? .18 : -.18, 0, 7); g.fill(); }
-    if (!mask) { /* rounded corners look handled by OS; keep full bleed */ }
+    const m = g.createLinearGradient(0, 360 * u, 0, 512 * u); m.addColorStop(0, 'rgba(150,170,160,0)'); m.addColorStop(1, 'rgba(150,170,160,.22)');
+    g.fillStyle = m; g.fillRect(0, 300 * u, S, 220 * u);
+    // the monogram
+    const fam = V === 'b' ? 'GWT' : 'GW';
+    // size the monogram to a fixed width, so it never runs off the edge
+    const want = (mask ? 330 : small ? 500 : 400) * u;
+    g.font = `400 100px ${fam}`; const fs = 100 * want / g.measureText('GW').width;
+    g.font = `400 ${fs}px ${fam}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const ty = (small ? 330 : mask ? 340 : 350) * u, tx = 256 * u;
+    // engraved: dark shadow, warm lit face, then a cold rim from the moon
+    g.save(); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 24 * u; g.shadowOffsetY = 8 * u; g.fillStyle = '#000'; g.fillText('GW', tx, ty); g.restore();
+    const tg = g.createLinearGradient(0, ty - fs * .75, 0, ty);
+    tg.addColorStop(0, '#f2ead8'); tg.addColorStop(.55, '#d9ccb0'); tg.addColorStop(1, '#9c8c72');
+    g.fillStyle = tg; g.fillText('GW', tx, ty);
+    // weathering: knock speckles out of the letters
+    if (!small) { g.save(); g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(40,30,20,${.05 + r() * .25})`; g.beginPath(); g.arc(r() * S, (160 + r() * 260) * u, (.6 + r() * 2.2) * u, 0, 7); g.fill(); } g.restore(); }
+    // eyes in the dark beneath the letters
+    const eyes = (cx, cy, sc) => { for (const ex of [-1, 1]) { const x = cx + ex * 26 * u * sc, y = cy;
+      const e = g.createRadialGradient(x, y, 0, x, y, 40 * u * sc); e.addColorStop(0, 'rgba(255,200,140,1)'); e.addColorStop(.1, 'rgba(240,90,30,.95)'); e.addColorStop(.35, 'rgba(200,40,10,.3)'); e.addColorStop(1, 'rgba(200,40,10,0)');
+      g.fillStyle = e; g.beginPath(); g.arc(x, y, 40 * u * sc, 0, 7); g.fill();
+      g.fillStyle = '#fff0d8'; g.beginPath(); g.ellipse(x, y, 8 * u * sc, 4.5 * u * sc, ex * -.2, 0, 7); g.fill(); } };
+    if (!small) eyes(256 * u, (mask ? 412 : 428) * u, mask ? .85 : 1);
+    // thin frame for the non-maskable icon
+    if (!mask && !small) { g.strokeStyle = 'rgba(232,105,43,.55)'; g.lineWidth = 6 * u; g.strokeRect(14 * u, 14 * u, 484 * u, 484 * u); }
     return c.toDataURL('image/png').split(',')[1];
-  }, [S, mask]);
+  }, [S, mask, variant]);
   writeFileSync('icons/' + name, Buffer.from(data, 'base64')); console.log('icons/' + name);
 }
 await b.close();
