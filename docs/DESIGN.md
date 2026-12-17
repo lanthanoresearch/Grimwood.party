@@ -89,6 +89,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   vignette and desaturation when badly hurt, easing as you recover. Healing items or binding wounds can still take you higher if the game has them.
 
 ### No HUD
+- Exception the owner asked for: a small aim dot always shows where your current action will land (gun hit point, a thrown
+  item's landing point, melee reach), for hunters and the monster.
 - Nothing is drawn on screen during play: no health bar, no stamina bar, no crosshair, no minimap by default.
   The only exception is touch controls on touch devices. Everything else is told through the world and the body:
   breathing, heartbeat, limping, blood, screen vignette and desaturation, how hands and items look, and sound.
@@ -122,6 +124,11 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   There's a Brightness setting, with a calibration screen on first launch ("adjust until the symbol is barely visible").
 
 ### Monster quality
+- Its attacks connect reliably when aimed roughly right (aim assist within a sensible cone and range), so a skilled monster can
+  snap two hunters in quick succession. It climbs along the real trunk of crooked and leaning trees, never straight up through air.
+- Heat vision shows real heat: living people glow brightest, fire burns white-hot, fresh blood and warm spots glow and cool;
+  the cold world is dark.
+- The monster cannot use items as tools. It can only throw things or bash with them as a club (even a shotgun or a rock).
 - Sculpted and modelled really well: scary and absolutely creepy. Moving hair and fur (wind, motion, secondary physics on long hair),
   breathing chest, twitching ears and lips, drool, a wet glinting mouth, long fingers with claws.
 - Eyes glow **red** while its night/heat vision is on, visible to people from afar. Otherwise there's a dim natural eyeshine.
@@ -143,6 +150,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   and survivors (or the monster) are shown. It leads into the results screen.
 
 ### Water
+- Banks of ponds, creeks and rivers are smooth, continuous terrain: no glitches, and nobody trips or falls from walking over them.
 - Rivers as well as creeks and ponds: at least one or two winding rivers across the map, with banks, shallows, deeper channels,
   rocks, fallen logs as crossings and a few footbridges. They flow, with moving water and sound, and are generated per match like the rest.
 - Wading slows you. Deep water means swimming or struggling. If your face goes underwater (crawling, lying face-down, knocked down in water),
