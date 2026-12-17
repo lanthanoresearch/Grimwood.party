@@ -234,7 +234,7 @@ function struggle(e,I,dt){const m=G.ents.find(x=>x.id==e.by);e.sk=max(0,(e.sk||0
  if(e.esc>=1){e.esc=0;hurtMon(m,18,e,'struggle');if(m.state=='kill')releaseVictim(m,e);m.cd=2.2;m.slow=max(m.slow,2);e.grabT=G.t+3}}
 const IDLE={mx:0,mz:0,yaw:0,pitch:0};
 /* blood pools, blast etc live in fx; this is the rules tick */
-function simStep(dt,inputs){G.t+=dt;for(const e of G.ents){const I=e.ai?aiThink(e,dt):inputs[e.id]||{...IDLE,yaw:e.look,pitch:e.pitch};if(!I.use)e.usedE=0;e.mon?monsterStep(e,I,dt):hunterStep(e,I,dt);if(alive(e)&&!G.winner)e.wl=(e.wl||0)+hypot(e.vel[0],e.vel[2])*dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35||e.state=='crawl'&&hypot(e.vel[0],e.vel[2])>.1?1:0,5,dt)}
+function simStep(dt,inputs){G.t+=dt;worldFall();for(const e of G.ents){const I=e.ai?aiThink(e,dt):inputs[e.id]||{...IDLE,yaw:e.look,pitch:e.pitch};if(!I.use)e.usedE=0;e.mon?monsterStep(e,I,dt):hunterStep(e,I,dt);if(alive(e)&&!G.winner)e.wl=(e.wl||0)+hypot(e.vel[0],e.vel[2])*dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35||e.state=='crawl'&&hypot(e.vel[0],e.vel[2])>.1?1:0,5,dt)}
  itemsStep(dt);
  if(G.phase=='play'&&!G.winner){const H=hunters(),M=monsters();if(!H.some(alive)||H.every(h=>!alive(h)||h.kst))endGame('monster');else if(!M.some(alive))endGame('people');else if(G.t>=G.len)endGame('dawn')}}
 function endGame(w){G.winner=w;G.endT=G.t;emit('end',{w,R:result(w)})}
