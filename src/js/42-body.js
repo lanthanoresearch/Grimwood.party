@@ -180,3 +180,17 @@ function monBumble(m, dt, run) {
     else { m.stag = max(m.stag, .55); m.vel[0] *= .55; m.vel[2] *= .55; emit('snd', {n: 'mstep', p: m.pos, v: 1, id: m.id}); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
   }
 }
+
+/* ---------- network: the down / balance / asking / branch state clients need (70-net calls these) ---------- */
+const packDown = e => e.state == 'down' && e.lie != null ? [e.lie, e.gy, ...(e.go ? e.go.map(v => round(v * 100) / 100) : [0, 0]), round((e.gp || 0) * 100) / 100, round((e.gf || 0) * 100) / 100, e.gtr ? e.gtr.map(v => round(v * 100) / 100) : 0] : 0;
+function unpackGame(e, o) {
+  const d = o.gd;
+  if (d) { e.lie = d[0]; e.gy = d[1]; e.go = [d[2], d[3]]; e.gp = d[4]; e.gf = d[5]; e.gtr = d[6] || 0 }
+  else if (e.state != 'down') { e.lie = null; e.go = null; e.gp = 0; e.gf = 0 }
+  else e.lie = null;
+  e.bal = o.ba ? o.ba[0] : 0; if (o.ba) e.balA = o.ba[1];
+  e.daze = min(1, o.dz || 0);
+  e.ask = o.ak ? {by: o.ak[0], k: o.ak[1], t: o.ak[2]} : null;
+  e.asking = o.as || null;
+  const b = o.bb; e.brb = b ? {ph: b[0], t: b[1], g: [b[2], b[3], b[4]], dir: [b[5], b[6], b[7]]} : null;
+}

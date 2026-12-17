@@ -29,6 +29,7 @@ function humAI(e,A,I,dt){if(!alive(e))return;if(e.state=='held'||e.state=='pinne
  const face=(p,h)=>{const[a,b]=lookAt(e,p,h);A.wy=a;A.wp=clamp(b,-.7,.9)};
  const scan=()=>{if(A.gz){face(A.gz.p,.5);return}if(A.lt<=0){A.lt=.9+r01()*2.6;const mv=hypot(e.vel[0],e.vel[2])>.5?atan2(e.vel[0],e.vel[2]):e.yaw;A.so=(r01()<.22?PI*(.7+.3*r01())*(r01()<.5?-1:1):(r01()-.5)*1.9);A.sp=(r01()-.4)*.35+(r01()<.2?.4:0);A.by=mv}A.wy=(hypot(e.vel[0],e.vel[2])>.5?atan2(e.vel[0],e.vel[2]):A.by??e.yaw)+(A.so||0);A.wp=A.sp||0};
  if(e.state=='down'){if(e.st>1.5)I.mx=.2;return}
+ /* asked for something, a torch being lit off mine, someone down: teammates help (52-ask) */if(coopAI(e,A,I,H,td,face))return;
  /* half-finished bandage: the loyal ones finish it before they run */if(e.use&&e.use.k=='treat'&&e.use.t/e.use.len>lerp(.85,.35,A.loyal)&&td>8){const o=H.find(h=>h.id==e.use.h);if(o){face(o.pos,.3);I.use=1;return}}
  if(e.state=='crawl'){A.snap=0;if(td<14&&age<5){const a=atan2(e.pos[0]-tp[0],e.pos[2]-tp[2]);I.mx=sin(a);I.mz=cos(a);if(e.st%4<dt)emit('snd',{n:'sob',p:e.pos,id:e.id})}else{if(bleed&&arms(e)&&(e.belt||e.sleeve)&&!H.some(o=>o!==e&&dist(o.pos,e.pos)<9)){I.h=1;return}const o=H.filter(o=>o!==e&&legs(o)==2).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];if(o&&dist(o.pos,e.pos)>2.2)go(e,I,o.pos,0,2);if(e.st%6<dt)emit('snd',{n:'sob',p:e.pos,id:e.id})}if(e.tool&&e.tool.ammo>0&&mm&&th.see&&age<.5&&td<16){face(mm.pos,1.8);if(abs(wrapA(A.wy-I.yaw))<.07)I.atk=1}scan();return}
  /* relight / light discipline */
