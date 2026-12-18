@@ -64,15 +64,29 @@ await E(`closeCust();for(let i=0;i<40;i++)tick(1/30);0`);
 const refM = await E(`__probe(G.ents[1])`);
 check('main menu: idle after closing', await run('menu idle', '0', 20, 'i=>0'), refM);
 /* in a night: a person of a different height stands on the ground exactly as a default person does on the
-   character screen (refC: the same feet and hips per metre of height), and stays there */
-await p.setViewportSize({width: 320, height: 240});
+   character screen (refC: the same feet and hips per metre of height), and stays there. Each night starts in a
+   fresh page, entered one frame per call the way shots-world does. */
+await p.close();
 for (const hh of [1.08, .92]) {
-  await E(`if(G.phase!='menu'){paused=false;LB.solo=true;toMenu()}ME.ap={...ME.ap,sx:0,b:0,h:${hh}};SET.role='h';S.tut=1;hostGame(1);$('bGo').click();0`);
-  for (let k = 0; k < 10 && await E(`G.phase`) != 'play'; k++) await E(`G.ct=CUTL;for(let i=0;i<5;i++)tick(1/30);0`);
-  for (let k = 0; k < 4; k++) await E(`for(let i=0;i<15;i++)tick(1/30);0`);
-  const g = await run('game stand', '0', 20, 'i=>0');
-  console.log(`     in a night, height ${hh}: feet ${(g[0].foot * 100).toFixed(1)} cm/m above the ground (character screen ${(refC.foot * 100).toFixed(1)})`);
+  /* a phone-sized touch page: desktop-sized headless pages run the software renderer out of memory in a night */
+  const gx = await b.newContext({viewport: {width: 640, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
+  const g0 = await gx.newPage();
+  g0.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  await g0.addInitScript(() => { window.__T = 1; });
+  if (q) await g0.addInitScript(q => localStorage.setItem('gw_q', JSON.stringify(q)), q);
+  await g0.goto('file://' + resolve('index.html'));
+  await g0.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await g0.evaluate(() => window.__ready);
+  const G0 = s => g0.evaluate(s => window.__E(s), s);
+  if (await g0.isVisible('#wY')) await G0(`$('wY').click()`);
+  await G0(`window.__probe=(c)=>{const W=c.rig.w,g=terrainH(c.pos[0],c.pos[2]),h=c.ap.h||1;const foot=Math.min(W.anL[1],W.anR[1],W.baL[1],W.baR[1])-g;return{h,foot:foot/h,pel:(W.pel[1]-g)/h}};0`);
+  await G0(`setAp({...ME.ap,sx:0,b:0,h:${hh}});SET.role='h';S.tut=1;hostGame(1);$('bGo').click();0`);
+  for (let k = 0; k < 30 && await G0(`G.phase`) != 'play'; k++) await G0(`G.ct=CUTL;tick(.05);0`);
+  for (let k = 0; k < 40; k++) await G0(`tick(1/30);0`);
+  const g = []; for (let k = 0; k < 20; k++) g.push(await G0(`tick(1/30);__probe(G.me)`));
+  console.log(`     in a night, height ${hh} (${await G0('G.me.ap.h')}): feet ${(g[0].foot * 100).toFixed(1)} cm/m above the ground, hips ${(g[0].pel * 100).toFixed(1)} (character screen ${(refC.foot * 100).toFixed(1)}, ${(refC.pel * 100).toFixed(1)})`);
   check(`in a night: standing, height ${hh}`, g, refC);
+  await gx.close();
 }
 await b.close();
 if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].join('\n')); process.exit(1); }

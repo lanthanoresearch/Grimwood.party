@@ -50,7 +50,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .sh{margin:var(--s4) 0 0;padding-bottom:2px;font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
 #pane .note{font-size:var(--fs-s);line-height:1.4;padding:6px 0 2px;max-width:60em}
 /* the parts of Controls: General, Touch, Keyboard and mouse, Controller (a dot marks what you are using now) */
-.stabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px}.stabs::-webkit-scrollbar{display:none}
+.stabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 2px 8px;min-height:max-content}.stabs::-webkit-scrollbar{display:none}
 .stabs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:var(--fs-s);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .stabs button[aria-selected=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
 .stabs button:hover:not([aria-selected=true]){color:var(--ink);border-color:var(--line)}
