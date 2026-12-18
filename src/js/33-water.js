@@ -108,8 +108,8 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  float md=dot(normalize(Rd),uMD);refl*=mix(1.,sh,smoothstep(.97,.999,md));
  /* the banks and the trees darken the low sky they hide; screen-space reflection finds them when they are on screen */
  float occ=mix(.18,1.,smoothstep(.0,.32,Rd.y));refl*=occ;
- if(uSSR>.5&&uHasC>.5&&!below){float t=.25;for(int i=0;i<22;i++){vec3 Q=vP+Rd*t;vec4 c=uVP*vec4(Q,1.);if(c.w<.1)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;
-   float zs=lz(texture(uSD,u).r);if(c.w>zs+.04&&c.w<zs+.35+t*.12){float e=smoothstep(0.,.08,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));refl=mix(refl,texture(uSC,u).rgb,e*smoothstep(.0,.05,Rd.y+.05));break;}t*=1.3;}}
+ if(uSSR>.25&&uHasC>.5&&!below){float t=.25;int ns=uSSR>.75?22:12;float gr=uSSR>.75?1.3:1.45;for(int i=0;i<22;i++){if(i>=ns)break;vec3 Q=vP+Rd*t;vec4 c=uVP*vec4(Q,1.);if(c.w<.1)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;
+   float zs=lz(texture(uSD,u).r);if(c.w>zs+.04&&c.w<zs+.35+t*.12){float e=smoothstep(0.,.08,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));refl=mix(refl,texture(uSC,u).rgb,e*smoothstep(.0,.05,Rd.y+.05));break;}t*=gr;}}
  float F=.02+.98*pow(1.-nv,5.);
  if(below){/* from under the water: the sky through Snell's window, mirror-dark everywhere else */
   float cw=dot(V,-N);F=smoothstep(.62,.7,1.-cw*cw)*.9+.1;refl=scol*Li*.4;}

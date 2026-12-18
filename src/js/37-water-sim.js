@@ -15,7 +15,7 @@ const WW = { on: 0, N: 192, dx: .25, I0: null, J0: null, d1: null, d2: null, t1:
 /* quality: environment / grid resolution, simulation size, what the pass does (refraction copy, SSR, caustics) */
 function wqual() {
   return Q === QUAL.low ? { N: 96, dx: .5, M: 128, W: 36, copy: 0, ssr: 0, cau: 0, wq: 0, sky: 256 }
-    : Q === QUAL.med ? { N: 160, dx: .3, M: 192, W: 42, copy: 1, ssr: 0, cau: 1, wq: 1, sky: 384 }
+    : Q === QUAL.med ? { N: 160, dx: .3, M: 192, W: 42, copy: 1, ssr: .5, cau: 1, wq: 1, sky: 384 }
     : { N: 192, dx: .25, M: 256, W: 48, copy: 1, ssr: 1, cau: 1, wq: 1, sky: 512 };
 }
 

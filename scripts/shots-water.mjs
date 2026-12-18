@@ -68,7 +68,7 @@ const views = [
   {n: 'underwater', t: night, set: `const [r,i]=__rv('pool',0);const R=RIVERS[r],v=__vw(r,i,0,4,0,6,0);v.c[1]=R.L[i]-.7;v.a[1]=R.L[i]-1.1;__set(v)`, frames: 4},
   {n: 'creek', t: night, set: `const C=CREEKS[0],P=C.pts,k=P.length>>1,a=P[k],q=P[k+2]||P[k-2];__set({c:[a[0]+3,Math.max(C.lvs[k]+1.7,terrainH(a[0]+3,a[1]+3)+1.6),a[1]+3],a:[q[0],C.lvs[k+2]??C.lvs[k],q[1]]})`, frames: 4},
   /* where a river pours over the rim: from beside the lip, and from out over the chasm */
-  {n: 'falls-side', t: night, set: `const F=FALLS.parts[0],l=F.lip,d=F.dir,x=l[0]-d[0]*10-d[1]*(F.W*.5+7),z=l[2]-d[1]*10+d[0]*(F.W*.5+7);__set({c:[x,terrainH(x,z)+1.7,z],a:[l[0]+d[0]*12,l[1]-22,l[2]+d[1]*12]})`, frames: 4},
+  {n: 'falls-side', t: night, set: `const F=FALLS.parts[0],l=F.lip,d=F.dir,x=l[0]-d[0]*10-d[1]*(F.W*.5+7),z=l[2]-d[1]*10+d[0]*(F.W*.5+7);__set({c:[x,terrainH(x,z)+1.7,z],a:[l[0]+d[0]*14,l[1]-9,l[2]+d[1]*14]})`, frames: 4},
   {n: 'falls-front', t: night, set: `const F=FALLS.parts[0],l=F.lip,d=F.dir;__set({c:[l[0]+d[0]*38-d[1]*12,l[1]-12,l[2]+d[1]*38+d[0]*12],a:[l[0]+d[0]*4,l[1]-20,l[2]+d[1]*4]})`, frames: 4},
   {n: 'falls-dusk', t: dusk, set: `const F=FALLS.parts[FALLS.parts.length-1],l=F.lip,d=F.dir,x=l[0]-d[0]*12+d[1]*(F.W*.5+8),z=l[2]-d[1]*12-d[0]*(F.W*.5+8);__set({c:[x,terrainH(x,z)+1.7,z],a:[l[0]+d[0]*14,l[1]-26,l[2]+d[1]*14]})`, frames: 4},
   {n: 'overview', t: night, set: `const [r,i]=__rv('rapid|chute',1);__set(__vw(r,i,30,60,40,30,0))`, frames: 3},
