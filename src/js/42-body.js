@@ -134,7 +134,9 @@ function landShock(e, v) {
   const hv = hypot(e.vel[0], e.vel[2]), kk = 1 - clamp((v - 2) * .07, 0, .45);
   e.vel[0] *= kk; e.vel[2] *= kk;
   /* and the body pitches the way it was going: a deliberate jump is landed on purpose and costs less */
-  const ft = footingOf(e), s = clamp((ve - 2.4) / 6.4, 0, 1.25) * (edge ? 1.15 : .8) * (1.25 - .25 * ft) * (.85 + .3 * random());
+  /* stepping into a hole or off a bank you did not see costs more than a drop you jumped: the weight comes down
+     on a leg that was not ready for it (running, the stride carries you through it better) */
+  const ft = footingOf(e), s = (edge ? clamp((ve - 1.6) / 5.2, 0, 1.25) * 1.15 * (1 - .3 * smooth(2.5, 5.5, hv)) : clamp((ve - 2.4) / 6.4, 0, 1.25) * .8) * (1.25 - .25 * ft) * (.85 + .3 * random());
   if (s > .03) {
     const a = hv > .6 ? atan2(e.vel[0], e.vel[2]) : e.yaw + (random() - .5) * 2.4;
     /* add to any balance already lost, pushing the same way */

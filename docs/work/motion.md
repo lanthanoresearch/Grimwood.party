@@ -51,9 +51,23 @@ hard."
   step-ups lift the body over a moment (liftOnto) instead of popping. Monster: knuckle hands catch up instead of jumping,
   hands lift gradually to carry, gallop feet kept under the hip, knees never flip.
 - Balance: reaction springs (stagger, bump, step-off), flail and air blends eased in and out, monster staggers on hard
-  landings. Big drops (2 m) can still end in a real fall; 1 m and smaller are caught and recovered.
-- Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad right; on touch a torch button: tap to step up, swipe up or down), lowers when looking down, forward-low when
-  running, first-person flame kept small and out of the middle of the view.
+  landings. Stepping off an edge you did not see: the reaction starts as the foot finds nothing (upper body pitches, arms
+  windmill, one leg reaches while the other knee comes up), and the landing costs more balance than a jump would (a catch
+  step). Big drops (2 m) can still end in a real fall; 1 m and smaller are caught and recovered.
+- No pops: feet, knees and hands go through pop absorption (11-rig `absorb`): steady motion passes untouched, a sudden
+  jump of a joint target is carried on and let out over ~0.2 s. Planted feet never slide from it.
+- Deaths and grabs: a monster's hold closes the gap to the body at a limited speed (no teleport of the victim into the
+  hands or onto the ground), holds and struggling kicks do not wind up hidden speed, ragdolls are drawn between their
+  90 Hz substeps (no short-long-short buzz at 60 fps), a body that dies already lying down is not levered up, and the
+  last motion of a dead body drains away by ~1.5 s.
+- Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad right; on touch a torch button shown while you
+  carry a torch: tap to step up, swipe up or down), lowers when looking down, forward-low when running (third person).
+  First person: your own flame is kept past the edge of the screen (standing, walking, running, raised, looking up);
+  held low or looking at your feet it sits in the outer part of the view at arm's length (48-torch `torchFpClear`).
+  Flames stand on their torch along the view's up, so a close torch seen from above keeps its flame on its head.
 - Checks: `node scripts/test-feel.mjs [role=m] [rec=1] [only=a,b] out=DIR` (numbers per scenario: root/bone jerk per frame,
   foot slip, foot below ground, balance); `python3 scripts/feel-strip.py DIR every=6` (side-view film strips from rec=1);
-  `node scripts/test-settle.mjs` (deaths lie still within ~2.5 s); `node scripts/shots-torch.mjs` (torch glare shots).
+  `node scripts/test-settle.mjs [dump=1]` (deaths lie still; grabs blend in); `node scripts/shots-torch.mjs` (torch glare
+  shots, third and first person); `node scripts/probe-fp-torch.mjs` (where your own torch and flame land on screen).
+  Test loops that drive logic() without drawing call `__aim()` (lib-gp) so third-person look is not read from a stale
+  camera.

@@ -1,6 +1,7 @@
 // Numeric settle test for deaths and knock-downs: kills (or floors) a person in every way the game can,
 // steps the simulation frame by frame and measures the body. A death must collapse and come to rest:
-// kinetic energy and joint speeds fall to ~0 within ~2 s and stay there (no jiggle, no "twerking").
+// kinetic energy and joint speeds fall to ~0 within ~2 s and stay there (no jiggle, no "twerking"). restAt: seconds
+// from death until nothing moves faster than 0.3 m/s.
 // Usage: node scripts/test-settle.mjs [only=shot,claw,...] [shots=1] [out=.shots-gp/settle] [mon=1 also floor the monster]
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -53,11 +54,13 @@ async function runCase(name, js) {
   /* jiggle: after 2 s, count reversals of pelvis height direction bigger than 1 mm */
   let rev = 0, lastD = 0;
   for (let i = 2 * FPS + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (lastD && Math.sign(d) != Math.sign(lastD)) rev++; lastD = d } }
-  /* a death is judged from 2.5 s after it happens (a kill can take a few seconds before the body dies):
+  /* a death is judged from 2 s after it happens (a kill can take a few seconds before the body dies):
      nothing moving faster than 0.3 m/s and no bobbing up and down */
-  let after = null;
-  if (dead >= 0) { const a = dead + 2.5 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
-  res[name] = {deadAt: dead < 0 ? '-' : (dead / FPS).toFixed(2), frozenAt: fz < 0 ? '-' : (fz / FPS).toFixed(2), w0_1: win(0, 1), w1_2: win(1, 2), w2_3: win(2, 3), w3_7: win(3, 7), pelvisReversalsAfter2s: rev, afterDeath: after, final: rows[rows.length - 1].join(' ')};
+  let after = null, restAt = '-';
+  /* when the body came to rest: from here on nothing moves faster than 0.3 m/s (seconds after death) */
+  if (dead >= 0) { let k = rows.length; while (k > dead && rows[k - 1][3] * FPS < .3) k--; restAt = ((k - dead) / FPS).toFixed(2) }
+  if (dead >= 0) { const a = dead + 2.0 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
+  res[name] = {deadAt: dead < 0 ? '-' : (dead / FPS).toFixed(2), restAt, frozenAt: fz < 0 ? '-' : (fz / FPS).toFixed(2), w0_1: win(0, 1), w1_2: win(1, 2), w2_3: win(2, 3), w3_7: win(3, 7), pelvisReversalsAfter2s: rev, afterDeath: after, final: rows[rows.length - 1].join(' ')};
   console.log(name, JSON.stringify(res[name]));
   /* dump=1: every frame (state, KE, fastest particle, biggest joint move and which, pelvis height, frozen, still) */
   if (arg('dump', '')) rows.forEach((r, i) => { if (r[3] > .05 || i % 30 == 0) console.log(name, i, (i / FPS).toFixed(2), r.join(' ')) });
