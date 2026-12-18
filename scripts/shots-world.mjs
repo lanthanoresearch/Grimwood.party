@@ -22,7 +22,7 @@ await p.waitForFunction(() => window.__E, null, {timeout: 120000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 if (process.env.Q) await E(`Q=QUAL['${process.env.Q}']`);
-await E(`SET.role='${process.env.ROLE || 'h'}';hostGame(1)`);
+await E(`SET.role='${process.env.ROLE || 'h'}';SET.soloWho=SET.role=='m'?'me':'ai';hostGame(1)`);
 await E(`$('bGo').click()`);
 for (let i = 0; i < 30 && await E('G.phase') != 'play'; i++) { await E(`G.ct=CUTL;tick(.05)`); }
 console.log('phase', await E('G.phase'));

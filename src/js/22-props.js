@@ -386,6 +386,14 @@ function buildProps(R, land, sites) {
       }
     }
   }
+  /* footbridges where a trail crosses a river at its narrows (35-rivers made the river narrow there) */
+  for (const c of RCROSS) {
+    if (c.t != 'bridge') continue;
+    const Rv = c.R, i = min(Rv.n - 2, floor(c.s / RSTEP)), ca = atan2(Rv.TX[i], Rv.TZ[i]), L = Rv.L[i];
+    const ex = cos(ca) * 4.1, ez = -sin(ca) * 4.1;
+    addProp('bridge', c.x, c.z, ca + PI / 2, { y: max(L + .55, (terrainH(c.x + ex, c.z + ez) + terrainH(c.x - ex, c.z - ez)) / 2 - .08) });
+    taken.push([c.x, c.z, 6]);
+  }
   /* rock outcrops: clusters of big boulders (chunks add the rocks) */
   for (let k = 0; k < 16; k++) {
     const s = spot(90, WORLD_R - 60, 10, 30); if (!s) continue;

@@ -1,0 +1,50 @@
+# Stream: weapons (reality check every weapon and tool)
+
+Builds on stream monster-play (merged first: the aim dot shows where your action lands). Read monster-play.md.
+
+## Owner's words (verbatim)
+"reality check weapons and stuff. Like the shotgun barely aims where I'm pointing it. The pitchfork, everything else, pretty much
+just points straight forward. Doesn't matter where I'm aiming. The hatchet or axe is actually upside down, so I'm hitting with the
+flat side."
+
+## Work
+1. Every item that can be held (read the item tables: WPN, CARRY in 39-stats, the kit/held-prop models in 14-kit and heldProps in
+   85-fx-camera-input, use logic in 40-sim): held the right way round in the right hand(s) with a real grip (axe/hatchet blade
+   forward and edge leading, pitchfork tines forward, shotgun stock to the shoulder, knife edge down, torch and flashlight
+   upright, rocks and sticks naturally), in first and third person, for people of every size and for the monster (club/throw).
+2. Aiming is true for every weapon: the shot/throw/swing goes exactly where the camera/aim dot points, in yaw AND pitch, in first
+   and third person (third person: ray from the camera through the dot, then from the muzzle/hand to the hit point, handling
+   parallax near walls), with a matching body pose (arms and weapon follow the aim pitch; upper body twists toward the aim).
+   Shotgun: pellets spread around the aimed point with realistic spread and falloff; rifle/pistol if any likewise; thrown items
+   follow the predicted arc shown by the dot.
+3. Melee is a real swing in the aimed direction: pitchfork thrusts where you aim (up at a climber, down at someone on the ground),
+   axe/hatchet chops with the edge (hit detection along the blade's path, the edge must lead), stick/club swings; damage, reach and
+   timing per weapon, with hit reactions (works with monster-combat's hit-stop/ragdoll feedback).
+4. Reality check every weapon's stats and feel: weight, swing speed, reload, ammo, noise, damage against the monster, knockback,
+   stamina use; balance with 39-stats; consistent on keyboard/mouse, controller and touch.
+5. Tests: a per-weapon test that aims at targets placed at different yaw/pitch/distances (above, below, left, right, near, far) in
+   first and third person and asserts the hit point is within a small tolerance of the aim dot; frame sequences of each weapon's
+   use that you look at (grip orientation, edge leading).
+
+## Added later by the owner: friendly fire
+"Friendly fire seems to send allies into the netherworld."
+- Hitting a teammate (shotgun, melee, thrown items, fire) must never launch them out of the world, through the ground or into
+  the sky: find the root cause (unclamped impulses into the active ragdoll, pellets summing huge knockback, velocity applied
+  in the wrong units/frame, a NaN, ground collision skipped at high speed, net snapshots extrapolating) and fix it: clamp and
+  scale impulses per hit and per frame, continuous collision for fast bodies, NaN guards, and a safety net that recovers any
+  body that leaves the valid world volume. Friendly fire itself follows the Advanced option (on/off/reduced; see
+  join-anytime.md) and, when on, does believable damage and reactions like any hit. Test: shotgun, axe, pitchfork, thrown
+  rock and torch at point blank against a teammate on flat ground, slopes, in water, while climbing, while down; assert the
+  body stays within plausible bounds and settles.
+
+## Added later by the owner: starting kit is only a start
+"make sure like your starting attributes, like what weapon you're holding, make sure that is only how you start. If you start with
+something that slows you down and then you instantly drop it, you now have the speed boost of somebody with nothing. Like, that's
+just showing you what each thing does and how to start."
+- Stats from carried things are live: heroStatsOf(e) (39-stats.js) already recomputes from what the person holds right now
+  (tool, light, nvg, helm via kitOfEnt; empty hands count as 'none'). Verify end to end that every movement/stamina/noise/etc.
+  consumer reads the live value (no stat copied at spawn), that picking up, dropping, giving and throwing items change stats on
+  the next frame on host and clients, and that worn outfits (ghillie, thermal gear) count only while worn. Add a test: start
+  with the heaviest item, measure run speed, drop it, measure again (must equal a fresh empty-handed character's speed).
+- In the customize screen, label the kit section "Starting kit" with a one-line note: "What you start the night holding. Your
+  stats change with whatever you carry."

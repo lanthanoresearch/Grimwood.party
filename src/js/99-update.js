@@ -10,7 +10,7 @@ const updInMatch=()=>typeof G!='undefined'&&G.phase&&G.phase!='menu';
 function updEl(){
  if(GWUPD.el)return GWUPD.el;
  const st=document.createElement('style');
- st.textContent=`#upd{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(18,26,24,.94),rgba(3,5,4,.98));color:#ece5d6;font:17px/1.4 var(--sans,system-ui);text-align:center;padding:24px;transition:opacity .4s}
+ st.textContent=`#upd{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#121a18,#030504) #030504;color:#ece5d6;font:17px/1.4 var(--sans,system-ui);text-align:center;padding:24px;transition:opacity .4s}
 #upd.banner{inset:auto 0 0 0;top:auto;background:linear-gradient(0deg,rgba(3,5,4,.92),rgba(3,5,4,0));padding:22px 20px calc(18px + var(--sb,0px));pointer-events:none}
 #upd .lg{font:400 54px/.9 var(--serif,Georgia,serif);color:#ece5d6;-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill;text-shadow:0 3px 30px #000}
 #upd .lg em{display:block;font-style:normal;font-size:.62em;color:#e8692b;margin:.08em 0 0 .12em}
