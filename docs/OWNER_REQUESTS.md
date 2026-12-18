@@ -276,6 +276,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**69.** the stepping on people needs to be more realistic, and whenever you swing to hit people, it's not like the one person you hit. If you end up hitting everybody, everyone gets hit. You're a giant beast when you're the monster. And the blood needs to be more natural. Night vision can just, it's to help you see in the dark, and heat becomes even obvious, but it's red. That's the main thing, is it's red vision. And living warm things and fire and heat stands out as like yellow or white. I don't know, pretty much just make it good, make it really robust. Make sure the way that everything interacts is great.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

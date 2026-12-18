@@ -64,3 +64,13 @@ attacking and stuff isn't like glitching and fuzzing around all over the place."
 - The aim dot is steady: no jitter or flicker frame to frame (smooth its target, hysteresis on lock-on).
 - Every interaction is checked frame by frame in sequences you look at, plus numeric checks (hand-to-body distance while held,
   no single-frame jumps of any body part beyond a threshold).
+
+## Added later by the owner (message 69): stomps, sweeping blows, natural blood
+"the stepping on people needs to be more realistic, and whenever you swing to hit people, it's not like the one person you hit. If you end up hitting everybody, everyone gets hit. You're a giant beast when you're the monster. And the blood needs to be more natural. Night vision can just, it's to help you see in the dark, and heat becomes even obvious, but it's red. That's the main thing, is it's red vision. And living warm things and fire and heat stands out as like yellow or white. I don't know, pretty much just make it good, make it really robust. Make sure the way that everything interacts is great."
+- Stomps look real: the monster lifts its foot, shifts its weight and brings it down on the body where it lies; the foot lands
+  on the body (no hovering or clipping through), the victim's ragdoll reacts to the weight, dust/debris and a heavy sound.
+- Blows sweep: a swing hits EVERY person (and breakable thing) its claws or held item pass through along the arc, not just the
+  target. A giant beast's swing can knock down a whole group standing together. Each victim reacts by where and how hard it
+  was hit. Friendly-fire rules do not apply to the monster.
+- Blood is natural: the right amount for the wound, dark red, soaking into clothing and ground, drips and smears that follow
+  movement, no bright cartoon splashes or floating sprites; stays creepy rather than gory (DESIGN.md).

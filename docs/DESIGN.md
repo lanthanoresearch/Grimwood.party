@@ -334,6 +334,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Message 68: a directory of all players, searchable by name or code; friend requests anyone can send, accepted or declined
   by the other person; everyone has a profile (current look, achievements, details, their code); optional profile fields
   (join date, when they started playing, number of friends) off by default (docs/work/profiles.md). Everything robust.
+- Message 69: realistic stomps; a monster swing hits everyone along its arc; natural blood; the monster's vision is red and
+  lets it see in the dark, with warm living things, fire and heat yellow to white.
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.
