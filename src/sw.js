@@ -1,7 +1,7 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
 const VERSION = '__VERSION__', CACHE = 'grimwood-' + VERSION;
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'favicon.ico'];
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/badge-96.png', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
 });
 
 /* ---------- notifications from friends (Web Push; server/social.js sends them) ----------
-   The text is made here from what the server sends ({k: inv|req|play|test, n: name, c: game code, id, fc, yes}).
+   The text is made here from what the server sends ({k: inv|req|play|on|test, n: name, c: game code, id, fc, yes}).
    Names go through the same family-friendly filter as in the game when the player has it on (ff). */
 /*__FILTER__*/
 const swName = (n, ff) => { let s = String(n || '').slice(0, 40); try { s = ff === false ? limitText(s, NAME_MAX) : ffFilter(limitText(s, NAME_MAX)) } catch (e) {} return s || 'A friend' };
@@ -39,9 +39,10 @@ self.addEventListener('push', e => {
   else if (d.k == 'req' && d.yes) { title = n + ' accepted your friend request'; body = 'You will see when they are online.'; url = './?fr=1'; tag = 'yes' + d.id }
   else if (d.k == 'req') { title = n + ' wants to be friends'; body = 'Tap to answer.'; url = './?fr=1'; tag = 'req' + d.id; actions = [{action: 'accept', title: 'Accept'}] }
   else if (d.k == 'play') { title = n + (d.g == 'night' ? ' is playing' : ' opened a lobby'); body = d.g == 'night' ? 'Join them in the woods.' : 'Join them before the night starts.'; url = code ? './?join=' + code : './?fr=1'; tag = 'play' + d.id; actions = code ? [{action: 'join', title: 'Join'}] : [] }
+  else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }
   else if (d.k == 'test') { title = 'Notifications are on'; body = 'Your friends can reach you here, even with the game closed.'; url = './?fr=1'; tag = 'test' }
   else return;
-  e.waitUntil(self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png', data: {url, id: d.id || '', k: d.k, n}, actions}));
+  e.waitUntil(self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: {url, id: d.id || '', k: d.k, n}, actions}));
 });
 self.addEventListener('notificationclick', e => {
   const N = e.notification, d = N.data || {}; N.close();

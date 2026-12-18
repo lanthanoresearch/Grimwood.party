@@ -8,7 +8,8 @@
 //   - presence: online, in a lobby (with the code), in the woods, offline;
 //   - invites: friends only, from inside your game, not into a full game, not twice in a row;
 //   - push: a closed app gets "wants to be friends", "invited you" and "is playing" as real Web Push messages
-//     (VAPID signed, aes128gcm encrypted: decrypted here with the subscription's own keys).
+//     (VAPID signed, aes128gcm encrypted: decrypted here with the subscription's own keys), and "is online" when a
+//     friend comes back after a while away (here the while is shortened to 1.5 s), but not after a quick reload.
 // Usage: node scripts/test-social.mjs        Needs: cd server && npm install
 import {spawn} from 'node:child_process';
 import {mkdtempSync, writeFileSync} from 'node:fs';
@@ -29,7 +30,7 @@ const pushed = [];
 const ps = http.createServer((req, res) => { const ch = []; req.on('data', d => ch.push(d)); req.on('end', () => { pushed.push({path: req.url, headers: req.headers, body: Buffer.concat(ch)}); res.writeHead(201).end() }) });
 await new Promise(r => ps.listen(pport, '127.0.0.1', r));
 
-const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA, GW_PUSH_TEST: '1'}, stdio: ['ignore', 'pipe', 'pipe']});
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA, GW_PUSH_TEST: '1', GW_ON_AWAY_MS: '1500', GW_ON_WAIT_MS: '300'}, stdio: ['ignore', 'pipe', 'pipe']});
 let slog = ''; srv.stdout.on('data', d => slog += d); srv.stderr.on('data', d => slog += d);
 for (let i = 0; i < 100 && !slog.includes('server on'); i++) await new Promise(r => setTimeout(r, 100));
 let fails = 0;
@@ -197,6 +198,14 @@ try {
   /* ---- offline ---- */
   b.clear(); a.ws.close(); a3.ws.close();
   ok(!!(await b.wait('fr', m => m.op == 'up' && m.f.id == a.me.id && m.f.st == 'off')), 'Ada closing the game: Bram sees her offline');
+  /* back after a while away: her friends who are away get "Ada is online"; a quick reload says nothing */
+  pushed.length = 0; await sleep(1700);
+  const a5 = await device('a5', 'Ada', a.tok);
+  p = await waitPush('dave', 3000); msg = p && decrypt(p.body, subD);
+  ok(msg && msg.k == 'on' && msg.n == 'Ada', 'Dave, away, gets "Ada is online" when she comes back after a while: ' + JSON.stringify(msg));
+  a5.ws.close(); await sleep(150); const a6 = await device('a6', 'Ada', a.tok);
+  ok(!(await waitPush('dave', 1200)), 'and nothing when she reloads the game a moment later');
+  a6.ws.close(); await sleep(200);
   /* remove */
   b.fr('rm', {id: c.me.id}); ok(!!(await c.wait('fr', m => m.op == 'gone' && m.id == b.me.id)), 'Bram removes Cleo: she hears it');
 } catch (e) { console.error(e); fails++ }

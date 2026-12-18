@@ -12,7 +12,7 @@
 //
 // Notifications: live over the WebSocket while the game is open; Web Push (VAPID; keys made on first run and kept in
 // data/vapid.json) when it is closed or hidden: "<friend> invited you", "<friend> wants to be friends",
-// "<friend> is playing". Everything that reaches someone else is rate-limited.
+// "<friend> is playing", "<friend> is online". Everything that reaches someone else is rate-limited.
 import {readFile, writeFile, rename, mkdir} from 'node:fs/promises';
 import {createHash, randomBytes} from 'node:crypto';
 import {join} from 'node:path';
@@ -27,6 +27,9 @@ const FC_RE = /^[A-Z0-9]{6}$/;
 const FRIENDS_MAX = 200, REQ_IN_MAX = 100;
 const SIGNIN_MS = 10 * 60e3;                            // a sign-in code works for ten minutes, once
 const PLAY_PUSH_GAP = 30 * 60e3;                        // "is playing" at most once per friend per half hour
+const ON_PUSH_GAP = 3 * 3600e3;                         // "is online" at most once per friend every three hours,
+const ON_AWAY = +process.env.GW_ON_AWAY_MS || 10 * 60e3;  // only after ten minutes or more away (not a reload),
+const ON_WAIT = +process.env.GW_ON_WAIT_MS || 15e3;       // and only if they are still on (and not playing) 15 s later
 
 /* a simple sliding-window limit: true while key has had fewer than n hits in the last ms */
 function limiter() {
@@ -54,6 +57,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
   const signins = new Map();                                        // sign-in code -> {id, exp}
   const allow = limiter();
+  const lastOff = new Map();                                        // id -> when its presence last went offline
 
   /* ---------- storage ---------- */
   try { ACC = JSON.parse(await readFile(FILE, 'utf8')); ACC.byId ||= {}; } catch (e) { ACC = {byId: {}}; }
@@ -65,6 +69,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
+    lastOff.set(a.id, a.seen);
   }
   let saveT = null, saving = Promise.resolve();
   function save() {
@@ -99,7 +104,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     for (const s of [...a.subs]) {
       try {
         const d = wp.generateRequestDetails({endpoint: s.endpoint, keys: s.keys}, body,
-          {vapidDetails: {subject: SUBJECT, publicKey: VAPID.publicKey, privateKey: VAPID.privateKey}, TTL: kind == 'inv' ? 900 : 3600, urgency: kind == 'play' ? 'normal' : 'high', topic: kind == 'play' ? 'play' + (data.id || '').slice(-8) : undefined});
+          {vapidDetails: {subject: SUBJECT, publicKey: VAPID.publicKey, privateKey: VAPID.privateKey}, TTL: kind == 'inv' ? 900 : kind == 'on' ? 1800 : 3600, urgency: kind == 'play' || kind == 'on' ? 'normal' : 'high', topic: kind == 'play' || kind == 'on' ? kind + (data.id || '').slice(-8) : undefined});
         const r = await fetch(d.endpoint, {method: d.method, headers: d.headers, body: d.body, signal: AbortSignal.timeout(10e3)});
         if (r.status == 404 || r.status == 410) { a.subs = a.subs.filter(x => x !== s); save(); }
         else if (r.ok) n++;
@@ -152,6 +157,17 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       if (joinable && !wasPlaying && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0 && allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP))
         pushTo(f, 'play', {id: a.id, n: a.name || 'A friend', c: p.code, g: p.st});
     }
+    if (p.st == 'off') lastOff.set(id, Date.now());
+    else if (before == 'off' && Date.now() - (lastOff.get(id) || 0) > ON_AWAY) setTimeout(() => onPush(id), ON_WAIT);
+  }
+  /* back after a while away: "<name> is online", to friends who are away. Not when they went straight into a game
+     (the "is playing" notification says more), and not when they were only gone for a moment. */
+  function onPush(id) {
+    const a = ACC.byId[id]; if (!a) return;
+    const st = presence(a).st;
+    if (st == 'off' || st == 'lobby' || st == 'night') return;
+    for (const f of others(a))
+      if (!isLooking(f) && !f.mute[a.id] && f.np.on !== 0 && allow('on:' + a.id + '>' + f.id, 1, ON_PUSH_GAP)) pushTo(f, 'on', {id: a.id, n: a.name || 'A friend'});
   }
   function tell(a, o) { const S = socks.get(a.id); if (S) for (const ws of S) send(ws, {from: 'server', ...o}); }
   function bind(ws, a) {
@@ -327,9 +343,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   function notify(ws, m) {
     const a = accOf(ws), reply = o => send(ws, {t: 'fr', from: 'server', op: m.op, ...o});
     if (!a) return reply({err: 'Not signed in yet.'});
-    if (m.op == 'np') {   // which notifications: inv, req, play (0 off); ff: the family-friendly filter on their text
+    if (m.op == 'np') {   // which notifications: inv, req, play, on (0 off); ff: the family-friendly filter on their text
       const np = m.np && typeof m.np == 'object' ? m.np : {};
-      for (const k of ['inv', 'req', 'play', 'ff']) if (k in np) a.np[k] = np[k] ? 1 : 0;
+      for (const k of ['inv', 'req', 'play', 'on', 'ff']) if (k in np) a.np[k] = np[k] ? 1 : 0;
       save(); return reply({ok: 1, np: a.np});
     }
     if (m.op == 'sub') {   // this device's push subscription (endpoint and keys from PushManager.subscribe)
