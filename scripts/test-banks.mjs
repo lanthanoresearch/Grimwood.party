@@ -4,7 +4,9 @@
 //   - slope (over 50 cm) on the dry banks and in the shallows,
 //   - steps and kinks (height change and second difference over 25 cm): no walls, cracks, seams or spikes,
 //   - that the rendered terrain mesh (1 m grid, 2 m on low quality) agrees with the ground the simulation stands on,
-//   - that the water agrees with the land (no water standing above dry land at a shore).
+//   - that the water agrees with the land (no water standing above dry land at a shore),
+//   - that no river is buried: along every river the ground stays below the water (a building site's levelled pad
+//     must never cover a river, and no footbridge may stand over dry ground).
 //   Natural cliffs and levelled building sites are left out (they are not water's doing).
 // Part 2 (headless browser, the real simulation): people and the creature walk and run down into the water and back
 //   out at hundreds of places on every bank, and along the waterline; any fall, stumble, sudden drop, flicker in and out
@@ -45,12 +47,16 @@ for (const code of arg('shape', '1') != '0' ? SEEDS : []) for (const land of [0,
   dev1.sort((p,q)=>p-q);dev2.sort((p,q)=>p-q);const P=(a,f)=>+(a[min(a.length-1,floor(a.length*f))]||0).toFixed(3);
   /* water standing above dry land: around every pond, the land just outside the waterline is above the water */
   let spill=0;for(const P_ of PONDS)for(let a=0;a<TAU;a+=.05){const r=P_.R*1.16+1;const x=P_.x+cos(a)*r,z=P_.z+sin(a)*r;if(pondDist(P_,x,z)>P_.R+.5&&terrainH(x,z)<P_.L-.1&&!waterInfo(x,z))spill++}
-  return JSON.stringify({S,bad:bad.slice(0,6),nbad:bad.length,m1:[P(dev1,.99),P(dev1,1)],m2:[P(dev2,.99),P(dev2,1)],spill,
+  /* buried rivers: ground above the water along the centreline (the lip of the falls excepted), and bridges over dry land */
+  const buried=[];for(const Rv of RIVERS)for(let i=0;i<Rv.n;i++){if(rimDist(Rv.X[i],Rv.Z[i])>-12)continue;const up=terrainH(Rv.X[i],Rv.Z[i])-Rv.L[i];if(up>.1)buried.push([+Rv.X[i].toFixed(0),+Rv.Z[i].toFixed(0),+up.toFixed(2)])}
+  const dryBr=RCROSS.filter(c=>c.t=='bridge'&&terrainH(c.x,c.z)>c.R.L[Math.min(c.R.n-1,Math.round(c.s/RSTEP))]).length;
+  return JSON.stringify({S,bad:bad.slice(0,6),nbad:bad.length,m1:[P(dev1,.99),P(dev1,1)],m2:[P(dev2,.99),P(dev2,1)],spill,buried:buried.slice(0,4),nburied:buried.length,dryBr,
    n:{rivers:RIVERS.length,ponds:PONDS.length,creeks:CREEKS.length}})})()`));
   const sum = Object.entries(r.S).map(([k, o]) => `${k}:${o.n} slope ${o.slope.toFixed(2)} step ${o.step.toFixed(2)} kink ${o.kink.toFixed(2)}`).join(' | ');
   check(`land ${code}/${land} banks smooth`, r.nbad == 0, `${sum}; over the limits: ${r.nbad} ${r.nbad ? JSON.stringify(r.bad) : ''}`);
   check(`land ${code}/${land} mesh agrees with ground`, r.m1[0] < LIM.mesh1p99 && r.m1[1] < LIM.mesh1max && r.m2[0] < LIM.mesh2p99,
     `1 m grid p99 ${r.m1[0]} max ${r.m1[1]}, 2 m grid p99 ${r.m2[0]} max ${r.m2[1]} (m)`);
+  check(`land ${code}/${land} rivers never buried`, r.nburied == 0 && r.dryBr == 0, `${r.nburied} river samples under the ground ${JSON.stringify(r.buried)}, ${r.dryBr} footbridges over dry land`);
   check(`land ${code}/${land} water held in`, r.spill == 0, `${r.spill} shore points with dry land below a pond's water; ${JSON.stringify(r.n)}`);
 }
 

@@ -311,11 +311,15 @@ function buildLayout(land) {
       const e = 3, gx = hPre(x + e, z) - hPre(x - e, z), gz = hPre(x, z + e) - hPre(x, z - e);
       const want = atan2(-gx, -gz);           // straight downhill (x,z order matches sin/cos below)
       const g = hypot(gx, gz);
-      dir = dampA(dir, want, g > .05 ? 1.2 : .25, 1) + (R() - .5) * .35;
+      /* (a creek never doubles back on itself in one step: a hairpin makes the channel's two sides fight over the bank) */
+      { const nd = dampA(dir, want, g > .05 ? 1.2 : .25, 1) + (R() - .5) * .35, dd = atan2(sin(nd - dir), cos(nd - dir)); dir += clamp(dd, -.55, .55) }
       x += sin(dir) * 7; z += cos(dir) * 7;
       if (!farFromSites(x, z, 30) || CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 16)) { [x, z] = pts[pts.length - 1]; break }
       const g0 = hFeat(x, z) - .45;                   /* hFeat: river valleys and earlier creeks are already cut */
       if (g0 > lv + 1) { [x, z] = pts[pts.length - 1]; break }   /* the land rises ahead: no canyons, it pools here instead */
+      /* the land falls away faster than a creek can cut down (a valley wall, a steep hillside): it soaks away here rather
+         than gouge a ravine whose sides nobody could walk */
+      if (g0 < lv - 2.4) { [x, z] = pts[pts.length - 1]; break }
       /* circling in a hollow: it pools here */
       let back = false; for (let k = 0; k < pts.length - 6; k++) if (hypot(pts[k][0] - x, pts[k][1] - z) < 24) { back = true; break }
       if (back) { [x, z] = pts[pts.length - 1]; break }
