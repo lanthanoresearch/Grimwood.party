@@ -77,5 +77,13 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   item, sticks and torches break after 3 blows), Aim throws it. The host runs the creature's input through the same rules.
 - Thrown things on the forest floor (40-sim bodyStep): a hard landing loses most of its speed in the litter, resting
   contact drags and slow things settle. Test: scripts/test-skid.mjs.
+- Measured (headless, logic only, fix round 1): shots aimed at the centre of 330-345 trunks from 8-60 m at 4 angles
+  stop at the bark every time (0 through, thin trunks included; the old sampled check missed 60% at 40 m); rocks thrown
+  at the 10 most leaning trunks bounce off the real trunk, the dot's arc stops there too. Aim dot vs real landing within
+  0.45 m for hunter rocks and creature rocks and boulders; dot vs shotgun direction 0.00 deg. Creature swings at standing
+  hunters 2.4-5 m away with up to 10 deg aim error: 40/40 connect, 31 grabs; 15 deg still grabs, 20 deg rakes or misses,
+  30 deg misses. Hunters who sprint sideways the moment the swing starts escape a grab from 2.5-4.5 m (rakes at most);
+  sprinting away escapes from 3.5 m (a rake) and 4.5 m (clear); reacting 0.2 s late they are caught up close. Two
+  hunters taken in a row in 5.2-6.8 s. Rocks go on 0.6-2 m after landing, boulders 0.8-4 m.
 - Gameplay tests run Chromium with the GPU in process (scripts/lib-gp.mjs): on a loaded machine the separate GPU process
   was killed for memory.
