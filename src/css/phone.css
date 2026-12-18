@@ -129,7 +129,8 @@
  /* past nights: the panel as tall as its list, up to the whole screen (then the list scrolls) */#hist{place-items:center stretch;grid-template-rows:minmax(0,1fr)}.hcard{display:flex;flex-direction:column;max-height:100%;width:min(640px,100%);margin:0 auto;padding:var(--s3) var(--s4);gap:8px}.hcard>*{flex:none}.hcard>#hl{flex:0 1 auto}#hl{max-height:none;min-height:0}
 
  /* cutscene captions */
- #cap{padding:12vh 20px calc(5vh + var(--sb))}#capT{font-size:clamp(30px,10vh,48px)}#capS{font-size:15px;margin-top:6px}
+ /* captions sit above the Skip button in the corner */
+ #cap{padding:12vh 20px calc(60px + var(--sb))}#capT{font-size:clamp(30px,10vh,48px)}#capS{font-size:15px;margin-top:6px}
  .skip{right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));min-height:40px}
 
  /* warning, waiting */

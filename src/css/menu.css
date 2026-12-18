@@ -161,7 +161,7 @@ button:disabled{cursor:default}
 #end .row{animation:fade 1s .8s both}
 
 /* ---------- cutscene captions ---------- */
-#cap{position:fixed;left:0;right:0;bottom:0;padding:18vh 24px calc(7vh + var(--sb));text-align:center;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.6s ease;text-shadow:0 2px 30px rgba(0,0,0,.8);background:linear-gradient(180deg,transparent,rgba(4,5,5,.55))}
+#cap{position:fixed;left:0;right:0;bottom:0;padding:18vh 24px calc(max(7vh,76px) + var(--sb));text-align:center;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.6s ease;text-shadow:0 2px 30px rgba(0,0,0,.8);background:linear-gradient(180deg,transparent,rgba(4,5,5,.55))}
 #cap.on{opacity:1}#capT{font:400 clamp(40px,6.4vw,80px)/1 var(--serif);letter-spacing:-.01em}#capS{font:italic 400 clamp(17px,2vw,22px)/1.4 var(--sans);margin-top:12px;opacity:.9}
 .skip{position:fixed;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));z-index:6;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(236,229,214,.3);background:rgba(0,0,0,.4);color:var(--ink);font-size:15px;animation:fade .6s 1s both;backdrop-filter:blur(4px)}.skip:hover{border-color:var(--em)}
 

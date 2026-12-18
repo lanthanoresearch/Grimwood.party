@@ -117,7 +117,7 @@ for (const mobile of [1, 0]) {
         }
         /* overlaps: two pieces of the same screen (or dialog) drawn over each other, e.g. a row slid under a tab bar.
            Pinned (sticky) buttons are meant to sit over the list, so they are left out. */
-        const layer = e => e.closest('.cmenu,.dlg,[role=dialog],#how,#set,section,#hud,#touch');
+        const layer = e => e.closest('#load,#upd,.cmenu,.dlg,[role=dialog],#how,#set,section,#hud,#touch');
         const pieces = [...document.body.querySelectorAll('button,input,.srl,.sh,.note,h2,h3,p,label,.stabs,.seg')].filter(e => shown(e) && vis(e) && !e.closest('#c') && getComputedStyle(e).position != 'sticky');
         /* what shows of each piece: its box cut to the scrolling areas around it */
         const R = pieces.map(e => { const r = e.getBoundingClientRect(), o = {left: r.left, right: r.right, top: r.top, bottom: r.bottom};
