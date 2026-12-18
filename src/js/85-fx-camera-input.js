@@ -12,7 +12,7 @@ fxHook=e=>{switch(e.type){case'ask':case'askr':askFx(e);break;
  case'shot':sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
  case'rk':if(!G.host)takeRock(e.x,e.z);break;
  case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':'You are dead.',4);break}
- case'mdead':say('It stopped moving.',5);break;case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
+ case'mdead':{/* with two monsters, say which this was */const M=monsters(),left=M.filter(m=>alive(m)&&m.id!=e.id).length;say(M.length<2?'It stopped moving.':left?'One of them stopped moving. The other is still out there.':'The other one stopped moving too.',5);break}case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
 /* --- things in hands and on heads --- */
 const dirQ=(g,up=[0,1,0])=>{let x=cross(up,g);x=len(x)<.05?[1,0,0]:norm(x);return m3q([...x,...cross(g,x),...g])};
 const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.085};

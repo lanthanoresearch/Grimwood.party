@@ -109,17 +109,24 @@ function joinCode(c) {
   if (pView != 'join') playView('join');
   $('codeIn').value = c;
   if (LB.joining && LB.joining != c) joinStop();
-  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c;
+  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c; LB.jt0 = Date.now();
   joinMsg('Joining...', 'wait', LB.peek && LB.peek.code == c ? LB.peek.meta : null);
   joinAsk(c);
 }
-/* ask the host to let us in; while they hold us (a sunset or the results), ask again every few seconds */
+/* ask the host to let us in; while they hold us (a sunset or the results), ask again every few seconds.
+   Online the server has already said the game is there (or answered 'none' at once), so a busy host (a phone
+   in the middle of a night) gets a while: we ask again every 7 s, for up to 45 s, before giving up. Asking twice
+   is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
   Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
-  /* online the server has already said the game is there (or answered 'none' at once): a busy host gets a while */
-  joinCode.t = setTimeout(() => { if (!LB.in && G.phase == 'menu' && !LB.host && LB.joining == c) { joinMsg(Net.kind == 'online' ? WHY.slow : WHY.none, 'bad'); joinStop() } }, Net.kind == 'online' ? 15000 : 2200);
+  const on = Net.kind == 'online';
+  joinCode.t = setTimeout(() => {
+    if (LB.in || G.phase != 'menu' || LB.host || LB.joining != c) return;
+    if (on && Date.now() - (LB.jt0 || 0) < 45e3) { joinMsg('The host is busy. Still asking...', 'wait'); joinAsk(c); return }
+    joinMsg(on ? WHY.slow : WHY.none, 'bad'); joinStop();
+  }, on ? 7000 : 2200);
 }
 $('bJoin').onclick = () => joinCode($('codeIn').value);
 

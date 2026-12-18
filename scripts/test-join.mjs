@@ -53,7 +53,8 @@ async function player(name, opts = {}, path = '') {
   /* every toast, as it shows */
   await E(`window.__toasts=[];new MutationObserver(()=>{const t=$('toast');if(!t.hidden&&t.textContent)__toasts.push(t.textContent)}).observe($('toast'),{childList:true,characterData:true,subtree:true,attributes:true});0`);
   /* under __T the frame loop does not run: drive the game logic (not the drawing) by hand */
-  await E(`setInterval(()=>{try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}},50)`);
+  /* a step every 50 ms, but never more than half the page's time, so a loaded machine still leaves it room to answer */
+  await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   return {p, E, until, name};
 }
@@ -107,7 +108,7 @@ async function part1() {
   await C.E(`openPlay();playView('open')`);
   await C.until(`(LB.list||[]).some(r=>r.code=='${code}'&&r.ph=='night')&&!!document.querySelector('#olist .og')`, 'open list shows the game in progress');
   const row = await C.E(`JSON.stringify((LB.list||[]).find(r=>r.code=='${code}'))`); log('list row', row);
-  ok(JSON.parse(row).n >= 2, 'open list counts the players');
+  ok(JSON.parse(row).n >= 2 && JSON.parse(row).host == 'Ada', 'open list counts the players (and Ada still hosts)');
   ok(/In the woods/.test(await C.E(`$('olist').textContent`)) && /Night Owls/.test(await C.E(`$('olist').textContent`)), 'open list says "In the woods" and the game name');
   await shot(C, 'open-games-844x390');
   await C.p.setViewportSize({width: 640, height: 360}); await C.p.waitForTimeout(300); await shot(C, 'open-games-640x360');
@@ -126,9 +127,10 @@ async function part1() {
 
   /* everyone sees everyone */
   const people = P => P.E(`JSON.stringify(G.ents.filter(e=>!e.mon).map(e=>e.name).sort())`);
-  const pa = await people(A), pb = await people(B), pc = await people(C);
-  log('A sees', pa); log('B sees', pb); log('C sees', pc);
-  ok(pa == pb && pb == pc && ['Ada', 'Bram', 'Cleo'].every(n => pa.includes(n)), 'all three see the same people, each other included');
+  const want = JSON.stringify(['Ada', 'Bram', 'Cleo']), sees = `JSON.stringify(G.ents.filter(e=>!e.mon).map(e=>e.name).sort())==${JSON.stringify(want)}`;
+  let same = true; for (const P of [A, B, C]) same = await P.until(sees, 'sees Ada, Bram and Cleo', 20000) && same;
+  log('A sees', await people(A)); log('B sees', await people(B)); log('C sees', await people(C));
+  ok(same, 'all three see the same people, each other included (the bots made way)');
   ok(await B.E(`G.ents.some(e=>e.name=='Cleo'&&dist(e.pos,G.ents.find(x=>x.name=='Cleo').pos)<1)`), 'B has Cleo in the world');
   ok(/Bram joined/.test(await A.E(`__toasts.join('|')`)) && /Cleo joined/.test(await B.E(`__toasts.join('|')`)), 'everyone is told who joined ("Bram joined" at the host, "Cleo joined" at Bram)');
   /* the game keeps its size: each newcomer took a bot's place (4 players: 3 hunters and the monster) */
@@ -297,5 +299,6 @@ try {
   }
 } catch (e) { fails++; console.error(e) }
 if (errs.length) { fails++; console.error('PAGE ERRORS:\n' + [...new Set(errs)].slice(0, 30).join('\n')) }
+if (fails) console.log('server log:\n' + srvLog.split('\n').filter(l => /host moved|error|closed/i.test(l)).slice(-20).join('\n'));
 console.log(fails ? fails + ' failed' : 'join ok');
 await stop(fails ? 1 : 0);
