@@ -68,6 +68,10 @@ function torchHold(R, e, sg, run, sw, c, fpv, dt) {
   /* the arm is alive: a slow drift, the stride's swing, a held-up arm tiring a little over time */
   const hi = smooth(.8, 2, L);
   T[0] += .015 * sin(c * 1.3); T[1] += .012 * sin(c * 2.1) - .03 * hi * (e.tired ? 1 : 0); T[2] += sw * (.04 + .06 * rk);
+  /* standing about, now and then the arm is shifted: lifted a little, the grip eased, and settled again */
+  if ((R.idl || 0) > 2) { R.fgT = (R.fgT ?? 3 + random() * 4) - dt; if (R.fgT < 0) { R.fgT = 6 + random() * 7; R.fg = 0 } }
+  R.fg = (R.fg ?? 9) + dt; const fk = R.fg < 1.6 ? sin(PI * R.fg / 1.6) ** 2 : 0;
+  T[1] += .05 * fk; T[0] += .025 * fk; T[2] -= .02 * fk;
   /* first person: a touch further forward so the torch sits at the edge of the view, flame above it */
   if (fpv) T[2] += .12 * (1 - rk);
   T[0] *= sg;
