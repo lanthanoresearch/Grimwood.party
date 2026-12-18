@@ -26,7 +26,7 @@ p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => (m.type() == 'error' || m.text().startsWith('[shot]')) && errs.push('console: ' + m.text()));
 await p.addInitScript(() => { window.__T = 1; });
 await p.goto('file://' + resolve('index.html'));
-await p.waitForFunction(() => window.__E, null, {timeout: 120000});
+await p.waitForFunction(() => window.__E, null, {timeout: 400000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 /* wait for the menu scene (its people) to be up; tick it along if it needs frames */

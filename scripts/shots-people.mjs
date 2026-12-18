@@ -21,13 +21,15 @@ p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
 await p.addInitScript(() => { window.__T = 1; });
 await p.goto('file://' + resolve('index.html'));
-await p.waitForFunction(() => window.__E, null, {timeout: 120000});
+await p.waitForFunction(() => window.__E, null, {timeout: 400000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 /* wait for the menu scene (its people) to be up; tick it along if it needs frames */
 for (let i = 0; i < 120 && !(await p.evaluate(() => window.__E('G.ents&&G.ents[1]&&G.ents[1].rig?1:0'))); i++) { await p.waitForTimeout(500); await p.evaluate(() => window.__E('tick(1/30);0')).catch(() => 0) }
 await E(`document.querySelectorAll('#menu,#warn,.scr,#hud,#cust').forEach(x=>x.style.visibility='hidden');0`);
 if (day) await E('window.DAY=1');
+/* ev=<expression>: evaluated once before the shots (debugging: hide a layer, change a setting) */
+if (arg('ev')) await E(arg('ev'));
 await E('MF.t=1e9;MF.off=false;0');
 const BASE = `st:1,sx:0,ht:0,bw:0,mu:0,ag:.2,sk:1,hs:0,hair:2,hc:1,beard:0,hat:0,f:0,sf:0,top:1,tpt:1,c1:3,c2:11,jk:0,pt:1,pc:0,bt:0,btc:0,gl:0,ov:0`;
 const setAp = s => E(`(()=>{const e=G.ents[1];e.ap=cleanAp({${BASE},${s}});e.name='Robin Hale';if(typeof menuEquip=='function')menuEquip(e,e.ap.st,true);return 0})()`);
@@ -56,6 +58,9 @@ const cases = [
   ['bandana-big', 'f:1,sc:5,beard:2,hs:4,jw:1,bw:1', 'head', .8, .26],
   ['glasses', 'f:5,hs:2', 'head', .75, .26],
   ['shades-f', 'f:6,sx:1,hair:8,hs:3', 'head', .75, .26],
+  ['hood', 'hat:3,top:5', 'head', .95, .26],
+  ['hood-f', 'hat:3,sx:1,hair:3,hs:2,sf:1,sc:4', 'head', .95, .26],
+  ['beanie-f', 'hat:1,sx:1,hair:3', 'head', .9, .26],
   ['poncho', 'ov:2', 0.95, 3.2, .38],
   ['poncho-f', 'ov:2,sx:1,hair:3', 0.95, 3.2, .38],
   ['ghillie', 'ov:1,oc:0', 0.95, 3.2, .38],
@@ -77,9 +82,9 @@ if (want('run')) {
   }
   await E(`(()=>{const c=G.ents[1];c.pos=window.__r;c.vel=[0,0,0];return 0})()`);
 }
-if (want('hair')) {
+if (want('hair') || only.some(o => o.startsWith('hair-'))) {
   /* every hair style from three-quarter, then hats over long and short hair */
-  for (let h = 1; h <= 9; h++) { await setAp(`hair:${h},hc:${h % 5},sx:${h % 2}`); await tick(3); await shoot('hair-' + h, 'head', 0.8, .85, .26) }
+  for (let h = 1; h <= 9; h++) { if (!want('hair-' + h) && only.some(o => o.startsWith('hair-'))) continue; await setAp(`hair:${h},hc:${h % 5},sx:${h % 2}`); await tick(3); await shoot('hair-' + h, 'head', 0.8, .85, .26) }
   for (const [n, ap] of [['beanie', 'hat:1,hair:3,sx:1'], ['cap', 'hat:2,hair:4,sx:1'], ['brim', 'hat:4,hair:2'], ['trapper', 'hat:5,hair:7'], ['hood', 'hat:3,hair:3,sx:1'], ['bucket', 'hat:7,hair:5']]) {
     await setAp(ap); await tick(3); await shoot('hat-' + n, 'head', 0.7, .9, .26);
   }
