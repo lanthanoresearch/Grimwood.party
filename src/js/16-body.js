@@ -251,6 +251,13 @@ function buildBody(A) {
   for (let i = 0; i < nv; i++) { const t = infl[i]; if (t) { P[i * 3] += N[i * 3] * t; P[i * 3 + 1] += N[i * 3 + 1] * t; P[i * 3 + 2] += N[i * 3 + 2] * t } }
   const skirt = drapeTorso(P, cover, J, top, jk);
   looseCloth(P, cover, J, tr, top, jk);
+  /* footwear: a lower, longer toe box instead of the round bulb the toes make under the leather */
+  { const az = J.anL[2], bz = J.baL ? J.baL[2] : az + .14, fw = BODY.footW;
+    for (let i = 0; i < nv; i++) {
+      if (fw[i] < .3 || cover[i * 4 + 2] < .5) continue;
+      const y = P[i * 3 + 1], t = sstep(az + .05, bz + .05, P[i * 3 + 2]) * min(1, fw[i] * 1.5);
+      if (t > 0 && y > .02) P[i * 3 + 1] = .02 + (y - .02) * (1 - .28 * t);
+    } }
   N = vertexNormals(P, BODY.tri, nv);
   /* 4. upload */
   const buf = new ArrayBuffer(nv * BODY_DY), f = new Float32Array(buf), i8 = new Int8Array(buf), FW = BODY_DY / 4;

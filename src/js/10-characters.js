@@ -187,12 +187,12 @@ const LOOK_FIELDS = [
    8 pattern colour 9 rubber/sole 10 jacket 11 eyebrows 12 dark lens 13 mask 14 mask straps 15 hard hat */
 const palCache = new Map();
 function palOf(A) {
-  const k = [A.sk, A.c1, A.c2, A.pc, A.btc, A.bt, A.glc, A.tc, A.hc, A.bc, A.sc, A.jc, A.jk, A.f, A.hat, A.ov, A.oc].join();
+  const k = [A.sk, A.c1, A.c2, A.pc, A.btc, A.bt, A.glc, A.gl, A.tc, A.hc, A.bc, A.sc, A.jc, A.jk, A.f, A.hat, A.ov, A.oc].join();
   let p = palCache.get(k); if (p) return p;
   const c = (P, i) => P[clamp(i | 0, 0, P.length - 1)];
   const boot = A.bt == 2 ? c(RUBBER, A.btc) : A.bt == 3 ? mul(c(CLOTH, [8, 7, 11, 2, 0, 5][A.btc] ?? 8), 1) : c(LEATHER, A.btc);
   const jac = A.jk == 3 ? [.03, .022, .018] : c(CLOTH, A.jc);
-  p = new Float32Array([...c(SKINC, A.sk), ...c(CLOTH, A.c1), ...c(TROU, A.pc), ...boot, ...c(LEATHER, A.glc), ...mul(c(CLOTH, A.tc), .8), ...c(HAIRC, A.hc),
+  p = new Float32Array([...c(SKINC, A.sk), ...c(CLOTH, A.c1), ...c(TROU, A.pc), ...boot, ...(A.gl == 2 ? mul(c(LEATHER, A.glc), 1.3) : c(LEATHER, A.glc)), ...mul(c(CLOTH, A.tc), .8), ...c(HAIRC, A.hc),
     ...mul(c(CLOTH, A.sc), .75), ...c(CLOTH, A.c2), .03, .024, .02, ...jac, ...(A.bc >= 0 ? c(HAIRC, A.bc) : c(HAIRC, A.hc)), .02, .01, .01, .42, .40, .36,
     ...(A.f == 9 ? [.085, .068, .045] : [.024, .026, .023]), ...(A.hat == 6 ? [.42, .27, .03] : [.12, .125, .11])]);
   /* under a ghillie suit: a drab base layer in the scheme's colour */
