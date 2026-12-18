@@ -83,30 +83,19 @@
    <p class="dim" id="lnote"></p>
    <button class="big" id="bGo">Start the night</button>
   </div>
+  <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
     <div class="f" id="gnRow"><span>Game name</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Game name" autocomplete="off" spellcheck="false"></div>
    </section>
-   <section class="osec"><h3>The night</h3>
+   <section class="osec" id="msec"><h3>The night</h3>
     <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
-    <div class="f"><span>How hard an AI monster hunts</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
-   </section>
-   <section class="osec"><h3>People</h3>
     <div class="f"><span>People in the woods</span><div class="seg" id="sPpl"></div></div>
     <button class="tog" id="tFill">Fill empty places with AI<i></i></button>
-    <div class="f" id="compRow"><span>AI friends</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
+    <div class="f"><span>The woods</span><div class="seg" id="sLand"><button data-v="0">Mostly forest</button><button data-v="1">Some places</button><button data-v="2">Built up</button></div></div>
    </section>
-   <section class="osec"><h3>The woods</h3>
-    <div class="f"><span>Places in the woods</span><div class="seg" id="sLand"><button data-v="0">Mostly forest</button><button data-v="1">Some places</button><button data-v="2">Built up</button></div></div>
-    <div class="f"><span>Things to find</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>
-    <div class="f"><span>What can be found</span><div id="opts"></div></div>
-   </section>
-   <section class="osec"><h3>Rules</h3>
-    <button class="tog" id="tFF">Friendly fire<i></i></button>
-    <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
-   </section>
+   <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
   </div>
  </div>
 </div></section>
@@ -128,7 +117,25 @@
   <button class="txt" id="bQuit">Leave game</button>
  </nav>
 </div></section>
-<section id="adv" class="ui scr" hidden></section>
+<!-- create a game: the advanced options, over the waiting room -->
+<section id="adv" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="advH"><div class="card w advc">
+ <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2></header>
+ <div id="advO" class="lopts">
+  <section class="osec"><h3>The night</h3>
+   <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
+   <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
+   <div class="f" id="compRow"><span>AI people</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
+  </section>
+  <section class="osec"><h3>Things to find</h3>
+   <div class="f"><span>How many</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>
+   <div class="f"><span>Which</span><div id="opts"></div></div>
+  </section>
+  <section class="osec"><h3>Rules</h3>
+   <button class="tog" id="tFF">Friendly fire<i></i></button>
+   <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
+  </section>
+ </div>
+</div></section>
 <section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS">Skip, I know how to play</button></div></div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
 <section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="txt" id="bMenu">Main menu</button></div></div></section>

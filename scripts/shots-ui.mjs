@@ -38,6 +38,7 @@ const SCREENS = [
   ['open-empty', `Net.kind='online';openPlay();playView('open');openList([])`, 2],
   ['create', `Net.kind='online';hostGame(0)`, 2],
   ['solo', `hostGame(1)`, 2],
+  ['create-adv', `Net.kind='online';hostGame(0);openAdv()`, 2],
   ['joined', `Net.kind='online';LB.host=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true,name:'Late night run'};show('lobby');lobbyUI()`, 2],
   ['hist', `store.set('hist',[{at:Date.now(),t:900,len:1200,w:'dawn',me:1,P:[{id:1,n:'You',ok:1,lb:[1,1,1,1],bk:[0,0,0,0],lf:90,wl:1400,at:900}],M:[{id:9,n:'The monster',ok:1,k:2,lf:500,ml:900}]}]);openHist()`, 2],
   ['set-game', `openSet('game')`, 2],
@@ -49,6 +50,8 @@ const SCREENS = [
   ['set-account', `Net.kind='online';openSet('account')`, 2],
   ['upd', `updShow('Updating the game','Getting the newest version. This only takes a moment.',.4)`, 2],
   /* in a night (solo, so the frame loop pauses cleanly) */
+  /* the sunset: only the film and Skip (no HUD, no touch buttons over it) */
+  ['cut', `SET.role='h';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase=='cut'&&G.ct<6;i++)tick(1/15);skipBtn(1,()=>{});for(const id of ['touch','pz','hud'])if(getComputedStyle($(id)).display!='none'&&!$(id).hidden)throw new Error('#'+id+' shows over the sunset')`, 1],
   ['game-hud', `GAME`, 3],
   ['game-cap', `GAME;capShow('The first night','Stay together. Keep the fire.');$('cap').classList.add('on');skipBtn(1,()=>{})`, 2],
   ['how', `GAME;openHow(0)`, 2],
