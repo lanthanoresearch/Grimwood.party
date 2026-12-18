@@ -37,7 +37,7 @@ void main(){
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16];uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;
+uniform vec3 uPal[16];uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -58,6 +58,8 @@ void main(){
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
  if(uSh>0.&&int(vM.x*255.+.5)!=0)discard;
+ /* your own creature, see-through where it would hide what you aim at (87-aim-dot seeThrough): dithered, soft edged */
+ if(uKind==2)for(int i=0;i<3;i++){if(uSee[i].w<=0.)continue;float e=(1.-dot(normalize(vP-uCam),uSee[i].xyz))/uSee[i].w;if(e<1.){float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(n>mix(.2,1.,smoothstep(.3,1.,e)))discard;}}
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);

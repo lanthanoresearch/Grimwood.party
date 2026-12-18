@@ -87,9 +87,10 @@ void main(){
  vec3 A=l0.rgb*l0.rgb*w.x+l1.rgb*l1.rgb*w.y+l2.rgb*l2.rgb*w.z+l3.rgb*l3.rgb*w.w;vec4 n=n0*w.x+n1*w.y+n2*w.z+n3*w.w;A*=(.5+.75*a.b)*mix(1.,.5,smoothstep(.7,.4,G.y));{float gr=dot(A,vec3(.35,.45,.2));A=mix(vec3(gr),A,.68)*.8;}vec3 t=vec3(n.xy*2.-1.,0.)*mix(1.25,.5,smoothstep(8.,60.,D));vec3 N=normalize(G+vec3(t.x,0.,t.y)*.95);float R=.88,sp=.045;float ao=n.a;
  float wet=smoothstep(.58,.7,a.b*.7+b.r*.35);R=mix(R,.5,wet*.6);A*=mix(1.,.72,wet);
  /* trails, the road and creek banks from the world mask */
- {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wt=smoothstep(.1,.8,mk.g+(b.b-.5)*.3);
+ {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
   vec4 dg=texture(uA,vec3(u*1.1,5.)),gv=texture(uA,vec3(u*.9,17.)),gn=texture(uN,vec3(u*.9,17.));
   A=mix(A,dg.rgb*dg.rgb*vec3(1.25,1.15,1.05)*(.8+.4*b.r),tr*.85);A=mix(A,gv.rgb*gv.rgb*.85,rd);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)*.8),rd));R=mix(R,.8,max(tr,rd));ao=mix(ao,gn.a,rd);
+  /* river beds and gravel bars (mask G above .5: 35-rivers) */float gk=smoothstep(.15,.55,bd+(b.g-.5)*.45+(gn.b-.5)*.3)*(1.-wr);A=mix(A,gv.rgb*gv.rgb*vec3(.95,.9,.82)*(.75+.5*a.r),gk);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)),gk));ao=mix(ao,gn.a,gk);
   A*=mix(1.,.5,wt);R=mix(R,.22,wt);sp=mix(sp,.2,wt);}
  ao*=vAO;
  for(int i=0;i<8;i++){if(uBl[i].w<=0.)continue;vec3 d=vP-uBl[i].xyz;float q=length(d.xz)+(b.r-.5)*.9+(n.b-.5)*.5;float k=smoothstep(uBl[i].w,uBl[i].w*.6,q)*step(abs(d.y),2.);A=mix(A,vec3(.034,.0024,.0018)*(.5+n.b),k*.93);R=mix(R,.26,k);sp=mix(sp,.12,k);}
@@ -142,10 +143,10 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r;float z=2.*uNF.x*uNF.y/(u
  else if(vT<3.5){float n=texture(uNo,vU*.22+vSd+uTime*.004).r;float a=smoothstep(1.,.1,r)*smoothstep(.3,.75,n)*vC.a*so;o=vec4(vC.rgb*a,a);}
  else{float a=smoothstep(1.,.5,r+.5*(texture(uNo,vU*.3+vSd).r-.5))*vC.a*so;o=vec4(vC.rgb*a,a);}}`;
 const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir;uniform vec2 uRes;
-vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}${heatGLSL()}
 void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.006+.03*uBld+.01*uHurt);if(uBld>0.){u+=.004*uBld*vec2(sin(v.y*14.+uTime*3.),cos(v.x*12.+uTime*2.6));}
  vec3 c=vec3(texture(uC,u+ca).r,texture(uC,u).g,texture(uC,u-ca).b);if(uDz>0.){vec2 w=vec2(sin(uTime*1.3),cos(uTime*1.7))*.022*uDz;c=c*.4+texture(uC,u+w).rgb*.32+texture(uC,u-w*1.3).rgb*.28;c=mix(c,texture(uB,u).rgb,.30*uDz);}c=mix(c,texture(uB,u).rgb,.075+.05*uBld);c*=uEx;
- if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){float l=dot(c,vec3(.34,.4,.26));/* night eyes: dark is readable, flames do not blind it */l=pow(log(1.+l*1500.)/8.2,1.45);c=mix(c,vec3(.018+.92*l,l*l*.15,l*l*.08),uPow);}if(uNv>0.){float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*55.);c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
+ if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){/* heat vision: 35-heat.js */c=mix(c,heatView(c,v),uPow);}if(uNv>0.){float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*55.);c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
  
  c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv>0.)c*=1.-uNv*smoothstep(.36,.47,r);
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
@@ -164,12 +165,12 @@ async function buildAssets(tick){
  await tick('Growing trees',.3);
  const O=TREES;/*,w:3.3,a0:-.05,st:.8,stub:20},{H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.62,stub:8}];
  */
- MS.tree=O.map(o=>[0,1].map(q=>(o.f||conifer)(o.seed,q,o).build()));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
+ MS.tree=O.map((o,i)=>[0,1].map(q=>{const m=(o.f||conifer)(o.seed,q,o);if(!q)SPINE[i]=m.spine;return m.build()}));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
  await tick('Breaking rocks',.45);
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];
  MS.barn=barnMesh().build();MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
- MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();PR.wa=prog(WVS,WFS);sbInit();
+ MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();
  await buildCharacters(tick);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);
@@ -223,7 +224,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* undergrowth */
  const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1))continue;const k=o[0]*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
  ub.forEach((a,k)=>a&&list(MS.ug[k>>1][k&1],()=>{for(const o of a)push(o[1],o[2],o[3],1,o[5],o[4],o[4],o[4],o[6])},{ug:1}));
- const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;
+ const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;/* heat sources for the creature's sight (35-heat.js) */const hsO=iN;if(S.post&&S.post.sense>0)heatSprites(S,push);const hsN=iN-hsO;
  gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);
  const tA=T(TA,0,gl.TEXTURE_2D_ARRAY),tN=T(TN,1,gl.TEXTURE_2D_ARRAY),tNo=T(TNoise,2);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  const chars=(P,vp,f,LU)=>drawChars(P,vp,f,LU,cam,S.ents);
@@ -240,17 +241,17 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  const use=P=>{gl.useProgram(P.p);setU(P,LU)};
  use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);
- drawWater(LU);
  use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend});for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uMoss:b.ug?.3:1,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uBend:b.ug?1:0});drawI(b.m,b.o,b.n)}
  use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
+ /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */waterPass(S,R,LU,VP,cam,fr);
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
  if(paN){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
  dofPass(R);/* menu depth of field: 95-dof.js */
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);
- if(0){gl.bindFramebuffer(gl.FRAMEBUFFER,R.mkf);gl.viewport(0,0,R.w>>1,R.h>>1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);chars(PR.chM,VP,e=>!e.mon&&e.state!='dead'&&(e.moveVis||0)>.1&&dist(e.pos,cam)<42)}
+ heatPass(S,R,VP,hsO,hsN);/* the creature's heat vision: 35-heat.js */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uFade:S.post.fade,uDk:env.dk,uRes:[R.w,R.h]});
  gl.activeTexture(gl.TEXTURE0);}
 let SKYP=null,sunFoc=[0,0,0];

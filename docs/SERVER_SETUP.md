@@ -1,4 +1,4 @@
-# Setting up the Grimwood Party server (Vultr)
+# Setting up the Grimwood.Party server (Vultr)
 
 ## Quick way (what we use): one startup script, no typing
 
@@ -133,6 +133,75 @@ Once the work is merged into `main`, switch the server back to it:
 | Restart | `systemctl restart grimwood` |
 
 Accounts are stored in `/opt/grimwood/server/data/accounts.json`. Turn on Vultr's automatic backups if you want them kept safe.
+
+Push notifications ("a friend invited you", "wants to be friends", "is playing") need nothing set up: the first time
+the server starts it makes its VAPID keys and keeps them in `/opt/grimwood/server/data/vapid.json`. Keep that file
+with the accounts: new keys mean every device has to turn notifications on again. `GW_PUSH_SUBJECT` (default
+`https://grimwood.party`) is the contact the push services see. Browsers only allow push on HTTPS (or localhost);
+on an iPhone it works once the game is added to the Home Screen.
+
+## How many players it can take
+
+The server only passes messages on: the host's browser runs the night, sends a state snapshot about 20 times a
+second (about 5 KB for a 12-person night) and the server copies it to everyone else in the game; each player sends
+its input (about 290 bytes) about 33 times a second, to the host only. So the work grows with the number of
+players, and a full 12-person game costs the same wherever it is.
+
+`scripts/load-test.mjs` measures it. It starts the server pinned to one CPU core (like the 1 vCPU box), optionally
+with Caddy in front on the same core (`CADDY=/path/to/caddy`), and adds full 12-player games, each made of plain
+WebSocket clients that send exactly what the game sends. At each step it reads the server's CPU time and memory from
+`/proc`, the round trip of a ping the server answers itself (event-loop delay), how late snapshots arrive, and the
+bytes in and out.
+
+Measured on one core of a 2.3 GHz Xeon (a shared machine, so the delays have some noise in them), 12 seconds a step:
+
+| Games | Players | CPU, node only | CPU, node + Caddy (HTTPS) | Memory, node + Caddy | Ping p50/p99 | Snapshot late p50/p99 | Out |
+|---|---|---|---|---|---|---|---|
+| 1 | 12 | 2% | 6% | 106 MB | 0/2 ms | 1/6 ms | 1.1 MB/s |
+| 4 | 48 | 3% | 16% | 111 MB | 0/5 ms | 1/6 ms | 4.4 MB/s |
+| 8 | 96 | 9% | 28% | 115 MB | 1/6 ms | 1/7 ms | 9.2 MB/s |
+| 16 | 192 | 15% | 31% | 95 MB | 5/21 ms | 2/13 ms | 18.3 MB/s |
+| 24 | 288 | 21% | 41% | 117 MB | 21/131 ms | 12/191 ms | 26.9 MB/s |
+| 32 | 384 | 31% | 49% | 119 MB | 4/40 ms | 4/50 ms | 34.8 MB/s |
+
+- **CPU:** one core passes on about 780 players at 100% with Caddy in front (1240 without). The numbers are on
+  loopback, so the network card's own work (a third more, roughly) is not in them.
+- **Memory** is no limit: about 50 MB for the server and 60 MB for Caddy, whatever the load. 1 GB is plenty.
+- **Event loop:** delays stay in the low milliseconds; the odd p99 spike above is the shared test machine.
+- **Bandwidth** is what to watch: about **95 KB/s out per player** in a full game (0.75 Mbit/s), in is a sixth of that.
+
+**The cap.** `GW_MAX_PLAYERS` (default **120**) is how many real players can be in games at once, lobbies included.
+It is the smallest of four limits, each kept 40% under where it starts to hurt:
+
+| Limit | Where it starts to hurt | Cap with 40% headroom |
+|---|---|---|
+| CPU | about 780 players at 100% (with Caddy), about 590 once the network card's work is added | about 350 |
+| Event loop | ping and snapshot lateness under 50 ms at p99 up to the 384 players measured (the 288 row is machine noise; 192 and 384 are calm) | about 230 |
+| Memory | about 120 MB in all, whatever the load; 1 GB less the system leaves 700 MB | far more than the others |
+| Bandwidth | 0.75 Mbit/s out per player; a small shared box sends about 150 Mbit/s steadily | **about 120** |
+
+So bandwidth decides it. At 120 players the server sends about 90 Mbit/s, about **40 GB an hour**: a 2 TB monthly
+allowance lasts about 50 hours at the cap (most hours are far below it). On a box with a bigger allowance or a
+faster port, raise the cap; `node scripts/load-test.mjs` prints all four limits for the box it runs on
+(`GW_BW_MBIT` and `GW_RAM_MB` set the bandwidth and memory it plans for). Playing alone with AI never touches the
+server and does not count.
+Past the cap, new players wait in a fair first-come line ("The woods are full") that shows their place and an
+estimate, and lets them in by themselves when a place frees up.
+
+To change it (for a bigger box, or after measuring the real one):
+
+```bash
+mkdir -p /etc/systemd/system/grimwood.service.d
+printf '[Service]\nEnvironment=GW_MAX_PLAYERS=200\n' > /etc/systemd/system/grimwood.service.d/cap.conf
+systemctl daemon-reload && systemctl restart grimwood
+```
+
+To measure the real box: copy Caddy's path into `CADDY` and run `node scripts/load-test.mjs 32 12 0` there (the last
+number is the CPU core). It ends with the cap for each limit and the smallest of them.
+
+**Monthly transfer.** At 95 KB/s per player, one player for an hour is about 340 MB out. Check the plan's monthly
+allowance: 2 TB is roughly 5,900 player-hours a month; past it, Vultr charges per GB. The snapshot size is the lever
+if this gets expensive.
 
 ## Why it's low-lag
 

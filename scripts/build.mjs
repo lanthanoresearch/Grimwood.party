@@ -26,7 +26,8 @@ const iconV = createHash('sha256').update(Buffer.concat(iconFiles.map(f => readF
 const withIconV = s => s.replace(/(icons\/[\w.-]+\.png)(\?v=\w+)?/g, `$1?v=${iconV}`);
 const build = createHash('sha256').update(raw + assetsSig + iconV).digest('hex').slice(0, 12);
 const out = withIconV(raw.replace('__BUILD__', build));
-const sw = withIconV(rd('src/sw.js').replace('__VERSION__', build));
+// the service worker shows friends' names in notifications through the game's own family-friendly filter
+const sw = withIconV(rd('src/sw.js').replace('__VERSION__', build).replace('/*__FILTER__*/', () => strip(rd('src/js/71-filter.js'))));
 const manifest = withIconV(rd('manifest.webmanifest'));
 // favicon.ico (browsers ask for it on their own): an ICO holding the 32 and 64 px PNGs
 const ico = (() => { const pngs = ['favicon-32.png', 'favicon-64.png'].map(f => readFileSync(join(root, 'icons', f)));

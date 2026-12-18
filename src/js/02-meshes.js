@@ -2,6 +2,8 @@
 class Mesh{constructor(){this.v=[];this.i=[];this.n=0}
  vt(p,n,u,v,ao=1,sw=0,l=0,tr=0){this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],u,v,ao,sw,l,tr);return this.n++}
  tube(pts,rad,sides,layer,o={}){const R=pts.length;let prev=null,vv=0,ref=[.31,.1,.94];const base=this.n;
+  /* the first tube of a tree is its trunk: keep its centreline and mean radius (root flare included) for climbing */
+  if(!this.spine)this.spine={p:pts.map(q=>[...q]),r:rad.map((r,i)=>{if(!o.flare)return r;let f=0;for(let k=0;k<8;k++)f+=o.flare(i/(R-1),k/8*TAU,pts[i]);return r*f/8})};
   for(let i=0;i<R;i++){const d=norm(sub(pts[min(R-1,i+1)],pts[max(0,i-1)]));let x=norm(cross(d,ref)),z=cross(x,d);ref=z;if(i)vv+=dist(pts[i],pts[i-1]);
    for(let s=0;s<=sides;s++){const a=s/sides*TAU;let r=rad[i];if(o.flare)r*=o.flare(i/(R-1),a%TAU,pts[i]);const n=add(mul(x,cos(a)),mul(z,sin(a)));this.vt(madd(pts[i],n,r),n,s/sides*(o.ur||max(1,round(rad[0]*5))),vv*(o.vs||.45),o.ao?o.ao(i/(R-1)):1,(o.sw||0)*(o.swf?o.swf(pts[i]):1),layer)}}
   for(let i=0;i<R-1;i++)for(let s=0;s<sides;s++){const a=base+i*(sides+1)+s,b=a+sides+1;this.i.push(a,a+1,b,a+1,b+1,b)}

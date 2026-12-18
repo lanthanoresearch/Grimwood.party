@@ -27,7 +27,7 @@ const shot = async n => { await settle(); await p.waitForTimeout(250); await set
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* start a solo night as one of the hunted and wait for the intro */
 async function startNight(role = 'h') {
-  await E(`SET.role='${role}';hostGame(1)`); await p.waitForTimeout(300);
+  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`); await p.waitForTimeout(300);
   await E(`$('bGo').click()`);
   for (let i = 0; i < 60; i++) { await p.waitForTimeout(500); if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); if (['cut', 'play'].includes(await E('G.phase'))) break; }
   console.log('phase', await E('G.phase'));

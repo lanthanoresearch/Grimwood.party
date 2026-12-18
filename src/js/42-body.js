@@ -95,6 +95,8 @@ function downSettle(e) {
 /* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
 function downStep(e, I, dt) {
   moveBody(e, 0, 0, 0, 1, dt);
+  /* in water the current may have the body, or it comes up swimming (46-water-body) */
+  if (waterDown(e, I, dt)) return;
   const R = e.rig && e.rig.rag;
   if (e.lie == null) {
     /* the body is where the ragdoll put it */
@@ -150,6 +152,7 @@ function standUp(e) {
 /* the creature drops, finds its feet and comes up fast */
 function monDownStep(m, dt) {
   moveBody(m, 0, 0, 0, 6, dt);
+  if (waterDown(m, null, dt)) return;
   const R = m.rig && m.rig.rag;
   if (m.lie == null) {
     if (R && G.host) { const p = m.rig.lieInfo().pel; m.pos[0] = damp(m.pos[0], p[0], 8, dt); m.pos[2] = damp(m.pos[2], p[2], 8, dt) }

@@ -38,6 +38,10 @@ button:disabled{cursor:default}
 .ctabs button[aria-selected=true]{color:var(--ink);border-color:var(--em)}.ctabs button:hover{color:var(--ink)}
 .cbody{flex:1;overflow-y:auto;padding:8px 18px 18px;display:grid;align-content:start;gap:4px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
 .cbody>*{animation:up .3s var(--ease) both}.cbody>*:nth-child(2){animation-delay:.03s}.cbody>*:nth-child(3){animation-delay:.06s}.cbody>*:nth-child(4){animation-delay:.09s}.cbody>*:nth-child(n+5){animation-delay:.12s}
+/* sub-sections of a category as small tabs (Clothing: Head, Body, Legs) */
+.csubs{position:sticky;top:-8px;z-index:1;display:flex;gap:6px;flex-wrap:wrap;margin:0 -18px;padding:10px 18px 8px;background:linear-gradient(180deg,rgba(7,9,8,.97) 80%,rgba(7,9,8,0))}
+.csubs button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:14px;transition:background .15s,color .15s,border-color .15s}
+.csubs button[aria-selected=true]{background:rgba(232,105,43,.16);border-color:rgba(232,105,43,.75);color:var(--ink)}.csubs button:hover:not([aria-selected=true]){color:var(--ink);border-color:var(--line)}
 .csub{margin:14px 0 2px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
 .cf{display:grid;gap:9px;padding:12px 0;border-bottom:1px solid rgba(236,229,214,.08)}
 .cfh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--dim);font-size:15px}.cfv{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
@@ -130,6 +134,14 @@ button:disabled{cursor:default}
 .lopts .seg button{font-size:15px}
 #opts{display:grid;grid-template-columns:1fr;gap:0}#opts .tog{min-height:40px;font-size:15px}
 .lopts.ro{opacity:.75}.lopts.ro button{cursor:default}
+/* Create a game: the main options, then a button that opens the rest (#adv) with a summary of them */
+#hostOnly>.advb{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:var(--hit);padding:0 16px}
+.advb span{flex:none}.advb small{flex:1 1 auto;min-width:0;margin-left:auto;padding-left:12px;text-align:right;color:var(--dim);font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adv{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605}
+.advc{width:min(900px,100%)}
+/* every section at once: The night with Rules under it on the left, Things to find (the long one) on the right */
+#advO{grid-template-rows:auto auto;align-content:start}
+#advO>section:nth-child(1){grid-column:1;grid-row:1}#advO>section:nth-child(2){grid-column:2;grid-row:1/span 2;align-self:stretch;align-content:start}#advO>section:nth-child(3){grid-column:1;grid-row:2}
 #lnote{font-size:15px}
 
 /* ---------- results ---------- */
@@ -138,7 +150,9 @@ button:disabled{cursor:default}
 #end h1{font-size:clamp(46px,6.5vw,84px);animation:up 1s .1s var(--ease) both}#end[data-w=monster] h1{color:#e9d9d0}
 #es{font:italic 400 19px/1.35 var(--sans);color:var(--ink);opacity:.9;animation:up 1s .2s var(--ease) both}
 #ek{animation:fade 1s both}
-#tbl,#hl{display:grid;overflow:auto;max-height:52dvh;gap:2px}
+#tbl,#hl{display:grid;overflow:auto;max-height:52dvh;gap:2px;align-content:start}
+/* past nights: a panel of its own, so the list never sits on the lit character behind it */
+.hcard{width:min(560px,100%);padding:var(--s5);border-radius:12px;background:linear-gradient(180deg,rgba(23,24,20,.96),rgba(12,14,12,.96));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}
 .rw{display:grid;gap:3px;text-align:left;padding:11px 14px;border:0;border-left:2px solid transparent;background:rgba(255,248,235,.025);color:inherit;font:inherit;cursor:pointer;width:100%;border-radius:3px;animation:up .5s var(--ease) both}
 .rw.ok{border-left-color:var(--amber)}.rw.gone{border-left-color:#5b1d16}.rw.gone .ra b{color:#c9bfb0}.rw.mon{border-left-color:#7a2a20}
 .rw[aria-pressed=true]{background:rgba(236,229,214,.1)}.rw:hover{background:rgba(236,229,214,.07)}
@@ -147,16 +161,36 @@ button:disabled{cursor:default}
 #end .row{animation:fade 1s .8s both}
 
 /* ---------- cutscene captions ---------- */
-#cap{position:fixed;left:0;right:0;bottom:0;padding:18vh 24px calc(7vh + var(--sb));text-align:center;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.6s ease;text-shadow:0 2px 30px rgba(0,0,0,.8);background:linear-gradient(180deg,transparent,rgba(4,5,5,.55))}
+#cap{position:fixed;left:0;right:0;bottom:0;padding:18vh 24px calc(max(7vh,76px) + var(--sb));text-align:center;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.6s ease;text-shadow:0 2px 30px rgba(0,0,0,.8);background:linear-gradient(180deg,transparent,rgba(4,5,5,.55))}
 #cap.on{opacity:1}#capT{font:400 clamp(40px,6.4vw,80px)/1 var(--serif);letter-spacing:-.01em}#capS{font:italic 400 clamp(17px,2vw,22px)/1.4 var(--sans);margin-top:12px;opacity:.9}
 .skip{position:fixed;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));z-index:6;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(236,229,214,.3);background:rgba(0,0,0,.4);color:var(--ink);font-size:15px;animation:fade .6s 1s both;backdrop-filter:blur(4px)}.skip:hover{border-color:var(--em)}
+
+/* ---------- pieces added for the new layout ---------- */
+/* main menu: Customize and Share side by side, the same width */
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mrow .sm{padding:0 12px;font-size:19px}
+/* character screen header: Done, your name, and the ⋮ menu (Undo, Randomize, Reset live in there) */
+.chead{position:relative}.chead .ic{flex:none;width:44px;height:44px}
+.chead .ic[aria-expanded=true]{border-color:var(--em);color:var(--em)}
+.cmenu{position:absolute;right:18px;top:calc(100% - 4px);z-index:5;min-width:236px;display:grid;padding:6px;border-radius:10px;background:linear-gradient(180deg,#171814,#0f110e);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.7);animation:mIn .16s var(--ease) both}
+.cmenu button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 10px;border-radius:6px;text-align:left;font-size:var(--fs-m);white-space:nowrap}
+.cmenu button:hover:not(:disabled),.cmenu button:focus-visible{background:rgba(236,229,214,.08);outline:0}.cmenu button:focus-visible{box-shadow:inset 0 0 0 2px var(--em)}
+.cmenu button:disabled{opacity:.38;cursor:default}
+.cmenu svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--dim)}
+.cmenu #bDice{border-top:1px solid var(--line2);border-radius:0 0 6px 6px;margin-top:4px;padding-top:2px}
+@keyframes mIn{from{opacity:0;transform:translateY(-6px)}}
+/* a screen's header: back on the left, the title, an extra action on the right */
+.vh{display:flex;align-items:center;gap:var(--s3);min-height:var(--hit)}.vh h2{margin-right:auto}.vh .back{margin-left:-4px}
+.oft{justify-content:center}
+/* options as one row: the chosen value with arrows either side, used on short screens (stepify in 94-play-flow) */
+.seg .sa{display:none}
+.sa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- small screens ---------- */
 @media(max-aspect-ratio:4/5){
  #mHome{align-content:space-between;background:linear-gradient(180deg,rgba(3,5,4,.7),transparent 28%,transparent 58%,rgba(3,5,4,.9) 84%);padding:calc(26px + var(--st)) 22px calc(26px + var(--sb))}
  #mHome h1{font-size:clamp(52px,15vw,80px)}.tagline{margin-top:-14px}
  .mnav{width:100%;margin-top:auto}#mHome{grid-template-rows:auto auto 1fr auto auto}
- .cpanel{top:auto;width:100%;height:54dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
+ .cpanel{top:auto;width:100%;height:50dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel{top:calc(8px + var(--st));right:calc(62px + var(--sr));left:8px;width:auto;transform:none;max-height:none;padding:8px 10px;border-radius:8px;animation:fade .5s both}
  .spanel h3,.stb,#sNote{display:none}#stats{grid-template-columns:1fr 1fr;gap:4px 14px}.st{gap:2px}.stn{font-size:12px}.stv{font-size:14px}.sbar{height:3px}.std{font-size:10px}
@@ -165,13 +199,4 @@ button:disabled{cursor:default}
  .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}
  #end{background:linear-gradient(0deg,rgba(4,6,5,.94) 52%,transparent 70%);align-items:end;justify-items:stretch}.rp{width:100%}#tbl{max-height:34dvh}
 }
-@media(max-height:500px) and (min-aspect-ratio:4/5){
- #mHome{gap:14px}#mHome h1{font-size:54px}.mnav .big{min-height:50px}.mnav .sm{min-height:44px}
- .cpanel{width:min(380px,46vw)}.chead{padding-bottom:6px}.cf{padding:8px 0}.ctabs button{min-height:40px}
- .spanel{width:min(230px,24vw);padding:10px 12px}.stb,#sNote{display:none}#stats{gap:6px}.st{gap:3px}
- .drag{display:none}.choice{min-height:0;padding:14px}.choice span{font-size:13px}
- #codeIn{height:70px;font-size:46px}#code{font-size:44px}
-}
-@media(max-width:900px) and (min-aspect-ratio:4/5){.lcols{grid-template-columns:1fr}.lopts{grid-template-columns:1fr 1fr}}
-/* the settings gear sits in the top right corner: keep the Refresh button clear of it on smaller screens */
-@media (max-width:1100px){#pOpen>.row.sb:first-child{padding-right:calc(54px + var(--sr))}}
+@media(max-width:900px) and (min-aspect-ratio:4/5) and (min-height:501px){.lcols{grid-template-columns:1fr}.lopts{grid-template-columns:1fr 1fr}}
