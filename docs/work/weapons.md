@@ -48,3 +48,23 @@ just showing you what each thing does and how to start."
   with the heaviest item, measure run speed, drop it, measure again (must equal a fresh empty-handed character's speed).
 - In the customize screen, label the kit section "Starting kit" with a one-line note: "What you start the night holding. Your
   stats change with whatever you carry."
+
+## Added later by the owner (message 66): every weapon works; ammo; a real first-person body
+Owner (verbatim parts): "Make sure like pitchforks, sticks, crowbars, stab, or crowbars, axes, and different things can hit. Make
+sure guns shoot. Make sure that if you find another gun, you can pick up the ammo from that gun as well. make sure that you have
+control of your person in a realistic way. And when you're on the ground or whatever, if you're in first-person view, you can't
+look around and stare out the back of your head like you have eyeballs. Make sure that in first-person view, you can only look
+where your head can be. And if the monsters put you on your back or on your face, then you can't really look around and see things
+and stuff like that. Make sure the monster, and people for that matter, even if they're running and stuff, that first-person view
+isn't ever obstructed by the thing. You should be able to look down, see your torso and your body and stuff, but you shouldn't ever
+be like, oh, I can't see anything." ... "Make sure the dot for where you're attacking and stuff isn't like glitching and fuzzing
+around all over the place."
+- Every melee item (pitchfork, stick, crowbar, axe, hatchet, knife, club, anything held) reliably hits what the dot is on, in
+  reach, with the right damage and reaction; every gun fires every time it has ammo (sound, flash, hit). Test each one.
+- Ammo: walking over or using a gun of the same kind takes its ammo (prompt: "Take 2 shells"); a different gun can be swapped.
+- First person: the view is limited to what a neck can do relative to the body (yaw about +/-90 deg standing, less crouched;
+  pitch limits), and the body turns to follow when you look further while standing. Lying on your back or face, pinned, held or
+  downed: the view is locked to the head's real direction with only small free look. Never see out of the back of your head.
+- First person is never blocked by your own body, arms, held item, hair, hood or the monster's own body/arms/snout, running
+  included; looking down shows your torso, legs and feet in place (people and the monster). Check every animation state.
+- The aim dot is steady (no jitter or flicker).

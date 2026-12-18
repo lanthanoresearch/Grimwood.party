@@ -51,3 +51,9 @@ make sure that it's realistic and something you'd actually see if a bunch of peo
 - Crouch-walk, crawl on hands and knees / belly crawl (lying flat), getting down and up between stand, crouch and prone, and
   wounded crawling: real weight shift, alternating limbs with contact on the ground, head up looking forward, no sliding or
   floating, smooth transitions. Compare with how real people move.
+
+## Added later by the owner (message 66): flawless physical motion; no warping
+"when things ragdoll or get up, like they're not somewhere else, and then they like warp around and stuff. Make sure things are
+really nice." -> Ragdolls, get-ups and every transition between animation and ragdoll stay exactly where the body is: no
+teleport, no snap, no slide to another spot, in solo and multiplayer (network smoothing must not warp a ragdoll). Numeric
+check: no body part moves more than a set distance in one frame across fall, lie, get-up and kill sequences.
