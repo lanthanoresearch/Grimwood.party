@@ -35,7 +35,7 @@ const lean = await g.E(`(()=>{const m=G.me,res=[];const trees=[];for(let gx=-90;
  trees.sort((a,b)=>lean(b)-lean(a));
  for(const q of trees.slice(0,10)){const T=trunkOf(q),k=trunkAt(T,trunkAtY(T,q.y+2.2)),off=lean(q);
   /* from the side, 4 m out, thrown flat at the real trunk's centre 2.2 m up (where a straight post would be off by 'off') */
-  const dir=norm([k.c[0]-q.x,0,k.c[2]-q.z]);let o=null,d=null;for(const sg of[1,-1]){const sd=[dir[2]*sg,0,-dir[0]*sg],c=madd(k.c,sd,4),dd=norm(sub(k.c,c));const t=rayTrunks(c,dd,5);if(t!=null&&t>3.4&&t<4){o=c;d=dd;break}}if(!o)continue;/* 4 m out with a clear line */
+  const dir=norm([k.c[0]-q.x,0,k.c[2]-q.z]);let o=null,d=null;for(const sg of[1,-1]){const sd=[dir[2]*sg,0,-dir[0]*sg],c=madd(k.c,sd,4),dd=norm(sub(k.c,c));const t=solidRay(c,dd,5),lo=solidRay(add(c,[0,-.9,0]),dd,5);if(t!=null&&t>3.4&&t<4&&lo!=null&&lo>3.3){o=c;d=dd;break}}if(!o)continue;/* 4 m out with a clear line (the ground and props too, at the height of the arc and below it) */
   const v0=add(mul(d,12),[0,10.5*(4/12)/2,0])/* arrives at the trunk about 2.2 m up */,it={id:G.nid++,k:'rock',p:[...o],v:[...v0],fly:1,w:0,by:-1};G.items.push(it);let md=9,my=0,back=0,pp=[...it.p];
   for(let i=0;i<90&&it.fly;i++){T0+=1/60;logic(1/60);const c=trunkAt(T,trunkAtY(T,it.p[1])).c,e=hypot(it.p[0]-c[0],it.p[2]-c[2]);if(e<md){md=e;my=it.p[1]-q.y}if(e<.9&&dot(sub(it.p,pp),d)<-.01)back=1;pp=[...it.p]}
   /* bounced: it ended up back on the thrower's side of the trunk */
