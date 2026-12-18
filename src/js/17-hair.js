@@ -92,7 +92,7 @@ function hairFor(A, B) {
   const ht = A.hat | 0, fc = A.f | 0;
   const covered = ht == 3 || fc == 4 || fc == 9 || ghillieOn(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
   const hs = covered ? -1 : A.hair | 0, bd = masked || (isFem(A) && !(A.beard > 0)) ? 0 : A.beard | 0;
-  const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? 1 : 0, bd, fc == 1 || fc == 8 ? 1 : 0].join();
+  const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0].join();
   const ck = (B.key || 'base') + '|' + key;
   let h = HAIRCACHE.get(ck);
   if (h) { HAIRCACHE.delete(ck); HAIRCACHE.set(ck, h); return h }
@@ -111,7 +111,8 @@ function buildHair(A, B, hs, bd, key) {
   const strands = [];   // {pts:[], n (card normal at root), w, col, ao, len}
   const hl = 1 + .35 * clamp(A.hl || 0, -1, 1);
   const crown = [0, H.top - .012, J.hea[2] - .045];
-  const hatY = J.hea[1] + .168;
+  /* the hat's rim round the head (16x-headwear.js): under it hair is pressed flat */
+  const rimY = p => hatOn ? hatHairY(B, A.hat | 0, p) : 9;
   const grav = [0, -1, 0];
   const eL = B.eyes.L, dh = J.hea[1] - BODY.J0.hea[1];
   const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;
@@ -136,7 +137,7 @@ function buildHair(A, B, hs, bd, key) {
       /* hair lies on the head: above the ears nothing stands further off the scalp than the style allows */
       if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
-      if (hatOn && p[1] > hatY - .05) { const [dd, nn] = H.sdf(p); const mo = lerp(.0025, .006, smooth(hatY - .05, hatY - .065, p[1])); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
+      if (hatOn && p[1] > rimY(p) - .006) { const [dd, nn] = H.sdf(p); if (dd > .0025 && dd < .5) p = madd(p, nn, .0025 - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
     }
@@ -149,7 +150,7 @@ function buildHair(A, B, hs, bd, key) {
     const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .025, H.back + .035];
     for (const R of roots) {
       const {p, n} = R;
-      const under = hatOn && p[1] > hatY - .045;
+      const under = hatOn && p[1] > rimY(p) - .004;
       if (under && !S.fall && !S.tail && hs != 6) continue;
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
@@ -207,7 +208,7 @@ function buildHair(A, B, hs, bd, key) {
     const nf = hs == 5 ? 40 : hs == 7 ? 30 : 14;
     for (let i = 0; i < nf && roots.length; i++) {
       const R = roots[floor(rnd() * roots.length)];
-      if (hatOn && R.p[1] > hatY - .03) continue;
+      if (hatOn && R.p[1] > rimY(R.p) - .02) continue;
       const dir = norm([(rnd() - .5), rnd() * .8 + .2, (rnd() - .5)]);
       /* short loose hairs lying mostly along the flow, lifting a little off the rest */
       const pts = grow(R.p, R.n, norm(add(dir, [0, -.8, 0])), min(.07, (S.len || .1) * .35) * (.5 + .7 * rnd()), 3, .35, S.vol + .004, {ph: rnd() * 6, curl: hs == 7 ? .6 : .2, fall: 1});

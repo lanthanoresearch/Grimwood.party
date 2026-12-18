@@ -149,6 +149,8 @@ function buildBody(A) {
   /* 2. clothes: signed distances to every garment edge (+ inside), from the shaped body and its joints */
   const top = TOPS[clamp(A.top | 0, 0, TOPS.length - 1)], jk = JACKETS[A.jk | 0] || null, tr = TROUSERS[clamp(A.pt | 0, 0, 4)], bt = BOOTS[clamp(A.bt | 0, 0, 3)];
   const gl_ = A.gl | 0, fc = A.f | 0, scarf = false;   // the scarf is its own fitted mesh now (16w-wear.js)
+  /* under a scarf the top comes up the neck, so no skin shows between the scarf and the shoulders */
+  const scf = scarfOn(A) && !ponchoOn(A) && !ghillieOn(A);
   const G = new Int8Array(nv * 8);
   const cover = new Float32Array(nv * 4);   // soft coverage: top/jacket, trousers, boots, face cover
   const infl = new Float32Array(nv);
@@ -183,7 +185,7 @@ function buildBody(A) {
     const neckOf = (n, lo) => n == 'collar' ? neckF + .012 - sstep(-.005, .06, front) * max(0, .06 - ax) * 1.4
       : n == 'zip' ? neckF - .008 : n == 'stand' ? neckF - .022 : neckF + lo;
     const hemOf = h => p[1] - (waistY + h);
-    let fT = min(neckOf(top.neck, .006), hemOf(top.hem) + lw * 0, lerp(9, sA - sleeveAt(top.sl, a), onArm));
+    let fT = min(scf ? neckF + .055 : neckOf(top.neck, .006), hemOf(top.hem) + lw * 0, lerp(9, sA - sleeveAt(top.sl, a), onArm));
     if (hw > .5) fT = min(fT, -.05);
     if (hd > .7) fT = min(fT, -.05);
     /* legs leave the top at the hem; the top's hem is on the hips */
@@ -202,7 +204,7 @@ function buildBody(A) {
     if (aw > .3) fP = -.1;
     if (tr.len == 'short') fP = min(fP, p[1] - (kneeY + .06));
     else fP = min(fP, p[1] - (ankY + .02));
-    if (lw < .3 && p[1] < waistY - .12) fP = max(fP, .01);
+    if (lw < .3 && aw < .3 && p[1] < waistY - .12) fP = max(fP, .01);   // (never the hands hanging beside the thighs)
     /* boots */
     const bootTop = HUMLAND.boot + bt.top;
     let fB = lw > .4 ? bootTop - p[1] : -.2;
@@ -211,7 +213,7 @@ function buildBody(A) {
     let fG = -.2;
     if (gl_ && aw > .3) { fG = (gl_ == 2 ? .055 : .04) - sA; if (gl_ == 3 && fing[i] >= 2) fG = min(fG, -.004) }
     /* the collar band: the 3.5 cm above the neckline turned up as a collar */
-    const collarOn = (jk && jk.neck != 'crew') || top.neck == 'collar' || top.neck == 'zip';
+    const collarOn = !scf && ((jk && jk.neck != 'crew') || top.neck == 'collar' || top.neck == 'zip');
     /* a stand collar rises round the neck; a shirt or jacket collar folds down and lies on the shoulders */
     const stand = jk ? jk.neck == 'stand' : top.neck == 'zip';
     let cb = collarOn ? (stand ? min(-neckF, neckF + .05) : min(neckF + .01, .042 - neckF, max(fT, fJ) + .004)) : -.2;
@@ -237,21 +239,7 @@ function buildBody(A) {
     if (jk && jk.puff) t += cJ * .006 * (.5 + .5 * sin(p[1] * 105));
     infl[i] = t;
   }
-  /* face coverings are cloth over the face: thickness, and a drape under the chin */
-  const fcov = false, bal = fc == 4;   // the bandana is its own fitted cloth now (16w-wear.js)
-  if (fcov || bal) {
-    for (let i = 0; i < nv; i++) {
-      const s = i * BODY_ST; if (st[s + 8] != 0) continue;
-      const fC = (st[s + 15] << 24 >> 24) * FU, fE = (st[s + 16] << 24 >> 24) * FU;
-      if (fcov && fC > -.006) {
-        const c = sstep(-.006, .004, fC); cover[i * 4 + 3] = c; infl[i] += .0035 * c;
-        /* below the jaw the cloth spans straight across instead of following the throat */
-        const y = P[i * 3 + 1], z = P[i * 3 + 2], chin = HUMLAND.chinY + (J.hea[1] - BODY.J0.hea[1]);
-        if (y < chin + .005 && z > J.nec[2] - .02) P[i * 3 + 2] += c * clamp((chin - y) * .55, 0, .03);
-      }
-      if (bal && headW[i] > .4 && P[i * 3 + 1] > J.nec[1] - .02 && fE < .002) { cover[i * 4 + 3] = 1; infl[i] += .003 }
-    }
-  }
+  /* (face coverings are fitted cloth meshes of their own: 16w-wear.js, 16x-headwear.js) */
   /* 3. smooth anatomy away under clothes, then inflate the cloth */
   const blend = (m, ci) => {
     const M = morphs[m]; if (!M) return; const u = M.u, q = M.q;

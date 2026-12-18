@@ -14,7 +14,7 @@ layout(location=7)in vec4 cW;layout(location=8)in uvec4 cI;
 layout(location=9)in vec4 cA;layout(location=10)in vec4 cB;layout(location=11)in vec4 cC;layout(location=12)in vec4 cD;layout(location=13)in vec3 cK;
 uniform mat4 uVP;uniform vec4 uQ[${BN * 2}];uniform float uK;
 uniform int uKind;
-uniform float uBlink,uBlinkU,uSh,uTime,uTorn;
+uniform float uBlink,uBlinkU,uSh,uTime,uTorn,uRag;
 uniform vec4 uSway,uBreath,uShL,uLand;
 out vec3 vP,vN,vR,vNr;out vec4 vQ,vM,vG,vX,vA,vC,vL,vU;out vec2 vE;
 vec3 qrot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
@@ -28,9 +28,12 @@ void main(){
   float ear=smoothstep(.05,.0,length(p-vec3(sign(p.x)*.1,2.15,.09)))*step(p.x,0.);p+=vec3(-.6,.3,-.5)*ear*uBreath.w*.02;}
  vec4 L=vec4(0);float hd=0.;vec4 qr=vec4(0),qd=vec4(0);
  uint b0=cI.x;if(uTorn>.5){if(cP.y<${HUMSPLIT.toFixed(3)}){if(b0==1u||b0==2u)b0=0u;}else if(b0==0u)b0=1u;}
+ /* a limp body: worn things (no cloth simulation of their own) follow the torso, not the flailing limbs */
+ bool rg=uRag>.5&&uKind==1;if(rg){if(b0>=5u&&b0<=10u||b0>=18u)b0=2u;else if(b0>=11u&&b0<=16u)b0=0u;}
  vec4 q0=uQ[int(b0)*2];
  for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];
   if(uTorn>.5){if(cP.y<${HUMSPLIT.toFixed(3)}){if(b==1u||b==2u)b=0u;}else if(b==0u)b=1u;}
+  if(rg){if(b>=5u&&b<=10u||b>=18u)b=2u;else if(b>=11u&&b<=16u)b=0u;}
   if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
   if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   vec4 r=uQ[int(b)*2],d=uQ[int(b)*2+1];if(dot(r,q0)<0.)w=-w;qr+=r*w;qd+=d*w;}
@@ -235,7 +238,6 @@ void main(){
    else if(jk>0&&fJ+ns>0.)surf=10;
    else if(fT+ns*.5>0.)surf=1;
    else if(fP+ns*.5>0.)surf=2;
-   else if(fc==4&&p.y>uLand.x&&fE+ns<0.)surf=7;
    vec3 q=vec3(abs(p.x),p.y,p.z);
    if(surf==0){/* skin: pores, colour under the surface, age */skin=true;A=uPal[0]*.8;
     vec2 fs=fab(8.,.022,p,nr,dn,1.+1.2*face);A*=.9+.2*fs.y;
@@ -341,13 +343,26 @@ void main(){
  }
  else if(uKind==1){/* kit: hats, masks, glasses, scarf */
   A=M<16?uPal[M]:vec3(.1);float f=fb(p*14.);
-  if(M==7&&abs(vU.z)>.5){/* hand knit from the cloth coordinates: 2x2 rib of V stitches (or twisted yarn on the fringe) */
+  if((M==7||M==22)&&abs(vU.z)>.5){/* hand knit from the cloth coordinates: 2x2 rib of V stitches (or twisted yarn on the fringe); 22: in the hat colour (beanie, balaclava) */
    vec3 nd=vec3(0);vec2 kn=knit(vU.xy,abs(vU.z)>1.5,nr,nd);dn+=nd;
-   A=uPal[7]*(.42+.75*kn.x)*(.9+.2*fb(p*90.));A=mix(A,A*vec3(1.08,1.02,.94),kn.y*.3);ao*=mix(.62,1.,kn.x);R=.95;sp=.02;tr=.22;
+   A=(M==22?uPal[5]*1.15:uPal[7])*(.42+.75*kn.x)*(.9+.2*fb(p*90.));A=mix(A,A*vec3(1.08,1.02,.94),kn.y*.3);ao*=mix(.62,1.,kn.x);R=.95;sp=.02;tr=.22;
    /* fuzz: loose fibres catch light at grazing angles */
    vec3 V=normalize(uCam-vP);em+=A*mix(uAmD,uAmU,.6)*pow(1.-abs(dot(Ng,V)),3.)*1.4*ao;}
   else if(M==1||M==7){vec2 fs=fab(5.,.022,p,nr,dn,1.);A*=.6+.5*fs.y;R=.92;tr=.15;}
-  else if(M==5){vec2 fs=fab(uSty2.z>.5?5.:0.,.03,p,nr,dn,1.);A*=.6+.5*fs.y;R=.9;}
+  else if(M==5){/* hats: cotton twill (felt for the wide brim), panel seams and rows of stitching from the cloth coordinates */
+   bool felt=uSty3.y>3.5&&uSty3.y<4.5;vec2 fs=fab(felt?7.:0.,felt?.06:.022,p,nr,dn,felt?.5:1.);A*=.6+.5*fs.y;R=felt?.95:.9;
+   if(abs(vU.z)>.5){int ht=int(uSty3.y+.5);float sm=0.,ts=0.;
+    if(ht==2||ht==8){/* six panels meeting at the button; stitching along each seam and round the band */float pa=fract(vU.x/(PI/3.)+.5);float dd=abs(pa-.5)*PI/3.*.09*max(.2,cos(vU.y));sm=smoothstep(.0016,.0005,dd)*step(vU.y,1.45);ts=smoothstep(.0007,.0002,abs(dd-.0032))*step(.5,fract(vU.y*180.));}
+    else if(ht==4){/* the hat band: a darker ribbon round the base of the crown */float b=vU.y;float bd=step(0.,b)*step(b,.024);A=mix(A,A*.35+vec3(.012,.009,.007),bd);dn*=1.-.6*bd;}
+    else if(ht==7){/* rows of stitching round the brim and the band */float b=vU.y;ts=step(b,-.012)*smoothstep(.0009,.0002,abs(fract(b*110.)-.5)/110.)*step(.45,fract(vU.x*120.));}
+    else if(ht==5){/* the padded crown: quilted channels */dn+=vec3(0.,sin(vU.y*55.)*.6,0.);}
+    A*=1.-.45*sm;A=mix(A,A*1.6+.02,ts*.7);}}
+  else if(M==22){vec2 fs=fab(5.,.02,p,nr,dn,1.);A=uPal[5]*1.15*(.6+.5*fs.y);R=.95;tr=.2;}
+  else if(M==24){/* moulded rubber: near black, a satin sheen, fine mould texture and grime */A=vec3(.02,.021,.019)*(.85+.3*fb(p*60.));dn+=nz3(p*700.)*.25;R=.42+.15*fb(p*30.);sp=.09;A=mix(A,vec3(.045,.038,.03),smoothstep(.6,.8,fb(p*20.+5.))*.5);}
+  else if(M==25){/* rims and frames: black painted metal, edges worn bright */A=vec3(.018);R=.3;sp=.3;A=mix(A,vec3(.12,.11,.1),smoothstep(.7,.85,fb(p*80.))*.4);}
+  else if(M==26){/* the filter canister: olive drab paint on pressed steel, ribbed, chipped */A=vec3(.03,.035,.021)*(.8+.4*fb(p*40.));float rb=sin(vU.x*620.);dn+=vec3(0.,rb*.35,0.);
+   float ch=smoothstep(.72,.8,fb(p*70.+2.));A=mix(A,vec3(.1,.1,.1),ch*.6);R=mix(.5,.3,ch);sp=.12+ch*.2;}
+  else if(M==27){/* faux fur: dense pile in clumps */float cl=fb(p*vec3(90.,140.,90.));A=vec3(.16,.14,.115)*(.45+.9*cl)*(.8+.4*v3(p*900.));dn+=nz3(p*400.)*1.2;R=.97;sp=.02;tr=.3;ao*=.7+.3*cl;}
   else if(M==3||M==9){A*=.6+.8*f;R=.55;sp=.06;A=mix(A,vec3(.05,.038,.026),.5*f);}
   else if(M==4){vec2 fs=fab(6.,.05,p,nr,dn,1.);A*=.6+.5*fs.x;R=.5;}
   else if(M==6){A=uPal[6]*(.5+.5*fb(p*vec3(200.,40.,200.)));R=.5;sp=.03;}
@@ -359,7 +374,7 @@ void main(){
    A=mix(A,A*vec3(.55,.48,.38),smoothstep(.45,.75,fb(p*18.+3.))*.6);A*=mix(.55,1.,ao);
    if(zone)A*=mix(.35,1.,smoothstep(.3,.42,hr));
    R=.34+.2*sc;sp=.1;tr=.05;}
-  else if(M==14){if(uPal[14].x>.1){vec2 fs=fab(0.,.05,p,nr,dn,1.6);A*=.55+.6*fs.y;A=mix(A,A*.4,smoothstep(.55,.72,fb(p*13.)));R=.95;}else{A*=.7+.5*f;R=.48;sp=.08;}}
+  else if(M==14){if(uSty2.z>8.5){/* burlap */vec2 fs=fab(0.,.11,p,nr,dn,1.8);A*=.55+.6*fs.y;A=mix(A,A*.4,smoothstep(.55,.72,fb(p*13.)));R=.95;}else{A*=.7+.5*f;R=.48;sp=.08;}}
   else if(M==15){A*=.7+.5*f;R=.35;sp=.16;A=mix(A,vec3(.09,.06,.035),smoothstep(.55,.7,fb(p*24.))*.6);}
   else if(M==12){A=vec3(.012,.013,.015);R=.06;sp=.9;vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(Ng,V),0.),5.);em+=mix(uAmD,uAmU*2.,.6)*fr*.6;}
   else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}
@@ -370,7 +385,7 @@ void main(){
   else if(M==17){/* thermal poncho: olive ripstop nylon, a soft sheen, creased where it was folded */A=vec3(.042,.05,.03);vec2 fs=fab(9.,.03,p,nr,dn,1.2);A*=.75+.4*fs.y;
    float cr=abs(fract(p.y*3.1+.3)-.5);dn+=vec3(0.,smoothstep(.04,.0,cr)*.8,0.);A*=1.-.12*smoothstep(.03,.0,cr);R=.5;sp=.08;
    A=mix(A,vec3(.05,.038,.026),smoothstep(.62,.12,p.y)*.4*smoothstep(.4,.6,fb(p*7.)));}
-  else if(M==18){/* the space-blanket lining: crinkled silver foil */vec3 V=normalize(uCam-vP);A=vec3(.3,.3,.32);float cr=fb(p*90.);dn+=nz3(p*120.)*1.2;R=.18;sp=.6;em+=mix(uAmD,uAmU,.5)*.15*cr;}
+  else if(M==18){/* the space-blanket lining: crinkled silver foil, in the poncho's shade */vec3 V=normalize(uCam-vP);A=vec3(.13,.13,.14);float cr=fb(p*90.);dn+=nz3(p*120.)*1.2;R=.22;sp=.45;em+=mix(uAmD,uAmU,.5)*.05*cr;}
   else if(M==16){/* hood and hoodie cloth: the top's colour */A=uPal[1];vec2 fs=fab(4.,.026,p,nr,dn,1.2);A*=.62+.5*fs.y;R=.88;tr=.1;}}
  else{/* the monster */
   float f=fb(p*9.),f2=fb(p*34.);

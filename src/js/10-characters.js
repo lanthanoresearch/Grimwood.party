@@ -194,7 +194,7 @@ function palOf(A) {
   const jac = A.jk == 3 ? [.03, .022, .018] : c(CLOTH, A.jc);
   p = new Float32Array([...c(SKINC, A.sk), ...c(CLOTH, A.c1), ...c(TROU, A.pc), ...boot, ...c(LEATHER, A.glc), ...mul(c(CLOTH, A.tc), .8), ...c(HAIRC, A.hc),
     ...mul(c(CLOTH, A.sc), .75), ...c(CLOTH, A.c2), .03, .024, .02, ...jac, ...(A.bc >= 0 ? c(HAIRC, A.bc) : c(HAIRC, A.hc)), .02, .01, .01, .42, .40, .36,
-    ...(A.f == 9 ? [.17, .13, .08] : [.024, .026, .023]), ...(A.hat == 6 ? [.42, .27, .03] : [.12, .125, .11])]);
+    ...(A.f == 9 ? [.105, .08, .05] : [.024, .026, .023]), ...(A.hat == 6 ? [.42, .27, .03] : [.12, .125, .11])]);
   /* under a ghillie suit: a drab base layer in the scheme's colour */
   if ((A.ov | 0) == 1) { const g = [[.04, .045, .025], [.07, .05, .03], [.035, .038, .024]][clamp(A.oc | 0, 0, 2)]; p.set(g, 3); p.set(mul(g, .8), 6); p.set(mul(g, .9), 30) }
   palCache.set(k, p); if (palCache.size > 200) palCache.delete(palCache.keys().next().value);
