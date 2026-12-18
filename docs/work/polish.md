@@ -102,3 +102,24 @@ physics, everything. And everything should be laid out nicely. It should be a be
 2. Walk docs/REQUIREMENTS.md line by line. Every line must be `[x]` with a file or test as proof, or have a written reason.
 3. Performance check at the end on the low phone path and desktop high (see perf.md).
 4. Then the coordinator tells the owner it is finished and live on grimwood.party (msg 13, 16, 56).
+
+## Added later by the owner: every input plays the whole game
+"make sure is that the game can be completely played by controller, or completely played with keyboard and mouse, or completely
+played with touch, depending on what it detects, if it's set to auto. Otherwise, just do whatever. For auto, it should let you play
+with whatever it's detected last."
+- The entire game, every screen and every action, works end to end with only a controller, only keyboard and mouse, and only
+  touch: loading/warning, main menu, Share, Achievements, Customize (every category, slider, colour, More menu, confirmations),
+  Play flow (create/join by code with an on-screen keyboard for pads and touch/open games/advanced options), lobby, cutscenes and
+  skipping, gameplay for hunter and monster (every verb: move, look, run, crouch/prone, jump, use, aim/throw/shoot, light, drop,
+  ask/give/refuse, follow-me/go-on-your-own, break branches, climb, swim, get up), pause (code panel, Share, settings,
+  achievements, leave), settings (every tab and control, including remapping for that device), spectating, results, the
+  waiting line, friends, dialogs and toasts. Controller: D-pad/stick focus navigation with a clear focus ring, A confirm, B back,
+  bumpers for tabs, Start pause; keyboard: Tab/arrows/Enter/Esc with visible focus. No screen may require a device you are
+  not using.
+- Input "Auto" (default): the game switches instantly to the last device actually used (a key press, mouse move/click, controller
+  button/stick past a deadzone, or touch), and every prompt, icon, hint, button label ("Press E" / "Press X" / "Tap"), touch
+  overlay and focus style follows it immediately, back and forth, without needing a restart. Setting it to a specific device
+  locks to that device.
+- Tests: Playwright runs that play through the whole flow (menu -> customize -> create -> night -> pause -> settings -> leave)
+  with only keyboard events, only gamepad events (stub navigator.getGamepads), and only touch events, asserting every step is
+  reachable; plus switching tests for Auto.

@@ -254,6 +254,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
 
 ### Controls, pause and settings
+- The whole game can be played with only a controller, only keyboard and mouse, or only touch. Input "Auto" follows whatever
+  device was used last, switching prompts and controls instantly.
 - Outside gameplay (menus, customizing, lobby) the game leaves the device exactly as the player has it (upright or sideways,
   full screen or not). Entering a night, it goes full screen and turns sideways on phones (settings "Full screen when playing"
   and "Turn sideways when playing", both on by default) and keeps full screen during play. Back in the menus it restores how
