@@ -57,9 +57,13 @@ hard."
 - No pops: feet, knees and hands go through pop absorption (11-rig `absorb`): steady motion passes untouched, a sudden
   jump of a joint target is carried on and let out over ~0.2 s. Planted feet never slide from it.
 - Deaths and grabs: a monster's hold closes the gap to the body at a limited speed (no teleport of the victim into the
-  hands or onto the ground), holds and struggling kicks do not wind up hidden speed, ragdolls are drawn between their
-  90 Hz substeps (no short-long-short buzz at 60 fps), a body that dies already lying down is not levered up, and the
-  last motion of a dead body drains away by ~1.5 s.
+  hands or onto the ground) and never leads the part it holds by more than ~25 cm (a torn body separates, it does not
+  snap), holds pull by position only (a hold the bones resist cannot pump speed into the body), a body let go keeps only
+  a third of its speed, ragdolls are drawn between their 90 Hz substeps (no short-long-short buzz at 60 fps), a body
+  that dies in the monster's hands takes on the slump over 0.4 s, one that dies already lying down is not levered up,
+  and a dead body is at rest by ~1-1.3 s (test-settle restAt).
+- Hands: a held thing's grip twist follows the forearm but keeps its last twist when the forearm lines up with the grip
+  (a torch over a raised arm no longer spins the hand from frame to frame).
 - Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad right; on touch a torch button shown while you
   carry a torch: tap to step up, swipe up or down), lowers when looking down, forward-low when running (third person).
   First person: your own flame is kept past the edge of the screen (standing, walking, running, raised, looking up);

@@ -236,6 +236,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     REL = air ? PS.braceRel : PS.curlRel;
     tone = air ? .05 : (r.t < 1.2 ? .045 : .028) * (1 - .55 * dz) * (1 - .3 * hurt);
     if (grab) tone *= .35;
+    r.tl = tone;
   } else if (GT) {
     REL = PS.curlRel; tone = .03 * (1 - gw);
   } else if (dead) {
@@ -250,6 +251,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* once it is down on the ground what is left of the muscle lets go: a dead body pulled toward a pose
        while it lies there levers its hips and knees about (the 'breathing' corpse) */
     tone *= 1 - smooth(.25, .9, r.hit);
+    /* dying in someone's hands (or while down): the slump takes over from the slack body it was, it does
+       not snap the limbs into place */
+    if (r.tl != null && !r.lyD) tone = lerp(r.tl, tone, smooth(0, .4, r.dT));
   }
   /* held: kicking and pushing at the arms that hold them */
   if (AN && !e.kst) {
@@ -281,6 +285,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const d = mul(o0, 1 - exp(-6 * dt)), l = len(d);
       S0[q] = l > vmax ? madd(o0, d, -vmax / l) : sub(o0, d);
       ANS[q] = add(t, S0[q]);
+      /* and a hold never leads the part it holds by more than a hand's breadth: when the body cannot follow
+         (the bones resist, it is torn loose) the hold waits for it rather than snatching it across in a frame */
+      const gp = sub(ANS[q], p[q]), gl = len(gp), mx = .25 / k;
+      if (gl > mx) { const c = mul(gp, (gl - mx) / gl); S0[q] = sub(S0[q], c); ANS[q] = sub(ANS[q], c) }
     }
   } else if (r.anS) {
     /* let go: the body keeps only some of the speed the hands gave it (a shaken victim is dropped, not thrown) */
