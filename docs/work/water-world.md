@@ -49,3 +49,20 @@ Report the exact API and any render hooks.
   reflections (12 steps), low has none.
 - scripts/test-water.mjs: all 8 scenarios pass when run one per browser (`only=a` ... `only=h`); the full run in one
   browser can be killed for memory on a crowded machine.
+- Fix round 1 (after review):
+  - Building sites no longer bury rivers: riverClearSites (35-rivers) moves any site whose levelled pad would reach a river
+    valley to the nearest clear spot (road-verge sites slide along their road), or drops it; 0 of 36 maps have a buried
+    river or a footbridge over dry land (test-banks "rivers never buried"). Creeks keep 30 m from sites, never hairpin, and
+    stop where the land falls away faster than they can cut. Every river gets at least two fallen logs.
+  - Foam (33-water WSIM): only real breaking adds foam (splashes, steep wave fronts), it decays within seconds, so a ford
+    with people wading in it no longer turns into a white sheet. The froth pattern is clumps with bubble holes (no voronoi
+    cracks on low quality). Rapids gather white water on standing-wave crests. Rocks now reach the shader (uniform name
+    mismatch): pillows, wakes and eddy foam, scaled by current speed so slow water only wrinkles.
+  - Speeds: pools .3-.4 m/s at the centre, fords .6-.85 (riffle floor removed).
+  - Falls: streak columns that travel with the water, ragged wandering edges that tear into strands, rising mist billboards.
+  - Water audio (38c-water-audio): procedural loops (flow, rapids, pond lap) placed on waterFlowSources, one-shots for
+    splash, wade, swim, plunge, bubbles from WATER_EV, gasp on surfacing; built a piece per frame on first use.
+  - SSR finds thin trunks (crossing test with interpolated hit) so ponds at night reflect the treeline.
+  - shots-water settles the simulation before each shot; pond views stand on dry ground; test-water has real=1 (real
+    rivers: drift, ford crossing, rapid drag, deep pool, creature in current).
+  - Not verified on screen as much as wanted: the shared machine kills headless browsers for memory most runs.

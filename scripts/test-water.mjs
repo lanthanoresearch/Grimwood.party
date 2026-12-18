@@ -1,12 +1,14 @@
 // Bodies in water: numerical scenario tests (and, with shots=1, posed screenshots).
 // Uses a fake straight river (WB.fake) on flat ground near the start, so the numbers do not depend on the
-// match seed; with real=1 it also looks for real water of the right kind when waterInfo() exists.
-// Usage: node scripts/test-water.mjs [only=a,b,...] [shots=1] [out=.shots-water]
+// match seed. With real=1 the same scenarios also run in this match's real rivers (waterInfo, 36-water-data): the
+// test finds a spot of the right kind (slow shallow water, a ford, a rapid or chute, a deep pool, a medium current)
+// and runs there: ra, rb, rc, rd, rh. real=only skips the fake river.
+// Usage: node scripts/test-water.mjs [only=a,b,...,ra,rb,...] [real=1|only] [world=CODE] [shots=1] [out=.shots-water]
 import {boot} from './lib-gp.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const ONLY = arg('only', '').split(',').filter(Boolean), SHOTS = arg('shots', '') == '1';
+const ONLY = arg('only', '').split(',').filter(Boolean), SHOTS = arg('shots', '') == '1', REAL = arg('real', '0');
 /* the numbers only need the sim and the rigs (both run in logic()); without shots=1 nothing is ever drawn,
    which keeps this fast and light enough for software GL on a busy machine */
 async function bootLogic() {
@@ -27,7 +29,7 @@ const g = SHOTS ? await boot({out: arg('out', '.shots-water'), w: 480, h: 320}) 
 const E = g.E;
 let fails = 0;
 const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + '  ' + info); if (!ok) fails++ };
-const want = k => !ONLY.length || ONLY.includes(k);
+const want = k => (!ONLY.length || ONLY.includes(k)) && (k[0] == 'r' && k.length == 2 ? REAL != '0' : REAL != 'only');
 
 /* everyone else out of the way and still; my input comes from window.__I */
 /* the first-match "how to play" card pauses the game: close it */
@@ -114,6 +116,66 @@ if (want('h')) {  /* the creature in a medium current: it leans into it and stay
   const p = (await me('__m.wp')) || 0; console.log('  h', await E(`JSON.stringify([__m.state,__m.wL,__m.wd,__m.wsw,__m.pos])`));
   check('h creature in a medium current is not knocked down', !down, `pressure ${p.toFixed(2)}, state ${await me('__m.state')}`);
   if (SHOTS) { await g.camAt('add(__m.pos,[0,1.5,0])', '__m.yaw+2', 7, .5, -.2); await g.tick(1, .001); await g.shot('h-monster-current') }
+}
+
+/* ---------- the same in this match's real water ---------- */
+if (REAL != '0') {
+  await E('WB.fake=null;0');
+  if (arg('world', '')) await E(`loadWorld(${JSON.stringify(arg('world', ''))},{land:1});G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=null}});0`);
+  /* a spot in a river where cond(w) holds over a few metres around it (so the scenario stays in that kind of water) */
+  const spot = cond => E(`(()=>{const ok=(x,z)=>{const w=waterInfo(x,z);return w&&w.kind=='river'&&(${cond})(w)};
+    for(const R of RIVERS)for(let i=8;i<R.n-30;i++){if(rimDist(R.X[i],R.Z[i])>-40)continue;const nx=-R.TZ[i],nz=R.TX[i];
+     for(let u=-R.WR[i]+1;u<=R.WL[i]-1;u+=.5){const x=R.X[i]+nx*u,z=R.Z[i]+nz*u;if(!ok(x,z)||!ok(x+R.TX[i]*2,z+R.TZ[i]*2)||!ok(x-R.TX[i]*2,z-R.TZ[i]*2)||!ok(x+nx,z+nz)||!ok(x-nx,z-nz))continue;
+      const w=waterInfo(x,z);return JSON.stringify({x,z,i,ri:RIVERS.indexOf(R),u,d:+w.d.toFixed(2),spd:+w.spd.toFixed(2),vx:w.vx,vz:w.vz,turb:+w.turb.toFixed(2),t:(R.reaches.find(r=>r.s0<=i*RSTEP&&r.s1>i*RSTEP)||{}).t})}}return 'null'})()`).then(JSON.parse);
+  const placeAt = (x, z, yaw = 0) => E(`(()=>{const e=G.me;e.pos=[${x},0,${z}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
+  if (want('ra')) {
+    const s = await spot('w=>w.d>.55&&w.d<1.1&&w.spd<.35');
+    if (!s) check('ra real slow shallow water', false, 'no such water on this map');
+    else { await placeAt(s.x, s.z); await run(.5); const p0 = await me('G.me.pos'); await run(5); const p1 = await me('G.me.pos'); const d = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+      check('ra real slow water: drift < 0.3 m in 5 s', d < .3, `${JSON.stringify(s)} drift ${d.toFixed(3)} m, state ${await me('G.me.state')}`) }
+  }
+  if (want('rb')) {
+    /* a ford, crossed from the dry bank on one side to the dry bank on the other, at a run */
+    const f = await E(`(()=>{for(const R of RIVERS)for(const r of R.reaches){if(r.t!='ford')continue;const i=Math.round((r.s0+r.s1)/2/RSTEP),nx=-R.TZ[i],nz=R.TX[i];
+      return JSON.stringify({x:R.X[i]+nx*(R.WL[i]+2.5),z:R.Z[i]+nz*(R.WL[i]+2.5),yaw:Math.atan2(-nx,-nz),w:R.WL[i]+R.WR[i]+5,cx:R.X[i],cz:R.Z[i],nx,nz})}return 'null'})()`).then(JSON.parse);
+    if (!f) check('rb real ford', false, 'no ford on this map');
+    else {
+      /* the land run on the bank first (along the river) */
+      const by = Math.atan2(-f.nz, f.nx);
+      await placeAt(f.x, f.z, by); await run(1.5, {mz: 1, run: 1}); const a0 = await me('G.me.pos'); await run(1.5, {mz: 1, run: 1}); const a1 = await me('G.me.pos');
+      const land = Math.hypot(a1[0] - a0[0], a1[2] - a0[2]) / 1.5;
+      await placeAt(f.x, f.z, f.yaw); await run(.3);
+      const b0 = await me('G.me.pos'); let down = 0, t = 0, b1 = b0, maxd = 0;
+      for (; t < 15; t += .5) { await run(.5, {mz: 1, run: 1}); b1 = await me('G.me.pos'); if (await me('G.me.state') != 'ok') down = 1; maxd = Math.max(maxd, await me('(waterInfo(G.me.pos[0],G.me.pos[2])||{d:0}).d'));
+        if (((b1[0] - f.cx) * f.nx + (b1[2] - f.cz) * f.nz) < -(f.w - 2.5 - (f.w - 5) / 2) + -2) break }
+      const across = -((b1[0] - b0[0]) * f.nx + (b1[2] - b0[2]) * f.nz), v = across / (t + .5);
+      check('rb real ford: run straight across, no fall, > 50% of the land run', across > f.w - 3 && !down && v > .5 * land,
+        `width ${f.w.toFixed(1)} m, deepest ${maxd.toFixed(2)} m, across ${across.toFixed(1)} m in ${(t + .5).toFixed(1)} s: ${v.toFixed(2)} m/s vs land ${land.toFixed(2)} (${(v / land * 100).toFixed(0)}%), fell ${down}`);
+    }
+  }
+  if (want('rc')) {
+    const s = await spot('w=>w.spd>2.5&&w.d>.5&&w.d<1.4');
+    if (!s) check('rc real rapid', false, 'no rapid or chute on this map');
+    else { await placeAt(s.x, s.z); await run(.1); const p0 = await me('G.me.pos'); let fell = 0;
+      for (let i = 0; i < 6; i++) { await run(.5); if (await me('G.me.state') == 'down') fell = 1 }
+      const p1 = await me('G.me.pos'), d = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+      check('rc real rapid: an idle hunter is dragged > 4 m in 3 s and falls', d > 4 && fell, `${JSON.stringify(s)} carried ${d.toFixed(2)} m, fell ${fell}, state ${await me('G.me.state')}`) }
+  }
+  if (want('rd')) {
+    const s = await spot('w=>w.d>1.9&&w.spd<.6');
+    if (!s) check('rd real deep pool', false, 'no deep slow water on this map');
+    else { await placeAt(s.x, s.z); await run(1, {mz: .2}); const sw = await me('G.me.wsw'), e0 = await me('G.me.en'); await run(6, {mz: .2}); const e1 = await me('G.me.en');
+      check('rd real deep pool: swimming, stamina drains', sw == 1 && e1 < e0 - 8, `${JSON.stringify(s)} swim ${sw}, stamina ${e0.toFixed(0)} -> ${e1.toFixed(0)}`) }
+  }
+  if (want('rh')) {
+    const s = await spot('w=>w.spd>1.4&&w.spd<2.4&&w.d>.6&&w.d<1.3');
+    if (!s) check('rh real medium current', false, 'no medium current on this map');
+    else {
+      await E(`(()=>{const m=G.ents.find(e=>e.mon);window.__m=m;m.ai=null;m.pos=[${s.x},0,${s.z}];m.pos[1]=surf(m.pos[0],m.pos[2],99);m.vel=[0,0,0];m.state='ok';m.ground=true;m.rig=new Rig(true);return 0})()`);
+      let down = 0; for (let i = 0; i < 10; i++) { await run(.5); if (await me('__m.state') != 'ok') down = 1 }
+      check('rh real medium current: the creature stays up', !down, `${JSON.stringify(s)} state ${await me('__m.state')}`);
+    }
+  }
 }
 await E('WB.fake=null');
 console.log(fails ? `${fails} FAILED` : 'all water tests passed');
