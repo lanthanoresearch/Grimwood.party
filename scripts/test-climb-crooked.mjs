@@ -19,10 +19,15 @@ for (let ti = 0; ti < trees.length; ti++) {
   let fr = 0, sh = 0;
   for (const [up, rd, sec] of plan) {
     const n = Math.round(sec * 30);
-    for (let i = 0; i < n; i++) {
-      const m = await g.E(`IN.d.fwd=${up > 0 ? 1 : 0};IN.d.back=${up < 0 ? 1 : 0};IN.d.right=${rd > 0 ? 1 : 0};IN.d.left=${rd < 0 ? 1 : 0};T0+=1/30;logic(1/30);(()=>{const m=G.me;if(m.state!='tree')return {st:m.state};const W=m.rig.w,T=trunkOf(m.tree),s=p=>{const k=trunkNear(T,p);return +(k.d-k.r).toFixed(3)};return {st:m.state,a:+m.tax.toFixed(2),hL:s(W.haL),hR:s(W.haR),fL:s(W.baL),fR:s(W.baR),pel:s(W.pel),che:s(W.che)}})()`);
+    /* frames run in batches inside the page (one round trip per batch); 12 at a time when taking screenshots */
+    const B = SHOTS ? 12 : n;
+    let left = n, stop = false;
+    while (left > 0 && !stop) {
+     const k = Math.min(B, left); left -= k;
+     const ms = await g.E(`(()=>{const out=[];for(let i=0;i<${k};i++){IN.d.fwd=${up > 0 ? 1 : 0};IN.d.back=${up < 0 ? 1 : 0};IN.d.right=${rd > 0 ? 1 : 0};IN.d.left=${rd < 0 ? 1 : 0};T0+=1/30;logic(1/30);const m=G.me;if(m.state!='tree'){out.push({st:m.state});break}const W=m.rig.w,T=trunkOf(m.tree),s=p=>{const k=trunkNear(T,p);return +(k.d-k.r).toFixed(3)};out.push({st:m.state,a:+m.tax.toFixed(2),hL:s(W.haL),hR:s(W.haR),fL:s(W.baL),fR:s(W.baR),pel:s(W.pel),che:s(W.che)})}return out})()`);
+     for (const m of ms) {
       fr++;
-      if (m.st != 'tree') { console.log('left the tree at frame', fr, m.st); break }
+      if (m.st != 'tree') { console.log('left the tree at frame', fr, m.st); stop = true; break }
       /* holds must sit on the bark (a lifted limb may swing out a little), the hips a body's width off it */
       const bad = [];
       for (const k of ['hL', 'hR']) { worst.hand = Math.max(worst.hand, Math.abs(m[k] - .2)); if (m[k] < -.08 || m[k] > .6) bad.push(k + '=' + m[k]) }
@@ -33,7 +38,9 @@ for (let ti = 0; ti < trees.length; ti++) {
         await g.E(`(()=>{const m=G.me,c=add(m.pos,[0,1.4,0]);const y=window.__la+PI/2;CAMV.force=[[c[0]+sin(y)*10,c[1]+1.5,c[2]+cos(y)*10],norm([-sin(y),-.12,-cos(y)]),.62]})()`);
         await g.tick(1, .001); await g.shot(`t${ti}-sp${t.sp}-${String(sh++).padStart(2, '0')}`);
       }
+     }
     }
+    if (stop) break;
   }
   console.log('tree', ti, 'sp', t.sp, 'latched at', r[0], 'top', r[1], 'final', await g.E(`G.me.state+' a='+(G.me.tax||0).toFixed(2)`));
 }
