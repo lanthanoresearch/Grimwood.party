@@ -646,8 +646,11 @@ function buildScarfUp(B) {
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) {
     const a = lerp(a0, a1, i / NA), t = j / NY, y = lerp(yTop(a), yBot(a), t);
     /* the knit gathers into a few soft horizontal folds where it hangs and round the back; the tucked end lies over the start */
-    const fold = .0018 * sin(y * 260 + sin(a * 3) * 1.5) * (smooth(chin + .015, chin - .03, y) + .6 * smooth(1.2, 2.2, abs(a)));
-    const r = rAt(a, y) + fold + .0055 * smooth(PI - .05, PI + .25, a);
+    const fold = (.0038 * sin(y * 230 + sin(a * 3) * 1.8 + .8 * sin(a * 7)) + .0015 * sin(y * 520 + a * 5)) * (smooth(chin + .015, chin - .03, y) + .6 * smooth(1.2, 2.2, abs(a)));
+    /* (pulled up over the nose the knit falls in soft diagonal folds from the bridge toward the jaw, and sags into the hollows beside the nose under its top edge: cloth, not a tube) */
+    const sa = abs(a), drape = .0032 * max(0, sin(sa * 10 - (yTop(a) - y) * 55 + .6)) ** 2 * smooth(.12, .3, sa) * smooth(1.5, .9, sa) * smooth(chin - .01, chin + .02, y) * smooth(0, .012, yTop(a) - y);
+    const sag = -.003 * smooth(.15, .35, sa) * smooth(.95, .6, sa) * smooth(.018, 0, yTop(a) - y);
+    const r = rAt(a, y) + fold + drape + sag + .0055 * smooth(PI - .05, PI + .25, a);
     /* (a last check against the surface itself: the slope of the shoulders rises under the lower edge) */
     let q = cylPt(c, a, y, r); for (let it = 0; it < 4; it++) { const [dd, nn] = wg.outside(q, near); if (dd >= .005 || dd < -.05) break; q = madd(q, nn, .005 - dd) }
     rows.push({p: q, n: norm([sin(a), 0, cos(a)]), ao: .72 + .28 * smooth(0, .25, t) * smooth(1, .75, t), uv: [a * .11, (1 - t) * (yTop(a) - yBot(a)), 1, 0]});
@@ -657,6 +660,9 @@ function buildScarfUp(B) {
   const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .8),
     wearSkin(B, p, body, 5), smooth(chin - .01, yN + .04, p[1]) * .9);
   wearSlab(m, rows, NY + 1, NA + 1, .004, 7, skin);
+  /* the top edge turned over on itself: a soft roll of knit along it, so its edge has thickness */
+  const roll = []; for (let i = 0; i <= NA; i++) { const q = rows[i].p, nn = rows[i].n; roll.push(add(madd(q, nn, .0025), [0, -.002, 0])) }
+  wearTube(m, roll, .0034, 7, skin, {ns: 6, open: 1, uv: 1, uvL: (a1 - a0) * .11});
   return wearUpload(m);
 }
 
