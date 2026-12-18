@@ -26,7 +26,14 @@ async function bootLogic() {
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;logic(.05)`);
   return {E, close: async () => { await b.close(); if (errs.length) process.exitCode = 1 }};
 }
-const g = SHOTS ? await boot({out: arg('out', '.shots-water'), w: 480, h: 320}) : await bootLogic();
+/* node=1: the numbers in Node without a browser (lib-node-sim: the same sim, rigs and ragdolls), for a crowded machine */
+async function bootNode() {
+  const {nodeSim} = await import('./lib-node-sim.mjs');
+  const S = nodeSim({seed: arg('world', 'WTEST'), land: 1});
+  S.ev(`logic=dt=>__frame(dt,window.__I);0`);
+  return {E: async s => S.ev(s), close: async () => {}};
+}
+const g = SHOTS ? await boot({out: arg('out', '.shots-water'), w: 480, h: 320}) : arg('node', '') == '1' ? await bootNode() : await bootLogic();
 const E = g.E;
 let fails = 0;
 const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + '  ' + info); if (!ok) fails++ };
@@ -45,7 +52,7 @@ const site = JSON.parse(await E(`(()=>{let b=null;for(const[tm,sl]of[[.8,5],[.2,
 console.log('site', site);
 /* river(depth, speed, turb): flows along +x through the site, 16 m wide (z within +-8); the surface follows the ground so the depth is even */
 const river = (d, spd, turb = 0, W = 8) => E(`(()=>{const[cx,cz]=${JSON.stringify(site)};WB.fake=(x,z)=>{if(abs(z-cz)>${W}||abs(x-cx)>40)return null;const b=terrainH(x,z);return{L:b+${d},b,d:${d},vx:${spd},vz:0,spd:${spd},turb:${turb},kind:'river'}};return 0})()`);
-const place = (dx, dz, yaw = 0) => E(`(()=>{const e=G.me,[cx,cz]=${JSON.stringify(site)};e.pos=[cx+${dx},0,cz+${dz}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wdu','wbob','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast','lie','gp','go','gy','gf','gtr','gmk','gwait','gtry','gmash','getup','daze','stag','fallK','anim','how','deadAt'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
+const place = (dx, dz, yaw = 0) => E(`(()=>{/* a fresh body (a death in the scenario before leaves wounds, gore and dropped things) */const o=G.me,ix=G.ents.indexOf(o);if(o.state=='dead'||o.gore){const n=mkHunter({id:o.id,own:o.own,name:o.name,ap:o.ap});refreshHold(n);G.ents[ix]=n;G.me=n}const e=G.me,[cx,cz]=${JSON.stringify(site)};e.pos=[cx+${dx},0,cz+${dz}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wdu','wbob','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast','lie','gp','go','gy','gf','gtr','gmk','gwait','gtry','gmash','getup','daze','stag','fallK','anim','how','deadAt'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
 const run = (sec, I = {}) => E(`window.__I=Object.assign({mx:0,mz:0,run:0,stance:0},${JSON.stringify(I)});for(let i=0;i<${Math.round(sec * 30)};i++){T0+=1/30;logic(1/30)}0`);
 const me = k => E(`JSON.stringify(${k})`).then(JSON.parse);
 
