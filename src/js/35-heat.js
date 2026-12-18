@@ -16,19 +16,19 @@
 function heatGLSL() {
   return `
 vec3 thermal(float t){t=clamp(t,0.,1.);
- vec3 c=mix(vec3(.0,.0,.012),vec3(.03,.02,.20),smoothstep(.0,.16,t));
+ vec3 c=mix(vec3(.0,.0,.008),vec3(.035,.04,.11),smoothstep(.0,.16,t));/* cold: near black, a little cool, never a blue filter */
  c=mix(c,vec3(.30,.03,.46),smoothstep(.14,.34,t));c=mix(c,vec3(.78,.07,.22),smoothstep(.32,.52,t));
  c=mix(c,vec3(.98,.40,.03),smoothstep(.5,.68,t));c=mix(c,vec3(1.,.80,.16),smoothstep(.66,.84,t));return mix(c,vec3(1.,1.,.94),smoothstep(.82,1.,t));}
 vec3 heatView(vec3 c,vec2 u){
  /* cold things: only their shape, low in the palette, so the forest stays readable but never competes with heat */
- float l=dot(c,vec3(.3,.5,.2)),w=clamp(pow(log(1.+l*900.)/7.4,1.25),0.,1.2);float cold=.035+.19*w;
+ float l=dot(c,vec3(.3,.5,.2)),w=clamp(pow(log(1.+l*900.)/7.4,1.25),0.,1.2);float cold=.02+.125*w;
  vec2 px=1./vec2(textureSize(uM,0));
  /* the heat buffer is half resolution: a small tent filter keeps silhouettes soft instead of stair-stepped */
  float h=(2.*texture(uM,u).r+texture(uM,u+px*vec2(.9,.9)).r+texture(uM,u+px*vec2(-.9,.9)).r+texture(uM,u+px*vec2(.9,-.9)).r+texture(uM,u+px*vec2(-.9,-.9)).r)/6.;
  float b=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));b+=texture(uM,u+d*px*2.5).r+.55*texture(uM,u+d*px*6.).r+.3*texture(uM,u+d*px*12.).r;}b/=14.8;
  h=max(h,smoothstep(2.5,9.,l)*.9);/* anything burning that slipped past the heat buffer */
  float T=max(cold,h)+b*.32*(1.-h);
- float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.)*97.,vec2(12.9898,78.233)))*43758.5)-.5;T+=g*.035+.012*sin(gl_FragCoord.y*3.1416)-.006;
+ float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.)*97.,vec2(12.9898,78.233)))*43758.5)-.5;T+=g*.022+.004*sin(gl_FragCoord.y*3.1416);/* a little grain, the faintest scanlines */
  return thermal(T)*1.3;}`;
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
@@ -90,7 +90,8 @@ function heatSprites(S, push) {
   for (const l of S.heat || []) {
     const I = l.c[0] + l.c[1] + l.c[2];
     if (l.d) { glow(l.p, .16, .55); continue }               /* a flashlight's bulb */
-    const big = I > 45, s = big ? .85 : .3, h = clamp(I / 22, .55, 1);
+    /* far away a fire keeps a few pixels of white-hot core: its glow grows with distance */
+    const big = I > 45, s = (big ? .85 : .3) * max(1, dist(l.p, cam) / 22), h = clamp(I / 22, .55, 1);
     glow(l.p, s, h); glow(l.p, s * 3.2, h * .22);
   }
   for (const b of G.blood) {/* blood is body-warm when it is spilt and cools */
@@ -98,6 +99,14 @@ function heatSprites(S, push) {
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
   }
   for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
+  /* living bodies far off: a halo round the chest that keeps a few pixels on screen however far they are, so where
+     people are reads at a glance (close up the bodies themselves are drawn, see heatPass) */
+  for (const e of G.ents) {
+    if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
+    const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
+    const hv = heatVec(e), k = smooth(16, 30, d);
+    glow(c, min(3.2, .55 * d / 16), .5 * k * hv[3] * (hv[0] + hv[1]) * .5);
+  }
 }
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
 function heatPass(S, R, VP, hsO, hsN) {
@@ -111,7 +120,9 @@ function heatPass(S, R, VP, hsO, hsN) {
   gl.blendEquation(gl.MAX);
   const P = PR.chH; gl.useProgram(P.p); setU(P, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam});
   for (const e of S.ents) {
-    if (e === CAMV.hide || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
+    /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
+       you are looking for (it still shows, dim, as a cold shape like the trees) */
+    if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
     setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);

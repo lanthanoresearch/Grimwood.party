@@ -49,8 +49,10 @@ function trunkOf(t) {
   /* as high as the trunk is thick enough to hold the creature (and never past a snapped top or into the crown) */
   let top = min(a[n - 1] - .45, t.H * .84);
   for (let i = 1; i < n; i++) if (a[i] > 2.5 && r[i] < .085) { top = min(top, lerp(a[i - 1], a[i], clamp((r[i - 1] - .085) / max(1e-4, r[i - 1] - r[i])))); break }
-  T = {p, r, a, u, top: max(1, top), key};
-  if (TRUNKC.size > 400) TRUNKC.clear();
+  /* how far from its foot the trunk reaches sideways (with the bark): a quick reject for rays and thrown things */
+  let reach = 0; for (let i = 0; i < n; i++) reach = max(reach, hypot(p[i][0] - t.x, p[i][2] - t.z) + r[i]);
+  T = {p, r, a, u, top: max(1, top), key, reach};
+  if (TRUNKC.size > 3000) TRUNKC.clear();
   TRUNKC.set(key, T); return T;
 }
 function trunkAt(T, a) {
@@ -69,6 +71,48 @@ function trunkNear(T, q) {
 }
 /* the axial distance where the trunk's centre is at world height y */
 function trunkAtY(T, y) { for (let i = 0; i < T.p.length - 1; i++) if (T.p[i + 1][1] >= y) return lerp(T.a[i], T.a[i + 1], clamp((y - T.p[i][1]) / max(1e-4, T.p[i + 1][1] - T.p[i][1]))); return T.a[T.a.length - 1] }
+/* the trunk of tree t at the height of point p, for things that fly into it (bodyStep, the aim dot's arc):
+   {c, r} of the real trunk there, or null when p is clear of it (above the trunk, below the ground, too far) */
+function trunkSlice(t, p, rad) {
+  if (p[1] < t.y - .6 || p[1] > t.y + t.H * .85) return null;
+  const dx = p[0] - t.x, dz = p[2] - t.z, d2 = dx * dx + dz * dz;
+  /* no trunk leans further than this from its foot (checked against every species: see trunkOf reach) */
+  if (d2 > (t.r * 2.2 + max(0, p[1] - t.y) * .5 + .6 + rad) ** 2) return null;
+  const T = trunkOf(t); if (d2 > (T.reach + rad) ** 2 || p[1] > T.p[T.p.length - 1][1]) return null;
+  return trunkAt(T, trunkAtY(T, p[1]));
+}
+/* where a ray o + d t (d unit) first enters a capsule A-B of radius r (t > 0), or null. The body of the capsule is
+   solved exactly, then the round ends. A ray that starts inside it is not counted. */
+function rayCapsule(o, d, A, B, r) {
+  const ba = sub(B, A), oa = sub(o, A), baba = dot(ba, ba), bard = dot(ba, d), baoa = dot(ba, oa), rdoa = dot(d, oa), oaoa = dot(oa, oa);
+  const a = baba - bard * bard, b = baba * rdoa - baoa * bard, c = baba * oaoa - baoa * baoa - r * r * baba, h = b * b - a * c;
+  if (h < 0) return null;
+  if (a > 1e-9) { const t = (-b - sqrt(h)) / a, y = baoa + t * bard; if (y > 0 && y < baba) return t > 0 ? t : null }
+  let best = null;
+  for (const q of [oa, sub(o, B)]) { const bb = dot(d, q), cc = dot(q, q) - r * r, hh = bb * bb - cc; if (cc > 0 && hh > 0) { const t = -bb - sqrt(hh); if (t > 0 && (best == null || t < best)) best = t } }
+  return best;
+}
+/* distance along a ray (d unit) to the first trunk as it really is (leaning, curving, tapering), or null within maxT.
+   Exact: every piece of every nearby trunk's centreline is tested as a capsule, so no trunk is ever skipped. */
+function rayTrunks(o, d, maxT) {
+  let best = null; const seen = new Set(), hl = hypot(d[0], d[2]), n = max(1, ceil(maxT * hl / (TS * .9)));/* every tile within one of the ray is visited */
+  for (let i = 0; i <= n; i++) {
+    const s = maxT * i / n; if (best != null && s > best + TS * 2) break;
+    treesNear(o[0] + d[0] * s, o[2] + d[2] * s, q => {
+      if (seen.has(q)) return; seen.add(q);
+      /* sideways distance from the tree's foot to the ray, against how far the trunk could possibly reach */
+      const fx = q.x - o[0], fz = q.z - o[2], u = hl > 1e-6 ? clamp((fx * d[0] + fz * d[2]) / (hl * hl), 0, maxT) : 0;
+      const e2 = (fx - d[0] * u) ** 2 + (fz - d[2] * u) ** 2;
+      if (e2 > (q.r * 2.2 + q.H * .5 + .6) ** 2) return;
+      const T = trunkOf(q); if (e2 > T.reach * T.reach) return;
+      for (let k = 0; k < T.p.length - 1; k++) {
+        const t = rayCapsule(o, d, T.p[k], T.p[k + 1], (T.r[k] + T.r[k + 1]) * .5);
+        if (t != null && t < (best ?? maxT)) best = t;
+      }
+    });
+  }
+  return best;
+}
 /* out of the bark toward compass direction ta, square to the trunk's own axis */
 const climbN = (ax, ta) => { const h = [sin(ta), 0, cos(ta)]; return norm(sub(h, mul(ax, dot(h, ax)))) };
 /* what latch() keeps of a tree: enough for every client to rebuild the trunk */

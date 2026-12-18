@@ -2,8 +2,11 @@
    Numbers (also in docs/work/monster-play.md):
    - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
      looks (cos .62, about 52 degrees either side); anyone within 1.2 m always counts. Best = smallest angle, then nearest.
-   - Lunge: a swing at a locked target carries the creature to it at up to MA.lunge (10 m/s) during the wind-up (.36 s),
-     so a blow started 4-5 m away still lands. With nobody locked it is the old short step.
+   - Lunge: a swing at a locked target carries the creature toward it at up to MA.lunge (10 m/s) during the wind-up
+     (.36 s), so a blow started 4-5 m away at someone standing still lands. The lunge sets off where the target stood and
+     can turn only MA.steer (1.6 rad/s) after it, and the claws reach MA.reach (2.5 m, centre to centre) when the blow
+     falls (a rake out to +.6 m, then air). So a hunter who breaks sideways or sprints away in time can get clear: that
+     is the dodge. With nobody locked it is the old short step.
    - Magnetism: the aim ray (camera) is pulled toward the target's chest: fully inside MA.mag1 (.15 rad, 9 deg),
      fading to nothing at MA.mag0 (.5 rad, 29 deg). Sloppy aim still lands, wild aim does not.
    - Leap homing: in a leap its horizontal path turns toward a hunter ahead (within MA.homeCone, cos .82 = 35 deg, and
@@ -14,7 +17,7 @@
    Items: the creature uses nothing as a tool. It cannot light or carry a light (a burning torch it picks up is crushed out),
    fire a gun, use a flashlight, goggles or a tourniquet. Whatever it holds it can only THROW (Aim button / right mouse /
    aim trigger) or BASH with as a club (Use / left mouse). */
-const MA = {range: 5.2, cone: .62, lunge: 10, mag0: .5, mag1: .15, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
+const MA = {reach: 2.5, steer: 1.6, range: 5.2, cone: .62, lunge: 10, mag0: .5, mag1: .15, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
 
 /* the hunter its next blow is meant for, or null */
 function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
@@ -44,7 +47,7 @@ function monMagnet(o, d, H) {
 function monSwing(m) {
   const H = monTarget(m); m.side = -(m.side || 1);
   m.anim = {n: 'claw', t: 0, len: 1.0, v: !m.ground || H ? 0 : m.side > 0 ? 1 : 2, tg: H ? H.id : null}; m.cd = 1.25;
-  if (H) m.yaw = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]);
+  if (H) m.anim.hd = m.yaw = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]);
   else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.6)); m.yaw = m.look }
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
@@ -52,12 +55,16 @@ function monSwing(m) {
 function monLunge(m, dt) {
   const a = m.anim; if (!a || (a.n != 'claw' && a.n != 'bash') || a.hit || a.tg == null || !m.ground) return null;
   const H = monLocked(m, MA.range + 2.5); if (!H) return null;
-  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), reach = a.n == 'bash' ? 2.1 : 1.6;
-  m.yaw = dampA(m.yaw, atan2(v[0], v[2]), 16, dt);
-  if (r <= reach) return [0, 0, 0];
-  const left = max(.08, (a.n == 'bash' ? .3 : .36) - a.t), sp = min(MA.lunge, (r - reach) / left);
-  m.vel[0] = v[0] / r * sp; m.vel[2] = v[2] / r * sp; m.wv = [m.vel[0], m.vel[2]];
-  return [v[0] / r, v[2] / r, sp];
+  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), reach = a.n == 'bash' ? 2.1 : 1.6, want = atan2(v[0], v[2]);
+  /* the lunge is committed: it set off where they stood and turns after them only so fast (a sidestep can beat it) */
+  if (a.hd == null) a.hd = want;
+  a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt));
+  m.yaw = dampA(m.yaw, a.hd, 16, dt);
+  const hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
+  if (ahead <= reach) return [0, 0, 0];
+  const left = max(.08, (a.n == 'bash' ? .3 : .36) - a.t), sp = min(MA.lunge, (ahead - reach) / left);
+  m.vel[0] = hx * sp; m.vel[2] = hz * sp; m.wv = [m.vel[0], m.vel[2]];
+  return [hx, hz, sp];
 }
 /* in a leap: bend the path toward someone ahead */
 function monHome(m, dt) {
@@ -66,6 +73,11 @@ function monHome(m, dt) {
   const H = monTarget(m, MA.homeR, MA.homeCone, atan2(v[0], v[2])); if (!H) return;
   const want = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), cur = atan2(v[0], v[2]), d = clamp(wrapA(want - cur), -MA.homeRate * dt, MA.homeRate * dt);
   m.vel[0] = sin(cur + d) * s; m.vel[2] = cos(cur + d) * s;
+}
+/* can a blow falling now reach H? 2 = yes, 1 = only a rake with the claw tips, 0 = air. Centre to centre, flat */
+function monReach(m, H, full) {
+  const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]);
+  return r <= full ? 2 : r <= full + .6 ? 1 : 0;
 }
 /* how fast the kill plays */
 function monKillSpeed(m, H) {
@@ -84,7 +96,7 @@ function monBash(m) {
 }
 function bashHit(m) {
   const it = m.tool; if (!it) return;
-  const k = it.k, H = monLocked(m, 3.4) || monTarget(m, 3.1, .35, m.yaw), f = dirOf(m.yaw);
+  const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw);
   if (!H) { emit('snd', {n: 'whoosh', p: m.pos}); return }
   H.lastMon = m.id; H.fallK = add(mul(f, 2.2), [0, .3, 0]);
   emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: H.pos});

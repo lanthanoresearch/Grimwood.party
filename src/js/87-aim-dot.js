@@ -26,27 +26,23 @@ function aimNowDir(e) {
   const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
   return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
 }
-/* is p inside something solid: the ground, a prop, or a trunk as it really is (leaning, curving, tapering) */
-function solidAt(p) {
-  if (p[1] < terrainH(p[0], p[2]) || propHit(p, 0)) return true;
-  let h = false;
-  treesNear(p[0], p[2], q => {
-    if (h || q.sp == null || p[1] > q.y + q.H * .85) return;
-    /* cheap reject: no trunk leans further than this from its foot */
-    if (hypot(p[0] - q.x, p[2] - q.z) > q.r * 2 + max(0, p[1] - q.y) * .45 + .6) return;
-    const T = trunkOf(q), k = trunkNear(T, p); if (k.d < k.r && k.a < T.a[T.a.length - 1]) h = true;
-  });
-  return h;
-}
-/* distance along a ray to the first solid thing (refined to a few cm), or null. Shots use it too (40-sim fire), so
-   the dot and the bullet stop at the same trunk */
+/* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
+   the ground and props are stepped and refined to a few cm. Shots use it too (40-sim fire), so the dot and the bullet
+   stop at the same trunk */
+const groundAt = p => p[1] < terrainH(p[0], p[2]) || propHit(p, 0);
 function solidRay(o, d, maxT) {
+  const tr = rayTrunks(o, d, maxT); if (tr != null) maxT = tr;
+  /* steps: fine near props (a cell with none has none within 1.2 m of it), longer high above open ground */
+  const hl = max(.05, hypot(d[0], d[2]));
   let prev = 0;
-  for (let t = .4; t < maxT; t = min(maxT, t + (t < 12 ? .22 : t < 30 ? .4 : .8))) {
-    if (solidAt(madd(o, d, t))) { let a = prev, b = t; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (solidAt(madd(o, d, m))) b = m; else a = m } return b }
+  for (let t = .4; ; ) {
+    const p = madd(o, d, t), above = p[1] - terrainH(p[0], p[2]);
+    if (above < 0 || propHit(p, 0)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
+    if (t >= maxT) break;
     prev = t;
+    t = min(maxT, t + (propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
   }
-  return null;
+  return tr;
 }
 /* first solid thing along a ray: terrain, rocks/props, trunks, people. {p, t, who} */
 function aimRay(o, d, maxT, skip, wide = .35) {
@@ -68,7 +64,8 @@ function aimArc(p0, v0, rad, by, hitsMon) {
     for (let k = 0; k < 3; k++) v[k] *= drag; v[1] -= 10.5 * h;
     const q = [p[0] + v[0] * h, p[1] + v[1] * h, p[2] + v[2] * h];
     if (q[1] < surf(q[0], q[2], q[1] + .25) + rad) { q[1] = surf(q[0], q[2], q[1] + .25) + rad * .5; return {p: q, who: null} }
-    let tr = false; treesNear(q[0], q[2], t => { if (!tr && hypot(q[0] - t.x, q[2] - t.z) < t.r + rad && q[1] < t.y + t.H) tr = true }); if (tr) return {p: q, who: null};
+    /* trunks as they really are, the same test the flying item uses (bodyStep) */
+    let tr = false; treesNear(q[0], q[2], t => { if (tr) return; const k = trunkSlice(t, q, rad); if (k && hypot(q[0] - k.c[0], q[2] - k.c[2]) < k.r + rad) tr = true }); if (tr) return {p: q, who: null};
     /* walls, fences and buildings stop it the way they stop the item (bodyStep) */
     if (structAt(q[0], q[2])) { const c = [...q]; collide(c, rad); if (c[0] != q[0] || c[2] != q[2]) return {p: q, who: null} }
     for (const e of G.ents) {
