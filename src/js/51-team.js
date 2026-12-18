@@ -37,7 +37,8 @@ function pickLead(c) {
   const M = c.m.map(ent).filter(ok).sort((a, b) => (b.ai.brave + (b.ai.cur ?? .5)) - (a.ai.brave + (a.ai.cur ?? .5)));
   c.lead = M.length ? M[0].id : c.m[0];
 }
-function wantCrews(n) { return n <= 2 ? 1 : n <= 4 ? (r01() < .45 ? 2 : 1) : n <= 6 ? 2 : n <= 8 ? (r01() < .6 ? 2 : 3) : 3 }
+/* how many groups the AI wants now (asked again every few minutes, so groups split and merge over the night) */
+function wantCrews(n) { const r = r01(); return n <= 2 ? 1 : n <= 4 ? (r < .45 ? 2 : 1) : n <= 6 ? (r < .75 ? 2 : r < .9 ? 1 : 3) : n <= 8 ? (r < .55 ? 2 : 3) : (r < .3 ? 2 : 3) }
 /* the crew's average of a trait */
 const crewT = (c, k) => { const M = c.m.map(ent).filter(Boolean); return M.length ? M.reduce((s, h) => s + (h.ai[k] ?? .5), 0) / M.length : .5 };
 
@@ -45,6 +46,8 @@ const crewT = (c, k) => { const M = c.m.map(ent).filter(Boolean); return M.lengt
    the cautious and the scared like a lit place */
 function pickGoal(c, L, avoid) {
   const cur = crewT(c, 'cur'), care = crewT(c, 'care'), fear = crewT(c, 'fear'), others = CREW.L.filter(o => o !== c);
+  /* someone's torch is burning out with no flame near: a lit place */
+  const needFire = c.m.some(id => { const h = ent(id); return h && h.ai.fireW > G.t - 30 });
   let best = null, bs = -1e9;
   for (const r of REGL) {
     if (!r.S) continue;
@@ -53,7 +56,7 @@ function pickGoal(c, L, avoid) {
     let s = -d / (110 + 170 * cur) + r01() * .8;
     if (c.vis.has(r)) s -= 2.4;
     const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);
-    if (lit) s += care * .6 + fear * 1.2;
+    if (lit) s += care * .6 + fear * 1.2 + (needFire && r.t == 'camp' ? 2.5 : 0);
     if (HOUSE[r.t] || r.t == 'wreck') s += cur * .5;
     for (const o of others) {
       if (o.g && hypot(o.g.p[0] - r.x, o.g.p[2] - r.z) < 90) s -= 1.3;
@@ -66,7 +69,7 @@ function pickGoal(c, L, avoid) {
   if (best) {
     c.vis.add(best);
     const lit = best.t == 'lamp' || best.t == 'camp' && campLit(best);
-    k = lit && (care + fear > .85 || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
+    k = lit && (care + fear > .85 || needFire || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
     const B = HOUSE[best.t];
     const [x, z] = best.t == 'camp' ? toW(best, 2.9, 2.6) : best.t == 'lamp' ? toW(best, 1.3, .9) : B ? toW(best, 0, B.l + 3) : toW(best, 0, 3.5);
     p = [x, surf(x, z, best.h + 2), z];
@@ -79,7 +82,7 @@ function pickGoal(c, L, avoid) {
   }
   const d = dist2(p, L.pos);
   return {k, p, r: best, at: null, until: G.t + 50 + d * 1.1,
-    dw: k == 'hold' ? 35 + 45 * care + r01() * 20 : k == 'search' ? 25 + 20 * cur + r01() * 10 : 5 + r01() * 8};
+    dw: k == 'hold' ? 25 + 35 * care + r01() * 15 : k == 'search' ? 25 + 20 * cur + r01() * 10 : 5 + r01() * 8};
 }
 
 function crewTick() {
@@ -104,9 +107,11 @@ function crewTick() {
     const L = ent(c.lead); if (!L) continue;
     /* someone down, crawling or bleeding nearby, with nobody at their side: go to them */
     if (!danger(c) && (!c.g || c.g.k != 'check')) {
-      const hurt = H.filter(h => (h.state == 'down' || h.state == 'crawl' || bleeding(h)) && dist2(h.pos, L.pos) < 65 && !H.some(o => o !== h && legs(o) == 2 && dist2(o.pos, h.pos) < 3.5))
+      /* (someone already checked on is left for a while: crawling or bleeding with nothing to bind it, they stay like that) */
+      c.chk = c.chk || {};
+      const hurt = H.filter(h => (h.state == 'down' || h.state == 'crawl' || bleeding(h)) && !(c.chk[h.id] > G.t && h.state != 'down') && dist2(h.pos, L.pos) < 65 && !H.some(o => o !== h && legs(o) == 2 && dist2(o.pos, h.pos) < 3.5))
         .sort((a, b) => dist2(a.pos, L.pos) - dist2(b.pos, L.pos))[0];
-      if (hurt) c.g = {k: 'check', id: hurt.id, p: [...hurt.pos], at: null, until: G.t + 45, dw: 14};
+      if (hurt) { c.g = {k: 'check', id: hurt.id, p: [...hurt.pos], at: null, until: G.t + 45, dw: 14}; c.chk[hurt.id] = G.t + 100 }
     }
     /* frightened and few: find the others */
     if ((!c.g || c.g.k != 'meet') && c.m.length <= 2 && CREW.L.length > 1 && (crewT(c, 'fear') > .42 || danger(c))) {
@@ -118,7 +123,7 @@ function crewTick() {
       const o = CREW.L.find(x => x.id === g.cid), OL = o && ent(o.lead);
       if (!OL) c.g = null; else { g.p = [...OL.pos]; if (dist2(OL.pos, L.pos) < 12) { mergeCrew(o, c); continue } }
     }
-    if (!c.g || G.t > c.g.until || c.g.at != null && G.t > c.g.at + c.g.dw) c.g = pickGoal(c, L);
+    if (!c.g || G.t > c.g.until || c.g.at != null && G.t > c.g.at + c.g.dw) { c.g = pickGoal(c, L); crewSay(c, L) }
     if (c.g.at == null && dist2(c.g.p, L.pos) < (c.g.k == 'hold' ? 4 : 7)) c.g.at = G.t;
   }
   /* split the biggest crew when there are fewer crews than this game wants */
@@ -171,6 +176,19 @@ function splitCrew(c) {
   n.g = pickGoal(n, ent(n.lead), c.g && c.g.p);
   n.born = c.born = G.t;
   teamSay(ent(n.lead), 0, 'split');
+}
+
+/* is p inside the walls of a building, a wreck or a camp? */
+function inFoot(p) {
+  const r = structNear(p[0], p[2], 14), F = r && footOf(r); if (!F) return false;
+  const [u, w] = toLoc(r, p[0], p[2]); return abs(u - F[0]) < F[2] + .35 && abs(w - F[1]) < F[3] + .35;
+}
+/* the leader says where they are going next (heard only near the player: teamFx) */
+function crewSay(c, L) {
+  if (!(G.t > (c.say || 0)) || !c.g || c.m.length < 2) return;
+  c.say = G.t + 40 + r01() * 50;
+  const k = c.g.k == 'search' ? 'search' : c.g.k == 'hold' ? 'hold' : 'scout';
+  emit('team', {id: L.id, to: 0, k, n: floor(r01() * 4), r: c.g.r ? c.g.r.t : ''});
 }
 
 /* ---------- following a player ---------- */
@@ -230,6 +248,7 @@ function followMove(e, A, I, P, face, scan, dt) {
   if (!A.an || dist2(A.an, P.pos) > 2.6) { A.an = [...P.pos]; A.sw = (A.off % 2 < 1 ? 1 : -1) * (.55 + .35 * sin(A.off + floor(G.t / 23))) }
   const bk = (A.hd ?? P.yaw) + PI + (A.sw || .6);
   let T = [A.an[0] + sin(bk) * R + P.vel[0] * .4, P.pos[1], A.an[2] + cos(bk) * R + P.vel[2] * .4];
+  if (inFoot(T) && !inFoot(P.pos)) T = madd(P.pos, norm([e.pos[0] - P.pos[0], 0, e.pos[2] - P.pos[2]]), 3);
   /* in front of them, or in their way: step aside */
   const f = dirOf(P.look), v = sub(e.pos, P.pos), ahead = d > .1 ? (v[0] * f[0] + v[2] * f[2]) / d : 0;
   if (d < 3 && ahead > .4 || d < 1.6) { const s = (v[0] * f[2] - v[2] * f[0]) > 0 ? 1 : -1; T = [P.pos[0] + f[2] * s * 3.2 - f[0] * 1.2, P.pos[1], P.pos[2] - f[0] * s * 3.2 - f[2] * 1.2] }
@@ -255,6 +274,7 @@ function crewMove(e, A, I, face, scan, dt) {
     if (!there || g.k == 'meet' || g.k == 'check') {
       const stop = g.k == 'check' ? 2.2 : g.k == 'hold' ? 1.5 : 4;
       if (dist2(g.p, e.pos) > stop) {
+        A.why = 'lead';
         go(e, I, g.p, g.run || g.k == 'check' && dist2(g.p, e.pos) > 10 && e.en > 20 ? 1 : 0, stop);
         /* the way there is blocked: somewhere else */
         if (A.nogo > G.t - .1 && g.k != 'check' && g.k != 'meet') c.g = pickGoal(c, e);
@@ -266,15 +286,18 @@ function crewMove(e, A, I, face, scan, dt) {
   }
   /* a member: with the leader on the way there, around the place once there */
   const dl = dist2(L.pos, e.pos);
-  if (dl > 45) { go(e, I, L.pos, e.en > 20, 4); scan(); return }
+  if (dl > 45) { A.why = 'group'; go(e, I, L.pos, e.en > 20, 4); scan(); return }
   if (there && g.k != 'meet' && g.k != 'check') return dwell(e, A, I, c, g, face, scan);
   const R = 2.2 + 1.9 * (1 - A.loyal) + (L.state != 'ok' ? 1 : 0), lv = hypot(L.vel[0], L.vel[2]);
   /* the spot only changes when the leader has walked somewhere; turning round on the spot moves nobody */
   if (lv > .9) A.hd = dampA(A.hd ?? L.yaw, atan2(L.vel[0], L.vel[2]), 1.6, dt);
   if (!A.an || dist2(A.an, L.pos) > 2.6 || A.al != L.id) { A.an = [...L.pos]; A.al = L.id; A.sw = sin(A.off + floor(G.t / 23) * .7) * 1.15 }
   const bk = (A.hd ?? L.yaw) + PI + (A.sw || 0);
-  const T = [A.an[0] + sin(bk) * R + L.vel[0] * .5, L.pos[1], A.an[2] + cos(bk) * R + L.vel[2] * .5], q = dist2(T, e.pos);
-  if (q > 1.5 || A.mvg && q > .6) { A.mvg = 1; go(e, I, T, q > 7 && (e.en > 35 || A.r2) && (A.r2 = e.en > 8), .5) }
+  let T = [A.an[0] + sin(bk) * R + L.vel[0] * .5, L.pos[1], A.an[2] + cos(bk) * R + L.vel[2] * .5];
+  /* a spot inside a wall (the leader is by a building): just keep close to the leader */
+  if (inFoot(T) && !inFoot(L.pos)) T = madd(L.pos, norm([e.pos[0] - L.pos[0], 0, e.pos[2] - L.pos[2]]), 1.8);
+  const q = dist2(T, e.pos);
+  if (q > 1.5 || A.mvg && q > .6) { A.mvg = 1; A.why = 'group'; go(e, I, T, q > 7 && (e.en > 35 || A.r2) && (A.r2 = e.en > 8), .5) }
   else { A.mvg = 0; A.why = 'buddy' }
   scan();
 }
@@ -293,7 +316,9 @@ function dwell(e, A, I, c, g, face, scan) {
     A.why = 'search'; go(e, I, A.sx, 0, 1.2); scan(); return;
   }
   /* a spot on a ring round the place, facing out; the cautious sit when there is a seat */
-  const n = c.m.length, k = c.m.indexOf(e.id), a = (k / max(1, n)) * TAU + c.id, R = g.k == 'hold' ? 2.6 + (k % 2) * 1.4 : 3 + (k % 3);
+  /* (each takes a spot round the place and moves to another now and then: people do not stand like posts) */
+  if (!(A.rs > G.t) || A.rsg !== g) { A.rs = G.t + 18 + r01() * 20; A.rsg = g; A.ro = (r01() - .5) * 1.6 }
+  const n = c.m.length, k = c.m.indexOf(e.id), a = (k / max(1, n)) * TAU + c.id + A.ro, R = g.k == 'hold' ? 2.6 + (k % 2) * 1.4 : 3 + (k % 3);
   const T = [ctr[0] + sin(a) * R, ctr[1], ctr[2] + cos(a) * R];
   if (e.seat) { A.why = 'seat'; scan(); return }
   if (g.k == 'hold' && A.care > .45 && (A.sb ??= r01() < .6) && A.fear < .35) {
@@ -312,12 +337,14 @@ function dwell(e, A, I, c, g, face, scan) {
 function teamFor(e) {
   if (!e || e.mon || e.ai || e.state != 'ok') return null;
   const f = dirOf(e.look);
-  let b = null, bd = 3.6;
+  let b = null, bd = 6.5;
   for (const h of hunters()) {
     if (h === e || !isAIh(h) || !alive(h) || h.kst || h.state != 'ok' && h.state != 'crawl') continue;
-    const v = sub(h.pos, e.pos), d = hypot(v[0], v[2]);
-    if (d > bd || abs(v[1]) > 1.8 || (d > .7 && (v[0] * f[0] + v[2] * f[2]) / d < .5)) continue;
-    b = h; bd = d;
+    /* talking distance; your own follower keeps a few metres back, so a little further for them */
+    const v = sub(h.pos, e.pos), d = hypot(v[0], v[2]), R = h.fw === e.id ? 6.5 : 4.2;
+    if (d > R || abs(v[1]) > 1.8 || (d > .7 && (v[0] * f[0] + v[2] * f[2]) / d < .5)) continue;
+    const sc = d - (h.fw === e.id ? 2.3 : 0);
+    if (sc < bd) { b = h; bd = sc }
   }
   return b;
 }
@@ -338,13 +365,18 @@ const TEAM_LINES = {
   lost: ["Slow down! ...Fine, go on then.", "I can't keep up. Go on.", 'Hey! ...Okay, on your own then.', 'Wait! ...Forget it.'],
   split: ["Let's split up.", "We'll check over there.", 'We\'ll take the other way.', 'Meet you later.'],
   meet: ['There you are.', 'Good, more of us.', 'Stay together now.', 'Glad to see you.'],
+  search: ["Let's check %.", "We'll look through %.", 'Might be something useful in %.', 'Come on, % first.'],
+  hold: ["Let's stay by % a while.", "We'll wait at %. It's lit.", 'Stick close to %.', '% for now. Keep your eyes open.'],
+  scout: ['This way.', "Let's keep moving.", 'Over here, come on.', "Let's see what's out there."],
 };
 function teamSay(h, to, k) { if (h && TEAM_LINES[k]) emit('team', {id: h.id, to: to || 0, k, n: floor(r01() * 4)}) }
 function teamFx(ev) {
   const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
   if (!me || !h || !L || me.mon) return;
   if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
-  ASKUI.msg = {id: h.id, s: ': “' + L[ev.n % L.length] + '”', until: T0 + 3};
+  const where = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', camp: 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
+  let line = L[ev.n % L.length].replace('%', where); line = line[0].toUpperCase() + line.slice(1);
+  ASKUI.msg = {id: h.id, s: ': “' + line + '”', until: T0 + 3};
 }
 /* network (70-net packEnt / unpack): whether a hunter is AI, and whom it follows */
 const packTeam = e => e.mon || !e.ai ? 0 : [e.fw || 0];

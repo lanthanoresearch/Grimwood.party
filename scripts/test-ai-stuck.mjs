@@ -7,11 +7,15 @@
 //   hunters: pushing into something, circling, standing with no goal and nobody to be with for long
 // Prints a summary table, exits non-zero on failures.
 // Usage: node scripts/test-ai-stuck.mjs [--quick] [--only name] [--secs n]
-import {night, F} from './lib-ai-sample.mjs';
+import {night, analyse} from './lib-ai-sample.mjs';
 
 const args = process.argv.slice(2), arg = k => { const i = args.indexOf(k); return i < 0 ? null : args[i + 1] };
 const quick = args.includes('--quick'), only = arg('--only'), secsArg = +arg('--secs') || 0, seedArg = arg('--seed');
 
+/* two bodies where the night starts, the creature beside them, everyone else (the player too) hiding without lights */
+const HIDE = `const H=hunters().filter(h=>h!==G.me);killH(H[0],'claw');killH(H[1],'claw');
+for(const h of [...H.slice(2),G.me]){h.ai=null;if(h.lt)h.lt.lit=0;const a=random()*TAU,r=40+random()*30;const x=h.pos[0]+sin(a)*r,z=h.pos[2]+cos(a)*r;h.pos=[x,surf(x,z,500),z];h.crouch=1}
+const m=monsters()[0];m.pos=[H[0].pos[0]+3,0,H[0].pos[2]+2];m.pos[1]=surf(m.pos[0],m.pos[2],500);m.ai.lastV=hunters().filter(alive).length+2`;
 /* me: 'ai' gives the local player's character an AI too, 'idle' leaves it standing, 'run' walks it away from everyone */
 const SCEN = [
   {name: 'hunt-4-idle', role: 'h', pre: 'SET.max=4;SET.mon=1;SET.opt.hard=1;SET.opt.comp=1;SET.len=10', me: 'idle', secs: 300},
@@ -20,61 +24,12 @@ const SCEN = [
   {name: 'hunt-12-2mon', role: 'h', pre: 'SET.max=12;SET.mon=2;SET.opt.hard=2;SET.opt.comp=2;SET.len=8', me: 'ai', secs: 300},
   {name: 'mon-10-2mon-scatter', role: 'm', pre: 'SET.max=10;SET.mon=2;SET.opt.hard=3;SET.opt.comp=1;SET.len=5', me: 'ai', scatter: 1, secs: 300},
   {name: 'hunt-8-easy-scatter', role: 'h', pre: 'SET.max=8;SET.mon=1;SET.opt.hard=0;SET.opt.comp=2;SET.len=20', me: 'idle', scatter: 1, secs: 240},
+  /* the owner's report: the creature beside fresh bodies while the living hide, still and dark, 40-70 m off */
+  {name: 'bodies-hide', role: 'h', pre: 'SET.max=6;SET.mon=1;SET.opt.hard=1;SET.len=12', me: 'idle', secs: 200, post: HIDE},
+  {name: 'hunt-12-run', role: 'h', pre: 'SET.max=12;SET.mon=1;SET.opt.hard=1;SET.opt.comp=1;SET.len=10', me: 'run', secs: 300},
+  {name: 'mon-12-2mon', role: 'm', pre: 'SET.max=12;SET.mon=2;SET.opt.hard=1;SET.opt.comp=2;SET.len=10', me: 'ai', secs: 300},
 ];
 
-
-/* how long a deliberate hold may last, by the reason the AI gives (A.why); anything else counts after 6 s */
-const HOLD_OK = {fight: 30, bait: 42, climb: 4, stalk: 14, watched: 9, ambush: 40, lure: 75, rest: 45, hide: 30, guard: 60, wait: 40, seat: 60, help: 40, treat: 40, feed: 9, mourn: 8, follow: 999, buddy: 999, ask: 12, light: 25, item: 10};
-
-function analyse(S) {
-  const by = new Map();
-  for (const s of S) { if (!by.has(s[F.id])) by.set(s[F.id], []); by.get(s[F.id]).push(s) }
-  const issues = [];
-  for (const [id, L] of by) {
-    const mon = L[0][F.mon];
-    /* 1. holding one spot */
-    let i0 = 0;
-    for (let i = 1; i <= L.length; i++) {
-      const s0 = L[i0], s = L[i];
-      const moved = !s || Math.hypot(s[F.x] - s0[F.x], s[F.z] - s0[F.z]) > 2 || s[F.st] != s0[F.st] || s[F.t] - L[i - 1][F.t] > 1;
-      if (moved) {
-        const span = L[i - 1][F.t] - s0[F.t], seg = L.slice(i0, i);
-        const ok = seg.every(q => q[F.st] == 'tree' || q[F.st] == 'kill' || q[F.st] == 'down' || q[F.st] == 'crawl' || q[F.st] == 'held' || q[F.st] == 'pinned' || q[F.live] == 0);
-        const why = seg[seg.length - 1][F.why], lim = why ? (HOLD_OK[why] ?? 6) : mon ? 6 : 30;
-        if (!ok && span > lim) issues.push({id, mon, kind: 'hold', t: s0[F.t], span: +span.toFixed(1), why: why || '-', mode: s0[F.mode]});
-        i0 = i;
-      }
-    }
-    /* 2. staring at a body (not during its own kill) */
-    let run = 0, rs = 0;
-    for (const s of L) {
-      const stare = s[F.face] && s[F.bd] < 7 && s[F.v] < .8 && s[F.st] == 'ok' && (mon || s[F.bst] == 'dead');
-      if (stare) { if (!run) rs = s[F.t]; run += .5 } else { if (run > (mon ? 4 : 10)) issues.push({id, mon, kind: 'stare', t: rs, span: run, why: s[F.why] || '-', mode: s[F.mode]}); run = 0 }
-    }
-    if (run > (mon ? 4 : 10)) issues.push({id, mon, kind: 'stare', t: rs, span: run, why: '-', mode: L[L.length - 1][F.mode]});
-    /* 3. pushing into something: wants to move, does not */
-    run = 0;
-    for (const s of L) {
-      if (s[F.inp] > .5 && s[F.v] < .25 && s[F.st] == 'ok' && !s[F.seat]) { if (!run) rs = s[F.t]; run += .5 } else { if (run > 3) issues.push({id, mon, kind: 'push', t: rs, span: run, mode: s[F.mode]}); run = 0 }
-    }
-    /* 4. back and forth between two modes */
-    if (mon) {
-      for (let i = 0; i < L.length; i++) {
-        const w = L.filter(q => q[F.t] >= L[i][F.t] && q[F.t] < L[i][F.t] + 12);
-        let sw = 0; for (let j = 1; j < w.length; j++) if (w[j][F.mode] != w[j - 1][F.mode]) sw++;
-        if (sw >= 7) { issues.push({id, mon, kind: 'flip', t: L[i][F.t], span: 12, mode: [...new Set(w.map(q => q[F.mode]))].join('/')}); i += w.length; }
-      }
-    }
-    /* 5. circling: a long walk that ends where it started */
-    for (let i = 0; i + 40 < L.length; i += 10) {
-      const w = L.slice(i, i + 40); let path = 0, mx = 0;
-      for (let j = 1; j < w.length; j++) path += Math.hypot(w[j][F.x] - w[j - 1][F.x], w[j][F.z] - w[j - 1][F.z]);
-      for (const q of w) mx = Math.max(mx, Math.hypot(q[F.x] - w[0][F.x], q[F.z] - w[0][F.z]));
-      if (path > 45 && mx < 5 && w.every(q => q[F.st] == 'ok') && w[0][F.live] > 0) { issues.push({id, mon, kind: 'circle', t: w[0][F.t], span: 20, mode: w[0][F.mode]}); i += 30 }
-    }
-  }
-  return issues;
-}
 
 const all = [];
 for (const sc of SCEN) {

@@ -13,7 +13,9 @@ function wBad(e, x, z) {
   const L = q.L, spd = q.spd, top = surf(x, z, L + .6);
   if (top > L - .08) return 0;
   const B = wBody(e), d = L - top, p = wPress(B, d, spd, e.mon ? 1.1 : 1);
-  return e.mon ? smooth(1.4, 2.6, p) : max(.62 * smooth(1.05, B.swimIn, d / B.hip), smooth(.4, 1, p));
+  /* (the current with a margin: walking and rough water push harder than standing still, up to 1.6x, and past 1.15 it
+     takes people off their feet; AI teams kept falling and helping each other up in the same rapid) */
+  return e.mon ? smooth(1.4, 2.6, p) : max(.62 * smooth(1.05, B.swimIn, d / B.hip), smooth(.4, 1, p * 1.45));
 }
 /* how bad a water the AI will accept right now */
 function wLimit(e, A) {
