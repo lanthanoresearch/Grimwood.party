@@ -74,14 +74,14 @@ async function run(name, sc) {
     }
   }
   /* the numbers */
-  const r = await g.E(`(()=>{const F=__F,J=(a,b,c)=>Math.hypot(a[0]-2*b[0]+c[0],a[1]-2*b[1]+c[1],a[2]-2*b[2]+c[2]);let root=0,rootAt=0,bone=0,boneK='',boneAt=0,slip=0,maxBal=0,fell=0,sink=0,flo=0;
+  const r = await g.E(`(()=>{const F=__F,J=(a,b,c)=>Math.hypot(a[0]-2*b[0]+c[0],a[1]-2*b[1]+c[1],a[2]-2*b[2]+c[2]);let root=0,rootAt=0,bone=0,boneK='',boneAt=0,slip=0,maxBal=0,fell=0,sink=0,sinkAt='',flo=0;
     for(let i=2;i<F.length;i++){const a=F[i],b=F[i-1],c=F[i-2];const jr=J(a.p,b.p,c.p);if(jr>root){root=jr;rootAt=a.t}
       for(const q in a.B)if(b.B[q]&&c.B[q]){const j=J(a.B[q],b.B[q],c.B[q]);if(j>bone){bone=j;boneK=q;boneAt=a.t}}
       for(let s=0;s<2;s++){if(a.ft[s][0]<0&&b.ft[s][0]<0&&a.st=='ok'&&b.st=='ok'&&a.air<.05&&b.air<.05){slip=Math.max(slip,Math.hypot(a.ft[s][1]-b.ft[s][1],a.ft[s][2]-b.ft[s][2]))}}
       maxBal=Math.max(maxBal,a.bal);if(a.st=='down')fell=1}
     /* planted feet vs the ground under them */
-    for(const a of F){if(a.st!='ok'||!a.g)continue;for(const S of['L','R']){const ba=a.B['ba'+S];if(!ba)continue;const gy=surf(ba[0],ba[2],ba[1]+.5);const d=ba[1]-gy-HJ.baL[1]*((G.me.ap&&G.me.ap.h)||1);sink=Math.min(sink,d)}}
-    const r3=x=>+x.toFixed(4);return{frames:F.length,fell,maxBal:r3(maxBal),rootJerk_cm:r3(root*100),rootAt:r3(rootAt),boneJerk_cm:r3(bone*100),boneK,boneAt:r3(boneAt),footSlipPerFrame_cm:r3(slip*100),footBelowGround_cm:r3(sink*100),endSpeed:r3(F[F.length-1].v)}})()`);
+    for(const a of F){if(a.st!='ok'||!a.g)continue;for(const S of['L','R']){const ba=a.B['ba'+S];if(!ba)continue;const gy=surf(ba[0],ba[2],ba[1]+.5);const d=ba[1]-gy-(G.me.mon?MJ.baL[1]:HJ.baL[1]*((G.me.ap&&G.me.ap.h)||1));if(d<sink){sink=d;sinkAt=a.t+':'+S}}}
+    const r3=x=>+x.toFixed(4);return{frames:F.length,fell,maxBal:r3(maxBal),rootJerk_cm:r3(root*100),rootAt:r3(rootAt),boneJerk_cm:r3(bone*100),boneK,boneAt:r3(boneAt),footSlipPerFrame_cm:r3(slip*100),footBelowGround_cm:r3(sink*100),sinkAt,endSpeed:r3(F[F.length-1].v)}})()`);
   res[name] = r;
   /* rec=1: keep every frame's bones for scripts/feel-strip.py, which draws them as stick figures */
   if (REC) { mkdirSync(OUT, {recursive: true}); writeFileSync(`${OUT}/${name}.json`, await g.E(`JSON.stringify(__F.map(a=>({t:a.t,st:a.st,g:a.g,p:a.p,B:a.B,ft:a.ft,rz:a.rz})))`)) }
