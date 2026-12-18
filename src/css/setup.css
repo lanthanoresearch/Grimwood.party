@@ -72,8 +72,19 @@
 @media (max-height:420px) and (min-aspect-ratio:4/5){
  #advO .osd{display:none}
  #advO>section{padding:2px 12px 4px}#advO h3{padding:2px 0 0}
- #advO .f,#advO .tog{min-height:34px}
- #advO .seg.step .sa{min-height:32px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:32px}
+ #advO .f,#advO .tog{min-height:32px}
+ #advO .seg.step .sa{min-height:30px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:30px}
+ .advc .vh{min-height:36px}
+}
+/* the shortest phones (360 px tall): Places loses its heading and its one row says what it is instead */
+@media (max-height:380px) and (min-aspect-ratio:4/5){
+ #advO>section:nth-child(2)>h3{display:none}
+ #advO>section:nth-child(2) .f>span{font-size:0}
+ #advO>section:nth-child(2) .f>span::before{content:"Places in the woods";font-size:var(--fs-s)}
+ #advO #opts{gap:7px}#advO #opts h4{margin-bottom:5px}
+ #advO #gName{height:30px;min-height:30px;padding-top:0;padding-bottom:0}.advc{gap:4px}
+ #advO .tog,#advO .f{min-height:30px}
+ #advO .chips .ichip{min-height:30px;padding-top:0;padding-bottom:0}
 }
 /* an upright phone: the header keeps to one line ("Reset", and the title does not wrap) */
 @media (max-width:480px) and (orientation:portrait){
@@ -238,3 +249,10 @@
 #wait #wt{margin:0}
 #wait #wi{margin:0;max-width:34ch}
 #wait #bWL{margin-top:6px}
+
+/* small fixes: the solo setup's Leave is the same size as everywhere (menu.css's ".solo span" is for the menu's
+   solo row, not this screen); "Who is the monster" on one line; the place in line in the text face (the display
+   face draws a 1 that reads as "1.") */
+#lobby.solo .back span{font-size:inherit}
+#whoL{white-space:nowrap}
+#lnPos{font-family:var(--sans);font-weight:500}
