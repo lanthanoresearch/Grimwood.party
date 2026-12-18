@@ -37,3 +37,5 @@ input[type=range]{width:100%;accent-color:var(--em);height:34px;touch-action:non
 #toast{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);background:#14150f;border:1px solid var(--line);border-radius:6px;padding:12px 18px;z-index:8;max-width:90vw;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-height:480px){h1{font-size:40px}.scr{place-items:start center}.big{min-height:48px}}
+/* the touch torch button: a small bar beside it shows how high the torch is held (48-torch.js) */
+.tb[data-lv]::after{content:"";position:absolute;right:-7px;bottom:18%;width:4px;height:calc((var(--tl) + 1) * 21%);border-radius:2px;background:rgba(232,140,60,.85);box-shadow:0 0 4px #000}

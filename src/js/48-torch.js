@@ -7,7 +7,9 @@
      2 Raised  high overhead: throws the light farther
    Running, the arm comes forward and low (unless you are deliberately holding it raised).
    The resting height is a setting (S.torch); the mouse wheel, the torch key (S.keys.torch, T) and the
-   D-pad right raise and lower it in play, and looking well down or up moves it too (touch has no extra button). The level travels to the host in the input (I.th) and on to
+   D-pad right raise and lower it in play, and looking well down or up moves it too. On a touch screen a small
+   torch button (shown while you carry a torch) steps it up on a tap, or raises / lowers it with a swipe up or
+   down. The level travels to the host in the input (I.th) and on to
    everyone in the snapshot (e.th), so other players see where you hold it. */
 
 const TORCH_LV = {low: 0, side: 1, raised: 2};
@@ -27,6 +29,21 @@ function torchNudge(d, wrap) {
   const e = G.me; if (!e || e.mon || !e.lt || e.lt.k != 'torch' || paused) return;
   const v = torchLevel() + d;
   TQ.lv = wrap ? (v + 3) % 3 : clamp(v, 0, 2);
+}
+
+/* the touch button (86-hud-touch builds it): tap steps the torch up (round to low again), a swipe up or
+   down on it raises or lowers it one step */
+function torchTouchBtn(x) {
+  let y0 = null;
+  x.addEventListener('pointerdown', ev => { y0 = ev.clientY });
+  const up = ev => { if (y0 == null) return; const dy = ev.clientY - y0; y0 = null; if (abs(dy) > 22) torchNudge(dy < 0 ? 1 : -1); else torchNudge(1, 1) };
+  x.addEventListener('pointerup', up); x.addEventListener('pointercancel', () => { y0 = null });
+}
+/* each frame: only there while you carry a torch, and it shows how high you hold it */
+function torchTouchHud(x, me) {
+  const has = !me.mon && me.lt && me.lt.k == 'torch';
+  if (x.hidden == !!has) x.hidden = !has;
+  if (has) { const lv = String(torchLevel()); if (x.dataset.lv != lv) { x.dataset.lv = lv; x.style.setProperty('--tl', lv) } }
 }
 
 /* called by readInput (85): the level the player wants this frame */
@@ -77,4 +94,29 @@ function torchHold(R, e, sg, run, sw, c, fpv, dt) {
   if (fpv) { T[2] += .12 * (1 - rk) - .06 * hi; T[0] += .12 * hi + .1 * rk + .05 * (1 - hi); T[1] += .1 * hi }
   T[0] *= sg;
   return {t: T, g: Gr};
+}
+
+/* First person: wherever the arm pose puts it (running, looking up, a shove), your own flame is kept out
+   of your view: the hand target t is moved sideways (in the view's own frame) until the flame is past the edge
+   of the screen, so you see its light on the trees and the ground, not a fire in front of your eyes. Holding
+   it low or looking down at your feet you are meant to see it: then it stays in the outer part of the view,
+   an arm's length away, with the flame clear of the middle.
+   eye: rig-space eye, D: view direction, grip: the shaft direction, side: the torch arm's outward direction,
+   low: 0..1 how low the torch is held (or how far down you look); at a run it stays out of sight. */
+const TORCH_FP = {len: .47, out: 1.5, edge: .74, near: .7};
+function torchFpClear(eye, D, t, grip, side, low) {
+  const f = madd(t, grip, TORCH_FP.len), v = sub(f, eye);
+  const R = norm(cross(D, [0, 1, 0])), U = cross(R, D), z = dot(v, D);
+  if (z < .03) return t;
+  const hx = CAMV.hx || 1, hy = CAMV.hy || .6, sx = dot(v, R) / (z * hx), sy = dot(v, U) / (z * hy);
+  /* how far out to the side the flame must sit: past the edge, or (held low) at the outer part of the view */
+  const X0 = lerp(TORCH_FP.out, TORCH_FP.edge, low);
+  /* push it out on the side it is held (the side's sign in the view), keeping its depth; well above or below
+     the view it is out of sight already, and the push fades out (never switches off in one frame) */
+  const dir = dot(side, R) >= 0 ? 1 : -1, q = smooth(1.5, 1.15, abs(sy));
+  if (sx * dir >= X0 || sx * dir < -X0 || q <= 0) return t;
+  let f2 = madd(f, R, (dir * X0 - sx) * z * hx * q);
+  /* seen at all, it is at least an arm's length from the eyes */
+  { const w = sub(f2, eye), l = len(w) || 1e-3; f2 = madd(eye, w, lerp(l, max(l, TORCH_FP.near), smooth(0, .3, low)) / l) }
+  return add(t, sub(f2, f));
 }

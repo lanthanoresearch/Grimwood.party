@@ -52,7 +52,7 @@ hard."
   hands lift gradually to carry, gallop feet kept under the hip, knees never flip.
 - Balance: reaction springs (stagger, bump, step-off), flail and air blends eased in and out, monster staggers on hard
   landings. Big drops (2 m) can still end in a real fall; 1 m and smaller are caught and recovered.
-- Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad down), lowers when looking down, forward-low when
+- Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad right; on touch a torch button: tap to step up, swipe up or down), lowers when looking down, forward-low when
   running, first-person flame kept small and out of the middle of the view.
 - Checks: `node scripts/test-feel.mjs [role=m] [rec=1] [only=a,b] out=DIR` (numbers per scenario: root/bone jerk per frame,
   foot slip, foot below ground, balance); `python3 scripts/feel-strip.py DIR every=6` (side-view film strips from rec=1);
