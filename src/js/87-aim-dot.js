@@ -26,6 +26,28 @@ function aimNowDir(e) {
   const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
   return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
 }
+/* is p inside something solid: the ground, a prop, or a trunk as it really is (leaning, curving, tapering) */
+function solidAt(p) {
+  if (p[1] < terrainH(p[0], p[2]) || propHit(p, 0)) return true;
+  let h = false;
+  treesNear(p[0], p[2], q => {
+    if (h || q.sp == null || p[1] > q.y + q.H * .85) return;
+    /* cheap reject: no trunk leans further than this from its foot */
+    if (hypot(p[0] - q.x, p[2] - q.z) > q.r * 2 + max(0, p[1] - q.y) * .45 + .6) return;
+    const T = trunkOf(q), k = trunkNear(T, p); if (k.d < k.r && k.a < T.a[T.a.length - 1]) h = true;
+  });
+  return h;
+}
+/* distance along a ray to the first solid thing (refined to a few cm), or null. Shots use it too (40-sim fire), so
+   the dot and the bullet stop at the same trunk */
+function solidRay(o, d, maxT) {
+  let prev = 0;
+  for (let t = .4; t < maxT; t = min(maxT, t + (t < 12 ? .22 : t < 30 ? .4 : .8))) {
+    if (solidAt(madd(o, d, t))) { let a = prev, b = t; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (solidAt(madd(o, d, m))) b = m; else a = m } return b }
+    prev = t;
+  }
+  return null;
+}
 /* first solid thing along a ray: terrain, rocks/props, trunks, people. {p, t, who} */
 function aimRay(o, d, maxT, skip, wide = .35) {
   let who = null, bt = maxT;
@@ -35,13 +57,8 @@ function aimRay(o, d, maxT, skip, wide = .35) {
     const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
     if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e }
   }
-  let prev = 0;
-  const hit = t => { const p = madd(o, d, t); if (p[1] < terrainH(p[0], p[2])) return true; if (propHit(p, 0)) return true;
-    let h = false; treesNear(p[0], p[2], q => { if (!h && q.sp != null && p[1] < q.y + q.H * .85) { const T = trunkOf(q), k = trunkNear(T, p); if (k.d < k.r && k.a < T.a[T.a.length - 1]) h = true } }); return h };
-  for (let t = .4; t < bt; t += t < 20 ? .35 : .8) {
-    if (hit(t)) { let a = prev, b = t; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (hit(m)) b = m; else a = m } return {p: madd(o, d, b), t: b, who: null} }
-    prev = t;
-  }
+  const t = solidRay(o, d, bt);
+  if (t != null) return {p: madd(o, d, t), t, who: null};
   return {p: madd(o, d, bt), t: bt, who};
 }
 /* where a thrown thing comes down: the same integration as bodyStep (drag .9985 per 1/120 s, gravity 10.5) */

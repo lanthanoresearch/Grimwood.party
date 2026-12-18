@@ -38,3 +38,27 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
    sticks the way hunters do, no medkits). It can pick things up only to THROW them or to BASH with them as a club (a shotgun or
    a rock or a stick alike). Update input prompts, AI behaviour and the network/host rules accordingly.
 6. Verify everything with scripts (frame sequences you look at, numeric assertions), smoke ok.
+
+## As built (numbers and where they live)
+- Climbing (45-climb.js): every species records its trunk centreline and radius when its mesh is built (SPINE); trunkOf(t)
+  turns that into world space for one tree with its lean, turn and scale. The creature climbs by axial distance along
+  that line (m.tax) and angle round it (m.ta); its body lines up with the local trunk axis, and hands and feet grip the
+  bark hand over hand at their own heights along the trunk. findTree/latch measure to the real trunk at body height; the
+  top of the climb stops where the trunk gets thinner than 8.5 cm or reaches the crown. Test: scripts/test-climb-crooked.mjs
+  (distance of hands, feet and hips from the bark on every frame, on the five most crooked trees near the start).
+- Aim dot (87-aim-dot.js): a 6 px light dot with a dark outline, ember when the action would hit someone. Guns: where the
+  shot stops (the shot itself now stops at the same real trunks, solidRay); shotgun: a faint ring for the .95 m spread.
+  Throws: aim and release (hold Aim, the dot follows the arc to the landing point from the same physics the item flies
+  with, let go to throw). Melee, claws and clubs: the person the blow locks on to, or the end of the reach.
+  Test: scripts/test-aim-dot.mjs (predicted landing vs real landing, dot ray vs shot direction, screenshots).
+- Creature accuracy (46-monster-play.js, MA): lock-on within 4.2 m and 52 degrees of where it looks (anyone within 1.2 m
+  always counts); lunge up to 8 m/s during the wind-up so a swing from 4-5 m lands; aim magnetism toward the chest, full
+  inside 9 degrees, none past 29; leap homing 1.4 rad/s toward someone within 35 degrees and 10 m; mid-air grab reach
+  2.6 m. Kills play at 2.2x for a victim caught unaware, down or under half health, 1.4x otherwise; the victim can still
+  shoot, stab, burn or fight free in that time. Test: scripts/test-monster-accuracy.mjs.
+- Heat vision (35-heat.js): a heat buffer drawn per object (people by body region and clothing, heatOf(e) when the people
+  stream provides it, the creature, fire, lamps, torches, flashlight bulbs, fresh blood and warm spots, cooling over time),
+  occluded by the scene's depth, then mapped to an iron palette with bloom, grain and faint scanlines. Test: scripts/shots-heat.mjs.
+- Items (40-sim, 46-monster-play): the creature uses nothing as a tool. A torch it picks up goes out; it cannot light one,
+  fire a gun, use a flashlight, goggles, helmet or tourniquet as such. Use clubs with whatever it holds (BASHD damage per
+  item, sticks and torches break after 3 blows), Aim throws it. The host runs the creature's input through the same rules.
