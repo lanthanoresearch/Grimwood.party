@@ -212,7 +212,9 @@ function buildBody(A) {
     if (gl_ && aw > .3) { fG = (gl_ == 2 ? .055 : .04) - sA; if (gl_ == 3 && fing[i] >= 2) fG = min(fG, -.004) }
     /* the collar band: the 3.5 cm above the neckline turned up as a collar */
     const collarOn = (jk && jk.neck != 'crew') || top.neck == 'collar' || top.neck == 'zip';
-    let cb = collarOn ? min(-neckF, neckF + (jk && jk.neck == 'stand' ? .05 : .035)) : -.2;
+    /* a stand collar rises round the neck; a shirt or jacket collar folds down and lies on the shoulders */
+    const stand = jk ? jk.neck == 'stand' : top.neck == 'zip';
+    let cb = collarOn ? (stand ? min(-neckF, neckF + .05) : min(neckF + .01, .042 - neckF, max(fT, fJ) + .004)) : -.2;
     /* a scarf wrapped round the neck takes the collar's place: from just below the neckline up the neck */
     if (scarf) { const r = hypot(p[0], (p[2] - J.nec[2]) * .9); cb = hd > .75 ? -.05 : min(.014 - neckF, neckF + .055, .095 - r) }
     const o = i * 8;

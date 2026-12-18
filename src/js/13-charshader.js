@@ -62,6 +62,12 @@ float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
 vec3 nz3(vec3 p){return vec3(v3(p),v3(p+3.1),v3(p+7.7))-.5;}
 vec3 qrot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 float sat(float x){return clamp(x,0.,1.);}
+/* eyebrow coverage (0..1) at a rest-space point: an arch over the eye from just off the nose to past the
+   eye's outer corner, tallest at the inner end; fBr (the baked brow field) keeps it on the brow ridge */
+float browShape(vec3 p,float fBr,float eyeY,float eyeX){float x=abs(p.x),t=sat((x-.011)/(eyeX+.04-.011));
+ float yc=eyeY+.019+.0055*sin(PI*min(1.,t*1.25))-.004*smoothstep(.75,1.,t),th=mix(.0052,.0014,smoothstep(.05,.95,t))*(1.4-.4*uFem);
+ float inner=smoothstep(-.06,.05,t),outer=smoothstep(1.,.92,t);
+ return smoothstep(th,th*.55,abs(p.y-yc))*inner*outer*smoothstep(-.008,-.003,fBr);}
 /* the monster's mange: 0 furred .. 1 bare raw hide. Patches over the body, a bare strip down the
    sternum and belly, bare forearms and hands, and a bare face */
 float mange(vec3 p){float m=smoothstep(.56,.68,fb(p*vec3(2.6,1.5,2.6)+11.))*.85+smoothstep(.66,.72,fb(p*7.+3.))*.4;
@@ -146,7 +152,7 @@ void main(){
   float wB=uShL.x*smoothstep(-.002,.007,fBe)*(1.-smoothstep(.2,.5,lp))*smoothstep(uLand.y-.115,uLand.y-.09,p.y),wS=uShL.y*smoothstep(-.003,.008,fS),wR=uShL.z*smoothstep(-.0015+.004*smoothstep(.03,.068,abs(p.x)),.003+.004*smoothstep(.03,.068,abs(p.x)),fBr),wM=uShL.w*smoothstep(.5,.6,mo);
   if(uSty3.x>4.5&&wB>0.){wB*=smoothstep(.034,.026,abs(p.x));}
   float fCo=vX.y*FU_;wB*=smoothstep(.002,-.008,fCo);wS*=smoothstep(.002,-.008,fCo);
-  float mx=max(max(wB,wS),max(wR,wM));if(mx<1e-4)discard;
+  wR*=browShape(p,fBr,uLand.z,abs(uEyeL.x));float mx=max(max(wB,wS),max(wR,wM));if(mx<1e-4)discard;
   /* strands: cells a fraction of a millimetre across, each with its own length; brows lie flat and point outward */
   bool brw=wR>mx*.9,bea=!brw&&(wB>=mx||wM>=mx);float fq=clamp(.45/max(length(fwidth(vR)),1e-5),700.,2600.)/2600.;
   vec3 q=(brw?vec3(abs(p.x)*700.+p.y*500.,p.y*3000.-abs(p.x)*900.,p.z*3000.):bea?vec3(p.x*3000.,p.y*900.+abs(p.x)*400.,p.z*3000.):p*2600.)*fq;float n=v3(q)*.65+v3(q*2.3+5.)*.35;float ln=.35+.75*v3(q*.37+11.);
@@ -232,8 +238,8 @@ void main(){
     else if(hs>=2&&fS>0.){/* under hair cards: the scalp shows hair colour so no skin peeks through */float r_=smoothstep(-.004,.006,fS);float st=v3(vec3(p.x*900.,p.y*300.,p.z*900.));A=mix(A,uPal[6]*(.35+.4*st),r_*.92);ao*=1.-.35*r_;}
     if(uSty3.x>1.5&&fBe>-.002&&lips<.5){/* under a beard: the base of the beard, so cards never show bare skin */float r_=smoothstep(-.002,.006,fBe);float st=v3(vec3(p.x*1100.,p.y*400.,p.z*1100.));A=mix(A,uPal[6]*(.35+.45*st),r_*.85);}
     else if(uFem<.5&&fBe>-.004&&lips<.5){/* the beard shadow of a shaven face */float st=smoothstep(-.004,.006,fBe)*(.55+.45*smoothstep(.45,.7,v3(p*1300.)));A=mix(A,A*mix(vec3(.62,.62,.66),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.4);}
-    if(fBr>-.0025){/* eyebrows: fine hairs angled out from the nose */float bx=abs(p.x);vec3 q2=vec3(bx*1400.+p.y*900.,p.y*1800.-bx*500.,p.z*1200.);float hs_=v3(q2)*.6+v3(q2*2.3)*.4;
-     float tail=smoothstep(.065,.03,bx);float cv=smoothstep(-.002,.003+.002*tail,fBr)*(.3+.7*smoothstep(.4,.62,hs_))*(.55+.45*tail);A=mix(A,uPal[11]*.6+.003,cv*.8);dn+=vec3(0.,cv*.25,0.);R=mix(R,.55,cv);}
+    float bsh=browShape(p,fBr,uLand.z,abs(uEyeL.x));if(bsh>.01){/* eyebrows: fine hairs angled out from the nose */float bx=abs(p.x);vec3 q2=vec3(bx*1400.+p.y*900.,p.y*1800.-bx*500.,p.z*1200.);float hs_=v3(q2)*.6+v3(q2*2.3)*.4;
+     float cv=bsh*(.35+.65*smoothstep(.4,.62,hs_));A=mix(A,uPal[11]*.6+.003,cv*.8);dn+=vec3(0.,cv*.25,0.);R=mix(R,.55,cv);}
     R=mix(.52,.42,face*smoothstep(.4,.75,fb(p*30.)))+lips*.04;sp=.05-lips*.01+nail*.18+face*.02*smoothstep(uLand.y-.01,uLand.y+.06,p.y);tr=.5;}
    else{/* cloth */
     int lay=0;float tile=.03,fk=1.;vec3 base=uPal[1];float hm=fT;int kind=top;
