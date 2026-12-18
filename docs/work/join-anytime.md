@@ -75,3 +75,12 @@ up to 2 monsters."
   join, or back to create) as soon as a slot frees; leaving the line is one tap. Solo play with bots stays available offline
   and does not count. Friends' invites respect the cap (they queue too).
 - Tests: server unit tests for the cap and the line order; load test report.
+
+## Added by the requirements audit
+- On merge, keep main's favicon.ico: this branch deletes it relative to its merge base. Rebase onto the current main before
+  continuing, since the branch is far behind.
+- The "Leave the game?" confirmation uses the same styled dialog component as ui-phone (96-dialog.js), never confirm().
+- Esc on desktop: during play Esc pauses (and P pauses too; see polish.md A.1). Back and Esc must not fight: Back opens the leave
+  confirmation, and Esc opens or closes pause.
+- The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
+  main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.

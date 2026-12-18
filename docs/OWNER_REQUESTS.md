@@ -389,3 +389,27 @@ The tool result includes a runId. To resume after a pause, kill, or script edit,
 ---
 
 **63.** and make sure things are in the imperial system by default with this setting to go to metric. So feet and inches by default. And go through my previous chats and just implement everything I've wanted.
+
+---
+
+## Appendix: owner messages recorded elsewhere
+
+The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
+missing above. They are newer than message 54 or were sent between the numbered messages. Each is copied exactly as it was
+recorded in the place named in brackets.
+
+**A1.** (deaths, feet, torch; docs/work/motion.md) "people literally look like they're twerking with how they die and stuff, like the jiggle physics or something. It's pretty strange." ... "your feet need some help. The way you move and interact and walk around, stuff like that needs some help. When you're just standing, or maybe add an option, or maybe just a way to hold the torch up out of your face so that the glare isn't in your face and irritating and annoying."
+
+**A2.** (outfits; docs/work/people.md) "The scarf still looks gross. Stuff, customization, clothing, outfits. There should be options for like Gila suits where you're completely blended in. Different things that reduce how much your thermal gives off, like it can reduce your thermal output."
+
+**A3.** (friends and parties; docs/work/friends.md) "make it easier for you to like friend different people so that you can get notifications for when they're on or when they invite you to games, and make it where once somebody joins your party or whatever, your game, when it ends, they'll be taken back to whatever menu you go to, and it only ends when you actually leave back to the main menu. Because when it goes back to the game and you're making up new game, it should automatically let them join again. Just, you know, a professional AAA game."
+
+**A4.** (accounts; docs/work/friends.md) "your account should be automatically created anytime someone creates a new device or something. It shouldn't even... It's not, do you make an account? It is, what is your account? Every person gets a unique device, unless they decide, you know what? It's always there if they want to sign in with that one on another device, unless they want to just have another one."
+
+**A5.** (quality bar; coordinator session, quoted in part in docs/DESIGN.md) "If that's the case, then okay, that is absolutely fine. Just make sure, like, you know what I want, and I'm not saying, like, roughly what I want. You know the game I'm wanting, you know the fixes I'm wanting. I want the highest quality, so get me the highest quality. Like, highest textures, highest game physics, everything. And everything should be laid out nicely. It should be a beautiful piece of work."
+
+**A6.** (progress reports; coordinator session) "make sure everything gets implemented just the way I want, estimate on how long it's going to take, and update me every 10% of the way it gets there."
+
+**A7.** (back button and leaving; docs/work/join-anytime.md) "make sure that while you're navigating stuff, the back button on browser or mobiles works the way you'd expect, and it goes back and stuff. The only caveat is when you're in a game, it's like, hey, are you sure you want to leave? Because if you leave, leave public game open as long as there's a player in it. As long as a player's in it, the server can keep it running and stuff, but as soon as there's no players left, the game closes. And so, like, if somebody goes to leave, like, let them know, like, hey, like, if they go to leave and there's somebody else playing, that's fine. If they go to leave and nobody else is playing, say, hey, this will close the entire game. Do you want to leave? They can say yes, and absolutely."
+
+**A8.** (player caps; coordinator session, quoted in docs/work/join-anytime.md) "Last thing, I want you to go ahead and cap the maximum number of players who can play on the website at a time, and I want you to cap each an individual game. So if you decide that 15 players is the max that can be supported on the website, make sure that you can have however many games with no more than 15 players across the entire site. If somebody tries to get in while it's capped, it says you have to wait in line till someone leaves. And then I want you to make the max number of players to be like 12 players in one game, or at least 8 players and up to 2 monsters."

@@ -37,3 +37,11 @@ you want? How much of that density do you need?"
 5. Verify: overhead and ground-level screenshots of every map type on several seeds (day-lit debug view and the real night
    look), tall-grass views at three character heights and crouched, heat vision behind cover, frame-time measurements per map
    type on desktop and the low-quality phone path.
+
+## Added by the requirements audit
+- The new Map choice replaces the 3-level "Places in the woods" option (#sLand) on main, and the Objects density option replaces
+  "Things to find" (#sAmt) where they overlap. Remove the old options instead of showing both.
+- Any size or distance shown in setup descriptions or previews goes through fmtLen/fmtDist (feet and miles by default, metric by
+  setting; owner, msg 63).
+- Owner (msg 23): "just make sure there's a good variety in the map". Within one map type, regions must still differ (dense dead
+  stands, meadows, ridges, river valleys, marshy pond edges, cliffs). Check this with the overhead shots.

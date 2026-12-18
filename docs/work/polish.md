@@ -1,0 +1,104 @@
+# Stream: polish (requirements-audit gaps, merge checks, final quality pass and play test)
+
+This file holds what the requirements audit (docs/REQUIREMENTS.md) found that no stream owned: work that fits no stream, and
+checks on running streams (people/characters2, water, monster-play, ui-phone, motion) that can only be done after they merge.
+Start each part only when the streams it names are merged into the main branch. Read docs/DESIGN.md first.
+
+## Added by the requirements audit
+
+### A. Controls, pause and remapping (new work; start after ui-phone and motion merge, since both rewrite 80-settings.js)
+
+Owner (msg 2): "since this game is going to be a full screen game a lot of the time, you also need to have it where pause is
+either escape or P or something that doesn't bring you out of full screen, because that can break the suspension."
+1. Pause on Esc **and** P during play, without ever leaving full screen. In full screen call
+   `navigator.keyboard.lock(['Escape'])` where supported (Chromium), so Esc reaches the game and pauses. Where it is not supported,
+   P is the reliable pause key, and the pause screen says so ("Press P to pause"). Today 86-hud-touch.js maps only Escape to
+   togglePause, and the IJKL keyboard preset binds KeyP to "drop light" (80-settings.js KBL): move that binding. Esc still
+   closes dialogs first (how/adv/hist/set), as it does now. It works together with the Back button handling in join-anytime.
+
+Owner (msg 2): "There should be separate layouts for your phone upright or your phone sideways. It shouldn't just try to keep the
+same layout for up and down."
+2. Separate touch layouts for portrait and landscape: store `S.pos` per orientation (e.g. `S.posP` / `S.posL`, migrating the old
+   `S.pos` into landscape). The layout editor edits the layout of the current orientation and says which one it is. Each
+   orientation gets good defaults and its own Reset. Switching orientation mid-game swaps layouts smoothly.
+
+Owner (msg 2): "It should let you completely remap your clicks and key binds to do whatever you want it to. You should have the same
+tools for controllers, pretty much anything. And you should pretty much have it where it's great and it comes with really good
+defaults ... You can have the game controls be as simple or as complicated as you want."
+3. Mouse buttons can be remapped: left, right, middle, back and forward, plus the wheel, can each be bound to any action in the
+   same capture UI as keys. Today 80-settings.js says "Left mouse uses what is in your hands" and only keys can be rebound.
+4. Gamepads get per-button rebinding (capture a button press for any action) on top of the 4 presets (PLY), with conflict
+   warnings and Reset. The Xbox, PlayStation and generic button names follow padName.
+5. Simple and Advanced control presets: Simple (fewest buttons, context actions merged on one "use" button, auto-run options)
+   and Advanced (every action on its own input). Very good defaults on every input type. Switching preset never loses custom binds
+   without asking.
+
+Owner (msg 17): "by default, it shouldn't be tap the button to run and then tap to stop. It should be hold the button to run and
+then release to stop. That should be a toggle you can change in settings."
+6. Bug: `SET0.runT` defaults to `true` (80-settings.js:11), so the gamepad run button is tap-to-toggle by default
+   (86-hud-touch.js:51 padPoll), and the visible "Run button" setting shows "Tap on, tap off". Set the default to hold, and
+   migrate stored settings that still have the old default.
+7. One "Run: Hold / Tap to toggle" setting that applies to keyboard, gamepad and touch. Today the visible toggle writes `S.runT`,
+   which only the gamepad reads; the touch button reads `S.runToggle`, which has no UI; and the keyboard has no toggle at all.
+   Add the same Hold/Toggle choice for crouch and aim (`S.crouchToggle` / `S.aimToggle` already exist in 47-input-modes.js
+   but have no UI). Test all three inputs × both modes.
+
+### B. Wounds and blood (new work; start after people/characters2 merges, since it owns 13-charshader.js and the body textures)
+
+Owner (msg 23): "the people need to get real damage whenever you get hurt. So like if they get hit on the head, they have a head
+bruise and wound and stuff. And blood needs to be obvious and clean, but not like a ton of blood just dumped on the ground for
+anything. It needs to be realistic."
+1. Localized visible damage: record where each hit lands (bone or region plus a point on the body; the sim already tracks
+   `limb`/`wound`/`cut` per limb in 40-sim.js) and render it there. A head hit leaves a bruise and a cut on the head; arm, leg and
+   torso hits leave bruises, cuts and torn or bloodied cloth at that spot. Use a small per-person damage atlas or decal list in
+   body UV space, read by the character shader. Today main tints the whole body with one `uBlood`/gore value. Wounds darken and
+   swell over a few minutes, and bandaging covers them. Sync compactly over the network so others see the same wounds, and keep
+   it cheap on phones.
+2. Blood looks clean and realistic: wet and glossy on the wound and soaking into the clothing around it, small drips while
+   bleeding, a few spatters on a strong hit, and no big pools for every hit. The ground decals (85 `G.blood`, capped at 70) dry
+   and fade over time. The blood trail stays heavy for a severed limb with no tourniquet and much lighter once bound. Check it in
+   the monster's heat vision after monster-play merges (fresh blood glows, then cools).
+3. Tests: screenshots of a hunter hit on the head, arm and leg, then the same wounds a few minutes later, from close and from
+   6 m, at high and low quality. A numeric check that wound data survives the network round trip.
+
+### C. Checks after the running streams merge
+
+- **Units (check after ui-phone and people/characters2 merge).** Owner (msg 63): "make sure things are in the imperial system by
+  default with this setting to go to metric. So feet and inches by default." ui-phone stores `S.units` as `'imp'|'met'`
+  (97-units.js). characters2's `metricUnits()` (10-characters.js) checks `S.units=='m'`, so after both merge the height would
+  never switch to metric, and its metric text is "178 cm" instead of "1.78 m". Make characters2's `heightText` call `fmtHeight`
+  and remove its own unit logic. Then grep the merged tree for `' m'`, `' cm'`, `' km'`, `m/s` and `metres` in UI strings
+  (customize, stats panel, results screen, toasts, settings descriptions, water and monster-play text) and route each through
+  fmtHeight/fmtLen/fmtDist/fmtSpeed/statVal. Test: switch Units both ways and screenshot customize, stats and results.
+- **Run default (check after ui-phone and motion merge).** Both streams edit 80-settings.js and neither fixes A.6/A.7. Fix it on
+  the merged result.
+- **Full screen and sideways only in play (check after ui-phone merges).** Keep `notePre`/`restorePre`/`lockLand`,
+  "Full screen when playing" and "Turn sideways when playing" (msg 58, 59). Check that the "Better with your phone sideways"
+  hint (86-hud-touch.js rotHint) never shows in menus or customize.
+- **Title lockup (check after ui-phone merges).** Owner (msg 42): "Whatever you write there, make sure that the game matches,
+  and whatever's in the game, make sure it matches." The logo on the loading, main menu, pause and results screens has the dark
+  outline and shadow, like the icon.
+- **Pause menu (check after ui-phone merges).** Pause reads Resume / Settings / How to play / Leave, plus the game code
+  (join-anytime) and Achievements (achievements), and still fits a 640×360 landscape phone.
+- **Outfit trade-offs (check after people/characters2 merges).** The ghillie suit and thermal gear show their real effect (heat,
+  noise, speed) in the stats panel. The heat-vision renderer from monster-play reads `heatOf()`.
+- **Name tags (check after people/characters2 merges, then spectate).** Owner (msg 61) wants names above heads, up close only,
+  which overrides msg 14's chest tag. If spectate keeps the chest tag as a detail, it must not duplicate the overhead name in the
+  same moment.
+- **favicon.ico (check at each merge).** stream/join-anytime, stream/monster-ai and stream/darkness delete favicon.ico relative
+  to their merge base. Keep main's file.
+- **Name (check at each merge).** grep for "GrimWood": the app is Grimwood.Party (msg 57).
+- **Mute on leaving the app (check after ui-phone and audio merge).** ui-phone's 97-life.js mutes through the old audio globals.
+  If the audio rewrite renames them, keep the mute working (test: hide the tab in Playwright and check the master gain is 0).
+
+### D. Final quality pass and full play test (last, after every stream is merged)
+
+Owner (msg 39): "Focus on the details, then kind of give the whole game an overview. And just test play it and give the finished
+product to me." And later: "I want the highest quality, so get me the highest quality. Like, highest textures, highest game
+physics, everything. And everything should be laid out nicely. It should be a beautiful piece of work."
+1. Play full nights in every mode: solo as a hunter, solo as the monster, a 3-browser online game with a mid-night join, and
+   phone landscape plus desktop. Look at screenshots at every step and fix rough edges in lighting, textures, animation, UI
+   spacing and sound cues.
+2. Walk docs/REQUIREMENTS.md line by line. Every line must be `[x]` with a file or test as proof, or have a written reason.
+3. Performance check at the end on the low phone path and desktop high (see perf.md).
+4. Then the coordinator tells the owner it is finished and live on grimwood.party (msg 13, 16, 56).

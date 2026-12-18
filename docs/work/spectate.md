@@ -31,3 +31,15 @@ else, and it's appropriate to different things."
      between people).
 3. Tests: Playwright scenarios (die early, spectate, switch with each input type, orbit, zoom), screenshots at phone landscape
    and desktop, and a check that names appear/disappear with distance and action.
+
+## Added by the requirements audit
+- Decision on names (record it in docs/DESIGN.md "Names and family-friendly mode"): msg 61 overrides msg 14. Msg 14 said "it does
+  display like a name tag on their chest ... it's not like something that displays above their head"; msg 61 says "you can see
+  their name above their head, but you have to be like close proximity". The overhead name, shown up close and only in calm
+  moments, is the requirement. The embroidered chest tag from stream/characters2 may stay as a physical detail, but it must not
+  show the same name twice at the same moment, so fade one out when the overhead name is shown. Every displayed name goes
+  through cleanText (family-friendly mode, msg 14).
+- Today main only has "next person" (specGo(1) in 85-fx-camera-input.js, "Click/Tap: See the others"). Keep it working while
+  adding previous, the edge zones, the orbit camera and the pad bumpers. Prompts follow the input device (padName, Tap/Click).
+- Any distance shown, such as "120 ft away" in the spectator label, goes through fmtLen/fmtDist (ui-phone's 97-units.js:
+  feet and inches by default, metric by setting, msg 49 and 63).

@@ -25,3 +25,13 @@ achievements for everything. But these are secondary to the gameplay, the core m
   important gameplay, respecting the no-HUD rule (brief, then gone).
 - Tests: unit tests for the rules; scripted scenarios triggering a sample of achievements; screenshots of the screen and the toast
   at phone landscape and desktop.
+
+## Added by the requirements audit
+- Distances in achievement names, descriptions and progress ("walk 10 miles", "fall 30 ft") go through fmtLen/fmtDist from
+  ui-phone's 97-units.js. Imperial is the default, with metric by setting (owner, msg 63: "make sure things are in the imperial
+  system by default with this setting to go to metric"). Define the thresholds in metres and only format them for display.
+- Names in toasts ("Mara lit your torch") go through cleanText (family-friendly mode).
+- The Deaths category feeds on the cause main already records (killH(e,'bled'...), h.lastHow). Extend the causes for drowning,
+  falling off the rim and teammate fire as the water and strategies work lands.
+- The pause screen (ui-phone layout) must make room for the Achievements button next to Resume / Settings / How to play /
+  Leave and the game code, and still fit a 640x360 landscape phone.
