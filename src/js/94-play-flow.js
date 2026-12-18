@@ -732,7 +732,9 @@ function partyHostBack(r) {
   toast('Back in your game');
 }
 if (PARTY0 && !JOIN_LINK) {
-  const t0 = Date.now(), iv = setInterval(() => {
+  /* the minute for the game server counts from the end of loading (a slow phone can take longer than that to load) */
+  let t0 = Date.now(); const iv = setInterval(() => {
+    if (!$('load').hidden) t0 = Date.now();
     if (Date.now() - t0 > 60e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
     if (!$('load').hidden || $('menu').hidden || DLG.on) return;
     if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after a minute)

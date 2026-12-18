@@ -51,7 +51,7 @@ async function player(name, ctxOpts, via = port) {
   await p.goto(`http://127.0.0.1:${via}/`);
   const P = {p, name, E: s => p.evaluate(s => window.__E(s), s)};
   await setup(P);
-  P.until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await P.E(expr)) return true } catch (e) {} await sleep(200) } ok(false, name + ': ' + what + ' (timed out)'); return false };
+  P.until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await P.E(expr)) return true } catch (e) {} await sleep(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await P.E(`JSON.stringify({phase:G.phase,me:!!G.me,waiting,room:Net.room,kind:Net.kind,code:LB.code,joining:LB.joining,party:store.get('party',null),match:!!store.get('match',null),shown:[...document.querySelectorAll('.scr,#wait,#menu,#play')].filter(e=>!e.hidden).map(e=>e.id),jn:$('jn')&&$('jn').textContent,toasts:window.__toasts})`)) } catch (e) {} return false };
   return P;
 }
 const shot = async (P, n) => { try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n) } };

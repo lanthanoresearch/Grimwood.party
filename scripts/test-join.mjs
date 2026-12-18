@@ -227,7 +227,7 @@ async function part3() {
   await D.until(`G.phase=='play'&&!!G.me&&G.setup.code=='${code}'`, '?join link joined mid-night', 60000);
   ok(!/join=/.test(await D.E('location.search')), 'the link is cleared from the address bar');
   await A.p.waitForTimeout(2000);
-  ok((await people(B)).includes('Dov'), 'B sees Dov arrive');
+  { const pb = await people(B); ok(pb.includes('Dov'), 'B sees Dov arrive'); if (!pb.includes('Dov')) log('   B sees', pb, '| host has', await people(A), '| Dov is', await D.E('myName()')) }
   live = [A, B, D];
 
   /* the host leaves in the middle of the night: someone else hosts, same code, the night goes on */
