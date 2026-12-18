@@ -20,6 +20,8 @@ const REACH = {
   chute: { hw: [2.1, 2.9], D: [1, 1.35],  v: [3.3, 4],   tu: .92, gr: .9, p: 1.7, sl: .04,   len: [16, 28] },
 };
 const RTYPES = ['pool', 'run', 'ford', 'rapid', 'chute'];
+/* the fastest and roughest a steep stretch may make each kind of reach (speed m/s, turbulence) */
+const RIFFLE = { pool: [1.1, .4], ford: [.95, .34], run: [2.2, .6], rapid: [3.6, .75], chute: [3.6, .75] };
 /* per-sample channels of a river (Float32Arrays) */
 const RCH_ = ['X', 'Z', 'S', 'TX', 'TZ', 'K', 'L', 'HC', 'WL', 'WR', 'D', 'TH', 'PL', 'PR', 'BL', 'BR', 'UL', 'UR', 'V', 'TU', 'GR', 'ED', 'ES', 'CR', 'VS', 'FT', 'TY'];
 
@@ -287,9 +289,11 @@ function riverProfile(R, Rv) {
     const hd = smooth(-10, 70, S[i]);
     const hw = mx(r.hw, nb_ ? nb_.hw : r.hw) * lerp(.22, 1, hd), D = mx(r.D, nb_ ? nb_.D : r.D) * lerp(.3, 1, hd);
     let v = mx(r.v, nb_ ? nb_.v : r.v), tu = mx(T.tu, T2.tu);
-    /* a steep stretch inside a calm reach is a riffle */
+    /* a steep stretch inside a calm reach is a riffle: brisker and rougher, but a ford stays a ford (wadeable, under
+       a metre a second, wherever the land makes its level fall) and a run never becomes a rapid */
     const sl = (L[max(0, i - 2)] - L[min(n - 1, i + 2)]) / (RSTEP * 4);
-    { const rf = smooth(.01, .04, sl); tu = max(tu, rf * .75); v = max(v, lerp(v, min(3.6, .6 + sl * 70), rf)) }
+    { const rf = smooth(.01, .04, sl), cap = RIFFLE[r.t] || RIFFLE.run;
+      tu = max(tu, rf * cap[1]); v = max(v, min(cap[0], lerp(v, min(3.6, .6 + sl * 70), rf))) }
     /* bends: the deep line swings to the outside, a gravel bar builds on the inside, the outer bank is undercut */
     const kk = K[i], bar = smooth(.006, .03, abs(kk)) * (r.t == 'chute' ? .3 : 1), sg = kk > 0 ? 1 : -1;
     const th = -sg * min(.5, abs(kk) * 22) * hw * smooth(.002, .012, abs(kk));
