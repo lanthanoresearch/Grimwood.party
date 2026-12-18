@@ -30,13 +30,20 @@ Round 1 left these quality problems; fix them all and push quality much further 
 - Performance: keep LODs; morph application cached per appearance; low quality path.
 Report the final appearance fields and LOOK_FIELDS precisely.
 ## Status (people stream)
-- Done: knitted two-turn scarf with fringe (rib stitches drawn from cloth coordinates), fitted hood
-  (hat 3), hockey mask shell with vents and straps, bandana, glasses/shades, draping thermal poncho
-  with foil lining, hair fixes (throat, partings, hats), subtle chest tags, monster face detail.
+- Done: knitted two-turn scarf with fringe, fitted hood (hat 3) and a hoodie's hood lying down on the
+  back with drawstrings, hockey mask shell with vents and straps round the head, bandana, glasses and
+  shades, draping thermal poncho with foil lining, hair fixes, chest tags, monster face detail.
+- Head coverings (16x-headwear.js) are cloth or rubber meshes shaped on a spherical field of each
+  head, never paint: rib-knit balaclava with one eye slot, burlap sack with a rope, rubber gas mask
+  with one canister, goggles, and every hat (beanie, cap and backwards cap with panels and bill, wide
+  brim, trapper with fur flaps, hard hat, bucket hat). Long hair is pressed under hat rims and under
+  the straps of the hockey mask and goggles, and falls below them.
 - Test: `node scripts/test-wear.mjs [only=scarf] [body=f] [frames=run] [v=1]` skins body and item on
-  the CPU (dual quaternions, as the shader) in standing, head-turned, running, knocked-down and
-  getting-up frames for five bodies. Scarf, hood, hockey mask, bandana and glasses pass in every
-  upright frame. Known: the poncho is still crossed by the forearms and hands (under 1% standing,
-  up to 4.5% running); ragdoll frames (fall~, heap~) fold limbs through worn things (reported only:
-  there is no cloth simulation).
-- Not yet: balaclava as real knit, face and eye refinement, clothing detail, expression checks.
+  the CPU (dual quaternions, as the shader, with the ragdoll's bone remap) in stand, look, talk,
+  scream, blink, run, run2, fall, heap, up and climb for five bodies and every item, AP0 included.
+  `node scripts/probe-people.mjs <out> <cases.json>` takes close-ups of any look. Known: the poncho
+  is still crossed by the forearms (about 0.5% standing, 2% running); the balaclava has one small
+  spot at the base of the neck; ragdoll frames (fall, heap) fold the head and limbs through worn
+  things (reported only: there is no cloth simulation).
+- Not yet: face and eye refinement (skin, lips, beard, lashes, mouth), clothing silhouettes and
+  detail, hair styles 3/6/8/9, monster forearms and snout, body shape range.

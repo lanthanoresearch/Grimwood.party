@@ -548,14 +548,61 @@ function buildHood(B) {
   return wearUpload(m);
 }
 
+/* ---------- a hoodie's hood, down ---------- */
+/* The hood lies folded on the upper back: a thick roll where its opening edge turns over at the neck,
+   a soft pouch hanging between the shoulder blades, the edge running round the sides of the neck to
+   cross at the front neckline, and two drawstrings hanging from there down the chest. */
+function buildHoodDown(B) {
+  const J = B.J, m = wearMesh(), yN = B.land[0], c = [0, J.nec[2] - .01];
+  const torso = i => BODY.armW[i] < .15 && BODY.headW[i] < .4 && BODY.handW[i] < .1;
+  const F = cylField(B, c, -PI, PI, 72, yN - .24, yN + .07, 44, torso, 2);
+  const skin = p => skinMix(wearSkin(B, p, torso, 6), skinOne(2), .4);
+  /* the pouch: from the neck's sides (A1) round the back; it hangs lowest in the middle */
+  const A1 = 1.7, NA = 40, NY = 18, rows = [];
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) {
+    const a = A1 + i / NA * 2 * (PI - A1), u = sin((i / NA) * PI), t = j / NY;
+    const top = yN + .018 - .006 * u, drop = .04 + .13 * u ** 1.3, y = top - drop * t;
+    /* a thick roll at the top, then the pouch, thinning to its rounded bottom */
+    const off = .004 + .02 * exp(-(((t - .1) / .13) ** 2)) + .014 * sin(t * PI) ** .8 * u + .002 * sin(a * 7 + t * 5) * t;
+    const p = clearOut(B, cylPt(c, a, y, F.r(a, y) + off), torso, .003);
+    rows.push({p, n: norm([sin(a), .3, cos(a)]), ao: .6 + .4 * smooth(0, .3, t) * smooth(1, .7, t)});
+  }
+  wearSlab(m, rows, NY + 1, NA + 1, .004, 16, skin);
+  /* the opening's edge round the sides of the neck to the front, where the two sides cross */
+  const edge = [];
+  for (let k = 0; k <= 36; k++) {
+    const t = k / 36, a = lerp(-A1 - .05, A1 + .05, t), q = abs(a) / A1, y = yN + .016 - .05 * smooth(.75, 0, q) ** 1.3;
+    edge.push(clearOut(B, cylPt(c, a, y, F.r(a, y) + .009), torso, .008));
+  }
+  wearTube(m, edge, .0085, 16, skin, {ns: 8, ry: () => .006});
+  /* the drawstrings */
+  const v = edge[18];
+  for (const s of [-1, 1]) {
+    const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(clearOut(B, add(v, [s * (.018 + .004 * t), -.012 - .1 * t, .004]), torso, .003)) }
+    wearTube(m, pts, .0024, 16, skin, {ns: 5});
+  }
+  return wearUpload(m);
+}
+
 /* ---------- the bandana ---------- */
 /* A cotton square folded to a triangle, over the nose and mouth: it spans the face from the bridge of
    the nose, hangs straight down from the jaw to a point below the chin (it never follows the throat),
    and is tied behind the head in a knot with two short tails. Skinned to the head and jaw. */
+/* the bottom of this body's chin: the lowest point of the jaw on the middle line (cached) */
+function chinOf(B) {
+  if (B.chinY) return B.chinY;
+  const st = BODY.st, P = B.P; let y = 9;
+  for (let i = 0; i < BODY.nv; i++) {
+    if (st[i * BODY_ST + 8] != 0 || abs(P[i * 3]) > .012 || P[i * 3 + 2] < B.land[3]) continue;
+    let jw = 0; for (let k = 0; k < 4; k++) if (st[i * BODY_ST + 4 + k] == 17) jw += st[i * BODY_ST + k] / 255;
+    if (jw > .5) y = min(y, P[i * 3 + 1]);
+  }
+  return B.chinY = y < 9 ? y : HUMLAND.chinY + B.J.hea[1] - BODY.J0.hea[1];
+}
 function buildBandana(B) {
   const J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1];
   const headish = i => BODY.headW[i] > .45 && BODY.st[i * BODY_ST + 8] == 0;
-  const c = [0, B.land[3]], eyeY = B.land[2], noseY = B.land[1], chin = HUMLAND.chinY + dh;
+  const c = [0, B.land[3]], eyeY = B.land[2], noseY = B.land[1], chin = chinOf(B);
   const A0 = 1.45, F = cylField(B, c, -A0, A0, 64, chin - .1, eyeY + .02, 56, headish, 2.2);
   const ear = eyeY - .025;
   /* where the cloth ends: top edge over the nose bridge, the lower edge a point under the chin */
@@ -581,7 +628,7 @@ function buildBandana(B) {
   /* (and the point lower down half goes with the neck and chest, so a bowed head does not push it into the chest) */
   const body = i => BODY.headW[i] < .5 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
   const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * smooth(chin - .07, chin - .025, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .85),
-    wearSkin(B, p, body, 5), smooth(chin - .02, chin - .08, p[1]) * .6);
+    wearSkin(B, p, body, 5), smooth(chin - .005, chin - .06, p[1]) * .8);
   wearSlab(m, rows, NY + 1, NA + 1, .0022, 19, skin);
   /* the tie: a band from each side round the back of the head to a knot, then two short tails */
   const S = cylField(B, c, -PI, PI, 48, chin - .05, eyeY + .06, 40, headish, 1.5), head = skinOne(4);
@@ -851,6 +898,7 @@ function wearList(A) {
   if (scarfOn(A) && !ponchoOn(A) && !ghillieOn(A)) L.push('scarf');
   if (hockeyOn(A)) L.push('hockey:' + hairStyleOf(A));
   if (hoodOn(A)) L.push('hood');
+  else if (A.top == 5 && !ponchoOn(A) && !ghillieOn(A)) L.push('hooddown');
   if (bandanaOn(A)) L.push('bandana');
   const fc = A.f | 0; if (fc == 5) L.push('glasses'); else if (fc == 6 || fc == 8) L.push('shades');
   /* head coverings (16x-headwear.js); those with straps or crowns over the hair depend on the hair style */
@@ -868,7 +916,7 @@ function wearOf(B, A, item, force) {
   if (!force && WEAR.queue >= 1) return null;   // one new item per frame; the rest wait a frame
   WEAR.queue++;
   const it = item.split(':')[0];
-  w = it == 'scarf' ? buildScarf(B) : it == 'hockey' ? buildHockey(B, A) : it == 'hood' ? buildHood(B) : it == 'bandana' ? buildBandana(B) : it == 'glasses' ? buildGlasses(B, 0) : it == 'shades' ? buildGlasses(B, 1) : it == 'poncho' ? buildPoncho(B)
+  w = it == 'scarf' ? buildScarf(B) : it == 'hockey' ? buildHockey(B, A) : it == 'hood' ? buildHood(B) : it == 'hooddown' ? buildHoodDown(B) : it == 'bandana' ? buildBandana(B) : it == 'glasses' ? buildGlasses(B, 0) : it == 'shades' ? buildGlasses(B, 1) : it == 'poncho' ? buildPoncho(B)
     : it == 'balac' ? buildBalaclava(B) : it == 'sack' ? buildSack(B) : it == 'gasmask' ? buildGasMask(B, A) : it == 'goggles' ? buildGoggles(B, A) : it.startsWith('hat') ? buildHat(B, A, +it.slice(3)) : buildGhillie(B, A);
   WEAR.cache.set(k, w);
   if (WEAR.cache.size > 48) { const [k0, o] = WEAR.cache.entries().next().value; WEAR.cache.delete(k0); o.free() }

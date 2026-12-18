@@ -402,7 +402,9 @@ const HAT_RIM = {
 /* how low hair is pressed flat under a hat (the trapper's ear flaps and back flap reach lower) */
 function hatHairY(B, ht, p) {
   const y = hatRimY(B, ht, p); if (ht != 5) return y;
-  const a = abs(headSph(B).aOf(p)); return y - .09 * smooth(1.05, 1.35, a) * smooth(2.25, 1.95, a) - .03 * smooth(2.3, 2.7, a);
+  /* (the same curtain as the flaps in buildHat, a little lower) */
+  const q = abs(headSph(B).aOf(p)), ear = exp(-(((q - 1.6) / .42) ** 4));
+  return y - (max(.09 * ear, .05 * smooth(1.7, 2.3, q)) + .008) * smooth(.95, 1.15, q);
 }
 function hatRimY(B, ht, p) {
   const r = HAT_RIM[ht]; if (!r) return 9;

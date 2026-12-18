@@ -40,11 +40,7 @@ function kitWarp(p, N) {
 function kitPrims(A) {
   const {p, c, m} = prims(), H = 4, fc = A.f | 0, ht = A.hat | 0;
   /* the scarf and the hockey mask are fitted to each body: 16w-wear.js */
-  /* a hoodie's hood, down: a soft roll of cloth behind the neck, and its drawstrings */
-  if (A.top == 5 && ht != 3 && !ponchoOn(A) && !ghillieOn(A)) {
-    c([-.07, 1.505, -.075], [.07, 1.505, -.075], .045, .045, 3, 16, .03, {s: [1, .8, 1]}); c([0, 1.47, -.11], [0, 1.53, -.098], .05, .04, 3, 16, .03, {s: [1.3, 1, .7]});
-    m([.03, 1.47, .1], [.034, 1.36, .118], .0035, .003, 2, 9, .002);
-  }
+  /* a hoodie's hood, down, is fitted to each body: 16w-wear.js */
   /* faces */
   /* glasses and sunglasses are fitted to each face: 16w-wear.js */
   /* hats, the gas mask, goggles, sack and balaclava are fitted to each head: 16x-headwear.js */
@@ -53,7 +49,7 @@ function kitPrims(A) {
 }
 const kitCache = new Map(), kitFit = new Map();
 const scarfOn = A => (A.sf ?? 1) > 0 && !A.scarfOff;
-const kitKey = A => [0, 0, A.top == 5 && !ponchoOn(A) && !ghillieOn(A) ? 1 : 0].join();
+const kitKey = A => '0,0,0';
 function kitOf(A) {
   const k = kitKey(A);
   let m = kitCache.get(k);
