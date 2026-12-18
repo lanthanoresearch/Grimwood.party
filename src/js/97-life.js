@@ -45,6 +45,7 @@ addEventListener('pagehide', appLeave);
 addEventListener('pageshow', () => { if (!document.hidden) appBack() });
 document.addEventListener('freeze', appLeave);
 document.addEventListener('resume', () => { if (!document.hidden) appBack() });
-/* phones: a call, the notification shade, another app on top */
-addEventListener('blur', () => { if (TOUCH0 && !window.__T) appLeave() });
+/* phones: a call, the notification shade, another app on top; computers: switching to another window.
+   A blur that is over at once (a permission prompt, the full-screen switch) does not count. */
+addEventListener('blur', () => { if (window.__T) return; clearTimeout(LIFE.bt); LIFE.bt = setTimeout(() => { if (!document.hasFocus()) appLeave() }, TOUCH0 ? 0 : 250) });
 addEventListener('focus', () => { if (!document.hidden) appBack() });

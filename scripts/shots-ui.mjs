@@ -52,7 +52,7 @@ const SCREENS = [
   ['game-cap', `GAME;capShow('The first night','Stay together. Keep the fire.');$('cap').classList.add('on');skipBtn(1,()=>{})`, 2],
   ['how', `GAME;openHow(0)`, 2],
   ['pause', `GAME;togglePause(true)`, 2],
-  ['pause-online', `GAME;G.setup.solo=false;LB.solo=false;togglePause(true);if(typeof pcDemo=='function')pcDemo()`, 2],
+  ['pause-online', `GAME;G.setup.solo=false;LB.solo=false;togglePause(true);$('pcBox').hidden=false;$('pcCode').textContent='WXYZ'`, 2],
   ['wait', `waitFor('Connection lost','Trying to get you back in.')`, 2],
   ['end', `END`, 4],
 ];

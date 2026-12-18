@@ -143,10 +143,25 @@ function custUI() {
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (CUST.tab == 'feats') featsUI(d);
   else {
+    /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,
+       so the panel stays short; the camera frames the part being changed */
+    const F = fieldsOf(CUST.tab).filter(visible), subs = [...new Set(F.map(f => f.sub).filter(Boolean))];
+    let only = null;
+    if (subs.length > 1) {
+      CUST.sub = CUST.sub || {};
+      only = subs.includes(CUST.sub[CUST.tab]) ? CUST.sub[CUST.tab] : subs[0];
+      const bar = el('div', 'csubs'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', tabName());
+      for (const n of subs) {
+        const b = el('button', null, n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n == only);
+        b.onclick = () => { if (CUST.sub[CUST.tab] == n) return; CUST.sub[CUST.tab] = n; const f = F.find(f => f.sub == n); if (f && f.cam) { MENU.view = f.cam; MENU.spinT = 0 } custUI(); $('cbody').scrollTop = 0 };
+        bar.append(b);
+      }
+      d.append(bar);
+    }
     let sub = null;
-    for (const f of fieldsOf(CUST.tab)) {
-      if (!visible(f)) continue;
-      if (f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
+    for (const f of F) {
+      if (only && f.sub && f.sub != only) continue;
+      if (!only && f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
       d.append(f.k == 'st' ? kitField(f) : fieldUI(f));
     }
   }
@@ -314,6 +329,12 @@ addEventListener('keydown', e => {
   if (!custOpen()) return;
   if (DLG.on) return;
   if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
+  else if (CUST.more && (e.code == 'ArrowDown' || e.code == 'ArrowUp')) {
+    /* up and down through the More menu */
+    e.preventDefault();
+    const L = [...$('cMore').querySelectorAll('button:not(:disabled)')], i = L.indexOf(document.activeElement);
+    const n = L[(i + (e.code == 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n && n.focus();
+  }
   else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && (e.code == 'ArrowRight' || e.code == 'ArrowLeft')) { e.preventDefault(); custTab(e.code == 'ArrowRight' ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });

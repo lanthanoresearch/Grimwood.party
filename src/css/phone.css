@@ -53,6 +53,8 @@
  .ctabs button[aria-selected=true]{border-left-color:var(--em);background:rgba(236,229,214,.06)}
  .cbody{padding:2px 12px 12px}
  .csub{margin:10px 0 0;font-size:11px}
+ .csubs{margin:0 -12px;padding:6px 12px 6px;top:-2px;gap:5px}.csubs button{min-height:34px;padding:0 12px;font-size:13px}
+ .cf input[type=range]{height:32px}
  .cf{gap:6px;padding:8px 0}.cfh{font-size:14px}.cfv{font-size:13px}
  .chips{gap:5px}.chips button{min-height:36px;padding:0 11px;font-size:14px}
  .sw{gap:6px}.sw button{width:30px;height:30px}
@@ -102,9 +104,21 @@
  .lopts.tabbed>section #opts{grid-column:1/-1}
  .lopts.tabbed>section>.f:has(#opts){grid-column:1/-1;grid-template-columns:1fr;border-bottom:0;padding-top:6px}
 
- /* settings */
+ /* settings: labels beside their controls, two toggles to a row */
  #set{padding:calc(8px + var(--st)) calc(14px + var(--sr)) calc(4px + var(--sb)) calc(14px + var(--sl))}
  .shead h2{font-size:22px}
+ #pane{gap:8px var(--s4)}
+ #pane>.f:not(.sl){grid-template-columns:minmax(84px,max-content) minmax(0,1fr);align-items:center;column-gap:14px}
+ #pane>.f:not(.sl)>span{max-width:150px;line-height:1.25}
+ #pane .seg button{min-height:38px;font-size:var(--fs-s)}
+ #pane>.tog{min-height:42px;font-size:var(--fs-s)}#pane>p.dim{font-size:var(--fs-s)}#pane>h3{margin-top:4px;font-size:var(--fs-l)}
+ #pane>.sm{min-height:40px}
+ #keys button{min-height:34px}
+
+ /* how to play */
+ #how{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}
+ #how .card{padding:12px 18px 14px;gap:8px}#hwT{font-size:var(--fs-xl)}#hwG{font-size:var(--fs-s);line-height:1.35}
+ #hwK{font-size:var(--fs-s);gap:4px 12px;line-height:1.3}#how .row .big,#how .row .sm{min-height:44px}
 
  /* pause */
  .pcard{grid-template-columns:minmax(0,1fr) minmax(220px,260px)}
