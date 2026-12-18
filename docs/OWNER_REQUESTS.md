@@ -268,6 +268,18 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**67.** Make sure the monster's heat vision is mainly red, like the classic red vision. Make sure that the monster's eyes aren't like glowing so brightly you can see them from any distance, but like the farther away they just turn into pin dots or whatever. Make sure the map is darker and that the monster's night vision is actually night vision and heat vision, and he can kind of see multiple layers to things. Like he can see everything very clearly, although bright lights are pretty blinding to him. And normal vision, he can see just like normal. Things should work in a good way. Make sure that night vision that people can find shines like a infrared light out, and when the monster's using his night vision or whatever, he can see that like a flashlight.
+
+---
+
+**68.** Make sure that when it comes to friends, the way it works is there is going to be the list of all players or whatever, and you can invite anyone you want to be your friend. But it's up to them. They'll see your friend request and they can either accept or decline. And that's how you can get your list. But you should be able to search them by their name or by their code. And you can give your code to people. Your code should be available to be seen in your profile. Everyone should have a profile which shows what they currently look like, shows any achievements they have, shows pretty much all the details about them. Optional things in profiles that should be off by default but can be turned on is when you join, when you started playing or whatever, how many friends you have. Those should be off by default, but you can turn them on. Make sure that everything's robust. The whole game plays really well, and you don't have to worry about anything.
+
+---
+
+**69.** the stepping on people needs to be more realistic, and whenever you swing to hit people, it's not like the one person you hit. If you end up hitting everybody, everyone gets hit. You're a giant beast when you're the monster. And the blood needs to be more natural. Night vision can just, it's to help you see in the dark, and heat becomes even obvious, but it's red. That's the main thing, is it's red vision. And living warm things and fire and heat stands out as like yellow or white. I don't know, pretty much just make it good, make it really robust. Make sure the way that everything interacts is great.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
