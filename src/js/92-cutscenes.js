@@ -67,6 +67,7 @@ function startRise() {
   const R = G.R || result(G.winner); R.me = G.me ? G.me.id : 0; R.seed = G.setup && G.setup.seed; R.opt = G.setup && G.setup.opt;
   G.R = R;
   const H = store.get('hist', []); H.unshift(R); store.set('hist', H.slice(0, 40));
+  if (typeof acctStat == 'function') acctStat(R);   // the account's totals (95-friends)
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
@@ -248,6 +249,7 @@ function resScene(R, hist) {
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
   R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end');
 }

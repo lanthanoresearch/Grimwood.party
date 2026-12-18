@@ -12,7 +12,7 @@ It runs in the browser on WebGL 2 with a hand-written engine. It can be installe
 | `src/css/` | Styles (`fonts.css` holds the embedded font) |
 | `src/js/` | Game code, joined in file-name order into one script. `00-core` math, `01-gl-textures`, `02-meshes` props, `10-characters` models and rig, `20-world` terrain/world gen, `30-render` shaders/renderer, `40-sim` gameplay, `50-ai`, `60-audio`, `70-net`, `80-settings`, `85-fx-camera-input`, `86-hud-touch`, `90-menu-ui`, `99-boot` |
 | `assets/` | Files loaded at runtime (models, textures, sounds) |
-| `server/` | Node server: serves the game, relays multiplayer, keeps the open-games list and accounts |
+| `server/` | Node server: serves the game, relays multiplayer, keeps the open-games list, accounts and friends |
 | `deploy/` | Caddy, systemd and update scripts for the server |
 | `docs/` | Setup guides and design notes |
 | `scripts/` | `build.mjs` builds `index.html`; `smoke.mjs` boots the game headlessly and plays a little |
@@ -26,6 +26,8 @@ node scripts/test-filter.mjs    # unit tests for the family-friendly name filter
 node scripts/test-join.mjs      # starts the server and plays games in several browsers: one code for life, joining mid-night, open games, host hand-over
 node scripts/test-back.mjs      # the Back button everywhere, desktop and an Android phone, and the "Leave the game?" question
 node scripts/test-server.mjs    # server unit tests: the site-wide cap and its line, hosts handing over, games closing
+node scripts/test-social.mjs    # server tests for accounts, friends, presence, invites and push (against a mock push service)
+node scripts/test-friends.mjs   # several browsers: friend requests, presence, Join and Invite, parties, another device, push in the service worker
 node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, memory, event-loop delay, bandwidth)
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)

@@ -1,0 +1,150 @@
+/* ===== Friends: the menu button, the Friends panel, cards, Add friend, the account, notifications =====
+   Loaded after the other sheets (it is named so), on the same type and spacing scale. */
+
+/* ---------- the Friends button (main menu, pause) with its badge ---------- */
+.frb{position:relative}
+.mnav .frb{gap:10px}
+.frb small{font:400 var(--fs-s)/1 var(--sans);color:var(--dim);white-space:nowrap}
+.frb small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 7px var(--good);margin:0 7px 0 2px;vertical-align:1px}
+.badge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--em);color:#160802;font:700 13px/22px var(--sans);font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b0d0b,0 4px 14px rgba(232,105,43,.45);animation:pop .35s var(--ease) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+
+/* ---------- Add friend, and where you stand with someone ---------- */
+.af{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 9px;border-radius:999px;border:1px solid rgba(232,105,43,.55);background:rgba(232,105,43,.08);color:#f6c3a3;font-size:var(--fs-s);white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.af:hover{background:rgba(232,105,43,.2);border-color:var(--em);color:#fff}
+.af svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frtag{flex:none;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:var(--fs-xs);white-space:nowrap;letter-spacing:.02em}
+.frtag.ok{color:#bfe0a6;border-color:rgba(143,196,106,.35)}
+/* the lobby's list of people */
+#plist .af{min-height:28px;padding:0 10px 0 7px;font-size:13px}#plist .af svg{width:15px;height:15px}
+#plist li>.af,#plist li>.frtag{margin-left:auto}#plist li>.dim+.af,#plist li>.pm+.af,#plist li>.dim+.frtag,#plist li>.pm+.frtag{margin-left:0}
+#plist li:has(.prow)>.af,#plist li:has(.prow)>.frtag{margin-left:10px}
+#plist.many .af,#plist.lots .af{padding:0;width:28px;justify-content:center}#plist.many .af span,#plist.lots .af span{display:none}
+#plist.many .frtag,#plist.lots .frtag{display:none}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.phead h3{margin:0!important}
+.phead h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.phead .inv{flex:none;min-height:34px;padding:0 12px;font-size:var(--fs-s);gap:7px}.phead .inv svg{width:18px;height:18px}
+
+/* ---------- the Friends panel ---------- */
+#fr{z-index:5}
+.frc{width:min(1000px,100%);height:min(660px,100%);grid-template-rows:auto minmax(0,1fr);gap:var(--s4);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line);border-radius:12px;padding:var(--s4) var(--s5) var(--s5);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.frc .vh{gap:var(--s4);border-bottom:1px solid var(--line2);padding-bottom:var(--s3)}
+.frme{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
+.frme span{font-size:var(--fs-xs);color:var(--dim);line-height:1.15;white-space:nowrap}
+.frme b{font:400 var(--fs-xl)/1 var(--serif);letter-spacing:.12em;color:#fff;user-select:text;-webkit-user-select:text}
+.frme .sm{min-height:var(--hit-s);padding:0 12px;font-size:var(--fs-s)}.frme .sm svg{width:17px;height:17px}
+.frcols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);gap:var(--s5);min-height:0}
+.frl,.frside{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 4px 8px 2px}
+.frside{display:flex;flex-direction:column;gap:var(--s2);border-left:1px solid var(--line2);padding-left:var(--s5)}
+.frh{display:flex;align-items:baseline;gap:8px;margin:var(--s4) 0 var(--s1);font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
+.frh:first-child{margin-top:var(--s1)}.frh small{color:var(--dim);letter-spacing:.04em}
+.frr{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:calc(var(--hit) + 10px);padding:6px 4px 6px 6px;border-bottom:1px solid var(--line2);animation:up .3s var(--ease) both}
+.frt{display:grid;gap:2px;min-width:0}.frt b{font-weight:400;font-size:var(--fs-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frt span{font-size:var(--fs-s);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frr.off .frt b{color:#bdb5a5}
+.fra{display:flex;align-items:center;gap:8px}
+.fra .sm{min-height:var(--hit-s);padding:0 14px;font-size:var(--fs-s)}
+.sm.go{background:var(--em);border-color:var(--em);color:#160802;font-weight:600}.sm.go:hover{background:var(--em2);border-color:var(--em2)}
+.sm:disabled{opacity:.5;cursor:default}.sm:disabled:hover{border-color:var(--line)}
+.ic1{width:var(--hit-s);height:var(--hit-s);display:grid;place-content:center;border-radius:var(--r);color:var(--dim);transition:color .15s,background .15s}.ic1:hover{color:var(--ink);background:rgba(236,229,214,.07)}
+.ic1 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ic1 span{display:none}
+/* where someone is: green online, ember where you can join them, a ring for something to answer */
+.dot{width:10px;height:10px;border-radius:50%;background:#4a463e;justify-self:center}
+.dot.on,.dot.solo{background:var(--good);box-shadow:0 0 8px rgba(143,196,106,.6)}
+.dot.lobby,.dot.night,.dot.res{background:var(--em);box-shadow:0 0 10px rgba(232,105,43,.75)}
+.dot.inv,.dot.req{background:none;box-shadow:inset 0 0 0 2px var(--em)}
+.dot.here{background:var(--ink);opacity:.7}.dot.sent,.dot.rec{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.frempty{padding:var(--s3) 2px;color:var(--dim);font-size:var(--fs-s);line-height:1.45}
+.fradd{display:flex;gap:var(--s2)}.fradd input[type=text]{flex:1;font:400 var(--fs-l) var(--serif);letter-spacing:.12em;text-transform:uppercase}.fradd .sm{flex:none;padding:0 20px}
+.fradd input::placeholder{letter-spacing:0;text-transform:none;font-family:var(--sans);font-size:var(--fs-m)}
+.frmsg{min-height:1.4em;font-size:var(--fs-s);color:var(--dim);line-height:1.35}.frmsg.good{color:#bfe0a6}.frmsg.bad{color:#f0a07a}
+.frside .frr{grid-template-columns:10px minmax(0,1fr) auto;min-height:var(--hit)}
+
+/* ---------- cards: a request, an invite, a friend starting to play ---------- */
+/* the menus: top centre, one row (words, then the buttons), between a screen's back button and its title.
+   A night: top right, clear of the pause button, the buttons under the words. */
+#nc{position:fixed;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 160px));display:grid;gap:8px;z-index:19;pointer-events:none}
+#nc.night{left:auto;transform:none;right:calc(72px + var(--sr));width:min(430px,calc(100vw - 96px))}
+#nc.left{left:calc(20px + var(--sl));transform:none;width:min(460px,calc(44vw - 30px))}
+.ncard{position:relative;overflow:hidden;pointer-events:auto;display:grid;grid-template-columns:34px minmax(0,1fr) auto 30px;grid-template-areas:"i t a x";column-gap:12px;align-items:center;padding:10px 8px 10px 14px;border-radius:10px;background:linear-gradient(180deg,rgba(26,26,21,.98),rgba(14,15,12,.98));border:1px solid var(--line);border-left:3px solid var(--em);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:ncIn .28s var(--ease) both}
+#nc.night .ncard,#nc.left .ncard{grid-template-columns:34px minmax(0,1fr) 30px;grid-template-areas:"i t x" "i a a";padding:12px 10px 12px 14px}
+.ncard.out{animation:ncOut .2s ease both}
+@keyframes ncIn{from{opacity:0;transform:translateY(-14px)}}@keyframes ncOut{to{opacity:0;transform:translateY(-10px)}}
+.nci{grid-area:i;width:34px;height:34px;border-radius:50%;display:grid;place-content:center;background:rgba(232,105,43,.14);color:var(--em)}
+#nc.night .nci,#nc.left .nci{align-self:start}
+.nci svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nct{grid-area:t;display:grid;gap:2px;min-width:0}.nct b{font-weight:400;font-size:var(--fs-m);line-height:1.25}.nct span{font-size:var(--fs-s);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nct small{font-size:var(--fs-xs);color:#f6c3a3}
+.nca{grid-area:a;display:flex;align-items:center;gap:10px}.nca .sm{min-height:var(--hit-s);padding:0 18px;font-size:var(--fs-s)}.nca .txt{min-height:var(--hit-s);font-size:var(--fs-s);white-space:nowrap}
+#nc.night .nca,#nc.left .nca{margin-top:8px}
+.ncx{grid-area:x;width:30px;height:30px;display:grid;place-content:center;color:var(--dim);border-radius:6px}.ncx:hover{color:var(--ink);background:rgba(236,229,214,.07)}
+#nc.night .ncx,#nc.left .ncx{align-self:start}
+.ncx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* the time the card has left (ncTick); it stops while the pointer is on the card or a button in it has focus */
+.ncp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--em);opacity:.55;transform-origin:left;transition:transform .25s linear}
+.ncard.k-on,.ncard.k-yes{border-left-color:var(--good)}.ncard.k-on .nci,.ncard.k-yes .nci{background:rgba(143,196,106,.13);color:var(--good)}.ncard.k-on .ncp,.ncard.k-yes .ncp{background:var(--good)}
+
+/* ---------- the results: Add friend on a person's row ---------- */
+.rwf{position:relative;display:grid}
+.rwf.has>.rw{padding-right:150px}
+.rwf>.af,.rwf>.frtag{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.rwf>.af{min-height:32px;padding:0 12px 0 9px;font-size:13px;background:rgba(14,12,10,.85)}.rwf>.af svg{width:16px;height:16px}
+
+/* ---------- Settings: the account ---------- */
+.acard{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n f s" "x x x";align-items:center;gap:6px var(--s5);padding:var(--s4) var(--s4) var(--s4) var(--s5);margin:2px 0 var(--s2);border-radius:10px;border:1px solid rgba(232,105,43,.3);background:linear-gradient(100deg,rgba(232,105,43,.1),rgba(232,105,43,.03))}
+.acn{grid-area:n;display:grid;gap:2px;min-width:0}.acn b{font:400 var(--fs-xl)/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acn span{font-size:var(--fs-xs)}
+.acf{grid-area:f;display:grid;gap:3px;text-align:right}.acf span{font-size:var(--fs-xs)}.fcode{font:400 var(--fs-xl)/1 var(--serif);letter-spacing:.14em;color:#fff;user-select:text;-webkit-user-select:text}
+.acard>.sm{grid-area:s;min-height:var(--hit-s);padding:0 14px;font-size:var(--fs-s)}.acard>.sm svg{width:17px;height:17px}
+.acs{grid-area:x;font-size:var(--fs-s)}
+.srb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.srb .sm{min-height:var(--hit-s);padding:0 14px;font-size:var(--fs-s)}
+.sr.sb>.sm.ico svg{width:17px;height:17px}
+.amsg{grid-column:1/-1;font-size:var(--fs-s);color:#f6c3a3;padding:6px 0}
+/* dialogs: the sign-in code with its QR code, and typing one in */
+.dlg.link{width:min(540px,100%)}
+.lnk{display:grid;grid-template-columns:min(190px,40vw) minmax(0,1fr);gap:var(--s5);align-items:center}
+.qr{border-radius:8px;overflow:hidden;line-height:0;box-shadow:0 0 0 1px var(--line)}.qr svg{width:100%;height:auto;display:block}
+.lns{display:grid;gap:6px}.lns>span{font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase}
+.lnc{font:400 clamp(26px,4.6vw,36px)/1 var(--serif);letter-spacing:.1em;color:#fff;user-select:text;-webkit-user-select:text;white-space:nowrap}
+.lnt{font-size:var(--fs-s)}.lnk.old .qr{opacity:.25}.lnk.old .lnc{text-decoration:line-through;color:var(--dim)}
+.dlg.signin .shbox input[type=text]{font:400 var(--fs-l) var(--serif);letter-spacing:.1em;text-transform:uppercase}.dlg.signin .shbox input::placeholder{letter-spacing:0;text-transform:none;font-family:var(--sans);font-size:var(--fs-m)}
+.sim{min-height:1.3em;margin-top:8px;font-size:var(--fs-s)}.sim.bad{color:#f0a07a}
+.dlg.frm #dlgR{flex-wrap:wrap}
+.shbox.nmbox input[type=text]{font:400 var(--fs-l) var(--sans)}
+
+/* ---------- phones held sideways ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #fr{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
+ .frc{height:100%;padding:8px 14px 10px;gap:8px;border-radius:10px}
+ .frc .vh{min-height:40px;padding-bottom:6px;gap:10px}.frc .vh h2{font-size:var(--fs-xl)}
+ .frme{padding:3px 4px 3px 10px;gap:8px}.frme span{display:none}.frme b{font-size:var(--fs-l)}.frme .sm{min-height:32px;padding:0 10px}
+ .frcols{grid-template-columns:minmax(0,1.3fr) minmax(210px,1fr);gap:var(--s4)}
+ .frside{padding-left:var(--s4)}
+ .frr{min-height:44px;padding:3px 2px 3px 4px;gap:10px}.frt b{font-size:var(--fs-s)}.frt span{font-size:12px}
+ .fra .sm{min-height:32px;padding:0 11px}.ic1{width:32px;height:32px}
+ .frh{margin:10px 0 2px}
+ #nc{top:calc(6px + var(--st));width:min(560px,calc(100vw - 150px))}
+ #nc.night{right:calc(66px + var(--sr));width:min(400px,calc(100vw - 90px))}
+ .ncard{padding:6px 6px 6px 12px;grid-template-columns:30px minmax(0,1fr) auto 28px;column-gap:10px}.nci{width:30px;height:30px}
+ #nc.night .ncard,#nc.left .ncard{padding:8px 8px 8px 12px;grid-template-columns:30px minmax(0,1fr) 28px}#nc.night .nca,#nc.left .nca{margin-top:5px}
+ #nc .ncard:nth-child(n+3){display:none}   /* two at a time; the next waits */
+ .nct b{font-size:var(--fs-s)}.nct span{font-size:12px}.nca .sm{min-height:34px;padding:0 14px}.nca .txt{min-height:34px}
+ .phead .inv{min-height:30px;padding:0 10px;font-size:13px}.phead .ix{display:none}.phead{margin-bottom:2px}
+ .acard{padding:10px 12px 10px 14px}
+ .lnk{grid-template-columns:150px minmax(0,1fr);gap:var(--s4)}
+ .mnav .frb small{display:none}
+ /* the results: a smaller Add friend on the row */
+ .rwf.has>.rw{padding-right:118px}.rwf>.af{min-height:28px;padding:0 10px 0 7px;font-size:12px;right:8px}.rwf>.frtag{right:8px}
+}
+/* ---------- phones held upright ---------- */
+@media (max-width:600px) and (max-aspect-ratio:4/5){
+ #nc,#nc.night,#nc.left{right:auto;left:50%;transform:translateX(-50%);top:calc(64px + var(--st));width:calc(100vw - 24px)}
+ #nc .ncard:nth-child(n+2){display:none}   /* one at a time; the next waits */
+ .ncard,#nc.night .ncard,#nc.left .ncard{grid-template-columns:34px minmax(0,1fr) 30px;grid-template-areas:"i t x" "i a a";padding:12px 10px 12px 14px}
+ .nci,.ncx,#nc.left .nci,#nc.left .ncx{align-self:start}.nca,#nc.night .nca,#nc.left .nca{margin-top:8px}
+ .frc{height:100%;padding:10px 14px 12px;border-radius:10px}
+ .frc .vh{flex-wrap:wrap;row-gap:8px}.frme{order:3;flex:1 1 100%;justify-content:space-between}
+ /* one column that scrolls as a whole: the friends, then Add a friend and the rest right under them */
+ .frcols{display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .frl,.frside{overflow:visible}
+ .frside{border-left:0;padding-left:2px;border-top:1px solid var(--line2);padding-top:var(--s2);margin-top:var(--s3)}
+ .acard{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n s" "f f" "x x"}.acf{text-align:left}
+ .lnk{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.qr{width:min(220px,60vw)}
+}

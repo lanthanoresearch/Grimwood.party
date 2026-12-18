@@ -45,6 +45,28 @@ always there if they want to sign in with that one on another device, unless the
 - Today accounts on main are manual (server 'acct' op, Account tab says accounts work only online). Replace this with automatic
   per-device accounts, migrating existing ones.
 
+## Status (done on stream/join-anytime)
+- Server: `server/social.js` (automatic accounts, sign-in and recovery codes, friend codes, requests, presence, invites,
+  Web Push with VAPID keys made on first run in server/data/vapid.json, rate limits). Old manual accounts are migrated
+  (they get a friend code; their names, looks and settings stay). Protocol: docs/PROTOCOL.md "Accounts and friends".
+- Page: `src/js/95-friends.js` (account, Friends panel, cards, Add friend in the lobby, pause and results, recent
+  players, links, push opt-in after the first friend, Settings: Account and Notifications), `src/js/96-qr.js` (QR code
+  for the sign-in link), `src/css/social.css`, push and notification taps in `src/sw.js`.
+- Parties: everyone stays with the host through results, Play again and Change settings; the host leaving to the main
+  menu ends the party for the host while the game goes on for the others with a new host (join-anytime: games live
+  while anyone is in them); the host's next game starts empty.
+- Tests: `scripts/test-social.mjs` (server, mock push service, payload decrypted), `scripts/test-friends.mjs` (4 parts,
+  several browsers; part 4 needs Chromium's new headless mode for notifications).
+- Fix round 1 (critic): a reload (or Android discarding the tab) goes straight back into the party: the lobby, the
+  results (the host lets a party member straight back in) or the night; the host takes its game back (20 s lobby
+  grace on the server). "<friend> is online" is a push too (after ten minutes away, at most every three hours per
+  friend). Cards: 5 to 14 s with a time line that stops on hover, top centre in the menus (top left on the results,
+  top right in a night), one or two at a time on phones, none over the open Friends panel, buttons appear once the
+  pause screen frees the pointer. Lobby heading "4 of 5 people here" (the same cap friends see). Friends panel lists
+  someone once; one scrolling column on an upright phone. Add friend sits on each row of the results (no strip).
+  Notification settings say where the choices arrive; friendly words when the browser refuses. Accept from a push
+  waits for the friends list. Android status-bar badge (icons/badge-96.png, scripts/make-badge.mjs).
+
 ## Added later by the owner (message 64): join-anytime toggle; open games share a link, not a code
 "make sure that the game being entered, like allowing people to enter the game while it's played, is a toggle that's on by
 default or off by default." -> In game setup (main options), "Let people join mid-game" is a toggle, ON by default. When off,

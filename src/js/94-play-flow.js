@@ -161,7 +161,7 @@ $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 function hostGame(alone) {
   audioInit(); joinStop();
   LB.host = true; LB.solo = !!alone; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; Net.room = null;
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}];
   if (!alone) askCode();
   show('lobby'); lobbyUI();
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
@@ -234,11 +234,17 @@ function lobbyUI() {
       b.onclick = () => { const k = p.pid || p.id; let L = SET.pick.filter(x => x != k && LB.players.some(q => (q.pid || q.id) == x)); if (!mon) { L.push(k); L = L.slice(-SET.mon) } SET.pick = L; svL() };
       li.append(b);
     } else li.append(n, el('span', mon ? 'pm' : 'dim', mon ? 'Monster' : wish ? ROLE[p.role] || '' : ''));
+    /* anyone you meet here: Add friend (95-friends), or that they are one already */
+    if (!al && p.id != Net.id) { const a = frAddBtn(p.fc, p.name, 1); if (a) li.append(a) }
     ul.append(li);
   });
   /* many people: two to a row on a short screen (setup.css), so the whole party shows */
   ul.classList.toggle('many', LB.players.length > 4); ul.classList.toggle('lots', LB.players.length > 6);
-  $('pcount').textContent = picking ? 'Tap who is the monster' : (LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here') + (al ? '' : ' · room for ' + max);
+  /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
+  const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
+  $('pcount').textContent = picking ? 'Tap who is the monster' : al ? '' : n == 1 ? 'Just you · room for ' + room : n + ' of ' + room + ' people here';
+  /* friends into this game: the Friends panel, with Invite next to each friend */
+  $('bInv').hidden = al || Net.kind != 'online' || !LB.code;
   $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join, even mid-night.' : 'Only people with the code can join, even mid-night.') : 'No game server: only other windows of this browser can join with the code.';
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
@@ -331,7 +337,7 @@ Object.assign(Net.on, {
   join(m) {
     if (!LB.host || LB.solo || !LB.code) return;
     const pid = String(m.pid || m.from).slice(0, 60), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
-    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role)};
+    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
     if (G.phase == 'menu') {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (i < 0) LB.players.push(p); else LB.players[i] = p;
@@ -343,6 +349,13 @@ Object.assign(Net.on, {
     if (!G.setup || G.setup.code != LB.code) return;
     const id = G.pids && G.pids[pid], back = id != null && G.ents.find(e => e.id == id);
     if (!back && i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
+    /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
+       next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
+    if (back && (G.winner || G.phase == 'rise' || G.phase == 'res')) {
+      if (i < 0) LB.players.push(p); else LB.players[i] = p;
+      Net.send('ok', {to: m.from, res: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is back');
+      return;
+    }
     if (G.phase != 'play' || G.winner) { Net.send('hold', {to: m.from, why: G.phase == 'cut' ? 'cut' : 'res'}); return }
     if (i < 0) LB.players.push(p); else LB.players[i] = p;
     if (back) { admitBack(m.from, back); return }
@@ -354,6 +367,8 @@ Object.assign(Net.on, {
     LB.hostId = m.from; LB.in = 1; LB.hold = null; clearTimeout(joinCode.r); clearTimeout(joinCode.t);
     /* let in to a night that is on: the whole night comes next ('resume'), and building it takes a moment */
     if (m.late && LB.joining && G.phase == 'menu') { lateCover(1); return }
+    /* back in the party while the host is on the results: the next night (or the lobby) comes with everyone */
+    if (m.res && LB.joining) { joinMsg('You are back in. They are on the results: the next night starts with you.', 'good'); return }
     if (LB.joining) joinMsg('You are in. Waiting for the host...', 'good');
   },
   dup() { if (LB.host && G.phase == 'menu' && Net.kind != 'online') { useCode(newCode()); lobbyUI() } },
@@ -369,7 +384,7 @@ Object.assign(Net.on, {
     /* the server, or a host, saying no */
     if (G.phase == 'menu' && !LB.host && $('wait').hidden) {
       const c = m.code || Net.room;
-      if (LB.joining && c == LB.joining) { joinMsg(WHY[m.why] || WHY.none, 'bad'); joinStop(); return }
+      if (LB.joining && c == LB.joining) { joinMsg(LB.auto == c && m.why == 'none' ? 'The game you were in has ended.' : WHY[m.why] || WHY.none, 'bad'); joinStop(); return }
       if (m.from == 'server' && c == $('codeIn').value && !LB.joining) joinMsg(WHY[m.why] || WHY.none, 'bad');
       return;
     }
@@ -398,7 +413,7 @@ Object.assign(Net.on, {
   lob(m) {
     if (LB.host) return;
     LB.hostId = m.from;   // inputs go to the host only
-    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role)}));
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
@@ -408,6 +423,8 @@ Object.assign(Net.on, {
     if (LB.hold) { LB.hold = null; joinAsk(LB.joining) }   // the host is back in the lobby: in we go
     LB.in = 1; LB.joining = null; clearTimeout(joinCode.t);
     LB.players = P; LB.cfg = cfg;
+    /* the host's list has lost us (the host's page reloaded and took the game back): say we are here again */
+    if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role}) }
     if ($('lobby').hidden) show('lobby');
     lobbyUI();
   },
@@ -517,7 +534,7 @@ function nextNight() {
   if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
 }
 /* the host's own entry, with the name, look and wish as they are now */
-function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: ME.ap, role: SET.role}) }
+function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}) }
 function playAgain() {
   if (!LB.host) { nextNight(); return }
   if (!LB.solo && (LB.gone || !LB.code)) { toMenu(); return }
@@ -566,7 +583,7 @@ function becomeHost(old) {
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: +c.len || SET.len, fill: !!c.fill, open: !!c.open, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...(c.opt || {})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   const pidOf = id => { const e = G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || id };
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {
     G.host = true; G.rin = {}; G.inp = {};
     let mi = 0;
@@ -665,8 +682,47 @@ if (JOIN_LINK) {
     if (!$('load').hidden || $('menu').hidden || G.phase != 'menu') { if (Date.now() - t0 > 120e3) clearInterval(iv); return }
     if (NET_SERVER && Net.kind != 'online' && !Net.tried && Date.now() - t0 < 12e3) return;
     clearInterval(iv);
-    try { const u = new URL(location.href); u.searchParams.delete('join'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.delete('join'); u.searchParams.delete('n'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch (e) {}
     openPlay(); playView('join'); $('codeIn').value = JOIN_LINK; joinCode(JOIN_LINK);
+  }, 250);
+}
+
+/* ---------- a party survives a reload ----------
+   While you are in a game with other people (the lobby, a night, the results) the page remembers which one. When the
+   page loads again within a few minutes (a reload, or Android throwing a background tab away) you go straight back:
+   a night through 'back' (Back in the play screen, pressed for you), the lobby or the results by joining with the
+   code again (the host lets a party member straight back in), and the host takes its game back with its key (if
+   someone else hosts it by then, the server says so and the page joins it instead). Leaving on purpose (Leave,
+   Main menu, Leave game) forgets it. */
+const PARTY_MS = 10 * 60e3;
+const PARTY0 = (() => { const r = store.get('party', null); return r && /^[A-Z0-9]{4}$/.test(String(r.code)) && Date.now() - (+r.at || 0) < PARTY_MS ? r : null })();
+function partyNote() {
+  const on = !LB.solo && /^[A-Z0-9]{4}$/.test(String(LB.code)) && Net.room == LB.code && (LB.host || LB.in) && !LB.gone && !LB.joining;
+  if (on) store.set('party', {code: LB.code, host: LB.host ? 1 : 0, at: Date.now()});
+  else if (partyNote.was) store.del('party');
+  partyNote.was = on;
+}
+setInterval(partyNote, 2000); addEventListener('pagehide', partyNote);
+/* the host's page came back: the same game, with the same key */
+function partyHostBack(r) {
+  const hk = store.get('hostkey', {});
+  joinStop(); clearTimeout(askCode.t);
+  LB.host = true; LB.solo = false; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}];
+  Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
+  toast('Back in your game');
+}
+if (PARTY0 && !JOIN_LINK) {
+  const t0 = Date.now(), iv = setInterval(() => {
+    if (Date.now() - t0 > 60e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
+    if (!$('load').hidden || $('menu').hidden || DLG.on) return;
+    if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after a minute)
+    clearInterval(iv);
+    const r = PARTY0, m = resumable();
+    if (m && (m.host ? m.setup && m.setup.code == r.code : m.code == r.code)) { $('bBack2').onclick(); return }
+    if (r.host) { partyHostBack(r); return }
+    openPlay(); joinCode(r.code); LB.auto = r.code;
+    if (LB.joining == r.code) joinMsg('Getting you back into your game...', 'wait');
   }, 250);
 }
 
@@ -705,4 +761,5 @@ function advReset() {
 }
 function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
-$('bAdv').onclick = openAdv; $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;
+$('bAdv').onclick = openAdv;
+$('bInv').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;

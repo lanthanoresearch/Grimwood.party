@@ -13,12 +13,13 @@ const NAV = {on: !!(history.state && history.state.gw == 'guard'), self: 0};
 function navDeep() {
   if (!$('load').hidden || !$('warn').hidden) return false;
   if (DLG.on || G.phase != 'menu') return true;
-  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
   return false;
 }
 /* one step back: the thing on top first */
 function navStep() {
   if (DLG.on) { dlgCancel(); return }
+  if (!$('fr').hidden) { frClose(); return }
   if (!$('edit').hidden) { $('eD').click(); return }
   if (!$('set').hidden) { closeSet(); return }
   if (!$('adv').hidden) { closeAdv(); return }
