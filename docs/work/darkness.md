@@ -44,3 +44,19 @@ cutscene (no flash when control starts).
 is it's red vision. And living warm things and fire and heat stands out as like yellow or white."
 - The monster's special vision: a red view of the world that also lets it see in the dark; living warm things, fire and heat
   stand out yellow to white against the red. This settles message 67's colours.
+
+## Status (built on stream/darkness)
+- Weather, 31-weather.js: a night's cloud schedule from the match seed (most nights mostly overcast with breaks of about
+  30-120 s every few minutes; some nights darker; about one in eight mostly clear), one cloud field drifting with the wind
+  that shades the moonlight per pixel (LIT: wxMoon), draws the sky's cloud deck (31-sky) and sets the sky light, haze and
+  the dark past a few tens of metres (wxApply; composite uFd2/uFk). Same sky for every player: only G.t and the seed.
+  Dark adaptation: the exposure creeps up over about 20 s away from bright light and drops back near a fire or torch.
+- The creature's sight, 35-heat.js: its normal sight is plain night sight; its special sight is red night vision (auto gain,
+  local contrast, near outlines) with heat on top (warm living things, fire and heat orange to yellow to white), and bright
+  lights bloom and blind it (glare from the lights in view, hidden ones excluded, about a second to recover).
+  Goggles cast an infrared beam (irBeams) seen only through night-vision eyes; people's goggles gain follows the scene.
+- Eye glow (85 draw): red, small, shrinking to a pin dot with distance and dimming; the eye mesh glows red (13-charshader).
+- Opening scene: every torch is already burning from the first frame (92 cutStart).
+- Tests: scripts/shots-dark.mjs (places x clear / cloud edge / overcast, sky, a cloud crossing time-lapse, the opening,
+  dawn; prints luminance), scripts/shots-monster-sight.mjs (the creature's sight near/far/forest/goggles/glare, its
+  eyes at 2-60 m, a person's goggles view).

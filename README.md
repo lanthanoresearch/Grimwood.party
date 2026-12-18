@@ -32,6 +32,8 @@ node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, 
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
+node scripts/shots-dark.mjs      # screenshots + measured luminance: clear moon, cloud edge, overcast, a cloud crossing the moon, the opening
+node scripts/shots-monster-sight.mjs # the creature's red night and heat sight, glare, goggle beams, its eyes at 2-60 m
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 

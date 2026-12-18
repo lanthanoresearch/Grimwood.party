@@ -128,18 +128,18 @@ function wxApply(cam, dt) {
   if (!k) { WX.dim = WX.fd2 = WX.fk = 0; WX.adapt = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
-  const amb = lerp(.34, 1, m);
-  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.4, 1, m));
-  env.fogC = env.fogC.map(v => v * lerp(.3, 1, m));
+  const amb = lerp(.46, 1, m);
+  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.5, 1, m));
+  env.fogC = env.fogC.map(v => v * lerp(.36, 1, m));
   WX.dim = (1 - m) * .62;
   /* how far you can make things out without a light: roughly 55-65 m under a clear moon, 15-25 m overcast */
-  const R = lerp(24, 60, m);
+  const R = lerp(26, 60, m);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
-  const tgt = lerp(1, lerp(1.28, 1.1, m) * (1 - .22 * smooth(.6, 6, WX.near || 0)), k);
-  WX.adapt = damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);
+  const tgt = lerp(1, lerp(1.32, 1.1, m) * (1 - .22 * smooth(.6, 6, WX.near || 0)), k);
+  WX.adapt = window.__T && WX.settle ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
   env.ex *= WX.adapt;
 }

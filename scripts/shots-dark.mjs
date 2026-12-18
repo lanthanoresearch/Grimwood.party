@@ -20,12 +20,12 @@ const p = await b.newPage({viewport: {width: +(process.env.W || 960), height: +(
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
 /* the same world every run (SEED): a seeded Math.random before the game loads */
-await p.addInitScript(seed => { window.__T = 1; let s = seed | 0; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }, +(process.env.SEED || 7));
+await p.addInitScript(seed => { window.__T = 1; let s = seed | 0; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.random() * 256 | 0; return a } }, +(process.env.SEED || 7));
 await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 180000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
-await E(`Q=QUAL['${process.env.Q || 'med'}'];0`);
+await E(`Q=QUAL['${process.env.Q || 'med'}'];WX.settle=1;0`);/* eyes settled to the dark, as after half a minute */
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 
 /* helpers inside the page: places, luminance */
@@ -52,7 +52,7 @@ await E(`(()=>{
  return 0})()`);
 
 async function shoot(n) {
-  await p.screenshot({path: `${out}/${n}.png`});
+  await p.screenshot({path: `${out}/${n}.png`, timeout: 400000});
   const s = {n, ...await E('__lum()'), ...await E('__wx()')};
   stats.push(s); console.log('shot', JSON.stringify(s));
 }
@@ -71,10 +71,10 @@ async function view(n, place, mode, weather, t = .45) {
   await E(`(()=>{const P=__pl('${place}'),me=G.me,c=P.c,a=P.a,D=norm(sub(a,c));G.t=G.len*${t};G.warm=1;
    if(typeof WX=='object')WX.force=${JSON.stringify(WEATHER[weather])};
    for(const e of G.ents){e.ai=null;if(e!==me&&dist(e.pos,c)<70){e.pos=[c[0]+400,0,c[2]+400];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.np=null}}
-   const fx=c[0]-D[0]*${mode == 'mon' ? 0 : 2.6},fz=c[2]-D[2]*${mode == 'mon' ? 0 : 2.6};me.pos=[fx,terrainH(fx,fz),fz];me.vel=[0,0,0];
+   const fx=c[0]-D[0]*${mode == 'mon' ? 3.5 : 2.6},fz=c[2]-D[2]*${mode == 'mon' ? 3.5 : 2.6};me.pos=[fx,terrainH(fx,fz),fz];me.vel=[0,0,0];
    IN.yaw=atan2(D[0],D[2]);IN.pitch=asin(D[1]);me.yaw=me.look=IN.yaw;CAMV.bp=null;CAMV.y=null;CAMV.h=null;CAMV.ho=null;CAMV.dst=3;
    if(me.mon){me.pow=1;me.eye=1}else{me.lt=me.lt||{id:G.nid++,k:'torch',fuel:TORCH_T};me.lt.lit=${mode == 'tp' || mode == 'fp' ? 1 : 0};me.lt.fuel=TORCH_T;me.tool=null;refreshHold(me)}
-   S.fp=${mode == 'fp' ? 1 : 0};CAMV.force=${mode == 'eye' || mode == 'mon' ? `[c,D,${mode == 'mon' ? .8 : .62}]` : 'null'};return 0})()`);
+   S.fp=${mode == 'fp' ? 1 : 0};CAMV.force=${mode == 'eye' || mode == 'mon' ? `[${mode == 'mon' ? 'add(c,[0,1.4,0])' : 'c'},D,${mode == 'mon' ? .8 : .62}]` : 'null'};return 0})()`);
   for (let i = 0; i < 8; i++) await E(`G.ents.forEach(e=>{if(e!==G.me)e.ai=null});G.t=G.len*${t};tick(1/30);0`);
   await shoot(n);
   console.log('  ', n, Date.now() - t0, 'ms', await E(`JSON.stringify({st:G.me.state,p:G.me.pos.map(v=>+v.toFixed(1)),c:CAMV.pos.map(v=>+v.toFixed(1)),lt:G.me.lt&&G.me.lt.lit,ph:G.phase})`));
@@ -83,6 +83,13 @@ async function view(n, place, mode, weather, t = .45) {
 /* ---------------- the hunted ---------------- */
 await startNight('h');
 if (want('dusk')) { await E(`G.ct=10.5;tick(1/30);tick(1/30);0`); await shoot('dusk-sunset'); }
+/* the opening: torches already burning in the first frame, and no flash when control starts (owner, message 64) */
+if (want('open')) {
+  for (const t of [.3, 4, 8, 11, 12.6, 13.3]) { await E(`G.ct=${t};tick(1/30);tick(1/30);0`); await shoot(`open-${String(t).replace('.', '_')}`) }
+  await E(`G.ct=CUTL-.04;tick(1/30);0`); await shoot('open-play0');
+  await E(`tick(1/30);tick(1/30);tick(1/30);0`); await shoot('open-play1');
+  console.log('lit torches', await E(`hunters().filter(e=>e.lt&&e.lt.lit).length+' of '+hunters().filter(e=>e.lt).length`));
+}
 await E(`G.ct=CUTL;0`); for (let i = 0; i < 6 && await E('G.phase') != 'play'; i++) await E(`tick(.05);0`);
 console.log('phase', await E('G.phase'));
 for (const w of ['clear', 'mid', 'over']) {
