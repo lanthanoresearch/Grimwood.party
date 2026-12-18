@@ -60,7 +60,7 @@ function say(t,s=3){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTime
 /* --- frame --- */
 let last=0,T0=0,running=false,paused=false,waiting=0,ftA=16,ftN=0,netT=0,inT=0,menuR=null;
 function flick(i){const t=T0;return .86+.09*sin(t*11.3+i*7)+.07*sin(t*23.7+i*3)+.05*sin(t*5.1+i)}
-function frame(now){if(!running)return;requestAnimationFrame(frame);const raw=now-last;last=now;if(raw>4&&raw<400){ftA=lerp(ftA,raw,.04);if(++ftN>70&&G.phase!='menu'&&!document.hidden){ftN=0;if(ftA>27&&dynScale>.5)dynScale=max(.5,dynScale-.1);else if(ftA>45&&Q!==QUAL.low&&!G.slowMsg){G.slowMsg=1;say('Running slowly? Lower the graphics in the pause menu.',6)}else if(ftA<13.5&&dynScale<1)dynScale=min(1,dynScale+.05)}}if(paused&&G.setup&&G.setup.solo)return;tick(min(.05,max(.001,raw/1000)))}
+function frame(now){if(!running)return;requestAnimationFrame(frame);/* frame rate limit, Settings > Graphics (97-graphics) */if(GFX.fps&&now-last<1000/GFX.fps-3)return;const raw=now-last;last=now;const fk=GFX.fps?max(1,60/GFX.fps):1;if(raw>4&&raw<400*fk){ftA=lerp(ftA,raw/fk,.04);if(++ftN>70&&G.phase!='menu'&&!document.hidden){ftN=0;if(GFX.dyn&&ftA>27&&dynScale>.5)dynScale=max(.5,dynScale-.1);else if(ftA>45&&Q!==QUAL.low&&!G.slowMsg){G.slowMsg=1;say('Running slowly? Lower the graphics: pause, Settings, Graphics.',6)}else if(ftA<13.5&&dynScale<1)dynScale=min(1,dynScale+.05)}}if(paused&&G.setup&&G.setup.solo)return;tick(min(.05,max(.001,raw/1000)))}
 const solo=()=>!!(G.setup&&G.setup.solo);const EDGE=['atk','thr','jump','f','g','x','n','q','roar'];
 function tick(dt){T0+=dt;padPoll(dt);logic(dt);draw(dt)}
 /* where its hands actually are decides where the person in them is */
@@ -69,7 +69,8 @@ function grips(){for(const m of G.ents){if(m.mon&&m.anim&&m.anim.n=='claw'){if(m
   else if(m.kv==1)v.an=t<.5?{che:mix3(W.haL,W.haR,.4)}:{che:[...W.haL],pel:[...W.haR]};
   else{const g=surf(m.kp[0],m.kp[2],m.kp[1]+.4);v.an={che:[m.kp[0],g+.16,m.kp[2]]}}}}
 function logic(dt){
- if(G.phase=='cut'){G.ct+=dt;if(G.ct>=CUTL){G.phase='play';if(G.me)say(G.me.mon?'Find them.':'Stay alive until dawn.',4)}}
+ /* the sunset is a film: no HUD, no touch buttons on top of it (ui-phone CSS: body.cine) */if(document.body.classList.contains('cine')!=(G.phase=='cut'))document.body.classList.toggle('cine',G.phase=='cut');
+ if(G.phase=='cut'){G.ct+=dt;if(G.ct>=CUTL){G.phase='play';if(G.me)say(G.me.mon?'Find them.':'Stay alive until dawn.',4);/* first night: how to play, now that the sunset is over (90-menu-ui) */if(G.howNext){G.howNext=0;openHow(1)}}}
  if(G.me&&alive(G.me))holdTick(G.me);if(G.me&&G.me.mon){const p=G.me.pow>0;if(p&&!G.pw0&&!(G.pwN>T0)){G.pwN=T0+60;say('They can see your eyes.',3.2)}G.pw0=p}if(G.phase=='play'||G.phase=='over'){const n=dt>.034?2:1;const me=G.me;let I=null;if(me&&alive(me)&&!paused)I=readInput(me);if(waiting)return;
   if(G.host){for(const q in G.rin){const r=G.rin[q];G.inp[q]=r}if(me&&I)G.inp[me.id]=I;else if(me)G.inp[me.id]={...IDLE,yaw:me.look,pitch:me.pitch};for(let i=0;i<n;i++){simStep(dt/n,G.inp);for(const q in G.inp)for(const k of EDGE)G.inp[q][k]=0}
    for(const[i,v]of G.dirty)G.chg.set(i,v);G.saveT=(G.saveT||0)+dt;if(G.saveT>4&&!G.winner){G.saveT=0;store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()})}

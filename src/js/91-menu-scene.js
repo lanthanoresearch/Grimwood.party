@@ -139,12 +139,24 @@ function monTick(m, cam, dt) {
    yaw/pitch: angle around the person, dof: depth-of-field strength */
 const FRAMES = {
   home: {y: 1.0, fit: 3.3, yaw: 0, pitch: .02, dof: .35},
-  body: {y: .92, fit: 2.25, yaw: .16, pitch: .04, dof: 1},
+  body: {y: 1.0, fit: 2.6, yaw: .16, pitch: .04, dof: 1},     // hat to feet with room above and below (scripts/test-framing.mjs)
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
 };
 /* the free part of the screen (not under a panel), in CSS pixels */
+/* where a panel will be once its slide-in has finished: its box without the animated translation, so the camera
+   frames the person for the panel's final place (no moment with the feet under a sheet that is still arriving) */
+function restRect(e) {
+  const r = e.getBoundingClientRect(); let tx = 0, ty = 0;
+  try {
+    /* only while an entrance animation that ends untransformed is running (slideU, up): its offset is temporary */
+    const run = (e.getAnimations ? e.getAnimations() : []).some(a => { if (a.playState != 'running') return false; const k = a.effect.getKeyframes(), z = k[k.length - 1]; return !z || !z.transform || z.transform == 'none' });
+    const t = getComputedStyle(e).transform;
+    if (run && t && t != 'none') { const m = new DOMMatrix(t); tx = m.m41; ty = m.m42 }
+  } catch (x) {}
+  return {left: r.left - tx, right: r.right - tx, top: r.top - ty, bottom: r.bottom - ty, width: r.width, height: r.height};
+}
 function menuFree() {
   const W = innerWidth, H = innerHeight;
   if (MENU.mode != 'cust' || $('menu').hidden) {
@@ -153,7 +165,7 @@ function menuFree() {
   }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
-  const p = document.querySelector('#cust .cpanel').getBoundingClientRect(), s = $('spanel').getBoundingClientRect();
+  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }
   if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .5 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
   MENU.free = {x0, x1, y0: y0 + 8, y1: y1 - 8}; MENU.freeT = T0 + .4;
@@ -177,8 +189,14 @@ function menuCam(dt) {
   const fz = menuFree(), W = innerWidth, H = innerHeight;
   const cx = ((fz.x0 + fz.x1) / W - 1), cy = 1 - (fz.y0 + fz.y1) / H, hf = max(.2, (fz.y1 - fz.y0) / H);
   const h = c.ap.h || 1;
-  const d = clamp(fr.fit * h / 2 / (hy * hf), .7, 9);
-  const target = {y: fr.y * h, d, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof};
+  /* far enough back that the person fits the free part of the screen both ways: their height, and their width with
+     a torch held out (half the height), so a narrow gap between the panels never cuts an arm off */
+  const wf = max(.15, (fz.x1 - fz.x0) / W);
+  const d = clamp(max(fr.fit * h / 2 / (hy * hf), fr.fit * .5 * h / 2 / (hx * wf)), .7, 18);
+  /* the eased framing is kept per unit of the person's height (y and d are multiplied by h below), so changing the
+     height moves the camera with the body in the same frame: no lag that lets the hat or the feet leave the free
+     part of the screen while the slider moves */
+  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof};
   if (!MENU.F) { MENU.F = {...target}; MENU.V = {} }
   const F = MENU.F, w = MENU.mode == 'cust' ? 4.2 : 3.2;
   for (const k in target) spring(F, k, target[k], w, dt);
@@ -191,16 +209,17 @@ function menuCam(dt) {
   c.look = c.yaw + (lookCam ? -MENU.spin * .55 : .25 * sin(T0 * .23)); c.pitch = .03 * sin(T0 * .4) + (MENU.view == 'feet' ? -.25 : 0);
   /* camera on its own orbit around the person */
   const a = menuYaw0 + F.yaw, f = [sin(a) * cos(F.pitch), sin(F.pitch), cos(a) * cos(F.pitch)];
-  const T = add(c.pos, [0, F.y, 0]);
-  let cam = madd(T, f, F.d);
+  const Fy = F.y * h, Fd = F.d * h;
+  const T = add(c.pos, [0, Fy, 0]);
+  let cam = madd(T, f, Fd);
   cam[1] += sin(T0 * .45) * .01;
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .25);
   const D0 = norm(sub(T, cam)), R0 = norm(cross(D0, [0, 1, 0])), U0 = cross(R0, D0);
   let fhx = F.fov * asp, fhy = F.fov; if (asp < 1) { fhy = F.fov * 1.18; fhx = fhy * asp }
-  const aim = sub(T, add(mul(R0, F.cx * fhx * F.d), mul(U0, F.cy * fhy * F.d)));
+  const aim = sub(T, add(mul(R0, F.cx * fhx * Fd), mul(U0, F.cy * fhy * Fd)));
   const D = norm(sub(aim, cam));
   MENU.camInfo = {cam, D, hx: fhx, hy: fhy};
-  DOF.focus = dist(cam, T); DOF.amt = F.dof * (TOUCH && Q === QUAL.low ? .6 : 1); DOF.on = 1;
+  DOF.focus = dist(cam, T); DOF.amt = GFX.dof ? F.dof * (TOUCH && Q === QUAL.low ? .6 : 1) : 0; DOF.on = 1;
   monTick(m, cam, dt);
   swapTick(c, dt);
   wipeTick(c, dt);

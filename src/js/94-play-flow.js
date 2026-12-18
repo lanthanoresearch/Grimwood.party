@@ -118,7 +118,7 @@ function lobbyUI() {
   const al = LB.host && LB.solo, c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = al ? 'Alone with AI' : LB.host ? 'Create a game' : 'You joined';
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : cleanTitle(c.name) || 'A night in the woods';
-  $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
+  $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
   $('tFill').hidden = al; $('tSpec').hidden = al;
   $('code').textContent = LB.code;
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
@@ -128,13 +128,14 @@ function lobbyUI() {
   const op = $('opts');
   if (op.childElementCount != OPT.length) { op.textContent = ''; for (const [k, n] of OPT) { const b = el('button', 'tog', n); b.append(el('i')); b.dataset.k = k; b.onclick = () => { if (!LB.host) return; SET.opt = {...SET.opt, [k]: SET.opt[k] === false}; svL() }; op.append(b) } }
   op.querySelectorAll('.tog').forEach(b => b.setAttribute('aria-pressed', o[b.dataset.k] !== false));
-  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); ho.querySelectorAll('button').forEach(b => b.disabled = !LB.host);
+  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host); document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
+  advSum(c, o);
   $('bGo').hidden = !LB.host;
   const ul = $('plist'); ul.textContent = '';
   const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'};
   LB.players.forEach((p, i) => { const li = el('li'); const n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')); if (i == 0) n.append(el('small', null, 'host')); li.append(n, el('span', 'dim', ROLE[p.role] || '')); ul.append(li) });
   $('pcount').textContent = LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here';
-  $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Anyone can find this game under Open games. ' : 'Only people with the code can join. ') + 'The code stops working when the night starts.' : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Anyone can find this game under Open games.' : 'Only people with the code can join.') : 'No game server: only other windows of this browser can join with the code.';
 }
 function pushLobby() {
   if (LB.host && !LB.solo && G.phase == 'menu')
@@ -216,3 +217,26 @@ Object.assign(Net.on, {
   },
   go(m) { if (!LB.host) startMatch(m.setup) },
 });
+
+/* ---------- compact option rows ----------
+   On a phone held sideways the game's options become one row each: the name, then the chosen value with arrows
+   either side (tap the value or an arrow to change it). The CSS decides when (.step); on bigger screens every choice shows. */
+function stepify(sg) {
+  if (sg.dataset.st) return; sg.dataset.st = 1; sg.classList.add('step');
+  const go = d => { const L = [...sg.querySelectorAll('button[data-v]')], i = L.findIndex(b => b.getAttribute('aria-pressed') == 'true'), n = L[(i + d + L.length) % L.length]; if (n && !n.disabled) n.click() };
+  const mk = d => { const a = el('button', 'sa'); a.type = 'button'; a.setAttribute('aria-label', d < 0 ? 'Previous' : 'Next'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6 8.5 12l6 6' : 'm9.5 6 6 6-6 6') + '"/></svg>'; a.onclick = e => { e.stopPropagation(); go(d) }; return a };
+  sg.prepend(mk(-1)); sg.append(mk(1));
+  sg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.getAttribute('aria-pressed') == 'true' && getComputedStyle(sg.firstChild).display != 'none') { e.stopPropagation(); go(1) } }, true);
+}
+document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
+
+/* ---------- advanced options ----------
+   Create a game shows only the main options; the rest open over it in their own screen (#adv; Esc or Done closes it).
+   The button shows a short summary of what is set there. */
+function advSum(c, o) {
+  const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
+  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' AI', pick('sAmt', o.amt ?? 1) + ' to find'].join(' · ');
+}
+function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
+function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
+$('bAdv').onclick = openAdv; $('bAdvX').onclick = closeAdv;
