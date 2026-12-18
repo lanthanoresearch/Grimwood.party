@@ -37,7 +37,7 @@ uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uOnly,uHide;unifor
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){
  /* behind something solid: not seen (the scene's depth, with room for the body itself) */
- if(lin(gl_FragCoord.z)>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22)discard;
+ float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;/* a few blades of grass right in front of someone far off do not hide them */
  if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
   if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
  float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
@@ -86,7 +86,8 @@ function heatSpotsTick() {
 /* sprites for the heat buffer, pushed into the instance stream: glow particles (type 0) whose colour is the heat */
 function heatSprites(S, push) {
   heatSpotsTick();
-  const cam = S.cam, glow = (p, s, h) => { if (h > .01 && dist(p, cam) < 260) push(p[0], p[1], p[2], s, [h, h, h, 1], 0, 1, 0, 0) };
+  /* st: the sprite stretched upright by st (1 = round) */
+  const cam = S.cam, glow = (p, s, h, st = 1) => { if (h > .01 && dist(p, cam) < 260) push(p[0], p[1], p[2], s, [h, h, h, 1], 0, st, 0, 0) };
   for (const l of S.heat || []) {
     const I = l.c[0] + l.c[1] + l.c[2];
     if (l.d) { glow(l.p, .16, .55); continue }               /* a flashlight's bulb */
@@ -101,13 +102,16 @@ function heatSprites(S, push) {
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
   }
   for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
-  /* living bodies far off: a halo round the chest that keeps a few pixels on screen however far they are, so where
-     people are reads at a glance (close up the bodies themselves are drawn, see heatPass) */
+  /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
+     however far they are: an upright body (lying flat when they are down or crawling) and a hotter head on top, each a
+     few pixels at least. Close up only the bodies themselves are drawn (heatPass). */
   for (const e of G.ents) {
     if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
     const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
-    const hv = heatVec(e), k = smooth(16, 30, d);
-    glow(c, min(3.2, .55 * d / 16), .66 * k * hv[3] * (hv[0] + hv[1]) * .5);/* warm orange at the core */
+    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3], low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
+    const mid = W.pel ? mix3(W.pel, c, .4) : add(e.pos, [0, .95, 0]), hd = W.hea || add(e.pos, [0, 1.6, 0]);
+    glow(mid, (low ? .75 : .42) * px, .62 * k * hv[1], low ? .45 : 2.3);
+    glow(hd, .2 * px, .8 * k * hv[0]);
   }
 }
 /* the heat pass itself: sprites, then bodies, into RTs.mk */

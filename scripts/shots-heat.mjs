@@ -27,7 +27,10 @@ for (const on of [1, 0]) for (const [n, v] of [...views].reverse()) {
   await g.E(`G.me.eye=${on};0`); await g.tick(1, .001);
   await g.shot(`${n}-${on ? 'heat' : 'plain'}`);
 }
-/* far: people and the fire from 45 m, through the trees */
-await g.E(`G.me.pow=1;G.me.eye=1;(()=>{const m=G.me;const d=norm(sub(__F,m.pos));const o=madd(__F,d,-45);o[1]=terrainH(o[0],o[2])+3.1;CAMV.force=[o,norm(sub(add(__F,[0,.6,0]),o)),.5]})();0`);
+/* far: people and the fire from about 40 m, from the side with the clearest lines through the trees to them (the
+   trunks still hide whoever is behind one: heat does not go through wood) */
+console.log('far view', await g.E(`G.me.pow=1;G.me.eye=1;(()=>{let best=null,bs=-1;for(let k=0;k<24;k++)for(const R of [38,44]){const a=k/24*TAU,o=add(__F,[sin(a)*R,0,cos(a)*R]);o[1]=terrainH(o[0],o[2])+3.1;
+  const see=q=>{const v=sub(q,o),L=len(v),t=solidRay(o,mul(v,1/L),L);return t==null||t>L-.6};let n=see(add(__F,[0,.5,0]))?2:0;for(const h of hunters())if(dist(h.pos,__F)<14&&see(add(h.pos,[0,1.1,0])))n++;if(n>bs){bs=n;best=o}}
+  CAMV.force=[best,norm(sub(add(__F,[0,.6,0]),best)),.5];return 'clear lines '+bs+' of '+(2+hunters().filter(h=>dist(h.pos,__F)<14).length)})()`));
 await g.tick(2, 1 / 30); await g.tick(1, .001); await g.shot('far-heat');
 await g.close();
