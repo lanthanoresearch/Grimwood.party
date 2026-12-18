@@ -78,10 +78,8 @@
 .ncx{grid-area:x;width:30px;height:30px;display:grid;place-content:center;color:var(--dim);border-radius:6px}.ncx:hover{color:var(--ink);background:rgba(236,229,214,.07)}
 #nc.night .ncx,#nc.left .ncx{align-self:start}
 .ncx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-/* the time the card has left; it stops while the pointer is on the card or a button in it has focus */
-.ncp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--em);opacity:.55;transform-origin:left;animation:ncT 8s linear forwards}
-@keyframes ncT{to{transform:scaleX(0)}}
-.ncard:hover .ncp,.ncard:focus-within .ncp,.ncard:active .ncp{animation-play-state:paused}
+/* the time the card has left (ncTick); it stops while the pointer is on the card or a button in it has focus */
+.ncp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--em);opacity:.55;transform-origin:left;transition:transform .25s linear}
 .ncard.k-on,.ncard.k-yes{border-left-color:var(--good)}.ncard.k-on .nci,.ncard.k-yes .nci{background:rgba(143,196,106,.13);color:var(--good)}.ncard.k-on .ncp,.ncard.k-yes .ncp{background:var(--good)}
 
 /* ---------- the results: Add friend on a person's row ---------- */

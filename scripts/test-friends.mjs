@@ -10,9 +10,15 @@
 //   3. Another device: Use this account on another device shows a code, a QR code (decoded here when jsQR is
 //      installed: QR_DECODER=/path/to/node_modules/jsqr/dist/jsQR.js) and a link; a fresh page signs in with the code
 //      and gets the same account and friends; the Account and Notifications settings.
-//   4. The service worker: a push message becomes a notification with the right words (a rude name filtered), and
-//      tapping an invite brings the open game forward into joining.
-// Each part runs in a browser of its own. Usage: node scripts/test-friends.mjs [outDir] [parts=1,2,3,4]
+//   4. The service worker: a push message becomes a notification with the right words (a rude name filtered), with
+//      the status-bar badge, and tapping an invite brings the open game forward into joining.
+//   5. Reloads: the host's page reloading in the lobby takes its game back (everyone still together); a member reloading
+//      on the results is back in the party and goes into the next night with everyone; a member reloading in the
+//      middle of a night is back in the woods; after leaving on purpose a reload stays in the main menu.
+//   6. Cards: over a night played with a mouse a card only tells, and its buttons appear on the pause screen; the
+//      Friends panel takes over from the cards; a card's time stops while the pointer is on it, and runs out in calm
+//      mode (no animations) too.
+// Each part runs in a browser of its own. Usage: node scripts/test-friends.mjs [outDir] [parts=1,2,3,4,5,6]
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync, existsSync, readFileSync} from 'node:fs';
@@ -22,7 +28,7 @@ import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-friends'); mkdirSync(out, {recursive: true});
-const PARTS = (process.argv[3] || '1,2,3,4').split(',').map(Number);
+const PARTS = (process.argv[3] || '1,2,3,4,5,6').split(',').map(Number);
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
@@ -65,6 +71,9 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   return {p, E, until, name};
 }
 const shot = async (P, n) => { await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
+/* a page reloads (or Android throws the tab away): the same helpers again */
+const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
+const reload = async P => { await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE) };
 const close = async (...Ps) => { for (const P of Ps) try { await P.p.context().close() } catch (e) {} };
 const card = (P, id) => P.E(`!!NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}))`);
 const clickCard = (P, id, label) => P.E(`(()=>{const n=NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}));if(!n)return 0;const b=[...n.el.querySelectorAll('.nca button')].find(b=>b.textContent==${JSON.stringify(label)});b&&b.click();return !!b})()`);
@@ -256,14 +265,78 @@ async function part4() {
   ok(rq && !/fuck/i.test(rq.title) && / wants to be friends$/.test(rq.title) && rq.actions[0] == 'Accept', 'a request from a rude name: the name is filtered: ' + (rq && rq.title));
   N = await push({k: 'play', n: 'Cleo', c: 'WXYZ', id: 'u3', g: 'lobby'});
   ok(N.some(n => n.title == 'Cleo opened a lobby'), '"Cleo opened a lobby"');
+  N = await push({k: 'on', n: 'Dov', id: 'u4'});
+  ok(N.some(n => n.title == 'Dov is online' && n.data.url == './?fr=1'), '"Dov is online", opening the Friends panel');
+  ok(await sw.evaluate(async () => (await self.registration.getNotifications()).every(n => /icons\/badge-96\.png/.test(n.badge))), 'every notification has the status-bar badge');
   /* tapping the invite while the game is open: the game asks to join */
   await sw.evaluate(async () => { const n = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD'); self.dispatchEvent(new NotificationEvent('notificationclick', {notification: n, action: 'join'})) });
   await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
   await close(A);
 }
 
+/* 5. reloads: a party survives the page reloading */
+async function part5() {
+  log('--- part 5: reloads');
+  const A = await player('Ada'), B = await player('Bram', PHONE), C = await player('Cleo', UPRIGHT);
+  await A.E(`SET.open=false;SET.max=6;SET.fill=true;SET.who='ai';SET.mon=1;SET.len=20;hostGame(0)`);
+  await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'code');
+  const code = await A.E('LB.code');
+  for (const P of [B, C]) { await P.E(`openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby') }
+  /* the host's page reloads in the lobby: its game back, with the same people (they say they are still here) */
+  await reload(A);
+  await A.until(`!$('lobby').hidden&&LB.code==${JSON.stringify(code)}&&LB.host`, 'Ada\'s page reloads in the lobby: she hosts her game again, same code', 40000);
+  await A.until(`LB.players.length==3`, 'with Bram and Cleo still in it', 20000);
+  await shot(A, '21-host-reloaded-lobby-desktop');
+  /* a member reloads on the results: back in the party, and into the next night with everyone */
+  await A.E(`$('bGo').click()`);
+  for (const P of [A, B, C]) await P.until(`G.phase=='play'`, 'a night');
+  await endNight(A, [A, B, C]);
+  await reload(B);
+  await B.until(`LB.in&&/back in/i.test($('jn').textContent)`, 'Bram reloads on the results: back in the party', 40000);
+  await shot(B, '22-member-reloaded-results-phone');
+  await A.until(`LB.players.length==3`, 'Ada\'s party has Bram again');
+  await A.E(`$('bAgain').click()`);
+  await B.until(`G.phase=='play'&&G.setup.code==${JSON.stringify(code)}`, 'Play again takes Bram into the next night with everyone');
+  /* a member reloads in the middle of a night: back in the woods as the same person */
+  await reload(C);
+  await C.until(`G.phase=='play'&&G.me&&G.me.own==Net.id`, 'Cleo reloads in the middle of the night: back in the woods', 60000);
+  /* leaving on purpose: a reload does not bring you back */
+  await endNight(A, [A, B, C]);
+  await C.E(`leaveGame()`); await sleep(2500);
+  await reload(C); await sleep(6000);
+  ok(await C.E(`G.phase=='menu'&&!$('menu').hidden&&!LB.code`), 'after leaving on purpose, a reload stays in the main menu');
+  await close(A, B, C);
+}
+
+/* 6. cards: when they can be answered, how long they stay, and never over the Friends panel */
+async function part6() {
+  log('--- part 6: cards');
+  const A = await player('Ada'), D = await player('Dov');
+  await A.E(`frAddFc(${JSON.stringify(await D.E('ME.fc'))})`); await D.until(`FR.rin.length`, 'request'); await D.E(`frAnswer(FR.rin[0],true)`);
+  await A.until(`FR.fr.length==1`, 'Ada and Dov are friends');
+  await D.E(`SET.role='h';hostGame(1);$('bGo').click()`); await D.until(`G.phase=='play'`, 'Dov plays alone');
+  await A.E(`SET.open=false;SET.max=6;SET.who='ai';hostGame(0)`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'code');
+  await A.E(`frInvite(FR.fr[0])`);
+  await D.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'Dov gets the invite in the middle of his night');
+  ok(await D.E(`!$('nc').querySelector('.nca')&&/pause/i.test($('nc').textContent)`), 'with the pointer locked the card only tells (answer from the pause screen)');
+  await D.E(`togglePause(true)`);
+  await D.until(`!!$('nc').querySelector('.nca .go')`, 'paused: the card has Join now');
+  await shot(D, '23-pause-card-desktop');
+  await D.E(`$('bFrP').click()`);
+  await D.until(`!$('fr').hidden&&!NC.list.length`, 'the Friends panel takes over from the card');
+  ok(await D.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Invited you/.test(r.textContent)&&r.querySelector('.go'))`), 'the panel has the invite with Join');
+  await D.E(`frClose();togglePause(false)`);
+  /* time: a card waits while the pointer is on it, and goes in calm mode too (no animations) */
+  await A.E(`document.documentElement.classList.add('calm');ncCard({id:'t1',k:'yes',title:'One',ttl:1.5});ncCard({id:'t2',k:'req',title:'Two',acts:[['Accept','big',()=>{}]],ttl:1.5})`);
+  await sleep(300); await A.p.hover('.ncard[data-id=t2]'); await sleep(2600);
+  ok(await A.E(`NC.list.length==1&&NC.list[0].id=='t2'`), 'calm mode: a card goes when its time is up; the one under the pointer waits');
+  await A.p.mouse.move(5, 700);
+  await A.until(`!NC.list.length`, 'and goes once the pointer leaves', 6000);
+  await close(A, D);
+}
+
 try {
-  for (const [i, f] of [[1, part1], [2, part2], [3, part3], [4, part4]]) {
+  for (const [i, f] of [[1, part1], [2, part2], [3, part3], [4, part4], [5, part5], [6, part6]]) {
     if (!PARTS.includes(i)) continue;
     b = await launch(i == 4);
     try { await f() } catch (e) { fails++; log('FAIL part ' + i + ' threw: ' + (e.stack || e).toString().split('\n').slice(0, 4).join(' | ')) }

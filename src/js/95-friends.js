@@ -350,10 +350,11 @@ function ncCard(o) {
   if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already
   ncDrop(o.id);
   const c = el('div', 'ncard k-' + (o.k || 'x')); c.dataset.id = o.id;
-  const n = {id: o.id, k: o.k, o, el: c, pas: null};
+  const n = {id: o.id, k: o.k, o, el: c, pas: null, ttl: (o.ttl || 8) * 1000, left: (o.ttl || 8) * 1000, hold: false};
   ncFill(n);
-  /* the time left: a line that runs out (paused on hover or focus, in CSS); when it ends, the card goes */
-  const bar = el('i', 'ncp'); bar.style.animationDuration = (o.ttl || 8) + 's'; bar.onanimationend = () => ncDrop(o.id); c.append(bar);
+  /* the time left, as a line that runs out (ncTick); it stops while the pointer is on the card */
+  n.bar = el('i', 'ncp'); c.append(n.bar);
+  c.onpointerenter = () => { n.hold = true }; c.onpointerleave = () => { n.hold = false };
   box.prepend(c);
   NC.list.unshift(n);
   while (NC.list.length > 3) ncDrop(NC.list[NC.list.length - 1].id);
@@ -386,7 +387,20 @@ function ncPlace() {
   b.classList.toggle('night', night);
   b.classList.toggle('left', !night && !$('end').hidden);   // the results: over the logo, clear of the list
 }
-setInterval(() => { if (!NC.list.length) return; ncPlace(); for (const n of NC.list) if (n.pas != ncPassive()) ncFill(n) }, 250);
+/* every quarter second: the cards' time runs (only while a card is on screen: one waiting its turn keeps its time,
+   and not while the pointer is on it or a button in it has focus) */
+function ncTick() {
+  const now = performance.now(), dt = min(1000, now - (ncTick.t || now)); ncTick.t = now;
+  if (!NC.list.length) return;
+  ncPlace();
+  for (const n of [...NC.list]) {
+    if (n.pas != ncPassive()) ncFill(n);
+    if (!n.el.getClientRects().length || n.hold || n.el.contains(document.activeElement)) continue;
+    n.left -= dt; n.bar.style.transform = 'scaleX(' + max(0, n.left / n.ttl).toFixed(3) + ')';
+    if (n.left <= 0) ncDrop(n.id);
+  }
+}
+setInterval(ncTick, 250);
 
 /* ---------- the Friends panel ---------- */
 function frOpen() {
