@@ -62,7 +62,7 @@ await g.E(`window.__wearCheck=(item)=>{
 };0`);
 const BASE = 'st:1,hair:2,beard:0,f:0,sf:0,hat:0,ov:0,top:1,jk:0';
 const bodies = [['m', ''], ['f', 'sx:1,hair:3'], ['big', 'bw:1,mu:.6,hs:4,jw:1'], ['thin', 'bw:-1,ht:1,hs:2,es:.6'], ['f-small', 'sx:1,ht:-1,hs:6,bw:-.5']];
-const items = [['scarf', 'sf:1'], ['hood', 'hat:3'], ['hood+scarf', 'hat:3,sf:1', 'hood'], ['hockey', 'f:2'], ['hockey+hat', 'f:2,hat:1', 'hockey'], ['bandana', 'f:1'], ['glasses', 'f:5'], ['shades', 'f:6'], ['poncho', 'ov:2'],
+const items = [['scarf', 'sf:1'], ['scarfup', 'sf:2'], ['scarfup+scarf', 'sf:2', 'scarf'], ['hood', 'hat:3'], ['hood+scarf', 'hat:3,sf:1', 'hood'], ['hockey', 'f:2'], ['hockey+hat', 'f:2,hat:1', 'hockey'], ['bandana', 'f:1'], ['glasses', 'f:5'], ['shades', 'f:6'], ['poncho', 'ov:2'],
   ['balac', 'f:4'], ['sack', 'f:9'], ['gasmask', 'f:3'], ['goggles', 'f:7'], ['hat1', 'hat:1'], ['hat2', 'hat:2'], ['hat4', 'hat:4'], ['hat5', 'hat:5'], ['hat6', 'hat:6'], ['hat7', 'hat:7'], ['hat8', 'hat:8'],
   /* the default look: beanie, bandana and scarf at once (each measured) */
   ['ap0:scarf', 'hat:1,f:1,sf:1', 'scarf'], ['ap0:bandana', 'hat:1,f:1,sf:1', 'bandana'], ['ap0:hat1', 'hat:1,f:1,sf:1', 'hat1']];

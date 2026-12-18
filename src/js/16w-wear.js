@@ -623,11 +623,11 @@ function buildScarfUp(B) {
   const J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], yN = B.land[0];
   const c = [0, B.land[3]], eyeY = B.land[2], noseY = B.land[1], chin = chinOf(B);
   const st = BODY.st, near = i => BODY.headW[i] > .2 && BODY.armW[i] < .2 && BODY.handW[i] < .1 && st[i * BODY_ST + 8] == 0;
-  const F = cylField(B, c, -PI, PI, 96, yN - .02, eyeY + .02, 64, near, 2.2);
+  const F = cylField(B, c, -PI, PI, 96, yN - .02, eyeY + .02, 64, near, 2.2), wg = wearGrid(B);
   /* where the band ends: the top edge over the bridge of the nose and under the ears, low on the back of
      the head; the lower edge inside the scarf's upper turn */
   const yTop = a => lerp(noseY + .013, noseY - .03, smooth(.35, 1.6, abs(a))) + .022 * smooth(1.9, 2.9, abs(a)) + .004 * sin(a * 3);
-  const yBot = a => yN + .028 + .03 * (1 - max(0, cos(a)) ** 2);
+  const yBot = a => yN + .045 + .013 * (1 - max(0, cos(a)) ** 2);
   const jawR = a => { let r = 0; for (let k = 0; k < 4; k++) r = max(r, F.r(a, chin + .004 + k * .008)); return r };
   const rAt = (a, y) => {
     const face = F.r(a, y) + .0065;
@@ -642,12 +642,14 @@ function buildScarfUp(B) {
     /* the knit gathers into a few soft horizontal folds where it hangs and round the back; the tucked end lies over the start */
     const fold = .0018 * sin(y * 260 + sin(a * 3) * 1.5) * (smooth(chin + .015, chin - .03, y) + .6 * smooth(1.2, 2.2, abs(a)));
     const r = rAt(a, y) + fold + .0055 * smooth(PI - .05, PI + .25, a);
-    rows.push({p: cylPt(c, a, y, r), n: norm([sin(a), 0, cos(a)]), ao: .72 + .28 * smooth(0, .25, t) * smooth(1, .75, t), uv: [a * .11, (1 - t) * (yTop(a) - yBot(a)), 1, 0]});
+    /* (a last check against the surface itself: the slope of the shoulders rises under the lower edge) */
+    let q = cylPt(c, a, y, r); for (let it = 0; it < 4; it++) { const [dd, nn] = wg.outside(q, near); if (dd >= .005 || dd < -.05) break; q = madd(q, nn, .005 - dd) }
+    rows.push({p: q, n: norm([sin(a), 0, cos(a)]), ao: .72 + .28 * smooth(0, .25, t) * smooth(1, .75, t), uv: [a * .11, (1 - t) * (yTop(a) - yBot(a)), 1, 0]});
   }
   const mouthY = HUMLAND.mouthY + dh;
-  const headish = i => BODY.headW[i] > .45 && st[i * BODY_ST + 8] == 0, body = i => BODY.headW[i] < .5 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
-  const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * smooth(chin - .035, chin + .002, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .8),
-    wearSkin(B, p, body, 5), smooth(chin, yN + .03, p[1]) * .9);
+  const headish = i => BODY.headW[i] > .45 && st[i * BODY_ST + 8] == 0, body = i => BODY.armW[i] < .2 && BODY.handW[i] < .1 && st[i * BODY_ST + 8] == 0;   // (below the jaw it goes with the neck under it, so a turned head never pulls it through the neck)
+  const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .8),
+    wearSkin(B, p, body, 5), smooth(chin - .01, yN + .04, p[1]) * .9);
   wearSlab(m, rows, NY + 1, NA + 1, .004, 7, skin);
   return wearUpload(m);
 }
