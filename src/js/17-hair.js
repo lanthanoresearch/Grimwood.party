@@ -134,19 +134,22 @@ function buildHair(A, B, hs, bd, key) {
       /* hair never falls across the face: it parts round it like a curtain */
       if (p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
       /* hair lies on the head: above the ears nothing stands further off the scalp than the style allows */
-      if (o.maxOff && p[1] > J.hea[1] + .07) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo) p = madd(p, nn, mo - dd) }
-      if (hatOn && o.underHat && p[1] > hatY - .015) { const [dd, nn] = H.sdf(p); if (dd > .004) p = madd(p, nn, .004 - dd) }
+      if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
+      /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
+      if (hatOn && p[1] > hatY - .05) { const [dd, nn] = H.sdf(p); const mo = lerp(.0025, .006, smooth(hatY - .05, hatY - .065, p[1])); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
     }
     return pts;
   };
   if (S) {
-    const roots = scatter(B, i => (st[i * BODY_ST + 12] << 24 >> 24) * FU, S.n, rnd, -.0015);
+    /* (nothing grows from inside the throat: the scalp field reaches a few hidden mouth and neck faces) */
+    const roots = scatter(B, i => (st[i * BODY_ST + 12] << 24 >> 24) * FU, S.n, rnd, -.0015)
+      .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
     const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .025, H.back + .035];
     for (const R of roots) {
       const {p, n} = R;
-      const under = hatOn && p[1] > hatY - .03;
+      const under = hatOn && p[1] > hatY - .045;
       if (under && !S.fall && !S.tail && hs != 6) continue;
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
@@ -155,11 +158,19 @@ function buildHair(A, B, hs, bd, key) {
       const tang = v => { const t = sub(v, mul(n, dot(v, n))); return len(t) > 1e-4 ? norm(t) : [0, -1, 0] };
       if (S.flow == 'crown' || S.flow == 'messy') dir = tang(sub(p, crown));
       else if (S.flow == 'back') dir = tang(add([0, .35, -1], mul(sub(p, crown), 1.5)));
-      else if (S.flow == 'part') { const px = .025; dir = tang([p[0] > px ? 1 : -1, -.35, -.2 + (p[2] > J.hea[2] + .07 ? .3 : 0)]) }
+      else if (S.flow == 'part') {
+        /* combed out to the sides from the parting on top; behind the crown it all falls down the back */
+        const px = .025, top = smooth(J.hea[2] - .03, J.hea[2] + .03, p[2]);
+        dir = tang(add(mul([p[0] > px ? 1 : -1, -.35, -.2 + (p[2] > J.hea[2] + .07 ? .3 : 0)], top), mul([p[0] * 3, -1, -.35], 1 - top)));
+        /* right at the parting the hair lies flat, so only a fine line of scalp shows */
+        lift *= .25 + .75 * smooth(.002, .018, abs(p[0] - px));
+      }
       else dir = tang(sub(S.flow == 'tie' ? tie : bun, p));
       if (S.flow == 'messy') { dir = norm(add(dir, [(rnd() - .5) * 1.4, (rnd() - .2) * 1.2, (rnd() - .5) * 1.4])); o.jit = .6 }
       if (hs == 2 || hs == 9) L *= 1 - .4 * low - .2 * side * (1 - low) * (hs == 2 ? 1 : 0);
       if (hs == 7) { o.curl = .55; L *= 1 - .3 * low }
+      /* short styles are tapered at the nape: nothing long hangs off the neck */
+      if (!S.fall && !S.tail && S.flow != 'bun') L *= 1 - .7 * smooth(J.hea[1] + .05, J.hea[1] - .01, p[1]);
       if (S.fall) L *= .45 + .55 * (1 - edge * .0) ;
       if (S.bangs && p[2] > J.hea[2] + .06 && abs(p[0]) < .05 && p[1] > J.hea[1] + .12) { dir = tang([p[0] * 2, -.4, 1]); L = (J.hea[1] + .19 - (J.hea[1] + .135)) + .05 * hl; o.fall = 0 }
       if (S.flow == 'tie' || S.flow == 'bun') { const to = S.flow == 'tie' ? tie : bun; L = dist(p, to) * 1.25; o.to = to; o.fall = 0; lift = .02 }
@@ -272,7 +283,9 @@ function hairSway(e, dt) {
   const s = e._hairSw || (e._hairSw = {p: [...W.hea], v: [0, 0, 0], o: [0, 0, 0], t: performance.now()});
   const now = performance.now(), h = clamp((now - s.t) / 1000, 0, .1); s.t = now;
   if (h > 0) {
-    const v = mul(sub(W.hea, s.p), 1 / h); s.p = [...W.hea];
+    let v = mul(sub(W.hea, s.p), 1 / h); s.p = [...W.hea];
+    /* a jump (respawn, teleport, a new body in the menu) is not motion: start again from rest */
+    if (len(v) > 14) { v = [0, 0, 0]; s.v = [0, 0, 0]; s.o = [0, 0, 0] }
     const acc = mul(sub(v, s.v), 1 / h); s.v = mix3(s.v, v, min(1, h * 20));
     /* the tips trail behind velocity and swing with acceleration */
     const tgt = add(mul(s.v, -.035), mul(acc, -.0015));

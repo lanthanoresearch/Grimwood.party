@@ -96,7 +96,7 @@ void main(){float col=floor(v.x*4.),x=fract(v.x*4.),y=v.y;float cov=0.,sh=0.,rid
 /* ---- name tags: each nearby person's name, embroidered into a small atlas the chest patch samples ----
    Slots of 256 x 92 px; the text is drawn once per name and kept while that person stays close. */
 let TAGT = null, TAG = null;
-const TAG_W = 512, TAG_H = 512, TAG_SW = 256, TAG_SH = 92, TAG_N = 10, TAG_NEAR = 6, TAG_FADE = 4.5;
+const TAG_W = 512, TAG_H = 512, TAG_SW = 256, TAG_SH = 92, TAG_N = 10, TAG_NEAR = 4, TAG_FADE = 2.5;   // only up close: names above heads (spectate) do the rest
 function tagInit() {
   if (!TAGT) TAGT = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, TAGT);
