@@ -35,11 +35,15 @@ for (const role of ['h', 'm'].filter(r => !ONLY || r == ONLY)) {
     const pred = await g.E(`(()=>{const a=aimPoint(G.me);return a.p})()`);
     /* let go: the throw */
     await g.E(role == 'm' ? `IN.rmb=0;throwAimUp();0` : `IN.e.thr=1;0`);
-    const r = await g.E(`(()=>{const m=G.me;let it=null;for(let i=0;i<400;i++){if(!it&&!m.tool)it=G.items[G.items.length-1];if(it&&!it.fly)break;T0+=1/60;logic(1/60)}
-      return it?{p:it.p,fly:it.fly,from:m.pos}:null})()`);
+    /* follow it: the dot promises where it first comes down (it may bounce or roll on from there) */
+    const r = await g.E(`(()=>{const m=G.me;let it=null,first=null,n=0;for(let i=0;i<600;i++){if(!it&&!m.tool)it=G.items[G.items.length-1];
+      if(it&&!first){const R=it.k=='boulder'?(it.s||.7)*.62:(ROD[it.k]||[0,.08])[1],gy=surf(it.p[0],it.p[2],it.p[1]+.25);if(n>2&&it.p[1]<gy+R+.12)first=[...it.p];n++}
+      if(it&&!it.fly)break;T0+=1/60;logic(1/60)}
+      return it?{k:it.k,p:first||it.p,rest:it.p,fly:it.fly,from:m.pos}:null})()`);
     if (!r) { check(false, `${role} ${k} pitch ${pitch}: nothing was thrown`); continue }
     const e = Math.hypot(r.p[0] - pred[0], r.p[2] - pred[2]), d = Math.hypot(pred[0] - r.from[0], pred[2] - r.from[2]);
-    check(e < Math.max(1.2, d * .08), `${role} ${k} pitch ${pitch}: dot ${d.toFixed(1)} m away, landed ${e.toFixed(2)} m from it`);
+    const roll = Math.hypot(r.rest[0] - r.p[0], r.rest[2] - r.p[2]);
+    check(e < Math.max(1.2, d * .08), `${role} ${r.k} pitch ${pitch}: dot ${d.toFixed(1)} m away, came down ${e.toFixed(2)} m from it, then went on ${roll.toFixed(1)} m${r.fly ? ' (still moving)' : ''}`);
   }
   if (role == 'h') {
     /* a gun: the dot's ray and the shot's direction */

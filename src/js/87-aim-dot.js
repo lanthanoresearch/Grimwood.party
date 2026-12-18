@@ -84,7 +84,7 @@ function aimPoint(e) {
   if (e.mon) {
     const eye = add(e.pos, [0, 2.9, 0]);
     if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
-      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), (ROD[k] || [0, .1])[1], e.id, false) }
+      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false) }
     /* claws or a club: the person it would lock on to, else the end of its reach */
     const H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
     if (H) { const W = H.rig && H.rig.w; return {p: W && W.che ? [...W.che] : add(H.pos, [0, 1.2, 0]), who: H} }
