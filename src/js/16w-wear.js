@@ -16,29 +16,45 @@ const ghillieOn = A => (A.ov | 0) == 1, ponchoOn = A => (A.ov | 0) == 2;
 /* a grid over the body's skin and cloth vertices for nearest-vertex lookups (once per body) */
 function wearGrid(B) {
   if (B.wg) return B.wg;
-  const {nv, st} = BODY, P = B.P, C = .03, g = new Map();
-  const key = (x, y, z) => ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512);
+  /* (a flat grid of 3 cm cells over the body's box, each cell's vertices in one run of an index array:
+     this lookup runs for every vertex of every item built, and a Map of cells made it most of the build) */
+  const {nv, st} = BODY, P = B.P, C = .03;
+  let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
   for (let i = 0; i < nv; i++) {
     if (st[i * BODY_ST + 8] != 0) continue;   // skin and cloth (no eyes, teeth, lashes)
-    const k = key(floor(P[i * 3] / C), floor(P[i * 3 + 1] / C), floor(P[i * 3 + 2] / C));
-    let a = g.get(k); if (!a) g.set(k, a = []); a.push(i);
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
   }
+  const NX = floor((x1 - x0) / C) + 1, NY = floor((y1 - y0) / C) + 1, NZ = floor((z1 - z0) / C) + 1;
+  const cellOf = i => (floor((P[i * 3] - x0) / C) * NY + floor((P[i * 3 + 1] - y0) / C)) * NZ + floor((P[i * 3 + 2] - z0) / C);
+  const S0 = new Int32Array(NX * NY * NZ + 1);
+  for (let i = 0; i < nv; i++) if (st[i * BODY_ST + 8] == 0) S0[cellOf(i) + 1]++;
+  for (let c = 0; c < NX * NY * NZ; c++) S0[c + 1] += S0[c];
+  const IX = new Int32Array(S0[NX * NY * NZ]), fill = S0.slice(0, NX * NY * NZ);
+  for (let i = 0; i < nv; i++) if (st[i * BODY_ST + 8] == 0) IX[fill[cellOf(i)]++] = i;
   /* the n nearest vertices that pass ok(i), as [squared distance, index], nearest first */
   const near = (p, n = 4, ok) => {
-    const cx = floor(p[0] / C), cy = floor(p[1] / C), cz = floor(p[2] / C), out = [];
+    const cx = floor((p[0] - x0) / C), cy = floor((p[1] - y0) / C), cz = floor((p[2] - z0) / C), out = [];
     /* keeps only the n best, in order (insertion), so dense cells cost no sorting */
     let worst = Infinity;
     for (let r = 0; r <= 4; r++) {
-      for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let c = -r; c <= r; c++) {
-        if (max(abs(a), abs(b), abs(c)) != r) continue;
-        const L = g.get(key(cx + a, cy + b, cz + c)); if (!L) continue;
-        for (const i of L) {
-          const d = (P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2;
-          if (out.length >= n && d >= worst) continue;
-          if (ok && !ok(i)) continue;
-          let k = out.length; if (k >= n) k = n - 1; else out.push(null);
-          while (k > 0 && out[k - 1][0] > d) { out[k] = out[k - 1]; k-- }
-          out[k] = [d, i]; worst = out.length >= n ? out[n - 1][0] : Infinity;
+      for (let a = -r; a <= r; a++) {
+        const X = cx + a; if (X < 0 || X >= NX) continue;
+        for (let b = -r; b <= r; b++) {
+          const Y = cy + b; if (Y < 0 || Y >= NY) continue;
+          const edge = abs(a) == r || abs(b) == r;
+          for (let c = -r; c <= r; c += edge ? 1 : 2 * r || 1) {
+            const Z = cz + c; if (Z < 0 || Z >= NZ) continue;
+            const cell = (X * NY + Y) * NZ + Z;
+            for (let q = S0[cell], qe = S0[cell + 1]; q < qe; q++) {
+              const i = IX[q], d = (P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2;
+              if (out.length >= n && d >= worst) continue;
+              if (ok && !ok(i)) continue;
+              let k = out.length; if (k >= n) k = n - 1; else out.push(null);
+              while (k > 0 && out[k - 1][0] > d) { out[k] = out[k - 1]; k-- }
+              out[k] = [d, i]; worst = out.length >= n ? out[n - 1][0] : Infinity;
+            }
+          }
         }
       }
       if (out.length >= n && r >= 1) break;
