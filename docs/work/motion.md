@@ -75,3 +75,23 @@ hard."
   shots, third and first person); `node scripts/probe-fp-torch.mjs` (where your own torch and flame land on screen).
   Test loops that drive logic() without drawing call `__aim()` (lib-gp) so third-person look is not read from a stale
   camera.
+- Round 2 (critic fixes): knee bend direction turns at a limited rate (no knee flipping through the leg in one frame);
+  a swinging foot never goes through the ground at an edge or the wall of a hole and never sweeps round the hip faster
+  than a leg swings; the hips never sink faster than legs give way; pop absorption no longer carries a stopping foot or
+  hand on past where it stopped. The head turns fast but never in a frame. Monster: knuckle hands move at a capped speed
+  and reset only when it lands or teleports; it now has balance (hard landings dip it and tip it over its front, hard
+  turns and braking throw it outward, rough ground tips it), shown as a lean with the long arms thrown out, sent to
+  other players with the pose; its own turn is capped at 7.5 rad/s. People: a long fall tucks the knees, landings from
+  1.5 m and more fold the legs deep and all but stop you, and you come up out of the crouch slowly.
+  Grabs: the hands go to the person where they stand and take hold before lifting; two hands on one body never stretch
+  it longer than it is (a tear no longer snaps the halves back); a torn body's lower half gets no muscle pulls and no
+  thigh limit (it hangs, it does not flip); the dead knee hinge correction is capped (no knee tenting up on a corpse);
+  a killing claw swipe keeps its shove.
+  Torch: the hand grips the shaft (the grip is kept at least ~10 degrees off the forearm line, so the fist closes round
+  it instead of the palm lying flat under it); first-person torch targets are in the view's yaw frame (no broken forearm
+  in view when Raised while running); touch torch button swipes no longer also turn the camera and its level shows as
+  three marks; on PC a small cue shows the torch level for a moment when it changes.
+- More checks: `node scripts/test-grabs.mjs [only=grab0,grab1,grab2,claw,shot,bled] [seeds=1-6] [rec=1]` (worst bone
+  move and snap per frame while held and once dead, and dead-joint pops, over seeded runs; `python3 scripts/grab-strip.py`
+  draws strips from rec=1); lib-gp `boot({seed})` makes Math.random seeded; `node scripts/shots-torch-hand.mjs`
+  (close-ups of the torch hand at each level, prints the forearm-to-shaft angle).

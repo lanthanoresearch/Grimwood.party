@@ -290,6 +290,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const gp = sub(ANS[q], p[q]), gl = len(gp), mx = .25 / k;
       if (gl > mx) { const c = mul(gp, (gl - mx) / gl); S0[q] = sub(S0[q], c); ANS[q] = sub(ANS[q], c) }
     }
+    /* two hands on one body (the chest and the hips) never pull it out longer than it is: the body strains a
+       little, it is not stretched like rubber (which then snapped back half a metre when it tore). Once it is torn
+       the halves part as the holds close their gaps over time */
+    if (ANS.che && ANS.pel && !e.torn) {
+      const L = dist(this.J.pel, this.J.che) * 1.12, d = sub(ANS.pel, ANS.che), l = len(d);
+      if (l > L) { const c = mul(d, (l - L) / 2 / l); ANS.pel = sub(ANS.pel, c); S0.pel = sub(S0.pel, c); ANS.che = add(ANS.che, c); S0.che = add(S0.che, c) }
+    }
   } else if (r.anS) {
     /* let go: the body keeps only some of the speed the hands gave it (a shaken victim is dropped, not thrown) */
     for (const q of RAGK) for (let i = 0; i < 3; i++) o[q][i] = p[q][i] - (p[q][i] - o[q][i]) * .35;

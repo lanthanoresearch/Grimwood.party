@@ -129,14 +129,15 @@ function landShock(e, v) {
   const vj = e.jv || 0; e.jv = 0;
   if (e.state != 'ok') return;
   /* the knees take it: how deep the dip goes */
-  if (v > 1.4) e.land = max(e.land || 0, clamp((v - 1.2) / 7.5));
+  if (v > 1.4) e.land = max(e.land || 0, clamp((v - 1.2) / 6.5));
   const ve = sqrt(max(0, v * v - vj * vj * .92));
   if (v > 9.5) {
     fall(e, 'trip'); e.life -= (v - 9.5) * 4; e.hurtT = G.t; e.lastHow = 'fell'; e.dz = max(e.dz, (v - 9.5) * .12);
     return;
   }
   /* the legs soak up the speed */
-  const hv = hypot(e.vel[0], e.vel[2]), kk = 1 - clamp((v - 2) * .07, 0, .45);
+  /* a big drop (a metre and a half and more) all but stops you: the legs fold under it and you come up out of the crouch */
+  const hv = hypot(e.vel[0], e.vel[2]), kk = 1 - clamp((v - 2) * .07, 0, .45) - clamp((v - 5) * .18, 0, .35);
   e.vel[0] *= kk; e.vel[2] *= kk;
   /* and the body pitches the way it was going: a deliberate jump is landed on purpose and costs less */
   /* stepping into a hole or off a bank you did not see costs more than a drop you jumped: the weight comes down
@@ -276,9 +277,11 @@ function monBumble(m, dt, run) {
   if (m.ground && !m.anim && m.state == 'ok') {
     const pv = m.pv0 || [m.vel[0], m.vel[2]], ax = (m.vel[0] - pv[0]) / max(dt, .004), az = (m.vel[2] - pv[1]) / max(dt, .004);
     const ux = v > .5 ? m.vel[0] / v : 0, uz = v > .5 ? m.vel[2] / v : 0, al = ax * ux + az * uz, px = ax - ux * al, pz = az - uz * al;
-    m.latA = damp(m.latA || 0, v > 2 ? hypot(px, pz) : 0, 10, dt);
-    /* thrown outward, away from the way it is being turned */
-    if (m.latA > 12) monTip(m, min(.3, (m.latA - 12) / 40) * dt * 5, atan2(-px, -pz));
+    /* what its momentum fights: turning (sideways) and braking (against the run); speeding up does not count */
+    const bx = px + (al < 0 ? ux * al : 0), bz = pz + (al < 0 ? uz * al : 0);
+    m.latA = damp(m.latA || 0, v > 2 ? hypot(bx, bz) : 0, 10, dt);
+    /* thrown outward from a turn, forward over its front when it brakes */
+    { const tg = clamp((m.latA - 6) / 22, 0, .4); if (tg > (m.bal || 0)) monTip(m, min(tg - (m.bal || 0), (tg - (m.bal || 0)) * dt * 6 + dt * 1.6), atan2(-bx, -bz)) }
     const dy = abs(m.slopeV || 0);
     if (v > 3 && dy > 1.2) monTip(m, min(.3, (dy - 1.2) * .08 * smooth(3, 8, v)) * dt * 8, atan2(m.vel[0], m.vel[2]));
   }
