@@ -368,7 +368,7 @@ function buildPoncho(B) {
   for (let i = 0; i < NU; i++) {
     const a = -PI + i / NU * TAU;
     for (let k = 0; k < NC; k++) {
-      const ph = k / NC * TAU, r = outer[i * NV] + .012 + cos(ph) * .012, y = y1 + .004 + sin(ph) * .014;
+      const ph = k / NC * TAU, r = outer[i * NV] + .004 + cos(ph) * .006, y = y1 + .002 + sin(ph) * .009;
       ring.push(m.v(cylPt(c, a, y, r), 17, skinAt(cylPt(c, a, y, r), y), .7 + .3 * cos(ph)));
     }
   }
@@ -382,12 +382,13 @@ function buildPoncho(B) {
    so the suit moves with the person and stirs as they move. */
 function buildGhillie(B, A) {
   const rnd = rng32(hashStr('ghillie' + B.key)), st = BODY.st, P = B.P, N = B.N, wg = wearGrid(B);
+  const eL = B.eyes.L, fz = eL[2] - .045, browY = eL[1] + .03, faceW = abs(eL[0]) + .05, chinY = HUMLAND.chinY + B.J.hea[1] - BODY.J0.hea[1];
   const strands = [];
   /* roots: everywhere but the face, the palms and fingers, and the soles */
   const ok = i => {
     const o = i * BODY_ST; if (st[o + 8] != 0) return false;
     const face = st[o + 10] / 255, eyeSlot = (st[o + 16] << 24 >> 24) * HUMF;
-    if (BODY.headW[i] > .5 && face > .4 && eyeSlot > -.03) return false;
+    if (BODY.headW[i] > .5 && (face > .25 || eyeSlot > -.035 || P[i * 3 + 2] > fz && P[i * 3 + 1] < browY + .03)) return false;
     if (BODY.handW[i] > .5 || P[i * 3 + 1] < .07) return false;
     return true;
   };
@@ -410,11 +411,14 @@ function buildGhillie(B, A) {
     let L = (head ? .13 : arm ? .12 : leg ? .15 : .2) * (.6 + .7 * rnd());
     const seg = 4, pts = [madd(root, nn, .004)];
     let d = norm(add(mul(nn, .75), [(rnd() - .5) * .6, -.35 - .4 * rnd(), (rnd() - .5) * .6]));
+    if (head) d = norm(add(d, [0, 0, -.5]));   // on the hood, strips fall back and to the sides
     for (let k = 1; k <= seg; k++) {
       const want = norm(add(mul(d, .6), [0, -.6, 0]));
       d = norm(mix3(d, want, .45 + .1 * k));
       let p = madd(pts[k - 1], d, L / seg);
       for (let it = 0; it < 2; it++) { const [dd, on] = outside(p); if (dd < .01) p = madd(p, on, .01 - dd) }
+      /* nothing hangs across the face: strips part round it like a hood's edge */
+      if (p[2] > fz && p[1] < browY + .02 && p[1] > chinY - .05 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .8);
       pts.push(p); d = norm(sub(pts[k], pts[k - 1]));
     }
     const sk = wearSkin(B, root, null, 3);

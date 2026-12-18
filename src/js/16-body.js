@@ -73,7 +73,7 @@ function morphWeights(A) {
   w.oldm = ag * (1 - sx); w.oldf = ag * sx;
   if (A.hs > 0 && HEADM[A.hs]) w[HEADM[A.hs]] = .9;
   pm('jaw', A.jw || 0); pm('cheek', A.cb || 0); pm('brow', A.br || 0); pm('nose', A.ns || 0); pm('nosew', A.nw || 0);
-  pm('eye', A.es || 0, .9); pm('lips', A.lp || 0); pm('ears', A.er || 0);
+  pm('eye', A.es || 0, .9); pm('lips', (A.lp || 0) * .8 - .3);   // the base lips are full: average is a little thinner pm('ears', A.er || 0);
   return w;
 }
 const shapeKey = A => ['sx', 'bw', 'b', 'mu', 'str', 'ag', 'hs', 'jw', 'cb', 'br', 'ns', 'nw', 'es', 'lp', 'er'].map(k => A[k] ?? '').join();

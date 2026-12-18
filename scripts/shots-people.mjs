@@ -24,11 +24,13 @@ await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 120000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
+/* wait for the menu scene (its people) to be up; tick it along if it needs frames */
+for (let i = 0; i < 120 && !(await p.evaluate(() => window.__E('G.ents&&G.ents[1]&&G.ents[1].rig?1:0'))); i++) { await p.waitForTimeout(500); await p.evaluate(() => window.__E('tick(1/30);0')).catch(() => 0) }
 await E(`document.querySelectorAll('#menu,#warn,.scr,#hud,#cust').forEach(x=>x.style.visibility='hidden');0`);
 if (day) await E('window.DAY=1');
 await E('MF.t=1e9;MF.off=false;0');
-const BASE = `sx:0,ht:0,bw:0,mu:0,ag:.2,sk:1,hs:0,hair:2,hc:1,beard:0,hat:0,f:0,sf:0,top:1,tpt:1,c1:3,c2:11,jk:0,pt:1,pc:0,bt:0,btc:0,gl:0,ov:0`;
-const setAp = s => E(`(()=>{const e=G.ents[1];e.ap=cleanAp({${BASE},${s}});e.name='Robin Hale';return 0})()`);
+const BASE = `st:1,sx:0,ht:0,bw:0,mu:0,ag:.2,sk:1,hs:0,hair:2,hc:1,beard:0,hat:0,f:0,sf:0,top:1,tpt:1,c1:3,c2:11,jk:0,pt:1,pc:0,bt:0,btc:0,gl:0,ov:0`;
+const setAp = s => E(`(()=>{const e=G.ents[1];e.ap=cleanAp({${BASE},${s}});e.name='Robin Hale';if(typeof menuEquip=='function')menuEquip(e,e.ap.st,true);return 0})()`);
 const tick = n => E(`for(let i=0;i<${n};i++)tick(1/30);0`);
 /* camera: aim point (height above the feet, or 'head'), yaw around the person, distance, fov, pitch */
 const shoot = async (name, hgt, yaw, d, fov, pt = 0, n = 2) => {

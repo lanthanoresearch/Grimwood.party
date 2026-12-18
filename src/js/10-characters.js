@@ -126,7 +126,7 @@ function randAp(r = random) {
     top, tpt: top == 1 ? pk([1, 1, 4]) : top == 3 ? 3 : pk([0, 0, 0, 0, 2, 1]), c1: i(CLOTH.length), c2: i(CLOTH.length),
     jk: pk([0, 0, 0, 0, 1, 2, 3, 4, 5]), jc: i(CLOTH.length), gl: pk([0, 0, 0, 1, 1, 2, 3]), glc: i(LEATHER.length),
     pt: pk([0, 0, 1, 1, 2, 3, 4]), pc: i(TROU.length), bt: pk([0, 0, 1, 1, 2, 3]), btc: i(LEATHER.length),
-    ov: pk([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2]), oc: i(3),
+    ov: r() < .07 ? 1 : r() < .06 ? 2 : 0, oc: i(3),
   });
 }
 

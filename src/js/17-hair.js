@@ -10,14 +10,14 @@
 const HAIRV = 36;
 /* styles: len (m), segments, card width, lift off the scalp, volume (root offset), atlas column, cards */
 const HAIRS = {
-  2: {len: .06, seg: 4, w: .012, lift: .12, vol: .006, col: 0, n: 950, flow: 'crown'},          // short
+  2: {len: .06, seg: 4, w: .009, lift: .12, vol: .006, col: 0, n: 1500, flow: 'crown'},          // short
   3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 900, flow: 'part', fall: 1},  // long
   4: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'tie', tail: .26},   // ponytail
-  5: {len: .075, seg: 5, w: .012, lift: .8, vol: .009, col: 1, n: 950, flow: 'messy'},            // messy
+  5: {len: .075, seg: 5, w: .009, lift: .8, vol: .009, col: 1, n: 1500, flow: 'messy'},            // messy
   6: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'bun'},              // bun
   7: {len: .085, seg: 6, w: .014, lift: .9, vol: .016, col: 2, n: 1050, flow: 'crown'},          // curly
   8: {len: .2, seg: 9, w: .015, lift: .25, vol: .007, col: 0, n: 880, flow: 'part', fall: 1, bangs: 1}, // bob
-  9: {len: .1, seg: 5, w: .013, lift: .2, vol: .006, col: 0, n: 900, flow: 'back'},              // swept back
+  9: {len: .1, seg: 5, w: .01, lift: .2, vol: .006, col: 0, n: 1400, flow: 'back'},              // swept back
 };
 const hairStyleHasCards = s => !!HAIRS[s];
 const HAT_COVERS = {1: 1, 2: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1};
@@ -191,12 +191,13 @@ function buildHair(A, B, hs, bd, key) {
       strands.push({pts, n, w: .014, col: 1, ao: .6 + .4 * rnd(), skin: 0});
     }
     /* flyaways: a few loose hairs that catch the light */
-    const nf = hs == 5 ? 60 : hs == 7 ? 45 : 25;
+    const nf = hs == 5 ? 40 : hs == 7 ? 30 : 14;
     for (let i = 0; i < nf && roots.length; i++) {
       const R = roots[floor(rnd() * roots.length)];
       if (hatOn && R.p[1] > hatY - .03) continue;
       const dir = norm([(rnd() - .5), rnd() * .8 + .2, (rnd() - .5)]);
-      const pts = grow(R.p, R.n, dir, (S.len || .1) * hl * (.5 + .7 * rnd()), 3, .9, S.vol + .004, {ph: rnd() * 6, curl: hs == 7 ? .6 : .2});
+      /* short loose hairs lying mostly along the flow, lifting a little off the rest */
+      const pts = grow(R.p, R.n, norm(add(dir, [0, -.8, 0])), min(.07, (S.len || .1) * .35) * (.5 + .7 * rnd()), 3, .35, S.vol + .004, {ph: rnd() * 6, curl: hs == 7 ? .6 : .2, fall: 1});
       strands.push({pts, n: R.n, w: .01, col: 3, ao: 1, skin: 0});
     }
   }
@@ -295,7 +296,7 @@ function shellLens(A) {
   const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9, covered = fc == 4 || fc == 9 || (A.hat | 0) == 3 || ghillieOn(A);
   const bd = masked || fc == 1 || fc == 8 || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, hs = covered ? 0 : A.hair | 0;
   return [bd == 2 || bd == 3 ? .009 : bd == 5 ? .008 : bd == 4 ? .0022 : 0, hs == 1 ? .0045 : hs >= 2 ? .005 : 0,
-    fc == 2 || fc == 3 || fc == 9 || fc == 4 ? 0 : .0026, bd == 1 || bd == 2 || bd == 3 || bd == 5 ? .008 : 0];
+    fc == 2 || fc == 3 || fc == 9 || fc == 4 ? 0 : .0016, bd == 1 || bd == 2 || bd == 3 || bd == 5 ? .008 : 0];
 }
 function drawShells(A, B, P, d) {
   const L = shellLens(A); if (!(L[0] || L[1] || L[2] || L[3])) return;
