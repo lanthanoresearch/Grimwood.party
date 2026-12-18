@@ -22,7 +22,9 @@ vec3 thermal(float t){t=clamp(t,0.,1.);
 vec3 heatView(vec3 c,vec2 u){
  /* cold things: only their shape, low in the palette, so the forest stays readable but never competes with heat */
  float l=dot(c,vec3(.3,.5,.2)),w=clamp(pow(log(1.+l*900.)/7.4,1.25),0.,1.2);float cold=.035+.19*w;
- vec2 px=1./vec2(textureSize(uM,0));float h=texture(uM,u).r;
+ vec2 px=1./vec2(textureSize(uM,0));
+ /* the heat buffer is half resolution: a small tent filter keeps silhouettes soft instead of stair-stepped */
+ float h=(2.*texture(uM,u).r+texture(uM,u+px*vec2(.9,.9)).r+texture(uM,u+px*vec2(-.9,.9)).r+texture(uM,u+px*vec2(.9,-.9)).r+texture(uM,u+px*vec2(-.9,-.9)).r)/6.;
  float b=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));b+=texture(uM,u+d*px*2.5).r+.55*texture(uM,u+d*px*6.).r+.3*texture(uM,u+d*px*12.).r;}b/=14.8;
  h=max(h,smoothstep(2.5,9.,l)*.9);/* anything burning that slipped past the heat buffer */
  float T=max(cold,h)+b*.32*(1.-h);
