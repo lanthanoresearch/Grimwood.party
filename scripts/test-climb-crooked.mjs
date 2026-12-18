@@ -8,7 +8,7 @@ const N = +arg('n', '5'), SHOTS = arg('shots', '1') != '0';
 const g = await boot({out: arg('out', '.shots-gp/climb-crooked'), role: 'm', w: 520, h: 520});
 await g.E(`window.__NOPOST=1;0`);
 /* the most crooked climbable trees near the spawn, of different species */
-const trees = await g.E(`(()=>{const m=G.me,c=[],seen=new Set();for(let gx=-80;gx<=80;gx+=TS*2)for(let gz=-80;gz<=80;gz+=TS*2)treesNear(m.pos[0]+gx,m.pos[2]+gz,q=>{const k=q.x+','+q.z;if(seen.has(k)||q.r<.17||q.H<8)return;seen.add(k);let cl=9;treesNear(q.x,q.z,o=>{if(o!==q)cl=min(cl,hypot(o.x-q.x,o.z-q.z))});if(cl<3)return;const T=trunkOf(q);const top=T.p[T.p.length-1];c.push({x:q.x,z:q.z,sp:q.sp,off:hypot(top[0]-q.x,top[2]-q.z)/q.H,top:T.top})});c.sort((a,b)=>b.off-a.off);const out=[],sp=new Set();for(const t of c){if(sp.has(t.sp)&&out.length<${N}-1)continue;sp.add(t.sp);out.push(t);if(out.length>=${N})break}return out})()`);
+const trees = await g.E(`(()=>{const m=G.me,c=[],seen=new Set();for(let gx=-45;gx<=45;gx+=TS*2)for(let gz=-45;gz<=45;gz+=TS*2)treesNear(m.pos[0]+gx,m.pos[2]+gz,q=>{const k=q.x+','+q.z;if(seen.has(k)||q.r<.17||q.H<8)return;seen.add(k);let cl=9;treesNear(q.x,q.z,o=>{if(o!==q)cl=min(cl,hypot(o.x-q.x,o.z-q.z))});if(cl<3)return;const T=trunkOf(q);const top=T.p[T.p.length-1];c.push({x:q.x,z:q.z,sp:q.sp,off:hypot(top[0]-q.x,top[2]-q.z)/q.H,top:T.top})});c.sort((a,b)=>b.off-a.off);const out=[],sp=new Set();for(const t of c){if(sp.has(t.sp)&&out.length<${N}-1)continue;sp.add(t.sp);out.push(t);if(out.length>=${N})break}return out})()`);
 console.log('trees', JSON.stringify(trees.map(t => ({sp: t.sp, lean: +t.off.toFixed(3), top: +t.top.toFixed(1)}))));
 let worst = {hand: 0, foot: 0, pel: 0}, fails = 0;
 for (let ti = 0; ti < trees.length; ti++) {
