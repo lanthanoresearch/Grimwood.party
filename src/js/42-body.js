@@ -114,10 +114,15 @@ function landShock(e, v) {
   if (!(v > 0)) return;
   const edge = e.offEdge; e.offEdge = 0;
   if (e.mon) {
-    /* heavy and sure-footed: a hard landing just makes it check its stride */
+    /* heavy and sure-footed, but not immune. Every landing goes into its legs (a dip of the haunches that the
+       rig draws from e.land, the knuckles taking the weight); a hard one makes it check its stride */
+    if (v > 1.6) e.land = max(e.land || 0, clamp((v - 1.4) / 8));
     if (v > 9 && v <= 19.5) { e.stag = max(e.stag || 0, min(.6, (v - 9) / 16)); const k = 1 - min(.45, (v - 9) * .04); e.vel[0] *= k; e.vel[2] *= k }
-    /* walking off a bank it did not mean to: a lurch as the weight comes down on the front legs */
-    else if (edge && v > 3.5 && v <= 9) e.stag = max(e.stag || 0, min(.4, (v - 3) / 15));
+    /* stepping off a bank or into a hole it did not mean to: a lurch as the weight comes down on a leg that
+       was not ready for it, in proportion to the drop (half a metre a stumble, a metre a real lurch) */
+    else if (edge && v > 2.2) { const s = clamp((v - 2.2) / 6, 0, .7); monTip(e, s, atan2(e.vel[0], e.vel[2])); e.stag = max(e.stag || 0, s * .45); const k = 1 - s * .35; e.vel[0] *= k; e.vel[2] *= k; if (s > .15) emit('snd', {n: 'mstep', p: e.pos, v: 1, id: e.id}) }
+    /* a leap of its own is landed on purpose: only a big one costs anything */
+    else if (v > 7) monTip(e, min(.35, (v - 7) / 12), atan2(e.vel[0], e.vel[2]));
     return;
   }
   /* a jump is landed on purpose: only the height dropped below where you took off counts against you */
@@ -246,6 +251,12 @@ function monDownStep(m, dt) {
   m.gp = min(1, m.gp + dt / left);
   if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
 }
+/* push the creature's balance by s toward world angle a (adds to what it has already lost, the way people's does) */
+function monTip(m, s, a) {
+  if (!(s > 0)) return;
+  const b0 = m.bal || 0, a0 = m.balA ?? a, x = sin(a0) * b0 + sin(a) * s, z = cos(a0) * b0 + cos(a) * s;
+  m.bal = min(.9, hypot(x, z)); m.balA = atan2(x, z);
+}
 /* it can still put a foot wrong */
 function monTrip(m, dir, s = 1) {
   if (m.state != 'ok' || m.anim) return;
@@ -257,6 +268,21 @@ function monTrip(m, dir, s = 1) {
 function monBumble(m, dt, run) {
   const v = hypot(m.vel[0], m.vel[2]);
   m.daze = 0;
+  m.land = max(0, (m.land || 0) - dt * 2.4);
+  /* balance comes back quickly to something this strong */
+  if (m.bal > 0) m.bal = max(0, m.bal - dt * (m.bal > .4 ? 1.1 : 1.6));
+  /* its own weight: wrenching that bulk round at speed (a hard turn, a reversal) swings it out over its feet
+     and takes a scramble to hold, and uneven ground underfoot at a run rocks it; in proportion, never a fall */
+  if (m.ground && !m.anim && m.state == 'ok') {
+    const pv = m.pv0 || [m.vel[0], m.vel[2]], ax = (m.vel[0] - pv[0]) / max(dt, .004), az = (m.vel[2] - pv[1]) / max(dt, .004);
+    const ux = v > .5 ? m.vel[0] / v : 0, uz = v > .5 ? m.vel[2] / v : 0, al = ax * ux + az * uz, px = ax - ux * al, pz = az - uz * al;
+    m.latA = damp(m.latA || 0, v > 2 ? hypot(px, pz) : 0, 10, dt);
+    /* thrown outward, away from the way it is being turned */
+    if (m.latA > 12) monTip(m, min(.3, (m.latA - 12) / 40) * dt * 5, atan2(-px, -pz));
+    const dy = abs(m.slopeV || 0);
+    if (v > 3 && dy > 1.2) monTip(m, min(.3, (dy - 1.2) * .08 * smooth(3, 8, v)) * dt * 8, atan2(m.vel[0], m.vel[2]));
+  }
+  m.pv0 = [m.vel[0], m.vel[2]];
   if (!run || !m.ground || v < 6.5 || m.anim || m.carryBig) return;
   const rough = clamp(abs(m.slopeV || 0) / 4) + (m.kind == 'rock' || m.kind == 'wood' ? .5 : 0);
   if (random() < dt * (.004 + .02 * rough) / MONSTER_STATS.footing) {

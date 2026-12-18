@@ -27,8 +27,20 @@ const torchRest = () => TORCH_LV[S.torch] ?? 1;
 function torchLevel() { if (TQ.me !== G.me) { TQ.me = G.me; TQ.lv = null } if (TQ.lv == null) TQ.lv = torchRest(); return TQ.lv }
 function torchNudge(d, wrap) {
   const e = G.me; if (!e || e.mon || !e.lt || e.lt.k != 'torch' || paused) return;
-  const v = torchLevel() + d;
+  const v = torchLevel() + d, o = TQ.lv;
   TQ.lv = wrap ? (v + 3) % 3 : clamp(v, 0, 2);
+  if (TQ.lv != o || !TOUCH) torchCue();
+}
+/* off a touch screen there is no button showing the height, and in first person a raised torch is out of sight:
+   a brief cue near the bottom of the screen says where it is now */
+function torchCue() {
+  if (TOUCH) return;
+  let x = $('tcue');
+  if (!x) { x = document.createElement('div'); x.id = 'tcue'; x.innerHTML = '<i><b></b><b></b><b></b></i><span></span>'; document.body.append(x) }
+  const lv = torchLevel();
+  x.querySelectorAll('b').forEach((b, i) => b.classList.toggle('lit', i <= lv));
+  x.querySelector('span').textContent = 'Torch ' + ['low', 'at your side', 'held high'][lv];
+  x.classList.add('on'); clearTimeout(TQ.cueT); TQ.cueT = setTimeout(() => x.classList.remove('on'), 1400);
 }
 
 /* the touch button (86-hud-touch builds it): tap steps the torch up (round to low again), a swipe up or

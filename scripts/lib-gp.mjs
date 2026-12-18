@@ -7,17 +7,20 @@ import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 
-export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low'} = {}) {
+export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low', seed = 0} = {}) {
   out = resolve(out); mkdirSync(out, {recursive: true});
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
-  try { return await boot2(b, {out, role, w, h, day, quality}) } catch (err) { await b.close().catch(() => {}); throw err }
+  try { return await boot2(b, {out, role, w, h, day, quality, seed}) } catch (err) { await b.close().catch(() => {}); throw err }
 }
-async function boot2(b, {out, role, w, h, day, quality}) {
+async function boot2(b, {out, role, w, h, day, quality, seed}) {
   const errs = [];
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
   await p.addInitScript(() => { window.__T = 1; });
+  /* seed=N: Math.random is a seeded generator (the game binds it at load), so a run can be repeated exactly;
+     window.__seed(n) re-seeds it between cases */
+  if (seed) await p.addInitScript(s => { let a = s >>> 0; window.__seed = n => { a = n >>> 0 }; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }, seed);
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);

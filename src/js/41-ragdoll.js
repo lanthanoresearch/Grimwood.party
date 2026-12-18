@@ -322,7 +322,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const pull = (q, fr, org) => { const t = ragWorld(fr, REL[q]), a = p[q], b = o[q], A = p[org], Bo = o[org], wq = w[q], wo = w[org], s = tone * (RAG_SOFT[q] ? 1.6 : 2), fq = wq / (wq + wo), fo = wo / (wq + wo);
         for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s, dq = d * fq, dr = d * fo; a[i] += dq; b[i] += dq * .75; A[i] -= dr; Bo[i] -= dr * .75;
           const vr = ((a[i] - b[i]) - (A[i] - Bo[i])) * kd; b[i] += vr * fq; Bo[i] -= vr * fo } };
-      for (const q of RAG_PF) if (q != 'spi') pull(q, F.P, 'pel');
+      /* a body torn in two has no muscle left below the tear (and its pelvis frame would point at a spine that
+         is now in the other hand, swinging the legs round toward it) */
+      if (!e.torn) for (const q of RAG_PF) if (q != 'spi') pull(q, F.P, 'pel');
       for (const q of RAG_CF) if (!AN || !/^(wr|ha|el)/.test(q)) pull(q, F.C, 'che');
     }
     /* getting up: the whole body chases the pose; the trunk leads, hands and feet plant */
@@ -339,7 +341,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
         const wa = w[a], wb = w[b], f = (d - tg) / d / (wa + wb) * s;
         P1[0] += x * f * wa; P1[1] += y * f * wa; P1[2] += z * f * wa; P2[0] -= x * f * wb; P2[1] -= y * f * wb; P2[2] -= z * f * wb;
       }
-      if (it == 3) this.ragLimits(p);
+      if (it == 3) this.ragLimits(p, !!e.torn);
       /* a plain positional pull (the speed is what the body really did over the step): moving the old
          position along with it, a hold the bones or the ground resist would pump speed in every pass */
       if (ANS) { const gk = smooth(0, .45, r.t); for (const q in ANS) { const a = p[q], t = ANS[q]; for (let i = 0; i < 3; i++) a[i] += (t[i] - a[i]) * (.10 + .55 * gk) } }
@@ -368,16 +370,19 @@ Rig.prototype.ragStep = function (e, dt, G) {
 };
 
 /* knees hinge one way; hips do not swing far behind the body */
-Rig.prototype.ragLimits = function (p) {
+Rig.prototype.ragLimits = function (p, torn) {
   const F = ragFrames(p).P;
   for (const S of ['L', 'R']) {
     const H = p['hi' + S], K = p['kn' + S], A = p['an' + S], HA = sub(A, H), L = len(HA) || 1e-4, u = mul(HA, 1 / L);
-    const proj = madd(H, u, dot(sub(K, H), u)), off = sub(K, proj), fwd = norm(cross(HA, F.x));
+    const proj = madd(H, u, dot(sub(K, H), u)), off = sub(K, proj), cx = cross(u, F.x), cl = len(cx), fwd = mul(cx, 1 / max(cl, 1e-4));
     const f = dot(off, fwd);
-    if (f < .015) { const m = .015 - f; for (let i = 0; i < 3; i++) { K[i] += fwd[i] * m * .7; A[i] -= fwd[i] * m * .15; H[i] -= fwd[i] * m * .15 } }
+    /* with the leg folded out sideways (the ankle off beside the hip) 'forward' for the knee is barely defined and
+       swings about with every small movement: there the hinge hardly pushes. And a knee found far on the wrong
+       side is brought round over many substeps, never thrown across in one (a dead leg kicking up into a tent) */
+    if (f < .015) { const m = min(.015 - f, .012) * smooth(.2, .5, cl); for (let i = 0; i < 3; i++) { K[i] += fwd[i] * m * .7; A[i] -= fwd[i] * m * .15; H[i] -= fwd[i] * m * .15 } }
     /* the thigh does not go far behind the hips */
     const th = sub(K, H), back = dot(th, F.z), tl = len(th) || 1e-4;
-    if (back < -.42 * tl) { const m = -.42 * tl - back; for (let i = 0; i < 3; i++) K[i] += F.z[i] * m * .6 }
+    if (!torn && back < -.42 * tl) { const m = -.42 * tl - back; for (let i = 0; i < 3; i++) K[i] += F.z[i] * m * .6 }
   }
 };
 

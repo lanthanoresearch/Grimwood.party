@@ -15,7 +15,7 @@ for (const nm of CASES) {
   await g.tick(1, 1 / 30);
   await g.E(`for(let i=0;i<60;i++){T0+=1/30;logic(1/30)}0`);
   await g.tick(2, 1 / 30);
-  console.log(nm, await g.E(`(()=>{const P=G.me.rig.w,pr=${proj},s=G.me.hold.findIndex(x=>x&&x.r=='light')?'R':'L';return JSON.stringify({pitch:+G.me.pitch.toFixed(2),hand:pr(P['ha'+s]),lp:pr(G.me.lp),flames:__fl.map(f=>pr(f).concat([+f[3].toFixed(2)]))})})()`));
+  console.log(nm, await g.E(`(()=>{const P=G.me.rig.w,pr=${proj},s=G.me.hold.findIndex(x=>x&&x.r=='light')?'R':'L';return JSON.stringify({pitch:+G.me.pitch.toFixed(2),sh:pr(P['sh'+s]),el:pr(P['el'+s]),wr:pr(P['wr'+s]),hand:pr(P['ha'+s]),lp:pr(G.me.lp),flames:__fl.map(f=>pr(f).concat([+f[3].toFixed(2)]))})})()`));
   for (let i = 0; i < 4; i++) { try { await g.shot('fp-' + nm); break } catch (err) { console.log('shot retry', String(err).split('\n')[0]); await new Promise(r => setTimeout(r, 5000)) } }
 }
 await g.close();

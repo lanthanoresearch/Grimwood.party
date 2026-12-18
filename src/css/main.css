@@ -38,4 +38,11 @@ input[type=range]{width:100%;accent-color:var(--em);height:34px;touch-action:non
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-height:480px){h1{font-size:40px}.scr{place-items:start center}.big{min-height:48px}}
 /* the touch torch button: a small bar beside it shows how high the torch is held (48-torch.js) */
-.tb[data-lv]::after{content:"";position:absolute;right:-7px;bottom:18%;width:4px;height:calc((var(--tl) + 1) * 21%);border-radius:2px;background:rgba(232,140,60,.85);box-shadow:0 0 4px #000}
+/* three marks, lit up to the height the torch is held: low, side, raised */
+.tb[data-lv]::after{content:"";position:absolute;right:-10px;top:12%;width:6px;height:76%;border-radius:2px;background:linear-gradient(to top,rgba(245,150,60,.95) calc((var(--tl) + 1) * 33.4%),rgba(255,255,255,.25) 0);-webkit-mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%);mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%)}
+/* keyboard and controller: a brief cue of the torch height when it changes (48-torch.js) */
+#tcue{position:fixed;left:50%;bottom:17%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:5px 12px;border-radius:14px;background:rgba(0,0,0,.38);color:#f3dcc2;font-size:14px;letter-spacing:.02em;opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:0 1px 4px #000}
+#tcue.on{opacity:1;transition:opacity .12s}
+#tcue i{display:flex;flex-direction:column-reverse;gap:2px}
+#tcue i b{display:block;width:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+#tcue i b.lit{background:#f39a45;box-shadow:0 0 5px rgba(243,154,69,.7)}
