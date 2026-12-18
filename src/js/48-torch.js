@@ -7,7 +7,7 @@
      2 Raised  high overhead: throws the light farther
    Running, the arm comes forward and low (unless you are deliberately holding it raised).
    The resting height is a setting (S.torch); the mouse wheel, the torch key (S.keys.torch, T) and the
-   D-pad right raise and lower it in play. The level travels to the host in the input (I.th) and on to
+   D-pad right raise and lower it in play, and looking well down or up moves it too (touch has no extra button). The level travels to the host in the input (I.th) and on to
    everyone in the snapshot (e.th), so other players see where you hold it. */
 
 const TORCH_LV = {low: 0, side: 1, raised: 2};
@@ -52,7 +52,10 @@ addEventListener('keydown', ev => {
 /* the rig asks where the torch hand goes (11-rig, role 'light'). R is the rig, sg the side (+1 left),
    run 0..1, sw the walking arm swing, c the rig clock */
 function torchHold(R, e, sg, run, sw, c, fpv, dt) {
-  const lv = e.th ?? (G.phase == 'menu' ? torchRest() : 1);
+  /* looking down at your feet brings the torch down to light them; looking up lifts it a little. This is
+     the quick way on a touch screen, and it is what anyone holding a torch does without thinking */
+  const pt = e.pitch || 0, look = -smooth(.35, .8, -pt) * 1.1 + smooth(.3, .7, pt) * .6;
+  const lv = clamp((e.th ?? (G.phase == 'menu' ? torchRest() : 1)) + look, 0, 2);
   /* the arm moves between heights, it does not jump */
   R.thS = R.thS == null ? lv : damp(R.thS, lv, 4.5, dt);
   const L = clamp(R.thS, 0, 2), i = min(1, floor(L)), u = smooth(0, 1, L - i), A = TORCH_POSE[i], B = TORCH_POSE[i + 1];

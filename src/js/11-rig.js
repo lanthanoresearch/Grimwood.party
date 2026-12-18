@@ -27,8 +27,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    if(air&&!tele&&!tree&&!held&&dw<=.3){F.s=-1;F.air=1;F.pit=damp(F.pit,.7,8,dt);F.yaw=dampA(F.yaw,yaw,10,dt);continue}
    if(tele||tree||held||dw>.3){F.s=-1;F.air=0;F.p=[home[0],max(gy(home[0],home[2]),held?y-.05:-1e9),home[2]];F.pit=damp(F.pit,0,8,dt);F.yaw=yaw;continue}
    if(F.air){F.air=0;if(F.v)F.p=[F.v[0],gy(F.v[0],F.v[2]),F.v[2]]}
-   if(mv){const sw=ph2>=duty,s0=(ph2-duty)/(1-duty);/* a swing that would start half done (setting off, landing) waits for the next stride; one caught early is stretched over what is left of it */if(!sw)F.skip=0;else if(F.s<0&&s0>.45)F.skip=1;if(sw&&!F.skip){if(F.s<0){F.f=[...F.p];F.s=0;F.y0=F.yaw;F.ty=F.gs=F.f[1];F.s0=s0}const s=clamp((s0-F.s0)/(1-F.s0));F.s=max(F.s,s);const rem=(1-s)*(1-duty)/f+duty*.5/f;const tx=home[0]+e.vel[0]*rem,tz=home[2]+e.vel[2]*rem,q=smooth(0,1,s)*.6+.4*s;const X=lerp(F.f[0],tx,q),Z=lerp(F.f[2],tz,q),g=gy(X,Z);const a=sin(PI*pow(s,.8));
-      /* the swinging foot eases toward the height it will land at, and lifts over an edge it meets rather than popping onto it */F.ty=damp(F.ty,gy(tx,tz),14,dt);F.gs=damp(F.gs,g,g>F.gs?32:16,dt);F.p=[X,max(lerp(F.f[1],F.ty,q),F.gs)+a*lift,Z];F.yaw=dampA(F.yaw,yaw,16,dt);
+   if(mv){const sw=ph2>=duty,s0=(ph2-duty)/(1-duty);/* a swing that would start half done (setting off, landing) waits for the next stride; one caught early is stretched over what is left of it */if(!sw)F.skip=0;else if(F.s<0&&s0>.45)F.skip=1;if(sw&&!F.skip){if(F.s<0){F.f=[...F.p];F.s=0;F.y0=F.yaw;F.ty=F.gs=F.f[1];F.gv=0;F.s0=s0}const s=clamp((s0-F.s0)/(1-F.s0));F.s=max(F.s,s);const rem=(1-s)*(1-duty)/f+duty*.5/f;const tx=home[0]+e.vel[0]*rem,tz=home[2]+e.vel[2]*rem,q=smooth(0,1,s)*.6+.4*s;const X=lerp(F.f[0],tx,q),Z=lerp(F.f[2],tz,q),g=gy(X,Z);const a=sin(PI*pow(s,.8));
+      /* the swinging foot eases toward the height it will land at, and lifts over an edge it meets rather than popping onto it */F.ty=damp(F.ty,gy(tx,tz),14,dt);{/* clearance: the ground a little ahead of the foot too, so it starts lifting before it reaches an edge; the height follows a spring, not a jump */const lx=tx-X,lz=tz-Z,ll=hypot(lx,lz),la=min(.3,ll)/max(ll,1e-4),gt=max(g,gy(X+lx*la,Z+lz*la)),w=M?13:16;F.gv=(F.gv||0)+((gt-F.gs)*w*w-2*w*(F.gv||0))*dt;F.gs=max(F.gs+F.gv*dt,g-.06)}F.p=[X,max(lerp(F.f[1],F.ty,q),F.gs)+a*lift,Z];F.yaw=dampA(F.yaw,yaw,16,dt);
       const run=smooth(2.2,5,sp);F.pit=s<.35?lerp(.75,.95+run*.5,s/.35):lerp(.95+run*.5,-.28+run*.2,smooth(.35,.95,s))}
      else{if(F.s>=0){F.s=-1;F.p[1]=gy(F.p[0],F.p[2])}const t=F.skip?.5:ph2/duty;const run=smooth(2.2,5,sp);F.pit=t<.18?lerp(-.28+run*.2,0,t/.18):t>.55?lerp(0,.75,pow((t-.55)/.45,1.5)):0;
       /* left far behind (a lurch, a shove): drag it in quickly rather than teleport it */if(dist2(F.p,[x,0,z])>(M?1.5:1.1)){const k=1-exp(-10*dt);F.p[0]+=(home[0]-F.p[0])*k;F.p[2]+=(home[2]-F.p[2])*k;F.p[1]=gy(F.p[0],F.p[2])}}}
@@ -68,7 +68,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     pel=add(pel,[sin(ba)*.09*b,-.07*b,cos(ba)*.09*b]);
     flail=max(flail,smooth(.3,.95,e.bal||0));
   }
-  if(air&&M)cp=lerp(cp,e.vel[1]>0?.35:.75,this.air);
+  if(air&&M)cp=lerp(cp,e.vel[1]>0?.35:.75,this.air);/* the arms go out and come back in over a moment, they do not switch on and off */this.fla=damp(this.fla||0,flail,flail>(this.fla||0)?12:4,dt);flail=smooth(0,1,this.fla);
   /* onto and off a trunk the body moves across, it does not jump; on it, hands and feet climb hand over hand */
   this.trK=damp(this.trK||0,tree?1:0,tree?9:6,dt);
   if(tree||this.trK>.01){const k=smooth(0,1,this.trK);cp=lerp(cp,.12,k);pel=mix3(pel,[x,y+J.pel[1]*.55,z],k)}
@@ -97,9 +97,9 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     else if(held){const k=sin(c*15+i*2.4);an=add(hip,[fw[0]*k*.28+lf[0]*sg*.08,-.74+.12*abs(k),fw[2]*k*.28+lf[2]*sg*.08]);ba=add(an,add(mul(fw,.11),[0,-.08,0]))}
     else if(dwn){const by=e.deadDir??1;const L_=(this.l[2]+this.l[3])*(i?.93:.8);const d=add(mul(fw,-by),mul(lf,sg*(i?.2:.42)));const q=[hip[0]+d[0]*L_,0,hip[2]+d[2]*L_];q[1]=gy(q[0],q[2])+(M?.09:.07);if(crawl)q[1]+=0;const tw=crawl?0:e.state=='dead'?max(0,1.5-(e.deadT||0))*.12*sin(c*21+i):M?.08*sin(c*5+i):0;an=add(q,[0,tw*.3,0]);const bd=norm(add(mul(d,by>0?.35:.5),[lf[0]*sg*.5,by>0?-.4:.9,lf[2]*sg*.5]));ba=madd(an,bd,len(this.ah));ba[1]=max(ba[1],gy(ba[0],ba[2])+.03);pole=by>0?add(mul(lf,sg),[0,-.4,0]):add(mul(lf,sg*.7),[0,.9,0]);
       if(dw<1&&!air){const A0=this.ankle(F,yaw,gy,1);const k=smooth(.3,1,dw);an=mix3(A0.an,an,k);ba=mix3(A0.ba,ba,k)}}
-    else{const k=e.vel[1]>0?0:.3;const tuck=M?.62:.16*(1-oe*.85);an=add(hip,add(mul(fw,(M?-.12:-.12)+(i?.22:-.05)+k*.25),[0,-(this.l[2]+this.l[3])*(1-tuck*.5*(e.vel[1]>0?.3:1)),0]));ba=add(an,add(mul(fw,M?.12:.09),[0,M?-.27:-.1,0]));const A0=this.ankle(F,yaw,gy,1),kk=this.air;an=mix3(A0.an,an,kk);ba=mix3(A0.ba,ba,kk);/* tucked or reaching, a foot never goes through the ground */const gA=max(gy(an[0],an[2])+J.anL[1]*.75-an[1],gy(ba[0],ba[2])+J.baL[1]-ba[1]);if(gA>0){an[1]+=gA;ba[1]+=gA}}}
+    else{const k=e.vel[1]>0?0:.3;const tuck=M?.62:.16*(1-oe*.85);an=add(hip,add(mul(fw,(M?-.12:-.12)+(i?.22:-.05)+k*.25),[0,-(this.l[2]+this.l[3])*(1-tuck*.5*(e.vel[1]>0?.3:1)),0]));ba=add(an,add(mul(fw,M?.12:.09),[0,M?-.27:-.1,0]));const A0=this.ankle(F,yaw,gy,1),kk=smooth(0,1,this.air);an=mix3(A0.an,an,kk);ba=mix3(A0.ba,ba,kk);/* tucked or reaching, a foot never goes through the ground */const gA=max(gy(an[0],an[2])+J.anL[1]*.75-an[1],gy(ba[0],ba[2])+J.baL[1]-ba[1]);if(gA>0){an[1]+=gA;ba[1]+=gA}}}
    else{const r=this.ankle(F,yaw,gy,1);an=r.an;ba=r.ba;up=r.up}
-   const[kn,a2]=ik(hip,an,this.l[2],this.l[3],pole);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;F.v=ba;P['up'+s]=up;
+   /* a foot up in front of the hip (a high step, a climb) bends the knee up, not out to the side */{const u=norm(sub(an,hip)),q=max(0,dot(u,fw));if(q>0)pole=norm(add(pole,[0,2.2*q,0]))}const[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;F.v=ba;P['up'+s]=up;
    this.limb(i?14:11,hip,kn,pole);this.limb(i?15:12,kn,a2,pole);this.limb(i?16:13,a2,ba,up)}
   /* arms */
   const CR=(v)=>add(P.che,m3v(Rc,v));
@@ -145,12 +145,12 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      /* open while reaching, then the fingers close hard round the wood */this.fcSet(i,B.ph==1?(B.t<.32?.04:.92):.97,.08)}
     if(e.use&&e.use.k!='self'){const g=e.useP||add(e.pos,add(mul(fw,.5),[0,1,0])),u=smooth(0,.35,e.use.t),wb=sin(c*5.2+i*2.4);const free=role!='light'||e.use.k=='relight'||e.use.k=='lightit';if(e.use.k=='branch'){t=mix3(t,add(g,add(mul(lf,sg*.12),[0,.06*i-.05*abs(sin(c*2.6)),0])),u);grip=null}else if(e.use.k=='relight'||e.use.k=='lightit'){if(role=='light')t=mix3(t,mix3(sh,g,min(1,.52/max(.1,dist(sh,g)))),u)}else if(free||i==1){t=mix3(t,add(g,add(mul(lf,sg*.06+.035*wb),[0,.05+.035*cos(c*5.2+i*2),0])),u);grip=null}}
     if(sit>.02&&e.use){/* hands work the belt round their own stump */const L4=e.use.limb??2;const tg=L4<2?mix3(P['shL'],P['elL'],0):null;let g;if(L4>=2){const S=L4==2?'L':'R';g=mix3(P['hi'+S],P['kn'+S],.5);g=add(g,[0,.05,0])}else{const S=L4==0?'L':'R',q=L4==0?1:-1;g=add(rel(P.che,Rc,'che','sh'+S),m3v(Rc,[q*.05,-.12,.06]))}if(L4!=i){const ph3=c*3.4,pl=max(0,sin(c*1.15));t=mix3(t,add(g,add(mul(lf,(sg*.05+.06*sin(ph3+i*PI))),add([0,.03+.05*cos(ph3+i*PI)+pl*.07,0],mul(fw,.03)))),sit);grip=null;pole=m3v(Rc,[sg*.9,-.2,-.2])}}
-    if(air&&!held)t=mix3(t,CR([sg*.45,.12,.25]),this.air*.7);
+    if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}}
    /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv?0:1;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?24:a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
    if(!tree&&!(e.use||e.act)&&!e.fpv)t=clearOf([...t],M?.10:.05,this.k);
-   let[el,wr]=ik(sh,t,this.l[0],this.l[1],pole);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));
+   let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));
    const fd=norm(sub(wr,el));const rh=sub(J['ha'+s],J['wr'+s]);
    if(grip){const R=m3m(basis(grip,fd),i?this.hbR:this.hb);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,[rh[0],rh[1],rh[2]]));P['gr'+s]=grip;P['hR'+s]=R}
    else{const d=hdW?norm(mix3(fd,hdW,.82)):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;const R=m3m(basis(d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}}
@@ -159,3 +159,13 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
  ankle(F,yaw,gy,full){const d=.12,p=F.p;const c=cos(F.yaw),s=sin(F.yaw);const sl=clamp((gy(p[0]+s*d,p[2]+c*d)-gy(p[0]-s*d,p[2]-c*d))/(2*d),-.7,.7)*(F.s>=0?.4:1);const a=this.ah,q=F.pit-atan2(sl,1);const y=a[1]*cos(q)-a[2]*sin(q),z=a[1]*sin(q)+a[2]*cos(q);const ba=[p[0],p[1]+this.J.baL[1]+(F.pit<0?-F.pit*.1:0),p[2]];const an=[ba[0]+s*z,ba[1]+y,ba[2]+c*z];if(!full)return an;return{an,ba,up:norm([s*sin(q),cos(q),c*sin(q)])}}
  limb(i,a,b,h){const R=m3m(basis(sub(b,a),h),this.rb[i]);this.set(i,R,this.J[LIMB[i][0]],a)}}
 
+
+/* Soft reach for the limbs. A two-bone chain pulled almost straight is a singularity: the last few
+   millimetres of reach swing the knee (or elbow) through centimetres, so a leg at toe-off or an arm at
+   full stretch popped from one frame to the next. Past 97% of full length the reach is eased in, so
+   the joint straightens smoothly and the foot or hand simply stops a little short (the heel lifts). */
+function softIk(a, t, l1, l2, pole) {
+  const L = l1 + l2, s0 = L * .97, d = sub(t, a), D = len(d);
+  if (D > s0) { const k = L - s0, D2 = s0 + k * (1 - exp(-(D - s0) / k)); t = add(a, mul(d, D2 / D)) }
+  return ik(a, t, l1, l2, pole);
+}

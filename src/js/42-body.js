@@ -85,6 +85,21 @@ function stepDownMax(e, dt) {
   const hv = hypot(e.vel[0], e.vel[2]);
   return (e.mon ? .1 : .05) + hv * dt * 1.2;
 }
+/* stepping up onto something higher than a slope would give: the body rises onto it with a vertical
+   speed that builds and eases off (a push off the back leg), so the root, the camera and the hips never
+   jump. The height being climbed to is remembered (e.liftY) so a layered surface (a bunk, a deck) is still
+   found while the body is below it. */
+function liftOnto(e, s, dt) {
+  const rise = s - e.pos[1];
+  if (rise <= .004) { e.pos[1] = s; e.slopeV = rise / dt; e.liftY = null; e.upV = 0; return }
+  if (e.liftY == null) stepUp(e, rise);
+  e.liftY = s;
+  /* aim for a speed that shrinks as the top comes near, reached with a limited push */
+  const cap = e.mon ? 5 : 3.2, want = min(cap, rise * 11 + .25), acc = (e.mon ? 70 : 50) * dt;
+  e.upV = (e.upV || 0) + clamp(want - (e.upV || 0), -acc * 2, acc);
+  const d = min(rise, e.upV * dt);
+  e.pos[1] += d; e.slopeV = d / dt;
+}
 /* stepping up onto something: the legs do the lifting, so the higher the step the more speed it costs */
 function stepUp(e, rise) {
   const k = clamp((rise - (e.mon ? .35 : .16)) * (e.mon ? .8 : 1.6), 0, .6);
