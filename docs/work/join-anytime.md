@@ -29,7 +29,7 @@ advanced options. ... But when you're setting up a game, as long as you don't ca
 Make sure that whenever your game ends, everybody's still in your lobby and you can create another straight off the bat again.
 Everything should be really, really clean."
 - Game setup screen, main options only: Map (Deep Forest, Woodland, Meadows, Mixed, Farmland — see maps.md; show a small
-  preview/description), Fill with bots (on/off), Players (max), Monsters (how many: 1-3; multiple monsters must be supported
+  preview/description), Fill with bots (on/off), Players (max), Monsters (how many: 1-2; multiple monsters must be supported
   end to end: roles, AI, win/lose, HUD, results), Who is the monster (Random / pick a player / me), Anyone can join (open game).
 - Advanced options (a popup/sheet): object density (houses, cars, lamps...), which items spawn (each weapon/tool/light/medkit
   toggle with sensible groups), night length, difficulty, bot skill, monster stats tweaks if any, friendly fire, and all other
@@ -56,3 +56,22 @@ will close the entire game. Do you want to leave? They can say yes, and absolute
   "<name> is now hosting" note); the game closes only when no real players are left; the open-games list drops it then.
 - Tests: Playwright history navigation through every screen (desktop + Android emulation), the leave dialog in both cases,
   host migration with three browser contexts mid-night.
+
+## Added later by the owner: player caps and the waiting line
+"cap the maximum number of players who can play on the website at a time, and I want you to cap each an individual game. So if you
+decide that 15 players is the max that can be supported on the website, make sure that you can have however many games with no
+more than 15 players across the entire site. If somebody tries to get in while it's capped, it says you have to wait in line till
+someone leaves. And then I want you to make the max number of players to be like 12 players in one game, or at least 8 players and
+up to 2 monsters."
+- Per game: at most 12 players (people) in one game, of whom up to 2 are monsters; the setup's Players option ranges up to 12
+  (default 8), Monsters 1-2. Bots fill empty hunter slots when "Fill with bots" is on (bots don't count toward the site cap).
+- Site-wide cap on real players connected in games at once (lobbies + nights), enforced by the server. Pick the number from
+  measurement, not a guess: the server is a 1 vCPU / 1 GB Vultr box relaying host-authoritative traffic; write
+  scripts/load-test.mjs (headless WebSocket clients simulating hosts and joiners at real message rates for 12-player rooms)
+  and measure CPU, memory, event-loop lag and bandwidth; set the default cap with ~40% headroom (document the numbers in
+  docs/SERVER_SETUP.md); configurable with the GW_MAX_PLAYERS environment variable.
+- When the site is full, anyone trying to create or join a game is put in a fair first-come line: a calm, branded "The woods are
+  full" screen with their place in line and a live estimate, that joins them automatically (into the game they were trying to
+  join, or back to create) as soon as a slot frees; leaving the line is one tap. Solo play with bots stays available offline
+  and does not count. Friends' invites respect the cap (they queue too).
+- Tests: server unit tests for the cap and the line order; load test report.

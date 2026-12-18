@@ -27,6 +27,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   `src/js/39-stats.js` (`heroStats(ap, kit)`) is the single source of truth, used by the simulation and the menu.
 
 ### Play flow and lobbies
+- Up to 12 players in one game, with up to 2 monsters. The whole site has a cap on players at once (measured, configurable); when
+  it is full, people wait in a fair line and are let in automatically when someone leaves.
 - The browser/phone Back button works as expected on every screen. In a game, Back asks "Leave the game?"; if you are the last
   real player it warns that this closes the whole game. Games stay alive (host passes to another player) while any real player
   remains, and close when none are left.
