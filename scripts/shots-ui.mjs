@@ -1,6 +1,6 @@
 // Every screen at every size in the device matrix, with an overflow check.
 // Boots the game headlessly (window.__T: frames are driven by hand), opens each screen, saves a screenshot and
-// measures it: anything outside the viewport, any horizontal scroll, and how far each scrolling area scrolls.
+// measures it: anything outside the viewport, any horizontal scroll, pieces of one screen drawn over each other, and how far each scrolling area scrolls.
 // Usage: node scripts/shots-ui.mjs [outDir] [vp=pl740,pp390,...] [only=home,set-game,...] [q=low] [noshots]
 // Prints one table per viewport and a summary; exits 1 on page errors or on overflow (off-screen or sideways scroll).
 import {createRequire} from 'node:module';
@@ -112,6 +112,19 @@ for (const mobile of [1, 0]) {
           if (!shown(x)) continue; const s = getComputedStyle(x);
           if (/(auto|scroll)/.test(s.overflowY) && x.scrollHeight > x.clientHeight + 2) scrolls.push((x.id ? '#' + x.id : '.' + (x.className || x.tagName)) + ' ' + (x.scrollHeight - x.clientHeight));
           if (/(auto|scroll)/.test(s.overflowX) && x.scrollWidth > x.clientWidth + 2 && !/ctabs|tabs|crail/.test(x.className + x.id)) issues.push((x.id || x.className) + ' scrolls sideways ' + (x.scrollWidth - x.clientWidth));
+        }
+        /* overlaps: two pieces of the same screen (or dialog) drawn over each other, e.g. a row slid under a tab bar.
+           Pinned (sticky) buttons are meant to sit over the list, so they are left out. */
+        const layer = e => e.closest('.cmenu,.dlg,[role=dialog],#how,#set,section,#hud,#touch');
+        const pieces = [...document.body.querySelectorAll('button,input,.srl,.sh,.note,h2,h3,p,label,.stabs,.seg')].filter(e => shown(e) && vis(e) && !e.closest('#c') && getComputedStyle(e).position != 'sticky');
+        /* what shows of each piece: its box cut to the scrolling areas around it */
+        const R = pieces.map(e => { const r = e.getBoundingClientRect(), o = {left: r.left, right: r.right, top: r.top, bottom: r.bottom};
+          for (let x = e.parentElement; x && x != document.body; x = x.parentElement) { const s = getComputedStyle(x); if (/(auto|scroll|hidden)/.test(s.overflowY + s.overflowX)) { const q = x.getBoundingClientRect(); o.left = Math.max(o.left, q.left); o.right = Math.min(o.right, q.right); o.top = Math.max(o.top, q.top); o.bottom = Math.min(o.bottom, q.bottom) } }
+          return o });
+        for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) {
+          const a = pieces[i], c = pieces[j]; if (a.contains(c) || c.contains(a) || layer(a) != layer(c)) continue;
+          const A = R[i], C = R[j], ox = Math.min(A.right, C.right) - Math.max(A.left, C.left), oy = Math.min(A.bottom, C.bottom) - Math.max(A.top, C.top);
+          if (ox > 3 && oy > 3) issues.push(name(a) + ' overlaps ' + name(c));
         }
         /* touch targets: anything you can press should be at least 36 px both ways (40 for the main ones) */
         const small = [...document.body.querySelectorAll('button,input')].filter(e => shown(e) && vis(e) && !e.closest('.sw') && !e.disabled).filter(e => { const r = e.getBoundingClientRect(); return r.height < 32 || r.width < 32 }).map(name);
