@@ -63,6 +63,8 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 #pane>.tog{align-self:end}#pane>.sm{justify-self:start}#pane>h3{margin-top:var(--s2);font:400 var(--fs-xl)/1.1 var(--serif)}#pane .note{font-size:var(--fs-s);line-height:1.4;max-width:46em}
 .f.sl>span{display:flex;justify-content:space-between;gap:10px}.f.sl b{font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
 #keys{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center}#keys button{min-height:var(--hit-s);min-width:120px;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35)}#keys button.w{border-color:var(--em);color:var(--em)}#keys>span{font-size:var(--fs-s)}
+/* wide screens: the key list in two columns, each name next to its key */
+@media (min-width:900px) and (min-height:501px){#keys{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;column-gap:16px}#keys>span:nth-child(4n+3){padding-left:28px}}
 .rc{font:500 22px/1.3 var(--mono);letter-spacing:.04em;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 /* ---------- dialogs ---------- */
 .dlgw{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:calc(var(--pad) + var(--st)) calc(var(--pad) + var(--sr)) calc(var(--pad) + var(--sb)) calc(var(--pad) + var(--sl));background:rgba(2,3,3,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;animation:dfade .18s ease both}
