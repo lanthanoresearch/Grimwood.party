@@ -272,6 +272,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**68.** Make sure that when it comes to friends, the way it works is there is going to be the list of all players or whatever, and you can invite anyone you want to be your friend. But it's up to them. They'll see your friend request and they can either accept or decline. And that's how you can get your list. But you should be able to search them by their name or by their code. And you can give your code to people. Your code should be available to be seen in your profile. Everyone should have a profile which shows what they currently look like, shows any achievements they have, shows pretty much all the details about them. Optional things in profiles that should be off by default but can be turned on is when you join, when you started playing or whatever, how many friends you have. Those should be off by default, but you can turn them on. Make sure that everything's robust. The whole game plays really well, and you don't have to worry about anything.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

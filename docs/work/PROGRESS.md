@@ -31,4 +31,5 @@ raise the total above 100; the reported percentage is earned weight divided by t
 | monster vision (message 67; with darkness) | 2 | queued |
 | paper map item (message 65; with maps) | 1 | queued |
 | audio voices, ambience, music (message 66; with audio) | 2 | queued |
+| profiles + directory + lobby items (messages 64, 68) | 3 | queued |
 | polish (audit gaps) + final integration and full play test | 2 | queued |
