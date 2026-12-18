@@ -16,7 +16,7 @@ function dlgOpen(o) {
     R.append(b);
   }
   DLG.on = {o, focus: document.activeElement};
-  w.hidden = false;
+  w.hidden = false; freePtr();
   if (w.hidden || getComputedStyle(w).display == 'none') { DLG.on = null; return false }
   const f = o.focus || R.querySelector('.big') || R.lastElementChild;
   if (f && (DEV != 'touch' || o.focus)) setTimeout(() => f.focus({preventScroll: true}), 30);

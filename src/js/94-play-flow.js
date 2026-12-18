@@ -128,13 +128,15 @@ function lobbyUI() {
   const op = $('opts');
   if (op.childElementCount != OPT.length) { op.textContent = ''; for (const [k, n] of OPT) { const b = el('button', 'tog', n); b.append(el('i')); b.dataset.k = k; b.onclick = () => { if (!LB.host) return; SET.opt = {...SET.opt, [k]: SET.opt[k] === false}; svL() }; op.append(b) } }
   op.querySelectorAll('.tog').forEach(b => b.setAttribute('aria-pressed', o[b.dataset.k] !== false));
-  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); ho.querySelectorAll('button').forEach(b => b.disabled = !LB.host);
+  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); ho.querySelectorAll('section button').forEach(b => b.disabled = !LB.host);
   $('bGo').hidden = !LB.host;
   const ul = $('plist'); ul.textContent = '';
   const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'};
   LB.players.forEach((p, i) => { const li = el('li'); const n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')); if (i == 0) n.append(el('small', null, 'host')); li.append(n, el('span', 'dim', ROLE[p.role] || '')); ul.append(li) });
   $('pcount').textContent = LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here';
   $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Anyone can find this game under Open games. ' : 'Only people with the code can join. ') + 'The code stops working when the night starts.' : 'No game server: only other windows of this browser can join with the code.';
+  /* phones: keep the chosen options tab valid when sections come and go (Your game is only for an online host) */
+  optTab($('hostOnly').dataset.sec || 'gsec');
 }
 function pushLobby() {
   if (LB.host && !LB.solo && G.phase == 'menu')
@@ -228,3 +230,27 @@ function stepify(sg) {
   sg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.getAttribute('aria-pressed') == 'true' && getComputedStyle(sg.firstChild).display != 'none') { e.stopPropagation(); go(1) } }, true);
 }
 document.querySelectorAll('#hostOnly .seg').forEach(stepify);
+
+/* ---------- option sections as tabs ----------
+   On a phone (sideways or upright) the game's options do not fit on one screen, so their sections (Your game,
+   The night, People, The woods, Rules) become tabs above one section at a time: no scrolling. The CSS decides
+   when (.otabs shows, .lopts.tabbed hides the other sections); on bigger screens every section shows. */
+function optTabs() {
+  const ho = $('hostOnly'); if (!ho || ho.querySelector('.otabs')) return;
+  const bar = el('div', 'otabs'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Game options');
+  const secs = [...ho.querySelectorAll(':scope>section')];
+  secs.forEach((s, i) => {
+    if (!s.id) s.id = 'osec' + i;
+    const b = el('button', null, s.querySelector('h3').textContent.replace(/^(Your|The) (.)/, (m, a, c) => c.toUpperCase())); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.s = s.id;
+    b.onclick = () => optTab(s.id); bar.append(b);
+  });
+  ho.prepend(bar); ho.classList.add('tabbed');
+}
+function optTab(id) {
+  const ho = $('hostOnly'), secs = [...ho.querySelectorAll(':scope>section')].filter(s => !s.hidden);
+  if (!secs.some(s => s.id == id)) id = secs[0] && secs[0].id;
+  ho.dataset.sec = id;
+  for (const s of ho.querySelectorAll(':scope>section')) s.classList.toggle('on', s.id == id);
+  for (const b of ho.querySelectorAll('.otabs button')) { const sh = !$(b.dataset.s).hidden; b.hidden = !sh; b.setAttribute('aria-selected', b.dataset.s == id) }
+}
+optTabs();
