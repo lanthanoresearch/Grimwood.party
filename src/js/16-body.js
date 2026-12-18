@@ -290,8 +290,8 @@ function buildBody(A) {
   const dh = sub(J.hea, BODY.J0.hea), eyeD = s => { let d = [0, 0, 0]; for (const m in W) { const e = BODY.H.me[m]; if (e && e[s]) d = madd(d, e[s], W[m]) } return d };
   const eyes = {L: add(HUMEYE.L.c, eyeD('L')), R: add(HUMEYE.R.c, eyeD('R'))};
   const land = [neckY - .06, HUMLAND.noseY + dh[1], HUMLAND.eyeY + dh[1], HUMLAND.zc + dh[2]];
-  /* the name tag sits on the left of the chest, on whatever is worn there */
-  const tag = tagFrame(P, N, J);
+  /* the name tag sits on the left of the chest, on whatever is worn there (further out and lower past a scarf's hanging ends) */
+  const tag = tagFrame(P, N, J, scf);
   const disp = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) disp[i] = shapeOnly[i] - pos0[i];
   return {va, dyn, J, W, eyes, land, tag, P, N, disp, skirt, A: {...A},
     free() { gl.deleteBuffer(dyn); gl.deleteVertexArray(va); this.hp = null }};
@@ -459,8 +459,8 @@ function vertexNormals(P, tri, nv) {
 }
 
 /* the left-chest spot for a name tag: centre, and a frame lying on the surface there */
-function tagFrame(P, N, J) {
-  const c = [J.shL[0] * .42, J.che[1] + .16, 0], r = .035;
+function tagFrame(P, N, J, scf) {
+  const c = scf ? [J.shL[0] * .74, J.che[1] + .11, 0] : [J.shL[0] * .42, J.che[1] + .16, 0], r = .035;
   let best = -9, bi = -1;
   for (let i = 0; i < BODY.nv; i++) {
     if (BODY.st[i * BODY_ST + 8] != 0 || BODY.armW[i] > .2) continue;
@@ -469,7 +469,7 @@ function tagFrame(P, N, J) {
     if (P[i * 3 + 2] > best) { best = P[i * 3 + 2]; bi = i }
   }
   if (bi < 0) return null;
-  const n = norm([N[bi * 3] * .6, N[bi * 3 + 1] * .4, N[bi * 3 + 2] + .6]), u = norm(cross([0, 1, 0], n)), v = cross(n, u);
+  const n = scf ? norm([N[bi * 3], N[bi * 3 + 1] * .5, N[bi * 3 + 2]]) : norm([N[bi * 3] * .6, N[bi * 3 + 1] * .4, N[bi * 3 + 2] + .6]), u = norm(cross([0, 1, 0], n)), v = cross(n, u);
   return {c: [c[0], c[1], best], n, u, v};
 }
 
