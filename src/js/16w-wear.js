@@ -252,8 +252,8 @@ function buildScarf(B) {
   const fb_ = a => 1 - max(0, cos(a)) ** 2;   // the dip is only at the front: over the shoulders it stays up on the neck
   /* two turns: centre heights front/back, half height, half thickness, how far out they sit */
   const turns = [
-    {yf: yN - .002, yb: yN + .026, hh: .025, ht: .0135, out: .0},
-    {yf: yN + .032, yb: yN + .06, hh: .023, ht: .0125, out: .004},
+    {yf: yN - .002, yb: yN + .022, hh: .026, ht: .0115, out: .0},
+    {yf: yN + .03, yb: yN + .052, hh: .024, ht: .011, out: .005},
   ];
   /* (half the arm's pull where the roll lies on the shoulder: it rides the shoulder as it bunches up) */
   const neckSkin = (p, y, am = .5) => skinMix(skinMix(wearSkin(B, p, notArm, 6), wearSkin(B, p, i => BODY.foreW[i] < .1 && BODY.handW[i] < .1, 4), am), skinOne(3), lerp(.05, .45, smooth(yN, yN + .06, y)) * (1 - am * .6));
@@ -262,7 +262,8 @@ function buildScarf(B) {
      little where the shoulders slope out (rather than standing off them like a ruff). Under the jaw
      it is kept clear of the head. Then the seat is smoothed round the neck. */
   const NU = 72, NV = 14, sec = [];
-  for (let j = 0; j < NV; j++) { const ph = j / NV * TAU; sec.push([cos(ph), sin(ph), 1 + .1 * cos(ph * 4)]) }
+  /* (a flattened band of knit folded on itself, not a round tube: a squarish section with soft corners) */
+  for (let j = 0; j < NV; j++) { const ph = j / NV * TAU, c_ = cos(ph), s_ = sin(ph); sec.push([Math.sign(c_) * abs(c_) ** .7, Math.sign(s_) * abs(s_) ** .8, 1]) }
   const clr = .003;
   const seat = (a, yc, hh, ht) => {
     let R = 0;
@@ -276,8 +277,9 @@ function buildScarf(B) {
       const a = -PI + i / NU * TAU, f = fb_(a);
       let y0 = lerp(W.yf, W.yb, f) + .003 * sin(a * 2 + k * 1.7);
       /* the knit bunches as it goes round: the roll's height and thickness vary a little */
-      const hh = W.hh * (1 + .1 * sin(a * 3 + k * 2.1) + .05 * sin(a * 7 + k)), ht = W.ht * (1 + .14 * sin(a * 2 + 1 + k));
-      if (below) y0 = max(y0, below.Y[i] + .7 * (below.HH[i] + hh));
+      const hh = W.hh * (1 + .1 * sin(a * 3 + k * 2.1) + .06 * sin(a * 7 + k) + .04 * sin(a * 13 + 2 * k)), ht = W.ht * (1 + .14 * sin(a * 2 + 1 + k) + .08 * sin(a * 9 + k * 3));
+      /* (the upper turn lies partly over the lower one: no gap shows between them from any side) */
+      if (below) y0 = max(y0, below.Y[i] + .58 * (below.HH[i] + hh));
       let best = 1e9, by = y0, bR = 0;
       for (let s = 0; s <= 8; s++) {
         const yc = y0 + s * .002, R = seat(a, yc, hh, ht);
@@ -327,8 +329,8 @@ function buildScarf(B) {
   const T = cylField(B, cc, -1.3, 1.3, 52, J.pel[1] - .05, yN + .06, 60, i => BODY.handW[i] < .1 && BODY.headW[i] < .5, 1.5);
   const torso = i => notArm(i) && BODY.headW[i] < .3;
   const ends = [
-    {a: .3, len: .36, w: .108, lay: 0, lean: -.14, seed: 1},     // the long end, over the left of the chest
-    {a: -.22, len: .27, w: .102, lay: .006, lean: .1, seed: 2},   // the shorter end, on top, to the right
+    {a: .3, len: .31, w: .078, lay: 0, lean: -.1, seed: 1},      // the long end, over the left of the chest
+    {a: -.24, len: .22, w: .074, lay: .007, lean: .08, seed: 2},  // the shorter end, on top, to the right
   ];
   for (const E of ends) {
     const rows = 30, cols = 11, pts = [], topY = turns[0].yf + .004;
@@ -341,7 +343,8 @@ function buildScarf(B) {
       for (let ci = 0; ci < cols; ci++) {
         const u = ci / (cols - 1) - .5;
         /* a strip of knit, a touch wider as it hangs; the end leans in toward the middle as it falls */
-        const w = E.w * (.62 + .38 * smooth(0, .22, t) + .05 * t);   // gathered where it comes out of the wrap
+        /* gathered where it comes out of the wrap; the bottom corners rounded off */
+        const w = E.w * (.55 + .45 * smooth(0, .25, t) + .05 * t) * (1 - .22 * smooth(.9, 1, t) * (abs(u) * 2) ** 2);
         const ac = E.a + E.lean * t * t;
         let yy = y;
         /* the bottom edge, straight across with the corners just softened */
@@ -349,7 +352,8 @@ function buildScarf(B) {
         const a = ac + u * w / max(.08, T.r(ac, yy));
         let rr = T.r(a, yy) + .004 + E.lay;
         /* soft lengthwise folds that grow toward the hem, and edges that curl in a little */
-        rr += t * (.0035 * sin(u * PI * 2.2 + E.seed * 1.3 + t * 2) + .002 * sin(u * PI * 4.4 + E.seed)) + .003 * (abs(u) * 2) ** 3;
+        /* (a knit end is soft and heavy: its long edges roll under and a fold or two runs down it) */
+        rr += (.3 + .7 * t) * (.005 * sin(u * PI * 2.2 + E.seed * 1.3 + t * 2) + .0025 * sin(u * PI * 4.4 + E.seed)) - .007 * (abs(u) * 2) ** 3;
         if (r) rr = max(rr, rPrev[ci] - .42 * (E.len / (rows - 1)));
         /* at the top it rises out from under the turn */
         const up = smooth(.16, 0, t), rw = rAt(a, yy) + turns[0].ht * 1.1;
@@ -363,7 +367,7 @@ function buildScarf(B) {
     /* skin: the chest; just under the turns it follows the neck a little */
     /* (lower down it follows the belly, so it never goes into it when the person curls up) */
     for (const q of pts) q.sk = skinMix(wearSkin(B, q.p, torso, 6), skinOne(2), .35 * smooth(J.spi[1], J.che[1] + .12, q.p[1]));
-    wearSlab(m, pts, rows, cols, .0085, 7, null);
+    wearSlab(m, pts, rows, cols, .011, 7, null);
     /* the fringe: tufts of yarn along the bottom edge */
     const nT = 9;
     for (let k = 0; k < nT; k++) {
