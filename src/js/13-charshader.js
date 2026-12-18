@@ -28,6 +28,8 @@ void main(){
   float ear=smoothstep(.05,.0,length(p-vec3(sign(p.x)*.1,2.15,.09)))*step(p.x,0.);p+=vec3(-.6,.3,-.5)*ear*uBreath.w*.02;}
  /* the tongue lies low behind the lower teeth (the model's sits up against the lips): down, back, narrower */
  if(uKind==0&&abs(cM.x*255.-3.)<.5){float zt=uLand.w+.06,yb=uLand.y-.05;p.y=yb+(p.y-yb)*.35-.018;p.z=zt+(p.z-zt)*.6-.02;p.x*=.85;}
+ /* the teeth's arch: the side teeth turn back into the mouth's shade behind its corners (they showed at the corners as flat grey fangs) */
+ if(uKind==0&&abs(cM.x*255.-2.)<.5){float ax=abs(p.x);p.x*=1.-.14*smoothstep(.008,.026,ax);p.z-=.006*smoothstep(.01,.028,ax);}
  /* the upper teeth sit just behind the lip line, where they show as soon as the mouth opens */
  if(uKind==0&&abs(cM.x*255.-2.)<.5&&p.y>uLand.y-.031){float op=clamp(2.*acos(min(1.,abs(dot(uQ[34],uQ[8]))))/.38,0.,1.);p.y-=.003+.009*op;p.z+=.002+.009*op;}
  /* a limp body's poncho lets go of the arms and settles onto the trunk (cU.x: how far it stood off it, cU.y: its
@@ -269,7 +271,7 @@ void main(){
    float tw=ax<.009?.0085:ax<.016?.0068:.0075;float g=abs(fract(ax/tw+(ax<.009?.5:0.))-.5);
    A=vec3(.46,.42,.35)*(.9+.1*v3(p*500.));A=mix(A,vec3(.42,.43,.44),smoothstep(.004,.0,abs(p.y-ml)-.001)*.35);
    A*=1.-.45*smoothstep(.05,.0,g);A=mix(A,vec3(.2,.06,.06),smoothstep(-.0015,.0015,root));
-   A*=1.-.8*smoothstep(.008,.024,ax);ao*=mix(.35,1.,smoothstep(.0,-.007,root));R=.32;sp=.2*(1.-.8*smoothstep(.008,.024,ax));tr=.3;
+   A*=1.-.93*smoothstep(.007,.017,ax);ao*=mix(.35,1.,smoothstep(.0,-.007,root))*(1.-.9*smoothstep(.007,.016,ax));/* (the side teeth are in the mouth's shade: no sheen) */R=.32;sp=.2*(1.-smoothstep(.007,.015,ax));tr=.3*(1.-smoothstep(.007,.015,ax));
    float dp=smoothstep(uLand.w+.112,uLand.w+.08,p.z);ao*=1.-.85*dp;A*=1.-.7*dp;}
   else if(M==3){/* the tongue: moist, papillae, in the shadow of the mouth */A=vec3(.13,.04,.042)*(.75+.25*v3(p*300.))*(.85+.3*smoothstep(.55,.75,v3(p*1500.)));R=.42;sp=.1;
    ao*=.1+.4*smoothstep(uLand.w+.07,uLand.w+.115,p.z);}
