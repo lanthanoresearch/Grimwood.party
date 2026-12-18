@@ -349,6 +349,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   water; cliffs you can fall off and die; fall damage; steep slopes slow you or cannot be run up.
 - Message 74: on the ground you can get up after a short recovery unless a leg is lost or broken; touch shows the on-the-ground
   state and a Get up button; torches drop, long items only jab weakly, guns can still be fired.
+- Message 75: fix multiplayer lag; rejoining keeps you the same player (dead stays dead); new joiners start at the start area
+  if there is room; AI places count as full, so only empty places can be joined (docs/work/net.md).
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

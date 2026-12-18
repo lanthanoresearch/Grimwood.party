@@ -300,6 +300,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**75.** And then there's a pretty big issue with lag and rejoining a game and stuff. Make sure that if you died in a game and you try to rejoin, you're not rejoining as a new player, like you're still dead. Make sure that when you join, you're just placed down at the start if the game isn't full. If it's full of AIs, then you can't join. The only way to have it where you can join the game is to not fill up the game with AIs and leave empty slots so it can fill up to the max. And the max is whatever you set it to, just you don't fill it with AIs, because otherwise it counts as full.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
