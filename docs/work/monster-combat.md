@@ -25,3 +25,9 @@ Earlier: "The monster has a really hard time when it's a player on actually targ
    lag compensation for client monsters.
 4. Tests: scripted player-input tests for each strike and the grab follow-ups (hit rates, damage, reactions), frame sequences
    you look at (strikes, stomp, barge, smash, grab-throw), and a balance run with the strategies/ai streams' harness if present.
+
+## Added later by the owner: the monster's map
+"The monster's map should be smaller, and the circles around people should be bigger."
+- The monster player's HUD map: make it smaller on screen (compact corner map, scaled for phones and desktop, not covering
+  play) and make the guess circles around hunters bigger (more uncertainty; tune radius by how long since the monster last
+  sensed them), so the map hints rather than reveals. Check it on every screen size.

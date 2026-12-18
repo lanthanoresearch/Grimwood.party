@@ -25,3 +25,14 @@ flat side."
 5. Tests: a per-weapon test that aims at targets placed at different yaw/pitch/distances (above, below, left, right, near, far) in
    first and third person and asserts the hit point is within a small tolerance of the aim dot; frame sequences of each weapon's
    use that you look at (grip orientation, edge leading).
+
+## Added later by the owner: friendly fire
+"Friendly fire seems to send allies into the netherworld."
+- Hitting a teammate (shotgun, melee, thrown items, fire) must never launch them out of the world, through the ground or into
+  the sky: find the root cause (unclamped impulses into the active ragdoll, pellets summing huge knockback, velocity applied
+  in the wrong units/frame, a NaN, ground collision skipped at high speed, net snapshots extrapolating) and fix it: clamp and
+  scale impulses per hit and per frame, continuous collision for fast bodies, NaN guards, and a safety net that recovers any
+  body that leaves the valid world volume. Friendly fire itself follows the Advanced option (on/off/reduced; see
+  join-anytime.md) and, when on, does believable damage and reactions like any hit. Test: shotgun, axe, pitchfork, thrown
+  rock and torch at point blank against a teammate on flat ground, slopes, in water, while climbing, while down; assert the
+  body stays within plausible bounds and settles.

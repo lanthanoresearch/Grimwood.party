@@ -57,6 +57,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.
 
 ### Gameplay and physics
+- Friendly fire never launches anyone out of the world; hits on teammates react like any other hit.
 - Weapons are real: held the right way round (an axe hits with its edge), and every shot, throw, thrust and swing goes exactly
   where you aim, up and down as well as sideways, in first and third person.
 - The hunters can win in several different ways (hold out until dawn, hide, fight with weapons and teamwork, traps and lures,
@@ -107,6 +108,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   vignette and desaturation when badly hurt, easing as you recover. Healing items or binding wounds can still take you higher if the game has them.
 
 ### No HUD
+- Also allowed: simple word prompts for moments that matter ("Hold E to pick up the axe", "The monster is near", "Mara is being
+  attacked!"), brief and clean, with a setting to reduce or turn them off.
 - Exception the owner asked for: a small aim dot always shows where your current action will land (gun hit point, a thrown
   item's landing point, melee reach), for hunters and the monster.
 - Nothing is drawn on screen during play: no health bar, no stamina bar, no crosshair, no minimap by default.
@@ -150,6 +153,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   There's a Brightness setting, with a calibration screen on first launch ("adjust until the symbol is barely visible").
 
 ### Monster quality
+- The monster's HUD map is small, and the circles around hunters are big (hints, not reveals).
 - The monster mainly hits: claw swipes and combos, heavy smashes, barges, stomps on the downed, bashing with items. Grabbing
   (pick up, throw, slam, carry off, a gnarly finish) is a separate action it can choose. Every hit feels heavy and connects.
 - Its attacks connect reliably when aimed roughly right (aim assist within a sensible cone and range), so a skilled monster can
@@ -243,6 +247,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   owner's bar for this game: the people and the monster are the top priority.
 
 ### World
+- Hunters and the monster start in different places every match.
 - Five map types chosen in game setup: Deep Forest, Woodland (forest with clearings), Meadows (mostly tall-grass clearings),
   Mixed, Farmland. Every type still has houses, barns, broken-down cars, lamp posts and more everywhere, at a density chosen in
   advanced options. Tall grass hides short or crouching characters; tall characters see over it. Physical things block heat.

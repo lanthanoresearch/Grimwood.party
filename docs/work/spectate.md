@@ -43,3 +43,17 @@ else, and it's appropriate to different things."
   adding previous, the edge zones, the orbit camera and the pad bumpers. Prompts follow the input device (padName, Tap/Click).
 - Any distance shown, such as "120 ft away" in the spectator label, goes through fmtLen/fmtDist (ui-phone's 97-units.js:
   feet and inches by default, metric by setting, msg 49 and 63).
+
+## Added later by the owner: simple word prompts
+"There should be on-screen word prompts for, like, the monster is, or, like, somebody's being attacked, or hold X or whatever to
+pick up this. Like, there should be simple prompts like that."
+- A small, clean prompt system (this stream owns it; other streams' prompts route through it): short words on screen for
+  moments that matter, consistent style, never clutter, brief, then gone; respects the no-HUD rule as the owner's explicit
+  exception (like the aim dot).
+  - Interaction prompts near the aim point/object: "Hold E to pick up the axe", "Press E to light your torch", "Hold E to ask
+    Tobin for the flashlight", "Press E to break the branch", "Hold E to help Mara up" — with the player's own binding and the
+    right glyph for their device (touch: "Tap" plus a contextual touch button).
+  - Alerts at the top-centre: "The monster is near" (when it is close and you would plausibly sense it, not a wallhack), "Mara
+    is being attacked!" (teammate being hit or grabbed, with a direction hint), "Tobin is down", "You are bleeding", "Your torch
+    went out", "Dawn is coming"; for the monster: "Hunters nearby", "Your vision is recharging" etc. as appropriate.
+  - A setting to reduce or turn off prompts (Full / Minimal / Off), default Full.
