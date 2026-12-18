@@ -217,7 +217,7 @@ function featsUI(d) {
 }
 
 /* ---------- the stats panel ---------- */
-const STAT_LOWER_BETTER = {noise: 1};
+const STAT_LOWER_BETTER = {noise: 1, heat: 1};
 const kitOfAp = ap => [START_KIT[ap.st] || 'none'];
 /* the base is a person with no points in that feat; heroStats gives what kit adds on top */
 /* which feat moves a stat (heroStats overwrites 'feat' with the amount the feats add) */

@@ -148,7 +148,7 @@ function buildBody(A) {
   const shapeOnly = new Float32Array(P);
   /* 2. clothes: signed distances to every garment edge (+ inside), from the shaped body and its joints */
   const top = TOPS[clamp(A.top | 0, 0, TOPS.length - 1)], jk = JACKETS[A.jk | 0] || null, tr = TROUSERS[clamp(A.pt | 0, 0, 4)], bt = BOOTS[clamp(A.bt | 0, 0, 3)];
-  const gl_ = A.gl | 0, fc = A.f | 0, scarf = scarfOn(A);
+  const gl_ = A.gl | 0, fc = A.f | 0, scarf = false;   // the scarf is its own fitted mesh now (16w-wear.js)
   const G = new Int8Array(nv * 8);
   const cover = new Float32Array(nv * 4);   // soft coverage: top/jacket, trousers, boots, face cover
   const infl = new Float32Array(nv);
@@ -259,6 +259,7 @@ function buildBody(A) {
   blend('dtop', 0); blend('dleg', 1); blend('dboot', 2);
   let N = vertexNormals(P, BODY.tri, nv);
   for (let i = 0; i < nv; i++) { const t = infl[i]; if (t) { P[i * 3] += N[i * 3] * t; P[i * 3 + 1] += N[i * 3 + 1] * t; P[i * 3 + 2] += N[i * 3 + 2] * t } }
+  looseCloth(P, cover, J, tr, top, jk);
   N = vertexNormals(P, BODY.tri, nv);
   /* 4. upload */
   const buf = new ArrayBuffer(nv * BODY_DY), f = new Float32Array(buf), i8 = new Int8Array(buf), FW = BODY_DY / 4;
@@ -279,6 +280,37 @@ function buildBody(A) {
   const disp = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) disp[i] = shapeOnly[i] - pos0[i];
   return {va, dyn, J, W, eyes, land, tag, P, N, disp, A: {...A},
     free() { gl.deleteBuffer(dyn); gl.deleteVertexArray(va); this.hp = null }};
+}
+
+/* Cloth does not cling: below the thigh, trouser legs hang as rounded tubes wider than the shin and
+   span the hollow behind the knee; long sleeves stand off the forearm the same way. For each covered
+   vertex: its distance from the limb's axis is raised to the garment's minimum radius there. */
+const LEG_FIT = [[.066, .062], [.058, .055], [.07, .066], [.06, .04], [.066, .066]];   // per trouser style: radius at the knee, at the hem
+function looseCloth(P, cover, J, tr, top, jk) {
+  const {nv, legW, armW, handW} = BODY, ti = TROUSERS.indexOf(tr), [rk, rh] = LEG_FIT[max(0, ti)];
+  const segPt = (p, a, b) => { const ab = sub(b, a), t = clamp(dot(sub(p, a), ab) / dot(ab, ab)); return [madd(a, ab, t), t] };
+  const p = [0, 0, 0];
+  for (let i = 0; i < nv; i++) {
+    const legs = legW[i] > .5 ? cover[i * 4 + 1] : 0, arms = armW[i] > .5 && handW[i] < .3 ? cover[i * 4] : 0;
+    if (legs < .02 && arms < .02) continue;
+    p[0] = P[i * 3]; p[1] = P[i * 3 + 1]; p[2] = P[i * 3 + 2];
+    const s = p[0] >= 0 ? 'L' : 'R';
+    let c, want, w;
+    if (legs >= .02) {
+      const hi = J['hi' + s], kn = J['kn' + s], an = J['an' + s];
+      if (p[1] > kn[1]) { [c] = segPt(p, hi, kn); want = rk * smooth(kn[1] + .22, kn[1] + .02, p[1]) }
+      else { let t; [c, t] = segPt(p, kn, an); want = lerp(rk, rh, t) }
+      w = legs;
+    } else {
+      if (top.sl != 'long' && !(jk && jk.sl == 'long')) continue;
+      const el = J['el' + s], wr = J['wr' + s]; let t; [c, t] = segPt(p, el, wr);
+      if (t <= 0) continue;
+      want = (jk && jk.sl == 'long' ? .05 : .044) * smooth(0, .15, t) * (1 - .12 * t); w = arms;
+    }
+    const d = sub(p, c), r = len(d); if (r < 1e-4 || r >= want) continue;
+    const k = lerp(r, want, w * .85) / r;
+    P[i * 3] = c[0] + d[0] * k; P[i * 3 + 1] = c[1] + d[1] * k; P[i * 3 + 2] = c[2] + d[2] * k;
+  }
 }
 
 function vertexNormals(P, tri, nv) {

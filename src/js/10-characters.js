@@ -53,7 +53,7 @@ const AP0 = {
   /* body */ sx: 0, ht: 0, bw: 0, mu: 0, ag: .15, sk: 1,
   /* face */ hs: 0, jw: 0, cb: 0, br: 0, ns: 0, nw: 0, es: 0, lp: 0, er: 0, ec: 1,
   /* hair */ hair: 2, hl: 0, hc: 1, bc: -1, beard: 0,
-  /* clothing */ hat: 1, tc: 5, f: 1, sf: 1, sc: 0, top: 1, tpt: 1, c1: 0, c2: 11, jk: 0, jc: 6, gl: 0, glc: 0, pt: 0, pc: 0, bt: 0, btc: 0,
+  /* clothing */ hat: 1, tc: 5, f: 1, sf: 1, sc: 0, top: 1, tpt: 1, c1: 0, c2: 11, jk: 0, jc: 6, gl: 0, glc: 0, pt: 0, pc: 0, bt: 0, btc: 0, ov: 0, oc: 0,
   /* derived (kept for older code): rig scale and build */ h: 1, b: 0,
 };
 const APN = {
@@ -70,6 +70,8 @@ const APN = {
   gl: ['None', 'Work gloves', 'Knit gloves', 'Fingerless gloves'],
   pt: ['Work trousers', 'Jeans', 'Cargo trousers', 'Joggers', 'Shorts'],
   bt: ['Work boots', 'Hiking boots', 'Rubber boots', 'Trainers'],
+  ov: ['None', 'Ghillie suit', 'Thermal poncho'],
+  oc: ['Forest', 'Dead leaves', 'Swamp'],
 };
 /* colour fields: how many choices each palette has */
 const APM = {sk: SKINC.length, hc: HAIRC.length, bc: HAIRC.length, ec: IRIS.length, tc: CLOTH.length, sc: CLOTH.length, c1: CLOTH.length, c2: CLOTH.length, jc: CLOTH.length, glc: LEATHER.length, pc: TROU.length, btc: LEATHER.length};
@@ -78,6 +80,12 @@ const APR = {sx: [0, 1], ht: [-1, 1], bw: [-1, 1], mu: [-1, 1], ag: [0, 1], jw: 
 const isFem = A => (A.sx || 0) > .5;
 /* bodies: how tall the default male and female bodies stand (cm), for the height readout */
 const heightCm = A => round(176 * (1 - .074 * (A.sx || 0)) * (1 + .055 * (A.ht || 0)));
+/* heights read in feet and inches unless the Units setting (S.units == 'm') asks for metric */
+const metricUnits = () => typeof S == 'object' && S && S.units == 'm';
+function heightText(A) {
+  const cm = heightCm(A); if (metricUnits()) return cm + ' cm';
+  const inch = round(cm / 2.54); return floor(inch / 12) + "'" + (inch % 12) + '"';
+}
 
 function cleanAp(a) {
   const o = {...AP0}, src = a && typeof a == 'object' ? a : {};
@@ -118,6 +126,7 @@ function randAp(r = random) {
     top, tpt: top == 1 ? pk([1, 1, 4]) : top == 3 ? 3 : pk([0, 0, 0, 0, 2, 1]), c1: i(CLOTH.length), c2: i(CLOTH.length),
     jk: pk([0, 0, 0, 0, 1, 2, 3, 4, 5]), jc: i(CLOTH.length), gl: pk([0, 0, 0, 1, 1, 2, 3]), glc: i(LEATHER.length),
     pt: pk([0, 0, 1, 1, 2, 3, 4]), pc: i(TROU.length), bt: pk([0, 0, 1, 1, 2, 3]), btc: i(LEATHER.length),
+    ov: pk([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2]), oc: i(3),
   });
 }
 
@@ -126,7 +135,7 @@ function randAp(r = random) {
 const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + abs(round(v * 100)) + '%';
 const LOOK_FIELDS = [
   {k: 'sx', name: 'Body', group: 'body', type: 'slider', min: 0, max: 1, step: .01, cam: 'body', fmt: v => v < .2 ? 'Male' : v > .8 ? 'Female' : 'In between'},
-  {k: 'ht', name: 'Height', group: 'body', type: 'slider', min: -1, max: 1, step: .01, cam: 'body', fmt: v => heightCm({...(typeof ME == 'object' ? ME.ap : AP0), ht: v}) + ' cm'},
+  {k: 'ht', name: 'Height', group: 'body', type: 'slider', min: -1, max: 1, step: .01, cam: 'body', fmt: v => heightText({...(typeof ME == 'object' ? ME.ap : AP0), ht: v})},
   {k: 'bw', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .01, cam: 'body', fmt: v => v < -.35 ? 'Thin' : v > .35 ? 'Heavy' : 'Average'},
   {k: 'mu', name: 'Muscle', group: 'body', type: 'slider', min: -1, max: 1, step: .01, cam: 'body', fmt: signed},
   {k: 'ag', name: 'Age', group: 'body', type: 'slider', min: 0, max: 1, step: .01, cam: 'face', fmt: v => round(20 + v * 50) + ' years'},
@@ -167,6 +176,10 @@ const LOOK_FIELDS = [
   {k: 'bt', name: 'Boots', group: 'clothing', sub: 'Feet', type: 'choice', opts: APN.bt, cam: 'feet'},
   {k: 'btc', name: 'Boot colour', group: 'clothing', sub: 'Feet', type: 'colour', opts: LEATHER, cam: 'feet'},
 
+  {k: 'ov', name: 'Outfit', group: 'clothing', sub: 'Outfit', type: 'choice', opts: APN.ov, cam: 'body',
+    help: ap => ap.ov == 1 ? 'Shaggy strips that melt into the forest and hide some of your heat. Heavy and noisy.' : ap.ov == 2 ? 'An insulated poncho with a foil lining: hides most of your body heat from the creature. Bulky and crinkly.' : ''},
+  {k: 'oc', name: 'Ghillie colours', group: 'clothing', sub: 'Outfit', type: 'choice', opts: APN.oc, cam: 'body', when: ap => ap.ov == 1},
+
   {k: 'st', name: 'You start with', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
 ];
 
@@ -174,7 +187,7 @@ const LOOK_FIELDS = [
    8 pattern colour 9 rubber/sole 10 jacket 11 eyebrows 12 dark lens 13 mask 14 mask straps 15 hard hat */
 const palCache = new Map();
 function palOf(A) {
-  const k = [A.sk, A.c1, A.c2, A.pc, A.btc, A.bt, A.glc, A.tc, A.hc, A.bc, A.sc, A.jc, A.jk, A.f, A.hat].join();
+  const k = [A.sk, A.c1, A.c2, A.pc, A.btc, A.bt, A.glc, A.tc, A.hc, A.bc, A.sc, A.jc, A.jk, A.f, A.hat, A.ov, A.oc].join();
   let p = palCache.get(k); if (p) return p;
   const c = (P, i) => P[clamp(i | 0, 0, P.length - 1)];
   const boot = A.bt == 2 ? c(RUBBER, A.btc) : A.bt == 3 ? mul(c(CLOTH, [8, 7, 11, 2, 0, 5][A.btc] ?? 8), 1) : c(LEATHER, A.btc);
@@ -182,6 +195,8 @@ function palOf(A) {
   p = new Float32Array([...c(SKINC, A.sk), ...c(CLOTH, A.c1), ...c(TROU, A.pc), ...boot, ...c(LEATHER, A.glc), ...mul(c(CLOTH, A.tc), .8), ...c(HAIRC, A.hc),
     ...mul(c(CLOTH, A.sc), .75), ...c(CLOTH, A.c2), .03, .024, .02, ...jac, ...(A.bc >= 0 ? c(HAIRC, A.bc) : c(HAIRC, A.hc)), .02, .01, .01, .42, .40, .36,
     ...(A.f == 9 ? [.17, .13, .08] : [.024, .026, .023]), ...(A.hat == 6 ? [.42, .27, .03] : [.12, .125, .11])]);
+  /* under a ghillie suit: a drab base layer in the scheme's colour */
+  if ((A.ov | 0) == 1) { const g = [[.04, .045, .025], [.07, .05, .03], [.035, .038, .024]][clamp(A.oc | 0, 0, 2)]; p.set(g, 3); p.set(mul(g, .8), 6); p.set(mul(g, .9), 30) }
   palCache.set(k, p); if (palCache.size > 200) palCache.delete(palCache.keys().next().value);
   return p;
 }

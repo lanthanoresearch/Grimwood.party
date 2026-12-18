@@ -118,8 +118,14 @@ void main(){
 #if !defined(DEPTH)&&!defined(MASK)
   vec3 T=normalize(qrot(vQ,vA.xyz)),Nn=normalize(vN);if(!gl_FrontFacing)Nn=-Nn;
   float rid=t.g,root=vU.y;vec3 hc=uPal[6];
+  if(M==21){/* ghillie strips: jute and cloth in the scheme's forest colours, one colour per strip */
+   float k=fract(vA.w*3.7+.5),sc=uSty3.w-1.;vec3 c0,c1,c2,c3;
+   if(sc<.5){c0=vec3(.035,.045,.02);c1=vec3(.06,.062,.032);c2=vec3(.026,.034,.018);c3=vec3(.075,.062,.038);}
+   else if(sc<1.5){c0=vec3(.09,.062,.032);c1=vec3(.12,.085,.045);c2=vec3(.055,.04,.024);c3=vec3(.07,.065,.035);}
+   else{c0=vec3(.035,.04,.022);c1=vec3(.055,.06,.03);c2=vec3(.025,.028,.02);c3=vec3(.07,.06,.04);}
+   hc=k<.3?c0:k<.55?c1:k<.8?c2:c3;}
   vec3 A=hc*(.55+.75*t.r)*(.85+.3*rid);A=mix(A,A*vec3(1.08,1.03,.95)+.004,smoothstep(.3,1.,root)*.35);A*=mix(.6,1.,smoothstep(0.,.25,root));
-  A=mix(A,vec3(.33,.32,.31)*(.7+.5*t.r),step(1.-smoothstep(.35,1.,uAge)*.85,fract(rid*13.7))*.9);
+  if(M!=21)A=mix(A,vec3(.33,.32,.31)*(.7+.5*t.r),step(1.-smoothstep(.35,1.,uAge)*.85,fract(rid*13.7))*.9);else A*=.8+.4*fract(rid*7.3);
   float occ=ao*mix(.45,1.,smoothstep(0.,.35,root))*(1.-t.b*.25)*mix(.55,1.,vU.w);
   vec3 c=hairLit(vP,T,Nn,A,occ,1.);
   o=vec4(c,hairA);
@@ -147,11 +153,15 @@ void main(){
 #endif
   return;}
  if(uSh>0.&&M!=0)discard;
+ if(uKind==1&&M==13){/* the hockey mask's vents: rows of round holes over the mouth and chin, a few on the cheeks */
+  float ax=abs(p.x),ny=uLand.y;vec2 g=vec2(ax/.0105,(p.y-ny)/.0105);vec2 c=floor(g)+.5;vec2 f_=g-c;
+  bool zone=(ax<.03&&p.y<ny-.012&&p.y>ny-.075)||(ax>.04&&ax<.058&&p.y>ny-.012&&p.y<ny+.018);
+  if(zone&&length(f_)<.3)discard;}
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
 #else
- vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;vec3 N=Ng,gN=Ng;vec3 nr=normalize(vNr);
+ vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing&&uKind!=1;if(uKind==1&&!gl_FrontFacing)Ng=-Ng;vec3 N=Ng,gN=Ng;vec3 nr=normalize(vNr);
  vec3 A=vec3(.1);float R=.8,sp=.045,tr=0.;vec3 em=vec3(0),dn=vec3(0),xs=vec3(0);
  bool skin=false;
  if(uKind==0){
@@ -302,11 +312,21 @@ void main(){
   else if(M==4){vec2 fs=fab(6.,.05,p,nr,dn,1.);A*=.6+.5*fs.x;R=.5;}
   else if(M==6){A=uPal[6]*(.5+.5*fb(p*vec3(200.,40.,200.)));R=.5;sp=.03;}
   else if(M==11){A=vec3(.025,.02,.016);R=.3;sp=.2;}
-  else if(M==13){float ax=abs(p.x);vec2 h=fract(vec2(ax*42.,p.y*42.+step(1.,mod(ax*42.,2.))*.5))-.5;float ho=smoothstep(.22,.16,length(h))*min(1.,step(1.70,p.y)*step(.012,ax)+step(p.y,1.645)*step(.01,ax))*step(ax,.052)*step(.07,p.z);A=mix(A,vec3(.01),ho);A*=.6+.55*fb(p*30.);A=mix(A,A*vec3(.45,.36,.25),smoothstep(.45,.68,fb(p*16.+5.))*.8);R=.42;sp=.09;}
+  else if(M==13){/* moulded fibreglass: off-white, a soft sheen, scuffed and grimy, the rims of the vents dark */
+   float ax=abs(p.x),ny=uLand.y;vec2 g=vec2(ax/.0105,(p.y-ny)/.0105);float hr=length(g-floor(g)-.5);
+   bool zone=(ax<.03&&p.y<ny-.012&&p.y>ny-.075)||(ax>.04&&ax<.058&&p.y>ny-.012&&p.y<ny+.018);
+   A=vec3(.46,.44,.4)*(.9+.12*fb(p*40.));float sc=smoothstep(.6,.75,fb(vec3(p.x*120.,p.y*30.,p.z*120.)));A*=1.-.25*sc;
+   A=mix(A,A*vec3(.55,.48,.38),smoothstep(.45,.75,fb(p*18.+3.))*.6);A*=mix(.55,1.,ao);
+   if(zone)A*=mix(.35,1.,smoothstep(.3,.42,hr));
+   R=.34+.2*sc;sp=.1;tr=.05;}
   else if(M==14){if(uPal[14].x>.1){vec2 fs=fab(0.,.05,p,nr,dn,1.6);A*=.55+.6*fs.y;A=mix(A,A*.4,smoothstep(.55,.72,fb(p*13.)));R=.95;}else{A*=.7+.5*f;R=.48;sp=.08;}}
   else if(M==15){A*=.7+.5*f;R=.35;sp=.16;A=mix(A,vec3(.09,.06,.035),smoothstep(.55,.7,fb(p*24.))*.6);}
   else if(M==12){A=vec3(.012,.013,.015);R=.06;sp=.9;vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(Ng,V),0.),5.);em+=mix(uAmD,uAmU*2.,.6)*fr*.6;}
   else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}
+  else if(M==17){/* thermal poncho: olive ripstop nylon, a soft sheen, creased where it was folded */A=vec3(.042,.05,.03);vec2 fs=fab(9.,.03,p,nr,dn,1.2);A*=.75+.4*fs.y;
+   float cr=abs(fract(p.y*3.1+.3)-.5);dn+=vec3(0.,smoothstep(.04,.0,cr)*.8,0.);A*=1.-.12*smoothstep(.03,.0,cr);R=.5;sp=.08;
+   A=mix(A,vec3(.05,.038,.026),smoothstep(.62,.12,p.y)*.4*smoothstep(.4,.6,fb(p*7.)));}
+  else if(M==18){/* the space-blanket lining: crinkled silver foil */vec3 V=normalize(uCam-vP);A=vec3(.3,.3,.32);float cr=fb(p*90.);dn+=nz3(p*120.)*1.2;R=.18;sp=.6;em+=mix(uAmD,uAmU,.5)*.15*cr;}
   else if(M==16){/* hood and hoodie cloth: the top's colour */A=uPal[1];vec2 fs=fab(4.,.026,p,nr,dn,1.2);A*=.62+.5*fs.y;R=.88;tr=.1;}}
  else{/* the monster */
   float f=fb(p*9.),f2=fb(p*34.);

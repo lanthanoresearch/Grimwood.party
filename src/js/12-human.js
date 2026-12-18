@@ -70,11 +70,12 @@ async function buildCharacters(tick) {
 /* the garment and style numbers the body shader reads */
 const styOf = A => [A.top | 0, A.jk | 0, A.pt | 0, A.bt | 0];
 function sty2Of(A) {
-  const ht = A.hat | 0, fc = A.f | 0, covered = ht == 3 || fc == 4 || fc == 9;
+  const ht = A.hat | 0, fc = A.f | 0, covered = ht == 3 || fc == 4 || fc == 9 || ghillieOn(A);
   let hs = covered ? 0 : A.hair | 0; if (hs >= 2 && !hairStyleHasCards(hs)) hs = 1;
   return [A.gl | 0, A.tpt | 0, fc, hs];
 }
-const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9; return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, scarfOn(A) ? 1 : 0, 0] };
+/* beard, hat, (scarf: now its own mesh, 16w-wear.js), ghillie colour scheme + 1 */
+const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9; return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, 0, ghillieOn(A) ? (A.oc | 0) + 1 : 0] };
 
 let _drawFrame = -1;
 /* draws characters for one pass. P is PR.ch (lit), PR.chD (depth only) or PR.chM; LU are the lighting uniforms */
@@ -112,6 +113,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const kit = () => {
       if (!main && d > 14) return;
       const km = kitFor(A, B); if (km && km.n) { setU(P, {uKind: 1}); gl.bindVertexArray(km.va); gl.drawElements(gl.TRIANGLES, km.n, km.t, 0); ST.dc++; ST.tri += km.n / 3 }
+      drawWear(e, A, B, P, main, d);
       if (main && d < 9 && !hide) drawShells(A, B, P, d);
       if (d < (main ? 30 : 10)) drawHair(e, A, B, P, main, d);
       setU(P, {uKind: 0});

@@ -90,7 +90,7 @@ function scatter(B, fieldAt, n, rnd, minF = -.001) {
 const HAIRCACHE = new Map();
 function hairFor(A, B) {
   const ht = A.hat | 0, fc = A.f | 0;
-  const covered = ht == 3 || fc == 4 || fc == 9, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
+  const covered = ht == 3 || fc == 4 || fc == 9 || ghillieOn(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
   const hs = covered ? -1 : A.hair | 0, bd = masked || (isFem(A) && !(A.beard > 0)) ? 0 : A.beard | 0;
   const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? 1 : 0, bd, fc == 1 || fc == 8 ? 1 : 0].join();
   const ck = (B.key || 'base') + '|' + key;
@@ -266,7 +266,7 @@ function hairMesh(strands, key, J) {
 /* hair follows the head with a little lag: a damped spring per person drives the tips */
 function hairSway(e, dt) {
   const W = e.rig && e.rig.P; if (!W || !W.hea) return [0, 0, 0, .3];
-  const s = e._hs || (e._hs = {p: [...W.hea], v: [0, 0, 0], o: [0, 0, 0], t: performance.now()});
+  const s = e._hairSw || (e._hairSw = {p: [...W.hea], v: [0, 0, 0], o: [0, 0, 0], t: performance.now()});
   const now = performance.now(), h = clamp((now - s.t) / 1000, 0, .1); s.t = now;
   if (h > 0) {
     const v = mul(sub(W.hea, s.p), 1 / h); s.p = [...W.hea];
@@ -292,7 +292,7 @@ function drawHair(e, A, B, P, main, d) {
 
 /* short hair as shells over the skin: lengths (m) of beard, scalp, brows and moustache for an appearance */
 function shellLens(A) {
-  const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9, covered = fc == 4 || fc == 9 || (A.hat | 0) == 3;
+  const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9, covered = fc == 4 || fc == 9 || (A.hat | 0) == 3 || ghillieOn(A);
   const bd = masked || fc == 1 || fc == 8 || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, hs = covered ? 0 : A.hair | 0;
   return [bd == 2 || bd == 3 ? .009 : bd == 5 ? .008 : bd == 4 ? .0022 : 0, hs == 1 ? .0045 : hs >= 2 ? .005 : 0,
     fc == 2 || fc == 3 || fc == 9 || fc == 4 ? 0 : .0026, bd == 1 || bd == 2 || bd == 3 || bd == 5 ? .008 : 0];

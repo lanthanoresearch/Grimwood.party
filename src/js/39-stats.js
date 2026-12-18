@@ -11,6 +11,7 @@ const STAT_DEF=[
  {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0},
  {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
  {k:'noise',name:'Noise',unit:'%',feat:null,fmt:0},
+ {k:'heat',name:'Heat signature',unit:'%',feat:null,fmt:0},
 ];
 /* what carrying a thing does to you. mass in kg; spd/sta are multipliers; noise adds to how far you are heard */
 const CARRY={
@@ -39,6 +40,8 @@ const featOf=(ap,k)=>((ap||AP0)[k]??2)-2;
 /* kit: array of CARRY keys being carried (hands + belt). Returns {list:[stat...], by:{k:stat}} */
 function heroStats(ap,kit=[]){
  const ks=kit.length?kit:['none'],held=ks.filter(k=>k!='none'),c=[...(!held.length||ks.includes('none')?[CARRY.none]:[]),...held.map(k=>CARRY[k]||CARRY.stick)];
+ /* an outfit worn over everything (ghillie suit, thermal poncho: 16w-wear.js) counts like kit */
+ if(typeof OUTFIT_STATS!='undefined'&&ap&&OUTFIT_STATS[ap.ov|0])c.push(OUTFIT_STATS[ap.ov|0]);
  const spdK=c.reduce((m,x)=>m*x.spd,1),staK=c.reduce((m,x)=>m*x.sta,1),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={};
  const mk=(d,base,withFeat,withKit)=>({...d,base,feat:withFeat-base,kit:withKit-withFeat,total:withKit});
@@ -49,11 +52,12 @@ function heroStats(ap,kit=[]){
  out.sight=mk(STAT_DEF[4],100,100*(1+f('ey')*.08),100*(1+f('ey')*.08));
  out.footing=mk(STAT_DEF[5],100,100*(1+f('ft')*.07),100*(1+f('ft')*.07));
  out.noise=mk(STAT_DEF[6],100,100,100*(1+noiseK));
+ const ht=typeof heatPct=='function'?heatPct({...(ap||AP0),ov:0}):100,ht2=typeof heatPct=='function'?heatPct(ap||AP0):100;out.heat=mk(STAT_DEF[7],ht,ht,ht2);
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */
 const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm'])if(e[s]&&e[s].k)k.push(CARRY_OF[e[s].k]||e[s].k);return k};
 /* the stats of a person as they are right now (cached until their feats or kit change) */
-function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join():'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(e.ap,kit).by}return e._hs}
+function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+(e.ap.ov|0):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(e.ap,kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
 const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:900,run:8.6,walk:2.35,strength:1.6,footing:1.1};
