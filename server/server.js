@@ -100,13 +100,14 @@ const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length
 // ({t:'host'}) and the game keeps it for its whole life: the lobby, every night, the results and the next night.
 // The host proves it is the host with a secret key (only its hash is kept), so a host that reloads the page or
 // loses its connection for a moment takes its game back under the same code.
-// A game lives while any real player is in it. When the host leaves (or vanishes for HOST_GRACE), another player
+// A game lives while any real player is in it. When the host leaves (or vanishes for HOST_GRACE; LOBBY_GRACE in the lobby), another player
 // becomes the host ('mig'), and the code stays the same. When nobody is left, the game closes.
 // meta (from the host's 'lob' messages, sent in the lobby and every few seconds during a night) is what the
 // open-games list and a peek show.
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const GAME_MAX = 12;                         // people in one game (of whom up to 2 are monsters)
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
+const LOBBY_GRACE = 20e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it)
 const KEEP_EMPTY = 2 * 60e3;                 // a game whose last player vanished (no 'bye') keeps its code this long, for a reload
 const rooms = new Map();                     // code -> {code, socks:Set (in joining order), host, key, meta, playing, at, empty, graceT}
 const roomOf = code => { let r = rooms.get(code); if (!r) { r = {code, socks: new Set(), host: null, key: null, meta: null, playing: false, at: Date.now(), empty: 0, graceT: null}; rooms.set(code, r); } return r; };
@@ -326,7 +327,7 @@ wss.on('connection', (ws, req) => {
       if (!r.socks.size) continue;
       if (!wasHost) { if (ws.id) relay(r, ws, {}, JSON.stringify({t: 'bye', from: ws.id, code, drop: 1})); continue; }
       r.oldHost = ws.id; clearTimeout(r.graceT);
-      r.graceT = setTimeout(() => { r.graceT = null; if (!liveHost(r) && r.socks.size && migrate(r, null)) relay(r, null, {}, JSON.stringify({t: 'bye', from: r.oldHost, code: r.code, drop: 1})); }, HOST_GRACE);
+      r.graceT = setTimeout(() => { r.graceT = null; if (!liveHost(r) && r.socks.size && migrate(r, null)) relay(r, null, {}, JSON.stringify({t: 'bye', from: r.oldHost, code: r.code, drop: 1})); }, r.meta && r.meta.ph == 'lobby' ? LOBBY_GRACE : HOST_GRACE);
     }
   });
   ws.on('error', () => {});
