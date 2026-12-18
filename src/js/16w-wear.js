@@ -802,8 +802,11 @@ function buildGlasses(B, dark) {
    chest and back (the front and back points to mid-thigh), in soft vertical folds. The sides are
    carried partly by the upper arms so a swinging arm moves the cloth instead of going through it. */
 function buildPoncho(B) {
-  const J = B.J, m = wearMesh(), yN = B.land[0];
-  const c = [0, J.che[2] + .005], yLow = J.knL[1] + .2, y1 = yN + .045;
+  const J = B.J, m = wearMesh(), A = B.A || AP0;
+  const c = [0, J.che[2] + .005], yLow = J.knL[1] + .2, y1 = J.nec[1] - .004;
+  /* the neck opening: a snug oval round the base of the neck (a hand's width across), as a radius from c */
+  const nk = 1 + .1 * clamp(A.bw || 0, -1, 1) + .06 * clamp(A.mu || 0, -1, 1) - .08 * (isFem(A) ? 1 : 0), zn = J.nec[2] - .006, ax_ = .07 * nk, az_ = .064 * nk;
+  const rcol = a => { const s = sin(a), co = cos(a), dz = c[1] - zn, qa = (s / ax_) ** 2 + (co / az_) ** 2, qb = 2 * dz * co / az_ ** 2, qc = (dz / az_) ** 2 - 1; return (-qb + sqrt(max(0, qb * qb - 4 * qa * qc))) / (2 * qa) };
   /* The body (arms included, not the hands) as radii per (angle, height); then the cloth over it:
      taut down each side's profile from the collar (a convex hull in (radius, height): it slopes from the
      collar over the shoulder to the arm and never dips into the hollow of the waist), never coming in
@@ -812,17 +815,19 @@ function buildPoncho(B) {
   const yA = yLow - .15, yB = y1 + .02, NA_ = 72, NY_ = 64, dy_ = (yB - yA) / NY_;
   /* (the arms with room round them: posed, the forearms come forward of where they hang at rest) */
   /* (the hands too: they hang inside the poncho, never through it) */
-  const F = cylField(B, c, -PI, PI, NA_, yA, yB, NY_, () => true, 0, i => .035 * BODY.foreW[i] + .012 * BODY.armW[i] + .02 * BODY.handW[i]);
+  /* (the head is left out: the collar closes round the neck, not out at the chin and the back of the skull) */
+  const F = cylField(B, c, -PI, PI, NA_, yA, yB, NY_, i => BODY.headW[i] < .5, 0, i => .035 * BODY.foreW[i] + .012 * BODY.armW[i] + .02 * BODY.handW[i]);
   const FF = F.F, yc = yi => yA + (yi + .5) * dy_;
   /* (the profile starts at the collar, so the cloth runs down the slope of the shoulders, not level
      out from the chin) */
   for (let ai = 0; ai < NA_; ai++) {
-    const pts = [[0, yA - 1], [0, y1 - .01]]; for (let yi = 0; yi < NY_; yi++) pts.push([FF[yi * NA_ + ai], yc(yi)]);
+    const aa = -PI + (ai + .5) / NA_ * TAU, rc = rcol(aa);
+    const pts = [[0, yA - 1], [0, y1], [rc, y1]]; for (let yi = 0; yi < NY_; yi++) if (yc(yi) < y1 - .012) pts.push([FF[yi * NA_ + ai], yc(yi)]);
     const Hl = convexHull2(pts);
     for (let yi = 0; yi < NY_; yi++) {
       const y = yc(yi); let xb = 0;
       for (let k = 0; k < Hl.length; k++) { const [px, py] = Hl[k], [qx, qy] = Hl[(k + 1) % Hl.length]; if ((py - y) * (qy - y) <= 0 && py != qy) xb = max(xb, px + (qx - px) * (y - py) / (qy - py)) }
-      FF[yi * NA_ + ai] = max(FF[yi * NA_ + ai], xb);
+      FF[yi * NA_ + ai] = y > y1 - dy_ * .5 ? rc : max(FF[yi * NA_ + ai], xb);
     }
     for (let yi = NY_ - 2; yi >= 0; yi--) FF[yi * NA_ + ai] = max(FF[yi * NA_ + ai], FF[(yi + 1) * NA_ + ai]);
   }
@@ -834,7 +839,7 @@ function buildPoncho(B) {
   const shoulderY = J.shL[1] + .035;
   /* the hem: four points (front, back, over each arm), highest between them */
   const hem = a => { const k = abs(cos(2 * a)), side = abs(sin(a)); return yLow + (1 - k ** 1.6) * .15 + side * side * .05 + .006 * sin(a * 5) };
-  const NU = 96, NV = 36;
+  const NU = PCL_NU * PCL_SU, NV = (PCL_NV - 1) * PCL_SV + 1;
   /* the radius of the outer surface at (angle, row): a little room, a gentle flare, soft folds */
   const R = new Float32Array(NU * NV), Y = new Float32Array(NU * NV);
   for (let i = 0; i < NU; i++) {
@@ -862,17 +867,20 @@ function buildPoncho(B) {
     if (leg > .01) s = skinMix(s, wearSkin(B, p, i => BODY.legW[i] > .5 && BODY.footW[i] < .1, 4), leg);
     return s;
   };
-  /* How far the cloth stands off the trunk at (angle, height), arms left out: on a limp body (no cloth
-     simulation) the arms go where they fall, so the cloth lets go of them and settles onto the trunk and
-     hips instead (charVS moves it in by this much along the horizontal from the axis, cU.y = the angle,
-     the same for both layers, so the cloth never tears). A coarse field: it only has to be smooth. */
-  const FT = cylField(B, c, -PI, PI, 40, yA, yB, 32, i => BODY.armW[i] < .2 && BODY.handW[i] < .2);
-  const G = [], Gi = [];
+  /* Cloth coordinates for a limp body (16y-cloth.js simulates a coarse grid of this surface and places every vertex
+     by it): cU = [row 0..1, angle, +-3 (outer face, lining), the fold detail the coarse grid misses, along the normal] */
+  const Rc = (i, j) => {
+    const u = i / PCL_SU, v = j / PCL_SV, i0 = floor(u), j0 = min(floor(v), PCL_NV - 2), fu = u - i0, fv = v - j0;
+    const q = (a, b) => R[((a % PCL_NU) * PCL_SU) * NV + b * PCL_SV];
+    return lerp(lerp(q(i0, j0), q(i0 + 1, j0), fu), lerp(q(i0, j0 + 1), q(i0 + 1, j0 + 1), fu), fv);
+  };
+  const G = [], Gi = [], rest = new Float32Array(NU * NV * 3), skins = [];
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
     const a = -PI + i / NU * TAU, t = j / (NV - 1), y = Y[i * NV + j], r = R[i * NV + j];
-    const p = cylPt(c, a, y, r), s = skinAt(p, a, y), off = clamp(r - FT.r(a, y) - .016, 0, .3);
-    G.push(m.v(p, 17, s, .65 + .35 * smooth(0, .15, t), [off, a, 3, 0]));
-    Gi.push(m.v(cylPt(c, a, y, r - .005), 18, s, .5, [off, a, -3, 0]));
+    const p = cylPt(c, a, y, r), s = skinAt(p, a, y), det = clamp(r - Rc(i, j), -.003, .03) * .7;
+    rest.set(p, (i * NV + j) * 3); skins[i * NV + j] = s;
+    G.push(m.v(p, 17, s, .65 + .35 * smooth(0, .15, t), [t, a, 3, det]));
+    Gi.push(m.v(cylPt(c, a, y, r - .005), 18, s, .5, [t, a, -3, det]));
   }
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV - 1; j++) {
     const i1 = (i + 1) % NU, a = i * NV + j, b = i1 * NV + j, d = i * NV + j + 1, e = i1 * NV + j + 1;
@@ -894,7 +902,11 @@ function buildPoncho(B) {
     }
   }
   for (let i = 0; i < NU; i++) for (let k = 0; k < NC; k++) { const i1 = (i + 1) % NU, k1 = (k + 1) % NC; m.quad(ring[i * NC + k], ring[i * NC + k1], ring[i1 * NC + k1], ring[i1 * NC + k]) }
-  return wearUpload(m);
+  const w = wearUpload(m); w.cloth = ponchoClothSpec(rest, skins, NU, NV);
+  /* the trunk's own outline (no arms, head or hands), which the fallen cloth lies on (16y-cloth.js) */
+  const tY0 = J.hiL[1] - .1, tY1 = J.nec[1] + .01, TF = cylField(B, c, -PI, PI, 36, tY0, tY1, 26, i => BODY.armW[i] < .2 && BODY.handW[i] < .2 && BODY.headW[i] < .5);
+  w.cloth.trunk = {c, y0: tY0, y1: tY1, r: TF.r, b1: J.spi[1] - .02, b2: (J.spi[1] + J.che[1]) / 2};
+  return w;
 }
 
 /* The arms and thighs under the poncho as six capsules in world space (upper arms, forearms to the knuckles), for
@@ -1083,9 +1095,6 @@ function warmPeople(ents) {
 function drawWear(e, A, B, P, main, d) {
   if (_wearFrame != frameNo) { _wearFrame = frameNo; WEAR.queue = 0 }
   if (ponchoOn(A)) { const c = ponchoCaps(e, A); if (c) setU(P, {uCapA: c[0], uCapB: c[1]}) }
-  /* a limp body's poncho rests on the ground under it (charVS): the ground is where the ragdoll's lowest part touches it */
-  const rg = e.rig && e.rig.rag;
-  if (rg && ponchoOn(A)) { let g = 1e9; for (const q in rg.p) g = min(g, rg.p[q][1] - (rg.rad[q] || .05)); setU(P, {uGround: g * (e.rig.k || 1)}) }
   /* a stand-in body (the real one is still being built): wait for the real one */
   if (B === BODY.base && shapeKey(A) + '|' + dressKey(A) != shapeKey(B.A) + '|' + dressKey(B.A)) return;
   for (const it of wearList(A)) {
@@ -1099,7 +1108,10 @@ function drawWear(e, A, B, P, main, d) {
       if (!main) n = floor(w.n * .4 / 6) * 6; else if (d > 7) n = floor(w.n * (d < 16 ? .55 : .3) / 6) * 6;
       setU(P, {uKind: 3, uSway: hairSway(e)});
     } else setU(P, w.uv ? {uKind: 1, uSway: hairSway(e)} : {uKind: 1});
+    /* a fallen body's poncho is simulated cloth (16y-cloth.js) */
+    const cl = it == 'poncho' ? ponchoCloth(e, A, w) : null; if (cl) setU(P, cl);
     gl.bindVertexArray(w.va); gl.drawElements(gl.TRIANGLES, n, w.t, 0); ST.dc++; ST.tri += n / 3;
+    if (cl) setU(P, {uCloth: 0});
   }
   setU(P, {uKind: 0});
 }

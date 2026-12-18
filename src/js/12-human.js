@@ -85,7 +85,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
      at once, so none of them is built later in play, a frame at a time, as a hitch */
   if (G && G.warm && _warmFrame != frameNo) { _warmFrame = frameNo; warmPeople(G.ents) }
   gl.useProgram(P.p); if (LU) setU(P, LU);
-  setU(P, {uVP: vp, uSh: 0, uHairT: T(HAIRT, 11)});
+  setU(P, {uVP: vp, uSh: 0, uHairT: T(HAIRT, 11), uClothT: T(clothTex0(), 13), uCloth: 0});
   if (LU) setU(P, {uFab: T(FABT, 10, gl.TEXTURE_2D_ARRAY), uTagT: T(TAGT, 12)});
   charDefaults();
   const main = !!LU, hq = Q === QUAL.high;

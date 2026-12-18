@@ -52,10 +52,11 @@ await g.E(`window.__wearCheck=(item)=>{
   const P=W.cpu.P,S=W.cpu.S,n=P.length/3;let bad=0,worst=0,wi=-1;
   const U=W.cpu.U||[],caps0=ponchoCaps(e,A),caps=caps0&&[Float32Array.from(caps0[0]),Float32Array.from(caps0[1])];for(let v=0;v<n;v++){const s=S[v],u=U[v];
     /* a limp body's poncho settles onto the trunk (as the shader) */
-    const pv=[P[v*3],P[v*3+1],P[v*3+2]];if(rag&&u&&Math.abs(u[2])>2.5){pv[0]-=Math.sin(u[1])*u[0];pv[2]-=Math.cos(u[1])*u[0]}
-    skinPt(pv,[s[0]/255,s[1]/255,s[2]/255,s[3]/255],[s[4],s[5],s[6],s[7]],o3,null,null,1);
+    const pv=[P[v*3],P[v*3+1],P[v*3+2]],cl=r._cloth&&u&&Math.abs(u[2])>2.5&&r._cloth.mix>.5;
+    /* a fallen body's poncho is simulated cloth (16y-cloth.js): placed from the grid as the shader does */
+    if(cl)clothVert(r._cloth,u,k,o3);else skinPt(pv,[s[0]/255,s[1]/255,s[2]/255,s[3]/255],[s[4],s[5],s[6],s[7]],o3,null,null,1);
     /* the poncho pushed out by the arms (as the shader) */
-    if(caps&&u&&Math.abs(u[2])>2.5)for(let q=0;q<6;q++){const A_=caps[0].subarray(q*4,q*4+4),B_=caps[1].subarray(q*4,q*4+3),ab=[B_[0]-A_[0],B_[1]-A_[1],B_[2]-A_[2]];
+    if(caps&&!cl&&u&&Math.abs(u[2])>2.5)for(let q=0;q<6;q++){const A_=caps[0].subarray(q*4,q*4+4),B_=caps[1].subarray(q*4,q*4+3),ab=[B_[0]-A_[0],B_[1]-A_[1],B_[2]-A_[2]];
       const t=Math.max(0,Math.min(1,((o3[0]-A_[0])*ab[0]+(o3[1]-A_[1])*ab[1]+(o3[2]-A_[2])*ab[2])/Math.max(1e-6,ab[0]**2+ab[1]**2+ab[2]**2)));
       const d=[o3[0]-A_[0]-ab[0]*t,o3[1]-A_[1]-ab[1]*t,o3[2]-A_[2]-ab[2]*t],l=Math.hypot(...d),R=A_[3]+(u[2]>0?.013:.008)*k,sk=.03*k,h=Math.max(sk-Math.abs(l-R),0)/sk,nl=Math.max(l,R)+h*h*sk*.25;
       if(nl>l+1e-5&&l>1e-5)for(let c=0;c<3;c++)o3[c]+=d[c]/l*(nl-l)}
@@ -75,7 +76,8 @@ const items = [['scarf', 'sf:1'], ['scarfup', 'sf:2'], ['scarfup+scarf', 'sf:2',
   /* the default look: beanie, bandana and scarf at once (each measured) */
   ['ap0:scarf', 'hat:1,f:1,sf:1', 'scarf'], ['ap0:bandana', 'hat:1,f:1,sf:1', 'bandana'], ['ap0:hat1', 'hat:1,f:1,sf:1', 'hat1']];
 /* frames: [name, script run before measuring] (L(n): n frames of the game's logic) */
-const L = n => `for(let i=0;i<${n};i++){T0+=1/30;logic(1/30)}`;
+/* (the poncho's cloth is stepped as drawing would, once a frame) */
+const L = n => `for(let i=0;i<${n};i++){T0+=1/30;logic(1/30);frameNo++;if(ponchoOn(__P.ap)){const B=bodyOf(__P.ap,1),W=wearOf(B,__P.ap,'poncho',1);dqOf(__P.rig.B);ponchoCloth(__P,__P.ap,W)}}`;
 const frames = [
   /* (each item starts from the same place and a settled pose: nothing carried over from the last one) */
   ['stand', `Rig.prototype.mouth=window.__mouth||(window.__mouth=Rig.prototype.mouth);const e=__P;if(!window.__p0)window.__p0=[...e.pos];e.pos=[...window.__p0];e.vel=[0,0,0];e.run=0;e.state='ok';e.tree=null;if(e.rig){e.rig.rag=null;e.rig.first=1}${L(60)}`],

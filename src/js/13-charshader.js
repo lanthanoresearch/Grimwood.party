@@ -14,9 +14,10 @@ layout(location=7)in vec4 cW;layout(location=8)in uvec4 cI;
 layout(location=9)in vec4 cA;layout(location=10)in vec4 cB;layout(location=11)in vec4 cC;layout(location=12)in vec4 cD;layout(location=13)in vec3 cK;
 uniform mat4 uVP;uniform vec4 uQ[${BN * 2}];uniform float uK;
 uniform int uKind;
-uniform float uBlink,uBlinkU,uSh,uTime,uTorn,uRag,uGround;
-uniform vec4 uSway,uBreath,uShL,uLand,uCapA[6],uCapB[6];
+uniform float uBlink,uBlinkU,uSh,uTime,uTorn,uRag;
+uniform vec4 uSway,uBreath,uShL,uLand,uCapA[6],uCapB[6],uClothG;uniform float uCloth;uniform highp sampler2D uClothT;
 out vec3 vP,vN,vR,vNr;out vec4 vQ,vM,vG,vX,vA,vC,vL,vU;out vec2 vE;
+const float PI_=3.14159265;
 vec3 qrot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){
  vec3 p=cP,n=cN.xyz;
@@ -32,9 +33,6 @@ void main(){
  if(uKind==0&&abs(cM.x*255.-2.)<.5){float ax=abs(p.x);p.x*=1.-.14*smoothstep(.008,.026,ax);p.z-=.006*smoothstep(.01,.028,ax);}
  /* the upper teeth sit just behind the lip line, where they show as soon as the mouth opens */
  if(uKind==0&&abs(cM.x*255.-2.)<.5&&p.y>uLand.y-.031){float op=clamp(2.*acos(min(1.,abs(dot(uQ[34],uQ[8]))))/.38,0.,1.);p.y-=.003+.009*op;p.z+=.002+.009*op;}
- /* a limp body's poncho lets go of the arms and settles onto the trunk (cU.x: how far it stood off it, cU.y: its
-    angle round the body; 16w-wear.js buildPoncho), both layers alike so the cloth never tears */
- if(uKind==1&&uRag>.5&&abs(cU.z)>2.5)p.xz-=vec2(sin(cU.y),cos(cU.y))*cU.x;
  vec4 L=vec4(0);float hd=0.;vec4 qr=vec4(0),qd=vec4(0);
  uint b0=cI.x;if(uTorn>.5){if(cP.y<${HUMSPLIT.toFixed(3)}){if(b0==1u||b0==2u)b0=0u;}else if(b0==0u)b0=1u;}
  /* a limp body: worn things (no cloth simulation of their own) follow the torso, not the flailing limbs */
@@ -51,20 +49,24 @@ void main(){
  float ql=length(qr);qr/=ql;qd/=ql;
  vec3 P=uK*(qrot(qr,p)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
  vN=qrot(qr,n);
- /* a limp body's poncho lies on the ground under it rather than going into it (uGround: just under the body) */
  /* the poncho is pushed out by the limbs under it (capsules round the upper arms, forearms and thighs, ponchoCaps in
     16w-wear.js): a forearm brought forward lifts the cloth over it instead of coming through. A smooth max, so
     the cloth bends round the arm without a crease; the lining stays just inside the outer face */
- if(uKind==1&&abs(cU.z)>2.5)for(int k=0;k<6;k++){vec3 a=uCapA[k].xyz,ab=uCapB[k].xyz-a;float t=clamp(dot(P-a,ab)/max(dot(ab,ab),1e-6),0.,1.);
+ if(uKind==1&&abs(cU.z)>2.5&&uCloth<1.)for(int k=0;k<6;k++){vec3 a=uCapA[k].xyz,ab=uCapB[k].xyz-a;float t=clamp(dot(P-a,ab)/max(dot(ab,ab),1e-6),0.,1.);
   vec3 d=P-a-ab*t;float l=length(d),R=uCapA[k].w+(cU.z>0.?.013:.008)*uK,sk=.03*uK,h=max(sk-abs(l-R),0.)/sk,nl=max(l,R)+h*h*sk*.25;
   if(nl>l+1e-5)P+=(l>1e-5?d/l:normalize(vN))*(nl-l);}
- if(uKind==1&&uRag>.5&&abs(cU.z)>2.5){
-  /* below the hips the skirt is not stiff: it swings down from the hip line toward the ground however the
-     hips lie (a turn of the whole flap, the same for both layers, so it bends rather than tears) */
-  float h=max(0.,${HJ.pel[1].toFixed(3)}-cP.y);vec3 dw=qrot(uQ[0],vec3(0.,-1.,0.));
-  P+=(normalize(dw+vec3(0.,-1.3,0.))-dw)*h*uK*smoothstep(0.,.08,h);
-  P.y=max(P.y,uGround+(.006+.005*cU.z/3.)*uK);}
- if(uKind==3||cU.w>0.){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
+ /* a fallen body's poncho is real cloth (16y-cloth.js): a coarse simulated grid in uClothT (positions, then normals),
+    each vertex placed bilinearly by its cloth coordinates (cU.x row, cU.y angle) plus its own fold detail (cU.w) */
+ if(uKind==1&&abs(cU.z)>2.5&&uCloth>0.){int NU=int(uClothG.x),NV=int(uClothG.y);
+  float u=(cU.y+PI_)/(2.*PI_)*uClothG.x,v=clamp(cU.x,0.,1.)*(uClothG.y-1.);int i0=int(floor(u)),j0=min(int(floor(v)),NV-2);float fu=u-floor(u),fv=v-float(j0);
+  int ia=(i0%NU+NU)%NU,ib=(ia+1)%NU;
+  vec3 cp=mix(mix(texelFetch(uClothT,ivec2(ia,j0),0).xyz,texelFetch(uClothT,ivec2(ib,j0),0).xyz,fu),mix(texelFetch(uClothT,ivec2(ia,j0+1),0).xyz,texelFetch(uClothT,ivec2(ib,j0+1),0).xyz,fu),fv);
+  vec3 cn=normalize(mix(mix(texelFetch(uClothT,ivec2(ia,j0+NV),0).xyz,texelFetch(uClothT,ivec2(ib,j0+NV),0).xyz,fu),mix(texelFetch(uClothT,ivec2(ia,j0+1+NV),0).xyz,texelFetch(uClothT,ivec2(ib,j0+1+NV),0).xyz,fu),fv)+1e-5);
+  cp+=cn*(cU.w*uK-(cU.z<0.?.005*uK:0.));
+  /* (the normal keeps the mesh's own sense, whichever way its layer was wound: outward or in, as at rest) */
+  float sd=dot(n.xz,vec2(sin(cU.y),cos(cU.y)))<0.?-1.:1.;
+  P=mix(P,cp,uCloth);vN=normalize(mix(vN,cn*sd,uCloth));}
+ if(uKind==3||cU.w>0.&&abs(cU.z)<2.5){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
   /* worn cloth never swings into the body: cU.z gives the side (+1 the outer face) */
   if(uKind==1&&abs(cU.z)>.5){vec3 no=vN*(cU.z<0.?-1.:1.);sw-=no*min(0.,dot(sw,no));}P+=sw;
   P+=vec3(sin(uTime*1.9+cP.y*31.+cP.x*17.),0.,cos(uTime*1.6+cP.z*23.))*uSway.w*.006*s*s;}
@@ -94,7 +96,7 @@ float sat(float x){return clamp(x,0.,1.);}
 /* eyebrow coverage (0..1) at a rest-space point: an arch over the eye from just off the nose to past the
    eye's outer corner, tallest at the inner end; fBr (the baked brow field) keeps it on the brow ridge */
 float browShape(vec3 p,float fBr,float eyeY,float eyeX){float x=abs(p.x),t=sat((x-.011)/(eyeX+.04-.011));
- float yc=eyeY+.019+.0055*sin(PI*min(1.,t*1.25))-.004*smoothstep(.75,1.,t),th=mix(.0052,.0014,smoothstep(.05,.95,t))*(1.4-.4*uFem);
+ float yc=eyeY+.019+.0055*sin(PI*min(1.,t*1.25))-.004*smoothstep(.75,1.,t),th=mix(.0047,.0012,smoothstep(.05,.95,t))*(1.35-.35*uFem);
  float inner=smoothstep(-.06,.05,t),outer=smoothstep(1.,.92,t);
  return smoothstep(th,th*.55,abs(p.y-yc))*inner*outer*smoothstep(-.008,-.003,fBr);}
 /* the monster's mange: 0 furred .. 1 bare raw hide. Patches over the body, a bare strip down the
@@ -151,10 +153,12 @@ vec2 knit(vec2 uv,bool yarn,vec3 n,out vec3 dn){
 vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,.5+.5*Nn.y)*ao*.9;
  vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS;Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn):0.;
  for(int i=0;i<1;i++){vec3 L=Ls[i];float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
-  float d=mix(.62,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float c=-tl*tv+sl*sv;
-  float s1=pow(max(0.,c),60.)*.06,s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),14.)*.15;
-  float tt=pow(max(0.,-dot(V,L)),6.)*.6;
-  o+=Cs[i]*Ss[i]*(A*d*.9+vec3(s1)+A*s2*2.5+A*tt)*ao;}
+  /* the light falls off round the head of hair to almost nothing at the side away from it, so where the head's own
+     shadow begins there is no line (it cut each head into a lit half and a dark half); highlights only on the lit side */
+  float nl=dot(Nn,L),d=mix(.62,1.,sl)*smoothstep(-.3,.85,nl),lit_=smoothstep(-.05,.3,nl);float c=-tl*tv+sl*sv;
+  float s1=pow(max(0.,c),60.)*.035*lit_,s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),14.)*.12*lit_;
+  float tt=pow(max(0.,-dot(V,L)),6.)*.6;float sh=mix(1.,Ss[i],smoothstep(-.15,.35,nl));
+  o+=Cs[i]*sh*(A*d*.9+mix(vec3(s1),A*s1*8.,.4)+A*s2*2.2+A*tt)*ao;}
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=1./(d2+1.5)*pow(1.-d2/(r*r),2.);
   if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
   float s=i==uTL?shTor(P,Nn,uLP[i].xyz):1.;float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
@@ -176,6 +180,8 @@ void main(){
   vec2 uv=vec2((floor(vU.z*3.+.5)+clamp(vU.x,.01,.99))*.25,vU.y);vec4 t=texture(uHairT,uv);
   vec2 dx=dFdx(uv*512.),dy=dFdy(uv*512.);float lod=.5*log2(max(dot(dx,dx),dot(dy,dy))+1e-6);
   hairA=t.a*(1.+max(0.,lod)*.35);
+  /* roots fade in strand by strand over the painted scalp, so the hairline and partings have no square card ends */
+  if(M!=21)hairA*=smoothstep(0.,.03+.2*fract(t.g*7.13+vA.w*5.3),vU.y);/* (each strand its own length of fade: one length per card cut a straight ledge across it) */
 #ifdef A2C
   if(hairA<.12)discard;
 #else
@@ -221,14 +227,17 @@ void main(){
   float px=length(fwidth(vR)),cell=max(brw?.00042:stub?.0005:bea?.00048:.0007,px*1.25),el=brw?3.5:stub?1.6:cS>=c?2.5:7.;/* (beard hairs: fine and long along their growth, not grains) */
   vec3 a=p/cell;float al=dot(a,g);a+=g*(al/el-al);
   float n=v3(a)*.62+v3(a*2.3+5.)*.38,ln=v3(a*.31+11.);
-  float h=uSh,thr=mix(stub?.42:bea?.22:.3,bea?.56:.6,h)+(1.-c)*.45;
-  if(n<thr||h>.4+.6*ln)discard;
-  vec3 hc=brw?uPal[11]:uPal[6];vec3 A=hc*(bea?.72+.3*n:.5+.7*n)*mix(bea?.74:.45,1.05,h)*(.85+.3*v3(a*.13+3.));
+  /* a beard grows in locks: neighbouring hairs share a length and a sheen, so it reads as soft clumps of hair
+     falling the same way, not as grains of gravel */
+  float cl=bea&&!stub?v3(a*.09+7.):.5;
+  float h=uSh,thr=mix(stub?.42:bea?.2:.3,bea?.5:.6,h)+(1.-c)*.45;
+  if(n<thr||h>.4+.6*mix(ln,cl,bea?.65:0.))discard;
+  vec3 hc=brw?uPal[11]:uPal[6];vec3 A=hc*(bea?(.8+.2*n)*(.72+.56*cl):.5+.7*n)*mix(bea?.84:.45,1.05,h)*(.9+.2*v3(a*.13+3.));
   A=mix(A,vec3(.33,.32,.31)*(.6+.6*n),step(1.-smoothstep(.35,1.,uAge)*.85,fract(ln*31.)));
   vec3 Nn=normalize(vN);vec3 T=normalize(qrot(vQ,g));T=normalize(T-Nn*dot(T,Nn)*.6);
   /* under a head of hair cards the scalp's short hair is in their shade (a parting or whorl never shows pale) */
   float sc=!brw&&!bea&&uSty2.w>1.5?.6:1.;
-  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.7:.4,1.,h)*sc,1.),1.);
+  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.85:.4,1.,h)*sc,1.),1.);
 #if defined(MASK)
   o=vec4(1);
 #endif
@@ -256,17 +265,18 @@ void main(){
    vec3 d=normalize(p-ec);float an=acos(clamp(dot(d,ax),-1.,1.));vec3 t=normalize(cross(ax,vec3(0,1,0))),bb=cross(t,ax);float az=atan(dot(d,bb),dot(d,t));
    float IR=.5,PR=.12+.05*uLook.z;
    /* (far off the eye is a pixel or two: the iris is filtered over the pixel and widened a little, the white dimmed, so a face keeps its dark eyes instead of blank white ones) */
-   float fw=min(fwidth(an),1.5),far_=smoothstep(.12,.45,fw);IR+=.12*far_;
+   float fw=min(fwidth(an),1.5),far_=max(smoothstep(.12,.45,fw),smoothstep(.0007,.0022,length(fwidth(vP))));IR+=.12*far_;/* (by the pixel's size on the face too: a few metres off, the eye is a handful of pixels) */
    vec3 scl=vec3(.6,.56,.52)*(1.-.45*smoothstep(.7,1.6,an));scl=mix(scl,vec3(.55,.3,.27),smoothstep(1.1,1.7,an)*smoothstep(.5,.95,abs(cos(az)))*.5);float vein=smoothstep(.62,.8,v3(vec3(az*7.,an*16.,1.))*.6+v3(vec3(az*19.,an*40.,4.))*.4)*smoothstep(1.,1.8,an);scl=mix(scl,vec3(.55,.16,.13),vein*.45);
    float fib=v3(vec3(az*40.,an*3.,3.))*.5+v3(vec3(az*95.,an*9.,7.))*.35+v3(vec3(az*14.,an*30.,9.))*.15;
-   vec3 iri=uIris*(.45+1.1*fib);float coll=smoothstep(.06,.0,abs(an-(PR+.12)));iri=mix(iri,uIris*1.9+vec3(.05,.035,.0),coll*.5+smoothstep(PR+.16,PR,an)*.35);
+   vec3 iri=uIris*(.55+.8*fib);float coll=smoothstep(.06,.0,abs(an-(PR+.12)));iri=mix(iri,uIris*1.5+vec3(.05,.035,.0),coll*.4+smoothstep(PR+.16,PR,an)*.25);
+   /* (a warm, darker ring round the pupil, as real grey and blue eyes have: they read as eyes, not polished steel) */iri=mix(iri,vec3(.075,.05,.025)*(.7+.6*fib),smoothstep(PR+.13,PR+.03,an)*.4);
    iri*=1.-.75*smoothstep(IR-.1,IR,an);/* the dark limbal ring */
    scl*=1.-.35*far_;A=mix(scl,iri,smoothstep(IR+.03+fw*.5,IR-.02-fw*.5,an));A=mix(A,vec3(.003),smoothstep(PR+.02+fw*.5,PR-.01-fw*.5,an));
    R=.35;sp=.25;ao=mix(.4,1.,vE.x)*(fc==2?.5:1.);
    /* cornea: a clear dome over the iris; a sharp wet highlight and a reflection of the sky */
    vec3 cn=normalize(Ng+qrot(vQ,ax)*smoothstep(IR+.1,0.,an)*.5);vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(cn,V),0.),5.);
    vec3 Rf=reflect(-V,cn);em+=mix(uAmD,uAmU*2.2,smoothstep(-.2,.6,Rf.y))*fr*.9*ao*(1.-.6*far_);
-   xs+=lit(vP,cn,gN,vec3(0),.025,ao,0.,.9)*1.;}
+   xs+=lit(vP,cn,gN,vec3(0),.025,ao,0.,.6)*(1.-.85*far_);}/* (far off, a highlight filling the whole eye read as a blank white eye) */
   else if(M==2){/* teeth: ivory enamel, a little translucent at the biting edge, dark gaps between the teeth, pink gums at the
    roots, darker toward the back of the mouth */
    float ml=uLand.y-.0321,up=step(ml,p.y),ax=abs(p.x);float root=up>.5?p.y-(ml+.0115):(ml-.0115)-p.y;
@@ -323,13 +333,16 @@ void main(){
      dn+=(vec3(0.,l1*fh,0.)*.5+vec3(cf*.12,0.,0.)+vec3(nl*.6,bag*.4,0.))*uAge*1.8;A*=1.-(nl*.28+bag*.18+fh*.04)*uAge;
      A=mix(A,A*vec3(.85,.76,.66),smoothstep(.76,.82,v3(p*260.))*smoothstep(.5,1.,uAge)*.5);A=mix(A,A*vec3(.97,.93,.86),uAge*.4);}
     if(hs<2&&fS>0.){/* shaved or buzzed: stubble and hair roots on the scalp */float st=smoothstep(.55,.8,v3(p*1100.))*smoothstep(-.003,.01,fS);A=mix(A,uPal[6]*.55,st*(hs==1?.9:.5));if(hs==1){vec3 dummy=vec3(0);float hb=fab(4.,.012,p,nr,dummy,0.).y;A=mix(A,uPal[6]*(.5+.4*hb),smoothstep(-.002,.008,fS)*.75);R=.62;}}
-    else if(hs>=2&&fS>0.){/* under hair cards: the scalp shows hair colour so no skin peeks through */float r_=smoothstep(-.004,.006,fS);float st=v3(vec3(p.x*900.,p.y*300.,p.z*900.));A=mix(A,uPal[6]*(.34+.22*st),r_);ao*=1.-.4*r_;R=mix(R,.9,r_);}/* (dark and matt: the scalp lies in the shade of the hair, so a parting or crown never shows as a pale patch) */
+    else if(hs>=2&&fS>0.){/* under hair cards: the scalp is painted as the hair lying on it (fine strands combed back and down,
+     in the hair's own colour, a little in its shade), so a gap between cards reads as more hair, never as a dark hole */
+     float r_=smoothstep(-.004,.006,fS);vec3 sq=vec3(p.x*1500.,p.y*260.+p.z*160.,p.z*700.);float st=v3(sq)*.65+v3(sq*2.1+3.)*.35;
+     A=mix(A,uPal[6]*(.6+.42*st),r_);ao*=1.-.1*r_;R=mix(R,.85,r_);if(r_>.5)skin=false;}/* (lit as hair, not as skin: the skin's scattering tint turned brown hair lavender at a parting) */
     bool stb=uSty3.x>3.5&&uSty3.x<4.5;
     if(uSty3.x>1.5&&!stb&&fBe>-.002&&lips<.5){/* under a beard: its dense base, streaked along the growth, so the strands never show bare skin */float r_=smoothstep(-.002,.008,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);if(uSty3.x>4.5)r_*=smoothstep(.034,.026,abs(p.x));float st=v3(vec3(p.x*1500.,p.y*300.,p.z*1500.))*.6+v3(vec3(p.x*600.,p.y*120.,p.z*600.))*.4;A=mix(A,uPal[6]*(.46+.3*st),r_*.95);ao*=1.-.25*r_;R=mix(R,.7,r_);}
-    else if(stb&&fBe>-.004&&lips<.5){/* stubble: a shadow of cut hairs in the skin */float r_=smoothstep(-.004,.006,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);float d_=smoothstep(.45,.7,v3(p*2400.));vec3 hn=uPal[6]/max(.05,max(uPal[6].r,max(uPal[6].g,uPal[6].b)));A*=mix(vec3(1.),vec3(.74,.72,.74)*mix(vec3(1.),hn,.3),r_);A=mix(A,A*.5,r_*d_*.8);R=mix(R,.7,r_*.6);}/* (a grey shadow of cut hairs in the skin, darker than any hair colour: blond stubble still shows) */
+    else if(stb&&fBe>-.004&&lips<.5){/* stubble: a shadow of cut hairs in the skin */float eg=fBe+(v3(p*110.)-.5)*.012;float r_=smoothstep(-.012,.012,eg)*smoothstep(uLand.y-.125,uLand.y-.085,p.y);float d_=smoothstep(.5,.72,v3(p*2600.))*smoothstep(.2,.8,r_);vec3 hn=uPal[6]/max(.05,max(uPal[6].r,max(uPal[6].g,uPal[6].b)));A*=mix(vec3(1.),vec3(.78,.76,.78)*mix(vec3(1.),hn,.3),r_);A=mix(A,A*.62,r_*d_*.5);R=mix(R,.7,r_*.6);}/* (the shadow thins out unevenly up the cheeks: no ruled edge) *//* (a grey shadow of cut hairs in the skin, darker than any hair colour: blond stubble still shows) */
     else if(uFem<.5&&fBe>-.004&&lips<.5){/* the beard shadow of a shaven face */float st=smoothstep(-.004,.006,fBe)*(.55+.45*smoothstep(.45,.7,v3(p*1300.)));A=mix(A,A*mix(vec3(.7,.66,.63),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.4);}
     float bsh=browShape(p,fBr,uLand.z,abs(uEyeL.x));if(bsh>.01){/* eyebrows: fine hairs angled out from the nose */float bx=abs(p.x);vec3 q2=vec3(bx*1400.+p.y*900.,p.y*1800.-bx*500.,p.z*1200.);float hs_=v3(q2)*.6+v3(q2*2.3)*.4;
-     float cv=bsh*(.35+.65*smoothstep(.4,.62,hs_));A=mix(A,uPal[11]*.6+.003,cv*.8);dn+=vec3(0.,cv*.25,0.);R=mix(R,.55,cv);}
+     float cv=bsh*(.25+.75*smoothstep(.42,.66,hs_));A=mix(A,uPal[11]*.72+.003,cv*.7);dn+=vec3(0.,cv*.25,0.);R=mix(R,.55,cv);}
     /* (skin is never plastic: a low, broad sheen, a little oilier on the T-zone, broken up by the pores) */
     R=mix(.52,.44,face*smoothstep(.4,.75,fb(p*30.)))-lips*.04;sp=(.06-lips*.025+nail*.18+face*.03*smoothstep(uLand.y-.01,uLand.y+.06,p.y))*(.35+.65*smoothstep(.2,.7,fs.x))*(.75+.5*fb(p*140.));tr=.5;
     R=mix(R,.3,mouth*(1.-mdp));sp=mix(sp,.3*(1.-mdp),mouth);
@@ -549,7 +562,7 @@ void main(){
 #else
    +A*vec3(.4,.28,.23)*(uAmU*ao*2.);
 #endif
- }else c=lit(vP,N,gN,A,R,ao,tr,sp);
+ }else c=lit(vP,N,gN,A,R,ao,uKind==1?tr*.15:tr,sp);/* (worn things lie over a head or a body: light from the far side never comes through them. A torch held in front lit the back of a balaclava through its own eye slot: a ghost face) */
  o=vec4(c+xs+em,1.);
 #endif
 }`;
