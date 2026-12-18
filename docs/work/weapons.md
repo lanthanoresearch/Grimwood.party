@@ -36,3 +36,15 @@ flat side."
   join-anytime.md) and, when on, does believable damage and reactions like any hit. Test: shotgun, axe, pitchfork, thrown
   rock and torch at point blank against a teammate on flat ground, slopes, in water, while climbing, while down; assert the
   body stays within plausible bounds and settles.
+
+## Added later by the owner: starting kit is only a start
+"make sure like your starting attributes, like what weapon you're holding, make sure that is only how you start. If you start with
+something that slows you down and then you instantly drop it, you now have the speed boost of somebody with nothing. Like, that's
+just showing you what each thing does and how to start."
+- Stats from carried things are live: heroStatsOf(e) (39-stats.js) already recomputes from what the person holds right now
+  (tool, light, nvg, helm via kitOfEnt; empty hands count as 'none'). Verify end to end that every movement/stamina/noise/etc.
+  consumer reads the live value (no stat copied at spawn), that picking up, dropping, giving and throwing items change stats on
+  the next frame on host and clients, and that worn outfits (ghillie, thermal gear) count only while worn. Add a test: start
+  with the heaviest item, measure run speed, drop it, measure again (must equal a fresh empty-handed character's speed).
+- In the customize screen, label the kit section "Starting kit" with a one-line note: "What you start the night holding. Your
+  stats change with whatever you carry."

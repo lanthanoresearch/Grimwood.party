@@ -171,3 +171,13 @@ sure that it works."
   connects and does real damage, a kill completes, two hunters can be taken in quick succession; latency-tolerant in multiplayer
   (host-side hit checks with lag compensation for the client monster). This must already be solved by stream monster-play
   (monster-play.md item 3); re-test it here after merge and fix whatever remains.
+
+## Added later by the owner: first launch — random or build from scratch
+"for new players, the game should say, like, do you want a random character or do you want to build one from scratch? And if it's
+build one from scratch, then you get to pick every attribute. It starts with none assigned to anything."
+- On a new player's first launch (no saved character on this account), after the brightness/warning step, a clean choice screen
+  (phone and desktop layouts; every input): "Random character" (a good-looking random appearance and a sensible random feat
+  spread, then straight to the main menu with a hint that Customize is always there) or "Build from scratch" (opens Customize
+  with a neutral base body and every feat point UNASSIGNED: 0 in every attribute and the full pool to spend; the stats panel
+  shows each attribute at its base; Play is allowed with unspent points but gently reminds you). Returning players never see it;
+  a "Start over" entry in Customize's More menu offers the same two choices (with confirmation).
