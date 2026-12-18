@@ -55,23 +55,43 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   (aimArc) bounce off the real leaning trunk. Test: scripts/test-shot-trunks.mjs.
 - Aim dot (87-aim-dot.js): a 6 px light dot with a dark outline, ember when the action would hit someone. Guns: where the
   shot stops; shotgun: a faint ring for the .95 m spread. Throws: aim and release (hold Aim, the dot follows the arc to
-  the landing point from the same physics the item flies with, let go to throw); the touch Throw button aims the same
-  way, but never raises a loaded gun (it throws it). Melee, claws and clubs: the person the blow locks on to, or the end
-  of the reach. Both How to play lists name Aim. Test: scripts/test-aim-dot.mjs.
+  the landing point, let go to throw); the touch Throw button aims the same way, but never raises a loaded gun (it
+  throws it). The arc (aimArc) is the item's own flight replayed: the same two-ended rod at 1/120 s steps, drag,
+  gravity, the same spin about the grip axis, the same per-end bounce off the real trunk and off structures. A glancing
+  trunk hit flies on (as the item does); the dot stops at a trunk only when the bounce kills the forward speed. Melee,
+  claws and clubs: the person the blow locks on to, or the end of the reach. On a trunk there is no dot (nothing can be
+  struck from there). Both How to play lists name Aim. Tests: scripts/test-aim-dot.mjs, scripts/probe-throw-arc.mjs
+  (random spots in the forest, the dot against where the item first comes down or is stopped).
+- Seeing past the creature in third person (87-aim-dot seeThrough/seeU, 13-charshader uSee, 12-human drawMonster): up
+  to three holes are dithered through its fur where its body hides what you go for: the hunter it locks on to (1.15 m),
+  other hunters within 45 m (1 m), and the dot itself when nothing is locked (.4 m). A hole opens only when the line from
+  the camera to that point passes within its body (pelvis-chest-head capsule) and fades in and out (about .1 s). The
+  over-the-shoulder camera sits 2.1 m to the side (was 1.75), and the creature's aim converges on whatever is under the
+  middle of the screen (monAimAt), so the dot stays on the hunter through the lunge. Test: scripts/shots-monster-view.mjs
+  (claw swing frames, heat views, climb; prints the dot against the hunter's chest on screen).
 - Creature accuracy (46-monster-play.js, MA): lock-on within 5.2 m and 52 degrees of where it looks (anyone within 1.2 m
-  always counts); aim magnetism toward the chest, full inside 15 degrees, none past 30. The lunge (up to 10 m/s in the
-  .36 s wind-up) sets off where the target stood, turns after it at 1.3 rad/s and is set after .2 s; when the blow falls
-  the claws reach 2.3 m centre to centre within 26 degrees of where it faces (a rake, 11-20 damage, out to +.6 m and 35
-  degrees). That is the hunters' dodge: break sideways at once, or sprint away from 4.5 m or more. Clubs reach 3 m. Leap
-  homing 1.4 rad/s toward someone within 35 degrees and 10 m; mid-air grab reach 2.6 m. Kills play at 2.2x for a victim
-  caught unaware, down or under half health, 1.4x otherwise. Tests: scripts/test-monster-accuracy.mjs (standing
-  hunters, two in a row, item rules), scripts/test-monster-fair.mjs (aim error, and hunters who sprint away or sideways,
-  reacting at once or 0.2 s late).
+  always counts); aim magnetism toward the chest, full inside 15 degrees, none past 30. A swing at a locked hunter is a
+  charge and a lunge: the blow falls .36 s after the swing starts from 2.4 m or closer, .14 s later per metre further
+  (.75 s at most); from further off the claws wait and come round in the last .36 s. The heading points at where the
+  hunter will be when the blow falls (their velocity times the time left, at most 3 m), may turn .5 rad/s for .15 s, then
+  is committed; the lunge (up to 10 m/s) runs along it until that point is 1.1 m ahead. When the blow falls the claws
+  take them within 2.3 m centre to centre and 20 degrees of where it faces; out to +.6 m and 45 degrees the tips rake
+  (11-20 damage). A player's well aimed blow (aim ray within .42 m of the body) at the hunter it locked on to always
+  takes them: no random arm wound or maim (40-sim strike; the AI creature keeps its difficulty dice). Clubs reach 3 m.
+  Leap homing 1.4 rad/s toward someone within 35 degrees and 10 m; mid-air grab reach 2.6 m. Kills play at 2.2x for a
+  victim caught unaware, down or under half health, 1.4x otherwise. The swing's play speed (anim.sp) travels with the
+  animation, so clients see the same charge. Tests: scripts/test-monster-accuracy.mjs (standing hunters, two in a row,
+  item rules), scripts/test-monster-fair.mjs (the table below).
 - Heat vision (35-heat.js): a heat buffer drawn per object (people by body region and clothing, heatOf(e) when the people
   stream provides it, other creatures, fire, lamps, torches, flashlight bulbs, fresh blood and warm spots, cooling over
   time), occluded by the scene's depth, then mapped to an iron palette with bloom and a little grain. Your own body is
-  never in it (in third person it covered the people you look for); the cold world sits near black; far fires and
-  people keep a glow a few pixels wide however far they are. Test: scripts/shots-heat.mjs.
+  never in it (in third person it covered the people you look for); the cold world sits near black. Past 16 m a person
+  fades into a person-shaped glyph that keeps a few pixels however far they are: an upright body glow (stretched 2.3x
+  tall, on phones .45 for the low path) and a head glow, instead of a round blob. The depth test lets a heat source show
+  through .22 m plus 1.2% of its distance of whatever is in front (a few grass blades do not hide someone far off;
+  trunks and hills still do). Tests: scripts/shots-heat.mjs (the far view picks, from 24 angles at 38/44 m, the spot
+  with the clearest lines to the fire and the people), scripts/test-heat-range.mjs (reads the heat buffer back: a
+  figure, a blob or nothing for hunters at 8-40 m, first and third person).
 - Items (40-sim, 46-monster-play): the creature uses nothing as a tool. A torch it picks up goes out; it cannot light one,
   fire a gun, use a flashlight, goggles, helmet or tourniquet as such. Use clubs with whatever it holds (BASHD damage per
   item, sticks and torches break after 3 blows), Aim throws it. The host runs the creature's input through the same rules.
@@ -80,10 +100,32 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
 - Measured (headless, logic only, fix round 1): shots aimed at the centre of 330-345 trunks from 8-60 m at 4 angles
   stop at the bark every time (0 through, thin trunks included; the old sampled check missed 60% at 40 m); rocks thrown
   at the 10 most leaning trunks bounce off the real trunk, the dot's arc stops there too. Aim dot vs real landing within
-  0.45 m for hunter rocks and creature rocks and boulders; dot vs shotgun direction 0.00 deg. Creature swings at standing
-  hunters 2.4-5 m away with up to 10 deg aim error: 40/40 connect, 31 grabs; 15 deg still grabs, 20 deg rakes or misses,
-  30 deg misses. Hunters who sprint sideways the moment the swing starts escape a grab from 2.5-4.5 m (rakes at most);
-  sprinting away escapes from 3.5 m (a rake) and 4.5 m (clear); reacting 0.2 s late they are caught up close. Two
-  hunters taken in a row in 5.2-6.8 s. Rocks go on 0.6-2 m after landing, boulders 0.8-4 m.
+  0.45 m for hunter rocks and creature rocks and boulders; dot vs shotgun direction 0.00 deg. (The creature swing numbers of round 1 are replaced by
+  round 2 below.) Rocks go on 0.6-2 m after landing, boulders 0.8-4 m.
+- Measured (headless, logic only, fix round 2): the dot's throw arc against the real throw at 40 random forest spots:
+  hunter rocks all within 0.16 m; creature rocks and boulders 39/40 within 0.54 m (one boulder grazing a trunk at the
+  edge of its radius bounced in flight and fell 4.5 m short of the dot). Creature swings, camera 5.8 m behind, 3.5 m up,
+  2.1 m right (scripts/test-monster-fair.mjs, 4 runs a cell, hunters sprint 5.3 m/s but take about .5 s to get going):
+
+  | hunter, from              | 2.5 m | 3.5 m | 4.5 m | 5.1 m |
+  |---------------------------|-------|-------|-------|-------|
+  | standing, aim error 0-20 deg | grab | grab | grab | grab |
+  | standing, aim error 30 deg   | miss | miss | miss | miss |
+  | sidestep as it swings        | grab | rake | rake | miss |
+  | sidestep 0.2 s late          | grab | grab | rake | rake |
+  | sprints straight away (0 or 0.2 s) | grab | grab | grab | grab |
+  | running across, cuts back at once  | grab | grab | rake | rake (1 miss) |
+  | running across, cuts back 0.2 s late | grab | grab | grab | rake/miss |
+  | running across, cuts back 0.25 s late | grab | grab | grab | grab (1 miss) |
+  | running across or away already | grab | grab | grab | - |
+
+  scripts/test-monster-accuracy.mjs: 40 swings at standing hunters 2.5-5 m away with up to 10 deg aim error, 40
+  grabs; two hunters taken in a row in 5.0 s.
+  scripts/test-heat-range.mjs (heat sight, a lane of hunters in the forest): at 1280x720 a person-shaped figure at
+  8-33 m in first and third person; at phone size (844x390) a figure out to 24 m, at 32 m a figure 3 px tall or a
+  1 px blob depending on the grass in the lane.
+  Aim dot, hunter: rocks come down within 0.22 m of the dot, the shotgun's dot 0.00 deg off the shot.
+  So the dodge is a sideways break as the charge starts (from 3.5 m), or within 0.2 s from 4.5 m; up close, running
+  straight or turning late you are caught. Faster hunter acceleration (motion stream) would widen the window.
 - Gameplay tests run Chromium with the GPU in process (scripts/lib-gp.mjs): on a loaded machine the separate GPU process
   was killed for memory.
