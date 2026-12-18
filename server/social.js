@@ -178,7 +178,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     const st = presence(a).st;
     return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play'};
   }
-  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap && a.ap.c ? {c: a.ap.c} : undefined, mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
+  const apOf = a => clip(a.ap, 4000) || undefined;          // the look, for portraits
+  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
 
   /* tell an account's friends when its presence changes; "is playing" pushes go to friends who are away */
@@ -234,10 +235,10 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const snapshot = a => {
     expire(a);
     const rout = [];
-    for (const b of Object.values(ACC.byId)) { const at = asked(b, a); if (at && Date.now() - at < REQ_TTL) rout.push({id: b.id, fc: b.fc, name: b.name || '', at}); }
+    for (const b of Object.values(ACC.byId)) { const at = asked(b, a); if (at && Date.now() - at < REQ_TTL) rout.push({id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), at}); }
     return {t: 'fr', from: 'server', op: 'list',
       fr: others(a).map(f => ({...entry(f, a), since: a.fr[f.id]})),
-      rin: Object.entries(a.rin).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', at}).filter(Boolean),
+      rin: Object.entries(a.rin).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', ap: apOf(ACC.byId[id]), at}).filter(Boolean),
       rout: rout.sort((x, y) => y.at - x.at).slice(0, 100),
       blk: Object.entries(a.blk).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', at}).filter(Boolean).slice(0, BLOCK_MAX)};
   };
@@ -308,12 +309,12 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
     if (op == 'save') {
-      const old = a.name;
+      const old = a.name, oldAp = JSON.stringify(a.ap || null);
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
       const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
       achAdd(a, m.ach);
       a.at = +m.at || Date.now(); save();
-      if (m.name != null && m.name !== old) {   // a new name: friends, and anyone with a request from us waiting, see it
+      if (m.name != null && m.name !== old || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it
         for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
         for (const b of Object.values(ACC.byId)) if (b.rin[a.id] && isOn(b)) tell(b, snapshot(b));
       }
@@ -383,7 +384,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       expire(b);
       if (Object.keys(b.rin).length >= REQ_IN_MAX) return reply({err: 'They have too many requests waiting. Try again later.'});
       b.rin[a.id] = Date.now(); save();
-      const r = {id: a.id, fc: a.fc, name: a.name || '', at: b.rin[a.id]};
+      const r = {id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), at: b.rin[a.id]};
       tell(b, {t: 'fr', from: 'server', op: 'req', r});
       if (!isLooking(b) && allow('reqp:' + a.id + '>' + b.id, 1, 24 * 3600e3)) pushTo(b, 'req', {id: a.id, n: a.name || 'Someone', fc: a.fc});
       tell(a, snapshot(a));
@@ -489,7 +490,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   /* how a stands with b: 'me', 'fr' (friends), 'out' (a asked b), 'in' (b asked a), 'blk' (a blocked b), '' */
   const relOf = (a, b) => a === b ? 'me' : a.fr[b.id] ? 'fr' : a.blk[b.id] ? 'blk' : a.rin[b.id] ? 'in' : asked(b, a) ? 'out' : '';
   /* one person in the directory: enough to draw their row (the look draws their portrait) */
-  const card = (b, a) => ({id: b.id, fc: b.fc, name: b.name || '', ap: clip(b.ap, 4000) || undefined, rel: relOf(a, b), pr: presFor(b, a) || undefined,
+  const card = (b, a) => ({id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
     n: b.st.n || 0, ach: Object.keys(b.ach).length || undefined});
   /* a profile: the look, the code, achievements, totals and the build. The optional fields only when turned on. */
   function profile(ws, a, m) {
@@ -498,7 +499,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     const b = typeof m.id == 'string' ? ACC.byId[m.id] : ACC.byId[byFc.get(norm(m.fc, 6))];
     if (!b || b !== a && b.blk[a.id]) return reply({err: 'That player is not around any more.', id: m.id, fc: m.fc});
     const pv = pvOf(b), own = b === a;
-    const p = {id: b.id, fc: b.fc, name: b.name || '', ap: clip(b.ap, 4000) || undefined, rel: relOf(a, b), pr: presFor(b, a) || undefined,
+    const p = {id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
       st: b.st, ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};
     if (own || pv.made) p.made = b.made;
     if (own || pv.first) p.first = b.st.f || undefined;
