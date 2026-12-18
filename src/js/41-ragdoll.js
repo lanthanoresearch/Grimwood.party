@@ -282,7 +282,11 @@ Rig.prototype.ragStep = function (e, dt, G) {
       S0[q] = l > vmax ? madd(o0, d, -vmax / l) : sub(o0, d);
       ANS[q] = add(t, S0[q]);
     }
-  } else r.anS = r.anT = null;
+  } else if (r.anS) {
+    /* let go: the body keeps only some of the speed the hands gave it (a shaken victim is dropped, not thrown) */
+    for (const q of RAGK) for (let i = 0; i < 3; i++) o[q][i] = p[q][i] - (p[q][i] - o[q][i]) * .35;
+    r.anS = r.anT = null;
+  }
   /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
   const gnd = {};
   for (const q of RAGK) gnd[q] = G(p[q][0], p[q][2], p[q][1] + .35);
@@ -328,9 +332,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
         P1[0] += x * f * wa; P1[1] += y * f * wa; P1[2] += z * f * wa; P2[0] -= x * f * wb; P2[1] -= y * f * wb; P2[2] -= z * f * wb;
       }
       if (it == 3) this.ragLimits(p);
-      if (ANS) { const gk = smooth(0, .45, r.t); for (const q in ANS) { const a = p[q], t = ANS[q]; /* mostly a change of place (the old position goes along): a hold that keeps pulling a body back
-         must not wind up hidden speed that throws it the moment it lets go */
-        for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * (.10 + .55 * gk); a[i] += d; o[q][i] += d * .8 } } }
+      /* a plain positional pull (the speed is what the body really did over the step): moving the old
+         position along with it, a hold the bones or the ground resist would pump speed in every pass */
+      if (ANS) { const gk = smooth(0, .45, r.t); for (const q in ANS) { const a = p[q], t = ANS[q]; for (let i = 0; i < 3; i++) a[i] += (t[i] - a[i]) * (.10 + .55 * gk) } }
     }
     /* ground: no sinking, a little bounce, friction */
     let mv = 0, hits = 0;
