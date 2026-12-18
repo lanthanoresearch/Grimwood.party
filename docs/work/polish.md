@@ -123,3 +123,22 @@ with whatever it's detected last."
 - Tests: Playwright runs that play through the whole flow (menu -> customize -> create -> night -> pause -> settings -> leave)
   with only keyboard events, only gamepad events (stub navigator.getGamepads), and only touch events, asserting every step is
   reachable; plus switching tests for Auto.
+
+## Added later by the owner: every screen size and shape
+"Make sure that it adjusts to different screens and different ratios and all that really well. Right now it seems to have issues
+from one computer screen to another and from different phone screens and ratios."
+- Every screen (menus, customize, lobby, setup, pause, settings, dialogs, spectate, results, achievements, the waiting line,
+  touch controls, the aim dot, captions, the update overlay) and the 3D view must look right on: desktop 1280x720, 1366x768,
+  1440x900 (16:10), 1920x1080, 2560x1440, 3440x1440 and 2560x1080 (21:9), 5120x1440 (32:9), 1024x768 (4:3), small windows
+  (800x600, 600x900 tall), and browser zoom 67-200%; phones in both orientations at 16:9, 18:9, 19.5:9, 20:9, 21:9 (e.g. 360x640,
+  360x780, 390x844, 412x915, 360x800, 384x854), foldables (e.g. 673x841 unfolded, 280x653 cover screen) and tablets (768x1024,
+  820x1180, 1024x1366); device pixel ratios 1, 1.25, 1.5, 2, 3; with notches/cutouts and safe areas; live resizing and rotation
+  without reloading.
+- 3D view: field of view handled per aspect (Hor+ with a clamped vertical FOV so ultrawide shows more to the sides and tall
+  phones do not get a zoomed-in sliver; menu/customize framing keeps the character and UI composed on every ratio),
+  render resolution from DPR with a cap (sharp on high-DPI, no blur), canvas sized with dvh/visualViewport (no gaps or
+  overflow when mobile browser bars show/hide), correct aspect on resize/rotate.
+- Layout: fluid scales (clamp/container queries), breakpoints by aspect and height as well as width; nothing overlapping,
+  clipped or tiny; text readable; touch targets sized in CSS px consistently across DPRs.
+- Test: scripts/shots-screens.mjs renders every screen at every size above (and a mid-resize), runs an overlap/overflow/
+  clipping checker, and produces contact sheets that you look at.
