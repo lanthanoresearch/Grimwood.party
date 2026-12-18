@@ -359,7 +359,7 @@ function buildScarf(B) {
         const up = smooth(.16, 0, t), rw = rAt(a, yy) + turns[0].ht * 1.1;
         rr = lerp(rr, max(rr, rw), up);
         rPrev[ci] = rr;
-        const p = clearOf(cylPt(cc, a, yy, rr), .0065), n = norm([sin(a), 0, cos(a)]);
+        const p = clearOf(cylPt(cc, a, yy, rr), .0025 + .011), n = norm([sin(a), 0, cos(a)]);   // (clear by the knit's thickness: the slab's back face lies on the chest, not in it)
         /* the lower part swings (sway grows down the strip) */
         pts.push({p, n, ao: .55 + .45 * smooth(0, .22, t), uv: [E.len * (1 - t) + 2 + E.seed, (u + .5) * w, 1, .55 * smooth(.2, 1, t)]});
       }
@@ -701,7 +701,8 @@ function buildBandana(B) {
   const NA = 44, NY = 26, rows = [];
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) {
     const a = -A0 + i / NA * 2 * A0, t = j / NY, y = lerp(yTop(a), yBot(a), t);
-    const cr = .0012 * sin(a * 11 + y * 160) * smooth(chin + .02, chin - .04, y);   // a few soft creases where it hangs
+    /* soft folds where it hangs: falling from the jaw toward the point and fanning out, deeper lower down (cotton, not a board) */
+    const hb = smooth(chin + .02, chin - .05, y), cr = (.0016 + .0022 * hb) * sin(a * 8.5 + (chin - y) * 70 * Math.sign(a) + .4) * smooth(chin + .02, chin - .02, y) + .0009 * sin(a * 19 + y * 230) * hb;
     const r = rAt(a, y) + cr, p = cylPt(c, a, y, r);
     rows.push({p, n: norm([sin(a), 0, cos(a)]), ao: .75 + .25 * smooth(0, .2, t) * smooth(1, .8, t)});
   }
