@@ -2,12 +2,19 @@
    Numbers (also in docs/work/monster-play.md):
    - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
      looks (cos .62, about 52 degrees either side); anyone within 1.2 m always counts. Best = smallest angle, then nearest.
-   - Lunge: a swing at a locked target carries the creature toward it at up to MA.lunge (10 m/s) during the wind-up
-     (.36 s), so a blow started 4-5 m away at someone standing still lands. The lunge sets off where the target stood,
-     turns only MA.steer (1.3 rad/s) after it and not at all after MA.set (.2 s): the blow is set. When it falls the
-     claws reach MA.reach (2.3 m, centre to centre; a rake out to +.6 m) within MA.arc (26 degrees either side of where
-     it faces; a rake to 35). So a hunter who breaks sideways at once, or sprints away from 4.5 m or more, gets clear:
-     that is the dodge. Reacting a fifth of a second late is too late up close. With nobody locked it is the old short step.
+   - Lunge: a swing at a locked target carries the creature at up to MA.lunge (10 m/s) to MA.stop (1.1 m) short of where
+     the target will be when the blow falls (a running hunter is led: their velocity times the time left, at most 3 m).
+     The blow falls MA.hit0 (.36 s) after the swing starts from MA.near (2.4 m) or closer, MA.hitPer (.14 s) later per
+     metre further, up to MA.hit1 (.75 s) at the edge of the range: from further off it charges first and the claws come
+     round in the last .36 s. The heading is set when the swing starts and turns only MA.steer (.5 rad/s) for MA.set
+     (.15 s) after that: the blow is committed. When it falls the claws take them within MA.reach (2.3 m, centre to
+     centre) and MA.arc (cos .94, 20 degrees either side of where it faces); out to +.6 m and MA.arcRake (45 degrees) the
+     tips only rake (11-20). So standing still or running straight is caught; the dodge is a change of direction when it
+     swings: a sidestep as the charge starts beats the grab from 3.5 m, 0.2 s late from 4.5 m; cutting back across
+     its path at once from 4.5 m (measured: scripts/test-monster-fair.mjs, table in docs/work/monster-play.md). With nobody locked it is the old short step.
+   - Aim: the creature's aim runs from its eyes to whatever is under the middle of the screen (monAimAt), so the
+     over-the-shoulder camera never swings it sideways. A player's well aimed blow (the aim ray within .42 m of the
+     body) at the one it locked on to always takes them (40-sim strike): no random maiming for players.
    - Magnetism: the aim ray (camera) is pulled toward the target's chest: fully inside MA.mag1 (.27 rad, 15 deg),
      fading to nothing at MA.mag0 (.52 rad, 30 deg). Sloppy aim still lands, wild aim does not.
    - Leap homing: in a leap its horizontal path turns toward a hunter ahead (within MA.homeCone, cos .82 = 35 deg, and
@@ -18,8 +25,19 @@
    Items: the creature uses nothing as a tool. It cannot light or carry a light (a burning torch it picks up is crushed out),
    fire a gun, use a flashlight, goggles or a tourniquet. Whatever it holds it can only THROW (Aim button / right mouse /
    aim trigger) or BASH with as a club (Use / left mouse). */
-const MA = {reach: 2.3, steer: 1.3, set: .2, arc: .9, arcRake: .82, range: 5.2, cone: .62, lunge: 10, mag0: .52, mag1: .27, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
+const MA = {hit0: .36, hit1: .75, near: 2.4, hitPer: .14, stop: 1.1, reach: 2.3, steer: .5, set: .15, arc: .94, arcRake: .71, range: 5.2, cone: .62, lunge: 10, mag0: .52, mag1: .27, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
 
+/* Where the creature's aim converges: the third-person camera sits behind and beside it, so its aim runs from its
+   eyes to the first solid thing (or person) under the middle of the screen, never nearer than 4 m past its eyes.
+   (A fixed point 9 m along the camera ray swung its aim sideways as soon as a lunge carried it near that point.)
+   Worked out once per camera position (readInput and the aim dot both ask). */
+const MAIM = {k: '', p: null};
+function monAimAt(e, O, D) {
+  const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id;
+  if (MAIM.k == k) return MAIM.p;
+  const eye = add(e.pos, [0, 2.9, 0]), near = dist(O, eye) + 4, r = aimRay(O, D, 60, e, .5);
+  MAIM.k = k; MAIM.p = madd(O, D, max(near, r.t)); return MAIM.p;
+}
 /* the hunter its next blow is meant for, or null */
 function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
   const f = dirOf(look); let best = null, bs = 1e9;
@@ -44,27 +62,46 @@ function monMagnet(o, d, H) {
   const to = norm(sub(c, o)), ang = acos(clamp(dot(d, to), -1, 1)), k = smooth(MA.mag0, MA.mag1, ang);
   return k > 0 ? norm(mix3(d, to, k)) : d;
 }
-/* a claw swing begins: lock on, face it, and go for it */
+/* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 3 m) */
+function monLead(H, t) {
+  const v = H.vel || [0, 0, 0], l = mul([v[0], 0, v[2]], t), n = len(l);
+  return n > 3 ? madd(H.pos, l, 3 / n) : add(H.pos, l);
+}
+/* a claw swing begins: lock on, face it, and go for it. The blow falls when the lunge gets there: MA.hit0 (.36 s)
+   after the swing starts up close, up to MA.hit1 (.6 s) from the edge of its range (the swing plays slower to match,
+   a longer, readable wind-up for the hunter to dodge). It goes for where a running hunter will be, not where they are. */
 function monSwing(m) {
   const H = monTarget(m); m.side = -(m.side || 1);
-  m.anim = {n: 'claw', t: 0, len: 1.0, v: !m.ground || H ? 0 : m.side > 0 ? 1 : 2, tg: H ? H.id : null}; m.cd = 1.25;
-  if (H) m.anim.hd = m.yaw = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]);
+  m.anim = {n: 'claw', t: 0, len: 1.0, v: !m.ground || H ? 0 : m.side > 0 ? 1 : 2, tg: H ? H.id : null, rt: 0}; m.cd = 1.25;
+  if (H) {
+    const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
+    m.anim.hd = m.yaw = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
+    /* from further off it charges first: the swing itself waits (plays at almost nothing) until .36 s before the blow */
+    if (m.ground) { m.anim.th = th; m.cd += th - .36; if (th > .37) m.anim.sp = 1e-4 }
+  }
   else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.6)); m.yaw = m.look }
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
 /* during a wind-up at a locked target: [dirX, dirZ, speed] for moveBody, or null */
 function monLunge(m, dt) {
-  const a = m.anim; if (!a || (a.n != 'claw' && a.n != 'bash') || a.hit || a.tg == null || !m.ground) return null;
-  const H = monLocked(m, MA.range + 2.5); if (!H) return null;
-  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), reach = a.n == 'bash' ? 2.1 : 1.6, want = atan2(v[0], v[2]);
-  /* the lunge is committed: it set off where they stood and turns after them only so fast (a sidestep can beat it) */
-  if (a.hd == null) a.hd = want;
-  /* in the second half of the wind-up the blow is set: that is the moment a sidestep beats it */
-  if (a.t < MA.set) a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt));
-  m.yaw = dampA(m.yaw, a.hd, 16, dt);
-  const hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
+  const a = m.anim; if (!a || (a.n != 'claw' && a.n != 'bash')) return null;
+  const H = a.hit || a.tg == null || !m.ground ? null : monLocked(m, MA.range + 2.5);
+  /* the charge is over (or there is nobody to charge at): the swing plays on at its own speed */
+  if (!H) { if (a.sp) a.sp = 0; return null }
+  a.rt = (a.rt || 0) + dt;
+  if (a.sp && a.rt >= a.th - .36) a.sp = 0;
+  /* time left (real seconds) until the blow falls */
+  const left = max(.06, a.th ? a.th - a.rt : (a.n == 'bash' ? .3 : .36) - a.t);
+  /* the lunge is committed: it set off for where they were going and turns after them only so fast, and only for
+     the first MA.set seconds; after that the blow is set and a change of direction (a sidestep) beats it */
+  const L = monLead(H, left);
+  if (a.hd == null) a.hd = m.yaw;
+  if (a.rt < MA.set) { const want = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt)); m.yaw = dampA(m.yaw, a.hd, 16, dt) }
+  else m.yaw = a.hd;
+  /* run on along the heading until where they will be is within reach */
+  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
   if (ahead <= reach) return [0, 0, 0];
-  const left = max(.08, (a.n == 'bash' ? .3 : .36) - a.t), sp = min(MA.lunge, (ahead - reach) / left);
+  const sp = min(MA.lunge, (ahead - reach) / left);
   m.vel[0] = hx * sp; m.vel[2] = hz * sp; m.wv = [m.vel[0], m.vel[2]];
   return [hx, hz, sp];
 }
@@ -77,7 +114,7 @@ function monHome(m, dt) {
   m.vel[0] = sin(cur + d) * s; m.vel[2] = cos(cur + d) * s;
 }
 /* can a blow falling now reach H? 2 = yes, 1 = only a rake with the claw tips, 0 = air. Centre to centre, flat,
-   and within the arc the blow sweeps in front of it (MA.arc, 26 degrees either side; a rake out to MA.arcRake, 35) */
+   and within the arc the blow sweeps in front of it (MA.arc, 20 degrees either side; a rake out to MA.arcRake, 45) */
 function monReach(m, H, full) {
   const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw), c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r;
   const byR = r <= full ? 2 : r <= full + .6 ? 1 : 0, byA = c >= MA.arc ? 2 : c >= MA.arcRake ? 1 : 0;
