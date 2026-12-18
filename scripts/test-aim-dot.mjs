@@ -5,10 +5,10 @@
 // - Screenshots of the dot in play: hunter third person with a shotgun (dot + spread ring), hunter first person with a
 //   rock (the dot on the arc's landing point), the creature aiming a throw, the creature with claws locked on a person,
 //   and the touch layout where the creature gets a Throw button only while something is in its fist.
-// Usage: node scripts/test-aim-dot.mjs [out=dir] [shots=0 to skip screenshots]
+// Usage: node scripts/test-aim-dot.mjs [out=dir] [shots=0 to skip screenshots] [role=h|m]
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const SHOTS = arg('shots', '1') != '0';
+const SHOTS = arg('shots', '1') != '0', ONLY = arg('role', '');
 let fails = 0;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fails++ };
 
@@ -19,7 +19,10 @@ const OPEN = `(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<400;i++){con
 const place = (k, extra = '') => `(()=>{const m=G.me;setState(m,'ok');m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;IN.yaw=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;
  if(m.lt)m.lt=null;m.tool=${k ? `{id:G.nid++,k:'${k}',s:.6${k == 'shotgun' ? ',ammo:2' : ''}}` : 'null'};refreshHold&&!m.mon&&refreshHold(m);${extra};return 0})()`;
 
-for (const role of ['h', 'm']) {
+/* the third-person camera without drawing a frame (drawing is only needed for screenshots) */
+const CAM = `(()=>{const m=G.me,y=IN.yaw,p=IN.pitch,D=[sin(y)*cos(p),sin(p),cos(y)*cos(p)];CAMV.D=D;CAMV.pos=add(m.pos,[-sin(y)*(m.mon?5.8:3.2),m.mon?3.6:2.1,-cos(y)*(m.mon?5.8:3.2)]);return 0})()`;
+const logic = (g, n) => g.E(`for(let i=0;i<${n};i++){${CAM.replace('return 0', '')};T0+=1/30;logic(1/30)}0`);
+for (const role of ['h', 'm'].filter(r => !ONLY || r == ONLY)) {
   const g = await boot({out: arg('out', '.shots-gp/aim-dot'), role, w: 640, h: 400});
   await g.E(`window.__NOPOST=1;0`);
   console.log('open spot', await g.E(OPEN));
@@ -28,7 +31,7 @@ for (const role of ['h', 'm']) {
     await g.E(place(k));
     /* aim: hold the aim button (the creature, or anything a hunter throws with Aim); a hunter's rock throws on Use */
     await g.E(`IN.pitch=${pitch};${role == 'm' || k != 'rock' ? 'IN.rmb=1;throwAimDown();' : ''}0`);
-    await g.tick(6, 1 / 30);
+    await logic(g, 6);
     const pred = await g.E(`(()=>{const a=aimPoint(G.me);return a.p})()`);
     /* let go: the throw */
     await g.E(role == 'm' ? `IN.rmb=0;throwAimUp();0` : `IN.e.thr=1;0`);
@@ -42,7 +45,7 @@ for (const role of ['h', 'm']) {
     /* a gun: the dot's ray and the shot's direction */
     await g.E(place('shotgun'));
     for (const pitch of [-.1, .08]) {
-      await g.E(`IN.pitch=${pitch};IN.rmb=1;0`); await g.tick(4, 1 / 30);
+      await g.E(`IN.pitch=${pitch};IN.rmb=1;0`); await logic(g, 4);
       const r = await g.E(`(()=>{const m=G.me,a=aimPoint(m),o=add(m.pos,[0,1.45,0]),d=norm(sub(a.p,o));const I=readInput(m);T0+=1/30;logic(1/30);const s=aimDir(m);return {ang:acos(clamp(dot(d,s),-1,1))*57.3,dist:a.t,ring:a.ring}})()`);
       check(r.ang < 2.5, `shotgun pitch ${pitch}: dot vs shot direction ${r.ang.toFixed(2)} deg (dot at ${(+r.dist).toFixed(1)} m, ring ${(+r.ring).toFixed(2)} m)`);
     }

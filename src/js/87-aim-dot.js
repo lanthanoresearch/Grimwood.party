@@ -106,8 +106,10 @@ function aimPoint(e) {
 function aimDot(dt) {
   const el = aimDotEl(), me = G.me;
   const on = me && G.phase == 'play' && !G.winner && alive(me) && !paused && me.state != 'held' && me.state != 'pinned' && me.state != 'kill' && CAMV.hx && $('how').hidden;
-  if (!on) { if (AIMD.s) { AIMD.s = 0; el.style.opacity = 0; AIMD.ring.style.opacity = 0 } return }
-  const a = aimPoint(me), v = sub(a.p, CAMV.pos), z = dot(v, CAMV.D);
+  if (!on) { AIMD.a = null; if (AIMD.s) { AIMD.s = 0; el.style.opacity = 0; AIMD.ring.style.opacity = 0 } return }
+  /* phones (low quality) work out the target every other frame; the smoothing below hides it */
+  const lo = typeof QUAL == 'object' && Q === QUAL.low, a = lo && (AIMD.n = (AIMD.n || 0) + 1) & 1 && AIMD.a ? AIMD.a : (AIMD.a = aimPoint(me));
+  const v = sub(a.p, CAMV.pos), z = dot(v, CAMV.D);
   if (z < .2) { el.style.opacity = 0; AIMD.ring.style.opacity = 0; AIMD.s = 0; return }
   const W = canvas.clientWidth, H = canvas.clientHeight;
   const x = (dot(v, CAMV.rt) / (z * CAMV.hx) * .5 + .5) * W, y = (.5 - dot(v, CAMV.up) / (z * CAMV.hy) * .5) * H;

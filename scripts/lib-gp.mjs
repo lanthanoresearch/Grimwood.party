@@ -23,7 +23,8 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   if (quality) await E(`Q=QUAL['${quality}'];0`);
   await E(`SET.role='${role}';hostGame(1)`);
   await E(`$('bGo').click()`);
-  for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
+  /* skip the cutscene without drawing it (drawing it only costs memory on a loaded test machine) */
+  for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
   if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
   await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');0`);
   if (day) await E('window.DAY=1');
