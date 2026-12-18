@@ -42,7 +42,7 @@ await tick(10);
 /* camera: aim point (height above the feet, or 'head'), yaw around the monster, distance, fov, pitch */
 const shoot = async (name, hgt, yaw, d, fov, pt, n = 3) => {
   await E(`(()=>{const c=G.ents[0];const y=(c.yaw||0)+${yaw};const W=c.rig.w;const h=${JSON.stringify(hgt)};
-    const t=h=='head'&&W&&W.hea?add(W.hea,[0,.12,0]):h=='hand'?W.haR:h=='foot'?W.anR:add(c.pos,[0,+h||0,0]);
+    const t=h=='face'&&W&&W.hea?add(W.hea,m3v(W.Rh||[1,0,0,0,1,0,0,0,1],[0,.02,.2])):h=='head'&&W&&W.hea?add(W.hea,[0,.12,0]):h=='hand'?add(W.haR,[0,-.3,0]):h=='foot'?W.anR:add(c.pos,[0,+h||0,0]);
     const D=[-Math.sin(y),${pt},-Math.cos(y)];CAMV.force=[madd(t,norm(D),-${d}),D,${fov}];return 0})()`);
   await tick(n);
   await p.screenshot({path: `${out}/${name}.png`});
@@ -57,8 +57,12 @@ const close = [
   ['head-low', 'head', .3, 1.8, .45, .35],      // a hunter on the ground looking up at it
   ['head-back', 'head', PI * .85, 1.8, .45, -.1],
   ['face-close', 'head', .2, .85, .45, -.02],
+  ['face-front', 'face', 0, 1.0, .5, .05],
+  ['face-34', 'face', .75, 1.0, .5, .05],
+  ['face-side', 'face', PI / 2, 1.0, .5, .02],
+  ['face-low', 'face', .35, 1.0, .5, .4],
   ['torso', 2.0, .35, 3.0, .5, -.02],
-  ['hand', 'hand', .9, 1.1, .5, -.25],
+  ['hand', 'hand', .9, 1.4, .5, -.2],
   ['foot', 'foot', .5, 1.2, .5, -.35],
 ];
 for (const s of close) if (want(s[0])) await shoot(...s);
@@ -77,6 +81,23 @@ if (want('eyes')) {
   await shoot('eyes-on', 'head', .25, 1.8, .45, -.05);
   await shoot('eyes-on-far', 1.8, .2, 22, .3, -.02);
   await E(`(()=>{const m=G.ents[0];m.pow=0;m.eye=0;return 0})()`);
+}
+if (want('climb')) {
+  /* up a trunk: latched to the nearest tree, raised a little each frame so the hands and feet climb */
+  console.log(await E(`(()=>{const m=G.ents[0];let t=null,bd=1e9;for(let a=-20;a<=20;a+=4)for(let b=-20;b<=20;b+=4)treesNear(m.pos[0]+a,m.pos[2]+b,q=>{const d=Math.hypot(q.x-m.pos[0],q.z-m.pos[2]);if(q.r>.15&&q.r<.6&&q.H>8&&d<bd){bd=d;t=q}});
+    if(!t)return 'no tree';const a=Math.atan2(m.pos[0]-t.x,m.pos[2]-t.z);m.pos=[t.x+Math.sin(a)*(t.r+.9),terrainH(t.x,t.z)+.4,t.z+Math.cos(a)*(t.r+.9)];m.yaw=a+Math.PI;latch(m,t);window.__ct=t;return 'tree '+bd.toFixed(1)})()`));
+  for (let k = 0; k < 3; k++) {
+    await E(`(()=>{const m=G.ents[0];for(let i=0;i<12;i++){m.pos[1]+=.05;m.vel=[0,1.5,0];m.state='tree';tick(1/30)}return 0})()`);
+    await shoot(`climb-${k}`, 1.2, PI * .6, 5, .6, .05, 1);
+  }
+  await E(`(()=>{const m=G.ents[0];m.state='ok';m.tree=null;m.ground=true;return 0})()`);
+}
+if (want('heat')) {
+  /* its own heat vision: the view of the monster player with night sight on (G.me is the monster for these shots) */
+  await E(`(()=>{const m=G.ents[0];window.__me0=G.me;G.me=m;m.pow=1;m.eye=1;return 0})()`);
+  await shoot('heat-34', 1.7, .7, 4.5, .6, -.05);
+  await shoot('heat-back', 2.0, PI * .9, 4.2, .6, -.12);
+  await E(`(()=>{const m=G.ents[0];G.me=window.__me0;m.pow=0;m.eye=0;return 0})()`);
 }
 if (want('view')) {
   /* how hunters see it: at the height of a person's eyes, at normal brightness */

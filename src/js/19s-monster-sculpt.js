@@ -45,6 +45,7 @@ function monsterBody() {
   P([0, 1.5, .158], [0, 1.77, .152], .022, .028, 2, 0, .03, {fur: .05, tg: 2});                    // the breastbone
   M([.06, 1.745, .132], [.24, 1.785, .065], .055, .045, 2, 0, .05, {fur: .35});                      // stringy chest muscle
   M([.025, 1.835, .11], [.355, 1.885, -.005], .021, .019, 2, 0, .03, {fur: .15, tg: 2});             // collarbones
+  for (let i = 0; i < 4; i++) M([.262 - i * .006, 1.665 - i * .052, .03 + i * .012], [.215 - i * .008, 1.635 - i * .05, .125 + i * .008], .021, .014, 2, 0, .018, {fur: .2});   // fingers of muscle over the ribs' sides
   /* the hunched back: a hump of muscle behind the neck, shoulder blades and lats */
   P([0, 1.79, -.13], [0, 1.96, -.06], .15, .11, 2, 0, .08, {fur: 1});
   M([.05, 1.93, -.045], [.355, 1.885, -.05], .085, .07, 2, 0, .07, {fur: 1});
@@ -57,8 +58,12 @@ function monsterBody() {
     P([0, y, z + .012], [0, y + .015, z - .016], r, r * .55, b, 0, .018, {fur: .35, tg: 2});
   }
   /* old wounds: three parallel gashes raked across the left shoulder and back, one across the right ribs */
-  for (let i = 0; i < 3; i++) P([.12 + i * .035, 1.9 - i * .02, -.16 - i * .02], [.3 + i * .03, 1.72 - i * .03, -.17 - i * .02], .011, .009, 2, 0, .012, {sub: 1, tg: 4});
-  P([-.22, 1.62, .1], [-.27, 1.5, .03], .01, .008, 2, 0, .01, {sub: 1, tg: 4});
+  for (let i = 0; i < 3; i++) {
+    const a = [.11 + i * .04, 1.93 - i * .025, -.1 - i * .03], b = [.31 + i * .035, 1.74 - i * .035, -.15 - i * .02];
+    a[2] = back(a[1], a[0]) + .012; b[2] = back(b[1], b[0]) + .012;
+    P(a, b, .014, .011, 2, 0, .014, {sub: 1, tg: 4});
+  }
+  P([-.2, 1.64, .14], [-.27, 1.5, .06], .013, .01, 2, 0, .012, {sub: 1, tg: 4});
 
   /* ---- neck ---- */
   P([0, 1.86, -.04], [0, 2.0, .1], .092, .072, 3, 0, .06, {fur: 1});
@@ -66,15 +71,15 @@ function monsterBody() {
   P([0, 1.9, .118], [0, 1.94, .136], .022, .022, 3, 0, .03, {fur: .4, tg: 2});
 
   /* ---- arms ---- */
-  M([.375, 1.9, -.03], [.455, 1.86, -.03], .072, .066, 5, 0, .06, {fur: .85});                        // bony shoulder cap
-  M([.44, 1.8, -.03], [.665, 1.27, -.09], .085, .062, 5, 0, .06, {fur: .6});
-  M([.48, 1.68, .025], [.62, 1.38, -.02], .06, .045, 5, 0, .05, {fur: .35});
-  M([.47, 1.72, -.1], [.63, 1.36, -.148], .066, .042, 5, 0, .05, {fur: .8});
+  M([.375, 1.9, -.03], [.45, 1.86, -.03], .062, .056, 5, 0, .05, {fur: .85});                        // bony shoulder cap
+  M([.44, 1.8, -.03], [.665, 1.27, -.09], .07, .052, 5, 0, .05, {fur: .6});
+  M([.48, 1.68, .02], [.62, 1.38, -.025], .05, .036, 5, 0, .04, {fur: .35});
+  M([.47, 1.72, -.095], [.63, 1.36, -.14], .054, .034, 5, 0, .04, {fur: .8});
   M([.665, 1.26, -.13], [.68, 1.2, -.158], .048, .034, 6, 0, .03, {fur: .25, tg: 2});              // the elbow
   M([.68, 1.225, -.15], [.705, 1.2, -.245], .022, .003, 6, 11, .01, {tg: 6});                       // a horn spur off the elbow
-  M([.68, 1.22, -.08], [.81, .665, .01], .068, .044, 6, 0, .05, {fur: .25});
-  M([.69, 1.17, -.03], [.765, .92, -.002], .058, .034, 6, 0, .05, {fur: .15});
-  M([.7, 1.17, -.13], [.775, .92, -.07], .05, .03, 6, 0, .05, {fur: .6});
+  M([.68, 1.22, -.08], [.81, .665, .01], .058, .04, 6, 0, .045, {fur: .25});
+  M([.69, 1.17, -.035], [.765, .92, -.005], .05, .03, 6, 0, .04, {fur: .15});
+  M([.7, 1.17, -.125], [.775, .92, -.068], .044, .026, 6, 0, .04, {fur: .6});
   for (let i = 0; i < 3; i++) M([.745 + .008 * i, .96, -.045 + .034 * i], [.815 + .004 * i, .67, -.006 + .015 * i], .012, .01, 6, 0, .012, {fur: .05, tg: 1});
   M([.81, .665, .012], [.835, .585, .025], .045, .047, 7, 0, .03, {fur: .08, tg: 2});              // wrist
   M([.835, .585, .03], [.872, .43, .055], .047, .05, 7, 0, .03, {s: [.72, 1, 1.28], fur: 0});       // a long flat palm
@@ -116,7 +121,7 @@ function monsterBody() {
     M(d, c1, .013, .008, 13, 11, .006, {tg: 6}); M(c1, c2, .008, .0015, 13, 11, .004, {tg: 6});
   }
   /* a gash across the right thigh */
-  P([-.13, .92, .14], [-.25, .8, .14], .011, .009, 14, 0, .012, {sub: 1, tg: 4});
+  P([-.13, .93, .17], [-.26, .79, .16], .014, .011, 14, 0, .014, {sub: 1, tg: 4});
 
   return p;
 }
@@ -127,24 +132,25 @@ function monsterHead() {
   /* the neck stub the head grows from, under the body's own neck */
   P(H(0, -.14, -.17), H(0, -.02, -.04), .09, .075, 3, 0, .05, {fur: 1});
   /* a long low skull, the back of it heavy */
-  P(H(0, .095, -.06), H(0, .095, .035), .084, .079, hb, 0, .06, {s: [.9, .93, 1], fur: .95});
+  P(H(0, .095, -.06), H(0, .085, .04), .084, .074, hb, 0, .06, {s: [.9, .9, 1], fur: .95});
   P(H(0, .062, -.105), H(0, .03, -.115), .058, .05, hb, 0, .05, {fur: 1});
   P(H(0, .17, -.08), H(0, .165, .04), .012, .009, hb, 0, .03, {fur: .6, tg: 2});                    // a ridge down the crown
   /* heavy brows hanging over deep sockets, the eyes far back in them */
-  M(H(.012, .085, .124), H(.08, .074, .092), .024, .02, hb, 0, .025, {fur: .2, tg: 2});
+  M(H(.012, .087, .124), H(.082, .076, .09), .026, .021, hb, 0, .025, {fur: .45, tg: 2});
   P(H(0, .078, .118), H(0, .062, .148), .021, .018, hb, 0, .02, {fur: .05, tg: 2});
-  M(H(.05, .05, .128), H(.051, .05, .104), .026, .024, hb, 0, .016, {sub: 1});
-  M(H(.05, .05, .094), H(.05, .05, .094), .018, .018, hb, 8, .001);
+  M(H(.05, .048, .13), H(.051, .05, .1), .029, .026, hb, 0, .016, {sub: 1});
+  M(H(.05, .05, .088), H(.05, .05, .088), .017, .017, hb, 8, .001);
   /* hard cheekbones running back to the ears, hollow cheeks under them */
   M(H(.054, .022, .108), H(.083, .036, .02), .019, .016, hb, 0, .02, {fur: .15, tg: 2});
   M(H(.064, -.008, .085), H(.07, -.004, .03), .017, .015, hb, 0, .02, {sub: 1});
   M(H(.088, .07, .05), H(.088, .07, .05), .018, .018, hb, 0, .03, {sub: 1});                       // sunken temples
   /* a narrow muzzle: hide drawn tight over bone. The nose has rotted away: where it was, a raw dark hole into
      the skull, as on a bare skull */
-  P(H(0, .03, .1), H(0, .014, .262), .047, .021, hb, 0, .04, {s: [1, .85, 1], fur: .02});
-  P(H(0, .066, .128), H(0, .046, .222), .016, .013, hb, 0, .02, {fur: 0, tg: 2});
-  P(H(0, .046, .238), H(0, .03, .262), .011, .013, hb, 0, .008, {sub: 1, tg: 3, s: [1.35, 1, 1]});
-  M(H(.008, .036, .25), H(.012, .022, .262), .006, .005, hb, 0, .006, {sub: 1, tg: 4});
+  P(H(0, .028, .1), H(0, .01, .262), .047, .016, hb, 0, .04, {s: [.86, .82, 1], fur: .02});
+  P(H(0, .064, .128), H(0, .05, .17), .014, .012, hb, 0, .016, {fur: 0, tg: 2});
+  M(H(.016, .046, .175), H(.012, .022, .25), .008, .006, hb, 0, .012, {fur: 0, tg: 2});      // the bone either side of the hole
+  P(H(0, .05, .182), H(0, .03, .228), .012, .015, hb, 0, .008, {sub: 1, tg: 3, s: [1.25, 1, 1]});
+  P(H(0, .036, .228), H(0, .028, .245), .013, .01, hb, 0, .006, {sub: 1, tg: 3});
   /* the lips have shrunk back off the gums: a ridge of dark wet gum along the whole muzzle */
   M(H(.033, -.004, .1), H(.016, -.002, .262), .011, .0085, hb, 12, .01);
   P(H(0, -.003, .085), H(0, -.006, .24), .029, .017, hb, 12, .01);                                  // the palate
@@ -157,11 +163,11 @@ function monsterHead() {
       if (!upper && i == 5 && side > 0 || upper && i == 6 && side < 0) continue;   // gaps where teeth have gone
       const fang = i == 1, Lr = fang ? (upper ? .07 : .052) : (upper ? .022 : .017) + (upper ? .03 : .024) * rnd() * (1 - .45 * t);
       const dir = norm([.4 * (rnd() - .4), upper ? -1 : 1, (.3 + .25 * (1 - t)) * (upper ? 1 : -.2) + (rnd() - .5) * .55]);
-      const tip = madd(base, dir, Lr), r = fang ? .0085 : .005 + .0025 * rnd();
-      P([base[0] * side, base[1] + (upper ? .006 : -.006), base[2]], [tip[0] * side, tip[1], tip[2]], r, .0012, upper ? hb : jw, 11, .003);
-      if (upper && i < 3) {   // a second, crooked row crowding in behind the front teeth
+      const tip = madd(base, dir, Lr), r = fang ? .0075 : .0042 + .002 * rnd();
+      P([base[0] * side, base[1] + (upper ? .006 : -.006), base[2]], [tip[0] * side, tip[1], tip[2]], r, .0008, upper ? hb : jw, 11, .001);
+      if (upper && i == 0) {   // a second, crooked row crowding in behind the front teeth
         const b2 = madd(base, [-.006, 0, -.012], 1), t2 = madd(b2, norm([-.2, -1, .1]), Lr * .6);
-        P([b2[0] * side, b2[1] + .006, b2[2]], [t2[0] * side, t2[1], t2[2]], r * .8, .001, hb, 11, .003);
+        P([b2[0] * side, b2[1] + .006, b2[2]], [t2[0] * side, t2[1], t2[2]], r * .8, .0008, hb, 11, .001);
       }
     }
   };
@@ -197,9 +203,34 @@ function monsterHead() {
   return p;
 }
 
+/* every mesh of the monster: the coarse sculpt (fur shells, shadows, distance), a finer one for close up, and
+   its teeth, claws and spurs on a grid of their own, fine enough that each tooth is sharp and stands apart */
+async function monsterBuild() {
+  const body = monsterBody(), head = monsterHead(), K = q => q.mat == 11;
+  const bodyS = body.filter(q => !K(q)), headS = head.filter(q => !K(q));
+  MS.mon = monMesh(bodyS, Q.res * 1.5); MS.monH = monMesh(headS, Q === QUAL.high ? .0085 : .0105);
+  if (Q !== QUAL.low) {
+    $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0));
+    MS.monD = monMesh(bodyS, Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = monMesh(headS, Q === QUAL.high ? .0062 : .0075);
+  } else MS.monD = MS.monHD = null;
+  /* keratin: one small grid per bone (the mouth, each hand, each foot, the spurs), merged into one mesh */
+  const groups = new Map();
+  for (const q of [...body, ...head].filter(K)) { const g = q.bone == 17 ? 4 : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
+  const res = Q === QUAL.low ? .0045 : Q === QUAL.med ? .0034 : .0026;
+  const merge = prs => {
+    const parts = prs.map(pr => monMesh(pr, res, .015, true));
+    let nv = 0, ni = 0; for (const m of parts) { nv += m.nv; ni += m.idx.length }
+    const bytes = new Uint8Array(nv * KITV), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let v = 0, i = 0; for (const m of parts) { bytes.set(m.bytes, v * KITV); for (const k of m.idx) idx[i++] = k + v; v += m.nv }
+    return {va: charVAO(bytes, idx), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
+  };
+  MS.monKH = merge([groups.get(4)]);   // teeth: hidden with the head in its own first-person view
+  MS.monK = merge([...groups.keys()].filter(g => g != 4).map(g => groups.get(g)));
+}
+
 /* parts -> a skinned mesh (the KITV layout of sdfMesh), with fur (cM.y) and a skin tag (cM.z) per vertex.
    Normals and occlusion come from the grid itself (not from the parts again, which made big sculpts slow). */
-function monMesh(pr, res) {
+function monMesh(pr, res, pad = .1, noVAO = false) {
   /* the field on a grid: every part only over its own box */
   let lo = [9, 9, 9], hi = [-9, -9, -9];
   for (const q of pr) {
@@ -210,7 +241,7 @@ function monMesh(pr, res) {
       if (!q.sub) { lo[k] = min(lo[k], q.lo[k]); hi[k] = max(hi[k], q.hi[k]) }
     }
   }
-  const pad = .1; lo = lo.map(v => v - pad); hi = hi.map(v => v + pad);
+  lo = lo.map(v => v - pad); hi = hi.map(v => v + pad);
   const N = hi.map((v, k) => ceil((v - lo[k]) / res) + 1), [nx, ny, nz] = N, sy = nx, sz = nx * ny;
   const g = new Float32Array(nx * ny * nz).fill(.2);
   for (const q of pr) {
@@ -272,7 +303,7 @@ function monMesh(pr, res) {
     /* fur: a soft blend over the parts near the surface here */
     let fw = 0, fs = 0;
     for (let k = 0; k < ds.length; k += 2) { const q = ds[k + 1]; if (q.mat != 0) continue; const e = exp(-(ds[k] - best) / .02); fw += e; fs += e * (q.fur ?? 1) }
-    fur[i] = mat == 0 && fw > 0 ? fs / fw : 0;
+    fur[i] = mat == 0 && fw > 0 && tg != 4 && tg != 5 ? fs / fw : 0;   // (the coat is torn away round wounds and scars)
     const N = grad(x, y, z);
     /* occlusion: how open the space is a little way out from the surface */
     const o1 = G(x + N[0] * .03, y + N[1] * .03, z + N[2] * .03) / .03, o2 = G(x + N[0] * .07, y + N[1] * .07, z + N[2] * .07) / .07;
@@ -285,5 +316,5 @@ function monMesh(pr, res) {
     let sum = 0; for (let k = 0; k < 4; k++) { const q = s[k] ? round(s[k][0] / t * 255) : 0; u8[o + 20 + k] = q; sum += q; u8[o + 24 + k] = s[k] ? s[k][1] : 0 } u8[o + 20] += 255 - sum;
   }
   const big = n > 65535, idx = big ? new Uint32Array(ix) : new Uint16Array(ix);
-  return {va: charVAO(u8, idx), n: ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bytes: u8, idx, nv: n, fur, G, grad};
+  return {va: noVAO ? null : charVAO(u8, idx), n: ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bytes: u8, idx, nv: n, fur, G, grad};
 }

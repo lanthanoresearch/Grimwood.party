@@ -12,7 +12,7 @@ function monsterExtras() {
     /* from the lower jaw's edge, just behind the fangs (head joint at 0, 2.02, .16) */
     const zl = .13 + .07 * rnd(), xl = lerp(.031, .012, (zl - .12) / .11) + .007, L = .07 + .13 * rnd(), c = [sx * xl * MON_HS, 2.02 - .04 * MON_HS, .16 + (.1 + (zl - .1) * MON_ZC) * MON_HS], pts = [];
     for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([c[0] + sx * .01 * t, c[1] - L * t, c[2] + .012 * sin(t * PI) - .01 * t * t]) }
-    strands.push({pts, w: .0035 + .002 * rnd(), wb: 1 + rnd() * 1.5});
+    strands.push({pts, w: .0022 + .0014 * rnd(), wb: 1 + rnd() * 1.5});
   }
   let nv = 0, ni = 0; for (const s of strands) { nv += s.pts.length * 2; ni += (s.pts.length - 1) * 6 }
   const buf = new ArrayBuffer(nv * HAIRV), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), idx = new Uint16Array(ni), FW = HAIRV / 4;
@@ -58,11 +58,13 @@ function drawMonster(e, P, main, d) {
   /* breathing: slow and deep at rest, fast and shallow when it has been running */
   const rate = lerp(.28, 1.1, run), br = .5 + .5 * sin(t * TAU * rate + sd);
   const twL = sin(t * 7.3 + sd) * pow(max(0, sin(t * .9 + sd)), 12), twE = sin(t * 13 + sd * 3) * pow(max(0, sin(t * .53 + sd * 2)), 20);
-  if (main) setU(P, {uPal: PALM[e.skin || 0], uBlood: e.gore || 0, uEye: clamp(e.eye || 0, 0, 1)});
+  if (main) setU(P, {uPal: PALM[e.skin || 0], uBlood: e.gore || 0, uEye: clamp(e.eye || 0, 0, 1), uMonSelf: e === G.me ? 1 : 0});
   setU(P, {uKind: 2, uBlink: 0, uBreath: [br * (1 - .5 * run), run, twL, twE], uSway: monSway(e)});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
   const head = !e.noHead && !(main && e === CAMV.hide);
   if (main && d < 14 && MS.monD) { part(MS.monD); if (head) part(MS.monHD) } else { part(MS.mon); if (head) part(MS.monH) }
+  /* teeth, claws and spurs: their own fine mesh, close enough to matter */
+  if (main && d < 40) { part(MS.monK); if (head) part(MS.monKH) }
   if (main && head && MDROOL && d < 12) part(MDROOL);
   if (main) {
     const n = d < 9 ? (Q === QUAL.high ? 16 : Q === QUAL.med ? 10 : 6) : d < 24 ? 6 : d < 50 ? 3 : 0;

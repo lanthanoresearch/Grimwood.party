@@ -26,12 +26,12 @@ function monsterFur() {
       else if (ax < .15 && z < -.1 && y > 1.05) { kind = 'crest'; L = .1 + .08 * rnd(); keep = .45 }
       else if ((bone == 5 || bone == 6 || bone == 8 || bone == 9) && z < -.07) { kind = 'fringe'; L = .07 + .09 * rnd() * smooth(.7, 1.3, y); keep = .4 }
       else if ((bone == 11 || bone == 14) && z < -.02) { kind = 'fringe'; L = .06 + .06 * rnd(); keep = .3 }
-      else { kind = 'tuft'; L = .035 + .04 * rnd(); keep = .2 }
+      else { kind = 'tuft'; L = .05 + .06 * rnd(); keep = .5 }
       if (rnd() > keep * 1.5 * Q_ * smooth(.55, .8, fur)) continue;
       L *= .8 + .4 * fur;
       /* grow: off the skin a little, then down and back under the hair's weight; matted locks wave slowly */
       const seg = L > .12 ? 7 : L > .07 ? 5 : 3, sl = L / seg, ph = rnd() * 6, wv = kind == 'tuft' ? .2 : .35;
-      const lift = kind == 'tuft' ? .55 : kind == 'mane' ? .35 : .3, off = .006 + .004 * rnd();
+      const lift = kind == 'tuft' ? .32 : kind == 'mane' ? .35 : .3, off = .006 + .004 * rnd();
       /* the head's hair lies back over the skull and down the neck; elsewhere it falls */
       const fall = head ? [0, -.35, -1] : [0, -1, -.25];
       let d = norm(madd(madd(fall, n, lift * (head ? 1 : 2.2)), [rnd() - .5, 0, rnd() - .5], .4));
@@ -46,7 +46,7 @@ function monsterFur() {
       const sideT = norm(cross(d, n)), sideN = norm(sub(n, mul(d, dot(n, d)))), fin = rnd();
       const side = norm(madd(mul(sideT, 1 - fin), sideN, fin * .9));
       const w = (kind == 'mane' ? .016 : kind == 'crest' ? .014 : kind == 'fringe' ? .013 : .011) * (.7 + .6 * rnd());
-      const s = {pts, side, n, w, col: kind == 'tuft' ? (rnd() < .5 ? 3 : 0) : 1, bones: [u8[o + 24], u8[o + 25], u8[o + 26], u8[o + 27]], wts: [u8[o + 20], u8[o + 21], u8[o + 22], u8[o + 23]], rid: floor(rnd() * 250) - 125};
+      const s = {pts, side, n, w, col: kind == 'tuft' ? (rnd() < .5 ? 1 : 0) : 1, bones: [u8[o + 24], u8[o + 25], u8[o + 26], u8[o + 27]], wts: [u8[o + 20], u8[o + 21], u8[o + 22], u8[o + 23]], rid: floor(rnd() * 250) - 125};
       (kind == 'tuft' ? short : long).push(s);
     }
   }

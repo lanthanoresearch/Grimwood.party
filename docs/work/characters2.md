@@ -65,3 +65,32 @@ Report the final appearance fields and LOOK_FIELDS precisely.
 - Not yet: hair styles 6 and 9 still read as smooth caps from behind, the bob shows some banding,
   long-beard cards are flat; boots have a rounded toe and gloves no seams; builds are not yet
   incremental (see above); monster forearms and snout (next stage).
+- Monster look (stream monster-look): a new creature, not an ape. 19s-monster-sculpt.js sculpts it from
+  ~300 distance-field parts on the unchanged 18-bone rig and joints (MJ, so animations, climbing and hit
+  boxes are untouched): a narrow ribcage with ribs and fingers of muscle standing out under bare hide, a
+  sunken belly, the spine's knobs and the shoulder blades through the coat, a hunched back, a long cord-
+  necked neck; thin arms with a horn spur at each elbow, tendons down the forearms, long flat hands with
+  knuckled fingers; furred thighs over thin bony shins, a raised hock with a spur, long clawed toes; a long
+  low skull with heavy brows over deep sockets (small eyes far back, raw wet red lids), a narrow muzzle
+  whose nose has rotted to a dark hole and whose lips have shrunk off dark gums, so long uneven fangs show
+  the whole way back; cheek strings across the gape that stretch as the jaw drops; long torn ears laid
+  back; raked gashes across the shoulder and back, one across the ribs and one on the thigh, a scar down
+  the muzzle. monMesh meshes the parts on a grid (normals, occlusion and weights from the grid) and stores
+  per vertex the coat (cM.y) and a skin tag (cM.z: sinew, bone, wet, wound, scar, claw); teeth, claws and
+  spurs are meshed on their own fine grids (MS.monK, MS.monKH) so each is sharp.
+  19m-monster-shader.js (hooked into 13-charshader.js as ${MON_*}): the coat is a short matted underlayer
+  of shell strands in combed clumps that end at ragged lengths, only where the sculpt says the coat is
+  thick; the hide is cold grey-brown, blotched, inflamed in patches, grimy in creases, pored and wrinkled,
+  paler and tighter over bone, veined where bare, never glossy (wet only on the gums, the lips' edge, the
+  lids, wounds and drool); wounds are raw meat with crusts; the eyes shine dimly toward a light and glow red
+  with the lids lit round them while night sight is on (e.eye); the player's own monster gets a little
+  more moonlit rim (uMonSelf). Breathing, a snarl twitch on one side of the muzzle and an ear flick in the
+  vertex shader. 19f-monster-fur.js grows ~3000 hair cards from the coarse sculpt (a long mane from the
+  crown, neck and shoulders, a crest down the spine, fringes off the arms and thighs, tufts over the coat)
+  that sway with motion and stir in the wind (uKind 3, material 30); far off and into shadows only the long
+  hair is drawn.
+  Shots: `node scripts/shots-monster.mjs [out] [day] [only=turn-0..7,head-*,face-*,hand,foot,torso,walk,run,
+  eyes,heat,climb,view]` (menu scene; day = a flat key light to judge the sculpt) and
+  `node scripts/shots-monster-play.mjs` (in play: third person, heat vision, torch-lit close-ups, a hunter's
+  view, climbing; on a loaded machine headless Chromium crashes after a couple of drawn frames of the game
+  world, before and after this work, so each group boots its own page).
