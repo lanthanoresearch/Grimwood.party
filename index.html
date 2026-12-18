@@ -3,7 +3,7 @@
 <meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="de1de3d9ce29">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="222d9484c141">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=dd8b9756"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=dd8b9756"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=dd8b9756">
 <style>
@@ -590,6 +590,264 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 #pane[data-one]{grid-template-columns:minmax(0,1fr);max-width:680px}
 #pane[data-one] .sr{min-height:calc(var(--hit) + 18px);padding:6px 0}
 #pane[data-one] .srl small{font-size:var(--fs-xs);margin-top:3px}
+/* ===== Setting up a game (join-anytime): the map, who plays, picking the monster, the things to find, the line =====
+   Loaded after menu.css and phone.css, so it can rearrange their lobby and Advanced options. */
+
+/* --- create a game: the map across the top, then Who plays and Your game side by side --- */
+#mapsec{grid-column:1/-1;gap:10px}
+#mapRow>span{display:none}
+.seg.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg.maps button[data-v]{display:flex;justify-content:center;align-items:center;gap:8px;min-height:56px;padding:0 6px}
+.seg.maps button[data-v] svg{flex:none;width:36px;height:24px;fill:currentColor;opacity:.78}
+.seg.maps svg .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.seg.maps button span{font-size:15px;line-height:1.1}
+.seg.maps button[aria-pressed=true] svg{opacity:1}
+.mapd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;min-height:1.3em}
+/* the options as rows on wider screens too: the name on the left, the choice on the right */
+#psec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+#psec .seg{min-width:0}
+#psec,#gsec{gap:10px;align-content:start}
+#psec .seg:not(.num) button{min-height:44px}#psec .tog{min-height:44px}
+#sWho button{flex:0 0 auto;padding:0 12px}
+#hostOnly{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+/* someone who joined sees the host's choices, without Your game: Who plays takes the whole width */
+#hostOnly:has(#gsec[hidden]) #psec{grid-column:1/-1}
+.seg.maps button[data-v] span{white-space:nowrap}
+/* Players: the number with arrows either side, on every screen (they stop at 2 and 12) */
+.seg.num{border:0;background:none;border-radius:0;align-items:center;gap:6px;min-width:150px}
+.seg.num>button[data-v]:not([aria-pressed=true]){display:none}
+.seg.num>button[data-v][aria-pressed=true]{flex:1;background:none;color:var(--ink);border:0;font:400 26px/1 var(--serif);min-height:var(--hit);padding:0 6px}
+.seg.num .sa{display:grid;place-items:center;flex:none;width:var(--hit);min-height:var(--hit);border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);color:var(--ink)}
+.seg.num .sa:hover:not(:disabled){border-color:var(--em)}
+/* someone who joined sees the host's choices without arrows (they cannot change them), all alike */
+.lopts.ro .seg.num .sa,.lopts.ro .seg.step .sa{display:none}
+
+/* --- alone with AI: one column, the options and then Start (there is no code and nobody to list) --- */
+#lobby.solo .card.wl{width:min(760px,100%);margin-inline:auto}
+/* alone, Who is the monster is what you play as: Hunted, Monster, Either */
+#lobby.solo #sWho>.sa:first-child{order:-3}#lobby.solo #sWho [data-v=ai]{order:-2}#lobby.solo #sWho [data-v=me]{order:-1}
+#lobby.solo .lcols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
+#lobby.solo #hostOnly{order:1}#lobby.solo .lside{order:2}
+
+/* --- the people here: with "Pick", the host taps a row to make that person the monster --- */
+#plist li{align-items:center}
+#plist .pm{color:var(--em);font-size:14px}
+#plist .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plist li:has(.prow){padding:0;border-bottom:0}
+#plist .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(236,229,214,.1);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#plist .pk{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
+#plist .prow:hover .pk,#plist .prow:focus-visible .pk{border-color:var(--em);color:var(--ink)}
+#plist .prow[aria-pressed=true] .pk{background:var(--em);border-color:var(--em);color:#160802}
+
+/* --- advanced options: The night, Places and Rules on the left, Things to find on the right --- */
+.advc .vh #bAdvR{margin-left:auto}
+.advc .vh #bAdvR svg{width:18px;height:18px}
+@media (min-width:621px),(orientation:landscape){
+ #advO{grid-template-rows:auto auto}
+ #advO>section:nth-child(1){grid-column:1;grid-row:1}
+ #advO>section:nth-child(2){grid-column:1;grid-row:2}
+ #advO>section:nth-child(3){grid-column:2;grid-row:2}
+ #advO>section:nth-child(4){grid-column:2;grid-row:1}
+ #advO>section{align-self:stretch;align-content:start}
+}
+/* held sideways: the left column takes Rules too, so Things to find has the right column to itself */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ /* a definite row, so the card is exactly the screen's height and only the options scroll, not the whole page */
+ #adv{grid-template-rows:minmax(0,1fr)}
+ #advO{grid-template-rows:auto auto 1fr}
+ #advO>section:nth-child(3){grid-column:1;grid-row:3}
+ #advO>section:nth-child(4){grid-column:2;grid-row:1/span 3}
+ #advO>section:nth-child(-n+3){align-self:start}
+}
+/* a phone held sideways, short screens: tighter rows and no subtitles, so the left column (The night, Places, Rules)
+   fits without scrolling */
+@media (max-height:420px) and (min-aspect-ratio:4/5){
+ #advO .osd{display:none}
+ #advO>section{padding:2px 12px 4px}#advO h3{padding:2px 0 0}
+ #advO .f,#advO .tog{min-height:32px}
+ #advO .seg.step .sa{min-height:30px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:30px}
+ .advc .vh{min-height:36px}
+}
+/* the shortest phones (360 px tall): Places loses its heading and its one row says what it is instead */
+@media (max-height:380px) and (min-aspect-ratio:4/5){
+ #advO>section:nth-child(2)>h3{display:none}
+ #advO>section:nth-child(2) .f>span{font-size:0}
+ #advO>section:nth-child(2) .f>span::before{content:"Places in the woods";font-size:var(--fs-s)}
+ #advO #opts{gap:7px}#advO #opts h4{margin-bottom:5px}
+ #advO #gName{height:30px;min-height:30px;padding-top:0;padding-bottom:0}.advc{gap:4px}
+ #advO .tog,#advO .f{min-height:30px}
+ #advO .chips .ichip{min-height:30px;padding-top:0;padding-bottom:0}
+}
+/* an upright phone: the header keeps to one line ("Reset", and the title does not wrap) */
+@media (max-width:480px) and (orientation:portrait){
+ .advc .vh{gap:8px}.advc .vh h2{white-space:nowrap;font-size:var(--fs-l)}
+ .advc .vh #bAdvR .rx{display:none}
+}
+#advO #sObj{margin-top:2px}
+#advO #gName{width:100%;min-width:0}
+/* wide screens: three columns, so the whole sheet fits without scrolling (The night | Places and Rules | Things to find) */
+@media (min-width:1100px) and (min-height:501px){
+ .card.advc{width:min(1120px,100%)}
+ #advO{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr}
+ #advO>section:nth-child(1){grid-column:1;grid-row:1/span 2}
+ #advO>section:nth-child(2){grid-column:2;grid-row:1}
+ #advO>section:nth-child(3){grid-column:2;grid-row:2}
+ #advO>section:nth-child(4){grid-column:3;grid-row:1/span 2}
+}
+/* the things to find: a chip for each, in groups */
+#opts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#opts h4{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
+.chips .ichip{display:inline-flex;align-items:center;gap:7px}
+.chips .ichip::before{content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translate(0,-2px) rotate(-45deg);opacity:0;transition:opacity .15s}
+.chips .ichip[aria-pressed=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
+.chips .ichip[aria-pressed=true]::before{opacity:1}
+.chips .ichip[aria-pressed=false]{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(236,229,214,.35)}
+/* switched off: a short dash where the check mark was, so the name stays centred */
+.chips .ichip[aria-pressed=false]::before{height:0;border-width:0 0 2px 0;transform:translate(0,0);opacity:.55}
+.lopts.ro .ichip{cursor:default}
+
+/* --- phones: the main options are one flat list of rows (phone.css); the map is a row like the rest.
+   Every value sits between its arrows in a box of the same width, so the arrows line up in two columns. --- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
+ #hostOnly{grid-template-columns:minmax(0,1fr)}
+ #mapsec{gap:0}
+ #mapRow>span{display:block}
+ .seg.maps.step{display:flex}
+ .seg.maps.step>button[data-v][aria-pressed=true]{display:block}
+ .seg.maps.step button[data-v] svg{display:none}
+ #hostOnly .seg.step,#hostOnly .seg.num{width:184px;min-width:0;flex:none}
+ #hostOnly .seg.step>button[data-v][aria-pressed=true]{padding:0 8px;overflow:hidden;text-overflow:ellipsis}
+ .mapd{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
+ #psec .f,#gsec .f{gap:10px}
+ #psec,#gsec{gap:0}
+ .seg.num>button[data-v][aria-pressed=true]{font-size:22px;min-height:40px}
+ .seg.num .sa{width:40px;min-height:40px}
+ #sWho.step>button[data-v]{flex:1}
+ #plist .pk{min-height:26px;padding:0 9px;font-size:12px}
+ #plist .prow{min-height:36px}
+ #opts{gap:8px}#opts h4{margin-bottom:5px;font-size:10px}
+ .chips .ichip{min-height:34px;padding:0 11px;font-size:14px}
+}
+@media (max-height:420px) and (min-aspect-ratio:4/5){
+ .seg.num>button[data-v][aria-pressed=true]{min-height:36px}.seg.num .sa{width:36px;min-height:36px}
+ .chips .ichip{min-height:32px}
+}
+/* held sideways: the whole setup fits the screen, nothing scrolls. The code is one line, the note under the people
+   goes (Who can join says the same), and with more than four people they sit two to a row */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lcols{grid-template-columns:minmax(208px,min(34vw,300px)) minmax(0,1fr)}
+ /* the code in the header (placeCode): one line, a small CODE in front of the letters */
+ .lhead #codeRow{flex:none;margin-right:auto;margin-left:4px;padding:2px 4px 2px 10px;gap:10px}
+ .lhead #codeRow>div{display:flex;align-items:baseline;gap:8px}
+ .lhead #codeRow .dim{font:600 0/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}.lhead #codeRow .dim::before{content:'Code';font-size:10px}
+ .lhead #code{font-size:24px;letter-spacing:.1em}
+ .lhead #bCopy{min-height:30px;padding:0 10px;font-size:13px}
+ .lhead .ltit{min-width:0;flex:0 1 auto}
+ #plist.many li:has(.prow){padding:0}
+ .lside:has(#bGo:not([hidden])) #lnote{display:none}
+ #hostOnly{overflow:visible}
+ #hostOnly .f,#hostOnly .tog{min-height:38px}
+ #hostOnly .seg.step .sa,#hostOnly .seg.step>button[data-v]{min-height:34px}#hostOnly .seg.step .sa{width:36px}
+ #hostOnly>.advb{min-height:38px;margin-top:4px}
+ #roleRow{gap:3px}#roleRow>span{font-size:12px}
+ #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+ #plist.many li{padding:2px 0;font-size:13px;line-height:19px;min-width:0}
+ #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
+ #plist.many li>.pm{font-size:0;flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+ #plist.many .prow{min-height:31px;padding:0}
+ #plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
+ #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+}
+/* elsewhere the list goes two to a row from seven people on (the wishes and Make monster give way to a dot) */
+@media not all and (max-height:500px) and (min-aspect-ratio:4/5){
+ #plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+ #plist.lots li{min-width:0;padding:7px 0}
+ #plist.lots li>.dim,#plist.lots .pk{display:none}
+ #plist.lots li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.lots .prow{min-height:40px;padding:0}
+ #plist.lots .prow[aria-pressed=true] .pn{color:var(--em)}
+ #plist.lots .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+}
+@media (max-height:380px) and (min-aspect-ratio:4/5){
+ .lhead{padding-bottom:4px}.lhead h2{font-size:20px}
+ #hostOnly .f,#hostOnly .tog{min-height:36px}
+ #hostOnly .seg.step,#hostOnly .seg.num{width:172px}
+ .mapd{padding-bottom:4px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .advc .vh #bAdvR{min-height:36px;padding:0 10px;font-size:var(--fs-s)}
+ #advO #gnRow{grid-template-columns:auto minmax(0,1fr)}
+}
+
+/* --- the woods are full: your place in line --- */
+#line{z-index:8;background:radial-gradient(ellipse at 50% 35%,rgba(13,17,15,.92),rgba(4,6,5,.97))}
+.lncard{width:min(540px,100%);text-align:center;justify-items:center;gap:14px}
+.lncard .lsm{font-size:clamp(28px,6vh,42px);margin-bottom:2px}
+.lncard h2{font-size:clamp(28px,4.4vw,40px)}
+#lnP{max-width:44ch;line-height:1.4}
+.lnbox{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.lnbox>div{display:grid;gap:5px;align-content:center;padding:14px 10px}
+.lnbox>div+div{border-left:1px solid var(--line)}
+.lnbox span{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#lnPos{font:400 54px/1 var(--serif);color:#fff}#lnEst{font:400 28px/1.1 var(--serif);color:#fff}
+.lnbox small{font-size:13px;color:var(--dim)}
+.lnbar{width:100%;height:4px;border-radius:2px;background:rgba(236,229,214,.1);overflow:hidden}
+.lnbar i{display:block;position:relative;overflow:hidden;height:100%;width:calc(var(--lnp,.1) * 100%);background:var(--em);transition:width .8s var(--ease)}
+.lnbar i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,240,220,.55),transparent);animation:lnSheen 1.8s linear infinite}
+@keyframes lnSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.lncard .row{justify-content:center}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lncard{gap:8px;padding-top:6px;padding-bottom:8px}.lncard .lsm{font-size:26px}.lncard h2{font-size:26px}#lnP{font-size:14px}
+ .lnbox>div{padding:8px 10px}#lnPos{font-size:38px}#lnEst{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){.lnbar i::after{animation:none}}
+.osd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin-top:-4px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.osd{display:none}}
+
+/* --- joining a night that is on: the loading cover with a bar that runs by itself (transform only, so it keeps
+   moving while the page builds the woods) --- */
+#load.join #bar{position:relative;overflow:hidden}
+#load.join #bar i{position:absolute;inset:0;width:40%!important;animation:joinBar 1.3s var(--ease) infinite}
+@keyframes joinBar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#load.join #bar i{animation-duration:3s}}
+
+/* --- the pause card: "Game code", the code in big letters, Share; for an open game a line under it --- */
+.pcbox{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l s" "c s" "o o";align-items:center;column-gap:var(--s3);row-gap:2px;padding:10px 10px 10px 16px}
+.pcbox .pcl{grid-area:l;flex:none;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.pcbox .pcc{grid-area:c;font-size:clamp(34px,8vh,52px);letter-spacing:.16em}
+.pcbox #pcShare{grid-area:s}
+.pcbox .pco{grid-area:o;font-size:var(--fs-s);color:var(--dim);line-height:1.3;padding-top:4px}
+.pcbox.open .pco{color:#cfe8bc}
+
+/* --- open games on a phone: the Join pill never wraps or leaves the row; upright, the details go under the name --- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
+ .ogm i{white-space:nowrap}
+ .ogm span{min-width:0}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){ .ogm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ogm{min-width:0;flex:0 1 auto}.ogn{flex:1 1 auto;min-width:0} }
+@media (max-width:620px) and (orientation:portrait){
+ .og{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n j" "m j";column-gap:12px;row-gap:3px;padding:11px 12px 11px 14px}
+ .og .ogn{grid-area:n}.og .ogm{display:contents}
+ .og .ogm span{grid-area:m;text-align:left;font-size:12.5px}
+ .og .ogm i{grid-area:j;align-self:center}
+ .ogn b{font-size:19px}
+}
+
+/* --- "Connection lost / Trying to get you back in" (and the other waits in a game): a small centred panel over
+   the woods, with a turning ring, so it reads as the game working on it and not as stray text --- */
+#wait .card{width:min(420px,100%);justify-items:center;text-align:center;gap:8px;padding:22px 28px 16px;border-radius:12px;
+ background:linear-gradient(180deg,rgba(23,24,20,.95),rgba(12,14,12,.95));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#wait .card::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid rgba(236,229,214,.22);border-top-color:var(--em);animation:spin .9s linear infinite;margin-bottom:4px}
+#wait #wt{margin:0}
+#wait #wi{margin:0;max-width:34ch}
+#wait #bWL{margin-top:6px}
+
+/* small fixes: the solo setup's Leave is the same size as everywhere (menu.css's ".solo span" is for the menu's
+   solo row, not this screen); "Who is the monster" on one line; the place in line in the text face (the display
+   face draws a 1 that reads as "1.") */
+#lobby.solo .back span{font-size:inherit}
+#whoL{white-space:nowrap}
+#lnPos{font-family:var(--sans);font-weight:500}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p></div>
@@ -671,22 +929,32 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  <div class="lcols">
   <div class="lside">
    <div class="codecard" id="codeRow"><div><p class="dim">Friends join with this code</p><div id="code"></div></div><button class="sm" id="bCopy">Copy</button></div>
-   <div class="f"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
+   <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
+   <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
    <div id="pbox"><h3 id="pcount">People here</h3><ul id="plist"></ul></div>
    <p class="dim" id="lnote"></p>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
+   <section class="osec" id="mapsec"><h3>The map</h3>
+    <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map">
+     <button data-v="0"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 27 10 9l5 18zM13 27l6-21 6 21zM22 27l5-17 5 17zM30 27l6-20 6 20zM39 27l4-13 4 13z"/></svg><span>Deep Forest</span></button>
+     <button data-v="1"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 27 9 10l5 17zM12 27l5-15 5 15zM36 27l5-17 5 17z"/><path class="ln" d="M23 27v-6l4.5-4 4.5 4v6M2 27.5h44"/></svg><span>Woodland</span></button>
+     <button data-v="2"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="ln" d="M2 27.5h44M6 27c0-4 1-7 2-9M10 27c0-3-1-6-2-8M17 27c0-4 1-6 3-8M21 27c0-3 0-5-1-7M28 27c0-4 1-7 2-9M32 27c0-3-1-6-3-8"/><path d="M36 27l5-15 5 15z"/></svg><span>Meadows</span></button>
+     <button data-v="3"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M3 27 8 9l5 18zM11 27l4-13 4 13z"/><path class="ln" d="M2 27.5h44M23 27c0-3 1-6 2-8M27 27c0-3-1-5-2-7M31 27c0-3 1-5 2-7M36 27v-5l4-3.5 4 3.5v5"/></svg><span>Mixed</span></button>
+     <button data-v="4"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="ln" d="M2 27.5h44M3 22h21M3 17h21M6 14v13M14 14v13M22 14v13M29 27v-9l6.5-5 6.5 5v9M33 27v-5h5v5"/></svg><span>Farmland</span></button>
+    </div></div>
+    <p class="mapd" id="mapD"></p>
+   </section>
+   <section class="osec" id="psec"><h3>Who plays</h3>
+    <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
+    <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
+    <div class="f"><span id="whoL">Who is the monster</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
+    <button class="tog" id="tFill">Fill empty places with bots<i></i></button>
+   </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
-    <div class="f" id="gnRow"><span>Game name</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Game name" autocomplete="off" spellcheck="false"></div>
-   </section>
-   <section class="osec" id="msec"><h3>The night</h3>
-    <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <div class="f"><span>People in the woods</span><div class="seg" id="sPpl"></div></div>
-    <button class="tog" id="tFill">Fill empty places with AI<i></i></button>
-    <div class="f"><span>The woods</span><div class="seg" id="sLand"><button data-v="0">Mostly forest</button><button data-v="1">Some places</button><button data-v="2">Built up</button></div></div>
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
   </div>
@@ -701,7 +969,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  <div class="pmain">
   <p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p>
   <h2 id="pt"></h2><p class="dim" id="pinfo"></p>
-  <div class="pcbox" id="pcBox" hidden><span class="pcl" id="pcOpen">Friends join with this code</span><b class="pcc" id="pcCode"></b><button class="sm ico" id="pcShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div>
+  <div class="pcbox" id="pcBox" hidden><span class="pcl">Game code</span><b class="pcc" id="pcCode"></b><span class="pco" id="pcOpen"></span><button class="sm ico" id="pcShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div>
  </div>
  <nav class="pnav" aria-label="Paused">
   <button class="big" id="bRes">Back to the woods</button>
@@ -712,26 +980,39 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 </div></section>
 <!-- create a game: the advanced options, over the waiting room -->
 <section id="adv" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="advH"><div class="card w advc">
- <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2></header>
+ <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button></header>
  <div id="advO" class="lopts">
-  <section class="osec"><h3>The night</h3>
-   <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
-   <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
-   <div class="f" id="compRow"><span>AI people</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
-  </section>
-  <section class="osec"><h3>Things to find</h3>
-   <div class="f"><span>How many</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>
-   <div class="f"><span>Which</span><div id="opts"></div></div>
-  </section>
-  <section class="osec"><h3>Rules</h3>
-   <button class="tog" id="tFF">Friendly fire<i></i></button>
-   <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
-  </section>
- </div>
+   <section class="osec"><h3>The night</h3>
+    <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
+    <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
+    <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
+    <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
+   </section>
+   <section class="osec"><h3>Places in the woods</h3><p class="osd">Houses, barns, old cars, lamp posts and camps</p>
+    <div class="f"><span>How many</span><div class="seg" id="sObj"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Many</button><button data-v="3">Lots</button></div></div>
+   </section>
+   <section class="osec"><h3>Rules</h3>
+    <button class="tog" id="tFF">Friendly fire<i></i></button>
+    <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
+   </section>
+   <section class="osec"><h3>Things to find</h3>
+    <div class="f"><span>How many</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>
+    <div id="opts"></div>
+   </section>
+  </div>
 </div></section>
 <section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS">Skip, I know how to play</button></div></div></section>
+<!-- the site is full: a place in line, let in automatically when a place comes free -->
+<section id="line" class="ui scr" hidden><div class="card lncard" role="status" aria-live="polite">
+ <p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p>
+ <h2>The woods are full</h2>
+ <p class="dim" id="lnP">Everyone playing right now fills the woods. You are in line, and you will be let in as soon as someone leaves.</p>
+ <div class="lnbox"><div><span>Your place</span><b id="lnPos">1</b><small id="lnOf"></small></div><div><span>Wait</span><b id="lnEst"></b><small>estimated</small></div></div>
+ <div class="lnbar" aria-hidden="true"><i></i></div>
+ <div class="row"><button class="sm" id="lnSolo">Play alone with AI instead</button><button class="txt" id="lnX">Leave the line</button></div>
+</div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
-<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
+<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
 <section id="hist" class="ui scr" hidden><div class="card hcard"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
 <section id="warn" class="ui scr" hidden><div class="card"><h2>Before you go in</h2><p id="wP">This game has blood and gore in it. People get hurt, lose arms and legs, and die, and it is meant to be frightening. If you would rather not see that, this might not be the game for you.</p><div class="row"><button class="big" id="wY">I am fine with that</button><button class="txt" id="wN">Not for me</button></div></div></section>
 <section id="set" class="ui" hidden><div class="in">
@@ -1774,20 +2055,34 @@ const edgeD=(x,z)=>hypot(x,z);
 const RT={pine:{d:.5,s:[0,0,1,10,10,14,9,11,2,12,5,4]},old:{d:.44,s:[4,4,0,10,3,9,11,14,2]},dead:{d:.46,s:[2,3,10,14,9,11,12,13,13,2]},
  thicket:{d:.62,s:[1,6,5,10,14,13,9,0]},birch:{d:.52,s:[7,7,13,13,7,2,12,1]},mixed:{d:.5,s:[0,1,7,8,10,13,9,14,2,11]},fir:{d:.58,s:[5,5,1,10,14,11,6]},
  rocks:{d:.3,s:[0,10,9,12,2,11],rk:3},field:{d:.03,s:[3,13,12],clr:50},barn:{d:.4,s:[0,1,10,7,13],clr:36},wreck:{d:.42,s:[0,1,2,10],clr:11},
- lamp:{d:.45,s:[0,10,1,14],clr:10},camp:{d:.45,s:[0,1,7,10],clr:10},cabin:{d:.5,s:[0,1,10,7,14],clr:9},over:{d:.45,s:[0,10,1,14,6],clr:16}};
+ lamp:{d:.45,s:[0,10,1,14],clr:10},camp:{d:.45,s:[0,1,7,10],clr:10},cabin:{d:.5,s:[0,1,10,7,14],clr:9},over:{d:.45,s:[0,10,1,14,6],clr:16},
+ /* open country (Meadows, Mixed, Farmland): wide tall-grass clearings, and thin scrub woods between them */
+ meadow:{d:.07,s:[3,13,12,7,0],clr:58},scrub:{d:.17,s:[7,7,13,0,3,12,1]}};
+/* The five maps of game setup (opt.map): which regions the woods are made of, how thick the trees grow (td) and how
+   often a glade opens up (gl: lower is more often). Places (barns, cabins, wrecks, lamps, camps) are on every map;
+   how many is the Objects option (opt.obj 0-3: Few, Normal, Many, Lots), as a share of all regions. */
+const MAP_KIND=[
+ {n:'Deep Forest',bag:w=>[...w,...w,...w,'thicket','fir','fir','old'],td:1.1,gl:.74},
+ {n:'Woodland',bag:w=>[...w,...w,'field','field','scrub'],td:1,gl:.62},
+ {n:'Meadows',bag:w=>[...w.slice(0,4),...Array(10).fill('scrub'),...Array(14).fill('meadow'),'field','field','field'],td:.72,gl:.42},
+ {n:'Mixed',bag:w=>[...w,...Array(5).fill('scrub'),...Array(7).fill('meadow'),'field','field','field'],td:1,gl:.55},
+ {n:'Farmland',bag:w=>[...w,...Array(13).fill('field'),'barn','barn','barn','scrub','scrub','scrub','meadow','meadow'],td:.92,gl:.6}];
+const PLACE_SHARE=[.07,.12,.22,.34];
+let MAPK=MAP_KIND[1];
 let regs=new Map(),REGL=[],ITEMS=[];
 /* the land: hills and the overlook (hRaw), cliffs, water and the rim (hFeat in 21-layout) */
 function baseH(x,z){return hFeat(x,z)}
 function reg(i,j){return regs.get(i*1000+j)}
-function buildRegions(land=1){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
+function buildRegions(land=1,map=1,obj=land){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
  /* wild woods far outnumber places: you can walk a long way before you find anything */
  const wild=['pine','pine','fir','old','old','dead','dead','thicket','birch','mixed','mixed','fir','birch','pine','old','rocks','dead','mixed'],plc=['barn','wreck','lamp','camp','cabin'];
- const bag=land==0?[...wild,...wild,...wild,...plc,'field']:land==2?[...wild,...plc,...plc,'cabin','field']:[...wild,...wild,...plc,'field','field'];
+ MAPK=MAP_KIND[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=PLACE_SHARE[clamp(obj|0,0,3)],np=max(1,round(sh*base.length/(1-sh)));
+ const bag=[...base];for(let k=0;k<np;k++)bag.push(plc[k%plc.length]);
  const ring=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){let t=bag[floor(hsh(i,j,11)*bag.length)];const r={i,j,t,x:(i+(hsh(i,j,12)-.5)*.5)*REG,z:(j+(hsh(i,j,13)-.5)*.5)*REG,yaw:hsh(i,j,14)*TAU};if(!i&&!j){r.t='over';r.x=r.z=0}regs.set(i*1000+j,r);REGL.push(r);if(max(abs(i),abs(j))==1)ring.push(r)}
  /* the first ring always has loot worth walking to; west stays wild for the sunset view */
  const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);reg(-1,0).t='pine';
  /* two rings out there is nothing built: the first walk is through the woods */
- for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&hsh(r.i,r.j,16)<.6)r.t=hsh(r.i,r.j,17)<.5?'dead':'pine';if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t='pine';r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
+ for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=hsh(r.i,r.j,17)<.5?'dead':'pine';if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t='pine';r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
  buildLayout(land);for(const r of REGL)if(r.S)r.h=hFeat(r.x,r.z);
  ITEMS=[];let id=0;const loc=(r,x,z,y)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.h+y,r.z-x*s+z*c]};const it=(k,p,o={})=>ITEMS.push({id:id++,k,p,yaw:hsh(id,3,5)*TAU,...o});
  const nv=REGL.filter(r=>r.S&&r.t!='lamp'&&hypot(r.x,r.z)>200&&hypot(r.x,r.z)<620).sort((a,b)=>hsh(a.i,a.j,90)-hsh(b.i,b.j,90))[0];if(nv)it('nvg',nv.t=='barn'?loc(nv,-2.4,-5.2,.65):nv.t=='wreck'?loc(nv,.1,-.8,.78):loc(nv,.3,-.4,.08));
@@ -1808,9 +2103,9 @@ function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.
  const e=rimDist(x,z);if(e>-12)return null;/* nothing tall blocks the sky at the rim */
  if(x<0&&x>-92&&abs(z)<-x*.5+7)return null;/* sunset window */
  if(maskAt(x,z,3)>.45||waterAt(x,z)!=null)return null;/* trails, the road, water and props stay open */
- const[r]=regionAt(x,z),R=RT[r.t];let den=R.d+.2*n2(x/38+4,z/38);if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16);if(d<R.clr)return null;if(r.t=='field'&&d<R.clr+16)den=.3}
+ const[r]=regionAt(x,z),R=RT[r.t];let den=(R.d+.2*n2(x/38+4,z/38))*MAPK.td;if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16);if(d<R.clr)return null;if(r.t=='field'&&d<R.clr+16)den=.3}
  if(e>-70)den*=.35+.65*smooth(-40,-70,e);
- if(n2(x/55+80,z/55)>.62)return null;/* glades */if(n2(x/23+9,z/23+40)>.7)return null;if(hsh(i,j,3)>den)return null;
+ if(n2(x/55+80,z/55)>MAPK.gl)return null;/* glades */if(n2(x/23+9,z/23+40)>.7)return null;if(hsh(i,j,3)>den)return null;
  let sp=R.s[floor(hsh(i,j,4)*R.s.length)];if(e>-70&&TREES[sp].H>14)sp=hsh(i,j,10)<.5?9:12;/* only low snags near the edge */
  const s=.70+.62*pow(hsh(i,j,5),1.4),T_=TREES[sp];return{x,z,y:terrainH(x,z),s,sp,a:hsh(i,j,6)*TAU,tl:(hsh(i,j,7)-.5)*(hsh(i,j,9)<.06||T_.dead?.5:.1),tm:(hsh(i,j,8)-.5)*(hsh(i,j,9)<.06||T_.dead?.5:.1),r:T_.r*s,H:T_.H*s,i,j}}
 const chunks=new Map();let chunkClock=0;
@@ -3671,9 +3966,27 @@ function simStep(dt,inputs){G.t+=dt;worldFall();for(const e of G.ents){const I=e
  if(G.phase=='play'&&!G.winner){const H=hunters(),M=monsters();if(!H.some(alive)||H.every(h=>!alive(h)||h.kst))endGame('monster');else if(!M.some(alive))endGame('people');else if(G.t>=G.len)endGame('dawn')}}
 function endGame(w){G.winner=w;G.endT=G.t;emit('end',{w,R:result(w)})}
 /* everything worth remembering about a night, small enough to keep and to send */
-function result(w){const n1=v=>Math.round(v*10)/10,out={at:Date.now(),w,t:Math.round(G.t),len:G.len,P:[],M:[]};for(const h of hunters()){const m=G.ents.find(x=>x.id==h.by),ks=h.kst&&h.state!='dead',k=G.ents.find(x=>x.id==h.killer),ok=alive(h)&&!h.kst;out.P.push({id:h.id,n:h.name,ap:h.ap,ok:ok?1:0,how:ok?'':ks?['head','half','neck'][m?m.kv:2]:h.how,at:ok?0:Math.round(h.deadAt||G.t),lb:[...h.limb],bk:[...h.brk],wd:[...h.wound],g:n1(h.gore||0),hl:h.headless?1:0,tn:h.torn||ks&&m&&m.kv==1?1:0,hm:h.helm?1:0,nv:h.nvg?1:0,tl:h.tool?h.tool.k:null,lf:ok?Math.round(h.life):0,sd:Math.round(h.sd||0),sh:h.sh||0,wl:Math.round(h.wl||0),kb:k&&k!==h&&!k.mon&&/^(shot|m_|t_)/.test(h.how||'')?k.name:'',ai:h.ai?1:0})}
+function result(w){const n1=v=>Math.round(v*10)/10,out={at:Date.now(),w,t:Math.round(G.t),len:G.len,P:[],M:[]};for(const h of hunters()){const m=G.ents.find(x=>x.id==h.by),ks=h.kst&&h.state!='dead',k=G.ents.find(x=>x.id==h.killer),ok=alive(h)&&!h.kst;out.P.push({id:h.id,n:h.name,ap:h.ap,ok:ok?1:0,how:ok?'':ks?['head','half','neck'][m?m.kv:2]:h.how,at:ok?0:Math.round(h.deadAt||G.t),lb:[...h.limb],bk:[...h.brk],wd:[...h.wound],g:n1(h.gore||0),hl:h.headless?1:0,tn:h.torn||ks&&m&&m.kv==1?1:0,hm:h.helm?1:0,nv:h.nvg?1:0,tl:h.tool?h.tool.k:null,lf:ok?Math.round(h.life):0,sd:Math.round(h.sd||0),sh:h.sh||0,wl:Math.round(h.wl||0),kb:k&&k!==h&&!k.mon&&/^(shot|m_|t_)/.test(h.how||'')?k.name:monsters().length>1&&!ok?monBy(h):'',ai:h.ai?1:0})}
  for(const m of monsters()){const K=hunters().filter(h=>(!alive(h)||h.kst)&&(h.kst?h.by==m.id:h.lastMon==m.id)).map(h=>Math.round(h.deadAt||G.t)).sort((a,b)=>a-b);out.M.push({id:m.id,n:m.ai?'':m.name||'',lf:Math.max(0,Math.ceil(m.life)),ml:m.maxLife,ok:alive(m)?1:0,k:K.length,k1:K[0]||0,k2:K.length?K[K.length-1]:0,sd:Math.round(m.sd||0),sl:m.sl||0,wl:Math.round(m.wl||0),g:n1(m.gore||0),sk:m.skin||0})}return out}
 
+/* with two monsters, which one got this person (for the results: 'Head bitten off by the second monster') */
+function monBy(h){const m=G.ents.find(x=>x.mon&&x.id==(h.kst?h.by:h.lastMon));return!m?'':m.ai||!m.own?monName(m.skin||0,2).replace(/^The/,'the'):m.name||''}
+/* --- someone joining in the middle of a night (host) ---
+   They come in as a hunter next to living people, the ones furthest from the monster first; with nobody
+   left standing, on a trail near the start. Never within 45 m of a monster, never in or by water, never
+   near the rim, not inside a tree, on a rock or in a building, and not on a steep slope. */
+function lateSpot(){const M=monsters().filter(alive),mD=(x,z)=>M.reduce((d,m)=>min(d,hypot(m.pos[0]-x,m.pos[2]-z)),1e9);
+ const ok=(x,z,far)=>{if(rimDist(x,z)>-30||mD(x,z)<far||structAt(x,z))return false;for(const[a,b]of[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(waterAt(x+a,z+b)!=null)return false;
+  const h=terrainH(x,z);if(abs(terrainH(x+1,z)-h)>.55||abs(terrainH(x,z+1)-h)>.55||surf(x,z,h+3)>h+.15)return false;let t=0;treesNear(x,z,q=>{if(hypot(q.x-x,q.z-z)<(q.r||.4)+.9)t=1});return!t};
+ const at=(x,z,yaw)=>({p:[x,terrainH(x,z),z],yaw});
+ const H=hunters().filter(h=>alive(h)&&!h.kst&&h.state=='ok').sort((a,b)=>mD(b.pos[0],b.pos[2])-mD(a.pos[0],a.pos[2]));
+ for(const h of H){if(mD(h.pos[0],h.pos[2])<45)continue;for(const r of[3,4.5,6.5,9])for(let k=0;k<12;k++){const a=k/12*TAU+h.id,x=h.pos[0]+cos(a)*r,z=h.pos[2]+sin(a)*r;if(ok(x,z,45))return at(x,z,atan2(h.pos[0]-x,h.pos[2]-z))}}
+ for(const far of[60,45,30])for(const r of[5,14,28,50,80,120,170,220])for(let k=0;k<28;k++){const a=k/28*TAU+r,x=cos(a)*r,z=sin(a)*r;if((r<10||maskAt(x,z,0)>.35)&&ok(x,z,far))return at(x,z,atan2(-x,-z))}
+ for(let i=0;i<400;i++){const a=random()*TAU,r=sqrt(random())*280,x=cos(a)*r,z=sin(a)*r;if(ok(x,z,30))return at(x,z,atan2(-x,-z))}
+ return at(-4.2,0,-PI/2)}
+/* a person who joined late, made the same way on every machine from {id, own, name, ap} */
+function mkLate(d,p,yaw){const e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[...p],yaw,look:yaw});headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}else if(e.lt)e.lt.lit=1;
+ e.pos[1]=surf(e.pos[0],e.pos[2],500);e.late=1;refreshHold(e);return e}
 /* ===== Active ragdoll =====
    Every fall, every death and every struggle to get back up runs through this. The body is a set of
    particles (one per joint) held together by bone-length constraints, with joint limits so knees and
@@ -5115,7 +5428,7 @@ fxHook=e=>{switch(e.type){case'ask':case'askr':askFx(e);break;
  case'shot':sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
  case'rk':if(!G.host)takeRock(e.x,e.z);break;
  case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':'You are dead.',4);break}
- case'mdead':say('It stopped moving.',5);break;case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
+ case'mdead':{/* with two monsters, say which this was */const M=monsters(),left=M.filter(m=>alive(m)&&m.id!=e.id).length;say(M.length<2?'It stopped moving.':left?'One of them stopped moving. The other is still out there.':'The other one stopped moving too.',5);break}case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
 /* --- things in hands and on heads --- */
 const dirQ=(g,up=[0,1,0])=>{let x=cross(up,g);x=len(x)<.05?[1,0,0]:norm(x);return m3q([...x,...cross(g,x),...g])};
 const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.085};
@@ -5178,7 +5491,7 @@ function logic(dt){
   if(G.host){for(const q in G.rin){const r=G.rin[q];G.inp[q]=r}if(me&&I)G.inp[me.id]=I;else if(me)G.inp[me.id]={...IDLE,yaw:me.look,pitch:me.pitch};for(let i=0;i<n;i++){simStep(dt/n,G.inp);for(const q in G.inp)for(const k of EDGE)G.inp[q][k]=0}
    for(const[i,v]of G.dirty)G.chg.set(i,v);G.saveT=(G.saveT||0)+dt;if(G.saveT>4&&!G.winner){G.saveT=0;store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()})}
    if(!solo()){netT+=dt;if(netT>.045){netT=0;Net.send('s',{gt:r2(G.t),E:G.ents.map(packEnt),D:[...G.dirty].map(([i,v])=>[i,v&&itWire(v)]),V:G.ev});G.ev=[];G.dirty.clear()}}else{G.ev=[];G.dirty.clear()}}
-  else{if(I){const a=G.acc=G.acc||{};for(const k in I)if(EDGE.includes(k)){if(I[k])a[k]=1}else a[k]=I[k];inT+=dt;if(inT>.03){inT=0;Net.send('in',{eid:me.id,I:a});G.acc={}}}
+  else{if(I){const a=G.acc=G.acc||{};for(const k in I)if(EDGE.includes(k)){if(I[k])a[k]=1}else a[k]=I[k];inT+=dt;if(inT>.03){inT=0;Net.send('in',{eid:me.id,I:a,to:LB.hostId||undefined})/* only the host needs it (94: LB.hostId) */;G.acc={}}}
    G.t+=dt;for(const e of G.ents){if(e.np){e.np=madd(e.np,e.vel,dt);e.pos=mix3(e.pos,e.np,1-exp(-14*dt));e.yaw=dampA(e.yaw,e.ny,14,dt);if(e.anim)e.anim.t+=dt;if(e.state=='dead')e.deadT=(e.deadT||0)+dt;e.st+=dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35?1:0,5,dt)}}for(const it of G.items)if(it.fly&&it.v)bodyStep(it,dt)}
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;showEnd()}}
  grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14))e.frozen=1}
@@ -5194,7 +5507,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2)env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=camFor(e,dt);fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
   if(me&&e===me){if(me.mon){post.mon=.6;post.blood=me.blood;post.sense=me.eye}else{const low=smooth(48,8,me.life);post.hurt=clamp((70-me.life/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));post.tir=me.tired?1:smooth(45,5,me.en)*.7;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95)*(me.ap&&[6,8].includes(me.ap.f)?.93:1);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz,low*.75)*(.25+.75*S.shake);fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
-  if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18}
+  if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt)}
  if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
  if(window.__T&&window.__NOPOST){post.dz=post.hurt=post.tir=0;roll=0;FX.shake=0}
  if(FX.shake>.3&&!(FX.rb>T0)){FX.rb=T0+.2;rumble(min(1,FX.shake),200)}if(FX.shake>0){const s=FX.shake*.09*S.shake;D=norm(add(D,[sin(T0*47)*s,sin(T0*53+1)*s,sin(T0*41+2)*s]));roll+=sin(T0*39)*s*.5}
@@ -5220,7 +5533,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  /* low mist that drifts between the trunks */for(let i=0;i<16;i++){const a=h3(i,3,1)*TAU,r=5+h3(i,4,2)*26,cx=round(cam[0]/60)*60,x=cam[0]+cos(a+T0*.004)*r,z=cam[2]+sin(a+T0*.004)*r;parts.push({p:[x,terrainH(x,z)+.7,z],s:5+h3(i,1,9)*4,r:.32,a:0,t:3,c:[env.fogC[0]*1.1,env.fogC[1]*1.1,env.fogC[2]*1.1,.16],sd:h3(i,7,7)})}
  parts.sort((a,b)=>dist(b.p,cam)-dist(a.p,cam));const prt=parts.map(p=>({p:p.p,s:p.s,c:p.c,t:p.t,a:p.r!=null&&p.t!=2&&p.t!=4?p.r:1,r:p.a||0,sd:p.sd||0}));
  const bl=new Float32Array(32);G.blood.map(b=>[dist(b.p,cam),b]).sort((a,b)=>a[0]-b[0]).slice(0,8).forEach(([,b],i)=>bl.set([...b.p,b.r*smooth(0,1,b.k)+.05],i*4));
- const op=new Float32Array(48);let on=0;for(const r of REGL){const c=RT[r.t].clr;if(c>30&&on<12&&hypot(r.x-cam[0],r.z-cam[2])<380)op.set([r.x,r.z,c,1],on++*4)}
+ const op=new Float32Array(48);let on=0;{/* the 12 nearest open clearings (Meadows has many) */const O=REGL.filter(r=>RT[r.t].clr>30&&hypot(r.x-cam[0],r.z-cam[2])<380);if(O.length>12)O.sort((a,b)=>hypot(a.x-cam[0],a.z-cam[2])-hypot(b.x-cam[0],b.z-cam[2]));for(const r of O.slice(0,12))op.set([r.x,r.z,RT[r.t].clr,1],on++*4)}
  const bend=new Float32Array(32);G.ents.slice(0,8).forEach((e,i)=>bend.set([e.pos[0],e.pos[1]+.3,e.pos[2],e.mon?1.5:.85],i*4));
  const ents=[...G.ents,...G.gibs].filter(e=>e.gib||e.rig.w&&e.rig.w.pel);for(const e of G.ents)e.noHead=e===CAMV.hide;
  const view=M4.look(cam,add(cam,D),up),proj=M4.persp(hx,hy,CAMN,CAMF);CAMV.fy=damp(CAMV.fy??cam[1],terrainH(cam[0],cam[2]),1.2,dt);
@@ -5231,7 +5544,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
 const mapC=$('map').getContext('2d');let mapT=0,prS='';
 let useI='',actI='',stI='';
 let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);$('map').hidden=$('mst').hidden=!(al&&me.mon);if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=n+(n==1?' person left':' people left'),w=floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')+' until dawn';if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop';if(al){const x=me.use||me.act?null:interact(me);const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq')&&!/down|held|pinned/.test(me.state);
-   if(x){s=x.s;ai=x.a=='treat'?'aid':/light/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){s=arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use&&me.use.k=='self')ai='aid';else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb'}else if(me.mon&&me.state=='tree'){s='#'+(DEV=='pad'?padName(padMap().jump):keyName(S.keys.jump))+'|Leap where you look';ai='climb'}}else if(on&&(me.deadT||0)>2){const w=specOf();s='#'+(TOUCH?'Tap':DEV=='pad'?padName(padMap().use):'Click')+'|'+(w===me?'See the others':w.mon?w.ai?'The monster':cleanName(w.name):cleanName(w.name)+(alive(w)?'':', dead'))}
+   if(x){s=x.s;ai=x.a=='treat'?'aid':/light/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){s=arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use&&me.use.k=='self')ai='aid';else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb'}else if(me.mon&&me.state=='tree'){s='#'+(DEV=='pad'?padName(padMap().jump):keyName(S.keys.jump))+'|Leap where you look';ai='climb'}}else if(on&&(me.deadT||0)>2){const w=specOf();s='#'+(TOUCH?'Tap':DEV=='pad'?padName(padMap().use):'Click')+'|'+(w===me?'See the others':w.mon?w.ai?(monsters().length<2?'The monster':cleanTitle(w.name)):cleanName(w.name):cleanName(w.name)+(alive(w)?'':', dead'))}
  if(TOUCH&&s[0]!='#'&&s)s=s.replace(/^Hold to /,'Hold: ');if(TOUCH&&s.startsWith('#')&&al)s='';
  if(al&&!S.hint&&!coach.on&&!me.mon)s='';
  if(s!=prS){prS=s;const p=$('prt');p.textContent='';if(s){const m=s.match(/^#([^|]+)\|(.*)/);const b=document.createElement('b');b.textContent=m?m[1]:DEV=='pad'?padName(padMap().act):keyName(S.keys.act);if(!TOUCH)p.append(b);p.append(m?m[2]:s)}}
@@ -5281,7 +5594,7 @@ function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=
 function rumble(s,ms){if(DEV!='pad'||!S.shake)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.shake,weakMagnitude:s*.6*S.shake})}catch(e){}}
 function padNav(x,y){const R_=['dlg','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input')].filter(e=>e.offsetParent&&!e.disabled);if(!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}}
 /* --- screens --- */
-const show=id=>{$('adv').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
+const show=id=>{$('adv').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn','line'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
 /* the settings gear: only on the main menu itself (not while customizing, not in a night; the pause screen has its own) */
 function gearSync(){const g=$('gear'),v=!$('menu').hidden&&G.phase=='menu'&&MENU.mode=='home'&&$('set').hidden;if(g.hidden==v)g.hidden=!v}
 $('gear').innerHTML=svg('gear');$('pz').innerHTML=svg('menu');$('bSet').firstChild.innerHTML=IC.gear;$('set').querySelector('h2 svg').innerHTML=IC.gear;$('gear').onclick=()=>openSet('game');
@@ -5290,9 +5603,10 @@ function closeSet(){$('set').hidden=true;if(paused)$('pause').hidden=false;menuS
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
 Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m.from);if(e&&G.rin&&m.I&&typeof m.I=='object'){const I=m.I;for(const k of['mx','mz','yaw','pitch','fw','sd'])I[k]=clamp(+I[k]||0,-7,7);const o=G.rin[e.id]||{};for(const k of EDGE)if(o[k]&&!I[k])I[k]=1;G.rin[e.id]=I}},
- s(m){if(LB.host||G.phase=='menu'||!G.setup)return;if(waiting)unwait();G.t=m.gt;m.E.forEach(o=>unpack(o));for(const[i,v]of m.D)putItem(i,v);m.V.forEach(e=>fxHook(e))},
- /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;const id=G.pids[m.pid];const e=G.ents.find(e=>e.id==id);if(!e){Net.send('no',{to:m.from,why:'full'});return}if(e.own&&e.own!=m.from&&e.own!=Net.id&&!e.away){}e.own=m.from;e.away=false;e.ai=null;G.setup.ents.find(d=>d.id==id).own=m.from;Net.send('resume',{to:m.from,setup:G.setup,full:fullState(),eid:id})},
- resume(m){if(LB.host)return;m.setup.ents.forEach(d=>{if(d.id==m.eid)d.own=Net.id});startMatch(m.setup,m.full);unwait()},hello(){if(!LB.host&&waiting)askBack()}});
+ s(m){if(LB.host||G.phase=='menu'||!G.setup)return;if(waiting)unwait();G.t=m.gt;m.E.forEach(o=>unpack(o));/* G.chg too, so that whoever hosts next has every item move */for(const[i,v]of m.D){putItem(i,v);G.chg&&G.chg.set(i,v)}m.V.forEach(e=>fxHook(e))},
+ /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;const id=G.pids[m.pid];const e=G.ents.find(e=>e.id==id);if(!e){Net.send('no',{to:m.from,why:'full'});return}admitBack(m.from,e)},
+ /* in: coming back, or joining a night in progress (late: fade in where the host put us) */
+ resume(m){resumeIn(m)},hello(){if(!LB.host&&waiting)askBack()}});
 /* --- how to play: always shows the controls as they are set right now --- */
 const bindTxt=(a,x)=>{const map={use:'use',aim:'aim',act:'act',jump:'jump',run:'run',crouch:'crouch',light:'light',bind:'bind',sight:'sight',roar:'roar',view:'view',drop:'drop'};if(DEV=='pad'){const i=padMap()[a=='sight'?'light':map[a]];return a=='move'?'Left stick':a=='look'?'Right stick':padName(i)}if(DEV=='touch')return null;return a=='move'?[S.keys.fwd,S.keys.left,S.keys.back,S.keys.right].map(keyName).join(' '):a=='look'?'Mouse':a=='use'?'Left mouse':a=='aim'?'Right mouse':keyName(S.keys[a])};
 function bindEl(a){const t=bindTxt(a);if(t!=null)return el('b',null,t);const q=el('b','bi');if(a=='move')q.textContent=S.swap?'Right thumb':'Left thumb';else if(a=='look')q.textContent=S.swap?'Left thumb':'Right thumb';else q.innerHTML=svg(a=='aim'?'throw':a=='bind'?'aid':a=='light'?'snuff':a=='use'?'hit':a=='act'?'grab':a=='sight'?'eye':a=='crouch'?'crouch':a);return q}
@@ -5307,29 +5621,34 @@ const coach={on:0,i:0,t:0,start(){this.on=1;this.i=0;this.t=0;this.L=G.me&&G.me.
  tick(dt){if(!this.on||!G.me||G.phase!='play'||!alive(G.me))return;const s=this.L[this.i],T=$('tip');if(!s){this.on=0;T.hidden=true;say(G.me.mon?'Now hunt.':'Stay close to the others.',4);return}if(this.sh!=this.i+DEV){this.sh=this.i+DEV;T.textContent='';T.append(bindEl(s[0]),el('span',null,s[1]));T.hidden=false}this.t+=dt;if(this.ok||s[2](G.me)&&this.t>.8)this.ok=(this.ok||0)+dt;if(this.ok>1||this.t>16){this.i++;this.t=0;this.ok=0}}};
 /* --- coming back to a night in progress --- */
 const resumable=()=>{const m=store.get('match',null);return m&&Date.now()-m.at<(m.host?6*3600e3:45*60e3)?m:null};
-$('bBack2').onclick=()=>{audioInit();const m=resumable();if(!m)return;if(m.host){LB.host=true;m.setup.ents.forEach(d=>{const e=m.full.E.find(x=>x.i==d.id);const mine=m.pids[myPid()]==d.id;d.own=mine?Net.id:null;d.away=!mine&&!d.ai;d.ai=mine?0:1});G.pids=m.pids;startMatch(m.setup,m.full);Net.send('hello')}else{Net.room=m.mid;LB.host=false;waitFor('Getting back in','Finding the others.');askBack()}};
+$('bBack2').onclick=()=>{audioInit();const m=resumable();if(!m)return;if(m.host){LB.host=true;LB.solo=!!m.setup.solo;LB.code=m.setup.code||'';const hk=store.get('hostkey',{});LB.key=hk.code==LB.code&&hk.key||rid(16);LB.players=[{id:Net.id,pid:myPid(),name:myName(),ap:ME.ap,role:SET.role}];m.setup.ents.forEach(d=>{const e=m.full.E.find(x=>x.i==d.id);const mine=m.pids[myPid()]==d.id;d.own=mine?Net.id:null;d.away=!mine&&!d.ai;d.ai=mine?0:1});G.pids=m.pids;startMatch(m.setup,m.full);pushLobby();Net.send('hello')}else{Net.room=m.code||m.mid;LB.code=m.code||'';LB.host=false;waitFor('Getting back in','Finding the others.');askBack()}};
 function askBack(){Net.send('back',{pid:myPid()})}
 function waitFor(t,i){waiting=1;$('wt').textContent=t;$('wi').textContent=i;show('wait');clearInterval(waitFor.t);let n=0;waitFor.t=setInterval(()=>{if(!waiting)return clearInterval(waitFor.t);if(++n>40){store.del('match');toMenu();toast('Nobody was there any more.');return}askBack()},3000)}
 function unwait(){if(!waiting)return;waiting=0;clearInterval(waitFor.t);show(null)}
 function hostGone(){waitFor('The host dropped out','The night is on hold for two minutes in case they come back.')}
 $('bWL').onclick=()=>{store.del('match');toMenu()};
-function netUp(){if(G.phase!='menu'&&G.setup&&!G.winner){Net.room=G.setup.mid;if(LB.host&&!solo())Net.send('hello');else if(!LB.host)askBack()}else if(LB.host&&G.phase=='menu')pushLobby();if(!$('set').hidden)drawSet();if(!$('lobby').hidden)lobbyUI()}
+function netUp(){if(G.phase!='menu'&&G.setup&&!G.winner){Net.room=G.setup.code||G.setup.mid;if(LB.host&&!solo()){pushLobby();Net.send('hello')}else if(!LB.host)askBack()}else if(LB.host&&G.phase=='menu'){if(LB.solo);else if(LB.code)pushLobby();else askCode()}else if(LB.host&&LB.code&&G.setup)pushLobby();if(!$('set').hidden)drawSet();if(!$('lobby').hidden)lobbyUI()}
 function netDown(){if(G.phase!='menu'&&!LB.host&&!G.winner)waitFor('Connection lost','Trying to get you back in.');if(!$('set').hidden)drawSet()}
 function setQuality(v){store.set('q',v);if(playing()&&G.setup&&!G.winner){if(LB.host)store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()});store.set('auto',1)}location.reload()}
 /* --- match --- */
-function loadWorld(code,opt){G.worldCode=code;for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(opt?opt.land??1:1);applyOpts(opt);findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
-function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.mid;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=800+nh*230;e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1)}else{const o=(hi-(nh-1)/2);const x=-4.2-abs(o)*.35-(hi%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}}e.away=!!d.away;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
- Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
-function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;$('pt').textContent=solo()?'Paused':'The night goes on';if(AU.ctx&&solo())AU.ctx.suspend();$('pinfo').textContent=ceil(max(0,G.len-G.t)/60)+' minutes until dawn. '+hunters().filter(alive).length+' of '+hunters().length+' people alive.'+(solo()?'':' Nothing stops while you are in here.')}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
-$('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>{Net.send('bye',{host:LB.host});store.del('match');toMenu()};
+/* the world from the game's options: the map (opt.map: Deep Forest, Woodland, Meadows, Mixed, Farmland) and how many
+   places there are (opt.obj: Few, Normal, Many, Lots; buildRegions in 20-world). land (0-2) is the older three-step
+   scale the layout and props still use; older setups carry it directly. */
+function landOf(o){if(!o)return 1;if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
+const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
+function loadWorld(code,opt){G.worldCode=code;for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt));applyOpts(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
+function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=800+nh*MON_PER_HUNTER;e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1)}else{const o=(hi-(nh-1)/2);const x=-4.2-abs(o)*.35-(hi%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}}e.away=!!d.away;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
+ Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
+function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;$('pt').textContent=solo()?'Paused':'The night goes on';if(AU.ctx&&solo())AU.ctx.suspend();$('pinfo').textContent=ceil(max(0,G.len-G.t)/60)+' minutes until dawn. '+hunters().filter(alive).length+' of '+hunters().length+' people alive.'+(solo()?'':' Nothing stops while you are in here.');pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
+$('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();
 const DIE={head:'Head bitten off',half:'Torn in half',neck:'Throat chewed out',bled:'Bled to death',bledA:'Lost an arm and bled out',bledL:'Lost a leg and bled out',claw:'Clawed to pieces',ram:'Trampled',stomp:'Head crushed underfoot',crush:'Crushed under its weight',fell:'Fell and broke their neck',limb:'Ran into a branch, of all things',t_boulder:'Flattened by a boulder',t_fork:'Run through with a pitchfork',t_axe:'Killed by a thrown axe',t_rock:'Killed by a thrown rock',t_stick:'Speared with a branch',t_bar:'Killed by a thrown crowbar',t_torch:'Killed by a thrown torch'};
 const dieBy=h=>{if(h.kb!=null)return h.kb?' by '+h.kb:'';const k=G.ents.find(x=>x.id==h.killer);return k&&!k.mon&&k!==h?' by '+(k===G.me?'you':k.name):''};
-const dieTxt=h=>h.how=='shot'?'Shot'+dieBy(h):/^m_/.test(h.how)?'Killed with '+({none:'bare hands',torch:'a torch',axe:'an axe'}[h.how.slice(2)]||'a '+(NAMES[h.how.slice(2)]||'weapon'))+dieBy(h):/^t_/.test(h.how)&&dieBy(h)?(DIE[h.how]||'Killed')+', thrown'+dieBy(h):DIE[h.how]||(/^t_/.test(h.how)?'Killed by a thrown '+(NAMES[h.how.slice(2)]||'object'):'Killed');
+const dieTxt=h=>h.how=='shot'?'Shot'+dieBy(h):/^m_/.test(h.how)?'Killed with '+({none:'bare hands',torch:'a torch',axe:'an axe'}[h.how.slice(2)]||'a '+(NAMES[h.how.slice(2)]||'weapon'))+dieBy(h):/^t_/.test(h.how)&&dieBy(h)?(DIE[h.how]||'Killed')+', thrown'+dieBy(h):DIE[h.how]?DIE[h.how]+(h.kb&&/^(head|half|neck|claw|ram|stomp)$/.test(h.how)?' by '+h.kb:''):/^t_/.test(h.how)?'Killed by a thrown '+(NAMES[h.how.slice(2)]||'object'):'Killed';
 $('wY').onclick=()=>{S.warn=1;saveAll();show('menu')};$('wN').onclick=()=>{$('wN').parentNode.hidden=true;$('wP').textContent='That is fine. You can close this page.'};
 /* earlier nights */
-function openHist(){const H=store.get('hist',[]),d=$('hl');d.textContent='';const tot={n:H.length,s:0,k:0};for(const R of H){const p=R.P.find(p=>p.id==R.me),m=R.M.find(p=>p.id==R.me);if(p&&p.ok)tot.s++;if(m)tot.k+=m.k}$('ht').textContent=H.length?H.length+(H.length==1?' night. ':' nights. ')+'You made it out of '+tot.s+(tot.k?' and killed '+tot.k+' as the monster.':'.'):'Nothing here yet. Every night you play is kept on this device.';H.forEach((R,i)=>{const p=R.P.find(p=>p.id==R.me),m=R.M.find(p=>p.id==R.me),b=el('button','rw');const a=el('div','ra');a.append(el('b',null,R.w=='monster'?'Nobody left':R.w=='people'?'It bled out':'Dawn'),el('span',null,p?fate(p)+(p.ok?'':' at '+clk(p.at)):m?'You were the monster. '+m.k+(m.k==1?' kill':' kills'):''));const s=R.P.filter(p=>p.ok).length;b.append(a,el('div','rs',new Date(R.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+clk(R.t)+', '+s+' of '+R.P.length+' survived'));b.onclick=()=>{RS.T=null;resScene(R,true)};d.append(b)});$('hc').hidden=!H.length;show('hist')}
+function openHist(){const H=store.get('hist',[]),d=$('hl');d.textContent='';const tot={n:H.length,s:0,k:0};for(const R of H){const p=R.P.find(p=>p.id==R.me),m=R.M.find(p=>p.id==R.me);if(p&&p.ok)tot.s++;if(m)tot.k+=m.k}$('ht').textContent=H.length?H.length+(H.length==1?' night. ':' nights. ')+'You made it out of '+tot.s+(tot.k?' and killed '+tot.k+' as the monster.':'.'):'Nothing here yet. Every night you play is kept on this device.';H.forEach((R,i)=>{const p=R.P.find(p=>p.id==R.me),m=R.M.find(p=>p.id==R.me),b=el('button','rw');const a=el('div','ra');a.append(el('b',null,riseHead(R)),el('span',null,p?fate(p)+(p.ok?'':' at '+clk(p.at)):m?'You were the monster. '+m.k+(m.k==1?' kill':' kills'):''));const s=R.P.filter(p=>p.ok).length;b.append(a,el('div','rs',new Date(R.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+clk(R.t)+', '+s+' of '+R.P.length+' survived'));b.onclick=()=>{RS.T=null;resScene(R,true)};d.append(b)});$('hc').hidden=!H.length;show('hist')}
 $('bHist').onclick=openHist;$('hb').onclick=()=>openPlay();$('hc').onclick=()=>{if($('hc').dataset.s){store.del('hist');delete $('hc').dataset.s;$('hc').textContent='Forget all of them';openHist()}else{$('hc').dataset.s=1;$('hc').textContent='Tap again to forget them all'}};
-$('bAgain').onclick=()=>{const h=LB.host;Net.send('bye',{host:LB.host});LB.host=false;Net.room=null;menuScene();if(h)hostGame(LB.solo);else openPlay()};$('bMenu').onclick=()=>{if(RS.hist){RS.hist=false;menuScene();openHist()}else toMenu()};
+/* the results' buttons: 94-play-flow (endButtons) */
 function toMenu(){document.body.classList.remove('cine');if(Net.room)Net.send('bye',{host:LB.host});LB.host=false;Net.room=null;paused=false;waiting=0;if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();clearInterval(waitFor.t);menuScene();show('menu')}
 setInterval(()=>{if(document.hidden&&G.host&&!solo()&&G.phase=='play')for(let i=0;i<20;i++)logic(.05)},1000);
 async function boot(){const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
@@ -5758,16 +6077,18 @@ function riseCam(dt) {
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
-  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? 'It bled out' : 'Dawn', riseLine(R)) }
+  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
   if (t > RISEL - 1.6) capHide();
   skipBtn(t < RISEL - 1, () => { s.t = max(s.t, RISEL - 1) });
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
+/* the results' words; with two monsters they speak of both */
+const riseHead = R => R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn';
 function riseLine(R) {
-  const s = R.P.filter(p => p.ok).length;
-  if (R.w == 'monster') return 'It took ' + clk(R.t) + '. At first light it went back into the trees.';
-  if (R.w == 'people') return 'They killed it in ' + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
+  const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
 /* ground mist that thins as the sun gets up */
@@ -5863,10 +6184,9 @@ function resScene(R, hist) {
   /* words */
   const s = R.P.filter(p => p.ok).length;
   $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + ' of ' + clk(R.len || R.t);
-  $('et').textContent = R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? 'It bled out' : 'Dawn';
+  $('et').textContent = riseHead(R);
   $('es').textContent = riseLine(R);
-  $('bAgain').hidden = hist; $('bAgain').textContent = LB.host ? 'Play again' : 'Back to the start';
-  $('bMenu').textContent = hist ? 'Back' : 'Main menu';
+  endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : ''));
@@ -5877,7 +6197,7 @@ function resScene(R, hist) {
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || 'The monster', m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
   $('end').dataset.w = R.w;
   show('end');
 }
@@ -6270,14 +6590,44 @@ function custPadTick(dt) {
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
 }
 /* ===== Play: create a game, join with a code, open games, or alone =====
-   The server answers some things itself, at once: a code that leads nowhere ('no' with why: none,
-   started, full), a peek at a code before joining, and the list of open games. Without a server the
-   game still works alone, and windows of the same browser can find each other (for testing). */
-const OPT = [['guns', 'Guns'], ['heavy', 'Pitchforks, axes, crowbars'], ['flash', 'Flashlights'], ['med', 'Tourniquets'], ['helm', 'Helmets'], ['nvg', 'Night vision goggles']];
-const SET = {role: 'h', ppl: 4, fill: true, mon: 1, len: 20, open: false, name: '', opt: {amt: 1}, ...store.get('lobby', {})};
-const LB = {host: false, code: '', players: []};
+   A game gets its four-character code from the server when it is created and keeps it for its whole
+   life: the lobby, every night, the results and the next night, until the host closes it. Anyone with the
+   code can join at any time, in the middle of a night too (the host brings them in next to the others);
+   a game set to "Anyone" is listed under Open games for as long as it is open.
+   The server answers some things itself, at once: a code that leads nowhere ('no' with why: none or
+   full), a peek at a code before joining, and the list of open games. Without a server the game still
+   works alone, and windows of the same browser can find each other (for testing). */
+/* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
+const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars']]],
+  ['Light', [['flash', 'Flashlights'], ['torch', 'Torches']]], ['Gear', [['tq', 'Tourniquets'], ['helm', 'Helmets'], ['nvg', 'Night vision goggles']]]];
+/* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
+const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
+  ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
+  ['Farmland', 'Old fields and lonely barns, with woods between the farms.']];
+const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, open: false, name: '', opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1}};
+const SET = (() => {
+  const s = {...SET_DEF, ...store.get('lobby', {})};
+  /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
+  if (!(s.max >= 2)) s.max = SET_DEF.max;
+  s.max = clamp(round(s.max), 2, GAME_MAX); s.mon = clamp(round(s.mon || 1), 1, MON_MAX);
+  if (!['rand', 'me', 'pick', 'ai'].includes(s.who)) s.who = 'rand';
+  if (!['rand', 'me', 'ai'].includes(s.soloWho)) s.soloWho = 'ai';   // alone: Hunted (ai), Monster (me) or Either (rand)
+  s.opt = {...SET_DEF.opt, ...(s.opt && typeof s.opt == 'object' ? s.opt : {})};
+  if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
+  for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
+    if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
+  if (!Array.isArray(s.pick)) s.pick = [];
+  delete s.ppl; return s;
+})();
+const LB = {host: false, code: '', players: [], key: ''};
+const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one game, monsters included: the Players option
+/* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
+const ROOM = () => max(1, CAP() - (SET.who == 'ai' ? SET.mon : 0));
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 const gameName = () => limitText(SET.name, TITLE_MAX) || myName() + "'s night";
+/* what an AI monster is called: with two, which one (the first is the brown one, the second the dark one: skin 0 and 1) */
+const monName = (i, n) => n > 1 ? ['The first monster', 'The second monster'][i] || 'A monster' : 'The monster';
 const rOK = r => ['h', 'e', 'm'].includes(r) ? r : 'h', nOK = n => limitText(n, NAME_MAX) || 'Guest';
 const svL = () => { store.set('lobby', SET); pushLobby(); lobbyUI() };
 
@@ -6296,7 +6646,9 @@ function playView(v) {
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
 $('bPlay').onclick = openPlay;
 $('bPB').onclick = () => { if (pView != 'choose') { playView('choose'); return } if (!LB.host) Net.room = null; show('menu'); $('bPlay').focus() };
-for (const b of document.querySelectorAll('#play [data-back]')) b.onclick = () => { if (LB.joining) { LB.joining = null; Net.room = null } playView('choose') };
+for (const b of document.querySelectorAll('#play [data-back]')) b.onclick = () => { joinStop(); playView('choose') };
+/* stop asking to get into a game (going back, or a 'no') */
+function joinStop() { resumeIn.next = null; clearTimeout(joinCode.t); clearTimeout(joinCode.r); if (LB.joining) { if (Net.room == LB.joining && G.phase == 'menu') Net.send('bye', {}); LB.joining = null; Net.room = null } LB.hold = null }
 $('cCreate').onclick = () => hostGame(0);
 $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
@@ -6309,7 +6661,8 @@ function netUI() {
   const txt = on ? (w ? (w.n < 2 ? 'Online. You are the only one here right now.' : 'Online. ' + w.n + ' people here' + (w.g ? ', ' + w.g + (w.g == 1 ? ' night' : ' nights') + ' being played.' : '.')) : 'Online.')
     : tabs ? 'No game server here: only other windows of this browser can join. Alone with AI always works.'
     : NET_SERVER && !Net.tried ? 'Looking for the game server...' : 'The game server cannot be reached right now, so it is you and the AI.';
-  $('nst').textContent = txt; $('nst').classList.toggle('on', on);
+  const full = on && w && w.cap && w.act >= w.cap;
+  $('nst').textContent = full ? 'Online. The woods are full right now: you will wait in line for a place (alone with AI always works).' : txt; $('nst').classList.toggle('on', on);
   $('mNet').textContent = on ? (w && w.n > 1 ? w.n + ' people online' : 'Online') : tabs ? '' : NET_SERVER && !Net.tried ? '' : 'Offline. You can play alone with AI.';
   $('mNet').classList.toggle('on', on);
   $('cCreate').disabled = $('cJoin').disabled = !netOK();
@@ -6321,9 +6674,11 @@ function netUI() {
 }
 
 /* ---------- join with a code ---------- */
-const WHY = {none: 'There is no game with that code. Check the letters, or ask for the code again.', started: 'That game has already started. Ask them to start a new one.', full: 'That game is full.'};
+const WHY = {none: 'There is no game with that code. Check the letters, or ask for the code again.', started: 'That game is not letting anyone in right now. Try again in a moment.', full: 'That game is full.', slow: 'The game did not answer. Try again in a moment.'};
+const HOLD = {cut: 'The night is just starting. You will be in as soon as the sun is down.', res: 'They are finishing a night. You will be in for the next one.'};
 function joinMsg(t, kind = '', meta) {
   const j = $('jn'); j.textContent = ''; j.className = 'jn ' + kind;
+  $('bJoin').disabled = kind == 'wait' && !!LB.joining;   // asking already: no second tap
   if (meta) {
     const c = el('div', 'gcard');
     c.append(el('b', null, cleanTitle(meta.name) || cleanName(meta.host) + "'s game"), el('span', null, gameMeta(meta)));
@@ -6331,7 +6686,7 @@ function joinMsg(t, kind = '', meta) {
   }
   if (t) j.append(el('p', null, t));
 }
-const gameMeta = m => [(m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.len ? m.len + ' minutes' : ''].filter(Boolean).join(' · ');
+const gameMeta = m => [(MAP_TYPES[m.map] || [])[0], (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.len ? m.len + ' min' : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -6346,18 +6701,35 @@ function joinCode(c) {
   if (c.length != 4) { joinMsg('Codes have four letters or numbers.', 'bad'); return }
   if (pView != 'join') playView('join');
   $('codeIn').value = c;
-  LB.host = false; LB.in = 0; LB.code = c; LB.players = []; LB.joining = c; Net.room = c;
+  if (LB.joining && LB.joining != c) joinStop();
+  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c; LB.jt0 = Date.now();
   joinMsg('Joining...', 'wait', LB.peek && LB.peek.code == c ? LB.peek.meta : null);
+  joinAsk(c);
+}
+/* ask the host to let us in; while they hold us (a sunset or the results), ask again every few seconds.
+   Online the server has already said the game is there (or answered 'none' at once), so a busy host (a phone
+   in the middle of a night) gets a while: we ask again every 7 s, for up to 45 s, before giving up. Asking twice
+   is harmless: the host knows us by our lasting id. */
+function joinAsk(c) {
+  if (LB.joining != c || LB.host) return;
   Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
-  clearTimeout(joinCode.t);
-  joinCode.t = setTimeout(() => { if (!LB.in && G.phase == 'menu' && !LB.host && LB.joining == c) { joinMsg(WHY.none, 'bad'); LB.joining = null; Net.room = null } }, Net.kind == 'online' ? 5000 : 2200);
+  clearTimeout(joinCode.t); clearTimeout(joinCode.r);
+  const on = Net.kind == 'online';
+  joinCode.t = setTimeout(() => {
+    if (LB.in || G.phase != 'menu' || LB.host || LB.joining != c) return;
+    if (on && Date.now() - (LB.jt0 || 0) < 45e3) { joinMsg('The host is busy. Still asking...', 'wait'); joinAsk(c); return }
+    joinMsg(on ? WHY.slow : WHY.none, 'bad'); joinStop();
+  }, on ? 7000 : 2200);
 }
 $('bJoin').onclick = () => joinCode($('codeIn').value);
 
 /* ---------- open games ---------- */
 function listAsk() { if (Net.kind == 'online') { Net.send('list'); if (!LB.list) openList(null) } else openList(null) }
 function openList(rooms) {
-  const L = $('olist'), E = $('oEmpty'); L.textContent = '';
+  const L = $('olist'), E = $('oEmpty');
+  /* rows already on screen are refreshed in place (no fade-in again); focus stays on the same game */
+  const seen = new Set([...L.children].map(b => b.dataset.code)), fc = document.activeElement && L.contains(document.activeElement) ? document.activeElement.dataset.code : null;
+  L.textContent = '';
   if (Net.kind != 'online') { E.hidden = false; E.textContent = 'Open games need the game server, and it cannot be reached right now. You can still play alone with AI.'; return }
   if (!rooms) { E.hidden = false; E.textContent = 'Looking for open games...'; return }
   E.hidden = !!rooms.length;
@@ -6365,104 +6737,230 @@ function openList(rooms) {
   const now = Date.now();
   for (const r of rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
-    const b = el('button', 'og'); b.setAttribute('role', 'listitem');
-    const a = el('div', 'ogn'); a.append(el('b', null, cleanTitle(r.name) || cleanName(r.host) + "'s game"), el('span', null, 'Made by ' + cleanName(r.host) + ' · ' + ago(now - (+r.at || now))));
-    const m = el('div', 'ogm'); m.append(el('span', null, gameMeta(r)), el('i', null, 'Join'));
+    const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
+    const a = el('div', 'ogn'); a.append(el('b', null, cleanTitle(r.name) || cleanName(r.host) + "'s game"), el('span', null, (PHASE[r.ph] || PHASE.lobby) + ' · Made by ' + cleanName(r.host) + ' · ' + ago(now - (+r.at || now))));
+    const m = el('div', 'ogm'); m.append(el('span', null, gameMeta(r)), el('i', null, r.ph == 'night' ? 'Join now' : 'Join'));
     b.append(a, m); b.onclick = () => joinCode(r.code);
-    L.append(b);
+    L.append(b); if (fc == r.code) b.focus({preventScroll: true});
   }
 }
+const PHASE = {lobby: 'In the lobby', night: 'In the woods', res: 'Between nights'};
 const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' min ago' : floor(ms / 3600e3) + ' h ago';
 $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 
 /* ---------- a game being set up ---------- */
 function hostGame(alone) {
-  audioInit();
-  LB.host = true; LB.solo = !!alone; LB.code = newCode(); LB.joining = null; Net.room = alone ? null : LB.code;
+  audioInit(); joinStop();
+  LB.host = true; LB.solo = !!alone; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; Net.room = null;
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role}];
-  pushLobby(); show('lobby'); lobbyUI();
+  if (!alone) askCode();
+  show('lobby'); lobbyUI();
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
 }
-for (let i = 1; i <= 6; i++) { const b = el('button', null, i); b.dataset.v = i; $('sPpl').append(b) }
+/* the server hands out the code; with only other windows of this browser (or no answer), make one here */
+function askCode() {
+  clearTimeout(askCode.t);
+  const mine = () => { if (!LB.host || LB.solo || LB.code) return; useCode(newCode()) };
+  if (Net.kind != 'online') { mine(); return }
+  Net.send('host', {key: LB.key});
+  askCode.t = setTimeout(mine, 4000);
+}
+function useCode(c) { LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); pushLobby(); lobbyUI() }
+/* Players: 2 to 12, shown as the number with arrows either side */
+for (let i = 2; i <= GAME_MAX; i++) { const b = el('button', null, i); b.dataset.v = i; b.setAttribute('aria-label', i + ' players'); $('sMax').append(b) }
 const tog = (id, v) => $(id).setAttribute('aria-pressed', !!v);
+const pressed = (id, v) => $(id).querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
+/* who will be the monster, as the lobby list shows it (the host's choice; 'rand' is drawn when the night starts) */
+function monWill(p) {
+  const c = LB.host ? SET : LB.cfg || {};
+  if (c.who == 'me') return LB.players[0] && p.id == LB.players[0].id;
+  if (c.who == 'pick') return LB.host ? SET.pick.includes(p.pid || p.id) : (c.pickIds || []).includes(p.id);
+  return false;
+}
 function lobbyUI() {
   const al = LB.host && LB.solo, c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = al ? 'Alone with AI' : LB.host ? 'Create a game' : 'You joined';
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : cleanTitle(c.name) || 'A night in the woods';
   $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
   $('tFill').hidden = al; $('tSpec').hidden = al;
-  $('code').textContent = LB.code;
+  /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
+  const who = al ? SET.soloWho : c.who || 'rand';
+  $('lobby').classList.toggle('solo', al);
+  $('whoL').textContent = al ? 'You play as' : 'Who is the monster';
+  for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) $('sWho').querySelector(`[data-v=${v}]`).firstChild.textContent = al ? a : b;
+  $('roleRow').hidden = al || who != 'rand';
+  $('code').textContent = LB.code || '····'; $('bCopy').disabled = !LB.code;
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
-  for (const [i, v] of [['sMon', c.mon], ['sLen', c.len], ['sPpl', c.ppl], ['sAmt', o.amt ?? 1], ['sLand', o.land ?? 1], ['sHard', o.hard ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]])
-    $(i).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
+  const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
+  /* alone: 'Who is the monster' is you or the AI */
+  $('sWho').querySelector('[data-v=pick]').hidden = al;
   tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tFF', o.ff !== false);
+  /* the things to find, grouped */
   const op = $('opts');
-  if (op.childElementCount != OPT.length) { op.textContent = ''; for (const [k, n] of OPT) { const b = el('button', 'tog', n); b.append(el('i')); b.dataset.k = k; b.onclick = () => { if (!LB.host) return; SET.opt = {...SET.opt, [k]: SET.opt[k] === false}; svL() }; op.append(b) } }
-  op.querySelectorAll('.tog').forEach(b => b.setAttribute('aria-pressed', o[b.dataset.k] !== false));
-  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host); document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
+  if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
+    const d = el('div', 'igrp'); d.append(el('h4', null, g));
+    const w = el('div', 'chips');
+    for (const [k, n] of L) { const b = el('button', 'ichip', n); b.dataset.k = k; b.onclick = () => { if (!LB.host) return; const it = {...SET.opt.items}; it[k] = it[k] === false; SET.opt = {...SET.opt, items: it}; svL() }; w.append(b) }
+    d.append(w); op.append(d);
+  }
+  op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
+  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host);
+  document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
+  $('bAdvR').hidden = !LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
   advSum(c, o);
-  $('bGo').hidden = !LB.host;
+  $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
+  /* the people here; with "Pick", the host taps who is the monster */
   const ul = $('plist'); ul.textContent = '';
-  const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'};
-  LB.players.forEach((p, i) => { const li = el('li'); const n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')); if (i == 0) n.append(el('small', null, 'host')); li.append(n, el('span', 'dim', ROLE[p.role] || '')); ul.append(li) });
-  $('pcount').textContent = LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here';
-  $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Anyone can find this game under Open games.' : 'Only people with the code can join.') : 'No game server: only other windows of this browser can join with the code.';
+  /* the wish shows only when it counts (Random); with Pick, the host taps a row to make that person the monster */
+  const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
+  LB.players.forEach((p, i) => {
+    const li = el('li'), n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : ''));
+    if (i == 0) n.append(el('small', null, 'host'));
+    const mon = monWill(p); li.classList.toggle('mon', mon);
+    if (picking) {
+      const b = el('button', 'prow'); b.setAttribute('aria-pressed', mon);
+      b.append(n, el('span', 'pk', mon ? 'Monster' : 'Make monster'));
+      b.onclick = () => { const k = p.pid || p.id; let L = SET.pick.filter(x => x != k && LB.players.some(q => (q.pid || q.id) == x)); if (!mon) { L.push(k); L = L.slice(-SET.mon) } SET.pick = L; svL() };
+      li.append(b);
+    } else li.append(n, el('span', mon ? 'pm' : 'dim', mon ? 'Monster' : wish ? ROLE[p.role] || '' : ''));
+    ul.append(li);
+  });
+  /* many people: two to a row on a short screen (setup.css), so the whole party shows */
+  ul.classList.toggle('many', LB.players.length > 4); ul.classList.toggle('lots', LB.players.length > 6);
+  $('pcount').textContent = picking ? 'Tap who is the monster' : (LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here') + (al ? '' : ' · room for ' + max);
+  $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join, even mid-night.' : 'Only people with the code can join, even mid-night.') : 'No game server: only other windows of this browser can join with the code.';
 }
+/* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
+const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)');
+function placeCode() {
+  const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
+  if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
+  else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
+}
+LOB_SIDE.addEventListener?.('change', placeCode); placeCode();
+/* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
+   on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
+   carries G.pids, so whoever hosts next can give people back their person. */
+const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, opt: SET.opt, open: !!SET.open, name: gameName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
-  if (LB.host && !LB.solo && G.phase == 'menu')
-    Net.send('lob', {P: LB.players.map(({pid, ...p}) => p), cfg: {ppl: SET.ppl, fill: SET.fill, mon: SET.mon, len: SET.len, opt: SET.opt, open: !!SET.open, name: gameName()}});
+  if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
+  if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
+  const night = G.phase != 'menu' && G.setup;
+  Net.send('lob', {key: LB.key, ph: lobPhase(), P: LB.players.map(({pid, ...p}) => p), cfg: lobCfg(), pids: night ? G.pids : undefined});
 }
+setInterval(() => { if (LB.host && !LB.solo && LB.code) pushLobby() }, 3000);
 $('gName').oninput = () => { const i = $('gName'); if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); store.set('lobby', SET); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
 $('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; store.set('lobby', SET); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
-for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sPpl', 'ppl']]) $(i).onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v && LB.host) { SET[k] = +v; svL() } };
-for (const [i, k] of [['sAmt', 'amt'], ['sLand', 'land'], ['sComp', 'comp'], ['sHard', 'hard']]) $(i).onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
-$('sVis').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v != null && LB.host) { SET.open = v == '1'; svL() } };
+const segV = e => e.target.closest('button[data-v]')?.dataset.v;
+for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
+$('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
+$('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tFill').onclick = () => { if (LB.host) { SET.fill = !SET.fill; svL() } };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
-$('bLeave').onclick = () => { Net.send('bye', {host: LB.host}); LB.host = false; Net.room = null; openPlay() };
-/* start: volunteers first, one drawn at random; then sometimes an "either"; otherwise AI */
-$('bGo').onclick = () => {
-  const P = LB.players, sh = a => a.map(v => [random(), v]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
-  const mons = sh(P.filter(p => p.role == 'm')).slice(0, SET.mon);
-  if (P.length > 1) for (const p of sh(P.filter(p => p.role == 'e'))) if (mons.length < SET.mon && random() < .5) mons.push(p);
-  const hum = P.filter(p => !mons.includes(p));
-  let ai = SET.fill || LB.solo ? max(0, SET.ppl - hum.length) : 0; if (hum.length + ai < 1) ai = SET.fill ? 1 : 3;
+/* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
+function lobbyLeave() { if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay() }
+$('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
+
+/* ---------- starting a night ----------
+   Who is the monster: 'me' (the host), 'pick' (the people the host tapped), 'ai', or 'rand': those who asked to be
+   the monster first, drawn at random, then sometimes someone who does not mind; any place left goes to the AI.
+   The hunted are everyone else, and bots fill up to the Players number when "Fill with bots" is on. */
+function castNight() {
+  const P = LB.players, nm = SET.mon, sh = a => a.map(v => [random(), v]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  const who = LB.solo ? SET.soloWho : SET.who;
+  let mons = [];
+  if (who == 'me') mons = P.slice(0, 1);
+  else if (who == 'pick' && !LB.solo) mons = P.filter(p => SET.pick.includes(p.pid || p.id));
+  else if (who == 'rand' && LB.solo) { if (random() < .5) mons = P.slice(0, 1) }   // alone, Either: a coin toss
+  else if (who == 'rand') {
+    mons = sh(P.filter(p => p.role == 'm'));
+    if (P.length > 1) for (const p of sh(P.filter(p => p.role == 'e'))) if (mons.length < nm && random() < .5) mons.push(p);
+  }
+  mons = mons.slice(0, nm);
+  let hum = P.filter(p => !mons.includes(p));
+  /* never more than CAP() people in the night, the monsters (AI ones too) counted: with a full table, Random asks
+     the people first (those who do not mind, then anyone), and otherwise there are fewer AI monsters */
+  let aiM = nm - mons.length;
+  if (who == 'rand' && !LB.solo) while (aiM > 0 && hum.length > 1 && P.length + aiM > CAP()) {
+    const pool = hum.filter(p => p.role == 'e').length ? hum.filter(p => p.role == 'e') : hum, p = pool[floor(random() * pool.length)];
+    mons.push(p); hum = hum.filter(q => q !== p); aiM--;
+  }
+  aiM = max(mons.length ? 0 : 1, min(aiM, CAP() - P.length));
+  const nmAll = mons.length + aiM, want = max(1, CAP() - nmAll);
+  let ai = SET.fill || LB.solo ? max(0, want - hum.length) : 0; if (hum.length + ai < 1) ai = 1;
   const ents = [], pids = {}; let id = 1;
   hum.forEach(p => { pids[p.pid] = id; ents.push({id: id++, own: p.id, name: nOK(p.name), ap: p.ap}) });
-  const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June']);
-  for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i], ap: randAp()});
-  for (let i = 0; i < SET.mon; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : 'The monster', skin: i}) }
-  const mid = 'm' + rid(20), setup = {mid, seed: rid(10), len: SET.len * 60, ents, opt: SET.opt, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June', 'Hale', 'Petra']).filter(n => !P.some(p => nOK(p.name) == n));
+  for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: randAp()});
+  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i}) }
+  /* mid names this one night (used inside the page); code is the game's, the same every night */
+  const setup = {mid: 'm' + rid(20), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: SET.len * 60, ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  return {setup, pids};
+}
+function startNight() {
+  const {setup, pids} = castNight();
   if (!LB.solo) Net.send('go', {setup});
   G.pids = pids; startMatch(setup);
-};
+}
+$('bGo').onclick = startNight;
 
 /* ---------- lobby messages ---------- */
 Net.on.pong = m => { if (m.from == 'server' && isFinite(m.c)) Net.rtt = round(performance.now() - m.c) };
-Net.on.who = m => { Net.who = {n: +m.n || 0, g: +m.g || 0, open: +m.open || 0}; netUI() };
+Net.on.who = m => { Net.who = {n: +m.n || 0, g: +m.g || 0, open: +m.open || 0, act: +m.act || 0, cap: +m.cap || 0, line: +m.line || 0}; netUI() };
 Object.assign(Net.on, {
   list(m) { if (m.from != 'server') return; LB.list = Array.isArray(m.rooms) ? m.rooms.slice(0, 50) : []; if (!$('play').hidden && pView == 'open') openList(LB.list) },
   peek(m) { if (m.from != 'server' || m.code != $('codeIn').value || LB.joining) return; LB.peek = {code: m.code, meta: m.meta || {}}; joinMsg('Found it. ' + (TOUCH ? 'Tap' : 'Press') + ' Join.', 'good', m.meta || {}) },
+  /* the server's answer to 'host': this game's code, for good */
+  code(m) { if (m.from != 'server' || !LB.host || LB.solo || LB.code || !/^[A-Z0-9]{4}$/.test(String(m.code))) return; clearTimeout(askCode.t); useCode(m.code) },
   join(m) {
-    if (!LB.host || G.phase != 'menu') return;
-    const i = LB.players.findIndex(p => p.id == m.from);
-    if (i < 0 && LB.players.length >= 6 + SET.mon) { Net.send('no', {to: m.from, why: 'full'}); return }
-    const p = {id: m.from, pid: String(m.pid || m.from).slice(0, 60), name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role)};
+    if (!LB.host || LB.solo || !LB.code) return;
+    const pid = String(m.pid || m.from).slice(0, 60), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
+    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role)};
+    if (G.phase == 'menu') {
+      if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
+      if (i < 0) LB.players.push(p); else LB.players[i] = p;
+      Net.send('ok', {to: m.from}); pushLobby(); lobbyUI();
+      if (i < 0) toast(cleanName(p.name) + ' joined');
+      return;
+    }
+    /* a night, a sunset or the results */
+    if (!G.setup || G.setup.code != LB.code) return;
+    const id = G.pids && G.pids[pid], back = id != null && G.ents.find(e => e.id == id);
+    if (!back && i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
+    if (G.phase != 'play' || G.winner) { Net.send('hold', {to: m.from, why: G.phase == 'cut' ? 'cut' : 'res'}); return }
     if (i < 0) LB.players.push(p); else LB.players[i] = p;
-    const hum = LB.players.filter(p => p.role != 'm').length; if (hum > SET.ppl) SET.ppl = min(6, hum);
-    Net.send('ok', {to: m.from}); pushLobby(); lobbyUI();
-    if (i < 0) toast(cleanName(p.name) + ' joined');
+    if (back) { admitBack(m.from, back); return }
+    lateJoin(p);
   },
-  ok() { LB.in = 1; if (LB.joining) joinMsg('You are in. Waiting for the host...', 'good') },
-  dup() { if (LB.host && G.phase == 'menu') { LB.code = newCode(); Net.room = LB.code; pushLobby(); lobbyUI() } },
+  /* a host keeping us waiting: the sunset is on, or they are on the results */
+  hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = m.why == 'cut' ? 'cut' : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 2500); clearTimeout(joinCode.t) },
+  ok(m) {
+    LB.hostId = m.from; LB.in = 1; LB.hold = null; clearTimeout(joinCode.r); clearTimeout(joinCode.t);
+    /* let in to a night that is on: the whole night comes next ('resume'), and building it takes a moment */
+    if (m.late && LB.joining && G.phase == 'menu') { lateCover(1); return }
+    if (LB.joining) joinMsg('You are in. Waiting for the host...', 'good');
+  },
+  dup() { if (LB.host && G.phase == 'menu' && Net.kind != 'online') { useCode(newCode()); lobbyUI() } },
   no(m) {
+    /* we came back as the host, but someone else hosts this game now: back in as one of the players */
+    if (m.why == 'nothost') {
+      if (!LB.host || m.from != 'server') return;
+      LB.host = false; G.host = false; toast('Someone else is hosting this game now.');
+      if (G.phase != 'menu' && G.setup && !G.winner) { waitFor('Getting back in', 'Someone else is hosting this game now.'); askBack() }
+      else if (G.phase == 'menu') { LB.joining = LB.code; LB.in = 0; joinAsk(LB.code) }
+      return;
+    }
     /* the server, or a host, saying no */
     if (G.phase == 'menu' && !LB.host && $('wait').hidden) {
       const c = m.code || Net.room;
-      if (LB.joining && c == LB.joining) { joinMsg(WHY[m.why] || WHY.none, 'bad'); LB.joining = null; Net.room = null; return }
+      if (LB.joining && c == LB.joining) { joinMsg(WHY[m.why] || WHY.none, 'bad'); joinStop(); return }
       if (m.from == 'server' && c == $('codeIn').value && !LB.joining) joinMsg(WHY[m.why] || WHY.none, 'bad');
       return;
     }
@@ -6470,31 +6968,306 @@ Object.assign(Net.on, {
   },
   role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); pushLobby(); lobbyUI() } },
   bye(m) {
-    if (m.host && !LB.host) { if (G.phase == 'menu') { toMenu(); toast('The host closed the game.') } else if (!G.winner) hostGone(); return }
+    /* (only without the server, between windows of one browser: with the server the host leaving hands the game on, see mig) */
+    if (m.host && !LB.host) {
+      if (G.phase == 'menu') { if (!$('lobby').hidden || LB.joining) { toMenu(); toast('The host closed the game.') } LB.gone = 1; return }
+      if (G.phase == 'rise' || G.phase == 'res') { LB.gone = 1; Net.room = null; $('bAgain').hidden = true; toast('The host closed the game.'); return }
+      if (!G.winner) hostGone(); return;
+    }
     if (LB.host) {
-      if (G.phase == 'menu') { const p = LB.players.find(p => p.id == m.from); LB.players = LB.players.filter(p => p.id != m.from); pushLobby(); lobbyUI(); if (p) toast(cleanName(p.name) + ' left'); return }
+      const p = LB.players.find(p => p.id == m.from); LB.players = LB.players.filter(p => p.id != m.from);
+      /* the host who just handed the game to us: say both things at once (one toast would hide the other) */
+      const us = m.from == LB.migFrom && Date.now() - LB.migAt < 20e3 ? ' You are hosting now.' : '';
+      if (us) { LB.migFrom = null; clearTimeout(LB.migT) }
+      if (G.phase == 'menu') { pushLobby(); lobbyUI(); if (p || us) toast(cleanName(p ? p.name : 'The host') + ' left.' + us, us ? 5 : 3); return }
+      pushLobby();
       const e = G.ents.find(e => e.own == m.from);
-      if (e && !G.winner) { e.own = null; e.away = true; e.ai = e.mon ? mkMonAI(0) : mkHumAI(e.id); toast(cleanName(e.name) + ' dropped out. AI has taken over until they are back.') }
+      if (e && !G.winner) { e.own = null; e.away = true; e.left = !m.drop; e.ai = e.mon ? mkMonAI(0) : mkHumAI(e.id); toast(cleanName(e.name) + (m.drop ? ' dropped out. AI plays for them until they are back.' : ' left. AI plays for them.') + us, us ? 5 : 3) }
+      else if (p || us) toast(cleanName(p ? p.name : 'The host') + ' left.' + us, us ? 5 : 3);
     }
   },
   lob(m) {
-    if (LB.host || G.phase != 'menu') return;
-    LB.in = 1; LB.joining = null;
-    LB.players = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role)}));
-    const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {};
-    LB.cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
+    if (LB.host) return;
+    LB.hostId = m.from;   // inputs go to the host only
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role)}));
+    const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
+    if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
+    /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
+    if (m.ph == 'lobby' && G.phase == 'res' && LB.in && !LB.gone && LB.code && $('end').hidden == false && !RS.hist) { LB.players = P; LB.cfg = cfg; nextNight(); toast('Back in the lobby with everyone'); return }
+    /* a night or the results: the lobby screen is not for now (someone held at the door keeps waiting) */
+    if (m.ph && m.ph != 'lobby' || G.phase != 'menu') { if (LB.in || G.phase != 'menu') { LB.players = P; LB.cfg = cfg } return }
+    if (LB.hold) { LB.hold = null; joinAsk(LB.joining) }   // the host is back in the lobby: in we go
+    LB.in = 1; LB.joining = null; clearTimeout(joinCode.t);
+    LB.players = P; LB.cfg = cfg;
     if ($('lobby').hidden) show('lobby');
     lobbyUI();
   },
-  go(m) { if (!LB.host) startMatch(m.setup) },
+  go(m) {
+    if (LB.host || !LB.in || LB.hold || G.phase == 'cut' || G.phase == 'play' || !m.setup) return;
+    /* straight from the results or a question on screen: into the next night with everyone */
+    if (DLG.on) dlgClose(true); $('adv').hidden = true; RS.T = null; RS.hist = false;
+    startMatch(m.setup);
+  },
+  /* the host left: the server made someone else host (maybe us). The code stays the same. */
+  mig(m) {
+    if (m.from != 'server' || !LB.code || m.code != LB.code) return;
+    LB.hostId = m.host;
+    if (m.host == Net.id) { becomeHost(String(m.old || '')); return }
+    /* still knocking: the old host may never have seen it, so ask the new one */
+    if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
+    LB.host = false; if (waiting) unwait();
+    const p = LB.players.find(p => p.id == m.host);
+    toast((p ? cleanName(p.name) : 'Someone else') + ' is now hosting');
+  },
+  /* the site is full: our place in line (and later, our turn) */
+  line(m) {
+    if (m.from != 'server') return;
+    clearTimeout(joinCode.t); clearTimeout(joinCode.r); clearTimeout(askCode.t);
+    LB.line = {pos: max(1, +m.pos || 1), n: max(1, +m.n || 1), est: +m.est || 0, rough: !!m.rough, want: m.want && typeof m.want == 'object' ? m.want : {t: 'host'}};
+    showLine();
+  },
+  turn(m) {
+    if (m.from != 'server' || !LB.line) return;
+    const w = m.want && typeof m.want == 'object' ? m.want : LB.line.want; LB.line = null;
+    toast('A place came free. In you go.');
+    if (w.t == 'join' && /^[A-Z0-9]{4}$/.test(String(w.code))) { LB.joining = null; openPlay(); joinCode(w.code) } else hostGame(0);
+  },
+  /* someone joined in the middle of the night: everyone else makes their person too */
+  add(m) {
+    if (LB.host || !G.setup || G.phase == 'menu' || !m.d || !m.o) return;
+    const d = {id: +m.d.id, own: String(m.d.own || ''), name: nOK(m.d.name), ap: cleanAp(m.d.ap)};
+    if (!(d.id > 0) || G.ents.some(e => e.id == d.id)) return;
+    if (+m.rm > 0) unEnt(+m.rm);
+    if (+m.ml > 0) for (const q of monsters()) { q.maxLife += +m.ml }   // life itself comes with the next snapshot
+    G.setup.ents.push(d);
+    if (G.phase == 'rise' || G.phase == 'res') return;
+    const e = mkLate(d, m.o.p || [0, 0, 0], +m.o.y || 0); G.ents.push(e); unpack(m.o, 1);
+    toast(cleanName(d.name) + ' joined');
+  },
 });
+/* host: bring someone into the night that is on.
+   The game keeps its size: a bot standing in for a person makes way (the one furthest from anyone real, so nobody
+   sees it go; whatever it carried falls where it stood). With no bot to replace (Fill with bots off), the newcomer
+   takes an empty place, and the monsters get the life an extra hunter would have given them at the start. */
+function lateJoin(p) {
+  const bot = botToRetire(), id = G.ents.reduce((a, e) => max(a, e.id), 0) + 1, S_ = lateSpot();
+  if (bot) retire(bot);
+  else for (const m of monsters()) { m.maxLife += MON_PER_HUNTER; m.life += MON_PER_HUNTER }
+  const d = {id, own: p.id, name: p.name, ap: p.ap};
+  const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
+  G.setup.ents.push({...d}); G.pids[p.pid] = id; G.setup.humans = (G.setup.humans || 0) + 1;
+  /* everyone else: add this person (and drop the bot, or raise the monsters' life) */
+  Net.send('add', {d, o: packEnt(e), rm: bot ? bot.id : 0, ml: bot ? 0 : MON_PER_HUNTER});
+  /* the newcomer: in you come (so they stop waiting at the door), then the whole night as it is */
+  Net.send('ok', {to: p.id, late: 1});
+  Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: id, late: 1});
+  pushLobby(); toast(cleanName(p.name) + ' joined');
+}
+const MON_PER_HUNTER = 230;   // a monster's life grows by this for each hunter at the start (startMatch in 90-menu-ui)
+/* the living bot furthest from every real person. A bot is an AI hunter that was never anybody's; failing that, the
+   body of someone who has left the game for good (AI plays it now; not someone who only dropped out), so that people coming and going never grow the night */
+function botToRetire() {
+  const isBot = e => !e.mon && !e.own && alive(e) && G.setup.ents.some(d => d.id == e.id && d.ai);
+  const isLeft = e => !e.mon && !e.own && e.away && e.left && alive(e) && !G.setup.ents.some(d => d.id == e.id && d.ai);
+  const real = G.ents.filter(e => e.own && !e.away && alive(e));
+  const far = ok => { let best = null, bd = -1; for (const e of G.ents) if (ok(e)) { const d = real.reduce((a, r) => min(a, dist(r.pos, e.pos)), 1e9); if (d > bd) { bd = d; best = e } } return best };
+  return far(isBot) || far(isLeft);
+}
+/* a bot leaves the night: what it held drops where it stood, and it is gone from every list (host; clients by 'add') */
+function retire(e) {
+  for (const k of ['tool', 'lt']) if (e[k] && G.items.every(i => i.id != e[k].id) && e[k].id < 40000) dropItem(e, k);
+  unEnt(e.id);
+}
+function unEnt(id) {
+  G.ents = G.ents.filter(x => x.id != id); if (G.setup) G.setup.ents = G.setup.ents.filter(d => d.id != id);
+  if (G.rin) delete G.rin[id]; if (G.inp) delete G.inp[id];
+  if (CAMV.who == id) CAMV.who = null;
+}
+/* host: someone who was in this night is back (by 'back' after a reload, or by the code) */
+function admitBack(from, e) {
+  e.own = from; e.away = false; e.left = false; e.ai = null;
+  const d = G.setup.ents.find(d => d.id == e.id); if (d) d.own = from;
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h'});
+  Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id});
+  pushLobby();
+}
+/* ---------- after a night: everyone stays together ----------
+   The host: Play again (the next night at once, same settings, same people) or Change settings (the lobby).
+   Everyone else: Back to the lobby. If the host goes to the lobby, everyone on the results follows (see lob). */
+function endButtons(hist) {
+  const mp = !LB.solo && !!LB.code && !LB.gone;
+  $('bAgain').hidden = hist || !mp && !(LB.host && LB.solo);
+  $('bAgain').textContent = LB.host ? 'Play again' : 'Back to the lobby';
+  $('bLobby').hidden = hist || !LB.host || !(mp || LB.solo);
+  $('bMenu').textContent = hist ? 'Back' : mp ? 'Leave game' : 'Main menu';
+}
+function nextNight() {
+  if (LB.host && LB.solo) { menuScene(); hostGame(1); return }
+  if (LB.gone || !LB.code) { toMenu(); return }
+  menuScene(); LB.in = 1; show('lobby'); lobbyUI();
+  if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
+}
+/* the host's own entry, with the name, look and wish as they are now */
+function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: ME.ap, role: SET.role}) }
+function playAgain() {
+  if (!LB.host) { nextNight(); return }
+  if (!LB.solo && (LB.gone || !LB.code)) { toMenu(); return }
+  if (!LB.solo) Net.room = LB.code;
+  meFresh(); LB.in = 1; RS.T = null; RS.hist = false;
+  startNight();
+}
+$('bAgain').onclick = () => playAgain();
+$('bLobby').onclick = () => nextNight();
+$('bMenu').onclick = () => {
+  if (RS.hist) { RS.hist = false; menuScene(); openHist(); return }
+  if (!LB.solo && LB.code && !LB.gone) askLeave(leaveGame); else toMenu();
+};
+
+/* ---------- leaving a game ----------
+   Leave (or Back) in a game asks first. With other real people still in it, the game goes on for them (someone
+   else hosts if it was you); if you are the last real player (bots do not count), it closes. */
+function othersHere() {
+  if (LB.solo || !LB.code) return 0;
+  const ids = new Set(LB.players.map(p => p.id));
+  if (G.setup && G.phase != 'menu' && G.ents) for (const e of G.ents) if (e.own && !e.away) ids.add(e.own);
+  ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
+  return ids.size;
+}
+function leaveGame() { store.del('match'); LB.line = null; toMenu() }
+function askLeave(then = leaveGame) {
+  const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
+  const night = G.phase != 'menu' && G.setup && !G.winner;
+  const text = alone ? (night ? 'This night ends here.' : 'You go back to the main menu.')
+    : n ? 'The game keeps going for the others.' + (LB.host ? ' Someone else will host it.' : '')
+    : 'This will close the entire game.';
+  /* keys and controllers start on Stay: a reflex press of Enter or A must not quit the game */
+  dlgOpen({title: 'Leave the game?', text, buttons: [['Stay', 'txt'], ['Leave', 'big', () => { then() }]], cls: 'ask leave', focus: 0});
+}
+
+/* the host left and the server picked us: we run the game from here on, from what we already have.
+   The night goes on from our copy of it (every person, items, rocks, blood, the time); bots and anyone who is
+   not here any more get an AI. The code stays the same. */
+function becomeHost(old) {
+  LB.migFrom = old; LB.migAt = Date.now();   // their 'bye' comes next (see bye)
+  LB.host = true; LB.solo = false; LB.in = 1; LB.joining = null; LB.hold = null; LB.key = rid(16);
+  store.set('hostkey', {code: LB.code, key: LB.key});
+  if (waiting) unwait();
+  /* the game's settings become ours to change (not saved as our own until we change one) */
+  const c = LB.cfg || {};
+  if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: +c.len || SET.len, fill: !!c.fill, open: !!c.open, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...(c.opt || {})}});
+  if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
+  const pidOf = id => { const e = G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || id };
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
+  if (G.phase != 'menu' && G.setup) {
+    G.host = true; G.rin = {}; G.inp = {};
+    let mi = 0;
+    for (const e of G.ents) {
+      if (e.mon) mi++;
+      e.np = null;
+      const real = e.own && e.own != old && LB.players.some(p => p.id == e.own);
+      if (e.own == Net.id || real || e.own == old) continue;   // the old host's person: their 'bye' comes next
+      if (e.own) { e.own = null; e.away = true }
+      if (!e.ai) e.ai = e.mon ? mkMonAI(mi - 1) : mkHumAI(e.id);
+    }
+    store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
+  }
+  pushLobby();
+  if (!$('lobby').hidden) lobbyUI();
+  if (!$('end').hidden) endButtons(RS.hist);
+  /* one notice, not two: the old host's 'bye' usually follows at once and says it with their name (see bye);
+     if it does not come soon, say it here */
+  clearTimeout(LB.migT);
+  LB.migT = setTimeout(() => { if (LB.migFrom == old && LB.host) { LB.migFrom = null; toast('The host left. You are hosting now.', 4) } }, 1500);
+}
+
+/* ---------- the woods are full: a place in line ---------- */
+function showLine() {
+  const L = LB.line; if (!L) return;
+  if ($('line').hidden) show('line');
+  $('lnPos').textContent = L.pos; $('lnOf').textContent = L.pos == 1 ? 'You are next' : 'of ' + L.n + ' in line';
+  /* a guess (the server has not seen places come free lately) is said as one */
+  $('lnEst').textContent = L.est < 60 ? 'Under a minute' : L.rough && L.est > 120 ? 'A few minutes' : L.est < 3600 ? 'About ' + round(L.est / 60) + ' min' : 'Over an hour';
+  $('line').style.setProperty('--lnp', clamp(1 - (L.pos - 1) / max(L.n, 1), .08, 1));
+  if (DEV != 'touch' && !$('line').contains(document.activeElement)) $('lnX').focus({preventScroll: true});
+}
+/* joining a night that is on: the woods are built while this shows (the bar moves by itself, the page is busy) */
+function lateCover(on) {
+  lateCover.on = !!on; $('load').hidden = !on; $('load').classList.toggle('join', !!on);
+  if (on) { $('lt').textContent = 'Going into the woods. Finding the others.'; $('bar').firstChild.style.width = '' }
+  clearTimeout(lateCover.t);
+  /* never left up: the night never came (the host vanished in between: back to the join screen with a word),
+     or it came by another way and is running underneath (then the cover just goes) */
+  if (on) lateCover.t = setTimeout(() => {
+    if (!lateCover.on) return;
+    lateCover(0);
+    if (G.phase == 'menu') { resumeIn.next = null; joinMsg(WHY.slow, 'bad'); joinStop() }
+  }, 30e3);
+}
+/* 'resume': the whole night from the host, for someone coming back or joining a night that is on.
+   Building the woods blocks the page for seconds on a phone, so someone joining sees the joining cover first and
+   the build waits for it to paint. A host that was slow to answer may have been asked twice, and then sends the
+   night twice (late or not, back to back): only the newest copy is built, once, and the cover always comes down. */
+function resumeIn(m) {
+  if (LB.host || !m.setup || !m.full) return;
+  /* already in this night as this person: nothing to build */
+  if (G.phase != 'menu' && !waiting && G.setup && G.setup.mid == m.setup.mid && G.me && G.me.id == m.eid) { if (lateCover.on) lateCover(0); return }
+  const late = m.late || G.phase == 'menu' && !!LB.joining;
+  /* a build is already on its way: it takes this newer copy instead */
+  if (resumeIn.next) { resumeIn.next = {...m, late: late || resumeIn.next.late}; return }
+  if (!late) { buildResume(m); return }
+  resumeIn.next = {...m, late: 1}; lateCover(1);
+  const go = () => { const n = resumeIn.next; if (!n) return; resumeIn.next = null; buildResume(n) };
+  requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 300);
+}
+function buildResume(m) {
+  LB.hostId = m.from; clearTimeout(joinCode.t); clearTimeout(joinCode.r);
+  LB.in = 1; LB.joining = null; LB.hold = null; LB.gone = 0; LB.code = m.setup.code || LB.code;
+  m.setup.ents.forEach(d => { if (d.id == m.eid) d.own = Net.id });
+  startMatch(m.setup, m.full); unwait();
+  if (lateCover.on) lateCover(0);
+  if (m.late) { G.inAt = performance.now(); say('You joined the night. Find the others.', 4) }
+}
+function lineLeave(then) { Net.send('unline'); LB.line = null; LB.host = false; LB.joining = null; LB.code = ''; Net.room = null; then ? then() : openPlay() }
+$('lnX').onclick = () => lineLeave();
+$('lnSolo').onclick = () => lineLeave(() => hostGame(1));
+
+/* ---------- the code in the pause screen, and sharing it ---------- */
+const joinURL = c => shareUrl() + '?join=' + c;
+/* the pause card: the game's code (multiplayer only), and whether anyone can find it under Open games */
+function pauseCode() {
+  const c = G.setup && !G.setup.solo && G.setup.code, b = $('pcBox');
+  b.hidden = !c; if (!c) return;
+  $('pcCode').textContent = c;
+  $('pcOpen').textContent = G.setup.open ? 'Open game: anyone can join from the menu' : 'Friends join with this code';
+  $('pcBox').classList.toggle('open', !!G.setup.open);
+}
+/* share the code as a link (96-share: share panel, else copy, else a popup, else say so) */
+function shareCode(c) {
+  const d = {title: 'Grimwood.Party', text: 'Join my Grimwood.Party game: ' + c, url: joinURL(c), copied: 'Link copied. Send it to a friend.', popTitle: 'Share the game', popText: 'Send this link to a friend. The code is ' + c + '.'};
+  d.copy = d.text + ' ' + d.url;
+  return shareText(d);
+}
+$('pcShare').onclick = () => { if (G.setup && G.setup.code) shareCode(G.setup.code) };
+
+/* ---------- a link with ?join=CODE goes straight to joining that game, once the game has loaded ---------- */
+const JOIN_LINK = (() => { try { const c = new URLSearchParams(location.search).get('join') || ''; return /^[A-Za-z0-9]{4}$/.test(c) ? c.toUpperCase() : '' } catch (e) { return '' } })();
+if (JOIN_LINK) {
+  const t0 = Date.now(), iv = setInterval(() => {
+    if (!$('load').hidden || $('menu').hidden || G.phase != 'menu') { if (Date.now() - t0 > 120e3) clearInterval(iv); return }
+    if (NET_SERVER && Net.kind != 'online' && !Net.tried && Date.now() - t0 < 12e3) return;
+    clearInterval(iv);
+    try { const u = new URL(location.href); u.searchParams.delete('join'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch (e) {}
+    openPlay(); playView('join'); $('codeIn').value = JOIN_LINK; joinCode(JOIN_LINK);
+  }, 250);
+}
 
 /* ---------- compact option rows ----------
    On a phone held sideways the game's options become one row each: the name, then the chosen value with arrows
    either side (tap the value or an arrow to change it). The CSS decides when (.step); on bigger screens every choice shows. */
 function stepify(sg) {
   if (sg.dataset.st) return; sg.dataset.st = 1; sg.classList.add('step');
-  const go = d => { const L = [...sg.querySelectorAll('button[data-v]')], i = L.findIndex(b => b.getAttribute('aria-pressed') == 'true'), n = L[(i + d + L.length) % L.length]; if (n && !n.disabled) n.click() };
+  /* numbers (.num) stop at the ends; the rest go round */
+  const go = d => { const L = [...sg.querySelectorAll('button[data-v]')].filter(b => !b.hidden), i = L.findIndex(b => b.getAttribute('aria-pressed') == 'true'), n = L[sg.classList.contains('num') ? clamp(i + d, 0, L.length - 1) : (i + d + L.length) % L.length]; if (n && !n.disabled && n != L[i]) n.click() };
   const mk = d => { const a = el('button', 'sa'); a.type = 'button'; a.setAttribute('aria-label', d < 0 ? 'Previous' : 'Next'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6 8.5 12l6 6' : 'm9.5 6 6 6-6 6') + '"/></svg>'; a.onclick = e => { e.stopPropagation(); go(d) }; return a };
   sg.prepend(mk(-1)); sg.append(mk(1));
   sg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.getAttribute('aria-pressed') == 'true' && getComputedStyle(sg.firstChild).display != 'none') { e.stopPropagation(); go(1) } }, true);
@@ -6506,11 +7279,24 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
    The button shows a short summary of what is set there. */
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
-  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' AI', pick('sAmt', o.amt ?? 1) + ' to find'].join(' · ');
+  const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
+  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
+}
+/* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
+const ADV_KEYS = ['amt', 'obj', 'hard', 'comp'];
+function sameOpts(a, d) {
+  const o = a.opt || {}, items = o.items || {};
+  return a.len == d.len && ADV_KEYS.every(k => (o[k] ?? 1) == d.opt[k]) && o.ff !== false && o.specM !== false && !Object.values(items).includes(false);
+}
+/* back to the defaults: only what is under Advanced (the main options stay as they are) */
+function advReset() {
+  if (!LB.host) return;
+  SET.len = SET_DEF.len; const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
+  delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
 function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
-$('bAdv').onclick = openAdv; $('bAdvX').onclick = closeAdv;
+$('bAdv').onclick = openAdv; $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;
 /* ===== Depth of field for the character screen =====
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
    distance (a little for things in front). Samples on a golden-angle spiral; sharp things in front are not
@@ -6562,8 +7348,9 @@ function dlgOpen(o) {
   DLG.on = {o, focus: document.activeElement};
   w.hidden = false; freePtr();
   if (w.hidden || getComputedStyle(w).display == 'none') { DLG.on = null; return false }
-  const f = o.focus || R.querySelector('.big') || R.lastElementChild;
-  if (f && (DEV != 'touch' || o.focus)) setTimeout(() => f.focus({preventScroll: true}), 30);
+  /* o.focus: an element, or the index of one of the buttons (keys and controllers start there; touch focuses nothing) */
+  const byIx = typeof o.focus == 'number', f = (byIx ? R.children[o.focus] : o.focus) || R.querySelector('.big') || R.lastElementChild;
+  if (f && (DEV != 'touch' || o.focus && !byIx)) setTimeout(() => f.focus({preventScroll: true}), 30);
   return true;
 }
 /* closing by any way that is not one of its buttons counts as Cancel */
@@ -6792,7 +7579,7 @@ addEventListener('focus', () => { if (!document.hidden) appBack() });
 /* something is over the game that needs the cursor */
 function uiBlocked() {
   if (typeof DLG != 'undefined' && DLG.on) return true;
-  for (const id of ['how', 'pause', 'set', 'adv', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist']) {
+  for (const id of ['how', 'pause', 'set', 'adv', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line']) {
     const e = $(id); if (e && !e.hidden) return true;
   }
   const u = $('upd'); if (u && !u.hidden && !u.classList.contains('banner')) return true;
@@ -6807,7 +7594,7 @@ function freePtr() {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && uiBlocked()) freePtr() });
 
 /* arrow keys inside dialogs and small screens: the same spatial focus moves as the controller's D-pad (padNav) */
-const NAV_ROOTS = ['dlg', 'how', 'pause', 'warn', 'wait', 'end', 'hist'];
+const NAV_ROOTS = ['dlg', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line'];
 addEventListener('keydown', e => {
   if (!/^Arrow/.test(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target;
@@ -6853,6 +7640,69 @@ function statVal(s, v) {
   if (s.unit == 'm') return metric() ? [v, ' m'] : [v / .3048, ' ft'];
   return [v, s.unit ? (s.unit == '%' ? '%' : ' ' + s.unit) : ''];
 }
+/* ===== The Back button =====
+   Browser Back, Android's back button or gesture and an installed app's back all do what you would expect: close
+   what is on top, or go up one screen (Customize -> main menu, a Settings tab -> Settings closed, Play -> main menu,
+   Advanced options -> the game setup...). In a game (a night, its sunset or results, or a lobby with others) Back
+   asks "Leave the game?" first; Stay keeps you in, and the next Back asks again. At the bare main menu Back leaves
+   the app as normal.
+   How: while anything but the bare main menu is showing, the page keeps exactly one extra history entry on top
+   (the guard). Back pops it; the game takes one step back through its own screens, and if there is still
+   somewhere to go back from, the guard goes back on. One entry at most, so history never fills up and there is
+   nothing stale to go Forward to. It survives reloads (the guard is recognised by its state). */
+const NAV = {on: !!(history.state && history.state.gw == 'guard'), self: 0};
+/* is there anything to go back from? */
+function navDeep() {
+  if (!$('load').hidden || !$('warn').hidden) return false;
+  if (DLG.on || G.phase != 'menu') return true;
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
+  return false;
+}
+/* one step back: the thing on top first */
+function navStep() {
+  if (DLG.on) { dlgCancel(); return }
+  if (!$('edit').hidden) { $('eD').click(); return }
+  if (!$('set').hidden) { closeSet(); return }
+  if (!$('adv').hidden) { closeAdv(); return }
+  if (!$('cust').hidden) { if (CUST.more) custMore(false); else closeCust(); return }
+  if (!$('line').hidden) { lineLeave(); return }
+  if (G.phase == 'res' && RS.hist) { $('bMenu').click(); return }   // a past night: back to the list
+  if (!$('how').hidden && G.phase == 'menu') { $('how').hidden = true; return }
+  if (G.phase != 'menu') { askLeave(); return }                    // a night, its sunset, the sunrise, the results
+  if (!$('wait').hidden) { $('bWL').click(); return }
+  if (!$('lobby').hidden) { $('bLeave').click(); return }
+  if (!$('play').hidden) { $('bPB').click(); return }
+  if (!$('hist').hidden) { $('hb').click(); return }
+}
+/* keep the guard in step with what is showing */
+function navSync() {
+  /* our own history.back() has not landed yet. Its popstate can come late when the page is busy (building the
+     woods takes seconds on a phone), so we wait for it rather than for a set time: about 3 s of the page actually
+     running (this runs every 150 ms, and a busy page skips the runs it missed) */
+  if (NAV.self) { if (++NAV.self > 20) NAV.self = 0; return }
+  /* a loading cover (the game starting, a night being built for someone joining): leave history as it is until
+     it is gone. Taking the guard off here would make a Back of our own that lands in the middle of the night. */
+  if (!$('load').hidden || !$('warn').hidden) return;
+  const deep = navDeep();
+  try {
+    if (deep && !NAV.on) { history.pushState({gw: 'guard'}, ''); NAV.on = true }
+    else if (!deep && NAV.on) { NAV.on = false; NAV.self = 1; history.back() }   // the popstate this makes is ours
+  } catch (e) { NAV.self = 0 }
+}
+addEventListener('popstate', () => {
+  NAV.on = !!(history.state && history.state.gw == 'guard');
+  if (NAV.self) { NAV.self = 0; return }      // ours (see navSync)
+  if (NAV.on) return;                         // Forward, back onto the guard
+  if (navDeep()) navStep();
+  navSync();
+});
+setInterval(navSync, 150);
+/* Esc in the menus goes back one step too (in a night Esc is pause; 86-hud-touch handles that and the overlays) */
+addEventListener('keydown', e => {
+  if (e.code != 'Escape' || DLG.on || G.phase != 'menu' || e.defaultPrevented) return;
+  if (!$('set').hidden || !$('adv').hidden || !$('hist').hidden || !$('how').hidden || !$('cust').hidden) return;
+  if (!$('play').hidden || !$('lobby').hidden || !$('wait').hidden || !$('line').hidden) { e.preventDefault(); navStep() }
+});
 if(window.__T)window.__E=s=>eval(s);window.__ready=boot();
 /* installable app: register the service worker when served over http(s) */
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.__T)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
