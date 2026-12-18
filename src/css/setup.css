@@ -67,6 +67,19 @@
  #advO>section:nth-child(4){grid-column:2;grid-row:1/span 3}
  #advO>section:nth-child(-n+3){align-self:start}
 }
+/* a phone held sideways, short screens: tighter rows and no subtitles, so the left column (The night, Places, Rules)
+   fits without scrolling */
+@media (max-height:420px) and (min-aspect-ratio:4/5){
+ #advO .osd{display:none}
+ #advO>section{padding:2px 12px 4px}#advO h3{padding:2px 0 0}
+ #advO .f,#advO .tog{min-height:34px}
+ #advO .seg.step .sa{min-height:32px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:32px}
+}
+/* an upright phone: the header keeps to one line ("Reset", and the title does not wrap) */
+@media (max-width:480px) and (orientation:portrait){
+ .advc .vh{gap:8px}.advc .vh h2{white-space:nowrap;font-size:var(--fs-l)}
+ .advc .vh #bAdvR .rx{display:none}
+}
 #advO #sObj{margin-top:2px}
 #advO #gName{width:100%;min-width:0}
 /* wide screens: three columns, so the whole sheet fits without scrolling (The night | Places and Rules | Things to find) */
@@ -216,3 +229,12 @@
  .og .ogm i{grid-area:j;align-self:center}
  .ogn b{font-size:19px}
 }
+
+/* --- "Connection lost / Trying to get you back in" (and the other waits in a game): a small centred panel over
+   the woods, with a turning ring, so it reads as the game working on it and not as stray text --- */
+#wait .card{width:min(420px,100%);justify-items:center;text-align:center;gap:8px;padding:22px 28px 16px;border-radius:12px;
+ background:linear-gradient(180deg,rgba(23,24,20,.95),rgba(12,14,12,.95));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#wait .card::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid rgba(236,229,214,.22);border-top-color:var(--em);animation:spin .9s linear infinite;margin-bottom:4px}
+#wait #wt{margin:0}
+#wait #wi{margin:0;max-width:34ch}
+#wait #bWL{margin-top:6px}

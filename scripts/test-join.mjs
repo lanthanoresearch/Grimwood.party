@@ -64,7 +64,22 @@ async function player(name, opts = {}, path = '') {
   return {p, E, until, name};
 }
 const SHOTS = process.env.SHOTS != '0';
-const shot = async (P, n) => { if (!SHOTS) return; try { await P.E(`try{draw(.016)}catch(e){}`) } catch (e) {} try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 90000}) } catch (e) { log('shot failed', n, e.message.split('\n')[0]); return }; log('shot', n) };
+/* a screenshot of what P shows, checked: 'want' says what must be on screen (and must still be after the picture: drawing
+   the woods in software can stall a page so long that its connection drops, and then the picture is of the wrong
+   screen). A page showing "Connection lost" is given time to get back in first; a wrong picture is taken again once. */
+const shot = async (P, n, want = 'true') => {
+  if (!SHOTS) return;
+  const onScreen = () => P.E(`JSON.stringify({ok:!!(${want}),wait:!$('wait').hidden,screens:['menu','play','lobby','end','wait','line','pause','load','dlg'].filter(i=>$(i)&&!$(i).hidden)})`).then(JSON.parse).catch(() => ({ok: false, screens: ['?']}));
+  for (let k = 0; k < 2; k++) {
+    for (let i = 0; i < 80 && (await onScreen()).wait; i++) await sleep(250);
+    try { await P.E(`try{draw(.016)}catch(e){}`) } catch (e) {}
+    try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 90000}) } catch (e) { log('shot failed', n, e.message.split('\n')[0]); return }
+    const s = await onScreen();
+    if (s.ok && !s.wait) { log('shot', n); return }
+    log('shot', n, 'showed the wrong screen', JSON.stringify(s.screens), k ? '' : '(again)');
+  }
+  ok(false, 'screenshot ' + n + ' shows what it should');
+};
 
 /* The test runs in parts, each with fresh pages: a page of the game is heavy (the world, drawn in software here),
    and a few of them for many minutes is more than a shared test machine likes. parts=1,2,3,4 picks some. */
@@ -115,8 +130,8 @@ async function part1() {
   const row = await C.E(`JSON.stringify((LB.list||[]).find(r=>r.code=='${code}'))`); log('list row', row);
   ok(JSON.parse(row).n >= 2 && JSON.parse(row).host == 'Ada', 'open list counts the players (and Ada still hosts)');
   ok(/In the woods/.test(await C.E(`$('olist').textContent`)) && /Night Owls/.test(await C.E(`$('olist').textContent`)), 'open list says "In the woods" and the game name');
-  await shot(C, 'open-games-844x390');
-  await C.p.setViewportSize({width: 640, height: 360}); await C.p.waitForTimeout(300); await shot(C, 'open-games-640x360');
+  await shot(C, 'open-games-844x390', `!$('play').hidden`);
+  await C.p.setViewportSize({width: 640, height: 360}); await C.p.waitForTimeout(300); await shot(C, 'open-games-640x360', `!$('play').hidden`);
   await C.p.setViewportSize({width: 844, height: 390});
   /* what each side saw, for when it goes wrong */
   await A.E(`window.__jl=[];{const f=Net.on.join;Net.on.join=m=>{__jl.push([Date.now()%1e6,m.from,m.name,G.phase]);return f(m)}}`);
@@ -147,11 +162,11 @@ async function part1() {
   /* pause shows the code */
   await B.E(`togglePause(true)`);
   ok(await B.E(`!$('pcBox').hidden&&$('pcCode').textContent=='${code}'&&/Open game/.test($('pcOpen').textContent)`), 'pause shows the code and "open game"');
-  await shot(B, 'pause-740x360');
-  await B.p.setViewportSize({width: 390, height: 844}); await B.p.waitForTimeout(300); await shot(B, 'pause-390x844');
+  await shot(B, 'pause-740x360', `!$('pause').hidden`);
+  await B.p.setViewportSize({width: 390, height: 844}); await B.p.waitForTimeout(300); await shot(B, 'pause-390x844', `!$('pause').hidden`);
   await B.p.setViewportSize({width: 740, height: 360});
   await B.E(`togglePause(false)`);
-  await A.E(`togglePause(true)`); await shot(A, 'pause-host-1024x600'); await A.E(`togglePause(false)`);
+  await A.E(`togglePause(true)`); await shot(A, 'pause-host-1024x600', `!$('pause').hidden&&!$('pcBox').hidden`); await A.E(`togglePause(false)`);
 
   await close(A, B, C);
 }
