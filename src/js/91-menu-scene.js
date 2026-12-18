@@ -200,7 +200,7 @@ function menuCam(dt) {
   const aim = sub(T, add(mul(R0, F.cx * fhx * F.d), mul(U0, F.cy * fhy * F.d)));
   const D = norm(sub(aim, cam));
   MENU.camInfo = {cam, D, hx: fhx, hy: fhy};
-  DOF.focus = dist(cam, T); DOF.amt = F.dof * (TOUCH && Q === QUAL.low ? .6 : 1); DOF.on = 1;
+  DOF.focus = dist(cam, T); DOF.amt = GFX.dof ? F.dof * (TOUCH && Q === QUAL.low ? .6 : 1) : 0; DOF.on = 1;
   monTick(m, cam, dt);
   swapTick(c, dt);
   wipeTick(c, dt);

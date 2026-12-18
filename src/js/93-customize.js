@@ -119,7 +119,8 @@ function custAsk(k) {
     all: ['Randomize your look?', 'Your whole look and your feats get new random picks. You can undo it.', 'Randomize', custRandAll],
   }[k];
   if (!Q) return;
-  if (!dlgOpen({title: Q[0], text: Q[1], buttons: [['Cancel', 'txt'], [Q[2], 'big', Q[3]]], cls: 'ask'})) Q[3]();
+  /* only ever on a yes: if the question cannot be shown, nothing changes */
+  dlgOpen({title: Q[0], text: Q[1], buttons: [['Cancel', 'txt'], [Q[2], 'big', Q[3]]], cls: 'ask'});
 }
 $('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
 $('bReset').onclick = () => custAsk('reset');

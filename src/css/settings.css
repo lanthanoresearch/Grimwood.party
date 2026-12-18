@@ -1,0 +1,109 @@
+/* ===== Settings =====
+   A slim category rail on the left and one list of option rows beside it. Every option is a row of the same height:
+   its name on the left, its control on the right, a hairline under it. What the option you touch or focus does shows
+   in the header, between the title and Done (under the list on upright phones).
+   - Big screens: one column of rows; choices as segmented buttons; key lists in two columns.
+   - Phones held sideways: two columns of rows, choices as steppers (< value >), so a tab needs little or no scrolling.
+   - Phones held upright: the categories as a grid of icons on top, one column of rows, the hint under the list.
+   Loaded after main.css, menu.css and phone.css. */
+#set{background:linear-gradient(180deg,#080a09,#040605);z-index:4;overflow:hidden;display:grid}
+#set .in{width:min(1040px,100%);height:100%;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s3);min-height:0}
+.shead{display:flex;align-items:center;gap:var(--s5);border-bottom:1px solid var(--line);padding-bottom:var(--s2);min-height:calc(var(--hit) + 8px)}
+.shead h2{display:flex;align-items:center;gap:10px;flex:none}.shead h2 svg{width:26px;height:26px;fill:none;stroke:var(--em);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shead .back{order:3;flex:none}
+#shint{flex:1;order:2;max-width:620px;margin:0 0 0 auto;font-size:var(--fs-s);line-height:1.35;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:right}
+.sbody{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--s5);min-height:0}
+
+/* the categories (padding leaves room for the focus ring, which the rail's scrolling would otherwise cut) */
+#tabs{display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:none;padding:4px 4px 4px 3px}#tabs::-webkit-scrollbar{display:none}
+#tabs button{display:flex;align-items:center;gap:12px;flex:none;min-height:var(--hit);padding:0 12px;border-radius:var(--r);color:var(--dim);text-align:left;border-left:2px solid transparent;font-size:var(--fs-m);transition:background .15s,color .15s}
+#tabs button:hover{color:var(--ink);background:rgba(236,229,214,.04)}#tabs button[aria-selected=true]{color:var(--ink);background:rgba(236,229,214,.08);border-left-color:var(--em)}
+#tabs button:focus-visible{outline-offset:-1px}
+#tabs svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#tabs button[aria-selected=true] svg{stroke:var(--em)}
+
+/* the list */
+#pane{overflow:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--s6);align-content:start;padding:4px 8px calc(16px + var(--sb)) 4px;max-width:820px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
+#pane>*{min-width:0}
+#pane>.stabs,#pane>.sh,#pane>.sr.wide,#pane>.note,#pane>.sr.warn,#pane>.big,#pane>.f,#pane>.rc,#pane>.row,#pane>p{grid-column:1/-1}
+/* big screens: the key and button lists in two columns */
+#pane[data-two]{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pane[data-two]>.sg{grid-column:1/-1}
+
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s4);min-height:calc(var(--hit) + 8px);padding:4px 0;border-bottom:1px solid var(--line2);text-align:left;width:100%}
+.srl{font-size:var(--fs-m);line-height:1.25;color:var(--ink)}.srl small{display:block;margin-top:2px;font-size:var(--fs-xs);color:var(--dim);line-height:1.3}
+.sr:hover>.srl{color:#fff}
+/* choices */
+.sr .seg{min-width:0}.sr .seg button[data-v]{flex:none;padding:0 14px;white-space:nowrap;min-height:var(--hit-s);font-size:var(--fs-s)}
+/* a slider with its value */
+.srs{display:flex;align-items:center;gap:12px;width:min(340px,42vw)}.srs input{flex:1}.srs b{font-weight:400;min-width:46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:var(--fs-s)}
+/* a switch */
+.tog.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:normal}
+/* a button */
+.sr.sb>.sm{min-height:var(--hit-s);padding:0 16px;font-size:var(--fs-s)}
+.sr.warn{border:1px solid rgba(232,105,43,.45);border-radius:8px;padding:4px 6px 4px 14px;margin:4px 0;background:rgba(232,105,43,.07)}.sr.warn .srl{color:#f3b48f;font-size:var(--fs-s)}
+/* a key or controller button */
+.key{min-width:132px;min-height:var(--hit-s);padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);font-size:var(--fs-s);text-align:center;transition:border-color .15s}
+button.key:hover{border-color:var(--em)}.key.w{border-color:var(--em);color:var(--em)}
+b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-color:transparent;background:none;min-width:0}
+.kr .srl{font-size:var(--fs-s)}
+/* a group heading inside a tab */
+.sh{margin:var(--s4) 0 0;padding-bottom:2px;font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
+#pane .note{font-size:var(--fs-s);line-height:1.4;padding:6px 0 2px;max-width:60em}
+/* the parts of Controls: General, Touch, Keyboard and mouse, Controller (a dot marks what you are using now) */
+.stabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px}.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:var(--fs-s);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.stabs button[aria-selected=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
+.stabs button:hover:not([aria-selected=true]){color:var(--ink);border-color:var(--line)}
+.stabs .now{width:6px;height:6px;border-radius:50%;background:var(--em);flex:none}
+/* account */
+#pane[data-tab=account]{max-width:620px;gap:var(--s3)}#pane .lrow{flex-wrap:nowrap}#pane .lrow input{flex:1}
+
+/* ---------- phones held sideways ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #set{padding:calc(6px + var(--st)) calc(14px + var(--sr)) calc(2px + var(--sb)) calc(14px + var(--sl))}
+ #set .in{gap:var(--s2)}
+ .shead{padding-bottom:2px;min-height:44px;gap:var(--s4)}.shead h2{font-size:22px}.shead h2 svg{width:22px;height:22px}
+ #shint{font-size:12px;line-height:1.3}
+ .sbody{grid-template-columns:clamp(140px,20vw,168px) minmax(0,1fr);gap:var(--s4)}
+ #tabs button{gap:9px;padding:0 10px;min-height:38px;font-size:var(--fs-s)}#tabs svg{width:19px;height:19px}
+ /* two columns of rows */
+ #pane,#pane[data-two]{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s5);padding-bottom:calc(10px + var(--sb))}
+ #pane>.sg{grid-column:auto}
+ .sr{min-height:44px;padding:2px 0;gap:var(--s3)}
+ .srl{font-size:var(--fs-s)}
+ .srs{width:min(150px,18vw);gap:8px}.srs b{min-width:38px;font-size:13px}
+ .sr.sb>.sm{min-height:36px;padding:0 12px}
+ .key{min-width:96px;min-height:34px}
+ .stabs{padding-bottom:4px}.stabs button{min-height:34px;padding:0 12px}
+ .sh{margin-top:var(--s2)}
+}
+/* sideways phones: choices as steppers in the settings list too */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
+ #pane .seg.step{border:0;background:none;border-radius:0;min-width:150px}
+ #pane .seg.step>button[data-v][aria-pressed=true]{min-height:36px;font-size:var(--fs-s);padding:0 2px}
+ #pane .seg.step .sa{width:34px;min-height:34px}
+}
+/* the narrowest sideways phones: the category rail as icons over their names */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){
+ .sbody{grid-template-columns:76px minmax(0,1fr);gap:var(--s3)}
+ #tabs{gap:0;padding:2px}
+ #tabs button{flex-direction:column;justify-content:center;gap:2px;min-height:40px;padding:2px;font-size:10.5px;line-height:1.1;text-align:center}#tabs svg{width:18px;height:18px}
+ #pane .seg.step{min-width:132px}
+}
+
+/* ---------- phones held upright ---------- */
+@media (max-width:620px) and (orientation:portrait){
+ #set{padding:calc(8px + var(--st)) calc(14px + var(--sr)) calc(6px + var(--sb)) calc(14px + var(--sl))}
+ /* the header's parts join the screen's grid, so the hint can sit under the list */
+ #set .in{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--s2) var(--s3)}
+ .shead{display:contents}.shead h2{grid-column:1;grid-row:1;font-size:22px}.shead .back{grid-column:2;grid-row:1}
+ #shint{grid-column:1/-1;grid-row:3;text-align:left;margin:0;max-width:none;border-top:1px solid var(--line2);padding-top:6px;min-height:calc(2.7em + 6px)}
+ .sbody{grid-column:1/-1;grid-row:2;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:var(--s3);border-top:1px solid var(--line);padding-top:var(--s2)}
+ #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;overflow:visible}
+ #tabs button{flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:4px 2px;border-left:0;border-bottom:2px solid transparent;font-size:var(--fs-xs);text-align:center}
+ #tabs button[aria-selected=true]{border-bottom-color:var(--em)}
+ #pane,#pane[data-two]{grid-template-columns:1fr;max-width:none}
+ .sr{min-height:46px}.srl{font-size:var(--fs-s)}
+ .srs{width:min(180px,46vw)}
+ .key{min-width:96px}
+}
