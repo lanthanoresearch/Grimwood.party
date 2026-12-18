@@ -255,6 +255,15 @@ shell permission message is omitted). docs/REQUIREMENTS.md turns these into a ch
 
 ---
 
+**64.** Make sure that scaling your person's height and weight has effect on the attributes or whatever, like his speed and stamina and stuff like that. Thicker person means he's going to be stronger, but a little bit slower. Taller means he's going to be faster, but maybe a little bit more unsure of his feet or a little bit not as strong. I don't know. Just scale it. make sure that the game being entered, like allowing people to enter the game while it's played, is a toggle that's on by default or off by default. Make sure that in the opening scene, any torches are already lit. That way they're not just like bursting into flame randomly. make sure that AI aren't completely clueless, and if you actually just run away from them enough that you can split up into multiple groups and have it where if there are like a ton of players, then maybe the AI will want to create fractured groups of its own, so like 2 or 3 groups, or I don't know, but not just where it's always one group, and make it where if you are always running away, you can manage to just get away and be on your own. make sure that for the monster, if you're moving or if you're walking, there's a circle around you. If you're running, he has a really pinpoint dot on where each person is, if that person's running. And if you're sitting, then it becomes the big circle and becomes very hard for him to find. If it's an open game, then make it where you only have a way to share a link to the game and it doesn't have a code. when you turn a button on touchscreen for like first and third person view for the monster, it gets taken over for the red site. So the only way to change back and forth is in settings. Fix that to where the monster has another button, and if you have third person button turned on, you get that. Make sure the monster is significantly easier to kill so that it's possible that people can kill it, but that the life will fill all the way back up. make crawling animations and stuff like that more realistic. I think you're already taking care of a lot of this, but just make sure that it's realistic and something you'd actually see if a bunch of people went out and played like this.
+If there is a way to hurry up the process, go ahead and do so, but I don't want to sacrifice any quality. I do want a really good end result game with the highest possible textures and details and gameplay and physics and animations and interactions and gameplay loop
+
+---
+
+**65.** make it where there's also a map, like another item, and it's a map, and it shows the complete map of the area, but it's like on paper, and it doesn't show where you are at, but it shows landmarks and rivers and stuff like that. And it's something you carry, and its action is to look at it.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

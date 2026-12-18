@@ -52,3 +52,15 @@ you want? How much of that density do you need?"
   campsite, a house, a clearing, a trailhead, a farm) somewhere on the map; the monster starts somewhere else at a fair distance
   (not visible, not too close, not stuck), varying per match and map type; never the same pair of spots twice in a row.
   Late joiners spawn near teammates (join-anytime). The sunset intro cutscene frames the actual start location.
+
+## Added later by the owner (message 65): a paper map you carry
+"make it where there's also a map, like another item, and it's a map, and it shows the complete map of the area, but it's like on paper, and it doesn't show where you are at, but it shows landmarks and rivers and stuff like that. And it's something you carry, and its action is to look at it."
+- A new carried item, the paper map: it spawns like other items (and can be a starting kit choice), takes the hand like a
+  small item, and its action (use/attack button, all inputs) is "Look at the map": the person raises it in both hands
+  (first and third person, animated) and the screen shows the whole area drawn as an old paper map: hand-inked rivers,
+  ponds, the rim/cliffs, roads and trails, clearings and fields, buildings, barns, cabins, camps, lamps, wrecks and other
+  landmarks, contour hints, a compass rose and the map's name. It never shows where you are (no dot, no arrow); you find
+  yourself from landmarks. Drawn from the real world layout of this night's map (every map type), crisp on every screen
+  size, readable at night (lit by your torch or dim without light). Moving with the map raised is slow; you can drop or
+  stow it. Works for hunters; the monster can only throw or bash with it like any item (monster-play rules). Bots may carry
+  one. Its stat effect is none (weightless). Tests: the map matches the layout on several seeds; screenshots looked at.

@@ -303,6 +303,21 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Many achievements (unique deaths, reaching the end of the world, and much more), with an Achievements button on the main
   menu and in the pause screen, and a small unlock notification.
 
+### Added by the owner in message 64 (docs/OWNER_REQUESTS.md)
+- Height and build change the stats modestly: thicker = stronger but a little slower; taller = a little faster but less
+  sure-footed and a little less strong (docs/work/balance.md).
+- "Let people join mid-game" is a game setup toggle, on by default. Open (listed) games show only a Share link, no code;
+  private games keep the code.
+- In the opening scene every torch, lamp and fire is already lit.
+- AI hunters are capable, form 2-3 groups of their own in big games, and let you get away if you keep running off.
+- The monster's map: still/sitting hunters are a big hard-to-find circle, walking a medium circle, running a pinpoint dot.
+- Touch: the monster has its own first/third person button next to heat sight when the view button setting is on.
+- The monster is significantly easier to kill for a group that works together; its life regenerates all the way to full.
+- Crawling, crouch-walking and getting up look like real people.
+- Go as fast as possible without giving up any quality.
+- A paper map item (message 65): carried, its action is to look at it; shows the whole area on paper (rivers, landmarks,
+  roads, buildings) but never where you are (docs/work/maps.md).
+
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.
 - Commit as you go. Give the owner an estimate, report progress in percent (about every 10%; docs/work/PROGRESS.md), and send

@@ -44,3 +44,12 @@ always there if they want to sign in with that one on another device, unless the
   (join-anytime.md "player caps").
 - Today accounts on main are manual (server 'acct' op, Account tab says accounts work only online). Replace this with automatic
   per-device accounts, migrating existing ones.
+
+## Added later by the owner (message 64): join-anytime toggle; open games share a link, not a code
+"make sure that the game being entered, like allowing people to enter the game while it's played, is a toggle that's on by
+default or off by default." -> In game setup (main options), "Let people join mid-game" is a toggle, ON by default. When off,
+people who join by link, code, invite or the open games list wait in the lobby for the next night ("You will be in for the
+next one"). Party members and friends follow the same rule.
+"If it's an open game, then make it where you only have a way to share a link to the game and it doesn't have a code." ->
+An open (public, listed) game shows no code anywhere (pause card, lobby, setup header): only a Share link button (the
+shareGame chain). A private (not listed) game keeps its code plus Share. Joining by link works for both.

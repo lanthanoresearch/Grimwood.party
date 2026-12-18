@@ -181,3 +181,9 @@ build one from scratch, then you get to pick every attribute. It starts with non
   with a neutral base body and every feat point UNASSIGNED: 0 in every attribute and the full pool to spend; the stats panel
   shows each attribute at its base; Play is allowed with unspent points but gently reminds you). Returning players never see it;
   a "Start over" entry in Customize's More menu offers the same two choices (with confirmation).
+
+## Added later by the owner (message 64)
+Verify at the end that every item of message 64 (docs/OWNER_REQUESTS.md) works on main: body size stats (balance.md), the
+join-anytime toggle and link-only sharing for open games (friends.md), lit torches in the opening scene (darkness.md), group-
+forming AI you can get away from (ai.md), the monster map circles by movement and the touch view button (monster-combat.md),
+a killable monster that regenerates (balance.md), realistic crawling (motion.md).

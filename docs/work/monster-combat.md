@@ -31,3 +31,18 @@ Earlier: "The monster has a really hard time when it's a player on actually targ
 - The monster player's HUD map: make it smaller on screen (compact corner map, scaled for phones and desktop, not covering
   play) and make the guess circles around hunters bigger (more uncertainty; tune radius by how long since the monster last
   sensed them), so the map hints rather than reveals. Check it on every screen size.
+
+## Added later by the owner (message 64): the map shows how people move; a view button on touch; a monster people can kill
+"make sure that for the monster, if you're moving or if you're walking, there's a circle around you. If you're running, he has a
+really pinpoint dot on where each person is, if that person's running. And if you're sitting, then it becomes the big circle and
+becomes very hard for him to find."
+- Monster map signal by each hunter's movement: still, crouched, lying or sitting = a big, faint, slowly drifting circle (very hard
+  to find); walking = a medium circle; running = a pinpoint dot at their real position. Blend between them smoothly; noise
+  (gunshots, shouting, splashing) can sharpen it briefly. Same data drives the AI monster's senses so it plays fair.
+"when you turn a button on touchscreen for like first and third person view for the monster, it gets taken over for the red
+site. So the only way to change back and forth is in settings. Fix that to where the monster has another button, and if you have
+third person button turned on, you get that."
+- On touch the monster has its own heat-sight button AND its own first/third person button (when the "view button" setting is
+  on), side by side, neither replacing the other. Check every touch layout (sideways, upright, phones and tablets).
+"Make sure the monster is significantly easier to kill so that it's possible that people can kill it, but that the life will
+fill all the way back up." See balance.md (this stream builds it).

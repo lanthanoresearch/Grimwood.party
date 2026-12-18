@@ -44,3 +44,10 @@ hard."
   roots/rocks; sharp turns at full run; bumping into a teammate; stopping from a sprint) and judge the frame sequences: smooth,
   weighty, reactive, never snappy; plus numeric checks (no single-frame position/rotation jumps above a threshold for any bone
   or the root, outside of deliberate teleports such as respawn).
+
+## Added later by the owner (message 64): realistic crawling and low movement
+"make crawling animations and stuff like that more realistic. I think you're already taking care of a lot of this, but just
+make sure that it's realistic and something you'd actually see if a bunch of people went out and played like this."
+- Crouch-walk, crawl on hands and knees / belly crawl (lying flat), getting down and up between stand, crouch and prone, and
+  wounded crawling: real weight shift, alternating limbs with contact on the ground, head up looking forward, no sliding or
+  floating, smooth transitions. Compare with how real people move.

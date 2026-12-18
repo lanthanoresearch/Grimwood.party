@@ -15,3 +15,8 @@ Git: commit in logical steps on branch stream/darkness; messages end with:
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019jLXycxicuATA6b4sU7Jui
 Do NOT commit index.html, sw.js, version.json, manifest.webmanifest, favicon.ico (git checkout -- them before committing). Do not push. No AI model names in commits or code. Other streams are editing 85-fx-camera-input.js (small underwater hooks) and UI files at the same time: keep your 85 edits confined to setEnv and lighting/vision code. When done: git checkout --detach.
+## Added later by the owner (message 64): torches already lit in the opening scene
+"Make sure that in the opening scene, any torches are already lit. That way they're not just like bursting into flame
+randomly." -> In the opening cutscene (92-cutscenes.js) every torch, lamp and campfire that should be burning is already lit
+in the first frame, with steady flames and light; nothing pops into flame on screen. The same at the start of play after the
+cutscene (no flash when control starts).
