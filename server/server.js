@@ -3,7 +3,8 @@
 // - /ws is a WebSocket relay: the host's browser runs the night, everyone else's browser talks to it
 //   through here. The server never simulates anything, so one small CPU core is plenty.
 // - Keeps a public list of open games and answers "does this code exist" instantly.
-// - Keeps simple accounts (name, look, settings) in data/accounts.json, logged in with a recovery code.
+// - Keeps the accounts (one made automatically for every device), friends, presence, invites and push
+//   notifications (social.js; data/accounts.json, data/vapid.json).
 //
 // Run:  PORT=8080 node server.js        (put Caddy or nginx in front of it for HTTPS)
 // See docs/SERVER_SETUP.md for the full setup.
@@ -13,6 +14,7 @@ import {createHash, randomBytes} from 'node:crypto';
 import {join, normalize, extname, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer} from 'ws';
+import {makeSocial} from './social.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = normalize(process.env.GAME_ROOT || join(HERE, '..'));
@@ -84,23 +86,8 @@ for (const n of [...TLS_NAMES]) if (!n.startsWith('www.')) TLS_NAMES.add('www.' 
 const tlsAllowed = d => TLS_NAMES.has(d) || /^grimwood\.\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3}\.sslip\.io$/.test(d);
 const server = http.createServer((req, res) => serve(req, res).catch(e => { log('http error', e); try { res.writeHead(500).end(); } catch (x) {} }));
 
-/* ---------------- accounts ---------------- */
-const ACC_FILE = join(DATA, 'accounts.json');
-let ACC = {byId: {}};                         // id -> {id,name,ap,set,rc (hash), toks:{tokHash:lastSeen}}
-let saveT = null;
+/* ---------------- accounts, friends, presence, invites, push: social.js ---------------- */
 const H = s => createHash('sha256').update(String(s)).digest('hex');
-const tokFor = () => randomBytes(24).toString('base64url');
-const rcFor = () => Array.from(randomBytes(12), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('').replace(/(.{4})(?!$)/g, '$1-');
-async function loadAcc() { try { ACC = JSON.parse(await readFile(ACC_FILE, 'utf8')); ACC.byId ||= {}; } catch (e) { ACC = {byId: {}}; } }
-function saveAcc() {
-  clearTimeout(saveT);
-  saveT = setTimeout(async () => {
-    try { await mkdir(DATA, {recursive: true}); const tmp = ACC_FILE + '.tmp'; await writeFile(tmp, JSON.stringify(ACC)); await rename(tmp, ACC_FILE); }
-    catch (e) { log('could not save accounts', e.message); }
-  }, 500);
-}
-const accByTok = tok => { if (!tok) return null; const h = H(tok); for (const a of Object.values(ACC.byId)) if (a.toks && a.toks[h]) return a; return null; };
-const meOf = a => ({id: a.id, name: a.name || '', ap: a.ap || null, set: a.set || null, devices: Object.keys(a.toks || {}).length});
 // Text people typed, before anyone else sees it: names 14 characters, game names 24, one line,
 // no control or invisible characters, whitespace collapsed. The same rules as limitText in the page.
 const NAME_MAX = 14, TITLE_MAX = 24;
@@ -108,36 +95,6 @@ const INVIS = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u
 const txt = (v, n) => [...String(v ?? '').replace(/[\t\n\r\v\f\u2028\u2029]/g, ' ').replace(INVIS, '').replace(/[<>]/g, '')
   .replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()].slice(0, n).join('').trim();
 const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length <= n ? v : null; } catch (e) { return null; } };
-function account(ws, m) {
-  const reply = o => send(ws, {t: 'acct', from: 'server', op: m.op, ...o});
-  const op = m.op;
-  if (op === 'new') {
-    const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor();
-    ACC.byId[id] = {id, name: txt(m.name, NAME_MAX), ap: clip(m.ap, 4000), set: clip(m.set, 20000), rc: H(code.replace(/-/g, '')), toks: {[H(tok)]: Date.now()}};
-    saveAcc(); ws.acc = id; return reply({ok: 1, tok, code, me: meOf(ACC.byId[id])});
-  }
-  if (op === 'login') {
-    const h = H(String(m.rc || '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
-    const a = Object.values(ACC.byId).find(a => a.rc === h);
-    if (!a) return reply({err: 'That code does not match any account.'});
-    const tok = tokFor(); a.toks[H(tok)] = Date.now(); saveAcc(); ws.acc = a.id;
-    return reply({ok: 1, tok, me: meOf(a)});
-  }
-  const a = accByTok(m.tok);
-  if (!a) return reply(op === 'me' ? {out: 1} : {err: 'You are not logged in.'});
-  ws.acc = a.id; a.toks[H(m.tok)] = Date.now();
-  if (op === 'me') return reply({ok: 1, me: meOf(a)});
-  if (op === 'save') { if (m.name != null) a.name = txt(m.name, NAME_MAX); const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st; saveAcc(); return; }
-  if (op === 'newcode') { const code = rcFor(); a.rc = H(code.replace(/-/g, '')); saveAcc(); return reply({ok: 1, code, me: meOf(a)}); }
-  if (op === 'others') {
-    const mine = H(m.tok), n = Object.keys(a.toks).length - 1; a.toks = {[mine]: Date.now()}; saveAcc();
-    for (const c of wss.clients) if (c !== ws && c.acc === a.id) send(c, {t: 'acct', from: 'server', out: 1});
-    return reply({ok: 1, n, me: meOf(a)});
-  }
-  if (op === 'logout') { delete a.toks[H(m.tok)]; saveAcc(); ws.acc = null; return reply({ok: 1}); }
-  reply({err: 'Unknown request.'});
-}
-
 /* ---------------- rooms ---------------- */
 // A room is a game, keyed by its 4-character code. The server hands out the code when the game is created
 // ({t:'host'}) and the game keeps it for its whole life: the lobby, every night, the results and the next night.
@@ -164,10 +121,12 @@ function freeCode() {
 }
 /* in and out of a game; 'active' counts sockets that are in at least one game (the site-wide cap counts these) */
 let active = 0;
+let SOC = null;                              // social.js: accounts, friends, presence (made once the relay is up)
 function enter(ws, r) {
   if (r.socks.has(ws)) return;
   if (!ws.rooms.size) { active++; ws.resv = 0; }
   r.socks.add(ws); ws.rooms.add(r.code); r.empty = 0;
+  if (SOC) SOC.moved(ws);
 }
 function leave(ws, code, quiet) {
   const r = rooms.get(code); if (!r || !r.socks.has(ws)) return r;
@@ -175,6 +134,7 @@ function leave(ws, code, quiet) {
   if (!ws.rooms.size) { active--; freed(); }
   if (r.host === ws) r.host = null;
   if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else rooms.delete(code); }
+  if (SOC) SOC.moved(ws);
   return r;
 }
 /* someone else hosts: the first of the players the host listed (else the longest connected) */
@@ -262,6 +222,9 @@ const isCode = c => typeof c === 'string' && c.length >= 3 && c.length <= 40 && 
 const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello']);
 const no = (ws, code, why) => send(ws, {t: 'no', from: 'server', to: ws.id, code, why});
 wss.on('connection', (ws, req) => {
+  // behind Caddy every socket comes from 127.0.0.1: the real address is in X-Forwarded-For (only trusted from there)
+  const ra = req.socket.remoteAddress || '';
+  ws.ip = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ra) && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : ra;
   ws.id = null; ws.rooms = new Set(); ws.alive = true; ws.acc = null; ws.tokens = 400; ws.last = Date.now(); ws.resv = 0;
   if (ws._socket && ws._socket.setNoDelay) ws._socket.setNoDelay(true);   // no Nagle: send every packet at once
   ws.on('pong', () => { ws.alive = true; });
@@ -276,7 +239,8 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     if (typeof m.from === 'string' && m.from.length <= 40 && m.from !== 'server') { if (!ws.id) ws.id = m.from; else if (m.from !== ws.id) return; }
     if (!ws.id) return;
-    if (m.t === 'acct') return account(ws, m);
+    if (m.t === 'acct') return SOC.account(ws, m);
+    if (m.t === 'fr') return SOC.friends(ws, m);
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList()});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
@@ -325,7 +289,8 @@ wss.on('connection', (ws, req) => {
     }
     // names in what is passed on are cut to size here too, so a modified page cannot send a wall of text
     let out = raw;
-    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); out = JSON.stringify(m); }
+    // the joiner's friend code comes from their account here, so whoever sees them in a game can add them as a friend
+    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); out = JSON.stringify(m); }
     if (m.t === 'lob') {
       // only the game's own host (by key) speaks for it. After a handover the new host sets a new key with its first 'lob'.
       const k = keyOf(m.key); delete m.key;
@@ -336,12 +301,13 @@ wss.on('connection', (ws, req) => {
       if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
       const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
       m.P = P;
-      for (const p of P) if (p && typeof p === 'object') p.name = txt(p.name, NAME_MAX);
+      for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
       r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph,
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
+      SOC.roomChanged(r);   // friends see the game's phase and size
       out = JSON.stringify(m);
     }
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;
@@ -352,6 +318,7 @@ wss.on('connection', (ws, req) => {
   // take over their person until they come back. A host that vanishes gets HOST_GRACE to come back, then hands over.
   ws.on('close', () => {
     lineDrop(ws);
+    setImmediate(() => SOC.closed(ws));   // after it has left its games: its friends see it go offline
     for (const code of [...ws.rooms]) {
       const r = rooms.get(code); if (!r) continue;
       const wasHost = r.host === ws;
@@ -386,6 +353,13 @@ setInterval(async () => {
   if (b && b !== BUILD) { BUILD = b; indexCache = null; log('new game build', b); const m = JSON.stringify({t: 'ver', from: 'server', build: b}); for (const c of wss.clients) send(c, m); }
 }, 5000);
 
-await loadAcc();
+/* what a friend's presence shows of a game: its phase and size, while it has a host (or one coming back) */
+function gameOf(code) {
+  const r = rooms.get(code);
+  if (!r || !r.meta || !(liveHost(r) || r.graceT && r.socks.size)) return null;
+  const m = r.meta || {};
+  return {ph: m.ph || 'lobby', open: !!m.open, n: m.n || r.socks.size, cap: m.cap || GAME_MAX, name: m.name || '', host: m.host || ''};
+}
+SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));
-for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); clearTimeout(saveT); writeFile(ACC_FILE, JSON.stringify(ACC)).catch(() => {}).finally(() => process.exit(0)); });
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); SOC.flush().finally(() => process.exit(0)); });
