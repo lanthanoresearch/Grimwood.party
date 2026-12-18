@@ -255,15 +255,17 @@ void main(){
    bool lf=p.x>0.;vec3 ec=lf?uEyeL.xyz:uEyeR.xyz;vec3 ax=normalize((lf?vec3(${HUMEYE.L.ax.map(v => v.toFixed(4)).join()}):vec3(${HUMEYE.R.ax.map(v => v.toFixed(4)).join()}))+vec3(uLook.x,uLook.y,0.));
    vec3 d=normalize(p-ec);float an=acos(clamp(dot(d,ax),-1.,1.));vec3 t=normalize(cross(ax,vec3(0,1,0))),bb=cross(t,ax);float az=atan(dot(d,bb),dot(d,t));
    float IR=.5,PR=.12+.05*uLook.z;
+   /* (far off the eye is a pixel or two: the iris is filtered over the pixel and widened a little, the white dimmed, so a face keeps its dark eyes instead of blank white ones) */
+   float fw=min(fwidth(an),1.5),far_=smoothstep(.12,.45,fw);IR+=.12*far_;
    vec3 scl=vec3(.6,.56,.52)*(1.-.45*smoothstep(.7,1.6,an));scl=mix(scl,vec3(.55,.3,.27),smoothstep(1.1,1.7,an)*smoothstep(.5,.95,abs(cos(az)))*.5);float vein=smoothstep(.62,.8,v3(vec3(az*7.,an*16.,1.))*.6+v3(vec3(az*19.,an*40.,4.))*.4)*smoothstep(1.,1.8,an);scl=mix(scl,vec3(.55,.16,.13),vein*.45);
    float fib=v3(vec3(az*40.,an*3.,3.))*.5+v3(vec3(az*95.,an*9.,7.))*.35+v3(vec3(az*14.,an*30.,9.))*.15;
    vec3 iri=uIris*(.45+1.1*fib);float coll=smoothstep(.06,.0,abs(an-(PR+.12)));iri=mix(iri,uIris*1.9+vec3(.05,.035,.0),coll*.5+smoothstep(PR+.16,PR,an)*.35);
    iri*=1.-.75*smoothstep(IR-.1,IR,an);/* the dark limbal ring */
-   A=mix(scl,iri,smoothstep(IR+.03,IR-.02,an));A=mix(A,vec3(.003),smoothstep(PR+.02,PR-.01,an));
+   scl*=1.-.35*far_;A=mix(scl,iri,smoothstep(IR+.03+fw*.5,IR-.02-fw*.5,an));A=mix(A,vec3(.003),smoothstep(PR+.02+fw*.5,PR-.01-fw*.5,an));
    R=.35;sp=.25;ao=mix(.4,1.,vE.x)*(fc==2?.5:1.);
    /* cornea: a clear dome over the iris; a sharp wet highlight and a reflection of the sky */
    vec3 cn=normalize(Ng+qrot(vQ,ax)*smoothstep(IR+.1,0.,an)*.5);vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(cn,V),0.),5.);
-   vec3 Rf=reflect(-V,cn);em+=mix(uAmD,uAmU*2.2,smoothstep(-.2,.6,Rf.y))*fr*.9*ao;
+   vec3 Rf=reflect(-V,cn);em+=mix(uAmD,uAmU*2.2,smoothstep(-.2,.6,Rf.y))*fr*.9*ao*(1.-.6*far_);
    xs+=lit(vP,cn,gN,vec3(0),.025,ao,0.,.9)*1.;}
   else if(M==2){/* teeth: ivory enamel, a little translucent at the biting edge, dark gaps between the teeth, pink gums at the
    roots, darker toward the back of the mouth */
