@@ -1,6 +1,6 @@
 // Join-anytime test: starts server/server.js on a random port and plays games in several browsers, in four parts:
 //   1. A creates an open game and starts a night; B joins mid-night with the code, C from the open-games list.
-//      Everyone sees everyone, the code stays the same, pause shows the code.
+//      Everyone sees everyone, the code stays the same, pause says "open game" and offers the link (no code).
 //   2. After a night: Play again takes everyone into the next night; Change settings takes everyone to the lobby.
 //   3. A ?join=CODE link mid-night; then the host leaves (the dialog) and the next host closes the tab: three
 //      browsers in one night, someone else hosts each time, same code, the night goes on; the last one out closes it.
@@ -163,7 +163,7 @@ async function part1() {
 
   /* pause shows the code */
   await B.E(`togglePause(true)`);
-  ok(await B.E(`!$('pcBox').hidden&&$('pcCode').textContent=='${code}'&&/Open game/.test($('pcOpen').textContent)`), 'pause shows the code and "open game"');
+  ok(await B.E(`!$('pcBox').hidden&&$('pcCode').hidden&&/Open game/.test($('pcBox').textContent)&&/Share the link/.test($('pcOpen').textContent)`), 'pause says "open game" and offers the link, no code (an open game is found under Open games)');
   await shot(B, 'pause-740x360', `!$('pause').hidden`);
   await B.p.setViewportSize({width: 390, height: 844}); await B.p.waitForTimeout(300); await shot(B, 'pause-390x844', `!$('pause').hidden`);
   await B.p.setViewportSize({width: 740, height: 360});
