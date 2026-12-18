@@ -5,18 +5,8 @@
    - held upright (narrow): stacked, with the same compact scale.
    The type and spacing scale itself shrinks in main.css (:root custom properties), so this file only rearranges. */
 
-/* option tabs (built by optTabs in 94-play-flow): only used on phones */
-.otabs{display:none}
-.otabs{gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 0}.otabs::-webkit-scrollbar{display:none}
-.otabs button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:var(--fs-s);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-.otabs button[aria-selected=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
-.otabs button:hover:not([aria-selected=true]){color:var(--ink);border-color:var(--line)}
-
 /* options as rows: the name on the left, the value with arrows on the right (stepify in 94-play-flow) */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- .otabs{display:flex}
- .lopts.tabbed>section:not(.on){display:none}
- .lopts.tabbed>section>h3{display:none}
  .lopts .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid var(--line2)}
  .lopts .f>span{color:var(--ink);font-size:var(--fs-s);line-height:1.2}
  .lopts .seg.step{border:0;background:none;border-radius:0;min-width:168px}
@@ -104,17 +94,20 @@
  #bGo{flex:none;min-height:46px;font-size:22px;margin-top:auto}
  .lopts{grid-template-columns:minmax(0,1fr);gap:6px;align-content:start;min-height:0;overflow:auto;padding-right:2px}
  .lopts>section{padding:2px 12px 8px;gap:0;border-radius:8px}
- .lopts.tabbed>section.on{display:grid;grid-template-columns:minmax(0,1fr);column-gap:24px;align-content:start}
- @media (min-width:800px){.lopts.tabbed>section.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
- .lopts.tabbed>section #opts{grid-column:1/-1}
- .lopts.tabbed>section>.f:has(#opts){grid-column:1/-1;grid-template-columns:1fr;border-bottom:0;padding-top:6px}
  /* the main options: one flat list (no section titles), then the Advanced options button */
  #hostOnly>section{background:none;border:0;padding:0 2px}#hostOnly>section>h3{display:none}
  @media (max-height:420px){#hostOnly .f,#hostOnly .tog{min-height:38px}#hostOnly .seg.step .sa,#hostOnly .seg.step>button[data-v]{min-height:36px}#gnRow input{height:34px}}
  #hostOnly>.advb{min-height:40px;padding:0 12px;font-size:var(--fs-s)}#hostOnly>.advb svg{width:18px;height:18px}.advb small{font-size:12px}
- /* advanced options: a compact sheet */
- #adv{padding:calc(8px + var(--st)) calc(14px + var(--sr)) calc(8px + var(--sb)) calc(14px + var(--sl))}
- .advc{gap:8px}.advc .vh h2{font-size:var(--fs-xl)}#advO{overflow:visible}
+ /* advanced options: every section at once, The night and Rules on the left, Things to find on the right */
+ #adv{padding:calc(8px + var(--st)) calc(14px + var(--sr)) calc(8px + var(--sb)) calc(14px + var(--sl));align-items:start}
+ .advc{gap:6px;height:100%;grid-template-rows:auto minmax(0,1fr)}.advc .vh{min-height:40px}.advc .vh h2{font-size:var(--fs-xl)}
+ #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s4);row-gap:6px;overflow:auto}
+ #advO .seg.step{min-width:142px}#advO .seg.step .sa{width:36px;min-height:36px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:36px;font-size:var(--fs-s)}
+ #advO .f,#advO .tog{min-height:38px}
+ /* the things to find: one list under How many (the names are too long for two columns here) */
+ #advO .f:has(#opts){grid-template-columns:minmax(0,1fr);border-bottom:0;min-height:0}#advO .f:has(#opts)>span{display:none}
+ #advO #opts{grid-template-columns:minmax(0,1fr)}#advO #opts .tog{min-height:34px}
+ #advO>section{padding:4px 12px 6px}#advO h3{font-size:var(--fs-l);padding:4px 0 2px}
 
 
  /* how to play */
@@ -133,7 +126,7 @@
  #end h1{font-size:clamp(30px,11vh,46px)}#es{font-size:14px;line-height:1.3}
  #tbl{max-height:none;min-height:0}.rw{padding:6px 10px;gap:1px}.ra b{font-size:16px}.ra span{font-size:13px}.rs{font-size:12px;gap:0 10px}
  #end .row .big,#hist .row .big{min-height:44px;font-size:20px}
- #hist{place-items:stretch}.hcard{height:100%;width:min(640px,100%);margin:0 auto;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}#hl{max-height:none;min-height:0}
+ /* past nights: the panel as tall as its list, up to the whole screen (then the list scrolls) */#hist{place-items:center stretch;grid-template-rows:minmax(0,1fr)}.hcard{display:flex;flex-direction:column;max-height:100%;width:min(640px,100%);margin:0 auto;padding:var(--s3) var(--s4);gap:8px}.hcard>*{flex:none}.hcard>#hl{flex:0 1 auto}#hl{max-height:none;min-height:0}
 
  /* cutscene captions */
  #cap{padding:12vh 20px calc(5vh + var(--sb))}#capT{font-size:clamp(30px,10vh,48px)}#capS{font-size:15px;margin-top:6px}
@@ -157,6 +150,12 @@
  /* the Start button never leaves the screen: on short phones (or under a tall address bar) it stays pinned to the
     bottom edge over the options, with a shadow lifting it off the list */
  #bGo{position:sticky;bottom:calc(6px + var(--sb));z-index:1;box-shadow:0 -10px 18px 6px rgba(5,7,6,.92)}
+ /* advanced options: the sections one under another, from the top */
+ #adv{align-items:start}.advc{gap:8px}
+ #advO{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#advO>section:nth-child(n){grid-column:1;grid-row:auto}
+ #advO h3{font-size:var(--fs-l);padding:6px 0 2px}
+ #advO .f:has(#opts){grid-template-columns:minmax(0,1fr);border-bottom:0}#advO .f:has(#opts)>span{display:none}
+ #advO #opts{grid-template-columns:minmax(0,1fr)}
  /* the main options as one flat list, as when held sideways */
  #hostOnly>section{background:none;border:0;padding:0 2px}#hostOnly>section>h3{display:none}
 }
