@@ -92,7 +92,7 @@ function hairFor(A, B) {
   const ht = A.hat | 0, fc = A.f | 0;
   const covered = ht == 3 || fc == 4 || fc == 9 || ghillieOn(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
   const hs = covered ? -1 : A.hair | 0, bd = masked || (isFem(A) && !(A.beard > 0)) ? 0 : A.beard | 0;
-  const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0].join();
+  const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0, fc == 2 || fc == 7 ? fc : 0].join();
   const ck = (B.key || 'base') + '|' + key;
   let h = HAIRCACHE.get(ck);
   if (h) { HAIRCACHE.delete(ck); HAIRCACHE.set(ck, h); return h }
@@ -113,6 +113,9 @@ function buildHair(A, B, hs, bd, key) {
   const crown = [0, H.top - .012, J.hea[2] - .045];
   /* the hat's rim round the head (16x-headwear.js): under it hair is pressed flat */
   const rimY = p => hatOn ? hatHairY(B, A.hat | 0, p) : 9;
+  /* the bands of a mask's or goggles' straps: hair under them lies flat */
+  const straps = strapsOf(B, A.f | 0), zc = B.land[3] - .015;
+  const underStrap = p => { const a = abs(atan2(p[0], p[2] - zc)); for (const [a0, yf, yb, w] of straps) if (a > a0 - .05 && abs(p[1] - lerp(yf, yb, smooth(a0, PI, a))) < w * .5 + .008) return 1; return 0 };
   const grav = [0, -1, 0];
   const eL = B.eyes.L, dh = J.hea[1] - BODY.J0.hea[1];
   const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;
@@ -138,6 +141,7 @@ function buildHair(A, B, hs, bd, key) {
       if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
       if (hatOn && p[1] > rimY(p) - .006) { const [dd, nn] = H.sdf(p); if (dd > .0025 && dd < .5) p = madd(p, nn, .0025 - dd) }
+      if (straps.length && underStrap(p)) { const [dd, nn] = H.sdf(p); if (dd > .003 && dd < .5) p = madd(p, nn, .003 - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
     }

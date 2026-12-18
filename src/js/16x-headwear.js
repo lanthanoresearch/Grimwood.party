@@ -168,7 +168,7 @@ function shellMesh(m, H, o) {
 /* how far p is outside the body (m; < 0 inside), judged by the four nearest body vertices that pass ok:
    inside only when it is behind all four (then the shallowest of them, and its normal) */
 function wearInside(B, p, ok) {
-  const c = wearGrid(B).near(p, 4, ok), P = B.P, N = B.N; if (c.length < 4) return [1, [0, 1, 0]];
+  const c = wearGrid(B).near(p, 4, ok), P = B.P, N = B.N; if (c.length < 4 || c[0][0] > .025 * .025) return [1, [0, 1, 0]];   // (none close: not inside)
   let best = -1e9, bn = null;
   for (const [, i] of c) { const n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], d = (p[0] - P[i * 3]) * n[0] + (p[1] - P[i * 3 + 1]) * n[1] + (p[2] - P[i * 3 + 2]) * n[2]; if (d >= 0) return [d, n]; if (d > best) { best = d; bn = n } }
   return [best, bn];
@@ -200,6 +200,13 @@ function headStrap(m, H, R, a0, a1, eOf, w, th, mat, skin, nseg = 40) {
 }
 
 /* how far hair stands off the scalp, per style (m): straps and hats go over it */
+/* the straps that run round the back of the head over the hair (hockey mask, goggles): [azimuth where
+   they leave the face, height there, height at the back, width]. The hair under them is pressed flat. */
+const strapsOf = (B, fc) => {
+  const eyeY = B.land[2], noseY = B.land[1];
+  return fc == 2 ? [[.62, eyeY + .042, eyeY + .055, .017], [.62, noseY - .012, eyeY - .008, .017]] : fc == 7 ? [[.85, eyeY + .004, eyeY + .02, .026]] : [];
+};
+const STRAP_PAD = .004;
 const HAIR_PAD = [.0012, .006, .011, .02, .009, .022, .009, .028, .017, .012];
 const hairStyleOf = A => { const ht = A.hat | 0, fc = A.f | 0; return ht == 3 || fc == 4 || fc == 9 || ghillieOn(A) ? 0 : clamp(A.hair | 0, 0, 9) };
 /* how much of a point on the head field is under hair: the back and top of the head, not the face */
@@ -227,7 +234,7 @@ function buildBalaclava(B) {
   const notLimb = i => BODY.foreW[i] < .1 && BODY.handW[i] < .1;
   const skin = (p, a) => skinMix(skinMix(wearSkin(B, p, headish, 6), wearSkin(B, p, notLimb, 6), smooth(yN + .07, yN + .03, p[1])), skinOne(17), smooth(mouthY - .005, chin - .005, p[1]) * smooth(chin - .025, chin - .005, p[1]) * max(0, cos(a)) ** 2 * .75);
   const notHead = i => BODY.headW[i] < .85 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
-  shellMesh(m, H, {R, shape, e0: H.eAt(R, PI, yN - .02), GA: 112, GE: 80, th: .0045, mat: 22, skin, clear: notHead,
+  shellMesh(m, H, {R, shape, e0: H.eAt(R, PI, yN - .02), GA: 112, GE: 80, th: .0045, mat: 22, skin, clear: i => BODY.foreW[i] < .1 && BODY.handW[i] < .1,
     uv: (a, e, r) => [e * .16, a * r * 1.5],
     hem: (a, e) => max(smooth(.008, 0, slot(a, e)), .6 * smooth(.01, 0, H.C[1] + sin(e) * R(a, e) - yLow(a))),
     hemOut: .0035, ao: (a, e) => .8 + .2 * smooth(-.03, 0, -slot(a, e))});
@@ -270,7 +277,7 @@ function buildSack(B) {
   const yBot = yN + .022, yB = a => yBot + .034 * smooth(.7, -.1, cos(a));
   const shape = (a, e) => max(-hole(a, e), (yB(a) - (H.C[1] + sin(e) * R(a, e))) * 3);
   const skin = (p) => skinMix(skinOne(4), wearSkin(B, p, i => BODY.foreW[i] < .1 && BODY.handW[i] < .1, 5), smooth(chin - .01, yRope + .004, p[1]) * .95);
-  shellMesh(m, H, {R, shape, e0: H.eAt(R, PI, yBot - .03), GA: 112, GE: 84, th: .003, mat: 14, skin, clear: i => BODY.headW[i] < .85 && BODY.foreW[i] < .1 && BODY.handW[i] < .1,
+  shellMesh(m, H, {R, shape, e0: H.eAt(R, PI, yBot - .03), GA: 112, GE: 84, th: .003, mat: 14, skin, clear: i => BODY.foreW[i] < .1 && BODY.handW[i] < .1,
     hem: (a, e) => smooth(.006, 0, hole(a, e)) * .5, hemOut: .002, ao: (a, e) => .75 + .25 * smooth(-.1, .6, e)});
   /* the rope round the neck: two twisted strands, a knot in front and two short ends */
   const notHead = i => BODY.headW[i] < .85 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
@@ -371,7 +378,7 @@ function buildGoggles(B, A) {
   wearTube(m, br, .003, 24, head, {ns: 6});
   /* the strap: from each cup's outer side round the back of the head over the hair */
   const hs = hairStyleOf(A), eEye = H.eAt(H.raw, PI, eyeY), Rh = H.field('smooth+', (G, o) => o.hullRows(o.spread(G, 3, 3)));
-  const RS = (a, e) => Rh(a, e) + .002 + HAIR_PAD[hs] * hairCover(H, a, e, eEye);
+  const RS = (a, e) => Rh(a, e) + .002 + min(HAIR_PAD[hs], STRAP_PAD) * hairCover(H, a, e, eEye);
   for (const s of [-1, 1]) {
     const a0 = H.aOf(cups[s > 0 ? 0 : 1].c) + s * .32, eA0 = H.eAt(RS, a0, eyeY + .004), eB = H.eAt(RS, PI, eyeY + .02);
     headStrap(m, H, RS, a0, s * PI * 1.005, t => lerp(eA0, eB, smooth(0, 1, t)), .026, .0022, 14, head);

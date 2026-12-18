@@ -440,8 +440,8 @@ function buildHockey(B, A) {
      skull (and over the hair), each pair meeting at the back */
   const H = headSph(B), hs = hairStyleOf(A), eEye = H.eAt(H.raw, PI, eyeY);
   const Rh = H.field('smooth+', (G, o) => o.hullRows(o.spread(G, 3, 3)));
-  const RS = (a, e) => Rh(a, e) + .0015 + HAIR_PAD[hs] * hairCover(H, a, e, eEye);
-  for (const [yf, yb_] of [[eyeY + .042, eyeY + .055], [noseY - .012, eyeY - .03]]) for (const s of [-1, 1]) {
+  const RS = (a, e) => Rh(a, e) + .0015 + min(HAIR_PAD[hs], STRAP_PAD) * hairCover(H, a, e, eEye);
+  for (const [yf, yb_] of [[eyeY + .042, eyeY + .055], [noseY - .012, eyeY - .008]]) for (const s of [-1, 1]) {
     const a0 = s * .62, e0 = H.eAt(RS, a0, yf), e1 = H.eAt(RS, PI, yb_);
     headStrap(m, H, RS, a0, s * PI * 1.003, t => lerp(e0, e1, smooth(0, 1, t)), .017, .0024, 14, head);
   }
@@ -578,7 +578,10 @@ function buildBandana(B) {
   }
   /* (the cloth hanging below the chin goes with the jaw when the mouth opens) */
   const mouthY = HUMLAND.mouthY + dh;
-  const skin = p => skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .85);
+  /* (and the point lower down half goes with the neck and chest, so a bowed head does not push it into the chest) */
+  const body = i => BODY.headW[i] < .5 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
+  const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * smooth(chin - .07, chin - .025, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .85),
+    wearSkin(B, p, body, 5), smooth(chin - .02, chin - .08, p[1]) * .6);
   wearSlab(m, rows, NY + 1, NA + 1, .0022, 19, skin);
   /* the tie: a band from each side round the back of the head to a knot, then two short tails */
   const S = cylField(B, c, -PI, PI, 48, chin - .05, eyeY + .06, 40, headish, 1.5), head = skinOne(4);
@@ -714,7 +717,7 @@ function buildPoncho(B) {
   const skinAt = (p, a, y) => {
     let s = skinMix(wearSkin(B, p, torso, 6), skinOne(y > J.spi[1] ? 2 : 0), .5);
     /* (broad and gentle, so a swinging arm stretches the cloth smoothly rather than folding it inside out) */
-    const arm = sin(a) ** 2 * smooth(shoulderY + .03, shoulderY - .1, y) * smooth(yLow - .05, shoulderY - .25, y) * .6;
+    const arm = sin(a) ** 2 * smooth(shoulderY + .03, shoulderY - .1, y) * smooth(yLow - .05, shoulderY - .25, y) * .35;
     /* (below the elbow it is carried partly by the forearm too) */
     if (arm > .01) s = skinMix(s, skinMix(skinOne(a > 0 ? 5 : 8), skinOne(a > 0 ? 6 : 9), .5 * smooth(J.elL[1] + .05, J.elL[1] - .12, y)), arm);
     /* low in front and behind, the hem is carried a little by the thighs (a stride lifts it) */
