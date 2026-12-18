@@ -77,10 +77,13 @@ function sty2Of(A) {
 /* beard, hat, (scarf: now its own mesh, 16w-wear.js), ghillie colour scheme + 1 */
 const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9 || scarfUpOn(A); return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, 0, ghillieOn(A) ? (A.oc | 0) + 1 : 0] };
 
-let _drawFrame = -1;
+let _drawFrame = -1, _warmFrame = -1;
 /* draws characters for one pass. P is PR.ch (lit), PR.chD (depth only) or PR.chM; LU are the lighting uniforms */
 function drawChars(P, vp, f, LU, cam, ents) {
   if (_drawFrame != frameNo) { _drawFrame = frameNo; BODY.queue = 0; BODY.hq = 0; tagFrameStart() }
+  /* the first frame of a match (behind the world's own warm-up) builds everyone's body, hair and worn things
+     at once, so none of them is built later in play, a frame at a time, as a hitch */
+  if (G && G.warm && _warmFrame != frameNo) { _warmFrame = frameNo; warmPeople(G.ents) }
   gl.useProgram(P.p); if (LU) setU(P, LU);
   setU(P, {uVP: vp, uSh: 0, uHairT: T(HAIRT, 11)});
   if (LU) setU(P, {uFab: T(FABT, 10, gl.TEXTURE_2D_ARRAY), uTagT: T(TAGT, 12)});

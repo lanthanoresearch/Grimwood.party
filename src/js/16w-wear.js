@@ -54,14 +54,22 @@ function wearGrid(B) {
   return B.wg = {near, outside};
 }
 /* skin weights for a point: the nearest body vertices' bones, blended by distance (u8 weights + bones) */
+const _wsB = new Int32Array(64), _wsW = new Float64Array(64);
 function wearSkin(B, p, ok, n = 4) {
-  const c = wearGrid(B).near(p, n, ok), st = BODY.st, acc = new Map();
+  const c = wearGrid(B).near(p, n, ok), st = BODY.st;
   if (!c.length) return [255, 0, 0, 0, 2, 0, 0, 0];
+  /* (bone weights summed in two small arrays: this runs for every vertex of every item) */
+  let m = 0;
   for (const [d2, i] of c) {
     const w = 1 / (d2 + 1e-5);
-    for (let k = 0; k < 4; k++) { const b = st[i * BODY_ST + 4 + k], x = st[i * BODY_ST + k] / 255 * w; if (x > 0) acc.set(b, (acc.get(b) || 0) + x) }
+    for (let k = 0; k < 4; k++) {
+      const x = st[i * BODY_ST + k] / 255 * w; if (!(x > 0)) continue;
+      const b = st[i * BODY_ST + 4 + k]; let j = 0; while (j < m && _wsB[j] != b) j++;
+      if (j == m) { _wsB[m] = b; _wsW[m++] = 0 } _wsW[j] += x;
+    }
   }
-  return skinPack([...acc]);
+  const list = []; for (let j = 0; j < m; j++) list.push([_wsB[j], _wsW[j]]);
+  return skinPack(list);
 }
 /* [[bone, weight]...] -> the strongest four as u8 weights summing to 255, then their bones */
 function skinPack(list) {
@@ -1017,6 +1025,18 @@ function wearOf(B, A, item, force) {
   return w;
 }
 let _wearFrame = -1;
+/* everyone's body, hair and worn things built at once (a match's first frame): nothing is left to be built
+   in play, where each would be a hitch */
+function warmPeople(ents) {
+  if (!BODY.ready || !ents) return;
+  for (const e of ents) {
+    if (e.mon || !e.ap) continue;
+    const A = e.ap, B = bodyOf(A, 1); if (!B) continue;
+    BODY.hq = 0; hairFor(A, B);
+    for (const it of wearList(A)) wearOf(B, A, it, 1);
+  }
+  BODY.hq = 0;
+}
 /* draws a person's fitted items (called from drawChars' kit pass) */
 function drawWear(e, A, B, P, main, d) {
   if (_wearFrame != frameNo) { _wearFrame = frameNo; WEAR.queue = 0 }
@@ -1025,6 +1045,8 @@ function drawWear(e, A, B, P, main, d) {
   if (B === BODY.base && shapeKey(A) + '|' + dressKey(A) != shapeKey(B.A) + '|' + dressKey(B.A)) return;
   for (const it of wearList(A)) {
     if (it == 'ghillie' && !main && d > 12) continue;
+    /* (far off, small things are not drawn, nor built: glasses cast no shadow worth drawing beyond arm's length) */
+    if ((it == 'glasses' || it == 'shades') && (main ? d > 25 : d > 4)) continue;
     const w = wearOf(B, A, it, G && G.phase == 'menu'); if (!w || !w.n) continue;
     let n = w.n;
     if (w.cards) {

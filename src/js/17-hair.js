@@ -90,7 +90,7 @@ function scatter(B, fieldAt, n, rnd, minF = -.001) {
 const HAIRCACHE = new Map();
 function hairFor(A, B) {
   const ht = A.hat | 0, fc = A.f | 0;
-  const covered = ht == 3 || fc == 4 || fc == 9 || ghillieOn(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
+  const covered = ht == 3 || fc == 4 || fc == 9 || ghillieOn(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9 || scarfUpOn(A);
   const hs = covered ? -1 : A.hair | 0, bd = masked || (isFem(A) && !(A.beard > 0)) ? 0 : A.beard | 0;
   const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0, fc == 2 || fc == 3 || fc == 7 ? fc : 0].join();
   const ck = (B.key || 'base') + '|' + key;
