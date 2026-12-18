@@ -143,7 +143,7 @@ function lobbyUI() {
   const al = LB.host && LB.solo, c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = al ? 'Alone with AI' : LB.host ? 'Create a game' : 'You joined';
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : cleanTitle(c.name) || 'A night in the woods';
-  $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
+  $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
   $('tFill').hidden = al; $('tSpec').hidden = al;
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = !LB.code;
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
@@ -153,7 +153,8 @@ function lobbyUI() {
   const op = $('opts');
   if (op.childElementCount != OPT.length) { op.textContent = ''; for (const [k, n] of OPT) { const b = el('button', 'tog', n); b.append(el('i')); b.dataset.k = k; b.onclick = () => { if (!LB.host) return; SET.opt = {...SET.opt, [k]: SET.opt[k] === false}; svL() }; op.append(b) } }
   op.querySelectorAll('.tog').forEach(b => b.setAttribute('aria-pressed', o[b.dataset.k] !== false));
-  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); ho.querySelectorAll('button').forEach(b => b.disabled = !LB.host);
+  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host); document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
+  advSum(c, o);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
   const ul = $('plist'); ul.textContent = '';
   const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'};
@@ -308,24 +309,21 @@ function nextNight() {
 }
 
 /* ---------- the code in the pause screen, and sharing it ---------- */
-const joinURL = c => (/^https?:$/.test(location.protocol) && location.host ? location.origin : 'https://grimwood.party') + '/?join=' + c;
+const joinURL = c => shareUrl() + '?join=' + c;
+/* the pause card: the game's code (multiplayer only), and whether anyone can find it under Open games */
 function pauseCode() {
   const c = G.setup && !G.setup.solo && G.setup.code, b = $('pcBox');
   b.hidden = !c; if (!c) return;
-  $('pcCode').textContent = c; $('pcOpen').hidden = !G.setup.open;
+  $('pcCode').textContent = c;
+  $('pcOpen').textContent = G.setup.open ? 'Open game: anyone can join from the menu, or with this code' : 'Game code: friends join with it';
 }
-/* the native share panel; else copy the link; else a box with the link to copy; else say so. It stops at the first that works. */
-function shareGame(c) {
-  const d = {title: 'GrimWood.Party', text: 'Join my GrimWood.Party game: ' + c, url: joinURL(c)};
-  if (typeof shareText == 'function') return shareText(d);
-  (async () => {
-    if (navigator.share) try { await navigator.share(d); return } catch (e) { if (e && e.name == 'AbortError') return }
-    try { await navigator.clipboard.writeText(d.text + ' ' + d.url); toast('Link copied. Send it to a friend.'); return } catch (e) {}
-    try { window.prompt('Copy this link and send it to a friend:', d.url); return } catch (e) {}
-    toast("Can't share from this browser. The code is " + c + '.', 5);
-  })();
+/* share the code as a link (96-share: share panel, else copy, else a popup, else say so) */
+function shareCode(c) {
+  const d = {title: 'Grimwood.Party', text: 'Join my Grimwood.Party game: ' + c, url: joinURL(c), copied: 'Link copied. Send it to a friend.', popTitle: 'Share the game', popText: 'Send this link to a friend. The code is ' + c + '.'};
+  d.copy = d.text + ' ' + d.url;
+  return shareText(d);
 }
-$('pcShare').onclick = () => { if (G.setup && G.setup.code) shareGame(G.setup.code) };
+$('pcShare').onclick = () => { if (G.setup && G.setup.code) shareCode(G.setup.code) };
 
 /* ---------- a link with ?join=CODE goes straight to joining that game, once the game has loaded ---------- */
 const JOIN_LINK = (() => { try { const c = new URLSearchParams(location.search).get('join') || ''; return /^[A-Za-z0-9]{4}$/.test(c) ? c.toUpperCase() : '' } catch (e) { return '' } })();
@@ -338,3 +336,26 @@ if (JOIN_LINK) {
     openPlay(); playView('join'); $('codeIn').value = JOIN_LINK; joinCode(JOIN_LINK);
   }, 250);
 }
+
+/* ---------- compact option rows ----------
+   On a phone held sideways the game's options become one row each: the name, then the chosen value with arrows
+   either side (tap the value or an arrow to change it). The CSS decides when (.step); on bigger screens every choice shows. */
+function stepify(sg) {
+  if (sg.dataset.st) return; sg.dataset.st = 1; sg.classList.add('step');
+  const go = d => { const L = [...sg.querySelectorAll('button[data-v]')], i = L.findIndex(b => b.getAttribute('aria-pressed') == 'true'), n = L[(i + d + L.length) % L.length]; if (n && !n.disabled) n.click() };
+  const mk = d => { const a = el('button', 'sa'); a.type = 'button'; a.setAttribute('aria-label', d < 0 ? 'Previous' : 'Next'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6 8.5 12l6 6' : 'm9.5 6 6 6-6 6') + '"/></svg>'; a.onclick = e => { e.stopPropagation(); go(d) }; return a };
+  sg.prepend(mk(-1)); sg.append(mk(1));
+  sg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.getAttribute('aria-pressed') == 'true' && getComputedStyle(sg.firstChild).display != 'none') { e.stopPropagation(); go(1) } }, true);
+}
+document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
+
+/* ---------- advanced options ----------
+   Create a game shows only the main options; the rest open over it in their own screen (#adv; Esc or Done closes it).
+   The button shows a short summary of what is set there. */
+function advSum(c, o) {
+  const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
+  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' AI', pick('sAmt', o.amt ?? 1) + ' to find'].join(' · ');
+}
+function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
+function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
+$('bAdv').onclick = openAdv; $('bAdvX').onclick = closeAdv;

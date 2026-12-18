@@ -57,7 +57,7 @@ on a rock or in a building, and not on a steep slope. With a torch, it is alread
 ## Links
 `https://grimwood.party/?join=CODE` opens the game and, once it has loaded, joins that code straight away (the
 server's instant answer says if there is no such game or it is full). The pause screen's Share button shares this link
-with the text "Join my GrimWood.Party game: CODE".
+with the text "Join my Grimwood.Party game: CODE".
 
 ## Text limits
 Names are at most 14 characters, game names (`cfg.name`) at most 24: one line, no control or invisible characters,

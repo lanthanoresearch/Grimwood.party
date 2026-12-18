@@ -5,6 +5,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 
 ## The owner's requirements
 
+> The bar, in the owner's words: "I want the highest quality, so get me the highest quality. Like, highest textures, highest game
+> physics, everything. And everything should be laid out nicely. It should be a beautiful piece of work." Every stream and every
+> reviewer judges its work against this, on the highest settings first, then makes sure phones still run cool on low settings.
+
 ### Models
 - Every person has a realistic body, face, hands (fingers), feet and head. Hair, clothes and kit render at high quality.
 - The monster is heavily upgraded and looks great up close and far away.
@@ -23,12 +27,22 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   `src/js/39-stats.js` (`heroStats(ap, kit)`) is the single source of truth, used by the simulation and the menu.
 
 ### Play flow and lobbies
+- Up to 12 players in one game, with up to 2 monsters. The whole site has a cap on players at once (measured, configurable); when
+  it is full, people wait in a fair line and are let in automatically when someone leaves.
+- The browser/phone Back button works as expected on every screen. In a game, Back asks "Leave the game?"; if you are the last
+  real player it warns that this closes the whole game. Games stay alive (host passes to another player) while any real player
+  remains, and close when none are left.
+- Game setup shows only the main options (map, fill with bots, players, how many monsters, who is the monster, open game);
+  everything else (object density, which items spawn, night length, ...) is in an Advanced options popup.
 - A game gets its code when it is created and keeps it for its whole life (lobby, every night, results). Anyone with the code can
   join at any time, including in the middle of a night. Pausing a multiplayer game shows the code with a Share button; an open
   game also says anyone can join, and open games (including ones in progress) are listed in the menu.
 - The main menu has a Share Game button: the native share panel first; if that is not available, copy the link; if that fails, a
   popup with the link and a Copy text button; if that fails, "Can't share". It stops at the first method that works.
 - Phones, held sideways above all: every screen is sized for a phone in landscape with little or no scrolling.
+- Parties: once someone joins your game they stay with you. When a night ends everyone goes back with the host to the same
+  screen (results, lobby, game setup); when the host sets up a new game the party is automatically in it. The party only ends
+  when the host leaves to the main menu (members can leave on their own at any time).
 - Leaving the app (switching apps, locking the phone, hiding the tab) mutes all sound at once and pauses: solo games truly pause,
   online games open the pause screen (the world goes on for others). Sound comes back when you return and resume.
 - Measurements are shown in feet and inches by default (height 5'10"); a Units setting switches to metric.
@@ -43,6 +57,11 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.
 
 ### Gameplay and physics
+- Friendly fire never launches anyone out of the world; hits on teammates react like any other hit.
+- Weapons are real: held the right way round (an axe hits with its edge), and every shot, throw, thrust and swing goes exactly
+  where you aim, up and down as well as sideways, in first and third person.
+- The hunters can win in several different ways (hold out until dawn, hide, fight with weapons and teamwork, traps and lures,
+  escape objectives), and different matches favour different strategies. The monster stays scary and strong.
 - Realistic **active ragdoll**: limbs are springy and pull toward a natural protective pose (curl up, arms in), never limp spaghetti.
   People and the monster stumble and trip first and fall only when it makes sense. They recover by getting up naturally.
 - The monster has every stat maxed: unlimited stamina, unlimited night/heat vision, the strongest and fastest.
@@ -53,6 +72,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - First-person works well for people and for the monster. The monster's first person must be usable (camera placement, foliage culling near the camera).
 
 ### Teammates and asking for things
+- AI teammates lead their own lives: each has a personality and its own goals (scouting, searching for items, keeping lights lit,
+  holding a spot, checking on the hurt, hiding, sticking with a buddy). By default most do not follow you. You can tell nearby
+  teammates "Follow me" or "Go on your own" with a quick, discoverable command on every input (keyboard, pad, touch).
 - AI teammates are cooperative. When they are not in danger, they stop and hold still for you, for example while you light your torch
   from theirs. They don't wander off or make it difficult. In danger they still look after themselves.
 - Walk up to someone (AI or player) and see what they carry (for example "Mara has a flashlight"). Prompt: **Hold E to ask for it**.
@@ -61,9 +83,12 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Works the same in multiplayer.
 
 ### Names and family-friendly mode
-- When another person is close (about 6 m, in view, not through walls), their name shows as a **name tag on their chest**:
-  embroidered or stitched-patch style, part of the 3D model and lit by the scene. Never a floating label above the head.
-  It fades in with distance.
+- Up close (about 4-5 m, in view, calm moments) other players' names appear above their heads; never during fights or sprints.
+- Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
+  keyboard, mouse and pad.
+- The owner changed this (msg 61 overrides msg 14): the name shown up close is the one **above the head** (rule above).
+  The embroidered chest name tag (part of the 3D model, lit by the scene, about 6 m) may stay as a physical detail, but the same
+  name never shows twice at once. The spectate stream decides and records the result here.
 - Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,
   no control or zero-width characters, collapsed whitespace. Lobby and game names: 24 characters.
 - **Family-friendly mode**, ON by default (Settings → Accessibility/Content). People can type anything; nothing is blocked from being sent.
@@ -83,6 +108,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   vignette and desaturation when badly hurt, easing as you recover. Healing items or binding wounds can still take you higher if the game has them.
 
 ### No HUD
+- Also allowed: simple word prompts for moments that matter ("Hold E to pick up the axe", "The monster is near", "Mara is being
+  attacked!"), brief and clean, with a setting to reduce or turn them off.
+- Exception the owner asked for: a small aim dot always shows where your current action will land (gun hit point, a thrown
+  item's landing point, melee reach), for hunters and the monster.
 - Nothing is drawn on screen during play: no health bar, no stamina bar, no crosshair, no minimap by default.
   The only exception is touch controls on touch devices. Everything else is told through the world and the body:
   breathing, heartbeat, limping, blood, screen vignette and desaturation, how hands and items look, and sound.
@@ -91,10 +120,18 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   That's its advantage. Hunter HUD extras stay behind Settings toggles, all off by default.
 
 ### Run input
+- The crouch button cycles Stand -> Crouch -> Lie flat -> Stand by default on every input (a hold option exists in settings).
 - Default: **hold** the run button to run, release to stop, on keyboard, gamepad and touch. A Settings toggle switches to tap-to-toggle.
-  The same hold/toggle choice is offered for crouch and aim.
+  The same hold/toggle choice is offered for crouch and aim. One setting applies to every input. (Audit: main defaults the
+  gamepad to tap-to-toggle via `SET0.runT:true`, and the visible toggle reaches only the gamepad; see docs/work/polish.md A.6-7.)
+- Prompts and control hints always match the input device in use (Tap / Click / key name / pad button names).
 
 ### Getting hurt, dazed and falling
+- Movement is organic and physical, never snappy: momentum, inertia, no snapping to things. Stepping onto nothing or uneven
+  footing makes you lose balance a little and actively recover; only big gaps or cliffs make you really fall.
+- Deaths never jiggle or bounce: bodies collapse believably and come to rest, perfectly still. Feet plant on the ground with no
+  sliding or floating; walking, turning, idling and interacting look natural. The torch is held up and out of your face
+  (no glare), with a quick way to raise or lower it and a setting.
 - The daze effect (shake, blur, double vision, sway, ringing ears, muffled sound) **scales with how hard the hit was and how hurt you are**.
   A glancing hit is a brief wobble. A heavy hit when badly hurt makes you very dizzy: the screen reels, your steering drifts, you stumble,
   and you may simply fall over. That's fine.
@@ -104,17 +141,33 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   The player can mash or hold to push up, and the same works for AI and remote players.
 
 ### Visibility at night
+- Owner feedback: it is too easy to see; you can see across the whole map. Clear moonlit nights show the ground and trunks nearby
+  and silhouettes to roughly 40-70 m, then the forest dissolves into darkness. Lights (lamps, fires, torches, the monster's eyes)
+  still read from far away.
+- Clouds really cover the moon now and then: the sky and the whole area go very dark for a while (about 10-20 m of sight without
+  a light), with cloud shadows sweeping the land, then the moon comes back. The same sky for every player in a match.
+- Mostly cloudy and dark is the normal state of a night; the moon breaking through and brightening the forest is the occasional exception.
 - Dark and creepy, but never impossibly dark. Without a light you can still make out the ground, tree trunks, paths, props and people
   as moonlit shapes. Lights make things clearer and warmer, not visible at all. Tune exposure, moonlight, sky ambient and a subtle
   dark-adaptation (eyes slowly adjust over ~20 s away from bright lights). Check by eye in screenshots on a normal monitor and a phone.
   There's a Brightness setting, with a calibration screen on first launch ("adjust until the symbol is barely visible").
 
 ### Monster quality
+- The monster's HUD map is small, and the circles around hunters are big (hints, not reveals).
+- The monster mainly hits: claw swipes and combos, heavy smashes, barges, stomps on the downed, bashing with items. Grabbing
+  (pick up, throw, slam, carry off, a gnarly finish) is a separate action it can choose. Every hit feels heavy and connects.
+- Its attacks connect reliably when aimed roughly right (aim assist within a sensible cone and range), so a skilled monster can
+  snap two hunters in quick succession. It climbs along the real trunk of crooked and leaning trees, never straight up through air.
+- Heat vision shows real heat: living people glow brightest, fire burns white-hot, fresh blood and warm spots glow and cool;
+  the cold world is dark.
+- The monster cannot use items as tools. It can only throw things or bash with them as a club (even a shotgun or a rock).
 - Sculpted and modelled really well: scary and absolutely creepy. Moving hair and fur (wind, motion, secondary physics on long hair),
   breathing chest, twitching ears and lips, drool, a wet glinting mouth, long fingers with claws.
 - Eyes glow **red** while its night/heat vision is on, visible to people from afar. Otherwise there's a dim natural eyeshine.
 
 ### Character customization (AAA-style)
+- Complete outfits including a ghillie suit that blends into the forest, and thermal gear that lowers your heat signature in
+  the monster's heat vision, each with honest trade-offs shown in the stats panel.
 - Body: **male / female** body types (and a blend), height, build, head shape, face shape (jaw, cheekbones, nose, brow, eyes, lips, ears),
   skin tone, age details.
 - Hair: style, colour, length. Facial hair: style, colour. None for female bodies by default, and hidden when not applicable.
@@ -131,6 +184,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   and survivors (or the monster) are shown. It leads into the results screen.
 
 ### Water
+- Banks of ponds, creeks and rivers are smooth, continuous terrain: no glitches, and nobody trips or falls from walking over them.
 - Rivers as well as creeks and ponds: at least one or two winding rivers across the map, with banks, shallows, deeper channels,
   rocks, fallen logs as crossings and a few footbridges. They flow, with moving water and sound, and are generated per match like the rest.
 - Wading slows you. Deep water means swimming or struggling. If your face goes underwater (crawling, lying face-down, knocked down in water),
@@ -162,6 +216,11 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Warm bodies glow, and fresh blood glows brighter than old.
 
 ### Friends, invites and notifications
+- Accounts are automatic: every device has one from the first launch, no sign-up. You can use the same account on another
+  device with a sign-in code or link, or keep separate ones.
+- Friending must be effortless: "Add friend" right on players you meet (lobby list, pause player list, results screen, recent
+  players), plus friend codes and share links; requests arrive as a notification you can accept or decline in one tap.
+  Then you get notified when a friend comes online or starts playing, and when they invite you (invites join in one tap).
 - Friends: every player (with or without an account; accounts make it permanent across devices) has a short **friend code**.
   Add a friend by code or from people you just played with. You can see a friends list with presence:
   online, in menu, in a lobby (joinable), playing.
@@ -188,6 +247,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   owner's bar for this game: the people and the monster are the top priority.
 
 ### World
+- Hunters and the monster start in different places every match.
+- Five map types chosen in game setup: Deep Forest, Woodland (forest with clearings), Meadows (mostly tall-grass clearings),
+  Mixed, Farmland. Every type still has houses, barns, broken-down cars, lamp posts and more everywhere, at a density chosen in
+  advanced options. Tall grass hides short or crouching characters; tall characters see over it. Physical things block heat.
 - Huge world: you can run a long way before meeting anything. Fewer living trees, more dead trees: still dark and creepy, but the monster can see and move.
 - Cliffs, rock outcrops, barns, cars, small campfires, lampposts, benches, cabins and more, rearranged differently every match
   from the same core pieces (seeded by the match).
@@ -201,7 +264,18 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
 
 ### Controls, pause and settings
+- Everything adapts cleanly to every screen size, aspect ratio and pixel density (ultrawide to 4:3 monitors, all phone shapes
+  and foldables, tablets), including live resizing and rotation; the 3D view keeps a proper field of view on every ratio.
+- The whole game can be played with only a controller, only keyboard and mouse, or only touch. Input "Auto" follows whatever
+  device was used last, switching prompts and controls instantly.
+- Outside gameplay (menus, customizing, lobby) the game leaves the device exactly as the player has it (upright or sideways,
+  full screen or not). Entering a night, it goes full screen and turns sideways on phones (settings "Full screen when playing"
+  and "Turn sideways when playing", both on by default) and keeps full screen during play. Back in the menus it restores how
+  the player had the device before the night (e.g. leaves full screen if they were not in it).
+- Settings are organized into clear tabs, with Graphics as its own tab (quality presets including Auto and Battery saver, and
+  individual options). Phones run cool and smooth: auto quality, 30 fps cap and low settings by default on phones.
 - Pause on **Esc** and **P**, without leaving fullscreen. Use the Keyboard Lock API in fullscreen so Esc doesn't exit, and P as a fallback.
+  (Audit: neither exists on main or any branch yet, and the IJKL preset binds P to "drop light"; see docs/work/polish.md A.1.)
 - Menus are organized so you find things where you expect them: Pause → Resume / Settings / How to play / Leave.
   Settings → Graphics / Audio / Controls / Account / Accessibility.
 - Full remapping: every action for keyboard + mouse, gamepad and touch. Touch layout editor (drag, resize) with **separate layouts for portrait and landscape**.
@@ -209,9 +283,13 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 
 ### App
 - Installable PWA: `manifest.webmanifest`, icons, and a service worker that caches the game for fast loads and offline single player.
+- Cached, but every time the game opens (and when you come back to it) it checks for the newest version. During a quick update it
+  says "Game is updating" with a time bar; during a longer one, "The game is currently down, it is updating" (99-update.js).
+- Icon and site changes must actually reach installed apps and phones: versioned icon URLs, favicon.ico, caches that revalidate.
+- Served at https://grimwood.party (domain on Cloudflare; server setup in docs/SERVER_SETUP.md).
 
 ### Brand: one look everywhere
-- The app's name is **GrimWood.Party** (capital G, W and P, with the dot): page title, installed app name and home-screen label.
+- The app's name is **Grimwood.Party** (capital G and P only, lowercase w, with the dot): page title, installed app name and home-screen label.
 - Logo: **"Grimwood"** in bone white `#ece5d6` and **"Party"** in ember orange `#e8692b`, in the game's own title typeface (`GW` in fonts.css).
   Both have a dark outline (about 0.04em, near-black `#0d0907`) and a soft drop shadow, with a faint moonlit highlight on the top edge
   and subtle weathering. The app icon is the same treatment as a monogram: G in bone white, W in ember orange,
@@ -219,6 +297,16 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - The title on the loading screen, main menu, pause and results screens uses exactly this lockup (outline and shadow included, rendered
   with CSS `-webkit-text-stroke`/`paint-order` or an SVG/canvas logo), so the icon and the game match.
   UI accents use the same two colours. Ember orange is for the primary action and focus; bone white is for text.
+
+### Achievements (secondary to core gameplay)
+- Many achievements (unique deaths, reaching the end of the world, and much more), with an Achievements button on the main
+  menu and in the pause screen, and a small unlock notification.
+
+### Process (owner's requests about how the work is done)
+- docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.
+- Commit as you go. Give the owner an estimate, report progress in percent (about every 10%; docs/work/PROGRESS.md), and send
+  a notification when everything is finished, merged and live on grimwood.party.
+- Before calling it finished: focus on the details, review the whole game, and play-test it (docs/work/polish.md D).
 
 ## Working rules
 - Edit `src/`, never `index.html` directly. Run `node scripts/build.mjs` to rebuild and `node scripts/smoke.mjs` to check

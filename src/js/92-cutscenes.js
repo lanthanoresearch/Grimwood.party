@@ -157,7 +157,7 @@ $('bSkip').onclick = () => { if (skipFn) skipFn(); $('bSkip').hidden = true };
 addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape' || e.code == 'Space' || e.code == 'Enter') && (G.phase == 'rise' || G.phase == 'cut')) { e.preventDefault(); $('bSkip').click() } });
 
 /* ---------- results ---------- */
-const RS = {R: null, f: -1, x: 0, z: 0, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => v >= 1000 ? (v / 1000).toFixed(1) + ' km' : v + ' m';
+const RS = {R: null, f: -1, x: 0, z: 0, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => fmtDist(v);
 const fate = p => {
   if (p.ok) {
     const a = 2 - p.lb[0] - p.lb[1], l = 2 - p.lb[2] - p.lb[3], L = [];

@@ -1,6 +1,0 @@
-/* the game code in the pause screen (baseline look; the phone layout pass may refine it) */
-.pcbox{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px;padding:12px 16px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
-.pcbox .pcl{display:grid;gap:2px}.pcbox .pcl p{font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-#pcCode{font:400 44px/1 var(--serif);letter-spacing:.14em;color:#fff;user-select:text;-webkit-user-select:text}
-#pcOpen{grid-column:1/-1;font-size:14px}
-@media(max-height:480px){.pcbox{padding:8px 12px}#pcCode{font-size:34px}}
