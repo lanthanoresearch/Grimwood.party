@@ -105,6 +105,24 @@ Report the final appearance fields and LOOK_FIELDS precisely.
   (torch-lit phone views). Known: from straight in front the shoulders are still broad (the rig's shoulder joints are
   fixed); under a hunter's torch at 1 m the monster is lit bright orange like anything else; claws and teeth cast no
   shadow.
+  Fix round 2 (monster-look): the eyes glow red far off again while night sight is on (two glows at the front of the
+  sockets in 85-fx, as big as before round 1; the eyes in the sculpt a little bigger and further forward; off: no red at
+  all, the lids dark and wet). The coat is strands, not locks: a line per cell along the hair, each strand its own
+  length, offset and shade, the strands leaning in to their lock's middle toward the tips, darker toward the roots; no
+  lock has an edge, facet or shade of its own (shaded one by one they read as wood shavings under a torch). Locks (cards)
+  are as dark as the coat, lit half toward the eye (turned from a torch they went black), no long locks down the throat.
+  The hide's relief comes from object-space differences of a height function one pixel apart (mRelief: no 2x2 slats),
+  soft creases with less dirt in them, fine terms only on medium and up (uMonQ); hide darker and more blotched, teeth
+  stained and shaded further back, gums darker. The sculpt has lumps and knots in its field (monLumpBody/monLumpHead,
+  value noise near the surface: no clean capsules), leaner haunches and hips, a waist that runs down into them, a coat
+  over the chest (bare ribs read as pale hands), a furrow between the brows, smaller cheek bars, the elbow and hock spurs
+  raked up the limb (end-on they read as holes), a long heel bone. Claws, spurs and teeth are drawn to 60 m (a coarse
+  copy past 14 m, MS.monKc/monKHc) and into shadows within 14 m; shell layers fall off one at a time with distance.
+  Cost (high/med/low, triangles at 5/12/30 m): 410k/315k/144k, 237k/181k/83k, 106k/79k/57k. People: beard and moustache
+  shells pass a dull glint to hairLit (its last argument is now the white glint's strength): no band of the moon's colour.
+  Probe: `node scripts/qa3-monster.mjs <out> v=face-34,body-back,eyes-12,climb,... [q=low] [w=] [h=] [count=1]` (the
+  monster frozen facing +z in a clearing; torch, moonlight, day and night-sight views, red pixel counts, a climb up a real
+  trunk from behind); `scripts/qa2-monster-look.mjs` is the critic's probe (eyes 2-35 m, torch close-ups).
   Shots: `node scripts/shots-monster.mjs [out] [day] [only=turn-0..7,head-*,face-*,hand,foot,torso,walk,run,
   eyes,heat,climb,view]` (menu scene; day = a flat key light to judge the sculpt; heat = its own night-sight view via the test-only window.POSTF hook) and
   `node scripts/shots-monster-play.mjs` (in play: third person, heat vision, torch-lit close-ups, a hunter's

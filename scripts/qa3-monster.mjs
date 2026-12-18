@@ -5,7 +5,7 @@
 //   face-front face-34 face-side body-front body-34 body-back body-side   (torch, eyes off)
 //   face-eyes (torch, eyes on)  moon-front moon-side (no torch)  eyes-2 eyes-6 eyes-12 eyes-20 eyes-35 (eyes on, moonlight)
 //   dark-6 dark-12 (eyes off, moonlight)  day-face day-34 day-front (flat key light: the sculpt)  hand foot hock (torch)
-//   idle-0..5 (torch, the head over 2 s)
+//   idle-0..5 (torch, the head over 2 s)  climb (three frames up a trunk, from behind, torch-lit; put it last)
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -57,6 +57,22 @@ const V = {
 for (const d of [2, 6, 12, 20, 35]) { V['eyes-' + d] = ['head', 0, d, d > 15 ? .3 : .45, 1.65, 0, 0, 1]; V['dark-' + d] = ['head', 0, d, d > 15 ? .3 : .45, 1.65, 0, 0, 0] }
 for (let k = 0; k < 6; k++) V['idle-' + k] = ['head', .6, 1.4, .5, null, 1, 0, 0];
 for (const n of views) {
+  if (n == 'climb') {
+    /* up a real trunk: latched to the nearest climbable tree and raised a little each frame (hands and feet climb); the
+       camera stands on the far side from the trunk, looking at its back on the bark, lit by a torch */
+    console.log(await E(`(()=>{const m=G.ents[0];let t=null,bd=1e9;for(let a=-24;a<=24;a+=4)for(let b=-24;b<=24;b+=4)treesNear(m.pos[0]+a,m.pos[2]+b,q=>{const d=Math.hypot(q.x-m.pos[0],q.z-m.pos[2]);if(q.r>.15&&q.r<.6&&q.H>8&&d<bd){bd=d;t=q}});
+      if(!t)return 'no tree';const a=Math.atan2(m.pos[0]-t.x,m.pos[2]-t.z);m.pos=[t.x+Math.sin(a)*(t.r+.9),terrainH(t.x,t.z)+.4,t.z+Math.cos(a)*(t.r+.9)];m.yaw=a+Math.PI;latch(m,t);window.__ct=t;return 'tree '+bd.toFixed(1)+' r '+t.r.toFixed(2)})()`));
+    for (let k = 0; k < 3; k++) {
+      await E(`(()=>{const m=G.ents[0];for(let i=0;i<14;i++){m.pos[1]+=.07;m.vel=[0,1.5,0];m.climb=1;tick(1/30)}return 0})()`);
+      console.log('climb', k, await E(`(()=>{const m=G.ents[0],t=window.__ct;return m.state+' up '+(m.pos[1]-terrainH(m.pos[0],m.pos[2])).toFixed(2)+' from trunk '+(Math.hypot(m.pos[0]-t.x,m.pos[2]-t.z)-t.r).toFixed(2)})()`));
+      await E(`(()=>{const m=G.ents[0],t=window.__ct,W=m.rig.w;const c=add(W.che||m.pos,[0,0,0]);const a=Math.atan2(c[0]-t.x,c[2]-t.z)+${(k - 1) * .5};
+        const o=[c[0]+Math.sin(a)*3.4,c[1]-.6,c[2]+Math.cos(a)*3.4];CAMV.force=[o,norm(sub(c,o)),.6];
+        FX.lights=FX.lights.filter(l=>!l.tst);FX.lights.push({p:add(o,[.2,-.2,0]),c:[17,7.2,2.3],r:29,t:1e9,tst:1});return 0})()`);
+      await E('tick(1/30);0');
+      await p.screenshot({path: `${out}/${tag}-climb-${k}.png`}); console.log('shot climb', k);
+    }
+    continue;
+  }
   const v = V[n]; if (!v) { console.log('no view', n); continue }
   await E(`window.__EY=${v[7]};0`);
   await cam(...v.slice(0, 7)); await tick(n.startsWith('idle') ? 8 : 3);

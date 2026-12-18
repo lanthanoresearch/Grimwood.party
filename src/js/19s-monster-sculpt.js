@@ -135,15 +135,15 @@ function monsterHead() {
   P(H(0, .062, -.105), H(0, .03, -.115), .058, .05, hb, 0, .05, {fur: 1});
   P(H(0, .17, -.08), H(0, .165, .04), .012, .009, hb, 0, .03, {fur: .6, tg: 2});                    // a ridge down the crown
   /* heavy brows hanging over deep sockets, the eyes far back in them */
-  M(H(.02, .086, .126), H(.082, .075, .088), .025, .021, hb, 0, .02, {fur: .25});
+  M(H(.02, .086, .126), H(.074, .078, .096), .025, .02, hb, 0, .03, {fur: .42});   // (a short bristle over the brows: bare, its creases read as bark)
   P(H(0, .072, .116), H(0, .06, .148), .018, .016, hb, 0, .02, {fur: .05});
   P(H(0, .1, .12), H(0, .086, .136), .008, .006, hb, 0, .012, {sub: 1});   // a furrow down between the brows
   M(H(.05, .047, .135), H(.05, .05, .098), .027, .022, hb, 0, .014, {sub: 1});
   M(H(.05, .05, .09), H(.05, .05, .09), .016, .016, hb, MON_EYE, .001);
   /* hard cheekbones running back to the ears, hollow cheeks under them */
-  M(H(.054, .022, .108), H(.083, .036, .02), .019, .016, hb, 0, .02, {fur: .2, tg: 2});
+  M(H(.056, .024, .104), H(.08, .034, .03), .015, .012, hb, 0, .03, {s: [1, .8, 1], fur: .45});   // (a fat bare bar back to the ear read as a sausage)
   M(H(.064, -.008, .085), H(.07, -.004, .03), .017, .015, hb, 0, .02, {sub: 1});
-  M(H(.088, .07, .05), H(.088, .07, .05), .018, .018, hb, 0, .03, {sub: 1});                       // sunken temples
+  M(H(.09, .068, .045), H(.09, .068, .045), .012, .012, hb, 0, .03, {sub: 1});                       // sunken temples
   /* a narrow muzzle: hide drawn tight over bone. The nose has rotted away: where it was, a raw dark hole into
      the skull, as on a bare skull */
   P(H(0, .028, .1), H(0, .01, .262), .047, .016, hb, 0, .04, {s: [.86, .82, 1], fur: .02});
@@ -207,10 +207,11 @@ function monsterHead() {
 async function monsterBuild() {
   const body = monsterBody(), head = monsterHead(), K = q => q.mat == 11;
   const bodyS = body.filter(q => !K(q)), headS = head.filter(q => !K(q));
-  MS.mon = monMesh(bodyS, Q.res * 1.5); MS.monH = monMesh(headS, Q === QUAL.high ? .0085 : .0105);
+  const LB = monLumpBody, LH = monLumpHead;
+  MS.mon = monMesh(bodyS, Q.res * 1.5, .1, false, LB); MS.monH = monMesh(headS, Q === QUAL.high ? .0085 : .0105, .1, false, LH);
   if (Q !== QUAL.low) {
     $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0));
-    MS.monD = monMesh(bodyS, Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = monMesh(headS, Q === QUAL.high ? .0062 : .0075);
+    MS.monD = monMesh(bodyS, Q.res * (Q === QUAL.high ? .95 : 1.1), .1, false, LB); MS.monHD = monMesh(headS, Q === QUAL.high ? .0062 : .0075, .1, false, LH);
   } else MS.monD = MS.monHD = null;
   /* the coat's shells are drawn many times over: a coarser mesh of the furred surface alone */
   const furOnly = m => {
@@ -218,26 +219,45 @@ async function monsterBuild() {
     const idx = m.nv > 65535 ? new Uint32Array(keep) : new Uint16Array(keep);
     return {va: charVAO(m.bytes, idx), n: idx.length, t: m.t};
   };
-  MS.monS = furOnly(monMesh(bodyS, Q === QUAL.high ? .03 : Q === QUAL.med ? .034 : .042, .1, true));
-  MS.monSH = furOnly(monMesh(headS, Q === QUAL.high ? .015 : Q === QUAL.med ? .018 : .022, .1, true));
+  MS.monS = furOnly(monMesh(bodyS, Q === QUAL.high ? .03 : Q === QUAL.med ? .034 : .042, .1, true, LB));
+  MS.monSH = furOnly(monMesh(headS, Q === QUAL.high ? .015 : Q === QUAL.med ? .018 : .022, .1, true, LH));
   /* keratin: one small grid per bone (the mouth, each hand, each foot, the spurs), merged into one mesh */
   const groups = new Map();
   for (const q of [...body, ...head].filter(K)) { const g = q.bone == 17 ? 4 : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
   const res = Q === QUAL.low ? .006 : Q === QUAL.med ? .0042 : .0035;
-  const merge = prs => {
-    const parts = prs.map(pr => monMesh(pr, res, .015, true));
+  const merge = (prs, r = res) => {
+    const parts = prs.map(pr => monMesh(pr, r, .015, true));
     let nv = 0, ni = 0; for (const m of parts) { nv += m.nv; ni += m.idx.length }
     const bytes = new Uint8Array(nv * KITV), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let v = 0, i = 0; for (const m of parts) { bytes.set(m.bytes, v * KITV); for (const k of m.idx) idx[i++] = k + v; v += m.nv }
     return {va: charVAO(bytes, idx), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
   };
   MS.monKH = merge([groups.get(4)]);   // teeth: hidden with the head in its own first-person view
-  MS.monK = merge([...groups.keys()].filter(g => g != 4).map(g => groups.get(g)));
+  const rest = [...groups.keys()].filter(g => g != 4).map(g => groups.get(g));
+  MS.monK = merge(rest);
+  /* far off and into shadows: the same keratin a few times coarser (a fang or claw is a few pixels there) */
+  MS.monKc = merge(rest, res * 2.6); MS.monKHc = merge([groups.get(4)], res * 2.6);
 }
+
+/* a smooth 3-D value noise (0..1) for the sculpt's lumps */
+function monN3(x, y, z) {
+  const ix = floor(x), iy = floor(y), iz = floor(z), u = x - ix, v = y - iy, w = z - iz, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), sw = w * w * (3 - 2 * w);
+  const h = (i, j, k) => { let n = Math.imul(ix + i, 73856093) ^ Math.imul(iy + j, 19349663) ^ Math.imul(iz + k, 83492791); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296 };
+  const l = (j, k) => lerp(h(0, j, k), h(1, j, k), su);
+  return lerp(lerp(l(0, 0), l(1, 0), sv), lerp(l(0, 1), l(1, 1), sv), sw);
+}
+/* lumps and knots on the sculpt's surface (gristle, bone and old scar under the hide), so no part reads as a clean
+   capsule of clay: added to the field near the surface. The head's are finer, and leave the eyes and their lids alone */
+const monLumpBody = (x, y, z) => (monN3(x * 9, y * 9, z * 9) - .5) * .014 + (monN3(x * 26 + 5, y * 26, z * 26) - .5) * .006;
+const monLumpHead = (x, y, z) => {
+  const hx = abs(x) / MON_HS, hy = (y - 2.02) / MON_HS, hz = (z - .16) / MON_HS, m = smooth(.024, .042, hypot(hx - .05, hy - .05, hz - .09));
+  const mouth = smooth(.03, .0, abs(hy + .025)) * smooth(.06, .1, hz);   // (the gums stay smooth along the teeth)
+  return m * (1 - .7 * mouth) * ((monN3(x * 38, y * 38, z * 38) - .5) * .007 + (monN3(x * 90 + 3, y * 90, z * 90) - .5) * .003);
+};
 
 /* parts -> a skinned mesh (the KITV layout of sdfMesh), with fur (cM.y) and a skin tag (cM.z) per vertex.
    Normals and occlusion come from the grid itself (not from the parts again, which made big sculpts slow). */
-function monMesh(pr, res, pad = .1, noVAO = false) {
+function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
   /* the field on a grid: every part only over its own box */
   let lo = [9, 9, 9], hi = [-9, -9, -9];
   for (const q of pr) {
@@ -261,6 +281,7 @@ function monMesh(pr, res, pad = .1, noVAO = false) {
       }
     }
   }
+  if (lump) for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) if (abs(g[i]) < .016) g[i] += lump(lo[0] + x * res, lo[1] + y * res, lo[2] + z * res);
   /* trilinear field and gradient anywhere inside the grid */
   const G = (x, y, z) => {
     const fx = clamp((x - lo[0]) / res, 0, nx - 1.001), fy = clamp((y - lo[1]) / res, 0, ny - 1.001), fz = clamp((z - lo[2]) / res, 0, nz - 1.001);

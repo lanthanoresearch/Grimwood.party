@@ -65,12 +65,12 @@ function drawMonster(e, P, main, d) {
   if (main && d < 14 && MS.monD) { part(MS.monD); if (head) part(MS.monHD) } else { part(MS.mon); if (head) part(MS.monH) }
   /* teeth, claws and spurs: their own small mesh, drawn as far as they can be made out (the long claws and fangs are
      the silhouette's worst part: they must not pop off), and into shadows close by */
-  if (d < (main ? 45 : 12)) { part(MS.monK); if (head) part(MS.monKH) }
+  if (d < (main ? 60 : 14)) { const fine = main && d < 14 || !MS.monKc; part(fine ? MS.monK : MS.monKc); if (head) part(fine ? MS.monKH : MS.monKHc) }
   if (main && head && MDROOL && d < 12) part(MDROOL);
   if (main && MS.monS) {
     /* the coat's shells: a coarse mesh of the furred surface only; the number of layers falls off smoothly with
        distance (one at a time, never a step from 12 to 8) */
-    const top = Q === QUAL.high ? 12 : Q === QUAL.med ? 9 : 6, n = d > 50 ? 0 : clamp(round(top * min(1, 6 / max(d, 1)) ** .55), 2, top);
+    const top = Q === QUAL.high ? 12 : Q === QUAL.med ? 9 : 6, n = d > 50 ? 0 : clamp(round(top * min(1, 6 / max(d, 1)) ** .8), 2, top);
     for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.monS); if (head) part(MS.monSH) }
     setU(P, {uSh: 0});
   }

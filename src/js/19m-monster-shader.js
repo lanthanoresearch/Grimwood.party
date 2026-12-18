@@ -47,8 +47,8 @@ vec3 mSheen(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao){vec3 V=normalize(uCam-P),o=ve
    kf: how much of the fine detail this pixel can resolve (0 far .. 1 close); fu: the coat here (no wrinkles under it) */
 uniform float uMonQ;/* the relief's quality: 0 low (no relief from the fine terms), 1 med, 2 high */
 float mHgt(vec3 p,vec2 kf,float bone,float fu){vec3 hq=(p-vec3(0.,2.02,.16))/${MON_HSG};
- float c1=abs(fb(vec3(p.x*30.,p.y*72.,p.z*30.)+fb(p*18.)*1.7)-.5);float h=-.0055*smoothstep(.07,.0,c1)*(1.-.6*bone);
- if(kf.x>0.){float c2=abs(v3(p*140.+fb(p*36.)*1.6)-.5);h-=.001*smoothstep(.075,.0,c2)*kf.x;}
+ float c1=abs(fb(vec3(p.x*30.,p.y*72.,p.z*30.)+fb(p*18.)*1.7)-.5);float h=-.005*pow(smoothstep(.13,.0,c1),1.6)*(1.-.6*bone);
+ if(kf.x>0.){float c2=abs(v3(p*140.+fb(p*36.)*1.6)-.5);h-=.0012*pow(smoothstep(.12,.0,c2),1.5)*kf.x;}
  if(kf.y>0.){float c3=abs(v3(vec3(p.x*380.,p.y*520.,p.z*380.)+v3(p*90.)*2.)-.5);h-=(.0005*smoothstep(.09,.0,c3)-.0003*v3(p*900.))*kf.y;}
  /* the face: a few deep snarl folds across the muzzle behind where the nose was, and wrinkles fanning back from the gape */
  float fold=smoothstep(.11,.14,hq.z)*smoothstep(.215,.18,hq.z)*smoothstep(-.005,.03,hq.y)*smoothstep(-.1,.9,sin(hq.z*170.+fb(p*14.)*2.5));
@@ -92,10 +92,10 @@ const MON_FS = `
   vec2 FS=vec2(260.,40.);vec2 sc=su*FS,sf=fract(sc)-.5,sh=fract(sin(vec2(dot(floor(sc),vec2(127.1,311.7)),dot(floor(sc),vec2(269.5,183.3))))*43758.5);
   float sL=lockL*(.28+.72*sh.y);if(h>sL)discard;
   float k=smoothstep(1.,.4,length(fwidth(sc)));
-  float th=mix(.5,.42*(1.-.55*h/sL),k);if(abs(sf.x-(sh.x-.5)*.2)>th)discard;
+  float th=mix(.5,.42*(1.-.55*h/sL),k)*(uMonQ<.5?1.25:1.);/* (fewer shells on low: fuller strands, no black grain between them) */if(abs(sf.x-(sh.x-.5)*.2)>th)discard;
   /* near-black at the roots, dark brown-grey toward the tips; a few locks greyed or rust-brown, every strand its own shade */
   float t=smoothstep(0.,1.,h/max(sL,.3));
-  vec3 root=vec3(.0035,.003,.0028),tip=cl.w>.93?vec3(.03,.029,.028):cl.w<.07?vec3(.026,.018,.012):vec3(.018,.0165,.0155);
+  vec3 root=vec3(.005,.0043,.004),tip=cl.w>.93?vec3(.03,.029,.028):cl.w<.07?vec3(.026,.018,.012):vec3(.018,.0165,.0155);
   A=mix(root,tip,t)*(.75+.5*fract(cl.w*3.7))*(.8+.4*v3(vec3(su*vec2(110.,7.),3.)))*mix(1.,.55+.9*fract(sh.x*13.7),k)*tint;
   /* (almost no surface glint: the sheen along the strands is mSheen's) */
   R=.72;sp=.008;ao=mix(.2,1.,h*h)*mix(.45,1.,vE.x);tr=.3;gore=false;
@@ -115,13 +115,13 @@ const MON_FS = `
   hide=mix(hide,vec3(.017,.014,.013),smoothstep(.5,.72,m2)*.7);                         /* dark blotches */
   hide=mix(hide,vec3(.04,.029,.034),smoothstep(.58,.8,fb(p*4.+11.))*.45);             /* bruised, purplish */
   hide=mix(hide,vec3(.05,.026,.022),smoothstep(.62,.82,fb(p*3.5+9.))*.4);              /* inflamed patches */
-  hide*=.85+.3*m3;
+  hide*=(.85+.3*m3)*(.72+.56*fb(p*28.+6.));
   float ext=max(smoothstep(.75,.5,p.y)*smoothstep(.6,.78,abs(p.x)),smoothstep(.34,.12,p.y));
   hide=mix(hide,vec3(.019,.016,.014)*(.8+.4*m3),ext*.6);                                /* filthy hands and feet */
   /* under the coat: near black, its edge ragged like the coat's own (no cuff line round a wrist) */
-  hide=mix(hide,vec3(.006,.005,.0045),smoothstep(.25,.7,fur+(fb(p*vec3(2.5,1.2,2.5)+8.)-.5)*.35));
+  hide=mix(hide,vec3(.009,.0078,.007),smoothstep(.25,.7,fur+(fb(p*vec3(2.5,1.2,2.5)+8.)-.5)*.35));
   hide=mix(hide,hide*1.2+vec3(.006,.0055,.0045),bone*.5*(1.-ext*.5));                      /* stretched pale over bone */
-  float cav=smoothstep(-.001,-.005,hgt);hide*=1.-cav*.5*bare;                            /* dirt in the creases */
+  float cav=smoothstep(.0,-.005,hgt);hide*=1.-cav*.32*bare;                            /* dirt in the creases */
   hide*=mix(.5,1.,vE.x);
   /* a dull sheen broken up by the creases: skin, not clay */
   A=hide*tint;R=.6-.06*bone;sp=(.045+.012*bone)*(1.-.6*cav);tr=.25;
@@ -138,19 +138,19 @@ const MON_FS = `
   float wet=smoothstep(.02,.0,abs(hq.y+.004))*smoothstep(.07,.11,hq.z)*smoothstep(.4,.7,fb(p*45.));
   wet=max(wet,smoothstep(.02,.0,abs(hq.y+.05))*smoothstep(.14,.18,hq.z)*smoothstep(.45,.75,fb(p*40.+2.))*.8);
   R=mix(R,.55,wet);sp=mix(sp,.07,wet);A*=1.-.3*wet;
-  /* the lids: raw, dark red and wet round each eye; while it sees in the dark the eyes light them red */
+  /* the lids: dark and wet round each eye (a red rim read as glowing eyes with its night sight off); while it sees in the dark the eyes light them red */
   float rd=length(vec3(abs(hq.x)-.05,hq.y-.05,(hq.z-.092)*.9)),rim=smoothstep(.026,.018,rd);
-  A=mix(A,vec3(.022,.007,.006),rim*.85);R=mix(R,.38,rim);sp=mix(sp,.12,rim);
+  A=mix(A,vec3(.012,.008,.007),rim*.85);R=mix(R,.38,rim);sp=mix(sp,.12,rim);
   em+=red*eon*(.3+uEye)*.25*smoothstep(.034,.016,rd);}
  else if(M==13){/* drool: thin, dark and wet: a glint here and there, never a glowing ribbon */A=vec3(.03,.024,.02);R=.38;sp=.25;}
  else if(M==11){if(tg==6){/* claws and spurs: black horn, ridged along their length, worn paler at the edges */
    float f=fb(p*60.);A=vec3(.02,.016,.013)*(.7+.6*f);A=mix(A,vec3(.1,.085,.065),smoothstep(.65,.85,fb(p*30.+5.))*.35);
    dn+=vec3(sin(p.x*700.+p.z*700.)*.2,0.,cos(p.x*700.)*.15);R=.5;sp=.08;}
   else{/* teeth: yellowed and brown-stained toward the gums, chipped */
-   float f=v3(p*80.),ti=fract(sin(dot(floor(p*90.),vec3(12.9,78.2,37.7)))*4375.5);A=mix(vec3(.1,.085,.058),vec3(.06,.045,.028),ti*ti)*(.65+.5*f);float rt=hq.y>-.02?smoothstep(-.02,-.005,hq.y):smoothstep(-.03,-.04,hq.y);
-   A=mix(A,vec3(.08,.05,.025),max(rt*.75,smoothstep(.55,.85,fb(p*35.))*.5));R=.5;sp=.1;dn+=nz3(p*400.)*.3;}}
+   float f=v3(p*80.),ti=fract(sin(dot(floor(p*90.),vec3(12.9,78.2,37.7)))*4375.5);A=mix(vec3(.07,.058,.04),vec3(.045,.033,.02),ti*ti)*(.65+.5*f);float rt=hq.y>-.02?smoothstep(-.02,-.005,hq.y):smoothstep(-.03,-.04,hq.y);
+   A=mix(A,vec3(.035,.022,.012),max(rt*.75,smoothstep(.55,.85,fb(p*35.))*.5));A*=.35+.65*smoothstep(.08,.2,hq.z);/* in the mouth's shade further back */R=.5;sp=.1;dn+=nz3(p*400.)*.3;}}
  else if(M==${MON_GUM}){/* gums, palate, tongue: dark, swollen, damp flesh, lumpy */
-  float f=fb(p*70.);A=vec3(.024,.009,.01)*(.55+f);A=mix(A,vec3(.04,.016,.016),smoothstep(.55,.85,fb(p*25.)));A=mix(A,vec3(.016,.006,.007),smoothstep(.6,.85,fb(p*18.+4.))*.6);
+  float f=fb(p*70.);A=vec3(.016,.006,.0065)*(.55+f);A=mix(A,vec3(.026,.011,.011),smoothstep(.55,.85,fb(p*25.)));A=mix(A,vec3(.016,.006,.007),smoothstep(.6,.85,fb(p*18.+4.))*.6);
   R=.5;sp=.09;dn+=nz3(p*220.)*.8;tr=.3;}
  else if(M==${MON_EYE}){/* eyes: far back in the sockets, a slit pupil */
   float fa=max(dot(N,V),0.);vec2 e2=hq.xy-vec2(sign(p.x)*.05,.05);
