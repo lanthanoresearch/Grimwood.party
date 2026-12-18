@@ -35,7 +35,7 @@ for (let ti = 0; ti < trees.length; ti++) {
       worst.pel = Math.max(worst.pel, Math.abs(m.pel - .75)); if (m.pel < .3 || m.pel > 1.25) bad.push('pel=' + m.pel);
       if (bad.length && fr > 12) { fails++; if (fails < 25) console.log('tree', ti, 'frame', fr, 'a', m.a, bad.join(' ')) }
       if (SHOTS && fr % 24 == 12 && sh < 6) {
-        await g.E(`(()=>{const m=G.me,c=add(m.pos,[0,1.4,0]);const y=window.__la+PI/2;CAMV.force=[[c[0]+sin(y)*10,c[1]+1.5,c[2]+cos(y)*10],norm([-sin(y),-.12,-cos(y)]),.62]})()`);
+        await g.E(`(()=>{const m=G.me,c=add(m.pos,[0,1.4,0]);const y=window.__la+PI/2;CAMV.force=[[c[0]+sin(y)*7,c[1]+1.2,c[2]+cos(y)*7],norm([-sin(y),-.1,-cos(y)]),.7,5.5]/* the 4th value clears the leaves between the camera and the trunk */})()`);
         await g.tick(1, .001); await g.shot(`t${ti}-sp${t.sp}-${String(sh++).padStart(2, '0')}`);
       }
      }
