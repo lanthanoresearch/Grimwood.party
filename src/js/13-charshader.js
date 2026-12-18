@@ -496,15 +496,18 @@ void main(){
     hide*=1.-crease*.7-pit*.25;A=mix(A,hide,fh);dn+=(vec3(0.,crease,0.)*1.6+vec3(0.,fold*.5,0.)+nz3(p*140.)*.7+nz3(p*520.)*pit*.8)*fh;}
    float bare=smoothstep(.75,.4,p.y)*.3;A=mix(A,vec3(.15,.09,.08)*(.6+.6*f),bare*.6);
    /* mange: stretched grey-pink hide, scabbed and veined, glistening where it weeps */
-   float mg=mange(p)*(1.-fh);if(mg>.01){vec3 raw=mix(vec3(.085,.06,.055),vec3(.15,.09,.08),f2)*(.7+.5*fb(p*40.));
+   float mg=mange(p)*(1.-fh);if(mg>.01){vec3 raw=mix(vec3(.075,.055,.042),vec3(.13,.075,.058),f2)*(.7+.5*fb(p*40.));/* (warm grey-brown hide, blotched raw red: under the moon a pink hide read as lavender rubber) */raw=mix(raw,vec3(.12,.04,.03),smoothstep(.55,.8,fb(p*11.+3.))*.5);
     float vv=smoothstep(.035,.0,abs(fb(p*vec3(18.,7.,18.)+5.)-.5));raw=mix(raw,vec3(.09,.03,.05),vv*.7);
     raw=mix(raw,vec3(.05,.025,.02),smoothstep(.6,.78,fb(p*25.+2.))*.7);
     float rib=smoothstep(.16,.07,abs(p.x))*smoothstep(1.2,1.32,p.y)*smoothstep(1.75,1.6,p.y);dn+=vec3(0.,sin(p.y*58.)*rib*.9,0.);
     A=mix(A,raw,mg);dn+=nz3(p*90.)*.5*mg+vec3(0.,vv*.6,0.);}
    R=.5+.3*f2;sp=.05;tr=.22;dn+=nz3(p*60.)*.35+nz3(p*21.)*.4;
    /* wet only round the mouth and nose; greasy in matted patches */
-   float wet=smoothstep(1.92,1.95,p.y)*smoothstep(.27,.31,p.z)*(1.-smoothstep(2.05,2.08,p.y));float gr=smoothstep(.55,.8,fb(p*4.+7.));
-   R=mix(R-.15*gr,.1,wet);sp=mix(sp+.05*gr,.55,wet);A*=1.-.25*wet;R=mix(R,.3,mg*.6);sp=mix(sp,.12,mg*.5);}
+   /* (only a film on the lips and the nostrils' rims, broken up: the snout is hide, not a rubber nose; the bare
+      hide on the arms is dry and matt, never a sheen) */
+   float wet=smoothstep(1.93,1.955,p.y)*smoothstep(.29,.315,p.z)*(1.-smoothstep(2.0,2.03,p.y))*smoothstep(.35,.65,fb(p*45.));float gr=smoothstep(.6,.85,fb(p*4.+7.));
+   R=mix(R-.1*gr,.2,wet);sp=mix(sp+.03*gr,.3,wet);A*=1.-.2*wet;R=mix(R,.66,mg*.8);sp=mix(sp,.035,mg*.8);
+   if(fh>0.){R=mix(R,.72,fh*(1.-wet));sp=mix(sp,.03,fh*(1.-wet));}}
   else if(M==13){/* drool: clear, stringy, catching every light */A=vec3(.03,.025,.02);R=.04;sp=1.;vec3 V=normalize(uCam-vP);em+=mix(uAmD,uAmU*2.,.6)*.5;}
   else if(M==11){/* teeth and claws: yellowed, stained at the root, wet */A=vec3(.42,.36,.24)*(.6+.6*v3(p*60.));A=mix(A,vec3(.12,.07,.03),smoothstep(.5,.85,fb(p*30.))*.6);R=.22;sp=.45;}
   else if(M==12){/* gums, lips, inside the mouth: dark wet flesh */A=vec3(.07,.012,.014)*(.5+v3(p*70.));A=mix(A,vec3(.16,.035,.04),smoothstep(.5,.8,fb(p*25.)));R=.12;sp=.6;}

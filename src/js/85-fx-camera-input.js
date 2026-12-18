@@ -77,6 +77,7 @@ function logic(dt){
    if(!solo()){netT+=dt;if(netT>.045){netT=0;Net.send('s',{gt:r2(G.t),E:G.ents.map(packEnt),D:[...G.dirty].map(([i,v])=>[i,v&&itWire(v)]),V:G.ev});G.ev=[];G.dirty.clear()}}else{G.ev=[];G.dirty.clear()}}
   else{if(I){const a=G.acc=G.acc||{};for(const k in I)if(EDGE.includes(k)){if(I[k])a[k]=1}else a[k]=I[k];inT+=dt;if(inT>.03){inT=0;Net.send('in',{eid:me.id,I:a});G.acc={}}}
    G.t+=dt;for(const e of G.ents){if(e.np){e.np=madd(e.np,e.vel,dt);e.pos=mix3(e.pos,e.np,1-exp(-14*dt));e.yaw=dampA(e.yaw,e.ny,14,dt);if(e.anim)e.anim.t+=dt;if(e.state=='dead')e.deadT=(e.deadT||0)+dt;e.st+=dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35?1:0,5,dt)}}for(const it of G.items)if(it.fly&&it.v)bodyStep(it,dt)}
+  /* people stream: everyone's clothes soak and dry in game time, on or off screen (16w-wear.js) */if(typeof wetTick=='function')for(const e of G.ents)wetTick(e,dt);
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;showEnd()}}
  grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14))e.frozen=1}
  for(const g of G.gibs)gibStep(g,dt);for(const b of G.blood)b.k=min(1,b.k+dt*.5);

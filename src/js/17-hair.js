@@ -95,13 +95,13 @@ function hairFor(A, B) {
   const key = [hs, round((A.hl || 0) * 20), HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0, fc == 2 || fc == 3 || fc == 7 ? fc : 0].join();
   const ck = (B.key || 'base') + '|' + key;
   let h = HAIRCACHE.get(ck);
-  if (h) { HAIRCACHE.delete(ck); HAIRCACHE.set(ck, h); return h }
+  if (h) { HAIRCACHE.delete(ck); HAIRCACHE.set(ck, h); h._f = frameNo; return h }
   /* a few new heads of hair per frame at most */
   if (BODY.hq >= 2) return {n: 0};
   BODY.hq++;
   h = buildHair(A, B, hs, bd, key);
-  HAIRCACHE.set(ck, h);
-  if (HAIRCACHE.size > 48) { const [k0, o] = HAIRCACHE.entries().next().value; HAIRCACHE.delete(k0); o.free() }
+  HAIRCACHE.set(ck, h); h._f = frameNo;
+  cacheTrim(HAIRCACHE, 48);
   return h;
 }
 

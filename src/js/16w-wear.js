@@ -1040,15 +1040,24 @@ function wearList(A) {
 function wearOf(B, A, item, force) {
   const k = B.key + '|' + item;
   let w = WEAR.cache.get(k);
-  if (w) { WEAR.cache.delete(k); WEAR.cache.set(k, w); return w }
+  if (w) { WEAR.cache.delete(k); WEAR.cache.set(k, w); w._f = frameNo; return w }
   if (!force && WEAR.queue >= 1) return null;   // one new item per frame; the rest wait a frame
   WEAR.queue++;
   const it = item.split(':')[0];
   w = it == 'scarf' ? buildScarf(B) : it == 'scarfup' ? buildScarfUp(B) : it == 'hockey' ? buildHockey(B, A) : it == 'hood' ? buildHood(B) : it == 'hooddown' ? buildHoodDown(B) : it == 'bandana' ? buildBandana(B) : it == 'glasses' ? buildGlasses(B, 0) : it == 'shades' ? buildGlasses(B, 1) : it == 'poncho' ? buildPoncho(B)
     : it == 'balac' ? buildBalaclava(B) : it == 'sack' ? buildSack(B) : it == 'gasmask' ? buildGasMask(B, A) : it == 'goggles' ? buildGoggles(B, A) : it.startsWith('hat') ? buildHat(B, A, +it.slice(3)) : buildGhillie(B, A);
-  WEAR.cache.set(k, w);
-  if (WEAR.cache.size > 48) { const [k0, o] = WEAR.cache.entries().next().value; WEAR.cache.delete(k0); o.free() }
+  WEAR.cache.set(k, w); w._f = frameNo;
+  cacheTrim(WEAR.cache, 48);
   return w;
+}
+/* Drops the least recently used entries past `cap`, but never one drawn in the last few seconds: with many
+   people in view (each with up to six worn things) the cache grows instead of rebuilding an item every frame. */
+function cacheTrim(C, cap) {
+  while (C.size > cap) {
+    const [k0, o] = C.entries().next().value;
+    if (o._f != null && frameNo - o._f < 240) break;
+    C.delete(k0); o.free();
+  }
 }
 let _wearFrame = -1;
 /* everyone's body, hair and worn things built at once (a match's first frame): nothing is left to be built
@@ -1066,7 +1075,6 @@ function warmPeople(ents) {
 /* draws a person's fitted items (called from drawChars' kit pass) */
 function drawWear(e, A, B, P, main, d) {
   if (_wearFrame != frameNo) { _wearFrame = frameNo; WEAR.queue = 0 }
-  if (main) wetTick(e);
   if (ponchoOn(A)) { const c = ponchoCaps(e, A); if (c) setU(P, {uCapA: c[0], uCapB: c[1]}) }
   /* a limp body's poncho rests on the ground under it (charVS): the ground is where the ragdoll's lowest part touches it */
   const rg = e.rig && e.rig.rag;
@@ -1092,9 +1100,10 @@ function drawWear(e, A, B, P, main, d) {
 /* ---------- wet and muddy ---------- */
 /* Standing in water soaks a person up to the depth it reaches, and the clothes dry over a minute or two;
    lying or crawling at the water's edge picks up mud, which dries slower. Kept on the person as e._wet and
-   e._mud (0..1); other code may also set e.wet / e.mud. Both darken the clothes and hide body heat. */
-function wetTick(e) {
-  const now = performance.now() / 1000, dt = clamp(now - (e._wt || now), 0, 1); e._wt = now;
+   e._mud (0..1); other code may also set e.wet / e.mud. Both darken the clothes and hide body heat. Ticked in
+   game time for everyone from logic() (85-fx-camera-input.js), so it is the same on every machine. */
+function wetTick(e, dt) {
+  dt = clamp(dt || 0, 0, 1);
   const p = e.pos; if (!p || e.mon || typeof waterAt != 'function') return;
   const L = waterAt(p[0], p[2]), depth = L == null ? 0 : clamp((L - p[1]) / 1.3, 0, 1);
   const low = e.state == 'down' || e.state == 'dead' || !!(e.rig && e.rig.rag) || !!e.crawl;
