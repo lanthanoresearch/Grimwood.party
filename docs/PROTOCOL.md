@@ -48,9 +48,9 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | Client sends | Server replies |
 |---|---|
 | `{t:'host', key}` | `{t:'code', code}`: a new game, with a code no other game has. The sender is its host. (Or `line` when the site is full.) |
-| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, map, ph, at}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty) |
+| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, map, ph, at, full, taken, places}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `full` 1 when every place is taken, bots included; `taken` of `places` in a night) |
 | `{t:'join', code}` to a game with no live host | `{t:'no', code, why:'none'}` immediately |
-| `{t:'join', code}` to a game with 16 sockets, or as many people as its host allows (`cfg.cap`, at most 12) | `{t:'no', code, why:'full'}` immediately |
+| `{t:'join', code}` to a game with 16 sockets, as many people as its host allows (`cfg.cap`, at most 12), or whose host says it is full (`cfg.full`: a night with every place taken, AI places included) | `{t:'no', code, why:'full'}` immediately |
 | `{t:'join', code}` while the site is full | `{t:'line', ...}` (see above) |
 | `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, map, ph}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
 | `{t:'unline'}` | (leaves the line) |
@@ -66,17 +66,18 @@ A game can be joined at any time: there is no `why:'started'`.
 ## Relayed between players (the server only routes them)
 | Message | From | What |
 |---|---|---|
-| `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12: everyone in the night, AI monsters included), `ppl` and `cap` (how many real players it lets in: `max`, less the AI monsters when `who` is `ai`), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
-| `join {name, pid, ap, role, fc}` | joiner | Let me in. Sent again every 2.5 s while held. `fc` (the joiner's friend code) is set by the server, not the page; the host passes it on in `lob` `P[].fc` so others can send a friend request. |
+| `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12: everyone in the night, AI monsters included), `ppl` and `cap` (how many real players it lets in: `max`, less the AI monsters when `who` is `ai`), `taken` and `full` (places taken: in a night everyone in it, bots, AI monsters, the dead and those who left included; in the lobby the people in it; `full` when none is left), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
+| `join {name, pid, ap, role, fc, acc}` | joiner | Let me in. Sent again every 2.5 s while held. `fc` (the joiner's friend code) and `acc` (their account id) are set by the server, not the page; the host passes `fc` on in `lob` `P[].fc` so others can send a friend request, and knows a returning player by `acc` (else by the page's lasting `pid`). |
 | `ok {late?, res?}` | host | You are in the lobby; with `late:1`, you are in the night that is on, and `resume` follows (the page shows "Going into the woods" while it builds the night); with `res:1`, you were in the night just played and are back in the party while the host is on the results (after a reload): the next `go` or the lobby's `lob` takes you along. |
 | `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step. |
 | `no {why}` | host | `full`. |
 | `go {setup}` | host | A night starts (Start, or Play again from the results: everyone still in the game goes straight in). `setup` holds `code`, `mid`, `seed`, `ents`, `opt`, `open`, ... |
 | `resume {setup, full, eid, late?}` | host | In a night: everything a newcomer needs and which person is theirs. `late:1` for someone joining mid-night (their screen fades in). Also the answer to `back`. A host that was asked twice sends it twice (late or not): the joiner builds only the newest copy, once, and ignores a copy of the night it is already in. |
-| `add {d, o, rm, ml}` | host | Someone joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". `rm`: the id of the bot that made way for them (gone from every page); `ml`: with no bot to replace, how much the monsters' life grew. |
-| `s` | host | State snapshot, ~20/s (about 5 KB for 12 people). |
-| `in {eid, I}` | player | Input, ~33/s, sent `to` the host only (about 290 bytes). |
-| `back {pid}` | player | I was in this night (after a reload or a lost connection); give me my person back. |
+| `add {d, o, rm, ml}` | host | Someone new joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". `ml`: how much the monsters' life grew (as for an extra hunter at the start). `rm` is 0 (bots no longer make way). |
+| `s {gt, n, k?, E, D, V}` | host | State snapshot, 20/s (see [Snapshots](#snapshots)): `gt` the host's night clock, `n` a running number, `k:1` a keyframe; `E` per person only what changed; `D` items moved; `V` events (sounds, blood, ...). |
+| `in {eid, I, q, vt}` | player | Input, ~33/s, sent `to` the host only. `q` numbers it (the host says in `s` which one it used), `vt` is the host time the player's screen shows (lag compensation). |
+| `kf {to}` | player | The page missed something (a gap in `n`, someone it does not know): the host's next snapshot is a keyframe. |
+| `back {pid, acc}` | player | I was in this night (after a reload or a lost connection); give me my person back (alive or dead: `resume`). `acc` is set by the server. |
 | `role`, `hello`, `bye {host?}` | | Lobby role choice; host is back; leaving. |
 
 The server drops `s`, `go`, `ok`, `resume`, `add`, `hold` and `hello` from anyone but the game's live host.
@@ -87,11 +88,43 @@ people: `go` reaches everyone, on the results or in the lobby) and **Change sett
 the results follows when the host's `lob` says `ph:'lobby'`). Everyone else has **Back to the lobby**.
 
 ### Joining in the middle of a night
-The game keeps its size: a newcomer takes the place of a bot (the living bot furthest from any real player; what it
-carried drops where it stood). With no bot to replace (Fill with bots off), they take an empty place and each monster
-gets the life an extra hunter would have given it at the start (230). The host puts the newcomer in as a hunter next to living people (the group furthest from the monster), or on a trail near
-the start if nobody is standing: never within 45 m of a monster, never in or by water, never near the rim, not inside a tree,
-on a rock or in a building, and not on a steep slope. With a torch, it is already lit. Solo games are never joinable.
+The Players number (`setup.max`) is the most people a night holds, monsters and AI included. Every person in the
+night takes a place whatever happens to them: bots (Fill with bots), AI monsters, the dead (they watch) and people
+who left (AI plays them until they are back). So **a night filled with bots is full**: the host's `lob` says
+`cfg.full`, the server answers `join` with `no {why:'full'}` at once, the open list shows the game as Full, friends
+see it full and cannot invite into it. To let people join mid-night, the host leaves places empty (Fill with bots off,
+or a bigger Players number than the people and bots in it). In the lobby, the people in it count (bots come at Start).
+
+Someone **new** takes an empty place: they come in as a hunter at the start of the night (where everyone stood at
+sunset), or, if a monster is within 45 m of it, next to living people (the group furthest from the monster), or on a
+trail near the start if nobody is standing: never within 45 m of a monster, never in or by water, never near the rim,
+not inside a tree, on a rock or in a building, and not on a steep slope. With a torch, it is already lit. Each monster
+gets the life an extra hunter would have given it at the start (230). Solo games are never joinable.
+
+Someone **coming back** (a reload, a dropped connection, leaving and joining again with the code or from the list) is
+known by their account (`acc`, stamped by the server), else by the page's lasting `pid`, else by the connection, and
+always gets their own person back, full or not: alive, they play on from where the AI kept them; dead, they stay
+dead and watch. Nobody comes back as a second, new person.
+
+### Snapshots
+The host's page runs the night (`src/js/72-netsync.js`). About 20 times a second it sends `s`:
+- `E`: one entry per person who changed since the last snapshot, with only the fields that changed (`packEnt` in
+  `70-net.js`; speeds to 0.1 m/s, stamina whole, life to 0.1). Someone standing still sends nothing. The time in a
+  state (`st`) is sent only when the state changes and an animation (`a`) only when one starts or changes: pages run
+  them on. A field that went away is sent as `null`. A player's own person also carries `iq` (the number of their
+  newest input the host had) and `ia` (ms since it came).
+- `k:1` marks a keyframe (everyone, every field): every 2 s, the first of a night or a new host, and after a `kf`.
+- Pages keep the snapshots in a jitter buffer and play them out a little behind the host: the delay is a snapshot
+  gap plus twice the measured jitter (about 80-140 ms on 4G), and the playout runs at the host's own clock rate (a busy
+  phone hosting runs slow). Others are drawn exactly on the path between two snapshots; only a stall makes a short
+  guess past the newest one, and the difference is eased away when real snapshots come.
+- Your own person is predicted: the page moves your legs at once (walking, running, crawling, jumping, the monster's
+  gallop and leaps) and, when a snapshot says which input the host had and how long ago, compares the host's position
+  with where it had you at that moment; the difference moves you, hidden over about 0.1 s. Anything else that moves
+  you (knocked down, held, swimming, climbing, a lunge) is the host's.
+- The host judges a player's shots, blows and grabs against where the others were at that player's `vt` (up to
+  350 ms back): what you hit on your screen is what you hit.
+Measured with `scripts/net-lag.mjs` (phone links through `scripts/lib-netem.mjs`); numbers in `docs/work/net.md`.
 
 ## Accounts and friends
 Accounts are automatic (`server/social.js`): no sign-up, no email, no password. Every device gets one the first time it
