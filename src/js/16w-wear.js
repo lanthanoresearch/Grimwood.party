@@ -26,15 +26,24 @@ function wearGrid(B) {
   /* the n nearest vertices that pass ok(i), as [squared distance, index], nearest first */
   const near = (p, n = 4, ok) => {
     const cx = floor(p[0] / C), cy = floor(p[1] / C), cz = floor(p[2] / C), out = [];
+    /* keeps only the n best, in order (insertion), so dense cells cost no sorting */
+    let worst = Infinity;
     for (let r = 0; r <= 4; r++) {
       for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let c = -r; c <= r; c++) {
         if (max(abs(a), abs(b), abs(c)) != r) continue;
         const L = g.get(key(cx + a, cy + b, cz + c)); if (!L) continue;
-        for (const i of L) { if (ok && !ok(i)) continue; out.push([(P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2, i]) }
+        for (const i of L) {
+          const d = (P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2;
+          if (out.length >= n && d >= worst) continue;
+          if (ok && !ok(i)) continue;
+          let k = out.length; if (k >= n) k = n - 1; else out.push(null);
+          while (k > 0 && out[k - 1][0] > d) { out[k] = out[k - 1]; k-- }
+          out[k] = [d, i]; worst = out.length >= n ? out[n - 1][0] : Infinity;
+        }
       }
       if (out.length >= n && r >= 1) break;
     }
-    out.sort((x, y) => x[0] - y[0]); out.length = min(out.length, n); return out;
+    return out;
   };
   /* how far p is outside the body along the nearest surface normal (m), and that normal */
   const outside = (p, ok) => {

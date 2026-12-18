@@ -10,14 +10,14 @@
 const HAIRV = 36;
 /* styles: len (m), segments, card width, lift off the scalp, volume (root offset), atlas column, cards */
 const HAIRS = {
-  2: {len: .06, seg: 4, w: .009, lift: .12, vol: .006, col: 0, n: 1500, flow: 'crown'},          // short
-  3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 900, flow: 'part', fall: 1},  // long
-  4: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'tie', tail: .26},   // ponytail
-  5: {len: .075, seg: 5, w: .009, lift: .8, vol: .009, col: 1, n: 1500, flow: 'messy'},            // messy
-  6: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'bun'},              // bun
-  7: {len: .085, seg: 6, w: .014, lift: .9, vol: .016, col: 2, n: 1050, flow: 'crown'},          // curly
-  8: {len: .2, seg: 9, w: .015, lift: .25, vol: .007, col: 0, n: 880, flow: 'part', fall: 1, bangs: 1}, // bob
-  9: {len: .1, seg: 5, w: .01, lift: .2, vol: .006, col: 0, n: 1400, flow: 'back'},              // swept back
+  2: {len: .06, seg: 4, w: .009, lift: .12, vol: .006, col: 0, n: 1500, flow: 'crown', off: .013},          // short
+  3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 900, flow: 'part', fall: 1, off: .02},  // long
+  4: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'tie', tail: .26, off: .007},   // ponytail
+  5: {len: .075, seg: 5, w: .009, lift: .45, vol: .009, col: 1, n: 1500, flow: 'messy', off: .026},            // messy
+  6: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'bun', off: .007},              // bun
+  7: {len: .085, seg: 6, w: .012, lift: .5, vol: .016, col: 2, n: 1050, flow: 'crown', off: .03},          // curly
+  8: {len: .2, seg: 9, w: .015, lift: .25, vol: .007, col: 0, n: 880, flow: 'part', fall: 1, bangs: 1, off: .018}, // bob
+  9: {len: .1, seg: 5, w: .01, lift: .2, vol: .006, col: 0, n: 1400, flow: 'back', off: .012},              // swept back
 };
 const hairStyleHasCards = s => !!HAIRS[s];
 const HAT_COVERS = {1: 1, 2: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1};
@@ -133,6 +133,8 @@ function buildHair(A, B, hs, bd, key) {
       H.pushOut(p, vol * (o.fall ? .9 : .7) + .0015);
       /* hair never falls across the face: it parts round it like a curtain */
       if (p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
+      /* hair lies on the head: above the ears nothing stands further off the scalp than the style allows */
+      if (o.maxOff && p[1] > J.hea[1] + .07) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo) p = madd(p, nn, mo - dd) }
       if (hatOn && o.underHat && p[1] > hatY - .015) { const [dd, nn] = H.sdf(p); if (dd > .004) p = madd(p, nn, .004 - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
@@ -148,7 +150,7 @@ function buildHair(A, B, hs, bd, key) {
       if (under && !S.fall && !S.tail && hs != 6) continue;
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
-      let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28};
+      let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28, maxOff: S.off};
       /* the flow along the scalp */
       const tang = v => { const t = sub(v, mul(n, dot(v, n))); return len(t) > 1e-4 ? norm(t) : [0, -1, 0] };
       if (S.flow == 'crown' || S.flow == 'messy') dir = tang(sub(p, crown));

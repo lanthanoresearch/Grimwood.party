@@ -77,6 +77,13 @@ if (want('run')) {
   }
   await E(`(()=>{const c=G.ents[1];c.pos=window.__r;c.vel=[0,0,0];return 0})()`);
 }
+if (want('hair')) {
+  /* every hair style from three-quarter, then hats over long and short hair */
+  for (let h = 1; h <= 9; h++) { await setAp(`hair:${h},hc:${h % 5},sx:${h % 2}`); await tick(3); await shoot('hair-' + h, 'head', 0.8, .85, .26) }
+  for (const [n, ap] of [['beanie', 'hat:1,hair:3,sx:1'], ['cap', 'hat:2,hair:4,sx:1'], ['brim', 'hat:4,hair:2'], ['trapper', 'hat:5,hair:7'], ['hood', 'hat:3,hair:3,sx:1'], ['bucket', 'hat:7,hair:5']]) {
+    await setAp(ap); await tick(3); await shoot('hat-' + n, 'head', 0.7, .9, .26);
+  }
+}
 if (want('bodies')) {
   for (const [n, ap] of [['male', ''], ['female', 'sx:1,hair:4,top:4,c1:0'], ['heavy', 'bw:1,top:6'], ['thin', 'bw:-1,mu:-.5,top:4'], ['tall', 'ht:1'], ['short', 'ht:-1,sx:1,hair:8']]) {
     await setAp(ap); await tick(3);
