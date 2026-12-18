@@ -306,7 +306,11 @@ void main(){
     A*=.9+.2*fb(p*38.);A*=.96+.08*v3(p*240.);
     float red=clamp(face*.55*smoothstep(.45,.85,fb(p*18.+3.))+ear*.6+smoothstep(.025,0.,length(p-vec3(0.,uLand.y,.15)))*.5+nail*0.,0.,1.);
     float knuck=smoothstep(.4,1.,vL.x+vL.y)*smoothstep(.6,.9,fb(p*60.))*.4;
-    A=mix(A,A*vec3(1.2,.78,.72),red*.38+knuck*.3);A=mix(A,A*vec3(1.05,1.0,.82),face*smoothstep(uLand.z+.02,uLand.z+.07,p.y)*.25);
+    A=mix(A,A*vec3(1.2,.78,.72),red*.38+knuck*.3);
+    /* the face's own colour zones (not wax): flushed cheeks and nose tip, a cooler shadow under the eyes, darker temples and jaw */
+    {float ex=abs(q.x);float chk=face*smoothstep(.03,.0,length(vec2(ex-.045,(p.y-uLand.z+.04)*.8)));float nt=face*smoothstep(.02,.0,length(vec2(ex,p.y-uLand.y-.01)))*smoothstep(uLand.w+.07,uLand.w+.1,p.z);
+     float ue=face*smoothstep(.009,.0,abs(p.y-uLand.z+.016+ex*.1))*smoothstep(.026,.01,abs(ex-.032));float tm=face*smoothstep(.05,.07,ex)*smoothstep(uLand.z-.02,uLand.z+.02,p.y);
+     A*=mix(vec3(1.),vec3(1.1,.84,.8),chk*.55+nt*.45);A*=mix(vec3(1.),vec3(.84,.8,.84),ue*.6);A*=1.-.1*tm;}A=mix(A,A*vec3(1.05,1.0,.82),face*smoothstep(uLand.z+.02,uLand.z+.07,p.y)*.25);
     A=mix(A,A*mix(vec3(.84,.62,.6),vec3(.92,.74,.7),0.),smoothstep(.0,1.,lips)*.55);if(lips>.1){float ll=sin(abs(p.x)*2300.+fb(p*300.)*4.);dn+=vec3(ll*.08*lips,0.,0.);A*=1.-.05*lips*smoothstep(.3,1.,ll);A*=1.-.35*lips*smoothstep(.004,.0,abs(p.y-uLand.y+${(HUMLAND.noseY - HUMLAND.mouthY).toFixed(4)}));}A=mix(A,A*vec3(.8,.66,.66),lid*.3);
     float mdp=smoothstep(uLand.w+.112,uLand.w+.06,p.z);A=mix(A,mix(vec3(.13,.035,.035),vec3(.018,.004,.004),mdp),mouth);ao*=1.-mouth*(.55+.43*mdp);/* inside the mouth: wet red at the lips, dark deeper in: little light gets in */
     if(fc==2){/* under a hockey mask the face is in the shell's shadow (seen through the vents and eye holes) */float mz=face*smoothstep(uLand.z+.09,uLand.z+.07,p.y)*smoothstep(-.02,.03,p.z-uLand.w+.06);ao*=1.-.7*mz;A*=1.-.86*mz;}
@@ -539,9 +543,9 @@ void main(){
  if(!gore){vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
-  c=lit(vP,N,gN,A*vec3(.6,.72,.77),R,ao,.18,sp)
+  c=lit(vP,N,gN,A*vec3(.68,.78,.82),R,ao,.18,sp)
 #ifndef LOWQ
-   +lit(vP,normalize(Ng+N*.3),gN,A*vec3(.4,.28,.23),.95,ao,.75,0.);
+   +lit(vP,normalize(Ng+N*.3),gN,A*vec3(.32,.22,.18),.95,ao,.6,0.);/* (less of the soft wrapped layer: it flattened every face into wax) */
 #else
    +A*vec3(.4,.28,.23)*(uAmU*ao*2.);
 #endif
