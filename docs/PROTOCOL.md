@@ -6,48 +6,79 @@ Every message is a JSON object `{t, from, code, to?, ...}` sent over `wss://<hos
 
 ## One code per game, for its whole life
 The server hands out the code when a game is created (`host`), and the game keeps it through the lobby, every night,
-the results and the next night, until the host closes it (`bye` with `host:1`, or Leave). Every message of the game,
-in the lobby and during a night, goes to that one code, so the same code always reaches the same game.
-Each night also has a match id (`setup.mid`), but it is only used inside the page (it names that night's world and
-the full-screen prompt); nothing is routed by it.
+the results and the next night, for as long as any real player is in it. Every message of the game, in the lobby and
+during a night, goes to that one code, so the same code always reaches the same game. Each night also has a match id
+(`setup.mid`), but it is only used inside the page; nothing is routed by it.
 
 The host proves it is the host with a secret `key` it made itself (the server keeps only its hash, and strips it
-before passing `lob` on). A host that loses its connection or reloads the page sends `lob` with the same key and the
-same code and gets its game back. A game whose sockets have all gone keeps its code for 10 minutes for the host to come
-back; one the host closed is gone at once.
+before passing `lob` on). A host that reloads the page or loses its connection for a moment sends `lob` with the same
+key and the same code and gets its game back.
+
+## Games live while anyone is in them; the host can change
+- The host leaving (`bye`) while others are still in the game hands it on at once: the server picks the first player
+  the host listed in its last `lob` (else the longest-connected socket) and sends everyone `{t:'mig', code, host, old}`,
+  then the old host's `bye` (as an ordinary leave). Bots never count: they live in the host's page.
+- A host whose socket closes without `bye` gets 6 s to come back (same key); then the same hand-over happens, and the
+  others hear `{t:'bye', from: <old host>, drop:1}`.
+- The new host runs the game from its own copy (every person from the snapshots, items moved (`D`), rocks taken, blood,
+  the time), gives an AI to bots and to anyone who is gone, makes a new key and sends `lob` with it (`pids` from the
+  last `lob` let it hand people their person back after a reload). The code stays the same; everyone sees
+  "<name> is now hosting".
+- The old host coming back with its old key is answered `{t:'no', why:'nothost'}` and comes back in as a player.
+- The game closes when nobody is left: at once after the last `bye`, or 2 minutes after the last socket vanished
+  (so a lone host can reload). The open-games list drops it as soon as it has no live host.
+
+## The site-wide cap and the line
+At most `GW_MAX_PLAYERS` real players (default 300, measured: see docs/SERVER_SETUP.md) are in games at once: sockets
+that are in at least one game, lobbies and nights alike. Playing alone with AI never uses the server and is not counted.
+- `host` or `join` from someone not yet in a game while the site is full (or while others are already waiting) is not
+  carried out: the server answers `{t:'line', pos, n, est, want}` (place in line, people waiting, estimated seconds,
+  and what they asked for: `{t:'host'}` or `{t:'join', code}`), and repeats it every 4 s and whenever the line moves.
+- When a place comes free, the first in line gets `{t:'turn', want}` and the place is kept for them for 20 s; the page
+  then sends its `host` or `join` again and is let in. Nobody behind them can take it.
+- `{t:'unline'}` leaves the line (Leave the line, Play alone instead, closing the page).
+- The estimate comes from how often places came free in the last 30 minutes (at first, from a 20-minute game length).
 
 ## Messages the server answers itself (`from: "server"`)
 | Client sends | Server replies |
 |---|---|
-| `{t:'host', key}` | `{t:'code', code}`: a new game, with a code no other game has. The sender is its host. |
-| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, ph, at}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `name` is `cfg.name`, may be empty) |
+| `{t:'host', key}` | `{t:'code', code}`: a new game, with a code no other game has. The sender is its host. (Or `line` when the site is full.) |
+| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, map, ph, at}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty) |
 | `{t:'join', code}` to a game with no live host | `{t:'no', code, why:'none'}` immediately |
-| `{t:'join', code}` to a game with 16 sockets, or as many people as its host allows (`cfg.cap`) | `{t:'no', code, why:'full'}` immediately |
-| `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, ph}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
+| `{t:'join', code}` to a game with 16 sockets, or as many people as its host allows (`cfg.cap`, at most 12) | `{t:'no', code, why:'full'}` immediately |
+| `{t:'join', code}` while the site is full | `{t:'line', ...}` (see above) |
+| `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, map, ph}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
+| `{t:'unline'}` | (leaves the line) |
 | `{t:'ping', c}` | `{t:'pong', c}` (measure round-trip time) |
 | `{t:'acct', op, tok?, ...}` | `{t:'acct', op, ok|err|out, tok?, code?, me?}`. Ops: new, login, me, save, newcode, others, logout |
-| (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games}` |
+| (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting}` |
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game, so the host can let an AI take over until they are back |
+| (the host left) | `{t:'mig', code, host, old}` to everyone in the game |
 
-There is no `why:'started'` any more: a game can be joined at any time.
+A game can be joined at any time: there is no `why:'started'`.
 
 ## Relayed between players (the server only routes them)
 | Message | From | What |
 |---|---|---|
-| `lob {key, ph, P, cfg}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s during a night and on the results. `ph` is `lobby`, `night` or `res`; `cfg.open` lists the game publicly; `cfg.cap` is how many people it takes. |
+| `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `cap`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
 | `join {name, pid, ap, role}` | joiner | Let me in. Sent again every 2.5 s while held. |
 | `ok` | host | You are in the lobby. |
-| `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step: into the night once it is under way, or into the lobby when the host goes back to it. |
+| `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step. |
 | `no {why}` | host | `full`. |
-| `go {setup}` | host | A night starts. `setup` holds `code`, `mid`, `seed`, `ents`, `opt`, `open`, ... |
-| `resume {setup, full, eid, late?}` | host | In a night: everything a newcomer needs (the setup, then `full`: time of night, every person, items moved, rocks and branches taken, blood) and which person is theirs. `late:1` for someone joining mid-night (their screen fades in). Also the answer to `back`. |
+| `go {setup}` | host | A night starts (Start, or Play again from the results: everyone still in the game goes straight in). `setup` holds `code`, `mid`, `seed`, `ents`, `opt`, `open`, ... |
+| `resume {setup, full, eid, late?}` | host | In a night: everything a newcomer needs and which person is theirs. `late:1` for someone joining mid-night (their screen fades in). Also the answer to `back`. |
 | `add {d, o}` | host | Someone joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". |
-| `s` | host | State snapshot, ~20/s. |
-| `in` | player | Input. |
-| `back {pid}` | player | I was in this night (after a reload or a lost connection); give me my person back. A `join` from someone this night already knows by `pid` does the same. |
-| `role`, `hello`, `bye {host?}` | | Lobby role choice; host is back; leaving (`host:1` closes the game). |
+| `s` | host | State snapshot, ~20/s (about 5 KB for 12 people). |
+| `in {eid, I}` | player | Input, ~33/s, sent `to` the host only (about 290 bytes). |
+| `back {pid}` | player | I was in this night (after a reload or a lost connection); give me my person back. |
+| `role`, `hello`, `bye {host?}` | | Lobby role choice; host is back; leaving. |
 
-The server drops `s`, `go`, `ok`, `resume`, `add`, `hold` and `hello` from anyone but the game's host.
+The server drops `s`, `go`, `ok`, `resume`, `add`, `hold` and `hello` from anyone but the game's live host.
+
+### After a night
+Everyone stays in the game. The host's results screen has **Play again** (the next night at once, same settings, same
+people: `go` reaches everyone, on the results or in the lobby) and **Change settings** (back to the lobby; everyone on
+the results follows when the host's `lob` says `ph:'lobby'`). Everyone else has **Back to the lobby**.
 
 ### Joining in the middle of a night
 The host puts the newcomer in as a hunter next to living people (the group furthest from the monster), or on a trail near

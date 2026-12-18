@@ -75,7 +75,7 @@ function logic(dt){
   if(G.host){for(const q in G.rin){const r=G.rin[q];G.inp[q]=r}if(me&&I)G.inp[me.id]=I;else if(me)G.inp[me.id]={...IDLE,yaw:me.look,pitch:me.pitch};for(let i=0;i<n;i++){simStep(dt/n,G.inp);for(const q in G.inp)for(const k of EDGE)G.inp[q][k]=0}
    for(const[i,v]of G.dirty)G.chg.set(i,v);G.saveT=(G.saveT||0)+dt;if(G.saveT>4&&!G.winner){G.saveT=0;store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()})}
    if(!solo()){netT+=dt;if(netT>.045){netT=0;Net.send('s',{gt:r2(G.t),E:G.ents.map(packEnt),D:[...G.dirty].map(([i,v])=>[i,v&&itWire(v)]),V:G.ev});G.ev=[];G.dirty.clear()}}else{G.ev=[];G.dirty.clear()}}
-  else{if(I){const a=G.acc=G.acc||{};for(const k in I)if(EDGE.includes(k)){if(I[k])a[k]=1}else a[k]=I[k];inT+=dt;if(inT>.03){inT=0;Net.send('in',{eid:me.id,I:a});G.acc={}}}
+  else{if(I){const a=G.acc=G.acc||{};for(const k in I)if(EDGE.includes(k)){if(I[k])a[k]=1}else a[k]=I[k];inT+=dt;if(inT>.03){inT=0;Net.send('in',{eid:me.id,I:a,to:LB.hostId||undefined})/* only the host needs it (94: LB.hostId) */;G.acc={}}}
    G.t+=dt;for(const e of G.ents){if(e.np){e.np=madd(e.np,e.vel,dt);e.pos=mix3(e.pos,e.np,1-exp(-14*dt));e.yaw=dampA(e.yaw,e.ny,14,dt);if(e.anim)e.anim.t+=dt;if(e.state=='dead')e.deadT=(e.deadT||0)+dt;e.st+=dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35?1:0,5,dt)}}for(const it of G.items)if(it.fly&&it.v)bodyStep(it,dt)}
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;showEnd()}}
  grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14))e.frozen=1}

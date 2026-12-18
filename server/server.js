@@ -208,9 +208,10 @@ setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.s
    At most SITE_MAX real players are in games at once (lobbies and nights; playing alone with AI never touches the
    server and does not count). Anyone who tries to create or join a game while it is full waits in a first-come
    line; when a place comes free the first in line gets it (reserved for RESERVE_MS) and their page retries what
-   it was doing. The number comes from scripts/load-test.mjs on the real box (docs/SERVER_SETUP.md); set it with
-   GW_MAX_PLAYERS. */
-const SITE_MAX = Math.max(1, Math.floor(+process.env.GW_MAX_PLAYERS || 150));
+   it was doing. 300 comes from scripts/load-test.mjs: one core relays about 780 players with Caddy in front, so
+   300 leaves at least 40% of the core free once the network card's own work is counted (docs/SERVER_SETUP.md).
+   Set it with GW_MAX_PLAYERS. */
+const SITE_MAX = Math.max(1, Math.floor(+process.env.GW_MAX_PLAYERS || 300));
 const RESERVE_MS = 20e3;
 const line = [];                             // [{ws, want:{t, code?}, at}]
 let frees = [];                              // when places came free, for the estimate

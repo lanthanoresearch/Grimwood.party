@@ -78,7 +78,7 @@ function netUI() {
 }
 
 /* ---------- join with a code ---------- */
-const WHY = {none: 'There is no game with that code. Check the letters, or ask for the code again.', started: 'That game is not letting anyone in right now. Try again in a moment.', full: 'That game is full.'};
+const WHY = {none: 'There is no game with that code. Check the letters, or ask for the code again.', started: 'That game is not letting anyone in right now. Try again in a moment.', full: 'That game is full.', slow: 'The game did not answer. Try again in a moment.'};
 const HOLD = {cut: 'The night is just starting. You will be in as soon as the sun is down.', res: 'They are finishing a night. You will be in for the next one.'};
 function joinMsg(t, kind = '', meta) {
   const j = $('jn'); j.textContent = ''; j.className = 'jn ' + kind;
@@ -89,7 +89,7 @@ function joinMsg(t, kind = '', meta) {
   }
   if (t) j.append(el('p', null, t));
 }
-const gameMeta = m => [(m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.len ? m.len + ' minutes' : ''].filter(Boolean).join(' · ');
+const gameMeta = m => [(MAP_TYPES[m.map] || [])[0], (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.len ? m.len + ' minutes' : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -114,14 +114,18 @@ function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
   Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
-  joinCode.t = setTimeout(() => { if (!LB.in && G.phase == 'menu' && !LB.host && LB.joining == c) { joinMsg(WHY.none, 'bad'); joinStop() } }, Net.kind == 'online' ? (LB.hold ? 9000 : 5000) : 2200);
+  /* online the server has already said the game is there (or answered 'none' at once): a busy host gets a while */
+  joinCode.t = setTimeout(() => { if (!LB.in && G.phase == 'menu' && !LB.host && LB.joining == c) { joinMsg(Net.kind == 'online' ? WHY.slow : WHY.none, 'bad'); joinStop() } }, Net.kind == 'online' ? 15000 : 2200);
 }
 $('bJoin').onclick = () => joinCode($('codeIn').value);
 
 /* ---------- open games ---------- */
 function listAsk() { if (Net.kind == 'online') { Net.send('list'); if (!LB.list) openList(null) } else openList(null) }
 function openList(rooms) {
-  const L = $('olist'), E = $('oEmpty'); L.textContent = '';
+  const L = $('olist'), E = $('oEmpty');
+  /* rows already on screen are refreshed in place (no fade-in again); focus stays on the same game */
+  const seen = new Set([...L.children].map(b => b.dataset.code)), fc = document.activeElement && L.contains(document.activeElement) ? document.activeElement.dataset.code : null;
+  L.textContent = '';
   if (Net.kind != 'online') { E.hidden = false; E.textContent = 'Open games need the game server, and it cannot be reached right now. You can still play alone with AI.'; return }
   if (!rooms) { E.hidden = false; E.textContent = 'Looking for open games...'; return }
   E.hidden = !!rooms.length;
@@ -129,11 +133,11 @@ function openList(rooms) {
   const now = Date.now();
   for (const r of rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
-    const b = el('button', 'og'); b.setAttribute('role', 'listitem');
+    const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
     const a = el('div', 'ogn'); a.append(el('b', null, cleanTitle(r.name) || cleanName(r.host) + "'s game"), el('span', null, (PHASE[r.ph] || PHASE.lobby) + ' · Made by ' + cleanName(r.host) + ' · ' + ago(now - (+r.at || now))));
     const m = el('div', 'ogm'); m.append(el('span', null, gameMeta(r)), el('i', null, r.ph == 'night' ? 'Join now' : 'Join'));
     b.append(a, m); b.onclick = () => joinCode(r.code);
-    L.append(b);
+    L.append(b); if (fc == r.code) b.focus({preventScroll: true});
   }
 }
 const PHASE = {lobby: 'In the lobby', night: 'In the woods', res: 'Between nights'};
@@ -304,7 +308,7 @@ Object.assign(Net.on, {
   },
   /* a host keeping us waiting: the sunset is on, or they are on the results */
   hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = m.why == 'cut' ? 'cut' : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 2500); clearTimeout(joinCode.t) },
-  ok() { LB.in = 1; LB.hold = null; clearTimeout(joinCode.r); if (LB.joining) joinMsg('You are in. Waiting for the host...', 'good') },
+  ok(m) { LB.hostId = m.from; LB.in = 1; LB.hold = null; clearTimeout(joinCode.r); if (LB.joining) joinMsg('You are in. Waiting for the host...', 'good') },
   dup() { if (LB.host && G.phase == 'menu' && Net.kind != 'online') { useCode(newCode()); lobbyUI() } },
   no(m) {
     /* we came back as the host, but someone else hosts this game now: back in as one of the players */
@@ -343,6 +347,7 @@ Object.assign(Net.on, {
   },
   lob(m) {
     if (LB.host) return;
+    LB.hostId = m.from;   // inputs go to the host only
     const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role)}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
@@ -365,6 +370,7 @@ Object.assign(Net.on, {
   /* the host left: the server made someone else host (maybe us). The code stays the same. */
   mig(m) {
     if (m.from != 'server' || !LB.code || m.code != LB.code) return;
+    LB.hostId = m.host;
     if (m.host == Net.id) { becomeHost(String(m.old || '')); return }
     LB.host = false; if (waiting) unwait();
     const p = LB.players.find(p => p.id == m.host);
