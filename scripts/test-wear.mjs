@@ -50,7 +50,15 @@ await g.E(`window.__wearCheck=(item)=>{
     const kk=key(Math.floor(o3[0]/C),Math.floor(o3[1]/C),Math.floor(o3[2]/C));let a=grid.get(kk);if(!a)grid.set(kk,a=[]);a.push(i)}
   const W=wearOf(B,A,item,1);if(!W||!W.cpu)return{err:'no item'};
   const P=W.cpu.P,S=W.cpu.S,n=P.length/3;let bad=0,worst=0,wi=-1;
-  for(let v=0;v<n;v++){const s=S[v];skinPt([P[v*3],P[v*3+1],P[v*3+2]],[s[0]/255,s[1]/255,s[2]/255,s[3]/255],[s[4],s[5],s[6],s[7]],o3,null,null,1);
+  const U=W.cpu.U||[],caps0=ponchoCaps(e,A),caps=caps0&&[Float32Array.from(caps0[0]),Float32Array.from(caps0[1])];for(let v=0;v<n;v++){const s=S[v],u=U[v];
+    /* a limp body's poncho settles onto the trunk (as the shader) */
+    const pv=[P[v*3],P[v*3+1],P[v*3+2]];if(rag&&u&&Math.abs(u[2])>2.5){pv[0]-=Math.sin(u[1])*u[0];pv[2]-=Math.cos(u[1])*u[0]}
+    skinPt(pv,[s[0]/255,s[1]/255,s[2]/255,s[3]/255],[s[4],s[5],s[6],s[7]],o3,null,null,1);
+    /* the poncho pushed out by the arms (as the shader) */
+    if(caps&&u&&Math.abs(u[2])>2.5)for(let q=0;q<6;q++){const A_=caps[0].subarray(q*4,q*4+4),B_=caps[1].subarray(q*4,q*4+3),ab=[B_[0]-A_[0],B_[1]-A_[1],B_[2]-A_[2]];
+      const t=Math.max(0,Math.min(1,((o3[0]-A_[0])*ab[0]+(o3[1]-A_[1])*ab[1]+(o3[2]-A_[2])*ab[2])/Math.max(1e-6,ab[0]**2+ab[1]**2+ab[2]**2)));
+      const d=[o3[0]-A_[0]-ab[0]*t,o3[1]-A_[1]-ab[1]*t,o3[2]-A_[2]-ab[2]*t],l=Math.hypot(...d),R=A_[3]+(u[2]>0?.013:.008)*k,sk=.03*k,h=Math.max(sk-Math.abs(l-R),0)/sk,nl=Math.max(l,R)+h*h*sk*.25;
+      if(nl>l+1e-5&&l>1e-5)for(let c=0;c<3;c++)o3[c]+=d[c]/l*(nl-l)}
     /* the four nearest body vertices within 8 cm */
     const cx=Math.floor(o3[0]/C),cy=Math.floor(o3[1]/C),cz=Math.floor(o3[2]/C),best=[];
     for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){const L=grid.get(key(cx+a,cy+b,cz+c));if(!L)continue;for(const i of L){const d=(SP[i*3]-o3[0])**2+(SP[i*3+1]-o3[1])**2+(SP[i*3+2]-o3[2])**2;if(d>.0064)continue;if(best.length<4||d<best[3][0]){best.push([d,i]);best.sort((x,y)=>x[0]-y[0]);if(best.length>4)best.pop()}}}

@@ -14,8 +14,8 @@ layout(location=7)in vec4 cW;layout(location=8)in uvec4 cI;
 layout(location=9)in vec4 cA;layout(location=10)in vec4 cB;layout(location=11)in vec4 cC;layout(location=12)in vec4 cD;layout(location=13)in vec3 cK;
 uniform mat4 uVP;uniform vec4 uQ[${BN * 2}];uniform float uK;
 uniform int uKind;
-uniform float uBlink,uBlinkU,uSh,uTime,uTorn,uRag;
-uniform vec4 uSway,uBreath,uShL,uLand;
+uniform float uBlink,uBlinkU,uSh,uTime,uTorn,uRag,uGround;
+uniform vec4 uSway,uBreath,uShL,uLand,uCapA[6],uCapB[6];
 out vec3 vP,vN,vR,vNr;out vec4 vQ,vM,vG,vX,vA,vC,vL,vU;out vec2 vE;
 vec3 qrot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){
@@ -30,6 +30,9 @@ void main(){
  if(uKind==0&&abs(cM.x*255.-3.)<.5){float zt=uLand.w+.06,yb=uLand.y-.05;p.y=yb+(p.y-yb)*.35-.018;p.z=zt+(p.z-zt)*.6-.02;p.x*=.85;}
  /* the upper teeth sit just behind the lip line, where they show as soon as the mouth opens */
  if(uKind==0&&abs(cM.x*255.-2.)<.5&&p.y>uLand.y-.031){float op=clamp(2.*acos(min(1.,abs(dot(uQ[34],uQ[8]))))/.38,0.,1.);p.y-=.003+.009*op;p.z+=.002+.009*op;}
+ /* a limp body's poncho lets go of the arms and settles onto the trunk (cU.x: how far it stood off it, cU.y: its
+    angle round the body; 16w-wear.js buildPoncho), both layers alike so the cloth never tears */
+ if(uKind==1&&uRag>.5&&abs(cU.z)>2.5)p.xz-=vec2(sin(cU.y),cos(cU.y))*cU.x;
  vec4 L=vec4(0);float hd=0.;vec4 qr=vec4(0),qd=vec4(0);
  uint b0=cI.x;if(uTorn>.5){if(cP.y<${HUMSPLIT.toFixed(3)}){if(b0==1u||b0==2u)b0=0u;}else if(b0==0u)b0=1u;}
  /* a limp body: worn things (no cloth simulation of their own) follow the torso, not the flailing limbs */
@@ -46,13 +49,19 @@ void main(){
  float ql=length(qr);qr/=ql;qd/=ql;
  vec3 P=uK*(qrot(qr,p)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
  vN=qrot(qr,n);
- /* a limp body's poncho falls onto it: cU.x is how far the cloth stood off the body (16w-wear.js buildPoncho) */
- if(uKind==1&&uRag>.5&&abs(cU.z)>2.5){P-=normalize(vN)*sign(cU.z)*cU.x*.85*uK;P.y-=cU.x*.3*uK;
-  /* the sides (which hung down the arms) would stand on edge beside a body lying on its front or back: they fall
-     over outward instead and lie on the ground round it, like cloth (the chest's frame gives the body's sides) */
-  vec4 cq=uQ[4],cd=uQ[5];vec3 cc=uK*(qrot(cq,vec3(0.,${HJ.che[1].toFixed(3)},${HJ.che[2].toFixed(3)}))+2.*(cq.w*cd.xyz-cd.w*cq.xyz+cross(cq.xyz,cd.xyz)));
-  vec3 lat=qrot(cq,vec3(sign(cP.x),0.,0.));float sd=smoothstep(.5,.85,abs(n.x))*smoothstep(.55,.25,abs(lat.y));
-  if(sd>0.){vec3 lh=normalize(vec3(lat.x,0.,lat.z)+1e-5);float gy=cc.y-.1*uK,l=abs(P.y-gy);P.y=mix(P.y,gy+.012*uK,sd);P+=lh*l*sd*.9;}}
+ /* a limp body's poncho lies on the ground under it rather than going into it (uGround: just under the body) */
+ /* the poncho is pushed out by the limbs under it (capsules round the upper arms, forearms and thighs, ponchoCaps in
+    16w-wear.js): a forearm brought forward lifts the cloth over it instead of coming through. A smooth max, so
+    the cloth bends round the arm without a crease; the lining stays just inside the outer face */
+ if(uKind==1&&abs(cU.z)>2.5)for(int k=0;k<6;k++){vec3 a=uCapA[k].xyz,ab=uCapB[k].xyz-a;float t=clamp(dot(P-a,ab)/max(dot(ab,ab),1e-6),0.,1.);
+  vec3 d=P-a-ab*t;float l=length(d),R=uCapA[k].w+(cU.z>0.?.013:.008)*uK,sk=.03*uK,h=max(sk-abs(l-R),0.)/sk,nl=max(l,R)+h*h*sk*.25;
+  if(nl>l+1e-5)P+=(l>1e-5?d/l:normalize(vN))*(nl-l);}
+ if(uKind==1&&uRag>.5&&abs(cU.z)>2.5){
+  /* below the hips the skirt is not stiff: it swings down from the hip line toward the ground however the
+     hips lie (a turn of the whole flap, the same for both layers, so it bends rather than tears) */
+  float h=max(0.,${HJ.pel[1].toFixed(3)}-cP.y);vec3 dw=qrot(uQ[0],vec3(0.,-1.,0.));
+  P+=(normalize(dw+vec3(0.,-1.3,0.))-dw)*h*uK*smoothstep(0.,.08,h);
+  P.y=max(P.y,uGround+(.006+.005*cU.z/3.)*uK);}
  if(uKind==3||cU.w>0.){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
   /* worn cloth never swings into the body: cU.z gives the side (+1 the outer face) */
   if(uKind==1&&abs(cU.z)>.5){vec3 no=vN*(cU.z<0.?-1.:1.);sw-=no*min(0.,dot(sw,no));}P+=sw;

@@ -196,7 +196,7 @@ function wearUpload(m) {
   }
   const w = {va, n: idx.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, uv: !!ub, free() { gl.deleteVertexArray(va); if (ub) gl.deleteBuffer(ub) }};
   /* tests (scripts/test-wear.mjs) read the item back on the CPU to check it never goes into the body */
-  if (window.__T) w.cpu = {P: Pf, S: m.S, M: m.M};
+  if (window.__T) w.cpu = {P: Pf, S: m.S, M: m.M, U: m.U};
   return w;
 }
 /* a thick sheet: front surface points (rows x cols), pushed back along -nrm by th for the back,
@@ -800,7 +800,7 @@ function buildPoncho(B) {
   /* (the arms with room round them: posed, the forearms come forward of where they hang at rest) */
   /* (the hands too: they hang inside the poncho, never through it) */
   const F = cylField(B, c, -PI, PI, NA_, yA, yB, NY_, () => true, 0, i => .035 * BODY.foreW[i] + .012 * BODY.armW[i] + .02 * BODY.handW[i]);
-  const FF = F.F, yc = yi => yA + (yi + .5) * dy_, F0 = new Float32Array(FF);
+  const FF = F.F, yc = yi => yA + (yi + .5) * dy_;
   /* (the profile starts at the collar, so the cloth runs down the slope of the shoulders, not level
      out from the chin) */
   for (let ai = 0; ai < NA_; ai++) {
@@ -849,15 +849,17 @@ function buildPoncho(B) {
     if (leg > .01) s = skinMix(s, wearSkin(B, p, i => BODY.legW[i] > .5 && BODY.footW[i] < .1, 4), leg);
     return s;
   };
-  /* how far the cloth stands off the body at (angle, height): a limp body lets it fall onto itself
-     (charVS: the cloth sinks back toward the body by this much, so it never stands up in stiff sheets) */
-  const raw = (a, y) => { const u = (a + PI) / TAU * NA_ - .5, v = clamp((y - yA) / dy_ - .5, 0, NY_ - 1.001), i = floor(u), j = floor(v), fu = u - i, fv = v - j, q = (ii, jj) => F0[jj * NA_ + ((ii % NA_) + NA_) % NA_]; return lerp(lerp(q(i, j), q(i + 1, j), fu), lerp(q(i, j + 1), q(i + 1, j + 1), fu), fv) };
+  /* How far the cloth stands off the trunk at (angle, height), arms left out: on a limp body (no cloth
+     simulation) the arms go where they fall, so the cloth lets go of them and settles onto the trunk and
+     hips instead (charVS moves it in by this much along the horizontal from the axis, cU.y = the angle,
+     the same for both layers, so the cloth never tears). A coarse field: it only has to be smooth. */
+  const FT = cylField(B, c, -PI, PI, 40, yA, yB, 32, i => BODY.armW[i] < .2 && BODY.handW[i] < .2);
   const G = [], Gi = [];
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
     const a = -PI + i / NU * TAU, t = j / (NV - 1), y = Y[i * NV + j], r = R[i * NV + j];
-    const p = cylPt(c, a, y, r), s = skinAt(p, a, y), off = clamp(r - raw(a, y) - .012, 0, .25);
-    G.push(m.v(p, 17, s, .65 + .35 * smooth(0, .15, t), [off, 0, 3, 0]));
-    Gi.push(m.v(cylPt(c, a, y, r - .005), 18, s, .5, [off, 0, -3, 0]));
+    const p = cylPt(c, a, y, r), s = skinAt(p, a, y), off = clamp(r - FT.r(a, y) - .016, 0, .3);
+    G.push(m.v(p, 17, s, .65 + .35 * smooth(0, .15, t), [off, a, 3, 0]));
+    Gi.push(m.v(cylPt(c, a, y, r - .005), 18, s, .5, [off, a, -3, 0]));
   }
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV - 1; j++) {
     const i1 = (i + 1) % NU, a = i * NV + j, b = i1 * NV + j, d = i * NV + j + 1, e = i1 * NV + j + 1;
@@ -880,6 +882,23 @@ function buildPoncho(B) {
   }
   for (let i = 0; i < NU; i++) for (let k = 0; k < NC; k++) { const i1 = (i + 1) % NU, k1 = (k + 1) % NC; m.quad(ring[i * NC + k], ring[i * NC + k1], ring[i1 * NC + k1], ring[i1 * NC + k]) }
   return wearUpload(m);
+}
+
+/* The arms and thighs under the poncho as six capsules in world space (upper arms, forearms to the knuckles), for
+   the shader's push-out: [starts + radius, ends]. Radii follow the build. Null when the rig has no joints yet. */
+const _capA = new Float32Array(24), _capB = new Float32Array(24);
+function ponchoCaps(e, A) {
+  const W = e.rig && e.rig.w; if (!W || !W.elL || !W.haL) return null;
+  const k = e.rig.k || 1, bw = clamp(A.bw || 0, -1, 1), mu = clamp(A.mu || 0, -1, 1), fem = isFem(A) ? 1 : 0;
+  const ru = (.056 + .012 * bw + .006 * mu - .006 * fem) * k, rf = (.043 + .009 * bw + .005 * mu - .006 * fem) * k;
+  const rt = (.072 + .016 * bw + .006 * mu + .006 * fem) * k;
+  [['shL', 'elL', ru], ['elL', 'haL', rf], ['shR', 'elR', ru], ['elR', 'haR', rf], ['hiL', 'knL', rt], ['hiR', 'knR', rt]].forEach(([a, b, r], i) => {
+    const pa = W[a], pb = W[b];
+    /* (the thigh's capsule starts below the hip joint, clear of the belly) */
+    const s = a[0] == 'h' ? mix3(pa, pb, .25) : pa;
+    _capA.set([s[0], s[1], s[2], r], i * 4); _capB.set([pb[0], pb[1], pb[2], 0], i * 4);
+  });
+  return [_capA, _capB];
 }
 
 /* ---------- the ghillie suit ---------- */
@@ -1042,6 +1061,10 @@ function warmPeople(ents) {
 function drawWear(e, A, B, P, main, d) {
   if (_wearFrame != frameNo) { _wearFrame = frameNo; WEAR.queue = 0 }
   if (main) wetTick(e);
+  if (ponchoOn(A)) { const c = ponchoCaps(e, A); if (c) setU(P, {uCapA: c[0], uCapB: c[1]}) }
+  /* a limp body's poncho rests on the ground under it (charVS): the ground is where the ragdoll's lowest part touches it */
+  const rg = e.rig && e.rig.rag;
+  if (rg && ponchoOn(A)) { let g = 1e9; for (const q in rg.p) g = min(g, rg.p[q][1] - (rg.rad[q] || .05)); setU(P, {uGround: g * (e.rig.k || 1)}) }
   /* a stand-in body (the real one is still being built): wait for the real one */
   if (B === BODY.base && shapeKey(A) + '|' + dressKey(A) != shapeKey(B.A) + '|' + dressKey(B.A)) return;
   for (const it of wearList(A)) {
