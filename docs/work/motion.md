@@ -44,3 +44,16 @@ hard."
   roots/rocks; sharp turns at full run; bumping into a teammate; stopping from a sprint) and judge the frame sequences: smooth,
   weighty, reactive, never snappy; plus numeric checks (no single-frame position/rotation jumps above a threshold for any bone
   or the root, outside of deliberate teleports such as respawn).
+
+## Status (motion stream)
+- Feet: foot IK with soft reach (no straight-leg pops), swing clearance over edges/logs on a spring, landing height eased,
+  reach-down over drops limited to leg length, catch-up steps instead of foot sliding, hips rise for a foot up on a ledge,
+  step-ups lift the body over a moment (liftOnto) instead of popping. Monster: knuckle hands catch up instead of jumping,
+  hands lift gradually to carry, gallop feet kept under the hip, knees never flip.
+- Balance: reaction springs (stagger, bump, step-off), flail and air blends eased in and out, monster staggers on hard
+  landings. Big drops (2 m) can still end in a real fall; 1 m and smaller are caught and recovered.
+- Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad down), lowers when looking down, forward-low when
+  running, first-person flame kept small and out of the middle of the view.
+- Checks: `node scripts/test-feel.mjs [role=m] [rec=1] [only=a,b] out=DIR` (numbers per scenario: root/bone jerk per frame,
+  foot slip, foot below ground, balance); `python3 scripts/feel-strip.py DIR every=6` (side-view film strips from rec=1);
+  `node scripts/test-settle.mjs` (deaths lie still within ~2.5 s); `node scripts/shots-torch.mjs` (torch glare shots).
