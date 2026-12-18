@@ -72,17 +72,19 @@ void main(){float u=vU.x,t=vU.y,wt=vU.z,k=vU.w,a=(u-.5)*wt;
  /* how aerated (white) it is: glassy at the lip, white within the first second */
  float aer=smoothstep(.05,.9,t)*(.7+.3*s1);
  /* how much of it is still water and not air: a sheet, then strands, then spray and mist */
- float brk=smoothstep(.6,5.,t),cov=mix(1.,.0,brk);float m=s1*.6+s2*.5;
+ float brk=smoothstep(.35,3.5,t),cov=mix(1.,.0,brk);float m=s1*.6+s2*.5;
  float al=smoothstep(cov-.35,cov+.15,m*(1.-brk*.35)+(1.-brk)*.5);
- /* ragged edges */al*=smoothstep(.0,.25,min(u,1.-u)*wt/(1.+t*.6)+ (s2-.5)*.4);
- float mist=smoothstep(2.,7.,t)*.22*(1.-k*.4);
+ /* ragged edges, more so as it spreads */float ew=.3+t*.35;al*=smoothstep(.0,ew,min(u,1.-u)*wt+(s2-.5)*ew*1.6+(s1-.5)*ew);
+ /* mist: soft at the sides and patchy, and thin where the curtain is seen edge-on, so it never shows the mesh's outline */
+ float mist=smoothstep(2.,7.,t)*.22*(1.-k*.4)*smoothstep(.0,2.+t*.6,min(u,1.-u)*wt)*(.45+.6*s2)*smoothstep(.05,.45,abs(dot(normalize(vec3(uFD.x,0.,uFD.y)),V)));
  /* light: white water scatters everything that reaches it; the glassy tongue mirrors the sky */
  vec3 A=vec3(.62,.66,.68);vec3 c=lit(vP,N,N,A,.9,1.,.75,.05);
  vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 sky=textureLod(uSky,R.xz/(1.+R.y)*.5+.5,3.).rgb;
  float F=.04+.96*pow(1.-max(dot(N,V),0.),5.);vec3 glass=sky*F+vec3(.05,.08,.07)*(uAmU*1.5);
- c=mix(glass,c,aer);
- float a_=clamp(al*(.35+.65*aer)+mist,0.,1.)*smoothstep(1.,.86,k);
- o=vec4(c*a_,a_);}`;
+ c=mix(glass,c*(.62+.5*s1*s2+.2*s2),aer);
+ /* the glassy tongue is clear water: it shows mostly as reflection, not as a grey film */
+ float a_=clamp(al*mix(.08+.7*F,1.,aer)+mist,0.,1.)*smoothstep(1.,.86,k);
+ o=vec4(mix(glass*al,c*a_,aer),a_);}`;
 
 function fallsPass(VP, LU, cam, fr) {
   if (!FALLS) return;
