@@ -37,13 +37,15 @@ const want = k => (!ONLY.length || ONLY.includes(k)) && (k[0] == 'r' && k.length
 await E(`if(typeof closeHow=='function'&&!$('how').hidden)closeHow(0);paused=false;0`);
 await E(`window.__NOPOST=1;G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);if(e.ai)e.ai.gone=1e9}});
  window.__I={mx:0,mz:0,run:0,stance:0};readInput=e=>({...IDLE,...window.__I,yaw:e.look,pitch:0});0`);
+/* (place() puts the body back on its feet with nothing left over from the scenario before: a body that died or lay down
+   in one keeps its lying and getting-up state otherwise, which put a held torch's hand under water in the next) */
 /* a flat, open stretch of ground for the fake river */
 /* (a second, looser pass when this match's map has no such open stretch: thinner tree margin, a little more slope) */
 const site = JSON.parse(await E(`(()=>{let b=null;for(const[tm,sl]of[[.8,5],[.2,8]])for(let r=30;r<700&&!b;r+=10)for(let a=0;a<16&&!b;a++){const cx=cos(a/16*TAU)*r,cz=sin(a/16*TAU)*r;let lo=1e9,hi=-1e9,bad=0;for(let i=-6;i<=6;i+=1.5)for(let j=-16;j<=16;j+=1.5){const x=cx+i,z=cz+j,h=surf(x,z,999);lo=min(lo,h);hi=max(hi,h);if(waterAt(x,z)!=null||structAt(x,z))bad=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+tm)bad=1});}if(!bad&&hi-lo<sl)b=[cx,cz,lo]}return JSON.stringify(b)})()`));
 console.log('site', site);
 /* river(depth, speed, turb): flows along +x through the site, 16 m wide (z within +-8); the surface follows the ground so the depth is even */
 const river = (d, spd, turb = 0, W = 8) => E(`(()=>{const[cx,cz]=${JSON.stringify(site)};WB.fake=(x,z)=>{if(abs(z-cz)>${W}||abs(x-cx)>40)return null;const b=terrainH(x,z);return{L:b+${d},b,d:${d},vx:${spd},vz:0,spd:${spd},turb:${turb},kind:'river'}};return 0})()`);
-const place = (dx, dz, yaw = 0) => E(`(()=>{const e=G.me,[cx,cz]=${JSON.stringify(site)};e.pos=[cx+${dx},0,cz+${dz}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
+const place = (dx, dz, yaw = 0) => E(`(()=>{const e=G.me,[cx,cz]=${JSON.stringify(site)};e.pos=[cx+${dx},0,cz+${dz}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wdu','wbob','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast','lie','gp','go','gy','gf','gtr','gmk','gwait','gtry','gmash','getup','daze','stag','fallK','anim','how','deadAt'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
 const run = (sec, I = {}) => E(`window.__I=Object.assign({mx:0,mz:0,run:0,stance:0},${JSON.stringify(I)});for(let i=0;i<${Math.round(sec * 30)};i++){T0+=1/30;logic(1/30)}0`);
 const me = k => E(`JSON.stringify(${k})`).then(JSON.parse);
 
@@ -104,6 +106,7 @@ if (want('g')) {  /* torches go out in the water: thrown in, and held by someone
   const x0 = await me('__it.p[0]'); await run(3); const x1 = await me('__it.p[0]');
   await river(2.3, 0); await place(0, 0); await run(2, {mz: .3}); await E(`(()=>{const e=G.me;e.lt={id:G.nid++,k:'torch',fuel:300,lit:1};e.tool=null;refreshHold(e);return 0})()`);
   await run(3, {mz: .3}); const held = await me('G.me.lt&&G.me.lt.lit');
+  if (process.env.DBG) console.log('  g held', await E(`JSON.stringify({st:G.me.state,wsw:G.me.wsw,under:G.me.under,wdu:G.me.wdu,wdk:G.me.wdk,wbob:G.me.wbob,hold:G.me.hold,haL:G.me.rig.w.haL,haR:G.me.rig.w.haR,L:WB.fake(G.me.pos[0],G.me.pos[2]).L,rag:!!G.me.rig.rag,gore:G.me.gore,how:G.me.how,tired:G.me.tired,drown:G.me.drown})`));
   await E('G.me.wdk=3'); await run(2.5, {mz: .3}); const dunk = await me('G.me.lt&&G.me.lt.lit');
   check('g torch: thrown in goes out and floats off; held up while swimming, out when dunked', it[0] == 0 && it[1] == 1 && x1 > x0 + .3 && held == 1 && !dunk,
     `item lit ${it[0]} afloat ${it[1]} (y-L ${it[2].toFixed(3)}), drifted ${(x1 - x0).toFixed(2)} m; held while swimming lit ${held}, after dunk ${dunk}`);
@@ -128,7 +131,7 @@ if (REAL != '0') {
     for(const R of RIVERS)for(let i=8;i<R.n-30;i++){if(rimDist(R.X[i],R.Z[i])>-40)continue;const nx=-R.TZ[i],nz=R.TX[i];
      for(let u=-R.WR[i]+1;u<=R.WL[i]-1;u+=.5){const x=R.X[i]+nx*u,z=R.Z[i]+nz*u;if(!ok(x,z)||!ok(x+R.TX[i]*2,z+R.TZ[i]*2)||!ok(x-R.TX[i]*2,z-R.TZ[i]*2)||!ok(x+nx,z+nz)||!ok(x-nx,z-nz))continue;
       const w=waterInfo(x,z);return JSON.stringify({x,z,i,ri:RIVERS.indexOf(R),u,d:+w.d.toFixed(2),spd:+w.spd.toFixed(2),vx:w.vx,vz:w.vz,turb:+w.turb.toFixed(2),t:(R.reaches.find(r=>r.s0<=i*RSTEP&&r.s1>i*RSTEP)||{}).t})}}return 'null'})()`).then(JSON.parse);
-  const placeAt = (x, z, yaw = 0) => E(`(()=>{const e=G.me;e.pos=[${x},0,${z}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
+  const placeAt = (x, z, yaw = 0) => E(`(()=>{const e=G.me;e.pos=[${x},0,${z}];e.pos[1]=surf(e.pos[0],e.pos[2],99);e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=${yaw};e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.dz=0;e.en=enMax(e);e.tired=false;e.life=maxLife(e);e.brth=null;for(const k of['wcar','wdk','wdu','wbob','wclb','drown','dT','uT','pant','wpl','frozen','deadT','wfast','lie','gp','go','gy','gf','gtr','gmk','gwait','gtry','gmash','getup','daze','stag','fallK','anim','how','deadAt'])delete e[k];e.under=0;e.rig=new Rig(false);e.hurtT=-99;IN.yaw=${yaw};return 0})()`);
   if (want('ra')) {
     const s = await spot('w=>w.d>.55&&w.d<1.1&&w.spd<.35');
     if (!s) check('ra real slow shallow water', false, 'no such water on this map');

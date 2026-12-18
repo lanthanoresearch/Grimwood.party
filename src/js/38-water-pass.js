@@ -160,20 +160,23 @@ function waterPass(S, R, LU, VP, cam, fr) {
   const IVP = M4.inv(VP), M = WW.M, ds = WW.ds;
   const U = { uSky: T(WW.sky, 9), uSC: T(copy ? WW.cc : WW.sky, 10), uSD: T(copy ? WW.cd : WW.sky, 11), uSim: T(WW.sA, 12), uWN: T(WW.wn, 13), uWF: T(WW.wfm, 14),
     uE1: T(WW.t1, 5), uE2: T(WW.t2, 6), uNo: T(TNoise, 2), uWFp: [WW.wfmW, 1 / WW.wfmW, 0, 0], uSP: [WW.K0 * ds, WW.L0 * ds, M * ds, ds], uWind: WW.wind, uWQ: q.wq,
-    uIVP: IVP, uRes: [R.w, R.h], uNF: [CAMN, CAMF], uHasC: copy ? 1 : 0, uSSR: q.ssr, uCau: q.cau, uEN: WW.N, uEdx: WW.dx,
+    uIVP: IVP, uRes: [R.w, R.h], uNF: [CAMN, CAMF], uHasC: copy ? 1 : 0, uSSR: q.ssr, uSSRn: q.ssr > .75 ? 32 : 24, uCau: q.cau, uEN: WW.N, uEdx: WW.dx,
     uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0, uDbg: WW.dbg || 0 };
   if (under) {
     gl.disable(gl.DEPTH_TEST);
     fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
   } else {
     /* the rocks nearest the camera shape the flow around them */
-    const rk = WW.rocks || [], near = [];
-    for (const r of rk) { const d = hypot(r[0] - cam[0], r[1] - cam[2]); if (d < 70) near.push([d, r]) }
-    near.sort((a, b) => a[0] - b[0]);
-    const RK = new Float32Array(96); near.slice(0, 24).forEach(([, r], i) => RK.set(r, i * 4));
+    /* (phones shade only the 8 nearest: the loop runs for every water pixel; arrays kept between frames) */
+    const rk = WW.rocks || [], near = WW.rkn || (WW.rkn = []), RK = WW.rkb || (WW.rkb = new Float32Array(96)), nmax = Q === QUAL.low ? 8 : 24;
+    near.length = 0;
+    for (let i = 0; i < rk.length; i++) { const r = rk[i], d = hypot(r[0] - cam[0], r[1] - cam[2]); if (d < 70) near.push(floor(d * 16) * 65536 + i) }
+    near.sort((a, b) => a - b);
+    const nk = min(nmax, near.length);
+    for (let i = 0; i < nk; i++) RK.set(rk[near[i] % 65536], i * 4);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     if (!copy) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false) }
-    const draw = (P, near_) => { gl.useProgram(P.p); setU(P, LU); setU(P, U); setU(P, { uRk: RK, uWRk: min(24, near.length), uNear: near_, uSD: T(copy ? WW.cd : WW.sky, 11), uSunD: LU.uSunD, uVP: VP }) };
+    const draw = (P, near_) => { gl.useProgram(P.p); setU(P, LU); setU(P, U); setU(P, { uRk: RK, uWRk: nk, uNear: near_, uSD: T(copy ? WW.cd : WW.sky, 11), uSunD: LU.uSunD, uVP: VP }) };
     /* (WW.dbg, for test scripts: 1 = far mesh only, 2 = near grid only) */
     if (vis.length && WW.dbg != 2) {
       draw(PR.wf, 0); gl.bindVertexArray(WATER.va);

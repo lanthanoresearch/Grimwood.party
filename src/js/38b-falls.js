@@ -80,14 +80,17 @@ void main(){float u=vU.x,t=vU.y,wt=vU.z,k=vU.w;
  vec3 N=normalize(vec3(uFD.x,.12,uFD.y)+vec3(-uFD.y,0.,uFD.x)*(s2-s3)*.9);if(dot(N,V)<0.)N=-N;
  /* glassy at the lip, white within the first second */
  float aer=smoothstep(.04,.8,t);
- /* the sheet tears into strands as it falls: the threshold rises with time, and faster at the edges, whose position
-    itself wanders (strands peel off the sides), so the outline is never a straight line */
+ /* the sheet tears into strands as it falls: it stays whole over the upper part of the drop (a real curtain does not
+    open holes just below its lip), then the threshold rises, faster at the edges, whose position itself wanders
+    (strands peel off the sides), so the outline is never a straight line */
  float ed=min(u,1.-u)*wt,ew=.6+t*.9,edj=(vn(y*1.1,floor(u*1.99)*13.+7.)-.5)*ew*1.4+(s2-.5)*ew;
  float side=1.-smoothstep(0.,ew,ed+edj);
- float thr=mix(-.2,.62,smoothstep(.25,3.2,t))+side*.75;
- float al=smoothstep(thr-.08,thr+.16,m);
+ float thr=mix(-.3,.6,smoothstep(.3,.95,k)*smoothstep(.4,2.2,t))+side*.75;
+ float al=smoothstep(thr-.1,thr+.18,m);
+ /* between the strands there is still spray: a thin veil, never a clean hole onto the dark rock */
+ al=max(al,(1.-side)*aer*.3*smoothstep(1.,.5,k)*(.6+.4*s1));
  /* mist and spray: a soft veil low down that hides where the strands thin out, thin where the curtain is seen edge-on */
- float mist=smoothstep(1.2,5.,t)*(.12+.2*k)*(.5+.7*s1)*smoothstep(-.5,1.5+t*.5,ed+edj*.5)*smoothstep(.05,.45,abs(dot(normalize(vec3(uFD.x,0.,uFD.y)),V)));
+ float mist=smoothstep(1.2,5.,t)*(.16+.34*k)*(.5+.7*s1)*smoothstep(-.5,1.5+t*.5,ed+edj*.5)*smoothstep(.05,.45,abs(dot(normalize(vec3(uFD.x,0.,uFD.y)),V)));
  /* light: white water scatters everything that reaches it, thicker strands more; the glassy tongue mirrors the sky */
  float thick=smoothstep(thr,thr+.45,m);
  vec3 A=vec3(.5,.54,.56)*(.55+.55*thick);vec3 c=lit(vP,N,N,A,.9,1.,.75,.05);
@@ -110,7 +113,7 @@ void main(){float i=float(gl_InstanceID),P=6.+4.*hm(i),ph=fract(uTime/P+hm(i+.5)
  vU=aP;vA=sin(3.1416*ph)*smoothstep(0.,.15,ph);vW=C;gl_Position=uVP*vec4(C+(r*aP.x+u*aP.y)*sz,1.);}`;
 const WMISTF = `in vec2 vU;in float vA;in vec3 vW;out vec4 o;uniform sampler2D uWN;uniform vec3 uAmU,uSunC,uSunD;uniform float uTime;
 void main(){float r=length(vU);if(r>1.)discard;float n=texture(uWN,vU*.35+vW.xz*.02+vec2(0.,uTime*.02)).b;
- float a=smoothstep(1.,.2,r)*(.55+.9*(n-.5))*vA*.2;vec3 L=uAmU*1.6+uSunC*max(uSunD.y,0.)*.35;o=vec4(L*vec3(.8,.84,.86)*a,a);}`;
+ float a=smoothstep(1.,.2,r)*(.55+.9*(n-.5))*vA*.42;vec3 L=uAmU*1.6+uSunC*max(uSunD.y,0.)*.35;o=vec4(L*vec3(.8,.84,.86)*a,a);}`;
 function fallsPass(VP, LU, cam, fr) {
   if (!FALLS) return;
   const vis = FALLS.parts.filter(p => hypot(p.x - cam[0], p.z - cam[2]) < Q.R + 600 + p.r && inFr(fr, p.x, p.y, p.z, p.r));
