@@ -38,3 +38,14 @@ Report the exact API and any render hooks.
   real slopes you can scramble up or a clear drop, never a glitch. Write scripts/test-banks.mjs that walks AI/test bodies along
   and across every bank (thousands of samples), checks ground-height continuity (max slope, gradient spikes), that the
   sim's ground/collision agrees with the rendered terrain, and that nobody enters a fall/down state from walking; fix all hits.
+
+## Status (stream/water-world)
+- Banks: deep river valleys get steeper walls and every bank (pond, creek, river) climbs to meet high land at the outer edge
+  of its reach (wallUp in 21-layout), so there is no step where the carving fades out. scripts/test-banks.mjs passes on
+  18 seed/land combinations (shape, mesh agreement, water held in) and its walkers cross every bank with 0 falls, 0 stumbles.
+- Waterfalls (38b-falls.js): where a river reaches the rim it pours over as a curtain on the real ballistic path, glassy at the
+  lip, aerated white within a second, then ragged strands, spray and mist; heard as rapids (fallsSources).
+- Water colour is darker, tannin-stained forest water; foam brighter in rapids; medium quality now has coarse screen-space
+  reflections (12 steps), low has none.
+- scripts/test-water.mjs: all 8 scenarios pass when run one per browser (`only=a` ... `only=h`); the full run in one
+  browser can be killed for memory on a crowded machine.
