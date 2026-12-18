@@ -22,14 +22,14 @@
 #plist.many .af,#plist.lots .af{padding:0;width:28px;justify-content:center}#plist.many .af span,#plist.lots .af span{display:none}
 #plist.many .frtag,#plist.lots .frtag{display:none}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.phead h3{margin:0!important}
-.phead .inv{min-height:34px;padding:0 12px;font-size:var(--fs-s);gap:7px}.phead .inv svg{width:18px;height:18px}
+.phead h3{min-width:0}.phead .inv{flex:none;min-height:34px;padding:0 12px;font-size:var(--fs-s);gap:7px}.phead .inv svg{width:18px;height:18px}
 
 /* ---------- the Friends panel ---------- */
 #fr{z-index:5}
 .frc{width:min(1000px,100%);height:min(660px,100%);grid-template-rows:auto minmax(0,1fr);gap:var(--s4);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line);border-radius:12px;padding:var(--s4) var(--s5) var(--s5);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .frc .vh{gap:var(--s4);border-bottom:1px solid var(--line2);padding-bottom:var(--s3)}
 .frme{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
-.frme span{font-size:var(--fs-xs);color:var(--dim);line-height:1.15;max-width:5.5em}
+.frme span{font-size:var(--fs-xs);color:var(--dim);line-height:1.15;white-space:nowrap}
 .frme b{font:400 var(--fs-xl)/1 var(--serif);letter-spacing:.12em;color:#fff;user-select:text;-webkit-user-select:text}
 .frme .sm{min-height:var(--hit-s);padding:0 12px;font-size:var(--fs-s)}.frme .sm svg{width:17px;height:17px}
 .frcols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);gap:var(--s5);min-height:0}
@@ -60,7 +60,8 @@
 .frside .frr{grid-template-columns:10px minmax(0,1fr) auto;min-height:var(--hit)}
 
 /* ---------- cards: a request, an invite, a friend starting to play ---------- */
-#nc{position:fixed;top:calc(12px + var(--st));left:50%;transform:translateX(-50%);width:min(450px,calc(100vw - 24px));display:grid;gap:8px;z-index:19;pointer-events:none}
+/* top right, clear of the settings gear (top centre on an upright phone) */
+#nc{position:fixed;top:calc(12px + var(--st));right:calc(72px + var(--sr));width:min(430px,calc(100vw - 96px));display:grid;gap:8px;z-index:19;pointer-events:none}
 .ncard{pointer-events:auto;display:grid;grid-template-columns:34px minmax(0,1fr) 30px;grid-template-areas:"i t x" "i a a";column-gap:12px;align-items:center;padding:12px 10px 12px 14px;border-radius:10px;background:linear-gradient(180deg,rgba(26,26,21,.98),rgba(14,15,12,.98));border:1px solid var(--line);border-left:3px solid var(--em);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:ncIn .28s var(--ease) both}
 .ncard.out{animation:ncOut .2s ease both}
 @keyframes ncIn{from{opacity:0;transform:translateY(-14px)}}@keyframes ncOut{to{opacity:0;transform:translateY(-10px)}}
@@ -109,15 +110,19 @@
  .frr{min-height:44px;padding:3px 2px 3px 4px;gap:10px}.frt b{font-size:var(--fs-s)}.frt span{font-size:12px}
  .fra .sm{min-height:32px;padding:0 11px}.ic1{width:32px;height:32px}
  .frh{margin:10px 0 2px}
- #nc{top:calc(6px + var(--st));width:min(420px,calc(100vw - 24px))}
+ #nc{top:calc(6px + var(--st));right:calc(66px + var(--sr));width:min(400px,calc(100vw - 90px))}
  .ncard{padding:8px 8px 8px 12px;grid-template-columns:30px minmax(0,1fr) 28px}.nci{width:30px;height:30px}.nca{margin-top:5px}
- .phead .inv{min-height:30px;padding:0 10px;font-size:13px}.phead{margin-bottom:2px}
+ .phead .inv{min-height:30px;padding:0 10px;font-size:13px}.phead .ix{display:none}.phead{margin-bottom:2px}
  .acard{padding:10px 12px 10px 14px}
  .lnk{grid-template-columns:150px minmax(0,1fr);gap:var(--s4)}
  .mnav .frb small{display:none}
+ /* the results: one row that scrolls sideways, Add friend as a round icon */
+ .rfr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:4px;gap:6px}.rfr::-webkit-scrollbar{display:none}
+ .rfc{flex:none;padding:2px 3px 2px 10px;gap:6px}.rfc .af{min-height:26px;width:26px;padding:0;justify-content:center}.rfc .af span{display:none}.rfc .af svg{width:15px;height:15px}
 }
 /* ---------- phones held upright ---------- */
 @media (max-width:600px) and (max-aspect-ratio:4/5){
+ #nc{right:auto;left:50%;transform:translateX(-50%);top:calc(64px + var(--st));width:calc(100vw - 24px)}
  .frc{height:100%;padding:10px 14px 12px;border-radius:10px}
  .frc .vh{flex-wrap:wrap;row-gap:8px}.frme{order:3;flex:1 1 100%;justify-content:space-between}
  .frcols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:var(--s3)}

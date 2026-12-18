@@ -99,6 +99,13 @@ try {
   ok(si2 && si2.err, 'a sign-in code works once');
   phone.send('acct', {op: 'forget', tok: fresh.tok});   // the device's own fresh account is no longer wanted
   ok(!!(await phone.wait('acct', m => m.op == 'forget' && m.ok)), 'the device can discard its own fresh account');
+  phone.send('acct', {op: 'me', tok: si.tok});
+  const me2 = await phone.wait('acct', m => m.op == 'me');
+  ok(me2 && me2.ok && me2.me.id == a.me.id, 'and stays signed in as Ada');
+  phone.send('acct', {op: 'hello', tok: fresh.tok});
+  const gone = await phone.wait('acct', m => m.op == 'hello');
+  ok(gone && gone.fresh && gone.me.id != phone.me.id, 'the discarded account is gone for good');
+  phone.send('acct', {op: 'hello', tok: si.tok}); await phone.wait('acct', m => m.op == 'hello');
   const rc = await device('r1', 'X');
   rc.send('acct', {op: 'login', rc: a.rc.toLowerCase()});
   const lr = await rc.wait('acct', m => m.op == 'login');

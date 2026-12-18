@@ -292,6 +292,7 @@ function frUp(f) {
 /* an invite into a friend's game */
 function frInvIn(inv) {
   const f = frById(inv.id) || {name: inv.name};
+  ncDrop('pl' + inv.id);   // "is playing" from the same friend says less than the invite
   FR.inv = [...FR.inv.filter(x => x.id != inv.id), {...inv, at: Date.now()}];
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
@@ -319,7 +320,7 @@ Net.on.fr = m => {
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
   if (op == 'add') {
-    if (m.err) { for (const k in FR.pend) delete FR.pend[k]; frMsg(m.err, 'bad'); if (!$('fr').hidden) {} else toast(m.err, 4) }
+    if (m.err) { for (const k in FR.pend) delete FR.pend[k]; frMsg(m.err, 'bad'); if ($('fr').hidden) toast(m.err, 4) }
     else { const t = 'Friend request sent to ' + (cleanName(m.name) || 'them') + '.'; frMsg(t, 'good'); if ($('fr').hidden) toast(t) }
     frChanged(); return;
   }
@@ -356,6 +357,7 @@ function ncDrop(id) { const i = NC.list.findIndex(n => n.id == id); if (i < 0) r
 /* ---------- the Friends panel ---------- */
 function frOpen() {
   audioInit && audioInit();
+  if ($('fr').hidden) { FR.msg = ''; FR.msgK = '' }
   $('fr').hidden = false; frDraw(); freePtr && freePtr();
   if (Net.kind == 'online' && ACCT.ready) Net.send('fr', {op: 'list'});
   if (DEV != 'touch') setTimeout(() => { const b = $('fr').querySelector('.frl button,#frCode'); b && b.focus({preventScroll: true}) }, 30);
@@ -583,7 +585,14 @@ function frLinkLook(m) {
   if (m.err) { toast(m.err, 4); return }
   const rel = frRel(m.fc), nm = cleanName(m.name) || 'this player';
   if (rel == 'friend') { toast(nm + ' is already your friend.'); return }
-  dlgOpen({title: 'Add ' + nm + ' as a friend?', text: 'Friend code ' + fmtFc(m.fc) + '. You will see when you are both online and can invite each other.', buttons: [['Not now', 'txt'], [rel == 'asked' ? 'Accept' : 'Send request', 'big', () => frAddFc(m.fc, m.name)]], cls: 'ask', focus: 1});
+  /* someone new without a name yet: ask for one here, so the request says who it is from */
+  let body = null, i = null;
+  if (!ME.name) { body = el('div', 'shbox'); i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); body.append(i) }
+  dlgOpen({title: 'Add ' + nm + ' as a friend?', text: 'Friend code ' + fmtFc(m.fc) + '. You will see when you are both online and can invite each other.' + (i ? ' First, what should ' + nm + ' call you?' : ''), body,
+    buttons: [['Not now', 'txt'], [rel == 'asked' ? 'Accept' : 'Send request', 'big', () => {
+      if (i) { const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type your name first'; return false } ME.name = n; saveAll(); acct('save', {name: n, ap: ME.ap, set: S, at: ME.at}); if (typeof menuSync == 'function') menuSync() }
+      frAddFc(m.fc, m.name);
+    }]], cls: 'ask', focus: i || 1});
 }
 setInterval(linkRun, 700);
 /* a notification tapped while the game is open: the service worker passes its link on */

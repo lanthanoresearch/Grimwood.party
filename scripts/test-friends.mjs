@@ -1,0 +1,261 @@
+// Friends test: starts server/server.js on a random port and plays with several browsers, in parts:
+//   1. Accounts and friends: every page gets an account by itself (no sign-up); a request by friend code arrives as a
+//      card and is accepted in one tap; a ?friend= link asks first; presence (online, in a lobby) with Join; an invite
+//      from the Friends panel arrives as a card and Join takes the friend into the lobby; Add friend on someone in
+//      the lobby list.
+//   2. Parties: three people in a game; after a night everyone is on the results with the host; Play again takes
+//      everyone into the next night; Change settings takes everyone back to the lobby; a member leaving on their own;
+//      the host leaving to the main menu ends the party for the host (the others keep the game, someone else hosts).
+//   3. Another device: Use this account on another device shows a code, a QR code (decoded here when jsQR is
+//      installed: QR_DECODER=/path/to/node_modules/jsqr/dist/jsQR.js) and a link; a fresh page signs in with the code
+//      and gets the same account and friends; the Account and Notifications settings.
+//   4. The service worker: a push message becomes a notification with the right words (a rude name filtered), and
+//      tapping an invite brings the open game forward into joining.
+// Each part runs in a browser of its own. Usage: node scripts/test-friends.mjs [outDir] [parts=1,2,3,4]
+// Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
+import {createRequire} from 'node:module';
+import {mkdirSync, mkdtempSync, existsSync, readFileSync} from 'node:fs';
+import {resolve, join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawn} from 'node:child_process';
+const require = createRequire(import.meta.url);
+const {chromium} = require('playwright');
+const out = resolve(process.argv[2] || '.shots-friends'); mkdirSync(out, {recursive: true});
+const PARTS = (process.argv[3] || '1,2,3,4').split(',').map(Number);
+const root = resolve(new URL('..', import.meta.url).pathname);
+const port = 20000 + Math.floor(Math.random() * 20000);
+const url = `http://127.0.0.1:${port}/`;
+const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
+let fails = 0;
+const ok = (c, what) => { if (c) log('ok  ', what); else { fails++; log('FAIL', what) } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-fr-'))}, stdio: ['ignore', 'pipe', 'pipe']});
+let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
+let b = null;
+const stop = async code => { try { if (b) await b.close() } catch (e) {} srv.kill(); process.exit(code) };
+for (let i = 0; i < 100 && !srvLog.includes('server on'); i++) await sleep(100);
+if (!srvLog.includes('server on')) { console.error('server did not start:\n' + srvLog); process.exit(1) }
+log('server on', port);
+
+/* part 4 needs notifications, which only the full browser's headless mode shows (channel 'chromium') */
+const launch = full => chromium.launch({...(full ? {channel: 'chromium'} : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
+const errs = [];
+const DESK = {viewport: {width: 1280, height: 720}};
+const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
+const UPRIGHT = {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
+async function player(name, ctxOpt = DESK, path = '', extra = {}) {
+  const ctx = await b.newContext(ctxOpt);
+  if (extra.perm) await ctx.grantPermissions(['notifications'], {origin: url.slice(0, -1)});
+  const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
+  p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
+  await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"med"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
+  await p.goto(url + path);
+  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await p.evaluate(() => window.__ready);
+  const E = s => p.evaluate(s => window.__E(s), s);
+  if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+  await E(`S.tut=1`);
+  /* drive the game logic by hand (no frame loop under __T) */
+  await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
+  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
+  return {p, E, until, name};
+}
+const shot = async (P, n) => { await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
+const close = async (...Ps) => { for (const P of Ps) try { await P.p.context().close() } catch (e) {} };
+const card = (P, id) => P.E(`!!NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}))`);
+const clickCard = (P, id, label) => P.E(`(()=>{const n=NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}));if(!n)return 0;const b=[...n.el.querySelectorAll('.nca button')].find(b=>b.textContent==${JSON.stringify(label)});b&&b.click();return !!b})()`);
+const endNight = async (A, Ps) => {
+  await A.E(`endGame('dawn');G.endAt=performance.now()-6000`);
+  for (const P of Ps) await P.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
+  for (const P of Ps) await P.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('dawn'),false)}`);
+  for (const P of Ps) await P.until(`G.phase=='res'&&!$('end').hidden`, 'results on screen');
+};
+
+/* 1. accounts, requests, presence, invites, Add friend in the lobby */
+async function part1() {
+  log('--- part 1: accounts and friends');
+  const A = await player('Ada'), B = await player('Bram', PHONE);
+  const fa = await A.E('ME.fc'), fb = await B.E('ME.fc');
+  ok(fa != fb && await A.E('!!ME.tok&&!!ME.rc') && await A.E(`store.get('fc','')`) == fa, 'every page has an account of its own, made by itself: ' + fa + ', ' + fb);
+  /* Ada adds Bram by code, from the Friends panel */
+  await A.E(`$('bFr').click()`); await A.until(`!$('fr').hidden`, 'Friends panel opens');
+  await A.p.fill('#frCode', fb.toLowerCase()); await A.p.click('#bFrAdd');
+  await A.until(`/sent to Bram/.test($('frMsg').textContent)`, 'request sent');
+  await B.until(`NC.list.some(n=>n.id.startsWith('req'))`, 'Bram gets a card');
+  await shot(B, '01-request-card-phone');
+  ok(await B.E(`$('frBadge').textContent=='1'&&!$('frBadge').hidden`), 'the menu\'s Friends button shows 1 waiting');
+  ok(await clickCard(B, 'req', 'Accept'), 'Bram accepts on the card');
+  await A.until(`FR.fr.some(f=>f.name=='Bram'&&f.st=='on')`, 'Ada sees Bram online');
+  await A.until(`NC.list.some(n=>n.id.startsWith('yes'))`, 'Ada hears that Bram accepted');
+  await B.until(`FR.fr.some(f=>f.name=='Ada')`, 'Bram has Ada as a friend');
+  /* Cleo arrives with Ada's friend link: asked first, then sent */
+  const C = await player('Cleo', UPRIGHT, '?friend=' + fa);
+  await C.until(`DLG.on&&/Add Ada/.test($('dlgT').textContent)`, 'the ?friend= link asks: Add Ada as a friend?');
+  await shot(C, '02-friend-link-upright');
+  await C.E(`[...$('dlgR').children].find(b=>/Send request/.test(b.textContent)).click()`);
+  await A.until(`FR.rin.some(r=>r.name=='Cleo')`, 'Ada gets Cleo\'s request');
+  await A.until(`!$('fr').hidden&&[...$('frL').querySelectorAll('.frr')].some(r=>/Cleo/.test(r.textContent)&&r.querySelector('.go'))`, 'the request shows in Ada\'s panel with Accept');
+  await shot(A, '03-panel-request-desktop');
+  await A.E(`[...$('frL').querySelectorAll('.frr')].find(r=>/Cleo/.test(r.textContent)).querySelector('.go').click()`);
+  await C.until(`FR.fr.some(f=>f.name=='Ada')`, 'Cleo and Ada are friends');
+  /* presence: Ada opens a lobby; Bram sees it with Join */
+  await A.E(`frClose();SET.open=false;SET.max=6;SET.fill=true;SET.who='ai';hostGame(0)`);
+  await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a game code');
+  const code = await A.E('LB.code');
+  await B.until(`FR.fr.some(f=>f.name=='Ada'&&f.st=='lobby'&&f.code==${JSON.stringify(code)})`, 'Bram sees Ada in a lobby, with the code (a code-only game: friends can still join)');
+  await B.E(`frOpen()`); await sleep(400);
+  await shot(B, '04-panel-presence-phone');
+  ok(await B.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Ada/.test(r.textContent)&&/In a lobby/.test(r.textContent)&&r.querySelector('.go'))`), 'Ada\'s row: In a lobby, with Join');
+  await B.E(`frClose()`);
+  /* an invite: Ada, in her lobby, invites Bram from the panel */
+  await A.E(`$('bInv').click()`); await A.until(`!$('fr').hidden`, 'Invite friends opens the panel');
+  await shot(A, '05-panel-in-lobby-desktop');
+  await A.E(`[...$('frL').querySelectorAll('.frr')].find(r=>/Bram/.test(r.textContent)).querySelector('[data-k^=i]').click()`);
+  await B.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'Bram gets the invite as a card');
+  await shot(B, '06-invite-card-phone');
+  await clickCard(B, 'inv', 'Join');
+  await B.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in&&LB.code==${JSON.stringify(code)}`, 'Join on the invite takes Bram into Ada\'s lobby');
+  await A.until(`LB.players.some(p=>p.name=='Bram')`, 'Ada sees Bram in her lobby');
+  /* someone new in the lobby: Add friend on their row */
+  const D = await player('Dov', PHONE);
+  await D.E(`openPlay();playView('join');joinCode('${code}')`);
+  await B.until(`LB.players.some(p=>p.name=='Dov'&&p.fc)`, 'Bram sees Dov (with his friend code) in the lobby');
+  await B.until(`[...$('plist').querySelectorAll('li')].some(l=>/Dov/.test(l.textContent)&&l.querySelector('.af'))`, 'Dov\'s row has Add friend');
+  ok(await B.E(`[...$('plist').querySelectorAll('li')].some(l=>/Ada/.test(l.textContent)&&/Friend/.test(l.querySelector('.frtag')?.textContent||''))`), 'Ada\'s row says Friend');
+  await shot(B, '07-lobby-add-friend-phone');
+  await B.E(`[...$('plist').querySelectorAll('li')].find(l=>/Dov/.test(l.textContent)).querySelector('.af').click()`);
+  await D.until(`NC.list.some(n=>n.id.startsWith('req'))`, 'Dov gets Bram\'s request');
+  await clickCard(D, 'req', 'Accept');
+  await B.until(`FR.fr.some(f=>f.name=='Dov')`, 'Bram and Dov are friends');
+  /* offline */
+  await close(C);
+  await A.until(`FR.fr.some(f=>f.name=='Cleo'&&f.st=='off')`, 'Cleo closing the game: Ada sees her offline');
+  await close(A, B, D);
+}
+
+/* 2. parties: everyone stays with the host through two nights and back to the lobby; the host leaving */
+async function part2() {
+  log('--- part 2: parties');
+  const A = await player('Ada'), B = await player('Bram', PHONE), C = await player('Cleo', PHONE);
+  await A.E(`SET.open=false;SET.max=6;SET.fill=true;SET.who='ai';SET.mon=1;SET.len=20;hostGame(0)`);
+  await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'code');
+  const code = await A.E('LB.code');
+  for (const P of [B, C]) { await P.E(`openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby') }
+  await A.until(`LB.players.length==3`, 'three in the lobby');
+  await A.E(`$('bGo').click()`);
+  for (const P of [A, B, C]) await P.until(`G.phase=='play'`, 'night 1');
+  await endNight(A, [A, B, C]);
+  await B.until(`!$('rfr').hidden&&/Cleo/.test($('rfr').textContent)`, 'the results offer Add friend for the people you played with');
+  await shot(B, '08-results-played-with-phone');
+  ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Change settings; the others Back to the lobby');
+  /* Play again: everyone, straight into the next night */
+  await A.E(`$('bAgain').click()`);
+  for (const P of [A, B, C]) await P.until(`G.phase=='play'&&G.setup.code==${JSON.stringify(code)}`, 'night 2 with everyone, same code');
+  await endNight(A, [A, B, C]);
+  /* Change settings: everyone back to the lobby with the host */
+  await A.E(`$('bLobby').click()`);
+  for (const P of [B, C]) await P.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in`, 'back in the lobby with the host');
+  ok(await A.E(`LB.players.length`) == 3, 'the party is all there: 3 in the lobby');
+  await shot(C, '09-back-in-lobby-phone');
+  /* a member leaves on their own */
+  await C.E(`lobbyLeave()`);
+  await A.until(`LB.players.length==2`, 'Cleo leaving on her own: the party goes on without her');
+  /* the host leaves to the main menu: the party ends for the host; Bram keeps the game and hosts it now */
+  await A.E(`$('bLeave').click()`); await A.until(`DLG.on`, 'Leave asks first');
+  ok(/keeps going/.test(await A.E(`$('dlgP').textContent`)), 'the question says the game keeps going for the others');
+  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
+  await A.until(`G.phase=='menu'&&!LB.code`, 'Ada is out');
+  await B.until(`LB.host&&LB.code==${JSON.stringify(code)}`, 'Bram hosts the game now, same code');
+  await A.E(`hostGame(0)`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada makes a new game');
+  await sleep(1500);
+  ok(await A.E(`LB.players.length`) == 1 && await A.E('LB.code') != code, 'Ada\'s new game does not pull the old party in');
+  await close(A, B, C);
+}
+
+/* 3. another device, and the settings */
+async function part3() {
+  log('--- part 3: another device');
+  const A = await player('Ada'), F = await player('Finn', PHONE);
+  await A.E(`frAddFc(${JSON.stringify(await F.E('ME.fc'))})`); await F.until(`FR.rin.length`, 'request'); await F.E(`frAnswer(FR.rin[0],true)`);
+  await A.until(`FR.fr.length==1`, 'Ada has a friend');
+  await A.E(`openSet('account')`); await sleep(300);
+  await shot(A, '10-settings-account-desktop');
+  await A.E(`[...$('pane').querySelectorAll('button')].find(b=>/Get a code/.test(b.textContent)).click()`);
+  await A.until(`DLG.on&&/another device/.test($('dlgT').textContent)&&!!$('dlg').querySelector('.qr svg')`, 'a code and a QR code');
+  const sc = (await A.E(`$('dlg').querySelector('.lnc').textContent`)).replace(/-/g, '');
+  ok(/^[A-Z0-9]{8}$/.test(sc), 'the sign-in code: ' + sc);
+  await shot(A, '11-signin-code-desktop');
+  const QR = process.env.QR_DECODER;
+  if (QR && existsSync(QR)) {
+    await A.p.addScriptTag({content: readFileSync(QR, 'utf8')});
+    const got = await A.p.evaluate(async () => {
+      const s = document.querySelector('#dlg .qr svg'), img = new Image(), n = 400;
+      img.src = 'data:image/svg+xml;base64,' + btoa(new XMLSerializer().serializeToString(s)); await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.drawImage(img, 0, 0, n, n);
+      const r = window.jsQR(g.getImageData(0, 0, n, n).data, n, n); return r && r.data;
+    });
+    ok(got == url + '?signin=' + sc, 'the QR code reads as the sign-in link: ' + got);
+  } else log('(QR decoding skipped: set QR_DECODER to jsQR.js)');
+  await A.E(`dlgClose()`);
+  /* a fresh device: Settings, Account, Sign in with another account */
+  const D = await player('Stranger', UPRIGHT);
+  const own = await D.E('ME.id');
+  await D.E(`openSet('account')`); await sleep(200);
+  await D.E(`[...$('pane').querySelectorAll('button')].find(b=>/^Sign in$/.test(b.textContent)).click()`);
+  await D.until(`DLG.on&&!!$('dlg').querySelector('input')`, 'the sign-in box');
+  await D.p.fill('#dlg input', sc.slice(0, 4).toLowerCase() + ' ' + sc.slice(4).toLowerCase());
+  await shot(D, '12-signin-box-upright');
+  await D.E(`[...$('dlgR').children].find(b=>b.textContent=='Sign in').click()`);
+  await D.until(`ME.id==${JSON.stringify(await A.E('ME.id'))}&&ME.name=='Ada'`, 'the new device is Ada now (name and all)');
+  await D.until(`FR.fr.some(f=>f.name=='Finn')`, 'with Ada\'s friends');
+  ok(await D.E(`ACCT.accs.some(a=>a.id==${JSON.stringify(own)})`), 'the device keeps its own account to switch back to');
+  await shot(D, '13-signed-in-upright');
+  await D.E(`dlgClose()`); await D.E(`drawSet()`); await sleep(200);
+  await shot(D, '14-settings-account-upright');
+  await D.E(`openSet('notify')`); await sleep(200);
+  await shot(D, '15-settings-notify-upright');
+  await F.E(`openSet('account')`); await sleep(200); await shot(F, '16-settings-account-phone');
+  await F.E(`openSet('notify')`); await sleep(200); await shot(F, '17-settings-notify-phone');
+  await A.E(`$('bDone').click();frOpen()`); await sleep(300); await shot(A, '18-panel-desktop');
+  await close(A, F, D);
+}
+
+/* 4. the service worker: push messages become notifications; tapping one brings the game forward */
+async function part4() {
+  log('--- part 4: service worker');
+  const A = await player('Ada', DESK, '', {perm: true});
+  await A.E(`navigator.serviceWorker.register('sw.js')`);
+  await A.p.evaluate(() => navigator.serviceWorker.ready);
+  let sw = A.p.context().serviceWorkers()[0];
+  for (let i = 0; !sw && i < 50; i++) { await sleep(100); sw = A.p.context().serviceWorkers()[0] }
+  ok(!!sw, 'the service worker runs');
+  if (!sw) return close(A);
+  const push = d => sw.evaluate(async d => { self.dispatchEvent(new PushEvent('push', {data: JSON.stringify(d)})); await new Promise(r => setTimeout(r, 400)); return (await self.registration.getNotifications()).map(n => ({title: n.title, body: n.body, tag: n.tag, actions: n.actions.map(a => a.title), data: n.data})) }, d);
+  let N = await push({k: 'inv', n: 'Bram', c: 'ABCD', id: 'u1', ff: true});
+  const inv = N.find(n => n.tag == 'invABCD');
+  ok(inv && inv.title == 'Bram invited you' && /ABCD/.test(inv.body) && inv.actions[0] == 'Join' && inv.data.url == './?join=ABCD', 'an invite: "Bram invited you", with Join: ' + JSON.stringify(inv));
+  N = await push({k: 'req', n: 'fuckface', id: 'u2', ff: true});
+  const rq = N.find(n => n.tag == 'requ2');
+  ok(rq && !/fuck/i.test(rq.title) && / wants to be friends$/.test(rq.title) && rq.actions[0] == 'Accept', 'a request from a rude name: the name is filtered: ' + (rq && rq.title));
+  N = await push({k: 'play', n: 'Cleo', c: 'WXYZ', id: 'u3', g: 'lobby'});
+  ok(N.some(n => n.title == 'Cleo opened a lobby'), '"Cleo opened a lobby"');
+  /* tapping the invite while the game is open: the game asks to join */
+  await sw.evaluate(async () => { const n = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD'); self.dispatchEvent(new NotificationEvent('notificationclick', {notification: n, action: 'join'})) });
+  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
+  await close(A);
+}
+
+try {
+  for (const [i, f] of [[1, part1], [2, part2], [3, part3], [4, part4]]) {
+    if (!PARTS.includes(i)) continue;
+    b = await launch(i == 4);
+    try { await f() } catch (e) { fails++; log('FAIL part ' + i + ' threw: ' + (e.stack || e).toString().split('\n').slice(0, 4).join(' | ')) }
+    await b.close(); b = null;
+  }
+} catch (e) { fails++; log('FAIL', e.stack || e) }
+if (errs.length) { fails++; console.error('page errors:\n' + [...new Set(errs)].slice(0, 20).join('\n')) }
+if (fails) { console.error(fails + ' failed. server log:\n' + srvLog.split('\n').slice(-20).join('\n')); await stop(1) }
+log('friends ok'); await stop(0);

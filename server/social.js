@@ -221,13 +221,22 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     }
     const a = accByTok(m.tok);
     if (!a) return reply(op == 'me' ? {out: 1} : {err: 'This device is not signed in. Reload the game.'});
+    // delete an account for good (a device's own fresh account, after signing in with another)
+    if (op == 'forget') {   // never binds: this socket stays with the account it is using now
+      for (const c of wss.clients) if (c.acc === a.id) { if (c !== ws) send(c, {t: 'acct', from: 'server', out: 1}); unbind(c); }
+      forget(a); return reply({ok: 1});
+    }
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
     if (op == 'save') {
+      const old = a.name;
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
       const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
       a.at = +m.at || Date.now(); save();
-      if (m.name != null) for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
+      if (m.name != null && m.name !== old) {   // a new name: friends, and anyone with a request from us waiting, see it
+        for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
+        for (const b of Object.values(ACC.byId)) if (b.rin[a.id] && isOn(b)) tell(b, snapshot(b));
+      }
       return;
     }
     if (op == 'stat') {   // a night finished: totals that follow the account
@@ -249,8 +258,6 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       return reply({ok: 1, n, me: meOf(a)});
     }
     if (op == 'logout') { dropTok(a, H(m.tok)); save(); unbind(ws); return reply({ok: 1}); }
-    // delete an account for good (a device's own fresh account, after signing in with another)
-    if (op == 'forget') { unbind(ws); for (const c of wss.clients) if (c.acc === a.id) { send(c, {t: 'acct', from: 'server', out: 1}); unbind(c); } forget(a); return reply({ok: 1}); }
     reply({err: 'Unknown request.'});
   }
 
