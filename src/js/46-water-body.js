@@ -171,7 +171,7 @@ function breathStep(e, dt, B) {
 function swimStep(e, I, dt, wx, wz) {
   const M = e.mon, B = wBody(e), wl = hypot(wx, wz), want = wl > .1;
   e.crouch = false; e.prone = false; e.aim = false; e.seat = null; e.jp = 0;
-  if (e.wclb) { climbStep(e, dt); return }
+  if (e.wclb) { wClimbStep(e, dt); return }
   const fast = want && I.run && !e.tired;
   e.wfast = fast ? 1 : 0;
   /* what you carry weighs you down; a lost arm or leg makes every stroke weaker */
@@ -261,7 +261,8 @@ function climbStart(e, wx, wz, B) {
   }
   return false;
 }
-function climbStep(e, dt) {
+/* (named apart from the creature's tree climbStep in 45-climb.js: two functions of one name, the later one wins) */
+function wClimbStep(e, dt) {
   const C = e.wclb, len = e.mon ? .8 : 1.05 * (e.tired ? 1.5 : 1) * (!e.mon && arms(e) < 2 ? 1.6 : 1);
   C.t = min(1, C.t + dt / len);
   const u = smooth(0, .62, C.t), w = smooth(.38, 1, C.t);
