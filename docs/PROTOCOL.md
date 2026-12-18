@@ -18,7 +18,8 @@ key and the same code and gets its game back.
 - The host leaving (`bye`) while others are still in the game hands it on at once: the server picks the first player
   the host listed in its last `lob` (else the longest-connected socket) and sends everyone `{t:'mig', code, host, old}`,
   then the old host's `bye` (as an ordinary leave). Bots never count: they live in the host's page.
-- A host whose socket closes without `bye` gets 6 s to come back (same key); then the same hand-over happens, and the
+- A host whose socket closes without `bye` gets 6 s to come back (same key; 20 s while the game is in the lobby, so a
+  phone reloading the page takes its game back); then the same hand-over happens, and the
   others hear `{t:'bye', from: <old host>, drop:1}`.
 - The new host runs the game from its own copy (every person from the snapshots, items moved (`D`), rocks taken, blood,
   the time), gives an AI to bots and to anyone who is gone, makes a new key and sends `lob` with it (`pids` from the
@@ -67,7 +68,7 @@ A game can be joined at any time: there is no `why:'started'`.
 |---|---|---|
 | `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12: everyone in the night, AI monsters included), `ppl` and `cap` (how many real players it lets in: `max`, less the AI monsters when `who` is `ai`), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
 | `join {name, pid, ap, role, fc}` | joiner | Let me in. Sent again every 2.5 s while held. `fc` (the joiner's friend code) is set by the server, not the page; the host passes it on in `lob` `P[].fc` so others can send a friend request. |
-| `ok {late?}` | host | You are in the lobby; with `late:1`, you are in the night that is on, and `resume` follows (the page shows "Going into the woods" while it builds the night). |
+| `ok {late?, res?}` | host | You are in the lobby; with `late:1`, you are in the night that is on, and `resume` follows (the page shows "Going into the woods" while it builds the night); with `res:1`, you were in the night just played and are back in the party while the host is on the results (after a reload): the next `go` or the lobby's `lob` takes you along. |
 | `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step. |
 | `no {why}` | host | `full`. |
 | `go {setup}` | host | A night starts (Start, or Play again from the results: everyone still in the game goes straight in). `setup` holds `code`, `mid`, `seed`, `ents`, `opt`, `open`, ... |
@@ -121,11 +122,13 @@ Friends (`fr` ops, all need a signed-in socket). Friend codes are 6 characters w
 | `inv {id, code}` | Invite a friend into the game you are in: friends only, the game must be running and not full (its cap, at most 12). They get `{op:'inv', inv:{id, fc, name, code, g, at}}`, or a push. Once per 20 s per friend, 30 per 10 minutes. |
 | `vapid` | `{key}`: the server's public VAPID key ('' when push is off). |
 | `sub {sub}` / `unsub {sub}` / `test` | This device's push subscription (`PushManager.subscribe`); a test notification. |
-| `np {np:{inv, req, play, ff}}` | Which pushes this account wants (each 0 or 1), and whether their text goes through the family-friendly filter. |
+| `np {np:{inv, req, play, on, ff}}` | Which pushes this account wants (each 0 or 1), and whether their text goes through the family-friendly filter. |
 
 Push (Web Push, VAPID, `web-push` package; keys made on first run in `server/data/vapid.json`): `inv` (a friend invited
 you), `req` (a request, or `yes` when yours was accepted), `play` (a friend opened a lobby or started a night; at most
-once per friend per half hour), `test`. At most 12 per hour per account; subscriptions the push service calls gone
+once per friend per half hour), `on` (a friend came back after at least ten minutes away and is still in the
+menus 15 s later; not after a reload, not when they went straight into a game; at most once per friend every three
+hours), `test`. At most 12 per hour per account; subscriptions the push service calls gone
 (404/410) are dropped. The payload is `{k, id, n, c?, g?, yes?}`; the service worker (`src/sw.js`) writes the words,
 cleans the name with the same filter as the page, and on a tap opens or focuses the game with `?join=CODE`, `?fr=1`
 (the Friends panel) or `?facc=ID` (accept). Pushes only go when no page of that account is showing.
@@ -135,6 +138,15 @@ Everyone who joins a game stays with its host: after a night they are on the res
 everyone into the next night and Change settings takes everyone back to the lobby (see "After a night"). Anyone can
 leave on their own. The party ends for the host when the host leaves to the main menu; the game itself goes on for the
 others with a new host and the same code (games live while anyone is in them), and the host's next game starts empty.
+
+A reload does not break a party. While a page is in a game with others it keeps `{code, host, at}` in local storage
+(`party`, refreshed every 2 s, cleared when the player leaves on purpose). When the page loads again within ten minutes
+(a reload, or Android throwing a background tab away) it goes straight back: during a night through `back` (the saved
+night, as Back in the play screen); in the lobby or on the results a member sends `join` again (on the results the
+host answers `ok {res:1}`); a host sends its `lob` with its key and has its game back. A host's socket that closes
+in the lobby keeps the game for 20 s (6 s during a night) before someone else hosts, so a phone has time to reload;
+if someone else hosts by then, the server answers `no {why:'nothost'}` and the page joins instead. A member that
+finds itself missing from the host's `lob` (the host's page reloaded) sends `join` again.
 
 ## Links
 `https://grimwood.party/?join=CODE` opens the game and, once it has loaded, joins that code straight away (the

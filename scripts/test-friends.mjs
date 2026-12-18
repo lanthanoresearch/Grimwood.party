@@ -5,7 +5,8 @@
 //      the lobby list.
 //   2. Parties: three people in a game; after a night everyone is on the results with the host; Play again takes
 //      everyone into the next night; Change settings takes everyone back to the lobby; a member leaving on their own;
-//      the host leaving to the main menu ends the party for the host (the others keep the game, someone else hosts).
+//      the host leaving to the main menu ends the party for the host (the others keep the game, someone else hosts);
+//      a member whose page reloads in the lobby is back in the party by itself.
 //   3. Another device: Use this account on another device shows a code, a QR code (decoded here when jsQR is
 //      installed: QR_DECODER=/path/to/node_modules/jsqr/dist/jsQR.js) and a link; a fresh page signs in with the code
 //      and gets the same account and friends; the Account and Notifications settings.
@@ -89,7 +90,7 @@ async function part1() {
   ok(await B.E(`$('frBadge').textContent=='1'&&!$('frBadge').hidden`), 'the menu\'s Friends button shows 1 waiting');
   ok(await clickCard(B, 'req', 'Accept'), 'Bram accepts on the card');
   await A.until(`FR.fr.some(f=>f.name=='Bram'&&f.st=='on')`, 'Ada sees Bram online');
-  await A.until(`NC.list.some(n=>n.id.startsWith('yes'))`, 'Ada hears that Bram accepted');
+  await A.until(`/Bram accepted/.test($('frMsg').textContent)&&!NC.list.length`, 'Ada hears that Bram accepted, in her open Friends panel (no card over it)');
   await B.until(`FR.fr.some(f=>f.name=='Ada')`, 'Bram has Ada as a friend');
   /* Cleo arrives with Ada's friend link: asked first, then sent */
   const C = await player('Cleo', UPRIGHT, '?friend=' + fa);
@@ -148,7 +149,8 @@ async function part2() {
   await A.E(`$('bGo').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'`, 'night 1');
   await endNight(A, [A, B, C]);
-  await B.until(`!$('rfr').hidden&&/Cleo/.test($('rfr').textContent)`, 'the results offer Add friend for the people you played with');
+  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>/Cleo/.test(w.textContent)&&w.querySelector('.af'))`, 'the results offer Add friend on the rows of the people you played with');
+  ok(await B.E(`$('tbl').clientHeight>=$('tbl').scrollHeight-2||$('tbl').clientHeight>150`), 'the results list keeps its height on a phone held sideways: ' + await B.E(`$('tbl').clientHeight+' of '+$('tbl').scrollHeight`));
   await shot(B, '08-results-played-with-phone');
   ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Change settings; the others Back to the lobby');
   /* Play again: everyone, straight into the next night */
@@ -168,6 +170,10 @@ async function part2() {
   for (const P of [B, C]) await P.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in`, 'back in the lobby with the host');
   ok(await A.E(`LB.players.length`) == 3, 'the party is all there: 3 in the lobby');
   await shot(C, '09-back-in-lobby-phone');
+  /* the page reloads (or Android throws the tab away): straight back into the party */
+  await C.p.reload(); await C.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await C.p.evaluate(() => window.__ready);
+  await C.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in&&LB.code==${JSON.stringify(code)}`, 'Cleo reloads the page in the lobby: she is back in the party by herself', 40000);
+  await A.until(`LB.players.length==3&&LB.players.some(p=>p.name=='Cleo')`, 'and the host lists her again');
   /* a member leaves on their own */
   await C.E(`lobbyLeave()`);
   await A.until(`LB.players.length==2`, 'Cleo leaving on her own: the party goes on without her');

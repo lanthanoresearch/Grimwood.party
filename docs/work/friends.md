@@ -57,5 +57,12 @@ always there if they want to sign in with that one on another device, unless the
   while anyone is in them); the host's next game starts empty.
 - Tests: `scripts/test-social.mjs` (server, mock push service, payload decrypted), `scripts/test-friends.mjs` (4 parts,
   several browsers; part 4 needs Chromium's new headless mode for notifications).
-- Not done: rejoining the party automatically after reloading the page in the lobby (a reload mid-night already comes
-  back through `back`); a friend's "comes online" is an in-game card only, never a push.
+- Fix round 1 (critic): a reload (or Android discarding the tab) goes straight back into the party: the lobby, the
+  results (the host lets a party member straight back in) or the night; the host takes its game back (20 s lobby
+  grace on the server). "<friend> is online" is a push too (after ten minutes away, at most every three hours per
+  friend). Cards: 5 to 14 s with a time line that stops on hover, top centre in the menus (top left on the results,
+  top right in a night), one or two at a time on phones, none over the open Friends panel, buttons appear once the
+  pause screen frees the pointer. Lobby heading "4 of 5 people here" (the same cap friends see). Friends panel lists
+  someone once; one scrolling column on an upright phone. Add friend sits on each row of the results (no strip).
+  Notification settings say where the choices arrive; friendly words when the browser refuses. Accept from a push
+  waits for the friends list. Android status-bar badge (icons/badge-96.png, scripts/make-badge.mjs).

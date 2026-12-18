@@ -198,7 +198,7 @@ function frStart() {
   setTimeout(linkRun, 300);
   frChanged();
 }
-function npSay() { Net.send('fr', {op: 'np', np: {inv: np('inv') ? 1 : 0, req: np('req') ? 1 : 0, play: np('play') ? 1 : 0, ff: S.ff !== false ? 1 : 0}}) }
+function npSay() { Net.send('fr', {op: 'np', np: {inv: np('inv') ? 1 : 0, req: np('req') ? 1 : 0, play: np('play') ? 1 : 0, on: np('on') ? 1 : 0, ff: S.ff !== false ? 1 : 0}}) }
 /* what the server cannot see by itself: a night alone, and whether this page is showing */
 function hereSay(force) {
   const st = G.phase != 'menu' && G.setup && G.setup.solo ? 'solo' : '', vis = document.hidden ? 0 : 1;
@@ -284,7 +284,7 @@ function frUp(f) {
   if (old && !f.mute && Date.now() - FR.t0 > 4000) {
     const was = old.st, now = f.st, nm = cleanName(f.name) || 'A friend';
     if ((now == 'lobby' || now == 'night') && !['lobby', 'night', 'res'].includes(was) && f.code != myGameCode() && np('play'))
-      ncCard({id: 'pl' + f.id, k: 'play', title: nm + (now == 'lobby' ? ' opened a lobby' : ' is playing'), text: presTxt(f), acts: joinable(f) ? [['Join', 'big', () => frJoin(f.code, f.name)], ['Not now', 'txt']] : [], ttl: 12});
+      ncCard({id: 'pl' + f.id, k: 'play', title: nm + (now == 'lobby' ? ' opened a lobby' : ' is playing'), text: presTxt(f), acts: joinable(f) ? [['Join', 'big', () => frJoin(f.code, f.name)], ['Not now', 'txt']] : [], ttl: 10});
     else if (was == 'off' && now != 'off' && np('on')) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
   }
   frChanged();
@@ -297,14 +297,14 @@ function frInvIn(inv) {
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
   ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you', text: [PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], cleanTitle(g.name) || '', g.cap ? (g.n || 1) + ' of ' + g.cap : ''].filter(Boolean).join(' · '),
-    acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 30});
+    acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
 }
 function ncReq(r) {
   if (!np('req')) return;
   ncCard({id: 'req' + r.id, k: 'req', title: (cleanName(r.name) || 'Someone') + ' wants to be friends', text: r.fc ? 'Friend code ' + fmtFc(r.fc) : '',
-    acts: [['Accept', 'big', () => frAnswer(r, true)], ['Decline', 'txt', () => frAnswer(r, false)]], ttl: 40});
+    acts: [['Accept', 'big', () => frAnswer(r, true)], ['Decline', 'txt', () => frAnswer(r, false)]], ttl: 14});
   sfxNote();
 }
 /* a quiet knock for a card that wants an answer (the menus only; never over a night's sound) */
@@ -312,11 +312,15 @@ function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'func
 Net.on.fr = m => {
   if (m.from != 'server') return;
   const op = m.op;
-  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); return }
+  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
   if (op == 'up' && m.f) { frUp(m.f); return }
   if (op == 'gone') { FR.fr = FR.fr.filter(f => f.id != m.id); frChanged(); return }
   if (op == 'req' && m.r) { FR.rin = [...FR.rin.filter(r => r.id != m.r.id), m.r]; ncReq(m.r); frChanged(); return }
-  if (op == 'yes' && m.f) { ncCard({id: 'yes' + m.f.id, k: 'yes', title: (cleanName(m.f.name) || 'Someone') + ' accepted your friend request', ttl: 6}); pushAskSoon(m.f.name); return }
+  if (op == 'yes' && m.f) {
+    const t = (cleanName(m.f.name) || 'Someone') + ' accepted your friend request';
+    if (!$('fr').hidden) frMsg(t + '.', 'good'); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
+    pushAskSoon(m.f.name); return;
+  }
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
   if (op == 'add') {
@@ -330,35 +334,66 @@ Net.on.fr = m => {
   if (op == 'test') { toast(m.ok ? 'Sent. It should show in a moment.' : m.err || 'No device of yours could be reached.', 4); return }
 };
 
-/* ---------- notification cards (wherever you are; passive over a night played with a mouse) ---------- */
+/* ---------- notification cards ----------
+   A card says what happened and offers the answer (Accept, Join), then gets out of the way: actionable cards stay
+   14 s, the rest 5 to 10 s, and the time stops while the pointer is on the card (a thin line shows what is left).
+   Whatever a card offered stays in the Friends panel, counted on the Friends buttons. In the menus the cards sit at
+   the top centre, between a screen's back button and its title (the results: top left, over the logo); during a night
+   at the top right. A small screen shows one or two at a time (the next waits its turn). Nothing shows while
+   the Friends panel is open (it already lists it). Over a night played with a mouse the pointer is locked, so a card
+   only tells, until the pause screen frees the pointer: then its buttons appear. */
 const NC = {list: []};
+const ncPassive = () => playing() && !paused && !TOUCH;
+const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check'};
 function ncCard(o) {
   const box = $('nc'); if (!box) return;
+  if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already
   ncDrop(o.id);
-  const c = el('div', 'ncard k-' + (o.k || 'x')); c.dataset.id = o.id; c.setAttribute('role', o.acts && o.acts.length ? 'alertdialog' : 'status');
-  const ic = el('i', 'nci'); ic.innerHTML = svg(o.k == 'inv' ? 'mail' : o.k == 'req' ? 'addp' : o.k == 'play' ? 'tree' : o.k == 'yes' ? 'check' : 'friends');
-  const tx = el('div', 'nct'); tx.append(el('b', null, o.title)); if (o.text) tx.append(el('span', null, o.text));
-  c.append(ic, tx);
-  /* over a night played with a mouse the pointer is locked: the card only tells, the answer waits in Friends (pause) */
-  const passive = playing() && !paused && !TOUCH;
-  if (o.acts && o.acts.length && !passive) {
-    const r = el('div', 'nca');
-    for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
-    c.append(r);
-  } else if (o.acts && o.acts.length) tx.append(el('small', null, 'Pause, then Friends, to answer.'));
-  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id); c.append(x);
+  const c = el('div', 'ncard k-' + (o.k || 'x')); c.dataset.id = o.id;
+  const n = {id: o.id, k: o.k, o, el: c, pas: null};
+  ncFill(n);
+  /* the time left: a line that runs out (paused on hover or focus, in CSS); when it ends, the card goes */
+  const bar = el('i', 'ncp'); bar.style.animationDuration = (o.ttl || 8) + 's'; bar.onanimationend = () => ncDrop(o.id); c.append(bar);
   box.prepend(c);
-  const n = {id: o.id, el: c, t: setTimeout(() => ncDrop(o.id), (o.ttl || 8) * 1000)};
   NC.list.unshift(n);
   while (NC.list.length > 3) ncDrop(NC.list[NC.list.length - 1].id);
+  ncPlace();
 }
-function ncDrop(id) { const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); clearTimeout(n.t); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
+/* a card's words and buttons (built again when the pointer is freed or locked) */
+function ncFill(n) {
+  const o = n.o, c = n.el, pas = ncPassive(), acts = o.acts && o.acts.length;
+  n.pas = pas;
+  c.querySelectorAll(':scope>:not(.ncp)').forEach(e => e.remove());
+  c.setAttribute('role', acts && !pas ? 'alertdialog' : 'status');
+  const ic = el('i', 'nci'); ic.innerHTML = svg(NC_ICON[o.k] || 'friends');
+  const tx = el('div', 'nct'); tx.append(el('b', null, o.title)); if (o.text) tx.append(el('span', null, o.text));
+  const parts = [ic, tx];
+  if (acts && !pas) {
+    const r = el('div', 'nca');
+    for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
+    parts.push(r);
+  } else if (acts) tx.append(el('small', null, DEV == 'pad' ? 'To answer: pause, then Friends.' : 'To answer: pause (Esc), then Friends.'));
+  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id);
+  parts.push(x);
+  c.prepend(...parts);
+  c.classList.toggle('act', !!(acts && !pas));
+}
+function ncDrop(id) { const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
+/* where the cards sit (a night or the menus), and their buttons once the pointer is free */
+function ncPlace() {
+  const b = $('nc'); if (!b) return;
+  const night = playing() && !paused;
+  b.classList.toggle('night', night);
+  b.classList.toggle('left', !night && !$('end').hidden);   // the results: over the logo, clear of the list
+}
+setInterval(() => { if (!NC.list.length) return; ncPlace(); for (const n of NC.list) if (n.pas != ncPassive()) ncFill(n) }, 250);
 
 /* ---------- the Friends panel ---------- */
 function frOpen() {
   audioInit && audioInit();
   if ($('fr').hidden) { FR.msg = ''; FR.msgK = '' }
   $('fr').hidden = false; frDraw(); freePtr && freePtr();
+  for (const n of [...NC.list]) if (n.k != 'ask') ncDrop(n.id);   // the panel lists what they said
   if (Net.kind == 'online' && ACCT.ready) Net.send('fr', {op: 'list'});
   if (DEV != 'touch') setTimeout(() => { const b = $('fr').querySelector('.frl button,#frCode'); b && b.focus({preventScroll: true}) }, 30);
 }
@@ -400,19 +435,19 @@ function frDraw() {
       for (const r of FR.rin) L.append(frRow(cleanName(r.name) || 'Someone', 'Wants to be friends · ' + fmtFc(r.fc), 'req', [frBtn('Accept', 'sm go', () => frAnswer(r, true)), frBtn('Decline', 'sm', () => frAnswer(r, false))]));
     }
     /* the people in this game */
-    const P = inGamePeople();
+    const P = inGamePeople(), here = new Set(P.map(p => p.fc).filter(Boolean));
     if (P.length) {
       L.append(sec('In this game', P.length));
       for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', p.host ? 'Hosting' : '', 'here', [frAddBtn(p.fc, p.name)]));
     }
-    const F = frSorted();
-    L.append(sec('Friends', F.length || null));
-    if (!F.length) L.append(el('div', 'frempty', 'No friends yet. Add the people you play with, or send someone your friend code.'));
+    /* friends who are in this game are listed above, once */
+    const all = frSorted(), F = all.filter(f => !here.has(f.fc) && !(code && f.code == code));
+    L.append(sec(here.size ? 'Other friends' : 'Friends', F.length || null));
+    if (!F.length) L.append(el('div', 'frempty', all.length ? 'All your friends are in this game.' : 'No friends yet. Add the people you play with, or send someone your friend code.'));
     for (const f of F) {
       const acts = [];
-      if (f.code && f.code == code) acts.push(el('span', 'frtag ok', 'In your game'));
-      else if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
-      if (code && f.code != code) { const sent = Date.now() - (FR.invSent[f.id] || 0) < 20e3, b = frBtn(sent ? 'Invited' : 'Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.disabled = sent; b.dataset.k = 'i' + f.id; acts.push(b) }
+      if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
+      if (code) { const sent = Date.now() - (FR.invSent[f.id] || 0) < 20e3, b = frBtn(sent ? 'Invited' : 'Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.disabled = sent; b.dataset.k = 'i' + f.id; acts.push(b) }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + cleanName(f.name)); mo.dataset.k = 'm' + f.id; acts.push(mo);
       L.append(frRow(cleanName(f.name) || 'No name', presTxt(f) + (f.mute ? ' · muted' : ''), f.st, acts, f.st == 'off' ? 'off' : ''));
     }
@@ -470,6 +505,7 @@ function frChanged() {
   const pb = $('frBadgeP'); if (pb) { pb.textContent = n; pb.hidden = !n }
   if (!$('fr').hidden) frDraw();
   if (!$('lobby').hidden && typeof lobbyUI == 'function') lobbyUI();
+  if (FR.res && !$('end').hidden) frResSync();
 }
 
 /* ---------- people played with ---------- */
@@ -487,21 +523,28 @@ function recentNote() {
 }
 setInterval(recentNote, 5000);
 
-/* ---------- the results: add the people you just played with ---------- */
+/* ---------- the results: Add friend on the row of each person you played with ---------- */
 function frResults(R, hist) {
-  const box = $('rfr'); if (!box) return;
-  box.textContent = ''; box.hidden = true;
+  FR.res = null;
   if (hist || !G.setup || G.setup.solo || !R || Net.kind != 'online' || !ACCT.ready) return;
-  const own = id => { const d = G.setup.ents.find(d => d.id == id); return d && d.own };
-  const seen = new Set();
-  for (const p of [...R.P, ...R.M]) {
-    const o = own(p.id), q = o && LB.players.find(x => x.id == o);
-    if (!q || !q.fc || q.fc == ME.fc || seen.has(q.fc)) continue;
-    seen.add(q.fc);
-    const rel = frRel(q.fc); if (rel == 'friend') continue;
-    const c = el('div', 'rfc'); c.append(el('span', null, cleanName(q.name) || 'Someone'), frAddBtn(q.fc, q.name, 1)); box.append(c);
+  const own = id => { const d = G.setup.ents.find(d => d.id == id); return d && d.own }, rows = $('tbl').querySelectorAll(':scope>.rw');
+  FR.res = [];
+  [...R.P, ...R.M].forEach((p, i) => {
+    const o = own(p.id), q = o && LB.players.find(x => x.id == o), row = rows[i];
+    if (!q || !q.fc || q.fc == ME.fc || !row) return;
+    /* the row stays one button (it shows that person); the Add friend button sits on it, at the right */
+    const w = el('div', 'rwf'); row.replaceWith(w); w.append(row);
+    FR.res.push({w, fc: q.fc, name: q.name});
+  });
+  frResSync();
+}
+/* what each row offers, as things change (Add friend, Asked, Accept, Friend) */
+function frResSync() {
+  for (const r of FR.res || []) {
+    const old = r.w.querySelector(':scope>.af,:scope>.frtag'), b = frAddBtn(r.fc, r.name, 1);
+    if (old) old.remove(); if (b) r.w.append(b);
+    r.w.classList.toggle('has', !!b);
   }
-  if (box.childElementCount) { box.prepend(el('span', 'rfl', 'Played with')); box.hidden = false }
 }
 
 /* ---------- push notifications (Settings, Notifications) ---------- */
@@ -527,7 +570,14 @@ async function pushOn(quiet) {
     if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(key)});
     Net.send('fr', {op: 'sub', sub: sub.toJSON()});
     store.set('push', 1); return true;
-  } catch (e) { PUSH.msg = 'Notifications could not be turned on here (' + String(e && e.message || e).slice(0, 80) + ').'; return false }
+  } catch (e) {
+    /* the browser's own words are for developers: say what the player can do */
+    const m = String(e && e.message || e); console.warn('push:', m);
+    PUSH.msg = /permission|denied|not ?allowed/i.test(m) ? 'This browser did not let the game turn notifications on. Check that notifications are allowed for this site, and that this is not a private window.'
+      : /network|fetch|timeout|abort/i.test(m) ? 'The browser\'s notification service could not be reached. Check the connection and try again.'
+      : 'This browser could not turn notifications on. Try again later, or in another browser.';
+    return false;
+  }
 }
 const b64uStr = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function pushOff() {
@@ -543,7 +593,7 @@ async function pushMove(on) {
 function pushAskSoon(name) {
   if (store.get('push', 0) || store.get('npAsk', 0) || !pushCan() || Notification.permission == 'denied') return;
   store.set('npAsk', 1);
-  setTimeout(() => ncCard({id: 'ask', k: 'friends', title: 'Know when ' + (cleanName(name) || 'friends') + ' invites you?', text: 'Get a notification even when the game is closed.', acts: [['Turn on', 'big', async () => { const ok = await pushOn(); toast(ok ? 'Notifications are on. Change them in Settings, Notifications.' : PUSH.msg, ok ? 4 : 6) }], ['Not now', 'txt']], ttl: 30}), 1500);
+  setTimeout(() => ncCard({id: 'ask', k: 'friends', title: 'Know when ' + (cleanName(name) || 'friends') + ' invites you?', text: 'Get a notification even when the game is closed.', acts: [['Turn on', 'big', async () => { const ok = await pushOn(); toast(ok ? 'Notifications are on. Change them in Settings, Notifications.' : PUSH.msg, ok ? 4 : 6) }], ['Not now', 'txt']], ttl: 16}), 1500);
 }
 
 /* ---------- Settings: Notifications ---------- */
@@ -552,17 +602,18 @@ function drawNotify(p) {
   const sv = (k, v) => { S.np = {...NP0, ...(S.np || {}), [k]: v ? 1 : 0}; saveAll(); npSay() };
   p.append(setHead('When the game is closed'));
   const t = togCtl('Notifications on this device', on, async v => { if (v) { const ok = await pushOn(); if (ok) toast('Notifications are on.') } else { await pushOff(); toast('Notifications are off on this device.') } drawSet() },
-    'Invites, friend requests and friends starting to play reach you even with the game closed. Your browser asks first.');
+    'What you choose below reaches this phone or computer even with the game closed. Your browser asks first.');
   if (!can && !isIOS()) t.disabled = true;
   p.append(t);
   if (PUSH.msg || !can) p.append(setNote(PUSH.msg || (isIOS() && !standalone() ? 'On iPhone and iPad, add Grimwood.Party to your Home Screen first (Share, then Add to Home Screen), and turn this on there.' : 'This browser cannot show notifications from the game.')));
   if (on) p.append(btnCtl('Test it', 'Send one', () => Net.send('fr', {op: 'test'}), 'A notification to every device of yours that has them on.', svg('bell')));
-  p.append(setHead('Tell me when'),
+  /* these choices count in the game too (the cards), so they stay lit; the heading says where they arrive */
+  p.append(setHead(on ? 'Tell me when (in the game and as notifications)' : 'Tell me when (in the game)'),
     togCtl('A friend invites me', np('inv'), v => sv('inv', v), 'With Join, straight into their game.'),
     togCtl('Someone wants to be friends', np('req'), v => sv('req', v), 'Accept or decline in one tap.'),
-    togCtl('A friend starts playing', np('play'), v => sv('play', v), 'When a friend opens a lobby or goes into the woods. At most once every half hour for each friend.'),
-    togCtl('A friend comes online', np('on'), v => sv('on', v), 'Only while the game is open.'),
-    setNote('To hear less from one friend: Friends, then the dots next to their name, then Mute.'));
+    togCtl('A friend starts playing', np('play'), v => sv('play', v), 'When a friend opens a lobby or goes into the woods. As a notification at most once every half hour for each friend.'),
+    togCtl('A friend comes online', np('on'), v => sv('on', v), 'When a friend opens the game after a while away. As a notification at most once every three hours for each friend.'),
+    setNote((on ? '' : 'While notifications are off on this device, these show only while the game is open. ') + 'To hear less from one friend: Friends, then the dots next to their name, then Mute.'));
 }
 
 /* ---------- links: ?friend=CODE, ?signin=CODE, ?fr (the Friends panel), ?facc=ID (accept a request) ----------
@@ -573,6 +624,8 @@ function linkClean() { try { const u = new URL(location.href); for (const k of [
 if (Object.keys(LINK).length) linkClean();
 function linkRun() {
   if (!Object.keys(LINK).length || !ACCT.ready || !$('load').hidden || !$('warn').hidden || DLG.on) return;
+  /* Accept from a notification: the request is in the friends list, which comes a moment after signing in */
+  if (LINK.facc && !FR.got && Date.now() - FR.t0 < 15e3) return;
   const o = {...LINK}; for (const k in LINK) delete LINK[k];
   const fc = String(o.friend || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (fc.length == 6) { if (fc == ME.fc) toast('That is your own friend link. Send it to a friend.', 4); else acct('look', {fc}) }
@@ -588,7 +641,7 @@ function frLinkLook(m) {
   if (rel == 'friend') { toast(nm + ' is already your friend.'); return }
   /* someone new without a name yet: ask for one here, so the request says who it is from */
   let body = null, i = null;
-  if (!ME.name) { body = el('div', 'shbox'); i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); body.append(i) }
+  if (!ME.name) { body = el('div', 'shbox nmbox'); i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); body.append(i) }
   dlgOpen({title: 'Add ' + nm + ' as a friend?', text: 'Friend code ' + fmtFc(m.fc) + '. You will see when you are both online and can invite each other.' + (i ? ' First, what should ' + nm + ' call you?' : ''), body,
     buttons: [['Not now', 'txt'], [rel == 'asked' ? 'Accept' : 'Send request', 'big', () => {
       if (i) { const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type your name first'; return false } ME.name = n; saveAll(); acct('save', {name: n, ap: ME.ap, set: S, at: ME.at}); if (typeof menuSync == 'function') menuSync() }

@@ -238,7 +238,6 @@ function resScene(R, hist) {
   $('et').textContent = riseHead(R);
   $('es').textContent = riseLine(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
-  if (typeof frResults == 'function') frResults(R, hist);   /* Add friend for the people you played with (95-friends) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : ''));
@@ -250,6 +249,7 @@ function resScene(R, hist) {
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
   R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end');
 }
