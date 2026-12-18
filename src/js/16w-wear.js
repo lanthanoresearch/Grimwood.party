@@ -462,9 +462,11 @@ function buildHockey(B, A) {
   /* straps: flat elastic bands from under the shell's sides round the back of the head, lying on the
      skull (and over the hair), each pair meeting at the back */
   const H = headSph(B), hs = hairStyleOf(A), eEye = H.eAt(H.raw, PI, eyeY);
-  const Rh = H.field('smooth+', (G, o) => o.hullRows(o.spread(G, 3, 3)));
-  const RS = (a, e) => Rh(a, e) + .0015 + min(HAIR_PAD[hs], STRAP_PAD) * hairCover(H, a, e, eEye);
-  for (const [yf, yb_] of [[eyeY + .042, eyeY + .055], [noseY - .012, eyeY - .008]]) for (const s of [-1, 1]) {
+  /* (stretched elastic: it spans only small hollows, so it lies on the hair round the back of the head instead of
+     standing off it where a wide max filter carried the bulge of the skull down over the nape) */
+  const Rh = H.field('strapT', (G, o) => o.hullRows(o.spread(G, 1, 1, .002, 1)));
+  const RS = (a, e) => Rh(a, e) + .0012 + min(HAIR_PAD[hs], STRAP_PAD) * hairCover(H, a, e, eEye);
+  for (const [, yf, yb_] of strapsOf(B, 2)) for (const s of [-1, 1]) {
     const a0 = s * .62, e0 = H.eAt(RS, a0, yf), e1 = H.eAt(RS, PI, yb_);
     headStrap(m, H, RS, a0, s * PI * 1.003, t => lerp(e0, e1, smooth(0, 1, t)), .017, .0024, 14, head);
   }

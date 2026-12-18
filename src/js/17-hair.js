@@ -115,7 +115,9 @@ function buildHair(A, B, hs, bd, key) {
   const rimY = p => hatOn ? hatHairY(B, A.hat | 0, p) : 9;
   /* the bands of a mask's or goggles' straps: hair under them lies flat */
   const straps = strapsOf(B, A.f | 0), zc = B.land[3] - .015;
-  const underStrap = p => { const a = abs(atan2(p[0], p[2] - zc)); for (const [a0, yf, yb, w] of straps) if (a > a0 - .05 && abs(p[1] - lerp(yf, yb, smooth(a0, PI, a))) < w * .5 + .008) return 1; return 0 };
+  /* (and under the gas mask harness's pad at the back of the head, which would otherwise be shredded by hair through it) */
+  const padY = B.land[2] + .01, gasPad = (A.f | 0) == 3;
+  const underStrap = p => { const a = abs(atan2(p[0], p[2] - zc)); for (const [a0, yf, yb, w] of straps) if (a > a0 - .05 && abs(p[1] - lerp(yf, yb, smooth(a0, PI, a))) < w * .5 + .008) return 1; return gasPad && a > PI - .5 && abs(p[1] - padY) < .05 ? 1 : 0 };
   const grav = [0, -1, 0];
   const eL = B.eyes.L, dh = J.hea[1] - BODY.J0.hea[1];
   const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;

@@ -145,8 +145,12 @@ function shellMesh(m, H, o) {
       const f = o.shape(a, e), h = 1e-4, gA = (o.shape(a + h, e) - f) / h, gE = (o.shape(a, e + h) - f) / h, g2 = gA * gA + gE * gE || 1;
       a -= clamp(f * gA / g2, -ga, ga); e = clamp(e - clamp(f * gE / g2, -ge, ge), e0, e1);
     }
+    /* (the closing column at +PI is computed from exactly the same inputs as the first one at -PI, so the two are
+       bit-identical: the push-outs below choose nearest body vertices, and the least difference there opened
+       slits down the back of the head) */
+    const uv = o.uv ? o.uv(a, e, o.R(a, e)) : null; if (i == GA) a = -PI;
     const r = o.R(a, e), p = H.pt(a, e, r), hem = o.hem ? o.hem(a, e) : 0, t = th(a, e);
-    const sk = o.skin(p, a, e), uv = o.uv ? o.uv(a, e, r) : null, ao = o.ao ? o.ao(a, e) : 1;
+    const sk = o.skin(p, a, e), ao = o.ao ? o.ao(a, e) : 1;
     let pf = H.pt(a, e, r + hem * (o.hemOut ?? .003)), pb = H.pt(a, e, r - t - hem * (o.hemIn ?? .002));
     /* o.clear(i): body vertices the cloth is lifted off along their normal where it would be inside them
        (the neck's base and the top of the back, which a field round the head does not see) */
@@ -204,7 +208,7 @@ function headStrap(m, H, R, a0, a1, eOf, w, th, mat, skin, nseg = 40) {
    they leave the face, height there, height at the back, width]. The hair under them is pressed flat. */
 const strapsOf = (B, fc) => {
   const eyeY = B.land[2], noseY = B.land[1];
-  return fc == 2 ? [[.62, eyeY + .042, eyeY + .055, .017], [.62, noseY - .012, eyeY - .008, .017]] : fc == 7 ? [[.85, eyeY + .004, eyeY + .02, .026]]
+  return fc == 2 ? [[.62, eyeY + .042, eyeY + .055, .017], [.62, noseY - .012, eyeY + .002, .017]] : fc == 7 ? [[.85, eyeY + .004, eyeY + .02, .026]]
     : fc == 3 ? [[GM_AS - .06, eyeY + .03, eyeY + .045, .016], [GM_AS - .1, noseY - .03, eyeY - .025, .016]] : [];
 };
 const STRAP_PAD = .004;
@@ -212,6 +216,10 @@ const HAIR_PAD = [.0012, .006, .011, .02, .009, .022, .009, .028, .017, .012];
 const hairStyleOf = A => { const ht = A.hat | 0, fc = A.f | 0; return ht == 3 || fc == 4 || fc == 9 || ghillieOn(A) ? 0 : clamp(A.hair | 0, 0, 9) };
 /* how much of a point on the head field is under hair: the back and top of the head, not the face */
 const hairCover = (H, a, e, eEye) => smooth(.9, 1.5, abs(a)) * smooth(eEye - .55, eEye - .2, e) + smooth(eEye + .25, eEye + .5, e);
+
+/* knit round the head: the across-the-rib coordinate from the azimuth, a whole number of 2x2 ribs (2.56 cm,
+   13-charshader.js knitH) to the turn, so the ribs meet without a break where the shell closes at the back */
+const knitV = a => a / TAU * 36 * .0256;
 
 /* ---------- the balaclava ---------- */
 /* Rib knit pulled over the whole head and down the neck: it hugs the skull and stretches across the
@@ -239,7 +247,7 @@ function buildBalaclava(B) {
   const skin = (p, a) => skinMix(skinMix(wearSkin(B, p, headish, 6), wearSkin(B, p, notLimb, 6), smooth(yN + .07, yN + .03, p[1])), skinOne(17), smooth(mouthY - .005, chin - .005, p[1]) * smooth(chin - .025, chin - .005, p[1]) * max(0, cos(a)) ** 2 * .75);
   const notHead = i => BODY.headW[i] < .85 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
   shellMesh(m, H, {R, shape, e0: H.eAt(R, PI, yN - .02), GA: 112, GE: 80, th: .0045, mat: 22, skin, clear: i => BODY.foreW[i] < .1 && BODY.handW[i] < .1,
-    uv: (a, e, r) => [e * .16, a * r * 1.5],
+    uv: (a, e, r) => [e * .16, knitV(a)],
     hem: (a, e) => max(smooth(.008, 0, slot(a, e)), .6 * smooth(.01, 0, H.C[1] + sin(e) * R(a, e) - yLow(a))),
     hemOut: .0035, ao: (a, e) => .8 + .2 * smooth(-.03, 0, -slot(a, e))});
   return wearUpload(m);
@@ -468,10 +476,10 @@ function buildHat(B, A, ht) {
     /* beanie: rib knit snug over the skull with a little slouch at the back, a double cuff turned up */
     const R = (a, e) => S(a, e) + pad + .005 + .008 * smooth(.2, -.8, cos(a)) * smooth(.2, 1.2, e) - .002 * smooth(1.2, 1.55, e);
     shellMesh(m, H, {R, shape: (a, e) => below(R, a, e), e0: -.5, GE: 64, th: .005, mat: 22, skin: () => head,
-      uv: (a, e, r) => [e * .17, a * r * 1.5], hem: (a, e) => rimHem(R, a, e, .004), hemOut: .002});
+      uv: (a, e, r) => [e * .17, knitV(a)], hem: (a, e) => rimHem(R, a, e, .004), hemOut: .002});
     const Rc = (a, e) => R(a, e) + .005;
     shellMesh(m, H, {R: Rc, shape: (a, e) => max(below(Rc, a, e), yOf(Rc, a, e) - rim(a) - .043), e0: -.5, e1: 1.3, GE: 50, th: .004, mat: 22, skin: () => head,
-      uv: (a, e, r) => [e * .17 + .3, a * r * 1.5], hem: (a, e) => smooth(.008, 0, abs(yOf(Rc, a, e) - rim(a) - .043)) + smooth(.004, 0, yOf(Rc, a, e) - rim(a)) * .7, hemOut: .003});
+      uv: (a, e, r) => [e * .17 + .3, knitV(a)], hem: (a, e) => smooth(.008, 0, abs(yOf(Rc, a, e) - rim(a) - .043)) + smooth(.004, 0, yOf(Rc, a, e) - rim(a)) * .7, hemOut: .003});
   } else if (ht == 2 || ht == 8) {
     /* a six-panel cap: a structured front, the crown following the head, the strap gap at the back,
        a curved bill and a button on top */
