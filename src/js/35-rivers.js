@@ -15,7 +15,7 @@ const RSTEP = 4;   // metres between river samples
 const REACH = {
   pool:  { hw: [6, 8.5],   D: [1.8, 2.6], v: [.22, .45], tu: .02, gr: .3, p: 2,   sl: .0003, len: [55, 110] },
   run:   { hw: [4.2, 6],   D: [.9, 1.3],  v: [.8, 1.2],  tu: .14, gr: .7, p: 2.4, sl: .003,  len: [40, 90] },
-  ford:  { hw: [6.5, 8.5], D: [.32, .5],  v: [.65, 1],   tu: .2,  gr: 1,  p: 5,   sl: .005,  len: [30, 55] },
+  ford:  { hw: [6.5, 8.5], D: [.32, .5],  v: [.6, .85],   tu: .2,  gr: 1,  p: 5,   sl: .005,  len: [30, 55] },
   rapid: { hw: [3.8, 5.2], D: [.55, .85], v: [2.6, 3.4], tu: .78, gr: 1,  p: 3,   sl: .028,  len: [30, 60] },
   chute: { hw: [2.1, 2.9], D: [1, 1.35],  v: [3.3, 4],   tu: .92, gr: .9, p: 1.7, sl: .04,   len: [16, 28] },
 };
@@ -55,6 +55,40 @@ function riverPaths(R, land, sites) {
     for (const c of RCH_) Rv[c] = new Float32Array(n);
     for (let i = 0; i < n; i++) { Rv.X[i] = P[i][0]; Rv.Z[i] = P[i][1] }
     RIVERS.push(Rv);
+  }
+}
+/* Building sites (barn, cabin, camp, wreck, lamp) level their ground (terrainH lerps to the site's height within R+16 m),
+   which would bury a river under up to several metres of ground. Every site too near a course moves out of its valley:
+   to the nearest clear spot, or along the road verge for the wrecks and rest stops that stand by the road. */
+function riverClearSites(sites) {
+  if (!RIVERS.length) return;
+  const need = r => (r.R || 8) + 16 + 24;       /* the pad and its fade, half the widest channel, a bank */
+  const rd = (x, z) => { let d = 1e9; for (const Q of RIVERS) for (let i = 0; i < Q.n; i++) d = min(d, hypot(x - Q.X[i], z - Q.Z[i])); return d };
+  const ok = (r, x, z) => rd(x, z) >= need(r) && rimDist(x, z) < -140 && hypot(x, z) > 150
+    && sites.every(s => s === r || hypot(s.x - x, s.z - z) > (s.R || 8) + (r.R || 8) + 30)
+    && PONDS.every(P => hypot(P.x - x, P.z - z) > P.R * 1.2 + (r.R || 8) + 26)
+    && CLIFFS.every(C => abs(hypot(x - C.x, z - C.z) - C.R) > (r.R || 8) + 40);
+  for (const r of sites) {
+    if (rd(r.x, r.z) >= need(r)) continue;
+    let to = null;
+    if (r.verge && ROAD) {
+      /* slide along the road, keeping to the same side */
+      const P = ROAD.pts, [, i0] = polyDist(P, r.x, r.z), dir0 = atan2(P[i0 + 1][0] - P[i0][0], P[i0 + 1][1] - P[i0][1]);
+      for (let k = 1; k < 40 && !to; k++) for (const sg of [1, -1]) {
+        const i = i0 + sg * k; if (i < 0 || i >= P.length - 1) continue;
+        const a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = hypot(dx, dz);
+        const x = a[0] - dz / l * r.verge.o * r.verge.side, z = a[1] + dx / l * r.verge.o * r.verge.side;
+        if (ok(r, x, z)) { to = [x, z, atan2(dx, dz)]; break }
+      }
+      if (to) r.yaw += to[2] - dir0;          /* it keeps its angle to the road */
+    } else {
+      for (let k = 1; k <= 22 && !to; k++) for (let a = 0; a < 16; a++) {
+        const g = a / 16 * TAU + k, x = r.x + cos(g) * k * 4, z = r.z + sin(g) * k * 4;
+        if (ok(r, x, z)) { to = [x, z]; break }
+      }
+    }
+    if (to) { r.x = to[0]; r.z = to[1] }
+    else { r.S = false; r.t = 'pine' }        /* nowhere to stand: it was never built */
   }
 }
 /* a winding course from A toward B: a smoothed random chain, then meanders, resampled every RSTEP metres and cut at the rim */
@@ -255,7 +289,7 @@ function riverProfile(R, Rv) {
     let v = mx(r.v, nb_ ? nb_.v : r.v), tu = mx(T.tu, T2.tu);
     /* a steep stretch inside a calm reach is a riffle */
     const sl = (L[max(0, i - 2)] - L[min(n - 1, i + 2)]) / (RSTEP * 4);
-    tu = max(tu, smooth(.01, .04, sl) * .75); v = max(v, min(3.6, .6 + sl * 70));
+    { const rf = smooth(.01, .04, sl); tu = max(tu, rf * .75); v = max(v, lerp(v, min(3.6, .6 + sl * 70), rf)) }
     /* bends: the deep line swings to the outside, a gravel bar builds on the inside, the outer bank is undercut */
     const kk = K[i], bar = smooth(.006, .03, abs(kk)) * (r.t == 'chute' ? .3 : 1), sg = kk > 0 ? 1 : -1;
     const th = -sg * min(.5, abs(kk) * 22) * hw * smooth(.002, .012, abs(kk));
@@ -460,11 +494,12 @@ function riverDress(R, Rv) {
       }
     }
   }
-  /* fallen logs across narrow fast water, away from the crossings */
+  /* fallen logs across narrow fast water, away from the crossings; every river gets at least two
+     (a second, looser pass takes any narrow enough stretch where the first found too few) */
   let logs = 0;
-  for (let i = 30; i < n - 30 && logs < 3; i += 6) {
+  for (const [pr, hcMax, any] of [[.12, 4.8, 0], [1, 6.4, 1]]) for (let i = 30; i < n - 30 && logs < (any ? 2 : 3); i += 6) {
     const ty = RTYPES[Rv.TY[i] | 0];
-    if ((ty != 'rapid' && ty != 'run' && ty != 'chute') || Rv.HC[i] > 4.8 || R() > .12) continue;
+    if ((!any && ty != 'rapid' && ty != 'run' && ty != 'chute') || Rv.HC[i] > hcMax || R() > pr) continue;
     if (RCROSS.some(c => c.R === Rv && abs(c.s - i * RSTEP) < 80) || RLOGS.some(l => l.R === Rv && abs(l.i - i) < 40)) continue;
     const ang = (R() - .5) * .7, nx = -Rv.TZ[i], nz = Rv.TX[i], dx = nx * cos(ang) + Rv.TX[i] * sin(ang), dz = nz * cos(ang) + Rv.TZ[i] * sin(ang);
     const half = max(Rv.WL[i], Rv.WR[i]) + 2.2 + R() * 1.5, rd = .28 + R() * .14, x = Rv.X[i], z = Rv.Z[i];

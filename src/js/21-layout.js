@@ -264,9 +264,11 @@ function buildLayout(land) {
     const o = r.t == 'wreck' ? 4.6 : 4.2;
     const nxp = px - dz / l * o * side, nzp = pz + dx / l * o * side;
     if (!farFromSites(nxp, nzp, 0) && sites.some(s => s !== r && hypot(s.x - nxp, s.z - nzp) < 30)) continue;
-    r.x = nxp; r.z = nzp;
+    r.x = nxp; r.z = nzp; r.verge = { side, o };
     r.yaw = atan2(dx, dz) + (r.t == 'lamp' ? (side > 0 ? -PI / 2 : PI / 2) : (R() - .5) * .5 + (R() < .5 ? PI : 0));
   }
+  /* a building's levelled ground would bury a river: sites too near one move out of its valley (35-rivers) */
+  riverClearSites(sites);
 
   /* trails: a spanning tree over the sites, the overlook and the ponds, plus spurs to the road */
   {
@@ -311,7 +313,7 @@ function buildLayout(land) {
       const g = hypot(gx, gz);
       dir = dampA(dir, want, g > .05 ? 1.2 : .25, 1) + (R() - .5) * .35;
       x += sin(dir) * 7; z += cos(dir) * 7;
-      if (!farFromSites(x, z, 18) || CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 16)) { [x, z] = pts[pts.length - 1]; break }
+      if (!farFromSites(x, z, 30) || CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 16)) { [x, z] = pts[pts.length - 1]; break }
       const g0 = hFeat(x, z) - .45;                   /* hFeat: river valleys and earlier creeks are already cut */
       if (g0 > lv + 1) { [x, z] = pts[pts.length - 1]; break }   /* the land rises ahead: no canyons, it pools here instead */
       /* circling in a hollow: it pools here */
