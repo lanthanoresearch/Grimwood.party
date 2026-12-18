@@ -23,7 +23,7 @@ function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):ISZ[e.tool.k]||1;const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:IM[e.tool.k]||e.tool.k,p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
  const ids=['L','R'];for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
-  else props.push({m:IM[it.k]||it.k,p:H,q:dirQ(g),s:ISZ[it.k]?[.085,.07,.08]:undefined,ts:1})}
+  else props.push({m:IM[it.k]||it.k,p:H,q:dirQ(g,h.r=='tool'&&P['eg'+ids[i]]||[0,1,0])/* the edge leads (88-weapons swingKeys) */,s:ISZ[it.k]?[.085,.07,.08]:undefined,ts:1})}
  const hb=(o)=>{const R=P.Rh;return add(P.hea,m3v(R,o))};if(!e.headless&&!(e===CAMV.hide)){if(e.nvg)props.push({m:'nvg',p:hb([0,.114,.062]),q:m3q(P.Rh),ts:1});if(e.helm)props.push({m:'helm',p:hb([0,.142,-.016]),q:m3q(P.Rh),ts:1})}}
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
@@ -45,7 +45,7 @@ function camFor(e,dt){const m=e.mon,y=IN.yaw,p=IN.pitch;const D=norm([sin(y)*cos
 const stance=()=>{const h=IN.d.crouch&&performance.now()-(IN.ct||0)>260;return min(2,(IN.st||0)+(h?1:0))};
 function crDown(){IN.ct=performance.now();IN.d.crouch=1}function crUp(){if(IN.d.crouch&&performance.now()-IN.ct<=260)IN.st=((IN.st||0)+1)%3;IN.d.crouch=0}
 function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&(k.crouch||IN.cr)?1:0;if(I.jump&&IN.st&&!e.mon){IN.st=0;I.jump=0}I.use=k.act?1:0;if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);I.fp=S.fp&&!e.mon?1:0;
- const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:madd(O,D,20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:1.45,0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D}
+ const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:huntAimAt(e,O,D)/* 88-weapons */,eye=aimEye(e),v=sub(tg,eye);if(!e.mon)I.at=tg.map(q=>round(q*100)/100);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D}
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);

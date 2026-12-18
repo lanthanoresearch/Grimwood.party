@@ -21,8 +21,11 @@ function throwAimUp() { if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
 const throwAiming = e => !!(IN.thw && IN.rmb && e.tool);
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
-  if (S.fp && !e.mon) return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
-  const D = CAMV.D || aimDir(e), O = CAMV.pos, tg = e.mon ? monAimAt(e, O, D) : madd(O, D, 20), eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : 1.45, 0]), v = sub(tg, eye);
+  if (!CAMV.D) return aimDir(e);
+  /* a hunter: from the eyes to what the middle of the screen covers (88-weapons huntAimAt), first or third person */
+  const D = CAMV.D, O = CAMV.pos, eye = aimEye(e);
+  if (!e.mon) return norm(sub(huntAimAt(e, O, D), eye));
+  const tg = monAimAt(e, O, D), v = sub(tg, eye);
   const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
   return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
 }
@@ -104,8 +107,9 @@ function aimPoint(e) {
   }
   const crawl = e.state == 'crawl';
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
-    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : 1.45, 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
-    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
+    const sg = k == 'shotgun', o = aimEye(e), r = aimRay(o, d, sg ? 40 : 80, e, sg ? .35 : .3);
+    /* the ring: how wide the pattern is at that distance (88-weapons GUN cone), and the wobble of a bad grip */
+    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = (sg ? GUN.shotgun.cone * r.t : 0) + (bad ? .06 * r.t : 0); return r;
   }
   if (t && (useKind(e) == 'throw' || throwAiming(e))) {
     const o = add(e.pos, [0, crawl ? .5 : 1.6, 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
@@ -114,8 +118,8 @@ function aimPoint(e) {
     return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11);
   }
   /* swinging something, or bare hands: the end of your reach */
-  const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, o = add(e.pos, [0, crawl ? .4 : 1.4, 0]);
-  return aimRay(o, d, W.r, e);
+  /* the blow's own test (88-weapons strikeAt): the dot is on what it would hit, or at the end of the reach */
+  return strikeAt(e, aimEye(e), d, k || (e.lt ? e.lt.k : 'none'));
 }
 /* Your own creature in third person stands between the camera and what it goes for: a hunter right in front of it
    would be hidden behind its back, with the dot drawn on its fur. So where its body hides the person a blow is locked
