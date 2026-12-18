@@ -36,3 +36,23 @@ Everything should be really, really clean."
   existing options. Defaults are sensible; a "Reset to defaults" in the popup.
 - When a night ends, everybody stays in your lobby (party) and the host can start another straight away (Play again) with the same
   settings or change them; see friends.md for parties.
+
+## Added later by the owner: the back button and leaving games
+"make sure that while you're navigating stuff, the back button on browser or mobiles works the way you'd expect, and it goes back
+and stuff. The only caveat is when you're in a game, it's like, hey, are you sure you want to leave? Because if you leave, leave
+public game open as long as there's a player in it. As long as a player's in it, the server can keep it running and stuff, but as
+soon as there's no players left, the game closes. And so, like, if somebody goes to leave, like, let them know, like, hey, like, if
+they go to leave and there's somebody else playing, that's fine. If they go to leave and nobody else is playing, say, hey, this
+will close the entire game. Do you want to leave? They can say yes, and absolutely."
+- Back button (browser back, Android system back/gesture, installed PWA, Esc on desktop where it makes sense): every screen and
+  overlay is a history entry (history.pushState / popstate), so Back closes the top overlay or goes to the previous screen exactly
+  as expected (e.g. Customize -> Main menu; Settings tab -> Settings closed; Play -> Main menu; Advanced options popup -> setup);
+  Back at the main menu leaves the app normally. No double entries, no dead ends, works after reloads and with ?join= links.
+- In a game (lobby with others, or a night in progress), Back opens a styled confirmation: "Leave the game?". If other real
+  players remain: "The game keeps going for the others." If you are the last real player (bots don't count): "This will close
+  the entire game." Yes leaves; No stays (and restores the history entry so the next Back asks again).
+- Games stay alive while any real player is in them: when the host leaves (or disconnects), host duties migrate to another
+  player (the code stays the same; state is handed over or reconstructed from the new host's snapshot; everyone sees a brief
+  "<name> is now hosting" note); the game closes only when no real players are left; the open-games list drops it then.
+- Tests: Playwright history navigation through every screen (desktop + Android emulation), the leave dialog in both cases,
+  host migration with three browser contexts mid-night.

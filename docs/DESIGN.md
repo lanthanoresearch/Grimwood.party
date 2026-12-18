@@ -23,6 +23,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   `src/js/39-stats.js` (`heroStats(ap, kit)`) is the single source of truth, used by the simulation and the menu.
 
 ### Play flow and lobbies
+- The browser/phone Back button works as expected on every screen. In a game, Back asks "Leave the game?"; if you are the last
+  real player it warns that this closes the whole game. Games stay alive (host passes to another player) while any real player
+  remains, and close when none are left.
 - Game setup shows only the main options (map, fill with bots, players, how many monsters, who is the monster, open game);
   everything else (object density, which items spawn, night length, ...) is in an Advanced options popup.
 - A game gets its code when it is created and keeps it for its whole life (lobby, every night, results). Anyone with the code can
