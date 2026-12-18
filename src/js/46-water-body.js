@@ -129,12 +129,13 @@ function waterStep(e, dt) {
 }
 function torchWet(e, L) {
   const W = e.rig && e.rig.w, h = e.hold && (e.hold[0] && e.hold[0].r == 'light' ? 0 : e.hold[1] && e.hold[1].r == 'light' ? 1 : -1);
+  if (e.wdu > .6) return true;
   if (W && W.haL && h >= 0) return W['ha' + (h ? 'R' : 'L')][1] < L - .03;
   return e.under > .6 || e.state == 'down' && e.wd > .25;
 }
 function waterDry(e, dt, B) {
   if (e.wsw) { e.wsw = 0; if (e.state != 'dead') e.ground = false }
-  e.wL = null; e.wd = e.wr = e.wp = 0; e.wdx = e.wdz = e.wcx = e.wcz = e.wspd = 0; e.wA = 1; e.under = 0; e.wbob = 0; e.wcar = 0;
+  e.wL = null; e.wd = e.wr = e.wp = 0; e.wdx = e.wdz = e.wcx = e.wcz = e.wspd = 0; e.wA = 1; e.under = 0; e.wbob = 0; e.wcar = 0; e.wdu = 0;
   breathStep(e, dt, B);
 }
 
@@ -203,7 +204,8 @@ function swimStep(e, I, dt, wx, wz) {
   let bob = 0;
   if (!M && (e.tired || e.drown) && !hp) bob = .22 * smooth(.25, .85, sin(e.wbp * 2.1) * .5 + .5) * (e.drown ? 1.3 : 1);
   if (random() < dt * (e.wturb || 0) * (e.wspd || 0) * (M ? .05 : .2)) e.wdk = .5 + random() * (M ? .4 : 1.4);
-  if (e.wdk > 0) { e.wdk -= dt; bob = max(bob, M ? .5 : .3) }
+  /* rolled under for more than a moment, the arm comes down to fight back up (a held torch goes in with it) */
+  if (e.wdk > 0) { e.wdk -= dt; bob = max(bob, M ? .5 : .3); e.wdu = e.under > .5 ? (e.wdu || 0) + dt : 0 } else e.wdu = 0;
   e.wbob = damp(e.wbob || 0, bob, 6, dt);
   /* white water can roll a swimmer over and under */
   if (!M && !hp && (e.wspd || 0) > 2.4 && (e.wturb || 0) > .45 && random() < dt * .12 * e.wturb * (e.tired ? 2 : 1)) { fall(e, 'stagger'); e.fallK = [(e.wcx || 0) * .5, -.3, (e.wcz || 0) * .5] }

@@ -30,10 +30,13 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
 const want = k => !ONLY.length || ONLY.includes(k);
 
 /* everyone else out of the way and still; my input comes from window.__I */
+/* the first-match "how to play" card pauses the game: close it */
+await E(`if(typeof closeHow=='function'&&!$('how').hidden)closeHow(0);paused=false;0`);
 await E(`window.__NOPOST=1;G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);if(e.ai)e.ai.gone=1e9}});
  window.__I={mx:0,mz:0,run:0,stance:0};readInput=e=>({...IDLE,...window.__I,yaw:e.look,pitch:0});0`);
 /* a flat, open stretch of ground for the fake river */
-const site = JSON.parse(await E(`(()=>{let b=null;for(let r=30;r<300&&!b;r+=10)for(let a=0;a<16&&!b;a++){const cx=cos(a/16*TAU)*r,cz=sin(a/16*TAU)*r;let lo=1e9,hi=-1e9,bad=0;for(let i=-6;i<=6;i+=1.5)for(let j=-16;j<=16;j+=1.5){const x=cx+i,z=cz+j,h=surf(x,z,999);lo=min(lo,h);hi=max(hi,h);if(waterAt(x,z)!=null||structAt(x,z))bad=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.8)bad=1});}if(!bad&&hi-lo<5)b=[cx,cz,lo]}return JSON.stringify(b)})()`));
+/* (a second, looser pass when this match's map has no such open stretch: thinner tree margin, a little more slope) */
+const site = JSON.parse(await E(`(()=>{let b=null;for(const[tm,sl]of[[.8,5],[.2,8]])for(let r=30;r<700&&!b;r+=10)for(let a=0;a<16&&!b;a++){const cx=cos(a/16*TAU)*r,cz=sin(a/16*TAU)*r;let lo=1e9,hi=-1e9,bad=0;for(let i=-6;i<=6;i+=1.5)for(let j=-16;j<=16;j+=1.5){const x=cx+i,z=cz+j,h=surf(x,z,999);lo=min(lo,h);hi=max(hi,h);if(waterAt(x,z)!=null||structAt(x,z))bad=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+tm)bad=1});}if(!bad&&hi-lo<sl)b=[cx,cz,lo]}return JSON.stringify(b)})()`));
 console.log('site', site);
 /* river(depth, speed, turb): flows along +x through the site, 16 m wide (z within +-8); the surface follows the ground so the depth is even */
 const river = (d, spd, turb = 0, W = 8) => E(`(()=>{const[cx,cz]=${JSON.stringify(site)};WB.fake=(x,z)=>{if(abs(z-cz)>${W}||abs(x-cx)>40)return null;const b=terrainH(x,z);return{L:b+${d},b,d:${d},vx:${spd},vz:0,spd:${spd},turb:${turb},kind:'river'}};return 0})()`);
