@@ -14,6 +14,11 @@ function aimDotEl() {
   r.style.cssText = 'position:fixed;left:0;top:0;border-radius:50%;border:1px solid rgba(236,229,214,.32);box-shadow:0 0 0 1px rgba(13,9,7,.25);pointer-events:none;z-index:5;opacity:0;transition:opacity .15s;will-change:transform';
   document.body.append(r, d); AIMD.el = d; AIMD.ring = r; return d;
 }
+/* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot follows the
+   arc to where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
+function throwAimDown() { const m = G.me; IN.thw = !!(m && m.tool && (m.mon || !(m.tool.ammo > 0)) && alive(m)) }
+function throwAimUp() { if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
+const throwAiming = e => !!(IN.thw && IN.rmb && e.tool);
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
   if (S.fp && !e.mon) return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
@@ -61,7 +66,7 @@ function aimPoint(e) {
   const d = aimNowDir(e), t = e.tool, k = t ? t.k : null;
   if (e.mon) {
     const eye = add(e.pos, [0, 2.9, 0]);
-    if (t && IN.rmb) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
+    if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
       return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), (ROD[k] || [0, .1])[1], e.id, false) }
     /* claws or a club: the person it would lock on to, else the end of its reach */
     const H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
@@ -73,7 +78,7 @@ function aimPoint(e) {
     const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : 1.45, 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
     const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
   }
-  if (t && useKind(e) == 'throw') {
+  if (t && (useKind(e) == 'throw' || throwAiming(e))) {
     const o = add(e.pos, [0, crawl ? .5 : 1.6, 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
     return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true);
   }
