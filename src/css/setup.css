@@ -49,6 +49,8 @@
 }
 /* held sideways: the left column takes Rules too, so Things to find has the right column to itself */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
+ /* a definite row, so the card is exactly the screen's height and only the options scroll, not the whole page */
+ #adv{grid-template-rows:minmax(0,1fr)}
  #advO{grid-template-rows:auto auto 1fr}
  #advO>section:nth-child(3){grid-column:1;grid-row:3}
  #advO>section:nth-child(4){grid-column:2;grid-row:1/span 3}
