@@ -49,8 +49,11 @@ function monsterFur() {
       /* the card faces the body (covers it) or stands out of it (a ragged edge on the silhouette) */
       const sideT = norm(cross(d, n)), sideN = norm(sub(n, mul(d, dot(n, d)))), fin = rnd();
       const side = norm(madd(mul(sideT, 1 - fin), sideN, fin * .9));
-      const w = (kind == 'mane' ? .011 : kind == 'crest' ? .01 : kind == 'fringe' ? .009 : .008) * (.7 + .6 * rnd());
-      const s = {pts, side, n, w, col: kind == 'tuft' ? (rnd() < .5 ? 1 : 0) : 1, bones: [u8[o + 24], u8[o + 25], u8[o + 26], u8[o + 27]], wts: [u8[o + 20], u8[o + 21], u8[o + 22], u8[o + 23]], rid: floor(rnd() * 250) - 125};
+      /* a long lock is either a matted clump (wavy strands packed tight, narrow) or loose hairs straggling off it
+         (the atlas's sparse column, wider): never a solid ribbon */
+      const loose = kind != 'tuft' && rnd() < .6, col = loose ? 3 : 1;
+      const w = (kind == 'mane' ? .011 : kind == 'crest' ? .01 : kind == 'fringe' ? .009 : .008) * (.7 + .6 * rnd()) * (loose ? 1.6 : 1);
+      const s = {pts, side, n, w, col, bones: [u8[o + 24], u8[o + 25], u8[o + 26], u8[o + 27]], wts: [u8[o + 20], u8[o + 21], u8[o + 22], u8[o + 23]], rid: floor(rnd() * 250) - 125};
       G_[head ? 'head' : 'body'][kind == 'tuft' ? 'short' : 'long'].push(s);
     }
   }
@@ -65,7 +68,7 @@ function monsterFur() {
   strands.forEach((s, si) => {
     const P = s.pts, m = P.length;
     for (let k = 0; k < m; k++) {
-      const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)])), w = s.w * (1 - .9 * pow(t, 1.4));   // a matted lock: full at the root, a point at the tip
+      const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)])), w = s.w * (1 - (s.col == 3 ? .5 : .9) * pow(t, 1.4));   // a matted lock: full at the root, a point at the tip
       for (let e = 0; e < 2; e++) {
         const q = madd(P[k], s.side, (e - .5) * w), o = v * HAIRV;
         f[v * FW] = q[0]; f[v * FW + 1] = q[1]; f[v * FW + 2] = q[2];

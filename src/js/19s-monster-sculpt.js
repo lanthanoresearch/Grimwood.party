@@ -54,7 +54,7 @@ function monsterBody() {
   const back = (y, x = 0) => { let z = -.6; for (let it = 0; it < 40; it++) { const d = sdAll(p, x, y, z); if (d < .001) break; z += d * .9 } return z };
   for (let i = 0; i < 15; i++) {
     const y = 1.1 + i * .058, z = back(y), b = y < 1.2 ? 0 : y < 1.45 ? 1 : y < 1.9 ? 2 : 3, r = .02 + .007 * smooth(1.3, 1.7, y);
-    P([0, y, z + .012], [0, y + .015, z - .016], r, r * .55, b, 0, .018, {fur: .35, tg: 2});
+    P([0, y, z + .012], [0, y + .015, z - .016], r, r * .55, b, 0, .018, {fur: .55, tg: 2});
   }
   /* old wounds: three parallel gashes raked across the left shoulder and back, one across the right ribs */
   for (let i = 0; i < 3; i++) {
@@ -70,7 +70,7 @@ function monsterBody() {
   P([0, 1.9, .118], [0, 1.94, .136], .022, .022, 3, 0, .03, {fur: .4, tg: 2});
 
   /* ---- arms ---- */
-  M([.37, 1.86, -.005], [.44, 1.8, -.01], .058, .054, 5, 0, .05, {fur: .9});                          // a round, low shoulder rolled forward
+  M([.36, 1.845, .01], [.43, 1.78, .0], .054, .05, 5, 0, .05, {fur: .9});                          // a round, low shoulder rolled forward
   M([.44, 1.8, -.03], [.665, 1.27, -.09], .066, .05, 5, 0, .05, {fur: .9});
   M([.48, 1.68, .02], [.62, 1.38, -.025], .048, .034, 5, 0, .04, {fur: .7});
   M([.47, 1.72, -.095], [.63, 1.36, -.14], .054, .034, 5, 0, .04, {fur: .95});

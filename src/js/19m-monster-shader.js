@@ -62,20 +62,23 @@ const MON_FS = `
   /* the clumps wander: the coat parts and swirls a little instead of running in straight carved grooves */
   u+=vec2(fb(vR*7.)-.5,fb(vR*7.+5.)-.5)*.05+vec2(fb(vR*23.+2.)-.5,0.)*.012;
   float dens=fur+(fb(vR*6.)-.5)*.4;if(dens<.42+h*.2)discard;
-  vec2 CS=an.y>.8?vec2(100.):vec2(105.,32.);vec4 cl=mcell(u*CS);float conv=h*(.45+.3*cl.w);
+  /* (on top of the back the hair runs back along the body: streaks there too, round clumps read as scales) */
+  vec2 CS=an.y>.8?vec2(130.,16.):vec2(130.,16.);vec4 cl=mcell(u*CS);
+  /* each strand ends at its own height: with only a few shells the clumps' edges would step in rings (petals) */
+  float hj=h+(v3(vR*vec3(900.,260.,900.))-.5)*.22;float conv=clamp(hj,0.,1.)*(.45+.3*cl.w);
   /* each clump ends at its own length, each strand in it a little short of that: ragged tips, never one sheet */
   float cL=.55+.45*fract(cl.w*7.31);if(h>cL||cl.z>(.92-.12*cl.w)*(1.-conv))discard;
   vec2 su=u-(cl.xy/CS)*conv/(1.-conv);
-  vec2 FS=an.y>.8?vec2(420.):vec2(420.,110.);vec2 sc=su*FS,sf=fract(sc)-.5,sh=fract(sin(vec2(dot(floor(sc),vec2(127.1,311.7)),dot(floor(sc),vec2(269.5,183.3))))*43758.5);vec4 st=vec4(0.,0.,length(sf-(sh-.5)*.3),sh.x);float k=smoothstep(.9,.3,length(fwidth(su*FS)));
+  vec2 FS=an.y>.8?vec2(420.,110.):vec2(420.,110.);vec2 sc=su*FS,sf=fract(sc)-.5,sh=fract(sin(vec2(dot(floor(sc),vec2(127.1,311.7)),dot(floor(sc),vec2(269.5,183.3))))*43758.5);vec4 st=vec4(0.,0.,length(sf-(sh-.5)*.3),sh.x);float k=smoothstep(.9,.3,length(fwidth(su*FS)));
   if(k>.05&&(st.z>mix(1.,.42*(1.-.4*h/cL),k)||h>cL*mix(1.,.55+.45*st.w,k)))discard;
   /* near-black at the roots, dark brown-grey toward the tips, a few clumps greyed or rust-brown */
   vec3 root=vec3(.006,.0052,.0047),tip=cl.w>.92?vec3(.036,.035,.034):cl.w<.06?vec3(.032,.02,.014):vec3(.022,.019,.017);
   A=mix(root,tip,smoothstep(0.,1.,h/cL))*(.55+.9*fract(cl.w*3.7))*mix(1.,.75+.5*st.w,k)*tint;
   /* (almost no surface glint: with a torch held at the eye a glossy lobe lit every clump of the coat tan; the sheen
      along the strands is mSheen's) */
-  R=.72;sp=.008;ao=mix(.12,1.,h*h)*mix(.45,1.,vE.x);tr=.3;gore=false;
+  R=.72;sp=.008;ao=mix(.28,1.,h*h)*mix(.45,1.,vE.x);tr=.3;gore=false;
   /* each clump is a cone of hair: its side turns away from the clump's middle, so every clump takes the light its own way */
-  vec2 tl=-cl.xy*.8*(.4+h);if(an.y<=.8)tl.y*=.1;/* (across the hair only: a tilt along it shaded every clump as a scale) */dn=an.y>.8?vec3(tl.x,0.,tl.y):an.x>an.z?vec3(0.,tl.y,tl.x):vec3(tl.x,tl.y,0.);
+  vec2 tl=-cl.xy*.8*(.4+h);tl.y*=.1;/* (across the hair only: a tilt along it shaded every clump as a scale) */dn=an.y>.8?vec3(tl.x,0.,tl.y):an.x>an.z?vec3(0.,tl.y,tl.x):vec3(tl.x,tl.y,0.);
   vec3 T=normalize(qrot(vQ,normalize(vec3(0.,-1.,0.)-nr*(-nr.y)+vec3(0.,0.,.001))));
   xs+=mSheen(vP,T,Ng,A,ao);}
  else if(M==0){
