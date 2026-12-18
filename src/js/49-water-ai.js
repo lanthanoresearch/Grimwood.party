@@ -43,7 +43,8 @@ function wRoute(e, A, T) {
   else if (X && X.none) return T;
   else if (X) {
     /* to the near bank, through, and out the other side */
-    if (!X.in && dist2(X.a, e.pos) < 2.5) X.in = 1;
+    /* (or a few metres short of it and getting nowhere closer: the bank is in the way, so in from here) */
+    if (!X.in && (dist2(X.a, e.pos) < 2.5 || A.nogo > G.t - .5 && dist2(X.a, e.pos) < 7)) X.in = 1;
     if (X.in) { A.wok = G.t + .6; if (dist2(X.b, e.pos) < 2.5) { A.wx = null; return T } return X.b }
     return X.a;
   }
