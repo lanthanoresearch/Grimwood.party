@@ -8,7 +8,7 @@
    (the guard). Back pops it; the game takes one step back through its own screens, and if there is still
    somewhere to go back from, the guard goes back on. One entry at most, so history never fills up and there is
    nothing stale to go Forward to. It survives reloads (the guard is recognised by its state). */
-const NAV = {on: !!(history.state && history.state.gw == 'guard'), ign: 0};
+const NAV = {on: !!(history.state && history.state.gw == 'guard'), self: 0};
 /* is there anything to go back from? */
 function navDeep() {
   if (!$('load').hidden || !$('warn').hidden) return false;
@@ -34,16 +34,22 @@ function navStep() {
 }
 /* keep the guard in step with what is showing */
 function navSync() {
-  if (performance.now() < NAV.ign) return;
+  /* our own history.back() has not landed yet. Its popstate can come late when the page is busy (building the
+     woods takes seconds on a phone), so we wait for it rather than for a set time: about 3 s of the page actually
+     running (this runs every 150 ms, and a busy page skips the runs it missed) */
+  if (NAV.self) { if (++NAV.self > 20) NAV.self = 0; return }
+  /* a loading cover (the game starting, a night being built for someone joining): leave history as it is until
+     it is gone. Taking the guard off here would make a Back of our own that lands in the middle of the night. */
+  if (!$('load').hidden || !$('warn').hidden) return;
   const deep = navDeep();
   try {
     if (deep && !NAV.on) { history.pushState({gw: 'guard'}, ''); NAV.on = true }
-    else if (!deep && NAV.on) { NAV.on = false; NAV.ign = performance.now() + 1500; history.back() }   // the popstate this makes is ours
-  } catch (e) {}
+    else if (!deep && NAV.on) { NAV.on = false; NAV.self = 1; history.back() }   // the popstate this makes is ours
+  } catch (e) { NAV.self = 0 }
 }
 addEventListener('popstate', () => {
-  if (performance.now() < NAV.ign) { NAV.ign = 0; NAV.on = !!(history.state && history.state.gw == 'guard'); return }
   NAV.on = !!(history.state && history.state.gw == 'guard');
+  if (NAV.self) { NAV.self = 0; return }      // ours (see navSync)
   if (NAV.on) return;                         // Forward, back onto the guard
   if (navDeep()) navStep();
   navSync();

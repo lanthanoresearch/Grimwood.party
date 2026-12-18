@@ -37,13 +37,16 @@ log('server on', port);
 /* ---- browsers ---- */
 const launch = () => chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
 const errs = [];
+/* the detail tier the pages build with (TIER=low|med|high). Medium by default: under a starved test machine the
+   low tier's pages were the ones that stalled and grew (see docs/work/join-anytime.md, notes) */
+const TIER = ['low', 'med', 'high'].includes(process.env.TIER) ? process.env.TIER : 'med';
 const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 async function player(name, opts = {}, path = '') {
   const ctx = await b.newContext(opts.ctx || {viewport: {width: 1024, height: 600}});
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
-  await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} }, name);
+  await p.addInitScript(q => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, TIER);
   await p.goto(url + path);
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await p.evaluate(() => window.__ready);

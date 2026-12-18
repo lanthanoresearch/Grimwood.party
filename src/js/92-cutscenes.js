@@ -134,7 +134,7 @@ function riseCam(dt) {
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
 /* the results' words; with two monsters they speak of both */
-const riseHead = R => R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'Both of them bled out' : 'It bled out') : 'Dawn';
+const riseHead = R => R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn';
 function riseLine(R) {
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
   if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
