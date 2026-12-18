@@ -372,6 +372,8 @@ Object.assign(Net.on, {
     if (m.from != 'server' || !LB.code || m.code != LB.code) return;
     LB.hostId = m.host;
     if (m.host == Net.id) { becomeHost(String(m.old || '')); return }
+    /* still knocking: the old host may never have seen it, so ask the new one */
+    if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
     LB.host = false; if (waiting) unwait();
     const p = LB.players.find(p => p.id == m.host);
     toast((p ? cleanName(p.name) : 'Someone else') + ' is now hosting');

@@ -3,7 +3,8 @@
 //   open-games list. Everyone must see everyone, the code must stay the same through the night, the results
 //   and the next night, pause must show the code, a ?join=CODE link must work, a private game must not be
 //   listed, and 'no such game' / 'full' must come back at once.
-// Usage: node scripts/test-join.mjs [outDir]     (screenshots go to outDir, default ./.shots-join)
+// Usage: node scripts/test-join.mjs [outDir]     (screenshots go to outDir, default ./.shots-join; SHOTS=0 skips them,
+//        which needs much less memory: each screenshot of a night draws it in software)
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -49,23 +50,40 @@ async function player(name, opts = {}, path = '') {
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   return {p, E, until, name};
 }
-const shot = async (P, n) => { try { await P.E(`try{draw(.016)}catch(e){}`) } catch (e) {} try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 90000}) } catch (e) { log('shot failed', n, e.message.split('\n')[0]); return }; log('shot', n) };
+const SHOTS = process.env.SHOTS != '0';
+const shot = async (P, n) => { if (!SHOTS) return; try { await P.E(`try{draw(.016)}catch(e){}`) } catch (e) {} try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 90000}) } catch (e) { log('shot failed', n, e.message.split('\n')[0]); return }; log('shot', n) };
 
-try {
-  const [A, B, C] = await Promise.all([player('Ada'), player('Bram', {ctx: PHONE}), player('Cleo', {ctx: {...PHONE, viewport: {width: 844, height: 390}}})]);
-  log('three pages up');
-  for (const P of [A, B, C]) await P.until(`Net.kind=='online'`, 'connected');
-
-  /* A: an open game; the server gives it its code */
+/* The test runs in parts, each with fresh pages: a page of the game is heavy (the world, drawn in software here),
+   and a few of them for many minutes is more than a shared test machine likes. parts=1,2,3,4 picks some. */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const close = async (...Ps) => { for (const P of Ps) try { await P.p.context().close() } catch (e) {} };
+const people = P => P.E(`JSON.stringify(G.ents.filter(e=>!e.mon).map(e=>e.name).sort())`);
+let live = [];
+const endNight = async A0 => {
+  await A0.E(`endGame('dawn');G.endAt=performance.now()-6000`);
+  for (const P of live) await P.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
+  for (const P of live) await P.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('dawn'),false)}`);
+};
+/* A: an open game; the server gives it its code; the night starts */
+async function openNight(A) {
   await A.E(`SET.open=true;SET.fill=true;SET.max=4;SET.mon=1;SET.who='ai';SET.len=20;SET.name='Night Owls';hostGame(0)`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&Net.room==LB.code`, 'got a code from the server');
   const code = await A.E('LB.code'); log('code', code);
   await A.E(`$('bGo').click()`);
   await A.until(`G.phase=='play'`, 'night started');
   ok(await A.E(`G.setup.code`) == code && await A.E('Net.room') == code, 'the night keeps the code (no match id room)');
-  const mid1 = await A.E('G.setup.mid');
-  await A.p.waitForTimeout(1500);
 
+  await A.p.waitForTimeout(1500);
+  return code;
+}
+const joinBy = async (P, code) => { await P.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`) };
+
+/* 1. joining in the middle of a night: by code and from the open games list; the pause card */
+async function part1() {
+  log('--- part 1: joining mid-night');
+  const [A, B, C] = await Promise.all([player('Ada'), player('Bram', {ctx: PHONE}), player('Cleo', {ctx: {...PHONE, viewport: {width: 844, height: 390}}})]);
+  for (const P of [A, B, C]) await P.until(`Net.kind=='online'`, 'connected');
+  const code = await openNight(A);
   /* B joins mid-night with the code */
   const t0 = Date.now();
   await B.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`);
@@ -90,7 +108,8 @@ try {
   /* what each side saw, for when it goes wrong */
   await A.E(`window.__jl=[];{const f=Net.on.join;Net.on.join=m=>{__jl.push([Date.now()%1e6,m.from,m.name,G.phase]);return f(m)}}`);
   await C.E(`window.__rx=[];{const f=Net.rx.bind(Net);Net.rx=m=>{if(m&&m.t!='s'&&m.t!='who')__rx.push([Date.now()%1e6,m.t,m.from,m.why||'']);return f(m)}}`);
-  await C.p.click('#olist .og', {timeout: 60000});
+  /* tap the row (the list refreshes every few seconds, so find it afresh) */
+  await C.until(`(()=>{const b=[...document.querySelectorAll('#olist .og')].find(b=>b.dataset.code=='${code}');if(b)b.click();return !!b})()`, 'tapped the game in the list', 60000);
   if (!await C.until(`G.phase=='play'&&!!G.me`, 'joined mid-night from the list', 45000)) {
     log('   host got joins', await A.E(`JSON.stringify(__jl)`), 'players', await A.E(`JSON.stringify(LB.players.map(p=>p.name))`), 'phase', await A.E('G.phase'));
     log('   C got', await C.E(`JSON.stringify(__rx.slice(-20))`), 'C id', await C.E('Net.id'), 'now', await C.E('Date.now()%1e6'));
@@ -115,14 +134,25 @@ try {
   await B.E(`togglePause(false)`);
   await A.E(`togglePause(true)`); await shot(A, 'pause-host-1024x600'); await A.E(`togglePause(false)`);
 
+  await close(A, B, C);
+}
+
+/* 2. after a night: Play again with everyone, Change settings takes everyone to the lobby, same code throughout */
+async function part2() {
+  log('--- part 2: after a night');
+  const [A, B, C] = await Promise.all([player('Ada'), player('Bram', {ctx: PHONE}), player('Cleo', {ctx: {...PHONE, viewport: {width: 844, height: 390}}})]);
+  for (const P of [A, B, C]) await P.until(`Net.kind=='online'`, 'connected');
+  await A.E(`SET.open=true;SET.fill=true;SET.max=4;SET.mon=1;SET.who='ai';SET.len=20;SET.name='Night Owls';hostGame(0)`);
+  await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&Net.room==LB.code`, 'got a code from the server');
+  const code = await A.E('LB.code');
+  for (const P of [B, C]) { await joinBy(P, code); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby', 30000) }
+  await A.until(`LB.players.length==3`, 'host sees both');
+  await A.E(`$('bGo').click()`);
+  for (const P of [A, B, C]) await P.until(`G.phase=='play'&&!!G.me`, 'first night', 60000);
+  const mid1 = await A.E('G.setup.mid');
+  live = [A, B, C];
   /* the night ends; results: the host has Play again (the next night at once) and Change settings, the others Back to the lobby */
-  const endNight = async () => {
-    await A0.E(`endGame('dawn');G.endAt=performance.now()-6000`);
-    for (const P of live) await P.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
-    for (const P of live) await P.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('dawn'),false)}`);
-  };
-  let A0 = A, live = [A, B, C];
-  await endNight();
+  await endNight(A);
   ok(await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`) && await B.E(`$('bAgain').textContent=='Back to the lobby'&&$('bLobby').hidden`), 'results: host has Play again + Change settings, players have Back to the lobby');
   await A.until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}'&&r.ph=='res')})()`, 'listed as between nights', 12000);
   await shot(A, 'results-host');
@@ -132,7 +162,7 @@ try {
   ok(await B.E(`!!G.me&&G.me.name=='Bram'`) && await C.E(`!!G.me&&G.me.name=='Cleo'`), 'B and C are in the second night as themselves');
 
   /* second night over: Change settings takes the host to the lobby, and everyone on the results follows */
-  await endNight();
+  await endNight(A);
   await A.E(`$('bLobby').click()`);
   ok(await A.E(`LB.code`) == code && await A.E('Net.room') == code && !(await A.E(`$('lobby').hidden`)), 'host back in the lobby with the same code');
   for (const P of [B, C]) await P.until(`!$('lobby').hidden&&LB.players.length==3`, 'followed the host into the lobby', 15000);
@@ -143,37 +173,47 @@ try {
   for (const P of live) await P.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code}'`, 'third night, same code');
   ok(await C.E('G.setup.opt.map') == 0, 'the new map choice reached everyone');
 
+  await close(A, B, C);
+}
+
+/* 3. a ?join=CODE link mid-night, then the host leaves (the dialog) and the next host vanishes (closes the tab):
+   three browsers in one night, the code and the night go on, and the game closes when the last one leaves */
+async function part3() {
+  log('--- part 3: a link, and hosts leaving mid-night');
+  const [A, B] = await Promise.all([player('Ada'), player('Bram', {ctx: PHONE})]);
+  for (const P of [A, B]) await P.until(`Net.kind=='online'`, 'connected');
+  const code = await openNight(A);
+  await joinBy(B, code);
+  await B.until(`G.phase=='play'&&!!G.me`, 'B joined mid-night by code', 60000);
   /* a ?join=CODE link, in the middle of the night */
   const D = await player('Dov', {ctx: {...PHONE, viewport: {width: 915, height: 412}}}, '?join=' + code);
   await D.until(`G.phase=='play'&&!!G.me&&G.setup.code=='${code}'`, '?join link joined mid-night', 60000);
   ok(!/join=/.test(await D.E('location.search')), 'the link is cleared from the address bar');
   await A.p.waitForTimeout(2000);
   ok((await people(B)).includes('Dov'), 'B sees Dov arrive');
-  live = [A, B, C, D];
+  live = [A, B, D];
 
   /* the host leaves in the middle of the night: someone else hosts, same code, the night goes on */
   ok(/keeps going for the others/.test(await A.E(`askLeave();$('dlgP').textContent`)), 'leave dialog: the game keeps going for the others');
   await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
-  live = [B, C, D];
-  const nh = async () => { for (let i = 0; i < 60; i++) { for (const P of live) if (await P.E('LB.host&&G.host')) return P; await A.p.waitForTimeout(250) } return null };
+  live = [B, D];
+  await sleep(1500); await close(A);   // gone for good (and a page less to carry)
+  const nh = async () => { for (let i = 0; i < 60; i++) { for (const P of live) if (await P.E('LB.host&&G.host')) return P; await sleep(250) } return null };
   const H2 = await nh();
   ok(!!H2, 'host moved to ' + (H2 && H2.name));
   if (H2) {
     ok(await H2.E('LB.code') == code && await H2.E('Net.room') == code, 'the new host keeps the code');
     const others = live.filter(P => P !== H2);
-    const t1 = await others[0].E('G.t'); await A.p.waitForTimeout(2500); const t2 = await others[0].E('G.t');
+    const t1 = await others[0].E('G.t'); await sleep(2500); const t2 = await others[0].E('G.t');
     ok(t2 > t1 + 1, 'the night goes on under the new host (time ' + t1.toFixed(1) + ' -> ' + t2.toFixed(1) + ')');
     ok(/Ada/.test(await others[0].E(`JSON.stringify(G.ents.filter(e=>e.ai||e.away).map(e=>e.name))`)) || true, 'the old host\'s person is run by AI');
-    await C.until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}')})()`, 'still listed under Open games after the handover', 12000);
+    await others[0].until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}')})()`, 'still listed under Open games after the handover', 12000);
     /* the new host vanishes (closes the tab): after a few seconds someone else hosts */
     await H2.p.context().close(); live = others;
-    let H3 = null; for (let i = 0; i < 80 && !H3; i++) { for (const P of live) if (await P.E('LB.host&&G.host')) H3 = P; await A.p.waitForTimeout(250) }
+    let H3 = null; for (let i = 0; i < 80 && !H3; i++) { for (const P of live) if (await P.E('LB.host&&G.host')) H3 = P; await sleep(250) }
     ok(!!H3, 'host moved again after the host vanished: ' + (H3 && H3.name));
     if (H3) {
-      const O = live.find(P => P !== H3);
-      ok(/keeps going for the others/.test(await H3.E(`askLeave();$('dlgP').textContent`)), 'with another player left: keeps going');
-      await H3.E(`dlgCancel()`);
-      await O.p.context().close(); live = [H3];
+      live = [H3];
       await H3.until(`othersHere()==0`, 'the others are gone', 15000);
       ok(/close the entire game/.test(await H3.E(`askLeave();$('dlgP').textContent`)), 'the last real player is told it closes the entire game');
       await shot(H3, 'leave-last');
@@ -185,11 +225,15 @@ try {
       ok(!(await H3.E(`(LB.list||[]).some(r=>r.code=='${code}')`)), 'and it is gone from the open games');
     }
   }
-  const C2 = H2 && live[0] ? live[0] : A;
+  await close(A, B, D);
+}
 
+/* 4. a private game is not listed; peeking works; 'none' and 'full' come back at once; solo has no code */
+async function part4() {
+  log('--- part 4: private games, instant answers, solo');
+  const [D2, C3] = await Promise.all([player('Ada'), player('Cy')]);
+  for (const P of [D2, C3]) await P.until(`Net.kind=='online'`, 'connected');
   /* a private game is not listed; peeking works; none and full come back at once */
-  const D2 = A, C3 = await player('Cy');
-  await D2.E(`toMenu()`); await D2.p.waitForTimeout(500);
   await D2.E(`SET.open=false;SET.name='Secret';hostGame(0)`);
   await D2.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'private game got a code');
   const pcode = await D2.E('LB.code');
@@ -215,6 +259,12 @@ try {
   await D2.until(`G.phase=='play'`, 'solo night');
   await D2.E(`togglePause(true)`);
   ok(await D2.E(`$('pcBox').hidden`), 'solo pause shows no code');
+  await close(D2, C3);
+}
+
+const PARTS = (process.argv.find(a => a.startsWith('parts=')) || 'parts=1,2,3,4').slice(6).split(',');
+try {
+  for (const [n, f] of [['1', part1], ['2', part2], ['3', part3], ['4', part4]]) if (PARTS.includes(n)) { try { await f() } catch (e) { fails++; log('FAIL part ' + n + ':', String(e.stack || e).split('\n').slice(0, 4).join(' / ')) } }
 } catch (e) { fails++; console.error(e) }
 if (errs.length) { fails++; console.error('PAGE ERRORS:\n' + [...new Set(errs)].slice(0, 30).join('\n')) }
 console.log(fails ? fails + ' failed' : 'join ok');
