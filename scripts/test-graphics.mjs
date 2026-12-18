@@ -30,6 +30,10 @@ for (const mobile of [true, false]) {
   ok(bs.p == 'battery' && bs.saved == 'battery', `${dev}: Battery saver is chosen and saved`);
   ok(bs.sc == .6 && bs.fps == 30 && bs.nl == 4 && bs.ao == 0 && bs.dof === false, `${dev}: Battery saver reaches the renderer at once (resolution ${bs.sc}, ${bs.fps} fps, ${bs.nl} lights, no contact shadows, no depth of field)`);
   ok(await E(`gfxPending()==(GFX.boot.tier!='low')&&!!$('pane').querySelector('.sr.warn')==gfxPending()`), `${dev}: a restart is offered only if the tier differs from the one loaded`);
+  /* every preset keeps a phone at 30 frames a second (a computer has no limit) */
+  const pf = await E(`['low','med','high'].map(k=>{gfxSet(k);return GFX.fps}).join(',')`);
+  ok(pf == (mobile ? '30,30,30' : '0,0,0'), `${dev}: Low, Medium and High frame rate limit ${pf}`);
+  await E(`gfxSet('battery');drawSet();0`);
   /* one option changed: Custom */
   await E(`[...$('pane').querySelectorAll('.sr')].find(r=>r.firstChild.textContent=='Resolution').querySelector('button[data-v="1"]').click();0`);
   const cu = await E(`({p:gfxPre(),sc:Q.sc,fps:GFX.fps,label:$('pane').querySelector('.sr.wide button[aria-pressed=true]').textContent})`);

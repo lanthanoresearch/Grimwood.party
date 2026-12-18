@@ -1,7 +1,7 @@
 // Every screen at every size in the device matrix, with an overflow check.
 // Boots the game headlessly (window.__T: frames are driven by hand), opens each screen, saves a screenshot and
 // measures it: anything outside the viewport, any horizontal scroll, pieces of one screen drawn over each other, and how far each scrolling area scrolls.
-// Usage: node scripts/shots-ui.mjs [outDir] [vp=pl740,pp390,...] [only=home,set-game,...] [q=low] [noshots]
+// Usage: node scripts/shots-ui.mjs [outDir] [vp=pl740,pp390,...] [only=home,set-game,...] [q=low] [txt=2] [noshots]
 // Prints one table per viewport and a summary; exits 1 on page errors or on overflow (off-screen or sideways scroll).
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -77,6 +77,8 @@ for (const mobile of [1, 0]) {
   await p.addInitScript(() => { window.__T = 1; });
   /* q=low: a lighter renderer when the machine is short of memory (layout is what is measured here) */
   if (arg('q', '')) await p.addInitScript(q => { localStorage.setItem('gw_q', JSON.stringify(q)) }, arg('q', ''));
+  /* txt=2: Settings > Accessibility > Text size Large */
+  if (arg('txt', '')) await p.addInitScript(t => { localStorage.setItem('gw_set', JSON.stringify({txt: +t})) }, arg('txt', ''));
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await p.evaluate(() => window.__ready);

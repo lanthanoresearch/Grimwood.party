@@ -8,7 +8,7 @@ const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'Key
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9};
-const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0}};
+const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0}};
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
 /* stays the same for one player on every device, so a match can recognise them when they return */
@@ -82,14 +82,14 @@ function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTa
 let ctlTab=null;
 /* the categories, each with its icon, and what each one is for (the line under the list until you touch an option) */
 const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','Display','sun'],['sound','Audio','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['account','Account','user']];
-const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'The game goes quiet and pauses when you switch to another app or lock your phone. Sound comes back when you carry on.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',account:'Your name, look and settings, on any device.'};
+const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',account:'Your name, look and settings, on any device.'};
 function setHint(t){const h=$('shint');if(h&&h.textContent!=t)h.textContent=t}
-{const P=$('pane');const pick=e=>{const r=e.target.closest&&e.target.closest('[data-hint]');setHint(r?r.dataset.hint:SETHINT[setTab]||'')};P.addEventListener('focusin',pick);P.addEventListener('pointerover',pick);P.addEventListener('pointerdown',pick)}
+{const P=$('pane');const pick=e=>{const r=!P.dataset.one&&e.target.closest&&e.target.closest('[data-hint]');setHint(r?r.dataset.hint:SETHINT[setTab]||'')};P.addEventListener('focusin',pick);P.addEventListener('pointerover',pick);P.addEventListener('pointerdown',pick)}
 function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;acMsg='';drawSet();$('pane').scrollTop=0};t.append(b)}
  const p=$('pane');
  /* the whole list is rebuilt on every change: keep the keyboard or controller focus on the same control */
  const fl=[...p.querySelectorAll('button,input')],fi=fl.indexOf(document.activeElement),st=p.scrollTop;
- p.textContent='';p.dataset.tab=setTab;p.removeAttribute('data-two');const sv=f=>v=>{f(v);saveAll()};
+ p.textContent='';p.dataset.tab=setTab;p.removeAttribute('data-two');p.removeAttribute('data-one');const sv=f=>v=>{f(v);saveAll()};
  if(setTab=='game'){p.append(
   segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),'Third person shows your whole body. First person sees through your eyes. Change it in a night with the view button.'),
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
@@ -97,7 +97,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
   /* the preset, across the whole list, with what it is for under its name */
-  const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Auto: '+GFXP_HINT.auto+' Battery saver: '+GFXP_HINT.battery);q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);
+  const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Pick a preset, or change any option below.');q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);
   if(gfxPending()){const r=btnCtl('Some changes need a restart','Restart now',gfxRestart,'Detail, shadow detail and smooth edges are built when the game loads. A night in progress carries on after the restart.');r.classList.add('warn');p.append(r)}
   for(const[k,n,h,opts]of GFXO)p.append(opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v),h):segCtl(n,opts,o[k],v=>gfxOpt(k,v),h))}
  if(setTab=='display'){p.append(
@@ -105,10 +105,17 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},'Menus stay the way you hold your device. Full screen only takes over while you play, and goes back afterwards.'),
   ...(TOUCH0?[togCtl('Turn sideways when playing',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()},'A phone turns sideways when a night starts, and is free again in the menus.')]:[]))}
  if(setTab=='sound'){p.append(
-  sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v}),null,'Everything you hear: the woods, footsteps, the monster.'))}
+  sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v}),null,'Everything you hear: the woods, footsteps, the monster.'),
+  togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),'Both ears hear everything. For one earbud, or hearing on one side.'),
+  btnCtl('Test the sound','Play',()=>accTestSound(),'A knock on wood, to set the volume.',svg('snd')),
+  setNote('The game goes quiet and pauses when you switch to another app or lock your phone. Sound comes back when you carry on.'))}
  if(setTab=='access'){p.append(
   sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
-  togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */)}
+  togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */,
+  segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
+  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}
+ /* the short tabs: one column, each option with what it does under its name */
+ if(/^(game|display|sound|access)$/.test(setTab)){p.dataset.one=1;for(const r of p.querySelectorAll('.sr[data-hint]')){const l=r.querySelector('.srl');if(l&&!l.querySelector('small'))l.append(el('small',null,r.dataset.hint))}}
  if(setTab=='controls'){const dev=S.input=='auto'?DEV:S.input,c=ctlTab||dev;
   /* sub-tabs: what is common to every way of playing, then each one's own setup */
   const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of[['gen','General'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']]){const b=el('button',null,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;drawSet()};sb.append(b)}p.append(sb);

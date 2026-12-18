@@ -19,6 +19,8 @@
 #tabs button{display:flex;align-items:center;gap:12px;flex:none;min-height:var(--hit);padding:0 12px;border-radius:var(--r);color:var(--dim);text-align:left;border-left:2px solid transparent;font-size:var(--fs-m);transition:background .15s,color .15s}
 #tabs button:hover{color:var(--ink);background:rgba(236,229,214,.04)}#tabs button[aria-selected=true]{color:var(--ink);background:rgba(236,229,214,.08);border-left-color:var(--em)}
 #tabs button:focus-visible{outline-offset:-1px}
+/* rings that a scrolling list would cut are drawn just inside */
+.stabs button:focus-visible,#pane .tog.sr:focus-visible{outline-offset:-2px}
 #tabs svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#tabs button[aria-selected=true] svg{stroke:var(--em)}
 
 /* the list */
@@ -111,3 +113,8 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  .srs{width:min(180px,46vw)}
  .key{min-width:96px}
 }
+
+/* the short tabs (Game, Display, Audio, Accessibility): one column, each option with what it does under its name */
+#pane[data-one]{grid-template-columns:minmax(0,1fr);max-width:680px}
+#pane[data-one] .sr{min-height:calc(var(--hit) + 18px);padding:6px 0}
+#pane[data-one] .srl small{font-size:var(--fs-xs);margin-top:3px}

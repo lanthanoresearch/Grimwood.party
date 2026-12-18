@@ -12,7 +12,7 @@ const GFX_ON = [[true, 'On'], [false, 'Off']];
 const GFXO = [
   ['tier', 'Detail', 'Textures, models and the monster. Higher needs a stronger device.', [['low', 'Low'], ['med', 'Medium'], ['high', 'High']], 0],
   ['scale', 'Resolution', 'How sharp the picture is. Lower runs faster and keeps a phone cooler.', [[.5, '50%'], [.6, '60%'], [.75, '75%'], [.85, '85%'], [1, '100%']], 1],
-  ['fps', 'Frame rate limit', '30 saves battery and heat. No limit follows your screen.', [[30, '30'], [60, '60'], [0, 'No limit']], 1],
+  ['fps', 'Frame rate limit', '30 saves battery and heat, and is where every preset starts on a phone. No limit follows your screen.', [[30, '30'], [60, '60'], [0, 'No limit']], 1],
   ['dyn', 'Keep it smooth', 'Lowers the resolution for a moment when the game starts to slow down.', GFX_ON, 1],
   ['view', 'Detail distance', 'How far away trees keep their full detail.', [[.7, 'Near'], [1, 'Normal'], [1.35, 'Far']], 1],
   ['plants', 'Ground plants', 'How far around you ferns and bushes grow.', [[.7, 'Fewer'], [1, 'Normal'], [1.3, 'More']], 1],
@@ -23,16 +23,17 @@ const GFXO = [
   ['dof', 'Depth of field', 'The soft blur behind your character in the menus.', GFX_ON, 1],
 ];
 const GFXP = [['auto', 'Auto'], ['battery', 'Battery saver'], ['low', 'Low'], ['med', 'Medium'], ['high', 'High']];
-const GFXP_HINT = {auto: 'Picks what suits this device. On phones: 30 frames a second and low settings, to stay cool.', battery: 'The longest battery life and the coolest phone. Still looks like the woods at night.', low: 'For phones and older computers.', med: 'For most laptops.', high: 'For a strong computer.', custom: 'Your own mix of the options below.'};
+const GFXP_HINT = {auto: 'Picks what suits this device: on phones, low settings at 30 frames a second, to stay cool.', battery: 'The longest battery life and the coolest phone. Still looks like the woods at night.', low: 'For phones and older computers.', med: 'For most laptops, and strong phones.', high: 'For a strong computer.', custom: 'Your own mix of the options below.'};
 
-/* the tier Auto picks for this device (the same test the game always used) */
-function gfxAutoTier() { return TOUCH0 ? (navigator.hardwareConcurrency > 5 && (navigator.deviceMemory || 6) >= 6 ? 'med' : 'low') : GFX.big ? 'high' : 'med' }
-/* every option, for a preset */
+/* the tier Auto picks for this device: phones run cool on low (the player can still choose more) */
+function gfxAutoTier() { return TOUCH0 ? 'low' : GFX.big ? 'high' : 'med' }
+/* every option, for a preset. Every preset starts phones at 30 frames a second, to stay cool and save the battery;
+   Frame rate limit (Custom) is the way past it. */
 function gfxPreset(p) {
-  const base = t => ({tier: t, scale: GFXB[t].sc, fps: 0, dyn: true, view: 1, plants: 1, lights: GFXB[t].nl, shadow: t, aa: GFXB[t].ms, ao: true, dof: true});
+  const base = t => ({tier: t, scale: GFXB[t].sc, fps: TOUCH0 ? 30 : 0, dyn: true, view: 1, plants: 1, lights: GFXB[t].nl, shadow: t, aa: GFXB[t].ms, ao: true, dof: true});
   if (p == 'battery') return {...base('low'), scale: .6, fps: 30, view: .7, plants: .7, lights: 4, ao: false, dof: false};
   if (GFXB[p]) return base(p);
-  return {...base(gfxAutoTier()), fps: TOUCH0 ? 30 : 0};
+  return base(gfxAutoTier());
 }
 const gfxPre = () => S.gfx && (S.gfx.p == 'custom' || GFXP.some(x => x[0] == S.gfx.p)) ? S.gfx.p : 'auto';
 function gfxCur() { const p = gfxPre(); return p == 'custom' ? {...gfxPreset('auto'), ...S.gfx.o} : gfxPreset(p) }
