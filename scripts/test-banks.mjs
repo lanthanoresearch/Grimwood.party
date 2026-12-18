@@ -81,7 +81,8 @@ if (SIM) {
        /* the way out must be dry land (a tight bend or another creek can bring water back within 9 m) */
        let dry=1;for(let d=1;d<=9;d+=.5)if(waterInfo(x+nx*d,z+nz*d))dry=0;if(!dry)continue;
        /* beside rapids nobody wades in: walk down to the water's edge and back */
-       let din=-.5;for(let d=0;d<6;d+=.25){if(!calm(x-nx*d,z-nz*d))break;din=d}
+       /* (and calm for a few metres beyond where they turn: a runner takes a step or two to stop) */
+       let din=-.5;for(let d=0;d<6;d+=.25){if(!calm(x-nx*d,z-nz*d)||!calm(x-nx*(d+2.5),z-nz*(d+2.5)))break;din=d}
        const out=[x+nx*9,z+nz*9],inn=[x-nx*din,z-nz*din],tx=-nz,tz=nx;
        paths.push({k,run:paths.length%2,pts:[out,inn,out]});
        if(paths.length%3==0)paths.push({k:k+'-along',run:0,pts:[[x+nx*.3-tx*6,z+nz*.3-tz*6],[x+nx*.3+tx*6,z+nz*.3+tz*6]]});}
@@ -100,15 +101,17 @@ if (SIM) {
         for(const e of W){const p=e._bp;if(!p){inputs[e.id]={...IDLE,yaw:e.look,pitch:0};continue}
           const t=p.pts[e._bw],dx=t[0]-e.pos[0],dz=t[1]-e.pos[2],d=hypot(dx,dz);
           if(d<.7){e._bw++;if(e._bw>=p.pts.length){start(e);continue}}
-          inputs[e.id]={...IDLE,mx:dx/(d||1),mz:dz/(d||1),run:p.run,yaw:atan2(dx,dz),pitch:0};e.look=atan2(dx,dz);e.en=enMax?enMax(e):100}
+          /* like a person, ease off before turning round in the water */
+          const turn=e._bw<p.pts.length-1,sl=turn?clamp(d/2.5,.35,1):1;
+          inputs[e.id]={...IDLE,mx:dx/(d||1)*sl,mz:dz/(d||1)*sl,run:p.run&&!(turn&&d<4),yaw:atan2(dx,dz),pitch:0};e.look=atan2(dx,dz);e.en=enMax?enMax(e):100}
         const before=W.map(e=>[e.state,e.stum||0,e.wsw,e.pos[1],e.ground]);
         simStep(1/30,inputs);G.ev=[];G.dirty.clear();WDQ.length=0;
         W.forEach((e,i)=>{const p=e._bp;if(!p)return;const[st,su,ws,y,gr]=before[i],tag=(e.mon?'creature ':'person ')+p.k+(p.run?' run':' walk')+' at '+e.pos[0].toFixed(1)+','+e.pos[2].toFixed(1);
           if(st=='ok'&&e.state!='ok'){const q=waterInfo(e.pos[0],e.pos[2]),a=p.pts[0],c=p.pts[1],lx=c[0]-a[0],lz=c[1]-a[1],ll=hypot(lx,lz)||1,off=abs((e.pos[0]-a[0])*lz-(e.pos[2]-a[1])*lx)/ll;
             const msg=tag+' -> '+e.state+' ('+(e._why||'?')+') water here '+(q?'depth '+q.d.toFixed(2)+' speed '+q.spd.toFixed(2):'none')+', '+off.toFixed(1)+' m off the path '+JSON.stringify(p.pts.map(q=>q.map(v=>+v.toFixed(1))))+' leg '+e._bw;
             /* running full tilt into a tree or another walker is not the bank's doing */
-            if(/^hit|^crash/.test(e._why||''))(stat.bump=stat.bump||[]).push(msg);else stat.falls.push(msg);e._why='';start(e);return}
-          if(su<.3&&(e.stum||0)>=.3)stat.stum.push(tag);
+            if(/^hit|^crash|^ram/.test(e._why||''))(stat.bump=stat.bump||[]).push(msg);else stat.falls.push(msg);e._why='';start(e);return}
+          if(su<.3&&(e.stum||0)>=.3){const g=(x,z)=>terrainH(x,z),X=e.pos[0],Z=e.pos[2],sl=hypot(g(X+.5,Z)-g(X-.5,Z),g(X,Z+.5)-g(X,Z-.5));stat.stum.push(tag+' slope '+sl.toFixed(2)+' falling '+(-(e.slopeV||0)).toFixed(1)+' m/s')}
           if(gr&&!e.ground&&!(e.jp>0)&&!e.wsw){if(e._bk=='earth')stat.drops.push(tag+' dropped on '+e.kind);else stat.rock=(stat.rock||0)+1}
           if(ws!=e.wsw){e._bn++;if(e._bn==3)stat.swim.push(tag+' in and out of swimming')}
           if(e.ground&&gr&&abs(e.pos[1]-y)>.3&&e.kind=='earth'&&e._bk=='earth')stat.jit.push(tag+' jumped '+(e.pos[1]-y).toFixed(2)+' m');
@@ -116,7 +119,7 @@ if (SIM) {
           e._bt+=1/30;if(e._bt>40){stat.stuck.push(tag);start(e)}})}
       return W.some(e=>e._bp)}};return 0})()`);
     /* in slices, so no single call runs for minutes */
-    for (let k = 0; k < 40 && await E('__WK.step(300)'); k++) console.log('     ...', await E(`__WK.stat.n+' paths, heap '+(performance.memory.usedJSHeapSize/1e6|0)+' MB chunks '+chunks.size+' tiles '+tiles.size+' parts '+(typeof PARTS!='undefined'?PARTS.length:'-')`));
+    for (let k = 0; k < 400 && await E('__WK.step(+'+arg('slice', 300)+')'); k++) console.log('     ...', await E(`__WK.stat.n+' paths, heap '+(performance.memory.usedJSHeapSize/1e6|0)+' MB chunks '+chunks.size+' tiles '+tiles.size+' parts '+(typeof PARTS!='undefined'?PARTS.length:'-')`));
     const res = JSON.parse(await E('JSON.stringify(__WK.stat)'));
     const L = a => a.length + (a.length ? ' ' + JSON.stringify(a.slice(0, 4)) : '');
     check(`walk ${code}: nobody falls at the banks`, !res.falls.length, `${res.n} paths over ${n}; falls ${res.falls.length}` + res.falls.map(f => '\n       ' + f).join(''));
