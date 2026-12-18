@@ -2,7 +2,7 @@
 
 How the overall percentage is counted. Work already merged and live before this tracker was started counts as 40%. The
 remaining 60% is split across the streams by size. A stream earns half its weight when its build pass is done and reviewed, and
-the full weight when it is merged and live on grimwood.party. Streams added after the tracker was set up (monster-combat)
+the full weight when it is merged and live on grimwood.party. Streams added after the tracker was set up (monster-combat, weapons)
 raise the total above 100; the reported percentage is earned weight divided by the total weight.
 
 | Stream | Weight | State |
@@ -15,6 +15,7 @@ raise the total above 100; the reported percentage is earned weight divided by t
 | ui-phone (phone layouts, settings, share, units, dialogs) | 4 | running |
 | join-anytime + friends (codes, join mid-game, setup, Back button, host migration, parties, friends, accounts, push) | 6 | queued |
 | monster-combat (hit, bash, stomp first; grab as a separate move) | 3 | queued (after monster-play) |
+| weapons (held right, true aim for every weapon, real melee) | 2 | queued (after monster-play) |
 | ai (monster not stuck, independent teammates) | 4 | queued |
 | maps (five map types, tall grass, heat occlusion, object density) | 4 | queued |
 | audio (less generated, real recordings) | 3 | queued |

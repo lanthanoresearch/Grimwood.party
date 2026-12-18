@@ -57,6 +57,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.
 
 ### Gameplay and physics
+- Weapons are real: held the right way round (an axe hits with its edge), and every shot, throw, thrust and swing goes exactly
+  where you aim, up and down as well as sideways, in first and third person.
 - The hunters can win in several different ways (hold out until dawn, hide, fight with weapons and teamwork, traps and lures,
   escape objectives), and different matches favour different strategies. The monster stays scary and strong.
 - Realistic **active ragdoll**: limbs are springy and pull toward a natural protective pose (curl up, arms in), never limp spaghetti.
