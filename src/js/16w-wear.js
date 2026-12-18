@@ -954,6 +954,7 @@ let _wearFrame = -1;
 /* draws a person's fitted items (called from drawChars' kit pass) */
 function drawWear(e, A, B, P, main, d) {
   if (_wearFrame != frameNo) { _wearFrame = frameNo; WEAR.queue = 0 }
+  if (main) wetTick(e);
   /* a stand-in body (the real one is still being built): wait for the real one */
   if (B === BODY.base && shapeKey(A) + '|' + dressKey(A) != shapeKey(B.A) + '|' + dressKey(B.A)) return;
   for (const it of wearList(A)) {
@@ -970,10 +971,24 @@ function drawWear(e, A, B, P, main, d) {
   setU(P, {uKind: 0});
 }
 
+/* ---------- wet and muddy ---------- */
+/* Standing in water soaks a person up to the depth it reaches, and the clothes dry over a minute or two;
+   lying or crawling at the water's edge picks up mud, which dries slower. Kept on the person as e._wet and
+   e._mud (0..1); other code may also set e.wet / e.mud. Both darken the clothes and hide body heat. */
+function wetTick(e) {
+  const now = performance.now() / 1000, dt = clamp(now - (e._wt || now), 0, 1); e._wt = now;
+  const p = e.pos; if (!p || e.mon || typeof waterAt != 'function') return;
+  const L = waterAt(p[0], p[2]), depth = L == null ? 0 : clamp((L - p[1]) / 1.3, 0, 1);
+  const low = e.state == 'down' || e.state == 'dead' || !!(e.rig && e.rig.rag) || !!e.crawl;
+  e._wet = max(depth, (e._wet || 0) * Math.exp(-dt / 80));
+  e._mud = max(L != null && low ? 1 : depth > .02 ? .35 : 0, (e._mud || 0) * Math.exp(-dt / 160));
+}
+const wetOf = e => clamp(max(e.wet || 0, e._wet || 0)), mudOf = e => clamp(max(e.mud || 0, e._mud || 0));
+
 /* ---------- heat ---------- */
 /* How warm a person reads in heat vision, per region (1 = bare living body). The ghillie suit muffles
    a little everywhere, the thermal poncho a lot on the body, a balaclava or hood on the head;
-   being wet or muddy (e.wet / e.mud, 0..1, if the simulation sets them) cools for a while. */
+   being wet or muddy (wetTick) cools for a while. */
 function heatOf(e) {
   const A = (e && e.ap) || AP0, f = A.f | 0, ht = A.hat | 0;
   let head = 1, torso = .92, limbs = .85;                 // clothes already hold some heat in
@@ -982,7 +997,7 @@ function heatOf(e) {
   if (f == 4) head *= .55; else if (f == 2 || f == 3 || f == 9) head *= .8; else if (f == 1 || f == 8) head *= .88;
   if (ht == 3 || ht == 5) head *= .85; else if (ht) head *= .94;
   if ((A.jk | 0) == 2 || (A.jk | 0) == 5) torso *= .85;
-  const cool = 1 - .55 * clamp(max(e && e.wet || 0, e && e.mud || 0));
+  const cool = e ? 1 - .55 * max(wetOf(e), mudOf(e)) : 1;
   return {head: head * cool, torso: torso * cool, limbs: limbs * cool};
 }
 /* what an outfit does to the numbers (39-stats.js reads this): speed, stamina and noise like CARRY, heat in % */

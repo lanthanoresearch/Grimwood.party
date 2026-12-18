@@ -103,7 +103,8 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (main) {
       const tg = tagOf(e, d, cam);
       setU(P, {uPal: palOf(A), uSty: styOf(A), uSty2: sty2Of(A), uSty3: sty3Of(A), uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0],
-        uFem: isFem(A) ? 1 : 0, uAge: clamp(A.ag ?? .15, 0, 1), uLand: B.land, uEyeL: [...B.eyes.L, 0], uEyeR: [...B.eyes.R, 0], uTagA: tg ? tg.a : 0});
+        uFem: isFem(A) ? 1 : 0, uAge: clamp(A.ag ?? .15, 0, 1), uLand: B.land, uEyeL: [...B.eyes.L, 0], uEyeR: [...B.eyes.R, 0], uTagA: tg ? tg.a : 0,
+        uWet: wetOf(e), uMud: mudOf(e)});
       if (tg) setU(P, {uTag: tg.uv, uTagC: [...B.tag.c, 0], uTagU: [...B.tag.u, 0], uTagV: [...B.tag.v, 0]});
     }
     setU(P, {uKind: 0, uBlink: r.blink || 0, uBlinkU: BODY.H.blinkUnit});

@@ -66,7 +66,7 @@ void main(){
 
 const charFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vG,vX,vA,vC,vL,vU;in vec2 vE;out vec4 o;
 uniform vec3 uPal[16];uniform int uKind;uniform vec4 uShL,uCut,uPart,uLook,uSty,uSty2,uSty3,uLand,uTag,uTagC,uTagU,uTagV,uEyeL,uEyeR;
-uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uWet,uTagA;uniform vec3 uIris;
+uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uWet,uMud,uTagA;uniform vec3 uIris;
 uniform highp sampler2DArray uFab;uniform sampler2D uHairT,uTagT;
 ${LIT}${GLN}
 const float FU=${HUMF.toFixed(4)},PI=3.14159265;
@@ -372,7 +372,9 @@ void main(){
     dn+=vec3(0.,fl*.5,0.);ao*=1.-max(0.,-fl)*.18;
     /* wear and dirt: lighter on raised edges, mud low on the legs, dust on boots */
     float wear=smoothstep(.75,1.,h)*.15;A=mix(A,A*1.4+.01,wear);
-    float mud=smoothstep(.55,.08,p.y+.25*(fb(p*10.)-.5))*(surf==2||surf==3?1.:.3);A=mix(A,vec3(.05,.038,.026),mud*.55*smoothstep(.4,.6,fb(p*7.+1.)));
+    float mh=.55+.9*uMud,mud=smoothstep(mh,.08,p.y+.25*(fb(p*10.)-.5))*(surf==2||surf==3?1.:.3+.7*uMud);A=mix(A,mix(vec3(.05,.038,.026),vec3(.1,.075,.045),uMud*fb(p*23.)),mud*(.55+.4*uMud)*smoothstep(.4-.25*uMud,.6,fb(p*7.+1.)));
+    /* soaked cloth: darker and with a faint wet sheen */
+    if(uWet>.01){float wt=uWet*(.8+.2*fb(p*3.));A=mix(A,A*A*1.6,wt*.5)*(1.-.42*wt);R=mix(R,.35,wt*.7);sp=mix(sp,.09,wt);}
     if(surf==3){/* boots: laces and eyelets up the front, a lug sole */float so=smoothstep(.026,.018,p.y);A=mix(A,uPal[9],so);R=mix(R,.8,so);sp=mix(sp,.02,so);
      if(bt<2){float dz=p.z-${HUMLAND.ankZ.toFixed(3)};float fr=step(.02,dz)*step(dz,.12)*step(p.y,${(HUMLAND.boot - .01).toFixed(3)})*step(.06,p.y)*step(.3,nr.y+nr.z);float lc=abs(abs(p.x)-${HUMLAND.ankX.toFixed(3)}-dz*.12);
       float row=fract(p.y*80.);float lace=step(lc,.015)*fr*smoothstep(.3,.1,abs(row-.5)-abs(lc*28.-.2));A=mix(A,bt==1?vec3(.12,.035,.02):vec3(.035,.03,.026),lace*.85);ao*=1.-.3*lace;
