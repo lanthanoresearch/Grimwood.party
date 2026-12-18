@@ -9,12 +9,15 @@ const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-setup'); mkdirSync(out, {recursive: true});
-const VP = [['pl640', 640, 360, 1], ['pl740', 740, 360, 1], ['pl915', 915, 412, 1], ['pp390', 390, 844, 1], ['tab', 1024, 768, 1], ['dt1280', 1280, 720, 0], ['dt1920', 1920, 1080, 0]];
+const VP = [['pl640', 640, 360, 1], ['pl740', 740, 360, 1], ['pl844', 844, 390, 1], ['pl915', 915, 412, 1], ['pp390', 390, 844, 1], ['tab', 1024, 768, 1], ['dt1280', 1280, 720, 0], ['dt1920', 1920, 1080, 0]];
 const vpOnly = arg('vp', 'pl740,pp390,dt1280').split(',').filter(Boolean), only = arg('only', '').split(',').filter(Boolean);
 const PEOPLE = `LB.players.push({id:'b1',pid:'pb1',name:'Mara',role:'m'},{id:'b2',pid:'pb2',name:'Tobin',role:'e'},{id:'b3',pid:'pb3',name:'Ines',role:'h'});`;
+const MANY = `for(const [i,n] of ['Mara','Tobin','Ines','Callum Fitzgerald','Ruth','Dale','Noor','Silas','June','Hale','Petra'].entries())LB.players.push({id:'x'+i,pid:'p'+i,name:n,role:'hem'[i%3]});`;
 const SCREENS = [
   ['create', `Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI()`],
   ['create-pick', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.who='pick';SET.mon=2;SET.pick=['pb1'];SET.opt={...SET.opt,map:4};lobbyUI()`],
+  ['create-many', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.who='pick';SET.mon=2;SET.pick=['p3','p7'];lobbyUI()`],
+  ['create-rand', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.who='rand';lobbyUI()`],
   ['solo', `hostGame(1)`],
   ['adv', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.opt={...SET.opt,items:{revolver:false,nvg:false}};lobbyUI();openAdv()`],
   ['joined', `Net.kind='online';LB.host=false;LB.solo=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:8,max:8,fill:true,mon:2,who:'pick',pickIds:['x'],len:30,opt:{map:2,amt:2,obj:1},open:true,name:'Late night run'};show('lobby');lobbyUI()`],

@@ -14,13 +14,14 @@ const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers bre
   ['Meadows', 'Open tall grass with scattered trees, copses and hedgerows.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
   ['Farmland', 'Old fields, fences and orchards, with woods between the farms.']];
 const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', pick: [], len: 20, open: false, name: '', opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, open: false, name: '', opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1}};
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
   if (!(s.max >= 2)) s.max = SET_DEF.max;
   s.max = clamp(round(s.max), 2, GAME_MAX); s.mon = clamp(round(s.mon || 1), 1, MON_MAX);
   if (!['rand', 'me', 'pick', 'ai'].includes(s.who)) s.who = 'rand';
+  if (!['rand', 'me', 'ai'].includes(s.soloWho)) s.soloWho = 'ai';   // alone: Hunted (ai), Monster (me) or Either (rand)
   s.opt = {...SET_DEF.opt, ...(s.opt && typeof s.opt == 'object' ? s.opt : {})};
   if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
   for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
@@ -32,6 +33,8 @@ const LB = {host: false, code: '', players: [], key: ''};
 const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people (not bots) in one game: the Players option
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 const gameName = () => limitText(SET.name, TITLE_MAX) || myName() + "'s night";
+/* what an AI monster is called: with two, which one (the first is the brown one, the second the dark one: skin 0 and 1) */
+const monName = (i, n) => n > 1 ? ['The first monster', 'The second monster'][i] || 'A monster' : 'The monster';
 const rOK = r => ['h', 'e', 'm'].includes(r) ? r : 'h', nOK = n => limitText(n, NAME_MAX) || 'Guest';
 const svL = () => { store.set('lobby', SET); pushLobby(); lobbyUI() };
 
@@ -179,10 +182,16 @@ function lobbyUI() {
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : cleanTitle(c.name) || 'A night in the woods';
   $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
   $('tFill').hidden = al; $('tSpec').hidden = al;
+  /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
+  const who = al ? SET.soloWho : c.who || 'rand';
+  $('lobby').classList.toggle('solo', al);
+  $('whoL').textContent = al ? 'You play as' : 'Who is the monster';
+  for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) $('sWho').querySelector(`[data-v=${v}]`).firstChild.textContent = al ? a : b;
+  $('roleRow').hidden = al || who != 'rand';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = !LB.code;
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', c.who || 'rand'], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
@@ -203,21 +212,33 @@ function lobbyUI() {
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
   /* the people here; with "Pick", the host taps who is the monster */
   const ul = $('plist'); ul.textContent = '';
-  const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick';
+  /* the wish shows only when it counts (Random); with Pick, the host taps a row to make that person the monster */
+  const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
   LB.players.forEach((p, i) => {
     const li = el('li'), n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : ''));
     if (i == 0) n.append(el('small', null, 'host'));
-    const mon = monWill(p);
+    const mon = monWill(p); li.classList.toggle('mon', mon);
     if (picking) {
-      const b = el('button', 'pk', mon ? 'Monster' : 'Make monster'); b.setAttribute('aria-pressed', mon);
+      const b = el('button', 'prow'); b.setAttribute('aria-pressed', mon);
+      b.append(n, el('span', 'pk', mon ? 'Monster' : 'Make monster'));
       b.onclick = () => { const k = p.pid || p.id; let L = SET.pick.filter(x => x != k && LB.players.some(q => (q.pid || q.id) == x)); if (!mon) { L.push(k); L = L.slice(-SET.mon) } SET.pick = L; svL() };
-      li.append(n, b);
-    } else li.append(n, el('span', mon ? 'pm' : 'dim', mon ? 'Monster' : ROLE[p.role] || ''));
+      li.append(b);
+    } else li.append(n, el('span', mon ? 'pm' : 'dim', mon ? 'Monster' : wish ? ROLE[p.role] || '' : ''));
     ul.append(li);
   });
-  $('pcount').textContent = (LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here') + (al ? '' : ' · room for ' + max);
+  /* many people: two to a row on a short screen (setup.css), so the whole party shows */
+  ul.classList.toggle('many', LB.players.length > 4); ul.classList.toggle('lots', LB.players.length > 6);
+  $('pcount').textContent = picking ? 'Tap who is the monster' : (LB.players.length == 1 ? 'Just you so far' : LB.players.length + ' people here') + (al ? '' : ' · room for ' + max);
   $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join, even mid-night.' : 'Only people with the code can join, even mid-night.') : 'No game server: only other windows of this browser can join with the code.';
 }
+/* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
+const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)');
+function placeCode() {
+  const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
+  if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
+  else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
+}
+LOB_SIDE.addEventListener?.('change', placeCode); placeCode();
 /* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
    on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
    carries G.pids, so whoever hosts next can give people back their person. */
@@ -235,7 +256,7 @@ $('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; store.set('lobby', SET); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
-$('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { SET.who = v; svL() } };
+$('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
 for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
@@ -252,10 +273,12 @@ $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.hos
    The hunted are everyone else, and bots fill up to the Players number when "Fill with bots" is on. */
 function castNight() {
   const P = LB.players, nm = SET.mon, sh = a => a.map(v => [random(), v]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  const who = LB.solo ? SET.soloWho : SET.who;
   let mons = [];
-  if (SET.who == 'me') mons = P.slice(0, 1);
-  else if (SET.who == 'pick' && !LB.solo) mons = P.filter(p => SET.pick.includes(p.pid || p.id));
-  else if (SET.who == 'rand') {
+  if (who == 'me') mons = P.slice(0, 1);
+  else if (who == 'pick' && !LB.solo) mons = P.filter(p => SET.pick.includes(p.pid || p.id));
+  else if (who == 'rand' && LB.solo) { if (random() < .5) mons = P.slice(0, 1) }   // alone, Either: a coin toss
+  else if (who == 'rand') {
     mons = sh(P.filter(p => p.role == 'm'));
     if (P.length > 1) for (const p of sh(P.filter(p => p.role == 'e'))) if (mons.length < nm && random() < .5) mons.push(p);
   }
@@ -266,7 +289,7 @@ function castNight() {
   hum.forEach(p => { pids[p.pid] = id; ents.push({id: id++, own: p.id, name: nOK(p.name), ap: p.ap}) });
   const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June', 'Hale', 'Petra']).filter(n => !P.some(p => nOK(p.name) == n));
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: randAp()});
-  for (let i = 0; i < nm; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : 'The monster', skin: i}) }
+  for (let i = 0; i < nm; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nm), skin: i}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
   const setup = {mid: 'm' + rid(20), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: SET.len * 60, ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
   return {setup, pids};

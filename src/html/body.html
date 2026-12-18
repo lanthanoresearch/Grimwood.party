@@ -78,7 +78,8 @@
  <div class="lcols">
   <div class="lside">
    <div class="codecard" id="codeRow"><div><p class="dim">Friends join with this code</p><div id="code"></div></div><button class="sm" id="bCopy">Copy</button></div>
-   <div class="f"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
+   <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
+   <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
    <div id="pbox"><h3 id="pcount">People here</h3><ul id="plist"></ul></div>
    <p class="dim" id="lnote"></p>
    <button class="big" id="bGo">Start the night</button>
@@ -98,12 +99,11 @@
    <section class="osec" id="psec"><h3>Who plays</h3>
     <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
     <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <div class="f"><span>Who is the monster</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
+    <div class="f"><span id="whoL">Who is the monster</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
     <button class="tog" id="tFill">Fill empty places with bots<i></i></button>
    </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
-    <div class="f" id="gnRow"><span>Game name</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Game name" autocomplete="off" spellcheck="false"></div>
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
   </div>
@@ -118,7 +118,7 @@
  <div class="pmain">
   <p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p>
   <h2 id="pt"></h2><p class="dim" id="pinfo"></p>
-  <div class="pcbox" id="pcBox" hidden><span class="pcl" id="pcOpen">Friends join with this code</span><b class="pcc" id="pcCode"></b><button class="sm ico" id="pcShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div>
+  <div class="pcbox" id="pcBox" hidden><span class="pcl">Game code</span><b class="pcc" id="pcCode"></b><span class="pco" id="pcOpen"></span><button class="sm ico" id="pcShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div>
  </div>
  <nav class="pnav" aria-label="Paused">
   <button class="big" id="bRes">Back to the woods</button>
@@ -132,6 +132,7 @@
  <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset to defaults</span></button></header>
  <div id="advO" class="lopts">
    <section class="osec"><h3>The night</h3>
+    <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
     <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>

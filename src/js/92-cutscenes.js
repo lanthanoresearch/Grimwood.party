@@ -127,16 +127,18 @@ function riseCam(dt) {
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
-  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? 'It bled out' : 'Dawn', riseLine(R)) }
+  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
   if (t > RISEL - 1.6) capHide();
   skipBtn(t < RISEL - 1, () => { s.t = max(s.t, RISEL - 1) });
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
+/* the results' words; with two monsters they speak of both */
+const riseHead = R => R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'Both of them bled out' : 'It bled out') : 'Dawn';
 function riseLine(R) {
-  const s = R.P.filter(p => p.ok).length;
-  if (R.w == 'monster') return 'It took ' + clk(R.t) + '. At first light it went back into the trees.';
-  if (R.w == 'people') return 'They killed it in ' + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
+  const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
 /* ground mist that thins as the sun gets up */
@@ -232,7 +234,7 @@ function resScene(R, hist) {
   /* words */
   const s = R.P.filter(p => p.ok).length;
   $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + ' of ' + clk(R.len || R.t);
-  $('et').textContent = R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? 'It bled out' : 'Dawn';
+  $('et').textContent = riseHead(R);
   $('es').textContent = riseLine(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
@@ -245,7 +247,7 @@ function resScene(R, hist) {
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || 'The monster', m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
   $('end').dataset.w = R.w;
   show('end');
 }

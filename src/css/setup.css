@@ -27,14 +27,25 @@
 .seg.num>button[data-v][aria-pressed=true]{flex:1;background:none;color:var(--ink);border:0;font:400 26px/1 var(--serif);min-height:var(--hit);padding:0 6px}
 .seg.num .sa{display:grid;place-items:center;flex:none;width:var(--hit);min-height:var(--hit);border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);color:var(--ink)}
 .seg.num .sa:hover:not(:disabled){border-color:var(--em)}
-.lopts.ro .seg.num .sa{display:none}
+/* someone who joined sees the host's choices without arrows (they cannot change them), all alike */
+.lopts.ro .seg.num .sa,.lopts.ro .seg.step .sa{display:none}
 
-/* --- the people here: with "Pick", the host taps who is the monster --- */
+/* --- alone with AI: one column, the options and then Start (there is no code and nobody to list) --- */
+#lobby.solo .card.wl{width:min(760px,100%);margin-inline:auto}
+/* alone, Who is the monster is what you play as: Hunted, Monster, Either */
+#lobby.solo #sWho>.sa:first-child{order:-3}#lobby.solo #sWho [data-v=ai]{order:-2}#lobby.solo #sWho [data-v=me]{order:-1}
+#lobby.solo .lcols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
+#lobby.solo #hostOnly{order:1}#lobby.solo .lside{order:2}
+
+/* --- the people here: with "Pick", the host taps a row to make that person the monster --- */
 #plist li{align-items:center}
 #plist .pm{color:var(--em);font-size:14px}
-#plist .pk{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
-#plist .pk:hover{border-color:var(--em);color:var(--ink)}
-#plist .pk[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#160802}
+#plist .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plist li:has(.prow){padding:0;border-bottom:0}
+#plist .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(236,229,214,.1);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#plist .pk{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
+#plist .prow:hover .pk,#plist .prow:focus-visible .pk{border-color:var(--em);color:var(--ink)}
+#plist .prow[aria-pressed=true] .pk{background:var(--em);border-color:var(--em);color:#160802}
 
 /* --- advanced options: The night, Places and Rules on the left, Things to find on the right --- */
 .advc .vh #bAdvR{margin-left:auto}
@@ -57,6 +68,16 @@
  #advO>section:nth-child(-n+3){align-self:start}
 }
 #advO #sObj{margin-top:2px}
+#advO #gName{width:100%;min-width:0}
+/* wide screens: three columns, so the whole sheet fits without scrolling (The night | Places and Rules | Things to find) */
+@media (min-width:1100px) and (min-height:501px){
+ .card.advc{width:min(1120px,100%)}
+ #advO{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr}
+ #advO>section:nth-child(1){grid-column:1;grid-row:1/span 2}
+ #advO>section:nth-child(2){grid-column:2;grid-row:1}
+ #advO>section:nth-child(3){grid-column:2;grid-row:2}
+ #advO>section:nth-child(4){grid-column:3;grid-row:1/span 2}
+}
 /* the things to find: a chip for each, in groups */
 #opts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #opts h4{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
@@ -65,24 +86,29 @@
 .chips .ichip[aria-pressed=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
 .chips .ichip[aria-pressed=true]::before{opacity:1}
 .chips .ichip[aria-pressed=false]{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(236,229,214,.35)}
+/* switched off: a short dash where the check mark was, so the name stays centred */
+.chips .ichip[aria-pressed=false]::before{height:0;border-width:0 0 2px 0;transform:translate(0,0);opacity:.55}
 .lopts.ro .ichip{cursor:default}
 
-/* --- phones: the main options are one flat list of rows (phone.css); the map is a row like the rest --- */
+/* --- phones: the main options are one flat list of rows (phone.css); the map is a row like the rest.
+   Every value sits between its arrows in a box of the same width, so the arrows line up in two columns. --- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
  #hostOnly{grid-template-columns:minmax(0,1fr)}
  #mapsec{gap:0}
  #mapRow>span{display:block}
- .seg.maps.step{display:flex;min-width:190px}
+ .seg.maps.step{display:flex}
  .seg.maps.step>button[data-v][aria-pressed=true]{display:block}
  .seg.maps.step button[data-v] svg{display:none}
- .mapd{font-size:12px;padding:2px 0 6px;border-bottom:1px solid var(--line2)}
+ #hostOnly .seg.step,#hostOnly .seg.num{width:184px;min-width:0;flex:none}
+ #hostOnly .seg.step>button[data-v][aria-pressed=true]{padding:0 8px;overflow:hidden;text-overflow:ellipsis}
+ .mapd{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
  #psec .f,#gsec .f{gap:10px}
  #psec,#gsec{gap:0}
- .seg.num{min-width:168px}
  .seg.num>button[data-v][aria-pressed=true]{font-size:22px;min-height:40px}
  .seg.num .sa{width:40px;min-height:40px}
- #sWho.step{min-width:168px}#sWho.step>button[data-v]{flex:1}
+ #sWho.step>button[data-v]{flex:1}
  #plist .pk{min-height:26px;padding:0 9px;font-size:12px}
+ #plist .prow{min-height:36px}
  #opts{gap:8px}#opts h4{margin-bottom:5px;font-size:10px}
  .chips .ichip{min-height:34px;padding:0 11px;font-size:14px}
 }
@@ -90,8 +116,51 @@
  .seg.num>button[data-v][aria-pressed=true]{min-height:36px}.seg.num .sa{width:36px;min-height:36px}
  .chips .ichip{min-height:32px}
 }
+/* held sideways: the whole setup fits the screen, nothing scrolls. The code is one line, the note under the people
+   goes (Who can join says the same), and with more than four people they sit two to a row */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lcols{grid-template-columns:minmax(208px,min(34vw,300px)) minmax(0,1fr)}
+ /* the code in the header (placeCode): one line, a small CODE in front of the letters */
+ .lhead #codeRow{flex:none;margin-right:auto;margin-left:4px;padding:2px 4px 2px 10px;gap:10px}
+ .lhead #codeRow>div{display:flex;align-items:baseline;gap:8px}
+ .lhead #codeRow .dim{font:600 0/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}.lhead #codeRow .dim::before{content:'Code';font-size:10px}
+ .lhead #code{font-size:24px;letter-spacing:.1em}
+ .lhead #bCopy{min-height:30px;padding:0 10px;font-size:13px}
+ .lhead .ltit{min-width:0;flex:0 1 auto}
+ #plist.many li:has(.prow){padding:0}
+ .lside:has(#bGo:not([hidden])) #lnote{display:none}
+ #hostOnly{overflow:visible}
+ #hostOnly .f,#hostOnly .tog{min-height:38px}
+ #hostOnly .seg.step .sa,#hostOnly .seg.step>button[data-v]{min-height:34px}#hostOnly .seg.step .sa{width:36px}
+ #hostOnly>.advb{min-height:38px;margin-top:4px}
+ #roleRow{gap:3px}#roleRow>span{font-size:12px}
+ #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+ #plist.many li{padding:2px 0;font-size:13px;line-height:19px;min-width:0}
+ #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
+ #plist.many li>.pm{font-size:0;flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+ #plist.many .prow{min-height:31px;padding:0}
+ #plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
+ #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+}
+/* elsewhere the list goes two to a row from seven people on (the wishes and Make monster give way to a dot) */
+@media not all and (max-height:500px) and (min-aspect-ratio:4/5){
+ #plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+ #plist.lots li{min-width:0;padding:7px 0}
+ #plist.lots li>.dim,#plist.lots .pk{display:none}
+ #plist.lots li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.lots .prow{min-height:40px;padding:0}
+ #plist.lots .prow[aria-pressed=true] .pn{color:var(--em)}
+ #plist.lots .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+}
+@media (max-height:380px) and (min-aspect-ratio:4/5){
+ .lhead{padding-bottom:4px}.lhead h2{font-size:20px}
+ #hostOnly .f,#hostOnly .tog{min-height:36px}
+ #hostOnly .seg.step,#hostOnly .seg.num{width:172px}
+ .mapd{padding-bottom:4px}
+}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .advc .vh #bAdvR{min-height:36px;padding:0 10px;font-size:var(--fs-s)}
+ #advO #gnRow{grid-template-columns:auto minmax(0,1fr)}
 }
 
 /* --- the woods are full: your place in line --- */
