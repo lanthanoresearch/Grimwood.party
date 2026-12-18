@@ -144,17 +144,19 @@ vec2 knit(vec2 uv,bool yarn,vec3 n,out vec3 dn){
  dn=-(Tu*im*(hu-h)+Tv*im*(hv-h))*k*1.6;
  float fz=v3(vec3(uv*vec2(1400.,900.),1.));
  return vec2(mix(.62,h,k),mix(.5,fz,k));}
+/* (the diffuse term leans only a little on the strand's direction: hair cards running different ways must not
+   light as a patchwork of light and dark cards) */
 vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,.5+.5*Nn.y)*ao*.9;
  vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS;Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn):0.;
  for(int i=0;i<1;i++){vec3 L=Ls[i];float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
-  float d=mix(.25,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float c=-tl*tv+sl*sv;
-  float s1=pow(max(0.,c),80.)*.07,s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),18.)*.2;
+  float d=mix(.62,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float c=-tl*tv+sl*sv;
+  float s1=pow(max(0.,c),60.)*.06,s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),14.)*.15;
   float tt=pow(max(0.,-dot(V,L)),6.)*.6;
   o+=Cs[i]*Ss[i]*(A*d*.9+vec3(s1)+A*s2*2.5+A*tt)*ao;}
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=1./(d2+1.5)*pow(1.-d2/(r*r),2.);
   if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
   float s=i==uTL?shTor(P,Nn,uLP[i].xyz):1.;float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
-  float c=-tl*tv+sl*sv;float d=mix(.25,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float sp=pow(max(0.,c),80.)*.06;float s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),18.)*.16;
+  float c=-tl*tv+sl*sv;float d=mix(.62,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float sp=pow(max(0.,c),80.)*.06;float s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),18.)*.16;
   o+=uLC[i]*at*s*(A*d+vec3(sp)+A*s2*2.5)*ao;}
  return o;}
 void main(){
@@ -187,9 +189,12 @@ void main(){
    else if(sc<1.5){c0=vec3(.09,.062,.032);c1=vec3(.12,.085,.045);c2=vec3(.055,.04,.024);c3=vec3(.07,.065,.035);}
    else{c0=vec3(.035,.04,.022);c1=vec3(.055,.06,.03);c2=vec3(.025,.028,.02);c3=vec3(.07,.06,.04);}
    hc=k<.3?c0:k<.55?c1:k<.8?c2:c3;}
-  vec3 A=hc*(.55+.75*t.r)*(.85+.3*rid);A=mix(A,A*vec3(1.08,1.03,.95)+.004,smoothstep(.3,1.,root)*.35);A*=mix(.6,1.,smoothstep(0.,.25,root));
+  vec3 A=hc*(.55+.75*t.r)*(.85+.3*rid);A=mix(A,A*vec3(1.08,1.03,.95)+.004,smoothstep(.3,1.,root)*.35);A*=mix(M==21?.6:.88,1.,smoothstep(0.,.25,root));
   if(M!=21)A=mix(A,vec3(.33,.32,.31)*(.7+.5*t.r),step(1.-smoothstep(.35,1.,uAge)*.85,fract(rid*13.7))*.9);else A*=.8+.4*fract(rid*7.3);
-  float occ=M==21?ao*mix(.3,1.,smoothstep(0.,.45,root))*(1.-t.b*.25)*mix(.55,1.,vU.w):ao*(1.-t.b*.3)*mix(.75,1.,smoothstep(0.,.3,root));/* (roots sit in the shade of the hair over them: no starburst of highlights at a parting) */
+  float occ=M==21?ao*mix(.3,1.,smoothstep(0.,.45,root))*(1.-t.b*.25)*mix(.55,1.,vU.w):ao*(1.-t.b*.22)*mix(.92,1.,smoothstep(0.,.3,root));/* (cards lie over each other like shingles: a dark root on each would show as rows of dark dashes) */ /* (roots sit in the shade of the hair over them: no starburst of highlights at a parting) */
+  /* highlights follow the head of hair's overall fall (down round its volume), not each card's own direction:
+     cards that run a little differently must not each catch their own glint (a patchwork of light dashes) */
+  if(M!=21){vec3 tf=vec3(0.,-1.,0.)-Nn*(-Nn.y);if(dot(T,tf)<0.)T=-T;T=normalize(T*.35+tf);}
   vec3 c=hairLit(vP,T,Nn,A,occ,1.);
   o=vec4(c,hairA);
 #elif defined(MASK)
@@ -219,7 +224,9 @@ void main(){
   vec3 hc=brw?uPal[11]:uPal[6];vec3 A=hc*(.5+.7*n)*mix(.45,1.05,h)*(.8+.4*v3(a*.13+3.));
   A=mix(A,vec3(.33,.32,.31)*(.6+.6*n),step(1.-smoothstep(.35,1.,uAge)*.85,fract(ln*31.)));
   vec3 Nn=normalize(vN);vec3 T=normalize(qrot(vQ,g));T=normalize(T-Nn*dot(T,Nn)*.6);
-  o=vec4(hairLit(vP,T,Nn,A,ao*mix(.4,1.,h),1.),1.);
+  /* under a head of hair cards the scalp's short hair is in their shade (a parting or whorl never shows pale) */
+  float sc=!brw&&!bea&&uSty2.w>1.5?.6:1.;
+  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(.4,1.,h)*sc,1.),1.);
 #if defined(MASK)
   o=vec4(1);
 #endif
@@ -308,7 +315,7 @@ void main(){
      dn+=(vec3(0.,l1*fh,0.)*.5+vec3(cf*.12,0.,0.)+vec3(nl*.6,bag*.4,0.))*uAge*1.8;A*=1.-(nl*.28+bag*.18+fh*.04)*uAge;
      A=mix(A,A*vec3(.85,.76,.66),smoothstep(.76,.82,v3(p*260.))*smoothstep(.5,1.,uAge)*.5);A=mix(A,A*vec3(.97,.93,.86),uAge*.4);}
     if(hs<2&&fS>0.){/* shaved or buzzed: stubble and hair roots on the scalp */float st=smoothstep(.55,.8,v3(p*1100.))*smoothstep(-.003,.01,fS);A=mix(A,uPal[6]*.55,st*(hs==1?.9:.5));if(hs==1){vec3 dummy=vec3(0);float hb=fab(4.,.012,p,nr,dummy,0.).y;A=mix(A,uPal[6]*(.5+.4*hb),smoothstep(-.002,.008,fS)*.75);R=.62;}}
-    else if(hs>=2&&fS>0.){/* under hair cards: the scalp shows hair colour so no skin peeks through */float r_=smoothstep(-.004,.006,fS);float st=v3(vec3(p.x*900.,p.y*300.,p.z*900.));A=mix(A,uPal[6]*(.35+.4*st),r_*.92);ao*=1.-.35*r_;}
+    else if(hs>=2&&fS>0.){/* under hair cards: the scalp shows hair colour so no skin peeks through */float r_=smoothstep(-.004,.006,fS);float st=v3(vec3(p.x*900.,p.y*300.,p.z*900.));A=mix(A,uPal[6]*(.34+.22*st),r_);ao*=1.-.4*r_;R=mix(R,.9,r_);}/* (dark and matt: the scalp lies in the shade of the hair, so a parting or crown never shows as a pale patch) */
     bool stb=uSty3.x>3.5&&uSty3.x<4.5;
     if(uSty3.x>1.5&&!stb&&fBe>-.002&&lips<.5){/* under a beard: its dense base, streaked along the growth, so the strands never show bare skin */float r_=smoothstep(-.002,.008,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);if(uSty3.x>4.5)r_*=smoothstep(.034,.026,abs(p.x));float st=v3(vec3(p.x*1500.,p.y*300.,p.z*1500.))*.6+v3(vec3(p.x*600.,p.y*120.,p.z*600.))*.4;A=mix(A,uPal[6]*(.3+.5*st),r_*.9);ao*=1.-.3*r_;R=mix(R,.7,r_);}
     else if(stb&&fBe>-.004&&lips<.5){/* stubble: a shadow of cut hairs in the skin */float r_=smoothstep(-.004,.006,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);float d_=smoothstep(.5,.75,v3(p*2400.));A=mix(A,A*.62+uPal[6]*.25,r_*(.35+.4*d_));}
