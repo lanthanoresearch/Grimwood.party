@@ -151,7 +151,7 @@ function buildHair(A, B, hs, bd, key) {
     /* (nothing grows from inside the throat: the scalp field reaches a few hidden mouth and neck faces) */
     const roots = scatter(B, i => (st[i * BODY_ST + 12] << 24 >> 24) * FU, S.n, rnd, -.0015)
       .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
-    const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .03, H.back + .045];
+    const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
     for (const R of roots) {
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
