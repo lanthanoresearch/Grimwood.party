@@ -112,6 +112,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   attacked!"), brief and clean, with a setting to reduce or turn them off.
 - Exception the owner asked for: a small aim dot always shows where your current action will land (gun hit point, a thrown
   item's landing point, melee reach), for hunters and the monster.
+  Throwing is aim and release: hold Aim and the dot follows the arc to where it lands, let go to throw.
 - Nothing is drawn on screen during play: no health bar, no stamina bar, no crosshair, no minimap by default.
   The only exception is touch controls on touch devices. Everything else is told through the world and the body:
   breathing, heartbeat, limping, blood, screen vignette and desaturation, how hands and items look, and sound.

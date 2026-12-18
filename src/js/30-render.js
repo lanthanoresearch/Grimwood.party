@@ -142,10 +142,10 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r;float z=2.*uNF.x*uNF.y/(u
  else if(vT<3.5){float n=texture(uNo,vU*.22+vSd+uTime*.004).r;float a=smoothstep(1.,.1,r)*smoothstep(.3,.75,n)*vC.a*so;o=vec4(vC.rgb*a,a);}
  else{float a=smoothstep(1.,.5,r+.5*(texture(uNo,vU*.3+vSd).r-.5))*vC.a*so;o=vec4(vC.rgb*a,a);}}`;
 const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir;uniform vec2 uRes;
-vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}${heatGLSL()}
 void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.006+.03*uBld+.01*uHurt);if(uBld>0.){u+=.004*uBld*vec2(sin(v.y*14.+uTime*3.),cos(v.x*12.+uTime*2.6));}
  vec3 c=vec3(texture(uC,u+ca).r,texture(uC,u).g,texture(uC,u-ca).b);if(uDz>0.){vec2 w=vec2(sin(uTime*1.3),cos(uTime*1.7))*.022*uDz;c=c*.4+texture(uC,u+w).rgb*.32+texture(uC,u-w*1.3).rgb*.28;c=mix(c,texture(uB,u).rgb,.30*uDz);}c=mix(c,texture(uB,u).rgb,.075+.05*uBld);c*=uEx;
- if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){float l=dot(c,vec3(.34,.4,.26));/* night eyes: dark is readable, flames do not blind it */l=pow(log(1.+l*1500.)/8.2,1.45);c=mix(c,vec3(.018+.92*l,l*l*.15,l*l*.08),uPow);}if(uNv>0.){float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*55.);c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
+ if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){/* heat vision: 35-heat.js */c=mix(c,heatView(c,v),uPow);}if(uNv>0.){float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*55.);c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
  
  c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv>0.)c*=1.-uNv*smoothstep(.36,.47,r);
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
@@ -164,7 +164,7 @@ async function buildAssets(tick){
  await tick('Growing trees',.3);
  const O=TREES;/*,w:3.3,a0:-.05,st:.8,stub:20},{H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.62,stub:8}];
  */
- MS.tree=O.map(o=>[0,1].map(q=>(o.f||conifer)(o.seed,q,o).build()));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
+ MS.tree=O.map((o,i)=>[0,1].map(q=>{const m=(o.f||conifer)(o.seed,q,o);if(!q)SPINE[i]=m.spine;return m.build()}));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
  await tick('Breaking rocks',.45);
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];
@@ -223,7 +223,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* undergrowth */
  const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1))continue;const k=o[0]*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
  ub.forEach((a,k)=>a&&list(MS.ug[k>>1][k&1],()=>{for(const o of a)push(o[1],o[2],o[3],1,o[5],o[4],o[4],o[4],o[6])},{ug:1}));
- const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;
+ const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;/* heat sources for the creature's sight (35-heat.js) */const hsO=iN;if(S.post&&S.post.sense>0)heatSprites(S,push);const hsN=iN-hsO;
  gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);
  const tA=T(TA,0,gl.TEXTURE_2D_ARRAY),tN=T(TN,1,gl.TEXTURE_2D_ARRAY),tNo=T(TNoise,2);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  const chars=(P,vp,f,LU)=>drawChars(P,vp,f,LU,cam,S.ents);
@@ -250,7 +250,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  dofPass(R);/* menu depth of field: 95-dof.js */
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);
- if(0){gl.bindFramebuffer(gl.FRAMEBUFFER,R.mkf);gl.viewport(0,0,R.w>>1,R.h>>1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);chars(PR.chM,VP,e=>!e.mon&&e.state!='dead'&&(e.moveVis||0)>.1&&dist(e.pos,cam)<42)}
+ heatPass(S,R,VP,hsO,hsN);/* the creature's heat vision: 35-heat.js */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uFade:S.post.fade,uDk:env.dk,uRes:[R.w,R.h]});
  gl.activeTexture(gl.TEXTURE0);}
 let SKYP=null,sunFoc=[0,0,0];

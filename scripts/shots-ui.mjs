@@ -54,7 +54,7 @@ const SCREENS = [
   ['upd', `updShow('Updating the game','Getting the newest version. This only takes a moment.',.4)`, 2],
   /* in a night (solo, so the frame loop pauses cleanly) */
   /* the sunset: only the film and Skip (no HUD, no touch buttons over it) */
-  ['cut', `SET.role='h';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase=='cut'&&G.ct<6;i++)tick(1/15);skipBtn(1,()=>{});for(const id of ['touch','pz','hud'])if(getComputedStyle($(id)).display!='none'&&!$(id).hidden)throw new Error('#'+id+' shows over the sunset')`, 1],
+  ['cut', `SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase=='cut'&&G.ct<6;i++)tick(1/15);skipBtn(1,()=>{});for(const id of ['touch','pz','hud'])if(getComputedStyle($(id)).display!='none'&&!$(id).hidden)throw new Error('#'+id+' shows over the sunset')`, 1],
   ['game-hud', `GAME`, 3],
   ['game-cap', `GAME;capShow('The first night','Stay together. Keep the fire.');$('cap').classList.add('on');skipBtn(1,()=>{})`, 2],
   ['how', `GAME;openHow(0)`, 2],
@@ -63,7 +63,7 @@ const SCREENS = [
   ['wait', `waitFor('Connection lost','Trying to get you back in.')`, 2],
   ['end', `END`, 4],
 ];
-const GAME = `if(G.phase=='menu'){SET.role='h';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false;buildTouch()}`;
+const GAME = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false;buildTouch()}`;
 const END = `${GAME};resScene(result('people'),false)`;
 const errs = [], rows = [], bad = [];
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});

@@ -27,7 +27,7 @@ await E(`window.__pl={req:0,exit:0,el:null};Object.defineProperty(document,'poin
   document.exitPointerLock=()=>{__pl.exit++;__pl.el=null;document.dispatchEvent(new Event('pointerlockchange'))};
   S.tut=0;setDev('kb',1);0`);
 /* start a night alone, by clicking Start (a real click, as a player would) */
-await E(`SET.role='h';hostGame(1);0`);
+await E(`SET.role='h';SET.soloWho='ai';hostGame(1);0`);
 await p.click('#bGo');
 await E(`for(let i=0;i<6;i++)tick(1/30);0`);
 ok(await E(`G.phase`) == 'cut', 'the night starts with the sunset');

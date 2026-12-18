@@ -45,7 +45,7 @@ if (part == 'all' || part == 'tabs') {
 }
 if (part == 'all' || part == 'cut') {
   const {p, E, ctx} = await page(844, 390, true);
-  await E(`S.tut=0;SET.role='h';hostGame(1);$('bGo').click();0`);
+  await E(`S.tut=0;SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();0`);
   const st = () => E(`({ph:G.phase,ct:+G.ct.toFixed(1),cine:document.body.classList.contains('cine'),touch:getComputedStyle($('touch')).display!='none'&&!$('touch').hidden,pz:getComputedStyle($('pz')).display!='none'&&!$('pz').hidden,skip:!$('bSkip').hidden,how:!$('how').hidden,lock:!!document.pointerLockElement})`);
   for (const [i, n] of [[0, 8], [1, 30], [2, 40]]) {
     await E(`for(let i=0;i<${n};i++)tick(1/15);0`);

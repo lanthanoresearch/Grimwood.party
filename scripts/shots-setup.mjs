@@ -30,7 +30,7 @@ const SCREENS = [
   ['end-member', `END;LB.host=false;LB.solo=false;LB.code='WXYZ';LB.gone=0;endButtons(false)`],
   ['pause-code', `GAME;G.setup.solo=false;G.setup.code='WXYZ';G.setup.open=true;LB.solo=false;togglePause(true)`],
 ];
-const GAME = `if(G.phase=='menu'){SET.role='h';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false}`;
+const GAME = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false}`;
 const END = `${GAME};resScene(result('people'),false)`;
 const errs = [], bad = [];
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});

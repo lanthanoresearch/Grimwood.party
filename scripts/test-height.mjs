@@ -80,7 +80,7 @@ for (const hh of [1.08, .92]) {
   const G0 = s => g0.evaluate(s => window.__E(s), s);
   if (await g0.isVisible('#wY')) await G0(`$('wY').click()`);
   await G0(`window.__probe=(c)=>{const W=c.rig.w,g=terrainH(c.pos[0],c.pos[2]),h=c.ap.h||1;const foot=Math.min(W.anL[1],W.anR[1],W.baL[1],W.baR[1])-g;return{h,foot:foot/h,pel:(W.pel[1]-g)/h}};0`);
-  await G0(`setAp({...ME.ap,sx:0,b:0,h:${hh}});SET.role='h';S.tut=1;hostGame(1);$('bGo').click();0`);
+  await G0(`setAp({...ME.ap,sx:0,b:0,h:${hh}});SET.role='h';SET.soloWho='ai';S.tut=1;hostGame(1);$('bGo').click();0`);
   for (let k = 0; k < 30 && await G0(`G.phase`) != 'play'; k++) await G0(`G.ct=CUTL;tick(.05);0`);
   for (let k = 0; k < 40; k++) await G0(`tick(1/30);0`);
   const g = []; for (let k = 0; k < 20; k++) g.push(await G0(`tick(1/30);__probe(G.me)`));

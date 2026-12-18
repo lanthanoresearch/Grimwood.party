@@ -23,7 +23,7 @@ await p.waitForTimeout(1500);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 await p.waitForTimeout(4000); await shot('01-menu');
 for (const role of ['h', 'm']) {
-  await E(`SET.role='${role}';hostGame(1)`); await p.waitForTimeout(500);
+  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`); await p.waitForTimeout(500);
   await E(`$('bGo').click()`);
   for (let i = 0; i < 40; i++) { await p.waitForTimeout(500); if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); if (await E(`G.phase`) == 'cut') await E('G.ct=CUTL'); if (await E(`G.phase`) == 'play') break; }
   console.log(role, 'phase', await E('G.phase'));

@@ -10,19 +10,23 @@ const {chromium} = require('playwright');
 export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low'} = {}) {
   out = resolve(out); mkdirSync(out, {recursive: true});
   const errs = [];
-  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
+    /* one process for the GPU: on a shared, loaded machine the separate GPU process gets killed for memory */
+    '--in-process-gpu', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
-  await p.addInitScript(() => { window.__T = 1; });
+  /* build the assets at the test quality too (low keeps the headless renderer's memory down) */
+  await p.addInitScript(q => { window.__T = 1; if (q) try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, quality);
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (quality) await E(`Q=QUAL['${quality}'];0`);
-  await E(`SET.role='${role}';hostGame(1)`);
+  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`);
   await E(`$('bGo').click()`);
-  for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
+  /* skip the cutscene without drawing it (drawing it only costs memory on a loaded test machine) */
+  for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
   if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
   await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');0`);
   if (day) await E('window.DAY=1');
@@ -36,7 +40,7 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
     /* point the camera: at a world point from a direction (yaw around it), distance, height offset */
     camAt: (target, yaw, d, fov = .5, pitch = -.15) => E(`(()=>{const t=${target};const y=${yaw};const D=norm([-Math.sin(y),${pitch},-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`),
     camFree: () => E(`CAMV.force=null;0`),
-    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f}); console.log('shot', name); return f },
+    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: 400000}); console.log('shot', name); return f },
     close: async () => { await b.close(); if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exitCode = 1 } },
   };
   return api;
