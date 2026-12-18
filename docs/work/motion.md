@@ -26,3 +26,21 @@ front, dynamic struggle to get up (built in 41-ragdoll.js / 42-body.js; keep wha
    no bloom blob in the middle of the screen).
 4. Verify with frame sequences you look at (third person close, first person) and numeric checks (foot height vs ground,
    foot slip per step, settle energy). Smoke ok.
+
+## Added later by the owner (this is core; it outranks everything except the people/monster quality)
+"the core mechanics, everything, the way things move. Right now, it doesn't feel as organic as it could be. Everything still feels a
+little bit snappy. The goal is not to snap the player to something. It's the player is moving like a real creature in the game, and
+if there isn't something, like if he's stepping and there's something that isn't there, then yes, he's going to slightly ragdoll and
+lose his balance. But he's still going to be trying to regain it, and he probably will, as long as the gap or the cliff isn't too
+hard."
+- Physically driven, organic movement for people and the monster: momentum and acceleration curves (no instant velocity changes),
+  body inertia when starting/stopping/turning, root motion consistent with the feet, no teleport-like snaps to ledges, seats,
+  ladders, trunks, items or other people (every attach/detach blends through physically plausible motion over time).
+- Partial ragdoll / balance system everywhere: stepping onto nothing (a hole, a drop, a bank edge, a log end, a stair edge), uneven
+  footing, being bumped or hit produces a proportional loss of balance (upper body pitches, arms windmill, a catch step),
+  the body actively tries to recover and usually does; only large gaps, steep drops or cliffs lead to a real fall (then the
+  existing fall/ragdoll/get-up). Same for the monster (heavier, more stable, but not immune).
+- Feel test: write scripted scenarios (walk off a 20 cm, 50 cm, 1 m, 2 m drop; step into a hole; walk along a log; run over
+  roots/rocks; sharp turns at full run; bumping into a teammate; stopping from a sprint) and judge the frame sequences: smooth,
+  weighty, reactive, never snappy; plus numeric checks (no single-frame position/rotation jumps above a threshold for any bone
+  or the root, outside of deliberate teleports such as respawn).

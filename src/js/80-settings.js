@@ -8,7 +8,7 @@ const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'Key
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9};
-const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,shake:1,stick:'float',vis:true,runT:true,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0}};
+const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,shake:1,stick:'float',vis:true,runT:true,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0}};
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
 /* stays the same for one player on every device, so a match can recognise them when they return */
@@ -27,7 +27,7 @@ Net.on.acct=m=>{if(m.from!='server')return;if(m.out){if(ME.tok){forget();acMsg='
 Net.up=()=>{if(ME.tok)acct('me');netUp()};Net.down=()=>netDown();
 /* --- icons --- */
 const IC={gear:'<path d="M18.8 13.1L21.2 14.4L20.2 16.8L17.6 16A6.9 6.9 0 0 1 16 17.6L16.8 20.2L14.4 21.2L13.1 18.8A6.9 6.9 0 0 1 10.9 18.8L9.6 21.2L7.2 20.2L8 17.6A6.9 6.9 0 0 1 6.4 16L3.8 16.8L2.8 14.4L5.2 13.1A6.9 6.9 0 0 1 5.2 10.9L2.8 9.6L3.8 7.2L6.4 8A6.9 6.9 0 0 1 8 6.4L7.2 3.8L9.6 2.8L10.9 5.2A6.9 6.9 0 0 1 13.1 5.2L14.4 2.8L16.8 3.8L16 6.4A6.9 6.9 0 0 1 17.6 8L20.2 7.2L21.2 9.6L18.8 10.9A6.9 6.9 0 0 1 18.8 13.1z"/><circle cx="12" cy="12" r="3"/>',
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',moon:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',snd:'<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',gfx:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4M7.5 13l3-3.5 2.5 2.5 1.8-2 2.2 3"/>',moon:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>',snd:'<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6"/>',
  pad:'<path d="M7.2 7.5h9.6a4.2 4.2 0 0 1 4.2 4.5l-.4 3.6a2.4 2.4 0 0 1-4.2 1.2L14.8 15H9.2l-1.6 1.8a2.4 2.4 0 0 1-4.2-1.2L3 12a4.2 4.2 0 0 1 4.2-4.5z"/><path d="M7.5 10.2v3.2M5.9 11.8h3.2M15.6 11.2h.01M17.6 12.8h.01" />',acc:'<circle cx="12" cy="4.6" r="1.9"/><path d="M4.8 8.6 12 10l7.2-1.4M12 10v4.6M12 14.6 9 21M12 14.6 15 21"/>',user:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.1"/><path d="M6.6 18.4c1.3-2 3.2-3 5.4-3s4.1 1 5.4 3"/>',
  back:'<path d="M15 5 8 12l7 7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/>',
  run:'<circle cx="15.5" cy="4.2" r="1.9"/><path d="M13.6 8.2 9.6 12l3.8 2.6-1.6 5.6M13.6 8.2l2.6 3 3.4.4M13.6 8.2 9.4 7.4 6.6 10M9.8 14.4 8 17.2H4"/>',jump:'<path d="M12 15V4M7.5 8.5 12 4l4.500 4.500M5 19.500c2-1.700 4.400-2.500 7-2.500s5 .8 7 2.500"/>',
@@ -45,25 +45,40 @@ const keyName=c=>c.replace(/^Key|^Digit/,'').replace('ShiftLeft','Left Shift').r
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 /* when the switch is on, every tap or click tries to get back to full screen; when it is off, the game never asks */
 const fsCan=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};let fsFail=0;
-/* Full screen is offered, never forced. In the menus nothing happens. During a night, the first tap goes full screen
-   once (if the setting is on). If the person leaves full screen, it stays that way for the rest of that night; a new
-   night may ask once more, and the Settings switch always works. The screen is never locked to landscape: the game
-   has layouts for holding a phone either way. */
-let fsAsked='';
-function keepFull(e,force){if(!S.full||fsOn()||!fsCan()||fsFail>3||window.__T||capt||e&&e.target&&/INPUT/.test(e.target.tagName))return;
- const night=typeof G!='undefined'&&G.setup&&G.phase!='menu'?G.setup.mid:'';
- if(!force&&(!night||fsAsked==night))return;
- fsAsked=night;const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0}).catch(()=>fsFail++)}catch(x){fsFail++}}
+/* Full screen and sideways belong to gameplay only.
+   - Menus, customizing and the lobby are left exactly as the player has the device (upright or sideways, full screen or not).
+   - When the player goes into a night, the game remembers how the device was, then (if the settings are on) goes full screen
+     and, on phones, turns sideways. During play (not while paused) a tap brings full screen back if it was lost.
+   - Back in the menus, the game puts things back the way the player had them before: if they were not in full screen, it
+     leaves full screen; the screen is no longer held sideways, so an upright phone goes upright again. */
+let landLocked=false,fsPre=null;
+const playNow=()=>typeof G!='undefined'&&!!G.setup&&G.phase!='menu';
+const wantLand=()=>S.land!==false&&typeof TOUCH!='undefined'&&TOUCH&&!!(screen.orientation&&screen.orientation.lock);
+function lockLand(){if(!wantLand()||landLocked||!fsOn())return;try{const p=screen.orientation.lock('landscape');landLocked=true;p&&p.catch&&p.catch(()=>{landLocked=false})}catch(x){}}
+function unlockLand(){if(!landLocked)return;landLocked=false;try{screen.orientation.unlock()}catch(x){}}
+/* remember how the player had the device before the game took over */
+function notePre(){if(!fsPre)fsPre={fs:fsOn()}}
+function restorePre(){if(!fsPre)return;const pre=fsPre;fsPre=null;unlockLand();
+ if(!pre.fs&&fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}
+function keepFull(e,force){if(window.__T||capt||e&&e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(!playNow()||(paused&&!force))return;notePre();
+ if(fsOn()){lockLand();return}
+ if(!S.full||!fsCan()||fsFail>3)return;
+ const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0;lockLand()}).catch(()=>fsFail++)}catch(x){fsFail++}}
+document.addEventListener('fullscreenchange',()=>{if(!fsOn())landLocked=false});
+/* entering play: note the device state; leaving play for the menus: put it back */
+setInterval(()=>{if(playNow())notePre();else restorePre()},500);
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
-function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}if(playNow())keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();gearSync();if(DEV!='touch')setTimeout(()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})},30)}
 let ctlTab=null;
 /* the categories, each with its icon */
-const SETTABS=[['game','Game','moon'],['display','Display','sun'],['sound','Sound','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['account','Account','user']];
+const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','Display','sun'],['sound','Sound','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['account','Account','user']];
 function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;acMsg='';drawSet();$('pane').scrollTop=0};t.append(b)}
  const p=$('pane');p.textContent='';p.dataset.tab=setTab;const sv=f=>v=>{f(v);saveAll()};
  if(setTab=='game'){p.append(segCtl('View',[[false,'Third person'],[true,'First person']],S.fp,sv(v=>S.fp=v)),segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()})),togCtl('Show what you can pick up',S.hint,sv(v=>S.hint=v)),(()=>{const b=el('button','sm ico');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 16.9h.01"/></svg>';b.append(el('span',null,'How to play'));b.onclick=()=>openHow(0);return b})())}
- if(setTab=='display'){p.append(segCtl('Graphics',[['low','Low'],['med','Medium'],['high','High']],Object.keys(QUAL).find(k=>QUAL[k]===Q),v=>setQuality(v)),sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%'),togCtl('Full screen',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)}),setNote('Brightness: the night should be dark, but you should still make out the ground and the trees without a light.'))}
+ if(setTab=='graphics'){p.append(segCtl('Quality',[['low','Low'],['med','Medium'],['high','High']],Object.keys(QUAL).find(k=>QUAL[k]===Q),v=>setQuality(v)),setNote('Low runs cooler and saves battery on phones. High looks best on a strong computer.'))}
+ if(setTab=='display'){p.append(sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%'),togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)}),...(TOUCH0?[togCtl('Turn sideways when playing',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()})]:[]),setNote('Menus stay the way you hold your device. Full screen and sideways only take over while you play, and go back afterwards.'),setNote('Brightness: the night should be dark, but you should still make out the ground and the trees without a light.'))}
  if(setTab=='sound'){p.append(sldCtl('Sound',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v})),setNote('The game goes quiet and pauses when you switch to another app or lock your phone. Sound comes back when you carry on.'))}
  if(setTab=='access'){p.append(sldCtl('Camera shake and dizziness',0,1,.1,S.shake,sv(v=>S.shake=v)),togCtl('Family friendly: hide rude words in other people\'s names',S.ff!==false,sv(v=>S.ff=v))/* 71-filter.js */)}
  if(setTab=='controls'){p.append(segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1);ctlTab=null})));
