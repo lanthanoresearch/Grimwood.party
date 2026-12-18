@@ -292,6 +292,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**73.** And water seems to be a death trap where you go in and you're never going to be able to stand up again. So it needs to be fixed. It still needs to be like dangerous, like it'll definitely pull you away and sweep you under and you might end up drowning, but you definitely need to be careful and make sure that there are cliffs and different things and stuff that you can fall off of and die. Make sure that there's fall damage and stuff like that. Make sure you can't run up certain slopes because they're too steep, or you can't run up as fast. It's slower, different things. It's realism.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

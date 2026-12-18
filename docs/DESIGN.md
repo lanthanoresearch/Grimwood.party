@@ -345,6 +345,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   AI sees only what a person could see given light, cover and posture; hiding works for a while but never for the whole night.
 - Message 72: fighting bare-handed (tiny damage); screams are involuntary (a roar can make people scream); screams and loud
   noises narrow that person's circle on the monster's map for a couple of seconds.
+- Message 73: water must never trap you (you can always stand in shallows and get out), still dangerous in currents and deep
+  water; cliffs you can fall off and die; fall damage; steep slopes slow you or cannot be run up.
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

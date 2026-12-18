@@ -26,3 +26,12 @@ BUILD (people and the monster, AI included, networked):
 6. Network: sync what others must see (swimming state, under, drowning, splashes) compactly; host-authoritative like the rest.
 7. scripts/test-water.mjs: numerical scenario tests with fake rivers when waterInfo is absent and real ones when present: (a) slow pool: drift < 0.3 m over 5 s standing; (b) ford 0.4 m deep at 0.8 m/s: running straight across succeeds, speed reduced but > 50% of land run; (c) chute 1 m deep at 3.5 m/s: an idle hunter is dragged > 4 m downstream in 3 s and falls; (d) deep pool: swimming state, stamina drains; (e) face under 61 s -> drowning damage, head up -> stops; (f) dead body sinks to bed; (g) torch submerged goes out; (h) monster in a medium current is not knocked down. Plus screenshots of wading/swimming/falling-in-current poses via hand-driven frames, which you look at.
 Report APIs and state fields.
+## Added later by the owner (message 73): water is a death trap today
+"And water seems to be a death trap where you go in and you're never going to be able to stand up again. So it needs to be fixed. It still needs to be like dangerous, like it'll definitely pull you away and sweep you under and you might end up drowning, but you definitely need to be careful and make sure that there are cliffs and different things and stuff that you can fall off of and die. Make sure that there's fall damage and stuff like that. Make sure you can't run up certain slopes because they're too steep, or you can't run up as fast. It's slower, different things. It's realism."
+- BUG on main: going into water, people cannot stand up again. Find the root cause (state machine stuck in swim/fall/knocked
+  down, buoyancy vs. ground contact, getup blocked in water, the current re-knocking every frame, bank exit too steep) and fix
+  it: in shallow water you can always stand and walk out; in deeper water you swim and can climb out at sensible banks; only
+  strong currents, rapids and deep water stay truly dangerous (they drag you, roll you under, and you can drown if you stay in
+  or get pulled into rapids/falls), and even then a strong swimmer who heads for the bank usually makes it.
+- Test: scripted entries into every water kind (pond edge, ford, pool, run, rapid, deep river) with player input heading out;
+  measure time to stand/exit and death rate; nobody gets stuck unable to stand in shallow water.

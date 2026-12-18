@@ -57,3 +57,12 @@ make sure that it's realistic and something you'd actually see if a bunch of peo
 really nice." -> Ragdolls, get-ups and every transition between animation and ragdoll stay exactly where the body is: no
 teleport, no snap, no slide to another spot, in solo and multiplayer (network smoothing must not warp a ragdoll). Numeric
 check: no body part moves more than a set distance in one frame across fall, lie, get-up and kill sequences.
+
+## Added later by the owner (message 73): fall damage, steep slopes
+"make sure that there are cliffs and different things and stuff that you can fall off of and die. Make sure that there's fall
+damage and stuff like that. Make sure you can't run up certain slopes because they're too steep, or you can't run up as fast.
+It's slower, different things. It's realism."
+- Fall damage by impact speed (and landing posture): small drops nothing, a few metres a stumble/limp and injury, high falls
+  broken bones or death; ragdoll on hard landings. The monster takes less but not none.
+- Slopes: speed drops with uphill grade; above a limit you cannot run up (you slow to a scramble/climb with hands, then slide
+  back if too steep); downhill too steep makes you slide/stumble. Same rules for AI and the monster (it is stronger).
