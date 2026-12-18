@@ -237,7 +237,7 @@ function buildBalaclava(B) {
   const eA = s => H.aOf(B.eyes[s]), aw = abs(eA('L')) + .2;
   /* the eye slot: a rounded rectangle across both eyes (superellipse), heights in metres */
   const slot = (a, e) => { const y = H.C[1] + sin(e) * R(a, e), u = a / aw, v = (y - eyeY - .002) / .0165; return (pow(pow(abs(u), 4) + pow(abs(v), 4), .25) - 1) * .02 };
-  const yLow = a => yN + .022 + .03 * smooth(.6, -.4, cos(a));   // (the neck tube ends at the base of the neck, tucked in the collar)
+  const yLow = a => yN + .022 + .03 * smooth(.6, -.4, cos(a)) + .014 * sin(a) ** 2;   // (the neck tube ends at the base of the neck, tucked in the collar; a little higher at the sides, where the shoulders slope up into the neck)
   const shape = (a, e) => max(-slot(a, e), (yLow(a) - (H.C[1] + sin(e) * R(a, e))) * 3);
   const headish = i => BODY.headW[i] > .2 && BODY.armW[i] < .15;
   /* (the cloth under the chin hangs from it: it follows the jaw when the mouth opens) */

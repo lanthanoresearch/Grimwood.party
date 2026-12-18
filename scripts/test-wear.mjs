@@ -77,7 +77,7 @@ const items = [['scarf', 'sf:1'], ['scarfup', 'sf:2'], ['scarfup+scarf', 'sf:2',
   ['ap0:scarf', 'hat:1,f:1,sf:1', 'scarf'], ['ap0:bandana', 'hat:1,f:1,sf:1', 'bandana'], ['ap0:hat1', 'hat:1,f:1,sf:1', 'hat1']];
 /* frames: [name, script run before measuring] (L(n): n frames of the game's logic) */
 /* (the poncho's cloth is stepped as drawing would, once a frame) */
-const L = n => `for(let i=0;i<${n};i++){T0+=1/30;logic(1/30);frameNo++;if(ponchoOn(__P.ap)){const B=bodyOf(__P.ap,1),W=wearOf(B,__P.ap,'poncho',1);dqOf(__P.rig.B);ponchoCloth(__P,__P.ap,W)}}`;
+const L = n => `for(let i=0;i<${n};i++){T0+=1/30;logic(1/30);frameNo++;if(ponchoOn(__P.ap)&&(__P.rig.rag||__P.rig._cloth)){const B=bodyOf(__P.ap,1),W=wearOf(B,__P.ap,'poncho',1);dqOf(__P.rig.B);ponchoCloth(__P,__P.ap,W)}}`;
 const frames = [
   /* (each item starts from the same place and a settled pose: nothing carried over from the last one) */
   ['stand', `Rig.prototype.mouth=window.__mouth||(window.__mouth=Rig.prototype.mouth);const e=__P;if(!window.__p0)window.__p0=[...e.pos];e.pos=[...window.__p0];e.vel=[0,0,0];e.run=0;e.state='ok';e.tree=null;if(e.rig){e.rig.rag=null;e.rig.first=1}${L(60)}`],

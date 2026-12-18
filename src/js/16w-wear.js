@@ -639,7 +639,7 @@ function buildScarfUp(B) {
     const face = F.r(a, y) + .0065;
     if (y > chin + .01) return face;
     /* below the jaw it hangs from it, closing in on the neck toward the turn (it never follows the throat) */
-    const hang = jawR(a) + .006 - (chin - y) * .3 * cos(a) ** 2;
+    const hang = jawR(a) + .006 - (chin - y) * .5 * cos(a) ** 2;   // (closing in toward the throat under the chin: knit drawn round the neck, not a stiff tube)
     return max(lerp(face, hang, smooth(chin + .01, chin - .012, y) * max(0, cos(a)) ** .5), F.r(a, y) + .008 + .008 * smooth(chin, chin - .03, y));
   };
   const NA = 84, NY = 22, rows = [], a0 = -PI + .02, a1 = PI + .3;
@@ -650,7 +650,9 @@ function buildScarfUp(B) {
     /* (pulled up over the nose the knit falls in soft diagonal folds from the bridge toward the jaw, and sags into the hollows beside the nose under its top edge: cloth, not a tube) */
     const sa = abs(a), drape = .0032 * max(0, sin(sa * 10 - (yTop(a) - y) * 55 + .6)) ** 2 * smooth(.12, .3, sa) * smooth(1.5, .9, sa) * smooth(chin - .01, chin + .02, y) * smooth(0, .012, yTop(a) - y);
     const sag = -.003 * smooth(.15, .35, sa) * smooth(.95, .6, sa) * smooth(.018, 0, yTop(a) - y);
-    const r = rAt(a, y) + fold + drape + sag + .0055 * smooth(PI - .05, PI + .25, a);
+    /* wound round twice: the upper turn lies over the lower one, its edge a soft step running a little aslant */
+    const yw = lerp(yTop(a), yBot(a), .5) + .01 * sin(a + .7), lap = .0045 * smooth(-.005, .005, y - yw) + .0015 * smooth(.012, 0, abs(y - yw - .003));
+    const r = rAt(a, y) + fold + drape + sag + lap + .0055 * smooth(PI - .05, PI + .25, a);
     /* (a last check against the surface itself: the slope of the shoulders rises under the lower edge) */
     let q = cylPt(c, a, y, r); for (let it = 0; it < 4; it++) { const [dd, nn] = wg.outside(q, near); if (dd >= .005 || dd < -.05) break; q = madd(q, nn, .005 - dd) }
     rows.push({p: q, n: norm([sin(a), 0, cos(a)]), ao: .72 + .28 * smooth(0, .25, t) * smooth(1, .75, t), uv: [a * .11, (1 - t) * (yTop(a) - yBot(a)), 1, 0]});
@@ -812,22 +814,42 @@ function buildPoncho(B) {
      collar over the shoulder to the arm and never dips into the hollow of the waist), never coming in
      toward the body below (it hangs), and stretched round the body at every height (a convex hull in
      plan: it spans the gaps between the arms and the sides). */
-  const yA = yLow - .15, yB = y1 + .02, NA_ = 72, NY_ = 64, dy_ = (yB - yA) / NY_;
+  const yA = yLow - .15, yB = y1 + .05, NA_ = 72, NY_ = 64, dy_ = (yB - yA) / NY_;
   /* (the arms with room round them: posed, the forearms come forward of where they hang at rest) */
   /* (the hands too: they hang inside the poncho, never through it) */
   /* (the head is left out: the collar closes round the neck, not out at the chin and the back of the skull) */
   const F = cylField(B, c, -PI, PI, NA_, yA, yB, NY_, i => BODY.headW[i] < .5, 0, i => .035 * BODY.foreW[i] + .012 * BODY.armW[i] + .02 * BODY.handW[i]);
   const FF = F.F, yc = yi => yA + (yi + .5) * dy_;
+  /* the collar's height round the neck: at the base of the neck in front, up over the slope of the trapezius at
+     the sides and back wherever it rises past the opening (the cloth starts at the collar and runs down from it,
+     so nothing of the body may stand above the collar just outside it) */
+  /* (in front the opening clears the throat: wherever the neck stands out past the oval just above the collar,
+     the opening is that much wider, so the collar never cuts into the front of the neck) */
+  const RC = new Float32Array(NA_);
+  for (let ai = 0; ai < NA_; ai++) {
+    const aa = -PI + (ai + .5) / NA_ * TAU; let r = rcol(aa);
+    if (cos(aa) > 0) for (let yi = 0; yi < NY_; yi++) { const y = yc(yi); if (y > y1 - .015 && y < y1 + .03) r = max(r, lerp(r, FF[yi * NA_ + ai] + .009, smooth(0, .5, cos(aa)))) }
+    RC[ai] = r;
+  }
+  for (let it = 0; it < 2; it++) { const o = RC.slice(); for (let ai = 0; ai < NA_; ai++) RC[ai] = max(o[ai], (o[(ai + NA_ - 1) % NA_] + o[ai] * 2 + o[(ai + 1) % NA_]) / 4) }
+  const Y1 = new Float32Array(NA_);
+  for (let ai = 0; ai < NA_; ai++) {
+    const aa = -PI + (ai + .5) / NA_ * TAU, rc = RC[ai]; let top = y1 - .012 * max(0, cos(aa)) ** 2;   // (lower in front, clear of the jaw when the head bows)
+    for (let yi = 0; yi < NY_; yi++) if (yc(yi) > y1 - .02 && FF[yi * NA_ + ai] > rc + .002) top = max(top, yc(yi) + dy_ * .5 + .007);
+    Y1[ai] = min(top, y1 + .04);
+  }
+  for (let it = 0; it < 3; it++) { const o = Y1.slice(); for (let ai = 0; ai < NA_; ai++) Y1[ai] = max(o[ai], (o[(ai + NA_ - 1) % NA_] + o[ai] * 2 + o[(ai + 1) % NA_]) / 4) }
+  const y1At = a => { const u = ((a + PI) / TAU * NA_ - .5 + NA_) % NA_, i = floor(u), f = u - i; return lerp(Y1[i % NA_], Y1[(i + 1) % NA_], f) };
   /* (the profile starts at the collar, so the cloth runs down the slope of the shoulders, not level
      out from the chin) */
   for (let ai = 0; ai < NA_; ai++) {
-    const aa = -PI + (ai + .5) / NA_ * TAU, rc = rcol(aa);
-    const pts = [[0, yA - 1], [0, y1], [rc, y1]]; for (let yi = 0; yi < NY_; yi++) if (yc(yi) < y1 - .012) pts.push([FF[yi * NA_ + ai], yc(yi)]);
+    const aa = -PI + (ai + .5) / NA_ * TAU, rc = RC[ai];
+    const y1a = Y1[ai], pts = [[0, yA - 1], [0, y1a], [rc, y1a]]; for (let yi = 0; yi < NY_; yi++) if (yc(yi) < y1a - .012) pts.push([FF[yi * NA_ + ai], yc(yi)]);
     const Hl = convexHull2(pts);
     for (let yi = 0; yi < NY_; yi++) {
       const y = yc(yi); let xb = 0;
       for (let k = 0; k < Hl.length; k++) { const [px, py] = Hl[k], [qx, qy] = Hl[(k + 1) % Hl.length]; if ((py - y) * (qy - y) <= 0 && py != qy) xb = max(xb, px + (qx - px) * (y - py) / (qy - py)) }
-      FF[yi * NA_ + ai] = y > y1 - dy_ * .5 ? rc : max(FF[yi * NA_ + ai], xb);
+      FF[yi * NA_ + ai] = y > y1a - dy_ * .5 ? rc : max(FF[yi * NA_ + ai], xb);
     }
     for (let yi = NY_ - 2; yi >= 0; yi--) FF[yi * NA_ + ai] = max(FF[yi * NA_ + ai], FF[(yi + 1) * NA_ + ai]);
   }
@@ -845,12 +867,15 @@ function buildPoncho(B) {
   for (let i = 0; i < NU; i++) {
     const a = -PI + i / NU * TAU, yh = hem(a);
     for (let j = 0; j < NV; j++) {
-      const t = j / (NV - 1), y = lerp(y1, yh, t), below = smooth(shoulderY, yLow, y);
+      const t = j / (NV - 1), y = lerp(y1At(a), yh, t), below = smooth(shoulderY, yLow, y);
       /* folds: a few deep ones falling from the shoulders and the points of the arms, widening toward the hem
          (sharp outer ridges, broad valleys that come back in only as far as the body allows) */
       const w = a * 8 + 1.3 + .9 * sin(a * 2 + .4), f1 = sin(w), ridge = f1 > 0 ? f1 ** .6 : -((-f1) ** 1.4);
       const fold = below ** 1.1 * (.026 * ridge + .008 * sin(a * 15 + 2.1 + 3 * t) + .003 * sin(a * 31 + t * 5)) * (.6 + .4 * sin(a) ** 2);
-      R[i * NV + j] = F.r(a, y) + .016 + max(0, shoulderY - y) * .07 + max(fold, -.003); Y[i * NV + j] = y;
+      /* (room over the points of the shoulders, where a hanging arm's deltoid rolls out, and over the seat, where
+         the hips swing back under the cloth with each step) */
+      const room = .009 * sin(a) ** 4 * smooth(shoulderY + .06, shoulderY - .02, y) * smooth(shoulderY - .16, shoulderY - .04, y) + .016 * max(0, -cos(a)) ** 1.5 * smooth(J.spi[1], J.pel[1] - .02, y);
+      R[i * NV + j] = F.r(a, y) + .016 + room + max(0, shoulderY - y) * .07 + max(fold, -.003); Y[i * NV + j] = y;
     }
   }
   /* skin: the chest high up, the pelvis low down; over the arms partly the upper arm */
@@ -897,7 +922,7 @@ function buildPoncho(B) {
   for (let i = 0; i < NU; i++) {
     const a = -PI + i / NU * TAU;
     for (let k = 0; k < NC; k++) {
-      const ph = k / NC * TAU, r = R[i * NV] + .004 + cos(ph) * .007, y = y1 + .003 + sin(ph) * .01;
+      const ph = k / NC * TAU, r = R[i * NV] + .004 + cos(ph) * .007, y = y1At(a) + .003 + sin(ph) * .01;
       ring.push(m.v(cylPt(c, a, y, r), 17, skinAt(cylPt(c, a, y, r), a, y), .7 + .3 * cos(ph)));
     }
   }
@@ -915,13 +940,15 @@ const _capA = new Float32Array(24), _capB = new Float32Array(24);
 function ponchoCaps(e, A) {
   const W = e.rig && e.rig.w; if (!W || !W.elL || !W.haL) return null;
   const k = e.rig.k || 1, bw = clamp(A.bw || 0, -1, 1), mu = clamp(A.mu || 0, -1, 1), fem = isFem(A) ? 1 : 0;
-  const ru = (.056 + .012 * bw + .006 * mu - .006 * fem) * k, rf = (.043 + .009 * bw + .005 * mu - .006 * fem) * k;
+  const ru = (.058 + .012 * bw + .006 * mu) * k, rf = (.045 + .009 * bw + .005 * mu) * k;   // (a woman's arm is no thinner where it meets the cloth: the bust and the deltoid fill it)
   const rt = (.072 + .016 * bw + .006 * mu + .006 * fem) * k;
   [['shL', 'elL', ru], ['elL', 'haL', rf], ['shR', 'elR', ru], ['elR', 'haR', rf], ['hiL', 'knL', rt], ['hiR', 'knR', rt]].forEach(([a, b, r], i) => {
     const pa = W[a], pb = W[b];
     /* (the thigh's capsule starts below the hip joint, clear of the belly) */
     const s = a[0] == 'h' ? mix3(pa, pb, .25) : pa;
-    _capA.set([s[0], s[1], s[2], r], i * 4); _capB.set([pb[0], pb[1], pb[2], 0], i * 4);
+    /* (the forearm's runs on to the fingertips: a hand swung back pushed through the cloth over the seat) */
+    const e_ = b[0] == 'h' ? mix3(pa, pb, 1.4) : pb;
+    _capA.set([s[0], s[1], s[2], r], i * 4); _capB.set([e_[0], e_[1], e_[2], 0], i * 4);
   });
   return [_capA, _capB];
 }

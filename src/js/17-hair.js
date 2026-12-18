@@ -342,7 +342,7 @@ function drawHair(e, A, B, P, main, d) {
 
 /* short hair as shells over the skin: lengths (m) of beard, scalp, brows and moustache for an appearance */
 function shellLens(A) {
-  const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9, covered = fc == 4 || fc == 9 || (A.hat | 0) == 3 || ghillieOn(A);
+  const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9 || scarfUpOn(A), covered = fc == 4 || fc == 9 || (A.hat | 0) == 3 || ghillieOn(A);
   const bd = masked || fc == 1 || fc == 8 || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, hs = covered ? 0 : A.hair | 0;
   return [bd == 2 || bd == 3 ? .009 : bd == 5 ? .008 : 0,   // (stubble is a shadow in the skin, not shells)
     hs == 1 ? .0045 : 0,   // (under hair cards the scalp is painted, no shells: they would stand over the roots of hair lying flat at a parting)
