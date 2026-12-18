@@ -82,7 +82,7 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
  /* --- foam: churned water, rocks, splashes, slack water at the banks --- */
  float dep=vF.w;
- float af=clamp(tu*1.25-.3,0.,1.)+rf+sf*.9+smoothstep(.45,.05,spd)*smoothstep(-1.6,-.25,shore)*smoothstep(.3,.75,fp)*.55*(1.-calm*.5);
+ float af=clamp(tu*1.45-.28,0.,1.)+rf+sf*.9+smoothstep(.45,.05,spd)*smoothstep(-1.6,-.25,shore)*smoothstep(.3,.75,fp)*.55*(1.-calm*.5);
  float fpt=fp*.7+texture(uWN,p*.31+fl*uTime*-.05).a*.3;
  foam=smoothstep(1.-min(af,1.2)*.85,1.15-min(af,1.2)*.85,fpt+af*.12)*clamp(af*1.5,0.,1.);
  vec3 Nf=normalize(N+vec3(fpt-.5,0.,fp-.5)*.6);
@@ -92,7 +92,8 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;Li+=uLC[i]/(d2+1.5)*pow(1.-d2/(r*r),2.)*.35;}
  /* --- what is under the surface --- */
  vec2 suv=gl_FragCoord.xy/uRes;float nv=max(dot(N,V),.001);
- vec3 sig=vec3(.46,.2,.15),scol=vec3(.10,.17,.14),under;float path,alpha=1.;
+ /* forest water: tannin-stained, olive-brown in depth, a faint in-scatter (it must stay darker than the land at night) */
+ vec3 sig=vec3(.44,.31,.36),scol=vec3(.026,.04,.034),under;float path,alpha=1.;
  if(uHasC>.5){float zs=lz(texture(uSD,suv).r);float k=clamp((zs-vZ)*.6,0.,1.);vec2 ruv=suv+vec2(N.x,N.z)*.06*k/(1.+vZ*.04);
   float zr=lz(texture(uSD,ruv).r);if(zr<vZ)ruv=suv,zr=zs;path=max(0.,(zr-vZ)*dist/vZ);
   under=texture(uSC,ruv).rgb;
@@ -119,7 +120,7 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
   float at=1./(d2*.25+1.)*pow(1.-d2/(r*r),2.);if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
  vec3 col=mix(under,refl,F)+sp;
  /* foam is lit like any rough white surface */
- vec3 fc=lit(vP+vec3(0,.01,0),Nf,vec3(0,1,0),vec3(.5,.53,.52),.85,1.,.4,.1);
+ vec3 fc=lit(vP+vec3(0,.01,0),Nf,vec3(0,1,0),vec3(.7,.73,.72),.85,1.,.4,.1);
  col=mix(col,fc,foam*.92);alpha=max(alpha,foam);
  /* soft shorelines */
  float sfade=smoothstep(0.,.07,uHasC>.5?path*nv+.004:dep);

@@ -19,6 +19,7 @@ function buildWater() {
   if (!WW.on || WW.qk !== Q) waterGLInit();
   if (WATER) { gl.deleteVertexArray(WATER.va); gl.deleteBuffer(WATER.vb); gl.deleteBuffer(WATER.ib); WATER = null }
   waterFlowMap();
+  buildFalls();
   WW.wind = (() => { const a = hsh(3, 7, 99) * TAU; return [cos(a), sin(a)] })();
   const v = [], ix = [], parts = [], o = {};
   const vert = (x, z, L) => {
@@ -142,7 +143,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
   const envOn = wenvUpdate(cam);
   if (envOn) wsimStep(cam, t); else WDQ.length = 0;
   sprayStep(dt);
-  if (!vis.length && !envOn && !SPRAY.length) return;
+  if (!vis.length && !envOn && !SPRAY.length && !FALLS) return;
   wskyUpdate(t);
   const q = WW.q, under = WCAM.under > 0 && envOn, copy = q.copy || under;
   if (copy) {
@@ -158,7 +159,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
   const U = { uSky: T(WW.sky, 9), uSC: T(copy ? WW.cc : WW.sky, 10), uSD: T(copy ? WW.cd : WW.sky, 11), uSim: T(WW.sA, 12), uWN: T(WW.wn, 13), uWF: T(WW.wfm, 14),
     uE1: T(WW.t1, 5), uE2: T(WW.t2, 6), uNo: T(TNoise, 2), uWFp: [WW.wfmW, 1 / WW.wfmW, 0, 0], uSP: [WW.K0 * ds, WW.L0 * ds, M * ds, ds], uWind: WW.wind, uWQ: q.wq,
     uIVP: IVP, uRes: [R.w, R.h], uNF: [CAMN, CAMF], uHasC: copy ? 1 : 0, uSSR: q.ssr, uCau: q.cau, uEN: WW.N, uEdx: WW.dx,
-    uWR: envOn && WW.near.length ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0 };
+    uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0 };
   if (under) {
     gl.disable(gl.DEPTH_TEST);
     fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
@@ -171,15 +172,18 @@ function waterPass(S, R, LU, VP, cam, fr) {
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     if (!copy) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false) }
     const draw = (P, near_) => { gl.useProgram(P.p); setU(P, LU); setU(P, U); setU(P, { uRk: RK, uNRk: min(24, near.length), uNear: near_, uSD: T(copy ? WW.cd : WW.sky, 11), uSunD: LU.uSunD, uVP: VP }) };
-    if (vis.length) {
+    /* (WW.dbg, for test scripts: 1 = far mesh only, 2 = near grid only) */
+    if (vis.length && WW.dbg != 2) {
       draw(PR.wf, 0); gl.bindVertexArray(WATER.va);
       for (const p of vis) { gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, p.o * 4); ST.dc++ }
     }
-    if (envOn && WW.near.length) {
+    if (envOn && WW.near.length && WW.dbg != 1) {
       draw(PR.wn, 1); gl.bindVertexArray(WW.pva);
       gl.bindBuffer(gl.ARRAY_BUFFER, WW.pib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(WW.near), gl.DYNAMIC_DRAW);
       gl.drawElementsInstanced(gl.TRIANGLES, WW.pn, gl.UNSIGNED_SHORT, 0, WW.near.length / 2); ST.dc++; ST.tri += WW.pn / 3 * WW.near.length / 2;
     }
+    /* waterfalls over the rim (38b-falls) */
+    fallsPass(VP, LU, cam, fr);
   }
   /* spray */
   if (SPRAY.length) {

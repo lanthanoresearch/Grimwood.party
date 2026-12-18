@@ -23,7 +23,7 @@ if (process.env.Q) await E(`Q=QUAL['${process.env.Q}']`);
 if (process.env.SEED) await E(`SEED=${+process.env.SEED}`);
 await E(`SET.role='h';hostGame(1)`);
 await E(`$('bGo').click()`);
-for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
+for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;logic(.05)`);
 console.log('phase', await E('G.phase'), 'rivers', await E('RIVERS.length'), 'ponds', await E('PONDS.length'));
 if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
 /* camera helpers in the game scope:
@@ -39,6 +39,8 @@ window.__pond=()=>PONDS.slice().sort((a,b)=>b.R-a.R)[Math.min(2,PONDS.length-1)]
 window.__bend=()=>{let best=null,bv=0;RIVERS.forEach((R,ri)=>{for(let i=20;i<R.n-20;i++){const v=Math.abs(R.K[i])*(R.ED[i]?2:1)*(R.TY[i]==0||R.reaches?1:1);if(v>bv){bv=v;best=[ri,i]}}});return best};
 window.__set=(v)=>{window.__cam=v.c;window.__dir=norm(sub(v.a,v.c))};
 window.__fr=(n,f)=>{for(let i=0;i<n;i++){T0+=1/60;if(f)f(i);G.ents.forEach(e=>e.ai=null);draw(1/60)}};
+/* the views jump across the world: drop the terrain chunks of the last one (the game does this after 900 frames) or memory runs out */
+window.__evict=()=>{for(const[k,c]of chunks){if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.delete(k)}tiles.clear()};
 window.__nofire=()=>{PLIGHTS=PLIGHTS.filter(p=>p.id!=9999)};`);
 console.log('rapids', await E(`JSON.stringify(__rv('rapid|chute'))`), 'bend', await E(`JSON.stringify(__bend())`));
 
@@ -48,6 +50,10 @@ const views = [
   {n: 'pond-seq0', t: night, set: `const P=__pond(),a=.7;__set({c:[P.x+Math.cos(a)*(P.R+6),P.L+1.8,P.z+Math.sin(a)*(P.R+6)],a:[P.x,P.L,P.z]});window.__P=P;
      waterSplash(P.x+Math.cos(a)*(P.R*.45),P.L,P.z+Math.sin(a)*(P.R*.45),.8,0,0);window.__wk=0`, frames: 6},
   ...[1, 2, 3, 4].map(k => ({n: 'pond-seq' + k, frames: 10, each: `const P=window.__P,u=(window.__wk++)/40-.5;waterDisturb(P.x+u*P.R*.9,P.z-P.R*.2+u*2,.9,.45)`})),
+  /* the same pond from above (checks the near grid and the far mesh agree everywhere) */
+  {n: 'pond-top', t: dusk, set: `const P=__pond();__set({c:[P.x+P.R*.3,P.L+26,P.z+P.R*.9],a:[P.x,P.L,P.z]})`, frames: 3},
+  {n: 'pond-low', t: dusk, set: `const P=__pond(),a=.7;__set({c:[P.x+Math.cos(a)*(P.R+6),P.L+1.8,P.z+Math.sin(a)*(P.R+6)],a:[P.x,P.L,P.z]})`, frames: 3},
+  ...(process.env.DBG ? [1, 2].map(k => ({n: 'pond-low-dbg' + k, pre: `WW.dbg=${k}`, set: `const P=__pond(),a=.7;__set({c:[P.x+Math.cos(a)*(P.R+6),P.L+1.8,P.z+Math.sin(a)*(P.R+6)],a:[P.x,P.L,P.z]})`, frames: 3})).concat([{n: 'pond-dbg-off', pre: 'WW.dbg=0'}]) : []),
   {n: 'rapid-close', t: night, set: `const [r,i]=__rv('rapid|chute',0);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+1.5,4,1.6,8,0))`, frames: 4},
   {n: 'rapid-medium', t: night, set: `const [r,i]=__rv('rapid|chute',0);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+9,22,7,10,0))`, frames: 4},
   {n: 'ford-shallow', t: night, set: `const [r,i]=__rv('ford',1);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+2,6,1.7,6,0))`, frames: 4},
@@ -60,7 +66,11 @@ const views = [
   {n: 'fp-knee', t: night, set: `const [r,i]=__rv('ford',0);const R=RIVERS[r],v=__vw(r,i,0,3,0,5,0);waterSample(v.c[0],v.c[2],WQs,1);v.c[1]=R.L[i]-Math.max(WQs.d||.5,.3)+1.62;v.a[1]-=1.2;__set(v);
      window.__fp=[v.c[0],v.c[2]]`, frames: 8, each: `const f=window.__fp;waterDisturb(f[0]+.3,f[1]+.4,.5,.3)`},
   {n: 'underwater', t: night, set: `const [r,i]=__rv('pool',0);const R=RIVERS[r],v=__vw(r,i,0,4,0,6,0);v.c[1]=R.L[i]-.7;v.a[1]=R.L[i]-1.1;__set(v)`, frames: 4},
-  {n: 'creek', t: night, set: `const C=CREEKS[0],P=C.pts,k=P.length>>1,a=P[k],q=P[k+2]||P[k-2];__set({c:[a[0]+3,C.lvs[k]+1.7,a[1]+3],a:[q[0],C.lvs[k+2]??C.lvs[k],q[1]]})`, frames: 4},
+  {n: 'creek', t: night, set: `const C=CREEKS[0],P=C.pts,k=P.length>>1,a=P[k],q=P[k+2]||P[k-2];__set({c:[a[0]+3,Math.max(C.lvs[k]+1.7,terrainH(a[0]+3,a[1]+3)+1.6),a[1]+3],a:[q[0],C.lvs[k+2]??C.lvs[k],q[1]]})`, frames: 4},
+  /* where a river pours over the rim: from beside the lip, and from out over the chasm */
+  {n: 'falls-side', t: night, set: `const F=FALLS.parts[0],l=F.lip,d=F.dir,x=l[0]-d[0]*10-d[1]*(F.W*.5+7),z=l[2]-d[1]*10+d[0]*(F.W*.5+7);__set({c:[x,terrainH(x,z)+1.7,z],a:[l[0]+d[0]*12,l[1]-22,l[2]+d[1]*12]})`, frames: 4},
+  {n: 'falls-front', t: night, set: `const F=FALLS.parts[0],l=F.lip,d=F.dir;__set({c:[l[0]+d[0]*38-d[1]*12,l[1]-12,l[2]+d[1]*38+d[0]*12],a:[l[0]+d[0]*4,l[1]-20,l[2]+d[1]*4]})`, frames: 4},
+  {n: 'falls-dusk', t: dusk, set: `const F=FALLS.parts[FALLS.parts.length-1],l=F.lip,d=F.dir,x=l[0]-d[0]*12+d[1]*(F.W*.5+8),z=l[2]-d[1]*12-d[0]*(F.W*.5+8);__set({c:[x,terrainH(x,z)+1.7,z],a:[l[0]+d[0]*14,l[1]-26,l[2]+d[1]*14]})`, frames: 4},
   {n: 'overview', t: night, set: `const [r,i]=__rv('rapid|chute',1);__set(__vw(r,i,30,60,40,30,0))`, frames: 3},
   {n: 'dusk-rapid', t: dusk, set: `const [r,i]=__rv('rapid|chute',1);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+4,14,3,12,0))`, frames: 5},
   {n: 'dusk-pool', t: dusk, set: `const [r,i]=__rv('pool',2);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+2,-6,1.7,14,0))`, frames: 5},
@@ -70,7 +80,7 @@ for (const v of views) {
   const t0 = Date.now();
   if (v.pre) await E(v.pre);
   if (v.t != null) await E(`G.t=G.len*${v.t};G.warm=1`);
-  if (v.set) await E(v.set);
+  if (v.set) await E('__evict();' + v.set);
   /* the canvas is read in the same task as the last frame (page screenshots stall under SwiftShader load) */
   const url = await E(`(__fr(${v.frames || 3}${v.each ? ',i=>{' + v.each + '}' : ''}),gl.canvas.toDataURL('image/png'))`);
   writeFileSync(`${out}/${v.n}.png`, Buffer.from(url.split(',')[1], 'base64'));

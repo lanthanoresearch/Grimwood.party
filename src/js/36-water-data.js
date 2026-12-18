@@ -157,6 +157,7 @@ function waterFlowSources(cx, cz, r) {
     const a = atan2(cz - P.z, cx - P.x);
     out.push({ x: P.x + cos(a) * P.R, y: P.L, z: P.z + sin(a) * P.R, s: .15, kind: 'lap', d: max(0, d) });
   }
+  if (typeof fallsSources == 'function') fallsSources(cx, cz, r, out);
   out.sort((a, b) => a.d - b.d);
   return out.slice(0, 16);
 }
