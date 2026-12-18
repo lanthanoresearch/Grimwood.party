@@ -1,6 +1,6 @@
 /* Grimwood Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '222d9484c141', CACHE = 'grimwood-' + VERSION;
+const VERSION = '98c03653e943', CACHE = 'grimwood-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=dd8b9756', 'icons/icon-512.png?v=dd8b9756', 'icons/favicon-32.png?v=dd8b9756', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache

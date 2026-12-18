@@ -3,7 +3,7 @@
 <meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="222d9484c141">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="98c03653e943">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=dd8b9756"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=dd8b9756"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=dd8b9756">
 <style>
@@ -1200,6 +1200,8 @@ async function bakeTextures(S,tick){
 class Mesh{constructor(){this.v=[];this.i=[];this.n=0}
  vt(p,n,u,v,ao=1,sw=0,l=0,tr=0){this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],u,v,ao,sw,l,tr);return this.n++}
  tube(pts,rad,sides,layer,o={}){const R=pts.length;let prev=null,vv=0,ref=[.31,.1,.94];const base=this.n;
+  /* the first tube of a tree is its trunk: keep its centreline and mean radius (root flare included) for climbing */
+  if(!this.spine)this.spine={p:pts.map(q=>[...q]),r:rad.map((r,i)=>{if(!o.flare)return r;let f=0;for(let k=0;k<8;k++)f+=o.flare(i/(R-1),k/8*TAU,pts[i]);return r*f/8})};
   for(let i=0;i<R;i++){const d=norm(sub(pts[min(R-1,i+1)],pts[max(0,i-1)]));let x=norm(cross(d,ref)),z=cross(x,d);ref=z;if(i)vv+=dist(pts[i],pts[i-1]);
    for(let s=0;s<=sides;s++){const a=s/sides*TAU;let r=rad[i];if(o.flare)r*=o.flare(i/(R-1),a%TAU,pts[i]);const n=add(mul(x,cos(a)),mul(z,sin(a)));this.vt(madd(pts[i],n,r),n,s/sides*(o.ur||max(1,round(rad[0]*5))),vv*(o.vs||.45),o.ao?o.ao(i/(R-1)):1,(o.sw||0)*(o.swf?o.swf(pts[i]):1),layer)}}
   for(let i=0;i<R-1;i++)for(let s=0;s<sides;s++){const a=base+i*(sides+1)+s,b=a+sides+1;this.i.push(a,a+1,b,a+1,b+1,b)}
@@ -1436,7 +1438,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const yaw=e.yaw,fw=[sin(yaw),0,cos(yaw)],lf=[cos(yaw),0,-sin(yaw)];const v=hypot(e.vel[0],e.vel[2]);this.sp=damp(this.sp,v,14,dt);const sp=this.sp;
   const air=!e.ground&&e.state!='tree',tree=e.state=='tree';this.air=damp(this.air||0,air?1:0,12,dt);
   const crawl=e.state=='crawl'||!!e.prone,dn=e.state=='down'||e.state=='dead'||crawl||e.state=='pinned';this.down=e.state=='dead'?min(1,this.down+dt*1.7):damp(this.down,dn?1:0,dn?5:2.6,dt);const dw=smooth(0,1,this.down);
-  this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&!(e.anim&&(e.anim.n=='claw'||e.anim.n=='throw'))&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
+  this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&!(e.anim&&(e.anim.n=='claw'||e.anim.n=='throw'||e.anim.n=='bash'))&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
   if(this.hy==null||tele)this.hy=y;this.hy=air||tree?damp(this.hy,y,30,dt):damp(this.hy,y,11,dt);
   const held=e.state=='held';this.held=damp(this.held,held?1:0,10,dt);
   /* gait */
@@ -1471,6 +1473,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const a=e.anim||{},at=a.t||0;
   if(M&&e.state=='kill'){const u=smooth(0,.5,at);cp=lerp(cp,e.kv==2?1.02:.16,u);if(e.kv==2){pel[1]-=.42*smooth(.1,.55,at);cp+=.10*smooth(1.2,1.6,at)+.07*sin(at*12)*smooth(1.5,1.9,at)*smooth(3.9,3.3,at)}else cp+=e.kv==0?.30*smooth(1.85,2.3,at)*smooth(2.95,2.55,at):-.16*smooth(2.0,2.4,at)*smooth(3.3,2.8,at);pr+=.05*sin(at*7)*u}
   if(M&&a.n=='claw'){/* weight goes back, then through the blow, then it has to catch itself */const w0=smooth(0,.22,at)*smooth(.34,.24,at),w1=smooth(.22,.40,at)*smooth(1.0,.52,at),sv=a.v==1?1:a.v==2?-1:0;cp+=(sv?.34:.46)*w1-.16*w0;const b=.34*w1-.16*w0;pel=add(pel,[fw[0]*b,-.16*w1-.05*w0,fw[2]*b]);cy+=sv*(-.62*w0+.78*w1);hipY+=sv*(-.22*w0+.34*w1);pr+=sv*(.10*w0-.14*w1)}
+  if(M&&a.n=='bash'){/* rears back, then the whole body goes into the blow */const L=a.len/.8,w0=smooth(0,.2*L,at)*smooth(.32*L,.22*L,at),w1=smooth(.22*L,.36*L,at)*smooth(.8*L,.45*L,at);cp+=.42*w1-.22*w0;pel=add(pel,[fw[0]*.3*w1,-.12*w1,fw[2]*.3*w1])}
   if(stg>0){cp-=.35*stg;pr+=sin(c*23)*.1*stg}
   /* pulling at a branch: weight back and down, the body shaking with it */
   if(!M&&e.brb&&e.brb.ph>0){const B=e.brb,q=B.ph==2?smooth(0,.3,B.t):0,up=B.ph==1?smooth(0,.4,B.t):1,hy=clamp(B.g[1]-e.pos[1]-1.75,0,.5);
@@ -1487,8 +1490,10 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(air&&M)cp=lerp(cp,e.vel[1]>0?.35:.75,this.air);
   /* onto and off a trunk the body moves across, it does not jump; on it, hands and feet climb hand over hand */
   this.trK=damp(this.trK||0,tree?1:0,tree?9:6,dt);
-  if(tree||this.trK>.01){const k=smooth(0,1,this.trK);cp=lerp(cp,.12,k);pel=mix3(pel,[x,y+J.pel[1]*.55,z],k)}
-  let cgH=null,cgF=null;if(tree){const rs=!this.wasTree;cgH=this.climbGrips('h',pel[1],.5,1.32,.14,dt,rs);cgF=this.climbGrips('f',pel[1],-.98,-.34,.15,dt,rs)}this.wasTree=tree;
+  /* the trunk's real axis (45-climb.js): the spine lines up with it, grips are measured along it */
+  const CF=tree?this.climbFrame(e):null;if(CF)this.cfU=CF.U;const TU=CF?CF.U:this.cfU||[0,1,0];
+  if(tree||this.trK>.01){const k=smooth(0,1,this.trK);cp=lerp(cp,.12+(CF?CF.pit:0),k);if(CF)pr=lerp(pr,CF.rol,k);pel=mix3(pel,madd([x,y,z],TU,J.pel[1]*.55),k)}
+  let cgH=null,cgF=null;if(CF){const rs=!this.wasTree;cgH=this.climbGrips('h',CF.ap,.5,1.32,.14,dt,rs);cgF=this.climbGrips('f',CF.ap,-.98,-.34,.15,dt,rs)}this.wasTree=tree;
   if(held){pel=[x,y+J.pel[1],z];cp=-.25+.15*sin(c*17);pr=sin(c*14)*.16}
   if(dw>0){const g=gy(x,z),H=M?.2:.135;const by=e.deadDir??1;const ly=g+H;pel[1]=held?pel[1]:lerp(pel[1],ly,pow(dw,e.state=='dead'?1.6:1));const hg=gy(x+fw[0]*by*(M?.9:.55),z+fw[2]*by*(M?.9:.55));const sl=atan2(hg-g,M?.9:.55);cp=lerp(cp,by*PI/2-sl*by-(crawl?.22:0),dw);pr=pr*(1-dw)+(crawl?.16*sin(cw):0)}
   pel=add(pel,[0,br*(1-dw),0]);
@@ -1509,7 +1514,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    if(sk>.35){const q=add(hip,add(mul(fw,.44),mul(lf,sg*.05)));q[1]=gy(q[0],q[2])+.095;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sk);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.13),[0,-.065,0])),k);pole=norm(add(mul(fw,1),[0,.35,0]))}
    else if(sit>.35){const L_=.62+(i?.06:0),q=add(hip,add(mul(fw,L_),mul(lf,sg*.12)));q[1]=gy(q[0],q[2])+.07;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sit);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.08),[0,.11,0])),k);pole=norm(add([0,1,0],mul(fw,.3)))}
    else if(dw>.3||tree||held||air){const dwn=dw>.3;
-    if(tree){const n=e.tn,r=e.tr/(this.k||1);const t=[-n[1],0,n[0]];const c0=[x-n[0]*(r+HUG),0,z-n[1]*(r+HUG)];const A=1.05;const q=[n[0]*cos(A)+t[0]*sin(A)*-sg,n[1]*cos(A)+t[2]*sin(A)*-sg];const lf_=cgF?cgF.lift[i]:0;ba=[c0[0]+q[0]*(r+.06+.14*lf_),cgF?cgF.y[i]:pel[1]-.62-(i?.16:0),c0[2]+q[1]*(r+.06+.14*lf_)];an=add(ba,[q[0]*.26,-.05,q[1]*.26]);pole=norm([q[0]*1.2,.9,q[1]*1.2]);up=[q[0],0,q[1]]}
+    if(tree&&CF){/* feet on the bark, either side of the trunk, at their own hold along it */const lf_=cgF.lift[i],g=CF.grip(cgF.y[i],1.05,sg,.06+.14*lf_),q=g.d;ba=g.p;an=add(ba,sub(mul(q,.26),mul(g.U,.05)));pole=norm(add(mul(q,1.2),mul(g.U,.9)));up=q}
     else if(held){const k=sin(c*15+i*2.4);an=add(hip,[fw[0]*k*.28+lf[0]*sg*.08,-.74+.12*abs(k),fw[2]*k*.28+lf[2]*sg*.08]);ba=add(an,add(mul(fw,.11),[0,-.08,0]))}
     else if(dwn){const by=e.deadDir??1;const L_=(this.l[2]+this.l[3])*(i?.93:.8);const d=add(mul(fw,-by),mul(lf,sg*(i?.2:.42)));const q=[hip[0]+d[0]*L_,0,hip[2]+d[2]*L_];q[1]=gy(q[0],q[2])+(M?.09:.07);if(crawl)q[1]+=0;const tw=crawl?0:e.state=='dead'?max(0,1.5-(e.deadT||0))*.12*sin(c*21+i):M?.08*sin(c*5+i):0;an=add(q,[0,tw*.3,0]);const bd=norm(add(mul(d,by>0?.35:.5),[lf[0]*sg*.5,by>0?-.4:.9,lf[2]*sg*.5]));ba=madd(an,bd,len(this.ah));ba[1]=max(ba[1],gy(ba[0],ba[2])+.03);pole=by>0?add(mul(lf,sg),[0,-.4,0]):add(mul(lf,sg*.7),[0,.9,0]);
       if(dw<1&&!air){const A0=this.ankle(F,yaw,gy,1);const k=smooth(.3,1,dw);an=mix3(A0.an,an,k);ba=mix3(A0.ba,ba,k)}}
@@ -1532,10 +1537,11 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      else if(!lead){/* the swinging arm: up and behind the shoulder, across, and on past */const up=CR([sg*1.02,.46,-.34]),mid=e.atP&&dist(e.atP,sh)<reach*1.2?e.atP:CR([sg*.18,-.18,1.22]),th=CR([-sg*.62,-.52,.62]);const q1=smooth(.24,.38,at),q2=smooth(.37,.54,at);t=mix3(mix3(mix3(mix3(t,up,k),mid,q1),th,q2),t,smooth(.60,fin,at));hd=[-sg*.7,-.2,.8]}
      else{/* the other hand stays low and braces */t=mix3(t,CR([sg*.62,-.82,.48]),k*(1-back))}}
     if(air){const g=CR([sg*.5,.45,.95]);t=mix3(t,g,this.air);hd=[0,0,1]}
-    if(tree){const n=e.tn,r=e.tr/(this.k||1),tt=[-n[1],0,n[0]],c0=[x-n[0]*(r+HUG),0,z-n[1]*(r+HUG)],A=1.5,q=[n[0]*cos(A)-tt[0]*sin(A)*sg,n[1]*cos(A)-tt[2]*sin(A)*sg];const lh=cgH?cgH.lift[i]:0;t=[c0[0]+q[0]*(r+.1+.16*lh),cgH?cgH.y[i]:sh[1]+.3+(i?.22:0),c0[2]+q[1]*(r+.1+.16*lh)];pole=[q[0],-.5,q[1]];hd=null;grip=[0,1,0]}
+    if(tree&&CF){/* hands round the trunk, hand over hand along its axis */const lh=cgH.lift[i],g=CF.grip(cgH.y[i],1.5,sg,.1+.16*lh);t=g.p;pole=sub(g.d,mul(g.U,.5));hd=null;grip=g.U}
     if(e.state=='kill'){const k=smooth(0,.35,at);let g;if(e.kv==0)g=CR([sg*(.22+.02*sin(at*21)),-.10+.10*smooth(.4,1.1,at),.98-.22*smooth(1.8,2.3,at)]);else if(e.kv==1){const r=smooth(2.0,2.42,at),j=.03*sin(at*24)*smooth(1.2,1.9,at)*(1-r);g=CR([sg*(.10+.62*r+j),(i?-.30:.20)+(i?-.12:.14)*r,.92-.1*r])}else g=i?[e.kp[0],e.kp[1]+.14,e.kp[2]]:[e.kp[0]+lf[0]*.55-fw[0]*.2,gy(e.kp[0]+lf[0]*.55,e.kp[2]+lf[2]*.55)+.17,e.kp[2]+lf[2]*.55-fw[2]*.2];t=mix3(t,g,k*(1-smooth(a.len-.5,a.len,at)));hd=[0,0,1]}
     if(e.carry){const big=e.carry=='boulder';if(big||i==1)t=mix3(t,CR([sg*(big?.22:.4),big?.3:-.1,.5]),1-qd*.0)}
     if(a.n=='throw'){const q0=smooth(0,.2,at)*(1-smooth(.22,.34,at)),q=smooth(.22,.34,at)*(1-smooth(.5,.85,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.3,.95,-.25]),q0),CR([sg*.16,.1,1.0]),q)}
+    if(a.n=='bash'){/* a club: up over the shoulder, then down and through */const L=a.len/.8,q0=smooth(0,.2*L,at)*(1-smooth(.22*L,.32*L,at)),q=smooth(.22*L,.32*L,at)*(1-smooth(.48*L,.78*L,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.34,1.0,-.3]),q0),CR([sg*.1,-.45,1.15]),q)}
     if(stg>0)t=mix3(t,CR([sg*.35,.3,.35]),stg);
     if(dw>0){const by=e.deadDir??1,g=[sh[0]+fw[0]*by*.45+lf[0]*sg*.5,0,sh[2]+fw[2]*by*.45+lf[2]*sg*.5];g[1]=gy(g[0],g[2])+.06+.05*max(0,sin(c*4+i*2))*(e.state=='dead'?0:1);t=mix3(t,g,dw)}
    }else{const H=(e.hold||[])[i],role=H&&H.r,k=H&&H.k,fpv=e.fpv?1:0;const atk=a.n=='stab',sl_=a.sl||1,at2=at/sl_;const lk=yaw+clamp(wrapA((e.look??yaw)-yaw),-1.2,1.2),pt_=e.pitch||0,D=norm([sin(lk)*cos(pt_),sin(pt_)+.04,cos(lk)*cos(pt_)]);
@@ -1702,7 +1708,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
   }
 }
 function drawMonster(e, P, main, d) {
-  if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0});
+  if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
   if (main && d < 14 && MS.monD) { part(MS.monD); part(MS.monHD) } else { part(MS.mon); part(MS.monH) }
@@ -1751,7 +1757,7 @@ void main(){
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16];uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;
+uniform vec3 uPal[16];uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -1772,6 +1778,8 @@ void main(){
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
  if(uSh>0.&&int(vM.x*255.+.5)!=0)discard;
+ /* your own creature, see-through where it would hide what you aim at (87-aim-dot seeThrough): dithered, soft edged */
+ if(uKind==2)for(int i=0;i<3;i++){if(uSee[i].w<=0.)continue;float e=(1.-dot(normalize(vP-uCam),uSee[i].xyz))/uSee[i].w;if(e<1.){float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(n>mix(.2,1.,smoothstep(.3,1.,e)))discard;}}
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
@@ -3292,10 +3300,10 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r;float z=2.*uNF.x*uNF.y/(u
  else if(vT<3.5){float n=texture(uNo,vU*.22+vSd+uTime*.004).r;float a=smoothstep(1.,.1,r)*smoothstep(.3,.75,n)*vC.a*so;o=vec4(vC.rgb*a,a);}
  else{float a=smoothstep(1.,.5,r+.5*(texture(uNo,vU*.3+vSd).r-.5))*vC.a*so;o=vec4(vC.rgb*a,a);}}`;
 const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir;uniform vec2 uRes;
-vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}${heatGLSL()}
 void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.006+.03*uBld+.01*uHurt);if(uBld>0.){u+=.004*uBld*vec2(sin(v.y*14.+uTime*3.),cos(v.x*12.+uTime*2.6));}
  vec3 c=vec3(texture(uC,u+ca).r,texture(uC,u).g,texture(uC,u-ca).b);if(uDz>0.){vec2 w=vec2(sin(uTime*1.3),cos(uTime*1.7))*.022*uDz;c=c*.4+texture(uC,u+w).rgb*.32+texture(uC,u-w*1.3).rgb*.28;c=mix(c,texture(uB,u).rgb,.30*uDz);}c=mix(c,texture(uB,u).rgb,.075+.05*uBld);c*=uEx;
- if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){float l=dot(c,vec3(.34,.4,.26));/* night eyes: dark is readable, flames do not blind it */l=pow(log(1.+l*1500.)/8.2,1.45);c=mix(c,vec3(.018+.92*l,l*l*.15,l*l*.08),uPow);}if(uNv>0.){float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*55.);c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
+ if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){/* heat vision: 35-heat.js */c=mix(c,heatView(c,v),uPow);}if(uNv>0.){float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*55.);c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
  
  c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv>0.)c*=1.-uNv*smoothstep(.36,.47,r);
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
@@ -3314,7 +3322,7 @@ async function buildAssets(tick){
  await tick('Growing trees',.3);
  const O=TREES;/*,w:3.3,a0:-.05,st:.8,stub:20},{H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.62,stub:8}];
  */
- MS.tree=O.map(o=>[0,1].map(q=>(o.f||conifer)(o.seed,q,o).build()));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
+ MS.tree=O.map((o,i)=>[0,1].map(q=>{const m=(o.f||conifer)(o.seed,q,o);if(!q)SPINE[i]=m.spine;return m.build()}));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
  await tick('Breaking rocks',.45);
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];
@@ -3373,7 +3381,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* undergrowth */
  const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1))continue;const k=o[0]*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
  ub.forEach((a,k)=>a&&list(MS.ug[k>>1][k&1],()=>{for(const o of a)push(o[1],o[2],o[3],1,o[5],o[4],o[4],o[4],o[6])},{ug:1}));
- const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;
+ const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;/* heat sources for the creature's sight (35-heat.js) */const hsO=iN;if(S.post&&S.post.sense>0)heatSprites(S,push);const hsN=iN-hsO;
  gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);
  const tA=T(TA,0,gl.TEXTURE_2D_ARRAY),tN=T(TN,1,gl.TEXTURE_2D_ARRAY),tNo=T(TNoise,2);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  const chars=(P,vp,f,LU)=>drawChars(P,vp,f,LU,cam,S.ents);
@@ -3400,7 +3408,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  dofPass(R);/* menu depth of field: 95-dof.js */
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);
- if(0){gl.bindFramebuffer(gl.FRAMEBUFFER,R.mkf);gl.viewport(0,0,R.w>>1,R.h>>1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);chars(PR.chM,VP,e=>!e.mon&&e.state!='dead'&&(e.moveVis||0)>.1&&dist(e.pos,cam)<42)}
+ heatPass(S,R,VP,hsO,hsN);/* the creature's heat vision: 35-heat.js */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uFade:S.post.fade,uDk:env.dk,uRes:[R.w,R.h]});
  gl.activeTexture(gl.TEXTURE0);}
 let SKYP=null,sunFoc=[0,0,0];
@@ -3664,6 +3672,141 @@ function mistC() {
   const f = env.fogC, k = env.dk;
   return [f[0] * 1.5 + .004 * k, f[1] * 1.5 + .006 * k, f[2] * 1.5 + .01 * k];
 }
+/* ===== The creature's heat vision =====
+   When its sight is on, the world is a dim, cool thermal picture and warm things glow by their real heat.
+   Heat is rendered per object into its own buffer (RTs.mk, half resolution, red channel 0..1), not guessed from the
+   final colours:
+   - people: a per-region heat from the body shader's own clothing fields: bare skin hottest (the face most), then the
+     torso through clothing, cooler limbs, boots coldest; it fades over minutes after death. heatOf(e) (outfits that hide
+     your heat, from the people stream) multiplies head/torso/limbs when it exists.
+   - the creature itself and other creatures: warm, less than a person.
+   - fire: torches, campfires and lamps burn white-hot; flashlight bulbs are warm.
+   - fresh blood and the warm spots where someone sat or lay glow and cool over time.
+   Occlusion uses the scene's depth, so you see heat through gaps in the leaves but not through trunks or hills.
+   The final pass maps it to an iron thermal palette (black, blue, violet, red, orange, yellow, white) with bloom,
+   a little grain and faint scanlines. Costs nothing while the sight is off. */
+
+/* GLSL used by the final pass (30-render FNF). A function so it can be read before this file has run. */
+function heatGLSL() {
+  return `
+vec3 thermal(float t){t=clamp(t,0.,1.);
+ vec3 c=mix(vec3(.0,.0,.008),vec3(.035,.04,.11),smoothstep(.0,.16,t));/* cold: near black, a little cool, never a blue filter */
+ c=mix(c,vec3(.30,.03,.46),smoothstep(.14,.34,t));c=mix(c,vec3(.78,.07,.22),smoothstep(.32,.52,t));
+ c=mix(c,vec3(.98,.40,.03),smoothstep(.5,.68,t));c=mix(c,vec3(1.,.80,.16),smoothstep(.66,.84,t));return mix(c,vec3(1.,1.,.94),smoothstep(.82,1.,t));}
+vec3 heatView(vec3 c,vec2 u){
+ /* cold things: only their shape, low in the palette, so the forest stays readable but never competes with heat */
+ float l=dot(c,vec3(.3,.5,.2)),w=clamp(pow(log(1.+l*900.)/7.4,1.25),0.,1.2);float cold=.02+.125*w;
+ vec2 px=1./vec2(textureSize(uM,0));
+ /* the heat buffer is half resolution: a small tent filter keeps silhouettes soft instead of stair-stepped */
+ float h=(2.*texture(uM,u).r+texture(uM,u+px*vec2(.9,.9)).r+texture(uM,u+px*vec2(-.9,.9)).r+texture(uM,u+px*vec2(.9,-.9)).r+texture(uM,u+px*vec2(-.9,-.9)).r)/6.;
+ float b=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));b+=texture(uM,u+d*px*2.5).r+.55*texture(uM,u+d*px*6.).r+.3*texture(uM,u+d*px*12.).r;}b/=14.8;
+ h=max(h,smoothstep(2.5,9.,l)*.9);/* anything burning that slipped past the heat buffer */
+ float T=max(cold,h)+b*.32*(1.-h);
+ float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.)*97.,vec2(12.9898,78.233)))*43758.5)-.5;T+=g*.022+.004*sin(gl_FragCoord.y*3.1416);/* a little grain, the faintest scanlines */
+ return thermal(T)*1.3;}`;
+}
+/* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
+const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
+uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
+void main(){
+ /* behind something solid: not seen (the scene's depth, with room for the body itself) */
+ float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;/* a few blades of grass right in front of someone far off do not hide them */
+ if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
+  if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
+ float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
+ float zone=mix(mix(uHeat.y,uHeat.z,limb),uHeat.x,head);/* head, torso, limbs */
+ float h;
+ if(uKind==2)h=.5+.08*head;/* the creature: warm-blooded, not as hot as a person */
+ else if(uKind==1)h=.42;/* hats, masks, scarves: warm through */
+ else{const float FU=${HUMF.toFixed(4)};float fJ=vA.x*FU,fP=vA.y*FU,fB=vA.z*FU,fS=vA.w*FU,fBe=vB.x*FU,fC=vB.z*FU;int M=int(vM.x*255.+.5);
+  h=1.;/* bare skin */
+  if(M==1)h=1.;else if(M>1)h=.6;
+  else if(fB>0.)h=.22;else if(fJ>0.)h=.74;else if(fP>0.)h=.5;else if(fC>0.)h=.5;else if(fS>0.)h=.68;else if(fBe>0.)h=.8;
+  h*=1.-.3*leg*(1.-head);/* blood keeps the core warm; legs and feet run cooler */
+  h*=mix(.93,1.03,head);}
+ vec3 N=normalize(vN),V=normalize(uCam-vP);h*=.78+.22*abs(dot(N,V));/* grazing surfaces read a little cooler */
+ o=vec4(vec3(h*zone*uHeat.w),1.);}`;
+
+/* how hot a body is: [head, torso, limbs, overall] */
+const HEATB = new WeakMap();
+function heatVec(e) {
+  let hd = 1, to = 1, li = 1, w = 1;
+  if (e.gib) { if (!HEATB.has(e)) HEATB.set(e, T0); return [1, 1, 1, .62 * exp(-(T0 - HEATB.get(e)) / 70)] }
+  if (e.mon) w = .95;
+  else if (e.state == 'dead') w = .82 * exp(-max(0, G.t - (e.deadAt ?? G.t)) / 75) + .04;
+  if (!e.mon && typeof heatOf == 'function') {
+    const r = heatOf(e);
+    if (typeof r == 'number') hd = to = li = r;
+    else if (Array.isArray(r)) [hd, to, li] = [r[0] ?? 1, r[1] ?? r[0] ?? 1, r[2] ?? r[1] ?? 1];
+    else if (r) { hd = r.head ?? 1; to = r.torso ?? 1; li = r.limbs ?? 1 }
+  }
+  const c = x => clamp(+x || 0, 0, 1.2);
+  return [c(hd), c(to), c(li), w];
+}
+/* warm spots: where someone sat, lay or fell (cools in about a minute) */
+const HEATS = {spots: [], t: 0, blood: new WeakMap()};
+function heatSpotsTick() {
+  if (T0 - HEATS.t < .5) return; HEATS.t = T0;
+  for (const e of G.ents) {
+    if (e.mon || !alive(e)) continue;
+    const low = e.seat || e.prone || e.state == 'down' || e.state == 'crawl' || e.state == 'held';
+    if (!low) continue;
+    const s = HEATS.spots.find(q => dist2(q.p, e.pos) < .6);
+    if (s) s.t = T0; else HEATS.spots.push({p: e.seat ? [...e.seat] : [e.pos[0], terrainH(e.pos[0], e.pos[2]) + .05, e.pos[2]], t: T0});
+  }
+  HEATS.spots = HEATS.spots.filter(s => T0 - s.t < 70).slice(-40);
+}
+/* sprites for the heat buffer, pushed into the instance stream: glow particles (type 0) whose colour is the heat */
+function heatSprites(S, push) {
+  heatSpotsTick();
+  /* st: the sprite stretched upright by st (1 = round) */
+  const cam = S.cam, glow = (p, s, h, st = 1) => { if (h > .01 && dist(p, cam) < 260) push(p[0], p[1], p[2], s, [h, h, h, 1], 0, st, 0, 0) };
+  for (const l of S.heat || []) {
+    const I = l.c[0] + l.c[1] + l.c[2];
+    if (l.d) { glow(l.p, .16, .55); continue }               /* a flashlight's bulb */
+    /* far away a fire keeps a few pixels of white-hot core: its glow grows with distance */
+    /* a torch is a small hot flame; a campfire (about 33) or a lamp a big one, and a campfire's bed of embers glows too */
+    const f = smooth(8, 30, I), s = (.3 + .58 * f) * max(1, dist(l.p, cam) / 22), h = clamp(I / 22, .55, 1);
+    glow(l.p, s, h); glow(l.p, s * 3.2, h * .3);
+    if (I > 25 && I < 45) glow(add(l.p, [0, -.42, 0]), s * 1.3, .85);
+  }
+  for (const b of G.blood) {/* blood is body-warm when it is spilt and cools */
+    if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
+    const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
+  }
+  for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
+  /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
+     however far they are: an upright body (lying flat when they are down or crawling) and a hotter head on top, each a
+     few pixels at least. Close up only the bodies themselves are drawn (heatPass). */
+  for (const e of G.ents) {
+    if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
+    const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
+    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3], low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
+    const mid = W.pel ? mix3(W.pel, c, .4) : add(e.pos, [0, .95, 0]), hd = W.hea || add(e.pos, [0, 1.6, 0]);
+    glow(mid, (low ? .75 : .42) * px, .62 * k * hv[1], low ? .45 : 2.3);
+    glow(hd, .2 * px, .8 * k * hv[0]);
+  }
+}
+/* the heat pass itself: sprites, then bodies, into RTs.mk */
+function heatPass(S, R, VP, hsO, hsN) {
+  if (!PR.chH) PR.chH = prog(charVS(CHNB), heatFS());
+  if (!(S.post.sense > 0)) return;
+  const W = R.w >> 1, H = R.h >> 1, cam = S.cam;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, R.mkf); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
+  if (hsN) { gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(PR.pa.p);
+    setU(PR.pa, {uVP: VP, uCam: cam, uRt: S.right, uUp: S.up, uD: T(R.d, 4), uNo: T(TNoise, 2), uRes: [W, H], uNF: [CAMN, CAMF], uTime: S.time}); drawI(MS.bill, hsO, hsN) }
+  gl.blendEquation(gl.MAX);
+  const P = PR.chH; gl.useProgram(P.p); setU(P, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam});
+  for (const e of S.ents) {
+    /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
+       you are looking for (it still shows, dim, as a cold shape like the trees) */
+    if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
+    setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
+  }
+  gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
+}
 /* ===== Stats: one place that turns a person's feats and what they carry into numbers =====
    The simulation (40-sim) and the character screen (90-menu-ui) both read from here, so what the
    menu shows is exactly what happens in the woods.
@@ -3806,18 +3949,18 @@ const PARTS=[['head','nec','hea'],['torso','pel','che'],['torso','che','nec'],[0
 function raySeg(o,d,a,b){let best=9,bt=0;for(let i=0;i<=4;i++){const p=mix3(a,b,i/4),t=max(0,dot(sub(p,o),d)),q=dist(madd(o,d,t),p);if(q<best){best=q;bt=t}}return[best,bt]}
 /* how well the AI plays: the creature's difficulty, and how capable your friends are */
 const hardOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.hard)??1,compOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.comp)??1;
-function strike(m){const o=m.aimO||add(m.pos,[0,2.9,0]),d=m.aimD||aimDir(m);const f=dirOf(m.yaw);let H=null,B=1e9;for(const h of hunters()){if(h.state=='dead'||h.state=='held'||h.state=='pinned'||h.grabT>G.t)continue;const v=sub(h.pos,m.pos),r=hypot(v[0],v[2]);if(r>3.8||abs(v[1])>2.6)continue;const c=r<.9?1:(v[0]*f[0]+v[2]*f[2])/r;if(c<.35)continue;const s=r+(1-c)*3;if(s<B){B=s;H=h}}
- if(!H)return false;const P=H.rig.w;let part='torso',bd=9;if(P&&P.hea)for(const[n,a,b]of PARTS){if(typeof n=='number'&&!H.limb[n])continue;let A=P[a],C=P[b];if(n=='head')C=madd(C,sub(C,A),1.4);const q=raySeg(o,d,A,C)[0]-(n=='head'?.1:n=='torso'?.15:.05);if(q<bd){bd=q;part=n}}else bd=0;
- if(bd>1.25){emit('snd',{n:'whoosh',p:m.pos});return false}if(bd>.78){/* near miss: claws rake them */blowTo(H,11+random()*9,m);H.hurtT=G.t;H.vel[0]+=f[0]*4;H.vel[2]+=f[2]*4;m.cd=1.2;m.ate=G.t;return true}
+function strike(m){const o=m.aimO||add(m.pos,[0,2.9,0]);let d=m.aimD||aimDir(m);const f=dirOf(m.yaw);/* the one it locked on to when the swing began, else whoever is in front (46-monster-play.js) */let H=monLocked(m,MA.range+.4),B=1e9;if(!H)for(const h of hunters()){if(h.state=='dead'||h.state=='held'||h.state=='pinned'||h.grabT>G.t)continue;const v=sub(h.pos,m.pos),r=hypot(v[0],v[2]);if(r>4||abs(v[1])>2.6)continue;const c=r<.9?1:(v[0]*f[0]+v[2]*f[2])/r;if(c<.35)continue;const s=r+(1-c)*3;if(s<B){B=s;H=h}}
+ if(!H)return false;/* the claws only reach so far: a hunter who got clear in the wind-up is raked or missed (46-monster-play) */const RC=monReach(m,H,m.ground?MA.reach:MA.grabAir+.3);if(!RC){emit('snd',{n:'whoosh',p:m.pos});return false}d=monMagnet(o,d,H);const P=H.rig.w;let part='torso',bd=9;if(P&&P.hea)for(const[n,a,b]of PARTS){if(typeof n=='number'&&!H.limb[n])continue;let A=P[a],C=P[b];if(n=='head')C=madd(C,sub(C,A),1.4);const q=raySeg(o,d,A,C)[0]-(n=='head'?.1:n=='torso'?.15:.05);if(q<bd){bd=q;part=n}}else bd=0;
+ if(bd>1.25){emit('snd',{n:'whoosh',p:m.pos});return false}if(bd>.78||RC<2){/* near miss: claws rake them */blowTo(H,11+random()*9,m);H.hurtT=G.t;H.vel[0]+=f[0]*4;H.vel[2]+=f[2]*4;m.cd=1.2;m.ate=G.t;return true}
  H.lastMon=m.id;const arm=[0,1].filter(i=>H.limb[i]),any=[0,1,2,3].filter(i=>H.limb[i]);
- if(typeof part=='number'&&(H.state=='crawl'||H.state=='down')&&random()<.6)part='torso';else if(bd>.42&&typeof part!='number'&&any.length)part=any[floor(random()*any.length)];
+ /* a player's well aimed blow at the one it locked on to takes them (46-monster-play: no dice) */if(!m.ai&&bd<=.42&&m.anim&&H.id==m.anim.tg)part=part=='head'?'head':'torso';else if(typeof part=='number'&&(H.state=='crawl'||H.state=='down')&&random()<.6)part='torso';else if(bd>.42&&typeof part!='number'&&any.length)part=any[floor(random()*any.length)];
  else if(typeof part!='number'&&arm.length&&random()<.18)part=arm[floor(random()*arm.length)];
  /* on the lower difficulties it plays with its food: it maims more often than it finishes */if(m.ai&&typeof part!='number'&&any.length&&random()<[.6,.22,.06,0][hardOf()])part=any[floor(random()*any.length)];
  m.yaw=atan2(H.pos[0]-m.pos[0],H.pos[2]-m.pos[2]);
  const sw=m.anim&&m.anim.n=='claw'?m.anim.v:0;if(sw&&H.state!='crawl'&&H.state!='down'&&!(typeof part=='number'&&random()<.45)){/* an open-handed swipe: it throws them off their feet and opens them up */const s=sw==1?-1:1,l=[f[2],0,-f[0]];H.fallK=add(mul(f,1.5),mul(l,-s*1.9));H.vel=add(mul(f,3),add(mul(l,-s*3.6),[0,1.6,0]));H.ground=false;m.ate=G.t;m.cd=.75;emit('snd',{n:'crunch',p:H.pos});if(part=='head'&&H.helm){dropItem(H,'helm',[f[0]*4,4,f[2]*4]);emit('snd',{n:'clang',p:H.pos});part='torso'}blowTo(H,part=='head'?58:30+random()*16,m,'claw');if(alive(H)&&typeof part=='number')breakLimb(H,part);return true}
  if(typeof part=='number'){wound(H,part);m.cd=1.5;m.gore=min(1,(m.gore||0)+.06);H.vel=[f[0]*3.2,1.8,f[2]*3.2];H.fallK=mul(f,1.2);H.ground=false;setState(H,'down');H.deadDir=1;m.ate=G.t;return true}
  if(part=='head'&&H.helm){dropItem(H,'helm',[f[0]*4,4,f[2]*4]);fall(H,'hit');H.dz=1;m.cd=1.4;emit('snd',{n:'clang',p:H.pos});return true}
- /* kill */m.vic=H.id;H.by=m.id;H.esc=0;H.sc=.12;m.kv=(H.state=='crawl'||H.state=='down')&&random()<.55?2:part=='head'?0:random()<.6?1:2;m.fatal=false;cancelAct(H);setState(m,'kill');m.anim={n:'kill',t:0,len:m.kv==2?4.2:3.7};m.vel=[0,0,0];setState(H,m.kv==2?'pinned':'held');H.deadDir=-1;H.vel=[0,0,0];H.anim=null;m.ate=G.t;m.kp=[...H.pos];emit('snd',{n:'scream',p:H.pos,id:H.id,v:1});emit('snd',{n:'growl',p:m.pos,id:m.id});return true}
+ /* kill */const ksp=monKillSpeed(m,H);m.vic=H.id;H.by=m.id;H.esc=0;H.sc=.12;m.kv=(H.state=='crawl'||H.state=='down')&&random()<.55?2:part=='head'?0:random()<.6?1:2;m.fatal=false;cancelAct(H);setState(m,'kill');m.anim={n:'kill',t:0,len:m.kv==2?4.2:3.7,sp:ksp};m.vel=[0,0,0];setState(H,m.kv==2?'pinned':'held');H.deadDir=-1;H.vel=[0,0,0];H.anim=null;m.ate=G.t;m.kp=[...H.pos];emit('snd',{n:'scream',p:H.pos,id:H.id,v:1});emit('snd',{n:'growl',p:m.pos,id:m.id});return true}
 function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m.yaw),fat=m.kv==2?2.7:2.35;if(!v){setState(m,'ok');m.anim=null;return}
  if(m.kv==2){const L=1.55;v.pos=[m.pos[0]+f[0]*L,0,m.pos[2]+f[2]*L];v.pos[1]=surf(v.pos[0],v.pos[2],m.pos[1]+.3);v.yaw=m.yaw+PI;m.kp=[v.pos[0],v.pos[1]+.22,v.pos[2]]}
  else if(t<3.2||!m.fatal){const k=smooth(.05,.6,t);const L=1.55;v.pos=[m.pos[0]+f[0]*L,m.pos[1]+lerp(0,1.25,k),m.pos[2]+f[2]*L];v.yaw=m.yaw+PI}
@@ -3881,7 +4024,7 @@ function shotPerson(h,part,d,by,close){h.killer=by.id;if(part=='head'){emit('bur
 function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
 function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W=WPN[k];const d=aimDir(e),f=dirOf(e.look),bad=e.anim.bad;if(bad&&random()<.45)return;let got=0;for(const m of monsters()){if(!alive(m))continue;const v=sub(m.pos,e.pos),r=hypot(v[0],v[2]);if(r>W.r+.75||abs(v[1])>2.4)continue;if(r>1&&(v[0]*f[0]+v[2]*f[2])/r<.55)continue;hurtMon(m,W.d*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);got=1;emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}break}
  if(got||!ffOn()||e.ai&&!e.human)return;let H=null,B=W.r*.82;for(const h of hunters()){if(h===e||!alive(h)||h.kst||h.state=='held'||h.state=='pinned')continue;const v=sub(h.pos,e.pos),r=hypot(v[0],v[2]);if(r>B||abs(v[1])>1.8||r>.3&&(v[0]*f[0]+v[2]*f[2])/r<.82)continue;B=r;H=h}if(H){friendly(e,H);H.killer=e.id;H.fallK=mul(f,1.6);emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:H.pos});blowTo(H,W.d*1.25*strOf(e)*(bad?.5:1)*(W.fire&&!e.lt.lit?.5:1),e,'m_'+k);if(alive(H)&&(k=='axe'||k=='bar')&&random()<.4)breakLimb(H,floor(random()*4))}}
-function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.cd=sg?1.1:.75;e.anim={n:'shot',t:0,len:.5};e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:1.45,0]),base=aimDir(e),sp=(bad?.13:.012)+(hypot(e.vel[0],e.vel[2])>.5?.02:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=sg?26:70;const wall=rayTree(o,madd(o,d,bt));if(wall)bt*=wall.t;for(const m of monsters()){if(!alive(m))continue;const a=add(m.pos,[0,.5,0]),b=add(m.pos,m.state=='down'?[sin(m.yaw)*2,.4,cos(m.yaw)*2]:[0,3.1,0]);const[q,tt]=raySeg(o,d,a,b);if(q<(sg?.95:.62)&&tt<bt+.8){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,sg?190*clamp(1.25-bt/24,.25,1):105,e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
+function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.cd=sg?1.1:.75;e.anim={n:'shot',t:0,len:.5};e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:1.45,0]),base=aimDir(e),sp=(bad?.13:.012)+(hypot(e.vel[0],e.vel[2])>.5?.02:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=sg?26:70;/* the real trunks, as the aim dot sees them (87-aim-dot.js) */const wall=solidRay(o,d,bt);if(wall!=null)bt=wall;for(const m of monsters()){if(!alive(m))continue;const a=add(m.pos,[0,.5,0]),b=add(m.pos,m.state=='down'?[sin(m.yaw)*2,.4,cos(m.yaw)*2]:[0,3.1,0]);const[q,tt]=raySeg(o,d,a,b);if(q<(sg?.95:.62)&&tt<bt+.2/* not through the trunk it hides behind */){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,sg?190*clamp(1.25-bt/24,.25,1):105,e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
 function throwTool(e){e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9;e.yaw=e.look}
 function launch(e){const it=e.tool;if(!it)return;const d=aimDir(e);const o=add(e.pos,[0,e.state=='crawl'?.5:1.6,0]);const x=dropItem(e,'tool');const sp=(arms(e)<2?10:15)*(1+(strOf(e)-1)*.73);x.p=madd(o,d,.5);x.v=add(mul(d,sp),[0,2.2,0]);x.thr=1;x.by=e.id;if(it.k=='fork')x.d=[...d];x.w=it.k=='fork'?0:it.k=='rock'?2:11;x.q=null;itemDirty(x);emit('snd',{n:'whoosh',p:e.pos})}
 /* --- interaction --- */
@@ -3911,42 +4054,44 @@ function doUse(e,x){if(x.a=='take')takeItem(e,x.it);if(x.a=='sit'){e.seat=x.seat
  if(x.a=='treat'||x.a=='self'){const h=x.h||e;const tq=e.tool&&e.tool.k=='tq';if(tq){e.tool=null;refreshHold(e);const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=0;h.wound=h.wound.map(w=>w>.2?w:w*.5)}else{const s=h.belt?[h,'belt']:e.belt?[e,'belt']:h.sleeve?[h,'sleeve']:[e,'sleeve'];s[0][s[1]]=0;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=s[1]=='belt'?.12:.17}h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos})}}
 /* --- monster body --- */
 const treeTop=t=>t.H*.84;
-function findTree(m,r){let b=null,bd=r;treesNear(m.pos[0],m.pos[2],t=>{const d=hypot(t.x-m.pos[0],t.z-m.pos[2])-t.r;const y=m.pos[1]-t.y;if(d<bd&&y<treeTop(t)&&y>-1){bd=d;b=t}});return b}
-function latch(m,t){setState(m,'tree');m.tree={x:t.x,z:t.z,y:t.y,r:t.r,H:t.H};m.ta=atan2(m.pos[0]-t.x,m.pos[2]-t.z);m.tn=[sin(m.ta),cos(m.ta)];m.tr=t.r;m.vel=[0,0,0];m.ground=false;m.cp=0;emit('snd',{n:'latch',p:m.pos,id:m.id})}
-function monInteract(m){if(m.state!='ok')return null;if(m.tool){if(m.tool.k=='torch'&&!m.tool.lit){const f=fireNear(m,3.6);if(f)return{a:'mlight',p:f.p,full:f.full,t:0,s:'Light the torch'}}return null}let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});let it=null;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&(THROWD[i.k]>10||i.k=='tq'||i.k=='flash'||i.k=='nvg'||i.k=='helm'))it=i;
+/* the trunk nearest the creature's body, measured to the real (leaning, curving) trunk at its own height */
+function findTree(m,r){let b=null,bd=r;const q=add(m.pos,[0,.85,0]);treesNear(m.pos[0],m.pos[2],t=>{if(t.sp==null)return;const T=trunkOf(t),k=trunkNear(T,q),d=k.d-k.r;if(d<bd&&k.a<T.top+.6&&k.a>-1){bd=d;b=t}});return b}
+function latch(m,t){setState(m,'tree');m.tree=treeRef(t);const T=trunkOf(m.tree),k=trunkNear(T,add(m.pos,[0,.85,0]));m.tax=clamp(k.a-.85,.2,T.top);m.ta=atan2(m.pos[0]-k.c[0],m.pos[2]-k.c[2]);m.tn=[sin(m.ta),cos(m.ta)];m.tr=k.r;m.vel=[0,0,0];m.ground=false;m.cp=0;emit('snd',{n:'latch',p:m.pos,id:m.id})}
+function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a tool: holding something, E has nothing to do (46-monster-play.js) */if(m.tool)return null;let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});let it=null;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&(THROWD[i.k]>10||i.k=='tq'||i.k=='flash'||i.k=='nvg'||i.k=='helm'))it=i;
  if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};return null}
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead')return;
  if(G.t-m.hitT>30&&m.life<m.maxLife)m.life=min(m.maxLife,m.life+dt*1.3);
- if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.k=='torch'&&m.tool.lit){m.tool.fuel-=dt;if(m.tool.fuel<=0){m.tool.fuel=0;m.tool.lit=0}}m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
- m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;if(m.anim){m.anim.t+=dt;if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
+ if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
+ m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;if(m.anim){m.anim.t+=dt*(m.anim.sp||1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=m.carry=='boulder';
  if(m.state=='kill'){killStep(m,dt);return}
  if(m.state=='down'){monDownStep(m,dt);return}
  let wx=I.mx,wz=I.mz;const wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}const want=wl>.1;
- if(m.state=='tree'){const t=m.tree,R=t.r*.9+HUG*MK;m.climb=damp(m.climb||0,clamp(abs(I.fw||0)+abs(I.sd||0)),8,dt);m.pos[1]=clamp(m.pos[1]+(I.fw||0)*3.4*dt,t.y+.2,t.y+treeTop(t));m.cp+=((I.fw||0)*3.4+abs(I.sd||0)*2)*dt*.5;m.ta+=(I.sd||0)*1.9*dt;const n=[sin(m.ta),cos(m.ta)];const rr=trunkR(m.pos[1]-t.y+1,t.H,t.r);m.tn=n;m.tr=rr;const Q_=rr+HUG*MK,lk=m.st<.6?10:40;/* the leap onto the trunk carries through, it does not snap */m.pos[0]=damp(m.pos[0],t.x+n[0]*Q_,lk,dt);m.pos[2]=damp(m.pos[2],t.z+n[1]*Q_,lk,dt);m.yaw=atan2(-n[0],-n[1]);m.vel=[0,0,0];m.ground=false;
-  if(m.pos[1]<=t.y+.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.yaw=m.look;m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
+ if(m.state=='tree'){/* along the real trunk: 45-climb.js */climbStep(m,I,dt);
+  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.yaw=m.look;m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
  m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
  const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run:MONSTER_STATS.walk)*MONSTER_STATS.speedMul*sl*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*(m.anim&&m.anim.n=='claw'&&m.ground?.55:1);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
  const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else if(m.anim||abs(wrapA(m.look-m.yaw))>1||m.turn){m.turn=abs(wrapA(m.look-m.yaw))>.15;m.yaw=dampA(m.yaw,m.look,9,dt)}
  if(I.dodge&&m.ground&&m.stag<.4&&!m.anim){const d=I.dodge;m.vel=[d[0]*11,4.2,d[2]*11];m.ground=false;m.noLatch=.5;m.leapT=.6;m.charge=0;I.jumpHeld=0;emit('snd',{n:'mswing',p:m.pos,id:m.id})}
  /* hold jump to load a bigger leap, let go to fly */
  if(m.ground){if(I.jumpHeld)m.charge=min(1,m.charge+dt*1.7);else if(m.charge>0){const c=max(.35,m.charge)*(m.slow>0?.6:1);m.charge=0;const d=aimDir(m);const f=want?norm([wx,0,wz]):norm([d[0],0,d[2]]);m.vel=[f[0]*(5+11*c),6.5+8.5*c+max(0,d[1])*4,f[2]*(5+11*c)];m.ground=false;m.leapT=2;m.noLatch=.25;emit('snd',{n:'leap',p:m.pos,id:m.id})}}
- m.hg=I.jumpHeld||I.use;moveBody(m,wx,wz,sp,m.ground?(run?5:7):.8,dt);if(m.landed>19.5&&m.state=='ok'){m.downT=1.6;m.fallK=[m.vel[0]*.2,0,m.vel[2]*.2];setState(m,'down');m.deadDir=1;m.life=max(1,m.life-(m.landed-19)*4)}m.landed=0;if(m.state=='down')return;monBumble(m,dt,run);if(m.state=='down')return;
- if(!m.ground&&m.noLatch<=0&&(I.jumpHeld||I.use)&&!m.tool){const t=findTree(m,1.5);if(t)latch(m,t)}else if(m.ground&&I.use&&!m.usedE){const x=monInteract(m);if(x){m.usedE=1;if(x.a=='mlight'){m.tool.lit=1;m.tool.fuel=x.full?TORCH_T:max(90,m.tool.fuel);emit('snd',{n:'ignite',p:m.pos})}else if(x.a=='mtake'){G.items=G.items.filter(y=>y!==x.it);G.dirty.set(x.it.id,null);m.tool=x.it}else{takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});const s=max(...x.r.k);m.tool={id:G.nid++,k:s>.45?'boulder':'rock',s}}emit('snd',{n:'pick',p:m.pos})}else{const t=findTree(m,1.3);if(t){m.usedE=1;latch(m,t);m.pos[1]+=.6}}}
+ m.hg=I.jumpHeld||I.use;/* a blow at someone carries it to them; a leap bends toward them (46-monster-play.js) */const LG=monLunge(m,dt);if(LG){wx=LG[0];wz=LG[1];sp=LG[2]}monHome(m,dt);moveBody(m,wx,wz,sp,m.ground?(run?5:7):.8,dt);if(m.landed>19.5&&m.state=='ok'){m.downT=1.6;m.fallK=[m.vel[0]*.2,0,m.vel[2]*.2];setState(m,'down');m.deadDir=1;m.life=max(1,m.life-(m.landed-19)*4)}m.landed=0;if(m.state=='down')return;monBumble(m,dt,run);if(m.state=='down')return;
+ if(!m.ground&&m.noLatch<=0&&(I.jumpHeld||I.use)&&!m.tool){const t=findTree(m,1.5);if(t)latch(m,t)}else if(m.ground&&I.use&&!m.usedE){const x=monInteract(m);if(x){m.usedE=1;if(x.a=='mtake'){G.items=G.items.filter(y=>y!==x.it);G.dirty.set(x.it.id,null);m.tool=x.it;/* a burning torch dies in its fist */if(m.tool.lit){m.tool.lit=0;emit('snd',{n:'snuff',p:m.pos})}}else{takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});const s=max(...x.r.k);m.tool={id:G.nid++,k:s>.45?'boulder':'rock',s}}emit('snd',{n:'pick',p:m.pos})}else{const t=findTree(m,1.3);if(t){m.usedE=1;latch(m,t);m.tax=min(m.tax+.6,trunkOf(m.tree).top)}}}
  footsteps(m,dt);
  if(I.thr&&m.tool&&m.cd<=0){m.anim={n:'throw',t:0,len:.85};m.cd=1.2;m.yaw=m.look}if(I.g&&m.tool)dropItem(m,'tool');
  if(m.anim&&m.anim.n=='throw'&&!m.anim.hit&&m.anim.t>.31){m.anim.hit=1;const it=m.tool;if(it){const d=aimDir(m),o=add(m.pos,[0,3.1,0]);m.tool=null;it.p=madd(o,d,1);it.v=add(mul(d,it.k=='boulder'?20:29),[0,it.k=='boulder'?3.5:2,0]);it.thr=2;it.d=it.k=='fork'?[...d]:[sin(m.look+1.4),.2,cos(m.look+1.4)];it.w=it.k=='fork'?0:8;launchItem(it,m.id);emit('snd',{n:'whoosh',p:m.pos,v:1})}}
- if(I.atk&&m.cd<=0&&!m.anim&&m.stag<.3){if(m.tool){I.thr=1}else{const nr=hunters().filter(h=>alive(h)&&h.state!='held'&&h.state!='pinned').reduce((b,h)=>{const q=dist2(h.pos,m.pos);return q<b[0]?[q,h]:b},[9]);const lowv=nr[1]&&(nr[1].state!='ok'||nr[1].prone);m.side=-(m.side||1);m.anim={n:'claw',t:0,len:1.0,v:!m.ground||lowv||nr[0]<2.5?0:m.side>0?1:2};m.cd=1.25;if(m.ground&&nr[0]>2)/* the step that carries the blow */m.vel=add(m.vel,mul(dirOf(m.look),2.6));m.yaw=m.look;emit('snd',{n:'mswing',p:m.pos,id:m.id})}}
+ if(I.atk&&m.cd<=0&&!m.anim&&m.stag<.3){if(m.tool)monBash(m);else monSwing(m)}
+ if(m.anim&&m.anim.n=='bash'&&!m.anim.hit&&m.anim.t>(m.carryBig?.42:.3)){m.anim.hit=1;bashHit(m)}
  if(m.anim&&m.anim.n=='claw'&&!m.anim.hit){const t=m.anim.t;if(t>.36&&(m.ground||t>.5)){m.anim.hit=1;strike(m)}else if(!m.ground&&t>.1&&strikeClose(m)){m.anim.hit=1;strike(m)}}
  if(I.roar&&m.roarT<=0){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id})}}
-const strikeClose=m=>hunters().some(h=>alive(h)&&dist(add(h.pos,[0,1,0]),add(m.pos,[0,1.6,0]))<2.3);
+const strikeClose=m=>hunters().some(h=>alive(h)&&dist(add(h.pos,[0,1,0]),add(m.pos,[0,1.6,0]))<MA.grabAir);
 /* --- flying things --- */
 function bodyStep(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
  while(q.acc>=h&&it.fly){q.acc-=h;let mv=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){for(let i=0;i<3;i++){const v=(p[i]-o[i])*.9985;o[i]=p[i];p[i]+=v}p[1]-=10.5*h*h}
   const ce=mix3(q.a,q.b,.5);if(it.thr&&it.k=='fork'){/* flies point first */const v=sub(q.a,q.pa),d=norm(v);for(const[p,o,s]of[[q.a,q.pa,1],[q.b,q.pb,-1]]){const n=madd(ce,norm(mix3(it.d,d,.06)),H*s),m=sub(n,p);for(let i=0;i<3;i++){p[i]+=m[i];o[i]+=m[i]}}}
   for(let k=0;k<3;k++){const x=sub(q.b,q.a),d=len(x)||1e-4,f=(d-2*H)/d*.5;q.a=madd(q.a,x,f);q.b=madd(q.b,x,-f);}
-  let con=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){const g=surf(p[0],p[2],p[1]+.25)+r;if(p[1]<g){const v=sub(p,o);if(it.thr&&it.k=='fork'&&len(v)/h>8&&p===q.a&&surf.kind!='rock'){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});break}if(v[1]/h<-2.2&&q.bn++<7)emit('snd',{n:it.k=='boulder'?'land':'thud',p,v:min(1,-v[1]/h/9)});p[1]=g;const e=it.k=='boulder'?.16:.30;o[1]=g+v[1]*e;const fr=it.k=='rock'||it.k=='boulder'?.035:.16;o[0]+=(p[0]-o[0])*fr;o[2]+=(p[2]-o[2])*fr;con++;it.thr=q.t>.15?0:it.thr}
-   treesNear(p[0],p[2],t=>{const X=p[0]-t.x,Z=p[2]-t.z,D=hypot(X,Z),R=t.r+r;if(D<R&&D>.01&&p[1]<t.y+t.H){const v=sub(p,o);if(it.thr&&(it.k=='fork'||it.k=='axe')&&len(v)/h>9){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});return}const nx=X/D,nz=Z/D,vn=v[0]*nx+v[2]*nz;p[0]=t.x+nx*R;p[2]=t.z+nz*R;o[0]=p[0]-(v[0]-1.4*vn*nx)*.7;o[2]=p[2]-(v[2]-1.4*vn*nz)*.7;if(vn/h<-2)emit('snd',{n:'knock',p});it.thr=0}});
+  let con=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){const g=surf(p[0],p[2],p[1]+.25)+r;if(p[1]<g){const v=sub(p,o);if(it.thr&&it.k=='fork'&&len(v)/h>8&&p===q.a&&surf.kind!='rock'){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});break}if(v[1]/h<-2.2&&q.bn++<7)emit('snd',{n:it.k=='boulder'?'land':'thud',p,v:min(1,-v[1]/h/9)});p[1]=g;const bo=it.k=='boulder',rk=it.k=='rock',e=bo?.14:rk?.2:.30;o[1]=g+v[1]*e;/* forest floor: soft litter takes a hard landing's speed (a rock thuds and skids a few metres, a boulder rolls a little further); resting contact drags, and slow things settle instead of creeping downhill */const hv=hypot(v[0],v[2])/h,imp=v[1]/h<-1.5,fr=imp?min(bo?.55:.7,(bo?.25:rk?.35:.3)-v[1]/h*(bo?.03:.035))/* the harder it lands, the deeper it digs in */:(bo?.09:rk?.12:.16)+(hv<1.2?.3:0);o[0]+=(p[0]-o[0])*fr;o[2]+=(p[2]-o[2])*fr;con++;it.thr=q.t>.15?0:it.thr}else if((it.k=='rock'||it.k=='boulder')&&p[1]<g+.03){/* skipping along the litter still drags */o[0]+=(p[0]-o[0])*.06;o[2]+=(p[2]-o[2])*.06}
+   /* trunks as they really are (leaning, curving): trunkSlice in 45-climb */treesNear(p[0],p[2],t=>{const k=trunkSlice(t,p,r);if(!k)return;const X=p[0]-k.c[0],Z=p[2]-k.c[2],D=hypot(X,Z),R=k.r+r;if(D<R&&D>.01){const v=sub(p,o);if(it.thr&&(it.k=='fork'||it.k=='axe')&&len(v)/h>9){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});return}const nx=X/D,nz=Z/D,vn=v[0]*nx+v[2]*nz;p[0]=k.c[0]+nx*R;p[2]=k.c[2]+nz*R;o[0]=p[0]-(v[0]-1.4*vn*nx)*.7;o[2]=p[2]-(v[2]-1.4*vn*nz)*.7;if(vn/h<-2)emit('snd',{n:'knock',p});it.thr=0}});
    const c=[p[0],p[1],p[2]];const st=structAt(p[0],p[2]);if(st){collide(c,r);if(c[0]!=p[0]||c[2]!=p[2]){p[0]=c[0];p[2]=c[2];o[0]=p[0]+(p[0]-o[0])*.2;o[2]=p[2]+(p[2]-o[2])*.2;it.thr=0}}mv=max(mv,dist(p,o))}
   it.p=mix3(q.a,q.b,.5);it.d=norm(sub(q.a,q.b));it.v=mul(sub(it.p,mix3(q.pa,q.pb,.5)),1/h);if(hit&&hit()){it.q=null;return}
   if(con&&abs(it.d[1])>.93&&H>.05){/* nothing balances on its end */q.a[0]+=.0009;q.a[2]+=.0006}
@@ -4638,6 +4783,277 @@ Rig.prototype.climbGrips = function (key, ref, lo, hi, dur, dt, reset) {
   }
   return {y: S.y, lift};
 };
+
+/* ===== Trunks as they really are =====
+   Trees lean (t.tl, t.tm), bend along their species' trunk curve and taper. Climbing follows that real centreline,
+   never a vertical line through the air beside a leaning tree.
+   SPINE[sp]   the species' trunk in mesh space ({p: centre points, r: mean radius with the root flare}), recorded when
+               its mesh is built (Mesh.tube keeps the first tube of every mesh).
+   trunkOf(t)  that trunk in world space for one tree (cached): p, r, a (axial distance of each point, 0 where the
+               trunk leaves the ground), u (axis direction at each point), top (highest axial point a creature can hold).
+   trunkAt(T,a)   the centre c, radius r and axis ax at axial distance a.
+   trunkNear(T,q) the point of the trunk's centreline nearest to q: {a, c, r, ax, d (distance from the axis)}. */
+const SPINE = [];
+function spineOf(sp) { if (!SPINE[sp]) { const o = TREES[sp]; SPINE[sp] = (o.f || conifer)(o.seed, 0, o).spine } return SPINE[sp] }
+const TRUNKC = new Map();
+function trunkOf(t) {
+  const key = t.x + ',' + t.z; let T = TRUNKC.get(key); if (T) return T;
+  const S = spineOf(t.sp), R = rotYXZ(t.a, t.tl, t.tm), s = t.s, n = S.p.length;
+  const p = S.p.map(q => add([t.x, t.y, t.z], m3v(R, mul(q, s)))), r = S.r.map(v => v * s);
+  const L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + dist(p[i], p[i - 1]));
+  let a0 = 0; for (let i = 1; i < n; i++) if (S.p[i - 1][1] <= 0 && S.p[i][1] > 0) a0 = lerp(L[i - 1], L[i], -S.p[i - 1][1] / (S.p[i][1] - S.p[i - 1][1]));
+  const a = L.map(v => v - a0), u = p.map((q, i) => norm(sub(p[min(n - 1, i + 1)], p[max(0, i - 1)])));
+  /* as high as the trunk is thick enough to hold the creature (and never past a snapped top or into the crown) */
+  let top = min(a[n - 1] - .45, t.H * .84);
+  for (let i = 1; i < n; i++) if (a[i] > 2.5 && r[i] < .085) { top = min(top, lerp(a[i - 1], a[i], clamp((r[i - 1] - .085) / max(1e-4, r[i - 1] - r[i])))); break }
+  /* how far from its foot the trunk reaches sideways (with the bark): a quick reject for rays and thrown things */
+  let reach = 0; for (let i = 0; i < n; i++) reach = max(reach, hypot(p[i][0] - t.x, p[i][2] - t.z) + r[i]);
+  T = {p, r, a, u, top: max(1, top), key, reach};
+  if (TRUNKC.size > 3000) TRUNKC.clear();
+  TRUNKC.set(key, T); return T;
+}
+function trunkAt(T, a) {
+  const A = T.a, n = A.length; a = clamp(a, A[0], A[n - 1]);
+  let i = 0; while (i < n - 2 && A[i + 1] < a) i++;
+  const f = clamp((a - A[i]) / max(1e-5, A[i + 1] - A[i]));
+  return {c: mix3(T.p[i], T.p[i + 1], f), r: lerp(T.r[i], T.r[i + 1], f), ax: norm(mix3(T.u[i], T.u[i + 1], f)), a};
+}
+function trunkNear(T, q) {
+  let best = null, bd = 1e9;
+  for (let i = 0; i < T.p.length - 1; i++) {
+    const A = T.p[i], B = T.p[i + 1], d = sub(B, A), L2 = dot(d, d) || 1e-6, f = clamp(dot(sub(q, A), d) / L2), c = madd(A, d, f), e = dist(q, c);
+    if (e < bd) { bd = e; best = lerp(T.a[i], T.a[i + 1], f) }
+  }
+  const k = trunkAt(T, best); k.d = bd; return k;
+}
+/* the axial distance where the trunk's centre is at world height y */
+function trunkAtY(T, y) { for (let i = 0; i < T.p.length - 1; i++) if (T.p[i + 1][1] >= y) return lerp(T.a[i], T.a[i + 1], clamp((y - T.p[i][1]) / max(1e-4, T.p[i + 1][1] - T.p[i][1]))); return T.a[T.a.length - 1] }
+/* the trunk of tree t at the height of point p, for things that fly into it (bodyStep, the aim dot's arc):
+   {c, r} of the real trunk there, or null when p is clear of it (above the trunk, below the ground, too far) */
+function trunkSlice(t, p, rad) {
+  if (p[1] < t.y - .6 || p[1] > t.y + t.H * .85) return null;
+  const dx = p[0] - t.x, dz = p[2] - t.z, d2 = dx * dx + dz * dz;
+  /* no trunk leans further than this from its foot (checked against every species: see trunkOf reach) */
+  if (d2 > (t.r * 2.2 + max(0, p[1] - t.y) * .5 + .6 + rad) ** 2) return null;
+  const T = trunkOf(t); if (d2 > (T.reach + rad) ** 2 || p[1] > T.p[T.p.length - 1][1]) return null;
+  return trunkAt(T, trunkAtY(T, p[1]));
+}
+/* where a ray o + d t (d unit) first enters a capsule A-B of radius r (t > 0), or null. The body of the capsule is
+   solved exactly, then the round ends. A ray that starts inside it is not counted. */
+function rayCapsule(o, d, A, B, r) {
+  const ba = sub(B, A), oa = sub(o, A), baba = dot(ba, ba), bard = dot(ba, d), baoa = dot(ba, oa), rdoa = dot(d, oa), oaoa = dot(oa, oa);
+  const a = baba - bard * bard, b = baba * rdoa - baoa * bard, c = baba * oaoa - baoa * baoa - r * r * baba, h = b * b - a * c;
+  if (h < 0) return null;
+  if (a > 1e-9) { const t = (-b - sqrt(h)) / a, y = baoa + t * bard; if (y > 0 && y < baba) return t > 0 ? t : null }
+  let best = null;
+  for (const q of [oa, sub(o, B)]) { const bb = dot(d, q), cc = dot(q, q) - r * r, hh = bb * bb - cc; if (cc > 0 && hh > 0) { const t = -bb - sqrt(hh); if (t > 0 && (best == null || t < best)) best = t } }
+  return best;
+}
+/* distance along a ray (d unit) to the first trunk as it really is (leaning, curving, tapering), or null within maxT.
+   Exact: every piece of every nearby trunk's centreline is tested as a capsule, so no trunk is ever skipped. */
+function rayTrunks(o, d, maxT) {
+  let best = null; const seen = new Set(), hl = hypot(d[0], d[2]), n = max(1, ceil(maxT * hl / (TS * .9)));/* every tile within one of the ray is visited */
+  for (let i = 0; i <= n; i++) {
+    const s = maxT * i / n; if (best != null && s > best + TS * 2) break;
+    treesNear(o[0] + d[0] * s, o[2] + d[2] * s, q => {
+      if (seen.has(q)) return; seen.add(q);
+      /* sideways distance from the tree's foot to the ray, against how far the trunk could possibly reach */
+      const fx = q.x - o[0], fz = q.z - o[2], u = hl > 1e-6 ? clamp((fx * d[0] + fz * d[2]) / (hl * hl), 0, maxT) : 0;
+      const e2 = (fx - d[0] * u) ** 2 + (fz - d[2] * u) ** 2;
+      if (e2 > (q.r * 2.2 + q.H * .5 + .6) ** 2) return;
+      const T = trunkOf(q); if (e2 > T.reach * T.reach) return;
+      for (let k = 0; k < T.p.length - 1; k++) {
+        const t = rayCapsule(o, d, T.p[k], T.p[k + 1], (T.r[k] + T.r[k + 1]) * .5);
+        if (t != null && t < (best ?? maxT)) best = t;
+      }
+    });
+  }
+  return best;
+}
+/* out of the bark toward compass direction ta, square to the trunk's own axis */
+const climbN = (ax, ta) => { const h = [sin(ta), 0, cos(ta)]; return norm(sub(h, mul(ax, dot(h, ax)))) };
+/* what latch() keeps of a tree: enough for every client to rebuild the trunk */
+const treeRef = t => ({x: t.x, z: t.z, y: t.y, r: t.r, H: t.H, sp: t.sp, s: t.s, a: t.a, tl: t.tl, tm: t.tm});
+
+/* the creature on a trunk: up and down along the trunk's axis, around it by compass angle */
+const CLIMB_UP = 3.4, CLIMB_ROUND = 1.9;
+function climbStep(m, I, dt) {
+  const T = trunkOf(m.tree), fw = I.fw || 0, sd = I.sd || 0;
+  m.climb = damp(m.climb || 0, clamp(abs(fw) + abs(sd)), 8, dt);
+  m.tax = clamp((m.tax ?? 1) + fw * CLIMB_UP * dt, .2, T.top);
+  m.cp += (fw * CLIMB_UP + abs(sd) * 2) * dt * .5;
+  m.ta += sd * CLIMB_ROUND * dt;
+  const k = trunkAt(T, m.tax), n = climbN(k.ax, m.ta), want = madd(k.c, n, k.r + HUG * MK), lk = m.st < .6 ? 10 : 40;
+  /* the leap onto the trunk carries through, it does not snap */
+  for (let i = 0; i < 3; i++) m.pos[i] = damp(m.pos[i], want[i], lk, dt);
+  m.tn = [sin(m.ta), cos(m.ta)]; m.tr = k.r; m.yaw = atan2(-m.tn[0], -m.tn[1]); m.vel = [0, 0, 0]; m.ground = false;
+}
+
+/* The rig's view of the trunk, in rig space (the creature is posed at 1/k scale):
+   U the trunk axis at the hips, N straight out of the bark toward the creature, pit/rol the body lean that lines the
+   spine up with the trunk, ap the hips' axial position, grip(a, ang, sg, out) a hold on the bark at axial a, ang radians
+   round from N toward the creature's side sg. */
+Rig.prototype.climbFrame = function (e) {
+  if (!e.tree || e.tree.sp == null) return null;
+  const k = this.k || 1, T = trunkOf(e.tree), ta = e.ta ?? 0, J = this.J;
+  const a0 = (e.tax ?? trunkNear(T, mul(e.pos, k)).a) / k, ap = a0 + J.pel[1] * .55;
+  const at = a => { const q = trunkAt(T, a * k); return {c: mul(q.c, 1 / k), r: q.r / k, ax: q.ax} };
+  const U = at(a0).ax, yaw = e.yaw, fw = [sin(yaw), 0, cos(yaw)], lf = [cos(yaw), 0, -sin(yaw)];
+  const grip = (a, ang, sg, out) => {
+    const q = at(a), N = climbN(q.ax, ta), S = cross(N, q.ax), d = sub(mul(N, cos(ang)), mul(S, sin(ang) * sg));
+    return {p: madd(q.c, d, q.r + out), d, U: q.ax};
+  };
+  return {U, ap, grip, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
+};
+/* ===== The creature's blows: aim assist, lunges, quick kills, and what it may do with things =====
+   Numbers (also in docs/work/monster-play.md):
+   - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
+     looks (cos .62, about 52 degrees either side); anyone within 1.2 m always counts. Best = smallest angle, then nearest.
+   - Lunge: a swing at a locked target carries the creature at up to MA.lunge (10 m/s) to MA.stop (1.1 m) short of where
+     the target will be when the blow falls (a running hunter is led: their velocity times the time left, at most 3 m).
+     The blow falls MA.hit0 (.36 s) after the swing starts from MA.near (2.4 m) or closer, MA.hitPer (.14 s) later per
+     metre further, up to MA.hit1 (.75 s) at the edge of the range: from further off it charges first and the claws come
+     round in the last .36 s. The heading is set when the swing starts and turns only MA.steer (.5 rad/s) for MA.set
+     (.15 s) after that: the blow is committed. When it falls the claws take them within MA.reach (2.3 m, centre to
+     centre) and MA.arc (cos .94, 20 degrees either side of where it faces); out to +.6 m and MA.arcRake (45 degrees) the
+     tips only rake (11-20). So standing still or running straight is caught; the dodge is a change of direction when it
+     swings: a sidestep as the charge starts beats the grab from 3.5 m, 0.2 s late from 4.5 m; cutting back across
+     its path at once from 4.5 m (measured: scripts/test-monster-fair.mjs, table in docs/work/monster-play.md). With nobody locked it is the old short step.
+   - Aim: the creature's aim runs from its eyes to whatever is under the middle of the screen (monAimAt), so the
+     over-the-shoulder camera never swings it sideways. A player's well aimed blow (the aim ray within .42 m of the
+     body) at the one it locked on to always takes them (40-sim strike): no random maiming for players.
+   - Magnetism: the aim ray (camera) is pulled toward the target's chest: fully inside MA.mag1 (.27 rad, 15 deg),
+     fading to nothing at MA.mag0 (.52 rad, 30 deg). Sloppy aim still lands, wild aim does not.
+   - Leap homing: in a leap its horizontal path turns toward a hunter ahead (within MA.homeCone, cos .82 = 35 deg, and
+     MA.homeR 10 m) by up to MA.homeRate (1.4 rad/s); a mid-air grab reaches 2.6 m (was 2.3).
+   - Kills: a victim caught unaware (looking away), already down or badly hurt (under half health) dies in a quick snap,
+     the kill playing at MA.snap (2.2x, about 1.8 s from the catch to the fatal moment); anyone else at MA.kill (1.4x). A hunter in its
+     hands can still shoot, stab, burn or fight free exactly as before, only with less time.
+   Items: the creature uses nothing as a tool. It cannot light or carry a light (a burning torch it picks up is crushed out),
+   fire a gun, use a flashlight, goggles or a tourniquet. Whatever it holds it can only THROW (Aim button / right mouse /
+   aim trigger) or BASH with as a club (Use / left mouse). */
+const MA = {hit0: .36, hit1: .75, near: 2.4, hitPer: .14, stop: 1.1, reach: 2.3, steer: .5, set: .15, arc: .94, arcRake: .71, range: 5.2, cone: .62, lunge: 10, mag0: .52, mag1: .27, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
+
+/* Where the creature's aim converges: the third-person camera sits behind and beside it, so its aim runs from its
+   eyes to the first solid thing (or person) under the middle of the screen, never nearer than 4 m past its eyes.
+   (A fixed point 9 m along the camera ray swung its aim sideways as soon as a lunge carried it near that point.)
+   Worked out once per camera position (readInput and the aim dot both ask). */
+const MAIM = {k: '', p: null};
+function monAimAt(e, O, D) {
+  const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id;
+  if (MAIM.k == k) return MAIM.p;
+  const eye = add(e.pos, [0, 2.9, 0]), near = dist(O, eye) + 4, r = aimRay(O, D, 60, e, .5);
+  MAIM.k = k; MAIM.p = madd(O, D, max(near, r.t)); return MAIM.p;
+}
+/* the hunter its next blow is meant for, or null */
+function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
+  const f = dirOf(look); let best = null, bs = 1e9;
+  for (const h of hunters()) {
+    if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
+    const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
+    const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
+    const s = (1 - c) * 6 + r * .35; if (s < bs) { bs = s; best = h }
+  }
+  return best;
+}
+/* the target locked when the swing began, while it is still there to be hit */
+function monLocked(m, R) {
+  const a = m.anim, H = a && a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
+  if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return null;
+  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw);
+  return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) ? H : null;
+}
+/* pull the aim ray toward the target's chest when it is roughly right */
+function monMagnet(o, d, H) {
+  const W = H.rig && H.rig.w, c = W && W.che ? W.che : add(H.pos, [0, H.state == 'crawl' || H.state == 'down' ? .35 : 1.2, 0]);
+  const to = norm(sub(c, o)), ang = acos(clamp(dot(d, to), -1, 1)), k = smooth(MA.mag0, MA.mag1, ang);
+  return k > 0 ? norm(mix3(d, to, k)) : d;
+}
+/* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 3 m) */
+function monLead(H, t) {
+  const v = H.vel || [0, 0, 0], l = mul([v[0], 0, v[2]], t), n = len(l);
+  return n > 3 ? madd(H.pos, l, 3 / n) : add(H.pos, l);
+}
+/* a claw swing begins: lock on, face it, and go for it. The blow falls when the lunge gets there: MA.hit0 (.36 s)
+   after the swing starts up close, up to MA.hit1 (.6 s) from the edge of its range (the swing plays slower to match,
+   a longer, readable wind-up for the hunter to dodge). It goes for where a running hunter will be, not where they are. */
+function monSwing(m) {
+  const H = monTarget(m); m.side = -(m.side || 1);
+  m.anim = {n: 'claw', t: 0, len: 1.0, v: !m.ground || H ? 0 : m.side > 0 ? 1 : 2, tg: H ? H.id : null, rt: 0}; m.cd = 1.25;
+  if (H) {
+    const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
+    m.anim.hd = m.yaw = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
+    /* from further off it charges first: the swing itself waits (plays at almost nothing) until .36 s before the blow */
+    if (m.ground) { m.anim.th = th; m.cd += th - .36; if (th > .37) m.anim.sp = 1e-4 }
+  }
+  else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.6)); m.yaw = m.look }
+  emit('snd', {n: 'mswing', p: m.pos, id: m.id});
+}
+/* during a wind-up at a locked target: [dirX, dirZ, speed] for moveBody, or null */
+function monLunge(m, dt) {
+  const a = m.anim; if (!a || (a.n != 'claw' && a.n != 'bash')) return null;
+  const H = a.hit || a.tg == null || !m.ground ? null : monLocked(m, MA.range + 2.5);
+  /* the charge is over (or there is nobody to charge at): the swing plays on at its own speed */
+  if (!H) { if (a.sp) a.sp = 0; return null }
+  a.rt = (a.rt || 0) + dt;
+  if (a.sp && a.rt >= a.th - .36) a.sp = 0;
+  /* time left (real seconds) until the blow falls */
+  const left = max(.06, a.th ? a.th - a.rt : (a.n == 'bash' ? .3 : .36) - a.t);
+  /* the lunge is committed: it set off for where they were going and turns after them only so fast, and only for
+     the first MA.set seconds; after that the blow is set and a change of direction (a sidestep) beats it */
+  const L = monLead(H, left);
+  if (a.hd == null) a.hd = m.yaw;
+  if (a.rt < MA.set) { const want = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt)); m.yaw = dampA(m.yaw, a.hd, 16, dt) }
+  else m.yaw = a.hd;
+  /* run on along the heading until where they will be is within reach */
+  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
+  if (ahead <= reach) return [0, 0, 0];
+  const sp = min(MA.lunge, (ahead - reach) / left);
+  m.vel[0] = hx * sp; m.vel[2] = hz * sp; m.wv = [m.vel[0], m.vel[2]];
+  return [hx, hz, sp];
+}
+/* in a leap: bend the path toward someone ahead */
+function monHome(m, dt) {
+  if (m.ground || !(m.leapT > 0) || m.state != 'ok') return;
+  const v = [m.vel[0], 0, m.vel[2]], s = hypot(v[0], v[2]); if (s < 3) return;
+  const H = monTarget(m, MA.homeR, MA.homeCone, atan2(v[0], v[2])); if (!H) return;
+  const want = atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), cur = atan2(v[0], v[2]), d = clamp(wrapA(want - cur), -MA.homeRate * dt, MA.homeRate * dt);
+  m.vel[0] = sin(cur + d) * s; m.vel[2] = cos(cur + d) * s;
+}
+/* can a blow falling now reach H? 2 = yes, 1 = only a rake with the claw tips, 0 = air. Centre to centre, flat,
+   and within the arc the blow sweeps in front of it (MA.arc, 20 degrees either side; a rake out to MA.arcRake, 45) */
+function monReach(m, H, full) {
+  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw), c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r;
+  const byR = r <= full ? 2 : r <= full + .6 ? 1 : 0, byA = c >= MA.arc ? 2 : c >= MA.arcRake ? 1 : 0;
+  return min(byR, byA);
+}
+/* how fast the kill plays */
+function monKillSpeed(m, H) {
+  const unaware = dot(dirOf(H.look ?? H.yaw), norm([m.pos[0] - H.pos[0], 0, m.pos[2] - H.pos[2]])) < .2;
+  const weak = H.state != 'ok' || H.prone || H.life < maxLife(H) * .5;
+  return unaware || weak ? MA.snap : MA.kill;
+}
+
+/* ---- a thing in its hands is a club or a missile, nothing else ---- */
+const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
+function monBash(m) {
+  const it = m.tool, big = it.k == 'boulder', H = monTarget(m, MA.range + .4);
+  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null}; m.cd = big ? 1.5 : 1.0;
+  m.yaw = H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look;
+  emit('snd', {n: 'mswing', p: m.pos, id: m.id});
+}
+function bashHit(m) {
+  const it = m.tool; if (!it) return;
+  const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw);
+  if (!H) { emit('snd', {n: 'whoosh', p: m.pos}); return }
+  H.lastMon = m.id; H.fallK = add(mul(f, 2.2), [0, .3, 0]);
+  emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: H.pos});
+  blowTo(H, (BASHD[k] || 20) * (.85 + random() * .3), m, 'm_' + k);
+  if (alive(H) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(H, floor(random() * 4));
+  m.ate = G.t;
+  /* sticks and torches are not made for this */
+  if (k == 'stick' || k == 'torch') { it.use = (it.use || 0) + 1; if (it.use >= 3) { m.tool = null; emit('snd', {n: 'snap', p: m.pos}) } }
+}
 /* ===== Hold or toggle: run, crouch, aim =====
    Settings (no screen for them yet; menu can add one): S.runToggle, S.crouchToggle, S.aimToggle.
    Default is hold for all three on keyboard and mouse. On touch, crouch keeps cycling with a tap unless
@@ -4770,14 +5186,14 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
  const bold=A.rest<=0;const gunner=H.find(o=>o.tool&&o.tool.ammo>0&&o.aim&&dist(o.pos,m.pos)<30);
  if(A.hop>G.t&&m.state!='tree'){if(!m.ground){I.jumpHeld=1;return}A.hop=0}
  /* --- in a tree --- */
- if(m.state=='tree'){if(A.mode=='climb')set('ambush');const t=m.tree;face(tp,1.2);A.up+=dt;const want=t.y+min(treeTop(t),7.5+A.idx);const away=atan2(m.pos[0]-t.x,m.pos[2]-t.z),to=atan2(tp[0]-t.x,tp[2]-t.z);const df=wrapA(to-away);
-  if(m.pos[1]<want-.3&&A.mode!='strike')I.fw=1;else if(abs(df)<2.2||A.mode=='strike'){I.sd=clamp(-wrapA(away-to)*1.2,-1,1)*(abs(df)>.5?1:0)}
-  if(A.mode=='ambush'&&d>14&&d<48&&A.up>1.2&&m.pos[1]>t.y+5&&!(A.hn>G.t)){/* travels through the canopy */A.hn=G.t+1.5+r01()*4;let b=null,bs=1e9;for(let k=0;k<14;k++){const a=to+(r01()-.5)*1.5,R=7+r01()*8;treesNear(m.pos[0]+sin(a)*R,m.pos[2]+cos(a)*R,q=>{const D=hypot(q.x-m.pos[0],q.z-m.pos[2]);if(q.H<13||q.r<.2||D<5||D>15||q.x==t.x&&q.z==t.z)return;const s=hypot(q.x-tp[0],q.z-tp[2])+abs(D-9)*.4;if(s>6&&s<bs){bs=s;b=q}})}if(b){const P=[b.x,m.pos[1]-1.5,b.z];leapAt(m,A,I,{vel:[0,0,0]},P);I.pitch=A.wp=.12;A.hop=G.t+2;A.ct=b;A.up=.2;return}}
+ if(m.state=='tree'){if(A.mode=='climb')set('ambush');const t=m.tree;face(tp,1.2);A.up+=dt;/* climbing goes along the trunk's real axis (45-climb.js) */const TK=trunkOf(t),tc=trunkAt(TK,m.tax??1).c,want=min(TK.top,7.5+A.idx);const away=m.ta,to=atan2(tp[0]-tc[0],tp[2]-tc[2]);const df=wrapA(to-away);
+  if((m.tax??0)<want-.3&&A.mode!='strike')I.fw=1;else if(abs(df)<2.2||A.mode=='strike'){I.sd=clamp(-wrapA(away-to)*1.2,-1,1)*(abs(df)>.5?1:0)}
+  if(A.mode=='ambush'&&d>14&&d<48&&A.up>1.2&&m.pos[1]>t.y+5&&!(A.hn>G.t)){/* travels through the canopy */A.hn=G.t+1.5+r01()*4;let b=null,bs=1e9;for(let k=0;k<14;k++){const a=to+(r01()-.5)*1.5,R=7+r01()*8;treesNear(m.pos[0]+sin(a)*R,m.pos[2]+cos(a)*R,q=>{const D=hypot(q.x-m.pos[0],q.z-m.pos[2]);if(q.H<13||q.r<.2||D<5||D>15||q.x==t.x&&q.z==t.z)return;const s=hypot(q.x-tp[0],q.z-tp[2])+abs(D-9)*.4;if(s>6&&s<bs){bs=s;b=q}})}if(b){const BT=trunkOf(b),P=trunkAt(BT,min(BT.top-.5,trunkAtY(BT,m.pos[1]-1.5))).c;leapAt(m,A,I,{vel:[0,0,0]},P);I.pitch=A.wp=.12;A.hop=G.t+2;A.ct=b;A.up=.2;return}}
   if(A.mode=='ambush'){const real=K.q>0;if(real&&d<13&&d>2.5&&(m.pos[1]>t.y+3)&&abs(df)<1.3&&(guard<2||press>.5||r01()<dt*.25)){leapAt(m,A,I,h,tp);set('strike',{pl:G.t});return}if(d>45||A.up>26+r01()*10){set('prowl',{rest:min(A.rest,4)});I.crouch=1;}}
   else if(A.mode=='strike'||A.mode=='flee'){if(abs(df)<1.2||A.up>1.5){leapAt(m,A,I,h,tp)}}else if(A.up>6)I.crouch=1;return}
  if(m.slow>0&&A.mode=='strike'&&guard>=2&&r01()<dt*.8)set('flee',{rest:8*sc,fa:atan2(m.pos[0]-tp[0],m.pos[2]-tp[2])});
  /* --- throwing from the dark --- */
- if(m.tool&&A.mode!='lure'){face(tp,1.0+d*.035);if(d<34&&d>6&&K.q==2&&los(add(m.pos,[0,3,0]),add(h.pos,[0,1.1,0]))){const tt=d/24;const q=madd(h.pos,h.vel,tt);face(q,1.0+d*d*.0062);if(abs(wrapA(A.wy-I.yaw))<.05&&m.cd<=0&&A.mt>.5){I.thr=1;set('prowl',{rest:(4+r01()*7)*sc,nt:G.t+35})}}else if(d>=34)go(m,I,tp,0,20);else if(d<6){I.g=1;set('strike')}else{const a=atan2(tp[2]-m.pos[2],tp[0]-m.pos[0]);I.mx=sin(a)*A.dir;I.mz=cos(a)*A.dir}if(A.mt>14)I.g=1;return}
+ if(m.tool&&A.mode!='lure'){face(tp,1.0+d*.035);if(d<34&&d>6&&K.q==2&&los(add(m.pos,[0,3,0]),add(h.pos,[0,1.1,0]))){const tt=d/24;const q=madd(h.pos,h.vel,tt);face(q,1.0+d*d*.0062);if(abs(wrapA(A.wy-I.yaw))<.05&&m.cd<=0&&A.mt>.5){I.thr=1;set('prowl',{rest:(4+r01()*7)*sc,nt:G.t+35})}}else if(d>=34)go(m,I,tp,0,20);else if(d<3.6&&m.cd<=0&&K.q==2){I.atk=1}else if(d<6&&r01()<dt*.6){I.g=1;set('strike')}else{const a=atan2(tp[2]-m.pos[2],tp[0]-m.pos[0]);I.mx=sin(a)*A.dir;I.mz=cos(a)*A.dir}if(A.mt>14)I.g=1;return}
  /* reads a wind-up or a raised gun and gets out of the way */
  if(m.ground&&!(A.dc>G.t)&&m.slow<3)for(const o of H){const v=sub(m.pos,o.pos),q=hypot(v[0],v[2]),on=dot(norm([v[0],0,v[2]]),dirOf(o.look));const sw=o.anim&&o.anim.n=='stab'&&o.anim.t<.2&&q<5.2&&on>.7,gn=o.aim&&o.tool&&o.tool.ammo>0&&q<32&&on>.985;if(sw||gn){A.dc=G.t+(gn?1.1:1.7);if(r01()<(gn?.42:.5+.15*press)){const n=norm([v[0],0,v[2]]),s=r01()<.5?1:-1;I.dodge=norm([n[0]*(sw?.8:.1)+n[2]*s,0,n[2]*(sw?.8:.1)-n[0]*s]);if(A.mode=='strike'&&sw&&r01()<.45)set('flee',{rest:(3+r01()*6)*sc,fa:atan2(n[0]+n[2]*s,n[2]-n[0]*s)});break}}}
  const resist=(G.t-m.hitT<9||H.some(o=>o.anim&&o.anim.n=='stab'&&dist(o.pos,m.pos)<6));if(resist)A.rs=G.t;
@@ -4793,7 +5209,7 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
   /* moves when they move, stops when they stop to listen */if(!mv&&d<50&&d>keep*.8&&sin(A.clk*.35+A.idx)>-.35&&A.mt>1&&!bold){I.crouch=1;face(tp,1.4);A.still=(A.still||0)+dt;if(A.still<6)break}else A.still=0;
   if(d<60&&!(A.tr>G.t)){A.tr=G.t+14+r01()*26;const dead=hunters().filter(o=>!alive(o));const r=r01();if(dead.length&&r<.4)emit('snd',{n:'mimic',p:m.pos,id:pick(dead).id});else if(r<.75){/* a knock on wood from somewhere it is not */const a=r01()*TAU;emit('snd',{n:r01()<.5?'knock':'snap',p:[tp[0]+sin(a)*19,tp[1]+1,tp[2]+cos(a)*19]})}}
 if(d>70)go(m,I,tp,d>110,40);else{if(!A.pt||A.mt>A.pn){A.pn=A.mt+3+r01()*4;if(r01()<.25)A.dir*=-1;const base=atan2(m.pos[0]-tp[0],m.pos[2]-tp[2])+A.dir*(.45+r01()*.5)+(monsters().length>1&&A.idx?.9:0);const R=keep+r01()*12;A.pt=[tp[0]+sin(base)*R,m.pos[1],tp[2]+cos(base)*R]}const st=go(m,I,A.pt,d<keep*.6,2);if(st)A.pn=min(A.pn,A.mt+1.5+r01()*2);if(d<60)face(tp,1.4);else{A.wy=atan2(I.mx,I.mz);A.wp=0}I.crouch=st&&d<35?1:0}
-  if(d>24&&d<90&&!(A.lu>G.t)){A.lu=G.t+12+r01()*10;if(r01()<.35&&G.items.some(i=>i.k=='torch'&&i.lit&&!i.fly&&dist2(i.p,m.pos)<45&&!H.some(o=>dist2(o.pos,i.p)<16))){A.lu=G.t+120;set('lure');break}}
+  if(d>24&&d<90&&!(A.lu>G.t)){A.lu=G.t+12+r01()*10;/* no lure: the creature carries no lights (46-monster-play.js) */}
   const K0=K.q>0&&d<46;const lone=guard<=1||!al.length;if(bold&&K0){const r=r01();if(h.state=='crawl'&&al.length&&guard>0&&r<.35&&!A.baited){set('bait',{baited:1})}else if(guard>=2&&r<.45&&!(A.nt>G.t)){set('fetch')}else if(r<.42+.1*A.idx&&d>12)set('climb');else if(guard>=1&&r01()<.3)set('bluff');else if(lone||press>.35||r01()<.5)set('strike',{pl:G.t});else A.rest=3+r01()*4}
   else if(K0&&A.mt>9&&r01()<dt*.035){/* play with them */{const q=r01();q<.25?(I.roar=1):q<.6&&d>15?set('bluff'):set('climb')}}break}
  case'climb':{/* find a trunk on their path and wait above it */if(!A.pt){const ahead=madd(tp,K.v,4);let b=null,bd=1e9;for(let i=0;i<26;i++){const a=r01()*TAU,R=7+r01()*8,x=ahead[0]+sin(a)*R,z=ahead[2]+cos(a)*R;treesNear(x,z,t=>{const q=hypot(t.x-tp[0],t.z-tp[2]);if(t.H<13||t.sp==1||t.sp==5||t.sp==9||q<6)return;const s=hypot(t.x-m.pos[0],t.z-m.pos[2])+q*.6;if(s<bd){bd=s;b=t}})}if(!b){if(globalThis.DBG)console.log("noclimb",ahead,tp,m.pos);set("prowl",{rest:2});break}A.ct=b;A.pt=[b.x,b.y,b.z]}const q=dist2(A.pt,m.pos);A.wy=atan2(A.pt[0]-m.pos[0],A.pt[2]-m.pos[2]);A.wp=.2;if(q<A.ct.r+1.9){I.use=1;if(A.mt>.4&&m.usedE)m.usedE=0;A.mt>9&&set('prowl');}else go(m,I,A.pt,q>12&&d>20,.4);if(m.state=='tree'||A.mt>16)set(A.mt>16?'prowl':'ambush');if(d<5)set('strike',{pl:G.t});break}
@@ -5139,8 +5555,8 @@ const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.cha
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[floor(random()*31)]).join('');
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h}:0};
-function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?1:0,fk:e.fallK&&v2(e.fallK)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir)]:0});return o}
-function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.fallK=o.fk;if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:o.ca=='boulder',tree:o.tree,ta:o.ta});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
+function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?1:0,fk:e.fallK&&v2(e.fallK)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,tx:e.tax!=null?r2(e.tax):null});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir)]:0});return o}
+function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.fallK=o.fk;if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:o.ca=='boulder',tree:o.tree,ta:o.ta,tax:o.tx});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(packEnt),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-40).map(b=>[...v2(b.p),r2(b.r)])});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(v)}
@@ -5455,17 +5871,17 @@ function camFor(e,dt){const m=e.mon,y=IN.yaw,p=IN.pitch;const D=norm([sin(y)*cos
  if(S.fp&&own&&e.state!='dead'&&P.hea&&!(m&&e.state=='kill')){CAMV.hide=e;e.fpv=1;/* the creature's eyes are high and its shoulders wide: clear more leaves from in front of them */CAMV.nearR=m?3.1:1.15;const hp=add(P.hea,m3v(P.Rh,m?[0,.2*MK,.62*MK]:[0,.125*ht,.085*ht]));const fw=[sin(y),0,cos(y)];const sit=(e.rig.sit||0)>.1||lowd||held||e.rig.mix>0;const ey=m?lerp(2.75,2.2,e.rig.quad):(e.prone?.32:e.seat?1.2:1.665*ht-.40*e.rig.crouch-.95*(e.rig.kn||0)-.12*(e.land||0)-.05*(e.rig.hurt||0));const st=[CAMV.bp[0]+fw[0]*(m?1.0:.10),CAMV.y+ey,CAMV.bp[1]+fw[2]*(m?1.0:.10)];CAMV.fk=damp(CAMV.fk??0,sit?1:m?.35:.22*S.shake,6,dt);/* eyes steady themselves: only the slow part of the head's movement gets through */const ho=sub(hp,st);CAMV.ho=sit||!CAMV.ho||len(sub(ho,CAMV.ho))>1?ho:CAMV.ho.map((q,i)=>damp(q,ho[i],16,dt));const o=madd(st,CAMV.ho,CAMV.fk);const g=terrainH(o[0],o[2])+.12;o[1]=max(o[1],g);CAMV.dst=0;
   if(e.state=='down'||held){/* the fall takes your view with it */const f=m3v(P.Rh,[0,0,1]);const k=.55*S.shake+.15;return[o,norm(mix3(D,f,k))]}return[o,D]}
  const h=(m?(e.state=='kill'?2.9:lerp(3.6,3.3,e.rig.quad)):lowd||e.prone?.75:e.rig.sit>.3?1.0:e.seat?1.15:1.6-.45*e.rig.crouch-.4*(e.rig.kn||0))*(m?1:ht),aim=e.aim?1:0;CAMV.h=damp(CAMV.h??h,h,5,dt);CAMV.ai=damp(CAMV.ai||0,aim,7,dt);const bob=(m?.035:.007)*S.shake*smooth(1,5.5,e.rig.sp)*sin(e.rig.ph*TAU*2);const T=[CAMV.bp[0],CAMV.y+CAMV.h+bob-.16*(e.land||0),CAMV.bp[1]];
- const want=held?3.1:m?lerp(5.4,6.4,e.rig.quad):lerp(2.65+.25*smooth(3,5.5,e.rig.sp),1.35,CAMV.ai),sd=held?.2:m?1.75:lerp(.52,.46,CAMV.ai);const as=min(1,canvas.clientWidth/max(1,canvas.clientHeight)*1.05);const T0_=[T[0],max(T[1],terrainH(T[0],T[2])+.35),T[2]];let A=madd(T0_,rt,sd*as);const ka=sweep(T0_,A,.2);A=mix3(T0_,A,ka);const O=madd(A,D,-want);const k=sweep(A,O,.2);const d=max(.12,want*k-.03);CAMV.dst=d<CAMV.dst?d:damp(CAMV.dst,d,2.6,dt);if(own&&!m&&CAMV.dst<.55)CAMV.hide=e;const O2=madd(A,D,-CAMV.dst);O2[1]=max(O2[1],terrainH(O2[0],O2[2])+.16);return[O2,D]}
+ const want=held?3.1:m?lerp(5.4,6.4,e.rig.quad):lerp(2.65+.25*smooth(3,5.5,e.rig.sp),1.35,CAMV.ai),sd=held?.2:m?2.1/* the creature sits left of the middle, clear of what it goes for */:lerp(.52,.46,CAMV.ai);const as=min(1,canvas.clientWidth/max(1,canvas.clientHeight)*1.05);const T0_=[T[0],max(T[1],terrainH(T[0],T[2])+.35),T[2]];let A=madd(T0_,rt,sd*as);const ka=sweep(T0_,A,.2);A=mix3(T0_,A,ka);const O=madd(A,D,-want);const k=sweep(A,O,.2);const d=max(.12,want*k-.03);CAMV.dst=d<CAMV.dst?d:damp(CAMV.dst,d,2.6,dt);if(own&&!m&&CAMV.dst<.55)CAMV.hide=e;const O2=madd(A,D,-CAMV.dst);O2[1]=max(O2[1],terrainH(O2[0],O2[2])+.16);return[O2,D]}
 /* converge the character's aim on what the crosshair covers */
 /* crouch button: tap goes standing, crouched, crawling, standing. Held, it goes one lower until you let go */
 const stance=()=>{const h=IN.d.crouch&&performance.now()-(IN.ct||0)>260;return min(2,(IN.st||0)+(h?1:0))};
 function crDown(){IN.ct=performance.now();IN.d.crouch=1}function crUp(){if(IN.d.crouch&&performance.now()-IN.ct<=260)IN.st=((IN.st||0)+1)%3;IN.d.crouch=0}
 function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&(k.crouch||IN.cr)?1:0;if(I.jump&&IN.st&&!e.mon){IN.st=0;I.jump=0}I.use=k.act?1:0;if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);I.fp=S.fp&&!e.mon?1:0;
- const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=madd(O,D,e.mon?9:20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:1.45,0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D}
+ const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:madd(O,D,20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:1.45,0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D}
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
-function useKind(e){if(e.mon)return e.tool?'throw':'claw';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
+function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
 function useDown(){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if((e.deadT||0)>1.2)specGo(1);return}IN.ut=performance.now();IN.uk=useKind(e);IN.uh=0;const K=IN.uk;if(K=='claw'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){IN.d.act=1;IN.an=1;IN.aid=1}}
 function useUp(){const e=G.me,K=IN.uk;if(!K)return;const dt=performance.now()-IN.ut;IN.uk=null;if(IN.aid){IN.aid=0;IN.d.act=0;IN.d.bind=0}if(!e||!alive(e))return;if(K=='gun'&&IN.touchUse){IN.e.atk=1;IN.rmb=0}else if(K=='throw')IN.e.mon?0:IN.e.thr=1;else if(!IN.uh&&K=='bulb')IN.e.f=1;else if(!IN.uh&&K=='hit'&&!e.tool)IN.e.atk=1}
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
@@ -5492,7 +5908,7 @@ function logic(dt){
    for(const[i,v]of G.dirty)G.chg.set(i,v);G.saveT=(G.saveT||0)+dt;if(G.saveT>4&&!G.winner){G.saveT=0;store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()})}
    if(!solo()){netT+=dt;if(netT>.045){netT=0;Net.send('s',{gt:r2(G.t),E:G.ents.map(packEnt),D:[...G.dirty].map(([i,v])=>[i,v&&itWire(v)]),V:G.ev});G.ev=[];G.dirty.clear()}}else{G.ev=[];G.dirty.clear()}}
   else{if(I){const a=G.acc=G.acc||{};for(const k in I)if(EDGE.includes(k)){if(I[k])a[k]=1}else a[k]=I[k];inT+=dt;if(inT>.03){inT=0;Net.send('in',{eid:me.id,I:a,to:LB.hostId||undefined})/* only the host needs it (94: LB.hostId) */;G.acc={}}}
-   G.t+=dt;for(const e of G.ents){if(e.np){e.np=madd(e.np,e.vel,dt);e.pos=mix3(e.pos,e.np,1-exp(-14*dt));e.yaw=dampA(e.yaw,e.ny,14,dt);if(e.anim)e.anim.t+=dt;if(e.state=='dead')e.deadT=(e.deadT||0)+dt;e.st+=dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35?1:0,5,dt)}}for(const it of G.items)if(it.fly&&it.v)bodyStep(it,dt)}
+   G.t+=dt;for(const e of G.ents){if(e.np){e.np=madd(e.np,e.vel,dt);e.pos=mix3(e.pos,e.np,1-exp(-14*dt));e.yaw=dampA(e.yaw,e.ny,14,dt);if(e.anim)e.anim.t+=dt*(e.anim.sp||1);if(e.state=='dead')e.deadT=(e.deadT||0)+dt;e.st+=dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35?1:0,5,dt)}}for(const it of G.items)if(it.fly&&it.v)bodyStep(it,dt)}
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;showEnd()}}
  grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14))e.frozen=1}
  for(const g of G.gibs)gibStep(g,dt);for(const b of G.blood)b.k=min(1,b.k+dt*.5);
@@ -5508,7 +5924,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
   [cam,D]=camFor(e,dt);fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
   if(me&&e===me){if(me.mon){post.mon=.6;post.blood=me.blood;post.sense=me.eye}else{const low=smooth(48,8,me.life);post.hurt=clamp((70-me.life/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));post.tir=me.tired?1:smooth(45,5,me.en)*.7;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95)*(me.ap&&[6,8].includes(me.ap.f)?.93:1);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz,low*.75)*(.25+.75*S.shake);fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt)}
- if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
+ if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);/* tests: an optional 4th value clears leaves that far round the camera */if(CAMV.force[3])CAMV.nearR=CAMV.force[3];fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
  if(window.__T&&window.__NOPOST){post.dz=post.hurt=post.tir=0;roll=0;FX.shake=0}
  if(FX.shake>.3&&!(FX.rb>T0)){FX.rb=T0+.2;rumble(min(1,FX.shake),200)}if(FX.shake>0){const s=FX.shake*.09*S.shake;D=norm(add(D,[sin(T0*47)*s,sin(T0*53+1)*s,sin(T0*41+2)*s]));roll+=sin(T0*39)*s*.5}
  CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;askHud();
@@ -5537,18 +5953,18 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  const bend=new Float32Array(32);G.ents.slice(0,8).forEach((e,i)=>bend.set([e.pos[0],e.pos[1]+.3,e.pos[2],e.mon?1.5:.85],i*4));
  const ents=[...G.ents,...G.gibs].filter(e=>e.gib||e.rig.w&&e.rig.w.pel);for(const e of G.ents)e.noHead=e===CAMV.hide;
  const view=M4.look(cam,add(cam,D),up),proj=M4.persp(hx,hy,CAMN,CAMF);CAMV.fy=damp(CAMV.fy??cam[1],terrainH(cam[0],cam[2]),1.2,dt);
- const moving=G.phase!='cut'?fpos:madd(cam,[D[0],0,D[2]],14);renderScene({cam,view,proj,right,up,ents,props:props.filter(p=>MS[p.m]),parts:prt,L:{n:near.length,p:LP,c:Lc,d:LD},tLight:tL,focus:[moving[0],terrainH(moving[0],moving[2]),moving[2]],me:foc,fogY:CAMV.fy,time:T0,post,nearR:CAMV.nearR||1.15,blood:bl,open:op,bend,flick:.9+.1*sin(T0*40),warm:G.warm});G.warm=0;
+ const moving=G.phase!='cut'?fpos:madd(cam,[D[0],0,D[2]],14);renderScene({cam,view,proj,right,up,ents,props:props.filter(p=>MS[p.m]),parts:prt,L:{n:near.length,p:LP,c:Lc,d:LD},tLight:tL,focus:[moving[0],terrainH(moving[0],moving[2]),moving[2]],me:foc,fogY:CAMV.fy,time:T0,post,heat:LC,nearR:CAMV.nearR||1.15,blood:bl,open:op,bend,flick:.9+.1*sin(T0*40),warm:G.warm});G.warm=0;
  /* sound */let dread=0,tor=0;if(me&&!me.mon&&alive(me)&&G.phase=='play')for(const m of monsters())if(alive(m)){const d=dist(m.pos,me.pos),v=hypot(m.vel[0],m.vel[2]);dread=max(dread,smooth(34,5,d)*(v>4||d<9?1:.35))}const tf=me&&(me.mon?me.tool:me.lt);if(tf&&tf.lit&&tf.k=='torch')tor=1;for(const r of REGL)if(r.t=='camp'&&campLit(r)){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<24)tor=max(tor,1.6*(1-d/24))}if(G.phase=='menu')tor=0;audioTick(dt,{ear:me&&me.mon&&alive(me)?add(me.pos,[0,3,0]):cam,fwd:D,time:T0,torch:tor,dread,live:G.phase!='over',mons:G.phase=='play'?monsters().filter(m=>alive(m)&&m.state!='kill').map(m=>(m.mine=m===me,m)):null});
- hud(dt);coach.tick(dt)}
+ hud(dt);aimDot(dt);/* 87-aim-dot.js */coach.tick(dt)}
 /* --- the little HUD there is --- */
 const mapC=$('map').getContext('2d');let mapT=0,prS='';
 let useI='',actI='',stI='';
 let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);$('map').hidden=$('mst').hidden=!(al&&me.mon);if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=n+(n==1?' person left':' people left'),w=floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')+' until dawn';if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop';if(al){const x=me.use||me.act?null:interact(me);const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq')&&!/down|held|pinned/.test(me.state);
-   if(x){s=x.s;ai=x.a=='treat'?'aid':/light/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){s=arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use&&me.use.k=='self')ai='aid';else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb'}else if(me.mon&&me.state=='tree'){s='#'+(DEV=='pad'?padName(padMap().jump):keyName(S.keys.jump))+'|Leap where you look';ai='climb'}}else if(on&&(me.deadT||0)>2){const w=specOf();s='#'+(TOUCH?'Tap':DEV=='pad'?padName(padMap().use):'Click')+'|'+(w===me?'See the others':w.mon?w.ai?(monsters().length<2?'The monster':cleanTitle(w.name)):cleanName(w.name):cleanName(w.name)+(alive(w)?'':', dead'))}
+   if(x){s=x.s;ai=x.a=='treat'?'aid':/light/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){s=arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use&&me.use.k=='self')ai='aid';else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb'}else if(me.mon&&me.state=='ok'&&me.tool){/* a thing in its hands is a club or a missile */s='#'+(DEV=='pad'?padName(padMap().use):'Click')+'|Club with it. Hold '+(DEV=='pad'?padName(padMap().aim):'right click')+' to aim a throw, let go to throw';ai='drop'}else if(me.mon&&me.state=='tree'){s='#'+(DEV=='pad'?padName(padMap().jump):keyName(S.keys.jump))+'|Leap where you look';ai='climb'}}else if(on&&(me.deadT||0)>2){const w=specOf();s='#'+(TOUCH?'Tap':DEV=='pad'?padName(padMap().use):'Click')+'|'+(w===me?'See the others':w.mon?w.ai?(monsters().length<2?'The monster':cleanTitle(w.name)):cleanName(w.name):cleanName(w.name)+(alive(w)?'':', dead'))}
  if(TOUCH&&s[0]!='#'&&s)s=s.replace(/^Hold to /,'Hold: ');if(TOUCH&&s.startsWith('#')&&al)s='';
  if(al&&!S.hint&&!coach.on&&!me.mon)s='';
  if(s!=prS){prS=s;const p=$('prt');p.textContent='';if(s){const m=s.match(/^#([^|]+)\|(.*)/);const b=document.createElement('b');b.textContent=m?m[1]:DEV=='pad'?padName(padMap().act):keyName(S.keys.act);if(!TOUCH)p.append(b);p.append(m?m[2]:s)}}
- if(TB.use&&al){const k=useKind(me),i=k;if(i!=useI){useI=i;TB.use.innerHTML=svg(i)}if(ai!=actI){actI=ai;TB.act.innerHTML=svg(ai)}TB.act.classList.toggle('hot',ai!='drop');TB.act.classList.toggle('off',ai=='drop'&&!me.tool&&!me.lt);if(TB.crouch){const q=['stand','crouch','prone'][stance()];if(q!=stI){stI=q;TB.crouch.innerHTML=svg(q)}}if(TB.run)TB.run.classList.toggle('on',!!(IN.trun||IN.d.run));if(TB.sight)TB.sight.classList.toggle('on',me.pow>0)}
+ if(TB.use&&al){const k=useKind(me),i=k;if(i!=useI){useI=i;TB.use.innerHTML=svg(i)}if(TB.throw&&me.mon){const h=!me.tool;if(TB.throw.hidden!=h)TB.throw.hidden=h}if(ai!=actI){actI=ai;TB.act.innerHTML=svg(ai)}TB.act.classList.toggle('hot',ai!='drop');TB.act.classList.toggle('off',ai=='drop'&&!me.tool&&!me.lt);if(TB.crouch){const q=['stand','crouch','prone'][stance()];if(q!=stI){stI=q;TB.crouch.innerHTML=svg(q)}}if(TB.run)TB.run.classList.toggle('on',!!(IN.trun||IN.d.run));if(TB.sight)TB.sight.classList.toggle('on',me.pow>0)}
  const u=al&&me.use&&(S.hint||coach.on||me.mon);$('use').hidden=!u;if(u)$('use').firstChild.style.width=clamp(u.t/u.len)*100+'%';
  mapT-=dt;if(al&&me.mon&&mapT<=0){mapT=.1;drawMap(me)}}
 function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S,S);c.save();c.beginPath();c.arc(H,H,H-4,0,TAU);c.fillStyle='rgba(9,12,9,.78)';c.fill();c.clip();c.translate(H,H);c.rotate(PI+IN.yaw);const X=p=>-0+(p[0]-me.pos[0])*k,Z=p=>(p[2]-me.pos[2])*k;const P=(p)=>[(p[0]-me.pos[0])*k,(p[2]-me.pos[2])*k];
@@ -5560,20 +5976,20 @@ function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S
 const TB={},playing=()=>G.phase=='play'||G.phase=='cut';
 const EK={light:'f',drop:'g',dropl:'x',head:'n',sight:'q',roar:'roar',jump:'jump'};
 addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName)||capt)return;if(e.code=='Escape'){if(!$('how').hidden){$('hwY').click();return}if(!$('adv').hidden){$('adv').hidden=true;return}if(!$('hist').hidden){$('hb').click();return}if(!$('set').hidden){closeSet();return}togglePause();return}if(!playing())return;if(/Space|Tab|Arrow/.test(e.code)||e.ctrlKey)e.preventDefault();if(e.repeat)return;for(const a in S.keys)if(S.keys[a]==e.code){if(a=='act')actDown(0);else if(a=='crouch')crDown();else if(a=='run'&&S.runToggle)IN.trun=!IN.trun;else IN.d[a]=1;if(EK[a])IN.e[EK[a]]=1;if(a=='view'){S.fp=!S.fp;saveAll()}}});
-addEventListener('keyup',e=>{for(const a in S.keys)if(S.keys[a]==e.code){if(a=='act')actUp();else if(a=='crouch')crUp();else IN.d[a]=0}});addEventListener('blur',()=>{IN.d={};IN.rmb=0});
+addEventListener('keyup',e=>{for(const a in S.keys)if(S.keys[a]==e.code){if(a=='act')actUp();else if(a=='crouch')crUp();else IN.d[a]=0}});addEventListener('blur',()=>{IN.d={};IN.rmb=0;IN.thw=0});
 function lockPtr(){if(TOUCH||uiBlocked())return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
 function look(dx,dy,s){if(G.phase!='play'||paused)return;const z=(CAMV.ai>.5?.6:1)*S.sens;IN.yaw=wrapA(IN.yaw-dx*s*z);IN.pitch=clamp(IN.pitch-dy*s*z*(S.inv?-1:1),-1.25,1.25)}
 let drag=false;addEventListener('mousemove',e=>{if(document.pointerLockElement==canvas)look(e.movementX,e.movementY,.0021);else if(drag)look(e.movementX,e.movementY,.005)});
-$('c').addEventListener('mousedown',e=>{if(!playing()||paused||TOUCH)return;audioInit();const L_=document.pointerLockElement==canvas;if(!L_){lockPtr();drag=true}IN.touchUse=0;if(e.button==0)useDown();if(e.button==2){const m=G.me;IN.rmb=1;if(m&&m.tool&&(m.mon||!(m.tool.ammo>0)))IN.e.thr=1}});
-addEventListener('mouseup',e=>{drag=false;if(e.button==2)IN.rmb=0;if(e.button==0&&!TOUCH)useUp()});addEventListener('contextmenu',e=>e.preventDefault());
+$('c').addEventListener('mousedown',e=>{if(!playing()||paused||TOUCH)return;audioInit();const L_=document.pointerLockElement==canvas;if(!L_){lockPtr();drag=true}IN.touchUse=0;if(e.button==0)useDown();if(e.button==2){IN.rmb=1;throwAimDown()}});
+addEventListener('mouseup',e=>{drag=false;if(e.button==2){IN.rmb=0;throwAimUp()}if(e.button==0&&!TOUCH)useUp()});addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement==canvas)G.hadLock=1;else if(G.hadLock&&G.phase=='play'&&!G.winner&&!paused){G.hadLock=0;togglePause(true)}});
 /* touch: four buttons by default (five for the monster). Position is measured from the bottom corner */
 const TBL={use:[26,30,1.32],act:[30,134,1],jump:[130,26,1],run:[132,112,1],sight:[42,218,.92],crouch:[220,30,.86],drop:[222,104,.82],throw:[124,196,.82],light:[206,166,.82],bind:[286,140,.82],view:[300,24,.82],roar:[130,200,.82]};
 const TIC={use:'hit',act:'grab',jump:'jump',run:'run',sight:'eye',crouch:'crouch',drop:'drop',throw:'throw',light:'flame',bind:'aid',view:'eye',roar:'roar'},TNM={use:'Use',act:'Pick up, help or drop',jump:'Jump',run:'Run',sight:'Night sight',crouch:'Crouch',drop:'Drop',throw:'Throw',light:'Light',bind:'Tie off wound',view:'Change view',roar:'Roar'};
 const tPos=id=>S.pos[id]||TBL[id],SC=()=>S.size*(min(innerHeight,innerWidth)<=380?.82:min(innerHeight,innerWidth)<=460?.9:1);
-function tBtns(mon){return['use','act','jump','run',...(mon?['sight']:['crouch']),...['drop','throw','light','bind','view','roar'].filter(k=>S.x[k]&&(mon?!/light|bind|view/.test(k):k!='roar'))]}
+function tBtns(mon){return['use','act','jump','run',...(mon?['sight']:['crouch']),...['drop','throw','light','bind','view','roar'].filter(k=>(S.x[k]||mon&&k=='throw')&&(mon?!/light|bind|view/.test(k):k!='roar'))]}/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
 function place(x,id){const[a,b]=tPos(id),z=66*TBL[id][2]*SC();x.style.width=x.style.height=z+'px';x.style[S.swap?'left':'right']=`calc(${a*SC()}px + var(${S.swap?'--sl':'--sr'}))`;x.style[S.swap?'right':'left']='auto';x.style.bottom=`calc(${b*SC()}px + var(--sb))`}
-function buildTouch(){const T=$('touch');T.querySelectorAll('.tb').forEach(b=>b.remove());for(const k in TB)delete TB[k];useI=actI=stI='';document.body.classList.toggle('tc',TOUCH);if(!TOUCH||!G.me)return;const mon=G.me.mon;const A={use:[()=>{IN.touchUse=1;useDown()},useUp],act:[()=>actDown(1),actUp],jump:[()=>{IN.e.jump=1;IN.d.jump=1},()=>IN.d.jump=0],run:[()=>{if(S.runToggle)IN.trun=!IN.trun;else IN.d.run=1},()=>IN.d.run=0],sight:[()=>IN.e.q=1],crouch:[crDown,crUp],drop:[()=>IN.e.g=1],throw:[()=>IN.e.thr=1],light:[()=>IN.e.f=1],bind:[()=>IN.d.bind=1,()=>IN.d.bind=0],view:[()=>{S.fp=!S.fp;saveAll()}],roar:[()=>IN.e.roar=1]};
+function buildTouch(){const T=$('touch');T.querySelectorAll('.tb').forEach(b=>b.remove());for(const k in TB)delete TB[k];useI=actI=stI='';document.body.classList.toggle('tc',TOUCH);if(!TOUCH||!G.me)return;const mon=G.me.mon;const A={use:[()=>{IN.touchUse=1;useDown()},useUp],act:[()=>actDown(1),actUp],jump:[()=>{IN.e.jump=1;IN.d.jump=1},()=>IN.d.jump=0],run:[()=>{if(S.runToggle)IN.trun=!IN.trun;else IN.d.run=1},()=>IN.d.run=0],sight:[()=>IN.e.q=1],crouch:[crDown,crUp],drop:[()=>IN.e.g=1],throw:[()=>{throwAimDown();if(IN.thw)IN.rmb=1;else if(G.me&&G.me.tool)IN.e.thr=1/* Throw never raises a loaded gun to aim: it throws it at once */},()=>{if(IN.thw){IN.rmb=0;throwAimUp()}}],light:[()=>IN.e.f=1],bind:[()=>IN.d.bind=1,()=>IN.d.bind=0],view:[()=>{S.fp=!S.fp;saveAll()}],roar:[()=>IN.e.roar=1]};
  for(const id of tBtns(mon)){const x=el('button','tb');x.setAttribute('aria-label',TNM[id]);x.innerHTML=svg(TIC[id]);x.style.opacity=S.op;place(x,id);const[dn,up]=A[id];x.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{x.setPointerCapture(e.pointerId)}catch(_){}if(id!='run')x.classList.add('on');audioInit();dn()});const u=e=>{e.stopPropagation();if(id!='run')x.classList.remove('on');up&&up()};x.addEventListener('pointerup',u);x.addEventListener('pointercancel',u);
   /* a thumb resting on a button can still look around */let lx=0,ly=0;x.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY});x.addEventListener('pointermove',e=>{if(e.buttons||e.pressure){look(e.clientX-lx,e.clientY-ly,.0055);lx=e.clientX;ly=e.clientY}});T.append(x);TB[id]=x}stkHome()}
 function stkHome(){const s=$('stk');s.classList.toggle('inv',!S.vis);if(S.stick=='fixed'&&TOUCH){s.hidden=false;const p=S.pos.stk||[96,96];s.style.left=(S.swap?innerWidth-p[0]:p[0])+'px';s.style.top=innerHeight-p[1]+'px'}else s.hidden=true}
@@ -5590,7 +6006,7 @@ function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=
  if(P(M.menu)){if(DLG.on)dlgCancel();else if(!$('how').hidden)closeHow(0);else if(!$('set').hidden)closeSet();else if(playing())togglePause()}
  const ui=!playing()||paused||waiting;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
  IN.pm=[a[0],-a[1]];const c=v=>v*(.35+.65*abs(v));if(b[0]||b[1])look(c(b[0])*1000*dt,c(b[1])*760*dt,.0030);
- if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;const m=G.me;if(m&&m.tool&&(m.mon||!(m.tool.ammo>0)))IN.e.thr=1}if(U(M.aim))IN.rmb=0;if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;if(P(M.crouch))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head))IN.e.n=1;if(P(M.dropl))IN.e.x=1}
+ if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;throwAimDown()}if(U(M.aim)){IN.rmb=0;throwAimUp()}if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;if(P(M.crouch))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head))IN.e.n=1;if(P(M.dropl))IN.e.x=1}
 function rumble(s,ms){if(DEV!='pad'||!S.shake)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.shake,weakMagnitude:s*.6*S.shake})}catch(e){}}
 function padNav(x,y){const R_=['dlg','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input')].filter(e=>e.offsetParent&&!e.disabled);if(!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}}
 /* --- screens --- */
@@ -5599,6 +6015,180 @@ const show=id=>{$('adv').hidden=true;for(const s of['menu','play','lobby','pause
 function gearSync(){const g=$('gear'),v=!$('menu').hidden&&G.phase=='menu'&&MENU.mode=='home'&&$('set').hidden;if(g.hidden==v)g.hidden=!v}
 $('gear').innerHTML=svg('gear');$('pz').innerHTML=svg('menu');$('bSet').firstChild.innerHTML=IC.gear;$('set').querySelector('h2 svg').innerHTML=IC.gear;$('gear').onclick=()=>openSet('game');
 function closeSet(){$('set').hidden=true;if(paused)$('pause').hidden=false;menuSync();gearSync();if(DEV!='touch'){const b=paused?$('bSet'):$('gear');b&&!b.hidden&&b.focus({preventScroll:true})}}$('bDone').onclick=closeSet;
+/* ===== The aim dot =====
+   The one piece of play UI the owner asked for: a small crisp dot where your current action will land.
+   Gun: where the shot hits (shotgun: a faint ring for how wide it still counts at that distance).
+   Thrown things: where the throw comes down, from the same physics the item flies with (bodyStep).
+   Melee, claws and clubs: the end of your reach, or the person a blow would lock on to (the creature's aim assist).
+   It turns ember orange when the action would hit someone. Hunters and the creature alike; first and third person;
+   mouse, pad and touch. Drawn as a DOM element over the canvas, positioned each frame from the camera. */
+const AIMD = {el: null, ring: null, x: -1, y: -1, s: 0};
+function aimDotEl() {
+  if (AIMD.el) return AIMD.el;
+  const d = document.createElement('div'), r = document.createElement('div');
+  d.id = 'aimdot'; r.id = 'aimring';
+  d.style.cssText = 'position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ece5d6;box-shadow:0 0 0 1.25px rgba(13,9,7,.78),0 0 3px rgba(13,9,7,.5);pointer-events:none;z-index:5;opacity:0;transition:opacity .15s,background-color .12s;will-change:transform';
+  r.style.cssText = 'position:fixed;left:0;top:0;border-radius:50%;border:1px solid rgba(236,229,214,.32);box-shadow:0 0 0 1px rgba(13,9,7,.25);pointer-events:none;z-index:5;opacity:0;transition:opacity .15s;will-change:transform';
+  document.body.append(r, d); AIMD.el = d; AIMD.ring = r; return d;
+}
+/* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot follows the
+   arc to where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
+function throwAimDown() { const m = G.me; IN.thw = !!(m && m.tool && (m.mon || !(m.tool.ammo > 0)) && alive(m)) }
+function throwAimUp() { if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
+const throwAiming = e => !!(IN.thw && IN.rmb && e.tool);
+/* the aim the next input will carry (same as readInput) */
+function aimNowDir(e) {
+  if (S.fp && !e.mon) return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
+  const D = CAMV.D || aimDir(e), O = CAMV.pos, tg = e.mon ? monAimAt(e, O, D) : madd(O, D, 20), eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : 1.45, 0]), v = sub(tg, eye);
+  const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
+  return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
+}
+/* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
+   the ground and props are stepped and refined to a few cm. Shots use it too (40-sim fire), so the dot and the bullet
+   stop at the same trunk */
+const groundAt = p => p[1] < terrainH(p[0], p[2]) || propHit(p, 0);
+function solidRay(o, d, maxT) {
+  const tr = rayTrunks(o, d, maxT); if (tr != null) maxT = tr;
+  /* steps: fine near props (a cell with none has none within 1.2 m of it), longer high above open ground */
+  const hl = max(.05, hypot(d[0], d[2]));
+  let prev = 0;
+  for (let t = .4; ; ) {
+    const p = madd(o, d, t), above = p[1] - terrainH(p[0], p[2]);
+    if (above < 0 || propHit(p, 0)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
+    if (t >= maxT) break;
+    prev = t;
+    t = min(maxT, t + (propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
+  }
+  return tr;
+}
+/* first solid thing along a ray: terrain, rocks/props, trunks, people. {p, t, who} */
+function aimRay(o, d, maxT, skip, wide = .35) {
+  let who = null, bt = maxT;
+  for (const e of G.ents) {
+    if (e === skip || !alive(e) || e.state == 'held') continue;
+    const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75;
+    const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
+    if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e }
+  }
+  const t = solidRay(o, d, bt);
+  if (t != null) return {p: madd(o, d, t), t, who: null};
+  return {p: madd(o, d, bt), t: bt, who};
+}
+/* where a thrown thing comes down: the flight bodyStep (40-sim) gives it, step for step: a rod of two weighted ends
+   (half length H along axis ax, spinning at w), drag .9985 and gravity 10.5 per 1/120 s, the same ground, trunks,
+   walls and people. A trunk it glances off turns it the way bodyStep does (the speed into the bark comes back at .4
+   and the speed along it at .7) and the arc flies on; a trunk or wall that stops it (it keeps less than .6 of its
+   speed across the ground) is where the dot goes. Nothing here makes a sound or touches the item. */
+function aimArc(p0, v0, rad, by, hitsMon, H = 0, ax = [1, 0, 0], w = 0) {
+  const h = 1 / 120, sd = norm(cross(ax, [.3, .2, .9]));
+  const a = madd(p0, ax, H), b = madd(p0, ax, -H), pa = madd(madd(a, v0, -h), sd, -w * H * h), pb = madd(madd(b, v0, -h), sd, w * H * h);
+  const E = [[a, pa], [b, pb]], ce = () => mix3(E[0][0], E[1][0], .5);
+  let hv0 = hypot(v0[0], v0[2]);
+  for (let i = 0; i < 720; i++) {
+    for (const [p, o] of E) { for (let k = 0; k < 3; k++) { const v = (p[k] - o[k]) * .9985; o[k] = p[k]; p[k] += v } p[1] -= 10.5 * h * h }
+    for (let k = 0; k < 3; k++) { const [A] = E[0], [B] = E[1], x = sub(B, A), d = len(x) || 1e-4, f = (d - 2 * H) / d * .5; for (let j = 0; j < 3; j++) { A[j] += x[j] * f; B[j] -= x[j] * f } }
+    let wall = 0;
+    for (const [p, o] of E) {
+      if (p[1] < surf(p[0], p[2], p[1] + .25) + rad) { const q = ce(); q[1] = max(q[1], surf(q[0], q[2], q[1] + .25) + rad * .5); return {p: q, who: null} }
+      /* trunks as they really are: the bounce bodyStep gives each end */
+      treesNear(p[0], p[2], t => { const k = trunkSlice(t, p, rad); if (!k) return; const X = p[0] - k.c[0], Z = p[2] - k.c[2], D = hypot(X, Z), R = k.r + rad; if (D < R && D > .01) { const v = sub(p, o), nx = X / D, nz = Z / D, vn = v[0] * nx + v[2] * nz; p[0] = k.c[0] + nx * R; p[2] = k.c[2] + nz * R; o[0] = p[0] - (v[0] - 1.4 * vn * nx) * .7; o[2] = p[2] - (v[2] - 1.4 * vn * nz) * .7; wall = 1 } });
+      /* walls, fences and buildings */
+      if (structAt(p[0], p[2])) { const c = [...p]; collide(c, rad); if (c[0] != p[0] || c[2] != p[2]) return {p: ce(), who: null} }
+    }
+    const q = ce(), vq = mul(sub(q, mix3(E[0][1], E[1][1], .5)), 1 / h), hv = hypot(vq[0], vq[2]);
+    if (wall && hv < hv0 * .6) return {p: q, who: null, trunk: 1};
+    hv0 = hv;
+    for (const e of G.ents) {
+      if (e.id == by || !alive(e) || (hitsMon ? !e.mon : e.mon)) continue;
+      const Ht = e.mon ? 3.2 : e.state == 'crawl' || e.state == 'down' ? .6 : 1.8, rd = (e.mon ? .9 : .42) + (rad > .25 ? .45 : 0);
+      if (q[1] > e.pos[1] - .1 && q[1] < e.pos[1] + Ht + .1 && hypot(q[0] - e.pos[0], q[2] - e.pos[2]) < rd) return {p: q, who: e};
+    }
+  }
+  return {p: ce(), who: null};
+}
+/* what your current action would hit: {p, ring (metres), who} */
+function aimPoint(e) {
+  const d = aimNowDir(e), t = e.tool, k = t ? t.k : null;
+  if (e.mon) {
+    const eye = add(e.pos, [0, 2.9, 0]);
+    if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
+      /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
+      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], k == 'fork' ? d : [sin(e.look + 1.4), .2, cos(e.look + 1.4)], k == 'fork' ? 0 : 8) }
+    /* claws or a club: the person it would lock on to, else the end of its reach */
+    const H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
+    if (H) { const W = H.rig && H.rig.w; return {p: W && W.che ? [...W.che] : add(H.pos, [0, 1.2, 0]), who: H} }
+    const r = aimRay(eye, d, t ? 3.4 : 3.8, e); return r;
+  }
+  const crawl = e.state == 'crawl';
+  if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
+    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : 1.45, 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
+    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
+  }
+  if (t && (useKind(e) == 'throw' || throwAiming(e))) {
+    const o = add(e.pos, [0, crawl ? .5 : 1.6, 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
+    /* a hunter's throw leaves the hand along the grip (40-sim launch, dropItem) */
+    const W = e.rig && e.rig.w, gr = W && W.haR && W[e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'grR' : 'grL'];
+    return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11);
+  }
+  /* swinging something, or bare hands: the end of your reach */
+  const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, o = add(e.pos, [0, crawl ? .4 : 1.4, 0]);
+  return aimRay(o, d, W.r, e);
+}
+/* Your own creature in third person stands between the camera and what it goes for: a hunter right in front of it
+   would be hidden behind its back, with the dot drawn on its fur. So where its body hides the person a blow is locked
+   on to, anyone else in reach of sight (heat sight too), or the dot itself, it turns see-through there: a dithered,
+   soft-edged hole that opens and closes in a moment (12-human drawMonster passes SEE to 13-charshader uSee).
+   SEE.h: {id, p (world point), r (metres round it), k (0..1 open)}; at most 3 at a time. */
+const SEE = {e: null, h: [], U: new Float32Array(12), Z: new Float32Array(12)};
+function seeThrough(dt, me, a) {
+  const on = me && me.mon && !S.fp && CAMV.pos && G.phase == 'play' && alive(me) && me.state != 'kill' && me.rig && me.rig.w && me.rig.w.che;
+  SEE.e = on ? me : null; if (!on) { SEE.h.length = 0; return }
+  const W = me.rig.w, cam = CAMV.pos, cand = [];
+  if (a && a.p && !a.who) cand.push({id: 'dot', p: a.p, r: .4});
+  for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45)
+    cand.push({id: h.id, p: add(h.pos, [0, h.state == 'crawl' || h.state == 'down' || h.prone ? .35 : .95, 0]), r: h === (a && a.who) ? 1.15 : 1});
+  const live = new Set();
+  for (const c of cand) {
+    const v = sub(c.p, cam), L = len(v); if (L < 1.5) continue;
+    const d = mul(v, 1 / L);
+    /* the ray to it passes through the creature's bulk (pelvis to chest to head, about a metre thick) on the way */
+    let q = 9, t = 0; for (const [A, B] of [[W.pel, W.che], [W.che, W.hea]]) { const r = raySeg(cam, d, A, B); if (r[0] < q) { q = r[0]; t = r[1] } }
+    if (!(t > .5 && t < L - .4 && q < 1.05 + c.r * t / L)) continue;
+    live.add(c.id); let o = SEE.h.find(x => x.id == c.id); if (!o) SEE.h.push(o = {id: c.id, k: 0}); o.p = c.p; o.r = c.r;
+  }
+  for (const o of SEE.h) o.k = damp(o.k, live.has(o.id) ? 1 : 0, live.has(o.id) ? 14 : 7, dt);
+  SEE.h = SEE.h.filter(o => o.k > .02 || live.has(o.id));
+  /* the locked target first, then the nearest */
+  SEE.h.sort((x, y) => (y.r - x.r) || (dist(x.p, cam) - dist(y.p, cam)));
+}
+/* the uniform for one creature being drawn: [dir to the hole centre, 1 - cos of its angular radius] x3, or zeros */
+function seeU(e) {
+  if (e !== SEE.e || !SEE.h.length || G.phase != 'play') return SEE.Z;
+  const U = SEE.U; U.fill(0);
+  SEE.h.slice(0, 3).forEach((o, i) => { const v = sub(o.p, CAMV.pos), L = len(v), ang = Math.atan(o.r * o.k / max(L, .5)); U.set([v[0] / L, v[1] / L, v[2] / L, 1 - cos(ang)], i * 4) });
+  return U;
+}
+function aimDot(dt) {
+  const el = aimDotEl(), me = G.me;
+  /* on a trunk the creature strikes nothing (it can only climb or leap off), so no dot there */
+  const on = me && G.phase == 'play' && !G.winner && alive(me) && !paused && me.state != 'held' && me.state != 'pinned' && me.state != 'kill' && me.state != 'tree' && CAMV.hx && $('how').hidden;
+  if (!on) { AIMD.a = null; seeThrough(dt, me, null); if (AIMD.s) { AIMD.s = 0; el.style.opacity = 0; AIMD.ring.style.opacity = 0 } return }
+  /* phones (low quality) work out the target every other frame; the smoothing below hides it */
+  const lo = typeof QUAL == 'object' && Q === QUAL.low, a = lo && (AIMD.n = (AIMD.n || 0) + 1) & 1 && AIMD.a ? AIMD.a : (AIMD.a = aimPoint(me));
+  seeThrough(dt, me, a);
+  const v = sub(a.p, CAMV.pos), z = dot(v, CAMV.D);
+  if (z < .2) { el.style.opacity = 0; AIMD.ring.style.opacity = 0; AIMD.s = 0; return }
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const x = (dot(v, CAMV.rt) / (z * CAMV.hx) * .5 + .5) * W, y = (.5 - dot(v, CAMV.up) / (z * CAMV.hy) * .5) * H;
+  /* a little smoothing so it glides instead of jittering; it snaps across big jumps */
+  const k = AIMD.s && hypot(x - AIMD.x, y - AIMD.y) < 60 ? 1 - exp(-28 * dt) : 1;
+  AIMD.x = lerp(AIMD.x, x, k); AIMD.y = lerp(AIMD.y, y, k); AIMD.s = 1;
+  el.style.transform = `translate(${AIMD.x.toFixed(1)}px,${AIMD.y.toFixed(1)}px)`; el.style.opacity = .92;
+  const hot = !!a.who && a.who.mon != me.mon; el.style.backgroundColor = hot ? '#e8692b' : '#ece5d6';
+  const rp = a.ring ? a.ring / (z * CAMV.hy) * .5 * H : 0;
+  if (rp > 5) { const R = AIMD.ring; R.style.width = R.style.height = (rp * 2).toFixed(1) + 'px'; R.style.marginLeft = R.style.marginTop = (-rp).toFixed(1) + 'px'; R.style.transform = el.style.transform; R.style.opacity = 1 }
+  else AIMD.ring.style.opacity = 0;
+}
 /* --- the match, pausing, how to play, coming back, past nights, boot ---
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
@@ -5610,8 +6200,8 @@ Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m
 /* --- how to play: always shows the controls as they are set right now --- */
 const bindTxt=(a,x)=>{const map={use:'use',aim:'aim',act:'act',jump:'jump',run:'run',crouch:'crouch',light:'light',bind:'bind',sight:'sight',roar:'roar',view:'view',drop:'drop'};if(DEV=='pad'){const i=padMap()[a=='sight'?'light':map[a]];return a=='move'?'Left stick':a=='look'?'Right stick':padName(i)}if(DEV=='touch')return null;return a=='move'?[S.keys.fwd,S.keys.left,S.keys.back,S.keys.right].map(keyName).join(' '):a=='look'?'Mouse':a=='use'?'Left mouse':a=='aim'?'Right mouse':keyName(S.keys[a])};
 function bindEl(a){const t=bindTxt(a);if(t!=null)return el('b',null,t);const q=el('b','bi');if(a=='move')q.textContent=S.swap?'Right thumb':'Left thumb';else if(a=='look')q.textContent=S.swap?'Left thumb':'Right thumb';else q.innerHTML=svg(a=='aim'?'throw':a=='bind'?'aid':a=='light'?'snuff':a=='use'?'hit':a=='act'?'grab':a=='sight'?'eye':a=='crouch'?'crouch':a);return q}
-const HOWP=[['move','Walk'],['look','Look around'],['run','Run. You get out of breath, so listen to yourself'],['jump','Jump'],['crouch','Tap: crouch, crawl, stand. Hold: lower until you let go'],['use','Use what is in your hands: swing, fire, throw. Hold it to put out a torch or click a flashlight'],['act','Take, sit, help someone, light a torch from another flame'],['bind','Tie off your own wound']];
-const HOWM=[['move','Walk. Walking is silent'],['look','Look around'],['run','Gallop'],['jump','Hold to load a leap. Keep holding in the air to catch a tree'],['act','Climb, pick up boulders and weapons'],['use','Grab. Where you aim decides what you get. With something in your fist, throw it'],['sight','Night sight, for as long as you like. They can see your eyes while it is on'],['roar','Roar']];
+const HOWP=[['move','Walk'],['look','Look around'],['run','Run. You get out of breath, so listen to yourself'],['jump','Jump'],['crouch','Tap: crouch, crawl, stand. Hold: lower until you let go'],['use','Use what is in your hands: swing, fire, throw. Hold it to put out a torch or click a flashlight'],['aim','Hold to aim: the dot shows where a shot hits or a throw lands. With nothing to fire, let go to throw'],['act','Take, sit, help someone, light a torch from another flame'],['bind','Tie off your own wound']];
+const HOWM=[['move','Walk. Walking is silent'],['look','Look around'],['run','Gallop'],['jump','Hold to load a leap. Keep holding in the air to catch a tree'],['act','Climb, pick up boulders and weapons'],['use','Grab. Where you aim decides what you get. With something in your fist, club with it'],['aim','Hold to aim a throw, the dot shows where it lands. Let go to throw'],['sight','Night sight, for as long as you like. They can see your eyes while it is on'],['roar','Roar']];
 function openHow(first){const mon=G.me&&G.me.mon;$('how').hidden=false;$('hwT').textContent=mon?'You are the monster':'You are being hunted';$('hwG').textContent=mon?'Kill everyone before dawn. The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.':'Stay alive until dawn, or find weapons and kill it. It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.';const k=$('hwK');k.textContent='';for(const[a,t]of mon?HOWM:HOWP){if(a=='bind'&&DEV=='touch')continue;k.append(bindEl(a),el('span',null,t))}$('hwS').hidden=!first;$('hwY').textContent=first?'Teach me as I go':'Close';openHow.f=first;if(first)paused=true;freePtr();/* nothing of the sunset stays on screen behind it */if(typeof skipBtn=='function')skipBtn(0);$('touch').hidden=true;$('pz').hidden=true;if(DEV!='touch')setTimeout(()=>{if(!$('how').hidden)$('hwY').focus({preventScroll:true})},30)}
 function closeHow(learn){$('how').hidden=true;if(!openHow.f){if(!$('pause').hidden&&DEV!='touch')$('bHowP').focus({preventScroll:true});return}openHow.f=0;paused=false;S.tut=1;saveAll();if(learn)coach.start();$('touch').hidden=!TOUCH;$('pz').hidden=!TOUCH;lockPtr()}
 $('hwY').onclick=()=>closeHow(1);$('hwS').onclick=()=>closeHow(0);
