@@ -65,4 +65,7 @@ Report the exact API and any render hooks.
   - SSR finds thin trunks (crossing test with interpolated hit) so ponds at night reflect the treeline.
   - shots-water settles the simulation before each shot; pond views stand on dry ground; test-water has real=1 (real
     rivers: drift, ford crossing, rapid drag, deep pool, creature in current).
-  - Not verified on screen as much as wanted: the shared machine kills headless browsers for memory most runs.
+  - Results: test-water real=only passes ra, rb (ford crossed at 58% of the land run, 0.6 m deep), rc, rd, rh; test-banks
+    shape checks pass on 12 seeds x 3 lands including "rivers never buried"; smoke ok.
+  - Not verified on screen as much as wanted: the shared machine kills headless browsers for memory most runs (the
+    renderer grows to 2-3.5 GB under SwiftShader during the opening, with or without the water passes).

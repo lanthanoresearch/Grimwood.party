@@ -142,11 +142,12 @@ if (REAL != '0') {
     else {
       /* the land run on the bank first (along the river) */
       const by = Math.atan2(-f.nz, f.nx);
-      await placeAt(f.x, f.z, by); await run(1.5, {mz: 1, run: 1}); const a0 = await me('G.me.pos'); await run(1.5, {mz: 1, run: 1}); const a1 = await me('G.me.pos');
+      const along = {mx: f.nz, mz: -f.nx, run: 1}, over = {mx: -f.nx, mz: -f.nz, run: 1};  /* (input moves are in world axes) */
+      await placeAt(f.x, f.z, by); await run(1.5, along); const a0 = await me('G.me.pos'); await run(1.5, along); const a1 = await me('G.me.pos');
       const land = Math.hypot(a1[0] - a0[0], a1[2] - a0[2]) / 1.5;
       await placeAt(f.x, f.z, f.yaw); await run(.3);
       const b0 = await me('G.me.pos'); let down = 0, t = 0, b1 = b0, maxd = 0;
-      for (; t < 15; t += .5) { await run(.5, {mz: 1, run: 1}); b1 = await me('G.me.pos'); if (await me('G.me.state') != 'ok') down = 1; maxd = Math.max(maxd, await me('(waterInfo(G.me.pos[0],G.me.pos[2])||{d:0}).d'));
+      for (; t < 15; t += .5) { await run(.5, over); b1 = await me('G.me.pos'); if (await me('G.me.state') != 'ok') down = 1; maxd = Math.max(maxd, await me('(waterInfo(G.me.pos[0],G.me.pos[2])||{d:0}).d'));
         if (((b1[0] - f.cx) * f.nx + (b1[2] - f.cz) * f.nz) < -(f.w - 2.5 - (f.w - 5) / 2) + -2) break }
       const across = -((b1[0] - b0[0]) * f.nx + (b1[2] - b0[2]) * f.nz), v = across / (t + .5);
       check('rb real ford: run straight across, no fall, > 50% of the land run', across > f.w - 3 && !down && v > .5 * land,
