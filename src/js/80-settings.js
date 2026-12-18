@@ -40,9 +40,9 @@ let setTab='game',capt=null;const el=(t,c,x)=>{const e=document.createElement(t)
 /* Settings rows. Every option is one row: its name on the left, its control on the right, the same height and the
    same hairline under it, so every tab reads as one tidy list (two columns of rows on a phone held sideways).
    What an option does (data-hint) shows in the line under the list when you touch, hover or focus it.
-   Choices are a segmented control on big screens and a stepper (< value >) on phones (stepify in 94-play-flow). */
+   Choices are a segmented control on big screens; more than two become a stepper (< value >) on phones (stepify in 94-play-flow). */
 function setRow(label,ctl,hint,cls){const r=el('div','sr'+(cls?' '+cls:''));r.append(el('span','srl',label),ctl);if(hint)r.dataset.hint=hint;return r}
-function segCtl(label,opts,val,on,hint){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};s.append(b)}stepify(s);return setRow(label,s,hint,'sg')}
+function segCtl(label,opts,val,on,hint){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};s.append(b)}if(opts.length>2)stepify(s);return setRow(label,s,hint,'sg')}
 function togCtl(label,val,on,hint){const b=el('button','tog sr');b.append(el('span','srl',label),el('i'));b.setAttribute('aria-pressed',!!val);if(hint)b.dataset.hint=hint;b.onclick=()=>{on(!val);drawSet()};return b}
 function sldCtl(label,lo,hi,st,val,on,fmt,hint){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value)};show(val);c.append(i,v);return setRow(label,c,hint,'sl')}
 function btnCtl(label,text,fn,hint,ic){const b=el('button','sm'+(ic?' ico':''));if(ic)b.innerHTML=ic;b.append(el('span',null,text));b.onclick=fn;return setRow(label,b,hint,'sb')}

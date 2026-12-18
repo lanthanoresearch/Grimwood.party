@@ -65,6 +65,8 @@
  @media (max-width:760px){.fn span{display:none}.sw{gap:4px}.sw button{width:28px;height:28px}}
  /* the narrowest phones: the number says it, the pips make room for the name */
  @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}}
+ /* the narrowest: colour swatches in even rows of four rather than six and two */
+ @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
  .spanel{width:min(220px,25vw);right:calc(10px + var(--sr));padding:10px 12px;max-height:calc(100% - 20px);border-radius:8px}
  .spanel h3{margin-bottom:6px;font-size:11px}#stats{gap:5px}.st{gap:2px}.stn{font-size:12.5px}.stv{font-size:14px}.sbar{height:4px}
@@ -152,6 +154,8 @@
  /* the Start button comes after the options on an upright phone: everything above it, in order */
  .lcols{display:flex;flex-direction:column;align-items:stretch;gap:12px}.lside{display:contents}
  #codeRow{order:1}.lside>.f{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}#bGo{order:6}
+ /* the main options as one flat list, as when held sideways */
+ #hostOnly>section{background:none;border:0;padding:0 2px}#hostOnly>section>h3{display:none}
 }
 
 /* the pause code panel (filled in by the join-anytime code) on the narrowest upright phones: the label on its own line */

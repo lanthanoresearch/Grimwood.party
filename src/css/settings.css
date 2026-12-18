@@ -80,7 +80,9 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 /* sideways phones: choices as steppers in the settings list too */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
  #pane .seg.step{border:0;background:none;border-radius:0;min-width:150px}
- #pane .seg.step>button[data-v][aria-pressed=true]{min-height:36px;font-size:var(--fs-s);padding:0 2px}
+ #pane .seg.step>button[data-v][aria-pressed=true]{min-height:36px;font-size:var(--fs-s);padding:0 6px}
+ /* two choices stay side by side */
+ #pane .seg:not(.step) button[data-v]{padding:0 10px;min-height:36px}
  #pane .seg.step .sa{width:34px;min-height:34px}
 }
 /* the narrowest sideways phones: the category rail as icons over their names */
