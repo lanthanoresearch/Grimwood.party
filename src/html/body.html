@@ -79,7 +79,8 @@
  <header class="lhead"><button class="back" id="bLeave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Leave</span></button><div class="ltit"><p class="eyebrow" id="lKind">Your game</p><h2 id="soloH">Your night</h2></div></header>
  <div class="lcols">
   <div class="lside">
-   <div class="codecard" id="codeRow"><div><p class="dim">Friends join with this code</p><div id="code"></div></div><button class="sm" id="bCopy">Copy</button></div>
+   <!-- a private game shows its code (Copy, Share); an open one only a link to share (msg 64) -->
+   <div class="codecard" id="codeRow"><div><p class="dim" id="codeL">Friends join with this code</p><div id="code"></div></div><div class="cbt"><button class="sm" id="bCopy">Copy</button><button class="sm ico" id="bShareG"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div></div>
    <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
    <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
@@ -106,6 +107,7 @@
    </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
+    <button class="tog" id="tLate">Let people join mid-game<i></i></button>
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
   </div>
@@ -176,15 +178,30 @@
 <!-- friends: requests, the people you know, adding by code, recent players (95-friends) -->
 <section id="fr" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="frH"><div class="card w frc">
  <header class="vh"><button class="back" id="bFrX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="frH">Friends</h2>
-  <div class="frme"><span>Your friend code</span><b id="frMy">------</b><button class="sm ico" id="bFrShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div></header>
- <div class="frcols">
+  <!-- three views: your friends, every player (search by name or code), and a profile (95b-profiles) -->
+  <nav class="frtabs" id="frTabs" role="tablist" aria-label="Friends and players">
+   <button role="tab" data-v="friends" id="frTF"><span>Friends</span><i class="badge" id="frBadgeT" hidden></i></button>
+   <button role="tab" data-v="find" id="frTD"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Find players</span></button>
+   <button role="tab" data-v="me" id="frTM"><i class="frav" id="frMeAv" aria-hidden="true"></i><span>Your profile</span></button>
+  </nav>
+ </header>
+ <div class="frcols" id="frV1" role="tabpanel" aria-labelledby="frTF">
   <div class="frl" id="frL"></div>
   <aside class="frside" id="frR">
+   <!-- your code, to give to people -->
+   <div class="frme"><span>Your friend code</span><b id="frMy">------</b><button class="sm ico" id="bFrShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div>
    <h3 class="frh">Add a friend</h3>
    <div class="fradd"><input type="text" id="frCode" maxlength="7" placeholder="Friend code" aria-label="Friend code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sm" id="bFrAdd">Add</button></div>
    <p class="frmsg" id="frMsg" role="status" aria-live="polite"></p>
   </aside>
  </div>
+ <div class="frdir" id="frV2" role="tabpanel" aria-labelledby="frTD" hidden>
+  <div class="frq"><label class="frs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input type="text" id="frQ" maxlength="40" placeholder="Search by name or friend code" aria-label="Search players by name or friend code" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="frqx" id="frQX" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+   <div class="seg frsort" id="frSort" role="group" aria-label="Order"><button data-v="on">Online first</button><button data-v="new">Newest</button></div></div>
+  <p class="frdn dim" id="frDN" role="status" aria-live="polite"></p>
+  <div class="frdl" id="frDL" role="list"></div>
+ </div>
+ <div class="frprof" id="frV3" role="tabpanel" hidden></div>
 </div></section>
 <!-- cards: a friend request, an invite, a friend starting to play -->
 <div id="nc" aria-live="polite"></div>
