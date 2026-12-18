@@ -2,7 +2,7 @@
 // Usage: node scripts/shots-people.mjs [outDir] [only=name,name*] [day] [w=600] [h=600]
 // Each case sets an appearance on the menu character (G.ents[1]) and shoots it from a few angles with
 // CAMV.force, driving frames by hand (the frame loop does not run under window.__T).
-// Cases (prefix names): scarf, scarf-f (female), hockey, hockey-f, poncho, ghillie, ghillie-1, ghillie-2,
+// Cases (prefix names): scarf, scarf-f (female), hockey, hockey-f, bandana, bandana-f, bandana-big, poncho, ghillie, ghillie-1, ghillie-2,
 // run-* (several frames of a run cycle with the scarf and mask), bodies (male/female/heavy/thin/tall/short).
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -51,6 +51,11 @@ const cases = [
   ['hockey', 'f:2,hair:1', 'head', .8, .26],
   ['hockey-f', 'f:2,sx:1,hair:4,hs:2,es:.6', 'head', .8, .26],
   ['hockey-hat', 'f:2,hat:1,hs:3,jw:1', 'head', .8, .26],
+  ['bandana', 'f:1,sc:0', 'head', .8, .26],
+  ['bandana-f', 'f:8,sc:2,sx:1,hair:4,hs:2', 'head', .8, .26],
+  ['bandana-big', 'f:1,sc:5,beard:2,hs:4,jw:1,bw:1', 'head', .8, .26],
+  ['glasses', 'f:5,hs:2', 'head', .75, .26],
+  ['shades-f', 'f:6,sx:1,hair:8,hs:3', 'head', .75, .26],
   ['poncho', 'ov:2', 0.95, 3.2, .38],
   ['poncho-f', 'ov:2,sx:1,hair:3', 0.95, 3.2, .38],
   ['ghillie', 'ov:1,oc:0', 0.95, 3.2, .38],

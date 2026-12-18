@@ -314,6 +314,119 @@ function buildHockey(B) {
   return wearUpload(m);
 }
 
+/* ---------- the bandana ---------- */
+/* A cotton square folded to a triangle, over the nose and mouth: it spans the face from the bridge of
+   the nose, hangs straight down from the jaw to a point below the chin (it never follows the throat),
+   and is tied behind the head in a knot with two short tails. Skinned to the head and jaw. */
+function buildBandana(B) {
+  const J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1];
+  const headish = i => BODY.headW[i] > .45 && BODY.st[i * BODY_ST + 8] == 0;
+  const c = [0, B.land[3]], eyeY = B.land[2], noseY = B.land[1], chin = HUMLAND.chinY + dh;
+  const A0 = 1.45, F = cylField(B, c, -A0, A0, 64, chin - .1, eyeY + .02, 56, headish, 2.2);
+  const ear = eyeY - .025;
+  /* where the cloth ends: top edge over the nose bridge, the lower edge a point under the chin */
+  const yTop = a => noseY + .012 - .02 * smooth(.2, 1.3, abs(a));
+  const yBot = a => lerp(chin - .085, chin + .015, smooth(0, 1.25, abs(a)) ** .8) + .008 * smooth(1.25, 1.45, abs(a));
+  /* the radius: over the face, spanned; below the jaw, hanging straight down from it */
+  const jawR = a => { let r = 0; for (let k = 0; k < 4; k++) r = max(r, F.r(a, chin + .005 + k * .008)); return r };
+  const rAt = (a, y) => {
+    const face = F.r(a, y) + .0045;
+    if (y > chin + .01) return face;
+    const hang = jawR(a) + .004 - (chin - y) * .25 * cos(a) ** 2;   // the point tucks back a little toward the throat
+    return max(lerp(face, hang, smooth(chin + .01, chin - .015, y)), F.r(a, y) + .004);
+  };
+  const NA = 44, NY = 26, rows = [];
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) {
+    const a = -A0 + i / NA * 2 * A0, t = j / NY, y = lerp(yTop(a), yBot(a), t);
+    const cr = .0012 * sin(a * 11 + y * 160) * smooth(chin + .02, chin - .04, y);   // a few soft creases where it hangs
+    const r = rAt(a, y) + cr, p = cylPt(c, a, y, r);
+    rows.push({p, n: norm([sin(a), 0, cos(a)]), ao: .75 + .25 * smooth(0, .2, t) * smooth(1, .8, t)});
+  }
+  const skin = p => wearSkin(B, p, headish, 5);
+  wearSlab(m, rows, NY + 1, NA + 1, .0022, 19, skin);
+  /* the tie: a band from each side round the back of the head to a knot, then two short tails */
+  const S = cylField(B, c, -PI, PI, 48, chin - .05, eyeY + .06, 40, headish, 1.5), head = skinOne(4);
+  const yK = (noseY + eyeY) * .5 - .012;
+  const G = [], n = 30;
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, a = A0 - .05 + t * (TAU - 2 * (A0 - .05)), y = lerp(yTop(A0) - .01, yK, sin(t * PI) ** .5);
+    for (let e = 0; e < 4; e++) {
+      const h = (e == 0 || e == 3 ? -1 : 1) * .011, out = e >= 2 ? .0042 : .0018;
+      G.push(m.v(cylPt(c, a, y + h, S.r(a, y + h) + out + .0015), 19, head, .65));
+    }
+  }
+  for (let k = 0; k < n; k++) for (let e = 0; e < 4; e++) { const e1 = (e + 1) % 4; m.quad(G[k * 4 + e], G[k * 4 + e1], G[(k + 1) * 4 + e1], G[(k + 1) * 4 + e]) }
+  /* the knot: a squashed ring of cloth at the back */
+  const kc = cylPt(c, PI, yK, S.r(PI, yK) + .009), K = [], NK = 12, NJ = 8;
+  for (let i = 0; i < NK; i++) for (let j = 0; j < NJ; j++) {
+    const u = i / NK * TAU, v = j / NJ * TAU, R = .009 + .004 * cos(v);
+    K.push(m.v([kc[0] + cos(u) * R * 1.2, kc[1] + sin(u) * R * .9, kc[2] - .004 * sin(v) - .002], 19, head, .6 + .4 * cos(v)));
+  }
+  for (let i = 0; i < NK; i++) for (let j = 0; j < NJ; j++) { const i1 = (i + 1) % NK, j1 = (j + 1) % NJ; m.quad(K[i * NJ + j], K[i * NJ + j1], K[i1 * NJ + j1], K[i1 * NJ + j]) }
+  for (const sx of [-1, 1]) {
+    const T = [], tr = 9, tc = 3;
+    for (let r = 0; r < tr; r++) for (let q = 0; q < tc; q++) {
+      const t = r / (tr - 1), w = (q / (tc - 1) - .5) * .016 * (1 - .4 * t);
+      const y = yK - .006 - t * .075, x = sx * (.006 + t * .018) + w, ang = PI + x / .09;
+      T.push({p: cylPt(c, ang, y, S.r(ang, y) + .006 + .004 * t), n: norm([sin(ang), 0, cos(ang)]), ao: .7});
+    }
+    wearSlab(m, T, tr, tc, .002, 19, () => head);
+  }
+  return wearUpload(m);
+}
+
+/* ---------- glasses and sunglasses ---------- */
+/* Two lenses standing just off the face in front of the eyes, wire-thin frames round them, a bridge over
+   the nose and temple arms running back along the sides of the head to the ears. Clear glasses have
+   frames only; sunglasses have dark glossy lenses. Rigid on the head bone. */
+function buildGlasses(B, dark) {
+  const m = wearMesh(), head = skinOne(4), headish = i => BODY.headW[i] > .5 && BODY.st[i * BODY_ST + 8] == 0;
+  const c = [0, B.land[3]], eyeY = B.land[2];
+  const F = cylField(B, c, -PI, PI, 96, eyeY - .05, eyeY + .05, 40, headish, 1.2);
+  const eA = s => atan2(B.eyes[s][0] - c[0], B.eyes[s][2] - c[1]);
+  const fr = .0019;    // frame wire radius
+  /* a tube through points */
+  const tube = (pts, r, mat) => {
+    const G = [], NS = 6;
+    for (let k = 0; k < pts.length; k++) {
+      const d = norm(sub(pts[min(pts.length - 1, k + 1)], pts[max(0, k - 1)])), u = norm(cross(d, [0, 1, 0])), v = cross(u, d);
+      for (let j = 0; j < NS; j++) { const a = j / NS * TAU; G.push(m.v(add(pts[k], add(mul(u, cos(a) * r), mul(v, sin(a) * r))), mat, head, .8)) }
+    }
+    for (let k = 0; k < pts.length - 1; k++) for (let j = 0; j < NS; j++) { const j1 = (j + 1) % NS; m.quad(G[k * NS + j], G[k * NS + j1], G[(k + 1) * NS + j1], G[(k + 1) * NS + j]) }
+  };
+  const lensR = [];
+  for (const s of ['L', 'R']) {
+    const a0 = eA(s), sg = s == 'L' ? 1 : -1;
+    /* the lens: a rounded rectangle in (angle, height), on a radius just clear of brow and cheek */
+    let rr = 0; for (let da = -.3; da <= .3; da += .05) for (let dy = -.018; dy <= .02; dy += .006) rr = max(rr, F.r(a0 + da, eyeY + dy));
+    rr += .006; lensR.push(rr);
+    const hw = .027 / rr, hh = .0175, outline = [];
+    for (let k = 0; k <= 40; k++) {
+      const t = k / 40 * TAU, cx = cos(t), cy = sin(t), e = 4;
+      const sx = Math.sign(cx) * abs(cx) ** (2 / e), sy = Math.sign(cy) * abs(cy) ** (2 / e);
+      const a = a0 + sx * hw * (1 + .08 * max(0, -cy) * sg * Math.sign(sx)), y = eyeY + .002 + sy * hh * (sy < 0 ? .92 : 1);
+      outline.push([a, y]);
+    }
+    if (dark) {
+      const ctr = m.v(cylPt(c, a0, eyeY + .002, rr), 12, head, 1), ids = outline.map(([a, y]) => m.v(cylPt(c, a, y, rr - .0008 * (1 - cos(a - a0))), 12, head, 1));
+      for (let k = 0; k < 40; k++) m.I.push(ctr, ids[k], ids[k + 1]);
+    }
+    tube(outline.map(([a, y]) => cylPt(c, a, y, rr + .0005)), fr, 11);
+    /* the temple arm: from the outer edge of the lens back along the head to over the ear, then down behind it */
+    const aOut = a0 + sg * hw * 1.02, arm = [];
+    for (let k = 0; k <= 14; k++) {
+      const t = k / 14, a = lerp(aOut, sg * 1.95, t), y = eyeY + .006 - .004 * t - (t > .85 ? (t - .85) * .12 : 0);
+      arm.push(cylPt(c, a, y, max(F.r(a, y) + .0045, lerp(rr, 0, smooth(0, .25, t)))));
+    }
+    tube(arm, fr * .9, 11);
+  }
+  /* the bridge over the nose */
+  const aL = eA('L') - .027 / lensR[0], aR = eA('R') + .027 / lensR[1], br = [];
+  for (let k = 0; k <= 8; k++) { const t = k / 8, a = lerp(aL, aR, t), y = eyeY + .006 + .004 * sin(t * PI); br.push(cylPt(c, a, y, max(F.r(a, y) + .005, lerp(lensR[0], lensR[1], t)))) }
+  tube(br, fr, 11);
+  return wearUpload(m);
+}
+
 /* ---------- the thermal poncho ---------- */
 /* A square of insulated ripstop with a space-blanket lining, over the head: it falls from the shoulders
    over the arms to mid-thigh, longer front and back, in loose vertical folds. */
@@ -466,11 +579,13 @@ function ghillieMesh(strands) {
 }
 
 /* ---------- which items a person wears, built and cached per body ---------- */
-const hockeyOn = A => (A.f | 0) == 2;
+const hockeyOn = A => (A.f | 0) == 2, bandanaOn = A => (A.f | 0) == 1 || (A.f | 0) == 8;
 function wearList(A) {
   const L = [];
   if (scarfOn(A) && !ponchoOn(A) && !ghillieOn(A)) L.push('scarf');
   if (hockeyOn(A)) L.push('hockey');
+  if (bandanaOn(A)) L.push('bandana');
+  const fc = A.f | 0; if (fc == 5) L.push('glasses'); else if (fc == 6 || fc == 8) L.push('shades');
   if (ponchoOn(A)) L.push('poncho');
   if (ghillieOn(A)) L.push('ghillie');
   return L;
@@ -481,7 +596,7 @@ function wearOf(B, A, item, force) {
   if (w) { WEAR.cache.delete(k); WEAR.cache.set(k, w); return w }
   if (!force && WEAR.queue >= 1) return null;   // one new item per frame; the rest wait a frame
   WEAR.queue++;
-  w = item == 'scarf' ? buildScarf(B) : item == 'hockey' ? buildHockey(B) : item == 'poncho' ? buildPoncho(B) : buildGhillie(B, A);
+  w = item == 'scarf' ? buildScarf(B) : item == 'hockey' ? buildHockey(B) : item == 'bandana' ? buildBandana(B) : item == 'glasses' ? buildGlasses(B, 0) : item == 'shades' ? buildGlasses(B, 1) : item == 'poncho' ? buildPoncho(B) : buildGhillie(B, A);
   WEAR.cache.set(k, w);
   if (WEAR.cache.size > 48) { const [k0, o] = WEAR.cache.entries().next().value; WEAR.cache.delete(k0); o.free() }
   return w;

@@ -214,7 +214,6 @@ void main(){
    else if(fT+ns*.5>0.)surf=1;
    else if(fP+ns*.5>0.)surf=2;
    else if(fc==4&&p.y>uLand.x&&fE+ns<0.)surf=7;
-   else if((fc==1||fc==8)&&fC+ns>0.)surf=6;
    vec3 q=vec3(abs(p.x),p.y,p.z);
    if(surf==0){/* skin: pores, colour under the surface, age */skin=true;A=uPal[0]*.8;
     vec2 fs=fab(8.,.022,p,nr,dn,1.+1.2*face);A*=.9+.2*fs.y;
@@ -336,6 +335,10 @@ void main(){
   else if(M==15){A*=.7+.5*f;R=.35;sp=.16;A=mix(A,vec3(.09,.06,.035),smoothstep(.55,.7,fb(p*24.))*.6);}
   else if(M==12){A=vec3(.012,.013,.015);R=.06;sp=.9;vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(Ng,V),0.),5.);em+=mix(uAmD,uAmU*2.,.6)*fr*.6;}
   else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}
+  else if(M==19){/* bandana: cotton twill, faded, with the classic print of small light motifs and a border */
+   A=uPal[7]*1.15;vec2 fs=fab(0.,.014,p,nr,dn,1.);A*=.72+.4*fs.y;vec2 g=vec2(p.x*90.,p.y*90.+p.z*30.);vec2 f_=fract(g)-.5;
+   float mot=smoothstep(.16,.1,length(f_*vec2(1.,1.6)+vec2(.08*sin(floor(g.x)*2.1),0.)))*.6+smoothstep(.06,.0,abs(length(f_)-.32))*.3;
+   A=mix(A,vec3(.42,.4,.36),mot*.55);A=mix(A,A*vec3(.85,.86,.9),smoothstep(.5,.8,fb(p*20.))*.4);R=.9;sp=.03;tr=.15;}
   else if(M==17){/* thermal poncho: olive ripstop nylon, a soft sheen, creased where it was folded */A=vec3(.042,.05,.03);vec2 fs=fab(9.,.03,p,nr,dn,1.2);A*=.75+.4*fs.y;
    float cr=abs(fract(p.y*3.1+.3)-.5);dn+=vec3(0.,smoothstep(.04,.0,cr)*.8,0.);A*=1.-.12*smoothstep(.03,.0,cr);R=.5;sp=.08;
    A=mix(A,vec3(.05,.038,.026),smoothstep(.62,.12,p.y)*.4*smoothstep(.4,.6,fb(p*7.)));}

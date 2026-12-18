@@ -238,7 +238,7 @@ function buildBody(A) {
     infl[i] = t;
   }
   /* face coverings are cloth over the face: thickness, and a drape under the chin */
-  const fcov = fc == 1 || fc == 8, bal = fc == 4;
+  const fcov = false, bal = fc == 4;   // the bandana is its own fitted cloth now (16w-wear.js)
   if (fcov || bal) {
     for (let i = 0; i < nv; i++) {
       const s = i * BODY_ST; if (st[s + 8] != 0) continue;
