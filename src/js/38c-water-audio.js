@@ -106,8 +106,10 @@ function* wauBuild() {
 function wauToBuf(c, x) { const b = c.createBuffer(1, x.length, WSR); b.getChannelData(0).set(x); return b }
 
 /* ---- playback ---- */
-function wauPanner(c, ref, roll) {
-  const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = roll; p.maxDistance = 400;
+/* HRTF only for one-shots close by: the loops stand for a whole stretch of river (a broad source, no point to place
+   precisely), and every HRTF panner costs a convolver (memory and audio-thread time, phones above all) */
+function wauPanner(c, ref, roll, hrtf) {
+  const p = c.createPanner(); p.panningModel = hrtf ? 'HRTF' : 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = roll; p.maxDistance = 400;
   return p;
 }
 function wauSetPos(p, x, y, z, c) {
@@ -116,7 +118,11 @@ function wauSetPos(p, x, y, z, c) {
 }
 function wauInit(c) {
   for (const k in WAU.buf) WAU.buf[k] = Array.isArray(WAU.buf[k]) ? WAU.buf[k].map(x => wauToBuf(c, x)) : wauToBuf(c, WAU.buf[k]);
-  WAU.bus = c.createGain(); WAU.bus.gain.value = 1; WAU.bus.connect(AU.m);
+  /* the water's bus goes through the master volume (S.vol, 60-audio); a low-pass muffles it while the listener's head
+     is under water */
+  WAU.bus = c.createGain(); WAU.bus.gain.value = 1;
+  WAU.lp = c.createBiquadFilter(); WAU.lp.type = 'lowpass'; WAU.lp.frequency.value = 20000; WAU.lp.Q.value = .5;
+  WAU.bus.connect(WAU.lp); WAU.lp.connect(AU.m);
   /* loop voices: two for rushing water, two for running water, one for lapping */
   for (const kind of ['rapids', 'rapids', 'flow', 'flow', 'lap']) {
     const s = c.createBufferSource(); s.buffer = WAU.buf[kind]; s.loop = true; s.loopStart = 0;
@@ -129,11 +135,11 @@ function wauInit(c) {
   }
   WAU.ready = 1;
 }
-function wauOne(c, name, x, y, z, vol, ref = 2) {
+function wauOne(c, name, x, y, z, vol, ref = 2, d = 0) {
   const L = WAU.buf[name]; if (!L || vol < .01) return;
   const s = c.createBufferSource(); s.buffer = L[floor(random() * L.length)]; s.playbackRate.value = .88 + random() * .26;
   const g = c.createGain(); g.gain.value = vol;
-  const p = wauPanner(c, ref, 1.2); wauSetPos(p, x, y, z, c);
+  const p = wauPanner(c, ref, 1.2, d < 20); wauSetPos(p, x, y, z, c);
   s.connect(g); g.connect(p); p.connect(WAU.bus); s.start();
 }
 function waterAudioTick(ear) {
@@ -141,11 +147,16 @@ function waterAudioTick(ear) {
   if (!c || c.state != 'running' || !AU.m || typeof waterFlowSources != 'function') { WATER_EV.length = min(WATER_EV.length, 32); return }
   if (!WAU.ready) {
     try { WAU.gen = WAU.gen || wauBuild(); if (WAU.gen.next().done) wauInit(c) } catch (e) { WAU.ready = -1 }
-    WATER_EV.length = 0; return;
+    /* (events wait while the sounds are being made: the newest few are played once they are ready) */
+    if (WATER_EV.length > 24) WATER_EV.splice(0, WATER_EV.length - 24);
+    return;
   }
   if (WAU.ready < 0) return;
-  const amb = (typeof S != 'undefined' && S.volAmb != null ? S.volAmb : 1), sfxv = (typeof S != 'undefined' && S.volSfx != null ? S.volSfx : 1);
-  const now = c.currentTime;
+  /* (the master volume applies through the bus: there are no separate ambience and effects volumes) */
+  const amb = 1, sfxv = 1, now = c.currentTime;
+  /* head under water: everything heard through the water is muffled and dull */
+  const un = max(typeof waterCamUnder == 'function' && waterCamUnder() > .05 ? 1 : 0, typeof G != 'undefined' && G.me ? G.me.under || 0 : 0);
+  if (WAU.lp && abs((WAU.un ?? 0) - un) > .01) { WAU.un = un; WAU.lp.frequency.setTargetAtTime(un > .5 ? 380 : 20000, now, .08); WAU.bus.gain.setTargetAtTime(un > .5 ? .7 : 1, now, .08) }
   /* the loops follow the nearest audible water of their kind (refreshed a few times a second) */
   if (now - WAU.t > .25) {
     WAU.t = now;
@@ -163,11 +174,11 @@ function waterAudioTick(ear) {
   for (const e of WATER_EV.splice(0, WATER_EV.length)) {
     const d = hypot(e.x - ear[0], e.z - ear[2]); if (d > 90) continue;
     const s = clamp(e.s ?? .5, 0, 3);
-    if (e.t == 'splash') wauOne(c, 'splash', e.x, e.y, e.z, min(1.4, .25 + s * .5) * sfxv, 2 + s * 2);
-    else if (e.t == 'wade') wauOne(c, 'wade', e.x, e.y, e.z, (.15 + s * .5) * sfxv, 1.5);
-    else if (e.t == 'swim') wauOne(c, 'swim', e.x, e.y, e.z, (.2 + s * .4) * sfxv, 1.5);
-    else if (e.t == 'plunge') wauOne(c, 'plunge', e.x, e.y, e.z, (.6 + s * .6) * sfxv, 4);
-    else if (e.t == 'bubbles') wauOne(c, 'bubbles', e.x, e.y, e.z, (.2 + s * .4) * sfxv, 1.2);
+    if (e.t == 'splash') wauOne(c, 'splash', e.x, e.y, e.z, min(1.4, .25 + s * .5) * sfxv, 2 + s * 2, d);
+    else if (e.t == 'wade') wauOne(c, 'wade', e.x, e.y, e.z, (.15 + s * .5) * sfxv, 1.5, d);
+    else if (e.t == 'swim') wauOne(c, 'swim', e.x, e.y, e.z, (.2 + s * .4) * sfxv, 1.5, d);
+    else if (e.t == 'plunge') wauOne(c, 'plunge', e.x, e.y, e.z, (.6 + s * .6) * sfxv, 4, d);
+    else if (e.t == 'bubbles') wauOne(c, 'bubbles', e.x, e.y, e.z, (.2 + s * .4) * sfxv, 1.2, d);
     else if (e.t == 'gasp' && typeof sfx == 'function') sfx('gasp', [e.x, e.y, e.z], clamp(.5 + s * .5, .3, 1));
   }
 }

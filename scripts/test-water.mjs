@@ -21,7 +21,8 @@ async function bootLogic() {
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
-  await E(`Q=QUAL.low;SET.role='h';hostGame(1)`); await E(`$('bGo').click()`);
+  /* (no sound: headless, the audio graph grows the page by gigabytes and gets it killed for memory) */
+  await E(`audioInit=()=>{};Q=QUAL.low;SET.role='h';hostGame(1)`); await E(`$('bGo').click()`);
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;logic(.05)`);
   return {E, close: async () => { await b.close(); if (errs.length) process.exitCode = 1 }};
 }

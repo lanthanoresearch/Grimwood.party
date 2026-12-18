@@ -1,6 +1,7 @@
 // Water close-ups: boots the game headlessly, starts a solo night, poses the camera over the rivers, ponds and creeks
 // and saves screenshots, then measures the water pass.
-// Usage: node scripts/shots-water.mjs [outDir] [only=name,name]   env: W, H (viewport), Q=low|med|high, SEED, DET, SETTLE
+// Usage: node scripts/shots-water.mjs [outDir] [only=name,name]   env: W, H (viewport), Q=low|med|high, SEED, DET, SETTLE,
+//   VIEWR (view distance), VIEWS=views.mjs (another view list), RESUME=1
 // Frames are driven by hand (window.__T stops the frame loop); T0 advances 1/60 s per frame so the ripples move.
 // Every view first lets the water settle (env SETTLE, default 240 steps = 4 s of the environment and the ripple/foam
 // simulation, without drawing the scene) and then draws its frames, so the shots show the water as a player sees it
@@ -11,9 +12,11 @@ import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-water'); mkdirSync(out, {recursive: true});
-const only = process.argv[3] ? process.argv[3].split(',') : null;
+const only = process.argv[3] ? process.argv[3].replace(/^only=/, '').split(',') : null;
 const errs = [];
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
+/* (the JS heap is capped so the collector runs before the page grows to gigabytes: on a shared machine the browser is
+   otherwise killed for memory; JSHEAP=mb to change it) */
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', `--js-flags=--max-old-space-size=${+(process.env.JSHEAP || 1200)}`]});
 const p = await b.newPage({viewport: {width: +(process.env.W || 640), height: +(process.env.H || 360)}});
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => (m.type() == 'error' || process.env.LOG) && errs.push('console: ' + m.text()));
@@ -23,6 +26,8 @@ await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 120000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
+/* no sound (AUDIO=1 to keep it): headless, the audio graph grows the page by gigabytes and gets it killed for memory */
+if (!process.env.AUDIO) await E(`audioInit=()=>{};0`);
 if (process.env.Q) await E(`Q=QUAL['${process.env.Q}']`);
 /* VIEWR=m: a shorter view distance for the close-ups (fewer terrain chunks to build after each jump: lighter and faster) */
 if (process.env.VIEWR) await E(`Q.R=${+process.env.VIEWR};0`);
@@ -50,18 +55,19 @@ window.__evict=()=>{for(const[k,c]of chunks){if(c.gl){gl.deleteVertexArray(c.gl.
 window.__nofire=()=>{PLIGHTS=PLIGHTS.filter(p=>p.id!=9999)};
 /* the water settling where the camera is: the environment, the ripple and foam simulation and the spray, without drawing */
 window.__settle=(n,f)=>{for(let i=0;i<n;i++){T0+=1/60;if(f)f(i);if(wenvUpdate(window.__cam))wsimStep(window.__cam,T0);sprayStep(1/60)}};
-/* a hunter running across a river at the camera's feet: the real body simulation drives the legs, wake and splashes */
+/* a hunter running across a river at the camera's feet: the real body simulation drives the legs, wake and splashes
+   (the input's move is in world axes: straight across the river, toward the far bank) */
 window.__runner=(ri,i)=>{const R=RIVERS[ri],nx=-R.TZ[i],nz=R.TX[i],e=G.me,x=R.X[i]+nx*(R.WL[i]+2),z=R.Z[i]+nz*(R.WL[i]+2);
  G.ents.forEach(o=>{if(o!==e){o.pos=[o.pos[0]+300,0,o.pos[2]+300];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.ai=null}});
  e.pos=[x,surf(x,z,99),z];e.vel=[0,0,0];e.state='ok';e.ground=true;const y=Math.atan2(-nx,-nz);e.yaw=e.look=y;IN.yaw=y;IN.pitch=-.2;
- readInput=()=>({...IDLE,mx:0,mz:1,run:1,stance:0,yaw:IN.yaw,pitch:IN.pitch});if(typeof closeHow=='function'&&!$('how').hidden)closeHow(0);paused=false};
+ readInput=()=>({...IDLE,mx:-nx,mz:-nz,run:1,stance:0,yaw:IN.yaw,pitch:IN.pitch});if(typeof closeHow=='function'&&!$('how').hidden)closeHow(0);paused=false};
 window.__follow=(back,up,side)=>{const e=G.me,c=Math.sin(e.yaw),s_=Math.cos(e.yaw);window.__cam=[e.pos[0]-c*back+s_*side,e.pos[1]+up,e.pos[2]-s_*back-c*side];window.__dir=norm(sub([e.pos[0],e.pos[1]+.6,e.pos[2]],window.__cam))};
 /* a pond seen from its bank: the camera stands on the ground, never inside the bank */
 window.__pondView=(P,a,r,h)=>{const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;return {c:[x,Math.max(P.L+h,terrainH(x,z)+1.65),z],a:[P.x,P.L,P.z]}};`);
 console.log('rapids', await E(`JSON.stringify(__rv('rapid|chute'))`), 'bend', await E(`JSON.stringify(__bend())`));
 
 const night = .5, dusk = .03, SETTLE = +(process.env.SETTLE || 240);
-const views = [
+const views0 = [
   /* the pond, a stone dropped in at the near edge, then someone wading across: five frames */
   {n: 'pond-seq0', t: night, set: `const P=__pond(),a=.7;__set(__pondView(P,a,P.R*1.15+2.5,1.8));window.__P=P;__settle(${SETTLE});
      waterSplash(P.x+Math.cos(a)*(P.R*.55),P.L,P.z+Math.sin(a)*(P.R*.55),.8,0,0);window.__wk=0`, frames: 6, settle: 0},
@@ -99,6 +105,11 @@ const views = [
   {n: 'dusk-rapid', t: dusk, set: `const [r,i]=__rv('rapid|chute',1);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+4,14,3,12,0))`, frames: 5},
   {n: 'dusk-pool', t: dusk, set: `const [r,i]=__rv('pool',2);const R=RIVERS[r];__set(__vw(r,i,R.WL[i]+2,-6,1.7,14,0))`, frames: 5},
 ];
+/* VIEWS=file.mjs: a view list of its own (export default (night, dusk, SETTLE) => [...views]) instead of the one above;
+   RESUME=1: a group of views (the name up to the first '-') already saved in outDir is skipped (after a browser crash) */
+const {existsSync} = await import('node:fs');
+let views = process.env.VIEWS ? (await import(resolve(process.env.VIEWS))).default(night, dusk, SETTLE) : views0;
+if (process.env.RESUME) { const grp = n => n.split('-')[0]; views = views.filter(v => !views.filter(w => grp(w.n) == grp(v.n)).every(w => existsSync(`${out}/${w.n}.png`))) }
 for (const v of views) {
   if (only && !only.some(o => v.n.startsWith(o))) continue;
   const t0 = Date.now();
@@ -110,7 +121,8 @@ for (const v of views) {
   const url = await E(`(__fr(${v.frames || 3}${v.each ? ',i=>{' + v.each + '}' : ''}),gl.canvas.toDataURL('image/png'))`);
   writeFileSync(`${out}/${v.n}.png`, Buffer.from(url.split(',')[1], 'base64'));
   console.log('shot', v.n, Date.now() - t0, 'ms', await E(`JSON.stringify({tri:ST.tri,dc:ST.dc,near:WW.near.length/2,under:waterCamUnder().toFixed(2),cam:window.__cam.map(v=>+v.toFixed(1)),
-    ...(process.env.DBGW ? {me: G.me.pos.map(v => +v.toFixed(2)), st: G.me.state, wsw: G.me.wsw, spray: SPRAY.length, ev: WATER_EV.length, wdq: WDQ.length, parts: FX && FX.parts ? FX.parts.length : -1, heap: performance.memory ? performance.memory.usedJSHeapSize / 1e6 | 0 : -1, chunks: chunks.size} : {})})`));
+    me:G.me.pos.map(v=>+v.toFixed(1)),st:G.me.state,wi:(w=>w?[+w.d.toFixed(2),+w.spd.toFixed(2)]:0)(waterInfo(G.me.pos[0],G.me.pos[2])),
+    ...(${!!process.env.DBGW} ? {wsw: G.me.wsw, spray: SPRAY.length, ev: WATER_EV.length, wdq: WDQ.length, parts: FX && FX.parts ? FX.parts.length : -1, heap: performance.memory ? performance.memory.usedJSHeapSize / 1e6 | 0 : -1, chunks: chunks.size} : {})})`));
 }
 /* perf probe: the water pass alone, GPU synchronised (SwiftShader: relative numbers only) */
 if (!only || only.includes('perf')) {
