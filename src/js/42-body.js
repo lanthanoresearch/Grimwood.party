@@ -116,6 +116,8 @@ function landShock(e, v) {
   if (e.mon) {
     /* heavy and sure-footed: a hard landing just makes it check its stride */
     if (v > 9 && v <= 19.5) { e.stag = max(e.stag || 0, min(.6, (v - 9) / 16)); const k = 1 - min(.45, (v - 9) * .04); e.vel[0] *= k; e.vel[2] *= k }
+    /* walking off a bank it did not mean to: a lurch as the weight comes down on the front legs */
+    else if (edge && v > 3.5 && v <= 9) e.stag = max(e.stag || 0, min(.4, (v - 3) / 15));
     return;
   }
   /* a jump is landed on purpose: only the height dropped below where you took off counts against you */
