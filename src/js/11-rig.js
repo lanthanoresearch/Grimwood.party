@@ -18,11 +18,11 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const crawl=e.state=='crawl'||!!e.prone,dn=e.state=='down'||e.state=='dead'||crawl||e.state=='pinned';this.down=e.state=='dead'?min(1,this.down+dt*1.7):damp(this.down,dn?1:0,dn?5:2.6,dt);const dw=smooth(0,1,this.down);
   this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&!(e.anim&&(e.anim.n=='claw'||e.anim.n=='throw'||e.anim.n=='bash'))&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
   if(this.hy==null||tele)this.hy=y;this.hy=air||tree?damp(this.hy,y,30,dt):damp(this.hy,y,11,dt);
-  const held=e.state=='held';this.held=damp(this.held,held?1:0,10,dt);
+  const held=e.state=='held';this.held=damp(this.held,held?1:0,10,dt);/* wading and swimming (48-water-look) */const WA=dn||held||e.state=='kill'?null:this.water(e,dt);
   /* gait */
   const f=(M?.72*pow(max(sp,.5)/1.8,.5):1.07*pow(max(sp,.5)/1.4,.36)),duty=M?lerp(.6,.36,smooth(3,7,sp)):lerp(.63,.35,smooth(2.2,4.6,sp)),mv=v>.2&&!air&&!tree&&dw<.3&&!held;if(mv)this.ph=frac(this.ph+dt*f);const ph=this.ph;
   const side=(M?.25:.095)*(1-.45*smooth(1,5,sp));const gy=(a,b)=>G(a,b,y+.5);
-  const lift=(M?.22:.075)+(M?.28:.2)*smooth(2,6,sp);let minHip=9;
+  const lift=(M?.22:.075)+(M?.28:.2)*smooth(2,6,sp)+(WA?WA.lift:0);let minHip=9;
   for(let i=0;i<2;i++){const F=this.ft[i],sg=i?-1:1,ph2=frac(ph+i*(M?lerp(.5,.14,qr):.5));const home=[x+lf[0]*side*sg+fw[0]*(M?.02:.03),0,z+lf[2]*side*sg+fw[2]*(M?.02:.03)];
    if(tele||air||tree||held||dw>.3){F.s=-1;F.p=[home[0],max(gy(home[0],home[2]),air||held?y-.05:-1e9),home[2]];F.pit=damp(F.pit,air?.7:0,8,dt);F.yaw=yaw;continue}
    if(mv){const sw=ph2>=duty,s=(ph2-duty)/(1-duty);if(sw){if(F.s<0){F.f=[...F.p];F.s=0;F.y0=F.yaw}F.s=max(F.s,s);const rem=(1-s)*(1-duty)/f+duty*.5/f;const tx=home[0]+e.vel[0]*rem,tz=home[2]+e.vel[2]*rem,q=smooth(0,1,s)*.6+.4*s;const X=lerp(F.f[0],tx,q),Z=lerp(F.f[2],tz,q),g=gy(X,Z);const a=sin(PI*pow(s,.8));F.p=[X,max(lerp(F.f[1],gy(tx,tz),q),g)+a*lift,Z];F.yaw=dampA(F.yaw,yaw,16,dt);
@@ -74,11 +74,12 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   let cgH=null,cgF=null;if(CF){const rs=!this.wasTree;cgH=this.climbGrips('h',CF.ap,.5,1.32,.14,dt,rs);cgF=this.climbGrips('f',CF.ap,-.98,-.34,.15,dt,rs)}this.wasTree=tree;
   if(held){pel=[x,y+J.pel[1],z];cp=-.25+.15*sin(c*17);pr=sin(c*14)*.16}
   if(dw>0){const g=gy(x,z),H=M?.2:.135;const by=e.deadDir??1;const ly=g+H;pel[1]=held?pel[1]:lerp(pel[1],ly,pow(dw,e.state=='dead'?1.6:1));const hg=gy(x+fw[0]*by*(M?.9:.55),z+fw[2]*by*(M?.9:.55));const sl=atan2(hg-g,M?.9:.55);cp=lerp(cp,by*PI/2-sl*by-(crawl?.22:0),dw);pr=pr*(1-dw)+(crawl?.16*sin(cw):0)}
+  if(WA)({pel,cp,pr}=WA.body(this,e,pel,cp,pr,fw,lf,walk,dt));
   pel=add(pel,[0,br*(1-dw),0]);
   /* keep legs reachable: settle pelvis over planted feet on slopes */
   if(!air&&!tree&&dw<.5&&!held&&sit<.3&&sk<.2){let lim=1e9;for(let i=0;i<2;i++){const F=this.ft[i];if(F.s>=0&&mv)continue;const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*.985;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */this.drop=damp(this.drop||0,q,q>(this.drop||0)?9:(M?3:.9),dt)}pel[1]-=this.drop}else this.drop=0;
-  const Rp=rotYXZ(hipY,cp*(M?.55:.4)+(dw>0?cp*(M?.45:.6)*dw:0),pr),Rc=rotYXZ(cy-sin(w2+.9)*.16*walk*(1-qd)+(a.tw||0),cp+br*2,-pr*.6),Rs=rotYXZ((hipY+cy)/2,cp*lerp(.75,1,dw),pr*.3);
-  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);let hy=ly+sin(c*.9+(e.seed||0))*.05;if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(kn>.02)hp=lerp(hp,.45,kn);hp+=hu*.22;
+  const sw_=WA?WA.sw:0,Rp=rotYXZ(hipY,cp*(M?.55:.4)+(dw>0?cp*(M?.45:.6)*dw:0)+cp*(M?.45:.6)*sw_,pr),Rc=rotYXZ(cy-sin(w2+.9)*.16*walk*(1-qd)+(a.tw||0),cp+br*2,-pr*.6),Rs=rotYXZ((hipY+cy)/2,cp*lerp(.75,1,max(dw,sw_)),pr*.3);
+  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);let hy=ly+sin(c*.9+(e.seed||0))*.05;if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(kn>.02)hp=lerp(hp,.45,kn);hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
   if(M&&e.state=='kill'){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
   if(dw>0){hp=lerp(hp,crawl||e.state=='down'?.35:cp*.9,dw);hy=lerp(hy,crawl||e.state=='down'?.2*sin(c*2.1):.75*(e.seed%2>1?1:-1),dw)}
@@ -98,6 +99,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
       if(dw<1&&!air){const A0=this.ankle(F,yaw,gy,1);const k=smooth(.3,1,dw);an=mix3(A0.an,an,k);ba=mix3(A0.ba,ba,k)}}
     else{const k=e.vel[1]>0?0:.3;const tuck=M?.62:.16;an=add(hip,add(mul(fw,(M?-.12:-.12)+(i?.22:-.05)+k*.25),[0,-(this.l[2]+this.l[3])*(1-tuck*.5*(e.vel[1]>0?.3:1)),0]));ba=add(an,add(mul(fw,M?.12:.09),[0,M?-.27:-.1,0]));const A0=this.ankle(F,yaw,gy,1),kk=this.air;an=mix3(A0.an,an,kk);ba=mix3(A0.ba,ba,kk)}}
    else{const r=this.ankle(F,yaw,gy,1);an=r.an;ba=r.ba;up=r.up}
+   if(sw_>.01){const q=WA.leg(this,i,sg,hip,fw,lf);an=mix3(an,q[0],sw_);ba=mix3(ba,q[1],sw_);pole=norm(mix3(pole,q[2],sw_))}
    const[kn,a2]=ik(hip,an,this.l[2],this.l[3],pole);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;P['up'+s]=up;
    this.limb(i?14:11,hip,kn,pole);this.limb(i?15:12,kn,a2,pole);this.limb(i?16:13,a2,ba,up)}
   /* arms */
@@ -148,6 +150,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(air&&!held)t=mix3(t,CR([sg*.45,.12,.25]),this.air*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}}
+   if(WA){const q=WA.arm(this,e,i,sg,sh,t,pole,grip,CR,M?null:(e.hold||[])[i],fw,lf,c);t=q[0];pole=q[1];grip=q[2]}
    /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv?0:1;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?24:a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
    if(!tree&&!(e.use||e.act)&&!e.fpv)t=clearOf([...t],M?.10:.05,this.k);
    let[el,wr]=ik(sh,t,this.l[0],this.l[1],pole);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));
