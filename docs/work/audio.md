@@ -35,3 +35,9 @@ Verify: write a node/Playwright script that renders key sounds offline (OfflineA
   ambience, wind, water (flow, rapids, splashes), fire crackle, breath/voice efforts, and monster vocals.
 - You cannot listen: measure (spectral flatness, high-frequency energy above 8 kHz, crest factor, aliasing products, clipping)
   before and after, and keep a table in your report.
+
+## Added by the requirements audit
+- Keep the "mute when you leave the app" hook working (owner, msg 49: "the app should mute and automatically pause if I leave the
+  app"): ui-phone's 97-life.js mutes through `AU.ctx` and `AU.m.gain` with typeof guards. If the rewrite renames these, export
+  the same handles or a `muteAll(on)` function, and update 97-life.js in the same merge.
+- The branch is far behind main: merge main in before continuing, and keep main's favicon.ico.

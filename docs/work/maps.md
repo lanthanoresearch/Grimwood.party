@@ -37,3 +37,18 @@ you want? How much of that density do you need?"
 5. Verify: overhead and ground-level screenshots of every map type on several seeds (day-lit debug view and the real night
    look), tall-grass views at three character heights and crouched, heat vision behind cover, frame-time measurements per map
    type on desktop and the low-quality phone path.
+
+## Added by the requirements audit
+- The new Map choice replaces the 3-level "Places in the woods" option (#sLand) on main, and the Objects density option replaces
+  "Things to find" (#sAmt) where they overlap. Remove the old options instead of showing both.
+- Any size or distance shown in setup descriptions or previews goes through fmtLen/fmtDist (feet and miles by default, metric by
+  setting; owner, msg 63).
+- Owner (msg 23): "just make sure there's a good variety in the map". Within one map type, regions must still differ (dense dead
+  stands, meadows, ridges, river valleys, marshy pond edges, cliffs). Check this with the overhead shots.
+
+## Added later by the owner: varied starting places
+"the monster should start in different locations. The people should start in different locations."
+- Each match picks new start locations from the seed: hunters start together or in small groups at a random safe spot (a
+  campsite, a house, a clearing, a trailhead, a farm) somewhere on the map; the monster starts somewhere else at a fair distance
+  (not visible, not too close, not stuck), varying per match and map type; never the same pair of spots twice in a row.
+  Late joiners spawn near teammates (join-anytime). The sunset intro cutscene frames the actual start location.

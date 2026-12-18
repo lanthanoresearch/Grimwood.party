@@ -36,3 +36,11 @@ always there if they want to sign in with that one on another device, unless the
   sign-in code/QR/link (short-lived, one tap on the other device), plus a permanent recovery code the player can save. On the
   new device, "Sign in with another account" switches to it (keeping or discarding the device's own fresh account). Friends,
   appearance, settings and stats follow the account (server-side, small).
+
+## Added by the requirements audit
+- Every name shown in the friends panel, requests, invites and push notification text goes through cleanText (family-friendly
+  mode is on by default, msg 14). Names keep the 14-character limit on the client, in network data and on the server.
+- Invites and parties respect the per-game cap (12 people, up to 2 monsters) and the site-wide cap and waiting line
+  (join-anytime.md "player caps").
+- Today accounts on main are manual (server 'acct' op, Account tab says accounts work only online). Replace this with automatic
+  per-device accounts, migrating existing ones.

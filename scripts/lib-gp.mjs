@@ -10,7 +10,9 @@ const {chromium} = require('playwright');
 export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low'} = {}) {
   out = resolve(out); mkdirSync(out, {recursive: true});
   const errs = [];
-  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
+    /* one process for the GPU: on a shared, loaded machine the separate GPU process gets killed for memory */
+    '--in-process-gpu', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
@@ -38,7 +40,7 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
     /* point the camera: at a world point from a direction (yaw around it), distance, height offset */
     camAt: (target, yaw, d, fov = .5, pitch = -.15) => E(`(()=>{const t=${target};const y=${yaw};const D=norm([-Math.sin(y),${pitch},-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`),
     camFree: () => E(`CAMV.force=null;0`),
-    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: 180000}); console.log('shot', name); return f },
+    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: 400000}); console.log('shot', name); return f },
     close: async () => { await b.close(); if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exitCode = 1 } },
   };
   return api;
