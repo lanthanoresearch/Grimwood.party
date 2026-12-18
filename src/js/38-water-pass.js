@@ -135,6 +135,8 @@ void main(){vec2 wob=vec2(sin(v.y*31.+uTime*1.9)+sin(v.y*13.-uTime*1.3),cos(v.x*
 
 /* ---- the pass ---- */
 function waterPass(S, R, LU, VP, cam, fr) {
+  /* the water's sound (38c-water-audio), heard from the listener (60-audio) or the camera */
+  if (typeof waterAudioTick == 'function') waterAudioTick(typeof AU != 'undefined' && AU.ear || cam);
   if (!WW.on || !WATER) return;
   const t = S.time, dt = WW.lt == null ? 0 : clamp(t - WW.lt, 0, .1); WW.lt = t;
   const wc = waterInfo(cam[0], cam[2]);
@@ -159,7 +161,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
   const U = { uSky: T(WW.sky, 9), uSC: T(copy ? WW.cc : WW.sky, 10), uSD: T(copy ? WW.cd : WW.sky, 11), uSim: T(WW.sA, 12), uWN: T(WW.wn, 13), uWF: T(WW.wfm, 14),
     uE1: T(WW.t1, 5), uE2: T(WW.t2, 6), uNo: T(TNoise, 2), uWFp: [WW.wfmW, 1 / WW.wfmW, 0, 0], uSP: [WW.K0 * ds, WW.L0 * ds, M * ds, ds], uWind: WW.wind, uWQ: q.wq,
     uIVP: IVP, uRes: [R.w, R.h], uNF: [CAMN, CAMF], uHasC: copy ? 1 : 0, uSSR: q.ssr, uCau: q.cau, uEN: WW.N, uEdx: WW.dx,
-    uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0 };
+    uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0, uDbg: WW.dbg || 0 };
   if (under) {
     gl.disable(gl.DEPTH_TEST);
     fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
@@ -171,7 +173,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
     const RK = new Float32Array(96); near.slice(0, 24).forEach(([, r], i) => RK.set(r, i * 4));
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     if (!copy) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false) }
-    const draw = (P, near_) => { gl.useProgram(P.p); setU(P, LU); setU(P, U); setU(P, { uRk: RK, uNRk: min(24, near.length), uNear: near_, uSD: T(copy ? WW.cd : WW.sky, 11), uSunD: LU.uSunD, uVP: VP }) };
+    const draw = (P, near_) => { gl.useProgram(P.p); setU(P, LU); setU(P, U); setU(P, { uRk: RK, uWRk: min(24, near.length), uNear: near_, uSD: T(copy ? WW.cd : WW.sky, 11), uSunD: LU.uSunD, uVP: VP }) };
     /* (WW.dbg, for test scripts: 1 = far mesh only, 2 = near grid only) */
     if (vis.length && WW.dbg != 2) {
       draw(PR.wf, 0); gl.bindVertexArray(WATER.va);
