@@ -240,8 +240,11 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     if (typeof m.from === 'string' && m.from.length <= 40 && m.from !== 'server') { if (!ws.id) ws.id = m.from; else if (m.from !== ws.id) return; }
     if (!ws.id) return;
-    if (m.t === 'acct') return SOC.account(ws, m);
-    if (m.t === 'fr') return SOC.friends(ws, m);
+    // accounts and friends: a bad message (or a bug) answers with an error instead of taking the server down
+    if (m.t === 'acct' || m.t === 'fr') {
+      try { return m.t === 'acct' ? SOC.account(ws, m) : SOC.friends(ws, m); }
+      catch (e) { log('social error', m.t, m.op, e && e.stack || e); return send(ws, {t: m.t, from: 'server', op: String(m.op || '').slice(0, 12), err: 'Something went wrong. Try again.'}); }
+    }
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList()});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
