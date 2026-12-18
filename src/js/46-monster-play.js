@@ -1,8 +1,8 @@
 /* ===== The creature's blows: aim assist, lunges, quick kills, and what it may do with things =====
    Numbers (also in docs/work/monster-play.md):
-   - Target lock (monTarget): a living hunter within MA.range (4.2 m) across and 2.6 m up/down, inside MA.cone of where it
+   - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
      looks (cos .62, about 52 degrees either side); anyone within 1.2 m always counts. Best = smallest angle, then nearest.
-   - Lunge: a swing at a locked target carries the creature to it at up to MA.lunge (8 m/s) during the wind-up (.36 s),
+   - Lunge: a swing at a locked target carries the creature to it at up to MA.lunge (10 m/s) during the wind-up (.36 s),
      so a blow started 4-5 m away still lands. With nobody locked it is the old short step.
    - Magnetism: the aim ray (camera) is pulled toward the target's chest: fully inside MA.mag1 (.15 rad, 9 deg),
      fading to nothing at MA.mag0 (.5 rad, 29 deg). Sloppy aim still lands, wild aim does not.
@@ -14,7 +14,7 @@
    Items: the creature uses nothing as a tool. It cannot light or carry a light (a burning torch it picks up is crushed out),
    fire a gun, use a flashlight, goggles or a tourniquet. Whatever it holds it can only THROW (Aim button / right mouse /
    aim trigger) or BASH with as a club (Use / left mouse). */
-const MA = {range: 4.2, cone: .62, lunge: 8, mag0: .5, mag1: .15, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
+const MA = {range: 5.2, cone: .62, lunge: 10, mag0: .5, mag1: .15, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
 
 /* the hunter its next blow is meant for, or null */
 function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {

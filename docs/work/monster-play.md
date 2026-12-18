@@ -51,8 +51,8 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   Throws: aim and release (hold Aim, the dot follows the arc to the landing point from the same physics the item flies
   with, let go to throw). Melee, claws and clubs: the person the blow locks on to, or the end of the reach.
   Test: scripts/test-aim-dot.mjs (predicted landing vs real landing, dot ray vs shot direction, screenshots).
-- Creature accuracy (46-monster-play.js, MA): lock-on within 4.2 m and 52 degrees of where it looks (anyone within 1.2 m
-  always counts); lunge up to 8 m/s during the wind-up so a swing from 4-5 m lands; aim magnetism toward the chest, full
+- Creature accuracy (46-monster-play.js, MA): lock-on within 5.2 m and 52 degrees of where it looks (anyone within 1.2 m
+  always counts); lunge up to 10 m/s during the wind-up so a swing from 4-5 m lands; aim magnetism toward the chest, full
   inside 9 degrees, none past 29; leap homing 1.4 rad/s toward someone within 35 degrees and 10 m; mid-air grab reach
   2.6 m. Kills play at 2.2x for a victim caught unaware, down or under half health, 1.4x otherwise; the victim can still
   shoot, stab, burn or fight free in that time. Test: scripts/test-monster-accuracy.mjs.
