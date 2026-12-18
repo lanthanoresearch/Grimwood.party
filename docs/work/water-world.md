@@ -69,3 +69,30 @@ Report the exact API and any render hooks.
     shape checks pass on 12 seeds x 3 lands including "rivers never buried"; smoke ok.
   - Not verified on screen as much as wanted: the shared machine kills headless browsers for memory most runs (the
     renderer grows to 2-3.5 GB under SwiftShader during the opening, with or without the water passes).
+- Fix round 2 (after the second review):
+  - Fords: a steep stretch makes a riffle only as fast as its kind of reach allows (RIFFLE caps in 35-rivers): fords stay
+    under about 1 m/s, runs under 2.2, only rapids and chutes reach 3.6. 0 of 480 ford crossing lines over 1.5 m/s
+    (was 33). Long rivers get stepping stones at a natural ford (or a narrow run) wherever no crossing is within 320 m.
+  - Foam: a translucent lace revealed from the densest clumps of the froth pattern with soft edges, opaque only in thick
+    churned water; milky bubbly water under white water; foam lit with the shape of the froth. No flat white blotches.
+  - Rapids: churn facets (the wave map, small and stretched along the current, carried at the water's speed) between
+    standing waves rebuilt with energy-normalised cells, skew and a second harmonic; white water gathers on their crests.
+  - Ripples: sources are at least 1.4 sim cells wide and stronger, and ripple facets mirror the sky, so stone rings
+    and the wading V show as light lines on dark water.
+  - Night ponds: glassy water with cat's-paw gusts, darker tannin in-scatter, and screen-space reflection marched in
+    even steps on screen (perspective-correct depth): the birches are mirrored instead of a grey band.
+  - Falls: no hard tear in the curtain (the tear threshold only opens late and low in the fall), softer lip, more mist.
+  - Audio: no phantom volume settings (the master volume applies), muffled under water, events kept while the sounds
+    are built, loops pan without HRTF (only near one-shots use it).
+  - Performance: the rock list is kept between frames and sorted once; low quality shades 8 rocks, others 24.
+  - Harness: shots-water runs again, the wading runner crosses the river, VIEWS=/RESUME=, no audio headless;
+    views-water-review.mjs has the reviewer's views (the bend view looks across from the outer bank);
+    views-water-debug.mjs shows water coverage and SSR hits. test-water place() clears lying and getting-up state left by
+    an earlier scenario (the cause of g failing after f).
+  - Results: test-banks (BANK1, REV1, FERN, OTTR) banks ok; 0 of 480 ford crossing lines over 1.5 m/s or 1 m deep;
+    stepping stones on every seed checked. On screen (DET=7, medium): the night pond mirrors the birches; rapids show
+    streaky lace foam instead of white blotches. Not seen on screen this round: stone rings after the sheen change,
+    the wading V, the falls and bend views, the low-quality path. test-water f,g after the place() fix and smoke could
+    not be completed: the shared machine's memory limit kills every headless browser at game start (the build from
+    before this round dies the same way, the renderer at 2-3.5 GB under SwiftShader). Run smoke and
+    `test-water only=f,g` on a quiet machine before merging.
