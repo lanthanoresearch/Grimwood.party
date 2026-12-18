@@ -48,6 +48,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.
 
 ### Gameplay and physics
+- The hunters can win in several different ways (hold out until dawn, hide, fight with weapons and teamwork, traps and lures,
+  escape objectives), and different matches favour different strategies. The monster stays scary and strong.
 - Realistic **active ragdoll**: limbs are springy and pull toward a natural protective pose (curl up, arms in), never limp spaghetti.
   People and the monster stumble and trip first and fall only when it makes sense. They recover by getting up naturally.
 - The monster has every stat maxed: unlimited stamina, unlimited night/heat vision, the strongest and fastest.
@@ -69,6 +71,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Works the same in multiplayer.
 
 ### Names and family-friendly mode
+- Up close (about 4-5 m, in view, calm moments) other players' names appear above their heads; never during fights or sprints.
+- Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
+  keyboard, mouse and pad.
 - When another person is close (about 6 m, in view, not through walls), their name shows as a **name tag on their chest**:
   embroidered or stitched-patch style, part of the 3D model and lit by the scene. Never a floating label above the head.
   It fades in with distance.
