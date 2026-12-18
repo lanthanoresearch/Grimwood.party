@@ -37,8 +37,10 @@ log('server on', port);
 /* ---- browsers ---- */
 const launch = () => chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
 const errs = [];
-/* the detail tier the pages build with (TIER=low|med|high). Medium by default: under a starved test machine the
-   low tier's pages were the ones that stalled and grew (see docs/work/join-anytime.md, notes) */
+/* the detail tier the pages build with (TIER=low|med|high). Medium by default: on a starved shared test machine,
+   pages built at low detail with the logic driven by timers (no frame loop) stalled for seconds at a time while their
+   renderer's memory grew by GBs, solo as much as online (no network at all, file://); at medium they stayed near
+   420 MB. The pages that crashed this test were those. */
 const TIER = ['low', 'med', 'high'].includes(process.env.TIER) ? process.env.TIER : 'med';
 const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 async function player(name, opts = {}, path = '') {
@@ -317,7 +319,7 @@ async function part4() {
   await D2.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
   await D2.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('people'),false)}`);
   const rt = await D2.E(`$('et').textContent+' | '+$('es').textContent+' | '+$('tbl').textContent`); log('results', rt);
-  ok(/Both of them bled out/.test(rt) && /killed both/.test(rt) && /The first monster/.test(rt) && /The second monster/.test(rt), 'the results speak of both monsters and tell them apart');
+  ok(/The monsters bled out/.test(rt) && /killed both/.test(rt) && /The first monster/.test(rt) && /The second monster/.test(rt), 'the results speak of both monsters and tell them apart');
   await close(D2, C3);
 }
 

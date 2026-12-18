@@ -48,8 +48,7 @@ const eid = JSON.parse(night).eid;
 
 /* 1 */
 await toJoin();
-await E(`Net.on.ok({from:'host1',late:1});Net.on.resume(${msg(1)});0`);
-ok((await state()).load, '1: the joining cover shows while the night is built');
+ok(await E(`Net.on.ok({from:'host1',late:1});Net.on.resume(${msg(1)});!$('load').hidden&&G.phase=='menu'`), '1: the joining cover shows first, and the night is built after it has painted');
 await p.screenshot({path: out + '/1-cover.png'});
 for (let i = 0; i < 40 && (await state()).ph == 'menu'; i++) await sleep(100);
 let s = await state(); log('   ', JSON.stringify(s));
@@ -88,6 +87,15 @@ await p.goBack().catch(() => {}); await sleep(800); s = await state();
 ok(/Leave the game\?/.test(s.dlg), '4: Back in the night asks "Leave the game?"');
 await p.screenshot({path: out + '/4-back.png'});
 
+/* what someone sees while the game gets them back in: the "Connection lost" panel over the woods */
+await E(`if(DLG.on)dlgClose(true);waitFor('Connection lost','Trying to get you back in.');0`);
+for (const [w, h] of [[844, 390], [740, 360], [390, 844]]) {
+  await p.setViewportSize({width: w, height: h}); await sleep(300);
+  await E(`try{for(let i=0;i<2;i++)draw(.016)}catch(e){}0`);
+  await p.screenshot({path: `${out}/wait-${w}x${h}.png`});
+}
+ok(await E(`!$('wait').hidden`), 'the Connection lost panel shows (screenshots wait-*.png)');
+await E(`unwait();0`);
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 console.log(fails ? fails + ' failed' : 'resume ok');
