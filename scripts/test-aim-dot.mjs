@@ -66,7 +66,7 @@ for (const role of ['h', 'm'].filter(r => !ONLY || r == ONLY)) {
     if (role == 'h') {
       await g.E(`window.DAY=0;0`);
       /* a tree to aim the shotgun at */
-      await g.E(`(()=>{const m=G.me;let q=null,b=1e9;treesNear(m.pos[0],m.pos[2],t=>{const d=hypot(t.x-m.pos[0],t.z-m.pos[2]);if(t.sp!=null&&d>6&&d<b){b=d;q=t}});window.__tr=q;return 0})()`);
+      await g.E(`(()=>{const m=G.me;let q=null,b=1e9;for(let gx=-18;gx<=18;gx+=TS)for(let gz=-18;gz<=18;gz+=TS)treesNear(m.pos[0]+gx,m.pos[2]+gz,t=>{const d=hypot(t.x-m.pos[0],t.z-m.pos[2]);if(t.sp!=null&&d>6&&d<b){b=d;q=t}});window.__tr=q||{x:m.pos[0],z:m.pos[2]+20};return 0})()`);
       let st = await shotDot('h-3p-shotgun', place('shotgun', `S.fp=0;const t=__tr;m.yaw=m.look=IN.yaw=atan2(t.x-m.pos[0],t.z-m.pos[2]);IN.pitch=0;IN.rmb=1`));
       check(st.dot > .5, 'dot visible with a shotgun in third person');
       st = await shotDot('h-1p-rock', place('rock', `S.fp=1;IN.yaw=.3;IN.pitch=-.05`));
