@@ -29,3 +29,14 @@ Round 1 left these quality problems; fix them all and push quality much further 
 - Chest NAME TAGS: when another person is within ~6 m and in view, their name appears as a stitched patch on their chest, part of the model, lit by the scene, fading with distance; text passes through cleanText(name) when defined (typeof check; the menu stream provides it). Render via a small per-person name texture (canvas -> texture atlas) sampled in the character shader in a chest patch region. Never above the head. Not on yourself in first person.
 - Performance: keep LODs; morph application cached per appearance; low quality path.
 Report the final appearance fields and LOOK_FIELDS precisely.
+## Status (people stream)
+- Done: knitted two-turn scarf with fringe (rib stitches drawn from cloth coordinates), fitted hood
+  (hat 3), hockey mask shell with vents and straps, bandana, glasses/shades, draping thermal poncho
+  with foil lining, hair fixes (throat, partings, hats), subtle chest tags, monster face detail.
+- Test: `node scripts/test-wear.mjs [only=scarf] [body=f] [frames=run] [v=1]` skins body and item on
+  the CPU (dual quaternions, as the shader) in standing, head-turned, running, knocked-down and
+  getting-up frames for five bodies. Scarf, hood, hockey mask, bandana and glasses pass in every
+  upright frame. Known: the poncho is still crossed by the forearms and hands (under 1% standing,
+  up to 4.5% running); ragdoll frames (fall~, heap~) fold limbs through worn things (reported only:
+  there is no cloth simulation).
+- Not yet: balaclava as real knit, face and eye refinement, clothing detail, expression checks.
