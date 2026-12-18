@@ -484,6 +484,16 @@ function riverDress(R, Rv) {
     /* boulders along the banks of fast water */
     if ((ty == 'rapid' || ty == 'chute') && R() < .35) { const sg = R() < .5 ? 1 : -1, W = sg > 0 ? Rv.WL[i] : Rv.WR[i], u = sg * (W + R() * 1.2); put(Rv.X[i] - Rv.TZ[i] * u, Rv.Z[i] + Rv.TX[i] * u, .7 + R() * 1, L + .5 + R() * .8, { sink: .5 }) }
   }
+  /* long stretches with no way over (no trail or road crosses there): stepping stones across a natural ford, or across
+     a narrow run, every few hundred metres */
+  {
+    const S_ = (n - 1) * RSTEP, have = RCROSS.filter(c => c.R === Rv).map(c => c.s);
+    for (const pass of ['ford', 'run']) for (const r of Rv.reaches) {
+      const s = (r.s0 + r.s1) / 2, i = round(s / RSTEP);
+      if (r.t != pass || r.cr || s < 60 || s > S_ - 90 || have.some(q => abs(q - s) < 320) || pass == 'run' && Rv.HC[i] > 4.6) continue;
+      RCROSS.push({ s, x: Rv.X[i], z: Rv.Z[i], k: 'none', dir: atan2(-Rv.TZ[i], Rv.TX[i]), R: Rv, t: 'stones' }); have.push(s);
+    }
+  }
   /* stepping stones and logs at the crossings */
   for (const c of RCROSS) {
     if (c.R !== Rv) continue;
