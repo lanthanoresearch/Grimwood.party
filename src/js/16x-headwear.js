@@ -257,12 +257,12 @@ function buildBalaclava(B) {
 /* A coarse burlap sack pulled down over the head: loose, hanging off the brow, nose and chin and creased
    where it bunches, its top a stitched seam across the crown with the bag's two corners drooping at the
    sides, two ragged eye holes cut in it, and a rope cinched round the neck with the cloth bunched under it. */
-function buildSack(B) {
-  const H = headSph(B, 1), J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], rnd = rng32(hashStr('sack' + B.key));
-  const eyeY = B.land[2], chin = HUMLAND.chinY + dh, yN = B.land[0], top = headProxy(B).top;
+/* the sack's bag (radius from the head's centre at azimuth a, elevation e, before its creases), shared with a hat worn over it */
+function sackBag(B) {
+  if (B.sackBag) return B.sackBag;
+  const H = headSph(B, 1), J = B.J, dh = J.hea[1] - BODY.J0.hea[1];
+  const eyeY = B.land[2], chin = HUMLAND.chinY + dh, top = headProxy(B).top;
   const eChin = H.eAt(H.raw, 0, chin);
-  const S = H.field('sack', (G, o) => o.hullCols(o.hullRows(o.spread(G, 3, 3, .001)), -1.4, 1.4, eChin - .3, 1.4));
-  const yRope = yN + .05, ropeR = (a) => H.raw(a, H.eAt(H.raw, a, yRope)) + .011;
   /* The sack is a flat bag of burlap pulled over the head: seen from the front or back it is the bag's own
      width (wider than the head) from the cheekbones up to the seam across the crown, whose two corners stick
      out and droop; seen from the side it lies loose over the head's profile and closes in to the seam at the
@@ -287,6 +287,12 @@ function buildSack(B) {
     }
     return G;
   });
+  return B.sackBag = bag;
+}
+function buildSack(B) {
+  const H = headSph(B, 1), J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], rnd = rng32(hashStr('sack' + B.key));
+  const eyeY = B.land[2], chin = HUMLAND.chinY + dh, yN = B.land[0];
+  const yRope = yN + .05, ropeR = (a) => H.raw(a, H.eAt(H.raw, a, yRope)) + .011, bag = sackBag(B);
   /* the cloth is soft: big folds down the sides and back, running out from the crown */
   const crease = (a, e) => .0045 * sin(a * 6 + 1.3 + sin(e * 3) * 1.2) + .002 * sin(a * 13 + e * 4.5) + .0015 * sin(e * 17 + a * 3);
   const R = (a, e) => {
@@ -453,9 +459,11 @@ function hatRimY(B, ht, p) {
 }
 function buildHat(B, A, ht) {
   const H = headSph(B), m = wearMesh(), head = skinOne(4), eyeY = B.land[2], top = headProxy(B).top;
-  const S = headSmooth(H), hs = hairStyleOf(A), fc = A.f | 0, rim = a => hatRimY(B, ht, H.pt(a, 0, .1));
+  const hs = hairStyleOf(A), fc = A.f | 0, rim = a => hatRimY(B, ht, H.pt(a, 0, .1));
   /* over the hair (pressed flat to within 6 mm under a hat), or over a sack or balaclava */
-  const pad = fc == 9 ? .034 : fc == 4 ? .0095 : hs ? .0075 : .0015;
+  const pad = fc == 4 ? .0095 : hs ? .0075 : .0015;
+  /* (over a sack: on the bag itself, which stands well off the back and sides of the head, and over its creases) */
+  const S0 = headSmooth(H), bag = fc == 9 ? sackBag(B) : null, S = bag ? (a, e) => max(S0(a, e) + .02, bag(a, e) + .009) - pad : S0;
   const yOf = (R, a, e) => H.C[1] + sin(e) * R(a, e);
   const rimHem = (R, a, e, w) => smooth(w, 0, yOf(R, a, e) - rim(a));
   const below = (R, a, e) => (rim(a) - yOf(R, a, e)) * 3;   // < 0 above the rim: the crown
