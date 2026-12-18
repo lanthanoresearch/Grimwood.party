@@ -1,5 +1,6 @@
 /* ===== The monster: drawing =====
-   Sculpt (monsterBody/monsterHead) is in 10-characters.js. Here: breathing, fur shells that sway with
+   Sculpt (monsterBody/monsterHead, monMesh) is in 19s-monster-sculpt.js, its surface in 19m-monster-shader.js,
+   its long hair in 19f-monster-fur.js. Here: breathing, fur shells that sway with
    motion and wind, eyes that glow red while it sees in the dark (e.eye eases to 1 while e.pow > 0),
    a dim natural eyeshine otherwise, twitching lips and ears, and strands of drool from the lips. */
 let MDROOL = null;
@@ -8,7 +9,8 @@ function monsterExtras() {
   const strands = [];
   const rnd = rng32(7);
   for (const sx of [1, -1]) for (let k = 0; k < (sx > 0 ? 3 : 2); k++) {
-    const L = .07 + .13 * rnd(), c = [sx * (.05 + .012 * rnd()), 1.972 - .004 * k, .287 - .01 * k], pts = [];
+    /* from the lower jaw's edge, just behind the fangs (head joint at 0, 2.02, .16) */
+    const zl = .13 + .07 * rnd(), xl = lerp(.031, .012, (zl - .12) / .11) + .007, L = .07 + .13 * rnd(), c = [sx * xl * MON_HS, 2.02 - .04 * MON_HS, .16 + (.1 + (zl - .1) * MON_ZC) * MON_HS], pts = [];
     for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([c[0] + sx * .01 * t, c[1] - L * t, c[2] + .012 * sin(t * PI) - .01 * t * t]) }
     strands.push({pts, w: .0035 + .002 * rnd(), wb: 1 + rnd() * 1.5});
   }
@@ -40,6 +42,9 @@ function monsterExtras() {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
   gl.bindVertexArray(null);
   MDROOL = {va, n: ni};
+  monsterFur();
+  /* the sculpt's grids were kept for the hair to grow against: let them go */
+  for (const m of [MS.mon, MS.monH, MS.monD, MS.monHD]) if (m) m.G = m.grad = null;
 }
 
 /* per-monster motion state: the fur lags behind the body like hair does */
@@ -64,4 +69,5 @@ function drawMonster(e, P, main, d) {
     for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); if (head) part(MS.monH) }
     setU(P, {uSh: 0});
   }
+  drawMonsterFur(e, P, main, d);
 }

@@ -22,11 +22,7 @@ vec3 qrot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){
  vec3 p=cP,n=cN.xyz;
  if(uKind==0)p+=cK*(uBlinkU*uBlink);
- /* the monster breathes: the chest and belly swell */
- if(uKind==2){float br=uBreath.x*smoothstep(1.15,1.45,p.y)*smoothstep(2.0,1.6,p.y)*(.5+.5*smoothstep(-.1,.2,p.z));p+=n*br*.022;
-  /* twitches: a lip corner curls off the teeth, an ear flicks */
-  float lip=smoothstep(.03,.0,length(p-vec3(sign(p.x)*.058,1.975,.285)))*step(0.,p.x);p.y+=lip*uBreath.z*.012;p.x+=lip*uBreath.z*.006;
-  float ear=smoothstep(.05,.0,length(p-vec3(sign(p.x)*.1,2.15,.09)))*step(p.x,0.);p+=vec3(-.6,.3,-.5)*ear*uBreath.w*.02;}
+ if(uKind==2){${MON_VS_DEFORM}}
  /* the tongue lies low behind the lower teeth (the model's sits up against the lips): down, back, narrower */
  if(uKind==0&&abs(cM.x*255.-3.)<.5){float zt=uLand.w+.06,yb=uLand.y-.05;p.y=yb+(p.y-yb)*.35-.018;p.z=zt+(p.z-zt)*.6-.02;p.x*=.85;}
  /* the teeth's arch: the side teeth turn back into the mouth's shade behind its corners (they showed at the corners as flat grey fangs) */
@@ -69,16 +65,13 @@ void main(){
  if(uKind==3||cU.w>0.&&abs(cU.z)<2.5){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
   /* worn cloth never swings into the body: cU.z gives the side (+1 the outer face) */
   if(uKind==1&&abs(cU.z)>.5){vec3 no=vN*(cU.z<0.?-1.:1.);sw-=no*min(0.,dot(sw,no));}P+=sw;
-  P+=vec3(sin(uTime*1.9+cP.y*31.+cP.x*17.),0.,cos(uTime*1.6+cP.z*23.))*uSway.w*.006*s*s;}
+  P+=vec3(sin(uTime*1.9+cP.y*31.+cP.x*17.),0.,cos(uTime*1.6+cP.z*23.))*uSway.w*.006*s*s;
+  if(uKind==3&&abs(cM.x*255.-30.)<.5){${MON_VS_CARD}}}
  if(uKind==0&&uSh>0.){/* short hair as shells: beard, moustache, brows, the scalp under a buzz cut (lengths in uShL) */
   float FU_=${HUMF};float l=uShL.x*smoothstep(-.002,.007,cA.y*FU_)*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*FU_)+uShL.z*smoothstep(-.0015+.004*smoothstep(.03,.068,abs(p.x)),.003+.004*smoothstep(.03,.068,abs(p.x)),cA.z*FU_)+uShL.w*smoothstep(.5,.6,cC.z);
   l*=smoothstep(.002,-.008,cG2.y*FU_);/* never through a collar or scarf */
   P+=vN*l*uSh*uK;P.y-=l*uSh*uSh*.35*uK;}
- else if(uSh>0.){/* monster fur shells: out along the normal, sagging, swaying with motion and wind */
-  float l=.09*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float fh=smoothstep(1.85,1.95,cP.y);
-  l*=1.-.75*smoothstep(.16,.24,cP.z)*fh*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.4*fh;float s=uSh;
-  P+=vN*l*s*1.05;P.y-=l*.7*s*s;P+=uSway.xyz*s*s*l*9.;
-  P.xz+=vec2(sin(uTime*1.7+cP.y*5.+cP.x*3.),cos(uTime*1.3+cP.y*4.))*l*s*s*(.12+.25*uSway.w);}
+ else if(uSh>0.){${MON_VS_SHELL}}
  vP=P;vR=p;vNr=n;vQ=qr;vM=cM;vG=cG;vX=vec4(cG2.xy,cB.x,cD.x);vA=cA;vC=cC;vL=L;vU=cU;vE=vec2(cN.w,hd);
  gl_Position=uVP*vec4(P,1.);}`;
 
@@ -99,13 +92,7 @@ float browShape(vec3 p,float fBr,float eyeY,float eyeX){float x=abs(p.x),t=sat((
  float yc=eyeY+.019+.0055*sin(PI*min(1.,t*1.25))-.004*smoothstep(.75,1.,t),th=mix(.0047,.0012,smoothstep(.05,.95,t))*(1.35-.35*uFem);
  float inner=smoothstep(-.06,.05,t),outer=smoothstep(1.,.92,t);
  return smoothstep(th,th*.55,abs(p.y-yc))*inner*outer*smoothstep(-.008,-.003,fBr);}
-/* the monster's mange: 0 furred .. 1 bare raw hide. Patches over the body, a bare strip down the
-   sternum and belly, bare forearms and hands, and a bare face */
-float mange(vec3 p){float m=smoothstep(.56,.68,fb(p*vec3(2.6,1.5,2.6)+11.))*.85+smoothstep(.66,.72,fb(p*7.+3.))*.4;
- m=max(m,smoothstep(.1,.04,abs(p.x)+.04*fb(p*6.))*smoothstep(1.22,1.34,p.y)*smoothstep(1.7,1.56,p.y)*smoothstep(.14,.22,p.z)*(.6+.4*fb(p*9.)));
- m=max(m,smoothstep(.66,.76,abs(p.x))*smoothstep(1.3,1.0,p.y));
- m=max(m,smoothstep(1.92,1.98,p.y)*smoothstep(2.17,2.1,p.y)*smoothstep(.2,.26,p.z));
- return sat(m);}
+${MON_FS_FN}
 /* a fabric (or skin) layer mapped over the body in rest space: returns height, fibre brightness;
    adds its normal to dn (rest space). tile: metres per repeat */
 const float FABN[11]=float[11](64.,72.,14.,56.,40.,28.,22.,24.,46.,80.,110.);
@@ -191,6 +178,7 @@ void main(){
 #if !defined(DEPTH)&&!defined(MASK)
   vec3 T=normalize(qrot(vQ,vA.xyz)),Nn=normalize(vN);if(M==21&&!gl_FrontFacing)Nn=-Nn;/* (hair carries the volume's normal: both faces of a card light alike) */
   float rid=t.g,root=vU.y;vec3 hc=uPal[6];
+  if(M==30){${MON_CARD_FS}}
   if(M==21){/* ghillie strips: jute and cloth in the scheme's forest colours, one colour per strip */
    float k=fract(vA.w*3.7+.5),sc=uSty3.w-1.;vec3 c0,c1,c2,c3;
    if(sc<.5){c0=vec3(.035,.045,.02);c1=vec3(.06,.062,.032);c2=vec3(.026,.034,.018);c3=vec3(.075,.062,.038);}
@@ -198,7 +186,7 @@ void main(){
    else{c0=vec3(.035,.04,.022);c1=vec3(.055,.06,.03);c2=vec3(.025,.028,.02);c3=vec3(.07,.06,.04);}
    hc=k<.3?c0:k<.55?c1:k<.8?c2:c3;}
   vec3 A=hc*(.55+.75*t.r)*(.85+.3*rid);A=mix(A,A*vec3(1.08,1.03,.95)+.004,smoothstep(.3,1.,root)*.35);A*=mix(M==21?.6:.88,1.,smoothstep(0.,.25,root));
-  if(M!=21)A=mix(A,vec3(.33,.32,.31)*(.7+.5*t.r),step(1.-smoothstep(.35,1.,uAge)*.85,fract(rid*13.7))*.9);else A*=.8+.4*fract(rid*7.3);
+  if(M!=21&&M!=30)A=mix(A,vec3(.33,.32,.31)*(.7+.5*t.r),step(1.-smoothstep(.35,1.,uAge)*.85,fract(rid*13.7))*.9);else A*=.8+.4*fract(rid*7.3);
   float occ=M==21?ao*mix(.3,1.,smoothstep(0.,.45,root))*(1.-t.b*.25)*mix(.55,1.,vU.w):ao*(1.-t.b*.22)*mix(.92,1.,smoothstep(0.,.3,root));/* (cards lie over each other like shingles: a dark root on each would show as rows of dark dashes) */ /* (roots sit in the shade of the hair over them: no starburst of highlights at a parting) */
   /* highlights follow the head of hair's overall fall (down round its volume), not each card's own direction:
      cards that run a little differently must not each catch their own glint (a patchwork of light dashes) */
@@ -491,55 +479,8 @@ void main(){
    A=uPal[1];vec2 fs=fab(4.,.026,p,nr,dn,1.2);A*=(.62+.5*fs.y)*(.88+.24*fb(p*vec3(160.,60.,160.)))*(.9+.2*fb(p*12.));R=.9;tr=.1;sp=.03;
    if(abs(vU.z)>.5){float d=abs(sin(vU.x))*.11*cos(vU.y);float on=step(.15,vU.y)+step(abs(vU.x),2.)*0.+step(2.,abs(vU.x));on=min(on,1.)*step(-.35,vU.y);
     float sm=smoothstep(.0018,.0006,d)*on,ts=smoothstep(.0007,.0002,abs(d-.0045))*step(.45,fract(vU.y*90.))*on;A*=1.-.45*sm;A=mix(A,A*1.5+.01,ts*.6);dn+=vec3(0.,0.,0.);ao*=1.-.3*sm;}}}
- else{/* the monster */
-  float f=fb(p*9.),f2=fb(p*34.);
-  if(uSh>0.){/* fur shells: fine strands in clumps; matted where the clumps meet */
-   vec3 q=vR*vec3(320.,95.,320.);q.x+=sin(vR.y*40.)*1.5;float cl=fb(vR*vec3(26.,9.,26.));float n=v3(q)*.7+v3(q*1.9)*.3;n=n*.75+cl*.35;
-   float mg=mange(vR);if(n<.36+uSh*.6+mg*1.1)discard;
-   A=mix(vec3(.020,.015,.011),vec3(.095,.07,.05),uSh)*(.55+.9*cl);A=mix(A,vec3(.13,.115,.1),smoothstep(.62,.82,fb(vR*5.))*.35*uSh);
-   R=.6;sp=.05;ao=mix(.2,1.,uSh)*mix(.45,1.,vE.x);tr=.35;dn=nz3(q)*.7;gore=false;
-   xs+=hairLit(vP,normalize(vN+vec3(0.,-.6,0.)),Ng,A,ao,1.)*.25;}
-  else if(M==0){/* skin and the flesh under thin fur: raw, stretched, veined, creased; greasy in patches */
-   A=uPal[0]*.22;float vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5),vn2=abs(fb(p*vec3(31.,14.,31.)+7.)-.5);
-   A=mix(A*.55,A*1.3,f);A=mix(A,vec3(.17,.06,.065),smoothstep(.04,.0,vn)*.55+smoothstep(.025,.0,vn2)*.3);A*=.65+.6*f2;
-   A=mix(A,vec3(.06,.025,.022),smoothstep(.55,.9,1.-vE.x)*.8);
-   vec2 fs=fab(8.,.05,p,nr,dn,1.2);A*=.85+.25*fs.y;
-   /* the face: bare, leathery hide in deep creases, darker round the eyes; mottled and scabbed */
-   float fh=smoothstep(1.9,1.96,p.y)*smoothstep(.17,.24,p.z);
-   if(fh>0.){float cr=abs(fb(vec3(p.x*24.,p.y*70.+fb(p*20.)*3.,p.z*24.))-.5);float cr2=abs(v3(vec3(p.x*60.,p.y*160.,p.z*60.)+fb(p*40.)*2.)-.5);
-    float crease=smoothstep(.05,.0,cr)*.8+smoothstep(.04,.0,cr2)*.4;
-    vec3 hide=mix(vec3(.05,.04,.037),vec3(.105,.08,.07),fb(p*14.))*(.6+.6*v3(p*90.));
-    hide=mix(hide,vec3(.13,.05,.045),smoothstep(.6,.85,fb(p*9.+4.))*.45);/* raw patches */
-    hide=mix(hide,vec3(.035,.02,.018),smoothstep(.62,.8,fb(p*33.+1.))*.6);/* scabs */
-    /* stretched skin: fine folds across the snout and brow, pitted pores, veins under the skin */
-    float fold=sin(p.y*420.+fb(p*30.)*5.)*smoothstep(.4,.9,fb(p*11.+2.));float pit=smoothstep(.62,.8,v3(p*520.));
-    float vein=smoothstep(.03,.0,abs(fb(p*vec3(22.,9.,22.)+6.)-.5));hide=mix(hide,vec3(.09,.035,.05),vein*.5);
-    hide*=1.-crease*.7-pit*.25;A=mix(A,hide,fh);dn+=(vec3(0.,crease,0.)*1.6+vec3(0.,fold*.5,0.)+nz3(p*140.)*.7+nz3(p*520.)*pit*.8)*fh;}
-   float bare=smoothstep(.75,.4,p.y)*.3;A=mix(A,vec3(.15,.09,.08)*(.6+.6*f),bare*.6);
-   /* mange: stretched grey-pink hide, scabbed and veined, glistening where it weeps */
-   float mg=mange(p)*(1.-fh);if(mg>.01){vec3 raw=mix(vec3(.075,.055,.042),vec3(.13,.075,.058),f2)*(.7+.5*fb(p*40.));/* (warm grey-brown hide, blotched raw red: under the moon a pink hide read as lavender rubber) */raw=mix(raw,vec3(.12,.04,.03),smoothstep(.55,.8,fb(p*11.+3.))*.5);
-    float vv=smoothstep(.035,.0,abs(fb(p*vec3(18.,7.,18.)+5.)-.5));raw=mix(raw,vec3(.09,.03,.05),vv*.7);
-    raw=mix(raw,vec3(.05,.025,.02),smoothstep(.6,.78,fb(p*25.+2.))*.7);
-    float rib=smoothstep(.16,.07,abs(p.x))*smoothstep(1.2,1.32,p.y)*smoothstep(1.75,1.6,p.y);dn+=vec3(0.,sin(p.y*58.)*rib*.9,0.);
-    A=mix(A,raw,mg);dn+=nz3(p*90.)*.5*mg+vec3(0.,vv*.6,0.);}
-   R=.5+.3*f2;sp=.05;tr=.22;dn+=nz3(p*60.)*.35+nz3(p*21.)*.4;
-   /* wet only round the mouth and nose; greasy in matted patches */
-   /* (only a film on the lips and the nostrils' rims, broken up: the snout is hide, not a rubber nose; the bare
-      hide on the arms is dry and matt, never a sheen) */
-   float wet=smoothstep(1.93,1.955,p.y)*smoothstep(.29,.315,p.z)*(1.-smoothstep(2.0,2.03,p.y))*smoothstep(.35,.65,fb(p*45.));float gr=smoothstep(.6,.85,fb(p*4.+7.));
-   R=mix(R-.1*gr,.2,wet);sp=mix(sp+.03*gr,.3,wet);A*=1.-.2*wet;R=mix(R,.66,mg*.8);sp=mix(sp,.035,mg*.8);
-   if(fh>0.){R=mix(R,.72,fh*(1.-wet));sp=mix(sp,.03,fh*(1.-wet));}}
-  else if(M==13){/* drool: clear, stringy, catching every light */A=vec3(.03,.025,.02);R=.04;sp=1.;vec3 V=normalize(uCam-vP);em+=mix(uAmD,uAmU*2.,.6)*.5;}
-  else if(M==11){/* teeth and claws: yellowed, stained at the root, wet */A=vec3(.42,.36,.24)*(.6+.6*v3(p*60.));A=mix(A,vec3(.12,.07,.03),smoothstep(.5,.85,fb(p*30.))*.6);R=.22;sp=.45;}
-  else if(M==12){/* gums, lips, inside the mouth: dark wet flesh */A=vec3(.07,.012,.014)*(.5+v3(p*70.));A=mix(A,vec3(.16,.035,.04),smoothstep(.5,.8,fb(p*25.)));R=.12;sp=.6;}
-  else if(M==8){/* eyes: deep-set, wet, a slit pupil; red glow while it sees in the dark, else a dim animal eyeshine */
-   vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);vec3 ec=vec3(sign(p.x)*.058,2.082,.269);vec2 e2=p.xy-ec.xy;
-   float ir=smoothstep(.0085,.0062,length(e2)),pu=smoothstep(.0022,.0012,abs(e2.x)*(1.+10.*abs(e2.y)/.008))*ir;
-   A=mix(vec3(.02,.012,.008),mix(vec3(.09,.06,.02),vec3(.003),pu),ir);
-   vec3 red=vec3(1.,.07,.025),shine=vec3(.55,.42,.16);float on=smoothstep(.02,.25,uEye);
-   em=mix(shine*(.04+.14*fa*fa),red*(1.+3.*uEye)*(.35+.65*fa),on)*ir*(1.-pu*.6)+red*on*.03*(1.-ir)+vec3(.9,.8,.6)*pow(fa,80.)*.6;
-   R=.05;sp=.9;}
-  {/* rim: fur edges catch the sky and lamps behind */vec3 V=normalize(uCam-vP);float ri=pow(1.-abs(dot(Ng,V)),3.);em+=vec3(.42,.46,.55)*uAmU*ri*(uSh>0.?.45*uSh:.18)*ao;}}
+ else{/* the monster: 19m-monster-shader.js */
+${MON_FS}}
  if(gore){N=-Ng;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;dn=vec3(f-.5);skin=false;tr=0.;}
  /* the name tag: a stitched patch on the left of the chest, part of whatever is worn there */
  if(uKind==0&&uTagA>.01&&M==0&&!gore){vec3 d=p-uTagC.xyz;vec2 tq=vec2(dot(d,uTagU.xyz),dot(d,uTagV.xyz));float dz=abs(dot(d,cross(uTagU.xyz,uTagV.xyz)));

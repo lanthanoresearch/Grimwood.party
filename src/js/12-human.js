@@ -60,9 +60,9 @@ async function buildCharacters(tick) {
   bodyUpload();
   kitCache.clear();
   await tick('Waking something else', .85);
-  MS.mon = sdfMesh(monsterBody(), Q.res * 1.5); MS.monH = sdfMesh(monsterHead(), Q === QUAL.high ? .0085 : .0105);
+  MS.mon = monMesh(monsterBody(), Q.res * 1.5); MS.monH = monMesh(monsterHead(), Q === QUAL.high ? .0085 : .0105);
   /* a finer sculpt for close up (the coarse one carries the fur shells, shadows and distance) */
-  if (Q !== QUAL.low) { $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0)); MS.monD = sdfMesh(monsterBody(), Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = sdfMesh(monsterHead(), Q === QUAL.high ? .0062 : .0075) }
+  if (Q !== QUAL.low) { $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0)); MS.monD = monMesh(monsterBody(), Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = monMesh(monsterHead(), Q === QUAL.high ? .0062 : .0075) }
   else MS.monD = MS.monHD = null;
   monsterExtras();
 }
