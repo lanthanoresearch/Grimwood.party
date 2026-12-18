@@ -13,11 +13,11 @@
 const TORCH_LV = {low: 0, side: 1, raised: 2};
 /* hand offsets in the chest frame [out to the side, up, forward] and the shaft's tilt [out, up, forward] */
 const TORCH_POSE = [
-  {t: [.25, -.27, .36], g: [.06, 1, .32]},
+  {t: [.34, -.24, .27], g: [.14, 1, .26]},
   {t: [.40, .27, .15], g: [.28, 1, .06]},
   {t: [.27, .64, .20], g: [.10, 1, .10]},
 ];
-const TORCH_RUN = {t: [.30, -.10, .44], g: [.08, 1, .55]};
+const TORCH_RUN = {t: [.33, -.10, .42], g: [.10, 1, .55]};
 
 /* the local player's current level (starts at the setting, nudged in play) */
 const TQ = {lv: null, pad: 0};
@@ -72,8 +72,9 @@ function torchHold(R, e, sg, run, sw, c, fpv, dt) {
   if ((R.idl || 0) > 2) { R.fgT = (R.fgT ?? 3 + random() * 4) - dt; if (R.fgT < 0) { R.fgT = 6 + random() * 7; R.fg = 0 } }
   R.fg = (R.fg ?? 9) + dt; const fk = R.fg < 1.6 ? sin(PI * R.fg / 1.6) ** 2 : 0;
   T[1] += .05 * fk; T[0] += .025 * fk; T[2] -= .02 * fk;
-  /* first person: a touch further forward so the torch sits at the edge of the view, flame above it */
-  if (fpv) T[2] += .12 * (1 - rk);
+  /* first person: the arm sits further out, so the torch is at the edge of the view rather than a big hand
+     and a flame in front of your eyes; held high it goes up and out of sight and only its light shows */
+  if (fpv) { T[2] += .12 * (1 - rk) - .06 * hi; T[0] += .12 * hi + .1 * rk + .05 * (1 - hi); T[1] += .1 * hi }
   T[0] *= sg;
   return {t: T, g: Gr};
 }
