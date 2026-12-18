@@ -347,6 +347,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   noises narrow that person's circle on the monster's map for a couple of seconds.
 - Message 73: water must never trap you (you can always stand in shallows and get out), still dangerous in currents and deep
   water; cliffs you can fall off and die; fall damage; steep slopes slow you or cannot be run up.
+- Message 74: on the ground you can get up after a short recovery unless a leg is lost or broken; touch shows the on-the-ground
+  state and a Get up button; torches drop, long items only jab weakly, guns can still be fired.
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

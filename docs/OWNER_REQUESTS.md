@@ -296,6 +296,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**74.** And then make things like crawling around on the ground more realistic. Like if there's nothing wrong with you, you can get back up after a little bit, and make sure that as long as you're on the ground, it shows you like the button for touchscreen, like you are on the ground. And you can try to get up, but if you got no leg, obviously you can't. And things like you can't carry a torch, you can't have a stick, or you can have a stick, but you can like barely jab with it. You can obviously keep a shotgun or a pistol and shoot with that. Just different things, and it should be pretty good.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
