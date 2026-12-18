@@ -881,7 +881,7 @@ function buildGhillie(B, A) {
   const ok = i => {
     const o = i * BODY_ST; if (st[o + 8] != 0) return false;
     const face = st[o + 10] / 255, eyeSlot = (st[o + 16] << 24 >> 24) * HUMF;
-    if (BODY.headW[i] > .5 && (face > .25 || eyeSlot > -.035 || P[i * 3 + 2] > fz && P[i * 3 + 1] < browY + .03)) return false;
+    if (BODY.headW[i] > .5 && P[i * 3 + 1] > chinY - .005 && (face > .25 || eyeSlot > -.035 || P[i * 3 + 2] > fz && P[i * 3 + 1] < browY + .03)) return false;   // (the throat is covered: the veil hangs over the face)
     if (BODY.handW[i] > .5 || P[i * 3 + 1] < .07) return false;
     return true;
   };
@@ -905,6 +905,7 @@ function buildGhillie(B, A) {
     const seg = 4, pts = [madd(root, nn, .004)];
     let d = norm(add(mul(nn, .75), [(rnd() - .5) * .6, -.35 - .4 * rnd(), (rnd() - .5) * .6]));
     if (head) d = norm(add(d, [0, 0, -.5]));   // on the hood, strips fall back and to the sides
+    if (head && nn[1] > .45) { d = norm(add(nn, [(rnd() - .5) * .8, .3, (rnd() - .5) * .8])); L *= .75 }   // (on the crown they stand up and flop over: no bald patch on top)
     for (let k = 1; k <= seg; k++) {
       const want = norm(add(mul(d, .6), [0, -.6, 0]));
       d = norm(mix3(d, want, .45 + .1 * k));
@@ -916,6 +917,27 @@ function buildGhillie(B, A) {
     }
     const sk = wearSkin(B, root, null, 3);
     strands.push({pts, n: nn, w: .02 + .022 * rnd(), col: rnd() < .55 ? 1 : 0, ao: .45 + .55 * rnd(), sk});
+  }
+  /* the veil: strips sewn along the hood's front edge, over the brow, hanging as a loose curtain a couple of
+     fingers in front of the face down past the chin; thinner over the eyes, so the wearer can see out and
+     only a glint of eyes or skin shows between them */
+  const c = [0, B.land[3]], headSk = skinOne(4), nVeil = Q === QUAL.low ? 70 : 130;
+  const headish = i => BODY.headW[i] > .5 && st[i * BODY_ST + 8] == 0;
+  for (let s = 0; s < nVeil; s++) {
+    const a = (rnd() * 2 - 1) * 1.25, row = rnd();
+    const y0 = browY + .025 + .03 * row - .015 * smooth(.6, 1.25, abs(a));
+    let r0 = .06; for (let it = 0; it < 20; it++) { const [dd] = wg.outside(cylPt(c, a, y0, r0), headish); if (dd > .012) break; r0 += .004 }
+    const root = cylPt(c, a, y0, r0), nn = norm([sin(a), .3, cos(a)]);
+    const L = (.15 + .09 * rnd()) * (abs(a) < .6 ? 1 : .85), seg = 5, pts = [root];
+    let d = norm([sin(a) * .6 + (rnd() - .5) * .3, .2, cos(a) * .6]);
+    for (let k = 1; k <= seg; k++) {
+      d = norm(mix3(d, [(rnd() - .5) * .15, -1, .08], .5));
+      let p = madd(pts[k - 1], d, L / seg);
+      /* it never lies on the face: kept off the nose, lips and chin */
+      for (let it = 0; it < 3; it++) { const [dd, on] = wg.outside(p); if (dd < .024) p = madd(p, on, .024 - dd) }
+      pts.push(p); d = norm(sub(pts[k], pts[k - 1]));
+    }
+    strands.push({pts, n: nn, w: .012 + .016 * rnd(), col: rnd() < .5 ? 1 : 0, ao: .4 + .5 * rnd(), sk: headSk});
   }
   return ghillieMesh(strands);
 }

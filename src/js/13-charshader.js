@@ -303,7 +303,8 @@ void main(){
      float cv=bsh*(.35+.65*smoothstep(.4,.62,hs_));A=mix(A,uPal[11]*.6+.003,cv*.8);dn+=vec3(0.,cv*.25,0.);R=mix(R,.55,cv);}
     /* (skin is never plastic: a low, broad sheen, a little oilier on the T-zone, broken up by the pores) */
     R=mix(.52,.44,face*smoothstep(.4,.75,fb(p*30.)))-lips*.04;sp=(.06-lips*.025+nail*.18+face*.03*smoothstep(uLand.y-.01,uLand.y+.06,p.y))*(.35+.65*smoothstep(.2,.7,fs.x))*(.75+.5*fb(p*140.));tr=.5;
-    R=mix(R,.3,mouth*(1.-mdp));sp=mix(sp,.3*(1.-mdp),mouth);}
+    R=mix(R,.3,mouth*(1.-mdp));sp=mix(sp,.3*(1.-mdp),mouth);
+    if(uSty3.w>.5&&lips<.5){/* under a ghillie hood: camouflage cream in broad streaks, dark olive and loam */float cp=fb(vec3(p.x*30.,p.y*16.+p.x*9.,p.z*30.)+3.);vec3 pc=cp<.42?vec3(.022,.03,.014):cp<.6?vec3(.05,.045,.025):A*.45;float gp=smoothstep(uLand.x-.16,uLand.x-.1,p.y)*.92;A=mix(A,pc,gp);tr*=1.-.8*gp;sp*=1.-.5*gp;}}
    else{/* cloth */
     int lay=0;float tile=.03,fk=1.;vec3 base=uPal[1];float hm=fT;int kind=top;
     if(surf==1||surf==9&&jk==0){base=uPal[1];hm=fT;kind=top;}
