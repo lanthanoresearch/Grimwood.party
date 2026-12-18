@@ -120,10 +120,13 @@ function cylField(B, c, a0, a1, na, y0, y1, ny, ok, spread = 0) {
 const cylPt = (c, a, y, r) => [c[0] + sin(a) * r, y, c[1] + cos(a) * r];
 
 /* ---------- a mesh in the kit vertex layout (KITV), skinned ---------- */
+/* uv (optional, per vertex): [u, v, kind, sway] -> attribute 5 (cU). u runs along the cloth and v across
+   it, in metres; kind tells the shader how to draw them (+-1 knit, front/back face; +-2 yarn); sway > 0
+   lets the vertex trail the person's motion like hair (never into the body: see charVS) */
 function wearMesh() {
-  const P = [], M = [], S = [], AO = [], I = [];
-  return {P, M, S, AO, I,
-    v(p, mat, skin, ao = 1) { P.push(p[0], p[1], p[2]); M.push(mat); S.push(skin); AO.push(ao); return M.length - 1 },
+  const P = [], M = [], S = [], AO = [], I = [], U = [];
+  return {P, M, S, AO, I, U,
+    v(p, mat, skin, ao = 1, uv) { P.push(p[0], p[1], p[2]); M.push(mat); S.push(skin); AO.push(ao); U.push(uv || null); return M.length - 1 },
     quad(a, b, c, d) { I.push(a, b, c, a, c, d) },
     /* a grid of rows x cols vertex ids (-1 = none) into quads; flip reverses the winding */
     grid(G, rows, cols, wrapC, flip, keep) {
@@ -147,15 +150,27 @@ function wearUpload(m) {
   }
   const big = n > 65535, idx = big ? new Uint32Array(m.I) : new Uint16Array(m.I);
   const va = charVAO(u8, idx);
-  return {va, n: idx.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, free() { gl.deleteVertexArray(va) }};
+  /* the cloth coordinates, when the item has them */
+  let ub = null;
+  if (m.U && m.U.some(Boolean)) {
+    const U = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) { const u = m.U[i]; if (u) for (let k = 0; k < 4; k++) U[i * 4 + k] = u[k] || 0 }
+    gl.bindVertexArray(va); ub = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, U, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 16, 0); gl.bindVertexArray(null);
+  }
+  const w = {va, n: idx.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, uv: !!ub, free() { gl.deleteVertexArray(va); if (ub) gl.deleteBuffer(ub) }};
+  /* tests (scripts/test-wear.mjs) read the item back on the CPU to check it never goes into the body */
+  if (window.__T) w.cpu = {P: Pf, S: m.S, M: m.M};
+  return w;
 }
 /* a thick sheet: front surface points (rows x cols), pushed back along -nrm by th for the back,
    with the four edges closed. Returns nothing; adds to m. */
 function wearSlab(m, F, rows, cols, th, mat, skinOf, backMat = mat) {
   const nF = [], nB = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const p = F[r * cols + c], q = madd(p.p, p.n, -th), s = skinOf ? skinOf(p.p) : null;
-    nF.push(m.v(p.p, mat, s, p.ao ?? 1)); nB.push(m.v(q, backMat, s, (p.ao ?? 1) * .7));
+    const p = F[r * cols + c], q = madd(p.p, p.n, -th), s = p.sk || (skinOf ? skinOf(p.p) : null), uv = p.uv;
+    nF.push(m.v(p.p, mat, s, p.ao ?? 1, uv && [uv[0], uv[1], 1, uv[3] || 0]));
+    nB.push(m.v(q, backMat, s, (p.ao ?? 1) * .7, uv && [uv[0], uv[1], -1, uv[3] || 0]));
   }
   m.grid(nF, rows, cols, false, false); m.grid(nB, rows, cols, false, true);
   const rim = (ids) => { for (let k = 0; k < ids.length - 1; k++) { const a = ids[k], b = ids[k + 1]; m.quad(nF[a], nF[b], nB[b], nB[a]) } };
@@ -166,82 +181,159 @@ function wearSlab(m, F, rows, cols, th, mat, skinOf, backMat = mat) {
 }
 
 /* ---------- the knitted scarf ---------- */
-/* Two soft wraps round the neck, resting on the collar and shoulders, and two wide flat ends hanging
-   off-centre on the chest, tucked under the outer wrap, with a fringe. */
+/* A chunky rib-knit scarf wound twice round the neck, snug from the collar up to just under the jaw,
+   with its two ends coming out from under the lower turn at the collarbones and lying flat down the
+   chest, one longer than the other, finished with a yarn fringe. Every part is a thick soft piece of
+   knit: the turns are flattened rolls, the ends drape over the chest (and bust) and fall straight below
+   it, they never go into the body, and they swing a little as the person moves. The stitches are drawn
+   from cloth coordinates (u along the scarf, v across it) so the ribs follow the scarf everywhere. */
 function buildScarf(B) {
-  const J = B.J, m = wearMesh(), rnd = rng32(hashStr('scarf' + B.key));
+  const J = B.J, m = wearMesh(), rnd = rng32(hashStr('scarf' + B.key)), st = BODY.st;
+  const dh = J.hea[1] - BODY.J0.hea[1], chin = HUMLAND.chinY + dh, yN = B.land[0];
   const notArm = i => BODY.armW[i] < .2 && BODY.handW[i] < .1;
-  const yN = B.land[0];                                  // the shirt's neckline
-  /* the neck's centre */
+  /* the head proper (jaw, chin, skull): the scarf keeps clear of it */
+  const headOnly = i => BODY.headW[i] > .9 && st[i * BODY_ST + 8] == 0;
+  const wg = wearGrid(B);
+  /* the neck's centre, a little above the neckline */
   let cx = 0, cz = 0, cn = 0;
   for (let i = 0; i < BODY.nv; i++) { const y = B.P[i * 3 + 1]; if (abs(y - (yN + .035)) < .008 && BODY.headW[i] > .2 && notArm(i)) { cx += B.P[i * 3]; cz += B.P[i * 3 + 2]; cn++ } }
   const c = [cn ? cx / cn : 0, cn ? cz / cn : J.nec[2]];
-  const y0 = yN - .08, y1 = yN + .09;
-  const F = cylField(B, c, -PI, PI, 48, y0, y1, 34, notArm);
+  /* the body round the neck: neck, collar and shoulders (not the head) */
+  const F = cylField(B, c, -PI, PI, 64, yN - .09, chin + .05, 48, i => notArm(i) && BODY.headW[i] < .95);
   const rAt = (a, y) => F.r(a, y);
-  /* wraps: centre height, half height, half thickness; the front sags lower than the back */
-  const wraps = [{y: yN - .002, hh: .026, ht: .0125, gap: .003}, {y: yN + .03, hh: .024, ht: .012, gap: .006}];
-  const NU = 56, NV = 12;
-  wraps.forEach((W, k) => {
-    const G = [];
+  /* front (a = 0) .. back (a = PI): the turns sit lower in front, where the neck meets the chest */
+  const fb_ = a => 1 - max(0, cos(a)) ** 2;   // the dip is only at the front: over the shoulders it stays up on the neck
+  /* two turns: centre heights front/back, half height, half thickness, how far out they sit */
+  const turns = [
+    {yf: yN - .002, yb: yN + .026, hh: .025, ht: .0135, out: .0},
+    {yf: yN + .032, yb: yN + .06, hh: .023, ht: .0125, out: .004},
+  ];
+  const neckSkin = (p, y) => skinMix(wearSkin(B, p, notArm, 6), skinOne(3), lerp(.15, .6, smooth(yN, yN + .06, y)));
+  /* Each turn is a soft roll with an elliptical section, seated against the body's profile at its
+     angle: pushed out just enough to clear the neck and collar everywhere, and allowed to ride up a
+     little where the shoulders slope out (rather than standing off them like a ruff). Under the jaw
+     it is kept clear of the head. Then the seat is smoothed round the neck. */
+  const NU = 72, NV = 14, sec = [];
+  for (let j = 0; j < NV; j++) { const ph = j / NV * TAU; sec.push([cos(ph), sin(ph), 1 + .1 * cos(ph * 4)]) }
+  const clr = .003;
+  const seat = (a, yc, hh, ht) => {
+    let R = 0;
+    for (const [cp, sp, sq] of sec) R = max(R, rAt(a, yc + sp * hh * sq) + clr - cp * ht * sq * (cp > 0 ? .85 : 1));
+    return R;
+  };
+  turns.forEach((W, k) => {
+    const Y = new Float32Array(NU), RR = new Float32Array(NU), HH = new Float32Array(NU), HT = new Float32Array(NU);
     for (let i = 0; i < NU; i++) {
-      const a = -PI + i / NU * TAU, fr = max(0, cos(a));
-      const yc = W.y - .012 * fr * fr + .004 * sin(a * 2 + k * 1.7);
-      const hh = W.hh * (1 + .12 * sin(a * 3 + k * 2.1)), ht = W.ht * (1 + .18 * sin(a * 2 + 1 + k));
-      /* the wrap's middle: on the neck at its widest over the wrap's height, plus the knit's thickness */
-      let base = 0; for (let s = -1; s <= 2; s++) base = max(base, rAt(a, yc + s * hh * .35));
-      /* it hugs the neck: where the shoulders slope out below, the cloth rests on them instead (below) */
-      base = min(base, rAt(a, W.y + .035) + .012 + k * .004);
-      const R = base + ht + W.gap;
+      const a = -PI + i / NU * TAU, f = fb_(a);
+      const y0 = lerp(W.yf, W.yb, f) + .003 * sin(a * 2 + k * 1.7);
+      /* the knit bunches as it goes round: the roll's height and thickness vary a little */
+      const hh = W.hh * (1 + .1 * sin(a * 3 + k * 2.1) + .05 * sin(a * 7 + k)), ht = W.ht * (1 + .14 * sin(a * 2 + 1 + k));
+      let best = 1e9, by = y0, bR = 0;
+      for (let s = 0; s <= 8; s++) {
+        const yc = y0 + s * .002, R = seat(a, yc, hh, ht);
+        /* the top of the roll stays clear of the jaw and the back of the skull */
+        const top = cylPt(c, a, yc + hh, R - ht * .3), [dd] = wg.outside(top, headOnly);
+        const cost = R + s * .002 * .6 + (dd < .008 ? (.008 - dd) * 6 : 0);
+        if (cost < best) { best = cost; by = yc; bR = R }
+      }
+      Y[i] = by; RR[i] = bR + W.out; HH[i] = hh; HT[i] = ht;
+    }
+    /* smooth the seat round the neck (never pulling it in below where it fits) */
+    for (let it = 0; it < 10; it++) {
+      const y2 = new Float32Array(Y), r2 = new Float32Array(RR);
+      for (let i = 0; i < NU; i++) { const l = (i + NU - 1) % NU, r = (i + 1) % NU; y2[i] = (Y[l] + 2 * Y[i] + Y[r]) / 4; r2[i] = max(RR[i], (RR[l] + 2 * RR[i] + RR[r]) / 4) }
+      Y.set(y2); RR.set(r2);
+    }
+    /* the roll's radius after the smoothing: refit so its section clears the body at the new heights */
+    for (let i = 0; i < NU; i++) RR[i] = max(RR[i], seat(-PI + i / NU * TAU, Y[i], HH[i], HT[i]) + W.out);
+    const G = [], u0 = k * .7;
+    let uAcc = 0, prev = null;
+    for (let i = 0; i <= NU; i++) {
+      const ii = i % NU, a = -PI + i / NU * TAU, yc = Y[ii], R = RR[ii], hh = HH[ii], ht = HT[ii];
+      const ctr = cylPt(c, a, yc, R);
+      if (prev) uAcc += dist(prev, ctr); prev = ctr;
       for (let j = 0; j < NV; j++) {
-        const ph = j / NV * TAU, cp = cos(ph), sp = sin(ph);
-        /* soft rolled cloth: a rounded, slightly squared section, with diagonal creases where it twists */
-        const sq = 1 + .12 * cos(ph * 4), crease = .0022 * sin(a * 9 + ph * 2 + k * 3) + .0012 * sin(a * 17 - ph * 3);
-        let r = R + cp * ht * sq + crease, y = yc + sp * hh * sq;
-        /* resting on the body: where the shoulders or chest are in the way the cloth bunches up on
-           them (it moves up, never out into wings); then it never goes under the skin or collar */
-        const clr = .0025 + W.gap * .4;
-        for (let s = 0; s < 14 && r < rAt(a, y) + clr; s++) y += .003;
-        r = max(r, rAt(a, y) + clr);
+        const [cp, sp, sq] = sec[j];
+        let r = R + cp * ht * sq * (cp > 0 ? .85 : 1), y = yc + sp * hh * sq;
+        r = max(r, rAt(a, y) + clr * .5);
         const p = cylPt(c, a, y, r);
-        G.push(m.v(p, 7, null, .55 + .45 * (.5 + .5 * cp)));
+        /* v runs round the roll's cross-section: the scarf's width folded into a roll */
+        const v = j / NV * 2.2 * (2 * (hh + ht));
+        G.push(m.v(p, 7, neckSkin(p, y), .5 + .5 * (.5 + .5 * cp), [u0 + uAcc, v, 1, 0]));
       }
     }
-    /* rows are angles round the neck, columns the cross-section; both close on themselves */
+    /* rows are angles round the neck (the last row repeats the first, for the stitch coordinates) */
     for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
-      const i1 = (i + 1) % NU, j1 = (j + 1) % NV;
-      m.quad(G[i * NV + j], G[i * NV + j1], G[i1 * NV + j1], G[i1 * NV + j]);
+      const j1 = (j + 1) % NV;
+      m.quad(G[i * NV + j], G[i * NV + j1], G[(i + 1) * NV + j1], G[(i + 1) * NV + j]);
     }
   });
-  /* the hanging ends: flat knitted strips lying on the chest, from under the outer wrap */
-  const T = cylField(B, [0, J.che[2] - .02], -1.2, 1.2, 40, J.che[1] - .05, yN + .05, 40, notArm, 2.5);
-  const ends = [{a: .34, len: .27, w: .105, lay: 1, tw: .05}, {a: .12, len: .2, w: .1, lay: 0, tw: -.08}];
+  /* the ends: from under the lower turn at the collarbones, down the chest */
+  const cc = [0, J.che[2] - .02];
+  const T = cylField(B, cc, -1.3, 1.3, 52, J.pel[1] - .05, yN + .06, 60, notArm, 1.5);
+  const torso = i => notArm(i) && BODY.headW[i] < .3;
+  const ends = [
+    {a: .42, len: .36, w: .118, lay: 0, lean: -.2, seed: 1},     // the long end, over the left of the chest
+    {a: -.3, len: .27, w: .112, lay: .006, lean: .14, seed: 2},   // the shorter end, on top, to the right
+  ];
   for (const E of ends) {
-    const rows = 22, cols = 9, pts = [];
-    const topY = wraps[0].y + .006, ra = (a, y) => T.r(a, y);
+    const rows = 30, cols = 11, pts = [], topY = turns[0].yf + .004;
+    /* down the strip, it may not come in toward the body faster than cloth falls (drapes over the bust) */
+    const rPrev = new Float32Array(cols).fill(0);
+    let uAcc = 0;
     for (let r = 0; r < rows; r++) {
       const t = r / (rows - 1), y = topY - E.len * t;
-      for (let cI = 0; cI < cols; cI++) {
-        const u = cI / (cols - 1) - .5, w = E.w * (1 + .08 * t);
-        /* across the strip: a gentle sideways lean, a soft wave down its length */
-        let a = E.a + E.tw * t + u * w / .16;
-        let yy = y + u * .02 * t;
-        if (r == rows - 1) yy -= (cI % 2 ? .0 : .014) + .004 * rnd();       // fringe
-        const rr = ra(a, yy) + .006 + E.lay * .007 + .003 * sin(t * 7 + u * 3) * t;
-        /* near the top it rises up into the wrap */
-        const up = smooth(.18, 0, t), rw = rAt(a, yy) + .013;
-        const R = lerp(rr, max(rr, rw), up);
-        const p = cylPt([0, J.che[2] - .02], a, yy, R);
-        const n = norm([sin(a), 0, cos(a)]);
-        pts.push({p, n, ao: .6 + .4 * smooth(0, .3, t)});
+      if (r) uAcc = E.len * t;
+      for (let ci = 0; ci < cols; ci++) {
+        const u = ci / (cols - 1) - .5;
+        /* a strip of knit, a touch wider as it hangs; the end leans in toward the middle as it falls */
+        const w = E.w * (.62 + .38 * smooth(0, .22, t) + .05 * t);   // gathered where it comes out of the wrap
+        const ac = E.a + E.lean * t * t;
+        let yy = y;
+        /* the bottom edge, straight across with the corners just softened */
+        if (r == rows - 1) yy += .004 * (abs(u) * 2) ** 4;
+        const a = ac + u * w / max(.08, T.r(ac, yy));
+        let rr = T.r(a, yy) + .004 + E.lay;
+        /* soft lengthwise folds that grow toward the hem, and edges that curl in a little */
+        rr += t * (.0035 * sin(u * PI * 2.2 + E.seed * 1.3 + t * 2) + .002 * sin(u * PI * 4.4 + E.seed)) + .003 * (abs(u) * 2) ** 3;
+        if (r) rr = max(rr, rPrev[ci] - .42 * (E.len / (rows - 1)));
+        /* at the top it rises out from under the turn */
+        const up = smooth(.16, 0, t), rw = rAt(a, yy) + turns[0].ht * 1.1;
+        rr = lerp(rr, max(rr, rw), up);
+        rPrev[ci] = rr;
+        const p = cylPt(cc, a, yy, rr), n = norm([sin(a), 0, cos(a)]);
+        /* the lower part swings (sway grows down the strip) */
+        pts.push({p, n, ao: .55 + .45 * smooth(0, .22, t), uv: [E.len * (1 - t) + 2 + E.seed, (u + .5) * w, 1, .55 * smooth(.2, 1, t)]});
       }
     }
-    wearSlab(m, pts, rows, cols, .0075, 7, null);
-  }
-  /* skin weights: nearest neck and chest vertices; what sits high on the neck follows the head a little */
-  for (let i = 0; i < m.M.length; i++) {
-    const y = m.P[i * 3 + 1];
-    m.S[i] = skinMix(wearSkin(B, [m.P[i * 3], m.P[i * 3 + 1], m.P[i * 3 + 2]], notArm, 6), skinOne(2), lerp(.3, .75, smooth(yN + .03, yN - .03, y)));
+    /* skin: the chest; just under the turns it follows the neck a little */
+    for (const q of pts) q.sk = skinMix(wearSkin(B, q.p, torso, 6), skinOne(2), .35);
+    wearSlab(m, pts, rows, cols, .0085, 7, null);
+    /* the fringe: tufts of yarn along the bottom edge */
+    const nT = 9;
+    for (let k = 0; k < nT; k++) {
+      const u = (k + .5) / nT, i0 = (rows - 1) * cols, fu = u * (cols - 1), c0 = floor(fu), c1 = min(cols - 1, c0 + 1);
+      const root = mix3(pts[i0 + c0].p, pts[i0 + c1].p, fu - c0), sk = pts[i0 + c0].sk;
+      const L = .042 + .012 * rnd(), n = norm([sin(E.a), 0, cos(E.a)]);
+      const seg = 5, ring = 5, rT = .0034, ids = [];
+      let tip = [0, 0, 0];
+      for (let s = 0; s <= seg; s++) {
+        const t = s / seg;
+        /* hangs straight down, splaying a touch; never back into the body */
+        let q = [root[0] + (rnd() - .5) * .004 * t, root[1] - L * t - .003, root[2] + .0015 * t];
+        const [dd, on] = wg.outside(q, torso); if (dd < .005) q = madd(q, on, .005 - dd);
+        if (s == seg) tip = q;
+        for (let e = 0; e < ring; e++) {
+          const ph = e / ring * TAU, rr = rT * (1 - .45 * t * t);
+          const sd = [cos(ph), 0, sin(ph)];
+          ids.push(m.v(madd(q, sd, rr), 7, sk, .6 + .3 * t, [t * L, ph / TAU * .02, 2, .55 + .35 * t]));
+        }
+      }
+      for (let s = 0; s < seg; s++) for (let e = 0; e < ring; e++) { const e1 = (e + 1) % ring; m.quad(ids[s * ring + e], ids[s * ring + e1], ids[(s + 1) * ring + e1], ids[(s + 1) * ring + e]) }
+      /* a little cap on the tip */
+      const tc = m.v(add(tip, [0, -.002, 0]), 7, sk, .6, [L, 0, 2, .9]);
+      for (let e = 0; e < ring; e++) m.I.push(ids[seg * ring + e], ids[seg * ring + (e + 1) % ring], tc);
+    }
   }
   return wearUpload(m);
 }
@@ -255,8 +347,8 @@ function buildHockey(B) {
   const J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1];
   const headOnly = i => BODY.headW[i] > .6 && BODY.st[i * BODY_ST + 8] == 0;
   const c = [0, B.land[3]], eyeY = B.land[2], noseY = B.land[1], chin = HUMLAND.chinY + dh;
-  const yb = chin - .018, yt = eyeY + .085, A0 = 1.25;
-  const F = cylField(B, c, -A0, A0, 60, yb - .02, yt + .02, 60, headOnly, 3);
+  const yb = chin - .008, yt = eyeY + .085, A0 = 1.25;
+  const F = cylField(B, c, -A0, A0, 60, yb - .02, yt + .02, 60, headOnly, 1.8);
   const eA = s => atan2(B.eyes[s][0] - c[0], B.eyes[s][2] - c[1]);
   const eL = eA('L'), eR = eA('R'), eyR = .0175 / .085;   // eye holes: half width in angle, half height in m below
   /* the shape: < 0 is mask. Outline: a rounded shield, widest at the cheekbones, narrowing to the chin */
@@ -285,7 +377,10 @@ function buildHockey(B) {
     gv.push({a, y, edge});
   }
   /* the shell surface: spanned face + stand-off; it bulges a little more at the chin and brow */
-  const R = (a, y) => F.r(a, y) + .013 + .004 * smooth(noseY - .02, yb, y) + .002 * smooth(eyeY, yt, y);
+  /* below the point of the chin the shell curls in under it (it never hangs down the throat) */
+  const yc0 = chin + .012;
+  const R = (a, y) => y > yc0 ? F.r(a, y) + .013 + .004 * smooth(noseY - .02, yb, y) + .002 * smooth(eyeY, yt, y)
+    : F.r(a, yc0) + .017 - (yc0 - y) * 1.1 * (yc0 - y) / .02;
   const th = .0045, head = skinOne(4);
   const front = [], back = [];
   for (const g of gv) {
@@ -320,6 +415,96 @@ function buildHockey(B) {
   };
   strap(eyeY + .045, eyeY + .06, A0 - .2);
   strap(noseY - .012, eyeY - .03, A0 - .32);
+  return wearUpload(m);
+}
+
+/* ---------- the hood ---------- */
+/* A jersey hood up over the head: loose round the skull with a little point at the back, a face
+   opening framed by a thick hem from the hairline down past the cheeks, its two front edges coming
+   together in a V at the throat, and the lower part falling onto the shoulders. Built in spherical
+   coordinates round the middle of the head from the person's own head, neck and shoulders, so it fits
+   every head shape and hairline. The opening's edge is cut cleanly (vertices snapped onto the curve). */
+function buildHood(B) {
+  const J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], st = BODY.st;
+  const eyeY = B.land[2], chin = HUMLAND.chinY + dh, yN = B.land[0];
+  const C = [0, eyeY + .025, B.land[3] - .015];
+  const ok = i => BODY.armW[i] < .15 && st[i * BODY_ST + 8] == 0 && B.P[i * 3 + 1] > yN + .005;   // the head and neck, not the shoulders
+  /* the body's radius from C per (azimuth, elevation) cell: 0 faces forward, + to the person's left */
+  const NA = 72, NE = 56, E0 = -1.25, E1 = 1.55, de = (E1 - E0) / NE, da = TAU / NA, Fd = new Float32Array(NA * NE);
+  for (let i = 0; i < BODY.nv; i++) {
+    if (!ok(i)) continue;
+    const x = B.P[i * 3] - C[0], y = B.P[i * 3 + 1] - C[1], z = B.P[i * 3 + 2] - C[2], r = hypot(x, y, z);
+    const a = atan2(x, z), e = asin(clamp(y / r, -1, 1));
+    if (e < E0 || e >= E1) continue;
+    const ai = floor((a + PI) / da) % NA, ei = floor((e - E0) / de);
+    if (r > Fd[ei * NA + ai]) Fd[ei * NA + ai] = r;
+  }
+  const at = (ai, ei) => Fd[clamp(ei, 0, NE - 1) * NA + ((ai % NA) + NA) % NA];
+  for (let it = 0; it < 16; it++) for (let ei = 0; ei < NE; ei++) for (let ai = 0; ai < NA; ai++) {
+    if (Fd[ei * NA + ai] > 0) continue;
+    let s_ = 0, n = 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = at(ai + u, ei + v); if (r > 0) { s_ += r; n++ } }
+    if (n) Fd[ei * NA + ai] = s_ / n;
+  }
+  /* cloth spans hollows (behind the ears, the nape): a max filter, then a blur */
+  /* (round the head only: below the skull a ray from the middle meets the neck further down at every
+     step, and spreading those would balloon the hood) */
+  { const G = new Float32Array(Fd), eS = asin(clamp((HUMLAND.chinY + dh - C[1]) / .1, -1, 1)); for (let ei = 0; ei < NE; ei++) { const sv = E0 + (ei + .5) * de > eS ? 2 : 0; for (let ai = 0; ai < NA; ai++) { let mx = 0; for (let v = -sv; v <= sv; v++) for (let u = -3; u <= 3; u++) mx = max(mx, at(ai + u, ei + v) - .0015 * (u * u + v * v)); G[ei * NA + ai] = mx } } Fd.set(G) }
+  for (let it = 0; it < 3; it++) { const H = new Float32Array(Fd); for (let ei = 0; ei < NE; ei++) for (let ai = 0; ai < NA; ai++) H[ei * NA + ai] = (at(ai - 1, ei) + at(ai + 1, ei) + at(ai, ei - 1) + at(ai, ei + 1) + 4 * at(ai, ei)) / 8; Fd.set(H) }
+  const fr = (a, e) => {
+    const u = (a + PI) / da - .5, v = clamp((e - E0) / de - .5, 0, NE - 1.001), i = floor(u), j = floor(v), fu = u - i, fv = v - j;
+    return lerp(lerp(at(i, j), at(i + 1, j), fu), lerp(at(i, j + 1), at(i + 1, j + 1), fu), fv);
+  };
+  const elev = y => asin(clamp((y - C[1]) / .1, -1, 1));
+  const eTop = elev(eyeY + .052), eChin = elev(chin - .004), eLow = E0 + .02;
+  /* the face opening, < 0 inside the hood's cloth: a rounded arch over the brow, straight down the
+     cheeks in front of the ears, closing to a V at the throat */
+  const open = (a, e) => {
+    const aw = e > elev(eyeY) ? 1.02 * sqrt(max(.0, 1 - ((e - elev(eyeY)) / (eTop - elev(eyeY))) ** 2.2)) + .001
+      : e > eChin ? 1.02 - .2 * smooth(elev(eyeY), eChin, e) : lerp(.82, .1, smooth(eChin, eLow + .15, e));
+    return (aw - abs(a)) * .09;   // + inside the opening
+  };
+  /* the lower edge: round the base of the neck, resting on the collar (a little lower at the back) */
+  const yCut = a => scarfOn(B.A) ? yN + .045 : yN + lerp(.032, .012, smooth(.3, .8, cos(a)));
+  const shape = (a, e) => max(open(a, e), e - E1 + .02, eLow - e, (yCut(a) - (C[1] + sin(e) * fr(a, e))) * 2);   // < 0: cloth
+  /* the outer surface radius: loose, roomier at the back of the crown (the hood's point) */
+  const R = (a, e) => {
+    const back = smooth(.3, -.6, cos(a)) * smooth(.0, 1.0, e);
+    return fr(a, e) + .016 + .02 * back + .006 * smooth(.3, 1.4, e);
+  };
+  const GA = 96, GE = 60, ga = TAU / GA, ge = (E1 - eLow) / GE;
+  const keep = new Uint8Array(GA * GE);
+  for (let j = 0; j < GE; j++) for (let i = 0; i < GA; i++) keep[j * GA + i] = shape(-PI + (i + .5) * ga, eLow + (j + .5) * ge) < 0 ? 1 : 0;
+  const K = (i, j) => j >= 0 && j < GE && keep[j * GA + ((i % GA) + GA) % GA];
+  const pt = (a, e, r) => [C[0] + sin(a) * cos(e) * r, C[1] + sin(e) * r, C[2] + cos(a) * cos(e) * r];
+  const headish = i => BODY.headW[i] > .4 && st[i * BODY_ST + 8] == 0;
+  const skinAt = (p) => { const y = p[1]; return skinMix(wearSkin(B, p, i => BODY.armW[i] < .2, 5), skinOne(4), smooth(chin - .02, chin + .04, y) * .85) };
+  const front = [], back = [], th = .006;
+  for (let j = 0; j <= GE; j++) for (let i = 0; i <= GA; i++) {
+    const used = K(i - 1, j - 1) || K(i, j - 1) || K(i - 1, j) || K(i, j);
+    if (!used) { front.push(-1); back.push(-1); continue }
+    let a = -PI + i * ga, e = eLow + j * ge;
+    const edge = !(K(i - 1, j - 1) && K(i, j - 1) && K(i - 1, j) && K(i, j)) && i % GA != 0;
+    if (edge) for (let it = 0; it < 4; it++) {
+      const f = shape(a, e), h = 1e-4, gA = (shape(a + h, e) - f) / h, gE = (shape(a, e + h) - f) / h, g2 = gA * gA + gE * gE || 1;
+      a -= clamp(f * gA / g2, -ga, ga); e -= clamp(f * gE / g2, -ge, ge);
+    }
+    const r = R(a, e), p = pt(a, e, r), sk = skinAt(p);
+    /* the hem round the opening rolls outward a little and is thicker */
+    const hem = smooth(-.012, 0, open(a, e)) * (j > 0 ? 1 : 0);
+    const uv = [a * r, e * .1, 1, 0];
+    front.push(m.v(madd(p, norm(sub(p, C)), .004 * hem), 16, sk, edge ? .75 : 1));
+    back.push(m.v(pt(a, e, r - th - .003 * hem), 16, sk, .45));
+  }
+  const W = GA + 1;
+  for (let j = 0; j < GE; j++) for (let i = 0; i < GA; i++) {
+    if (!K(i, j)) continue;
+    const a = j * W + i, b = a + 1, d = a + W, e = d + 1;
+    m.quad(front[a], front[b], front[e], front[d]); m.quad(back[a], back[d], back[e], back[b]);
+    if (!K(i, j - 1)) m.quad(front[b], front[a], back[a], back[b]);
+    if (!K(i, j + 1)) m.quad(front[d], front[e], back[e], back[d]);
+    if (!K(i - 1, j)) m.quad(front[a], front[d], back[d], back[a]);
+    if (!K(i + 1, j)) m.quad(front[e], front[b], back[b], back[e]);
+  }
   return wearUpload(m);
 }
 
@@ -437,42 +622,57 @@ function buildGlasses(B, dark) {
 }
 
 /* ---------- the thermal poncho ---------- */
-/* A square of insulated ripstop with a space-blanket lining, over the head: it falls from the shoulders
-   over the arms to mid-thigh, longer front and back, in loose vertical folds. */
+/* A square of insulated ripstop with a space-blanket lining, worn point-down over the head: it sits on
+   the shoulders, falls almost straight over the arms (the side points reach the wrists) and down the
+   chest and back (the front and back points to mid-thigh), in soft vertical folds. The sides are
+   carried partly by the upper arms so a swinging arm moves the cloth instead of going through it. */
 function buildPoncho(B) {
   const J = B.J, m = wearMesh(), yN = B.land[0];
-  const c = [0, J.che[2] + .005], y0 = J.knL[1] + .17, y1 = yN + .05;
-  const F = cylField(B, c, -PI, PI, 64, y0 - .1, y1 + .02, 60, null, 2);
-  const NU = 72, NV = 34, G = [], Gi = [];
-  /* a square of cloth worn point-down: long in front and behind, shorter over the arms */
-  const hem = a => y0 + .06 - .16 * cos(a) ** 2 * (cos(a) > 0 ? 1 : .92) + .012 * sin(a * 3);
-  const shoulderY = J.shL[1] + .03;
-  const outer = [];
+  const c = [0, J.che[2] + .005], yLow = J.knL[1] + .2, y1 = yN + .045;
+  const F = cylField(B, c, -PI, PI, 72, yLow - .15, y1 + .02, 64, null, 2.2);
+  const shoulderY = J.shL[1] + .035;
+  /* the hem: four points (front, back, over each arm), highest between them */
+  const hem = a => { const k = abs(cos(2 * a)), side = abs(sin(a)); return yLow + (1 - k ** 1.6) * .17 + side * side * .07 + .006 * sin(a * 5) };
+  const NU = 96, NV = 36;
+  /* the radius of the outer surface at (angle, row) */
+  const R = new Float32Array(NU * NV), Y = new Float32Array(NU * NV);
   for (let i = 0; i < NU; i++) {
     const a = -PI + i / NU * TAU, yh = hem(a);
-    let rPrev = 0;
+    let rS = 0, prev = 0;
     for (let j = 0; j < NV; j++) {
       const t = j / (NV - 1), y = lerp(y1, yh, t);
-      /* follows the shoulders, then falls nearly straight, flaring a little toward the hem */
-      let base = F.r(a, y) + .012;
-      if (y < shoulderY) base = max(base, rPrev - .03 * (y1 - yh) / NV);
-      rPrev = base;
-      /* loose vertical folds that deepen toward the hem */
-      const below = smooth(shoulderY, y0, y);
-      outer.push(base + below * (.012 + .03 * sin(a * 7 + 1.3) ** 2 + .01 * sin(a * 13 + y * 9)) + below * below * .02);
+      let r = F.r(a, y) + .014;
+      if (y < shoulderY) {
+        /* below the shoulders it hangs: a cone that flares a little, never in toward the body */
+        if (!rS) rS = prev;
+        r = max(r, rS + (shoulderY - y) * .1, prev - .004);
+      }
+      /* soft vertical folds that deepen toward the hem */
+      const below = smooth(shoulderY, yLow, y);
+      const fold = below * (.006 * sin(a * 9 + 1.3) + .004 * sin(a * 17 + 2.1) + .0025 * sin(a * 29));
+      prev = r; R[i * NV + j] = r + max(fold, -.003); Y[i * NV + j] = y;
     }
   }
-  /* skin: the chest high up, the pelvis and the thighs low down; never the arms */
+  /* smooth round the body so the cloth spans gaps (between the arms and the sides) */
+  for (let it = 0; it < 3; it++) {
+    const T = new Float32Array(R);
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const l = ((i + NU - 1) % NU) * NV + j, r = ((i + 1) % NU) * NV + j; T[i * NV + j] = max(R[i * NV + j], (R[l] + 2 * R[i * NV + j] + R[r]) / 4) }
+    R.set(T);
+  }
+  /* skin: the chest high up, the pelvis low down; over the arms partly the upper arm */
   const torso = i => BODY.armW[i] < .15 && BODY.headW[i] < .3;
-  const skinAt = (p, y) => {
-    const s = wearSkin(B, p, torso, 6), low = smooth(J.pel[1] + .05, y0, y);
-    return skinMix(skinMix(s, skinOne(y > J.spi[1] ? 2 : 0), .6 - .3 * low), skinOne(0), 0);
+  const skinAt = (p, a, y) => {
+    let s = skinMix(wearSkin(B, p, torso, 6), skinOne(y > J.spi[1] ? 2 : 0), .5);
+    const arm = abs(sin(a)) ** 4 * smooth(shoulderY + .02, shoulderY - .15, y) * .45;
+    if (arm > .01) s = skinMix(s, skinOne(a > 0 ? 5 : 8), arm);
+    return s;
   };
+  const G = [], Gi = [];
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
-    const a = -PI + i / NU * TAU, t = j / (NV - 1), y = lerp(y1, hem(a), t), r = outer[i * NV + j];
-    const p = cylPt(c, a, y, r), s = skinAt(p, y);
+    const a = -PI + i / NU * TAU, t = j / (NV - 1), y = Y[i * NV + j], r = R[i * NV + j];
+    const p = cylPt(c, a, y, r), s = skinAt(p, a, y);
     G.push(m.v(p, 17, s, .65 + .35 * smooth(0, .15, t)));
-    Gi.push(m.v(cylPt(c, a, y, r - .004), 18, s, .5));
+    Gi.push(m.v(cylPt(c, a, y, r - .005), 18, s, .5));
   }
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV - 1; j++) {
     const i1 = (i + 1) % NU, a = i * NV + j, b = i1 * NV + j, d = i * NV + j + 1, e = i1 * NV + j + 1;
@@ -485,13 +685,12 @@ function buildPoncho(B) {
     m.quad(G[i1 * NV], G[i * NV], Gi[i * NV], Gi[i1 * NV]);
   }
   /* a rolled collar round the neck opening */
-  const NC = 10;
-  const ring = [];
+  const NC = 10, ring = [];
   for (let i = 0; i < NU; i++) {
     const a = -PI + i / NU * TAU;
     for (let k = 0; k < NC; k++) {
-      const ph = k / NC * TAU, r = outer[i * NV] + .004 + cos(ph) * .006, y = y1 + .002 + sin(ph) * .009;
-      ring.push(m.v(cylPt(c, a, y, r), 17, skinAt(cylPt(c, a, y, r), y), .7 + .3 * cos(ph)));
+      const ph = k / NC * TAU, r = R[i * NV] + .004 + cos(ph) * .007, y = y1 + .003 + sin(ph) * .01;
+      ring.push(m.v(cylPt(c, a, y, r), 17, skinAt(cylPt(c, a, y, r), a, y), .7 + .3 * cos(ph)));
     }
   }
   for (let i = 0; i < NU; i++) for (let k = 0; k < NC; k++) { const i1 = (i + 1) % NU, k1 = (k + 1) % NC; m.quad(ring[i * NC + k], ring[i * NC + k1], ring[i1 * NC + k1], ring[i1 * NC + k]) }
@@ -588,11 +787,12 @@ function ghillieMesh(strands) {
 }
 
 /* ---------- which items a person wears, built and cached per body ---------- */
-const hockeyOn = A => (A.f | 0) == 2, bandanaOn = A => (A.f | 0) == 1 || (A.f | 0) == 8;
+const hoodOn = A => (A.hat | 0) == 3 && !ghillieOn(A), hockeyOn = A => (A.f | 0) == 2, bandanaOn = A => (A.f | 0) == 1 || (A.f | 0) == 8;
 function wearList(A) {
   const L = [];
   if (scarfOn(A) && !ponchoOn(A) && !ghillieOn(A)) L.push('scarf');
   if (hockeyOn(A)) L.push('hockey');
+  if (hoodOn(A)) L.push('hood');
   if (bandanaOn(A)) L.push('bandana');
   const fc = A.f | 0; if (fc == 5) L.push('glasses'); else if (fc == 6 || fc == 8) L.push('shades');
   if (ponchoOn(A)) L.push('poncho');
@@ -605,7 +805,7 @@ function wearOf(B, A, item, force) {
   if (w) { WEAR.cache.delete(k); WEAR.cache.set(k, w); return w }
   if (!force && WEAR.queue >= 1) return null;   // one new item per frame; the rest wait a frame
   WEAR.queue++;
-  w = item == 'scarf' ? buildScarf(B) : item == 'hockey' ? buildHockey(B) : item == 'bandana' ? buildBandana(B) : item == 'glasses' ? buildGlasses(B, 0) : item == 'shades' ? buildGlasses(B, 1) : item == 'poncho' ? buildPoncho(B) : buildGhillie(B, A);
+  w = item == 'scarf' ? buildScarf(B) : item == 'hockey' ? buildHockey(B) : item == 'hood' ? buildHood(B) : item == 'bandana' ? buildBandana(B) : item == 'glasses' ? buildGlasses(B, 0) : item == 'shades' ? buildGlasses(B, 1) : item == 'poncho' ? buildPoncho(B) : buildGhillie(B, A);
   WEAR.cache.set(k, w);
   if (WEAR.cache.size > 48) { const [k0, o] = WEAR.cache.entries().next().value; WEAR.cache.delete(k0); o.free() }
   return w;
@@ -624,7 +824,7 @@ function drawWear(e, A, B, P, main, d) {
       /* far away and in shadow passes, an even thinning of the strips */
       if (!main) n = floor(w.n * .4 / 6) * 6; else if (d > 7) n = floor(w.n * (d < 16 ? .55 : .3) / 6) * 6;
       setU(P, {uKind: 3, uSway: hairSway(e)});
-    } else setU(P, {uKind: 1});
+    } else setU(P, w.uv ? {uKind: 1, uSway: hairSway(e)} : {uKind: 1});
     gl.bindVertexArray(w.va); gl.drawElements(gl.TRIANGLES, n, w.t, 0); ST.dc++; ST.tri += n / 3;
   }
   setU(P, {uKind: 0});

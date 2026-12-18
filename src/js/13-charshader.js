@@ -37,7 +37,9 @@ void main(){
  float ql=length(qr);qr/=ql;qd/=ql;
  vec3 P=uK*(qrot(qr,p)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
  vN=qrot(qr,n);
- if(uKind==3||cU.w>0.){/* hair (and the monster's drool): tips trail behind the head's motion and stir in the wind */float s=cU.w;P+=uSway.xyz*s*s;
+ if(uKind==3||cU.w>0.){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
+  /* worn cloth never swings into the body: cU.z gives the side (+1 the outer face) */
+  if(uKind==1&&abs(cU.z)>.5){vec3 no=vN*(cU.z<0.?-1.:1.);sw-=no*min(0.,dot(sw,no));}P+=sw;
   P+=vec3(sin(uTime*1.9+cP.y*31.+cP.x*17.),0.,cos(uTime*1.6+cP.z*23.))*uSway.w*.006*s*s;}
  if(uKind==0&&uSh>0.){/* short hair as shells: beard, moustache, brows, the scalp under a buzz cut (lengths in uShL) */
   float FU_=${HUMF};float l=uShL.x*smoothstep(-.002,.007,cA.y*FU_)*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*FU_)+uShL.z*smoothstep(-.0015+.004*smoothstep(.03,.068,abs(p.x)),.003+.004*smoothstep(.03,.068,abs(p.x)),cA.z*FU_)+uShL.w*smoothstep(.5,.6,cC.z);
@@ -94,6 +96,26 @@ float band(float x,float w){return smoothstep(w+.002,w-.002,abs(fract(x)-.5));}
 vec3 sett(float x,vec3 a,vec3 b){float s=fract(x);vec3 c=a;float e=.012;
  c=mix(c,b,smoothstep(.46-e,.46+e,s)*smoothstep(.94+e,.94-e,s));c=mix(c,b*.28,smoothstep(.64-e,.64+e,s)*smoothstep(.76+e,.76-e,s));
  c=mix(c,a*1.7+.03,smoothstep(.016,.008,abs(s-.2)));return c;}
+/* knitting: x = how raised (0 in the gaps .. 1 on a stitch), y = fibre brightness; adds the bump to dn
+   (rest space) using the screen-space frame of the cloth coordinates. uv in metres: x along the scarf
+   (rows of stitches), y across it (columns). yarn: twisted plies instead of stitches */
+float knitH(vec2 uv,bool yarn){
+ if(yarn){float t=fract(uv.x*260.+uv.y*55.);return .55+.45*sin(t*6.2832);}
+ float cw=.0064,rh=.0046;float col=floor(uv.y/cw);vec2 f=vec2(fract(uv.y/cw)-.5,fract(uv.x/rh));
+ bool purl=mod(col,4.)>1.5;
+ if(purl){/* purl columns sit back: little horizontal bumps */float b=1.-smoothstep(.15,.55,length(vec2(f.x*.8,(f.y-.5)*1.6)));return .12+.3*b;}
+ /* a knit stitch: two legs leaning in to make a V */
+ float s=f.x<0.?-1.:1.;vec2 q=vec2(f.x-s*(.26-(f.y-.5)*.22),f.y-.5);
+ float leg=1.-smoothstep(.1,.5,length(q*vec2(2.5,1.08)));return .3+.7*leg;}
+vec2 knit(vec2 uv,bool yarn,vec3 n,out vec3 dn){
+ vec3 dp1=dFdx(vR),dp2=dFdy(vR);vec2 du1=dFdx(uv),du2=dFdy(uv);
+ vec3 p2=cross(dp2,n),p1=cross(n,dp1);vec3 Tu=p2*du1.x+p1*du2.x,Tv=p2*du1.y+p1*du2.y;float im=inversesqrt(max(max(dot(Tu,Tu),dot(Tv,Tv)),1e-12));
+ /* fade the stitches out before they alias (far away) */
+ float fw=max(length(du1),length(du2)),k=smoothstep(.006,.0018,fw);
+ float e=.0006,h=knitH(uv,yarn),hu=knitH(uv+vec2(e,0.),yarn),hv=knitH(uv+vec2(0.,e),yarn);
+ dn=-(Tu*im*(hu-h)+Tv*im*(hv-h))*k*1.6;
+ float fz=v3(vec3(uv*vec2(1400.,900.),1.));
+ return vec2(mix(.62,h,k),mix(.5,fz,k));}
 vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,.5+.5*Nn.y)*ao*.9;
  vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS;Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn):0.;
  for(int i=0;i<1;i++){vec3 L=Ls[i];float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
@@ -192,7 +214,7 @@ void main(){
    vec3 iri=uIris*(.45+1.1*fib);float coll=smoothstep(.06,.0,abs(an-(PR+.12)));iri=mix(iri,uIris*1.9+vec3(.05,.035,.0),coll*.5+smoothstep(PR+.16,PR,an)*.35);
    iri*=1.-.75*smoothstep(IR-.1,IR,an);/* the dark limbal ring */
    A=mix(scl,iri,smoothstep(IR+.03,IR-.02,an));A=mix(A,vec3(.003),smoothstep(PR+.02,PR-.01,an));
-   R=.35;sp=.25;ao=mix(.4,1.,vE.x);
+   R=.35;sp=.25;ao=mix(.4,1.,vE.x)*(fc==2?.5:1.);
    /* cornea: a clear dome over the iris; a sharp wet highlight and a reflection of the sky */
    vec3 cn=normalize(Ng+qrot(vQ,ax)*smoothstep(IR+.1,0.,an)*.5);vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(cn,V),0.),5.);
    vec3 Rf=reflect(-V,cn);em+=mix(uAmD,uAmU*2.2,smoothstep(-.2,.6,Rf.y))*fr*.9*ao;
@@ -205,7 +227,7 @@ void main(){
    A=uPal[11]*.3+vec3(.003);R=.6;sp=.03;}
   else{
    /* which surface: the outermost garment that covers this point, else skin */
-   float ns=(fb(p*70.)-.5)*.003;int surf=0;
+   float ns=(v3(p*60.)-.5)*.0012;int surf=0;
    bool scf=uSty3.z>.5,col=fCol>(scf?-.007:-.001)&&(scf||jk>0||top==0||top==1||top==3||top==7);
    if(glv>0&&fG+ns>0.)surf=8;
    else if(fB+ns>0.)surf=3;
@@ -225,6 +247,7 @@ void main(){
     A=mix(A,A*vec3(1.2,.78,.72),red*.38+knuck*.3);A=mix(A,A*vec3(1.05,1.0,.82),face*smoothstep(uLand.z+.02,uLand.z+.07,p.y)*.25);
     A=mix(A,A*vec3(.8,.5,.48),lips*.75);if(lips>.1){float ll=sin(abs(p.x)*2300.+fb(p*300.)*4.);dn+=vec3(ll*.08*lips,0.,0.);A*=1.-.05*lips*smoothstep(.3,1.,ll);A*=1.-.35*lips*smoothstep(.004,.0,abs(p.y-uLand.y+${(HUMLAND.noseY - HUMLAND.mouthY).toFixed(4)}));}A=mix(A,A*vec3(.8,.66,.66),lid*.3);
     A=mix(A,vec3(.045,.008,.008),mouth);
+    if(fc==2){/* under a hockey mask the face is in the shell's shadow (seen through the vents and eye holes) */float mz=face*smoothstep(uLand.z+.09,uLand.z+.07,p.y)*smoothstep(-.02,.03,p.z-uLand.w+.06);ao*=1.-.7*mz;A*=1.-.86*mz;}
     A=mix(A,mix(A,vec3(.66,.52,.48),.5),nail);
     /* age: fine lines on the forehead, round the eyes and the mouth */
     if(uAge>.05){float fh=face*smoothstep(uLand.z+.035,uLand.z+.05,p.y)*smoothstep(uLand.z+.1,uLand.z+.07,p.y);float l1=sin(p.y*700.+fb(p*30.)*4.);
@@ -318,7 +341,12 @@ void main(){
  }
  else if(uKind==1){/* kit: hats, masks, glasses, scarf */
   A=M<16?uPal[M]:vec3(.1);float f=fb(p*14.);
-  if(M==1||M==7){vec2 fs=fab(5.,.022,p,nr,dn,1.);A*=.6+.5*fs.y;R=.92;tr=.15;}
+  if(M==7&&abs(vU.z)>.5){/* hand knit from the cloth coordinates: 2x2 rib of V stitches (or twisted yarn on the fringe) */
+   vec3 nd=vec3(0);vec2 kn=knit(vU.xy,abs(vU.z)>1.5,nr,nd);dn+=nd;
+   A=uPal[7]*(.42+.75*kn.x)*(.9+.2*fb(p*90.));A=mix(A,A*vec3(1.08,1.02,.94),kn.y*.3);ao*=mix(.62,1.,kn.x);R=.95;sp=.02;tr=.22;
+   /* fuzz: loose fibres catch light at grazing angles */
+   vec3 V=normalize(uCam-vP);em+=A*mix(uAmD,uAmU,.6)*pow(1.-abs(dot(Ng,V)),3.)*1.4*ao;}
+  else if(M==1||M==7){vec2 fs=fab(5.,.022,p,nr,dn,1.);A*=.6+.5*fs.y;R=.92;tr=.15;}
   else if(M==5){vec2 fs=fab(uSty2.z>.5?5.:0.,.03,p,nr,dn,1.);A*=.6+.5*fs.y;R=.9;}
   else if(M==3||M==9){A*=.6+.8*f;R=.55;sp=.06;A=mix(A,vec3(.05,.038,.026),.5*f);}
   else if(M==4){vec2 fs=fab(6.,.05,p,nr,dn,1.);A*=.6+.5*fs.x;R=.5;}
@@ -364,7 +392,10 @@ void main(){
     vec3 hide=mix(vec3(.05,.04,.037),vec3(.105,.08,.07),fb(p*14.))*(.6+.6*v3(p*90.));
     hide=mix(hide,vec3(.13,.05,.045),smoothstep(.6,.85,fb(p*9.+4.))*.45);/* raw patches */
     hide=mix(hide,vec3(.035,.02,.018),smoothstep(.62,.8,fb(p*33.+1.))*.6);/* scabs */
-    hide*=1.-crease*.55;A=mix(A,hide,fh);dn+=vec3(0.,crease,0.)*.9*fh+nz3(p*140.)*.4*fh;}
+    /* stretched skin: fine folds across the snout and brow, pitted pores, veins under the skin */
+    float fold=sin(p.y*420.+fb(p*30.)*5.)*smoothstep(.4,.9,fb(p*11.+2.));float pit=smoothstep(.62,.8,v3(p*520.));
+    float vein=smoothstep(.03,.0,abs(fb(p*vec3(22.,9.,22.)+6.)-.5));hide=mix(hide,vec3(.09,.035,.05),vein*.5);
+    hide*=1.-crease*.7-pit*.25;A=mix(A,hide,fh);dn+=(vec3(0.,crease,0.)*1.6+vec3(0.,fold*.5,0.)+nz3(p*140.)*.7+nz3(p*520.)*pit*.8)*fh;}
    float bare=smoothstep(.75,.4,p.y)*.3;A=mix(A,vec3(.15,.09,.08)*(.6+.6*f),bare*.6);
    /* mange: stretched grey-pink hide, scabbed and veined, glistening where it weeps */
    float mg=mange(p)*(1.-fh);if(mg>.01){vec3 raw=mix(vec3(.085,.06,.055),vec3(.15,.09,.08),f2)*(.7+.5*fb(p*40.));
@@ -391,10 +422,10 @@ void main(){
  /* the name tag: a stitched patch on the left of the chest, part of whatever is worn there */
  if(uKind==0&&uTagA>.01&&M==0&&!gore){vec3 d=p-uTagC.xyz;vec2 tq=vec2(dot(d,uTagU.xyz),dot(d,uTagV.xyz));float dz=abs(dot(d,cross(uTagU.xyz,uTagV.xyz)));
   vec2 hs_=vec2(.047,.017);vec2 bq=abs(tq)-hs_;float sd=max(bq.x,bq.y);
-  if(sd<0.&&dz<.03){float a=uTagA;vec3 pc=vec3(.55,.52,.46)*.55;vec3 d2=vec3(0);vec2 fs=fab(0.,.012,p,nr,d2,1.);vec3 pa_=pc*(.75+.35*fs.y);
+  if(sd<0.&&dz<.03){float a=uTagA*.85;vec3 pc=mix(A*.78,vec3(.2,.19,.17),.25);/* a patch of near-matching cloth: subtle; the stitched name is what reads */vec3 d2=vec3(0);vec2 fs=fab(0.,.012,p,nr,d2,1.);vec3 pa_=pc*(.75+.35*fs.y);
    vec2 tu=tq/hs_*.5+.5;vec2 uv=vec2(mix(uTag.x,uTag.z,tu.x),mix(uTag.w,uTag.y,tu.y));float tx=texture(uTagT,uv).a;
    float e=.0007;float tx1=texture(uTagT,uv+vec2(e*6.,0.)).a,tx2=texture(uTagT,uv+vec2(0.,e*24.)).a;
-   vec3 thread=vec3(.08,.07,.06)+uPal[1]*.2;float th=sin((tu.x*120.+tu.y*30.))*.5+.5;
+   vec3 thread=mix(vec3(.42,.4,.35),A*2.2+.04,.35);float th=sin((tu.x*120.+tu.y*30.))*.5+.5;
    vec3 tA=mix(pa_,thread*(.7+.4*th),tx);
    float st=smoothstep(.0012,.0005,abs(sd+.0035))*step(.4,fract((tq.x+tq.y)*260.));tA=mix(tA,thread*1.2,st);tA*=1.-.35*smoothstep(-.0015,0.,sd);
    A=mix(A,tA,a);R=mix(R,.8,a);sp=mix(sp,.04,a);skin=skin&&a<.5;dn=mix(dn,vec3(tx-tx1,tx-tx2,0.)*2.5+d2*.5,a);}}
