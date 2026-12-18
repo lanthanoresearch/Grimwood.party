@@ -1,3 +1,5 @@
+/* the creature's moves that stand it up on its hind legs (46c-monster-combat) */
+const MUP={claw:1,throw:1,bash:1,grab:1,smash:1,barge:1,stomp:1,slam:1,mthrow:1,lift:1};
 class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=new Float32Array(BN*16);this.ph=random();this.sp=0;this.st=0;this.first=1;this.lean=0;this.roll=0;this.hy=null;this.down=0;this.held=0;this.crouch=0;this.quad=0;this.clk=random()*50;this.P={};
   this.ft=[0,1].map(()=>({p:[0,0,0],f:[0,0,0],s:-1,pit:0,yaw:0,y0:0}));this.hd=[0,1].map(()=>({p:[0,0,0],f:[0,0,0],s:-1}));
   const l=(a,b)=>dist(J[a],J[b]);this.l=[l('shL','elL'),l('elL','wrL'),l('hiL','knL'),l('knL','anL')];this.rb={};
@@ -16,7 +18,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const yaw=e.yaw,fw=[sin(yaw),0,cos(yaw)],lf=[cos(yaw),0,-sin(yaw)];const v=hypot(e.vel[0],e.vel[2]);this.sp=damp(this.sp,v,14,dt);const sp=this.sp;
   const air=!e.ground&&e.state!='tree',tree=e.state=='tree';this.air=damp(this.air||0,air?1:0,12,dt);
   const crawl=e.state=='crawl'||!!e.prone,dn=e.state=='down'||e.state=='dead'||crawl||e.state=='pinned';this.down=e.state=='dead'?min(1,this.down+dt*1.7):damp(this.down,dn?1:0,dn?5:2.6,dt);const dw=smooth(0,1,this.down);
-  this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&!(e.anim&&(e.anim.n=='claw'||e.anim.n=='throw'||e.anim.n=='bash'))&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
+  this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&e.state!='hold'&&!(e.anim&&MUP[e.anim.n])&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
   if(this.hy==null||tele)this.hy=y;this.hy=air||tree?damp(this.hy,y,30,dt):damp(this.hy,y,11,dt);
   const held=e.state=='held';this.held=damp(this.held,held?1:0,10,dt);/* wading and swimming (48-water-look) */const WA=dn||held||e.state=='kill'?null:this.water(e,dt);
   /* gait */
@@ -50,7 +52,13 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   let hipY=yaw+sin(w2+.9)*.13*walk*(1-qd);let spin=0;
   const a=e.anim||{},at=a.t||0;
   if(M&&e.state=='kill'){const u=smooth(0,.5,at);cp=lerp(cp,e.kv==2?1.02:.16,u);if(e.kv==2){pel[1]-=.42*smooth(.1,.55,at);cp+=.10*smooth(1.2,1.6,at)+.07*sin(at*12)*smooth(1.5,1.9,at)*smooth(3.9,3.3,at)}else cp+=e.kv==0?.30*smooth(1.85,2.3,at)*smooth(2.95,2.55,at):-.16*smooth(2.0,2.4,at)*smooth(3.3,2.8,at);pr+=.05*sin(at*7)*u}
-  if(M&&a.n=='claw'){/* weight goes back, then through the blow, then it has to catch itself */const w0=smooth(0,.22,at)*smooth(.34,.24,at),w1=smooth(.22,.40,at)*smooth(1.0,.52,at),sv=a.v==1?1:a.v==2?-1:0;cp+=(sv?.34:.46)*w1-.16*w0;const b=.34*w1-.16*w0;pel=add(pel,[fw[0]*b,-.16*w1-.05*w0,fw[2]*b]);cy+=sv*(-.62*w0+.78*w1);hipY+=sv*(-.22*w0+.34*w1);pr+=sv*(.10*w0-.14*w1)}
+  if(M&&(a.n=='claw'||a.n=='grab')){/* weight goes back, then through the blow, then it has to catch itself */const w0=smooth(0,.22,at)*smooth(.34,.24,at),w1=smooth(.22,.40,at)*smooth(a.len||1,.52,at),sv=a.n=='grab'?0:(a.arm?-1:1)*(a.dir||1)*(a.v==3?1.15:1);if(a.n=='grab'&&a.low){cp+=.55*smooth(.1,.45,at)*smooth(a.len,.6,at);pel[1]-=.22*smooth(.1,.45,at)*smooth(a.len,.6,at)}cp+=(sv?.34:.46)*w1-.16*w0;const b=.34*w1-.16*w0;pel=add(pel,[fw[0]*b,-.16*w1-.05*w0,fw[2]*b]);cy+=sv*(-.62*w0+.78*w1);hipY+=sv*(-.22*w0+.34*w1);pr+=sv*(.10*w0-.14*w1)}
+  if(M&&a.n=='smash'){/* rears up with both fists over its head, holds it, then the whole body comes down behind them */const R=a.rel??at,up=smooth(0,.3,min(at,R)),dn=a.rel!=null?smooth(a.rel,a.rel+.24,at):0,rc=a.rel!=null?smooth(a.len-.45,a.len,at):0,hold=a.rel==null?.03*sin(at*9):0;cp+=(-.42*up+hold)*(1-dn)+.72*dn*(1-rc);pel=add(pel,[fw[0]*(.34*dn-.12*up*(1-dn))*(1-rc),(.06*up*(1-dn)-.34*dn)*(1-rc),fw[2]*(.34*dn-.12*up*(1-dn))*(1-rc)])}
+  if(M&&a.n=='barge'){/* head down, a shoulder first */const q=smooth(0,.1,at)*smooth(a.len,.45,at),sd=a.side||1;cp+=.4*q;cy+=.55*sd*q;hipY+=.25*sd*q;pr+=.12*sd*q;pel=add(pel,[0,-.14*q,0])}
+  if(M&&a.n=='stomp'){/* weight back and onto the other leg to lift the foot, then everything comes down onto it */const s_=a.leg?-1:1,up=smooth(0,.3,at)*smooth(.44,.34,at),dn=smooth(.34,.44,at)*smooth(a.len,.72,at);cp+=-.2*up+.3*dn;pel=add(pel,[-lf[0]*s_*.14*up+fw[0]*.12*dn,.04*up-.2*dn,-lf[2]*s_*.14*up+fw[2]*.12*dn]);pr+=-s_*.1*up}
+  if(M&&e.state=='hold'){/* upright, the weight of someone held out in front */cp=lerp(cp,.12,.85);pel=add(pel,[-fw[0]*.05,-.04,-fw[2]*.05])}
+  if(M&&a.n=='slam'){/* hauls them up over its head and drives them into the ground */const up=smooth(0,.36,at)*smooth(.5,.4,at),dn=smooth(.38,.5,at)*smooth(a.len,.75,at);cp+=-.36*up+.8*dn;pel=add(pel,[fw[0]*.3*dn,.05*up-.36*dn,fw[2]*.3*dn])}
+  if(M&&a.n=='mthrow'){/* winds round, then hurls them */const w=smooth(0,.3,at)*smooth(.44,.32,at),r=smooth(.32,.46,at)*smooth(a.len,.62,at);cy+=.7*w-.45*r;cp+=-.12*w+.38*r;hipY+=.3*w-.2*r;pel=add(pel,[fw[0]*.25*r,-.1*r,fw[2]*.25*r])}
   if(M&&a.n=='bash'){/* rears back, then the whole body goes into the blow */const L=a.len/.8,w0=smooth(0,.2*L,at)*smooth(.32*L,.22*L,at),w1=smooth(.22*L,.36*L,at)*smooth(.8*L,.45*L,at);cp+=.42*w1-.22*w0;pel=add(pel,[fw[0]*.3*w1,-.12*w1,fw[2]*.3*w1])}
   if(stg>0){cp-=.35*stg;pr+=sin(c*23)*.1*stg}
   /* pulling at a branch: weight back and down, the body shaking with it */
@@ -100,6 +108,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     else{const k=e.vel[1]>0?0:.3;const tuck=M?.62:.16;an=add(hip,add(mul(fw,(M?-.12:-.12)+(i?.22:-.05)+k*.25),[0,-(this.l[2]+this.l[3])*(1-tuck*.5*(e.vel[1]>0?.3:1)),0]));ba=add(an,add(mul(fw,M?.12:.09),[0,M?-.27:-.1,0]));const A0=this.ankle(F,yaw,gy,1),kk=this.air;an=mix3(A0.an,an,kk);ba=mix3(A0.ba,ba,kk)}}
    else{const r=this.ankle(F,yaw,gy,1);an=r.an;ba=r.ba;up=r.up}
    if(sw_>.01){const q=WA.leg(this,i,sg,hip,fw,lf);an=mix3(an,q[0],sw_);ba=mix3(ba,q[1],sw_);pole=norm(mix3(pole,q[2],sw_))}
+   if(M&&a.n=='stomp'&&i==a.leg){/* the stomp: this foot up and down onto the body (46c Rig.stompFoot) */const q=this.stompFoot(e,a,F,an,ba,fw,gy);an=q[0];ba=q[1];pole=mix3(pole,q[2],q[3])}
    const[kn,a2]=ik(hip,an,this.l[2],this.l[3],pole);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;P['up'+s]=up;
    this.limb(i?14:11,hip,kn,pole);this.limb(i?15:12,kn,a2,pole);this.limb(i?16:13,a2,ba,up)}
   /* arms */
@@ -112,10 +121,20 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      if(mv){if(p2<d2){if(H.s>=0){H.s=-1;H.p[1]=gy(H.p[0],H.p[2])+WH}}else{if(H.s<0){H.s=0;H.f=[...H.p]}const q=(p2-d2)/(1-d2),rem=((1-q)*(1-d2)+d2*.5)/f,tx=hm[0]+ev[0]*rem,tz=hm[2]+ev[2]*rem,u=smooth(0,1,q);const X=lerp(H.f[0],tx,u),Z=lerp(H.f[2],tz,u);H.p=[X,max(lerp(H.f[1],gy(tx,tz)+WH,u),gy(X,Z)+WH)+sin(q*PI)*lerp(.2,.38,qr),Z]}}
      else if(H.s>=0){H.s=min(1,H.s+dt/.38);const u=smooth(0,1,H.s);H.p=[lerp(H.f[0],hm[0],u),lerp(H.f[1],gy(hm[0],hm[2])+WH,u)+sin(u*PI)*.14,lerp(H.f[2],hm[2],u)];if(H.s>=1)H.s=-1}else{H.p[1]=gy(H.p[0],H.p[2])+WH;if(dist2(H.p,hm)>.34&&this.hd[1-i].s<0){H.s=0;H.f=[...H.p]}}
      t=mix3(t,H.p,qd);pole=mix3(pole,add(mul(lf,sg*.9),mul(fw,-.7)),qd);if(qd>.5)hdW=norm([fw[0],H.s>=0&&mv?-.9:-.38,fw[2]])}
-    if(a.n=='claw'){const k=smooth(0,.26,at),q=smooth(.26,.42,at),o=smooth(.5,.85,at);const lead=a.v?(a.v==1?i==0:i==1)==false:0;const fin=a.len-.02;const back=smooth(.50,fin,at);
-     if(!a.v){/* both hands out to take hold, one a beat after the other */const l=i?.05:0,k1=smooth(l,.24+l,at),q1=smooth(.24+l*.6,.40+l*.5,at);const up=CR([sg*(.74-l),.30+l*2,.18]);const at_=e.atP&&dist(e.atP,sh)<reach*1.15?add(e.atP,add(mul(lf,sg*.19),[0,i?.10:-.04,0])):CR([sg*.20,-.34,1.10]);t=mix3(mix3(mix3(t,up,k1),at_,q1),t,back);hd=[sg*-.25,-.25,1]}
-     else if(!lead){/* the swinging arm: up and behind the shoulder, across, and on past */const up=CR([sg*1.02,.46,-.34]),mid=e.atP&&dist(e.atP,sh)<reach*1.2?e.atP:CR([sg*.18,-.18,1.22]),th=CR([-sg*.62,-.52,.62]);const q1=smooth(.24,.38,at),q2=smooth(.37,.54,at);t=mix3(mix3(mix3(mix3(t,up,k),mid,q1),th,q2),t,smooth(.60,fin,at));hd=[-sg*.7,-.2,.8]}
-     else{/* the other hand stays low and braces */t=mix3(t,CR([sg*.62,-.82,.48]),k*(1-back))}}
+    if(a.n=='grab'||a.n=='claw'&&!a.v){/* both hands out to take hold, one a beat after the other */const back=smooth(.5,(a.len||1)-.02,at),l=i?.05:0,k1=smooth(l,.24+l,at),q1=smooth(.24+l*.6,.40+l*.5,at);const up=CR([sg*(.74-l),.30+l*2,.18]);const at_=e.atP&&dist(e.atP,sh)<reach*1.25?add(e.atP,add(mul(lf,sg*.19),[0,i?.10:-.04,0])):CR([sg*.20,a.low?-.9:-.34,1.10]);t=mix3(mix3(mix3(t,up,k1),at_,q1),t,back);hd=[sg*-.25,-.25,1]}
+    else if(a.n=='claw'){/* swipes: the swinging arm comes from behind its own shoulder (or, a backhand, from across its chest), sweeps
+       through the front at .38 s and on round to the far side; the other hand stays low and braces (46c swipeBearing) */
+     const fin=(a.len||.9)-.02,back=smooth(.56,fin,at);
+     if(i==a.arm){const fwd=(a.dir||1)>0,P0=fwd?CR([sg*1.02,.46,-.34]):CR([-sg*.5,.32,.42]),mid=e.atP&&dist(e.atP,sh)<reach*1.2?e.atP:CR([sg*.18,-.18,1.22]),P2=fwd?CR([-sg*.62,-.52,.62]):CR([sg*1.12,-.22,.48]);const k=smooth(0,.25,at),q1=smooth(.24,.38,at),q2=smooth(.37,.53,at);t=mix3(mix3(mix3(mix3(t,P0,k),mid,q1),P2,q2),t,back);hd=fwd?[-sg*.7,-.2,.8]:[sg*.7,-.15,.8]}
+     else t=mix3(t,CR([sg*.62,-.82,.48]),smooth(0,.26,at)*(1-back))}
+    if(a.n=='smash'){/* both fists up over its head, then down onto the ground in front */const R=a.rel??1e9,up=smooth(0,.28,min(at,R)),dn=smooth(R,R+.22,at),rc=a.rel!=null?smooth(a.len-.42,a.len,at):0;const hi=CR([sg*.3,1.08+.03*sin(at*11+i),-.12]),lo=CR([sg*.24,-.98,1.25]);t=mix3(mix3(mix3(t,hi,up),lo,dn),t,rc);hd=[0,dn>.5?-1:.3,1]}
+    if(a.n=='barge'){/* arms tucked, the lead one braced across the chest */const q=smooth(0,.1,at)*smooth(a.len,.45,at),ld=(a.side||1)==sg;t=mix3(t,ld?CR([-sg*.05,.05,.5]):CR([sg*.55,-.45,-.1]),q)}
+    if(a.n=='stomp'){/* the long arms go out for balance while a foot is up */const q=smooth(0,.25,at)*smooth(a.len,.6,at);t=mix3(t,CR([sg*.95,-.25,.35]),q)}
+    if(e.state=='hold'||a.n=='slam'&&a.t<.52||a.n=='mthrow'&&a.t<.44){/* someone in its hands: a hand on each side of their chest (40-sim grips anchors them between) */let g=CR([sg*.19,-.02,1.02]);
+     if(a.n=='slam'){const up=smooth(0,.36,at),dn=smooth(.38,.5,at);g=mix3(mix3(g,CR([sg*.17,1.12,.3]),up),CR([sg*.2,-1.05,1.3]),dn)}
+     if(a.n=='mthrow'){const w=smooth(0,.3,at),r=smooth(.3,.44,at);g=mix3(mix3(g,CR([sg*.24,.55,-.42]),w),CR([sg*.16,.42,1.42]),r)}
+     t=g;hd=[-sg*.6,0,.8]}
+    else if(a.n=='slam'||a.n=='mthrow'){/* empty hands follow through, then come back */const r=smooth(a.n=='slam'?.5:.44,a.len,at);t=mix3(a.n=='slam'?CR([sg*.22,-.95,1.25]):CR([sg*.18,.2,1.3]),t,r)}
     if(air){const g=CR([sg*.5,.45,.95]);t=mix3(t,g,this.air);hd=[0,0,1]}
     if(tree&&CF){/* hands round the trunk, hand over hand along its axis */const lh=cgH.lift[i],g=CF.grip(cgH.y[i],1.5,sg,.1+.16*lh);t=g.p;pole=sub(g.d,mul(g.U,.5));hd=null;grip=g.U}
     if(e.state=='kill'){const k=smooth(0,.35,at);let g;if(e.kv==0)g=CR([sg*(.22+.02*sin(at*21)),-.10+.10*smooth(.4,1.1,at),.98-.22*smooth(1.8,2.3,at)]);else if(e.kv==1){const r=smooth(2.0,2.42,at),j=.03*sin(at*24)*smooth(1.2,1.9,at)*(1-r);g=CR([sg*(.10+.62*r+j),(i?-.30:.20)+(i?-.12:.14)*r,.92-.1*r])}else g=i?[e.kp[0],e.kp[1]+.14,e.kp[2]]:[e.kp[0]+lf[0]*.55-fw[0]*.2,gy(e.kp[0]+lf[0]*.55,e.kp[2]+lf[2]*.55)+.17,e.kp[2]+lf[2]*.55-fw[2]*.2];t=mix3(t,g,k*(1-smooth(a.len-.5,a.len,at)));hd=[0,0,1]}

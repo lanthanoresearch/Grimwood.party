@@ -67,24 +67,13 @@ function monLead(H, t) {
   const v = H.vel || [0, 0, 0], l = mul([v[0], 0, v[2]], t), n = len(l);
   return n > 3 ? madd(H.pos, l, 3 / n) : add(H.pos, l);
 }
-/* a claw swing begins: lock on, face it, and go for it. The blow falls when the lunge gets there: MA.hit0 (.36 s)
-   after the swing starts up close, up to MA.hit1 (.6 s) from the edge of its range (the swing plays slower to match,
-   a longer, readable wind-up for the hunter to dodge). It goes for where a running hunter will be, not where they are. */
-function monSwing(m) {
-  const H = monTarget(m); m.side = -(m.side || 1);
-  m.anim = {n: 'claw', t: 0, len: 1.0, v: !m.ground || H ? 0 : m.side > 0 ? 1 : 2, tg: H ? H.id : null, rt: 0}; m.cd = 1.25;
-  if (H) {
-    const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
-    m.anim.hd = m.yaw = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
-    /* from further off it charges first: the swing itself waits (plays at almost nothing) until .36 s before the blow */
-    if (m.ground) { m.anim.th = th; m.cd += th - .36; if (th > .37) m.anim.sp = 1e-4 }
-  }
-  else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.6)); m.yaw = m.look }
-  emit('snd', {n: 'mswing', p: m.pos, id: m.id});
-}
 /* during a wind-up at a locked target: [dirX, dirZ, speed] for moveBody, or null */
 function monLunge(m, dt) {
-  const a = m.anim; if (!a || (a.n != 'claw' && a.n != 'bash')) return null;
+  const a = m.anim; if (!a) return null;
+  /* a barge keeps its gallop going; a stomp walks it into place over the body (46c-monster-combat) */
+  if (a.n == 'barge') return a.t < .5 ? [sin(m.yaw), cos(m.yaw), max(MC.bargeV, a.v0 * (1 - .35 * a.t))] : null;
+  if (a.n == 'stomp') return m.ground ? stompMove(m, a, dt) : null;
+  if (a.n != 'claw' && a.n != 'bash' && a.n != 'grab') return null;
   const H = a.hit || a.tg == null || !m.ground ? null : monLocked(m, MA.range + 2.5);
   /* the charge is over (or there is nobody to charge at): the swing plays on at its own speed */
   if (!H) { if (a.sp) a.sp = 0; return null }

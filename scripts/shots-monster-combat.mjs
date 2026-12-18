@@ -1,10 +1,11 @@
 // The creature's blows and grabs, frame by frame, seen from the side in daylight, with numeric checks.
 // Scenes (only=a,b,...):
 //   swipe   a combo of claw swipes at a standing hunter
+//   group   one swipe at three hunters standing together: it should hit all three
 //   smash   hold attack: the overhead smash
 //   barge   attack while sprinting at a hunter
 //   stomp   attack at a hunter lying on the ground
-//   grab    the grab button: lift, carry a few steps, then finish (kill=0 head, 1 tear, 2 pinned)
+//   grab    the grab button: lift, carry a few steps, then finish (grab0: neck, grab: torn in two)
 //   throw   grab, then throw them
 //   slam    grab, then slam them into the ground
 //   tree    leaps at a trunk: a good angle (it catches) and a glancing one (it flops and ragdolls)
@@ -13,7 +14,7 @@
 // Usage: node scripts/shots-monster-combat.mjs [only=swipe,grab] [out=.shots-gp/mcombat] [every=4] [shots=1]
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const ONLY = arg('only', 'swipe,smash,barge,stomp,grab,throw,slam,tree').split(','), EVERY = +arg('every', 4), SHOTS = arg('shots', '1') == '1';
+const ONLY = arg('only', 'swipe,group,smash,barge,stomp,grab,grab0,throw,slam,tree').split(','), EVERY = +arg('every', 4), SHOTS = arg('shots', '1') == '1';
 const g = await boot({out: arg('out', '.shots-gp/mcombat'), role: 'm', w: +arg('w', 720), h: +arg('h', 420), day: arg('day', '1') == '1'});
 await g.E(`window.__NOPOST=1;for(const h of hunters())h.ai=null;0`);
 /* a flat open spot, everyone else far away */
@@ -32,13 +33,12 @@ const run = async (name, frames, each = () => {}, every = EVERY) => {
   await g.E(`__trk();0`);
   for (let i = 0; i < frames; i++) {
     await each(i);
-    await g.E(`for(const q of ['atk','grab','thr'])0;0`);
-    if (SHOTS && i % every == 0) { await side(); await g.tick(1, 1 / 30); await g.shot(`${name}-${String(i).padStart(3, '0')}`) } else { await side(); await g.tick(1, 1 / 30) }
+        if (SHOTS && i % every == 0) { await side(); await g.tick(1, 1 / 30); await g.shot(`${name}-${String(i).padStart(3, '0')}`) } else { await side(); await g.tick(1, 1 / 30) }
     const t = await g.E(`__trk()`);
     if (i > 1 && t.jump > worst.jump) worst = {...t, i};
     if (t.gap) { gmax = Math.max(gmax, t.gap); gsum += t.gap; gn++ }
   }
-  const st = await g.E(`(()=>{const m=G.me,h=hunters()[0];return 'monster '+m.state+(m.anim?' '+m.anim.n:'')+' life '+m.life.toFixed(0)+' | hunter '+h.state+' life '+h.life.toFixed(0)})()`);
+  const st = await g.E(`(()=>{const m=G.me;return 'monster '+m.state+(m.anim?' '+m.anim.n:'')+' life '+m.life.toFixed(0)+' | '+hunters().filter(h=>dist(h.pos,m.pos)<20).map(h=>'H'+h.id+' '+h.state+' '+h.life.toFixed(0)).join(', ')})()`);
   console.log(`${name}: worst joint jump ${worst.jump.toFixed(3)} m (${worst.who} @${worst.i})` + (gn ? `, hands-to-body gap max ${gmax.toFixed(2)} m mean ${(gsum / gn).toFixed(2)} m` : '') + ' | ' + st);
 };
 const press = k => g.E(`IN.e.${k}=1;0`);
@@ -46,23 +46,27 @@ if (ONLY.includes('swipe')) {
   await reset(2.6); await g.tick(6);
   await run('swipe', 60, async i => { if (i == 0 || i == 16 || i == 32) await press('atk') });
 }
+if (ONLY.includes('group')) {
+  await reset(2.3, 0, `const o=hunters();for(const[i,a]of[[1,.75],[2,-.75]]){const q=o[i];if(!q)continue;q.pos=[m.pos[0]+sin(a)*2.2,0,m.pos[2]+cos(a)*2.2];q.pos[1]=terrainH(q.pos[0],q.pos[2]);q.yaw=q.look=PI}`); await g.tick(6);
+  await run('group', 40, async i => { if (i == 0) await press('atk') });
+}
 if (ONLY.includes('smash')) {
   await reset(2.4); await g.tick(6);
-  await run('smash', 50, async i => { if (i == 0) { await press('atk'); await g.E(`IN.d.mu=1;0`) } if (i == 24) await g.E(`IN.d.mu=0;0`) });
+  await run('smash', 54, async i => { if (i == 0) { await press('atk'); await g.E(`IN.d.atkh=1;0`) } if (i == 26) await g.E(`IN.d.atkh=0;0`) });
 }
 if (ONLY.includes('barge')) {
-  await reset(14); await g.tick(6);
-  await run('barge', 50, async i => { await g.E(`IN.d.fwd=1;IN.d.run=1;0`); if (i == 22) await press('atk') });
+  await reset(14, 0, `const q=hunters()[1];if(q){q.pos=[m.pos[0]+.9,0,m.pos[2]+15.5];q.pos[1]=terrainH(q.pos[0],q.pos[2])}`); await g.tick(6);
+  await run('barge', 50, async i => { await g.E(`IN.d.fwd=1;IN.d.run=1;0`); if (i == 24) await press('atk') });
   await g.E(`IN.d={};0`);
 }
 if (ONLY.includes('stomp')) {
   await reset(2.0, 0, `fall(h,'trip');h.fallK=[0,0,1]`); await g.tick(50);
   await run('stomp', 46, async i => { if (i == 0 || i == 24) await press('atk') });
 }
-for (const [nm, kv] of [['grab', 1], ['grab0', 0], ['grab2', 2]]) {
-  if (!ONLY.includes(nm == 'grab' ? 'grab' : nm)) continue;
+for (const [nm, kv] of [['grab', 1], ['grab0', 0]]) {
+  if (!ONLY.includes(nm)) continue;
   await reset(2.2); await g.tick(6);
-  await run(nm, 150, async i => { if (i == 0) await press('grab'); if (i >= 30 && i < 60) await g.E(`IN.d.fwd=1;0`); if (i == 60) await g.E(`IN.d={};G.me.kvWant=${kv};0`); if (i == 66) { await press('grab'); await g.E(`IN.d.gh=1;0`) } if (i == 80) await g.E(`IN.d.gh=0;0`) }, 5);
+  await run(nm, 160, async i => { if (i == 0) await press('grab'); if (i >= 30 && i < 60) await g.E(`IN.d.fwd=1;0`); if (i == 60) await g.E(`IN.d={};G.me.kvWant=${kv};0`); if (i == 66) await press('grab') }, 5);
 }
 if (ONLY.includes('throw')) {
   await reset(2.2); await g.tick(6);

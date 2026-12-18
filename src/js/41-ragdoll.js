@@ -248,6 +248,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
   const damp_ = GT ? lerp(.995, .955, gw) : live ? .993 : .996;
   /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
   const WT = this.ragWaterPrep(e);
+  /* a creature's foot on the body: the body is pushed out from under it (46c ragPushers), so a sole never sinks through */
+  const PU = typeof ragPushers == 'function' ? ragPushers(e).map(([A, B, R]) => [mul(A, 1 / k), mul(B, 1 / k), R / k]) : [];
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate */
@@ -277,6 +279,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
       }
       if (it == 3) this.ragLimits(p);
       if (AN) { const gk = smooth(0, .45, r.t); for (const q in AN) { const a = p[q], t = AN[q]; if (a && t) for (let i = 0; i < 3; i++) a[i] += (t[i] / k - a[i]) * (.10 + .55 * gk) } }
+    }
+    for (const [A, B, R] of PU) {
+      const ab = sub(B, A), ll = max(1e-6, dot(ab, ab));
+      for (const q of RAGK) {
+        const a = p[q], u = clamp(dot(sub(a, A), ab) / ll), c = madd(A, ab, u), d = sub(a, c), L = len(d), mn = R + r.rad[q];
+        if (L < mn && L > 1e-5) { const f = (mn - L) / L, b = o[q]; for (let i = 0; i < 3; i++) { a[i] += d[i] * f; b[i] += d[i] * f * .7 } }
+      }
     }
     /* ground: no sinking, a little bounce, friction */
     let mv = 0, hits = 0;

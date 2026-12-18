@@ -92,3 +92,4 @@ html.calm *{transition:none!important;animation:none!important}
  .pcard{grid-template-columns:1fr;gap:var(--s5)}.pnav .sm{justify-content:center}
 }/* the sunset cutscene: only the film and the Skip button (class set in logic(), 85-fx-camera-input) */
 body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
+/* the creature's life filling back up (46c monRegen) */#mhp.rg{animation:mrg 1.6s ease-in-out infinite}@keyframes mrg{50%{filter:brightness(1.6);box-shadow:0 0 6px rgba(232,105,43,.7)}}
