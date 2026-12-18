@@ -12,6 +12,8 @@
     <button class="sm ico" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
     <button class="sm ico" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share game</span></button>
    </div>
+   <!-- friends: who is online, requests and invites waiting (95-friends) -->
+   <button class="sm ico frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
   </nav>
   <p class="mstat dim" id="mNet" role="status"></p>
  </div>
@@ -80,7 +82,7 @@
    <div class="codecard" id="codeRow"><div><p class="dim">Friends join with this code</p><div id="code"></div></div><button class="sm" id="bCopy">Copy</button></div>
    <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
-   <div id="pbox"><h3 id="pcount">People here</h3><ul id="plist"></ul></div>
+   <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite friends</span></button></div><ul id="plist"></ul></div>
    <p class="dim" id="lnote"></p>
    <button class="big" id="bGo">Start the night</button>
   </div>
@@ -123,6 +125,7 @@
  <nav class="pnav" aria-label="Paused">
   <button class="big" id="bRes">Back to the woods</button>
   <button class="sm ico" id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Settings</span></button>
+  <button class="sm ico frb" id="bFrP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><i class="badge" id="frBadgeP" hidden></i></button>
   <button class="sm ico" id="bHowP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 16.9h.01"/></svg><span>How to play</span></button>
   <button class="txt" id="bQuit">Leave game</button>
  </nav>
@@ -161,7 +164,7 @@
  <div class="row"><button class="sm" id="lnSolo">Play alone with AI instead</button><button class="txt" id="lnX">Leave the line</button></div>
 </div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
-<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
+<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div id="rfr" class="rfr" hidden></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
 <section id="hist" class="ui scr" hidden><div class="card hcard"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
 <section id="warn" class="ui scr" hidden><div class="card"><h2>Before you go in</h2><p id="wP">This game has blood and gore in it. People get hurt, lose arms and legs, and die, and it is meant to be frightening. If you would rather not see that, this might not be the game for you.</p><div class="row"><button class="big" id="wY">I am fine with that</button><button class="txt" id="wN">Not for me</button></div></div></section>
 <section id="set" class="ui" hidden><div class="in">
@@ -170,4 +173,19 @@
 </div></section>
 <div id="edit" hidden><div class="top"><p>Drag the buttons where you want them.</p><div class="f" style="width:100%"><span>Size</span><input type="range" id="eS" min=".7" max="1.5" step=".05" aria-label="Button size"></div><div class="row"><button class="sm" id="eD">Done</button><button class="txt" id="eR">Reset</button></div></div></div>
 <div id="dlg" class="dlgw" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP" class="dim"></p><div id="dlgB"></div><div class="row" id="dlgR"></div></div></div>
+<!-- friends: requests, the people you know, adding by code, recent players (95-friends) -->
+<section id="fr" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="frH"><div class="card w frc">
+ <header class="vh"><button class="back" id="bFrX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="frH">Friends</h2>
+  <div class="frme"><span>Your friend code</span><b id="frMy">------</b><button class="sm ico" id="bFrShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div></header>
+ <div class="frcols">
+  <div class="frl" id="frL"></div>
+  <aside class="frside" id="frR">
+   <h3 class="frh">Add a friend</h3>
+   <div class="fradd"><input type="text" id="frCode" maxlength="7" placeholder="Friend code" aria-label="Friend code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sm" id="bFrAdd">Add</button></div>
+   <p class="frmsg" id="frMsg" role="status" aria-live="polite"></p>
+  </aside>
+ </div>
+</div></section>
+<!-- cards: a friend request, an invite, a friend starting to play -->
+<div id="nc" aria-live="polite"></div>
 <div id="toast" hidden role="status"></div>

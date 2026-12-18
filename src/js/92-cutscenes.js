@@ -67,6 +67,7 @@ function startRise() {
   const R = G.R || result(G.winner); R.me = G.me ? G.me.id : 0; R.seed = G.setup && G.setup.seed; R.opt = G.setup && G.setup.opt;
   G.R = R;
   const H = store.get('hist', []); H.unshift(R); store.set('hist', H.slice(0, 40));
+  if (typeof acctStat == 'function') acctStat(R);   // the account's totals (95-friends)
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
@@ -237,6 +238,7 @@ function resScene(R, hist) {
   $('et').textContent = riseHead(R);
   $('es').textContent = riseLine(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
+  if (typeof frResults == 'function') frResults(R, hist);   /* Add friend for the people you played with (95-friends) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : ''));
