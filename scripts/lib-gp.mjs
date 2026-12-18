@@ -9,8 +9,11 @@ const {chromium} = require('playwright');
 
 export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low'} = {}) {
   out = resolve(out); mkdirSync(out, {recursive: true});
-  const errs = [];
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+  try { return await boot2(b, {out, role, w, h, day, quality}) } catch (err) { await b.close().catch(() => {}); throw err }
+}
+async function boot2(b, {out, role, w, h, day, quality}) {
+  const errs = [];
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });

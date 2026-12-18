@@ -98,7 +98,11 @@ function ragPoses(J, mon) {
   P.rest = pz({...up, up: [0, 1, .12], fw: [0, -.12, 1], head: .2,
     arm: (sg, Q, f) => ({t: add(Q['sh' + (sg > 0 ? 'L' : 'R')], [sg * .14 * sc, -.4 * sc, .16 * sc]), pole: [sg * .5, -.3, -.8]}),
     leg: (sg, Q, f) => ({t: add(Q['hi' + (sg > 0 ? 'L' : 'R')], [sg * .07, -.8 * sc, .08 * sc]), pole: [0, 0, 1]})});
-  for (const k of ['curl', 'brace', 'rest']) P[k + 'Rel'] = ragRel(P[k]);
+  /* the moment life goes out: knees buckle forward, the hips drop, the trunk folds over them, arms hang loose */
+  P.slump = pz({...up, up: [0, 1, .34], fw: [0, -.34, 1], head: .45,
+    arm: (sg, Q, f) => ({t: add(Q['sh' + (sg > 0 ? 'L' : 'R')], [sg * .1 * sc, -.46 * sc, .2 * sc]), pole: [sg * .5, -.2, -.8]}),
+    leg: (sg, Q, f) => ({t: add(Q['hi' + (sg > 0 ? 'L' : 'R')], [sg * .07, -.56 * sc, .1 * sc]), pole: [0, 0, 1]})});
+  for (const k of ['curl', 'brace', 'rest', 'slump']) P[k + 'Rel'] = ragRel(P[k]);
   return P;
 }
 /* frames of a pose: pelvis (origin pel) and chest (origin che); x left, y up the body, z chest normal */
@@ -186,6 +190,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
   r.acc = min(r.acc + dt, .06); r.t += dt;
   const grab = e.state == 'held' || e.state == 'pinned', AN = grab ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
   const p = r.p, o = r.o, w = r.w;
+  /* time since death (a held body may have been in the ragdoll for a while before it died) */
+  if (dead) r.dT = (r.dT || 0) + dt;
   /* ---- what the muscles want this frame ---- */
   const hurt = M ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / 100), dz = clamp(e.daze ?? e.dz ?? 0), clk = this.clk = (this.clk || 0) + dt;
   /* getting up: the pose to chase, laid out on the ground where the simulation says */
@@ -197,11 +203,16 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* the frame: z along e.gy, x the body's left */
     const toW = l => [ox + l[0] * c + l[2] * s, l[1], oz - l[0] * s + l[2] * c];
     GT = {};
-    const shake = (M ? .3 : 1) * (.012 + .05 * dz + .03 * hurt) * smooth(0, .25, this.gpS);
+    /* the struggle shows in the arms that take the weight (a fine tremor) and a slow sway of the trunk,
+       never as the hips bobbing up and down */
+    const shake = (M ? .3 : 1) * (.003 + .012 * dz + .008 * hurt) * smooth(0, .25, this.gpS), sway = shake * 1.4;
     for (const q of RAGK) {
       const l = mix3(A[q], Bp[q], u), t = toW(l), gy = G(t[0], t[2], (e.pos[1] / k) + 1) ;
       t[1] = gy + l[1];
-      if (shake > .002 && !/^(ba|an)/.test(q)) { const ph = clk * (q.length * 3.1 + 7) + q.charCodeAt(0); t[0] += sin(ph) * shake * .5; t[1] += sin(ph * 1.3 + 1) * shake; t[2] += cos(ph * .9) * shake * .5 }
+      if (shake > .001) {
+        if (/^(ha|wr|el)/.test(q)) { const ph = clk * 23 + (q.endsWith('L') ? 0 : 2.1); t[0] += sin(ph) * shake * .6; t[1] += sin(ph * 1.37 + 1) * shake; t[2] += cos(ph * .83) * shake * .6 }
+        else if (/^(che|nec|hea|top|sh)/.test(q)) { const ph = clk * 2.3; t[0] += sin(ph) * sway * c; t[2] -= sin(ph) * sway * s }
+      }
       GT[q] = t;
     }
     /* a hand on a nearby trunk to steady yourself on the way up */
@@ -228,8 +239,11 @@ Rig.prototype.ragStep = function (e, dt, G) {
   } else if (GT) {
     REL = PS.curlRel; tone = .03 * (1 - gw);
   } else if (dead) {
-    /* the tension drains out of a body over a second or two, but never to nothing */
-    REL = PS.restRel; tone = (e.how == 'bled' ? .012 : .03) * exp(-r.t * 1.6) + .0035;
+    /* the moment of death: the knees buckle and the trunk folds (a slump, not a plank toppling); then the
+       tension drains out of the body over a second or two and it lies as it fell */
+    const sk = smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
+    REL = {}; for (const q in A) REL[q] = mix3(A[q], B[q], sk);
+    tone = (/^bled/.test(e.how) ? .016 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
   }
   /* held: kicking and pushing at the arms that hold them */
   if (AN && !e.kst) {
@@ -243,9 +257,12 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
   const gnd = {};
   for (const q of RAGK) gnd[q] = G(p[q][0], p[q][2], p[q][1] + .35);
-  /* random small twitches in a body that has just stopped */
-  if (dead && r.t < 2.2 && random() < .012 * (2.2 - r.t)) { const q = ['wrL', 'wrR', 'knL', 'knR', 'anL', 'haR'][floor(random() * 6)]; p[q][1] += .02 + random() * .02; p[q][0] += (random() - .5) * .03 }
-  const damp_ = GT ? lerp(.995, .955, gw) : live ? .993 : .996;
+  /* air drag, and a body that has hit the ground loses its motion fast: once a dead body is down it comes
+     to rest within a second or so instead of rocking on its springs */
+  const settle = dead ? smooth(.1, 1.1, r.hit) : 0;
+  const damp_ = GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle);
+  /* resting: nothing left to simulate, the body stays exactly as it lies */
+  if (r.sleep) { r.still += dt; this.ragWrite(e); return }
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate */
@@ -254,7 +271,12 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (REL && tone > 0) {
       const F = ragFrames(p);
       /* a damped drive: most of the correction is positional (moves the old position too), only a little becomes speed */
-      const pull = (q, fr, org) => { const t = ragWorld(fr, REL[q]), a = p[q], b = o[q], A = p[org], Bo = o[org], wq = w[q], wo = w[org], s = tone * (RAG_SOFT[q] ? 1.6 : 2); for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s, dq = d * wq / (wq + wo), dr = d * wo / (wq + wo); a[i] += dq; b[i] += dq * .75; A[i] -= dr; Bo[i] -= dr * .75 } };
+      /* and a damper on the joint: motion relative to the parent is soaked up, so a limb settles on its
+         target instead of swinging round it (under-damped muscles are what made bodies jiggle) */
+      const kd = min(.3, tone * 5);
+      const pull = (q, fr, org) => { const t = ragWorld(fr, REL[q]), a = p[q], b = o[q], A = p[org], Bo = o[org], wq = w[q], wo = w[org], s = tone * (RAG_SOFT[q] ? 1.6 : 2), fq = wq / (wq + wo), fo = wo / (wq + wo);
+        for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s, dq = d * fq, dr = d * fo; a[i] += dq; b[i] += dq * .75; A[i] -= dr; Bo[i] -= dr * .75;
+          const vr = ((a[i] - b[i]) - (A[i] - Bo[i])) * kd; b[i] += vr * fq; Bo[i] -= vr * fo } };
       for (const q of RAG_PF) if (q != 'spi') pull(q, F.P, 'pel');
       for (const q of RAG_CF) if (!AN || !/^(wr|ha|el)/.test(q)) pull(q, F.C, 'che');
     }
@@ -279,12 +301,19 @@ Rig.prototype.ragStep = function (e, dt, G) {
     let mv = 0, hits = 0;
     for (const q of RAGK) {
       const a = p[q], b = o[q], g = gnd[q] + r.rad[q];
-      if (a[1] < g + .004) {/* resting on the ground: friction, and contacts soak up the jitter of the solver */
-        const vy = a[1] - b[1], fr = GT ? .5 : .4; if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 ? -vy * .15 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
+      if (a[1] < g + .004) {/* resting on the ground: friction, and contacts soak up the jitter of the solver. A living
+        body lands with a little give; a dead one does not bounce at all */
+        const vy = a[1] - b[1], fr = GT ? .5 : dead ? .4 + .4 * settle : .4; if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
     }
     if (hits > 2) r.hit += h;
     r.still = mv < .002 ? r.still + h : 0;
+  }
+  /* a dead body goes to sleep once every part of it has come to rest */
+  if (dead && r.dT > .8) {
+    let vm = 0; for (const q of RAGK) { const a = p[q], b = o[q]; vm = max(vm, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) }
+    r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
+    if (r.calm > .25 || r.dT > 9) { r.sleep = 1; for (const q of RAGK) o[q] = [...p[q]] }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
