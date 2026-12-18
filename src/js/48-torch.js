@@ -55,7 +55,9 @@ function torchHold(R, e, sg, run, sw, c, fpv, dt) {
   /* looking down at your feet brings the torch down to light them; looking up lifts it a little. This is
      the quick way on a touch screen, and it is what anyone holding a torch does without thinking */
   const pt = e.pitch || 0, look = -smooth(.35, .8, -pt) * 1.1 + smooth(.3, .7, pt) * .6;
-  const lv = clamp((e.th ?? (G.phase == 'menu' ? torchRest() : 1)) + look, 0, 2);
+  /* your own torch answers your input at once, without waiting for the host's echo */
+  const own = G.me && e.id === G.me.id && G.phase != 'menu' ? torchLevel() : null;
+  const lv = clamp((own ?? e.th ?? (G.phase == 'menu' ? torchRest() : 1)) + look, 0, 2);
   /* the arm moves between heights, it does not jump */
   R.thS = R.thS == null ? lv : damp(R.thS, lv, 4.5, dt);
   const L = clamp(R.thS, 0, 2), i = min(1, floor(L)), u = smooth(0, 1, L - i), A = TORCH_POSE[i], B = TORCH_POSE[i + 1];
