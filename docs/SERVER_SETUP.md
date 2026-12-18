@@ -134,6 +134,12 @@ Once the work is merged into `main`, switch the server back to it:
 
 Accounts are stored in `/opt/grimwood/server/data/accounts.json`. Turn on Vultr's automatic backups if you want them kept safe.
 
+Push notifications ("a friend invited you", "wants to be friends", "is playing") need nothing set up: the first time
+the server starts it makes its VAPID keys and keeps them in `/opt/grimwood/server/data/vapid.json`. Keep that file
+with the accounts: new keys mean every device has to turn notifications on again. `GW_PUSH_SUBJECT` (default
+`https://grimwood.party`) is the contact the push services see. Browsers only allow push on HTTPS (or localhost);
+on an iPhone it works once the game is added to the Home Screen.
+
 ## How many players it can take
 
 The server only passes messages on: the host's browser runs the night, sends a state snapshot about 20 times a

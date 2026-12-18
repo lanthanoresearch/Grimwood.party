@@ -1,4 +1,4 @@
-// Grimwood Party: accounts, friends, presence, invites and push notifications.
+// Grimwood.Party: accounts, friends, presence, invites and push notifications.
 //
 // Accounts are automatic. Every device gets one the first time the game connects ({t:'acct', op:'hello'} with no
 // token): no sign-up, no email, no password. The device keeps a token; the account keeps the name, look, settings,

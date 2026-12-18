@@ -427,7 +427,8 @@ function frDraw() {
     for (const r of FR.rout) w.append(frRow(cleanName(r.name) || 'Someone', 'Waiting for an answer', 'sent', [frBtn('Cancel', 'sm', () => { Net.send('fr', {op: 'cancel', id: r.id}); FR.rout = FR.rout.filter(x => x !== r); frChanged() })]));
     R.append(w);
   }
-  const rec = recentList().filter(r => frRel(r.fc) != 'friend').slice(0, 12);
+  const here = new Set(inGamePeople().map(p => p.fc));   // the people in this game are listed on the left already
+  const rec = recentList().filter(r => frRel(r.fc) != 'friend' && !here.has(r.fc)).slice(0, 12);
   if (on && rec.length) {
     const w = el('div', 'frdyn'); w.append(sec('Played with recently'));
     for (const r of rec) w.append(frRow(cleanName(r.name) || 'Someone', ago(Date.now() - r.at), 'rec', [frAddBtn(r.fc, r.name)]));

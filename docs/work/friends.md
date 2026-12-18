@@ -44,3 +44,18 @@ always there if they want to sign in with that one on another device, unless the
   (join-anytime.md "player caps").
 - Today accounts on main are manual (server 'acct' op, Account tab says accounts work only online). Replace this with automatic
   per-device accounts, migrating existing ones.
+
+## Status (done on stream/join-anytime)
+- Server: `server/social.js` (automatic accounts, sign-in and recovery codes, friend codes, requests, presence, invites,
+  Web Push with VAPID keys made on first run in server/data/vapid.json, rate limits). Old manual accounts are migrated
+  (they get a friend code; their names, looks and settings stay). Protocol: docs/PROTOCOL.md "Accounts and friends".
+- Page: `src/js/95-friends.js` (account, Friends panel, cards, Add friend in the lobby, pause and results, recent
+  players, links, push opt-in after the first friend, Settings: Account and Notifications), `src/js/96-qr.js` (QR code
+  for the sign-in link), `src/css/social.css`, push and notification taps in `src/sw.js`.
+- Parties: everyone stays with the host through results, Play again and Change settings; the host leaving to the main
+  menu ends the party for the host while the game goes on for the others with a new host (join-anytime: games live
+  while anyone is in them); the host's next game starts empty.
+- Tests: `scripts/test-social.mjs` (server, mock push service, payload decrypted), `scripts/test-friends.mjs` (4 parts,
+  several browsers; part 4 needs Chromium's new headless mode for notifications).
+- Not done: rejoining the party automatically after reloading the page in the lobby (a reload mid-night already comes
+  back through `back`); a friend's "comes online" is an in-game card only, never a push.

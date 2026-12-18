@@ -154,6 +154,14 @@ async function part2() {
   /* Play again: everyone, straight into the next night */
   await A.E(`$('bAgain').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'&&G.setup.code==${JSON.stringify(code)}`, 'night 2 with everyone, same code');
+  /* the pause screen: Friends, and the panel over it, with the people in this game */
+  for (const [P, n] of [[A, 'desktop'], [B, 'phone']]) {
+    await P.E(`togglePause(true)`); await P.until(`!$('pause').hidden&&!$('bFrP').hidden`, 'the pause screen has Friends (' + n + ')');
+    await shot(P, '19-pause-' + n);
+    await P.E(`$('bFrP').click()`); await P.until(`!$('fr').hidden&&/In this game/i.test($('frL').textContent)`, 'Friends over the pause screen lists the people in this game');
+    await shot(P, '20-pause-friends-' + n);
+    await P.E(`frClose();togglePause(false)`);
+  }
   await endNight(A, [A, B, C]);
   /* Change settings: everyone back to the lobby with the host */
   await A.E(`$('bLobby').click()`);

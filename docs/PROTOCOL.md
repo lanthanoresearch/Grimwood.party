@@ -54,7 +54,8 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, map, ph}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
 | `{t:'unline'}` | (leaves the line) |
 | `{t:'ping', c}` | `{t:'pong', c}` (measure round-trip time) |
-| `{t:'acct', op, tok?, ...}` | `{t:'acct', op, ok|err|out, tok?, code?, me?}`. Ops: new, login, me, save, newcode, others, logout |
+| `{t:'acct', op, tok?, ...}` | `{t:'acct', op, ok|err|out, tok?, code?, me?}`: accounts, see [Accounts and friends](#accounts-and-friends) |
+| `{t:'fr', op, ...}` | `{t:'fr', op, ...}`: friends, presence, invites, notifications, see below |
 | (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting}` |
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game, so the host can let an AI take over until they are back |
 | (the host left) | `{t:'mig', code, host, old}` to everyone in the game |
@@ -65,7 +66,7 @@ A game can be joined at any time: there is no `why:'started'`.
 | Message | From | What |
 |---|---|---|
 | `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12: everyone in the night, AI monsters included), `ppl` and `cap` (how many real players it lets in: `max`, less the AI monsters when `who` is `ai`), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
-| `join {name, pid, ap, role}` | joiner | Let me in. Sent again every 2.5 s while held. |
+| `join {name, pid, ap, role, fc}` | joiner | Let me in. Sent again every 2.5 s while held. `fc` (the joiner's friend code) is set by the server, not the page; the host passes it on in `lob` `P[].fc` so others can send a friend request. |
 | `ok {late?}` | host | You are in the lobby; with `late:1`, you are in the night that is on, and `resume` follows (the page shows "Going into the woods" while it builds the night). |
 | `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step. |
 | `no {why}` | host | `full`. |
@@ -91,10 +92,57 @@ gets the life an extra hunter would have given it at the start (230). The host p
 the start if nobody is standing: never within 45 m of a monster, never in or by water, never near the rim, not inside a tree,
 on a rock or in a building, and not on a steep slope. With a torch, it is already lit. Solo games are never joinable.
 
+## Accounts and friends
+Accounts are automatic (`server/social.js`): no sign-up, no email, no password. Every device gets one the first time it
+connects, and keeps its token in local storage. The account holds the name, look (`ap`), settings, a few totals, the
+friends and the push subscriptions; `at` (when they last changed) decides which side is newer after signing in.
+
+| `acct` op | What |
+|---|---|
+| `hello {tok?, name?}` | Sent on every connection. A known token signs the socket in (`{ok, me}`); none, or an unknown one, makes a new account (`{ok, tok, code, me, fresh:1}`; 30 per hour per address). `me`: `{id, fc, name, ap, set, st:{n,s,k}, at, made, devices, friends, np, push}` |
+| `link {tok}` | "Use this account on another device": `{sc, ms}`, an 8-character sign-in code that works once, for ten minutes (also as the link `?signin=CODE` and a QR code). |
+| `signin {sc}` / `login {rc}` | Sign this socket in with a sign-in code, or with the permanent 16-character recovery code: `{ok, tok, me}`. 12 tries per 10 minutes per address. |
+| `newcode {tok}` | A new recovery code (the old one stops working): `{code}`. Shown once. |
+| `save {tok, name?, ap?, set?, at}` | Store what changed. A new name is passed to friends at once. |
+| `stat {tok, d:{n,s,k}}` | A night finished: totals that follow the account. |
+| `look {fc}` | The name behind a friend code, before sending a request (a `?friend=` link asks first). |
+| `me`, `others`, `logout` | Read; sign out every other device; sign this device out. |
+| `forget {tok}` | Delete an account for good (a device's own fresh account after signing in with another). Never moves this socket to it. |
+
+Friends (`fr` ops, all need a signed-in socket). Friend codes are 6 characters without look-alikes (no 0/O, 1/I/L).
+
+| Client sends | What happens |
+|---|---|
+| `list` | `{op:'list', fr:[entry], rin:[request], rout:[request]}`, also sent by the server after every change. `entry`: `{id, fc, name, ap?, mute, st, seen?, code?, g?, since}`; `st` is `off`, `on` (menus), `solo`, `res`, `lobby` or `night`; `code` and `g:{name, host, n, cap, open, full}` when they are in a game. |
+| `here {st, vis}` | What the server cannot see: playing alone, and whether the page is showing. Presence changes reach friends as `{op:'up', f:entry}`. |
+| `add {fc}` | A request: the other side gets `{op:'req', r:{id, fc, name, at}}` (and a push if they are not looking, once a day per pair). If they had asked first, it is a yes. 30 per hour. |
+| `ok {id}` / `no {id}` / `cancel {id}` | Accept (both get the new list; the asker gets `{op:'yes', f}`), decline quietly, take back your own. |
+| `rm {id}` / `mute {id, v}` | Remove a friend (both get `{op:'gone', id}`); mute one friend's notifications. |
+| `inv {id, code}` | Invite a friend into the game you are in: friends only, the game must be running and not full (its cap, at most 12). They get `{op:'inv', inv:{id, fc, name, code, g, at}}`, or a push. Once per 20 s per friend, 30 per 10 minutes. |
+| `vapid` | `{key}`: the server's public VAPID key ('' when push is off). |
+| `sub {sub}` / `unsub {sub}` / `test` | This device's push subscription (`PushManager.subscribe`); a test notification. |
+| `np {np:{inv, req, play, ff}}` | Which pushes this account wants (each 0 or 1), and whether their text goes through the family-friendly filter. |
+
+Push (Web Push, VAPID, `web-push` package; keys made on first run in `server/data/vapid.json`): `inv` (a friend invited
+you), `req` (a request, or `yes` when yours was accepted), `play` (a friend opened a lobby or started a night; at most
+once per friend per half hour), `test`. At most 12 per hour per account; subscriptions the push service calls gone
+(404/410) are dropped. The payload is `{k, id, n, c?, g?, yes?}`; the service worker (`src/sw.js`) writes the words,
+cleans the name with the same filter as the page, and on a tap opens or focuses the game with `?join=CODE`, `?fr=1`
+(the Friends panel) or `?facc=ID` (accept). Pushes only go when no page of that account is showing.
+
+### Parties
+Everyone who joins a game stays with its host: after a night they are on the results with the host, Play again takes
+everyone into the next night and Change settings takes everyone back to the lobby (see "After a night"). Anyone can
+leave on their own. The party ends for the host when the host leaves to the main menu; the game itself goes on for the
+others with a new host and the same code (games live while anyone is in them), and the host's next game starts empty.
+
 ## Links
 `https://grimwood.party/?join=CODE` opens the game and, once it has loaded, joins that code straight away (the
 server's instant answer says if there is no such game or it is full). The pause screen's Share button shares this link
 with the text "Join my Grimwood.Party game: CODE".
+`?friend=CODE` asks "Send a friend request to <name>?"; `?signin=CODE` signs this device in with a sign-in code
+(asking first); `?fr=1` opens the Friends panel; `?facc=ID` accepts that person's request. Each is removed from the
+address bar once handled.
 
 ## Text limits
 Names are at most 14 characters, game names (`cfg.name`) at most 24: one line, no control or invisible characters,

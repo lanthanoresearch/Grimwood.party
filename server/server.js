@@ -1,4 +1,4 @@
-// Grimwood Party server.
+// Grimwood.Party server.
 // - Serves the game (index.html, the app manifest, the service worker, icons, assets).
 // - /ws is a WebSocket relay: the host's browser runs the night, everyone else's browser talks to it
 //   through here. The server never simulates anything, so one small CPU core is plenty.
