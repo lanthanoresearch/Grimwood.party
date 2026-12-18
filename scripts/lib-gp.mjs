@@ -38,7 +38,7 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
     /* point the camera: at a world point from a direction (yaw around it), distance, height offset */
     camAt: (target, yaw, d, fov = .5, pitch = -.15) => E(`(()=>{const t=${target};const y=${yaw};const D=norm([-Math.sin(y),${pitch},-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`),
     camFree: () => E(`CAMV.force=null;0`),
-    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f}); console.log('shot', name); return f },
+    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: 180000}); console.log('shot', name); return f },
     close: async () => { await b.close(); if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exitCode = 1 } },
   };
   return api;
