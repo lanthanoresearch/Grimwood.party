@@ -20,3 +20,21 @@ Do NOT commit index.html, sw.js, version.json, manifest.webmanifest, favicon.ico
 randomly." -> In the opening cutscene (92-cutscenes.js) every torch, lamp and campfire that should be burning is already lit
 in the first frame, with steady flames and light; nothing pops into flame on screen. The same at the start of play after the
 cutscene (no flash when control starts).
+
+## Added later by the owner (message 67): the monster's eyes and vision
+"Make sure the monster's heat vision is mainly red, like the classic red vision. Make sure that the monster's eyes aren't like glowing so brightly you can see them from any distance, but like the farther away they just turn into pin dots or whatever. Make sure the map is darker and that the monster's night vision is actually night vision and heat vision, and he can kind of see multiple layers to things. Like he can see everything very clearly, although bright lights are pretty blinding to him. And normal vision, he can see just like normal. Things should work in a good way. Make sure that night vision that people can find shines like a infrared light out, and when the monster's using his night vision or whatever, he can see that like a flashlight."
+- Heat vision is mainly red, the classic red predator vision: warm bodies and fire glow from deep red to orange-white at the
+  hottest, the cold world in dark reds and near-black, not blue/violet. (Main's heat view from monster-play is yellow/magenta
+  on blue-violet: recolour it, keep its readability.)
+- The monster's sight is layered: its special vision mode is night vision AND heat together. It sees the dark world clearly
+  (amplified, grainy, slightly monochrome red-tinted detail of terrain, trees and props) with heat signatures layered on top;
+  bright lights (torches, lamps, fires, flashlights, muzzle flashes) bloom and blind it, with a short recovery when it looks
+  away. Its normal vision is just normal night vision like the people's.
+- The monster's eye glow: small and subtle; up close you see the eyes, farther away they shrink to tiny pin dots, never a bright
+  beacon visible from any distance (size and brightness fall off with distance, hidden behind obstacles).
+- The whole map is darker (see the rest of this spec), consistently, for people.
+- Night-vision goggles that people find have an infrared illuminator: in the monster's night/heat vision it shows as a
+  flashlight-like beam coming from the wearer (invisible to people without goggles); people wearing goggles see the area it
+  lights.
+- Tests: screenshots of the monster's vision (near and far hunters, campfire, torch in view, NVG beam), eye glow at 2, 10, 30,
+  60 m, and measured luminance for the darker map.

@@ -328,6 +328,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   body (looking down shows your torso), for people and the monster.
 - More ambience, real-sounding voices (real recordings if needed), an eerie unobtrusive music track with its own volume.
 - Progress updates in Central Time.
+- Message 67: red heat vision; the monster's special sight is night vision plus heat in layers, bright lights blind it;
+  its eye glow shrinks to pin dots with distance; a darker map; people's night-vision goggles cast an infrared beam the
+  monster can see like a flashlight (docs/work/darkness.md).
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

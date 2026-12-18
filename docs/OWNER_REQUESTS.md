@@ -268,6 +268,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**67.** Make sure the monster's heat vision is mainly red, like the classic red vision. Make sure that the monster's eyes aren't like glowing so brightly you can see them from any distance, but like the farther away they just turn into pin dots or whatever. Make sure the map is darker and that the monster's night vision is actually night vision and heat vision, and he can kind of see multiple layers to things. Like he can see everything very clearly, although bright lights are pretty blinding to him. And normal vision, he can see just like normal. Things should work in a good way. Make sure that night vision that people can find shines like a infrared light out, and when the monster's using his night vision or whatever, he can see that like a flashlight.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
