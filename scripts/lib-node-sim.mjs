@@ -4,8 +4,8 @@
 // Usage: const N = nodeNight({role: 'h', pre: 'SET.max=8;SET.mon=1'}); N.run(10); N.E('G.t')
 import {nodeWorld} from './lib-node-world.mjs';
 
-export function nodeNight({role = 'h', pre = ''} = {}) {
-  const W = nodeWorld(), E = W.ev;
+export function nodeNight({role = 'h', pre = '', seed} = {}) {
+  const W = nodeWorld({seed}), E = W.ev;
   E('gl=document;0');   // the renderer's handle: a stub
   E(`LB.host=true;LB.solo=true;LB.players=[{id:Net.id,pid:'me',name:'Me',ap:ME.ap,role:'${role}'}];` +
     `SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';SET.opt={...SET.opt};${pre};0`);

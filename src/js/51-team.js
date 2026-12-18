@@ -254,7 +254,12 @@ function crewMove(e, A, I, face, scan, dt) {
     if (slow && A.wf < 9) { A.why = 'wait'; scan(); return }
     if (!there || g.k == 'meet' || g.k == 'check') {
       const stop = g.k == 'check' ? 2.2 : g.k == 'hold' ? 1.5 : 4;
-      if (dist2(g.p, e.pos) > stop) { go(e, I, g.p, g.run || g.k == 'check' && dist2(g.p, e.pos) > 10 && e.en > 20 ? 1 : 0, stop); scan(); return }
+      if (dist2(g.p, e.pos) > stop) {
+        go(e, I, g.p, g.run || g.k == 'check' && dist2(g.p, e.pos) > 10 && e.en > 20 ? 1 : 0, stop);
+        /* the way there is blocked: somewhere else */
+        if (A.nogo > G.t - .1 && g.k != 'check' && g.k != 'meet') c.g = pickGoal(c, e);
+        scan(); return
+      }
       if (g.k == 'check') { A.why = 'help'; face(g.p, .3); return }
     }
     return dwell(e, A, I, c, g, face, scan);
@@ -277,9 +282,12 @@ function crewMove(e, A, I, face, scan, dt) {
 function dwell(e, A, I, c, g, face, scan) {
   const r = g.r, ctr = g.p;
   if (g.k == 'search') {
-    if (!A.sx || A.spc !== g || dist2(A.sx, e.pos) < 1.6 || G.t > A.spt) {
-      const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7);
-      const x = (r ? r.x : ctr[0]) + sin(a) * R, z = (r ? r.z : ctr[2]) + cos(a) * R;
+    if (!A.sx || A.spc !== g || dist2(A.sx, e.pos) < 1.6 || G.t > A.spt || A.nogo > G.t - .1) {
+      const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7), B = r && HOUSE[r.t];
+      let x = (r ? r.x : ctr[0]) + sin(a) * R, z = (r ? r.z : ctr[2]) + cos(a) * R;
+      /* a building: in through the door to look inside, then round the outside walls (never a spot inside a wall) */
+      if (B) { const P = [[0, B.l * .3], [0, -B.l * .5], [B.w + 2.2, 0], [-B.w - 2.2, 0], [0, -B.l - 2.4], [B.w + 1.8, B.l + 2.6], [-B.w - 1.8, B.l + 2.6]], q = P[floor(r01() * P.length)];
+        [x, z] = toW(r, q[0] + (r01() - .5) * .8, q[1] + (r01() - .5) * .8) }
       A.sx = [x, surf(x, z, ctr[1] + 2), z]; A.spc = g; A.spt = G.t + 6 + r01() * 5;
     }
     A.why = 'search'; go(e, I, A.sx, 0, 1.2); scan(); return;

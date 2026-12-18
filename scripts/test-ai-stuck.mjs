@@ -7,10 +7,10 @@
 //   hunters: pushing into something, circling, standing with no goal and nobody to be with for long
 // Prints a summary table, exits non-zero on failures.
 // Usage: node scripts/test-ai-stuck.mjs [--quick] [--only name] [--secs n]
-import {boot} from './lib-gp.mjs';
+import {night, F} from './lib-ai-sample.mjs';
 
 const args = process.argv.slice(2), arg = k => { const i = args.indexOf(k); return i < 0 ? null : args[i + 1] };
-const quick = args.includes('--quick'), only = arg('--only'), secsArg = +arg('--secs') || 0;
+const quick = args.includes('--quick'), only = arg('--only'), secsArg = +arg('--secs') || 0, seedArg = arg('--seed');
 
 /* me: 'ai' gives the local player's character an AI too, 'idle' leaves it standing, 'run' walks it away from everyone */
 const SCEN = [
@@ -22,46 +22,9 @@ const SCEN = [
   {name: 'hunt-8-easy-scatter', role: 'h', pre: 'SET.max=8;SET.mon=1;SET.opt.hard=0;SET.opt.comp=2;SET.len=20', me: 'idle', scatter: 1, secs: 240},
 ];
 
-/* the in-page sampler: runs the sim by hand and records every AI every half second */
-const PAGE = `
-window.__AIT = {
-  S: [],
-  start(me, scatter) {
-    this.S = []; this.next = 0;
-    const m = G.me;
-    if (me == 'ai' && m) m.ai = m.mon ? mkMonAI(0) : mkHumAI(m.id);
-    if (scatter) { /* people dropped all over the map: near water, buildings, props and the rim */
-      for (const e of G.ents) { if (e.mon) continue; for (let k = 0; k < 40; k++) { const a = random() * TAU, r = 60 + sqrt(random()) * (WORLD_R - 120);
-        const x = cos(a) * r, z = sin(a) * r; if (worldAvoid(x, z) || wBad && wBad(e, x, z)) continue; e.pos = [x, surf(x, z, 500), z]; e.vel = [0, 0, 0]; break } } }
-  },
-  run(secs, dt) {
-    const end = G.t + secs;
-    while (G.t < end && !G.winner) {
-      T0 += dt; logic(dt);
-      if (G.t >= this.next) { this.next = G.t + .5; this.sample() }
-    }
-    return G.winner ? 'over' : 'ok';
-  },
-  sample() {
-    const H = hunters(), live = H.filter(h => alive(h) && !h.kst).length;
-    for (const e of G.ents) {
-      if (!e.ai || !alive(e)) continue;
-      const A = e.ai, I = A.I || {};
-      /* the nearest dead or downed person, and whether this one is looking straight at it */
-      let body = null, bd = 99;
-      for (const h of H) if (h !== e && (h.state == 'dead' || h.state == 'down' || h.kst)) { const d = dist(h.pos, e.pos); if (d < bd) { bd = d; body = h } }
-      let face = 0;
-      if (body && bd < 7) { const a = atan2(body.pos[0] - e.pos[0], body.pos[2] - e.pos[2]); face = abs(wrapA(a - e.look)) < .55 ? 1 : 0 }
-      this.S.push([+G.t.toFixed(2), e.id, e.mon ? 1 : 0, e.state, e.mon ? A.mode : (A.goal && A.goal.k) || A.job || '', +e.pos[0].toFixed(2), +e.pos[2].toFixed(2),
-        +hypot(e.vel[0], e.vel[2]).toFixed(2), +hypot(I.mx || 0, I.mz || 0).toFixed(2), live, +bd.toFixed(1), face, A.why || '', A.tg ?? '', body ? body.state : '', e.seat ? 1 : 0, A.follow ? 1 : 0]);
-    }
-  },
-};0`;
-
-const F = {t: 0, id: 1, mon: 2, st: 3, mode: 4, x: 5, z: 6, v: 7, inp: 8, live: 9, bd: 10, face: 11, why: 12, tg: 13, bst: 14, seat: 15, fol: 16};
 
 /* how long a deliberate hold may last, by the reason the AI gives (A.why); anything else counts after 6 s */
-const HOLD_OK = {stalk: 14, watched: 9, ambush: 40, lure: 75, rest: 45, hide: 30, guard: 60, wait: 40, seat: 60, help: 40, treat: 40, feed: 9, mourn: 8, follow: 999, buddy: 999, ask: 12, light: 25, item: 10};
+const HOLD_OK = {fight: 30, bait: 42, climb: 4, stalk: 14, watched: 9, ambush: 40, lure: 75, rest: 45, hide: 30, guard: 60, wait: 40, seat: 60, help: 40, treat: 40, feed: 9, mourn: 8, follow: 999, buddy: 999, ask: 12, light: 25, item: 10};
 
 function analyse(S) {
   const by = new Map();
@@ -117,25 +80,21 @@ const all = [];
 for (const sc of SCEN) {
   if (only && !sc.name.includes(only)) continue;
   const secs = secsArg || (quick ? 90 : sc.secs);
-  /* a fresh browser for every night: the test machine is short of memory */
-  let g;
-  for (let k = 0; k < 3 && !g; k++) try { g = await boot({out: '.smoke-ai', role: sc.role, day: false, pre: sc.pre}) } catch (e) { console.log('boot failed, retrying', e.message); await new Promise(r => setTimeout(r, 30000)) }
-  await g.E(PAGE);
-  await g.E(`__AIT.start('${sc.me}',${sc.scatter ? 1 : 0});0`);
+  const seed = seedArg != null ? +seedArg : all.length + 1;
+  const g = night({role: sc.role, pre: sc.pre, me: sc.me, scatter: sc.scatter, seed, post: sc.post});
   const t0 = Date.now();
   let res = 'ok';
-  for (let t = 0; t < secs && res == 'ok'; t += 15) res = await g.E(`__AIT.run(15,1/30)`);
-  const S = await g.E(`__AIT.S`);
+  for (let t = 0; t < secs && res == 'ok'; t += 15) res = g.run(15);
+  const S = g.samples();
   const iss = analyse(S);
-  const st = await g.E(`JSON.stringify({t:Math.round(G.t),dead:hunters().filter(h=>!alive(h)).length,n:hunters().length,mon:monsters().map(m=>m.state+':'+Math.round(m.life))})`);
-  console.log(`\n== ${sc.name}: ${(Date.now() - t0) / 1000 | 0}s real, ${res}, ${st}, ${S.length} samples, ${iss.length} issues`);
+  const st = g.E(`JSON.stringify({t:Math.round(G.t),dead:hunters().filter(h=>!alive(h)).length,n:hunters().length,mon:monsters().map(m=>m.state+':'+Math.round(m.life))})`);
+  console.log(`\n== ${sc.name} (seed ${seed}): ${(Date.now() - t0) / 1000 | 0}s real, ${res}, ${st}, ${S.length} samples, ${iss.length} issues`);
   for (const k of ['hold', 'stare', 'push', 'flip', 'circle']) {
     const L = iss.filter(q => q.kind == k);
     if (L.length) console.log(`  ${k.padEnd(6)} ${String(L.length).padStart(3)}  ` + L.slice(0, 6).map(q => `${q.mon ? 'M' : 'h'}${q.id}@${q.t}s ${q.span}s ${q.mode || ''}${q.why ? '(' + q.why + ')' : ''}`).join(' | '));
   }
   all.push({sc: sc.name, iss});
   if (process.env.DUMP) (await import('node:fs')).writeFileSync(`.smoke-ai/${sc.name}.json`, JSON.stringify(S));
-  await g.close();
 }
 console.log('\nSUMMARY');
 console.log('scenario'.padEnd(24) + ['hold', 'stare', 'push', 'flip', 'circle'].map(k => k.padStart(7)).join(''));
