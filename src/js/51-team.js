@@ -1,0 +1,343 @@
+/* ===== AI teammates with minds of their own (docs/work/ai.md) =====
+   Every AI hunter has a personality (bold, cautious, curious or loyal: mkHumAI seeds the traits) and belongs to a
+   crew: a small group of AI that travels, searches and rests together. A crew picks its own goals from what the
+   night offers: scout the next landmark, search a building for things, hold a lit spot for a while, go to someone
+   who is down or hurt, meet up with another crew when it is scared or when there are too many crews.
+   One crew of everybody at the start; it splits up after a while. In a big game the AI keeps 2-3 crews (sometimes
+   a loner), and crews split and merge again over the night.
+   Players are never followed by default. Tap Use (E / the pad's Use / the Use button) looking at an AI teammate:
+   "Follow me", tap again: "Go on your own". A loyal AI sometimes tags along with a player who is hanging about,
+   for a while. Anyone following keeps a respectful distance, never stands in front of you, and stops following
+   if you keep running away from them (or, tagging along, if you wander far from their crew): you can get away.
+   Runs on the host, like all AI. Clients get e.fw (who an AI follows) and whether it is an AI (packTeam) for the
+   prompts, and the AI's spoken replies as 'team' events.
+   A.why says why an AI stands still on purpose; scripts/test-ai-stuck.mjs allows that, for a limited time. */
+
+const CREW = {night: null, L: [], nx: 0, nid: 1, sp: 0, mg: 0, want: 1, wt: 0};
+const ent = id => G.ents.find(x => x.id === id);
+const crewOf = e => e && e.ai && CREW.L.find(c => c.id === e.ai.cr) || null;
+/* the trait that stands out most */
+function persOf(A) {
+  const t = [['bold', A.brave], ['cautious', A.care], ['curious', A.cur ?? .5], ['loyal', A.loyal]];
+  return t.sort((a, b) => b[1] - a[1])[0][0];
+}
+const isAIh = h => G.host ? !!h.ai : !!h.ia;
+const upright = h => alive(h) && !h.kst && (h.state == 'ok' || h.state == 'down') && legs(h) == 2;
+const humansH = () => hunters().filter(h => !h.ai && !h.away && alive(h) && !h.kst);
+
+/* ---------- crews: forming, goals, splitting and merging (once a second, host) ---------- */
+function newCrew(M) {
+  const c = {id: CREW.nid++, m: M.map(h => h.id), lead: M[0].id, g: null, vis: new Set(), born: G.t};
+  for (const h of M) h.ai.cr = c.id;
+  CREW.L.push(c); pickLead(c); return c;
+}
+function pickLead(c) {
+  const ok = h => h && upright(h) && !h.fw;
+  if (ok(ent(c.lead)) && c.m.includes(c.lead)) return;
+  const M = c.m.map(ent).filter(ok).sort((a, b) => (b.ai.brave + (b.ai.cur ?? .5)) - (a.ai.brave + (a.ai.cur ?? .5)));
+  c.lead = M.length ? M[0].id : c.m[0];
+}
+function wantCrews(n) { return n <= 2 ? 1 : n <= 4 ? (r01() < .45 ? 2 : 1) : n <= 6 ? 2 : n <= 8 ? (r01() < .6 ? 2 : 3) : 3 }
+/* the crew's average of a trait */
+const crewT = (c, k) => { const M = c.m.map(ent).filter(Boolean); return M.length ? M.reduce((s, h) => s + (h.ai[k] ?? .5), 0) / M.length : .5 };
+
+/* where to go next: a place not yet seen, near enough, not where another crew is going; the curious go further,
+   the cautious and the scared like a lit place */
+function pickGoal(c, L, avoid) {
+  const cur = crewT(c, 'cur'), care = crewT(c, 'care'), fear = crewT(c, 'fear'), others = CREW.L.filter(o => o !== c);
+  let best = null, bs = -1e9;
+  for (const r of REGL) {
+    if (!r.S) continue;
+    const d = hypot(r.x - L.pos[0], r.z - L.pos[2]);
+    if (d < 12 || d > 330 + 260 * cur || rimDist(r.x, r.z) > -40) continue;
+    let s = -d / (110 + 170 * cur) + r01() * .8;
+    if (c.vis.has(r)) s -= 2.4;
+    const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);
+    if (lit) s += care * .6 + fear * 1.2;
+    if (HOUSE[r.t] || r.t == 'wreck') s += cur * .5;
+    for (const o of others) {
+      if (o.g && hypot(o.g.p[0] - r.x, o.g.p[2] - r.z) < 90) s -= 1.3;
+      const OL = ent(o.lead); if (OL && hypot(OL.pos[0] - r.x, OL.pos[2] - r.z) < 50) s -= .6;
+    }
+    if (avoid && hypot(avoid[0] - r.x, avoid[2] - r.z) < 90) s -= 1.2;
+    if (s > bs) { bs = s; best = r }
+  }
+  let k = 'scout', p;
+  if (best) {
+    c.vis.add(best);
+    const lit = best.t == 'lamp' || best.t == 'camp' && campLit(best);
+    k = lit && (care + fear > .85 || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
+    const B = HOUSE[best.t];
+    const [x, z] = best.t == 'camp' ? toW(best, 2.9, 2.6) : best.t == 'lamp' ? toW(best, 1.3, .9) : B ? toW(best, 0, B.l + 3) : toW(best, 0, 3.5);
+    p = [x, surf(x, z, best.h + 2), z];
+  } else {
+    /* nowhere left: a long walk somewhere new, away from the rim */
+    const a = r01() * TAU, R = 90 + r01() * 60;
+    let x = L.pos[0] + sin(a) * R, z = L.pos[2] + cos(a) * R;
+    if (rimDist(x, z) > -60) { x = L.pos[0] * .5; z = L.pos[2] * .5 }
+    p = [x, surf(x, z, 500), z];
+  }
+  const d = dist2(p, L.pos);
+  return {k, p, r: best, at: null, until: G.t + 50 + d * 1.1,
+    dw: k == 'hold' ? 35 + 45 * care + r01() * 20 : k == 'search' ? 25 + 20 * cur + r01() * 10 : 5 + r01() * 8};
+}
+
+function crewTick() {
+  if (CREW.night !== G.setup) Object.assign(CREW, {night: G.setup, L: [], nx: 0, nid: 1, sp: G.t + 22 + r01() * 16, mg: 0, want: 1, wt: 0});
+  if (G.t < CREW.nx) return;
+  CREW.nx = G.t + 1;
+  const AI = hunters().filter(h => h.ai && alive(h) && !h.kst);
+  for (const c of CREW.L) c.m = c.m.filter(id => AI.some(h => h.id === id));
+  CREW.L = CREW.L.filter(c => c.m.length);
+  /* newcomers (the start of the night, someone who joined, a player the AI took over): the nearest crew close by,
+     else a crew of their own */
+  for (const h of AI) if (!crewOf(h)) {
+    let b = null, bd = 35;
+    for (const c of CREW.L) { const L = ent(c.lead); if (L) { const d = dist2(L.pos, h.pos); if (d < bd) { bd = d; b = c } } }
+    if (b) { b.m.push(h.id); h.ai.cr = b.id } else newCrew([h]);
+  }
+  if (G.t > CREW.wt) { CREW.wt = G.t + 110 + r01() * 100; CREW.want = wantCrews(AI.length) }
+  const H = hunters().filter(h => alive(h) && !h.kst);
+  const danger = c => c.m.some(id => { const h = ent(id), T = h && h.ai.threat; return T && G.t - T.t < 8 && dist2(T.p, h.pos) < 35 });
+  for (const c of CREW.L) {
+    pickLead(c);
+    const L = ent(c.lead); if (!L) continue;
+    /* someone down, crawling or bleeding nearby, with nobody at their side: go to them */
+    if (!danger(c) && (!c.g || c.g.k != 'check')) {
+      const hurt = H.filter(h => (h.state == 'down' || h.state == 'crawl' || bleeding(h)) && dist2(h.pos, L.pos) < 65 && !H.some(o => o !== h && legs(o) == 2 && dist2(o.pos, h.pos) < 3.5))
+        .sort((a, b) => dist2(a.pos, L.pos) - dist2(b.pos, L.pos))[0];
+      if (hurt) c.g = {k: 'check', id: hurt.id, p: [...hurt.pos], at: null, until: G.t + 45, dw: 14};
+    }
+    /* frightened and few: find the others */
+    if ((!c.g || c.g.k != 'meet') && c.m.length <= 2 && CREW.L.length > 1 && (crewT(c, 'fear') > .42 || danger(c))) {
+      const o = nearestCrew(c, L); if (o) c.g = {k: 'meet', cid: o.id, p: [...ent(o.lead).pos], at: null, until: G.t + 60, dw: 0, run: 1};
+    }
+    const g = c.g;
+    if (g && g.k == 'check') { const h = ent(g.id); if (!h || !alive(h) || !(h.state == 'down' || h.state == 'crawl' || bleeding(h))) c.g = null; else g.p = [...h.pos] }
+    if (g && g.k == 'meet') {
+      const o = CREW.L.find(x => x.id === g.cid), OL = o && ent(o.lead);
+      if (!OL) c.g = null; else { g.p = [...OL.pos]; if (dist2(OL.pos, L.pos) < 12) { mergeCrew(o, c); continue } }
+    }
+    if (!c.g || G.t > c.g.until || c.g.at != null && G.t > c.g.at + c.g.dw) c.g = pickGoal(c, L);
+    if (c.g.at == null && dist2(c.g.p, L.pos) < (c.g.k == 'hold' ? 4 : 7)) c.g.at = G.t;
+  }
+  /* split the biggest crew when there are fewer crews than this game wants */
+  if (G.t > CREW.sp) {
+    CREW.sp = G.t + 35 + r01() * 45;
+    if (CREW.L.length < CREW.want) {
+      const c = CREW.L.filter(c => c.m.length >= 2 && !danger(c) && G.t - c.born > 20).sort((a, b) => b.m.length - a.m.length)[0];
+      if (c) splitCrew(c);
+    }
+  }
+  /* too many crews: the smallest one goes to meet the nearest */
+  if (G.t > CREW.mg && CREW.L.length > CREW.want) {
+    CREW.mg = G.t + 25;
+    const c = CREW.L.filter(c => G.t - c.born > 40 && (!c.g || c.g.k != 'meet' && c.g.k != 'check')).sort((a, b) => a.m.length - b.m.length)[0];
+    const L = c && ent(c.lead), o = L && nearestCrew(c, L);
+    if (o) c.g = {k: 'meet', cid: o.id, p: [...ent(o.lead).pos], at: null, until: G.t + 90, dw: 0};
+  }
+  /* crews that run into each other sometimes join up (and split again later) */
+  for (const c of CREW.L) for (const o of CREW.L) {
+    if (c.id >= o.id || G.t - c.born < 45 || G.t - o.born < 45) continue;
+    const a = ent(c.lead), b = ent(o.lead);
+    if (a && b && dist2(a.pos, b.pos) < 9 && r01() < .06) { mergeCrew(c.m.length >= o.m.length ? c : o, c.m.length >= o.m.length ? o : c); CREW.sp = max(CREW.sp, G.t + 30); return }
+  }
+  tagAlong(AI);
+}
+function nearestCrew(c, L) {
+  let b = null, bd = 1e9;
+  for (const o of CREW.L) { if (o === c) continue; const OL = ent(o.lead); if (!OL) continue; const d = dist2(OL.pos, L.pos); if (d < bd) { bd = d; b = o } }
+  return b;
+}
+function mergeCrew(into, c) {
+  if (into === c || !CREW.L.includes(into)) return;
+  for (const id of c.m) { into.m.push(id); const h = ent(id); if (h) h.ai.cr = into.id }
+  for (const r of c.vis) into.vis.add(r);
+  CREW.L = CREW.L.filter(x => x !== c);
+  teamSay(ent(into.lead), 0, 'meet');
+}
+/* the adventurous leave; two make a loner; the leader and anyone following a player stay */
+function splitCrew(c) {
+  const M = c.m.map(ent).filter(h => h && upright(h));
+  if (M.length < 2) return;
+  const lone = M.length == 2 || M.length <= 4 && r01() < .3 || r01() < .15;
+  const k = lone ? 1 : floor(M.length / 2);
+  const S = M.filter(h => h.id !== c.lead && !h.fw).map(h => [(h.ai.cur ?? .5) + h.ai.brave - h.ai.loyal * .6 + r01() * .5, h])
+    .sort((a, b) => b[0] - a[0]).slice(0, k).map(a => a[1]);
+  if (!S.length || S.length >= c.m.length) return;
+  c.m = c.m.filter(id => !S.some(h => h.id === id));
+  const n = newCrew(S);
+  for (const r of c.vis) n.vis.add(r);
+  n.g = pickGoal(n, ent(n.lead), c.g && c.g.p);
+  n.born = c.born = G.t;
+  teamSay(ent(n.lead), 0, 'split');
+}
+
+/* ---------- following a player ---------- */
+function startFollow(h, P, kind) {
+  const A = h.ai;
+  h.fw = P.id; A.fk = kind; A.lag = 0; A.fs = G.t; A.fe = G.t + 35 + r01() * 50; A.an = null; A.hd = null;
+  teamSay(h, P.id, kind == 'cmd' ? 'fol' : 'tag');
+}
+function letGo(h, why) {
+  const A = h.ai, P = h.fw;
+  if (P) { (A.lg = A.lg || {})[P] = G.t; if (why) teamSay(h, P, why) }
+  h.fw = 0; A.fk = null; A.lag = 0; A.an = null;
+  /* far from my crew: join whichever crew is nearest (or be on my own) */
+  const c = crewOf(h), L = c && ent(c.lead);
+  if (!c || !L || L === h || dist2(L.pos, h.pos) < 90) return;
+  let b = null, bd = 90;
+  for (const o of CREW.L) { const OL = ent(o.lead); if (OL && OL !== h) { const d = dist2(OL.pos, h.pos); if (d < bd) { bd = d; b = o } } }
+  c.m = c.m.filter(id => id !== h.id);
+  if (b) { b.m.push(h.id); A.cr = b.id } else newCrew([h]);
+}
+/* a loyal teammate sometimes keeps a player company for a while: one who is hanging about, hurt, or alone */
+function tagAlong(AI) {
+  for (const P of humansH()) {
+    if (P.mon || legs(P) < 2) continue;
+    const n = AI.filter(h => h.fw === P.id).length;
+    if (n >= (AI.length > 6 ? 2 : 1)) continue;
+    const pv = hypot(P.vel[0], P.vel[2]);
+    if (pv > 2.2) continue;
+    const alone = !hunters().some(o => o !== P && alive(o) && dist2(o.pos, P.pos) < 18), hurt = bleeding(P) || P.life < 50;
+    for (const h of AI) {
+      const A = h.ai, c = crewOf(h);
+      if (h.fw || h.state != 'ok' || dist2(h.pos, P.pos) > 14 || (A.lg && A.lg[P.id] > G.t - 150)) continue;
+      if (c && c.g && (c.g.k == 'check' || c.g.k == 'meet')) continue;
+      if (A.threat && G.t - A.threat.t < 10) continue;
+      const p = (A.loyal > .5 ? .006 * A.loyal : 0) + (hurt ? .03 * A.care : 0) + (alone ? .005 : 0);
+      if (r01() < p) { startFollow(h, P, 'self'); break }
+    }
+  }
+}
+/* behind and to one side of where they are going, 3.5-5 m off; out of their way; never racing ahead */
+function followMove(e, A, I, P, face, scan, dt) {
+  A.why = 'follow';
+  const d = dist2(P.pos, e.pos), pv = hypot(P.vel[0], P.vel[2]);
+  const away = pv > .5 ? (P.vel[0] * (P.pos[0] - e.pos[0]) + P.vel[2] * (P.pos[2] - e.pos[2])) / (pv * max(d, .1)) : 0;
+  /* are they trying to lose me? running off, or leaving me far behind */
+  if (pv > 3 && away > .5 && d > 5) A.lag += dt;
+  else if (d > 16 && away > .25) A.lag += dt * .7;
+  else if (d < 9) A.lag = max(0, A.lag - dt * .2);
+  if (d > 45) A.lag += dt;
+  if (A.lag > (A.fk == 'cmd' ? 14 : 5)) { letGo(e, 'lost'); return }
+  if (A.fk == 'self') {
+    const c = crewOf(e), L = c && ent(c.lead);
+    if (G.t > A.fe || L && L !== e && dist2(L.pos, P.pos) > 85) { letGo(e, 'back'); return }
+  }
+  const R = 3.4 + 1.4 * (1 - A.loyal);
+  if (pv > .9) A.hd = dampA(A.hd ?? P.yaw, atan2(P.vel[0], P.vel[2]), 1.6, dt);
+  if (!A.an || dist2(A.an, P.pos) > 2.6) { A.an = [...P.pos]; A.sw = (A.off % 2 < 1 ? 1 : -1) * (.55 + .35 * sin(A.off + floor(G.t / 23))) }
+  const bk = (A.hd ?? P.yaw) + PI + (A.sw || .6);
+  let T = [A.an[0] + sin(bk) * R + P.vel[0] * .4, P.pos[1], A.an[2] + cos(bk) * R + P.vel[2] * .4];
+  /* in front of them, or in their way: step aside */
+  const f = dirOf(P.look), v = sub(e.pos, P.pos), ahead = d > .1 ? (v[0] * f[0] + v[2] * f[2]) / d : 0;
+  if (d < 3 && ahead > .4 || d < 1.6) { const s = (v[0] * f[2] - v[2] * f[0]) > 0 ? 1 : -1; T = [P.pos[0] + f[2] * s * 3.2 - f[0] * 1.2, P.pos[1], P.pos[2] - f[0] * s * 3.2 - f[2] * 1.2] }
+  const q = dist2(T, e.pos);
+  if (q > 1.4 || A.mvg && q > .6) { A.mvg = 1; go(e, I, T, d > 9 && e.en > 25 || d > 16 && e.en > 6, .5) } else A.mvg = 0;
+  /* glance at them now and then, otherwise watch the dark */
+  if (sin(A.clk * .45 + A.off) > .8 && d < 12) face(P.pos, 1.5); else scan();
+}
+
+/* ---------- moving with the crew: humAI calls this when nothing more pressing is going on ---------- */
+function crewMove(e, A, I, face, scan, dt) {
+  const P = e.fw && ent(e.fw);
+  if (e.fw && (!P || !alive(P) || P.mon || P.kst)) letGo(e, 0);
+  else if (P) { followMove(e, A, I, P, face, scan, dt); return }
+  const c = crewOf(e), g = c && c.g, L = c && ent(c.lead);
+  if (!c || !g || !L) { A.why = 'wait'; scan(); return }
+  const there = g.at != null;
+  if (L === e) {
+    /* wait for the ones who fell behind (not for long) */
+    const slow = !there && g.k != 'check' && g.k != 'meet' && c.m.some(id => { const o = ent(id); return o && o !== e && !o.fw && o.state == 'ok' && dist2(o.pos, e.pos) > 22 && dist2(o.pos, e.pos) < 80 });
+    A.wf = slow ? (A.wf || 0) + dt : max(0, (A.wf || 0) - dt * 2);
+    if (slow && A.wf < 9) { A.why = 'wait'; scan(); return }
+    if (!there || g.k == 'meet' || g.k == 'check') {
+      const stop = g.k == 'check' ? 2.2 : g.k == 'hold' ? 1.5 : 4;
+      if (dist2(g.p, e.pos) > stop) { go(e, I, g.p, g.run || g.k == 'check' && dist2(g.p, e.pos) > 10 && e.en > 20 ? 1 : 0, stop); scan(); return }
+      if (g.k == 'check') { A.why = 'help'; face(g.p, .3); return }
+    }
+    return dwell(e, A, I, c, g, face, scan);
+  }
+  /* a member: with the leader on the way there, around the place once there */
+  const dl = dist2(L.pos, e.pos);
+  if (dl > 45) { go(e, I, L.pos, e.en > 20, 4); scan(); return }
+  if (there && g.k != 'meet' && g.k != 'check') return dwell(e, A, I, c, g, face, scan);
+  const R = 2.2 + 1.9 * (1 - A.loyal) + (L.state != 'ok' ? 1 : 0), lv = hypot(L.vel[0], L.vel[2]);
+  /* the spot only changes when the leader has walked somewhere; turning round on the spot moves nobody */
+  if (lv > .9) A.hd = dampA(A.hd ?? L.yaw, atan2(L.vel[0], L.vel[2]), 1.6, dt);
+  if (!A.an || dist2(A.an, L.pos) > 2.6 || A.al != L.id) { A.an = [...L.pos]; A.al = L.id; A.sw = sin(A.off + floor(G.t / 23) * .7) * 1.15 }
+  const bk = (A.hd ?? L.yaw) + PI + (A.sw || 0);
+  const T = [A.an[0] + sin(bk) * R + L.vel[0] * .5, L.pos[1], A.an[2] + cos(bk) * R + L.vel[2] * .5], q = dist2(T, e.pos);
+  if (q > 1.5 || A.mvg && q > .6) { A.mvg = 1; go(e, I, T, q > 7 && (e.en > 35 || A.r2) && (A.r2 = e.en > 8), .5) }
+  else { A.mvg = 0; A.why = 'buddy' }
+  scan();
+}
+/* at the place: searching walks round it, holding and scouting stand watch in a ring (some sit) */
+function dwell(e, A, I, c, g, face, scan) {
+  const r = g.r, ctr = g.p;
+  if (g.k == 'search') {
+    if (!A.sx || A.spc !== g || dist2(A.sx, e.pos) < 1.6 || G.t > A.spt) {
+      const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7);
+      const x = (r ? r.x : ctr[0]) + sin(a) * R, z = (r ? r.z : ctr[2]) + cos(a) * R;
+      A.sx = [x, surf(x, z, ctr[1] + 2), z]; A.spc = g; A.spt = G.t + 6 + r01() * 5;
+    }
+    A.why = 'search'; go(e, I, A.sx, 0, 1.2); scan(); return;
+  }
+  /* a spot on a ring round the place, facing out; the cautious sit when there is a seat */
+  const n = c.m.length, k = c.m.indexOf(e.id), a = (k / max(1, n)) * TAU + c.id, R = g.k == 'hold' ? 2.6 + (k % 2) * 1.4 : 3 + (k % 3);
+  const T = [ctr[0] + sin(a) * R, ctr[1], ctr[2] + cos(a) * R];
+  if (e.seat) { A.why = 'seat'; scan(); return }
+  if (g.k == 'hold' && A.care > .45 && (A.sb ??= r01() < .6) && A.fear < .35) {
+    const s = seatNear(e.pos, 6);
+    if (s) { if (dist2(s, e.pos) < 1.2) { face(s, 0); I.use = 1 } else go(e, I, s, 0, .7); A.why = 'seat'; return }
+  }
+  if (dist2(T, e.pos) > 1.3) { go(e, I, T, 0, .6); scan(); return }
+  A.why = 'guard';
+  /* look outward, and around */
+  if (A.lt <= 0) { A.lt = 1.5 + r01() * 3; A.so = (r01() - .5) * 2.4; A.sp0 = (r01() - .4) * .3 }
+  A.wy = atan2(e.pos[0] - ctr[0], e.pos[2] - ctr[2]) + (A.so || 0); A.wp = A.sp0 || 0;
+}
+
+/* ---------- the command: tap Use at an AI teammate ---------- */
+/* the AI teammate e is looking at, close enough to talk to (any side can ask: host or client, for the prompt) */
+function teamFor(e) {
+  if (!e || e.mon || e.ai || e.state != 'ok') return null;
+  const f = dirOf(e.look);
+  let b = null, bd = 3.6;
+  for (const h of hunters()) {
+    if (h === e || !isAIh(h) || !alive(h) || h.kst || h.state != 'ok' && h.state != 'crawl') continue;
+    const v = sub(h.pos, e.pos), d = hypot(v[0], v[2]);
+    if (d > bd || abs(v[1]) > 1.8 || (d > .7 && (v[0] * f[0] + v[2] * f[2]) / d < .5)) continue;
+    b = h; bd = d;
+  }
+  return b;
+}
+const teamVerb = (me, h) => h.fw === me.id ? 'Go on your own' : 'Follow me';
+/* host: a player told h to follow them, or to go on their own */
+function teamCmd(by, h) {
+  if (!h || !h.ai || !alive(h) || by.mon) return;
+  if (h.fw === by.id) { letGo(h, 'solo'); h.ai.lg[by.id] = G.t + 60 }
+  else { if (h.fw) letGo(h, 0); startFollow(h, by, 'cmd') }
+}
+
+/* ---------- what they say (a short line over their head, for the player it is meant for or anyone near) ---------- */
+const TEAM_LINES = {
+  fol: ['Right behind you.', 'Lead the way.', "Okay, I'm with you.", 'Go on, I\'ve got your back.'],
+  solo: ["Okay. I'll look around.", "Fine, I'll go my own way.", 'Sure. Shout if you need me.', 'Alright. Be careful.'],
+  tag: ['Mind if I stick with you?', "I'll come with you for a bit.", "Wait up, I'm coming.", 'Safer with two.'],
+  back: ["I'm going back to the others.", "I'll find the others.", 'Heading back to my group.', "I'll catch up with the rest."],
+  lost: ["Slow down! ...Fine, go on then.", "I can't keep up. Go on.", 'Hey! ...Okay, on your own then.', 'Wait! ...Forget it.'],
+  split: ["Let's split up.", "We'll check over there.", 'We\'ll take the other way.', 'Meet you later.'],
+  meet: ['There you are.', 'Good, more of us.', 'Stay together now.', 'Glad to see you.'],
+};
+function teamSay(h, to, k) { if (h && TEAM_LINES[k]) emit('team', {id: h.id, to: to || 0, k, n: floor(r01() * 4)}) }
+function teamFx(ev) {
+  const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
+  if (!me || !h || !L || me.mon) return;
+  if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
+  ASKUI.msg = {id: h.id, s: ': “' + L[ev.n % L.length] + '”', until: T0 + 3};
+}
+/* network (70-net packEnt / unpack): whether a hunter is AI, and whom it follows */
+const packTeam = e => e.mon || !e.ai ? 0 : [e.fw || 0];
+function unpackTeam(e, t) { if (e.mon) return; e.ia = t ? 1 : 0; e.fw = t ? t[0] : 0 }
