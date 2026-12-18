@@ -49,3 +49,15 @@ friend codes, requests, presence, invites, push). Read friends.md fully first, i
 - Lobby (message 64): "Let people join mid-game" (on by default; off: a joiner during a night waits and is let into the
   party on the results). Open games show only Share link (lobby, pause card); private games keep the code, Copy and Share.
 - Tests: `scripts/test-profiles.mjs` (server), `scripts/test-profiles-ui.mjs` (browsers), `scripts/shots-profiles.mjs`.
+
+## Added later by the owner (message 70): AI profiles; leave and rejoin
+"Each player has to have a profile except for AIs. You can just look at their profile, it says AI, it shows you how they looked,
+all their stats and stuff, but it's very clear it's an AI. Their profile is not going to stick around." ... "Make sure that the
+server keeps your game running. If you leave it, you can rejoin it. Just like make sure everything's robust."
+- AI people (bots and AI monsters) have a temporary profile you can open from the lobby, the night, spectating and the results:
+  it is clearly marked AI (badge and wording), shows how they looked and their stats for this game, has no friend button, and
+  disappears when the game ends.
+- (Moved to docs/work/net.md, the net stream, together with message 75's rejoin rules; do not build it here.) A real player who leaves a running game (on purpose or not) can rejoin it while it lives: from the open games list, their
+  game code or link, a "Rejoin your game" entry on the main menu for a while after leaving, or an invite. They come back as
+  themselves if their character is alive (taking back the place the AI held for them), or as a fresh hunter / spectator by the
+  join-anytime rules. The server keeps the game running while any real player is in it (host hand-over exists on main).

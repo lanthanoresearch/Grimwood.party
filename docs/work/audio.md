@@ -53,3 +53,7 @@ Not something that's going to take the distraction or anything, but something th
 - More ambience: wind in the trees, creaks, distant owls and animals, insects, water, rustling, varied by place and time.
 - An eerie, unobtrusive background music track (looping, layered, quiet, reacting a little to danger), with its own volume
   slider in Settings > Audio (default low) and an on/off.
+
+## Added later by the owner (message 72): involuntary screams
+Screams happen involuntarily (when hurt, grabbed, startled, or when the monster roars nearby: monster-combat.md). They must be
+real-sounding, varied per person (voice type, pitch), with distance and occlusion, and they are loud enough to carry.

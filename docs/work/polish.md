@@ -6,7 +6,7 @@ Start each part only when the streams it names are merged into the main branch. 
 
 ## Added by the requirements audit
 
-### A. Controls, pause and remapping (new work; start after ui-phone and motion merge, since both rewrite 80-settings.js)
+### A. Controls, pause and remapping: MOVED to docs/work/controls.md (its own stream). Kept here for reference.
 
 Owner (msg 2): "since this game is going to be a full screen game a lot of the time, you also need to have it where pause is
 either escape or P or something that doesn't bring you out of full screen, because that can break the suspension."

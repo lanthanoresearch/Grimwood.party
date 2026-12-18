@@ -280,6 +280,30 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**70.** make sure that cutscenes don't clip through people, make sure at the end of the game where all the bodies are everywhere, you can scroll through the list and you see players where they actually were, and you can kind of hover around them and view them and stuff like that, and it's realistically like where they were placed, like in the game. Make sure that people's names are visible above their head if you've got labels turned on in settings and stuff, and it shows you who's who when you're close to them and you're not in the middle of a fight or anything. It just, the whole thing needs to be really, really good. Make sure that the server keeps your game running. If you leave it, you can rejoin it. Just like make sure everything's robust. Each player has to have a profile except for AIs. You can just look at their profile, it says AI, it shows you how they looked, all their stats and stuff, but it's very clear it's an AI. Their profile is not going to stick around. Make sure that you can rewrite your controls to anything you want. Like you have full customization when it comes to your controls. Everything should work really good for keyboard and mouse, touchscreen, just remote or controller. Make sure that when you die, your controls, if you're using touchscreen, go away, and there's buttons on the left and right to switch through different people, and you can drag around the center and see players and view them in 3D and stuff. Just make sure it's a really good AAA type game.
+
+---
+
+**71.** There can be parts of the map that are bright, or times when the moon shines through and you can see like you can right now or whatever, but in the game you can see way too far. The entire game needs to be a lot more dark, where you can't really see outside your little bubble. You're pretty much just trying to survive, and the monster and people need to be, like AIs, need to be programmed a lot more about what a person could actually see, so that hiding from a monster is actually realistic, but you're not going to be able to just hide for the whole game. Different things like that.
+
+---
+
+**72.** And then also make sure that when you have nothing in your hands, you can still fight with your hands. It'll do very little damage, but you can still fight and scream or fight and do things. Make sure screams are involuntary so that when the monster roars, he might sometimes get screams and stuff. Make sure that whenever players scream or stuff happens, that the circles narrow down a little bit so the monster has like a couple seconds where he can tell where things are or stuff a little bit better.
+
+---
+
+**73.** And water seems to be a death trap where you go in and you're never going to be able to stand up again. So it needs to be fixed. It still needs to be like dangerous, like it'll definitely pull you away and sweep you under and you might end up drowning, but you definitely need to be careful and make sure that there are cliffs and different things and stuff that you can fall off of and die. Make sure that there's fall damage and stuff like that. Make sure you can't run up certain slopes because they're too steep, or you can't run up as fast. It's slower, different things. It's realism.
+
+---
+
+**74.** And then make things like crawling around on the ground more realistic. Like if there's nothing wrong with you, you can get back up after a little bit, and make sure that as long as you're on the ground, it shows you like the button for touchscreen, like you are on the ground. And you can try to get up, but if you got no leg, obviously you can't. And things like you can't carry a torch, you can't have a stick, or you can have a stick, but you can like barely jab with it. You can obviously keep a shotgun or a pistol and shoot with that. Just different things, and it should be pretty good.
+
+---
+
+**75.** And then there's a pretty big issue with lag and rejoining a game and stuff. Make sure that if you died in a game and you try to rejoin, you're not rejoining as a new player, like you're still dead. Make sure that when you join, you're just placed down at the start if the game isn't full. If it's full of AIs, then you can't join. The only way to have it where you can join the game is to not fill up the game with AIs and leave empty slots so it can fill up to the max. And the max is whatever you set it to, just you don't fill it with AIs, because otherwise it counts as full.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

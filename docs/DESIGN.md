@@ -336,6 +336,21 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   (join date, when they started playing, number of friends) off by default (docs/work/profiles.md). Everything robust.
 - Message 69: realistic stomps; a monster swing hits everyone along its arc; natural blood; the monster's vision is red and
   lets it see in the dark, with warm living things, fire and heat yellow to white.
+- Message 70: cutscenes never clip through people; the end-of-night results fly the camera to where each person really is
+  and let you orbit them; names above heads follow the Labels setting (close and calm only); leave a running game and
+  rejoin it; AI players get a temporary profile clearly marked AI; full control customization on every input; on touch,
+  dying hides the controls and gives left/right switch buttons and drag-to-orbit spectating (spectate.md, profiles.md,
+  controls.md).
+- Message 71: much darker overall, you mostly see only your own bubble (bright patches and moonlit spells are the exception);
+  AI sees only what a person could see given light, cover and posture; hiding works for a while but never for the whole night.
+- Message 72: fighting bare-handed (tiny damage); screams are involuntary (a roar can make people scream); screams and loud
+  noises narrow that person's circle on the monster's map for a couple of seconds.
+- Message 73: water must never trap you (you can always stand in shallows and get out), still dangerous in currents and deep
+  water; cliffs you can fall off and die; fall damage; steep slopes slow you or cannot be run up.
+- Message 74: on the ground you can get up after a short recovery unless a leg is lost or broken; touch shows the on-the-ground
+  state and a Get up button; torches drop, long items only jab weakly, guns can still be fired.
+- Message 75: fix multiplayer lag; rejoining keeps you the same player (dead stays dead); new joiners start at the start area
+  if there is room; AI places count as full, so only empty places can be joined (docs/work/net.md).
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

@@ -32,4 +32,6 @@ raise the total above 100; the reported percentage is earned weight divided by t
 | paper map item (message 65; with maps) | 1 | queued |
 | audio voices, ambience, music (message 66; with audio) | 2 | queued |
 | profiles + directory + lobby items (messages 64, 68) | 3 | queued |
+| controls (full rebinding, every input plays everything; message 70) | 3 | queued |
+| net (lag, rejoin rules, AI count as full; messages 70, 75) | 3 | queued |
 | polish (audit gaps) + final integration and full play test | 2 | queued |
