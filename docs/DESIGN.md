@@ -341,6 +341,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   rejoin it; AI players get a temporary profile clearly marked AI; full control customization on every input; on touch,
   dying hides the controls and gives left/right switch buttons and drag-to-orbit spectating (spectate.md, profiles.md,
   controls.md).
+- Message 71: much darker overall, you mostly see only your own bubble (bright patches and moonlit spells are the exception);
+  AI sees only what a person could see given light, cover and posture; hiding works for a while but never for the whole night.
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

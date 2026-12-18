@@ -284,6 +284,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**71.** There can be parts of the map that are bright, or times when the moon shines through and you can see like you can right now or whatever, but in the game you can see way too far. The entire game needs to be a lot more dark, where you can't really see outside your little bubble. You're pretty much just trying to survive, and the monster and people need to be, like AIs, need to be programmed a lot more about what a person could actually see, so that hiding from a monster is actually realistic, but you're not going to be able to just hide for the whole game. Different things like that.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
