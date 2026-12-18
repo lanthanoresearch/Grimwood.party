@@ -191,7 +191,8 @@ void main(){
   /* highlights follow the head of hair's overall fall (down round its volume), not each card's own direction:
      cards that run a little differently must not each catch their own glint (a patchwork of light dashes) */
   if(M!=21){vec3 tf=vec3(0.,-1.,0.)-Nn*(-Nn.y);if(dot(T,tf)<0.)T=-T;T=normalize(T*.15+tf);}/* (each card's own run shaded it as a block of its own: the stair-steps on a bob or a ponytail) */
-  vec3 c=hairLit(vP,T,Nn,A,occ,1.);
+  /* (the monster's matted locks: a dull sheen tinted by the hair, 19m-monster-shader.js; a clean head of hair's white glint lit them into tan shavings under a torch) */
+  vec3 c=M==30?lit(vP,Nn,Nn,A,.75,occ,.3,.02)+mSheen(vP,T,Nn,A,occ):hairLit(vP,T,Nn,A,occ,1.);
   o=vec4(c,hairA);
 #elif defined(MASK)
   o=vec4(1);

@@ -77,9 +77,13 @@ if (want('walk') || want('run')) {
   }
 }
 if (want('eyes')) {
+  /* (the menu scene eases its monster's eyes back toward its own: set them on again right before the frame) */
+  await E(`(()=>{const m=G.ents[0];m.pow=0;m.eye=0;return 0})()`);
+  await shoot('eyes-off', 'head', .25, 1.8, .45, -.05, 1);
   await E(`(()=>{const m=G.ents[0];m.pow=5;m.eye=1;return 0})()`);
-  await shoot('eyes-on', 'head', .25, 1.8, .45, -.05);
-  await shoot('eyes-on-far', 1.8, .2, 22, .3, -.02);
+  for (const [n, h, y, d, f, pt] of [['eyes-on', 'head', .25, 1.8, .45, -.05], ['eyes-on-34', 'head', .7, 1.6, .45, -.02], ['eyes-on-low', 'head', .15, 3, .5, .3], ['eyes-on-far', 1.8, .2, 22, .3, -.02]]) {
+    await shoot(n, h, y, d, f, pt, 2); await E(`(()=>{const m=G.ents[0];m.eye=1;tick(1/30);m.eye=1;tick(1/30);return 0})()`); await p.screenshot({path: `${out}/${n}.png`});
+  }
   await E(`(()=>{const m=G.ents[0];m.pow=0;m.eye=0;return 0})()`);
 }
 if (want('climb')) {

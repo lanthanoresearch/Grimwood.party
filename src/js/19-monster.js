@@ -63,13 +63,15 @@ function drawMonster(e, P, main, d) {
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
   const head = !e.noHead && !(main && e === CAMV.hide);
   if (main && d < 14 && MS.monD) { part(MS.monD); if (head) part(MS.monHD) } else { part(MS.mon); if (head) part(MS.monH) }
-  /* teeth, claws and spurs: their own fine mesh, close enough to matter */
-  if (main && d < 40) { part(MS.monK); if (head) part(MS.monKH) }
+  /* teeth, claws and spurs: their own fine mesh, only close enough for them to be more than a pixel or two */
+  if (main && d < 18) { part(MS.monK); if (head) part(MS.monKH) }
   if (main && head && MDROOL && d < 12) part(MDROOL);
-  if (main) {
-    const n = d < 9 ? (Q === QUAL.high ? 16 : Q === QUAL.med ? 10 : 6) : d < 24 ? 6 : d < 50 ? 3 : 0;
-    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); if (head) part(MS.monH) }
+  if (main && MS.monS) {
+    /* the coat's shells: a coarse mesh of the furred surface only, fewer layers the further off it is */
+    const hi = Q === QUAL.high, md = Q === QUAL.med;
+    const n = d < 5 ? (hi ? 12 : md ? 9 : 6) : d < 12 ? (hi ? 8 : md ? 7 : 5) : d < 30 ? (hi ? 5 : 4) : d < 50 ? 2 : 0;
+    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.monS); if (head) part(MS.monSH) }
     setU(P, {uSh: 0});
   }
-  drawMonsterFur(e, P, main, d);
+  drawMonsterFur(e, P, main, d, head);
 }
