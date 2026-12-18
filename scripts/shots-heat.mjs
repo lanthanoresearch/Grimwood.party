@@ -6,7 +6,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const g = await boot({out: arg('out', '.shots-gp/heat'), role: 'm', w: +arg('w', 800), h: +arg('h', 450), day: false});
 await g.E(`window.__NOPOST=1;0`);
 /* a lit campfire with some open ground in front of it */
-console.log(await g.E(`(()=>{const m=G.me;const f=REGL.filter(r=>r.t=='camp'&&campLit(r)).sort((a,b)=>hypot(a.x-m.pos[0],a.z-m.pos[2])-hypot(b.x-m.pos[0],b.z-m.pos[2]))[0];if(!f)return 'no fire';const F=fireP(f);window.__F=F;
+console.log(await g.E(`(()=>{const m=G.me;/* the nearest campfire, lit for the shot if it is not */const f=REGL.filter(r=>r.t=='camp').sort((a,b)=>hypot(a.x-m.pos[0],a.z-m.pos[2])-hypot(b.x-m.pos[0],b.z-m.pos[2]))[0];if(!f)return 'no fire';f.lit=1;const F=fireP(f);window.__F=F;
  const a=f.yaw||0,dir=[sin(a+1.2),0,cos(a+1.2)];const M=madd(F,dir,13);M[1]=terrainH(M[0],M[2]);m.pos=M;m.yaw=atan2(-dir[0],-dir[2]);m.look=m.yaw;m.pitch=-.05;m.pow=1;m.eye=1;IN.yaw=m.yaw;IN.pitch=-.05;
  const H=hunters();const at=(k,s,d)=>{const p=madd(madd(F,dir,d),[dir[2],0,-dir[0]],s);p[1]=terrainH(p[0],p[2]);return p};
  const spots=[[0,2.4,5],[1,-2.2,6.5],[2,1.2,9],[3,-4.6,3]];for(const[i,s,d]of spots){const h=H[i];if(!h)continue;h.ai=null;h.pos=at(i,s,d);h.vel=[0,0,0];h.yaw=atan2(dir[0],dir[2])+(i-1.5)*.6;h.look=h.yaw}
