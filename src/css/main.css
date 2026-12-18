@@ -48,7 +48,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 .pcbox{display:flex;align-items:center;gap:var(--s3);padding:8px 8px 8px 14px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07);margin-top:var(--s1)}
 .pcl{flex:1;font-size:var(--fs-s);line-height:1.25;color:var(--dim)}.pcc{font:600 calc(var(--fs-xl) * 1.25)/1 var(--mono);letter-spacing:.14em;color:#fff;user-select:text;-webkit-user-select:text}.pcbox .sm{min-height:var(--hit-s);padding:0 12px;font-size:var(--fs-s)}.pcbox .sm svg{width:18px;height:18px}
 /* ---------- settings: a slim category rail on the left, the controls beside it ---------- */
-#set{background:rgba(4,6,5,.97);z-index:4;overflow:hidden;display:grid}
+#set{background:linear-gradient(180deg,#080a09,#040605);z-index:4;overflow:hidden;display:grid}
 #set .in{width:min(980px,100%);height:100%;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s3);min-height:0}
 .shead{display:flex;align-items:center;gap:var(--s3);border-bottom:1px solid var(--line);padding-bottom:var(--s2)}
 .shead h2{display:flex;align-items:center;gap:10px;margin-right:auto}.shead h2 svg{width:26px;height:26px;fill:none;stroke:var(--em);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}

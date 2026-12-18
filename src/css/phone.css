@@ -117,6 +117,8 @@
  #pane>.tog{min-height:42px;font-size:var(--fs-s)}#pane>p.dim{font-size:var(--fs-s)}#pane>h3{margin-top:4px;font-size:var(--fs-l)}
  #pane>.sm{min-height:40px}
  #keys button{min-height:34px}
+ /* seven categories in the rail, all in view */
+ #tabs button{min-height:38px}
 
  /* how to play */
  #how{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}
@@ -156,3 +158,9 @@
  .lcols{display:flex;flex-direction:column;align-items:stretch;gap:12px}.lside{display:contents}
  #codeRow{order:1}.lside>.f{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}#bGo{order:6}
 }
+
+/* the pause code panel (filled in by the join-anytime code) on the narrowest upright phones: the label on its own line */
+@media (max-width:420px){.pcbox{flex-wrap:wrap;row-gap:4px}.pcbox .pcl{flex-basis:100%}.pcbox .pcc{flex:1}}
+
+/* upright phones: the seven settings categories in two rows of icons */
+@media (max-width:620px) and (orientation:portrait){#tabs{grid-template-columns:repeat(4,1fr)}#tabs button{min-height:50px}}
