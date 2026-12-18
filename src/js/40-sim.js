@@ -253,14 +253,16 @@ function result(w){const n1=v=>Math.round(v*10)/10,out={at:Date.now(),w,t:Math.r
 
 /* with two monsters, which one got this person (for the results: 'Head bitten off by the second monster') */
 function monBy(h){const m=G.ents.find(x=>x.mon&&x.id==(h.kst?h.by:h.lastMon));return!m?'':m.ai||!m.own?monName(m.skin||0,2).replace(/^The/,'the'):m.name||''}
-/* --- someone joining in the middle of a night (host) ---
-   They come in as a hunter next to living people, the ones furthest from the monster first; with nobody
-   left standing, on a trail near the start. Never within 45 m of a monster, never in or by water, never
-   near the rim, not inside a tree, on a rock or in a building, and not on a steep slope. */
+/* --- someone new joining in the middle of a night (host) ---
+   They come in as a hunter at the start of the night, where everyone began, when the monster is not near it; else
+   next to living people, the ones furthest from the monster first; with nobody left standing, on a trail near the
+   start. Never within 45 m of a monster, never in or by water, never near the rim, not inside a tree, on a rock or in
+   a building, and not on a steep slope. */
 function lateSpot(){const M=monsters().filter(alive),mD=(x,z)=>M.reduce((d,m)=>min(d,hypot(m.pos[0]-x,m.pos[2]-z)),1e9);
  const ok=(x,z,far)=>{if(rimDist(x,z)>-30||mD(x,z)<far||structAt(x,z))return false;for(const[a,b]of[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(waterAt(x+a,z+b)!=null)return false;
   const h=terrainH(x,z);if(abs(terrainH(x+1,z)-h)>.55||abs(terrainH(x,z+1)-h)>.55||surf(x,z,h+3)>h+.15)return false;let t=0;treesNear(x,z,q=>{if(hypot(q.x-x,q.z-z)<(q.r||.4)+.9)t=1});return!t};
  const at=(x,z,yaw)=>({p:[x,terrainH(x,z),z],yaw});
+ /* the start: the line the hunters stood in at sunset (startMatch in 90-menu-ui), facing the same way */for(const r of[0,1.8,3,4.5,6.5,9,12])for(let k=0;k<(r?14:1);k++){const a=k/14*TAU+r,x=-4.6+cos(a)*r,z=sin(a)*r;if(ok(x,z,45)&&!hunters().some(h=>alive(h)&&hypot(h.pos[0]-x,h.pos[2]-z)<.9))return at(x,z,-PI/2)}
  const H=hunters().filter(h=>alive(h)&&!h.kst&&h.state=='ok').sort((a,b)=>mD(b.pos[0],b.pos[2])-mD(a.pos[0],a.pos[2]));
  for(const h of H){if(mD(h.pos[0],h.pos[2])<45)continue;for(const r of[3,4.5,6.5,9])for(let k=0;k<12;k++){const a=k/12*TAU+h.id,x=h.pos[0]+cos(a)*r,z=h.pos[2]+sin(a)*r;if(ok(x,z,45))return at(x,z,atan2(h.pos[0]-x,h.pos[2]-z))}}
  for(const far of[60,45,30])for(const r of[5,14,28,50,80,120,170,220])for(let k=0;k<28;k++){const a=k/28*TAU+r,x=cos(a)*r,z=sin(a)*r;if((r<10||maskAt(x,z,0)>.35)&&ok(x,z,far))return at(x,z,atan2(-x,-z))}

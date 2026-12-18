@@ -3,7 +3,7 @@
  94-play-flow (create, join, open games, lobby). */
 Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m.from);if(e&&G.rin&&m.I&&typeof m.I=='object'){const I=m.I;for(const k of['mx','mz','yaw','pitch','fw','sd'])I[k]=clamp(+I[k]||0,-7,7);const o=G.rin[e.id]||{};for(const k of EDGE)if(o[k]&&!I[k])I[k]=1;G.rin[e.id]=I;nsInput(e,m)}},
  /* snapshots go through the jitter buffer (72-netsync); items into G.chg too, so that whoever hosts next has every item move */s(m){if(LB.host||G.phase=='menu'||!G.setup)return;if(waiting)unwait();nsRecv(m)},
- /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;const id=G.pids[m.pid];const e=G.ents.find(e=>e.id==id);if(!e){Net.send('no',{to:m.from,why:'full'});return}admitBack(m.from,e)},
+ /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;/* their own person, alive or dead (94-play-flow whoseBack) */const e=whoseBack(m);if(!e){Net.send('no',{to:m.from,why:'full'});return}admitBack(m.from,e,m)},
  /* in: coming back, or joining a night in progress (late: fade in where the host put us) */
  resume(m){resumeIn(m)},hello(){if(!LB.host&&waiting)askBack()}});
 /* --- how to play: always shows the controls as they are set right now --- */
