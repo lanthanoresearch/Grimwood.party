@@ -49,7 +49,7 @@ function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
-function useKind(e){if(e.mon)return e.tool?'throw':'claw';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
+function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
 function useDown(){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if((e.deadT||0)>1.2)specGo(1);return}IN.ut=performance.now();IN.uk=useKind(e);IN.uh=0;const K=IN.uk;if(K=='claw'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){IN.d.act=1;IN.an=1;IN.aid=1}}
 function useUp(){const e=G.me,K=IN.uk;if(!K)return;const dt=performance.now()-IN.ut;IN.uk=null;if(IN.aid){IN.aid=0;IN.d.act=0;IN.d.bind=0}if(!e||!alive(e))return;if(K=='gun'&&IN.touchUse){IN.e.atk=1;IN.rmb=0}else if(K=='throw')IN.e.mon?0:IN.e.thr=1;else if(!IN.uh&&K=='bulb')IN.e.f=1;else if(!IN.uh&&K=='hit'&&!e.tool)IN.e.atk=1}
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
@@ -120,6 +120,6 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  const bend=new Float32Array(32);G.ents.slice(0,8).forEach((e,i)=>bend.set([e.pos[0],e.pos[1]+.3,e.pos[2],e.mon?1.5:.85],i*4));
  const ents=[...G.ents,...G.gibs].filter(e=>e.gib||e.rig.w&&e.rig.w.pel);for(const e of G.ents)e.noHead=e===CAMV.hide;
  const view=M4.look(cam,add(cam,D),up),proj=M4.persp(hx,hy,CAMN,CAMF);CAMV.fy=damp(CAMV.fy??cam[1],terrainH(cam[0],cam[2]),1.2,dt);
- const moving=G.phase!='cut'?fpos:madd(cam,[D[0],0,D[2]],14);renderScene({cam,view,proj,right,up,ents,props:props.filter(p=>MS[p.m]),parts:prt,L:{n:near.length,p:LP,c:Lc,d:LD},tLight:tL,focus:[moving[0],terrainH(moving[0],moving[2]),moving[2]],me:foc,fogY:CAMV.fy,time:T0,post,nearR:CAMV.nearR||1.15,blood:bl,open:op,bend,flick:.9+.1*sin(T0*40),warm:G.warm});G.warm=0;
+ const moving=G.phase!='cut'?fpos:madd(cam,[D[0],0,D[2]],14);renderScene({cam,view,proj,right,up,ents,props:props.filter(p=>MS[p.m]),parts:prt,L:{n:near.length,p:LP,c:Lc,d:LD},tLight:tL,focus:[moving[0],terrainH(moving[0],moving[2]),moving[2]],me:foc,fogY:CAMV.fy,time:T0,post,heat:LC,nearR:CAMV.nearR||1.15,blood:bl,open:op,bend,flick:.9+.1*sin(T0*40),warm:G.warm});G.warm=0;
  /* sound */let dread=0,tor=0;if(me&&!me.mon&&alive(me)&&G.phase=='play')for(const m of monsters())if(alive(m)){const d=dist(m.pos,me.pos),v=hypot(m.vel[0],m.vel[2]);dread=max(dread,smooth(34,5,d)*(v>4||d<9?1:.35))}const tf=me&&(me.mon?me.tool:me.lt);if(tf&&tf.lit&&tf.k=='torch')tor=1;for(const r of REGL)if(r.t=='camp'&&campLit(r)){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<24)tor=max(tor,1.6*(1-d/24))}if(G.phase=='menu')tor=0;audioTick(dt,{ear:me&&me.mon&&alive(me)?add(me.pos,[0,3,0]):cam,fwd:D,time:T0,torch:tor,dread,live:G.phase!='over',mons:G.phase=='play'?monsters().filter(m=>alive(m)&&m.state!='kill').map(m=>(m.mine=m===me,m)):null});
- hud(dt);coach.tick(dt)}
+ hud(dt);aimDot(dt);/* 87-aim-dot.js */coach.tick(dt)}

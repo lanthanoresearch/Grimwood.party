@@ -14,7 +14,8 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
-  await p.addInitScript(() => { window.__T = 1; });
+  /* build the assets at the test quality too (low keeps the headless renderer's memory down) */
+  await p.addInitScript(q => { window.__T = 1; if (q) try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, quality);
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);

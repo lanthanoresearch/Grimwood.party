@@ -1,0 +1,42 @@
+// Climbing crooked trees: the creature leaps onto leaning/curved trunks, climbs up, goes round and comes down.
+// Every frame it measures how far the hands, feet and hips are from the trunk's real surface (numbers must stay in a
+// tight band, so no limb or body floats in the air beside a leaning trunk), and saves a frame sequence per tree.
+// Usage: node scripts/test-climb-crooked.mjs [n=trees] [out=dir] [shots=0 to skip screenshots]
+import {boot} from './lib-gp.mjs';
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
+const N = +arg('n', '5'), SHOTS = arg('shots', '1') != '0';
+const g = await boot({out: arg('out', '.shots-gp/climb-crooked'), role: 'm', w: 520, h: 520});
+await g.E(`window.__NOPOST=1;0`);
+/* the most crooked climbable trees near the spawn, of different species */
+const trees = await g.E(`(()=>{const m=G.me,c=[],seen=new Set();for(let gx=-80;gx<=80;gx+=TS*2)for(let gz=-80;gz<=80;gz+=TS*2)treesNear(m.pos[0]+gx,m.pos[2]+gz,q=>{const k=q.x+','+q.z;if(seen.has(k)||q.r<.17||q.H<8)return;seen.add(k);let cl=9;treesNear(q.x,q.z,o=>{if(o!==q)cl=min(cl,hypot(o.x-q.x,o.z-q.z))});if(cl<3)return;const T=trunkOf(q);const top=T.p[T.p.length-1];c.push({x:q.x,z:q.z,sp:q.sp,off:hypot(top[0]-q.x,top[2]-q.z)/q.H,top:T.top})});c.sort((a,b)=>b.off-a.off);const out=[],sp=new Set();for(const t of c){if(sp.has(t.sp)&&out.length<${N}-1)continue;sp.add(t.sp);out.push(t);if(out.length>=${N})break}return out})()`);
+console.log('trees', JSON.stringify(trees.map(t => ({sp: t.sp, lean: +t.off.toFixed(3), top: +t.top.toFixed(1)}))));
+let worst = {hand: 0, foot: 0, pel: 0}, fails = 0;
+for (let ti = 0; ti < trees.length; ti++) {
+  const t = trees[ti];
+  /* approach from the side the trunk leans toward (hanging under it) on odd trees, from behind it on even ones */
+  const r = await g.E(`(()=>{let q=null;treesNear(${t.x},${t.z},o=>{if(o.x==${t.x}&&o.z==${t.z})q=o});window.__t=q;const T=trunkOf(q),top=T.p[T.p.length-1];const la=atan2(top[0]-q.x,top[2]-q.z)+(${ti}%2?0:PI)+.4;window.__la=la;const m=G.me;setState(m,'ok');m.tool=null;m.pos=[q.x+sin(la)*(q.r+1.5),0,q.z+cos(la)*(q.r+1.5)];m.pos[1]=terrainH(m.pos[0],m.pos[2])+.9;m.vel=[0,0,0];m.ground=false;m.yaw=la+PI;IN.yaw=m.yaw;latch(m,q);return [m.tax.toFixed(2),T.top.toFixed(2)]})()`);
+  const plan = [[0, 0, .5], [1, 0, 2.6], [0, 1, 1.0], [0, -1, 1.6], [-1, 0, 1.4]];   // [up, round, seconds]
+  let fr = 0, sh = 0;
+  for (const [up, rd, sec] of plan) {
+    const n = Math.round(sec * 30);
+    for (let i = 0; i < n; i++) {
+      const m = await g.E(`IN.d.fwd=${up > 0 ? 1 : 0};IN.d.back=${up < 0 ? 1 : 0};IN.d.right=${rd > 0 ? 1 : 0};IN.d.left=${rd < 0 ? 1 : 0};T0+=1/30;logic(1/30);(()=>{const m=G.me;if(m.state!='tree')return {st:m.state};const W=m.rig.w,T=trunkOf(m.tree),s=p=>{const k=trunkNear(T,p);return +(k.d-k.r).toFixed(3)};return {st:m.state,a:+m.tax.toFixed(2),hL:s(W.haL),hR:s(W.haR),fL:s(W.baL),fR:s(W.baR),pel:s(W.pel),che:s(W.che)}})()`);
+      fr++;
+      if (m.st != 'tree') { console.log('left the tree at frame', fr, m.st); break }
+      /* holds must sit on the bark (a lifted limb may swing out a little), the hips a body's width off it */
+      const bad = [];
+      for (const k of ['hL', 'hR']) { worst.hand = Math.max(worst.hand, Math.abs(m[k] - .2)); if (m[k] < -.08 || m[k] > .6) bad.push(k + '=' + m[k]) }
+      for (const k of ['fL', 'fR']) { worst.foot = Math.max(worst.foot, Math.abs(m[k] - .15)); if (m[k] < -.08 || m[k] > .55) bad.push(k + '=' + m[k]) }
+      worst.pel = Math.max(worst.pel, Math.abs(m.pel - .75)); if (m.pel < .3 || m.pel > 1.25) bad.push('pel=' + m.pel);
+      if (bad.length && fr > 12) { fails++; if (fails < 25) console.log('tree', ti, 'frame', fr, 'a', m.a, bad.join(' ')) }
+      if (SHOTS && fr % 24 == 12 && sh < 6) {
+        await g.E(`(()=>{const m=G.me,c=add(m.pos,[0,1.4,0]);const y=window.__la+PI/2;CAMV.force=[[c[0]+sin(y)*10,c[1]+1.5,c[2]+cos(y)*10],norm([-sin(y),-.12,-cos(y)]),.62]})()`);
+        await g.tick(1, .001); await g.shot(`t${ti}-sp${t.sp}-${String(sh++).padStart(2, '0')}`);
+      }
+    }
+  }
+  console.log('tree', ti, 'sp', t.sp, 'latched at', r[0], 'top', r[1], 'final', await g.E(`G.me.state+' a='+(G.me.tax||0).toFixed(2)`));
+}
+console.log('worst deviation (m): hand', worst.hand.toFixed(3), 'foot', worst.foot.toFixed(3), 'hips', worst.pel.toFixed(3), 'bad frames', fails);
+if (fails) process.exitCode = 1;
+await g.close();
