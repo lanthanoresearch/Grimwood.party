@@ -20,7 +20,7 @@ const LOOK_FALLBACK = [
   {k: 'c1', name: 'Top colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
   {k: 'bc', name: 'Bandana and scarf', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
   {k: 'pc', name: 'Trousers', group: 'clothing', type: 'colour', opts: TROU, cam: 'feet', sub: 'Legs'},
-  {k: 'st', name: 'You start with', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
+  {k: 'st', name: 'Starting kit', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 const CTABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothing', 'Clothing'], ['kit', 'Kit'], ['feats', 'Feats']];
@@ -210,7 +210,7 @@ function fieldUI(f) {
 }
 /* the start kit: cards with what each choice does to you */
 function kitField(f) {
-  const r = el('div', 'cf kit'); r.append(el('div', 'cfh', f.name));
+  const r = el('div', 'cf kit'); r.append(el('div', 'cfh', f.name), el('div', 'kitn', 'What you start the night holding. Your stats change with whatever you carry.'));
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup');
   const B = (f.opts || APN.st).map((n, i) => {
     const k = START_KIT[i] || 'none', b = el('button', 'kc'); b.setAttribute('role', 'radio');

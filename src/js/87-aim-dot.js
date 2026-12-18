@@ -23,7 +23,7 @@ const throwAiming = e => !!(IN.thw && IN.rmb && e.tool);
 function aimNowDir(e) {
   if (!CAMV.D) return aimDir(e);
   /* a hunter: from the eyes to what the middle of the screen covers (88-weapons huntAimAt), first or third person */
-  const D = CAMV.D, O = CAMV.pos, eye = aimEye(e);
+  const D = CAMV.Da || CAMV.D, O = CAMV.pos, eye = aimEye(e);
   if (!e.mon) return norm(sub(huntAimAt(e, O, D), eye));
   const tg = monAimAt(e, O, D), v = sub(tg, eye);
   const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
@@ -34,6 +34,8 @@ function aimNowDir(e) {
    stop at the same trunk */
 const groundAt = p => p[1] < terrainH(p[0], p[2]) || propHit(p, 0);
 function solidRay(o, d, maxT) {
+  /* a bad ray (NaN from a degenerate aim) must never spin the step loop forever */
+  if (!isFinite(o[0] + o[1] + o[2] + d[0] + d[1] + d[2] + maxT)) return null;
   const tr = rayTrunks(o, d, maxT); if (tr != null) maxT = tr;
   /* steps: fine near props (a cell with none has none within 1.2 m of it), longer high above open ground */
   const hl = max(.05, hypot(d[0], d[2]));
@@ -171,7 +173,9 @@ function aimDot(dt) {
   const k = AIMD.s && hypot(x - AIMD.x, y - AIMD.y) < 60 ? 1 - exp(-28 * dt) : 1;
   AIMD.x = lerp(AIMD.x, x, k); AIMD.y = lerp(AIMD.y, y, k); AIMD.s = 1;
   el.style.transform = `translate(${AIMD.x.toFixed(1)}px,${AIMD.y.toFixed(1)}px)`; el.style.opacity = .92;
-  const hot = !!a.who && a.who.mon != me.mon; el.style.backgroundColor = hot ? '#e8692b' : '#ece5d6';
+  /* a target at the edge of reach must not make the dot flicker: once hot, it stays hot a moment */
+  if (a.who && a.who.mon != me.mon) AIMD.hot = T0 + .18;
+  const hot = AIMD.hot > T0; if (hot !== AIMD.h0) { AIMD.h0 = hot; el.style.backgroundColor = hot ? '#e8692b' : '#ece5d6' }
   const rp = a.ring ? a.ring / (z * CAMV.hy) * .5 * H : 0;
   if (rp > 5) { const R = AIMD.ring; R.style.width = R.style.height = (rp * 2).toFixed(1) + 'px'; R.style.marginLeft = R.style.marginTop = (-rp).toFixed(1) + 'px'; R.style.transform = el.style.transform; R.style.opacity = 1 }
   else AIMD.ring.style.opacity = 0;

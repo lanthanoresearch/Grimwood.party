@@ -183,7 +183,7 @@ function pelletHit(e, o, d, range) {
 }
 function fire(e) {
   const t = e.tool, sg = t.k == 'shotgun', G_ = GUN[t.k] || GUN.revolver;
-  t.ammo--; t.sh = (t.sh || 0) + 1;
+  t.ammo--; t.sh = (t.sh || 0) + 1; t.dry = 0;
   e.cd = sg ? 1.1 : .75; e.anim = {n: 'shot', t: 0, len: .5}; e.yaw = e.look; e.aim = true;
   /* the barrels are empty: break it open and load (the shells come out of the pocket) */
   if (t.sh >= G_.cap && t.ammo > 0) { t.sh = 0; e.cd += G_.reload; e.rl = G.t + G_.reload + .4; emit('snd', {n: 'click', p: e.pos}) }
@@ -227,7 +227,7 @@ const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds']};
 function ammoFrom(e, it) { return !e.mon && e.tool && it && it.k == e.tool.k && ROUNDS[it.k] && it.ammo > 0 && arms(e) > 0 }
 function takeAmmo(e, it) {
   if (!ammoFrom(e, it)) return;
-  const n = it.ammo; e.tool.ammo = (e.tool.ammo || 0) + n; it.ammo = 0; itemDirty(it);
+  const n = it.ammo; e.tool.ammo = (e.tool.ammo || 0) + n; e.tool.dry = 0; it.ammo = 0; itemDirty(it);
   emit('snd', {n: 'click', p: e.pos}); emit('snd', {n: 'pick', p: e.pos});
   if (e === G.me) say('Took ' + n + ' ' + ROUNDS[it.k][n == 1 ? 0 : 1] + '.', 1.6);
 }
@@ -235,4 +235,16 @@ function takeAmmo(e, it) {
 function ammoWalk(e) {
   if (!e.tool || !ROUNDS[e.tool.k] || e.state != 'ok' && e.state != 'crawl') return;
   for (const it of G.items) if (!it.fly && it.k == e.tool.k && it.ammo > 0 && dist2(it.p, e.pos) < .75 && abs(it.p[1] - e.pos[1]) < 1.2) { takeAmmo(e, it); break }
+}
+
+/* ---------- an empty gun ----------
+   The first pull after the last round: the hammer falls on nothing, a dry click and "Empty". From then on Use swings it
+   as a club (the stock or the butt) until it has rounds again. */
+function dryFire(e) {
+  const t = e.tool;
+  if (!t || !ROUNDS[t.k] || t.ammo > 0 || t.dry) return false;
+  t.dry = 1; e.cd = .45; e.anim = {n: 'shot', t: 0, len: .3, dry: 1}; e.yaw = e.look;
+  emit('snd', {n: 'click', p: e.pos, v: .8});
+  if (e === G.me) say('Empty.', 1.4);
+  return true;
 }

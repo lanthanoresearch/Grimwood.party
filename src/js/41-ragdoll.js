@@ -143,6 +143,8 @@ function getupMark(path, i) {
 }
 
 /* ---------- the body ---------- */
+/* the fastest any part of a ragdoll may move, m/s (a hard shove is 5-8, a body thrown by the creature 10-14) */
+const RAG_VMAX = 18;
 Rig.prototype.ragStart = function (e) {
   const P = this.P, J = this.J, M = this.mon; if (!P.pel) return;
   const r = this.rag = {p: {}, o: {}, w: {}, rad: {}, c: [], t: 0, still: 0, acc: 0, hit: 0, air: 1, gs: 0};
@@ -152,7 +154,10 @@ Rig.prototype.ragStart = function (e) {
     const b = ragBase(q), h = clamp((P[q][1] - P.pel[1]) * 1.1 + 1, .3, 1.9);
     r.p[q] = [...P[q]];
     /* the blow lands high: the top of the body goes faster than the feet */
-    r.o[q] = madd(r.p[q], [(v[0] + kick[0] * h) / k + (random() - .5) * .25, (v[1] + kick[1]) / k, (v[2] + kick[2] * h) / k + (random() - .5) * .25], -1 / 90);
+    /* never faster than a body can be thrown (a pile of hits in one frame, or a bad number, must not launch anyone) */
+    let V = [(v[0] + kick[0] * h) / k + (random() - .5) * .25, (v[1] + kick[1]) / k, (v[2] + kick[2] * h) / k + (random() - .5) * .25];
+    const sV = len(V); if (!(sV <= RAG_VMAX)) V = sV > 0 && isFinite(sV) ? mul(V, RAG_VMAX / sV) : [0, 0, 0];
+    r.o[q] = madd(r.p[q], V, -1 / 90);
     r.w[q] = 1 / RAG_MASS[b]; r.rad[q] = RAG_RAD[b] * (M ? 1.5 : 1);
   }
   const rest = (a, b) => a == 'top' || b == 'top' ? (b == 'hea' || a == 'hea' ? (M ? .26 : .2) : dist(J[a == 'top' ? b : a], add(J.hea, [0, M ? .26 : .2, 0]))) : dist(J[a], J[b]);
@@ -289,6 +294,15 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (hits > 2) r.hit += h;
     r.still = mv < .002 ? r.still + h : 0;
   }
+  /* the safety net: no part moves faster than a thrown body, and a broken number (NaN) stands the body back up where
+     it is, to fall again, instead of sending it out of the world */
+  { const vm = RAG_VMAX * h; let bad = false;
+    for (const q of RAGK) {
+      const a = p[q], b = o[q], dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2], sp = sqrt(dx * dx + dy * dy + dz * dz);
+      if (!isFinite(sp + a[0] + a[1] + a[2])) { bad = true; break }
+      if (sp > vm) { const f = vm / sp; b[0] = a[0] - dx * f; b[1] = a[1] - dy * f; b[2] = a[2] - dz * f }
+    }
+    if (bad) { const J = this.J, base = mul(e.pos, 1 / k); for (const q of RAGK) { p[q] = add(base, J[q] || add(J.hea, [0, M ? .26 : .2, 0])); o[q] = [...p[q]] } } }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
   this.ragWrite(e);

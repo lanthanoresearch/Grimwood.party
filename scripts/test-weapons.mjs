@@ -1,0 +1,165 @@
+// Every weapon, reality-checked by numbers (no drawing; fast):
+// - Melee: each held thing (bare hands, stick, crowbar, pitchfork, axe, torch, flashlight, an empty shotgun or revolver)
+//   swung at the creature placed ahead, left, right, above and below, near and at the end of the reach, in first and
+//   third person with the real camera. The dot must say "hit" (aimPoint.who) and the blow must land (its life drops).
+//   Aimed well away from it, nothing is hit.
+// - Guns: the shotgun and revolver at several distances and heights: every pull with ammo fires (a 'shot' event), the
+//   pellets land around the dot, the creature is hurt, an empty gun clicks dry.
+// - Ammo: walking over a gun of the same kind takes its rounds; the prompt says "Take 2 shells".
+// - Friendly fire: shotgun, axe, pitchfork, thrown rock at point blank on a teammate (flat ground, a slope, crawling,
+//   down): they stay within plausible bounds (never launched into the sky or under the ground) and settle.
+// - Live stats: start with the heaviest thing, drop it, run speed equals a fresh empty-handed person's.
+// Usage: node scripts/test-weapons.mjs [only=melee,guns,ammo,ff,stats] [verbose=1]
+import {boot} from './lib-gp.mjs';
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
+const ONLY = arg('only', '').split(',').filter(Boolean), V = arg('verbose', '') == '1';
+const want = s => !ONLY.length || ONLY.includes(s);
+let fails = 0, oks = 0;
+const check = (ok, msg) => { if (!ok || V) console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fails++; else oks++ };
+
+/* the machine is shared and short of memory: if the page is killed, boot a new one and carry on with the next case */
+let g = null;
+async function start() {
+  if (g) try { await g.close() } catch (e) {}
+  g = await boot({out: '.shots-gp/weapons-test', role: 'h', w: 480, h: 300});
+  await g.E(`window.__NOPOST=1;0`);
+
+/* a flat open spot, everybody else far away and still */
+  await g.E(`(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<400;i++){const x=m.pos[0]+(i%20-10)*6,z=m.pos[2]+(floor(i/20)-10)*6;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<14)c++});const sl=abs(terrainH(x+6,z)-terrainH(x-6,z))+abs(terrainH(x,z+6)-terrainH(x,z-6));const s=c*3+sl*3+(propHit([x,terrainH(x,z)+1,z],9)?20:0)+(structAt(x,z)?50:0)+(typeof waterAt=='function'&&waterAt(x,z)?40:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
+ for(const o of G.ents)if(o!==m){o.ai=null;o.pos=[best[0]+80+o.id*4,0,best[1]+80];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0]}
+ /* collect what the sim emits */window.__ev=[];const f0=fxHook;fxHook=e=>{f0(e);if(e.type=='shot'||e.type=='hitm'||e.type=='snd'&&e.n=='click')__ev.push(e)};
+ G.setup.opt=G.setup.opt||{};G.setup.opt.ff=true;return best})()`);
+}
+await start();
+async function tc(name, fn) {
+  for (let a = 0; a < 3; a++) {
+    try { await fn(); return } catch (e) {
+      if (!/crashed|closed|Target/.test(e.message)) throw e;
+      console.log(`(the page was killed during ${name}; starting again)`); await new Promise(r => setTimeout(r, 20000)); await start();
+    }
+  }
+  check(false, name + ': the page kept getting killed');
+}
+/* the real camera, without drawing (camFor then what draw() keeps of it) */
+const CAM = `const [__c,__d]=camFor(G.me,1/30);CAMV.pos=__c;CAMV.D=__d;CAMV.hx=.9;CAMV.hy=.6;`;
+/* pin the creature (and a person) where the test put them, every frame */
+const PIN = `for(const o of G.ents)if(o.__pin){o.pos=[...o.__pin];o.vel=[0,0,0];o.ground=true}`;
+const step = (n, dt = 1 / 30) => g.E(`for(let i=0;i<${n};i++){${PIN};${CAM};T0+=${dt};logic(${dt})}0`);
+const place = (k, fp, extra = '') => g.E(`(()=>{const m=G.me;S.fp=${fp ? 1 : 0};setState(m,'ok');m.life=maxLife(m);m.en=100;m.tired=false;m.dz=0;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.wound=[0,0,0,0];m.limb=[1,1,1,1];m.brk=[0,0,0,0];
+ m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;
+ m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k.endsWith('0') ? ',ammo:0' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
+/* the creature at a spot relative to me (right, up, ahead), standing still, full of life */
+const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
+/* turn the view so the middle of the screen is on a world point (the camera moves as it turns, so a few passes) */
+const AIM = (pt, off = 0, n = 6) => `for(let i=0;i<${n};i++){${PIN};${CAM};const t=${pt},v=sub(t,CAMV.pos);IN.yaw=atan2(v[0],v[2])+${off};IN.pitch=atan2(v[1],hypot(v[0],v[2]))}${CAM};`;
+const aimAt = (pt, off = 0) => g.E(`(()=>{${AIM(pt, off)}return 0})()`);
+/* n frames, keeping the view on a point as things move */
+const follow = async (n, pt, off = 0) => { for (let i = 0; i < n; i += 3) await g.E(`(()=>{for(let f=0;f<${Math.min(3, n - i)};f++){${AIM(pt, off, 2)}T0+=1/30;logic(1/30)}return 0})()`) };
+const monChe = `(()=>{const M=monsters()[0],W=M.rig.w;return W&&W.che?mix3(W.che,W.pel,.3):add(M.pos,[0,1.8,0])})()`;
+
+if (want('melee')) {
+  const K = ['none', 'stick', 'bar', 'fork', 'axe', 'torch', 'flash', 'shotgun0', 'revolver0'];
+  for (const fp of [1, 0]) for (const k of K) {
+    const R = {none: 1.9, stick: 2.5, bar: 2.3, fork: 3.1, axe: 2.5, torch: 2.2, flash: 1.8, shotgun0: 2.5, revolver0: 1.9}[k];
+    /* where the creature stands: [right, up, ahead]; its surface is ~.6 m in front of its middle */
+    const spots = [['ahead', 0, 0, R * .55 + .5], ['far', 0, 0, R + .35], ['left', -1.1, 0, R * .5 + .4], ['right', 1.1, 0, R * .5 + .4], ['above', 0, 1.1, R * .5 + .5], ['below', 0, -.7, R * .5 + .5]];
+    for (const [tag, x, y, z] of spots) await tc(`melee ${k} ${tag}`, async () => {
+      await place(k, fp); await monAt(x, y, z); await step(4);
+      await aimAt(monChe); await step(1); await aimAt(monChe);
+      const dot = await g.E(`(()=>{const a=aimPoint(G.me);return {who:a.who?(a.who.mon?'mon':'person'):null,t:a.t}})()`);
+      const l0 = await g.E(`monsters()[0].life`);
+      await g.E(`IN.e.atk=1;0`);
+      await follow(45, monChe);
+      const l1 = await g.E(`monsters()[0].life`);
+      check(dot.who == 'mon' && l1 < l0, `${fp ? '1p' : '3p'} ${k} at the creature ${tag} (${z.toFixed(1)} m): dot ${dot.who || 'none'}, life ${l0.toFixed(0)} -> ${l1.toFixed(0)}`);
+    });
+    /* aimed well to the side of it: the blow must not land */
+    await tc(`melee ${k} away`, async () => {
+    await place(k, fp); await monAt(0, 0, R * .5 + .5); await step(4); await aimAt(monChe, 1.35);
+    const l0 = await g.E(`monsters()[0].life`); await g.E(`IN.e.atk=1;0`);
+    await follow(45, monChe, 1.35);
+    const l1 = await g.E(`monsters()[0].life`);
+    check(l1 == l0, `${fp ? '1p' : '3p'} ${k} aimed 77 degrees away: no hit (life ${l0.toFixed(0)} -> ${l1.toFixed(0)})`);
+    });
+  }
+}
+
+if (want('guns')) {
+  for (const fp of [1, 0]) for (const k of ['shotgun', 'revolver']) for (const [d, y] of [[5, 0], [12, 0], [20, .6], [9, -.6]]) await tc(`gun ${k} ${d}`, async () => {
+    await place(k, fp); await monAt(0, y, d); await step(4); await aimAt(monChe);
+    await g.E(`__ev.length=0;IN.rmb=1;0`); await step(8); await aimAt(monChe);
+    const dot = await g.E(`(()=>{const a=aimPoint(G.me);return {who:a.who?(a.who.mon?'mon':'person'):null,p:a.p}})()`);
+    const l0 = await g.E(`monsters()[0].life`);
+    await g.E(`IN.e.atk=1;0`);
+    await follow(30, monChe);
+    const r = await g.E(`(()=>{const s=__ev.filter(e=>e.type=='shot');return {shots:s.length,ends:s[0]&&s[0].e||[],ammo:G.me.tool.ammo}})()`);
+    const l1 = await g.E(`monsters()[0].life`);
+    /* where the pellets ended against the dot */
+    const near = r.ends.filter(e => Math.hypot(e[0] - dot.p[0], e[1] - dot.p[1], e[2] - dot.p[2]) < Math.max(.9, d * .06)).length;
+    check(r.shots == 1 && l1 < l0 && dot.who == 'mon' && near >= Math.ceil(r.ends.length * .6), `${fp ? '1p' : '3p'} ${k} at ${d} m (${y > 0 ? 'above' : y < 0 ? 'below' : 'level'}): shots ${r.shots}, dot ${dot.who}, ${near}/${r.ends.length} pellets by the dot, life ${l0.toFixed(0)} -> ${l1.toFixed(0)}, ammo left ${r.ammo}`);
+    await g.E(`IN.rmb=0;0`);
+  });
+  /* every pull fires while it has ammo; then it clicks */
+  for (const k of ['shotgun', 'revolver']) await tc(`pulls ${k}`, async () => {
+    await place(k, 0); await monAt(0, 0, 60); await step(3);
+    await g.E(`__ev.length=0;0`);
+    const cap = k == 'shotgun' ? 2 : 6;
+    for (let i = 0; i < cap + 1; i++) { await g.E(`IN.e.atk=1;0`); await step(k == 'shotgun' ? 130 : 40) }
+    const r = await g.E(`(()=>({shots:__ev.filter(e=>e.type=='shot').length,clicks:__ev.filter(e=>e.type=='snd').length,ammo:G.me.tool.ammo}))()`);
+    check(r.shots == cap && r.ammo == 0 && r.clicks >= 1, `${k}: ${cap + 1} pulls -> ${r.shots} shots, ammo ${r.ammo}, dry clicks ${r.clicks}`);
+  });
+}
+
+if (want('ammo')) {
+  for (const k of ['shotgun', 'revolver']) await tc(`ammo ${k}`, async () => {
+    await place(k, 0, `m.tool.ammo=1`);
+    const n = k == 'shotgun' ? 2 : 6;
+    const s = await g.E(`(()=>{const m=G.me,it={id:G.nid++,k:'${k}',ammo:${n},p:madd(m.pos,[0,0,1],.5),v:[0,0,0]};it.p[1]=terrainH(it.p[0],it.p[2])+.05;G.items.push(it);itemDirty(it);window.__it=it;const x=interact(m);return x&&x.s})()`);
+    check(s == `Take ${n} ${k == 'shotgun' ? 'shells' : 'rounds'}`, `${k}: the prompt over another one reads "${s}"`);
+    await g.E(`(()=>{const m=G.me;m.pos=[...__it.p];m.pos[1]=terrainH(m.pos[0],m.pos[2]);return 0})()`); await step(2);
+    const r = await g.E(`({mine:G.me.tool.ammo,its:__it.ammo,still:G.items.includes(__it)})`);
+    check(r.mine == 1 + n && r.its == 0 && r.still, `${k}: walking over it takes its ${n} (now ${r.mine}, it has ${r.its}, it stays on the ground ${r.still})`);
+    await g.E(`G.items=G.items.filter(x=>x!==__it);0`);
+  });
+}
+
+if (want('ff')) {
+  /* a teammate in front of me; every way to hurt them at point blank, on several footings: they stay in the world */
+  const H = `hunters().find(h=>h!==G.me)`;
+  const mate = (where) => g.E(`(()=>{const m=G.me,h=${H};h.ai=null;h.__pin=null;setState(h,'ok');h.life=maxLife(h);h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.wound=[0,0,0,0];h.dz=0;h.fl=0;h.kst=0;h.headless=0;h.torn=null;h.vel=[0,0,0];h.pos=[m.pos[0],0,m.pos[2]+1.3];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;h.rig.first=1;
+    ${where == 'crawl' ? `setState(h,'crawl');` : where == 'down' ? `setState(h,'down');` : ''}return 0})()`);
+  const spots = [['flat', ''], ['slope', `(()=>{let b=null,bs=0;for(let i=0;i<300;i++){const x=__O[0]+(i%15-7)*7,z=__O[1]+(floor(i/15)-10)*7;const s=abs(terrainH(x+2,z)-terrainH(x-2,z))+abs(terrainH(x,z+2)-terrainH(x,z-2));if(s>bs&&s<3&&!structAt(x,z)){bs=s;b=[x,z]}}const m=G.me;m.pos=[b[0],0,b[1]];m.pos[1]=terrainH(b[0],b[1]);return 0})()`]];
+  for (const [sp, mv] of spots) for (const st of ['ok', 'crawl', 'down']) for (const k of ['shotgun', 'axe', 'fork', 'rock']) await tc(`ff ${k} ${st} ${sp}`, async () => {
+    await place(k, 0); if (mv) await g.E(mv); await mate(st); await step(3);
+    await aimAt(`(()=>{const h=${H},W=h.rig.w;return W&&W.che?mix3(W.che,W.pel,.4):add(h.pos,[0,.9,0])})()`);
+    await g.E(k == 'rock' ? `IN.e.thr=1;0` : `IN.e.atk=1;0`);
+    /* 5 s of the aftermath, in the page: the highest any part gets over the ground, the fastest it moves, any NaN */
+    const r = await g.E(`(()=>{const h=${H};let worst=0,maxV=0,nan=false;for(let i=0;i<150;i++){${PIN};${CAM};T0+=1/30;logic(1/30);
+      const W=h.rig.w,g=terrainH(h.pos[0],h.pos[2]);const ys=[h.pos[1],...(W&&W.pel?[W.pel[1],W.hea[1]]:[])];
+      worst=max(worst,max(...ys)-g,(g-min(...ys))*3,hypot(h.pos[0]-G.me.pos[0],h.pos[2]-G.me.pos[2])/2);maxV=max(maxV,len(h.vel));nan=nan||[...h.pos,...h.vel].some(q=>!isFinite(q))}
+      return {worst,maxV,nan}})()`);
+    const {worst, maxV, nan} = r;
+    const fin = await g.E(`(()=>{const h=${H};return {life:h.life,st:h.state,v:len(h.vel)}})()`);
+    check(!nan && worst < 3.2 && maxV < 12 && fin.v < .8, `friendly ${k} on a teammate ${st} (${sp}): highest ${worst.toFixed(2)} m, top speed ${maxV.toFixed(1)} m/s, settled at ${fin.v.toFixed(2)} m/s, ${fin.st}, life ${fin.life.toFixed(0)}`);
+  });
+}
+
+if (want('stats')) {
+  /* live stats: what you carry now, not what you started with */
+  const speed = async (k) => {
+    await place(k, 0); await monAt(0, 0, 90); await g.E(`IN.d.fwd=1;IN.d.run=1;0`); await step(40);
+    const p0 = await g.E(`[...G.me.pos]`); await step(30); const p1 = await g.E(`[...G.me.pos]`);
+    await g.E(`IN.d={};0`);
+    return Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+  };
+  await tc('stats', async () => {
+  const s0 = await speed('none'), sA = await speed('shotgun');
+  await place('shotgun', 0); await g.E(`dropItem(G.me,'tool');refreshHold(G.me);IN.d.fwd=1;IN.d.run=1;0`); await step(40);
+  const p0 = await g.E(`[...G.me.pos]`); await step(30); const p1 = await g.E(`[...G.me.pos]`); await g.E(`IN.d={};0`);
+  const sD = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+  check(sA < s0 && Math.abs(sD - s0) < .05 * s0, `run speed: empty ${s0.toFixed(2)}, with a shotgun ${sA.toFixed(2)}, after dropping it ${sD.toFixed(2)} m/s`);
+  });
+}
+await g.close();
+console.log(fails ? `${fails} FAILED (${oks} ok)` : `weapons ok (${oks} checks)`);
+if (fails) process.exitCode = 1;
