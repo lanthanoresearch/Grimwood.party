@@ -18,8 +18,9 @@ function dlgOpen(o) {
   DLG.on = {o, focus: document.activeElement};
   w.hidden = false; freePtr();
   if (w.hidden || getComputedStyle(w).display == 'none') { DLG.on = null; return false }
-  const f = o.focus || R.querySelector('.big') || R.lastElementChild;
-  if (f && (DEV != 'touch' || o.focus)) setTimeout(() => f.focus({preventScroll: true}), 30);
+  /* o.focus: an element, or the index of one of the buttons (keys and controllers start there; touch focuses nothing) */
+  const byIx = typeof o.focus == 'number', f = (byIx ? R.children[o.focus] : o.focus) || R.querySelector('.big') || R.lastElementChild;
+  if (f && (DEV != 'touch' || o.focus && !byIx)) setTimeout(() => f.focus({preventScroll: true}), 30);
   return true;
 }
 /* closing by any way that is not one of its buttons counts as Cancel */

@@ -227,7 +227,9 @@ function estimate(pos) {
   const rate = frees.length >= 3 ? Math.max(seen, guess / 4) : guess;
   return Math.max(10, Math.min(3600, Math.round(pos / rate)));
 }
-function lineTell() { line.forEach((q, i) => send(q.ws, {t: 'line', from: 'server', to: q.ws.id, pos: i + 1, n: line.length, est: estimate(i + 1), want: q.want})); }
+// with fewer than three places freed lately the estimate is only a guess from a 20-minute game: the page words it so
+const rough = () => frees.length < 3;
+function lineTell() { line.forEach((q, i) => send(q.ws, {t: 'line', from: 'server', to: q.ws.id, pos: i + 1, n: line.length, est: estimate(i + 1), rough: rough(), want: q.want})); }
 function lineDrop(ws) { const i = line.findIndex(q => q.ws === ws); if (i >= 0) { line.splice(i, 1); lineTell(); } }
 /* hand free places to the front of the line */
 function pump() {
@@ -248,7 +250,7 @@ function admit(ws, want) {
   if (!line.length && roomForMore()) return true;
   let i = line.findIndex(q => q.ws === ws);
   if (i < 0) { line.push({ws, want, at: Date.now()}); i = line.length - 1; } else line[i].want = want;
-  send(ws, {t: 'line', from: 'server', to: ws.id, pos: i + 1, n: line.length, est: estimate(i + 1), want});
+  send(ws, {t: 'line', from: 'server', to: ws.id, pos: i + 1, n: line.length, est: estimate(i + 1), rough: rough(), want});
   return false;
 }
 
@@ -309,8 +311,18 @@ wss.on('connection', (ws, req) => {
       }
       return;
     }
-    const r = roomOf(code);
-    if (!r.socks.has(ws)) { if (r.socks.size >= ROOM_MAX) return no(ws, code, 'full'); enter(ws, r); }
+    // Anything else goes to a game this socket is in. Getting into one any other way than 'join' (a player coming
+    // back with 'back', a host reconnecting with its key in 'lob') still respects the site cap and the line, and only
+    // a host's 'lob' may bring a game back under a code nobody holds (after a server restart).
+    let r = rooms.get(code);
+    if (!r || !r.socks.has(ws)) {
+      if (!r && m.t !== 'lob') return;
+      // the old host coming back with its old key after someone else took over: told at once, and it joins instead
+      if (m.t === 'lob' && r && r.key && keyOf(m.key) !== r.key) return no(ws, code, 'nothost');
+      if (r && r.socks.size >= ROOM_MAX) return no(ws, code, 'full');
+      if (m.t !== 'join' && !admit(ws, m.t === 'lob' ? {t: 'host'} : {t: 'join', code})) return;
+      r = roomOf(code); enter(ws, r);
+    }
     // names in what is passed on are cut to size here too, so a modified page cannot send a wall of text
     let out = raw;
     if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); out = JSON.stringify(m); }

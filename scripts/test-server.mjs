@@ -46,6 +46,12 @@ try {
   ok(ld && ld.want.t == 'join' && ld.want.code == code && le.want.t == 'host', 'the line remembers what each wanted');
   ok(ld && ld.est >= 10, 'with an estimate: ' + (ld && ld.est) + ' s');
   ok(!(await a.wait('join', m => m.from == 'd', 300)), 'd did not get into the game');
+  /* no way around the line: a 'lob' for a code nobody holds is lined, other messages to it make no game */
+  const z = await client('z'); z.send('s', {code: 'ZZZZ', gt: 1, E: []}); z.send('lob', {code: 'ZZQQ', key: 'abcdefghij', ph: 'lobby', P: [{id: 'z', name: 'z'}], cfg: {open: true}});
+  ok(!!(await z.wait('line', () => true, 1500)), 'site full: a raw lob to a new code waits in line too');
+  z.send('list'); const zl = await z.wait('list');
+  ok(zl && !zl.rooms.some(r => r.code == 'ZZQQ' || r.code == 'ZZZZ'), 'and neither code became a game');
+  z.send('unline'); z.ws.close(); await sleep(50);
   const who = await a.wait('who', () => true, 5000);
   ok(who && who.act == 3 && who.cap == 3 && who.line == 3, 'everyone hears the site is full (act 3 of 3, 3 waiting)');
   /* f leaves the line; c leaves the game: d's turn (e and f keep waiting) */
