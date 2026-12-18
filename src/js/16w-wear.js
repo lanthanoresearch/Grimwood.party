@@ -633,7 +633,7 @@ function buildBandana(B) {
     const face = F.r(a, y) + .0045;
     if (y > chin + .01) return face;
     const hang = jawR(a) + .004 - (chin - y) * .25 * cos(a) ** 2;   // the point tucks back a little toward the throat
-    return max(lerp(face, hang, smooth(chin + .01, chin - .015, y)), F.r(a, y) + .004);
+    return max(lerp(face, hang, smooth(chin + .01, chin - .015, y)), F.r(a, y) + .004 + .011 * smooth(chin + .005, chin - .025, y));   // (room over the throat: the jaw drops into it when the mouth opens)
   };
   const NA = 44, NY = 26, rows = [];
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) {
@@ -646,8 +646,8 @@ function buildBandana(B) {
   const mouthY = HUMLAND.mouthY + dh;
   /* (and the point lower down half goes with the neck and chest, so a bowed head does not push it into the chest) */
   const body = i => BODY.headW[i] < .5 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
-  const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * smooth(chin - .07, chin - .025, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .85),
-    wearSkin(B, p, body, 5), smooth(chin - .005, chin - .06, p[1]) * .8);
+  const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * smooth(chin - .035, chin + .002, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .85),
+    wearSkin(B, p, body, 5), smooth(chin + .004, chin - .03, p[1]) * .92);
   wearSlab(m, rows, NY + 1, NA + 1, .0022, 19, skin);
   /* the tie: a band from each side round the back of the head to a knot, then two short tails */
   const S = cylField(B, c, -PI, PI, 48, chin - .05, eyeY + .06, 40, headish, 1.5), head = skinOne(4);

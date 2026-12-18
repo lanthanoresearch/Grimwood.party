@@ -178,7 +178,8 @@ function buildHair(A, B, hs, bd, key) {
       if (!S.fall && !S.tail && S.flow != 'bun') L *= 1 - .7 * smooth(J.hea[1] + .05, J.hea[1] - .01, p[1]);
       if (S.fall) L *= .45 + .55 * (1 - edge * .0) ;
       if (S.bangs && p[2] > J.hea[2] + .06 && abs(p[0]) < .05 && p[1] > J.hea[1] + .12) { dir = tang([p[0] * 2, -.4, 1]); L = (J.hea[1] + .19 - (J.hea[1] + .135)) + .05 * hl; o.fall = 0 }
-      if (S.flow == 'tie' || S.flow == 'bun') { const to = S.flow == 'tie' ? tie : bun; L = dist(p, to) * 1.25; o.to = to; o.fall = 0; lift = .02 }
+      /* (gathered hair ends at the tie, where the tail takes over: nothing carries on past it in a plank) */
+      if (S.flow == 'tie' || S.flow == 'bun') { const to = S.flow == 'tie' ? tie : bun; L = dist(p, to) * 1.04; o.to = to; o.fall = 0; lift = .02 }
       if (S.fall && !S.bangs) { o.fall = 1 }
       if (S.fall && hs == 8) L = max(.06, J.hea[1] + .04 - (p[1] - .0)) * 1.0 * hl + .02;   // the bob ends round the jaw
       L *= .55 + .45 * edge;
@@ -191,10 +192,11 @@ function buildHair(A, B, hs, bd, key) {
     if (S.tail) for (let i = 0; i < 170; i++) {
       const a = rnd() * 6.28, r = .012 * sqrt(rnd()), p = add(tie, [cos(a) * r, sin(a) * r * .8, -.005]);
       const L = S.tail * hl * (.65 + .45 * rnd()), n = norm([cos(a), sin(a) * .5, -.6]);
-      const pts = [p]; let q = [...p], d = norm([cos(a) * .25, -.25, -.9]);
+      /* (out of the tie it bends straight down under its own weight: no plank standing out behind) */
+      const pts = [p]; let q = [...p], d = norm([cos(a) * .3, -.5, -.75]);
       const seg = 9;
       for (let k = 1; k <= seg; k++) {
-        const t = k / seg; d = norm(mix3(d, [cos(a) * .12 * (1 - t), -1, -.12], .35)); q = madd(q, d, L / seg);
+        const t = k / seg; d = norm(mix3(d, [cos(a) * .1 * (1 - t), -1, -.1], .5)); q = madd(q, d, L / seg);
         /* the tail spreads, then narrows to its tips */
         const sp = .016 * sin(PI * min(1, t * 1.2)) * (.6 + .4 * rnd());
         const qq = add(q, [cos(a) * sp, 0, sin(a) * sp * .6]); H.pushOut(qq, .004); pts.push(qq);
