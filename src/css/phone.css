@@ -147,13 +147,16 @@
 @media (max-width:620px) and (orientation:portrait){
  .mrow .sm{font-size:17px;padding:0 8px}
  .vh h2{font-size:var(--fs-h2)}
- #lobby .card.wl{gap:12px}.lhead{align-items:center}.ltit{text-align:right}.lhead h2{font-size:24px}
- .lside{gap:12px}#code{font-size:40px}.codecard{padding:10px 12px 10px 14px}
+ #lobby .card.wl{gap:10px}.lhead{align-items:center}.ltit{text-align:right}.lhead h2{font-size:24px}
+ .lside{gap:12px}#code{font-size:36px}.codecard{padding:10px 12px 10px 14px}
  .lopts{gap:8px}.lopts>section{padding:4px 12px 8px;gap:0}
  #bGo{min-height:52px;font-size:24px}
  /* the Start button comes after the options on an upright phone: everything above it, in order */
- .lcols{display:flex;flex-direction:column;align-items:stretch;gap:12px}.lside{display:contents}
+ .lcols{display:flex;flex-direction:column;align-items:stretch;gap:10px}.lside{display:contents}
  #codeRow{order:1}.lside>.f{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}#bGo{order:6}
+ /* the Start button never leaves the screen: on short phones (or under a tall address bar) it stays pinned to the
+    bottom edge over the options, with a shadow lifting it off the list */
+ #bGo{position:sticky;bottom:calc(6px + var(--sb));z-index:1;box-shadow:0 -10px 18px 6px rgba(5,7,6,.92)}
  /* the main options as one flat list, as when held sideways */
  #hostOnly>section{background:none;border:0;padding:0 2px}#hostOnly>section>h3{display:none}
 }
