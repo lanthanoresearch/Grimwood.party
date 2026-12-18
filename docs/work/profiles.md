@@ -32,3 +32,20 @@ friend codes, requests, presence, invites, push). Read friends.md fully first, i
 7. Tests: server unit tests (directory, search, requests accept/decline/block, privacy toggles), a multi-browser test (two
    people find each other by name and by code, request, accept, see each other's profile with the right fields hidden by
    default and shown when toggled), screenshots at phone and desktop sizes that you look at.
+
+## Status (done on stream/profiles)
+- Server (`server/social.js`): ops `dir` (search by name or code, online first or newest, 24 a page, 40 a minute), `prof`
+  (the optional fields only when turned on), `pv` (three toggles, all off at first, and online to everyone / friends /
+  nobody), `blk` (block and unblock), quiet `no`, `cancel`; play totals and achievements in `stat`/`save`; accounts.json
+  written to a temporary file and renamed into place. `lob` meta and the open list carry `late`. See docs/PROTOCOL.md.
+- Page: the Friends panel has three tabs: Friends, Find players, Your profile (`src/js/95b-profiles.js`,
+  `src/css/social2-profiles.css`). Rows everywhere (friends, requests, Find players, people in this game, recent
+  players, the lobby list, the results) show a small portrait and open the profile. A profile shows the look in 3D
+  (drag to turn), name, presence, friend code (Copy, and Share on your own), what you can do (Add friend, Accept /
+  Decline, Cancel request, Join, Invite, Mute, Remove, Block / Unblock), totals, achievements (read with typeof guards
+  until the achievements system lands: `achInfo`, `achTotal`, `achMine`), the build (feats and starting kit) and the
+  details the owner turned on. Your own: rename in place, Change look (opens Customize from the main menu), privacy.
+  Back from a profile returns to the list it was opened from. Settings > Account has "Your profile".
+- Lobby (message 64): "Let people join mid-game" (on by default; off: a joiner during a night waits and is let into the
+  party on the results). Open games show only Share link (lobby, pause card); private games keep the code, Copy and Share.
+- Tests: `scripts/test-profiles.mjs` (server), `scripts/test-profiles-ui.mjs` (browsers), `scripts/shots-profiles.mjs`.

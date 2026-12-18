@@ -28,6 +28,9 @@ node scripts/test-back.mjs      # the Back button everywhere, desktop and an And
 node scripts/test-server.mjs    # server unit tests: the site-wide cap and its line, hosts handing over, games closing
 node scripts/test-social.mjs    # server tests for accounts, friends, presence, invites and push (against a mock push service)
 node scripts/test-friends.mjs   # several browsers: friend requests, presence, Join and Invite, parties, another device, push in the service worker
+node scripts/test-profiles.mjs  # server tests for Find players, profiles, privacy, decline and block, play totals, saving
+node scripts/test-profiles-ui.mjs # several browsers: find by name and code, profiles (optional details hidden until turned on), block, join mid-game off
+node scripts/shots-profiles.mjs # screenshots: Friends, Find players, profiles and the lobby on a desktop, a phone sideways and upright
 node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, memory, event-loop delay, bandwidth)
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)

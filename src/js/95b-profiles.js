@@ -336,7 +336,7 @@ function statTiles(st) {
   const T = [[n, n == 1 ? 'Night played' : 'Nights played'], [st.s || 0, 'Survived', n ? round(100 * (st.s || 0) / n) + '% of nights' : ''],
     [st.m || 0, 'As the monster'], [st.k || 0, st.k == 1 ? 'Kill as the monster' : 'Kills as the monster'],
     [fmtTime(st.t), 'In the woods'], [fmtDist(st.w || 0), 'On foot'], [st.x || 0, st.x == 1 ? 'Hit landed' : 'Hits landed'], [map ? map[0] : '—', 'Favourite map']];
-  for (const [v, k, s] of T) { const t = el('div', 'pftt'); t.append(el('b', null, String(v)), el('span', null, k)); if (s) t.append(el('small', null, s)); g.append(t) }
+  for (const [v, k, s] of T) { const t = el('div', 'pftt' + (k == 'Favourite map' ? ' w' : '')); t.append(el('b', null, String(v)), el('span', null, k)); if (s) t.append(el('small', null, s)); g.append(t) }
   if (!n) g.classList.add('zero');
   return g;
 }

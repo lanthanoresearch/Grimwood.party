@@ -114,7 +114,15 @@ for (const sz of SIZES) {
   await E(`hostGame(0);LB.players.push({id:'x1',pid:'x1',name:'Mara',ap:${JSON.stringify(looks[0])},role:'h',fc:${JSON.stringify(bots[0].me.fc)}},{id:'x2',pid:'x2',name:'Tobin',ap:${JSON.stringify(looks[1])},role:'e',fc:${JSON.stringify(bots[1].me.fc)}});lobbyUI()`);
   await sleep(1500); await shot('14-lobby');
   await E(`[...$('plist').querySelectorAll('.pnb')][0]?.click()`); await until(`PROF.p&&!PROF.p.stub`); await sleep(1500); await shot('15-lobby-prof');
-  await E(`frClose()`); await E(`lobbyLeave();toMenu()`); await sleep(300);
+  await E(`frClose()`);
+  /* an open game that lets people in only between nights: a link to share, no code; the setting in the main options */
+  await E(`SET.open=true;SET.late=false;lobbyUI();$('tLate').scrollIntoView({block:'center'})`); await shot('16-lobby-open');
+  await E(`SET.open=false;SET.late=true;store.set('lobby',SET);lobbyUI()`);
+  await E(`lobbyLeave();toMenu()`); await sleep(300);
+  /* the pause card of an open game (no code) and of a private one */
+  await E(`G.setup={code:'ABCD',open:true};pauseCode();show('pause')`); await shot('17-pause-open');
+  await E(`G.setup.open=false;pauseCode()`); await shot('18-pause-code');
+  await E(`G.setup=null;show('menu')`); await sleep(200);
   await ctx.close();
 }
 for (const c of bots) try { c.ws.close() } catch (e) {}

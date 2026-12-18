@@ -14,7 +14,7 @@
 .frav{width:26px;height:26px;flex:none;display:block}
 /* your friend code: at the top of the Friends tab's side column */
 .frside .frme{order:0;flex:none;margin:var(--s1) 0 var(--s2);padding:8px 8px 8px 14px}.frside .frme b{margin-right:auto}
-.frside .frme>span{display:block;max-width:70px;white-space:normal}
+.frside .frme>span{display:block;max-width:70px;white-space:normal}.frside .frme b{white-space:nowrap;letter-spacing:.08em}
 /* the panel keeps its size whatever is in it (a long list scrolls inside; it never grows the panel off screen) */
 #fr{grid-template-rows:100%;grid-template-columns:100%}
 #fr>.frc{justify-self:center;align-self:center}
@@ -90,6 +90,7 @@
 .pftt span{font-size:var(--fs-xs);color:var(--dim);line-height:1.25}
 .pftt small{font-size:var(--fs-xs);color:#f6c3a3;line-height:1.2}
 .pft.zero .pftt b{color:var(--dim)}
+.pftt.w b{font-size:var(--fs-l);white-space:normal;line-height:1.15}   /* a word (the map) rather than a number */
 /* achievements */
 .pfach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .pfa1{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2)}
@@ -144,7 +145,9 @@
 @media (max-width:600px) and (max-aspect-ratio:4/5){
  .frc .vh{flex-wrap:wrap}
  .frtabs{order:4;flex:1 1 100%;margin:0 -4px -13px;justify-content:space-between}
- .frtabs button{flex:1;justify-content:center;padding:0 6px;font-size:var(--fs-m);gap:6px}.frtabs svg{display:none}
+ .frtabs button{flex:1 1 auto;justify-content:center;padding:0 4px;font-size:var(--fs-s);gap:5px}.frtabs svg{display:none}
+ .frav,.port.mini{width:20px;height:20px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:11px}
+ #codeRow:not(.open) #bShareG span{display:none}#codeRow:not(.open) #bShareG{padding:0 12px}
  .frq{flex-wrap:wrap}.frsort{width:100%}
  .frdl{grid-template-columns:minmax(0,1fr)}
  .frprof{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
