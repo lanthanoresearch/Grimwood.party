@@ -145,6 +145,18 @@ const FRAMES = {
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
 };
 /* the free part of the screen (not under a panel), in CSS pixels */
+/* where a panel will be once its slide-in has finished: its box without the animated translation, so the camera
+   frames the person for the panel's final place (no moment with the feet under a sheet that is still arriving) */
+function restRect(e) {
+  const r = e.getBoundingClientRect(); let tx = 0, ty = 0;
+  try {
+    /* only while an entrance animation that ends untransformed is running (slideU, up): its offset is temporary */
+    const run = (e.getAnimations ? e.getAnimations() : []).some(a => { if (a.playState != 'running') return false; const k = a.effect.getKeyframes(), z = k[k.length - 1]; return !z || !z.transform || z.transform == 'none' });
+    const t = getComputedStyle(e).transform;
+    if (run && t && t != 'none') { const m = new DOMMatrix(t); tx = m.m41; ty = m.m42 }
+  } catch (x) {}
+  return {left: r.left - tx, right: r.right - tx, top: r.top - ty, bottom: r.bottom - ty, width: r.width, height: r.height};
+}
 function menuFree() {
   const W = innerWidth, H = innerHeight;
   if (MENU.mode != 'cust' || $('menu').hidden) {
@@ -153,7 +165,7 @@ function menuFree() {
   }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
-  const p = document.querySelector('#cust .cpanel').getBoundingClientRect(), s = $('spanel').getBoundingClientRect();
+  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }
   if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .5 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
   MENU.free = {x0, x1, y0: y0 + 8, y1: y1 - 8}; MENU.freeT = T0 + .4;
