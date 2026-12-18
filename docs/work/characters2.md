@@ -45,5 +45,23 @@ Report the final appearance fields and LOOK_FIELDS precisely.
   is still crossed by the forearms (about 0.5% standing, 2% running); the balaclava has one small
   spot at the base of the neck; ragdoll frames (fall, heap) fold the head and limbs through worn
   things (reported only: there is no cloth simulation).
-- Not yet: face and eye refinement (skin, lips, beard, lashes, mouth), clothing silhouettes and
-  detail, hair styles 3/6/8/9, monster forearms and snout, body shape range.
+- Round 3 (people): tops are no longer shaded as a dark vest (an inverted side-seam mask), hems are
+  straight, trouser legs hang as tubes from the hip (drapeLegs: convex slices, a top-down envelope,
+  joggers' cuffs), creases are a few sharp folds at elbows, knees and the trouser stack, and fabric
+  detail fades to its mean before it can shimmer. Mouth: dark wet interior, an upper row of teeth that
+  shows as the jaw opens, a low tongue. Skin has a broad sheen broken by pores; beard, brows and short
+  hair are strands in the shells, stubble a shadow in the skin. Hair is lit as one volume (no
+  shingles), the ponytail lies on the nape, the bun sits up on the crown. The sack is a flat burlap bag,
+  the hood sits on the neck, the trapper has a fur roll. New: a scarf can be worn over the face
+  (sf 2, 'Scarf, over the face'); the ghillie has a veil of strips over the face and camouflage cream
+  under it; the poncho has deep folds and, on a body lying face up or down, its sides fall onto the
+  ground instead of standing on edge. Wading soaks clothes and lying at the water's edge muds them
+  (wetTick: e._wet / e._mud, read with e.wet / e.mud by heatOf and by the shader as uWet / uMud).
+- Performance: every person's body, hair and worn things are built on a match's first frame
+  (warmPeople, on G.warm), so nothing is built in play. A single head covering still takes 50-200 ms
+  to build on a laptop (more on a phone): fine at load, but a look that first appears mid-match (a
+  late joiner) is still one hitch per item. `node scripts/test-people-perf.mjs [q=low] [n=8]`
+  prints build times per item and checks that the warm frame leaves nothing to build.
+- Not yet: hair styles 6 and 9 still read as smooth caps from behind, the bob shows some banding,
+  long-beard cards are flat; boots have a rounded toe and gloves no seams; builds are not yet
+  incremental (see above); monster forearms and snout (next stage).

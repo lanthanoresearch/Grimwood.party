@@ -799,7 +799,7 @@ function buildPoncho(B) {
   const yA = yLow - .15, yB = y1 + .02, NA_ = 72, NY_ = 64, dy_ = (yB - yA) / NY_;
   /* (the arms with room round them: posed, the forearms come forward of where they hang at rest) */
   /* (the hands too: they hang inside the poncho, never through it) */
-  const F = cylField(B, c, -PI, PI, NA_, yA, yB, NY_, () => true, 0, i => .024 * BODY.foreW[i] + .01 * BODY.armW[i] + .016 * BODY.handW[i]);
+  const F = cylField(B, c, -PI, PI, NA_, yA, yB, NY_, () => true, 0, i => .035 * BODY.foreW[i] + .012 * BODY.armW[i] + .02 * BODY.handW[i]);
   const FF = F.F, yc = yi => yA + (yi + .5) * dy_, F0 = new Float32Array(FF);
   /* (the profile starts at the collar, so the cloth runs down the slope of the shoulders, not level
      out from the chin) */
@@ -832,8 +832,7 @@ function buildPoncho(B) {
          (sharp outer ridges, broad valleys that come back in only as far as the body allows) */
       const w = a * 8 + 1.3 + .9 * sin(a * 2 + .4), f1 = sin(w), ridge = f1 > 0 ? f1 ** .6 : -((-f1) ** 1.4);
       const fold = below ** 1.1 * (.026 * ridge + .008 * sin(a * 15 + 2.1 + 3 * t) + .003 * sin(a * 31 + t * 5)) * (.6 + .4 * sin(a) ** 2);
-      const r0 = F.r(a, y), base = r0 + .011 + max(0, shoulderY - y) * .05;
-      R[i * NV + j] = max(r0 + .006, base + fold); Y[i * NV + j] = y;
+      R[i * NV + j] = F.r(a, y) + .016 + max(0, shoulderY - y) * .07 + max(fold, -.003); Y[i * NV + j] = y;
     }
   }
   /* skin: the chest high up, the pelvis low down; over the arms partly the upper arm */
