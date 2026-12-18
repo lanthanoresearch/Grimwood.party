@@ -30,7 +30,7 @@ await fresh();
 for (const j of jobs) {
   for (let tries = 0; ; tries++) {
     try {
-      await g.E(`S.fp=${j.view == 'fp'};TQ.me=G.me;TQ.lv=${j.lv};IN.pitch=${j.pitch};IN.d=${j.keys};for(let i=0;i<60;i++){T0+=1/30;logic(1/30)}0`);
+      await g.E(`S.fp=${j.view == 'fp'};TQ.me=G.me;TQ.lv=${j.lv};IN.pitch=${j.pitch};IN.d=${j.keys};CAMV.force=null;for(let i=0;i<60;i++){T0+=1/30;if(!S.fp)__aim();logic(1/30)}0`);
       if (j.view == 'tp') { await g.camAt(`add(G.me.pos,[0,1.25,0])`, `G.me.yaw+2.3`, 3, .5, -.08); await g.tick(1, .0001) }
       else { await g.camFree(); await g.tick(2, 1 / 30) }
       await g.shot(j.name);

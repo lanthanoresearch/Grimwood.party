@@ -55,7 +55,7 @@ async function run(name, sc) {
       log:(H)=>{surf=(x,z,y)=>{const s=__S0(x,z,y);if(Math.abs(x-O[0])<.18&&z>O[2]-1&&z<O[2]+3.5&&(y==null||y>s+H-.4))return s+H;return s};h.pos[1]=__S0(O[0],O[2])+H},
       rough:()=>{surf=(x,z,y)=>{const s=__S0(x,z,y);const b=Math.max(0,Math.sin(x*5.3)*Math.sin(z*4.1+1))*.14+Math.max(0,Math.sin(z*2.3+x*.7)-.82)*.5;return s+b}},
       mate:(d)=>{const o=G.ents.find(x=>!x.mon&&x!==h);o.pos=[O[0]+.15,0,O[2]+d];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0];o.state='ok';o.yaw=Math.PI/2;o.rig.first=1;if(o.ai){o.ai.gone=0;o.aiOff=1}window.__mate=o}};
-    ${sc.set};h.rig.first=1;for(let i=0;i<30;i++){T0+=1/60;logic(1/60)}window.__F=[];return 0})()`);
+    ${sc.set};h.rig.first=1;for(let i=0;i<30;i++){T0+=1/60;__aim();logic(1/60)}window.__F=[];return 0})()`);
   /* drive the input frame by frame, recording what the eye would see */
   let t = 0, k = 0;
   if (SHOTS) mkdirSync(`${OUT}/${name}`, {recursive: true});
@@ -64,7 +64,7 @@ async function run(name, sc) {
     for (let j = 0; j < n; j += 6) {
       const m = Math.min(6, n - j);
       await g.E(`(()=>{const h=G.me,K=['pel','che','hea','haL','haR','anL','anR','baL','baR','knL','knR','elL','elR','hiL','hiR','shL','shR'];for(let f=0;f<${m};f++){IN.d={fwd:${inp.f ? 1 : 0},run:${inp.run ? 1 : 0}};IN.yaw=${inp.yaw || 0};if(window.__mate){__mate.vel=[0,0,0]}
-        T0+=1/60;logic(1/60);const W=h.rig.w;const fr={t:G.t,st:h.state,p:[...h.pos],y:h.yaw,bal:h.bal||0,g:h.ground?1:0,v:Math.hypot(h.vel[0],h.vel[2]),B:{},ft:h.rig.ft.map(F=>[F.s,F.p[0],F.p[2],F.p[1],F.gs,F.ty,F.cu?1:0,F.mvs?1:0,F.pit]),air:+(h.rig.air||0).toFixed(2),aT:+(h.rig.airT||0).toFixed(2),ph:+h.rig.ph.toFixed(3),land:+(h.land||0).toFixed(2),rz:[h.rig.rz||0,h.rig.drop||0,h.rig.hy]};for(const q of K)if(W[q])fr.B[q]=[...W[q]];__F.push(fr)}return 0})()`);
+        T0+=1/60;__aim();logic(1/60);const W=h.rig.w;const fr={t:G.t,st:h.state,p:[...h.pos],y:h.yaw,bal:h.bal||0,g:h.ground?1:0,v:Math.hypot(h.vel[0],h.vel[2]),B:{},ft:h.rig.ft.map(F=>[F.s,F.p[0],F.p[2],F.p[1],F.gs,F.ty,F.cu?1:0,F.mvs?1:0,F.pit]),air:+(h.rig.air||0).toFixed(2),aT:+(h.rig.airT||0).toFixed(2),ph:+h.rig.ph.toFixed(3),land:+(h.land||0).toFixed(2),rz:[h.rig.rz||0,h.rig.drop||0,h.rig.hy]};for(const q of K)if(W[q])fr.B[q]=[...W[q]];__F.push(fr)}return 0})()`);
       t += m / 60;
       if (SHOTS && (k++ % 2 == 0)) {
         await g.camAt(`add(G.me.rig.w.pel||G.me.pos,[0,.1,0])`, `${(inp.yaw || 0)}+1.75`, 4.2, .5, -.12);

@@ -30,6 +30,9 @@ async function boot2(b, {out, role, w, h, day, quality}) {
   await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');0`);
   if (day) await E('window.DAY=1');
   let n = 0;
+  /* in third person the game reads where you look from the camera; frames driven without drawing keep a
+     stale camera, so test loops put the camera behind the person looking along IN.yaw / IN.pitch first */
+  await E(`window.__aim=()=>{const h=G.me,Y=IN.yaw,P=IN.pitch,D=[Math.sin(Y)*Math.cos(P),Math.sin(P),Math.cos(Y)*Math.cos(P)];CAMV.D=D;CAMV.pos=madd(add(h.pos,[0,1.6,0]),D,-3)};0`);
   const api = {
     p, E, errs, out,
     /* run the whole game loop (sim + rig + draw) for n frames of dt */
