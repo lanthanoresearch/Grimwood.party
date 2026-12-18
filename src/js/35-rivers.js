@@ -285,17 +285,23 @@ function riverProfile(R, Rv) {
     }
     i += 30;
   }
-  /* how far each sample's valley reaches: far enough that the walls rise out of the land around it */
+  /* how far each sample's valley reaches: far enough that the walls rise out of the land around it.
+     A deep valley gets steeper walls (up to about 36 degrees) rather than a reach so long the land stops it short;
+     the wall slope changes slowly along the river (a moving maximum, then an average) like the reach itself. */
+  const GV = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const nx = -TZ[i], nz = TX[i], W = max(Rv.WL[i], Rv.WR[i]);
     let g = G[i];
     for (const o of [W + 14, W + 34, W + 60]) { g = max(g, hDry(X[i] + nx * o, Z[i] + nz * o), hDry(X[i] - nx * o, Z[i] - nz * o)) }
-    Rv.CR[i] = min(78, W + 12 + max(0, g - L[i] - 2) / Rv.VS[i]);
+    GV[i] = g;
+    Rv.CR[i] = min(.72, max(Rv.VS[i], (g - L[i] - 2) / (78 - W - 22)));   /* (the wall slope it needs, for now) */
   }
-  /* the reach changes slowly along the river (a moving maximum, then an average), so neighbouring segments agree */
-  { const c = Rv.CR, m = new Float32Array(n);
+  const slow = c => { const m = new Float32Array(n);
     for (let i = 0; i < n; i++) { let v = 0; for (let j = max(0, i - 6); j <= min(n - 1, i + 6); j++) v = max(v, c[j]); m[i] = v }
-    for (let i = 0; i < n; i++) { let v = 0, w = 0; for (let j = max(0, i - 6); j <= min(n - 1, i + 6); j++) { v += m[j]; w++ } c[i] = v / w } }
+    for (let i = 0; i < n; i++) { let v = 0, w = 0; for (let j = max(0, i - 6); j <= min(n - 1, i + 6); j++) { v += m[j]; w++ } c[i] = v / w } };
+  slow(Rv.CR); Rv.VS.set(Rv.CR);
+  for (let i = 0; i < n; i++) Rv.CR[i] = min(78, max(Rv.WL[i], Rv.WR[i]) + 12 + max(0, GV[i] - L[i] - 2) / Rv.VS[i]);
+  slow(Rv.CR);
   /* the source: a spring pond the river flows out of */
   /* (only where the ground holds it in all round: the biggest that fits, or none and the river rises from the ground) */
   {
@@ -387,7 +393,7 @@ function riverShape(Rv, i, t, d, x, z) {
   const left = u >= 0, xo = left ? u - wl : -wr - u;
   const bs = rvI(Rv, left ? 'BL' : 'BR', i, t), uc = rvI(Rv, left ? 'UL' : 'UR', i, t), vs = rvI(Rv, 'VS', i, t);
   RSH.lo = L + WEDGE + .06 * xo; RSH.fl = smooth(4, 10, xo);
-  RSH.hi = L + WEDGE + uc * smooth(0, 2.6, xo) + bs * xo + (vs - bs) * max(0, xo - 6) * smooth(4, 10, xo) + .35 * n2(x / 11, z / 11) * smooth(1, 6, xo);
+  RSH.hi = L + WEDGE + uc * smooth(0, 2.6, xo) + bs * xo + (vs - bs) * max(0, xo - 6) * smooth(4, 10, xo) + .35 * n2(x / 11, z / 11) * smooth(1, 6, xo) + wallUp(xo, cr - d + xo, 26, .009);
   RSH.fc = smooth(cr - 10, cr, d);
 }
 /* nearest river segment to (x,z) among the grid entries (water queries, 36-water-data) */

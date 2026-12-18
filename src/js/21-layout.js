@@ -112,6 +112,10 @@ function rimShape(h, e) {
    (Before, the nearest feature or segment won outright and banks were switched on and off, which made walls and
    ledges where two of them met; scripts/test-banks.mjs checks this.) */
 const WEDGE = .04;                       // the land at the waterline stands this far above the water
+/* Near the outer edge of a feature's reach its bank keeps steepening (up to about 1:1 at the edge), so where the land
+   around stands higher than the reach allows for, the bank climbs to meet it instead of ending in a step at the fade.
+   o: metres out from the waterline, reach: where the feature's say ends (same measure); it starts no nearer than 8 m. */
+const wallUp = (o, reach, len, k) => { const q = o - max(reach - len, 8); return q > 0 ? k * q * q : 0 };
 const WCF = new Float64Array(4 * 48);    // scratch: lo, fl, hi, fc per contributing feature
 let WCN = 0;
 function wcPush(lo, fl, hi, fc) { if (WCN < 48) { const k = WCN++ * 4; WCF[k] = lo; WCF[k + 1] = fl; WCF[k + 2] = hi; WCF[k + 3] = fc } }
@@ -157,7 +161,7 @@ function pondShape(P, x, z, h) {
     wcPush(bed, 0, bed, 0);
   } else {
     const o = d - P.R;
-    wcPush(P.L + WEDGE + .05 * o, smooth(2, 7, o), P.L + WEDGE + .3 * o, smooth(P.F - 8, P.F, o));
+    wcPush(P.L + WEDGE + .05 * o, smooth(2, 7, o), P.L + WEDGE + .3 * o + wallUp(o, P.F, 22, .016), smooth(P.F - 8, P.F, o));
   }
 }
 /* the creek: a channel cut below its own water line. Segments carry .ci (which creek) and .i (index along it) */
@@ -174,7 +178,7 @@ function creekShape(s, t, d, x, z) {
     RSH.lo = RSH.hi = lv + WEDGE - (s.D + WEDGE) * (1 - q * q) - .06 * (1 - q * q) * (n2(x / 6 + 7, z / 6) * .5 + .5); RSH.fl = RSH.fc = 0;
   } else {
     const o = d - w;
-    RSH.lo = lv + WEDGE + .05 * o; RSH.fl = smooth(1.5, 5, o); RSH.hi = lv + WEDGE + .32 * o; RSH.fc = smooth(s.cr - 6, s.cr, d);
+    RSH.lo = lv + WEDGE + .05 * o; RSH.fl = smooth(1.5, 5, o); RSH.hi = lv + WEDGE + .32 * o + wallUp(o, s.cr - w, 16, .025); RSH.fc = smooth(s.cr - 6, s.cr, d);
   }
 }
 /* waterAt(x, z), the water surface height or null, lives in 36-water-data with the rest of the water queries */
