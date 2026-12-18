@@ -62,3 +62,9 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
 - Items (40-sim, 46-monster-play): the creature uses nothing as a tool. A torch it picks up goes out; it cannot light one,
   fire a gun, use a flashlight, goggles, helmet or tourniquet as such. Use clubs with whatever it holds (BASHD damage per
   item, sticks and torches break after 3 blows), Aim throws it. The host runs the creature's input through the same rules.
+- Measured (headless, logic only): aim dot vs real landing within 0.45 m for hunter rocks (8-19 m throws) and within 0.3 m
+  for the creature's rocks and boulders (8-52 m); dot ray vs shotgun direction 0.00 deg. Creature swings at standing
+  hunters 2.4-5 m away with up to 10 deg aim error: 30/30 connect, 20 of them grabs; two hunters killed in 5.2 s. With a
+  shotgun in its fist the creature clubs (ammo untouched); a burning torch it picks up goes out. Climbing five of the most
+  crooked trees near the start: no frame with a hand, foot or the hips off the bark band.
+- Thrown rocks now lose speed on the forest floor (they skidded 20 m+ after landing, now about 6-8 m from a 15 m/s throw).
