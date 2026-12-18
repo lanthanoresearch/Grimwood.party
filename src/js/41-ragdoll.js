@@ -247,6 +247,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
     const sk = r.lyD ? 1 : smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
     REL = {}; for (const q in A) REL[q] = mix3(A[q], B[q], sk);
     tone = (/^bled/.test(e.how) ? .016 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
+    /* once it is down on the ground what is left of the muscle lets go: a dead body pulled toward a pose
+       while it lies there levers its hips and knees about (the 'breathing' corpse) */
+    tone *= 1 - smooth(.25, .9, r.hit);
   }
   /* held: kicking and pushing at the arms that hold them */
   if (AN && !e.kst) {
@@ -269,12 +272,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
     ANS = {};
     for (const q in AN) {
       if (!AN[q] || !p[q]) continue;
-      const t = mul(AN[q], 1 / k), o0 = S0[q] || (S0[q] = sub(p[q], t));
+      const t = mul(AN[q], 1 / k), T0_ = r.anT || (r.anT = {});
+      /* the hold moving to another hand (or another spot) in one frame is a jump of the target, not of the body:
+         it goes into the gap that closes over time */
+      if (S0[q] && T0_[q] && dist(T0_[q], t) > .2 / k) S0[q] = add(S0[q], sub(T0_[q], t));
+      T0_[q] = t;
+      const o0 = S0[q] || (S0[q] = sub(p[q], t));
       const d = mul(o0, 1 - exp(-6 * dt)), l = len(d);
       S0[q] = l > vmax ? madd(o0, d, -vmax / l) : sub(o0, d);
       ANS[q] = add(t, S0[q]);
     }
-  } else r.anS = null;
+  } else r.anS = r.anT = null;
   /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
   const gnd = {};
   for (const q of RAGK) gnd[q] = G(p[q][0], p[q][2], p[q][1] + .35);
@@ -283,7 +291,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   const settle = dead ? smooth(.05, .7, r.hit) : 0;
   /* and after a second or two on the ground the last of the motion drains away (the way a body's weight
      settles into the ground), so it is lying still by ~1.5 s instead of creeping for another second */
-  const rest = dead && r.hit > .2 ? smooth(.8, 1.5, r.dT) * smooth(.2, .6, r.hit) : 0;
+  const rest = dead && r.hit > .2 ? smooth(.6, 1.2, r.dT) * smooth(.3, .9, r.hit) : 0;
   const damp_ = GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
   /* resting: nothing left to simulate, the body stays exactly as it lies */
   if (r.sleep) { r.still += dt; this.ragWrite(e); return }

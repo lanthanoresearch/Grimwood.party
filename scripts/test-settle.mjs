@@ -17,7 +17,7 @@ const CASES = {
   head: `shotPerson(h,'head',200,m)`,
   claw: `h.fallK=[2.4,.3,1.2];h.vel=[3,1.4,1];h.ground=false;blowTo(h,300,m,'claw')`,
   bled: `h.wound=[0,0,1,0];h.life=1;h.limb=[1,1,0,1]`,
-  fell: `h.pos[1]+=7;h.ground=false;h.vel=[1.5,0,.5]`,
+  fell: `h.pos[1]+=7;h.rig.first=1;h.ground=false;h.vel=[1.5,0,.5]`,
   water: `h.fallK=[0,0,0];killH(h,'drown')`,
   grab0: `grab(0)`, grab1: `grab(1)`, grab2: `grab(2)`,
   down: `jolt(h,1.2,[1,0,0])`,
