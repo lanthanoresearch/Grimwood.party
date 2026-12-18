@@ -115,6 +115,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   That's its advantage. Hunter HUD extras stay behind Settings toggles, all off by default.
 
 ### Run input
+- The crouch button cycles Stand -> Crouch -> Lie flat -> Stand by default on every input (a hold option exists in settings).
 - Default: **hold** the run button to run, release to stop, on keyboard, gamepad and touch. A Settings toggle switches to tap-to-toggle.
   The same hold/toggle choice is offered for crouch and aim. One setting applies to every input. (Audit: main defaults the
   gamepad to tap-to-toggle via `SET0.runT:true`, and the visible toggle reaches only the gamepad; see docs/work/polish.md A.6-7.)

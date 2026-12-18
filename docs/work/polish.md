@@ -153,3 +153,21 @@ from one computer screen to another and from different phone screens and ratios.
   and monster where their verbs differ; bindings persist (and follow the account once accounts exist); all prompts in the game
   show the player's own bindings with the right key/button glyphs (Xbox/PlayStation/Switch/generic glyph sets detected from the
   gamepad id).
+
+## Added later by the owner: crouch cycle, animations, the monster player's attacks
+"the crouch button doesn't cycle through crouch, lay flat and stuff. The animations for different things look off. Just, fix all
+around. The monster has a really hard time when it's a player on actually targeting somebody and actually doing any damage. Make
+sure that it works."
+- Crouch: by default a press of the crouch button cycles Stand -> Crouch -> Lie flat (prone) -> Stand, on every input (key,
+  controller button, touch button), with smooth transitions and a clear way back up (jump/sprint also stands you up). Holding the
+  button can still be offered as an option ("Hold to crouch") in settings; the default is the cycle. Fix the current behaviour
+  (47-input-modes.js made crouch hold + double-tap prone on keyboard; S.crouchToggle) accordingly.
+- Animations: after motion and monster-play merge, review every animation and transition (idle, walk, run, sprint, crouch walk,
+  prone crawl, jump, land, climb, swim, wade, use/throw/shoot/aim, pick up, give, light torch, break branch, get hit, stagger,
+  fall, get up, die; the monster's prowl, run, leap, grab, strike, eat, climb, throw, bash) in third and first person and fix
+  anything that looks off.
+- The monster played by a person: verify with scripted player-input tests (not AI) that targeting and damage work reliably in
+  first and third person, on keyboard/mouse, controller and touch: a roughly aimed grab/strike/leap at a hunter within range
+  connects and does real damage, a kill completes, two hunters can be taken in quick succession; latency-tolerant in multiplayer
+  (host-side hit checks with lag compensation for the client monster). This must already be solved by stream monster-play
+  (monster-play.md item 3); re-test it here after merge and fix whatever remains.
