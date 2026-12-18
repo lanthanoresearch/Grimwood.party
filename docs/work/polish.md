@@ -142,3 +142,14 @@ from one computer screen to another and from different phone screens and ratios.
   clipped or tiny; text readable; touch targets sized in CSS px consistently across DPRs.
 - Test: scripts/shots-screens.mjs renders every screen at every size above (and a mid-resize), runs an overlap/overflow/
   clipping checker, and produces contact sheets that you look at.
+
+## Added later by the owner: bind anything to anything
+"make sure that you can set your keybinds to be whatever you want for keyboard and mouse and controller."
+- Strengthens A.3/A.4: every action in the game (including menu navigation shortcuts, pause, spectate next/previous, follow
+  me/go on your own, torch raise/lower, ask/give/refuse, throw/bash for the monster, emotes if any) can be bound to any keyboard
+  key, any mouse button (left, right, middle, back, forward) or wheel direction, and any controller button, trigger, stick
+  click or stick direction; actions may have a primary and a secondary binding; conflicts are shown and resolved (swap or
+  clear); per-device profiles (keyboard & mouse, controller) with Reset per action and Reset all; separate bindings for hunter
+  and monster where their verbs differ; bindings persist (and follow the account once accounts exist); all prompts in the game
+  show the player's own bindings with the right key/button glyphs (Xbox/PlayStation/Switch/generic glyph sets detected from the
+  gamepad id).
