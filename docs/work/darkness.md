@@ -38,3 +38,9 @@ cutscene (no flash when control starts).
   lights.
 - Tests: screenshots of the monster's vision (near and far hunters, campfire, torch in view, NVG beam), eye glow at 2, 10, 30,
   60 m, and measured luminance for the darker map.
+
+## Added later by the owner (message 69): the vision, restated
+"Night vision can just, it's to help you see in the dark, and heat becomes even obvious, but it's red. That's the main thing,
+is it's red vision. And living warm things and fire and heat stands out as like yellow or white."
+- The monster's special vision: a red view of the world that also lets it see in the dark; living warm things, fire and heat
+  stand out yellow to white against the red. This settles message 67's colours.
