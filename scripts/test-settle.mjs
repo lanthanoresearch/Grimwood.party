@@ -7,7 +7,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const ONLY = arg('only', ''), SHOTS = arg('shots', ''), FPS = 60;
 /* the test machine is shared and Chromium sometimes dies under load: reboot and carry on */
 let g = null;
-const fresh = async () => { for (let i = 0; ; i++) { if (g) try { await g.close() } catch {} ; g = null; try { g = await boot({out: arg('out', '.shots-gp/settle'), role: 'h', w: 480, h: 360}); await g.E(`window.__NOPOST=1;0`); return } catch (err) { if (i > 5) throw err; console.log('boot retry', String(err).split('\n')[0]); await new Promise(r => setTimeout(r, 20000)) } } };
+const fresh = async () => { for (let i = 0; ; i++) { if (g) try { await g.close() } catch {} ; g = null; try { g = await boot({out: arg('out', '.shots-gp/settle'), role: 'h', w: 480, h: 360}); await g.E(`window.__NOPOST=1;0`); return } catch (err) { if (i > 40) throw err; console.log('boot retry', String(err).split('\n')[0]); await new Promise(r => setTimeout(r, 20000)) } } };
 await fresh();
 
 /* each case: JS run on h (the victim, G.me) and m (the monster) once everyone is in place */

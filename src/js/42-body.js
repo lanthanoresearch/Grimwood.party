@@ -73,6 +73,71 @@ function balanceStep(e, wx, wz, dt) {
   return [wx, wz];
 }
 
+/* ---------- footing: edges, drops, steps and rough ground ----------
+   Nothing snaps the body down a ledge or up a step. moveBody (40-sim) asks how far the ground may fall away
+   under a walking body before it is a drop rather than a slope; past that the body steps off into the air
+   and comes down under gravity. Landing costs balance in proportion to how hard it was: a curb is a dip of
+   the knees, half a metre a catch step, a metre a real stumble with the arms out, two metres usually a
+   fall; cliffs are what the fall code is for. */
+
+/* the most the ground may drop away in one step and still be followed as a slope (a 50-degree slope at speed) */
+function stepDownMax(e, dt) {
+  const hv = hypot(e.vel[0], e.vel[2]);
+  return (e.mon ? .1 : .05) + hv * dt * 1.2;
+}
+/* stepping up onto something: the legs do the lifting, so the higher the step the more speed it costs */
+function stepUp(e, rise) {
+  const k = clamp((rise - (e.mon ? .35 : .16)) * (e.mon ? .8 : 1.6), 0, .6);
+  if (k > 0) { e.vel[0] *= 1 - k; e.vel[2] *= 1 - k; if (e.wv) { e.wv[0] *= 1 - k * .5; e.wv[1] *= 1 - k * .5 } }
+  /* a toe caught on the lip at a run */
+  if (!e.mon && rise > .22 && hypot(e.vel[0], e.vel[2]) > 3.8 && e.state == 'ok' && random() < .25 / footingOf(e)) {
+    e.bal = (e.bal || 0) + .25 + random() * .25; e.balA = atan2(e.vel[0], e.vel[2]);
+  }
+}
+/* coming down on your feet: v is the speed you hit the ground at (m/s) */
+function landShock(e, v) {
+  if (!(v > 0)) return;
+  const edge = e.offEdge; e.offEdge = 0;
+  if (e.mon) {
+    /* heavy and sure-footed: a hard landing just makes it check its stride */
+    if (v > 9 && v <= 19.5) { e.stag = max(e.stag || 0, min(.6, (v - 9) / 16)); const k = 1 - min(.45, (v - 9) * .04); e.vel[0] *= k; e.vel[2] *= k }
+    return;
+  }
+  /* a jump is landed on purpose: only the height dropped below where you took off counts against you */
+  const vj = e.jv || 0; e.jv = 0;
+  if (e.state != 'ok') return;
+  /* the knees take it: how deep the dip goes */
+  if (v > 1.4) e.land = max(e.land || 0, clamp((v - 1.2) / 7.5));
+  const ve = sqrt(max(0, v * v - vj * vj * .92));
+  if (v > 9.5) {
+    fall(e, 'trip'); e.life -= (v - 9.5) * 4; e.hurtT = G.t; e.lastHow = 'fell'; e.dz = max(e.dz, (v - 9.5) * .12);
+    return;
+  }
+  /* the legs soak up the speed */
+  const hv = hypot(e.vel[0], e.vel[2]), kk = 1 - clamp((v - 2) * .07, 0, .45);
+  e.vel[0] *= kk; e.vel[2] *= kk;
+  /* and the body pitches the way it was going: a deliberate jump is landed on purpose and costs less */
+  const ft = footingOf(e), s = clamp((ve - 2.4) / 6.4, 0, 1.25) * (edge ? 1.15 : .8) * (1.25 - .25 * ft) * (.85 + .3 * random());
+  if (s > .03) {
+    const a = hv > .6 ? atan2(e.vel[0], e.vel[2]) : e.yaw + (random() - .5) * 2.4;
+    /* add to any balance already lost, pushing the same way */
+    const b0 = e.bal || 0, a0 = e.balA ?? a, x = sin(a0) * b0 + sin(a) * s, z = cos(a0) * b0 + cos(a) * s;
+    e.bal = hypot(x, z); e.balA = atan2(x, z);
+    if (s > .45) emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: min(1, s)});
+  }
+}
+/* rough footing: roots, rocks and logs underfoot nudge the balance a little, more at speed */
+function footingStep(e, kind0, dy, dt) {
+  if (e.mon || e.state != 'ok' || !e.ground) return;
+  const v = hypot(e.vel[0], e.vel[2]); if (v < 1.2) return;
+  const rough = (e.kind == 'rock' || e.kind == 'wood' ? 1 : 0) + (e.kind != kind0 ? .8 : 0) + clamp(abs(dy) * 8 - .4, 0, 1.5);
+  if (rough > .5 && random() < dt * 3 * rough) {
+    const s = (.03 + .07 * random()) * rough * smooth(1.2, 5.5, v) / footingOf(e);
+    const a = atan2(e.vel[0], e.vel[2]) + (random() - .5) * 2, x = sin(e.balA ?? a) * (e.bal || 0) + sin(a) * s, z = cos(e.balA ?? a) * (e.bal || 0) + cos(a) * s;
+    e.bal = hypot(x, z); e.balA = atan2(x, z);
+  }
+}
+
 /* ---------- on the ground ---------- */
 function downReset(e) { e.lie = null; e.gp = 0; e.gf = 0; e.gtry = 0; e.go = null; e.gtr = 0; e.gmk = -1; e.gwait = 0 }
 
@@ -192,5 +257,6 @@ function unpackGame(e, o) {
   e.daze = min(1, o.dz || 0);
   e.ask = o.ak ? {by: o.ak[0], k: o.ak[1], t: o.ak[2]} : null;
   e.asking = o.as || null;
+  e.th = o.th; e.offEdge = o.oe || 0;
   const b = o.bb; e.brb = b ? {ph: b[0], t: b[1], g: [b[2], b[3], b[4]], dir: [b[5], b[6], b[7]]} : null;
 }
