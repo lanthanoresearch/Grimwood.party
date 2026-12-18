@@ -15,18 +15,17 @@ console.log(await g.E(`(()=>{const m=G.me;const f=REGL.filter(r=>r.t=='camp'&&ca
  G.blood.push({p:at(0,-1.2,7.5),r:.7,k:1});
  /* a warm spot where somebody sat */HEATS.spots.push({p:at(0,3.5,3.5),t:T0});
  return 'fire at '+F.map(v=>v.toFixed(1))})()`));
-await g.tick(8, 1 / 30);
+await g.tick(3, 1 / 30);
 const eye = `(()=>{const m=G.me,P=m.rig.w;return add(m.pos,[0,3.1,0])})()`;
 const views = [
   ['eye', `(()=>{const m=G.me;const o=add(m.pos,[0,3.2,0]);return [o,norm(sub(add(__F,[0,.4,0]),o)),.62]})()`],
   ['wide', `(()=>{const m=G.me;const d=norm(sub(__F,m.pos));const o=add(madd(m.pos,d,-5),[0,4.2,0]);return [o,norm(sub(add(__F,[0,.2,0]),o)),.7]})()`],
 ];
-for (const [n, v] of views) {
-  for (const on of [0, 1]) {
-    await g.E(`G.me.pow=${on};G.me.eye=${on};CAMV.force=${v};0`);
-    await g.tick(2, 1 / 30); await g.E(`G.me.eye=${on};0`); await g.tick(1, .001);
-    await g.shot(`${n}-${on ? 'heat' : 'plain'}`);
-  }
+/* the heat views first (a loaded test machine may not survive many frames), then the same views without the sight */
+for (const on of [1, 0]) for (const [n, v] of [...views].reverse()) {
+  await g.E(`G.me.pow=${on};G.me.eye=${on};CAMV.force=${v};0`);
+  await g.tick(2, 1 / 30); await g.E(`G.me.eye=${on};0`); await g.tick(1, .001);
+  await g.shot(`${n}-${on ? 'heat' : 'plain'}`);
 }
 /* far: people and the fire from 45 m, through the trees */
 await g.E(`G.me.pow=1;G.me.eye=1;(()=>{const m=G.me;const d=norm(sub(__F,m.pos));const o=madd(__F,d,-45);o[1]=terrainH(o[0],o[2])+3.1;CAMV.force=[o,norm(sub(add(__F,[0,.6,0]),o)),.5]})();0`);
