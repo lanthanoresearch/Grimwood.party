@@ -93,7 +93,7 @@ function joinMsg(t, kind = '', meta) {
   }
   if (t) j.append(el('p', null, t));
 }
-const gameMeta = m => [(MAP_TYPES[m.map] || [])[0], (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.len ? m.len + ' minutes' : ''].filter(Boolean).join(' · ');
+const gameMeta = m => [(MAP_TYPES[m.map] || [])[0], (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.len ? m.len + ' min' : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;

@@ -164,9 +164,21 @@ Measured on one core of a 2.3 GHz Xeon (a shared machine, so the delays have som
 - **Event loop:** delays stay in the low milliseconds; the odd p99 spike above is the shared test machine.
 - **Bandwidth** is what to watch: about **95 KB/s out per player** in a full game (0.75 Mbit/s), in is a sixth of that.
 
-**The cap.** `GW_MAX_PLAYERS` (default **300**) is how many real players can be in games at once, lobbies included.
-300 players take about 39% of the core as measured, a little over half once the network card is counted, so
-at least 40% stays free for spikes; they would send about 225 Mbit/s out at the very most. Playing alone with AI never touches the server and does not count.
+**The cap.** `GW_MAX_PLAYERS` (default **120**) is how many real players can be in games at once, lobbies included.
+It is the smallest of four limits, each kept 40% under where it starts to hurt:
+
+| Limit | Where it starts to hurt | Cap with 40% headroom |
+|---|---|---|
+| CPU | about 780 players at 100% (with Caddy), about 590 once the network card's work is added | about 350 |
+| Event loop | ping and snapshot lateness under 50 ms at p99 up to the 384 players measured (the 288 row is machine noise; 192 and 384 are calm) | about 230 |
+| Memory | about 120 MB in all, whatever the load; 1 GB less the system leaves 700 MB | far more than the others |
+| Bandwidth | 0.75 Mbit/s out per player; a small shared box sends about 150 Mbit/s steadily | **about 120** |
+
+So bandwidth decides it. At 120 players the server sends about 90 Mbit/s, about **40 GB an hour**: a 2 TB monthly
+allowance lasts about 50 hours at the cap (most hours are far below it). On a box with a bigger allowance or a
+faster port, raise the cap; `node scripts/load-test.mjs` prints all four limits for the box it runs on
+(`GW_BW_MBIT` and `GW_RAM_MB` set the bandwidth and memory it plans for). Playing alone with AI never touches the
+server and does not count.
 Past the cap, new players wait in a fair first-come line ("The woods are full") that shows their place and an
 estimate, and lets them in by themselves when a place frees up.
 
@@ -179,7 +191,7 @@ systemctl daemon-reload && systemctl restart grimwood
 ```
 
 To measure the real box: copy Caddy's path into `CADDY` and run `node scripts/load-test.mjs 32 12 0` there (the last
-number is the CPU core). Take the players at 100% CPU and keep 60% of it.
+number is the CPU core). It ends with the cap for each limit and the smallest of them.
 
 **Monthly transfer.** At 95 KB/s per player, one player for an hour is about 340 MB out. Check the plan's monthly
 allowance: 2 TB is roughly 5,900 player-hours a month; past it, Vultr charges per GB. The snapshot size is the lever

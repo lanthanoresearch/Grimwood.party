@@ -29,11 +29,15 @@ key and the same code and gets its game back.
   (so a lone host can reload). The open-games list drops it as soon as it has no live host.
 
 ## The site-wide cap and the line
-At most `GW_MAX_PLAYERS` real players (default 300, measured: see docs/SERVER_SETUP.md) are in games at once: sockets
+At most `GW_MAX_PLAYERS` real players (default 120, measured: see docs/SERVER_SETUP.md) are in games at once: sockets
 that are in at least one game, lobbies and nights alike. Playing alone with AI never uses the server and is not counted.
 - `host` or `join` from someone not yet in a game while the site is full (or while others are already waiting) is not
-  carried out: the server answers `{t:'line', pos, n, est, want}` (place in line, people waiting, estimated seconds,
-  and what they asked for: `{t:'host'}` or `{t:'join', code}`), and repeats it every 4 s and whenever the line moves.
+  carried out: the server answers `{t:'line', pos, n, est, rough, want}` (place in line, people waiting, estimated
+  seconds, `rough` when that is only a guess, and what they asked for: `{t:'host'}` or `{t:'join', code}`), and
+  repeats it every 4 s and whenever the line moves.
+- There is no other way in: any other message to a game the sender is not in (`back` after a reload, a reconnecting
+  host's `lob`) goes through the same cap and line, and only a host's `lob` can bring a game back under a code nobody
+  holds (after a server restart). Messages to a code with no game are dropped.
 - When a place comes free, the first in line gets `{t:'turn', want}` and the place is kept for them for 20 s; the page
   then sends its `host` or `join` again and is let in. Nobody behind them can take it.
 - `{t:'unline'}` leaves the line (Leave the line, Play alone instead, closing the page).
@@ -62,12 +66,12 @@ A game can be joined at any time: there is no `why:'started'`.
 |---|---|---|
 | `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `cap`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
 | `join {name, pid, ap, role}` | joiner | Let me in. Sent again every 2.5 s while held. |
-| `ok` | host | You are in the lobby. |
+| `ok {late?}` | host | You are in the lobby; with `late:1`, you are in the night that is on, and `resume` follows (the page shows "Going into the woods" while it builds the night). |
 | `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step. |
 | `no {why}` | host | `full`. |
 | `go {setup}` | host | A night starts (Start, or Play again from the results: everyone still in the game goes straight in). `setup` holds `code`, `mid`, `seed`, `ents`, `opt`, `open`, ... |
 | `resume {setup, full, eid, late?}` | host | In a night: everything a newcomer needs and which person is theirs. `late:1` for someone joining mid-night (their screen fades in). Also the answer to `back`. |
-| `add {d, o}` | host | Someone joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". |
+| `add {d, o, rm, ml}` | host | Someone joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". `rm`: the id of the bot that made way for them (gone from every page); `ml`: with no bot to replace, how much the monsters' life grew. |
 | `s` | host | State snapshot, ~20/s (about 5 KB for 12 people). |
 | `in {eid, I}` | player | Input, ~33/s, sent `to` the host only (about 290 bytes). |
 | `back {pid}` | player | I was in this night (after a reload or a lost connection); give me my person back. |
@@ -81,7 +85,9 @@ people: `go` reaches everyone, on the results or in the lobby) and **Change sett
 the results follows when the host's `lob` says `ph:'lobby'`). Everyone else has **Back to the lobby**.
 
 ### Joining in the middle of a night
-The host puts the newcomer in as a hunter next to living people (the group furthest from the monster), or on a trail near
+The game keeps its size: a newcomer takes the place of a bot (the living bot furthest from any real player; what it
+carried drops where it stood). With no bot to replace (Fill with bots off), they take an empty place and each monster
+gets the life an extra hunter would have given it at the start (230). The host puts the newcomer in as a hunter next to living people (the group furthest from the monster), or on a trail near
 the start if nobody is standing: never within 45 m of a monster, never in or by water, never near the rim, not inside a tree,
 on a rock or in a building, and not on a steep slope. With a torch, it is already lit. Solo games are never joinable.
 

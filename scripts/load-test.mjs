@@ -117,11 +117,27 @@ if (process.argv[2] == 'worker') {
     console.log(`${String(row.games).padStart(5)} ${String(row.players).padStart(7)} ${String(row.cpu).padStart(5)} ${String(row.rss).padStart(7)}  ${(row.p50 + '/' + row.p99).padStart(15)}  ${(row.l50 + '/' + row.l99).padStart(24)}  ${String(row.kin).padStart(7)}  ${String(row.kout).padStart(8)}  ${String(row.mps).padStart(6)}`);
     if (row.cpu > 92 || row.l99 > 250) { console.log('stopping: the core is saturated'); break }
   }
-  /* players per percent of a core, from the busiest step under 80% (linear: the relay's work is per message) */
+  /* The cap from each of the four limits, each with 40% headroom; the smallest wins.
+     CPU: players per percent of a core from the busiest step under 80% (the relay's work is per message, so linear),
+          with the network card's own work on a real box (about a third more) added.
+     Event loop: the most players measured with ping and snapshot lateness both under 50 ms at p99.
+     Memory: what each extra player costs, against GW_RAM_MB (default 1024) less 300 MB for the system.
+     Bandwidth: out per player against GW_BW_MBIT (default 150: what a small shared box sends steadily). */
   const ok = rows.filter(r => r.cpu < 80 && r.cpu > 5), last = ok[ok.length - 1] || rows[rows.length - 1];
-  const perPct = last.players / last.cpu, full = Math.floor(perPct * 100), cap = Math.floor(full * .6);
+  const perPct = last.players / last.cpu, full = Math.floor(perPct * 100), H = .6;
+  const cpuCap = Math.floor(full / 1.33 * H);
+  const calm = rows.filter(r => r.p99 <= 50 && r.l99 <= 50), lagCap = Math.floor((calm.length ? calm[calm.length - 1].players : 0) * H);
+  const r0 = rows[0], rN = rows[rows.length - 1], mbPer = rN.players > r0.players ? Math.max(.01, (rN.rss - r0.rss) / (rN.players - r0.players)) : .1;
+  const memCap = Math.floor(((+process.env.GW_RAM_MB || 1024) - 300 - r0.rss) / mbPer * H);
+  const mbitPer = last.kout / last.players * 8 / 1024, bw = +process.env.GW_BW_MBIT || 150, bwCap = Math.floor(bw / mbitPer * H);
+  const cap = Math.min(cpuCap, lagCap || cpuCap, memCap, bwCap);
   console.log(`\none core here relays about ${full} players at 100% CPU (${perPct.toFixed(2)} players per % of a core)`);
-  console.log(`with 40% headroom: about ${cap} players; out-bandwidth at that load about ${(last.kout / last.players * cap * 8 / 1024).toFixed(1)} Mbit/s`);
+  console.log(`cap with 40% headroom, by limit:`);
+  console.log(`  CPU (with the network card's work)      ${cpuCap}`);
+  console.log(`  event loop (p99 under 50 ms)            ${lagCap || 'not measured calm at any step'}${calm.length == rows.length ? ' (calm at every step: at least this)' : ''}`);
+  console.log(`  memory (${(mbPer * 1000).toFixed(0)} kB a player)                ${memCap}`);
+  console.log(`  bandwidth (${mbitPer.toFixed(2)} Mbit/s a player of ${bw})  ${bwCap}`);
+  console.log(`=> GW_MAX_PLAYERS about ${cap}; at that load about ${(mbitPer * cap).toFixed(0)} Mbit/s out, ${(mbitPer * cap / 8 * 3600 / 1024).toFixed(0)} GB an hour`);
   for (const w of workers) try { w.send({stop: 1}) } catch (e) {}
   srv.kill(); if (cad) cad.kill(); setTimeout(() => process.exit(0), 500);
 }

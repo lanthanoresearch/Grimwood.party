@@ -4,7 +4,9 @@
 //   2. After a night: Play again takes everyone into the next night; Change settings takes everyone to the lobby.
 //   3. A ?join=CODE link mid-night; then the host leaves (the dialog) and the next host closes the tab: three
 //      browsers in one night, someone else hosts each time, same code, the night goes on; the last one out closes it.
-//   4. A private game is not listed; 'no such game' and 'full' come back at once; solo has no code.
+//   4. A private game is not listed; 'no such game' and 'full' come back at once; solo has no code; two monsters
+//      have names of their own in the results.
+// Each part runs in a browser of its own (closed after it), so the machine never carries more than three pages.
 // Usage: node scripts/test-join.mjs [outDir] [parts=1,2,3,4]   (screenshots go to outDir, default ./.shots-join;
 //        SHOTS=0 skips them, which needs much less memory: each screenshot of a night draws it in software)
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
@@ -26,13 +28,14 @@ const ok = (c, what) => { if (c) log('ok  ', what); else { fails++; log('FAIL', 
 /* ---- the server ---- */
 const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-join-'))}, stdio: ['ignore', 'pipe', 'pipe']});
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
-const stop = async code => { try { await b.close() } catch (e) {} srv.kill(); process.exit(code) };
+let b = null;   // the browser of the part that is running
+const stop = async code => { try { if (b) await b.close() } catch (e) {} srv.kill(); process.exit(code) };
 for (let i = 0; i < 100 && !srvLog.includes('server on'); i++) await new Promise(r => setTimeout(r, 100));
 if (!srvLog.includes('server on')) { console.error('server did not start:\n' + srvLog); process.exit(1) }
 log('server on', port);
 
 /* ---- browsers ---- */
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
+const launch = () => chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
 const errs = [];
 const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 async function player(name, opts = {}, path = '') {
@@ -47,6 +50,8 @@ async function player(name, opts = {}, path = '') {
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`ME.name=${JSON.stringify(name)};S.tut=1`);
+  /* every toast, as it shows */
+  await E(`window.__toasts=[];new MutationObserver(()=>{const t=$('toast');if(!t.hidden&&t.textContent)__toasts.push(t.textContent)}).observe($('toast'),{childList:true,characterData:true,subtree:true,attributes:true});0`);
   /* under __T the frame loop does not run: drive the game logic (not the drawing) by hand */
   await E(`setInterval(()=>{try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}},50)`);
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
@@ -125,7 +130,12 @@ async function part1() {
   log('A sees', pa); log('B sees', pb); log('C sees', pc);
   ok(pa == pb && pb == pc && ['Ada', 'Bram', 'Cleo'].every(n => pa.includes(n)), 'all three see the same people, each other included');
   ok(await B.E(`G.ents.some(e=>e.name=='Cleo'&&dist(e.pos,G.ents.find(x=>x.name=='Cleo').pos)<1)`), 'B has Cleo in the world');
-  ok(/joined/.test(await A.E(`(G.toastLog||[]).join('|')+$('toast').textContent`)) || true, 'toast on arrival (checked by eye in the shots)');
+  ok(/Bram joined/.test(await A.E(`__toasts.join('|')`)) && /Cleo joined/.test(await B.E(`__toasts.join('|')`)), 'everyone is told who joined ("Bram joined" at the host, "Cleo joined" at Bram)');
+  /* the game keeps its size: each newcomer took a bot's place (4 players: 3 hunters and the monster) */
+  const hs = JSON.parse(await A.E(`JSON.stringify(hunters().map(e=>e.name))`)), ms = await A.E(`monsters().length`);
+  log('hunters at the host', hs);
+  ok(hs.length == 3 && ms == 1 && ['Ada', 'Bram', 'Cleo'].every(n => hs.includes(n)), 'still 4 in the night: Bram and Cleo took the bots\' places');
+  ok(await B.E(`hunters().length`) == 3 && await C.E(`hunters().length`) == 3, 'and the others see the same 3 hunters');
 
   /* pause shows the code */
   await B.E(`togglePause(true)`);
@@ -197,6 +207,8 @@ async function part3() {
 
   /* the host leaves in the middle of the night: someone else hosts, same code, the night goes on */
   ok(/keeps going for the others/.test(await A.E(`askLeave();$('dlgP').textContent`)), 'leave dialog: the game keeps going for the others');
+  await A.p.waitForTimeout(200);
+  ok(await A.E(`document.activeElement&&document.activeElement.textContent`) == 'Stay', 'keys start on Stay, not Leave');
   await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
   live = [B, D];
   await sleep(1500); await close(A);   // gone for good (and a page less to carry)
@@ -208,7 +220,9 @@ async function part3() {
     const others = live.filter(P => P !== H2);
     const t1 = await others[0].E('G.t'); await sleep(2500); const t2 = await others[0].E('G.t');
     ok(t2 > t1 + 1, 'the night goes on under the new host (time ' + t1.toFixed(1) + ' -> ' + t2.toFixed(1) + ')');
-    ok(/Ada/.test(await others[0].E(`JSON.stringify(G.ents.filter(e=>e.ai||e.away).map(e=>e.name))`)) || true, 'the old host\'s person is run by AI');
+    ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&e.ai&&e.away&&!e.own)})()`), 'the old host\'s person is run by AI (at the new host)');
+    ok(/Ada left\..*You are hosting now/.test(await H2.E(`__toasts.join('|')`)), 'the new host is told "Ada left. You are hosting now."');
+    ok(/is now hosting/.test(await others[0].E(`__toasts.join('|')`)), 'the others are told who hosts now');
     await others[0].until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}')})()`, 'still listed under Open games after the handover', 12000);
     /* the new host vanishes (closes the tab): after a few seconds someone else hosts */
     await H2.p.context().close(); live = others;
@@ -233,7 +247,7 @@ async function part3() {
 /* 4. a private game is not listed; peeking works; 'none' and 'full' come back at once; solo has no code */
 async function part4() {
   log('--- part 4: private games, instant answers, solo');
-  const [D2, C3] = await Promise.all([player('Ada'), player('Cy')]);
+  const [D2, C3] = await Promise.all([player('Ada'), player('Cy', {ctx: {...PHONE, viewport: {width: 844, height: 390}}})]);
   for (const P of [D2, C3]) await P.until(`Net.kind=='online'`, 'connected');
   /* a private game is not listed; peeking works; none and full come back at once */
   await D2.E(`SET.open=false;SET.name='Secret';hostGame(0)`);
@@ -256,17 +270,31 @@ async function part4() {
   const tFull = Date.now() - t; ok(tFull < 1500, 'full: answered in ' + tFull + ' ms');
   await shot(C3, 'join-full-844x390');
 
-  /* solo: no code anywhere */
-  await D2.E(`lobbyLeave()`); await D2.E(`hostGame(1)`); await D2.E(`$('bGo').click()`);
+  /* solo: no code anywhere; with two monsters, both have names of their own, to the end */
+  await D2.E(`lobbyLeave()`); await D2.E(`SET.mon=2;SET.soloWho='ai';hostGame(1)`); await D2.E(`$('bGo').click()`);
   await D2.until(`G.phase=='play'`, 'solo night');
   await D2.E(`togglePause(true)`);
   ok(await D2.E(`$('pcBox').hidden`), 'solo pause shows no code');
+  await D2.E(`togglePause(false)`);
+  const mn = JSON.parse(await D2.E(`JSON.stringify(monsters().map(m=>m.name))`));
+  ok(mn.length == 2 && mn[0] != mn[1], 'two monsters, two names: ' + mn.join(', '));
+  live = [D2]; await D2.E(`monsters().forEach(m=>{m.life=0;m.state='dead'})`);
+  await D2.until(`G.winner=='people'`, 'both monsters dead: the people win');
+  await D2.E(`G.endAt=performance.now()-6000`);
+  await D2.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
+  await D2.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('people'),false)}`);
+  const rt = await D2.E(`$('et').textContent+' | '+$('es').textContent+' | '+$('tbl').textContent`); log('results', rt);
+  ok(/Both of them bled out/.test(rt) && /killed both/.test(rt) && /The first monster/.test(rt) && /The second monster/.test(rt), 'the results speak of both monsters and tell them apart');
   await close(D2, C3);
 }
 
 const PARTS = (process.argv.find(a => a.startsWith('parts=')) || 'parts=1,2,3,4').slice(6).split(',');
 try {
-  for (const [n, f] of [['1', part1], ['2', part2], ['3', part3], ['4', part4]]) if (PARTS.includes(n)) { try { await f() } catch (e) { fails++; log('FAIL part ' + n + ':', String(e.stack || e).split('\n').slice(0, 4).join(' / ')) } }
+  for (const [n, f] of [['1', part1], ['2', part2], ['3', part3], ['4', part4]]) if (PARTS.includes(n)) {
+    b = await launch();
+    try { await f() } catch (e) { fails++; log('FAIL part ' + n + ':', String(e.stack || e).split('\n').slice(0, 4).join(' / ')) }
+    try { await b.close() } catch (e) {} b = null;
+  }
 } catch (e) { fails++; console.error(e) }
 if (errs.length) { fails++; console.error('PAGE ERRORS:\n' + [...new Set(errs)].slice(0, 30).join('\n')) }
 console.log(fails ? fails + ' failed' : 'join ok');

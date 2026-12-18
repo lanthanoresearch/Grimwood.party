@@ -202,3 +202,17 @@
 .pcbox #pcShare{grid-area:s}
 .pcbox .pco{grid-area:o;font-size:var(--fs-s);color:var(--dim);line-height:1.3;padding-top:4px}
 .pcbox.open .pco{color:#cfe8bc}
+
+/* --- open games on a phone: the Join pill never wraps or leaves the row; upright, the details go under the name --- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
+ .ogm i{white-space:nowrap}
+ .ogm span{min-width:0}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){ .ogm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ogm{min-width:0;flex:0 1 auto}.ogn{flex:1 1 auto;min-width:0} }
+@media (max-width:620px) and (orientation:portrait){
+ .og{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n j" "m j";column-gap:12px;row-gap:3px;padding:11px 12px 11px 14px}
+ .og .ogn{grid-area:n}.og .ogm{display:contents}
+ .og .ogm span{grid-area:m;text-align:left;font-size:12.5px}
+ .og .ogm i{grid-area:j;align-self:center}
+ .ogn b{font-size:19px}
+}
