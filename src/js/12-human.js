@@ -75,7 +75,7 @@ function sty2Of(A) {
   return [A.gl | 0, A.tpt | 0, fc, hs];
 }
 /* beard, hat, (scarf: now its own mesh, 16w-wear.js), ghillie colour scheme + 1 */
-const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9; return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, 0, ghillieOn(A) ? (A.oc | 0) + 1 : 0] };
+const sty3Of = A => { const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9 || scarfUpOn(A); return [masked || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, A.hat | 0, 0, ghillieOn(A) ? (A.oc | 0) + 1 : 0] };
 
 let _drawFrame = -1;
 /* draws characters for one pass. P is PR.ch (lit), PR.chD (depth only) or PR.chM; LU are the lighting uniforms */

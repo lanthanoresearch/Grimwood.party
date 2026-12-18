@@ -605,6 +605,45 @@ function buildHoodDown(B) {
   return wearUpload(m);
 }
 
+/* ---------- the scarf pulled up over the face ---------- */
+/* The upper turn of the scarf drawn up over the nose (the look "Scarf, over the face"): a broad band of the
+   same knit from inside the turn at the neck up to the bridge of the nose, spanning the face (over the
+   nose and lips, straight down from the jaw), round the sides under the ears and across the back of the
+   head below the skull, its end tucked over itself at the back. Skinned to the head, the jaw and the neck. */
+const scarfUpOn = A => scarfOn(A) && (A.sf | 0) == 2 && ![1, 2, 3, 4, 8, 9].includes(A.f | 0) && !ponchoOn(A) && !ghillieOn(A);
+function buildScarfUp(B) {
+  const J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], yN = B.land[0];
+  const c = [0, B.land[3]], eyeY = B.land[2], noseY = B.land[1], chin = chinOf(B);
+  const st = BODY.st, near = i => BODY.headW[i] > .2 && BODY.armW[i] < .2 && BODY.handW[i] < .1 && st[i * BODY_ST + 8] == 0;
+  const F = cylField(B, c, -PI, PI, 96, yN - .02, eyeY + .02, 64, near, 2.2);
+  /* where the band ends: the top edge over the bridge of the nose and under the ears, low on the back of
+     the head; the lower edge inside the scarf's upper turn */
+  const yTop = a => lerp(noseY + .013, noseY - .03, smooth(.35, 1.6, abs(a))) + .022 * smooth(1.9, 2.9, abs(a)) + .004 * sin(a * 3);
+  const yBot = a => yN + .028 + .03 * (1 - max(0, cos(a)) ** 2);
+  const jawR = a => { let r = 0; for (let k = 0; k < 4; k++) r = max(r, F.r(a, chin + .004 + k * .008)); return r };
+  const rAt = (a, y) => {
+    const face = F.r(a, y) + .0065;
+    if (y > chin + .01) return face;
+    /* below the jaw it hangs from it, closing in on the neck toward the turn (it never follows the throat) */
+    const hang = jawR(a) + .006 - (chin - y) * .3 * cos(a) ** 2;
+    return max(lerp(face, hang, smooth(chin + .01, chin - .012, y) * max(0, cos(a)) ** .5), F.r(a, y) + .008 + .008 * smooth(chin, chin - .03, y));
+  };
+  const NA = 84, NY = 22, rows = [], a0 = -PI + .02, a1 = PI + .3;
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NA; i++) {
+    const a = lerp(a0, a1, i / NA), t = j / NY, y = lerp(yTop(a), yBot(a), t);
+    /* the knit gathers into a few soft horizontal folds where it hangs and round the back; the tucked end lies over the start */
+    const fold = .0018 * sin(y * 260 + sin(a * 3) * 1.5) * (smooth(chin + .015, chin - .03, y) + .6 * smooth(1.2, 2.2, abs(a)));
+    const r = rAt(a, y) + fold + .0055 * smooth(PI - .05, PI + .25, a);
+    rows.push({p: cylPt(c, a, y, r), n: norm([sin(a), 0, cos(a)]), ao: .72 + .28 * smooth(0, .25, t) * smooth(1, .75, t), uv: [a * .11, (1 - t) * (yTop(a) - yBot(a)), 1, 0]});
+  }
+  const mouthY = HUMLAND.mouthY + dh;
+  const headish = i => BODY.headW[i] > .45 && st[i * BODY_ST + 8] == 0, body = i => BODY.headW[i] < .5 && BODY.foreW[i] < .1 && BODY.handW[i] < .1;
+  const skin = p => skinMix(skinMix(wearSkin(B, p, headish, 5), skinOne(17), smooth(mouthY - .005, chin, p[1]) * smooth(chin - .035, chin + .002, p[1]) * max(0, cos(atan2(p[0] - c[0], p[2] - c[1]))) ** 2 * .8),
+    wearSkin(B, p, body, 5), smooth(chin, yN + .03, p[1]) * .9);
+  wearSlab(m, rows, NY + 1, NA + 1, .004, 7, skin);
+  return wearUpload(m);
+}
+
 /* ---------- the bandana ---------- */
 /* A cotton square folded to a triangle, over the nose and mouth: it spans the face from the bridge of
    the nose, hangs straight down from the jaw to a point below the chin (it never follows the throat),
@@ -924,6 +963,7 @@ const hoodOn = A => (A.hat | 0) == 3 && !ghillieOn(A), hockeyOn = A => (A.f | 0)
 function wearList(A) {
   const L = [];
   if (scarfOn(A) && !ponchoOn(A) && !ghillieOn(A)) L.push('scarf');
+  if (scarfUpOn(A)) L.push('scarfup');
   if (hockeyOn(A)) L.push('hockey:' + hairStyleOf(A));
   if (hoodOn(A)) L.push('hood');
   else if (A.top == 5 && !ponchoOn(A) && !ghillieOn(A)) L.push('hooddown');
@@ -944,7 +984,7 @@ function wearOf(B, A, item, force) {
   if (!force && WEAR.queue >= 1) return null;   // one new item per frame; the rest wait a frame
   WEAR.queue++;
   const it = item.split(':')[0];
-  w = it == 'scarf' ? buildScarf(B) : it == 'hockey' ? buildHockey(B, A) : it == 'hood' ? buildHood(B) : it == 'hooddown' ? buildHoodDown(B) : it == 'bandana' ? buildBandana(B) : it == 'glasses' ? buildGlasses(B, 0) : it == 'shades' ? buildGlasses(B, 1) : it == 'poncho' ? buildPoncho(B)
+  w = it == 'scarf' ? buildScarf(B) : it == 'scarfup' ? buildScarfUp(B) : it == 'hockey' ? buildHockey(B, A) : it == 'hood' ? buildHood(B) : it == 'hooddown' ? buildHoodDown(B) : it == 'bandana' ? buildBandana(B) : it == 'glasses' ? buildGlasses(B, 0) : it == 'shades' ? buildGlasses(B, 1) : it == 'poncho' ? buildPoncho(B)
     : it == 'balac' ? buildBalaclava(B) : it == 'sack' ? buildSack(B) : it == 'gasmask' ? buildGasMask(B, A) : it == 'goggles' ? buildGoggles(B, A) : it.startsWith('hat') ? buildHat(B, A, +it.slice(3)) : buildGhillie(B, A);
   WEAR.cache.set(k, w);
   if (WEAR.cache.size > 48) { const [k0, o] = WEAR.cache.entries().next().value; WEAR.cache.delete(k0); o.free() }
@@ -994,6 +1034,7 @@ function heatOf(e) {
   let head = 1, torso = .92, limbs = .85;                 // clothes already hold some heat in
   if (ghillieOn(A)) { head *= .78; torso *= .72; limbs *= .74 }
   if (ponchoOn(A)) { torso *= .32; limbs *= .62; head *= .95 }
+  if (scarfUpOn(A)) head *= .85;
   if (f == 4) head *= .55; else if (f == 2 || f == 3 || f == 9) head *= .8; else if (f == 1 || f == 8) head *= .88;
   if (ht == 3 || ht == 5) head *= .85; else if (ht) head *= .94;
   if ((A.jk | 0) == 2 || (A.jk | 0) == 5) torso *= .85;
