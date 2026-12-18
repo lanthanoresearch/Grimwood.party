@@ -136,9 +136,10 @@ function buildHair(A, B, hs, bd, key) {
       if (o.jit) want = norm(add(want, [(rnd() - .5) * o.jit, (rnd() - .5) * o.jit * .5, (rnd() - .5) * o.jit]));
       d = norm(mix3(d, want, .55));
       p = madd(p, d, sl);
-      H.pushOut(p, vol * (o.fall ? .9 : .7) + .0015);
-      /* hair never falls across the face: it parts round it like a curtain */
-      if (p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
+      if (o.fwd) for (let it = 0; it < 3; it++) { const [dd, nn] = H.sdf(p), off = vol * .9 + .0015; if (dd < off) p[2] += (off - dd) / max(.35, nn[2]) }   // (a beard drapes forward over the neck, never parted round it)
+      else H.pushOut(p, vol * (o.fall ? .9 : .7) + .0015);
+      /* hair never falls across the face: it parts round it like a curtain (a beard grows there: it was the beard's bow tie) */
+      if (!o.fwd && p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
       /* hair lies on the head: above the ears nothing stands further off the scalp than the style allows */
       if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
@@ -233,14 +234,17 @@ function buildHair(A, B, hs, bd, key) {
     const lipTop = HUMLAND.lipTop + (J.hea[1] - BODY.J0.hea[1]);
     if (bd >= 2) {
       const goatee = bd == 5, long = bd == 3;
-      const roots = scatter(B, i => { let f = beardF(i); if (goatee) { const x = abs(H.P[i * 3]); f = min(f, .028 - x, lipTop - .005 - H.P[i * 3 + 1] + .03) } return f }, goatee ? 420 : 1100, rnd, -.001);
+      const roots = scatter(B, i => { let f = beardF(i); if (goatee) { const x = abs(H.P[i * 3]); f = min(f, .028 - x, lipTop - .005 - H.P[i * 3 + 1] + .03) } return f }, goatee ? 420 : long ? 1800 : 1100, rnd, -.001);
       for (const R of roots) {
-        const {p, n} = R, chin = p[1] < J.hea[1] + .02;
+        const {p, n} = R, chin = p[1] < J.hea[1] + .02 && abs(p[0]) < .036 + .3 * max(0, J.hea[1] - .01 - p[1]);   // (not the angles of the jaw: from there the strands splayed out sideways)
         if (long && !chin) continue;   // the short part of a long beard is shells
-        const dir = norm(sub([0, -1, .15], mul(n, dot([0, -1, .15], n))));
-        let L = (long ? (chin ? .09 + .05 * rnd() : .03) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
-        const pts = grow(p, n, dir, L, long && chin ? 7 : 3, long ? .3 : .25, .0025, {fall: long && chin ? 1 : 0, curl: .25, ph: rnd() * 6});
-        strands.push({pts, n, w: (long ? .009 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .85 + .15 * rnd(), skin: long && chin ? 1 : 0, c: 'beard'});
+        const dp = sub([0, -1, .15], mul(n, dot([0, -1, .15], n))), dir = long ? norm([n[0] * .12, -1, .2]) : norm(dp);   // (a long beard falls straight from the chin: where the face turns down, its tangent sent strands off sideways)
+        /* (many narrow cards, shorter toward the jaw, so the beard reads as strands falling from the shells, not one flat bib) */
+        const lowness = smooth(J.hea[1] + .02, J.hea[1] - .03, p[1]);
+        let L = (long ? (.04 + (.06 + .04 * rnd()) * lowness) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
+        const pts = grow(p, n, dir, L, long ? 7 : 3, long ? .08 : .25, .0025, {fall: long ? 1 : 0, fwd: long, curl: long ? .12 : .3, ph: rnd() * 6});
+        /* (a hanging beard's cards face forward: under the chin the skin faces down, and cards laid flat to it made a shelf) */
+        strands.push({pts, n: long ? norm([n[0] * .9, 0, .6]) : n, w: (long ? .0062 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .8 + .2 * rnd(), skin: 0, c: 'beard'});
       }
     }
   }

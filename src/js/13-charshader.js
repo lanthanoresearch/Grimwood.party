@@ -216,17 +216,17 @@ void main(){
   bool brw=cR>=c*.95,bea=!brw&&(cB>=c||cM>=c),stub=bea&&uSty3.x>3.5&&uSty3.x<4.5;
   /* growth: brows sweep out from the nose, a moustache down and out from the middle, beards down the face */
   vec3 g=brw?normalize(vec3(sign(p.x)*.95,.28,0.)):cM>=c?normalize(vec3(sign(p.x)*.6,-1.,.25)):bea?normalize(vec3(sign(p.x)*.15,-1.,.2)):normalize(vec3(0.,-.3,-1.));
-  float px=length(fwidth(vR)),cell=max(brw?.00042:stub?.0005:.0007,px*1.25),el=brw?3.5:stub?1.6:cS>=c?2.5:4.5;
+  float px=length(fwidth(vR)),cell=max(brw?.00042:stub?.0005:bea?.00048:.0007,px*1.25),el=brw?3.5:stub?1.6:cS>=c?2.5:7.;/* (beard hairs: fine and long along their growth, not grains) */
   vec3 a=p/cell;float al=dot(a,g);a+=g*(al/el-al);
   float n=v3(a)*.62+v3(a*2.3+5.)*.38,ln=v3(a*.31+11.);
-  float h=uSh,thr=mix(stub?.42:.3,.6,h)+(1.-c)*.45;
+  float h=uSh,thr=mix(stub?.42:bea?.22:.3,bea?.56:.6,h)+(1.-c)*.45;
   if(n<thr||h>.4+.6*ln)discard;
-  vec3 hc=brw?uPal[11]:uPal[6];vec3 A=hc*(.5+.7*n)*mix(.45,1.05,h)*(.8+.4*v3(a*.13+3.));
+  vec3 hc=brw?uPal[11]:uPal[6];vec3 A=hc*(bea?.72+.3*n:.5+.7*n)*mix(bea?.74:.45,1.05,h)*(.85+.3*v3(a*.13+3.));
   A=mix(A,vec3(.33,.32,.31)*(.6+.6*n),step(1.-smoothstep(.35,1.,uAge)*.85,fract(ln*31.)));
   vec3 Nn=normalize(vN);vec3 T=normalize(qrot(vQ,g));T=normalize(T-Nn*dot(T,Nn)*.6);
   /* under a head of hair cards the scalp's short hair is in their shade (a parting or whorl never shows pale) */
   float sc=!brw&&!bea&&uSty2.w>1.5?.6:1.;
-  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(.4,1.,h)*sc,1.),1.);
+  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.7:.4,1.,h)*sc,1.),1.);
 #if defined(MASK)
   o=vec4(1);
 #endif
@@ -317,8 +317,8 @@ void main(){
     if(hs<2&&fS>0.){/* shaved or buzzed: stubble and hair roots on the scalp */float st=smoothstep(.55,.8,v3(p*1100.))*smoothstep(-.003,.01,fS);A=mix(A,uPal[6]*.55,st*(hs==1?.9:.5));if(hs==1){vec3 dummy=vec3(0);float hb=fab(4.,.012,p,nr,dummy,0.).y;A=mix(A,uPal[6]*(.5+.4*hb),smoothstep(-.002,.008,fS)*.75);R=.62;}}
     else if(hs>=2&&fS>0.){/* under hair cards: the scalp shows hair colour so no skin peeks through */float r_=smoothstep(-.004,.006,fS);float st=v3(vec3(p.x*900.,p.y*300.,p.z*900.));A=mix(A,uPal[6]*(.34+.22*st),r_);ao*=1.-.4*r_;R=mix(R,.9,r_);}/* (dark and matt: the scalp lies in the shade of the hair, so a parting or crown never shows as a pale patch) */
     bool stb=uSty3.x>3.5&&uSty3.x<4.5;
-    if(uSty3.x>1.5&&!stb&&fBe>-.002&&lips<.5){/* under a beard: its dense base, streaked along the growth, so the strands never show bare skin */float r_=smoothstep(-.002,.008,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);if(uSty3.x>4.5)r_*=smoothstep(.034,.026,abs(p.x));float st=v3(vec3(p.x*1500.,p.y*300.,p.z*1500.))*.6+v3(vec3(p.x*600.,p.y*120.,p.z*600.))*.4;A=mix(A,uPal[6]*(.3+.5*st),r_*.9);ao*=1.-.3*r_;R=mix(R,.7,r_);}
-    else if(stb&&fBe>-.004&&lips<.5){/* stubble: a shadow of cut hairs in the skin */float r_=smoothstep(-.004,.006,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);float d_=smoothstep(.5,.75,v3(p*2400.));A=mix(A,A*.62+uPal[6]*.25,r_*(.35+.4*d_));}
+    if(uSty3.x>1.5&&!stb&&fBe>-.002&&lips<.5){/* under a beard: its dense base, streaked along the growth, so the strands never show bare skin */float r_=smoothstep(-.002,.008,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);if(uSty3.x>4.5)r_*=smoothstep(.034,.026,abs(p.x));float st=v3(vec3(p.x*1500.,p.y*300.,p.z*1500.))*.6+v3(vec3(p.x*600.,p.y*120.,p.z*600.))*.4;A=mix(A,uPal[6]*(.46+.3*st),r_*.95);ao*=1.-.25*r_;R=mix(R,.7,r_);}
+    else if(stb&&fBe>-.004&&lips<.5){/* stubble: a shadow of cut hairs in the skin */float r_=smoothstep(-.004,.006,fBe)*smoothstep(uLand.y-.115,uLand.y-.09,p.y);float d_=smoothstep(.45,.7,v3(p*2400.));vec3 hn=uPal[6]/max(.05,max(uPal[6].r,max(uPal[6].g,uPal[6].b)));A*=mix(vec3(1.),vec3(.74,.72,.74)*mix(vec3(1.),hn,.3),r_);A=mix(A,A*.5,r_*d_*.8);R=mix(R,.7,r_*.6);}/* (a grey shadow of cut hairs in the skin, darker than any hair colour: blond stubble still shows) */
     else if(uFem<.5&&fBe>-.004&&lips<.5){/* the beard shadow of a shaven face */float st=smoothstep(-.004,.006,fBe)*(.55+.45*smoothstep(.45,.7,v3(p*1300.)));A=mix(A,A*mix(vec3(.7,.66,.63),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.4);}
     float bsh=browShape(p,fBr,uLand.z,abs(uEyeL.x));if(bsh>.01){/* eyebrows: fine hairs angled out from the nose */float bx=abs(p.x);vec3 q2=vec3(bx*1400.+p.y*900.,p.y*1800.-bx*500.,p.z*1200.);float hs_=v3(q2)*.6+v3(q2*2.3)*.4;
      float cv=bsh*(.35+.65*smoothstep(.4,.62,hs_));A=mix(A,uPal[11]*.6+.003,cv*.8);dn+=vec3(0.,cv*.25,0.);R=mix(R,.55,cv);}
