@@ -69,6 +69,8 @@ function aimArc(p0, v0, rad, by, hitsMon) {
     const q = [p[0] + v[0] * h, p[1] + v[1] * h, p[2] + v[2] * h];
     if (q[1] < surf(q[0], q[2], q[1] + .25) + rad) { q[1] = surf(q[0], q[2], q[1] + .25) + rad * .5; return {p: q, who: null} }
     let tr = false; treesNear(q[0], q[2], t => { if (!tr && hypot(q[0] - t.x, q[2] - t.z) < t.r + rad && q[1] < t.y + t.H) tr = true }); if (tr) return {p: q, who: null};
+    /* walls, fences and buildings stop it the way they stop the item (bodyStep) */
+    if (structAt(q[0], q[2])) { const c = [...q]; collide(c, rad); if (c[0] != q[0] || c[2] != q[2]) return {p: q, who: null} }
     for (const e of G.ents) {
       if (e.id == by || !alive(e) || (hitsMon ? !e.mon : e.mon)) continue;
       const H = e.mon ? 3.2 : e.state == 'crawl' || e.state == 'down' ? .6 : 1.8, rd = (e.mon ? .9 : .42) + rad;
