@@ -442,6 +442,7 @@ Object.assign(Net.on, {
     /* still knocking: the old host may never have seen it, so ask the new one */
     if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
     LB.host = false; if (waiting) unwait();
+    nsNewHost();   // the new host's clock is its own (72-netsync)
     const p = LB.players.find(p => p.id == m.host);
     toast((p ? cleanName(p.name) : 'Someone else') + ' is now hosting');
   },
@@ -585,6 +586,7 @@ function becomeHost(old) {
   const pidOf = id => { const e = G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || id };
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {
+    nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
     let mi = 0;
     for (const e of G.ents) {
