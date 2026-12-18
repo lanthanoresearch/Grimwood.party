@@ -295,7 +295,7 @@ function buildSack(B) {
     return d;
   };
   /* the skirt is short at the back and sides, where the trapezius rises up the neck */
-  const yBot = yN + .022, yB = a => yBot + .034 * smooth(.7, -.1, cos(a));
+  const yBot = yN + .022, yB = a => yBot + .046 * smooth(.75, 0, cos(a));
   const shape = (a, e) => max(-hole(a, e), (yB(a) - (H.C[1] + sin(e) * R(a, e))) * 3);
   const skin = (p) => skinMix(skinOne(4), wearSkin(B, p, i => BODY.foreW[i] < .1 && BODY.handW[i] < .1, 5), smooth(chin - .01, yRope + .004, p[1]) * .95);
   shellMesh(m, H, {R, shape, e0: H.eAt(R, PI, yBot - .03), GA: 112, GE: 84, th: .003, mat: 14, skin, clear: i => BODY.foreW[i] < .1 && BODY.handW[i] < .1,
