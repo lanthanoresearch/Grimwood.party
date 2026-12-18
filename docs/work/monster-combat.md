@@ -46,3 +46,21 @@ third person button turned on, you get that."
   on), side by side, neither replacing the other. Check every touch layout (sideways, upright, phones and tablets).
 "Make sure the monster is significantly easier to kill so that it's possible that people can kill it, but that the life will
 fill all the way back up." See balance.md (this stream builds it).
+
+## Added later by the owner (message 66): interactions that look and work right
+Owner (verbatim parts): "when the monster does things, like picks up a player, like it doesn't even look like it, and sometimes he
+picks them up and they'd start hurting him, and it's just really, really random things that just need fixed" ... "when he jumps
+from like the ground and onto a tree, he has an option, like he can grab onto the tree unless it's the wrong angle, and then he'll
+just kind of flop, and then he'll be ragdolling a little bit" ... "whenever he's ripping people in half, it actually looks like
+he's ripping people in half, and they're not like way off in the distance somewhere else" ... "Make sure the dot for where you're
+attacking and stuff isn't like glitching and fuzzing around all over the place."
+- Grab/pick-up: the victim is really in the monster's hands (hands on the body, the body follows the hands, no gap, no offset,
+  no sliding). Find and fix why a held person sometimes damages the monster (random damage while held is a bug unless it is the
+  designed struggle, which must read clearly as a struggle with its own animation and sound).
+- Leaping from the ground onto a tree: the monster catches the trunk when the angle allows; at a bad angle it misses, flops
+  against it and briefly ragdolls before recovering. Never snaps onto the trunk from far away.
+- Kills (ripping apart and every other finisher): the halves/parts stay in the monster's hands and at the body's real place;
+  nothing appears far away, teleports or warps.
+- The aim dot is steady: no jitter or flicker frame to frame (smooth its target, hysteresis on lock-on).
+- Every interaction is checked frame by frame in sequences you look at, plus numeric checks (hand-to-body distance while held,
+  no single-frame jumps of any body part beyond a threshold).

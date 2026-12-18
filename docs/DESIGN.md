@@ -318,6 +318,17 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - A paper map item (message 65): carried, its action is to look at it; shows the whole area on paper (rivers, landmarks,
   roads, buildings) but never where you are (docs/work/maps.md).
 
+### Added by the owner in message 66 (docs/OWNER_REQUESTS.md)
+- No rushing that lowers quality: interactions, animations and physics must be flawless.
+- Monster grabs look real (the victim is in its hands) and never randomly hurt the monster; leaps onto trees catch the trunk
+  unless the angle is wrong, then it flops and briefly ragdolls; kills keep the body parts in its hands, nothing far away.
+- Ragdolls and get-ups never warp or teleport. The aim dot is steady.
+- Every melee item hits, every gun shoots, guns of the same kind give their ammo.
+- First person: look only where a head can turn; lying, pinned or held, the view follows the head; never blocked by your own
+  body (looking down shows your torso), for people and the monster.
+- More ambience, real-sounding voices (real recordings if needed), an eerie unobtrusive music track with its own volume.
+- Progress updates in Central Time.
+
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.
 - Commit as you go. Give the owner an estimate, report progress in percent (about every 10%; docs/work/PROGRESS.md), and send

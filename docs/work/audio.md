@@ -41,3 +41,15 @@ Verify: write a node/Playwright script that renders key sounds offline (OfflineA
   app"): ui-phone's 97-life.js mutes through `AU.ctx` and `AU.m.gain` with typeof guards. If the rewrite renames these, export
   the same handles or a `muteAll(on)` function, and update 97-life.js in the same merge.
 - The branch is far behind main: merge main in before continuing, and keep main's favicon.ico.
+
+## Added later by the owner (message 66): real voices, more ambience, an eerie music track
+"Make sure there's more ambient noise. Make sure that the noises people make, the screams, the yells, make sure they're not just
+like these scratchy, weird voices. They have to be legit. They have to sound good. I don't know if you can grab sound from
+somewhere, but it has to sound good. And then if you can add like an eerie background play track to it, that'd be good as well.
+Not something that's going to take the distraction or anything, but something that's good."
+- Human voices (screams, yells, pain, effort, panting, calls) must sound like real people: use real recordings with a license
+  that allows it (CC0 preferred; GitHub-hosted sound packs are reachable; record source and license in assets/CREDITS.md),
+  several variations per sound and per voice type (male/female, pitch per person), compressed (Ogg/Opus), loaded lazily.
+- More ambience: wind in the trees, creaks, distant owls and animals, insects, water, rustling, varied by place and time.
+- An eerie, unobtrusive background music track (looping, layered, quiet, reacting a little to danger), with its own volume
+  slider in Settings > Audio (default low) and an on/off.
