@@ -181,7 +181,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
     }
     if (envOn && WW.near.length && WW.dbg != 1) {
       draw(PR.wn, 1); gl.bindVertexArray(WW.pva);
-      gl.bindBuffer(gl.ARRAY_BUFFER, WW.pib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(WW.near), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, WW.pib); if (!WW.nea || WW.nea.length < WW.near.length) WW.nea = new Float32Array(max(256, WW.near.length * 2)); WW.nea.set(WW.near); gl.bufferData(gl.ARRAY_BUFFER, WW.nea.subarray(0, WW.near.length), gl.DYNAMIC_DRAW);
       gl.drawElementsInstanced(gl.TRIANGLES, WW.pn, gl.UNSIGNED_SHORT, 0, WW.near.length / 2); ST.dc++; ST.tri += WW.pn / 3 * WW.near.length / 2;
     }
     /* waterfalls over the rim (38b-falls) */
@@ -198,8 +198,10 @@ function waterPass(S, R, LU, VP, cam, fr) {
       gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(5, 1);
       WW.psp = prog(WSPV, WSPF);
     }
-    const a = new Float32Array(SPRAY.length * 8);
-    SPRAY.forEach((d, i) => a.set([d.p[0], d.p[1], d.p[2], d.s * smooth(d.life, d.life * .6, d.age), d.v[0], d.v[1], d.v[2], 0], i * 8));
+    /* one buffer kept between frames (a new one each frame left the collector behind on slow machines) */
+    if (!WW.spa || WW.spa.length < SPRAY.length * 8) WW.spa = new Float32Array(max(512, SPRAY.length * 8 * 2));
+    const a = WW.spa.subarray(0, SPRAY.length * 8);
+    SPRAY.forEach((d, i) => { const o = i * 8; a[o] = d.p[0]; a[o + 1] = d.p[1]; a[o + 2] = d.p[2]; a[o + 3] = d.s * smooth(d.life, d.life * .6, d.age); a[o + 4] = d.v[0]; a[o + 5] = d.v[1]; a[o + 6] = d.v[2]; a[o + 7] = 0 });
     gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(WW.psp.p); setU(WW.psp, { uVP: VP, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
     gl.bindVertexArray(WW.spva); gl.bindBuffer(gl.ARRAY_BUFFER, WW.spb); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW);
