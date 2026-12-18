@@ -58,18 +58,19 @@ function drawMonster(e, P, main, d) {
   /* breathing: slow and deep at rest, fast and shallow when it has been running */
   const rate = lerp(.28, 1.1, run), br = .5 + .5 * sin(t * TAU * rate + sd);
   const twL = sin(t * 7.3 + sd) * pow(max(0, sin(t * .9 + sd)), 12), twE = sin(t * 13 + sd * 3) * pow(max(0, sin(t * .53 + sd * 2)), 20);
-  if (main) setU(P, {uPal: PALM[e.skin || 0], uBlood: e.gore || 0, uEye: clamp(e.eye || 0, 0, 1), uMonSelf: e === G.me ? 1 : 0});
+  if (main) setU(P, {uPal: PALM[e.skin || 0], uBlood: e.gore || 0, uEye: clamp(e.eye || 0, 0, 1), uMonSelf: e === G.me ? 1 : 0, uMonQ: Q === QUAL.high ? 2 : Q === QUAL.med ? 1 : 0});
   setU(P, {uKind: 2, uBlink: 0, uBreath: [br * (1 - .5 * run), run, twL, twE], uSway: monSway(e)});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
   const head = !e.noHead && !(main && e === CAMV.hide);
   if (main && d < 14 && MS.monD) { part(MS.monD); if (head) part(MS.monHD) } else { part(MS.mon); if (head) part(MS.monH) }
-  /* teeth, claws and spurs: their own fine mesh, only close enough for them to be more than a pixel or two */
-  if (main && d < 18) { part(MS.monK); if (head) part(MS.monKH) }
+  /* teeth, claws and spurs: their own small mesh, drawn as far as they can be made out (the long claws and fangs are
+     the silhouette's worst part: they must not pop off), and into shadows close by */
+  if (d < (main ? 45 : 12)) { part(MS.monK); if (head) part(MS.monKH) }
   if (main && head && MDROOL && d < 12) part(MDROOL);
   if (main && MS.monS) {
-    /* the coat's shells: a coarse mesh of the furred surface only, fewer layers the further off it is */
-    const hi = Q === QUAL.high, md = Q === QUAL.med;
-    const n = d < 5 ? (hi ? 12 : md ? 9 : 6) : d < 12 ? (hi ? 8 : md ? 7 : 5) : d < 30 ? (hi ? 5 : 4) : d < 50 ? 2 : 0;
+    /* the coat's shells: a coarse mesh of the furred surface only; the number of layers falls off smoothly with
+       distance (one at a time, never a step from 12 to 8) */
+    const top = Q === QUAL.high ? 12 : Q === QUAL.med ? 9 : 6, n = d > 50 ? 0 : clamp(round(top * min(1, 6 / max(d, 1)) ** .55), 2, top);
     for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.monS); if (head) part(MS.monSH) }
     setU(P, {uSh: 0});
   }
