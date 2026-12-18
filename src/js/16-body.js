@@ -249,6 +249,7 @@ function buildBody(A) {
   blend('dtop', 0); blend('dleg', 1); blend('dboot', 2);
   let N = vertexNormals(P, BODY.tri, nv);
   for (let i = 0; i < nv; i++) { const t = infl[i]; if (t) { P[i * 3] += N[i * 3] * t; P[i * 3 + 1] += N[i * 3 + 1] * t; P[i * 3 + 2] += N[i * 3 + 2] * t } }
+  const skirt = drapeTorso(P, cover, J, top, jk);
   looseCloth(P, cover, J, tr, top, jk);
   N = vertexNormals(P, BODY.tri, nv);
   /* 4. upload */
@@ -257,7 +258,8 @@ function buildBody(A) {
     f[i * FW] = P[i * 3]; f[i * FW + 1] = P[i * 3 + 1]; f[i * FW + 2] = P[i * 3 + 2];
     const o = i * BODY_DY;
     i8[o + 12] = N[i * 3] * 127; i8[o + 13] = N[i * 3 + 1] * 127; i8[o + 14] = N[i * 3 + 2] * 127; i8[o + 15] = nrm0[i * 4 + 3];
-    for (let k = 0; k < 8; k++) i8[o + 16 + k] = G[i * 8 + k];
+    for (let k = 0; k < 7; k++) i8[o + 16 + k] = G[i * 8 + k];
+    i8[o + 23] = skirt[i];   // (cG2.w: how much this vertex follows the hips instead of the thigh)
   }
   const dyn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dyn); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
   const va = bodyVAO(dyn);
@@ -268,7 +270,7 @@ function buildBody(A) {
   /* the name tag sits on the left of the chest, on whatever is worn there */
   const tag = tagFrame(P, N, J);
   const disp = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) disp[i] = shapeOnly[i] - pos0[i];
-  return {va, dyn, J, W, eyes, land, tag, P, N, disp, A: {...A},
+  return {va, dyn, J, W, eyes, land, tag, P, N, disp, skirt, A: {...A},
     free() { gl.deleteBuffer(dyn); gl.deleteVertexArray(va); this.hp = null }};
 }
 
@@ -301,6 +303,74 @@ function looseCloth(P, cover, J, tr, top, jk) {
     const k = lerp(r, want, w * .85) / r;
     P[i * 3] = c[0] + d[0] * k; P[i * 3 + 1] = c[1] + d[1] * k; P[i * 3 + 2] = c[2] + d[2] * k;
   }
+}
+
+/* Cloth spans the hollows of the body instead of being painted into them. Between the crotch and the
+   chest the clothed torso is cut into 1 cm slices: each slice is pushed out to its own convex hull (so
+   trousers and a jacket bridge the cleft of the buttocks, the spine and the cleavage in one smooth
+   curve), then, at the back and sides, a top or jacket falls from the shoulder blades over the seat
+   along the profile's upper envelope instead of following the small of the back. Returns, per vertex,
+   how much a jacket's or shirt's skirt below the waist follows the hips rather than the thighs (0..127),
+   so a long hem swings with the pelvis, not with each buttock. */
+function drapeTorso(P, cover, J, top, jk) {
+  const {nv, st, armW, handW, headW} = BODY, skirt = new Int8Array(nv);
+  const y0 = J.hiL[1] - .1, y1 = J.che[1] + .12, DY = .01, NY = ceil((y1 - y0) / DY) + 1, NA = 72, waistY = J.pel[1] + .03;
+  const slice = y => clamp((y - y0) / DY, 0, NY - 1.001);
+  const idx = [];
+  for (let i = 0; i < nv; i++) {
+    if (st[i * BODY_ST + 8] != 0 || armW[i] > .3 || handW[i] > .05 || headW[i] > .3) continue;
+    const y = P[i * 3 + 1]; if (y >= y0 - DY && y <= y1 + DY) idx.push(i);
+  }
+  /* the centre of each slice (front to back), smoothed so the radii of neighbouring slices agree */
+  const lo = new Float32Array(NY).fill(9), hi = new Float32Array(NY).fill(-9), cz = new Float32Array(NY);
+  for (const i of idx) { const b = round(slice(P[i * 3 + 1])), z = P[i * 3 + 2]; lo[b] = min(lo[b], z); hi[b] = max(hi[b], z) }
+  for (let b = 0; b < NY; b++) cz[b] = hi[b] > lo[b] ? (lo[b] + hi[b]) / 2 : b ? cz[b - 1] : J.pel[2];
+  for (let k = 0; k < 3; k++) for (let b = 1; b < NY - 1; b++) cz[b] = (cz[b - 1] + 2 * cz[b] + cz[b + 1]) / 4;
+  const czAt = y => { const f = slice(y), b = floor(f); return lerp(cz[b], cz[min(NY - 1, b + 1)], f - b) };
+  /* the farthest point of each slice in each sector (azimuth 0 = forward) */
+  const R = new Float32Array(NY * NA), PX = new Float32Array(NY * NA), PZ = new Float32Array(NY * NA);
+  const sec = (x, z) => ((atan2(x, z) + PI) / (2 * PI) * NA) % NA;
+  for (const i of idx) {
+    const y = P[i * 3 + 1], b = round(slice(y)), x = P[i * 3], z = P[i * 3 + 2] - cz[b], r = hypot(x, z), k = b * NA + (floor(sec(x, z)) % NA);
+    if (r > R[k]) { R[k] = r; PX[k] = x; PZ[k] = z }
+  }
+  /* horizontal: each slice's convex hull, as a radius per sector */
+  const H = new Float32Array(NY * NA);
+  for (let b = 0; b < NY; b++) {
+    const pts = []; for (let s = 0; s < NA; s++) if (R[b * NA + s] > 0) pts.push([PX[b * NA + s], PZ[b * NA + s]]);
+    if (pts.length < 6) continue;
+    const Hl = convexHull2(pts);
+    for (let s = 0; s < NA; s++) { const a = (s + .5) / NA * 2 * PI - PI; H[b * NA + s] = rayHull2(Hl, sin(a), cos(a)) }
+  }
+  /* vertical: per sector, the upper envelope of the hull radii up the back (cloth hangs, it is not glued) */
+  const V = new Float32Array(H);
+  for (let s = 0; s < NA; s++) {
+    const pts = []; for (let b = 0; b < NY; b++) if (H[b * NA + s] > 0) pts.push([b, H[b * NA + s]]);
+    if (pts.length < 3) continue;
+    const up = []; const cr = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]);
+    for (const p of pts) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) >= 0) up.pop(); up.push(p) }
+    for (let k = 0; k + 1 < up.length; k++) for (let b = up[k][0]; b <= up[k + 1][0]; b++) V[b * NA + s] = max(V[b * NA + s], lerp(up[k][1], up[k + 1][1], (b - up[k][0]) / (up[k + 1][0] - up[k][0])));
+  }
+  const samp = (G, f, s) => {
+    const b = floor(f), fb = f - b, b1 = min(NY - 1, b + 1), s0 = floor(s) % NA, s1 = (s0 + 1) % NA, fs = s - floor(s);
+    const g = (bb, ss) => G[bb * NA + ss];
+    return lerp(lerp(g(b, s0), g(b, s1), fs), lerp(g(b1, s0), g(b1, s1), fs), fb);
+  };
+  const loose = jk ? 1 : top.hang >= .006 ? .85 : .6;
+  for (const i of idx) {
+    const y = P[i * 3 + 1], c = czAt(y), x = P[i * 3], z = P[i * 3 + 2] - c, r = hypot(x, z);
+    if (r < .01) continue;
+    const f = slice(y), s = (sec(x, z) - .5 + NA) % NA, back = sstep(.35 * PI, .62 * PI, abs(atan2(x, z)));
+    const cT = cover[i * 4], cAll = max(cT, cover[i * 4 + 1]);
+    /* near the crotch the legs part: the front fades out sooner than the seat */
+    const fade = lerp(sstep(y0, y0 + .06, y), sstep(y0, y0 + .015, y), back);
+    let nr = r; const th = samp(H, f, s), tv = samp(V, f, s);
+    if (th > nr) nr += (th - nr) * cAll * fade;
+    if (tv > nr) nr += (tv - nr) * cT * loose * back * fade;
+    if (nr > r) { const k = nr / r; P[i * 3] = x * k; P[i * 3 + 2] = c + z * k }
+    if (y < waistY) skirt[i] = round(127 * cT * sstep(waistY, waistY - .07, y) * lerp(.6, 1, back));
+  }
+  return skirt;
 }
 
 function vertexNormals(P, tri, nv) {

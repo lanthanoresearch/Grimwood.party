@@ -33,8 +33,10 @@ await g.E(`window.__wearCheck=(item)=>{
   const e=window.__P,r=e.rig,A=e.ap,B=bodyOf(A,1);const k=dqOf(r.B),Q=_dq;
   /* the limp body's worn things follow the torso (as the shader's uRag) */
   const rag=!!r.rag,rm=(b,kit)=>!(rag&&kit)?b:(b>=5&&b<=10||b>=18)?2:(b>=11&&b<=16)?0:b;
-  const skinPt=(p,w,b0,out,n,on,kit)=>{const b=b0.map(x=>rm(x,kit));let q0=b[0]*8,qr=[0,0,0,0],qd=[0,0,0,0];
-    for(let j=0;j<4;j++){let ww=w[j];if(!ww)continue;const o=b[j]*8;if(Q[o]*Q[q0]+Q[o+1]*Q[q0+1]+Q[o+2]*Q[q0+2]+Q[o+3]*Q[q0+3]<0)ww=-ww;for(let c=0;c<4;c++){qr[c]+=Q[o+c]*ww;qd[c]+=Q[o+4+c]*ww}}
+  const skinPt=(p,w,b0,out,n,on,kit,sk)=>{const b=b0.map(x=>rm(x,kit));let q0=b[0]*8,qr=[0,0,0,0],qd=[0,0,0,0];
+    /* a shirt's skirt follows the hips (as the shader, cG2.w) */
+    const add=(o,ww)=>{if(Q[o]*Q[q0]+Q[o+1]*Q[q0+1]+Q[o+2]*Q[q0+2]+Q[o+3]*Q[q0+3]<0)ww=-ww;for(let c=0;c<4;c++){qr[c]+=Q[o+c]*ww;qd[c]+=Q[o+4+c]*ww}};
+    for(let j=0;j<4;j++){let ww=w[j];if(!ww)continue;if(sk&&(b[j]==11||b[j]==14)){add(0,ww*sk);ww*=1-sk}const o=b[j]*8;if(Q[o]*Q[q0]+Q[o+1]*Q[q0+1]+Q[o+2]*Q[q0+2]+Q[o+3]*Q[q0+3]<0)ww=-ww;for(let c=0;c<4;c++){qr[c]+=Q[o+c]*ww;qd[c]+=Q[o+4+c]*ww}}
     const l=Math.hypot(...qr);for(let c=0;c<4;c++){qr[c]/=l;qd[c]/=l}
     const rot=v=>{const x=qr[0],y=qr[1],z=qr[2],W=qr[3];const c1=[y*v[2]-z*v[1]+W*v[0],z*v[0]-x*v[2]+W*v[1],x*v[1]-y*v[0]+W*v[2]];return[v[0]+2*(y*c1[2]-z*c1[1]),v[1]+2*(z*c1[0]-x*c1[2]),v[2]+2*(x*c1[1]-y*c1[0])]};
     const R=rot(p),t=[2*(qr[3]*qd[0]-qd[3]*qr[0]+qr[1]*qd[2]-qr[2]*qd[1]),2*(qr[3]*qd[1]-qd[3]*qr[1]+qr[2]*qd[0]-qr[0]*qd[2]),2*(qr[3]*qd[2]-qd[3]*qr[2]+qr[0]*qd[1]-qr[1]*qd[0])];
@@ -44,7 +46,7 @@ await g.E(`window.__wearCheck=(item)=>{
   const o3=[0,0,0],n3=[0,0,0];
   for(let i=0;i<nv;i++){if(st[i*BODY_ST+8]!=0)continue;const w=[st[i*BODY_ST]/255,st[i*BODY_ST+1]/255,st[i*BODY_ST+2]/255,st[i*BODY_ST+3]/255],b=[st[i*BODY_ST+4],st[i*BODY_ST+5],st[i*BODY_ST+6],st[i*BODY_ST+7]];
     const bk=(r.blink||0)*BODY.H.blinkUnit,K=[(st[i*BODY_ST+28]<<24>>24)*bk,(st[i*BODY_ST+29]<<24>>24)*bk,(st[i*BODY_ST+30]<<24>>24)*bk];
-    skinPt([B.P[i*3]+K[0],B.P[i*3+1]+K[1],B.P[i*3+2]+K[2]],w,b,o3,[B.N[i*3],B.N[i*3+1],B.N[i*3+2]],n3);SP.set(o3,i*3);SN.set(n3,i*3);
+    skinPt([B.P[i*3]+K[0],B.P[i*3+1]+K[1],B.P[i*3+2]+K[2]],w,b,o3,[B.N[i*3],B.N[i*3+1],B.N[i*3+2]],n3,0,B.skirt?B.skirt[i]/127:0);SP.set(o3,i*3);SN.set(n3,i*3);
     const kk=key(Math.floor(o3[0]/C),Math.floor(o3[1]/C),Math.floor(o3[2]/C));let a=grid.get(kk);if(!a)grid.set(kk,a=[]);a.push(i)}
   const W=wearOf(B,A,item,1);if(!W||!W.cpu)return{err:'no item'};
   const P=W.cpu.P,S=W.cpu.S,n=P.length/3;let bad=0,worst=0,wi=-1;

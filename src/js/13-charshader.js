@@ -36,10 +36,14 @@ void main(){
   if(rg){if(b>=5u&&b<=10u||b>=18u)b=2u;else if(b>=11u&&b<=16u)b=0u;}
   if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
   if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
+  /* a shirt's or jacket's skirt below the waist swings with the hips, not with each thigh (cG2.w, 16-body.js drapeTorso) */
+  if(uKind==0&&cG2.w>0.&&(b==11u||b==14u)){float wk=w*cG2.w/127.;vec4 r0=uQ[0];w-=wk;if(dot(r0,q0)<0.)wk=-wk;qr+=r0*wk;qd+=uQ[1]*wk;}
   vec4 r=uQ[int(b)*2],d=uQ[int(b)*2+1];if(dot(r,q0)<0.)w=-w;qr+=r*w;qd+=d*w;}
  float ql=length(qr);qr/=ql;qd/=ql;
  vec3 P=uK*(qrot(qr,p)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
  vN=qrot(qr,n);
+ /* a limp body's poncho falls onto it: cU.x is how far the cloth stood off the body (16w-wear.js buildPoncho) */
+ if(uKind==1&&uRag>.5&&abs(cU.z)>2.5){P-=normalize(vN)*sign(cU.z)*cU.x*.85*uK;P.y-=cU.x*.3*uK;}
  if(uKind==3||cU.w>0.){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
   /* worn cloth never swings into the body: cU.z gives the side (+1 the outer face) */
   if(uKind==1&&abs(cU.z)>.5){vec3 no=vN*(cU.z<0.?-1.:1.);sw-=no*min(0.,dot(sw,no));}P+=sw;
@@ -299,9 +303,9 @@ void main(){
     if(lay==1){/* denim: indigo warp over a white weft, worn lighter on the thighs and knees */vec3 wf=vec3(.36,.35,.32);A=mix(wf*.8,A*1.15,fib);float fade=smoothstep(.5,.8,fb(p*vec3(9.,3.,9.)))*(surf==2?smoothstep(.25,.0,abs(p.y-.55))*.5+.25:.2);A=mix(A,A*1.6+.02,fade*.5);}
     else A*=.62+.5*fib;
     if(kind==1)A*=.9+.15*fb(p*90.);
-    if(lay==6){/* leather: darker in the creases, worn lighter on the edges */A*=mix(.6,1.,h);R=.48-.12*h;sp=.12;}
-    else if(lay==10){R=.36;sp=.12;}else{R=.86;sp=.035;tr=.12;}
-    if(kind==13){R=.38;sp=.16;}
+    if(lay==6){/* leather: darker in the creases, worn lighter on the edges; a waxed sheen, never a mirror */A*=mix(.6,1.,h);R=.6-.1*h;sp=.06;}
+    else if(lay==10){/* coated nylon: a soft, broad sheen broken up by crinkles */R=.55+.1*fib;sp=.055;}else{R=.86;sp=.035;tr=.12;}
+    if(kind==13){R=.56+.12*fb(p*70.);sp=.065;A*=.85+.3*fb(p*23.);}
     /* seams, hems and topstitching */
     float sm=0.,ts=0.;vec3 tsc=kind==21||kind==11?vec3(.42,.3,.1):A*1.5+.02;
     sm=max(sm,smoothstep(.0025,.0008,abs(hm-.006)));ts=max(ts,smoothstep(.0012,.0004,abs(hm-.011)));
@@ -374,7 +378,16 @@ void main(){
    A=mix(A,A*vec3(.55,.48,.38),smoothstep(.45,.75,fb(p*18.+3.))*.6);A*=mix(.55,1.,ao);
    if(zone)A*=mix(.35,1.,smoothstep(.3,.42,hr));
    R=.34+.2*sc;sp=.1;tr=.05;}
-  else if(M==14){if(uSty2.z>8.5){/* burlap */vec2 fs=fab(0.,.11,p,nr,dn,1.8);A*=.55+.6*fs.y;A=mix(A,A*.4,smoothstep(.55,.72,fb(p*13.)));R=.95;}else{A*=.7+.5*f;R=.48;sp=.08;}}
+  else if(M==14){if(uSty2.z>8.5){/* burlap: a coarse plain weave of jute, about 3 mm a thread, dark gaps between the threads,
+     uneven slubs, stained and darker in the folds; the weave fades to its average before it can shimmer */
+    vec3 wn=abs(nr);vec2 bq=(wn.x>wn.y&&wn.x>wn.z?p.zy:wn.y>wn.z?p.xz:p.xy)/.0031;bq+=vec2(fb(p*35.),fb(p*35.+7.))*.9;
+    vec2 cc=floor(bq),fq=fract(bq)-.5;float ov=mod(cc.x+cc.y,2.);
+    float ta=smoothstep(.5,.18,abs(fq.y))*(.65+.35*ov),tb=smoothstep(.5,.18,abs(fq.x))*(1.-.35*ov),th=max(ta,tb);
+    float slub=.8+.4*v3(vec3(cc*.23,3.));float fw=length(fwidth(bq)),k=smoothstep(.9,.35,fw);
+    float wv=mix(.62,(.3+.8*th)*slub,k);A*=wv*(.9+.2*fb(p*90.));ao*=mix(1.,.65+.35*th,k);
+    dn+=vec3(fq.x*tb-fq.x*ta,fq.y*ta,0.)*.9*k;
+    A=mix(A,A*vec3(.45,.42,.38),smoothstep(.55,.75,fb(p*11.+4.))*.55);A=mix(A,A*1.25,smoothstep(.6,.8,fb(p*7.))*.3);
+    R=.97;sp=.015;tr=.08;}else{A*=.7+.5*f;R=.48;sp=.08;}}
   else if(M==15){A*=.7+.5*f;R=.35;sp=.16;A=mix(A,vec3(.09,.06,.035),smoothstep(.55,.7,fb(p*24.))*.6);}
   else if(M==12){A=vec3(.012,.013,.015);R=.06;sp=.9;vec3 V=normalize(uCam-vP);float fr=.04+.96*pow(1.-max(dot(Ng,V),0.),5.);em+=mix(uAmD,uAmU*2.,.6)*fr*.6;}
   else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}
@@ -385,8 +398,12 @@ void main(){
   else if(M==17){/* thermal poncho: olive ripstop nylon, a soft sheen, creased where it was folded */A=vec3(.042,.05,.03);vec2 fs=fab(9.,.03,p,nr,dn,1.2);A*=.75+.4*fs.y;
    float cr=abs(fract(p.y*3.1+.3)-.5);dn+=vec3(0.,smoothstep(.04,.0,cr)*.8,0.);A*=1.-.12*smoothstep(.03,.0,cr);R=.5;sp=.08;
    A=mix(A,vec3(.05,.038,.026),smoothstep(.62,.12,p.y)*.4*smoothstep(.4,.6,fb(p*7.)));}
-  else if(M==18){/* the space-blanket lining: crinkled silver foil, in the poncho's shade */vec3 V=normalize(uCam-vP);A=vec3(.13,.13,.14);float cr=fb(p*90.);dn+=nz3(p*120.)*1.2;R=.22;sp=.45;em+=mix(uAmD,uAmU,.5)*.05*cr;}
-  else if(M==16){/* hood and hoodie cloth: the top's colour */A=uPal[1];vec2 fs=fab(4.,.026,p,nr,dn,1.2);A*=.62+.5*fs.y;R=.88;tr=.1;}}
+  else if(M==18){/* the space-blanket lining: crinkled, dulled foil laminated to fleece, in the poncho's shade */A=vec3(.075,.075,.072)*(.8+.4*fb(p*60.));dn+=nz3(p*120.)*.6;R=.45;sp=.12;}
+  else if(M==16){/* hood and hoodie cloth: the top's colour, heathered cotton fleece; the hood's centre seam with
+    a row of topstitching either side (cloth coordinates: azimuth, elevation round the head) */
+   A=uPal[1];vec2 fs=fab(4.,.026,p,nr,dn,1.2);A*=(.62+.5*fs.y)*(.88+.24*fb(p*vec3(160.,60.,160.)))*(.9+.2*fb(p*12.));R=.9;tr=.1;sp=.03;
+   if(abs(vU.z)>.5){float d=abs(sin(vU.x))*.11*cos(vU.y);float on=step(.15,vU.y)+step(abs(vU.x),2.)*0.+step(2.,abs(vU.x));on=min(on,1.)*step(-.35,vU.y);
+    float sm=smoothstep(.0018,.0006,d)*on,ts=smoothstep(.0007,.0002,abs(d-.0045))*step(.45,fract(vU.y*90.))*on;A*=1.-.45*sm;A=mix(A,A*1.5+.01,ts*.6);dn+=vec3(0.,0.,0.);ao*=1.-.3*sm;}}}
  else{/* the monster */
   float f=fb(p*9.),f2=fb(p*34.);
   if(uSh>0.){/* fur shells: fine strands in clumps; matted where the clumps meet */

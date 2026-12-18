@@ -204,7 +204,8 @@ function headStrap(m, H, R, a0, a1, eOf, w, th, mat, skin, nseg = 40) {
    they leave the face, height there, height at the back, width]. The hair under them is pressed flat. */
 const strapsOf = (B, fc) => {
   const eyeY = B.land[2], noseY = B.land[1];
-  return fc == 2 ? [[.62, eyeY + .042, eyeY + .055, .017], [.62, noseY - .012, eyeY - .008, .017]] : fc == 7 ? [[.85, eyeY + .004, eyeY + .02, .026]] : [];
+  return fc == 2 ? [[.62, eyeY + .042, eyeY + .055, .017], [.62, noseY - .012, eyeY - .008, .017]] : fc == 7 ? [[.85, eyeY + .004, eyeY + .02, .026]]
+    : fc == 3 ? [[GM_AS - .06, eyeY + .03, eyeY + .045, .016], [GM_AS - .1, noseY - .03, eyeY - .025, .016]] : [];
 };
 const STRAP_PAD = .004;
 const HAIR_PAD = [.0012, .006, .011, .02, .009, .022, .009, .028, .017, .012];
@@ -220,12 +221,15 @@ function buildBalaclava(B) {
   const H = headSph(B, 1), J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1];
   const eyeY = B.land[2], noseY = B.land[1], chin = HUMLAND.chinY + dh, yN = B.land[0];
   const eChin = H.eAt(H.raw, 0, chin - .01);
-  const S = H.field('knit', (G, o) => o.hullCols(o.hullRows(o.spread(G, 2, 2)), -1.25, 1.25, eChin, 1.3));
+  /* (stretched knit spans the nape: from the back of the skull it runs down at a slant onto the neck
+     instead of tucking into the crease under it) */
+  const eOcc = H.eAt(H.raw, PI, eyeY - .02);
+  const S = H.field('knit', (G, o) => o.hullRows(o.hang(o.hullCols(o.hullRows(o.spread(G, 2, 2)), -1.25, 1.25, eChin, 1.3), eOcc, a => smooth(-.1, -.7, cos(a)), -.025)));
   const R = (a, e) => S(a, e) + .0035;
   const eA = s => H.aOf(B.eyes[s]), aw = abs(eA('L')) + .2;
   /* the eye slot: a rounded rectangle across both eyes (superellipse), heights in metres */
   const slot = (a, e) => { const y = H.C[1] + sin(e) * R(a, e), u = a / aw, v = (y - eyeY - .002) / .0165; return (pow(pow(abs(u), 4) + pow(abs(v), 4), .25) - 1) * .02 };
-  const yLow = a => yN + .01 + .03 * smooth(.6, -.4, cos(a));
+  const yLow = a => yN + .022 + .03 * smooth(.6, -.4, cos(a));   // (the neck tube ends at the base of the neck, tucked in the collar)
   const shape = (a, e) => max(-slot(a, e), (yLow(a) - (H.C[1] + sin(e) * R(a, e))) * 3);
   const headish = i => BODY.headW[i] > .2 && BODY.armW[i] < .15;
   /* (the cloth under the chin hangs from it: it follows the jaw when the mouth opens) */
@@ -249,24 +253,41 @@ function buildSack(B) {
   const H = headSph(B, 1), J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], rnd = rng32(hashStr('sack' + B.key));
   const eyeY = B.land[2], chin = HUMLAND.chinY + dh, yN = B.land[0], top = headProxy(B).top;
   const eChin = H.eAt(H.raw, 0, chin);
-  const S = H.field('sack', (G, o) => o.hang(o.hullCols(o.hullRows(o.spread(G, 3, 3, .001)), -1.4, 1.4, eChin - .3, 1.4), eChin + .05, a => .85 * smooth(-.2, .5, cos(a)) + .5));
+  const S = H.field('sack', (G, o) => o.hullCols(o.hullRows(o.spread(G, 3, 3, .001)), -1.4, 1.4, eChin - .3, 1.4));
   const yRope = yN + .05, ropeR = (a) => H.raw(a, H.eAt(H.raw, a, yRope)) + .011;
-  /* the loose bag: creases that run down from the crown, bunching at the rope */
-  const crease = (a, e) => .0028 * sin(a * 5 + 1.3 + sin(e * 2) * .8) + .0012 * sin(a * 11 + e * 2.5);
-  const yTop = top + .018;
-  const Rb = (a, e) => {
-    let r = S(a, e) + .011 + crease(a, e) * (.3 + .7 * smooth(1.2, -.2, e));
-    const y = H.C[1] + sin(e) * r;
-    /* the top is the bag's seam: flattened into a ridge across, the corners droop at the sides */
-    if (e > .3) { const side = abs(sin(a)), ridge = yTop + .006 * side * side - .004 * cos(a) ** 2; if (y > ridge) r = (ridge - H.C[1]) / sin(e) }
-    /* gathered in toward the rope, then bunched out under it */
+  /* The bag is a pillow-case of stiff burlap, wider than the head: its cross-section is a rounded box;
+     above the middle of the head the front and back panels close in to the seam across the crown, which
+     stays the full width of the bag (a corner at each side). It hangs straight down past the back of the
+     head and is only gathered in right at the rope. (Radii from the head's centre, on the head grid.) */
+  let xm = 0, zb = 9;
+  for (let i = 0; i < BODY.nv; i++) { if (BODY.headW[i] < .7) continue; const y = B.P[i * 3 + 1]; if (y > chin && y < top - .02) { xm = max(xm, abs(B.P[i * 3])); zb = min(zb, B.P[i * 3 + 2]) } }
+  const C = H.C, W0 = xm + .02, D0 = C[2] - zb + .02, yTop = top + .022, y1 = C[1] - .005;
+  const inBag = (x, y, z) => {
+    /* (the head pushes the middle of the seam up: the corners droop) */
+    let wx = W0, dz = D0; const yT = yTop - .03 * min(1, abs(x) / W0) ** 2;
+    if (y > y1) { const t = min(1, (y - y1) / (yT - y1)); dz *= sqrt(max(0, 1 - t ** 3)); wx *= pow(max(0, 1 - t ** 10), .1) }
+    if (dz < 1e-4 || wx < 1e-4) return false;
+    return (abs(x) / wx) ** 2.6 + (abs(z - C[2]) / dz) ** 2.6 < 1;
+  };
+  const bag = H.field('sackbag', G => {
+    for (let ei = 0; ei < HS_NE; ei++) for (let ai = 0; ai < HS_NA; ai++) {
+      const a = -PI + (ai + .5) * TAU / HS_NA, e = HS_E0 + (ei + .5) * (HS_E1 - HS_E0) / HS_NE, d = [sin(a) * cos(e), sin(e), cos(a) * cos(e)];
+      let r = .05; while (r < .3 && inBag(d[0] * r, C[1] + d[1] * r, C[2] + d[2] * r)) r += .004;
+      let lo = r - .004, hi = r; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (inBag(d[0] * m, C[1] + d[1] * m, C[2] + d[2] * m)) lo = m; else hi = m }
+      G[ei * HS_NA + ai] = (lo + hi) / 2;
+    }
+    return G;
+  });
+  /* stiff cloth: a few broad creases from the crown, more where it bunches at the rope */
+  const crease = (a, e) => .0024 * sin(a * 5 + 1.3 + sin(e * 2) * .8) + .001 * sin(a * 11 + e * 2.5);
+  const R = (a, e) => {
+    let r = max(bag(a, e), S(a, e) + .007) + crease(a, e) * (.4 + .6 * smooth(1.2, -.2, e));
     const yy = H.C[1] + sin(e) * r;
-    if (yy < chin + .015) { const t = smooth(chin + .015, yRope, yy); r = lerp(r, ropeR(a) + .004, t * t) }
-    if (yy < yRope) r = ropeR(a) + (yRope - yy) * (.35 + .25 * smooth(.3, -.6, cos(a))) + .003 * sin(a * 9);
+    /* gathered in by the rope over the last few centimetres, folds bunching into it, then flaring out under it */
+    if (yy < chin + .012) { const t = smooth(chin + .012, yRope, yy); r = lerp(r, ropeR(a) + .004 + .004 * sin(a * 13) * t, t * t) }
+    if (yy < yRope) r = ropeR(a) + (yRope - yy) * (.4 + .25 * smooth(.3, -.6, cos(a))) + .004 * sin(a * 9);
     return r;
   };
-  /* the corners: the seam's two ends stand out a little past the head */
-  const R = (a, e) => { const r = Rb(a, e), y = H.C[1] + sin(e) * r, c = smooth(.75, .98, abs(sin(a))) * smooth(yTop - .07, yTop - .005, y); return r + c * .022 };
   const holes = ['L', 'R'].map(s => ({a: H.aOf(B.eyes[s]), y: B.eyes[s][1] + .002, ph: rnd() * 6}));
   const hole = (a, e) => {
     let d = 9; const y = H.C[1] + sin(e) * R(a, e);
@@ -294,25 +315,31 @@ function buildSack(B) {
 }
 
 /* ---------- the gas mask ---------- */
-/* A moulded rubber face piece over the brow, cheeks and chin, standing just off the face; two round
-   glass eyepieces in thick rims; a single filter canister screwed onto the mouthpiece; a five-strap
-   head harness that goes back over the hair to a pad behind the head. Rigid on the head bone. */
+/* A moulded rubber face piece: a rounded outline from the forehead to under the chin, widest at the
+   eyes, that follows the face a few millimetres off it (spanning the eye sockets and the hollows under
+   the nose and lip) and swells into a nose cup round the mouth; two round eyepieces in raised rims; a
+   filter canister screwed on at the side of the cheek and a speaking diaphragm in front of the mouth; a
+   four-strap harness lying flat over the hair (pressed under it, strapsOf) to a pad behind the head.
+   Rigid on the head bone. */
+const GM_AS = .98;
 function buildGasMask(B, A) {
   const H = headSph(B), J = B.J, m = wearMesh(), dh = J.hea[1] - BODY.J0.hea[1], head = skinOne(4);
   const eyeY = B.land[2], noseY = B.land[1], chin = HUMLAND.chinY + dh, mouthY = HUMLAND.mouthY + dh;
-  const eChin = H.eAt(H.raw, 0, chin);
-  const S = H.field('face', (G, o) => o.hullCols(o.hullRows(o.spread(G, 3, 3)), -1.3, 1.3, eChin - .35, 1.2));
-  /* the face piece bulges round the mouthpiece and the eyepieces sit on flat-ish facets */
-  const mA = 0, mE = H.eAt(S, 0, mouthY - .004);
-  const R = (a, e) => S(a, e) + .008 + .01 * exp(-((a * 1.6) ** 2 + ((e - mE) * 3.2) ** 2));
+  const eChin = H.eAt(H.raw, 0, chin), eNose = H.eAt(H.raw, 0, noseY);
+  const S = H.field('gmface', (G, o) => o.hullCols(o.hullRows(o.spread(G, 3, 3)), -.7, .7, eChin - .15, eNose + .05));
+  /* the nose cup: a broad swelling round the nose and mouth */
+  const R = (a, e) => { const r = S(a, e), y = H.C[1] + sin(e) * r, u = a * .1; return r + .007 + .017 * exp(-((u / .045) ** 2 + ((y - mouthY - .006) / .032) ** 2)) };
   const eA = s => H.aOf(B.eyes[s]), lens = ['L', 'R'].map(s => ({a: eA(s), e: H.eAt(R, eA(s), eyeY + .003)}));
-  const lr = .0215;
+  const lr = .0205;
   const eyeHole = (a, e) => { let d = 9; for (const l of lens) { const rr = R(a, e); d = min(d, hypot((a - l.a) * rr * cos(e), (e - l.e) * rr) - lr) } return d };
-  /* the outline: over the brow, in front of the ears, curling under the chin */
-  const yTop = eyeY + .042, aS = 1.1;
-  const outline = (a, e) => { const y = H.C[1] + sin(e) * R(a, e); return max((abs(a) - aS + .25 * smooth(eyeY - .02, yTop, y) ** 2) * .09, y - yTop + .02 * (a / aS) ** 2, (H.eAt(R, a, chin - .025 + .03 * (a / aS) ** 2) - e) * .09) };
-  shellMesh(m, H, {R, shape: (a, e) => max(outline(a, e), -eyeHole(a, e)), e0: eChin - .45, e1: 1.1, GA: 128, GE: 72, th: .004, mat: 24, skin: () => head,
-    hem: (a, e) => smooth(.008, 0, -outline(a, e)) * .8, hemOut: .002, ao: () => .9});
+  /* the outline: a superellipse, widest across the eyes and narrowing to the chin (metres) */
+  const yTop = eyeY + .046, yBot = chin - .02, yMid = (yTop + yBot) / 2, hV = (yTop - yBot) / 2;
+  const outline = (a, e) => {
+    const y = H.C[1] + sin(e) * R(a, e), v = (y - yMid) / hV, wU = lerp(.098, .058, smooth(.25, -1, v)), u = a * .1 / wU;
+    return (pow(pow(abs(u), 2.6) + pow(abs(v), 2.6), 1 / 2.6) - 1) * .05;
+  };
+  shellMesh(m, H, {R, shape: (a, e) => max(outline(a, e), -eyeHole(a, e)), e0: eChin - .5, e1: 1.1, GA: 128, GE: 72, th: .004, mat: 24, skin: () => head,
+    hem: (a, e) => smooth(.006, 0, -outline(a, e)) * .9 + smooth(.005, 0, eyeHole(a, e)) * .6, hemOut: .0025, ao: () => .9});
   /* eyepieces: a thick rim ring and the glass set into it */
   for (const l of lens) {
     const c = H.pt(l.a, l.e, R(l.a, l.e)), n = norm(sub(c, H.C)), u = norm(cross([0, 1, 0], n)), v = cross(n, u), ring = [];
@@ -321,28 +348,30 @@ function buildGasMask(B, A) {
     const g0 = m.v(madd(c, n, .0035), 12, head, 1), gi = []; for (let k = 0; k <= 32; k++) { const t = k / 32 * TAU; gi.push(m.v(madd(madd(madd(c, u, cos(t) * (lr + .002)), v, sin(t) * (lr + .002)), n, .002), 12, head, 1)) }
     for (let k = 0; k < 32; k++) m.I.push(g0, gi[k + 1], gi[k]);
   }
-  /* the filter: a ribbed canister on a short threaded neck, pointing forward and a little down */
-  const mp = H.pt(0, mE, R(0, mE)), ax = norm([0, -.42, 1]);
-  const cyl = (c0, len_, r0, r1, mat, nr = 24, cap) => {
-    const u = norm(cross([1, 0, 0], ax)), v = cross(ax, u), G = [], rings = 6;
-    for (let k = 0; k <= rings; k++) { const t = k / rings, rr = lerp(r0, r1, t) * (mat == 26 ? 1 + .05 * (k % 2) : 1); for (let j = 0; j < nr; j++) { const a = j / nr * TAU; G.push(m.v(madd(madd(madd(c0, ax, len_ * t), u, cos(a) * rr), v, sin(a) * rr), mat, head, .8, [t * len_, a / TAU * .1, 1, 0])) } }
+  /* a cylinder along ax from c0: ribbed when mat 26 (the canister), capped when asked */
+  const cyl = (c0, ax, len_, r0, r1, mat, nr = 24, cap) => {
+    const u = norm(cross(abs(ax[1]) > .9 ? [1, 0, 0] : [0, 1, 0], ax)), v = cross(ax, u), G = [], rings = mat == 26 ? 8 : 3;
+    for (let k = 0; k <= rings; k++) { const t = k / rings, rr = lerp(r0, r1, t) * (mat == 26 ? 1 + .045 * (k % 2) * (k > 1 && k < rings - 1 ? 1 : 0) : 1); for (let j = 0; j < nr; j++) { const a = j / nr * TAU; G.push(m.v(madd(madd(madd(c0, ax, len_ * t), u, cos(a) * rr), v, sin(a) * rr), mat, head, .8, [t * len_, a / TAU * .1, 1, 0])) } }
     for (let k = 0; k < rings; k++) for (let j = 0; j < nr; j++) { const j1 = (j + 1) % nr; m.quad(G[k * nr + j], G[k * nr + j1], G[(k + 1) * nr + j1], G[(k + 1) * nr + j]) }
     if (cap) { const cc = m.v(madd(c0, ax, len_ + .002), mat, head, .9, [len_, 0, 1, 0]); for (let j = 0; j < nr; j++) m.I.push(G[rings * nr + j], G[rings * nr + (j + 1) % nr], cc) }
   };
-  cyl(madd(mp, ax, -.006), .022, .019, .016, 24, 20);
-  cyl(madd(mp, ax, .014), .05, .042, .042, 26, 28, 1);
-  /* the harness: temple and cheek straps back over the hair to a pad behind the head, one over the crown */
-  const hs = hairStyleOf(A), eEye = H.eAt(H.raw, PI, eyeY), pad = HAIR_PAD[hs];
-  const Rh = H.field('smooth+', (G, o) => o.hullRows(o.spread(G, 3, 3)));
-  const RS = (a, e) => Rh(a, e) + .002 + pad * hairCover(H, a, e, eEye);
-  const pe = H.eAt(RS, PI, eyeY + .035);
-  for (const s of [-1, 1]) {
-    const a0 = s * (aS - .12), eT = H.eAt(R, a0, eyeY + .028), eC = H.eAt(R, a0, noseY - .028);
-    headStrap(m, H, RS, a0, s * PI * .985, t => lerp(eT, pe + .06, t) + .05 * sin(t * PI), .016, .0022, 14, head);
-    headStrap(m, H, RS, a0 - s * .04, s * PI * .985, t => lerp(eC, pe - .07, t), .016, .0022, 14, head);
-  }
-  /* the pad */
-  shellMesh(m, H, {R: (a, e) => RS(a, e) + .003, shape: (a, e) => hypot(((a + TAU) % TAU - PI) * RS(a, e) * cos(e), (e - pe) * RS(a, e)) - .028, e0: pe - .35, e1: pe + .35, GA: 120, GE: 30, th: .003, mat: 14, skin: () => head});
+  /* the filter on the left cheek, angled forward and down; the speaking diaphragm in front of the mouth */
+  const aF = .5, eF = H.eAt(R, aF, mouthY + .004), pF = H.pt(aF, eF, R(aF, eF)), axF = norm([sin(aF + .35), -.3, cos(aF + .35)]);
+  cyl(madd(pF, axF, -.006), axF, .016, .017, .015, 24, 18);
+  cyl(madd(pF, axF, .009), axF, .034, .033, .033, 26, 28, 1);
+  const eM = H.eAt(R, 0, mouthY - .002), pM = H.pt(0, eM, R(0, eM)), axM = norm([0, -.25, 1]);
+  cyl(madd(pM, axM, -.004), axM, .011, .019, .017, 25, 20, 1);
+  /* the harness: temple and cheek straps flat over the (pressed) hair to a pad behind the head */
+  /* (a strap spans the hollows behind the jaw and at the nape: below the skull it hangs straight down) */
+  /* (on the head and neck alone: a ray from the middle of the head that passes under the skull would
+     otherwise meet the top of the back and shoulders far out and low) */
+  const HT = headSph(B, 1), hs = hairStyleOf(A), eEye = H.eAt(H.raw, PI, eyeY), eH = HT.eAt(HT.raw, PI, eyeY - .01);
+  const Rh = HT.field('strap', (G, o) => o.hullRows(o.hang(o.hullRows(o.spread(G, 3, 3)), eH, a => smooth(.75, .35, cos(a)))));
+  const RS = (a, e) => Rh(a, e) + .002 + min(HAIR_PAD[hs], STRAP_PAD) * hairCover(H, a, e, eEye);
+  for (const [a0, yf, yb, w] of strapsOf(B, 3)) for (const s of [-1, 1])
+    headStrap(m, H, RS, s * a0, s * PI * .985, t => { const a = s * lerp(a0, PI, t); return H.eAt(RS, a, lerp(yf, yb, smooth(0, 1, t))) }, w, .0022, 14, head);
+  const pe = H.eAt(RS, PI, eyeY + .01);
+  shellMesh(m, H, {R: (a, e) => RS(a, e) + .0025, shape: (a, e) => hypot(((a + TAU) % TAU - PI) * RS(a, e) * cos(e) * .8, (e - pe) * RS(a, e)) - .034, e0: pe - .45, e1: pe + .45, GA: 120, GE: 34, th: .003, mat: 14, skin: () => head});
   return wearUpload(m);
 }
 
@@ -400,11 +429,13 @@ const HAT_RIM = {
   8: [.052, .03, .018],     // cap, backwards
 };
 /* how low hair is pressed flat under a hat (the trapper's ear flaps and back flap reach lower) */
+/* the trapper's curtain below the rim (m) at |azimuth| q: long rounded flaps over the ears, joined
+   round the back by a shorter flap across the nape (one smooth edge, no corners) */
+const trapDrop = q => (.05 + .045 * exp(-(((q - 1.62) / .5) ** 2))) * smooth(.92, 1.22, q);
 function hatHairY(B, ht, p) {
   const y = hatRimY(B, ht, p); if (ht != 5) return y;
   /* (the same curtain as the flaps in buildHat, a little lower) */
-  const q = abs(headSph(B).aOf(p)), ear = exp(-(((q - 1.6) / .42) ** 4));
-  return y - (max(.09 * ear, .05 * smooth(1.7, 2.3, q)) + .008) * smooth(.95, 1.15, q);
+  return y - (trapDrop(abs(headSph(B).aOf(p))) + .01) * smooth(.95, 1.15, abs(headSph(B).aOf(p)));
 }
 function hatRimY(B, ht, p) {
   const r = HAT_RIM[ht]; if (!r) return 9;
@@ -427,7 +458,8 @@ function buildHat(B, A, ht) {
     return (a, e) => {
       const h = hAt(a), ys = H.C[1] + tan(e) * h, side = h * (1 - taper * smooth(rim(a), yTop(0), ys)) / cos(e);
       let r = side;
-      if (e > .05) { const r0 = (yTop(0) - H.C[1]) / sin(e), x = r0 * cos(e) * sin(a); r = min(r, (yTop(x) - H.C[1]) / sin(e)) }
+      /* (a soft edge where the sides turn into the top: a smooth minimum over about 1.5 cm) */
+      if (e > .05) { const r0 = (yTop(0) - H.C[1]) / sin(e), x = r0 * cos(e) * sin(a), rt = (yTop(x) - H.C[1]) / sin(e), k = .018, hh = clamp(.5 + .5 * (rt - r) / k, 0, 1); r = lerp(rt, r, hh) - k * hh * (1 - hh) }
       return max(S(a, e) + base, r);
     };
   };
@@ -461,12 +493,15 @@ function buildHat(B, A, ht) {
   } else if (ht == 4) {
     /* a wide-brimmed felt hat: a tall pinched crown, a band, a brim curling up a little at the sides */
     /* (the crease runs front to back down the middle of the top) */
-    const R = boxed(x => top + .05 - .016 * exp(-((x / .028) ** 2)), .1, pad + .007);
+    /* (a fedora's crown: only a few centimetres above the head, tapering, with the crease down the top
+       and the two pinches either side of the front) */
+    const R0 = boxed(x => top + .03 - .009 * exp(-((x / .04) ** 2)), .32, pad + .007);
+    const R = (a, e) => { const r = R0(a, e), y = H.C[1] + sin(e) * r; return max(S(a, e) + pad + .006, r - .012 * exp(-(((abs(a) - .42) / .2) ** 2)) * smooth(rim(a) + .03, rim(a) + .07, y)) };
     shellMesh(m, H, {R, shape: (a, e) => below(R, a, e), e0: -.3, GE: 64, th: .003, mat: 5, skin: () => head, uv: (a, e) => [a, yOf(R, a, e) - rim(a)]});
     const brim = [], NA_ = 72, NT = 10;
     for (let k = 0; k <= NT; k++) for (let i = 0; i <= NA_; i++) {
       const a = -PI + i / NA_ * TAU, t = k / NT, e = H.eAt(R, a, rim(a)), p0 = H.pt(a, e, R(a, e) - .002);
-      const d = [sin(a), 0, cos(a)], w = .072 - .008 * cos(a) ** 2, up = .022 * t * t * sin(a) ** 2 - .006 * t * cos(a) ** 2;
+      const d = [sin(a), 0, cos(a)], w = .068 - .01 * sin(a) ** 2, up = .018 * t * t * sin(a) ** 2 - .016 * t * t * max(0, cos(a)) ** 2 - .006 * t * max(0, -cos(a)) ** 2;
       brim.push({p: add(madd(p0, d, w * t), [0, up, 0]), n: [0, 1, 0], ao: .9, uv: [a, -.01 - t, 0, 0]});
     }
     wearSlab(m, brim, NT + 1, NA_ + 1, .004, 5, () => head);
@@ -475,13 +510,14 @@ function buildHat(B, A, ht) {
     const R = (a, e) => S(a, e) + pad + .011 + .006 * smooth(.3, 1.2, e);
     shellMesh(m, H, {R, shape: (a, e) => below(R, a, e), e0: -.4, GE: 64, th: .006, mat: 5, skin: () => head, uv: (a, e) => [a, e]});
     /* ear flaps and the back flap: fur-trimmed, hanging from the rim */
-    const Rf = (a, e) => S(a, e) + pad + .008;
-    /* one curtain round the back: long rounded flaps over the ears, shorter across the nape */
-    const flap = (a, e) => { const y = yOf(Rf, a, e), q = abs(a), ear = exp(-(((q - 1.6) / .42) ** 4)), lo = rim(a) - max(.09 * ear, .05 * smooth(1.7, 2.3, q)) * smooth(.95, 1.15, q); return max(y - rim(a) - .004, lo - y) };
-    const fl = H.field('flap', (G, o) => o.hang(o.hullRows(o.spread(G, 3, 3)), .1, a => smooth(1, 1.5, abs(a))));
-    const R2 = (a, e) => max(Rf(a, e), fl(a, e) + pad + .008);
-    shellMesh(m, H, {R: R2, shape: (a, e) => max(flap(a, e), (B.land[0] + .06) - yOf(R2, a, e)), e0: -1.2, e1: .6, GE: 50, th: .009, mat: 5, backMat: 27, skin: (p) => wearSkin(B, p, i => BODY.headW[i] > .5, 4),
-      hem: (a, e) => smooth(.012, 0, -flap(a, e)), hemOut: .006, hemIn: .003});
+    const Rf = (a, e) => S(a, e) + pad + .012;
+    /* one curtain round the back: long rounded flaps over the ears, a shorter one across the nape; thick
+       (quilted shell outside, fur inside, the fur rolled over the edge) and standing off over the hair */
+    const flap = (a, e) => { const y = yOf(Rf, a, e), q = abs(a), lo = rim(a) - trapDrop(q); return max(y - rim(a) - .004, (lo - y) * 1.2, (.95 - q) * .06) };
+    const fl = H.field('flap', (G, o) => o.hang(o.hullRows(o.spread(G, 3, 3)), .1, a => smooth(.9, 1.4, abs(a)), .011));
+    const R2 = (a, e) => max(Rf(a, e), fl(a, e) + pad + .014);
+    shellMesh(m, H, {R: R2, shape: (a, e) => max(flap(a, e), (B.land[0] + .045) - yOf(R2, a, e)), e0: -1.2, e1: .6, GE: 56, th: .014, mat: 5, backMat: 27, skin: (p) => wearSkin(B, p, i => BODY.headW[i] > .5, 4),
+      uv: (a, e) => [a, e], hem: (a, e) => smooth(.016, 0, -flap(a, e)), hemOut: .008, hemIn: .004});
     /* the front flap, turned up: fur facing out */
     const Rt = (a, e) => R(a, e) + .008;
     shellMesh(m, H, {R: Rt, shape: (a, e) => max(abs(a) - .95, rim(a) - yOf(Rt, a, e), yOf(Rt, a, e) - rim(a) - .04 - .006 * cos(a * 3)), e0: -.3, e1: 1.2, GE: 40, th: .008, mat: 27, skin: () => head, hem: (a, e) => smooth(.01, 0, rim(a) + .04 - yOf(Rt, a, e)), hemOut: .004});
@@ -499,12 +535,13 @@ function buildHat(B, A, ht) {
     wearSlab(m, lip, NT + 1, NA_ + 1, .004, 15, () => head);
   } else if (ht == 7) {
     /* a cotton bucket hat: a soft crown with a flat top, a brim sloping down all round, rows of stitching */
-    const R = boxed(() => top + .022, .08, pad + .007);
+    /* (soft cotton: the crown sits low and rounded on the head, tapering a little to a flat top) */
+    const R = boxed(() => top + .014, .2, pad + .007);
     shellMesh(m, H, {R, shape: (a, e) => below(R, a, e), e0: -.3, GE: 60, th: .003, mat: 5, skin: () => head, uv: (a, e) => [a, yOf(R, a, e) - rim(a)]});
     const brim = [], NA_ = 72, NT = 8;
     for (let k = 0; k <= NT; k++) for (let i = 0; i <= NA_; i++) {
       const a = -PI + i / NA_ * TAU, t = k / NT, e = H.eAt(R, a, rim(a)), p0 = H.pt(a, e, R(a, e) - .002), d = [sin(a), 0, cos(a)];
-      brim.push({p: add(madd(p0, d, .055 * t), [0, -.03 * t - .003 * sin(a * 5) * t, 0]), n: norm([sin(a) * .5, 1, cos(a) * .5]), ao: .85, uv: [a, -.01 - t * .055, 0, 0]});
+      brim.push({p: add(madd(p0, d, .05 * t), [0, -.026 * t - .006 * t * t - .004 * sin(a * 4 + 1) * t * t, 0]), n: norm([sin(a) * .5, 1, cos(a) * .5]), ao: .85, uv: [a, -.01 - t * .05, 0, 0]});
     }
     wearSlab(m, brim, NT + 1, NA_ + 1, .003, 5, () => head);
   }
