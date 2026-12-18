@@ -5,6 +5,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 
 ## The owner's requirements
 
+> The bar, in the owner's words: "I want the highest quality, so get me the highest quality. Like, highest textures, highest game
+> physics, everything. And everything should be laid out nicely. It should be a beautiful piece of work." Every stream and every
+> reviewer judges its work against this, on the highest settings first, then makes sure phones still run cool on low settings.
+
 ### Models
 - Every person has a realistic body, face, hands (fingers), feet and head. Hair, clothes and kit render at high quality.
 - The monster is heavily upgraded and looks great up close and far away.
