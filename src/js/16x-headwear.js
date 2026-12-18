@@ -255,33 +255,34 @@ function buildSack(B) {
   const eChin = H.eAt(H.raw, 0, chin);
   const S = H.field('sack', (G, o) => o.hullCols(o.hullRows(o.spread(G, 3, 3, .001)), -1.4, 1.4, eChin - .3, 1.4));
   const yRope = yN + .05, ropeR = (a) => H.raw(a, H.eAt(H.raw, a, yRope)) + .011;
-  /* The bag is a pillow-case of stiff burlap, wider than the head: its cross-section is a rounded box;
-     above the middle of the head the front and back panels close in to the seam across the crown, which
-     stays the full width of the bag (a corner at each side). It hangs straight down past the back of the
-     head and is only gathered in right at the rope. (Radii from the head's centre, on the head grid.) */
+  /* The sack is a flat bag of burlap pulled over the head: seen from the front or back it is the bag's own
+     width (wider than the head) from the cheekbones up to the seam across the crown, whose two corners stick
+     out and droop; seen from the side it lies loose over the head's profile and closes in to the seam at the
+     top. Below the cheekbones it is gathered in toward the rope round the neck. (Radii from the head's centre.) */
   let xm = 0, zb = 9;
   for (let i = 0; i < BODY.nv; i++) { if (BODY.headW[i] < .7) continue; const y = B.P[i * 3 + 1]; if (y > chin && y < top - .02) { xm = max(xm, abs(B.P[i * 3])); zb = min(zb, B.P[i * 3 + 2]) } }
-  const C = H.C, W0 = xm + .02, D0 = C[2] - zb + .02, yTop = top + .022, y1 = C[1] - .005;
-  const inBag = (x, y, z) => {
-    /* (the head pushes the middle of the seam up: the corners droop) */
-    let wx = W0, dz = D0; const yT = yTop - .03 * min(1, abs(x) / W0) ** 2;
-    if (y > y1) { const t = min(1, (y - y1) / (yT - y1)); dz *= sqrt(max(0, 1 - t ** 3)); wx *= pow(max(0, 1 - t ** 10), .1) }
-    if (dz < 1e-4 || wx < 1e-4) return false;
-    return (abs(x) / wx) ** 2.6 + (abs(z - C[2]) / dz) ** 2.6 < 1;
+  const C = H.C, W0 = xm + .03, D0 = C[2] - zb + .02, yTop = top + .028;
+  const seamY = x => yTop - .008 * (abs(x) / W0) ** 2 - .03 * smooth(.6, 1, abs(x) / W0) ** 1.5;
+  const inBox = (x, y, z) => {
+    if (y < chin) return false;
+    const yS = seamY(x); if (y > yS) return false;
+    const wx = lerp(xm * .8, W0, smooth(chin, eyeY - .01, y)), dz = D0 * min(1, pow(max(0, yS - y) / .075, .6));
+    return (abs(x) / wx) ** 2.4 + (abs(z - C[2]) / dz) ** 2.4 < 1;
   };
+  const loose = H.field('sackloose', (G, o) => o.hang(o.hullCols(o.hullRows(o.spread(G, 3, 3, .001)), -1.4, 1.4, eChin - .3, 1.4), .25, () => 1));
   const bag = H.field('sackbag', G => {
     for (let ei = 0; ei < HS_NE; ei++) for (let ai = 0; ai < HS_NA; ai++) {
       const a = -PI + (ai + .5) * TAU / HS_NA, e = HS_E0 + (ei + .5) * (HS_E1 - HS_E0) / HS_NE, d = [sin(a) * cos(e), sin(e), cos(a) * cos(e)];
-      let r = .05; while (r < .3 && inBag(d[0] * r, C[1] + d[1] * r, C[2] + d[2] * r)) r += .004;
-      let lo = r - .004, hi = r; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (inBag(d[0] * m, C[1] + d[1] * m, C[2] + d[2] * m)) lo = m; else hi = m }
-      G[ei * HS_NA + ai] = (lo + hi) / 2;
+      const r0 = loose(a, e) + .014; let q = .03;
+      while (q < .3 && inBox(d[0] * q, C[1] + d[1] * q, C[2] + d[2] * q)) q += .003;
+      G[ei * HS_NA + ai] = max(r0, q - .0015);
     }
     return G;
   });
-  /* stiff cloth: a few broad creases from the crown, more where it bunches at the rope */
-  const crease = (a, e) => .0024 * sin(a * 5 + 1.3 + sin(e * 2) * .8) + .001 * sin(a * 11 + e * 2.5);
+  /* the cloth is soft: big folds down the sides and back, running out from the crown */
+  const crease = (a, e) => .0045 * sin(a * 6 + 1.3 + sin(e * 3) * 1.2) + .002 * sin(a * 13 + e * 4.5) + .0015 * sin(e * 17 + a * 3);
   const R = (a, e) => {
-    let r = max(bag(a, e), S(a, e) + .007) + crease(a, e) * (.4 + .6 * smooth(1.2, -.2, e));
+    let r = bag(a, e) + crease(a, e) * (.3 + .7 * smooth(1.1, -.2, e)) * (.7 + .3 * smooth(.3, -.5, cos(a)));
     const yy = H.C[1] + sin(e) * r;
     /* gathered in by the rope over the last few centimetres, folds bunching into it, then flaring out under it */
     if (yy < chin + .012) { const t = smooth(chin + .012, yRope, yy); r = lerp(r, ropeR(a) + .004 + .004 * sin(a * 13) * t, t * t) }
@@ -517,10 +518,10 @@ function buildHat(B, A, ht) {
     const fl = H.field('flap', (G, o) => o.hang(o.hullRows(o.spread(G, 3, 3)), .1, a => smooth(.9, 1.4, abs(a)), .011));
     const R2 = (a, e) => max(Rf(a, e), fl(a, e) + pad + .014);
     shellMesh(m, H, {R: R2, shape: (a, e) => max(flap(a, e), (B.land[0] + .045) - yOf(R2, a, e)), e0: -1.2, e1: .6, GE: 56, th: .014, mat: 5, backMat: 27, skin: (p) => wearSkin(B, p, i => BODY.headW[i] > .5, 4),
-      uv: (a, e) => [a, e], hem: (a, e) => smooth(.016, 0, -flap(a, e)), hemOut: .008, hemIn: .004});
+      uv: (a, e) => [a, e], hem: (a, e) => smooth(.02, 0, -flap(a, e)), hemOut: .013, hemIn: .005});
     /* the front flap, turned up: fur facing out */
     const Rt = (a, e) => R(a, e) + .008;
-    shellMesh(m, H, {R: Rt, shape: (a, e) => max(abs(a) - .95, rim(a) - yOf(Rt, a, e), yOf(Rt, a, e) - rim(a) - .04 - .006 * cos(a * 3)), e0: -.3, e1: 1.2, GE: 40, th: .008, mat: 27, skin: () => head, hem: (a, e) => smooth(.01, 0, rim(a) + .04 - yOf(Rt, a, e)), hemOut: .004});
+    shellMesh(m, H, {R: Rt, shape: (a, e) => max(abs(a) - .95, rim(a) - yOf(Rt, a, e), yOf(Rt, a, e) - rim(a) - .052 - .006 * cos(a * 3)), e0: -.3, e1: 1.2, GE: 40, th: .012, mat: 27, skin: () => head, hem: (a, e) => smooth(.012, 0, rim(a) + .052 - yOf(Rt, a, e)), hemOut: .007});
   } else if (ht == 6) {
     /* a hard hat: a moulded shell on its suspension (standing off the head), a raised ridge front to back,
        a short peak in front and a rain lip round the sides and back */

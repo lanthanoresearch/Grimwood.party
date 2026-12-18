@@ -508,14 +508,16 @@ function buildHood(B) {
     return (aw - abs(a)) * .09;   // + inside the opening
   };
   /* the lower edge: round the base of the neck, resting on the collar (a little lower at the back) */
-  const yCut = a => scarfOn(B.A) ? yN + .045 : yN + lerp(.03, .022, smooth(.3, .8, cos(a)));
+  const yCut = a => scarfOn(B.A) ? yN + .045 : yN + lerp(.024, .072, smooth(.95, .5, cos(a))) + .006 * smooth(-.2, -.9, cos(a));   // (sewn into the neckline: it sits on the neck, it does not spread over the shoulders as a cape)
   const shape = (a, e) => max(open(a, e), e - E1 + .02, eLow - e, (yCut(a) - (C[1] + sin(e) * min(fr(a - .45, e), fr(a, e), fr(a + .45, e)))) * 2);   // < 0: cloth (the edge spans the hollow of the nape: no notch)
   /* the outer surface radius: loose, roomier at the back of the crown (the hood's point) */
   /* (roomy: it stands well off the brow and is fuller at the back of the crown, where the centre seam
      ends in a soft point) */
   /* (below the widest part of the skull the extra room keeps its horizontal width too: no waist) */
   const off = (a, e) => .018 + .016 * smooth(.3, -.7, cos(a)) * smooth(-.6, .9, e) * smooth(1.5, 1.0, e) + .008 * smooth(.3, 1.4, e) + .01 * smooth(.2, .9, cos(a)) * smooth(-.1, .6, e);
-  const R = (a, e) => fr(a, e) + (e >= eOcc ? off(a, e) : lerp(off(a, eOcc) * cos(eOcc) / cos(e), off(a, e), smooth(-.1, .7, cos(a))));
+  const R0 = (a, e) => fr(a, e) + (e >= eOcc ? off(a, e) : lerp(off(a, eOcc) * cos(eOcc) / cos(e), off(a, e), smooth(-.1, .7, cos(a))));
+  /* (loose jersey: it gathers in soft horizontal folds at the nape and a few long creases run down from the crown) */
+  const R = (a, e) => R0(a, e) + (.0018 * sin(e * 19 + sin(a * 4) * 2.2 + a) * smooth(eOcc + .3, eOcc - .2, e) + .0016 * sin(a * 9 + e * 2) * smooth(.2, 1.1, e)) * smooth(.5, -.2, cos(a));
   const GA = 96, GE = 60, ga = TAU / GA, ge = (E1 - eLow) / GE;
   const keep = new Uint8Array(GA * GE);
   for (let j = 0; j < GE; j++) for (let i = 0; i < GA; i++) keep[j * GA + i] = shape(-PI + (i + .5) * ga, eLow + (j + .5) * ge) < 0 ? 1 : 0;

@@ -400,7 +400,7 @@ void main(){
     if(ht==2||ht==8){/* six panels meeting at the button; stitching along each seam and round the band */float pa=fract(vU.x/(PI/3.)+.5);float dd=abs(pa-.5)*PI/3.*.09*max(.2,cos(vU.y));sm=smoothstep(.0016,.0005,dd)*step(vU.y,1.45);ts=smoothstep(.0007,.0002,abs(dd-.0032))*step(.5,fract(vU.y*180.));}
     else if(ht==4){/* the hat band: a darker ribbon round the base of the crown */float b=vU.y;float bd=step(0.,b)*step(b,.024);A=mix(A,A*.35+vec3(.012,.009,.007),bd);dn*=1.-.6*bd;}
     else if(ht==7){/* rows of stitching round the brim and the band */float b=vU.y;ts=step(b,-.012)*smoothstep(.0009,.0002,abs(fract(b*110.)-.5)/110.)*step(.45,fract(vU.x*120.));}
-    else if(ht==5){/* the padded crown: quilted channels */dn+=vec3(0.,sin(vU.y*55.)*.6,0.);}
+    else if(ht==5){/* the padded crown: soft quilted channels */float qc=sin(vU.y*34.);dn+=vec3(0.,qc*.22,0.);ao*=.92+.08*qc;}
     A*=1.-.45*sm;A=mix(A,A*1.6+.02,ts*.7);}}
   else if(M==22){vec2 fs=fab(5.,.02,p,nr,dn,1.);A=uPal[5]*1.15*(.6+.5*fs.y);R=.95;tr=.2;}
   else if(M==24){/* moulded rubber: near black, a satin sheen, fine mould texture and grime */A=vec3(.02,.021,.019)*(.85+.3*fb(p*60.));dn+=nz3(p*700.)*.25;R=.42+.15*fb(p*30.);sp=.09;A=mix(A,vec3(.045,.038,.03),smoothstep(.6,.8,fb(p*20.+5.))*.5);}
