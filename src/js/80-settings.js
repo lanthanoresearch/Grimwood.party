@@ -8,7 +8,7 @@ const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'Key
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9};
-const SET0={tut:0,warn:0,hint:false,input:'auto',full:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,shake:1,stick:'float',vis:true,runT:true,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side'};
+const SET0={tut:0,warn:0,hint:false,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,shake:1,stick:'float',vis:true,runT:true,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side'};
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
 /* stays the same for one player on every device, so a match can recognise them when they return */
@@ -41,22 +41,36 @@ const keyName=c=>c.replace(/^Key|^Digit/,'').replace('ShiftLeft','Left Shift').r
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 /* when the switch is on, every tap or click tries to get back to full screen; when it is off, the game never asks */
 const fsCan=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};let fsFail=0;
-/* Full screen is offered, never forced. In the menus nothing happens. During a night, the first tap goes full screen
-   once (if the setting is on). If the person leaves full screen, it stays that way for the rest of that night; a new
-   night may ask once more, and the Settings switch always works. The screen is never locked to landscape: the game
-   has layouts for holding a phone either way. */
-let fsAsked='';
-function keepFull(e,force){if(!S.full||fsOn()||!fsCan()||fsFail>3||window.__T||capt||e&&e.target&&/INPUT/.test(e.target.tagName))return;
- const night=typeof G!='undefined'&&G.setup&&G.phase!='menu'?G.setup.mid:'';
- if(!force&&(!night||fsAsked==night))return;
- fsAsked=night;const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0}).catch(()=>fsFail++)}catch(x){fsFail++}}
+/* Full screen and sideways belong to gameplay only.
+   - Menus, customizing and the lobby are left exactly as the player has the device (upright or sideways, full screen or not).
+   - When the player goes into a night, the game remembers how the device was, then (if the settings are on) goes full screen
+     and, on phones, turns sideways. During play (not while paused) a tap brings full screen back if it was lost.
+   - Back in the menus, the game puts things back the way the player had them before: if they were not in full screen, it
+     leaves full screen; the screen is no longer held sideways, so an upright phone goes upright again. */
+let landLocked=false,fsPre=null;
+const playNow=()=>typeof G!='undefined'&&!!G.setup&&G.phase!='menu';
+const wantLand=()=>S.land!==false&&typeof TOUCH!='undefined'&&TOUCH&&!!(screen.orientation&&screen.orientation.lock);
+function lockLand(){if(!wantLand()||landLocked||!fsOn())return;try{const p=screen.orientation.lock('landscape');landLocked=true;p&&p.catch&&p.catch(()=>{landLocked=false})}catch(x){}}
+function unlockLand(){if(!landLocked)return;landLocked=false;try{screen.orientation.unlock()}catch(x){}}
+/* remember how the player had the device before the game took over */
+function notePre(){if(!fsPre)fsPre={fs:fsOn()}}
+function restorePre(){if(!fsPre)return;const pre=fsPre;fsPre=null;unlockLand();
+ if(!pre.fs&&fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}
+function keepFull(e,force){if(window.__T||capt||e&&e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(!playNow()||(paused&&!force))return;notePre();
+ if(fsOn()){lockLand();return}
+ if(!S.full||!fsCan()||fsFail>3)return;
+ const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0;lockLand()}).catch(()=>fsFail++)}catch(x){fsFail++}}
+document.addEventListener('fullscreenchange',()=>{if(!fsOn())landLocked=false});
+/* entering play: note the device state; leaving play for the menus: put it back */
+setInterval(()=>{if(playNow())notePre();else restorePre()},500);
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
-function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}if(playNow())keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function openSet(tab){setTab=tab||setTab;$('set').hidden=false;drawSet()}
 let ctlTab=null;
 function drawSet(){const T=[['game','Game'],['controls','Controls'],['account','Account']];const t=$('tabs');t.textContent='';for(const[v,n]of T){const b=el('button',null,n);b.setAttribute('aria-pressed',v==setTab);b.onclick=()=>{setTab=v;acMsg='';drawSet()};t.append(b)}
  const p=$('pane');p.textContent='';const sv=f=>v=>{f(v);saveAll()};
- if(setTab=='game'){p.append(segCtl('View',[[false,'Third person'],[true,'First person']],S.fp,sv(v=>S.fp=v)),segCtl('Graphics',[['low','Low'],['med','Medium'],['high','High']],Object.keys(QUAL).find(k=>QUAL[k]===Q),v=>setQuality(v)),togCtl('Full screen',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)}),sldCtl('Sound',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m)AU.m.gain.value=v})),sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v)),togCtl('Flip up and down when looking',S.inv,sv(v=>S.inv=v)),togCtl('Show what you can pick up',S.hint,sv(v=>S.hint=v)),segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null})),(()=>{const b=el('button','sm','How to play');b.onclick=()=>{if(G.me||1)openHow(0)};return b})(),sldCtl('Camera shake and dizziness',0,1,.1,S.shake,sv(v=>S.shake=v)),togCtl('Family friendly: hide rude words in other people\'s names',S.ff!==false,sv(v=>S.ff=v))/* 71-filter.js */)}
+ if(setTab=='game'){p.append(segCtl('View',[[false,'Third person'],[true,'First person']],S.fp,sv(v=>S.fp=v)),segCtl('Graphics',[['low','Low'],['med','Medium'],['high','High']],Object.keys(QUAL).find(k=>QUAL[k]===Q),v=>setQuality(v)),togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)}),...(TOUCH0?[togCtl('Turn sideways when playing',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()})]:[]),sldCtl('Sound',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m)AU.m.gain.value=v})),sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v)),togCtl('Flip up and down when looking',S.inv,sv(v=>S.inv=v)),togCtl('Show what you can pick up',S.hint,sv(v=>S.hint=v)),segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null})),(()=>{const b=el('button','sm','How to play');b.onclick=()=>{if(G.me||1)openHow(0)};return b})(),sldCtl('Camera shake and dizziness',0,1,.1,S.shake,sv(v=>S.shake=v)),togCtl('Family friendly: hide rude words in other people\'s names',S.ff!==false,sv(v=>S.ff=v))/* 71-filter.js */)}
  if(setTab=='controls'){p.append(segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1);ctlTab=null})));
   const c=ctlTab||(S.input=='auto'?DEV:S.input);const tb=el('div','seg');for(const[v,n]of[['touch','Touch'],['kb','Keyboard and mouse'],['pad','Controller']]){const b=el('button',null,n);b.setAttribute('aria-pressed',c==v);b.onclick=()=>{ctlTab=v;drawSet()};tb.append(b)}if(S.input=='auto'){const f=el('div','f');f.append(el('span',null,'Auto follows whatever you last touched. Set each one up here:'),tb);p.append(f)}
   if(c=='touch'){const x=(k,n)=>togCtl(n,S.x[k],sv(v=>{S.x[k]=v;buildTouch()}));p.append(segCtl('Layout',Object.entries(TLY).map(([k,v])=>[k,v[0]]),S.tly,sv(v=>{S.tly=v;Object.assign(S,JSON.parse(JSON.stringify(TLY[v][1])));buildTouch()})));const b=el('button','sm','Move and resize the buttons');b.onclick=()=>openEdit();p.append(b,togCtl('Show the thumb stick',S.vis,sv(v=>{S.vis=v;buildTouch()})),segCtl('Run button',[[true,'Tap on, tap off'],[false,'Hold']],S.runT,sv(v=>S.runT=v)),sldCtl('Button visibility',.25,1,.05,S.op,sv(v=>{S.op=v;buildTouch()})));p.append(el('h3',null,'Extra buttons'),el('p','dim','The main buttons work out what you mean. Turn these on if you would rather have a button of its own.'),x('drop','Drop'),x('throw','Throw'),x('light','Put the torch out, flashlight on or off'),x('bind','Tie off your wound'),x('view','First or third person'),x('roar','Roar'))}

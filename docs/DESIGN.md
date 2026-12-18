@@ -48,6 +48,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.
 
 ### Gameplay and physics
+- The hunters can win in several different ways (hold out until dawn, hide, fight with weapons and teamwork, traps and lures,
+  escape objectives), and different matches favour different strategies. The monster stays scary and strong.
 - Realistic **active ragdoll**: limbs are springy and pull toward a natural protective pose (curl up, arms in), never limp spaghetti.
   People and the monster stumble and trip first and fall only when it makes sense. They recover by getting up naturally.
 - The monster has every stat maxed: unlimited stamina, unlimited night/heat vision, the strongest and fastest.
@@ -69,6 +71,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Works the same in multiplayer.
 
 ### Names and family-friendly mode
+- Up close (about 4-5 m, in view, calm moments) other players' names appear above their heads; never during fights or sprints.
+- Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
+  keyboard, mouse and pad.
 - When another person is close (about 6 m, in view, not through walls), their name shows as a **name tag on their chest**:
   embroidered or stitched-patch style, part of the 3D model and lit by the scene. Never a floating label above the head.
   It fades in with distance.
@@ -238,6 +243,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
 
 ### Controls, pause and settings
+- Outside gameplay (menus, customizing, lobby) the game leaves the device exactly as the player has it (upright or sideways,
+  full screen or not). Entering a night, it goes full screen and turns sideways on phones (settings "Full screen when playing"
+  and "Turn sideways when playing", both on by default) and keeps full screen during play. Back in the menus it restores how
+  the player had the device before the night (e.g. leaves full screen if they were not in it).
 - Settings are organized into clear tabs, with Graphics as its own tab (quality presets including Auto and Battery saver, and
   individual options). Phones run cool and smooth: auto quality, 30 fps cap and low settings by default on phones.
 - Pause on **Esc** and **P**, without leaving fullscreen. Use the Keyboard Lock API in fullscreen so Esc doesn't exit, and P as a fallback.
@@ -250,7 +259,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Installable PWA: `manifest.webmanifest`, icons, and a service worker that caches the game for fast loads and offline single player.
 
 ### Brand: one look everywhere
-- The app's name is **GrimWood.Party** (capital G, W and P, with the dot): page title, installed app name and home-screen label.
+- The app's name is **Grimwood.Party** (capital G and P only, lowercase w, with the dot): page title, installed app name and home-screen label.
 - Logo: **"Grimwood"** in bone white `#ece5d6` and **"Party"** in ember orange `#e8692b`, in the game's own title typeface (`GW` in fonts.css).
   Both have a dark outline (about 0.04em, near-black `#0d0907`) and a soft drop shadow, with a faint moonlit highlight on the top edge
   and subtle weathering. The app icon is the same treatment as a monogram: G in bone white, W in ember orange,
