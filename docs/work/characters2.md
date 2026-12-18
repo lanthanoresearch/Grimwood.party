@@ -89,8 +89,24 @@ Report the final appearance fields and LOOK_FIELDS precisely.
   crown, neck and shoulders, a crest down the spine, fringes off the arms and thighs, tufts over the coat)
   that sway with motion and stir in the wind (uKind 3, material 30); far off and into shadows only the long
   hair is drawn.
+  Fix round 1 (monster-look): the hide is dark, cold and leathery with real relief (a bump from screen-space
+  derivatives of a crease net, folds, wrinkles, pores, veins; dirt in every crease; a dull sheen broken by the creases),
+  never a smooth latex cast; the coat covers most of the body (bare: the face, hands, feet, patches on the flanks) and
+  runs in long matted streaks shaded per clump, with only a dull hair-tinted sheen (mSheen: a white Kajiya glint lit
+  every clump tan under a torch held at the eye); the locks (cards) taper to points or straggle as loose hairs and are
+  lit the same way. Eyes are small and sunk under the brows: dark with a faint yellow-green eyeshine, red embers with a
+  black slit only while night sight is on (the glow sprites in 85-fx are smaller and gold-green when they are only
+  eyeshine). Material ids on the monster are hide 0, gum 1, eye 2 (MON_GUM/MON_EYE): interpolated ids passed through
+  'tooth' and 'eye' at every lip, the white line along the gums. Wounds are dark crusted gashes, not raw red. Cost
+  (`node scripts/qa-monster-cost.mjs`, triangles for one monster): high 344k at 5 m / 122k at 30 m (was 1.04M / 337k),
+  low 99k / 56k (was 232k / 148k): the shells draw a coarse mesh of the furred surface only (MS.monS/monSH), fewer
+  layers with distance; claws and teeth are coarser and drawn within 18 m; fewer cards; the head's cards are a range
+  of their own, hidden with the head. Probes: `node scripts/qa-monster-menu.mjs <out> [only=torch,idle,far,fp] [q=low]`
+  (torch-lit phone views). Known: from straight in front the shoulders are still broad (the rig's shoulder joints are
+  fixed); under a hunter's torch at 1 m the monster is lit bright orange like anything else; claws and teeth cast no
+  shadow.
   Shots: `node scripts/shots-monster.mjs [out] [day] [only=turn-0..7,head-*,face-*,hand,foot,torso,walk,run,
-  eyes,heat,climb,view]` (menu scene; day = a flat key light to judge the sculpt) and
+  eyes,heat,climb,view]` (menu scene; day = a flat key light to judge the sculpt; heat = its own night-sight view via the test-only window.POSTF hook) and
   `node scripts/shots-monster-play.mjs` (in play: third person, heat vision, torch-lit close-ups, a hunter's
   view, climbing; on a loaded machine headless Chromium crashes after a couple of drawn frames of the game
   world, before and after this work, so each group boots its own page).

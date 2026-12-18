@@ -224,6 +224,8 @@ void main(){
   vec3 hc=brw?uPal[11]:uPal[6];vec3 A=hc*(bea?(.8+.2*n)*(.72+.56*cl):.5+.7*n)*mix(bea?.84:.45,1.05,h)*(.9+.2*v3(a*.13+3.));
   A=mix(A,vec3(.33,.32,.31)*(.6+.6*n),step(1.-smoothstep(.35,1.,uAge)*.85,fract(ln*31.)));
   vec3 Nn=normalize(vN);vec3 T=normalize(qrot(vQ,g));T=normalize(T-Nn*dot(T,Nn)*.6);
+  /* every hair a little its own way: one shared direction lit a whole half moustache in one flat band of a lamp's colour */
+  T=normalize(T+qrot(vQ,(vec3(v3(a*.5),v3(a*.5+4.),v3(a*.5+9.))-.5)*.9));
   /* under a head of hair cards the scalp's short hair is in their shade (a parting or whorl never shows pale) */
   float sc=!brw&&!bea&&uSty2.w>1.5?.6:1.;
   o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.85:.4,1.,h)*sc,1.),1.);
