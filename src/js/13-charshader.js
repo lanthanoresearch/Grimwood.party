@@ -47,7 +47,12 @@ void main(){
  vec3 P=uK*(qrot(qr,p)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
  vN=qrot(qr,n);
  /* a limp body's poncho falls onto it: cU.x is how far the cloth stood off the body (16w-wear.js buildPoncho) */
- if(uKind==1&&uRag>.5&&abs(cU.z)>2.5){P-=normalize(vN)*sign(cU.z)*cU.x*.85*uK;P.y-=cU.x*.3*uK;}
+ if(uKind==1&&uRag>.5&&abs(cU.z)>2.5){P-=normalize(vN)*sign(cU.z)*cU.x*.85*uK;P.y-=cU.x*.3*uK;
+  /* the sides (which hung down the arms) would stand on edge beside a body lying on its front or back: they fall
+     over outward instead and lie on the ground round it, like cloth (the chest's frame gives the body's sides) */
+  vec4 cq=uQ[4],cd=uQ[5];vec3 cc=uK*(qrot(cq,vec3(0.,${HJ.che[1].toFixed(3)},${HJ.che[2].toFixed(3)}))+2.*(cq.w*cd.xyz-cd.w*cq.xyz+cross(cq.xyz,cd.xyz)));
+  vec3 lat=qrot(cq,vec3(sign(cP.x),0.,0.));float sd=smoothstep(.5,.85,abs(n.x))*smoothstep(.55,.25,abs(lat.y));
+  if(sd>0.){vec3 lh=normalize(vec3(lat.x,0.,lat.z)+1e-5);float gy=cc.y-.1*uK,l=abs(P.y-gy);P.y=mix(P.y,gy+.012*uK,sd);P+=lh*l*sd*.9;}}
  if(uKind==3||cU.w>0.){/* hair (and the monster's drool, the scarf's ends): tips trail behind the head's motion and stir in the wind */float s=cU.w;vec3 sw=uSway.xyz*s*s;
   /* worn cloth never swings into the body: cU.z gives the side (+1 the outer face) */
   if(uKind==1&&abs(cU.z)>.5){vec3 no=vN*(cU.z<0.?-1.:1.);sw-=no*min(0.,dot(sw,no));}P+=sw;
@@ -440,7 +445,8 @@ void main(){
    float mot=smoothstep(.16,.1,length(f_*vec2(1.,1.6)+vec2(.08*sin(floor(g.x)*2.1),0.)))*.6+smoothstep(.06,.0,abs(length(f_)-.32))*.3;
    A=mix(A,vec3(.42,.4,.36),mot*.55);A=mix(A,A*vec3(.85,.86,.9),smoothstep(.5,.8,fb(p*20.))*.4);R=.9;sp=.03;tr=.15;}
   else if(M==17){/* thermal poncho: olive ripstop nylon, a soft sheen, creased where it was folded */A=vec3(.042,.05,.03);vec2 fs=fab(9.,.03,p,nr,dn,1.2);A*=.75+.4*fs.y;
-   float cr=abs(fract(p.y*3.1+.3)-.5);dn+=vec3(0.,smoothstep(.04,.0,cr)*.8,0.);A*=1.-.12*smoothstep(.03,.0,cr);R=.5;sp=.08;
+   /* (faint, wandering storage creases in a grid, and the crinkle of a thin quilted cloth) */float wv=(fb(p*6.)-.5)*.12,cr=abs(fract(p.y*3.1+.3+wv)-.5),cv=abs(fract(atan(p.x,p.z)*1.3+wv)-.5);float ck=max(smoothstep(.03,.0,cr),smoothstep(.025,.0,cv)*.7)*(.4+.6*fb(p*11.));
+   dn+=vec3(0.,ck*.35,0.)+nz3(p*70.)*.12;A*=1.-.07*ck;R=.55;sp=.06;
    A=mix(A,vec3(.05,.038,.026),smoothstep(.62,.12,p.y)*.4*smoothstep(.4,.6,fb(p*7.)));}
   else if(M==18){/* the space-blanket lining: crinkled, dulled foil laminated to fleece, in the poncho's shade */A=vec3(.075,.075,.072)*(.8+.4*fb(p*60.));dn+=nz3(p*120.)*.6;R=.45;sp=.12;}
   else if(M==16){/* hood and hoodie cloth: the top's colour, heathered cotton fleece; the hood's centre seam with
