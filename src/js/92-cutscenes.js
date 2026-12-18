@@ -234,8 +234,7 @@ function resScene(R, hist) {
   $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + ' of ' + clk(R.len || R.t);
   $('et').textContent = R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? 'It bled out' : 'Dawn';
   $('es').textContent = riseLine(R);
-  $('bAgain').hidden = hist || !!LB.gone; $('bAgain').textContent = LB.host && LB.solo ? 'Play again' : 'Next night';
-  $('bMenu').textContent = hist ? 'Back' : 'Main menu';
+  endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : ''));

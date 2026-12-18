@@ -1,0 +1,118 @@
+/* ===== Setting up a game (join-anytime): the map, who plays, picking the monster, the things to find, the line =====
+   Loaded after menu.css and phone.css, so it can rearrange their lobby and Advanced options. */
+
+/* --- create a game: the map across the top, then Who plays and Your game side by side --- */
+#mapsec{grid-column:1/-1;gap:10px}
+#mapRow>span{display:none}
+.seg.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg.maps button[data-v]{display:flex;justify-content:center;align-items:center;gap:8px;min-height:56px;padding:0 6px}
+.seg.maps button[data-v] svg{flex:none;width:36px;height:24px;fill:currentColor;opacity:.78}
+.seg.maps svg .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.seg.maps button span{font-size:15px;line-height:1.1}
+.seg.maps button[aria-pressed=true] svg{opacity:1}
+.mapd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;min-height:1.3em}
+/* the options as rows on wider screens too: the name on the left, the choice on the right */
+#psec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+#psec .seg{min-width:0}
+#psec,#gsec{gap:10px;align-content:start}
+#psec .seg:not(.num) button{min-height:44px}#psec .tog{min-height:44px}
+#sWho button{flex:0 0 auto;padding:0 12px}
+#hostOnly{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+/* someone who joined sees the host's choices, without Your game: Who plays takes the whole width */
+#hostOnly:has(#gsec[hidden]) #psec{grid-column:1/-1}
+.seg.maps button[data-v] span{white-space:nowrap}
+/* Players: the number with arrows either side, on every screen (they stop at 2 and 12) */
+.seg.num{border:0;background:none;border-radius:0;align-items:center;gap:6px;min-width:150px}
+.seg.num>button[data-v]:not([aria-pressed=true]){display:none}
+.seg.num>button[data-v][aria-pressed=true]{flex:1;background:none;color:var(--ink);border:0;font:400 26px/1 var(--serif);min-height:var(--hit);padding:0 6px}
+.seg.num .sa{display:grid;place-items:center;flex:none;width:var(--hit);min-height:var(--hit);border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);color:var(--ink)}
+.seg.num .sa:hover:not(:disabled){border-color:var(--em)}
+.lopts.ro .seg.num .sa{display:none}
+
+/* --- the people here: with "Pick", the host taps who is the monster --- */
+#plist li{align-items:center}
+#plist .pm{color:var(--em);font-size:14px}
+#plist .pk{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
+#plist .pk:hover{border-color:var(--em);color:var(--ink)}
+#plist .pk[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#160802}
+
+/* --- advanced options: The night, Places and Rules on the left, Things to find on the right --- */
+.advc .vh #bAdvR{margin-left:auto}
+.advc .vh #bAdvR svg{width:18px;height:18px}
+@media (min-width:621px),(orientation:landscape){
+ #advO{grid-template-rows:auto auto}
+ #advO>section:nth-child(1){grid-column:1;grid-row:1}
+ #advO>section:nth-child(2){grid-column:1;grid-row:2}
+ #advO>section:nth-child(3){grid-column:2;grid-row:2}
+ #advO>section:nth-child(4){grid-column:2;grid-row:1}
+ #advO>section{align-self:stretch;align-content:start}
+}
+/* held sideways: the left column takes Rules too, so Things to find has the right column to itself */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #advO{grid-template-rows:auto auto 1fr}
+ #advO>section:nth-child(3){grid-column:1;grid-row:3}
+ #advO>section:nth-child(4){grid-column:2;grid-row:1/span 3}
+ #advO>section:nth-child(-n+3){align-self:start}
+}
+#advO #sObj{margin-top:2px}
+/* the things to find: a chip for each, in groups */
+#opts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#opts h4{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
+.chips .ichip{display:inline-flex;align-items:center;gap:7px}
+.chips .ichip::before{content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translate(0,-2px) rotate(-45deg);opacity:0;transition:opacity .15s}
+.chips .ichip[aria-pressed=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
+.chips .ichip[aria-pressed=true]::before{opacity:1}
+.chips .ichip[aria-pressed=false]{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(236,229,214,.35)}
+.lopts.ro .ichip{cursor:default}
+
+/* --- phones: the main options are one flat list of rows (phone.css); the map is a row like the rest --- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
+ #hostOnly{grid-template-columns:minmax(0,1fr)}
+ #mapsec{gap:0}
+ #mapRow>span{display:block}
+ .seg.maps.step{display:flex;min-width:190px}
+ .seg.maps.step>button[data-v][aria-pressed=true]{display:block}
+ .seg.maps.step button[data-v] svg{display:none}
+ .mapd{font-size:12px;padding:2px 0 6px;border-bottom:1px solid var(--line2)}
+ #psec .f,#gsec .f{gap:10px}
+ #psec,#gsec{gap:0}
+ .seg.num{min-width:168px}
+ .seg.num>button[data-v][aria-pressed=true]{font-size:22px;min-height:40px}
+ .seg.num .sa{width:40px;min-height:40px}
+ #sWho.step{min-width:168px}#sWho.step>button[data-v]{flex:1}
+ #plist .pk{min-height:26px;padding:0 9px;font-size:12px}
+ #opts{gap:8px}#opts h4{margin-bottom:5px;font-size:10px}
+ .chips .ichip{min-height:34px;padding:0 11px;font-size:14px}
+}
+@media (max-height:420px) and (min-aspect-ratio:4/5){
+ .seg.num>button[data-v][aria-pressed=true]{min-height:36px}.seg.num .sa{width:36px;min-height:36px}
+ .chips .ichip{min-height:32px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .advc .vh #bAdvR{min-height:36px;padding:0 10px;font-size:var(--fs-s)}
+}
+
+/* --- the woods are full: your place in line --- */
+#line{z-index:8;background:radial-gradient(ellipse at 50% 35%,rgba(13,17,15,.92),rgba(4,6,5,.97))}
+.lncard{width:min(540px,100%);text-align:center;justify-items:center;gap:14px}
+.lncard .lsm{font-size:clamp(28px,6vh,42px);margin-bottom:2px}
+.lncard h2{font-size:clamp(28px,4.4vw,40px)}
+#lnP{max-width:44ch;line-height:1.4}
+.lnbox{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.lnbox>div{display:grid;gap:5px;align-content:center;padding:14px 10px}
+.lnbox>div+div{border-left:1px solid var(--line)}
+.lnbox span{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#lnPos{font:400 54px/1 var(--serif);color:#fff}#lnEst{font:400 28px/1.1 var(--serif);color:#fff}
+.lnbox small{font-size:13px;color:var(--dim)}
+.lnbar{width:100%;height:4px;border-radius:2px;background:rgba(236,229,214,.1);overflow:hidden}
+.lnbar i{display:block;position:relative;overflow:hidden;height:100%;width:calc(var(--lnp,.1) * 100%);background:var(--em);transition:width .8s var(--ease)}
+.lnbar i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,240,220,.55),transparent);animation:lnSheen 1.8s linear infinite}
+@keyframes lnSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.lncard .row{justify-content:center}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lncard{gap:8px;padding-top:6px;padding-bottom:8px}.lncard .lsm{font-size:26px}.lncard h2{font-size:26px}#lnP{font-size:14px}
+ .lnbox>div{padding:8px 10px}#lnPos{font-size:38px}#lnEst{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){.lnbar i::after{animation:none}}
+.osd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin-top:-4px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.osd{display:none}}
