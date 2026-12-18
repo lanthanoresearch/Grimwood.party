@@ -280,6 +280,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**70.** make sure that cutscenes don't clip through people, make sure at the end of the game where all the bodies are everywhere, you can scroll through the list and you see players where they actually were, and you can kind of hover around them and view them and stuff like that, and it's realistically like where they were placed, like in the game. Make sure that people's names are visible above their head if you've got labels turned on in settings and stuff, and it shows you who's who when you're close to them and you're not in the middle of a fight or anything. It just, the whole thing needs to be really, really good. Make sure that the server keeps your game running. If you leave it, you can rejoin it. Just like make sure everything's robust. Each player has to have a profile except for AIs. You can just look at their profile, it says AI, it shows you how they looked, all their stats and stuff, but it's very clear it's an AI. Their profile is not going to stick around. Make sure that you can rewrite your controls to anything you want. Like you have full customization when it comes to your controls. Everything should work really good for keyboard and mouse, touchscreen, just remote or controller. Make sure that when you die, your controls, if you're using touchscreen, go away, and there's buttons on the left and right to switch through different people, and you can drag around the center and see players and view them in 3D and stuff. Just make sure it's a really good AAA type game.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

@@ -336,6 +336,11 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   (join date, when they started playing, number of friends) off by default (docs/work/profiles.md). Everything robust.
 - Message 69: realistic stomps; a monster swing hits everyone along its arc; natural blood; the monster's vision is red and
   lets it see in the dark, with warm living things, fire and heat yellow to white.
+- Message 70: cutscenes never clip through people; the end-of-night results fly the camera to where each person really is
+  and let you orbit them; names above heads follow the Labels setting (close and calm only); leave a running game and
+  rejoin it; AI players get a temporary profile clearly marked AI; full control customization on every input; on touch,
+  dying hides the controls and gives left/right switch buttons and drag-to-orbit spectating (spectate.md, profiles.md,
+  controls.md).
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.
