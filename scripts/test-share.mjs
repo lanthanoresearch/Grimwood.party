@@ -53,7 +53,7 @@ await p.screenshot({path: resolve('.smoke-ui-phone/share-popup.png')}).catch(() 
 await E(`dlgClose(true);$('dlg').remove();0`);
 await expect('popup cannot be shown: can\'t share', {share: null, clip: null}, {how: 'failed', calls: {share: 0, clip: 0, exec: 0}, popup: false, toast: 'Can\'t share right now.'});
 /* the text that is shared */
-await E(`__stub({share:'ok',can:true});shareText({title:'GrimWood.Party',text:'Join my game: ABCD',url:'https://grimwood.party/?join=ABCD'})`);
+await E(`__stub({share:'ok',can:true});shareText({title:'Grimwood.Party',text:'Join my game: ABCD',url:'https://grimwood.party/?join=ABCD'})`);
 await p.waitForTimeout(100);
 const d = await E(`__calls.data`);
 if (!d || d.url != 'https://grimwood.party/?join=ABCD' || d.text != 'Join my game: ABCD') fails.push('shareText passed ' + JSON.stringify(d));

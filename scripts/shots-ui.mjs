@@ -41,6 +41,7 @@ const SCREENS = [
   ['joined', `Net.kind='online';LB.host=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true,name:'Late night run'};show('lobby');lobbyUI()`, 2],
   ['hist', `store.set('hist',[{at:Date.now(),t:900,len:1200,w:'dawn',me:1,P:[{id:1,n:'You',ok:1,lb:[1,1,1,1],bk:[0,0,0,0],lf:90,wl:1400,at:900}],M:[{id:9,n:'The monster',ok:1,k:2,lf:500,ml:900}]}]);openHist()`, 2],
   ['set-game', `openSet('game')`, 2],
+  ['set-graphics', `openSet('graphics')`, 2],
   ['set-display', `openSet('display')`, 2],
   ['set-sound', `openSet('sound')`, 2],
   ['set-controls', `openSet('controls')`, 2],

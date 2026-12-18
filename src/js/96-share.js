@@ -9,7 +9,7 @@ const SHARE = {last: null};
 /* the game's address: this server when served over http(s), otherwise the public site */
 const shareUrl = () => /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://grimwood.party/';
 async function shareText(d = {}) {
-  const url = d.url || shareUrl(), data = {title: d.title || 'GrimWood.Party', text: d.text || '', url};
+  const url = d.url || shareUrl(), data = {title: d.title || 'Grimwood.Party', text: d.text || '', url};
   const done = how => { SHARE.last = how; return how };
   /* 1. the share panel */
   if (typeof navigator.share == 'function') {
@@ -36,7 +36,7 @@ async function shareText(d = {}) {
 }
 function shareGame() {
   audioInit();
-  return shareText({title: 'GrimWood.Party', text: 'One of us is the thing in the trees. Come and play GrimWood.Party with me.'});
+  return shareText({title: 'Grimwood.Party', text: 'One of us is the thing in the trees. Come and play Grimwood.Party with me.'});
 }
 /* the popup: the link in a field you can select, and a Copy text button that tries the clipboard, then the old way */
 function shareFallbackShow(txt, d = {}) {

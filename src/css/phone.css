@@ -62,7 +62,10 @@
  .fleft{padding:8px 10px;margin:4px 0 2px;font-size:13px}
  .feat{grid-template-columns:minmax(0,1fr) 36px auto 26px 36px;gap:6px;padding:7px 0}.fn b{font-size:16px}.fn span{font-size:11.5px}
  .fb{width:36px;height:36px;font-size:20px}
- @media (max-width:760px){.fn span{display:none}}.pips i{width:7px;height:14px}.fv{font-size:17px}
+ @media (max-width:760px){.fn span{display:none}}
+ /* the narrowest phones: the number says it, the pips make room for the name */
+ @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}}
+ .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
  .spanel{width:min(220px,25vw);right:calc(10px + var(--sr));padding:10px 12px;max-height:calc(100% - 20px);border-radius:8px}
  .spanel h3{margin-bottom:6px;font-size:11px}#stats{gap:5px}.st{gap:2px}.stn{font-size:12.5px}.stv{font-size:14px}.sbar{height:4px}
  .stb,#sNote,.drag{display:none}
