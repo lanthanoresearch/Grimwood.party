@@ -28,7 +28,8 @@ for (const [name, js] of Object.entries(CASES)) {
   for (let tries = 0; tries < 4; tries++) { try { await runCase(name, js); break } catch (err) { console.log('retry', name, String(err).split('\n')[0]); await new Promise(r => setTimeout(r, 20000)); await fresh() } }
 }
 await g.close();
-const ok = Object.values(res).every(r => r.pelvisReversalsAfter2s < 3 && r.w3_7.mv < .3);
+/* deaths must come to rest; knock-downs (still alive, getting up) are reported but not judged here */
+const ok = Object.values(res).every(r => !r.afterDeath || r.afterDeath.ok);
 console.log(ok ? 'settle ok' : 'settle FAILED');
 async function runCase(name, js) {
   /* a fresh body on flat-ish ground, the monster parked next to it with its brain off */
@@ -40,7 +41,7 @@ async function runCase(name, js) {
     for(let i=0;i<20;i++){T0+=1/60;logic(1/60)}return 0})()`);
   await g.E(`(()=>{const h=G.me,m=G.ents.find(x=>x.mon);${js};window.__R=[];return 0})()`);
   /* step, recording per frame: body KE (from the particles), the biggest joint move, pelvis height */
-  const N = 7 * FPS;
+  const N = (/^grab/.test(name) ? 9.5 : 7) * FPS;
   const rows = await g.E(`(()=>{const h=G.me,out=[];let prev=null;for(let f=0;f<${N};f++){T0+=1/60;logic(1/60);
     const r=h.rig.rag,W=h.rig.w;let ke=0,vmax=0;if(r)for(const q in r.p){const a=r.p[q],b=r.o[q],v=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*90;ke+=.5*v*v/r.w[q];vmax=Math.max(vmax,v)}
     let jump=0,jk='';const cur={};for(const k of ['pel','che','hea','haL','haR','anL','anR','knL','knR','elL','elR']){if(!W[k])continue;cur[k]=[...W[k]];if(prev&&prev[k]){const d=Math.hypot(cur[k][0]-prev[k][0],cur[k][1]-prev[k][1],cur[k][2]-prev[k][2]);if(d>jump){jump=d;jk=k}}}prev=cur;
@@ -52,7 +53,11 @@ async function runCase(name, js) {
   /* jiggle: after 2 s, count reversals of pelvis height direction bigger than 1 mm */
   let rev = 0, lastD = 0;
   for (let i = 2 * FPS + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (lastD && Math.sign(d) != Math.sign(lastD)) rev++; lastD = d } }
-  res[name] = {deadAt: dead < 0 ? '-' : (dead / FPS).toFixed(2), frozenAt: fz < 0 ? '-' : (fz / FPS).toFixed(2), w0_1: win(0, 1), w1_2: win(1, 2), w2_3: win(2, 3), w3_7: win(3, 7), pelvisReversalsAfter2s: rev, final: rows[rows.length - 1].join(' ')};
+  /* a death is judged from 2.5 s after it happens (a kill can take a few seconds before the body dies):
+     nothing moving faster than 0.3 m/s and no bobbing up and down */
+  let after = null;
+  if (dead >= 0) { const a = dead + 2.5 * FPS, s = rows.slice(a); let rv = 0, ld = 0; for (let i = a + 1; i < rows.length; i++) { const d = rows[i][5] - rows[i - 1][5]; if (Math.abs(d) > .001) { if (ld && Math.sign(d) != Math.sign(ld)) rv++; ld = d } } after = {mv: s.length ? Math.max(...s.map(r => r[3])) * FPS : 0, rev: rv, ok: s.length > FPS && Math.max(...s.map(r => r[3])) * FPS < .3 && rv < 3} }
+  res[name] = {deadAt: dead < 0 ? '-' : (dead / FPS).toFixed(2), frozenAt: fz < 0 ? '-' : (fz / FPS).toFixed(2), w0_1: win(0, 1), w1_2: win(1, 2), w2_3: win(2, 3), w3_7: win(3, 7), pelvisReversalsAfter2s: rev, afterDeath: after, final: rows[rows.length - 1].join(' ')};
   console.log(name, JSON.stringify(res[name]));
   if (SHOTS) { await g.camAt(`add(G.me.rig.w.pel||G.me.pos,[0,.2,0])`, 'G.me.yaw+1.9', 2.6, .45, -.5); await g.tick(1, .0001); await g.shot(`${name}-after`) }
 }

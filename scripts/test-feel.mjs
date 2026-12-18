@@ -4,13 +4,13 @@
 // Per scenario it reports: balance lost, whether the person fell, the worst single-frame jerk of the root and
 // of every tracked bone (second difference of position, so steady motion does not count, only snaps), and
 // how far planted feet slid while they were planted.
-// Usage: node scripts/test-feel.mjs [only=a,b] [shots=1] [rec=1] [dump=a,b] [out=.shots-gp/feel]
+// Usage: node scripts/test-feel.mjs [role=m for the creature] [only=a,b] [shots=1] [rec=1] [dump=a,b] [out=.shots-gp/feel]
 import {boot} from './lib-gp.mjs';
 import {mkdirSync, writeFileSync} from 'node:fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const DUMP = arg('dump', ''), REC = !!arg('rec', ''), ONLY = arg('only', DUMP), SHOTS = !!arg('shots', ''), OUT = arg('out', '.shots-gp/feel');
+const ROLE = arg('role', 'h'), DUMP = arg('dump', ''), REC = !!arg('rec', ''), ONLY = arg('only', DUMP), SHOTS = !!arg('shots', ''), OUT = arg('out', '.shots-gp/feel');
 let g = null;
-const fresh = async () => { for (let i = 0; ; i++) { if (g) try { await g.close() } catch {} ; g = null; try { g = await boot({out: OUT, role: 'h', w: 520, h: 390}); await g.E(`window.__NOPOST=1;0`); return } catch (err) { if (i > 40) throw err; console.log('boot retry', String(err).split('\n')[0]); await new Promise(r => setTimeout(r, 20000)) } } };
+const fresh = async () => { for (let i = 0; ; i++) { if (g) try { await g.close() } catch {} ; g = null; try { g = await boot({out: OUT, role: ROLE, w: 520, h: 390}); await g.E(`window.__NOPOST=1;0`); return } catch (err) { if (i > 40) throw err; console.log('boot retry', String(err).split('\n')[0]); await new Promise(r => setTimeout(r, 20000)) } } };
 
 /* a scenario: setup (JS with h = G.me, B = the test block helper), then a list of [seconds, input] segments.
    input: {f: forward 0..1, run, yaw: direction (radians, relative to the start yaw), jump} */
@@ -42,7 +42,7 @@ console.log(JSON.stringify(res, null, 1));
 async function run(name, sc) {
   /* everyone else far away, a clean healthy person on flat ground, the test geometry under them */
   await g.E(`(()=>{const h=G.me;if(!window.__S0)window.__S0=surf;surf=__S0;for(const e of G.ents)if(e!==h){e.pos=[e.pos[0]+90,0,e.pos[2]+90];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9)}
-    Object.assign(h,{state:'ok',st:0,life:maxLife(h),limb:[1,1,1,1],brk:[0,0,0,0],wound:[0,0,0,0],dz:0,bal:0,daze:0,vel:[0,0,0],wv:[0,0],ground:true,stum:0,land:0,en:enMax(h),tired:false,fl:0,bmp:0,offEdge:0});
+    if(h.mon)Object.assign(h,{state:'ok',st:0,life:h.maxLife,vel:[0,0,0],wv:[0,0],ground:true,stag:0,offEdge:0,anim:null,charge:0});else Object.assign(h,{state:'ok',st:0,life:maxLife(h),limb:[1,1,1,1],brk:[0,0,0,0],wound:[0,0,0,0],dz:0,bal:0,daze:0,vel:[0,0,0],wv:[0,0],ground:true,stum:0,land:0,en:enMax(h),tired:false,fl:0,bmp:0,offEdge:0});
     h.rig.rag=null;h.rig.first=1;h.yaw=0;h.look=0;IN.yaw=0;IN.pitch=-.1;IN.d={};IN.st=0;
     /* find flat-ish open ground near the start */
     let best=null;for(let i=0;i<400&&!best;i++){const x=h.pos[0]+(i%20-10)*3,z=h.pos[2]+(Math.floor(i/20)-10)*3;let ok=1,y0=terrainH(x,z);for(let d=-2;d<=14&&ok;d+=.5)for(const s of[-1,0,1]){const y=__S0(x+s*.6,z+d,y0+3);if(Math.abs(y-y0)>.5||collide([x+s*.6,y,z+d],.4)&&collide.n)ok=0}if(ok)best=[x,z]}
@@ -64,7 +64,7 @@ async function run(name, sc) {
     for (let j = 0; j < n; j += 6) {
       const m = Math.min(6, n - j);
       await g.E(`(()=>{const h=G.me,K=['pel','che','hea','haL','haR','anL','anR','baL','baR','knL','knR','elL','elR','hiL','hiR','shL','shR'];for(let f=0;f<${m};f++){IN.d={fwd:${inp.f ? 1 : 0},run:${inp.run ? 1 : 0}};IN.yaw=${inp.yaw || 0};if(window.__mate){__mate.vel=[0,0,0]}
-        T0+=1/60;logic(1/60);const W=h.rig.w;const fr={t:G.t,st:h.state,p:[...h.pos],y:h.yaw,bal:h.bal||0,g:h.ground?1:0,v:Math.hypot(h.vel[0],h.vel[2]),B:{},ft:h.rig.ft.map(F=>[F.s,F.p[0],F.p[2],F.p[1]]),air:+(h.rig.air||0).toFixed(2),aT:+(h.rig.airT||0).toFixed(2),ph:+h.rig.ph.toFixed(3),land:+(h.land||0).toFixed(2)};for(const q of K)if(W[q])fr.B[q]=[...W[q]];__F.push(fr)}return 0})()`);
+        T0+=1/60;logic(1/60);const W=h.rig.w;const fr={t:G.t,st:h.state,p:[...h.pos],y:h.yaw,bal:h.bal||0,g:h.ground?1:0,v:Math.hypot(h.vel[0],h.vel[2]),B:{},ft:h.rig.ft.map(F=>[F.s,F.p[0],F.p[2],F.p[1],F.gs,F.ty,F.cu?1:0,F.mvs?1:0,F.pit]),air:+(h.rig.air||0).toFixed(2),aT:+(h.rig.airT||0).toFixed(2),ph:+h.rig.ph.toFixed(3),land:+(h.land||0).toFixed(2),rz:[h.rig.rz||0,h.rig.drop||0,h.rig.hy]};for(const q of K)if(W[q])fr.B[q]=[...W[q]];__F.push(fr)}return 0})()`);
       t += m / 60;
       if (SHOTS && (k++ % 2 == 0)) {
         await g.camAt(`add(G.me.rig.w.pel||G.me.pos,[0,.1,0])`, `${(inp.yaw || 0)}+1.75`, 4.2, .5, -.12);
@@ -84,7 +84,7 @@ async function run(name, sc) {
     const r3=x=>+x.toFixed(4);return{frames:F.length,fell,maxBal:r3(maxBal),rootJerk_cm:r3(root*100),rootAt:r3(rootAt),boneJerk_cm:r3(bone*100),boneK,boneAt:r3(boneAt),footSlipPerFrame_cm:r3(slip*100),footBelowGround_cm:r3(sink*100),endSpeed:r3(F[F.length-1].v)}})()`);
   res[name] = r;
   /* rec=1: keep every frame's bones for scripts/feel-strip.py, which draws them as stick figures */
-  if (REC) { mkdirSync(OUT, {recursive: true}); writeFileSync(`${OUT}/${name}.json`, await g.E(`JSON.stringify(__F.map(a=>({t:a.t,st:a.st,g:a.g,p:a.p,B:a.B})))`)) }
+  if (REC) { mkdirSync(OUT, {recursive: true}); writeFileSync(`${OUT}/${name}.json`, await g.E(`JSON.stringify(__F.map(a=>({t:a.t,st:a.st,g:a.g,p:a.p,B:a.B,ft:a.ft,rz:a.rz})))`)) }
   if (DUMP) console.log((await g.E(`__F.map((a,i)=>{const gb=S=>a.B["ba"+S]?(a.B["ba"+S][1]-surf(a.B["ba"+S][0],a.B["ba"+S][2],a.B["ba"+S][1]+.5)).toFixed(2):"";const b=__F[i-1],c=__F[i-2];if(!c)return'';let j=0,jk='';for(const q in a.B)if(b.B[q]&&c.B[q]){const v=Math.hypot(a.B[q][0]-2*b.B[q][0]+c.B[q][0],a.B[q][1]-2*b.B[q][1]+c.B[q][1],a.B[q][2]-2*b.B[q][2]+c.B[q][2]);if(v>j){j=v;jk=q}}return [i,a.st,'g'+a.g,'air'+a.air,'aT'+a.aT,'y'+a.p[1].toFixed(3),'z'+a.p[2].toFixed(2),'v'+a.v.toFixed(2),'bal'+a.bal.toFixed(2),'ph'+a.ph,'land'+a.land,'jerk'+(j*100).toFixed(1)+jk,'ft',a.ft.map(f=>f[0].toFixed(2)+'@'+f[1].toFixed(2)+','+f[3].toFixed(2)+','+f[2].toFixed(2)).join(' '),"gb",gb("L"),gb("R"),'baL',a.B.baL&&a.B.baL[1].toFixed(2),'pel',a.B.pel[1].toFixed(2),'DL',['L','R'].map(S=>a.B['hi'+S]&&a.B['an'+S]?(Math.hypot(...a.B['hi'+S].map((v,j)=>v-a.B['an'+S][j]))/((G.me.rig.l[2]+G.me.rig.l[3])*(G.me.rig.k||1))).toFixed(3):'').join('/')].join(' ')}).join('\\n')`)));
   console.log(name, JSON.stringify(r));
 }
