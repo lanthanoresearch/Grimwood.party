@@ -1,7 +1,8 @@
 // Free-form close-ups of the menu person for visual checks of people and worn things.
 // Usage: node scripts/probe-people.mjs <outDir> <cases.json> [w=500] [h=500] [q=low|med|high]
 // cases.json: [[name, apFields|null, height|'head', yaw, distance, fov, pitch, preScript, ticks, raw], ...]
-//   apFields: "f:3,sx:1" merged over a plain base look (raw=true: over the defaults instead); null keeps
+//   apFields: "f:3,sx:1" merged over a plain base look (raw=true: over the defaults instead), or "rand:<seed>[:fields]"
+//   for a random person (randAp seeded, fields override); null keeps
 //   the previous look. preScript runs before the frames are ticked (e.g. "Rig.prototype.mouth=()=>.9").
 // The frame loop does not run under window.__T: frames are driven by hand.
 import {createRequire} from 'node:module';
@@ -31,7 +32,7 @@ const BASE = `st:1,sx:0,ht:0,bw:0,mu:0,ag:.2,sk:1,hs:0,hair:2,hc:1,beard:0,hat:0
 const tick = n => E(`for(let i=0;i<${n};i++)tick(1/30);0`);
 for (const [name, ap, hgt, yaw, d, fov, pt, pre, n, raw] of cases) {
   /* a new look starts from the same place, standing (nothing carried over from a fall or a run) */
-  if (ap !== null) await E(`(()=>{const e=G.ents[1];if(!window.__p0)window.__p0=[...e.pos];e.pos=[...window.__p0];e.vel=[0,0,0];e.run=0;e.state='ok';if(e.rig){e.rig.rag=null;e.rig.first=1}e.ap=cleanAp(${raw ? '{' + ap + '}' : '{' + BASE + ',' + ap + '}'});e.name='Robin Hale';if(typeof menuEquip=='function')menuEquip(e,e.ap.st,true);return 0})()`);
+  if (ap !== null) await E(`(()=>{const e=G.ents[1];if(!window.__p0)window.__p0=[...e.pos];e.pos=[...window.__p0];e.vel=[0,0,0];e.run=0;e.state='ok';if(e.rig){e.rig.rag=null;e.rig.first=1}e.ap=${/^rand:/.test(ap) ? `cleanAp({...randAp(rng32(${+ap.split(':')[1]})),${ap.split(':').slice(2).join(':')}})` : `cleanAp(${raw ? '{' + ap + '}' : '{' + BASE + ',' + ap + '}'})`};e.name='Robin Hale';if(typeof menuEquip=='function')menuEquip(e,e.ap.st,true);return 0})()`);
   if (pre) await E(pre + ';0');
   await tick(n || 3);
   await E(`(()=>{const c=G.ents[1];const y=(c.yaw||0)+${yaw};const W=c.rig.w;const h=${JSON.stringify(hgt)};const t=h=='head'&&W&&W.hea?add(W.hea,[0,.06,0]):add(c.pos,[0,+h||0,0]);const D=[-Math.sin(y),${pt || 0},-Math.cos(y)];CAMV.force=[madd(t,norm(D),-${d}),D,${fov}];return 0})()`);

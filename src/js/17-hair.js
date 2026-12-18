@@ -14,10 +14,10 @@ const HAIRS = {
   3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 900, flow: 'part', fall: 1, off: .02},  // long
   4: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'tie', tail: .26, off: .007},   // ponytail
   5: {len: .075, seg: 5, w: .009, lift: .45, vol: .009, col: 1, n: 1500, flow: 'messy', off: .026},            // messy
-  6: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'bun', off: .007},              // bun
+  6: {len: .0, seg: 7, w: .012, lift: .1, vol: .006, col: 1, n: 1000, flow: 'bun', off: .011},              // bun
   7: {len: .085, seg: 6, w: .012, lift: .5, vol: .016, col: 2, n: 1050, flow: 'crown', off: .03},          // curly
   8: {len: .2, seg: 9, w: .015, lift: .25, vol: .007, col: 0, n: 880, flow: 'part', fall: 1, bangs: 1, off: .018}, // bob
-  9: {len: .1, seg: 5, w: .01, lift: .2, vol: .006, col: 0, n: 1400, flow: 'back', off: .012},              // swept back
+  9: {len: .12, seg: 6, w: .01, lift: .3, vol: .008, col: 1, n: 1500, flow: 'back', off: .02},              // swept back
 };
 const hairStyleHasCards = s => !!HAIRS[s];
 const HAT_COVERS = {1: 1, 2: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1};
@@ -151,7 +151,7 @@ function buildHair(A, B, hs, bd, key) {
     /* (nothing grows from inside the throat: the scalp field reaches a few hidden mouth and neck faces) */
     const roots = scatter(B, i => (st[i * BODY_ST + 12] << 24 >> 24) * FU, S.n, rnd, -.0015)
       .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
-    const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .025, H.back + .035];
+    const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .03, H.back + .045];
     for (const R of roots) {
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
@@ -186,29 +186,29 @@ function buildHair(A, B, hs, bd, key) {
       const seg = S.seg;
       const pts = grow(p, n, dir, L, seg, lift, S.vol * (.35 + .65 * rnd()) * (.4 + .6 * edge), o);
       if (hs == 8) { /* the bob's ends curl under */ const e = pts.length - 1; pts[e] = madd(pts[e], norm([-pts[e][0], .4, -(pts[e][2] - J.hea[2])]), .012) }
-      strands.push({pts, n, w: S.w * (.75 + .5 * rnd()) * (.55 + .45 * edge), col: S.col, ao: .55 + .45 * rnd(), skin: o.fall ? 1 : 0});
+      strands.push({pts, n, w: S.w * (.75 + .5 * rnd()) * (.55 + .45 * edge), col: S.col, ao: (S.flow == 'tie' || S.flow == 'bun' || S.flow == 'back' ? .68 + .32 * rnd() : .85 + .15 * rnd()), skin: o.fall ? 1 : 0});
     }
     /* ponytail and bun: the gathered hair */
-    if (S.tail) for (let i = 0; i < 170; i++) {
-      const a = rnd() * 6.28, r = .012 * sqrt(rnd()), p = add(tie, [cos(a) * r, sin(a) * r * .8, -.005]);
+    if (S.tail) for (let i = 0; i < 260; i++) {
+      const a = rnd() * 6.28, r = .016 * sqrt(rnd()), p = add(tie, [cos(a) * r, sin(a) * r * .8, -.005]);
       const L = S.tail * hl * (.65 + .45 * rnd()), n = norm([cos(a), sin(a) * .5, -.6]);
       /* (out of the tie it bends straight down under its own weight: no plank standing out behind) */
       const pts = [p]; let q = [...p], d = norm([cos(a) * .3, -.5, -.75]);
       const seg = 9;
       for (let k = 1; k <= seg; k++) {
-        const t = k / seg; d = norm(mix3(d, [cos(a) * .1 * (1 - t), -1, -.1], .5)); q = madd(q, d, L / seg);
+        const t = k / seg; d = norm(mix3(d, [cos(a) * .1 * (1 - t), -1, .22 * (1 - t)], .5)); q = madd(q, d, L / seg);   // (its weight lays it on the nape)
         /* the tail spreads, then narrows to its tips */
-        const sp = .016 * sin(PI * min(1, t * 1.2)) * (.6 + .4 * rnd());
-        const qq = add(q, [cos(a) * sp, 0, sin(a) * sp * .6]); H.pushOut(qq, .004); pts.push(qq);
+        const sp = .02 * sin(PI * min(1, t * 1.1)) * (.6 + .4 * rnd()) * (1 - .4 * t);
+        const qq = add(q, [cos(a) * sp, 0, sin(a) * sp * .6]); H.pushOut(qq, .006 + r * .6); pts.push(qq);
       }
-      strands.push({pts, n, w: .014 * (.8 + .4 * rnd()), col: 1, ao: .6 + .4 * rnd(), skin: 1});
+      strands.push({pts, n, w: .016 * (.8 + .4 * rnd()), col: 1, ao: .85 + .15 * rnd(), skin: 1, c: 'tail'});
     }
-    if (hs == 6) for (let i = 0; i < 150; i++) {
+    if (hs == 6) for (let i = 0; i < 230; i++) {
       /* the bun: strands wound round a ball */
-      const a0 = rnd() * 6.28, b0 = (rnd() - .5) * 2.2, r = .033 + .006 * rnd(), pts = [];
+      const a0 = rnd() * 6.28, b0 = (rnd() - .5) * 2.2, r = .036 + .008 * rnd(), pts = [];
       for (let k = 0; k <= 6; k++) { const a = a0 + k * .45, b = b0 + sin(k * .7 + a0) * .25; pts.push(add(bun, [cos(a) * cos(b) * r, sin(b) * r * .85, sin(a) * cos(b) * r * .8 - .01])) }
       const c = pts[3], n = norm(sub(c, bun));
-      strands.push({pts, n, w: .014, col: 1, ao: .6 + .4 * rnd(), skin: 0});
+      strands.push({pts, n, w: .014, col: 1, ao: .85 + .15 * rnd(), skin: 0, c: bun});
     }
     /* flyaways: a few loose hairs that catch the light */
     const nf = hs == 5 ? 40 : hs == 7 ? 30 : 14;
@@ -234,10 +234,14 @@ function buildHair(A, B, hs, bd, key) {
         const dir = norm(sub([0, -1, .15], mul(n, dot([0, -1, .15], n))));
         let L = (long ? (chin ? .09 + .05 * rnd() : .03) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
         const pts = grow(p, n, dir, L, long && chin ? 7 : 3, long ? .3 : .25, .0025, {fall: long && chin ? 1 : 0, curl: .25, ph: rnd() * 6});
-        strands.push({pts, n, w: (long ? .009 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .6 + .4 * rnd(), skin: long && chin ? 1 : 0});
+        strands.push({pts, n, w: (long ? .009 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .85 + .15 * rnd(), skin: long && chin ? 1 : 0, c: 'beard'});
       }
     }
   }
+  /* shading: how deep in the hair each point sits (inner layers and roots in the shade of the hair over them),
+     and the centre the whole head of hair is lit round (one soft volume, not a pile of flat cards) */
+  const thick = S ? max(.008, S.off || .01) : .01;
+  for (const s of strands) s.ao2 = s.pts.map(p => { const d = H.sdf(p)[0]; return clamp(.42 + .58 * smooth(-.0005, thick + .004, d), 0, 1) * s.ao });
   return hairMesh(strands, key, J);
 }
 
@@ -249,6 +253,17 @@ function hairMesh(strands, key, J) {
   const buf = new ArrayBuffer(nv * HAIRV), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), FW = HAIRV / 4;
   const big = nv > 65535, idx = big ? new Uint32Array(ni) : new Uint16Array(ni);
   const neckY = J.nec[1] - .02;
+  /* the volume the hair is lit as: a capsule down from the middle of the head (hanging hair faces out from
+     the body's axis), the bun's ball, the tail's own axis, the jaw for beards */
+  const hc = [J.hea[0], J.hea[1] + .07, J.hea[2] - .01];
+  const volN = (s, q, k) => {
+    let c;
+    if (Array.isArray(s.c)) c = s.c;
+    else if (s.c == 'tail') c = [s.pts[0][0], q[1], s.pts[0][2] + .012 - .01 * k / s.pts.length];
+    else if (s.c == 'beard') c = [0, min(q[1] + .03, J.hea[1]), J.hea[2] + .02];
+    else c = [hc[0], min(q[1], hc[1]), hc[2] - (q[1] < hc[1] ? .02 : 0)];
+    return norm(sub(q, c));
+  };
   let v = 0, ii = 0; const starts = [];
   for (const s of strands) {
     starts.push(ii);
@@ -256,11 +271,12 @@ function hairMesh(strands, key, J) {
     for (let k = 0; k < m; k++) {
       const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)]));
       let side = cross(d, s.n); if (len(side) < 1e-4) side = cross(d, [1, 0, 0]); side = norm(side);
-      const nrm_ = norm(cross(side, d)), w = s.w * (1 - .55 * t * t);
+      /* lit as part of the volume, with a little of the card's own facing for texture */
+      const vn = volN(s, P[k], k), cn = norm(cross(side, d)), nrm_ = norm(madd(mul(vn, .8), cn, dot(cn, vn) < 0 ? -.2 : .2)), w = s.w * (1 - .55 * t * t);
       for (let e = 0; e < 2; e++) {
         const q = madd(P[k], side, (e - .5) * w), o = v * HAIRV;
         f[v * FW] = q[0]; f[v * FW + 1] = q[1]; f[v * FW + 2] = q[2];
-        i8[o + 12] = nrm_[0] * 127; i8[o + 13] = nrm_[1] * 127; i8[o + 14] = nrm_[2] * 127; i8[o + 15] = clamp(s.ao * (.55 + .45 * t), 0, 1) * 127;
+        i8[o + 12] = nrm_[0] * 127; i8[o + 13] = nrm_[1] * 127; i8[o + 14] = nrm_[2] * 127; i8[o + 15] = clamp(s.ao2 ? s.ao2[k] : s.ao * (.55 + .45 * t), 0, 1) * 127;
         u8[o + 16] = 20; u8[o + 19] = 255;
         /* weights: the head; hair lying on the back also follows the chest */
         const wc = s.skin ? clamp((neckY - q[1]) / .14, 0, .8) : 0, wh = 1 - wc;
@@ -317,7 +333,8 @@ function drawHair(e, A, B, P, main, d) {
 function shellLens(A) {
   const fc = A.f | 0, masked = fc == 2 || fc == 3 || fc == 4 || fc == 9, covered = fc == 4 || fc == 9 || (A.hat | 0) == 3 || ghillieOn(A);
   const bd = masked || fc == 1 || fc == 8 || isFem(A) && !(A.beard > 0) ? 0 : A.beard | 0, hs = covered ? 0 : A.hair | 0;
-  return [bd == 2 || bd == 3 ? .009 : bd == 5 ? .008 : bd == 4 ? .0022 : 0, hs == 1 ? .0045 : hs >= 2 ? .005 : 0,
+  return [bd == 2 || bd == 3 ? .009 : bd == 5 ? .008 : 0,   // (stubble is a shadow in the skin, not shells)
+    hs == 1 ? .0045 : hs >= 2 ? .005 : 0,
     fc == 2 || fc == 3 || fc == 9 || fc == 4 ? 0 : .0016, bd == 1 || bd == 2 || bd == 3 || bd == 5 ? .008 : 0];
 }
 function drawShells(A, B, P, d) {

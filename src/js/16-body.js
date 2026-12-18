@@ -154,6 +154,7 @@ function buildBody(A) {
   const G = new Int8Array(nv * 8);
   const cover = new Float32Array(nv * 4);   // soft coverage: top/jacket, trousers, boots, face cover
   const infl = new Float32Array(nv);
+  const hemB = new Uint8Array(nv), y0s = new Float32Array(nv);   // which garment edges are level hems (moved with the cloth below)
   const FU = HUMF, q8 = v => clamp(round(v / FU), -127, 127);
   const sides = {L: 1, R: -1};
   const arm = {};
@@ -219,18 +220,27 @@ function buildBody(A) {
     let cb = collarOn ? (stand ? min(-neckF, neckF + .05) : min(neckF + .01, .042 - neckF, max(fT, fJ) + .004)) : -.2;
     /* a scarf wrapped round the neck takes the collar's place: from just below the neckline up the neck */
     if (scarf) { const r = hypot(p[0], (p[2] - J.nec[2]) * .9); cb = hd > .75 ? -.05 : min(.014 - neckF, neckF + .055, .095 - r) }
+    /* level hems: the edge is a height on the body, so it must follow the cloth when the cloth moves (step 3) */
+    y0s[i] = p[1];
+    if (fT == hemOf(top.hem)) hemB[i] |= 1;
+    if (jk && fJ == p[1] - (waistY + jk.hem)) hemB[i] |= 2;
+    if (fP == p[1] - (tr.len == 'short' ? kneeY + .06 : ankY + .02)) hemB[i] |= 4;
+    if (fB == bootTop - p[1]) hemB[i] |= 8;
     const o = i * 8;
     G[o] = q8(fT); G[o + 1] = q8(fJ); G[o + 2] = q8(fP); G[o + 3] = q8(fB); G[o + 4] = q8(fG); G[o + 5] = q8(cb); G[o + 6] = q8(tr.pocket ? 0 : -.1); G[o + 7] = 0;
     /* how much cloth this vertex carries */
     const cT = sstep(-.006, .01, fT), cJ = sstep(-.006, .01, fJ), cP = sstep(-.006, .012, fP), cB = sstep(-.01, .01, fB), cG = sstep(-.004, .006, fG);
     cover[i * 4] = max(cT, cJ); cover[i * 4 + 1] = cP * (1 - cB * .7); cover[i * 4 + 2] = cB;
-    let t = cT * top.t + cP * tr.t * (1 - cT * .3) + cB * bt.t + cG * .003;
-    if (jk) t += cJ * jk.t;
+    /* thickness ramps in over a few centimetres from each edge: the edge itself is drawn by the shader as a
+       straight line on a smooth surface (a step in the mesh would follow its triangles in a sawtooth) */
+    const tT = sstep(-.004, .028, fT), tJ = sstep(-.004, .028, fJ), tP = sstep(-.004, .03, fP), tB = sstep(-.006, .02, fB);
+    let t = tT * top.t + tP * tr.t * (1 - tT * .3) + tB * bt.t + cG * .003;
+    if (jk) t += tJ * jk.t;
     /* hang: jackets and shirts fall straight from the chest instead of hugging the waist */
-    const hang = max(top.hang * cT, jk ? jk.hang * cJ : 0) * (1 - onArm) * sstep(chestY, waistY - .05, p[1]) * (1 - lw * .6);
+    const hang = max(top.hang * tT, jk ? jk.hang * tJ : 0) * (1 - onArm) * sstep(chestY, waistY - .05, p[1]) * (1 - lw * .6);
     t += hang * (front > 0 ? 1 : .6);
     /* sleeves stand off the arm toward their hem; joggers gather at the ankle; rubber boots stand off the calf */
-    if (top.sl == 'short' && aw > .4) t += cT * .006 * sstep(.04, 0, abs(fT - .02));
+    if (top.sl == 'short' && aw > .4) t += cT * .0045 * sstep(.06, 0, fT);   // (a short sleeve flares a little to its hem)
     if (tr.len == 'cuff') t -= cP * .004 * sstep(ankY + .14, ankY + .05, p[1]);
     if (bt.top > .1 && lw > .5) t += cB * .012 * sstep(HUMLAND.boot - .04, HUMLAND.boot + .1, p[1]);
     if (scarf) { if (cb > -.012) { const a = atan2(p[0], p[2] - J.nec[2]); t += sstep(-.008, .008, cb) * (.016 + .005 * sin(a * 3 + p[1] * 90) + .004 * sin(p[1] * 260 + a)) } }
@@ -250,6 +260,7 @@ function buildBody(A) {
   let N = vertexNormals(P, BODY.tri, nv);
   for (let i = 0; i < nv; i++) { const t = infl[i]; if (t) { P[i * 3] += N[i * 3] * t; P[i * 3 + 1] += N[i * 3 + 1] * t; P[i * 3 + 2] += N[i * 3 + 2] * t } }
   const skirt = drapeTorso(P, cover, J, top, jk);
+  drapeLegs(P, cover, J, tr);
   looseCloth(P, cover, J, tr, top, jk);
   /* footwear: a lower, longer toe box instead of the round bulb the toes make under the leather */
   { const az = J.anL[2], bz = J.baL ? J.baL[2] : az + .14, fw = BODY.footW;
@@ -259,6 +270,11 @@ function buildBody(A) {
       if (t > 0 && y > .02) P[i * 3 + 1] = .02 + (y - .02) * (1 - .28 * t);
     } }
   N = vertexNormals(P, BODY.tri, nv);
+  for (let i = 0; i < nv; i++) {
+    const b = hemB[i]; if (!b) continue;
+    const d = round((P[i * 3 + 1] - y0s[i]) / FU), o = i * 8, ad = (k, v) => { G[o + k] = clamp(G[o + k] + v, -127, 127) };
+    if (b & 1) ad(0, d); if (b & 2) ad(1, d); if (b & 4) ad(2, d); if (b & 8) ad(3, -d);
+  }
   /* 4. upload */
   const buf = new ArrayBuffer(nv * BODY_DY), f = new Float32Array(buf), i8 = new Int8Array(buf), FW = BODY_DY / 4;
   for (let i = 0; i < nv; i++) {
@@ -279,6 +295,56 @@ function buildBody(A) {
   const disp = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) disp[i] = shapeOnly[i] - pos0[i];
   return {va, dyn, J, W, eyes, land, tag, P, N, disp, skirt, A: {...A},
     free() { gl.deleteBuffer(dyn); gl.deleteVertexArray(va); this.hp = null }};
+}
+
+/* Trouser legs hang: each leg is cut into 1 cm slices round its own axis, each slice is pushed out to its convex
+   hull, and down each side of the leg the cloth falls from whatever sticks out above (the seat, the thigh, the
+   knee, the calf) narrowing only slowly, so a trouser leg is a hanging tube that bridges the hollow behind the
+   knee and the shin instead of a legging painted onto the muscles. TAPER: how fast each style narrows (m per m). */
+const LEG_TAPER = [.07, .12, .06, .1, .05];
+function drapeLegs(P, cover, J, tr) {
+  const {nv, legW, st} = BODY, ti = max(0, TROUSERS.indexOf(tr)), taper = LEG_TAPER[ti], NA = 40, DY = .01;
+  const y0 = J.anL[1] - .02, y1 = J.hiL[1] - .05, NY = ceil((y1 - y0) / DY) + 1;
+  for (const side of [1, -1]) {
+    const S = side > 0 ? 'L' : 'R', hi = J['hi' + S], kn = J['kn' + S], an = J['an' + S];
+    /* the leg's axis at a height: down the thigh bone, then the shin */
+    const axis = y => { const t = y >= kn[1] ? clamp((y - kn[1]) / (hi[1] - kn[1])) : clamp((y - an[1]) / (kn[1] - an[1])) - 1; return t >= 0 ? [lerp(kn[0], hi[0], t), lerp(kn[2], hi[2], t)] : [lerp(an[0], kn[0], t + 1), lerp(an[2], kn[2], t + 1)] };
+    const idx = [];
+    for (let i = 0; i < nv; i++) {
+      if (st[i * BODY_ST + 8] != 0 || legW[i] < .5 || P[i * 3] * side < 0) continue;
+      const y = P[i * 3 + 1]; if (y >= y0 && y <= y1 + DY) idx.push(i);
+    }
+    const slice = y => clamp((y - y0) / DY, 0, NY - 1.001), sec = (x, z) => ((atan2(x, z) + PI) / (2 * PI) * NA) % NA;
+    const R = new Float32Array(NY * NA), PX = new Float32Array(NY * NA), PZ = new Float32Array(NY * NA);
+    for (const i of idx) {
+      const y = P[i * 3 + 1], c = axis(y), x = P[i * 3] - c[0], z = P[i * 3 + 2] - c[1], r = hypot(x, z), k = round(slice(y)) * NA + floor(sec(x, z)) % NA;
+      if (r > R[k]) { R[k] = r; PX[k] = x; PZ[k] = z }
+    }
+    const H = new Float32Array(NY * NA);
+    for (let b = 0; b < NY; b++) {
+      const pts = []; for (let s_ = 0; s_ < NA; s_++) if (R[b * NA + s_] > 0) pts.push([PX[b * NA + s_], PZ[b * NA + s_]]);
+      if (pts.length < 5) continue;
+      const Hl = convexHull2(pts);
+      for (let s_ = 0; s_ < NA; s_++) { const a = (s_ + .5) / NA * 2 * PI - PI; H[b * NA + s_] = rayHull2(Hl, sin(a), cos(a)) }
+    }
+    /* from the top down: the cloth's radius never drops faster than the taper (it hangs from what is above) */
+    const V = new Float32Array(H);
+    for (let s_ = 0; s_ < NA; s_++) for (let b = NY - 2; b >= 0; b--) V[b * NA + s_] = max(V[b * NA + s_], V[(b + 1) * NA + s_] - taper * DY);
+    /* joggers gather into their cuff */
+    if (tr.len == 'cuff') for (let b = 0; b < NY; b++) { const k = sstep(an[1] + .14, an[1] + .05, y0 + b * DY); for (let s_ = 0; s_ < NA; s_++) V[b * NA + s_] = lerp(V[b * NA + s_], H[b * NA + s_], k) }
+    const samp = (f, sc) => { const b = floor(f), fb = f - b, b1 = min(NY - 1, b + 1), s0 = floor(sc) % NA, s1 = (s0 + 1) % NA, fs = sc - floor(sc);
+      return lerp(lerp(V[b * NA + s0], V[b * NA + s1], fs), lerp(V[b1 * NA + s0], V[b1 * NA + s1], fs), fb) };
+    for (const i of idx) {
+      const w = cover[i * 4 + 1]; if (w < .02) continue;
+      const y = P[i * 3 + 1], c = axis(y), x = P[i * 3] - c[0], z = P[i * 3 + 2] - c[1], r = hypot(x, z); if (r < .005) continue;
+      /* (fades in below the crotch, where the torso's drape takes over) */
+      const want = samp(slice(y), (sec(x, z) - .5 + NA) % NA), k = w * sstep(y1, y1 - .05, y);
+      if (want <= r) continue;
+      let nx = c[0] + x * (1 + (want / r - 1) * k), nz = c[1] + z * (1 + (want / r - 1) * k);
+      if (nx * side < .004) nx = side * min(.004, P[i * 3] * side);   // never across the middle into the other leg
+      P[i * 3] = nx; P[i * 3 + 2] = nz;
+    }
+  }
 }
 
 /* Cloth does not cling: below the thigh, trouser legs hang as rounded tubes wider than the shin and
