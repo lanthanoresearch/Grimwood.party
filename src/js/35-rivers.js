@@ -122,9 +122,23 @@ function riverScore(P, pen) {
 /* ---------- profiles ---------- */
 function riverProfiles(R) {
   const Rx = RIVERS; RIVERS = [];
-  for (const Rv of Rx) { riverProfile(R, Rv); RIVERS.push(Rv) }
+  for (const Rv of Rx) { riverTrim(Rv); riverProfile(R, Rv); RIVERS.push(Rv) }
   for (const Rv of RIVERS) riverRegister(Rv);
   for (const Rv of RIVERS) riverDress(R, Rv);
+}
+/* A river's water can only fall so steeply, so where its course starts high it would sit at the bottom of a canyon.
+   It rises where its level first comes near the ground instead: the head of the course before that is dropped. */
+function riverTrim(Rv) {
+  const n = Rv.n, G = new Float32Array(n), Ln = new Float32Array(n);
+  for (let i = 0; i < n; i++) G[i] = hDry(Rv.X[i], Rv.Z[i]);
+  let lv = 1e9;
+  for (let i = 0; i < n; i++) { let g = G[i]; for (let j = max(0, i - 3); j <= min(n - 1, i + 3); j++) g = min(g, G[j]); lv = min(lv, g - .75); Ln[i] = lv }
+  for (let i = n - 2; i >= 0; i--) Ln[i] = min(Ln[i], Ln[i + 1] + .06 * RSTEP);
+  let i0 = 0;
+  while (i0 < n - 160 && G[i0] - Ln[i0] > 2.6) i0++;
+  if (!i0) return;
+  for (const c of RCH_) Rv[c] = Rv[c].slice(i0);
+  Rv.n = n - i0;
 }
 /* trails and the road that cross a river: [{s, x, z, k: 'road'|'trail', dir}] */
 function riverCrossings(Rv) {
@@ -164,8 +178,11 @@ function riverProfile(R, Rv) {
   /* the land along the course and the highest the water may stand: below it, never rising, never steeper than 6% */
   const G = new Float32Array(n), Ln = new Float32Array(n);
   for (let i = 0; i < n; i++) G[i] = hDry(X[i], Z[i]);
+  /* the banks either side must stand above the water too, or the river would need dykes along a hillside */
+  const GS = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const nx = -TZ[i], nz = TX[i]; GS[i] = min(hDry(X[i] + nx * 10, Z[i] + nz * 10), hDry(X[i] - nx * 10, Z[i] - nz * 10)) }
   let lv = 1e9;
-  for (let i = 0; i < n; i++) { let g = G[i]; for (let j = max(0, i - 3); j <= min(n - 1, i + 3); j++) g = min(g, G[j]); lv = min(lv, g - .75); Ln[i] = lv }
+  for (let i = 0; i < n; i++) { let g = G[i], gs = GS[i]; for (let j = max(0, i - 3); j <= min(n - 1, i + 3); j++) { g = min(g, G[j]); gs = min(gs, GS[j]) } lv = min(lv, g - .75, gs - .3); Ln[i] = lv }
   for (let i = n - 2; i >= 0; i--) Ln[i] = min(Ln[i], Ln[i + 1] + .06 * RSTEP);
   const S_ = (n - 1) * RSTEP;
   const slopeAt = (s, w) => { const i = clamp(round(s / RSTEP), 0, n - 1), j = clamp(round((s + w) / RSTEP), 0, n - 1); return j > i ? (Ln[i] - Ln[j]) / ((j - i) * RSTEP) : 0 };
@@ -232,7 +249,9 @@ function riverProfile(R, Rv) {
     const nb_ = S[i] - r.s0 < B && k > 0 ? rch[k - 1] : r.s1 - S[i] < B && k < rch.length - 1 ? rch[k + 1] : null;
     const w = nb_ ? .5 * (1 - smooth(0, B, nb_ === rch[k - 1] ? S[i] - r.s0 : r.s1 - S[i])) : 0;
     const T = REACH[r.t], T2 = nb_ ? REACH[nb_.t] : T, mx = (a, b) => lerp(a, b, w);
-    const hw = mx(r.hw, nb_ ? nb_.hw : r.hw), D = mx(r.D, nb_ ? nb_.D : r.D);
+    /* where it rises it is a spring-fed trickle that widens and deepens over the first sixty metres */
+    const hd = smooth(-10, 70, S[i]);
+    const hw = mx(r.hw, nb_ ? nb_.hw : r.hw) * lerp(.22, 1, hd), D = mx(r.D, nb_ ? nb_.D : r.D) * lerp(.3, 1, hd);
     let v = mx(r.v, nb_ ? nb_.v : r.v), tu = mx(T.tu, T2.tu);
     /* a steep stretch inside a calm reach is a riffle */
     const sl = (L[max(0, i - 2)] - L[min(n - 1, i + 2)]) / (RSTEP * 4);
@@ -244,12 +263,12 @@ function riverProfile(R, Rv) {
     Rv.HC[i] = hw; Rv.D[i] = D; Rv.TH[i] = th; Rv.V[i] = v; Rv.TU[i] = tu; Rv.GR[i] = mx(T.gr, T2.gr) * lerp(1, .6, bar * .5);
     Rv.WL[i] = hw; Rv.WR[i] = hw;
     Rv.PL[i] = sg > 0 ? pin : pout; Rv.PR[i] = sg > 0 ? pout : pin;
-    const bsIn = lerp(.32, .05, bar), bsOut = lerp(.32, .5, bar), ucOut = .75 * bar;
+    const bsIn = lerp(.3, .05, bar), bsOut = lerp(.3, .38, bar), ucOut = .4 * bar;
     Rv.BL[i] = sg > 0 ? bsIn : bsOut; Rv.BR[i] = sg > 0 ? bsOut : bsIn; Rv.UL[i] = sg > 0 ? 0 : ucOut; Rv.UR[i] = sg > 0 ? ucOut : 0;
     /* eddies: both banks where a rapid opens into slower water, the inside of a sharp bend */
     const e1 = (r.t == 'pool' || r.t == 'run' || r.t == 'ford') ? smooth(36, 4, after[i]) * smooth(-1, 6, after[i]) : 0, e2 = (r.t == 'pool' || r.t == 'run') ? bar * .7 : 0;
     Rv.ED[i] = max(e1, e2); Rv.ES[i] = e1 > e2 ? 2 : sg;
-    Rv.VS[i] = r.t == 'rapid' || r.t == 'chute' ? .75 : .5 + .15 * frac(r.q * 7);
+    Rv.VS[i] = r.t == 'rapid' || r.t == 'chute' ? .5 : .36 + .1 * frac(r.q * 7);   /* walkable at a run: steeper banks trip runners */
     Rv.FT[i] = clamp(hw / 9) * smooth(1, .3, v);
     Rv.TY[i] = RTYPES.indexOf(r.t) + w * 0;
   }
@@ -273,11 +292,24 @@ function riverProfile(R, Rv) {
     for (const o of [W + 14, W + 34, W + 60]) { g = max(g, hDry(X[i] + nx * o, Z[i] + nz * o), hDry(X[i] - nx * o, Z[i] - nz * o)) }
     Rv.CR[i] = min(78, W + 12 + max(0, g - L[i] - 2) / Rv.VS[i]);
   }
+  /* the reach changes slowly along the river (a moving maximum, then an average), so neighbouring segments agree */
+  { const c = Rv.CR, m = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = 0; for (let j = max(0, i - 6); j <= min(n - 1, i + 6); j++) v = max(v, c[j]); m[i] = v }
+    for (let i = 0; i < n; i++) { let v = 0, w = 0; for (let j = max(0, i - 6); j <= min(n - 1, i + 6); j++) { v += m[j]; w++ } c[i] = v / w } }
   /* the source: a spring pond the river flows out of */
+  /* (only where the ground holds it in all round: the biggest that fits, or none and the river rises from the ground) */
   {
-    const r = 13 + R() * 7, P = { x: X[0] - TX[0] * r * .82, z: Z[0] - TZ[0] * r * .82, R: r, D: 1.6 + R() * .8, k: R() * 40, L: L[0], src: Rv };
-    PONDS.push(P); fgAdd(P.x - P.R - 20, P.z - P.R - 20, P.x + P.R + 20, P.z + P.R + 20, 'po', P);
-    Rv.src = P;
+    const D = 1.6 + R() * .8, k = R() * 40;
+    for (const r of [20, 17, 14, 11, 8, 6]) {
+      const P = { x: X[0] - TX[0] * r * .82, z: Z[0] - TZ[0] * r * .82, R: r, D, k, L: L[0], src: Rv };
+      let lo = 1e9; for (let j = 0; j < 16; j++) { const a = j / 16 * TAU, q = r * 1.15 + 1.5; lo = min(lo, hDry(P.x + cos(a) * q, P.z + sin(a) * q)) }
+      if (lo - .3 < P.L - .35 || pondRise(P) > 9) continue;
+      P.L = min(P.L, lo - .3);                 /* a little below the river's head at most: it spills out over a riffle */
+      pondAdd(P); Rv.src = P;
+      /* the river leaves its pond level for the first twenty metres, so the pond never stands above the banks of its outlet */
+      for (let i = 0; i < n && S[i] < 22; i++) L[i] = max(L[i], P.L);
+      break;
+    }
   }
 }
 /* put a river's segments into the feature grids: FGRID (shaping the land, 32 m) and WGRID (water queries, 8 m) */
@@ -290,53 +322,99 @@ function riverRegister(Rv) {
   }
 }
 
-/* ---------- the shape of the land around a river (called from hFeat) ---------- */
-const RQ = { R: null, i: 0, t: 0, u: 0, d: 0 };
-/* nearest river segment to (x,z) among the grid entries; lim: only within each segment's own reach (carve radius) */
-function rvNear(list, x, z, o, lim) {
+/* ---------- the shape of the land around a river (called from waterCarve in 21-layout) ---------- */
+/* the floor and ceiling a river gives the land at (x,z) (see waterCarve in 21-layout). The grid entries of one river
+   come in runs of neighbouring segments; within a run, every segment about as near as the nearest one has a say,
+   weighted by how near it is. Near the water only the nearest counts (the window is a fraction of the distance), far up
+   the valley walls a few do, so on the inside of a bend, where the nearest point on the river jumps from one stretch to
+   another, the land still changes smoothly. */
+const RSH = { lo: 0, fl: 0, hi: 0, fc: 0 };
+function runBlend(list, x, z, river) {
+  let k0 = 0;
+  while (k0 < list.length) {
+    /* the run: entries k0..k1-1 */
+    const e0 = list[k0], key = river ? e0.R : e0.ci;
+    let k1 = k0 + 1, li = river ? e0.i : e0.i, dmin = 1e9, rmax = 0;
+    for (; k1 <= list.length; k1++) {
+      const e = list[k1 - 1];
+      if (k1 - 1 > k0 && ((river ? e.R : e.ci) !== key || e.i - li > 3)) break;
+      li = e.i;
+      const d = river ? rvSegD(e.R, e.i, x, z) : segD(e, x, z);
+      if (d < dmin) dmin = d;
+      const r = river ? max(e.R.CR[e.i], e.R.CR[e.i + 1]) : e.cr;
+      if (r > rmax) rmax = r;
+    }
+    k1--;
+    if (dmin < rmax) {
+      const win = clamp(dmin * .4, .4, 9);
+      let W = 0, lo = 0, fl = 0, hi = 0, fc = 0;
+      for (let k = k0; k < k1; k++) {
+        const e = list[k];
+        let t, d;
+        if (river) { const Rv = e.R, i = e.i, ax = Rv.X[i], az = Rv.Z[i], dx = Rv.X[i + 1] - ax, dz = Rv.Z[i + 1] - az; t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); d = hypot(x - ax - dx * t, z - az - dz * t) }
+        else { const ax = e.a[0], az = e.a[1], bx = e.b[0] - ax, bz = e.b[1] - az; t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz)); d = hypot(x - ax - bx * t, z - az - bz * t) }
+        const q = (d - dmin) / win;
+        if (!(q < 1)) continue;
+        const w = (1 - q) * (1 - q) * (1 - q);
+        if (river) riverShape(e.R, e.i, t, d, x, z); else creekShape(e, t, d, x, z);
+        W += w; lo += RSH.lo * w; fl += RSH.fl * w; hi += RSH.hi * w; fc += RSH.fc * w;
+      }
+      if (W > 0) wcPush(lo / W, fl / W, hi / W, fc / W);
+    }
+    k0 = k1;
+  }
+}
+function rvSegD(Rv, i, x, z) {
+  const ax = Rv.X[i], az = Rv.Z[i], dx = Rv.X[i + 1] - ax, dz = Rv.Z[i + 1] - az;
+  const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+  return hypot(x - ax - dx * t, z - az - dz * t);
+}
+function riverShapes(list, x, z) { runBlend(list, x, z, 1) }
+/* one segment's say: sets RSH (inside the water floor = ceiling = the bed; outside a low levee and the banks) */
+function riverShape(Rv, i, t, d, x, z) {
+  const cr = rvI(Rv, 'CR', i, t);
+  const ax = Rv.X[i], az = Rv.Z[i], dx = Rv.X[i + 1] - ax, dz = Rv.Z[i + 1] - az;
+  const u = (-dz * (x - ax - dx * t) + dx * (z - az - dz * t)) >= 0 ? d : -d;   /* + left of the segment */
+  const L = rvI(Rv, 'L', i, t), wl = rvI(Rv, 'WL', i, t), wr = rvI(Rv, 'WR', i, t);
+  const dep = rvDepth(Rv, i, t, u);
+  if (dep >= 0) {
+    /* the bed: the cross section, a little uneven away from the edges; it meets the bank at the waterline */
+    const g = rvI(Rv, 'GR', i, t), inset = u >= 0 ? wl - u : u + wr, m = smooth(0, 1.2, inset);
+    RSH.lo = RSH.hi = L + WEDGE - dep - (WEDGE + .06 + (.04 + .05 * g) * (n2(x / 6.5, z / 6.5) * .5 + .5)) * m; RSH.fl = RSH.fc = 0;
+    return;
+  }
+  /* banks: a gravel bar on the inside of a bend, an undercut bank on the outside, then the valley walls */
+  const left = u >= 0, xo = left ? u - wl : -wr - u;
+  const bs = rvI(Rv, left ? 'BL' : 'BR', i, t), uc = rvI(Rv, left ? 'UL' : 'UR', i, t), vs = rvI(Rv, 'VS', i, t);
+  RSH.lo = L + WEDGE + .06 * xo; RSH.fl = smooth(4, 10, xo);
+  RSH.hi = L + WEDGE + uc * smooth(0, 2.6, xo) + bs * xo + (vs - bs) * max(0, xo - 6) * smooth(4, 10, xo) + .35 * n2(x / 11, z / 11) * smooth(1, 6, xo);
+  RSH.fc = smooth(cr - 10, cr, d);
+}
+/* nearest river segment to (x,z) among the grid entries (water queries, 36-water-data) */
+function rvNear(list, x, z, o) {
   let bd = 1e9, bR = null;
   for (let k = 0; k < list.length; k++) {
     const e = list[k], Rv = e.R, i = e.i, ax = Rv.X[i], az = Rv.Z[i], dx = Rv.X[i + 1] - ax, dz = Rv.Z[i + 1] - az;
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)), px = x - ax - dx * t, pz = z - az - dz * t, d = hypot(px, pz);
+    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)), d = hypot(x - ax - dx * t, z - az - dz * t);
     if (d >= bd) continue;
-    if (lim && d > lerp(Rv.CR[i], Rv.CR[i + 1], t)) continue;
     bd = d; bR = Rv; o.i = i; o.t = t;
   }
   if (!bR) return null;
   o.R = bR; o.d = bd;
-  /* lateral sign relative to the left normal (-tz, tx) of the segment */
   const Rv = bR, i = o.i, dx = Rv.X[i + 1] - Rv.X[i], dz = Rv.Z[i + 1] - Rv.Z[i];
   const ax = x - Rv.X[i] - dx * o.t, az = z - Rv.Z[i] - dz * o.t;
   o.u = (-dz * ax + dx * az) >= 0 ? bd : -bd;
   return o;
 }
 const rvI = (Rv, c, i, t) => { const a = Rv[c]; return a[i] + (a[i + 1] - a[i]) * t };
-/* depth below the water line at lateral offset u (signed metres, + left) of a river cross section */
+/* depth below the water line at lateral offset u (signed metres, + left) of a river cross section; < 0 outside */
 function rvDepth(Rv, i, t, u) {
   const th = rvI(Rv, 'TH', i, t), wl = rvI(Rv, 'WL', i, t), wr = rvI(Rv, 'WR', i, t);
   if (u >= wl || u <= -wr) return -1;
-  const q = u >= th ? (u - th) / (wl - th) : (th - u) / (wr + th), p = u >= th ? rvI(Rv, 'PL', i, t) : rvI(Rv, 'PR', i, t);
-  return rvI(Rv, 'D', i, t) * (1 - pow(clamp(q), p));
-}
-function riverCarve(list, x, z, h) {
-  const q = rvNear(list, x, z, RQ, 1);
-  if (!q) return h;
-  const Rv = q.R, i = q.i, t = q.t, u = q.u, L = rvI(Rv, 'L', i, t);
-  const wl = rvI(Rv, 'WL', i, t), wr = rvI(Rv, 'WR', i, t);
-  const dep = rvDepth(Rv, i, t, u);
-  if (dep >= 0) {
-    /* the bed: the cross section, a little uneven */
-    const g = rvI(Rv, 'GR', i, t);
-    return min(h, L - .04 - dep - (.05 + .05 * g) * (n2(x * .45, z * .45) * .5 + .5) + .025);
-  }
-  /* banks: a gravel bar on the inside of a bend, an undercut step on the outside, then the valley walls */
-  const left = u >= 0, xo = left ? u - wl : -wr - u;
-  const bs = rvI(Rv, left ? 'BL' : 'BR', i, t), uc = rvI(Rv, left ? 'UL' : 'UR', i, t), vs = rvI(Rv, 'VS', i, t);
-  const bank = .04 + uc * smooth(0, .55, xo) + bs * xo + (vs - bs) * max(0, xo - 6) * smooth(5, 9, xo) + .35 * n2(x / 6, z / 6) * smooth(1, 5, xo);
-  let hc = min(h, L + bank);
-  if (xo < 10) hc = lerp(max(hc, L + .04 + .06 * xo), hc, smooth(5, 10, xo));     /* a low levee where the land falls away */
-  const cr = rvI(Rv, 'CR', i, t);
-  return lerp(hc, h, smooth(cr - 10, cr, q.d));
+  const span = u >= th ? wl - th : wr + th, q = (u >= th ? u - th : th - u) / span, D = rvI(Rv, 'D', i, t);
+  /* the side's steepness, but never a wall: at most about 50 degrees where it meets the bank */
+  const p = min(u >= th ? rvI(Rv, 'PL', i, t) : rvI(Rv, 'PR', i, t), 1.05 * span / D);
+  return D * (1 - pow(clamp(q), p));
 }
 
 /* ---------- rocks, logs and stepping stones ---------- */

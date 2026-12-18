@@ -2,8 +2,8 @@
    Host-authoritative rules (no DOM, no GL) plus the client-side look of it (ripples, splashes, bubbles,
    the underwater view), which every client works out for itself from what it can see.
 
-   The water itself comes from 33-water (waterInfo, waterDisturb, waterSplash, WATER_EV). Until that is in,
-   wQ() falls back to waterAt() with no current, and tests can put a fake river in WB.fake.
+   The water itself comes from 36-water-data (waterInfo, waterDisturb, waterSplash, WATER_EV); tests can put a fake
+   river in WB.fake.
 
    Entity fields (all people and the creature):
      wL      water surface y at the body, or null on dry land
@@ -18,34 +18,14 @@
      wclb    climbing out at a bank, log or bridge: {t, a, b, e, yaw}
      wbob    how far a tired swimmer's head is slipping under (m) */
 
-const WB = {fake: null, o: {L: 0, b: 0, d: 0, vx: 0, vz: 0, spd: 0, turb: 0, kind: 'creek'}, ev: [], uv: 0};
+const WB = {fake: null};
 
 /* the water at (x,z): null on dry land, else {L surface, b bed, d depth, vx vz current, spd, turb, kind}.
-   May return a shared object: copy what you keep. */
-function wQ(x, z) {
-  if (WB.fake) return WB.fake(x, z);
-  if (typeof waterInfo == 'function') return waterInfo(x, z);
-  const L = waterAt(x, z);
-  if (L == null) return null;
-  const o = WB.o, b = terrainH(x, z);
-  o.L = L; o.b = b; o.d = max(0, L - b); o.vx = o.vz = o.spd = o.turb = 0; o.kind = 'creek';
-  return o;
-}
-/* audio events for the sound side (33-water owns WATER_EV; until it exists they collect in WB.ev) */
-function wEv(o) { const A = typeof WATER_EV != 'undefined' ? WATER_EV : WB.ev; A.push(o); if (A.length > 64) A.shift() }
-const wDisturb = (x, z, s, r) => { if (typeof waterDisturb == 'function') waterDisturb(x, z, s, r) };
-function wSplash(x, y, z, s, vx = 0, vz = 0) {
-  if (typeof waterSplash == 'function') { waterSplash(x, y, z, s, vx, vz); return }
-  /* stand-in until the water renderer brings its own spray: droplets thrown up and a little mist */
-  wEv({t: 'splash', x, y, z, s});
-  const n = 4 + floor(16 * min(1, s));
-  for (let i = 0; i < n; i++) {
-    const a = random() * TAU, u = random(), sp = (.6 + 2.2 * u) * (.4 + s);
-    part({p: [x + cos(a) * .12, y + .02, z + sin(a) * .12], v: [cos(a) * sp * .45 + vx * .3, (1.2 + 3.2 * random()) * (.35 + s * .8), sin(a) * sp * .45 + vz * .3],
-      g: 9.8, life: .45 + .5 * random(), s: .008 + .014 * random(), t: 4, c: [.10, .115, .125, .75]});
-  }
-  if (s > .25) for (let i = 0; i < 2 + s * 3; i++) part({p: [x + (random() - .5) * .4, y + .15, z + (random() - .5) * .4], v: [vx * .2, .35 + random() * .4, vz * .2], life: .9 + random() * .6, s: .25 + .3 * s, gr: .5, t: 3, c: [.05, .055, .06, .18 * s]});
-}
+   Returns a shared object: copy what you keep. */
+function wQ(x, z) { return WB.fake ? WB.fake(x, z) : waterInfo(x, z) }
+/* audio events for the sound side */
+function wEv(o) { WATER_EV.push(o); if (WATER_EV.length > 96) WATER_EV.shift() }
+const wDisturb = waterDisturb, wSplash = waterSplash;
 
 /* ---------- the body as the water sees it ---------- */
 /* hip and mouth height, the width the flow catches (legs, then the trunk), mass and volume, how deep the

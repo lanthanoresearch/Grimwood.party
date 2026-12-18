@@ -53,13 +53,13 @@ function waterSample(x, z, o, bed) {
   }
   if (!kind || best > 8.5) return null;
   o.out = best; o.kind = KINDS[kind]; o.k = kind;
-  let sp = 0, tu = 0, fx = 0, fz = 0;
+  let sp = 0, tu = 0, fx = 0, fz = 0, rdep = 0;
   if (kind == 1) {
     const Rv = WQ.R, i = WQ.i, t = WQ.t, u = WQ.u;
     o.L = rvI(Rv, 'L', i, t);
     let tx = rvI(Rv, 'TX', i, t), tz = rvI(Rv, 'TZ', i, t); const tl = hypot(tx, tz) || 1; tx /= tl; tz /= tl;
     const V = rvI(Rv, 'V', i, t), hc = rvI(Rv, 'HC', i, t), D = rvI(Rv, 'D', i, t), th = rvI(Rv, 'TH', i, t);
-    const dep = max(0, rvDepth(Rv, i, t, u));
+    const dep = rdep = max(0, rvDepth(Rv, i, t, u));
     /* the current is strongest over the deep line and fades to nothing in bulges and at the banks */
     const core = 1 - smooth(hc * .7, hc + 1.3, abs(u - th * .5));
     let f = core * sqrt(dep / D) * 1.15;
@@ -79,11 +79,14 @@ function waterSample(x, z, o, bed) {
     const s = ref, bx = s.b[0] - s.a[0], bz = s.b[1] - s.a[1], l = hypot(bx, bz) || 1, w = lerp(s.wa, s.wb, rt);
     o.L = lerp(s.la, s.lb, rt);
     const sl = (s.la - s.lb) / l, dd = clamp(1 - (best + w) / w * ((best + w) / w));
-    sp = clamp(.35 + sl * 30, .3, 1.8) * sqrt(max(0, dd)); fx = bx / l * sp; fz = bz / l * sp;
-    tu = clamp(sl * 9) * .8; o.fetch = .05;
+    /* a creek is a creek: brisk where it drops, never a torrent */
+    sp = clamp(.3 + sl * 18, .25, 1.25) * sqrt(max(0, dd)); fx = bx / l * sp; fz = bz / l * sp;
+    tu = clamp(sl * 9) * .7; o.fetch = .05;
   }
   if (bed) {
     let b = terrainH(x, z);
+    /* the edge of the water is slow: the current fades as the real bed comes up to the surface */
+    if (kind == 1 && rdep > 0) { const dT = o.L - b; if (dT < rdep) { const k = sqrt(clamp(dT / rdep)) * smooth(0, .25, dT); fx *= k; fz *= k; tu *= .4 + .6 * k } }
     /* rocks standing in the water: their tops are the bed, and they shelter the water behind them */
     for (let k = 0; k < c.rk.length; k++) {
       const q = c.rk[k], dx = x - q.x, dz = z - q.z, m = max(q.k[0], q.k[2]);
