@@ -343,6 +343,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   controls.md).
 - Message 71: much darker overall, you mostly see only your own bubble (bright patches and moonlit spells are the exception);
   AI sees only what a person could see given light, cover and posture; hiding works for a while but never for the whole night.
+- Message 72: fighting bare-handed (tiny damage); screams are involuntary (a roar can make people scream); screams and loud
+  noises narrow that person's circle on the monster's map for a couple of seconds.
 
 ### Process (owner's requests about how the work is done)
 - docs/REQUIREMENTS.md is the master checklist of every owner request, with status. Keep it up to date at every merge.

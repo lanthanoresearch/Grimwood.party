@@ -68,3 +68,10 @@ around all over the place."
 - First person is never blocked by your own body, arms, held item, hair, hood or the monster's own body/arms/snout, running
   included; looking down shows your torso, legs and feet in place (people and the monster). Check every animation state.
 - The aim dot is steady (no jitter or flicker).
+
+## Added later by the owner (message 72): fighting bare-handed
+"when you have nothing in your hands, you can still fight with your hands. It'll do very little damage, but you can still fight
+and scream or fight and do things."
+- Empty hands: the attack action punches/shoves (alternating hands, a short combo), aimed like other melee, with real
+  animation, reach, tiny damage to the monster (a little stagger only on a lucky hit to the head), a shove that can push a
+  person, and a struggle/punch-back when grabbed (works with the existing fight-back). Same on every input.

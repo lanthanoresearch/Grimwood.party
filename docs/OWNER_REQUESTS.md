@@ -288,6 +288,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 ---
 
+**72.** And then also make sure that when you have nothing in your hands, you can still fight with your hands. It'll do very little damage, but you can still fight and scream or fight and do things. Make sure screams are involuntary so that when the monster roars, he might sometimes get screams and stuff. Make sure that whenever players scream or stuff happens, that the circles narrow down a little bit so the monster has like a couple seconds where he can tell where things are or stuff a little bit better.
+
+---
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
