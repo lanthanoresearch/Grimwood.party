@@ -15,11 +15,12 @@ const out = resolve(process.argv[2] || '.shots-dark'); mkdirSync(out, {recursive
 const filt = (process.argv[3] || '').split(',').filter(Boolean);
 const want = n => !filt.length || filt.some(f => n.includes(f));
 const errs = [], stats = [];
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', '--in-process-gpu']});
 const p = await b.newPage({viewport: {width: +(process.env.W || 960), height: +(process.env.H || 540)}});
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
-await p.addInitScript(() => { window.__T = 1; });
+/* the same world every run (SEED): a seeded Math.random before the game loads */
+await p.addInitScript(seed => { window.__T = 1; let s = seed | 0; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }, +(process.env.SEED || 7));
 await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 180000});
 await p.evaluate(() => window.__ready);
@@ -31,12 +32,16 @@ if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 await E(`(()=>{
  const near=(f)=>REGL.filter(f).sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z));
  const g=(x,z,h=1.7)=>[x,terrainH(x,z)+h,z];
+ /* a spot with no trunk within r metres (so a person and a camera fit) */
+ const treeNear=(x,z)=>{let m=1e9;const cx=floor(x/CH),cz=floor(z/CH);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const t of chunk(cx+i,cz+j).trees)m=min(m,hypot(t.x-x,t.z-z));return m};
+ const free=(x,z,r=3.5)=>{for(let k=0;k<400;k++){const a=k*2.4,d=k*.35,X=x+cos(a)*d,Z=z+sin(a)*d;if(treeNear(X,Z)>r&&waterAt(X,Z)==null)return[X,Z]}return[x,z]};
  window.__pl=n=>{
   if(n=='meadow'){const r=near(r=>r.t=='field')[0];const a=atan2(-r.x,-r.z);return{c:g(r.x-sin(a)*30,r.z-cos(a)*30),a:g(r.x+sin(a)*300,r.z+cos(a)*300,3)}}
-  if(n=='forest'){const r=near(r=>['thicket','fir','pine'].includes(r.t)&&hypot(r.x,r.z)>200)[0];return{c:g(r.x+7,r.z+3),a:g(r.x+60,r.z+40,1.2)}}
+  if(n=='forest'){const r=near(r=>['thicket','fir','pine'].includes(r.t)&&hypot(r.x,r.z)>200)[0];const[x,z]=free(r.x+7,r.z+3,3.2);return{c:g(x,z),a:g(x+53,z+37,1.2)}}
   if(n=='ridge'){let best=null,bh=1e9;for(let k=0;k<16;k++){const a=k/16*TAU,h=terrainH(sin(a)*260,cos(a)*260);if(h<bh){bh=h;best=a}}return{c:g(sin(best)*62,cos(best)*62),a:g(sin(best)*400,cos(best)*400,-12)}}
   if(n=='camp'){const r=near(r=>r.t=='camp')[0];r.lit=1;const f=fireP(r);return{c:g(f[0]+9,f[2]+4),a:[f[0],f[1]+.3,f[2]]}}
   if(n=='lamp'){const r=near(r=>r.t=='lamp')[0];const f=fireP(r);return{c:g(f[0]+12,f[2]-5),a:[f[0],f[1]-2,f[2]]}}
+  if(n=='moon'){/* in the open, looking up toward the moon over the treeline */const r=near(r=>r.t=='field')[0];const c=g(r.x,r.z),m=env.moonD;return{c,a:[c[0]+m[0]*100,c[1]+m[1]*75,c[2]+m[2]*100]}}
   if(n=='far'){/* standing in the open, a campfire far off across the land */const r=near(r=>r.t=='camp')[0];r.lit=1;const f=fireP(r);const a=atan2(f[0],f[2]);return{c:g(f[0]-sin(a)*90,f[2]-cos(a)*90),a:[f[0],f[1]+1,f[2]]}}
   throw Error('no place '+n)};
  window.__lum=()=>{const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,a=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
@@ -52,7 +57,7 @@ async function shoot(n) {
   stats.push(s); console.log('shot', JSON.stringify(s));
 }
 async function startNight(role) {
-  await E(`SET.role='${role}';hostGame(1)`); await p.waitForTimeout(300);
+  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`); await p.waitForTimeout(300);
   await E(`$('bGo').click()`);
   for (let i = 0; i < 60; i++) { await p.waitForTimeout(400); if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); if (['cut', 'play'].includes(await E('G.phase'))) break; }
   await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');$('hud').hidden=true;0`);
@@ -68,11 +73,11 @@ async function view(n, place, mode, weather, t = .45) {
    for(const e of G.ents){e.ai=null;if(e!==me&&dist(e.pos,c)<70){e.pos=[c[0]+400,0,c[2]+400];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.np=null}}
    const fx=c[0]-D[0]*${mode == 'mon' ? 0 : 2.6},fz=c[2]-D[2]*${mode == 'mon' ? 0 : 2.6};me.pos=[fx,terrainH(fx,fz),fz];me.vel=[0,0,0];
    IN.yaw=atan2(D[0],D[2]);IN.pitch=asin(D[1]);me.yaw=me.look=IN.yaw;CAMV.bp=null;CAMV.y=null;CAMV.h=null;CAMV.ho=null;CAMV.dst=3;
-   if(me.mon){me.pow=1;me.eye=1}else{me.lt=me.lt||{id:G.nid++,k:'torch',fuel:TORCH_T};me.lt.lit=${mode == 'tp' || mode == 'fp' ? 1 : 0};me.lt.fuel=TORCH_T}
+   if(me.mon){me.pow=1;me.eye=1}else{me.lt=me.lt||{id:G.nid++,k:'torch',fuel:TORCH_T};me.lt.lit=${mode == 'tp' || mode == 'fp' ? 1 : 0};me.lt.fuel=TORCH_T;me.tool=null;refreshHold(me)}
    S.fp=${mode == 'fp' ? 1 : 0};CAMV.force=${mode == 'eye' || mode == 'mon' ? `[c,D,${mode == 'mon' ? .8 : .62}]` : 'null'};return 0})()`);
   for (let i = 0; i < 8; i++) await E(`G.ents.forEach(e=>{if(e!==G.me)e.ai=null});G.t=G.len*${t};tick(1/30);0`);
   await shoot(n);
-  console.log('  ', n, Date.now() - t0, 'ms');
+  console.log('  ', n, Date.now() - t0, 'ms', await E(`JSON.stringify({st:G.me.state,p:G.me.pos.map(v=>+v.toFixed(1)),c:CAMV.pos.map(v=>+v.toFixed(1)),lt:G.me.lt&&G.me.lt.lit,ph:G.phase})`));
 }
 
 /* ---------------- the hunted ---------------- */
@@ -86,6 +91,7 @@ for (const w of ['clear', 'mid', 'over']) {
   await view(`ridge-eye-${w}`, 'ridge', 'eye', w);
   await view(`forest-tp-${w}`, 'forest', 'tp', w);
   await view(`meadow-dark-${w}`, 'meadow', 'dark', w);
+  await view(`sky-eye-${w}`, 'moon', 'eye', w);
 }
 await view('forest-fp-over', 'forest', 'fp', 'over');
 await view('forest-fp-clear', 'forest', 'fp', 'clear');

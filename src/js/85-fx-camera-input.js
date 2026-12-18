@@ -95,6 +95,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
  if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);/* tests: an optional 4th value clears leaves that far round the camera */if(CAMV.force[3])CAMV.nearR=CAMV.force[3];fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
+ wxApply(cam,dt);/* clouds over the moon, the dark, the eyes adjusting: 31-weather.js */
  if(window.__T&&window.__NOPOST){post.dz=post.hurt=post.tir=0;roll=0;FX.shake=0}
  if(FX.shake>.3&&!(FX.rb>T0)){FX.rb=T0+.2;rumble(min(1,FX.shake),200)}if(FX.shake>0){const s=FX.shake*.09*S.shake;D=norm(add(D,[sin(T0*47)*s,sin(T0*53+1)*s,sin(T0*41+2)*s]));roll+=sin(T0*39)*s*.5}
  CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;askHud();
@@ -112,7 +113,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
   if(r.t=='wreck'&&frac(T0*.7+r.yaw)<.45){for(const s of[-1,1]){const[x,z]=toW(r,s*.72,2.28);if(s>0)LC.push({p:[x,r.h+.6,z],c:[2.6,1.15,.12],r:13});parts.push({p:[x,r.h+.55,z],s:.22+d*.012,t:0,c:[1.3,.55,.05,1]})}}}
  worldLights(cam,LC,parts,T0);
  stageLights(LC,parts);/* 92-cutscenes.js */
- for(const l of FX.lights)LC.push({...l,f:1});
+ for(const l of FX.lights)LC.push({...l,f:1});wxLightNear(LC,cam);
  const near=LC.map(l=>{const d=dist(l.p,cam);return[(l.c[0]+l.c[1])/(1+d*d*.004)*(l.f?9:1)*(me&&l.own===me?6:1),l]}).filter(a=>dist(a[1].p,cam)<a[1].r+75).sort((a,b)=>b[0]-a[0]).slice(0,Q.nl).map(a=>a[1]);const LP=new Float32Array(32).fill(0),Lc=new Float32Array(24),LD=new Float32Array(32);near.forEach((l,i)=>{LP.set([...l.p,l.r],i*4);Lc.set(l.c,i*3);LD.set(l.d?[...l.d,.83]:[0,0,0,-2],i*4)});
  let tL=null,td=1e9;near.forEach((l,i)=>{if(l.f)return;const d=dist(l.p,fpos)-(me&&me.lp&&dist(l.p,me.lp)<.3?5:0)-(l.d&&l.own===me?9:0);if(d<td&&l.r>14&&d<34){td=d;tL={p:l.p,d:l.d,i}}});
  for(const p of FX.parts){const k=1-p.age/p.life;parts.push({p:p.p,s:p.s,t:p.t,c:[p.c[0],p.c[1],p.c[2],p.c[3]*(p.t==3?k*min(1,p.age*4):min(1,k*2.5))],a:p.r,sd:p.sd})}
