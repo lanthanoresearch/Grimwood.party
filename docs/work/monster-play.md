@@ -44,27 +44,38 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   turns that into world space for one tree with its lean, turn and scale. The creature climbs by axial distance along
   that line (m.tax) and angle round it (m.ta); its body lines up with the local trunk axis, and hands and feet grip the
   bark hand over hand at their own heights along the trunk. findTree/latch measure to the real trunk at body height; the
-  top of the climb stops where the trunk gets thinner than 8.5 cm or reaches the crown. Test: scripts/test-climb-crooked.mjs
-  (distance of hands, feet and hips from the bark on every frame, on the five most crooked trees near the start).
+  top of the climb stops where the trunk gets thinner than 8.5 cm or reaches the crown. The leap onto the trunk carries
+  the body to the bark (no snap). Test: scripts/test-climb-crooked.mjs: a real leap from 3 m out with Jump held, then
+  climb, round and down on the most crooked trees near the start; distance of hands, feet and hips from the bark on every
+  frame, including the leap-on (hips close on the bark without entering it), with photographs of the catch.
+- Trunks for everything that flies (45-climb.js): rayTrunks tests a ray against every piece of every nearby trunk's
+  centreline as a capsule (exact, no sampling gaps); trunkSlice gives a leaning trunk's centre and radius at any height for
+  thrown things. Shots (40-sim fire) and the aim dot use solidRay (exact trunks, then the ground and props stepped up to
+  the trunk); a creature behind a trunk is not hit through it. Thrown things (bodyStep) and the dot's predicted arc
+  (aimArc) bounce off the real leaning trunk. Test: scripts/test-shot-trunks.mjs.
 - Aim dot (87-aim-dot.js): a 6 px light dot with a dark outline, ember when the action would hit someone. Guns: where the
-  shot stops (the shot itself now stops at the same real trunks, solidRay); shotgun: a faint ring for the .95 m spread.
-  Throws: aim and release (hold Aim, the dot follows the arc to the landing point from the same physics the item flies
-  with, let go to throw). Melee, claws and clubs: the person the blow locks on to, or the end of the reach.
-  Test: scripts/test-aim-dot.mjs (predicted landing vs real landing, dot ray vs shot direction, screenshots).
+  shot stops; shotgun: a faint ring for the .95 m spread. Throws: aim and release (hold Aim, the dot follows the arc to
+  the landing point from the same physics the item flies with, let go to throw); the touch Throw button aims the same
+  way, but never raises a loaded gun (it throws it). Melee, claws and clubs: the person the blow locks on to, or the end
+  of the reach. Both How to play lists name Aim. Test: scripts/test-aim-dot.mjs.
 - Creature accuracy (46-monster-play.js, MA): lock-on within 5.2 m and 52 degrees of where it looks (anyone within 1.2 m
-  always counts); lunge up to 10 m/s during the wind-up so a swing from 4-5 m lands; aim magnetism toward the chest, full
-  inside 9 degrees, none past 29; leap homing 1.4 rad/s toward someone within 35 degrees and 10 m; mid-air grab reach
-  2.6 m. Kills play at 2.2x for a victim caught unaware, down or under half health, 1.4x otherwise; the victim can still
-  shoot, stab, burn or fight free in that time. Test: scripts/test-monster-accuracy.mjs.
+  always counts); aim magnetism toward the chest, full inside 15 degrees, none past 30. The lunge (up to 10 m/s in the
+  .36 s wind-up) sets off where the target stood, turns after it at 1.3 rad/s and is set after .2 s; when the blow falls
+  the claws reach 2.3 m centre to centre within 26 degrees of where it faces (a rake, 11-20 damage, out to +.6 m and 35
+  degrees). That is the hunters' dodge: break sideways at once, or sprint away from 4.5 m or more. Clubs reach 3 m. Leap
+  homing 1.4 rad/s toward someone within 35 degrees and 10 m; mid-air grab reach 2.6 m. Kills play at 2.2x for a victim
+  caught unaware, down or under half health, 1.4x otherwise. Tests: scripts/test-monster-accuracy.mjs (standing
+  hunters, two in a row, item rules), scripts/test-monster-fair.mjs (aim error, and hunters who sprint away or sideways,
+  reacting at once or 0.2 s late).
 - Heat vision (35-heat.js): a heat buffer drawn per object (people by body region and clothing, heatOf(e) when the people
-  stream provides it, the creature, fire, lamps, torches, flashlight bulbs, fresh blood and warm spots, cooling over time),
-  occluded by the scene's depth, then mapped to an iron palette with bloom, grain and faint scanlines. Test: scripts/shots-heat.mjs.
+  stream provides it, other creatures, fire, lamps, torches, flashlight bulbs, fresh blood and warm spots, cooling over
+  time), occluded by the scene's depth, then mapped to an iron palette with bloom and a little grain. Your own body is
+  never in it (in third person it covered the people you look for); the cold world sits near black; far fires and
+  people keep a glow a few pixels wide however far they are. Test: scripts/shots-heat.mjs.
 - Items (40-sim, 46-monster-play): the creature uses nothing as a tool. A torch it picks up goes out; it cannot light one,
   fire a gun, use a flashlight, goggles, helmet or tourniquet as such. Use clubs with whatever it holds (BASHD damage per
   item, sticks and torches break after 3 blows), Aim throws it. The host runs the creature's input through the same rules.
-- Measured (headless, logic only): aim dot vs real landing within 0.45 m for hunter rocks (8-19 m throws) and within 0.3 m
-  for the creature's rocks and boulders (8-52 m); dot ray vs shotgun direction 0.00 deg. Creature swings at standing
-  hunters 2.4-5 m away with up to 10 deg aim error: 30/30 connect, 20 of them grabs; two hunters killed in 5.2 s. With a
-  shotgun in its fist the creature clubs (ammo untouched); a burning torch it picks up goes out. Climbing five of the most
-  crooked trees near the start: no frame with a hand, foot or the hips off the bark band.
-- Thrown rocks now lose speed on the forest floor (they skidded 20 m+ after landing, now about 6-8 m from a 15 m/s throw).
+- Thrown things on the forest floor (40-sim bodyStep): a hard landing loses most of its speed in the litter, resting
+  contact drags and slow things settle. Test: scripts/test-skid.mjs.
+- Gameplay tests run Chromium with the GPU in process (scripts/lib-gp.mjs): on a loaded machine the separate GPU process
+  was killed for memory.

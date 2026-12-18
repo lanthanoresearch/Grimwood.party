@@ -91,8 +91,10 @@ function heatSprites(S, push) {
     const I = l.c[0] + l.c[1] + l.c[2];
     if (l.d) { glow(l.p, .16, .55); continue }               /* a flashlight's bulb */
     /* far away a fire keeps a few pixels of white-hot core: its glow grows with distance */
-    const big = I > 45, s = (big ? .85 : .3) * max(1, dist(l.p, cam) / 22), h = clamp(I / 22, .55, 1);
-    glow(l.p, s, h); glow(l.p, s * 3.2, h * .22);
+    /* a torch is a small hot flame; a campfire (about 33) or a lamp a big one, and a campfire's bed of embers glows too */
+    const f = smooth(8, 30, I), s = (.3 + .58 * f) * max(1, dist(l.p, cam) / 22), h = clamp(I / 22, .55, 1);
+    glow(l.p, s, h); glow(l.p, s * 3.2, h * .3);
+    if (I > 25 && I < 45) glow(add(l.p, [0, -.42, 0]), s * 1.3, .85);
   }
   for (const b of G.blood) {/* blood is body-warm when it is spilt and cools */
     if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
@@ -105,7 +107,7 @@ function heatSprites(S, push) {
     if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
     const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
     const hv = heatVec(e), k = smooth(16, 30, d);
-    glow(c, min(3.2, .55 * d / 16), .5 * k * hv[3] * (hv[0] + hv[1]) * .5);
+    glow(c, min(3.2, .55 * d / 16), .66 * k * hv[3] * (hv[0] + hv[1]) * .5);/* warm orange at the core */
   }
 }
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
