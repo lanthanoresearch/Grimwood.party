@@ -489,7 +489,7 @@ function lateJoin(p) {
   Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: id, late: 1});
   pushLobby(); toast(cleanName(p.name) + ' joined');
 }
-const MON_PER_HUNTER = 230;   // a monster's life grows by this for each hunter at the start (startMatch in 90-menu-ui)
+const MON_PER_HUNTER = 150;   // a monster's life grows by this for each hunter at the start (startMatch in 90-menu-ui)
 /* the living bot furthest from every real person. A bot is an AI hunter that was never anybody's; failing that, the
    body of someone who has left the game for good (AI plays it now; not someone who only dropped out), so that people coming and going never grow the night */
 function botToRetire() {

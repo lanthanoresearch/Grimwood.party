@@ -22,7 +22,7 @@ const MC = {
   chargeT: .24,                     /* hold attack this long to wind up the overhead smash instead */
   smashR: 2.7, smashD: [36, 74], smashAt: .24,
   bargeV: 5.6, bargeD: [20, 30],
-  stompR: 2.9, stompD: 56, stompAt: .42,
+  stompR: 3.4, stompD: 56, stompAt: .42, /* it steps in to stomp someone lying up to this far in front */
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
   slamD: 42, throwV: 13, throwD: 16,
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
@@ -64,10 +64,11 @@ function monSwipe(m) {
   m.anim = {n: 'claw', t: 0, len: .9, v: m.combo, arm, dir, tg: H ? H.id : null, rt: 0, hits: []}; m.cd = .1;
   if (H) {
     const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
-    m.anim.hd = m.yaw = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
+    /* it turns into the blow fast, but it turns: a heading, not a snap (monLunge, monCombatStep) */
+    m.anim.hd = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
     /* from further off it charges first: the swing waits (plays at almost nothing) until .36 s before the blow */
     if (m.ground) { m.anim.th = th; if (th > .37) m.anim.sp = 1e-4 }
-  } else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.2)); m.yaw = m.look }
+  } else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.2)); m.anim.hd = m.look }
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
 /* the swinging hand's bearing at swing time t (radians from where it faces, + toward its left): from beside its own
@@ -112,6 +113,7 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) return;
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
+  m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
   H.life -= dmg; H.gore = min(1, (H.gore || 0) + dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, id: m.id, h: H.id});
   emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'hurt', p: H.pos, id: H.id});
@@ -184,11 +186,14 @@ function stompMove(m, a, dt) {
   const f = dirOf(m.yaw), lf = [f[2], 0, -f[0]], s = a.leg ? -1 : 1;
   const T = sub(sub(a.pt, mul(f, .95)), mul(lf, s * .34)), v = [T[0] - m.pos[0], 0, T[2] - m.pos[2]], d = hypot(v[0], v[2]);
   if (d < .08) return [0, 0, 0];
-  const sp = min(3.2, d / max(.08, .36 - a.t));
+  const sp = min(5.5, d / max(.08, .36 - a.t));
   return [v[0] / d, v[2] / d, sp];
 }
 function stompHit(m, a) {
   const H = G.ents.find(x => x.id == a.vid), sp = a.pt;
+  /* the foot only comes down where the leg reaches (it could not step in far enough: the stomp lands short, on the ground) */
+  const f0 = dirOf(m.yaw), fr = (sp[0] - m.pos[0]) * f0[0] + (sp[2] - m.pos[2]) * f0[2];
+  if (hypot(sp[0] - m.pos[0], sp[2] - m.pos[2]) > 1.75 || fr < .2) { const g = madd(m.pos, f0, 1.1); g[1] = surf(g[0], g[2], m.pos[1] + .5); emit('stomp', {id: -1, p: g, f: 1, m: m.id}); emit('snd', {n: 'land', p: g, v: .8}); return }
   emit('stomp', {id: H ? H.id : -1, p: sp, f: 1, m: m.id});
   if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return;
   /* what is under the sole: the head, the trunk, a limb, or nothing (they rolled clear) */
@@ -211,9 +216,9 @@ function monGrab(m) {
   m.anim = {n: 'grab', t: 0, len: .85, tg: H ? H.id : null, rt: 0, low: H && lowBody(H) ? 1 : 0}; m.cd = .2;
   if (H) {
     const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
-    m.anim.hd = m.yaw = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
+    m.anim.hd = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
     if (m.ground) { m.anim.th = th; if (th > .37) m.anim.sp = 1e-4 }
-  } else m.yaw = m.look;
+  } else m.anim.hd = m.look;
   emit('snd', {n: 'mswing', p: m.pos, id: m.id, v: .8});
 }
 function grabStep(m, a) {
@@ -253,7 +258,7 @@ function monHoldStep(m, I, dt) {
   const a = m.anim, free = !a || a.n == 'lift';
   if (free && m.ht > .3) {
     if (I.atk) { m.anim = {n: 'slam', t: 0, len: 1.1}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
-    else if (I.thr) { m.anim = {n: 'mthrow', t: 0, len: 1.0}; m.yaw = m.look; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+    else if (I.thr) { m.anim = {n: 'mthrow', t: 0, len: 1.0}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
     else if (I.grab || I.use && !m.usedE) { m.usedE = 1; monFinish(m, v); return }
     else if (I.g) { monRelease(m, v, 'drop'); return }
   }
@@ -357,6 +362,8 @@ function monCombatStep(m, I, dt) {
   const a = m.anim;
   thrownStep(m, dt);
   if (!a) return;
+  /* swings and grabs turn it toward their heading quickly, never in one frame (a whole body snapping round) */
+  if ((a.n == 'claw' || a.n == 'grab' || a.n == 'bash') && a.hd != null && a.t < .5) m.yaw = dampA(m.yaw, a.hd, 18, dt);
   if (a.n == 'claw' && a.v) {
     /* hold the button on the first swipe: it becomes the overhead smash */
     if (a.v == 1 && !a.hits.length && a.t < .3 && m.ground && I.ah) { a.ht = (a.ht || 0) + dt; if (a.ht >= MC.chargeT) { m.anim = {n: 'smash', t: a.t, len: 9, ch: 0, rel: null}; emit('snd', {n: 'growl', p: m.pos, id: m.id}); return } }

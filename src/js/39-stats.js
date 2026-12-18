@@ -43,14 +43,14 @@ const featOf=(ap,k)=>((ap||AP0)[k]??2)-2;
    and a little less strong than the same build shorter. Shorter and lighter: nimbler and quieter, less strong.
    Returned as multipliers per stat (1 = no change). */
 const bodyOf=ap=>({t:clamp((((ap||AP0).h??1)-1)/.08,-1,1),b:clamp((ap||AP0).b??0,-1,1)});
-function bodyMul(ap){const{t,b}=bodyOf(ap);return{
- speed:1+.04*t-.045*b,
- stamina:1-.05*b+.01*t,
- health:1+.05*b+.01*t,
- strength:1+.075*b-.035*t,
- sight:1+.03*t,
- footing:1-.065*t+.02*b,
- noise:1+.04*t+.045*b}}
+function bodyMul(ap){const{t,b}=bodyOf(ap),c=x=>clamp(x,.92,1.08)/* both sliders at their ends still stay within 8% */;return{
+ speed:c(1+.04*t-.045*b),
+ stamina:c(1-.05*b+.01*t),
+ health:c(1+.05*b+.01*t),
+ strength:c(1+.075*b-.035*t),
+ sight:c(1+.03*t),
+ footing:c(1-.065*t+.02*b),
+ noise:c(1+.04*t+.045*b)}}
 /* kit: array of CARRY keys being carried (hands + belt). Returns {list:[stat...], by:{k:stat}}.
    Each stat: base (an average person), feat (what the feats add), body (what height and build add), kit, total */
 function heroStats(ap,kit=[]){
@@ -72,5 +72,5 @@ const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','
 /* the stats of a person as they are right now (cached until their feats or kit change) */
 function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b:'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(e.ap,kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
-/* life (balance.md): a group working together can bring it down; it heals back to full when left alone (46c monRegen) */
-const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:620,run:8.6,walk:2.35,strength:1.6,footing:1.1};
+/* life (balance.md): this, plus MON_PER_HUNTER (94-play-flow) for each hunter at the start; a group working together can bring it down, and it heals back to full when left alone (46c monRegen) */
+const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:520,run:8.6,walk:2.35,strength:1.6,footing:1.1};

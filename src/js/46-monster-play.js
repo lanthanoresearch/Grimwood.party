@@ -86,9 +86,9 @@ function monLunge(m, dt) {
   const L = monLead(H, left);
   if (a.hd == null) a.hd = m.yaw;
   if (a.rt < MA.set) { const want = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt)); m.yaw = dampA(m.yaw, a.hd, 16, dt) }
-  else m.yaw = a.hd;
+  else m.yaw = dampA(m.yaw, a.hd, 20, dt);
   /* run on along the heading until where they will be is within reach */
-  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
+  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : a.n == 'claw' ? 1.75 /* a swipe wants room for the arm to come round */ : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
   if (ahead <= reach) return [0, 0, 0];
   const sp = min(MA.lunge, (ahead - reach) / left);
   m.vel[0] = hx * sp; m.vel[2] = hz * sp; m.wv = [m.vel[0], m.vel[2]];
@@ -120,18 +120,26 @@ function monKillSpeed(m, H) {
 const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
 function monBash(m) {
   const it = m.tool, big = it.k == 'boulder', H = monTarget(m, MA.range + .4);
-  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null}; m.cd = big ? 1.5 : 1.0;
-  m.yaw = H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look;
+  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look}; m.cd = big ? 1.5 : 1.0;
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
 function bashHit(m) {
   const it = m.tool; if (!it) return;
-  const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw);
-  if (!H) { emit('snd', {n: 'whoosh', p: m.pos}); return }
-  H.lastMon = m.id; H.fallK = add(mul(f, 2.2), [0, .3, 0]);
-  emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: H.pos});
-  blowTo(H, (BASHD[k] || 20) * (.85 + random() * .3), m, 'm_' + k);
-  if (alive(H) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(H, floor(random() * 4));
+  const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw), lf = [f[2], 0, -f[0]];
+  /* the club sweeps like the claws (46c swipeStep): everyone standing in its arc in front is hit, the one it aimed at hardest */
+  const V = H ? [H] : [];
+  for (const o of hunters()) {
+    if (o === H || !alive(o) || o.kst || o.state == 'held' || o.state == 'pinned' || lowBody(o)) continue;
+    const v = sub(o.pos, m.pos), r = hypot(v[0], v[2]); if (r > 3.0 || abs(v[1]) > 2 || (v[0] * f[0] + v[2] * f[2]) / max(r, .3) < .35) continue;
+    V.push(o);
+  }
+  if (!V.length) { emit('snd', {n: 'whoosh', p: m.pos}); return }
+  for (const o of V) {
+    const v = sub(o.pos, m.pos), sd = v[0] * lf[0] + v[2] * lf[2], dir = norm(add(mul(f, .7), mul(lf, (sd >= 0 ? 1 : -1) * .5))), P = o.rig && o.rig.w;
+    emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: o.pos});
+    monHitH(m, o, (BASHD[k] || 20) * (.85 + random() * .3) * (o === H ? 1 : .8), dir, k == 'boulder' ? 1.4 : o === H ? 1.05 : .9, 'm_' + k, P && P.che ? [...P.che] : add(o.pos, [0, 1.2, 0]));
+    if (alive(o) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(o, floor(random() * 4));
+  }
   m.ate = G.t;
   /* sticks and torches are not made for this */
   if (k == 'stick' || k == 'torch') { it.use = (it.use || 0) + 1; if (it.use >= 3) { m.tool = null; emit('snd', {n: 'snap', p: m.pos}) } }

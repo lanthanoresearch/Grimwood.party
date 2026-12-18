@@ -18,6 +18,8 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
   /* build the assets at the test quality too (low keeps the headless renderer's memory down) */
   await p.addInitScript(q => { window.__T = 1; if (q) try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, quality);
+  /* QA_NOAUDIO=1: no sound bank (it is built in the background for the first minute or so and is the biggest memory user then) */
+  if (process.env.QA_NOAUDIO) await p.addInitScript(() => { window.__NOAUDIO = 1 });
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);
