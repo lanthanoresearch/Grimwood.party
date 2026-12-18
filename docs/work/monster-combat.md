@@ -1,0 +1,27 @@
+# Stream: monster-combat (hit, bash, stomp first; grabs as a separate move)
+
+Builds on stream monster-play (merged first: aim dot, aim assist, accuracy, heat vision, item rules). Read monster-play.md.
+
+## Owner's words (verbatim)
+"the monster should have the ability to mainly just hit people, but then if the monster wants, there's a separate action to, like,
+pick them up or do some gnarly thing, but mostly it should just, like, hit people, bash people, stomp on people, stuff like that.
+And that's really lacking."
+Earlier: "The monster has a really hard time when it's a player on actually targeting somebody and actually doing any damage."
+
+## Work
+1. Primary attack (the default "attack" action, the one the monster uses most): a fast, weighty set of physical strikes chosen
+   by context: claw swipes and backhands (combo of 2-3 with variations), a heavy overhead smash (hold to charge), a shoulder
+   barge/tackle while running, a stomp on anyone who is down (or a kick sending them rolling), and bashing with a held item
+   (club). Each strike has anticipation, impact and recovery frames; hits connect through aim assist (monster-play) with clear
+   feedback: hit-stop of a few frames, camera shake, a heavy thud/crack sound, the victim's active-ragdoll reaction
+   proportional to the hit (stagger, knockdown, sent flying a little), daze, wounds and blood where struck (typeof guards for
+   the wound system). Damage tuned so a few good hits down a hunter and a stomp or two finishes a downed one; the hunters still
+   have counterplay (dodge, block with an item, stun with light/fire, teammates).
+2. Secondary action (a separate button): grab — pick someone up, then choose (hold/press) to throw them, slam them, carry them
+   off into the dark, or finish them with a gnarly but not gory move (in keeping with "creepy, not bloody or broken"). Grabbed
+   hunters can struggle free (existing fight-back), teammates can save them.
+3. Same verbs for the AI monster (it should mostly hit, sometimes grab), for the monster played by a person on keyboard/mouse,
+   controller and touch (touch: a big attack button, a smaller grab button), in first and third person, host-authoritative with
+   lag compensation for client monsters.
+4. Tests: scripted player-input tests for each strike and the grab follow-ups (hit rates, damage, reactions), frame sequences
+   you look at (strikes, stomp, barge, smash, grab-throw), and a balance run with the strategies/ai streams' harness if present.

@@ -148,6 +148,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   There's a Brightness setting, with a calibration screen on first launch ("adjust until the symbol is barely visible").
 
 ### Monster quality
+- The monster mainly hits: claw swipes and combos, heavy smashes, barges, stomps on the downed, bashing with items. Grabbing
+  (pick up, throw, slam, carry off, a gnarly finish) is a separate action it can choose. Every hit feels heavy and connects.
 - Its attacks connect reliably when aimed roughly right (aim assist within a sensible cone and range), so a skilled monster can
   snap two hunters in quick succession. It climbs along the real trunk of crooked and leaning trees, never straight up through air.
 - Heat vision shows real heat: living people glow brightest, fire burns white-hot, fresh blood and warm spots glow and cool;
