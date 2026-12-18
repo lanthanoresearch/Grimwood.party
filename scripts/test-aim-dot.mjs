@@ -37,7 +37,7 @@ for (const role of ['h', 'm'].filter(r => !ONLY || r == ONLY)) {
     await g.E(role == 'm' ? `IN.rmb=0;throwAimUp();0` : `IN.e.thr=1;0`);
     /* follow it: the dot promises where it first comes down (it may bounce or roll on from there) */
     const r = await g.E(`(()=>{const m=G.me;let it=null,first=null,n=0;for(let i=0;i<600;i++){if(!it&&!m.tool)it=G.items[G.items.length-1];
-      if(it&&!first){const R=it.k=='boulder'?(it.s||.7)*.62:(ROD[it.k]||[0,.08])[1],gy=surf(it.p[0],it.p[2],it.p[1]+.25);if(n>2&&it.p[1]<gy+R+.12)first=[...it.p];n++}
+      if(it&&!first){const R=it.k=='boulder'?(it.s||.7)*.62:(ROD[it.k]||[0,.08])[1],gy=surf(it.p[0],it.p[2],it.p[1]+.25);const hv=it.v?hypot(it.v[0],it.v[2]):0;/* the ground, or a sudden stop against a trunk */if(n>2&&(it.p[1]<gy+R+.12||hv<it.hv0*.6))first=[...it.p];it.hv0=hv;n++}
       if(it&&!it.fly)break;T0+=1/60;logic(1/60)}
       return it?{k:it.k,p:first||it.p,rest:it.p,fly:it.fly,from:m.pos}:null})()`);
     if (!r) { check(false, `${role} ${k} pitch ${pitch}: nothing was thrown`); continue }
