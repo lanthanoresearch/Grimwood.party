@@ -306,6 +306,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **76.** obviously, since I'm going to run out of space and this plan is going to hit its limit, do whatever updates you can, make sure that it's not buggy at all, fix any obvious issues of the game where like the monster climbing the tree just completely glitches out and completely ruins the game, lagging issues, performance issues on other devices where they can't connect or they're lagging behind and stuff like that, and then push it, and that way there's at least a fairly modern version on the site for the rest while we wait till the limit resets.
 
+**77.** I want you to continue doing all the work you can, like everything you were doing in the beginning, so like giving the best package there is, like the best results and all of that, but I want you to give me the best you can at this moment so I don't max out the plan and be stuck with the worst thing ever. So like push the best results you can and then keep going on the final product.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
