@@ -31,6 +31,19 @@ const MC = {
 const rnd = (a, b) => a + (b - a) * random();
 /* blows that steer the body themselves (a heading, the stomp's step, the committed barge): the look does not turn it meanwhile (40-sim) */
 const MC_YAW = {claw: 1, grab: 1, bash: 1, stomp: 1, barge: 1};
+/* how fast it can move during a blow (on the ground): swipes and grabs slow it, a smash or a slam roots it (40-sim, and the
+   player's own prediction of it, 72-netsync nsMonMove, so the two agree) */
+function monAnimMul(m) {
+  const n = m.anim && m.ground ? m.anim.n : '';
+  return n == 'claw' || n == 'grab' ? .55 : n == 'smash' ? .22 : n == 'slam' || n == 'mthrow' ? .3 : 1;
+}
+/* turning toward the look when not walking that way: that bulk swings round quickly, but not at any speed (a flick of the
+   view behind it turns it over a few tenths of a second). Blows that steer the body themselves are left alone. */
+function monTurn(m, look, dt) {
+  if (m.anim ? MC_YAW[m.anim.n] : !(abs(wrapA(look - m.yaw)) > 1 || m.turn)) return;
+  m.turn = abs(wrapA(look - m.yaw)) > .15;
+  const ny = dampA(m.yaw, look, 9, dt); m.yaw = wrapA(m.yaw + clamp(wrapA(ny - m.yaw), -7.5 * dt, 7.5 * dt));
+}
 
 /* ---------- choosing the blow ---------- */
 function monAttack(m, I) {

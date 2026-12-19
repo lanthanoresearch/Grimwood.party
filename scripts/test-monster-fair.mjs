@@ -16,7 +16,10 @@
 // cutting back at once from 4.5 m or more is hit in full, or if fewer than 3 in 4 runners it leads are hit.
 // Usage: node scripts/test-monster-fair.mjs [part=stand,dodge,cut,led] [cache=file.json]
 //   (parts can run in separate processes; with cache= a crashed run resumes where it stopped)
-import {boot} from './lib-gp.mjs';
+import {boot as bootB} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
+/* node=1: the logic in Node without a browser (lib-node-game), much lighter */
+const boot = process.argv.includes('node=1') ? bootNode : bootB;
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'stand,dodge,cut,led').split(','), P = k => PART.includes(k);
 const g = await boot({out: '.shots-gp/fair', role: 'm', w: 320, h: 200});

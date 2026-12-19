@@ -8,7 +8,10 @@
 // Prints one line per night and a table: monster deaths %, mean time to kill, hunters lost per night.
 // Usage: node scripts/test-balance.mjs [teams=2,4,6] [nights=4] [kinds=found,armed] [secs=420] [dt=0.05]
 //        [out=results.json]  (finished nights are kept there, so a run killed by a crashing browser resumes)
-import {boot} from './lib-gp.mjs';
+import {boot as bootB} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
+/* node=1: the logic in Node without a browser (lib-node-game), much lighter */
+const boot = process.argv.includes('node=1') ? bootNode : bootB;
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const TEAMS = arg('teams', '2,4,6').split(',').map(Number), NIGHTS = +arg('nights', 4), KINDS = arg('kinds', 'found,armed').split(','),

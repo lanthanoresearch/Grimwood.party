@@ -5,14 +5,17 @@
 //  4. the map: a still person is a big circle; a scream narrows it to a few metres round them for a couple of
 //     seconds, then it relaxes back
 // Usage: node scripts/test-screams.mjs
-import {boot} from './lib-gp.mjs';
+import {boot as bootB} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
+/* node=1: the logic in Node without a browser (lib-node-game), much lighter */
+const boot = process.argv.includes('node=1') ? bootNode : bootB;
 const g = await boot({out: '.shots-gp/screams', role: 'm', w: 320, h: 200});
 const fails = [];
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg) };
 await g.E(`window.__NOPOST=1;for(const h of hunters())h.ai=null;
  window.__scr=[];if(!window.__fx0){window.__fx0=fxHook;fxHook=e=>{if(e.type=='snd'&&e.n=='scream')__scr.push(e.id);__fx0(e)}}
  /* a quiet open spot */const m=G.me;window.__O=[m.pos[0],m.pos[2]];
- window.__put=(h,d,a)=>{h.pos=[__O[0]+sin(a)*d,0,__O[1]+cos(a)*d];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0];setState(h,'ok');h.life=maxLife(h);h.scrN=0;h.scrAt=h.gaspAt=null;h.mSeen={};h.ai=null};
+ window.__put=(h,d,a)=>{h.pos=[__O[0]+sin(a)*d,0,__O[1]+cos(a)*d];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0];setState(h,'ok');h.life=maxLife(h);h.scrN=0;h.scrAt=h.gaspAt=null;h.mSeen={};h.ai=null;h.scrT=h.loudT=null};
  window.__far=()=>{for(const h of hunters())__put(h,300+h.id*5,h.id)};0`);
 const step = n => g.E(`for(let i=0;i<${n};i++){T0+=1/30;logic(1/30)}0`);
 
@@ -50,15 +53,16 @@ console.log(`mouth open: quiet ${mouth[0].toFixed(2)}, screaming ${mouth[1].toFi
 ok(mouth[1] > .6 && mouth[0] < .3, 'the face screams with the voice');
 
 /* 4. the map */
-const map = await g.E(`(()=>{const m=G.me,h=hunters()[0];__far();__put(h,80,1);h.fz=null;const out=[];
+/* someone unhurt (the one hit above groans now and then: a wounded person's noises give them away too) */
+const map = await g.E(`(()=>{const m=G.me,h=hunters()[2];__far();__put(h,80,1);h.fz=null;h.loudT=null;const out=[];
   for(let i=0;i<300;i++){T0+=1/30;logic(1/30);fuzz(h)}out.push(h.fr);
   h.scrN=0;scream(h);for(let i=0;i<30;i++){T0+=1/30;logic(1/30);fuzz(h)}out.push(h.fr,hypot(h.fz[0]-h.pos[0],h.fz[1]-h.pos[2]));
   for(let i=0;i<60;i++){T0+=1/30;logic(1/30);fuzz(h)}out.push(h.fr);for(let i=0;i<600;i++){T0+=1/30;logic(1/30);fuzz(h)}out.push(h.fr);return out})()`);
 console.log(`map circle for someone still: ${map[0].toFixed(1)} m; 1 s after a scream ${map[1].toFixed(1)} m (centre ${map[2].toFixed(1)} m off); 3 s after ${map[3].toFixed(1)} m; 23 s after ${map[4].toFixed(1)} m`);
 ok(map[0] > 45, 'someone still is a big circle');
 ok(map[1] < 9 && map[2] < 8, 'a scream narrows it to a few metres round them');
-ok(map[3] > map[1] && map[4] > 40, 'then it relaxes back');
-const shot = await g.E(`(()=>{const h=hunters()[0];__put(h,80,1);for(let i=0;i<400;i++){T0+=1/30;logic(1/30);fuzz(h)}const a=h.fr;emit('shot',{p:add(h.pos,[0,1.4,0]),d:[0,0,1],id:h.id});for(let i=0;i<30;i++){T0+=1/30;logic(1/30);fuzz(h)}return [a,h.fr]})()`);
+ok(map[3] > map[1] && map[4] > 40, 'then it relaxes back within seconds');
+const shot = await g.E(`(()=>{const h=hunters()[2];__put(h,80,1);for(let i=0;i<400;i++){T0+=1/30;logic(1/30);fuzz(h)}const a=h.fr;emit('shot',{p:add(h.pos,[0,1.4,0]),d:[0,0,1],id:h.id});for(let i=0;i<30;i++){T0+=1/30;logic(1/30);fuzz(h)}return [a,h.fr]})()`);
 ok(shot[1] < 6 && shot[0] > 40, `a gunshot gives them away too (${shot[0].toFixed(0)} m -> ${shot[1].toFixed(1)} m)`);
 await g.close();
 if (fails.length) { console.log(`${fails.length} failed`); process.exitCode = 1 } else console.log('screams ok');
