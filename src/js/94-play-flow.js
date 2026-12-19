@@ -680,10 +680,14 @@ function lateCover(on) {
   lateCover.on = !!on; $('load').hidden = !on; $('load').classList.toggle('join', !!on);
   if (on) { $('lt').textContent = 'Going into the woods. Finding the others.'; $('bar').firstChild.style.width = '' }
   clearTimeout(lateCover.t);
-  /* never left up: the night never came (the host vanished in between: back to the join screen with a word),
-     or it came by another way and is running underneath (then the cover just goes) */
+  /* never left up: the night never came (lost on a link that dropped, or the host vanished in between). The host
+     already has us in the night by our lasting id, so asking again brings it as ours; a slow phone keeps asking for
+     two minutes (five while it has no connection at all) before going back to the join screen with a word. If the
+     night came by another way and is running underneath, the cover just goes. */
   if (on) lateCover.t = setTimeout(() => {
     if (!lateCover.on) return;
+    const c = LB.joining;
+    if (G.phase == 'menu' && c && !LB.host && Date.now() - (LB.jt0 || 0) < (Net.kind == 'offline' ? 300e3 : 120e3)) { lateCover(1); if (Net.kind != 'offline') joinAsk(c); return }
     lateCover(0);
     if (G.phase == 'menu') { resumeIn.next = null; joinMsg(WHY.slow, 'bad'); joinStop() }
   }, 30e3);
