@@ -66,7 +66,7 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   await E(`S.tut=1`);
   /* drive the game logic by hand (no frame loop under __T) */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
-  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
   return {p, E, until, name};
 }
