@@ -133,9 +133,12 @@ function wHelpAI(e, A, I, H, face) {
      away from them, and pull them out after me */
   if (go(e, I, A.wsv.p, 0, .7)) {
     const v = norm([e.pos[0] - s.pos[0], 0, e.pos[2] - s.pos[2]]);
-    for (const da of [0, .6, -.6, 1.2, -1.2]) {
-      const a = atan2(v[0], v[2]) + da, x = e.pos[0] + sin(a) * 2.5, z = e.pos[2] + cos(a) * 2.5;
-      if (!worldAvoid(x, z) && !(wBad(e, x, z) > .15)) { A.wsv.p = [x, e.pos[1], z]; A.wsv.t = G.t + 3; break }
+    /* (ground a person can walk up, step by step: not a bank they would only push against) */
+    for (const da of [0, .6, -.6, 1.2, -1.2, 1.8, -1.8]) {
+      const a = atan2(v[0], v[2]) + da;
+      let ok = true, y = e.pos[1];
+      for (const r of [1.25, 2.5]) { const x = e.pos[0] + sin(a) * r, z = e.pos[2] + cos(a) * r, q = surf(x, z, y + 1); if (q - y > .6 || worldAvoid(x, z) || wBad(e, x, z) > .15) ok = false; y = q }
+      if (ok) { A.wsv.p = [e.pos[0] + sin(a) * 2.5, y, e.pos[2] + cos(a) * 2.5]; A.wsv.t = G.t + 3; break }
     }
   }
   if (random() < .01) emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .5});
