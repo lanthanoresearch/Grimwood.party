@@ -712,7 +712,16 @@ function buildResume(m) {
   LB.hostId = m.from; clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   LB.in = 1; LB.joining = null; LB.hold = null; LB.gone = 0; LB.code = m.setup.code || LB.code;
   m.setup.ents.forEach(d => { if (d.id == m.eid) d.own = Net.id });
-  startMatch(m.setup, m.full); unwait();
+  /* back after a dropped connection to the night this page is still showing, as the same person, with the same
+     people in it: the woods are already built, so the night is only brought up to date (rebuilding them froze a
+     phone for seconds every time its signal dropped). Anything else (another night, someone new in it) builds it. */
+  const same = G.phase == 'play' && !G.winner && G.setup && G.setup.mid == m.setup.mid && G.me && G.me.id == m.eid && G.ents &&
+    G.ents.length == m.setup.ents.length && m.setup.ents.every(d => G.ents.some(e => e.id == d.id && !e.mon == !d.mon));
+  if (same) {
+    G.setup = m.setup; G.host = false; applyFull(m.full); nsReset(m.full);
+    if (paused) togglePause(false);
+  } else startMatch(m.setup, m.full);
+  unwait();
   if (lateCover.on) lateCover(0);
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
