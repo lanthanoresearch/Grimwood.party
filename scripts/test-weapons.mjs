@@ -12,7 +12,7 @@
 // Runs in Node without a browser by default (browser=1: in headless Chromium instead).
 // - Bare hands: punches alternate hands, do almost nothing to the creature, shove a teammate.
 // - On the ground: jabs are weak and short, guns still fire crawling and knocked down, a torch is laid down lit.
-// Usage: node scripts/test-weapons.mjs [only=melee,guns,reload,fp,ammo,ff,hands,ground,stats] [verbose=1] [browser=1]
+// Usage: node scripts/test-weapons.mjs [only=melee,guns,reload,fp,ammo,ff,hands,ground,grip,stats] [verbose=1] [browser=1]
 import {boot} from './lib-gp.mjs';
 import {bootNode} from './lib-node-game.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -256,6 +256,24 @@ if (want('ground')) {
     await place('torch', 0, `fall(m,'trip')`); await step(30);
     const r = await g.E(`(()=>{const it=G.items.filter(i=>i.k=='torch'&&dist(i.p,G.me.pos)<3);return {held:!!G.me.lt,n:it.length,lit:it.some(i=>i.lit)}})()`);
     check(!r.held && r.n >= 1 && r.lit, `knocked down with a torch: laid beside you (${r.n}), still burning ${r.lit}`);
+  });
+}
+
+if (want('grip')) {
+  /* held the right way: through a swing, the axe's edge (and a crowbar's hook) faces the way the head of it travels,
+     and at the strike the head of each tool is out along the aim (level, down at the ground, up), not off to the side */
+  for (const k of ['axe', 'bar', 'fork', 'stick']) for (const [tag, pitch] of [['level', 0], ['down', -.45], ['up', .5]]) await tc(`grip ${k} ${tag}`, async () => {
+    await place(k, 0); await monAt(0, 0, 90); await g.E(`IN.pitch=${pitch};0`); await step(12);
+    await g.E(`IN.e.atk=1;0`);
+    const r = await g.E(`(()=>{const m=G.me,L=${k == 'fork' ? 1.0 : .52},T=swingT('${k}');let lead=0,n=0,gap=9,prev=null;const D=aimDirOf(m),o=aimEye(m);
+      for(let i=0;i<96;i++){${PIN};${CAM};T0+=1/120;logic(1/120);const a=m.anim,W=m.rig.w,s=m.hold[1]&&m.hold[1].r=='tool'?'R':'L',H=W['ha'+s],g=W['gr'+s],eg=W['eg'+s];if(!H||!g||!a)continue;
+        /* the strike itself (not the wind-up, when the back of it goes first) */
+        const tip=madd(H,g,L),on=a.t>=T[1]&&a.t<=T[2]+.06;if(prev&&on){const v=sub(tip,prev),sp=len(v);if(sp>.008&&eg){n++;if(dot(norm(v),eg)>.3)lead++}}prev=tip;
+        /* how close the head comes to the line from the eyes along the aim */
+        if(on){const w=sub(tip,o),t=dot(w,D);if(t>0)gap=min(gap,len(sub(w,mul(D,t))))}}
+      return {lead,n,gap}})()`);
+    const edgeOk = k == 'fork' || k == 'stick' || r.n == 0 || r.lead >= r.n * .6;
+    check(edgeOk && r.gap < .35, `${k} swung ${tag}: the edge leads in ${r.lead}/${r.n} striking frames, the head passes ${r.gap.toFixed(2)} m from the aim line`);
   });
 }
 

@@ -159,7 +159,17 @@ const swingT = k => SWING_T[k] || [.22, .24, .38];
 const BLOW_EN = {none: 4, flash: 4, torch: 5, revolver: 5, stick: 6, bar: 8, shotgun: 8, fork: 9, axe: 12, tq: 3};
 function blowCost(e) { const t = e.tool; return BLOW_EN[t ? t.k : e.lt ? e.lt.k : 'none'] ?? 7 }
 function blowAt(e) { const t = e.tool, T = swingT(e.anim && e.anim.gnd ? 'jab' : t ? t.k : e.lt ? e.lt.k : 'none'); return T[1] + (T[2] - T[1]) * .65 }
-function swingKeys(k, sg, che, yaw, pitch) {
+function swingKeys(k, sg, che, yaw, pitch, e, eye) {
+  /* the blow is judged along the line from the eyes (strikeAt, the dot), but it is struck from the shoulders, a
+     hand's breadth lower: so the swing is laid along the line from the chest to the point of that sight line at the
+     weapon's reach, and the head of the weapon comes through the dot instead of passing under it */
+  let tgt = null;
+  if (e && eye) {
+    const R = reachOf(e, e.tool ? e.tool.k : e.lt ? e.lt.k : 'none') * .9, A = [sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)];
+    tgt = madd(eye, A, R);
+    const v = sub(tgt, che);
+    yaw = atan2(v[0], v[2]); pitch = atan2(v[1], hypot(v[0], v[2]));
+  }
   const D = [sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)], L = [cos(yaw), 0, -sin(yaw)], U = cross(D, L);
   const F = v => add(che, add(add(mul(L, v[0]), mul(U, v[1])), mul(D, v[2])));
   let w, s, wg, sgp;
@@ -172,7 +182,9 @@ function swingKeys(k, sg, che, yaw, pitch) {
     w = F([sg * .16, .02, .02]); s = F([sg * .06, 0, .46]); wg = D; sgp = D;
   } else if (k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash') {
     /* a thrust: draw back along the aim, then drive it out along the aim */
-    w = F([sg * .22, -.04, -.16]); s = F([sg * .05, -.02, .64]); wg = D; sgp = D;
+    w = F([sg * .22, -.04, -.16]); s = F([sg * .05, -.02, .64]); wg = D;
+    /* the shaft points from the hands at the point it is driven into, so the tines meet the dot */
+    sgp = tgt && dist(tgt, s) > .3 ? norm(sub(tgt, s)) : D;
   } else if (k == 'axe') {
     /* a chop: up over the shoulder, down through the aim */
     w = F([sg * .3, .44, -.06]); s = F([-sg * .04, -.16, .56]); wg = norm(add(mul(U, .85), mul(D, -.5))); sgp = norm(add(D, mul(U, -.5)));
