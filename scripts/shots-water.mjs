@@ -16,7 +16,7 @@ const only = process.argv[3] ? process.argv[3].replace(/^only=/, '').split(',') 
 const errs = [];
 /* (the JS heap is capped so the collector runs before the page grows to gigabytes: on a shared machine the browser is
    otherwise killed for memory; JSHEAP=mb to change it) */
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', `--js-flags=--max-old-space-size=${+(process.env.JSHEAP || 1200)}`]});
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', ...(process.env.IPG ? ['--in-process-gpu'] : []), `--js-flags=--max-old-space-size=${+(process.env.JSHEAP || 1200)}`]});
 const p = await b.newPage({viewport: {width: +(process.env.W || 640), height: +(process.env.H || 360)}});
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => (m.type() == 'error' || process.env.LOG) && errs.push('console: ' + m.text()));
