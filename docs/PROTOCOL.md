@@ -75,7 +75,7 @@ A game can be joined at any time: there is no `why:'started'`.
 | `resume {setup, full, eid, late?}` | host | In a night: everything a newcomer needs and which person is theirs. `late:1` for someone joining mid-night (their screen fades in). Also the answer to `back`. A host that was asked twice sends it twice (late or not): the joiner builds only the newest copy, once, and ignores a copy of the night it is already in. |
 | `add {d, o, rm, ml}` | host | Someone joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". `rm`: the id of the bot that made way for them (gone from every page); `ml`: with no bot to replace, how much the monsters' life grew. |
 | `s` | host | State snapshot, ~20/s (about 5 KB for 12 people). |
-| `in {eid, I}` | player | Input, ~33/s, sent `to` the host only (about 290 bytes). |
+| `in {eid, I}` | player | Input, ~33/s, sent `to` the host only (about 310 bytes). `I.at` is the world point under the player's aim dot (a hunter's shot, blow or throw goes there, from the body's eyes). |
 | `back {pid}` | player | I was in this night (after a reload or a lost connection); give me my person back. |
 | `role`, `hello`, `bye {host?}` | | Lobby role choice; host is back; leaving. |
 

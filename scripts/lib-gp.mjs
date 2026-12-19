@@ -2,7 +2,7 @@
 // Boots the built index.html headlessly with window.__T set (the frame loop does not run), starts a
 // solo night, skips the cutscene, and lets a script drive frames by hand and take screenshots.
 import {createRequire} from 'node:module';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
@@ -12,7 +12,7 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   const errs = [];
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
     /* one process for the GPU: on a shared, loaded machine the separate GPU process gets killed for memory */
-    '--in-process-gpu', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
+    ...(process.env.QA_NOINPROC ? [] : ['--in-process-gpu']), ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
@@ -40,7 +40,13 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
     /* point the camera: at a world point from a direction (yaw around it), distance, height offset */
     camAt: (target, yaw, d, fov = .5, pitch = -.15) => E(`(()=>{const t=${target};const y=${yaw};const D=norm([-Math.sin(y),${pitch},-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`),
     camFree: () => E(`CAMV.force=null;0`),
-    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: 400000}); console.log('shot', name); return f },
+    /* QA_CANVAS=1: read the picture straight off the canvas right after drawing one more (tiny) frame, without the page
+       around it (no HUD). On a heavily loaded machine a page screenshot of a WebGL frame can crash the renderer. */
+    shot: async name => {
+      const f = `${out}/${name}.png`;
+      if (process.env.QA_CANVAS) { const u = await E(`(()=>{tick(1e-4);return canvas.toDataURL('image/png')})()`); writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')) }
+      else await p.screenshot({path: f, timeout: 400000});
+      console.log('shot', name); return f },
     close: async () => { await b.close(); if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exitCode = 1 } },
   };
   return api;
