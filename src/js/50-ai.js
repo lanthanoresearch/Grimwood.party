@@ -33,7 +33,7 @@ function viaRound(r,p,T){const F=footOf(r),W=F[2]+.45,L=F[3]+.45,o=q=>{const l=t
  for(let i=0;i<4;i++){const c=C[i];if(D(a,c)<.8||!free(a,c))continue;if(free(c,b)&&D(a,c)+D(c,b)<bs){bs=D(a,c)+D(c,b);best=c}for(const k of[(i+1)%4,(i+3)%4]){const c2=C[k],q=D(a,c)+D(c,c2)+D(c2,b);if(free(c,c2)&&free(c2,b)&&q<bs){bs=q;best=c}}}
  if(!best)return T;const w=toW(r,best[0]+F[0],best[1]+F[1]);return[w[0],T[1],w[1]]}
 const lookAt=(e,p,h=1.4)=>{const o=add(e.pos,[0,e.mon?3:1.55,0]),d=sub(add(p,[0,h,0]),o);return[atan2(d[0],d[2]),atan2(d[1],hypot(d[0],d[2]))]};
-function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0)-dt;A.tk=(A.tk||0)-dt;A.clk=(A.clk||0)+dt;A.I=A.I||{...IDLE,yaw:e.look};const I=A.I;I.dodge=null;I.stance=undefined;for(const k of['atk','jump','thr','f','g','x','h','n','q','roar','use','crouch','run','aim'])I[k]=0;I.mx=I.mz=0;I.fw=I.sd=0;A.wy=A.wy??e.look;A.wp=A.wp??0;
+function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0)-dt;A.tk=(A.tk||0)-dt;A.clk=(A.clk||0)+dt;A.I=A.I||{...IDLE,yaw:e.look};const I=A.I;I.dodge=null;I.stance=undefined;/* (jumpHeld too: a hold left over from a leap or a hop between trees made the creature grab any trunk it passed in the air and kept a leap charged on the ground) */for(const k of['atk','jump','jumpHeld','thr','f','g','x','h','n','q','roar','use','crouch','run','aim'])I[k]=0;I.mx=I.mz=0;I.fw=I.sd=0;A.wy=A.wy??e.look;A.wp=A.wp??0;
  if(e.mon)monAI(e,A,I,dt);else{humAI(e,A,I,dt);if((I.atk||I.thr)&&e.state!='held'&&e.state!='pinned'&&ffOn()&&inWay(e)){I.atk=I.thr=0}}
  /* heads turn like necks, not turrets */const k=(e.mon?7:[4,5.5,7.5][compOf()])*(A.snap?2:1);const dy=wrapA(A.wy-I.yaw);I.yaw=I.yaw+clamp(dy*(1-exp(-k*dt)),-7*dt,7*dt);I.pitch=lerp(I.pitch,A.wp,1-exp(-k*dt));if(e.mon)I.ao=null,I.ad=A.aim||null;return I}
 /* ------------------------------------------------ people */
@@ -166,7 +166,8 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
 /* things an AI gave up on (could not reach): id -> until when */
 function aiBad(A,id,s){(A.bad instanceof Map?A.bad:(A.bad=new Map())).set(id,G.t+s)}
 const aimY=h=>h.state=='crawl'||h.state=='down'?.25:1.15;
-function leapAt(m,A,I,h,tp){const t=dist(tp,m.pos)/15,q=madd(tp,h.vel,t),[a,b]=lookAt(m,q,1);I.yaw=A.wy=a;I.pitch=A.wp=clamp(b+.18,-.9,.5);I.jump=1;A.aim=null}
+/* (a leap at someone is not a hop to the next tree: no grabbing at trunks on the way, which a hop that was still timing out did) */
+function leapAt(m,A,I,h,tp){const t=dist(tp,m.pos)/15,q=madd(tp,h.vel,t),[a,b]=lookAt(m,q,1);I.yaw=A.wy=a;I.pitch=A.wp=clamp(b+.18,-.9,.5);I.jump=1;A.aim=null;A.hop=0}
 /* the creature's map never gives a point, only an area that drifts and refreshes every few seconds */
 function fuzz(h){const v=h.moveVis!=null&&h.vel?hypot(h.vel[0],h.vel[2]):0,now=G.t;if(!h.fz){h.fz=[h.pos[0],h.pos[2]];h.fr=40;h.fq=now;h.fn=0}const dt=clamp(now-h.fq,0,1);h.fq=now;const moving=v>.35,low=h.crouch||h.prone||h.state=='crawl';const tr=max(moving?(v>3.2?9:low?27:16):70,(h.wd||0)>.3?55:0);/* running gives you away, sitting still blurs you out again */h.fr=tr<h.fr?damp(h.fr,tr,.9,dt):min(tr,h.fr+(moving?4:1.35)*dt);
  if(now>h.fn&&moving||hypot(h.fz[0]-h.pos[0],h.fz[1]-h.pos[2])>h.fr*.92){h.fn=now+(v>3.2?1.6:3.5);const a=random()*TAU,r=sqrt(random())*h.fr*.85;h.fz=[h.pos[0]+cos(a)*r,h.pos[2]+sin(a)*r]}return h.fz}
