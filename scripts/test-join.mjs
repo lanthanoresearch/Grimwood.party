@@ -96,7 +96,8 @@ const endNight = async A0 => {
 };
 /* A: an open game; the server gives it its code; the night starts */
 async function openNight(A) {
-  await A.E(`SET.open=true;SET.fill=true;SET.max=4;SET.mon=1;SET.who='ai';SET.len=20;SET.name='Night Owls';hostGame(0)`);
+  /* places left empty (no bots): a night filled with bots takes nobody new (scripts/test-rejoin.mjs) */
+  await A.E(`SET.open=true;SET.fill=false;SET.max=4;SET.mon=1;SET.who='ai';SET.len=20;SET.name='Night Owls';hostGame(0)`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&Net.room==LB.code`, 'got a code from the server');
   const code = await A.E('LB.code'); log('code', code);
   await A.E(`$('bGo').click()`);
@@ -124,7 +125,7 @@ async function part1() {
   const bSafe = await A.E(`(()=>{const e=G.ents.find(e=>e.name=='Bram');return e&&JSON.stringify({w:waterAt(e.pos[0],e.pos[2]),rim:rimDist(e.pos[0],e.pos[2]),mon:min(...monsters().map(m=>dist(m.pos,e.pos))),mate:min(...hunters().filter(h=>h!==e&&alive(h)).map(h=>dist(h.pos,e.pos)))})})()`);
   log('B spawn', bSafe); const bs = JSON.parse(bSafe || '{}');
   ok(bs.w == null && bs.rim < -25 && bs.mon > 40, 'B spawned safe: not in water, away from the rim and the monster');
-  ok(bs.mate < 12, 'B spawned next to the others');
+  ok(bs.mate < 12, 'B spawned at the start, by the others');
 
   /* C joins mid-night from the open-games list */
   await C.E(`openPlay();playView('open')`);
@@ -152,13 +153,13 @@ async function part1() {
   const want = JSON.stringify(['Ada', 'Bram', 'Cleo']), sees = `JSON.stringify(G.ents.filter(e=>!e.mon).map(e=>e.name).sort())==${JSON.stringify(want)}`;
   let same = true; for (const P of [A, B, C]) same = await P.until(sees, 'sees Ada, Bram and Cleo', 20000) && same;
   log('A sees', await people(A)); log('B sees', await people(B)); log('C sees', await people(C));
-  ok(same, 'all three see the same people, each other included (the bots made way)');
+  ok(same, 'all three see the same people, each other included');
   ok(await B.E(`G.ents.some(e=>e.name=='Cleo'&&dist(e.pos,G.ents.find(x=>x.name=='Cleo').pos)<1)`), 'B has Cleo in the world');
   ok(/Bram joined/.test(await A.E(`__toasts.join('|')`)) && /Cleo joined/.test(await B.E(`__toasts.join('|')`)), 'everyone is told who joined ("Bram joined" at the host, "Cleo joined" at Bram)');
-  /* the game keeps its size: each newcomer took a bot's place (4 players: 3 hunters and the monster) */
+  /* the newcomers took the empty places (4 players: 3 hunters and the monster) */
   const hs = JSON.parse(await A.E(`JSON.stringify(hunters().map(e=>e.name))`)), ms = await A.E(`monsters().length`);
   log('hunters at the host', hs);
-  ok(hs.length == 3 && ms == 1 && ['Ada', 'Bram', 'Cleo'].every(n => hs.includes(n)), 'still 4 in the night: Bram and Cleo took the bots\' places');
+  ok(hs.length == 3 && ms == 1 && ['Ada', 'Bram', 'Cleo'].every(n => hs.includes(n)), '4 in the night: Bram and Cleo took the empty places');
   ok(await B.E(`hunters().length`) == 3 && await C.E(`hunters().length`) == 3, 'and the others see the same 3 hunters');
 
   /* pause shows the code */
@@ -226,7 +227,7 @@ async function part3() {
   await D.until(`G.phase=='play'&&!!G.me&&G.setup.code=='${code}'`, '?join link joined mid-night', 60000);
   ok(!/join=/.test(await D.E('location.search')), 'the link is cleared from the address bar');
   await A.p.waitForTimeout(2000);
-  ok((await people(B)).includes('Dov'), 'B sees Dov arrive');
+  { const pb = await people(B); ok(pb.includes('Dov'), 'B sees Dov arrive'); if (!pb.includes('Dov')) log('   B sees', pb, '| host has', await people(A), '| Dov is', await D.E('myName()')) }
   live = [A, B, D];
 
   /* the host leaves in the middle of the night: someone else hosts, same code, the night goes on */

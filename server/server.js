@@ -153,13 +153,17 @@ function migrate(r, old) {
   return true;
 }
 // cap on people from the host's own count (the host refuses too; this makes the answer instant)
-const hostFull = r => !!(r.meta && r.meta.cap && r.meta.n >= r.meta.cap);
-function openList() {
+const hostFull = r => !!(r.meta && (r.meta.full || r.meta.cap && r.meta.n >= r.meta.cap));
+// someone who has a person in this game's night (the host's 'lob' lists them in pids): by their account, or by the
+// page's own device id when they have no account. A full night still lets them through to the host, who gives them
+// their own person back (alive or dead); everyone else is told 'full' at once.
+const isBack = (r, ws, m) => !!(r && r.back && (ws.acc && r.back.has('a' + ws.acc) || !ws.acc && typeof m.pid === 'string' && m.pid[0] === 'd' && r.back.has(m.pid)));
+function openList(ws, q = {}) {
   const out = [];
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || !liveHost(r)) continue;
-    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, map: m.map, at: r.at});
+    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, map: m.map, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
@@ -220,7 +224,7 @@ const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_MSG, perMe
 function send(ws, o) { if (ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
 const isCode = c => typeof c === 'string' && c.length >= 3 && c.length <= 40 && /^[A-Za-z0-9_-]+$/.test(c);
 // relayed messages that only the host sends: from anyone else they are dropped
-const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello']);
+const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk']);
 const no = (ws, code, why) => send(ws, {t: 'no', from: 'server', to: ws.id, code, why});
 wss.on('connection', (ws, req) => {
   // behind Caddy every socket comes from 127.0.0.1: the real address is in X-Forwarded-For (only trusted from there)
@@ -242,7 +246,7 @@ wss.on('connection', (ws, req) => {
     if (!ws.id) return;
     if (m.t === 'acct') return SOC.account(ws, m);
     if (m.t === 'fr') return SOC.friends(ws, m);
-    if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList()});
+    if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList(ws, m)});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
     // a new game: the server picks its code (or, with the site full, a place in line)
@@ -260,8 +264,9 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'join' || m.t === 'peek') {
       const r = rooms.get(code);
       if (!liveHost(r) && !(r && r.graceT && r.socks.size)) return no(ws, code, 'none');
-      if (!r.socks.has(ws) && (r.socks.size >= ROOM_MAX || hostFull(r))) return no(ws, code, 'full');
-      if (m.t === 'peek') return send(ws, {t: 'peek', from: 'server', to: ws.id, code, ok: 1, meta: r.meta && {...r.meta, ids: undefined}});
+      const mine = isBack(r, ws, m);
+      if (!r.socks.has(ws) && (r.socks.size >= ROOM_MAX || hostFull(r) && !mine)) return no(ws, code, 'full');
+      if (m.t === 'peek') return send(ws, {t: 'peek', from: 'server', to: ws.id, code, ok: 1, meta: r.meta && {...r.meta, ids: undefined, back: mine ? 1 : undefined}});
       if (!r.socks.has(ws) && !admit(ws, {t: 'join', code})) return;
       lineDrop(ws);
     }
@@ -291,7 +296,9 @@ wss.on('connection', (ws, req) => {
     // names in what is passed on are cut to size here too, so a modified page cannot send a wall of text
     let out = raw;
     // the joiner's friend code comes from their account here, so whoever sees them in a game can add them as a friend
-    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); out = JSON.stringify(m); }
+    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.acc = ws.acc || undefined; out = JSON.stringify(m); }
+    // who is coming back, by their account (a page cannot claim to be someone else): the host gives them their own person
+    if (m.t === 'back') { m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     if (m.t === 'lob') {
       // only the game's own host (by key) speaks for it. After a handover the new host sets a new key with its first 'lob'.
       const k = keyOf(m.key); delete m.key;
@@ -305,8 +312,12 @@ wss.on('connection', (ws, req) => {
       for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
+      // full: every place in the night is taken (AI places count: a night filled with bots takes nobody new)
       r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph,
+        full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
+      // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back
+      r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;
       if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
       SOC.roomChanged(r);   // friends see the game's phase and size
       out = JSON.stringify(m);
@@ -359,7 +370,9 @@ function gameOf(code) {
   const r = rooms.get(code);
   if (!r || !r.meta || !(liveHost(r) || r.graceT && r.socks.size)) return null;
   const m = r.meta || {};
-  return {ph: m.ph || 'lobby', open: !!m.open, n: m.n || r.socks.size, cap: m.cap || GAME_MAX, name: m.name || '', host: m.host || ''};
+  // a full night (bots in every empty place) shows as full to friends, and takes no invites
+  const n = m.n || r.socks.size, cap = m.cap || GAME_MAX;
+  return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || ''};
 }
 SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));

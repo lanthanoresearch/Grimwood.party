@@ -275,6 +275,7 @@ function climbStart(e, wx, wz, B) {
   }
   return false;
 }
+/* climbing out of water onto the bank (named apart from 45-climb.js climbStep, the monster on a tree) */
 function waterClimbStep(e, dt) {
   const C = e.wclb, len = e.mon ? .8 : 1.05 * (e.tired ? 1.5 : 1) * (!e.mon && arms(e) < 2 ? 1.6 : 1);
   C.t = min(1, C.t + dt / len);
