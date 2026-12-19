@@ -128,9 +128,9 @@ function wxApply(cam, dt) {
   if (!k) { WX.dim = WX.fd2 = WX.fk = 0; WX.adapt = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
-  const amb = lerp(.46, 1, m);
-  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.5, 1, m));
-  env.fogC = env.fogC.map(v => v * lerp(.36, 1, m));
+  const amb = lerp(.56, 1, m);
+  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.58, 1, m));
+  env.fogC = env.fogC.map(v => v * lerp(.42, 1, m));
   WX.dim = (1 - m) * .62;
   /* how far you can make things out without a light: roughly 55-65 m under a clear moon, 15-25 m overcast */
   const R = lerp(26, 60, m);

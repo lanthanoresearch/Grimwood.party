@@ -58,7 +58,7 @@ vec3 monSight(vec3 c,vec2 u){
  /* grain, more in the dark, and the faintest scanlines */
  float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.)*97.,vec2(12.9898,78.233)))*43758.5)-.5;
  T+=g*(.05-.03*det)+.004*sin(gl_FragCoord.y*3.1416);
- vec3 o=redSight(T);return mix(o,max(o,vec3(.75,.42,.32)),uGlare*.65)*(1.+uGlare*.4);/* glare: a pale wash over everything */}`;
+ vec3 o=redSight(T);return mix(o,max(o,vec3(.62,.3,.22)),uGlare*.6)*(1.+uGlare*.35);/* glare: a hot red wash over everything */}`;
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
 const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
@@ -212,7 +212,7 @@ function monSightTick(post, cam, D, LC, dt) {
   }
   if (MSI.vis.size > 300) MSI.vis.clear();
   /* a fire across the clearing dazzles a little; a torch or a flashlight in its face blinds it */
-  const tg = 1 - exp(-pow(max(0, s - .3), 1.5) * .25 * sqrt(MSI.gain / 80));
+  const tg = 1 - exp(-pow(max(0, s - .3), 1.5) * .25 * clamp(Math.pow(MSI.gain / 80, .25), .6, 1.3));
   MSI.glare = damp(MSI.glare, tg, tg > MSI.glare ? 9 : 1.3, dt);
   post.glare = MSI.glare * post.sense;
 }

@@ -56,7 +56,7 @@ async function shot(g, name) {
 }
 
 /* ---------------- the creature's own view ---------------- */
-{
+if (!only || !only.includes('eyes')) {
   const g = await boot({out, role: 'm', w: W, h: H});
   await g.E(`window.__NOPOST=1;0`);
   console.log(await g.E(`(()=>{const m=G.me;const f=REGL.filter(r=>r.t=='camp').sort((a,b)=>hypot(a.x-m.pos[0],a.z-m.pos[2])-hypot(b.x-m.pos[0],b.z-m.pos[2]))[0];f.lit=1;const F=fireP(f);window.__F=F;
@@ -103,9 +103,13 @@ if (!only || only.includes('eyes')) {
   await g.E(`(()=>{const me=G.me,o=[me.pos[0],0,me.pos[2]],c=[o[0],terrainH(o[0],o[2])+1.65,o[2]];for(let k=0;k<48;k++){const a=k/48*TAU,dir=[sin(a),0,cos(a)];if([10,20,30,45,60].every(d=>{const q=madd(o,dir,d);q[1]=terrainH(q[0],q[2])+2.6;return!rayTree(c,q)})){window.__ed=dir;return k}}window.__ed=[1,0,0];return -1})()`);
   for (const d of [2, 10, 30, 60]) {
     await g.E(`(()=>{const me=G.me,m=monsters()[0];m.ai=null;me.ai=null;const o=[me.pos[0],0,me.pos[2]];const dir=__ed;m.pos=madd(o,dir,${d});m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=atan2(-dir[0],-dir[2]);m.pow=1;m.eye=1;m.vel=[0,0,0];
-      if(me.lt)me.lt.lit=0;const c=add(o,[0,0,0]);c[1]=terrainH(o[0],o[2])+1.65;const t=add(m.pos,[0,${d < 5 ? 2.6 : 2.4},0]);CAMV.force=[c,norm(sub(t,c)),${d < 5 ? .5 : .32}];return 0})()`);
+      if(me.lt)me.lt.lit=0;for(const h of hunters())if(h!==me){h.ai=null;h.pos=madd(o,dir,-300);h.pos[1]=terrainH(h.pos[0],h.pos[2])}const c=add(o,[0,0,0]);c[1]=terrainH(o[0],o[2])+1.65;const t=add(m.pos,[0,${d < 5 ? 2.6 : 2.4},0]);CAMV.force=[c,norm(sub(t,c)),${d < 5 ? .5 : .32}];return 0})()`);
     await g.tick(3, 1 / 30); await g.E(`monsters()[0].eye=1;0`);
     await shot(g, `eyes-${d}m`);
+    /* where the eyes are on screen, and how red the brightest pixel round there is */
+    const P = await g.E(`(()=>{const m=monsters()[0],W=m.rig.w,q=add(W.hea,m3v(W.Rh,mul([.057,.064,.135],MK))),c=CAMV.pos,D=CAMV.D,v=sub(q,c),z=dot(v,D);return[(.5+dot(v,CAMV.rt)/z/CAMV.hx*.5),(.5-dot(v,CAMV.up)/z/CAMV.hy*.5)]})()`);
+    console.log('     eye on screen at', P.map(v => v.toFixed(3)).join(','));
+    if (process.env.DBG) { await g.E(`(()=>{const m=monsters()[0];const o=logic;return 0})()`); await g.E(`monsters()[0].eye=40;draw(.001);0`); await g.shot(`eyes-${d}m-x40`); }
   }
   /* a person wearing goggles: the green view, another wearer's infrared beam, and the creature at 25 m with its sight on */
   await g.E(`(()=>{const me=G.me,o=[me.pos[0],0,me.pos[2]],dir=__ed,side=[dir[2],0,-dir[0]];me.nvg={id:G.nid++,k:'nvg'};if(me.lt)me.lt.lit=0;
