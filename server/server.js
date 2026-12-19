@@ -107,7 +107,8 @@ const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const GAME_MAX = 12;                         // people in one game (of whom up to 2 are monsters)
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
-const LOBBY_GRACE = 20e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it)
+const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
+                                             // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
 const KEEP_EMPTY = 2 * 60e3;                 // a game whose last player vanished (no 'bye') keeps its code this long, for a reload
 const rooms = new Map();                     // code -> {code, socks:Set (in joining order), host, key, meta, playing, at, empty, graceT}
 const roomOf = code => { let r = rooms.get(code); if (!r) { r = {code, socks: new Set(), host: null, key: null, meta: null, playing: false, at: Date.now(), empty: 0, graceT: null}; rooms.set(code, r); } return r; };
@@ -346,9 +347,16 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('error', () => {});
 });
+// A player whose link cannot keep up (a phone on a weak signal) would otherwise get every snapshot late, later and later:
+// they queue here and the player falls further and further behind the night. Snapshots ('s') are only ever the newest
+// state, so while a player still has more than SLOW_BUF waiting to go out, new ones are skipped for them. Their page
+// sees the gap in the numbering and asks the host for a whole one ('kf'), which arrives as soon as the queue drains.
+// Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
+const SLOW_BUF = 48 << 10;
 function relay(r, from, m, raw) {
   if (m.to) { for (const c of r.socks) if (c.id === m.to) { send(c, raw); return; } return; }
-  for (const c of r.socks) if (c !== from) send(c, raw);
+  const snap = m.t === 's';
+  for (const c of r.socks) if (c !== from && !(snap && c.bufferedAmount > SLOW_BUF)) send(c, raw);
 }
 // drop dead connections; tell everyone how many people are around (and the line where they stand)
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} } }, 15000);
