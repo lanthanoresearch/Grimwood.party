@@ -57,3 +57,22 @@ make sure that it's realistic and something you'd actually see if a bunch of peo
 really nice." -> Ragdolls, get-ups and every transition between animation and ragdoll stay exactly where the body is: no
 teleport, no snap, no slide to another spot, in solo and multiplayer (network smoothing must not warp a ragdoll). Numeric
 check: no body part moves more than a set distance in one frame across fall, lie, get-up and kill sequences.
+
+## Added later by the owner (message 73): fall damage, steep slopes
+"make sure that there are cliffs and different things and stuff that you can fall off of and die. Make sure that there's fall
+damage and stuff like that. Make sure you can't run up certain slopes because they're too steep, or you can't run up as fast.
+It's slower, different things. It's realism."
+- Fall damage by impact speed (and landing posture): small drops nothing, a few metres a stumble/limp and injury, high falls
+  broken bones or death; ragdoll on hard landings. The monster takes less but not none.
+- Slopes: speed drops with uphill grade; above a limit you cannot run up (you slow to a scramble/climb with hands, then slide
+  back if too steep); downhill too steep makes you slide/stumble. Same rules for AI and the monster (it is stronger).
+
+## Added later by the owner (message 74): being on the ground
+"And then make things like crawling around on the ground more realistic. Like if there's nothing wrong with you, you can get back up after a little bit, and make sure that as long as you're on the ground, it shows you like the button for touchscreen, like you are on the ground. And you can try to get up, but if you got no leg, obviously you can't. And things like you can't carry a torch, you can't have a stick, or you can have a stick, but you can like barely jab with it. You can obviously keep a shotgun or a pistol and shoot with that. Just different things, and it should be pretty good."
+- Downed/knocked-down/crawling people move realistically (see message 64 above). If nothing is badly wrong with you, you can get
+  back up after a short time (a "Get up" action that succeeds once you have recovered; trying early shows a failed attempt).
+  With a lost or broken leg you cannot stand: the attempt fails, you crawl (or are helped by a teammate).
+- While on the ground, touch shows a clear "On the ground" state and a Get up button (and keyboard/pad prompts likewise).
+- What you can hold on the ground: no torch (dropped or laid down beside you, still burning), no two-handed swings; a stick or
+  pitchfork only for weak jabs; pistols and shotguns can still be aimed and fired (slower, less accurate). Coordinate with the
+  weapons stream (weapons.md has the matching note).

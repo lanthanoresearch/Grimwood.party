@@ -44,3 +44,12 @@ cutscene (no flash when control starts).
 is it's red vision. And living warm things and fire and heat stands out as like yellow or white."
 - The monster's special vision: a red view of the world that also lets it see in the dark; living warm things, fire and heat
   stand out yellow to white against the red. This settles message 67's colours.
+
+## Added later by the owner (message 71): much darker; your little bubble
+"There can be parts of the map that are bright, or times when the moon shines through and you can see like you can right now or whatever, but in the game you can see way too far. The entire game needs to be a lot more dark, where you can't really see outside your little bubble. You're pretty much just trying to survive, and the monster and people need to be, like AIs, need to be programmed a lot more about what a person could actually see, so that hiding from a monster is actually realistic, but you're not going to be able to just hide for the whole game. Different things like that."
+- The default night is much darker than main today: outside your own light (torch, lamp, flashlight, fire) and a few metres of
+  dim surroundings you cannot really see; the far forest is black. Some places are brighter (open clearings, moonlit meadows,
+  near fires and lamps) and sometimes the moon breaks through the clouds and you can see further for a while, but most of the
+  time you are in a small bubble of sight. Measure it: luminance and the distance at which a person is still recognisable,
+  per light condition, recorded in this file; the brightness slider still lets players adjust within sane limits.
+- The AI's senses must use the same light (ai.md has the AI side): what a person or the monster could really see.

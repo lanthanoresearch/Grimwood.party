@@ -117,3 +117,14 @@ bodies), 85-fx (blood, dust, stomp and fling reactions, grips while held), 87-ai
 - Touch: the monster has its own first/third-person button (when the view-button setting is on) beside heat sight.
 - AI monster: mostly swipes, smashes when two or more are close, sometimes grabs, then throws at a nearby hunter, slams or
   finishes.
+
+## Added later by the owner (message 72): involuntary screams; screams sharpen the monster's map
+"Make sure screams are involuntary so that when the monster roars, he might sometimes get screams and stuff. Make sure that
+whenever players scream or stuff happens, that the circles narrow down a little bit so the monster has like a couple seconds
+where he can tell where things are or stuff a little bit better."
+- Screams are involuntary: people scream (voice from the audio stream) when hurt, grabbed, startled by the monster appearing
+  close, or when the monster roars nearby. A roar has a chance (higher when close, when alone, when hurt, lower for bold or
+  calm builds/feats) to make each hunter in earshot scream. Players cannot suppress them (a hand-over-mouth action may reduce
+  the chance if it fits; optional).
+- Any scream, shout, gunshot, splash or other loud noise narrows that person's circle on the monster's map for a couple of
+  seconds (smaller circle, centred closer to the truth), then it relaxes back. The AI monster's senses get the same cue.
