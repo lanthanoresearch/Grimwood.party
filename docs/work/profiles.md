@@ -33,6 +33,31 @@ friend codes, requests, presence, invites, push). Read friends.md fully first, i
    people find each other by name and by code, request, accept, see each other's profile with the right fields hidden by
    default and shown when toggled), screenshots at phone and desktop sizes that you look at.
 
+## Status (done on stream/profiles)
+- Server (`server/social.js`): ops `dir` (search by name or code, online first or newest, 24 a page, 40 a minute), `prof`
+  (the optional fields only when turned on), `pv` (three toggles, all off at first, and online to everyone / friends /
+  nobody), `blk` (block and unblock), quiet `no`, `cancel`; play totals and achievements in `stat`/`save`; accounts.json
+  written to a temporary file and renamed into place. `lob` meta and the open list carry `late`. See docs/PROTOCOL.md.
+- Page: the Friends panel has three tabs: Friends, Find players, Your profile (`src/js/95b-profiles.js`,
+  `src/css/social2-profiles.css`). Rows everywhere (friends, requests, Find players, people in this game, recent
+  players, the lobby list, the results) show a small portrait and open the profile. A profile shows the look in 3D
+  (drag to turn), name, presence, friend code (Copy, and Share on your own), what you can do (Add friend, Accept /
+  Decline, Cancel request, Join, Invite, Mute, Remove, Block / Unblock), totals, achievements (read with typeof guards
+  until the achievements system lands: `achInfo`, `achTotal`, `achMine`), the build (feats and starting kit) and the
+  details the owner turned on. Your own: rename in place, Change look (opens Customize from the main menu), privacy.
+  Back from a profile returns to the list it was opened from. Settings > Account has "Your profile".
+- Lobby (message 64): "Let people join mid-game" (on by default; off: a joiner during a night waits and is let into the
+  party on the results). Open games show only Share link (lobby, pause card); private games keep the code, Copy and Share.
+- Tests: `scripts/test-profiles.mjs` (server), `scripts/test-profiles-ui.mjs` (browsers), `scripts/shots-profiles.mjs`.
+- Fix round 1 (critic): AI profiles (below); the lobby's code card and the Friends tab's friend code card no longer
+  overlap their buttons on desktop; Escape while renaming cancels only the rename; the portrait is tone-mapped on the GPU
+  and read back as bytes (no float readback or per-pixel script), drawn lighter while it turns on high-density screens,
+  and several fill in per frame in lists; arrow keys and a controller's left/right turn it, and a controller scrolls a
+  profile past its last button; results rows keep one line with a labelled Profile button; a request row on an
+  upright phone keeps the friend code; a player who blocked you drops off an open Find players list; nights played
+  offline or before signing in wait on the device and count once it reaches the server (shown on your profile at
+  once); Find players' order never uses the online state or last-seen time of people who hide it.
+
 ## Added later by the owner (message 70): AI profiles; leave and rejoin
 "Each player has to have a profile except for AIs. You can just look at their profile, it says AI, it shows you how they looked,
 all their stats and stuff, but it's very clear it's an AI. Their profile is not going to stick around." ... "Make sure that the
@@ -40,6 +65,15 @@ server keeps your game running. If you leave it, you can rejoin it. Just like ma
 - AI people (bots and AI monsters) have a temporary profile you can open from the lobby, the night, spectating and the results:
   it is clearly marked AI (badge and wording), shows how they looked and their stats for this game, has no friend button, and
   disappears when the game ends.
+- Status (stream/profiles, fix round 1): built in `src/js/95c-ai-profiles.js` (made on the page from the game itself,
+  nothing on the server). Opened from Pause > Friends "In this game" during a night (each AI row marked AI; while you
+  watch the others after dying, the one you watch comes first, "Watching"), and from every AI row of the results
+  ("AI Profile"). The page: an "AI player" / "AI monster" eyebrow, a blue AI badge by the name, a plain note that the
+  computer plays them and the profile goes with the game, their look in 3D (a monster's whole body framed and lit to
+  its size), how their night is going (or went) with its numbers, and a hunter's build. No friend code, no Add
+  friend, no Block. After the game (main menu, or a past night from the list) nothing can be opened, and a profile
+  left open says the game is over. The lobby has no AI people to open: bots are made when the night starts.
+  Test: `scripts/shots-ai-profiles.mjs` (offline, desk / phone sideways / upright).
 - (Moved to docs/work/net.md, the net stream, together with message 75's rejoin rules; do not build it here.) A real player who leaves a running game (on purpose or not) can rejoin it while it lives: from the open games list, their
   game code or link, a "Rejoin your game" entry on the main menu for a while after leaving, or an invite. They come back as
   themselves if their character is alive (taking back the place the AI held for them), or as a fresh hunter / spectator by the

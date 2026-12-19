@@ -16,7 +16,7 @@ const only = process.argv[3] ? process.argv[3].replace(/^only=/, '').split(',') 
 const errs = [];
 /* (the JS heap is capped so the collector runs before the page grows to gigabytes: on a shared machine the browser is
    otherwise killed for memory; JSHEAP=mb to change it) */
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', `--js-flags=--max-old-space-size=${+(process.env.JSHEAP || 1200)}`]});
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', ...(process.env.IPG ? ['--in-process-gpu'] : []), `--js-flags=--max-old-space-size=${+(process.env.JSHEAP || 1200)}`]});
 const p = await b.newPage({viewport: {width: +(process.env.W || 640), height: +(process.env.H || 360)}});
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => (m.type() == 'error' || process.env.LOG) && errs.push('console: ' + m.text()));
@@ -53,6 +53,8 @@ window.__fr=(n,f)=>{for(let i=0;i<n;i++){T0+=1/60;if(f)f(i);G.ents.forEach(e=>e.
 /* the views jump across the world: drop the terrain chunks of the last one (the game does this after 900 frames) or memory runs out */
 window.__evict=()=>{for(const[k,c]of chunks){if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.delete(k)}tiles.clear()};
 window.__nofire=()=>{PLIGHTS=PLIGHTS.filter(p=>p.id!=9999)};
+/* a hunter's torch (the light 85-fx gives a held torch) at a point; one at a time */
+window.__torch=(x,y,z)=>{FX.lights=FX.lights.filter(l=>!l.tq);FX.lights.push({p:[x,y,z],c:[17,7.2,2.3],r:29,t:1e9,tq:1})};window.__notorch=()=>{FX.lights=FX.lights.filter(l=>!l.tq)};
 /* the water settling where the camera is: the environment, the ripple and foam simulation and the spray, without drawing */
 window.__settle=(n,f)=>{for(let i=0;i<n;i++){T0+=1/60;if(f)f(i);if(wenvUpdate(window.__cam))wsimStep(window.__cam,T0);sprayStep(1/60)}};
 /* a hunter running across a river at the camera's feet: the real body simulation drives the legs, wake and splashes

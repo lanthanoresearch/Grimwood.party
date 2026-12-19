@@ -50,7 +50,7 @@ const CAM = `const [__c,__d]=camFor(G.me,1/30);CAMV.pos=__c;CAMV.D=__d;CAMV.hx=.
 const PIN = `for(const o of G.ents)if(o.__pin){o.pos=[...o.__pin];o.vel=[0,0,0];o.ground=true}`;
 const step = (n, dt = 1 / 30) => g.E(`for(let i=0;i<${n};i++){${PIN};${CAM};T0+=${dt};logic(${dt})}0`);
 const place = (k, fp, extra = '') => g.E(`(()=>{const m=G.me;S.fp=${fp ? 1 : 0};setState(m,'ok');m.life=maxLife(m);m.en=100;m.tired=false;m.dz=0;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.wound=[0,0,0,0];m.limb=[1,1,1,1];m.brk=[0,0,0,0];
- m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;FPV.lk=0;FPV.D=null;
+ m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;INM.prone=0;INM.st=0;INM.taps=[];m.pr0=false;m.gdn=0;m.getup=0;m.gtf=null;m.sv=null;m.land=0;m.jp=0;m.bal=0;m.stum=0;m.ys=null;m.aq=0;FPV.lk=0;FPV.D=null;
  m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k.endsWith('0') ? ',ammo:0,dry:1' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
 /* the creature at a spot relative to me (right, up, ahead), standing still, full of life */
 const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;M.pain=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
@@ -184,7 +184,7 @@ if (want('ammo')) {
 if (want('ff')) {
   /* a teammate in front of me; every way to hurt them at point blank, on several footings: they stay in the world */
   const H = `hunters().find(h=>h!==G.me)`;
-  const mate = (where) => g.E(`(()=>{const m=G.me,h=${H};h.ai=null;h.__pin=null;setState(h,'ok');h.life=maxLife(h);h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.wound=[0,0,0,0];h.dz=0;h.fl=0;h.kst=0;h.headless=0;h.torn=null;h.vel=[0,0,0];h.pos=[m.pos[0],0,m.pos[2]+1.3];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;h.rig.first=1;
+  const mate = (where) => g.E(`(()=>{const m=G.me,h=${H};h.ai=null;h.__pin=null;setState(h,'ok');h.frozen=0;h.deadT=0;h.gore=null;h.rig=new Rig(false);h.life=maxLife(h);h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.wound=[0,0,0,0];h.dz=0;h.fl=0;h.kst=0;h.headless=0;h.torn=null;h.vel=[0,0,0];h.pos=[m.pos[0],0,m.pos[2]+1.3];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;h.rig.first=1;
     ${where == 'crawl' ? `setState(h,'crawl');` : where == 'down' ? `setState(h,'down');` : ''}return 0})()`);
   const spots = [['flat', ''], ['slope', `(()=>{let b=null,bs=0;for(let i=0;i<300;i++){const x=__O[0]+(i%15-7)*7,z=__O[1]+(floor(i/15)-10)*7;const s=abs(terrainH(x+2,z)-terrainH(x-2,z))+abs(terrainH(x,z+2)-terrainH(x,z-2));if(s>bs&&s<3&&!structAt(x,z)){bs=s;b=[x,z]}}const m=G.me;m.pos=[b[0],0,b[1]];m.pos[1]=terrainH(b[0],b[1]);return 0})()`]];
   for (const [sp, mv] of spots) for (const st of ['ok', 'crawl', 'down']) for (const k of ['shotgun', 'axe', 'fork', 'rock']) await tc(`ff ${k} ${st} ${sp}`, async () => {
@@ -216,7 +216,7 @@ if (want('hands')) {
   for (const ff of [false, true]) await tc('shove ' + ff, async () => {
     await place('none', 0, `G.setup.opt.ff=${ff}`); await monAt(0, 0, 90);
     const H = `hunters().find(h=>h!==G.me)`;
-    await g.E(`(()=>{const m=G.me,h=${H};h.ai=null;h.__pin=null;setState(h,'ok');h.life=maxLife(h);h.dz=0;h.bal=0;h.vel=[0,0,0];h.pos=[m.pos[0],0,m.pos[2]+1.0];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;h.rig.first=1;return 0})()`);
+    await g.E(`(()=>{const m=G.me,h=${H};h.ai=null;h.__pin=null;setState(h,'ok');h.frozen=0;h.deadT=0;h.gore=null;h.rig=new Rig(false);h.life=maxLife(h);h.dz=0;h.bal=0;h.vel=[0,0,0];h.pos=[m.pos[0],0,m.pos[2]+1.0];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;h.rig.first=1;return 0})()`);
     await step(3);
     const tg = `(()=>{const h=${H},W=h.rig.w;return W&&W.che?[...W.che]:add(h.pos,[0,1.3,0])})()`;
     await aimAt(tg);
@@ -243,7 +243,7 @@ if (want('ground')) {
     check(cr.d > 0 && cr.d < st.d * .62 && dots == 4, `${k}: from the ground (crawling) a jab lands (dot on it ${dots}/4) and does ${(cr.d / 4).toFixed(1)} against ${(st.d / 4).toFixed(1)} standing`);
   });
   for (const k of ['revolver', 'shotgun']) for (const how of ['crawl', 'down']) await tc(`ground ${k} ${how}`, async () => {
-    await place(k, 0, how == 'crawl' ? `setState(m,'crawl')` : `fall(m,'trip')`); await monAt(0, 0, 7); await g.E(`G.me.tool.ammo=${k == 'shotgun' ? 2 : 6};0`);
+    await place(k, 0, how == 'crawl' ? `setState(m,'crawl')` : `fall(m,'trip')`); await monAt(0, 0, 7); await g.E(`(()=>{const m=G.me;/* a trip drops what you hold one time in four: give it back */if(!m.tool){m.tool={id:G.nid++,k:'${k}'};refreshHold(m)}m.tool.ammo=${k == 'shotgun' ? 2 : 6};return 0})()`);
     /* let the fall settle (down: the body comes to rest before the hands can do anything) */
     await step(how == 'down' ? 70 : 10);
     const ok = await g.E(`G.me.state`);

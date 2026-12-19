@@ -45,6 +45,56 @@ hard."
   weighty, reactive, never snappy; plus numeric checks (no single-frame position/rotation jumps above a threshold for any bone
   or the root, outside of deliberate teleports such as respawn).
 
+## Status (motion stream)
+- Feet: foot IK with soft reach (no straight-leg pops), swing clearance over edges/logs on a spring, landing height eased,
+  reach-down over drops limited to leg length, catch-up steps instead of foot sliding, hips rise for a foot up on a ledge,
+  step-ups lift the body over a moment (liftOnto) instead of popping. Monster: knuckle hands catch up instead of jumping,
+  hands lift gradually to carry, gallop feet kept under the hip, knees never flip.
+- Balance: reaction springs (stagger, bump, step-off), flail and air blends eased in and out, monster staggers on hard
+  landings. Stepping off an edge you did not see: the reaction starts as the foot finds nothing (upper body pitches, arms
+  windmill, one leg reaches while the other knee comes up), and the landing costs more balance than a jump would (a catch
+  step). Big drops (2 m) can still end in a real fall; 1 m and smaller are caught and recovered.
+- No pops: feet, knees and hands go through pop absorption (11-rig `absorb`): steady motion passes untouched, a sudden
+  jump of a joint target is carried on and let out over ~0.2 s. Planted feet never slide from it.
+- Deaths and grabs: a monster's hold closes the gap to the body at a limited speed (no teleport of the victim into the
+  hands or onto the ground) and never leads the part it holds by more than ~25 cm (a torn body separates, it does not
+  snap), holds pull by position only (a hold the bones resist cannot pump speed into the body), a body let go keeps only
+  a third of its speed, ragdolls are drawn between their 90 Hz substeps (no short-long-short buzz at 60 fps), a body
+  that dies in the monster's hands takes on the slump over 0.4 s, one that dies already lying down is not levered up,
+  and a dead body is at rest by ~1-1.3 s (test-settle restAt).
+- Hands: a held thing's grip twist follows the forearm but keeps its last twist when the forearm lines up with the grip
+  (a torch over a raised arm no longer spins the hand from frame to frame).
+- Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad right; on touch a torch button shown while you
+  carry a torch: tap to step up, swipe up or down), lowers when looking down, forward-low when running (third person).
+  First person: your own flame is kept past the edge of the screen (standing, walking, running, raised, looking up);
+  held low or looking at your feet it sits in the outer part of the view at arm's length (48-torch `torchFpClear`).
+  Flames stand on their torch along the view's up, so a close torch seen from above keeps its flame on its head.
+- Checks: `node scripts/test-feel.mjs [role=m] [rec=1] [only=a,b] out=DIR` (numbers per scenario: root/bone jerk per frame,
+  foot slip, foot below ground, balance); `python3 scripts/feel-strip.py DIR every=6` (side-view film strips from rec=1);
+  `node scripts/test-settle.mjs [dump=1]` (deaths lie still; grabs blend in); `node scripts/shots-torch.mjs` (torch glare
+  shots, third and first person); `node scripts/probe-fp-torch.mjs` (where your own torch and flame land on screen).
+  Test loops that drive logic() without drawing call `__aim()` (lib-gp) so third-person look is not read from a stale
+  camera.
+- Round 2 (critic fixes): knee bend direction turns at a limited rate (no knee flipping through the leg in one frame);
+  a swinging foot never goes through the ground at an edge or the wall of a hole and never sweeps round the hip faster
+  than a leg swings; the hips never sink faster than legs give way; pop absorption no longer carries a stopping foot or
+  hand on past where it stopped. The head turns fast but never in a frame. Monster: knuckle hands move at a capped speed
+  and reset only when it lands or teleports; it now has balance (hard landings dip it and tip it over its front, hard
+  turns and braking throw it outward, rough ground tips it), shown as a lean with the long arms thrown out, sent to
+  other players with the pose; its own turn is capped at 7.5 rad/s. People: a long fall tucks the knees, landings from
+  1.5 m and more fold the legs deep and all but stop you, and you come up out of the crouch slowly.
+  Grabs: the hands go to the person where they stand and take hold before lifting; two hands on one body never stretch
+  it longer than it is (a tear no longer snaps the halves back); a torn body's lower half gets no muscle pulls and no
+  thigh limit (it hangs, it does not flip); the dead knee hinge correction is capped (no knee tenting up on a corpse);
+  a killing claw swipe keeps its shove.
+  Torch: the hand grips the shaft (the grip is kept at least ~10 degrees off the forearm line, so the fist closes round
+  it instead of the palm lying flat under it); first-person torch targets are in the view's yaw frame (no broken forearm
+  in view when Raised while running); touch torch button swipes no longer also turn the camera and its level shows as
+  three marks; on PC a small cue shows the torch level for a moment when it changes.
+- More checks: `node scripts/test-grabs.mjs [only=grab0,grab1,grab2,claw,shot,bled] [seeds=1-6] [rec=1]` (worst bone
+  move and snap per frame while held and once dead, and dead-joint pops, over seeded runs; `python3 scripts/grab-strip.py`
+  draws strips from rec=1); lib-gp `boot({seed})` makes Math.random seeded; `node scripts/shots-torch-hand.mjs`
+  (close-ups of the torch hand at each level, prints the forearm-to-shaft angle).
 ## Added later by the owner (message 64): realistic crawling and low movement
 "make crawling animations and stuff like that more realistic. I think you're already taking care of a lot of this, but just
 make sure that it's realistic and something you'd actually see if a bunch of people went out and played like this."

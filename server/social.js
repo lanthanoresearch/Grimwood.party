@@ -13,6 +13,14 @@
 // Notifications: live over the WebSocket while the game is open; Web Push (VAPID; keys made on first run and kept in
 // data/vapid.json) when it is closed or hidden: "<friend> invited you", "<friend> wants to be friends",
 // "<friend> is playing", "<friend> is online". Everything that reaches someone else is rate-limited.
+//
+// The player directory and profiles (op 'dir', 'prof'): everyone with a name is listed, searchable by name (any part,
+// any case) or by friend code (exact). Anyone can send anyone a request; the other side accepts or declines. A decline
+// is quiet: the sender keeps seeing "Asked" until the request runs out (30 days) or they take it back. Block stops
+// someone's requests for good (they are not told) and hides you from them. A profile shows the look, the friend code,
+// achievements, play totals and the build; when they joined, when they started playing and how many friends they have
+// show only if they turned that on (all three are off by default). Online status shows to everyone, friends only or
+// nobody (default: everyone, and to people who are not friends only as "online" or "playing", never the game).
 import {readFile, writeFile, rename, mkdir} from 'node:fs/promises';
 import {createHash, randomBytes} from 'node:crypto';
 import {join} from 'node:path';
@@ -24,7 +32,16 @@ const tokFor = () => randomBytes(24).toString('base64url');
 const rcFor = () => randCode(16).replace(/(.{4})(?!$)/g, '$1-');
 const norm = (s, n) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, n);
 const FC_RE = /^[A-Z0-9]{6}$/;
-const FRIENDS_MAX = 200, REQ_IN_MAX = 100;
+const FRIENDS_MAX = 200, REQ_IN_MAX = 100, BLOCK_MAX = 500, ACH_MAX = 400;
+const REQ_TTL = 30 * 864e5;                             // a request (answered "no" or not at all) runs out after 30 days
+const DIR_PAGE = 24;                                    // people per page of the directory
+const PV0 = {made: 0, first: 0, nfr: 0, on: 'all'};      // profile privacy: the optional fields are off by default
+const ON_VIS = ['all', 'fr', 'no'];
+const ACH_RE = /^[A-Za-z0-9_.-]{1,40}$/;
+/* names compared the way people type them: any case, accents and spacing ignored */
+const fold = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const int = (v, lo, hi) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
+const obj = v => v && typeof v == 'object' && !Array.isArray(v) ? v : {};
 const SIGNIN_MS = 10 * 60e3;                            // a sign-in code works for ten minutes, once
 const PLAY_PUSH_GAP = 30 * 60e3;                        // "is playing" at most once per friend per half hour
 const ON_PUSH_GAP = 3 * 3600e3;                         // "is online" at most once per friend every three hours,
@@ -66,6 +83,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     // accounts from before friends (made by hand, op 'new') get everything they are missing
     a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
     a.made ||= now0; a.seen ||= now0;
+    // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
+    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st);
     if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
@@ -79,6 +98,15 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   async function flush() {
     try { await mkdir(DATA, {recursive: true}); const tmp = FILE + '.tmp'; await writeFile(tmp, JSON.stringify(ACC)); await rename(tmp, FILE); }
     catch (e) { log('could not save accounts', e.message); }
+  }
+  /* play totals: n nights, s survived, k kills as the monster, m nights as the monster, t seconds in the woods,
+     w metres on foot, x hits landed, mp nights on each map, f the first night (when they started playing) */
+  function stOf(st) {
+    st = obj(st);
+    const o = {n: 0, s: 0, k: 0, m: 0, t: 0, w: 0, x: 0, mp: {}, f: 0};
+    for (const k of ['n', 's', 'k', 'm', 't', 'w', 'x', 'f']) o[k] = int(st[k], 0, 1e13);
+    for (const [k, v] of Object.entries(obj(st.mp))) if (/^[0-9]$/.test(k)) o.mp[k] = int(v, 0, 1e7);
+    return o;
   }
   function freeFc() { for (let i = 0; i < 1000; i++) { const c = randCode(6); if (!byFc.has(c)) return c; } return randCode(8).slice(0, 6); }
 
@@ -117,8 +145,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   /* ---------- who is who ---------- */
   const accOf = ws => ws.acc && ACC.byId[ws.acc] || null;
   const accByTok = tok => { if (typeof tok != 'string' || tok.length > 80) return null; const id = byTok.get(H(tok)); return id && ACC.byId[id] || null; };
+  const pvOf = a => ({...PV0, ...a.pv});
   const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made,
-    devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length});
+    devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length});
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
   const isOn = a => !!(socks.get(a.id) && socks.get(a.id).size);
   // someone is "there" when a socket of theirs is open and its page is showing (a hidden tab gets a push instead)
@@ -140,7 +169,17 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     }
     return best;
   }
-  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap && a.ap.c ? {c: a.ap.c} : undefined, mute: me && me.mute[a.id] ? 1 : 0, ...presence(a)});
+  /* what someone may see of a's presence. Friends: everything (where, the game, when last seen), unless a shows it to
+     nobody (then a looks offline). Anyone else: only "online" or "playing", and only if a shows it to everyone. */
+  function presFor(a, viewer) {
+    const on = pvOf(a).on;
+    if (viewer && a.fr[viewer.id]) return on == 'no' ? {st: 'off'} : presence(a);
+    if (on != 'all' || viewer === a) return viewer === a ? presence(a) : null;
+    const st = presence(a).st;
+    return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play'};
+  }
+  const apOf = a => clip(a.ap, 4000) || undefined;          // the look, for portraits
+  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
 
   /* tell an account's friends when its presence changes; "is playing" pushes go to friends who are away */
@@ -154,7 +193,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
       // opened a lobby or went into the woods (from the menus or offline): "<name> is playing", to friends who are away
       const joinable = p.st == 'lobby' || p.st == 'night', wasPlaying = before == 'lobby' || before == 'night' || before == 'res';
-      if (joinable && !wasPlaying && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0 && allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP))
+      if (joinable && !wasPlaying && pvOf(a).on != 'no' && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0 && allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP))
         pushTo(f, 'play', {id: a.id, n: a.name || 'A friend', c: p.code, g: p.st});
     }
     if (p.st == 'off') lastOff.set(id, Date.now());
@@ -165,7 +204,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   function onPush(id) {
     const a = ACC.byId[id]; if (!a) return;
     const st = presence(a).st;
-    if (st == 'off' || st == 'lobby' || st == 'night') return;
+    if (st == 'off' || st == 'lobby' || st == 'night' || pvOf(a).on == 'no') return;
     for (const f of others(a))
       if (!isLooking(f) && !f.mute[a.id] && f.np.on !== 0 && allow('on:' + a.id + '>' + f.id, 1, ON_PUSH_GAP)) pushTo(f, 'on', {id: a.id, n: a.name || 'A friend'});
   }
@@ -185,24 +224,49 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     touch(id);
   }
   /* everything a page needs to draw its friends panel */
-  const snapshot = a => ({t: 'fr', from: 'server', op: 'list',
-    fr: others(a).map(f => ({...entry(f, a), since: a.fr[f.id]})),
-    rin: Object.entries(a.rin).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', at}).filter(Boolean),
-    rout: Object.values(ACC.byId).filter(b => b.rin[a.id]).map(b => ({id: b.id, fc: b.fc, name: b.name || '', at: b.rin[a.id]})).slice(0, 100)});
+  /* requests: a.rin holds the ones waiting for a's answer, a.dec the ones a declined (a never sees them again; the
+     sender still sees "Asked" until it runs out). Both run out after REQ_TTL. */
+  const asked = (b, a) => b.rin[a.id] || b.dec[a.id] || 0;         // when a asked b (0: not asking)
+  function expire(a) {
+    const old = Date.now() - REQ_TTL; let n = 0;
+    for (const m of [a.rin, a.dec]) for (const [id, at] of Object.entries(m)) if (at < old || !ACC.byId[id]) { delete m[id]; n++; }
+    return n;
+  }
+  const snapshot = a => {
+    expire(a);
+    const rout = [];
+    for (const b of Object.values(ACC.byId)) { const at = asked(b, a); if (at && Date.now() - at < REQ_TTL) rout.push({id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), at}); }
+    return {t: 'fr', from: 'server', op: 'list',
+      fr: others(a).map(f => ({...entry(f, a), since: a.fr[f.id]})),
+      rin: Object.entries(a.rin).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', ap: apOf(ACC.byId[id]), at}).filter(Boolean),
+      rout: rout.sort((x, y) => y.at - x.at).slice(0, 100),
+      blk: Object.entries(a.blk).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', at}).filter(Boolean).slice(0, BLOCK_MAX)};
+  };
 
   function newAccount(ws, m) {
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
     const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: clip(m.ap, 4000), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
-      rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {}};
+      rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
+      dec: {}, blk: {}, pv: {}, ach: {}};
+    a.st = stOf(null); achAdd(a, m.ach);
     byTok.set(H(tok), id); byFc.set(fc, id); save();
     return {a, tok, code};
+  }
+  /* achievements the page has unlocked: {id: when}. Only ever added to (an achievement is never lost). */
+  function achAdd(a, v) {
+    let n = Object.keys(a.ach).length;
+    for (const [id, at] of Object.entries(obj(v))) {
+      if (n >= ACH_MAX) break;
+      if (!ACH_RE.test(id) || a.ach[id]) continue;
+      a.ach[id] = int(at, 1, Date.now()) || Date.now(); n++;
+    }
   }
   function addTok(a) { const tok = tokFor(); a.toks[H(tok)] = Date.now(); byTok.set(H(tok), a.id); save(); return tok; }
   function dropTok(a, h) { delete a.toks[h]; byTok.delete(h); }
   /* remove an account and every trace of it in other accounts */
   function forget(a) {
     for (const f of others(a)) { delete f.fr[a.id]; delete f.mute[a.id]; tell(f, {t: 'fr', op: 'gone', id: a.id}); }
-    for (const b of Object.values(ACC.byId)) delete b.rin[a.id];
+    for (const b of Object.values(ACC.byId)) { delete b.rin[a.id]; delete b.dec[a.id]; delete b.blk[a.id]; }
     for (const h of Object.keys(a.toks)) byTok.delete(h);
     byFc.delete(a.fc); delete ACC.byId[a.id]; said.delete(a.id); save();
   }
@@ -245,19 +309,27 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
     if (op == 'save') {
-      const old = a.name;
+      const old = a.name, oldAp = JSON.stringify(a.ap || null);
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
       const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
+      achAdd(a, m.ach);
       a.at = +m.at || Date.now(); save();
-      if (m.name != null && m.name !== old) {   // a new name: friends, and anyone with a request from us waiting, see it
+      if (m.name != null && m.name !== old || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it
         for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
         for (const b of Object.values(ACC.byId)) if (b.rin[a.id] && isOn(b)) tell(b, snapshot(b));
       }
       return;
     }
-    if (op == 'stat') {   // a night finished: totals that follow the account
-      const d = m.d || {}; a.st.n += d.n ? 1 : 0; a.st.s += d.s ? 1 : 0; a.st.k += Math.max(0, Math.min(12, +d.k | 0)); save();
-      return reply({ok: 1, me: meOf(a)});
+    if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
+      const d = obj(m.d), st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+      if (took) {
+        st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
+        st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
+        const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
+        if (!st.f) st.f = Date.now();
+      }
+      achAdd(a, m.ach); save();
+      return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
     if (op == 'link') {   // "Use this account on another device": a code (and link) that works once, for ten minutes
       for (const [c, s] of signins) if (s.id == a.id || s.exp < Date.now()) signins.delete(c);
@@ -291,6 +363,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     if (!a) return reply({err: 'Not signed in yet.'});
     const other = id => typeof id == 'string' && ACC.byId[id] || null;
     if (m.op == 'list') return send(ws, snapshot(a));
+    if (m.op == 'dir') return directory(ws, a, m);
+    if (m.op == 'prof') return profile(ws, a, m);
+    if (m.op == 'pv') return privacy(ws, a, m);
 
     // a request, by friend code (typed, from a link, or from someone you played with: their game passes their code on)
     if (m.op == 'add') {
@@ -298,13 +373,18 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       if (!b) return reply({err: 'No one has that friend code. Check it and try again.'});
       if (b === a) return reply({err: 'That is your own friend code.'});
       if (a.fr[b.id]) return reply({err: (b.name || 'They') + ' is already your friend.', id: b.id});
-      if (a.rin[b.id]) return accept(a, b, ws);               // they asked first: that is a yes
-      if (b.rin[a.id]) return reply({ok: 1, sent: 1, id: b.id, name: b.name || '', again: 1});
+      if (a.blk[b.id]) return reply({err: 'You blocked ' + (b.name || 'them') + '. Unblock them on their profile first.', id: b.id});
+      if (a.rin[b.id] || a.dec[b.id]) return accept(a, b, ws);   // they asked first (even if we said no then): that is a yes
+      const sent = () => reply({ok: 1, sent: 1, id: b.id, name: b.name || '', again: 1});
+      if (asked(b, a)) return sent();                          // asked already (and maybe quietly declined): still asked
       if (Object.keys(a.fr).length >= FRIENDS_MAX) return reply({err: 'You have ' + FRIENDS_MAX + ' friends, the most there can be.'});
+      if (!allow('req:' + a.id, 30, 3600e3) || !allow('reqd:' + a.id, 80, 864e5)) return reply({err: 'You have sent a lot of requests. Try again in a while.'});
+      // someone who blocked us never hears of it, and neither do we: the request just waits, unanswered, and runs out
+      if (b.blk[a.id]) { b.dec[a.id] = Date.now(); save(); tell(a, snapshot(a)); return reply({ok: 1, sent: 1, id: b.id, name: b.name || ''}); }
+      expire(b);
       if (Object.keys(b.rin).length >= REQ_IN_MAX) return reply({err: 'They have too many requests waiting. Try again later.'});
-      if (!allow('req:' + a.id, 30, 3600e3)) return reply({err: 'You have sent a lot of requests. Try again in a while.'});
       b.rin[a.id] = Date.now(); save();
-      const r = {id: a.id, fc: a.fc, name: a.name || '', at: b.rin[a.id]};
+      const r = {id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), at: b.rin[a.id]};
       tell(b, {t: 'fr', from: 'server', op: 'req', r});
       if (!isLooking(b) && allow('reqp:' + a.id + '>' + b.id, 1, 24 * 3600e3)) pushTo(b, 'req', {id: a.id, n: a.name || 'Someone', fc: a.fc});
       tell(a, snapshot(a));
@@ -312,9 +392,24 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     }
     const b = other(m.id);
     if (!b) return reply({err: 'That player is gone.'});
-    if (m.op == 'ok') { if (!a.rin[b.id]) return reply({err: 'That request is gone.'}); return accept(a, b, ws); }
-    if (m.op == 'no') { delete a.rin[b.id]; save(); send(ws, snapshot(a)); tell(b, snapshot(b)); return; }   // a quiet no: they just see it go
-    if (m.op == 'cancel') { delete b.rin[a.id]; save(); tell(a, snapshot(a)); tell(b, snapshot(b)); return; }
+    if (m.op == 'ok') { if (!a.rin[b.id] && !a.dec[b.id]) return reply({err: 'That request is gone.'}); return accept(a, b, ws); }   // (a "no" can still become a yes)
+    // a quiet no: it leaves our list; they keep seeing "Asked" until it runs out or they take it back
+    if (m.op == 'no') { if (a.rin[b.id]) { a.dec[b.id] = a.rin[b.id]; delete a.rin[b.id]; save(); } tell(a, snapshot(a)); return; }
+    if (m.op == 'cancel') { delete b.rin[a.id]; delete b.dec[a.id]; save(); tell(a, snapshot(a)); tell(b, snapshot(b)); return; }
+    // block: no friendship, no requests either way, and they stop finding us; unblock undoes only the block
+    if (m.op == 'blk') {
+      if (b === a) return reply({err: 'That is you.'});
+      if (!m.v) { delete a.blk[b.id]; save(); tell(a, snapshot(a)); return reply({ok: 1, id: b.id, v: 0}); }
+      if (!a.blk[b.id] && Object.keys(a.blk).length >= BLOCK_MAX) return reply({err: 'You have blocked ' + BLOCK_MAX + ' people, the most there can be.'});
+      const wasFr = !!a.fr[b.id];
+      a.blk[b.id] = Date.now();
+      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id];
+      delete a.rin[b.id]; delete a.dec[b.id]; delete b.rin[a.id]; delete b.dec[a.id];
+      save();
+      if (wasFr) { tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id}); }
+      tell(a, snapshot(a)); tell(b, snapshot(b));
+      return reply({ok: 1, id: b.id, v: 1, name: b.name || ''});
+    }
     if (m.op == 'rm') {
       delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; save();
       tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id});
@@ -363,8 +458,70 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       return;
     }
   }
+  /* ---------- the player directory ----------
+     Everyone with a name, or the results of a search: by friend code (exact, also finds people with no name yet) and
+     by name (any part, any case). Browsing lists people who are on first (only those who show it to everyone), then
+     the most recently seen; 'new' lists the newest accounts first. People who blocked you are not in it. */
+  function directory(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'dir', ...o});
+    if (!allow('dir:' + a.id, 40, 60e3)) return reply({err: 'Slow down a little, then search again.'});
+    const q = fold(txt(m.q, 40)), off = int(m.off, 0, 5000), sort = m.sort == 'new' ? 'new' : 'on';
+    const fc = norm(m.q, 7), byCode = fc.length == 6 && FC_RE.test(fc) ? ACC.byId[byFc.get(fc)] : null;
+    const shown = b => b !== a && !b.blk[a.id];
+    /* the order never gives away what someone hides: whether they are on, and when they were last seen, count only
+       for people who show it to this viewer (everyone, or friends when they are friends) */
+    const vis = b => { const o = pvOf(b).on; return o == 'all' || o == 'fr' && !!a.fr[b.id] };
+    const onFor = b => vis(b) && isOn(b) ? 1 : 0, seenFor = b => vis(b) ? b.seen || 0 : 0;
+    let L;
+    if (q) {
+      L = [];
+      for (const b of Object.values(ACC.byId)) {
+        if (!shown(b) || !b.name) continue;
+        const n = fold(b.name), i = n.indexOf(q);
+        if (i >= 0) L.push([b, i == 0 ? (n == q ? 0 : 1) : 2]);   // the whole name, then names that start with it, then any part
+      }
+      L.sort((x, y) => x[1] - y[1] || onFor(y[0]) - onFor(x[0]) || seenFor(y[0]) - seenFor(x[0]) || y[0].made - x[0].made);
+      L = L.map(x => x[0]);
+      if (byCode && shown(byCode)) L = [byCode, ...L.filter(b => b !== byCode)];
+    } else {
+      L = Object.values(ACC.byId).filter(b => shown(b) && b.name);
+      L.sort(sort == 'new' ? (x, y) => y.made - x.made : (x, y) => onFor(y) - onFor(x) || seenFor(y) - seenFor(x) || y.made - x.made);
+    }
+    reply({ok: 1, q: String(m.q || '').slice(0, 40), sort, off, n: L.length, code: byCode && shown(byCode) ? byCode.id : undefined,
+      L: L.slice(off, off + DIR_PAGE).map(b => card(b, a))});
+  }
+  /* how a stands with b: 'me', 'fr' (friends), 'out' (a asked b), 'in' (b asked a), 'blk' (a blocked b), '' */
+  const relOf = (a, b) => a === b ? 'me' : a.fr[b.id] ? 'fr' : a.blk[b.id] ? 'blk' : a.rin[b.id] ? 'in' : asked(b, a) ? 'out' : '';
+  /* one person in the directory: enough to draw their row (the look draws their portrait) */
+  const card = (b, a) => ({id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
+    n: b.st.n || 0, ach: Object.keys(b.ach).length || undefined});
+  /* a profile: the look, the code, achievements, totals and the build. The optional fields only when turned on. */
+  function profile(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'prof', ...o});
+    if (!allow('prof:' + a.id, 90, 60e3)) return reply({err: 'Slow down a little, then try again.', id: m.id});
+    const b = typeof m.id == 'string' ? ACC.byId[m.id] : ACC.byId[byFc.get(norm(m.fc, 6))];
+    /* the same words whether there is no such player or they blocked you (a block is never told) */
+    if (!b || b !== a && b.blk[a.id]) return reply({err: 'This profile cannot be shown. The player may have left, or no longer be listed.', gone: 1, id: m.id, fc: m.fc});
+    const pv = pvOf(b), own = b === a;
+    const p = {id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
+      st: b.st, ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};
+    if (own || pv.made) p.made = b.made;
+    if (own || pv.first) p.first = b.st.f || undefined;
+    if (own || pv.nfr) p.nfr = Object.keys(b.fr).length;
+    if (own) p.pv = pv;
+    reply({ok: 1, p});
+  }
+  /* your own profile's privacy: the optional fields and who sees you online */
+  function privacy(ws, a, m) {
+    const v = obj(m.pv), was = pvOf(a).on;
+    for (const k of ['made', 'first', 'nfr']) if (k in v) a.pv[k] = v[k] ? 1 : 0;
+    if (ON_VIS.includes(v.on)) a.pv.on = v.on;
+    save();
+    if (pvOf(a).on != was) for (const f of others(a)) tell(f, {t: 'fr', from: 'server', op: 'up', f: entry(a, f)});
+    send(ws, {t: 'fr', from: 'server', op: 'pv', ok: 1, pv: pvOf(a)});
+  }
   function accept(a, b, ws) {
-    delete a.rin[b.id]; delete b.rin[a.id];
+    delete a.rin[b.id]; delete b.rin[a.id]; delete a.dec[b.id]; delete b.dec[a.id];
     const t = Date.now(); a.fr[b.id] = t; b.fr[a.id] = t; save();
     tell(a, snapshot(a)); tell(b, snapshot(b));
     tell(b, {t: 'fr', from: 'server', op: 'yes', f: entry(a, b)});    // "<name> accepted your request"
@@ -376,6 +533,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   setInterval(() => {
     const old = Date.now() - 365 * 864e5;
     for (const a of Object.values(ACC.byId)) if (a.seen < old && !a.name && !Object.keys(a.fr).length && !isOn(a)) forget(a);
+    let n = 0; for (const a of Object.values(ACC.byId)) n += expire(a);
+    if (n) save();
   }, 6 * 3600e3).unref();
 
   return {

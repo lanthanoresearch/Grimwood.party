@@ -277,11 +277,13 @@ function groundKit(e) {
   const again = e.gkS !== e.state || e.st < (e.gkSt ?? 0), news = !(G.t - (e.gkT ?? -9) < .4);
   e.gkS = e.state; e.gkSt = e.st; e.gkT = G.t;
   if (!again && !news) return;
+  /* going down laid it there already (42b-ground groundEnter); lying prone by choice lays it here */
   if (e.lt && e.lt.k == 'torch') {
     const s = e.hold && e.hold[0] && e.hold[0].r == 'light' ? 1 : -1, l = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
-    const it = dropItem(e, 'lt', [l[0] * .9 + e.vel[0] * .3, .6, l[2] * .9 + e.vel[2] * .3]);
-    if (it && e === G.me) say('Your torch is beside you, still burning.', 2.2);
-  } else if (news && e === G.me && e.tool) {
+    if (dropItem(e, 'lt', [l[0] * .9 + e.vel[0] * .3, .6, l[2] * .9 + e.vel[2] * .3])) e.gTorch = G.t;
+  }
+  if (G.t - (e.gTorch ?? -9) < 1.2 && e.gTorchSaid !== e.gTorch) { e.gTorchSaid = e.gTorch; if (e === G.me) say('Your torch is beside you, still burning.', 2.2) }
+  else if (news && e === G.me && e.tool) {
     const t = e.tool;
     say(GUN[t.k] && t.ammo > 0 ? 'On the ground: you can still shoot, slower and less steady.' : t.k == 'rock' ? 'On the ground: you can still throw it.' : 'On the ground: only a weak jab.', 2.2);
   }

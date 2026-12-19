@@ -127,9 +127,9 @@ try {
   ok(bl && bl.fr[0].id == a.me.id && bl.fr[0].st == 'on' && !bl.rin.length, 'Bram\'s list: Ada, online, no requests left');
   c.fr('add', {fc: a.me.fc}); await c.wait('fr', m => m.op == 'add');
   await a.wait('fr', m => m.op == 'req');
-  a.fr('no', {id: c.me.id}); await sleep(200);
+  a.clear(); a.fr('no', {id: c.me.id}); const al = await a.wait('fr', m => m.op == 'list');
   c.clear(); c.fr('list'); const cl = await c.wait('fr', m => m.op == 'list');
-  ok(cl && !cl.fr.length && !cl.rout.length, 'Ada declines Cleo: no friend, no request left (Cleo only sees it go)');
+  ok(al && !al.rin.length && cl && !cl.fr.length && cl.rout.length == 1 && cl.rout[0].id == a.me.id, 'Ada declines Cleo: it leaves her list, quietly (Cleo still sees "Asked")');
   /* both ask at once: that is a yes */
   c.fr('add', {fc: b.me.fc}); await c.wait('fr', m => m.op == 'add');
   b.fr('add', {fc: c.me.fc}); const both = await b.wait('fr', m => m.op == 'ok');

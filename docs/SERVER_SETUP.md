@@ -142,8 +142,9 @@ on an iPhone it works once the game is added to the Home Screen.
 
 ## How many players it can take
 
-The server only passes messages on: the host's browser runs the night, sends a state snapshot about 20 times a
-second (about 5 KB for a 12-person night) and the server copies it to everyone else in the game; each player sends
+The server only passes messages on: the host's browser runs the night, sends a state snapshot 20 times a
+second (only what changed: about 850 bytes on average for a 12-person night, a whole 5.7 KB keyframe every 2 s;
+`scripts/net-size.mjs`) and the server copies it to everyone else in the game; each player sends
 its input (about 290 bytes) about 33 times a second, to the host only. So the work grows with the number of
 players, and a full 12-person game costs the same wherever it is.
 
@@ -168,7 +169,9 @@ Measured on one core of a 2.3 GHz Xeon (a shared machine, so the delays have som
   loopback, so the network card's own work (a third more, roughly) is not in them.
 - **Memory** is no limit: about 50 MB for the server and 60 MB for Caddy, whatever the load. 1 GB is plenty.
 - **Event loop:** delays stay in the low milliseconds; the odd p99 spike above is the shared test machine.
-- **Bandwidth** is what to watch: about **95 KB/s out per player** in a full game (0.75 Mbit/s), in is a sixth of that.
+- **Bandwidth** was what to watch with whole snapshots: about 95 KB/s out per player in a full game. Since snapshots
+  carry only what changed (docs/work/net.md) it is about **17 KB/s out per player** (0.14 Mbit/s), and the table's
+  Out column is about a sixth of what it says.
 
 **The cap.** `GW_MAX_PLAYERS` (default **120**) is how many real players can be in games at once, lobbies included.
 It is the smallest of four limits, each kept 40% under where it starts to hurt:
@@ -178,10 +181,11 @@ It is the smallest of four limits, each kept 40% under where it starts to hurt:
 | CPU | about 780 players at 100% (with Caddy), about 590 once the network card's work is added | about 350 |
 | Event loop | ping and snapshot lateness under 50 ms at p99 up to the 384 players measured (the 288 row is machine noise; 192 and 384 are calm) | about 230 |
 | Memory | about 120 MB in all, whatever the load; 1 GB less the system leaves 700 MB | far more than the others |
-| Bandwidth | 0.75 Mbit/s out per player; a small shared box sends about 150 Mbit/s steadily | **about 120** |
+| Bandwidth | 0.14 Mbit/s out per player (0.75 with the old whole snapshots); a small shared box sends about 150 Mbit/s steadily | about 640 (120 before) |
 
-So bandwidth decides it. At 120 players the server sends about 90 Mbit/s, about **40 GB an hour**: a 2 TB monthly
-allowance lasts about 50 hours at the cap (most hours are far below it). On a box with a bigger allowance or a
+The default of 120 was set by bandwidth with whole snapshots. With delta snapshots the event loop decides (about 230),
+so 200 is safe once `node scripts/load-test.mjs` has been run on the real box (see below). At 120 players the server
+now sends about 17 Mbit/s, about **7.5 GB an hour**: a 2 TB monthly allowance lasts about 270 hours at the cap. On a box with a bigger allowance or a
 faster port, raise the cap; `node scripts/load-test.mjs` prints all four limits for the box it runs on
 (`GW_BW_MBIT` and `GW_RAM_MB` set the bandwidth and memory it plans for). Playing alone with AI never touches the
 server and does not count.
@@ -199,8 +203,8 @@ systemctl daemon-reload && systemctl restart grimwood
 To measure the real box: copy Caddy's path into `CADDY` and run `node scripts/load-test.mjs 32 12 0` there (the last
 number is the CPU core). It ends with the cap for each limit and the smallest of them.
 
-**Monthly transfer.** At 95 KB/s per player, one player for an hour is about 340 MB out. Check the plan's monthly
-allowance: 2 TB is roughly 5,900 player-hours a month; past it, Vultr charges per GB. The snapshot size is the lever
+**Monthly transfer.** At about 17 KB/s per player, one player for an hour is about 60 MB out. Check the plan's monthly
+allowance: 2 TB is roughly 33,000 player-hours a month; past it, Vultr charges per GB. The snapshot size is the lever
 if this gets expensive.
 
 ## Why it's low-lag
