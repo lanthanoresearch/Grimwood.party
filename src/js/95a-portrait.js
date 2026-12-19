@@ -178,9 +178,12 @@ function portStage(box, ap, o) {
     else if (moving) { clearTimeout(S.rest); S.rest = setTimeout(() => { if (!S.raf && S.drag == null && box.isConnected) draw(false) }, 120) }
   };
   S.turn = d => { S.want += d; if (!S.raf) S.raf = requestAnimationFrame(spin) };
-  box.onpointerdown = e => { S.drag = e.clientX; box.setPointerCapture(e.pointerId); box.classList.add('drag') };
+  /* the class while turning is "turning", not "drag": the menu's "Drag to turn" hint is styled by a page-wide .drag
+     rule (placed at the bottom of the screen, faded in, hidden on phones), which made the figure jump away and fade
+     out, or vanish outright on a phone, for as long as it was being turned (owner message 79) */
+  box.onpointerdown = e => { S.drag = e.clientX; try { box.setPointerCapture(e.pointerId) } catch (x) {} box.classList.add('turning') };
   box.onpointermove = e => { if (S.drag == null) return; S.turn((e.clientX - S.drag) * .012); S.drag = e.clientX };
-  box.onpointerup = box.onpointercancel = () => { S.drag = null; box.classList.remove('drag'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
+  box.onpointerup = box.onpointercancel = box.onlostpointercapture = () => { if (S.drag == null) return; S.drag = null; box.classList.remove('turning'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
   /* keys and the controller: left and right turn the person; up and down move on to the other controls */
   box._arrow = x => { S.turn(x * .4); return true };
   box.onkeydown = e => {
