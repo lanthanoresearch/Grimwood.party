@@ -75,3 +75,8 @@ and scream or fight and do things."
 - Empty hands: the attack action punches/shoves (alternating hands, a short combo), aimed like other melee, with real
   animation, reach, tiny damage to the monster (a little stagger only on a lucky hit to the head), a shove that can push a
   person, and a struggle/punch-back when grabbed (works with the existing fight-back). Same on every input.
+
+## Added later by the owner (message 74): weapons while on the ground
+On the ground (downed, knocked down, crawling): torches are dropped beside you (still lit); sticks, pitchforks and other long
+items can only jab weakly; axes/clubs cannot be swung properly (weak jab or nothing); pistols and shotguns can still be aimed
+and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md has the getting-up side.
