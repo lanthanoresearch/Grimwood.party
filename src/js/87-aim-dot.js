@@ -111,7 +111,7 @@ function aimPoint(e) {
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
     const sg = k == 'shotgun', o = aimEye(e), r = aimRay(o, d, sg ? 40 : 80, e, sg ? .35 : .3);
     /* the ring: how wide the pattern is at that distance (88-weapons GUN cone), and the wobble of a bad grip */
-    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = (sg ? GUN.shotgun.cone * r.t : 0) + (bad ? .06 * r.t : 0); return r;
+    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = (sg ? GUN.shotgun.cone * r.t : 0) + (bad ? .06 * r.t : 0) + (shaky(e) ? .035 * r.t : 0); return r;
   }
   if (t && (useKind(e) == 'throw' || throwAiming(e))) {
     const o = add(e.pos, [0, crawl ? .5 : 1.6, 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);

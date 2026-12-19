@@ -10,7 +10,9 @@
 //   down): they stay within plausible bounds (never launched into the sky or under the ground) and settle.
 // - Live stats: start with the heaviest thing, drop it, run speed equals a fresh empty-handed person's.
 // Runs in Node without a browser by default (browser=1: in headless Chromium instead).
-// Usage: node scripts/test-weapons.mjs [only=melee,guns,ammo,ff,stats] [verbose=1] [browser=1]
+// - Bare hands: punches alternate hands, do almost nothing to the creature, shove a teammate.
+// - On the ground: jabs are weak and short, guns still fire crawling and knocked down, a torch is laid down lit.
+// Usage: node scripts/test-weapons.mjs [only=melee,guns,reload,fp,ammo,ff,hands,ground,stats] [verbose=1] [browser=1]
 import {boot} from './lib-gp.mjs';
 import {bootNode} from './lib-node-game.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -51,7 +53,7 @@ const place = (k, fp, extra = '') => g.E(`(()=>{const m=G.me;S.fp=${fp ? 1 : 0};
  m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;FPV.lk=0;FPV.D=null;
  m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k.endsWith('0') ? ',ammo:0,dry:1' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
 /* the creature at a spot relative to me (right, up, ahead), standing still, full of life */
-const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
+const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;M.pain=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
 /* turn the view so the middle of the screen is on a world point (the camera moves as it turns, so a few passes) */
 const AIM = (pt, off = 0, n = 6) => `for(let i=0;i<${n};i++){${PIN};${CAM};const t=${pt},v=sub(t,CAMV.pos);IN.yaw=atan2(v[0],v[2])+${off};IN.pitch=atan2(v[1],hypot(v[0],v[2]))}${CAM};`;
 const aimAt = (pt, off = 0) => g.E(`(()=>{${AIM(pt, off)}return 0})()`);
@@ -90,14 +92,16 @@ if (want('guns')) {
   for (const fp of [1, 0]) for (const k of ['shotgun', 'revolver']) for (const [d, y] of [[5, 0], [12, 0], [20, .6], [9, -.6]]) await tc(`gun ${k} ${d}`, async () => {
     await place(k, fp); await monAt(0, y, d); await step(4); await aimAt(monChe);
     await g.E(`__ev.length=0;IN.rmb=1;0`); await step(8); await aimAt(monChe);
-    const dot = await g.E(`(()=>{const a=aimPoint(G.me);return {who:a.who?(a.who.mon?'mon':'person'):null,p:a.p}})()`);
+    const dot = await g.E(`(()=>{const a=aimPoint(G.me);return {who:a.who?(a.who.mon?'mon':'person'):null,p:a.p,o:aimEye(G.me)}})()`);
     const l0 = await g.E(`monsters()[0].life`);
     await g.E(`IN.e.atk=1;0`);
     await follow(30, monChe);
     const r = await g.E(`(()=>{const s=__ev.filter(e=>e.type=='shot');return {shots:s.length,ends:s[0]&&s[0].e||[],ammo:G.me.tool.ammo}})()`);
     const l1 = await g.E(`monsters()[0].life`);
     /* where the pellets ended against the dot */
-    const near = r.ends.filter(e => Math.hypot(e[0] - dot.p[0], e[1] - dot.p[1], e[2] - dot.p[2]) < Math.max(.9, d * .06)).length;
+    /* measured as an angle from the eyes: a pellet that misses the body lands far behind it, but on the same line */
+    const ang = (a, b) => { const u = a.map((q, i) => q - dot.o[i]), v = b.map((q, i) => q - dot.o[i]), lu = Math.hypot(...u), lv = Math.hypot(...v); return Math.acos(Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / lu / lv)) };
+    const near = r.ends.filter(e => ang(e.slice(0, 3), dot.p) < (k == 'shotgun' ? .04 : .02)).length;
     check(r.shots == 1 && l1 < l0 && dot.who == 'mon' && near >= Math.ceil(r.ends.length * .6), `${fp ? '1p' : '3p'} ${k} at ${d} m (${y > 0 ? 'above' : y < 0 ? 'below' : 'level'}): shots ${r.shots}, dot ${dot.who}, ${near}/${r.ends.length} pellets by the dot, life ${l0.toFixed(0)} -> ${l1.toFixed(0)}, ammo left ${r.ammo}`);
     await g.E(`IN.rmb=0;0`);
   });
@@ -197,6 +201,61 @@ if (want('ff')) {
     const {worst, maxV, nan} = r;
     const fin = await g.E(`(()=>{const h=${H};return {life:h.life,st:h.state,v:len(h.vel)}})()`);
     check(!nan && worst < 3.2 && maxV < 12 && fin.v < .8, `friendly ${k} on a teammate ${st} (${sp}): highest ${worst.toFixed(2)} m, top speed ${maxV.toFixed(1)} m/s, settled at ${fin.v.toFixed(2)} m/s, ${fin.st}, life ${fin.life.toFixed(0)}`);
+  });
+}
+
+if (want('hands')) {
+  /* bare hands: punches alternate hands in a quick combo, barely scratch the creature, and shove a person */
+  await tc('hands', async () => {
+    await place('none', 0); await monAt(0, 0, 1.4); await step(4); await aimAt(monChe);
+    const l0 = await g.E(`monsters()[0].life`), hands = [];
+    for (let i = 0; i < 3; i++) { await g.E(`IN.e.atk=1;0`); await follow(2, monChe); hands.push(await g.E(`G.me.anim?G.me.anim.w:-1`)); await follow(14, monChe) }
+    const l1 = await g.E(`monsters()[0].life`), mx = await g.E(`monsters()[0].maxLife`);
+    check(hands[0] != hands[1] && hands[1] != hands[2] && l1 < l0 && (l0 - l1) < mx * .03, `punches: hands ${hands.join(',')}, the creature ${l0.toFixed(0)} -> ${l1.toFixed(0)} (tiny)`);
+  });
+  for (const ff of [false, true]) await tc('shove ' + ff, async () => {
+    await place('none', 0, `G.setup.opt.ff=${ff}`); await monAt(0, 0, 90);
+    const H = `hunters().find(h=>h!==G.me)`;
+    await g.E(`(()=>{const m=G.me,h=${H};h.ai=null;h.__pin=null;setState(h,'ok');h.life=maxLife(h);h.dz=0;h.bal=0;h.vel=[0,0,0];h.pos=[m.pos[0],0,m.pos[2]+1.0];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI;h.rig.first=1;return 0})()`);
+    await step(3);
+    const tg = `(()=>{const h=${H},W=h.rig.w;return W&&W.che?[...W.che]:add(h.pos,[0,1.3,0])})()`;
+    await aimAt(tg);
+    const a = await g.E(`(()=>{const h=${H},A=aimPoint(G.me);return {z:h.pos[2],life:h.life,who:A.who?A.who.id:null,hid:h.id,t:A.t}})()`); if (V) console.log('  ', a);
+    await g.E(`IN.e.atk=1;0`); await follow(20, tg);
+    const b = await g.E(`(()=>{const h=${H};return {z:h.pos[2],life:h.life,bal:h.bal||0,dz:h.dz||0}})()`);
+    check(b.z - a.z > .12 && (ff ? b.life < a.life : b.life == a.life), `shove a teammate (friendly fire ${ff ? 'on' : 'off'}): pushed ${(b.z - a.z).toFixed(2)} m, life ${a.life.toFixed(0)} -> ${b.life.toFixed(0)}`);
+    await g.E(`G.setup.opt.ff=true;0`);
+  });
+}
+
+if (want('ground')) {
+  /* on the ground: long things jab weakly, an axe barely; guns still fire, slower and less steady; a torch is laid down */
+  for (const k of ['fork', 'axe', 'stick', 'none']) await tc('ground ' + k, async () => {
+    const dmg = async (setup, wait) => {
+      await place(k, 0, setup); await monAt(0, 0, k == 'fork' ? 1.6 : 1.25); await step(wait); await aimAt(monChe); await step(1); await aimAt(monChe);
+      const dot = await g.E(`(()=>{const a=aimPoint(G.me);return a.who?1:0})()`);
+      const l0 = await g.E(`monsters()[0].life`); await g.E(`IN.e.atk=1;0`); await follow(40, monChe);
+      const r = {d: l0 - await g.E(`monsters()[0].life`), dot, gnd: await g.E(`onGround(G.me)`)}; if (V) console.log('  ', k, setup || 'standing', r); return r;
+    };
+    let st = {d: 0}, cr = {d: 0};
+    for (let i = 0; i < 4; i++) st.d += (await dmg('', 4)).d;
+    let dots = 0; for (let i = 0; i < 4; i++) { const r = await dmg(`setState(m,'crawl')`, 10); cr.d += r.d; dots += r.dot }
+    check(cr.d > 0 && cr.d < st.d * .62 && dots == 4, `${k}: from the ground (crawling) a jab lands (dot on it ${dots}/4) and does ${(cr.d / 4).toFixed(1)} against ${(st.d / 4).toFixed(1)} standing`);
+  });
+  for (const k of ['revolver', 'shotgun']) for (const how of ['crawl', 'down']) await tc(`ground ${k} ${how}`, async () => {
+    await place(k, 0, how == 'crawl' ? `setState(m,'crawl')` : `fall(m,'trip')`); await monAt(0, 0, 7); await g.E(`G.me.tool.ammo=${k == 'shotgun' ? 2 : 6};0`);
+    /* let the fall settle (down: the body comes to rest before the hands can do anything) */
+    await step(how == 'down' ? 70 : 10);
+    const ok = await g.E(`G.me.state`);
+    await g.E(`G.me.yaw=0;0`); await aimAt(monChe);
+    await g.E(`__ev.length=0;IN.e.atk=1;0`); await follow(40, monChe);
+    const r = await g.E(`(()=>({shots:__ev.filter(e=>e.type=='shot').length,state:G.me.state,cd:G.me.cd}))()`);
+    check(r.shots == 1, `${k} from the ground (${how}, ${ok}): it fires (${r.shots} shot)`);
+  });
+  await tc('ground torch', async () => {
+    await place('torch', 0, `fall(m,'trip')`); await step(30);
+    const r = await g.E(`(()=>{const it=G.items.filter(i=>i.k=='torch'&&dist(i.p,G.me.pos)<3);return {held:!!G.me.lt,n:it.length,lit:it.some(i=>i.lit)}})()`);
+    check(!r.held && r.n >= 1 && r.lit, `knocked down with a torch: laid beside you (${r.n}), still burning ${r.lit}`);
   });
 }
 

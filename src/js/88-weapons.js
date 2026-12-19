@@ -91,12 +91,13 @@ function segCap(o, d, L, a, b, r) {
 const BLOW_W = {axe: .2, bar: .18, stick: .2, torch: .18, flash: .12, fork: .12, shotgun: .16, revolver: .1, rock: .1, none: .1, tq: .08};
 /* what a blow from o along d would hit: {who, p, t, part} or {p, t} at the end of the reach (or a trunk/ground) */
 function strikeAt(e, o, d, k) {
-  const W = WPN[k] || WPN.none, R = W.r, wd = BLOW_W[k] ?? .14;
+  const W = WPN[k] || WPN.none, R = reachOf(e, k), wd = BLOW_W[k] ?? .14;
   const wall = solidRay(o, d, R), Lm = wall ?? R;
   let best = null;
   for (const h of G.ents) {
     if (h === e || !alive(h) || h.kst || (!h.mon && (h.state == 'held' || h.state == 'pinned'))) continue;
-    if (!h.mon && (!ffOn() || e.ai && !e.human)) continue;
+    /* a person: only with friendly fire on, except a bare-handed shove, which only pushes */
+    if (!h.mon && (!(ffOn() || k == 'none') || e.ai && !e.human)) continue;
     if (dist2(h.pos, e.pos) > R + 3.5 || abs(h.pos[1] - e.pos[1]) > 5) continue;
     for (const [part, a, b, r] of bodyCaps(h)) {
       const [g, t] = segCap(o, d, Lm + .05, a, b, r);
@@ -124,16 +125,24 @@ function melee(e) {
   if (!H) return;
   const unlit = W.fire && !(e.lt && e.lt.lit);
   const hard = k == 'fork' || k == 'axe' ? 'stab' : 'thud';
+  /* from the ground only a weak jab gets any force behind it (GROUND_JAB) */
+  const gj = e.anim.gnd ? GROUND_JAB[k] ?? .35 : 1;
   if (H.mon) {
-    hurtMon(H, W.d * strOf(e) * (bad ? .45 : 1) * (unlit ? .4 : 1) * (.85 + random() * .3) * (s.part == 'head' ? 1.25 : 1), e, k);
-    emit('snd', {n: hard, p: s.p});
-  } else {
+    const st0 = H.stag, sv0 = H.stagV;
+    hurtMon(H, W.d * gj * strOf(e) * (bad ? .45 : 1) * (unlit ? .4 : 1) * (.85 + random() * .3) * (s.part == 'head' ? 1.25 : 1), e, k);
+    if (k == 'none') {
+      /* a fist does next to nothing to it: it only rocks back when one lands square on the snout */
+      if (s.part == 'head' && random() < .5) H.stag = max(st0 || 0, .35); else { H.stag = st0; H.stagV = sv0 }
+    }
+    emit('snd', {n: hard, p: s.p, v: k == 'none' ? .5 : 1});
+  } else if (k == 'none') shove(e, H, d, s.part);
+  else {
     friendly(e, H); H.killer = e.id;
     /* pushed the way the blow travels, never harder than a solid shove */
-    const f = norm([d[0], 0, d[2]]); H.fallK = mul(f, 1.6);
+    const f = norm([d[0], 0, d[2]]); H.fallK = mul(f, 1.6 * gj);
     emit('snd', {n: hard, p: s.p});
-    blowTo(H, W.d * 1.25 * strOf(e) * (bad ? .5 : 1) * (unlit ? .5 : 1) * (s.part == 'head' ? 1.4 : 1), e, 'm_' + k);
-    if (alive(H) && typeof s.part == 'number' && (k == 'axe' || k == 'bar') && random() < .5) breakLimb(H, s.part);
+    blowTo(H, W.d * gj * 1.25 * strOf(e) * (bad ? .5 : 1) * (unlit ? .5 : 1) * (s.part == 'head' ? 1.4 : 1), e, 'm_' + k);
+    if (alive(H) && !e.anim.gnd && typeof s.part == 'number' && (k == 'axe' || k == 'bar') && random() < .5) breakLimb(H, s.part);
   }
   /* a branch breaks after a few good blows */
   if (k == 'stick' && t) { t.use = (t.use || 0) + 1; if (t.use >= 4) { e.tool = null; refreshHold(e); emit('snd', {n: 'snap', p: e.pos}) } }
@@ -144,12 +153,12 @@ function melee(e) {
    along the swing's travel, so it always leads. */
 /* when each blow winds up (w0) and strikes (s0..s1), seconds into the swing: a fist is quick, an axe takes a long
    wind-up over the shoulder and comes down fast. The blow lands two thirds of the way through the strike (blowAt). */
-const SWING_T = {none: [.12, .14, .24], flash: [.16, .17, .28], fork: [.22, .24, .36], shotgun: [.2, .21, .33], revolver: [.16, .17, .28], axe: [.34, .36, .48], bar: [.22, .24, .37], stick: [.2, .22, .34], torch: [.2, .22, .35]};
+const SWING_T = {jab: [.18, .2, .32], none: [.12, .14, .24], flash: [.16, .17, .28], fork: [.22, .24, .36], shotgun: [.2, .21, .33], revolver: [.16, .17, .28], axe: [.34, .36, .48], bar: [.22, .24, .37], stick: [.2, .22, .34], torch: [.2, .22, .35]};
 const swingT = k => SWING_T[k] || [.22, .24, .38];
 /* the breath a blow costs: the weight of the thing and how much of the body goes into it */
 const BLOW_EN = {none: 4, flash: 4, torch: 5, revolver: 5, stick: 6, bar: 8, shotgun: 8, fork: 9, axe: 12, tq: 3};
 function blowCost(e) { const t = e.tool; return BLOW_EN[t ? t.k : e.lt ? e.lt.k : 'none'] ?? 7 }
-function blowAt(e) { const t = e.tool, T = swingT(t ? t.k : e.lt ? e.lt.k : 'none'); return T[1] + (T[2] - T[1]) * .65 }
+function blowAt(e) { const t = e.tool, T = swingT(e.anim && e.anim.gnd ? 'jab' : t ? t.k : e.lt ? e.lt.k : 'none'); return T[1] + (T[2] - T[1]) * .65 }
 function swingKeys(k, sg, che, yaw, pitch) {
   const D = [sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)], L = [cos(yaw), 0, -sin(yaw)], U = cross(D, L);
   const F = v => add(che, add(add(mul(L, v[0]), mul(U, v[1])), mul(D, v[2])));
@@ -158,6 +167,9 @@ function swingKeys(k, sg, che, yaw, pitch) {
   if (k == 'none') {
     /* a punch: the fist comes back by the cheek, then straight out along the aim */
     w = F([sg * .16, .06, .02]); s = F([sg * .04, .02, .6]); wg = norm(add(D, mul(U, .6))); sgp = D;
+  } else if (k == 'jab') {
+    /* from the ground: a short poke along the aim, arm's length and no more, nothing of the body behind it */
+    w = F([sg * .16, .02, .02]); s = F([sg * .06, 0, .46]); wg = D; sgp = D;
   } else if (k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash') {
     /* a thrust: draw back along the aim, then drive it out along the aim */
     w = F([sg * .22, -.04, -.16]); s = F([sg * .05, -.02, .64]); wg = D; sgp = D;
@@ -169,10 +181,110 @@ function swingKeys(k, sg, che, yaw, pitch) {
     w = F([sg * .4, .3, -.12]); s = F([-sg * .14, -.08, .54]); wg = norm(add(U, mul(D, -.5))); sgp = norm(add(D, mul(L, -sg * .5)));
   }
   const sh = F([sg * .17, .12, 0]), N = norm(cross(sub(w, sh), sub(s, sh)));
-  const thrust = k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash' || k == 'none';
+  const thrust = k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash' || k == 'none' || k == 'jab';
   return {w0, s0, s1, wt: w, st: s, wg, sg: sgp,
     /* a thrust keeps its flat side level (tines across, sights up); a swing turns its edge into the travel */
     edge: g => { const x = thrust ? U : cross(N, g); return len(x) > .05 ? norm(x) : null }};
+}
+
+/* ---------- bare hands ---------- */
+/* a fist on a person: no harm to speak of, but a real shove. With friendly fire on it also hurts a little. */
+function shove(e, H, d, part) {
+  const f = norm([d[0], 0, d[2]]), s = (.26 + (part == 'head' ? .1 : 0)) * strOf(e);
+  emit('snd', {n: 'thud', p: add(H.pos, [0, 1.2, 0]), v: .45});
+  H.vel[0] += f[0] * 1.6; H.vel[2] += f[2] * 1.6;
+  if (ffOn()) { friendly(e, H); H.killer = e.id; H.fallK = mul(f, 1.2); blowTo(H, WPN.none.d * strOf(e) * (part == 'head' ? 1.3 : 1), e, 'm_none') }
+  else if (H.state == 'ok') jolt(H, s, f, 'shove');
+}
+/* what kind of blow the next one is, set as it starts (40-sim attack): bare hands go left, right, left, a quick
+   second punch following the first; on the ground every blow is a short jab */
+function blowMods(e) {
+  const a = e.anim; if (!a || a.n != 'stab') return;
+  const k = e.tool ? e.tool.k : e.lt ? e.lt.k : 'none';
+  if (k == 'none') {
+    /* a punch is quick: out and back in under half a second, the next one sooner while the combo runs */
+    const combo = G.t - (e.pT ?? -9) < .95;
+    e.pw = combo ? 1 - (e.pw ?? 1) : 1; e.pT = G.t; a.w = arms(e) == 2 ? e.pw : e.limb && e.limb[1] ? 1 : 0;
+    a.len = (combo ? .4 : .46) * (a.sl || 1); e.cd = a.len + .04;
+  }
+  if (onGround(e)) {
+    a.gnd = 1; a.len = min(a.len, .62) * (a.bad ? 1.3 : 1); e.cd = a.len + .2;
+  }
+}
+
+/* ---------- on the ground ----------
+   Knocked down, crawling or lying prone (the owner, message 74): a torch is laid beside you, still burning; a stick, a
+   fork or anything long only jabs, weakly; an axe or a bar cannot be swung, only poked; a pistol or the shotgun can still
+   be aimed and fired, slower to bring up and less steady (lying prone by choice is the one steady position). */
+const onGround = e => !e.mon && (e.state == 'crawl' || e.state == 'down' || !!e.prone);
+/* how much of a standing blow a jab from the ground is worth, and how much of the reach it keeps */
+const GROUND_JAB = {fork: .45, stick: .4, bar: .3, axe: .22, shotgun: .3, revolver: .3, flash: .35, torch: .3, none: .5, rock: .4};
+const GROUND_R = {fork: .62, stick: .62, bar: .58, axe: .52, shotgun: .55, torch: .6, none: .8};
+function reachOf(e, k) { return (WPN[k] || WPN.none).r * (onGround(e) ? GROUND_R[k] ?? .7 : 1) }
+/* knocked down or crawling (not lying prone by choice): the gun wavers */
+const shaky = e => !e.mon && (e.state == 'crawl' || e.state == 'down');
+/* every frame on the ground (40-sim: crawling, and down once the body has settled) */
+function groundUse(e, I, dt) {
+  groundKit(e);
+  const down = e.state == 'down';
+  /* still falling, or not yet still, or already pushing up: nothing but that */
+  if (down && (e.lie == null || e.gp > .15)) { e.aim = false; return }
+  if (!(arms(e) > 0)) return;
+  const t = e.tool, gun = t && GUN[t.k] && (t.k == 'revolver' || arms(e) == 2) && (t.ammo > 0 || !!(e.anim && e.anim.dry));
+  if (I.atk) e.aq = gun ? 1.4 : .25;
+  e.aq = max(0, (e.aq || 0) - dt);
+  /* lying where you fell, the body does not swing round to the aim: a shot or a jab goes only where the arms reach */
+  const front = !down || abs(wrapA(e.look - e.yaw)) < 1.9;
+  e.aim = gun && front && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && !e.act;
+  e.aimT = e.aim ? (e.aimT || 0) + dt : 0;
+  e.ys = down ? e.yaw : null;
+  if (e.aq > 0 && e.cd <= 0 && front && !e.anim && !e.act && !e.use) {
+    if (gun) { if (e.aimT > .5) { e.aq = 0; attack(e, I) } }
+    else { e.aq = 0; attack(e, I) }
+  }
+  if (down && e.ys != null) e.yaw = e.ys;
+  if (e.anim && e.anim.n == 'stab' && !e.anim.hit && e.anim.t > blowAt(e) * (e.anim.sl || 1)) { e.anim.hit = 1; melee(e) }
+}
+/* how far a hand lying on the ground comes up off it (11-rig), 0..1: the jabbing hand for the jab, both hands on a gun
+   while it is held on the aim */
+function groundLift(e, a, i) {
+  if (a && a.n == 'stab' && a.gnd && a.w == i) { const T = swingT('jab'); return smooth(0, T[0], a.t) * (1 - smooth(T[2] + .06, T[2] + .3, a.t)) }
+  if (e.aim && e.tool && GUN[e.tool.k]) { const H = e.hold && e.hold[i]; return H && (H.r == 'tool' || H.r == 'off') ? 1 : 0 }
+  return 0;
+}
+/* knocked down, the body is the active ragdoll (41-ragdoll): the arms that hold a gun on the aim, or jab, are moved
+   there a little each frame (with no velocity added, so the aim is steady), and the rest of the body follows through
+   its joints. p/o: the particles now and a step ago, in the rig's unscaled space (k). */
+function ragArms(e, p, o, k) {
+  const a = e.anim || {}, D = [sin(e.look) * cos(e.pitch || 0), sin(e.pitch || 0) + .05, cos(e.look) * cos(e.pitch || 0)];
+  for (const [S, i] of [['L', 0], ['R', 1]]) {
+    const q = groundLift(e, a, i); if (q < .02) continue;
+    const sh = p['sh' + S], c = p.che;
+    /* a gun held out in front of the face; a jab pushes the hand from the chest out along the aim */
+    const T = swingT('jab'), out = a.n == 'stab' ? .22 + .3 * smooth(T[1], T[2], a.t || 0) : GUN[e.tool && e.tool.k] && e.tool.k == 'shotgun' ? .36 : .44;
+    const base = add(mix3(c, sh, .45), [0, .08 / k, 0]), ha = madd(base, D, out / k);
+    const tgs = {['ha' + S]: ha, ['wr' + S]: madd(ha, D, -.08 / k), ['el' + S]: madd(mix3(sh, ha, .5), [0, -1, 0], .06 / k)};
+    for (const j in tgs) {
+      const P_ = p[j], O = o[j]; if (!P_) continue;
+      for (let x = 0; x < 3; x++) { const dv = clamp(tgs[j][x] - P_[x], -.2, .2) * .3 * q; P_[x] += dv; O[x] += dv }
+    }
+  }
+}
+/* going down or crawling: a torch is laid down beside you (still burning); say once what the hands can still do */
+function groundKit(e) {
+  /* called every frame on the ground: a new ground state (its clock started again) lays the torch down; a gap in the
+     calls means a new time down, worth a word about what the hands can still do */
+  const again = e.gkS !== e.state || e.st < (e.gkSt ?? 0), news = !(G.t - (e.gkT ?? -9) < .4);
+  e.gkS = e.state; e.gkSt = e.st; e.gkT = G.t;
+  if (!again && !news) return;
+  if (e.lt && e.lt.k == 'torch') {
+    const s = e.hold && e.hold[0] && e.hold[0].r == 'light' ? 1 : -1, l = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
+    const it = dropItem(e, 'lt', [l[0] * .9 + e.vel[0] * .3, .6, l[2] * .9 + e.vel[2] * .3]);
+    if (it && e === G.me) say('Your torch is beside you, still burning.', 2.2);
+  } else if (news && e === G.me && e.tool) {
+    const t = e.tool;
+    say(GUN[t.k] && t.ammo > 0 ? 'On the ground: you can still shoot, slower and less steady.' : t.k == 'rock' ? 'On the ground: you can still throw it.' : 'On the ground: only a weak jab.', 2.2);
+  }
 }
 
 /* ---------- guns ---------- */
@@ -198,12 +310,14 @@ function fire(e) {
   /* both barrels (every chamber) fired: it has to be loaded first */
   if ((t.sh || 0) >= G_.cap) { reloadStart(e); return }
   t.ammo--; t.sh = (t.sh || 0) + 1; t.dry = 0;
-  e.cd = sg ? 1.1 : .75; e.anim = {n: 'shot', t: 0, len: .5}; e.yaw = e.look; e.aim = true;
+  /* on the ground (knocked down or crawling): slower to bring back on, and the body does not turn under it */
+  const wob = shaky(e);
+  e.cd = (sg ? 1.1 : .75) * (wob ? 1.6 : 1); e.anim = {n: 'shot', t: 0, len: .5}; if (e.state != 'down') e.yaw = e.look; e.aim = true;
   /* the barrels are empty and there are rounds in the pocket: load once the gun has come down from the shot */
   if (t.sh >= G_.cap && t.ammo > 0) e.rlq = G.t + .45;
   if (t.ammo == 0 && e === G.me) say(sg ? 'That was your last shell.' : 'That was your last round.', 2);
   const bad = TWO[t.k] && (arms(e) < 2 || !!e.lt), mv = hypot(e.vel[0], e.vel[2]) > .5;
-  const o = aimEye(e), aim = jitterDir(aimDirOf(e), (bad ? .06 : .004) + (mv ? .012 : 0));
+  const o = aimEye(e), aim = jitterDir(aimDirOf(e), (bad ? .06 : .004) + (mv ? .012 : 0) + (wob ? .035 : 0));
   const mz = muzzleOf(e) || madd(o, aim, .7);
   const hitM = new Map(), hitH = new Map(), ends = [];
   for (let i = 0; i < G_.n; i++) {

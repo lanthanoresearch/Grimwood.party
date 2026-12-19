@@ -245,6 +245,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
       if (okL(e, q > 0 ? 0 : 1)) { const g = e.sk > .3 && e.hd2 ? mul(e.hd2, 1 / k) : mul(AN.che, 1 / k); for (let i = 0; i < 3; i++) p['wr' + S][i] += clamp(g[i] + (i == 1 ? .12 * b : C.x[i] * q * .16) - p['wr' + S][i], -.3, .3) * (e.sk > .3 ? .14 : .035) }
     }
   }
+  /* lying where you fell: a gun held up on the aim, a jab (88-weapons ragArms) */
+  if (e.state == 'down' && !M && e.lie != null) ragArms(e, p, o, k);
   /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
   const gnd = {};
   for (const q of RAGK) gnd[q] = G(p[q][0], p[q][2], p[q][1] + .35);
