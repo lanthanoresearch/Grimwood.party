@@ -96,7 +96,7 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
     const h = [sh[0] + fw[0] * .12 + lf[0] * sg * .06, 0, sh[2] + fw[2] * .12 + lf[2] * sg * .06]; h[1] = gy(h[0], h[2]) + .04;
     const hp = norm(add(mul(fw, -1), mul(lf, sg * .3)));
     if (L.flat > 0) { t = mix3(h, t, L.flat); pole = norm(mix3(hp, pole, L.flat)) }
-    else { const q = smooth(.25, 1, L.kneel); t = mix3(t0, h, q); pole = norm(mix3(pole0, hp, q)) }
+    else { /* linear in the kneel (itself eased), so a raised hand comes down at a steady pace, not in a rush half way */const q = L.kneel; t = mix3(t0, h, q); pole = norm(mix3(pole0, hp, q)) }
   }
   /* a jab or a shot from the ground: that arm goes forward off the elbow */
   const a = e.anim;

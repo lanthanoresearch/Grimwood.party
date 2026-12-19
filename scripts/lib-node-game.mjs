@@ -27,6 +27,9 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
     parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent, atob: s => Buffer.from(s, 'base64').toString('binary'), btoa: s => Buffer.from(s, 'binary').toString('base64'),
     TextEncoder, TextDecoder, URL, URLSearchParams, structuredClone};
   for (const k of ['document', 'navigator', 'localStorage', 'sessionStorage', 'location', 'history', 'screen', 'AudioContext', 'webkitAudioContext', 'WebSocket', 'Image', 'fetch', 'matchMedia', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'Event', 'CustomEvent', 'indexedDB', 'caches', 'visualViewport', 'devicePixelRatio', 'innerWidth', 'innerHeight', 'getComputedStyle', 'ResizeObserver', 'MutationObserver', 'OffscreenCanvas', 'crypto', 'XMLHttpRequest', 'BroadcastChannel', 'Notification']) ctx[k] = stub;
+  /* a working storage, so what the game keeps between nights (the history of nights, settings) behaves */
+  const mkStore = () => { const m = new Map(); return {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)) }, removeItem: k => { m.delete(k) }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size }} };
+  ctx.localStorage = mkStore(); ctx.sessionStorage = mkStore();
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.__T = 1;
   ctx.window.__seed = n => { a = n >>> 0 };
   const bin = readFileSync(join(root, 'assets/models/human.bin'));

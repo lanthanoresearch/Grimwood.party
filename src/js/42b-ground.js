@@ -117,18 +117,21 @@ function slopeAt(x, z) {
 function slopeMove(e, wx, wz, spd, dt) {
   if (!e.ground || e.wsw || e.state == 'tree' || e.seat || e.state == 'dead') { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); return [wx, wz, spd] }
   const L = e.mon ? SLOPE.m : SLOPE.h, [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz);
+  let ux = gx, uz = gz;
   e.slope = g;
   const wl = hypot(wx, wz);
   let up = 0;
   if (wl > .05) {
     up = (gx * wx + gz * wz) / wl;
+    /* and the grade a stride ahead, so a bank is met as a bank, not run halfway up at full speed */
+    { const ax = e.pos[0] + wx / wl * .7, az = e.pos[2] + wz / wl * .7, [hx, hz] = slopeAt(ax, az), u2 = (hx * wx + hz * wz) / wl; if (u2 > up) { up = u2; ux = hx; uz = hz } }
     if (up > 0) {
       /* uphill: each step lifts you, so you go slower; past the scramble you are on hands and feet */
       const k = clamp(1 - up * L.slow - smooth(L.scram, L.climb, up) * .35, .12, 1);
       spd *= k;
       /* too steep to climb: the part of the push that goes up the slope gets nowhere */
       const no = smooth(L.climb - .08, L.climb + .1, up);
-      if (no > 0) { const ux = gx / g, uz = gz / g, a = (wx * ux + wz * uz) * no; wx -= ux * a; wz -= uz * a }
+      if (no > 0) { const ul = hypot(ux, uz), nx = ux / ul, nz = uz / ul, a = (wx * nx + wz * nz) * no; wx -= nx * a; wz -= nz * a }
     }
   }
   /* on hands and feet (the rig leans the body into the slope and puts the hands down: 11-rig reads e.scram) */
