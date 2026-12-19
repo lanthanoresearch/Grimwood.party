@@ -14,12 +14,15 @@ const Net={id:rid(9),tr:null,kind:'offline',on:{},room:null,
   if(m.from=='server'||m.t=='acct'||m.t=='dup'||m.t=='who'){const f=this.on[m.t];f&&f(m);return}const f=this.on[m.t];if(f&&m.code==this.room)f(m)},
  /* round trip to the server in ms (Net.rtt), measured now and then */
  ping(){if(this.kind=='online')this.send('ping',{c:performance.now()})},
- init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
-  /* a link that is not there any more without saying so (a phone that changed masts or networks, a connection that never
-     opens on a bad signal): the server speaks at least every 4 s ('who'), so a connection silent for 15 s, or still
-     opening after 15 s, is closed here and opened again, instead of the page waiting for the system to notice (minutes).
-     A page that was frozen in the background gets the 15 s afresh when it wakes. */
-  let wd=Date.now();setInterval(()=>{const now=Date.now(),s=this.sock;if(now-wd>6000)this.rxAt=now;wd=now;if(s&&now-this.rxAt>15000){this.rxAt=now;const f=s.onclose;s.onopen=s.onmessage=null;try{s.close()}catch(e){}if(this.sock===s)f()}},2000);
+ init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=this.atO=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.nf=0;this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
+  /* a link that is not there any more without saying so (a phone that changed masts or networks): the server speaks at
+     least every 4 s ('who'), so an open connection silent for 20 s is closed here and opened again, instead of the page
+     waiting for the system to notice (minutes). One that is still opening is given time, more each try (20 s, 40 s,
+     then a minute: a slow phone on a weak signal must get there in the end, not be cut off again and again). A page
+     that was frozen or busy for seconds (in the background, building the woods) starts counting afresh. */
+  let wd=Date.now();setInterval(()=>{const now=Date.now(),s=this.sock;if(now-wd>6000){this.rxAt=now;this.atO=now}wd=now;if(!s)return;
+   const open=s.readyState==1,late=open?this.kind=='online'&&now-this.rxAt>20000:s.readyState==0&&now-this.atO>min(60000,20000*2**(this.nf||0));
+   if(late){if(!open)this.nf=(this.nf||0)+1;this.rxAt=this.atO=now;const f=s.onclose;s.onopen=s.onmessage=null;try{s.close()}catch(e){}if(this.sock===s)f()}},2000);
   if(NET_SERVER){ws();return}try{const b=new BroadcastChannel('grimwood-v2');b.onmessage=e=>this.rx(e.data);this.tr=m=>b.postMessage(JSON.parse(JSON.stringify(m)));this.kind='tabs'}catch(e){}}};
 const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.charCodeAt(0),16777619);return h>>>0};
 /* four characters, no look-alikes (0/O, 1/I/L) */

@@ -274,7 +274,9 @@ LOB_SIDE.addEventListener?.('change', placeCode); placeCode();
 /* for the open-games list and the server's instant 'full': places taken in the night (AI too), or people in the lobby */
 function placesNow() {
   const night = G.phase != 'menu' && G.setup && G.setup.code == LB.code && G.ents;
-  const taken = night ? nightTaken() : LB.players.length, room = night ? nightMax() : ROOM();
+  /* with "Let people join mid-game" off, newcomers wait for the next night: what counts is the room in the party */
+  const byNight = night && SET.late !== false;
+  const taken = byNight ? nightTaken() : LB.players.length, room = byNight ? nightMax() : ROOM();
   return {taken, full: taken >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
@@ -369,6 +371,19 @@ Object.assign(Net.on, {
     /* a night, a sunset or the results */
     if (!G.setup || G.setup.code != LB.code) return;
     const back = whoseBack(m);
+    /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
+       is does not matter, only whether the party has room for them. On the results they join the party now, so the
+       next night (Play again) or the lobby (Change settings) comes with them. */
+    const late = SET.late !== false;
+    if (!late && !back) {
+      if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
+      if (G.winner || G.phase == 'rise' || G.phase == 'res') {
+        if (i < 0) LB.players.push(p); else LB.players[i] = p;
+        Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
+        return;
+      }
+      Net.send('hold', {to: m.from, why: 'next'}); return;
+    }
     /* every place counts, AI ones too: a night filled with bots has no room for anyone new (they come back for their own) */
     if (!back && nightFull()) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
@@ -378,15 +393,6 @@ Object.assign(Net.on, {
       Net.send('ok', {to: m.from, res: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is back');
       return;
     }
-    /* "Let people join mid-game" off: someone new waits for the next night. On the results they join the party now,
-       so the next night (Play again) or the lobby (Change settings) comes with them. */
-    const late = SET.late !== false;
-    if (!late && !back && (G.winner || G.phase == 'rise' || G.phase == 'res')) {
-      if (i < 0) LB.players.push(p); else LB.players[i] = p;
-      Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
-      return;
-    }
-    if (!late && !back) { Net.send('hold', {to: m.from, why: 'next'}); return }
     if (G.phase != 'play' || G.winner) { Net.send('hold', {to: m.from, why: G.phase == 'cut' ? 'cut' : 'res'}); return }
     if (i < 0) LB.players.push(p); else LB.players[i] = p;
     if (back) { admitBack(m.from, back, m); return }
