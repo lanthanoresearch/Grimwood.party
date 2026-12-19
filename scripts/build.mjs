@@ -10,6 +10,14 @@ const rd = p => readFileSync(join(root, p), 'utf8');
 const strip = s => s.replace(/\n$/, '');
 const js = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).sort()
   .map(f => strip(rd('src/js/' + f))).join('\n');
+// The JS files share one block scope. Two top-level functions with the same name do not
+// throw there: the later file silently replaces the earlier one (this once broke the
+// monster's tree climb). Refuse to build when a name is declared at the start of a line twice.
+{ const seen = new Map(), dups = [];
+  for (const f of readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).sort())
+    for (const m of rd('src/js/' + f).matchAll(/^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^(?:let|const|var|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      const n = m[1] || m[2]; if (seen.has(n)) dups.push(n + ' (' + seen.get(n) + ', ' + f + ')'); else seen.set(n, f); }
+  if (dups.length) { console.error('duplicate top-level names: ' + dups.join('; ')); process.exit(1); } }
 const css = readdirSync(join(root, 'src/css')).filter(f => f.endsWith('.css')).sort((a, b) => a == 'fonts.css' ? -1 : b == 'fonts.css' ? 1 : a.localeCompare(b))
   .map(f => strip(rd('src/css/' + f))).join('\n');
 const raw = [strip(rd('src/html/head.html')), '<style>', css, '</style></head><body>', strip(rd('src/html/body.html')),
