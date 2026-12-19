@@ -163,7 +163,7 @@ function openList(ws, q = {}) {
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || !liveHost(r)) continue;
-    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, map: m.map, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
+    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, map: m.map, late: m.late, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
@@ -244,8 +244,11 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     if (typeof m.from === 'string' && m.from.length <= 40 && m.from !== 'server') { if (!ws.id) ws.id = m.from; else if (m.from !== ws.id) return; }
     if (!ws.id) return;
-    if (m.t === 'acct') return SOC.account(ws, m);
-    if (m.t === 'fr') return SOC.friends(ws, m);
+    // accounts and friends: a bad message (or a bug) answers with an error instead of taking the server down
+    if (m.t === 'acct' || m.t === 'fr') {
+      try { return m.t === 'acct' ? SOC.account(ws, m) : SOC.friends(ws, m); }
+      catch (e) { log('social error', m.t, m.op, e && e.stack || e); return send(ws, {t: m.t, from: 'server', op: String(m.op || '').slice(0, 12), err: 'Something went wrong. Try again.'}); }
+    }
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList(ws, m)});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
@@ -313,7 +316,7 @@ wss.on('connection', (ws, req) => {
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
       // full: every place in the night is taken (AI places count: a night filled with bots takes nobody new)
-      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph,
+      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back

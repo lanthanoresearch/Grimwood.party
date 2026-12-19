@@ -28,6 +28,7 @@ addEventListener('keydown', e => {
   if (!/^Arrow/.test(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target;
   if (t && (t.tagName == 'INPUT' && t.type != 'button' || t.isContentEditable)) return;
+  if (t && t.closest && t.closest('[data-arrows]')) return;   // a control that uses the arrows itself (a tab list, a portrait to turn)
   const top = NAV_ROOTS.map($).find(x => x && !x.hidden);
   if (!top) return;
   /* the dialog is always the one on top; otherwise only the screen that is showing */
