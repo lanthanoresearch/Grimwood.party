@@ -86,7 +86,9 @@ function netUI() {
 const WHY = {none: 'There is no game with that code. Check the letters, or ask for the code again.', started: 'That game is not letting anyone in right now. Try again in a moment.', full: 'That game is full. Every place is taken, by people or bots.', slow: 'The game did not answer. Try again in a moment.'};
 const HOLD = {cut: 'The night is just starting. You will be in as soon as the sun is down.', res: 'They are finishing a night. You will be in for the next one.'};
 function joinMsg(t, kind = '', meta) {
-  const j = $('jn'); j.textContent = ''; j.className = 'jn ' + kind;
+  const j = $('jn');
+  j.textContent = ''; j.className = 'jn ' + kind;
+  if (kind == 'bad') $('toast').hidden = true;   // one message at a time (a toast from a tap in the list would repeat it)
   $('bJoin').disabled = kind == 'wait' && !!LB.joining;   // asking already: no second tap
   if (meta) {
     const c = el('div', 'gcard');
@@ -100,7 +102,7 @@ const gameMeta = m => [(MAP_TYPES[m.map] || [])[0], m.ph != 'lobby' && m.places 
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
-  if (i.value.length == 4) { if (Net.kind == 'online') { joinMsg('Checking that code...', 'wait'); Net.send('peek', {code: i.value}) } else joinMsg('') ; $('bJoin').focus() }
+  if (i.value.length == 4) { if (Net.kind == 'online') { joinMsg('Checking that code...', 'wait'); Net.send('peek', {code: i.value, pid: myPid()}) } else joinMsg('') ; $('bJoin').focus() }
   else joinMsg('');
 };
 $('codeIn').onkeydown = e => { if (e.key == 'Enter') $('bJoin').click() };
@@ -134,7 +136,7 @@ function joinAsk(c) {
 $('bJoin').onclick = () => joinCode($('codeIn').value);
 
 /* ---------- open games ---------- */
-function listAsk() { if (Net.kind == 'online') { Net.send('list'); if (!LB.list) openList(null) } else openList(null) }
+function listAsk() { if (Net.kind == 'online') { Net.send('list', {pid: myPid()}); if (!LB.list) openList(null) } else openList(null) }
 function openList(rooms) {
   const L = $('olist'), E = $('oEmpty');
   /* rows already on screen are refreshed in place (no fade-in again); focus stays on the same game */
@@ -149,8 +151,10 @@ function openList(rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
     const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
     const a = el('div', 'ogn'); a.append(el('b', null, cleanTitle(r.name) || cleanName(r.host) + "'s game"), el('span', null, (PHASE[r.ph] || PHASE.lobby) + ' · Made by ' + cleanName(r.host) + ' · ' + ago(now - (+r.at || now))));
-    /* a night with every place taken (bots count) cannot be joined: shown, and the button does nothing */
-    const full = !!r.full, m = el('div', 'ogm'); m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : null, full ? 'Full' : r.ph == 'night' ? 'Join now' : 'Join'));
+    /* a night with every place taken (bots count) cannot be joined: shown, and the button does nothing. The night
+       you were in yourself always takes you back (the server says so: r.back), full or not */
+    const mine = !!r.back, full = !!r.full && !mine, m = el('div', 'ogm');
+    m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? 'Join now' : 'Join'));
     b.append(a, m); b.classList.toggle('isfull', full); b.setAttribute('aria-disabled', full);
     b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } joinCode(r.code) };
     L.append(b); if (fc == r.code) b.focus({preventScroll: true});
@@ -340,7 +344,7 @@ Net.on.pong = m => { if (m.from == 'server' && isFinite(m.c)) Net.rtt = round(pe
 Net.on.who = m => { Net.who = {n: +m.n || 0, g: +m.g || 0, open: +m.open || 0, act: +m.act || 0, cap: +m.cap || 0, line: +m.line || 0}; netUI() };
 Object.assign(Net.on, {
   list(m) { if (m.from != 'server') return; LB.list = Array.isArray(m.rooms) ? m.rooms.slice(0, 50) : []; if (!$('play').hidden && pView == 'open') openList(LB.list) },
-  peek(m) { if (m.from != 'server' || m.code != $('codeIn').value || LB.joining) return; LB.peek = {code: m.code, meta: m.meta || {}}; joinMsg('Found it. ' + (TOUCH ? 'Tap' : 'Press') + ' Join.', 'good', m.meta || {}) },
+  peek(m) { if (m.from != 'server' || m.code != $('codeIn').value || LB.joining) return; LB.peek = {code: m.code, meta: m.meta || {}}; joinMsg((m.meta && m.meta.back ? 'This is the night you were in. ' + (TOUCH ? 'Tap' : 'Press') + ' Join to go back.' : 'Found it. ' + (TOUCH ? 'Tap' : 'Press') + ' Join.'), 'good', m.meta || {}) },
   /* the server's answer to 'host': this game's code, for good */
   code(m) { if (m.from != 'server' || !LB.host || LB.solo || LB.code || !/^[A-Z0-9]{4}$/.test(String(m.code))) return; clearTimeout(askCode.t); useCode(m.code) },
   join(m) {
@@ -515,9 +519,15 @@ const nightFull = () => nightTaken() >= nightMax();
    page's own lasting id */
 const pidFrom = m => /^[a-z0-9]{6,40}$/i.test(String(m.acc || '')) ? 'a' + m.acc : String(m.pid || m.from).slice(0, 60);
 /* their person in this night, if they were in it (by account, by the page's id, or by this connection) */
+function backKeys(m) {
+  /* the page's own id counts only when it is a device id, or the account the server stamped: an account id typed into
+     a message by someone else's page is not theirs to claim */
+  const p = String(m.pid || '').slice(0, 60), k = pidFrom(m);
+  return p && p != k && (p[0] == 'd' || p == 'a' + m.acc) ? [k, p] : [k];
+}
 function whoseBack(m) {
   if (!G.pids || !G.ents) return null;
-  for (const k of [pidFrom(m), String(m.pid || '').slice(0, 60)]) { const id = G.pids[k]; if (id != null) { const e = G.ents.find(e => e.id == id); if (e) return e } }
+  for (const k of backKeys(m)) { const id = G.pids[k]; if (id != null) { const e = G.ents.find(e => e.id == id); if (e) return e } }
   return G.ents.find(e => e.own && e.own == m.from) || null;
 }
 function unEnt(id) {
@@ -527,14 +537,27 @@ function unEnt(id) {
 }
 /* host: someone who was in this night is back (by 'back' after a reload, or by the code) */
 function admitBack(from, e, m) {
-  /* the person was someone else's connection a moment ago (the same player on a new connection): that one is let go */
+  /* the person was someone else's connection a moment ago (the same player on another page or device): that page is
+     told, and leaves the night (it would otherwise go on drawing a person nobody controls from there) */
+  const old = e.own, was = e.away || e.left || !!e.ai;
+  if (old && old != from && old != Net.id) Net.send('taken', {to: old});
   e.own = from; e.away = false; e.left = false; e.ai = null;
-  if (m) for (const k of [pidFrom(m), String(m.pid || '').slice(0, 60)]) if (k && G.pids[k] == null) G.pids[k] = e.id;
+  if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) d.own = from;
   if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h'});
-  Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id});
+  Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id, back: 1});
   pushLobby();
+  /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
+  if (was || old != from) { const t = backTxt(e); toast(t); Net.send('bk', {id: e.id}) }
 }
+const backTxt = e => cleanName(e.name) + (alive(e) ? ' is back.' : ' is back, watching.');
+Net.on.bk = m => { if (LB.host || !G.ents) return; const e = G.ents.find(e => e.id == +m.id); if (e && e !== G.me) toast(backTxt(e)) };
+/* this night is being played on another page or device of ours now: this page steps out (the night is kept, so
+   Back on the play screen takes it back here) */
+Net.on.taken = () => {
+  if (LB.host || G.phase == 'menu') return;
+  LB.line = null; toMenu(); toast('You are playing this night on another page now.', 5);
+};
 /* ---------- after a night: everyone stays together ----------
    The host: Play again (the next night at once, same settings, same people) or Change settings (the lobby).
    Everyone else: Back to the lobby. If the host goes to the lobby, everyone on the results follows (see lob). */
@@ -670,7 +693,10 @@ function buildResume(m) {
   m.setup.ents.forEach(d => { if (d.id == m.eid) d.own = Net.id });
   startMatch(m.setup, m.full); unwait();
   if (lateCover.on) lateCover(0);
-  if (m.late) { G.inAt = performance.now(); say('You joined the night. Find the others.', 4) }
+  /* someone coming back hears where they stand; someone new is told to find the others */
+  const me = G.me;
+  if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : 'You died tonight. You are watching the others.', 4) }
+  else if (m.late) { G.inAt = performance.now(); say('You joined the night. Find the others.', 4) }
 }
 function lineLeave(then) { Net.send('unline'); LB.line = null; LB.host = false; LB.joining = null; LB.code = ''; Net.room = null; then ? then() : openPlay() }
 $('lnX').onclick = () => lineLeave();

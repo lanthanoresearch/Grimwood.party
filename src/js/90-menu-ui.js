@@ -1,7 +1,7 @@
 /* --- the match, pausing, how to play, coming back, past nights, boot ---
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
-Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m.from);if(e&&G.rin&&m.I&&typeof m.I=='object'){const I=m.I;for(const k of['mx','mz','yaw','pitch','fw','sd'])I[k]=clamp(+I[k]||0,-7,7);const o=G.rin[e.id]||{};for(const k of EDGE)if(o[k]&&!I[k])I[k]=1;G.rin[e.id]=I;nsInput(e,m)}},
+Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m.from);if(e&&G.rin&&m.I&&typeof m.I=='object'){const I=m.I;for(const k of['mx','mz','yaw','pitch','fw','sd'])I[k]=clamp(+I[k]||0,-7,7);/* taken in at a steady delay (72-netsync) */nsInput(e,m,I)}},
  /* snapshots go through the jitter buffer (72-netsync); items into G.chg too, so that whoever hosts next has every item move */s(m){if(LB.host||G.phase=='menu'||!G.setup)return;if(waiting)unwait();nsRecv(m)},
  /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;/* their own person, alive or dead (94-play-flow whoseBack) */const e=whoseBack(m);if(!e){Net.send('no',{to:m.from,why:'full'});return}admitBack(m.from,e,m)},
  /* in: coming back, or joining a night in progress (late: fade in where the host put us) */
