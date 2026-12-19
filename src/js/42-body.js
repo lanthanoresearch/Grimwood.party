@@ -114,6 +114,8 @@ function landShock(e, v) {
   if (!(v > 0)) return;
   const edge = e.offEdge; e.offEdge = 0;
   if (e.mon) {
+    /* a long drop hurts even the creature (42b-ground) */
+    if (fallHurt(e, v)) return;
     /* heavy and sure-footed, but not immune. Every landing goes into its legs (a dip of the haunches that the
        rig draws from e.land, the knuckles taking the weight); a hard one makes it check its stride */
     if (v > 1.6) e.land = max(e.land || 0, clamp((v - 1.4) / 8));
@@ -131,10 +133,8 @@ function landShock(e, v) {
   /* the knees take it: how deep the dip goes */
   if (v > 1.4) e.land = max(e.land || 0, clamp((v - 1.2) / 6.5));
   const ve = sqrt(max(0, v * v - vj * vj * .92));
-  if (v > 9.5) {
-    fall(e, 'trip'); e.life -= (v - 9.5) * 4; e.hurtT = G.t; e.lastHow = 'fell'; e.dz = max(e.dz, (v - 9.5) * .12);
-    return;
-  }
+  /* a real fall: from about 2.6 m you go down and get hurt, higher breaks bones or kills (42b-ground) */
+  if (fallHurt(e, v)) return;
   /* the legs soak up the speed */
   /* a big drop (a metre and a half and more) all but stops you: the legs fold under it and you come up out of the crouch */
   const hv = hypot(e.vel[0], e.vel[2]), kk = 1 - clamp((v - 2) * .07, 0, .45) - clamp((v - 5) * .18, 0, .35);
@@ -179,7 +179,8 @@ function downSettle(e) {
   treesNear(e.go[0], e.go[1], t => { const d = hypot(t.x - e.go[0], t.z - e.go[1]) - t.r; if (d < bd && t.r > .07) { bd = d; tr = t } });
   e.gtr = tr ? [tr.x, tr.z, tr.r] : 0;
   const inj = injuryOf(e);
-  e.gwait = e.mon ? .2 : .25 + (e.stun || 0) + min(1, e.dz || 0) * 1.4 + inj * 1.1;
+  /* getting your breath back: a moment when nothing is wrong, longer dazed or hurt (the HUD shows it, 86b-ground-hud) */
+  e.gwait = e.gw0 = e.mon ? .2 : .8 + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
 }
 
 /* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
@@ -187,6 +188,8 @@ function downStep(e, I, dt) {
   moveBody(e, 0, 0, 0, 1, dt);
   /* in water the current may have the body, or it comes up swimming (46-water-body) */
   if (waterDown(e, I, dt)) return;
+  /* hard landings on the body, a try to get up too early (42b-ground) */
+  groundStep(e, I, dt);
   const R = e.rig && e.rig.rag;
   if (e.lie == null) {
     /* the body is where the ragdoll put it */
@@ -298,11 +301,15 @@ function monBumble(m, dt, run) {
 }
 
 /* ---------- network: the down / balance / asking / branch state clients need (70-net calls these) ---------- */
-const packDown = e => e.state == 'down' && e.lie != null ? [e.lie, e.gy, ...(e.go ? e.go.map(v => round(v * 100) / 100) : [0, 0]), round((e.gp || 0) * 100) / 100, round((e.gf || 0) * 100) / 100, e.gtr ? e.gtr.map(v => round(v * 100) / 100) : 0] : 0;
+const GTF_K = ['', 'early', 'leg', 'arms'];
+const packDown = e => e.state == 'down' && e.lie != null ? [e.lie, e.gy, ...(e.go ? e.go.map(v => round(v * 100) / 100) : [0, 0]), round((e.gp || 0) * 100) / 100, round((e.gf || 0) * 100) / 100, e.gtr ? e.gtr.map(v => round(v * 100) / 100) : 0, round(max(0, e.gwait || 0) * 10) / 10, round((e.gw0 || 1) * 10) / 10, e.gtf ? GTF_K.indexOf(e.gtf.why) : 0]
+  /* crawling: only whether a try to stand just failed */
+  : e.state == 'crawl' && e.gtf ? ['c', GTF_K.indexOf(e.gtf.why)] : 0;
 function unpackGame(e, o) {
   const d = o.gd;
-  if (d) { e.lie = d[0]; e.gy = d[1]; e.go = [d[2], d[3]]; e.gp = d[4]; e.gf = d[5]; e.gtr = d[6] || 0 }
-  else if (e.state != 'down') { e.lie = null; e.go = null; e.gp = 0; e.gf = 0 }
+  if (d && d[0] == 'c') { e.lie = null; e.gtf = {t: 0, why: GTF_K[d[1]] || 'leg'} }
+  else if (d) { e.lie = d[0]; e.gy = d[1]; e.go = [d[2], d[3]]; e.gp = d[4]; e.gf = d[5]; e.gtr = d[6] || 0; e.gwait = d[7] || 0; e.gw0 = d[8] || 1; e.gtf = d[9] ? {t: 0, why: GTF_K[d[9]]} : null }
+  else if (e.state != 'down') { e.lie = null; e.go = null; e.gp = 0; e.gf = 0; e.gtf = null }
   else e.lie = null;
   e.bal = o.ba ? o.ba[0] : 0; if (o.ba) e.balA = o.ba[1];
   e.daze = min(1, o.dz || 0);

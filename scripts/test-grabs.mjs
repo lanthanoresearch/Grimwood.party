@@ -5,7 +5,10 @@
 // while the pelvis does not rise (the knee tenting up on a corpse).
 // Usage: node scripts/test-grabs.mjs [only=grab0,grab1,grab2,claw,shot,bled] [seeds=1-6] [secs=6] [rec=1] [out=.shots-gp/grabs]
 // rec=1 writes OUT/<case>-<seed>.json for scripts/grab-strip.py (side-view stick strips).
-import {boot} from './lib-gp.mjs';
+import {boot as bootB} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
+/* node=1: run the logic in Node without a browser (lib-node-game), much lighter; pictures need the browser */
+const boot = process.argv.includes('node=1') ? bootNode : bootB;
 import {writeFileSync, mkdirSync} from 'node:fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const ONLY = arg('only', 'grab0,grab1,grab2,claw,shot,bled').split(','), OUT = arg('out', '.shots-gp/grabs'), SECS = +arg('secs', 6), REC = !!arg('rec', '');

@@ -233,7 +233,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (live && !GT) {
     /* falling: hands go out to meet the ground. Down: curl up, protect the head; more dazed, more slack */
     const air = r.hit < .25 && r.t < 1.2;
-    REL = air ? PS.braceRel : PS.curlRel;
+    /* held up off the ground the body is not curling up on the floor: it hangs, legs down, and kicks */
+    REL = grab && e.state == 'held' ? PS.restRel : air ? PS.braceRel : PS.curlRel;
     tone = air ? .05 : (r.t < 1.2 ? .045 : .028) * (1 - .55 * dz) * (1 - .3 * hurt);
     if (grab) tone *= .35;
     r.tl = tone;
@@ -262,7 +263,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       /* the legs are moved, not flung: the kick is mostly a change of place (the old position goes along
          with it), so it never piles up into speed that makes the feet buzz */
       const a = sin(clk * (9 + 3 * th) + q * 1.7), b = cos(clk * (7.5 + 3 * th) + q), f = .010 * th * min(2, dt * 60) * smooth(0, .5, r.t);
-      for (let i = 0; i < 3; i++) { const da = f * (C.z[i] * a * .9 + C.x[i] * q * b * .3), dk = f * (C.z[i] * (.5 + .6 * a)); p['an' + S][i] += da; o['an' + S][i] += da * .8; p['kn' + S][i] += dk; o['kn' + S][i] += dk * .8 }
+      for (let i = 0; i < 3; i++) { const da = f * (C.z[i] * a * .9 + C.x[i] * q * b * .3), dk = f * (C.z[i] * (.15 + .6 * a));/* kicks go both ways: a held person kicks at the air, they do not fold up into a ball */ p['an' + S][i] += da; o['an' + S][i] += da * .8; p['kn' + S][i] += dk; o['kn' + S][i] += dk * .8 }
       if (okL(e, q > 0 ? 0 : 1)) { const g = e.sk > .3 && e.hd2 ? mul(e.hd2, 1 / k) : mul(AN.che, 1 / k); for (let i = 0; i < 3; i++) p['wr' + S][i] += clamp(g[i] + (i == 1 ? .12 * b : C.x[i] * q * .16) - p['wr' + S][i], -.3, .3) * (e.sk > .3 ? .14 : .035) }
     }
   }
@@ -285,11 +286,16 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const d = mul(o0, 1 - exp(-6 * dt)), l = len(d);
       S0[q] = l > vmax ? madd(o0, d, -vmax / l) : sub(o0, d);
       ANS[q] = add(t, S0[q]);
+      /* and however fast the hands move (a snatch, a shake), the body they hold is carried at no more than a
+         body can be swung: the rest goes into the gap, which closes over the next frames */
+      const AP = r.anP || (r.anP = {});
+      if (AP[q]) { const dv = sub(ANS[q], AP[q]), dl = len(dv), cap = 2.4 / k * dt; if (dl > cap) { const c = mul(dv, 1 - cap / dl); ANS[q] = sub(ANS[q], c); S0[q] = sub(S0[q], c) } }
       /* and a hold never leads the part it holds by more than a hand's breadth: when the body cannot follow
          (the bones resist, it is torn loose) the hold waits for it rather than snatching it across in a frame */
       const gp = sub(ANS[q], p[q]), gl = len(gp), mx = .25 / k;
       if (gl > mx) { const c = mul(gp, (gl - mx) / gl); S0[q] = sub(S0[q], c); ANS[q] = sub(ANS[q], c) }
     }
+    for (const q in ANS) r.anP[q] = ANS[q];
     /* two hands on one body (the chest and the hips) never pull it out longer than it is: the body strains a
        little, it is not stretched like rubber (which then snapped back half a metre when it tore). Once it is torn
        the halves part as the holds close their gaps over time */
@@ -300,7 +306,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   } else if (r.anS) {
     /* let go: the body keeps only some of the speed the hands gave it (a shaken victim is dropped, not thrown) */
     for (const q of RAGK) for (let i = 0; i < 3; i++) o[q][i] = p[q][i] - (p[q][i] - o[q][i]) * .35;
-    r.anS = r.anT = null;
+    r.anS = r.anT = r.anP = null;
   }
   /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
   const gnd = {};
@@ -324,6 +330,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
     for (const q of RAGK) r.pp[q] = [...p[q]];
     for (const q of RAGK) { const a = p[q], b = o[q]; for (let i = 0; i < 3; i++) { const v = (a[i] - b[i]) * damp_; b[i] = a[i]; a[i] += v } a[1] -= 9.8 / k * h * h }
     if (WT) this.ragWaterSub(WT, h);
+    /* held off the ground, the legs swing from the hips and the swing dies away: they hang, they do not whip
+       round over the head when the body is lifted or stopped */
+    if (AN) { const vp = sub(p.pel, o.pel); for (const q of ['hiL', 'hiR', 'knL', 'knR', 'anL', 'anR', 'baL', 'baR']) { const a = p[q], b = o[q]; for (let i = 0; i < 3; i++) { const rv = (a[i] - b[i]) - vp[i]; b[i] += rv * .06 } } }
     /* muscles: each joint toward where the pose holds it in its parent's frame, the parent pushed back */
     if (REL && tone > 0) {
       const F = ragFrames(p);
@@ -395,6 +404,9 @@ Rig.prototype.ragLimits = function (p, torn) {
     /* the thigh does not go far behind the hips */
     const th = sub(K, H), back = dot(th, F.z), tl = len(th) || 1e-4;
     if (!torn && back < -.42 * tl) { const m = -.42 * tl - back; for (let i = 0; i < 3; i++) K[i] += F.z[i] * m * .6 }
+    /* nor up past the chest (a leg never swings up over the head) */
+    const upk = dot(th, F.y);
+    if (!torn && upk > .5 * tl) { const m = upk - .5 * tl; for (let i = 0; i < 3; i++) { K[i] -= F.y[i] * m * .6; A[i] -= F.y[i] * m * .3 } }
   }
 };
 

@@ -5,7 +5,10 @@
 // of every tracked bone (second difference of position, so steady motion does not count, only snaps), and
 // how far planted feet slid while they were planted.
 // Usage: node scripts/test-feel.mjs [role=m for the creature] [only=a,b] [shots=1] [rec=1] [dump=a,b] [out=.shots-gp/feel]
-import {boot} from './lib-gp.mjs';
+import {boot as bootB} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
+/* node=1: run the logic in Node without a browser (lib-node-game), much lighter; pictures need the browser */
+const boot = process.argv.includes('node=1') ? bootNode : bootB;
 import {mkdirSync, writeFileSync} from 'node:fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const ROLE = arg('role', 'h'), DUMP = arg('dump', ''), REC = !!arg('rec', ''), ONLY = arg('only', DUMP), SHOTS = !!arg('shots', ''), OUT = arg('out', '.shots-gp/feel');
