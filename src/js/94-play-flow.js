@@ -798,12 +798,13 @@ function partyHostBack(r) {
   toast('Back in your game');
 }
 if (PARTY0 && !JOIN_LINK) {
-  /* the minute for the game server counts from the end of loading (a slow phone can take longer than that to load) */
+  /* the time for the game server counts from the end of loading (a slow phone can take longer than that to load), and
+     is three minutes: a phone on a weak signal can take a while to connect, and its night is still there */
   let t0 = Date.now(); const iv = setInterval(() => {
     if (!$('load').hidden) t0 = Date.now();
-    if (Date.now() - t0 > 60e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
+    if (Date.now() - t0 > 180e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
     if (!$('load').hidden || $('menu').hidden || DLG.on) return;
-    if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after a minute)
+    if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after three minutes)
     clearInterval(iv);
     const r = PARTY0, m = resumable();
     if (m && (m.host ? m.setup && m.setup.code == r.code : m.code == r.code)) { $('bBack2').onclick(); return }
