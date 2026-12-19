@@ -279,7 +279,7 @@ function profDraw() {
   if (!mine && p.stub && PROF.busy) info.append(el('p', 'frempty', 'Loading their profile...'));
   if (mine && !frOnline()) info.append(el('p', 'frempty', Net.kind == 'tabs' ? 'There is no game server here. Your profile, friends and code live on the game server.' : 'You are offline. Your profile comes up to date when the game reaches its server.'));
   /* totals from play */
-  const st = mine && !p.st ? ME.st || {} : p.st;
+  const st = mine ? statWithQueue(p.st || ME.st || {}) : p.st;
   if (st) info.append(sec('Nights in the woods'), statTiles(st));
   /* achievements */
   if (p.ach) info.append(...achBlock(p.ach, mine));
@@ -336,6 +336,17 @@ function blkAsk(p) {
   const nm = cleanName(p.name) || 'this player';
   dlgOpen({title: 'Block ' + nm + '?', text: 'They can no longer send you friend requests or find you in the player list.' + (relNow(p) == 'fr' ? ' You stop being friends.' : '') + ' They are not told. You can unblock them on their profile.',
     buttons: [['Cancel', 'txt'], ['Block', 'big', () => { Net.send('fr', {op: 'blk', id: p.id, v: 1}); FR.fr = FR.fr.filter(x => x.id != p.id); FR.rin = FR.rin.filter(x => x.id != p.id); FR.rout = FR.rout.filter(x => x.id != p.id); FR.blk = [...(FR.blk || []).filter(x => x.id != p.id), {id: p.id, fc: p.fc, name: p.name, at: Date.now()}]; frChanged() }]], cls: 'ask', focus: 0});
+}
+/* your totals with the nights still waiting on this device to reach the server (played offline, or just now) */
+function statWithQueue(st) {
+  const Q = store.get('statq', []).filter(x => x && x.d && (!x.id || x.id == ME.id));
+  if (!Q.length) return st;
+  const o = {...st, mp: {...(st.mp || {})}};
+  for (const {d} of Q) {
+    for (const k of ['n', 's', 'k', 'm', 't', 'w', 'x']) o[k] = (+o[k] || 0) + (+d[k] || 0);
+    if (d.mp != null) o.mp[d.mp] = (o.mp[d.mp] || 0) + 1;
+  }
+  return o;
 }
 /* the totals, as tiles: the big number and what it counts */
 function statTiles(st) {

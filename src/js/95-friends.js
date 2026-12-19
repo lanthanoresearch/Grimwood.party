@@ -76,7 +76,11 @@ Net.on.acct = m => {
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
   else if (op == 'others') { ACCT.msg = m.n ? (m.n == 1 ? 'One other device was' : m.n + ' other devices were') + ' signed out.' : 'No other device was signed in.'; meFrom(m.me) }
-  else if (op == 'stat') meFrom(m.me);
+  else if (op == 'stat') {
+    /* not counted (another device of this account sent a night just before): it goes back in the queue for later */
+    if (m.took === 0 && statFlush.sent) { const Q = store.get('statq', []); Q.unshift(statFlush.sent); store.set('statq', Q.slice(-30)) }
+    statFlush.sent = null; meFrom(m.me);
+  }
   else if (op == 'look') frLinkLook(m);
   accRedraw();
 };
@@ -462,7 +466,10 @@ function frDraw() {
   L.textContent = '';
   /* the AI people of this game (95c): their profiles last only for the game, and work offline too */
   const AI = typeof aiPeople == 'function' ? aiPeople() : [];
-  const aiRows = () => { for (const a of AI) L.append(frRow(a.name, a.mon ? 'AI monster · this game only' : 'AI player · this game only', 'ai', [el('span', 'frtag ai', 'AI')], 'ai', a)) };
+  /* while you watch the others (dead), the one you are watching comes first and says so */
+  const watching = G.me && !alive(G.me) && G.phase == 'play' ? CAMV.who : null;
+  if (watching != null) AI.sort((x, y) => (y.ai == watching) - (x.ai == watching));
+  const aiRows = () => { for (const a of AI) L.append(frRow(a.name, (a.ai == watching ? 'Watching · ' : '') + (a.mon ? 'AI monster · this game only' : 'AI player · this game only'), 'ai', [el('span', 'frtag ai', 'AI')], 'ai', a)) };
   if (!on) {
     if (AI.length) { L.append(sec('In this game', AI.length)); aiRows() }
     L.append(el('div', 'frempty', Net.kind == 'online' ? 'Signing in...' : Net.kind == 'tabs' ? 'Friends need the game server, and there is none here.' : 'You are offline. Friends come back when the game reaches its server.'));
@@ -750,7 +757,7 @@ function statFlush() {
   const Q = store.get('statq', []).filter(x => x && x.d), i = Q.findIndex(x => !x.id || x.id == ME.id);   // another account's nights wait for it
   if (i < 0) return;
   const x = Q.splice(i, 1)[0]; store.set('statq', Q);
-  statFlush.last = Date.now();
+  statFlush.last = Date.now(); statFlush.sent = x;
   acct('stat', {d: x.d, ach: typeof achMine == 'function' ? achMine() : undefined});   // achievements, when the game has them (typeof guard)
 }
 setInterval(statFlush, 15e3);

@@ -152,7 +152,8 @@ function askHud() {
   }
   const el = ASKUI.el, me = G.me;
   let who = null, s = '';
-  if (G.phase == 'play' && me && alive(me) && !me.mon) {
+  /* never over the pause screen or a panel (the label would float on top of them) */
+  if (G.phase == 'play' && !paused && $('hud') && !$('hud').hidden && me && alive(me) && !me.mon) {
     if (me.ask) {
       const r = entById(me.ask.by), left = max(0, ceil(ASK_WAIT - me.ask.t));
       if (r) { who = r; s = `${nameOf(r)} asks for your ${NAMES[me.ask.k]} · <b>${keyLbl('act')}</b> give · <b>${keyLbl('drop')}</b> no (${left})` }

@@ -57,6 +57,15 @@ server keeps your game running. If you leave it, you can rejoin it. Just like ma
 - AI people (bots and AI monsters) have a temporary profile you can open from the lobby, the night, spectating and the results:
   it is clearly marked AI (badge and wording), shows how they looked and their stats for this game, has no friend button, and
   disappears when the game ends.
+- Status (stream/profiles, fix round 1): built in `src/js/95c-ai-profiles.js` (made on the page from the game itself,
+  nothing on the server). Opened from Pause > Friends "In this game" during a night (each AI row marked AI; while you
+  watch the others after dying, the one you watch comes first, "Watching"), and from every AI row of the results
+  ("AI Profile"). The page: an "AI player" / "AI monster" eyebrow, a blue AI badge by the name, a plain note that the
+  computer plays them and the profile goes with the game, their look in 3D (a monster's whole body framed and lit to
+  its size), how their night is going (or went) with its numbers, and a hunter's build. No friend code, no Add
+  friend, no Block. After the game (main menu, or a past night from the list) nothing can be opened, and a profile
+  left open says the game is over. The lobby has no AI people to open: bots are made when the night starts.
+  Test: `scripts/shots-ai-profiles.mjs` (offline, desk / phone sideways / upright).
 - (Moved to docs/work/net.md, the net stream, together with message 75's rejoin rules; do not build it here.) A real player who leaves a running game (on purpose or not) can rejoin it while it lives: from the open games list, their
   game code or link, a "Rejoin your game" entry on the main menu for a while after leaving, or an invite. They come back as
   themselves if their character is alive (taking back the place the AI held for them), or as a fresh hunter / spectator by the

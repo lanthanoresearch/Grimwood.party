@@ -321,15 +321,15 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       return;
     }
     if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
-      const d = obj(m.d), st = a.st;
-      if (d.n && allow('stat:' + a.id, 1, 50e3)) {
+      const d = obj(m.d), st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+      if (took) {
         st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
         st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
         const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
         if (!st.f) st.f = Date.now();
       }
       achAdd(a, m.ach); save();
-      return reply({ok: 1, me: meOf(a)});
+      return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
     if (op == 'link') {   // "Use this account on another device": a code (and link) that works once, for ten minutes
       for (const [c, s] of signins) if (s.id == a.id || s.exp < Date.now()) signins.delete(c);

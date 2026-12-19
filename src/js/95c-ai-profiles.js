@@ -47,7 +47,7 @@ function aiProf(id, g) {
   if (p.done) {
     /* the results: the night's record */
     const R = RS.R, r = (who.mon ? R.M : R.P).find(x => x.id == id); if (!r) return null;
-    if (who.mon) { p.fate = r.ok ? r.lf > r.ml * .8 ? 'Barely hurt' : r.lf > r.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed'; p.ok = !!r.ok; p.tiles = monStats(r) }
+    if (who.mon) { p.fate = r.ok ? r.lf > r.ml * .8 ? 'Barely hurt' : r.lf > r.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed'; p.ok = !!r.ok; p.tiles = monStats(r).map(t => t[1] == 'life left' ? [round(100 * r.lf / max(1, r.ml)) + '%', 'life left'] : t) }
     else { p.fate = fate(r); p.ok = !!r.ok; p.tiles = resStats(r) }
     p.t = R.t;
     return p;
@@ -59,7 +59,7 @@ function aiProf(id, g) {
   if (e.mon) {
     const k = G.ents.filter(h => !h.mon && (!alive(h) || h.kst) && (h.kst ? h.by == e.id : h.lastMon == e.id)).length, ml = maxLife(e), lf = max(0, ceil(e.life));
     p.fate = !p.ok ? 'Killed' : lf > ml * .8 ? 'Hunting, barely hurt' : lf > ml * .4 ? 'Hunting, wounded' : 'Hunting, nearly dead';
-    p.tiles = [[k, k == 1 ? 'kill' : 'kills'], [e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered'], p.ok ? [lf + ' / ' + ml, 'life left'] : ['Dead', '']];
+    p.tiles = [[k, k == 1 ? 'kill' : 'kills'], [e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered'], p.ok ? [round(100 * lf / max(1, ml)) + '%', 'life left'] : ['Dead', '']];
   } else {
     const lf = round(max(0, e.life)), ml = round(maxLife(e)) || 100;
     p.fate = !p.ok ? dieTxt(e) : e.kst || e.state == 'held' ? 'In the monster\'s grip' : legs(e) < 2 ? 'Crawling, a leg gone' : lf > ml * .85 ? 'Alive, unhurt' : lf > ml * .4 ? 'Alive, hurt' : 'Alive, badly hurt';
@@ -85,7 +85,9 @@ function aiProfBody(info, p) {
   info.append(head);
   /* the plain words: what this is, and that it will not stay */
   const n = el('div', 'pfainote');
-  n.append(el('i', 'aibadge big', 'AI'), el('p', null, p.name + (p.mon ? ' is a monster' : ' is a hunter') + ' played by the computer, not a person. AI players have no account, friend code or friends, and this profile is gone when the game ends.'));
+  /* "The monster" reads badly as a subject ("The monster is a monster..."): say "This monster" then */
+  const who = p.mon && /^the monster$/i.test(p.name) ? 'This monster' : p.name + (p.mon ? ', a monster,' : ', a hunter,');
+  n.append(el('i', 'aibadge big', 'AI'), el('p', null, who + ' is played by the computer, not a person. AI players have no account, friend code or friends, and this profile is gone when the game ends.'));
   info.append(n);
   /* their night */
   info.append(sec(p.done ? 'This night' : 'Tonight so far'));

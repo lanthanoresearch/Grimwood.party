@@ -5,7 +5,7 @@
    canvas the page can show anywhere (the player directory, profiles, the Friends panel).
    Portraits are cached by look and framing, made one at a time between frames (a list of 24 never stalls the
    menu), and the profile's large one can be turned by dragging (drawn again as it turns). */
-const PORT = {fb: null, w: 0, h: 0, ms: 0, cache: new Map(), queue: [], busy: false, ent: null, key: ''};
+const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, ent: null, key: ''};
 /* framings: where the camera looks (in person heights) and how wide */
 const PORT_FRAME = {
   bust: {y: .86, h: .25, d: 2.1, tilt: .02},   // head and shoulders, a touch from above
@@ -19,8 +19,13 @@ o=vec4(pow(aces(c.rgb/a),vec3(1./2.2)),a);}`;
 const portReady = () => typeof HUM != 'undefined' && HUM && PR && PR.ch && gl && !gl.isContextLost();
 /* the off-screen target: multisampled when the GPU allows it, resolved into a plain one to read */
 function portTarget(w, h) {
-  if (PORT.fb && PORT.w == w && PORT.h == h) return PORT.fb;
-  if (PORT.fb) { for (const t of PORT.fb.tx) gl.deleteTexture(t); for (const f of PORT.fb.f) gl.deleteFramebuffer(f); for (const r of PORT.fb.rb) gl.deleteRenderbuffer(r) }
+  /* a few sizes are kept (the list's small ones, the profile's large one and its lighter one while it turns) */
+  const id = w + 'x' + h, had = PORT.fbs.get(id);
+  if (had) { PORT.fbs.delete(id); PORT.fbs.set(id, had); return had }
+  while (PORT.fbs.size >= 3) {
+    const [k, o] = PORT.fbs.entries().next().value; PORT.fbs.delete(k);
+    for (const t of o.tx) gl.deleteTexture(t); for (const f of o.f) gl.deleteFramebuffer(f); for (const r of o.rb) gl.deleteRenderbuffer(r);
+  }
   const F = {tx: [], f: [], rb: []};
   const c = tex2(w, h, gl.RGBA16F), d = tex2(w, h, gl.DEPTH_COMPONENT24, {near: 1});
   F.tx.push(c, d); F.read = fbo([c], d); F.f.push(F.read); F.col = c;
@@ -37,7 +42,7 @@ function portTarget(w, h) {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) != gl.FRAMEBUFFER_COMPLETE) F.ms = null;
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  PORT.fb = F; PORT.w = w; PORT.h = h;
+  PORT.fbs.set(id, F);
   return F;
 }
 /* a person with this look, standing at rest, turned by yaw (0 faces the camera) */
@@ -58,26 +63,36 @@ function portPerson(ap, yaw) {
   e.settled = 1;
   return e;
 }
-/* how tall a monster stands (its highest joint, a little over for the head), measured once it has settled */
-function portMonH(e) {
-  if (e.hgt) return e.hgt;
-  let y = 0; for (const v of Object.values(e.rig.w || {})) if (Array.isArray(v) || v instanceof Float32Array) if (v.length >= 3 && isFinite(v[1])) y = max(y, v[1]);
-  return e.hgt = clamp(y + .25, 1.6, 4.5);
+/* how big a monster is, measured once it has settled from its joints (fur and claws a little past them): its height,
+   and how far it reaches out to the side or forward (a monster is broad, and leans its head out in front) */
+function portMonSize(e) {
+  if (e.msz) return e.msz;
+  let y = 0, r = 0;
+  for (const v of Object.values(e.rig.w || {})) if (v && typeof v == 'object' && v.length >= 3 && isFinite(v[0]) && isFinite(v[1]) && isFinite(v[2]) && v[1] > .02) { y = max(y, v[1]); r = max(r, hypot(v[0], v[2])) }
+  return e.msz = {h: clamp(y + .3, 1.6, 4.5), r: clamp(r + .3, .6, 2.5)};
 }
 /* draws the look into a canvas (w x h CSS pixels at the device's pixel ratio, up to 2) */
 function portDraw(ap, o = {}) {
   if (!portReady()) return null;
   const fr = PORT_FRAME[o.frame] || PORT_FRAME.bust, dpr = min(2, o.dpr || devicePixelRatio || 1);
   const W = max(16, round(o.w * dpr)), Hh = max(16, round(o.h * dpr));
-  const e = portPerson(ap, o.yaw || 0), k = e.mon ? portMonH(e) : (e.ap && e.ap.h || 1) * HUMAN_H;
+  const e = portPerson(ap, o.yaw || 0), asp = W / Hh;
+  let k = (e.ap && e.ap.h || 1) * HUMAN_H, ty = fr.y * k;
+  if (e.mon) {
+    /* a monster: the whole of it in the frame, as wide as it is (a tall narrow box backs the camera off) */
+    const m = portMonSize(e), full = fr == PORT_FRAME.full, fit = full ? 1.02 * m.r / (fr.h * 1.2 * asp) : 0;
+    k = max(m.h * (full ? 1.1 : 1), fit); ty = full ? .49 * m.h : fr.y * m.h;
+  }
   /* the camera, in front of the person (who faces +z at yaw 0), looking a little down */
-  const asp = W / Hh, hy = fr.h * 1.2, hx = hy * asp, ty = fr.y * k;
+  const hy = fr.h * 1.2, hx = hy * asp;
   const cam = [0, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1];
   const view = M4.look(cam, [0, ty, 0], [0, 1, 0]), proj = M4.persp(hx * .42, hy * .42, .1, 30), VP = M4.mul(proj, view);
   /* the studio: a warm lamp front left, a cool rim behind right, a dim warm fill front right, a low bounce */
   const LP = new Float32Array(32), LC = new Float32Array(24), LD = new Float32Array(32).fill(-2);
   const L = [[[-1.5, 2.2 * k / 1.76 + .3, 2.3], 9, [15, 8.2, 3.6]], [[1.6, 2.0, -1.6], 8, [3.2, 4.4, 7.5]], [[1.9, 1.0, 1.8], 8, [1.7, 1.25, .9]], [[0, -.4, 1.2], 4, [.5, .32, .2]]];
-  L.forEach(([p, r, c], i) => { LP.set([...p, r], i * 4); LC.set(c, i * 3); LD.set([0, 0, 0, -2], i * 4) });
+  /* a monster is bigger and the camera further back: the studio grows with it (same light on it as on a person) */
+  const ls = e.mon ? max(1, k / HUMAN_H) : 1;
+  L.forEach(([p, r, c], i) => { LP.set([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls, r * ls], i * 4); LC.set(c.map(v => v * (e.mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
   const LU = {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.05, .055, .07], uAmD: [.03, .024, .02], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
     uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
   const F = portTarget(W, Hh);
@@ -141,17 +156,31 @@ function portEl(ap, o, cls) {
 /* the large, turnable portrait of a profile: drag (or a stick, or arrow keys while it has focus) to turn the person */
 function portStage(box, ap, o) {
   box.textContent = ''; box.classList.remove('in', 'none');
-  const cv = document.createElement('canvas'); box.append(cv);
+  /* two canvases: the sharp one at rest, and a lighter one (fewer pixels to draw and read back) shown while the
+     person turns, so dragging stays smooth on a phone; the sharp one comes back once they stop */
+  const cv = document.createElement('canvas'), lo = document.createElement('canvas'); lo.className = 'lo'; lo.hidden = true; box.append(cv, lo);
   const S = {yaw: .32, want: .32, raf: 0, drag: null, ap};
-  const draw = () => {
+  const draw = fast => {
     const r = box.getBoundingClientRect(); if (!r.width || !r.height) return false;
-    try { return !!portDraw(S.ap, {...o, w: r.width, h: r.height, yaw: S.yaw, into: cv}) } catch (e) { console.warn('portrait:', e && e.message); return false }
+    const dpr = min(2, devicePixelRatio || 1);
+    fast = fast && dpr > 1;   // at one pixel per point the sharp one is already light
+    try {
+      const ok = !!portDraw(S.ap, {...o, w: r.width, h: r.height, yaw: S.yaw, into: fast ? lo : cv, dpr: fast ? 1 : dpr});
+      if (ok) { lo.hidden = !fast; cv.style.visibility = fast ? 'hidden' : '' }
+      return ok;
+    } catch (e) { console.warn('portrait:', e && e.message); return false }
   };
-  const spin = () => { S.raf = 0; S.yaw = lerp(S.yaw, S.want, .35); if (abs(S.yaw - S.want) < .002) S.yaw = S.want; draw(); if (S.yaw != S.want) S.raf = requestAnimationFrame(spin) };
+  const spin = () => {
+    S.raf = 0; S.yaw = lerp(S.yaw, S.want, .35); if (abs(S.yaw - S.want) < .002) S.yaw = S.want;
+    const moving = S.yaw != S.want || S.drag != null;
+    draw(moving);
+    if (S.yaw != S.want) S.raf = requestAnimationFrame(spin);
+    else if (moving) { clearTimeout(S.rest); S.rest = setTimeout(() => { if (!S.raf && S.drag == null && box.isConnected) draw(false) }, 120) }
+  };
   S.turn = d => { S.want += d; if (!S.raf) S.raf = requestAnimationFrame(spin) };
   box.onpointerdown = e => { S.drag = e.clientX; box.setPointerCapture(e.pointerId); box.classList.add('drag') };
   box.onpointermove = e => { if (S.drag == null) return; S.turn((e.clientX - S.drag) * .012); S.drag = e.clientX };
-  box.onpointerup = box.onpointercancel = () => { S.drag = null; box.classList.remove('drag') };
+  box.onpointerup = box.onpointercancel = () => { S.drag = null; box.classList.remove('drag'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
   /* keys and the controller: left and right turn the person; up and down move on to the other controls */
   box._arrow = x => { S.turn(x * .4); return true };
   box.onkeydown = e => {
@@ -163,6 +192,6 @@ function portStage(box, ap, o) {
   let tries = 0;
   const first = () => { if (!box.isConnected) return; if (draw()) { requestAnimationFrame(() => box.classList.add('in')); return } if (++tries < 40) setTimeout(first, 50); else box.classList.add('none') };
   requestAnimationFrame(first);
-  S.redraw = draw;
+  S.redraw = () => draw(false);
   return S;
 }
