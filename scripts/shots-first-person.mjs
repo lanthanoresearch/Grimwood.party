@@ -1,8 +1,9 @@
 // First person, every body state, to look at: is the view where a head can look, and is it never blocked by your own
 // body, arms, held thing, hair, hood (or the creature's own snout and arms)? Looking down shows the torso and legs.
 // Prints the view direction against the head's facing for the "try to look behind" shots (must stay within the limit).
-// Usage: node scripts/shots-first-person.mjs [role=h|m] [out=dir] [only=name,name] [w=640] [h=400]
+// Usage: node scripts/shots-first-person.mjs [role=h|m] [out=dir] [only=name,name] [w=640] [h=400] [resume=1]
 import {boot} from './lib-gp.mjs';
+import {existsSync} from 'node:fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const R = arg('role', 'h'), ONLY = arg('only', '').split(',').filter(Boolean);
 const g = await boot({out: arg('out', '.shots-gp/first-person-' + R), role: R, w: +arg('w', 640), h: +arg('h', 400), day: true});
@@ -14,7 +15,9 @@ const reset = (k = null, sl = 'tool') => g.E(`(()=>{const m=G.me;setState(m,'ok'
  ${R == 'h' ? `m.lt=null;m.tool=null;${k ? (sl == 'lt' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : `m.tool={id:G.nid++,k:'${k}'${k == 'shotgun' ? ',ammo:2' : ''}}`) : ''};refreshHold(m);` : ''}m.rig.first=1;CAMV.y=null;CAMV.bp=null;return 0})()`);
 /* how far the view is turned from where the head faces (deg) */
 const off = () => g.E(`(()=>{const P=G.me.rig.w,f=norm(m3v(P.Rh,[0,0,1])),D=CAMV.D;return [acos(clamp(dot(f,D),-1,1))*57.3, IN.yaw*57.3, G.me.yaw*57.3]})()`);
-const want = n => !ONLY.length || ONLY.includes(n);
+/* resume=1: skip the shots already taken (a run cut short by the machine running out of memory picks up from there) */
+const RES = arg('resume', '') == '1';
+const want = n => (!ONLY.length || ONLY.includes(n)) && !(RES && existsSync(`${g.out}/${n}.png`));
 const S = async (name, setup, frames = 10, after = '') => {
   if (!want(name)) return;
   await g.E(`(()=>{${setup};return 0})()`); await g.tick(frames);

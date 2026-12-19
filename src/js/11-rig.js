@@ -126,21 +126,28 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(dw>0){const by=e.deadDir??1,g=[sh[0]+fw[0]*by*.45+lf[0]*sg*.5,0,sh[2]+fw[2]*by*.45+lf[2]*sg*.5];g[1]=gy(g[0],g[2])+.06+.05*max(0,sin(c*4+i*2))*(e.state=='dead'?0:1);t=mix3(t,g,dw)}
    }else{const H=(e.hold||[])[i],role=H&&H.r,k=H&&H.k,fpv=e.fpv?1:0;const atk=a.n=='stab',sl_=a.sl||1,at2=at/sl_;const lk=yaw+clamp(wrapA((e.look??yaw)-yaw),-1.2,1.2),pt_=e.pitch||0,D=norm([sin(lk)*cos(pt_),sin(pt_)+.04,cos(lk)*cos(pt_)]);
     if(role=='light'){const fl=k=='flash';t=fpv?CR([sg*(.36+.012*sin(c*1.3)),(fl?.1:-.02)+.008*sin(c*2.1),.5+sw*.035]):CR([sg*(.27+.03*(e.fat||0)+.02*sin(c*1.3)),fl?-.14:.04+.06*run+.012*sin(c*2.1),fl?.36:.4+sw*.05]);t[1]+=bob*.6;pole=m3v(Rc,[sg*.8,-.75,-.35]);grip=fl?D:norm(add([0,1,0],add(mul(fw,.28-run*.5),mul(lf,sg*.12))));
-     if(atk&&a.w==i){const q=smooth(0,.16,at2)*smooth(.5,.28,at2);t=mix3(t,CR([sg*.05,.06,.62]),q);grip=norm(add(grip,mul(fw,q*1.6)))}}
+     /* a torch is swung like a club, a flashlight jabbed: along the aim, up and down too (88-weapons swingKeys) */
+     const SKl=atk&&a.w==i&&swingKeys(k,sg,P.che,lk,pt_);if(SKl){const q0=smooth(0,SKl.w0,at2)*(1-smooth(SKl.w0+.02,SKl.s0+.1,at2)),q=smooth(SKl.s0,SKl.s1,at2)*(1-smooth(SKl.s1+.1,.82,at2));t=mix3(mix3(t,SKl.wt,q0),SKl.st,q);grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(SKl.wg,q0),mul(SKl.sg,q))))}}
     else if(role=='tool'){const big=k=='fork'||k=='axe'||k=='shotgun',gun=(k=='revolver'||k=='shotgun')&&e.aim;
      if(gun){t=k=='shotgun'?add(P.che,add(mul(D,.16),add(mul(lf,-.13),[0,.1,0]))):add(P.che,add(mul(D,.56),add(mul(lf,sg*.06),[0,.17,0])));const rc=a.n=='shot'&&!a.dry?smooth(.25,0,at):0;t=add(t,mul(D,-.09*rc));grip=norm(add(D,[0,rc*.5,0]));pole=m3v(Rc,[sg*.8,-.7,-.3])}
      else{t=fpv?CR(big?[sg*.24,.0,.34+sw*.04]:[sg*.3,-.02,.42+sw*.05]):big?CR([sg*(.23+.04*(e.fat||0)),-.3+.02*run,.2+sw*.06]):k=='rock'?CR([sg*.3,-.18,.22+sw*.1]):CR([sg*.28,-.34,.16+sw*.14]);t[1]+=bob*.5;pole=m3v(Rc,[sg*.6,-.5,-.8]);grip=big?norm(add(mul(fw,1),add([0,k=='shotgun'?-.25:.42+.12*sin(w2*2)*run,0],mul(lf,-sg*.1)))):norm(add(mul(fw,.8),[0,.5,0]))}
      /* the blow goes where you aim, up and down too (88-weapons swingKeys): wind up, strike along the aim, follow through */
      const SK=swingKeys(k,sg,P.che,lk,pt_);if(SK)P['eg'+s]=SK.edge(grip);
      if(atk&&a.w==i&&SK){const q0=smooth(0,SK.w0,at2)*(1-smooth(SK.w0+.02,SK.s0+.1,at2)),q=smooth(SK.s0,SK.s1,at2)*(1-smooth(SK.s1+.1,.82,at2));t=mix3(mix3(t,SK.wt,q0),SK.st,q);grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(SK.wg,q0),mul(SK.sg,q))));P['eg'+s]=SK.edge(grip)}}
-    else t=CR([sg*.2,-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]),grip=m3v(Rc,[0,-.2,1]),pole=m3v(Rc,[sg*.6,-.5,-.8]),t[1]+=bob*.5;
+    else{t=CR([sg*.2,-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]),grip=m3v(Rc,[0,-.2,1]),pole=m3v(Rc,[sg*.6,-.5,-.8]),t[1]+=bob*.5;
+     /* bare hands: a punch, the fist driven out along the aim (88-weapons swingKeys) */
+     const SKp=atk&&a.w==i&&swingKeys('none',sg,P.che,lk,pt_);if(SKp){const q0=smooth(0,SKp.w0,at2)*(1-smooth(SKp.w0+.02,SKp.s0+.1,at2)),q=smooth(SKp.s0,SKp.s1,at2)*(1-smooth(SKp.s1+.1,.82,at2));t=mix3(mix3(t,SKp.wt,q0),SKp.st,q);grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(SKp.wg,q0),mul(SKp.sg,q))));pole=m3v(Rc,[sg*.7,-.7,-.2])}}
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:k=='fork'?.42:.34;t=madd(P.wrR,g,sl);grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(k=='fork'||k=='shotgun'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
     if(flail>.02){const w=c*11+i*PI;t=mix3(t,CR([sg*(.42+.12*sin(w)),.18+.2*cos(w),.30+.15*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
     if(sk>.1&&!role){t=mix3(t,add(P['kn'+s]||sh,[0,.07,0]),sk);grip=null}
     if(hu>.25&&!role&&e.limb&&e.limb[i])t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
-    if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if((A.k=='give'||A.k=='recv')&&i==(A.w??1)&&A.p){t=mix3(t,mul(A.p,1/(this.k||1)),q);grip=A.k=='give'?grip:null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q)}
+    if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if((A.k=='give'||A.k=='recv')&&i==(A.w??1)&&A.p){t=mix3(t,mul(A.p,1/(this.k||1)),q);grip=A.k=='give'?grip:null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q)
+     /* reloading (88-weapons): the gun comes down in front, broken open, muzzle to the ground; the other hand goes to the
+        pocket for rounds and feeds them in, twice for the shotgun's two barrels, a few times round the cylinder */
+     if(A.k=='reload'){const u=A.t/A.len,dn=smooth(0,.14,u)*smooth(1,.88,u);if(i==(A.w??1)){t=mix3(t,CR([sg*.1,-.2,.36]),dn);grip=norm(mix3(grip||fw,add(mul(fw,.8),[0,-.75,0]),dn));pole=m3v(Rc,[sg*.7,-.8,-.2])}
+      else{const n=A.len>2.6?3:2,ph=clamp((u-.16)/.66)*n,f=ph-floor(ph),go=ph>0&&ph<n?1:0,pk=go*smooth(0,.25,f)*(1-smooth(.4,.6,f)),br=go*smooth(.45,.65,f)*(1-smooth(.85,1,f));t=mix3(mix3(t,CR([sg*.22,-.4,.08]),pk*dn),CR([-sg*.02,-.14,.44]),br*dn)}}}
     if(e.brb&&e.brb.ph>0&&role!='light'){/* both free hands round the branch; pulling, they work it down and back */
      const B=e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
      const g=add(B.g,[B.dir[0]*sg*.07-fw[0]*.04*pl,(-.03-.07*pl+j*pl)*(1-.3*i),B.dir[2]*sg*.07-fw[2]*.04*pl]);

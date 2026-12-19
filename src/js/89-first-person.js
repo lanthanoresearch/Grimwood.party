@@ -11,7 +11,7 @@
    The limited look is written back into IN.yaw/IN.pitch, so the mouse pushes against the limit instead of winding up
    past it, and what you aim at is what you see. Mouse, pad and touch all arrive through look() (86-hud-touch), which
    also keeps the raw turn in IN.dly/IN.dlp for the head-locked case. */
-const FPV = {lk: 0, a: 0, b: 0, D: null};
+const FPV = {lk: 0, a: 0, b: 0, D: null, F: null, U: null};
 /* the view is the head's own */
 function fpLocked(e) {
   if (e.rig && e.rig.rag) return true;
@@ -32,8 +32,14 @@ function fpView(e, dt) {
   const P = e.rig.w, dy = IN.dly || 0, dp = IN.dlp || 0;
   IN.dly = IN.dlp = 0;
   if (fpLocked(e) && P && P.Rh) {
-    const R = P.Rh, f = norm(m3v(R, [0, 0, 1])), up0 = m3v(R, [0, 1, 0]);
-    let x = cross(up0, f); x = len(x) > .01 ? norm(x) : [1, 0, 0];
+    const R = P.Rh, f0 = norm(m3v(R, [0, 0, 1])), u0 = norm(m3v(R, [0, 1, 0]));
+    /* the head's direction, steadied: shaken in a fist the head whips through 60 degrees a frame, and a picture that
+       does that is unwatchable; the eyes ride it like a real head's vestibular reflex, a few frames behind */
+    const kf = 1 - exp(-(e.state == 'held' || e.state == 'pinned' ? 7 : 16) * dt), fresh = !FPV.lk || !FPV.F;
+    FPV.F = fresh ? f0 : norm(mix3(FPV.F, dot(FPV.F, f0) < -.9 ? add(f0, mul(u0, .3)) : f0, kf));
+    FPV.U = fresh ? u0 : norm(mix3(FPV.U, u0, kf));
+    const f = FPV.F;
+    let x = cross(FPV.U, f); x = len(x) > .01 ? norm(x) : [1, 0, 0];
     const u = cross(f, x);
     if (!FPV.lk) {
       /* going down: the eyes keep what they were on, as far as they can */
@@ -47,12 +53,11 @@ function fpView(e, dt) {
     if (!dy && !dp) { FPV.a = damp(FPV.a, 0, .6, dt); FPV.b = damp(FPV.b, 0, .6, dt) }
     const ca = cos(FPV.a), cb = cos(FPV.b);
     const V = norm(add(add(mul(f, ca * cb), mul(x, sin(FPV.a) * cb)), mul(u, sin(FPV.b))));
-    /* a head shaken in a fist or tumbling in a fall: the eyes steady the picture a little, they do not leave the head */
-    FPV.D = FPV.D && dot(FPV.D, V) > .3 ? norm(mix3(FPV.D, V, 1 - exp(-14 * dt))) : V;
+    FPV.D = V;
     IN.yaw = atan2(FPV.D[0], FPV.D[2]); IN.pitch = clamp(asin(clamp(FPV.D[1], -1, 1)), -1.25, 1.25);
     return FPV.D;
   }
-  FPV.lk = 0; FPV.D = null;
+  FPV.lk = 0; FPV.D = FPV.F = null;
   const [ly, lo, hi] = fpLimits(e);
   if (ly != null) { const r = wrapA(IN.yaw - e.yaw); if (abs(r) > ly) IN.yaw = wrapA(e.yaw + Math.sign(r) * ly) }
   /* the pitch limits ease in, so going prone with your eyes on the sky tilts the view down instead of snapping */

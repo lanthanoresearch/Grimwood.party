@@ -9,8 +9,10 @@
 // - Friendly fire: shotgun, axe, pitchfork, thrown rock at point blank on a teammate (flat ground, a slope, crawling,
 //   down): they stay within plausible bounds (never launched into the sky or under the ground) and settle.
 // - Live stats: start with the heaviest thing, drop it, run speed equals a fresh empty-handed person's.
-// Usage: node scripts/test-weapons.mjs [only=melee,guns,ammo,ff,stats] [verbose=1]
+// Runs in Node without a browser by default (browser=1: in headless Chromium instead).
+// Usage: node scripts/test-weapons.mjs [only=melee,guns,ammo,ff,stats] [verbose=1] [browser=1]
 import {boot} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const ONLY = arg('only', '').split(',').filter(Boolean), V = arg('verbose', '') == '1';
 const want = s => !ONLY.length || ONLY.includes(s);
@@ -21,7 +23,7 @@ const check = (ok, msg) => { if (!ok || V) console.log((ok ? 'ok   ' : 'FAIL ') 
 let g = null;
 async function start() {
   if (g) try { await g.close() } catch (e) {}
-  g = await boot({out: '.shots-gp/weapons-test', role: 'h', w: 480, h: 300});
+  g = arg('browser', '') == '1' ? await boot({out: '.shots-gp/weapons-test', role: 'h', w: 480, h: 300}) : await bootNode({role: 'h'});
   await g.E(`window.__NOPOST=1;0`);
 
 /* a flat open spot, everybody else far away and still */
@@ -46,8 +48,8 @@ const CAM = `const [__c,__d]=camFor(G.me,1/30);CAMV.pos=__c;CAMV.D=__d;CAMV.hx=.
 const PIN = `for(const o of G.ents)if(o.__pin){o.pos=[...o.__pin];o.vel=[0,0,0];o.ground=true}`;
 const step = (n, dt = 1 / 30) => g.E(`for(let i=0;i<${n};i++){${PIN};${CAM};T0+=${dt};logic(${dt})}0`);
 const place = (k, fp, extra = '') => g.E(`(()=>{const m=G.me;S.fp=${fp ? 1 : 0};setState(m,'ok');m.life=maxLife(m);m.en=100;m.tired=false;m.dz=0;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.wound=[0,0,0,0];m.limb=[1,1,1,1];m.brk=[0,0,0,0];
- m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;
- m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k.endsWith('0') ? ',ammo:0' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
+ m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;FPV.lk=0;FPV.D=null;
+ m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k.endsWith('0') ? ',ammo:0,dry:1' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
 /* the creature at a spot relative to me (right, up, ahead), standing still, full of life */
 const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
 /* turn the view so the middle of the screen is on a world point (the camera moves as it turns, so a few passes) */
@@ -110,6 +112,58 @@ if (want('guns')) {
   });
 }
 
+if (want('reload')) {
+  /* a shotgun with four shells: two shots, it comes down and is loaded (the act shows), two more shots */
+  await tc('reload', async () => {
+    await place('shotgun', 0, `m.tool.ammo=4`); await monAt(0, 0, 60); await step(3);
+    await g.E(`__ev.length=0;0`);
+    let sawLoad = 0;
+    for (let i = 0; i < 4; i++) { await g.E(`IN.e.atk=1;0`); for (let f = 0; f < 6; f++) { await step(20); if (await g.E(`!!(G.me.act&&G.me.act.k=='reload')`)) sawLoad++ } }
+    const r = await g.E(`({shots:__ev.filter(e=>e.type=='shot').length,ammo:G.me.tool.ammo,sh:G.me.tool.sh})`);
+    check(r.shots == 4 && r.ammo == 0 && sawLoad > 0, `shotgun with 4 shells: ${r.shots} shots, loaded in between (${sawLoad} checks saw it loading), ammo ${r.ammo}`);
+  });
+  /* an empty gun: the first pull clicks, the next one swings it */
+  await tc('dry', async () => {
+    await place('shotgun', 0, `m.tool.ammo=0`); await monAt(0, 0, 1.9); await step(4); await aimAt(monChe);
+    await g.E(`__ev.length=0;IN.e.atk=1;0`); await follow(30, monChe);
+    const a = await g.E(`({clicks:__ev.filter(e=>e.type=='snd').length,life:monsters()[0].life})`);
+    await g.E(`IN.e.atk=1;0`); await follow(45, monChe);
+    const b = await g.E(`monsters()[0].life`);
+    check(a.clicks == 1 && a.life == (await g.E('monsters()[0].maxLife')) && b < a.life, `empty shotgun: first pull a dry click (${a.clicks}), no hit; the next pull clubs it (life ${a.life.toFixed(0)} -> ${b.toFixed(0)})`);
+  });
+}
+
+if (want('fp')) {
+  /* first person: only where a head can look */
+  const ang = `(()=>{const P=G.me.rig.w,f=norm(m3v(P.Rh,[0,0,1]));return acos(clamp(dot(f,CAMV.D),-1,1))*57.3})()`;
+  const rel = `abs(wrapA(IN.yaw-G.me.yaw))*57.3`;
+  await tc('fp', async () => {
+    await place(null, 1); await monAt(0, 0, 90); await step(5);
+    /* standing: a big turn of the mouse; the body comes round with it */
+    await g.E(`look(-1500,0,.0021);0`); await step(1); const s0 = await g.E(rel); await step(30); const s1 = await g.E(rel);
+    check(s1 < 5, `standing: turning 180 degrees, the body follows (look to body ${s0.toFixed(0)} -> ${s1.toFixed(0)} deg)`);
+    /* prone: the head turns only so far, the body drags itself round after it */
+    await place(null, 1, `IN.st=2`); await step(30); await g.E(`look(-1500,0,.0021);0`); await step(1);
+    const p0 = await g.E(rel), pp = await g.E(`(look(0,-900,.0021),0)`); await step(1); const pu = await g.E(`IN.pitch*57.3`);
+    await step(60); const p1 = await g.E(`G.me.yaw`);
+    check(p0 <= 67 && pu <= 30, `prone: looking behind stops ${p0.toFixed(0)} deg from the body, up stops at ${pu.toFixed(0)} deg`);
+    /* crawling */
+    await place(null, 1, `setState(m,'crawl')`); await step(10); await g.E(`look(-1500,0,.0021);0`); await step(1);
+    const c0 = await g.E(rel); check(c0 <= 67, `crawling: looking behind stops ${c0.toFixed(0)} deg from the body`);
+    /* knocked down: the view is the head's, a little free look */
+    await place(null, 1, `fall(m,'trip')`); await step(45); await g.E(`look(-1500,400,.0021);0`); await step(3);
+    const d0 = await g.E(`acos(clamp(dot(FPV.F,CAMV.D),-1,1))*57.3`), d1 = await g.E(ang); check(d0 <= 34 && d1 < 45, `down: trying to look behind, the view stays ${d0.toFixed(0)} deg from where the head faces (${d1.toFixed(0)} from this frame's head)`);
+    /* in the creature's fist */
+    await place(null, 1, `const M=monsters()[0];M.ai=null;M.__pin=null;M.pos=[m.pos[0],m.pos[1],m.pos[2]+1.4];M.yaw=PI;setState(M,'ok');M.vic=m.id;m.by=M.id;M.kv=1;M.fatal=false;setState(M,'kill');M.anim={n:'kill',t:0,len:3.7,sp:1};M.vel=[0,0,0];setState(m,'held');m.deadDir=-1;M.kp=[...m.pos]`);
+    /* shaken in a fist the head whips about; the view rides the head a few frames behind (89-first-person), so it is
+       measured against that steadied head, and the trying to look behind must not get past the eyes' reach */
+    const angS = `acos(clamp(dot(FPV.F,CAMV.D),-1,1))*57.3`;
+    let worst = 0, inst = 0; for (let i = 0; i < 30; i++) { if (i == 4) await g.E(`look(-1500,0,.0021);0`); await g.E(`(()=>{${CAM};T0+=1/30;logic(1/30);return 0})()`); worst = Math.max(worst, await g.E(angS)); inst = Math.max(inst, await g.E(ang)) }
+    check(worst <= 34, `held: the view stays within ${worst.toFixed(0)} deg of the (steadied) head (of the raw whipping head: ${inst.toFixed(0)})`);
+    await g.E(`(()=>{const M=monsters()[0];setState(M,'ok');M.anim=null;M.vic=null;setState(G.me,'ok');G.me.by=null;return 0})()`);
+  });
+}
+
 if (want('ammo')) {
   for (const k of ['shotgun', 'revolver']) await tc(`ammo ${k}`, async () => {
     await place(k, 0, `m.tool.ammo=1`);
@@ -134,7 +188,9 @@ if (want('ff')) {
     await aimAt(`(()=>{const h=${H},W=h.rig.w;return W&&W.che?mix3(W.che,W.pel,.4):add(h.pos,[0,.9,0])})()`);
     await g.E(k == 'rock' ? `IN.e.thr=1;0` : `IN.e.atk=1;0`);
     /* 5 s of the aftermath, in the page: the highest any part gets over the ground, the fastest it moves, any NaN */
-    const r = await g.E(`(()=>{const h=${H};let worst=0,maxV=0,nan=false;for(let i=0;i<150;i++){${PIN};${CAM};T0+=1/30;logic(1/30);
+    /* the first second the player keeps the dot on them (aiming in moves the camera), then lets go */
+    const tgt = `(()=>{const h=${H},W=h.rig.w;return W&&W.che?mix3(W.che,W.pel,.4):add(h.pos,[0,.9,0])})()`;
+    const r = await g.E(`(()=>{const h=${H};let worst=0,maxV=0,nan=false;for(let i=0;i<150;i++){if(i<30){${AIM(tgt, 0, 2)}}${PIN};${CAM};T0+=1/30;logic(1/30);
       const W=h.rig.w,g=terrainH(h.pos[0],h.pos[2]);const ys=[h.pos[1],...(W&&W.pel?[W.pel[1],W.hea[1]]:[])];
       worst=max(worst,max(...ys)-g,(g-min(...ys))*3,hypot(h.pos[0]-G.me.pos[0],h.pos[2]-G.me.pos[2])/2);maxV=max(maxV,len(h.vel));nan=nan||[...h.pos,...h.vel].some(q=>!isFinite(q))}
       return {worst,maxV,nan}})()`);

@@ -142,13 +142,25 @@ function melee(e) {
    v = [left, up, forward] in that frame (sg: +1 left hand, -1 right hand). Returns the targets for the hand, the grip
    direction at each, and edge(g): which way the edge (an axe's blade, a crowbar's hook) faces for a handle along g:
    along the swing's travel, so it always leads. */
+/* when each blow winds up (w0) and strikes (s0..s1), seconds into the swing: a fist is quick, an axe takes a long
+   wind-up over the shoulder and comes down fast. The blow lands two thirds of the way through the strike (blowAt). */
+const SWING_T = {none: [.12, .14, .24], flash: [.16, .17, .28], fork: [.22, .24, .36], shotgun: [.2, .21, .33], revolver: [.16, .17, .28], axe: [.34, .36, .48], bar: [.22, .24, .37], stick: [.2, .22, .34], torch: [.2, .22, .35]};
+const swingT = k => SWING_T[k] || [.22, .24, .38];
+/* the breath a blow costs: the weight of the thing and how much of the body goes into it */
+const BLOW_EN = {none: 4, flash: 4, torch: 5, revolver: 5, stick: 6, bar: 8, shotgun: 8, fork: 9, axe: 12, tq: 3};
+function blowCost(e) { const t = e.tool; return BLOW_EN[t ? t.k : e.lt ? e.lt.k : 'none'] ?? 7 }
+function blowAt(e) { const t = e.tool, T = swingT(t ? t.k : e.lt ? e.lt.k : 'none'); return T[1] + (T[2] - T[1]) * .65 }
 function swingKeys(k, sg, che, yaw, pitch) {
   const D = [sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)], L = [cos(yaw), 0, -sin(yaw)], U = cross(D, L);
   const F = v => add(che, add(add(mul(L, v[0]), mul(U, v[1])), mul(D, v[2])));
-  let w, s, wg, sgp, w0 = .22, s0 = .24, s1 = .38;
-  if (k == 'fork' || k == 'shotgun' || k == 'revolver') {
+  let w, s, wg, sgp;
+  const [w0, s0, s1] = swingT(k);
+  if (k == 'none') {
+    /* a punch: the fist comes back by the cheek, then straight out along the aim */
+    w = F([sg * .16, .06, .02]); s = F([sg * .04, .02, .6]); wg = norm(add(D, mul(U, .6))); sgp = D;
+  } else if (k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash') {
     /* a thrust: draw back along the aim, then drive it out along the aim */
-    w = F([sg * .22, -.04, -.16]); s = F([sg * .05, -.02, .64]); wg = D; sgp = D; w0 = .2; s0 = .2; s1 = .32;
+    w = F([sg * .22, -.04, -.16]); s = F([sg * .05, -.02, .64]); wg = D; sgp = D;
   } else if (k == 'axe') {
     /* a chop: up over the shoulder, down through the aim */
     w = F([sg * .3, .44, -.06]); s = F([-sg * .04, -.16, .56]); wg = norm(add(mul(U, .85), mul(D, -.5))); sgp = norm(add(D, mul(U, -.5)));
@@ -157,7 +169,7 @@ function swingKeys(k, sg, che, yaw, pitch) {
     w = F([sg * .4, .3, -.12]); s = F([-sg * .14, -.08, .54]); wg = norm(add(U, mul(D, -.5))); sgp = norm(add(D, mul(L, -sg * .5)));
   }
   const sh = F([sg * .17, .12, 0]), N = norm(cross(sub(w, sh), sub(s, sh)));
-  const thrust = k == 'fork' || k == 'shotgun' || k == 'revolver';
+  const thrust = k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash' || k == 'none';
   return {w0, s0, s1, wt: w, st: s, wg, sg: sgp,
     /* a thrust keeps its flat side level (tines across, sights up); a swing turns its edge into the travel */
     edge: g => { const x = thrust ? U : cross(N, g); return len(x) > .05 ? norm(x) : null }};
@@ -183,10 +195,13 @@ function pelletHit(e, o, d, range) {
 }
 function fire(e) {
   const t = e.tool, sg = t.k == 'shotgun', G_ = GUN[t.k] || GUN.revolver;
+  /* both barrels (every chamber) fired: it has to be loaded first */
+  if ((t.sh || 0) >= G_.cap) { reloadStart(e); return }
   t.ammo--; t.sh = (t.sh || 0) + 1; t.dry = 0;
   e.cd = sg ? 1.1 : .75; e.anim = {n: 'shot', t: 0, len: .5}; e.yaw = e.look; e.aim = true;
-  /* the barrels are empty: break it open and load (the shells come out of the pocket) */
-  if (t.sh >= G_.cap && t.ammo > 0) { t.sh = 0; e.cd += G_.reload; e.rl = G.t + G_.reload + .4; emit('snd', {n: 'click', p: e.pos}) }
+  /* the barrels are empty and there are rounds in the pocket: load once the gun has come down from the shot */
+  if (t.sh >= G_.cap && t.ammo > 0) e.rlq = G.t + .45;
+  if (t.ammo == 0 && e === G.me) say(sg ? 'That was your last shell.' : 'That was your last round.', 2);
   const bad = TWO[t.k] && (arms(e) < 2 || !!e.lt), mv = hypot(e.vel[0], e.vel[2]) > .5;
   const o = aimEye(e), aim = jitterDir(aimDirOf(e), (bad ? .06 : .004) + (mv ? .012 : 0));
   const mz = muzzleOf(e) || madd(o, aim, .7);
@@ -230,6 +245,29 @@ function takeAmmo(e, it) {
   const n = it.ammo; e.tool.ammo = (e.tool.ammo || 0) + n; e.tool.dry = 0; it.ammo = 0; itemDirty(it);
   emit('snd', {n: 'click', p: e.pos}); emit('snd', {n: 'pick', p: e.pos});
   if (e === G.me) say('Took ' + n + ' ' + ROUNDS[it.k][n == 1 ? 0 : 1] + '.', 1.6);
+}
+/* ---------- loading ----------
+   A double-barrelled shotgun holds two shells, the revolver six. Once they are spent and there are more in the
+   pocket, the gun comes down and is loaded (a few seconds, walking slowly; a hit interrupts it and it starts again). */
+function reloadStart(e) {
+  const t = e.tool, G_ = t && GUN[t.k];
+  if (!G_ || !(t.ammo > 0) || e.act || e.use || !arms(e)) return;
+  e.act = {k: 'reload', t: 0, len: G_.reload, w: e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 1 : 0};
+  e.aim = false; emit('snd', {n: 'click', p: e.pos, v: .7});
+}
+/* every frame a person can use their hands: load when due, finish a load, take rounds from guns underfoot */
+function gunStep(e) {
+  ammoWalk(e);
+  const t = e.tool, G_ = t && GUN[t.k]; if (!G_) return;
+  const A = e.act;
+  if (A && A.k == 'reload') {
+    /* the rounds go in one by one; the last one shuts it */
+    const n = A.len > 2.6 ? 3 : 2, ph = floor(clamp((A.t / A.len - .16) / .66) * n + .6);
+    if (ph > (A.ph || 0)) { A.ph = ph; emit('snd', {n: 'pick', p: e.pos, v: .45}) }
+    if (A.t >= A.len * .93 && !A.done) { A.done = 1; t.sh = 0; emit('snd', {n: 'click', p: e.pos, v: .9}) }
+    return;
+  }
+  if ((t.sh || 0) >= G_.cap && t.ammo > 0 && G.t >= (e.rlq || 0) && e.cd <= .05 && (e.state == 'ok' || e.state == 'crawl')) reloadStart(e);
 }
 /* walking over it is enough */
 function ammoWalk(e) {
