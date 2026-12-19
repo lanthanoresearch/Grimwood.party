@@ -78,3 +78,8 @@ server keeps your game running. If you leave it, you can rejoin it. Just like ma
   game code or link, a "Rejoin your game" entry on the main menu for a while after leaving, or an invite. They come back as
   themselves if their character is alive (taking back the place the AI held for them), or as a fresh hunter / spectator by the
   join-anytime rules. The server keeps the game running while any real player is in it (host hand-over exists on main).
+
+## Added later (owner message 79, verbatim)
+"And rotating rhe profile player makes them invisible"
+- Turning the figure on a profile (drag to rotate) must never make it vanish, at any angle, speed, screen size or input
+  (mouse, touch, keys), on your own profile and other people's, and in the AI profiles.
