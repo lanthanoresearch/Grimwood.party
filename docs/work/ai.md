@@ -14,3 +14,17 @@ running away, you can manage to just get away and be on your own."
 - Group dynamics: with many people the AI forms 2-3 groups of its own (sometimes a loner), groups split and merge over a night.
 - If you keep running away from AI teammates, they stop chasing after you and let you go off alone (they may check on you
   later if you get hurt). Measure: a player who walks away for ~30-60 s ends up alone.
+
+## Added later by the owner (message 71): AI that only sees what a person could see; hiding works, but not forever
+"the monster and people need to be, like AIs, need to be programmed a lot more about what a person could actually see, so that
+hiding from a monster is actually realistic, but you're not going to be able to just hide for the whole game."
+- Perception model for every AI (AI monster and AI hunters): sight depends on light at the target (moon/clouds, torches, lamps,
+  fires, the target's own light), distance, the viewer's field of view and facing, line of sight through trees, foliage, tall
+  grass, rocks and buildings, the target's posture (standing, crouched, prone, in tall grass), movement and clothing
+  (ghillie/thermal); hearing depends on noise (running, splashing, shots, voices) and distance; the AI monster's heat/night sight
+  (darkness.md) sees warmth through darkness but not through solid cover. No AI knows positions it could not perceive.
+- Hiding works: a still, dark, well-covered hunter can stay unseen even close by. It does not work forever: the monster
+  searches likely places (last known position, noise, blood trails, smells/tracks if designed, lit fires and lamps), widens and
+  narrows its search, and the night (dawn timer, the monster's growing hunger/aggression, events) pushes players to move.
+- Tests: measure detection distances per light/posture/cover; scripted hide-and-seek runs showing hiding succeeds for a while
+  and the monster eventually finds people who never move.

@@ -40,7 +40,7 @@ server keeps your game running. If you leave it, you can rejoin it. Just like ma
 - AI people (bots and AI monsters) have a temporary profile you can open from the lobby, the night, spectating and the results:
   it is clearly marked AI (badge and wording), shows how they looked and their stats for this game, has no friend button, and
   disappears when the game ends.
-- A real player who leaves a running game (on purpose or not) can rejoin it while it lives: from the open games list, their
+- (Moved to docs/work/net.md, the net stream, together with message 75's rejoin rules; do not build it here.) A real player who leaves a running game (on purpose or not) can rejoin it while it lives: from the open games list, their
   game code or link, a "Rejoin your game" entry on the main menu for a while after leaving, or an invite. They come back as
   themselves if their character is alive (taking back the place the AI held for them), or as a fresh hunter / spectator by the
   join-anytime rules. The server keeps the game running while any real player is in it (host hand-over exists on main).

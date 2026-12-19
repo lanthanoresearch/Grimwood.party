@@ -64,3 +64,7 @@ you want? How much of that density do you need?"
   size, readable at night (lit by your torch or dim without light). Moving with the map raised is slow; you can drop or
   stow it. Works for hunters; the monster can only throw or bash with it like any item (monster-play rules). Bots may carry
   one. Its stat effect is none (weightless). Tests: the map matches the layout on several seeds; screenshots looked at.
+
+## Added later by the owner (message 73): cliffs you can fall off
+Real cliffs and drops on every map type (ravines, rock outcrops, quarry edges, riverbanks, the world's rim), readable in the
+dark only up close (a rim of rock, a change in sound/wind), with fall damage from motion.md; paths and safe ways around them.
