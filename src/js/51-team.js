@@ -334,10 +334,21 @@ function dwell(e, A, I, c, g, face, scan) {
   if (!(A.rs > G.t) || A.rsg !== g) { A.rs = G.t + 18 + r01() * 20; A.rsg = g; A.ro = (r01() - .5) * 1.6 }
   const n = c.m.length, k = c.m.indexOf(e.id), a = (k / max(1, n)) * TAU + c.id + A.ro, R = g.k == 'hold' ? 2.6 + (k % 2) * 1.4 : 3 + (k % 3);
   const T = [ctr[0] + sin(a) * R, ctr[1], ctr[2] + cos(a) * R];
-  if (e.seat) { A.why = 'seat'; scan(); return }
-  if (g.k == 'hold' && A.care > .45 && (A.sb ??= r01() < .6) && A.fear < .35) {
+  /* a sit, not the whole stay: up again after half a minute or so, to stand a turn on watch */
+  if (e.seat) {
+    if (!A.sut || G.t - A.sut.at > 1) A.sut = {t: G.t + 20 + r01() * 25}; A.sut.at = G.t;
+    /* (and a turn on watch at another part of the ring, not beside the seat) */
+    if (G.t > A.sut.t) { I.jump = 1; A.sut = null; A.nsit = G.t + 25 + r01() * 20; A.ro = (A.ro || 0) + PI * (r01() < .5 ? .6 : -.6) }
+    A.sgo = null;
+    A.why = 'seat'; scan(); return
+  }
+  if (g.k == 'hold' && A.care > .45 && (A.sb ??= r01() < .6) && A.fear < .35 && !(A.nsit > G.t)) {
     const s = seatNear(e.pos, 6);
-    if (s) { if (dist2(s, e.pos) < 1.2) { face(s, 0); I.use = 1 } else go(e, I, s, 0, .7); A.why = 'seat'; return }
+    /* (Use there does something else first, a rock or a thing on the ground, or the seat cannot be got to: stand instead) */
+    if (s) {
+      if (A.sgo && dist2(A.sgo.s, s) < .3) { if (G.t > A.sgo.t) { A.nsit = G.t + 60; A.sgo = null } } else A.sgo = {s, t: G.t + 8};
+      if (dist2(s, e.pos) < 1.2) { face(s, 0); I.use = A.clk % .4 < .2 ? 1 : 0 } else go(e, I, s, 0, .7); A.why = 'seat'; return
+    }
   }
   if (dist2(T, e.pos) > 1.3) { go(e, I, T, 0, .6); scan(); return }
   A.why = 'guard';
