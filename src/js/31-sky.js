@@ -53,7 +53,10 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
     +vec3(.008,.0095,.012)*pow(mm,5.)*(.3+th*1.5)*(.4+1.2*f)
     +vec3(.04,.045,.055)*pow(mm,36.)*(.06+th*1.8)
     +vec3(.07,.075,.085)*pow(mm,8.)*den*(1.-den)*4.*smoothstep(.97,.4,cv);/* silver edges only where the deck breaks */
-   cn=cc-c*.6;k=max(den,min(1.,cv0*1.04))/* the moon itself goes by the same cover as its light on the land */*smoothstep(-.05,.02,d.y);}
+   /* the deck only once the dusk has gone (the same ramp as the night's light levels, WX.k): the sunset of the
+      opening keeps its own sky, with no half-dark deck banding over it */
+   float wk=smoothstep(.6,1.,uDk);
+   cn=mix(cn,cc-c*.6,wk);k=mix(k,max(den,min(1.,cv0*1.04))/* the moon itself goes by the same cover as its light on the land */*smoothstep(-.05,.02,d.y),wk);}
   n=mix(n,cn,k);
  }
  /* airglow and a faint pale band along the horizon */
