@@ -308,6 +308,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **77.** I want you to continue doing all the work you can, like everything you were doing in the beginning, so like giving the best package there is, like the best results and all of that, but I want you to give me the best you can at this moment so I don't max out the plan and be stuck with the worst thing ever. So like push the best results you can and then keep going on the final product.
 
+**78.** Create as many backups as you want. Keep the website as live and updated as possible. And keep working on the best possible version of the gsme.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
