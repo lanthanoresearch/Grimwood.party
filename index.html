@@ -3,7 +3,7 @@
 <meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="bfdc2de8ad55">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="c2a4fd0ca055">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -7088,7 +7088,7 @@ function breathStep(e, dt, B) {
 function swimStep(e, I, dt, wx, wz) {
   const M = e.mon, B = wBody(e), wl = hypot(wx, wz), want = wl > .1;
   e.crouch = false; e.prone = false; e.aim = false; e.seat = null; e.jp = 0;
-  if (e.wclb) { climbStep(e, dt); return }
+  if (e.wclb) { waterClimbStep(e, dt); return }
   const fast = want && I.run && !e.tired;
   e.wfast = fast ? 1 : 0;
   /* what you carry weighs you down; a lost arm or leg makes every stroke weaker */
@@ -7178,7 +7178,7 @@ function climbStart(e, wx, wz, B) {
   }
   return false;
 }
-function climbStep(e, dt) {
+function waterClimbStep(e, dt) {
   const C = e.wclb, len = e.mon ? .8 : 1.05 * (e.tired ? 1.5 : 1) * (!e.mon && arms(e) < 2 ? 1.6 : 1);
   C.t = min(1, C.t + dt / len);
   const u = smooth(0, .62, C.t), w = smooth(.38, 1, C.t);
