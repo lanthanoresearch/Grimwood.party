@@ -201,7 +201,7 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
  if(m.wsw){swimStep(m,I,dt,wx,wz);return}
  const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run:MONSTER_STATS.walk)*MONSTER_STATS.speedMul*sl*wadeMul(m,run)*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*(m.anim&&m.ground?(m.anim.n=='claw'||m.anim.n=='grab'?.55:m.anim.n=='smash'?.22:m.anim.n=='slam'||m.anim.n=='mthrow'?.3:1):1);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
- const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else if(m.anim||abs(wrapA(m.look-m.yaw))>1||m.turn){m.turn=abs(wrapA(m.look-m.yaw))>.15;m.yaw=dampA(m.yaw,m.look,9,dt)}
+ const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else if(m.anim&&!MC_YAW[m.anim.n]||!m.anim&&(abs(wrapA(m.look-m.yaw))>1||m.turn)){m.turn=abs(wrapA(m.look-m.yaw))>.15;m.yaw=dampA(m.yaw,m.look,9,dt)}
  if(I.dodge&&m.ground&&m.stag<.4&&!m.anim){const d=I.dodge;m.vel=[d[0]*11,4.2,d[2]*11];m.ground=false;m.noLatch=.5;m.leapT=.6;m.charge=0;I.jumpHeld=0;emit('snd',{n:'mswing',p:m.pos,id:m.id})}
  /* hold jump to load a bigger leap, let go to fly */
  if(m.ground){if(I.jumpHeld)m.charge=min(1,m.charge+dt*1.7);else if(m.charge>0){const c=max(.35,m.charge)*(m.slow>0?.6:1);m.charge=0;const d=aimDir(m);const f=want?norm([wx,0,wz]):norm([d[0],0,d[2]]);m.vel=[f[0]*(5+11*c),6.5+8.5*c+max(0,d[1])*4,f[2]*(5+11*c)];m.ground=false;m.leapT=2;m.noLatch=.25;emit('snd',{n:'leap',p:m.pos,id:m.id})}}

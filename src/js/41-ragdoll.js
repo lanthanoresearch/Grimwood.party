@@ -145,6 +145,12 @@ function getupMark(path, i) {
 /* ---------- the body ---------- */
 Rig.prototype.ragStart = function (e) {
   const P = this.P, J = this.J, M = this.mon; if (!P.pel) return;
+  /* the pose was last worked out somewhere else (they were moved: a respawn, a correction from the host, a test) and
+     not posed since: carry it to where the body is, or the ragdoll would start there and drag the body back (a warp) */
+  {const k0 = this.k || 1, x = e.pos[0] / k0, z = e.pos[2] / k0, dx = x - P.pel[0], dz = z - P.pel[2];
+   if (dx * dx + dz * dz > 2.25) { let lo = 1e9; for (const q in P) if (Array.isArray(P[q]) && P[q].length == 3 && /^(an|ba|to)/.test(q)) lo = Math.min(lo, P[q][1]);
+    const dy = lo < 1e8 ? e.pos[1] / k0 + .05 - lo : 0;
+    for (const q in P) { const v = P[q]; if (Array.isArray(v) && v.length == 3 && !/^(fw|lf|gr|up|fx)/.test(q)) { v[0] += dx; v[1] += dy; v[2] += dz } } }}
   const r = this.rag = {p: {}, o: {}, w: {}, rad: {}, c: [], t: 0, still: 0, acc: 0, hit: 0, air: 1, gs: 0};
   const v = e.vel || [0, 0, 0], kick = e.fallK || [0, 0, 0], k = this.k || 1;
   P.top = add(P.hea, m3v(P.Rh, [0, M ? .26 : .2, 0]));

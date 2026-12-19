@@ -29,6 +29,8 @@ const MC = {
   regenDelay: 10, regenRate: 11,    /* life refills to full after this long without a wound */
 };
 const rnd = (a, b) => a + (b - a) * random();
+/* blows that steer the body themselves (a heading, the stomp's step, the committed barge): the look does not turn it meanwhile (40-sim) */
+const MC_YAW = {claw: 1, grab: 1, bash: 1, stomp: 1, barge: 1};
 
 /* ---------- choosing the blow ---------- */
 function monAttack(m, I) {
