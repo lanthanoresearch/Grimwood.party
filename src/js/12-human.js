@@ -125,7 +125,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
   }
 }
 function drawMonster(e, P, main, d) {
-  if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0});
+  if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
   if (main && d < 14 && MS.monD) { part(MS.monD); part(MS.monHD) } else { part(MS.mon); part(MS.monH) }

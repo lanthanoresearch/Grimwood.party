@@ -29,10 +29,58 @@ advanced options. ... But when you're setting up a game, as long as you don't ca
 Make sure that whenever your game ends, everybody's still in your lobby and you can create another straight off the bat again.
 Everything should be really, really clean."
 - Game setup screen, main options only: Map (Deep Forest, Woodland, Meadows, Mixed, Farmland — see maps.md; show a small
-  preview/description), Fill with bots (on/off), Players (max), Monsters (how many: 1-3; multiple monsters must be supported
+  preview/description), Fill with bots (on/off), Players (max), Monsters (how many: 1-2; multiple monsters must be supported
   end to end: roles, AI, win/lose, HUD, results), Who is the monster (Random / pick a player / me), Anyone can join (open game).
 - Advanced options (a popup/sheet): object density (houses, cars, lamps...), which items spawn (each weapon/tool/light/medkit
   toggle with sensible groups), night length, difficulty, bot skill, monster stats tweaks if any, friendly fire, and all other
   existing options. Defaults are sensible; a "Reset to defaults" in the popup.
 - When a night ends, everybody stays in your lobby (party) and the host can start another straight away (Play again) with the same
   settings or change them; see friends.md for parties.
+
+## Added later by the owner: the back button and leaving games
+"make sure that while you're navigating stuff, the back button on browser or mobiles works the way you'd expect, and it goes back
+and stuff. The only caveat is when you're in a game, it's like, hey, are you sure you want to leave? Because if you leave, leave
+public game open as long as there's a player in it. As long as a player's in it, the server can keep it running and stuff, but as
+soon as there's no players left, the game closes. And so, like, if somebody goes to leave, like, let them know, like, hey, like, if
+they go to leave and there's somebody else playing, that's fine. If they go to leave and nobody else is playing, say, hey, this
+will close the entire game. Do you want to leave? They can say yes, and absolutely."
+- Back button (browser back, Android system back/gesture, installed PWA, Esc on desktop where it makes sense): every screen and
+  overlay is a history entry (history.pushState / popstate), so Back closes the top overlay or goes to the previous screen exactly
+  as expected (e.g. Customize -> Main menu; Settings tab -> Settings closed; Play -> Main menu; Advanced options popup -> setup);
+  Back at the main menu leaves the app normally. No double entries, no dead ends, works after reloads and with ?join= links.
+- In a game (lobby with others, or a night in progress), Back opens a styled confirmation: "Leave the game?". If other real
+  players remain: "The game keeps going for the others." If you are the last real player (bots don't count): "This will close
+  the entire game." Yes leaves; No stays (and restores the history entry so the next Back asks again).
+- Games stay alive while any real player is in them: when the host leaves (or disconnects), host duties migrate to another
+  player (the code stays the same; state is handed over or reconstructed from the new host's snapshot; everyone sees a brief
+  "<name> is now hosting" note); the game closes only when no real players are left; the open-games list drops it then.
+- Tests: Playwright history navigation through every screen (desktop + Android emulation), the leave dialog in both cases,
+  host migration with three browser contexts mid-night.
+
+## Added later by the owner: player caps and the waiting line
+"cap the maximum number of players who can play on the website at a time, and I want you to cap each an individual game. So if you
+decide that 15 players is the max that can be supported on the website, make sure that you can have however many games with no
+more than 15 players across the entire site. If somebody tries to get in while it's capped, it says you have to wait in line till
+someone leaves. And then I want you to make the max number of players to be like 12 players in one game, or at least 8 players and
+up to 2 monsters."
+- Per game: at most 12 players (people) in one game, of whom up to 2 are monsters; the setup's Players option ranges up to 12
+  (default 8), Monsters 1-2. Bots fill empty hunter slots when "Fill with bots" is on (bots don't count toward the site cap).
+- Site-wide cap on real players connected in games at once (lobbies + nights), enforced by the server. Pick the number from
+  measurement, not a guess: the server is a 1 vCPU / 1 GB Vultr box relaying host-authoritative traffic; write
+  scripts/load-test.mjs (headless WebSocket clients simulating hosts and joiners at real message rates for 12-player rooms)
+  and measure CPU, memory, event-loop lag and bandwidth; set the default cap with ~40% headroom (document the numbers in
+  docs/SERVER_SETUP.md); configurable with the GW_MAX_PLAYERS environment variable.
+- When the site is full, anyone trying to create or join a game is put in a fair first-come line: a calm, branded "The woods are
+  full" screen with their place in line and a live estimate, that joins them automatically (into the game they were trying to
+  join, or back to create) as soon as a slot frees; leaving the line is one tap. Solo play with bots stays available offline
+  and does not count. Friends' invites respect the cap (they queue too).
+- Tests: server unit tests for the cap and the line order; load test report.
+
+## Added by the requirements audit
+- On merge, keep main's favicon.ico: this branch deletes it relative to its merge base. Rebase onto the current main before
+  continuing, since the branch is far behind.
+- The "Leave the game?" confirmation uses the same styled dialog component as ui-phone (96-dialog.js), never confirm().
+- Esc on desktop: during play Esc pauses (and P pauses too; see polish.md A.1). Back and Esc must not fight: Back opens the leave
+  confirmation, and Esc opens or closes pause.
+- The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
+  main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.

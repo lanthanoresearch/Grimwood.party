@@ -15,3 +15,41 @@ Git: commit in logical steps on branch stream/darkness; messages end with:
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019jLXycxicuATA6b4sU7Jui
 Do NOT commit index.html, sw.js, version.json, manifest.webmanifest, favicon.ico (git checkout -- them before committing). Do not push. No AI model names in commits or code. Other streams are editing 85-fx-camera-input.js (small underwater hooks) and UI files at the same time: keep your 85 edits confined to setEnv and lighting/vision code. When done: git checkout --detach.
+## Added later by the owner (message 64): torches already lit in the opening scene
+"Make sure that in the opening scene, any torches are already lit. That way they're not just like bursting into flame
+randomly." -> In the opening cutscene (92-cutscenes.js) every torch, lamp and campfire that should be burning is already lit
+in the first frame, with steady flames and light; nothing pops into flame on screen. The same at the start of play after the
+cutscene (no flash when control starts).
+
+## Added later by the owner (message 67): the monster's eyes and vision
+"Make sure the monster's heat vision is mainly red, like the classic red vision. Make sure that the monster's eyes aren't like glowing so brightly you can see them from any distance, but like the farther away they just turn into pin dots or whatever. Make sure the map is darker and that the monster's night vision is actually night vision and heat vision, and he can kind of see multiple layers to things. Like he can see everything very clearly, although bright lights are pretty blinding to him. And normal vision, he can see just like normal. Things should work in a good way. Make sure that night vision that people can find shines like a infrared light out, and when the monster's using his night vision or whatever, he can see that like a flashlight."
+- Heat vision is mainly red, the classic red predator vision: warm bodies and fire glow from deep red to orange-white at the
+  hottest, the cold world in dark reds and near-black, not blue/violet. (Main's heat view from monster-play is yellow/magenta
+  on blue-violet: recolour it, keep its readability.)
+- The monster's sight is layered: its special vision mode is night vision AND heat together. It sees the dark world clearly
+  (amplified, grainy, slightly monochrome red-tinted detail of terrain, trees and props) with heat signatures layered on top;
+  bright lights (torches, lamps, fires, flashlights, muzzle flashes) bloom and blind it, with a short recovery when it looks
+  away. Its normal vision is just normal night vision like the people's.
+- The monster's eye glow: small and subtle; up close you see the eyes, farther away they shrink to tiny pin dots, never a bright
+  beacon visible from any distance (size and brightness fall off with distance, hidden behind obstacles).
+- The whole map is darker (see the rest of this spec), consistently, for people.
+- Night-vision goggles that people find have an infrared illuminator: in the monster's night/heat vision it shows as a
+  flashlight-like beam coming from the wearer (invisible to people without goggles); people wearing goggles see the area it
+  lights.
+- Tests: screenshots of the monster's vision (near and far hunters, campfire, torch in view, NVG beam), eye glow at 2, 10, 30,
+  60 m, and measured luminance for the darker map.
+
+## Added later by the owner (message 69): the vision, restated
+"Night vision can just, it's to help you see in the dark, and heat becomes even obvious, but it's red. That's the main thing,
+is it's red vision. And living warm things and fire and heat stands out as like yellow or white."
+- The monster's special vision: a red view of the world that also lets it see in the dark; living warm things, fire and heat
+  stand out yellow to white against the red. This settles message 67's colours.
+
+## Added later by the owner (message 71): much darker; your little bubble
+"There can be parts of the map that are bright, or times when the moon shines through and you can see like you can right now or whatever, but in the game you can see way too far. The entire game needs to be a lot more dark, where you can't really see outside your little bubble. You're pretty much just trying to survive, and the monster and people need to be, like AIs, need to be programmed a lot more about what a person could actually see, so that hiding from a monster is actually realistic, but you're not going to be able to just hide for the whole game. Different things like that."
+- The default night is much darker than main today: outside your own light (torch, lamp, flashlight, fire) and a few metres of
+  dim surroundings you cannot really see; the far forest is black. Some places are brighter (open clearings, moonlit meadows,
+  near fires and lamps) and sometimes the moon breaks through the clouds and you can see further for a while, but most of the
+  time you are in a small bubble of sight. Measure it: luminance and the distance at which a person is still recognisable,
+  per light condition, recorded in this file; the brightness slider still lets players adjust within sane limits.
+- The AI's senses must use the same light (ai.md has the AI side): what a person or the monster could really see.

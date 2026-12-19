@@ -27,7 +27,9 @@ const CTABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothing'
 const TAB_CAM = {body: 'body', face: 'face', hair: 'face', clothing: 'body', kit: 'hands', feats: 'body'};
 const FEAT_TXT = {sp: 'Faster on your feet', str: 'Hit harder, break free, carry more', ey: 'See further in the dark', tg: 'Take more before you go down', sta: 'Run longer before you run out of breath', ft: 'Trip and fall less'};
 const KIT_TXT = {torch: 'Light, and fire to light others. They see you coming.', none: 'Empty hands. You run faster.', stick: 'Something to swing.', rock: 'Something to throw.'};
-const CUST = {tab: 'body', undo: [], prev: null, pushT: 0, built: ''};
+const CUST = {tab: 'body', undo: [], prev: null, pushT: 0, built: '', more: false};
+/* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
+const HUMAN_H = 1.76;
 const css = c => typeof c == 'string' ? c : 'rgb(' + c.map(v => round(255 * pow(min(1, v * 1.25), 1 / 2.2))).join() + ')';
 const fieldsOf = g => lookFields().filter(f => f.group == g);
 const visible = f => !f.when || f.when(ME.ap);
@@ -39,13 +41,13 @@ function openCust(tab) {
   if (tab) CUST.tab = tab;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
-  $('menu').classList.add('cz');
+  $('menu').classList.add('cz'); gearSync();
   CUST.prev = null; custUI(); statsUI();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 function closeCust() {
-  MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0;
-  $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz');
+  MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false);
+  $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
@@ -88,15 +90,44 @@ function custUndo() {
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
 const tabKeys = t => t == 'feats' ? FEAT.map(f => f[0]) : fieldsOf(t).map(f => f.k);
-$('bUndo').onclick = custUndo;
-$('bReset').onclick = () => { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() };
-$('bRand').onclick = () => {
+/* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
+const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', 'look'])[1].toLowerCase();
+function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
+function custRand() {
   const r = randAp(), o = {...ME.ap};
   if (CUST.tab == 'feats') for (const [k] of FEAT) o[k] = r[k];
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
-};
-$('bDice').onclick = () => { CUST.pushT = 0; setAp(randAp()); custUI() };
+}
+function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI() }
+function custMore(v) {
+  v = v ?? !CUST.more; CUST.more = !!v;
+  const m = $('cMore'); m.hidden = !v; $('bMore').setAttribute('aria-expanded', !!v);
+  if (v) {
+    $('bUndo').disabled = !CUST.undo.length;
+    $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+    if (DEV != 'touch') setTimeout(() => (m.querySelector('button:not(:disabled)') || m).focus({preventScroll: true}), 20);
+  }
+}
+/* "Randomize your look?" with Cancel and Randomize; nothing changes until you say so, and Undo brings it back */
+function custAsk(k) {
+  custMore(false);
+  const t = tabName(), feats = CUST.tab == 'feats';
+  const Q = {
+    rand: ['Randomize ' + (feats ? 'your feats' : 'your ' + t) + '?', 'Everything under ' + t + ' gets a new random pick. You can undo it.', 'Randomize', custRand],
+    reset: ['Reset ' + (feats ? 'your feats' : 'your ' + t) + '?', 'Everything under ' + t + ' goes back to the start. You can undo it.', 'Reset', custReset],
+    all: ['Randomize your look?', 'Your whole look and your feats get new random picks. You can undo it.', 'Randomize', custRandAll],
+  }[k];
+  if (!Q) return;
+  /* only ever on a yes: if the question cannot be shown, nothing changes */
+  dlgOpen({title: Q[0], text: Q[1], buttons: [['Cancel', 'txt'], [Q[2], 'big', Q[3]]], cls: 'ask'});
+}
+$('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
+$('bReset').onclick = () => custAsk('reset');
+$('bRand').onclick = () => custAsk('rand');
+$('bDice').onclick = () => custAsk('all');
+$('bMore').onclick = e => { e.stopPropagation(); custMore() };
+addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 
 /* ---------- building the panel ---------- */
 function custUI() {
@@ -108,16 +139,30 @@ function custUI() {
     b.onclick = () => { if (CUST.tab == v) return; CUST.tab = v; MENU.view = TAB_CAM[v]; MENU.spinT = 0; custUI(); $('cbody').scrollTop = 0 };
     tb.append(b);
   }
-  const tn = (CTABS.find(t => t[0] == CUST.tab) || ['', ''])[1].toLowerCase();
-  $('bRandT').textContent = 'Randomize'; $('bRand').title = 'Randomize ' + tn; $('bRand').setAttribute('aria-label', 'Randomize ' + tn);
+  $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
   $('bUndo').disabled = !CUST.undo.length;
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (CUST.tab == 'feats') featsUI(d);
   else {
+    /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,
+       so the panel stays short; the camera frames the part being changed */
+    const F = fieldsOf(CUST.tab).filter(visible), subs = [...new Set(F.map(f => f.sub).filter(Boolean))];
+    let only = null;
+    if (subs.length > 1) {
+      CUST.sub = CUST.sub || {};
+      only = subs.includes(CUST.sub[CUST.tab]) ? CUST.sub[CUST.tab] : subs[0];
+      const bar = el('div', 'csubs'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', tabName());
+      for (const n of subs) {
+        const b = el('button', null, n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n == only);
+        b.onclick = () => { if (CUST.sub[CUST.tab] == n) return; CUST.sub[CUST.tab] = n; const f = F.find(f => f.sub == n); if (f && f.cam) { MENU.view = f.cam; MENU.spinT = 0 } custUI(); $('cbody').scrollTop = 0 };
+        bar.append(b);
+      }
+      d.append(bar);
+    }
     let sub = null;
-    for (const f of fieldsOf(CUST.tab)) {
-      if (!visible(f)) continue;
-      if (f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
+    for (const f of F) {
+      if (only && f.sub && f.sub != only) continue;
+      if (!only && f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
       d.append(f.k == 'st' ? kitField(f) : fieldUI(f));
     }
   }
@@ -141,7 +186,7 @@ function fieldUI(f) {
   const set = v => setAp({...ME.ap, [f.k]: v});
   if (f.type == 'slider') {
     const i = el('input'); i.type = 'range'; i.min = f.min; i.max = f.max; i.step = f.step || .01; i.setAttribute('aria-label', f.name);
-    const fmt = v => f.fmt ? f.fmt(v) : f.k == 'h' ? round(176 * v) + ' cm' : (v > 0 ? '+' : v < 0 ? '−' : '') + abs(v).toFixed(abs(f.max - f.min) > 3 ? 0 : 2).replace(/\.?0+$/, '') ;
+    const fmt = v => f.k == 'h' ? fmtHeight(HUMAN_H * v) : f.fmt ? f.fmt(v) : (v > 0 ? '+' : v < 0 ? '−' : '') + abs(v).toFixed(abs(f.max - f.min) > 3 ? 0 : 2).replace(/\.?0+$/, '') ;
     i.oninput = () => { set(+i.value); val.textContent = fmt(+i.value) };
     i.ondblclick = () => { set(AP0[f.k] ?? (f.min + f.max) / 2); custValues() };
     r.append(i);
@@ -249,8 +294,8 @@ function statsUI() {
   }
   for (const k in P) {
     const p = P[k], s = p.s, r = box.querySelector('[data-k="' + k + '"]'); if (!r) continue;
-    const M = statMax(k, ME.ap), u = s.unit ? (s.unit == '%' ? '%' : ' ' + s.unit) : '';
-    r.querySelector('.stv').textContent = fmtStat(s, p.total) + u;
+    const M = statMax(k, ME.ap), [tv, u] = statVal(s, p.total), cv = v => statVal(s, v)[0];
+    r.querySelector('.stv').textContent = fmtStat(s, tv) + u;
     const w = v => clamp(v / M * 100, 0, 100) + '%';
     const b0 = r.querySelector('.sb0'), b1 = r.querySelector('.sb1'), b2 = r.querySelector('.sb2');
     const kitUp = p.kit >= 0;
@@ -258,16 +303,16 @@ function statsUI() {
     const kb = p.base + max(0, p.pts);
     b2.style.left = kitUp ? w(kb) : w(kb + p.kit); b2.style.width = w(abs(p.kit));
     b2.className = 'sb2 ' + (kitUp == !STAT_LOWER_BETTER[k] ? 'good' : 'bad') + (abs(p.kit) < 1e-6 ? ' z' : '');
-    const parts = ['base ' + fmtStat(s, p.base)];
-    if (abs(p.pts) > 1e-6) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, abs(p.pts)) + ' feats');
-    if (abs(p.kit) > 1e-6) parts.push((p.kit > 0 ? '+' : '−') + fmtStat(s, abs(p.kit)) + ' ' + (CARRY[kitOfAp(ME.ap)[0]] || {name: 'kit'}).name.toLowerCase());
+    const parts = ['base ' + fmtStat(s, cv(p.base))];
+    if (abs(p.pts) > 1e-6) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.pts))) + ' feats');
+    if (abs(p.kit) > 1e-6) parts.push((p.kit > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.kit))) + ' ' + (CARRY[kitOfAp(ME.ap)[0]] || {name: 'kit'}).name.toLowerCase());
     r.querySelector('.stb').textContent = parts.join('  ·  ');
     /* what just changed, and which way */
     if (prev && prev[k]) {
       const dv = p.total - prev[k].total;
       if (abs(dv) > (s.fmt ? .049 : .5)) {
         const good = (dv > 0) == !STAT_LOWER_BETTER[k], d = r.querySelector('.std');
-        d.textContent = (dv > 0 ? '▲ +' : '▼ −') + fmtStat(s, abs(dv)) + (s.unit == '%' ? '%' : '');
+        d.textContent = (dv > 0 ? '▲ +' : '▼ −') + fmtStat(s, cv(abs(dv))) + (s.unit == '%' ? '%' : '');
         d.className = 'std show ' + (good ? 'good' : 'bad'); void d.offsetWidth; d.classList.add('go');
         r.classList.remove('flash', 'good', 'bad'); void r.offsetWidth; r.classList.add('flash', good ? 'good' : 'bad');
         clearTimeout(d.t); d.t = setTimeout(() => { d.className = 'std' }, 2600);
@@ -283,7 +328,14 @@ const custOpen = () => G.phase == 'menu' && !$('menu').hidden && MENU.mode == 'c
 function custTab(n) { const T = CTABS.filter(([v]) => v == 'feats' || fieldsOf(v).length).map(t => t[0]); const i = T.indexOf(CUST.tab); CUST.tab = T[(i + n + T.length) % T.length]; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; custUI(); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
 addEventListener('keydown', e => {
   if (!custOpen()) return;
-  if (e.code == 'Escape') { e.preventDefault(); if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
+  if (DLG.on) return;
+  if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
+  else if (CUST.more && (e.code == 'ArrowDown' || e.code == 'ArrowUp')) {
+    /* up and down through the More menu */
+    e.preventDefault();
+    const L = [...$('cMore').querySelectorAll('button:not(:disabled)')], i = L.indexOf(document.activeElement);
+    const n = L[(i + (e.code == 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n && n.focus();
+  }
   else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && (e.code == 'ArrowRight' || e.code == 'ArrowLeft')) { e.preventDefault(); custTab(e.code == 'ArrowRight' ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });
@@ -294,10 +346,10 @@ function custPadTick(dt) {
   const g = padOf(); if (!g) return;
   const B = g.buttons.map(b => b.pressed), P = i => B[i] && !custPad[i]; custPad = B;
   /* B that just closed the settings over this screen should not also close the screen */
-  const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden;
+  const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden || !!DLG.on || CUST.more;
   if (!custOpen()) return;
   if (P(1) && !setWas) closeCust();
   if (P(4)) custTab(-1); if (P(5)) custTab(1);
-  if (P(3)) $('bRand').click();
+  if (P(3) && !setWas) custAsk('rand');
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
 }

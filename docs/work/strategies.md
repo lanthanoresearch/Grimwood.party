@@ -23,3 +23,8 @@ spawned, team size, the monster player's style), and keep the monster scary and 
   read stream/monster-ai if merged).
 - Tests: headless balance runs (hundreds of nights at high speed) reporting win rates per strategy, map, team size; scenario
   tests for each strategy; document the numbers and the design in docs/STRATEGIES.md.
+
+## Added by the requirements audit
+- Any coaching hints or How to play text that mentions distances uses fmtLen/fmtDist (feet by default, metric by setting; msg 63).
+- Owner (msg 14): "Make sure the gameplay is superb". The balance runs come with a short written play report: what felt good and
+  what felt unfair for each side. polish.md D (the final play test) uses it.

@@ -312,6 +312,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
      settles into the ground), so it is lying still by ~1.5 s instead of creeping for another second */
   const rest = dead && r.hit > .2 ? smooth(.6, 1.2, r.dT) * smooth(.3, .9, r.hit) : 0;
   const damp_ = GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
+  /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
+  const WT = this.ragWaterPrep(e);
+  /* a body in water never sleeps: the flow keeps moving it */
+  if (WT) r.sleep = 0;
   /* resting: nothing left to simulate, the body stays exactly as it lies */
   if (r.sleep) { r.still += dt; this.ragWrite(e); return }
   while (r.acc >= h) {
@@ -319,6 +323,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* integrate (keeping where each joint was, so the drawn body moves evenly between substeps) */
     for (const q of RAGK) r.pp[q] = [...p[q]];
     for (const q of RAGK) { const a = p[q], b = o[q]; for (let i = 0; i < 3; i++) { const v = (a[i] - b[i]) * damp_; b[i] = a[i]; a[i] += v } a[1] -= 9.8 / k * h * h }
+    if (WT) this.ragWaterSub(WT, h);
     /* muscles: each joint toward where the pose holds it in its parent's frame, the parent pushed back */
     if (REL && tone > 0) {
       const F = ragFrames(p);
@@ -359,7 +364,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const a = p[q], b = o[q], g = gnd[q] + r.rad[q];
       if (a[1] < g + .004) {/* resting on the ground: friction, and contacts soak up the jitter of the solver. A living
         body lands with a little give; a dead one does not bounce at all */
-        const vy = a[1] - b[1], fr = GT ? .5 : dead ? .4 + .4 * settle : .4; if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
+        const vy = a[1] - b[1], fr = (GT ? .5 : dead ? .4 + .4 * settle : .4) * (WT ? WT.f[q] : 1); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
     }
     if (hits > 2) r.hit += h;

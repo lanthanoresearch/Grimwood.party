@@ -38,3 +38,61 @@ Report the exact API and any render hooks.
   real slopes you can scramble up or a clear drop, never a glitch. Write scripts/test-banks.mjs that walks AI/test bodies along
   and across every bank (thousands of samples), checks ground-height continuity (max slope, gradient spikes), that the
   sim's ground/collision agrees with the rendered terrain, and that nobody enters a fall/down state from walking; fix all hits.
+
+## Status (stream/water-world)
+- Banks: deep river valleys get steeper walls and every bank (pond, creek, river) climbs to meet high land at the outer edge
+  of its reach (wallUp in 21-layout), so there is no step where the carving fades out. scripts/test-banks.mjs passes on
+  18 seed/land combinations (shape, mesh agreement, water held in) and its walkers cross every bank with 0 falls, 0 stumbles.
+- Waterfalls (38b-falls.js): where a river reaches the rim it pours over as a curtain on the real ballistic path, glassy at the
+  lip, aerated white within a second, then ragged strands, spray and mist; heard as rapids (fallsSources).
+- Water colour is darker, tannin-stained forest water; foam brighter in rapids; medium quality now has coarse screen-space
+  reflections (12 steps), low has none.
+- scripts/test-water.mjs: all 8 scenarios pass when run one per browser (`only=a` ... `only=h`); the full run in one
+  browser can be killed for memory on a crowded machine.
+- Fix round 1 (after review):
+  - Building sites no longer bury rivers: riverClearSites (35-rivers) moves any site whose levelled pad would reach a river
+    valley to the nearest clear spot (road-verge sites slide along their road), or drops it; 0 of 36 maps have a buried
+    river or a footbridge over dry land (test-banks "rivers never buried"). Creeks keep 30 m from sites, never hairpin, and
+    stop where the land falls away faster than they can cut. Every river gets at least two fallen logs.
+  - Foam (33-water WSIM): only real breaking adds foam (splashes, steep wave fronts), it decays within seconds, so a ford
+    with people wading in it no longer turns into a white sheet. The froth pattern is clumps with bubble holes (no voronoi
+    cracks on low quality). Rapids gather white water on standing-wave crests. Rocks now reach the shader (uniform name
+    mismatch): pillows, wakes and eddy foam, scaled by current speed so slow water only wrinkles.
+  - Speeds: pools .3-.4 m/s at the centre, fords .6-.85 (riffle floor removed).
+  - Falls: streak columns that travel with the water, ragged wandering edges that tear into strands, rising mist billboards.
+  - Water audio (38c-water-audio): procedural loops (flow, rapids, pond lap) placed on waterFlowSources, one-shots for
+    splash, wade, swim, plunge, bubbles from WATER_EV, gasp on surfacing; built a piece per frame on first use.
+  - SSR finds thin trunks (crossing test with interpolated hit) so ponds at night reflect the treeline.
+  - shots-water settles the simulation before each shot; pond views stand on dry ground; test-water has real=1 (real
+    rivers: drift, ford crossing, rapid drag, deep pool, creature in current).
+  - Results: test-water real=only passes ra, rb (ford crossed at 58% of the land run, 0.6 m deep), rc, rd, rh; test-banks
+    shape checks pass on 12 seeds x 3 lands including "rivers never buried"; smoke ok.
+  - Not verified on screen as much as wanted: the shared machine kills headless browsers for memory most runs (the
+    renderer grows to 2-3.5 GB under SwiftShader during the opening, with or without the water passes).
+- Fix round 2 (after the second review):
+  - Fords: a steep stretch makes a riffle only as fast as its kind of reach allows (RIFFLE caps in 35-rivers): fords stay
+    under about 1 m/s, runs under 2.2, only rapids and chutes reach 3.6. 0 of 480 ford crossing lines over 1.5 m/s
+    (was 33). Long rivers get stepping stones at a natural ford (or a narrow run) wherever no crossing is within 320 m.
+  - Foam: a translucent lace revealed from the densest clumps of the froth pattern with soft edges, opaque only in thick
+    churned water; milky bubbly water under white water; foam lit with the shape of the froth. No flat white blotches.
+  - Rapids: churn facets (the wave map, small and stretched along the current, carried at the water's speed) between
+    standing waves rebuilt with energy-normalised cells, skew and a second harmonic; white water gathers on their crests.
+  - Ripples: sources are at least 1.4 sim cells wide and stronger, and ripple facets mirror the sky, so stone rings
+    and the wading V show as light lines on dark water.
+  - Night ponds: glassy water with cat's-paw gusts, darker tannin in-scatter, and screen-space reflection marched in
+    even steps on screen (perspective-correct depth): the birches are mirrored instead of a grey band.
+  - Falls: no hard tear in the curtain (the tear threshold only opens late and low in the fall), softer lip, more mist.
+  - Audio: no phantom volume settings (the master volume applies), muffled under water, events kept while the sounds
+    are built, loops pan without HRTF (only near one-shots use it).
+  - Performance: the rock list is kept between frames and sorted once; low quality shades 8 rocks, others 24.
+  - Harness: shots-water runs again, the wading runner crosses the river, VIEWS=/RESUME=, no audio headless;
+    views-water-review.mjs has the reviewer's views (the bend view looks across from the outer bank);
+    views-water-debug.mjs shows water coverage and SSR hits. test-water place() clears lying and getting-up state left by
+    an earlier scenario (the cause of g failing after f).
+  - Results: test-banks (BANK1, REV1, FERN, OTTR) banks ok; 0 of 480 ford crossing lines over 1.5 m/s or 1 m deep;
+    stepping stones on every seed checked. On screen (DET=7, medium): the night pond mirrors the birches; rapids show
+    streaky lace foam instead of white blotches. Not seen on screen this round: stone rings after the sheen change,
+    the wading V, the falls and bend views, the low-quality path. test-water f,g after the place() fix and smoke could
+    not be completed: the shared machine's memory limit kills every headless browser at game start (the build from
+    before this round dies the same way, the renderer at 2-3.5 GB under SwiftShader). Run smoke and
+    `test-water only=f,g` on a quiet machine before merging.
