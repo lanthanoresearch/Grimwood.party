@@ -187,7 +187,7 @@ function latch(m,t){setState(m,'tree');m.tree=treeRef(t);const T=trunkOf(m.tree)
 function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a tool: holding something, E has nothing to do (46-monster-play.js) */if(m.tool)return null;let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});let it=null;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&(THROWD[i.k]>10||i.k=='tq'||i.k=='flash'||i.k=='nvg'||i.k=='helm'))it=i;
  if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};return null}
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){waterDead(m,dt);return}
- /* heals to full when left alone (46c-monster-combat) */monRegen(m,dt);
+ /* heals to full when left alone (46c-monster-combat) */monRegen(m,dt);/* people it frightens scream (46d-screams) */monFright(m,dt);
  if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;/* hit-stop: a blow hangs for a moment where it lands */m.hs=max(0,(m.hs||0)-dt);if(m.anim){m.anim.t+=dt*(m.anim.sp||1)*(m.hs>0?.15:1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=m.carry=='boulder';
@@ -214,7 +214,7 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  if((I.atk||m.qAtk&&!m.anim)&&m.cd<=0&&!m.anim&&m.stag<.3){m.qAtk=0;monAttack(m,I)}else if(I.grab&&!m.tool&&m.cd<=0&&!m.anim&&m.stag<.3)monGrab(m);
  if(m.anim&&m.anim.n=='bash'&&!m.anim.hit&&m.anim.t>(m.carryBig?.42:.3)){m.anim.hit=1;bashHit(m)}
  monCombatStep(m,I,dt);
- if(I.roar&&m.roarT<=0){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id})}}
+ if(I.roar&&m.roarT<=0){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id});monRoar(m)}}
 /* --- flying things --- */
 function bodyStep(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
  while(q.acc>=h&&it.fly){q.acc-=h;let mv=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){for(let i=0;i<3;i++){const v=(p[i]-o[i])*.9985;o[i]=p[i];p[i]+=v}p[1]-=10.5*h*h}

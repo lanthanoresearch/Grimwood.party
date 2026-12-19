@@ -118,7 +118,9 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
   H.life -= dmg; H.gore = min(1, (H.gore || 0) + dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, id: m.id, h: H.id});
-  emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'hurt', p: H.pos, id: H.id});
+  emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1});
+  /* a hard blow tears a scream out of them; a lighter one a cry (46d-screams) */
+  if (!((dmg > 26 || kn >= .95) && H.life > 0 && random() < .7 && scream(H))) emit('snd', {n: 'hurt', p: H.pos, id: H.id});
   if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5), .3, dir[2] * (1 + kn * 1.5)]; H.vel = add(mul(dir, 2 + kn * 2.5), [0, 1 + kn, 0]); killH(H, how); return }
   H.dz = min(1.5, max(H.dz || 0, dmg / 34 * (.45 + injuryOf(H))));
   if (H.state == 'ok' && canStand(H)) {
@@ -240,7 +242,7 @@ function monSeize(m, H) {
   cancelAct(H); H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
   setState(H, 'held'); m.vic = H.id; m.kv = null; m.fatal = false; m.ht = 0;
   setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
-  emit('snd', {n: 'scream', p: H.pos, id: H.id, v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
+  H.scrN = 0; scream(H, 1); emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 /* where its hands hold someone: between them (the rig's real hands), else in front of its chest */
 function holdPoint(m) {
@@ -378,7 +380,7 @@ function monCombatStep(m, I, dt) {
   } else if (a.n == 'barge') bargeStep(m, a);
   else if (a.n == 'stomp') { if (!a.hit && a.t >= MC.stompAt) { a.hit = 1; stompHit(m, a) } }
   else if (a.n == 'grab') grabStep(m, a);
-  if (I.atk && !m.qAtk && m.anim && m.anim.n != 'claw' && m.anim.t > m.anim.len - .25) m.qAtk = 1;
+  if (I.atk && !m.qAtk && m.anim && m.anim.n != 'claw' && m.anim.t > m.anim.len - .4) m.qAtk = 1;
 }
 
 /* ---------- life: easier to kill for people who work together, and it heals to full when left alone ---------- */
@@ -406,7 +408,7 @@ Rig.prototype.stompFoot = function (e, a, F, an0, ba0, fw, gy) {
   const k = this.k || 1, at = a.t || 0;
   if (at < MC.stompAt || !this.stp) {
     const V = G.ents.find(x => x.id == a.vid), W = V && V.rig && V.rig.w;
-    this.stp = W && W.pel ? mix3(W.pel, W.che || W.pel, .45) : a.pt || e.pos;
+    this.stp = W && W.pel ? mix3(W.pel, W.che || W.pel, .45) : a.pt || e.pos; this.stG = null;
   }
   const T = mul(this.stp, 1 / k); T[1] = gy(T[0], T[2]) + .24 / k;
   const up = add(T, add([0, .55, 0], mul(fw, -.12))), home = ba0;
@@ -414,7 +416,13 @@ Rig.prototype.stompFoot = function (e, a, F, an0, ba0, fw, gy) {
   if (at < .32) p = mix3(home, up, smooth(0, .32, at));
   else if (at < .42) { const u = (at - .32) / .1; p = mix3(up, T, u * u) }
   else if (at < .72) p = add(T, [0, .006 * sin(at * 40), 0]);
-  else { const u = smooth(.72, 1, at); p = mix3(T, home, u); p[1] += sin(u * PI) * .12 }
+  else {
+    /* off the body and down on the ground just short of it; the walk takes that foot over from there (it is planted
+       there now), so nothing jumps when the stomp lets go of the leg */
+    if (!this.stG) { const g = sub(T, mul(fw, .5)); g[1] = gy(g[0], g[2]); this.stG = g }
+    const G0 = this.stG, u = smooth(.72, .95, at); p = mix3(T, [G0[0], G0[1] + this.J.baL[1], G0[2]], u); p[1] += sin(u * PI) * .22;
+    F.p = [...G0]; F.s = -1; F.yaw = atan2(fw[0], fw[2]); F.pit = 0;
+  }
   const w = smooth(0, .08, at) * smooth(a.len || 1, (a.len || 1) - .1, at);
   const ba = mix3(ba0, p, w), an = mix3(an0, add(ba, add(mul(fw, this.ah[2]), [0, this.ah[1], 0])), w);
   return [an, ba, norm(add(fw, [0, .35, 0])), w];

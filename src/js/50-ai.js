@@ -146,8 +146,8 @@ function leapAt(m,A,I,h,tp){const t=dist(tp,m.pos)/15,q=madd(tp,h.vel,t),[a,b]=l
 function fuzz(h){const v=h.vel?hypot(h.vel[0],h.vel[2]):0,now=G.t;if(!h.fz){h.fz=[h.pos[0],h.pos[2]];h.fr=40;h.fq=now;h.fn=0}const dt=clamp(now-h.fq,0,1);h.fq=now;
  const low=h.crouch||h.prone||h.state=='crawl'||h.state=='down'||!!h.seat,run=v>3.2&&!low,moving=v>.35;
  let tr=run?1.2:moving?(low?26:17):62;
- const shot=G.lastShot&&now-G.lastShot.t<2.5&&dist2(G.lastShot.p,h.pos)<3,splash=h.wL!=null&&v>2.5;if(shot||splash)tr=min(tr,shot?3:6);
- /* it sharpens quickly, and blurs out again slowly */h.fr=tr<h.fr?damp(h.fr,tr,run||shot?2.6:.9,dt):min(tr,h.fr+(moving?3:1.4)*dt);
+ const shot=G.lastShot&&now-G.lastShot.t<2.5&&dist2(G.lastShot.p,h.pos)<3,splash=h.wL!=null&&v>2.5;if(shot||splash)tr=min(tr,shot?3:6);/* a scream, a shout, a gunshot from them: a couple of seconds where the circle is tight round the truth (46d-screams) */const loud=h.loudT!=null&&now-h.loudT<SCR.loudFor&&now>=h.loudT;if(loud)tr=min(tr,h.loudR||5);
+ /* it sharpens quickly, and blurs out again slowly */h.fr=tr<h.fr?damp(h.fr,tr,run||shot||loud?2.6:.9,dt):min(tr,h.fr+(moving?3:1.4)*dt);
  if(h.fr<4){/* close to a pinpoint: the centre is where they are */h.fz=[lerp(h.fz[0],h.pos[0],1-exp(-6*dt)),lerp(h.fz[1],h.pos[2],1-exp(-6*dt))];return h.fz}
  if(now>h.fn&&moving||hypot(h.fz[0]-h.pos[0],h.fz[1]-h.pos[2])>h.fr*.92){h.fn=now+(moving?3:6);const a=random()*TAU,r=sqrt(random())*h.fr*.85;h.fz=[h.pos[0]+cos(a)*r,h.pos[2]+sin(a)*r]}return h.fz}
 
