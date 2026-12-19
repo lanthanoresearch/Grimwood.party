@@ -468,7 +468,10 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     const q = fold(txt(m.q, 40)), off = int(m.off, 0, 5000), sort = m.sort == 'new' ? 'new' : 'on';
     const fc = norm(m.q, 7), byCode = fc.length == 6 && FC_RE.test(fc) ? ACC.byId[byFc.get(fc)] : null;
     const shown = b => b !== a && !b.blk[a.id];
-    const onFor = b => pvOf(b).on == 'all' && isOn(b) ? 1 : 0;
+    /* the order never gives away what someone hides: whether they are on, and when they were last seen, count only
+       for people who show it to this viewer (everyone, or friends when they are friends) */
+    const vis = b => { const o = pvOf(b).on; return o == 'all' || o == 'fr' && !!a.fr[b.id] };
+    const onFor = b => vis(b) && isOn(b) ? 1 : 0, seenFor = b => vis(b) ? b.seen || 0 : 0;
     let L;
     if (q) {
       L = [];
@@ -477,12 +480,12 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
         const n = fold(b.name), i = n.indexOf(q);
         if (i >= 0) L.push([b, i == 0 ? (n == q ? 0 : 1) : 2]);   // the whole name, then names that start with it, then any part
       }
-      L.sort((x, y) => x[1] - y[1] || onFor(y[0]) - onFor(x[0]) || y[0].seen - x[0].seen);
+      L.sort((x, y) => x[1] - y[1] || onFor(y[0]) - onFor(x[0]) || seenFor(y[0]) - seenFor(x[0]) || y[0].made - x[0].made);
       L = L.map(x => x[0]);
       if (byCode && shown(byCode)) L = [byCode, ...L.filter(b => b !== byCode)];
     } else {
       L = Object.values(ACC.byId).filter(b => shown(b) && b.name);
-      L.sort(sort == 'new' ? (x, y) => y.made - x.made : (x, y) => onFor(y) - onFor(x) || y.seen - x.seen);
+      L.sort(sort == 'new' ? (x, y) => y.made - x.made : (x, y) => onFor(y) - onFor(x) || seenFor(y) - seenFor(x) || y.made - x.made);
     }
     reply({ok: 1, q: String(m.q || '').slice(0, 40), sort, off, n: L.length, code: byCode && shown(byCode) ? byCode.id : undefined,
       L: L.slice(off, off + DIR_PAGE).map(b => card(b, a))});
@@ -497,7 +500,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     const reply = o => send(ws, {t: 'fr', from: 'server', op: 'prof', ...o});
     if (!allow('prof:' + a.id, 90, 60e3)) return reply({err: 'Slow down a little, then try again.', id: m.id});
     const b = typeof m.id == 'string' ? ACC.byId[m.id] : ACC.byId[byFc.get(norm(m.fc, 6))];
-    if (!b || b !== a && b.blk[a.id]) return reply({err: 'That player is not around any more.', id: m.id, fc: m.fc});
+    /* the same words whether there is no such player or they blocked you (a block is never told) */
+    if (!b || b !== a && b.blk[a.id]) return reply({err: 'This profile cannot be shown. The player may have left, or no longer be listed.', gone: 1, id: m.id, fc: m.fc});
     const pv = pvOf(b), own = b === a;
     const p = {id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
       st: b.st, ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};

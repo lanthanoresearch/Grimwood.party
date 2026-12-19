@@ -13,8 +13,11 @@
 .frtabs .badge{position:static;margin-left:4px;min-width:20px;height:20px;font-size:12px;line-height:20px;box-shadow:none}
 .frav{width:26px;height:26px;flex:none;display:block}
 /* your friend code: at the top of the Friends tab's side column */
-.frside .frme{order:0;flex:none;margin:var(--s1) 0 var(--s2);padding:8px 8px 8px 14px}.frside .frme b{margin-right:auto}
-.frside .frme>span{display:block;max-width:70px;white-space:normal}.frside .frme b{white-space:nowrap;letter-spacing:.08em}
+/* a narrow column: the label on its own line, then the code with Share beside it (they never overlap) */
+.frside .frme{order:0;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;margin:var(--s1) 0 var(--s2);padding:8px 8px 10px 14px}
+.frside .frme>span{grid-column:1/-1;display:block;max-width:none;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.frside .frme b{min-width:0;white-space:nowrap;letter-spacing:.08em;overflow:hidden;text-overflow:clip}
+.frside .frme .sm{grid-row:1/3;grid-column:2;align-self:center}
 /* the panel keeps its size whatever is in it (a long list scrolls inside; it never grows the panel off screen) */
 #fr{grid-template-rows:100%;grid-template-columns:100%}
 #fr>.frc{justify-self:center;align-self:center}
@@ -117,14 +120,13 @@
 .pnb{display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left;border-radius:6px;padding:2px 4px;margin:-2px -4px;transition:background .15s}
 .pnb:hover{background:rgba(236,229,214,.06)}.pnb:hover .pn{text-decoration:underline;text-decoration-color:var(--em);text-underline-offset:4px}
 .pnb .port.av{width:30px;height:30px}
-.rwfa{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px}
+.rwfa{position:absolute;right:12px;bottom:7px;display:flex;align-items:center;gap:6px}
 .rwfa>.af{min-height:32px;padding:0 12px 0 9px;font-size:13px;background:rgba(14,12,10,.85)}.rwfa>.af svg{width:16px;height:16px}
-.rwfa>.ic1{background:rgba(14,12,10,.85);border:1px solid var(--line2)}
 
 /* ---------- phones held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .frtabs{margin-bottom:-7px}
- .frside .frme{margin:0 0 4px;padding:4px 4px 4px 10px}.frside .frme>span{font-size:11px;max-width:56px}.frside .frme .sm span{display:inline}
+ .frside .frme{margin:0 0 4px;padding:4px 4px 6px 10px}.frside .frme>span{display:block;font-size:10px}.frside .frme .sm span{display:inline}
  .frtabs button{min-height:38px;padding:0 10px;font-size:var(--fs-m);gap:6px}.frtabs svg{display:none}
  .frav{width:22px;height:22px}.port.mini{width:22px;height:22px}
  .frq{gap:var(--s2)}.frsort{width:200px}.frsort button{min-height:36px}
@@ -139,7 +141,7 @@
  .pfc{padding:4px 6px 4px 12px}.pfc .sm,.pfa .sm,.pfa .txt,.pfa .frtag{min-height:34px}
  .pfonr{grid-template-columns:minmax(0,1fr)}
  .pfturn{bottom:6px}
- .rwfa{right:8px}.rwfa>.af{min-height:28px;padding:0 10px 0 7px;font-size:12px}.rwfa>.ic1{width:30px;height:30px}
+ .rwfa{right:8px}.rwfa>.af{min-height:28px;padding:0 10px 0 7px;font-size:12px}
 }
 /* ---------- phones held upright: one column; a profile scrolls as a whole, the person on top ---------- */
 @media (max-width:600px) and (max-aspect-ratio:4/5){
@@ -158,13 +160,16 @@
  .pfach{grid-template-columns:minmax(0,1fr)}
  .pfb{grid-template-columns:minmax(0,1fr)}
  .pfonr{grid-template-columns:minmax(0,1fr)}
- .rwfa>.ic1{display:none}
+ /* a row's second line may take two lines here (a request's friend code is never cut off) */
+ .frr.pr .frtw span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 }
 /* (the lobby list and the results rows, after the sheets above) */
 #plist .pnb{flex:0 1 auto;overflow:hidden}
-.rwf.has>.rw{padding-right:200px}
-@media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has>.rw{padding-right:160px}}
-@media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw{padding-right:130px}}
+/* the results: the name and how their night ended keep the whole first line; the buttons sit at the right of the
+   numbers line, which leaves them room */
+.rwf.has>.rw{padding-right:14px}.rwf.has>.rw .rs{padding-right:230px}.rwf.has.ai>.rw .rs{padding-right:128px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:196px}.rwf.has.ai>.rw .rs{padding-right:110px}.rwfa{bottom:3px}}
+@media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:146px}.rwf.has.ai>.rw .rs{padding-right:64px}.rwfa{bottom:3px}.rwp>span{display:none}.rwp{padding:0 9px}}
 
 /* ---------- the lobby's code card (msg 64): a private game's code with Copy and Share; an open game, only Share ---------- */
 .codecard .cbt{display:flex;gap:8px;flex:none}
@@ -175,3 +180,30 @@
 .lhead #codeRow.open .dim::before{content:'Open game'}
 .lhead #codeRow.open .dim{color:var(--dim)}
 .pcc[hidden]+.pco{flex:1}
+/* in the side column (desktop, tablets): the code on the left, Copy over Share on the right; the code shrinks to the
+   column so the buttons never sit on it, and the label stays on one line */
+@media (min-width:621px) and (min-height:501px){
+ #codeRow{container-type:inline-size}
+ #codeRow:not(.open){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+ #codeRow:not(.open)>div:first-child{min-width:0}
+ #codeRow:not(.open) .dim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #codeRow:not(.open) #code{font-size:clamp(34px,calc((100cqw - 150px) / 4),60px);white-space:nowrap}
+ #codeRow:not(.open) .cbt{flex-direction:column;align-items:stretch;gap:6px}
+ #codeRow:not(.open) .cbt .sm{min-height:36px;justify-content:center;padding:0 14px}
+}
+
+/* ---------- AI people (95c-ai-profiles): a cool blue mark that no person's profile has ---------- */
+.aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 11px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}
+.pfn .aibadge{margin-left:12px;font-size:14px;padding:5px 8px 5px 9px}
+.pfainote{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;border-radius:8px;border:1px solid rgba(156,192,228,.42);background:rgba(156,192,228,.08)}
+.pfainote p{margin:0;font-size:var(--fs-s);line-height:1.4;color:#d5e2ee}
+.aibadge.big{font-size:17px;padding:8px 10px 8px 12px;border-radius:6px}
+.pffate{margin:0;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--em)}.pffate.gone{color:#d98f7a}
+.pf.ai .pfst{border-color:rgba(156,192,228,.3);background:radial-gradient(ellipse 70% 45% at 50% 92%,rgba(120,160,210,.12),transparent 70%),radial-gradient(ellipse 80% 70% at 42% 30%,rgba(200,220,240,.05),transparent 70%),linear-gradient(180deg,#121519,#090b0d)}
+.pf.ai .pft{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.frtag.ai{color:#b7d0ea;border-color:rgba(156,192,228,.45);font-weight:600;letter-spacing:.08em}
+.port>.dot.ai{display:none}
+.rwfa>.rwp{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 9px;font-size:13px;border-radius:999px;border:1px solid var(--line2);background:rgba(14,12,10,.85);color:var(--ink)}
+.rwfa>.rwp:hover{border-color:rgba(236,229,214,.35)}.rwfa>.rwp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rwfa>.rwp .aibadge{font-size:10px;padding:2px 5px 2px 6px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rwfa>.rwp{min-height:28px;font-size:12px}}

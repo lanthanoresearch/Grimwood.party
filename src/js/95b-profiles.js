@@ -44,8 +44,9 @@ for (const b of $('frTabs').children) b.onclick = () => {
 };
 /* arrow keys move along the tabs (the usual tab-list keys) */
 $('frTabs').onkeydown = e => {
-  if (e.key != 'ArrowLeft' && e.key != 'ArrowRight') return;
   const T = [...$('frTabs').children], i = T.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); padNav(0, e.key == 'ArrowUp' ? -1 : 1); return }
+  if (e.key != 'ArrowLeft' && e.key != 'ArrowRight') return;
   e.preventDefault(); const n = T[(i + (e.key == 'ArrowRight' ? 1 : T.length - 1)) % T.length]; n.focus(); n.click();
 };
 
@@ -172,11 +173,12 @@ $('frDL').addEventListener('scroll', () => { const L = $('frDL'); if (L.scrollTo
 /* ---------- a profile ---------- */
 /* who: 'me', or anyone with an id or a friend code (and what we already know: name, look) */
 function profOpen(who, tab) {
-  const mine = who == 'me' || who && (who.id && who.id == ME.id || who.fc && who.fc == ME.fc);
+  const ai = who && who != 'me' && who.ai != null;   // an AI of this game (95c-ai-profiles): made here, nothing to ask the server
+  const mine = !ai && (who == 'me' || who && (who.id && who.id == ME.id || who.fc && who.fc == ME.fc));
   const inside = !$('fr').hidden;
   if (!tab) PROF.ret = inside ? (PROF.view == 'prof' ? PROF.ret : PROF.view) : null;   // Back: where it was opened from
-  PROF.want = mine ? {me: 1} : {id: who.id || '', fc: who.fc || ''};
-  PROF.p = mine ? profMine() : {stub: 1, id: who.id, fc: who.fc, name: who.name || '', ap: who.ap, pr: who.pr};
+  PROF.want = ai ? {ai: who.ai, g: aiGame(), name: who.name} : mine ? {me: 1} : {id: who.id || '', fc: who.fc || ''};
+  PROF.p = ai ? aiProf(who.ai, PROF.want.g) : mine ? profMine() : {stub: 1, id: who.id, fc: who.fc, name: who.name || '', ap: who.ap, pr: who.pr};
   PROF.err = ''; PROF.edit = false; PROF.achAll = false;
   if (!inside) frOpen('prof'); else frView('prof');
   profAsk();
@@ -190,15 +192,18 @@ function profMine() {
 }
 function profAsk() {
   if (!frOnline()) return;
-  const w = PROF.want; if (!w) return;
+  const w = PROF.want; if (!w || w.ai != null) return;
   PROF.busy = 1;
   Net.send('fr', w.me ? {op: 'prof', id: ME.id} : w.id ? {op: 'prof', id: w.id} : {op: 'prof', fc: w.fc});
 }
 function profGot(m) {
-  const w = PROF.want; if (!w) return;
+  const w = PROF.want; if (!w || w.ai != null) return;
   if (m.err) {
     if (w.me || (m.id && m.id != w.id) || (!m.id && m.fc != w.fc)) return;
-    PROF.busy = 0; PROF.err = m.err; profDraw(); return;
+    PROF.busy = 0; PROF.err = m.err;
+    /* someone no longer to be found: off the player list you have open too, so it does not offer them again */
+    if (m.gone && PROF.dir) { const n = PROF.dir.L.length; PROF.dir.L = PROF.dir.L.filter(p => !(m.id && p.id == m.id || m.fc && p.fc == m.fc)); PROF.dir.n = max(0, PROF.dir.n - (n - PROF.dir.L.length)) }
+    profDraw(); return;
   }
   const p = m.p; if (!p || typeof p != 'object') return;
   if (w.me ? p.id != ME.id : !(w.id && p.id == w.id || w.fc && p.fc == w.fc)) return;   // an older answer
@@ -222,23 +227,26 @@ function achName(id) {
 
 function profDraw() {
   const V = $('frV3'); if (PROF.view != 'prof' || $('fr').hidden) return;
-  let p = PROF.p || {}; const mine = PROF.want && PROF.want.me;
+  let p = PROF.p || {}; const mine = PROF.want && PROF.want.me, ai = PROF.want && PROF.want.ai != null;
   if (mine && p.local) p = PROF.p = {...profMine()};
+  if (ai) p = PROF.p = aiProf(PROF.want.ai, PROF.want.g) || {gone: 1, ap: p.ap};   // an AI: as the game stands now
   /* the look: kept between redraws (only drawn again when the look changes) */
   let pf = V.querySelector(':scope>.pf');
   if (!pf) { V.textContent = ''; pf = el('div', 'pf'); const st = el('div', 'pfst'); const info = el('div', 'pfi'); pf.append(st, info); V.append(pf) }
   const stBox = pf.querySelector('.pfst'), info = pf.querySelector('.pfi');
-  const ap = mine ? ME.ap : p.ap, key = ap ? JSON.stringify(cleanAp(ap)) : '';
+  const ap = mine ? ME.ap : p.ap, key = portKey(ap);
   if (key != PROF.stageKey || !stBox.firstChild) {
     stageStop(); PROF.stageKey = key; stBox.textContent = '';
     const box = el('div', 'port stage'); stBox.append(box);
-    if (ap) { PROF.stage = portStage(box, ap, {frame: 'full'}); box.setAttribute('aria-label', (cleanName(p.name) || 'Their') + ' look. Drag, or use the arrow keys, to turn.') }
+    if (ap) { PROF.stage = portStage(box, ap, {frame: 'full'}); box.setAttribute('aria-label', (cleanName(p.name) ? cleanName(p.name) + '\'s' : 'Their') + ' look. Drag, or use the arrow keys, to turn.') }
     else box.classList.add(PROF.err ? 'none' : 'wait');
-    stBox.append(el('small', 'pfturn', TOUCH ? 'Drag to turn' : 'Drag to turn'));
+    stBox.append(el('small', 'pfturn', TOUCH ? 'Drag to turn' : 'Drag, or press \u2190 \u2192, to turn'));
     if (ap && window.ResizeObserver) { let w0 = 0; PROF.ro = new ResizeObserver(() => { const w = box.clientWidth + 'x' + box.clientHeight; if (w != w0 && PROF.stage) { w0 = w; PROF.stage.redraw() } }); PROF.ro.observe(box) }
   }
   const sc = info.scrollTop, fk = document.activeElement && info.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   info.textContent = '';
+  pf.classList.toggle('ai', ai);
+  if (ai) { aiProfBody(info, p.gone ? null : p); info.scrollTop = sc; if (fk) { const b = info.querySelector('[data-k="' + fk + '"]'); b && b.focus({preventScroll: true}) } return }
   if (PROF.err) {
     info.append(el('p', 'eyebrow', 'Profile'), el('h3', 'pfn', cleanName(p.name) || 'This player'), el('p', 'frempty', PROF.err));
     const b = frBtn('Back', 'sm', () => frClose()); info.append(b); return;
