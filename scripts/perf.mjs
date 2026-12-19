@@ -64,6 +64,10 @@ try {
   const spans = (arg('spans', '') || '').split(',').filter(Boolean);
   if (spans.length) await E(`window.__sp={};window.__spF=[];${spans.map(n => n.includes('.') ? `{const o=${n.split('.').slice(0, -1).join('.')},k='${n.split('.').pop()}',f=o[k];o[k]=function(...a){const t=performance.now();try{return f.apply(this,a)}finally{__sp['${n}']=(__sp['${n}']||0)+performance.now()-t}}}` : `{const f=${n};${n}=function(...a){const t=performance.now();try{return f.apply(this,a)}finally{__sp['${n}']=(__sp['${n}']||0)+performance.now()-t}}}`).join(';')};0`);
   await pStart('frames');
+  /* --warm N: frames first, not measured (one-off work after the start: fine meshes of worn things, terrain tiles) */
+  const warm = +arg('warm', 90), cw = await ct();
+  if (warm) await E(`for(let i=0;i<${warm};i++){for(const h of hunters())h.life=Math.max(h.life,50);T0+=${dt};padPoll(${dt});logic(${dt});draw(${dt});if(i%30==29)gl.finish()}0`);
+  const warmCpu = Math.round(await ct() - cw); log('warm');
   /* frames one by one: wall time of logic() and draw() measured in the page, and the CPU the whole frame took */
   const L = [], D = [], C = [], F = [];
   for (let i = 0; i < frames; i++) {
@@ -72,10 +76,11 @@ try {
       const a=performance.now();logic(${dt});const b=performance.now();draw(${dt});const c=performance.now();${i % 30 == 29 ? 'gl.finish();' : ''}
       const sp=window.__sp||{};window.__sp={};return JSON.stringify([b-a,c-b,sp])})()`));
     C.push(await ct() - c); L.push(r[0]); D.push(r[1]); F.push(r[2]);
+    if (i % 50 == 49) log('frame ' + (i + 1));
   }
   const st = a => { const s = [...a].sort((x, y) => x - y); return {avg: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2), p50: +s[s.length >> 1].toFixed(2), p95: +s[Math.floor(s.length * .95)].toFixed(2), max: +s[s.length - 1].toFixed(2)} };
   const hitch = []; C.forEach((x, i) => { if (x > 50) hitch.push([i, +x.toFixed(1), +L[i].toFixed(1), +D[i].toFixed(1), Object.entries(F[i]).filter(e => e[1] > 3).map(e => e[0] + '=' + e[1].toFixed(0)).join(' ')]) });
-  const res = {cpuFrame: st(C), logic: st(L), draw: st(D), hitch: hitch.slice(0, 30), nHitch: hitch.length,
+  const res = {warm, warmCpu, cpuFrame: st(C), logic: st(L), draw: st(D), hitch: hitch.slice(0, 30), nHitch: hitch.length,
     ...JSON.parse(await E(`JSON.stringify({people:G.ents.length,alive:G.ents.filter(alive).length,snaps:__sz.length,kitJobs:KITQ?KITQ.jobs.size:-1})`).catch(() => E(`JSON.stringify({people:G.ents.length,alive:G.ents.filter(alive).length,snaps:__sz.length})`)))};
   await pStop('frames');
   console.log(JSON.stringify({dir: dir.split('/').pop(), w, h, cpu, q: qn, role, tParse, tMenu, cMenu: Math.round(cMenu), start, first: first.map(x => +x.toFixed(1)), ...res, errs: errs.slice(0, 5)}));

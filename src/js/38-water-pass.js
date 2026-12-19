@@ -151,7 +151,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
   if (copy) {
     if (!WW.cf || WW.cw != R.w || WW.ch != R.h) {
       if (WW.cf) { gl.deleteTexture(WW.cc); gl.deleteTexture(WW.cd); gl.deleteFramebuffer(WW.cf) }
-      WW.cc = tex2(R.w, R.h, gl.RGBA16F); WW.cd = tex2(R.w, R.h, gl.DEPTH_COMPONENT24, { near: 1 }); WW.cf = fbo([WW.cc], WW.cd); WW.cw = R.w; WW.ch = R.h;
+      WW.cc = tex2(R.w, R.h, RTF); WW.cd = tex2(R.w, R.h, gl.DEPTH_COMPONENT24, { near: 1 }); WW.cf = fbo([WW.cc], WW.cd); WW.cw = R.w; WW.ch = R.h;
     }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, WW.cf);
     gl.blitFramebuffer(0, 0, R.w, R.h, 0, 0, R.w, R.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);

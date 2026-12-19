@@ -35,13 +35,13 @@ function waterGLInit() {
   gl.bindTexture(gl.TEXTURE_2D, WW.wn); gl.generateMipmap(gl.TEXTURE_2D);
   if (ANI) gl.texParameterf(gl.TEXTURE_2D, ANI.TEXTURE_MAX_ANISOTROPY_EXT, 4);
   /* the sky hemisphere */
-  WW.skyN = q.sky; WW.sky = tex2(q.sky, q.sky, gl.RGBA16F, { mips: floor(Math.log2(q.sky)) + 1 }); WW.skyF = fbo([WW.sky]); WW.skyDk = -1;
+  WW.skyN = q.sky; WW.sky = tex2(q.sky, q.sky, RTF, { mips: floor(Math.log2(q.sky)) + 1 }); WW.skyF = fbo([WW.sky]); WW.skyDk = -1;
   /* the environment and the simulation */
   WW.N = q.N; WW.dx = q.dx; WW.M = q.M; WW.ds = q.W / q.M; WW.I0 = WW.J0 = null;
   WW.d1 = new Float32Array(q.N * q.N * 4); WW.d2 = new Float32Array(q.N * q.N * 4);
   WW.t1 = tex2(q.N, q.N, gl.RGBA16F, { rep: 1 }); WW.t2 = tex2(q.N, q.N, gl.RGBA32F, { near: 1 });
   WW.col = new Float32Array(q.N * 4);
-  WW.sA = tex2(q.M, q.M, gl.RGBA16F); WW.sB = tex2(q.M, q.M, gl.RGBA16F); WW.fA = fbo([WW.sA]); WW.fB = fbo([WW.sB]);
+  WW.sA = tex2(q.M, q.M, RTF); WW.sB = tex2(q.M, q.M, RTF); WW.fA = fbo([WW.sA]); WW.fB = fbo([WW.sB]);
   for (const fb of [WW.fA, WW.fB]) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT) }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   WW.q = q; WW.qk = Q; WW.on = 1;
@@ -124,6 +124,7 @@ function wenvUpdate(cam) {
 
 /* ---- the ripple simulation ---- */
 function wsimStep(cam, time) {
+  if (!hdrOK) return;   /* the ripples need half-float targets (30-render RTF); without them the water stays still */
   const M = WW.M, ds = WW.ds, K0 = floor(cam[0] / ds) - M / 2, L0 = floor(cam[2] / ds) - M / 2;
   if (WW.last < 0 || time - WW.last > .5 || time < WW.last) { WW.last = time; WW.acc = 0; WW.K0 = K0; WW.L0 = L0 }
   WW.acc += time - WW.last; WW.last = time;

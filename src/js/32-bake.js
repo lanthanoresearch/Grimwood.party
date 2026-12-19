@@ -12,7 +12,7 @@ const SB = { N: 6, T: 64, res: 0, size: 0, tex: null, fb: null, slot: null, dirt
 const SB_WM = 0, SB_WH = 700;     /* depth covers heights -700..700 */
 
 function sbInit() {
-  SB.res = Q === QUAL.low ? 256 : Q === QUAL.med ? 384 : 512;
+  SB.res = min(Q === QUAL.low ? 256 : Q === QUAL.med ? 384 : 512, floor(MAXT / SB.N / 64) * 64);   /* the atlas fits the GPU's largest texture */
   SB.size = SB.N * SB.res;
   SB.tex = tex2(SB.size, SB.size, gl.DEPTH_COMPONENT24, { cmp: 1 });
   SB.fb = fbo([], SB.tex);

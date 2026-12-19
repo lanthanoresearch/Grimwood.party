@@ -65,7 +65,7 @@ function paintMaple(S){const[a,g]=cv(S),r=rng(57),k=S/1024;g.lineCap='round';con
  for(const[x,y,t]of tip){if(y>S*.93)continue;for(let j=0;j<2;j++){const b=.5+.6*r(),c=r();g.save();g.translate(x,y);g.rotate(t-PI/2+(j?1:-1)*(.5+r()*.8));const l=(42+26*r())*k;leafPath(g,l,l*.42,1);const C=c<.4?[120,62,22]:c<.7?[96,44,20]:c<.88?[128,92,30]:[70,64,30];g.fillStyle=`rgb(${C.map(v=>v*b|0)})`;g.fill();g.strokeStyle='rgba(40,20,10,.4)';g.lineWidth=1.6*k;g.beginPath();g.moveTo(0,0);g.lineTo(l*.9,0);g.stroke();g.restore()}}return[a]}
 let TA,TN,TNoise,ANI;
 async function bakeTextures(S,tick){
- const src=tex2(S,S,gl.RGBA16F,{rep:1}),sf=fbo([src]);const mips=floor(Math.log2(S))+1;
+ const src=tex2(S,S,RTF,{rep:1}),sf=fbo([src]);const mips=floor(Math.log2(S))+1;
  const arr=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,mips,gl.RGBA8,S,S,L.N);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANI)gl.texParameterf(gl.TEXTURE_2D_ARRAY,ANI.TEXTURE_MAX_ANISOTROPY_EXT,4);return t};
  TA=arr();TN=arr();
  const P1=prog(FSV,`in vec2 v;out vec4 o;uniform int uL;uniform sampler2D uC,uH;uniform vec3 uAvg;${GLN}

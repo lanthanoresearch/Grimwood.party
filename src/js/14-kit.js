@@ -105,14 +105,16 @@ function kitFor(A, near) {
   const k = kitKey(A), m = kitCache.get(k);
   if (m) return m;
   if (KITQ.now || window.__T && !window.__KITLAZY) return kitOf(A);
-  if (!KITQ.jobs.has(k)) KITQ.jobs.set(k, {A: {...A}});
+  const j = KITQ.jobs.get(k);
+  if (j) j.at = performance.now(); else KITQ.jobs.set(k, {A: {...A}, at: performance.now()});
   return kitLo(A);
 }
-/* builds asked-for fine kits for up to ms milliseconds */
+/* builds asked-for fine kits for up to ms milliseconds; a look nobody near the camera has worn for 2 s is dropped
+   (clicking through hats in Customize must not leave a queue of them behind) */
 function kitPump(ms) {
   const t0 = performance.now();
   for (const [k, j] of KITQ.jobs) {
-    if (kitCache.has(k)) { KITQ.jobs.delete(k); continue }
+    if (kitCache.has(k) || t0 - j.at > 2000) { KITQ.jobs.delete(k); continue }
     if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(kitCache, k, {n: 0}); KITQ.jobs.delete(k); continue } j.g = sdfGen(pr, kitRes(), kitWarp) }
     let r;
     do r = j.g.next(); while (!r.done && performance.now() - t0 < ms);

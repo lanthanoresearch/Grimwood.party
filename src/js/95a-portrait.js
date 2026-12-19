@@ -27,7 +27,7 @@ function portTarget(w, h) {
     for (const t of o.tx) gl.deleteTexture(t); for (const f of o.f) gl.deleteFramebuffer(f); for (const r of o.rb) gl.deleteRenderbuffer(r);
   }
   const F = {tx: [], f: [], rb: []};
-  const c = tex2(w, h, gl.RGBA16F), d = tex2(w, h, gl.DEPTH_COMPONENT24, {near: 1});
+  const c = tex2(w, h, RTF), d = tex2(w, h, gl.DEPTH_COMPONENT24, {near: 1});
   F.tx.push(c, d); F.read = fbo([c], d); F.f.push(F.read); F.col = c;
   /* the finished picture: tone-mapped on the GPU into plain bytes, so reading it back is cheap (no float readback) */
   const o8 = tex2(w, h, gl.RGBA8, {near: 1}); F.tx.push(o8); F.out = fbo([o8]); F.f.push(F.out);
@@ -35,7 +35,7 @@ function portTarget(w, h) {
   const n = min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
   if (n > 1) {
     F.ms = gl.createFramebuffer(); F.f.push(F.ms); gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms);
-    for (const [a, f] of [[gl.COLOR_ATTACHMENT0, gl.RGBA16F], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) {
+    for (const [a, f] of [[gl.COLOR_ATTACHMENT0, RTF], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) {
       const b = gl.createRenderbuffer(); F.rb.push(b); gl.bindRenderbuffer(gl.RENDERBUFFER, b);
       gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, b);
     }

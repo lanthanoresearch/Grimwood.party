@@ -428,7 +428,14 @@ Rig.prototype.ragWaterSub = function (W, h) {
 };
 
 /* ---------- things in the water ---------- */
+/* a thing lying still (not afloat, not falling, not a lit torch) where nothing happened last step: nothing can
+   happen now either (the water is fixed in space), so the water lookup, the costliest part of every step for the
+   world's hundred-odd things, is skipped. Kept beside the item, not on it: items go on the wire whole (itWire). */
+const WSTILL = new WeakMap();
 function waterItem(it, dt) {
+  const still = !it.fly && !it.wf && !(it.k == 'torch' && it.lit) && !WB.fake, w0 = WSTILL.get(it), p = it.p;
+  if (still && w0 && w0[0] === p[0] && w0[1] === p[1] && w0[2] === p[2]) return;
+  if (still) WSTILL.set(it, [p[0], p[1], p[2]]); else if (w0) WSTILL.delete(it);
   const q = wQ(it.p[0], it.p[2]);
   if (!q) { if (it.wf) { it.wf = 0; it.p[1] = surf(it.p[0], it.p[2], it.p[1] + .3) + .03; itemDirty(it) } return }
   const L = q.L, fl = W_FLOAT[it.k];
