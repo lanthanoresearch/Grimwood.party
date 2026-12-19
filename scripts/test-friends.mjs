@@ -73,7 +73,7 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
 const shot = async (P, n) => { await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
 /* a page reloads (or Android throws the tab away): the same helpers again */
 const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
-const reload = async P => { await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE) };
+const reload = async P => { const t = Date.now(); await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE); log('   ' + P.name + '\'s page reloaded in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s') };
 const close = async (...Ps) => { for (const P of Ps) try { await P.p.context().close() } catch (e) {} };
 const card = (P, id) => P.E(`!!NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}))`);
 const clickCard = (P, id, label) => P.E(`(()=>{const n=NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}));if(!n)return 0;const b=[...n.el.querySelectorAll('.nca button')].find(b=>b.textContent==${JSON.stringify(label)});b&&b.click();return !!b})()`);
