@@ -118,7 +118,9 @@ function coopAI(e, A, I, H, td, face) {
   /* someone lighting their torch from mine: hold it still and close */
   if (e.lt && e.lt.k == 'torch' && e.lt.lit) {
     const o = H.find(o => o !== e && o.use && o.use.k == 'relight' && dist(o.pos, e.pos) < 3);
-    if (o) { A.why = 'light'; face(add(o.pos, [0, 1.4, 0]), .3); I.mx = I.mz = 0; I.stance = 0; return true }
+    /* (a few seconds is enough: someone who never gets it lit is not waited for all night) */
+    if (!o) A.lws = 0; else if (!A.lws) A.lws = G.t;
+    if (o && G.t - A.lws < 7) { A.why = 'light'; face(add(o.pos, [0, 1.4, 0]), .3); I.mx = I.mz = 0; I.stance = 0; return true }
   }
   /* a teammate on the ground: go and help them up */
   const dn = H.filter(o => o !== e && o.state == 'down' && o.lie != null && (!o.helpBy || o.helpBy == e.id) && dist(o.pos, e.pos) < 15)
@@ -162,7 +164,7 @@ function askHud() {
       who = entById(me.asking); s = who ? 'Asking ' + nameOf(who) + '…' : '';
     } else if (S.ctxHints !== false && !me.use && !me.act) {
       const a = askFor(me), tf = teamFor(me), tap = TOUCH ? 'Tap' : 'Tap <b>' + keyLbl('act') + '</b>';
-      if (a) { who = a.h; s = `${nameOf(a.h)} — ${NAMES[a.k]} · Hold <b>${keyLbl('act')}</b> to ask` + (tf === a.h ? ` · ${TOUCH ? 'Tap' : 'Tap'}: ${teamVerb(me, tf).toLowerCase()}` : '') }
+      if (a) { who = a.h; s = `${nameOf(a.h)} — ${NAMES[a.k]} · Hold <b>${keyLbl('act')}</b> to ask` + (tf === a.h ? ` · ${tap}: ${teamVerb(me, tf).toLowerCase()}` : '') }
       /* an AI teammate: Follow me / Go on your own (51-team) */
       else if (tf) { who = tf; s = `${nameOf(tf)} · ${tap}: ${teamVerb(me, tf).toLowerCase()}` }
     } else if (me.use && me.use.k == 'ask') {

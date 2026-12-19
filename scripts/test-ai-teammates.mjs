@@ -54,7 +54,33 @@ function groups(S, from) {
 const followFrac = S => { const H = S.filter(s => !s[F.mon] && !s[F.me] && s[F.st] == 'ok'); return H.filter(s => s[F.fol]).length / Math.max(1, H.length) };
 const whyMix = S => { const c = {}; for (const s of S) if (!s[F.mon] && !s[F.me]) c[s[F.why] || '-'] = (c[s[F.why] || '-'] || 0) + 1; const n = Object.values(c).reduce((a, b) => a + b, 0); return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v / n)}`).join(', ') };
 
+/* a cold campsite (54-fires), and a spot beside its fire ring */
+const COLD = `REGL.filter(r=>campCold(r)&&rimDist(r.x,r.z)<-60).sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0]`;
+
 const PARTS = {
+  fires() {
+    const g = night({role: 'h', pre: 'SET.max=4;SET.mon=1;SET.opt.hard=1;SET.len=15', me: 'idle', seed: seed0 + 7, post: CALM});
+    g.run(3, 1);
+    const has = g.E(`!!(${COLD})`);
+    check(has, 'the land has a cold campsite');
+    if (!has) return;
+    /* the player, a burning torch in hand, at the fire ring: the prompt, then holding Use lights it */
+    g.E(`{const r=${COLD},p=fireP(r),m=G.me;globalThis.__R=r;m.lt={id:9e5,k:'torch',lit:1,fuel:200};refreshHold(m);const a=atan2(p[0]-r.x,p[2]-r.z);m.pos=[p[0]+sin(a)*1.6,0,p[2]+cos(a)*1.6];m.pos[1]=surf(m.pos[0],m.pos[2],p[1]+2);m.vel=[0,0,0];m.look=m.yaw=atan2(p[0]-m.pos[0],p[2]-m.pos[2])}0`);
+    g.run(.3);
+    const pr = g.E(`(()=>{const x=interact(G.me);return x?x.a+': '+x.s:'none'})()`);
+    check(/^kindle/.test(pr), `the prompt at a cold fire with a burning torch (${pr})`);
+    g.E(`{const f=readInput;readInput=e=>({...f(e),use:1})}0`);
+    g.run(3);
+    check(g.E(`campLit(__R)`), 'holding Use lights the campfire');
+    check(g.E(`campsLit().length`) == 1, 'a new joiner is told about it (full state)');
+    /* an AI with a burning torch near another cold camp lights it on its own */
+    const g2 = night({role: 'h', pre: 'SET.max=6;SET.mon=1;SET.opt.hard=1;SET.len=15', me: 'idle', seed: seed0 + 8, post: CALM});
+    g2.run(3, 1);
+    g2.E(`{const r=${COLD};globalThis.__R=r;const p=fireP(r);const H=hunters().filter(h=>h.ai);for(const [k,h] of H.entries()){const a=k*1.3;h.pos=[p[0]+sin(a)*14,0,p[2]+cos(a)*14];h.pos[1]=surf(h.pos[0],h.pos[2],p[1]+3);h.vel=[0,0,0];h.ai.goal=null;h.ai.gt=0}const h=H[0];h.lt={id:9e5+1,k:'torch',lit:1,fuel:200};refreshHold(h);G.me.pos=[p[0]+200,0,p[2]];G.me.pos[1]=surf(G.me.pos[0],G.me.pos[2],500)}0`);
+    let lit = -1;
+    for (let t = 0; t < 90 && lit < 0; t += 2) { g2.run(2); if (g2.E(`campLit(__R)`)) lit = t + 2 }
+    check(lit > 0, `an AI teammate with a torch lights a cold campfire near it (${lit < 0 ? 'never' : 'after ' + lit + ' s'})`);
+  },
   default() {
     const g = night({role: 'h', pre: 'SET.max=12;SET.mon=1;SET.opt.hard=1;SET.opt.comp=1;SET.len=15', me: 'wander', seed: seed0, post: CALM});
     g.run(720, 1);

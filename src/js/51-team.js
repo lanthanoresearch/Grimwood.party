@@ -48,6 +48,8 @@ function pickGoal(c, L, avoid) {
   const cur = crewT(c, 'cur'), care = crewT(c, 'care'), fear = crewT(c, 'fear'), others = CREW.L.filter(o => o !== c);
   /* someone's torch is burning out with no flame near: a lit place */
   const needFire = c.m.some(id => { const h = ent(id); return h && h.ai.fireW > G.t - 30 });
+  /* someone has a good flame: a cold campfire is a place they can light up (54-fires) */
+  const flame = c.m.some(id => { const h = ent(id); return h && h.lt && h.lt.k == 'torch' && h.lt.lit && h.lt.fuel > 40 });
   let best = null, bs = -1e9;
   for (const r of REGL) {
     if (!r.S) continue;
@@ -58,6 +60,7 @@ function pickGoal(c, L, avoid) {
     const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);
     if (lit) s += care * .6 + fear * 1.2 + (needFire && r.t == 'camp' ? 2.5 : 0);
     if (HOUSE[r.t] || r.t == 'wreck') s += cur * .5;
+    if (flame && campCold(r)) s += .5 + care * .4 + fear * .6;
     for (const o of others) {
       if (o.g && hypot(o.g.p[0] - r.x, o.g.p[2] - r.z) < 90) s -= 1.3;
       const OL = ent(o.lead); if (OL && hypot(OL.pos[0] - r.x, OL.pos[2] - r.z) < 50) s -= .6;
@@ -69,7 +72,7 @@ function pickGoal(c, L, avoid) {
   if (best) {
     c.vis.add(best);
     const lit = best.t == 'lamp' || best.t == 'camp' && campLit(best);
-    k = lit && (care + fear > .85 || needFire || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
+    k = (lit || flame && campCold(best)) && (care + fear > .85 || needFire || !lit || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
     const B = HOUSE[best.t];
     const [x, z] = best.t == 'camp' ? toW(best, 2.9, 2.6) : best.t == 'lamp' ? toW(best, 1.3, .9) : B ? toW(best, 0, B.l + 3) : toW(best, 0, 3.5);
     p = [x, surf(x, z, best.h + 2), z];
@@ -187,7 +190,7 @@ function inFoot(p) {
 function crewSay(c, L) {
   if (!(G.t > (c.say || 0)) || !c.g || c.m.length < 2) return;
   c.say = G.t + 40 + r01() * 50;
-  const k = c.g.k == 'search' ? 'search' : c.g.k == 'hold' ? 'hold' : 'scout';
+  const k = c.g.k == 'search' ? 'search' : c.g.k == 'hold' ? (campCold(c.g.r) ? 'fire' : 'hold') : 'scout';
   emit('team', {id: L.id, to: 0, k, n: floor(r01() * 4), r: c.g.r ? c.g.r.t : ''});
 }
 
@@ -352,7 +355,12 @@ const teamVerb = (me, h) => h.fw === me.id ? 'Go on your own' : 'Follow me';
 /* host: a player told h to follow them, or to go on their own */
 function teamCmd(by, h) {
   if (!h || !h.ai || !alive(h) || by.mon) return;
-  if (h.fw === by.id) { letGo(h, 'solo'); h.ai.lg[by.id] = G.t + 60 }
+  if (h.fw === by.id) {
+    letGo(h, 'solo'); h.ai.lg[by.id] = G.t + 60;
+    /* told to go their own way: somewhere else than where you are heading (a crew of its own picks a new goal) */
+    const c = crewOf(h);
+    if (c && c.lead === h.id && c.m.length == 1) c.g = pickGoal(c, h, madd(by.pos, dirOf(by.look), 45));
+  }
   else { if (h.fw) letGo(h, 0); startFollow(h, by, 'cmd') }
 }
 
@@ -367,6 +375,7 @@ const TEAM_LINES = {
   meet: ['There you are.', 'Good, more of us.', 'Stay together now.', 'Glad to see you.'],
   search: ["Let's check %.", "We'll look through %.", 'Might be something useful in %.', 'Come on, % first.'],
   hold: ["Let's stay by % a while.", "We'll wait at %. It's lit.", 'Stick close to %.', '% for now. Keep your eyes open.'],
+  fire: ["Let's get a fire going at %.", 'I can light %. Come on.', "We'll make some light at %.", "I've got a flame. To %."],
   scout: ['This way.', "Let's keep moving.", 'Over here, come on.', "Let's see what's out there."],
 };
 function teamSay(h, to, k) { if (h && TEAM_LINES[k]) emit('team', {id: h.id, to: to || 0, k, n: floor(r01() * 4)}) }
@@ -374,7 +383,7 @@ function teamFx(ev) {
   const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
   if (!me || !h || !L || me.mon) return;
   if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
-  const where = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', camp: 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
+  const where = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
   let line = L[ev.n % L.length].replace('%', where); line = line[0].toUpperCase() + line.slice(1);
   ASKUI.msg = {id: h.id, s: ': “' + line + '”', until: T0 + 3};
 }
