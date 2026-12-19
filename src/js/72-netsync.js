@@ -425,7 +425,7 @@ function nsHunMove(e, I, dt) {
   let sp = run ? heroStatsOf(e).speed.total : prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0;
   sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
   const mvY = want ? atan2(wx, wz) : e.yaw, vv = hypot(e.vel[0], e.vel[2]), look = I.yaw ?? e.look;
-  if (I.fp && !e.act) e.yaw = dampA(e.yaw, look, 11, dt);
+  if (I.fp && !e.act) e.yaw = dampA(e.yaw, look, e.prone ? 2.2 : 11, dt);   // as 40-sim: lying prone the body drags round slowly
   else if (want && !aim && !(e.anim && e.anim.n != 'shot') && !e.act) e.yaw = dampA(e.yaw, vv > .5 ? atan2(e.vel[0], e.vel[2]) : mvY, vv > .5 ? 6.5 : 3.6, dt);
   else if (aim || e.anim || abs(wrapA(look - e.yaw)) > 1.05 || e.turn) { e.turn = abs(wrapA(look - e.yaw)) > .15; e.yaw = dampA(e.yaw, look, e.anim || aim ? 9 : 4, dt) }
   if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
@@ -442,8 +442,11 @@ function nsMonMove(m, I, dt) {
   let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? (m.tool.k == 'boulder' ? .5 : .82) : 1) * (m.anim && m.anim.n == 'claw' && m.ground ? .55 : 1);
   if (I.crouch) sp = min(sp, 1.5);
   const mvv = hypot(m.vel[0], m.vel[2]);
-  if (want && !m.anim) m.yaw = dampA(m.yaw, mvv > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), mvv > 1 ? 6 : 3, dt);
-  else if (m.anim || abs(wrapA(look - m.yaw)) > 1 || m.turn) { m.turn = abs(wrapA(look - m.yaw)) > .15; m.yaw = dampA(m.yaw, look, 9, dt) }
+  /* as 40-sim: in first person it faces where it looks (and backs off slower); a flick behind turns it over a few tenths */
+  if (I.fp && want && (wx * sin(look) + wz * cos(look)) < -.3) sp *= .5;
+  if (I.fp && !m.anim && m.state == 'ok') m.yaw = dampA(m.yaw, look, want ? 6 : 4, dt);
+  else if (want && !m.anim) m.yaw = dampA(m.yaw, mvv > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), mvv > 1 ? 6 : 3, dt);
+  else if (m.anim || abs(wrapA(look - m.yaw)) > 1 || m.turn) { m.turn = abs(wrapA(look - m.yaw)) > .15; const ny = dampA(m.yaw, look, 9, dt); m.yaw = wrapA(m.yaw + clamp(wrapA(ny - m.yaw), -7.5 * dt, 7.5 * dt)) }
   if (m.ground) {
     if (I.jumpHeld) m.charge = min(1, (m.charge || 0) + dt * 1.7);
     else if (m.charge > 0) {

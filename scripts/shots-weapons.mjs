@@ -19,6 +19,8 @@ const have = n => existsSync(`${OUT}/${n}.png`);
 let g;
 async function start() {
   g = await boot({out: OUT, role: 'h', w: +arg('w', 640), h: +arg('h', 400), quality: arg('q', 'low')});
+  /* a page killed for memory can leave a call hanging for ever: give up on any call after 4 minutes (and boot again) */
+  for (const f of ['E', 'shot', 'logic', 'tick']) { const f0 = g[f].bind(g); g[f] = (...a) => Promise.race([f0(...a), new Promise((_, no) => setTimeout(() => no(Error('Target closed (no answer in 4 min)')), 240000))]) }
   await g.E(`window.__NOPOST=1;0`);
   /* the camera is placed by hand here, so the aim comes from IN.yaw/IN.pitch instead of the camera's ray */
   await g.E(`window.__ri=window.__ri||readInput;readInput=e=>{const I=__ri(e);if(CAMV.force){I.yaw=IN.yaw;I.pitch=IN.pitch;I.at=null}return I};0`);
@@ -26,7 +28,7 @@ async function start() {
   await g.E(`(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<400;i++){const x=m.pos[0]+(i%20-10)*6,z=m.pos[2]+(floor(i/20)-10)*6;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<9)c++});const sl=abs(terrainH(x+5,z)-terrainH(x-5,z))+abs(terrainH(x,z+5)-terrainH(x,z-5));const s=c*3+sl*3+(propHit([x,terrainH(x,z)+1,z],6)?20:0)+(structAt(x,z)?50:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
    for(const o of G.ents)if(o!==m){o.ai=null;o.pos=[best[0]+70+o.id*3,0,best[1]+70];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0]}return best})()`);
 }
-const place = (k, sl, extra = '') => g.E(`(()=>{const m=G.me;setState(m,'ok');m.rig.rag=null;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.life=maxLife(m);m.dz=0;m.en=100;m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;FPV.lk=0;
+const place = (k, sl, extra = '') => g.E(`(()=>{const m=G.me;setState(m,'ok');m.rig.rag=null;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.life=maxLife(m);m.dz=0;m.en=100;m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;INM.prone=0;INM.st=0;INM.taps=[];m.prone=m.crouch=false;m.pr0=false;m.gdn=0;m.getup=0;FPV.lk=0;
  m.lt=null;m.tool=null;${sl == 'lt' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : sl == 'tool' ? `m.tool={id:G.nid++,k:'${k}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : ''}}` : ''};refreshHold(m);m.rig.first=1;CAMV.y=null;CAMV.bp=null;${extra};return 0})()`);
 /* the camera at a point on the body from a side angle relative to the body's facing */
 const cam = (yawOff, d, h = 1.25, fov = .42, pitch = -.08) => g.E(`(()=>{const m=G.me,y=m.yaw+${yawOff},t=add(m.pos,[0,${h},0]),D=norm([-sin(y),${pitch},-cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`);
