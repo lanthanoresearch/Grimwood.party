@@ -53,6 +53,8 @@ window.__fr=(n,f)=>{for(let i=0;i<n;i++){T0+=1/60;if(f)f(i);G.ents.forEach(e=>e.
 /* the views jump across the world: drop the terrain chunks of the last one (the game does this after 900 frames) or memory runs out */
 window.__evict=()=>{for(const[k,c]of chunks){if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.delete(k)}tiles.clear()};
 window.__nofire=()=>{PLIGHTS=PLIGHTS.filter(p=>p.id!=9999)};
+/* a hunter's torch (the light 85-fx gives a held torch) at a point; one at a time */
+window.__torch=(x,y,z)=>{FX.lights=FX.lights.filter(l=>!l.tq);FX.lights.push({p:[x,y,z],c:[17,7.2,2.3],r:29,t:1e9,tq:1})};window.__notorch=()=>{FX.lights=FX.lights.filter(l=>!l.tq)};
 /* the water settling where the camera is: the environment, the ripple and foam simulation and the spray, without drawing */
 window.__settle=(n,f)=>{for(let i=0;i<n;i++){T0+=1/60;if(f)f(i);if(wenvUpdate(window.__cam))wsimStep(window.__cam,T0);sprayStep(1/60)}};
 /* a hunter running across a river at the camera's feet: the real body simulation drives the legs, wake and splashes
