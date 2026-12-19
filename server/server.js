@@ -346,9 +346,16 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('error', () => {});
 });
+// A player whose link cannot keep up (a phone on a weak signal) would otherwise get every snapshot late, later and later:
+// they queue here and the player falls further and further behind the night. Snapshots ('s') are only ever the newest
+// state, so while a player still has more than SLOW_BUF waiting to go out, new ones are skipped for them. Their page
+// sees the gap in the numbering and asks the host for a whole one ('kf'), which arrives as soon as the queue drains.
+// Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
+const SLOW_BUF = 48 << 10;
 function relay(r, from, m, raw) {
   if (m.to) { for (const c of r.socks) if (c.id === m.to) { send(c, raw); return; } return; }
-  for (const c of r.socks) if (c !== from) send(c, raw);
+  const snap = m.t === 's';
+  for (const c of r.socks) if (c !== from && !(snap && c.bufferedAmount > SLOW_BUF)) send(c, raw);
 }
 // drop dead connections; tell everyone how many people are around (and the line where they stand)
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} } }, 15000);

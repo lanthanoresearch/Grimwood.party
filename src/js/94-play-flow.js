@@ -680,10 +680,14 @@ function lateCover(on) {
   lateCover.on = !!on; $('load').hidden = !on; $('load').classList.toggle('join', !!on);
   if (on) { $('lt').textContent = 'Going into the woods. Finding the others.'; $('bar').firstChild.style.width = '' }
   clearTimeout(lateCover.t);
-  /* never left up: the night never came (the host vanished in between: back to the join screen with a word),
-     or it came by another way and is running underneath (then the cover just goes) */
+  /* never left up: the night never came (lost on a link that dropped, or the host vanished in between). The host
+     already has us in the night by our lasting id, so asking again brings it as ours; a slow phone keeps asking for
+     two minutes (five while it has no connection at all) before going back to the join screen with a word. If the
+     night came by another way and is running underneath, the cover just goes. */
   if (on) lateCover.t = setTimeout(() => {
     if (!lateCover.on) return;
+    const c = LB.joining;
+    if (G.phase == 'menu' && c && !LB.host && Date.now() - (LB.jt0 || 0) < (Net.kind == 'offline' ? 300e3 : 120e3)) { lateCover(1); if (Net.kind != 'offline') joinAsk(c); return }
     lateCover(0);
     if (G.phase == 'menu') { resumeIn.next = null; joinMsg(WHY.slow, 'bad'); joinStop() }
   }, 30e3);
@@ -708,7 +712,16 @@ function buildResume(m) {
   LB.hostId = m.from; clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   LB.in = 1; LB.joining = null; LB.hold = null; LB.gone = 0; LB.code = m.setup.code || LB.code;
   m.setup.ents.forEach(d => { if (d.id == m.eid) d.own = Net.id });
-  startMatch(m.setup, m.full); unwait();
+  /* back after a dropped connection to the night this page is still showing, as the same person, with the same
+     people in it: the woods are already built, so the night is only brought up to date (rebuilding them froze a
+     phone for seconds every time its signal dropped). Anything else (another night, someone new in it) builds it. */
+  const same = G.phase == 'play' && !G.winner && G.setup && G.setup.mid == m.setup.mid && G.me && G.me.id == m.eid && G.ents &&
+    G.ents.length == m.setup.ents.length && m.setup.ents.every(d => G.ents.some(e => e.id == d.id && !e.mon == !d.mon));
+  if (same) {
+    G.setup = m.setup; G.host = false; applyFull(m.full); nsReset(m.full);
+    if (paused) togglePause(false);
+  } else startMatch(m.setup, m.full);
+  unwait();
   if (lateCover.on) lateCover(0);
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
