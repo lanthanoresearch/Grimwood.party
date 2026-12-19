@@ -7,7 +7,8 @@ import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 
-export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low'} = {}) {
+export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low', pre = ''} = {}) {
+  /* pre: extra script run before the night is set up, e.g. "SET.max=12;SET.mon=2" */
   out = resolve(out); mkdirSync(out, {recursive: true});
   const errs = [];
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
@@ -23,7 +24,7 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (quality) await E(`Q=QUAL['${quality}'];0`);
-  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`);
+  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1)`);
   await E(`$('bGo').click()`);
   /* skip the cutscene without drawing it (drawing it only costs memory on a loaded test machine) */
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
