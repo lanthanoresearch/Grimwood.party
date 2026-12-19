@@ -49,6 +49,14 @@ friend codes, requests, presence, invites, push). Read friends.md fully first, i
 - Lobby (message 64): "Let people join mid-game" (on by default; off: a joiner during a night waits and is let into the
   party on the results). Open games show only Share link (lobby, pause card); private games keep the code, Copy and Share.
 - Tests: `scripts/test-profiles.mjs` (server), `scripts/test-profiles-ui.mjs` (browsers), `scripts/shots-profiles.mjs`.
+- Fix round 1 (critic): AI profiles (below); the lobby's code card and the Friends tab's friend code card no longer
+  overlap their buttons on desktop; Escape while renaming cancels only the rename; the portrait is tone-mapped on the GPU
+  and read back as bytes (no float readback or per-pixel script), drawn lighter while it turns on high-density screens,
+  and several fill in per frame in lists; arrow keys and a controller's left/right turn it, and a controller scrolls a
+  profile past its last button; results rows keep one line with a labelled Profile button; a request row on an
+  upright phone keeps the friend code; a player who blocked you drops off an open Find players list; nights played
+  offline or before signing in wait on the device and count once it reaches the server (shown on your profile at
+  once); Find players' order never uses the online state or last-seen time of people who hide it.
 
 ## Added later by the owner (message 70): AI profiles; leave and rejoin
 "Each player has to have a profile except for AIs. You can just look at their profile, it says AI, it shows you how they looked,
