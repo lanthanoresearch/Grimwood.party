@@ -17,7 +17,7 @@
 const MC = {
   reach: 2.55, rake: 3.15,          /* claws take someone fully this far (centre to centre); the tips rake to here */
   swipeD: [24, 31], backD: [34, 41], rakeK: .55,
-  comboWin: .55,                    /* press again within this long after a swipe to chain the next */
+  comboWin: .55,                    /* press again within this long after a swipe's blow (chainAt) to chain the next */
   chainAt: .58,                     /* a buffered press cuts the swipe's recovery here */
   chargeT: .24,                     /* hold attack this long to wind up the overhead smash instead */
   smashR: 2.7, smashD: [36, 74], smashAt: .24,
@@ -26,7 +26,7 @@ const MC = {
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
   slamD: 42, throwV: 13, throwD: 16,
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
-  regenDelay: 10, regenRate: 11,    /* life refills to full after this long without a wound */
+  regenDelay: 10, regenRate: 1 / 48, /* life refills after this long without a wound, at this share of its whole life a second */
 };
 const rnd = (a, b) => a + (b - a) * random();
 /* blows that steer the body themselves (a heading, the stomp's step, the committed barge): the look does not turn it meanwhile (40-sim) */
@@ -203,14 +203,17 @@ function stompMove(m, a, dt) {
   const f = dirOf(m.yaw), lf = [f[2], 0, -f[0]], s = a.leg ? -1 : 1;
   const T = sub(sub(a.pt, mul(f, .95)), mul(lf, s * .34)), v = [T[0] - m.pos[0], 0, T[2] - m.pos[2]], d = hypot(v[0], v[2]);
   if (d < .08) return [0, 0, 0];
-  const sp = min(5.5, d / max(.08, .36 - a.t));
+  /* it steps in at once (as a lunge does, 46-monster-play monLunge), not by accelerating into it: by the time the foot
+     comes down it stands over them */
+  const sp = min(6.5, d / max(.08, .36 - a.t));
+  m.vel[0] = v[0] / d * sp; m.vel[2] = v[2] / d * sp; m.wv = [m.vel[0], m.vel[2]];
   return [v[0] / d, v[2] / d, sp];
 }
 function stompHit(m, a) {
   const H = G.ents.find(x => x.id == a.vid), sp = a.pt;
   /* the foot only comes down where the leg reaches (it could not step in far enough: the stomp lands short, on the ground) */
   const f0 = dirOf(m.yaw), fr = (sp[0] - m.pos[0]) * f0[0] + (sp[2] - m.pos[2]) * f0[2];
-  if (hypot(sp[0] - m.pos[0], sp[2] - m.pos[2]) > 1.75 || fr < .2) { const g = madd(m.pos, f0, 1.1); g[1] = surf(g[0], g[2], m.pos[1] + .5); emit('stomp', {id: -1, p: g, f: 1, m: m.id}); emit('snd', {n: 'land', p: g, v: .8}); return }
+  if (hypot(sp[0] - m.pos[0], sp[2] - m.pos[2]) > 2.05 || fr < .2) { const g = madd(m.pos, f0, 1.1); g[1] = surf(g[0], g[2], m.pos[1] + .5); emit('stomp', {id: -1, p: g, f: 1, m: m.id}); emit('snd', {n: 'land', p: g, v: .8}); return }
   emit('stomp', {id: H ? H.id : -1, p: sp, f: 1, m: m.id});
   if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return;
   /* what is under the sole: the head, the trunk, a limb, or nothing (they rolled clear) */
@@ -256,6 +259,12 @@ function monSeize(m, H) {
   setState(H, 'held'); m.vic = H.id; m.kv = null; m.fatal = false; m.ht = 0;
   setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
   H.scrN = 0; scream(H, 1); emit('snd', {n: 'growl', p: m.pos, id: m.id});
+}
+/* someone a creature has lifted and is holding (state 'hold', not a kill): after the first half second of the lift
+   their chest is held where its hands are, firmly (41-ragdoll ragStep); the rest of the body hangs and kicks */
+function heldFirm(e, t) {
+  if (e.state != 'held' || e.by == null || !(t > .45)) return false;
+  const m = G.ents.find(x => x.id === e.by); return !!m && m.state == 'hold';
 }
 /* where its hands hold someone: between them (the rig's real hands), else in front of its chest */
 function holdPoint(m) {
@@ -385,7 +394,9 @@ function monCombatStep(m, I, dt) {
     /* hold the button on the first swipe: it becomes the overhead smash */
     if (a.v == 1 && !a.hits.length && a.t < .3 && m.ground && I.ah) { a.ht = (a.ht || 0) + dt; if (a.ht >= MC.chargeT) { m.anim = {n: 'smash', t: a.t, len: 9, ch: 0, rel: null}; emit('snd', {n: 'growl', p: m.pos, id: m.id}); return } }
     swipeStep(m, a);
-    if (I.atk && a.t > .3) m.qAtk = 1;
+    /* a press during the swing (not the one that started it) is kept for the chain; the window for the next press runs from the end of the blow */
+    a.age = (a.age || 0) + dt; if (a.t >= .53) m.comboT = G.t;
+    if (I.atk && a.age > .08) m.qAtk = 1;
     if (m.qAtk && a.t >= MC.chainAt) { m.qAtk = 0; m.anim = null; monAttack(m, I); return }
   } else if (a.n == 'smash') {
     if (a.rel == null) { a.ch = clamp((a.t - .1) / 1.0); if (!I.ah || a.t > 1.7) { a.rel = a.t; a.len = a.t + .85; emit('snd', {n: 'mswing', p: m.pos, id: m.id}) } }
@@ -403,7 +414,7 @@ function monRegen(m, dt) {
   if (!m.regen) return;
   /* feeding or out of everyone's reach it knits faster */
   const feed = m.state == 'hold' || m.state == 'kill', alone = !hunters().some(h => alive(h) && dist(h.pos, m.pos) < 30);
-  m.life = min(m.maxLife, m.life + dt * MC.regenRate * (feed || alone ? 1.8 : 1) * smooth(MC.regenDelay, MC.regenDelay + 3, wait));
+  m.life = min(m.maxLife, m.life + dt * MC.regenRate * m.maxLife * (feed || alone ? 1.8 : 1) * smooth(MC.regenDelay, MC.regenDelay + 3, wait));
 }
 /* blows from several people at once land harder: it cannot face all of them */
 function monGang(m, src) {
