@@ -128,7 +128,7 @@ const PARTS = {
     const d2 = g.E(`dist(G.ents.find(x=>x.id==${X}).pos,G.me.pos)`), again = g.E(`G.ents.find(x=>x.id==${X}).fw==G.me.id`);
     check(!again && d2 > 20, `and it goes its own way (${d2.toFixed(0)} m off after 40 s)`);
     const iss = analyse(g.samples());
-    check(iss.length == 0, `nobody stuck (${iss.length})`);
+    check(iss.length == 0, `nobody stuck (${iss.length}: ${iss.slice(0, 4).map(q => q.kind + " " + q.id + "@" + q.t + " " + q.span + "s " + q.why).join(" | ")})`);
   },
   runaway() {
     const g = night({role: 'h', pre: 'SET.max=8;SET.mon=1;SET.opt.hard=1;SET.opt.comp=1;SET.len=15', me: 'idle', seed: seed0 + 2, post: CALM});
@@ -147,7 +147,7 @@ const PARTS = {
     }
     const near = g.E(`min(99,...hunters().filter(h=>h!==G.me&&alive(h)).map(h=>dist(h.pos,G.me.pos)))`);
     console.log(`  running off: alone (nobody following, nobody within 30 m) after ${alone < 0 ? 'never' : alone + ' s'}; nearest teammate ${near.toFixed(0)} m at the end`);
-    check(alone > 0 && alone <= 90 && near > 30, 'a player who keeps running off gets away and is on their own');
+    check(alone >= 20 && alone <= 90 && near > 30, 'a player who keeps running off gets away and is on their own (after 20-90 s: followers do try to keep up)');
   },
   nights() {
     for (const [k, pre] of [['8 people', 'SET.max=8;SET.mon=1;SET.opt.hard=1;SET.opt.comp=1;SET.len=10'], ['12, two monsters', 'SET.max=12;SET.mon=2;SET.opt.hard=2;SET.opt.comp=2;SET.len=10']]) {

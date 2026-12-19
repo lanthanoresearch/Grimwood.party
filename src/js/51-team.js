@@ -38,7 +38,12 @@ function pickLead(c) {
   c.lead = M.length ? M[0].id : c.m[0];
 }
 /* how many groups the AI wants now (asked again every few minutes, so groups split and merge over the night) */
-function wantCrews(n) { const r = r01(); return n <= 2 ? 1 : n <= 4 ? (r < .45 ? 2 : 1) : n <= 6 ? (r < .75 ? 2 : r < .9 ? 1 : 3) : n <= 8 ? (r < .55 ? 2 : 3) : (r < .3 ? 2 : 3) }
+function wantCrews(n, was) {
+  const r = r01();
+  /* a big game: usually the other of 2 and 3 from last time, so the groups really do split and merge */
+  if (n > 6 && (was == 2 || was == 3)) return r < (was == 3 ? .6 : .75) ? 5 - was : was;
+  return n <= 2 ? 1 : n <= 4 ? (r < .45 ? 2 : 1) : n <= 6 ? (r < .75 ? 2 : r < .9 ? 1 : 3) : n <= 8 ? (r < .55 ? 2 : 3) : (r < .3 ? 2 : 3);
+}
 /* the crew's average of a trait */
 const crewT = (c, k) => { const M = c.m.map(ent).filter(Boolean); return M.length ? M.reduce((s, h) => s + (h.ai[k] ?? .5), 0) / M.length : .5 };
 
@@ -102,7 +107,7 @@ function crewTick() {
     for (const c of CREW.L) { const L = ent(c.lead); if (L) { const d = dist2(L.pos, h.pos); if (d < bd) { bd = d; b = c } } }
     if (b) { b.m.push(h.id); h.ai.cr = b.id } else newCrew([h]);
   }
-  if (G.t > CREW.wt) { CREW.wt = G.t + 110 + r01() * 100; CREW.want = wantCrews(AI.length) }
+  if (G.t > CREW.wt) { CREW.wt = G.t + 100 + r01() * 80; CREW.want = wantCrews(AI.length, CREW.want) }
   const H = hunters().filter(h => alive(h) && !h.kst);
   const danger = c => c.m.some(id => { const h = ent(id), T = h && h.ai.threat; return T && G.t - T.t < 8 && dist2(T.p, h.pos) < 35 });
   for (const c of CREW.L) {
@@ -119,6 +124,11 @@ function crewTick() {
     /* frightened and few: find the others */
     if ((!c.g || c.g.k != 'meet') && c.m.length <= 2 && CREW.L.length > 1 && (crewT(c, 'fear') > .42 || danger(c))) {
       const o = nearestCrew(c, L); if (o) c.g = {k: 'meet', cid: o.id, p: [...ent(o.lead).pos], at: null, until: G.t + 60, dw: 0, run: 1};
+    }
+    /* a loner gets lonely: after a while on their own (longer for the bold and curious) they go and find the others */
+    if (c.m.length == 1 && CREW.L.length > 1 && !L.fw && (!c.g || c.g.k != 'meet' && c.g.k != 'check')) {
+      c.lone ??= G.t + 60 + r01() * 70 + 70 * L.ai.brave * (L.ai.cur ?? .5);
+      if (G.t > c.lone) { const o = nearestCrew(c, L); if (o) c.g = {k: 'meet', cid: o.id, p: [...ent(o.lead).pos], at: null, until: G.t + 90, dw: 0} }
     }
     const g = c.g;
     if (g && g.k == 'check') { const h = ent(g.id); if (!h || !alive(h) || !(h.state == 'down' || h.state == 'crawl' || bleeding(h))) c.g = null; else g.p = [...h.pos] }
@@ -236,12 +246,13 @@ function followMove(e, A, I, P, face, scan, dt) {
   A.why = 'follow';
   const d = dist2(P.pos, e.pos), pv = hypot(P.vel[0], P.vel[2]);
   const away = pv > .5 ? (P.vel[0] * (P.pos[0] - e.pos[0]) + P.vel[2] * (P.pos[2] - e.pos[2])) / (pv * max(d, .1)) : 0;
-  /* are they trying to lose me? running off, or leaving me far behind */
-  if (pv > 3 && away > .5 && d > 5) A.lag += dt;
-  else if (d > 16 && away > .25) A.lag += dt * .7;
-  else if (d < 9) A.lag = max(0, A.lag - dt * .2);
-  if (d > 45) A.lag += dt;
-  if (A.lag > (A.fk == 'cmd' ? 14 : 5)) { letGo(e, 'lost'); return }
+  /* are they trying to lose me? Keeping up with someone who runs is fine; the gap growing and growing is not:
+     a player who keeps running off gets away (owner message 64), after half a minute or so */
+  const gap = d - (A.pd ?? d); A.pd = d;
+  if (d > 13 && away > .25 && gap > -.02) A.lag += dt * (d > 30 ? 1.6 : 1);
+  else if (d < 10) A.lag = max(0, A.lag - dt * .3);
+  if (d > 60) A.lag += dt * 2;
+  if (A.lag > (A.fk == 'cmd' ? 16 : 6)) { letGo(e, 'lost'); return }
   if (A.fk == 'self') {
     const c = crewOf(e), L = c && ent(c.lead);
     if (G.t > A.fe || L && L !== e && dist2(L.pos, P.pos) > 85) { letGo(e, 'back'); return }
