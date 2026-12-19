@@ -1,0 +1,8 @@
+.smoke/
+node_modules/
+.claude/
+.smoke*/
+.shots-*/
+.cache/
+__pycache__/
+server/node_modules

@@ -1,0 +1,82 @@
+# Stream: weapons (reality check every weapon and tool)
+
+Builds on stream monster-play (merged first: the aim dot shows where your action lands). Read monster-play.md.
+
+## Owner's words (verbatim)
+"reality check weapons and stuff. Like the shotgun barely aims where I'm pointing it. The pitchfork, everything else, pretty much
+just points straight forward. Doesn't matter where I'm aiming. The hatchet or axe is actually upside down, so I'm hitting with the
+flat side."
+
+## Work
+1. Every item that can be held (read the item tables: WPN, CARRY in 39-stats, the kit/held-prop models in 14-kit and heldProps in
+   85-fx-camera-input, use logic in 40-sim): held the right way round in the right hand(s) with a real grip (axe/hatchet blade
+   forward and edge leading, pitchfork tines forward, shotgun stock to the shoulder, knife edge down, torch and flashlight
+   upright, rocks and sticks naturally), in first and third person, for people of every size and for the monster (club/throw).
+2. Aiming is true for every weapon: the shot/throw/swing goes exactly where the camera/aim dot points, in yaw AND pitch, in first
+   and third person (third person: ray from the camera through the dot, then from the muzzle/hand to the hit point, handling
+   parallax near walls), with a matching body pose (arms and weapon follow the aim pitch; upper body twists toward the aim).
+   Shotgun: pellets spread around the aimed point with realistic spread and falloff; rifle/pistol if any likewise; thrown items
+   follow the predicted arc shown by the dot.
+3. Melee is a real swing in the aimed direction: pitchfork thrusts where you aim (up at a climber, down at someone on the ground),
+   axe/hatchet chops with the edge (hit detection along the blade's path, the edge must lead), stick/club swings; damage, reach and
+   timing per weapon, with hit reactions (works with monster-combat's hit-stop/ragdoll feedback).
+4. Reality check every weapon's stats and feel: weight, swing speed, reload, ammo, noise, damage against the monster, knockback,
+   stamina use; balance with 39-stats; consistent on keyboard/mouse, controller and touch.
+5. Tests: a per-weapon test that aims at targets placed at different yaw/pitch/distances (above, below, left, right, near, far) in
+   first and third person and asserts the hit point is within a small tolerance of the aim dot; frame sequences of each weapon's
+   use that you look at (grip orientation, edge leading).
+
+## Added later by the owner: friendly fire
+"Friendly fire seems to send allies into the netherworld."
+- Hitting a teammate (shotgun, melee, thrown items, fire) must never launch them out of the world, through the ground or into
+  the sky: find the root cause (unclamped impulses into the active ragdoll, pellets summing huge knockback, velocity applied
+  in the wrong units/frame, a NaN, ground collision skipped at high speed, net snapshots extrapolating) and fix it: clamp and
+  scale impulses per hit and per frame, continuous collision for fast bodies, NaN guards, and a safety net that recovers any
+  body that leaves the valid world volume. Friendly fire itself follows the Advanced option (on/off/reduced; see
+  join-anytime.md) and, when on, does believable damage and reactions like any hit. Test: shotgun, axe, pitchfork, thrown
+  rock and torch at point blank against a teammate on flat ground, slopes, in water, while climbing, while down; assert the
+  body stays within plausible bounds and settles.
+
+## Added later by the owner: starting kit is only a start
+"make sure like your starting attributes, like what weapon you're holding, make sure that is only how you start. If you start with
+something that slows you down and then you instantly drop it, you now have the speed boost of somebody with nothing. Like, that's
+just showing you what each thing does and how to start."
+- Stats from carried things are live: heroStatsOf(e) (39-stats.js) already recomputes from what the person holds right now
+  (tool, light, nvg, helm via kitOfEnt; empty hands count as 'none'). Verify end to end that every movement/stamina/noise/etc.
+  consumer reads the live value (no stat copied at spawn), that picking up, dropping, giving and throwing items change stats on
+  the next frame on host and clients, and that worn outfits (ghillie, thermal gear) count only while worn. Add a test: start
+  with the heaviest item, measure run speed, drop it, measure again (must equal a fresh empty-handed character's speed).
+- In the customize screen, label the kit section "Starting kit" with a one-line note: "What you start the night holding. Your
+  stats change with whatever you carry."
+
+## Added later by the owner (message 66): every weapon works; ammo; a real first-person body
+Owner (verbatim parts): "Make sure like pitchforks, sticks, crowbars, stab, or crowbars, axes, and different things can hit. Make
+sure guns shoot. Make sure that if you find another gun, you can pick up the ammo from that gun as well. make sure that you have
+control of your person in a realistic way. And when you're on the ground or whatever, if you're in first-person view, you can't
+look around and stare out the back of your head like you have eyeballs. Make sure that in first-person view, you can only look
+where your head can be. And if the monsters put you on your back or on your face, then you can't really look around and see things
+and stuff like that. Make sure the monster, and people for that matter, even if they're running and stuff, that first-person view
+isn't ever obstructed by the thing. You should be able to look down, see your torso and your body and stuff, but you shouldn't ever
+be like, oh, I can't see anything." ... "Make sure the dot for where you're attacking and stuff isn't like glitching and fuzzing
+around all over the place."
+- Every melee item (pitchfork, stick, crowbar, axe, hatchet, knife, club, anything held) reliably hits what the dot is on, in
+  reach, with the right damage and reaction; every gun fires every time it has ammo (sound, flash, hit). Test each one.
+- Ammo: walking over or using a gun of the same kind takes its ammo (prompt: "Take 2 shells"); a different gun can be swapped.
+- First person: the view is limited to what a neck can do relative to the body (yaw about +/-90 deg standing, less crouched;
+  pitch limits), and the body turns to follow when you look further while standing. Lying on your back or face, pinned, held or
+  downed: the view is locked to the head's real direction with only small free look. Never see out of the back of your head.
+- First person is never blocked by your own body, arms, held item, hair, hood or the monster's own body/arms/snout, running
+  included; looking down shows your torso, legs and feet in place (people and the monster). Check every animation state.
+- The aim dot is steady (no jitter or flicker).
+
+## Added later by the owner (message 72): fighting bare-handed
+"when you have nothing in your hands, you can still fight with your hands. It'll do very little damage, but you can still fight
+and scream or fight and do things."
+- Empty hands: the attack action punches/shoves (alternating hands, a short combo), aimed like other melee, with real
+  animation, reach, tiny damage to the monster (a little stagger only on a lucky hit to the head), a shove that can push a
+  person, and a struggle/punch-back when grabbed (works with the existing fight-back). Same on every input.
+
+## Added later by the owner (message 74): weapons while on the ground
+On the ground (downed, knocked down, crawling): torches are dropped beside you (still lit); sticks, pitchforks and other long
+items can only jab weakly; axes/clubs cannot be swung properly (weak jab or nothing); pistols and shotguns can still be aimed
+and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md has the getting-up side.
