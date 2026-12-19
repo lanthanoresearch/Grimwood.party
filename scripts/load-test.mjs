@@ -17,7 +17,8 @@ import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
-const S_BYTES = 5100;      // one snapshot of a 12-person night, as packed by the game (measured: 5030-5074 bytes)
+const S_BYTES = 850;       // one snapshot of a 12-person night on average: deltas with a keyframe every 2 s (scripts/net-size.mjs;
+                           // whole snapshots were 5100 B before delta snapshots, docs/work/net.md)
 const IN_BYTES = 290;      // one input message (measured)
 const IN_HZ = 33, S_HZ = 20, PER = 12;
 

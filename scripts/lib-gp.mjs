@@ -7,12 +7,16 @@ import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 
-export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low'} = {}) {
+export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 400, day = true, quality = 'low', pre = '', seed = 0} = {}) {
+  /* pre: extra script run before the night is set up, e.g. "SET.max=12;SET.mon=2" */
   out = resolve(out); mkdirSync(out, {recursive: true});
-  const errs = [];
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
     /* one process for the GPU: on a shared, loaded machine the separate GPU process gets killed for memory */
     '--in-process-gpu', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
+  try { return await boot2(b, {out, role, w, h, day, quality, pre, seed}) } catch (err) { await b.close().catch(() => {}); throw err }
+}
+async function boot2(b, {out, role, w, h, day, quality, pre, seed}) {
+  const errs = [];
   const p = await b.newPage({viewport: {width: w, height: h}});
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message + '\n' + (e.stack || '')) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
@@ -20,12 +24,15 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   await p.addInitScript(q => { window.__T = 1; if (q) try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, quality);
   /* QA_NOAUDIO=1: no sound bank (it is built in the background for the first minute or so and is the biggest memory user then) */
   if (process.env.QA_NOAUDIO) await p.addInitScript(() => { window.__NOAUDIO = 1 });
+  /* seed=N: Math.random is a seeded generator (the game binds it at load), so a run can be repeated exactly;
+     window.__seed(n) re-seeds it between cases */
+  if (seed) await p.addInitScript(s => { let a = s >>> 0; window.__seed = n => { a = n >>> 0 }; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }, seed);
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (quality) await E(`Q=QUAL['${quality}'];0`);
-  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`);
+  await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1)`);
   await E(`$('bGo').click()`);
   /* skip the cutscene without drawing it (drawing it only costs memory on a loaded test machine) */
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
@@ -33,6 +40,9 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');0`);
   if (day) await E('window.DAY=1');
   let n = 0;
+  /* in third person the game reads where you look from the camera; frames driven without drawing keep a
+     stale camera, so test loops put the camera behind the person looking along IN.yaw / IN.pitch first */
+  await E(`window.__aim=()=>{const h=G.me,Y=IN.yaw,P=IN.pitch,D=[Math.sin(Y)*Math.cos(P),Math.sin(P),Math.cos(Y)*Math.cos(P)];CAMV.D=D;CAMV.pos=madd(add(h.pos,[0,1.6,0]),D,-3)};0`);
   const api = {
     p, E, errs, out,
     /* run the whole game loop (sim + rig + draw) for n frames of dt */

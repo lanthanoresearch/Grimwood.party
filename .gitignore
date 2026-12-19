@@ -5,3 +5,4 @@ node_modules/
 .shots-*/
 .cache/
 __pycache__/
+server/node_modules

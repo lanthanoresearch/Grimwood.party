@@ -36,6 +36,7 @@ function meFrom(me) {
   if (!me) return;
   acctSet('id', me.id); acctSet('fc', me.fc || ''); acctSet('st', me.st || null);
   ME.devices = me.devices || 1; ME.push = me.push || 0;
+  if (me.pv && typeof me.pv == 'object') ME.pv = me.pv; if (me.made) ME.made = me.made;   // for your profile (95b-profiles)
 }
 /* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
 function adopt(me) {
@@ -70,12 +71,16 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
-    ACCT.ready = true; frStart();
+    ACCT.ready = true; frStart(); setTimeout(statFlush, 1500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
   else if (op == 'others') { ACCT.msg = m.n ? (m.n == 1 ? 'One other device was' : m.n + ' other devices were') + ' signed out.' : 'No other device was signed in.'; meFrom(m.me) }
-  else if (op == 'stat') meFrom(m.me);
+  else if (op == 'stat') {
+    /* not counted (another device of this account sent a night just before): it goes back in the queue for later */
+    if (m.took === 0 && statFlush.sent) { const Q = store.get('statq', []); Q.unshift(statFlush.sent); store.set('statq', Q.slice(-30)) }
+    statFlush.sent = null; meFrom(m.me);
+  }
   else if (op == 'look') frLinkLook(m);
   accRedraw();
 };
@@ -158,6 +163,9 @@ function drawAccount(p) {
   head.append(nm, fc, share); if (st) head.append(st);
   p.append(head);
   if (!on) p.append(setNote(Net.kind == 'tabs' ? 'There is no game server here, so there are no accounts or friends. Everything is saved on this device.' : 'You are offline. Your name, look and settings are saved on this device and reach your account when the game connects.'));
+  /* your profile: what other players see, and the switches for the optional details */
+  const pr = btnCtl('Your profile', 'Open', () => profOpen('me'), 'Your look, name, friend code, totals and achievements, as other players see them, and what else they may see.', svg('user'));
+  p.append(pr);
   const L = [
     btnCtl('Use this account on another device', 'Get a code', linkAsk, 'A code, a QR code and a link that sign another phone or computer in as you. Works once, for ten minutes.', svg('phone')),
     btnCtl('Sign in with another account', 'Sign in', () => signinAsk(), 'Use the account from another device here, with its sign-in code or your recovery code.', svg('key'))];
@@ -312,20 +320,26 @@ function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'func
 Net.on.fr = m => {
   if (m.from != 'server') return;
   const op = m.op;
-  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
+  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
   if (op == 'up' && m.f) { frUp(m.f); return }
+  /* the player directory, profiles, privacy and blocks (95b-profiles) */
+  if (op == 'dir') { dirGot(m); return }
+  if (op == 'prof') { profGot(m); return }
+  if (op == 'pv') { if (m.ok && m.pv) { ME.pv = m.pv; if (PROF.p && PROF.want && PROF.want.me) PROF.p.pv = m.pv; profSync() } return }
+  if (op == 'blk') { if (m.err) toast(m.err, 4); else if (m.ok) toast(m.v ? (cleanName(m.name) || 'They') + ' is blocked.' : 'Unblocked.'); return }
   if (op == 'gone') { FR.fr = FR.fr.filter(f => f.id != m.id); frChanged(); return }
   if (op == 'req' && m.r) { FR.rin = [...FR.rin.filter(r => r.id != m.r.id), m.r]; ncReq(m.r); frChanged(); return }
   if (op == 'yes' && m.f) {
     const t = (cleanName(m.f.name) || 'Someone') + ' accepted your friend request';
-    if (!$('fr').hidden) frMsg(t + '.', 'good'); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
+    if (!$('fr').hidden && PROF.view == 'friends') frMsg(t + '.', 'good'); else if (!$('fr').hidden) toast(t + '.', 4); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
     pushAskSoon(m.f.name); return;
   }
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
   if (op == 'add') {
-    if (m.err) { for (const k in FR.pend) delete FR.pend[k]; frMsg(m.err, 'bad'); if ($('fr').hidden) toast(m.err, 4) }
-    else { const t = 'Friend request sent to ' + (cleanName(m.name) || 'them') + '.'; frMsg(t, 'good'); if ($('fr').hidden) toast(t) }
+    const away = $('fr').hidden || PROF.view != 'friends';   // the Friends view says it in its own line
+    if (m.err) { for (const k in FR.pend) delete FR.pend[k]; frMsg(m.err, 'bad'); if (away) toast(m.err, 4) }
+    else { const t = 'Friend request sent to ' + (cleanName(m.name) || 'them') + '.'; frMsg(t, 'good'); if (away) toast(t) }
     frChanged(); return;
   }
   if (op == 'ok') { if (m.ok) { const t = 'You and ' + (cleanName(m.name) || 'them') + ' are friends now.'; frMsg(t, 'good'); toast(t); pushAskSoon(m.name) } else if (m.err) toast(m.err, 4); frChanged(); return }
@@ -403,37 +417,61 @@ function ncTick() {
 setInterval(ncTick, 250);
 
 /* ---------- the Friends panel ---------- */
-function frOpen() {
+function frOpen(v) {
   audioInit && audioInit();
   if ($('fr').hidden) { FR.msg = ''; FR.msgK = '' }
-  $('fr').hidden = false; frDraw(); freePtr && freePtr();
+  if (v != 'prof') PROF.ret = null;
+  $('fr').hidden = false; frView(typeof v == 'string' ? v : 'friends'); frMeAv(); freePtr && freePtr();
   for (const n of [...NC.list]) if (n.k != 'ask') ncDrop(n.id);   // the panel lists what they said
   if (Net.kind == 'online' && ACCT.ready) Net.send('fr', {op: 'list'});
-  if (DEV != 'touch') setTimeout(() => { const b = $('fr').querySelector('.frl button,#frCode'); b && b.focus({preventScroll: true}) }, 30);
+  if (DEV != 'touch' && v != 'prof') setTimeout(() => { const b = $('fr').querySelector('.frl button,#frCode'); b && b.focus({preventScroll: true}) }, 30);
 }
+/* Back: a profile opened from a list goes back to that list; otherwise the panel closes. quiet: close for good */
 function frClose(quiet) {
-  if ($('fr').hidden) return; $('fr').hidden = true;
+  if ($('fr').hidden) return;
+  if (!quiet && PROF.view == 'prof' && PROF.ret) {
+    const r = PROF.ret, id = PROF.want && PROF.want.id; PROF.ret = null; frView(r);
+    if (DEV != 'touch') setTimeout(() => { const b = id && $('fr').querySelector('[data-id="' + id + '"] button,[data-pid="' + id + '"]') || $('frTabs').querySelector('[aria-selected=true]'); b && b.focus({preventScroll: true}) }, 30);
+    return;
+  }
+  $('fr').hidden = true; stageStop(); PROF.edit = false;
   if (!quiet && DEV != 'touch') { const b = !$('pause').hidden ? $('bFrP') : !$('lobby').hidden ? $('bInv') : !$('menu').hidden ? $('bFr') : null; b && !b.hidden && b.focus({preventScroll: true}) }
 }
 function frMsg(t, k) { FR.msg = t; FR.msgK = k || ''; const m = $('frMsg'); if (m) { m.textContent = t; m.className = 'frmsg ' + (k || '') } }
 /* one person: a dot for where they are, the name, a line under it, and what you can do */
-function frRow(name, line, dot, acts, cls) {
-  const r = el('div', 'frr' + (cls ? ' ' + cls : ''));
+/* who: someone with an id or a friend code: their look shows next to the name, and the name opens their profile */
+function frRow(name, line, dot, acts, cls, who) {
+  const r = el('div', 'frr' + (cls ? ' ' + cls : '') + (who ? ' pr' : ''));
   const d = el('i', 'dot ' + (dot || 'off'));
-  const t = el('div', 'frt'); t.append(el('b', null, name)); if (line) t.append(el('span', null, line));
+  const t = el(who ? 'button' : 'div', 'frt'); t.append(el('b', null, name)); if (line) t.append(el('span', null, line));
+  if (who) {
+    const av = portEl(who.ap, {w: 38, h: 38, frame: 'bust'}, 'av'); av.append(d);
+    const w = el('div', 'frtw'); w.append(...t.childNodes); t.append(av, w);
+    t.setAttribute('aria-label', name + (line ? ', ' + line : '') + '. Open their profile.');
+    if (who.id) t.dataset.pid = who.id;
+    t.onclick = () => profOpen(who);
+    r.append(t);
+  } else r.append(d, t);
   const a = el('div', 'fra'); for (const x of acts) if (x) a.append(x);
-  r.append(d, t, a); return r;
+  r.append(a); return r;
 }
 const frBtn = (t, cls, fn, ic, aria) => { const b = el('button', cls); if (ic) { b.innerHTML = svg(ic); b.append(el('span', null, t)) } else b.textContent = t; if (aria) b.setAttribute('aria-label', aria); b.onclick = fn; return b };
 const sec = (t, n) => { const h = el('h3', 'frh', t); if (n != null) h.append(el('small', null, String(n))); return h };
 function frDraw() {
-  const L = $('frL'), R = $('frR'); if (!L) return;
+  const L = $('frL'), R = $('frR'); if (!L || PROF.view != 'friends') return;
   const on = Net.kind == 'online' && ACCT.ready;
   $('frMy').textContent = ME.fc ? fmtFc(ME.fc) : '------'; $('bFrShare').disabled = !ME.fc;
   /* keep focus on the same control through a redraw */
   const fid = document.activeElement && $('fr').contains(document.activeElement) && document.activeElement.dataset.k, ls = L.scrollTop;
   L.textContent = '';
+  /* the AI people of this game (95c): their profiles last only for the game, and work offline too */
+  const AI = typeof aiPeople == 'function' ? aiPeople() : [];
+  /* while you watch the others (dead), the one you are watching comes first and says so */
+  const watching = G.me && !alive(G.me) && G.phase == 'play' ? CAMV.who : null;
+  if (watching != null) AI.sort((x, y) => (y.ai == watching) - (x.ai == watching));
+  const aiRows = () => { for (const a of AI) L.append(frRow(a.name, (a.ai == watching ? 'Watching · ' : '') + (a.mon ? 'AI monster · this game only' : 'AI player · this game only'), 'ai', [el('span', 'frtag ai', 'AI')], 'ai', a)) };
   if (!on) {
+    if (AI.length) { L.append(sec('In this game', AI.length)); aiRows() }
     L.append(el('div', 'frempty', Net.kind == 'online' ? 'Signing in...' : Net.kind == 'tabs' ? 'Friends need the game server, and there is none here.' : 'You are offline. Friends come back when the game reaches its server.'));
   } else {
     const code = myGameCode();
@@ -442,17 +480,18 @@ function frDraw() {
     if (inv.length) {
       L.append(sec('Invites'));
       for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', 'Invited you · ' + [PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], cleanTitle(g.name)].filter(Boolean).join(' · '), 'inv',
-        [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')])) }
+        [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')], '', {id: i.id, fc: i.fc, name: i.name, ap: (frById(i.id) || {}).ap})) }
     }
     if (FR.rin.length) {
       L.append(sec('Friend requests', FR.rin.length));
-      for (const r of FR.rin) L.append(frRow(cleanName(r.name) || 'Someone', 'Wants to be friends · ' + fmtFc(r.fc), 'req', [frBtn('Accept', 'sm go', () => frAnswer(r, true)), frBtn('Decline', 'sm', () => frAnswer(r, false))]));
+      for (const r of FR.rin) L.append(frRow(cleanName(r.name) || 'Someone', 'Wants to be friends · ' + fmtFc(r.fc), 'req', [frBtn('Accept', 'sm go', () => frAnswer(r, true)), frBtn('Decline', 'sm', () => frAnswer(r, false))], '', r));
     }
     /* the people in this game */
     const P = inGamePeople(), here = new Set(P.map(p => p.fc).filter(Boolean));
-    if (P.length) {
-      L.append(sec('In this game', P.length));
-      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', p.host ? 'Hosting' : '', 'here', [frAddBtn(p.fc, p.name)]));
+    if (P.length || AI.length) {
+      L.append(sec('In this game', P.length + AI.length));
+      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', p.host ? 'Hosting' : '', 'here', [frAddBtn(p.fc, p.name)], '', p.fc ? p : null));
+      aiRows();
     }
     /* friends who are in this game are listed above, once */
     const all = frSorted(), F = all.filter(f => !here.has(f.fc) && !(code && f.code == code));
@@ -463,7 +502,7 @@ function frDraw() {
       if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
       if (code) { const sent = Date.now() - (FR.invSent[f.id] || 0) < 20e3, b = frBtn(sent ? 'Invited' : 'Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.disabled = sent; b.dataset.k = 'i' + f.id; acts.push(b) }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + cleanName(f.name)); mo.dataset.k = 'm' + f.id; acts.push(mo);
-      L.append(frRow(cleanName(f.name) || 'No name', presTxt(f) + (f.mute ? ' · muted' : ''), f.st, acts, f.st == 'off' ? 'off' : ''));
+      L.append(frRow(cleanName(f.name) || 'No name', presTxt(f) + (f.mute ? ' · muted' : ''), f.st, acts, f.st == 'off' ? 'off' : '', f));
     }
   }
   L.scrollTop = ls;
@@ -473,14 +512,14 @@ function frDraw() {
   $('frMsg').textContent = FR.msg || ''; $('frMsg').className = 'frmsg ' + (FR.msgK || '');
   if (on && FR.rout.length) {
     const w = el('div', 'frdyn'); w.append(sec('Asked', FR.rout.length));
-    for (const r of FR.rout) w.append(frRow(cleanName(r.name) || 'Someone', 'Waiting for an answer', 'sent', [frBtn('Cancel', 'sm', () => { Net.send('fr', {op: 'cancel', id: r.id}); FR.rout = FR.rout.filter(x => x !== r); frChanged() })]));
+    for (const r of FR.rout) w.append(frRow(cleanName(r.name) || 'Someone', 'Waiting for an answer', 'sent', [frBtn('Cancel', 'sm', () => { Net.send('fr', {op: 'cancel', id: r.id}); FR.rout = FR.rout.filter(x => x !== r); frChanged() })], '', r));
     R.append(w);
   }
   const here = new Set(inGamePeople().map(p => p.fc));   // the people in this game are listed on the left already
   const rec = recentList().filter(r => frRel(r.fc) != 'friend' && !here.has(r.fc)).slice(0, 12);
   if (on && rec.length) {
     const w = el('div', 'frdyn'); w.append(sec('Played with recently'));
-    for (const r of rec) w.append(frRow(cleanName(r.name) || 'Someone', ago(Date.now() - r.at), 'rec', [frAddBtn(r.fc, r.name)]));
+    for (const r of rec) w.append(frRow(cleanName(r.name) || 'Someone', ago(Date.now() - r.at), 'rec', [frAddBtn(r.fc, r.name)], '', {fc: r.fc, name: r.name, ap: r.ap}));
     R.append(w);
   }
   if (fid) { const b = $('fr').querySelector('[data-k="' + fid + '"]'); b && b.focus({preventScroll: true}) }
@@ -496,7 +535,7 @@ function frMore(f) {
 /* who is in the game I am in, with their friend codes (the host passes them on in 'lob') */
 function inGamePeople() {
   if (!LB.code || LB.solo || !(LB.host || LB.in)) return [];
-  return LB.players.filter(p => p.id != Net.id).map((p, i) => ({name: p.name, fc: p.fc, host: LB.host ? false : p.id == LB.hostId || i == 0 && !LB.hostId}));
+  return LB.players.filter(p => p.id != Net.id).map((p, i) => ({name: p.name, fc: p.fc, ap: p.ap, host: LB.host ? false : p.id == LB.hostId || i == 0 && !LB.hostId}));
 }
 $('bFr').onclick = () => frOpen();
 $('bFrX').onclick = () => frClose();
@@ -509,7 +548,16 @@ $('bFrAdd').onclick = () => {
 };
 $('frCode').oninput = () => { const i = $('frCode'), v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); i.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v };
 $('frCode').onkeydown = e => { if (e.key == 'Enter') $('bFrAdd').click() };
-addEventListener('keydown', e => { if (e.code == 'Escape' && !$('fr').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); frClose() } }, true);
+/* Esc: steps back like Back, but first leaves what you are typing (a name being changed, a search) */
+addEventListener('keydown', e => {
+  if (e.code != 'Escape' || $('fr').hidden || DLG.on) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const t = e.target;
+  if (PROF.edit && t && t.closest && t.closest('.pfne')) { PROF.edit = false; profDraw(); const b = $('frV3').querySelector('[data-k=name]'); b && b.focus({preventScroll: true}); return }
+  if (t && t.id == 'frQ' && t.value) { $('frQX').click(); return }
+  if (PROF.edit) { PROF.edit = false; profDraw() }   // never leave the panel to reopen half way through a rename
+  frClose();
+}, true);
 
 /* the badge on the menu's Friends button: requests and invites waiting; and how many friends are on */
 function frChanged() {
@@ -517,7 +565,8 @@ function frChanged() {
   const b = $('frBadge'); b.textContent = n; b.hidden = !n;
   $('frOn').textContent = on ? on + ' online' : ''; $('frOn').hidden = !on;
   const pb = $('frBadgeP'); if (pb) { pb.textContent = n; pb.hidden = !n }
-  if (!$('fr').hidden) frDraw();
+  const tb = $('frBadgeT'); if (tb) { tb.textContent = n; tb.hidden = !n }
+  if (!$('fr').hidden) { frDraw(); dirDraw(); profSync() }
   if (!$('lobby').hidden && typeof lobbyUI == 'function') lobbyUI();
   if (FR.res && !$('end').hidden) frResSync();
 }
@@ -530,8 +579,9 @@ function recentNote() {
   for (const p of LB.players) {
     if (!p.fc || p.fc == ME.fc || p.id == Net.id) continue;
     const i = L.findIndex(r => r.fc == p.fc);
-    if (i >= 0) { if (now - L[i].at > 60e3 || L[i].name != p.name) { L[i] = {fc: p.fc, name: p.name, at: now}; ch = 1 } }
-    else { L.push({fc: p.fc, name: p.name, at: now}); ch = 1 }
+    const ap = p.ap ? cleanAp(p.ap) : undefined;   // their look, for the portrait
+    if (i >= 0) { if (now - L[i].at > 60e3 || L[i].name != p.name) { L[i] = {fc: p.fc, name: p.name, ap, at: now}; ch = 1 } }
+    else { L.push({fc: p.fc, name: p.name, ap, at: now}); ch = 1 }
   }
   if (ch) store.set('recent', L.sort((a, b) => b.at - a.at).slice(0, 30));
 }
@@ -540,24 +590,39 @@ setInterval(recentNote, 5000);
 /* ---------- the results: Add friend on the row of each person you played with ---------- */
 function frResults(R, hist) {
   FR.res = null;
-  if (hist || !G.setup || G.setup.solo || !R || Net.kind != 'online' || !ACCT.ready) return;
+  if (hist || !G.setup || !R) return;
   const own = id => { const d = G.setup.ents.find(d => d.id == id); return d && d.own }, rows = $('tbl').querySelectorAll(':scope>.rw');
+  const online = !G.setup.solo && Net.kind == 'online' && ACCT.ready, AI = typeof aiPeople == 'function' ? aiPeople() : [];
   FR.res = [];
   [...R.P, ...R.M].forEach((p, i) => {
-    const o = own(p.id), q = o && LB.players.find(x => x.id == o), row = rows[i];
-    if (!q || !q.fc || q.fc == ME.fc || !row) return;
-    /* the row stays one button (it shows that person); the Add friend button sits on it, at the right */
-    const w = el('div', 'rwf'); row.replaceWith(w); w.append(row);
-    FR.res.push({w, fc: q.fc, name: q.name});
+    const row = rows[i]; if (!row) return;
+    /* the row stays one button (it shows that person); the buttons sit on it, at the right of its last line */
+    const wrap = () => { const w = el('div', 'rwf'); row.replaceWith(w); w.append(row); return w };
+    const a = AI.find(x => x.ai == p.id);
+    if (a) { FR.res.push({w: wrap(), ai: a}); return }   // an AI: its profile, for this game only (95c)
+    if (!online) return;
+    const o = own(p.id), q = o && LB.players.find(x => x.id == o);
+    if (!q || !q.fc || q.fc == ME.fc) return;
+    FR.res.push({w: wrap(), fc: q.fc, name: q.name, ap: q.ap});
   });
   frResSync();
 }
 /* what each row offers, as things change (Add friend, Asked, Accept, Friend) */
 function frResSync() {
   for (const r of FR.res || []) {
-    const old = r.w.querySelector(':scope>.af,:scope>.frtag'), b = frAddBtn(r.fc, r.name, 1);
-    if (old) old.remove(); if (b) r.w.append(b);
-    r.w.classList.toggle('has', !!b);
+    /* their profile, and Add friend (or where you stand with them) */
+    r.w.querySelector(':scope>.rwfa')?.remove();
+    const box = el('div', 'rwfa');
+    if (r.ai) {
+      /* an AI: marked as one, and its profile (no friend button) */
+      const pb = el('button', 'rwp'); pb.append(el('i', 'aibadge', 'AI'), el('span', null, 'Profile')); pb.onclick = e => { e.stopPropagation(); profOpen(r.ai) };
+      pb.setAttribute('aria-label', 'Profile of ' + r.ai.name + ', an AI ' + (r.ai.mon ? 'monster' : 'player'));
+      box.append(pb);
+    } else {
+      const pb = frBtn('Profile', 'rwp', e => { e.stopPropagation(); profOpen({fc: r.fc, name: r.name, ap: r.ap}) }, 'user', 'Profile of ' + (cleanName(r.name) || 'this player'));
+      box.append(pb); const b = frAddBtn(r.fc, r.name, 1); if (b) box.append(b);
+    }
+    r.w.append(box); r.w.classList.add('has'); r.w.classList.toggle('ai', !!r.ai);
   }
 }
 
@@ -673,9 +738,26 @@ try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('messa
 }) } catch (e) {}
 
 /* ---------- totals that follow the account ---------- */
+/* Every night counts, even one played offline or before signing in: it waits on this device (store 'statq') and
+   goes to the account once the game reaches its server. The server takes one night a minute, so a backlog goes
+   out one at a time. */
 function acctStat(R) {
-  if (!ACCT.ready || !R || !ME.tok) return;
+  if (!R) return;
   const p = R.P.find(p => p.id == R.me), m = R.M.find(p => p.id == R.me);
   if (!p && !m) return;
-  acct('stat', {d: {n: 1, s: p && p.ok ? 1 : 0, k: m ? m.k || 0 : 0}});
+  const q = p || m, map = R.opt && R.opt.map;
+  const d = {n: 1, s: p && p.ok ? 1 : 0, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
+  const Q = store.get('statq', []).filter(x => x && x.d); Q.push({d, id: ME.id || null, at: Date.now()});
+  store.set('statq', Q.slice(-30));
+  statFlush();
 }
+function statFlush() {
+  if (!ACCT.ready || !ME.tok || Net.kind != 'online') return;
+  if (Date.now() - (statFlush.last || 0) < 55e3) return;
+  const Q = store.get('statq', []).filter(x => x && x.d), i = Q.findIndex(x => !x.id || x.id == ME.id);   // another account's nights wait for it
+  if (i < 0) return;
+  const x = Q.splice(i, 1)[0]; store.set('statq', Q);
+  statFlush.last = Date.now(); statFlush.sent = x;
+  acct('stat', {d: x.d, ach: typeof achMine == 'function' ? achMine() : undefined});   // achievements, when the game has them (typeof guard)
+}
+setInterval(statFlush, 15e3);
