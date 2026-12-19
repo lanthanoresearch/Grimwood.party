@@ -310,6 +310,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **78.** Create as many backups as you want. Keep the website as live and updated as possible. And keep working on the best possible version of the gsme.
 
+**79.** And achievements don't have a dedicated page on the main menu. And rotating rhe profile player makes them invisible
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
