@@ -13,7 +13,7 @@
    lighting (30-render LIT), the sky (31-sky) and the composite read. The same maths runs here on the CPU
    (wxMoonAt) for the global light levels and for tests. */
 const WX = {
-  force: null,          // tests: 1 clear, 0 overcast, 'mid' a cloud edge on the moon, null the schedule
+  force: null,          // tests: 1 clear, 0 overcast, 0..1 in between, 'mid' a cloud edge on the moon, null the schedule
   seed: null, ev: [], thick: .94, kind: 'normal', wd: [1, 0], v: 5.5,
   mv: 1, mvA: 1, vis: 0, on: 0, adapt: 1,
   U: new Float32Array(64), C: [1, 0, 0, 0], M: [0, 0, 700, .94], O: [0, 0, 0, 0],
@@ -44,6 +44,7 @@ function wxInit(seed, len) {
 function wxCov(tau) {
   const f = WX.force;
   if (f === 1) return .02; if (f === 0) return 1;
+  if (typeof f == 'number') return clamp(1 - f);       /* tests: any amount of clear sky in between */
   if (f === 'mid') return smooth(-10, 10, tau - (G.t || 0) - (WX.mid || 0));  /* a cloud edge right on the moon where you are */
   if (tau < 0) return 1;
   let open = 0, dip = 0;
@@ -86,7 +87,7 @@ function wxTick(cam, on) {
   for (let i = 0; i < 64; i++) WX.U[i] = wxCov(t + WX.mid + (i - 32) * WX_STEP);
   /* uniforms: wind direction, samples per metre of drift, on; moon offset per metre of height, layer height,
      thickness; the drift of the pattern so far (it only feeds the noise) and the window's centre in samples */
-  WX.C = [WX.wd[0], WX.wd[1], 1 / (WX.v * WX_STEP), WX.on];
+  WX.C = [WX.wd[0], WX.wd[1], 1 / (WX.v * WX_STEP), WX.on && (Q.ms ? 1 : 2)];/* 2: low quality, plain cloud edges (no noise per pixel) */
   WX.M = [m[0] / m[1], m[2] / m[1], WX_H, WX.thick];
   const dr = WX.v * t;
   WX.O = [WX.wd[0] * dr, WX.wd[1] * dr, WX.mid / WX_STEP, 0];
@@ -107,7 +108,7 @@ float wxHs(int x,int z){uint h=(uint(x)*1597334677u)^(uint(z)*3812015801u);h=(h^
 float wxN(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*(3.-2.*f);int x=int(i.x),z=int(i.y);return mix(mix(wxHs(x,z),wxHs(x+1,z),u.x),mix(wxHs(x,z+1),wxHs(x+1,z+1),u.x),u.y);}
 float wxS(float f){f=clamp(f,0.,62.999);int i=int(f);int j=i+1;return mix(uWx[i>>2][i&3],uWx[j>>2][j&3],f-float(i));}
 /* cloud cover at a point of the cloud layer (world xz): 0 clear .. 1 overcast */
-float wxCovAt(vec2 X){vec2 o=X-uWo.xy;float j=wxN(o/170.)*.65+wxN(o/74.+vec2(7.1,3.7))*.35;return wxS(32.-dot(X,uWc.xy)*uWc.z+(j-.5)*5.5/* WX_J/WX_STEP: read before the constants exist */-uWo.z);}
+float wxCovAt(vec2 X){vec2 o=X-uWo.xy;float j=uWc.w>1.5?.5:wxN(o/170.)*.65+wxN(o/74.+vec2(7.1,3.7))*.35;return wxS(32.-dot(X,uWc.xy)*uWc.z+(j-.5)*5.5/* WX_J/WX_STEP: read before the constants exist */-uWo.z);}
 /* the moon's light reaching P through the clouds: 1 = all of it */
 float wxMoon(vec3 P){if(uWc.w<.5)return 1.;vec2 X=P.xz+uWm.xy*(uWm.z-P.y);return 1.-wxCovAt(X)*uWm.w;}
 `;
@@ -128,18 +129,83 @@ function wxApply(cam, dt) {
   if (!k) { WX.dim = WX.fd2 = WX.fk = 0; WX.adapt = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
-  const amb = lerp(.56, 1, m);
-  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.58, 1, m));
+  /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
+     message 71: "your little bubble"), never pitch black */
+  const amb = lerp(.68, 1, m);
+  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.68, 1, m));
   env.fogC = env.fogC.map(v => v * lerp(.42, 1, m));
   WX.dim = (1 - m) * .62;
-  /* how far you can make things out without a light: roughly 55-65 m under a clear moon, 15-25 m overcast */
-  const R = lerp(26, 60, m);
+  /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
+     about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
+  const R = lerp(12, 62, m);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
-  const tgt = lerp(1, lerp(1.32, 1.1, m) * (1 - .22 * smooth(.6, 6, WX.near || 0)), k);
+  const tgt = lerp(1, lerp(1.5, 1.1, m) * (1 - .22 * smooth(.6, 6, WX.near || 0)), k);
   WX.adapt = window.__T && WX.settle ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
   env.ex *= WX.adapt;
 }
+
+/* ---- the same light on the CPU, for the AI's senses (docs/work/ai.md, owner message 71) ----
+   nightLight(p): how lit the world point p is, in "moons": 1 is a clear moon on open ground, an overcast night about
+   .1 (less under trees), a step from a torch 3-4, a lit clearing round a campfire 1-3. It is the moon through this
+   night's clouds (wxMoonAt), the trees overhead, the sky's own glow, and every torch, flashlight, lamp and fire near
+   p that has a clear line to it (the same colours and fall-off as the renderer's lights).
+   seeDist(L): how far off a person standing in light L can be made out by someone with no light of their own, in
+   metres (from scripts/measure-dark.mjs; a person's own light is visible much farther, that is the AI's to add). */
+const NL = {t: -1, L: []};
+/* every light in the world, rebuilt at most four times a second */
+function nightLights() {
+  if (abs(T0 - NL.t) < .25 && NL.L.length) return NL.L;
+  NL.t = T0; const L = NL.L = [];
+  const held = e => e.lp && dist(e.lp, e.pos) < 2.5 ? e.lp : add(e.pos, [0, 1.3, 0]);
+  for (const e of G.ents) {
+    if (e.state == 'dead') continue;
+    const t = e.mon ? e.tool : e.lt;
+    if (!t || !t.lit) continue;
+    if (t.k == 'torch') L.push({p: held(e), I: 26, r: 29});
+    else if (t.k == 'flash') L.push({p: held(e), I: 93, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
+  }
+  for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});
+  for (const r of REGL) {
+    if (r.t == 'lamp') L.push({p: fireP(r), I: 55, r: 42});
+    else if (r.t == 'camp' && campLit(r)) L.push({p: add(fireP(r), [0, .5, 0]), I: 33, r: 32});
+  }
+  for (const p of PLIGHTS) {
+    if (p.fire) { L.push({p: [p.x, p.y + .62, p.z], I: 26, r: 28}); continue }
+    const T = PT[p.k]; if (!T || !T.light) continue;
+    const [x, z] = pW(p, T.light[0], T.light[2]); L.push({p: [x, p.y + T.light[1], z], I: 49, r: 34});
+  }
+  return L;
+}
+/* how much of the open sky a point under the trees still gets (1 in the open, about .25 in a thick wood) */
+function canopyAt(x, z) {
+  let c = 0; const cx = floor(x / CH), cz = floor(z / CH);
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const k = chunk(cx + i, cz + j); if (!k) continue;
+    for (const t of k.trees) { const d = hypot(t.x - x, t.z - z); if (d < 6) c += (TREES[t.sp] && TREES[t.sp].dead ? .12 : .5) * (1 - d / 6) }
+  }
+  return clamp(1 - c, .22, 1);
+}
+function nightLight(p, skipOwn) {
+  const night = G.phase == 'play' || G.phase == 'over';
+  if (!night) return 4;
+  const q = clamp(G.t / G.len), dawn = smooth(.955, 1, q);
+  const open = canopyAt(p[0], p[2]), sky = WX.seed == null && WX.force == null ? 1 : wxMoonAt(p);
+  /* the moon through the clouds and the leaves, plus the sky's glow (which falls with the cloud too) */
+  let L = (sky * open + (.07 + .05 * sky) * (.5 + .5 * open)) * (1 + 6 * dawn);
+  for (const l of nightLights()) {
+    if (skipOwn && dist(l.p, skipOwn) < 1.5) continue;
+    const v = sub(p, l.p), d2 = dot(v, v); if (d2 > l.r * l.r) continue;
+    let a = l.I / (d2 + 1.5) * (1 - d2 / (l.r * l.r)) ** 2 / .25;
+    if (l.d) a *= dot(norm(v), l.d) > .83 ? 1 : .03;
+    if (a > .03 && rayTree(l.p, add(p, [0, .5, 0]))) a *= .08;
+    L += a;
+  }
+  return L;
+}
+/* calibrated against scripts/measure-dark.mjs: the distance a standing person lit by L can be made out */
+function seeDist(L) { return clamp(SEE_K * sqrt(max(0, L)), 2, 120) }
+let SEE_K = 44;
