@@ -111,21 +111,36 @@ function wHelpAI(e, A, I, H, face) {
   for (const o of H) {
     if (o === e || !alive(o) || o.kst) continue;
     const st = o.wsw && (o.tired || o.drown || o.under > .4) || o.state == 'down' && o.wd > .25 && (o.under > .3 || o.wcar);
-    if (!st) continue;
+    if (!st || A.wgu && A.wgu[o.id] > G.t) continue;
     const d = dist(o.pos, e.pos);
     if (d < sd) { sd = d; s = o }
   }
   if (!s) { A.wsv = null; return false }
   const me = H.filter(o => o !== s && o.ai && arms(o) && legs(o) == 2 && o.state == 'ok').sort((a, b) => dist(a.pos, s.pos) - dist(b.pos, s.pos))[0];
-  if (me !== e) return false;
-  A.wok = G.t + 1.5;
+  if (me !== e) { A.wsv = null; return false }
+  A.wok = G.t + 1.5; A.why = 'help';
+  /* a rescue that gets nowhere (a bank too steep, a body that will not come): give up on it for a while rather
+     than stand at the edge for ever */
+  if (!A.wsv || A.wsv.id !== s.id) A.wsv = {id: s.id, t0: G.t, t: 0};
+  if (G.t - A.wsv.t0 > 30) { (A.wgu = A.wgu || {})[s.id] = G.t + 40; A.wsv = null; return false }
   face(s.pos, .1);
   if (sd > 1.5) { go(e, I, s.pos, sd > 4 && e.en > 10, 1.1); return true }
   /* got them */
   s.wHelp = {by: e.id, t: G.t};
   if (s.state == 'down') s.helpBy = e.id;
-  if (!A.wsv || G.t > A.wsv.t) A.wsv = {p: shallowNear(s.pos, s), t: G.t + 6};
-  if (go(e, I, A.wsv.p, 0, .7)) { A.wsv = null }
+  if (!A.wsv.p || G.t > A.wsv.t) { A.wsv.p = shallowNear(s.pos, s); A.wsv.t = G.t + 6 }
+  /* at the edge and they are still in the water: they are towed to within a metre of me, so back up the bank,
+     away from them, and pull them out after me */
+  if (go(e, I, A.wsv.p, 0, .7)) {
+    const v = norm([e.pos[0] - s.pos[0], 0, e.pos[2] - s.pos[2]]);
+    /* (ground a person can walk up, step by step: not a bank they would only push against) */
+    for (const da of [0, .6, -.6, 1.2, -1.2, 1.8, -1.8]) {
+      const a = atan2(v[0], v[2]) + da;
+      let ok = true, y = e.pos[1];
+      for (const r of [1.25, 2.5]) { const x = e.pos[0] + sin(a) * r, z = e.pos[2] + cos(a) * r, q = surf(x, z, y + 1); if (q - y > .6 || worldAvoid(x, z) || wBad(e, x, z) > .15) ok = false; y = q }
+      if (ok) { A.wsv.p = [e.pos[0] + sin(a) * 2.5, y, e.pos[2] + cos(a) * 2.5]; A.wsv.t = G.t + 3; break }
+    }
+  }
   if (random() < .01) emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .5});
   return true;
 }

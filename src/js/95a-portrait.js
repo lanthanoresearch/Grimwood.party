@@ -5,7 +5,7 @@
    canvas the page can show anywhere (the player directory, profiles, the Friends panel).
    Portraits are cached by look and framing, made one at a time between frames (a list of 24 never stalls the
    menu), and the profile's large one can be turned by dragging (drawn again as it turns). */
-const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, E: {}};
+const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, ent: null, key: ''};
 /* framings: where the camera looks (in person heights) and how wide */
 const PORT_FRAME = {
   bust: {y: .86, h: .25, d: 2.1, tilt: .02},   // head and shoulders, a touch from above
@@ -48,34 +48,20 @@ function portTarget(w, h) {
 /* a person with this look, standing at rest, turned by yaw (0 faces the camera) */
 /* a look's key: a person's look, or a monster's ({mon: 1, sk: its skin}, for an AI monster's profile) */
 const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) : JSON.stringify(cleanAp(ap));
-/* slot: the turnable stage keeps a person of its own, so the small list portraits (always facing front) never
-   tug its pose back and forth while it turns */
-function portPerson(ap, yaw, slot = 'list') {
-  const key = portKey(ap), S = PORT.E[slot];
-  let e = S && S.key == key ? S.e : null;
-  if (!e) {
+function portPerson(ap, yaw) {
+  const key = portKey(ap);
+  let e = PORT.ent;
+  if (!e || PORT.key != key) {
     if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
     else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: ''}); e.lt = null; e.tool = null; e.nvg = null; e.helm = null; refreshHold(e) }
-    PORT.E[slot] = {e, key}; e.settled = 0;
+    PORT.ent = e; PORT.key = key; e.settled = 0;
   }
-  /* the person turns on the spot: the rig sees the same small turn whatever the angle (no wrap-around jump) */
-  yaw = ((yaw % TAU) + TAU) % TAU;
   e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = yaw; e.pitch = -.04;
   /* a few steps of the rig at rest, so the stance, the hands and the face settle (the first step places everything) */
   const n = e.settled ? 2 : 24;
   for (let i = 0; i < n; i++) e.rig.update(e, 1 / 30, () => 0);
-  /* a pose that came out broken (any joint not a number) would draw nothing at all: start the person afresh */
-  if (!portSane(e)) {
-    if (e.settled) { PORT.E[slot] = null; return portPerson(ap, yaw, slot) }
-    return null;
-  }
   e.settled = 1;
   return e;
-}
-function portSane(e) {
-  const B = e.rig && e.rig.B; if (!B) return false;
-  for (let i = 0; i < B.length; i++) if (!isFinite(B[i])) return false;
-  return true;
 }
 /* how big a monster is, measured once it has settled from its joints (fur and claws a little past them): its height,
    and how far it reaches out to the side or forward (a monster is broad, and leans its head out in front) */
@@ -90,8 +76,7 @@ function portDraw(ap, o = {}) {
   if (!portReady()) return null;
   const fr = PORT_FRAME[o.frame] || PORT_FRAME.bust, dpr = min(2, o.dpr || devicePixelRatio || 1);
   const W = max(16, round(o.w * dpr)), Hh = max(16, round(o.h * dpr));
-  const e = portPerson(ap, o.yaw || 0, o.slot); if (!e) return null;
-  const asp = W / Hh;
+  const e = portPerson(ap, o.yaw || 0), asp = W / Hh;
   let k = (e.ap && e.ap.h || 1) * HUMAN_H, ty = fr.y * k;
   if (e.mon) {
     /* a monster: the whole of it in the frame, as wide as it is (a tall narrow box backs the camera off) */
@@ -114,8 +99,8 @@ function portDraw(ap, o = {}) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.read); gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  const hide = CAMV.hide; CAMV.hide = null;
-  try { drawChars(PR.ch, VP, null, LU, cam, [e]) } finally { CAMV.hide = hide }
+  const hide = CAMV.hide; CAMV.hide = null; KITQ.now = 1;   /* a picture that is kept: the fine kit, now */
+  try { drawChars(PR.ch, VP, null, LU, cam, [e]) } finally { CAMV.hide = hide; KITQ.now = 0 }
   if (F.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.read); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST) }
   /* the game's own tone curve (ACES, then gamma), flipped upright, edges keeping their soft coverage: one pass on
      the GPU into bytes, then a byte readback straight into the canvas (no per-pixel work in script) */
@@ -124,8 +109,6 @@ function portDraw(ap, o = {}) {
   fsq(PORT.tm, {uC: T(F.col, 0), uEx: o.ex || 1.6});
   gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, F.px);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  /* an empty picture (the person missing, for whatever reason the GPU had) is never shown: the caller keeps the last one */
-  if (o.check) { const P = F.px, st = 4 * max(1, floor(W * Hh / 3000)); let n = 0; for (let i = 3; i < P.length && !n; i += st) if (P[i] > 12) n = 1; if (!n) return null }
   const cv = o.into || document.createElement('canvas'); if (cv.width != W) cv.width = W; if (cv.height != Hh) cv.height = Hh;
   const cx = cv.getContext('2d'), img = new ImageData(F.px, W, Hh);
   cx.putImageData(img, 0, 0);
@@ -182,25 +165,25 @@ function portStage(box, ap, o) {
     const dpr = min(2, devicePixelRatio || 1);
     fast = fast && dpr > 1;   // at one pixel per point the sharp one is already light
     try {
-      const ok = !!portDraw(S.ap, {...o, w: r.width, h: r.height, yaw: S.yaw, into: fast ? lo : cv, dpr: fast ? 1 : dpr, slot: 'stage', check: true});
+      const ok = !!portDraw(S.ap, {...o, w: r.width, h: r.height, yaw: S.yaw, into: fast ? lo : cv, dpr: fast ? 1 : dpr});
       if (ok) { lo.hidden = !fast; cv.style.visibility = fast ? 'hidden' : '' }
       return ok;
     } catch (e) { console.warn('portrait:', e && e.message); return false }
   };
   const spin = () => {
-    S.raf = 0;
-    /* however far it has been turned, the numbers stay small (whole turns are taken off both together) */
-    if (abs(S.want) > 2 * TAU) { const k = TAU * floor(S.want / TAU); S.want -= k; S.yaw -= k }
-    S.yaw = lerp(S.yaw, S.want, .35); if (abs(S.yaw - S.want) < .002) S.yaw = S.want;
+    S.raf = 0; S.yaw = lerp(S.yaw, S.want, .35); if (abs(S.yaw - S.want) < .002) S.yaw = S.want;
     const moving = S.yaw != S.want || S.drag != null;
     draw(moving);
     if (S.yaw != S.want) S.raf = requestAnimationFrame(spin);
     else if (moving) { clearTimeout(S.rest); S.rest = setTimeout(() => { if (!S.raf && S.drag == null && box.isConnected) draw(false) }, 120) }
   };
   S.turn = d => { S.want += d; if (!S.raf) S.raf = requestAnimationFrame(spin) };
-  box.onpointerdown = e => { S.drag = e.clientX; box.setPointerCapture(e.pointerId); box.classList.add('drag') };
+  /* the class while turning is "turning", not "drag": the menu's "Drag to turn" hint is styled by a page-wide .drag
+     rule (placed at the bottom of the screen, faded in, hidden on phones), which made the figure jump away and fade
+     out, or vanish outright on a phone, for as long as it was being turned (owner message 79) */
+  box.onpointerdown = e => { S.drag = e.clientX; try { box.setPointerCapture(e.pointerId) } catch (x) {} box.classList.add('turning') };
   box.onpointermove = e => { if (S.drag == null) return; S.turn((e.clientX - S.drag) * .012); S.drag = e.clientX };
-  box.onpointerup = box.onpointercancel = () => { S.drag = null; box.classList.remove('drag'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
+  box.onpointerup = box.onpointercancel = box.onlostpointercapture = () => { if (S.drag == null) return; S.drag = null; box.classList.remove('turning'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
   /* keys and the controller: left and right turn the person; up and down move on to the other controls */
   box._arrow = x => { S.turn(x * .4); return true };
   box.onkeydown = e => {

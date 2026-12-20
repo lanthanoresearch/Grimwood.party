@@ -35,16 +35,26 @@ ok(r.all == 4 && r.mon == 1 && r.aiMon == 0, `Players 4, two monsters, Me, 4 peo
 r = await cast(`{max:8,mon:1,who:'rand',fill:true}`, 2, 'h');
 ok(r.all == 8 && r.aiMon == 1 && r.bots == 5, `Players 8, 2 people who want to hunt: an AI monster and 5 bots (${JSON.stringify(r)})`);
 
-/* churn: Players 4, us + 2 bots + an AI monster; B and C join (each takes a bot's place), B leaves, D joins */
-const n = JSON.parse(await E(`${lobby(1)}Object.assign(SET,{max:4,mon:1,who:'ai',fill:true});startNight();G.phase='play';
-  const people=()=>G.ents.length, life=()=>monsters()[0].maxLife, out=[[people(),life()]];
-  const join=(id)=>{const p={id,pid:'pid-'+id,name:id,ap:randAp(),role:'h'};LB.players.push(p);lateJoin(p);out.push([people(),life()])};
+/* churn, through the host's own join path (Net.on.join, as the server hands it on), by the rules of owner message 75:
+   every place counts (bots, AI monsters, the dead, people who left), so only a night with empty places takes anyone
+   new; someone who was in the night always gets their own person back; nobody ever grows the night past Players.
+   (Calling lateJoin directly, as this test once did, skips the door: the host checks for an empty place first.) */
+const churn = async fill => JSON.parse(await E(`${lobby(1)}Object.assign(SET,{max:4,mon:1,who:'ai',fill:${fill},late:true});startNight();G.phase='play';
+  const sent=[];Net.send=(t,d={})=>sent.push({t,...d});
+  const people=()=>G.ents.length, life=()=>monsters()[0].maxLife, out=[[people(),life(),'start']];
+  const join=(id)=>{sent.length=0;Net.on.join({t:'join',from:id,pid:'d-'+id,name:id,ap:randAp(),role:'h',code:LB.code});const no=sent.find(m=>m.t=='no');out.push([people(),life(),id+(no?' no:'+no.why:sent.some(m=>m.t=='resume'&&m.back)?' back':sent.some(m=>m.t=='resume')?' in':' ?')])};
   join('B');join('C');
-  Net.on.bye({from:'B',code:LB.code});out.push([people(),life()]);
-  join('D');JSON.stringify(out)`));
-console.log('   people and monster life after: start, B, C, B left, D:', JSON.stringify(n));
-ok(n.every(([k]) => k == 4), 'people coming and going never grow the night past 4');
-ok(n[4][1] == n[0][1], 'and the monster\'s life stays as it was');
+  Net.on.bye({from:'B',code:LB.code});out.push([people(),life(),'B left']);
+  join('D');join('B');JSON.stringify(out)`));
+let c = await churn(false);
+console.log('   Fill with bots off, Players 4 (us + AI monster): start, B, C, B left, D, B again:', JSON.stringify(c));
+ok(c.every(([k]) => k <= 4), 'people coming and going never grow the night past 4');
+ok(c[1][2] == 'B in' && c[2][2] == 'C in' && c[2][0] == 4, 'B and C come into the empty places');
+ok(c[4][2] == 'D no:full' && c[5][2] == 'B back' && c[5][0] == 4, 'with every place taken (B left, AI plays them) D is turned away, and B gets their own person back');
+ok(c[5][1] == c[2][1] && c[1][1] > c[0][1], 'the monster\'s life grows for each newcomer as for an extra hunter, and not for someone coming back');
+c = await churn(true);
+console.log('   Fill with bots on, Players 4: start, B, C, B left, D, B again:', JSON.stringify(c));
+ok(c.every(([k, l, w]) => k == 4 && l == c[0][1] && (w == 'start' || w == 'B left' || /no:full/.test(w))), 'a night filled with bots takes nobody new, and nothing changes');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 console.log(fails ? fails + ' failed' : 'cap ok');

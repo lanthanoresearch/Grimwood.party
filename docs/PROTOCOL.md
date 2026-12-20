@@ -18,7 +18,7 @@ key and the same code and gets its game back.
 - The host leaving (`bye`) while others are still in the game hands it on at once: the server picks the first player
   the host listed in its last `lob` (else the longest-connected socket) and sends everyone `{t:'mig', code, host, old}`,
   then the old host's `bye` (as an ordinary leave). Bots never count: they live in the host's page.
-- A host whose socket closes without `bye` gets 6 s to come back (same key; 20 s while the game is in the lobby, so a
+- A host whose socket closes without `bye` gets 6 s to come back (same key; 60 s while the game is in the lobby, so a
   phone reloading the page takes its game back); then the same hand-over happens, and the
   others hear `{t:'bye', from: <old host>, drop:1}`.
 - The new host runs the game from its own copy (every person from the snapshots, items moved (`D`), rocks taken, blood,
@@ -187,7 +187,7 @@ A reload does not break a party. While a page is in a game with others it keeps 
 (a reload, or Android throwing a background tab away) it goes straight back: during a night through `back` (the saved
 night, as Back in the play screen); in the lobby or on the results a member sends `join` again (on the results the
 host answers `ok {res:1}`); a host sends its `lob` with its key and has its game back. A host's socket that closes
-in the lobby keeps the game for 20 s (6 s during a night) before someone else hosts, so a phone has time to reload;
+in the lobby keeps the game for 60 s (6 s during a night) before someone else hosts, so a phone has time to reload;
 if someone else hosts by then, the server answers `no {why:'nothost'}` and the page joins instead. A member that
 finds itself missing from the host's `lob` (the host's page reloaded) sends `join` again.
 
