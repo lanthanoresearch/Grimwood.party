@@ -3,7 +3,7 @@
 <meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="14680d3dfa09">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="b69671db70ab">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -206,7 +206,7 @@ button:disabled{cursor:default}
 .sb0{background:rgba(236,229,214,.5)}.sb1{background:var(--amber)}.sb2.good{background:var(--good)}.sb2.bad{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,rgba(224,96,74,.45) 3px 6px)}.sb2.z{opacity:0}
 .stb{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 #sNote{margin-top:10px;line-height:1.35}
-.drag{position:absolute;bottom:calc(18px + var(--sb));left:calc(min(430px,40vw) + (100% - min(430px,40vw) - min(290px,26vw)) / 2);transform:translateX(-50%);font-size:14px;pointer-events:none;animation:fade 1s .8s both;letter-spacing:.04em}
+#dragHint{position:absolute;bottom:calc(18px + var(--sb));left:calc(min(430px,40vw) + (100% - min(430px,40vw) - min(290px,26vw)) / 2);transform:translateX(-50%);font-size:14px;pointer-events:none;animation:fade 1s .8s both;letter-spacing:.04em}
 
 /* ---------- play ---------- */
 .card.w{width:min(860px,100%)}
@@ -317,7 +317,7 @@ button:disabled{cursor:default}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel{top:calc(8px + var(--st));right:calc(62px + var(--sr));left:8px;width:auto;transform:none;max-height:none;padding:8px 10px;border-radius:8px;animation:fade .5s both}
  .spanel h3,.stb,#sNote{display:none}#stats{grid-template-columns:1fr 1fr;gap:4px 14px}.st{gap:2px}.stn{font-size:12px}.stv{font-size:14px}.sbar{height:3px}.std{font-size:10px}
- .drag{display:none}
+ #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
  .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}
  #end{background:linear-gradient(0deg,rgba(4,6,5,.94) 52%,transparent 70%);align-items:end;justify-items:stretch}.rp{width:100%}#tbl{max-height:34dvh}
@@ -385,7 +385,7 @@ button:disabled{cursor:default}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
  .spanel{width:min(220px,25vw);right:calc(10px + var(--sr));padding:10px 12px;max-height:calc(100% - 20px);border-radius:8px}
  .spanel h3{margin-bottom:6px;font-size:11px}#stats{gap:5px}.st{gap:2px}.stn{font-size:12.5px}.stv{font-size:14px}.sbar{height:4px}
- .stb,#sNote,.drag{display:none}
+ .stb,#sNote,#dragHint{display:none}
 
  /* play: Create / Join / Open in one row, compact */
  #play{padding-top:calc(10px + var(--st));padding-bottom:calc(10px + var(--sb))}
@@ -1085,7 +1085,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 /* the ground they stand on: a soft dark pool under the feet */
 .pfst::after{content:"";position:absolute;left:22%;right:22%;bottom:5.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
 .port.stage{position:absolute;inset:0;border-radius:0;background:none;box-shadow:none;cursor:grab;touch-action:none;z-index:1}
-.port.stage.drag{cursor:grabbing}.port.stage:focus-visible{outline-offset:-3px}
+.port.stage.turning{cursor:grabbing}.port.stage:focus-visible{outline-offset:-3px}
 .port.stage.wait::before,.port.stage.none::before{content:"";position:absolute;inset:16% 26% 8%;opacity:.35;background:no-repeat center bottom/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='3.6' fill='%23574f43'/%3E%3Cpath d='M6.5 11.5h11l1.5 15h-2.5l-1-11-.5 31h-3l-.5-17-.5 17h-3L8 15.5l-1 11H4.5z' fill='%23574f43'/%3E%3C/svg%3E")}
 .port.stage.wait::before{animation:pfwait 1.6s ease-in-out infinite alternate}
 @keyframes pfwait{from{opacity:.15}to{opacity:.4}}
@@ -1981,7 +1981,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      else if(!lead){/* the swinging arm: up and behind the shoulder, across, and on past */const up=CR([sg*1.02,.46,-.34]),mid=e.atP&&dist(e.atP,sh)<reach*1.2?e.atP:CR([sg*.18,-.18,1.22]),th=CR([-sg*.62,-.52,.62]);const q1=smooth(.24,.38,at),q2=smooth(.37,.54,at);t=mix3(mix3(mix3(mix3(t,up,k),mid,q1),th,q2),t,smooth(.60,fin,at));hd=[-sg*.7,-.2,.8]}
      else{/* the other hand stays low and braces */t=mix3(t,CR([sg*.62,-.82,.48]),k*(1-back))}}
     if(i)this.airA=damp(this.airA||0,air?1:0,6,dt);if(this.airA>.01){/* the long arms swing up into the air and back down as the body lands over a moment, never in one frame */const g=CR([sg*.5,.45,.95]),k=smooth(0,1,this.airA);t=mix3(t,g,k);hd=k>.99||!hd?[0,0,1]:norm(mix3(hd,[0,0,1],k))}
-    if(tree&&CF){/* hands round the trunk, hand over hand along its axis */const lh=cgH.lift[i],g=CF.grip(cgH.y[i],1.5,sg,.1+.16*lh);t=g.p;pole=sub(g.d,mul(g.U,.5));hd=null;grip=g.U}
+    if(tree&&CF){/* hands round the trunk, hand over hand along its axis */const lh=cgH.lift[i],g=CF.grip(cgH.y[i],1.5,sg,.1+.16*lh);/* onto the trunk the hands reach from where they were over the moment the body moves across (trK), not in one frame; where they hold is kept relative to the shoulder for letting go */const kT=smooth(0,1,this.trK);t=kT>.995?g.p:mix3(t,g.p,kT);(this.tgH||(this.tgH=[]))[i]=sub(t,sh);pole=sub(g.d,mul(g.U,.5));hd=null;grip=g.U}
+    else if(M&&this.trK>.01&&this.tgH&&this.tgH[i]){/* off the trunk: the hands leave their hold over the same moment */t=mix3(t,add(sh,this.tgH[i]),smooth(0,1,this.trK))}
     if(e.state=='kill'){const k=smooth(0,.35,at);let g;if(e.kv==0)g=CR([sg*(.22+.02*sin(at*21)),-.10+.10*smooth(.4,1.1,at),.98-.22*smooth(1.8,2.3,at)]);else if(e.kv==1){const r=smooth(2.0,2.42,at),j=.03*sin(at*24)*smooth(1.2,1.9,at)*(1-r);g=CR([sg*(.10+.62*r+j),(i?-.30:.20)+(i?-.12:.14)*r,.92-.1*r])}else g=i?[e.kp[0],e.kp[1]+.14,e.kp[2]]:[e.kp[0]+lf[0]*.55-fw[0]*.2,gy(e.kp[0]+lf[0]*.55,e.kp[2]+lf[2]*.55)+.17,e.kp[2]+lf[2]*.55-fw[2]*.2];
       /* the hands go to the person where they are (one each side of the chest) and take hold there; only then do they lift them into the hold, so the body is picked up by the hands rather than dragged through the air to meet them */
       if(e.kv!=2){/* where the chest was as the grab began, kept: reaching for the chest the hold is already moving would chase it (the hands drag it down, then fling it) */if(this.kcV!==e.vic||at<.02){const V=G_ents_vic(e),vc=V&&V.rig.w&&V.rig.w.che;this.kcV=e.vic;this.kcP=vc?mul(vc,1/(this.k||1)):null}const q=this.kcP;if(q){const rw=1-smooth(.3,.85,at);g=mix3(g,add(q,mul(lf,sg*.17)),rw)}}
@@ -2024,7 +2025,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv?0:LB?1-LB.kneel:1;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?24:a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
    /* and no hand ever jumps (a knuckle hand re-planting, an arm pose switching): only real pops are taken up, a swing keeps its speed */t=this.absorb('ha'+i,t,dt,tele||!(e.state=='ok'||M),.1);
    if(!tree&&!(e.use||e.act)&&!e.fpv)t=clearOf([...t],M?.10:.05,this.k);
-   let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));
+   /* onto and off a trunk the creature's elbows swing round to their new side at a limited rate (as its knees do), never flipping across in one frame */if(M&&(tree||this.trK>.01))pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);
+   let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);if(M)this.kneeSet(i+2,sh,wr,el);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));
    const fd=norm(sub(wr,el));const rh=sub(J['ha'+s],J['wr'+s]);
    if(grip&&gmin){/* a fist holds a rod across the palm, so the shaft can only come so close to the line of the forearm: a torch held straight up over a raised forearm would need the hand bent flat back like a waiter's tray (the torch seeming to balance on an open palm). The shaft leans off the forearm instead, the way it does in a real raised fist */const gn=norm(grip),c=dot(gn,fd),cm=cos(gmin);if(c>cm){let ax=madd(gn,fd,-c);if(len(ax)<.05)ax=madd(mul(lf,-sg),fd,-dot(mul(lf,-sg),fd));ax=norm(ax);const sn=sqrt(1-cm*cm);grip=add(mul(fd,cm),mul(ax,sn))}}
    if(grip){/* the hand's twist round what it holds follows the forearm, and keeps its last twist when the forearm lines up with the grip (a torch held straight up over a raised arm): there the forearm says nothing about it, and the hand would spin about from frame to frame */const gn=norm(grip),Hg=this.gh||(this.gh=[null,null]),pf=madd(fd,gn,-dot(fd,gn)),ph=Hg[i]&&!tele?madd(Hg[i],gn,-dot(Hg[i],gn)):[0,0,0],hn=add(pf,mul(ph,.25));Hg[i]=len(hn)>1e-4?norm(hn):fd;const R=m3m(basis(grip,Hg[i]),i?this.hbR:this.hb);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,[rh[0],rh[1],rh[2]]));P['gr'+s]=grip;P['hR'+s]=R}
@@ -8837,9 +8839,12 @@ function wHelpAI(e, A, I, H, face) {
      away from them, and pull them out after me */
   if (go(e, I, A.wsv.p, 0, .7)) {
     const v = norm([e.pos[0] - s.pos[0], 0, e.pos[2] - s.pos[2]]);
-    for (const da of [0, .6, -.6, 1.2, -1.2]) {
-      const a = atan2(v[0], v[2]) + da, x = e.pos[0] + sin(a) * 2.5, z = e.pos[2] + cos(a) * 2.5;
-      if (!worldAvoid(x, z) && !(wBad(e, x, z) > .15)) { A.wsv.p = [x, e.pos[1], z]; A.wsv.t = G.t + 3; break }
+    /* (ground a person can walk up, step by step: not a bank they would only push against) */
+    for (const da of [0, .6, -.6, 1.2, -1.2, 1.8, -1.8]) {
+      const a = atan2(v[0], v[2]) + da;
+      let ok = true, y = e.pos[1];
+      for (const r of [1.25, 2.5]) { const x = e.pos[0] + sin(a) * r, z = e.pos[2] + cos(a) * r, q = surf(x, z, y + 1); if (q - y > .6 || worldAvoid(x, z) || wBad(e, x, z) > .15) ok = false; y = q }
+      if (ok) { A.wsv.p = [e.pos[0] + sin(a) * 2.5, y, e.pos[2] + cos(a) * 2.5]; A.wsv.t = G.t + 3; break }
     }
   }
   if (random() < .01) emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .5});
@@ -8868,7 +8873,7 @@ const r01=()=>random(),pick=a=>a[floor(random()*a.length)];
 const COVER=[3,6,7,8];
 function lightOf(h){return h.lt&&h.lt.lit?(h.lt.k=='torch'?1:.8):0}
 function los(a,b){return!rayTree(a,b)}
-function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;const ok=o=>{for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 3 m, the creature jumps down 7 m */let h=worldAvoid(x,z,d<3?e.pos[1]-(M?4:0):null)||wAvoid(e,x,z)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);if(y-y0>(M?1.45:up)*max(1,d/1.2))return false}}return true};const s=e.ai.side||1;
+function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;const ok=o=>{for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 3 m, the creature jumps down 7 m */let h=worldAvoid(x,z,d<3?e.pos[1]-(M?4:0):null)||wAvoid(e,x,z)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}/* the side of a bridge, a fence, a crate: things in the way, not only trees */if(d<3&&!h&&propHit([x,y0+(M?1:.35),z],M?.5:.2))h=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);if(y-y0>(M?1.45:up)*max(1,d/1.2))return false}}return true};const s=e.ai.side||1;
  for(const o of[0,.3*s,-.3*s,.65*s,-.65*s,1.1*s,-1.1*s,1.6*s,-1.6*s,2.2*s,-2.2*s])if(ok(o)){if(abs(o)>.2)e.ai.side=o>0?1:-1;return ang+o}return ang+PI*.8}
 function via(e,T){/* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
  /* inside, going out: onto the door's centre line first, then straight out (no dithering at the frame) */if(a)return abs(u)<dc&&w>B.l-1.8||abs(u)<dq&&w>B.l-.6?P(0,B.l+2.6):P(0,B.l-1.2);
@@ -8897,7 +8902,7 @@ function viaRound(r,p,T){const F=footOf(r),W=F[2]+.45,L=F[3]+.45,o=q=>{const l=t
  for(let i=0;i<4;i++){const c=C[i];if(D(a,c)<.8||!free(a,c))continue;if(free(c,b)&&D(a,c)+D(c,b)<bs){bs=D(a,c)+D(c,b);best=c}for(const k of[(i+1)%4,(i+3)%4]){const c2=C[k],q=D(a,c)+D(c,c2)+D(c2,b);if(free(c,c2)&&free(c2,b)&&q<bs){bs=q;best=c}}}
  if(!best)return T;const w=toW(r,best[0]+F[0],best[1]+F[1]);return[w[0],T[1],w[1]]}
 const lookAt=(e,p,h=1.4)=>{const o=add(e.pos,[0,e.mon?3:1.55,0]),d=sub(add(p,[0,h,0]),o);return[atan2(d[0],d[2]),atan2(d[1],hypot(d[0],d[2]))]};
-function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0)-dt;A.tk=(A.tk||0)-dt;A.clk=(A.clk||0)+dt;A.I=A.I||{...IDLE,yaw:e.look};const I=A.I;I.dodge=null;I.stance=undefined;for(const k of['atk','jump','thr','f','g','x','h','n','q','roar','use','crouch','run','aim'])I[k]=0;I.mx=I.mz=0;I.fw=I.sd=0;A.wy=A.wy??e.look;A.wp=A.wp??0;
+function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0)-dt;A.tk=(A.tk||0)-dt;A.clk=(A.clk||0)+dt;A.I=A.I||{...IDLE,yaw:e.look};const I=A.I;I.dodge=null;I.stance=undefined;/* (jumpHeld too: a hold left over from a leap or a hop between trees made the creature grab any trunk it passed in the air and kept a leap charged on the ground) */for(const k of['atk','jump','jumpHeld','thr','f','g','x','h','n','q','roar','use','crouch','run','aim'])I[k]=0;I.mx=I.mz=0;I.fw=I.sd=0;A.wy=A.wy??e.look;A.wp=A.wp??0;
  if(e.mon)monAI(e,A,I,dt);else{humAI(e,A,I,dt);if((I.atk||I.thr)&&e.state!='held'&&e.state!='pinned'&&ffOn()&&inWay(e)){I.atk=I.thr=0}}
  /* heads turn like necks, not turrets */const k=(e.mon?7:[4,5.5,7.5][compOf()])*(A.snap?2:1);const dy=wrapA(A.wy-I.yaw);I.yaw=I.yaw+clamp(dy*(1-exp(-k*dt)),-7*dt,7*dt);I.pitch=lerp(I.pitch,A.wp,1-exp(-k*dt));if(e.mon)I.ao=null,I.ad=A.aim||null;return I}
 /* ------------------------------------------------ people */
@@ -9030,7 +9035,8 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
 /* things an AI gave up on (could not reach): id -> until when */
 function aiBad(A,id,s){(A.bad instanceof Map?A.bad:(A.bad=new Map())).set(id,G.t+s)}
 const aimY=h=>h.state=='crawl'||h.state=='down'?.25:1.15;
-function leapAt(m,A,I,h,tp){const t=dist(tp,m.pos)/15,q=madd(tp,h.vel,t),[a,b]=lookAt(m,q,1);I.yaw=A.wy=a;I.pitch=A.wp=clamp(b+.18,-.9,.5);I.jump=1;A.aim=null}
+/* (a leap at someone is not a hop to the next tree: no grabbing at trunks on the way, which a hop that was still timing out did) */
+function leapAt(m,A,I,h,tp){const t=dist(tp,m.pos)/15,q=madd(tp,h.vel,t),[a,b]=lookAt(m,q,1);I.yaw=A.wy=a;I.pitch=A.wp=clamp(b+.18,-.9,.5);I.jump=1;A.aim=null;A.hop=0}
 /* the creature's map never gives a point, only an area that drifts and refreshes every few seconds */
 function fuzz(h){const v=h.moveVis!=null&&h.vel?hypot(h.vel[0],h.vel[2]):0,now=G.t;if(!h.fz){h.fz=[h.pos[0],h.pos[2]];h.fr=40;h.fq=now;h.fn=0}const dt=clamp(now-h.fq,0,1);h.fq=now;const moving=v>.35,low=h.crouch||h.prone||h.state=='crawl';const tr=max(moving?(v>3.2?9:low?27:16):70,(h.wd||0)>.3?55:0);/* running gives you away, sitting still blurs you out again */h.fr=tr<h.fr?damp(h.fr,tr,.9,dt):min(tr,h.fr+(moving?4:1.35)*dt);
  if(now>h.fn&&moving||hypot(h.fz[0]-h.pos[0],h.fz[1]-h.pos[2])>h.fr*.92){h.fn=now+(v>3.2?1.6:3.5);const a=random()*TAU,r=sqrt(random())*h.fr*.85;h.fz=[h.pos[0]+cos(a)*r,h.pos[2]+sin(a)*r]}return h.fz}
@@ -9983,12 +9989,15 @@ const Net={id:rid(9),tr:null,kind:'offline',on:{},room:null,
   if(m.from=='server'||m.t=='acct'||m.t=='dup'||m.t=='who'){const f=this.on[m.t];f&&f(m);return}const f=this.on[m.t];if(f&&m.code==this.room)f(m)},
  /* round trip to the server in ms (Net.rtt), measured now and then */
  ping(){if(this.kind=='online')this.send('ping',{c:performance.now()})},
- init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
-  /* a link that is not there any more without saying so (a phone that changed masts or networks, a connection that never
-     opens on a bad signal): the server speaks at least every 4 s ('who'), so a connection silent for 15 s, or still
-     opening after 15 s, is closed here and opened again, instead of the page waiting for the system to notice (minutes).
-     A page that was frozen in the background gets the 15 s afresh when it wakes. */
-  let wd=Date.now();setInterval(()=>{const now=Date.now(),s=this.sock;if(now-wd>6000)this.rxAt=now;wd=now;if(s&&now-this.rxAt>15000){this.rxAt=now;const f=s.onclose;s.onopen=s.onmessage=null;try{s.close()}catch(e){}if(this.sock===s)f()}},2000);
+ init(){const ws=()=>{let s;try{s=new WebSocket(NET_SERVER)}catch(e){setTimeout(ws,5000);return}this.sock=s;this.rxAt=this.atO=Date.now();s.onopen=()=>{this.rxAt=Date.now();this.nf=0;this.kind='online';this.tr=m=>s.readyState==1&&s.send(JSON.stringify(m));netUI();this.up&&this.up()};s.onmessage=e=>{this.rxAt=Date.now();try{this.rx(JSON.parse(e.data))}catch(x){console.error(x)}};s.onclose=()=>{if(this.sock!==s)return;this.sock=null;const was=this.kind=='online';this.tr=null;this.kind='offline';this.tried=1;this.who=null;netUI();if(was&&this.down)this.down();setTimeout(ws,was?1200:5000)}};
+  /* a link that is not there any more without saying so (a phone that changed masts or networks): the server speaks at
+     least every 4 s ('who'), so an open connection silent for 20 s is closed here and opened again, instead of the page
+     waiting for the system to notice (minutes). One that is still opening is given time, more each try (20 s, 40 s,
+     then a minute: a slow phone on a weak signal must get there in the end, not be cut off again and again). A page
+     that was frozen or busy for seconds (in the background, building the woods) starts counting afresh. */
+  let wd=Date.now();setInterval(()=>{const now=Date.now(),s=this.sock;if(now-wd>6000){this.rxAt=now;this.atO=now}wd=now;if(!s)return;
+   const open=s.readyState==1,late=open?this.kind=='online'&&now-this.rxAt>20000:s.readyState==0&&now-this.atO>min(60000,20000*2**(this.nf||0));
+   if(late){if(!open)this.nf=(this.nf||0)+1;this.rxAt=this.atO=now;const f=s.onclose;s.onopen=s.onmessage=null;try{s.close()}catch(e){}if(this.sock===s)f()}},2000);
   if(NET_SERVER){ws();return}try{const b=new BroadcastChannel('grimwood-v2');b.onmessage=e=>this.rx(e.data);this.tr=m=>b.postMessage(JSON.parse(JSON.stringify(m)));this.kind='tabs'}catch(e){}}};
 const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.charCodeAt(0),16777619);return h>>>0};
 /* four characters, no look-alikes (0/O, 1/I/L) */
@@ -12436,7 +12445,9 @@ LOB_SIDE.addEventListener?.('change', placeCode); placeCode();
 /* for the open-games list and the server's instant 'full': places taken in the night (AI too), or people in the lobby */
 function placesNow() {
   const night = G.phase != 'menu' && G.setup && G.setup.code == LB.code && G.ents;
-  const taken = night ? nightTaken() : LB.players.length, room = night ? nightMax() : ROOM();
+  /* with "Let people join mid-game" off, newcomers wait for the next night: what counts is the room in the party */
+  const byNight = night && SET.late !== false;
+  const taken = byNight ? nightTaken() : LB.players.length, room = byNight ? nightMax() : ROOM();
   return {taken, full: taken >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
@@ -12531,6 +12542,19 @@ Object.assign(Net.on, {
     /* a night, a sunset or the results */
     if (!G.setup || G.setup.code != LB.code) return;
     const back = whoseBack(m);
+    /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
+       is does not matter, only whether the party has room for them. On the results they join the party now, so the
+       next night (Play again) or the lobby (Change settings) comes with them. */
+    const late = SET.late !== false;
+    if (!late && !back) {
+      if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
+      if (G.winner || G.phase == 'rise' || G.phase == 'res') {
+        if (i < 0) LB.players.push(p); else LB.players[i] = p;
+        Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
+        return;
+      }
+      Net.send('hold', {to: m.from, why: 'next'}); return;
+    }
     /* every place counts, AI ones too: a night filled with bots has no room for anyone new (they come back for their own) */
     if (!back && nightFull()) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
@@ -12540,15 +12564,6 @@ Object.assign(Net.on, {
       Net.send('ok', {to: m.from, res: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is back');
       return;
     }
-    /* "Let people join mid-game" off: someone new waits for the next night. On the results they join the party now,
-       so the next night (Play again) or the lobby (Change settings) comes with them. */
-    const late = SET.late !== false;
-    if (!late && !back && (G.winner || G.phase == 'rise' || G.phase == 'res')) {
-      if (i < 0) LB.players.push(p); else LB.players[i] = p;
-      Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
-      return;
-    }
-    if (!late && !back) { Net.send('hold', {to: m.from, why: 'next'}); return }
     if (G.phase != 'play' || G.winner) { Net.send('hold', {to: m.from, why: G.phase == 'cut' ? 'cut' : 'res'}); return }
     if (i < 0) LB.players.push(p); else LB.players[i] = p;
     if (back) { admitBack(m.from, back, m); return }
@@ -13980,9 +13995,12 @@ function portStage(box, ap, o) {
     else if (moving) { clearTimeout(S.rest); S.rest = setTimeout(() => { if (!S.raf && S.drag == null && box.isConnected) draw(false) }, 120) }
   };
   S.turn = d => { S.want += d; if (!S.raf) S.raf = requestAnimationFrame(spin) };
-  box.onpointerdown = e => { S.drag = e.clientX; box.setPointerCapture(e.pointerId); box.classList.add('drag') };
+  /* the class while turning is "turning", not "drag": the menu's "Drag to turn" hint is styled by a page-wide .drag
+     rule (placed at the bottom of the screen, faded in, hidden on phones), which made the figure jump away and fade
+     out, or vanish outright on a phone, for as long as it was being turned (owner message 79) */
+  box.onpointerdown = e => { S.drag = e.clientX; try { box.setPointerCapture(e.pointerId) } catch (x) {} box.classList.add('turning') };
   box.onpointermove = e => { if (S.drag == null) return; S.turn((e.clientX - S.drag) * .012); S.drag = e.clientX };
-  box.onpointerup = box.onpointercancel = () => { S.drag = null; box.classList.remove('drag'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
+  box.onpointerup = box.onpointercancel = box.onlostpointercapture = () => { if (S.drag == null) return; S.drag = null; box.classList.remove('turning'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
   /* keys and the controller: left and right turn the person; up and down move on to the other controls */
   box._arrow = x => { S.turn(x * .4); return true };
   box.onkeydown = e => {
