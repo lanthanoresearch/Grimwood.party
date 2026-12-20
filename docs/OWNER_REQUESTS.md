@@ -314,6 +314,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **80.** Try to update the website as much as possible (but never something that breaks the game.or.the ability to.be played). It can update in chunks and over.time, but it.should always work and be playable and fun
 
+**81.** update the site with the newest files you can, and then after you get the newest update live, go ahead and keep making everything better. — But do not break the game or make it worse in any way.
+
+**82.** And fix the random complete game freezes that happen
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
