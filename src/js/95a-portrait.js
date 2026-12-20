@@ -99,8 +99,8 @@ function portDraw(ap, o = {}) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.read); gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  const hide = CAMV.hide; CAMV.hide = null;
-  try { drawChars(PR.ch, VP, null, LU, cam, [e]) } finally { CAMV.hide = hide }
+  const hide = CAMV.hide; CAMV.hide = null; KITQ.now = 1;   /* a picture that is kept: the fine kit, now */
+  try { drawChars(PR.ch, VP, null, LU, cam, [e]) } finally { CAMV.hide = hide; KITQ.now = 0 }
   if (F.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.read); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST) }
   /* the game's own tone curve (ACES, then gamma), flipped upright, edges keeping their soft coverage: one pass on
      the GPU into bytes, then a byte readback straight into the canvas (no per-pixel work in script) */
@@ -178,9 +178,12 @@ function portStage(box, ap, o) {
     else if (moving) { clearTimeout(S.rest); S.rest = setTimeout(() => { if (!S.raf && S.drag == null && box.isConnected) draw(false) }, 120) }
   };
   S.turn = d => { S.want += d; if (!S.raf) S.raf = requestAnimationFrame(spin) };
-  box.onpointerdown = e => { S.drag = e.clientX; box.setPointerCapture(e.pointerId); box.classList.add('drag') };
+  /* the class while turning is "turning", not "drag": the menu's "Drag to turn" hint is styled by a page-wide .drag
+     rule (placed at the bottom of the screen, faded in, hidden on phones), which made the figure jump away and fade
+     out, or vanish outright on a phone, for as long as it was being turned (owner message 79) */
+  box.onpointerdown = e => { S.drag = e.clientX; try { box.setPointerCapture(e.pointerId) } catch (x) {} box.classList.add('turning') };
   box.onpointermove = e => { if (S.drag == null) return; S.turn((e.clientX - S.drag) * .012); S.drag = e.clientX };
-  box.onpointerup = box.onpointercancel = () => { S.drag = null; box.classList.remove('drag'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
+  box.onpointerup = box.onpointercancel = box.onlostpointercapture = () => { if (S.drag == null) return; S.drag = null; box.classList.remove('turning'); if (!S.raf) { S.raf = requestAnimationFrame(spin) } };
   /* keys and the controller: left and right turn the person; up and down move on to the other controls */
   box._arrow = x => { S.turn(x * .4); return true };
   box.onkeydown = e => {

@@ -308,6 +308,16 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **77.** I want you to continue doing all the work you can, like everything you were doing in the beginning, so like giving the best package there is, like the best results and all of that, but I want you to give me the best you can at this moment so I don't max out the plan and be stuck with the worst thing ever. So like push the best results you can and then keep going on the final product.
 
+**78.** Create as many backups as you want. Keep the website as live and updated as possible. And keep working on the best possible version of the gsme.
+
+**79.** And achievements don't have a dedicated page on the main menu. And rotating rhe profile player makes them invisible
+
+**80.** Try to update the website as much as possible (but never something that breaks the game.or.the ability to.be played). It can update in chunks and over.time, but it.should always work and be playable and fun
+
+**81.** update the site with the newest files you can, and then after you get the newest update live, go ahead and keep making everything better. — But do not break the game or make it worse in any way.
+
+**82.** And fix the random complete game freezes that happen
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

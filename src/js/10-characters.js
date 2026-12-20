@@ -42,7 +42,7 @@ const feat=(e,k)=>((e.ap||AP0)[k]??2)-2;/* -2 .. +3 */
 function randAp(r=random){const i=n=>floor(r()*n),pk=a=>a[i(a.length)];const F_=[0,0,0,0,0,0];for(let n=0;n<FPTS;){const j=i(6);if(F_[j]<5){F_[j]++;n++}}return cleanAp({sp:F_[0],str:F_[1],ey:F_[2],tg:F_[3],sta:F_[4],ft:F_[5],st:pk([0,0,0,0,2,1]),b:(r()+r()-1)*.9,h:.95+r()*.1,sk:i(8),hair:i(6),hc:i(7),beard:pk([0,0,1,2,2,3]),f:pk([1,1,2,3,4,5,6,7,8,1]),hat:pk([0,1,1,2,3,4,5,7,8]),tc:i(12),top:i(4),c1:i(12),pc:i(8),bc:i(12)})}
 const palCache=new Map();function palOf(A){const k=JSON.stringify(A);let p=palCache.get(k);if(p)return p;const t=mul(CLOTH[A.tc],.8);p=new Float32Array([...SKINC[A.sk],...CLOTH[A.c1],...TROU[A.pc],.05,.033,.022,.04,.034,.028,...t,...HAIRC[A.hc],...CLOTH[A.bc].map(v=>v*.75),.6,.6,.6,.03,.024,.02,.30,.11,.09,.5,.45,.35,.02,.01,.01,.42,.40,.36,...(A.f==9?[.17,.13,.08]:[.024,.026,.023]),...(A.hat==6?[.42,.27,.03]:[.12,.125,.11])]);palCache.set(k,p);return p}
 /* warms the kit (hats, masks, hair pieces) for a look; see 14-kit.js */
-const headOf=A=>kitOf(A);
+/* a person's worn things, ready before they are first drawn (the coarse kit: 14-kit.js) */const headOf=A=>kitLo(A);
 /* ---- rig ---- */
 const LIMB={5:['shL','elL'],6:['elL','wrL'],7:['wrL','haL'],8:['shR','elR'],9:['elR','wrR'],10:['wrR','haR'],11:['hiL','knL'],12:['knL','anL'],13:['anL','baL'],14:['hiR','knR'],15:['knR','anR'],16:['anR','baR']};
 function ik(a,t,l1,l2,pole){let d=sub(t,a),D=len(d);const m=(l1+l2)*.998;if(D>m){d=mul(d,m/D);D=m}D=max(D,abs(l1-l2)+.02);const u=norm(d),c=clamp((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1);let p=sub(pole,mul(u,dot(pole,u)));p=norm(p);return[add(a,add(mul(u,l1*c),mul(p,l1*sqrt(max(0,1-c*c))))),add(a,mul(u,D))]}
