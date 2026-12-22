@@ -87,7 +87,7 @@ function kitPut(C, k, m) {
   m.used = KITQ.fr; C.set(k, m);
   /* full: the one drawn longest ago goes. (It was the first one made: in a long night with people coming and going
      that was someone still there, whose kit was then made again at once, in the middle of a frame.) */
-  if (C.size > 24) { let f = null, u = Infinity; for (const [q, o] of C) if (q != k && o.used < u) { u = o.used; f = q } const o = C.get(f); o.va && gl.deleteVertexArray(o.va); C.delete(f) }
+  if (C.size > 24) { let f = null, u = Infinity; for (const [q, o] of C) if (q != k && o.used < u) { u = o.used; f = q } const o = C.get(f); delVAO(o.va); C.delete(f) }
 }
 /* the fine kit, built now if it is not there yet */
 function kitOf(A) {

@@ -27,19 +27,22 @@ function loadBin(url, prog) {
   })();
 }
 
-/* one vertex layout for every character mesh */
+/* one vertex layout for every character mesh. The buffers behind each VAO are remembered (VAOBUF), so a mesh dropped
+   from a cache (the worn-kit caches, 14-kit) frees them with delVAO: deleting only the VAO left its buffers behind */
+const VAOBUF = new WeakMap();
+function delVAO(va) { if (!va) return; for (const b of VAOBUF.get(va) || []) gl.deleteBuffer(b); VAOBUF.delete(va); gl.deleteVertexArray(va) }
 function charVAO(vtx, idx, morph) {
-  const va = gl.createVertexArray(); gl.bindVertexArray(va);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, vtx, gl.STATIC_DRAW);
+  const va = gl.createVertexArray(), bufs = [], buf = () => { const b = gl.createBuffer(); bufs.push(b); return b }; VAOBUF.set(va, bufs); gl.bindVertexArray(va);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf()); gl.bufferData(gl.ARRAY_BUFFER, vtx, gl.STATIC_DRAW);
   const at = (l, n, t, nm, o) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, t, nm, HUMV, o) };
   at(0, 3, gl.FLOAT, false, 0); at(1, 4, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(7, 4, gl.UNSIGNED_BYTE, true, 20);
   gl.enableVertexAttribArray(8); gl.vertexAttribIPointer(8, 4, gl.UNSIGNED_BYTE, HUMV, 24);
   at(9, 4, gl.BYTE, false, 28); at(10, 4, gl.BYTE, false, 32); at(11, 4, gl.UNSIGNED_BYTE, true, 36); at(14, 4, gl.UNSIGNED_BYTE, true, 40);
   if (morph) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, morph, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf()); gl.bufferData(gl.ARRAY_BUFFER, morph, gl.STATIC_DRAW);
     [3, 4, 5, 6, 13].forEach((l, k) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.SHORT, false, 30, k * 6) });
   }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
   gl.bindVertexArray(null); return va;
 }
 /* fingers ride the hand when the shader only has the 18 main bones */
