@@ -118,7 +118,8 @@ export function fit(body, st) {
   const n = it.w.length, st1 = Math.max(1, Math.floor(n / 260));
   for (let i = 0; i < n; i += st1) {
     const p = it.w[i]; if (len(sub(p, hR)) < .13 || !st.free && st.two && len(sub(p, J.haL)) < .11) continue;
-    const r = depthIn(body, S, p, hand); if (r.d > deep) { deep = r.d; at = r.bone + '@' + dot(sub(p, it.p), ax).toFixed(2) }
+    /* in a hand is where it belongs: what counts is the rest of the body */
+    const r = depthIn(body, S, p); if (!hand(r.bone) && r.d > deep) { deep = r.d; at = r.bone + '@' + dot(sub(p, it.p), ax).toFixed(2) }
   }
   return {deep, at, right: line(hR), off: st.two && !(st.free > .5) ? line(J.haL) : 0, tip: Math.min(...it.w.map(p => p[1])) - st.pos[1]};
 }

@@ -142,12 +142,12 @@ const CARRY_POSE = {
   haftF: [{t: [.33, -.2, .26], g: [-.05, -.5, .8], one: 1}, {t: [.21, -.04, .3], g: [-.26, .3, 1], off: .16}, {t: [.13, -.04, .38], g: [.6, .85, .17], off: -.12}],
   /* a knife, a hatchet, a machete, a pan, a crowbar, a stick: by the thigh / at the waist / raised to strike */
   one: [{t: [.32, -.38, .1], g: [.45, -.6, .75]}, {t: [.28, -.2, .26], g: [-.06, .3, 1]}, {t: [.4, .36, .12], g: [.06, 1, .1]}],
-  oneF: [{t: [.32, -.2, .32], g: [.1, -.45, 1]}, {t: [.3, -.04, .42], g: [.12, .6, .7]}, {t: [.31, .1, .42], g: [.05, 1, .3]}],
+  oneF: [{t: [.32, -.2, .32], g: [.1, -.45, 1]}, {t: [.3, -.04, .42], g: [.2, .6, .68]}, {t: [.31, .1, .42], g: [.05, 1, .3]}],
   /* a rock or something small: hanging / at the waist / up by the ear, ready to throw */
   fist: [{t: [.3, -.36, .06], g: [0, -.2, 1]}, {t: [.3, -.18, .22], g: [0, .5, .8]}, {t: [.4, .38, .02], g: [0, .7, .5]}],
   fistF: [{t: [.32, -.2, .32], g: [0, .1, 1]}, {t: [.3, -.02, .42], g: [0, .5, .8]}, {t: [.31, .1, .42], g: [0, .7, .5]}],
   /* a flashlight points where you look whatever its height: at the hip / at the chest / up beside the head */
-  flash: [{t: [.3, -.3, .2]}, {t: [.27, -.14, .36]}, {t: [.27, .24, .16]}],
+  flash: [{t: [.31, -.35, .17]}, {t: [.27, -.14, .36]}, {t: [.27, .24, .16]}],
   flashF: [{t: [.36, -.14, .42]}, {t: [.36, .1, .5]}, {t: [.42, .22, .34]}],
 };
 const carryPose = k => k == 'flash' ? 'flash' : longGun(k) ? 'lgun' : GUN[k] ? 'pistol' : k == 'fork' || k == 'spear' ? 'pole' : TWO[k] ? 'haft' : k == 'rock' || k == 'tq' || k == 'carts' ? 'fist' : 'one';
@@ -170,7 +170,7 @@ function carryHold(R, e, k, sg, run, sw, c, fpv, dt, CR, fw, lf, gy) {
   /* a thick belly and chest push it out a little; the arm is alive: a slow drift, the stride, raised arms bob less */
   p[0] += .04 * fat * (fpv ? 0 : 1) + .006 * sin(c * 1.3); p[1] += .006 * sin(c * 2.1) + .02 * run * (big ? 1 : 0); p[2] += .03 * fat * (fpv ? 0 : 1) + sw * (fpv ? .045 : big ? .055 : lerp(.13, .06, hi)) * (big ? 1 - .5 * lo : 1);
   /* crouched, the chest leans over the thighs: what is held in front of it comes up out of the lap */
-  const cr = clamp(R.crouch || 0) * (big || GUN[k] ? 1 - lo : 0); p[1] += .17 * cr; p[2] += .06 * cr;
+  const cr = clamp(R.crouch || 0) * (big || GUN[k] ? 1 - .6 * lo : 0); p[1] += .17 * cr; p[2] += .06 * cr;
   p[0] *= sg;
   const t = CR(p); if (!A.g) return {t};
   /* the elbow: behind and a little out; under a raised hand, down and out to the side */
