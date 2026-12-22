@@ -1,0 +1,9 @@
+/* Who hosts a game (95d-hosts): "Hosted by Dov [Friend]" under a game's name in the Open games list and the
+   join-with-code preview. One line that never runs out of its box. */
+.hby{display:inline;color:var(--dim)}
+.hby b{font-weight:600;color:var(--ink)}
+.hfr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid rgba(143,196,106,.4);color:#bfe0a6;font-size:.78em;line-height:1.35;font-weight:600;font-style:normal;letter-spacing:.03em;vertical-align:1px}
+.ogn .ogh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcard .hby{font-size:14px}
+.gcard>*{min-width:0;overflow-wrap:anywhere}
+@media (max-height:500px) and (min-aspect-ratio:4/5){ .gcard .hby{font-size:13px} }

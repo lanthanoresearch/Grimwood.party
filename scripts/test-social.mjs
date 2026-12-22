@@ -9,7 +9,9 @@
 //   - invites: friends only, from inside your game, not into a full game, not twice in a row;
 //   - push: a closed app gets "wants to be friends", "invited you" and "is playing" as real Web Push messages
 //     (VAPID signed, aes128gcm encrypted: decrypted here with the subscription's own keys), and "is online" when a
-//     friend comes back after a while away (here the while is shortened to 1.5 s), but not after a quick reload.
+//     friend comes back after a while away (here the while is shortened to 1.5 s), but not after a quick reload;
+//     "is playing" is one notification per game (a second friend going in replaces it quietly), names who hosts it,
+//     and never comes for a game you just left.
 // Usage: node scripts/test-social.mjs        Needs: cd server && npm install
 import {spawn} from 'node:child_process';
 import {mkdtempSync, writeFileSync} from 'node:fs';
@@ -30,7 +32,7 @@ const pushed = [];
 const ps = http.createServer((req, res) => { const ch = []; req.on('data', d => ch.push(d)); req.on('end', () => { pushed.push({path: req.url, headers: req.headers, body: Buffer.concat(ch)}); res.writeHead(201).end() }) });
 await new Promise(r => ps.listen(pport, '127.0.0.1', r));
 
-const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA, GW_PUSH_TEST: '1', GW_ON_AWAY_MS: '1500', GW_ON_WAIT_MS: '300'}, stdio: ['ignore', 'pipe', 'pipe']});
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA, GW_PUSH_TEST: '1', GW_ON_AWAY_MS: '1500', GW_ON_WAIT_MS: '300', GW_BOOT_QUIET_MS: '0'}, stdio: ['ignore', 'pipe', 'pipe']});
 let slog = ''; srv.stdout.on('data', d => slog += d); srv.stderr.on('data', d => slog += d);
 for (let i = 0; i < 100 && !slog.includes('server on'); i++) await new Promise(r => setTimeout(r, 100));
 let fails = 0;
@@ -195,6 +197,29 @@ try {
   ok(msg && msg.k == 'play' && msg.n == 'Cleo' && msg.c == code2, 'Dave gets "Cleo is playing" when she opens a lobby');
   c.send('lob', {code: code2, key: 'keyC-123456', ph: 'night', P: [{id: 'c1', name: 'Cleo'}], cfg: {ppl: 4, cap: 4, mon: 1, open: true}});
   ok(!(await waitPush('dave', 800)), 'and not again when her night starts (at most once per half hour)');
+  ok(msg && msg.h == 'Cleo' && !msg.more, 'the push names who hosts the game (Cleo) and that she is the only friend there');
+  /* one notification per game: another friend going into the same game replaces it quietly ("Cleo and 1 other") */
+  const e = await device('e1', 'Eve'); e.fr('add', {fc: d.me.fc}); await e.wait('fr', m => m.op == 'add');
+  const d5 = await device('d5', 'Dave', d.tok); d5.fr('ok', {id: e.me.id}); await d5.wait('fr', m => m.op == 'ok'); d5.ws.close(); await sleep(300);
+  pushed.length = 0;
+  e.send('join', {code: code2, name: 'Eve'}); await c.wait('join', m => m.from == 'e1');
+  c.send('lob', {code: code2, key: 'keyC-123456', ph: 'night', P: [{id: 'c1', name: 'Cleo'}, {id: 'e1', name: 'Eve'}], cfg: {ppl: 4, cap: 4, mon: 1, open: true}});
+  p = await waitPush('dave'); msg = p && decrypt(p.body, subD);
+  ok(msg && msg.k == 'play' && msg.c == code2 && msg.more == 1 && msg.quiet == 1 && msg.h == 'Cleo', 'Eve going into the same game: the same notification again, quietly, now "Eve and 1 other": ' + JSON.stringify(msg));
+  /* a friend coming back into the game they were just in (a reload, a dropped link) is no news */
+  e.send('bye', {code: code2}); await sleep(300); pushed.length = 0;
+  e.send('join', {code: code2, name: 'Eve'}); await c.wait('join', m => m.from == 'e1');
+  ok(!(await waitPush('dave', 1200)), 'Eve dropping out and back into the same game: no notification');
+  /* never about the game you just left: Dave goes in and out of Cleo's game; Finn going in tells him nothing */
+  const fi = await device('f1', 'Finn'); fi.fr('add', {fc: d.me.fc}); await fi.wait('fr', m => m.op == 'add');
+  const d6 = await device('d6', 'Dave', d.tok); d6.send('fr', {op: 'here', vis: 0});
+  d6.fr('ok', {id: fi.me.id}); await d6.wait('fr', m => m.op == 'ok');
+  d6.send('join', {code: code2, name: 'Dave'}); await c.wait('join', m => m.from == 'd6');
+  d6.send('bye', {code: code2}); await sleep(300);
+  pushed.length = 0;
+  fi.send('join', {code: code2, name: 'Finn'}); await c.wait('join', m => m.from == 'f1');
+  ok(!(await waitPush('dave', 1200)), 'Dave just left that game: Finn going in sends him nothing that invites him back into it');
+  d6.ws.close(); await sleep(200);
   /* turned off */
   const d4 = await device('d4', 'Dave', d.tok); d4.fr('np', {np: {inv: 0}}); await d4.wait('fr', m => m.op == 'np'); d4.ws.close(); await sleep(300);
   await sleep(20500);   // past the "not twice in a row" limit

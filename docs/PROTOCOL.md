@@ -48,12 +48,12 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | Client sends | Server replies |
 |---|---|
 | `{t:'host', key}` | `{t:'code', code}`: a new game, with a code no other game has. The sender is its host. (Or `line` when the site is full.) |
-| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, mode, map, ph, at, full, taken, places}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `full` 1 when every place is taken, bots included; `taken` of `places` in a night) |
+| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, hfc, n, max, cap, mon, len, mode, map, ph, at, full, taken, places}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `host` the name on the host's own row of `P` and `hfc` the host's friend code (from its account: a friend is marked as one), both updated at once by a hand-over; `mode` is `cfg.mode`; `full` 1 when every place is taken, bots included; `taken` of `places` in a night) |
 | `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, map, ph, late, at}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `late` 1 when the host lets people join mid-game, the default, 0 when joiners wait for the next night) |
 | `{t:'join', code}` to a game with no live host | `{t:'no', code, why:'none'}` immediately |
 | `{t:'join', code}` to a game with 16 sockets, as many people as its host allows (`cfg.cap`, at most 12), or whose host says it is full (`cfg.full`: a night with every place taken, AI places included) | `{t:'no', code, why:'full'}` immediately |
 | `{t:'join', code}` while the site is full | `{t:'line', ...}` (see above) |
-| `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, map, ph, late}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
+| `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, hfc, mode, n, max, cap, mon, len, map, ph, late}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
 | `{t:'unline'}` | (leaves the line) |
 | `{t:'pub', pid}` | The open woods (the always-on public game, one tap, no code): `{t:'pub', code}` go in (the open woods with the most people and room for one more; AI there make way), `{t:'pub', host:1}` there are none: this page opens them (host a game with `cfg.pub:1` and start a night at once; nobody else is told to for 10 s), or `{t:'pub', wait:1}` someone is opening them right now: ask again in a moment. |
 | `{t:'kick', code, to}` from the host | `to` leaves the game and is told `{t:'kicked', code}`; the others get `{t:'bye', from: to}`. From then on that game answers their `join`, `peek` and `back` with `{t:'no', why:'kicked'}` (by socket id, account and device id). Anyone else sending `kick` is ignored. |
@@ -157,7 +157,7 @@ Friends (`fr` ops, all need a signed-in socket). Friend codes are 6 characters w
 | Client sends | What happens |
 |---|---|
 | `list` | `{op:'list', fr:[entry], rin:[request], rout:[request]}`, also sent by the server after every change. `entry`: `{id, fc, name, ap?, mute, st, seen?, code?, g?, since}`; `request`: `{id, fc, name, ap?, at}`; `st` is `off`, `on` (menus), `solo`, `res`, `lobby` or `night`; `code` and `g:{name, host, n, cap, open, full}` when they are in a game. |
-| `here {st, vis}` | What the server cannot see: playing alone, and whether the page is showing. Presence changes reach friends as `{op:'up', f:entry}`. |
+| `here {st, vis}` | What the server cannot see: playing alone, and whether the page is showing. Presence changes reach friends as `{op:'up', f:entry}` (in a game: `st`, `code` and `g:{name, host, hfc, mode, n, cap, open, full}`, `host` and `hfc` naming who hosts it). The page shows friends in one game as ONE card for that game ("Bram and 2 others are in Kestrel · Hosted by Dov"), never for the game it is in or just left. |
 | `add {fc}` | A request: the other side gets `{op:'req', r:{id, fc, name, at}}` (and a push if they are not looking, once a day per pair). If they had asked first, it is a yes. 30 per hour. |
 | `ok {id}` / `no {id}` / `cancel {id}` | Accept (both get the new list; the asker gets `{op:'yes', f}`), decline quietly (it leaves your list; the asker keeps seeing "Asked" until it runs out or they take it back; it can still become a yes), take back your own. |
 | `blk {id, v}` | `v:1` blocks: no friendship and no requests either way (theirs wait unanswered and run out), and they stop finding you in the directory or opening your profile. `v:0` unblocks. At most 500. Reply `{op:'blk', ok, id, v}`; the `list` carries `blk:[{id, fc, name, ap}]`. |
@@ -165,17 +165,20 @@ Friends (`fr` ops, all need a signed-in socket). Friend codes are 6 characters w
 | `prof {id}` or `prof {fc}` | A profile: `{op:'prof', ok, p:{id, fc, name, ap, rel, pr?, st, ach, since?, mute?, made?, first?, nfr?, pv?}}`, or `{err, id?, fc?}` (no such player, or they blocked you). `made` (account made), `first` (first night) and `nfr` (friend count) only when the owner turned each on, and always on your own, which also carries `pv`. 90 per minute. |
 | `pv {pv:{made?, first?, nfr?, on?}}` | Your profile's privacy: the three optional fields (0 or 1, all 0 at first) and who sees you online (`on`: `all`, the default, `fr` friends only, `no` nobody: you look offline). Reply `{op:'pv', ok, pv}`; friends get the change as `up`. |
 | `rm {id}` / `mute {id, v}` | Remove a friend (both get `{op:'gone', id}`); mute one friend's notifications. |
-| `inv {id, code}` | Invite a friend into the game you are in: friends only, the game must be running and not full (its cap, at most 12). They get `{op:'inv', inv:{id, fc, name, code, g, at}}`, or a push. Once per 20 s per friend, 30 per 10 minutes. |
+| `inv {id, code}` | Invite a friend into the game you are in: friends only, the game must be running and not full (its cap, at most 12). They get `{op:'inv', inv:{id, fc, name, code, g:{name, n, cap, ph, host, hfc, mode, pub}, at}}`, or a push. Once per 20 s per friend, 30 per 10 minutes. |
 | `vapid` | `{key}`: the server's public VAPID key ('' when push is off). |
 | `sub {sub}` / `unsub {sub}` / `test` | This device's push subscription (`PushManager.subscribe`); a test notification. |
 | `np {np:{inv, req, play, on, ff}}` | Which pushes this account wants (each 0 or 1), and whether their text goes through the family-friendly filter. |
 
 Push (Web Push, VAPID, `web-push` package; keys made on first run in `server/data/vapid.json`): `inv` (a friend invited
-you), `req` (a request, or `yes` when yours was accepted), `play` (a friend opened a lobby or started a night; at most
-once per friend per half hour), `on` (a friend came back after at least ten minutes away and is still in the
+you), `req` (a request, or `yes` when yours was accepted), `play` (a friend went into a lobby or a night: ONE notification
+per game, tagged with its code; the first friend in sends it, a later friend going into the same game replaces it
+quietly with `more` and `quiet:1` (at most three times in half an hour); never about the game the account is in or
+left in the last 15 minutes; at most once per friend per half hour), `on` (a friend came back after at least ten minutes away and is still in the
 menus 15 s later; not after a reload, not when they went straight into a game; at most once per friend every three
 hours), `test`. At most 12 per hour per account; subscriptions the push service calls gone
-(404/410) are dropped. The payload is `{k, id, n, c?, g?, yes?}`; the service worker (`src/sw.js`) writes the words,
+(404/410) are dropped. The payload is `{k, id, n, c?, g?, gn?, h?, more?, quiet?, yes?}` (`gn` the
+game's name, `h` who hosts it); the service worker (`src/sw.js`) writes the words,
 cleans the name with the same filter as the page, and on a tap opens or focuses the game with `?join=CODE`, `?fr=1`
 (the Friends panel) or `?facc=ID` (accept). Pushes only go when no page of that account is showing.
 

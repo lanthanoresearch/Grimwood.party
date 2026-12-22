@@ -264,7 +264,7 @@ async function part4() {
   const rq = N.find(n => n.tag == 'requ2');
   ok(rq && !/fuck/i.test(rq.title) && / wants to be friends$/.test(rq.title) && rq.actions[0] == 'Accept', 'a request from a rude name: the name is filtered: ' + (rq && rq.title));
   N = await push({k: 'play', n: 'Cleo', c: 'WXYZ', id: 'u3', g: 'lobby'});
-  ok(N.some(n => n.title == 'Cleo opened a lobby'), '"Cleo opened a lobby"');
+  ok(N.some(n => n.title == 'Cleo is in a lobby' && n.tag == 'playWXYZ'), '"Cleo is in a lobby" (one notification per game)');
   N = await push({k: 'on', n: 'Dov', id: 'u4'});
   ok(N.some(n => n.title == 'Dov is online' && n.data.url == './?fr=1'), '"Dov is online", opening the Friends panel');
   ok(await sw.evaluate(async () => (await self.registration.getNotifications()).every(n => /icons\/badge-96\.png/.test(n.badge))), 'every notification has the status-bar badge');

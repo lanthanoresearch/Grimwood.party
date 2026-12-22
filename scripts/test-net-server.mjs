@@ -3,6 +3,8 @@
 //     and lets nobody new in; the same game with empty places takes people
 //   - 'join' and 'back' carry the joiner's account id, stamped by the server (a page cannot claim someone else's)
 //   - a keyframe request ('kf') reaches the host only
+//   - who hosts a game: the open list and a peek name the host (and its friend code), same-named games told apart,
+//     and a hand-over shows the new host at once
 // Usage: node scripts/test-net-server.mjs        Needs: cd server && npm install
 import {spawn} from 'node:child_process';
 import {mkdtempSync} from 'node:fs';
@@ -69,6 +71,31 @@ try {
   await sleep(100);
   const e = await client('e1'); e.send('join', {code, name: 'e'}); const ne = await e.wait('no', m => m.code == code);
   ok(ne && ne.why == 'full', 'full again: refused');
+  /* who hosts a game (owner message 99): two open games with the same name are told apart by their hosts' names (and
+     friend codes); after a hand-over the list and a peek show the new host at once */
+  const h1 = await client('hostA'), h2 = await client('hostB'), m1 = await client('memA'), v = await client('viewer');
+  for (const [c, n] of [[h1, 'Mara'], [h2, 'Kestrel'], [m1, 'Bram']]) { c.send('acct', {op: 'hello', name: n}); await c.wait('acct', m => m.op == 'hello') }
+  const named = (c, code, key, P, ph = 'lobby') => c.send('lob', {code, key, ph, P, cfg: {ppl: 8, max: 8, mon: 1, len: 20, open: true, name: 'Night owls', cap: 8, mode: 'hunt'}});
+  h1.send('host', {key: 'keyA-1234567'}); const cA = (await h1.wait('code')).code;
+  h2.send('host', {key: 'keyB-1234567'}); const cB = (await h2.wait('code')).code;
+  named(h1, cA, 'keyA-1234567', [{id: 'hostA', name: 'Mara'}]);
+  named(h2, cB, 'keyB-1234567', [{id: 'hostB', name: 'Kestrel'}]);
+  m1.send('join', {code: cA, name: 'Bram'}); await h1.wait('join', m => m.from == 'memA');
+  named(h1, cA, 'keyA-1234567', [{id: 'hostA', name: 'Mara'}, {id: 'memA', name: 'Bram'}]);
+  await sleep(100);
+  v.send('list'); let VL = await v.wait('list');
+  const ra = VL && VL.rooms.find(r => r.code == cA), rb = VL && VL.rooms.find(r => r.code == cB);
+  ok(ra && rb && ra.name == rb.name && ra.host == 'Mara' && rb.host == 'Kestrel', 'two games named the same are told apart by their hosts: ' + (ra && ra.host) + ', ' + (rb && rb.host));
+  ok(ra && /^[A-Z0-9]{6}$/.test(ra.hfc || '') && rb && rb.hfc && ra.hfc != rb.hfc, "and each carries its host's friend code (a friend is marked as one)");
+  ok(ra && ra.mode == 'hunt', 'the list says the mode: ' + (ra && ra.mode));
+  /* the host's own row names the host, wherever it is in the list */
+  named(h1, cA, 'keyA-1234567', [{id: 'memA', name: 'Bram'}, {id: 'hostA', name: 'Mara'}]);
+  await sleep(100); v.send('peek', {code: cA}); let pv = await v.wait('peek');
+  ok(pv && pv.meta.host == 'Mara' && pv.meta.name == 'Night owls', 'a peek shows the name and who hosts it, from the host\'s own row');
+  /* the host leaves: Bram hosts, and the list says so before Bram's page has said anything */
+  h1.send('bye', {code: cA, host: 1}); await m1.wait('mig');
+  v.send('peek', {code: cA}); pv = await v.wait('peek');
+  ok(pv && pv.meta.host == 'Bram' && pv.meta.hfc && pv.meta.hfc != ra.hfc, 'after a hand-over the shown host is the new one at once: ' + (pv && pv.meta.host));
 } catch (err) { fails++; console.error(err) }
 srv.kill();
 console.log(fails ? fails + ' failed' : 'net server ok');

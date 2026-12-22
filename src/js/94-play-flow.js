@@ -93,7 +93,8 @@ function joinMsg(t, kind = '', meta) {
   $('bJoin').disabled = kind == 'wait' && !!LB.joining;   // asking already: no second tap
   if (meta) {
     const c = el('div', 'gcard');
-    c.append(el('b', null, cleanTitle(meta.name) || cleanName(meta.host) + "'s game"), el('span', null, gameMeta(meta)));
+    /* the game's name, who hosts it (same-named games told apart; 95d-hosts), then what kind of night it is */
+    c.append(el('b', null, gameTitle(meta)), hostEl(meta), el('span', null, [PHASE[meta.ph], gameMeta(meta)].filter(Boolean).join(' · ')));
     j.append(c);
   }
   if (t) j.append(el('p', null, t));
@@ -151,10 +152,13 @@ function openList(rooms) {
   for (const r of rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
     const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
-    const a = el('div', 'ogn'); a.append(el('b', null, cleanTitle(r.name) || cleanName(r.host) + "'s game"), el('span', null, (PHASE[r.ph] || PHASE.lobby) + ' · Made by ' + cleanName(r.host) + ' · ' + ago(now - (+r.at || now))));
+    /* its name, then who hosts it (a friend marked; 95d-hosts), so games with the same name are told apart */
+    const a = el('div', 'ogn'), hl = el('span', 'ogh'); hl.append(hostEl(r), (hostOf(r).name ? ' · ' : '') + (PHASE[r.ph] || PHASE.lobby) + ' · ' + ago(now - (+r.at || now)));
+    a.append(el('b', null, gameTitle(r)), hl);
     /* a night with every place taken (bots count) cannot be joined: shown, and the button does nothing. The night
-       you were in yourself always takes you back (the server says so: r.back), full or not */
-    const mine = !!r.back, full = !!r.full && !mine, m = el('div', 'ogm');
+       you were in yourself always takes you back (the server says so: r.back), full or not; a game you just left
+       says "Go back in" too (no pop-up ever asks) */
+    const mine = !!r.back || justLeft(r.code) && !r.full, full = !!r.full && !r.back, m = el('div', 'ogm');
     m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join for the next night' : 'Join now') : 'Join'));
     b.append(a, m); b.classList.toggle('isfull', full); b.setAttribute('aria-disabled', full);
     b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } joinCode(r.code) };
@@ -312,7 +316,7 @@ $('tLate').onclick = () => { if (LB.host) { SET.late = SET.late === false; svL()
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay() }
+function lobbyLeave() { const t = leaveLine(); if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); if (t) toast(t, 4) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
 
 /* ---------- starting a night ----------
@@ -640,7 +644,7 @@ function othersHere() {
   ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
   return ids.size;
 }
-function leaveGame() { store.del('match'); LB.line = null; toMenu() }
+function leaveGame() { const t = leaveLine(); store.del('match'); LB.line = null; toMenu(); if (t) toast(t, 4) }   // one plain line (95d-hosts)
 function askLeave(then = leaveGame) {
   const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
   const night = G.phase != 'menu' && G.setup && !G.winner;
