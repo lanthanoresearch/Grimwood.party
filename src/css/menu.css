@@ -149,12 +149,13 @@ button:disabled{cursor:default}
 #lnote{font-size:15px}
 
 /* ---------- results ---------- */
-#end{background:linear-gradient(90deg,transparent 40%,rgba(4,6,5,.8) 60%);display:grid;justify-items:end;align-items:center;pointer-events:none;animation:fade 1.2s ease both}
-.rp{width:min(470px,44vw);display:grid;gap:12px;pointer-events:auto;max-height:100%}
+#end{background:linear-gradient(90deg,transparent 40%,rgba(4,6,5,.8) 60%);display:grid;grid-template-rows:minmax(0,1fr);justify-items:end;align-items:center;pointer-events:none;animation:fade 1.2s ease both}
+/* never taller than the screen: with a two-line headline and many rows the list gives way (it scrolls), the buttons never do */
+.rp{width:min(470px,44vw);display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:12px;pointer-events:auto;max-height:100%}
 #end h1{font-size:clamp(46px,6.5vw,84px);animation:up 1s .1s var(--ease) both}#end[data-w=monster] h1{color:#e9d9d0}
 #es{font:italic 400 19px/1.35 var(--sans);color:var(--ink);opacity:.9;animation:up 1s .2s var(--ease) both}
 #ek{animation:fade 1s both}
-#tbl,#hl{display:grid;overflow:auto;max-height:52dvh;gap:2px;align-content:start}
+#tbl{min-height:0}#tbl,#hl{display:grid;overflow:auto;max-height:52dvh;gap:2px;align-content:start}
 /* past nights: a panel of its own, so the list never sits on the lit character behind it */
 .hcard{width:min(560px,100%);padding:var(--s5);border-radius:12px;background:linear-gradient(180deg,rgba(23,24,20,.96),rgba(12,14,12,.96));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}
 .rw{display:grid;gap:3px;text-align:left;padding:11px 14px;border:0;border-left:2px solid transparent;background:rgba(255,248,235,.025);color:inherit;font:inherit;cursor:pointer;width:100%;border-radius:3px;animation:up .5s var(--ease) both}

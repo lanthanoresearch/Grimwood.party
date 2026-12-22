@@ -33,7 +33,7 @@ function aiPeople() {
   const M = G.ents.filter(e => e.mon);
   for (const e of G.ents) {
     if (!aiIsBot(e.id) || e.gib) continue;
-    L.push(e.mon ? {ai: e.id, name: cleanName(e.name) || monName(M.indexOf(e), M.length), ap: {mon: 1, sk: e.skin || 0}, mon: 1}
+    L.push(e.mon ? {ai: e.id, name: cleanTitle(e.name) /* 'The second monster': longer than a player's name may be */ || monName(M.indexOf(e), M.length), ap: {mon: 1, sk: e.skin || 0}, mon: 1}
       : {ai: e.id, name: cleanName(e.name) || 'AI', ap: e.ap, mon: 0});
   }
   return L;
@@ -47,8 +47,8 @@ function aiProf(id, g) {
   if (p.done) {
     /* the results: the night's record */
     const R = RS.R, r = (who.mon ? R.M : R.P).find(x => x.id == id); if (!r) return null;
-    if (who.mon) { p.fate = r.ok ? r.lf > r.ml * .8 ? 'Barely hurt' : r.lf > r.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed'; p.ok = !!r.ok; p.tiles = monStats(r).map(t => t[1] == 'life left' ? [round(100 * r.lf / max(1, r.ml)) + '%', 'life left'] : t) }
-    else { p.fate = fate(r); p.ok = !!r.ok; p.tiles = resStats(r) }
+    if (who.mon) { p.fate = monFate(r); p.ok = !!r.ok; p.tiles = monStats(r).map(t => t[1] == 'life left' ? [round(100 * r.lf / max(1, r.ml)) + '%', 'life left'] : t) }
+    else { p.fate = fate(r, R); p.ok = !!r.ok; p.tiles = resStats(r) }
     p.t = R.t;
     return p;
   }

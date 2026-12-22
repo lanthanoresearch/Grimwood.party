@@ -30,6 +30,7 @@ function lvFreeze(e, afk) {
   NSI.delete(e.id);
   if (was || e.state == 'dead') return;
   e.brb = null; e.aq = 0;   // walking up to a branch to break it off
+  askDrop(e);               // nobody waits for an answer from someone who is not there (52-ask)
   if (e.mon) {
     e.charge = 0; e.qAtk = 0;
     /* its hands open: nobody is held by a monster that is not there (a kill already under way ends as it would) */
@@ -57,14 +58,22 @@ function lvDie(e) {
   if (G.rin) delete G.rin[e.id]; if (G.inp) delete G.inp[e.id]; NSI.delete(e.id);
   /* the night no longer knows them as someone who can come back to this body: rejoining follows the mode's rules for
      newcomers. ('-' + who keeps whose body it was, for their totals.) Dead already: they may still come back to watch */
+  e.lk = lvKeys(e);   // whose body it was (lvResult)
   if (!gone && G.pids) for (const k of Object.keys(G.pids)) if (G.pids[k] == e.id && k[0] != '-') { delete G.pids[k]; G.pids['-' + k] = e.id }
   if (!gone) (e.mon ? lvDropMon : lvDropHum)(e);
   emit('left', {id: e.id, was: gone ? 1 : 0});
 }
+/* which way they sink: ahead, a little to either side, but never into a fire (people sit facing one) */
+function lvLean(e) {
+  const F = firesBy(e.pos, e.mon ? 5 : 3.2), way = u => e.yaw + (u - .5) * 2.2, room = a => F.reduce((m, f) => min(m, hypot(e.pos[0] + sin(a) * 1.1 - f[0], e.pos[2] + cos(a) * 1.1 - f[2])), 9);
+  let a = way(random());
+  if (F.length && room(a) < 1.5) for (let i = 0; i <= 24; i++) { const b = e.yaw + (i / 24 - .5) * TAU; if (room(b) > room(a) + .05) a = b }
+  return a;
+}
 function lvLimp(e) {
   e.st = 0; e.deadT = 0; e.life = 0; e.deadAt = G.t; e.how = 'left'; e.killer = null; e.lastMon = null; e.lastHow = null;
   /* the least lean, forward or a little to a side, so the knees giving way ends lying down and not folded in a heap */
-  const a = e.yaw + (random() - .5) * 2.2, k = e.mon ? 1.6 : .8;
+  const a = lvLean(e), k = e.mon ? 1.6 : .8;
   e.fallK = [sin(a) * k, 0, cos(a) * k]; e.anim = null; e.ground = true; e.frozen = 0;
 }
 function lvDropHum(e) {
@@ -184,12 +193,32 @@ function lvEnd() {
   if (q < w) return false;
   endGame(hunters().some(h => h.out) ? 'esc' : 'away'); return true;
 }
+/* everything that says whose person this is or was: the friend code, and the keys they join with */
+function lvKeys(e) {
+  const d = G.setup && G.setup.ents.find(d => d.id == e.id); if (!d || d.ai) return [];
+  return [d.fc, ...(e.lk || []), ...Object.keys(G.pids || {}).filter(k => G.pids[k] == e.id).map(k => k.replace(/^-/, ''))].filter(Boolean);
+}
+/* the night's result (40-sim): one row a person. Someone who left and came back in is listed once, as who they were last,
+   with what they did before added to it; the bodies they left behind get no row of their own. */
+function lvResult(out) {
+  const L = out.P.map(p => ({p, e: G.ents.find(e => e.id == p.id)})).filter(x => x.e).map(x => ({...x, K: lvKeys(x.e)}));
+  for (const x of L) {
+    if (!x.e.left || !x.K.length) continue;
+    /* the person they were last: the one still theirs, else the last one they left */
+    const S = L.filter(y => y.K.some(k => x.K.includes(k))), t = S.find(y => !y.e.left) || S.reduce((a, b) => (b.e.deadAt || 0) > (a.e.deadAt || 0) ? b : a);
+    if (t === x) continue;
+    for (const k of ['sd', 'sh', 'wl', 'dn']) if (x.p[k]) t.p[k] = (t.p[k] || 0) + x.p[k];
+    out.P.splice(out.P.indexOf(x.p), 1);
+  }
+}
+/* how many walked out of it: not someone who was standing in the woods, disconnected */
+const lvOut = R => R.P.filter(p => p.ok && !p.aw).length;
 /* the results' words for those two (92-cutscenes riseHead, riseLine) */
 const lvWho = R => (R.M || []).filter(m => m.lv).map(m => cleanName(m.n) || 'The monster');
 const lvHead = R => R.w == 'mleft' ? 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
 function lvLine(R) {
-  const s = R.P.filter(p => p.ok).length, n = lvWho(R);
-  if (R.w == 'mleft') return (n.length > 1 ? n.join(' and ') : n[0] || 'The monster') + ' left the game after ' + clk(R.t) + ', so the night ends here. ' + (s == 1 ? 'One person' : s + ' people') + ' walked out.';
+  const s = lvOut(R), n = lvWho(R);
+  if (R.w == 'mleft') return (n.length > 1 ? n.join(' and ') : n[0] || 'The monster') + ' left the game after ' + clk(R.t) + ', so the night ends here.' + (s ? ' ' + (s == 1 ? 'One person' : s + ' people') + ' walked out.' : '');
   if (R.w == 'away') return 'The players it was waiting for had lost their connection, so the night ended after ' + clk(R.t) + '.';
   return lvHead(R) ? 'There was nobody left in the woods after ' + clk(R.t) + '.' : null;
 }
@@ -246,7 +275,12 @@ function lvKeep() {
   if (!lvMine() || Date.now() - LV.keep < 30e3) return;
   LV.keep = Date.now(); store.set('match', {at: Date.now(), mid: G.setup.mid, code: G.setup.code});
 }
-setInterval(() => { lvClient(); lvWatch(); lvKeep(); lvLeftSay() }, 500);
+/* the Friends panel, open during a night: its list of the people in this game follows what happens to them (someone drops,
+   leaves, is removed or comes back; the one you are watching). Redrawn only when a line of it would read differently. */
+const lvSig = () => { try { return inGamePeople().map(p => [p.sid, p.eid, p.name, lvTag(p), p.away, !!lvKick(p)]).join('|') + aiPeople().map(a => a.ai).join() } catch (e) { return '' } };
+{ const d0 = frDraw; frDraw = function () { LV.sig = lvSig(); return d0.apply(this, arguments) } }
+function lvList() { if (!$('fr').hidden && PROF.view == 'friends' && lvSig() != LV.sig) frDraw() }
+setInterval(() => { lvClient(); lvWatch(); lvKeep(); lvLeftSay(); lvList() }, 500);
 
 /* a frozen person is a still figure: once they have come to rest their body is not posed again (no breathing, no shifting
    about) until something moves them. Worked out on every page from what the host sends (85 logic asks before posing) */
@@ -301,13 +335,13 @@ function lvPeople(L) {
 function lvKick(p) {
   if (!LB.host || LB.pub || !lvNight() || p.left || p.eid == null) return null;
   const e = G.ents.find(e => e.id == p.eid); if (!e || e.left || e.own == Net.id) return null;
-  return kickBtn({id: e.own || e.ex || '', eid: e.id, name: p.name, pid: Object.keys(G.pids || {}).find(k => k[0] != '-' && G.pids[k] == e.id)});
+  return kickBtn({id: e.own || e.ex || '', eid: e.id, name: p.name, pid: Object.keys(G.pids || {}).find(k => k[0] != '-' && G.pids[k] == e.id)}, 'Remove');
 }
 /* the line under a person's name in a list */
 function lvTag(p) {
   const e = p.eid != null && G.ents ? G.ents.find(e => e.id == p.eid) : null;
   const watch = e && G.me && !alive(G.me) && G.phase == 'play' && CAMV.who == e.id ? 'Watching' : '';
-  return [watch, p.left ? 'Left the game' : p.away ? 'Disconnected' : '', p.host ? 'Hosting' : ''].filter(Boolean).join(' · ');
+  return [watch, p.left ? e && e.kicked ? 'Removed' : 'Left the game' : p.away ? 'Disconnected' : '', p.host ? 'Hosting' : ''].filter(Boolean).join(' · ');
 }
 /* the results: someone who is not here any more, as themselves (their friend code from the night's setup) */
 function lvPast(id) {

@@ -68,9 +68,10 @@ function titleNote(t) {
 }
 
 /* ---------- the host removes someone ---------- */
-function kickBtn(p) {
-  const b = el('button', 'kick'); b.type = 'button';
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+/* words: the button says what it does (the Friends panel during a night, where it costs them their life); else a small x */
+function kickBtn(p, words) {
+  const b = el('button', 'kick' + (words ? ' say' : '')); b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'; if (words) b.append(el('span', null, words));
   b.setAttribute('aria-label', 'Remove ' + cleanName(p.name) + ' from the game'); b.title = 'Remove from the game';
   b.onclick = e => { e.stopPropagation(); kickAsk(p) };
   return b;
@@ -82,12 +83,14 @@ function kickAsk(p) {
 function kickDo(p) {
   if (!LB.host) return;
   (LB.kicked || (LB.kicked = new Set())).add(p.pid || p.id);
+  { const e = G.ents && G.ents.find(e => p.eid != null ? e.id == p.eid : e.own && e.own == p.id); if (e) e.kicked = 1 }   // (94c lvTag)
   Net.send('kick', {to: p.id, pid: p.pid});   // (pid: someone disconnected has no connection to go by)
   if (p.id) Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: in a night their person drops dead (94c-leave)
   { const e = p.eid != null && G.phase == 'play' && !G.winner && G.ents.find(e => e.id == p.eid); if (e && !e.left) { lvDie(e); pushLobby() } }
   LOBW.ids && LOBW.ids.delete(p.id);
   toast(cleanName(p.name) + ' was removed');
   if (!$('lobby').hidden) lobbyUI();
+  if (!$('fr').hidden) frDraw();   // the list says so at once
 }
 /* offline (windows of one browser) there is no server to keep them out: the host does */
 { const j0 = Net.on.join; Net.on.join = m => { if (LB.host && LB.kicked && (LB.kicked.has(pidFrom(m)) || LB.kicked.has(m.from))) { Net.send('no', {to: m.from, why: 'kicked'}); return } j0(m) } }

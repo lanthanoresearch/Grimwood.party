@@ -180,6 +180,33 @@ night(); live(people, .4); bye('Odd', 1); E('SENT.length=0');
   E(`kickDo({id:'',eid:${ent('Odd')}.id,name:'Odd',pid:'a444444'})`); ok(st('Odd').s == 'dead' && st('Odd').how == 'left' && J(`SENT.filter(m=>m.t=='kick')`)[0].pid == 'a444444', 'removing someone disconnected: drops dead, and is kept out');
   E(`kickDo({id:'p2',eid:${ent('Mara')}.id,name:'Mara',pid:'a222222'})`); ok(st('Mara').s == 'dead' && st('Mara').how == 'left' && !evs(GORE).length, 'removing someone who is here: the same, no blood');
   ok(!E(`inGamePeople().some(p=>p.left&&lvKick(p))`), 'nothing to remove about someone who left'); }
+/* nobody treats someone who is not there as if they were: no asking them for what they hold, and an ask under way is dropped */
+night(); live(people, .4);
+E(`{const m=${ent('Mara')},f=dirOf(G.me.look=G.me.yaw);m.tool={id:40999,k:'axe'};refreshHold(m);G.me.tool=null;refreshHold(G.me);m.pos=[G.me.pos[0]+f[0]*1.4,G.me.pos[1],G.me.pos[2]+f[2]*1.4]}0`);
+ok(E(`(x=>x&&x.h.name)(askFor(G.me))`) == 'Mara', '(Mara, next to me with an axe: I can ask her for it)');
+E(`askStart(G.me,${ent('Mara')},'tool');EVS.length=0`); bye('Mara', 1);
+ok(E(`!${ent('Mara')}.ask&&!G.me.asking&&!askFor(G.me)`) && !/ask/.test(JSON.stringify(J(`interact(G.me)&&interact(G.me).a`))) && !J(`EVS.map(e=>e.type)`).includes('askr'), 'disconnected while I ask: the question is dropped, and there is nobody to ask');
+E(`askStart(G.me,${ent('Mara')},'tool')`); ok(E(`!${ent('Mara')}.ask&&!G.me.asking`), 'asking her anyway: nothing');
+E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); live(people, .2); ok(E(`(x=>x&&x.h.name)(askFor(G.me))`) == 'Mara', 'her player back: she can be asked again');
+/* the results say who was disconnected, and never that they walked out */
+bye('Mara', 1); live(['Odd', 'Rook'], .5);
+for (const [w, re] of [['dawn', /2 people|3 people/], ['mleft', /^Rook left.* 2 people walked out\.$|night ends here\. 2 people walked out\.$/], ['away', /lost their connection/], ['people', /2 walked out\.$/]]) {
+  const R = J(`result('${w}')`), F = R.P.map(p => p.n + ': ' + E(`fate(${JSON.stringify(p)},${JSON.stringify(R)})`)), l = E(`riseLine(${JSON.stringify(R)})`);
+  ok(F.some(s => s == 'Mara: Disconnected, but alive') && !F.some(s => /^Mara.*Walked/.test(s)) && (w != 'away' || !F.some(s => /Walked/.test(s))) && re.test(l), `results (${w}): "Disconnected, but alive"`, [F, l]);
+}
+bye('Rook', 1); ok(E(`monFate(result('away').M[0])`) == 'Disconnected', 'the same for a monster');
+/* one row a person: someone who left twice and is back is listed once, with all they did */
+night(); E('LB.kicked=null;0'); live(people, .4);
+{ const again = () => E(`SENT.length=0;Net.on.join({t:'join',from:'p2',pid:'a222222',acc:'222222',name:'Mara',ap:randAp(),fc:'MARA22',code:'TKAB'})`), me_ = `G.ents.filter(e=>e.name=='Mara').pop()`;
+  E(`${me_}.sd=10;${me_}.sh=1;0`); bye('Mara'); again(); E(`${me_}.sd=20;${me_}.sh=2;0`); live(['Odd', 'Rook'], .5); bye('Mara'); again(); E(`${me_}.sd=5;0`);
+  const id = E(`${me_}.id`), R = J(`result('dawn')`), P = R.P.filter(p => p.n == 'Mara');
+  ok(E(`G.ents.filter(e=>e.name=='Mara').length`) == 3 && P.length == 1 && P[0].id == id && P[0].ok && P[0].sd == 35 && P[0].sh == 3 && R.P.length == 3, 'left twice and back: one row in the results, with everything they did', P);
+  bye('Mara'); const Q = J(`result('dawn')`).P.filter(p => p.n == 'Mara'); ok(Q.length == 1 && Q[0].how == 'left' && Q[0].sd == 35, 'gone again for good: one row, "Left the game"', Q); }
+/* a monster that leaves: every page knows it left (the soft fall) */
+night({mons: 2, fill: true}); live(people, .4);
+ok(J(`aiPeople().filter(a=>a.mon).map(a=>a.name)`).join() == 'The second monster', 'the AI monster\'s name is not cut short', J(`aiPeople().map(a=>a.name)`));
+bye('Rook'); ok(E(`JSON.parse(JSON.stringify(packEnt(${ent('Rook')}))).hw`) == 'left' && E(`packEnt(G.ents.find(e=>e.mon&&alive(e))).hw===undefined`), 'a monster\'s player leaving is told to every page as that');
+bye('Mara', 1); E(`kickDo({id:'',eid:${ent('Mara')}.id,name:'Mara',pid:'a222222'})`); ok(E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`) == 'Removed', 'removed by the host: the list says so', E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`));
 /* the page that leaves says so until the server has it */
 E(`Net.kind='online';ACCT.ready=true;SENT.length=0;lvLeftSay.t=0;store.set('left',{code:'QQQQ',at:Date.now()});lvLeftSay();lvLeftSay()`);
 ok(J(`SENT.filter(m=>m.t=='gone')`).length == 1, 'a leave the server may have missed is said again once online'); E(`Net.on.gone({from:'server',code:'QQQQ',ok:1,wait:1})`); ok(E(`!!lvLeftGet()`), 'asked to wait: kept'); E(`Net.on.gone({from:'server',code:'QQQQ',ok:1})`); ok(!E(`!!lvLeftGet()`), 'taken down: forgotten');

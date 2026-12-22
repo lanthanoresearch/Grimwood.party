@@ -2,3 +2,9 @@
 .dot.away{background:none;box-shadow:inset 0 0 0 1.5px var(--ink);opacity:.55}
 .frr.away .frt b{opacity:.78}
 .frr.away .frt span{font-style:italic;opacity:.85}
+/* the results: someone disconnected is neither out nor dead */
+.rw.aw{border-left-color:#6f6a5f}.rw.aw .ra span{color:var(--dim);font-style:italic}
+/* Remove, next to someone in the game during a night: a word, not an x, and room for a thumb (the row is the tap's height) */
+.kick.say{position:relative;display:inline-flex;align-items:center;width:auto;min-width:0;height:auto;min-height:32px;padding:0 14px;border-color:var(--line);color:var(--ink);font-size:var(--fs-s);white-space:nowrap}
+.kick.say svg{display:none}
+.kick.say::after{content:'';position:absolute;inset:-7px -3px}
