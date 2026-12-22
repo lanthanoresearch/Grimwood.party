@@ -102,7 +102,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
   gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0});
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
   const main = !!LU, hq = Q === QUAL.high;
-  for (const e of ents) {
+  for (const e of ents) try {
     if (f && !f(e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
     const d = cam ? dist(e.pos, cam) : 0;
@@ -122,7 +122,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); continue }
     if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
     body(); kit();
-  }
+  } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }
 function drawMonster(e, P, main, d) {
   if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */

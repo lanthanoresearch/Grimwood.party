@@ -1,6 +1,10 @@
 /* ===== Settings, profile and account ===== */
 const $=i=>document.getElementById(i),TOUCH0=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window&&innerWidth<1100;let TOUCH=TOUCH0,DEV=TOUCH0?'touch':'kb';
-const store={get(k,d){try{const v=localStorage.getItem('gw_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('gw_'+k)}catch(e){}}};
+/* a kept value that is not the kind asked for (a list or a record: 'null', a number, an older or damaged entry) is not
+   used: the default is. A night's end once added to the kept list of nights with H.unshift: a 'hist' that was not a
+   list threw there, and the night never went on to the sunrise and the results (scripts/test-store-kinds.mjs) */
+const storeKind=(d,v)=>Array.isArray(d)?Array.isArray(v):d&&typeof d=='object'?!!v&&typeof v=='object'&&!Array.isArray(v):true;
+const store={get(k,d){try{const v=localStorage.getItem('gw_'+k);if(v==null)return d;const o=JSON.parse(v);return storeKind(d,o)?o:d}catch(e){return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('gw_'+k)}catch(e){}}};
 const KEYS0={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',jump:'Space',crouch:'KeyC',act:'KeyE',light:'KeyF',drop:'KeyG',dropl:'KeyX',bind:'KeyH',head:'KeyN',view:'KeyV',sight:'KeyQ',roar:'KeyR',torch:'KeyT'};
 const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump (monster: hold to load a leap)',crouch:'Crouch',act:'Pick up, climb, help someone',light:'Flashlight on or off, put a torch out',drop:'Drop what you hold',dropl:'Drop your light',bind:'Tie off your wound',head:'Take off goggles or helmet',view:'First or third person',sight:'Monster: night sight',roar:'Monster: roar',torch:'Torch higher or lower (mouse wheel too)'};
 /* ready-made layouts */
