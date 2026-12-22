@@ -398,6 +398,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **120.** Make sure that bridges and stuff actually work the way they should work. Make sure some bridges are broken. Make sure different things, like maybe a log fell across, and that's one way you can cross, but there's a higher chance you'll trip and fall. Just different natural elements. Make sure the hands are realistic. Right now, from the pictures, they look disturbing, to say the least.
 
+**121.** and then kind of reevaluate the icons for the touchscreen controls or whatever. They need to reflect like the more classic approach, like the modern approach to how those symbols would be portrayed. Also, try to minimize how much pops up on your screen. Like whenever someone's chatting, voice chatting or whatever, you shouldn't see a pop-up. If you can't hear it, you can't hear it. As for like different pop-ups, like at the beginning of the game, at the end of the game, certain things are just on by default and can't be turned off, and that's going to be the game notifications. One thing that you have turned on by default but can turn off is the pop-up that prompts you to pick up stuff when you can. That's really useful. It's going to be needed. There should be a realistic toggle you can turn on, and that will show bare minimum pop-ups and anything on screen or stuff. Like maybe even like move the phone to a control button or something and completely hide it. Well, whatever. You just know what I mean. I'm saying pretty much just to make it a really good immersive experience.
+
 
 ## Appendix: owner messages recorded elsewhere
 
