@@ -386,6 +386,18 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **115.** Make sure that animals mess with stuff too. They are heat, life and noise.
 
+**116.** Chats text shouldnt show in game, it ahould show a notification bubble on your chat button. So you open the phone to see the messages. 
+And the forest should still sometimes go calm and erie. And also, add weather, rain, clouds, wind, etc.
+
+**117.** Add an option for it to automatically show the message. And make sure it doesn't conflict with the thing(s) your carrying. 
+Also make sure that the things you store and carry show up on the person, unless they go in pockets. And make sure anything on the person outside pockets can be violently ripped off if the monster hits you and attacks
+
+**118.** Allow to chose right or left hand dominant. And also make hands and faces and everything as realistic as possible
+
+**119.** I don't know if you already do. But just the phone should float up in third person. No hand
+
+**120.** Make sure that bridges and stuff actually work the way they should work. Make sure some bridges are broken. Make sure different things, like maybe a log fell across, and that's one way you can cross, but there's a higher chance you'll trip and fall. Just different natural elements. Make sure the hands are realistic. Right now, from the pictures, they look disturbing, to say the least.
+
 
 ## Appendix: owner messages recorded elsewhere
 
