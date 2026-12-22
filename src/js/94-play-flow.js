@@ -194,6 +194,8 @@ function joinAsk(c) {
     joinMsg(on ? WHY.slow : WHY.none, 'bad'); joinStop();
   }, on ? 7000 : 2200);
 }
+/* still in this game's lobby: say so to its host (they know us by our lasting id) */
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
 $('bJoin').onclick = () => joinCode($('codeIn').value);
 
 /* ---------- open games ---------- */
@@ -512,6 +514,13 @@ Object.assign(Net.on, {
     if (G.phase == 'menu' && !LB.host && $('wait').hidden) {
       const c = m.code || Net.room;
       if (m.why == 'kicked' && m.from == 'server') gameRemoved(c);
+      /* in this lobby a moment ago, and back before its host is (the server restarted, or everyone's connection dropped
+         at once): asked again until the host is back too, for a minute */
+      if (m.from == 'server' && LB.in && !LB.joining && c == LB.code && !$('lobby').hidden) {
+        const t = LB.lostAt || (LB.lostAt = Date.now());
+        if (m.why == 'none' && Date.now() - t < 60e3) { setTimeout(() => { if (LB.lostAt && LB.in && !LB.host && LB.code == c && !$('lobby').hidden) rejoinSay() }, 2000); return }
+        LB.lostAt = 0; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); toast(m.why == 'none' ? 'That game has closed.' : WHY[m.why] || WHY.none, 5); return;
+      }
       if (LB.joining && c == LB.joining) { joinMsg(LB.auto == c && m.why == 'none' ? 'The game you were in has ended.' : WHY[m.why] || WHY.none, 'bad'); joinStop(); return }
       if (m.from == 'server' && c == $('codeIn').value && !LB.joining) joinMsg(WHY[m.why] || WHY.none, 'bad');
       return;
@@ -540,7 +549,7 @@ Object.assign(Net.on, {
   },
   lob(m) {
     if (LB.host) return;
-    LB.hostId = m.from;   // inputs go to the host only
+    LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
     const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
@@ -552,7 +561,7 @@ Object.assign(Net.on, {
     LB.in = 1; LB.joining = null; clearTimeout(joinCode.t);
     LB.players = P; LB.cfg = cfg;
     /* the host's list has lost us (the host's page reloaded and took the game back): say we are here again */
-    if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role}) }
+    if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); rejoinSay() }
     if ($('lobby').hidden) show('lobby');
     lobbyUI();
   },

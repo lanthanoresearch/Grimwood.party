@@ -376,8 +376,13 @@ try {
     for (const P of [A, L]) await P.E(`window.__T=2;Net.sock.close()`);
     await sleep(300); await shot(A, '30-lobby-connection-dropped');
     ok(await A.E(`!$('lobby').hidden`) && await L.E(`!$('lobby').hidden`), 'nobody is thrown out of the lobby by a dropped connection');
-    for (const P of [A, L]) await P.until(`Net.kind=='online'&&LB.code=='${code}'&&LB.players.length==2&&!$('lobby').hidden&&!$('bGo').disabled==LB.host`, P.name + ' is back in the lobby with the other one', 30000);
+    for (const P of [A, L]) await P.until(`Net.kind=='online'&&LB.code=='${code}'&&LB.players.length==2&&!$('lobby').hidden&&(LB.host?!$('bGo').disabled:!LB.lostAt)`, P.name + ' is back in the lobby with the other one', 30000);
     ok(await A.E(`$('bGo').textContent`) == 'Start the night', 'Start is back');
+    /* the guest is back seconds before the host: it keeps asking, and they end up together (as after a server restart) */
+    await A.E(`window.__s0=NET_SERVER;{const W=WebSocket;window.WebSocket=class extends W{constructor(u,p){super(window.__off?u.replace(/\\/ws$/,'/nowhere'):u,p)}}}window.__off=1;Net.sock.close()`); await L.E(`Net.sock.close()`);
+    await L.until(`Net.kind=='online'&&LB.lostAt>0`, 'back before the host: asking again', 30000); ok(await L.E(`!$('lobby').hidden`), 'still in the lobby');
+    await A.E(`window.__off=0`); await A.until(`Net.kind=='online'`, 'the host is back', 30000);
+    await A.E(`LB.players=LB.players.slice(0,1)`); await L.until(`!LB.lostAt&&LB.players.length==2`, 'and the guest with it', 30000); await A.until(`LB.players.length==2`, 'the host sees both', 10000);
     await L.E(`lobbyLeave()`); await close(L);
     /* no connection while the page loads, then for some seconds after: the code is kept, and said */
     const L2 = await linkPage(code, () => { const W = WebSocket; window.WebSocket = class extends W { constructor(u, p) { super(window.__net ? u : u.replace(/\/ws$/, '/nowhere'), p) } } });

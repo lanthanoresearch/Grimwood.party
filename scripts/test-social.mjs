@@ -167,6 +167,20 @@ try {
   const a3 = await device('a3', 'Ada', a.tok); a3.fr('ok', {id: c.me.id}); await a3.wait('fr', m => m.op == 'ok');
   a.clear(); a.fr('inv', {id: c.me.id, code}); const fu = await a.wait('fr', m => m.op == 'inv' && (m.err || m.ok)); ok(/full/.test(fu && fu.err || ''), 'not into a full game (2 of 2) ' + JSON.stringify(fu));
 
+  /* ---- removed from a game: only its host can ask them back in ---- */
+  { const h = await device('h1', 'Hana'), g = await device('g1', 'Gus'), x = await device('x1', 'Xena');
+    for (const [p, q] of [[h, x], [g, x]]) { p.fr('add', {fc: q.me.fc}); await p.wait('fr', m => m.op == 'add'); await sleep(100); q.fr('ok', {id: p.me.id}); await q.wait('fr', m => m.op == 'ok') }
+    h.send('host', {key: 'keyH-123456'}); const hc = (await h.wait('code')).code;
+    h.send('lob', {code: hc, key: 'keyH-123456', ph: 'lobby', P: [{id: 'h1', name: 'Hana'}], cfg: {ppl: 6, cap: 6, mon: 1, open: true}});
+    for (const p of [g, x]) { p.send('join', {code: hc, name: p === g ? 'Gus' : 'Xena', pid: 'd' + (p === g ? 'g1' : 'x1')}); await h.wait('join') }
+    h.send('kick', {code: hc, to: 'x1'}); ok(!!(await x.wait('kicked')), 'the host removes Xena');
+    x.send('list', {pid: 'dx1'}); const L = await x.wait('list', m => m.rooms.some(r => r.code == hc)); ok(L && L.rooms.find(r => r.code == hc).out == 1, 'her list marks that game as one she cannot go back into');
+    g.send('list'); const L2 = await g.wait('list', m => m.rooms.some(r => r.code == hc)); ok(L2 && !L2.rooms.find(r => r.code == hc).out, 'nobody else\'s does');
+    g.fr('inv', {id: x.me.id, code: hc}); const gi = await g.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(gi && /removed Xena/.test(gi.err || ''), 'another player cannot invite her back in: ' + (gi && gi.err));
+    h.fr('inv', {id: x.me.id, code: hc}); const hi = await h.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(hi && hi.ok, 'the host can');
+    x.send('join', {code: hc, name: 'Xena', pid: 'dx1'}); ok(!!(await h.wait('join', m => m.from == 'x1')), 'and then she gets in again');
+    for (const p of [h, g, x]) p.ws.close(); await sleep(200) }
+
   /* ---- push, when the app is closed ---- */
   a.fr('vapid'); const vk = await a.wait('fr', m => m.op == 'vapid');
   ok(vk && vk.key && Buffer.from(vk.key, 'base64url').length == 65, 'the server has push keys (VAPID, made on first run)');
@@ -197,6 +211,7 @@ try {
   ok(msg && msg.k == 'play' && msg.n == 'Cleo' && msg.c == code2, 'Dave gets "Cleo is playing" when she opens a lobby');
   c.send('lob', {code: code2, key: 'keyC-123456', ph: 'night', P: [{id: 'c1', name: 'Cleo'}], cfg: {ppl: 4, cap: 4, mon: 1, open: true}});
   ok(!(await waitPush('dave', 800)), 'and not again when her night starts (at most once per half hour)');
+  ok(msg && msg.own == 1 && msg.gn === '', 'and that it is her own game, with no name typed for it');
   ok(msg && msg.h == 'Cleo' && !msg.more, 'the push names who hosts the game (Cleo) and that she is the only friend there');
   /* one notification per game: another friend going into the same game replaces it quietly ("Cleo and 1 other") */
   const e = await device('e1', 'Eve'); e.fr('add', {fc: d.me.fc}); await e.wait('fr', m => m.op == 'add');

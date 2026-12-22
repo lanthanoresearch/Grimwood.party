@@ -136,6 +136,16 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
   hand-over, while friends reconnect; one card per game; hosts in the list, preview, invite; screenshots),
   `scripts/test-net-server.mjs` and `scripts/test-social.mjs` (server side).
   `scripts/shots-hosts.mjs`: the list, preview, cards and the line with very long names on phones and desktop.
+- Fix round 1 (critic). Names: a game nobody named is sent without a name and shown as its host's night, so after a
+  hand-over "Ada's night" becomes "Bram's night" everywhere; a typed name stays with the game. Whoever takes a game over
+  uses its settings only while they host it (`setKeep`/`setMine`/`saveSet` in 94-play-flow, the open woods use the same):
+  their own name, visibility and options are back for the next game they make, and a reload in between goes on with
+  the same game. Removed: for that game only (page and server), no way in is offered for it anywhere, and its host can
+  invite the person back. Share links: the code is kept until it is settled (`wantJoin`), however long the page takes to
+  load and through dropped connections; the address keeps `?join=` until then. A lobby no longer closes when the
+  connection drops for a moment (sending the link from another app): it says "Reconnecting..." and goes on; it closes
+  after a minute without a server. Friends panel rows start with who hosts and are never cut. Cards for a friend's own
+  game are one sentence ("Ada opened a game"). The lobby's Chat button no longer shares a class with chat bubbles.
 
 
 ## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97

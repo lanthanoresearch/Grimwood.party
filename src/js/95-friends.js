@@ -291,7 +291,8 @@ function presTxt(f) {
   const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
   const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
   const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
-  return [game, PRES[f.st], f.g.full ? 'Full' : n].filter(Boolean).join(' · ');
+  const keep = t => String(t).replace(/ /g, '\u00a0');   // a line breaks after a dot, never inside "2 of 7"
+  return [game, keep(PRES[f.st] || ''), f.g.full ? 'Full' : keep(n)].filter(Boolean).join('\u00a0· ');
 }
 const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full) && !wasRemoved(f.code);
 const RANKF = {night: 0, lobby: 0, res: 0, solo: 1, on: 2, off: 3};

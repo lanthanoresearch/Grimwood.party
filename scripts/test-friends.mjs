@@ -118,7 +118,7 @@ async function part1() {
   await B.until(`FR.fr.some(f=>f.name=='Ada'&&f.st=='lobby'&&f.code==${JSON.stringify(code)})`, 'Bram sees Ada in a lobby, with the code (a code-only game: friends can still join)');
   await B.E(`frOpen()`); await sleep(400);
   await shot(B, '04-panel-presence-phone');
-  ok(await B.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Ada/.test(r.textContent)&&/In a lobby/.test(r.textContent)&&r.querySelector('.go'))`), 'Ada\'s row: In a lobby, with Join');
+  ok(await B.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Ada/.test(r.textContent)&&/In.a.lobby/.test(r.textContent)&&r.querySelector('.go'))`), 'Ada\'s row: In a lobby, with Join');
   await B.E(`frClose()`);
   /* an invite: Ada, in her lobby, invites Bram from the panel */
   await A.E(`$('bInv').click()`); await A.until(`!$('fr').hidden`, 'Invite friends opens the panel');
@@ -263,6 +263,11 @@ async function part4() {
   N = await push({k: 'inv', n: 'Bram', c: 'EFGH', id: 'u1', ff: true, gn: 'Night owls', h: 'Dov', o: 1});
   const io = N.find(n => n.tag == 'invEFGH');
   ok(io && /Night owls, hosted by Dov/.test(io.body) && !/EFGH/.test(io.body) && io.data.url == './?join=EFGH', 'an invite into an open game: its name and host, no code: ' + (io && io.body));
+  /* a friend's own game that nobody named: no name is repeated, nothing says "hosted by" twice */
+  N = await push({k: 'inv', n: 'Bram', c: 'JKLM', id: 'u1', ff: true, h: 'Bram', own: 1, o: 1});
+  const iu = N.find(n => n.tag == 'invJKLM'); ok(iu && iu.body == 'Tap to join their game.', 'an invite into their own unnamed game: ' + (iu && iu.body));
+  N = await push({k: 'play', n: 'Bram', c: 'NPQR', id: 'u1', g: 'lobby', h: 'Bram', own: 1});
+  const pu = N.find(n => n.tag == 'playNPQR'); ok(pu && pu.title == 'Bram opened a game' && pu.body == 'Join before the night starts.', 'a friend opening one: ' + (pu && pu.title + ' / ' + pu.body));
   N = await push({k: 'req', n: 'fuckface', id: 'u2', ff: true});
   const rq = N.find(n => n.tag == 'requ2');
   ok(rq && !/fuck/i.test(rq.title) && / wants to be friends$/.test(rq.title) && rq.actions[0] == 'Accept', 'a request from a rude name: the name is filtered: ' + (rq && rq.title));

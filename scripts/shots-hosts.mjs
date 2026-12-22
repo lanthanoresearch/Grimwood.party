@@ -31,7 +31,7 @@ try {
   for (const [n, w, h] of [['phone-side', 740, 360], ['phone-small', 640, 360], ['phone-up', 360, 740], ['desktop', 1280, 720]]) {
     await p.setViewportSize({width: w, height: h});
     const snap = async k => { await p.waitForTimeout(900); await p.screenshot({path: `${out}/${n}-${k}.png`, timeout: 90000}); const s = JSON.parse(await spill()); ok(!s.length, n + ' ' + k + ': nothing outside its box ' + s.join(' | ')) };
-    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));Net.kind='online';openPlay();playView('open');openList(G_);0`);
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));FR.fr.length=2;Net.kind='online';openPlay();playView('open');openList(G_);0`);
     await E(`toast('You left. Bram is hosting now.',60)`); await snap('list-and-line');
     await E(`$('toast').hidden=true;playView('join');$('codeIn').value='BBBB';joinMsg('Found it.','ok',G_[2]);0`); await snap('preview');
     await E(`toMenu();NC.list.slice().forEach(n=>ncDrop(n.id));FR.fr[0].code=FR.fr[1].code='CCCC';FR.fr[0].g=FR.fr[1].g={...G_[1],full:false};frGameCard('CCCC',true,'u1');0`); await snap('card');
@@ -50,8 +50,11 @@ try {
     ok(!cut.length, n + ' friends: nothing is cut off ' + cut.join(' | '));
     log(n, 'friends:', await E(`[...$('frL').querySelectorAll('.frt span')].map(s=>s.textContent).join(' || ')`));
     /* a lobby just taken over, with the line that says so */
-    await E(`frClose(true);SET.name='';SET.open=true;hostGame(0);LB.code='AAAA';Net.room='AAAA';LB.players.push({id:'b',pid:'b',name:'Bram',role:'h',fc:'BRAM22'},{id:'c',pid:'c',name:'WWWWWWWWWWWWWW',role:'h',fc:'WWWW22'},{id:'d',pid:'d',name:'Dov',role:'m'});lobbyUI();chatButtons();toast('Cleo left. You are hosting now.',60);0`); await snap('lobby');
+    await E(`frClose(true);SET.name='';SET.open=true;hostGame(0);LB.code='LBBY';Net.room='LBBY';LB.players.push({id:'b',pid:'b',name:'Bram',role:'h',fc:'BRAM22'},{id:'c',pid:'c',name:'WWWWWWWWWWWWWW',role:'h',fc:'WWWW22'},{id:'d',pid:'d',name:'Dov',role:'m'});lobbyUI();chatButtons();toast('Cleo left. You are hosting now.',60);0`); await snap('lobby');
     ok(await E(`(()=>{const b=$('chB'),s=b.querySelector('span').getBoundingClientRect(),r=b.getBoundingClientRect();return !b.offsetParent||s.right<=r.right-4})()`), n + ' lobby: the Chat label is inside its button');
+    const over = JSON.parse(await E(`JSON.stringify([...$('plist').children].flatMap(li=>{const k=[...li.children].filter(e=>e.getBoundingClientRect().width).map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=e.getBoundingClientRect(),t=e.classList.contains('dim')?g.getBoundingClientRect():r;return [e.className,t.left,t.right]});return k.slice(1).filter((x,i)=>x[1]<k[i][2]-1).map(x=>li.textContent+' at '+x[0])}))`));
+    ok(!over.length, n + ' lobby: nothing in a row runs into the next thing ' + over.join(' | '));
+    ok(await E(`(()=>{const t=$('toast').getBoundingClientRect(),g=$('bGo').getBoundingClientRect();return t.bottom<=g.top||t.top>=g.bottom||t.left>=g.right||t.right<=g.left})()`), n + ' lobby: the line of news is not over Start');
     await E(`$('toast').hidden=true;LB.host=false;LB.code='';Net.room=null;0`);
   }
 } catch (e) { console.error(e); fails++ }
