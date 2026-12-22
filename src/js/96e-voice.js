@@ -135,7 +135,9 @@ function vTalkTick() {
 }
 
 /* ---------- connections, one per person (perfect negotiation: the one with the larger id gives way) ---------- */
-function vPeer(id) {
+/* asked: made in answer to their offer, so it does not ask for one (asking back would make them start over, and
+   them us, for ever) */
+function vPeer(id, asked) {
   let P = VC.peers.get(id); if (P) return P;
   const c = vBus() && VC.ctx; if (!c) return null;
   const pc = new RTCPeerConnection({iceServers: VC.ice || [{urls: 'stun:stun.l.google.com:19302'}]});
@@ -164,7 +166,7 @@ function vPeer(id) {
   };
   /* the impolite side starts: one two-way audio line */
   if (!P.polite) { P.tr = pc.addTransceiver('audio', {direction: 'sendrecv'}); P.send = P.tr.sender }
-  else vSig(P, {hi: 1});     // the polite side asks for an offer (and replaces a stale connection over there)
+  else if (!asked) vSig(P, {hi: 1});     // the polite side asks for an offer (and replaces a stale connection over there)
   vSendOne(P);
   return P;
 }
@@ -175,13 +177,16 @@ async function vSignal(m) {
   const d = m.d;
   let P = VC.peers.get(m.from);
   if (P && d.s && P.rsid && P.rsid != d.s) { if (!d.hi && (!d.sdp || d.sdp.type != 'offer')) return; vDrop(m.from, 'renew'); P = null }
-  P = P || vPeer(m.from); if (!P) return;
+  /* only an offer or a request for one starts a connection; stray candidates of an old one are ignored */
+  const offer = !!(d.sdp && d.sdp.type == 'offer');
+  if (!P && !offer && !d.hi) return;
+  P = P || vPeer(m.from, offer); if (!P) return;
   if (d.s && !P.rsid) P.rsid = d.s;
   if (d.hi) return;            // a fresh connection on their side: ours (made just now if needed) offers
   const pc = P.pc;
   try {
     if (d.sdp) {
-      const offer = d.sdp.type == 'offer', clash = offer && (P.making || pc.signalingState != 'stable');
+      const clash = offer && (P.making || pc.signalingState != 'stable');
       P.ignore = !P.polite && clash; if (P.ignore) return;
       await pc.setRemoteDescription(d.sdp);
       if (offer) {
