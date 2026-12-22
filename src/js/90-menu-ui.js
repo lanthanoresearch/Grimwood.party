@@ -2,7 +2,7 @@
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
 Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m.from);if(e&&G.rin&&m.I&&typeof m.I=='object'){const I=m.I;for(const k of['mx','mz','yaw','pitch','fw','sd'])I[k]=clamp(+I[k]||0,-7,7);/* taken in at a steady delay (72-netsync) */nsInput(e,m,I)}},
- /* snapshots go through the jitter buffer (72-netsync); items into G.chg too, so that whoever hosts next has every item move */s(m){if(LB.host||G.phase=='menu'||!G.setup)return;if(waiting)unwait();nsRecv(m)},
+ /* snapshots go through the jitter buffer (72-netsync); items into G.chg too, so that whoever hosts next has every item move */s(m){if(LB.host||G.phase=='menu'||!G.setup)return;G.rxAt=performance.now();if(waiting)unwait();nsRecv(m)},
  /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;/* their own person, alive or dead (94-play-flow whoseBack) */const e=whoseBack(m);if(!e){Net.send('no',{to:m.from,why:'full'});return}admitBack(m.from,e,m)},
  /* in: coming back, or joining a night in progress (late: fade in where the host put us) */
  resume(m){resumeIn(m)},hello(){if(!LB.host&&waiting)askBack()}});
@@ -24,6 +24,12 @@ $('bBack2').onclick=()=>{audioInit();const m=resumable();if(!m)return;if(m.host)
 function askBack(){Net.send('back',{pid:myPid()})}
 function waitFor(t,i){waiting=1;$('wt').textContent=t;$('wi').textContent=i;show('wait');clearInterval(waitFor.t);let n=0;waitFor.t=setInterval(()=>{if(!waiting)return clearInterval(waitFor.t);/* only asking counts: while this page has no connection (a phone between masts, a slow link still connecting) it keeps waiting and asks again the moment it is back (netUp), however long that takes */if(Net.kind!='online'&&Net.kind!='tabs')return;if(++n>40){store.del('match');toMenu();toast('Nobody was there any more.');return}askBack()},3000)}
 function unwait(){if(!waiting)return;waiting=0;clearInterval(waitFor.t);show(null)}
+/* a night someone else hosts, and their snapshots stopped (their page froze: a locked phone, a frozen tab; or their link
+   is gone). Said on screen after a few seconds, so a night that stands still is never a mystery. With the server, the
+   game goes to someone else whose page runs after 10 s of silence (server.js HOST_SILENT); the notice goes when
+   snapshots come again. */
+function hostWatch(){const on=G.phase=='play'&&!!G.setup&&!G.setup.solo&&!G.host&&!LB.host&&!G.winner&&!waiting,now=performance.now();if(!on||!G.rxAt)G.rxAt=now;/* the server is told every 4 s that this page runs (a player who stands still, or watches, sends nothing else): it hands the game only to a page that runs */if(on&&now-(hostWatch.p||0)>4000){hostWatch.p=now;Net.ping()}const q=now-G.rxAt,v=q>4000,s=$('stall');if(s.hidden==v)s.hidden=!v;if(!v)return;const t=q<12000?'The host\'s game is not answering. Waiting for it...':Net.kind=='online'?'Still waiting for the host. If they do not come back, someone else takes over the game.':'Still waiting for the host.';if(s.textContent!=t)s.textContent=t}
+setInterval(hostWatch,500);
 function hostGone(){waitFor('The host dropped out','The night is on hold for two minutes in case they come back.')}
 $('bWL').onclick=()=>{store.del('match');toMenu()};
 function netUp(){if(G.phase!='menu'&&G.setup&&!G.winner){Net.room=G.setup.code||G.setup.mid;if(LB.host&&!solo()){pushLobby();Net.send('hello')}else if(!LB.host)askBack()}else if(LB.host&&G.phase=='menu'){if(LB.solo);else if(LB.code)pushLobby();else askCode()}else if(LB.host&&LB.code&&G.setup)pushLobby();/* a player whose link dropped for a moment is no longer in the game on the server: still knocking, in the lobby or on the results, they say they are here again (the host knows them by their lasting id), or the next night would start without them */else if(!LB.host&&LB.code&&!LB.gone&&(G.phase=='menu'?LB.joining||LB.in:G.winner)){if(LB.joining)joinAsk(LB.joining);else Net.send('join',{name:myName(),pid:myPid(),ap:ME.ap,role:SET.role})}if(!$('set').hidden)drawSet();if(!$('lobby').hidden)lobbyUI()}

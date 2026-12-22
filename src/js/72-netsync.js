@@ -78,7 +78,7 @@ function nsSend(dt) {
   if (NSY.last.size > G.ents.length + 4) for (const id of [...NSY.last.keys()]) if (!G.ents.some(e => e.id == id)) NSY.last.delete(id);
   const m = {gt: round(G.t * 1000) / 1000, n: ++NSY.n, E, D: [...G.dirty].map(([i, v]) => [i, v && itWire(v)]), V: G.ev};
   if (key) m.k = 1;
-  Net.send('s', m);
+  Net.send('s', m); NSY.sentAt = performance.now();
   G.ev = []; G.dirty.clear();
 }
 /* a player missed something (a gap in the snapshots, a person it does not know): the next snapshot is whole */
