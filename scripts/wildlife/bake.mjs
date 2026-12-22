@@ -192,6 +192,34 @@ const coon = () => small('coon', {
   eye: { r: .0076, c: C(.008, .006, .004) }, res: .0040, tris: [3000, 900, 320], imp: p => p[2] > .21 ? 5 : p[1] < .03 ? 2 : 1, ground: 1,
 });
 
+/* the owl on its perch (a barred owl, half a metre): only two bones, the body and the head that turns on it (34d) */
+WILD_SP.owl = { nk: [[0, .32, 0]], eye: [.037, .427, .073], s: [[0, 0, 0], [0, .1, 0], [0, .2, 0], [0, .3, 0]] };
+const owl = () => {
+  const B = new Body(), hd = WBN.head;
+  B.add(0, [0, .235, .008], [0, .125, .014], .106, .086, { k: .05, h: .014 }); B.add(0, [0, .30, .004], null, .092, .092, { k: .05, h: .014 });
+  B.two(0, 0, [.078, .285, -.012], [.058, .085, -.050], .046, .020, { s: [.62, 1, 1.15], k: .012, h: .02 });         // the folded wings
+  B.add(0, [0, .13, -.045], [0, -.075, -.075], .034, .024, { s: [1.35, 1, .55], k: .03, h: .02 });                   // the tail below the branch
+  B.two(0, 0, [.034, .085, .028], [.034, .018, .034], .030, .014, { k: .015 }); for (const s of [-.012, .004, .020]) B.two(0, 0, [.034 + s * .7, .010, .036], [.034 + s, .002, .062], .0085, .005, { k: .006 });
+  B.add(hd, [0, .420, .006], [0, .408, .012], .093, .088, { s: [1.10, 1, 1], k: .045, h: .012 }); B.two(hd, hd, [.040, .428, .048], null, .050, .050, { k: .018, h: .012 });
+  B.two(hd, hd, [.037, .427, .108], null, .019, .019, { sub: 1, k: .030 });                                          // the hollows the eyes sit in
+  B.add(hd, [0, .416, .090], [0, .396, .104], .0105, .0045, { s: [.8, 1, 1], k: .008 });
+  const pale = C(.40, .34, .26), br = C(.105, .072, .045), dk = C(.042, .028, .018), bar = (v, w) => smooth(.5 - w, .5 + w, .5 + .5 * sin(v));
+  return { name: 'owl', B, res: .0045, tris: [3600, 1100, 360], imp: p => p[1] > .34 && p[2] > .02 ? 7 : 1.5, ears: () => [], eye: { r: .0195, c: C(.008, .006, .005) }, eyeAx: [.22, .02, 1],
+    col(p, n, t) {
+      const x = p[0], y = p[1], z = p[2], m = fbm(p, 40, 2), w = (fbm(p, 26, 7) - .5) * 5; let f = 1, c = mix3(br, dk, bar(y * 170 + w * 1.6, .35)); c = mix3(c, pale, smooth(.60, .72, fbm(p, 60, 4)) * .55);
+      if (t == hd) {
+        c = mix3(c, pale, .30 * bar(y * 230 + w, .3)); const ax = abs(x), e = hypot(ax - .040, (y - .424) * .94), face = smooth(.052, .062, z + .25 * ax) * smooth(.070, .064, e + smooth(0, .02, .012 - ax) * .012);
+        const ring = bar(e * 760, .4); c = mix3(c, mix3(mix3(pale, C(.17, .125, .085), ring * .75), C(.06, .042, .03), smooth(.024, .018, e)), face); c = mix3(c, dk, smooth(.057, .063, e) * smooth(.074, .068, e) * smooth(.03, .045, z) * .9);
+        c = mix3(c, C(.50, .45, .36), smooth(.013, .006, abs(ax - .010 - max(0, y - .424) * .16)) * smooth(.375, .40, y) * smooth(.485, .46, y) * smooth(.07, .08, z) * .8);
+        if (z > .088 && ax < .012 && y < .428 && y > .388) { c = C(.44, .32, .07); f = .3 }
+      } else if (y < .055 && z > .02) c = y < .016 ? C(.20, .16, .09) : pale;
+      else if (n[2] > .1 && z > .02 && abs(x) < .085) {                                                             // barred across the throat, streaked down the breast
+        const up = smooth(.29, .32, y), st = bar(x * 300 + w * 1.3 + sin(y * 60) * .8, .3) * smooth(.35, .55, m); c = mix3(mix3(pale, br, st * .9), mix3(pale, br, bar(y * 330 + w * .6, .35)), up); c = mix3(c, br, smooth(.066, .085, abs(x)));
+      } else if (abs(x) > .05) c = mix3(c, pale, smooth(.7, .95, .5 + .5 * sin(y * 120 + w)) * .35);
+      return [c.map(v => v * lerp(.85, 1.12, m)), f];
+    } };
+};
+
 /* ================= meshing ================= */
 const wrap = A => { const pr = A.B.p; return { d: p => L.sdAll(pr, p[0], p[1], p[2]), g: (p, e = .0015) => norm([0, 1, 2].map(k => { const a = [...p], b = [...p]; a[k] += e; b[k] -= e; return L.sdAll(pr, ...a) - L.sdAll(pr, ...b) })) } };
 /* edge collapses in order of quadric error (Garland-Heckbert), positions kept on the field */
@@ -238,7 +266,7 @@ function dress(A, [P, I]) {
 }
 function eyes(A, hi) {
   const S = WILD_SP[A.name], V = [], I = [], M = hi ? 6 : 3, N = hi ? 10 : 6;
-  for (const s of [1, -1]) { const c = [S.eye[0] * s, S.eye[1], S.eye[2]], b0 = V.length, ax = norm([s, .12, .42]); const Bq = L.basis(ax, [0, 1, 0]);
+  for (const s of [1, -1]) { const c = [S.eye[0] * s, S.eye[1], S.eye[2]], b0 = V.length, ax = norm(A.eyeAx ? [s * A.eyeAx[0], A.eyeAx[1], A.eyeAx[2]] : [s, .12, .42]); const Bq = L.basis(ax, [0, 1, 0]);
     for (let i = 0; i <= M; i++) for (let j = 0; j < N; j++) { const a = i / M * 1.75, t = j / N * 2 * PI, n = L.m3v(Bq, [sin(a) * cos(t), cos(a), sin(a) * sin(t)]); V.push({ p: add(c, mul(n, A.eye.r)), n, c: a < .75 && A.name == 'fox' ? C(.09, .05, .012) : A.eye.c, f: 0, ao: 1, b: [[WBN.head, 1]] }) }
     for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { const a = b0 + i * N + j, b = b0 + i * N + (j + 1) % N; I.push(a, b, a + N, b, b + N, a + N) } }
   return { V, I };
@@ -248,7 +276,7 @@ const join = l => { const V = [], I = []; for (const m of l) { const b = V.lengt
 const turn = m => { for (let i = 0; i < m.I.length; i += 3) { const [a, b, c] = [0, 1, 2].map(k => m.V[m.I[i + k]]), N = cross(sub(b.p, a.p), sub(c.p, a.p)); if (dot(N, add(a.n, add(b.n, c.n))) < 0) [m.I[i + 1], m.I[i + 2]] = [m.I[i + 2], m.I[i + 1]] } return m };
 
 const only = process.argv[2] && process.argv[2].split(','), parts = [], head = {};
-for (const A of [deer(), fox(), rabbit(), coon()]) {
+for (const A of [deer(), fox(), rabbit(), coon(), owl()]) {
   if (only && !only.includes(A.name)) continue;
   const t0 = Date.now(); A.k = WILD_SP[A.name].nk[0][1] / .8;
   const [V, T] = nets(A.B.p.map(q => ({ ...q })), A.res), n0 = T.length / 3, lods = reduce(V.map(v => [...v]), T, wrap(A), A.imp, A.tris);

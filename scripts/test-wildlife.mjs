@@ -14,7 +14,7 @@ for (let n = 0; n < N; n++) {
   A.ev(`window.__chk=()=>{const o=[];for(const g of WIL.g){if(!g||!g.awake)continue;g.an.forEach(q=>{if(!q.ok)return;const x=q.o.x,z=q.o.z,r=WILM[q.c.k].r;let w='';wilSolids(x,z,2,(X,Z,k)=>{if(hypot(X-x,Z-z)<k+r*.45)w='in something '+[X-x,Z-z,k].map(v=>v.toFixed(2))});if(structNear(x,z,6.5))w='in a building';const d=wilWet(x,z);if(d>(q.o.act=='flee'||g.m==1&&q.n<4?.6:.2))w='in water '+d.toFixed(2);if(rimDist(x,z)>0)w='off the land';if(w)o.push(WILS[g.i].k+' '+q.o.act+' '+w)})}return JSON.stringify(o)};0`);
   /* a person who walks about the woods all night, sometimes running, sometimes creeping up on the nearest animal */
   A.ev(`window.__go=(t)=>{const me=G.me;me.st=1;me.hp=me.hpM||me.hp;if(!window.__a||t>__a.t||hypot(me.vel[0],me.vel[2])<.3&&t>__a.t-10){let y=random()*TAU;const all=[];for(const g of WIL.g)if(g&&g.awake)for(const q of g.an)if(q.ok)all.push([hypot(q.o.x-me.pos[0],q.o.z-me.pos[2]),q.o,WILS[g.i].k]);all.sort((a,b)=>a[0]-b[0]);const stalk=all.length&&random()<.6?all[0][1]:null;window.__a={t:t+12,y,stalk,run:random()<.3,cr:random()<.4}}const a=__a,y=a.stalk?atan2(a.stalk.x-me.pos[0],a.stalk.z-me.pos[2]):a.y;return{mx:sin(y),mz:cos(y),yaw:y,run:+a.run,stance:a.cr?1:0,crouch:+a.cr}};window.__near={};0`);
-  let probs = {}, nP = 0, looks = 0, jump = 0, diff = 0, dl = 0, last = null, seen = {}, near = {}, sync = 0, joined = 0, bytes = 0, evs = 0;
+  let probs = {}, nP = 0, looks = 0, jump = 0, diff = 0, dl = 0, last = null, seen = {}, near = {}, sync = 0, joined = 0, bytes = 0, evs = 0, k0 = 0;
   for (let k = 0; k < SECS * 10; k++) {
     A.ev(`{for(let i=0;i<3;i++){__frame(1/30,{...__go(G.t)});G.ev.length=0}CAMV.pos=[...G.me.pos];wilTick(.1);if(G.me.state=='dead')G.me.state='stand'}0`);
     const ev = JSON.parse(A.ev('JSON.stringify(__evs.splice(0))')); for (const e of ev) { bytes += e.length; evs++ }
@@ -25,9 +25,9 @@ for (let n = 0; n < N; n++) {
       if (Q[i] && Q[i][a]) { const e = Math.hypot(q[0] - Q[i][a][0], q[1] - Q[i][a][1]); diff = Math.max(diff, e); sync++ } }));
     last = P;
     const nn = JSON.parse(A.ev(`JSON.stringify(WIL.g.flatMap(g=>g&&g.awake?g.an.filter(q=>q.ok).map(q=>[WILS[g.i].k,hypot(q.o.x-G.me.pos[0],q.o.z-G.me.pos[2])]):[]))`)); for (const [kk, d] of nn) near[kk] = Math.min(near[kk] ?? 99, d);
-    /* someone comes in halfway */
-    if (k == SECS * 5) { C = nodeSim({ seed }); C.ev(`G.host=0;window.__pos=()=>JSON.stringify(WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok?[q.o.x,q.o.z]:0):0));wilApply(${JSON.stringify(A.json('wilState()'))});0`) }
-    if (C && !joined) { C.ev(`G.t=${A.ev('G.t')};CAMV.pos=${A.ev('JSON.stringify(G.me.pos)')};for(const e of ${JSON.stringify(ev)})fxHook(JSON.parse(e));wilTick(.1);0`); const R = JSON.parse(C.ev('__pos()')); if (k > SECS * 5 + 60) { let c = 0; R.forEach((g, i) => g && g.forEach((q, a) => { if (q && P[i] && P[i][a]) { dl = Math.max(dl, Math.hypot(q[0] - P[i][a][0], q[1] - P[i][a][1])); c++ } })); if (k > SECS * 5 + 260) joined = 1 } }
+    /* someone comes in, four times a night, with nothing but the full state */
+    if (k > 0 && k % (SECS * 2) == 0) { joined = 0; k0 = k; C = C || nodeSim({ seed }); C.ev(`G.host=0;WIL.s=null;window.__pos=()=>JSON.stringify(WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok?[q.o.x,q.o.z]:0):0));wilApply(${JSON.stringify(A.json('wilState()'))});0`) }
+    if (C && !joined) { C.ev(`G.t=${A.ev('G.t')};CAMV.pos=${A.ev('JSON.stringify(G.me.pos)')};for(const e of ${JSON.stringify(ev)})fxHook(JSON.parse(e));wilTick(.1);0`); const R = JSON.parse(C.ev('__pos()')); if (k > k0 + 60) { let c = 0; R.forEach((g, i) => g && g.forEach((q, a) => { if (q && P[i] && P[i][a]) { dl = Math.max(dl, Math.hypot(q[0] - P[i][a][0], q[1] - P[i][a][1])); c++ } })); if (k > k0 + 260) joined = 1 } }
   }
   console.log(`night ${n}: ${looks} looks, ${JSON.stringify(seen)}, nearest ${Object.entries(near).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' ')}, ${evs} words ${(bytes / Math.max(1, evs)).toFixed(0)} bytes each, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (nP) console.log(Object.entries(probs).slice(0, 8));

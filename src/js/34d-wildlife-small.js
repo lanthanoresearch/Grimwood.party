@@ -40,7 +40,8 @@ void main(){vec3 p=aP,n=aN;/* iS: the wing's angle, how far it is folded, the he
  else if(aU.y>2.5){float k=max(0.,.35-aP.z);p.x+=sin(iS.z-aP.z*5.)*k*k*.30;}
  vR=aP;vP=iP.xyz+qr(iQ,p*iP.w);vN=qr(iQ,n);vC=aE.rgb;vK=iS.w;gl_Position=uVP*vec4(vP,1.);}`,
   `in vec3 vP,vN,vC,vR;in float vK;out vec4 o;${LIT}
-void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float g=fract(sin(dot(floor(vR*vec3(38.,26.,30.)),vec3(12.99,78.2,37.7)))*43758.5);vec3 A=vC*vC*vK*(.75+.5*g);
+float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
+void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float g=v3(vR*vec3(60.,44.,48.));vec3 A=vC*vC*vK*(.75+.5*g);
  o=vec4(lit(vP,N,N,A,.7,.9,.25,.05),1.);}`, Q === QUAL.low ? 'LOWQ' : '');
   WLF.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, WLF.ib); gl.bufferData(gl.ARRAY_BUFFER, WLF.A.byteLength, gl.DYNAMIC_DRAW);
   const s3 = (a, b, t) => mix3(a, b, clamp(t)), M = WLF.m = {};
@@ -48,7 +49,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float 
   const br = [.40, .31, .23], pl = [.74, .67, .57], dk = [.22, .165, .12], streak = d => { const k = sin(atan2(d[0], d[2]) * 11) * .5 + .5; return d[2] > .1 ? s3(pl, br, smooth(.55, .8, k) * smooth(.75, .2, d[1])) : s3(br, dk, .5 + .5 * sin(d[1] * 14)) };
   const face = d => { const f = d[2], e = min(hypot(d[0] - .38, d[1] - .08), hypot(d[0] + .38, d[1] - .08)); return f > .42 ? (e < .13 ? [.03, .02, .02] : s3(s3(pl, br, .35 + .35 * sin(e * 34)), dk, smooth(.75, .95, hypot(d[0], d[1] * 1.05)))) : s3(br, dk, .5 + .5 * sin(d[1] * 16)) };
   const owlHead = (m, y, z) => { m.egg([0, y, z], [.098, .088, .085], 2, face, 14, 10); m.egg([0, y - .018, z + .084], [.012, .022, .014], 2, () => [.62, .50, .22], 5, 4) };
-  let m = wlfMesh(); m.egg([0, .20, 0], [.098, .165, .092], 0, streak, 12, 8); m.egg([.078, .19, -.028], [.036, .150, .080], 0, d => s3(br, dk, .5 + .5 * sin(d[1] * 12)), 8, 7); m.egg([-.078, .19, -.028], [.036, .150, .080], 0, d => s3(br, dk, .5 + .5 * sin(d[1] * 12)), 8, 7); m.egg([0, .03, -.05], [.045, .11, .018], 0, d => s3(br, dk, .5 + .5 * sin(d[1] * 9)), 7, 5); m.egg([.035, .035, .02], [.02, .035, .024], 0, () => pl, 5, 4); m.egg([-.035, .035, .02], [.02, .035, .024], 0, () => pl, 5, 4); owlHead(m, .392, .012); M.owl = m.build();
+  let m;
   const feather = (a, b) => (u, e) => s3(a, b, e * .75 + (.5 + .5 * sin(u * 26)) * .3);
   m = wlfMesh(); m.egg([0, 0, 0], [.085, .080, .19], 0, streak, 10, 7); owlHead(m, .03, .17); m.wing([[.05, .02, .10], [.22, .02, .13], [.42, .015, .10], [.58, .01, .01]], [[.05, .02, -.13], [.22, .02, -.15], [.42, .015, -.14], [.56, .01, -.10]], 1, feather(br, dk), .58); m.wing([[0, .01, -.15], [.07, .01, -.15]], [[0, .01, -.33], [.10, .01, -.31]], 0, feather(br, dk), .2); M.owlf = m.build();
   /* a small dark bird: a thrush from below, a crow four times as heavy */
@@ -62,7 +63,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float 
   m = wlfMesh(); m.egg([0, 0, .06], [.065, .11, .42], 3, d => s3(s3([.27, .29, .20], [.14, .16, .11], smooth(.1, .8, d[1])), [.62, .58, .46], smooth(-.35, -.8, d[1])), 9, 9, 0);
   const fin = [.20, .20, .14]; for (const [a, b, c] of [[[0, 0, -.33], [0, .11, -.50], [0, .0, -.44]], [[0, 0, -.33], [0, 0, -.44], [0, -.11, -.50]], [[0, .09, .10], [0, .175, -.02], [0, .09, -.10]], [[0, -.09, -.12], [0, -.15, -.22], [0, -.07, -.22]]]) m.tri(a, b, c, [1, 0, 0], 0, 3, fin); for (const s of [1, -1]) m.tri([s * .05, -.05, .26], [s * .14, -.085, .16], [s * .05, -.06, .18], [0, 1, 0], 0, 3, fin); M.fish = m.build();
   /* a frog, sitting: 1 = 8 cm */
-  m = wlfMesh(); const fg = d => s3([.30, .33, .17], [.60, .58, .42], smooth(-.2, -.7, d[1])), th = d => s3([.25, .28, .14], [.36, .37, .22], .5 + .5 * sin(d[2] * 9)); m.egg([0, .36, .02], [.30, .24, .46], 0, fg, 9, 7); m.egg([0, .46, .38], [.23, .16, .22], 0, fg, 8, 6); for (const s of [1, -1]) { m.egg([s * .30, .22, -.20], [.13, .17, .32], 0, th, 7, 5); m.egg([s * .36, .06, .02], [.09, .05, .27], 0, th, 6, 4); m.egg([s * .23, .17, .34], [.06, .19, .07], 0, th, 6, 4); m.egg([s * .15, .60, .40], [.075, .08, .08], 0, d => d[2] > .3 && d[1] > -.3 ? [.04, .035, .02] : [.34, .34, .18], 6, 5) } M.frog = m.build();
+  m = wlfMesh(); const fg = d => s3([.235, .225, .125], [.50, .47, .35], smooth(-.2, -.7, d[1])), th = d => s3([.17, .16, .09], [.29, .275, .16], .5 + .5 * sin(d[2] * 9)); m.egg([0, .36, .02], [.30, .24, .46], 0, fg, 9, 7); m.egg([0, .46, .38], [.23, .16, .22], 0, fg, 8, 6); for (const s of [1, -1]) { m.egg([s * .30, .22, -.20], [.13, .17, .32], 0, th, 7, 5); m.egg([s * .36, .06, .02], [.09, .05, .27], 0, th, 6, 4); m.egg([s * .23, .17, .34], [.06, .19, .07], 0, th, 6, 4); m.egg([s * .15, .60, .40], [.075, .08, .08], 0, d => d[2] > .3 && d[1] > -.3 ? [.04, .035, .02] : [.34, .34, .18], 6, 5) } M.frog = m.build();
 }
 
 /* --- where they are: gathered every frame into WLF.list --- */
@@ -73,7 +74,7 @@ function wilHush(p) { let h = 0; if (G.phase == 'play') for (const m of monsters
 const wlfNear = (x, z, r) => G.ents.some(e => e.state != 'dead' && hypot(e.pos[0] - x, e.pos[2] - z) < r * (e.mon ? 2.2 : e.crouch || e.prone ? .6 : 1));
 
 function wilLife(dt) {
-  WLF.list = {}; WLF.N = 0; if (!wilOn() || !WIL.s) return;
+  WLF.list = {}; WLF.N = 0; WLF.sit = null; if (!wilOn() || !WIL.s) return;
   const cam = CAMV.pos || [0, 0, 0], t = G.t, T = T0, low = Q === QUAL.low, dawn = clamp((t / (G.len || 900) - .93) / .07);
   /* --- the owl --- */
   const O = WLF.owl;
@@ -87,7 +88,7 @@ function wilLife(dt) {
       } else {
         /* it watches whoever is nearest, turning only its head; otherwise it looks about in sudden turns */
         let e = null, b = 26; for (const q of G.ents) if (q.state != 'dead') { const d = dist(q.pos, O.b); if (d < b) { b = d; e = q } }
-        const k = floor(t * .31), want = e ? wrapA(atan2(e.pos[0] - O.b[0], e.pos[2] - O.b[2]) - O.y) : (h3(k, 5, WIL.seed & 4095) - .5) * 4.4; O.h = damp(O.h || 0, clamp(want, -2.6, 2.6), 7, dt); wlfPut('owl', O.b, 1, wlfQ(O.y, 0), 0, 0, O.h, 1);
+        const k = floor(t * .31), want = e ? wrapA(atan2(e.pos[0] - O.b[0], e.pos[2] - O.b[2]) - O.y) : (h3(k, 5, WIL.seed & 4095) - .5) * 4.4; O.h = damp(O.h || 0, clamp(want, -2.6, 2.6), 7, dt); WLF.sit = {p: O.b, y: O.y, h: O.h, B: wlfSit(O)};
         const c = floor(t / 19), at = c * 19 + 3 + 12 * h3(c, 2, WIL.seed & 4095); if (t > at && t < at + .5 && WLF.snd.owl != c) { WLF.snd.owl = c; if (h3(c, 3, WIL.seed & 4095) < .7 && !wilHush(O.b) && b > 14) sfx('owl', O.b, 1.15) }
       }
     }
@@ -151,7 +152,7 @@ function wlfWater(dt, cam, t, low) {
     if (scare && t > f.gone) { if (!f.j) f.j = t }
     if (f.j) {/* one long jump into the water */const u = (t - f.j) / .42; if (u < 0) f.j = 0; else if (u >= 1) { f.gone = t + 45; f.j = 0; const L = waterAt(f.wx, f.wz); if (L != null && d < 40) { waterSplash(f.wx, L, f.wz, .3); sfx('plop', [f.wx, L, f.wz], .8) } } else if (d < 26) wlfPut('frog', [lerp(f.x, f.wx, u), f.y + .5 * u * (1 - u) * 2.2, lerp(f.z, f.wz, u)], .085, wlfQ(f.a, .5 - u), 0, 0, 0, 1); continue }
     if (t < f.gone) continue; if (d < 26) wlfPut('frog', [f.x, f.y, f.z], .075 + .02 * h3(f.i, f.k, 4), wlfQ(f.a, .12), 0, 0, 0, 1);
-    const n = 2.6 + 2.4 * h3(f.i, f.k, 6), c = floor((t + f.i) / n); if (f.c != c) { f.c = c; if (t - f.q > 9 && !wilHush([f.x, 0, f.z]) && h3(floor(t / 23), f.k, 9) < .62 && h3(c, f.i, 10) < .75) sfx(f.i % 3 ? 'frog' : 'frogb', [f.x, f.y, f.z], .8) }
+    const n = 2.6 + 2.4 * h3(f.i, f.k, 6), c = floor((t + f.i) / n); if (f.c != c) { f.c = c; if (t - f.q > 9 && !wilHush([f.x, 0, f.z]) && h3(floor(t / 23), f.k, 9) < .62 && h3(c, f.i, 10) < .5) sfx(f.i % 3 ? 'frog' : 'frogb', [f.x, f.y, f.z], .8) }
   }
 }
 /* far voices: coyotes beyond the hills, a fox somewhere, songbirds at the two ends of the night. Silent while the creature is close */
@@ -179,7 +180,7 @@ function wilSmallDraw(VP, LU) {
   gl.bindVertexArray(null);
 }
 /* warm birds in the creature's heat sight */
-function wilSmallHeat(glow) { const l = WLF.list || {}; for (const k of ['owl', 'owlf', 'bird', 'crow', 'bat']) if (l[k]) for (let i = 0; i < l[k].length; i += 12) glow([l[k][i], l[k][i + 1] + (k == 'owl' ? .22 : 0), l[k][i + 2]], k == 'owl' ? .22 : k == 'bat' || k == 'bird' ? .10 : .16, .5) }
+function wilSmallHeat(glow) { const l = WLF.list || {}; if (WLF.sit) glow(add(WLF.sit.p, [0, .24, 0]), .24, .5); for (const k of ['owlf', 'bird', 'crow', 'bat']) if (l[k]) for (let i = 0; i < l[k].length; i += 12) glow([l[k][i], l[k][i + 1], l[k][i + 2]], k == 'bat' || k == 'bird' ? .10 : .16, .5) }
 
 /* --- the host's part --- */
 function wilLifeHost(E, loud) {
@@ -203,6 +204,11 @@ function wlfPerch(c, r0, r1, E) {
     if (!p || E.some(e => dist(e.pos, p) < 13)) continue; const e = E[0]; y = atan2(e.pos[0] - p[0], e.pos[2] - p[2]) + (random() - .5) * 1.4; return {p, y};
   }
   return null;
+}
+/* the perched owl's two bones (its mesh is with the big animals' in wild.bin, drawn by wilDraw): the head turns on the neck */
+function wlfSit(O) {
+  const B = WLF.sb || (WLF.sb = new Float32Array(WBN.N * 12)), put = (b, y, c) => { const s = sin(y), k = cos(y), q = b * 12, r = WLF.bob || 0; B.set([k, 0, s, O.b[0] - k * c[0] - s * c[2] + c[3], 0, 1, 0, O.b[1] + r * c[4], -s, 0, k, O.b[2] + s * c[0] - k * c[2] + c[5]], q) };
+  WLF.bob = .012 * smooth(.8, 1, sin(T0 * .9)); const n = .012; put(0, O.y, [0, 0, 0, 0, 0, 0]); put(WBN.head, O.y + O.h, [0, 0, n, sin(O.y) * n, 1, cos(O.y) * n]); return B;
 }
 /* what the host said about them (from wilEvent) */
 function wilSmallEvent(e) {

@@ -294,7 +294,7 @@ class WildRig {
     /* the neck's own carriage, eased like something with weight */
     const nod = v > .05 && R < .5 ? sin(this.ph * TAU * 2 + 2.2) * .045 * smooth(.2, 1, v) : 0;
     const T = [0, 1, 2].map(i => lerp(lerp(lerp(N.go[i], N.run[i], R), N.alert[i], al), N.feed[i], fe));
-    for (let i = 0; i < 3; i++) { const k = 90, c = 17; this.nv[i] += ((T[i] - this.nk[i]) * k - this.nv[i] * c) * dt; this.nk[i] += this.nv[i] * dt }
+    for (let i = 0; i < 3; i++) { const k = 90, c = 17; /* (solved ahead, so a long frame cannot set it swinging) */ this.nv[i] = (this.nv[i] + (T[i] - this.nk[i]) * k * dt) / (1 + c * dt + k * dt * dt); this.nk[i] += this.nv[i] * dt }
     let e1 = this.nk[0] - sl * .5 + nod, e2 = this.nk[1] - sl * .35 + nod * .6, eh = this.nk[2] - nod * 1.2 + this.lk[1] * al + R * .10 * sin(this.ph * TAU + .5);
     const Y = this.lk[0] * (1 - fe * .85), y1 = yaw + this.bend * .8 + Y * .28 + fe * (I.gz || 0) * .3, y2 = yaw + this.bend + Y * .62 + fe * (I.gz || 0) * .5, yh = yaw + this.bend + Y + fe * (I.gz || 0) * .5;
     const head = () => { const p1 = wilTo(base, wilDir(y1, e1), Ln[0]), p2 = wilTo(p1, wilDir(y2, e2), Ln[1]); return [p1, p2, wilTo(p2, wilDir(yh, eh), Ln[2])] };

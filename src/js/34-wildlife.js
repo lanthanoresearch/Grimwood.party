@@ -73,8 +73,8 @@ function wilPath(x0, z0, x1, z1, r, wet) {
     S.push(S[i - 1] + d);
     if (abs(y - py) > .35 + d * .95) return null; py = y;                                   // too steep
     if (worldAvoid(X[i], Z[i]) || (i > 2 && wilWet(X[i], Z[i]) > wet) || structNear(X[i], Z[i], 7.5)) return null;
-    let hit = 0; if (i > 1) { const ax = X[i - 1], az = Z[i - 1], bx = X[i] - ax, bz = Z[i] - az, L2 = bx * bx + bz * bz || 1; wilSolids(X[i], Z[i], r + 1, (x, z, q) => { const u = clamp(((x - ax) * bx + (z - az) * bz) / L2); if (hypot(ax + bx * u - x, az + bz * u - z) < q + r * .75) hit = 1 }) }
-    if (hit) return null;
+    let hit = 0; { const ax = X[i - 1], az = Z[i - 1], bx = X[i] - ax, bz = Z[i] - az, L2 = bx * bx + bz * bz || 1; wilSolids(X[i], Z[i], r + 1, (x, z, q) => { const u = clamp(((x - ax) * bx + (z - az) * bz) / L2); const e = hypot(ax + bx * u - x, az + bz * u - z); if (e < q + r * .75 && (i > 1 || e < hypot(ax - x, az - z) - .04)) hit = 1 }) }
+    if (hit) return null;                                                                   // (standing against a trunk it may only step away from it)
   }
   if (S[n] > D * 1.7 + 4) return null;
   return {X, Z, S, L: S[n]};
@@ -157,9 +157,17 @@ function wilNext(g, q) {
   }
   return still(lerp(4, 9, R(7)), R(6) < .7 ? 'graze' : 'look');
 }
-/* one animal at the group's time t; budget: how many new steps may still be planned this frame */
-function wilAt(g, q, t, B) {
-  while (!q.leg || t > q.leg.t1) { if (B.n <= 0) return null; B.n--; wilNext(g, q); if (q.leg && q.leg.t1 - q.leg.t0 < .05) q.leg.t1 = q.leg.t0 + .5 }
+/* plan the group up to its time t; budget: how many new steps may still be planned this frame. Always the animal whose
+   step ends first: they keep clear of each other's places, so somebody who joins late must plan in the same order */
+function wilPlan(g, t, B) {
+  for (;;) {
+    let q = null, b = t; for (const p of g.an) { if (p.gone) continue; const e = p.leg ? p.leg.t1 : -1e9; if (e < b) { b = e; q = p } }
+    if (!q) return; if (B.n <= 0) return; B.n--; wilNext(g, q); if (q.leg.t1 - q.leg.t0 < .05) q.leg.t1 = q.leg.t0 + .5;
+  }
+}
+/* one animal at the group's time t */
+function wilAt(g, q, t) {
+  if (!q.leg || t > q.leg.t1) return null;
   const L = q.leg, o = q.o, u = max(0, t - L.t0); o.act = L.act; o.leg = L;
   if (!L.P) { o.x = L.x; o.z = L.z; o.yaw = L.yaw; o.v = 0; return o }
   let s, v; if (u < L.a) { v = L.acc * u; s = v * u / 2 } else if (u < L.a + L.c) { v = L.V; s = L.V * (L.a / 2 + u - L.a) } else { const r = max(0, L.t1 - t); v = L.dec * r; s = L.P.L - v * r / 2 }
@@ -198,7 +206,7 @@ function wilTick(dt) {
     const c = wilClock(g, t), S = wilStop(g, c); g.near = min(dist2([S.x, 0, S.z], cam), dist2([g.x[0] / 10, 0, g.x[1] / 10], cam)); let d = g.near;
     if (G.host) for (const h of G.ents) if (alive(h)) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z), hypot(h.pos[0] - g.x[0] / 10, h.pos[2] - g.x[1] / 10));
     g.awake = d < 210; g.c = c; if (!g.awake) { for (const q of g.an) q.ok = false; continue }
-    for (const q of g.an) if (!q.gone) q.ok = !!wilAt(g, q, c, B);
+    wilPlan(g, c, B); for (const q of g.an) if (!q.gone) q.ok = !!wilAt(g, q, c);
   }
   if (G.host && G.phase == 'play') { WIL.tk -= dt; if (WIL.tk <= 0) { WIL.tk = .15; wilHost(.15) } }
 }

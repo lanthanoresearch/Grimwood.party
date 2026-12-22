@@ -11,7 +11,8 @@ const part = i => { const [vo, vn, io, n] = J.parts[i], V = [], I = []; for (let
 const kd = J.kinds[kind], parts = [part(kd.lod[+lod])]; if (sex == 'buck' && kd.ant) parts.push(part(kd.ant[+lod ? 1 : 0]));
 const o = sex == 'buck' ? { sc: 1.08, big: BIG('buck') } : sex == 'fawn' ? { sc: .66, leg: 1.1, big: BIG('fawn') } : {};
 function BIG(k) { return k == 'buck' ? { 3: [1.35, 1, 1.18], 4: [1.28, 1, 1.14] } : { 3: [.9, .86, .9], 4: [.95, .84, .95], 5: [1.16, 1.06, 1.16], 7: [1.1, 1.1, 1.1], 8: [1.1, 1.1, 1.1] } }
-const rig = new WildRig(kind, o), S = +size, W = S, H = Math.round(S * (view == 'side' ? .82 : 1)), N = +nf, k = WILD_SP[kind].nk[0][1] / .8 * (o.sc || 1);
+if (kind == 'owl') WILD_SP.owl = { nk: [[0, .32, 0]] };
+const rig = kind == 'owl' ? { B: new Float32Array(360) } : new WildRig(kind, o), S = +size, W = S, H = Math.round(S * (view == 'side' ? .82 : 1)), N = +nf, k = WILD_SP[kind].nk[0][1] / .8 * (o.sc || 1);
 const slope = +(process.env.SLOPE || 0), gy = (x, z) => slope * z + (process.env.BUMP ? .06 * k * Math.sin(x * 2 / k) * Math.cos(z * 1.7 / k) : 0);
 const SP = { walk: +(process.env.V || 1.2) * Math.sqrt(k), trot: 3.2 * Math.sqrt(k), run: +(process.env.V || 11) * Math.sqrt(k), bolt: 0 };
 const I = { x: 0, z: 0, yaw: 0, v: 0, yr: 0, feed: 0, alert: 0, look: null, flag: 0, chew: 0, gy };
@@ -25,7 +26,7 @@ function rest() { rig.K; for (let b = 0; b < 30; b++) { const B = rig.B, q = b *
 const img = new Uint8Array(W * +cols * H * Math.ceil(N / +cols) * 3), TW = W * +cols;
 for (let f = 0; f < N; f++) {
   if (f && act != 'rest') { const n = Math.max(1, Math.round(dtF * 60)); for (let i = 0; i < n; i++) { if (act == 'bolt') { I.v = Math.min(12, I.v + 16 / 60 * 1.0); I.flag = 1; I.alert = 1 } step(dtF / n) } }
-  const c = add([I.x, gy(I.x, I.z), I.z], [0, (view == 'head' ? 1.2 : .72) * k, (view == 'head' ? .72 : .1) * k]), Q = { side: [1, .08, 0], front: [.12, .1, 1], back: [-.15, .15, -1], quarter: [.75, .3, .8], top: [.01, 1, .05], head: [.8, .15, .75] }[view], z = norm(Q), x = norm(cross([0, 1, 0], z)), y = cross(z, x), sc = S / ((view == 'head' ? .62 : view == 'side' ? 2.05 : 1.9) * k);
+  const c = add([I.x, gy(I.x, I.z), I.z], [0, (view == 'head' ? 1.2 : .72) * k, (view == 'head' ? (kind == 'owl' ? 0 : .72) : .1) * k]), Q = { side: [1, .08, 0], front: [.12, .1, 1], back: [-.15, .15, -1], quarter: [.75, .3, .8], top: [.01, 1, .05], head: [.8, .15, .75] }[view], z = norm(Q), x = norm(cross([0, 1, 0], z)), y = cross(z, x), sc = S / ((view == 'head' ? .62 : view == 'side' ? 2.05 : 1.9) * k);
   const zb = new Float32Array(W * H).fill(-1e9), px = (f % +cols) * W, py = Math.floor(f / +cols) * H, sun = norm(add(add(mul(z, .55), mul(x, -.45)), [0, .75, 0])), at = P => { const d = sub(P, c); return [W / 2 + dot(d, x) * sc, H * (view == 'side' ? .5 : .5) - dot(d, y) * sc, dot(d, z)] };
   const put = (X, Y, Zz, col) => { const i = Y * W + X; if (Zz <= zb[i]) return; zb[i] = Zz; const q = ((py + Y) * TW + px + X) * 3; for (let j = 0; j < 3; j++) img[q + j] = 255 * Math.min(1, Math.max(0, col[j])) ** (1 / 2.2) };
   for (let i = 0; i < W * H; i++) { const q = ((py + (i / W | 0)) * TW + px + i % W) * 3; img[q] = 108; img[q + 1] = 116; img[q + 2] = 122 }

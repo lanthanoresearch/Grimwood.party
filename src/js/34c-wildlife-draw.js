@@ -37,7 +37,7 @@ void main(){
 const wildHS = () => `in vec3 vP,vN,vR,vT;in vec4 vC;in float vAO;out vec4 o;uniform float uHot;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;
- float leg=smoothstep(.5,.15,vR.y*uHot),h=mix(.58,.36,leg);if(vC.w<.5)h=.85;/* a thick coat keeps the warmth in: the face and eyes are the hottest, the legs cool */
+ float leg=smoothstep(.5,.15,vR.y*uHot),h=mix(.52,.33,leg);if(vC.w<.5)h=.85;/* a thick coat keeps the warmth in: the face and eyes are the hottest, the legs cool */
  vec3 N=normalize(vN),V=normalize(uCam-vP);o=vec4(vec3(h*(.78+.22*abs(dot(N,V)))),1.);}`;
 
 /* called while the game loads its meshes, and again after a lost graphics context */
@@ -99,6 +99,13 @@ function wilDraw(P, vp, LU, see, c, far, heat) {
     setU(P, {uB: q.rig.B, uTone: q.c.tone, uSz: 1 / max(k, .3), uSpot: q.c.sex == 'fawn' ? .35 : 0, uHot: 1 / k});
     const part = i => { const m = WILM_.parts[i]; gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
     part(K.lod[lod]); if (q.c.sex == 'm' && K.ant) part(K.ant[lod < 1 ? 0 : 1]);
+  }
+  /* the owl on its perch (34d) */
+  const O = WLF.sit; if (O && WILM_.kinds.owl) {
+    const d = dist(O.p, c), z = d / .5; if (d < min(far, 90) && see(O.p[0], O.p[1] + .25, O.p[2], .5)) {
+      if (!on) { gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp}); on = 1 }
+      setU(P, {uB: O.B, uTone: 1, uSz: 2, uSpot: 0, uHot: 2}); const m = WILM_.parts[WILM_.kinds.owl.lod[main ? (z < (low ? 8 : 20) ? 0 : z < 60 ? 1 : 2) : 1]]; gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3;
+    }
   }
   if (on) gl.bindVertexArray(null);
 }
