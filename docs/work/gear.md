@@ -59,3 +59,20 @@ character screen, and look right on the body in every pose, ragdoll and death.
 - Every item's effect measured by a test (AI detection distance, heat brightness, speed) and visible in shots.
 - Character screen shows each item's effects; works on phone, tablet, desktop, every input.
 - No hitch when anyone changes clothes or joins mid-night.
+
+## Added later by the owner (message 104; verbatim in docs/OWNER_REQUESTS.md): clothes that never let skin through, and no nudity
+
+> Can you fix the skin poking through the garments? That needs to be flawless, and don't model nudity or anything like that just in case.
+
+1. **Skin never comes through clothes**: zero, in any pose (all movement, swimming, crawling, climbing, carried, ragdoll, dead, first
+   person), any body (male or female, every height and build), any mix of garments, any distance or quality level. The sure way is
+   that skin covered by a garment is not drawn at all (cut away under each garment with a margin inside its openings), so there is
+   nothing left to poke out; pushing cloth outward is only for shape. Openings (cuffs, neck, hems, slits, rips, a lost limb) must
+   show no holes, gaps or see-through edges, and layers of cloth must not come through each other either.
+2. **No nudity anywhere, ever.** There is no naked body in the game or its data as drawn: the base body is always wearing plain,
+   opaque underclothes (a fitted shirt and shorts, for men and women alike) that are part of the body itself and cannot be taken off,
+   torn off, wet through or bitten off. Under them the shape is smooth: no nipples, genitals or cleft, in geometry, normal maps or
+   colour. Bodies are modest in shape and nothing is sexualised, in the menu, Customize, portraits, the night, water, wounds, deaths,
+   heat sight and sound sight. This holds while kits load, at the lowest quality, and when a garment fails to build.
+3. An automated test proves both: every garment and mix, body and pose; it fails on one visible skin vertex or triangle under cloth,
+   and on any body triangle between neck and mid-thigh drawn in a skin material.
