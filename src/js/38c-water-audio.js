@@ -140,7 +140,7 @@ function wauOne(c, name, x, y, z, vol, ref = 2, d = 0) {
   const s = c.createBufferSource(); s.buffer = L[floor(random() * L.length)]; s.playbackRate.value = .88 + random() * .26;
   const g = c.createGain(); g.gain.value = vol;
   const p = wauPanner(c, ref, 1.2, d < 20); wauSetPos(p, x, y, z, c);
-  s.connect(g); g.connect(p); p.connect(WAU.bus); s.start();
+  s.connect(g); g.connect(p); p.connect(WAU.bus); s.start(); sfxKeep(s, p);
 }
 function waterAudioTick(ear) {
   const c = typeof AU != 'undefined' && AU.ctx;
