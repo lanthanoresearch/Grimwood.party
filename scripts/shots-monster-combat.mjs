@@ -9,13 +9,20 @@
 //   throw   grab, then throw them
 //   slam    grab, then slam them into the ground
 //   tree    leaps at a trunk: a good angle (it catches) and a glancing one (it flops and ragdolls)
+//   swim    swimming in deep water, it swipes at a hunter in the water with it (test-monster-swim.mjs)
 // Every frame it measures: the largest jump of any joint of anyone in the scene (warping), the gap between the
 // creature's hands and the held body, and prints the worst. Pictures every few frames go to out/.
-// Usage: node scripts/shots-monster-combat.mjs [only=swipe,grab] [out=.shots-gp/mcombat] [every=4] [shots=1]
+// Usage: node scripts/shots-monster-combat.mjs [only=swipe,grab] [out=.shots-gp/mcombat] [every=4] [shots=1] [gl=1]
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const ONLY = arg('only', 'swipe,group,smash,barge,stomp,grab,grab0,throw,slam,tree').split(','), EVERY = +arg('every', 4), SHOTS = arg('shots', '1') == '1', VERB = arg('v', '0') == '1', TRACE = arg('trace', '0') == '1';
+const ONLY = arg('only', 'swipe,group,smash,barge,stomp,grab,grab0,throw,slam,tree,swim').split(','), EVERY = +arg('every', 4), SHOTS = arg('shots', '1') == '1', VERB = arg('v', '0') == '1', TRACE = arg('trace', '0') == '1';
 const g = await boot({out: arg('out', '.shots-gp/mcombat'), role: 'm', w: +arg('w', 720), h: +arg('h', 420), day: arg('day', '1') == '1'});
+/* gl=1: pictures read straight from the game's canvas (it keeps its drawing buffer under test) instead of a page
+   screenshot, which waits on the compositor and times out on a heavily loaded machine; no HUD in them */
+if (arg('gl', '') == '1') {
+  const {writeFileSync} = await import('node:fs');
+  g.shot = async name => { const u = await g.E(`$('c').toDataURL('image/png')`); const f = `${g.out}/${name}.png`; writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); console.log('shot', name); return f };
+}
 await g.E(`window.__NOPOST=1;for(const h of hunters())h.ai=null;0`);
 /* a flat open spot, everyone else far away */
 await g.E(`(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=m.pos[0]+(i%30-15)*7,z=m.pos[2]+(floor(i/30)-15)*7;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<7)c++});const sl=abs(terrainH(x+4,z)-terrainH(x-4,z))+abs(terrainH(x,z+4)-terrainH(x,z-4));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],6)?20:0)+(structAt(x,z)?50:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
@@ -107,6 +114,19 @@ if (ONLY.includes('tree')) {
     }
     await g.E(`IN.d={};0`);
     console.log(nm, 'state', await g.E(`G.me.state+' '+(G.me.rig.rag?'ragdoll':'')`), 'worst joint jump', worst.toFixed(3), wAt);
+  }
+}
+if (ONLY.includes('swim')) {
+  /* the deepest water near: the creature swimming in it, a hunter 2.6 m in front, in the water too */
+  const sp = await g.E(`(()=>{const m=G.me;let best=null,bd=0;const D=(x,z)=>{const w=waterInfo(x,z);return w?w.d:0};for(let i=0;i<40000;i++){const x=m.pos[0]+(i%200-100)*4,z=m.pos[2]+(floor(i/200)-100)*4;const d=min(D(x,z),D(x+1.5,z),D(x,z+1.5));if(d>bd){bd=d;best=[x,z]}}return best&&bd>WBODY_M.hip*WBODY_M.swimIn+.15?best:null})()`);
+  if (!sp) console.log('swim: no water deep enough for it to swim on this world');
+  else {
+    await g.E(`(()=>{const m=G.me,h=hunters()[0],S=${JSON.stringify(sp)},L=waterInfo(S[0],S[1]).L;setState(m,'ok');m.anim=null;m.cd=0;m.combo=0;m.tool=null;m.vel=[0,0,0];m.pos=[S[0],L-2,S[1]];m.yaw=m.look=0;IN.yaw=0;IN.pitch=-.1;
+      for(const o of hunters())o.pos=[S[0]+60,0,S[1]+60];for(let i=0;i<45;i++){__cam();T0+=1/30;logic(1/30)}
+      setState(h,'ok');h.life=maxLife(h);h.pos=[m.pos[0]+sin(m.yaw)*2.6,L-1.2,m.pos[2]+cos(m.yaw)*2.6];h.vel=[0,0,0];return 0})()`);
+    const look = () => g.E(`(()=>{const m=G.me,h=hunters()[0];IN.yaw=atan2(h.pos[0]-m.pos[0],h.pos[2]-m.pos[2]);IN.pitch=-.1;return 0})()`);
+    for (let i = 0; i < 8; i++) { await look(); await g.E(`__cam();T0+=1/30;logic(1/30);0`) }
+    await run('swim', 36, async i => { await look(); if (i == 0) await press('atk') }, 3);
   }
 }
 await g.close();

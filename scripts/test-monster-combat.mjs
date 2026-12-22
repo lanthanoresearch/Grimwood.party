@@ -87,9 +87,9 @@ const ar = await g.E(`(()=>{__reset();const h=hunters()[0];h.tool={id:9911,k:'ax
 console.log(`an armed person held: the creature lost ${ar.hurt} life over ${(ar.held / 60).toFixed(1)} s`);
 ok(ar.hurt > 0, 'someone held with a blade in hand can hurt it by fighting back');
 
-/* 6. regeneration to full */
-const rg = await g.E(`(()=>{__reset();const m=G.me;m.life=m.maxLife*.3;m.hitT=G.t;__run(9);const a=m.life;__run(50);return [a/m.maxLife,m.life/m.maxLife]})()`);
-console.log(`regen: ${(rg[0] * 100).toFixed(0)}% after 9 s, ${(rg[1] * 100).toFixed(0)}% after a minute`);
-ok(rg[0] < .32 && rg[1] > .99, 'left alone it heals all the way back up (after a delay)');
+/* 6. regeneration to full: nothing for half a minute after the wound, then slowly (46c MC.regen*, balance.md) */
+const rg = await g.E(`(()=>{__reset();const m=G.me;m.life=m.maxLife*.3;m.hitT=G.t;__run(25);const a=m.life;__run(35);const b=m.life;__run(150);return [a/m.maxLife,b/m.maxLife,m.life/m.maxLife]})()`);
+console.log(`regen: ${(rg[0] * 100).toFixed(0)}% after 25 s, ${(rg[1] * 100).toFixed(0)}% after a minute, ${(rg[2] * 100).toFixed(0)}% after 3.5 minutes`);
+ok(rg[0] < .32 && rg[1] < .6 && rg[2] > .99, 'left alone it heals all the way back up, after a delay and slowly');
 await g.close();
 if (fails.length) { console.log(`${fails.length} failed`); process.exitCode = 1 } else console.log('combat ok');

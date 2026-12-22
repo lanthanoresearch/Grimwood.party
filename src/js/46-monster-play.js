@@ -3,7 +3,7 @@
    - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
      looks (cos .62, about 52 degrees either side); anyone within 1.2 m always counts. Best = smallest angle, then nearest.
    - Lunge: a swing at a locked target carries the creature at up to MA.lunge (10 m/s) to MA.stop (1.1 m) short of where
-     the target will be when the blow falls (a running hunter is led: their velocity times the time left, at most 3 m).
+     the target will be when the blow falls (a running hunter is led: their velocity times the time left, at most 4.2 m).
      The blow falls MA.hit0 (.36 s) after the swing starts from MA.near (2.4 m) or closer, MA.hitPer (.14 s) later per
      metre further, up to MA.hit1 (.75 s) at the edge of the range: from further off it charges first and the claws come
      round in the last .36 s. The heading is set when the swing starts and turns only MA.steer (.5 rad/s) for MA.set
@@ -64,10 +64,11 @@ function monMagnet(o, d, H) {
   const to = norm(sub(c, o)), ang = acos(clamp(dot(d, to), -1, 1)), k = smooth(MA.mag0, MA.mag1, ang);
   return k > 0 ? norm(mix3(d, to, k)) : d;
 }
-/* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 3 m) */
+/* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 4.2 m, a
+   sprinter over the longest charge: the claw's full blow lands only on the line it drives along, 46c swipeStep) */
 function monLead(H, t) {
   const v = H.vel || [0, 0, 0], l = mul([v[0], 0, v[2]], t), n = len(l);
-  return n > 3 ? madd(H.pos, l, 3 / n) : add(H.pos, l);
+  return n > 4.2 ? madd(H.pos, l, 4.2 / n) : add(H.pos, l);
 }
 /* during a wind-up at a locked target: [dirX, dirZ, speed] for moveBody, or null */
 function monLunge(m, dt) {

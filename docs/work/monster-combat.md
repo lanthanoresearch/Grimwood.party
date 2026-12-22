@@ -179,3 +179,15 @@ where he can tell where things are or stuff a little bit better."
   Damage to the monster spreads widely (MON_MELEE): hands 1.5, stick 5, rock 8, bar 18, fork 30, axe 45; revolver 140,
   shotgun up to 260 close. Regen scales with life. Test: scripts/test-monster-life.mjs. stream/monster-combat
   (life 520) must merge onto this, keeping the toughness setting and these numbers unless the owner says otherwise.
+- So that it can really die (fix round 1, measured in balance.md):
+  - Healing: none until 30 s after its last wound, then a whole life in 4 minutes (1.5x while it feeds or with nobody
+    within 30 m), so it still fills all the way back up, but wounds from one fight are still there for the next
+    (was 10 s and 48 s: a revolver hit was gone in 20 s). 46c MC.regenDelay/regenRate/regenFast.
+  - The AI monster leaves to lick its wounds only after a hard one (15% of its life early in the night, 26% late; was
+    5.5-14%, so any hit sent it off) and rests 16-32 s (scaled as before), so it comes back still hurt. 50-ai.js.
+  - The same spread for everything that hurts it: thrown (MON_THROW: stick 3, rock 6, crowbar 12, pitchfork 26, axe
+    32), blows from in its hands (70% of the swing: a stick 3.5), guns (MON_GUN: revolver 140, shotgun 260 close)
+    wherever they are fired, in its hands too (was 60/110 point blank).
+  - Revolvers lying in the woods hold 6 rounds (owner message 83; the gear stream adds ammo to find).
+  - Monster toughness has a line under it: its life in revolver shots and axe blows, and that it holds whoever plays
+    the monster (AI monster is only how well the AI plays). Pictures: scripts/shots-monster-toughness.mjs.
