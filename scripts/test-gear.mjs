@@ -102,4 +102,14 @@ check(world[2].rounds + world[2].shells > world[1].rounds + world[1].shells, 'Pl
 const mnv = J(`(()=>{const m=monsters()[0];m.pow=0;m.ai=null;G.setup.opt={...G.setup.opt,mnv:false};const I={...IDLE,q:1};simStep(1/30,{[m.id]:I});const off=m.pow;G.setup.opt.mnv=true;m.pow=0;simStep(1/30,{[m.id]:{...IDLE,q:1}});return[off,m.pow]})()`);
 check(mnv[0] == 0, 'with heat sight switched off the monster cannot turn it on');
 check(mnv[1] > 0, 'with it on (the default) it can');
+/* --- 9. an AI hunter bleeding, an axe in its hands and a tourniquet on its belt: it uses the belt one --- */
+{
+  const A = nodeSim({seed: 'GEAR2', land: 1, ai: 1, hunters: 2});
+  A.ev(`(()=>{const m=G.ents.find(e=>e.mon);m.pos=[m.pos[0]+400,0,m.pos[2]+400];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.ai=null;
+    G.me.pos=[G.me.pos[0]+300,0,G.me.pos[2]+300];G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);
+    const h=G.ents.find(e=>e.ai&&!e.mon);h.pk={med:0,rv:0,sg:0,tq:1};h.belt=0;h.sleeve=0;h.tool={id:9e5+40,k:'axe'};h.lt=null;refreshHold(h);h.wound=[.7,0,0,0];return 0})()`);
+  A.step(30 * 12);
+  const r = A.json(`(()=>{const h=G.ents.find(e=>e.ai&&!e.mon);return{b:bleeding(h),tq:h.pk.tq,tool:h.tool&&h.tool.k}})()`);
+  check(!r.b && r.tq == 0 && r.tool == 'axe', 'an AI hunter ties off its own bleeding with the tourniquet from its belt, keeping its axe');
+}
 console.log(fails ? `FAIL: ${fails}` : 'all ok'); process.exit(fails ? 1 : 0);
