@@ -225,7 +225,7 @@ function pmapHud() {
   if (!on && !PMAP.el) return;
   if (!PMAP.el) {
     const d = document.createElement('div'); d.id = 'pmapV';
-    d.style.cssText = 'position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-.6deg);pointer-events:none;z-index:6;transition:opacity .25s;opacity:0;box-shadow:0 1.2vmin 4vmin rgba(0,0,0,.7);line-height:0';
+    d.style.cssText = 'position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-.6deg);pointer-events:none;z-index:2;transition:opacity .25s;opacity:0;box-shadow:0 1.2vmin 4vmin rgba(0,0,0,.7);line-height:0';
     document.body.append(d); PMAP.el = d;
   }
   const el = PMAP.el;

@@ -61,7 +61,7 @@ function bldBreakFx(B, o, dir) {
   /* which way the wreckage goes: the way the blow went, else into the room */
   const n = bDir(B, W.n), into = dir ? norm([dir[0], 0, dir[2]]) : [-n[0], 0, -n[1]], wd = bDir(B, W.d);
   const lay = P.mat == 'stone' ? 'S' : P.mat == 'metal' ? 'M' : '';
-  const k = o.t == 'win' ? 3 : 7;
+  const k = o.t == 'win' ? 5 : 12;
   for (let i = 0; i < k; i++) {
     const s = (random() - .5) * 2 * o.tw, y = (o.t == 'win' ? o.y0 : .2) + random() * (min(o.ty, 2.4) - (o.t == 'win' ? o.y0 : .2));
     const p = [c[0] + wd[0] * s, B.y + y, c[2] + wd[1] * s], sp = 3 + random() * 4;
@@ -152,14 +152,15 @@ function bldHideSpots(x, z, r) {
     /* under a trailer (it stands on blocks), under a high porch */
     const P = B.P;
     if (P.k == 'trailer') for (const w of [-2.2, 1.4]) { const sd = P.stoop.s == 'r' ? -1 : 1, [px, pz] = bW(B, sd * (P.w - .55), w); out.push({B, p: [px, terrainH(px, pz) + .02, pz], yaw: B.yaw + (sd > 0 ? -PI / 2 : PI / 2), pose: 'prone', cov: .82, k: 'trailer', s: 'u' + B.id + '.' + w, under: 1}) }
-    if (P.porch && P.fl > .5) { const [px, pz] = bW(B, P.w * .5, P.l + P.porch.d * .5); out.push({B, p: [px, terrainH(px, pz) + .02, pz], yaw: B.yaw, pose: 'prone', cov: .8, k: 'porch', s: 'p' + B.id, under: 1}) }
+    /* under a porch on posts, wherever the ground falls away enough under it to crawl in (a cabin on a slope) */
+    if (P.porch && P.porch.mat != 'stone') for (const u of [P.w * .5, -P.w * .5]) { const [px, pz] = bW(B, u, P.l + P.porch.d * .5); if (B.y + P.fl - terrainH(px, pz) < .4) continue; out.push({B, p: [px, terrainH(px, pz) + .02, pz], yaw: B.yaw, pose: 'prone', cov: .8, k: 'porch', s: 'p' + B.id + (u < 0 ? 'l' : ''), under: 1}) }
   }
   if (typeof propHides == 'function') for (const h of propHides(x, z, r)) out.push(h);
   return out.filter(h => hypot(h.p[0] - x, h.p[2] - z) < r);
 }
-function bldSpotOf(s) { const c = s[0]; if (c == 'o' || c == 't' || c == 'c') return propSpotOf(s); const [b] = s.slice(1).split('.').map(Number); const B = BLD.list[b]; return B && bldHideSpots(B.x, B.z, B.R + 2).find(h => h.s == s) || null }
+function bldSpotOf(s) { const c = s[0]; if (c == 'o' || c == 't' || c == 'c') return propSpotOf(s); const b = parseInt(s.slice(1)); const B = BLD.list[b]; return B && bldHideSpots(B.x, B.z, B.R + 2).find(h => h.s == s) || null }
 const HIDE_TXT = {bed: 'Hide under the bed', bunk: 'Hide under the bunk', table: 'Crawl under the table', tablec: 'Hide under the table', desk: 'Crawl under the desk', bench: 'Crawl under the workbench', wagon: 'Crawl under the cart', pew: 'Lie down behind the pew',
-  hlog: 'Crawl into the hollow log', shelter: 'Crawl under the rock', thicket: 'Crawl into the thicket', tent: 'Crawl into the tent',
+  hlog: 'Crawl into the hollow log', ditch: 'Lie down in the ditch', outhouse: 'Hide in the outhouse', shelter: 'Crawl under the rock', thicket: 'Crawl into the thicket', tent: 'Crawl into the tent',
   wardrobe: 'Hide in the wardrobe', locker: 'Hide in the locker', closet: 'Hide in the closet', confess: 'Hide in the confessional', trailer: 'Crawl under the trailer', porch: 'Crawl under the porch'};
 /* is someone free to tuck in there now? (one person a spot) */
 const spotFree = (h, e) => !G.ents.some(x => x !== e && x.hide && x.hide.s == h.s);
@@ -190,12 +191,13 @@ function bldUnhide(e, forced) {
   if (h.pose == 'stand') emit('snd', {n: 'door', p: e.pos, v: .6});
 }
 
-/* your view while tucked in: from just inside the way you got in, at the height you are lying or crouching, looking
-   where you look (85-fx camFor) */
+/* your view while tucked in: from inside the piece, a little back from its opening, at the height you are lying or
+   crouching, looking where you look but only as far round as the opening lets you see (85-fx camFor); the piece's
+   own frame (doors, the underside of a bed, leaves, rock) is drawn over the view by 43c-hide-view */
 function bldHideCam(e, D) {
   const h = e.hide, out = h.out ?? (h.pose == 'stand' ? .75 : h.under ? .9 : .7), f = dirOf(h.yaw);
-  const o = madd(h.p, f, out * .55); o[1] = h.p[1] + (h.pose == 'prone' ? .28 : h.pose == 'crouch' ? .78 : 1.5);
-  return [o, D];
+  const o = madd(h.p, f, out * (h.pose == 'stand' ? .4 : h.k == 'thicket' ? 0 : .2)); o[1] = h.p[1] + (h.pose == 'prone' ? .22 : h.pose == 'crouch' ? .72 : 1.5);
+  return [o, hvClampDir(h, D)];
 }
 /* --- E near a building: doors, hiding, dragging --- */
 function bldInteract(e) {

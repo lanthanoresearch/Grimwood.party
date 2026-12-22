@@ -122,7 +122,7 @@ function senseSee(v, h) {
 }
 /* how close the creature has to be to smell someone: a few metres, further as its hunger grows over the night, much
    further on someone bleeding. Smell gives a rough place, like a sound: it still has to find them */
-function senseSmell(m, h, press) { return (4 + 7 * press + (bleeding(h) ? 14 : 0)) * (h.hide ? 1 - h.hide.cov * .5 : 1) }   /* shut in a wardrobe, under a bed: less of them on the air */
+function senseSmell(m, h, press) { return (4 + 7 * press + (bleeding(h) ? 14 : 0)) * (h.hide ? 1 - h.hide.cov * .65 : 1) }   /* shut in a wardrobe, under a bed: less of them on the air */
 /* tests: what senseSee is made of, for a viewer and someone it looks at */
 function senseWhy(v, h) { const S = senseShape(h); return {d: +dist(v.pos, h.pos).toFixed(1), L: +senseLight(h).toFixed(2), cov: +senseCover(h.pos, S.ht).toFixed(2), sky: +senseSky(h.pos).toFixed(2), see: +senseSee(v, h).toFixed(2)} }
 

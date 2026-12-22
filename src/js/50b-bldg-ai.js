@@ -137,7 +137,9 @@ function bldSearchSpots(m, c, r, A) {
 function bldSearchCheck(m, h, press) {
   (m.ai.hsSeen || (m.ai.hsSeen = new Map())).set(h.s, G.t);
   const who = G.ents.find(x => x.hide && x.hide.s == h.s && alive(x)); if (!who) return false;
-  const p = clamp(.06 + .5 * (1 - who.hide.cov) + .3 * press + (bleeding(who) ? .25 : 0) + (who.lt && who.lt.lit ? .45 : 0) + (who.hmv ? .2 : 0) + [-.08, 0, .06, .12][hardOf()], .05, .92);
+  /* (a good place keeps you a while: a look into it finds you about one time in five or six, more as the night
+     wears on; blood, a light left on or fidgeting give you away) */
+  const p = clamp(.03 + .42 * (1 - who.hide.cov) + .18 * press + (bleeding(who) ? .25 : 0) + (who.lt && who.lt.lit ? .45 : 0) + (who.hmv ? .2 : 0) + [-.06, 0, .04, .08][hardOf()], .04, .9);
   m.ai.hsLast = {s: h.s, p, found: 0};
   const st = G.hsStat || (G.hsStat = {n: 0, f: 0}); st.n++;
   if (random() > p) return false;
@@ -153,6 +155,8 @@ function bldSniff(m, h, K, d) {
   const H = h.hide; if (!H || H.found || h.hmv) return false;
   if (K.q == 2 && K.lt >= H.t - .6 && G.t - K.lt < 3) { H.found = G.t; return false }
   if (K.lt != null && G.t - K.lt < 7 && K.q < 2) return true;
+  /* someone keeping still in a good place gives off a whiff only now and then */
+  if (r01() < .3 + .5 * H.cov) return true;
   const er = 1.5 + 3 * H.cov, a = r01() * TAU, q = sqrt(r01()) * er;
   K.lp = [h.pos[0] + sin(a) * q, h.pos[1], h.pos[2] + cos(a) * q]; K.p = [...K.lp]; K.v = [0, 0, 0]; K.lt = G.t; K.t = G.t - 3; K.q = 0;
   return true;
