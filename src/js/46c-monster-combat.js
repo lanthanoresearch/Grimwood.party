@@ -128,6 +128,26 @@ function wallStop(o, t, k) {
   const d = h.t * LE - .4 / max(cs, .35);
   return d >= L ? t : mix3(o, t, max(0, d / L));
 }
+/* the same for trunks: a wrist (rig space at scale k) reaching from the chest o through a trunk stops where the
+   reach meets the bark (radius as collide's, rad for the flesh round the joint). Pushing it straight out of the trunk
+   (clearOf) throws the hand from one side to the other in a frame when it reaches across the trunk's middle. Blended
+   by how deep the reach cuts into the trunk, so nothing jumps (a graze barely moves it; clearOf then keeps the
+   wrist on that side of the bark). */
+function trunkStop(o, t, k, rad) {
+  const A = mul(o, k), B = mul(t, k), dx = B[0] - A[0], dz = B[2] - A[2], L2 = dx * dx + dz * dz; if (L2 < 1e-4) return t;
+  const L = sqrt(L2);
+  let u = 1;
+  treesNear(B[0], B[2], q => {
+    if (B[1] > q.y + q.H * .6) return;
+    const R = q.r * 1.05 + rad * k, fx = A[0] - q.x, fz = A[2] - q.z, c = fx * fx + fz * fz - R * R;
+    if (c < 0) return;/* the chest itself at the bark (on the tree): clearOf decides */
+    const b = fx * dx + fz * dz, D = b * b - L2 * c; if (D < 0 || b > 0) return;
+    const s0 = (-b - sqrt(D)) / L2; if (s0 >= 1) return;
+    const w = smooth(0, .18, R - abs(fx * dz - fz * dx) / L);/* how deep the line cuts in */
+    const v = 1 - w * (1 - max(0, s0 - .01 / L)); if (v < u) u = v;
+  });
+  return u >= 1 ? t : mix3(o, t, u);
+}
 /* can the creature's blow or hands reach H without going through a wall? (chest to chest, or to the body on the ground) */
 function monCanTouch(m, H, from) {
   return !wallCut(from || add(m.pos, [0, 1.7, 0]), add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]));
@@ -369,14 +389,16 @@ function holdPoint(m) {
 /* someone in its hands never goes through a wall: the body hangs a forearm's length round the hold point, so a
    wall that close in front holds the creature back instead (it walks them up to the boards, not into them) */
 function monWallHold(m) {
-  if (!structAt(m.pos[0], m.pos[2])) return;
-  const c = add(m.pos, [0, 1.5, 0]), hp = holdPoint(m), f = norm([hp[0] - c[0], 0, hp[2] - c[2]]);
+  const c = add(m.pos, [0, 1.5, 0]), hp = holdPoint(m), f = norm([hp[0] - c[0], 0, hp[2] - c[2]]), walls = structAt(m.pos[0], m.pos[2]);
   let px = 0, pz = 0;
+  const need = (n, d) => { const k = d - (px * n[0] + pz * n[2]); if (k > 0) { px += n[0] * k; pz += n[2] * k } };
   for (const dy of [0, -.7, -1.3]) {
-    const q = add(hp, add(mul(f, .38), [0, dy, 0])); q[1] = max(q[1], m.pos[1] + .2);
-    const h = wallHit(c, q); if (!h || !h.n[0] && !h.n[2]) continue;
-    const need = (1 - h.t) * hypot(q[0] - c[0], q[2] - c[2]) + .04 - (px * h.n[0] + pz * h.n[2]);
-    if (need > 0) { px += h.n[0] * need; pz += h.n[2] * need }
+    const q = add(hp, [0, dy, 0]); q[1] = max(q[1], m.pos[1] + .2);
+    /* a wall between its chest and the body (or the body's far side) */
+    if (walls) { const e = add(q, mul(f, .38)), h = wallHit(c, e); if (h && (h.n[0] || h.n[2])) need(h.n, (1 - h.t) * hypot(e[0] - c[0], e[2] - c[2]) + .04) }
+    /* a trunk, a post, a wall face right against the body: the body is as wide as a person, the creature keeps it clear */
+    const w = collide([...q], .3), dx = w[0] - q[0], dz = w[2] - q[2], l = hypot(dx, dz);
+    if (l > 1e-4 && !collide.thin) need([dx / l, 0, dz / l], l);
   }
   if (!px && !pz) return;
   const L = hypot(px, pz), k = min(1, .45 / L), p = collide([m.pos[0] + px * k, m.pos[1], m.pos[2] + pz * k], .8);
@@ -485,6 +507,7 @@ function thrownImpact(m, h, dt) {
    creature. The weight it brings: a step, more at a run, most from a leap. What is under it decides the rest:
    the head, the chest, a limb (it breaks at a run or from a leap). Bodies already dead are only pushed down. */
 function trample(m) {
+  m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */
   const R = m.rig, W = R && R.w; if (!R || !R.ft || !W || !W.baL) return;
   if (m.anim && m.anim.n == 'stomp') { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
   const was = m.ftWas || (m.ftWas = [0, 0, 0, 0]);
@@ -597,13 +620,17 @@ function monFinish(m, v) {
    too side-on, or too fast across it) it hits it, flops off and ragdolls for a moment. v0 is the velocity before this
    frame's move (the bark has already taken some of it). Never latches from further than about touching. */
 function monTreeCatch(m, I, v0) {
-  if (m.ground || m.noLatch > 0 || m.tool || m.state != 'ok') return;
+  if (m.ground) return;
+  /* the fastest it has flown on this leap: a fast leap that scraped along the bark and lost its speed is still a fast
+     leap at a bad angle (it flops), not a slow one that may take hold at any angle */
+  const s = hypot(v0[0], v0[2]); m.airS = max(m.airS || 0, s);
+  if (m.noLatch > 0 || m.tool || m.state != 'ok') return;
   const t = findTree(m, 1.0); if (!t) return;
   const T = trunkOf(t), k = trunkNear(T, add(m.pos, [0, .85, 0]));
-  const n = norm([k.c[0] - m.pos[0], 0, k.c[2] - m.pos[2]]), s = hypot(v0[0], v0[2]);
+  const n = norm([k.c[0] - m.pos[0], 0, k.c[2] - m.pos[2]]);
   const into = s > .1 ? (v0[0] * n[0] + v0[2] * n[2]) / s : 1;
   if (I.jumpHeld || I.use) {
-    if (s < 3.2 || into > MC.catchCos) { latch(m, t); return }
+    if (s < 3.2 && m.airS < 5 || into > MC.catchCos) { latch(m, t); return }
     if (into > .16 && s > 5.5) monFlop(m, n, s, into);
   }
 }

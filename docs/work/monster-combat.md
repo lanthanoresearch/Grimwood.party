@@ -118,6 +118,33 @@ bodies), 85-fx (blood, dust, stomp and fling reactions, grips while held), 87-ai
 - AI monster: mostly swipes, smashes when two or more are close, sometimes grabs, then throws at a nearby hunter, slams or
   finishes.
 
+- Walls (owner message 84; 46c wallHit/wallCut/monCanTouch): no blow, grab, stomp, club or AI strike lands on anyone
+  unless the line from the creature's chest to theirs is clear of building walls, door lintels and roofs (doors and the
+  barn's side opening are open). Its body never shows through a wall: head, shoulders, elbows and feet that went past
+  the boards push the whole body back (monWallBody, also in the client's own prediction), the wrists stop a hand's
+  length short of the boards (wallStop), elbows bend away from a wall (wallElbow), and someone in its hands is never
+  carried into one (monWallHold). Test: scripts/test-monster-walls.mjs (fails without the rules); pictures:
+  scripts/shots-monster-walls.mjs.
+- Every footfall is a stomp (owner message 85; 46c trample): each time one of its feet or knuckles comes down (the
+  rig plants it: the end of a step or of a leap), the sole (ankle to toes, from the rig) is tested against the real
+  body parts of anyone lying there; no area, no cooldown. Weight by speed (a step, a gallop) and by leap. Head, chest
+  (12-56), limb (5-12, breaks at a run or from a leap); a leap or a gallop onto the head kills. A body curled up
+  between its feet is straddled, as it would be. A leap at someone on the ground bends to come down on them
+  (monPounce). Dead bodies are only pushed down. Test: scripts/test-monster-stomps.mjs.
+- Bodies keep their speed: clearOf (20-world) used to write p*k/k back every frame, which the ragdoll read as a
+  collision that ate its speed; a thrown person now flies ~10 m and is hurt (and can die) hitting a trunk or wall.
+- Ways to die (owner message 84; 46c MON_DIE): claw, backhand, smash, ram, stomp (head), crush, trample, pounce, slam,
+  thrown, thrown into a tree, thrown against a wall, bowled over by a thrown body, carried off into the dark (finished
+  25 m+ from where it took them), head bitten off, torn in half, throat, clubbed with each thing it can pick up; each
+  has its own words on the death screen, is credited to the creature (killH kept dropping it for smash/slam/thrown),
+  and is the cause the achievements stream reads (h.how).
+- Tree leap: a fast leap that scrapes along the bark and slows below 3.2 m/s no longer takes hold at a bad angle
+  (m.airS, the fastest it flew on this leap).
+- Its hands never flick round a trunk: a wrist reaching through a trunk stops where the reach meets the bark (46c
+  trunkStop, eased over a few frames), instead of being pushed straight out of the wood, which threw a hand 1-2 m to
+  the other side in one frame when a leap skimmed past a tree. test-monster-tree.mjs now judges a leap by the angle it
+  really meets the trunk at (a leaning or crooked trunk is not where the aim at 2 m says) and checks bone snaps < .65 m.
+
 ## Added later by the owner (message 72): involuntary screams; screams sharpen the monster's map
 "Make sure screams are involuntary so that when the monster roars, he might sometimes get screams and stuff. Make sure that
 whenever players scream or stuff happens, that the circles narrow down a little bit so the monster has like a couple seconds
