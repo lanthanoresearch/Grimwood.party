@@ -5,14 +5,15 @@
      direction (HRTF), muffled and quieter through walls, a hill or a lot of trunks, and with the echo of the place
      you are in (the forest, inside a cabin or barn, a cave). In the lobby and on the results everyone hears everyone,
      plainly (a setting).
-   - Who hears whom in a night: the living hunters are heard by everyone near them (the creature too: talking gives
-     you away); the creature is not a voice in the woods (its roars are game sounds) and talks only to another
-     creature; the dead talk among the dead and still hear the living from where they watch.
+   - Who hears whom in a night: the living hunters are heard by the other people near them; the creature is not a
+     voice participant (spec: not unless the owner says so): it is not heard in the woods (its roars are game
+     sounds), it does not hear the hunters talk, and it talks only to another creature; the dead talk among the
+     dead and still hear the living from where they watch.
    - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
    - What you would not be heard by is not even sent (the track is taken off that connection). */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, track: null, talk: false, ptt: false, open: false, selfMute: false, level: 0, floor: .004,
-  ice: null, iceAt: 0, err: '', ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
+  ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
 const VOICE_R = 40;                       // metres: beyond this you hear nobody
 const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.own == id) || null : null);
 /* may speaker s be heard by listener l right now: 'flat' (lobby, the dead), 'near' (in the woods) or '' */
@@ -20,7 +21,8 @@ function vRule(s, l) {
   if (!chatNight()) return vcs('lobby') ? 'flat' : '';
   const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es), lDead = !et || !alive(et);
   if (sDead) return lDead ? 'flat' : '';
-  if (es.mon) return et && et.mon && alive(et) ? 'near' : '';
+  if (es.mon) return et && et.mon && !lDead ? 'near' : '';
+  if (et && et.mon && !lDead) return '';   // the creature does not hear the hunters
   return 'near';
 }
 const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.state == 'down' ? .5 : 1.55), e.pos[2]];
@@ -31,6 +33,7 @@ function voiceWhy() {
   const a = ageState();
   if (a == 'm') return 'Voice chat is for players 18 and over.';
   if (!a) return 'Answer one question first: are you 18 or older?';
+  if (VC.banned) return 'Voice chat is closed to you after reports from other players.';
   if (!vcs('voice')) return 'Voice chat is off.';
   if (!window.RTCPeerConnection) return 'This browser has no voice chat.';
   return '';
@@ -83,7 +86,14 @@ function vOut() {
 }
 
 /* ---------- the microphone ---------- */
+/* the audio clock may have been stopped (the page was hidden, 97-life): run it again while the page is seen.
+   The game's own sound stays down until Resume (its master volume, not this clock). */
+function vWake() {
+  const c = VC.ctx || (typeof AU != 'undefined' && AU.ctx);
+  if (c && c.state == 'suspended' && !document.hidden) try { c.resume().catch(() => {}) } catch (e) {}
+}
 async function vMic() {
+  vWake();
   if (VC.mic) return true;
   if (VC.micAsk) return VC.micAsk;
   VC.micAsk = (async () => {
@@ -121,7 +131,7 @@ function vLevel() {
 let vHold = 0;
 function vTalkTick() {
   const m = VC.mic; let talk = false;
-  if (m && VC.live && !VC.selfMute) {
+  if (m && VC.live && !VC.selfMute && !document.hidden) {
     const lv = VC.level = vLevel();
     if (vcs('mode') == 'open') {
       VC.floor = lv < VC.floor ? VC.floor * .85 + lv * .15 : Math.min(.03, VC.floor * 1.0012);   // the room's own noise: drops at once, creeps up (so talking on and on never mutes you)
@@ -161,7 +171,7 @@ function vPeer(id, asked) {
   pc.onnegotiationneeded = async () => { try { P.making = true; await pc.setLocalDescription(); vSig(P, {sdp: pc.localDescription.toJSON()}) } catch (e) {} finally { P.making = false } };
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
-    if (s == 'connected') P.up = Date.now();
+    if (s == 'connected') { P.up = Date.now(); if (VC.fail[id]) { delete VC.fail[id]; vListUI() } }
     if (s == 'failed') { try { pc.restartIce() } catch (e) { vDrop(id, 'failed') } }
   };
   /* the impolite side starts: one two-way audio line */
@@ -207,6 +217,19 @@ function vDrop(id, why) {
   if (P.el) { P.el.srcObject = null; P.el = null }
   vListUI();
 }
+/* a connection that would not come up: say why, once per person (the Voice tab keeps saying it while it lasts) */
+const vRelay = () => !!(VC.ice && VC.ice.some(s => s.username));
+function vFailWhy(id) {
+  const f = VC.fail[id]; if (!f) return '';
+  const n = chatWho(id).name;
+  if (f.lost) return 'The voice connection to ' + n + ' was lost. Reconnecting...';
+  return 'Voice could not reach ' + n + '. ' + (vRelay() ? 'A network in between blocks it, even through the game\'s relay.' : 'Some phone networks and strict Wi-Fi block calls straight between players.') + ' Trying again; switching to Wi-Fi often helps.';
+}
+function vFail(P) {
+  const was = VC.fail[P.id];
+  VC.fail[P.id] = {n: (was ? was.n : 0) + 1, at: Date.now(), lost: !!P.up};
+  if (!was && chatGame()) toast(vFailWhy(P.id), 6);
+}
 /* send my voice on a connection only if that person may hear me now (and is not too far to) */
 function vSendOne(P) {
   if (!P.send) return;
@@ -218,7 +241,7 @@ function vSendOne(P) {
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 Net.on.rtc = m => {
-  if (m.from == 'server') { if (m.err == 'peer' && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
+  if (m.from == 'server') { if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if (m.err == 'peer' && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
   vSignal(m);
 };
 /* who has voice on: tiny messages ('vs'), and the talking lights */
@@ -234,7 +257,7 @@ Net.on.vs = m => {
   if (VC.live && !VC.peers.has(m.from) && LB.players.some(p => p.id == m.from) && !(was.no && Date.now() - was.no < 60e3)) { const P = vPeer(m.from); if (P && !P.polite) vSay(true) }
   vListUI();
 };
-Net.on.ice = m => { if (m.from != 'server') return; if (m.ice) { VC.ice = m.ice; VC.iceAt = Date.now(); for (const P of VC.peers.values()) try { P.pc.setConfiguration({iceServers: VC.ice}) } catch (e) {} } };
+Net.on.ice = m => { if (m.from != 'server') return; if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if (m.ice) { VC.ice = m.ice; VC.iceAt = Date.now(); for (const P of VC.peers.values()) try { P.pc.setConfiguration({iceServers: VC.ice}) } catch (e) {} } };
 
 /* ---------- on and off ---------- */
 function voiceStart() {
@@ -251,7 +274,7 @@ function voiceStop() {
   VC.live = false;
   if (Net.kind == 'online' && chatGame()) Net.send('vs', {on: 0});
   for (const id of [...VC.peers.keys()]) vDrop(id);
-  VC.vs = {}; vMicStop(); VC.ptt = false; VC.talk = false; vMeUI(); vListUI();
+  VC.vs = {}; VC.fail = {}; vMicStop(); VC.ptt = false; VC.talk = false; vMeUI(); vListUI();
 }
 /* push to talk: the key (held), the phone's mic button (held), or in open-mic mode the button mutes you */
 async function vPttDown() {
@@ -312,6 +335,8 @@ function vTick() {
      silence: time spent stopped does not count towards hanging up */
   const tnow = Date.now(), gap = tnow - (VC.lastTick || tnow); VC.lastTick = tnow;
   if (gap > 1500) { VC.wokeAt = tnow; for (const P of VC.peers.values()) if (P.downAt) P.downAt += gap }
+  /* a stopped audio clock (the page was hidden) runs again once the page is seen */
+  if (VC.live && VC.ctx && VC.ctx.state == 'suspended' && !document.hidden && tnow - (VC.wakeAt || 0) > 1000) { VC.wakeAt = tnow; vWake() }
   /* on when it may be, off when it may not */
   const why = voiceWhy();
   if (!why && !VC.live) voiceStart(); else if (why && VC.live) voiceStop();
@@ -335,7 +360,7 @@ function vTick() {
     if (quiet > (up ? 45e3 : 12e3)) { vDrop(P.id, 'quiet'); continue }
     /* not connected for 20 s (never came up, or lost and ICE could not restart): hang up, try again in 10 s */
     if (P.pc.connectionState == 'connected') P.downAt = 0; else if (!P.downAt) P.downAt = Date.now();
-    if (P.downAt && Date.now() - P.downAt > 20e3) { vDrop(P.id, 'down'); VC.vs[P.id].no = Date.now() - 50e3; continue }
+    if (P.downAt && Date.now() - P.downAt > 20e3) { vFail(P); vDrop(P.id, 'down'); VC.vs[P.id].no = Date.now() - 50e3; continue }
     const r = vRule(P.id, Net.id), vol = pplGet(P.id, 'mv') ? 0 : pplGet(P.id, 'vol') ?? 1;
     let g = 0, fc = 16000, wet = 0, sp = 0;
     if (r == 'flat') g = 1;
