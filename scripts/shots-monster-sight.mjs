@@ -86,6 +86,18 @@ if (!only || !only.includes('eyes')) {
   await g.E(`(()=>{const H=hunters(),h=H[1];if(!h)return 0;const o=add(madd(__F,__dir,-60),[0,0,0]);const side=[__dir[2],0,-__dir[0]];h.pos=madd(o,__dir,-14);h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=atan2(side[0],side[2])+.35;h.pitch=-.1;
     for(const x of H)if(x!==h){x.pos=madd(o,__dir,300);x.pos[1]=terrainH(x.pos[0],x.pos[2])}const c=add(o,[0,3.1,0]);c[1]=terrainH(o[0],o[2])+3.1;CAMV.force=[c,norm(sub(add(h.pos,[0,1,0]),c)),.62];window.__nv=h;return 0})()`);
   for (const on of [0, 1]) { await g.E(`WX.force=0;G.me.pow=${on};G.me.eye=${on};0`); await g.tick(3, 1 / 30); await g.E(`G.me.eye=${on};0`); await shot(g, `goggles-over-${on ? 'sight' : 'plain'}`) }
+  /* never through solid things: a person standing close behind the thickest trunk near the camp, 18 m off, overcast:
+     only what shows round the trunk glows, nothing through it (then the same person stepped out beside it) */
+  if (!only || only.includes('trunk')) {
+    await g.E(`(()=>{let best=null;treesNear(__F[0],__F[2],t=>{if(t.r>.33&&(!best||t.r>best.r))best=t});for(let k=1;!best&&k<6;k++)treesNear(__F[0]+k*9,__F[2],t=>{if(t.r>.3&&(!best||t.r>best.r))best=t});
+      if(!best)return 'no trunk';const h=hunters()[0];h.lt=null;h.tool=null;h.nvg=null;refreshHold(h);for(const x of hunters())if(x!==h){x.pos=madd(__F,__dir,300);x.pos[1]=terrainH(x.pos[0],x.pos[2])}
+      const tp=[best.x,terrainH(best.x,best.z),best.z],dir=norm([__dir[0],0,__dir[2]]),c=madd(tp,dir,-18);c[1]=terrainH(c[0],c[2])+3.1;
+      h.pos=madd(tp,dir,best.r+.3);h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0];h.yaw=h.look=atan2(-dir[0],-dir[2]);window.__tr={tp,dir,r:best.r};
+      CAMV.force=[c,norm(sub(add(tp,[0,1.1,0]),c)),.5];return 'trunk r '+best.r.toFixed(2)})()`).then(r => console.log('   ', r));
+    for (const on of [0, 1]) { await g.E(`WX.force=0;G.me.pow=${on};G.me.eye=${on};0`); await g.tick(3, 1 / 30); await g.E(`G.me.eye=${on};0`); await shot(g, `trunk-behind-${on ? 'sight' : 'plain'}`) }
+    await g.E(`(()=>{const h=hunters()[0],T=__tr,sd=[T.dir[2],0,-T.dir[0]];h.pos=madd(madd(T.tp,T.dir,T.r+.3),sd,1.1);h.pos[1]=terrainH(h.pos[0],h.pos[2]);return 0})()`);
+    await g.tick(3, 1 / 30); await g.E(`G.me.eye=1;0`); await shot(g, 'trunk-beside-sight');
+  }
   /* glare: someone holds up a burning torch 4 m in front of it, then it looks away */
   await g.E(`(()=>{const h=hunters()[0];const c=CAMV.force[0],D=CAMV.force[1];h.pos=madd(c,D,4.2);h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=atan2(-D[0],-D[2]);h.lt={id:G.nid++,k:'torch',fuel:TORCH_T,lit:1};h.tool=null;refreshHold(h);G.me.pow=1;G.me.eye=1;return 0})()`);
   await g.tick(8, 1 / 30); await shot(g, 'glare-torch');
@@ -112,6 +124,8 @@ if (!only || only.includes('eyes')) {
     const px = await g.E(`(()=>{const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,a=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
       const X=Math.round(${P[0]}*w),Y=Math.round((1-${P[1]})*h);let best=[0,0,0],n=0;for(let y=Y-14;y<=Y+14;y++)for(let x=X-14;x<=X+14;x++){if(x<0||y<0||x>=w||y>=h)continue;const i=(y*w+x)*4,r=a[i],g=a[i+1];if(r-g>best[0]-best[1])best=[r,g,a[i+2]];if(r>60&&r>g*2)n++}return{red:best,px:n}})()`);
     console.log('     eyes on screen at', P.map(v => v.toFixed(3)).join(','), 'reddest pixel', px.red.join(','), 'red pixels', px.px);
+    /* up close with its sight off: only the dim natural eyeshine, nothing glowing */
+    if (d == 2) { await g.E(`(()=>{const m=monsters()[0];m.pow=0;m.eye=0;return 0})()`); await g.tick(2, 1 / 30); await g.E(`monsters()[0].eye=0;0`); await shot(g, 'eyes-2m-off') }
 
   }
   /* a person wearing goggles: the green view, another wearer's infrared beam, and the creature at 25 m with its sight on */

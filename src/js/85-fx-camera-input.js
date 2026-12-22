@@ -41,7 +41,7 @@ function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
 function setEnv(dk,el,east){env.dk=dk;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:[.085*ml,.112*ml,.165*ml];env.lightI=useSun?sv:ml;
- env.amU=mix3([.115,.095,.125],[.0105,.0145,.0235],dk);env.amD=mix3([.04,.028,.028],[.0034,.0040,.0054],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.42,dk)*(S.bright||1);nightDark(dk)/* the game's 'How dark the night is' (55-modes) */}
+ env.amU=mix3([.115,.095,.125],[.0105,.0145,.0235],dk);env.amD=mix3([.04,.028,.028],[.0034,.0040,.0054],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.42,dk)*(S.bright||1)/* (how dark the night is: darkLevel, 31-weather wxApply) */}
 /* --- camera --- */
 const CAMV={pos:[0,60,0],yaw:0,pitch:0,roll:0,fov:.62,hide:null,dst:3,spec:0};
 const IN={e:{},yaw:0,pitch:0,mx:0,my:0,lock:false,d:{}};
@@ -124,7 +124,9 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
    /* small and subtle: up close a glow round each eye; farther off it never grows past a pin dot (about a pixel), and it
       dims with distance and the dark air, so it is never a beacon. Hidden behind things by the depth test. */
    const qe=madd(q,norm(sub(cam,q)),min(.3,d*.02))/* drawn a little toward you so the head itself never hides it */,px=2*CAMV.hy*d/max(1,RTs?RTs.h:canvas.clientHeight),fall=1/(1+d*d/900)*exp(-d*.008),gk=v*bk*fall;
-   if(d<35){const h=gk*fall*smooth(35,12,d);parts.push({p:qe,s:max(.045,px*4),t:0,c:[3.4*h,.26*h,.08*h,1]})}parts.push({p:qe,s:max(.013,px*2.2),t:0,c:[9*gk,1.1*gk,.45*gk,1]})}}}catch(x){oops('lights and held things',x)}}
+   /* a soft glow round each eye only up close (within about 10 m); the core is a dim-enough point that the bloom does not
+      grow it into a blob: two small eyes at 10 m, one or two pin pricks of red at 30 m and beyond */
+   if(d<12){const h=gk*fall*smooth(12,3,d);parts.push({p:qe,s:max(.04,px*3),t:0,c:[2.6*h,.2*h,.06*h,1]})}parts.push({p:qe,s:max(.012,px*1.7),t:0,c:[5.5*gk,.6*gk,.25*gk,1]})}}}catch(x){oops('lights and held things',x)}}
  fenced('eye shine',()=>eyeShine(cam,D,parts));
  for(const it of G.items){try{const d=hypot(it.p[0]-cam[0],it.p[2]-cam[2]);if(d>130)continue;if(d<60||it.k=='torch'&&it.lit){const k=it.k,s=k=='boulder'?it.s||.7:ISZ[k]||1,ax=itAxis(it),of=(ROD[k]||[0,0,0])[2];const p=madd(it.p,ax,-of);if(k=='torch'){props.push({m:'torch',p,q:m3q(basis(ax,[.3,.2,.9])),ts:1});if(it.lit)torchL(madd(p,ax,.45),it.id,it.fuel,.85)}
    else if(k=='decoy'&&it.up&&!it.fly)props.push({m:'decoyUp',p:it.p,q:qY(it.yaw||0),ts:1});

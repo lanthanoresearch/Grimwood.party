@@ -54,11 +54,6 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   per light condition, recorded in this file; the brightness slider still lets players adjust within sane limits.
 - The AI's senses must use the same light (ai.md has the AI side): what a person or the monster could really see.
 
-## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
-- The creature's night vision can be turned off in game setup (on by default; gear.md).
-- Foliage, bushes and trees slightly block night-vision/infrared and heat sight.
-- Clothing camouflage and heat stats and skin tone change how visible you are (gear.md).
-
 ## Status (built on stream/darkness)
 - Weather, 31-weather.js: a night's cloud schedule from the match seed (most nights mostly overcast with breaks of about
   30-120 s every few minutes; some nights darker; about one in eight mostly clear), one cloud field drifting with the wind
@@ -75,25 +70,63 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   dawn; prints luminance), scripts/shots-monster-sight.mjs (the creature's sight near/far/forest/goggles/glare, its
   eyes at 2-60 m, a person's goggles view).
 
-## Measured (scripts/shots-dark.mjs, medium quality, 960x540; sRGB luma 0-255: frame mean / 10th / 50th / 90th percentile)
-| View (eye height, no light of your own) | clear moon | cloud edge | overcast (the default) |
-|---|---|---|---|
-| meadow, looking across | 15.0 / 7.7 / 13.9 / 23.9 | 7.9 / 1.7 / 6.7 / 14.9 | 6.9 / 0.8 / 5.8 / 14.9 |
-| dense forest | 9.6 / 2.9 / 8.6 / 15.9 | 7.5 / 1.7 / 6.7 / 12.8 | 4.7 / 0 / 4.1 / 8.9 |
-| ridge overlook | 12.4 / 5.5 / 11.5 / 19.4 | 10.6 / 3.9 / 9.9 / 17.2 | 5.0 / 0 / 4.8 / 9.9 |
-| far across the map | 12.2 / 2.8 / 9.9 / 25.2 | | 4.4 / 0 / 4.0 / 9.0 |
-| by a campfire | 19.0 / 5.1 / 14.2 / 34.7 (99th 107) | | 14.1 / 3.6 / 9.7 / 24.5 (99th 106) |
-| forest, first person, own torch | 28.7 / 18.1 / 26.9 / 39.7 | | 35.5 / 22.5 / 34.7 / 47.7 |
-| the creature's red sight (mean): meadow / forest | 26.3 / 18.7 | | 17.6 / 12.9 |
-A cloud crossing the moon (time-lapse, meadow): mean 6.9 -> 13.6 over about 8 s, then holds. Without a light the far forest
-is black and the sky stays a little brighter than the ground, so ridgelines and treetops read as silhouettes; with a torch
-the ground and trunks round you are clear for a few metres. Person-recognition distances (scripts/measure-dark.mjs) from a
-run during development: overcast, no light: not made out even at 3 m; half cloud, no light: about 8 m; overcast, holding
-a torch: about 5-8 m; clear moon: about 8 m. (A full run of measure-dark takes over an hour on the shared test machine.)
-Those recognition distances are short of the targets above (overcast with no light must still leave a few dim metres,
-never pitch black; a clear moon should show shapes much further). So the light was raised a little after that run
-(31-weather wxApply): the overcast sky glow floor .68 -> .78 of the moonlit level, and the eyes' adjustment target
-1.5 -> 1.65 overcast and 1.1 -> 1.25 under a clear moon. These new levels are NOT measured yet: on the shared test
-machine every in-game frame after the first stalls for minutes and the browser is killed, so measure-dark and
-shots-dark could not run. To re-measure on a quieter machine: node scripts/measure-dark.mjs .shots-dark/measure
-places=open skies=clear,overcast own=0,1 (one place, four lighting cases) and update the table above.
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- The creature's night vision can be turned off in game setup (on by default; gear.md).
+- Foliage, bushes and trees slightly block night-vision/infrared and heat sight.
+- Clothing camouflage and heat stats and skin tone change how visible you are (gear.md).
+
+## Status of the later items (stream/darkness, second round)
+- How dark the night is: ONE knob, `darkLevel()` in 31-weather.js, reading the night's setup option `G.setup.opt.dark`
+  (0 Moonlit, 1 Dark = the default, 2 Very dark, 3 Pitch black; the same values the modes stream's setup control
+  `sDark` writes) or `DARK.force` for tests. It drives the cloud deck's thickness, how far the breaks open (none on
+  Pitch black: the moon never comes out), the sky's glow, how far unlit shapes still show and how far the eyes adjust
+  (table DARK_LV). Only the night changes; the sunset, the dawn and the menu are the same at every level. The AI's light
+  (53-sense senseLight via wxMoonAt, 31-weather nightLight) follows it, so AI sight matches what players see.
+  The setup row "How dark the night is" (`sDark`) writes that same option; there is no other darkness setting.
+- The creature's night sight is on by default: a player's monster starts the night with it on (90 startMatch; Q turns
+  it off and on); the host can switch it off for the night in Advanced options (`opt.mnv === false`, built by the gear
+  stream: heatOK in 39b-monsters, the tMnv toggle). Never through walls: heat is drawn per body with the scene's depth (trunks, rocks,
+  walls and hills hide it), the far-body heat sprites are soft particles hidden by what is in front of them, and the AI's
+  heat sight needs a clear line (53-sense los).
+- Foliage slightly blocks heat: leaves and grass in the depth buffer cut the body up, and bushes, ferns and tall grass
+  round someone dim their heat by up to half (35-heat heatCover, the same cover the AI's heat sight counts).
+- Skin tone and clothes: the renderer lights every surface by its own colour, so pale skin and pale clothes catch the
+  moon and the torches and show further than dark skin and dark clothes; measured by `measure-dark.mjs looks=1` (table
+  below). The AI's side is the gear stream's `seeOf` (39b-gear: what you wear and your skin) read by 53-sense senseCloth.
+  Measured on a default night (Dark), standing still in the open with no light of their own, seen by someone with no
+  light (contrast of at least 4/255 over the body and 6 px tall at 640x360; `measure-dark.mjs looks=1`):
+
+  | look                     | clear moon | overcast |
+  |--------------------------|-----------:|---------:|
+  | pale skin, pale clothes  |    ~33 m   |   ~11 m  |
+  | pale skin, dark clothes  |    ~33 m   |    ~5 m  |
+  | dark skin, pale clothes  |    ~20 m   |   ~11 m  |
+  | dark skin, dark clothes  |    ~20 m   |  under 5 m |
+
+  Frame luminance on a default night (mean sRGB luma of 255, `shots-dark.mjs`, eyes settled; the overcast column is
+  the final tuning, the others are from just before it, when the eyes near a torch were set a little brighter):
+
+  | view                                   | clear moon | cloud edge | overcast |
+  |----------------------------------------|-----------:|-----------:|---------:|
+  | open meadow, no light, looking across  |   12.9     |   12.2     |   9.1    |
+  | dense forest, no light                 |    9.1     |    7.0     |   6.1    |
+  | forest, third person with a torch      |   37.8     |   41.5     |  36.7    |
+  | forest, first person with a torch      |   27.0     |            |  29.7    |
+  | a campfire 10 m off, no light          |   17.6     |            |  17.5    |
+  | a cloud bank leaving the moon (10 frames over 36 s, meadow) | 7.5 to 12.6 | | |
+
+  The AI's side, from `test-darkness.mjs`: the creature (heat sight off) notices a still, unlit person in the open from
+  about 48 m under a clear moon and about 10 m overcast (30 m on Moonlit, 8 m on Pitch black). A default night has the
+  moon out about 29% of the time (Very dark 14%, Pitch black never).
+
+  Under a clear moon a dark figure still shows as a silhouette against the moonlit ground, so there the face (skin)
+  matters most; overcast, pale clothes are what gives you away.
+- Its eyes: up close two small red eyes with a soft glow (within about 10 m); farther off a red pin prick that dims with
+  distance; hidden by anything in front of them (soft particles against the scene's depth).
+- Glare: a torch held up 4 m in its face blinds the creature's sight (glare about .6; .4 after 0.3 s looking away, .13
+  after 1.2 s).
+- Open: with its sight on, a few small red-orange points also show at the creature's mouth and hands up close
+  (eyes-2m, eyes-10m in shots-monster-sight); they are not the eye glow (gone with the sight off) and their cause in the
+  creature's model or shader was not found in this round. For the monster-look stream.
+- Not measured this round: how far a person shows with a torch in the observer's hand (`measure-dark.mjs quick=1`
+  runs it; the machine was too loaded).

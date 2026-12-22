@@ -76,7 +76,10 @@ uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uOnly,uHide;unifor
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){
  /* behind something solid: not seen (the scene's depth, with room for the body itself) */
- float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;/* a few blades of grass right in front of someone far off do not hide them */
+ float zf=lin(gl_FragCoord.z);/* the room is only for the body's own front surface (this pass is half resolution against the full scene depth), so
+    a person pressed to the far side of a wall or a trunk never shows through it; grass and leaves in front cut the
+    body up where they are solid, which is the slight blocking foliage should give */
+ if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
  if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
   if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
  float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
@@ -109,6 +112,15 @@ function heatVec(e) {
   }
   const c = x => clamp(+x || 0, 0, 1.2);
   return [c(hd), c(to), c(li), w];
+}
+/* bushes, ferns and tall grass round someone hold some of their heat back (owner, message 83: foliage slightly blocks
+   the night and heat sight). The leaves drawn in front of them already cut the body up through the depth test; this
+   dims what shows through the gaps, the same cover the AI's heat sight counts (53-sense senseCover). Never below half:
+   foliage only slightly blocks heat; trunks, rocks and walls block it fully (depth). */
+function heatCover(e) {
+  if (e.mon || e.gib || typeof senseCover != 'function') return 1;
+  const ht = e.prone || e.state == 'crawl' || e.state == 'down' || e.state == 'dead' ? .45 : e.crouch ? 1.1 : 1.75;
+  return 1 - .5 * senseCover(e.pos, ht);
 }
 /* warm spots: where someone sat, lay or fell (cools in about a minute) */
 const HEATS = {spots: [], t: 0, blood: new WeakMap()};
@@ -158,7 +170,7 @@ function heatSprites(S, push) {
   for (const e of G.ents) {
     if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
     const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
-    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3], low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
+    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3] * heatCover(e), low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
     const mid = W.pel ? mix3(W.pel, c, .4) : add(e.pos, [0, .95, 0]), hd = W.hea || add(e.pos, [0, 1.6, 0]);
     glow(mid, (low ? .75 : .42) * px, .62 * k * hv[1], low ? .45 : 2.3);
     glow(hd, .2 * px, .8 * k * hv[0]);
@@ -179,7 +191,8 @@ function heatPass(S, R, VP, hsO, hsN) {
     /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
        you are looking for (it still shows, dim, as a cold shape like the trees) */
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
-    setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
+    const hv = heatVec(e); hv[3] *= heatCover(e);
+    setU(P, {uHeat: hv}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }
@@ -232,7 +245,7 @@ function monSightTick(post, cam, D, LC, dt) {
   }
   if (MSI.vis.size > 300) MSI.vis.clear();
   /* a fire across the clearing dazzles a little; a torch or a flashlight in its face blinds it */
-  const tg = 1 - exp(-pow(max(0, s - .15), 1.3) * .6 * clamp(Math.pow(MSI.gain / 80, .25), .6, 1.3));
+  const tg = 1 - exp(-pow(max(0, s - .15), 1.3) * .9 * clamp(Math.pow(MSI.gain / 80, .25), .6, 1.3));
   MSI.glare = damp(MSI.glare, tg, tg > MSI.glare ? 9 : 1.3, dt);
   post.glare = MSI.glare * post.sense;
 }
