@@ -20,6 +20,21 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); 
   for (let s = 1; s < 12; s++) { const n = nodeNight({role: 'h', pre: `SET.max=3;SET.mon=1;SET.who='ai';SET.mk=['r','b']`, seed: s}); kinds.add(n.E('mtypeOf(monsters()[0])')) }
   check(kinds.size == 2, 'Random gives either monster over a few nights');
 }
+/* 1b. game setup options round the monsters: toughness (owner message 93), Reset to defaults, the Beast without heat sight */
+{
+  const N = nodeNight({role: 'm', pre: `SET.max=3;SET.mon=1;SET.who='me';SET.mk=['b','b'];SET.opt={...SET.opt,heat:false,tough:3}`, seed: 3});
+  const o = JSON.parse(N.E(`JSON.stringify({life:G.me.maxLife,tb:tBtns(true),how:howM().map(a=>a[0]),coach:(coach.start(),coach.L.map(a=>a[0]))})`));
+  console.log('  heat off, Ridiculous:', JSON.stringify(o));
+  check(o.life >= 2500, 'Ridiculous toughness gives the monster about 2500 life');
+  check(!o.tb.includes('sight') && !o.how.includes('sight') && !o.coach.includes('sight'), 'without heat sight: no sight button, no How to play line, no tip waiting for it');
+  const r = JSON.parse(N.E(`(()=>{LB.host=1;const a=sameOpts(SET,SET_DEF);advReset();return JSON.stringify({before:a,after:sameOpts(SET,SET_DEF),tough:SET.opt.tough,heat:SET.opt.heat})})()`));
+  check(!r.before && r.after && r.tough == 1 && r.heat === undefined, 'Reset to defaults sees the toughness and puts it back to Normal');
+  const L = [0, 1, 2, 3].map(t => nodeNight({role: 'm', pre: `SET.max=2;SET.mon=1;SET.who='me';SET.mk=['b','b'];SET.opt={...SET.opt,tough:${t}}`, seed: 4}).E('G.me.maxLife'));
+  console.log('  Beast life by toughness (1 hunter):', L.join(' / '));
+  check(L[0] < L[1] && L[1] < L[2] && L[2] < L[3] && L[1] >= 600 && L[1] <= 820, 'toughness levels rise, Normal in the 600-800 range');
+  const P = nodeNight({role: 'm', pre: `SET.max=2;SET.mon=1;SET.who='me';SET.mk=['p','b']`, seed: 4});
+  check(P.E(`tBtns(true).includes('sight')&&tIc('sight')=='echo'&&!!IC.echo`), "the Pale One's click button has its own icon");
+}
 /* 2. speed: the Pale One runs much faster */
 {
   const run = mk => {

@@ -5,7 +5,8 @@
 // person counts as "made out" while their silhouette differs from what is behind them by at least 4 levels of 255 on
 // average (barely visible on a normal monitor in a dark room) and is at least 6 pixels tall. Per light condition (clear moon, half cloud, overcast) and observer light
 // (none, holding a burning torch), in the open and in the forest. Prints a table and the mean frame luminance.
-// Usage: node scripts/measure-dark.mjs [outDir] [w=640] [h=360]   env: Q=low|med|high (default med), SEED
+// Usage: node scripts/measure-dark.mjs [outDir] [w=640] [h=360] [places=open,forest] [skies=clear,half,overcast] [own=0,1]
+//   env: Q=low|med|high (default med), SEED. A shorter run (one place, fewer skies) fits a loaded machine.
 import {createRequire} from 'node:module';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -13,7 +14,7 @@ const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-dark/measure'); mkdirSync(out, {recursive: true});
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const W = +arg('w', 640), H = +arg('h', 360);
+const W = +arg('w', 640), H = +arg('h', 360), PLACES = arg('places', 'open,forest').split(','), SKIES = arg('skies', 'clear,half,overcast').split(','), OWN = arg('own', '0,1').split(',').map(Number);
 const errs = [];
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', ...(process.env.GP_OUTPROC ? [] : ['--in-process-gpu'])]});
 const p = await b.newPage({viewport: {width: W, height: H}});
@@ -74,7 +75,7 @@ await E(`(()=>{
 
 const DIST = [3, 5, 8, 11, 15, 20, 26, 33, 42, 52, 65, 80];
 const rows = [];
-for (const place of ['open', 'forest']) {
+for (const place of PLACES) {
   /* bushes, saplings and grass are not in the trunk test: the first line along which a person shows plainly in daylight
      at every distance is the one measured */
   let pl = null;
@@ -88,7 +89,7 @@ for (const place of ['open', 'forest']) {
     if (day.every(v => v >= 10)) { pl = cs; break }
   }
   if (!pl) { console.log('no clear line found in the', place); continue }
-  for (const [wn, w] of [['clear moon', 1], ['half cloud', .5], ['overcast', 0]]) for (const torch of [0, 1]) {
+  for (const [wn, w] of [['clear moon', 1], ['half cloud', .5], ['overcast', 0]].filter(([n]) => SKIES.includes(n.split(' ')[0]))) for (const torch of OWN) {
     const t0 = Date.now();
     await E(`__pose(${pl},${w},${torch})`);
     let far = 0, miss = 0; const pts = [];
