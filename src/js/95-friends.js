@@ -307,8 +307,11 @@ function frUp(f) {
   if (old && !f.mute && Date.now() - FR.t0 > 4000) {
     const was = old.st, now = cur.st, nm = cleanName(cur.name) || 'A friend';
     const went = (now == 'lobby' || now == 'night') && (!PLAYING.includes(was) || old.code != cur.code) && !back;
-    if (went && cur.code) frGameCard(cur.code, true);
-    else if (was == 'off' && now != 'off' && np('on')) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
+    /* "is online" only after a real while away: a reload or a dropped link (back in seconds) is not news */
+    const offAt = FR.offAt || (FR.offAt = {});
+    if (was != 'off' && now == 'off') offAt[f.id] = Date.now();
+    if (went && cur.code) frGameCard(cur.code, true, cur.id);
+    else if (was == 'off' && now != 'off' && np('on') && Date.now() - (offAt[f.id] || 0) > 120e3) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
     if (cur.code && !went) frGameCard(cur.code, false);                     // the game's card keeps up (size, host)
     if (old.code && old.code != cur.code) frGameCard(old.code, false);       // and the one they left loses them
   }
@@ -337,7 +340,7 @@ function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'func
 Net.on.fr = m => {
   if (m.from != 'server') return;
   const op = m.op;
-  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.fr.forEach(frSeenIn); FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
+  if (op == 'list') { const prev = FR.fr; FR.fr = Array.isArray(m.fr) ? m.fr : []; frListed(prev); FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
   if (op == 'up' && m.f) { frUp(m.f); return }
   /* the player directory, profiles, privacy and blocks (95b-profiles) */
   if (op == 'dir') { dirGot(m); return }

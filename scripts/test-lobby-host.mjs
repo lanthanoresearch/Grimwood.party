@@ -105,7 +105,9 @@ try {
     await A.E(`$('bLeave').click()`); await A.until(`DLG.on`, 'Leave asks first');
     await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
     await A.until(`G.phase=='menu'&&!LB.code`, 'Ada is out');
+    await shot(A, '01a-the-one-line');
     await B.until(`LB.host&&LB.code=='${code}'`, 'Bram hosts now');
+    ok(await A.E(`$('toast').textContent`) == 'You left. Bram is hosting now.', 'one plain line: "You left. Bram is hosting now."');
     const S = await watchLeaver(A, t, 'leaving her lobby');
     await shot(A, '01-after-leaving-lobby');
     ok(!S.some(s => s.k == 'card' && /Join/.test(s.t)), 'no card invites Ada back into the game she left');
@@ -132,8 +134,11 @@ try {
     const hostNow = await A.E('LB.host') ? A : await C.E('LB.host') ? C : D;
     log('   hosting after Bram left:', hostNow.name);
     t = await now(hostNow);
+    const said = await hostNow.E(`leaveLine()`);
     await hostNow.E(`leaveGame()`);
     S = await watchLeaver(hostNow, t, 'leaving after a hand-over');
+    const next = [A, C, D].find(P => P != hostNow && said.includes(P.name));
+    ok(next && await next.E('LB.host'), 'the line names the one who really hosts next: ' + said);
     ok(!S.some(s => s.k == 'card' && /Join/.test(s.t)), 'after a hand-over: no card invites the leaver back');
     for (const P of [A, B, C, D]) await P.E(`if(G.phase!='menu'||LB.code)leaveGame()`);
   }

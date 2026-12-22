@@ -161,7 +161,7 @@ function openList(rooms) {
     const mine = !!r.back || justLeft(r.code) && !r.full, full = !!r.full && !r.back, m = el('div', 'ogm');
     m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join for the next night' : 'Join now') : 'Join'));
     b.append(a, m); b.classList.toggle('isfull', full); b.setAttribute('aria-disabled', full);
-    b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } joinCode(r.code) };
+    b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } LB.peek = {code: r.code, meta: r}; joinCode(r.code) };   // "Joining..." shows the game and its host
     L.append(b); if (fc == r.code) b.focus({preventScroll: true});
   }
 }

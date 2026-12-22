@@ -116,3 +116,20 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
 2. **Every game shows who hosts it.** In the Open games list, the join-with-code preview, friend cards and invites: the game's
    name, then "hosted by <host name>" (friend marked as friend), the mode, players and phase. Games with the same name are told
    apart by their host (and the code). After a host hand-over the shown host updates.
+
+### Status (stream/lobby-host)
+- Found: the confusing prompt was the friend cards. Each friend in a game made a card of its own ("Bram is playing ·
+  Join", "Bram is online", "Cleo is playing · Join", ...), and they fired whenever a friend's connection dropped and came
+  back (a phone waking, a page update, a server restart), also right after you left that game: four cards inviting you
+  back into the game you had just left, as if they had each made one. Pushes had the same shape (one per friend).
+- Now (`src/js/95d-hosts.js`, `server/social.js`): one card per game ("Bram and Cleo are in Kestrel · Hosted by Dov ·
+  Join"), updated in place as more friends go in; never for the game you are in or left in the last 15 minutes; a
+  friend back in the game they were just in, or back online after a moment away, is no news. Pushes: one notification
+  per game (tag `play<CODE>`, later friends replace it quietly), the same rules, and none in the first 3 minutes after
+  the server starts. Leaving says one line: "You left. Bram is hosting now." (host) or "You left Kestrel.".
+- Who hosts: the server's room meta names the host from the host's own row with its friend code (`hfc`), updated at
+  once by a hand-over; the Open games list, the code preview, "Joining...", friend cards, invites and the Friends panel
+  show the game's name, then "Hosted by <name>" with a Friend tag. The mode now reaches the list too (it never did).
+- Tests: `scripts/test-lobby-host.mjs` (four browsers and the server: leaving from the lobby, mid-night, after a
+  hand-over, while friends reconnect; one card per game; hosts in the list, preview, invite; screenshots),
+  `scripts/test-net-server.mjs` and `scripts/test-social.mjs` (server side).
