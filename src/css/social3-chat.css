@@ -1,0 +1,109 @@
+/* ===== Chat, voice and the age question (96a-96f) =====
+   Nothing boxed over the woods: the chat lines are bare text with a shadow at the lower left and fade away; the
+   names of who is talking sit at the left edge, faint. The panel slides in from the right (the whole screen on an
+   upright phone) and uses the same type, lines and ember accent as the Friends panel. Loaded after social.css. */
+/* the fading lines */
+#chF{position:fixed;left:calc(16px + var(--sl));bottom:calc(96px + var(--sb));width:min(440px,calc(100vw - 32px));z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:3px}
+#chF.menus{bottom:calc(76px + var(--sb))}
+.chl{margin:0;font:var(--fs-s)/1.35 var(--sans);color:var(--ink);text-shadow:0 1px 2px #000,0 0 12px rgba(0,0,0,.95),0 0 3px #000;animation:chIn .25s ease both;transition:opacity 1.6s ease;overflow-wrap:anywhere}
+.chl b{color:var(--em2);font-weight:600;margin-right:2px}.chl.me b{color:var(--dim)}.chl i{font-style:normal;font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:#8fa5b8;margin-right:4px}
+.chl.dead{color:#c8d3dc}.chl.dead b{color:#9fb6c9}
+.chl.old{opacity:0}
+@keyframes chIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
+/* the quick line (Enter during a night) */
+#chQ{position:fixed;left:calc(14px + var(--sl));bottom:calc(52px + var(--sb));width:min(520px,calc(100vw - 28px));z-index:6;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:8px;background:rgba(6,8,7,.72);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:chIn .15s ease both;flex-wrap:wrap}
+#chQ.dead{border-color:rgba(143,165,184,.5)}#chQ.bad{border-color:var(--em);animation:shake .3s}
+.chqk{font:600 var(--fs-xs)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
+#chQi{flex:1;min-width:160px;height:36px;border:0;background:none;outline:0;font:var(--fs-m) var(--sans);color:var(--ink)}
+.chqh{flex-basis:100%;font-size:var(--fs-xs);color:var(--dim);padding:0 0 2px}.chqh:empty{display:none}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* the chat button (lobby, results, pause) and the small one in a night on phones */
+#chB{position:fixed;left:calc(var(--pad) + var(--sl));bottom:calc(var(--pad) + var(--sb));z-index:7;background:rgba(7,9,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#chB .badge,#chT .badge{top:-7px;right:-7px}
+#chT{position:fixed;right:calc(14px + var(--sr) + 56px);top:calc(12px + var(--st));z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#chT svg,#chB svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* the mic: hold to talk (or tap to mute an open mic) */
+.vb{position:fixed;right:calc(18px + var(--sr));top:calc(30% + var(--st));z-index:3;display:grid;justify-items:center;gap:4px;width:64px;padding:10px 0 7px;border-radius:32px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}
+.vb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vb span{font:600 10px/1.1 var(--sans);letter-spacing:.04em;text-align:center;color:var(--dim);max-width:58px}
+.vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
+.vb.muted{color:var(--dim);border-style:dashed}
+.vb.inmenu{top:auto;right:auto;left:calc(var(--pad) + var(--sl) + 128px);bottom:calc(var(--pad) + var(--sb));grid-auto-flow:column;align-items:center;width:auto;height:var(--hit);padding:0 16px;border-radius:var(--r);background:rgba(7,9,8,.82);z-index:7}
+.vb.inmenu span{font:var(--fs-m)/1 var(--sans);letter-spacing:0;max-width:none;color:var(--ink)}
+/* who is talking */
+.vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
+.vt p{display:flex;align-items:center;gap:7px;margin:0;font:600 var(--fs-s)/1 var(--sans);color:var(--ink);text-shadow:0 1px 3px #000,0 0 10px #000;animation:chIn .15s ease both}
+.vt svg{width:15px;height:15px;fill:none;stroke:var(--em2);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(232,105,43,.8))}
+.vt p.me{color:var(--dim)}.vt p.dead svg{stroke:#9fb6c9;filter:none}
+/* the panel */
+.chp{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:12;display:grid;grid-template-rows:auto minmax(0,1fr);background:linear-gradient(180deg,rgba(14,15,12,.97),rgba(7,9,8,.98));border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) 16px;animation:chpIn .24s cubic-bezier(.2,.7,.2,1) both;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+@keyframes chpIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.chph{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.chpt{flex:1;display:flex;gap:2px}
+.chpt button{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:var(--hit);padding:0 12px;border-radius:var(--r);color:var(--dim);font:var(--fs-m)/1 var(--sans)}
+.chpt button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chpt button[aria-selected=true]{color:var(--ink);background:rgba(236,229,214,.08);box-shadow:inset 0 -2px 0 var(--em)}
+.chpt .badge{position:static;margin-left:2px;min-width:19px;height:19px;font-size:11px;line-height:19px;box-shadow:none}
+.chpx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.chpb{display:flex;flex-direction:column;min-height:0;gap:10px;padding-top:10px}
+.chpb[data-tab=voice]{overflow:auto}
+.chlog{flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px;overscroll-behavior:contain}
+.chempty{margin:auto 0;padding:24px 8px;text-align:center;color:var(--dim);font-size:var(--fs-s);line-height:1.5}
+.chm{padding:2px 0}.chm p{margin:0;line-height:1.4;overflow-wrap:anywhere}.chm+.chm:has(.chmh){margin-top:8px}
+.chmh{display:flex;align-items:baseline;gap:8px;margin-bottom:1px}.chmh b{color:var(--em2);font-weight:600}.chm.me .chmh b{color:var(--dim)}
+.chmh time{margin-left:auto;font-size:var(--fs-xs);color:var(--dim);opacity:.7}
+.chtag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb6c9}
+.chm.dead p{color:#c8d3dc}.chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
+.chcw{display:grid;gap:4px}
+.chcomp{display:flex;gap:8px}
+.chin{flex:1;height:var(--hit);padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.45);outline:0;font:var(--fs-m) var(--sans)}
+.chin:focus{border-color:var(--em)}
+.chsend{width:var(--hit);padding:0}.chsend svg{width:19px;height:19px}
+.cherr{font-size:var(--fs-s);color:var(--em2);line-height:1.35}.cherr:empty{display:none}
+.chnote{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r);border:1px dashed var(--line);font-size:var(--fs-s);color:var(--dim);line-height:1.4}.chnote p{flex:1}
+.chfine{font-size:var(--fs-xs);line-height:1.45;color:var(--dim);opacity:.85}
+.chfine.lk{display:flex;gap:8px;align-items:flex-start}.chfine svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--good,#8fc46a);stroke-width:1.8;margin-top:1px}
+/* friends and conversations */
+.chlist{flex:1;overflow:auto;display:grid;align-content:start;gap:2px}
+.chfr{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:6px 8px;border-radius:var(--r);text-align:left}
+.chfr:hover,.chfr:focus-visible{background:rgba(236,229,214,.06)}
+.chfr .av{position:relative;width:40px;height:40px}.chfr .av .dot{position:absolute;right:-1px;bottom:-1px;box-shadow:0 0 0 2px #0b0d0b}
+.chfrt{display:grid}.chfrt b{font-weight:600}.chfrt span{font-size:var(--fs-s);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chfr.unread .chfrt span{color:var(--ink)}.chfr .badge{position:static}.chfr time{font-size:var(--fs-xs);color:var(--dim)}
+.chth{display:flex;align-items:center;gap:8px;margin-top:-4px}.chtht{flex:1;display:grid}.chtht span{font-size:var(--fs-xs);color:var(--dim)}
+.chlock svg{width:18px;height:18px;fill:none;stroke:var(--good,#8fc46a);stroke-width:1.8}
+.chlog.dm{gap:6px}
+.chday{align-self:center;margin:8px 0 2px;font-size:var(--fs-xs);letter-spacing:.08em;color:var(--dim)}
+.chb{align-self:flex-start;max-width:82%;padding:8px 12px 6px;border-radius:14px 14px 14px 4px;background:rgba(236,229,214,.08);border:1px solid var(--line2)}
+.chb.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:rgba(232,105,43,.16);border-color:rgba(232,105,43,.32)}
+.chb p{margin:0;line-height:1.4;overflow-wrap:anywhere}.chb time{display:block;margin-top:2px;font-size:10.5px;color:var(--dim);text-align:right}
+.chb.wait{opacity:.6}.chb.badm p{font-style:italic;color:var(--dim)}.chb.bad{border-color:var(--em)}
+/* the voice tab */
+.chv{display:grid;gap:8px}
+.chvr{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}.chvr>span{font-size:var(--fs-s);color:var(--dim)}
+.chseg button{min-height:38px;font-size:var(--fs-s)}
+.chvst{font-size:var(--fs-s);color:var(--dim);line-height:1.4}
+.chpr{display:grid;grid-template-columns:minmax(0,1fr) 96px repeat(3,auto);align-items:center;gap:4px;min-height:52px;padding:4px 6px;border-radius:var(--r);border:1px solid transparent}
+.chpr.talk{border-color:rgba(232,105,43,.45);background:rgba(232,105,43,.07)}
+.chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}
+.chpr .ic1.on{color:var(--em2)}
+.chvol{width:100%;accent-color:var(--em)}
+.ic1.unread{position:relative;color:var(--em2)}.ic1 .badge{top:-6px;right:-6px;min-width:17px;height:17px;font-size:10px;line-height:17px;padding:0 4px}
+/* the age question and reports */
+.agedlg .agebox,.repbox{display:grid;gap:10px}
+.agep{line-height:1.45}.agemsg{color:var(--em2);font-size:var(--fs-s)}.agemsg:empty{display:none}
+.agerow{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:8px}
+.agerow select{height:var(--hit);padding:0 10px;border-radius:var(--r);border:1px solid var(--line);background:#0b0d0b;color:var(--ink)}
+.agerow select:focus{border-color:var(--em);outline:0}
+.agedlg #dlgR{flex-wrap:wrap}
+.replist{display:grid;gap:4px}
+.repr{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:var(--r);text-align:left;border:1px solid var(--line2)}
+.repr::before{content:'';flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line)}
+.repr[aria-checked=true]{border-color:var(--em);background:rgba(232,105,43,.1)}.repr[aria-checked=true]::before{box-shadow:inset 0 0 0 4px var(--em)}
+.repnote{height:var(--hit);padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4)}
+.chage{font-weight:600}
+/* phones */
+@media (max-width:600px){.chp{width:100vw;border-left:0}.chpt button span{display:none}.chpt button{padding:0 14px}.chpr{grid-template-columns:minmax(0,1fr) 70px repeat(3,auto)}}
+@media (max-height:500px){.chp{width:min(460px,62vw)}.chpt button{min-height:38px}.chfr{min-height:48px}.vb{top:calc(26% + var(--st));width:58px;padding:8px 0 6px}#chF{bottom:calc(70px + var(--sb))}.chl{font-size:13px}}
+html.calm .chl,html.calm .chp,html.calm #chQ{animation:none;transition:none}
