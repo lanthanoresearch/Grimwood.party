@@ -74,3 +74,19 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - Tests: scripts/shots-dark.mjs (places x clear / cloud edge / overcast, sky, a cloud crossing time-lapse, the opening,
   dawn; prints luminance), scripts/shots-monster-sight.mjs (the creature's sight near/far/forest/goggles/glare, its
   eyes at 2-60 m, a person's goggles view).
+
+## Measured (scripts/shots-dark.mjs, medium quality, 960x540; sRGB luma 0-255: frame mean / 10th / 50th / 90th percentile)
+| View (eye height, no light of your own) | clear moon | cloud edge | overcast (the default) |
+|---|---|---|---|
+| meadow, looking across | 15.0 / 7.7 / 13.9 / 23.9 | 7.9 / 1.7 / 6.7 / 14.9 | 6.9 / 0.8 / 5.8 / 14.9 |
+| dense forest | 9.6 / 2.9 / 8.6 / 15.9 | 7.5 / 1.7 / 6.7 / 12.8 | 4.7 / 0 / 4.1 / 8.9 |
+| ridge overlook | 12.4 / 5.5 / 11.5 / 19.4 | 10.6 / 3.9 / 9.9 / 17.2 | 5.0 / 0 / 4.8 / 9.9 |
+| far across the map | 12.2 / 2.8 / 9.9 / 25.2 | | 4.4 / 0 / 4.0 / 9.0 |
+| by a campfire | 19.0 / 5.1 / 14.2 / 34.7 (99th 107) | | 14.1 / 3.6 / 9.7 / 24.5 (99th 106) |
+| forest, first person, own torch | 28.7 / 18.1 / 26.9 / 39.7 | | 35.5 / 22.5 / 34.7 / 47.7 |
+| the creature's red sight (mean): meadow / forest | 26.3 / 18.7 | | 17.6 / 12.9 |
+A cloud crossing the moon (time-lapse, meadow): mean 6.9 -> 13.6 over about 8 s, then holds. Without a light the far forest
+is black and the sky stays a little brighter than the ground, so ridgelines and treetops read as silhouettes; with a torch
+the ground and trunks round you are clear for a few metres. Person-recognition distances (scripts/measure-dark.mjs) from a
+run during development: overcast, no light: not made out even at 3 m; half cloud, no light: about 8 m; overcast, holding
+a torch: about 5-8 m; clear moon: about 8 m. (A full run of measure-dark takes over an hour on the shared test machine.)

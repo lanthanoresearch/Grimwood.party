@@ -34,19 +34,19 @@ if (only.includes('pale')) {
   const g = await boot({out, role: 'h', w: 640, h: 360, day: false, quality: q, pre: "SET.max=3;SET.mon=1;SET.mk=['p','b'];SET.who='ai'"});
   /* watch it from a hunter's eyes, lit by a torch close by */
   await g.E(`(()=>{const m=monsters()[0],h=G.me;m.ai=null;for(const o of hunters())o.ai=null;m.pos=madd(h.pos,[0,0,1],7);m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.vel=[0,0,0];m.yaw=m.look=PI;return 0})()`);
+  await g.E(`AU.ctx&&AU.ctx.suspend();0`);
   for (let f = 0; f < 4; f++) {
-    await g.tick(12, 1 / 30);
+    await g.logic(12, 1 / 30);
     await g.E(`(()=>{const m=monsters()[0];CAMV.force=[madd(add(m.pos,[0,1.7,0]),[Math.sin(.5),-.05,Math.cos(.5)],4.2),norm([-Math.sin(.5),-.12,-Math.cos(.5)]),.42];return 0})()`);
-    await g.tick(1, 1 / 30);
-    await g.shot('pale-listen-' + f);
+    await glShot(g, 'pale-listen-' + f);
   }
   /* a shot behind it: the head snaps to the sound */
   const y0 = await g.E(`monsters()[0].rig.pty||0`);
   await g.E(`(()=>{const m=monsters()[0];emit('shot',{p:add(m.pos,[6,1.4,-1]),d:[0,0,1],sg:0,id:G.me.id});return 0})()`);
-  await g.tick(6, 1 / 30);
+  await g.logic(6, 1 / 30);
   const y1 = await g.E(`monsters()[0].rig.pty||0`);
   ok(abs(y1) > .4 || abs(y1 - y0) > .3, `its head turns to a sound (yaw ${y0.toFixed(2)} -> ${y1.toFixed(2)})`);
-  await g.shot('pale-snap');
+  await glShot(g, 'pale-snap');
   await g.close();
 }
 
@@ -98,6 +98,13 @@ async function bootMenu(out, w, h) {
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   return {p, E, out, shot: async n => { await p.screenshot({path: `${out}/${n}.png`, timeout: 400000}); console.log('shot', n) },
     close: async () => { await b.close(); if (errs.length) { console.log('page errors:', errs.slice(0, 5)); bad++ } }};
+}
+/* one frame drawn and read straight from the WebGL canvas (no page screenshot: on a loaded machine the compositor
+   path stalls); the HUD is not in it */
+async function glShot(g, name) {
+  const {writeFileSync} = await import('node:fs');
+  const d = await g.E(`(()=>{tick(1/30);return canvas.toDataURL('image/png')})()`);
+  writeFileSync(`${g.out}/${name}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('shot', name);
 }
 /* a 2D canvas of the page as a PNG, without a screenshot */
 async function canvasPng(g, id, name) {
