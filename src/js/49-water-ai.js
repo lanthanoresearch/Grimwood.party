@@ -110,6 +110,11 @@ function wNarrow(e, A, X, T) {
     if (X.off > 2) { wGiveUp(A, X); return T }
     return X.a;
   }
+  /* (a log takes one at a time each way: whoever is coming over it the other way first, for as long as that may take) */
+  if (!on && al < NAR_E + .3 && X.nar < .6 && (X.w0 == null || G.t - X.w0 < 14) && G.ents.some(o => o !== e && !o.mon && alive(o) &&
+    wUpOn(o, X) && (o.ai && o.ai.wx && o.ai.wx.in ? dist2(o.ai.wx.b, X.a) < 2 : o.vel[0] * (X.b[0] - X.a[0]) + o.vel[2] * (X.b[2] - X.a[2]) < -1))) {
+    X.w0 ??= G.t; X.t = max(X.t, G.t + 30); return e.pos;
+  }
   A.wok = G.t + .6;
   if (on) A.wst = G.t;
   /* (before the end: onto the line first, so that it is the end that is met and not the side) */
