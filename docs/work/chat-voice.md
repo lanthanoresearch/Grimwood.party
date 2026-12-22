@@ -121,3 +121,56 @@ large jitter buffer: set playoutDelayHint/jitterBufferTarget low where supported
 no smoothing that fades in late), the proximity gain (fades fast enough that a first word is not lost), the peer connection being
 (re)made or renegotiated on each push to talk (keep it open and just gate the audio), and relay routing. Report the measured
 numbers before and after.
+
+### Status (stream/voice-latency)
+What made it feel recorded-then-sent, found by measuring (`scripts/test-voice-latency.mjs`):
+- **The first push to talk of a game swelled the listener's jitter buffer to 1.5 s for about a minute.** The microphone
+  only opened on the first press, and the new track it made, put on every connection mid-call, made the browser's
+  jitter buffer at the other end jump (target 1500 ms); for the next minute everything you said reached them 0.7 to
+  1.8 s late, the length of a whole sentence. Now each connection carries one track for its whole life (a gain per
+  connection decides whether your voice goes into it; silence otherwise, so who hears whom is unchanged), a silent
+  source keeps its packets coming while no microphone is open, the microphone stays open once the site may use it
+  (push to talk sends nothing until pressed), and a listener whose jitter buffer is still swollen after a pause in
+  someone's packets (their page hidden, a phone too busy) makes that connection again (`vJb`, at most once a minute).
+- **The open-mic gate was a check every 50 ms on the main thread**: a word started up to 50 ms (and on a busy phone
+  much more) before the gate opened, and its first sound was cut. It is now an AudioWorklet (`voiceGateWorklet` in
+  96d) deciding sample by sample on the raw microphone, ahead of the mask: open within 2 ms of the first sound, 450 ms
+  hold after speech, 80 ms after a click; push to talk acts at the next 128 samples.
+- **The mask held the voice 38-40 ms** (a 2048-sample window). "Default male" now analyses 1024 samples (19 ms, as
+  clean as before when moving a voice down); "Default female" keeps the 2048-sample detail a low voice needs in a
+  low-delay shape (long rise over the past, short fall, a short synthesis window): 25-29 ms. Pitch is still followed
+  over 2048 samples. `scripts/test-voice-mask.mjs` checks the delay and that the result stays as periodic as the input.
+- **Opus**: 10 ms packets (was 20), no DTX, mono 32 kb/s, in-band FEC; the listener asks for the smallest jitter
+  buffer (`jitterBufferTarget` 0). The connection is never remade or renegotiated to talk (the test counts it: 0).
+- **The echo-cancel loop** (voices sent through a local WebRTC loop so the browser's echo cancelling hears them) costs
+  65-85 ms of its own. It is now left out with headphones or a headset (told by the device names) and when the browser
+  cancels echo from all sound (`echoCancellation: 'all'`); with speakers it stays (else the others hear themselves).
+  It too uses 10 ms packets and the smallest jitter buffer.
+- Not delays: the proximity gain follows distance, not speech, so a first word is never faded in; nothing is played
+  through a media element's buffer (the muted element only lets Chrome hand the stream to Web Audio); relay (TURN) is
+  used only when a direct path fails.
+
+Measured on this machine (two pages through the real server, a sharp tone burst into the microphone chain, probes
+in the listener's graph; ms, median of 4-12; the machine was very busy (load ~60 on 4 cores), so the test runs the
+browser at real-time priority; "ear" is what goes to the speakers with headphones, "+loop" with speakers):
+
+| case | before: ear | before: +loop | after: ear | after: +loop |
+|---|---|---|---|---|
+| open mic, first word after silence (no change) | 160 (gate 34) | 272 | 86 (gate 1) | 171 |
+| open mic, running speech | 124 | 222 | 84 | 169 |
+| push to talk, from the press | 125 | 223 | 85 | 170 |
+| push to talk, first press of a game | 1015, then 754 for the next minute | 1113 | 95 (128 if the site must ask first) | 187 |
+| after a pause in the speaker's sound | (swelled as above) | | 109 | 200 |
+| Default male, first word / running | 258 / 140 | 354 / 236 | 121 / 110 | 227 / 206 |
+| Default male, push to talk | 118-140 | 213-235 | 100-108 | 194-202 |
+| Default female, first word / running | 187 / 141 | 282 / 236 | 134 / 100 | 234 / 183 |
+| Default female, push to talk | 118-140 | 213-240 | 113 | 203-204 |
+
+In-graph delays (do not depend on load): gate 0-50 ms -> under 2 ms; push to talk -> under 3 ms; mask 40 / 38 ms ->
+19 / 25-29 ms; Opus packet 20 -> 10 ms (and a shorter encoder look-ahead). The rest of the ~85 ms here is the
+jitter buffer (30-60 ms on this starved machine; less on a quiet one), Chrome's hand-over of a remote stream to Web
+Audio (~20 ms) and its capture buffering. Targets met: under 150 ms with no change and under 200 ms masked, with
+headphones; with speakers the echo-cancel loop adds ~85 ms on top (still under 200 ms with no change).
+Run: `node scripts/build.mjs && RT=1 node scripts/test-voice-latency.mjs` (as root for `RT`; `MASKS=off,m,f REPS=6`).
+Not verifiable here: real phones and real networks (the jitter buffer adapts to the real line; the loop's cost on a
+phone), and whether a given Android phone's own echo cancelling makes the loop unnecessary there.

@@ -14,6 +14,8 @@
 //   open-first   open mic, a first word after 1.2 s of silence (the gate has to open)
 //   open-cont    open mic, syllables in running speech (the gate stays open)
 //   ptt-press    push to talk pressed while already speaking (press -> heard)
+//   ptt-cold     the first press after the microphone was closed (a new game), the site allowed to use it
+//   ptt-first    the same before the site may use the microphone (it opens on the press)
 //   ptt-speak    push to talk held, then a word starts
 // Prints milliseconds (median, min-max) per stage, and the receive side's jitter buffer from getStats.
 // The machine running this is often very busy: compare runs made on the same machine; the in-graph numbers (in ->
@@ -122,7 +124,7 @@ await B.until(`!$('lobby').hidden&&LB.in`, 'in the lobby');
 await A.until(`LB.players.length>=2`, 'both in the lobby');
 const idA = await A.E('Net.id');
 /* headphones are told from loudspeakers by name (no echo-cancel loop needed with them) */
-{
+if (await A.E(`typeof vIsHp=='function'`)) {
   const hp = ['Default - Headphones (Realtek(R) Audio)', 'Headset Microphone (HyperX Cloud II)', 'AirPods Pro', 'Galaxy Buds2', 'SteelSeries Arctis 7 Game', 'Default - Headset Earphone (Logitech G Pro X)'];
   const sp = ['Default - Speakers (Realtek(R) Audio)', 'Speakerphone', 'Headset earpiece', 'MacBook Pro Speakers', 'Microphone Array (Intel Smart Sound)', 'Fake Default Audio Input', 'JBL Flip 5', ''];
   const r = await A.E(`[${JSON.stringify(hp)}.map(vIsHp),${JSON.stringify(sp)}.map(vIsHp)]`);
@@ -141,19 +143,6 @@ const PROBES_B = `(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});await 
   if(!P.tapD){P.tapD=AU.ctx.createMediaStreamDestination();P.vol.connect(P.tapD);P.tapS=AU.ctx.createMediaStreamSource(P.tapD.stream)}await __probe('tap',P.tapS);
   if(VC.loop){if(!VC.loop.tap){const r=VC.loop.b.getReceivers()[0];if(r&&r.track){VC.loop.tap=AU.ctx.createMediaStreamSource(new MediaStream([r.track]))}}if(VC.loop.tap)await __probe('loop',VC.loop.tap)}return 1})()`;
 await A.E(PROBES_A); await B.E(PROBES_B);
-/* REPL=dir: keep the pages and run dir/cmd.mjs bodies as they appear (for looking into a problem without reloading) */
-if (process.env.REPL) {
-  const {existsSync, readFileSync, unlinkSync} = await import('node:fs');
-  const dir = process.env.REPL; log('repl ready');
-  for (;;) {
-    await sleep(300);
-    const f = join(dir, 'cmd.mjs'); if (!existsSync(f)) continue;
-    const src = readFileSync(f, 'utf8'); unlinkSync(f);
-    if (/^\s*exit/.test(src)) break;
-    let res; try { res = await (new Function('A', 'B', 'sleep', 'log', 'idA', 'return (async()=>{' + src + '})()'))(A, B, sleep, log, idA) } catch (e) { res = 'ERR ' + e.message }
-    writeFileSync(join(dir, 'out.txt'), typeof res == 'string' ? res : JSON.stringify(res, null, 1));
-  }
-}
 log('setup', JSON.stringify(await B.E(`({sr:AU.ctx.sampleRate,base:AU.ctx.baseLatency,out:AU.ctx.outputLatency,loop:!!VC.loop})`)));
 
 /* RT=1 (root only): run the browser and the server at a real-time priority while measuring, so a machine busy with
@@ -168,16 +157,30 @@ const rtTids = () => {
   const t = []; for (const p of mine) try { for (const x of readdirSync(`/proc/${p}/task`)) t.push(x) } catch (e) {}
   return t;
 };
-const setRT = on => { if (!process.env.RT) return; const {spawnSync} = require('node:child_process'); let n = 0; for (const t of rtTids()) if (!spawnSync('chrt', on ? ['-r', '-p', '1', t] : ['-o', '-p', '0', t]).status) n++; log(on ? 'real-time priority for' : 'normal priority again for', n, 'threads') };
+const setRT = (on, quiet) => { if (!process.env.RT) return; const {spawnSync} = require('node:child_process'); let n = 0; for (const t of rtTids()) if (!spawnSync('chrt', on ? ['-r', '-p', '1', t] : ['-o', '-p', '0', t]).status) n++; if (!quiet) log(on ? 'real-time priority for' : 'normal priority again for', n, 'threads') };
 setRT(true);
 /* after a change of priority the jitter buffers take a while to come down: talk for a while first */
 await A.E(`__burst(250,120,30)`); await sleep(12000);
+/* REPL=dir: keep the pages and run dir/cmd.mjs bodies as they appear (for looking into a problem without reloading) */
+if (process.env.REPL) {
+  const {existsSync, readFileSync, unlinkSync} = await import('node:fs');
+  const dir = process.env.REPL; log('repl ready');
+  for (;;) {
+    await sleep(300);
+    const f = join(dir, 'cmd.mjs'); if (!existsSync(f)) continue;
+    const src = readFileSync(f, 'utf8'); unlinkSync(f);
+    if (/^\s*exit/.test(src)) break;
+    let res; try { res = await (new Function('A', 'B', 'sleep', 'log', 'idA', 'return (async()=>{' + src + '})()'))(A, B, sleep, log, idA) } catch (e) { res = 'ERR ' + e.message }
+    writeFileSync(join(dir, 'out.txt'), typeof res == 'string' ? res : JSON.stringify(res, null, 1));
+  }
+}
 
 /* one case: run the speech on Wren, collect onsets on both pages, pair each "in" with the first onset after it */
 const STAGES = ['sent', 'recv', 'ear', 'loop', 'tap'];
 /* a key press, timed on the audio clock like the probes (the gate acts from the next block the audio thread renders) */
 const PRESS = `(()=>{const t=__wall(AU.ctx.currentTime);dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));return t})()`;
 async function measure(kind, run) {
+  setRT(true, true);                       // threads started since (a new microphone, a new connection) too
   await A.E(`window.__on={};0`); await B.E(`window.__on={};0`);
   const s0 = await stats(), t0 = Date.now(), n0 = {a: await A.E('VC.negs||0'), b: await B.E('VC.negs||0')};
   const marks = await run();               // wall times the delays are counted from (the "in" onsets if not given)
@@ -237,7 +240,19 @@ for (const mask of MASKS) {
     await A.until(`!!VC.mic`, 'the microphone open again'); await A.E(PROBES_A);
     return presses;
   }))});
-  /* push to talk held, then a word */
+  /* push to talk, the first press ever (the site may not use the microphone yet: it opens on the press) */
+  if (mask == MASKS[0]) rows.push({mask, ...(await measure('ptt-first', async () => {
+    const presses = [];
+    for (let k = 0; k < Math.min(REPS, 4); k++) {
+      await A.E(`VC.perm='prompt';vMicStop();VC.ptt=false;0`); await sleep(1500);
+      await A.E(`__burst(1500,0,1)`); await sleep(300);
+      presses.push(await A.E(PRESS));
+      await sleep(700); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
+    }
+    await A.E(`VC.perm='granted';0`); await A.until(`!!VC.mic`, 'the microphone open again'); await A.E(PROBES_A);
+    return presses;
+  }))});
+  /* push to talk held, then a word (also shows whether the jitter buffer is still swollen from the cases above) */
   rows.push({mask, ...(await measure('ptt-speak', async () => {
     await A.E(`dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));0`); await sleep(300);
     for (let k = 0; k < REPS; k++) { await A.E(`__burst(250,0,1)`); await sleep(900) }
@@ -246,6 +261,21 @@ for (const mask of MASKS) {
   }))});
   const st = await stats();
   log(`mask ${mask}: receive jitter buffer ${st.r.jb?.toFixed(1)} ms (target ${st.r.jbt?.toFixed(1)}, min ${st.r.jbm?.toFixed(1)}), decode+processing ${st.r.proc?.toFixed(1)} ms, concealed ${st.r.conc}, ${((st.r.pk - pk0) / 1)} packets; loop jitter buffer ${st.lp.jb?.toFixed(1) ?? '-'} ms`);
+}
+
+/* a pause in Wren's sound (her audio stopped for a moment, as when her page is hidden), then she talks again: the
+   listener must not be left with a swollen jitter buffer (it went to 1.5 s for a minute; now the connection is made
+   again within seconds) */
+if (!process.env.NOPAUSE) {
+  await A.E(`vcSet('mode','open');vMaskSet('off');0`);
+  const drops0 = await B.E(`(VC.drops||[]).filter(d=>d[1]=='resync').length`);
+  await A.E(`AU.ctx.suspend();0`); await sleep(1500); await A.E(`AU.ctx.resume();0`);
+  await A.E(`__burst(250,120,60)`); await sleep(15000);
+  await B.until(`(VC.peers.get(${JSON.stringify(idA)})||{pc:{}}).pc.connectionState=='connected'&&!!VC.peers.get(${JSON.stringify(idA)}).src`, 'Hollis connected to Wren after the pause', 60000);
+  await sleep(3000);
+  await A.E(PROBES_A); await B.E(PROBES_B);
+  rows.push({mask: 'off', ...(await measure('after-pause', async () => { for (let k = 0; k < REPS; k++) { await A.E(`__burst(300,0,1)`); await sleep(1700) } return null }))});
+  log('after the pause: resyncs', (await B.E(`(VC.drops||[]).filter(d=>d[1]=='resync').length`)) - drops0, 'drops', JSON.stringify(await B.E(`VC.drops||[]`)));
 }
 
 setRT(false);
@@ -257,7 +287,10 @@ console.log(out.join('\n'));
 mkdirSync(join(root, '.shots-voice'), {recursive: true});
 writeFileSync(join(root, '.shots-voice', `latency-${label}.txt`), out.join('\n') + '\n');
 for (const r of rows) ok(r.d.ear.length >= Math.max(1, r.n - 1), `${r.mask} ${r.kind}: heard ${r.d.ear.length}/${r.n}`);
-ok(rows.every(r => !/ptt/.test(r.kind) || r.kind == 'ptt-cold' || !r.net.negs), 'talking never remakes or renegotiates the connection');
+ok(rows.every(r => !/ptt-(press|speak)/.test(r.kind) || !r.net.negs), 'talking never remakes or renegotiates the connection');
+/* a microphone opening must not leave the listener's jitter buffer swollen (it once went to 1.5 s for minutes) */
+{ const i = rows.findIndex(r => r.kind == 'ptt-first'), nx = rows[i + 1]; if (i >= 0 && nx) ok(nx.net.jb < 300, `after a first press the listener's jitter buffer stays small (${nx.net.jb.toFixed(0)} ms in the next case)`) }
+{ const r = rows.find(r => r.kind == 'after-pause'); if (r) ok(r.net.jb < 300 && med(r.d.ear) < 400, `after a pause in the speaker's sound the voice is live again (${med(r.d.ear).toFixed(0)} ms, jitter buffer ${r.net.jb.toFixed(0)} ms)`) }
 if (errs.length) { console.log(errs.slice(0, 10).join('\n')); ok(false, 'no page errors') }
 console.log(fails ? fails + ' FAILED' : 'voice latency measured');
 await stop(fails ? 1 : 0);

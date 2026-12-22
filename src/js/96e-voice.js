@@ -11,9 +11,14 @@
      dead and still hear the living from where they watch.
    - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
-   - What you would not be heard by is not even sent (the track is taken off that connection).
+   - What you would not be heard by is not even sent (that connection carries silence).
    - Live, not recorded then sent (owner msg 100): the connection and the track stay up the whole game and only the
-     gate (an AudioWorklet, 96d) turns your voice up and down, sample by sample; Opus goes out in 10 ms packets with
+     gate (an AudioWorklet, 96d) turns your voice up and down, sample by sample. Each connection carries one track
+     for its whole life (its own gain decides whether your voice goes into it): a track that appeared or changed
+     mid-call (the old way, on the first press of push to talk) made the listener's jitter buffer jump to 1.5 s and
+     hold the voice back a second or more for a long time after (and so did any pause in the packets: a silent
+     source keeps them coming; a listener that still sees its jitter buffer swollen after a pause from the other side,
+     a hidden page say, makes the connection again, vJb). Opus goes out in 10 ms packets with
      no silence skipping; the listener asks for the smallest jitter buffer; push to talk acts within 3 ms; the
      microphone is kept open once allowed, so even the first press of a night is heard at once.
      scripts/test-voice-latency.mjs measures it end to end. */
@@ -78,6 +83,11 @@ function vBus() {
   if (VC.bus || !AU.ctx) return VC.bus;
   const c = VC.ctx = AU.ctx;
   VC.bus = c.createGain(); VC.bus.gain.value = vcs('vol');
+  /* your voice on its way out (the gate feeds it; every connection takes it through its own gain, vSendOne) */
+  VC.sendBus = c.createGain();
+  /* a source that never stops, so the connections keep sending (silent) packets while no microphone is open: a pause
+     in the packets makes the listener's jitter buffer jump to 1.5 s when they start again */
+  try { VC.keep = c.createConstantSource(); VC.keep.offset.value = 0; VC.keep.connect(VC.sendBus); VC.keep.start() } catch (e) {}
   VC.wetIn = c.createGain();
   /* forest: trunks scattered around (sparse echoes), a long soft tail; a cabin or barn: close walls, short and bright; a cave: stone, long and dense */
   const R = (n, a, b, g) => Array.from({length: n}, () => [a + Math.random() * (b - a), g * (.4 + Math.random() * .6)]);
@@ -152,8 +162,8 @@ async function vMic() {
     const hpD = c.createBiquadFilter(); hpD.type = 'highpass'; hpD.frequency.value = 85; src.connect(hpD);
     try { await VC.worklet; gate = new AudioWorkletNode(c, 'gw-gate', {numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: vGateSet()}); hp.connect(gate, 0, 0); hpD.connect(gate, 0, 1); gw = true; gate.port.onmessage = e => vGateMsg(e.data) }
     catch (e) { gate = c.createGain(); gate.gain.value = 0; hp.connect(gate); an = c.createAnalyser(); an.fftSize = 1024; hp.connect(an) }   // no AudioWorklet: the old way (a check every 50 ms)
-    const dst = c.createMediaStreamDestination(); gate.connect(dst);
-    VC.mic = {st, src, an, gate, gw, hpD, dst, buf: new Float32Array(1024), sent: ''}; VC.track = dst.stream.getAudioTracks()[0]; VC.err = '';
+    vBus(); gate.connect(VC.sendBus);
+    VC.mic = {st, src, an, gate, gw, hpD, buf: new Float32Array(1024), sent: ''}; VC.err = '';
     vTalkTick(); vOut(); vSendAll(); vPhones();
     return true;
   })();
@@ -161,7 +171,7 @@ async function vMic() {
 }
 function vMicStop() {
   const m = VC.mic; if (!m) return;
-  VC.mic = null; VC.track = null; VC.talk = false;
+  VC.mic = null; VC.talk = false;
   for (const t of m.st.getTracks()) t.stop();
   try { m.src.disconnect(); m.hpD.disconnect(); m.gate.disconnect(); if (m.gw) m.gate.port.onmessage = null } catch (e) {} if (VC.maskNode) { try { VC.maskNode.disconnect() } catch (e) {} VC.maskNode = null }
   vOut(); vSendAll();
@@ -216,6 +226,9 @@ function vPeer(id, asked) {
   P.spat = c.createGain(); P.spat.gain.value = 0; P.flat = c.createGain(); P.flat.gain.value = 0; P.wet = c.createGain(); P.wet.gain.value = 0;
   P.lp.connect(P.vol); P.vol.connect(P.pan); P.pan.connect(P.spat); P.spat.connect(VC.bus); P.vol.connect(P.flat); P.flat.connect(VC.bus); P.vol.connect(P.wet); P.wet.connect(VC.wetIn);
   P.an = c.createAnalyser(); P.an.fftSize = 512; P.vol.connect(P.an); P.buf = new Float32Array(512);
+  /* sound out: this connection's own track for its whole life, your voice through its gain (0: they get silence) */
+  P.sg = c.createGain(); P.sg.gain.value = 0; P.sd = c.createMediaStreamDestination(); VC.sendBus.connect(P.sg); P.sg.connect(P.sd);
+  P.trk = P.sd.stream.getAudioTracks()[0];
   pc.ontrack = e => {
     vFast(e.receiver);
     const st = e.streams[0] || new MediaStream([e.track]);
@@ -232,7 +245,7 @@ function vPeer(id, asked) {
     if (s == 'failed') { try { pc.restartIce() } catch (e) { vDrop(id, 'failed') } }
   };
   /* the impolite side starts: one two-way audio line */
-  if (!P.polite) { P.tr = pc.addTransceiver('audio', {direction: 'sendrecv'}); P.send = P.tr.sender }
+  if (!P.polite) { P.tr = pc.addTransceiver(P.trk, {direction: 'sendrecv', streams: [P.sd.stream]}); P.send = P.tr.sender }
   else if (!asked) vSig(P, {hi: 1});     // the polite side asks for an offer (and replaces a stale connection over there)
   vSendOne(P);
   return P;
@@ -270,9 +283,38 @@ function vDrop(id, why) {
   /* the last few hang-ups and why, for looking into a voice that would not stay up */
   (VC.drops = VC.drops || []).push([id, why || '', Math.round((Date.now() - P.at) / 1e3)]); if (VC.drops.length > 12) VC.drops.shift();
   try { P.pc.close() } catch (e) {}
-  for (const n of [P.src, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an]) if (n) try { n.disconnect() } catch (e) {}
+  for (const n of [P.src, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an, P.sg]) if (n) try { n.disconnect() } catch (e) {}
+  try { VC.sendBus.disconnect(P.sg); P.trk.stop() } catch (e) {}
   if (P.el) { P.el.srcObject = null; P.el = null }
   vListUI();
+}
+/* a swollen jitter buffer. After a pause in someone's packets (their page was hidden, a phone too busy to send, the
+   network dropped out for a moment) the browser's jitter buffer can jump to about 1.5 s and take a minute to come
+   down, holding their voice back all that time. Once a second (vTick) each connection is looked at: after such a
+   pause, a buffer over 300 ms twice in a row makes the connection again (a second or two of silence, then live).
+   Not more than once a minute per person, so a really bad line is not hung up on again and again. */
+async function vJb(P) {
+  if (P.jbBusy || P.pc.connectionState != 'connected') return;
+  P.jbBusy = 1;
+  try {
+    const st = await P.pc.getStats(); let x = null;
+    st.forEach(r => { if (r.type == 'inbound-rtp' && r.kind == 'audio') x = r });
+    if (!x || VC.peers.get(P.id) !== P) return;
+    const now = Date.now(), L = P.jb;
+    P.jb = {pk: x.packetsReceived, em: x.jitterBufferEmittedCount || 0, d: x.jitterBufferDelay || 0, cs: x.concealedSamples || 0, ts: x.totalSamplesReceived || 0, at: now, still: L ? L.still : 0};
+    if (!L) return;
+    /* a pause: no packet for a while, or more than 150 ms of this second made up by the decoder (a stall) */
+    if (x.packetsReceived == L.pk) { if (!P.jb.still) P.jb.still = L.at } else { if (P.jb.still && now - P.jb.still > 500) P.gapAt = now; P.jb.still = 0 }
+    const dts = P.jb.ts - L.ts; if (dts > 0 && P.jb.cs - L.cs > .15 * dts * 1000 / Math.max(1, now - L.at)) P.gapAt = now;
+    const de = P.jb.em - L.em, ms = de > 0 ? 1000 * (P.jb.d - L.d) / de : 0;
+    P.jbMs = ms;
+    P.jbHigh = ms > 300 && P.gapAt && now - P.gapAt < 20e3 ? (P.jbHigh || 0) + 1 : 0;
+    VC.resyncAt = VC.resyncAt || {};
+    if (P.jbHigh >= 2 && now - (VC.resyncAt[P.id] || 0) > 60e3) {
+      VC.resyncAt[P.id] = now; vDrop(P.id, 'resync');
+      const N = vPeer(P.id); if (N && !N.polite) vSay(true);
+    }
+  } catch (e) {} finally { P.jbBusy = 0 }
 }
 /* a connection that would not come up: say why, once per person (the Voice tab keeps saying it while it lasts) */
 const vRelay = () => !!(VC.ice && VC.ice.some(s => s.username));
@@ -287,14 +329,15 @@ function vFail(P) {
   VC.fail[P.id] = {n: (was ? was.n : 0) + 1, at: Date.now(), lost: !!P.up};
   if (!was && chatGame()) toast(vFailWhy(P.id), 6);
 }
-/* send my voice on a connection only if that person may hear me now (and is not too far to) */
+/* send my voice on a connection only if that person may hear me now (and is not too far to); otherwise silence on
+   the same track (never a change of track: see the top) */
 function vSendOne(P) {
-  if (!P.send) return;
+  if (!P.send || !P.trk) return;
+  if (P.send.track !== P.trk) P.send.replaceTrack(P.trk).catch(() => {});
   const r = vRule(Net.id, P.id);
-  let ok = !!(VC.track && r && !pplGet(P.id, 'mv'));
+  let ok = !!(r && !pplGet(P.id, 'mv'));
   if (ok && r == 'near') { const a = vEnt(Net.id), b = vEnt(P.id); if (a && b && dist(a.pos, b.pos) > VOICE_R + 15) ok = false }
-  const want = ok ? VC.track : null;
-  if (P.send.track !== want) P.send.replaceTrack(want).catch(() => {});
+  if (ok != !!P.sending) { P.sending = ok; P.sg.gain.setTargetAtTime(ok ? 1 : 0, P.sg.context.currentTime, .01) }
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 Net.on.rtc = m => {
@@ -451,6 +494,7 @@ function vTick() {
     P.spat.gain.setTargetAtTime(sp, now, .05); P.flat.gain.setTargetAtTime(sp ? 0 : 1, now, .05);
     P.wet.gain.setTargetAtTime(sp ? wet : 0, now, .1);
     vSendOne(P);
+    if (VC.ticks % 20 == 0) vJb(P);
     /* talking light: what actually comes through */
     P.an.getFloatTimeDomainData(P.buf); let s = 0; for (let i = 0; i < P.buf.length; i += 4) s += P.buf[i] * P.buf[i];
     const lv = Math.sqrt(s / (P.buf.length / 4)), talk = lv > .006 && P.g > .03;
