@@ -46,6 +46,11 @@ const kit = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:5});giveStartKit
 check(kit[0] == 'revolver' && kit[1] === 0, 'a starting revolver is empty');
 check(kit[2] == null && kit[3] == 'torch', '"No guns" gives a torch instead');
 check(kit[4] == 'shotgun' && kit[5] === 0, 'a starting shotgun is empty');
+/* the other things you can start with: a heat decoy in hand, a tourniquet on the belt or a first-aid kit in a pouch */
+const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:7,so:1});giveStartKit(h,{});o.push(h.tool&&h.tool.k,h.pk.tq,h.pk.med);h.ap.so=2;giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:2});o.push(h.tool?h.tool.k:null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0});giveStartKit(h,{});return o})()`);
+check(kit2[0] == 'decoy' && kit2[1] == 1 && kit2[2] == 0, 'you can start with a heat decoy in hand and a tourniquet on the belt');
+check(kit2[3] == 0 && kit2[4] == 1, '... or a first-aid kit in a pouch');
+check(kit2[5] == null && kit2[6] == 0 && kit2[7] == 'torch', '"Basics only" takes the decoy and the first-aid kit away');
 
 /* --- 5. ammunition: into the pouch, loads itself, the revolver holds 6 --- */
 E(`(()=>{const h=G.me;h.ap=cleanAp({...h.ap,st:5});giveStartKit(h,{});const it={id:9e5,k:'rounds',n:12,p:[...h.pos]};G.items.push(it);takeItem(h,it);return 0})()`);

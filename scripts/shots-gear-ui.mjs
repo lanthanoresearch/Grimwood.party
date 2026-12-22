@@ -24,9 +24,14 @@ const shot = async n => { await p.waitForTimeout(300); await p.screenshot({path:
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* the clothing tab, with a coat on, then scrolled to the outer layers' cards */
 await E(`ME.ap=cleanAp({...ME.ap,ol:5,oc:2,sc:1});menuScene();openCust('clothing')`); await tick(30); await shot('1-clothing');
-await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=ol]');c&&c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('2-outer-layers');
-await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=hat]');c&&c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('3-hats');
+/* a sub-tab of the clothing tab (Head, Body, Neck, Legs), as a click on it */
+const sub = n => E(`(()=>{const b=[...document.querySelectorAll('.csubs button')].find(b=>b.textContent==${JSON.stringify(n)});if(!b)throw new Error('no sub-tab ${n}');b.click();return 0})()`);
+await sub('Body'); await tick(2);
+await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=ol]');if(!c)throw new Error('no outer layer cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('2-outer-layers');
+await E(`ME.ap=cleanAp({...ME.ap,hat:1});menuScene()`); await sub('Head'); await tick(20);
+await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=hat]');if(!c)throw new Error('no hat cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('3-hats');
 await E(`CUST.tab='kit';MENU.view='hands';custUI()`); await tick(20); await shot('4-kit');
+await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=so]');if(!c)throw new Error('no belt cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('4b-kit-belt');
 await E(`closeCust()`); await tick(10);
 /* Advanced options: the things to find, grouped */
 await E(`Net.kind='tabs';hostGame(0);SET.opt={...SET.opt,items:{revolver:false,decoy:false}};lobbyUI();openAdv()`); await tick(2);

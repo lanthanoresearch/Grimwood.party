@@ -5,8 +5,8 @@
    Each stat: {k, name, unit, base, feat, kit, total} so the UI can show base + your points + your kit. */
 const STAT_DEF=[
  {k:'speed',name:'Run speed',unit:'m/s',feat:'sp',fmt:1},
- {k:'stamina',name:'Stamina',unit:'',feat:'sta',fmt:0},
- {k:'health',name:'Toughness',unit:'',feat:'tg',fmt:0},
+ {k:'stamina',name:'Stamina',unit:'breath',feat:'sta',fmt:0},
+ {k:'health',name:'Toughness',unit:'life',feat:'tg',fmt:0},
  {k:'strength',name:'Strength',unit:'%',feat:'str',fmt:0},
  {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0},
  {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
@@ -40,7 +40,7 @@ const CARRY={
 /* item kinds in the simulation that go by another name here */
 const CARRY_OF={flash:'flashlight'};
 /* the start-kit choice in the character screen (APN.st order) */
-const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun'];
+const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy'];
 const featOf=(ap,k)=>((ap||AP0)[k]??2)-2;
 /* kit: array of CARRY keys being carried (hands + belt). Returns {list:[stat...], by:{k:stat}} */
 function heroStats(ap,kit=[],bare){
