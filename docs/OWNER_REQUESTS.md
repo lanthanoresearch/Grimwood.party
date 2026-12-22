@@ -396,6 +396,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **119.** I don't know if you already do. But just the phone should float up in third person. No hand
 
+**120.** Make sure that bridges and stuff actually work the way they should work. Make sure some bridges are broken. Make sure different things, like maybe a log fell across, and that's one way you can cross, but there's a higher chance you'll trip and fall. Just different natural elements. Make sure the hands are realistic. Right now, from the pictures, they look disturbing, to say the least.
+
 
 ## Appendix: owner messages recorded elsewhere
 

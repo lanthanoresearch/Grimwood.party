@@ -7,6 +7,14 @@ Read docs/work/characters2.md. stream/characters2 (unmerged, about 4,500 lines) 
 from it, take what is better than what is live, and merge it with next2, garments and body-build (one human.bin bake: see garments' modest.mjs; no
 nudity, no skin through clothes, message 104).
 
+Message 120: "Make sure the hands are realistic. Right now, from the pictures, they look disturbing, to say the least." (Seen in pictures of the
+phone held in a baked hand: swollen, sausage-like fingers, no wrist. That hand has been taken out; the phone floats alone. A hand comes back round it
+only when it is the player's own real hand and looks right.)
+
+What makes a hand look wrong, so check each: fingers too thick or all one width, no taper, no knuckle or joint shape, nails like stickers, no wrist or
+forearm, waxy even colour, light that comes from nowhere, a grip that does not touch. Start from a real one (the MakeHuman hand at its full
+resolution, or a CC0 scan), never from tubes.
+
 ## Order of work: what players see most, first
 1. **Your own hands** in first person: they fill the screen. Real proportions, knuckles, tendons that move with the fingers, nails with an edge and a
    moon, creases at the joints and palm, veins, pores, dirt and small cuts, wetness, blood that dries. Fingers wrap what they hold with no gap and
