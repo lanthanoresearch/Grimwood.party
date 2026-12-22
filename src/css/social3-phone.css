@@ -5,7 +5,7 @@
 #ph[hidden]{display:none}
 .phm{position:absolute;left:0;top:0;transform-origin:62% 64%;will-change:transform;--fs:13px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
 .phb{position:relative;width:100%;height:100%}
-.phv{position:absolute;left:-8.1395%;top:0;width:141.8605%;height:88.75%;max-width:none}
+.phv{position:absolute;left:-8.1395%;top:0;width:141.8605%;height:88.75%;max-width:none;-webkit-mask-image:linear-gradient(#000 95%,transparent);mask-image:linear-gradient(#000 95%,transparent)}
 /* the screen's light on the hand and the air in front of it */
 /* the screen's light in the air round the phone: behind the handset, so the graphite shell stays one colour */
 .phm::before{content:'';position:absolute;left:-6%;top:-4%;width:112%;height:62%;background:radial-gradient(closest-side,rgba(255,178,92,.16),rgba(255,160,70,.05) 55%,transparent);pointer-events:none;z-index:-1}
@@ -65,3 +65,6 @@ html.calm .phm1{animation:none}
 .tb.phoff{opacity:0!important;pointer-events:none}
 /* a glance at a line that came in: under the touch buttons and the HUD, and never in the way of a thumb */
 body.phpk #ph{z-index:0}body.phpk .phs{pointer-events:none}
+
+/* ... held upright the glance is a whole small screen: just the messages */
+.phb.gl .phc,.phb.gl .phsk{display:none}

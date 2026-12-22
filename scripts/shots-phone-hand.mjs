@@ -19,7 +19,7 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 let fails = 0;
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const noShots = !!process.env.NOSHOT;
+const noShots = !!process.env.NOSHOT, quick = !!process.env.PEEK;   // PEEK=1: only as far as a line coming in
 for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {width: 1920, height: 1080}, 0], ['side', {width: 800, height: 360}, 1], ['up', {width: 390, height: 844}, 1]]) {
   if (only && !only.includes(tag)) continue;
   const ctx = await b.newContext({viewport: vp, isMobile: !!mob, hasTouch: !!mob});
@@ -104,6 +104,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await until(`__sent.filter(x=>x[0]=='phl').slice(-1)[0][1].on==0`, 20000);
   ok(await E(`__sent.filter(x=>x[0]=='phl').slice(-1)[0][1].on`) == 0, tag + ': and the others are told it is dark again');
   /* a line comes in while it is down: it lifts into view, then goes down by itself */
+  if (mob) await E(`setDev('touch',1);chatButtons();0`);   // (Esc on this test's keyboard made it a keyboard game)
   await E(`chatAdd({id:'p3',name:'Marrow',x:'it is right behind the barn, do not go in there',k:'all'});0`); await until(`PH.st=='peek'&&PH.slide<.6`, 20000);
   ok(await E(`PH.st`) == 'peek' && !(await E(`$('ph').hidden`)), tag + ': a new line lifts the phone into view');
   if (mob) {
@@ -112,8 +113,12 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
     const tb = await E(`JSON.stringify({off:document.querySelectorAll('#touch .tb.phoff').length,n:document.querySelectorAll('#touch .tb').length,pk:document.body.classList.contains('phpk'),z:getComputedStyle($('ph')).zIndex})`);
     const T = JSON.parse(tb);
     ok(T.off == 0 && T.n > 0 && T.pk && T.z == '0', tag + ': a line coming in leaves every touch button where it is ' + tb);
+    await p.waitForTimeout(900);
+    const ov = await E(`(()=>{const s=$('phL').getBoundingClientRect();return [...document.querySelectorAll('#touch .tb')].filter(b=>{const q=b.getBoundingClientRect(),x=(q.left+q.right)/2,y=(q.top+q.bottom)/2,R=q.width/2-3,dx=Math.max(s.left-x,0,x-s.right),dy=Math.max(s.top-y,0,y-Math.min(s.bottom,innerHeight));return q.width&&dx*dx+dy*dy<R*R}).length})()`);
+    ok(ov == 0, tag + ': and none of them lies over the message (' + ov + ')');
   }
   await shot('3-peek');
+  if (quick) { await ctx.close(); continue }
   /* a swing (or aiming) puts a glance away at once: the hand goes back to what it holds */
   await E(`IN.ut=performance.now()+1;0`); const swung = await until(`PH.st=='down'`, 20000);
   ok(swung, tag + ': using what is in your hands puts it away');
@@ -152,7 +157,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
     let q = JSON.parse(await E(`JSON.stringify({dev:DEV,touch:$('touch').hidden,chT:$('chT').hidden})`));
     ok(q.dev == 'touch' && !q.touch && !q.chT, tag + ': typing on the phone\'s own keyboard keeps the touch controls ' + JSON.stringify(q));
     /* its Enter: a line break put in by the keyboard sends, and the keyboard stays for the next line */
-    await E(`$('phI').value='omw\n';$('phI').dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertLineBreak'}));0`);
+    await E(`$('phI').value='omw\\n';$('phI').dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertLineBreak'}));0`);
     await p.waitForTimeout(300);
     q = JSON.parse(await E(`JSON.stringify({st:PH.st,v:$('phI').value,ph:$('phI').placeholder,sent:__sent.some(x=>x[0]=='chat'&&x[1].x=='omw')})`));
     ok(q.sent && q.st == 'type' && q.v == '' && !/Press/.test(q.ph), tag + ': the keyboard\'s Enter sends and keeps typing ' + JSON.stringify(q));

@@ -14,7 +14,7 @@
      faint glow at your hands ('phl' messages, relayed by the server to the game).
    - Monsters have no phone (chatMon, 96b). In the lobby and on the results chat is the panel (96f).
    DOM and CSS only (one picture, one transform a frame while it is in view; nothing at all while it is put away). */
-const PH = {st: 'down', slide: 1, sv: 0, peekT: 0, idleT: 0, sel: 0, t: 0, step: 0, yawP: null, pitP: null, lag: [0, 0], lagV: [0, 0], hurt: 0, fear: 0, life: null, key: '', raf: 0, last: 0, buzz: 0, lit: 0, sentLit: 0, litAt: 0, geo: null, thread: null, drafts: {}};
+const PH = {st: 'down', slide: 1, sv: 0, peekT: 0, idleT: 0, sel: 0, t: 0, step: 0, yawP: null, pitP: null, lag: [0, 0], lagV: [0, 0], hurt: 0, fear: 0, life: null, key: '', raf: 0, last: 0, buzz: 0, lit: 0, sentLit: 0, litAt: 0, geo: null, gl: 0, tb: null, tbAt: 0, thread: null, drafts: {}};
 /* ready-made texts for a controller (no keyboard to type with) */
 const PH_QUICK = ['Over here!', 'Help me!', 'I see it!', 'Run!', 'Where are you?', 'On my way.', 'Found something.', 'Stay together.', 'I\'m hurt.', 'Behind you!'];
 /* the handset's own units (232 wide): the box it is placed by (x, y, w, h), the window the lit screen
@@ -300,7 +300,27 @@ function phGeo() {
   const portrait = W < V;
   /* on a touch screen held sideways it keeps clear of the column of buttons at the right edge (attack, light, drop) */
   const x = portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
-  return {s, H, Wd, x, y, V: top0 + V, lcdH};
+  return PH.gl && phGlance({s, H, Wd, x, y, V: top0 + V}, W, V, portrait) || {s, H, Wd, x, y, V: top0 + V};
+}
+/* a glance on a touch screen must be readable without taking the thumbs' buttons: where its lit screen would lie under
+   them, held upright it is smaller and higher (the screen above the buttons, its keys behind them), sideways it stands
+   beside them. Null: nothing in the way, or no touch buttons */
+function phGlance(g, W, V, portrait) {
+  if (DEV != 'touch') return null;
+  const now = performance.now();
+  if (!PH.tb || now - PH.tbAt > 400) { PH.tbAt = now; PH.tb = [...document.querySelectorAll('#touch .tb')].map(b => b.getBoundingClientRect()).filter(q => q.width) }
+  const yG = g.y + .34 * (g.V - g.y + 30), at = (x, y, s) => { const l = x + (PH_LCD[0] - PH_VB[0]) * s, t = y + (PH_LCD[1] - PH_VB[1]) * s; return {l, t, r: l + PH_LCD[2] * s, b: Math.min(g.V, t + PH_LCD[3] * s)} };
+  const L = at(g.x, yG, g.s), hit = PH.tb.filter(q => q.right > L.l - 8 && q.left < L.r + 8 && q.bottom > L.t - 8 && q.top < L.b);
+  if (!hit.length) return {...g, y: yG, gl: 1};
+  if (portrait) {
+    /* the highest button its column would meet; the screen's edge goes just above it. Big enough that the hand
+       still runs off the bottom, and as far right as its screen allows: the middle of the view stays clear */
+    const l = at(W - g.Wd * .86, 0, g.s), top = Math.min(...PH.tb.filter(q => q.right > l.l - 8 && q.left < l.r + 24 && q.top > V * .3).map(q => q.top), g.V);
+    const s = clamp(Math.max(150, V * .19) / PH_LCD[3], (g.V - top + 20) / 294, 1.3), Wd = PH_VB[2] * s;
+    return {s, H: PH_VB[3] * s, Wd, x: W - 10 - (PH_LCD[0] + PH_LCD[2] - PH_VB[0]) * s, y: Math.max(8, top - 12 - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s), V: g.V, gl: 2};
+  }
+  const left = Math.min(...PH.tb.filter(q => q.right > W * .5 && q.bottom > L.t - 20).map(q => q.left), W);
+  return {...g, x: Math.max(W * .28, left - 10 - (232 - PH_VB[0]) * g.s), y: yG, gl: 1};
 }
 function phWake() {
   const R = $('ph');
@@ -323,7 +343,11 @@ function phFrame(now) {
   if (PH.st == 'up' && DEV != 'pad') { PH.idleT += dt; if (PH.idleT > 30) PH.st = 'down' }
   if (PH.st != was) { if (PH.st == 'down') phTo(null); chatButtons() }   // next time it opens on the game's messages
   /* the springs (the slide, and the lag behind the look) in small steps, so a long frame never overshoots */
-  const want = PH.st == 'down' ? 1 : PH.st == 'peek' ? .34 : 0;
+  if (PH.st == 'peek') PH.gl = 1; else if (PH.st != 'down') PH.gl = 0;   // (going down it stays where the glance was)
+  const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
+  if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
+  PH.geo = g;
+  const want = PH.st == 'down' ? 1 : PH.st == 'peek' && !g.gl ? .34 : 0;
   const yaw = IN.yaw, pit = IN.pitch;
   let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;
   const kx = clamp(-dy / Math.max(dt, .008) * 9, -60, 60), ky = clamp(dp / Math.max(dt, .008) * 9, -40, 40);
@@ -333,7 +357,7 @@ function phFrame(now) {
   }
   if (PH.st == 'down' && PH.slide > .99 && Math.abs(PH.sv) < .05) { PH.slide = 1; PH.sv = 0; R.hidden = true; phLit(0); phTouchClear(false); document.body.classList.remove('phpk'); return }
   R.hidden = false;
-  const g = PH.geo = phGeo(), me = G.me;
+  const me = G.me;
   /* calm (Settings, Accessibility): it still slides up and down, but barely sways, never shakes or buzzes */
   const calm = !!S.calm, cm = calm ? .2 : 1;
   /* walking and running: the hand swings with each step */
@@ -363,7 +387,8 @@ function phFrame(now) {
   rz += PH.slide * 9; rx += PH.slide * 10;
   M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--fs:${Math.max(11, 12.2 * s).toFixed(1)}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
   /* a glance (a line came in) lies under the touch buttons and takes none of them; held up, it puts aside the ones it covers */
-  const pk = PH.st == 'peek';
+  const pk = PH.st == 'peek', full = pk && g.gl == 2;
+  if (full != $('phB').classList.contains('gl')) { $('phB').classList.toggle('gl', full); $('phL').scrollTop = 1e6 }   // only the messages: nothing to press on a glance
   if (document.body.classList.contains('phpk') != pk) document.body.classList.toggle('phpk', pk);
   if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && !pk && PH.slide < .9) }
   /* lit: held up (2, the body raises it, 11-rig) or only glanced at (1) */

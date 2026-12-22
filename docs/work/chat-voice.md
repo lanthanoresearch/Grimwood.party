@@ -124,7 +124,8 @@ a PC, which needs real devices.
    slow frame never slows it down); with Less motion (calm) it barely moves. The chat key (Enter; Settings > Voice and
    chat > Phone key) takes it out typing; Enter sends and keeps it up while you walk; Esc puts it away (the game never
    pauses); using what is in your hands puts it away too. A line that comes in lifts it for a few seconds with a quiet
-   two-tone beep: that glance lies under the touch buttons and takes none of them. Touch: the chat button types with the
+   two-tone beep: on a touch
+   screen that glance stands clear of the buttons (above them held upright, beside them sideways) and takes none of them. Touch: the chat button types with the
    system keyboard (which stays touch: Android's 'Unidentified' keys do not switch the game to keyboard mode; its Enter
    sends and the keyboard stays), soft keys Close and Send, a tap on the screen types. Controller: View (in the list of
    controls; the soft keys name the buttons) takes it out with ready-made texts; the d-pad picks, A sends, B puts it
