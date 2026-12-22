@@ -34,10 +34,12 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 #chB .badge,#chT .badge{top:-7px;right:-7px}
 #chT{position:fixed;right:calc(14px + var(--sr) + 56px);top:calc(12px + var(--st));z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #chT svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* the mic: hold to talk (or tap to mute an open mic) */
-.vb{position:fixed;right:calc(18px + var(--sr));top:calc(30% + var(--st));z-index:3;display:grid;justify-items:center;gap:4px;width:64px;padding:10px 0 7px;border-radius:32px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}
-.vb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.vb span{font:600 10px/1.1 var(--sans);letter-spacing:.04em;text-align:center;color:var(--dim);max-width:58px}
+/* the mic: hold to talk (or tap to mute an open mic). In the top bar beside the chat button, away from the
+   movement and action buttons on the right (a held button there was too easy to confuse with them) */
+.vb{position:fixed;right:calc(14px + var(--sr) + 66px + var(--hit));top:calc(12px + var(--st));z-index:3;display:flex;align-items:center;gap:6px;height:var(--hit);padding:0 14px 0 10px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}
+.vb svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vb span{font:600 11.5px/1 var(--sans);letter-spacing:.03em;color:var(--dim);white-space:nowrap}
+#chT[hidden]+.vb{right:calc(14px + var(--sr) + 56px)}
 .vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
 .vb.muted{color:var(--dim);border-style:dashed}
 /* who is talking */
@@ -61,7 +63,8 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chlog{flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px;overscroll-behavior:contain}
 .chempty{margin:auto 0;padding:24px 8px;text-align:center;color:var(--dim);font-size:var(--fs-s);line-height:1.5}
 .chm{padding:2px 0}.chm p{margin:0;line-height:1.4;overflow-wrap:anywhere}.chm+.chm:has(.chmh){margin-top:8px}
-.chmh{display:flex;align-items:baseline;gap:8px;margin-bottom:1px}.chmh b{color:var(--em2);font-weight:600}.chm.me .chmh b{color:var(--dim)}
+.chmh{display:flex;align-items:baseline;gap:8px;margin-bottom:1px}.chmh b,.chwho{color:var(--em2);font-weight:600}
+.chwho{padding:0;min-height:0;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;text-align:left}.chwho:hover,.chwho:focus-visible{text-decoration:underline;text-underline-offset:3px}.chm.me .chmh b{color:var(--dim)}
 .chmh time{margin-left:auto;font-size:var(--fs-xs);color:var(--dim);opacity:.7}
 .chtag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb6c9}
 .chm.dead p{color:#c8d3dc}.chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
@@ -95,8 +98,9 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chseg button{min-height:38px;font-size:var(--fs-s)}
 .chvst{font-size:var(--fs-s);color:var(--dim);line-height:1.4}
 .chv>.sm{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:0 14px}.chv>.sm svg,.chnote .sm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.chnote .sm{flex:none}
+.chnote .sm{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 14px}
 .chpr{display:grid;grid-template-columns:minmax(0,1fr) 96px repeat(3,auto);align-items:center;gap:4px;min-height:52px;padding:4px 6px;border-radius:var(--r);border:1px solid transparent}
+.chpr.min{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.chpr.min .sm{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;font-size:var(--fs-s)}.chpr.min .sm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chpr.talk{border-color:rgba(232,105,43,.45);background:rgba(232,105,43,.07)}
 .chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}
 .chpr .ic1.on{color:var(--em2)}
@@ -117,7 +121,11 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chage{font-weight:600}
 /* phones */
 @media (max-width:600px){.chp{width:100vw;border-left:0}.chpt button span{display:none}.chpt button{padding:0 14px}.chpr{grid-template-columns:minmax(0,1fr) 70px repeat(3,auto)}}
-@media (max-height:500px){.chp{width:min(460px,62vw)}.chpt button{min-height:38px}.chfr{min-height:48px}.vb{top:calc(26% + var(--st));width:58px;padding:8px 0 6px}#chF{bottom:calc(70px + var(--sb))}.chl{font-size:13px}}
+@media (max-height:500px){.chp{width:min(460px,62vw)}.chpt button{min-height:38px}.chfr{min-height:48px}#chF{bottom:calc(70px + var(--sb))}.chl{font-size:13px}}
 html.calm .chl,html.calm .chp,html.calm #chQ{animation:none;transition:none}
 .agedlg #dlgR button{flex:1 1 auto}
 body:has(#chQ:not([hidden])) #chF{bottom:calc(142px + var(--sb))}
+/* a teammate's line over their head (52-ask) is never drawn over the pause screen (it follows the frame loop) */
+body:has(#pause:not([hidden])) #askh{display:none}
+/* the pause screen has its own Chat button (with what is unread): the fading lines would run over its text */
+body:has(#pause:not([hidden])) #chF{display:none}

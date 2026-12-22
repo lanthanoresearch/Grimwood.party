@@ -68,7 +68,7 @@ function chpTabs() {
   const T = $('chPT'); T.textContent = '';
   const n = {game: CHAT.unread, friends: dmUnreadN(), voice: 0};
   /* out of a game there is only Friends (and the game tab while its last lines are still there) */
-  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
+  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', ...chpPplTab()]] : [['friends', 'Friends', 'friends']];
   if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
   for (const [v, t, ic] of tabs) {
     const b = el('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', CHP.tab == v); b.innerHTML = svg(ic); b.append(el('span', null, t));
@@ -78,6 +78,8 @@ function chpTabs() {
     T.append(b);
   }
 }
+/* the third tab: Voice for adults; People for everyone else (no voice for them, but mute, block and report) */
+const chpPplTab = () => ageState() == 'a' ? ['Voice', 'mic'] : ['People', 'user'];
 function chpDraw(focus) {
   const B = $('chPB'); if (!B || $('chP').hidden) return;
   chpTabs();
@@ -113,7 +115,10 @@ function chpGame(B) {
   let last = '';
   for (const l of CHAT.L) {
     const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-    if (l.id != last) { const h = el('div', 'chmh'); h.append(el('b', null, l.me ? 'You' : l.name)); if (l.k == 'dead') h.append(el('span', 'chtag', 'dead')); h.append(el('time', null, chTime(l.at))); r.append(h) }
+    if (l.id != last) {
+      const h = el('div', 'chmh');
+      /* a name opens that person's menu (add friend, block, report) */
+      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } if (l.k == 'dead') h.append(el('span', 'chtag', 'dead')); h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
     if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
@@ -124,12 +129,14 @@ function chpGame(B) {
   B.append(log);
   if (why) {
     const a = ageState(), btn = !a ? frBtn('Answer', 'sm', () => ageAsk(() => chpDraw())) : a == 'a' && !vcs('chat') ? frBtn('Turn chat on', 'sm', () => { vcSet('chat', 1); chpDraw() }) : a == 'm' && FR.fr.length ? frBtn('Friends', 'sm', () => { CHP.tab = 'friends'; CHP.thread = null; chpDraw(true) }) : null;
-    if (chatGame()) B.append(chpNote(why, btn));
+    /* block and report work for everyone, chat or not: no game chat (under 18) points to People, where they are */
+    if (chatGame() && a != 'a' && LB.players.some(p => p.id != Net.id)) B.append(chpNote(why.replace(' You can message your friends.', '') + ' You can still block or report anyone here, in People.', frBtn('People', 'sm', () => { CHP.tab = 'voice'; chpDraw(true) }, 'user')));
+    else if (chatGame()) B.append(chpNote(why, btn));
     return;
   } else {
     B.append(chpComposer('g', chatDead() ? 'Say something to the dead' : 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
   }
-  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked.' + (chatNight() ? ' The dead only talk to the dead.' : '')));
+  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked. Tap a name to block or report.' + (chatNight() ? ' The dead only talk to the dead.' : '')));
 }
 const dmLast = id => { const T = dmThread(id); return T[T.length - 1] };
 function chpFriends(B) {
@@ -137,7 +144,7 @@ function chpFriends(B) {
   const on = Net.kind == 'online' && ACCT.ready;
   if (!on) L.append(el('p', 'chempty', Net.kind == 'online' ? 'Signing in...' : 'Messages need the game server.'));
   const fr = [...FR.fr].sort((a, b) => (DM.unread[b.id] || 0) - (DM.unread[a.id] || 0) || ((dmLast(b.id) || {}).at || 0) - ((dmLast(a.id) || {}).at || 0) || (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3));
-  if (on && !fr.length) L.append(el('p', 'chempty', 'No friends yet. Add the people you play with (Friends, or a person\'s menu in the Voice tab), then message them here.'));
+  if (on && !fr.length) L.append(el('p', 'chempty', 'No friends yet. Add the people you play with (Friends, or tap a person\'s name in This game or ' + chpPplTab()[0] + '), then message them here.'));
   for (const f of fr) {
     const last = dmLast(f.id), u = DM.unread[f.id] || 0;
     const r = el('button', 'chfr' + (u ? ' unread' : '')); r.dataset.k = 'f' + f.id;
@@ -179,7 +186,7 @@ function chpVoice(B) {
   const why = voiceWhy(), a = ageState();
   const me = el('section', 'chv');
   me.append(el('h3', 'frh', 'Your voice'));
-  if (a == 'm') me.append(chpNote('Voice chat is for players 18 and over. You can still mute, block or report anyone below.'));
+  if (a == 'm') { me.textContent = ''; me.append(chpNote('Voice chat and game chat are for players 18 and over. You can block or report anyone here: they are not told.')) }
   else if (!a) me.append(chpNote('Voice chat is for players 18 and over.', frBtn('Answer', 'sm', () => ageAsk(() => chpDraw()))));
   else {
     const seg = (label, opts, val, on) => { const s = el('div', 'seg chseg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); for (const [v, t] of opts) { const b = el('button', null, t); b.setAttribute('aria-pressed', v === val); b.onclick = () => { on(v); chpDraw() }; s.append(b) } return s };
@@ -202,12 +209,23 @@ function chpVoice(B) {
   if (!chatGame() || !P.length) ppl.append(el('p', 'chempty', 'Nobody else is here.'));
   for (const p of P) ppl.append(chpPersonRow(p.id));
   B.append(ppl);
-  B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. The creature is not a voice in the woods, and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
+  /* a connection that would not come up, and why */
+  const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
+  if (VC.live && bad.length) B.append(chpNote(bad[0]));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. The creature does not hear the hunters talk and is not heard by them, and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
+  /* no voice or game chat (under 18, or not answered): only what helps, Block and Report, in plain sight */
+  if (ageState() != 'a') {
+    const r = el('div', 'chpr min'), n = el('div', 'chprn'), rel = w.fc ? frRel(w.fc) : '';
+    n.append(el('b', null, w.name)); if (rel == 'friend') n.append(el('span', null, 'Friend'));
+    const bl = frBtn('Block', 'sm', () => chpBlock(id), 'block', 'Block ' + w.name), rp = frBtn('Report', 'sm', () => chpReport(id), 'flag', 'Report ' + w.name);
+    bl.dataset.k = 'b' + id; rp.dataset.k = 'r' + id;
+    r.append(n, bl, rp); return r;
+  }
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : ''));
-  const st = !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Too far to hear' : 'Voice connected') : vs.on ? 'Connecting...' : 'No voice';
+  const st = !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
   const n = el('div', 'chprn'); n.append(el('b', null, w.name), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
   const vb = frBtn('', 'ic1' + (mv ? ' on' : ''), () => { pplSet(id, 'mv', mv ? 0 : 1); pplSet(id, 'n', w.name); vSendAll(); chpDraw() }, mv ? 'spkx' : 'spk', (mv ? 'Unmute ' : 'Mute ') + w.name + '\'s voice');
@@ -347,7 +365,7 @@ function drawVoiceSet(p) {
     p.append(setHead('Muted'));
     for (const [k, o] of M.slice(0, 30)) p.append(btnCtl(cleanName(o.n || '') || (k[0] == 'f' ? 'Friend code ' + fmtFc(k.slice(1)) : 'Someone'), 'Unmute', () => { delete PPL.m[k]; store.set('ppl', PPL.m); vSendAll(); drawSet() }, [o.mv ? 'voice muted' : '', o.mc ? 'chat hidden' : ''].filter(Boolean).join(', ')));
   }
-  p.append(setNote('Text in game chat and messages never includes phone numbers, emails, addresses or links: they are blocked before sending. Report anyone who makes you uncomfortable from the chat panel\'s Voice tab.'));
+  p.append(setNote('Text in game chat and messages never includes phone numbers, emails, addresses or links: they are blocked before sending. Block or report anyone who makes you uncomfortable: open Chat in a game, then tap their name or use the ' + chpPplTab()[0] + ' tab. They are not told.'));
 }
 addEventListener('keydown', e => { if (!vKeyCap) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code != 'Escape') { if (Object.values(S.keys).includes(e.code)) toast(keyName(e.code) + ' is already used by the game.', 3); else vcSet('key', e.code) } vKeyCap = false; drawSet() }, true);
 /* speak for three seconds, then hear yourself (masked) as the others will */
