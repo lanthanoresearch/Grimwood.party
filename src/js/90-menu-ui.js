@@ -34,7 +34,16 @@ function hostGone(){waitFor('The host dropped out','The night is on hold for two
 $('bWL').onclick=()=>{store.del('match');toMenu()};
 function netUp(){if(G.phase!='menu'&&G.setup&&!G.winner){Net.room=G.setup.code||G.setup.mid;if(LB.host&&!solo()){pushLobby();Net.send('hello')}else if(!LB.host)askBack()}else if(LB.host&&G.phase=='menu'){if(LB.solo);else if(LB.code)pushLobby();else askCode()}else if(LB.host&&LB.code&&G.setup)pushLobby();/* a player whose link dropped for a moment is no longer in the game on the server: still knocking, in the lobby or on the results, they say they are here again (the host knows them by their lasting id), or the next night would start without them */else if(!LB.host&&LB.code&&!LB.gone&&(G.phase=='menu'?LB.joining||LB.in:G.winner)){if(LB.joining)joinAsk(LB.joining);else Net.send('join',{name:myName(),pid:myPid(),ap:ME.ap,role:SET.role})}if(!$('set').hidden)drawSet();if(!$('lobby').hidden)lobbyUI()}
 function netDown(){if(G.phase!='menu'&&!LB.host&&!G.winner)waitFor('Connection lost','Trying to get you back in.');if(!$('set').hidden)drawSet()}
-function setQuality(v){store.set('q',v);if(playing()&&G.setup&&!G.winner){if(LB.host)store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()});store.set('auto',1)}location.reload()}
+/* load the page again and come straight back into the night (a hosted night from this page's copy of it) */
+function reloadIn(){if(playing()&&G.setup&&!G.winner){if(LB.host)store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()});store.set('auto',1)}location.reload()}
+function setQuality(v){store.set('q',v);reloadIn()}
+/* the graphics were taken away (a phone short of memory takes them from a tab in the background; a driver reset).
+   Nothing can be drawn until the page loads again. Said on screen with a button; the page reloads by itself as soon as
+   the browser gives the graphics back, and goes straight back into the night. Meanwhile a night hosted here goes on
+   for the others (the timer below runs it, as for a hidden tab). */
+const GLX={lost:0};
+function glLost(){GLX.lost=1;running=false;lateCover.on=false;$('load').classList.remove('join');$('load').hidden=false;$('bar').hidden=true;$('lt').textContent='The graphics driver reset. The game reloads as soon as it is back.';$('ldR').hidden=false;freePtr();lifeMute()}
+$('ldR').onclick=()=>reloadIn();
 /* --- match --- */
 /* the world from the game's options: the map (opt.map: Deep Forest, Woodland, Meadows, Mixed, Farmland) and how many
    places there are (opt.obj: Few, Normal, Many, Lots; buildRegions in 20-world). land (0-2) is the older three-step
@@ -55,10 +64,11 @@ function openHist(){const H=store.get('hist',[]),d=$('hl');d.textContent='';cons
 $('bHist').onclick=openHist;$('hb').onclick=()=>openPlay();$('hc').onclick=()=>{if($('hc').dataset.s){store.del('hist');delete $('hc').dataset.s;$('hc').textContent='Forget all of them';openHist()}else{$('hc').dataset.s=1;$('hc').textContent='Tap again to forget them all'}};
 /* the results' buttons: 94-play-flow (endButtons) */
 function toMenu(){document.body.classList.remove('cine');if(Net.room)Net.send('bye',{host:LB.host});LB.host=false;Net.room=null;paused=false;waiting=0;if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();clearInterval(waitFor.t);menuScene();show('menu')}
-setInterval(()=>{if(document.hidden&&G.host&&!solo()&&G.phase=='play')for(let i=0;i<20;i++)logic(.05)},1000);
+/* a host's night goes on while its tab is hidden, or its graphics are lost (no frames then): the sunset too, or it would never end and nobody's night would start */
+setInterval(()=>{if((document.hidden||GLX.lost)&&G.host&&!solo()&&(G.phase=='play'||G.phase=='cut'))for(let i=0;i<20;i++)logic(.05)},1000);
 async function boot(){const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
  let gpu='';try{const g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)+'';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
  const big=/nvidia|geforce|rtx|radeon (rx|pro)|apple m\d/i.test(gpu);/* the quality to build with: Settings, Graphics (97-graphics) */gfxBoot(big);
  if(!initGL($('c'))){$('lt').textContent='This browser cannot run the game. It needs WebGL 2.';return}
- $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;$('load').hidden=false;$('lt').textContent='The graphics driver reset. Reload the page to go back in.'});
+ $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();glLost()});$('c').addEventListener('webglcontextrestored',()=>reloadIn());
  try{reseed(7);await tick('Painting bark, leaves and stone',0);await buildAssets(tick);Net.init();labStart();menuScene();$('load').hidden=true;show(S.warn?'menu':'warn');menuSync();const auto=store.get('auto',0);store.del('auto');if(window.__T)return;running=true;last=performance.now();requestAnimationFrame(frame);if(auto&&resumable())setTimeout(()=>$('bBack2').onclick(),Net.kind=='tabs'?50:900)}catch(e){console.error(e);$('lt').textContent='Something went wrong while loading: '+String(e.message||e).slice(0,160)}}
