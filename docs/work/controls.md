@@ -56,3 +56,37 @@ button doesn't cycle through crouch, lay flat" (stand -> crouch -> lie flat -> s
   controller; a night's actions on each input; touch layouts per orientation; screenshots into .shots-gp/controls).
 - Not done here: Switch-style glyph images (names only), an emote (the game has none yet), navigating every menu screen by
   pad/keyboard end to end in a test (polish.md owns the whole-flow run), account sync beyond what saveAll already sends.
+## Added later by the owner (message 103; verbatim in docs/OWNER_REQUESTS.md): stop aiming, a really good touch editor, merged controls shown and separable
+
+> And make aure that once you start aiming theres a way to stop aiming (running, or something or button). And make the ui editing for where the controls go for touch is really robust and good and easy to change. And separate layouts for upright or sideways. And also, make sure you can reassign keys to any job for keyboard and mouse, and for controllers and stuff. And make sure you show what controls are merged into the same function so players can wisly chose which they want separated to their own controls
+
+stream/weapons already has: any key, mouse button, wheel or controller input for every action, two per action, clash questions,
+resets, and separate touch layouts for upright and sideways with a first editor. This section is what is still missing.
+
+1. **You can always stop aiming**, on every input, for a gun and for a throw, without firing or throwing:
+   - pressing Run stops aiming (the one rule everywhere: run beats aim, then you run; aiming again needs a fresh press);
+   - hold-to-aim: letting go lowers a gun; a throw being aimed can be called off before letting go (Run, or the Stop aiming action;
+     on touch also by sliding the thumb onto a clear cancel spot that appears while aiming a throw);
+   - tap-to-aim: tapping aim again, Run, or Stop aiming;
+   - a new bindable action "Stop aiming", and on touch the aim button visibly turns into a "stop" state while aiming;
+   - aiming also ends cleanly when you are hit down, grabbed, drop or swap the thing, climb, go under water, or open a menu.
+     It can never be left stuck on, on any device, also when a key-up is lost (window blur, a second finger, a controller unplugged).
+2. **Touch layout editor, robust and easy**: works live over the game view with the real buttons.
+   - Drag any button, the stick and the look area's edges; pinch or drag a handle to resize; a slider for size and see-through,
+     per button and for all; snapping with guide lines to edges, centres and equal spacing (can be switched off).
+   - Never loses or breaks a button: kept inside the screen and its safe areas (notch, home bar), minimum touch size, a clear red
+     warning when two buttons overlap, with a one-tap "Make room"; Undo and Redo; Save, Cancel, and Reset this button / this layout.
+   - Upright and sideways are separate layouts, both editable from either way of holding the phone (a preview of the other one),
+     with "Copy from the other layout". Different screen sizes keep the arrangement (positions stored relative to edges).
+   - Ready-made starting points (right-handed, left-handed, big buttons, few buttons) and up to three saved layouts of your own.
+   - "Try it": use the buttons for real in a quiet corner of the woods or a dummy scene before saving.
+   - Buttons that only appear sometimes (climb, help, swim, monster buttons) are all shown in the editor, with who and when.
+3. **Merged controls are shown, and can be separated.** One control often does several jobs depending on what you hold or face.
+   - In the list, every such control plainly shows its jobs, e.g. "Use: swing, bash, fire, eat, bandage", "Pick up, climb, help, open,
+     hide, take from a friend", "Aim a gun / throw", "Crouch / lie down / get up", "Light on or off / put a torch out", "Carry height".
+     Read the code for the full, true list; nothing hidden.
+   - Each job has "Give it its own control". A separated job gets its own row on every device (and its own optional touch button), and
+     the shared control stops doing it; "Put it back" merges it again. Jobs with no control of their own say where they live.
+   - A warning before a player leaves an essential job without any control. Prompts always name the right key for that job.
+   - Defaults stay simple: nothing is separated until the player asks for it.
+4. The same screens work fully with keyboard, mouse, controller and touch, fit every phone size, and text never overflows.
