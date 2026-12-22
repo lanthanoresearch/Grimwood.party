@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="851724fc5316">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="039fe869592f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1373,6 +1373,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>Minutes until dawn</span><div class="seg" id="sLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div></div>
     <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
+    <div class="f"><span>Monster toughness</span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
    <section class="osec"><h3>Places in the woods</h3><p class="osd">Houses, barns, old cars, lamp posts and camps</p>
@@ -6188,7 +6189,7 @@ const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','
 /* the stats of a person as they are right now (cached until their feats or kit change) */
 function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join():'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(e.ap,kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
-const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:900,run:8.6,walk:2.35,strength:1.6,footing:1.1};
+const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:700,run:8.6,walk:2.35,strength:1.6,footing:1.1};
 /* outfits: skin jacket pants boots glove hat hair collar eye belt lips tooth dark; collar.x<0 → plaid */
 const PALM=[new Float32Array([.135,.112,.098,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.24,.2,.15,.10,.02,.018,...Array(9).fill(0)]),new Float32Array([.075,.068,.07,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.14,.12,.1,.09,.02,.02,...Array(9).fill(0)])];
 function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?PALM[e.skin||0]:palOf(e.ap||AP0),uTop:e.mon?0:(e.ap||AP0).top,uBlood:e.gore||0,uEye:e.mon?(e.eye||0):0});
@@ -6203,7 +6204,7 @@ function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?PALM[e.skin||0]:p
 const TWO={fork:1,shotgun:1,axe:1},LIGHTK={torch:1,flash:1},HEADK={nvg:1,helm:1};
 const WPN={none:{d:6,r:1.9,t:.65},torch:{d:9,r:2.2,t:.6,fire:1},flash:{d:7,r:1.8,t:.6},stick:{d:16,r:2.5,t:.75,hp:7},bar:{d:25,r:2.3,t:.78},fork:{d:38,r:3.1,t:.85},axe:{d:52,r:2.5,t:1.15},rock:{d:15,r:1.8,t:.7},revolver:{d:15,r:1.9,t:.7},shotgun:{d:26,r:2.5,t:.95},tq:{d:4,r:1.6,t:.6}};
 const NAMES={torch:'torch',flash:'flashlight',stick:'stick',bar:'crowbar',fork:'pitchfork',axe:'axe',rock:'rock',revolver:'revolver',shotgun:'shotgun',tq:'tourniquet',nvg:'night vision goggles',helm:'helmet',boulder:'boulder'};
-const THROWD={rock:26,stick:20,fork:42,axe:46,torch:16,boulder:60,bar:24,revolver:12,shotgun:18,flash:8,tq:2};
+const THROWD={rock:26,stick:10,fork:42,axe:46,torch:16,boulder:60,bar:24,revolver:12,shotgun:18,flash:8,tq:2};
 const LN=['aL','aR','lL','lR'],LIMBN=['left arm','right arm','left leg','right leg'];
 const TORCH_T=330,FLASH_T=300;
 /* shape of each item as a rod: half length, thickness, where the hand sits relative to the middle */
@@ -6217,7 +6218,11 @@ const hunters=()=>G.ents.filter(e=>!e.mon),monsters=()=>G.ents.filter(e=>e.mon),
 const maxLife=e=>e.mon?e.maxLife||MONSTER_STATS.life:heroStatsOf(e).health.total,enMax=e=>e.mon?MONSTER_STATS.stamina:heroStatsOf(e).stamina.total,strOf=e=>e.mon?MONSTER_STATS.strength:heroStatsOf(e).strength.total/100;
 function mkHunter(o){const e=mkHunter0(o);e.life=maxLife(e);e.en=enMax(e);return e}
 function mkHunter0(o){return{mon:false,pos:[0,0,0],vel:[0,0,0],yaw:PI,look:PI,pitch:0,ground:true,state:'ok',st:0,anim:null,life:100,en:100,tool:null,lt:{id:G.nid++,k:'torch',fuel:TORCH_T,lit:0},nvg:null,helm:null,limb:[1,1,1,1],wound:[0,0,0,0],brk:[0,0,0,0],belt:1,sleeve:1,hold:[null,null],cut:[0,0,0,0],skin:0,seed:random()*9,crouch:false,gore:0,cd:0,tripT:0,dz:0,rig:new Rig(false),...o}}
-function mkMonster(o){return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:MONSTER_STATS.life,maxLife:MONSTER_STATS.life,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,seed:random()*9,cd:0,rig:new Rig(true),charge:0,...o}}
+/* how much life the monster has: the host's Monster toughness in game setup (owner msg 93: Weak, Normal around 700, Tough, Ridiculous) */
+const MON_TOUGH=[400,700,1100,2500],monLife=()=>MON_TOUGH[(G.setup&&G.setup.opt&&G.setup.opt.tough)??1]||MONSTER_STATS.life;
+/* what each thing does to the monster when it hits: hands almost nothing, a stick very little, heavy tools real harm; guns (fire) do a ton */
+const MON_MELEE={none:1.5,tq:1.5,flash:4,torch:6,stick:5,rock:8,revolver:9,shotgun:12,bar:18,fork:30,axe:45};
+function mkMonster(o){const L=monLife();return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:L,maxLife:L,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,seed:random()*9,cd:0,rig:new Rig(true),charge:0,...o}}
 const okL=(e,i)=>e.limb[i]&&!(e.brk&&e.brk[i])?1:0,arms=e=>okL(e,0)+okL(e,1),legs=e=>okL(e,2)+okL(e,3);
 const canStand=e=>legs(e)==2,canUse=e=>arms(e)>0&&legs(e)>0&&(e.state=='ok'||e.state=='crawl');
 function refreshHold(e){if(e.mon)return;const h=[null,null];const L=okL(e,0),R_=okL(e,1);if(e.tool){const i=R_?1:0;h[i]={r:'tool',k:e.tool.k};if(TWO[e.tool.k]&&L&&R_&&!e.lt)h[0]={r:'off',k:e.tool.k}}if(e.lt){const i=h[0]||!L?1:0;if(!h[i])h[i]={r:'light',k:e.lt.k}}e.hold=h}
@@ -6349,9 +6354,9 @@ function shotHit(e,o,d,bt,sg){let b=null,bd=bt;for(const h of hunters()){if(h===
 function shotPerson(h,part,d,by,close){h.killer=by.id;if(part=='head'){emit('burst',{p:[...h.rig.w.hea],n:1.2});if(close)h.headless=1;killH(h,'shot')}else if(part=='torso')blowTo(h,d,by,'shot');else{blowTo(h,d*.34,by,'shot');if(alive(h))breakLimb(h,part)}}
 /* they remember who hurt them */
 function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
-function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const d=aimDir(e),f=dirOf(e.look),bad=e.anim.bad;if(bad&&random()<.45)return;let got=0;for(const m of monsters()){if(!alive(m))continue;const v=sub(m.pos,e.pos),r=hypot(v[0],v[2]);if(r>W.r+.75||abs(v[1])>2.4)continue;if(r>1&&(v[0]*f[0]+v[2]*f[2])/r<.55)continue;hurtMon(m,W.d*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);got=1;emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}break}
+function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const d=aimDir(e),f=dirOf(e.look),bad=e.anim.bad;if(bad&&random()<.45)return;let got=0;for(const m of monsters()){if(!alive(m))continue;const v=sub(m.pos,e.pos),r=hypot(v[0],v[2]);if(r>W.r+.75||abs(v[1])>2.4)continue;if(r>1&&(v[0]*f[0]+v[2]*f[2])/r<.55)continue;hurtMon(m,(MON_MELEE[k]??W.d)*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);got=1;emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}break}
  if(got||!ffOn()||e.ai&&!e.human)return;let H=null,B=W.r*.82;for(const h of hunters()){if(h===e||!alive(h)||h.kst||h.state=='held'||h.state=='pinned')continue;const v=sub(h.pos,e.pos),r=hypot(v[0],v[2]);if(r>B||abs(v[1])>1.8||r>.3&&(v[0]*f[0]+v[2]*f[2])/r<.82)continue;B=r;H=h}if(H){friendly(e,H);H.killer=e.id;H.fallK=mul(f,1.6);emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:H.pos});blowTo(H,W.d*1.25*strOf(e)*(bad?.5:1)*(W.fire&&!e.lt.lit?.5:1),e,'m_'+k);if(alive(H)&&(k=='axe'||k=='bar')&&random()<.4)breakLimb(H,floor(random()*4))}}
-function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.cd=sg?1.1:.75;e.anim={n:'shot',t:0,len:.5};e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:1.45,0]),base=aimDir(e),sp=(bad?.13:.012)+(hypot(e.vel[0],e.vel[2])>.5?.02:0)+(e.state=='crawl'?.025:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=sg?26:70;/* the real trunks, as the aim dot sees them (87-aim-dot.js) */const wall=solidRay(o,d,bt);if(wall!=null)bt=wall;for(const m of monsters()){if(!alive(m))continue;const a=add(m.pos,[0,.5,0]),b=add(m.pos,m.state=='down'?[sin(m.yaw)*2,.4,cos(m.yaw)*2]:[0,3.1,0]);const[q,tt]=raySeg(o,d,a,b);if(q<(sg?.95:.62)&&tt<bt+.2/* not through the trunk it hides behind */){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,sg?190*clamp(1.25-bt/24,.25,1):105,e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
+function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.cd=sg?1.1:.75;e.anim={n:'shot',t:0,len:.5};e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:1.45,0]),base=aimDir(e),sp=(bad?.13:.012)+(hypot(e.vel[0],e.vel[2])>.5?.02:0)+(e.state=='crawl'?.025:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=sg?26:70;/* the real trunks, as the aim dot sees them (87-aim-dot.js) */const wall=solidRay(o,d,bt);if(wall!=null)bt=wall;for(const m of monsters()){if(!alive(m))continue;const a=add(m.pos,[0,.5,0]),b=add(m.pos,m.state=='down'?[sin(m.yaw)*2,.4,cos(m.yaw)*2]:[0,3.1,0]);const[q,tt]=raySeg(o,d,a,b);if(q<(sg?.95:.62)&&tt<bt+.2/* not through the trunk it hides behind */){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,sg?260*clamp(1.25-bt/24,.25,1):140,e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
 function throwTool(e){e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9;e.yaw=e.look}
 function launch(e){const it=e.tool;if(!it)return;const d=aimDir(e);const o=add(e.pos,[0,e.state=='crawl'?.5:1.6,0]);const x=dropItem(e,'tool');const sp=(arms(e)<2?10:15)*(1+(strOf(e)-1)*.73);x.p=madd(o,d,.5);x.v=add(mul(d,sp),[0,2.2,0]);x.thr=1;x.by=e.id;if(it.k=='fork')x.d=[...d];x.w=it.k=='fork'?0:it.k=='rock'?2:11;x.q=null;itemDirty(x);emit('snd',{n:'whoosh',p:e.pos})}
 /* --- interaction --- */
@@ -6388,7 +6393,7 @@ function latch(m,t){setState(m,'tree');m.tree=treeRef(t);const T=trunkOf(m.tree)
 function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a tool: holding something, E has nothing to do (46-monster-play.js) */if(m.tool)return null;let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});let it=null;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&(THROWD[i.k]>10||i.k=='tq'||i.k=='flash'||i.k=='nvg'||i.k=='helm'))it=i;
  if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};return null}
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){waterDead(m,dt);return}
- if(G.t-m.hitT>30&&m.life<m.maxLife)m.life=min(m.maxLife,m.life+dt*1.3);
+ if(G.t-m.hitT>30&&m.life<m.maxLife)m.life=min(m.maxLife,m.life+dt*1.3*m.maxLife/700);
  if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;if(m.anim){m.anim.t+=dt*(m.anim.sp||1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=m.carry=='boulder';
@@ -11218,7 +11223,7 @@ function setQuality(v){store.set('q',v);if(playing()&&G.setup&&!G.winner){if(LB.
 function landOf(o){if(!o)return 1;if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){G.worldCode=code;for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt));applyOpts(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
-function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=800+nh*MON_PER_HUNTER;e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1)}else{const o=(hi-(nh-1)/2);const x=-4.2-abs(o)*.35-(hi%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}}e.away=!!d.away;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
+function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1)}else{const o=(hi-(nh-1)/2);const x=-4.2-abs(o)*.35-(hi%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}}e.away=!!d.away;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
  Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;$('pt').textContent=solo()?'Paused':'The night goes on';if(AU.ctx&&solo())AU.ctx.suspend();$('pinfo').textContent=ceil(max(0,G.len-G.t)/60)+' minutes until dawn. '+hunters().filter(alive).length+' of '+hunters().length+' people alive.'+(solo()?'':' Nothing stops while you are in here.');pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
@@ -12388,7 +12393,7 @@ function lobbyUI() {
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
@@ -12468,7 +12473,7 @@ $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
-for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
@@ -12690,19 +12695,22 @@ Object.assign(Net.on, {
    and the monsters get the life an extra hunter would have given them at the start. */
 function lateJoin(p) {
   const id = G.ents.reduce((a, e) => max(a, e.id), 0) + 1, S_ = lateSpot();
-  for (const m of monsters()) { m.maxLife += MON_PER_HUNTER; m.life += MON_PER_HUNTER }
+  const nh = hunters().length, ml = round(monLife() * (monBonus(nh + 1) - monBonus(nh)));   // what one more hunter at the start would have given
+  for (const m of monsters()) { m.maxLife += ml; m.life += ml }
   const d = {id, own: p.id, name: p.name, ap: p.ap};
   const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
   G.setup.ents.push({...d}); G.pids[p.pid] = id; G.setup.humans = (G.setup.humans || 0) + 1;
   store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   /* everyone else: add this person, and raise the monsters' life */
-  Net.send('add', {d, o: packEnt(e), rm: 0, ml: MON_PER_HUNTER});
+  Net.send('add', {d, o: packEnt(e), rm: 0, ml});
   /* the newcomer: in you come (so they stop waiting at the door), then the whole night as it is */
   Net.send('ok', {to: p.id, late: 1});
   Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: id, late: 1});
   pushLobby(); toast(cleanName(p.name) + ' joined');
 }
-const MON_PER_HUNTER = 230;   // a monster's life grows by this for each hunter at the start (startMatch in 90-menu-ui)
+/* a monster's life grows a little with more hunters (2.5% for each beyond the first, at most 15%), so a big group does
+   not face a weaker monster, but its life stays in range (owner msg 93: Normal around 600-800) */
+const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
 /* ---------- who may come into a night ----------
    The Players number is the most people a night holds, monsters and AI included. Every person in the night takes a
    place whatever happens to them: bots (Fill with bots), AI monsters, the dead (they watch), and people who left
@@ -13006,7 +13014,7 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
-  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
+  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
 const ADV_KEYS = ['amt', 'obj', 'hard', 'comp'];
