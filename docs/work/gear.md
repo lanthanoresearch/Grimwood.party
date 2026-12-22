@@ -76,3 +76,9 @@ character screen, and look right on the body in every pose, ragdoll and death.
    heat sight and sound sight. This holds while kits load, at the lowest quality, and when a garment fails to build.
 3. An automated test proves both: every garment and mix, body and pose; it fails on one visible skin vertex or triangle under cloth,
    and on any body triangle between neck and mid-thigh drawn in a skin material.
+
+### Seen while checking pictures (part of message 104)
+Shirts, coats and trousers follow the body so closely at the back that the crease of the buttocks shows through a flannel shirt (third
+person, by day and at night; stream/chat-phone's shots-phone-body and shots-phone-hand pictures). That counts as modelling nudity. Cloth
+bridges from hip to hip: no crease at the back, no navel, no nipples, no crotch shape, in any garment, body, height or build, standing,
+running, crouching and crawling. Look at every garment from behind and from below.
