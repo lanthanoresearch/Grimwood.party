@@ -149,12 +149,15 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made,
     devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length, age: ageView(a)});
   /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
-     Kept minimal: 'a' (18 or older), or 'm' with the day they turn 18 ('YYYY-MM-DD'), never the birthday itself.
-     A minor's account cannot be switched to adult before that day; on that day it becomes adult by itself. */
+     Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
+     never the birthday itself, not even its day. A minor's account cannot be switched to adult before that day; on
+     that day it becomes adult by itself. (An exact day, from an older page or account, is rounded up the same way.) */
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const monthOf = at => { const [y, m, d] = at.split('-').map(Number); if (d === 1) return at; const t = new Date(Date.UTC(y, m, 1)); return t.toISOString().slice(0, 7) + '-01'; };
   const today = () => new Date().toISOString().slice(0, 10);
   function ageOfAcc(a) {
     const g = a && a.age; if (!g) return '';
+    if (g.v == 'm' && DAY_RE.test(g.at) && monthOf(g.at) !== g.at) { g.at = monthOf(g.at); save(); }
     if (g.v == 'm' && DAY_RE.test(g.at) && g.at <= today()) { a.age = {v: 'a', set: Date.now(), was: 'm'}; save(); }
     return a.age.v == 'a' ? 'a' : 'm';
   }
@@ -164,8 +167,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     if (!v) return {err: 'Unknown answer.'};
     if (cur == 'm' && v == 'a') return {ok: 1, age: ageView(a), kept: 1};   // a minor stays one until the day they turn 18
     if (v == 'm') {
-      const at = String(m.at || ''), t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
+      let at = String(m.at || ''); const t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
       if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
+      at = monthOf(at);
       a.age = {v: 'm', at, set: Date.now()};
     } else a.age = {v: 'a', set: Date.now()};
     save(); return {ok: 1, age: ageView(a)};

@@ -11,7 +11,7 @@
 //     handed over when they come back, your other devices get a copy;
 //   - reports are written to data/reports.jsonl.
 // Usage: node scripts/test-chat-server.mjs        Needs: cd server && npm install
-import {spawn} from 'node:child_process';
+import {spawn, execFileSync} from 'node:child_process';
 import {mkdtempSync, writeFileSync, readFileSync, existsSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -54,13 +54,14 @@ async function device(id, name, tok) {
 }
 const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
+const monthOf = at => { const [y, m, d] = at.split('-').map(Number); return d === 1 ? at : new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7) + '-01' };
 try {
   /* ---- the age answer ---- */
   const A = await device('pa', 'Ada'), B = await device('pb', 'Bo'), C = await device('pc', 'Cy'), D = await device('pd', 'Di'), E = await device('pe', 'Ed');
   ok(A.me && A.me.age == null, 'a new account has no age answer yet');
   let r = await A.acct('age', {v: 'a'}); ok(r && r.ok && r.age.v == 'a', 'answer: 18 or older');
   await B.acct('age', {v: 'a'}); await E.acct('age', {v: 'a'});
-  r = await C.acct('age', {v: 'm', at: day(400)}); ok(r && r.ok && r.age.v == 'm' && r.age.at == day(400), 'answer: under 18, kept as the day they turn 18');
+  r = await C.acct('age', {v: 'm', at: day(400)}); ok(r && r.ok && r.age.v == 'm' && r.age.at == monthOf(day(400)) && r.age.at.endsWith('-01'), 'answer: under 18, kept only as the month they turn 18 (' + (r && r.age && r.age.at) + ')');
   r = await C.acct('age', {v: 'a'}); ok(r && r.age.v == 'm' && r.kept, 'a minor cannot switch to adult before that day');
   r = await D.acct('age', {v: 'm', at: day(-3)}); ok(r && r.err, 'a "turns 18" day in the past is refused as a minor answer');
   r = await D.acct('age', {v: 'm', at: day(20 * 366)}); ok(r && r.err, 'a "turns 18" day more than 19 years away is refused');
@@ -109,6 +110,19 @@ try {
   /* dead players' chat is marked for the dead */
   await sleep(8100); B.send('chat', {code, x: 'I died', k: 'dead', n: 'b1'}); r = await A.wait('chat', m => m.from == 'pb');
   ok(r && r.k == 'dead', 'a dead player\'s line is marked for the dead only');
+  /* in a night the server keeps the dead's lines among the dead (the host's 'lob' says who is dead) */
+  const lobP = [{id: 'pa', name: 'Ada', fc: A.me.fc}];
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pb']});
+  await sleep(200); for (const c of [A, B, G]) c.clear();
+  B.send('chat', {code, x: 'it is by the well', k: 'all', n: 'b2'}); r = await B.wait('chat', m => m.from == 'server' && m.n == 'b2'); await sleep(150);
+  ok(r && r.ok && r.got === 0 && !A.has('chat', m => m.from == 'pb') && !G.has('chat', m => m.from == 'pb'), 'in a night the living never get a dead player\'s line, even one sent as "all"');
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pb', 'pg']});
+  await sleep(200); B.send('chat', {code, x: 'it is by the well', k: 'all', n: 'b3'}); r = await G.wait('chat', m => m.from == 'pb');
+  ok(r && r.k == 'dead' && !A.has('chat', m => m.from == 'pb'), 'another dead player gets it, marked for the dead');
+  A.send('chat', {code, x: 'where?', n: 'a3'}); r = await B.wait('chat', m => m.from == 'pa');
+  ok(r && r.k == 'all', 'the dead still read the living');
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'lobby', P: lobP, cfg: {open: false, max: 6}});
+  await sleep(1400);
   /* block by friend code: neither side reaches the other */
   B.send('fr', {op: 'blk', fc: A.me.fc, v: 1}); r = await B.wait('fr', m => m.op == 'blk');
   ok(r && r.ok && r.v == 1, 'block someone met in a game by their friend code');
@@ -167,6 +181,16 @@ try {
   A.send('rep', {fc: X.me.fc, why: 'spam'}); r = await A.wait('rep'); ok(r && r.ok, 'or by friend code');
   const reps = existsSync(join(DATA, 'reports.jsonl')) ? readFileSync(join(DATA, 'reports.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l)) : [];
   ok(reps.length == 2 && reps[0].of == 'ugrown' && reps[0].why == 'harass' && reps[0].lines.length == 2, 'reports are written down for a person to read');
+  /* the owner reads them and bans someone from chat and voice (server/reports.mjs), no restart */
+  const tool = (...a) => execFileSync(process.execPath, [join(root, 'server/reports.mjs'), ...a], {env: {...process.env, DATA_DIR: DATA}}).toString();
+  const list = tool();
+  ok(/Grown \[ugrown/.test(list) && /kept shouting/.test(list) && /Most reported/.test(list), 'the reports tool lists them, with who is reported most');
+  ok(/kept out/.test(tool('ban', 'ugrown', 'harassment')), 'the reports tool bans an account from chat and voice');
+  await sleep(10500); G.clear();
+  G.send('chat', {code, x: 'hello again', n: 'g9'}); r = await G.wait('chat', m => m.from == 'server' && m.n == 'g9');
+  ok(r && r.err == 'banned', 'a banned account cannot send game chat (' + (r && r.err) + ')');
+  G.send('ice', {}); r = await G.wait('ice', m => m.from == 'server'); ok(r && r.err == 'banned' && !r.ice, 'nor get voice relay addresses');
+  tool('unban', 'ugrown');
 
   /* ---- nothing of a game's chat is stored ---- */
   await sleep(700);

@@ -337,6 +337,8 @@ wss.on('connection', (ws, req) => {
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back
       r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;
       if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
+      // who is dead or watching in the night (chat.js keeps the dead's chat among the dead)
+      r.dead = ph === 'night' && Array.isArray(m.dead) ? new Set(m.dead.slice(0, 32).map(x => String(x).slice(0, 40))) : null;
       SOC.roomChanged(r);   // friends see the game's phase and size
       out = JSON.stringify(m);
     }

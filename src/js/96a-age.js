@@ -2,15 +2,18 @@
    Asked once, the first time the game opens (right after the "Before you go in" warning), before any chat.
    - Yes: text chat and voice chat with everyone are available (each can still be turned off in Settings).
    - No: the birthday is asked. Under 18: voice chat and chat with people who are not your friends are off and
-     cannot be turned on; messages with friends still work. Only the answer is kept, and for a minor the day they
-     turn 18 (so it opens by itself then) - never the birthday. The account keeps the same, so another device signed
+     cannot be turned on; messages with friends still work. Only the answer is kept, and for a minor the first day
+     of the month after the one they turn 18 in (so it opens by itself then) - never the birthday, not even its day. The account keeps the same, so another device signed
      in to it knows too, and the server refuses game chat and voice to anyone who is not an adult (server/chat.js).
    - Nobody can flip it back in the menus: Settings only shows the state. An adult may say they are under 18. */
 const AGE = {v: '', at: '', asked: false};
-{ const a = store.get('age', null); if (a && (a.v == 'a' || a.v == 'm' && /^\d{4}-\d{2}-\d{2}$/.test(a.at))) { AGE.v = a.v; AGE.at = a.at || '' } }
+/* 'YYYY-MM-DD' -> the 1st of the next month ('YYYY-MM-01' stays): what is kept says only the month */
+const ageMonth = at => { const [y, m, d] = at.split('-').map(Number); if (d == 1) return at; const t = new Date(y, m, 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-01' };
+{ const a = store.get('age', null); if (a && (a.v == 'a' || a.v == 'm' && /^\d{4}-\d{2}-\d{2}$/.test(a.at))) { AGE.v = a.v; AGE.at = a.v == 'm' ? ageMonth(a.at) : ''; if (AGE.at != (a.at || '')) store.set('age', {v: AGE.v, at: AGE.at}) } }
 const ageToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
-/* the day someone born on y-m-d turns 18 (29 February: 1 March in a year without one) */
-function age18(y, m, d) { const t = new Date(y + 18, m - 1, d); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0') }
+/* when someone born on y-m-d counts as 18 here: the 1st of the month after the one they turn 18 in (a few weeks
+   late at most, and the day of their birthday is never kept) */
+function age18(y, m, d) { const t = new Date(y + 18, m, 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-01' }
 function ageSave() { store.set('age', AGE.v ? {v: AGE.v, at: AGE.v == 'm' ? AGE.at : undefined} : null) }
 /* 'a' adult, 'm' minor, '' not answered yet. A minor's day coming makes them an adult. */
 function ageState() {
@@ -23,7 +26,7 @@ function ageTell() { if (Net.kind == 'online' && ME.tok && AGE.v) Net.send('acct
 /* what the account says (hello, or another device answered): the stricter answer wins */
 function ageFrom(g) {
   const was = AGE.v;
-  if (g && g.v == 'm') { AGE.v = 'm'; AGE.at = g.at || AGE.at }
+  if (g && g.v == 'm') { AGE.v = 'm'; AGE.at = g.at && /^\d{4}-\d{2}-\d{2}$/.test(g.at) ? ageMonth(g.at) : AGE.at }
   else if (g && g.v == 'a') { if (AGE.v != 'm') AGE.v = 'a' }
   else if (AGE.v) ageTell();                       // the account has no answer yet: give it this device's
   if (AGE.v == 'm' && g && g.v != 'm') ageTell();  // this device knows they are under 18: the account must too
@@ -53,7 +56,7 @@ function ageBirthday(then) {
   const msg = el('p', 'agemsg', '');
   row.append(mS, dS, yS);
   body.append(el('p', 'agep', 'When is your birthday?'), row,
-    el('p', 'agep dim', 'Only the day you turn 18 is kept, so chat can open by itself then. Your birthday is not stored or sent anywhere.'), msg);
+    el('p', 'agep dim', 'Only the month you turn 18 is kept, so chat can open by itself after it. Your birthday is not stored or sent anywhere.'), msg);
   const done = () => {
     const y = +yS.value, m = +mS.value, d = +dS.value;
     if (!y || !m || !d) { msg.textContent = 'Pick the month, the day and the year.'; return false }

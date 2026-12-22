@@ -34,6 +34,18 @@ function pplSet(id, k, v) {
 const chatNight = () => typeof G != 'undefined' && !!G.setup && G.phase != 'menu' && !G.winner && (G.phase == 'play' || G.phase == 'cut');
 const chatDead = () => chatNight() && !!G.me && !alive(G.me);
 const chatCanSee = k => k != 'dead' || !chatNight() || !G.me || !alive(G.me);
+/* the host tells the server who is dead or watching in a night ('lob'), so the server itself keeps the dead's lines
+   from the living (a changed page cannot read them): everyone in the game without a living person */
+function chatDeadIds() {
+  if (!chatNight() || !G.ents) return [];
+  return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return !e || !alive(e) }).map(p => p.id);
+}
+/* the host says so as soon as it changes, not only every few seconds */
+setInterval(() => {
+  if (!LB.host || LB.solo || !chatGame()) return;
+  const k = chatDeadIds().join();
+  if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
+}, 400);
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
@@ -61,7 +73,7 @@ function chatSend(text) {
   setTimeout(() => { const l = CHAT.L.find(l => l.n == n); if (l && l.st == 'send') { l.st = 'err'; l.err = 'Not sent: no answer from the server.'; chatChanged() } }, 8000);
   return '';
 }
-const CHAT_ERR = {minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
+const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
   fast: 'Slow down a little.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {

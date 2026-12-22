@@ -2,7 +2,8 @@
 //
 // What the server does, and what it never does:
 // - Game chat ({t:'chat'}) is passed from one player to the others in the same game and forgotten at once: nothing
-//   is written down, so when the game goes away its chat is gone. Only adults take part (the account's age, set by
+//   is written down, so when the game goes away its chat is gone. In a night the dead talk only to the dead (the
+//   host's 'lob' says who is dead). Only adults take part (the account's age, set by
 //   the age question; see social.js), blocked people never reach each other, and personal details (phone numbers,
 //   emails, addresses, links, handles on other apps) are refused here too, with the same detector the page uses
 //   (src/js/71-filter.js, piiFind), in case a page was changed to skip it.
@@ -14,8 +15,10 @@
 //   short-lived HMACs of a secret shared with coturn (deploy/turnserver.conf, the "REST API" scheme), so a relay
 //   on our own server serves only our players.
 // - Reports ({t:'rep'}) are appended to data/reports.jsonl for a person to read: who reported whom, why, and the few
-//   lines of chat the reporter chose to attach (what they saw on their own screen).
-import {readFileSync} from 'node:fs';
+//   lines of chat the reporter chose to attach (what they saw on their own screen). `node server/reports.mjs` lists
+//   them; `node server/reports.mjs ban <account>` takes someone out of game chat and voice (data/chat-bans.json,
+//   read again here within 10 seconds, no restart).
+import {readFileSync, statSync} from 'node:fs';
 import {appendFile, mkdir} from 'node:fs/promises';
 import {createHmac, randomBytes} from 'node:crypto';
 import {join} from 'node:path';
@@ -60,23 +63,40 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const queue = new Map();                   // account id -> [{at, msg}] friend messages waiting for them
   const recent = new Map();                  // room code -> Map(socket id -> account id) of everyone who chatted there (for reports)
   let seq = 0;
-  const adult = ws => SOC.ageOf(ws) === 'a';
+  /* accounts kept out of game chat and voice by the owner (server/reports.mjs ban) */
+  const BANS = join(DATA, 'chat-bans.json');
+  let bans = new Set(), bansAt = -1;
+  const bansLoad = () => {
+    let t = 0; try { t = statSync(BANS).mtimeMs; } catch (e) { t = 0; }
+    if (t === bansAt) return; bansAt = t;
+    try { const j = t ? JSON.parse(readFileSync(BANS, 'utf8')) : {}; bans = new Set(Object.keys(j && j.byAcc || {})); }
+    catch (e) { log('chat: could not read chat-bans.json', e.message); }
+  };
+  bansLoad(); setInterval(bansLoad, 10e3).unref();
+  const banned = ws => !!(ws.acc && bans.has(ws.acc));
+  const adult = ws => SOC.ageOf(ws) === 'a' && !banned(ws);
+  const notWhy = ws => banned(ws) ? 'banned' : SOC.ageOf(ws) === 'm' ? 'minor' : 'age';
   const apart = (x, y) => !!(x.acc && y.acc && SOC.blocked(x.acc, y.acc));
 
   /* ---------- game chat: {t:'chat', code, x, k} -> everyone else in the game who may read it ---------- */
   function roomChat(ws, r, m) {
     const err = (why, extra) => send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, err: why, n: m.n, ...extra});
     if (!ws.acc) return err('sign');
-    if (!adult(ws)) return err(SOC.ageOf(ws) === 'm' ? 'minor' : 'age');
+    if (!adult(ws)) return err(notWhy(ws));
     if (!allow('c:' + ws.id, 6, 8e3) || !allow('cm:' + ws.acc, 40, 60e3)) return err('fast');
     const x = txt(m.x, CHAT_MAX);
     if (!x) return;
     if (!piiFind) return err('off');
     const p = piiFind(x);
     if (p) return err('pii', {k: p.k});
-    const out = JSON.stringify({t: 'chat', from: ws.id, code: r.code, x, k: m.k === 'dead' ? 'dead' : m.k === 'team' ? 'team' : 'all', n: m.n, at: Date.now()});
+    let k = m.k === 'dead' ? 'dead' : m.k === 'team' ? 'team' : 'all';
+    // in a night the host says who is dead (r.dead, from 'lob'): what the dead say reaches only the dead, whatever
+    // their page claims, so a changed page cannot let the living read it
+    const dead = r.meta && r.meta.ph === 'night' && r.dead ? r.dead : null;
+    if (dead && dead.has(ws.id)) k = 'dead';
+    const out = JSON.stringify({t: 'chat', from: ws.id, code: r.code, x, k, n: m.n, at: Date.now()});
     let got = 0;
-    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws)) { send(c, out); got++; }
+    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !(k === 'dead' && dead && !dead.has(c.id))) { send(c, out); got++; }
     if (!recent.has(r.code)) recent.set(r.code, new Map());
     recent.get(r.code).set(ws.id, ws.acc);
     send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got});
@@ -84,7 +104,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   /* ---------- voice signalling: offers, answers and ICE candidates between two adults in one game ---------- */
   function roomRtc(ws, r, m, raw) {
     if (raw.length > RTC_MAX || typeof m.to != 'string') return;
-    if (!adult(ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: SOC.ageOf(ws) === 'm' ? 'minor' : 'age', peer: m.to});
+    if (!adult(ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: notWhy(ws), peer: m.to});
     if (!allow('r:' + ws.id, 300, 10e3)) return;
     for (const c of r.socks) if (c.id === m.to) {
       if (c === ws || !adult(c) || apart(c, ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: 'peer', peer: m.to});
@@ -111,8 +131,9 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const TURN = String(process.env.GW_TURN_URLS || '').split(',').map(s => s.trim()).filter(Boolean);
   const TURN_SECRET = process.env.GW_TURN_SECRET || '';
   const TURN_TTL = 6 * 3600;
+  log('voice relay (TURN): ' + (TURN.length && TURN_SECRET ? TURN.join(' ') : 'not set up, STUN only (deploy/TURN.md)'));
   function ice(ws) {
-    if (!adult(ws)) return send(ws, {t: 'ice', from: 'server', to: ws.id, err: SOC.ageOf(ws) === 'm' ? 'minor' : 'age'});
+    if (!adult(ws)) return send(ws, {t: 'ice', from: 'server', to: ws.id, err: notWhy(ws)});
     const L = STUN.length ? [{urls: STUN}] : [];
     if (TURN.length && TURN_SECRET) {
       // coturn use-auth-secret: username "<expiry>:<who>", password base64(HMAC-SHA1(secret, username))
