@@ -44,18 +44,28 @@ function spotOK(x, z, far = 0) {
   let t = 0; treesNear(x, z, q => { if (hypot(q.x - x, q.z - z) < (q.r || .4) + 1) t = 1 }); return !t;
 }
 /* the monsters' start: plenty far from the hunters (who start by the overlook at the middle), the same on every machine */
-function farSpot(seed, k) {
+function farSpot(seed, k, avoid = []) {
   const h = codeSeed(String(seed) + 'far'), R0 = clamp(WR * .3, 220, 360);
+  /* (and, for the first tries, not sitting on the way out: the flares are the hunters' to reach) */
   for (let t = 0; t < 80; t++) {
     const a = (h % 6283) / 1000 + k * 2.4 + t * .61, r = R0 * (1 - (t % 4) * .07), x = cos(a) * r, z = sin(a) * r;
-    if (spotOK(x, z)) return [x, z];
+    if (spotOK(x, z) && (t >= 60 || !avoid.some(p => hypot(p[0] - x, p[2] - z) < 170))) return [x, z];
   }
   return null;
 }
 /* the places tasks can be at (houses, barns, old cars, lamps, camps), nearest first, within reach of the start */
 function modePlaces(seed) {
+  const K = modePlaces.k || (modePlaces.k = {}); if (K.seed === seed && K.R === REGL && K.n == REGL.length && K.L) return K.L.slice();
   const maxR = clamp(WR * .45, 260, 520), rnd = rng(codeSeed(String(seed) + 'pl'));
-  return REGL.filter(r => r.S && rimDist(r.x, r.z) < -90 && hypot(r.x, r.z) > 40 && hypot(r.x, r.z) < maxR).map(r => [r, rnd()]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+  /* the places reached from the start without crossing a river come first (AI and people alike get there) */
+  const L = REGL.filter(r => r.S && rimDist(r.x, r.z) < -90 && hypot(r.x, r.z) > 40 && hypot(r.x, r.z) < maxR).map(r => [r, rnd() + (dryLine(0, 0, r.x, r.z) ? 0 : 1)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+  Object.assign(K, {seed, L, R: REGL, n: REGL.length}); return L.slice();
+}
+/* no water on the straight way from (x0,z0) to (x1,z1), looked at every 3 m */
+function dryLine(x0, z0, x1, z1) {
+  const d = hypot(x1 - x0, z1 - z0), n = ceil(d / 3);
+  for (let i = 1; i < n; i++) { const t = i / n; if (waterAt(lerp(x0, x1, t), lerp(z0, z1, t)) != null) return false }
+  return true;
 }
 /* a task's spot at a place: by the workbench in a barn, the table in a cabin, the driver's door of a car */
 function taskAt(r) {
@@ -65,7 +75,8 @@ function taskAt(r) {
 /* an open spot far out (a flare to reach), seeded */
 function openFar(rnd, minR) {
   const maxR = clamp(WR * .5, 280, 560);
-  for (let t = 0; t < 200; t++) { const a = rnd() * TAU, r = lerp(minR, maxR, rnd()), x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z)) return [x, terrainH(x, z), z] }
+  /* (the first 150 tries also want a way there from the start that crosses no river) */
+  for (let t = 0; t < 200; t++) { const a = rnd() * TAU, r = lerp(minR, maxR, rnd()), x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && (t >= 150 || dryLine(0, 0, x, z))) return [x, terrainH(x, z), z] }
   return [cos(1) * minR, terrainH(cos(1) * minR, sin(1) * minR), sin(1) * minR];
 }
 const tk = (k, p, nm, o = {}) => ({k, p, nm, ...o});
@@ -125,8 +136,8 @@ function modeStart(s) {
   G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
   G.mp = modePlan(s);
   /* the monsters start plenty far away (owner msg 88), each somewhere else */
-  let k = 0;
-  for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
+  let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
+  for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
   coldFx.l = 0; modeTick.t = 0; coldFx(0);
 }

@@ -25,6 +25,8 @@
  .seg.modes.step>button[data-v]:not([aria-pressed=true]),.seg.lens.step>button[data-v]:not([aria-pressed=true]){display:none}
  .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
  .seg.modes.step small{display:none}
+ /* the longest mode name (Survive the night) fits between the arrows */
+ #hostOnly .seg.modes.step{width:min(250px,62vw)}
  #mapsec #modeRow,#mapsec #lenRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
  #modeD{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
 }
@@ -83,8 +85,9 @@
 @media (max-height:500px){#mobj{padding:6px 10px 7px;max-width:44vw}#mobj b{font-size:15px}}
 /* short screens: Quick play beside Play, so the menu is no taller than before */
 @media (max-height:500px){
- .mnav{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+ .mnav{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
  .mnav>*:not(#bPlay):not(#bQuick){grid-column:1/-1}
  .mnav:has(#bQuick[hidden]) #bPlay{grid-column:1/-1}
- .mnav .qp{min-height:48px}
+ .mnav .qp{min-height:48px;padding:0 6px}
+ .mnav .qp span{white-space:nowrap}.mnav .qp small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
