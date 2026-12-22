@@ -29,6 +29,7 @@ const ACTS = [
   {id: 'bind', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
   {id: 'head', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'ask', n: 'Ask a teammate for what they carry', c: 'h', k: []},
+  {id: 'grab', n: 'Monster: grab someone', c: 'm', k: ['KeyF'], simple: 1},
   {id: 'sight', n: 'Monster: night sight', c: 'm', k: ['KeyQ'], p: ['b3'], simple: 1},
   {id: 'roar', n: 'Monster: roar', c: 'm', k: ['KeyR'], p: ['b11'], simple: 1},
   {id: 'map', n: 'Monster: show or hide the map', c: 'm', k: ['KeyM'], p: ['b8']},
@@ -48,7 +49,7 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 function bindDef(dev, a) {
   const A = ACT[a]; if (!A) return [null, null];
   if (dev == 'kb') {
-    const L = (KBL[S.kbl] || KBL.wasd)[1], p = L[a] ?? A.k[0] ?? null; let s = A.k[1] ?? null;
+    const L = (KBL[S.kbl] || KBL.wasd)[1], p = L[a] ?? (a == 'grab' ? L.light : null) /* the hunter's light key */ ?? A.k[0] ?? null; let s = A.k[1] ?? null;
     /* a layout that moved a key to where the usual second binding is (the arrow keys layout) keeps it once */
     if (s && (s == p || Object.values(L).includes(s))) s = null;
     return [p, s];
@@ -167,6 +168,8 @@ function actOn(a, dev, tok) {
     case 'dropl': IN.e.x = 1; break;
     case 'light': IN.e.f = 1; break;
     case 'head': IN.e.n = 1; break;
+    /* the creature's grab: a press grabs, held it goes on trying (46c-monster-combat); the controller's is Aim with empty hands */
+    case 'grab': IN.e.grab = 1; IN.d.grab = 1; break;
     case 'sight': IN.e.q = 1; break;
     case 'roar': IN.e.roar = 1; break;
     case 'view': S.fp = !S.fp; saveAll(); break;
@@ -181,7 +184,7 @@ function actOn(a, dev, tok) {
 /* and when it comes back up */
 function actOff(a, dev) {
   switch (a) {
-    case 'fwd': case 'back': case 'left': case 'right': case 'bind': case 'lookL': case 'lookR': case 'lookU': case 'lookD': case 'jump': case 'run': IN.d[a] = 0; break;
+    case 'fwd': case 'back': case 'left': case 'right': case 'bind': case 'lookL': case 'lookR': case 'lookU': case 'lookD': case 'jump': case 'run': case 'grab': IN.d[a] = 0; break;
     case 'crouch': if (!(G.me && G.me.mon && dev == 'pad')) crUp(); break;
     case 'use': useUp(); break;
     case 'aim': IN.rmb = 0; throwAimUp(); break;

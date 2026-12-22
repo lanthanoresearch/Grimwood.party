@@ -75,6 +75,83 @@ attacking and stuff isn't like glitching and fuzzing around all over the place."
 - Blood is natural: the right amount for the wound, dark red, soaking into clothing and ground, drips and smears that follow
   movement, no bright cartoon splashes or floating sprites; stays creepy rather than gory (DESIGN.md).
 
+## As built (stream monster-combat)
+Code: src/js/46c-monster-combat.js (the blows, grabs, tree catch, regen), with hooks in 40-sim (monsterStep, hurtMon,
+struggle, trample, killStep), 11-rig (poses: claw arcs, smash, barge, stomp foot, hold, slam, throw), 41-ragdoll (feet push
+bodies), 85-fx (blood, dust, stomp and fling reactions, grips while held), 87-aim-dot, 86-hud-touch, 50-ai.
+- Attack picks the blow by context: something in the fist = club (monBash); galloping (>5.6 m/s) = shoulder barge; someone on
+  the ground within 2.9 m in front = stomp; otherwise claw swipes. Holding attack on the first swipe for .24 s winds up the
+  overhead smash (up to 1 s of charge).
+- Claw combo: left across, right across, right backhand (3rd hits harder: 34-41 vs 24-31 life; the claws' tips beyond
+  2.55 m rake for 55%). A press after .3 s into a swing is buffered and cuts the recovery at .58 s. Each swipe sweeps its arc
+  frame by frame (.26-.58 s): EVERY standing hunter the hand passes through is hit once, pushed along the swing and away;
+  loose items in the arc fly. People lying down are under the claws (that is what the stomp is for). The full blow (and
+  the knock-down) lands only on the line it drives along: within .28 m of its heading's line (fading out by .45 m);
+  anyone else the arm sweeps through is raked (55%, a stagger). That keeps the dodge: a sideways break as the charge
+  starts is only raked from 3.5 m (MC.core; scripts/test-monster-fair.mjs).
+- In deep water (swimming) it still swipes (46c monSwimStrike; the arms leave the stroke for the blow, 48-water-look);
+  no stomp, barge, smash or grab from the water. Test: scripts/test-monster-swim.mjs.
+- Smash: 36-74 by charge, radius 2.7-3.4 m round where the fists land 2 m in front; hits everyone, people on the ground too.
+- Barge: 20-30, knocks everyone in a 1.9 m x 2.4 m box in front aside (it keeps galloping, 14% slower per body).
+- Stomp: walks to stand ~1 m behind the body, lifts the foot (to .32 s), drives it down (.42 s), keeps it planted to .72 s.
+  The rig plants the sole on the body where its ragdoll lies; the ragdoll is pushed out from under the foot (41-ragdoll
+  ragPushers), gets a downward impulse, dust and a heavy sound. What is under the sole decides it: head = dead, torso 50-62,
+  a limb 25 and it breaks, nothing (they rolled clear) = only dust. Walking over people is a real step now (40-sim
+  trample): only a planted foot, only while moving: torso 16-42 and head 26-56 by speed, a limb 8 (it breaks only at a
+  gallop); no instant kills.
+- Hit feedback: 70 ms hit-stop on the creature's swing, camera shake and pad rumble for whoever is in it, thud/crunch,
+  hurt sound, the victim's ragdoll pushed by the blow's direction (.5 stagger, 1 knock-down, 1.35-1.45 thrown).
+- Blood: dark drops thrown along the blow, every third lands and leaves a small pool that soaks into the ground (the
+  terrain shader), a drip trail from the wounded and the held; no mist sprites. Pools cap at 110, small spots go first.
+- Grab is its own button (Aim with empty hands / F / pad aim trigger / touch Grab, which replaces Throw when empty-handed).
+  Contact at .36 s (.5 s for someone low), 2.35 m. Then state 'hold': the victim's chest is anchored between the creature's
+  real hands every frame (holdPlace from the rig's haL/haR), it walks 2.1 m/s (runs 4.2) carrying them. Use = slam (42,
+  bystanders within 1.6 m go over), Aim release = throw along the aim (13 m/s, 16 life, bowls over anyone hit), Grab/Use
+  again = finish (neck or torn in two, parts stay in its hands: killStep places the victim with holdPlace), Drop = let go.
+- Held people only hurt the creature through the designed struggle: an armed victim strikes at the face every 1.1 s
+  (.8 s with a gun) with a visible arm-to-face strike (ragdoll wrists pulled to the head) and a sound; escaping no longer
+  damages it. Small hits while it holds someone no longer make it drop them (25+ does).
+- Tree leap: in the air holding Jump (or Act), within 1 m of a trunk: it catches it if slow (<3.2 m/s) or meeting it within
+  60 degrees of head-on; otherwise, coming in fast (>5.5 m/s) and partly into it, it glances off, goes down as a ragdoll for
+  about a second and gets up where it lies (on its feet again about 1.5 s after the impact; damage only over 12 m/s).
+  The bark and the boards stopping its hands are eased over a few frames (11-rig absorb 'hs'), so a glancing leap never
+  snaps an elbow or a wrist (test-monster-tree.mjs: bone snaps under .4 m a frame).
+- Aim dot: placed at the target's body (pos + 1.22 x height, .3 for low bodies) not its animated chest, glides at fixed
+  rates, lock hysteresis; while holding someone it shows the throw arc landing point.
+- Map (monster HUD): running hunters are a pinpoint dot at their real position, walking a medium circle (17 m), crouched
+  26 m, still 62 m and slowly drifting; shots and splashes sharpen it; the circle shrinks fast and grows slowly. The AI
+  monster uses the same fuzz.
+- Touch: the monster has its own first/third-person button (when the view-button setting is on) beside heat sight.
+- AI monster: mostly swipes, smashes when two or more are close, sometimes grabs, then throws at a nearby hunter, slams or
+  finishes.
+
+- Walls (owner message 84; 46c wallHit/wallCut/monCanTouch): no blow, grab, stomp, club or AI strike lands on anyone
+  unless the line from the creature's chest to theirs is clear of building walls, door lintels and roofs (doors and the
+  barn's side opening are open). Its body never shows through a wall: head, shoulders, elbows and feet that went past
+  the boards push the whole body back (monWallBody, also in the client's own prediction), the wrists stop a hand's
+  length short of the boards (wallStop), elbows bend away from a wall (wallElbow), and someone in its hands is never
+  carried into one (monWallHold). Test: scripts/test-monster-walls.mjs (fails without the rules); pictures:
+  scripts/shots-monster-walls.mjs.
+- Every footfall is a stomp (owner message 85; 46c trample): each time one of its feet or knuckles comes down (the
+  rig plants it: the end of a step or of a leap), the sole (ankle to toes, from the rig) is tested against the real
+  body parts of anyone lying there; no area, no cooldown. Weight by speed (a step, a gallop) and by leap. Head, chest
+  (12-56), limb (5-12, breaks at a run or from a leap); a leap or a gallop onto the head kills. A body curled up
+  between its feet is straddled, as it would be. A leap at someone on the ground bends to come down on them
+  (monPounce). Dead bodies are only pushed down. Test: scripts/test-monster-stomps.mjs.
+- Bodies keep their speed: clearOf (20-world) used to write p*k/k back every frame, which the ragdoll read as a
+  collision that ate its speed; a thrown person now flies ~10 m and is hurt (and can die) hitting a trunk or wall.
+- Ways to die (owner message 84; 46c MON_DIE): claw, backhand, smash, ram, stomp (head), crush, trample, pounce, slam,
+  thrown, thrown into a tree, thrown against a wall, bowled over by a thrown body, carried off into the dark (finished
+  25 m+ from where it took them), head bitten off, torn in half, throat, clubbed with each thing it can pick up; each
+  has its own words on the death screen, is credited to the creature (killH kept dropping it for smash/slam/thrown),
+  and is the cause the achievements stream reads (h.how).
+- Tree leap: a fast leap that scrapes along the bark and slows below 3.2 m/s no longer takes hold at a bad angle
+  (m.airS, the fastest it flew on this leap).
+- Its hands never flick round a trunk: a wrist reaching through a trunk stops where the reach meets the bark (46c
+  trunkStop, eased over a few frames), instead of being pushed straight out of the wood, which threw a hand 1-2 m to
+  the other side in one frame when a leap skimmed past a tree. test-monster-tree.mjs now judges a leap by the angle it
+  really meets the trunk at (a leaning or crooked trunk is not where the aim at 2 m says) and checks bone snaps < .65 m.
+
 ## Added later by the owner (message 72): involuntary screams; screams sharpen the monster's map
 "Make sure screams are involuntary so that when the monster roars, he might sometimes get screams and stuff. Make sure that
 whenever players scream or stuff happens, that the circles narrow down a little bit so the monster has like a couple seconds
@@ -92,7 +169,9 @@ where he can tell where things are or stuff a little bit better."
 - A plethora of unique ways to die (and the achievements for them, achievements.md).
 - The creature can break furniture and get into every building (through roofs in places, never through walls; world-buildings.md).
 - A heat decoy dropped by a hunter can fool the creature's heat sight and its AI (gear.md).
-- The scarf gives a hunter a tiny extra chance not to have the neck ripped out.
+- The scarf gives a hunter a tiny extra chance not to have the neck ripped out. Built (46c scarfSave, MC.scarf): when the creature
+  finishes someone at the head or the throat, a worn scarf gives a 9% chance the teeth catch in it: they are dropped
+  alive (18 life), once a night. Test: test-monster-stomps.mjs.
 
 ## Added later (owner message 93)
 - Done in 40-sim.js/90-menu-ui.js/94-play-flow.js: Normal monster life 700 (Weak 400, Tough 1100, Ridiculous 2500: "Monster
@@ -100,3 +179,15 @@ where he can tell where things are or stuff a little bit better."
   Damage to the monster spreads widely (MON_MELEE): hands 1.5, stick 5, rock 8, bar 18, fork 30, axe 45; revolver 140,
   shotgun up to 260 close. Regen scales with life. Test: scripts/test-monster-life.mjs. stream/monster-combat
   (life 520) must merge onto this, keeping the toughness setting and these numbers unless the owner says otherwise.
+- So that it can really die (fix round 1, measured in balance.md):
+  - Healing: none until 30 s after its last wound, then a whole life in 4 minutes (1.5x while it feeds or with nobody
+    within 30 m), so it still fills all the way back up, but wounds from one fight are still there for the next
+    (was 10 s and 48 s: a revolver hit was gone in 20 s). 46c MC.regenDelay/regenRate/regenFast.
+  - The AI monster leaves to lick its wounds only after a hard one (15% of its life early in the night, 26% late; was
+    5.5-14%, so any hit sent it off) and rests 16-32 s (scaled as before), so it comes back still hurt. 50-ai.js.
+  - The same spread for everything that hurts it: thrown (MON_THROW: stick 3, rock 6, crowbar 12, pitchfork 26, axe
+    32), blows from in its hands (70% of the swing: a stick 3.5), guns (MON_GUN: revolver 140, shotgun 260 close)
+    wherever they are fired, in its hands too (was 60/110 point blank).
+  - Revolvers lying in the woods hold 6 rounds (owner message 83; the gear stream adds ammo to find).
+  - Monster toughness has a line under it: its life in revolver shots and axe blows, and that it holds whoever plays
+    the monster (AI monster is only how well the AI plays). Pictures: scripts/shots-monster-toughness.mjs.

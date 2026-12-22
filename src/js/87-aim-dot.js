@@ -16,11 +16,16 @@ function aimDotEl() {
 }
 /* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot follows the
    arc to where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
-function throwAimDown(gun) { const m = G.me, t = m && thrown(m); IN.thg = gun && t && t.ammo > 0 ? performance.now() : 0; IN.thw = !!(t && (m.mon || !(t.ammo > 0) || IN.thg) && alive(m)) }
+function throwAimDown(gun) {
+  const m = G.me, t = m && thrown(m); IN.thg = gun && t && t.ammo > 0 && !m.mon ? performance.now() : 0;
+  IN.thw = !!(m && alive(m) && (t && (m.mon || !(t.ammo > 0) || IN.thg) || m.mon && m.state == 'hold'));
+  /* the creature with empty hands: Aim is its grab (46c-monster-combat) */
+  if (m && m.mon && alive(m) && !m.tool && m.state != 'hold' && m.state != 'kill') { IN.e.grab = 1; IN.d.grab = 1 }
+}
 /* a loaded gun goes only on a deliberate hold of the touch Throw button: a stray tap next to Run and Jump must never
    throw away the best thing you have (critic round 1) */
 function throwAimUp() {
-  if (!IN.thw) return;
+  IN.d.grab = 0; if (!IN.thw) return;
   const g = IN.thg; IN.thw = 0; IN.thg = 0;
   if (g && performance.now() - g < 380) { say('Hold Throw, then let go, to throw a loaded gun away.', 2.2); return }
   IN.e.thr = 1;
@@ -28,7 +33,7 @@ function throwAimUp() {
 /* what a throw would throw: what is in your hands, else (a person) the torch or flashlight (owner message 83: the
    secondary button throws every held thing) */
 const thrown = e => e.tool || (!e.mon && e.lt) || null;
-const throwAiming = e => !!(IN.thw && IN.rmb && thrown(e));
+const throwAiming = e => !!(IN.thw && IN.rmb && (thrown(e) || e.mon && e.state == 'hold'));
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
   if (!CAMV.D) return aimDir(e);
@@ -112,9 +117,23 @@ function aimPoint(e) {
     if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
       /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
       return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], pointFirst(k) ? d : [sin(e.look + 1.4), .2, cos(e.look + 1.4)], pointFirst(k) ? 0 : 8) }
-    /* claws or a club: the person it would lock on to, else the end of its reach */
-    const H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
-    if (H) { const W = H.rig && H.rig.w; return {p: W && W.che ? [...W.che] : add(H.pos, [0, 1.2, 0]), who: H} }
+    /* someone in its hands: Aim shows where they will come down if it throws them (46c monRelease) */
+    if (e.state == 'hold') {
+      const up = clamp(d[1], -.1, .55), h = norm([d[0], 0, d[2]]), s = MC.throwV;
+      if (throwAiming(e)) return aimArc(add(holdPoint(e), mul(h, .4)), [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)], .3, e.id, false);
+      return {p: madd(eye, d, 6), who: null, none: 1};
+    }
+    /* claws or a club: the person it would lock on to, else the end of its reach. The lock holds on (a looser
+       range and cone) until someone else is clearly better, so the dot never flickers between two people */
+    let H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
+    const P = AIMD.lk != null ? G.ents.find(x => x.id == AIMD.lk) : null;
+    if (P && P !== H && alive(P) && P.state != 'held' && P.state != 'pinned') {
+      const v = sub(P.pos, e.pos), r = hypot(v[0], v[2]), c = r < 1.2 ? 1 : (v[0] * d[0] + v[2] * d[2]) / (r * max(.05, hypot(d[0], d[2])));
+      if (r < (t ? MA.range + .4 : MA.range) + .9 && c > MA.cone - .14 && abs(v[1]) < 2.8) H = P;
+    }
+    AIMD.lk = H ? H.id : null;
+    /* the dot sits on the body, not on a joint that bobs with every breath */
+    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * ((H.ap && H.ap.h) || 1), 0]), who: H};
     const r = aimRay(eye, d, t ? 3.4 : 3.8, e); return r;
   }
   const crawl = e.state == 'crawl';
@@ -176,11 +195,11 @@ function aimDot(dt) {
   const lo = typeof QUAL == 'object' && Q === QUAL.low, a = lo && (AIMD.n = (AIMD.n || 0) + 1) & 1 && AIMD.a ? AIMD.a : (AIMD.a = aimPoint(me));
   seeThrough(dt, me, a);
   const v = sub(a.p, CAMV.pos), z = dot(v, CAMV.D);
-  if (z < .2) { el.style.opacity = 0; AIMD.ring.style.opacity = 0; AIMD.s = 0; return }
+  if (z < .2 || a.none) { el.style.opacity = 0; AIMD.ring.style.opacity = 0; AIMD.s = 0; return }
   const W = canvas.clientWidth, H = canvas.clientHeight;
   const x = (dot(v, CAMV.rt) / (z * CAMV.hx) * .5 + .5) * W, y = (.5 - dot(v, CAMV.up) / (z * CAMV.hy) * .5) * H;
   /* a little smoothing so it glides instead of jittering; it snaps across big jumps */
-  const k = AIMD.s && hypot(x - AIMD.x, y - AIMD.y) < 60 ? 1 - exp(-28 * dt) : 1;
+  const jump = hypot(x - AIMD.x, y - AIMD.y), k = !AIMD.s ? 1 : me.mon ? 1 - exp(-(jump < 60 ? 24 : 16) * dt) : jump < 60 ? 1 - exp(-28 * dt) : 1;
   AIMD.x = lerp(AIMD.x, x, k); AIMD.y = lerp(AIMD.y, y, k); AIMD.s = 1;
   el.style.transform = `translate(${AIMD.x.toFixed(1)}px,${AIMD.y.toFixed(1)}px)`; el.style.opacity = .92;
   /* a target at the edge of reach must not make the dot flicker: once hot, it stays hot a moment */

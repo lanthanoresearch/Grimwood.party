@@ -130,8 +130,12 @@ function portPump() {
     PORT.busy = false;
     const t0 = performance.now();
     do {
-      const j = PORT.queue.shift(); if (!j) break;
+      const j = PORT.queue[0]; if (!j) break;
       let c = PORT.cache.get(j.key);
+      /* the fine worn things are built a few ms at a time first (made all at once, they held the page for a second
+         or more on a phone, in the middle of a night if the list was opened from the pause menu) */
+      if (!c && j.ap && !j.ap.mon) { const A = cleanAp(j.ap); if (!kitHas(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!kitHas(A)) break } }
+      PORT.queue.shift();
       if (!c) {
         try { c = portDraw(j.ap, j.o) } catch (e) { console.warn('portrait:', e && e.message); c = null }
         if (c) { PORT.cache.set(j.key, c); while (PORT.cache.size > 60) PORT.cache.delete(PORT.cache.keys().next().value) }

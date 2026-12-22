@@ -40,10 +40,13 @@ for (const k of [...Object.keys(ARSENAL), 'rifle']) {
   const a = ARSENAL[k] || RIFLE;
   WPN[k] = {d: a.d, r: a.r, t: a.t}; NAMES[k] = a.name; THROWD[k] = a.thr; ROD[k] = a.rod; MON_MELEE[k] = a.mon;
   BASHD[k] = a.bash; WFX_M[k] = .4 + a.carry.mass * .25; CARRY[k] = a.carry;
+  /* thrown at the creature: a point or an edge bites nearly as deep as a swing, a blunt thing less (MON_THROW, 40-sim) */
+  MON_THROW[k] = round(a.mon * (a.point ? .87 : a.sharp ? .72 : .6));
   if (a.two) TWO[k] = 1;
   BLOW_W[k] = a.w; SWING_T[k] = a.sw; BLOW_EN[k] = a.en; GROUND_JAB[k] = a.gj; GROUND_R[k] = a.gr;
 }
 /* the carton: a small thing you pocket (88-weapons AMMO_BOX), never a weapon; the creature has no use for it (THROWD under 10) */
+MON_GUN.rifle = 190; /* one round, as GUN.rifle.mon (88-weapons) */
 NAMES.carts = 'cartridges'; THROWD.carts = 4; ROD.carts = [.05, .03, 0]; BASHD.carts = 6; WFX_M.carts = .3; WPN.carts = WPN.none; MON_MELEE.carts = 1.5;
 /* how each blow is shaped (88-weapons swingKeys): a thrust drives the point along the aim, a chop comes down through
    it from over the shoulder, a swing sweeps across it. A rock is brought down on what it hits. */
