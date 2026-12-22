@@ -2,12 +2,14 @@
 // far away and can be held asleep, Hunt brings the dead back somewhere else, Escape ends when someone reaches the
 // flares, Objectives goes through its stages, Survive the night has the cold and a monster that comes back, the open
 // woods never end and keep making tasks, Classic with no time limit ends with the last one standing, lengths, the
-// late-join rules, presets, and the lobby's new options. Usage: node scripts/test-modes.mjs   (after build.mjs)
+// late-join rules, presets, and the lobby's new options.
+// Usage: node scripts/test-modes.mjs [classic,hunt,reach,obj,night,roam,lobby]   (after build.mjs)
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 let fails = 0;
+const ONLY = (process.argv[2] || '').split(',').filter(Boolean), want = k => !ONLY.length || ONLY.includes(k);   // e.g. node scripts/test-modes.mjs reach,obj
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 let p = null;
@@ -27,125 +29,133 @@ async function fresh() {
 }
 const E = s => p.evaluate(s => window.__E(s), s);
 /* a night alone with AI in this mode; returns when the sunset is over */
-const night = (mode, len = 20, wake = 0, extra = '') => E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}SET.role='h';SET.soloWho='ai';hostGame(1);SET.mode='${mode}';SET.len=${len};SET.wake=${wake};${extra}lobbyUI();$('bGo').click();for(let i=0;i<60&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);return G.phase})()`);
+const night = (mode, len = 20, wake = 0, extra = '') => E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}SET.role='h';SET.soloWho='ai';hostGame(1);${extra}SET.mode='${mode}';SET.len=${len};SET.wake=${wake};lobbyUI();$('bGo').click();for(let i=0;i<60&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);return G.phase})()`);
 /* the sim only (no drawing): n seconds in steps of 1/20 */
 const run = (sec, js = '') => E(`(()=>{for(let i=0;i<${sec}*20&&!G.winner;i++){logic(.05);${js}}return G.winner||''})()`);
 const far = `Math.min(...monsters().map(m=>Math.min(...hunters().map(h=>dist2(h.pos,m.pos)))))`;
 
 try {
-  await fresh();
-  /* ---------- Classic ---------- */
-  ok(await night('classic', 20, 30) == 'play', 'classic: the night starts');
-  const d0 = await E(far); ok(d0 > 150, 'the monster starts plenty far away: ' + Math.round(d0) + ' m');
-  ok(await E(`monAsleep()&&G.setup.wake==30`), 'the monster is asleep at the start (wakes after 30 s)');
-  const p0 = await E(`JSON.stringify(monsters()[0].pos)`); await run(10);
-  ok(await E(`JSON.stringify(monsters()[0].pos)`) == p0 || await E(`(()=>{const a=JSON.parse('${p0}'),m=monsters()[0].pos;return Math.hypot(a[0]-m[0],a[2]-m[2])<.5})()`), 'asleep, it stays where it is');
-  await run(22); ok(await E(`!monAsleep()&&G.md.wk==1`), 'it wakes after 30 s');
-  ok(await E(`G.len==1200&&!G.inf`), 'classic 20 min: G.len 1200 s');
-  ok(await E(`modeClock()`).then(t => /until dawn/.test(t)), 'the clock says until dawn: ' + await E(`modeClock()`));
-  /* no time limit: the last one standing */
-  await fresh(); await night('classic', 0);
-  ok(await E(`G.inf&&G.len>1e6`), 'classic, no limit: no dawn');
-  await E(`(()=>{const H=hunters();for(const h of H.slice(1))killH(h,'claw');return H.length})()`);
-  const w0 = await run(1); ok(w0 == 'last', 'classic, no limit: the last one standing wins (' + w0 + ')');
-  ok(await E(`riseHead(G.R||result('last'))`) == 'Last one standing', 'the results say: Last one standing');
-  ok(await E(`!monWon(result('last'))`), "and it is not the monster's win");
-
-  await fresh();
-  /* ---------- Hunt ---------- */
-  await night('hunt', 10);
-  ok(await E(`modeOf().re>0&&modeLateOK()`), 'hunt: people can join mid-night');
-  const hid = await E(`(()=>{const h=hunters().find(h=>h!==G.me);killH(h,'claw');return h.id})()`);
-  await run(4); ok(await E(`hunters().find(h=>h.id==${hid}).state=='dead'`), 'hunt: dead for a few seconds');
-  await run(7); ok(await E(`alive(hunters().find(h=>h.id==${hid}))&&G.md.dn[${hid}]==1`), 'hunt: back after 9 s, one death counted');
-  await E(`(()=>{for(const m of monsters()){m.life=0;m.state='dead'}})()`);
-  ok(await run(1) == 'people', 'hunt: kill it and the hunters win');
-  ok(/hunted it down/.test(await E(`riseHead(G.R)`)), 'results head: ' + await E(`riseHead(G.R)`));
-  await fresh(); await night('hunt', 2); await run(2); await E(`G.t=G.len-1`); const wt = await run(3); ok(wt == 'time', 'hunt, 2 min: at dawn it got away (' + wt + ')');
-  ok(await E(`monWon(G.R)`), "and that counts as the monster's night");
-
-  await fresh();
-  /* ---------- Escape ---------- */
-  await night('reach', 10);
-  ok(await E(`!modeLateOK()`), 'escape: nobody joins mid-night');
-  const fp = await E(`JSON.stringify(curStage().T[0].p)`); const fd = await E(`dist2(curStage().T[0].p,G.me.pos)`);
-  ok(fd > 200, 'escape: the flares are far out (' + Math.round(fd) + ' m)');
-  await E(`(()=>{const p=${fp};G.me.pos=[p[0]+1,p[1]+.1,p[2]+1];G.me.vel=[0,0,0]})()`);
-  await run(1);
-  ok(await E(`!!G.me.out&&!alive(G.me)`), 'escape: reaching the flares gets you out');
-  await E(`(()=>{for(const h of hunters())if(!h.out)killH(h,'claw')})()`);
-  const we = await run(1); ok(we == 'esc', 'escape: everyone else dead, one out: they got out (' + we + ')');
-  ok(await E(`G.R.P.find(p=>p.id==G.me.id).ok==1&&/Got out/.test(fate(G.R.P.find(p=>p.id==G.me.id)))`), 'the results: you got out at ' + await E(`fate(G.R.P.find(p=>p.id==G.me.id))`));
-
-  await fresh();
-  /* ---------- Objectives: every stage, done by hand ---------- */
-  for (const seed of ['objA', 'objB', 'objC', 'objD']) {
-    if (seed != 'objA') await fresh();
-    await night('obj', 30);
-    const sc = await E(`G.mp.S.map(s=>s.k).join('>')+' ('+G.setup.sc+')'`);
-    let n = 0;
-    for (; n < 12 && !(await E(`!!G.winner`)); n++) {
-      const k = await E(`curStage()?curStage().k:''`); if (!k) break;
-      await E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call'){S.T.forEach((x,i)=>{if(!G.md.d[i]&&G.md.st==G.md.st)modeDo(me,{i})});}
-        else if(S.k=='fire'){for(const x of S.T){const r=reg(x.ri[0],x.ri[1]);r.lit=G.setup}}
-        else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}
-        else if(S.k=='wait')G.t=G.md.wt+.01})()`);
-      await run(.5);
-      if (await E(`curStage()&&(curStage().k=='board')`)) await E(`G.t=G.md.wt+.01`);
-    }
-    const w = await E(`G.winner`);
-    ok(w == 'esc', 'objectives ' + sc + ': all stages done, they got out (' + w + ', ' + n + ' steps)');
-    ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(riseLine(G.R))`), '  line: ' + await E(`riseLine(G.R)`));
+  if (want('classic')) {
+    await fresh();
+    /* ---------- Classic ---------- */
+    ok(await night('classic', 20, 30) == 'play', 'classic: the night starts');
+    const d0 = await E(far); ok(d0 > 150, 'the monster starts plenty far away: ' + Math.round(d0) + ' m');
+    ok(await E(`monAsleep()&&G.setup.wake==30`), 'the monster is asleep at the start (wakes after 30 s)');
+    const p0 = await E(`JSON.stringify(monsters()[0].pos)`); await run(10);
+    ok(await E(`JSON.stringify(monsters()[0].pos)`) == p0 || await E(`(()=>{const a=JSON.parse('${p0}'),m=monsters()[0].pos;return Math.hypot(a[0]-m[0],a[2]-m[2])<.5})()`), 'asleep, it stays where it is');
+    await run(22); ok(await E(`!monAsleep()&&G.md.wk==1`), 'it wakes after 30 s');
+    ok(await E(`G.len==1200&&!G.inf`), 'classic 20 min: G.len 1200 s');
+    ok(await E(`modeClock()`).then(t => /until dawn/.test(t)), 'the clock says until dawn: ' + await E(`modeClock()`));
+    /* no time limit: the last one standing */
+    await fresh(); await night('classic', 0);
+    ok(await E(`G.inf&&G.len>1e6`), 'classic, no limit: no dawn');
+    await E(`(()=>{const H=hunters();for(const h of H.slice(1))killH(h,'claw');return H.length})()`);
+    const w0 = await run(1); ok(w0 == 'last', 'classic, no limit: the last one standing wins (' + w0 + ')');
+    ok(await E(`riseHead(G.R||result('last'))`) == 'Last one standing', 'the results say: Last one standing');
+    ok(await E(`!monWon(result('last'))`), "and it is not the monster's win");
   }
-
-  await fresh();
-  /* ---------- Survive the night ---------- */
-  await night('night', 2);
-  ok(await E(`!modeLateOK()&&!G.inf`), 'night: nobody joins mid-night, and no "no limit"');
-  ok(await E(`(()=>{SET.mode='night';SET.len=0;return castNight().setup.len==1200})()`), 'night: "No limit" is not offered (falls back to 20 min)');
-  await E(`(()=>{const m=monsters()[0];m.life=0;m.state='dead';m.deadAt=G.t})()`);
-  await run(3); await E(`G.t+=27;monsters()[0].deadAt=G.t-28`); await run(1); ok(await E(`monsters()[0].state=='dead'&&!G.winner`), 'night: killing it does not end the night');
-  await E(`G.t+=31`); await run(2); ok(await E(`alive(monsters()[0])`), 'night: it comes back a minute later');
-  ok(await E(`Math.min(...hunters().filter(alive).map(h=>dist2(h.pos,monsters()[0].pos)))>130`), 'night: far from everyone');
-  const c0 = await E(`(()=>{const h=hunters().find(h=>h!==G.me&&alive(h));return h.cold||0})()`); await run(25);
-  ok(await E(`hunters().some(h=>alive(h)&&(h.cold||0)>0.05)`), 'night: the cold gets into people away from fire');
-  ok(await E(`!!document.getElementById('frost')`), 'night: the frost overlay is there');
-  await E(`G.t=G.len-1`); const wn = await run(3); ok(wn == 'dawn' || wn == 'monster', 'night: ends only at dawn or when everyone is dead (' + wn + ')');
-
-  await fresh();
-  /* ---------- the open woods ---------- */
-  await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}pubOn();return 1})()`);
-  await night('roam', 0, 0, `pubOn();LB.solo=true;`);
-  ok(await E(`modeId()=='roam'&&G.inf`), 'open woods: no end');
-  const s0 = await E(`curStage().k`);
-  for (let i = 0; i < 4; i++) await E(`(()=>{const S=curStage(),me=G.me;if(S.k=='reach'){const p=S.T[0].p;me.pos=[p[0],p[1]+.1,p[2]];me.vel=[0,0,0]}else if(S.k=='fire'){const r=reg(S.T[0].ri[0],S.T[0].ri[1]);r.lit=G.setup}else S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(me,{i})})})()`), await run(.3);
-  ok(await E(`G.md.sc>=4&&!G.winner`), 'open woods: tasks keep coming (' + await E(`G.md.sc`) + ' done; first was ' + s0 + ')');
-  await E(`killH(G.me,'claw')`); await run(12);
-  ok(await E(`alive(G.me)`), 'open woods: you come back when you die');
-  await E(`for(const h of hunters())killH(h,'claw')`); ok(!(await run(2)), 'open woods: never ends, even with everyone dead');
-  await E(`(()=>{paused=false;menuScene();pubOff();return 1})()`);
-  ok(await E(`SET.mode!='roam'&&!LB.pub`), 'leaving the open woods gives back your own setup');
-
-  await fresh();
-  /* ---------- the lobby: lengths, wake, presets ---------- */
-  await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI();return 1})()`);
-  ok(await E(`[...$('sLen').querySelectorAll('[data-v]')].map(b=>b.dataset.v).join()`) == '2,5,10,15,20,25,30,45,60,120,0', 'lengths: 2 min to 2 hours and no limit');
-  await E(`$('sMode').querySelector('[data-v=night]').click()`);
-  ok(await E(`SET.mode=='night'&&$('sLen').querySelector('[data-v="0"]').disabled&&$('tLate').disabled`), 'night chosen: no "No limit", late join off and explained: ' + await E(`$('lateWhy').textContent`));
-  await E(`$('sMode').querySelector('[data-v=hunt]').click();$('sLen').querySelector('[data-v="45"]').click();$('sWake').querySelector('[data-v="60"]').click()`);
-  ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60&&lobCfg().mode=='hunt'&&lobCfg().wake==60`), 'hunt, 45 min, wakes after 1 min: in the lobby the others see');
-  ok(await E(`castNight().setup.len==2700&&castNight().setup.wake==60&&castNight().setup.mode=='hunt'`), 'and in the night that starts');
-  await E(`store.set('presets',[]);presetSave('Long hunt')`);
-  await E(`SET.mode='classic';SET.len=10;SET.wake=0;lobbyUI()`);
-  await E(`presetLoad(presets()[0])`);
-  ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60`), 'a saved setup loads back');
-  await E(`openPresets()`); ok(await E(`$('dlg').querySelectorAll('.preld').length==1&&!$('dlg').hidden`), 'Saved setups lists it'); await E(`dlgClose(true)`);
-  /* join and leave in the lobby: a word, a lit row */
-  await E(`LB.players.push({id:'zz',pid:'pzz',name:'Mara',role:'h'});lobbyUI()`);
-  ok(await E(`!!$('plist').querySelector('li.fresh')&&$('plist').querySelectorAll('.kick').length==1`), 'someone came in: their row lights up, with Remove for the host');
-  await E(`kickDo(LB.players.find(p=>p.id=='zz'))`);
-  ok(await E(`!LB.players.some(p=>p.id=='zz')&&LB.kicked.has('pzz')`), 'removed, and kept out');
-  ok(await E(`(()=>{let said='';const s0=Net.send;Net.send=(t,d)=>{if(t=='no')said=d.why};Net.on.join({from:'zz',pid:'pzz',name:'Mara',code:LB.code,t:'join'});Net.send=s0;return said})()`) == 'kicked', 'trying again: told they were removed');
+  if (want('hunt')) {
+    await fresh();
+    /* ---------- Hunt ---------- */
+    await night('hunt', 10);
+    ok(await E(`modeOf().re>0&&modeLateOK()`), 'hunt: people can join mid-night');
+    const hid = await E(`(()=>{const h=hunters().find(h=>h!==G.me);killH(h,'claw');return h.id})()`);
+    await run(4); ok(await E(`hunters().find(h=>h.id==${hid}).state=='dead'`), 'hunt: dead for a few seconds');
+    await run(7); ok(await E(`alive(hunters().find(h=>h.id==${hid}))&&G.md.dn[${hid}]==1`), 'hunt: back after 9 s, one death counted');
+    await E(`(()=>{for(const m of monsters()){m.life=0;m.state='dead'}})()`);
+    ok(await run(1) == 'people', 'hunt: kill it and the hunters win');
+    ok(/hunted it down/.test(await E(`riseHead(G.R)`)), 'results head: ' + await E(`riseHead(G.R)`));
+    await fresh(); await night('hunt', 2); await run(2); await E(`G.t=G.len-1`); const wt = await run(3); ok(wt == 'time', 'hunt, 2 min: at dawn it got away (' + wt + ')');
+    ok(await E(`monWon(G.R)`), "and that counts as the monster's night");
+  }
+  if (want('reach')) {
+    await fresh();
+    /* ---------- Escape ---------- */
+    await night('reach', 10);
+    ok(await E(`!modeLateOK()`), 'escape: nobody joins mid-night');
+    const fp = await E(`JSON.stringify(curStage().T[0].p)`); const fd = await E(`dist2(curStage().T[0].p,G.me.pos)`);
+    ok(fd > 200, 'escape: the flares are far out (' + Math.round(fd) + ' m)');
+    await E(`(()=>{const p=${fp};G.me.pos=[p[0]+1,p[1]+.1,p[2]+1];G.me.vel=[0,0,0]})()`);
+    await run(1);
+    ok(await E(`!!G.me.out&&!alive(G.me)`), 'escape: reaching the flares gets you out');
+    await E(`(()=>{for(const h of hunters())if(!h.out)killH(h,'claw')})()`);
+    const we = await run(1); ok(we == 'esc', 'escape: everyone else dead, one out: they got out (' + we + ')');
+    ok(await E(`G.R.P.find(p=>p.id==G.me.id).ok==1&&/Got out/.test(fate(G.R.P.find(p=>p.id==G.me.id)))`), 'the results: you got out at ' + await E(`fate(G.R.P.find(p=>p.id==G.me.id))`));
+  }
+  if (want('obj')) {
+    await fresh();
+    /* ---------- Objectives: every stage, done by hand ---------- */
+    for (const seed of ['objA', 'objB', 'objC', 'objD']) {
+      if (seed != 'objA') await fresh();
+      await night('obj', 30, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='${seed}';return r};`);
+      const sc = await E(`G.mp.S.map(s=>s.k).join('>')+' ('+G.setup.sc+')'`);
+      let n = 0;
+      for (; n < 12 && !(await E(`!!G.winner`)); n++) {
+        const k = await E(`curStage()?curStage().k:''`); if (!k) break;
+        await E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call'){S.T.forEach((x,i)=>{if(!G.md.d[i]&&G.md.st==G.md.st)modeDo(me,{i})});}
+          else if(S.k=='fire'){for(const x of S.T){const r=reg(x.ri[0],x.ri[1]);r.lit=G.setup}}
+          else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}
+          else if(S.k=='wait')G.t=G.md.wt+.01})()`);
+        await run(.5);
+        if (await E(`curStage()&&(curStage().k=='board')`)) await E(`G.t=G.md.wt+.01`);
+      }
+      const w = await E(`G.winner`);
+      ok(w == 'esc', 'objectives ' + sc + ': all stages done, they got out (' + w + ', ' + n + ' steps)');
+      ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(riseLine(G.R))`), '  line: ' + await E(`riseLine(G.R)`));
+    }
+  }
+  if (want('night')) {
+    await fresh();
+    /* ---------- Survive the night ---------- */
+    await night('night', 2);
+    ok(await E(`!modeLateOK()&&!G.inf`), 'night: nobody joins mid-night, and no "no limit"');
+    ok(await E(`(()=>{SET.mode='night';SET.len=0;return castNight().setup.len==1200})()`), 'night: "No limit" is not offered (falls back to 20 min)');
+    await E(`(()=>{const m=monsters()[0];m.life=0;m.state='dead';m.deadAt=G.t})()`);
+    await run(3); await E(`G.t+=27;monsters()[0].deadAt=G.t-28`); await run(1); ok(await E(`monsters()[0].state=='dead'&&!G.winner`), 'night: killing it does not end the night');
+    await E(`G.t+=31`); await run(2); ok(await E(`alive(monsters()[0])`), 'night: it comes back a minute later');
+    ok(await E(`Math.min(...hunters().filter(alive).map(h=>dist2(h.pos,monsters()[0].pos)))>130`), 'night: far from everyone');
+    const c0 = await E(`(()=>{const h=hunters().find(h=>h!==G.me&&alive(h));return h.cold||0})()`); await run(25);
+    ok(await E(`hunters().some(h=>alive(h)&&(h.cold||0)>0.05)`), 'night: the cold gets into people away from fire');
+    ok(await E(`!!document.getElementById('frost')`), 'night: the frost overlay is there');
+    await E(`G.t=G.len-1`); const wn = await run(3); ok(wn == 'dawn' || wn == 'monster', 'night: ends only at dawn or when everyone is dead (' + wn + ')');
+  }
+  if (want('roam')) {
+    await fresh();
+    /* ---------- the open woods ---------- */
+    await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}pubOn();return 1})()`);
+    await night('roam', 0, 0, `pubOn();LB.solo=true;`);
+    ok(await E(`modeId()=='roam'&&G.inf`), 'open woods: no end');
+    const s0 = await E(`curStage().k`);
+    for (let i = 0; i < 4; i++) await E(`(()=>{const S=curStage(),me=G.me;if(S.k=='reach'){const p=S.T[0].p;me.pos=[p[0],p[1]+.1,p[2]];me.vel=[0,0,0]}else if(S.k=='fire'){const r=reg(S.T[0].ri[0],S.T[0].ri[1]);r.lit=G.setup}else S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(me,{i})})})()`), await run(.3);
+    ok(await E(`G.md.sc>=4&&!G.winner`), 'open woods: tasks keep coming (' + await E(`G.md.sc`) + ' done; first was ' + s0 + ')');
+    await E(`killH(G.me,'claw')`); await run(12);
+    ok(await E(`alive(G.me)`), 'open woods: you come back when you die');
+    await E(`for(const h of hunters())killH(h,'claw')`); ok(!(await run(2)), 'open woods: never ends, even with everyone dead');
+    await E(`(()=>{paused=false;menuScene();pubOff();return 1})()`);
+    ok(await E(`SET.mode!='roam'&&!LB.pub`), 'leaving the open woods gives back your own setup');
+  }
+  if (want('lobby')) {
+    await fresh();
+    /* ---------- the lobby: lengths, wake, presets ---------- */
+    await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI();return 1})()`);
+    ok(await E(`[...$('sLen').querySelectorAll('[data-v]')].map(b=>b.dataset.v).join()`) == '2,5,10,15,20,25,30,45,60,120,0', 'lengths: 2 min to 2 hours and no limit');
+    await E(`$('sMode').querySelector('[data-v=night]').click()`);
+    ok(await E(`SET.mode=='night'&&$('sLen').querySelector('[data-v="0"]').disabled&&$('tLate').disabled`), 'night chosen: no "No limit", late join off and explained: ' + await E(`$('lateWhy').textContent`));
+    await E(`$('sMode').querySelector('[data-v=hunt]').click();$('sLen').querySelector('[data-v="45"]').click();$('sWake').querySelector('[data-v="60"]').click()`);
+    ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60&&lobCfg().mode=='hunt'&&lobCfg().wake==60`), 'hunt, 45 min, wakes after 1 min: in the lobby the others see');
+    ok(await E(`castNight().setup.len==2700&&castNight().setup.wake==60&&castNight().setup.mode=='hunt'`), 'and in the night that starts');
+    await E(`store.set('presets',[]);presetSave('Long hunt')`);
+    await E(`SET.mode='classic';SET.len=10;SET.wake=0;lobbyUI()`);
+    await E(`presetLoad(presets()[0])`);
+    ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60`), 'a saved setup loads back');
+    await E(`openPresets()`); ok(await E(`$('dlg').querySelectorAll('.preld').length==1&&!$('dlg').hidden`), 'Saved setups lists it'); await E(`dlgClose(true)`);
+    /* join and leave in the lobby: a word, a lit row */
+    await E(`LB.players.push({id:'zz',pid:'pzz',name:'Mara',role:'h'});lobbyUI()`);
+    ok(await E(`!!$('plist').querySelector('li.fresh')&&$('plist').querySelectorAll('.kick').length==1`), 'someone came in: their row lights up, with Remove for the host');
+    await E(`kickDo(LB.players.find(p=>p.id=='zz'))`);
+    ok(await E(`!LB.players.some(p=>p.id=='zz')&&LB.kicked.has('pzz')`), 'removed, and kept out');
+    ok(await E(`(()=>{let said='';const s0=Net.send;Net.send=(t,d)=>{if(t=='no')said=d.why};Net.on.join({from:'zz',pid:'pzz',name:'Mara',code:LB.code,t:'join'});Net.send=s0;return said})()`) == 'kicked', 'trying again: told they were removed');
+  }
 } catch (e) { console.log('ERROR', e.message); fails++ }
 await b.close();
 if (errs.length) { console.log('PAGE ERRORS:\n' + [...new Set(errs)].slice(0, 12).join('\n')); fails++ }

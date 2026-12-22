@@ -196,15 +196,15 @@ function modeAct(e) {
     const x = S.T[i]; if (G.md.d[i] || !/search|fix|call/.test(x.k)) continue;
     if (dist2(x.p, e.pos) < 2.3 && abs(x.p[1] - e.pos[1]) < 2.2) {
       const s = x.k == 'search' ? 'Hold to search ' + x.nm : 'Hold to ' + x.w;
-      return {a: 'mode', i, t: x.t, s, p: x.p};
+      return {a: 'mode', i, st: G.md.st, t: x.t, s, p: x.p};
     }
   }
   return null;
 }
 /* the host: a task held long enough */
 function modeDo(e, x) {
-  const S = curStage(), D = G.md; if (!S || !S.T || D.d[x.i]) return;
-  const T = S.T[x.i];
+  const S = curStage(), D = G.md; if (!S || !S.T || D.d[x.i] || x.st != null && x.st != D.st) return;   // (the task moved on while they held Use)
+  const T = S.T[x.i]; if (!T) return;
   if (T.k == 'search') { D.d[x.i] = T.has ? 1 : 2; modeSend({e: T.has ? 'found' : 'empty', i: x.i, by: e.id}) }
   else { D.d[x.i] = 1; modeSend({e: 'done', i: x.i, by: e.id}) }
   if (T.loud) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
@@ -214,7 +214,7 @@ function modeDo(e, x) {
 /* ---------- getting out, coming back ---------- */
 function escape(h) {
   if (h.out) return;
-  h.out = G.t; G.md.out[h.id] = round(G.t);
+  h.out = max(.01, G.t); G.md.out[h.id] = max(1, round(G.t));
   cancelAct(h); h.use = h.act = null; h.vel = [0, 0, 0];
   modeSend({e: 'esc', id: h.id});
   /* out of the woods: the person leaves the world (the night goes on for the others) */
@@ -349,10 +349,13 @@ function modeHud(dt) {
   const n = G.md.d.filter(v => v == 1).length, sec = max(0, ceil((G.md.wt || 0) - G.t));
   let t = '', x = null;
   if (!S || !S.T && S.k != 'wait') t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
-  else t = {search: 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : ''),
-    fix: S.T && S.T[0].w ? S.T[0].w[0].toUpperCase() + S.T[0].w.slice(1) : 'Fix it', call: S.T && S.T[0].w ? S.T[0].w[0].toUpperCase() + S.T[0].w.slice(1) : 'Make the call',
-    fire: 'Light the ' + (S.T.length > 1 ? 'signal fires · ' + n + ' of ' + S.T.length : 'cold campfire'), reach: S.esc ? 'Get to the flares' : 'Check the flares',
-    wait: 'Hold out · ' + sec + ' s', board: 'Get to the truck · it leaves in ' + sec + ' s'}[S.k] || '';
+  else {
+    const T0_ = S.T && S.T[0], cap = w => w ? w[0].toUpperCase() + w.slice(1) : '';
+    t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
+      : S.k == 'fix' ? cap(T0_ && T0_.w) || 'Fix it' : S.k == 'call' ? cap(T0_ && T0_.w) || 'Make the call'
+      : S.k == 'fire' ? 'Light the ' + (S.T.length > 1 ? 'signal fires · ' + n + ' of ' + S.T.length : 'cold campfire')
+      : S.k == 'reach' ? (S.esc ? 'Get to the flares' : 'Check the flares') : S.k == 'wait' ? 'Hold out · ' + sec + ' s' : S.k == 'board' ? 'Get to the truck · it leaves in ' + sec + ' s' : '';
+  }
   if (id == 'roam' && t) t += ' · ' + (G.md.sc || 0) + ' done';
   if (S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
   o.querySelector('b').textContent = t;
@@ -441,7 +444,7 @@ function modeResult(out) {
   if (G.inf) out.len = 0;
   for (const p of out.P) {
     const h = G.ents.find(x => x.id == p.id); if (!h) continue;
-    if (h.out) { p.out = round(h.out); p.ok = 1; p.how = ''; p.lf = max(1, round(h.life)) }
+    if (h.out) { p.out = max(1, round(h.out)); p.ok = 1; p.how = ''; p.lf = max(1, round(h.life)) }
     const dn = (D.dn && D.dn[h.id] || 0) + (h.state == 'dead' && MODES[out.md.m].re ? 1 : 0); if (dn) p.dn = dn;
   }
 }

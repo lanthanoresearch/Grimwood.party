@@ -22,7 +22,6 @@ function modesUI(c, al) {
   $('modeD').textContent = M.d;
   /* no time limit only where it makes sense (Survive the night needs a morning) */
   $('sLen').querySelector('[data-v="0"]').disabled = !M.inf || !LB.host;
-  $('modesec').hidden = !!c.pub;
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
@@ -32,7 +31,6 @@ function modesUI(c, al) {
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
-  lobWatch();
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;

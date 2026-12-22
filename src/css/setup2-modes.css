@@ -5,10 +5,10 @@
  mix-blend-mode:screen}
 
 /* --- the mode and the length: main options, across the top like the map --- */
-#modesec{grid-column:1/-1;gap:10px}
 #modeRow>span,#lenRow>span{display:none}
+#mapsec .mapd{margin-top:-4px}
 .seg.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.seg.modes button[data-v]{min-height:56px;padding:4px 8px;line-height:1.1}
+.seg.modes button[data-v]{min-height:50px;padding:4px 8px;line-height:1.1}
 .seg.modes button small{font-size:12px;margin-top:3px}
 .seg.lens{display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
 .seg.lens button[data-v]{min-height:40px;padding:0 2px;font-size:14px;white-space:nowrap}
@@ -20,13 +20,12 @@
 .tog.na{opacity:.5}
 /* phones: one row each, the value between arrows (stepify) */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #modesec{gap:0}
  #modeRow>span,#lenRow>span{display:block}
  .seg.modes.step,.seg.lens.step{display:flex}
  .seg.modes.step>button[data-v]:not([aria-pressed=true]),.seg.lens.step>button[data-v]:not([aria-pressed=true]){display:none}
  .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
  .seg.modes.step small{display:none}
- #modesec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ #mapsec #modeRow,#mapsec #lenRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
  #modeD{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
 }
 
@@ -82,3 +81,10 @@
 #mobj.new{animation:mobjIn 1.6s var(--ease)}
 @keyframes mobjIn{0%{opacity:0;transform:translateX(-10px)}15%{opacity:1;transform:none;background-color:rgba(232,105,43,.22)}100%{background-color:transparent}}
 @media (max-height:500px){#mobj{padding:6px 10px 7px;max-width:44vw}#mobj b{font-size:15px}}
+/* short screens: Quick play beside Play, so the menu is no taller than before */
+@media (max-height:500px){
+ .mnav{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+ .mnav>*:not(#bPlay):not(#bQuick){grid-column:1/-1}
+ .mnav:has(#bQuick[hidden]) #bPlay{grid-column:1/-1}
+ .mnav .qp{min-height:48px}
+}

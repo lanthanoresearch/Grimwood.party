@@ -234,6 +234,7 @@ function lobbyUI() {
   advSum(c, o);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
   /* the people here; with "Pick", the host taps who is the monster */
+  lobWatch();   // who came or went since the last time (94b-modes-ui)
   const ul = $('plist'); ul.textContent = '';
   /* the wish shows only when it counts (Random); with Pick, the host taps a row to make that person the monster */
   const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
@@ -524,7 +525,8 @@ function lateJoin(p, rm = 0) {
   /* the public game: an AI makes way for them, out of everyone's sight (94b-modes-ui) */
   if (rm) unEnt(rm);
   const id = G.ents.reduce((a, e) => max(a, e.id), 0) + 1, S_ = lateSpot();
-  const nh = hunters().length - (rm ? 1 : 0), ml = round(monLife() * (monBonus(nh + 1) - monBonus(nh)));   // what one more hunter at the start would have given
+  /* what one more hunter at the start would have given (none when they take an AI's place: as many as before) */
+  const nh = hunters().length, ml = rm ? 0 : round(monLife() * (monBonus(nh + 1) - monBonus(nh)));
   for (const m of monsters()) { m.maxLife += ml; m.life += ml }
   const d = {id, own: p.id, name: p.name, ap: p.ap};
   const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
