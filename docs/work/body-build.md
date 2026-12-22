@@ -64,3 +64,10 @@ src/js/39-stats.js (heroStats, bodyMul: the one place that turns a person into n
 - scripts/test-builds.mjs, 42 nights with all six ready-made people in each (1 = the average of the six): worth of All-rounder .99,
   Scout 1.03, Tank 1.01, Runner 1.00, Ghost 1.01, Hunter .97 (staying alive .93 to 1.09, usefulness .94 to 1.07; luck about .06).
 - AI people: 86% near average height, very short 1.1%, very tall 2.6%.
+
+## What clothes still need (for the garments work)
+- The drawn build now goes up to 1.7 times the model's heavy or thin shape (`shapeB`, passed as uMorph.y): check garments on
+  b = 1 and b = -1 again (scripts/test-outfit-fit.mjs uses it). Poncho and ghillie suit measured the same as before.
+- Seen in pictures (scripts/shots-body.mjs only=people set=clothes): the shirt shows through the shoulders of the thermal cloak on a
+  tall heavy man and a little at the collar of the poncho on a short person. Hats, hoods, scarf and ghillie suit sit right at every height.
+- The head bone is drawn up to 5% larger or smaller than the body's scale (`headScale`): collars and hoods that follow both chest and head.
