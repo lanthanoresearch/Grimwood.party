@@ -54,3 +54,9 @@ Built and tested; see each file's header for the details.
   `scripts/test-chat-voice.mjs` (three real pages with a fake microphone through the real server: chat, minors, PII,
   voice by distance and through a wall, masking heard at the other end, the dead, leaving, friend messages),
   `scripts/shots-chat-phone.mjs` (phone screenshots).
+
+Round 2 (after the interruption): the mask now sends one channel (a silent second one halved the voice); reconnecting
+no longer ping-pongs (a connection made in answer to an offer does not ask for a new one); a connected call is not
+hung up for a late heartbeat, and time a page spends stopped does not count against the others; the voice-mask
+speed test measures CPU time. `scripts/test-chat-voice.mjs` passes end to end (`FAST=1` skips the masking check and
+the lobby screenshots; `QUICK=1` stops after the lobby). On a very busy machine it takes 20+ minutes.
