@@ -4,7 +4,6 @@
 /* ---------- the buttons ---------- */
 .achbtn{position:relative}
 .achbtn small{font:400 var(--fs-s)/1 var(--sans);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-.mnav .achbtn{gap:10px}
 
 /* ---------- the page ---------- */
 #ach{z-index:6;grid-template-rows:100%;grid-template-columns:100%}
@@ -129,10 +128,4 @@
  .achm{width:42px;height:42px}.achm svg{width:23px;height:23px}
  .achds{font-size:13px}
  #achT{top:calc(10px + var(--st));max-width:calc(100vw - 90px)}
-}
-/* ---------- very short sideways phones (360-400 px tall): the main menu's extra Achievements button still fits ---------- */
-@media (max-height:400px) and (min-aspect-ratio:4/5){
- #mHome{gap:8px;padding-top:calc(10px + var(--st));padding-bottom:calc(8px + var(--sb))}
- #mHome h1{font-size:clamp(36px,13vh,52px)}
- .mnav{gap:6px}.mnav .big{min-height:46px}.mnav .sm,.mrow .sm{min-height:40px}
 }

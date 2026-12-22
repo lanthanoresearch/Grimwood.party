@@ -210,7 +210,7 @@ function pubUI() {
   $('cPub').disabled = !(on || Net.kind == 'tabs');
   $('cPubS').textContent = !on ? (Net.kind == 'tabs' ? 'Opens the public game in this browser.' : 'Needs the game server.') : n ? (n == 1 ? 'One person is in there now. Jump in.' : n + ' people are in there now. Jump in.') : 'Always open. Tasks, AI and whoever turns up.';
   $('bQuick').hidden = !(on || Net.kind == 'tabs');
-  $('bQuickS').textContent = on && n ? n + ' in the woods' : 'The open woods';
+  $('bQuickS').textContent = on && n ? n + ' in the woods' : 'Open woods';
 }
 { const w0 = Net.on.who; Net.on.who = m => { w0(m); if (Net.who) Net.who.pub = +m.pub || 0; pubUI() } }
 { const n0 = netUI; netUI = () => { n0(); pubUI() } }

@@ -1,0 +1,81 @@
+/* ===== The main menu (owner message 111) =====
+   What matters most is biggest and first: the title, Play, Quick play, Friends, then one even grid of equal tiles
+   (Customize, Achievements, What's new, Settings), and Share, a big button along the very bottom.
+   One system: every button has the same radius, gap, icon size and glass; Play alone is ember. --mg is the gap,
+   --mw the column's width; the heights follow the screen's, so nothing scrolls. The woods stay the star: the
+   buttons keep to the edges and the middle is left to your character. */
+#mHome{--mg:10px;--mw:352px;--mr:10px;--mp:clamp(24px,5vw,84px);
+ position:absolute;inset:0;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:min(var(--mw),100%);grid-template-rows:auto minmax(0,1fr) auto;row-gap:clamp(14px,2.6vh,26px);
+ padding:calc(clamp(20px,4vh,40px) + var(--st)) calc(var(--mp) + var(--sr)) calc(clamp(18px,3.2vh,32px) + var(--sb)) calc(var(--mp) + var(--sl));
+ background:linear-gradient(90deg,rgba(3,5,4,.8),rgba(3,5,4,.36) 34%,transparent 56%),linear-gradient(0deg,rgba(3,5,4,.72),transparent 24%);animation:fade .8s ease both}
+
+/* ---------- the title ---------- */
+.mtit{grid-column:1/-1;grid-row:1;animation:up .9s var(--ease) both}
+#mHome h1{white-space:nowrap;font-size:clamp(56px,min(8vw,12.6vh),124px)}
+.tagline{font:italic 400 clamp(16px,2.5vh,20px)/1.35 var(--sans);color:var(--dim);margin-top:clamp(8px,1.5vh,16px);max-width:22em}
+.mby{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:clamp(4px,.8vh,8px)}
+.mby .byline{margin:0;white-space:nowrap}
+.mstat{font-size:13px;line-height:1.3;color:var(--dim);white-space:nowrap}.mstat:empty{display:none}
+.mstat.on::before{width:7px;height:7px;margin-right:7px}
+
+/* ---------- the buttons ---------- */
+.mnav,.mgo,.mmore{display:grid;gap:var(--mg)}
+.mnav{grid-column:1;grid-row:2;align-self:center;pointer-events:auto;animation:up .9s .12s var(--ease) both}
+.mb,.mt{position:relative;display:flex;align-items:center;border-radius:var(--mr);border:1px solid rgba(236,229,214,.16);color:var(--ink);
+ background:linear-gradient(180deg,rgba(26,27,23,.66),rgba(9,11,10,.74));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 26px rgba(0,0,0,.34);
+ font:400 21px/1 var(--serif);text-align:left;transition:border-color .18s var(--ease),background-color .18s var(--ease),transform .18s var(--ease),box-shadow .18s var(--ease)}
+.mb{gap:15px;min-height:clamp(46px,7.8vh,62px);padding:0 20px}
+.mb svg,.mt svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#cfc6b4;transition:color .18s,transform .18s var(--ease)}
+.mb svg .fl{fill:currentColor}
+.mb span{white-space:nowrap}
+.mb small{margin-left:auto;font:400 14px/1.1 var(--sans);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb small.live::before{margin-right:7px}
+.mb:hover,.mt:hover,.mb:focus-visible,.mt:focus-visible{border-color:rgba(232,105,43,.75);background-color:rgba(232,105,43,.13);transform:translateY(-1px)}
+.mb:hover svg,.mt:hover svg,.mb:focus-visible svg,.mt:focus-visible svg{color:var(--em2)}
+.mb:active,.mt:active{transform:translateY(1px);background-color:rgba(232,105,43,.22);transition-duration:.05s}
+/* Play: the one ember button on the screen */
+.mb.big{min-height:clamp(56px,10vh,80px);padding:0 20px;font-size:clamp(27px,4.4vh,34px);color:#160802;border-color:rgba(255,190,140,.5);background:linear-gradient(180deg,#f58043,#de5f22);box-shadow:0 10px 34px rgba(232,105,43,.3)}
+.mb.big svg{width:24px;height:24px;color:#160802}
+.mb.big:hover,.mb.big:focus-visible{background:linear-gradient(180deg,#ff9358,#ea6b2c);border-color:rgba(255,214,180,.8);box-shadow:0 12px 40px rgba(232,105,43,.44)}
+.mb.big:hover svg,.mb.big:focus-visible svg{color:#160802;transform:translateX(2px)}
+.mb.big:active{background:#dd5c1f}
+/* the four equal tiles: a picture and a name */
+.mtiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--mg)}
+.mt{flex-direction:column;justify-content:center;gap:clamp(6px,1.1vh,10px);min-height:clamp(54px,10.4vh,88px);padding:6px 4px;font-size:18px;text-align:center}
+.mt svg{width:24px;height:24px}
+.mt span{white-space:nowrap}
+.mt .mndot{position:absolute;top:10px;right:10px}
+.mt .badge,.mb .badge{top:-7px;right:-7px}
+/* Share: big, across the very bottom */
+.mshare{grid-column:1/-1;grid-row:3;pointer-events:auto;justify-content:center;width:100%;min-height:clamp(50px,8.4vh,68px);font-size:clamp(21px,3.2vh,26px);animation:up .9s .24s var(--ease) both}
+@media (min-aspect-ratio:4/5){ #mHome{grid-template-columns:min(var(--mw),100%) minmax(0,1fr)} }
+
+/* ---------- phones held sideways: the title and the two ways to play on the left, the rest on the right ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #mHome{--mg:8px;--mr:9px;--mp:clamp(14px,2.6vw,28px);grid-template-columns:minmax(0,30fr) minmax(0,20fr) minmax(0,30fr);grid-template-rows:auto minmax(0,1fr) auto;row-gap:8px;
+  padding-top:calc(12px + var(--st));padding-bottom:calc(10px + var(--sb));background:linear-gradient(90deg,rgba(3,5,4,.78),rgba(3,5,4,.2) 38%,transparent 50%,rgba(3,5,4,.2) 62%,rgba(3,5,4,.7)),linear-gradient(0deg,rgba(3,5,4,.7),transparent 26%)}
+ .mtit{grid-column:1;grid-row:1}
+ #mHome h1{font-size:clamp(40px,min(15.5vh,7.4vw),66px)}
+ .tagline{font-size:14px;margin-top:7px}.mby{margin-top:3px;gap:2px 12px}.mby .byline{font-size:11.5px;letter-spacing:.08em}.mstat{font-size:12px}
+ /* the nav's own box goes: its two groups sit in the screen's columns, in the same order */
+ .mnav{display:contents}
+ .mgo,.mmore{align-self:end;pointer-events:auto;animation:up .9s .12s var(--ease) both}
+ .mgo{grid-column:1;grid-row:2}.mmore{grid-column:3;grid-row:1/span 2}
+ .mb{min-height:clamp(42px,12.4vh,54px);padding:0 15px;gap:12px;font-size:19px}.mb svg{width:21px;height:21px}
+ .mb small{font-size:12.5px}
+ .mb.big{min-height:clamp(48px,15.5vh,66px);padding:0 15px;font-size:27px}
+ .mt{min-height:clamp(56px,18vh,78px);font-size:16px;gap:6px;padding:4px 2px}.mt svg{width:22px;height:22px}
+ .mshare{min-height:clamp(44px,12.4vh,54px);font-size:20px}
+}
+/* ---------- phones held upright: everything under your character, the tiles in one row ---------- */
+@media (max-aspect-ratio:4/5){
+ #mHome{--mw:100%;--mp:clamp(14px,4.6vw,36px);grid-template-columns:minmax(0,1fr);row-gap:var(--mg);background:linear-gradient(180deg,rgba(3,5,4,.72),transparent 27%,transparent 50%,rgba(3,5,4,.86) 76%);padding-top:calc(clamp(16px,3vh,26px) + var(--st));padding-bottom:calc(clamp(12px,2vh,22px) + var(--sb))}
+ #mHome h1{font-size:clamp(50px,min(15.4vw,9.4vh),110px)}
+ .mtit{padding-left:4px}
+ .mnav{align-self:end}
+ .mtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mb{min-height:clamp(46px,6.6vh,60px)}.mb.big{min-height:clamp(54px,8vh,74px);font-size:30px}
+ .mt{min-height:clamp(60px,8.6vh,82px);font:400 clamp(11.5px,3.15vw,17px)/1.1 var(--sans);gap:7px;padding:5px 1px}
+ .mshare{min-height:clamp(50px,7vh,64px);font-size:22px}
+}
+@media (max-width:620px){.mt .badge,.mb .badge{right:-4px}}

@@ -73,7 +73,7 @@ function netUI() {
     : NET_SERVER && !Net.tried ? 'Looking for the game server...' : 'The game server cannot be reached right now, so it is you and the AI.';
   const full = on && w && w.cap && w.act >= w.cap;
   $('nst').textContent = full ? 'Online. The woods are full right now: you will wait in line for a place (alone with AI always works).' : txt; $('nst').classList.toggle('on', on);
-  $('mNet').textContent = on ? (w && w.n > 1 ? w.n + ' people online' : 'Online') : tabs ? '' : NET_SERVER && !Net.tried ? '' : 'Offline. You can play alone with AI.';
+  $('mNet').textContent = on ? (w && w.n > 1 ? w.n + ' online' : 'Online') : tabs ? '' : NET_SERVER && !Net.tried ? '' : 'Offline';
   $('mNet').classList.toggle('on', on);
   $('cCreate').disabled = $('cJoin').disabled = !netOK();
   $('cOpen').disabled = !on;

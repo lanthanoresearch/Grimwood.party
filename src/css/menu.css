@@ -12,18 +12,11 @@ button:disabled{cursor:default}
 
 /* ---------- main menu ---------- */
 #menu{pointer-events:none;overflow:hidden;padding:0}
-#mHome{position:absolute;inset:0;pointer-events:none;display:grid;align-content:center;gap:26px;padding:calc(28px + var(--st)) 24px calc(28px + var(--sb)) calc(clamp(24px,6vw,96px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.78),rgba(3,5,4,.35) 34%,transparent 55%);animation:fade .8s ease both}
-#mHome h1{font-size:clamp(56px,8.4vw,112px);animation:up .9s var(--ease) both}
-.tagline{font:italic 400 19px/1.35 var(--sans);color:var(--dim);margin-top:-10px;max-width:22em;animation:up .9s .12s var(--ease) both}
-#mHome .byline{animation:up .9s .18s var(--ease) both}
-.mnav{display:grid;gap:12px;width:min(300px,80vw);pointer-events:auto;animation:up .9s .22s var(--ease) both}
-.mnav .big{min-height:62px;font-size:28px}
-.mnav .sm{min-height:52px;font:400 21px/1 var(--serif);background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}
-.mstat{font-size:14px;min-height:20px;animation:fade 1.2s .4s both}.mstat.on::before,#nst.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:9px;vertical-align:1px;box-shadow:0 0 8px var(--good)}
+/* (the main menu's own layout: menu2-home.css) */
+.mstat.on::before,#nst.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:9px;vertical-align:1px;box-shadow:0 0 8px var(--good)}
 .hot{position:fixed;pointer-events:auto;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(10,12,10,.72);border:1px solid rgba(232,105,43,.7);color:#ffe3cc;font:400 19px/1 var(--serif);box-shadow:0 0 0 4px rgba(232,105,43,.12),0 8px 30px rgba(0,0,0,.5);animation:pop .25s var(--ease) both;backdrop-filter:blur(6px)}
 .hot::before{content:"";width:0;height:0;border:7px solid transparent;border-right-color:rgba(232,105,43,.85);margin-left:-27px;margin-right:6px}
 .hot:hover,.hot:focus-visible{background:rgba(232,105,43,.9);color:#160802}
-#gear{background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
 
 /* ---------- character screen ---------- */
 #cust{position:absolute;inset:0;pointer-events:none}
@@ -176,8 +169,6 @@ button:disabled{cursor:default}
 .skip{position:fixed;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));z-index:6;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(236,229,214,.3);background:rgba(0,0,0,.4);color:var(--ink);font-size:15px;animation:fade .6s 1s both;backdrop-filter:blur(4px)}.skip:hover{border-color:var(--em)}
 
 /* ---------- pieces added for the new layout ---------- */
-/* main menu: Customize and Share side by side, the same width */
-.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mrow .sm{padding:0 12px;font-size:19px}
 /* character screen header: Done, your name, and the ⋮ menu (Undo, Randomize, Reset live in there) */
 .chead{position:relative}.chead .ic{flex:none;width:44px;height:44px}
 .chead .ic[aria-expanded=true]{border-color:var(--em);color:var(--em)}
@@ -197,9 +188,6 @@ button:disabled{cursor:default}
 
 /* ---------- small screens ---------- */
 @media(max-aspect-ratio:4/5){
- #mHome{align-content:space-between;background:linear-gradient(180deg,rgba(3,5,4,.7),transparent 28%,transparent 58%,rgba(3,5,4,.9) 84%);padding:calc(26px + var(--st)) 22px calc(26px + var(--sb))}
- #mHome h1{font-size:clamp(52px,15vw,80px)}.tagline{margin-top:-14px}
- .mnav{width:100%;margin-top:auto}#mHome{grid-template-rows:auto auto 1fr auto auto}
  .cpanel{top:auto;width:100%;height:50dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel{top:calc(8px + var(--st));right:calc(62px + var(--sr));left:8px;width:auto;transform:none;max-height:none;padding:8px 10px;border-radius:8px;animation:fade .5s both}

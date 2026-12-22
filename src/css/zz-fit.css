@@ -9,9 +9,6 @@ body{overflow-wrap:break-word}
 /* text that sits in a grid or flex row: break anywhere, so a long word does not widen the row */
 .dlg #dlgT,.dlg #dlgP,#dlgB p,.ncard .nct b,#toast,#msg,#cap p,.pfn,.ogn b,#soloH,.lhead .ltit,#wt,#wi{overflow-wrap:anywhere}
 
-/* main menu: "Share game" and "Customize" fit their half of the row */
-.mrow .sm{gap:8px;padding:0 10px}
-
 /* the game's name over the lobby: wraps on a wide screen (phones end it with an ellipsis, phone.css) */
 .lhead .ltit{min-width:0}
 

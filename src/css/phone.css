@@ -23,14 +23,6 @@
 
 /* ---------- held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- /* main menu */
- #mHome{gap:12px;padding:calc(14px + var(--st)) 20px calc(12px + var(--sb)) calc(clamp(20px,5vw,56px) + var(--sl))}
- #mHome h1{font-size:clamp(40px,14vh,58px)}
- .tagline{font-size:15px;margin-top:-6px}
- .mnav{width:min(300px,44vw);gap:8px}
- .mnav .big{min-height:48px;font-size:24px}
- .mnav .sm,.mrow .sm{min-height:42px;font-size:17px}.mrow{gap:8px}.mrow .sm{padding:0 8px;gap:7px}.mrow svg{width:18px;height:18px}
- .mstat{font-size:13px;min-height:18px}
  .hot{min-height:40px;font-size:17px}
 
  /* character screen: categories as a slim rail, the options beside it, the stats on the right */
@@ -139,7 +131,6 @@
 
 /* ---------- held upright ---------- */
 @media (max-width:620px) and (orientation:portrait){
- .mrow .sm{font-size:17px;padding:0 8px}
  .vh h2{font-size:var(--fs-h2)}
  #lobby .card.wl{gap:10px}.lhead{align-items:center}.ltit{text-align:right}.lhead h2{font-size:24px}
  .lside{gap:12px}#code{font-size:36px}.codecard{padding:10px 12px 10px 14px}

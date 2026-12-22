@@ -1,5 +1,5 @@
 /* ===== What's new: the menu's tile, the page, and the note after an update (the words are in 96d-news.js) =====
-   - The main menu shows the latest update's title in a small tile (an ember dot while it is unread); it opens the page.
+   - A tile on the main menu opens the page (an ember dot on it while the latest update is unread).
    - The page lists every update, newest first. Back, Esc, the controller's B and the browser's Back close it (98-back).
    - After an update, a returning player gets a short note on the main menu, once: the newest update's points, a way to
      the page, and "Don't show this again". New players never get it (there is nothing "new" to them yet).
@@ -24,8 +24,6 @@ function newsMarkSeen() {
 function newsTile() {
   const n = NEWS[0], b = $('bNews'); if (!b) return;
   b.hidden = !n; if (!n) return;
-  $('newsHd').textContent = n.title;
-  $('newsDt').textContent = newsDay(n.date, {month: 'short', day: 'numeric'});
   const unread = NEWSP.seen != n.id;
   $('newsDot').hidden = !unread;
   b.setAttribute('aria-label', 'What\'s new: ' + n.title + (unread ? '. New.' : ''));

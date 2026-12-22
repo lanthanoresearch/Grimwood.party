@@ -3,7 +3,6 @@
 
 /* ---------- the Friends button (main menu, pause) with its badge ---------- */
 .frb{position:relative}
-.mnav .frb{gap:10px}
 .frb small{font:400 var(--fs-s)/1 var(--sans);color:var(--dim);white-space:nowrap}
 .frb small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 7px var(--good);margin:0 7px 0 2px;vertical-align:1px}
 .badge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--em);color:#160802;font:700 13px/22px var(--sans);font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b0d0b,0 4px 14px rgba(232,105,43,.45);animation:pop .35s var(--ease) both}
@@ -129,7 +128,6 @@
  .phead .inv{min-height:30px;padding:0 10px;font-size:13px}.phead .ix{display:none}.phead{margin-bottom:2px}
  .acard{padding:10px 12px 10px 14px}
  .lnk{grid-template-columns:150px minmax(0,1fr);gap:var(--s4)}
- .mnav .frb small{display:none}
  /* the results: a smaller Add friend on the row */
  .rwf.has>.rw{padding-right:118px}.rwf>.af{min-height:28px;padding:0 10px 0 7px;font-size:12px;right:8px}.rwf>.frtag{right:8px}
 }

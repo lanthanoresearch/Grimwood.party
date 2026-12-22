@@ -75,7 +75,7 @@ document.addEventListener('fullscreenchange',()=>{if(!fsOn())landLocked=false});
 setInterval(()=>{if(playNow())notePre();else restorePre()},500);
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
 function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}if(playNow())keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
-function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();gearSync();if(DEV!='touch')setTimeout(()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})},30)}
+function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();if(DEV!='touch')setTimeout(()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})},30)}
 /* which part of the controls is showing: 'gen' (for everything) or one way to play */
 let ctlTab=null;
 /* the categories, each with its icon, and what each one is for (the line under the list until you touch an option) */

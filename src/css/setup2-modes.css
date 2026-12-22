@@ -65,8 +65,6 @@
 .choice.pub .go{grid-column:3;grid-row:1/span 2;font-style:normal;font:400 19px/1 var(--serif);padding:12px 18px;border-radius:999px;background:var(--em);color:#160802;white-space:nowrap;box-shadow:0 0 0 0 rgba(232,105,43,.5);animation:pubPulse 2.6s ease-in-out infinite}
 @keyframes pubPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,105,43,.4)}50%{box-shadow:0 0 0 8px rgba(232,105,43,0)}}
 .choice.pub:disabled .go{background:none;color:var(--dim);border:1px dashed var(--line);animation:none}
-.mnav .qp{display:grid;justify-items:center;align-content:center;gap:2px;line-height:1}
-.mnav .qp small{font:400 12px/1 var(--sans,inherit);color:var(--dim);letter-spacing:.02em}
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
  .choice.pub{padding:12px 14px;margin-bottom:10px;column-gap:12px}.choice.pub svg{width:24px;height:24px}
  .choice.pub .go{font-size:16px;padding:9px 13px}
@@ -100,13 +98,5 @@
 @media (max-height:500px){#mlb{bottom:calc(12px + var(--sb,0px));width:min(240px,30vw)}#mlb i{height:4px}}
 /* dead or out of the woods: the play buttons go (a tap on the screen watches someone else) */
 body.gone #touch .tb,body.gone #stk{display:none!important}
-/* short screens: Quick play beside Play, so the menu is no taller than before */
-@media (max-height:500px){
- .mnav{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
- .mnav>*:not(#bPlay):not(#bQuick){grid-column:1/-1}
- .mnav:has(#bQuick[hidden]) #bPlay{grid-column:1/-1}
- .mnav .qp{min-height:48px;padding:0 6px}
- .mnav .qp span{white-space:nowrap}.mnav .qp small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-}
 /* an open game's card in the phone header: only the small "OPEN GAME" word (the long sentence is for the side column) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){.lhead #codeRow.open .dim{font-size:0;white-space:nowrap}}

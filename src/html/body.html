@@ -3,25 +3,32 @@
 
 <!-- main menu: the woods, your person in a pool of light, and only the few things you need -->
 <main id="menu" class="ui" hidden>
+ <!-- what matters most first: Play, Quick play, Friends, four equal tiles, and Share along the bottom (owner msg 111; menu2-home.css) -->
  <div id="mHome">
-  <h1 class="logo">Grimwood<em>Party</em></h1>
-  <p class="tagline">One of you is the thing in the trees.</p>
-  <p class="byline">A game by LanTHANZero</p>
+  <header class="mtit">
+   <h1 class="logo">Grimwood<em>Party</em></h1>
+   <p class="tagline">One of you is the thing in the trees.</p>
+   <div class="mby"><p class="byline">A game by LanTHANZero</p><p class="mstat" id="mNet" role="status"></p></div>
+  </header>
   <nav class="mnav" aria-label="Main menu">
-   <button class="big" id="bPlay">Play</button>
-   <button class="sm qp" id="bQuick" hidden><span>Quick play</span><small id="bQuickS">The open woods</small></button>
-   <div class="mrow">
-    <button class="sm ico" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
-    <button class="sm ico" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share game</span></button>
+   <div class="mgo">
+   <button class="big mb" id="bPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M8 5.2v13.6a.6.6 0 0 0 .9.5l10.8-6.8a.6.6 0 0 0 0-1L8.9 4.7a.6.6 0 0 0-.9.5z"/></svg><span>Play</span></button>
+   <button class="mb" id="bQuick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5.5 13.5H11L10 21l8.5-11.5H13z"/></svg><span>Quick play</span><small id="bQuickS">Open woods</small></button>
    </div>
+   <div class="mmore">
    <!-- friends: who is online, requests and invites waiting (95-friends) -->
-   <button class="sm ico frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
-   <!-- achievements: its own page (96c-ach-page) -->
-   <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
+   <button class="mb frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small class="live" id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
+   <div class="mtiles">
+    <button class="mt" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
+    <!-- achievements: its own page (96c-ach-page) -->
+    <button class="mt" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><i class="badge" id="achBadge" hidden></i></button>
+    <!-- what's new: a dot while the latest update is unread (96e-news-page) -->
+    <button class="mt" id="bNews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10v4.5h3l8 4V6l-8 4z"/><path d="M18.5 9.5c1.3 1.4 1.3 4.1 0 5.5M8.5 15l1.2 4.5"/></svg><span>What's new</span><i class="mndot" id="newsDot" hidden></i></button>
+    <button class="mt" id="gear"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Settings</span></button>
+   </div>
+   </div>
   </nav>
-  <p class="mstat dim" id="mNet" role="status"></p>
-  <!-- what's new: the latest update, opens its page (96e-news-page) -->
-  <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
+  <button class="mb mshare" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share the game</span></button>
  </div>
  <button class="hot" id="bHot" hidden><span>Customize</span></button>
 
@@ -50,7 +57,6 @@
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
 </main>
-<button class="ic" id="gear" aria-label="Settings" title="Settings" hidden></button>
 
 <!-- play: create, join with a code, open games, or alone -->
 <section id="play" class="ui scr" hidden><div class="card w">
