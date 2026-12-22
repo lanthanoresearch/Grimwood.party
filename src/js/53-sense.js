@@ -122,7 +122,7 @@ function senseSee(v, h) {
 }
 /* how close the creature has to be to smell someone: a few metres, further as its hunger grows over the night, much
    further on someone bleeding. Smell gives a rough place, like a sound: it still has to find them */
-function senseSmell(m, h, press) { return 4 + 7 * press + (bleeding(h) ? 14 : 0) }
+function senseSmell(m, h, press) { return (4 + 7 * press + (bleeding(h) ? 14 : 0)) * (h.hide ? 1 - h.hide.cov * .5 : 1) }   /* shut in a wardrobe, under a bed: less of them on the air */
 /* tests: what senseSee is made of, for a viewer and someone it looks at */
 function senseWhy(v, h) { const S = senseShape(h); return {d: +dist(v.pos, h.pos).toFixed(1), L: +senseLight(h).toFixed(2), cov: +senseCover(h.pos, S.ht).toFixed(2), sky: +senseSky(h.pos).toFixed(2), see: +senseSee(v, h).toFixed(2)} }
 
@@ -135,7 +135,9 @@ function senseWhy(v, h) { const S = senseShape(h); return {d: +dist(v.pos, h.pos
 function monSearch(m, A, I, h, K, press) {
   let S = A.srch;
   const clue = K.lt != null && G.t - K.lt < 90;
-  if (!S || S.id !== h.id || (clue && K.lt > S.t0) || S.i >= S.L.length || G.t > S.until) {
+  /* a new clue starts a new search, but a whiff from the same place again does not (it would never finish one) */
+  const fresh = clue && S && K.lt > S.t0 && (K.q == 2 || !S.c || dist2(K.lp, S.c) > 5 || G.t - S.t0 > 25);
+  if (!S || S.id !== h.id || fresh || S.i >= S.L.length || G.t > S.until) {
     const fz = fuzz(h), age = clue ? G.t - K.lt : 999;
     const c = clue ? K.lp : [fz[0], h.pos[1], fz[1]];
     /* narrow round a fresh clue, wider as it gets old, never wider than the map's circle */
@@ -165,7 +167,7 @@ function monSearch(m, A, I, h, K, press) {
     /* nearest first, then on from there */
     const O = []; let at = m.pos;
     while (L.length) { let bi = 0; for (let i = 1; i < L.length; i++) if (dist2(L[i], at) < dist2(L[bi], at)) bi = i; at = L.splice(bi, 1)[0]; O.push(at) }
-    A.srch = S = {id: h.id, L: O, i: 0, t0: G.t, until: G.t + 40 + O.length * 12};
+    A.srch = S = {id: h.id, L: O, i: 0, t0: G.t, until: G.t + 40 + O.length * 12, c: [...c]};
     if (!O.length) { S.L = [c]; }
   }
   const P = S.L[S.i];

@@ -305,8 +305,10 @@ function bldSee(v, h, d, fc) {
     /* the creature has found them: it knows where they are, whatever is in the way */
     if (v.mon && h.hide.found && G.t - h.hide.found < 12) return 1.2;
     const own = h.lt && h.lt.lit, cov = h.hide.cov * (own ? .35 : 1) * (hypot(h.vel[0], h.vel[2]) > .5 ? .6 : 1);
-    if (bldRay(eye, add(h.pos, [0, h.hide.pose == 'prone' ? .25 : 1.2, 0]), 1) != null && !own) return d < 1.6 && fc > .3 ? (1 - cov) * .5 : 0;
-    return d < 3 ? (1 - cov) * (fc > .3 ? 1.2 : .4) : (1 - cov) * .5;
+    /* (a faint glimpse would add up over time to a sure sighting: too faint counts as nothing, like senseSee) */
+    const k = bldRay(eye, add(h.pos, [0, h.hide.pose == 'prone' ? .25 : 1.2, 0]), 1) != null && !own ? (d < 1.6 && fc > .3 ? .5 : 0) : d < 3 ? (fc > .3 ? 1.2 : .4) : d < 12 && fc > .3 ? .5 : 0;
+    const v_ = (1 - cov) * k;
+    return v_ < .1 ? 0 : v_;
   }
   if (d > 40) return null;
   return bldRay(eye, add(h.pos, [0, h.prone ? .3 : 1.1, 0]), 1) != null && bldRay(eye, add(h.pos, [0, h.prone ? .2 : 1.6, 0]), 1) != null ? 0 : null;

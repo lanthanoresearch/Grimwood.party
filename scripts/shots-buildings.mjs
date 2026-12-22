@@ -18,10 +18,12 @@ await p.addInitScript(() => { window.__T = 1; });
 await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 120000});
 await p.evaluate(() => window.__ready);
+const T0 = Date.now(), lg = m => console.log(((Date.now() - T0) / 1000).toFixed(1) + 's', m);
 const E = s => p.evaluate(s => window.__E(s), s);
+lg('booted');
 if (process.env.Q) await E(`Q=QUAL['${process.env.Q}']`);
 await E(`SET.role='${process.env.ROLE || 'h'}';SET.soloWho=SET.role=='m'?'me':'ai';SET.opt={...SET.opt,obj:3};hostGame(1)`);
-await E(`$('bGo').click()`);
+await E(`$('bGo').click()`); lg('game started');
 for (let i = 0; i < 30 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
 if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
 /* the world with every kind of building (scripts: found with lib-node-world) */
@@ -29,6 +31,7 @@ await E(`loadWorld('BLD1',{land:2,obj:3});G.ents.forEach(e=>{e.ai=null;e.pos=[e.
 await E(`window.__cam=[0,60,0];window.__dir=[1,0,0];camFor=(e,dt)=>[window.__cam,window.__dir];$('hud').hidden=true;0`);
 /* a view of building B: from (u, w, y) local to it, looking at (u, w, y) local */
 await E(`window.__bv=(k,n,from,to)=>{const B=BLD.list.filter(b=>b.k==k)[n||0];if(!B)return null;const f=bW(B,from[0],from[1]),t=bW(B,to[0],to[1]);return[[f[0],B.y+from[2],f[1]],[t[0],B.y+to[2],t[1]]]};0`);
+lg('world loaded');
 const kinds = ['cabin', 'shed', 'barn', 'church', 'ranger', 'trailer', 'ruin'];
 const views = [];
 for (const k of kinds) {

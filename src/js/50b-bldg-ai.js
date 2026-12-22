@@ -137,11 +137,24 @@ function bldSearchSpots(m, c, r, A) {
 function bldSearchCheck(m, h, press) {
   (m.ai.hsSeen || (m.ai.hsSeen = new Map())).set(h.s, G.t);
   const who = G.ents.find(x => x.hide && x.hide.s == h.s && alive(x)); if (!who) return false;
-  const p = clamp(.12 + .55 * (1 - who.hide.cov) + .35 * press + (bleeding(who) ? .25 : 0) + (who.lt && who.lt.lit ? .45 : 0) + (who.hmv ? .2 : 0) + [-.08, 0, .06, .12][hardOf()], .05, .92);
+  const p = clamp(.06 + .5 * (1 - who.hide.cov) + .3 * press + (bleeding(who) ? .25 : 0) + (who.lt && who.lt.lit ? .45 : 0) + (who.hmv ? .2 : 0) + [-.08, 0, .06, .12][hardOf()], .05, .92);
   m.ai.hsLast = {s: h.s, p, found: 0};
+  const st = G.hsStat || (G.hsStat = {n: 0, f: 0}); st.n++;
   if (random() > p) return false;
+  st.f++;
   who.hide.found = G.t; m.ai.hsLast.found = 1;
   emit('snd', {n: 'sniff', p: m.pos, id: m.id});
+  return true;
+}
+/* the creature smells or hears someone tucked away and keeping still (50-ai monAI senses): it gets a whiff, a rough
+   place a few metres wide, not where they are, and only now and then; it has to search the hiding places round there.
+   Hiding in plain view of it does not work: seen going in, it knows. Returns true when it dealt with the clue. */
+function bldSniff(m, h, K, d) {
+  const H = h.hide; if (!H || H.found || h.hmv) return false;
+  if (K.q == 2 && K.lt >= H.t - .6 && G.t - K.lt < 3) { H.found = G.t; return false }
+  if (K.lt != null && G.t - K.lt < 7 && K.q < 2) return true;
+  const er = 1.5 + 3 * H.cov, a = r01() * TAU, q = sqrt(r01()) * er;
+  K.lp = [h.pos[0] + sin(a) * q, h.pos[1], h.pos[2] + cos(a) * q]; K.p = [...K.lp]; K.v = [0, 0, 0]; K.lt = G.t; K.t = G.t - 3; K.q = 0;
   return true;
 }
 /* a person keeping out of sight (50-ai humAI): a hiding place near by, away from where the creature was */
