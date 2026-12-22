@@ -12,7 +12,7 @@
 // Runs in Node without a browser by default (browser=1: in headless Chromium instead).
 // - Bare hands: punches alternate hands, do almost nothing to the creature, shove a teammate.
 // - On the ground: jabs are weak and short, guns still fire crawling and knocked down, a torch is laid down lit.
-// Usage: node scripts/test-weapons.mjs [only=melee,guns,reload,fp,ammo,ff,hands,ground,grip,stats] [verbose=1] [browser=1]
+// Usage: node scripts/test-weapons.mjs [only=melee,guns,reload,fp,ammo,ff,hands,ground,grip,stats,arsenal] [kinds=knife,spear] [verbose=1] [browser=1]
 import {boot} from './lib-gp.mjs';
 import {bootNode} from './lib-node-game.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -62,9 +62,9 @@ const follow = async (n, pt, off = 0) => { for (let i = 0; i < n; i += 3) await 
 const monChe = `(()=>{const M=monsters()[0],W=M.rig.w;return W&&W.che?mix3(W.che,W.pel,.3):add(M.pos,[0,1.8,0])})()`;
 
 if (want('melee')) {
-  const K = ['none', 'stick', 'bar', 'fork', 'axe', 'torch', 'flash', 'shotgun0', 'revolver0'];
+  const K = ['none', 'stick', 'bar', 'fork', 'axe', 'torch', 'flash', 'shotgun0', 'revolver0', 'rock', 'knife', 'hatchet', 'machete', 'spear', 'bat', 'shovel', 'sledge', 'pan'].filter(k => !arg('kinds', '') || arg('kinds', '').split(',').includes(k));
   for (const fp of [1, 0]) for (const k of K) {
-    const R = {none: 1.9, stick: 2.5, bar: 2.3, fork: 3.1, axe: 2.5, torch: 2.2, flash: 1.8, shotgun0: 2.5, revolver0: 1.9}[k];
+    const R = await g.E(`WPN['${k.replace(/0$/, '')}'].r`);
     /* where the creature stands: [right, up, ahead]; its surface is ~.6 m in front of its middle */
     const spots = [['ahead', 0, 0, R * .55 + .5], ['far', 0, 0, R + .35], ['left', -1.1, 0, R * .5 + .4], ['right', 1.1, 0, R * .5 + .4], ['above', 0, 1.1, R * .5 + .5], ['below', 0, -.7, R * .5 + .5]];
     for (const [tag, x, y, z] of spots) await tc(`melee ${k} ${tag}`, async () => {
@@ -119,12 +119,12 @@ if (want('guns')) {
 if (want('reload')) {
   /* a shotgun with four shells: two shots, it comes down and is loaded (the act shows), two more shots */
   await tc('reload', async () => {
-    await place('shotgun', 0, `m.tool.ammo=4`); await monAt(0, 0, 60); await step(3);
+    await place('shotgun', 0, `m.tool.ammo=2;m.pk={med:0,rv:0,sg:2,tq:0}`); await monAt(0, 0, 60); await step(3);
     await g.E(`__ev.length=0;0`);
     let sawLoad = 0;
     for (let i = 0; i < 4; i++) { await g.E(`IN.e.atk=1;0`); for (let f = 0; f < 6; f++) { await step(20); if (await g.E(`!!(G.me.act&&G.me.act.k=='reload')`)) sawLoad++ } }
-    const r = await g.E(`({shots:__ev.filter(e=>e.type=='shot').length,ammo:G.me.tool.ammo,sh:G.me.tool.sh})`);
-    check(r.shots == 4 && r.ammo == 0 && sawLoad > 0, `shotgun with 4 shells: ${r.shots} shots, loaded in between (${sawLoad} checks saw it loading), ammo ${r.ammo}`);
+    const r = await g.E(`({shots:__ev.filter(e=>e.type=='shot').length,ammo:G.me.tool.ammo+spareOf(G.me,'shotgun')})`);
+    check(r.shots == 4 && r.ammo == 0 && sawLoad > 0, `shotgun with 2 shells in and 2 in the pouch: ${r.shots} shots, loaded in between (${sawLoad} checks saw it loading), ammo ${r.ammo}`);
   });
   /* an empty gun: the first pull clicks, the next one swings it */
   await tc('dry', async () => {
@@ -175,8 +175,8 @@ if (want('ammo')) {
     const s = await g.E(`(()=>{const m=G.me,it={id:G.nid++,k:'${k}',ammo:${n},p:madd(m.pos,[0,0,1],.5),v:[0,0,0]};it.p[1]=terrainH(it.p[0],it.p[2])+.05;G.items.push(it);itemDirty(it);window.__it=it;const x=interact(m);return x&&x.s})()`);
     check(s == `Take ${n} ${k == 'shotgun' ? 'shells' : 'rounds'}`, `${k}: the prompt over another one reads "${s}"`);
     await g.E(`(()=>{const m=G.me;m.pos=[...__it.p];m.pos[1]=terrainH(m.pos[0],m.pos[2]);return 0})()`); await step(2);
-    const r = await g.E(`({mine:G.me.tool.ammo,its:__it.ammo,still:G.items.includes(__it)})`);
-    check(r.mine == 1 + n && r.its == 0 && r.still, `${k}: walking over it takes its ${n} (now ${r.mine}, it has ${r.its}, it stays on the ground ${r.still})`);
+    const r = await g.E(`({mine:G.me.tool.ammo+spareOf(G.me,'${k}'),gun:G.me.tool.ammo,its:__it.ammo,still:G.items.includes(__it)})`);
+    check(r.mine == 1 + n && r.gun == n && r.its == 0 && r.still, `${k}: walking over it takes its ${n} (gun full: ${r.gun}, ${r.mine} in all, it has ${r.its}, it stays on the ground ${r.still})`);
     await g.E(`G.items=G.items.filter(x=>x!==__it);0`);
   });
 }
@@ -291,6 +291,24 @@ if (want('stats')) {
   const p0 = await g.E(`[...G.me.pos]`); await step(30); const p1 = await g.E(`[...G.me.pos]`); await g.E(`IN.d={};0`);
   const sD = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
   check(sA < s0 && Math.abs(sD - s0) < .05 * s0, `run speed: empty ${s0.toFixed(2)}, with a shotgun ${sA.toFixed(2)}, after dropping it ${sD.toFixed(2)} m/s`);
+  });
+}
+if (want('arsenal')) {
+  /* every held thing: the main button swings it (the Use icon never turns into a throw), the secondary throws it, and
+     what is thrown flies true and hurts the creature; the new things are found in the woods */
+  await tc('arsenal kinds', async () => {
+    const r = await g.E(`(()=>{const out={};for(const k in ARSENAL)out[k]=ITEMS.filter(i=>i.k==k).length;return out})()`);
+    for (const k in r) check(r[k] > 0, `${k}: ${r[k]} in the woods`);
+  });
+  for (const k of ['rock', 'stick', 'axe', 'fork', 'knife', 'hatchet', 'machete', 'spear', 'bat', 'shovel', 'sledge', 'pan']) await tc(`throw ${k}`, async () => {
+    await place(k, 0); await monAt(0, 0, 7); await step(4); await aimAt(monChe);
+    const kind = await g.E(`useKind(G.me)`);
+    check(kind == 'hit', `${k}: the main button swings it (Use is "${kind}")`);
+    const l0 = await g.E(`monsters()[0].life`);
+    await g.E(`IN.rmb=1;throwAimDown();0`); await follow(12, monChe);
+    await g.E(`IN.rmb=0;throwAimUp();0`); await follow(70, monChe);
+    const r = await g.E(`({life:monsters()[0].life,held:!!G.me.tool})`);
+    check(!r.held && r.life < l0, `${k}: thrown with the secondary button at the creature 7 m away (life ${l0.toFixed(0)} -> ${r.life.toFixed(0)})`);
   });
 }
 await g.close();

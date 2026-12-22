@@ -101,7 +101,7 @@ function aimPoint(e) {
     const eye = add(e.pos, [0, 2.9, 0]);
     if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
       /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
-      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], k == 'fork' ? d : [sin(e.look + 1.4), .2, cos(e.look + 1.4)], k == 'fork' ? 0 : 8) }
+      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], pointFirst(k) ? d : [sin(e.look + 1.4), .2, cos(e.look + 1.4)], pointFirst(k) ? 0 : 8) }
     /* claws or a club: the person it would lock on to, else the end of its reach */
     const H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
     if (H) { const W = H.rig && H.rig.w; return {p: W && W.che ? [...W.che] : add(H.pos, [0, 1.2, 0]), who: H} }
@@ -117,7 +117,7 @@ function aimPoint(e) {
     const o = add(e.pos, [0, crawl ? .5 : 1.6, 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
     /* a hunter's throw leaves the hand along the grip (40-sim launch, dropItem) */
     const W = e.rig && e.rig.w, gr = W && W.haR && W[e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'grR' : 'grL'];
-    return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11);
+    return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true, (ROD[k] || [.1])[0], pointFirst(k) ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), spinOf(k));
   }
   /* swinging something, or bare hands: the end of your reach */
   /* the blow's own test (88-weapons strikeAt): the dot is on what it would hit, or at the end of the reach */

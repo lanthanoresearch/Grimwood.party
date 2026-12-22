@@ -126,7 +126,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
     btnCtl('Buttons','Move and resize',()=>openEdit(),'Drag each button where your thumbs want it, and make them bigger or smaller.'),
     togCtl('Show the thumb stick',S.vis,sv(v=>{S.vis=v;buildTouch()}),'The ring under your left thumb. It works the same when hidden.'),
     sldCtl('Button visibility',.25,1,.05,S.op,sv(v=>{S.op=v;buildTouch()}),null,'Fainter buttons show more of the woods.'),
-    setHead('Extra buttons'),x('drop','Drop'),x('throw','Throw'),x('light','Torch or flashlight'),x('bind','Tie off your wound'),x('view','First or third person'),x('roar','Roar'))}
+    setHead('Extra buttons'),x('drop','Drop'),/* Throw is always there while you hold something (86-hud-touch) */x('light','Torch or flashlight'),x('bind','Tie off your wound'),x('view','First or third person'),x('roar','Roar'))}
   else if(c=='kb'){p.dataset.two=1;p.append(segCtl('Layout',Object.entries(KBL).map(([k,v])=>[k,v[0]]),S.kbl,sv(v=>{S.kbl=v;S.keys={...KEYS0,...KBL[v][1]}}),'Ready-made key layouts. Pick one, then change any key below.'),
     setNote('Left mouse uses what is in your hands. Right mouse aims a gun or throws. With only a light in hand, hold left mouse to put it out.'));
    for(const a in KEYN){const b=el('button','key'+(capt==a?' w':''),capt==a?'Press a key':keyName(S.keys[a]));b.onclick=()=>{capt=a;drawSet()};p.append(setRow(KEYN[a],b,capt==a?'Press the key you want. Esc keeps the old one.':'Select, then press the key you want.','kr'))}}

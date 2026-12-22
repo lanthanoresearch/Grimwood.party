@@ -24,7 +24,7 @@ function aimEye(e) {
 function blowReach(e) {
   if (e.mon) return 0;
   const t = e.tool;
-  if (t && (t.ammo > 0 || t.k == 'rock' || throwAiming(e))) return 0;
+  if (t && (t.ammo > 0 || throwAiming(e))) return 0;
   return (WPN[t ? t.k : e.lt ? e.lt.k : 'none'] || WPN.none).r;
 }
 const HAIM = {k: '', p: null};
@@ -124,7 +124,7 @@ function melee(e) {
   const o = aimEye(e), d = aimDirOf(e), s = strikeAt(e, o, d, k), H = s.who;
   if (!H) return;
   const unlit = W.fire && !(e.lt && e.lt.lit);
-  const hard = k == 'fork' || k == 'axe' ? 'stab' : 'thud';
+  const hard = blowSnd(k);
   /* from the ground only a weak jab gets any force behind it (GROUND_JAB) */
   const gj = e.anim.gnd ? GROUND_JAB[k] ?? .35 : 1;
   if (H.mon) {
@@ -181,20 +181,20 @@ function swingKeys(k, sg, che, yaw, pitch, e, eye) {
   } else if (k == 'jab') {
     /* from the ground: a short poke along the aim, arm's length and no more, nothing of the body behind it */
     w = F([sg * .16, .02, .02]); s = F([sg * .06, 0, .46]); wg = D; sgp = D;
-  } else if (k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash') {
+  } else if (swingStyle(k) == 'thrust') {
     /* a thrust: draw back along the aim, then drive it out along the aim */
     w = F([sg * .22, -.04, -.16]); s = F([sg * .05, -.02, .64]); wg = D;
     /* the shaft points from the hands at the point it is driven into, so the tines meet the dot */
     sgp = tgt && dist(tgt, s) > .3 ? norm(sub(tgt, s)) : D;
-  } else if (k == 'axe') {
-    /* a chop: up over the shoulder, down through the aim */
+  } else if (swingStyle(k) == 'chop') {
+    /* a chop (axe, hatchet, sledge, shovel, a rock brought down): up over the shoulder, down through the aim */
     w = F([sg * .3, .44, -.06]); s = F([-sg * .04, -.16, .56]); wg = norm(add(mul(U, .85), mul(D, -.5))); sgp = norm(add(D, mul(U, -.5)));
   } else {
     /* a swing: back past the shoulder, across and down through the aim */
     w = F([sg * .4, .3, -.12]); s = F([-sg * .14, -.08, .54]); wg = norm(add(U, mul(D, -.5))); sgp = norm(add(D, mul(L, -sg * .5)));
   }
   const sh = F([sg * .17, .12, 0]), N = norm(cross(sub(w, sh), sub(s, sh)));
-  const thrust = k == 'fork' || k == 'shotgun' || k == 'revolver' || k == 'flash' || k == 'none' || k == 'jab';
+  const thrust = swingStyle(k) == 'thrust';
   return {w0, s0, s1, wt: w, st: s, wg, sg: sgp,
     /* a thrust keeps its flat side level (tines across, sights up); a swing turns its edge into the travel */
     edge: g => { const x = thrust ? U : cross(N, g); return len(x) > .05 ? norm(x) : null }};
@@ -298,7 +298,7 @@ function groundKit(e) {
   if (G.t - (e.gTorch ?? -9) < 1.2 && e.gTorchSaid !== e.gTorch) { e.gTorchSaid = e.gTorch; if (e === G.me) say('Your torch is beside you, still burning.', 2.2) }
   else if (news && e === G.me && e.tool) {
     const t = e.tool;
-    say(GUN[t.k] && t.ammo > 0 ? 'On the ground: you can still shoot, slower and less steady.' : t.k == 'rock' ? 'On the ground: you can still throw it.' : 'On the ground: only a weak jab.', 2.2);
+    say(GUN[t.k] && t.ammo > 0 ? 'On the ground: you can still shoot, slower and less steady.' : 'On the ground: only a weak jab, or throw it.', 2.2);
   }
 }
 
@@ -322,15 +322,14 @@ function pelletHit(e, o, d, range) {
 }
 function fire(e) {
   const t = e.tool, sg = t.k == 'shotgun', G_ = GUN[t.k] || GUN.revolver;
-  /* both barrels (every chamber) fired: it has to be loaded first */
-  if ((t.sh || 0) >= G_.cap) { reloadStart(e); return }
-  t.ammo--; t.sh = (t.sh || 0) + 1; t.dry = 0;
+  t.ammo--; t.dry = 0;
   /* on the ground (knocked down or crawling): slower to bring back on, and the body does not turn under it */
   const wob = shaky(e);
   e.cd = (sg ? 1.1 : .75) * (wob ? 1.6 : 1); e.anim = {n: 'shot', t: 0, len: .5}; if (e.state != 'down') e.yaw = e.look; e.aim = true;
-  /* the barrels are empty and there are rounds in the pocket: load once the gun has come down from the shot */
-  if (t.sh >= G_.cap && t.ammo > 0) e.rlq = G.t + .45;
-  if (t.ammo == 0 && e === G.me) say(sg ? 'That was your last shell.' : 'That was your last round.', 2);
+  /* empty, and there are rounds in the pouch: load once the gun has come down from the shot */
+  if (t.ammo == 0 && spareOf(e, t.k) > 0) e.rlq = G.t + .45;
+  else if (t.ammo == 0 && e === G.me) say(sg ? 'That was your last shell.' : 'That was your last round.', 2);
+  e.shotT = G.t;
   const bad = TWO[t.k] && (arms(e) < 2 || !!e.lt), mv = hypot(e.vel[0], e.vel[2]) > .5;
   const o = aimEye(e), aim = jitterDir(aimDirOf(e), (bad ? .06 : .004) + (mv ? .012 : 0) + (wob ? .035 : 0));
   const mz = muzzleOf(e) || madd(o, aim, .7);
@@ -365,23 +364,30 @@ function shotFx(ev) {
 }
 { const f0 = fxHook; fxHook = e => { f0(e); if (e.type == 'shot') shotFx(e) } }
 
-/* ---------- ammo ---------- */
-/* a gun of the kind you carry: its rounds go in your pocket, the empty gun stays where it lies */
-const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds']};
+/* ---------- ammo ----------
+   t.ammo is what is in the gun (the revolver holds six, the shotgun two). Rounds you carry besides go in the pouch on
+   your belt, e.pk (rv: revolver rounds, sg: shotgun shells; the same pouch stream/gear fills from ammo boxes).
+   Walking over (or using) a gun of the kind you hold takes its rounds: your gun is filled first, the rest go in the
+   pouch; the empty gun stays where it lies. */
+const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds']}, PKK = {revolver: 'rv', shotgun: 'sg'};
+const pouch = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
+const spareOf = (e, k) => e.pk && PKK[k] ? e.pk[PKK[k]] | 0 : 0;
 function ammoFrom(e, it) { return !e.mon && e.tool && it && it.k == e.tool.k && ROUNDS[it.k] && it.ammo > 0 && arms(e) > 0 }
 function takeAmmo(e, it) {
   if (!ammoFrom(e, it)) return;
-  const n = it.ammo; e.tool.ammo = (e.tool.ammo || 0) + n; e.tool.dry = 0; it.ammo = 0; itemDirty(it);
+  const n = it.ammo, t = e.tool, cap = GUN[t.k].cap, inGun = min(n, max(0, cap - (t.ammo | 0)));
+  t.ammo = (t.ammo | 0) + inGun; pouch(e)[PKK[t.k]] += n - inGun; t.dry = 0; it.ammo = 0; itemDirty(it);
   emit('snd', {n: 'click', p: e.pos}); emit('snd', {n: 'pick', p: e.pos});
   if (e === G.me) say('Took ' + n + ' ' + ROUNDS[it.k][n == 1 ? 0 : 1] + '.', 1.6);
 }
 /* ---------- loading ----------
-   A double-barrelled shotgun holds two shells, the revolver six. Once they are spent and there are more in the
-   pocket, the gun comes down and is loaded (a few seconds, walking slowly; a hit interrupts it and it starts again). */
+   Empty, with rounds in the pouch, the gun comes down and is loaded (a few seconds, walking slowly; a hit interrupts it
+   and it starts again); a gun that is not full is topped up the same way after a few quiet seconds. When stream/gear's
+   belt loader is in (gearStep, one round at a time), it does the loading instead and this only plays the empty case. */
 function reloadStart(e) {
   const t = e.tool, G_ = t && GUN[t.k];
-  if (!G_ || !(t.ammo > 0) || e.act || e.use || !arms(e)) return;
-  e.act = {k: 'reload', t: 0, len: G_.reload, w: e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 1 : 0};
+  if (!G_ || !(spareOf(e, t.k) > 0) || (t.ammo | 0) >= G_.cap || e.act || e.use || !arms(e)) return;
+  e.act = {k: 'reload', t: 0, len: G_.reload * (t.ammo > 0 ? .6 : 1), w: e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 1 : 0};
   e.aim = false; emit('snd', {n: 'click', p: e.pos, v: .7});
 }
 /* every frame a person can use their hands: load when due, finish a load, take rounds from guns underfoot */
@@ -393,10 +399,16 @@ function gunStep(e) {
     /* the rounds go in one by one; the last one shuts it */
     const n = A.len > 2.6 ? 3 : 2, ph = floor(clamp((A.t / A.len - .16) / .66) * n + .6);
     if (ph > (A.ph || 0)) { A.ph = ph; emit('snd', {n: 'pick', p: e.pos, v: .45}) }
-    if (A.t >= A.len * .93 && !A.done) { A.done = 1; t.sh = 0; emit('snd', {n: 'click', p: e.pos, v: .9}) }
+    if (A.t >= A.len * .93 && !A.done) {
+      A.done = 1; const P = pouch(e), q = PKK[t.k], m = min(P[q] | 0, G_.cap - (t.ammo | 0));
+      if (m > 0) { P[q] -= m; t.ammo = (t.ammo | 0) + m; t.dry = 0 }
+      emit('snd', {n: 'click', p: e.pos, v: .9});
+    }
     return;
   }
-  if ((t.sh || 0) >= G_.cap && t.ammo > 0 && G.t >= (e.rlq || 0) && e.cd <= .05 && (e.state == 'ok' || e.state == 'crawl')) reloadStart(e);
+  if (!(spareOf(e, t.k) > 0) || (t.ammo | 0) >= G_.cap || e.cd > .05 || !(e.state == 'ok' || e.state == 'crawl')) return;
+  const empty = !(t.ammo > 0), quiet = !e.aim && G.t - (e.shotT ?? -9) > 3;
+  if (empty ? G.t >= (e.rlq || 0) : quiet && typeof gearStep != 'function') reloadStart(e);
 }
 /* walking over it is enough */
 function ammoWalk(e) {

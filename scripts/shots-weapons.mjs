@@ -4,7 +4,7 @@
 // held up and fired lying knocked down).
 // Resumable: shots already on disk are skipped, and if the page is killed (a loaded machine) it boots again and goes on.
 // Frames between pictures run the simulation only; the last two before each picture are drawn (keeps it fast).
-// Usage: QA_CANVAS=1 node scripts/shots-weapons.mjs [out=dir] [only=axe,fork,hands,ground] [fp=0|1] [tp=0|1] [w=640] [h=400] [fresh=1]
+// Usage: QA_CANVAS=1 node scripts/shots-weapons.mjs [out=dir] [only=axe,fork,hands,ground] [tags=lvl,down,up] [fp=0|1] [tp=0|1] [w=640] [h=400] [fresh=1]
 import {boot} from './lib-gp.mjs';
 import {existsSync, rmSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -12,7 +12,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const ONLY = arg('only', '').split(',').filter(Boolean), FP = arg('fp', '1') != '0', TP = arg('tp', '1') != '0';
 const OUT = resolve(arg('out', '.shots-gp/weapons'));
 if (arg('fresh', '') == '1') rmSync(OUT, {recursive: true, force: true});
-const ITEMS = {axe: 'tool', fork: 'tool', stick: 'tool', bar: 'tool', shotgun: 'tool', revolver: 'tool', rock: 'tool', torch: 'lt', flash: 'lt', hands: null, ground: null};
+const ITEMS = {axe: 'tool', fork: 'tool', stick: 'tool', bar: 'tool', shotgun: 'tool', revolver: 'tool', rock: 'tool', knife: 'tool', hatchet: 'tool', machete: 'tool', spear: 'tool', bat: 'tool', shovel: 'tool', sledge: 'tool', pan: 'tool', torch: 'lt', flash: 'lt', hands: null, ground: null};
 const want = k => !ONLY.length || ONLY.includes(k);
 const have = n => existsSync(`${OUT}/${n}.png`);
 
@@ -45,7 +45,7 @@ async function weapon(k) {
       await cam(-.5, 2.6); await adv(2); await shot(`${k}-tp-rest-front`);
     }
     /* the use: a gun aims and fires, the rest swing (level, pitched down, pitched up) */
-    for (const [tag, pitch] of [['lvl', 0], ['down', -.45], ['up', .5]]) {
+    for (const [tag, pitch] of [['lvl', 0], ['down', -.45], ['up', .5]].filter(([t]) => !arg('tags', '') || arg('tags', '').split(',').includes(t))) {
       const names = gun ? [`${k}-tp-${tag}-aim`, `${k}-tp-${tag}-fire`] : [0, 1, 2, 3, 4, 5].map(i => `${k}-tp-${tag}-swing${i}`);
       if (names.every(have)) continue;
       await place(k, sl); await g.E(`IN.pitch=${pitch};0`); await cam(-1.45, 2.8); await adv(12);
