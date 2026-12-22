@@ -40,7 +40,7 @@ for (const mobile of [1, 0]) {
       const ok = mt >= 0 && mb >= 0 && ml >= 0 && mr >= 0;
       console.log(`${vn.padEnd(7)} ${hn.padEnd(5)} free ${last.y0}..${last.y1}  person ${last.top}..${last.bot}  worst margin top ${mt} bottom ${mb} left ${ml} right ${mr}  ${ok ? 'ok' : 'CUT'}`);
       if (!ok) bad.push(`${vn} ${hn}`);
-      await p.screenshot({path: `${out}/${vn}-${hn}.png`, timeout: 90000});
+      await p.screenshot({path: `${out}/${vn}-${hn}.png`, timeout: 900000});
     }
   }
   await ctx.close();

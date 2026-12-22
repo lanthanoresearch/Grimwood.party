@@ -1,10 +1,10 @@
 // People of very different size in the woods (docs/work/body-build.md): crouched in tall grass, standing by a trunk, on a
 // bench, in the creature's grip, in deep water, and what the shortest and the tallest see in first person.
-// Usage: node scripts/shots-body-night.mjs [outDir] [only=grass,stand,bench,held,water,fp]
+// Usage: node scripts/shots-body-night.mjs [outDir] [only=grass,stand,bench,held,water,fp] [dark] [torch]
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
 const out = process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-body-night', only = ((process.argv.find(a => a.startsWith('only=')) || '').slice(5)).split(',').filter(Boolean);
-const g = await boot({out, role: 'h', w: 640, h: 360, day: true, quality: 'low', seed: 5}), want = k => !only.length || only.includes(k);
+const g = await boot({out, role: 'h', w: 480, h: 270, day: !process.argv.includes('dark'), quality: 'low', seed: 5}), want = k => !only.length || only.includes(k);
 console.log('in the night');
 await g.E(`document.querySelectorAll('#hud,#touch,#menu,#toast,#ach').forEach(x=>x.style.visibility='hidden');S.fp=false;S.tut=1;
  window.__trio=(X,Z,Y,gap,o={})=>{const m=G.ents.find(e=>e.mon),r=[Math.cos(Y),0,-Math.sin(Y)];const L=[-1,0,1].map((t,i)=>{const x=X+r[0]*gap*(i-1),z=Z+r[2]*gap*(i-1),
@@ -41,7 +41,7 @@ if (want('water')) {
   await g.E(`(()=>{let q=null;for(let i=0;i<6000&&!q;i++){const x=(i*17.3)%700-350,z=(i*61.7)%700-350,w=waterAt(x,z);if(w==null)continue;const d=w-terrainH(x,z);if(d>1.28&&d<1.5)q=[x,z,w]}window.__W=q;if(!q)return 0;const L=__trio(q[0],q[1],0,1.2);paused=false;for(const e of L){e.human=1;e.ai=null}for(let k=0;k<50;k++){T0+=1/30;logic(1/30)}return 0})()`);
   if (await g.E(`!!window.__W`)) { await cam(`[__W[0]+1,__W[2]+1.5,__W[1]+5.5]`, `[__W[0],__W[2]+.1,__W[1]]`, .4); await draw('water') }
 }
-if (want('fp')) for (const [i, n] of [[0, 'short'], [2, 'tall']]) for (const [k, t] of [['torch', `e.lt={id:9001,k:'torch',lit:1};e.tool=null`], ['shotgun', `e.lt=null;e.tool={id:9002,k:'shotgun',ammo:2}`]]) {
+if (want('fp')) for (const [k, t] of [['shotgun', `e.lt=null;e.tool={id:9002,k:'shotgun',ammo:2}`], ['torch', `e.lt={id:9001,k:'torch',fuel:TORCH_T,lit:1};e.tool=null`]].filter(x => !process.argv.includes('torch') || x[0] == 'torch')) for (const [i, n] of [[0, 'short'], [2, 'tall']]) {
   await g.E(`(()=>{const [x,z]=window.__G||[0,0],L=__trio(x,z,0,1.3),e=L[${i}];G.ents=[G.ents[0],e];G.me=e;${t};refreshHold(e);S.fp=true;CAMV.force=null;IN.yaw=0;IN.pitch=-.12;paused=false;__pose(10);for(let k=0;k<20;k++){T0+=1/30;logic(1/30)}return 0})()`); console.log('ready', n, k);
   await draw('warm');   // the first frame tells the rig it is seen from inside
   await draw(`fp-${n}-${k}`);
