@@ -96,7 +96,7 @@ function clStep(C, dt, ents) {
   const W = clWind(C.c[0], C.c[2], CL.t), f = .9 * C.w * dt * dt;
   for (let k = 0; k < n; k++) {
     if (pn[k]) continue;
-    const o = k * 3, flut = .55 + .45 * sin(CL.t * 7.3 + k * 1.7 + C.sd * 9);
+    const o = k * 3, i = k % C.nu, flut = .55 + .45 * sin(CL.t * 6.3 - i * .75 + (k - i) / C.nu * .35 + C.sd * 9);   /* ripples run down the cloth with the wind */
     for (let a = 0; a < 3; a++) {
       const v = (p[o + a] - q[o + a]) * dmp;
       q[o + a] = p[o + a];

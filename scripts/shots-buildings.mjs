@@ -30,7 +30,10 @@ await E(`$('bGo').click()`); lg('game started');
 for (let i = 0; i < 30 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
 if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
 /* the world with every kind of building (scripts: found with lib-node-world) */
-await E(`loadWorld('BLD1',{land:2,obj:3});G.ents.forEach(e=>{e.ai=null;e.pos=[e.pos[0]+400,0,e.pos[2]];e.pos[1]=terrainH(e.pos[0],e.pos[2])});0`);
+/* (the night's own world, made with Objects: Lots, has every kind; set WORLD=1 to load the test world BLD1 instead: slow) */
+if (process.env.WORLD) await E(`loadWorld('BLD1',{land:2,obj:3});0`);
+await E(`G.ents.forEach(e=>{e.ai=null;e.pos=[e.pos[0]+400,0,e.pos[2]];e.pos[1]=terrainH(e.pos[0],e.pos[2])});0`);
+lg('kinds: ' + await E(`[...new Set(BLD.list.map(b=>b.k))].join(' ')`));
 await E(`window.__cam=[0,60,0];window.__dir=[1,0,0];camFor=(e,dt)=>[window.__cam,window.__dir];$('hud').hidden=true;0`);
 /* a view of building B: from (u, w, y) local to it, looking at (u, w, y) local */
 await E(`window.__bv=(k,n,from,to)=>{const B=BLD.list.filter(b=>b.k==k)[n||0];if(!B)return null;const f=bW(B,from[0],from[1]),t=bW(B,to[0],to[1]);return[[f[0],B.y+from[2],f[1]],[t[0],B.y+to[2],t[1]]]};0`);
@@ -63,7 +66,7 @@ for (const v of views) {
   if (v.pre) await E(v.pre);
   const ok = await E(`(()=>{const q=${v.cv ? `__cv(...${JSON.stringify(v.cv)})` : `__bv(...${JSON.stringify(v.v)})`};if(!q)return 0;G.t=G.len*${process.env.T ?? .08};G.warm=1;window.__cam=q[0];window.__dir=norm(sub(q[1],q[0]));return 1})()`);
   if (!ok) { console.log('no', v.n); continue }
-  for (let i = 0; i < 4; i++) await E(`draw(.016)`);
+  for (let i = 0; i < 4; i++) { await E(`draw(.016)`); lg('  frame ' + i) }
   await p.screenshot({path: `${out}/${v.n}.png`});
   console.log('shot', v.n, Date.now() - t0, 'ms', await E(`JSON.stringify({tri:ST.tri,dc:ST.dc})`));
 }
