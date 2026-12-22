@@ -151,7 +151,15 @@ function getupMark(path, i) {
 const RAG_VMAX = 18;
 Rig.prototype.ragStart = function (e) {
   const P = this.P, J = this.J, M = this.mon; if (!P.pel) return;
+  /* the pose was last worked out somewhere else (they were moved: a respawn, a correction from the host, a test) and
+     not posed since: carry it to where the body is, or the ragdoll would start there and drag the body back (a warp)
+     (e here is the rig-space view from Rig.update: its pos is already divided by the height scale, like P) */
+  {const x = e.pos[0], z = e.pos[2], dx = x - P.pel[0], dz = z - P.pel[2];
+   if (dx * dx + dz * dz > 2.25) { let lo = 1e9; for (const q in P) if (Array.isArray(P[q]) && P[q].length == 3 && /^(an|ba|to)/.test(q)) lo = Math.min(lo, P[q][1]);
+    const dy = lo < 1e8 ? e.pos[1] + .05 - lo : 0;
+    for (const q in P) { const v = P[q]; if (Array.isArray(v) && v.length == 3 && !/^(fw|lf|gr|up|fx)/.test(q)) { v[0] += dx; v[1] += dy; v[2] += dz } } }}
   const r = this.rag = {p: {}, o: {}, pp: {}, w: {}, rad: {}, c: [], t: 0, still: 0, acc: 0, hit: 0, air: 1, gs: 0};
+  /* (Rig.update hands the rig a view of the entity already in its own scale: pos, vel, an, hd2 are in rig units) */
   const v = e.vel || [0, 0, 0], kick = e.fallK || [0, 0, 0], k = this.k || 1;
   P.top = add(P.hea, m3v(P.Rh, [0, M ? .26 : .2, 0]));
   for (const q of RAGK) {
@@ -159,7 +167,7 @@ Rig.prototype.ragStart = function (e) {
     r.p[q] = [...P[q]]; r.pp[q] = [...P[q]];
     /* the blow lands high: the top of the body goes faster than the feet */
     /* never faster than a body can be thrown (a pile of hits in one frame, or a bad number, must not launch anyone) */
-    let V = [(v[0] + kick[0] * h) / k + (random() - .5) * .25, (v[1] + kick[1]) / k, (v[2] + kick[2] * h) / k + (random() - .5) * .25];
+    let V = [v[0] + kick[0] * h / k + (random() - .5) * .25, v[1] + kick[1] / k, v[2] + kick[2] * h / k + (random() - .5) * .25];
     const sV = len(V); if (!(sV <= RAG_VMAX)) V = sV > 0 && isFinite(sV) ? mul(V, RAG_VMAX / sV) : [0, 0, 0];
     r.o[q] = madd(r.p[q], V, -1 / 90);
     r.w[q] = 1 / RAG_MASS[b]; r.rad[q] = RAG_RAD[b] * (M ? 1.5 : 1);
@@ -212,7 +220,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
        never as the hips bobbing up and down */
     const shake = (M ? .3 : 1) * (.003 + .012 * dz + .008 * hurt) * smooth(0, .25, this.gpS), sway = shake * 1.4;
     for (const q of RAGK) {
-      const l = mix3(A[q], Bp[q], u), t = toW(l), gy = G(t[0], t[2], (e.pos[1] / k) + 1) ;
+      const l = mix3(A[q], Bp[q], u), t = toW(l), gy = G(t[0], t[2], e.pos[1] + 1);
       t[1] = gy + l[1];
       if (shake > .001) {
         if (/^(ha|wr|el)/.test(q)) { const ph = clk * 23 + (q.endsWith('L') ? 0 : 2.1); t[0] += sin(ph) * shake * .6; t[1] += sin(ph * 1.37 + 1) * shake; t[2] += cos(ph * .83) * shake * .6 }
@@ -224,7 +232,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (e.gtr && at.i >= path.length - 4) {
       const T = [e.gtr[0] / k, 0, e.gtr[1] / k], rr = e.gtr[2] / k, side = (T[0] - ox) * c - (T[2] - oz) * s > 0 ? 'L' : 'R';
       const sh = GT['sh' + side], d = norm([sh[0] - T[0], 0, sh[2] - T[2]]);
-      const hp = [T[0] + d[0] * (rr + .05), G(T[0], T[2], e.pos[1] / k + 1) + (M ? 1.1 : .95) * (.6 + .4 * this.gpS), T[2] + d[2] * (rr + .05)];
+      const hp = [T[0] + d[0] * (rr + .05), G(T[0], T[2], e.pos[1] + 1) + (M ? 1.1 : .95) * (.6 + .4 * this.gpS), T[2] + d[2] * (rr + .05)];
       const q = smooth(.2, .45, this.gpS);
       GT['ha' + side] = mix3(GT['ha' + side], hp, q); GT['wr' + side] = mix3(GT['wr' + side], madd(hp, d, .07), q);
       GT['el' + side] = mix3(GT['el' + side], mix3(sh, hp, .5), q * .6);
@@ -269,7 +277,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
          with it), so it never piles up into speed that makes the feet buzz */
       const a = sin(clk * (9 + 3 * th) + q * 1.7), b = cos(clk * (7.5 + 3 * th) + q), f = .010 * th * min(2, dt * 60) * smooth(0, .5, r.t);
       for (let i = 0; i < 3; i++) { const da = f * (C.z[i] * a * .9 + C.x[i] * q * b * .3), dk = f * (C.z[i] * (.15 + .6 * a));/* kicks go both ways: a held person kicks at the air, they do not fold up into a ball */ p['an' + S][i] += da; o['an' + S][i] += da * .8; p['kn' + S][i] += dk; o['kn' + S][i] += dk * .8 }
-      if (okL(e, q > 0 ? 0 : 1)) { const g = e.sk > .3 && e.hd2 ? mul(e.hd2, 1 / k) : mul(AN.che, 1 / k); for (let i = 0; i < 3; i++) p['wr' + S][i] += clamp(g[i] + (i == 1 ? .12 * b : C.x[i] * q * .16) - p['wr' + S][i], -.3, .3) * (e.sk > .3 ? .14 : .035) }
+      if (okL(e, q > 0 ? 0 : 1)) { const g = e.sk > .3 && e.hd2 ? e.hd2 : AN.che; for (let i = 0; i < 3; i++) p['wr' + S][i] += clamp(g[i] + (i == 1 ? .12 * b : C.x[i] * q * .16) - p['wr' + S][i], -.3, .3) * (e.sk > .3 ? .14 : .035) }
     }
   }
   /* lying where you fell: a gun held up on the aim, a jab (88-weapons ragArms) */
@@ -281,26 +289,28 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (AN) {
     /* the gap between the body and the hand closes at a limited speed; the hand's own motion is followed at once */
     const S0 = r.anS || (r.anS = {}), vmax = (e.state == 'pinned' ? 3.2 : 2.6) / k * dt;
+    /* lifted and now held in a creature's hands (46c heldFirm): the chest is where its hands are, whatever the body does */
+    const firm = typeof heldFirm == 'function' && heldFirm(e, r.t);
     ANS = {};
     for (const q in AN) {
       if (!AN[q] || !p[q]) continue;
-      const t = mul(AN[q], 1 / k), T0_ = r.anT || (r.anT = {});
+      const t = AN[q], T0_ = r.anT || (r.anT = {});
       /* the hold moving to another hand (or another spot) in one frame is a jump of the target, not of the body:
          it goes into the gap that closes over time */
       if (S0[q] && T0_[q] && dist(T0_[q], t) > .2 / k) S0[q] = add(S0[q], sub(T0_[q], t));
       T0_[q] = t;
       const o0 = S0[q] || (S0[q] = sub(p[q], t));
-      const d = mul(o0, 1 - exp(-6 * dt)), l = len(d);
-      S0[q] = l > vmax ? madd(o0, d, -vmax / l) : sub(o0, d);
+      const d = mul(o0, 1 - exp(-(firm ? 9 : 6) * dt)), l = len(d);
+      S0[q] = l > vmax && !firm ? madd(o0, d, -vmax / l) : sub(o0, d);
       ANS[q] = add(t, S0[q]);
       /* and however fast the hands move (a snatch, a shake), the body they hold is carried at no more than a
          body can be swung: the rest goes into the gap, which closes over the next frames */
       const AP = r.anP || (r.anP = {});
-      if (AP[q]) { const dv = sub(ANS[q], AP[q]), dl = len(dv), cap = 2.4 / k * dt; if (dl > cap) { const c = mul(dv, 1 - cap / dl); ANS[q] = sub(ANS[q], c); S0[q] = sub(S0[q], c) } }
+      if (AP[q] && !firm) { const dv = sub(ANS[q], AP[q]), dl = len(dv), cap = 2.4 / k * dt; if (dl > cap) { const c = mul(dv, 1 - cap / dl); ANS[q] = sub(ANS[q], c); S0[q] = sub(S0[q], c) } }
       /* and a hold never leads the part it holds by more than a hand's breadth: when the body cannot follow
          (the bones resist, it is torn loose) the hold waits for it rather than snatching it across in a frame */
       const gp = sub(ANS[q], p[q]), gl = len(gp), mx = .25 / k;
-      if (gl > mx) { const c = mul(gp, (gl - mx) / gl); S0[q] = sub(S0[q], c); ANS[q] = sub(ANS[q], c) }
+      if (gl > mx && !firm) { const c = mul(gp, (gl - mx) / gl); S0[q] = sub(S0[q], c); ANS[q] = sub(ANS[q], c) }
     }
     for (const q in ANS) r.anP[q] = ANS[q];
     /* two hands on one body (the chest and the hips) never pull it out longer than it is: the body strains a
@@ -324,11 +334,14 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* and after a second or two on the ground the last of the motion drains away (the way a body's weight
      settles into the ground), so it is lying still by ~1.5 s instead of creeping for another second */
   const rest = dead && r.hit > .2 ? smooth(.6, 1.2, r.dT) * smooth(.3, .9, r.hit) : 0;
-  const damp_ = GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
+  /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
+  const damp_ = r.fly && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
   /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
   const WT = this.ragWaterPrep(e);
-  /* a body in water never sleeps: the flow keeps moving it */
-  if (WT) r.sleep = 0;
+  /* a creature's foot on the body: the body is pushed out from under it (46c ragPushers), so a sole never sinks through */
+  const PU = typeof ragPushers == 'function' ? ragPushers(e).map(([A, B, R]) => [mul(A, 1 / k), mul(B, 1 / k), R / k]) : [];
+  /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
+  if (WT || PU.length) r.sleep = 0;
   /* resting: nothing left to simulate, the body stays exactly as it lies */
   if (r.sleep) { r.still += dt; this.ragWrite(e); return }
   while (r.acc >= h) {
@@ -374,6 +387,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
          position along with it, a hold the bones or the ground resist would pump speed in every pass */
       if (ANS) { const gk = smooth(0, .45, r.t); for (const q in ANS) { const a = p[q], t = ANS[q]; for (let i = 0; i < 3; i++) a[i] += (t[i] - a[i]) * (.10 + .55 * gk) } }
     }
+    for (const [A, B, R] of PU) {
+      const ab = sub(B, A), ll = max(1e-6, dot(ab, ab));
+      for (const q of RAGK) {
+        const a = p[q], u = clamp(dot(sub(a, A), ab) / ll), c = madd(A, ab, u), d = sub(a, c), L = len(d), mn = R + r.rad[q];
+        if (L < mn && L > 1e-5) { const f = (mn - L) / L, b = o[q]; for (let i = 0; i < 3; i++) { a[i] += d[i] * f; b[i] += d[i] * f * .7 } }
+      }
+    }
     /* ground: no sinking, a little bounce, friction */
     let mv = 0, hits = 0;
     for (const q of RAGK) {
@@ -383,7 +403,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
         const vy = a[1] - b[1], fr = (GT ? .5 : dead ? .4 + .4 * settle : .4) * (WT ? WT.f[q] : 1); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
     }
-    if (hits > 2) r.hit += h;
+    if (hits > 2) { r.hit += h; r.fly = 0 }
     r.still = mv < .002 ? r.still + h : 0;
   }
   /* the safety net: no part moves faster than a thrown body, and a broken number (NaN) stands the body back up where

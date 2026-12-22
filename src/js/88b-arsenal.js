@@ -38,7 +38,7 @@ const RIFLE = {name: 'hunting rifle', two: 1, d: 22, r: 2.5, t: .9, mon: 12, thr
   carry: {name: 'Hunting rifle', mass: 3.6, spd: .94, sta: .93, noise: .06}, val: 8.5};
 for (const k of [...Object.keys(ARSENAL), 'rifle']) {
   const a = ARSENAL[k] || RIFLE;
-  WPN[k] = {d: a.d, r: a.r, t: a.t}; NAMES[k] = a.name; THROWD[k] = a.thr; ROD[k] = a.rod; MON_MELEE[k] = a.mon;
+  WPN[k] = {d: a.d, r: a.r, t: a.t}; NAMES[k] = a.name; THROWD[k] = a.thr; ROD[k] = a.rod; MON_MELEE[k] = a.mon; /* thrown: as deep as a swing nearly when it flies point or blade first, else half */ MON_THROW[k] = round(a.mon * (a.point || a.sharp ? .8 : .5));
   BASHD[k] = a.bash; WFX_M[k] = .4 + a.carry.mass * .25; CARRY[k] = a.carry;
   if (a.two) TWO[k] = 1;
   BLOW_W[k] = a.w; SWING_T[k] = a.sw; BLOW_EN[k] = a.en; GROUND_JAB[k] = a.gj; GROUND_R[k] = a.gr;

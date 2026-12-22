@@ -30,6 +30,7 @@ const ACTS = [
   {id: 'head', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'ask', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'sight', n: 'Monster: night sight', c: 'm', k: ['KeyQ'], p: ['b3'], simple: 1},
+  {id: 'grab', n: 'Monster: grab, finish who it holds (Aim with empty hands too)', c: 'm', k: ['KeyF'], simple: 1},
   {id: 'roar', n: 'Monster: roar', c: 'm', k: ['KeyR'], p: ['b11'], simple: 1},
   {id: 'map', n: 'Monster: show or hide the map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12'], simple: 1},
@@ -48,7 +49,7 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 function bindDef(dev, a) {
   const A = ACT[a]; if (!A) return [null, null];
   if (dev == 'kb') {
-    const L = (KBL[S.kbl] || KBL.wasd)[1], p = L[a] ?? A.k[0] ?? null; let s = A.k[1] ?? null;
+    const L = (KBL[S.kbl] || KBL.wasd)[1], p = L[a] ?? (a == 'grab' ? L.light : null)/* the hunter's light key grabs for the monster */ ?? A.k[0] ?? null; let s = A.k[1] ?? null;
     /* a layout that moved a key to where the usual second binding is (the arrow keys layout) keeps it once */
     if (s && (s == p || Object.values(L).includes(s))) s = null;
     return [p, s];
@@ -168,6 +169,7 @@ function actOn(a, dev, tok) {
     case 'light': IN.e.f = 1; break;
     case 'head': IN.e.n = 1; break;
     case 'sight': IN.e.q = 1; break;
+    case 'grab': IN.e.grab = 1; IN.d.grab = 1; break;
     case 'roar': IN.e.roar = 1; break;
     case 'view': S.fp = !S.fp; saveAll(); break;
     /* the wheel steps the torch without wrapping round; a key or button wraps from high back to low */
@@ -185,6 +187,7 @@ function actOff(a, dev) {
     case 'crouch': if (!(G.me && G.me.mon && dev == 'pad')) crUp(); break;
     case 'use': useUp(); break;
     case 'aim': IN.rmb = 0; throwAimUp(); break;
+    case 'grab': IN.d.grab = 0; break;
     case 'act': case 'ask': actUp(); break;
   }
 }
@@ -323,7 +326,7 @@ function drawBinds(p, dev) {
 /* S.posL (sideways) and S.posP (upright): button -> [right, bottom, size, opacity]. S.pos is the current one */
 const touchOri = () => innerHeight > innerWidth ? 'P' : 'L';
 /* upright, the buttons stack higher up the right side instead of spreading toward the stick */
-const TBLP = {use: [24, 40], act: [28, 150], jump: [126, 30], run: [130, 124], crouch: [30, 246], throw: [128, 218], torch: [36, 330], sight: [36, 330], drop: [132, 306], light: [132, 390], roar: [132, 390], bind: [36, 414], view: [132, 474]};
+const TBLP = {mview: [132, 474], use: [24, 40], act: [28, 150], jump: [126, 30], run: [130, 124], crouch: [30, 246], throw: [128, 218], torch: [36, 330], sight: [36, 330], drop: [132, 306], light: [132, 390], roar: [132, 390], bind: [36, 414], view: [132, 474]};
 function touchPosSync() {
   if (!S.posL) S.posL = S.pos && Object.keys(S.pos).length ? S.pos : {};
   if (!S.posP) S.posP = {};
