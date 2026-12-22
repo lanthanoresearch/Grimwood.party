@@ -2,7 +2,8 @@
 // sizes, on every tab, it checks that every stat is in sight with its whole name and with a mark beside it, that the
 // panel covers neither the choices nor the person, that a dragged slider moves the numbers at every step with marks that
 // always say the difference between the numbers shown, and that a screen reader hears it once, after the drag. Saves
-// pictures of every tab with the person on them (drawn frame by frame, as under __T).
+// pictures of every tab (the person is drawn anew, frame by frame, on the first tab of each screen; the others keep that
+// picture behind them, which is what makes this bearable on a busy machine).
 // Usage: node scripts/shots-show-stats.mjs [outDir] [only=<part of a screen's name>] [txt=1|2] [pics=0]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -22,8 +23,9 @@ await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 0});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s), wait = ms => p.waitForTimeout(ms);
+await E(`Q=QUAL.low;resize();0`);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
-const PICS = arg('pics', '1') != '0', draw = async f => { await E(`resize&&resize();for(let i=0;i<90;i++){T0+=.05;menuCam(.05)}tick(.05);0`); await p.screenshot({path: `${out}/${f}.png`}) };
+const PICS = arg('pics', '1') != '0', draw = async f => { await E(`resize();for(let i=0;i<90;i++){T0+=.05;menuCam(.05)}tick(.05);0`); await p.screenshot({path: `${out}/${f}.png`}) };
 /* in the page: what is cut off, overlapped or out of sight */
 await E(`window.__look = tab => {
   for (const x of document.getAnimations()) try { x.finish() } catch (e) {}   // where things come to rest, however slow the machine
@@ -44,7 +46,7 @@ await E(`window.__look = tab => {
   MENU.freeT = 0; const f = menuFree(), w = f.x1 - f.x0, h = f.y1 - f.y0;
   if (w < 110 || h < 110) bad.push('only ' + round(w) + ' x ' + round(h) + ' left for the person');
   /* a card is a name: one line, or two at most, and no empty hole under it */
-  for (const c of document.querySelectorAll('.kc')) { const t = R(c.querySelector('b')); if (R(c).height > t.height + 40) bad.push('an empty hole in the card ' + c.textContent); if (c.scrollWidth > c.clientWidth + 1) bad.push('card cut off: ' + c.textContent) }
+  for (const c of document.querySelectorAll('.kc')) { const t = R(c.querySelector('b')), v = c.querySelector('svg'), h = t.bottom - Math.min(t.top, v ? R(v).top : t.top); if (R(c).height > h + 40) bad.push('an empty hole in the card ' + c.textContent); if (c.scrollWidth > c.clientWidth + 1) bad.push('card cut off: ' + c.textContent) }
   return JSON.stringify({bad, least, room: [round(w), round(h)]});
 };
 /* the biggest marks there can be: from a plain person to one with everything on, and back */
@@ -62,7 +64,7 @@ for (const [name, w, h] of SCREENS) for (const txt of arg('txt', '') ? [+arg('tx
       const at = `${name}-t${txt}-${t}${s || ''}`;
       o = note(at, await E(`setAp(cleanAp({}));__look()`));
       for (const u of ['met', 'imp']) { note(at + ' every mark ' + u, await E(`S.units='${u}';setAp(cleanAp({}));setAp(__full());__look()`)); note(at + ' every mark back ' + u, await E(`setAp(cleanAp({st:5,sg:1}));setAp(cleanAp({}));__look()`)) }
-      if (PICS) { await wait(500); await E(`G.ents=__me;setAp(cleanAp({}));setAp(${t == 'kit' ? `cleanAp({st:5})` : t == 'clothing' ? `cleanAp({ol:2,hat:${s == 1 ? 5 : 0},sh:1})` : t == 'feats' ? `cleanAp({sp:4,ey:0})` : `cleanAp({b:.6})`});0`); await wait(400); await draw(at); await E(`G.ents=[];0`) }
+      if (PICS) { await wait(300); if (t == 'body') await E(`G.ents=__me;0`); await E(`setAp(cleanAp({}));setAp(${t == 'kit' ? `cleanAp({st:5})` : t == 'clothing' ? `cleanAp({ol:2,hat:${s == 1 ? 5 : 0},sh:1})` : t == 'feats' ? `cleanAp({sp:4,ey:0})` : `cleanAp({b:.6})`});0`); await wait(350); t == 'body' ? await draw(at) : await p.screenshot({path: `${out}/${at}.png`}); await E(`G.ents=[];0`) }
     }
   }
   console.log(`${name} (${w} x ${h}) text ${txt}: letters ${o.least.toFixed(1)} px, ${o.room.join(' x ')} left for the person`);
