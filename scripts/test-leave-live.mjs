@@ -1,15 +1,16 @@
-// Someone leaves a night and the AI plays for them (owner message 97), live: starts server/server.js on a random port
-// and plays one night with three real browser pages (a context each): Ada hosts (desktop), Bram plays on a phone,
-// Cleo is the monster (a second monster is an AI). One by one, each way of going:
-//   1. Bram's phone locks (the page hidden): the AI takes his person at once; everyone else sees him as himself with
-//      "Away, AI playing"; back on the pause screen the AI keeps playing; Resume, and he has his person again.
-//   2. Bram's page freezes (no word at all): the AI takes over within seconds, and gives it back when it wakes.
-//   3. Cleo closes her tab (the monster): the AI plays her monster, still named Cleo; the others are told.
-//   4. Bram taps Leave: the AI plays him; Ada's Friends panel still lists him and opens HIS profile (not an AI's).
-//   5. Bram comes back with the code: his own person, where the AI left it.
-//   6. Ada (the host) leaves: Bram hosts now, and the AI plays Ada, listed as Ada.
-//   7. The night ends: the results name everyone as themselves, profiles for the people, none marked AI.
-// Usage: node scripts/test-takeover-live.mjs [outDir]   (after node scripts/build.mjs; cd server && npm install)
+// Disconnecting and leaving a night (owner message 101), live: starts server/server.js on a random port and plays one
+// night with three real browser pages (a context each): Ada hosts (desktop), Bram plays on a phone, Cleo is the monster
+// (a second monster is an AI). No AI ever plays any of them. One by one, each way of going:
+//   1. Bram's phone locks (the page hidden): he freezes where he is; everyone sees "Bram", "Disconnected"; back on his
+//      pause screen he is there again.
+//   2. Bram's page freezes (no word at all): his person freezes within seconds, and is his again when it wakes.
+//   3. Cleo closes her tab (the monster): it stands frozen, still named Cleo; the others are told she disconnected.
+//   4. Bram reloads his page: his person stands frozen until he is back in it, exactly as it was.
+//   5. Bram taps Leave: he drops dead with no blood; everyone hears "Bram left the game."; his own profile still opens.
+//   6. Bram joins again with the code: a new person, his old body stays where it fell.
+//   7. Ada (the host) leaves: Bram hosts now, and Ada lies dead where she left.
+//   8. The night ends: the results name everyone as themselves, "Left the game" for those who left.
+// Usage: node scripts/test-leave-live.mjs [outDir]   (after node scripts/build.mjs; cd server && npm install)
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -17,7 +18,7 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-const out = resolve(process.argv[2] || '.shots-takeover'); mkdirSync(out, {recursive: true});
+const out = resolve(process.argv[2] || '.shots-leave-live'); mkdirSync(out, {recursive: true});
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:${port}/`;
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
@@ -25,7 +26,7 @@ let fails = 0;
 const ok = (c, what) => { if (c) log('ok  ', what); else { fails++; log('FAIL', what) } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-tk-'))}, stdio: ['ignore', 'pipe', 'pipe']});
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-lv-'))}, stdio: ['ignore', 'pipe', 'pipe']});
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
 for (let i = 0; i < 100 && !srvLog.includes('server on'); i++) await sleep(100);
 if (!srvLog.includes('server on')) { console.error('server did not start:\n' + srvLog); process.exit(1) }
@@ -72,102 +73,109 @@ try {
   const bram = await A.E(`${ent('Bram')}.id`);
   await sleep(3000);
 
+  /* nobody in this night is ever played by an AI unless they were a bot from the start */
+  const noAI = async (P, when) => ok(await P.E(`!G.ents.some(e=>e.ai&&!aiIsBot(e.id))`), 'no AI plays a real person (' + when + ')');
+  const at = n => A.E(`${ent(n)}.pos.slice()`), far = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]);
+  /* a page's view of someone, framed from a few metres away */
+  const look = (P, n, h = 1, d = 3.4) => P.E(`(()=>{const e=G.ents.filter(e=>e.name=='${n}')[0],y=e.yaw+.6,t=add(e.pos,[0,${h}*.5,0]),D=norm([-Math.sin(y),-.35,-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,.6];draw(.02);return 0})()`);
+
   log('--- 1. Bram\'s phone locks');
   await B.E(`window.__stop=1`); await hidden(B, true);
-  await A.until(`${ent('Bram')}.afk==1&&!!${ent('Bram')}.ai&&${ent('Bram')}.own`, 'the host: the AI plays for Bram at once', 6000);
-  await C.until(`${ent('Bram')}.afk==1`, 'Cleo sees Bram away');
+  await A.until(`${ent('Bram')}.afk==1&&${ent('Bram')}.away&&${ent('Bram')}.own`, 'the host: Bram is frozen at once', 6000);
+  await C.until(`${ent('Bram')}.afk==1`, 'Cleo\'s page knows');
   await C.E(`frOpen()`); await C.until(`!$('fr').hidden&&!!$('frL').querySelector('.frr')`, 'Cleo\'s Friends panel');
-  await C.until(`/Away, AI playing/.test([...$('frL').querySelectorAll('.frr')].map(r=>r.textContent).join('|'))`, 'Friends: Bram "Away, AI playing"');
-  ok(await frLine(C, 'Bram') == 'Away, AI playing', 'Cleo\'s Friends, In this game: "Bram" with "Away, AI playing" (not an AI row)');
-  ok(!(await C.E(`aiPeople().some(p=>p.name=='Bram')`)), 'Bram is not among the AI people');
-  await shot(C, '01-friends-bram-away');
+  await C.until(`/Disconnected/.test([...$('frL').querySelectorAll('.frr')].map(r=>r.textContent).join('|'))`, 'Friends: Bram "Disconnected"');
+  ok(await frLine(C, 'Bram') == 'Disconnected', 'Cleo\'s Friends, In this game: "Bram" with "Disconnected" (not an AI row)');
+  await shot(C, '01-friends-bram-disconnected');
   await C.E(`frClose(true)`);
-  const pos1 = await A.E(`${ent('Bram')}.pos.slice()`);
-  await sleep(4000);
-  const pos2 = await A.E(`${ent('Bram')}.pos.slice()`);
-  log('   the AI moved Bram ' + Math.hypot(pos1[0] - pos2[0], pos1[2] - pos2[2]).toFixed(1) + ' m in 4 s');
+  await sleep(1500); const pos1 = await at('Bram'); await sleep(8000); const pos2 = await at('Bram');
+  ok(far(pos1, pos2) < .1 && await A.E(`${ent('Bram')}.state=='ok'`), 'he stands where he stopped (' + far(pos1, pos2).toFixed(2) + ' m in 8 s)');
+  await noAI(A, 'phone locked');
+  await look(A, 'Bram', 1.7); await shot(A, '02-bram-frozen'); await A.E(`CAMV.force=null`);
   await hidden(B, false); await B.E(`window.__stop=0`);
   await B.until(`paused`, 'Bram comes back to his pause screen');
-  await sleep(3500);
-  ok(await A.E(`${ent('Bram')}.afk==1`), 'on his pause screen: the AI goes on playing for him');
-  await B.E(`togglePause(false)`);
-  await A.until(`!${ent('Bram')}.ai&&!${ent('Bram')}.away`, 'Resume: Bram has his person again', 10000);
-  await B.until(`!G.me.afk&&!G.me.away`, 'Bram\'s page knows it is his again', 10000);
+  await A.until(`!${ent('Bram')}.away`, 'on his pause screen: there again (standing still)', 15000);
+  await B.E(`togglePause(false)`); await B.until(`!G.me.afk&&!G.me.away`, 'Bram plays', 10000);
 
   log('--- 2. Bram\'s page freezes');
-  await B.E(`window.__stop=1`);
+  await B.E(`window.__stop=1`); await B.E(`window.__aw=Net.send;Net.send=(t,...a)=>t=='aw'||t=='in'?0:window.__aw.call(Net,t,...a)`);
   const tq = await A.E('G.t');
   /* (the host's night runs slower than real time here: its time is what counts) */
-  await A.until(`${ent('Bram')}.afk==1&&!!${ent('Bram')}.ai`, 'a page that says nothing: the AI takes over within seconds', 120000);
-  log('   after ' + (await A.E('G.t') - tq).toFixed(1) + ' s of the night', await A.E(`JSON.stringify({alive:alive(${ent('Bram')}),afk:${ent('Bram')}.afk,t:G.t,from:${ent('Bram')}.tkFrom,live:${ent('Bram')}.tkLive,iq:${ent('Bram')}.iqT})`));
-  await sleep(2500);
-  ok(await A.E(`${ent('Bram')}.afk==1`), 'and keeps playing for him while his page stays frozen');
-  await B.E(`window.__stop=0`);
-  await A.until(`!${ent('Bram')}.ai`, 'it wakes up: Bram plays again', 30000);
+  await A.until(`${ent('Bram')}.afk==1&&${ent('Bram')}.away`, 'a page that says nothing: frozen within seconds', 120000);
+  log('   after ' + (await A.E('G.t') - tq).toFixed(1) + ' s of the night'); await noAI(A, 'page frozen');
+  await B.E(`Net.send=window.__aw;window.__stop=0`);
+  await A.until(`!${ent('Bram')}.away`, 'it wakes up: Bram plays again', 30000);
 
   log('--- 3. Cleo (the monster) closes her tab');
   await C.p.context().close();
-  await A.until(`!!${ent('Cleo')}.ai&&!${ent('Cleo')}.own&&${ent('Cleo')}.away`, 'the AI plays Cleo\'s monster', 20000);
-  ok(await A.E(`${ent('Cleo')}.ai.idx==monsters().indexOf(${ent('Cleo')})`), 'as the monster it is (first or second)');
-  await B.until(`(window.__toasts||[]).some(t=>/Cleo left\\. AI plays for them/.test(t))`, 'Bram is told Cleo left and the AI plays for her');
-  ok(await B.E(`${ent('Cleo')}.name=='Cleo'`), 'still Cleo on Bram\'s page');
+  await A.until(`!${ent('Cleo')}.own&&${ent('Cleo')}.away`, 'Cleo\'s monster is frozen', 20000);
+  await B.until(`(window.__toasts||[]).some(t=>/^Cleo disconnected\\.$/.test(t))`, 'Bram is told: "Cleo disconnected."');
+  await sleep(1500); const c1 = await at('Cleo'); await sleep(5000); const c2 = await at('Cleo');
+  ok(far(c1, c2) < .1 && await B.E(`${ent('Cleo')}.name=='Cleo'&&alive(${ent('Cleo')})`), 'it stands still, alive, still Cleo'); await noAI(A, 'tab closed');
 
-  log('--- 4. Bram taps Leave');
-  await B.E(`leaveGame()`);
-  await A.until(`!!${ent('Bram')}.ai&&!${ent('Bram')}.own`, 'the AI plays for Bram, gone');
-  const pg = await A.E(`${ent('Bram')}.pos.slice()`);
+  log('--- 4. Bram reloads his page');
+  await B.E(`IN.st=1`); await A.until(`${ent('Bram')}.crouch`, 'Bram crouches', 15000);
+  const pb = await at('Bram');
+  await B.p.reload({timeout: 180000}); await B.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await B.p.evaluate(() => window.__ready);
+  await A.until(`${ent('Bram')}.away`, 'while it loads he is frozen', 60000);
+  ok(await A.E(`${ent('Bram')}.crouch&&alive(${ent('Bram')})&&!${ent('Bram')}.left`), 'still crouched, alive: a reload is not leaving');
+  if (await B.p.isVisible('#wY')) await B.E(`$('wY').click()`);
+  await B.E(`S.tut=1;${SPY}`); await B.E(DRIVE); await B.until(`Net.kind=='online'`, 'online again', 90000);
+  await B.E(`G.phase=='menu'&&!waiting&&!LB.joining&&(openPlay(),$('bBack2').onclick())`);
+  await B.until(`G.phase=='play'&&G.me&&G.me.id==${bram}`, 'Bram is back in his own person', 90000);
+  await A.until(`!${ent('Bram')}.away&&${ent('Bram')}.own`, 'the host: Bram plays himself again', 60000);
+  ok(far(pb, await at('Bram')) < 1 && await A.E(`${ent('Bram')}.crouch`), 'exactly where and how he was (crouched)');
+  await B.E(`IN.st=0`);
+
+  log('--- 5. Bram taps Leave');
+  const bfc = await B.E('ME.fc'), blood = await A.E('G.blood.length');
+  await B.E(`togglePause(true)`); await sleep(500);
+  await B.E(`askLeave()`); ok(/Your character dies when you leave/.test(await B.E(`$('dlg').textContent`)), 'the question says what leaving does');
+  await shot(B, '03-leave-question-phone');
+  await A.E(`window.__ev=[];{const f=fxHook;fxHook=e=>{window.__ev.push(e.type+(e.n?':'+e.n:''));return f(e)}}`);
+  await B.E(`[...$('dlg').querySelectorAll('button')].find(b=>b.textContent=='Leave').click()`);
+  await A.until(`${ent('Bram')}.state=='dead'&&${ent('Bram')}.how=='left'&&!${ent('Bram')}.own`, 'Bram drops dead', 20000);
+  await A.until(`(window.__toasts||[]).includes('Bram left the game.')`, 'everyone hears "Bram left the game."');
+  await sleep(6000);
+  ok(await A.E('G.blood.length') == blood && !(await A.E(`window.__ev.some(t=>/^(blood|burst|gib|dead|mdead|snd:scream|snd:crunch|snd:hurt)$/.test(t))`)), 'no blood, no scream, no kill');
+  await look(A, 'Bram', .3, 3); await shot(A, '04-bram-left-the-game'); await A.E(`CAMV.force=null`);
   await A.E(`frOpen()`); await A.until(`!$('fr').hidden&&/Bram/.test($('frL').textContent)`, 'Ada\'s Friends panel lists Bram');
-  ok(await frLine(A, 'Bram') == 'Away, AI playing', 'Ada\'s Friends: "Bram", "Away, AI playing"');
-  ok(/Cleo/.test(await A.E(`$('frL').textContent`)) && await frLine(A, 'Cleo') == 'Away, AI playing', 'and Cleo, the same');
-  await shot(A, '02-friends-host-two-away');
-  const bfc = await B.E('ME.fc');
+  ok(await frLine(A, 'Bram') == 'Left the game' && await frLine(A, 'Cleo') == 'Disconnected', 'Ada\'s Friends: Bram "Left the game", Cleo "Disconnected"');
+  await shot(A, '05-friends-host');
   await A.E(`[...$('frL').querySelectorAll('.frr')].find(r=>r.querySelector('b')&&r.querySelector('b').textContent=='Bram').querySelector('.frt').click()`);
-  await A.until(`PROF.want&&PROF.want.fc=='${bfc}'`, 'his row opens Bram\'s own profile (his friend code)');
-  ok(await A.E(`PROF.want.ai==null`), 'not an AI profile');
-  await A.until(`PROF.p&&!PROF.p.stub&&/Bram/.test($('fr').textContent)`, 'the profile comes from the server', 20000);
-  ok(!(await A.E(`/AI player|AI monster|played by the computer/.test($('frV3').textContent)`)), 'nothing on it says AI');
-  await shot(A, '03-profile-bram');
+  await A.until(`PROF.want&&PROF.want.fc=='${bfc}'&&PROF.want.ai==null`, 'his row opens Bram\'s own profile, not an AI\'s');
   await A.E(`frClose(true)`);
 
-  log('--- 5. Bram comes back');
-  await sleep(2000);
-  const pb = await A.E(`${ent('Bram')}.pos.slice()`);
-  log('   the AI moved Bram ' + Math.hypot(pg[0] - pb[0], pg[2] - pb[2]).toFixed(1) + ' m while he was gone');
+  log('--- 6. Bram joins again');
   await B.E(`openPlay();playView('join');joinCode('${code}')`);
-  await B.until(`G.phase=='play'&&G.me&&G.me.id==${bram}`, 'Bram is back in his own person', 90000);
-  await A.until(`${ent('Bram')}.own&&!${ent('Bram')}.ai`, 'the host: Bram plays himself again', 30000);
-  const pc = await A.E(`${ent('Bram')}.pos.slice()`);
-  ok(Math.hypot(pc[0] - pb[0], pc[2] - pb[2]) < 25, 'from where the AI left him (' + Math.hypot(pc[0] - pb[0], pc[2] - pb[2]).toFixed(1) + ' m on, while his page built the woods)');
-  ok(await A.E(`hunters().filter(h=>h.name=='Bram').length==1`), 'one Bram, not a second person');
-  await shot(B, '04-bram-back-phone');
+  await B.until(`G.phase=='play'&&G.me&&G.me.id!=${bram}&&alive(G.me)`, 'Bram is in as a new person', 120000);
+  ok(await B.E(`(e=>e&&e.state=='dead'&&e.name=='Bram')(G.ents.find(e=>e.id==${bram}))`), 'his old body lies there on his page too');
+  ok(await A.E(`hunters().filter(h=>h.name=='Bram'&&alive(h)).length==1&&G.ents.find(e=>e.id==${bram}).state=='dead'`), 'one living Bram, the old body stays dead');
+  ok(await B.E(`(e=>e.away&&alive(e)&&!e.ai)(${ent('Cleo')})`), 'someone joining late sees Cleo\'s monster frozen');
 
-  log('--- 6. Ada (the host) leaves');
-  await A.E(`leaveGame()`);
+  log('--- 7. Ada (the host) leaves');
+  await B.E(`G.phase=='play'`); await A.E(`leaveGame()`);
   await B.until(`LB.host&&G.host`, 'Bram hosts now', 30000);
-  await B.until(`!!${ent('Ada')}.ai&&${ent('Ada')}.away&&!${ent('Ada')}.own`, 'the AI plays Ada', 20000);
-  ok(await B.E(`!aiIsBot(${ent('Ada')}.id)&&!aiIsBot(${ent('Cleo')}.id)`), 'Ada and Cleo are people, not bots');
-  await B.E(`frOpen()`); await B.until(`!$('fr').hidden&&/Ada/.test($('frL').textContent)`, 'Bram\'s Friends lists Ada');
-  ok(await frLine(B, 'Ada') == 'Away, AI playing', 'Bram\'s Friends: "Ada", "Away, AI playing"');
-  await shot(B, '05-friends-phone-after-handover');
-  await B.E(`frClose(true)`);
+  await B.until(`${ent('Ada')}.state=='dead'&&${ent('Ada')}.how=='left'`, 'Ada drops dead', 20000);
+  ok(await B.E(`(window.__toasts||[]).some(t=>/^Ada left the game\\. You are hosting now\\.$/.test(t))`), 'Bram is told both things in one line');
+  await noAI(B, 'after the hand-over'); ok(await B.E(`G.ents.filter(e=>aiIsBot(e.id)).every(e=>e.ai)&&${ent('Cleo')}.away`), 'the bots play on, Cleo stays frozen');
   await sleep(3000);
 
-  log('--- 7. The night ends');
+  log('--- 8. The night ends');
   await B.E(`endGame('people')`);
   /* the sunrise plays by the frame loop (not run here): straight to the results */
   await B.until(`G.phase=='rise'`, 'the sunrise', 90000);
   await B.E(`capHide();skipBtn(false);resScene(G.R,false)`);
   await B.until(`!$('end').hidden`, 'the results', 90000);
-  const R = JSON.parse(await B.E(`JSON.stringify(RS.R||G.R)`));
-  const pr = R.P.find(p => p.n == 'Ada'), mr = R.M.find(m => m.n == 'Cleo');
-  ok(pr && !pr.ai && mr, 'the results: Ada by name, not AI; Cleo\'s monster by name');
-  ok(!(await B.E(`aiPeople().some(p=>/Ada|Cleo|Bram/.test(p.name))`)), 'no AI profile for Ada or Cleo');
-  ok(await B.E(`(FR.res||[]).filter(r=>!r.ai&&/^[A-Z0-9]{6}$/.test(r.fc)).length>=2`), 'Ada\'s and Cleo\'s rows have their own profile (and Add friend)');
-  await shot(B, '06-results-phone');
+  const R = JSON.parse(await B.E(`JSON.stringify(RS.R||G.R)`)), pr = R.P.find(p => p.n == 'Ada');
+  ok(pr && !pr.ai && pr.how == 'left' && R.M.some(m => m.n == 'Cleo'), 'the results: Ada by name, not AI; Cleo\'s monster by name');
+  ok(/Ada[^]*?Left the game/.test(await B.E(`$('tbl').innerText`)), 'the results say "Left the game"');
+  ok(!(await B.E(`aiPeople().some(p=>/Ada|Cleo|Bram/.test(p.name))`)), 'no AI profile for Ada, Cleo or Bram');
+  await B.E(`for(let i=0;i<12;i++)draw(.05)`); await shot(B, '06-results-phone');
   await sleep(1500);
-  ok(/night counted for an account that left/.test(srvLog), 'the server counted the night for the accounts of those who left (Ada, Cleo)');
+  ok(/night counted for an account that left/.test(srvLog), 'the server counted the night for the accounts of those gone (Ada, Cleo)');
 } catch (e) { fails++; log('FAIL exception', e.stack || e) }
 for (const e of errs) { fails++; log('FAIL', e) }
 await b.close(); srv.kill();
-log(fails ? fails + ' failed' : 'takeover live ok');
+log(fails ? fails + ' failed' : 'leave live ok');
 process.exit(fails ? 1 : 0);

@@ -37,7 +37,7 @@ for (const role of ['h', 'm']) {
   N.E(`globalThis.__names=${JSON.stringify([...names])};0`); N.E(SIZER);
   /* the night is made long enough to run to its end here */
   N.E(`G.len=${SECS + 60};0`);
-  /* as the monster, the AI plays it (as for someone who dropped out), so the night has kills, blood and bodies */
+  /* as the monster, the AI plays it here, so the night has kills, blood and bodies */
   if (role == 'm') N.E(`{const m=G.me;m.ai=mkMonAI(0);m.own=null;m.away=true;G.me=null}0`);
   const snaps = [], step = SECS / 6;
   let peak = {};

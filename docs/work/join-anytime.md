@@ -85,7 +85,9 @@ up to 2 monsters."
 - The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
   main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.
 
-## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md)
+## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md): the AI takeover is REPLACED by message 101 below
+
+(Only "you see the player's profile" still holds. Nothing here about AI playing for someone does.)
 
 > and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
 
@@ -143,3 +145,18 @@ always shown as the player (their look, name and profile), never as an AI.
    as unable to finish the night for others.
 5. **Host.** If the host leaves or disconnects, the hand-over works as now; their own character then follows rule 1 or 2.
 6. AI bots that were bots from the start are unchanged (they still fill games and step aside for joiners).
+
+**Status (stream/leave):** done. `src/js/94c-leave.js` (was 94c-takeover) freezes and drops people; no code path gives a real
+person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, a respawn). How it plays:
+- Told apart by the server's `bye`: without `drop` it is Leave or Remove, with `drop:1` it is anything else (docs/PROTOCOL.md).
+- Frozen: the pose is held (standing, crouched, lying, sitting, up a tree); in the air they land, in water they float on the spot and
+  do not tire, knocked down they stay down; a monster opens its hands. A page on its pause screen is there, not disconnected.
+- Left: `how:'left'`, no killer, no gore, no kill sound; out of the creature's hands without a mark; leaving during the sunset, they
+  drop as the night begins. Someone already dead when they leave stays dead of what killed them.
+- Their place: a disconnected person keeps it, someone who left frees it, and joins again as anyone new (the old body stays).
+- The end: the last monster's player leaving ends the night ("The monster left"). When nobody who is connected can play on and one
+  side is only frozen people, everyone is told and the night ends after 90 s (300 s with nobody connected): "Nobody came back".
+  In Hunt a disconnected person who dies comes back to life when their player is here again.
+- Open woods (no end of the night): a disconnected person keeps their place there too; when no place is left the server opens
+  another open woods for the next people.
+Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.
