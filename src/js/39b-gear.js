@@ -7,7 +7,8 @@
      lower is harder to see (ghillie best, dark colours good), higher is easier (hi-vis, bright colours, pale skin);
    - heat: how bright you are in the creature's heat sight and to its AI, per body part [head, torso, limbs];
    - spd, noise, foot: run speed, how far you are heard, sure-footedness;
-   - head, neck: the chance a killing bite or blow to the head or neck is turned aside.
+   - head, neck: the chance a killing bite at the head or the throat is turned aside (46c scarfSave rolls exactly
+     these: biteGuard; the Protection stat and the character screen show the same numbers).
    wearOf(ap) gives the totals (cached by look); heatOf(e) is what 35-heat and 53-sense read. */
 
 /* outer-layer colours (rain poncho, rain shell, wool coat) */
@@ -15,6 +16,8 @@ const OUTC = [[.050, .056, .028], [.022, .045, .026], [.066, .042, .024], [.011,
 const OUTCN = ['Olive', 'Forest green', 'Brown', 'Black', 'Navy', 'Grey', 'Tan', 'Red', 'Blaze orange'];
 /* per piece: name, a line about it, see (shape and pattern; col: its colour also counts), heat [head, torso, limbs],
    spd and foot multipliers, noise added, head/neck protection. "a bit of both" pieces are never the best at either */
+/* the chance, once a night, that the teeth catch in a scarf at the head or the throat and you get away (46c MC.scarf) */
+const SCARF_SAVE = .09;
 const WEAR = {
   ol: [
     {txt: 'Just your shirt.', see: 1, heat: [1, 1, 1]},
@@ -44,7 +47,7 @@ const WEAR = {
     {txt: 'Covers your nose and mouth.', heat: .88, hide: .5},
     {txt: 'A white shell: it can take a hit, but it shows.', heat: .85, hide: .8, see: 1.06, head: .12},
     {txt: 'Hides your breath and most of your face\'s heat.', heat: .7, hide: .8, head: .05},
-    {txt: 'Knit over the whole face: much less heat shows.', heat: .6, hide: .9, neck: .03},
+    {txt: 'Knit over the whole face: much less heat shows.', heat: .6, hide: .9},
     {txt: 'Glasses.'},
     {txt: 'Dark lenses: you see a little less at night.'},
     {txt: 'Goggles.', heat: .95, hide: .2},
@@ -58,7 +61,7 @@ const WEAR = {
   ],
   sc: [
     {txt: 'Nothing round your neck.'},
-    {txt: 'Wool round your neck: a little warmth kept in, and a tiny bit more of a chance a bite to the neck catches cloth.', heat: .94, neck: .14},
+    {txt: 'Wool round your neck: a little warmth kept in, and a ' + Math.round(SCARF_SAVE * 100) + '% chance, once a night, that a bite at your head or throat catches in it and you get away.', heat: .94, neck: SCARF_SAVE},
   ],
 };
 const lumOf = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
@@ -84,11 +87,14 @@ function wearOf(a) {
   w = {
     see, heat: [hh, ht, hl], heatAll: .25 * hh + .5 * ht + .25 * hl,
     spd: (L.spd || 1) * (S.spd || 1), foot: S.foot || 1, noise: (L.noise || 0) + (S.noise || 0),
-    head: min(.6, (H.head || 0) + (F.head || 0)), neck: min(.4, (C.neck || 0) + (F.neck || 0)),
+    head: min(.6, (H.head || 0) + (F.head || 0)), neck: C.neck || 0,
   };
   if (WEARC.size > 300) WEARC.clear();
   WEARC.set(k, w); return w;
 }
+/* the chance a killing bite is turned aside, as 46c scarfSave rolls it: at the throat only a scarf; at the head a hard
+   hat or a mask, or the scarf, whichever is better (the Protection stat and the character screen show this) */
+function biteGuard(a, head) { const w = wearOf(a || AP0); return head ? max(w.neck, w.head) : w.neck }
 /* the creature's heat sight reads this (35-heat heatVec): [head, torso, limbs]; mud and cold water hide heat for a while */
 function heatOf(e) {
   const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = 1 - .3 * wet;

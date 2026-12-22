@@ -3,7 +3,8 @@
    bridges and logs, swim a slow deep stretch only when there is no other way, get out when they tire, and
    wade in to pull out a teammate who is going under. The creature walks through almost anything, swims
    the deep pools, avoids only the worst rapids, and when it flees it may take to the river to break off.
-   50-ai calls: wPre (steer), wAvoid (steer probes), wRoute (go), wSwimAI and wHelpAI (humAI), monFleeWater. */
+   50-ai calls: wPre (steer), wAvoid (steer probes), wRoute (go), aiUnstick (go, getting nowhere), wTrap, wSwimAI and
+   wHelpAI (humAI), monFleeWater. */
 
 /* how bad a spot of water is to walk into for this body: 0 dry land, a bridge, a log or a ford;
    about .6 deep enough to swim; 1 a current that would take you off your feet */
@@ -15,7 +16,12 @@ function wBad(e, x, z) {
   const B = wBody(e), d = L - top, p = wPress(B, d, spd, e.mon ? 1.1 : 1);
   /* (the current with a margin: walking and rough water push harder than standing still, up to 1.6x, and past 1.15 it
      takes people off their feet; AI teams kept falling and helping each other up in the same rapid) */
-  return e.mon ? smooth(1.4, 2.6, p) : max(.62 * smooth(1.05, B.swimIn, d / B.hip), smooth(.4, 1, p * 1.45));
+  if (e.mon) return smooth(1.4, 2.6, p);
+  /* out of your depth the push on legs no longer matters (afloat, the slightest current "takes you off your feet": every
+     deep pool read as a rapid, and an AI that had to cross one waded up and down the bank for good); what counts is
+     the current against a swimmer's stroke of about a metre a second */
+  const rr = d / B.hip, stand = smooth(.4, 1, p * 1.45), swim = .62 + .38 * smooth(.6, 1.4, spd);
+  return max(.62 * smooth(1.05, B.swimIn, rr), lerp(stand, swim, smooth(1.15, B.swimIn + .1, rr)));
 }
 /* how bad a water the AI will accept right now */
 function wLimit(e, A) {
@@ -34,29 +40,148 @@ function wAvoid(e, x, z) {
 
 /* the way to T crosses water we should not walk into: go round by a ford, a bridge or a log */
 function wRoute(e, A, T) {
-  if (!A || e.mon || e.wsw || A.wok > G.t) return T;
+  if (!A || e.mon) return T;
+  let X = A.wx;
+  /* on the way across: along the line to the far end, swimming or not, whatever else set A.wok, and wherever T has
+     moved to meanwhile (it used to head for T for .6 s of every .6 s after the first step in, straight across the
+     current beside the bridge, and drift down a rapid) */
+  if (X && X.in && G.t < X.t) {
+    A.wok = G.t + .6;
+    if (dist2(X.b, e.pos) < 2.5) { A.wx = null; return T }
+    return wLineAhead(e.pos, X.a, X.b);
+  }
+  if (e.wsw || A.wok > G.t) return T;
   const dx = T[0] - e.pos[0], dz = T[2] - e.pos[2], D = hypot(dx, dz);
   if (D < 2) return T;
   const ux = dx / D, uz = dz / D, lim = wLimit(e, A);
-  const X = A.wx;
-  if (X && (G.t > X.t || dist2(X.T, T) > 30)) A.wx = null;
+  if (X && (G.t > X.t || dist2(X.T, T) > 30)) A.wx = X = null;
   else if (X && X.none) return T;
+  else if (X && X.bank) {
+    /* along this bank until the way to T is clear of the river */
+    if (G.t > (X.ck || 0)) { X.ck = G.t + .5; X.p = wLineHit(e, T, lim) < 0 ? null : rvBankWay(e, X) }
+    if (!X.p) { A.wx = null; return T }
+    return X.p;
+  }
   else if (X) {
     /* to the near bank, through, and out the other side */
     /* (or a few metres short of it and getting nowhere closer: the bank is in the way, so in from here) */
-    if (!X.in && (dist2(X.a, e.pos) < 2.5 || A.nogo > G.t - .5 && dist2(X.a, e.pos) < 7)) X.in = 1;
-    if (X.in) { A.wok = G.t + .6; if (dist2(X.b, e.pos) < 2.5) { A.wx = null; return T } return X.b }
+    if (dist2(X.a, e.pos) < 2.5 || A.nogo > G.t - .5 && dist2(X.a, e.pos) < 7) {
+      /* a swim: get your breath back on the bank first (in with too little, they turned back halfway, again and again) */
+      if (X.sw && e.en < 80 && !e.wsw && G.t - (X.rest ??= G.t) < 25) { X.t = max(X.t, G.t + 30); return e.pos }
+      X.in = 1; X.t = G.t + 25 + dist2(X.a, X.b) * 1.5; A.wok = G.t + .6; return wLineAhead(e.pos, X.a, X.b);
+    }
+    /* a crossing far along a river: along my bank while the straight way to it would go into the river */
+    if (X.rv && dist2(X.a, e.pos) > 12) {
+      if (G.t > (X.ck || 0)) { X.ck = G.t + .5; X.p = wLineHit(e, X.a, lim) < 0 ? null : rvBankWay(e, X) }
+      if (X.p) return X.p;
+    }
     return X.a;
   }
   if (G.t < (A.wck || 0)) return T;
   A.wck = G.t + .5;
-  let hit = -1;
-  for (let i = 1, n = min(D, 40) / 2; i <= n; i++) if (wBad(e, e.pos[0] + ux * i * 2, e.pos[2] + uz * i * 2) > lim) { hit = i * 2; break }
+  const hit = wLineHit(e, T, lim);
   if (hit < 0) return T;
-  const C = wCrossing(e, ux, uz, hit, lim);
+  /* a river: the best place along it to get across (a ford, a footbridge, stepping stones, a log, a shallow run),
+     however far, or the way along its bank when T is on this side of it, never a line walked from wherever the water
+     was met (along a river that runs the way you are going that found nothing, or a way back into the middle of it:
+     AI teams waded up and down a rapid for minutes). Other water (a pond, a creek): along the bank, as before */
+  const C = wRiverCross(e, T, e.pos[0] + ux * hit, e.pos[2] + uz * hit) || wCrossing(e, ux, uz, hit, lim);
   if (!C) { A.wx = {none: 1, t: G.t + 12, T: [...T]}; A.wsok = G.t + 25; return T }   // nowhere close: the slow deep stretch will be swum
-  C.T = [...T]; C.t = G.t + 40; A.wx = C;
+  /* (time enough to walk there: a crossing 300 m along the bank is still the plan when they arrive) */
+  C.T = [...T]; C.t = G.t + 40 + (C.a ? dist2(C.a, e.pos) + dist2(C.a, C.b) : 0) / 1.2; A.wx = C;
+  if (C.bank) return (C.p = rvBankWay(e, C));
   return C.a;
+}
+/* the first bad water (worse than lim) on the straight way to P, within 40 m: how far, or -1 */
+function wLineHit(e, P, lim) {
+  const dx = P[0] - e.pos[0], dz = P[2] - e.pos[2], D = hypot(dx, dz) || 1, ux = dx / D, uz = dz / D;
+  for (let i = 1, n = min(D, 40) / 2; i <= n; i++) if (wBad(e, e.pos[0] + ux * i * 2, e.pos[2] + uz * i * 2) > lim) return i * 2;
+  return -1;
+}
+/* a point a few metres on along the line a -> b from the nearest point of it to p (back onto it after drifting) */
+function wLineAhead(p, a, b) {
+  const dx = b[0] - a[0], dz = b[2] - a[2], L2 = dx * dx + dz * dz || 1, L = sqrt(L2);
+  const t = min(1, clamp(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L2) + 3 / L);
+  return t >= 1 ? b : [a[0] + dx * t, b[1], a[2] + dz * t];
+}
+/* ---------- rivers: where to cross ----------
+   The water met on the way to T belongs to a river when a river's line runs within ~40 m of it. Every place along that
+   river (a sample every 2 RSTEP, plus its footbridges, fords, stepping stones and logs exactly) is tried as a line
+   straight across it, bank to bank: one that nothing on is worse than a crossing allows (WX_LIM, the limit while
+   crossing) is a way over; the one that makes the shortest walk me -> its near end -> its far end -> T wins. */
+const WX_LIM = .7;
+/* the river sample nearest x,z: {R, i, d} (coarse, then the samples beside it) */
+function rvNearest(x, z, Rv0) {
+  let b = null, bd = 1e18;
+  for (const Rv of Rv0 ? [Rv0] : RIVERS) for (let i = 0; i < Rv.n; i += 3) { const d = (Rv.X[i] - x) ** 2 + (Rv.Z[i] - z) ** 2; if (d < bd) { bd = d; b = {R: Rv, i} } }
+  if (!b) return null;
+  const Rv = b.R;
+  for (let i = max(0, b.i - 3); i <= min(Rv.n - 1, b.i + 3); i++) { const d = (Rv.X[i] - x) ** 2 + (Rv.Z[i] - z) ** 2; if (d <= bd) { bd = d; b.i = i } }
+  b.d = sqrt(bd); return b;
+}
+/* which bank of the river x,z is on, by the sample nearest it (+1 or -1: the side the sample's normal points to) */
+const rvSide = (Rv, i, x, z) => (-Rv.TZ[i] * (x - Rv.X[i]) + Rv.TX[i] * (z - Rv.Z[i])) >= 0 ? 1 : -1;
+/* how bad the worst of a straight line across is for this body (cached per river, place and build: rivers do not move) */
+function rvLineBad(e, Rv, key, ax, az, bx, bz) {
+  const B = wBody(e), k = key + '|' + round(B.hip * 20), C = Rv._wx || (Rv._wx = new Map());
+  const c = C.get(k); if (c && G.t < c.t) return c;
+  let w = 0, sw = 0; const L = hypot(bx - ax, bz - az), n = max(2, ceil(L / .7));
+  for (let j = 0; j <= n && w <= WX_LIM; j++) { const b = wBad(e, ax + (bx - ax) * j / n, az + (bz - az) * j / n); w = max(w, b); if (b >= .6) sw += L / n }
+  if (C.size > 4000) C.clear();
+  const r = {w, sw, t: G.t + 60}; C.set(k, r); return r;
+}
+/* the next place to make for along my bank of the river, towards sample X.ci: ~16 m on, well back from the water
+   (the first of 9, 15, 23 or 33 m off its edge with nothing wet near the straight way there: at the edge itself a
+   steep bank slid them into a pool they could not climb out of) */
+function rvBankWay(e, X) {
+  const Rv = X.R, me = rvNearest(e.pos[0], e.pos[2], Rv), d = X.ci - me.i;
+  const j = clamp(me.i + Math.sign(d) * min(abs(d), 4), 0, Rv.n - 1), nx = -Rv.TZ[j], nz = Rv.TX[j], w = max(Rv.WL[j], Rv.WR[j]);
+  let p = null;
+  for (const o of [9, 15, 23, 33]) {
+    p = [Rv.X[j] + nx * X.s * (w + o), e.pos[1], Rv.Z[j] + nz * X.s * (w + o)];
+    if (wClear(e.pos, p)) break;
+  }
+  return p;
+}
+/* no water within 2.5 m of the straight way from a to b, after its first 3 m (a way along a bank, not down it) */
+function wClear(a, b) {
+  const dx = b[0] - a[0], dz = b[2] - a[2], L = hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  for (let s = min(3, L); s <= L; s += 1.5) for (const o of [0, 2.5, -2.5]) if (wQ(a[0] + ux * s - uz * o, a[2] + uz * s + ux * o)) return false;
+  return true;
+}
+function wRiverCross(e, T, hx, hz) {
+  if (!RIVERS.length) return null;
+  const h = rvNearest(hx, hz); if (!h || h.d > 40) return null;
+  const Rv = h.R, me = rvNearest(e.pos[0], e.pos[2], Rv), tg = rvNearest(T[0], T[2], Rv);
+  const sMe = rvSide(Rv, me.i, e.pos[0], e.pos[2]);
+  /* the goal on this same bank (the river bends round between): along the bank, not across it twice */
+  if (tg.d > 2 && rvSide(Rv, tg.i, T[0], T[2]) == sMe && me.d > 2) return {bank: 1, R: Rv, s: sMe, ci: tg.i};
+  const cand = [];
+  /* a line across at sample i (or through x,z there), from my bank to the far one */
+  const across = (i, key, x = Rv.X[i], z = Rv.Z[i]) => {
+    const nx = -Rv.TZ[i], nz = Rv.TX[i], w = max(Rv.WL[i], Rv.WR[i]) + 3, s = sMe;
+    cand.push({key, i, a: [x + nx * s * w, e.pos[1], z + nz * s * w], b: [x - nx * s * w, e.pos[1], z - nz * s * w]});
+  };
+  for (let i = 2; i < Rv.n - 2; i += 2) across(i, 'i' + i);
+  for (const c of RCROSS) if (c.R === Rv) across(min(Rv.n - 2, max(0, floor(c.s / RSTEP))), 'c' + round(c.s), c.x, c.z);
+  for (const l of RLOGS) if (l.R === Rv) {
+    const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], L = hypot(dx, dz) || 1, ex = dx / L * 1.5, ez = dz / L * 1.5;
+    const A_ = [l.a[0] - ex, e.pos[1], l.a[2] - ez], B_ = [l.b[0] + ex, e.pos[1], l.b[2] + ez];
+    const near = rvSide(Rv, l.i, A_[0], A_[2]) == sMe;
+    cand.push({key: 'l' + l.i, i: l.i, a: near ? A_ : B_, b: near ? B_ : A_});
+  }
+  /* the shortest walk, counting wading deeper than anyone would choose to as 250 m more and every metre of a swim as
+     40 more (a swim costs a lot of breath, more with a gun in your hands: a long one is not made at all) */
+  const P = e.pos, cost = c => dist2(P, c.a) + dist2(c.a, c.b) + dist2(c.b, T);
+  for (const c of cand) c.c = cost(c);
+  cand.sort((p, q) => p.c - q.c);
+  let best = null, bc = 1e18;
+  for (const c of cand) {
+    if (c.c >= bc) break;
+    const L = rvLineBad(e, Rv, c.key, c.a[0], c.a[2], c.b[0], c.b[2]); if (L.w > WX_LIM || L.sw > 25) continue;
+    const tc = c.c + (L.w > .3 ? 250 : 0) + L.sw * 40; if (tc < bc) { bc = tc; best = c; best.sw = L.sw }
+  }
+  return best && {a: best.a, b: best.b, rv: 1, R: Rv, s: sMe, ci: best.i, sw: best.sw};
 }
 /* look along the bank, nearest first, for a line across with nothing worse than lim on it */
 function wCrossing(e, ux, uz, hit, lim) {
@@ -81,6 +206,8 @@ function shallowNear(p, e, R = 26) {
     for (let k = 0; k < 16; k++) {
       const a = k / 16 * TAU, x = p[0] + cos(a) * r, z = p[2] + sin(a) * r, q = wQ(x, z);
       if (q && ((q.L - surf(x, z, q.L + .6)) / B.hip > .6 || wBad(e, x, z) > .15)) continue;
+      /* (not the lip of a bank too steep to stand on: climbed out onto it, you slide straight back in) */
+      if (hypot(...slopeAt(x, z)) > .8) continue;
       /* with the current rather than against it */
       const c = q ? -(cos(a) * q.vx + sin(a) * q.vz) : 0;
       if (c < bc) { bc = c; best = [x, p[1], z] }
@@ -90,6 +217,51 @@ function shallowNear(p, e, R = 26) {
   return [...p];
 }
 
+/* stuck in the water (50-ai go: getting nowhere) at a bank too steep to climb: the nearest place (up to 60 m off), toward T if there
+   is a choice, that can be walked out to, wading along the bed and up a grade legs can take all the way, never
+   through worse water than here. go() makes for it before trying for T again. (The plain detour looked for a way
+   up the bank in front, which slides them back into the same pool.) */
+function wExit(e, T) {
+  const P = e.pos, lim = max(.62, ((e.ai && e.ai.wbh) || 0) + .05), B = wBody(e);
+  let best = null, bs = 1e9;
+  for (let r = 3; r <= 60; r += r < 30 ? 3 : 5) {
+    const n = r < 30 ? 24 : 36;
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, sa = sin(a), ca = cos(a), x = P[0] + sa * r, z = P[2] + ca * r;
+      if (wQ(x, z) || worldAvoid(x, z) || hypot(...slopeAt(x, z)) > .8) continue;
+      let y = surf(P[0], P[2], P[1] + 1), ok = true;
+      for (let s = .7; s <= r + .01 && ok; s += .7) {
+        const xx = P[0] + sa * s, zz = P[2] + ca * s, yy = surf(xx, zz, y + 1.5);
+        if ((yy - y) / .7 > .8 || wBad(e, xx, zz) > lim) ok = false;
+        /* (standing, not swimming, there: ground the feet hold on, not a grade they slide back down: 42b-ground) */
+        else { const q = wQ(xx, zz); if (!(q && (q.L - yy) / B.hip > B.swimIn) && hypot(...slopeAt(xx, zz)) > .88) ok = false }
+        y = yy;
+      }
+      if (!ok) continue;
+      const sc = r + (T ? .25 * hypot(T[0] - x, T[2] - z) : 0);
+      if (sc < bs) { bs = sc; best = [x, y, z] }
+    }
+    if (best && r >= 6) break;
+  }
+  return best;
+}
+/* in the water and getting nowhere for 8 s (standing at a bank too steep to climb, slipping back in, swimming to the
+   same shallows, standing again: go()'s own watch never sees it, a swim stroke resets it): make for a place that can
+   be walked out of, swimming or wading (A.wsh for wSwimAI, A.dto for go) */
+function wTrap(e, A) {
+  if (e.mon || e.wL == null || e.state != 'ok') { A.wtr = null; return }
+  const W = A.wtr;
+  if (!W || dist2(W.p, e.pos) > 4) { A.wtr = {p: [...e.pos], t: G.t}; return }
+  if (G.t - W.t < 8) return;
+  W.t = G.t; W.p = [...e.pos];
+  const T = A.gT || e.pos, p = wExit(e, T);
+  if (p) { A.dto = {p, T: [...T], t: G.t + 20}; A.wsh = {p, t: G.t + 20} }
+}
+/* 50-ai go(), when the way is getting nowhere: out of the water first if that is where we are stuck, else a detour */
+function aiUnstick(e, T) {
+  if (e.wL != null && !e.mon) { const p = wExit(e, T); if (p) return {p, T: [...T], t: G.t + 14} }
+  return aiDetour(e, T);
+}
 /* swimming AI: tired, or swimming for no reason any more: make for the nearest place to stand */
 function wSwimAI(e, A, I) {
   if (!e.wsw) return false;

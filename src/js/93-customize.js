@@ -279,7 +279,7 @@ function wearTags(k, i, ap = ME.ap) {
   const vd = pct(W.spd, Z.spd); if (abs(vd) >= 1) add_('speed ' + (vd < 0 ? '−' + abs(vd) : '+' + vd) + '%', vd > 0);
   const nd = round((W.noise - Z.noise) * 100); if (abs(nd) >= 2) add_(nd > 0 ? 'louder +' + nd + '%' : 'quieter ' + abs(nd) + '%', nd < 0);
   const fd = pct(W.foot, Z.foot); if (abs(fd) >= 1) add_('footing ' + (fd < 0 ? '−' + abs(fd) : '+' + fd) + '%', fd > 0);
-  const gd = round((W.head + W.neck - Z.head - Z.neck) * 100); if (gd >= 1) add_('protection +' + gd + '%', 1);
+  const gd = round((max(W.head, W.neck) - max(Z.head, Z.neck)) * 100); if (gd >= 1) add_('protection +' + gd + '%', 1);   // (39b biteGuard: what the creature's finish actually rolls)
   return out;
 }
 /* every tag a card could ever show, whatever else is worn, each at its longest: the card keeps room for all of them */

@@ -76,7 +76,7 @@ function heroStats(ap,kit=[],bare){
  out.noise=mk(STAT_DEF[6],100,100,x=>x*max(.5,1+noiseK+W.noise));
  out.seen=mk(STAT_DEF[7],100,100,x=>x*W.see*(c.some(q=>q.light)?1.05:1));
  out.heat=mk(STAT_DEF[8],100,100,x=>x*W.heatAll);
- out.guard=mk(STAT_DEF[9],0,0,()=>100*min(1,W.head+W.neck+hk));
+ /* the chance a killing bite at the head is turned aside, exactly as the creature's finish rolls it (39b biteGuard, 46c scarfSave) */out.guard=mk(STAT_DEF[9],0,0,()=>100*min(1,(bare?0:biteGuard(ap,1))+hk));
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */
