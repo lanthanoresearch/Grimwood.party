@@ -11,7 +11,7 @@
 import {nodeNight} from './lib-node-sim.mjs';
 import {bootNode} from './lib-node-game.mjs';
 
-const CHAOS = String.raw`
+export const CHAOS = String.raw`
 globalThis.__SK = {
   E: new Map(), f: 0, F: new Map(), nextC: 0, joins: 0, last: null, chaosOn: 1, log: [],
   rec(e, w) {
@@ -59,7 +59,7 @@ globalThis.__SK = {
   plan(e, secs) { const o = this.F.get(e.id), s = {until: G.t + secs, ai: o ? o.ai : e.ai}; e.ai = null; this.F.set(e.id, s) },
   near(e, R = 6) { return G.ents.filter(o => o !== e && alive(o) && dist(o.pos, e.pos) < R) },
   chaos() {
-    if (!this.chaosOn || G.t < this.nextC) return;
+    if (!this.chaosOn || this.end || G.t < this.nextC) return;
     this.nextC = G.t + .4 + random() * 1.6;
     const L = G.ents.filter(alive), e = this.pick(L.length ? L : G.ents);
     if (!e) return;
@@ -104,13 +104,22 @@ globalThis.__SK = {
       try { this.chaos(); this.inputs(); if (dr) this.views() } catch (x) { this.rec(x, 'harness') }
       try { logic(dt) } catch (x) { this.rec(x, 'logic') }
       if (dr) try { draw(dt) } catch (x) { this.rec(x, 'draw') }
-      if (G.winner && ++after > 3 / dt) return G.winner;
+      (this.ph ||= {})[G.phase] = 1;
+      /* the end as the page plays it: the sunrise (it waits 5.5 s of real time in the page, cut short here), then the
+         results; drawn too with the draw on. Then the caller starts the next night (again). */
+      if (G.winner && !this.end) this.end = {f: 0, w: G.winner};
+      if (this.end) {
+        const e = this.end; e.f++;
+        if (e.f == round(1 / dt)) G.endAt = performance.now() - 6000;
+        if (G.phase == 'res') e.r = (e.r || 0) + 1;
+        if ((e.r || 0) > 3 / dt || e.f > (dr ? 40 : 4) / dt) { this.end = null; this.ends = (this.ends || 0) + 1; return e.w }
+      }
     }
-    return G.winner || 'ok';
+    return 'ok';
   },
   /* the next night, as the results screen's Again would start it */
   again() {
-    this.F.clear(); this.joins = 0;
+    this.F.clear(); this.joins = 0; this.end = null;
     const r = castNight(); G.pids = r.pids; startMatch(r.setup); paused = false; G.howNext = 0;
     return G.phase;
   },
@@ -138,11 +147,11 @@ function install(E, {me = 'ai', chaos = 1, draw = 0} = {}) {
     /* secs of frames; a night that ends runs 3 s of its end, then the next night starts */
     run: (secs, dt = 1 / 30) => { const r = E(`__SK.run(${secs},${dt},${draw ? 1 : 0})`); if (r != 'ok') { E('__SK.again()'); setup() } return r },
     errs: () => JSON.parse(E('JSON.stringify(__SK.out())')),
-    state: () => E(`JSON.stringify({t:+G.t.toFixed(1),ph:G.phase,w:G.winner,n:G.ents.length,alive:G.ents.filter(alive).length,f:__SK.f})`),
+    state: () => E(`JSON.stringify({t:+G.t.toFixed(1),ph:G.phase,w:G.winner,n:G.ents.length,alive:G.ents.filter(alive).length,f:__SK.f,ends:__SK.ends||0,phases:Object.keys(__SK.ph||{}).join()})`),
     log: () => JSON.parse(E('JSON.stringify(__SK.log)')),
   };
 }
-const preOf = ({map = 1, obj = 1, mon = 1, max = 6, hard = 1, comp = 1, len = 20}) => `SET.max=${max};SET.mon=${mon};SET.len=${len};SET.opt={...SET.opt,map:${map},obj:${obj},hard:${hard},comp:${comp}}`;
+export const preOf = ({map = 1, obj = 1, mon = 1, max = 6, hard = 1, comp = 1, len = 20}) => `SET.max=${max};SET.mon=${mon};SET.len=${len};SET.opt={...SET.opt,map:${map},obj:${obj},hard:${hard},comp:${comp}}`;
 /* logic only: fast */
 export function soakNight(o = {}) {
   const N = nodeNight({role: o.role || 'h', seed: o.seed ?? 1, pre: preOf(o)});

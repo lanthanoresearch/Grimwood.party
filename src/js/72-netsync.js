@@ -303,12 +303,12 @@ function nsFrame(dt, I) {
   } else G.t += dt;
   nsPlay(NSY.rt);
   const me = G.me;
+  /* each one fenced (00-core): one that fails stays put this frame, never everyone */
   for (const e of G.ents) {
     if (e === me) continue;
-    const q = nsAt(NSY.smp.get(e.id), NSY.rt); if (!q) continue;
-    nsGlide(e, q, dt, cj);
+    try { const q = nsAt(NSY.smp.get(e.id), NSY.rt); if (q) nsGlide(e, q, dt, cj) } catch (x) { oops('net glide', x) }
   }
-  if (me) nsOwn(me, I, dt);
+  if (me) fenced('own person', () => nsOwn(me, I, dt));
   for (const e of G.ents) {
     if (e.anim) e.anim.t += dt * (e.anim.sp || 1);
     if (e.state == 'dead') e.deadT = (e.deadT || 0) + dt;
@@ -372,7 +372,7 @@ function nsOwn(me, I, dt) {
   const p = Object.create(me);
   Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
   NSY.mute = 1;
-  try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { console.error(x) } finally { NSY.mute = 0 }
+  try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { oops('own prediction', x) } finally { NSY.mute = 0 }
   Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
   R.hist.push({t: now, p: [...R.pos], v: [...R.vel], g: R.ground}); while (R.hist.length > 2 && R.hist[0].t < now - 2) R.hist.shift();
   /* a correction is never seen as a jump: it is eased away, never faster than a small part of your own speed (a
