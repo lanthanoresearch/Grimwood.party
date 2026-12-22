@@ -104,9 +104,30 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   | dark skin, pale clothes  |    ~20 m   |   ~11 m  |
   | dark skin, dark clothes  |    ~20 m   |  under 5 m |
 
+  Frame luminance on a default night (mean sRGB luma of 255, `shots-dark.mjs`, eyes settled; the overcast column is
+  the final tuning, the others are from just before it, when the eyes near a torch were set a little brighter):
+
+  | view                                   | clear moon | cloud edge | overcast |
+  |----------------------------------------|-----------:|-----------:|---------:|
+  | open meadow, no light, looking across  |   12.9     |   12.2     |   9.1    |
+  | dense forest, no light                 |    9.1     |    7.0     |   6.1    |
+  | forest, third person with a torch      |   37.8     |   41.5     |  36.7    |
+  | forest, first person with a torch      |   27.0     |            |  29.7    |
+  | a campfire 10 m off, no light          |   17.6     |            |  17.5    |
+  | a cloud bank leaving the moon (10 frames over 36 s, meadow) | 7.5 to 12.6 | | |
+
+  The AI's side, from `test-darkness.mjs`: the creature (heat sight off) notices a still, unlit person in the open from
+  about 48 m under a clear moon and about 10 m overcast (30 m on Moonlit, 8 m on Pitch black). A default night has the
+  moon out about 29% of the time (Very dark 14%, Pitch black never).
+
   Under a clear moon a dark figure still shows as a silhouette against the moonlit ground, so there the face (skin)
   matters most; overcast, pale clothes are what gives you away.
 - Its eyes: up close two small red eyes with a soft glow (within about 10 m); farther off a red pin prick that dims with
   distance; hidden by anything in front of them (soft particles against the scene's depth).
-- Glare: a torch held up in its face blinds the creature's sight (glare about .6) and it recovers within about a second
-  of looking away.
+- Glare: a torch held up 4 m in its face blinds the creature's sight (glare about .6; .4 after 0.3 s looking away, .13
+  after 1.2 s).
+- Open: with its sight on, a few small red-orange points also show at the creature's mouth and hands up close
+  (eyes-2m, eyes-10m in shots-monster-sight); they are not the eye glow (gone with the sight off) and their cause in the
+  creature's model or shader was not found in this round. For the monster-look stream.
+- Not measured this round: how far a person shows with a torch in the observer's hand (`measure-dark.mjs quick=1`
+  runs it; the machine was too loaded).
