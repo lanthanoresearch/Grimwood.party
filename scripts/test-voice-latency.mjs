@@ -15,8 +15,8 @@
 //   open-first   open mic, a first word after 1.2 s of silence (the gate has to open)
 //   open-cont    open mic, syllables in running speech (the gate stays open)
 //   ptt-press    push to talk pressed while already speaking (press -> heard)
-//   ptt-cold     the first press after the microphone was closed (a new game), the site allowed to use it
-//   ptt-first    the same before the site may use the microphone (it opens on the press)
+//   ptt-cold     the first press of a game, or one after a long silence: the microphone opens on it (here that takes no
+//                time of its own; a real one adds what the device needs to start)
 //   ptt-speak    push to talk held, then a word starts
 // Prints milliseconds (median, min-max) per stage, and the receive side's jitter buffer from getStats.
 // The machine running this is often very busy: compare runs made on the same machine; the in-graph numbers (in ->
@@ -133,7 +133,8 @@ if (await A.E(`typeof vIsHp=='function'`)) {
 }
 /* both open mic (Hollis's generator stays silent, so her gate never opens; her microphone being open is what puts the
    echo-cancel loop in) */
-for (const P of [A, B]) await P.E(`vcSet('mode','open');vcSet('mask','off');vcSet('ec',${process.env.LOOP === '0' ? 0 : 1});0`);
+/* (nor does the microphone close for want of use while this measures) */
+for (const P of [A, B]) await P.E(`{const k=vMicKeep;vMicKeep=l=>{k(l);VC.keepMs=1e9}}vcSet('mode','open');vcSet('mask','off');vcSet('ec',${process.env.LOOP === '0' ? 0 : 1});0`);
 await A.until(`VC.live&&!!VC.mic&&!!window.__gen`, 'voice on with the generator microphone (Wren)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on (Hollis)');
 await B.until(`(VC.peers.get(${JSON.stringify(idA)})||{pc:{}}).pc.connectionState=='connected'&&!!VC.peers.get(${JSON.stringify(idA)}).src`, 'Hollis connected to Wren', 90000);
@@ -241,18 +242,6 @@ for (const mask of MASKS) {
     await A.until(`!!VC.mic`, 'the microphone open again'); await A.E(PROBES_A);
     return presses;
   }))});
-  /* push to talk, the first press ever (the site may not use the microphone yet: it opens on the press) */
-  if (mask == MASKS[0]) rows.push({mask, ...(await measure('ptt-first', async () => {
-    const presses = [];
-    for (let k = 0; k < Math.min(REPS, 4); k++) {
-      await A.E(`VC.perm='prompt';vMicStop();VC.ptt=false;0`); await sleep(1500);
-      await A.E(`__burst(1500,0,1)`); await sleep(300);
-      presses.push(await A.E(PRESS));
-      await sleep(700); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
-    }
-    await A.E(`VC.perm='granted';0`); await A.until(`!!VC.mic`, 'the microphone open again'); await A.E(PROBES_A);
-    return presses;
-  }))});
   /* push to talk held, then a word (also shows whether the jitter buffer is still swollen from the cases above) */
   rows.push({mask, ...(await measure('ptt-speak', async () => {
     await A.E(`dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));0`); await sleep(300);
@@ -290,7 +279,7 @@ writeFileSync(join(root, '.shots-voice', `latency-${label}.txt`), out.join('\n')
 for (const r of rows) ok(r.d.ear.length >= Math.max(1, r.n - 1), `${r.mask} ${r.kind}: heard ${r.d.ear.length}/${r.n}`);
 ok(rows.every(r => !/ptt-(press|speak)/.test(r.kind) || !r.net.negs), 'talking never remakes or renegotiates the connection');
 /* a microphone opening must not leave the listener's jitter buffer swollen (it once went to 1.5 s for minutes) */
-{ const i = rows.findIndex(r => r.kind == 'ptt-first'), nx = rows[i + 1]; if (i >= 0 && nx) ok(nx.net.jb < 300, `after a first press the listener's jitter buffer stays small (${nx.net.jb.toFixed(0)} ms in the next case)`) }
+{ const i = rows.findIndex(r => r.kind == 'ptt-cold'), nx = rows[i + 1]; if (i >= 0 && nx) ok(nx.net.jb < 300, `after a first press the listener's jitter buffer stays small (${nx.net.jb.toFixed(0)} ms in the next case)`) }
 { const r = rows.find(r => r.kind == 'after-pause'); if (r) ok(r.net.jb < 300 && med(r.d.ear) < 400, `after a pause in the speaker's sound the voice is live again (${med(r.d.ear).toFixed(0)} ms, jitter buffer ${r.net.jb.toFixed(0)} ms)`) }
 if (errs.length) { console.log(errs.slice(0, 10).join('\n')); ok(false, 'no page errors') }
 console.log(fails ? fails + ' FAILED' : 'voice latency measured');

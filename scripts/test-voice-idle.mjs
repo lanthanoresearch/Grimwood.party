@@ -1,0 +1,145 @@
+// Voice when nobody (or not everybody) is talking: what it costs and when the microphone is on.
+// Three real pages in one headless Chromium through server/server.js, each with a generator for a microphone (a buzzy
+// voice, silent until the test says so); every microphone the game opens is counted and watched.
+//   - the microphone stays closed until it is used: not on joining, only on the first press of push to talk; it stays
+//     open between presses, closes after a while unused, on mute, on a hidden page and on leaving, and the button
+//     shows whether it is on
+//   - voice switched off, or the game left, while the microphone is still opening (the browser's question, a slow
+//     phone): it is let go of the moment it comes; switched on again meanwhile, one microphone and no more
+//   - a silent connection is cheap (a few packets a second), before anyone has talked, between words, after the
+//     microphone closed, and to someone you muted; talking it runs at the full rate and is heard at once, with the
+//     connection never made again and the listener's jitter buffer small
+//   - three adults: everyone connects to everyone and hears each of the others, also two at once
+// Usage: node scripts/build.mjs && node scripts/test-voice-idle.mjs   (RT=1 as root on a busy machine)
+import {createRequire} from 'node:module';
+import {mkdtempSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawn} from 'node:child_process';
+import {audioRT} from './audio-rt.mjs';
+const {chromium} = createRequire(import.meta.url)('playwright');
+const root = resolve(new URL('..', import.meta.url).pathname), T0 = Date.now();
+const log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a), sleep = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++; return c };
+const port = 20000 + Math.floor(Math.random() * 20000);
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-idle-'))}, stdio: ['ignore', 'pipe', 'pipe']});
+let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
+for (let i = 0; i < 300 && !srvLog.includes('server on'); i++) await sleep(100);
+if (!srvLog.includes('server on')) { console.error('server did not start\n' + srvLog); process.exit(1) }
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']});
+const errs = [];
+
+function helpers() {
+  window.__T = 1; window.__ms = []; window.__umDelay = 0;
+  try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_age', JSON.stringify({v: 'a'})) } catch (e) {}
+  navigator.mediaDevices.getUserMedia = async () => {
+    if (window.__umDelay) await new Promise(r => setTimeout(r, window.__umDelay));
+    const x = window.__AU.ctx;
+    if (!window.__g) {
+      const o = x.createOscillator(), f = x.createBiquadFilter(), g = window.__g = x.createGain(), d = window.__d = x.createMediaStreamDestination();
+      o.type = 'sawtooth'; o.frequency.value = 170; f.type = 'lowpass'; f.frequency.value = 2500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(d); o.start();
+    }
+    const st = new MediaStream([window.__d.stream.getAudioTracks()[0].clone()]); window.__ms.push(st); return st;
+  };
+  /* [microphones opened so far, still on] */
+  window.__mics = () => [window.__ms.length, window.__ms.filter(s => s.getTracks().some(t => t.readyState == 'live')).length];
+}
+async function player(name) {
+  const ctx = await b.newContext({viewport: {width: 900, height: 560}}); await ctx.grantPermissions(['microphone']);
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message));
+  await p.addInitScript(helpers); await p.goto(`http://127.0.0.1:${port}/`, {timeout: 300000, waitUntil: 'domcontentloaded'});
+  await p.waitForFunction(() => window.__E, null, {timeout: 300000}); await p.evaluate(() => window.__ready);
+  const E = s => p.evaluate(s => window.__E(s), s);
+  if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+  /* (the microphone's rest is shortened to 6 s, so the test need not wait two minutes) */
+  await E(`ME.name=${JSON.stringify(name)};S.tut=1;audioInit();AU.ctx.resume();window.__AU=AU;window.__keep0=0;{const k=vMicKeep;vMicKeep=l=>{k(l);window.__keep0=VC.keepMs;VC.keepMs=6000}}0`);
+  const until = async (x, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(100) } ok(false, name + ': ' + what); return false };
+  const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:pttKey()}));0`);
+  return {name, p, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`), mics: () => p.evaluate(() => window.__mics())};
+}
+/* what one person's voice connections send, over ms: packets and kb a second for each connection (with everything WebRTC
+   adds, without IP and UDP headers), and the listeners' jitter buffers */
+const STAT = `(async()=>{const o={t:performance.now(),n:0,pk:0,by:0,d:0,em:0};for(const P of VC.peers.values()){o.n++;(await P.pc.getStats()).forEach(x=>{if(x.type=='outbound-rtp')o.pk+=x.packetsSent;if(x.type=='transport')o.by+=x.bytesSent;if(x.type=='inbound-rtp'){o.d+=x.jitterBufferDelay;o.em+=x.jitterBufferEmittedCount}})}return o})()`;
+async function rate(P, ms) { const a = await P.E(STAT); await sleep(ms); const c = await P.E(STAT), s = (c.t - a.t) / 1000 * c.n; return {n: c.n, pps: (c.pk - a.pk) / s, kbps: (c.by - a.by) * 8 / 1000 / s, jb: c.em > a.em ? 1000 * (c.d - a.d) / (c.em - a.em) : 0} }
+const show = r => `${r.pps.toFixed(1)} packets/s, ${r.kbps.toFixed(1)} kb/s for each of ${r.n}`;
+const cheap = r => r.pps < 15 && r.kbps < 8;
+const up = n => `VC.live&&VC.peers.size==${n}&&[...VC.peers.values()].every(P=>P.pc.connectionState=='connected'&&P.src)`;
+
+try {
+  const [A, B, C] = await Promise.all(['Wren', 'Hollis', 'Mara'].map(player)), all = [A, B, C];
+  for (const P of all) await P.until(`Net.kind=='online'&&ACCT.ready`, 'online and signed in', 180000);
+  await A.E(`SET.open=false;SET.fill=false;SET.max=6;SET.mon=1;SET.who='ai';hostGame(0)`);
+  await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&Net.room==LB.code`, 'a game code'); const code = await A.E('LB.code');
+  const join = P => P.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`);
+  for (const P of [B, C]) await join(P);
+  await A.until('LB.players.length>=3', 'all three in the lobby'); audioRT();
+  for (const P of all) await P.until(up(2), 'connected to both others', 180000);
+  audioRT();
+  const id = {}; for (const P of all) id[P.name] = await P.E('Net.id');
+  const hears = (P, Q) => P.E(`!!(VC.peers.get('${id[Q.name]}')||{}).talk`), hear = (P, Q, ms = 15000) => P.until(`(VC.peers.get('${id[Q.name]}')||{}).talk`, 'hears ' + Q.name, ms);
+  ok(true, 'three adults: everyone is connected to everyone');
+
+  /* ---------- nobody has talked ---------- */
+  await sleep(6000);
+  ok((await Promise.all(all.map(P => P.mics()))).every(m => m[0] == 0), 'push to talk: joining a game opens no microphone');
+  ok(!(await A.E(`$('vM').classList.contains('live')`)), 'and the button shows none');
+  let r = await rate(A, 8000); ok(cheap(r), 'nobody has ever talked: ' + show(r));
+
+  /* ---------- the first press ---------- */
+  const negs = await A.E('VC.negs||0'), ids = await B.E(`[...VC.peers.values()].map(P=>P.sid).join()`);
+  await A.down(); await A.until('!!VC.mic&&VC.talk', 'the first press opens the microphone'); await A.say(1);
+  ok(await hear(B, A) && await hear(C, A), 'the first press is heard by both others');
+  ok(await A.E(`$('vM').classList.contains('live')&&/Talking/.test($('vM').textContent)`), 'the button says so');
+  r = await rate(A, 5000); ok(r.pps > 85, 'talking: ' + show(r));
+  const l = await rate(B, 3000); ok(l.jb < 200, `the listener's jitter buffer stays small after a first press (${l.jb.toFixed(0)} ms)`);
+  await A.up(); await A.until('!VC.talk', 'the key is up'); await sleep(600);
+  ok(await A.E(`!!VC.mic&&$('vM').classList.contains('live')&&!/Talking/.test($('vM').textContent)`), 'between presses the microphone stays on, and the button shows it');
+  r = await rate(A, 3000); ok(cheap(r), 'the key is up (still speaking): ' + show(r)); ok(!(await hears(B, A)), 'and nothing of it is heard');
+  await A.until('!VC.mic', 'the microphone closes when it has not been used for a while', 30000);
+  let m = await A.mics(); ok(m[0] == 1 && m[1] == 0, 'unused, it is off again (opened ' + m[0] + ', on ' + m[1] + ')');
+  ok(!(await A.E(`$('vM').classList.contains('live')`)), 'and so is its light on the button');
+  ok(await A.E('__keep0>=25000'), 'in a real game it stays ready for ' + (await A.E('__keep0')) / 1000 + ' s (this kind of device)');
+  r = await rate(A, 5000); ok(cheap(r), 'after that: ' + show(r));
+  await A.down(); ok(await hear(B, A), 'the next press opens it again and is heard');
+  const l2 = await rate(B, 4000); ok(l2.jb < 200, `with the jitter buffer still small (${l2.jb.toFixed(0)} ms)`);
+  ok(await A.E('VC.negs||0') == negs && await B.E(`[...VC.peers.values()].map(P=>P.sid).join()`) == ids, 'no connection was made again or renegotiated for any of it');
+
+  /* ---------- someone who should not hear me costs nothing ---------- */
+  await A.E(`for(const P of VC.peers.values())pplSet(P.id,'mv',1);vSendAll();0`); await sleep(1200);
+  r = await rate(A, 4000); ok(cheap(r), 'talking while the others are muted: ' + show(r)); ok(!(await hears(B, A)), 'and they do not get my voice');
+  await A.E(`for(const P of VC.peers.values())pplSet(P.id,'mv',0);vSendAll();0`); ok(await hear(B, A), 'unmuted, heard again at once');
+  await A.up(); await A.say(0);
+
+  /* ---------- three talk ---------- */
+  for (const P of all) { await P.E(`vcSet('mode','open');0`); await P.until('!!VC.mic', 'open mic: the microphone opens by itself') }
+  for (const P of all) {
+    await P.say(1); const o = all.filter(q => q != P);
+    ok(await hear(o[0], P) && await hear(o[1], P), P.name + ' is heard by ' + o[0].name + ' and ' + o[1].name); await P.say(0); await sleep(1200);
+  }
+  await A.say(1); await B.say(1); ok(await hear(C, A) && await hear(C, B) && await hear(A, B) && await hear(B, A), 'two at once: both are heard, also by each other'); await A.say(0); await B.say(0);
+  await sleep(1500); r = await rate(A, 6000); ok(cheap(r), 'open mics in a quiet moment: ' + show(r));
+
+  /* ---------- mute, a hidden page ---------- */
+  await C.E(`VC.selfMute=true;0`); await C.until('!VC.mic', 'muted, the microphone goes off after a while', 30000); ok((await C.mics())[1] == 0, 'muted: off');
+  await B.E(`Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`); await sleep(300);
+  ok((await B.mics())[1] == 0, 'a hidden page keeps no microphone');
+  await B.E(`Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`);
+  await B.until('!!VC.mic', 'and an open mic is back with the page');
+
+  /* ---------- switched off or left while the microphone is still opening ---------- */
+  await A.E(`vcSet('mode','ptt');vMicStop();window.__umDelay=2500;0`); await sleep(500);
+  let n0 = (await A.mics())[0];
+  await A.down(); await sleep(300); ok(await A.E(`$('vM').classList.contains('wait')`), 'while it is still opening the button says so');
+  await A.up(); await A.E(`vcSet('voice',0);0`); await A.until('!VC.live', 'voice is off'); await sleep(4000);
+  m = await A.mics(); ok(m[0] == n0 + 1 && m[1] == 0 && !(await A.E('!!VC.mic')), 'voice switched off while the microphone was opening: it does not stay on');
+  /* off and on again, and pressed, all before the first one came: the late one goes, the new one stays */
+  await A.E(`vcSet('voice',1);0`); await A.until('VC.live', 'voice is on'); await A.down(); await sleep(200); await A.up();
+  await A.E(`voiceStop();voiceStart();0`); await A.down(); await A.say(1); await A.until('!!VC.mic&&VC.talk', 'the press after it works'); await sleep(3000);
+  m = await A.mics(); ok(m[1] == 1 && await A.E('VC.talk'), 'off and on again meanwhile: one microphone, and it is the one that talks (' + m + ')'); await A.up();
+  await C.E(`window.__umDelay=2500;VC.selfMute=false;0`); await C.until('!!VC.micAsk', 'the microphone is opening');
+  await C.E(`leaveGame();0`); await C.until('!VC.live', 'left the game'); await sleep(4000);
+  ok((await C.mics())[1] == 0 && !(await C.E('!!VC.mic')), 'left the game while the microphone was opening: it does not stay on');
+  await B.E(`leaveGame();0`); await B.until('!VC.live', 'left the game'); await sleep(300); ok((await B.mics())[1] == 0, 'left the game: the microphone is off');
+} catch (e) { ok(false, e.message) }
+if (errs.length) { console.log(errs.slice(0, 10).join('\n')); ok(false, 'no page errors') }
+console.log(fails ? fails + ' FAILED' : 'voice at rest ok'); await b.close().catch(() => {}); srv.kill(); process.exit(fails ? 1 : 0);

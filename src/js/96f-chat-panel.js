@@ -198,7 +198,7 @@ function chpVoice(B) {
       me.append(row('Talk', seg('Talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false; if (v == 'open' && VC.live) vMic() })));
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : 'Hold ' + (DEV == 'touch' ? 'the mic button' : keyName(pttKey())) + ' to talk.';
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : 'Hold ' + (DEV == 'touch' ? 'the mic button' : keyName(pttKey())) + ' to talk. ' + (VC.mic ? 'Your microphone is on, but nothing is sent until you do.' : 'Your microphone is off.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -306,9 +306,14 @@ function vMeUI() {
   const open = vcs('mode') == 'open', muted = open && VC.selfMute;
   V.classList.toggle('on', VC.talk); V.classList.toggle('muted', muted);
   M.classList.toggle('on', VC.talk); M.classList.toggle('muted', muted);
-  M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + (open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey())) + '</span>';
+  /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. Between presses a small
+     light on the icon shows the microphone is on (it goes off with it, a while after the last use) */
+  const wait = !VC.mic && !!VC.micAsk && (open || VC.ptt), on = !!VC.mic && !muted;
+  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey());
+  for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
+  M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
   M.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
-  V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + (open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey())) + '</span>';
+  V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + say + '</span>';
   V.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
   vListUI(); chatButtons();
 }
@@ -355,7 +360,7 @@ function drawVoiceSet(p) {
   else {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
-      p.append(segCtl('How you talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false }, 'Push to talk sends only while you hold the key or the mic button. An open mic sends whenever you speak.'));
+      p.append(segCtl('How you talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false }, 'Push to talk sends only while you hold the key or the mic button; the microphone turns on with the first press and off again when you have not talked for a while. An open mic stays on and sends whenever you speak.'));
       p.append(setRow('Push to talk key', keyCapBtn('key', pttKey), 'Hold it to talk. On a phone, hold the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
@@ -382,7 +387,7 @@ async function vTest() {
   VC.test = true; drawSet();
   const src = c.createMediaStreamSource(st), dst = c.createMediaStreamDestination();
   let m = null;
-  try { if (!VC.worklet) { const u = URL.createObjectURL(new Blob([voiceMaskSrc()], {type: 'text/javascript'})); VC.worklet = c.audioWorklet.addModule(u) } await VC.worklet; m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m); m.connect(dst) } catch (e) { src.connect(dst) }
+  try { await vWorklet(c); m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m); m.connect(dst) } catch (e) { src.connect(dst) }
   const rec = new MediaRecorder(dst.stream), parts = [];
   rec.ondataavailable = e => parts.push(e.data);
   rec.onstop = () => {

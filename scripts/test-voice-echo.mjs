@@ -9,7 +9,7 @@
 // Wren (a generator, speech-like syllables) talks to Hollis through server/server.js in the lobby. Hollis has the room.
 //   wide   Chrome as it is on a computer: no loop, and her open mic never opens by itself
 //   net    the same, with Chrome's wide echo cancelling turned off behind the game's back: the echo is noticed and
-//          the loop comes on (vEchoTick), then her open mic stays shut again
+//          the loop comes on (the echo watch in 96d, on the audio thread), then her open mic stays shut again
 //   phone  a browser that does not say (a phone): the loop is there; with push to talk the voices go straight out
 //          until the key is held, through the loop while it is, and straight out again after
 // Usage: node scripts/build.mjs && PULSE_SERVER=unix:/path RT=1 node scripts/test-voice-echo.mjs [wide,net,phone]
@@ -66,6 +66,8 @@ async function run(kind) {
     await B.E(`vcSet('mode',${kind == 'phone' ? "'ptt'" : "'open'"});openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`);
     await A.until('LB.players.length>=2', 'both in the lobby');
     const id = JSON.stringify(await A.E('Net.id'));
+    /* with push to talk the microphone is off until the first press (and off again a while after the last: not here) */
+    if (kind == 'phone') { await B.until('VC.live', 'voice on'); await B.E(`{const k=vMicKeep;vMicKeep=l=>{k(l);VC.keepMs=1e9}}dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`) }
     await A.until('!!VC.mic&&!!window.__say', 'the generator'); await B.until(`!!VC.mic&&(VC.peers.get(${id})||{pc:{}}).pc.connectionState=='connected'`, 'connected with the room microphone');
     audioRT(); await sleep(1500);
     await A.E('window.__say.gain.value=1;0');
@@ -73,7 +75,7 @@ async function run(kind) {
     /* REPL=dir: keep the pages and run dir/cmd.mjs bodies as they appear (for looking into a problem without reloading) */
     if (process.env.REPL) { log('repl ready'); for (;;) { await sleep(300); const f = join(process.env.REPL, 'cmd.mjs'); if (!existsSync(f)) continue; const src = readFileSync(f, 'utf8'); unlinkSync(f); if (/^\s*exit/.test(src)) break; let r; try { r = await (new Function('A', 'B', 'sleep', 'id', 'audioRT', 'return (async()=>{' + src + '})()'))(A, B, sleep, id, audioRT) } catch (e) { r = 'ERR ' + e.message } writeFileSync(join(process.env.REPL, 'out.txt'), typeof r == 'string' ? r : JSON.stringify(r, null, 1)) } }
     /* over some seconds: how loud the voices play, how loud the microphone hears them, how often the open mic opened */
-    const listen = ms => B.E(`(async()=>{let o=0,m=0,t=0,n=0;const b=new Float32Array(2048);for(let i=0;i<${ms / 50};i++){await new Promise(r=>setTimeout(r,50));VC.outAn.getFloatTimeDomainData(b);let s=0;for(const v of b)s+=v*v;o+=s/2048;m+=VC.level*VC.level;t+=VC.talk?1:0;n++}return {out:Math.sqrt(o/n),mic:Math.sqrt(m/n),open:t/n,loop:!!VC.loop,on:!!(VC.loop&&VC.loop.on),echo:!!VC.echo,ecAll:!!VC.ecAll,hp:!!VC.hp}})()`);
+    const listen = ms => B.E(`(async()=>{let o=0,m=0,t=0,n=0;const b=new Float32Array(2048);if(!window.__oa){__oa=AU.ctx.createAnalyser();__oa.fftSize=2048;VC.bus.connect(__oa)}for(let i=0;i<${ms / 50};i++){await new Promise(r=>setTimeout(r,50));__oa.getFloatTimeDomainData(b);let s=0;for(const v of b)s+=v*v;o+=s/2048;m+=VC.level*VC.level;t+=VC.talk?1:0;n++}return {out:Math.sqrt(o/n),mic:Math.sqrt(m/n),open:t/n,loop:!!VC.loop,on:!!(VC.loop&&VC.loop.on),echo:!!VC.echo,ecAll:!!VC.ecAll,hp:!!VC.hp}})()`);
     const show = r => `played ${r.out.toFixed(3)}, microphone ${r.mic.toFixed(4)}, its gate open ${(r.open * 100).toFixed(0)}% (loop ${r.on ? 'on' : r.loop ? 'ready' : 'none'})`;
     if (kind == 'wide') {
       await sleep(4000); for (let i = 0; i < +(process.env.LONG || 0); i++) log(show(await listen(3000)));
@@ -96,7 +98,7 @@ async function run(kind) {
       await sleep(1000); r = await listen(3000); ok(r.on && r.mic < .006, 'while it is held the microphone does not hear them (' + show(r) + ')');
       await key('keyup'); await B.until('!VC.loop.on', 'straight out again after the key', 15000); r = await listen(1000); ok(!r.on && !r.open, 'after it, straight out again (' + show(r) + ')');
       /* a tap while the microphone is still opening must not leave it on */
-      await B.E(`VC.perm='prompt';vMicStop();0`); await key('keydown'); await key('keyup'); await B.until('!!VC.mic', 'the microphone opens'); await sleep(500);
+      await B.E(`vMicStop();0`); await key('keydown'); await key('keyup'); await B.until('!!VC.mic', 'the microphone opens'); await sleep(500);
       ok(!(await B.E('VC.ptt||VC.talk')), 'a quick tap on the first press does not leave the microphone sending');
     }
   } finally { await b.close() }

@@ -211,9 +211,10 @@ function voiceMaskWorklet() {
       const inp = inputs[0] && inputs[0][0], out = outputs[0] && outputs[0][0];
       if (!out) return true;
       this.blocks++;
-      if (!inp) { out.fill(0); return true }
+      /* no microphone: silence, and the next one starts clean (the speaker's pitch is remembered) */
+      if (!inp) { out.fill(0); this.gone = true; return true }
       if (!CORE[this.mode]) { out.set(inp); if (this.core) this.core = null; return true }
-      if (!this.core || this.core.mode != this.mode) { this.core = new CORE[this.mode](this.mode, this.core); this.cores++ }
+      if (!this.core || this.gone || this.core.mode != this.mode) { this.core = new CORE[this.mode](this.mode, this.core); this.cores++; this.gone = false }
       this.core.run(inp, out);
       return true;
     }
@@ -231,7 +232,12 @@ function voiceMaskWorklet() {
      bump: loud for less than 70 ms, the follower's tail included) keeps it open only 80 ms; speech keeps it open 450 ms
      past its last loud sound.
    - Push to talk: the main thread posts {ptt}; it takes effect at the next 128 samples (under 3 ms).
-   The main thread is told when talking starts and stops, and the level about 20 times a second. */
+   - The echo watch ({ew}): input 2 is what is being played (everyone's voices). If the microphone keeps rising and
+     falling with it, your speakers are being heard and the page is told ({echo}, 96e turns the echo-cancel loop on).
+     It is here, not in the page, so that a computer too busy to keep the page's timers going (when it is needed most)
+     still measures every sound.
+   The main thread is told when talking starts and stops, and the level about 20 times a second. It outlives the
+   microphone: with none plugged in it only costs a comparison. */
 function voiceGateWorklet() {
   class GWGate extends (typeof AudioWorkletProcessor != 'undefined' ? AudioWorkletProcessor : class {}) {
     constructor(o) {
@@ -242,11 +248,44 @@ function voiceGateWorklet() {
       this.aPw = 1 - Math.exp(-1 / (.006 * sr));        // the power follower: 6 ms
       this.up = 1 / (.0015 * sr);                        // opens in 1.5 ms (a ramp, so no click)
       this.down = Math.exp(-1 / (.06 * sr));             // closes softly (60 ms)
-      if (this.port) this.port.onmessage = e => { const d = e.data || {}; for (const k of ['mode', 'ptt', 'en', 'sens']) if (k in d) this[k] = d[k] };
+      if (this.port) this.port.onmessage = e => { const d = e.data || {}; for (const k of ['mode', 'ptt', 'en', 'sens', 'ew']) if (k in d) this[k] = d[k] };
+      /* the echo watch: the loudness (log) of both sides in steps of 24 ms over the last 6 s, looked at every 2 s */
+      this.ew = !!p.ew; this.eB = Math.max(1, Math.round(.024 * sr / 128)); this.eN = Math.round(6 * sr / 128 / this.eB); this.eD = Math.round(.4 * sr / 128 / this.eB);
+      this.eo = new Float32Array(this.eN); this.em = new Float32Array(this.eN); this.eReset();
+    }
+    eReset() { this.ec = 0; this.eAt = 0; this.eb = 0; this.eso = 0; this.esm = 0; this.hits = 0 }
+    /* how alike the two run (0..1): the best correlation of the loudness, the microphone up to 0.4 s behind. 0 when
+       either side was too quiet, too seldom heard or too even to mean anything. */
+    eMatch() {
+      const N = this.eN, o = new Float32Array(N), m = new Float32Array(N), LO = Math.log(.018), LM = Math.log(.009);
+      let loud = 0, heard = 0, best = 0;
+      for (let i = 0; i < N; i++) { const k = (this.eAt + i) % N; o[i] = this.eo[k]; m[i] = this.em[k]; if (o[i] > LO) loud++; if (m[i] > LM) heard++ }
+      if (loud < N * .2 || heard < N * .13) return 0;
+      for (let d = 0; d <= this.eD; d++) {
+        let so = 0, sm = 0, oo = 0, mm = 0, om = 0; const n = N - d;
+        for (let i = 0; i < n; i++) { const a = o[i], b = m[i + d]; so += a; sm += b; oo += a * a; mm += b * b; om += a * b }
+        const vo = oo / n - (so / n) ** 2, vm = mm / n - (sm / n) ** 2;
+        if (vo > .15 && vm > .1) best = Math.max(best, (om / n - so * sm / n / n) / Math.sqrt(vo * vm));
+      }
+      return best;
+    }
+    eWatch(det, pl, n) {
+      let a = 0, b = 0; if (pl) for (let i = 0; i < n; i++) a += pl[i] * pl[i]; for (let i = 0; i < n; i++) b += det[i] * det[i];
+      this.eso += a / n; this.esm += b / n;
+      if (++this.eb < this.eB) return;
+      const i = this.eAt; this.eo[i] = Math.log(Math.sqrt(this.eso / this.eb) + .003); this.em[i] = Math.log(Math.sqrt(this.esm / this.eb) + .003);
+      this.eAt = (i + 1) % this.eN; this.eb = 0; this.eso = 0; this.esm = 0;
+      if (++this.ec < this.eN) return;
+      this.ec -= Math.round(this.eN / 3);
+      const v = this.eScore = this.eMatch(); this.hits = v > .7 ? this.hits + 1 : 0;
+      if (this.hits >= 2) { this.eReset(); this.ew = false; if (this.port) this.port.postMessage({echo: v}) }
     }
     process(inputs, outputs) {
       const out = outputs[0] && outputs[0][0]; if (!out) return true;
       const a = inputs[0] && inputs[0][0], det = (inputs[1] && inputs[1][0]) || a, n = out.length, sr = this.sr;
+      /* no microphone plugged in and nothing fading out: silence */
+      if (!det && !a && !this.g) { out.fill(0); this.pw = 0; this.hold = 0; if (this.talk) { this.talk = false; if (this.port) this.port.postMessage({talk: false}) } return true }
+      if (this.ew && det) this.eWatch(det, inputs[2] && inputs[2][0], n); else if (this.ec || this.eb) this.eReset();
       const open = this.mode == 'open', thr = Math.max(this.floor * 2.6, .025 - .022 * this.sens), thr2 = thr * thr;
       const HOLD = .45 * sr, SHORT = .08 * sr, SPEECH = .07 * sr;
       let pw = this.pw, hold = this.hold, loud = this.loud, g = this.g;
