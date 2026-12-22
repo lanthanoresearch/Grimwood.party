@@ -7,6 +7,9 @@
      (piiFind, 71-filter) and again by the server. Other people's lines show through the family-friendly filter.
    - Mute and block per person (96f-chat-panel); muted lines never show.
    - During a night the dead talk among themselves: their lines reach only the dead (and everyone on the results).
+   - During a night the monsters never chat (owner msg 94): no chat, no quick line, no voice, and they do not read or
+     hear the hunters; their roar is their only voice. The server enforces it too (the host's 'lob' lists them).
+   - In a night the chat is a worn old phone in your hand (96h-phone); in the menus of a game, the panel (96f).
    - On screen: a few faint lines at the lower left that fade away (no box over the game), the chat panel (96f)
      for the whole conversation, and on a keyboard Enter for a quick line without stopping. */
 const VC0 = {chat: 1, feed: 1, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
@@ -33,6 +36,8 @@ function pplSet(id, k, v) {
 /* in a night and dead (watching): your lines go to the dead only */
 const chatNight = () => typeof G != 'undefined' && !!G.setup && G.phase != 'menu' && !G.winner && (G.phase == 'play' || G.phase == 'cut');
 const chatDead = () => chatNight() && !!G.me && !alive(G.me);
+/* I play a monster in this night: no game chat, no voice, no phone (owner msg 94) */
+const chatMon = () => chatNight() && !!G.me && !!G.me.mon;
 const chatCanSee = k => k != 'dead' || !chatNight() || !G.me || !alive(G.me);
 /* the host tells the server who is dead or watching in a night ('lob'), so the server itself keeps the dead's lines
    from the living (a changed page cannot read them): everyone in the game without a living person */
@@ -40,15 +45,21 @@ function chatDeadIds() {
   if (!chatNight() || !G.ents) return [];
   return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return !e || !alive(e) }).map(p => p.id);
 }
+/* ... and who plays a monster (every entity with e.mon; the server keeps them out of chat and voice in a night) */
+function chatMonIds() {
+  if (!chatNight() || !G.ents) return [];
+  return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return e && e.mon }).map(p => p.id);
+}
 /* the host says so as soon as it changes, not only every few seconds */
 setInterval(() => {
   if (!LB.host || LB.solo || !chatGame()) return;
-  const k = chatDeadIds().join();
+  const k = chatDeadIds().join() + '|' + chatMonIds().join();
   if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
 }, 400);
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
+  if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
   const a = ageState();
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
@@ -74,27 +85,31 @@ function chatSend(text) {
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  fast: 'Slow down a little.', mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
     if (m.ok) { l.st = 'ok'; l.got = m.got } else { l.st = 'err'; l.err = m.err == 'pii' && m.k ? 'Not sent: that looks like ' + (PII_WHY[m.k] || 'personal details') + '.' : CHAT_ERR[m.err] || 'Not sent.' }
     chatChanged(); return;
   }
-  if (m.code != chatGame() || ageState() != 'a' || !vcs('chat')) return;
+  if (m.code != chatGame() || ageState() != 'a' || !vcs('chat') || chatMon()) return;
   if (pplGet(m.from, 'mc') || !chatCanSee(m.k)) return;
   const w = chatWho(m.from);
   chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: m.k == 'dead' ? 'dead' : 'all', at: Date.now()});
-  if (!chpOpen('game') && typeof sfx == 'function' && AU.ctx) sfx('click', null, .25);
+  if (!chpOpen('game') && !(typeof phNight == 'function' && phNight()) && typeof sfx == 'function' && AU.ctx) sfx('click', null, .25);   // in a night the phone beeps (96h)
 };
 /* a new game, or none: the old game's chat is gone */
 setInterval(() => {
   const c = chatGame();
   if (c != CHAT.code) { CHAT.code = c; CHAT.L = []; CHAT.unread = 0; const f = $('chF'); if (f) f.textContent = ''; chatChanged() }
+  /* a monster's night starts: nothing of the hunters' talk stays on its screen, and its chat closes */
+  const mon = chatMon();
+  if (mon && !CHAT.mon) { const f = $('chF'); if (f) f.textContent = ''; if (CHAT.quick) chatQuick(false); if (typeof chpClose == 'function') chpClose(); CHAT.unread = 0 }
+  CHAT.mon = mon;
   chatButtons();
 }, 400);
 /* something changed: redraw what shows it */
-function chatChanged() { if (typeof chpDraw == 'function' && chpOpen()) chpDraw(); chatButtons() }
+function chatChanged() { if (typeof chpDraw == 'function' && chpOpen()) chpDraw(); if (typeof phDraw == 'function') phDraw(); chatButtons() }
 /* lines as other people see them: their text through your family-friendly filter */
 const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
 
@@ -107,6 +122,7 @@ const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
   q.append(el('b', 'chqk', 'Say'), i, hint); document.body.append(q);
 }
 function chatFeed(l) {
+  if (typeof phLine == 'function' && phLine(l)) return;   // in a night the phone in your hand shows it (96h)
   const f = $('chF'); if (!f || !vcs('feed') || chpOpen()) return;
   const p = el('p', 'chl' + (l.k == 'dead' ? ' dead' : '') + (l.me ? ' me' : ''));
   p.append(el('b', null, l.name), document.createTextNode(' ' + chatText(l)));
@@ -139,5 +155,7 @@ addEventListener('keydown', e => {
   if (e.code != chatKey() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
   if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame()) return;
-  e.preventDefault(); e.stopImmediatePropagation(); chatQuick(true);
+  e.preventDefault(); e.stopImmediatePropagation();
+  /* in a night: the phone in your hand (96h); a second press while it is held types */
+  if (typeof phOpen == 'function' && chatNight()) phOpen('type'); else chatQuick(true);
 }, true);

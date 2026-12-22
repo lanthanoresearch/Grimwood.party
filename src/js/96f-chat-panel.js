@@ -36,7 +36,7 @@ const chpOpen = (tab, id, open) => {
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
   const T = mk('button', 'chT', 'ic cht', svg('chat') + '<i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
-  T.onclick = () => chpShow('game');
+  T.onclick = () => { if (chatNight() && typeof phOpen == 'function') { if (PH.st == 'type' || PH.st == 'up') phClose(); else phOpen('type') } else chpShow('game') };
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
   for (const X of [V, M]) {
     X.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); X.setPointerCapture && X.setPointerCapture(e.pointerId); vPttDown() });
@@ -52,6 +52,8 @@ const chpOpen = (tab, id, open) => {
   $('chPX').onclick = () => chpClose();
 }
 function chpShow(tab, id) {
+  /* a monster has no chat and no phone in a night (owner msg 94) */
+  if (chatMon()) { toast('Monsters do not talk. Your roar is your only voice tonight.', 3); return }
   audioInit && audioInit();
   const p = $('chP');
   CHP.tab = tab == 'dm' ? 'friends' : tab || CHP.tab; CHP.thread = tab == 'dm' ? id : tab == 'friends' ? null : CHP.thread;
@@ -212,7 +214,7 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. The creature does not hear the hunters talk and is not heard by them, and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
@@ -282,7 +284,7 @@ function chatButtons() {
   const scr = ['lobby', 'pause', 'end'].find(id => !$(id).hidden), menus = !!scr;
   const busy = !$('set').hidden || !$('fr').hidden || !$('adv').hidden || !!DLG.on || !$('how').hidden;
   const onMenu = !$('menu').hidden && $('cust').hidden && !!dmN;
-  D.hidden = panel || busy || !(menus && game || onMenu);
+  D.hidden = panel || busy || chatMon() || !(menus && game || onMenu);
   if (!D.hidden) {
     /* where the dock goes on this screen */
     const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), $('bLeave').nextSibling] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];

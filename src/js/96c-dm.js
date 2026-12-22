@@ -128,6 +128,8 @@ async function dmGot(m) {
   if (!l) return;
   if (!mine && !chpOpen('dm', who)) {
     DM.unread[who] = (DM.unread[who] || 0) + 1; store.set('dmu', DM.unread);
+    /* a monster has no phone in a night (owner msg 94): the message waits, unread, until the night is over */
+    if (chatMon()) { chatChanged(); return }
     const f = frById(who), nm = cleanName(f && f.name) || 'A friend';
     if (typeof ncCard == 'function') ncCard({id: 'dm' + who, k: 'msg', title: nm, text: bad ? x : cleanText(x, 90), ttl: 8, acts: [['Reply', 'big', () => chpOpen('dm', who, true)]]});
     if (typeof sfx == 'function' && AU.ctx) sfx('click', null, .3);
