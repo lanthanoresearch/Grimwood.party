@@ -156,7 +156,7 @@ function wxApply(cam, dt) {
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
      message 71: "your little bubble"), never pitch black */
-  const amb = lerp(.9, 1, m) * ak;
+  const amb = lerp(1.05, 1, m) * ak;
   env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * amb);
   env.fogC = env.fogC.map(v => v * lerp(.42, 1, m) * ak);
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
@@ -170,7 +170,7 @@ function wxApply(cam, dt) {
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
   /* (with a torch or a lamp right by you the eyes stay set for its light, whatever the clouds do: the bubble it lights
      is what you see, and the dark past it stays dark) */
-  const tgt = lerp(1, lerp(lerp(2.1, 1.1, m) * lv.ad, 1.05, smooth(.3, 3, WX.near || 0)), k);
+  const tgt = lerp(1, lerp(lerp(2.4, 1.1, m) * lv.ad, 1.05, smooth(.3, 3, WX.near || 0)), k);
   WX.adapt = window.__T && WX.settle ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
   env.ex *= WX.adapt;
 }
