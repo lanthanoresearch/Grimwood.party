@@ -10,7 +10,7 @@
    A look's clothes and its cut body are always used together (wornFor); until both are built someone keeps what they
    wore before, or the plain body in its shirt and trousers. The covered parts keep an index list of their own: with a
    limb lost or a body in pieces their inside is drawn (12-human drawChars), so a stump is never hollow. */
-const COV_T = .04, COV_B = .06;      // full tuck (metres) and full depth offset for a cover byte of 255
+const COV_T = .04, COV_B = .08;      // full tuck (metres) and full depth offset for a cover byte of 255
 const COV = {bodies: new Map(), heads: new Map(), jobs: new Map(), dl: Infinity};
 const covLate = () => performance.now() > COV.dl;
 
@@ -50,7 +50,7 @@ function* coverGen(F, under, fine) {
     const u = under[i]; if (!u) continue;
     const d = max(0, D[i] - s), /* arms are thin; and drawn in between the legs the body would turn inside out */
       thin = (F.arm[i] > .5 ? .7 : 1) * smooth(.03, .13, hypot(F.P[i * 3], (F.P[i * 3 + 1] - .86) * .8));
-    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, .012, d) * .04 / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
+    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, .012, d) * (F.arm[i] > .5 ? .04 : .075) / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
   }
   return {tk, bk, cut};
 }

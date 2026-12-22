@@ -277,6 +277,7 @@ function hoodBack(o, F, E, base, mat) {
   for (let j = 0; j < NV; j++) for (const [i, s] of [[0, 1], [NU, -1]]) { const a = id(i, j), b = id(i, j + 1), D = [s, 0, 0]; triFace(o, O[a], O[b], I[a], D); triFace(o, I[a], O[b], I[b], D) }
   obNormals(o, v0, i0);
   blendRange(o, F, v0);
+  return O.map((v, k) => [v, 2, [o.p[I[k] * 3], o.p[I[k] * 3 + 1], o.p[I[k] * 3 + 2]]]);   // outside and inside together, for rideOn
 }
 /* a triangle facing dir (its winding picked from where its corners are) */
 function triFace(o, a, b, c, dir) {

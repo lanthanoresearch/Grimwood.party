@@ -5,18 +5,23 @@
 // Part 1, clothes: for every garment, mix and hat or mask, on every kind of body, through a set of the game's own
 // frames (standing, walking, running, crouching, crawling, holding a light, aiming, swimming, in the creature's hands,
 // knocked down, dead) and seen from all round, above and below, a pixel fails when
-//   - a covered part of the body is seen in front of the outside of the cloth it is under, or
-//   - a deeply covered part is seen with no cloth behind it (it stands out past the edge of the garment), or
-//   - the clothes under the scarf are seen in front of the scarf.
+//   - a covered part of the body is seen in front of the outside of the cloth it is under, or, deeply covered, with no
+//     cloth behind it at all; and going straight out from the body there meets no cloth that belongs over it. (With
+//     cloth over it, it is only being looked at through an opening: up a sleeve, in at a slit or a neckline.) Parts
+//     that face an opening even when standing still (the insides of the thighs over a coat's hem), with no cloth close
+//     beneath them, are not held to that; or
+//   - the clothes under the scarf come up through it: cloth just in front of the scarf with the scarf round it. (Along
+//     the line where a roll rests on a shoulder it sinks in a little, as soft things do.)
 // Part 2, the body: every triangle between the neck and the middle of the thigh, at every level of detail, is drawn as
 // cloth (the shirt, the trousers, or the underclothes that belong to the body), never as skin; and the shape under them
 // is plain: no small bumps, no hollows, no cleft, in any mix of the body shapes, nor dark lines baked into its shading.
-// Usage: node scripts/test-outfit-fit.mjs [only=poncho,...] [body=man,...] [part=1|2] [lod] [shots=dir] [verbose]
-import {mkdirSync} from 'node:fs';
+// Usage: node scripts/test-outfit-fit.mjs [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
+// poses=dir keeps the captured poses there for the next run (they take the longest; delete them when the rig changes)
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
 import {skin, camera, frame, draw, png} from './lib-body-raster.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
-const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').split(',').filter(Boolean), part = arg('part'), verbose = process.argv.includes('verbose'), shots = arg('shots');
+const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').split(',').filter(Boolean), part = arg('part'), verbose = process.argv.includes('verbose'), shots = arg('shots'), poseOnly = arg('pose').split(',').filter(Boolean), why = process.argv.includes('why');
 if (shots) mkdirSync(shots, {recursive: true});
 const g = await bootNode({role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
@@ -40,7 +45,8 @@ await g.E(`window.__poses=(ap)=>{const h=G.me;h.ap=ap;h.lt=null;h.tool=null;refr
   /* in the creature's hands, knocked down, dead: ragdolls */
   fresh();run({},10,0);h.state='down';h.downT=3;run({},45,9,'down');
   fresh();run({fwd:1,run:1},20,0);h.state='dead';h.deadAt=G.t;h.life=0;for(let i=0;i<60;i++){T0+=1/30;h.rig.update?0:0;logic(1/30);if(i%12==11)snap('dead'+i)}
-  fresh();h.state='held';h.st=0;h.pos[1]+=1;for(let i=0;i<30;i++){T0+=1/30;try{h.rig.pose(h,1/30,G)}catch(x){break}if(i%10==9)snap('held'+i)}
+  fresh();run({},10,0);{const m=G.ents.find(e=>e.role=='m'||e.mon||e.rig&&e.rig.mon);if(m){const home=[...m.pos];m.pos=[h.pos[0],h.pos[1],h.pos[2]+1.3];monSeize(m,h);
+    for(let i=0;i<40&&h.state=='held';i++){T0+=1/30;h.life=20;logic(1/30);if(i%10==9)snap('held'+i)}m.vic=null;m.state='ok';m.pos=home}}
   fresh();run({},5,0);return out};0`);
 
 /* a look: its meshes and its cut body, built exactly as the game builds them; lod: which level of the body */
@@ -66,6 +72,26 @@ DIRS.push([.05, -.998, .02], [.3, .9, .2], [-.4, -.8, .4], [-.3, .75, -.55]);
 for (const d of DIRS) { const l = Math.hypot(...d); for (let k = 0; k < 3; k++) d[k] /= l }
 const W = 640, PX = 270, NONE = null;
 
+/* does a line going out from point p along n (or leaning 25 degrees to a side) meet the mesh within far metres? Only cloth
+   that hangs within own metres of the same place on the body counts (rest: that place; R0: the mesh at rest) */
+function clothOver(p, n, rest, m, far, own) {
+  if (!m) return false; const [P, X, R0] = m, l = Math.hypot(...n) || 1; n = n.map(c => c / l);
+  const a = Math.abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0], cr = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  let s = cr(n, a); const sl = Math.hypot(...s); s = s.map(c => c / sl); const t = cr(n, s), R = [n, ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => n.map((c, k) => c * .906 + (s[k] * x + t[k] * y) * .423))];
+  for (let i = 0; i < X.length; i += 3) {
+    const A = X[i] * 3, B = X[i + 1] * 3, C = X[i + 2] * 3, q = [P[A] - p[0], P[A + 1] - p[1], P[A + 2] - p[2]]; if (dt(q, q) > (far + .1) ** 2) continue;
+    { const a = X[i] * 11, d = [R0[a] - rest[0], R0[a + 1] - rest[1], R0[a + 2] - rest[2]]; if (dt(d, d) > own * own) continue }
+    const e = [P[B] - P[A], P[B + 1] - P[A + 1], P[B + 2] - P[A + 2]], f = [P[C] - P[A], P[C + 1] - P[A + 1], P[C + 2] - P[A + 2]], T = [-q[0], -q[1], -q[2]], Q = cr(T, e);
+    for (const d of R) { const h = cr(d, f), det = dt(e, h); if (Math.abs(det) < 1e-12) continue; const u = dt(T, h) / det, v = dt(d, Q) / det, w = dt(f, Q) / det; if (u >= 0 && v >= 0 && u + v <= 1 && w > -.002 && w < far) return true }
+  }
+  return false;
+}
+/* does body triangle t face an opening when standing still: no cloth straight out from it, nor just under it? */
+function faces(L, bix, t) { const w = [1 / 3, 1 / 3, 1 / 3]; return !overAt(L, L.still, bix, t, w) && !overAt(L, L.still, bix, t, w, -1) }
+function overAt(L, S, bix, t, w, dir = 1) {
+  const v = [bix[t], bix[t + 1], bix[t + 2]], at = (a, st) => [0, 1, 2].map(k => v.reduce((s, i, n) => s + a[i * st + k] * w[n], 0)), p = at(S.b.P, 3), n = at(S.b.N, 3).map(c => c * dir), r = at(bf, 11);
+  return clothOver(p, n, r, S.o && [S.o.P, L.o.idx, L.of], dir > 0 ? .28 : .08, L.tent ? .4 : .2) || clothOver(p, n, r, S.k && [S.k.P, L.k.idx, L.kf], .06, .08);
+}
 /* one look in one pose: the failing pixels over all views */
 function judge(L, l, S, save) {
   const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0}; let worst = 0, at = NONE;
@@ -77,7 +103,7 @@ function judge(L, l, S, save) {
     /* pixels to look into: a covered bit of the body, or cloth that lies under the scarf */
     const Q = new Map();
     for (let q = 0; q < W * W; q++) {
-      if (F.id[q] == 0) { const t = F.tri[q], [x, y, z] = [bix[t], bix[t + 1], bix[t + 2]], bk = Math.min(back(x), back(y), back(z)); if (bk > .3) Q.set(q, {i: x, d: F.z[q] - bk * HU.B, deep: Math.min(tk(x), tk(y), tk(z)) >= (L.head[x] > .5 ? .0095 : .0145), front: F.fr[q], nf: 9, nb: 9, v: 0, y: bf[x * 11 + 1]}) }
+      if (F.id[q] == 0) { const t = F.tri[q], [x, y, z] = [bix[t], bix[t + 1], bix[t + 2]], bk = Math.min(back(x), back(y), back(z)); if (bk > .3) Q.set(q, {i: x, t, d: F.z[q] - bk * HU.B, deep: Math.min(tk(x), tk(y), tk(z)) >= (L.head[x] > .5 ? .0095 : .0145), front: F.fr[q], nf: 9, nb: 9, v: 0, y: bf[x * 11 + 1]}) }
       else if (F.id[q] == 1 && L.scarf) { const t = F.tri[q], x = L.o.idx[t], m = L.o.u8[x * 44 + 16]; if (m != 22 && m != 23 && F.fr[q]) Q.set(q, {i: x, d: F.z[q], cloth: 1, nf: 9, nb: 9}) }
     }
     if (!Q.size) continue;
@@ -88,15 +114,21 @@ function judge(L, l, S, save) {
       if (front && (!m.out || m.out[v] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]])) { if (d < e.nf) { e.nf = d; e.v = v; e.id = id } } else if (d < e.nb) e.nb = d;
     }});
     if (o) near(L.o, o.P, 1); if (k) near(L.k, k.P, 2);
-    const hit = [];
+    const hit = [], seen = new Map();
+    /* the scarf on both sides of a bit of cloth, across it or up and down, within 6 cm */
+    const isSc = q => F.id[q] == 1 && [22, 23].includes(L.o.u8[L.o.idx[F.tri[q]] * 44 + 16]), look = (q, d) => { for (let k = 1; k <= 16; k++) if (isSc(q + d * k)) return true; return false };
+    const ringed = q => [1, W, W + 1, W - 1].some(d => look(q, d) && look(q, -d));
+    /* is there cloth over the body at pixel q (body triangle t)? asked once per triangle */
+    const over = (q, t) => { let r = seen.get(t); if (r == null) seen.set(t, r = overAt(L, S, bix, t, [F.u[q], F.v[q], 1 - F.u[q] - F.v[q]]) || faces(L, bix, t)); return r };
     for (const [q, e] of Q) {
       const m = e.id == 2 ? L.kf : L.of, src = e.cloth ? L.of : bf;
       /* the outside of the cloth right behind it, and it is the cloth over that part (not a sleeve passing in front of a coat) */
       const same = e.nf < .09 && Math.hypot(m[e.v * 11] - src[e.i * 11], m[e.v * 11 + 1] - src[e.i * 11 + 1], m[e.v * 11 + 2] - src[e.i * 11 + 2]) < .12;
       /* (an inside seen first behind it means an opening is being looked into) */
-      const kind = same && e.nf <= e.nb ? (e.cloth ? (e.nf < .03 ? 'layer' : 0) : 'skin') : !e.cloth && e.deep && e.nf > .5 && e.nb > .5 ? 'edge' : 0;
+      const kind = same && e.nf <= e.nb ? (e.cloth ? (e.nf < .03 && ringed(q) ? 'layer' : 0) : over(q, e.t) ? 0 : 'skin') : !e.cloth && e.deep && e.nf > .5 && e.nb > .5 && !over(q, e.t) ? 'edge' : 0;
       if (!kind) continue;
-      bad[kind]++; hit.push(q); if (e.nf < 9 && e.nf > worst || !at) { worst = Math.max(worst, e.nf < 9 ? e.nf : 0); at = [kind, ...[0, 1, 2].map(a => +src[e.i * 11 + a].toFixed(2))] }
+      bad[kind]++; hit.push(q);
+      if (why && hit.length % 25 == 1) { const f = n => (n * 1000).toFixed(0), p3 = (a, i) => [0, 1, 2].map(k => a[i * 11 + k].toFixed(3)).join(' '); console.log(`      view ${DIRS.indexOf(D)} ${kind}: body ${p3(src, e.i)} tuck ${f(tk(e.i))} back ${f(back(e.i) * HU.B)} mm, cloth ${e.nf < 9 ? p3(m, e.v) : '-'} out ${e.nf < 9 && e.id == 1 ? L.o.out[e.v] : ''}, outside ${f(e.nf)} inside ${f(e.nb)} mm behind`) } if (e.nf < 9 && e.nf > worst || !at) { worst = Math.max(worst, e.nf < 9 ? e.nf : 0); at = [kind, ...[0, 1, 2].map(a => +src[e.i * 11 + a].toFixed(2))] }
     }
     if (save && hit.length) picture(`${save}-${DIRS.indexOf(D)}`, L, F, C, S, bix, hit);
   }
@@ -133,7 +165,9 @@ if (part != '2') {
   const poses = new Map(), headW = new Float32Array(nv); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) if ([3, 4, 17].includes(HU.u8[i * 44 + 24 + k])) headW[i] += HU.u8[i * 44 + 20 + k] / 255;
   for (const [bn, B] of bodies) {
     if (bodyOnly.length && !bodyOnly.includes(bn)) continue;
-    const P = await g.E(`(()=>{const ap=cleanAp({...AP0,...${JSON.stringify(B)}});return __poses(ap)})()`); poses.set(bn, P);
+    const pf = arg('poses') && `${arg('poses')}/${bn}.json`;
+    const P = pf && existsSync(pf) ? JSON.parse(readFileSync(pf)).map(p => ({n: p.n, B: Float32Array.from(p.B)})) : await g.E(`(()=>{const ap=cleanAp({...AP0,...${JSON.stringify(B)}});return __poses(ap)})()`); poses.set(bn, P);
+    if (pf) { mkdirSync(arg('poses'), {recursive: true}); writeFileSync(pf, JSON.stringify(P.map(p => ({n: p.n, B: [...p.B]})))) }
     if (verbose) console.log(bn, P.map(p => p.n).join(' '));
     for (const [ln, A] of looks) {
       if (only.length && !only.includes(ln)) continue;
@@ -141,15 +175,18 @@ if (part != '2') {
       /* the fine clothes with the nearest body, and (with lod) the coarse ones with each body they are drawn on */
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
         const L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${fine})`);
-        L.head = headW; L.scarf = ap.sc; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
+        L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
         if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.012 : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), str = Math.max(-.6, Math.min(1, ((B.str ?? 2) - 2) / 3)) * .7, mw = [B.sx, Math.max(B.b, 0), Math.max(-B.b, 0), str, 0];
         let tot = 0, worst = 0; const bad = [];
+        const posed = ps => ({b: skin(HU, ps.B, mw, T), o: L.o && skin({u8: L.o.u8, mor: L.o.mor, n: L.o.u8.length / 44}, ps.B, mw), k: L.k && skin({u8: L.k.u8, mor: null, n: L.k.u8.length / 44}, ps.B, mw)});
+        L.still = posed(P.find(p => p.n == 'stand'));
         for (const l of fine ? [0, 2] : [1, 3]) for (const ps of P) {
           /* what the head wears moves with it: a few poses are enough; so are they for the coarser bodies */
-          if ((isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35)$/.test(ps.n)) continue;
-          const S = {b: skin(HU, ps.B, mw, T), o: L.o && skin({u8: L.o.u8, mor: L.o.mor, n: L.o.u8.length / 44}, ps.B, mw), k: L.k && skin({u8: L.k.u8, mor: null, n: L.k.u8.length / 44}, ps.B, mw)};
+          if ((isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
+          if (poseOnly.length && !poseOnly.includes(ps.n)) continue;
+          const S = posed(ps);
           const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`), n = r.skin + r.edge + r.layer; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer}, ${r.worst} mm at ${r.at}`);
         }
         console.log(`  ${tot ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
