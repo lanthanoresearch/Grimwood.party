@@ -53,3 +53,8 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   time you are in a small bubble of sight. Measure it: luminance and the distance at which a person is still recognisable,
   per light condition, recorded in this file; the brightness slider still lets players adjust within sane limits.
 - The AI's senses must use the same light (ai.md has the AI side): what a person or the monster could really see.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- The creature's night vision can be turned off in game setup (on by default; gear.md).
+- Foliage, bushes and trees slightly block night-vision/infrared and heat sight.
+- Clothing camouflage and heat stats and skin tone change how visible you are (gear.md).

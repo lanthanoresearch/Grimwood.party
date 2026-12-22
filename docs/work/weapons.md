@@ -80,3 +80,8 @@ and scream or fight and do things."
 On the ground (downed, knocked down, crawling): torches are dropped beside you (still lit); sticks, pitchforks and other long
 items can only jab weakly; axes/clubs cannot be swung properly (weak jab or nothing); pistols and shotguns can still be aimed
 and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md has the getting-up side.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- More weapons and utensils (melee, thrown, guns, tools), each held, aimed and used the right way; players choose which exist in their games (advanced options, see gear.md).
+- Controls for EVERY held thing (rocks, sticks, spears, pitchforks, axes...): the MAIN button is melee/bash, the SECONDARY is throw. The touch buttons for a rock must never swap; all touch controls work as you'd expect.
+- Guns start empty when chosen in the starting kit; ammo for every gun kind is found in the world; the revolver holds 6 rounds (gear.md).

@@ -85,3 +85,11 @@ where he can tell where things are or stuff a little bit better."
   the chance if it fits; optional).
 - Any scream, shout, gunshot, splash or other loud noise narrows that person's circle on the monster's map for a couple of
   seconds (smaller circle, centred closer to the truth), then it relaxes back. The AI monster's senses get the same cue.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- Stepping on people is realistic: every time a foot comes down on someone it counts as a stomp on them (contact from the real foot, not an area).
+- The creature never attacks through walls, never shows through walls, never clips through geometry to grab someone; grabs and carries keep the bodies attached in its hands (never detached or floating apart).
+- A plethora of unique ways to die (and the achievements for them, achievements.md).
+- The creature can break furniture and get into every building (through roofs in places, never through walls; world-buildings.md).
+- A heat decoy dropped by a hunter can fool the creature's heat sight and its AI (gear.md).
+- The scarf gives a hunter a tiny extra chance not to have the neck ripped out.

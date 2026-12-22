@@ -126,3 +126,6 @@ It's slower, different things. It's realism."
 - What you can hold on the ground: no torch (dropped or laid down beside you, still burning), no two-handed swings; a stick or
   pitchfork only for weak jabs; pistols and shotguns can still be aimed and fired (slower, less accurate). Coordinate with the
   weapons stream (weapons.md has the matching note).
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- Crawling and ALL animations look realistic (every movement, every interaction, every death).
