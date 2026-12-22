@@ -400,18 +400,22 @@ Net.on.phl = m => {
 /* who has a lit phone now (a lit one not heard of for 5 s is put away) */
 function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
 /* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp) */
-function phUpOn(e) { return phLitOn(e) && G.phLit[e.id].up }
-/* the hand it is in: the one without the light (the right, unless the light is in it) */
-function phHand(e) { const h = e.hold || []; return h[1] && h[1].r == 'light' ? 0 : 1 }
+function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
+/* the hand it is in: the right, unless that arm is lost or holds the light; -1 when no hand is free for it */
+function phHand(e) {
+  const h = e.hold || [], free = i => okL(e, i) && !(h[i] && h[i].r == 'light');
+  return free(1) ? 1 : free(0) ? 0 : -1;
+}
 /* the phone itself in that hand, for everyone to see (85 heldProps): a small dark handset, its screen to the face */
 function phProp(e, props, P) {
   if (e.mon || !(e.rig.phK > .5) || e === CAMV.hide) return;
-  const i = phHand(e), H = P['ha' + (i ? 'R' : 'L')], g = P['gr' + (i ? 'R' : 'L')]; if (!H || !g || !P.hea) return;
+  const i = phHand(e); if (i < 0) return;
+  const H = P['ha' + (i ? 'R' : 'L')], g = P['gr' + (i ? 'R' : 'L')]; if (!H || !g || !P.hea) return;
   if (!MS.phone) MS.phone = phMesh().build();
   /* up the hand's grip; the screen turned to the eyes */
   let z = norm(sub(P.hea, H)); z = norm(madd(z, g, -dot(z, g)));
   const x = cross(g, z), p = madd(madd(H, g, .035), z, .018);
-  props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), ts: 1});
+  props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
   e.phP = p;   // where its glow is (below)
 }
 function phMesh() {

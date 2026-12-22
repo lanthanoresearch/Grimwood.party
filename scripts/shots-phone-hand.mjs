@@ -200,7 +200,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
     await E(`phClose();S.fp=true;0`); await until(`$('ph').hidden`);
   }
   /* calm (Accessibility): no tremble, no jolt, no buzz */
-  await E(`S.calm=1;phOpen('up');PH.fear=1;PH.hurt=1;PH.buzz=1;0`); await until(`PH.slide<.2`, 20000);
+  await E(`S.calm=1;phOpen('up');PH.fear=1;PH.hurt=1;PH.buzz=1;0`); await until(`Math.abs(PH.slide)<.01&&Math.abs(PH.sv)<.02`, 20000);
   const c1 = await tf(); await p.waitForTimeout(120); const c2 = await tf();
   console.log(tag, 'calm diff', diff(c1, c2).toFixed(2));
   ok(diff(c1, c2) < 6, tag + ': calm: it barely moves (' + diff(c1, c2).toFixed(2) + ')');

@@ -23,13 +23,15 @@ await E(`document.querySelectorAll('#hud,#touch,#ph,#cap').forEach(x=>x.style.vi
   for(const m of G.ents.filter(e=>e.mon)){m.pos=[G.me.pos[0]+120,m.pos[1],G.me.pos[2]+60];m.ai=null}
   G.ents.filter(e=>!e.mon&&e!==G.me).forEach((e,i)=>{e.pos=[G.me.pos[0]-14-i*2,e.pos[1],G.me.pos[2]-20];e.ai=null});0`);
 for (const k of only) {
-  await E(`(()=>{const e=G.me;e.tool=null;e.lt=null;${k == 'torch' ? "e.lt={k:'torch',on:true,fuel:300,b:1}" : k == 'axe' ? "e.tool={k:'axe'}" : ''};e.vel=[0,0,0];return 0})()`);
+  await E(`(()=>{const e=G.me;e.tool=null;e.lt=null;${k == 'torch' ? "e.lt={k:'torch',on:true,fuel:300,b:1}" : k == 'axe' ? "e.tool={k:'axe'}" : ''};refreshHold(e);e.vel=[0,0,0];return 0})()`);
   for (const day of [1, 0]) {
     await E(`window.DAY=${day};0`);
     for (const [n, yaw, d, h] of [['front', .35, 2.6, 1.05], ['close', .75, 1.15, 1.35], ['behind', 2.75, 1.9, 1.3]]) {
-      if (!day && n != 'front') continue;
-      await E(`(()=>{const e=G.me,y=e.yaw+${yaw},t=add(e.pos,[0,${h},0]),D=norm([-Math.sin(y),-.06,-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,.42];return 0})()`);
-      await E(`for(let i=0;i<25;i++){G.phLit[G.me.id]={t:performance.now()+1e6,up:1};logic(.04)}draw(.02);draw(.02);0`);
+      if (!day && n == 'behind') continue;
+      await E(`for(let i=0;i<${n == 'front' ? 25 : 2};i++){G.phLit[G.me.id]={t:performance.now()+1e6,up:1};logic(.04)}
+        {const e=G.me,y=e.yaw+${yaw},t=add(e.pos,[0,${h},0]),D=norm([-Math.sin(y),-.06,-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,.42]}0`);
+      await p.waitForTimeout(250);   // the glow is placed by a timer
+      await E(`draw(.02);draw(.02);0`);
       await p.screenshot({path: join(out, `body-${k}-${day ? 'day' : 'night'}-${n}.png`), timeout: 240000});
       console.log('shot', k, day ? 'day' : 'night', n, await E(`G.me.rig.phK.toFixed(2)+' '+JSON.stringify(G.me.hold)`));
     }
