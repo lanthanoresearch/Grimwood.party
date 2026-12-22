@@ -28,14 +28,24 @@ const chpOpen = (tab, id, open) => {
 /* ---------- the elements ---------- */
 {
   const mk = (tag, id, cls, html) => { const e = el(tag, cls); e.id = id; if (html) e.innerHTML = html; document.body.append(e); return e };
-  const B = mk('button', 'chB', 'sm ico chb', svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'); B.hidden = true; B.setAttribute('aria-label', 'Chat');
+  /* in the menus of a game the Chat and mic buttons sit in the screen itself (beside Leave in the lobby, under the
+     game code on the pause screen, with the buttons on the results), never over its controls */
+  const D = mk('div', 'chDock', 'chdock'); D.hidden = true;
+  const B = el('button', 'sm ico chb'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
   B.onclick = () => chpShow(chatGame() ? 'game' : 'friends');
+  const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
+  D.append(B, M);
   const T = mk('button', 'chT', 'ic cht', svg('chat') + '<i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
   T.onclick = () => chpShow('game');
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
-  V.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); V.setPointerCapture && V.setPointerCapture(e.pointerId); vPttDown() });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) V.addEventListener(ev, e => { e.stopPropagation(); vPttUp() });
-  V.addEventListener('contextmenu', e => e.preventDefault());
+  for (const X of [V, M]) {
+    X.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); X.setPointerCapture && X.setPointerCapture(e.pointerId); vPttDown() });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) X.addEventListener(ev, e => { e.stopPropagation(); vPttUp() });
+    X.addEventListener('contextmenu', e => e.preventDefault());
+    /* keys: Space or Enter held on the focused button talks too */
+    X.addEventListener('keydown', e => { if ((e.code == 'Space' || e.code == 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); vPttDown() } });
+    X.addEventListener('keyup', e => { if (e.code == 'Space' || e.code == 'Enter') { e.preventDefault(); vPttUp() } });
+  }
   mk('div', 'vT', 'vt').setAttribute('aria-live', 'off');
   const P = mk('aside', 'chP', 'chp'); P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Chat');
   P.innerHTML = '<header class="chph"><nav class="chpt" id="chPT" role="tablist" aria-label="Chat"></nav><button class="ic chpx" id="chPX" aria-label="Close the chat">' + svg('x') + '</button></header><div class="chpb" id="chPB"></div>';
@@ -46,21 +56,25 @@ function chpShow(tab, id) {
   const p = $('chP');
   CHP.tab = tab == 'dm' ? 'friends' : tab || CHP.tab; CHP.thread = tab == 'dm' ? id : tab == 'friends' ? null : CHP.thread;
   p.hidden = false; freePtr(); chatQuick(false);
-  if (CHP.tab == 'game') CHAT.unread = 0; if (CHP.thread) dmRead(CHP.thread);
+  if (CHP.tab == 'game') CHAT.unread = 0; if (CHP.thread) { dmRead(CHP.thread); if (typeof ncDrop == 'function') ncDrop('dm' + CHP.thread) }
   const f = $('chF'); if (f) f.textContent = '';
   chpDraw(true); chatButtons();
 }
-function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; chatButtons(); const b = !$('lobby').hidden || !$('end').hidden || !$('pause').hidden ? $('chB') : null; if (b && DEV != 'touch' && !b.hidden) b.focus({preventScroll: true}) }
+function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; chatButtons(); const b = $('chB'); if (DEV != 'touch' && !$('chDock').hidden) b.focus({preventScroll: true}) }
 addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose() } }, true);
 
 /* ---------- drawing the panel ---------- */
 function chpTabs() {
   const T = $('chPT'); T.textContent = '';
   const n = {game: CHAT.unread, friends: dmUnreadN(), voice: 0};
-  for (const [v, t, ic] of [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']]) {
+  /* out of a game there is only Friends (and the game tab while its last lines are still there) */
+  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
+  if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
+  for (const [v, t, ic] of tabs) {
     const b = el('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', CHP.tab == v); b.innerHTML = svg(ic); b.append(el('span', null, t));
     if (n[v]) { const i = el('i', 'badge', String(n[v])); b.append(i) }
     b.onclick = () => { if (CHP.tab == v && !(v == 'friends' && CHP.thread)) return; CHP.tab = v; CHP.thread = null; if (v == 'game') CHAT.unread = 0; chpDraw(true); chatButtons() };
+    if (tabs.length == 1) b.disabled = true;
     T.append(b);
   }
 }
@@ -95,7 +109,7 @@ function chpNote(text, btn) { const d = el('div', 'chnote'); d.append(el('p', nu
 function chpGame(B) {
   const why = chatWhy();
   const log = el('div', 'chlog'); log.setAttribute('role', 'log');
-  if (!CHAT.L.length) log.append(el('p', 'chempty', chatGame() ? 'Nothing said yet. Say hello to the others in this game.' : 'Join a game with other people to chat with them.'));
+  if (!CHAT.L.length) log.append(el('p', 'chempty', !chatGame() ? 'Join a game with other people to chat with them.' : why ? '' : 'Nothing said yet. Say hello to the others in this game.'));
   let last = '';
   for (const l of CHAT.L) {
     const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
@@ -109,8 +123,9 @@ function chpGame(B) {
   }
   B.append(log);
   if (why) {
-    const a = ageState(), btn = !a ? frBtn('Answer', 'sm', () => ageAsk(() => chpDraw())) : a == 'a' && !vcs('chat') ? frBtn('Turn chat on', 'sm', () => { vcSet('chat', 1); chpDraw() }) : null;
-    B.append(chpNote(why, btn));
+    const a = ageState(), btn = !a ? frBtn('Answer', 'sm', () => ageAsk(() => chpDraw())) : a == 'a' && !vcs('chat') ? frBtn('Turn chat on', 'sm', () => { vcSet('chat', 1); chpDraw() }) : a == 'm' && FR.fr.length ? frBtn('Friends', 'sm', () => { CHP.tab = 'friends'; CHP.thread = null; chpDraw(true) }) : null;
+    if (chatGame()) B.append(chpNote(why, btn));
+    return;
   } else {
     B.append(chpComposer('g', chatDead() ? 'Say something to the dead' : 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
   }
@@ -176,7 +191,7 @@ function chpVoice(B) {
       const st = el('p', 'chvst');
       st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : 'Hold ' + (DEV == 'touch' ? 'the mic button' : keyName(pttKey())) + ' to talk.';
       me.append(st);
-      if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
+      if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
   }
   B.append(me);
@@ -244,24 +259,35 @@ Net.on.rep = m => { if (m.from != 'server') return; toast(m.ok ? 'Thanks. Your r
 
 /* ---------- buttons and lights on the screens ---------- */
 function chatButtons() {
-  const B = $('chB'), T = $('chT'), V = $('vB'); if (!B) return;
+  const B = $('chB'), T = $('chT'), V = $('vB'), D = $('chDock'), M = $('vM'); if (!B) return;
   const panel = !$('chP').hidden, game = !!chatGame(), dmN = dmUnreadN(), n = CHAT.unread + dmN;
-  const menus = !$('lobby').hidden || !$('end').hidden || !$('pause').hidden;
+  const scr = ['lobby', 'pause', 'end'].find(id => !$(id).hidden), menus = !!scr;
   const busy = !$('set').hidden || !$('fr').hidden || !$('adv').hidden || !!DLG.on || !$('how').hidden;
-  B.hidden = panel || busy || !(menus && game || !$('menu').hidden && dmN && $('cust').hidden);
+  const onMenu = !$('menu').hidden && $('cust').hidden && !!dmN;
+  D.hidden = panel || busy || !(menus && game || onMenu);
+  if (!D.hidden) {
+    /* where the dock goes on this screen */
+    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), $('bLeave').nextSibling] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
+    if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
+    D.dataset.at = scr || 'menu';
+  }
   $('chBn').textContent = n; $('chBn').hidden = !n;
+  M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
   const play = typeof playing == 'function' && playing() && !paused && $('pause').hidden;
   T.hidden = panel || !play || !game || DEV != 'touch' || !!chatWhy();
   $('chTn').textContent = CHAT.unread; $('chTn').hidden = !CHAT.unread;
   /* the mic button: phones during a night; everyone in the lobby and on the results */
-  V.hidden = !VC.live || panel || busy || !(play && DEV == 'touch' || menus && game);
-  V.classList.toggle('inmenu', menus); V.classList.toggle('open', vcs('mode') == 'open');
+  V.hidden = !VC.live || panel || busy || !(play && DEV == 'touch');
+  V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
 }
 function vMeUI() {
-  const V = $('vB'); if (!V) return;
+  const V = $('vB'), M = $('vM'); if (!V) return;
   const open = vcs('mode') == 'open', muted = open && VC.selfMute;
   V.classList.toggle('on', VC.talk); V.classList.toggle('muted', muted);
+  M.classList.toggle('on', VC.talk); M.classList.toggle('muted', muted);
+  M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + (open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey())) + '</span>';
+  M.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
   V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + (open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey())) + '</span>';
   V.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
   vListUI(); chatButtons();

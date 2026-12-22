@@ -92,10 +92,11 @@ try {
   D.send('chat', {code, x: 'hi', n: 'd1'}); r = await D.wait('chat', m => m.from == 'server');
   ok(r && r.err == 'age', 'nor can someone who has not answered');
   await sleep(100); ok(!B.has('chat', m => m.from == 'pc' || m.from == 'pd'), 'nothing of theirs reaches anyone');
+  await sleep(4000);   // let the per-socket rate limit (6 lines per 8 s) empty after the lines above
   for (const [x, k] of [['call me 555 123 4567', 'phone'], ['john at gmail dot com', 'email'], ['I live at 42 Elm Street', 'address'], ['www.example.com', 'link'], ['add me on snap: wolf99', 'contact']]) {
     await sleep(1400);
     A.send('chat', {code, x, n: 'p' + k}); r = await A.wait('chat', m => m.from == 'server' && m.n == 'p' + k);
-    ok(r && r.err == 'pii' && r.k == k, 'personal details refused by the server: ' + k);
+    ok(r && r.err == 'pii' && r.k == k, 'personal details refused by the server: ' + k + (r && r.err != 'pii' ? ' (got ' + r.err + ')' : ''));
   }
   await sleep(100); ok(!B.has('chat', m => m.from == 'pa'), 'and none of them reached anyone');
   await sleep(1400);

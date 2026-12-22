@@ -30,3 +30,27 @@ Owner message 87 (verbatim in docs/OWNER_REQUESTS.md).
 ## Done means
 - Two and more real browsers: voice heard at the right loudness by distance, through walls muffled, masking works,
   minors never get voice or stranger chat, personal details blocked, a game's chat gone when the game ends.
+
+## Status (stream/chat-voice)
+Built and tested; see each file's header for the details.
+- Age: `src/js/96a-age.js` (asked once after the warning; minors keep only the day they turn 18; the account keeps the
+  stricter answer; `acct` op `age` in `server/social.js`). Settings > Voice and chat shows it; a minor cannot change it.
+- Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, the dead talk to
+  the dead), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
+- Personal details: `piiFind` in `src/js/71-filter.js` (phone numbers incl. spelled-out digits, emails incl. "at/dot",
+  street addresses, postcodes, links, handles on other apps); `scripts/test-filter.mjs`.
+- Friend messages, end to end encrypted: `src/js/96c-dm.js` (ECDH P-256 per device, AES-GCM, kept on the device;
+  the server only queues sealed boxes in memory for 3 days).
+- Voice: `src/js/96e-voice.js` (WebRTC mesh with perfect negotiation, HRTF, distance, walls/hills/trunks occlusion,
+  forest/room/cave echo, push to talk on B or the mic button, open mic with a noise-following gate, per-person volume
+  and mute, the echo-cancel loopback). Rules: living hunters are heard from where they stand by everyone near; the
+  creature only by another creature; the dead only by the dead; in the lobby and on the results everyone, plainly.
+- Masking: `src/js/96d-voice-mask.js` (AudioWorklet phase vocoder with the spectral envelope kept apart).
+- UI: `src/js/96f-chat-panel.js`, `src/css/social3-chat.css` (the panel: This game / Friends / Voice with mute, volume,
+  block, report; the dock beside Leave, on the pause screen and the results; the phone mic button and chat button in a
+  night; Settings > Voice and chat).
+- TURN: `deploy/turnserver.conf`, `deploy/install-turn.sh` (optional, not run by install.sh), `deploy/TURN.md`.
+- Tests: `scripts/test-chat-server.mjs`, `scripts/test-filter.mjs`, `scripts/test-voice-mask.mjs`,
+  `scripts/test-chat-voice.mjs` (three real pages with a fake microphone through the real server: chat, minors, PII,
+  voice by distance and through a wall, masking heard at the other end, the dead, leaving, friend messages),
+  `scripts/shots-chat-phone.mjs` (phone screenshots).
