@@ -69,8 +69,10 @@ function limiter() {
  * @param o.clip     clip(value, maxJsonLength) -> value or null
  * @param o.wss      the WebSocket server (for its clients)
  * @param o.gameOf   gameOf(code) -> {ph, open, n, cap, name, host} for a live game, else null
+ * @param o.barred   barred(code, account id) -> the host removed them from that game
+ * @param o.unban    unban(code, host's account id, account id): that game's host asks them back in
  */
-export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX = 14}) {
+export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, NAME_MAX = 14}) {
   const FILE = join(DATA, 'accounts.json');
   let ACC = {byId: {}};
   const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
@@ -192,7 +194,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       for (const code of ws.rooms || []) {
         const g = gameOf(code); if (!g) continue;
         const st = g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby';
-        if (RANK[st] >= RANK[best.st]) best = {st, code, g: {name: g.name, host: g.host, hfc: g.hfc, mode: g.mode, n: g.n, cap: g.cap, open: g.open, full: !!(g.cap && g.n >= g.cap)}};
+        if (RANK[st] >= RANK[best.st]) best = {st, code, g: {name: g.name, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub || undefined, n: g.n, cap: g.cap, open: g.open, full: !!(g.cap && g.n >= g.cap)}};
       }
     }
     return best;
@@ -240,11 +242,11 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const BOOT = Date.now(), BOOT_QUIET = +(process.env.GW_BOOT_QUIET_MS ?? 180e3);
   const inOrLeft = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code)) || Date.now() - (leftAt.get(f.id + '>' + code) || 0) < LEFT_MS;
   function playPush(f, a, p) {
-    if (!p.code || inOrLeft(f, p.code) || Date.now() - BOOT < BOOT_QUIET) return;
+    if (!p.code || inOrLeft(f, p.code) || barred(p.code, f.id) || Date.now() - BOOT < BOOT_QUIET) return;
     const there = others(f).filter(x => !f.mute[x.id] && pvOf(x).on != 'no' && presence(x).code == p.code).map(x => x.id);
     if (!there.includes(a.id)) there.unshift(a.id);
     const g = p.g || {}, gk = 'playg:' + p.code + '>' + f.id;
-    const data = {id: a.id, n: a.name || 'A friend', more: there.length - 1, c: p.code, g: p.st, gn: g.name || '', h: g.host || ''};
+    const data = {id: a.id, n: a.name || 'A friend', more: there.length - 1, c: p.code, g: p.st, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined};
     if (allow(gk, 1, PLAY_PUSH_GAP)) { if (allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP)) pushTo(f, 'play', data); else allow.drop(gk); }
     else if (allow(gk + ':up', 3, PLAY_PUSH_GAP)) pushTo(f, 'play', {...data, quiet: 1});
   }
@@ -480,11 +482,14 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       const g = gameOf(code);
       if (!g) return reply({err: 'Your game is not running.'});
       if (g.cap && g.n >= g.cap) return reply({err: 'Your game is full.'});
+      // someone the host removed from it: the host inviting them back lets them in again; nobody else can
+      unban(code, a.id, b.id);
+      if (barred(code, b.id)) return reply({err: 'The host removed ' + (b.name || 'them') + ' from this game.'});
       if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({err: 'You just invited ' + (b.name || 'them') + '.'});
       if (!allow('inv:' + a.id, 30, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
       const inv = {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()};
       tell(b, {t: 'fr', from: 'server', op: 'inv', inv});
-      const pushed = !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', o: g.open ? 1 : undefined}) : null;
+      const pushed = !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined}) : null;
       reply({ok: 1, id: b.id, name: b.name || '', on: isOn(b) ? 1 : 0});
       if (pushed) pushed.catch(() => {});
       return;

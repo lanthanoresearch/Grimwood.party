@@ -24,9 +24,19 @@ function gameTrack() {
   return c;
 }
 setInterval(gameTrack, 400);
-const justLeft = c => !!c && Date.now() - (GLEFT.at[c] || 0) < LEFT_QUIET;
-/* nothing about this game should pop up: I am in it, or I just left it */
-const gameIsMine = c => !!c && (c == gameTrack() || justLeft(c));
+const justLeft = c => !!c && !wasRemoved(c) && Date.now() - (GLEFT.at[c] || 0) < LEFT_QUIET;
+/* games whose host removed me (code -> when; kept over a reload): the server lets nobody back in there, so no list, panel
+   or card offers a way in, until that host invites me again (or I am let in after all) */
+const GOUT = store.get('gout', {}), GOUT_MS = 12 * 3600e3;
+const wasRemoved = c => !!c && Date.now() - (GOUT[c] || 0) < GOUT_MS;
+function gameRemoved(c, back) {
+  if (!c || back && !GOUT[c]) return;
+  for (const k in GOUT) if (!wasRemoved(k)) delete GOUT[k];
+  if (back) delete GOUT[c]; else { GOUT[c] = Date.now(); ncDrop('pl' + c); ncDrop('inv' + c); FR.inv = FR.inv.filter(i => i.code != c) }
+  store.set('gout', GOUT); frChanged();
+}
+/* nothing about this game should pop up: I am in it, I just left it, or I was removed from it */
+const gameIsMine = c => !!c && (c == gameTrack() || justLeft(c) || wasRemoved(c));
 
 /* the host of a game (meta from the list, a peek, a friend's presence or an invite): name, and how I know them */
 function hostOf(m) {
@@ -34,8 +44,17 @@ function hostOf(m) {
   const f = m.hfc && frByFc(m.hfc), me = m.hfc && m.hfc == ME.fc;
   return {name: me ? myName() : cleanName(f ? f.name : m.host) || '', rel: me ? 'you' : f ? 'friend' : ''};
 }
-/* the game's own name, else whose game it is */
-const gameTitle = m => cleanTitle((m || {}).name) || (hostOf(m).name ? hostOf(m).name + "'s game" : 'A game');
+/* the game's own name (only one somebody typed is ever sent), else its host's night: after a hand-over that is the new
+   host's, so a game never keeps the name of someone who left it */
+const gameTitle = m => cleanTitle((m || {}).name) || (hostOf(m).name ? nightOf(hostOf(m).name) : 'A game');
+/* is this person (their friend code) the one who hosts it? (nobody in particular runs the open woods) */
+const hostsIt = (m, fc) => !!m && !m.pub && !!m.hfc && m.hfc == fc;
+/* the game this page is in */
+function lobMeta() {
+  if (LB.host) return {name: typedName(), host: myName(), hfc: ME.fc};
+  const p = LB.players.find(p => p.id == LB.hostId) || LB.players[0] || {};
+  return {name: (LB.cfg || {}).name, host: p.name, hfc: p.fc};
+}
 /* "Hosted by Dov", in words (cards, pushes, screen readers) */
 function hostTxt(m) {
   const h = hostOf(m);
@@ -85,8 +104,12 @@ function frGameCard(code, fresh, first) {
   const who = n == 1 ? names[0] : n == 2 ? names[0] + ' and ' + names[1] : names[0] + ' and ' + (n - 1) + ' others';
   const pl = g.cap ? (g.full ? 'Full' : (g.n || 1) + ' of ' + g.cap) : '';
   const no = () => { NOTNOW[code] = Date.now() };
-  const o = {id, k: 'play', no, title: who + (n == 1 ? ' is' : ' are') + ' in ' + gameTitle(g),
-    text: [hostTxt(g), modeName(g), pl, night ? 'In the woods' : F.some(f => f.st == 'res') ? 'Between nights' : 'In the lobby'].filter(Boolean).join(' · '),
+  /* said the way a person would. A friend's own game: "Ada opened a game", "Ada is hosting Kestrel". Someone else's: "Bram
+     and Cleo are in Kestrel", and then who hosts it. No name is said twice. */
+  const named = cleanTitle(g.name), own = n == 1 && hostsIt(g, F[0].fc), among = F.some(f => hostsIt(g, f.fc));
+  const title = own ? who + (named ? ' is hosting ' + named : night ? ' is hosting a game' : ' opened a game') : who + (n == 1 ? ' is' : ' are') + ' in ' + (named || (among ? 'a game' : gameTitle(g)));
+  const o = {id, k: 'play', no, title,
+    text: [own || !named && !among ? '' : hostTxt(g), modeName(g), pl, night ? 'In the woods' : F.some(f => f.st == 'res') ? 'Between nights' : 'In the lobby'].filter(Boolean).join(' · '),
     acts: F.some(joinable) ? [['Join', 'big', () => frJoin(code, F[0].name)], ['Not now', 'txt', no]] : [], ttl: 10};
   /* already on screen: the same card with the new words (no second card, no new slide-in) */
   if (shown) { shown.o = o; ncFill(shown); if (fresh) shown.left = shown.ttl; return }
@@ -103,7 +126,7 @@ function leaveLine() {
   const others = LB.players.filter(p => p.id && p.id != Net.id);
   if (!others.length) return '';   // the last one out: the question already said it closes
   if (LB.host) return 'You left. ' + (cleanName(others[0].name) || 'Someone else') + ' is hosting now.';
-  return 'You left ' + (cleanTitle((LB.cfg || {}).name) || 'the game') + '.';
+  return 'You left ' + gameTitle(lobMeta()) + '.';
 }
 /* said once we are out: at once when someone else hosts, as soon as the server names the new host when it was us */
 const LEAVING = {code: '', to: 0};

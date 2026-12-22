@@ -9,7 +9,12 @@
 //      you are in or just left; pushes likewise (the server's 'play' pushes for a game a friend is already in).
 //   4. Who hosts: the Open games list, the join-with-code preview, friend cards and invites say "hosted by <name>"
 //      (Friend marked); two games with the same name are told apart; after a hand-over the shown host updates.
-// Usage: node scripts/test-lobby-host.mjs [outDir] [parts=1,2,3,4]
+//   5. The same while friends' connections drop and come back.
+//   6. Games nobody named (what most people play): the name follows the host after a hand-over, and whoever took a game
+//      over makes their own next one with their own name and settings.
+//   7. Someone removed from a game: no way in is offered for it, but the host's next game (or an invite) lets them in.
+//   8. A share link on a slow or broken connection still goes in; a dropped connection does not close a lobby.
+// Usage: node scripts/test-lobby-host.mjs [outDir] [parts=1,2,3,4,5,6,7,8]
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -19,7 +24,7 @@ import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-lobby-host'); mkdirSync(out, {recursive: true});
-const PARTS = (process.argv[3] || '1,2,3,4').split(',').map(Number);
+const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8').split(',').map(Number);
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
@@ -83,6 +88,28 @@ async function hostAndJoin(H, Ps, name = '') {
   for (const P of Ps) { await P.E(`frClose(true);toMenu();openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, P.name + ' in the lobby') }
   await H.until(`LB.players.length==${Ps.length + 1}`, 'everyone in the lobby');
   return code;
+}
+const freeAll = async (...Ps) => { for (const P of Ps) await P.E(`frClose(true);if(DLG.on)dlgClose(true);if(G.phase!='menu'||LB.code)leaveGame();toMenu();NC.list.slice().forEach(n=>ncDrop(n.id))`); await sleep(2000) };
+const joinAll = async (code, Ps) => { for (const P of Ps) { await P.E(`frClose(true);openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, P.name + ' in the lobby') } };
+/* the same player's page, loaded again */
+async function again(P) {
+  await P.p.reload({timeout: 240000}); await P.p.waitForFunction(() => window.__E, null, {timeout: 240000}); await P.p.evaluate(() => window.__ready);
+  await P.E(`S.tut=1`); await P.E(DRIVE); await P.E(SPY);
+}
+/* someone new opening a share link; init: what their connection is like */
+let linkN = 0;
+async function linkPage(code, init) {
+  const name = 'Link' + ++linkN, ctx = await b.newContext(PHONE), p = await ctx.newPage();
+  p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
+  await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
+  await p.addInitScript(init);
+  await p.goto(url + '?join=' + code, {timeout: 240000}); await p.waitForFunction(() => window.__E, null, {timeout: 240000}); await p.evaluate(() => window.__ready);
+  const E = s => p.evaluate(s => window.__E(s), s);
+  await E(`{const j=joinMsg;window.__jn=[];joinMsg=(t,...a)=>{if(t)window.__jn.push(t);return j(t,...a)}}`);
+  if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+  await E(`S.tut=1`);
+  const until = async (expr, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) { ok(true, name + ': ' + what); return true } } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({net:Net.kind,want:WANT.code,joining:LB.joining,code:LB.code,in:LB.in,view:pView,jn:window.__jn,search:location.search,screens:['load','warn','menu','play','lobby'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  return {p, E, until, name};
 }
 /* what the leaver sees in the 12 seconds after leaving */
 async function watchLeaver(P, t, what) {
@@ -249,6 +276,117 @@ try {
     await D.E(`playView('join');const i=$('codeIn');i.value='${cB}';i.oninput()`);
     await D.until(`/Hosted by Bram/.test($('jn').textContent)`, 'Dov\'s code preview names Bram');
     await shot(D, '08-code-preview-phone');
+  }
+  if (PARTS.includes(6)) {
+    log('--- part 6: games nobody named: the name follows the host, and the next game is your own again');
+    await freeAll(A, B, C, D);
+    /* everyone's own setup as a new player has it: no name, only Ada's games open */
+    for (const P of [A, B, C]) await P.E(`SET.name='';SET.open=${P == A};SET.max=8;SET.who='ai';SET.fill=true;SET.opt={...SET.opt,map:1};svL()`);
+    await A.E(`openPlay();$('cCreate').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
+    const code = await A.E('LB.code');
+    ok(await A.E(`$('soloH').textContent`) == "Ada's night", "Ada's lobby is called Ada's night");
+    await joinAll(code, [B, C]); await A.until(`LB.players.length==3`, 'three in the lobby');
+    await C.until(`$('soloH').textContent=="Ada's night"`, "a joiner's lobby says Ada's night");
+    await A.E(`$('bLeave').click()`); await A.until(`DLG.on`, 'Leave asks'); await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
+    let H, O;   // who hosts now, and the other one
+    await B.until(`!LB.players.some(p=>p.name=='Ada')`, 'Ada is off the list');
+    for (const [x, y] of [[B, C], [C, B]]) if (await x.E('LB.host')) { H = x; O = y }
+    log('   hosting now:', H.name);
+    await H.until(`$('soloH').textContent=="${H.name}'s night"`, `the game is ${H.name}'s night now`);
+    await O.until(`$('soloH').textContent=="${H.name}'s night"`, `${O.name}'s lobby says so too`);
+    const hs = (await seen(H, 0)).filter(s => s.k == 'toast').map(s => s.t), os = (await seen(O, 0)).filter(s => s.k == 'toast').map(s => s.t);
+    ok(hs.includes('Ada left. You are hosting now.'), 'the new host reads who left: ' + hs.slice(-3).join(' / '));
+    ok(os.includes(`Ada left. ${H.name} is hosting now.`), 'the other one too, in one line: ' + os.slice(-3).join(' / '));
+    await shot(H, '10-new-host-default-name');
+    await A.E(`playView('open');LB.list=null;listAsk()`);
+    await A.until(`LB.list&&LB.list.some(r=>r.code=='${code}')&&[...$('olist').children].some(b=>/${H.name}'s night/.test(b.textContent))`, "Ada's list shows it as the new host's night");
+    ok(!/Ada's night/.test(await A.E(`$('olist').textContent`)), "nothing in the list is called Ada's night");
+    /* the new host changes something in the game, then leaves and makes a game of their own */
+    await H.E(`$('sMap').querySelector('[data-v="4"]').click()`);
+    ok(await H.E(`SET.opt.map==4&&store.get('lobby',{}).opt.map==1&&!store.get('lobby',{}).open`), 'what they change in a game they took over is not saved as their own setup');
+    const t = await now(A);
+    await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
+    await H.E(`openPlay();$('cCreate').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
+    const code2 = await H.E('LB.code');
+    ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&$('gName').value==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
+    await shot(H, '11-own-next-game');
+    await A.until(`NC.list.some(n=>n.id=='pl${code2}')`, 'Ada hears about the new game');
+    const card = await A.E(`NC.list.find(n=>n.id=='pl${code2}').o.title`), cards = (await seen(A, t)).filter(s => s.k == 'card');
+    ok(card == H.name + ' opened a game', 'in one plain sentence: ' + card);
+    ok(cards.every(s => s.id == 'pl' + code2), 'and about nothing else: ' + cards.map(s => s.t).join(' || '));
+    await shot(A, '12-opened-a-game-card');
+    await A.E(`NC.list.slice().forEach(n=>ncDrop(n.id));LB.list=null;listAsk()`);
+    await A.until(`LB.list&&LB.list.length>0`, 'the list again'); await sleep(500);
+    const rows = JSON.parse(await A.E(`JSON.stringify([...$('olist').children].map(b=>b.textContent))`));
+    ok(rows.length == 1 && rows[0].startsWith(O.name + "'s night"), 'one game listed, by its host: ' + rows.join(' || '));
+    await shot(A, '13-list-after-default-names');
+    await A.E(`frOpen()`); await A.until(`$('frL').querySelectorAll('.frr').length>=2`, 'the Friends panel'); await shot(A, '14-friends-panel-hosts');
+    const fr = JSON.parse(await A.E(`JSON.stringify([...$('frL').querySelectorAll('.frt span')].map(s=>[s.textContent,s.scrollHeight<=s.clientHeight+1&&s.scrollWidth<=s.clientWidth+1]))`));
+    ok(fr.length >= 2 && fr.every(f => f[1]) && fr.every(f => /^Hosting a game/.test(f[0])), 'Friends: who hosts, in full: ' + fr.map(f => f[0]).join(' || '));
+    await A.E(`frClose(true)`);
+    /* a page that loads again while it hosts a game it took over goes on with that game, not with its own setup */
+    await H.E(`lobbyLeave()`); await sleep(500); await joinAll(code, [H]);
+    await O.E(`$('sMap').querySelector('[data-v="3"]').click()`); await sleep(2500);
+    await again(O); await O.until(`LB.host&&LB.code=='${code}'&&!$('lobby').hidden`, O.name + "'s page loaded again: back in the game", 90000);
+    ok(await O.E(`SET.opt.map==3&&SET.open&&store.get('lobby',{}).opt.map==1`), 'the same game as before the reload (its map, still listed), their own setup untouched');
+    await O.E(`lobbyLeave()`); ok(await O.E(`SET.opt.map==1&&!SET.open`), 'out of it: their own setup');
+    await freeAll(A, B, C, D);
+  }
+  if (PARTS.includes(7)) {
+    log('--- part 7: removed from one game, not from the next');
+    await freeAll(A, B, C, D);
+    const code = await hostAndJoin(A, [B, C]);
+    await A.E(`kickAsk(LB.players.find(p=>p.name=='Bram'))`); await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Remove').click()`);
+    await B.until(`!LB.code||$('lobby').hidden`, 'Bram is out');
+    await B.E(`playView('open');LB.list=null;listAsk()`); await B.until(`[...$('olist').children].some(b=>b.dataset.code=='${code}')`, 'the game is in his list');
+    const row = await B.E(`$('olist').querySelector('[data-code="${code}"]').textContent`);
+    ok(/Removed/.test(row) && !/Go back in|Join/.test(row), 'no way in is offered: ' + row);
+    await shot(B, '20-removed-list-phone');
+    await B.E(`frOpen()`); await B.until(`$('frL').querySelectorAll('.frr').length>0`, 'his Friends panel'); await sleep(500);
+    const acts = await B.E(`[...$('frL').querySelectorAll('.fra button')].map(b=>b.textContent).join(',')`);
+    ok(!/Join|Go back/.test(acts), 'nor in Friends: ' + acts); await shot(B, '21-removed-friends-phone'); await B.E(`frClose(true)`);
+    let t = await now(B); await C.E(`lobbyLeave()`); await sleep(1500); await joinAll(code, [C]); await sleep(3000);
+    ok(!(await seen(B, t)).some(s => s.k == 'card'), 'and no card about it');
+    await B.E(`openPlay();playView('join');joinCode('${code}')`); await B.until(`/removed you/.test($('jn').textContent)`, 'typing the code: the host removed you');
+    /* the host asks him back into the same game after all */
+    await A.E(`frInvite(FR.fr.find(f=>f.name=='Bram'))`); await B.until(`NC.list.some(n=>n.id=='inv${code}')`, 'the host invites him back');
+    await B.E(`frJoin('${code}','Ada')`); await B.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'and he is in');
+    /* removed again; the host makes another game */
+    await A.E(`kickDo(LB.players.find(p=>p.name=='Bram'))`); await B.until(`$('lobby').hidden`, 'removed again');
+    await C.E(`lobbyLeave()`); await A.E(`lobbyLeave()`); await A.E(`$('cCreate').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'Ada makes another game');
+    const code2 = await A.E('LB.code');
+    await A.E(`for(const k in FR.invSent)delete FR.invSent[k]`); await sleep(21000);   // the server takes one invite to the same friend every 20 s
+    await A.E(`frInvite(FR.fr.find(f=>f.name=='Bram'))`); await B.until(`NC.list.some(n=>n.id=='inv${code2}')`, 'an invite into the new game', 40000);
+    log('   invite:', await B.E(`NC.list.find(n=>n.id=='inv${code2}').el.textContent`)); await shot(B, '22-invite-after-removal');
+    await B.E(`[...NC.list.find(n=>n.id=='inv${code2}').el.querySelectorAll('button')].find(b=>b.textContent=='Join').click()`);
+    await B.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code2}'`, 'Join on the invite: he is in the new game');
+    await freeAll(A, B, C, D);
+  }
+  if (PARTS.includes(8)) {
+    log('--- part 8: a share link always gets there; a dropped connection does not close a lobby');
+    await freeAll(A, B, C, D);
+    const code = await hostAndJoin(A, []);
+    /* the first connection breaks just after it opens, the next one takes a while: what a slow phone gets */
+    const FLAKY = () => { const W = WebSocket; let n = 0; window.WebSocket = class extends W { constructor(u, p) { super(++n == 2 ? u.replace(/\/ws$/, '/nowhere') : u, p); if (n == 1) this.addEventListener('open', () => setTimeout(() => this.close(), window.__cut || 0)) } } };
+    const L = await linkPage(code, FLAKY);
+    await L.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'the link goes in once the connection is back', 120000);
+    log('   said on the way:', (await L.E(`JSON.stringify(window.__jn||[])`)));
+    ok(!(await L.E(`location.search`)).includes('join'), 'and the address is clean again');
+    /* the connection drops in the lobby, for the host and for the guest: both stay, and are together again */
+    for (const P of [A, L]) await P.E(`window.__T=2;Net.sock.close()`);
+    await sleep(300); await shot(A, '30-lobby-connection-dropped');
+    ok(await A.E(`!$('lobby').hidden`) && await L.E(`!$('lobby').hidden`), 'nobody is thrown out of the lobby by a dropped connection');
+    for (const P of [A, L]) await P.until(`Net.kind=='online'&&LB.code=='${code}'&&LB.players.length==2&&!$('lobby').hidden&&!$('bGo').disabled==LB.host`, P.name + ' is back in the lobby with the other one', 30000);
+    ok(await A.E(`$('bGo').textContent`) == 'Start the night', 'Start is back');
+    await L.E(`lobbyLeave()`); await close(L);
+    /* no connection while the page loads, then for some seconds after: the code is kept, and said */
+    const L2 = await linkPage(code, () => { const W = WebSocket; window.WebSocket = class extends W { constructor(u, p) { super(window.__net ? u : u.replace(/\/ws$/, '/nowhere'), p) } } });
+    await L2.until(`/Connecting to the game server/.test($('jn').textContent)`, 'no connection yet: it says it is connecting'); await shot(L2, '31-link-connecting');
+    await sleep(7000); ok(await L2.E(`!$('pJoin').hidden&&$('codeIn').value=='${code}'`) && (await L2.E('location.search')).includes('join=' + code), 'still there, with the code, seconds later');
+    await L2.E(`window.__net=1`); await L2.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'in, as soon as there is a connection', 40000);
+    await close(L2);
+    const L3 = await linkPage('ZZZZ', () => {}); await L3.until(`/no game with that code/.test($('jn').textContent)`, 'a link to a game that is over says so', 60000);
+    ok(!(await L3.E(`location.search`)).includes('join'), 'and is done with'); await close(L3);
   }
 } catch (e) { console.error(e); fails++ }
 for (const e of errs) log('page error:', e);

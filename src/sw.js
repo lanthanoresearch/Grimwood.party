@@ -35,18 +35,20 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {} } catch (x) {}
   const n = swName(d.n, d.ff), code = /^[A-Z0-9]{4}$/.test(String(d.c)) ? d.c : '';
   let title = 'Grimwood.Party', body = '', url = './', actions = [], tag = 'gw';
-  const gName = () => { const gn = String(d.gn || '').replace(/[<>]/g, '').slice(0, 24), h = d.h ? swName(d.h, d.ff) : ''; return gn ? gn + (h ? ', hosted by ' + h : '') : h ? h + "'s game" : '' };
+  /* the game: the name somebody typed for it and who hosts it, else its host's night. own: the friend it is about hosts it */
+  const gTitle = () => String(d.gn || '').replace(/[<>]/g, '').slice(0, 24);
+  const gName = () => { const gn = gTitle(), h = d.h ? swName(d.h, d.ff) : ''; return gn ? gn + (h ? ', hosted by ' + h : '') : h ? h + "'s night" : '' };
   /* an open game has no code to show (it is joined by link or from the list): d.o */
   const cw = code && !d.o ? ' (' + code + ')' : '';
-  if (d.k == 'inv') { title = n + ' invited you'; body = gName() ? gName() + cw + '. Tap to join.' : 'Tap to join their game' + cw + '.'; url = code ? './?join=' + code : './?fr=1'; tag = 'inv' + code; actions = [{action: 'join', title: 'Join'}] }
+  if (d.k == 'inv') { title = n + ' invited you'; body = d.own ? (d.gn ? gTitle() : 'Tap to join their game') + cw + (d.gn ? ', their game. Tap to join.' : '.') : gName() ? gName() + cw + '. Tap to join.' : 'Tap to join the game' + cw + '.'; url = code ? './?join=' + code : './?fr=1'; tag = 'inv' + code; actions = [{action: 'join', title: 'Join'}] }
   else if (d.k == 'req' && d.yes) { title = n + ' accepted your friend request'; body = 'You will see when they are online.'; url = './?fr=1'; tag = 'yes' + d.id }
   else if (d.k == 'req') { title = n + ' wants to be friends'; body = 'Tap to answer.'; url = './?fr=1'; tag = 'req' + d.id; actions = [{action: 'accept', title: 'Accept'}] }
   /* one notification per game, however many friends are in it ("Bram and 2 others are in Dov's game"); a later friend
      going in replaces it quietly (quiet: no second buzz) */
   else if (d.k == 'play') {
     const more = Math.max(0, Math.min(11, +d.more || 0)), who = more ? n + (more == 1 ? ' and 1 other' : ' and ' + more + ' others') : n;
-    title = who + (more ? ' are' : ' is') + (d.g == 'night' ? ' in the woods' : ' in a lobby');
-    body = (gName() || 'A game') + '. ' + (d.g == 'night' ? 'Tap to join them.' : 'Join before the night starts.');
+    title = d.own && !more ? who + (d.g == 'night' ? ' is hosting a game' : ' opened a game') : who + (more ? ' are' : ' is') + (d.g == 'night' ? ' in the woods' : ' in a lobby');
+    body = (d.own && !more ? (d.gn ? gTitle() + '. ' : '') : (gName() || 'A game') + '. ') + (d.g == 'night' ? 'Tap to join them.' : 'Join before the night starts.');
     url = code ? './?join=' + code : './?fr=1'; tag = 'play' + (code || d.id); actions = code ? [{action: 'join', title: 'Join'}] : [];
   }
   else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }

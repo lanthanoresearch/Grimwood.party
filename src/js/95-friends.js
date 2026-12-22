@@ -252,6 +252,7 @@ function frAddBtn(fc, name, small) {
 const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
 function frInvite(f) {
   const c = myGameCode(); if (!c) return;
+  if (LB.kicked) { LB.kicked.delete('a' + f.id); LB.kicked.delete(f.id) }   // someone removed earlier, asked back in (the server lifts it too)
   FR.invSent[f.id] = Date.now(); FR.invTo[f.id] = {code: c, at: Date.now()}; Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
   if (typeof achGet == 'function') achGet('so_invite');   // achievements (96b-ach)
 }
@@ -280,19 +281,19 @@ function frShareMine() {
   shareText({title: 'Grimwood.Party', text: 'Add me as a friend on Grimwood.Party. My friend code is ' + fmtFc(ME.fc) + '.', url: shareUrl() + '?friend=' + ME.fc, copied: 'Link copied. Send it to a friend.', popTitle: 'Your friend link', popText: 'Send this to a friend. Your friend code is ' + fmtFc(ME.fc) + '.'});
 }
 
-/* where a friend is, in words */
+/* where a friend is, in words; who hosts comes first, so it is there however narrow the row is:
+   "Hosting Kestrel · In a lobby · 2 of 7", "In Kestrel, hosted by Dov · In the woods · 4 of 7", "In Dov's night · ..." */
 const PRES = {off: 'Offline', on: 'Online', solo: 'Playing alone', lobby: 'In a lobby', night: 'In the woods', res: 'Between nights'};
 function presTxt(f) {
   if (f.st == 'off') return f.seen ? 'Offline · seen ' + ago(Date.now() - f.seen) : 'Offline';
   if (f.st == 'on') return 'Online, in the menus';
   if (!f.g) return PRES[f.st] || 'Online';
-  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g);
-  /* the game by its name and who hosts it ("Kestrel, Dov's game"), unless it is the friend's own */
-  const own = f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name);
-  const game = gameTitle(f.g) + (!cleanTitle(f.g.name) || !h.name ? '' : own ? ', their game' : h.rel == 'you' ? ', your game' : ', hosted by ' + h.name);
-  return [PRES[f.st], game, f.g.full ? 'Full' : n].filter(Boolean).join(' · ');
+  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
+  const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
+  const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
+  return [game, PRES[f.st], f.g.full ? 'Full' : n].filter(Boolean).join(' · ');
 }
-const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full);
+const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full) && !wasRemoved(f.code);
 const RANKF = {night: 0, lobby: 0, res: 0, solo: 1, on: 2, off: 3};
 const frSorted = () => [...FR.fr].sort((a, b) => (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3) || cleanName(a.name).localeCompare(cleanName(b.name)));
 
@@ -318,15 +319,18 @@ function frUp(f) {
   }
   frChanged();
 }
+/* "invited you to Kestrel", "... to their game" (their own, with no name), "... to Dov's night" */
+const invTxt = i => { const g = i.g || {}; return 'invited you to ' + (cleanTitle(g.name) || (hostsIt(g, i.fc) ? 'their game' : gameTitle(g))) };
 /* an invite into a friend's game */
 function frInvIn(inv) {
   const f = frById(inv.id) || {name: inv.name};
+  gameRemoved(inv.code, 1);   // the host who removed me asks me back in
   ncDrop('pl' + inv.code);   // "are in this game" says less than the invite into it
   FR.inv = [...FR.inv.filter(x => x.id != inv.id), {...inv, at: Date.now()}];
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
-  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you to ' + (cleanTitle(g.name) || (g.hfc && g.hfc == inv.fc ? 'their game' : gameTitle(g))),
-    text: [g.hfc && g.hfc == inv.fc ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
+  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' ' + invTxt(inv),
+    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
@@ -504,7 +508,7 @@ function frDraw() {
     const inv = FR.inv.filter(i => Date.now() - i.at < 10 * 60e3);
     if (inv.length) {
       L.append(sec('Invites'));
-      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', 'Invited you · ' + [gameTitle(g), !cleanTitle(g.name) ? '' : g.hfc && g.hfc == i.fc ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
+      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', [invTxt(i).replace(/^i/, 'I'), !cleanTitle(g.name) ? '' : hostsIt(g, i.fc) ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
         [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')], '', {id: i.id, fc: i.fc, name: i.name, ap: (frById(i.id) || {}).ap})) }
     }
     if (FR.rin.length) {

@@ -177,13 +177,19 @@ function openList(ws, q = {}) {
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || !liveHost(r)) continue;
-    out.push({code: r.code, name: m.name, host: m.host, hfc: m.hfc, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
+    out.push({code: r.code, name: m.name, host: m.host, hfc: m.hfc, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined, out: ws && banned(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
 setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.socks.size && now - r.empty > KEEP_EMPTY) { rooms.delete(c); if (CHAT) CHAT.roomGone(c); } }, 30e3);
-/* someone the host removed from a game: by socket id, account, or the page's device id */
-const banned = (r, ws, m) => !!(r && r.ban && (r.ban.has('i' + ws.id) || ws.acc && r.ban.has('a' + ws.acc) || typeof m.pid === 'string' && r.ban.has('p' + m.pid)));
+/* someone the host removed from a game ({i, a, p} in r.ban): by socket id, account, or the page's device id. For this
+   game only (a new game is a new room), and until its host invites them back in (social.js asks unban) */
+const banned = (r, ws, m) => !!(r && r.ban && r.ban.some(b => b.i === ws.id || b.a && b.a === ws.acc || b.p && b.p === m.pid));
+const barred = (code, acc) => { const r = rooms.get(code); return !!(r && r.ban && r.ban.some(b => b.a === acc)); };
+function unban(code, by, acc) {
+  const r = rooms.get(code);
+  if (r && r.ban && r.host && r.host.acc === by) r.ban = r.ban.filter(b => b.a !== acc);
+}
 
 /* ---------------- the open woods: the public game that is always on ----------------
    {t:'pub'} -> {t:'pub', code} (go in: the fullest open woods with room, counting real people only; the AI there
@@ -403,8 +409,8 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'kick') {
       if (r.host !== ws || typeof m.to !== 'string' || m.to === ws.id) return;
       const k = [...r.socks].find(c => c.id === m.to); if (!k) return;
-      (r.ban || (r.ban = new Set())).add('i' + k.id); if (k.acc) r.ban.add('a' + k.acc); if (k.pid) r.ban.add('p' + k.pid);
-      if (r.ban.size > 200) r.ban = new Set([...r.ban].slice(-100));
+      (r.ban || (r.ban = [])).push({i: k.id, a: k.acc || null, p: k.pid || null});
+      if (r.ban.length > 100) r.ban.shift();
       leave(k, code, true);
       send(k, {t: 'kicked', from: 'server', to: k.id, code});
       relay(r, ws, {}, JSON.stringify({t: 'bye', from: k.id, code}));
@@ -471,7 +477,7 @@ function gameOf(code) {
   const n = m.n || r.socks.size, cap = m.cap || GAME_MAX;
   return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
 }
-SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX});
+SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, NAME_MAX});
 CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); SOC.flush().finally(() => process.exit(0)); });

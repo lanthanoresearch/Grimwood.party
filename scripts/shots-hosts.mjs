@@ -9,6 +9,7 @@ const {chromium} = createRequire(import.meta.url)('playwright');
 const out = resolve(process.argv[2] || '.shots-hosts'); mkdirSync(out, {recursive: true});
 const file = 'file://' + resolve(new URL('../index.html', import.meta.url).pathname);
 let fails = 0; const ok = (c, w) => { console.log(c ? 'ok  ' : 'FAIL', w); if (!c) fails++ };
+const log = console.log;
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 try {
   const p = await (await b.newContext({viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1})).newPage();
@@ -36,6 +37,22 @@ try {
     await E(`toMenu();NC.list.slice().forEach(n=>ncDrop(n.id));FR.fr[0].code=FR.fr[1].code='CCCC';FR.fr[0].g=FR.fr[1].g={...G_[1],full:false};frGameCard('CCCC',true,'u1');0`); await snap('card');
     await E(`NC.list.slice().forEach(n=>ncDrop(n.id));frInvIn({id:'u2',fc:'WWWW22',name:'WWWWWWWWWWWWWW',code:'BBBB',g:G_[2]});0`); await snap('invite-long');
     await E(`NC.list.slice().forEach(n=>ncDrop(n.id));frInvIn({id:'u1',fc:'BRAM22',name:'Bram',code:'AAAA',g:G_[0]});0`); await snap('invite');
+    /* games nobody named: a friend's own, by card and by invite */
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));FR.fr[0].code='AAAA';FR.fr[1].code='BBBB';FR.fr[0].g={...G_[0],name:'',full:false};frGameCard('AAAA',true,'u1');0`); await snap('card-unnamed');
+    ok(await E(`NC.list[0].o.title`) == 'Bram opened a game', 'a friend\'s own unnamed game: ' + await E(`NC.list[0].el.textContent`));
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));frInvIn({id:'u1',fc:'BRAM22',name:'Bram',code:'AAAA',g:{...G_[0],name:''}});0`); await snap('invite-unnamed');
+    ok(await E(`NC.list[0].o.title`) == 'Bram invited you to their game', 'an invite into it: ' + await E(`NC.list[0].el.textContent`));
+    /* the Friends panel: who hosts is readable in every row */
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));FR.inv=[];ACCT.ready=true;ME.fc='ADAA22';for(const f of FR.fr)f.seen=Date.now();
+      FR.fr[2]={id:'u3',fc:'CLEO22',name:'Cleo',st:'lobby',code:'AAAA',g:{...G_[0],full:false}};FR.fr[3]={id:'u4',fc:'DOVV22',name:'Dov',st:'lobby',code:'DDDD',g:{...G_[0],name:'',host:'WWWWWWWWWWWWWW',hfc:'WWWW22',full:false}};
+      FR.fr[1].g={...G_[2],full:false};frOpen();0`); await snap('friends');
+    const cut = JSON.parse(await E(`JSON.stringify([...$('frL').querySelectorAll('.frt span')].filter(s=>s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+2).map(s=>s.textContent))`));
+    ok(!cut.length, n + ' friends: nothing is cut off ' + cut.join(' | '));
+    log(n, 'friends:', await E(`[...$('frL').querySelectorAll('.frt span')].map(s=>s.textContent).join(' || ')`));
+    /* a lobby just taken over, with the line that says so */
+    await E(`frClose(true);SET.name='';SET.open=true;hostGame(0);LB.code='AAAA';Net.room='AAAA';LB.players.push({id:'b',pid:'b',name:'Bram',role:'h',fc:'BRAM22'},{id:'c',pid:'c',name:'WWWWWWWWWWWWWW',role:'h',fc:'WWWW22'},{id:'d',pid:'d',name:'Dov',role:'m'});lobbyUI();chatButtons();toast('Cleo left. You are hosting now.',60);0`); await snap('lobby');
+    ok(await E(`(()=>{const b=$('chB'),s=b.querySelector('span').getBoundingClientRect(),r=b.getBoundingClientRect();return !b.offsetParent||s.right<=r.right-4})()`), n + ' lobby: the Chat label is inside its button');
+    await E(`$('toast').hidden=true;LB.host=false;LB.code='';Net.room=null;0`);
   }
 } catch (e) { console.error(e); fails++ }
 await b.close();
