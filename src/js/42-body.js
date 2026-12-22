@@ -249,12 +249,14 @@ function monDownStep(m, dt) {
   const R = m.rig && m.rig.rag;
   if (m.lie == null) {
     if (R && G.host) { const p = m.rig.lieInfo().pel; m.pos[0] = damp(m.pos[0], p[0], 8, dt); m.pos[2] = damp(m.pos[2], p[2], 8, dt) }
-    if (m.st > .55 && (R ? R.still > .08 || m.st > 1.4 : m.st > .8)) downSettle(m);
+    /* glancing off a trunk (46c monFlop) is a short tumble: it finds its feet as soon as the body has come to rest */
+    const flop = m.flopT > G.t;
+    if (m.st > (flop ? .35 : .55) && (R ? R.still > .08 || m.st > (flop ? .6 : 1.4) : m.st > .8)) downSettle(m);
     return;
   }
   m.pos[0] = damp(m.pos[0], m.go[0], 4, dt); m.pos[2] = damp(m.pos[2], m.go[1], 4, dt);
   m.gwait -= dt; if (m.gwait > 0) return;
-  const left = max(.7, (m.downT || 2.8) - m.st + .4);
+  const left = max(m.flopT > G.t ? .55 : .7, (m.downT || 2.8) - m.st + .4);
   m.gp = min(1, m.gp + dt / left);
   if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
 }

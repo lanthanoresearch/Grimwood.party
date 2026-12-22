@@ -58,6 +58,9 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 .shbox{display:flex;gap:var(--s2)}.shbox input[type=text]{flex:1;font:var(--fs-m) var(--mono);height:var(--hit)}.shbox .sm{flex:none}.shbox .sm.ok{border-color:#8fc46a;color:#cfe8bc}
 @keyframes dfade{from{opacity:0}}@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.98)}}@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}}
 /* ---------- toasts ---------- */
+/* the host's game stopped answering (90-menu-ui hostWatch) */
+#stall{position:fixed;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);background:rgba(8,10,8,.86);border:1px solid var(--line);border-radius:8px;padding:9px 18px;font-size:var(--fs-m);line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;animation:toastIn .2s ease both}
+#stall::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--em);border-top-color:transparent;animation:spin 1s linear infinite}
 #toast{position:fixed;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);background:rgba(18,19,15,.96);border:1px solid var(--line);border-radius:8px;padding:10px 18px;z-index:21;max-width:min(560px,calc(100vw - 32px));text-align:center;font-size:var(--fs-m);line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .2s ease both;pointer-events:none}
 /* ---------- the little HUD there is ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
@@ -93,6 +96,7 @@ html.calm *{transition:none!important;animation:none!important}
  .pcard{grid-template-columns:1fr;gap:var(--s5)}.pnav .sm{justify-content:center}
 }/* the sunset cutscene: only the film and the Skip button (class set in logic(), 85-fx-camera-input) */
 body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
+/* the creature's life filling back up (46c monRegen) */#mhp.rg{animation:mrg 1.6s ease-in-out infinite}@keyframes mrg{50%{filter:brightness(1.6);box-shadow:0 0 6px rgba(232,105,43,.7)}}
 /* the touch torch button: a small bar beside it shows how high the torch is held (48-torch.js) */
 /* three marks, lit up to the height the torch is held: low, side, raised */
 .tb[data-lv]::after{content:"";position:absolute;right:-10px;top:12%;width:6px;height:76%;border-radius:2px;background:linear-gradient(to top,rgba(245,150,60,.95) calc((var(--tl) + 1) * 33.4%),rgba(255,255,255,.25) 0);-webkit-mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%);mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%)}

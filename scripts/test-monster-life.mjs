@@ -22,6 +22,33 @@ for (const t of [0, 1, 2, 3]) {
     check(r.shotgun >= 200, 'a close shotgun blast does a ton');
     check(r.revolver >= 100, 'a revolver shot does a lot');
     check(Math.ceil(lives[1] / r.shotgun) <= 4 && Math.ceil(lives[1] / r.revolver) <= 6, 'a full revolver or a few shotgun blasts can kill a Normal monster');
+    /* the same spread for things thrown at it and for blows from in its hands (40-sim MON_THROW, struggle); guns
+       fired for real (fire(), aimed at its body from 6 m) and point blank from in its hands */
+    const x = N.E(`(()=>{const m=monsters()[0],h=hunters()[0],out={};m.ai=null;h.ai=null;
+      const reset=()=>{m.life=m.maxLife;setState(m,'ok');m.anim=null;m.hitT=-99;m.gang={};m.vic=null};
+      for(const k of ['stick','rock','bar','axe']){reset();const L=m.life;hurtMon(m,MON_THROW[k],h,'throw');out['thrown '+k]=+(L-m.life).toFixed(1)}
+      /* fired for real: stand 6 m in front of it and aim at its chest */
+      for(const k of ['revolver','shotgun']){reset();h.state='ok';h.pos=add(m.pos,[0,0,6]);h.pos[1]=m.pos[1];h.look=PI;h.yaw=PI;h.pitch=atan2(1.9-1.45,6);h.lt=null;h.tool={id:9e6+1,k,ammo:2};refreshHold(h);const L=m.life;fire(h);out['fired '+k]=+(L-m.life).toFixed(1)}
+      /* from in its hands: a stick to the face, then a revolver */
+      for(const k of ['stick','revolver']){reset();h.tool={id:9e6+2,k,ammo:k=='revolver'?6:undefined};h.lt=null;refreshHold(h);setState(m,'hold');m.vic=h.id;h.by=m.id;setState(h,'held');h.swc=0;h.sc=0;const L=m.life;struggle(h,{...IDLE,atk:1},1/30);out['in its hands '+k]=+(L-m.life).toFixed(1);m.vic=null;h.by=null;setState(h,'ok');setState(m,'ok')}
+      out.worldRevolvers=G.items.filter(i=>i.k=='revolver').map(i=>i.ammo);
+      return out})()`);
+    console.log('  thrown, fired, from in its hands:', JSON.stringify(x));
+    check(x['thrown stick'] <= r.stick && x['thrown rock'] < r.bar && x['thrown bar'] < r.bar && x['thrown axe'] < r.axe, 'a thrown thing does no more than the same thing swung (a thrown stick is still very little)');
+    check(x['fired revolver'] >= 100 && x['fired shotgun'] >= 200, 'guns fired at it do a ton (the real shot, not a number in a test)');
+    check(x['in its hands stick'] < 6 && x['in its hands revolver'] >= r.revolver, 'from in its hands a stick does very little, a gun as much as ever');
+    check(!x.worldRevolvers.length || x.worldRevolvers.every(a => a == 6), 'revolvers lying in the woods hold 6 rounds (owner message 83)');
+    /* it heals, but slowly and only when left alone: wounds from one fight are still there for the next one */
+    const h_ = N.E(`(()=>{const m=monsters()[0],h=hunters()[0];m.ai=null;h.ai=null;h.pos=add(m.pos,[200,0,0]);h.pos[1]=terrainH(h.pos[0],h.pos[2]);
+      m.life=m.maxLife;setState(m,'ok');m.anim=null;m.hitT=-99;m.gang={};const M=m.maxLife,at={};let t=0;
+      const run=s=>{for(let i=0;i<s*20;i++){T0+=.05;G.t+=.05;monRegen(m,.05)}t+=s};
+      hurtMon(m,300,h,'shotgun');at.hit=m.life;run(20);at.s20=m.life;run(40);at.s60=m.life;
+      /* a second fight a minute later: 300 more */hurtMon(m,300,h,'shotgun');at.second=m.life;run(240);at.s300=m.life;return {M,...at}})()`);
+    console.log('  healing (alone, nobody near):', JSON.stringify(h_));
+    check(h_.s20 == h_.hit, 'no healing for the first 20 s after a wound');
+    check(h_.s60 < h_.M - 150, 'a minute after a 300 wound it is still badly hurt (the next fight starts from there)');
+    check(h_.second < h_.M - 450, 'two fights a minute apart add up');
+    check(h_.s300 >= h_.M - .5, 'left alone long enough it fills all the way back up (owner message 64)');
   }
 }
 console.log('  life by toughness (Weak, Normal, Tough, Ridiculous):', lives.join(', '));

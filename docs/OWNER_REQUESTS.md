@@ -342,6 +342,28 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **94.** Make sure tue monster(s) don't get to chat or talk. They roar and thats it. And make the text chat look like your texting into a old phone or something. Where it obviously doesn't stop the game, your looking at a phone with half your screen and it moves around akd atuff. Kinda like gta 5s phone. And tell the whole game of players who the mosnter is. Whether it is ai, or a friend and which friend.
 
+**95.** Make sure that when you're using first-person view, you look down, you're not seeing the meaty part of the person, or if you're in the monster running or a person running, you're not seeing the inside of their head and stuff like that. But when you look down, you're like seeing your torso and stuff, like you naturally should, and nothing looks glitched out or broken.
+
+**96.** Also make a filter for your completed achievements in your achievements page.
+
+**97.** and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
+
+**98.** and make sure your pop-ups and stuff like that don't have text that runs outside the boundaries and stuff.
+
+**99.** I'm not positive if it was a thing, but I think there was a glitch where if I left a game that I made, it said like, hey, this person and this person and this person have made a game. Do you want to join now? And it was really complicated and confusing. And when you go to join a game, you should be able to see who hosts them along with the name. So it's like if you're trying to join somebody, but there's a bunch of games named the same thing, you should be able to see like who actually is hosting one.
+
+**100.** The voice chat works, and I like it. However, it almost seems like it packages the thing up and sends it when you finish recording. And no matter what style of recording, it should all be trying to go live as soon as possible. So like with as little lag as possible, being sent as quickly as possible.
+
+**101.** Make sure that if a player disconnected for a minute it doesn't start an ai on them. And if they leave the game they physically die and drop with no blood or anything. Like their soul left. So no ai taking over. Just playsrs freeze if they disconnect. Die if they leave.
+
+**102.** Make sure the way you hold your torch up, medium, or low can apply to all your weapons, so you can like adjust how you carry them. And then make sure that if you're aiming weapon, you're slower and
+
+(The message ends there, cut off. The owner confirmed that message 103 is the rest of it: slower while aiming, and a way to stop aiming.)
+
+**103.** And make aure that once you start aiming theres a way to stop aiming (running, or something or button). And make the ui editing for where the controls go for touch is really robust and good and easy to change. And separate layouts for upright or sideways. And also, make sure you can reassign keys to any job for keyboard and mouse, and for controllers and stuff. And make sure you show what controls are merged into the same function so players can wisly chose which they want separated to their own controls
+
+**104.** Can you fix the skin poking through the garments? That needs to be flawless, and don't model nudity or anything like that just in case.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
