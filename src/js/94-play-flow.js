@@ -234,11 +234,14 @@ function lobbyUI() {
   advSum(c, o);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
   /* the people here; with "Pick", the host taps who is the monster */
-  const ul = $('plist'); ul.textContent = '';
+  /* rebuilt on every update (the host's lob every few seconds, friends' presence): only someone new fades in, or
+     the whole list would flash (and a joiner's list could sit at its first, invisible frame) */
+  const ul = $('plist'), was = new Set([...ul.children].map(li => li.dataset.id)); ul.textContent = '';
   /* the wish shows only when it counts (Random); with Pick, the host taps a row to make that person the monster */
   const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
   LB.players.forEach((p, i) => {
-    const li = el('li'), n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : ''));
+    const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
+    const n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : ''));
     if (i == 0) n.append(el('small', null, 'host'));
     const mon = monWill(p); li.classList.toggle('mon', mon);
     if (picking) {
