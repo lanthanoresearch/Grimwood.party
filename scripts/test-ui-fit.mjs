@@ -246,6 +246,9 @@ function FIT() {
       /* a line that ends with an ellipsis shows only what fits its box */
       const ell = ellipsis(p) && (() => { let x = p; while (cs(x).display == 'inline') x = x.parentElement; return x.getBoundingClientRect() })();
       if (ell) { u.left = Math.max(u.left, ell.left); u.right = Math.min(u.right, ell.right) }
+      /* and a block clamped to a few lines (-webkit-line-clamp) only its first lines */
+      const clp = clamped(p) && (() => { let x = p; while (cs(x).display == 'inline') x = x.parentElement; return x.getBoundingClientRect() })();
+      if (clp) { u.top = Math.max(u.top, clp.top); u.bottom = Math.min(u.bottom, clp.bottom) }
       /* 1. the element that lays this text out: its own box must hold it */
       let blk = p; while (blk && blk != document.body && cs(blk).display == 'inline' && blk.tagName != 'BUTTON') blk = blk.parentElement;
       if (blk && blk != document.body && !seen.has(blk)) {
