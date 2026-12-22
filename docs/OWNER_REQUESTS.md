@@ -340,6 +340,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **93.** And also make sure that the monster's health is significantly lower so that there is a possibility of killing him. And where the game is currently playing right now, I'd say that 31 and 1200 is ridiculous, and I'd keep it around 600 or 800 so it's within range, and make sure like there can be a wide range in damage. Sticks doing very little, hands doing almost nothing, and shotguns and handguns doing a ton. Make sure that the monster's settings can be changed, so you can either have a tough monster, a weak monster, or like a ridiculous monster. Just make sure everything's make sure everything is competently built.
 
+**94.** Make sure tue monster(s) don't get to chat or talk. They roar and thats it. And make the text chat look like your texting into a old phone or something. Where it obviously doesn't stop the game, your looking at a phone with half your screen and it moves around akd atuff. Kinda like gta 5s phone. And tell the whole game of players who the mosnter is. Whether it is ai, or a friend and which friend.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
