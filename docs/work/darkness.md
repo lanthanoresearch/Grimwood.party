@@ -90,3 +90,10 @@ is black and the sky stays a little brighter than the ground, so ridgelines and 
 the ground and trunks round you are clear for a few metres. Person-recognition distances (scripts/measure-dark.mjs) from a
 run during development: overcast, no light: not made out even at 3 m; half cloud, no light: about 8 m; overcast, holding
 a torch: about 5-8 m; clear moon: about 8 m. (A full run of measure-dark takes over an hour on the shared test machine.)
+Those recognition distances are short of the targets above (overcast with no light must still leave a few dim metres,
+never pitch black; a clear moon should show shapes much further). So the light was raised a little after that run
+(31-weather wxApply): the overcast sky glow floor .68 -> .78 of the moonlit level, and the eyes' adjustment target
+1.5 -> 1.65 overcast and 1.1 -> 1.25 under a clear moon. These new levels are NOT measured yet: on the shared test
+machine every in-game frame after the first stalls for minutes and the browser is killed, so measure-dark and
+shots-dark could not run. To re-measure on a quieter machine: node scripts/measure-dark.mjs .shots-dark/measure
+places=open skies=clear,overcast own=0,1 (one place, four lighting cases) and update the table above.

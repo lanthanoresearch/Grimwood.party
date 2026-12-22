@@ -131,8 +131,8 @@ function wxApply(cam, dt) {
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
      message 71: "your little bubble"), never pitch black */
-  const amb = lerp(.68, 1, m);
-  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.68, 1, m));
+  const amb = lerp(.78, 1, m);
+  env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * lerp(.76, 1, m));
   env.fogC = env.fogC.map(v => v * lerp(.42, 1, m));
   WX.dim = (1 - m) * .62;
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
@@ -143,7 +143,7 @@ function wxApply(cam, dt) {
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
-  const tgt = lerp(1, lerp(1.5, 1.1, m) * (1 - .22 * smooth(.6, 6, WX.near || 0)), k);
+  const tgt = lerp(1, lerp(1.65, 1.25, m) * (1 - .22 * smooth(.6, 6, WX.near || 0)), k);/* a little more than at first: overcast must leave a few dim metres round you, never pitch black (darkness.md) */
   WX.adapt = window.__T && WX.settle ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
   env.ex *= WX.adapt;
 }

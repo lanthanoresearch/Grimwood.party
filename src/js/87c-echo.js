@@ -57,7 +57,7 @@ function echoAmbient(dt, me) {
   if (best && bd < 10) echoAdd([best.x, terrainH(best.x, best.z) + 2 + random() * 5, best.z], 5 + random() * 5, .28, 2);
 }
 /* is the Pale One's sight what we are looking through? (alive, playing as it) */
-const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.phase == 'play' || G.phase == 'cut' && window.__T));
+const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.phase == 'play' || window.__T && (G.phase == 'cut' || window.__ECHO)));   // __ECHO: tests draw it over the menu's woods
 /* the uniforms for the composite pass, from the waves alive now */
 function echoU(S) {
   const on = echoOn() ? 1 : 0;
