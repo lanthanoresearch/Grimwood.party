@@ -73,6 +73,8 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); 
   check(P.some(p => !p.ok && p.dp), 'the dead have the place they died');
   check(M[0].mt == 1, 'the result knows which monster it was');
   check(JSON.stringify(R).length < 20000, 'the result stays small enough to send and keep');
+  /* the path is kept apart from e.tr (the trunk radius while a creature climbs, which is also sent over the net) */
+  check(N.E(`(()=>{const m=monsters()[0];m.tr=.4;G.trT=0;trailStep(.1);G.trT=0;trailStep(.1);return Array.isArray(m.trail)&&m.tr===.4})()`), 'a creature on a tree keeps its path and its trunk radius apart');
   const box = N.E(`JSON.stringify(nmBox(${JSON.stringify(R)}))`);
   check(!!JSON.parse(box), 'the map of the night finds its square of woods ' + box);
 }

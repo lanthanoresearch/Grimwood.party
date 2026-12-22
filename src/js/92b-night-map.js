@@ -19,13 +19,14 @@ function trailStep(dt) {
     if (!e.p0) e.p0 = p;
     const dead = !alive(e) || e.kst;
     if (dead) { if (!e.dp) e.dp = p; continue }
-    const T = e.tr || (e.tr = []), l = T[T.length - 1];
+    /* e.trail, not e.tr: e.tr is the trunk radius of the tree a creature is climbing (40-sim latch), and it is sent */
+    const T = e.trail || (e.trail = []), l = T[T.length - 1];
     if (!l || hypot(l[0] - p[0], l[1] - p[1]) > 2.5) T.push(p);
   }
 }
 /* a path in at most 140 points, flattened: small enough to keep in the history and to send */
 function trailPack(e, ok) {
-  const T = [...(e.tr || [])], p = [round(e.pos[0]), round(e.pos[2])];
+  const T = [...(e.trail || [])], p = [round(e.pos[0]), round(e.pos[2])];
   if (!ok && e.dp) T.push(e.dp); else T.push(p);
   const n = T.length, k = max(1, n / 140), out = [];
   for (let i = 0; i < n; i += k) { const q = T[floor(i)]; out.push(q[0], q[1]) }
