@@ -85,3 +85,42 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
 - More weapons and utensils (melee, thrown, guns, tools), each held, aimed and used the right way; players choose which exist in their games (advanced options, see gear.md).
 - Controls for EVERY held thing (rocks, sticks, spears, pitchforks, axes...): the MAIN button is melee/bash, the SECONDARY is throw. The touch buttons for a rock must never swap; all touch controls work as you'd expect.
 - Guns start empty when chosen in the starting kit; ammo for every gun kind is found in the world; the revolver holds 6 rounds (gear.md).
+
+## Added later by the owner (message 95; verbatim in docs/OWNER_REQUESTS.md): a first-person body that never looks broken
+
+> Make sure that when you're using first-person view, you look down, you're not seeing the meaty part of the person, or if you're in the monster running or a person running, you're not seeing the inside of their head and stuff like that. But when you look down, you're like seeing your torso and stuff, like you naturally should, and nothing looks glitched out or broken.
+
+- Never see the inside of your own body: no neck stump, open neck or shoulder cut ("the meaty part"), no inside of the head, jaw,
+  teeth, eyes, hair, hood or hat, for people and for every monster kind, standing, walking, running, galloping, crouching,
+  crawling, lying, climbing, swimming, jumping, leaping, being grabbed, carrying, dying, and at every look angle the view allows.
+  The eye sits just in front of where the face is; the head and neck (and anything worn on them) are not drawn for yourself, and
+  what is drawn ends cleanly with closed, skin- or cloth-covered surfaces, never open edges or backfaces.
+- Looking down shows your own body as it should: chest/torso, belly, arms and hands holding what you hold, hips, legs and feet
+  stepping (with clothing and worn kit), lit and shadowed like the world; the monster sees its own chest, arms and claws.
+  Head-bob and running stay comfortable; the camera follows the head bone smoothly, never jitters into the mesh.
+- The near plane and body are set so nothing clips at the screen edge (no slices of shoulder or jaw), and no body part fills the
+  screen when running or turning fast.
+- Verify with screenshot sequences you look at (every movement state above, looking straight, down at 45 and 80 degrees, and to
+  the sides at the neck limit, for a man, a woman, a heavy build and each monster kind) and with an automated check that counts
+  backfaces / near-plane hits of your own mesh in first person.
+
+## Added later by the owner (message 102, cut off at the end; verbatim in docs/OWNER_REQUESTS.md): carry height for everything, slower while aiming
+
+> Make sure the way you hold your torch up, medium, or low can apply to all your weapons, so you can like adjust how you carry them. And then make sure that if you're aiming weapon, you're slower and
+
+1. **Carry height (low, medium, high) for every held thing**, not only the torch: melee weapons, guns, rocks, sticks, tools, lights.
+   - The same controls as the torch today (T, the mouse wheel, D-pad, the touch button with tap or swipe), working whatever you hold.
+     The words, icon, Settings entry and How to play no longer say only "torch".
+   - Each thing has its own three natural poses: a gun low (muzzle to the ground), low ready, high ready; a long tool trailing, across
+     the body, on the shoulder or upright; a one-handed weapon by the thigh, at the waist, raised to strike. Fingers and the second
+     hand stay on it, nothing passes through the body or blocks the view in first person, and it blends smoothly between heights.
+   - With a light in one hand and a weapon in the other, the control moves the light, as now; the weapon follows its own last height.
+     A quick, discoverable way to move the weapon instead (for example holding the same control) is fine if it stays simple.
+   - The height is remembered per kind of thing for the night, is seen by everyone in the game, and AI people keep sensible defaults.
+   - It is a way of carrying: aiming, swinging and throwing start from it and return to it. A small natural difference (a raised
+     weapon strikes a touch sooner and is easier to notice, a low one is quieter to see) is welcome only if it is fair and tiny.
+2. **Aiming a weapon slows you down**, for guns, throws and any other aimed weapon, for hunters and for a monster aiming a throw:
+   - clearly slower than walking, also when crouched or crawling, and you cannot run while aiming (pressing run lowers the aim, or
+     aiming stops the run: one consistent rule on keyboard, controller and touch);
+   - heavier weapons slow you a little more; speed eases in and out rather than snapping;
+   - the client's prediction (72-netsync) uses exactly the same speeds as the host, so nobody rubber-bands.
