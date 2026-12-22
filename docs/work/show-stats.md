@@ -23,7 +23,7 @@ that turns a person into numbers); src/css/menu.css. Pictures of today's page: r
    with whole names, on every tab, with the person still in view. The small "base 86, +14 feats" lines may go to make room.
 4. **Nothing is left unseen.** Whatever a choice really changes in the woods must show in some stat, or players can no longer find out.
    Go through every option of every choice and list the ones that change play but move no stat (night goggles, hard hat, tourniquet,
-   bandage, brow coverage, weapons: how hard they hit, shots, reach) and give them a stat with a short plain name. No made-up numbers:
+   bandage, face covers, weapons: how hard they hit, shots, reach) and give them a stat with a short plain name. No made-up numbers:
    the panel uses the same function as the game. A Node test walks every option and fails if one that changes play moves no stat.
 5. A screen reader hears the changed stats after a choice, briefly, and not on every step of a drag.
 6. Look at the pictures of every tab at every size yourself. It must look finished with the text gone: cards sized for a name, no
