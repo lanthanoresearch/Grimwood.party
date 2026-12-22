@@ -11,9 +11,12 @@ function* sdfGen(pr, res, warp) {
   const op = pr.find(q => q.open), add_ = pr.filter(q => !q.sub), w = new Float32Array(BN), FW = HUMV / 4;
   for (let i = 0; i < n; i++) {
     if ((i & 31) == 31) yield;
-    const p = v[i], N = sdN(pr, p); let best = 9, mat = 0; w.fill(9);
-    for (const q of add_) { let d = sdPrim(q, p[0], p[1], p[2]); if (q.shell) d = abs(d) + (sdPrim(op, p[0], p[1], p[2]) < .004 ? 1 : 0);   /* (at the rim of a hood's opening anything else near counts first, but the rim is still the hood's: with no bone it hung from the hips) */  if (d < best) { best = d; mat = q.mat } if (d < w[q.bone]) w[q.bone] = d }
+    const p = v[i], N = sdN(pr, p); let best = 9, mat = 0, own = null; w.fill(9);
+    for (const q of add_) { let d = sdPrim(q, p[0], p[1], p[2]); if (q.shell) d = abs(d) + (sdPrim(op, p[0], p[1], p[2]) < .004 ? 1 : 0);   /* (at the rim of a hood's opening anything else near counts first, but the rim is still the hood's: with no bone it hung from the hips) */  if (d < best) { best = d; mat = q.mat; own = q } if (d < w[q.bone]) w[q.bone] = d }
     for (const q of pr) if (q.sub && q.mat == 12 && sdPrim(q, p[0], p[1], p[2]) < .004) mat = 12;
+    /* a hat's crown is a ball: what of it lies under the hat's lower edge goes well inside the head (at the back of a
+       flatter skull it came out as a patch of felt below the rim) */
+    if (own && own.wr) { const k = 1 - .3 * smooth(own.wr - .026, own.wr - .036, p[1]); p[0] *= k; p[2] = -.015 + (p[2] + .015) * k }
     const s = []; for (let k = 0; k < BN; k++) if (w[k] < 9) s.push([exp(-(w[k] - best) / .016), k]); s.sort((a, b) => b[0] - a[0]); let t = 0; for (let k = 0; k < 4; k++) t += s[k] ? s[k][0] : 0;
     /* cloth folds on fabric parts */
     if (mat == 1 || mat == 7) { const F = (x, y, z) => .0035 * (n3(x * 7 + 3, y * 13 + z * 5, z * 9) * .6 + n3(x * 15, y * 26 + x * 9, z * 17 + 5) * .4); const d0 = F(...p), e = .004, G_ = [F(p[0] + e, p[1], p[2]) - d0, F(p[0], p[1] + e, p[2]) - d0, F(p[0], p[1], p[2] + e) - d0]; const gn = dot(G_, N); const M_ = norm([0, 1, 2].map(k => N[k] - (G_[k] - gn * N[k]) / e * .9)); for (let k = 0; k < 3; k++) { p[k] += N[k] * d0; N[k] = M_[k] } }

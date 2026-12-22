@@ -10,7 +10,7 @@
    A look's clothes and its cut body are always used together (wornFor); until both are built someone keeps what they
    wore before, or the plain body in its shirt and trousers. The covered parts keep an index list of their own: with a
    limb lost or a body in pieces their inside is drawn (12-human drawChars), so a stump is never hollow. */
-const COV_T = .04, COV_B = .08;      // full tuck (metres) and full depth offset for a cover byte of 255
+const COV_T = .04, COV_B = .2;      // full tuck (metres) and full depth offset for a cover byte of 255
 const COV = {bodies: new Map(), heads: new Map(), jobs: new Map(), dl: Infinity};
 const covLate = () => performance.now() > COV.dl;
 
@@ -43,16 +43,18 @@ function* covDepth(F, under, far) {
 }
 /* a garment's cover: per vertex how far to draw the body in (tk), how far back it counts (bk), and whether it is gone
    (cut). The coarse garments are made of big triangles whose edges end a little before the fine ones': more margin */
-/* by kind (1 close-fitting, 2 loose, 3 a coat's skirt, which can be looked up into as far as it goes: nothing is cut
-   there): the margin inside an opening, the tuck */
-const COV_M = [0, .055, .2, 9], COV_K = [0, .022, .03, .022];
+/* by kind (1 close-fitting, 2 hanging loose from the shoulders, 3 a coat's skirt or a loose vest, 4 the neck in a
+   scarf): the margin inside an opening, the
+   tuck, and how far back it counts (the body, the arms). The loose ones can be looked up into as far as they go, so
+   nothing is cut there: but an arm flung up under a poncho moves far from where the cloth hangs, so it counts far back */
+const COV_M = [0, .16, 9, 9, 9], COV_K = [0, .022, .03, .022, .01], COV_D = [[0, 0], [.075, .04], [.17, .17], [.17, .04], [.05, .04]];
 function* coverGen(F, under, fine) {
   const D = yield* covDepth(F, under, .3), nv = F.nv, tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv), s = fine ? 0 : .03;
   for (let i = 0; i < nv; i++) {
     const u = under[i]; if (!u) continue;
     const d = max(0, D[i] - s), /* arms are thin; and drawn in between the legs the body would turn inside out */
       thin = (F.arm[i] > .5 ? .7 : 1) * smooth(.03, .13, hypot(F.P[i * 3], (F.P[i * 3 + 1] - .86) * .8));
-    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, .012, d) * (F.arm[i] > .5 ? .04 : .075) / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
+    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, u == 2 ? .05 : .012, d) * COV_D[u][F.arm[i] > .5 ? 1 : 0] / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
   }
   return {tk, bk, cut, ...(window.__FIT ? {under: under.slice()} : {})};
 }

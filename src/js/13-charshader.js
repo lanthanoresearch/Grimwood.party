@@ -42,7 +42,7 @@ void main(){
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;
  /* depth only: a covered part of the body counts as a little further away than it is, and the scarf a little nearer,
     so where two layers meet while someone moves, the outer one is always the one seen */
- float back=cV.y*${COV_B.toFixed(3)};if(uKind==1&&cM.x*255.>21.5&&cM.x*255.<23.5)back=-.012;
+ float back=cV.y*${COV_B.toFixed(3)};if(uKind==1&&cM.x*255.>21.5&&cM.x*255.<23.5)back=-.022;
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
