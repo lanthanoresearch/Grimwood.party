@@ -71,4 +71,18 @@ Built:
   for the host and for players; Remove and kept out; leaving heard; Quick play opens the open woods and a second
   person's Quick play takes them into the same night as an AI makes way; Escape refuses mid-night joiners, Hunt
   takes them).
+- Fix round 3: Hunt is a hunt. Every 38-52 s each monster howls and everyone hears where (`hk` in the progress): the
+  hunters' task line points there ("Its howl, 20 s ago · 180 m"), a note says where it was, and the AI hunters head
+  there and search round it; a hit marks where it is too. In Hunt the AI never break and run or hide, close in, and
+  shoot from further (5 AI hunters found and killed an idle monster in about 3 minutes; against an AI monster they
+  fight it). The monster's HUD says when it howls next. The monster's life bar for the hunters (bottom middle): always
+  in Hunt, and for a few seconds after your own hit in any mode, flashing, the lost part red. Dead in Hunt or the open
+  woods: "You died · back in N s". Out of the woods: "You got out · waiting for the others", the camera follows a
+  teammate (a tap for the next), no play buttons (none while dead either). The car or truck leaving with nobody at it:
+  the engine dies and has to be started again (it used to end the night as the monster's win). Task notes go in the
+  corner box, not across the middle of a phone. A cold signal fire says a burning torch is needed. The task lanterns
+  are storm lanterns hung from a stake beside the spot (standing on the floor indoors). The monsters' start keeps 3 m
+  from trunks and clear of props. Open games and the code preview name the mode; Classic stops saying "Join now" in
+  its second half and says why it holds you; bots make way for joiners in Hunt and Objectives too. Monster toughness
+  shows the life of each choice. Screenshots: `scripts/shots-modes-play.mjs`.
 Not done here: the end-of-night map with where everyone died (results stream), monster types (monster stream).

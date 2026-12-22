@@ -62,6 +62,10 @@ try {
     const hid = await E(`(()=>{const h=hunters().find(h=>h!==G.me);killH(h,'claw');return h.id})()`);
     await run(4); ok(await E(`hunters().find(h=>h.id==${hid}).state=='dead'`), 'hunt: dead for a few seconds');
     await run(7); ok(await E(`alive(hunters().find(h=>h.id==${hid}))&&G.md.dn[${hid}]==1`), 'hunt: back after 9 s, one death counted');
+    /* it howls: everyone knows where, the AI hunters go there */
+    await E(`monsters()[0].hwN=G.t`); await run(1);
+    ok(await E(`!!G.md.hk&&dist2(G.md.hk.p,monsters()[0].pos)<3`), 'hunt: it howls and everyone knows where');
+    await run(3); ok(await E(`hunters().filter(h=>h.ai&&alive(h)).some(h=>/hunt|fight|item/.test(h.ai.why))`), 'hunt: the AI hunters go after it (' + await E(`hunters().filter(h=>h.ai).map(h=>h.ai.why).join(',')`) + ')');
     await E(`(()=>{for(const m of monsters()){m.life=0;m.state='dead'}})()`);
     ok(await run(1) == 'people', 'hunt: kill it and the hunters win');
     ok(/hunted it down/.test(await E(`riseHead(G.R)`)), 'results head: ' + await E(`riseHead(G.R)`));
@@ -103,6 +107,18 @@ try {
       ok(w == 'esc', 'objectives ' + sc + ': all stages done, they got out (' + w + ', ' + n + ' steps)');
       ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(riseLine(G.R))`), '  line: ' + await E(`riseLine(G.R)`));
     }
+    /* the car or truck: nobody at it when its time is up: the engine dies, the night goes on, start it again */
+    await fresh();
+    await night('obj', 20, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='qa2';return r};`);
+    ok(await E(`G.setup.sc`) == 'truck', 'objectives qa2: the vehicle plan');
+    for (let n = 0; n < 4 && await E(`curStage().k!='board'`); n++) { await E(`(()=>{const S=curStage();S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(G.me,{i,st:G.md.st})})})()`); await run(.5) }
+    const away = `{const p=curStage()?curStage().T[0].p:[0,0,0];for(const h of hunters())if(dist2(h.pos,p)<60){h.pos=[p[0]+80,0,p[2]+80];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0]}}`;
+    ok(await E(`curStage().k`) == 'board', 'objectives: everyone to the vehicle');
+    const ws = await run(33, away);
+    ok(!ws && await E(`curStage().k`) == 'call' && await E(`hunters().filter(alive).length`) > 1, 'objectives: nobody at the vehicle: the engine died, back to starting it (' + (ws || 'still on') + ', ' + await E(`curStage().k`) + ')');
+    await E(`(()=>{const S=curStage();S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(G.me,{i,st:G.md.st})})})()`); await run(.5);
+    await E(`(()=>{const p=curStage().T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}G.t=G.md.wt+.01})()`);
+    ok(await run(1) == 'esc', 'objectives: started again, on board in time: they got out');
   }
   if (want('night')) {
     await fresh();

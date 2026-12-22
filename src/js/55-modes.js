@@ -52,9 +52,15 @@ function farSpot(seed, k, avoid = []) {
   /* (and, for the first tries, not sitting on the way out: the flares are the hunters' to reach) */
   for (let t = 0; t < 80; t++) {
     const a = (h % 6283) / 1000 + k * 2.4 + t * .61, r = R0 * (1 - (t % 4) * .07), x = cos(a) * r, z = sin(a) * r;
-    if (spotOK(x, z, 0, t < 40 ? 3 : 1) && (t >= 60 || !avoid.some(p => hypot(p[0] - x, p[2] - z) < 170))) return [x, z];
+    if (spotOK(x, z, 0, t < 40 ? 3 : 1) && (t >= 40 || camClear(x, z)) && (t >= 60 || !avoid.some(p => hypot(p[0] - x, p[2] - z) < 170))) return [x, z];
   }
   return null;
+}
+/* the creature at (x,z) facing the middle: its camera, 3-5 m behind it, sees past it, not into a trunk */
+function camClear(x, z) {
+  const r = hypot(x, z) || 1;
+  for (const k of [2.2, 3.6, 5]) { const cx = x + x / r * k, cz = z + z / r * k; let t = 0; treesNear(cx, cz, q => { if (hypot(q.x - cx, q.z - cz) < (q.r || .4) + 1.3) t = 1 }); if (t) return false }
+  return true;
 }
 /* the places tasks can be at (houses, barns, old cars, lamps, camps), nearest first, within reach of the start */
 function modePlaces(seed) {
@@ -417,7 +423,7 @@ function modeFx(ev) {
       if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + dirTxt(me, {k: 'howl', p: hk.p}), 6);
       break;
     }
-    case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) modeNote.n = null; break;
+    case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) { modeNote.n = null; modeHud.t = 1 } break;
     case 'stall': if (me && !me.mon) modeNote('Nobody was at the ' + ((curStage() && curStage().veh) || 'truck') + '. The engine died. Start it again.', 9); else if (me) say('They missed their ride. The engine died.', 4); break;
   }
   /* a new task: say so (and how far it is), with a low bell */
@@ -548,9 +554,9 @@ function lanternAt(x) {
   const r = x.ri && reg(x.ri[0], x.ri[1]), inside = r && (r.t == 'barn' || r.t == 'cabin') && x.k != 'fire';
   if (inside) { const [u, w] = toW(r, ...(r.t == 'barn' ? [2.6, -2.7] : [-.9, -1.2])); return x.lan = {in: 1, p: [u, r.h + .02, w], q: qY(r.yaw || 0), L: [u, r.h + .15, w]} }
   let dx = 1, dz = 0;
-  if (x.k == 'fire') { dx = cos(x.ri ? x.ri[0] * 1.7 + x.ri[1] : 0); dz = sin(x.ri ? x.ri[0] * 1.7 + x.ri[1] : 0) }
-  else if (r) { const vx = x.p[0] - r.x, vz = x.p[2] - r.z, l = hypot(vx, vz); if (l > .4) { dx = vx / l; dz = vz / l } }
-  const k = x.k == 'fire' ? 1.7 : .95, sx = x.p[0] + dx * k, sz = x.p[2] + dz * k, y = surf(sx, sz, terrainH(sx, sz) + .3);
+  /* (a campfire is off to one side of the camp's lean-to: out from the middle is away from the tent too) */
+  if (r) { const vx = x.p[0] - r.x, vz = x.p[2] - r.z, l = hypot(vx, vz); if (l > .4) { dx = vx / l; dz = vz / l } }
+  const k = x.k == 'fire' ? 1.5 : .95, sx = x.p[0] + dx * k, sz = x.p[2] + dz * k, y = surf(sx, sz, terrainH(sx, sz) + .3);
   /* local +x (the arm) turned to point back at the spot: qY(a) takes x to (cos a, 0, -sin a) */
   const a = atan2(dz, -dx), c = cos(a), sn = sin(a), loc = (u, v, w) => [sx + c * u + sn * w, y + v, sz - sn * u + c * w];
   return x.lan = {p: [sx, y, sz], q: qY(a), L: loc(.4, 1.36, .03)};
