@@ -30,4 +30,14 @@ check(owls > 3, 'an owl, in the same place on both'); check(A.json('__snd').burs
 check(A.json('__c').bat > 0, 'bats after dark');
 const C = nodeSim({ seed }); C.ev(`G.host=0;G.t=${A.ev('G.t')};wilApply(${JSON.stringify(A.json('wilState()'))});CAMV.pos=[...G.me.pos];wilTick(.1);wilLife(.1);0`);
 check(JSON.stringify(C.json('WLF.owl&&WLF.owl.b')) == JSON.stringify(A.json('WLF.owl&&WLF.owl.b')), 'late join has the owl');
+/* the host leaves: the other machine takes over, startles the deer, and the first one (now only listening) still agrees */
+A.ev('G.host=0;__evs.length=0;0'); B.ev('G.host=1;__evs.length=0;G.me.pos=[...CAMV.pos];G.me.pos[1]-=1.6;0'); let words = 0, off = 0, n2 = 0;
+const where = S => S.json('WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok?[q.o.x,q.o.z]:0):0)');
+for (let k = 0; k < 300; k++) {
+  if (k == 40) B.ev('{const g=WIL.g.find(g=>g&&g.awake&&g.an.some(q=>q.ok));if(g)wilRun(g,g.an.filter(q=>q.ok),[1,.3],null)}0');
+  B.ev('G.t+=.1;T0+=.1;__life(.1);0'); const ev = B.json('__evs.splice(0)'); words += ev.length;
+  A.ev(`{G.t=${B.ev('G.t')};T0=${B.ev('T0')};CAMV.pos=${B.ev('JSON.stringify(CAMV.pos)')};for(const e of ${JSON.stringify(ev)})fxHook(JSON.parse(e));__life(.1)}0`);
+  if (k % 5 == 0) { const P = where(A), Q = where(B); P.forEach((g, i) => g && g.forEach((q, j) => { if (q && Q[i] && Q[i][j]) { off = Math.max(off, Math.hypot(q[0] - Q[i][j][0], q[1] - Q[i][j][1])); n2++ } })) }
+}
+check(words > 0 && n2 > 50 && off < .05, `after a change of host both still agree (${words} words, ${n2} looks, ${off.toFixed(3)} m)`);
 process.exit(bad ? 1 : 0);
