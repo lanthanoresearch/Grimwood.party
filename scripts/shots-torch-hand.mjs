@@ -12,7 +12,7 @@ await fresh();
 console.log('finger bones on:', await g.E(`CHNB+' of '+BN`));
 for (const mv of MV) for (const lv of LV) for (let t = 0; t < 6; t++) try {
   const keys = mv == 'run' ? '{fwd:1,run:1}' : '{}';
-  await g.E(`S.fp=false;TQ.me=G.me;TQ.lv=${lv};IN.pitch=-.05;IN.d=${keys};CAMV.force=null;for(let i=0;i<70;i++){T0+=1/30;__aim();logic(1/30)}0`);
+  await g.E(`S.fp=false;carryNight();CQ.lv.torch=${lv};IN.pitch=-.05;IN.d=${keys};CAMV.force=null;for(let i=0;i<70;i++){T0+=1/30;__aim();logic(1/30)}0`);
   const info = await g.E(`(()=>{const W=G.me.rig.w,s=G.me.hold[0]&&G.me.hold[0].r=='light'?'L':'R',fa=norm(sub(W['wr'+s],W['el'+s])),gr=norm(W['gr'+s]);return JSON.stringify({side:s,forearmToShaft_deg:+(Math.acos(Math.max(-1,Math.min(1,dot(fa,gr))))*180/Math.PI).toFixed(0),fist:+G.me.rig.fc[s=='L'?0:1].toFixed(2)})})()`);
   console.log(mv, lv, info);
   for (const [nm, a] of [['front', 'G.me.yaw+.5'], ['side', 'G.me.yaw+1.5'], ['back', 'G.me.yaw+PI-.4']]) {

@@ -58,7 +58,14 @@ export function depthIn(body, S, pt, skip = () => false) {
   let best = 1e9, bi = -1;
   for (const i of body.used) { if (skip(S.bone[i])) continue; const dx = pt[0] - S.p[i * 3], dy = pt[1] - S.p[i * 3 + 1], dz = pt[2] - S.p[i * 3 + 2], d = dx * dx + dy * dy + dz * dz; if (d < best) { best = d; bi = i } }
   const v = [pt[0] - S.p[bi * 3], pt[1] - S.p[bi * 3 + 1], pt[2] - S.p[bi * 3 + 2]], s = v[0] * S.n[bi * 3] + v[1] * S.n[bi * 3 + 1] + v[2] * S.n[bi * 3 + 2];
-  return {d: s < 0 ? Math.sqrt(best) : 0, gap: Math.sqrt(best), bone: S.bone[bi], i: bi};
+  /* the nearest skin says inside: made sure by how much of the skin surrounds the point (a sharp edge far off can lie) */
+  let inn = s < 0 && best < .04;
+  if (inn) {
+    let W = 0; const V = i => [S.p[i * 3] - pt[0], S.p[i * 3 + 1] - pt[1], S.p[i * 3 + 2] - pt[2]];
+    for (let t = 0; t < body.idx.length; t += 3) { const a = V(body.idx[t]), b = V(body.idx[t + 1]), c = V(body.idx[t + 2]), A = len(a), B = len(b), C = len(c); W += 2 * Math.atan2(dot(a, cross(b, c)), A * B * C + dot(a, b) * C + dot(b, c) * A + dot(c, a) * B) }
+    inn = Math.abs(W) > 2 * Math.PI;
+  }
+  return {d: inn ? Math.sqrt(best) : 0, gap: Math.sqrt(best), bone: S.bone[bi], i: bi};
 }
 
 /* ---------- drawing ---------- */
@@ -100,4 +107,18 @@ export const HOLD = (k, lv, o = {}) => `(()=>{const m=G.me;setState(m,'ok');m.an
   carryNight();CQ.lv={};${k ? `CQ.lv['${k}']=${lv};` : ''}${o.light ? `CQ.lv['${o.light}']=${o.ltLv ?? 1};` : ''}return 0})()`;
 /* the state to draw or measure, as JSON */
 export const STATE = `(()=>{const m=G.me,W=m.rig.w,J={};for(const q in W)if(Array.isArray(W[q])&&W[q].length==3&&typeof W[q][0]=='number')J[q]=W[q];const p=[];heldProps(m,p);const M=${MESHES};
-  return JSON.stringify({J,B:Array.from(m.rig.B),yaw:m.yaw,pos:m.pos,vel:m.vel,off:m.tool?carryOff(m.rig,m,m.tool.k):0,free:m.rig.cyFr||0,hold:m.hold,its:p.filter(x=>M[x.m]).map(x=>{const ms=M[x.m]();return{m:x.m,v:Array.from(ms.v),i:ms.i,p:x.p,q:x.q,s:x.s||[1,1,1]}})})})()`;
+  return JSON.stringify({J,B:Array.from(m.rig.B),yaw:m.yaw,pos:m.pos,vel:m.vel,off:m.tool?carryOff(m.rig,m,m.tool.k):0,free:m.rig.cyFr||0,two:(m.hold||[]).some(h=>h&&h.r=="off")?1:0,hold:m.hold,its:p.filter(x=>M[x.m]).map(x=>{const ms=M[x.m]();return{m:x.m,v:Array.from(ms.v),i:ms.i,p:x.p,q:x.q,s:x.s||[1,1,1]}})})})()`;
+/* how the thing sits: {deep: the deepest any of it goes into the body (the hands and sleeves that hold it aside), where,
+   off: how far the second palm is from the handle's middle, right: the same for the holding palm} */
+export function fit(body, st) {
+  const S = skin(body, st.B), it = st.its.map(placeItem)[0]; if (!it) return null;
+  const J = st.J, hR = J.haR, ax = norm(qrot(it.q, it.m == 'torch' ? [0, 1, 0] : [0, 0, 1])), hand = b => b == 7 || b == 10 || b >= 17;
+  const line = p => { const d = sub(p, it.p); return len(sub(d, mul(ax, dot(d, ax)))) };
+  let deep = 0, at = '';
+  const n = it.w.length, st1 = Math.max(1, Math.floor(n / 260));
+  for (let i = 0; i < n; i += st1) {
+    const p = it.w[i]; if (len(sub(p, hR)) < .13 || !st.free && st.two && len(sub(p, J.haL)) < .11) continue;
+    const r = depthIn(body, S, p, hand); if (r.d > deep) { deep = r.d; at = r.bone + '@' + dot(sub(p, it.p), ax).toFixed(2) }
+  }
+  return {deep, at, right: line(hR), off: st.two && !(st.free > .5) ? line(J.haL) : 0, tip: Math.min(...it.w.map(p => p[1])) - st.pos[1]};
+}

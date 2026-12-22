@@ -430,7 +430,7 @@ function nsHunMove(e, I, dt) {
   else if (aim || e.anim || abs(wrapA(look - e.yaw)) > 1.05 || e.turn) { e.turn = abs(wrapA(look - e.yaw)) > .15; e.yaw = dampA(e.yaw, look, e.anim || aim ? 9 : 4, dt) }
   if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv; e.ground = false } }
-  moveBody(e, wx, wz, sp, 1, dt);
+  moveBody(e, wx, wz, sp, 1 - .05 * bodyOf(e.ap).b, dt);
   if (e.stum > .3) { const q = exp(-1.5 * dt); e.vel[0] *= q; e.vel[2] *= q }
   nsPull(e, I, dt, 1.2);
 }

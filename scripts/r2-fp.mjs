@@ -9,7 +9,7 @@ const fresh = async () => { for (let i = 0; ; i++) { if (g) try { await g.close(
 await fresh();
 for (const nm of CASES) for (let t = 0; t < 8; t++) try {
   const [lv, keys, pitch] = C[nm];
-  await g.E(`S.fp=${FP};TQ.me=G.me;TQ.lv=${lv};IN.pitch=${pitch};IN.d=${keys};CAMV.force=null;0`);
+  await g.E(`S.fp=${FP};carryNight();CQ.lv.torch=${lv};IN.pitch=${pitch};IN.d=${keys};CAMV.force=null;0`);
   await g.E(`for(let i=0;i<60;i++){T0+=1/30;if(!S.fp)__aim();logic(1/30)}0`);
   for (const k of [0, 1, 2, 3]) { await g.tick(1, 1 / 30); await g.shot(`${FP ? 'fp' : 'tpc'}-${nm}-${k}`) }
   break;

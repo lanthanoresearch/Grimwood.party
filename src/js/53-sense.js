@@ -110,7 +110,7 @@ function senseSee(v, h) {
   const cov = senseCover(h.pos, S.ht), heat = v.mon && v.pow > 0 && !h.mon;
   /* a still shape is hard to make out in the dark (a warm one glows still or not); a light of their own gives them away whatever they do */
   const still = mv < .3 ? (Le > .8 || heat ? .85 : .6) : mv > 3.2 ? 1.5 : 1;
-  vis *= fov * (own ? max(.9, S.k) : S.k) * still * (own ? 1 : 1 - (heat ? .8 : .9) * cov) * (own || heat ? 1 : senseCloth(h));
+  vis *= fov * (own ? max(.9, S.k) : S.k) * still * (own ? 1 : 1 - (heat ? .8 : .9) * cov) * (own || heat ? 1 : senseCloth(h)) * carryShows(h);
   /* too faint to make out at all: no number of glances adds up to seeing it */
   if (vis < .1) return 0;
   /* a clear line from the eyes to them */

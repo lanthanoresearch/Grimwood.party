@@ -7,7 +7,7 @@ const {E} = g;
 await E(`window.__NOPOST=1;(()=>{const h=G.me;for(const e of G.ents)if(e!==h){e.pos=[e.pos[0]+90,0,e.pos[2]+90];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9)}
  h.lt={id:777,k:'torch',fuel:TORCH_T,lit:1};h.tool=null;refreshHold(h);h.yaw=0;IN.yaw=0;IN.pitch=-.05;G.t=G.len*.3;audioInit=()=>{};setDev('touch');TOUCH=true;DEV='touch';buildTouch();$('touch').hidden=false;document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');
  window.__pe=(t,x,y)=>{const b=TB.torch;b.dispatchEvent(new PointerEvent(t,{pointerType:'touch',pointerId:7,clientX:x,clientY:y,bubbles:true,cancelable:true,buttons:t=='pointerup'?0:1,pressure:t=='pointerup'?0:.5}))};return 0})()`);
-const st = () => E(`JSON.stringify({dev:DEV,lv:TQ.lv,pitch:+IN.pitch.toFixed(3),hidden:TB.torch&&TB.torch.hidden,thS:+(G.me.rig.thS||0).toFixed(2),tb:TB.torch&&(()=>{const r=TB.torch.getBoundingClientRect();return [r.x|0,r.y|0,r.width|0,r.height|0]})()})`);
+const st = () => E(`JSON.stringify({dev:DEV,lv:torchLevel(),pitch:+IN.pitch.toFixed(3),hidden:TB.torch&&TB.torch.hidden,thS:+(G.me.rig.thS||0).toFixed(2),tb:TB.torch&&(()=>{const r=TB.torch.getBoundingClientRect();return [r.x|0,r.y|0,r.width|0,r.height|0]})()})`);
 const adv = async () => { await g.logic(20, 1 / 30); await E('hud(1/30);0') };
 await adv(); console.log('start', await st());
 const c = JSON.parse(await st()).tb, x = c[0] + c[2] / 2, y = c[1] + c[3] / 2;

@@ -137,7 +137,7 @@ if (want('kb')) {
   await fresh(); check(await kd('KeyN', `IN.e.n`) == 1, 'keyboard night: N takes off goggles or a helmet');
   await fresh(); const fp0 = await J('S.fp'); await p.keyboard.press('KeyV'); check(await J('S.fp') == !fp0, 'keyboard night: V changes the view'); await E(`S.fp=${fp0};0`);
   /* the torch: T up, B (rebound) down */
-  await fresh(); await E(`(()=>{const m=G.me;m.tool=null;m.lt={id:G.nid++,k:'torch',fuel:300,lit:1};refreshHold(m);TQ.lv=1;return 0})()`);
+  await fresh(); await E(`(()=>{const m=G.me;m.tool=null;m.lt={id:G.nid++,k:'torch',fuel:300,lit:1};refreshHold(m);carryNight();CQ.lv.torch=1;return 0})()`);
   await p.keyboard.press('KeyT'); const t1 = await J('torchLevel()'); await p.keyboard.press('KeyB'); const t2 = await J('torchLevel()');
   await p.mouse.move(640, 360); await wheel(-120, 'torchLevel()==2'); const t3 = await J('torchLevel()');
   check(t1 == 2 && t2 == 1 && t3 == 2, `keyboard night: T raises the torch, B (rebound) lowers it, the wheel raises it (${t1},${t2},${t3})`);

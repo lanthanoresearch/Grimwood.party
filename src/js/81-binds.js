@@ -140,7 +140,8 @@ function bindTok(dev, tok, on) {
       if (!bindsOf(dev, A.id).includes(tok) || !actLive(A.id)) continue;
       let h = BH.get(A.id); if (!h) BH.set(A.id, h = new Set());
       const first = !h.size; h.add(key); any = true;
-      if (first) actOn(A.id, dev, tok);
+      /* a turn of the wheel counts while the action's key is held too: that is how the wheel moves the weapon (48b-carry) */
+      if (first || /^W[UD]$/.test(tok) && /^torch/.test(A.id)) actOn(A.id, dev, tok);
     }
   } else {
     for (const [a, h] of BH) if (h.delete(key)) { any = true; if (!h.size) { BH.delete(a); actOff(a, dev) } }
@@ -189,7 +190,7 @@ function actOff(a, dev) {
     case 'use': useUp(); break;
     case 'aim': IN.rmb = 0; throwAimUp(); break;
     case 'act': case 'ask': actUp(); break;
-    case 'torch': case 'torchDn': carryRelease(); break;
+    case 'torch': case 'torchDn': carryRelease(a == 'torch' ? 1 : -1); break;
   }
 }
 /* the monster's map, hidden with its key (86-hud-touch hud) */

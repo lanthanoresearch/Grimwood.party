@@ -11,7 +11,7 @@ const proj = `(p)=>{const c=CAMV.pos,D=CAMV.D,u=CAMV.up,r=CAMV.rt;const v=sub(p,
 const C = {lookdown: [1, '{}', -.75], run1: [1, '{fwd:1,run:1}', -.05], run2: [2, '{fwd:1,run:1}', -.05], stand1: [1, '{}', -.05], walk1: [1, '{fwd:1}', -.05], stand2: [2, '{}', -.05], walk0: [0, '{fwd:1}', -.05], lookup: [1, '{}', .6], run0: [0, '{fwd:1,run:1}', -.05]};
 for (const nm of CASES) {
   const [lv, keys, pitch] = C[nm];
-  await g.E(`S.fp=true;TQ.me=G.me;TQ.lv=${lv};IN.pitch=${pitch};IN.d=${keys};CAMV.force=null;0`);
+  await g.E(`S.fp=true;carryNight();CQ.lv.torch=${lv};IN.pitch=${pitch};IN.d=${keys};CAMV.force=null;0`);
   await g.tick(1, 1 / 30);
   await g.E(`for(let i=0;i<60;i++){T0+=1/30;logic(1/30)}0`);
   await g.tick(2, 1 / 30);

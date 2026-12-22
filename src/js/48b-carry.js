@@ -50,7 +50,7 @@ function carryPress(d) {
   if (!carryBoth(carryOn())) { carryStep(d, d > 0); return }
   CQ.down = {d, t: performance.now(), n: 0};
 }
-function carryRelease() { const q = CQ.down; CQ.down = null; if (q && !q.n) carryStep(q.d, q.d > 0) }
+function carryRelease(d) { const q = CQ.down; if (!q || q.d != d) return; CQ.down = null; if (!q.n) carryStep(q.d, q.d > 0) }
 /* a turn of the wheel never goes round; with the key held it moves the weapon */
 function carryWheel(d) { const q = CQ.down; if (q) q.n = max(q.n, 1), q.t = performance.now() + 300; carryStep(d, 0, !!q) }
 /* every frame, from readInput (85): I.th and I.cw for this frame, and the held key */
@@ -115,6 +115,12 @@ function carryTouchHud(x, me) {
   if (x.dataset.lv != lv) { x.dataset.lv = lv; x.style.setProperty('--tl', lv) }
 }
 
+/* ---------- what it changes, a little ----------
+   raised, a weapon strikes a touch sooner and is a touch easier to make out; carried low it is the other way round for
+   the eye and costs nothing. Small enough that nobody has to think about it */
+const carrySwing = e => e.tool && e.cw == 2 ? .95 : 1;
+const carryShows = h => h.mon || !h.tool || h.cw == null ? 1 : h.cw == 2 ? 1.04 : h.cw == 0 ? .97 : 1;
+
 /* ---------- the poses ----------
    t: the wrist in the chest frame [out to the side of that hand, up, forward] (metres; the shoulder is .225 out, .24 up);
    g: which way the thing points [out, up, forward] in the body's frame (minus out: across the body).
@@ -123,17 +129,17 @@ function carryTouchHud(x, me) {
    the lower right and the edge of the view so that nothing hides what is in front of you. */
 const CARRY_POSE = {
   /* a rifle or shotgun: trailed at your side in one hand, the muzzle to the ground / the low ready / muzzle up, the stock by the ribs */
-  lgun: [{t: [.31, -.27, .1], g: [-.04, -.62, .8], one: 1}, {t: [.17, -.2, .22], g: [-.22, -.32, 1]}, {t: [.15, -.12, .25], g: [-.1, .9, .5], off: .26}],
-  lgunF: [{t: [.33, -.2, .26], g: [-.05, -.6, .8], one: 1}, {t: [.24, 0, .34], g: [-.1, -.25, 1]}, {t: [.3, -.04, .34], g: [.02, .95, .5]}],
-  /* a revolver: down along the leg / in front of the belly, muzzle down a little / up beside the cheek */
+  lgun: [{t: [.33, -.27, .1], g: [.03, -.62, .8], one: 1}, {t: [.14, -.08, .18], g: [-.5, -.3, .8], off: .26}, {t: [.16, -.07, .28], g: [-.1, .9, .42], off: .24}],
+  lgunF: [{t: [.33, -.2, .26], g: [-.05, -.6, .8], one: 1}, {t: [.15, -.06, .17], g: [-.24, -.12, 1], off: .27}, {t: [.14, -.1, .28], g: [.26, .95, .36], off: .3}],
+  /* a revolver: down along the leg / in front of the belly, muzzle down a little / up in front of the shoulder */
   pistol: [{t: [.29, -.3, .08], g: [.04, -.95, .3]}, {t: [.16, -.16, .3], g: [-.12, -.42, 1]}, {t: [.2, .1, .24], g: [.04, 1, .28]}],
   pistolF: [{t: [.3, -.22, .3], g: [-.05, -.8, .7]}, {t: [.28, -.04, .42], g: [-.06, -.12, 1]}, {t: [.3, .04, .4], g: [.02, 1, .35]}],
-  /* a pitchfork or a spear: the point low ahead / across the body / upright like a staff */
-  pole: [{t: [.2, -.13, .06], g: [-.35, -.5, .8], off: .3}, {t: [.1, -.25, .2], g: [-.8, .6, 1]}, {t: [.24, .0, .24], g: [.03, 1, .06], off: .3}],
-  poleF: [{t: [.24, -.18, .28], g: [-.22, -.42, 1], off: .3}, {t: [.24, 0, .34], g: [-.1, .42, 1]}, {t: [.36, 0, .36], g: [.1, 1, .12], off: .3}],
-  /* an axe, a shovel, a sledgehammer, a bat: the head low ahead / across the body / up at the shoulder, ready to come down */
-  haft: [{t: [.17, -.15, .1], g: [-.3, -.72, .62], off: .24}, {t: [.1, -.25, .2], g: [-.8, .6, 1]}, {t: [.15, -.08, .25], g: [.3, 1, -.22], off: -.15}],
-  haftF: [{t: [.24, -.18, .28], g: [-.25, -.5, 1], off: .24}, {t: [.24, 0, .34], g: [-.1, .42, 1]}, {t: [.32, -.02, .32], g: [.16, 1, .1], off: .26}],
+  /* a pitchfork or a spear: at your side in one hand, the point low ahead / across the body / upright like a staff */
+  pole: [{t: [.33, -.3, .06], g: [.03, -.24, 1], one: 1}, {t: [.1, -.24, .23], g: [-.8, .6, .95]}, {t: [.26, .02, .28], g: [.03, 1, .02], off: .28}],
+  poleF: [{t: [.33, -.2, .26], g: [-.04, -.3, 1], one: 1}, {t: [.18, -.04, .29], g: [-.06, .3, 1], off: .16}, {t: [.2, -.05, .32], g: [.25, 1, .1], off: .28}],
+  /* an axe, a shovel, a sledgehammer, a bat: hanging at your side in one hand, the head down / across the body / up at the shoulder, ready to come down */
+  haft: [{t: [.33, -.33, .08], g: [.04, -.55, .8], one: 1}, {t: [.1, -.24, .23], g: [-.8, .6, .95]}, {t: [.19, -.1, .25], g: [.26, 1, -.38], off: -.17}],
+  haftF: [{t: [.33, -.2, .26], g: [-.05, -.5, .8], one: 1}, {t: [.18, -.04, .29], g: [-.06, .3, 1], off: .16}, {t: [.13, -.05, .36], g: [.6, .85, .17], off: -.12}],
   /* a knife, a hatchet, a machete, a pan, a crowbar, a stick: by the thigh / at the waist / raised to strike */
   one: [{t: [.32, -.38, .1], g: [.45, -.6, .75]}, {t: [.28, -.2, .26], g: [-.06, .3, 1]}, {t: [.4, .36, .12], g: [.06, 1, .1]}],
   oneF: [{t: [.32, -.2, .32], g: [.1, -.45, 1]}, {t: [.3, -.02, .42], g: [0, .5, .8]}, {t: [.31, .1, .42], g: [.05, 1, .3]}],
@@ -180,6 +186,14 @@ function carryOff(R, e, k) {
   const L = R.cyS ?? 1, T = CARRY_POSE[carryPose(k) + (e.fpv ? 'F' : '')], i = min(1, floor(L)), o = offHand(k);
   /* on the aim, or striking, both hands are where the weapon wants them */
   return lerp(lerp(min(o, T[i].off ?? o), min(o, T[i + 1].off ?? o), smooth(0, 1, L - i)), o, smooth(0, 1, R.gmS || 0));
+}
+/* the wrist of the second hand: on the handle at sl from the first hand H (g: along it), or nearer where the arm (from
+   the shoulder sh) would not reach that far. o: from the wrist to its palm, as it was a frame ago */
+function carryReach(H, g, sl, sh, o) {
+  const at = s => { const q = madd(H, g, s); return o ? sub(q, o) : q };
+  const v = sub(at(0), sh), b = dot(v, g), d = b * b - dot(v, v) + .51 * .51;   // |v + s g| = .51 m, the arm nearly straight
+  if (d <= 0) return at(clamp(-b, min(sl, -.1), max(sl, .1)));
+  const r = sqrt(d); return at(clamp(sl, -b - r, -b + r));
 }
 /* how far the second hand has let go (0..1): only while the thing hangs in the other, never on the aim or in a blow */
 function carryFree(R, e, k, a, dt) {
