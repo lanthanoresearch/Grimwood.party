@@ -164,11 +164,30 @@ function openList(ws, q = {}) {
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || !liveHost(r)) continue;
-    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, map: m.map, late: m.late, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
+    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
 setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.socks.size && now - r.empty > KEEP_EMPTY) rooms.delete(c); }, 30e3);
+/* someone the host removed from a game: by socket id, account, or the page's device id */
+const banned = (r, ws, m) => !!(r && r.ban && (r.ban.has('i' + ws.id) || ws.acc && r.ban.has('a' + ws.acc) || typeof m.pid === 'string' && r.ban.has('p' + m.pid)));
+
+/* ---------------- the open woods: the public game that is always on ----------------
+   {t:'pub'} -> {t:'pub', code} (go in: the fullest open woods with room, counting real people only; the AI there
+   make way), {host:1} (there are none: open them; nobody else is told to for PUB_WAIT, so two pages do not both
+   open a public game at once), or {wait:1} (someone is opening them right now: ask again in a moment). */
+const PUB_WAIT = 10e3;
+let pubOpener = null;                         // {ws, at}: the page told to open the open woods
+const pubRooms = () => [...rooms.values()].filter(r => r.meta && r.meta.pub && liveHost(r));
+const pubPeople = () => pubRooms().reduce((n, r) => n + r.socks.size, 0);
+function pubAsk(ws) {
+  const P = pubRooms().filter(r => !r.socks.has(ws) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, {})).sort((a, b) => b.socks.size - a.socks.size || a.at - b.at);
+  if (P.length) return send(ws, {t: 'pub', from: 'server', to: ws.id, code: P[0].code});
+  const o = pubOpener;
+  if (o && o.ws !== ws && o.ws.readyState === 1 && Date.now() - o.at < PUB_WAIT && !pubRooms().length) return send(ws, {t: 'pub', from: 'server', to: ws.id, wait: 1});
+  pubOpener = {ws, at: Date.now()};
+  send(ws, {t: 'pub', from: 'server', to: ws.id, host: 1});
+}
 
 /* ---------------- the site-wide cap and the line ----------------
    At most SITE_MAX real players are in games at once (lobbies and nights; playing alone with AI never touches the
@@ -253,6 +272,8 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList(ws, m)});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
+    // the public game (the open woods): one tap, no code. The fullest one with room; none: this page opens them.
+    if (m.t === 'pub') return pubAsk(ws);
     // a new game: the server picks its code (or, with the site full, a place in line)
     if (m.t === 'host') {
       if (!admit(ws, {t: 'host'})) return;
@@ -268,6 +289,7 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'join' || m.t === 'peek') {
       const r = rooms.get(code);
       if (!liveHost(r) && !(r && r.graceT && r.socks.size)) return no(ws, code, 'none');
+      if (banned(r, ws, m)) return no(ws, code, 'kicked');
       const mine = isBack(r, ws, m);
       if (!r.socks.has(ws) && (r.socks.size >= ROOM_MAX || hostFull(r) && !mine)) return no(ws, code, 'full');
       if (m.t === 'peek') return send(ws, {t: 'peek', from: 'server', to: ws.id, code, ok: 1, meta: r.meta && {...r.meta, ids: undefined, back: mine ? 1 : undefined}});
@@ -294,12 +316,14 @@ wss.on('connection', (ws, req) => {
       // the old host coming back with its old key after someone else took over: told at once, and it joins instead
       if (m.t === 'lob' && r && r.key && keyOf(m.key) !== r.key) return no(ws, code, 'nothost');
       if (r && r.socks.size >= ROOM_MAX) return no(ws, code, 'full');
+      if (r && banned(r, ws, m)) return no(ws, code, 'kicked');
       if (m.t !== 'join' && !admit(ws, m.t === 'lob' ? {t: 'host'} : {t: 'join', code})) return;
       r = roomOf(code); enter(ws, r);
     }
     // names in what is passed on are cut to size here too, so a modified page cannot send a wall of text
     let out = raw;
     // the joiner's friend code comes from their account here, so whoever sees them in a game can add them as a friend
+    if ((m.t === 'join' || m.t === 'back') && typeof m.pid === 'string' && m.pid.length <= 60) ws.pid = m.pid;
     if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     // who is coming back, by their account (a page cannot claim to be someone else): the host gives them their own person
     if (m.t === 'back') { m.acc = ws.acc || undefined; out = JSON.stringify(m); }
@@ -317,7 +341,7 @@ wss.on('connection', (ws, req) => {
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
       // full: every place in the night is taken (AI places count: a night filled with bots takes nobody new)
-      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1,
+      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back
@@ -327,6 +351,18 @@ wss.on('connection', (ws, req) => {
       out = JSON.stringify(m);
     }
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;
+    // the host removes someone: out of this game, and kept out of it (by socket id, account and device)
+    if (m.t === 'kick') {
+      if (r.host !== ws || typeof m.to !== 'string' || m.to === ws.id) return;
+      const k = [...r.socks].find(c => c.id === m.to); if (!k) return;
+      (r.ban || (r.ban = new Set())).add('i' + k.id); if (k.acc) r.ban.add('a' + k.acc); if (k.pid) r.ban.add('p' + k.pid);
+      if (r.ban.size > 200) r.ban = new Set([...r.ban].slice(-100));
+      leave(k, code, true);
+      send(k, {t: 'kicked', from: 'server', to: k.id, code});
+      relay(r, ws, {}, JSON.stringify({t: 'bye', from: k.id, code}));
+      log('game', code, 'host removed', k.id);
+      return;
+    }
     if (m.t === 'go') r.playing = true;
     relay(r, ws, m, out);
   });
@@ -362,7 +398,7 @@ function relay(r, from, m, raw) {
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} } }, 15000);
 setInterval(() => {
   let g = 0; for (const r of rooms.values()) if (r.playing && r.socks.size) g++;
-  const who = JSON.stringify({t: 'who', from: 'server', n: wss.clients.size, g, open: openList().length, act: active, cap: SITE_MAX, line: line.length});
+  const who = JSON.stringify({t: 'who', from: 'server', n: wss.clients.size, g, open: openList().length, act: active, cap: SITE_MAX, line: line.length, pub: pubPeople()});
   for (const ws of wss.clients) send(ws, who);
   if (line.length) lineTell();
 }, 4000);

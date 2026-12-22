@@ -55,10 +55,12 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | `{t:'join', code}` while the site is full | `{t:'line', ...}` (see above) |
 | `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, map, ph, late}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
 | `{t:'unline'}` | (leaves the line) |
+| `{t:'pub', pid}` | The open woods (the always-on public game, one tap, no code): `{t:'pub', code}` go in (the open woods with the most people and room for one more; AI there make way), `{t:'pub', host:1}` there are none: this page opens them (host a game with `cfg.pub:1` and start a night at once; nobody else is told to for 10 s), or `{t:'pub', wait:1}` someone is opening them right now: ask again in a moment. |
+| `{t:'kick', code, to}` from the host | `to` leaves the game and is told `{t:'kicked', code}`; the others get `{t:'bye', from: to}`. From then on that game answers their `join`, `peek` and `back` with `{t:'no', why:'kicked'}` (by socket id, account and device id). Anyone else sending `kick` is ignored. |
 | `{t:'ping', c}` | `{t:'pong', c}` (measure round-trip time) |
 | `{t:'acct', op, tok?, ...}` | `{t:'acct', op, ok|err|out, tok?, code?, me?}`: accounts, see [Accounts and friends](#accounts-and-friends) |
 | `{t:'fr', op, ...}` | `{t:'fr', op, ...}`: friends, presence, invites, notifications, see below |
-| (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting}` |
+| (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting, pub: people in the open woods}` |
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game, so the host can let an AI take over until they are back |
 | (the host left) | `{t:'mig', code, host, old}` to everyone in the game |
 
@@ -84,6 +86,7 @@ A game can be joined at any time: there is no `why:'started'`. With `cfg.late` f
 | `kf {to}` | player | The page missed something (a gap in `n`, someone it does not know): the host's next snapshot is a keyframe. |
 | `back {pid, acc}` | player | I was in this night (after a reload or a lost connection); give me my person back (alive or dead: `resume`). `acc` is set by the server. |
 | `role`, `hello`, `bye {host?}` | | Lobby role choice; host is back; leaving. |
+| `mode` events in `s.V` | host | Game modes (`setup.mode`: classic, night, hunt, reach, obj, roam; `setup.wake` seconds the monsters sleep; `setup.len` 0 = no time limit). `{e, m}`: `e` what happened (`wake`, `found`, `empty`, `done`, `stage`, `esc`, `resp` (a hunter back somewhere else, with `d`, `o`), `mresp` (the monster back)), `m` the whole progress (`st` stage, `d` tasks done, `wt` timer end, `out` who got out, `dn` deaths, `sc` tasks done in the open woods, `wk` awake). The full state (`resume`, keyframes) carries the same as `M`. The plan itself (where every task is) is made from `setup.seed` on every page alike. |
 
 The server drops `s`, `go`, `ok`, `resume`, `add`, `hold` and `hello` from anyone but the game's live host.
 

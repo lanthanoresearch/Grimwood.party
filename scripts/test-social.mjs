@@ -152,6 +152,9 @@ try {
   ok(iv && iv.inv.code == code && iv.inv.name == 'Ada' && iv.inv.g.name == 'Owls', 'Ada invites Bram: he gets it live with the code and the game\'s name');
   a.fr('inv', {id: b.me.id, code}); await a.wait('fr', m => m.op == 'inv' && m.ok);
   a.fr('inv', {id: b.me.id, code}); ok(/just invited/.test((await a.wait('fr', m => m.op == 'inv')).err || ''), 'not twice in a row');
+  a.fr('uninv', {id: b.me.id, code});
+  const un = await b.wait('fr', m => m.op == 'uninvd'); ok(un && un.code == code, 'Ada takes the invite back: Bram hears it at once (it leaves his notifications)');
+  ok(!!(await a.wait('fr', m => m.op == 'uninv' && m.ok)), 'and Ada is told it is done');
   b.send('join', {code, name: 'Bram'}); await a.wait('join');
   a.send('lob', {code, key: 'keyA-123456', ph: 'night', P: [{id: 'a1', name: 'Ada'}, {id: 'b1', name: 'Bram'}], cfg: {ppl: 4, cap: 2, mon: 1, name: 'Owls'}});
   await sleep(200);

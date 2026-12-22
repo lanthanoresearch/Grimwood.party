@@ -433,6 +433,13 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       if (pushed) pushed.catch(() => {});
       return;
     }
+    // take an invite back: it goes from their notifications and their Friends panel
+    if (m.op == 'uninv') {
+      const code = String(m.code || '').slice(0, 8);
+      if (!allow('uninv:' + a.id, 30, 600e3)) return reply({err: 'Wait a few minutes.'});
+      tell(b, {t: 'fr', from: 'server', op: 'uninvd', id: a.id, code});
+      return reply({ok: 1, id: b.id});
+    }
     reply({err: 'Unknown request.'});
   }
   function notify(ws, m) {

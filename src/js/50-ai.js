@@ -102,7 +102,9 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();if(e.state=='he
  const med=H.find(o=>o!==e&&o.use&&(o.use.k=='treat'||o.use.k=='self')&&dist(o.pos,e.pos)<26&&(o.ai?o.ai.cr===A.cr:e.fw===o.id||dist(o.pos,e.pos)<10));if(med&&A.loyal>.35){A.why='guard';const a=A.off+med.id,T=[med.pos[0]+sin(a)*2.6,med.pos[1],med.pos[2]+cos(a)*2.6];if(dist2(T,e.pos)>1.3)go(e,I,T,dist2(T,e.pos)>8&&e.en>20,.6);const w=a+sin(A.clk*.5)*.9;A.wy=th&&age<20?lookAt(e,tp)[0]:w;A.wp=0;return}
  /* carry the light where their hands are full: beside the shoulder, looking where they look */
  if(brg){A.why='buddy';if(A.bl==null)A.bl=brg.look;if(abs(wrapA(brg.look-A.bl))>1.1)A.blT=(A.blT||0)+dt;else A.blT=0;if(A.blT>.9||hypot(brg.vel[0],brg.vel[2])>.8)A.bl=dampA(A.bl,brg.look,2.2,dt);const b=A.bl+1.05,T=[brg.pos[0]+sin(b)*1.7+brg.vel[0]*.4,brg.pos[1],brg.pos[2]+cos(b)*1.7+brg.vel[2]*.4],d=dist2(T,e.pos);if(d>(A.bm?.5:1.2)){A.bm=1;go(e,I,T,d>4.5&&e.en>8,.4)}else A.bm=0;A.wy=A.bl+sin(A.clk*.8)*.35;A.wp=brg.pitch*.6;return}
- /* the rest of the time: with my crew, or with the player I follow (51-team) */
+ /* the night's task: find, fix, light, get out (55-modes) */
+ if(!e.fw&&modeAI(e,A,I,face,scan,dt))return;
+/* the rest of the time: with my crew, or with the player I follow (51-team) */
  crewMove(e,A,I,face,scan,dt)}
 /* ------------------------------------------------ the creature */
 function mkMonAI(i){return{nerve:.4+r01()*.6,mode:'prowl',mt:0,idx:i,rest:30+r01()*25,know:new Map(),dir:r01()<.5?1:-1,hurt:0}}

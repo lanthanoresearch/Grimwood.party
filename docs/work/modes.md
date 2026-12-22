@@ -36,3 +36,23 @@ Owner message 88 (verbatim in docs/OWNER_REQUESTS.md). Fit the original vibe: cr
 - Name your game and save a game setup (mode, map, length, monster, rules, items) as a preset to load later.
 - Settings are organised: main settings on the main screen; Advanced settings hold the rest (hidden until opened);
   "a ton of settings" with control over pretty much everything, incl. how dark the map is.
+
+## Status (stream/modes)
+Built:
+- `src/js/55-modes.js`: the modes (Classic, Survive the night, Hunt, Escape, Objectives, and the open woods), the
+  plan of tasks made from the night's seed on every page (searches with lanterns, fixing a radio or a truck, calling
+  for help, lighting signal fires, red flares to reach, a truck to board), progress kept by the host and sent as
+  `mode` events and in the full state (`M`), the monsters' far start (220-360 m out) and sleep at the start
+  (`setup.wake`), Hunt and open-woods respawns somewhere else, the monster coming back in Survive the night (and the
+  cold: frost at the edges, AI go to the fires), escaping, win rules per mode, Classic with no time limit ending with
+  the last one standing, the task line in a corner of the screen (what, how many, an arrow and the distance), lights
+  at the tasks, the monster's map showing them, results in each mode's own words, "How dark the night is".
+- `src/js/94b-modes-ui.js`: the mode and length as main options (2 min to 2 hours, or no limit where it makes
+  sense), when the monster wakes and how dark under Advanced, Saved setups (name, save, load, delete), the lobby
+  lighting up the row of whoever came in with a bell (and the tab title while in the background), Remove (with the
+  server keeping them out), late join per mode explained, the open woods (one tap from the menu or Play, bots make
+  way for people), the setup coming back after leaving the open woods.
+- Server: `{t:'pub'}` (find or open the open woods), `{t:'kick'}`, `uninv` (take an invite back); docs/PROTOCOL.md.
+- Tests: `scripts/test-modes.mjs` (every mode in the page), `scripts/test-server-modes.mjs` (pub, kick),
+  `scripts/test-social.mjs` (uninvite); screenshots `scripts/shots-modes.mjs`.
+Not done here: the end-of-night map with where everyone died (results stream), monster types (monster stream).

@@ -135,8 +135,9 @@ function riseCam(dt) {
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
 /* the results' words; with two monsters they speak of both */
-const riseHead = R => R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn';
+const riseHead = R => modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
 function riseLine(R) {
+  const ml = modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
   if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
   if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
@@ -162,6 +163,7 @@ addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape'
 /* ---------- results ---------- */
 const RS = {R: null, f: -1, x: 0, z: 0, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => fmtDist(v);
 const fate = p => {
+  if (p.out) return 'Got out at ' + clk(p.out);
   if (p.ok) {
     const a = 2 - p.lb[0] - p.lb[1], l = 2 - p.lb[2] - p.lb[3], L = [];
     if (a) L.push(a == 2 ? 'both arms' : 'an arm'); if (l) L.push(l == 2 ? 'both legs' : 'a leg');
@@ -170,12 +172,12 @@ const fate = p => {
   }
   return dieTxt({how: p.how, kb: p.kb});
 };
-function resStats(p) { const L = []; if (p.sd) L.push([p.sd, 'damage dealt']); if (p.sh) L.push([p.sh, p.sh == 1 ? 'hit landed' : 'hits landed']); L.push([km(p.wl), 'on foot']); if (p.ok) L.push([p.lf, 'life left']); else L.push([clk(p.at), 'lasted']); return L }
+function resStats(p) { const L = []; if (p.sd) L.push([p.sd, 'damage dealt']); if (p.sh) L.push([p.sh, p.sh == 1 ? 'hit landed' : 'hits landed']); L.push([km(p.wl), 'on foot']); if (p.dn) L.push([p.dn, p.dn == 1 ? 'death' : 'deaths']); if (p.ok) L.push([p.lf, 'life left']); else L.push([clk(p.at), 'lasted']); return L }
 function monStats(m) { const L = [[m.k, m.k == 1 ? 'kill' : 'kills']]; if (m.k) L.push([clk(m.k1), 'first kill']); if (m.k > 1) L.push([clk(m.k2 - m.k1), 'first to last']); if (m.sl) L.push([m.sl, m.sl == 1 ? 'limb taken' : 'limbs taken']); L.push([m.sd, 'damage dealt'], [km(m.wl), 'covered']); L.push(m.ok ? [m.lf + ' / ' + m.ml, 'life left'] : ['Dead', '']); return L }
 /* the end of the night: sunrise first, then the results */
 function showEnd() { if (G.phase == 'rise' || G.phase == 'res') return; startRise() }
 /* the light the results are shown in: morning if anyone lived, a cold grey dawn if nobody did */
-const resLight = R => R.w == 'monster' ? {dk: .5, el: HZ + .03} : {dk: .22, el: HZ + .1};
+const resLight = R => monWon(R) ? {dk: .5, el: HZ + .03} : {dk: .22, el: HZ + .1};
 function resScene(R, hist) {
   RS.R = R; RS.f = -1; RS.hist = hist; RS.x = 0; RS.z = 0; RS.T = null;
   G.phase = 'res'; G.me = null; G.winner = null;
@@ -234,7 +236,7 @@ function resScene(R, hist) {
   G.blood.forEach(b => b.k = 1); G.ents = E; G.gibs = [];
   /* words */
   const s = R.P.filter(p => p.ok).length;
-  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + ' of ' + clk(R.len || R.t);
+  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + (R.len ? ' of ' + clk(R.len) : '') + (R.md && R.md.m && MODES[R.md.m] ? ' · ' + MODES[R.md.m].n : '');
   $('et').textContent = riseHead(R);
   $('es').textContent = riseLine(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
@@ -281,7 +283,7 @@ function resStage(dt) {
   return {cam, D, fov, foc: G.ents[max(0, RS.f)] || G.ents[0], fade: 1};
 }
 function resLights(LC) {
-  const f = [sin(RS.yaw), 0, cos(RS.yaw)], sd = [cos(RS.yaw), 0, -sin(RS.yaw)], C = RS.O, k = RS.R && RS.R.w == 'monster' ? .7 : .35;
+  const f = [sin(RS.yaw), 0, cos(RS.yaw)], sd = [cos(RS.yaw), 0, -sin(RS.yaw)], C = RS.O, k = RS.R && monWon(RS.R) ? .7 : .35;
   LC.push({p: add(C, add(mul(f, 4.2), add(mul(sd, 2.6), [0, 2.8, 0]))), c: mul([34, 25, 17], k), r: 12});
   LC.push({p: add(C, add(mul(f, 3.2), add(mul(sd, -3.6), [0, 2.2, 0]))), c: mul([11, 11.5, 13], k), r: 12});
   LC.push({p: add(C, add(mul(f, -3.4), add(mul(sd, -3), [0, 3.2, 0]))), c: mul([9, 13, 19], k * 1.4), r: 8});
