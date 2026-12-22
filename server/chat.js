@@ -3,7 +3,8 @@
 // What the server does, and what it never does:
 // - Game chat ({t:'chat'}) is passed from one player to the others in the same game and forgotten at once: nothing
 //   is written down, so when the game goes away its chat is gone. In a night the dead talk only to the dead (the
-//   host's 'lob' says who is dead). Only adults take part (the account's age, set by
+//   host's 'lob' says who is dead), and the monsters neither chat nor read the hunters (owner msg 94: their roar is
+//   their only voice; 'go' and the host's 'lob' say who plays a monster). Only adults take part (the account's age, set by
 //   the age question; see social.js), blocked people never reach each other, and personal details (phone numbers,
 //   emails, addresses, links, handles on other apps) are refused here too, with the same detector the page uses
 //   (src/js/71-filter.js, piiFind), in case a page was changed to skip it.
@@ -78,12 +79,16 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const adult = ws => SOC.ageOf(ws) === 'a' && !banned(ws);
   const notWhy = ws => banned(ws) ? 'banned' : SOC.ageOf(ws) === 'm' ? 'minor' : 'age';
   const apart = (x, y) => !!(x.acc && y.acc && SOC.blocked(x.acc, y.acc));
+  /* in a night: the connections that play a monster (r.mons, from 'go' and the host's 'lob'; null outside a night).
+     They take no part in game chat or voice until the night is over (owner msg 94). */
+  const isMon = (r, ws) => !!(r.mons && r.mons.has(ws.id));
 
   /* ---------- game chat: {t:'chat', code, x, k} -> everyone else in the game who may read it ---------- */
   function roomChat(ws, r, m) {
     const err = (why, extra) => send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, err: why, n: m.n, ...extra});
     if (!ws.acc) return err('sign');
     if (!adult(ws)) return err(notWhy(ws));
+    if (isMon(r, ws)) return err('mon');
     if (!allow('c:' + ws.id, 6, 8e3) || !allow('cm:' + ws.acc, 40, 60e3)) return err('fast');
     const x = txt(m.x, CHAT_MAX);
     if (!x) return;
@@ -97,7 +102,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (dead && dead.has(ws.id)) k = 'dead';
     const out = JSON.stringify({t: 'chat', from: ws.id, code: r.code, x, k, n: m.n, at: Date.now()});
     let got = 0;
-    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !(k === 'dead' && dead && !dead.has(c.id))) { send(c, out); got++; }
+    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c) && !(k === 'dead' && dead && !dead.has(c.id))) { send(c, out); got++; }
     if (!recent.has(r.code)) recent.set(r.code, new Map());
     recent.get(r.code).set(ws.id, ws.acc);
     send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got});
@@ -107,15 +112,17 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (raw.length > RTC_MAX || typeof m.to != 'string') return;
     if (!adult(ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: notWhy(ws), peer: m.to});
     if (!allow('r:' + ws.id, 300, 10e3)) return;
+    // no voice link to or from a monster during a night (the pages hang up on them when the night starts)
+    if (isMon(r, ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: 'mon', peer: m.to});
     for (const c of r.socks) if (c.id === m.to) {
-      if (c === ws || !adult(c) || apart(c, ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: 'peer', peer: m.to});
+      if (c === ws || !adult(c) || apart(c, ws) || isMon(r, c)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: 'peer', peer: m.to});
       return send(c, raw);
     }
   }
   /* voice presence ({t:'vs'}: talking, muted, which channel) is tiny and goes to the game's other adults */
   function roomVs(ws, r, m, raw) {
-    if (raw.length > 400 || !adult(ws) || !allow('v:' + ws.id, 40, 2e3)) return;
-    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws)) send(c, raw);
+    if (raw.length > 400 || !adult(ws) || isMon(r, ws) || !allow('v:' + ws.id, 40, 2e3)) return;
+    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c)) send(c, raw);
   }
   /* returns true when the message was one of ours (handled or dropped), false to let the relay carry on */
   function room(ws, r, m, raw) {
@@ -126,6 +133,18 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   }
   /* a game that closed takes its chat with it (there was nothing stored; this forgets who chatted there) */
   function roomGone(code) { recent.delete(code); }
+  /* who plays a monster tonight: from the night's setup ('go': entities with mon and the connection that owns them),
+     so the rule holds from the first second, before the host's next 'lob' */
+  function roomGo(r, m) {
+    const E = m && m.setup && Array.isArray(m.setup.ents) ? m.setup.ents : [];
+    r.mons = new Set(E.filter(e => e && e.mon && e.own).slice(0, 8).map(e => String(e.own).slice(0, 40)));
+  }
+  /* the host's 'lob': in a night it lists the monsters' connections (mons) like the dead; any other phase clears it */
+  function roomLob(r, m, ph) {
+    if (ph !== 'night') { r.mons = null; return; }
+    if (Array.isArray(m.mons)) r.mons = new Set(m.mons.slice(0, 8).map(x => String(x).slice(0, 40)));
+    else if (!r.mons) r.mons = new Set();
+  }
 
   /* ---------- STUN and TURN for voice ---------- */
   const STUN = String(process.env.GW_STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302').split(',').map(s => s.trim()).filter(Boolean);
@@ -238,5 +257,5 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     return reply({ok: 1});
   }
 
-  return {room, roomGone, ice, dm, report, _queue: queue};
+  return {room, roomGone, roomGo, roomLob, ice, dm, report, _queue: queue};
 }
