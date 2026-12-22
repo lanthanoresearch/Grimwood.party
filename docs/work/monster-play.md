@@ -127,5 +127,10 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   Aim dot, hunter: rocks come down within 0.22 m of the dot, the shotgun's dot 0.00 deg off the shot.
   So the dodge is a sideways break as the charge starts (from 3.5 m), or within 0.2 s from 4.5 m; up close, running
   straight or turning late you are caught. Faster hunter acceleration (motion stream) would widen the window.
+  Re-measured with the sweeping claw (monster-combat fix round 1: full blow only within .25-.42 m of the line it
+  drives along, lead up to 4.2 m; 'grab' = full claw, 20+): sidestep as it swings grab/rake/rake/rake; 0.2 s late
+  grab/grab/rake/rake; cuts back at once grab/rake (1 of 4 full)/rake/rake; 0.2 s late grab/grab/grab/rake;
+  standing (aim error 0-20 deg) and running away always grab; running across already grab/grab/rake (20 of 24 led
+  runners taken in full). Before the fix every sideways break and cut-back was hit in full (20 of 20 and 8 of 8).
 - Gameplay tests run Chromium with the GPU in process (scripts/lib-gp.mjs): on a loaded machine the separate GPU process
   was killed for memory.
