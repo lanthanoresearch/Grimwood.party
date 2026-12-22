@@ -216,5 +216,7 @@ button:disabled{cursor:default}
 .kc.wc span{grid-column:1}
 .wtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .wtags:empty{display:none}
+/* the room for every tag this card could show (93-customize tagRoom) lies unseen under the ones it does show */
+.wtagh{display:grid;align-items:start}.kc.wc .wtagh>span{grid-area:1/1}.wtags.room{visibility:hidden}
 .wtags i{font-style:normal;font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
 .wtags i.good{color:#9bc48a}.wtags i.bad{color:#d98a6a}

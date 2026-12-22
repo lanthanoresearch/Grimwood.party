@@ -269,8 +269,8 @@ function kitField(f) {
 }
 /* clothing and head gear: a card per choice with a line about it and what it changes, measured against wearing
    nothing there (39b-gear wearOf): easier or harder to see, heat, speed, noise, footing, protection */
-function wearTags(k, i) {
-  const a = {...ME.ap, [k]: i}, z = {...ME.ap, [k]: 0}, W = wearOf(a), Z = wearOf(z), out = [];
+function wearTags(k, i, ap = ME.ap) {
+  const a = {...ap, [k]: i}, z = {...ap, [k]: 0}, W = wearOf(a), Z = wearOf(z), out = [];
   const pct = (v, w) => round((v / w - 1) * 100), add_ = (t, good) => out.push([t, good]);
   if (k == 'sg') { if (i == 1) add_('see in the dark', 1); if (i == 2) add_('turns a blow to the head', 1), add_('heavier', 0); return out }
   if (k == 'so') { if (i == 1) add_('stops a limb bleeding', 1); if (i == 2) add_('treats wounds', 1), add_('no life back', 0); return out }
@@ -282,14 +282,27 @@ function wearTags(k, i) {
   const gd = round((W.head + W.neck - Z.head - Z.neck) * 100); if (gd >= 1) add_('protection +' + gd + '%', 1);
   return out;
 }
+/* every tag a card could ever show, whatever else is worn, each at its longest: the card keeps room for all of them */
+const TAGS_ALL = {};
+function tagRoom(k, i) {
+  const id = k + i; if (TAGS_ALL[id]) return TAGS_ALL[id];
+  const M = new Map(), r = rng(7 + i);
+  for (let n = 0; n < 70; n++) for (const [t] of wearTags(k, i, n ? randAp(r) : ME.ap)) {
+    const kind = /see/.test(t) && k != 'sg' ? 'see' : /louder|quieter/.test(t) ? 'noise' : t.split(' ')[0], o = M.get(kind);
+    if (!o || t.length > o.length) M.set(kind, t);
+  }
+  return TAGS_ALL[id] = [...M.values()].map(t => t.replace(/\d+/, '88'));
+}
 function gearField(f) {
   const r = el('div', 'cf kit gear'); r.dataset.k = f.k; r.append(el('div', 'cfh', f.name));
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
   const txt = i => f.k == 'sg' ? SG_TXT[i] : f.k == 'so' ? SO_TXT[i] : ((WEAR[f.k] || [])[i] || {}).txt || '';
   const B = (f.opts || []).map((n, i) => {
     const b = el('button', 'kc wc'); b.setAttribute('role', 'radio');
-    const tg = el('span', 'wtags');
-    b.append(el('b', null, n), el('span', null, txt(i)), tg);
+    const tg = el('span', 'wtags'), room = el('span', 'wtags room'), hold = el('span', 'wtagh');
+    room.setAttribute('aria-hidden', 'true'); for (const t of tagRoom(f.k, i)) room.append(el('i', null, t));
+    hold.append(room, tg);
+    b.append(el('b', null, n), el('span', null, txt(i)), hold);
     b.onclick = () => setAp({...ME.ap, [f.k]: i});
     b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
     g.append(b); return {b, tg, i};
