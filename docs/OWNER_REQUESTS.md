@@ -378,6 +378,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **111.** and slightly the main screen. Like the share button should be a big button at the bottom of the screen. Everything else could be in the 4 grid or whatever, or a 3 grid with friends being a big button or something, but it can be slightly laid out where what's important is better, and shares at the bottom and stuff like that. And just overall, like, give everything a good polish and make sure everything's official and good.
 
+**112.** if you can go ahead and just make sure that there's more like symbols and stuff used, there's some way to make the UI easier for the player to navigate at a glance and stuff, but still detailed enough that a new player can learn what everything does. And keep like the common settings out where anybody can access them, and then if you want more detailed stuff, you can go inside. Like I'd count the monster's health as a detailed or an advanced setting and stuff like that. Go ahead and do some things to just make the game a better experience.
+
 
 ## Appendix: owner messages recorded elsewhere
 
