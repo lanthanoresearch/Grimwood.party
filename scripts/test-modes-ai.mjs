@@ -52,9 +52,12 @@ if (ONLY.includes('hunt')) {
 }
 if (ONLY.includes('night')) {
   ok(night('night', 'm') == 'play', 'survive the night: as the monster, AI hunters');
-  run(200);
+  /* six minutes from warm to frozen in the open: half cold they set out for a fire, and sit by it until warm */
+  let warmed = 0;
+  run(420, 10, () => { warmed = Math.max(warmed, E(`hunters().filter(h=>alive(h)&&warmAt(h)==2).length`)) });
   const c = E(`hunters().filter(alive).map(h=>h.cold||0)`);
-  ok(c.length && c.every(v => v < 1.05), 'survive the night: after 200 s the AI keep out of the worst of the cold (' + c.map(v => v.toFixed(2)).join(' ') + ')');
+  ok(warmed > 0, 'survive the night: AI hunters reach a fire to warm up (' + warmed + ' at once)');
+  ok(c.length && c.every(v => v < 1), 'survive the night: after 7 min nobody is frozen through (' + c.map(v => v.toFixed(2)).join(' ') + ')');
 }
 if (ONLY.includes('classic2')) {
   ok(night('classic', 'h', `SET.mon=2;SET.max=8;`) == 'play', 'classic with two monsters');

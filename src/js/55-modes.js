@@ -90,10 +90,10 @@ function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
   const flares = (minR, say, esc, from) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from), 'the flares')], need: esc ? 1e9 : 1, esc, say});
-  if (id == 'reach') S.push(flares(260, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
+  if (id == 'reach') S.push(flares(400, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
   if (id == 'obj') {
     const camps = P.filter(r => r.t == 'camp'), sc = camps.length >= 2 && rnd() < .34 ? 'fires' : P.length < 3 ? 'flares' : rnd() < .5 || P.length < 5 ? 'truck' : 'radio';
-    if (sc == 'flares') S.push(flares(260, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
+    if (sc == 'flares') S.push(flares(400, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
     else if (sc == 'radio') {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
@@ -170,7 +170,7 @@ const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
 function dirTxt(me, x) {
   const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look), s = a > 0 ? 'left' : 'right', b = abs(a);
   const w = d < 6 ? 'right here' : b < .4 ? 'ahead' : b < 1.2 ? 'ahead, to your ' + s : b < 2.1 ? 'to your ' + s : b < 2.75 ? 'behind you, to your ' + s : 'behind you';
-  return (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : 'The lantern at ' + x.nm) + ': ' + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
+  return (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : x.k == 'warm' ? 'The nearest fire' : 'The lantern at ' + x.nm) + ': ' + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
 }
 
 /* ---------- the host, every step of the night ---------- */
@@ -276,14 +276,22 @@ function respawnM(m) {
 }
 
 /* ---------- the cold (Survive the night) ----------
-   Away from a fire the cold creeps in over about four minutes (a burning torch slows it, running does not stop it);
+   Away from a fire the cold creeps in over about six minutes (a burning torch slows it, running does not stop it);
    by a lit campfire it goes in seconds. Frozen through, you slowly lose life. */
 function warmAt(h) {
   for (const r of REGL) if (r.t == 'camp' && campLit(r) && hypot(r.x - h.pos[0], r.z - h.pos[2]) < 18) { if (dist2(fireP(r), h.pos) < 7) return 2 }
   return h.lt && h.lt.k == 'torch' && h.lt.lit ? 1 : 0;
 }
+/* the nearest campfire within R m: burning (lit=1) or dark (lit=0) */
+function nearFire(p, R, lit = 1) {
+  let b = null, bd = R; for (const r of REGL) if (r.t == 'camp' && !!campLit(r) == !!lit) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < bd) { bd = d; b = r } }
+  return b;
+}
+/* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
+   by a fire it goes in under twenty seconds */
+const coldRate = (w, dt) => w == 2 ? -dt / 18 : dt / (w ? 900 : 360);
 function coldStep(h, dt) {
-  const w = warmAt(h); h.cold = clamp((h.cold || 0) + (w == 2 ? -dt / 18 : dt / (w ? 620 : 240)), 0, 1.25);
+  const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt), 0, 1.25);
   if (h.cold >= 1 && h.state != 'dead') { h.life -= .45 * dt; h.hurtT = G.t; if (h.life <= 0) killH(h, 'cold') }
 }
 /* this page: the frost at the edges of the view, and a word now and then (from your own person, as the host keeps it,
@@ -291,21 +299,30 @@ function coldStep(h, dt) {
 function coldFx(dt) {
   const el_ = document.getElementById('frost'), me = G.me, on = modeOf().cold && me && !me.mon && alive(me) && G.phase == 'play' && !G.winner;
   if (!on) { if (el_) el_.style.opacity = 0; return }
-  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + (w == 2 ? -dt / 18 : dt / (w ? 620 : 240)), 0, 1.25) }
+  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + coldRate(w, dt), 0, 1.25) }
   let f = el_; if (!f) { f = document.createElement('div'); f.id = 'frost'; document.body.append(f) }
   const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
   const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;
-  if (lvl > (coldFx.l || 0)) say(lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.', 4);
+  if (lvl > (coldFx.l || 0)) { const r = nearFire(me.pos, 2000); say((lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.') + (r ? ' ' + dirTxt(me, {k: 'warm', p: fireP(r)}) : ''), 5) }
   coldFx.l = lvl;
 }
 
 /* ---------- AI hunters help (50-ai: after gear, before their crew) ---------- */
 function modeAI(e, A, I, face, scan, dt) {
   const S = curStage(), M = modeOf(); if (!G.md || G.winner) return false;
-  /* the cold: to the nearest lit campfire before it hurts */
-  if (M.cold && (e.cold || 0) > .7) {
-    let b = null, bd = 160; for (const r of REGL) if (r.t == 'camp' && campLit(r)) { const d = hypot(r.x - e.pos[0], r.z - e.pos[2]); if (d < bd) { bd = d; b = r } }
-    if (b) { const p = fireP(b), [x, z] = toW(b, 2.9, 2.4); A.why = 'warm'; if (hypot(x - e.pos[0], z - e.pos[2]) > 1.5) go(e, I, [x, p[1], z], 0, 1); else face(p, .2); return true }
+  /* the cold: to a lit campfire in good time (a fire can be 400 m off: they set out at half cold), and stay until warm;
+     with a burning torch, a dark campfire much nearer is lit instead */
+  if (M.cold) {
+    const c = e.cold || 0; if (c > .45) A.warm = 1; else if (c < .06) A.warm = 0;
+    if (A.warm) {
+      const lit = nearFire(e.pos, 900), dark = e.lt && e.lt.k == 'torch' && e.lt.lit ? nearFire(e.pos, 260, 0) : null;
+      const dl = lit ? hypot(lit.x - e.pos[0], lit.z - e.pos[2]) : 1e9, b = dark && hypot(dark.x - e.pos[0], dark.z - e.pos[2]) < dl - 100 ? dark : lit;
+      if (b) {
+        const p = fireP(b); A.why = 'warm';
+        if (b === dark) { if (dist2(p, e.pos) > 1.9) go(e, I, p, c > .7 && e.en > 25, 1.4); else { face(p, .1); I.use = 1 } return true }
+        const [x, z] = toW(b, 2.9, 2.4); if (hypot(x - e.pos[0], z - e.pos[2]) > 1.5) go(e, I, [x, p[1], z], c > .7 && e.en > 25, 1); else face(p, .2); return true;
+      }
+    }
   }
   if (!S || !S.T || S.k == 'wait') return false;
   const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
@@ -375,12 +392,14 @@ function modeHud(dt) {
   }
   if (id == 'roam' && t) t += ' · ' + (G.md.sc || 0) + ' done';
   if (S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
+  /* Survive the night, getting cold: the arrow points to the nearest fire */
+  if (!x && modeOf().cold && (me.cold || 0) > .3) { const r = nearFire(me.pos, 2000); if (r) x = {k: 'warm', p: fireP(r)} }
   o.querySelector('b').textContent = t;
   const sp = o.querySelector('span'); sp.hidden = !x;
   if (x) {
     const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look);
     sp.firstChild.style.transform = 'rotate(' + (-a * 180 / PI).toFixed(0) + 'deg)';
-    sp.lastChild.textContent = (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.nm[0].toUpperCase() + x.nm.slice(1)) + ' · ' + (d < 6 ? 'here' : fmtDist(d));
+    sp.lastChild.textContent = (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.k == 'warm' ? 'Nearest fire' : x.nm[0].toUpperCase() + x.nm.slice(1)) + ' · ' + (d < 6 ? 'here' : fmtDist(d));
   }
 }
 /* lights at the tasks: a lantern by every place to search or fix, red flares where the way out is (seen from far off) */
