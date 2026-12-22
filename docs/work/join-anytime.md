@@ -149,6 +149,11 @@ always shown as the player (their look, name and profile), never as an AI.
 **Status (stream/leave):** done. `src/js/94c-leave.js` (was 94c-takeover) freezes and drops people; no code path gives a real
 person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, a respawn). How it plays:
 - Told apart by the server's `bye`: without `drop` it is Leave or Remove, with `drop:1` it is anything else (docs/PROTOCOL.md).
+  Neither is ever missed: the server tells the host again after its next snapshot (`gone`), for a host that was reloading or had
+  not taken over yet; a page whose Leave went nowhere (no signal as it was tapped) says it once it is online again; and an old
+  connection dying after the same page is back on a new one (a phone changing networks) is not a disconnect at all.
+- The host can remove someone during a night too (Friends, In this game), also someone disconnected who is not coming back:
+  they drop dead as if they had left, and their place comes free.
 - Frozen: the pose is held (standing, crouched, lying, sitting, up a tree); in the air they land, in water they float on the spot and
   do not tire, knocked down they stay down; a monster opens its hands. A page on its pause screen is there, not disconnected.
 - Left: `how:'left'`, no killer, no gore, no kill sound; out of the creature's hands without a mark; leaving during the sunset, they
@@ -159,4 +164,4 @@ person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, 
   In Hunt a disconnected person who dies comes back to life when their player is here again.
 - Open woods (no end of the night): a disconnected person keeps their place there too; when no place is left the server opens
   another open woods for the next people.
-Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.
+Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.

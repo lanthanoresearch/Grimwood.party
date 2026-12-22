@@ -8,6 +8,7 @@
 //   4. Bram reloads his page: his person stands frozen until he is back in it, exactly as it was.
 //   5. Bram taps Leave: he drops dead with no blood; everyone hears "Bram left the game."; his own profile still opens.
 //   6. Bram joins again with the code: a new person, his old body stays where it fell.
+//      Then he leaves again with no signal at that moment: it still counts as leaving once his page is online.
 //   7. Ada (the host) leaves: Bram hosts now, and Ada lies dead where she left.
 //   8. The night ends: the results name everyone as themselves, "Left the game" for those who left.
 // Usage: node scripts/test-leave-live.mjs [outDir]   (after node scripts/build.mjs; cd server && npm install)
@@ -140,6 +141,7 @@ try {
   ok(await A.E('G.blood.length') == blood && !(await A.E(`window.__ev.some(t=>/^(blood|burst|gib|dead|mdead|snd:scream|snd:crunch|snd:hurt)$/.test(t))`)), 'no blood, no scream, no kill');
   await A.E(`frOpen()`); await A.until(`!$('fr').hidden&&/Bram/.test($('frL').textContent)`, 'Ada\'s Friends panel lists Bram');
   ok(await frIs(A, 'Bram', 'Left the game') && await frIs(A, 'Cleo', 'Disconnected'), 'Ada\'s Friends: Bram "Left the game", Cleo "Disconnected"');
+  ok(await A.E(`(r=>!!r&&!!r.querySelector('.kick'))([...$('frL').querySelectorAll('.frr')].find(r=>r.querySelector('b')&&r.querySelector('b').textContent=='Cleo'))`), 'the host can remove Cleo, who is disconnected');
   await shot(A, '05-friends-host');
   await A.E(`[...$('frL').querySelectorAll('.frr')].find(r=>r.querySelector('b')&&r.querySelector('b').textContent=='Bram').querySelector('.frt').click()`);
   await A.until(`PROF.want&&PROF.want.fc=='${bfc}'&&PROF.want.ai==null`, 'his row opens Bram\'s own profile, not an AI\'s');
@@ -151,6 +153,15 @@ try {
   ok(await B.E(`(e=>e&&e.state=='dead'&&e.name=='Bram')(G.ents.find(e=>e.id==${bram}))`), 'his old body lies there on his page too');
   ok(await A.E(`hunters().filter(h=>h.name=='Bram'&&alive(h)).length==1&&G.ents.find(e=>e.id==${bram}).state=='dead'`), 'one living Bram, the old body stays dead');
   ok(await B.E(`(e=>e.away&&alive(e)&&!e.ai)(${ent('Cleo')})`), 'someone joining late sees Cleo\'s monster frozen');
+
+  log('--- 6b. Bram taps Leave with no signal, and joins once more');
+  const b2 = await B.E('G.me.id'), me2 = `G.ents.find(e=>e.id==${b2})`;
+  await B.E(`Net.sock.close();leaveGame()`);   // the connection is gone as he taps it: his 'bye' goes nowhere
+  await A.until(`${me2}.state=='dead'&&${me2}.how=='left'`, 'the page says it left once it is online again: he drops dead, not frozen for good', 60000);
+  await B.until(`Net.kind=='online'&&!lvLeftGet()`, 'and the page has nothing left to say', 60000);
+  await B.E(`openPlay();playView('join');joinCode('${code}')`);
+  await B.until(`G.phase=='play'&&G.me&&G.me.id!=${b2}&&G.me.id!=${bram}&&alive(G.me)`, 'in once more, as a new person', 120000);
+  await sleep(3000); ok(await B.E(`alive(G.me)&&!G.me.left`) && await A.E(`hunters().filter(h=>h.name=='Bram'&&alive(h)&&!h.left).length==1`), 'and he stays alive');
 
   log('--- 7. Ada (the host) leaves');
   await B.E(`G.phase=='play'`); await A.E(`leaveGame()`);
