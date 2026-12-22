@@ -2,6 +2,7 @@
 // message 104: skin never comes through clothes, plain underclothes under everything).
 // Each look goes through standing, running, crouching, crawling, swimming and lying dead, seen from two sides.
 // Usage: node scripts/shots-garments.mjs [outDir] [only=look,...] [poses=stand,run,...] [w=..] [h=..] [fov=.2 (closer)]
+import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
 const only = arg('only').split(',').filter(Boolean), poseOnly = arg('poses').split(',').filter(Boolean);
@@ -30,8 +31,9 @@ for (const [ln, ap] of Object.entries(looks)) {
     await E(`G.me.ap=cleanAp({...G.me.ap,${ap}});G.me.ap.sx=${/sx:1/.test(ap) ? 1 : 0};__fresh();${js};0`);
     for (const [vn, yaw, pitch] of [['a', .5, -.12], ['b', 3.7, -.3]]) {
       await E(`(()=>{const h=G.me,B=h.rig.W&&h.rig.W.pel,t=B?add(B,[0,${pn == 'stand' || pn == 'run' ? .02 : .05},0]):add(h.pos,[0,.9,0]),D=norm([-Math.sin(${yaw}),${pitch},-Math.cos(${yaw})]);CAMV.force=[madd(t,D,-3.1),D,${+(arg('fov') || .4)}];FP=0;return 0})()`).catch(async () => {});
-      await E(`paused=true;tick(1/1000);tick(1/1000);paused=false;0`);
-      await g.shot(`${ln}-${pn}-${vn}`);
+      /* read straight from the game's canvas, in the same breath as it is drawn: a page screenshot can stall for minutes */
+      const u = await E(`(()=>{window.__NOPOST=1;paused=true;tick(1/1000);tick(1/1000);const u=$('c').toDataURL('image/png');paused=false;return u})()`);
+      writeFileSync(`${g.out}/${ln}-${pn}-${vn}.png`, Buffer.from(u.split(',')[1], 'base64')); console.log('shot', ln, pn, vn);
     }
   }
 }

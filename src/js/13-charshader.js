@@ -82,6 +82,8 @@ void main(){
  if(uKind==1&&M>=16){gore=false;if(!gl_FrontFacing)Ng=-Ng;}
  /* looking in at a hem or a cuff past the end of the covered body (14d-cover): dark lining, not a wound */
  bool lin=uKind==0&&uCov>.5&&gore;if(lin){gore=false;Ng=-Ng;}
+ /* a whole person has no open wound: an inside seen there (a tiny fold of the far, coarse body) is just more cloth */
+ if(gore&&uKind==0&&uPart.x==0.&&uOnly<0.&&dot(uCut,vec4(1.))<.5){gore=false;Ng=-Ng;}
  vec3 N=Ng,gN=Ng;
  vec3 A=vec3(.1);float R=.8,sp=.045,ao=mix(.3,1.,vAO),tr=0.;vec3 em=vec3(0),g=vec3(0),xs=vec3(0);
  bool skin=false;float wet=0.;

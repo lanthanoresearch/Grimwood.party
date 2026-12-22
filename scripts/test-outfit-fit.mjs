@@ -22,7 +22,7 @@
 // turn, in the hardest poses. full: every garment, mix, hat and mask on every body in every pose (hours of one core). spread: the same
 // looks and bodies, each in its own eighth of the poses and half of the views, a little coarser: all of it is met, in
 // about half an hour of one core.
-// Usage: node scripts/test-outfit-fit.mjs [full|spread] [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
+// Usage: node scripts/test-outfit-fit.mjs [full|spread|spread=1..7 (other poses and views)] [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
 // poses=dir keeps the captured poses there for the next run (they take the longest; delete them when the rig changes)
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
@@ -30,7 +30,7 @@ import {skin, camera, frame, draw, png} from './lib-body-raster.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
 const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').split(',').filter(Boolean), part = arg('part'), verbose = process.argv.includes('verbose'), shots = arg('shots'), poseOnly = arg('pose').split(',').filter(Boolean), why = process.argv.includes('why');
 /* the short round: [look, body] pairs, and the poses that asked the most of the clothes */
-const spread = process.argv.includes('spread');
+const spread = process.argv.some(a => /^spread(=|$)/.test(a)), shift = +arg('spread') || 0;
 const short = !process.argv.includes('full') && !spread && !only.length && !bodyOnly.length && !poseOnly.length;
 const SHORT = {man: ['poncho+scarf', 'ghillie-hood', 'hat1', 'face9'], heavywoman: ['coat+scarf', 'vest+scarf', 'face2', 'hood+mask'], woman: ['cloak', 'shell+scarf', 'hat5', 'hood+gasmask'], heavyman: ['hunting+scarf', 'face3', 'hat2', 'scarf']};
 if (short) poseOnly.push('stand', 'run11', 'crouch', 'torch', 'crawl19', 'swim29', 'dead35', 'held19');
@@ -240,7 +240,7 @@ if (part != '2') {
         const sk_ = (m, ps, t) => skin({...m, u8: ps.torn ? tornBones(m.u8) : m.u8, n: m.u8.length / 44}, ps.B, mw, t);
         const posed = ps => ({torn: ps.torn, b: sk_(HU, ps, T), o: L.o && sk_(L.o, ps), k: L.k && sk_(L.k, ps)});
         L.still = posed(P.find(p => p.n == 'stand'));
-        const li = looks.findIndex(x => x[0] == ln) + bodies.findIndex(x => x[0] == bn) * 3;
+        const li = looks.findIndex(x => x[0] == ln) + bodies.findIndex(x => x[0] == bn) * 3 + shift;
         for (const l of fine ? [0, 2] : [1, 3]) for (const ps of P) {
           const pi = P.indexOf(ps); if (spread && (pi + li + l * 2) % 8 && !(l == 0 && /^(stand|held19)$/.test(ps.n))) continue;
           /* what the head wears moves with it: a few poses are enough; so are they for the coarser bodies */
@@ -275,7 +275,7 @@ function clothHoles(o) {
 
 if (part != '1') {
   /* the shader really has the rule the CPU copy above uses, and it is the last word before skin */
-  const fs = await g.E('charFS()'), rule = `if(surf==0&&p.y<${(HU.NECK - .02).toFixed(3)}&&p.y>.5&&abs(p.x)<.38)surf=8;`, i0 = fs.indexOf(rule), i1 = fs.indexOf('if(surf==0){/* skin */');
+  const fs = await g.E('charFS()'), whole = 'if(gore&&uKind==0&&uPart.x==0.&&uOnly<0.&&dot(uCut,vec4(1.))<.5){gore=false;', rule = `if(surf==0&&p.y<${(HU.NECK - .02).toFixed(3)}&&p.y>.5&&abs(p.x)<.38)surf=8;`, i0 = fs.indexOf(rule), i1 = fs.indexOf('if(surf==0){/* skin */');
   const chk = (n, ok, x = '') => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${n}${x ? '  ' + x : ''}`); if (!ok) fails++ };
   /* everything in the shape it was made in */
   const still = new Float32Array(HU.BN * 16); for (let b = 0; b < HU.BN; b++) for (let k = 0; k < 4; k++) still[b * 16 + k * 5] = 1;
@@ -283,12 +283,14 @@ if (part != '1') {
     const {o} = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify({hat: 0, f: 0, sc: 0, ...A})}}),${fine})`), H = clothHoles(o);
     if (H.length || fine) chk(`no holes in the cloth: ${ln}${fine ? '' : ' (far)'}`, !H.length, H.slice(0, 6).map(e => `${(e.l * 100).toFixed(1)} cm round at ${e.p.map(v => v.toFixed(2))}`).join('; '));
   }
-  /* the body is whole: its inside (drawn as raw flesh, for torn bodies) shows nowhere from outside, the boots least of all */
-  for (const l of [0, 1, 2]) {
+  /* the body is whole: its inside (raw flesh, on a torn body) shows nowhere from outside, the boots
+     least of all; and should the far, coarse ones have a fold somewhere, the shader draws it as cloth */
+  for (const l of [0, 1]) {
     let n = 0, at = ''; const ix = HU.idx.subarray(HU.lods[l][0], HU.lods[l][0] + HU.lods[l][1]);
     for (const D of DIRS) { const F = frame(640, 640); draw(F, camera(D, [0, .9, .03], 640, 640, 330), skin({...HU, u8: HU.u8, n: nv}, still, [0, 0, 0, 0, 0]).P, ix, 0); for (let q = 0; q < F.id.length; q++) if (F.id[q] == 0 && !F.fr[q]) { const i = ix[F.tri[q]]; if (bf[i * 11 + 1] < HU.NECK) { n++; at = [0, 1, 2].map(k => bf[i * 11 + k].toFixed(2)) } } }
     chk(`the body and its boots are closed, detail ${l}`, n < 4, n ? n + ' pixels, last at ' + at : '');
   }
+  chk('no flesh on a whole body (shader rule)', fs.includes(whole));
   chk('the body is never drawn without its underclothes (shader rule)', i0 > 0 && i1 > i0 && !/surf=0/.test(fs.slice(i0, i1)));
   /* every triangle from the collar to the middle of the thigh, at each level, with the shader's edge noise at its worst */
   let sk = 0, n = 0;
