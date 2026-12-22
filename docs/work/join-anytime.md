@@ -100,3 +100,19 @@ the player. If they come back (rejoin or reconnect) they take their person back 
 second monster too, on every page (host and everyone else), after a host hand-over, and in every game mode (modes.md; the open
 woods: a real player who leaves stays themselves until the night ends rather than turning into a bot). Tested with real browsers
 and the game server (two or three pages; one leaves in each way) plus Node tests for the AI takeover.
+
+## Added later by the owner (message 99; verbatim in docs/OWNER_REQUESTS.md)
+
+> I'm not positive if it was a thing, but I think there was a glitch where if I left a game that I made, it said like, hey, this person and this person and this person have made a game. Do you want to join now? And it was really complicated and confusing. And when you go to join a game, you should be able to see who hosts them along with the name. So it's like if you're trying to join somebody, but there's a bunch of games named the same thing, you should be able to see like who actually is hosting one.
+
+1. **Leaving your own game is quiet and clear.** Find the confusing prompt: reproduce leaving a game you host (lobby and mid-night,
+   with friends and strangers still in it, after the host hand-over) and every notification, card, toast, push or dialog that
+   follows (friend presence cards "X is playing / Join", invite cards, "game you left is still going", host hand-over notes,
+   open-games prompts). After you leave you get at most one short, plain line ("You left. Mara is hosting now."), and nothing
+   invites you back into the game you just left as if it were a new game made by the people in it. A game you left can still be
+   rejoined from the normal places (the Open games list shows it as "Go back in" if allowed) without a pop-up. Friend-presence
+   cards about a game merge into one card per game ("Mara and 2 others are in Kestrel's game · Join"), never one per person, and
+   never for the game you are in or just left. Same for push notifications.
+2. **Every game shows who hosts it.** In the Open games list, the join-with-code preview, friend cards and invites: the game's
+   name, then "hosted by <host name>" (friend marked as friend), the mode, players and phase. Games with the same name are told
+   apart by their host (and the code). After a host hand-over the shown host updates.
