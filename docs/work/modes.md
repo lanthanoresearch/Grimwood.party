@@ -59,7 +59,12 @@ Built:
   start, or from the last task, crosses no river (AI got stuck at a river bank and never got out); the monsters never
   start within 170 m of a way out; the old car / the truck named by what is there; Quick play fits beside Play on short
   screens; an open game's card in the phone header shows only "OPEN GAME"; a bell when someone leaves mid-night; a
-  joiner held by the mode's rule asks every 6 s.
+  joiner held by the mode's rule asks every 6 s; Escape's flares are 400 m out or more (AI got out in 90 s at 270 m).
+- Survive the night, round 2: every campfire burns from the start; the cold takes six minutes in the open (fifteen
+  with a burning torch); once you are getting cold the task line's arrow and the warning point to the nearest fire;
+  AI set out for a fire at half cold (or light a dark one with their torch) and stay until warm. Before, the AI froze
+  to death because the nearest fire was 420 m away and they only looked within 160 m.
+- Saved setups name a weak, tough or ridiculous monster (Monster toughness, owner msg 93, is in every preset).
 - More tests: `scripts/test-modes-ai.mjs` (Node, no browser: AI hunters play Objectives through its stages, run for
   the flares and get out, come back in Hunt, keep warm in Survive the night; two monsters start far and apart),
   `scripts/test-modes-live.mjs` (server + real browsers: invite, Cancel invite, Not now, Join; bell, toast and lit row
