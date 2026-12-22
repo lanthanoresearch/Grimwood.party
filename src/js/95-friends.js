@@ -42,7 +42,7 @@ function meFrom(me) {
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
   if (me.ap) ME.ap = cleanAp(me.ap);
-  if (me.set && typeof me.set == 'object') { for (const k in SET0) if (k != 'q' && typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
+  if (me.set && typeof me.set == 'object') { for (const k in SET0) if (k != 'q' && typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys}; /* bindings and touch layouts from the account (81-binds) */ bindSync(); touchPosSync() }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
   store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);

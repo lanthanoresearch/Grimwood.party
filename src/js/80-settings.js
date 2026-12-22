@@ -2,14 +2,15 @@
 const $=i=>document.getElementById(i),TOUCH0=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window&&innerWidth<1100;let TOUCH=TOUCH0,DEV=TOUCH0?'touch':'kb';
 const store={get(k,d){try{const v=localStorage.getItem('gw_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('gw_'+k)}catch(e){}}};
 const KEYS0={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',jump:'Space',crouch:'KeyC',act:'KeyE',light:'KeyF',drop:'KeyG',dropl:'KeyX',bind:'KeyH',head:'KeyN',view:'KeyV',sight:'KeyQ',roar:'KeyR',torch:'KeyT'};
-const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump (monster: hold to load a leap)',crouch:'Crouch',act:'Pick up, climb, help someone',light:'Flashlight on or off, put a torch out',drop:'Drop what you hold',dropl:'Drop your light',bind:'Tie off your wound',head:'Take off goggles or helmet',view:'First or third person',sight:'Monster: night sight',roar:'Monster: roar',torch:'Torch higher or lower (mouse wheel too)'};
 /* ready-made layouts */
-const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',torch:'KeyQ'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'KeyP',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash'}]};
+const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',torch:'KeyQ'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'Quote',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash'}]};
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
-const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9};
-const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side'};
+const SET0={tut:0,warn:0,hint:true,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',/* 81-binds */kb:{},pb:{},posL:null,posP:null,dz:.17,vib:1,aas:1,ctlAdv:false};
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
+/* defaults reviewed (owner message 84): what you can pick up is shown, and crouch cycles stand, crouch, lie down on every
+   input. Settings saved before then had the old defaults stored, so they move over once (S.sv) */
+if((S.sv|0)<2){S.hint=true;if(S.crouchToggle===false)delete S.crouchToggle;S.sv=2}
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
 /* stays the same for one player on every device, so a match can recognise them when they return */
 const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
@@ -111,40 +112,21 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}
  /* the short tabs: one column, each option with what it does under its name */
  if(/^(game|display|sound|access|notify|account)$/.test(setTab)){p.dataset.one=1;for(const r of p.querySelectorAll('.sr[data-hint]')){const l=r.querySelector('.srl');if(l&&!l.querySelector('small'))l.append(el('small',null,r.dataset.hint))}}
- if(setTab=='controls'){const dev=S.input=='auto'?DEV:S.input,c=ctlTab||dev;
-  /* sub-tabs: what is common to every way of playing, then each one's own setup */
-  const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of[['gen','General'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']]){const b=el('button',null,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;drawSet()};sb.append(b)}p.append(sb);
-  if(c=='gen'){p.append(
-   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'Auto uses whatever you last touched. The dot in the tabs above shows what you are using now.'),
-   sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v),x=>x.toFixed(1)+'x','How fast the camera turns with a mouse, a finger or a stick.'),
-   togCtl('Flip up and down',S.inv,sv(v=>S.inv=v),'Push up to look down, like a flight stick.'),
-   togCtl('Hold to run',!S.runToggle,sv(v=>S.runToggle=!v),'On: run while you hold the run button. Off: tap it once to run, again to stop.'),
-   togCtl('Tap to crouch',S.crouchToggle??!!TOUCH0,sv(v=>S.crouchToggle=v),'On: each tap goes stand, crouch, lie down. Off: hold to crouch, tap twice quickly to lie down.'),
-   togCtl('Hold to aim',!S.aimToggle,sv(v=>S.aimToggle=!v),'On: aim a gun while you hold aim. Off: tap aim once to raise it, again to lower it.'))}
-  else if(c=='touch'){const x=(k,n)=>togCtl(n,S.x[k],sv(v=>{S.x[k]=v;buildTouch()}),'A button of its own for this. The main buttons already work out what you mean.');
-   p.append(segCtl('Layout',Object.entries(TLY).map(([k,v])=>[k,v[0]]),S.tly,sv(v=>{S.tly=v;Object.assign(S,JSON.parse(JSON.stringify(TLY[v][1])));buildTouch()}),'Ready-made button layouts. Left-handed puts the stick on the right.'),
-    btnCtl('Buttons','Move and resize',()=>openEdit(),'Drag each button where your thumbs want it, and make them bigger or smaller.'),
-    togCtl('Show the thumb stick',S.vis,sv(v=>{S.vis=v;buildTouch()}),'The ring under your left thumb. It works the same when hidden.'),
-    sldCtl('Button visibility',.25,1,.05,S.op,sv(v=>{S.op=v;buildTouch()}),null,'Fainter buttons show more of the woods.'),
-    setHead('Extra buttons'),x('drop','Drop'),/* Throw is always there while you hold something (86-hud-touch) */x('light','Torch or flashlight'),x('bind','Tie off your wound'),x('view','First or third person'),x('roar','Roar'))}
-  else if(c=='kb'){p.dataset.two=1;p.append(segCtl('Layout',Object.entries(KBL).map(([k,v])=>[k,v[0]]),S.kbl,sv(v=>{S.kbl=v;S.keys={...KEYS0,...KBL[v][1]}}),'Ready-made key layouts. Pick one, then change any key below.'),
-    setNote('Left mouse uses what is in your hands. Right mouse aims a gun or throws. With only a light in hand, hold left mouse to put it out.'));
-   for(const a in KEYN){const b=el('button','key'+(capt==a?' w':''),capt==a?'Press a key':keyName(S.keys[a]));b.onclick=()=>{capt=a;drawSet()};p.append(setRow(KEYN[a],b,capt==a?'Press the key you want. Esc keeps the old one.':'Select, then press the key you want.','kr'))}}
-  else{const g=padOf();p.dataset.two=1;p.append(setNote(g?'Connected: '+g.id.replace(/\(.*$/,'').trim().slice(0,40):'Connect a controller and press any button on it.'),segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>{S.ply=v;S.padK={}}),'Ready-made button layouts for a controller. Pick one, then change any button below.'),btnCtl('Your buttons','Reset',()=>{S.padK={};padCapt=null;saveAll();drawSet()},'Back to the layout above.'));const M=padMap();for(const[a,n]of[['use','Use: swing, bash, fire'],['aim','Aim a gun, or hold to aim a throw'],['act','Pick up, climb, help, drop'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light. Monster: night sight'],['drop','Drop'],['bind','Tie off your wound'],['roar','Monster: roar'],['view','First or third person'],['head','Take off goggles or helmet'],['menu','Menu']]){const b=el('button','key'+(padCapt==a?' w':''),padCapt==a?'Press a button':padName(M[a]));b.onclick=()=>{padCapt=padCapt==a?null:a;drawSet()};p.append(setRow(n,b,padCapt==a?'Press the button you want on the controller. Select again to keep the old one.':'Select, then press the button you want.','kr'))}}}
+ if(setTab=='controls')drawControls(p)/* 81-binds */;
  if(setTab=='account')drawAccount(p);
  if(setTab=='notify')drawNotify(p);
  setHint(SETHINT[setTab]||'');
  if(fi>=0){p.scrollTop=st;const nl=[...p.querySelectorAll('button,input')],n=nl[min(fi,nl.length-1)];n&&n.focus({preventScroll:true})}}
-addEventListener('keydown',e=>{if(!capt)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!='Escape'){for(const k in S.keys)if(S.keys[k]==e.code)S.keys[k]=S.keys[capt];S.keys[capt]=e.code;saveAll()}capt=null;drawSet()},true);
+/* setting a key, a mouse button or a controller button: 81-binds (BCAP) */
 
 /* --- controllers --- */
 const padOf=()=>{try{return[...navigator.getGamepads()].find(g=>g&&g.connected&&g.buttons.length>9)||null}catch(e){return null}};
-/* a layout, then any button you set yourself (S.padK: action -> button) */
-const padMap=()=>({...PAD0,...(PLY[S.ply]||PLY.std)[1],...(S.padK||{})});
-/* setting a controller button: the next button pressed on the controller (86-hud-touch padPoll) */
-let padCapt=null;
-function padAssign(a,i){const M=padMap(),k={...(S.padK||{})};/* the action that had this button takes this one's old button */for(const b in M)if(b!=a&&b!='swap'&&M[b]===i)k[b]=M[a];k[a]=i;S.padK=k;saveAll()}
-const padName=i=>{const g=padOf(),ps=g&&/054c|dualsense|dualshock|playstation/i.test(g.id);return(ps?['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3']:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Press left stick','Press right stick'])[i]||['D-pad up','D-pad down','D-pad left','D-pad right'][i-12]||'?'};
+/* each action's first controller input (a token: 'b7' a button, 'a1-' a stick direction; 81-binds), and whether the sticks are swapped */
+const padMap=()=>{const o={swap:(PLY[S.ply]||PLY.std)[1].swap};for(const A of ACTS)o[A.id]=bindsOf('pad',A.id)[0];o.menu=o.pause;return o};
+/* a controller input's name, in the words printed on that controller (Xbox, PlayStation, Switch or a generic pad) */
+const padName=t=>{if(t==null||t==='')return'Not set';if(typeof t=='number')t='b'+t;const g=padOf(),id=g?g.id:'',ps=/054c|dualsense|dualshock|playstation/i.test(id),nx=/057e|nintendo|switch|joy-con/i.test(id);
+ const a=/^a(\d+)([+-])$/.exec(t);if(a){const i=+a[1],u=a[2]=='+';return i==0?(u?'Left stick right':'Left stick left'):i==1?(u?'Left stick down':'Left stick up'):i==2?(u?'Right stick right':'Right stick left'):i==3?(u?'Right stick down':'Right stick up'):'Axis '+(i+1)+(u?' +':' -')}
+ const i=+t.slice(1);return(ps?['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3']:nx?['B','A','Y','X','L','R','ZL','ZR','Minus','Plus','Left stick press','Right stick press']:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick press','Right stick press'])[i]||['D-pad up','D-pad down','D-pad left','D-pad right','Home'][i-12]||'Button '+(i+1)};
 function setDev(d,force){if(S.input!='auto'&&d!=S.input)return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
 addEventListener('pointerdown',e=>setDev(e.pointerType=='touch'||e.pointerType=='pen'?'touch':'kb'),true);addEventListener('keydown',()=>setDev('kb'),true);addEventListener('mousemove',e=>{if(abs(e.movementX)+abs(e.movementY)>6&&!e.sourceCapabilities?.firesTouchEvents&&DEV=='pad')setDev('kb')},true);addEventListener('gamepadconnected',()=>{setDev('pad');toast('Controller connected')});addEventListener('gamepaddisconnected',()=>{if(!padOf())setDev(TOUCH0?'touch':'kb')});
 if(S.input!='auto')setTimeout(()=>setDev(S.input,1),0);

@@ -10,7 +10,7 @@ function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?PALM[e.skin||0]:p
 
 /* ===== Simulation. Host-authoritative: everything here can move to a server unchanged (no DOM, no GL) ===== */
 const TWO={fork:1,shotgun:1,axe:1},LIGHTK={torch:1,flash:1},HEADK={nvg:1,helm:1};
-const WPN={none:{d:6,r:1.9,t:.65},torch:{d:9,r:2.2,t:.6,fire:1},flash:{d:7,r:1.8,t:.6},stick:{d:16,r:2.5,t:.75,hp:7},bar:{d:25,r:2.3,t:.78},fork:{d:38,r:3.1,t:.85},axe:{d:52,r:2.5,t:1.15},rock:{d:15,r:1.8,t:.7},revolver:{d:15,r:1.9,t:.7},shotgun:{d:26,r:2.5,t:.95},tq:{d:4,r:1.6,t:.6}};
+const WPN={none:{d:6,r:1.9,t:.65},torch:{d:9,r:2.2,t:.6,fire:1},flash:{d:7,r:2.05,t:.6},stick:{d:16,r:2.5,t:.75,hp:7},bar:{d:25,r:2.3,t:.78},fork:{d:38,r:3.1,t:.85},axe:{d:52,r:2.5,t:1.15},rock:{d:15,r:1.95,t:.7},revolver:{d:15,r:1.9,t:.7},shotgun:{d:26,r:2.5,t:.95},tq:{d:4,r:1.6,t:.6}};
 const NAMES={torch:'torch',flash:'flashlight',stick:'stick',bar:'crowbar',fork:'pitchfork',axe:'axe',rock:'rock',revolver:'revolver',shotgun:'shotgun',tq:'tourniquet',nvg:'night vision goggles',helm:'helmet',boulder:'boulder'};
 const THROWD={rock:26,stick:10,fork:42,axe:46,torch:16,boulder:60,bar:24,revolver:12,shotgun:18,flash:8,tq:2};
 const LN=['aL','aR','lL','lR'],LIMBN=['left arm','right arm','left leg','right leg'];
@@ -87,7 +87,7 @@ function raySeg(o,d,a,b){let best=9,bt=0;for(let i=0;i<=4;i++){const p=mix3(a,b,
 /* how well the AI plays: the creature's difficulty, and how capable your friends are */
 const hardOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.hard)??1,compOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.comp)??1;
 function strike(m){const o=m.aimO||add(m.pos,[0,2.9,0]);let d=m.aimD||aimDir(m);const f=dirOf(m.yaw);/* the one it locked on to when the swing began, else whoever is in front (46-monster-play.js) */let H=monLocked(m,MA.range+.4),B=1e9;if(!H)for(const h of hunters()){if(h.state=='dead'||h.state=='held'||h.state=='pinned'||h.grabT>G.t)continue;const v=sub(h.pos,m.pos),r=hypot(v[0],v[2]);if(r>4||abs(v[1])>2.6)continue;const c=r<.9?1:(v[0]*f[0]+v[2]*f[2])/r;if(c<.35)continue;const s=r+(1-c)*3;if(s<B){B=s;H=h}}
- if(!H)return false;/* the claws only reach so far: a hunter who got clear in the wind-up is raked or missed (46-monster-play) */const RC=monReach(m,H,m.ground?MA.reach:MA.grabAir+.3);if(!RC){emit('snd',{n:'whoosh',p:m.pos});return false}d=monMagnet(o,d,H);const P=H.rig.w;let part='torso',bd=9;if(P&&P.hea)for(const[n,a,b]of PARTS){if(typeof n=='number'&&!H.limb[n])continue;let A=P[a],C=P[b];if(n=='head')C=madd(C,sub(C,A),1.4);const q=raySeg(o,d,A,C)[0]-(n=='head'?.1:n=='torso'?.15:.05);if(q<bd){bd=q;part=n}}else bd=0;
+ if(!H)return false;/* the claws only reach so far: a hunter who got clear in the wind-up is raked or missed (46-monster-play) */const RC=monReach(m,H,m.ground?MA.reach:MA.grabAir+.3);if(!RC){emit('snd',{n:'whoosh',p:m.pos});return false}d=monMagnet(o,d,H,m.aas??1);const P=H.rig.w;let part='torso',bd=9;if(P&&P.hea)for(const[n,a,b]of PARTS){if(typeof n=='number'&&!H.limb[n])continue;let A=P[a],C=P[b];if(n=='head')C=madd(C,sub(C,A),1.4);const q=raySeg(o,d,A,C)[0]-(n=='head'?.1:n=='torso'?.15:.05);if(q<bd){bd=q;part=n}}else bd=0;
  if(bd>1.25){emit('snd',{n:'whoosh',p:m.pos});return false}if(bd>.78||RC<2){/* near miss: claws rake them */blowTo(H,11+random()*9,m);H.hurtT=G.t;H.vel[0]+=f[0]*4;H.vel[2]+=f[2]*4;m.cd=1.2;m.ate=G.t;return true}
  H.lastMon=m.id;const arm=[0,1].filter(i=>H.limb[i]),any=[0,1,2,3].filter(i=>H.limb[i]);
  /* a player's well aimed blow at the one it locked on to takes them (46-monster-play: no dice) */if(!m.ai&&bd<=.42&&m.anim&&H.id==m.anim.tg)part=part=='head'?'head':'torso';else if(typeof part=='number'&&(H.state=='crawl'||H.state=='down')&&random()<.6)part='torso';else if(bd>.42&&typeof part!='number'&&any.length)part=any[floor(random()*any.length)];
@@ -201,7 +201,7 @@ function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a too
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){waterDead(m,dt);return}
  if(G.t-m.hitT>30&&m.life<m.maxLife)m.life=min(m.maxLife,m.life+dt*1.3*m.maxLife/700);
  if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
- m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;if(m.anim){m.anim.t+=dt*(m.anim.sp||1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
+ m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;m.aas=I.aa??1;if(m.anim){m.anim.t+=dt*(m.anim.sp||1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=m.carry=='boulder';
  waterStep(m,dt);if(m.state=='dead')return;
  if(m.state=='kill'){killStep(m,dt);return}

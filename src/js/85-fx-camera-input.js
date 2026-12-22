@@ -45,7 +45,7 @@ return[o,D]}
 const stance=()=>{const h=IN.d.crouch&&performance.now()-(IN.ct||0)>260;return min(2,(IN.st||0)+(h?1:0))};
 function crDown(){IN.ct=performance.now();IN.d.crouch=1}function crUp(){if(IN.d.crouch&&performance.now()-IN.ct<=260)IN.st=((IN.st||0)+1)%3;IN.d.crouch=0}
 function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&(k.crouch||IN.cr)?1:0;if(I.jump&&IN.st&&!e.mon){IN.st=0;I.jump=0}I.use=k.act?1:0;if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);I.th=torchInput(e);/* the creature in first person too (40-sim: it faces where it looks) */I.fp=S.fp?1:0;
- const D=CAMV.Da||CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:huntAimAt(e,O,D)/* 88-weapons */,eye=aimEye(e),v=sub(tg,eye);if(!e.mon)I.at=tg.map(q=>round(q*100)/100);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D}
+ const D=CAMV.Da||CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:huntAimAt(e,O,D)/* 88-weapons */,eye=aimEye(e),v=sub(tg,eye);if(!e.mon)I.at=tg.map(q=>round(q*100)/100);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D;/* how strongly its blows are pulled onto a hunter (Settings, Aim help; 46-monster-play monMagnet) */I.aa=S.aas??1}
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
@@ -55,7 +55,7 @@ function useUp(){const e=G.me,K=IN.uk;if(!K)return;const dt=performance.now()-IN
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
 function actDown(drop){const e=G.me;if(!e||!playing()||paused)return;IN.at=performance.now();IN.an=!!(e.mon?interact(e)||findTree(e,1.3)&&!e.tool:interact(e));IN.d.act=1;IN.ad=drop}
 function actUp(){const e=G.me;IN.d.act=0;if(e&&IN.ad&&!IN.an&&performance.now()-IN.at<380&&alive(e))IN.e.g=1;IN.ad=0}
-function holdTick(e){/* holding Use with a light: put the torch out, click the flashlight */if(IN.uk&&!IN.uh&&performance.now()-IN.ut>620&&e.lt&&!e.mon&&(IN.uk=='bulb'||IN.uk=='hit')&&!e.anim&&!monNear(e)){IN.uh=1;IN.e.f=1}if(IN.aid&&!IN.an)0;if(IN.aid&&!interact(e))IN.d.bind=1}
+function holdTick(e){/* holding Use with only a light in your hands: put the torch out, click the flashlight. Never while a weapon or a rock is in the other hand: holding attack with it must not put your torch out */if(IN.uk&&!IN.uh&&performance.now()-IN.ut>620&&e.lt&&!e.mon&&(IN.uk=='bulb'||IN.uk=='hit'&&!e.tool)&&!e.anim&&!monNear(e)){IN.uh=1;IN.e.f=1}if(IN.aid&&!IN.an)0;if(IN.aid&&!interact(e))IN.d.bind=1}
 function say(t,s=3){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,s*1000)}
 /* --- frame --- */
 let last=0,T0=0,running=false,paused=false,waiting=0,ftA=16,ftN=0,netT=0,inT=0,menuR=null;

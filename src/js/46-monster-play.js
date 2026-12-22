@@ -57,9 +57,10 @@ function monLocked(m, R) {
   return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) ? H : null;
 }
 /* pull the aim ray toward the target's chest when it is roughly right */
-function monMagnet(o, d, H) {
+function monMagnet(o, d, H, s = 1) {
   const W = H.rig && H.rig.w, c = W && W.che ? W.che : add(H.pos, [0, H.state == 'crawl' || H.state == 'down' ? .35 : 1.2, 0]);
-  const to = norm(sub(c, o)), ang = acos(clamp(dot(d, to), -1, 1)), k = smooth(MA.mag0, MA.mag1, ang);
+  /* s: the player's Aim help setting (0 none, 1 full); the AI always gets the full pull */
+  const to = norm(sub(c, o)), ang = acos(clamp(dot(d, to), -1, 1)), k = smooth(MA.mag0, MA.mag1, ang) * clamp(s, 0, 1);
   return k > 0 ? norm(mix3(d, to, k)) : d;
 }
 /* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 3 m) */

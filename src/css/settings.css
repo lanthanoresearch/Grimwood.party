@@ -118,3 +118,23 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 #pane[data-one]{grid-template-columns:minmax(0,1fr);max-width:680px}
 #pane[data-one] .sr{min-height:calc(var(--hit) + 18px);padding:6px 0}
 #pane[data-one] .srl small{font-size:var(--fs-xs);margin-top:3px}
+
+/* ===== Controls: the binding rows, clashes, the touch layout editor (81-binds) ===== */
+#pane>.kr2,#pane>.bcon{grid-column:1/-1}
+.kr2{grid-template-columns:minmax(0,1fr) auto auto auto;gap:var(--s3)}
+.kr2 .srl{font-size:var(--fs-s)}
+.kr2 .key{min-width:122px;max-width:178px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key.none{color:var(--dim);border-style:dashed}
+.key.clash{border-color:rgba(232,105,43,.75);box-shadow:inset 0 0 0 1px rgba(232,105,43,.22)}
+.kz{width:var(--hit-s);height:var(--hit-s);display:grid;place-items:center;border-radius:var(--r);color:var(--dim);flex:none}
+.kz svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kz:disabled{opacity:.22}.kz:not(:disabled):hover{color:var(--ink)}
+.bcon{border:1px solid rgba(232,105,43,.5);background:rgba(232,105,43,.08);border-radius:8px;padding:10px 12px;display:grid;gap:8px;margin:4px 0}
+.bcon p{margin:0;color:#f3b48f;font-size:var(--fs-s)}
+.bcon .row{display:flex;gap:8px;flex-wrap:wrap}.bcon .sm{min-height:var(--hit-s);padding:0 14px;font-size:var(--fs-s)}
+@media (max-width:620px),(max-height:500px){.kr2{gap:6px}.kr2 .key{min-width:86px;max-width:118px;padding:0 6px;font-size:var(--fs-xs)}.kz{width:34px}}
+#edit .tb.sel{outline:2px solid var(--em);outline-offset:3px}
+#edit .esel{display:grid;gap:6px;justify-items:center;width:100%;padding:8px 10px;border-radius:10px;background:rgba(6,8,7,.72)}
+#edit .esel .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+#edit .esel .f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;width:100%}
+#edit .esel .sm{min-height:34px;padding:0 12px;font-size:var(--fs-s)}
