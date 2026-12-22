@@ -1,6 +1,7 @@
 // Screenshots of the achievements: the main menu's button, the page (all, one category, a tile opened, secrets),
 // at phone sizes (sideways and upright), a tablet and desktops, with a mix of unlocked, in progress and locked.
-// Also checks that nothing spills off the screen and that keys, the controller's D-pad, B and the browser's Back work.
+// Also checks that nothing spills off the screen and that keys, the controller's D-pad, B and the browser's Back work,
+// and the All / Done / Not yet filter (owner msg 96): what it shows, with the categories, empty results, remembered.
 // Usage: node scripts/shots-ach.mjs [outDir] [sizes=desk,side,...]     (needs: node scripts/build.mjs)
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -17,7 +18,7 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 for (const sz of SIZES) {
   const [w, h] = ALL[sz], phone = w < 900 || h < 500;
   const ctx = await b.newContext({viewport: {width: w, height: h}, ...(phone ? {isMobile: true, hasTouch: true} : {}), deviceScaleFactor: 1});
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000);   // a crowded machine is slow
   p.on('pageerror', e => errs.push(sz + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(sz + ' console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', '"Ada"') } catch (e) {} });
@@ -53,6 +54,30 @@ for (const sz of SIZES) {
   await E(`$('achCats').querySelector('[data-v=expl]').click()`); await sleep(100);
   await E(`const t=$('achL').querySelector('.acht:not(.on)');t&&t.click();0`); await shot('04-page-explore-open');
   await E(`$('achCats').querySelector('[data-v=secret]').click()`); await sleep(100); await shot('05-page-secrets');
+  /* the filter (owner msg 96): All / Done / Not yet, with the categories; a tap or a click on a phone or a desk */
+  const fpress = async f => { if (phone) await p.tap('#achF [data-f=' + f + ']', {timeout: 120000}); else await p.click('#achF [data-f=' + f + ']', {timeout: 120000}); await sleep(120) };
+  await E(`$('achCats').querySelector('[data-v=all]').click()`);
+  await fits('#achF, #achF *', 'the filter');
+  await fpress('done'); await shot('05b-filter-done');
+  ok(await E(`(()=>{const T=[...$('achL').querySelectorAll('.acht')];return T.length==ACH.filter(a=>achHas(a.id)).length&&T.every(t=>t.classList.contains('on'))})()`), sz + ' Done shows only the unlocked ones, all of them');
+  ok(await E(`[...$('achL').querySelectorAll('.achh span')].every(s=>{const k=ACH_CATS.find(c=>c[1]==s.textContent)[0];return ACH.some(a=>a.cat==k&&achHas(a.id))})`), sz + ' Done: headings only for categories with something done');
+  ok(await E(`$('achF').querySelector('[aria-pressed=true]').dataset.f=='done'&&store.get('achf')=='done'`), sz + ' Done is marked and kept');
+  ok(await E(`[...$('achCats').children].every(b=>{const k=b.dataset.v,L=k=='all'?ACH:ACH.filter(a=>a.cat==k);return b.querySelector('small').textContent==L.filter(a=>achHas(a.id)).length+'/'+L.length})`), sz + ' the category counts stay done/total');
+  await fpress('todo'); await E(`$('achCats').querySelector('[data-v=mon]').click()`); await sleep(120); await shot('05c-filter-todo-monster');
+  ok(await E(`(()=>{const T=[...$('achL').querySelectorAll('.acht')];return T.length==ACH.filter(a=>a.cat=='mon'&&!achHas(a.id)).length&&T.every(t=>!t.classList.contains('on')&&ACH_BY[t.dataset.id].cat=='mon')})()`), sz + ' Not yet + Monster: only its locked ones');
+  await E(`$('achCats').querySelector('[data-v=all]').click()`); await sleep(80);
+  ok(await E(`(()=>{const T=[...$('achL').querySelectorAll('.acht')];return T.length==ACH.filter(a=>!achHas(a.id)).length&&$('achL').querySelectorAll('.acht.hid').length==ACH.filter(a=>!achShown(a)).length})()`), sz + ' Not yet: every locked one, the secrets still as ???');
+  /* empty results say so plainly: nothing done in a category; everything done in one */
+  await E(`window.__got=JSON.stringify(ACHS.got);for(const a of ACH)if(a.cat=='soc')delete ACHS.got[a.id];else if(a.cat=='look')ACHS.got[a.id]=Date.now()-864e5;ACHP.cat='look';achDraw();0`); await sleep(100); await shot('05d-filter-all-done-here');
+  ok(await E(`$('achL').querySelectorAll('.acht').length==0&&$('achL').textContent=='All done here'`), sz + ' Not yet with everything done: All done here');
+  await fpress('done'); await E(`$('achCats').querySelector('[data-v=soc]').click()`); await sleep(100); await shot('05e-filter-nothing-done');
+  ok(await E(`$('achL').querySelectorAll('.acht').length==0&&$('achL').textContent=='Nothing done here yet'`), sz + ' Done with nothing done: Nothing done here yet');
+  await E(`ACHS.got=JSON.parse(window.__got);achDraw();0`);
+  /* remembered: closed and opened again, and as a fresh start reads it (store key achf) */
+  await E(`achClose();$('bAch').click();0`); await sleep(100);
+  ok(await E(`ACHP.f=='done'&&$('achF').querySelector('[aria-pressed=true]').dataset.f=='done'&&$('achL').querySelectorAll('.acht:not(.on)').length==0&&store.get('achf')=='done'`), sz + ' the filter is remembered after reopening');
+  await E(`$('achCats').querySelector('[data-v=all]').click()`); await fpress('all');
+  ok(await E(`$('achL').querySelectorAll('.acht').length==ACH.length&&store.get('achf')=='all'`), sz + ' All shows every one again');
   /* Back closes it, like every other page (the browser's Back, Esc, the controller's B) */
   if (sz == 'desk' || sz == 'side') {
     await E(`navStep();0`); ok(await E(`$('ach').hidden`), sz + ' Back closes the page');
@@ -60,12 +85,29 @@ for (const sz of SIZES) {
     ok(await E(`!$('menu').hidden&&G.phase=='menu'`), sz + ' and leaves you on the main menu');
     /* keyboard: arrows move between the categories and into the list */
     await E(`DEV='key';$('bAch').click()`); await sleep(80);
+    /* the page puts the focus on the chosen category a moment after it opens (slow on a crowded machine) */
+    await p.waitForFunction(() => document.activeElement && document.activeElement.classList.contains('achcat'), null, {timeout: 20000}).catch(() => {});
     await p.keyboard.press('ArrowDown'); await sleep(40);
     const f1 = await E(`document.activeElement&&document.activeElement.className`);
     await p.keyboard.press('ArrowRight'); await sleep(40);
     const f2 = await E(`document.activeElement&&document.activeElement.className`);
     ok(/achcat|acht/.test(f1) && /acht/.test(f2), sz + ' arrows reach the categories and the tiles: ' + f1 + ' / ' + f2);
     await p.keyboard.press('Enter'); await sleep(40); await shot('06-keys');
+    /* the filter with the keys and the D-pad: up from the categories reaches it, left and right step along it, Enter picks */
+    await E(`$('achCats').querySelector('[data-v=all]').focus();0`);
+    await p.keyboard.press('ArrowUp'); await sleep(40); await p.keyboard.press('ArrowUp'); await sleep(40);
+    ok(await E(`$('ach').contains(document.activeElement)`), sz + ' arrows stay inside the page');
+    await E(`$('achF').children[1].focus();0`); await p.keyboard.press('ArrowRight'); await sleep(40);
+    ok(await E(`document.activeElement==$('achF').children[2]`), sz + ' arrows step along the filter');
+    await p.keyboard.press('Enter'); await sleep(80);
+    ok(await E(`ACHP.f=='todo'&&!$('achL').querySelector('.acht.on')`), sz + ' Enter picks Not yet');
+    await E(`$('achCats').querySelector('[data-v=all]').focus();for(let i=0;i<4;i++)padNav(0,-1);0`);
+    ok(await E(`$('ach').contains(document.activeElement)`), sz + ' the D-pad stays inside the page');
+    await E(`$('achF').children[0].focus();padNav(1,0);0`);
+    ok(await E(`document.activeElement==$('achF').children[1]`), sz + ' the D-pad steps along the filter');
+    await E(`document.activeElement.click();0`); await sleep(60);
+    ok(await E(`ACHP.f=='done'`), sz + ' A picks Done');
+    await E(`$('achF').children[0].click();0`);
     await E(`achClose()`);
   } else await E(`achClose()`);
   /* the toast over the menu */
