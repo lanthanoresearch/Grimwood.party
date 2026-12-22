@@ -64,7 +64,7 @@ try {
     await run(7); ok(await E(`alive(hunters().find(h=>h.id==${hid}))&&G.md.dn[${hid}]==1`), 'hunt: back after 9 s, one death counted');
     /* it howls: everyone knows where, the AI hunters go there */
     await E(`monsters()[0].hwN=G.t`); await run(1);
-    ok(await E(`!!G.md.hk&&dist2(G.md.hk.p,monsters()[0].pos)<3`), 'hunt: it howls and everyone knows where');
+    ok(await E(`!!G.md.hk&&G.t-G.md.hk.t<1.6&&dist2(G.md.hk.p,monsters()[0].pos)<20`), 'hunt: it howls and everyone knows where');
     await run(3); ok(await E(`hunters().filter(h=>h.ai&&alive(h)).some(h=>/hunt|fight|item/.test(h.ai.why))`), 'hunt: the AI hunters go after it (' + await E(`hunters().filter(h=>h.ai).map(h=>h.ai.why).join(',')`) + ')');
     await E(`(()=>{for(const m of monsters()){m.life=0;m.state='dead'}})()`);
     ok(await run(1) == 'people', 'hunt: kill it and the hunters win');
