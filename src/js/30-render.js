@@ -98,16 +98,18 @@ void main(){
 #endif
 }`;
 /* the character shaders (people and the monster) live in 13-charshader.js */
-const IVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uIm[16];uniform float uTime,uFarT;out vec2 vU;out vec3 vP;flat out vec3 vR,vF;flat out float vH;
-void main(){int k=int(iQ.x);vec4 m=uIm[k];vec3 f=normalize(vec3(uCam.x-iP.x,0.,uCam.z-iP.z));vec3 r=vec3(f.z,0.,-f.x)*(iQ.y>.5?1.:-1.);float s=iP.w;vec3 P=iP.xyz+r*aP.x*m.x*s+vec3(0,m.y+(m.z-m.y)*aP.y,0)*s;if(uFarT>0.&&distance(iP.xz,uCam.xz)<uFarT)P=vec3(0,-999,0);vP=P+f*.8*s;vR=r;vF=f;vU=vec2((float(k%8)+aP.x*.5+.5)/8.,(float(k/8)+aP.y)/2.);vH=iQ.z;gl_Position=uVP*vec4(P,1.);}`;
-const IFS=`in vec2 vU;in vec3 vP;flat in vec3 vR,vF;flat in float vH;uniform sampler2D uIA,uIN;out vec4 o;${LIT}
-void main(){vec4 A=texture(uIA,vU);vec2 sz=vec2(textureSize(uIA,0));vec2 dx=dFdx(vU)*sz,dy=dFdy(vU)*sz;float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));float al=A.a*(1.+lod*.3);
+const IVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uIm[16];uniform float uTime,uFarT;out vec2 vU;out vec3 vP;flat out vec3 vR,vF;flat out float vH;flat out vec2 vC;
+void main(){int k=int(iQ.x);vC=vec2(k%8,k/8);vec4 m=uIm[k];vec3 f=normalize(vec3(uCam.x-iP.x,0.,uCam.z-iP.z));vec3 r=vec3(f.z,0.,-f.x)*(iQ.y>.5?1.:-1.);float s=iP.w;vec3 P=iP.xyz+r*aP.x*m.x*s+vec3(0,m.y+(m.z-m.y)*aP.y,0)*s;if(uFarT>0.&&distance(iP.xz,uCam.xz)<uFarT)P=vec3(0,-999,0);vP=P+f*.8*s;vR=r;vF=f;vU=vec2((float(k%8)+aP.x*.5+.5)/8.,(float(k/8)+aP.y)/2.);vH=iQ.z;gl_Position=uVP*vec4(P,1.);}`;
+const IFS=`in vec2 vU;in vec3 vP;flat in vec3 vR,vF;flat in float vH;flat in vec2 vC;uniform sampler2D uIA,uIN;out vec4 o;${LIT}
+void main(){vec2 sz=vec2(textureSize(uIA,0)),gx=dFdx(vU),gy=dFdy(vU),dx=gx*sz,dy=gy*sz;float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
+ /* never past the middle of this picture's own edge texels: far away the sheet is read blurred, and the foot of the tree above drew a line in the sky over the top of this one */
+ vec2 cs=sz/vec2(8.,2.),hb=min(vec2(.5*exp2(ceil(lod))),cs*.45),uv=clamp(vU*sz,vC*cs+hb,(vC+1.)*cs-hb)/sz;vec4 A=textureGrad(uIA,uv,gx,gy);float al=A.a*(1.+lod*.3);
 #ifdef A2C
  al=clamp((al-.4)/max(fwidth(al),.02)+.5,0.,1.);if(al<.02)discard;
 #else
  if(al<.4)discard;al=1.;
 #endif
- vec3 n=texture(uIN,vU).xyz*2.-1.;vec3 N=normalize(vR*n.x+vec3(0,n.y,0)+vF*n.z);o=vec4(lit(vP,N,N,A.rgb*A.rgb/max(A.a*A.a,.1)*vH,.9,1.,.6,.0),al);}`;
+ vec3 n=textureGrad(uIN,uv,gx,gy).xyz*2.-1.;vec3 N=normalize(vR*n.x+vec3(0,n.y,0)+vF*n.z);o=vec4(lit(vP,N,N,A.rgb*A.rgb/max(A.a*A.a,.1)*vH,.9,1.,.6,.0),al);}`;
 const SKY=`uniform vec3 uSD,uMD;uniform float uDk,uDawn;vec3 skyG(vec3 d){float y=max(d.y,-.04),c=max(dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(uSD.x,0,uSD.z))),0.);float h=exp(-max(y,0.)*7.);vec3 day=mix(vec3(.055,.075,.15),vec3(.20,.115,.125),h);day+=vec3(1.15,.33,.065)*pow(c,5.)*exp(-max(y,0.)*9.)+vec3(.5,.11,.035)*pow(c,1.5)*exp(-max(y,0.)*15.);vec3 ni=mix(vec3(.0022,.0036,.008),vec3(.0042,.0065,.0115),exp(-max(y,0.)*4.));ni+=vec3(.009,.013,.02)*pow(max(dot(d,uMD),0.),10.);return mix(day,ni,uDk);}`;
 const SKF=`in vec2 v;out vec4 o;uniform mat4 uIV;uniform float uTime,uSunR;uniform sampler2D uNo;${GLN}${SKY}
 void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=skyG(d);

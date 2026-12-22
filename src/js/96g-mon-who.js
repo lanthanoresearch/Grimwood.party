@@ -1,9 +1,9 @@
 /* ===== Who plays the monster tonight (owner msg 94) =====
-   Everyone in a game is told who plays each monster: "The monster tonight: Mara (your friend)", "The monster tonight:
-   a stranger, Kestrel", "The monster tonight is played by the game (AI)"; with two monsters both are named.
+   Everyone in a game is told who plays each monster, as a short label: "Monster: Mara", "Monster: AI"; with two
+   monsters both are named.
    - The lobby roster says it as soon as it is decided (the host, picked people or the AI; Random is drawn when the
      night starts): mwLobbyLine(), called once at the end of lobbyUI (94-play-flow).
-   - The sunset: a title card while the sun goes down. Someone who joins mid-night gets the same card.
+   - The sunset: a card while the sun goes down: what the game is, big, and who the monster is under it (msg 110). Someone who joins mid-night gets the same card.
    - The pause screen and the results say it too.
    Every entity with e.mon counts as a monster (any kind). Friends come from the friends list (95-friends). */
 const MW = {mid: '', card: 0, cardAt: 0, last: null, pk: '', ek: ''};
@@ -43,20 +43,20 @@ function mwLobby() {
   for (let i = 0; i < ai; i++) L.push({k: 'ai'});
   return L;
 }
-/* the sentence, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note. Its text is the sentence. */
+/* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note (owner msg 110: say what it
+   is, never how it works): "Monster: Mara", "Monster: AI", "Monsters: you and Mara", "You are the monster" */
 function mwParts(L) {
-  const two = Array.isArray(L) && L.length > 1;
-  if (L == 'pick') return [['', 'The host picks who is the monster.']];
-  if (!L || !L.length) return [['', two || (LB.host ? SET : LB.cfg || {}).mon > 1 ? 'The monsters tonight are drawn at random when the night starts.' : 'The monster tonight is drawn at random when the night starts.']];
-  if (L.every(x => x.k == 'ai')) return [['', two ? 'The monsters tonight are both played by the game ' : 'The monster tonight is played by the game '], ['b', '(AI)'], ['', '.']];
-  if (!two && L[0].k == 'you') return [['', 'You are the monster tonight.']];
-  const P = [['', two ? 'The monsters tonight: ' : 'The monster tonight: ']];
+  const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && (LB.host ? SET : LB.cfg || {}).mon > 1);
+  const H = ['', one ? 'Monster: ' : 'Monsters: '];
+  if (L == 'pick') return [H, ['b', 'the host picks']];
+  if (!L || !L.length) return [H, ['b', 'random']];
+  if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
+  if (!two && L[0].k == 'you') return [['', 'You are the monster']];
+  const P = [H];
   L.forEach((x, i) => {
     if (i) P.push(['', ' and ']);
-    if (x.k == 'you') P.push(['b', 'you']);
-    else if (x.k == 'friend') P.push(['b', x.n], ['i', x.away ? ' (your friend, away)' : ' (your friend)']);
-    else if (x.k == 'stranger') P.push(['i', 'a stranger, '], ['b', x.n], ...(x.away ? [['i', ' (away)']] : []));
-    else P.push(['', 'the game '], ['b', '(AI)']);
+    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.n]);
+    if (x.away) P.push(['i', ' (away)']);
   });
   return P;
 }
@@ -80,22 +80,21 @@ function mwLobbyLine() {
 /* ---------- the sunset card (and the same for someone who joins mid-night) ---------- */
 {
   const C = el('div', 'mwc'); C.id = 'mwC'; C.hidden = true; C.setAttribute('role', 'status'); C.setAttribute('aria-live', 'polite');
-  C.innerHTML = '<p class="mwe" id="mwCE"></p><div class="mwn" id="mwCN"></div>';
+  C.innerHTML = '<p class="mwt" id="mwCE"></p><p class="mws" id="mwCN"></p>';
   document.body.append(C);
 }
-/* the card: the eyebrow, then each monster's name big with who they are to you underneath */
+/* what tonight's game is, in a few words: the big line of the card */
+function mwGame() {
+  const m = G.setup && typeof MODES != 'undefined' && typeof modeId == 'function' ? modeId() : 'classic';
+  if (m != 'classic') return MODES[m].n;
+  if (G.me && G.me.mon) return 'Hunt them all down';
+  return G.inf ? 'Last one standing' : 'Survive until dawn';
+}
+/* the card: what the game is, big; under it, who the monster is */
 function mwCardFill(L) {
-  const two = L.length > 1, N = $('mwCN');
-  $('mwCE').textContent = L.length == 1 && L[0].k == 'you' ? 'Tonight' : two ? 'The monsters tonight' : 'The monster tonight';
-  N.textContent = '';
-  L.forEach((x, i) => {
-    if (i) N.append(el('span', 'mwand', 'and'));
-    const d = el('div', 'mwp ' + x.k);
-    d.append(el('b', null, x.k == 'you' ? two ? 'You' : 'You are the monster' : x.k == 'ai' ? 'The game' : x.n),
-      el('small', null, x.k == 'you' ? two ? 'the monster' : 'hunt them down before dawn' : (x.k == 'friend' ? 'your friend' : x.k == 'stranger' ? 'a stranger' : 'played by the game (AI)') + (x.away ? ', away' : '')));
-    N.append(d);
-  });
-  $('mwC').setAttribute('aria-label', mwText(L));
+  $('mwCE').textContent = mwGame();
+  mwWrite($('mwCN'), L);
+  $('mwC').setAttribute('aria-label', mwGame() + '. ' + mwText(L));
 }
 function mwCard(on) {
   const C = $('mwC'); if (!C) return;
@@ -116,7 +115,7 @@ function mwTick() {
     if (L.length) MW.last = L;
     /* a new night: the card during the sunset; joined mid-night: the card for a few seconds once you are in */
     if (G.setup.mid != MW.mid) { MW.mid = G.setup.mid; MW.card = G.phase == 'cut' ? 1 : 2; MW.cardAt = performance.now() }
-    const k = JSON.stringify(L);
+    const k = JSON.stringify(L) + mwGame();
     if (k != MW.ck) { MW.ck = k; if (L.length) mwCardFill(L) }
     let show = false;
     if (MW.card == 1) show = G.phase == 'cut' && G.ct > 3 && G.ct < 10.2;
