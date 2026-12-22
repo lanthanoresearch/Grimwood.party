@@ -72,6 +72,38 @@ await E(`(()=>{
   return{d,c:+(s/k).toFixed(2),px:+bx.hh.toFixed(0),mean:+A.mean.toFixed(1)}};
  return 0})()`);
 
+/* looks=1: what you look like instead (owner, message 84: skin tone and clothes change how visible you are at night).
+   The same person in the open, no light of their own, pale skin and pale clothes down to dark skin and dark clothes,
+   under a clear moon and overcast: the contrast they make at 8, 15 and 25 m and how far they are made out. Prints a
+   table; the darkness level can be set too (dark=0..3, the game setup's "How dark the night is"). */
+if (arg('dark', '') !== '') await E(`DARK.force=${+arg('dark', 1)};0`);
+if (arg('looks', '')) {
+  const LOOKS = [['pale skin, pale clothes', {sk: 0, c1: 8, pc: 6}], ['pale skin, dark clothes', {sk: 0, c1: 11, pc: 7}],
+    ['dark skin, pale clothes', {sk: 7, c1: 8, pc: 6}], ['dark skin, dark clothes', {sk: 7, c1: 11, pc: 7}]];
+  let pl = null;
+  for (const c of JSON.parse(await E(`JSON.stringify(__place('open'))`))) {
+    const cs = JSON.stringify(c); await E(`window.DAY=1;__pose(${cs},1,0)`);
+    const day = []; for (const d of [8, 20, 30]) day.push((await E(`__measure(${cs},${d})`)).c);
+    await E(`window.DAY=0;0`); if (day.every(v => v >= 10)) { pl = cs; break }
+  }
+  const rows = [];
+  for (const [wn, w] of [['clear moon', 1], ['overcast', 0]]) for (const [ln, ap] of LOOKS) {
+    await E(`__pose(${pl},${w},0);__tg.ap=cleanAp({...__tg.ap,f:0,hat:0,...${JSON.stringify(ap)}});0`);
+    const pts = []; let far = 0, miss = 0;
+    for (const d of [5, 8, 11, 15, 20, 25, 33, 42, 52]) {
+      const m = await E(`__measure(${pl},${d})`); pts.push(m);
+      if (m.c >= 4 && m.px >= 6) { far = d; miss = 0 } else if (++miss >= 2) break;
+      if (d == 8 || d == 15) { await E(`__frame(${pl},${d});0`); await p.screenshot({path: `${out}/look-${wn.replace(' ', '-')}-${ln.replace(/[ ,]+/g, '-')}-${d}m.png`}) }
+    }
+    const at = d => (pts.find(q => q.d == d) || {c: 0}).c;
+    rows.push({light: wn, look: ln, seenTo: far, c8: at(8), c15: at(15), c25: at(25)});
+    console.log(`${wn.padEnd(11)} ${ln.padEnd(24)} made out to ~${String(far).padStart(2)} m   contrast 8 m ${at(8)}  15 m ${at(15)}  25 m ${at(25)}`);
+  }
+  writeFileSync(`${out}/looks.json`, JSON.stringify(rows, null, 1));
+  await b.close();
+  if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exit(1) }
+  console.log('measure ok'); process.exit(0);
+}
 const DIST = [3, 5, 8, 11, 15, 20, 26, 33, 42, 52, 65, 80];
 const rows = [];
 for (const place of ['open', 'forest']) {

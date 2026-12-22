@@ -100,6 +100,13 @@ for (const w of ['clear', 'mid', 'over']) {
   await view(`meadow-dark-${w}`, 'meadow', 'dark', w);
   await view(`sky-eye-${w}`, 'moon', 'eye', w);
 }
+/* the game setup's "How dark the night is" (31-weather darkLevel): Moonlit, Dark (the default), Very dark, Pitch black */
+for (const lv of [0, 1, 2, 3]) if (want('level')) {
+  await E(`DARK.force=${lv};0`);
+  for (const [pl, w] of [['meadow', 'over'], ['forest', 'over'], ['meadow', 'clear']]) await view(`level${lv}-${pl}-eye-${w}`, pl, 'eye', w);
+  await view(`level${lv}-forest-tp-over`, 'forest', 'tp', 'over');
+  await E(`DARK.force=null;0`);
+}
 await view('forest-fp-over', 'forest', 'fp', 'over');
 await view('forest-fp-clear', 'forest', 'fp', 'clear');
 await view('camp-eye-over', 'camp', 'eye', 'over');

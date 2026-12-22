@@ -109,6 +109,15 @@ function heatVec(e) {
   const c = x => clamp(+x || 0, 0, 1.2);
   return [c(hd), c(to), c(li), w];
 }
+/* bushes, ferns and tall grass round someone hold some of their heat back (owner, message 83: foliage slightly blocks
+   the night and heat sight). The leaves drawn in front of them already cut the body up through the depth test; this
+   dims what shows through the gaps, the same cover the AI's heat sight counts (53-sense senseCover). Never below half:
+   foliage only slightly blocks heat; trunks, rocks and walls block it fully (depth). */
+function heatCover(e) {
+  if (e.mon || e.gib || typeof senseCover != 'function') return 1;
+  const ht = e.prone || e.state == 'crawl' || e.state == 'down' || e.state == 'dead' ? .45 : e.crouch ? 1.1 : 1.75;
+  return 1 - .5 * senseCover(e.pos, ht);
+}
 /* warm spots: where someone sat, lay or fell (cools in about a minute) */
 const HEATS = {spots: [], t: 0, blood: new WeakMap()};
 function heatSpotsTick() {
@@ -151,7 +160,7 @@ function heatSprites(S, push) {
   for (const e of G.ents) {
     if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
     const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
-    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3], low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
+    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3] * heatCover(e), low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
     const mid = W.pel ? mix3(W.pel, c, .4) : add(e.pos, [0, .95, 0]), hd = W.hea || add(e.pos, [0, 1.6, 0]);
     glow(mid, (low ? .75 : .42) * px, .62 * k * hv[1], low ? .45 : 2.3);
     glow(hd, .2 * px, .8 * k * hv[0]);
@@ -172,7 +181,8 @@ function heatPass(S, R, VP, hsO, hsN) {
     /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
        you are looking for (it still shows, dim, as a cold shape like the trees) */
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
-    setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
+    const hv = heatVec(e); hv[3] *= heatCover(e);
+    setU(P, {uHeat: hv}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }
