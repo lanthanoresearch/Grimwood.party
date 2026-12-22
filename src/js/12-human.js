@@ -7,6 +7,17 @@ const HUMV = 44;                     // bytes per vertex (see the bake for the l
 const HUMVER = 1;                    // bump whenever human.bin is re-baked (assets are cached for a day)
 const HGRIP = {L: [0, 0, 1], R: [0, 0, 1]};  // rest-pose direction a held rod runs through each fist
 let HFING = null;                    // finger chains per hand, rest pose: [{j:[3 joints], a:[3 axes]}] x5
+/* Your own body in first person (owner message 95: never the inside of the head, a cut neck, or 'the meaty part'). The
+   head and neck are not drawn; cutting them off left a hole you looked down into. Instead the vertex shader (charVS)
+   draws them, and any limb you have lost, in to a point under the collar (in the armhole, in the hip), so the body
+   stays a closed surface. caps: [bone, rest-pose point] for the neck, left arm, right arm, left leg, right leg; nk, lk:
+   the share of neck and head (of limb) weight over which a vertex is drawn in. */
+const OWNB = {caps: null, nk: [.1, .5], lk: [.3, .7], U: new Float32Array(20)};
+function ownU(r, cut) {
+  const U = OWNB.U, B = r.B;
+  OWNB.caps.forEach(([b, p], i) => { const o = b * 16; for (let k = 0; k < 3; k++) U[i * 4 + k] = B[o + k] * p[0] + B[o + 4 + k] * p[1] + B[o + 8 + k] * p[2] + B[o + 12 + k]; U[i * 4 + 3] = i ? (cut ? cut[i - 1] : 0) : 1 });
+  return U;
+}
 let CHNB = BN;                       // bone matrices the shader gets (18 on GPUs with few vertex uniforms)
 
 /* fetch with progress; file:// pages (tests) fall back to XHR */
@@ -48,23 +59,61 @@ function charVAO(vtx, idx, morph) {
 /* fingers ride the hand when the shader only has the 18 main bones */
 function fold18(vtx, nv) { if (CHNB >= BN) return; for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) { const o = i * HUMV + 24 + k; if (vtx[o] >= 18) vtx[o] = vtx[o] < 33 ? 7 : 10 } }
 
+/* The boots' toes. The bake melts the bare toes toward a boot, but the ends of the toes stay behind as five claws with
+   their inside showing (a hunter looking down at their own feet sees them). Those ends are drawn back into the boot and
+   a closed, rounded toe box is put over them, in every level of detail. Returns the grown arrays. */
+const BOOTTOE = {z0: .150, z: .130, len: .097, cx: .2127, hx: .0556, top: .0915};
+function bootToes(vtx, mor, idx, lods, nv) {
+  const B = BOOTTOE, T = [], f = new Float32Array(vtx.buffer, vtx.byteOffset, nv * HUMV / 4), F = HUMV / 4, don = {};
+  for (let i = 0; i < nv; i++) {
+    const x = f[i * F], y = f[i * F + 1], z = f[i * F + 2], sg = x > 0 ? 1 : -1;
+    if (y > .1) continue;
+    /* a plain leather vertex on top of the foot, for everything the new ones share with the boot (weights, regions) */
+    if (y > .07 && z > .11 && z < B.z0 && vtx[i * HUMV + 20] > 250) don[sg] = i;
+    if (z <= B.z0) continue;
+    const k = min(1, (z - B.z0) / .012); f[i * F] = sg * B.cx + (x - sg * B.cx) * (1 - .3 * k); f[i * F + 1] = .042 + (y - .042) * (1 - .3 * k); f[i * F + 2] = B.z0 + (z - B.z0) * .3;
+  }
+  if (don[1] == null || don[-1] == null) return {vtx, mor, idx, lods, nv};
+  const dense = [7, 18], coarse = [3, 8], V = [];   /* [donor, x, y, z, nx, ny, nz] */
+  const cap = ([R, S], sg) => {
+    const at = (r, a) => { const t = r / R * PI / 2, w = pow(cos(t), .75), c = cos(a), s = sin(a), sq = q => Math.sign(q) * pow(abs(q), .82);
+      return [sg * (B.cx - .004 * sin(t) + B.hx * w * sq(c)), max(0, B.top * (1 - .28 * sin(t)) * (.5 + .5 * sq(s) * w)) * (r == R ? .8 : 1), B.z + B.len * sin(t)] };
+    const base = V.length, tri = [];
+    for (let r = 0; r <= R; r++) for (let q = 0; q < S; q++) {
+      const a = q / S * TAU, e = .02, p = at(r, a), u = sub(at(r, a + e), at(r, a - e)), v = sub(at(min(R, r + .1), a), at(max(0, r - .1), a));
+      let n = r > R - .5 ? [0, .1, 1] : cross(u, v); if (dot(n, [p[0] - sg * B.cx, p[1] - .04, .03 + p[2] - B.z]) < 0) n = mul(n, -1); n = norm(n);
+      V.push([don[sg], ...p, ...n]);
+      if (r < R) { const i = base + r * S + q, j = base + r * S + (q + 1) % S, k = i + S, l = j + S; tri.push(...(sg > 0 ? [i, j, l, i, l, k] : [i, l, j, i, k, l])) }
+    }
+    return tri;
+  };
+  const sets = [dense, coarse].map(d => [...cap(d, 1), ...cap(d, -1)].map(i => i + nv));
+  const N = nv + V.length, v2_ = new Uint8Array(N * HUMV), m2 = new Uint8Array(N * 30); v2_.set(vtx); m2.set(mor);
+  const g = new Float32Array(v2_.buffer), i8 = new Int8Array(v2_.buffer);
+  V.forEach(([d, x, y, z, a, b, c], k) => { const i = nv + k, o = i * HUMV; v2_.set(vtx.subarray(d * HUMV, (d + 1) * HUMV), o); m2.set(mor.subarray(d * 30, (d + 1) * 30), i * 30); g[i * F] = x; g[i * F + 1] = y; g[i * F + 2] = z; i8[o + 12] = a * 127; i8[o + 13] = b * 127; i8[o + 14] = c * 127; i8[o + 15] = 127 * clamp(.35 + y * 12) });
+  const out = [], L = []; lods.forEach(([o, n], k) => { L.push([out.length, 0]); for (let i = 0; i < n; i++) out.push(idx[o + i]); for (const i of sets[k < 2 ? 0 : 1]) out.push(i); L[k][1] = out.length - L[k][0] });
+  return {vtx: v2_, mor: m2, idx: new Uint16Array(out), lods: L, nv: N};
+}
+
 function parseHuman(buf) {
   const dv = new DataView(buf);
   if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) != 'GWH1') throw Error('human.bin: bad file');
   const hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
-  let o = 8 + hl; const nv = H.nv;
-  const vtx = new Uint8Array(buf.slice(o, o + nv * HUMV)); o += nv * HUMV;
-  const mor = new Uint8Array(buf, o, nv * 30); o += nv * 30;
-  const ni = H.lods.reduce((s, l) => s + l[1], 0), idx = new Uint16Array(buf.slice(o, o + ni * 2));
+  let o = 8 + hl; let nv = H.nv;
+  let vtx = new Uint8Array(buf.slice(o, o + nv * HUMV)); o += nv * HUMV;
+  let mor = new Uint8Array(buf, o, nv * 30); o += nv * 30;
+  const ni = H.lods.reduce((s, l) => s + l[1], 0), B0 = bootToes(vtx, mor, new Uint16Array(buf.slice(o, o + ni * 2)), H.lods, nv), idx = B0.idx;
+  ({vtx, mor, nv} = B0);
   /* the rig's rest pose comes from the mesh */
   for (const k in H.joints) HJ[k] = H.joints[k];
   HGRIP.L = H.hand.L.grip; HGRIP.R = H.hand.R.grip; HFING = {L: H.hand.L.f, R: H.hand.R.f};
   const f3 = v => v.map(x => x.toFixed(5)).join(',');
   HUMEYE = {L: {c: f3(H.eye.L.c), ax: f3(H.eye.L.ax)}, R: {c: f3(H.eye.R.c), ax: f3(H.eye.R.ax)}};
   HUMF = H.fieldUnit; HUMNECK = H.joints.nec[1] - .06;
+  { const s = HJ.shL, h = HJ.hiL; OWNB.caps = [[2, [0, HJ.nec[1] - .056, .008]], [2, [s[0] - .03, s[1], s[2]]], [2, [.03 - s[0], s[1], s[2]]], [0, [h[0], h[1] - .06, h[2]]], [0, [-h[0], h[1] - .06, h[2]]]] }
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
   fold18(vtx, nv);
-  HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H};
+  HUM = {va: charVAO(vtx, idx, mor), lods: B0.lods, nv, head: H};
 }
 
 /* builds every character mesh and program; called from buildAssets */
@@ -110,9 +159,10 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const r = e.rig; if (!r || !r.B) continue;
     const d = cam ? dist(e.pos, cam) : 0;
     /* only your own first-person view hides your head, and only once the camera is inside it */
-    const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
+    const W = r.w, hide = main && e === CAMV.hide && W && W.hea && (e.fpv || dist(cam, W.hea) < .5 * (r.k || 1)) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
-    if (e.mon) { drawMonster(e, P, main, d); continue }
+    if (hide && !e.mon) setU(P, {uOwn: ownU(r, e.cut)});
+    if (e.mon) { drawMonster(e, P, main, d, hide); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
@@ -121,7 +171,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
     const body = () => { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3 };
-    const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (!k.n) return; setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) };
+    const kit = () => { if (!main && d > 14 || hide) return;/* all of it is on the head and neck */ const k = kitFor(A, d < (hq ? 8 : 5)); if (!k.n) return; setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) };
     if (e.only >= 0) { body(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); kit(); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); continue }
@@ -129,14 +179,14 @@ function drawChars(P, vp, f, LU, cam, ents) {
     body(); kit();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }
-function drawMonster(e, P, main, d) {
+function drawMonster(e, P, main, d, hide) {
   if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
-  if (main && d < 14 && MS.monD) { part(MS.monD); part(MS.monHD) } else { part(MS.mon); part(MS.monH) }
+  if (main && d < 14 && MS.monD) { part(MS.monD); if (!hide) part(MS.monHD) } else { part(MS.mon); if (!hide) part(MS.monH) }/* in its own first person the head (a mesh of its own) is not drawn; the neck ends closed */
   if (main) {
     const n = d < 9 ? (Q === QUAL.high ? 14 : Q === QUAL.med ? 9 : 6) : d < 24 ? 6 : d < 50 ? 3 : 0;
-    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); part(MS.monH) }
+    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); if (!hide) part(MS.monH) }
     setU(P, {uSh: 0});
   }
 }

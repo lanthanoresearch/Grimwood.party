@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function bootNode({role = 'h', seed = 0, quality = 'low', day = true, pre = ''} = {}) {
+export async function bootNode({role = 'h', seed = 0, quality = 'low', day = true, pre = '', hook = ''} = {}) {
   const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js') && !/^99-/.test(f)).sort();
   const js = files.map(f => readFileSync(join(root, 'src/js', f), 'utf8')).join('\n');
   const stub = new Proxy(function () {}, {
@@ -38,6 +38,8 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
   vm.runInContext('{' + js + '\n;globalThis.__E=s=>eval(s)}', ctx, {filename: 'game.js'});
   const ev = s => ctx.__E(s);
   ev(`loadBin=async()=>__humanBin;Q=QUAL['${quality}'];initGL(document);0`);
+  /* hook: run before the meshes are built (lib-own-body catches them on their way to the graphics card) */
+  if (hook) ev(hook);
   await ev(`(async()=>{reseed(7);await buildAssets(()=>Promise.resolve());return 0})()`);
   ev(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
   /* nothing here ever un-pauses (no page to see the game) */

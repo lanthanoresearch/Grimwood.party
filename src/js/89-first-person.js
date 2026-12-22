@@ -21,11 +21,11 @@ function fpLocked(e) {
 function fpLimits(e) {
   if (e.mon) {
     const busy = e.state != 'ok' || !!e.anim;
-    return [busy ? 1.6 : null, -1.2, 1.15];
+    return [busy ? 1.6 : null, -1.42, 1.15];
   }
   if (e.state == 'crawl' || e.prone) return [1.15, -1.05, .5];
   const busy = e.act || e.use || e.seat || e.brb || e.dis > 0;
-  return [busy ? (e.seat ? 1.45 : 1.7) : null, -1.25, 1.2];
+  return [busy ? (e.seat ? 1.45 : 1.7) : null, -1.42, 1.2];
 }
 /* the view direction for this frame, from the look the input asks for */
 function fpView(e, dt) {
@@ -65,4 +65,52 @@ function fpView(e, dt) {
   FPV.lo = FPV.lo == null ? lo : clamp(lo, FPV.lo - mv, FPV.lo + mv); FPV.hi = FPV.hi == null ? hi : clamp(hi, FPV.hi - mv, FPV.hi + mv);
   IN.pitch = clamp(IN.pitch, FPV.lo, FPV.hi);
   return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
+}
+/* Where the eyes are for that view. They are always carried by the real neck (whatever the pose does with it: the lean
+   of a sprint, a crouch, a stumble), so the view can never sink into your own chest or come out of the back of your
+   neck; only its fast shaking is taken out, as eyes steady themselves. On the neck, the head turns with the view: look
+   down and the eyes come forward over the chest, which is what shows you your own front, legs and feet.
+   Lying, held or thrown about (fpLocked) the eyes are exactly where the head is.
+   r: up and forward from the pivot to the eyes, looking level; dn, lo: how much further forward, and lower, looking down;
+   max: how far the smoothed place may lag behind the real one; lock: from the head joint, with the head's own turn */
+const FPEYE = {h: {j: 'nec', up: .148, fw: .125, dn: -.005, lo: .05, lock: [0, .125, .11], max: .06},
+  m: {j: 'hea', up: .16, fw: .30, dn: .04, lo: .08, lock: [0, .16, .36], max: .22}};
+function fpEye(e, D, dt) {
+  const P = e.rig.w, m = e.mon, F = m ? FPEYE.m : FPEYE.h, k = m ? MK : (e.ap && e.ap.h) || 1;
+  const lock = fpLocked(e), low = lock || e.state == 'crawl' || e.prone || (e.rig.sit || 0) > .1 || e.rig.mix > 0;
+  /* the pivot against the body's own (already smooth) place: slow part whole, fast part mostly taken out */
+  const J = P[lock ? 'hea' : F.j], bs = [CAMV.bp[0], CAMV.y, CAMV.bp[1]], v = sub(J, bs), fresh = !CAMV.ho || dist(v, CAMV.ho) > (m ? 2 : 1);
+  let s = fresh ? v : CAMV.ho.map((q, i) => damp(q, v[i], m ? 7 : 9, dt));
+  const lag = sub(v, s), L = len(lag), mx = F.max * k; if (L > mx) s = madd(v, lag, -mx / L);
+  CAMV.ho = s; CAMV.fk = damp(CAMV.fk ?? 0, low ? 1 : m ? .3 : .2 * S.shake, 6, dt);
+  let o = add(bs, madd(s, sub(v, s), CAMV.fk));
+  if (lock) o = add(o, m3v(P.Rh, mul(F.lock, k)));
+  else {
+    const y = atan2(D[0], D[2]), q = -asin(clamp(D[1], -1, 1)) * .8, sn = sin(q), dn = max(0, sn);
+    const f = max(m ? .3 : .05, F.fw * cos(q) + F.up * sn + F.dn * dn), u = F.up - F.lo * dn;
+    o = add(o, [sin(y) * f * k, u * k, cos(y) * f * k]);
+  }
+  /* never under the ground, never inside your own body: a chin on the chest, an arm flung over the face */
+  const gr = terrainH(o[0], o[2]) + .12; o[1] = max(o[1], gr);
+  o = eyeClear(o, P, m, k, lock || e.rig.mix > 0, e.cut); o[1] = max(o[1], gr);
+  return o;
+}
+/* the body as capsules [from, to, radius at each end] in rest size: the eye is pushed out of them, to where the near
+   plane is clear of the skin. Arms and legs count only when the body is thrown about; on your feet they pass by. */
+const EYECAP = {
+  h: [['pel', 'spi', .15, .15], ['spi', 'che', .15, .155], ['che', 'nec', .155, .07]], hl: [['sh', 'el', .062, .052], ['el', 'wr', .052, .042], ['wr', 'ha', .045, .06], ['hi', 'kn', .1, .07], ['kn', 'an', .07, .055], ['an', 'ba', .055, .055]],
+  m: [['pel', 'spi', .24, .24], ['spi', 'che', .26, .36], ['che', 'hea', .36, .15]], ml: [['sh', 'el', .2, .15], ['el', 'wr', .17, .11], ['wr', 'ha', .12, .15], ['hi', 'kn', .19, .12], ['kn', 'an', .12, .08], ['an', 'ba', .08, .1]]};
+function eyeClear(o, P, m, k, limbs, cut) {
+  const gap = m ? .16 : .085, C = [...EYECAP[m ? 'm' : 'h']];
+  if (limbs) for (const s of [0, 1]) for (const [a, b, r, q] of EYECAP[m ? 'ml' : 'hl']) if (!(cut && cut[(/^[hka]/.test(a) ? 2 : 0) + s])) C.push([a + 'LR'[s], b + 'LR'[s], r, q]);
+  for (let n = 0; n < 6; n++) {
+    let bd = 1e-3, bn = null;
+    for (const [a, b, r, q] of C) {
+      const A = P[a], B = P[b]; if (!A || !B) continue;
+      const u = sub(B, A), t = clamp(dot(sub(o, A), u) / (dot(u, u) || 1)), c = madd(A, u, t), v = sub(o, c), d = len(v), R = lerp(r, q, t) * k + gap;
+      if (R - d > bd) { bd = R - d; bn = d > .02 ? mul(v, 1 / d) : norm(add(m3v(P.Rh, [0, .4, 1]), v)) }
+    }
+    if (!bn) break; o = madd(o, bn, bd);
+  }
+  return o;
 }

@@ -11,7 +11,7 @@ layout(location=3)in vec3 m0;layout(location=4)in vec3 m1;layout(location=5)in v
 uniform mat4 uVP,uB[${nb}];
 uniform int uKind;
 uniform vec4 uMorph,uHair,uCover;
-uniform float uBlink,uSh,uTime,uTorn;
+uniform float uBlink,uSh,uTime,uTorn,uHide;uniform vec4 uOwn[5];/* first person: see OWNB in 12-human */
 out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out float vAO,vHd;
 void main(){
  /* body shape: feminine, heavy or thin, muscular; and the blink */
@@ -25,16 +25,22 @@ void main(){
   p+=n*d;
  }
  /* limbs (for cuts and severed parts) and how much of this is head */
- vec4 L=vec4(0);float hd=0.;mat4 m=mat4(0);
+ vec4 L=vec4(0);float hd=0.,nk=0.;mat4 m=mat4(0);
  for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];
   if(uTorn>.5){if(cP.y<${HUMSPLIT.toFixed(3)}){if(b==1u||b==2u)b=0u;}else if(b==0u)b=1u;}
   if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
-  if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
+  if(b==4u||b==17u){hd+=w;nk+=w;}else if(b==3u){hd+=.35*w;nk+=w;}
   m+=uB[b]*w;}
  vec4 P=m*vec4(p,1.);vN=normalize(mat3(m)*n);
+ if(uHide>.5&&uKind==0){/* your own body from inside it: the head and neck, and any limb you have lost, are drawn in to a point just under the collar (the sleeve, the hip), so the body ends in a closed, cloth covered surface and never in an open hole. hd says how far (a lost limb: negative) */
+  float k=smoothstep(${OWNB.nk[0].toFixed(3)},${OWNB.nk[1].toFixed(3)},nk);hd=k;P.xyz=mix(P.xyz,uOwn[0].xyz,k);vN=mix(vN,normalize(uB[2][1].xyz),k);
+  for(int i=0;i<4;i++)if(uOwn[i+1].w>.5){k=smoothstep(${OWNB.lk[0].toFixed(3)},${OWNB.lk[1].toFixed(3)},L[i]);P.xyz=mix(P.xyz,uOwn[i+1].xyz,k);vN=mix(vN,i<2?uB[2][0].xyz*(i==0?1.:-1.):-uB[0][1].xyz,k);hd=mix(hd,-1.,k);}
+  vN=normalize(vN+1e-4);}
  if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;P.xyz+=vN*l*uSh*1.1+vec3(sin(uTime*1.7+cP.y*5.)*.006,-l*.75*uSh*uSh*(1.-.6*hd),0.);}
  vec3 tr_=uKind==0?(cB.x>cA.w?normalize(vec3(sign(cP.x)*.3,-1.,.2)):normalize(cP-vec3(0.,${(HUMLAND.top-.03).toFixed(3)},${HUMLAND.zc.toFixed(3)}))):normalize(vec3(0.,-1.,-.3));vT=mat3(m)*tr_;vNr=n;
- vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;}`;
+ vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;
+ /* nothing of your own is sliced open by the near plane: what is closer than that is drawn at it */
+ if(uHide>.5&&gl_Position.w>.002)gl_Position.z=max(gl_Position.z,-.9999*gl_Position.w);}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
 uniform vec3 uPal[16];uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
@@ -53,10 +59,9 @@ void main(){
  /* cut and severed parts */
  if(uKind!=2){float j=(fb(p*45.)-.5)*.16;
   if(uOnly>-.5){if(vL[int(uOnly)]+j<.5)discard;}
-  else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]+j>.5)discard;
+  else for(int i=0;i<4;i++)if(uCut[i]>.5&&uHide<.5&&vL[i]+j>.5)discard;
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
-  else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
-  if(uHide>.5&&vHd>.42)discard;}
+  else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;}
  if(uSh>0.&&int(vM.x*255.+.5)!=0)discard;
  /* your own creature, see-through where it would hide what you aim at (87-aim-dot seeThrough): dithered, soft edged */
  if(uKind==2)for(int i=0;i<3;i++){if(uSee[i].w<=0.)continue;float e=(1.-dot(normalize(vP-uCam),uSee[i].xyz))/uSee[i].w;if(e<1.){float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(n>mix(.2,1.,smoothstep(.3,1.,e)))discard;}}
@@ -64,7 +69,8 @@ void main(){
 #elif defined(MASK)
  o=vec4(1);
 #else
- vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;vec3 N=Ng,gN=Ng;int M=int(vM.x*255.+.5);
+ vec3 Ng=normalize(vN);bool own=uHide>.5,gore=!gl_FrontFacing&&!own&&!(uKind==0&&vA.z>0.);/* (never on a boot: its leather overlaps itself at the heel) */vec3 N=Ng,gN=Ng;int M=int(vM.x*255.+.5);
+ float cap=own&&uKind==0?vHd:0.;if(abs(cap)>.12)M=0;/* where your own body closes (charVS) */
  vec3 A=vec3(.1);float R=.8,sp=.045,ao=mix(.3,1.,vAO),tr=0.;vec3 em=vec3(0),g=vec3(0),xs=vec3(0);
  bool skin=false;float wet=0.;
  if(uKind==0){
@@ -85,7 +91,7 @@ void main(){
   else if(M==4){A=uPal[6]*.35+vec3(.003);R=.6;sp=.02;}
   else{
    float ns=(fb(p*70.)-.5)*.004;int surf=0;
-   if(fB+ns>0.)surf=3;else if(fJ+ns*.5>0.)surf=1;else if(fP>0.)surf=2;
+   if(abs(cap)>.12)surf=8;else if(fB+ns>0.)surf=3;else if(fJ+ns*.5>0.)surf=1;else if(fP>0.)surf=2;
    else if(uCover.y>.5&&p.y>${HUMNECK.toFixed(3)}&&fE+ns*.5<0.)surf=7;
    else if(uCover.x>.5&&fC+ns>0.)surf=6;
    else if(uHair.w>.5&&fS+(fb(p*vec3(160.,40.,160.))-.5)*.006>0.)surf=4;
@@ -126,6 +132,7 @@ void main(){
     vec3 nb=normalize(vNr);float dz=p.z-${HUMLAND.ankZ.toFixed(3)};float fr=step(.025,dz)*step(dz,.115)*step(p.y,${(HUMLAND.boot - .008).toFixed(3)})*step(.07,p.y)*step(.35,nb.y+nb.z);float lc=abs(abs(p.x)-${HUMLAND.ankX.toFixed(3)}-dz*.12);float lace=step(lc,.017)*fr*smoothstep(.35,.0,abs(fract(p.y*95.)-.5)-abs(lc*30.-.25));A=mix(A,vec3(.05,.045,.035),lace*.8);
     float so=smoothstep(.024,.018,p.y);A=mix(A,uPal[9]*.6+.008,so);R=mix(R,.75,so);sp=mix(sp,.03,so);float sc=smoothstep(.6,.75,fb(p*30.+2.));A=mix(A,A*1.6+.02,sc*.4*(1.-so));}
    else if(surf==6){/* bandana: printed cotton */A=abs(uPal[7]);A*=.7+.4*f;vec2 q=vec2(atan(p.x,p.z-${HUMLAND.zc.toFixed(3)})*.09,p.y)*62.;vec2 c=fract(q+vec2(step(1.,mod(q.y,2.))*.5,0.))-.5;A=mix(A,vec3(.5,.47,.42),smoothstep(.2,.14,length(c))*.75);g=nz3(p*vec3(38.,70.,38.))*.8;R=.9;tr=.15;}
+   else if(surf==8){/* where the collar closes over your own neck; a lost limb: the torn sleeve or trouser leg, soaked through */A=(cap<0.&&vL.z+vL.w>.2?uPal[2]:uPal[1])*.6;R=.9;tr=.1;A*=mix(1.,.45,smoothstep(.12,.8,cap));if(cap<0.){float s=smoothstep(.1,.5,-cap);A=mix(A,vec3(.05,.004,.003),s*.9);R=mix(R,.42,s);sp=mix(sp,.06,s);}}
    else if(surf==7){/* balaclava: knit */A=uPal[5];float kn=sin(p.x*420.+sin(p.y*500.))*.5+.5;A*=(.6+.5*kn)*(.8+.4*f);g=vec3(kn-.5)*.3;R=.95;tr=.1;}
   }
  }
@@ -148,6 +155,7 @@ void main(){
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
   else if(Mm==11){A=uPal[11]*(.6+.6*v3(p*50.));R=.3;sp=.2;}else if(Mm==12){A=vec3(.028,.008,.007)*(.5+v3(p*70.));R=.22;sp=.2;}else if(Mm==8){/* eyeshine: the light comes back toward whoever looks at it */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.018,.012,.008);em=vec3(1.,.62,.22)*uEye*7.*(.3+.7*fa*fa)+vec3(.9,.8,.5)*pow(fa,40.)*1.5;R=.08;sp=.5;}
   {/* rim: fur edges catch the sky and lamps behind */vec3 V=normalize(uCam-vP);float ri=pow(1.-abs(dot(Ng,V)),3.);em+=vec3(.42,.46,.55)*uAmU*ri*(uSh>0.?.55*uSh:.25)*ao;}}
+ if(!gl_FrontFacing&&!gore&&uSh<=0.){N=-N;gN=N;tr=0.;if(own)A*=.25;}
  if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);skin=skin&&bl<.5;}
  g-=N*dot(g,N);N=normalize(N+g*.6);
