@@ -47,16 +47,18 @@ body{overflow-wrap:break-word}
 
 /* chat lines over the game and the menus: a long message shows its first three lines (the chat panel has it all) */
 #chF .chl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-/* on a touch screen: in the menus the lines sit at the bottom (there are no buttons there); in a night they start
-   under the middle of the screen and never run off its bottom: the oldest fade out at the top instead */
-body.tc #chF.menus{top:auto;bottom:calc(16px + var(--sb));width:min(440px,calc(100vw - 32px - var(--sl) - var(--sr)))}
+/* on a touch screen in a night they start under the middle of the screen and never run off its bottom: the oldest fade
+   out at the top instead */
 body.tc #chF:not(.menus){max-height:calc(44vh - 16px - var(--sb));margin-top:-22px;padding-top:22px;overflow:hidden;justify-content:flex-end;
  -webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
 
-/* the achievement card: as wide as what it says (centred with left:50%, it would otherwise get only half the
-   screen and squeeze its words) */
-#achT{width:max-content}
-.achtt span{overflow:hidden;text-overflow:ellipsis}
+/* a toast and the achievement card: as wide as what they say (centred with left:50%, they would otherwise get only half
+   the screen and squeeze their words into a tall column) */
+#toast,#achT{width:max-content}
+/* the card says its whole heading, and an achievement's name in full on two lines when one is too short */
+.achtt span{letter-spacing:.13em}
+.achtt b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
+#achT{border-radius:28px;max-width:min(420px,calc(100vw - 24px - var(--sl) - var(--sr)))}
 
 /* a profile's "what they are doing" line: a long game name wraps */
 .pfl{overflow-wrap:anywhere;min-width:0}
@@ -69,10 +71,24 @@ body.tc #chF:not(.menus){max-height:calc(44vh - 16px - var(--sb));margin-top:-22
  .chdock[data-at=lobby] .sm span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:700px){ .lhead .ltit .eyebrow{display:none} }
-/* and over the menus the chat lines keep to the last two, two lines each (the panel has them all) */
-@media (max-height:500px){
- #chF.menus .chl:nth-last-child(n+3){display:none}
- #chF.menus .chl{-webkit-line-clamp:2}
+/* over a menu (the lobby, the results) the bare lines would be text over text: there the newest two come in on a card
+   of their own, like a toast (the Chat button counts them and the panel has them all). At the bottom right, over the
+   options and not the people; on the results, which stand at the right, at the left. An upright phone has it across,
+   above the Start button */
+#chF.menus,body.tc #chF.menus{top:auto;bottom:calc(20px + var(--sb));left:auto;right:calc(16px + var(--sr));width:max-content;max-width:min(400px,calc(100vw - 32px - var(--sl) - var(--sr)));gap:5px;padding:9px 14px 10px;border-radius:10px;
+ background:rgba(18,19,15,.97);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .8s;z-index:20}
+#chF.menus .chl{text-shadow:none;-webkit-line-clamp:2}
+#chF.menus .chl:nth-last-child(n+3){display:none}
+#chF.menus:not(:has(.chl:not(.old))){opacity:0}
+#chF:empty{display:none}
+body:has(#end:not([hidden])) #chF.menus{left:calc(16px + var(--sl));right:auto}
+@media (max-width:600px) and (max-aspect-ratio:4/5){
+ body.tc #chF.menus,#chF.menus,body:has(#end:not([hidden])) #chF.menus{left:calc(12px + var(--sl));right:calc(12px + var(--sr));width:auto;max-width:none;bottom:calc(78px + var(--sb))}
+ /* the lobby's header with the chat and microphone buttons in it: the game's name on a line of its own, two at most */
+ .lhead:has(.chdock:not([hidden])){flex-wrap:wrap;row-gap:4px}
+ .lhead:has(.chdock:not([hidden])) .ltit{order:3;flex:1 1 100%;text-align:left}
+ .lhead .chdock{margin-left:auto!important;margin-right:0!important}
+ .lhead h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 }
 
 /* your friend code's card when the side column is narrow: Share shows its picture only, so the code fits */
@@ -81,3 +97,36 @@ body.tc #chF:not(.menus){max-height:calc(44vh - 16px - var(--sb));margin-top:-22
  .frside .frme .sm{padding:0 10px}
  .frside .frme .sm span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* a night on a touch screen: the bottom of the screen is for the thumbs, so toasts and friends' cards come up at the top,
+   under the menu, chat and microphone buttons (96i-popups.js keeps them clear of each other), one card at a time */
+body.putop #toast{bottom:auto;top:calc(10px + var(--st))}
+body.tc #nc.night{left:50%;right:auto;transform:translateX(-50%)}
+body.tc #nc.night .ncard:nth-child(n+2){display:none}
+/* the line in the middle, held sideways: clear of the map and of the buttons at the right */
+@media (max-height:500px){ body.tc #msg{left:20%;right:20%} }
+
+/* joining with a code: four wide letters (W, M) fit their box on a narrow phone */
+@media (max-width:430px) and (max-aspect-ratio:4/5){ #codeIn{font-size:min(64px,14.6vw)} }
+
+/* the Start button pinned over the options on an upright phone: the options end behind it, no half line below it */
+@media (max-width:600px) and (max-aspect-ratio:4/5){
+ #bGo::after{content:"";position:absolute;left:-14px;right:-14px;top:100%;height:calc(28px + var(--sb));background:#050706;pointer-events:none}
+}
+/* a screen's title gives way before the button beside it does */
+.vh h2{min-width:0}
+@media (max-width:380px){ .advc .vh{gap:8px}.advc .vh h2{font-size:min(var(--fs-h2),4.8vw)}.advc .vh .back{padding-right:4px}.advc .vh .sm{padding:0 10px} }
+
+/* narrow upright phones */
+@media (max-width:430px) and (max-aspect-ratio:4/5){
+ /* a friend request: Accept and Decline go under who it is from, so the name and the friend code have the row */
+ .frr.pr:has(.fra>.go+.sm){grid-template-columns:minmax(0,1fr)}
+ .frr.pr:has(.fra>.go+.sm) .fra{padding:0 0 8px 54px;margin-top:-6px}
+ /* the four ways to play fit in one row (the chosen one was half off the edge) */
+ .stabs{gap:4px}.stabs button{padding:0 10px;gap:5px}
+}
+@media (max-width:380px) and (max-aspect-ratio:4/5){ :root.tx2 .stabs button{padding:0 7px;font-size:14px} }
+/* a hint inside an empty field ends with "..." when it is longer than the field */
+input:placeholder-shown{text-overflow:ellipsis}
+/* a friend request always shows the friend code (two lines when the row is short) */
+.frr.pr:has(.fra>.go+.sm) .frtw span{white-space:normal}

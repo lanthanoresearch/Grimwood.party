@@ -176,10 +176,16 @@ function askHud() {
   const P = who && who.rig && who.rig.w && who.rig.w.hea ? add(who.rig.w.hea, [0, .32, 0]) : who ? add(who.pos, [0, 2, 0]) : null;
   const sc = P && CAMV.rt ? askProject(P) : null;
   if (!sc || !s) { if (el.style.opacity != '0') el.style.opacity = '0'; return }
-  if (el._s != s) { el._s = s; el.innerHTML = s; el._w = el.offsetWidth / 2; el._h = el.offsetHeight }
+  if (el._s != s || el._W != innerWidth) { el._s = s; el._W = innerWidth; el.innerHTML = s; el._w = el.offsetWidth / 2; el._h = el.offsetHeight }
   el.style.opacity = '1';
-  /* the whole line stays on the screen: someone near an edge would push half of it off */
-  el.style.left = clamp(sc[0], el._w + 8, max(el._w + 8, innerWidth - el._w - 8)) + 'px'; el.style.top = max(sc[1], el._h + 8) + 'px';
+  askPut(el, sc[0], sc[1]);
+}
+/* the whole line stays on the screen (someone near an edge would push half of it off) and off the touch buttons */
+function askPut(el, x, y) {
+  const w = el._w, h = el._h;
+  x = clamp(x, w + 8, max(w + 8, innerWidth - w - 8)); y = max(y, h + 8);
+  if (TOUCH) [x, y] = puClear(x, y, w, h);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
 }
 function askProject(p) {
   const v = sub(p, CAMV.pos), z = dot(v, CAMV.D);
