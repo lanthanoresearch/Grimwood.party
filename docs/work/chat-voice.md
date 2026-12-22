@@ -78,3 +78,8 @@ explain themselves; the creature does not hear the hunters; the e2e test survive
 night for its pictures; the phone mic button moved to the top bar beside the chat button; minors keep only the month;
 Block and Report are easy to find, and reports can be read and acted on; the server keeps the dead's chat among the
 dead. Voice for the dead cannot be policed by the server (peer to peer): the pages decide who sends to whom.
+The full `scripts/test-chat-voice.mjs` passes (2 m 0.133, 10 m 0.015, 25 m 0.009, 45 m silent; through a cabin wall
+x0.30 and 13.7 kHz -> 2.75 kHz; Default male 219 -> 109 Hz; leaving clears the chat; friend messages sealed).
+Not verifiable from here: the relay on the live server (it installs on the server's next installer update; then
+`journalctl -u grimwood | grep 'voice relay'` should say it answers), and voice between a phone on mobile data and
+a PC, which needs real devices.
