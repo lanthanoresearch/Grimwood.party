@@ -101,9 +101,16 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
   pad Aim, touch Throw) aims a throw and throws on release; a rock bashes too. A torch or flashlight with nothing else
   in your hands is thrown the same way. The touch Use icon never changes with what is near (no more flashlight/rock
   swaps); Throw is always on the touch screen while you hold something. A loaded gun: Use fires, Aim aims.
-- Guns: t.ammo is what is in the gun (revolver 6, shotgun 2); spare rounds go in the belt pouch e.pk (rv, sg), the same
-  pouch stream/gear fills from ammo boxes. Walking over a gun of your kind fills yours and pouches the rest. Empty with
+- Guns: t.ammo is what is in the gun (revolver 6, shotgun 2, hunting rifle 5); spare rounds go in the belt pouch e.pk
+  (rv, sg, rf), the same pouch stream/gear fills from ammo boxes. The hunting rifle (88b-arsenal RIFLE, GUN.rifle: one
+  heavy round, 190 to the creature, long range, slow bolt) is rare in barns and cabins. Gear merge: add rifle to gear's
+  GUNS {cap 5, 'cartridge'} and its pouch key 'rf', and cartridge boxes if wanted. Pulling the trigger with rounds in
+  the gun cancels a top-up load. Walking over a gun of your kind fills yours and pouches the rest. Empty with
   rounds in the pouch: the gun comes down and is loaded (reload act). With gear's gearStep present it does the topping
   up; this keeps only the empty case.
+- Long things (fork, spear, shovel, sledgehammer, guns) are carried across the body, the second hand on the shaft; in
+  your own view they point ahead. Controller: each action's button can be set in Settings, Controls (press the row,
+  then the button; a button already used swaps; Reset).
 - Tests: node scripts/test-weapons.mjs (Node, no browser; only=arsenal for the new things, kinds=knife,spear for a subset
-  of the melee sweep); screenshots: QA_CANVAS=1 node scripts/shots-weapons.mjs only=knife,spear,... tags=lvl.
+  of the melee sweep); screenshots: QA_CANVAS=1 node scripts/shots-weapons.mjs only=knife,spear,... tags=lvl. Without a browser: node scripts/probe-held.mjs only=spear,sledge frames=0,9,13 [fp=1] draws
+  the body and the held thing at rest and through a swing (side, front, hand close-up, above) into .shots-gp/held.
