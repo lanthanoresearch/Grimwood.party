@@ -72,9 +72,10 @@ function mwWrite(E, L) {
 function mwLobbyLine() {
   let E = $('lwho');
   if (!E) { const ul = $('plist'); if (!ul) return; E = el('p', 'mwho'); E.id = 'lwho'; E.setAttribute('aria-live', 'polite'); ul.after(E) }
-  /* alone with AI the setup row already says what you play */
+  /* alone, the setup row already says what you play */
   E.hidden = !!LB.solo;
-  if (!LB.solo) mwWrite(E, mwLobby());
+  if (LB.solo) return;
+  mwWrite(E, mwLobby()); if (/: random$/i.test(E.textContent)) E.hidden = true;   // the setup says Random already
 }
 
 /* ---------- the sunset card (and the same for someone who joins mid-night) ---------- */
@@ -86,8 +87,8 @@ function mwLobbyLine() {
 /* what tonight's game is, in a few words: the big line of the card */
 function mwGame() {
   const m = G.setup && typeof MODES != 'undefined' && typeof modeId == 'function' ? modeId() : 'classic';
+  if (G.me && G.me.mon && m != 'roam') return m == 'reach' || m == 'obj' ? 'Let nobody out' : 'Hunt them all down';
   if (m != 'classic') return MODES[m].n;
-  if (G.me && G.me.mon) return 'Hunt them all down';
   return G.inf ? 'Last one standing' : 'Survive until dawn';
 }
 /* the card: what the game is, big; under it, who the monster is */

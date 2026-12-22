@@ -85,9 +85,7 @@ function aiProfBody(info, p) {
   info.append(head);
   /* the plain words: what this is, and that it will not stay */
   const n = el('div', 'pfainote');
-  /* "The monster" reads badly as a subject ("The monster is a monster..."): say "This monster" then */
-  const who = p.mon && /^the monster$/i.test(p.name) ? 'This monster' : p.name + (p.mon ? ', a monster,' : ', a hunter,');
-  n.append(el('i', 'aibadge big', 'AI'), el('p', null, who + ' is played by the computer, not a person. AI players have no account, friend code or friends, and this profile is gone when the game ends.'));
+  n.append(el('i', 'aibadge big', 'AI'), el('p', null, 'Played by AI, only in this game'));
   info.append(n);
   /* their night */
   info.append(sec(p.done ? 'This night' : 'Tonight so far'));

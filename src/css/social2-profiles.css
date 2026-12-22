@@ -180,7 +180,7 @@
 .lhead #bShareG{min-height:30px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
 .lhead #codeRow.open .dim::before{content:'Open game'}
 .lhead #codeRow.open .dim{color:var(--dim)}
-.pcc[hidden]+.pco{flex:1}
+
 /* in the side column (desktop, tablets): the code on the left, Copy over Share on the right; the code shrinks to the
    column so the buttons never sit on it, and the label stays on one line */
 @media (min-width:621px) and (min-height:501px){

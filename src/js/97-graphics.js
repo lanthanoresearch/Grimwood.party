@@ -8,22 +8,21 @@ const GFXB = {low: {...QUAL.low}, med: {...QUAL.med}, high: {...QUAL.high}};   /
 const GFX = {fps: 0, dyn: true, dof: true, big: false, boot: null};
 const GFX_SH = {low: [1024, 1024], med: [1536, 1024], high: [2048, 2048]};      // sun and torch shadow map sizes
 const GFX_ON = [[true, 'On'], [false, 'Off']];
-/* [key, name, what it does, choices, applies at once] */
+/* [key, name (what it is: WHAT in 97-symbols), choices, applies at once] */
 const GFXO = [
-  ['tier', 'Detail', 'Textures, models and the monster. Higher needs a stronger device.', [['low', 'Low'], ['med', 'Medium'], ['high', 'High']], 0],
-  ['scale', 'Resolution', 'How sharp the picture is. Lower runs faster and keeps a phone cooler.', [[.5, '50%'], [.6, '60%'], [.75, '75%'], [.85, '85%'], [1, '100%']], 1],
-  ['fps', 'Frame rate limit', '30 saves battery and heat, and is where every preset starts on a phone. No limit follows your screen.', [[30, '30'], [60, '60'], [0, 'No limit']], 1],
-  ['dyn', 'Keep it smooth', 'Lowers the resolution for a moment when the game starts to slow down.', GFX_ON, 1],
-  ['view', 'Detail distance', 'How far away trees keep their full detail.', [[.7, 'Near'], [1, 'Normal'], [1.35, 'Far']], 1],
-  ['plants', 'Ground plants', 'How far around you ferns and bushes grow.', [[.7, 'Fewer'], [1, 'Normal'], [1.3, 'More']], 1],
-  ['lights', 'Lights at once', 'How many torches and lamps light the scene together.', [[4, '4'], [6, '6'], [7, '7'], [8, '8']], 1],
-  ['shadow', 'Shadow detail', 'Sharper shadows from the moon and from torches.', [['low', 'Low'], ['med', 'Medium'], ['high', 'High']], 0],
-  ['aa', 'Smooth edges', 'Anti-aliasing: smooth, steady edges on branches and leaves.', [[0, 'Off'], [2, '2x'], [4, '4x']], 0],
-  ['ao', 'Contact shadows', 'Soft shade where things meet the ground and each other.', GFX_ON, 1],
-  ['dof', 'Depth of field', 'The soft blur behind your character in the menus.', GFX_ON, 1],
+  ['tier', 'Detail', [['low', 'Low'], ['med', 'Medium'], ['high', 'High']], 0],
+  ['scale', 'Resolution', [[.5, '50%'], [.6, '60%'], [.75, '75%'], [.85, '85%'], [1, '100%']], 1],
+  ['fps', 'Frame rate limit', [[30, '30'], [60, '60'], [0, 'No limit']], 1],
+  ['dyn', 'Keep it smooth', GFX_ON, 1],
+  ['view', 'Detail distance', [[.7, 'Near'], [1, 'Normal'], [1.35, 'Far']], 1],
+  ['plants', 'Ground plants', [[.7, 'Fewer'], [1, 'Normal'], [1.3, 'More']], 1],
+  ['lights', 'Lights at once', [[4, '4'], [6, '6'], [7, '7'], [8, '8']], 1],
+  ['shadow', 'Shadow detail', [['low', 'Low'], ['med', 'Medium'], ['high', 'High']], 0],
+  ['aa', 'Smooth edges', [[0, 'Off'], [2, '2x'], [4, '4x']], 0],
+  ['ao', 'Contact shadows', GFX_ON, 1],
+  ['dof', 'Depth of field', GFX_ON, 1],
 ];
 const GFXP = [['auto', 'Auto'], ['battery', 'Battery saver'], ['low', 'Low'], ['med', 'Medium'], ['high', 'High']];
-const GFXP_HINT = {auto: 'Picks what suits this device: on phones, low settings at 30 frames a second, to stay cool.', battery: 'The longest battery life and the coolest phone. Still looks like the woods at night.', low: 'For phones and older computers.', med: 'For most laptops, and strong phones.', high: 'For a strong computer.', custom: 'Your own mix of the options below.'};
 
 /* the tier Auto picks for this device: phones run cool on low (the player can still choose more) */
 function gfxAutoTier() { return TOUCH0 ? 'low' : GFX.big ? 'high' : 'med' }

@@ -32,7 +32,7 @@ async function dmKeyInit() {
       try { await dmIdb(st => st.put(kp, 'dev')) } catch (e) {}
     }
     DM.kp = kp; DM.pub = b64e(await crypto.subtle.exportKey('raw', kp.publicKey));
-  } catch (e) { DM.err = 'Messages need a browser with WebCrypto.'; DM.kp = null }
+  } catch (e) { DM.err = 'Messages do not work here'; DM.kp = null }
   return DM.kp;
 }
 /* the key that seals a message key between two devices */
@@ -94,10 +94,10 @@ const dmUnreadN = () => Object.entries(DM.unread).reduce((n, [id, v]) => n + (fr
 function dmRead(id) { if (DM.unread[id]) { delete DM.unread[id]; store.set('dmu', DM.unread); chatButtons() } }
 /* can I message this friend, and if not, why */
 function dmWhy(f) {
-  if (!f) return 'You can only message friends.';
-  if (Net.kind != 'online' || !ACCT.ready) return 'Messages need the game server. Waiting for it...';
-  if (!vcs('dm')) return 'Messages with friends are off in Settings.';
-  if (!dmCan()) return 'This browser cannot encrypt messages.';
+  if (!f) return 'You can only message friends';
+  if (Net.kind != 'online' || !ACCT.ready) return 'Can\'t connect';
+  if (!vcs('dm')) return 'Messages from friends are off';
+  if (!dmCan()) return 'Messages do not work here';
   return '';
 }
 async function dmSend(id, text) {
@@ -107,14 +107,14 @@ async function dmSend(id, text) {
   const n = 'd' + (++DM.seq).toString(36) + rid(4), l = dmPut(id, {me: 1, x, at: Date.now(), n, st: 'send'}); chatChanged();
   const fail = t => { l.st = 'err'; l.err = t; dmSave(id); chatChanged() };
   try {
-    if (!await dmKeyInit()) return fail(DM.err || 'Could not make a key on this device.'), '';
+    if (!await dmKeyInit()) return fail(DM.err || 'Not sent'), '';
     const K = await dmKeys(id, true);
-    if (!K || !K.keys) return fail('Could not reach the server. Try again.'), '';
+    if (!K || !K.keys) return fail('Can\'t connect'), '';
     if (!K.keys.length) return fail((cleanName(f.name) || 'They') + ' needs to open the game once on a newer version to get messages.'), '';
     const box = await dmSeal(id, x, [...K.keys, ...(K.mine || [])]);
     l.box = 1; Net.send('dm', {op: 'send', id, n, box});
-    setTimeout(() => { if (l.st == 'send') fail('Not sent: no answer from the server.') }, 9000);
-  } catch (e) { fail('Could not encrypt the message.') }
+    setTimeout(() => { if (l.st == 'send') fail('Not sent') }, 9000);
+  } catch (e) { fail('Not sent') }
   return '';
 }
 /* a sealed message for me (from a friend, or one I sent from another device) */
@@ -123,7 +123,7 @@ async function dmGot(m) {
   const mine = m.f == ME.id, who = mine ? m.id : m.f;
   if (!mine && !vcs('dm')) return;
   let x = '', at = m.at || Date.now(), bad = 0;
-  try { if (!await dmKeyInit()) throw 0; const o = await dmOpen(m); x = limitText(o.x, DM_MAX) } catch (e) { x = 'This message could not be opened on this device.'; bad = 1 }
+  try { if (!await dmKeyInit()) throw 0; const o = await dmOpen(m); x = limitText(o.x, DM_MAX) } catch (e) { x = 'This message can only be read where you got it'; bad = 1 }
   const l = dmPut(who, {me: mine ? 1 : 0, x, at, mid: m.mid, n: m.n, st: 'ok', bad});
   if (!l) return;
   if (!mine && !chpOpen('dm', who)) {
@@ -145,7 +145,7 @@ Net.on.dm = m => {
   if (m.op == 'msg') { dmGot(m); return }
   if (m.op == 'send') {
     for (const id in DM.T) { const l = DM.T[id].find(l => l.n == m.n && l.me); if (!l) continue;
-      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'fast' ? 'Slow down a little.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
+      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more' : m.err == 'fast' ? 'Slow down a little' : m.err == 'big' ? 'Too long' : 'Not sent' }
       dmSave(id); }
     chatChanged(); return;
   }

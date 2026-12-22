@@ -31,7 +31,7 @@ async function shareText(d = {}) {
   /* 3. a popup with the text and a button */
   try { if (shareFallbackShow(txt, d)) return done('popup') } catch (e) {}
   /* 4. nothing works */
-  try { toast('Can\'t share right now.') } catch (e) {}
+  try { toast('Can\'t share right now') } catch (e) {}
   return done('failed');
 }
 function shareGame() {
@@ -52,7 +52,7 @@ function shareFallbackShow(txt, d = {}) {
     if (!ok) { i.focus(); i.select() }
   };
   box.append(i, b);
-  const shown = dlgOpen({title: d.popTitle || 'Share the game', text: d.popText || 'Send this link to your friends.', body: box, buttons: [['Close', 'txt']], cls: 'share', focus: b});
+  const shown = dlgOpen({title: d.popTitle || 'Share the game', text: d.popText || 'Send this link to a friend', body: box, buttons: [['Close', 'txt']], cls: 'share', focus: b});
   if (shown) setTimeout(() => { try { i.select() } catch (e) {} }, 40);
   return shown;
 }

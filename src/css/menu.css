@@ -143,8 +143,7 @@ button:disabled{cursor:default}
 #adv{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605}
 .advc{width:min(900px,100%)}
 /* every section at once: The night with Rules under it on the left, Things to find (the long one) on the right */
-#advO{grid-template-rows:auto auto;align-content:start}
-#advO>section:nth-child(1){grid-column:1;grid-row:1}#advO>section:nth-child(2){grid-column:2;grid-row:1/span 2;align-self:stretch;align-content:start}#advO>section:nth-child(3){grid-column:1;grid-row:2}
+#advO{align-content:start}
 #lnote{font-size:15px}
 
 /* ---------- results ---------- */

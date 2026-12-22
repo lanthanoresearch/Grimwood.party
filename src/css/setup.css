@@ -14,9 +14,8 @@
 /* the options as rows on wider screens too: the name on the left, the choice on the right */
 #psec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
 #psec .seg{min-width:0}
-#psec,#gsec{gap:10px;align-content:start}
+#psec{gap:10px;align-content:start}
 #psec .seg:not(.num) button{min-height:44px}#psec .tog{min-height:44px}
-#sWho button{flex:0 0 auto;padding:0 12px}
 #hostOnly{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 /* someone who joined sees the host's choices, without Your game: Who plays takes the whole width */
 #hostOnly:has(#gsec[hidden]) #psec{grid-column:1/-1}
@@ -47,28 +46,13 @@
 #plist .prow:hover .pk,#plist .prow:focus-visible .pk{border-color:var(--em);color:var(--ink)}
 #plist .prow[aria-pressed=true] .pk{background:var(--em);border-color:var(--em);color:#160802}
 
-/* --- advanced options: The night, Places and Rules on the left, Things to find on the right --- */
+/* --- advanced options (where each group sits: zz-simple.css) --- */
 .advc .vh #bAdvR{margin-left:auto}
 .advc .vh #bAdvR svg{width:18px;height:18px}
-@media (min-width:621px),(orientation:landscape){
- #advO{grid-template-rows:auto auto}
- #advO>section:nth-child(1){grid-column:1;grid-row:1}
- #advO>section:nth-child(2){grid-column:1;grid-row:2}
- #advO>section:nth-child(3){grid-column:2;grid-row:2}
- #advO>section:nth-child(4){grid-column:2;grid-row:1}
- #advO>section{align-self:stretch;align-content:start}
-}
-/* held sideways: the left column takes Rules too, so Things to find has the right column to itself */
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- /* a definite row, so the card is exactly the screen's height and only the options scroll, not the whole page */
- #adv{grid-template-rows:minmax(0,1fr)}
- #advO{grid-template-rows:auto auto 1fr}
- #advO>section:nth-child(3){grid-column:1;grid-row:3}
- #advO>section:nth-child(4){grid-column:2;grid-row:1/span 3}
- #advO>section:nth-child(-n+3){align-self:start}
-}
-/* a phone held sideways, short screens: tighter rows and no subtitles, so the left column (The night, Places, Rules)
-   fits without scrolling */
+#advO>section{align-self:stretch;align-content:start}
+/* a definite row, so the card is exactly the screen's height and only the options scroll, not the whole page */
+@media (max-height:500px) and (min-aspect-ratio:4/5){#adv{grid-template-rows:minmax(0,1fr)}}
+/* a phone held sideways, short screens: tighter rows */
 @media (max-height:420px) and (min-aspect-ratio:4/5){
  #advO .osd{display:none}
  #advO>section{padding:2px 12px 4px}#advO h3{padding:2px 0 0}
@@ -76,32 +60,11 @@
  #advO .seg.step .sa{min-height:30px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:30px}
  .advc .vh{min-height:36px}
 }
-/* the shortest phones (360 px tall): Places loses its heading and its one row says what it is instead */
-@media (max-height:380px) and (min-aspect-ratio:4/5){
- #advO>section:nth-child(2)>h3{display:none}
- #advO>section:nth-child(2) .f>span{font-size:0}
- #advO>section:nth-child(2) .f>span::before{content:"Places in the woods";font-size:var(--fs-s)}
- #advO #opts{gap:7px}#advO #opts h4{margin-bottom:5px}
- #advO #gName{height:30px;min-height:30px;padding-top:0;padding-bottom:0}.advc{gap:4px}
- #advO .tog,#advO .f{min-height:30px}
- #advO .chips .ichip{min-height:30px;padding-top:0;padding-bottom:0}
-}
 /* an upright phone: the header keeps to one line ("Reset", and the title does not wrap) */
 @media (max-width:480px) and (orientation:portrait){
  .advc .vh{gap:8px}.advc .vh h2{white-space:nowrap;font-size:var(--fs-l)}
- .advc .vh #bAdvR .rx{display:none}
 }
-#advO #sObj{margin-top:2px}
 #advO #gName{width:100%;min-width:0}
-/* wide screens: three columns, so the whole sheet fits without scrolling (The night | Places and Rules | Things to find) */
-@media (min-width:1100px) and (min-height:501px){
- .card.advc{width:min(1120px,100%)}
- #advO{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr}
- #advO>section:nth-child(1){grid-column:1;grid-row:1/span 2}
- #advO>section:nth-child(2){grid-column:2;grid-row:1}
- #advO>section:nth-child(3){grid-column:2;grid-row:2}
- #advO>section:nth-child(4){grid-column:3;grid-row:1/span 2}
-}
 /* the things to find: a chip for each, in groups */
 #opts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #opts h4{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
@@ -126,8 +89,8 @@
  #hostOnly .seg.step,#hostOnly .seg.num{width:184px;min-width:0;flex:none}
  #hostOnly .seg.step>button[data-v][aria-pressed=true]{padding:0 8px;overflow:hidden;text-overflow:ellipsis}
  .mapd{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
- #psec .f,#gsec .f{gap:10px}
- #psec,#gsec{gap:0}
+ #psec .f{gap:10px}
+ #psec{gap:0}
  .seg.num>button[data-v][aria-pressed=true]{font-size:22px;min-height:40px}
  .seg.num .sa{width:40px;min-height:40px}
  #sWho.step>button[data-v]{flex:1}
@@ -153,7 +116,6 @@
  .lhead .ltit{min-width:0;flex:0 1 auto}
  #plist.many li:has(.prow){padding:0}
  .lside:has(#bGo:not([hidden])) #lnote{display:none}
- #hostOnly{overflow:visible}
  #hostOnly .f,#hostOnly .tog{min-height:38px}
  #hostOnly .seg.step .sa,#hostOnly .seg.step>button[data-v]{min-height:34px}#hostOnly .seg.step .sa{width:36px}
  #hostOnly>.advb{min-height:38px;margin-top:4px}
@@ -224,8 +186,6 @@
 .pcbox .pcl{grid-area:l;flex:none;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .pcbox .pcc{grid-area:c;font-size:clamp(34px,8vh,52px);letter-spacing:.16em}
 .pcbox #pcShare{grid-area:s}
-.pcbox .pco{grid-area:o;font-size:var(--fs-s);color:var(--dim);line-height:1.3;padding-top:4px}
-.pcbox.open .pco{color:#cfe8bc}
 
 /* --- open games on a phone: the Join pill never wraps or leaves the row; upright, the details go under the name --- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){

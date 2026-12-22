@@ -6,7 +6,7 @@ const $=i=>document.getElementById(i),TOUCH0=matchMedia('(pointer:coarse)').matc
 const storeKind=(d,v)=>Array.isArray(d)?Array.isArray(v):d&&typeof d=='object'?!!v&&typeof v=='object'&&!Array.isArray(v):true;
 const store={get(k,d){try{const v=localStorage.getItem('gw_'+k);if(v==null)return d;const o=JSON.parse(v);return storeKind(d,o)?o:d}catch(e){return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('gw_'+k)}catch(e){}}};
 const KEYS0={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',jump:'Space',crouch:'KeyC',act:'KeyE',light:'KeyF',drop:'KeyG',dropl:'KeyX',bind:'KeyH',head:'KeyN',view:'KeyV',sight:'KeyQ',roar:'KeyR',torch:'KeyT'};
-const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump (monster: hold to load a leap)',crouch:'Crouch',act:'Pick up, climb, help someone',light:'Flashlight on or off, put a torch out (monster: grab)',drop:'Drop what you hold',dropl:'Drop your light',bind:'Tie off your wound',head:'Take off goggles or helmet',view:'First or third person',sight:'Monster: night sight',roar:'Monster: roar',torch:'Torch higher or lower (mouse wheel too)'};
+const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump',crouch:'Crouch',act:'Pick up, climb, help',light:'Light, or grab',drop:'Drop item',dropl:'Drop light',bind:'Stop bleeding',head:'Goggles or helmet off',view:'View',sight:'See in the dark',roar:'Roar',torch:'Torch height'};
 /* ready-made layouts */
 const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',torch:'KeyQ'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'KeyP',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash'}]};
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
@@ -35,15 +35,21 @@ const IC={gear:'<path d="M18.8 13.1L21.2 14.4L20.2 16.8L17.6 16A6.9 6.9 0 0 1 16
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 /* --- settings screen --- */
 let setTab='game',capt=null;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-/* Settings rows. Every option is one row: its name on the left, its control on the right, the same height and the
-   same hairline under it, so every tab reads as one tidy list (two columns of rows on a phone held sideways).
-   What an option does (data-hint) shows in the line under the list when you touch, hover or focus it.
+/* Settings rows. Every option is one row: its symbol and name on the left, its control on the right, the same height
+   and the same hairline under it, so every tab reads as one tidy list. What it does is behind its "?" (WHAT in
+   97-symbols, by the row's name; tip only for a row whose name is not fixed). A tab opens with what people really
+   change; the rest is in one fold under it (setFold), which stays as you left it.
    Choices are a segmented control on big screens; more than two become a stepper (< value >) on phones (stepify in 94-play-flow). */
-function setRow(label,ctl,hint,cls){const r=el('div','sr'+(cls?' '+cls:''));r.append(el('span','srl',label),ctl);if(hint)r.dataset.hint=hint;return r}
-function segCtl(label,opts,val,on,hint){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};s.append(b)}if(opts.length>2)stepify(s);return setRow(label,s,hint,'sg')}
-function togCtl(label,val,on,hint){const b=el('button','tog sr');b.append(el('span','srl',label),el('i'));b.setAttribute('aria-pressed',!!val);if(hint)b.dataset.hint=hint;b.onclick=()=>{on(!val);drawSet()};return b}
-function sldCtl(label,lo,hi,st,val,on,fmt,hint){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value)};show(val);c.append(i,v);return setRow(label,c,hint,'sl')}
-function btnCtl(label,text,fn,hint,ic){const b=el('button','sm'+(ic?' ico':''));if(ic)b.innerHTML=ic;b.append(el('span',null,text));b.onclick=fn;return setRow(label,b,hint,'sb')}
+function setRow(label,ctl,tip,cls){const r=el('div','sr'+(cls?' '+cls:'')),l=el('span','srl',label);r.append(l,ctl);return whatRow(r,l,label,tip)}
+function segCtl(label,opts,val,on){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};s.append(b)}if(opts.length>2)stepify(s);return setRow(label,s,'','sg')}
+function togCtl(label,val,on){const b=el('button','tog sr'),l=el('span','srl',label);b.append(l,el('i'));b.setAttribute('aria-pressed',!!val);b.onclick=()=>{on(!val);drawSet()};return whatRow(b,l,label)}
+function sldCtl(label,lo,hi,st,val,on,fmt){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value)};show(val);c.append(i,v);return setRow(label,c,'','sl')}
+function btnCtl(label,text,fn,ic){const b=el('button','sm'+(ic?' ico':''));if(ic)b.innerHTML=ic;b.append(el('span',null,text));b.onclick=fn;return setRow(label,b,'','sb')}
+/* the few things that are always said in full, on the page (age, privacy, what cannot be undone) */
+const setSay=(r,t)=>{r.querySelector('.srl').append(el('small','keep',t));return r};
+/* the rest of a tab: one fold, open or closed as it was last left; closed, it says what is not standard */
+const SFOLD={};
+function setFold(p,id,rows,name,sum){const on=!!SFOLD[id],b=el('button','sfold');b.type='button';b.setAttribute('aria-expanded',on);b.innerHTML=svg('adv');b.append(el('span',null,name||'Advanced'),el('small',null,on?'':sum||''));b.insertAdjacentHTML('beforeend','<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>');b.onclick=()=>{SFOLD[id]=!on;drawSet()};p.append(b);if(on)p.append(...rows())}
 const setHead=t=>el('h3','sh',t);
 const setNote=t=>el('p','dim note',t);
 const keyName=c=>c.replace(/^Key|^Digit/,'').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift').replace('ControlLeft','Left Ctrl').replace(/^Arrow/,'Arrow ');
@@ -74,71 +80,71 @@ document.addEventListener('fullscreenchange',()=>{if(!fsOn())landLocked=false});
 /* entering play: note the device state; leaving play for the menus: put it back */
 setInterval(()=>{if(playNow())notePre();else restorePre()},500);
 addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
-function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}if(playNow())keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+function goFull(v){if(v){if(!fsCan()){toast(isIOS()?'Add the game to your Home Screen for full screen':'No full screen in this browser',5);return}if(playNow())keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();if(DEV!='touch')setTimeout(()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})},30)}
 /* which part of the controls is showing: 'gen' (for everything) or one way to play */
 let ctlTab=null;
-/* the categories, each with its icon, and what each one is for (the line under the list until you touch an option) */
+/* the categories, each with its symbol */
 const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','Display','sun'],['sound','Audio','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['notify','Notifications','bell'],['account','Account','user']];
-const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
-function setHint(t){const h=$('shint');if(h&&h.textContent!=t)h.textContent=t}
-{const P=$('pane');const pick=e=>{const r=!P.dataset.one&&e.target.closest&&e.target.closest('[data-hint]');setHint(r?r.dataset.hint:SETHINT[setTab]||'')};P.addEventListener('focusin',pick);P.addEventListener('pointerover',pick);P.addEventListener('pointerdown',pick)}
-function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;acMsg='';drawSet();$('pane').scrollTop=0};t.append(b)}
+/* where each tab was scrolled to, for when you come back to it */
+const setAt={};$('pane').addEventListener('scroll',()=>{setAt[setTab]=$('pane').scrollTop},{passive:true});
+/* Brightness is on Graphics and on Display: whichever a player thinks of first */
+function brightCtl(){return sldCtl('Brightness',.6,1.8,.05,S.bright||1,v=>{S.bright=v;saveAll()},x=>abs(x-1)<.01?'Normal':(x>1?'+':'')+round((x-1)*100)+'%')}
+function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;const at=setAt[v]||0;setTab=v;drawSet();$('pane').scrollTop=at};t.append(b)}
  const p=$('pane');
  /* the whole list is rebuilt on every change: keep the keyboard or controller focus on the same control */
  const fl=[...p.querySelectorAll('button,input')],fi=fl.indexOf(document.activeElement),st=p.scrollTop;
- p.textContent='';p.dataset.tab=setTab;p.removeAttribute('data-two');p.removeAttribute('data-one');const sv=f=>v=>{f(v);saveAll()};
+ p.textContent='';p.dataset.tab=setTab;p.removeAttribute('data-two');const sv=f=>v=>{f(v);saveAll()};
  if(setTab=='game'){p.append(
-  segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),'Third person shows your whole body. First person sees through your eyes. Change it in a night with the view button.'),
-  segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
-  togCtl('Show what you can pick up',S.hint,sv(v=>S.hint=v),'A small hint near things you can pick up, climb or use.'),
-  segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
-  btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
+  btnCtl('How to play','Show',()=>openHow(0)),
+  segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v)),
+  togCtl('Pickup hints',S.hint,sv(v=>S.hint=v)));
+  setFold(p,'game',()=>[
+   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()})),
+   segCtl('Torch height',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}))])}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
-  /* the preset, across the whole list, with what it is for under its name */
-  const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Pick a preset, or change any option below.');q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);
-  if(gfxPending()){const r=btnCtl('Some changes need a restart','Restart now',gfxRestart,'Detail, shadow detail and smooth edges are built when the game loads. A night in progress carries on after the restart.');r.classList.add('warn');p.append(r)}
-  for(const[k,n,h,opts]of GFXO)p.append(opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v),h):segCtl(n,opts,o[k],v=>gfxOpt(k,v),h))}
- if(setTab=='display'){p.append(
-  sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','The night should be dark, but you should still make out the ground and the trees without a light.'),
-  togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},'Menus stay the way you hold your device. Full screen only takes over while you play, and goes back afterwards.'),
-  ...(TOUCH0?[togCtl('Turn sideways when playing',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()},'A phone turns sideways when a night starts, and is free again in the menus.')]:[]))}
+  const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v));q.classList.add('wide');p.append(q);
+  if(gfxPending()){const r=btnCtl('Restart to finish','Restart now',gfxRestart);r.classList.add('warn');p.append(r)}
+  p.append(brightCtl());
+  setFold(p,'graphics',()=>GFXO.map(([k,n,opts])=>opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v)):segCtl(n,opts,o[k],v=>gfxOpt(k,v))),'',pr=='custom'?'Custom':'')}
+ if(setTab=='display'){p.append(brightCtl(),
+  togCtl('Full screen',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)}),
+  ...(TOUCH0?[togCtl('Turn sideways',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()})]:[]))}
  if(setTab=='sound'){p.append(
-  sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v}),null,'Everything you hear: the woods, footsteps, the monster.'),
-  togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),'Both ears hear everything. For one earbud, or hearing on one side.'),
-  btnCtl('Test the sound','Play',()=>accTestSound(),'A knock on wood, to set the volume.',svg('snd')),
-  setNote('The game goes quiet and pauses when you switch to another app or lock your phone. Sound comes back when you carry on.'))}
+  sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v})),
+  btnCtl('Test sound','Play',()=>accTestSound(),svg('snd')));
+  setFold(p,'sound',()=>[togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}))])}
  if(setTab=='access'){p.append(
-  sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
-  togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */,
-  segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
-  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}
- /* the short tabs: one column, each option with what it does under its name */
- if(/^(game|display|sound|access|notify|account|voice)$/.test(setTab)){p.dataset.one=1;for(const r of p.querySelectorAll('.sr[data-hint]')){const l=r.querySelector('.srl');if(l&&!l.querySelector('small'))l.append(el('small',null,r.dataset.hint))}}
+  segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()})),
+  sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v)),
+  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()})),
+  togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v))/* 71-filter.js */)}
  if(setTab=='controls'){const dev=S.input=='auto'?DEV:S.input,c=ctlTab||dev;
   /* sub-tabs: what is common to every way of playing, then each one's own setup */
   const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of[['gen','General'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']]){const b=el('button',null,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;drawSet()};sb.append(b)}p.append(sb);
   if(c=='gen'){p.append(
-   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'Auto uses whatever you last touched. The dot in the tabs above shows what you are using now.'),
-   sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v),x=>x.toFixed(1)+'x','How fast the camera turns with a mouse, a finger or a stick.'),
-   togCtl('Flip up and down',S.inv,sv(v=>S.inv=v),'Push up to look down, like a flight stick.'),
-   togCtl('Hold to run',!S.runToggle,sv(v=>S.runToggle=!v),'On: run while you hold the run button. Off: tap it once to run, again to stop.'),
-   togCtl('Tap to crouch',S.crouchToggle??!!TOUCH0,sv(v=>S.crouchToggle=v),'On: each tap goes stand, crouch, lie down. Off: hold to crouch, tap twice quickly to lie down.'),
-   togCtl('Hold to aim',!S.aimToggle,sv(v=>S.aimToggle=!v),'On: aim a gun while you hold aim. Off: tap aim once to raise it, again to lower it.'))}
-  else if(c=='touch'){const x=(k,n)=>togCtl(n,S.x[k],sv(v=>{S.x[k]=v;buildTouch()}),'A button of its own for this. The main buttons already work out what you mean.');
-   p.append(segCtl('Layout',Object.entries(TLY).map(([k,v])=>[k,v[0]]),S.tly,sv(v=>{S.tly=v;Object.assign(S,JSON.parse(JSON.stringify(TLY[v][1])));buildTouch()}),'Ready-made button layouts. Left-handed puts the stick on the right.'),
-    btnCtl('Buttons','Move and resize',()=>openEdit(),'Drag each button where your thumbs want it, and make them bigger or smaller.'),
-    togCtl('Show the thumb stick',S.vis,sv(v=>{S.vis=v;buildTouch()}),'The ring under your left thumb. It works the same when hidden.'),
-    sldCtl('Button visibility',.25,1,.05,S.op,sv(v=>{S.op=v;buildTouch()}),null,'Fainter buttons show more of the woods.'),
-    setHead('Extra buttons'),x('drop','Drop'),x('throw','Throw'),x('light','Torch or flashlight'),x('bind','Tie off your wound'),x('view','First or third person'),x('roar','Roar'))}
-  else if(c=='kb'){p.dataset.two=1;p.append(segCtl('Layout',Object.entries(KBL).map(([k,v])=>[k,v[0]]),S.kbl,sv(v=>{S.kbl=v;S.keys={...KEYS0,...KBL[v][1]}}),'Ready-made key layouts. Pick one, then change any key below.'),
-    setNote('Left mouse uses what is in your hands. Right mouse aims a gun or throws. With only a light in hand, hold left mouse to put it out.'));
-   for(const a in KEYN){const b=el('button','key'+(capt==a?' w':''),capt==a?'Press a key':keyName(S.keys[a]));b.onclick=()=>{capt=a;drawSet()};p.append(setRow(KEYN[a],b,capt==a?'Press the key you want. Esc keeps the old one.':'Select, then press the key you want.','kr'))}}
-  else{const g=padOf();p.dataset.two=1;p.append(setNote(g?'Connected: '+g.id.replace(/\(.*$/,'').trim().slice(0,40):'Connect a controller and press any button on it.'),segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>S.ply=v),'Ready-made button layouts for a controller.'));const M=padMap();for(const[a,n]of[['use','Use what is in your hands'],['aim','Aim a gun, throw'],['act','Pick up, climb, help, drop'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light. Monster: night sight'],['drop','Drop'],['bind','Tie off your wound'],['roar','Monster: roar'],['view','First or third person'],['head','Take off goggles or helmet'],['phone','Phone (text chat in a night). While it is up: d-pad picks a text, A sends, B puts it away'],['menu','Menu']])p.append(setRow(n,el('b','key',padName(M[a])),null,'kr'))}}
+   sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v),x=>x.toFixed(1)+'x'),
+   togCtl('Flip up and down',S.inv,sv(v=>S.inv=v)),
+   togCtl('Hold to run',!S.runToggle,sv(v=>S.runToggle=!v)));
+   setFold(p,'gen',()=>[
+    togCtl('Tap to crouch',S.crouchToggle??!!TOUCH0,sv(v=>S.crouchToggle=v)),
+    togCtl('Hold to aim',!S.aimToggle,sv(v=>S.aimToggle=!v)),
+    segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}))])}
+  else if(c=='touch'){const x=(k,n)=>togCtl(n,S.x[k],sv(v=>{S.x[k]=v;buildTouch()}));
+   p.append(segCtl('Layout',Object.entries(TLY).map(([k,v])=>[k,v[0]]),S.tly,sv(v=>{S.tly=v;Object.assign(S,JSON.parse(JSON.stringify(TLY[v][1])));buildTouch()})),
+    btnCtl('Move buttons','Open',()=>openEdit(),svg('move')));
+   setFold(p,'touch',()=>[
+    togCtl('Show the thumb stick',S.vis,sv(v=>{S.vis=v;buildTouch()})),
+    sldCtl('Button visibility',.25,1,.05,S.op,sv(v=>{S.op=v;buildTouch()})),
+    setHead('Extra buttons'),x('drop','Drop'),x('throw','Throw'),x('light','Light'),x('bind','Stop bleeding'),x('view','View'),x('roar','Roar')])}
+  else if(c=='kb'){p.dataset.two=1;p.append(segCtl('Layout',Object.entries(KBL).map(([k,v])=>[k,v[0]]),S.kbl,sv(v=>{S.kbl=v;S.keys={...KEYS0,...KBL[v][1]}})));
+   setFold(p,'kb',()=>[setRow('Swing, fire or throw',el('b','key','Left mouse'),'','kr'),setRow('Aim or grab',el('b','key','Right mouse'),'','kr'),
+    ...Object.keys(KEYN).map(a=>{const b=el('button','key'+(capt==a?' w':''),capt==a?'Press a key':keyName(S.keys[a]));b.onclick=()=>{capt=a;drawSet()};return setRow(KEYN[a],b,'','kr')})],'Keys')}
+  else{const g=padOf();p.dataset.two=1;if(!g)p.append(setNote('No controller connected'));p.append(segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>S.ply=v)));const M=padMap();
+   setFold(p,'pad',()=>[['use','Swing, fire or throw'],['aim','Aim or grab'],['act','Pick up, climb, help'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light, or see in the dark'],['drop','Drop item'],['bind','Stop bleeding'],['roar','Roar'],['view','View'],['head','Goggles or helmet off'],['phone','Phone'],['menu','Menu']].map(([a,n])=>setRow(n,el('b','key',padName(M[a])),'','kr')),'Buttons')}}
  if(setTab=='account')drawAccount(p);
  if(setTab=='voice')drawVoiceSet(p);/* 96f-chat-panel.js */
  if(setTab=='notify')drawNotify(p);
- setHint(SETHINT[setTab]||'');
  if(fi>=0){p.scrollTop=st;const nl=[...p.querySelectorAll('button,input')],n=nl[min(fi,nl.length-1)];n&&n.focus({preventScroll:true})}}
 addEventListener('keydown',e=>{if(!capt)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!='Escape'){for(const k in S.keys)if(S.keys[k]==e.code)S.keys[k]=S.keys[capt];S.keys[capt]=e.code;saveAll()}capt=null;drawSet()},true);
 

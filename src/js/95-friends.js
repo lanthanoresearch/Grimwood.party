@@ -60,7 +60,7 @@ Net.on.acct = m => {
   if (m.from != 'server') return;
   if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
-  if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
+  if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('Signed out of that account', 5); acctHello() } return }
   const op = m.op;
   if (m.err) {
     ACCT.msg = m.err;
@@ -75,8 +75,8 @@ Net.on.acct = m => {
     ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
-  else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
-  else if (op == 'others') { ACCT.msg = m.n ? (m.n == 1 ? 'One other device was' : m.n + ' other devices were') + ' signed out.' : 'No other device was signed in.'; meFrom(m.me) }
+  else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Your new recovery code. The old one no longer works.'; meFrom(m.me) }
+  else if (op == 'others') { ACCT.msg = m.n ? 'Signed out everywhere else' : 'You were only signed in here'; meFrom(m.me) }
   else if (op == 'stat') {
     /* not counted (another device of this account sent a night just before): it goes back in the queue for later */
     if (m.took === 0 && statFlush.sent) { const Q = store.get('statq', []); Q.unshift(statFlush.sent); store.set('statq', Q.slice(-30)) }
@@ -91,7 +91,7 @@ function accRedraw() { if (!$('set').hidden && (setTab == 'account' || setTab ==
 const signinURL = c => shareUrl() + '?signin=' + c;
 const fmtFc = c => c ? c.slice(0, 3) + '-' + c.slice(3) : '';
 const fmtSc = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
-function linkAsk() { if (Net.kind != 'online' || !ME.tok) { toast('Connect to the game server first.'); return } acct('link') }
+function linkAsk() { if (Net.kind != 'online' || !ME.tok) { toast('Can\'t connect'); return } acct('link') }
 /* the code, its QR code and link, and how long it lasts */
 function linkShow(m) {
   const exp = Date.now() + (+m.ms || 600e3), c = String(m.sc || ''), url = signinURL(c);
@@ -99,10 +99,10 @@ function linkShow(m) {
   q.innerHTML = qrSvg(url);
   side.append(el('span', 'dim', 'Sign-in code'), code, left);
   box.append(q, side);
-  const tick = () => { const s = max(0, round((exp - Date.now()) / 1000)); left.textContent = s ? 'Works once, for ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' more' : 'This code has run out. Make a new one.'; box.classList.toggle('old', !s); if (!s) clearInterval(linkShow.t) };
+  const tick = () => { const s = max(0, round((exp - Date.now()) / 1000)); left.textContent = s ? 'Works once, for ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' more' : 'This code has run out'; box.classList.toggle('old', !s); if (!s) clearInterval(linkShow.t) };
   clearInterval(linkShow.t); tick(); linkShow.t = setInterval(() => { if (!DLG.on || DLG.on.o.cls != 'ask link') { clearInterval(linkShow.t); return } tick() }, 1000);
-  dlgOpen({title: 'Use this account on another device', text: 'On the other device, scan this, or open Grimwood.Party and go to Settings, Account, Sign in with another account, and type the code.', body: box,
-    buttons: [['Share the link', 'sm', () => { shareText({title: 'Grimwood.Party', text: 'Sign in to my Grimwood.Party account (works once, for ten minutes):', url, copy: url, copied: 'Link copied. Open it on your other device.', popTitle: 'Sign-in link', popText: 'Open this link on your other device. It works once, for ten minutes.'}); return false }], ['Done', 'big']], cls: 'ask link', focus: 1});
+  dlgOpen({title: 'Another phone or computer', text: 'Scan this there, or type the code under Settings, Account, Another account.', body: box,
+    buttons: [['Share the link', 'sm', () => { shareText({title: 'Grimwood.Party', text: 'Sign in to my Grimwood.Party account (works once, for ten minutes):', url, copy: url, copied: 'Link copied', popTitle: 'Sign-in link', popText: 'Works once, for ten minutes'}); return false }], ['Done', 'big']], cls: 'ask link', focus: 1});
 }
 /* "Sign in with another account": a sign-in code (8) or the recovery code (16) */
 function signinAsk(pre) {
@@ -113,8 +113,8 @@ function signinAsk(pre) {
   const wrap = el('div'); wrap.append(box, msg);
   const go = () => {
     const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (c.length != 8 && c.length != 16) { msg.textContent = 'A sign-in code has 8 letters and numbers, a recovery code 16.'; msg.className = 'sim bad'; return false }
-    if (Net.kind != 'online') { msg.textContent = 'You are offline. Try again when the game reaches its server.'; msg.className = 'sim bad'; return false }
+    if (c.length != 8 && c.length != 16) { msg.textContent = 'That code is too short or too long'; msg.className = 'sim bad'; return false }
+    if (Net.kind != 'online') { msg.textContent = 'Can\'t connect'; msg.className = 'sim bad'; return false }
     msg.textContent = 'Signing in...'; msg.className = 'sim';
     signinAsk.prev = curAcc(); pushMove(false);
     acct(c.length == 8 ? 'signin' : 'login', c.length == 8 ? {sc: c} : {rc: c});
@@ -122,7 +122,7 @@ function signinAsk(pre) {
   };
   i.onkeydown = e => { if (e.key == 'Enter') go() };
   signinAsk.msg = msg;
-  dlgOpen({title: 'Sign in with another account', text: 'Type the sign-in code from your other device (Settings, Account, Use this account on another device), or your recovery code.', body: wrap, buttons: [['Cancel', 'txt'], ['Sign in', 'big', go]], cls: 'ask signin', focus: pre ? 1 : i});
+  dlgOpen({title: 'Another account', text: 'Type its sign-in code or recovery code', body: wrap, buttons: [['Cancel', 'txt'], ['Sign in', 'big', go]], cls: 'ask signin', focus: pre ? 1 : i});
 }
 function signinErr(t) { if (signinAsk.msg && signinAsk.msg.isConnected) { signinAsk.msg.textContent = t; signinAsk.msg.className = 'sim bad' } else toast(t, 4); pushMove(true) }
 /* in: the device's own account stays on the device (switch back under Account), or goes */
@@ -134,7 +134,7 @@ function signedIn(m) {
   const nm = cleanName(m.me.name) || 'your account';
   const btns = [['Done', 'big']];
   if (prev && prev.id != m.me.id) btns.unshift(['Remove the other one', 'txt', () => { accForget(prev) }]);
-  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name, look and settings are on this device now.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
+  dlgOpen({title: 'Signed in as ' + nm, text: prev && prev.id != m.me.id ? 'Your other account (' + (cleanName(prev.name) || 'no name') + ') is still here, under Settings, Account.' : '', buttons: btns, cls: 'ask', focus: btns.length - 1});
   accRedraw();
 }
 /* switch to another account this device has used */
@@ -163,13 +163,9 @@ function drawAccount(p) {
   const st = ME.st && ME.st.n ? el('p', 'dim acs', ME.st.n + (ME.st.n == 1 ? ' night' : ' nights') + ' played, ' + ME.st.s + ' survived' + (ME.st.k ? ', ' + ME.st.k + (ME.st.k == 1 ? ' kill' : ' kills') + ' as the monster' : '')) : null;
   head.append(nm, fc, share); if (st) head.append(st);
   p.append(head);
-  if (!on) p.append(setNote(Net.kind == 'tabs' ? 'There is no game server here, so there are no accounts or friends. Everything is saved on this device.' : 'You are offline. Your name, look and settings are saved on this device and reach your account when the game connects.'));
-  /* your profile: what other players see, and the switches for the optional details */
-  const pr = btnCtl('Your profile', 'Open', () => profOpen('me'), 'Your look, name, friend code, totals and achievements, as other players see them, and what else they may see.', svg('user'));
-  p.append(pr);
-  const L = [
-    btnCtl('Use this account on another device', 'Get a code', linkAsk, 'A code, a QR code and a link that sign another phone or computer in as you. Works once, for ten minutes.', svg('phone')),
-    btnCtl('Sign in with another account', 'Sign in', () => signinAsk(), 'Use the account from another device here, with its sign-in code or your recovery code.', svg('key'))];
+  if (!on) p.append(setNote('You are offline'));
+  p.append(btnCtl('Your profile', 'Open', () => profOpen('me'), svg('user')));
+  const L = [btnCtl('Another phone or computer', 'Get a code', linkAsk, svg('phone')), btnCtl('Another account', 'Sign in', () => signinAsk(), svg('key'))];
   for (const r of L) { r.querySelector('button').disabled = !on || !ACCT.ready; p.append(r) }
   /* the recovery code: permanent, shown on request */
   const rc = el('div', 'srb');
@@ -179,13 +175,13 @@ function drawAccount(p) {
     rc.append(sh, cp);
   }
   const nw = el('button', 'sm', ME.rc ? 'New code' : 'Make one'); nw.disabled = !on || !ACCT.ready;
-  nw.onclick = () => dlgOpen({title: ME.rc ? 'Make a new recovery code?' : 'Make a recovery code?', text: ME.rc ? 'The old code stops working at once.' : 'This device does not have your recovery code. A new one replaces any old one.', buttons: [['Cancel', 'txt'], ['Make it', 'big', () => acct('newcode')]], cls: 'ask', focus: 0});
+  nw.onclick = () => dlgOpen({title: ME.rc ? 'Make a new recovery code?' : 'Make a recovery code?', text: ME.rc ? 'The old code stops working at once.' : 'A new one replaces any old one.', buttons: [['Cancel', 'txt'], ['Make it', 'big', () => acct('newcode')]], cls: 'ask', focus: 0});
   rc.append(nw);
-  p.append(setRow('Recovery code', rc, 'Works for good: it brings your account back if you lose this device. Anyone who has it can sign in as you, so keep it to yourself.'));
+  p.append(setSay(setRow('Recovery code', rc), 'Brings your account back if you lose this device. Anyone who has it can sign in as you: keep it to yourself.'));
   if (ME.rc && ACCT.showRC) p.append(el('div', 'rc', ME.rc));
-  if (ME.devices > 1) p.append(btnCtl('Signed in on ' + ME.devices + ' devices', 'Sign out the others', () => dlgOpen({title: 'Sign out your other devices?', text: 'They get accounts of their own again. You can sign them back in with a new code.', buttons: [['Cancel', 'txt'], ['Sign them out', 'big', () => acct('others')]], cls: 'ask', focus: 0}), 'Every phone and computer that uses this account, except this one.'));
+  if (ME.devices > 1) p.append(btnCtl('Signed in on ' + ME.devices, 'Sign out the others', () => dlgOpen({title: 'Sign out your other devices?', text: 'They get accounts of their own again. You can sign them back in with a new code.', buttons: [['Cancel', 'txt'], ['Sign them out', 'big', () => acct('others')]], cls: 'ask', focus: 0})));
   if (ACCT.accs.length) {
-    p.append(setHead('Other accounts on this device'));
+    p.append(setHead('Other accounts'));
     for (const a of ACCT.accs) {
       const b = el('div', 'srb'), sw = el('button', 'sm', 'Switch'), rm = el('button', 'sm', 'Remove');
       sw.disabled = !on; sw.onclick = () => accSwitch(a); rm.disabled = !on; rm.onclick = () => accForget(a);
@@ -230,7 +226,7 @@ function frRel(fc) {
   return 'none';
 }
 function frAddFc(fc, name) {
-  if (Net.kind != 'online' || !ACCT.ready) { toast('Friends need the game server.'); return }
+  if (Net.kind != 'online' || !ACCT.ready) { toast('Can\'t connect'); return }
   const r = FR.rin.find(x => x.fc == fc);
   if (r) { frAnswer(r, true); return }
   FR.pend[fc] = 1; FR.lastAdd = {fc, name}; Net.send('fr', {op: 'add', fc}); frChanged();
@@ -258,13 +254,13 @@ function frInvite(f) {
 /* take an invite back: it goes from their notifications and their Friends panel */
 function frUninvite(f) {
   const i = FR.invTo[f.id]; if (!i) return;
-  delete FR.invTo[f.id]; Net.send('fr', {op: 'uninv', id: f.id, code: i.code}); toast('Invite to ' + (cleanName(f.name) || 'your friend') + ' taken back'); frChanged();
+  delete FR.invTo[f.id]; Net.send('fr', {op: 'uninv', id: f.id, code: i.code}); toast('Invite to ' + (cleanName(f.name) || 'your friend') + ' cancelled'); frChanged();
 }
 const invOut = (f, c) => { const i = FR.invTo[f.id]; return i && i.code == c && Date.now() - i.at < 900e3 };
 /* join a friend's game: from a card, the Friends panel or a notification. Leaving the game you are in asks first. */
 function frJoin(code, who) {
   if (!/^[A-Z0-9]{4}$/.test(String(code))) return;
-  if (myGameCode() == code) { toast('You are already in that game.'); return }
+  if (myGameCode() == code) { toast('You are already in that game'); return }
   const go = () => {
     frClose(true); ncDrop('inv' + code);
     joinStop(); if (LB.line) lineLeave(() => {});
@@ -272,12 +268,12 @@ function frJoin(code, who) {
     openPlay(); joinCode(code);
   };
   const busy = G.phase != 'menu' && G.setup || !$('lobby').hidden && (LB.code || LB.solo);
-  if (busy) dlgOpen({title: 'Join ' + (cleanName(who) || 'them') + '?', text: G.phase != 'menu' && G.setup && G.setup.solo ? 'Your night alone ends here.' : 'You leave the game you are in.' + (othersHere() ? ' It goes on for the others.' : ''), buttons: [['Stay', 'txt'], ['Join', 'big', go]], cls: 'ask', focus: 0});
+  if (busy) dlgOpen({title: 'Join ' + (cleanName(who) || 'them') + '?', text: G.phase != 'menu' && G.setup && G.setup.solo ? 'Your night ends here' : 'You leave the game you are in', buttons: [['Stay', 'txt'], ['Join', 'big', go]], cls: 'ask', focus: 0});
   else go();
 }
 function frShareMine() {
   if (!ME.fc) return;
-  shareText({title: 'Grimwood.Party', text: 'Add me as a friend on Grimwood.Party. My friend code is ' + fmtFc(ME.fc) + '.', url: shareUrl() + '?friend=' + ME.fc, copied: 'Link copied. Send it to a friend.', popTitle: 'Your friend link', popText: 'Send this to a friend. Your friend code is ' + fmtFc(ME.fc) + '.'});
+  shareText({title: 'Grimwood.Party', text: 'Add me as a friend on Grimwood.Party. My friend code is ' + fmtFc(ME.fc) + '.', url: shareUrl() + '?friend=' + ME.fc, copied: 'Link copied', popTitle: 'Your friend link', popText: 'Send this link to a friend'});
 }
 
 /* where a friend is, in words */
@@ -326,6 +322,7 @@ function ncReq(r) {
 /* a quiet knock for a card that wants an answer (the menus only; never over a night's sound) */
 function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'function' && AU.ctx && AU.ctx.state == 'running') accTestSound() } catch (e) {} }
 Net.on.fr = m => {
+  if (m.err) m.err = String(m.err).replace(/\.$/, '');   // (a line of its own: no full stop)
   if (m.from != 'server') return;
   const op = m.op;
   if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
@@ -334,29 +331,29 @@ Net.on.fr = m => {
   if (op == 'dir') { dirGot(m); return }
   if (op == 'prof') { profGot(m); return }
   if (op == 'pv') { if (m.ok && m.pv) { ME.pv = m.pv; if (PROF.p && PROF.want && PROF.want.me) PROF.p.pv = m.pv; profSync() } return }
-  if (op == 'blk') { if (m.err) toast(m.err, 4); else if (m.ok) toast(m.v ? (cleanName(m.name) || 'They') + ' is blocked.' : 'Unblocked.'); return }
+  if (op == 'blk') { if (m.err) toast(m.err, 4); else if (m.ok) toast(m.v ? (cleanName(m.name) || 'They') + ' is blocked' : 'Unblocked'); return }
   if (op == 'gone') { FR.fr = FR.fr.filter(f => f.id != m.id); frChanged(); return }
   if (op == 'req' && m.r) { FR.rin = [...FR.rin.filter(r => r.id != m.r.id), m.r]; ncReq(m.r); frChanged(); return }
   if (op == 'yes' && m.f) {
     const t = (cleanName(m.f.name) || 'Someone') + ' accepted your friend request';
-    if (!$('fr').hidden && PROF.view == 'friends') frMsg(t + '.', 'good'); else if (!$('fr').hidden) toast(t + '.', 4); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
+    if (!$('fr').hidden && PROF.view == 'friends') frMsg(t, 'good'); else if (!$('fr').hidden) toast(t, 4); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
     pushAskSoon(m.f.name); return;
   }
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   /* a friend took their invite back */
   if (op == 'uninvd') { FR.inv = FR.inv.filter(x => !(x.id == m.id && x.code == m.code)); ncDrop('inv' + m.code); frChanged(); return }
   if (op == 'uninv') { if (m.err) toast(m.err, 4); return }
-  if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
+  if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : ', who is offline'), 3); return }
   if (op == 'add') {
     const away = $('fr').hidden || PROF.view != 'friends';   // the Friends view says it in its own line
     if (m.err) { for (const k in FR.pend) delete FR.pend[k]; frMsg(m.err, 'bad'); if (away) toast(m.err, 4) }
-    else { const t = 'Friend request sent to ' + (cleanName(m.name) || 'them') + '.'; frMsg(t, 'good'); if (away) toast(t) }
+    else { const t = 'Friend request sent to ' + (cleanName(m.name) || 'them'); frMsg(t, 'good'); if (away) toast(t) }
     frChanged(); return;
   }
-  if (op == 'ok') { if (m.ok) { const t = 'You and ' + (cleanName(m.name) || 'them') + ' are friends now.'; frMsg(t, 'good'); toast(t); pushAskSoon(m.name) } else if (m.err) toast(m.err, 4); frChanged(); return }
+  if (op == 'ok') { if (m.ok) { const t = 'You and ' + (cleanName(m.name) || 'them') + ' are friends now'; frMsg(t, 'good'); toast(t); pushAskSoon(m.name) } else if (m.err) toast(m.err, 4); frChanged(); return }
   if (op == 'vapid') { if (PUSH.wait) { PUSH.wait(m.key || ''); PUSH.wait = null } return }
   if (op == 'sub' || op == 'unsub') { if (m.err) PUSH.msg = m.err; accRedraw(); return }
-  if (op == 'test') { toast(m.ok ? 'Sent. It should show in a moment.' : m.err || 'No device of yours could be reached.', 4); return }
+  if (op == 'test') { toast(m.ok ? 'Sent' : m.err || 'Could not send it', 4); return }
 };
 
 /* ---------- notification cards ----------
@@ -398,7 +395,7 @@ function ncFill(n) {
     const r = el('div', 'nca');
     for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
     parts.push(r);
-  } else if (acts) tx.append(el('small', null, DEV == 'pad' ? 'To answer: pause, then Friends.' : 'To answer: pause (Esc), then Friends.'));
+  } else if (acts) tx.append(el('small', null, 'Answer under Pause, Friends'));
   const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id);
   parts.push(x);
   c.prepend(...parts);
@@ -483,7 +480,7 @@ function frDraw() {
   const aiRows = () => { for (const a of AI) L.append(frRow(a.name, (a.ai == watching ? 'Watching · ' : '') + (a.mon ? 'AI monster · this game only' : 'AI player · this game only'), 'ai', [el('span', 'frtag ai', 'AI')], 'ai', a)) };
   if (!on) {
     if (AI.length) { L.append(sec('In this game', AI.length)); aiRows() }
-    L.append(el('div', 'frempty', Net.kind == 'online' ? 'Signing in...' : Net.kind == 'tabs' ? 'Friends need the game server, and there is none here.' : 'You are offline. Friends come back when the game reaches its server.'));
+    L.append(el('div', 'frempty', Net.kind == 'online' ? 'Signing in...' : 'Can\'t connect'));
   } else {
     const code = myGameCode();
     /* invites to answer */
@@ -507,7 +504,7 @@ function frDraw() {
     /* friends who are in this game are listed above, once */
     const all = frSorted(), F = all.filter(f => !here.has(f.fc) && !(code && f.code == code));
     L.append(sec(here.size ? 'Other friends' : 'Friends', F.length || null));
-    if (!F.length) L.append(el('div', 'frempty', all.length ? 'All your friends are in this game.' : 'No friends yet. Add the people you play with, or send someone your friend code.'));
+    if (!F.length) L.append(el('div', 'frempty', all.length ? 'All your friends are here' : 'No friends yet'));
     for (const f of F) {
       const acts = [];
       if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
@@ -692,20 +689,13 @@ function pushAskSoon(name) {
 function drawNotify(p) {
   const can = pushCan(), on = !!store.get('push', 0) && can && typeof Notification != 'undefined' && Notification.permission == 'granted';
   const sv = (k, v) => { S.np = {...NP0, ...(S.np || {}), [k]: v ? 1 : 0}; saveAll(); npSay() };
-  p.append(setHead('When the game is closed'));
-  const t = togCtl('Notifications on this device', on, async v => { if (v) { const ok = await pushOn(); if (ok) toast('Notifications are on.') } else { await pushOff(); toast('Notifications are off on this device.') } drawSet() },
-    'What you choose below reaches this phone or computer even with the game closed. Your browser asks first.');
+  const t = togCtl('Notifications', on, async v => { if (v) await pushOn(); else await pushOff(); drawSet() });
   if (!can && !isIOS()) t.disabled = true;
   p.append(t);
-  if (PUSH.msg || !can) p.append(setNote(PUSH.msg || (isIOS() && !standalone() ? 'On iPhone and iPad, add Grimwood.Party to your Home Screen first (Share, then Add to Home Screen), and turn this on there.' : 'This browser cannot show notifications from the game.')));
-  if (on) p.append(btnCtl('Test it', 'Send one', () => Net.send('fr', {op: 'test'}), 'A notification to every device of yours that has them on.', svg('bell')));
-  /* these choices count in the game too (the cards), so they stay lit; the heading says where they arrive */
-  p.append(setHead(on ? 'Tell me when (in the game and as notifications)' : 'Tell me when (in the game)'),
-    togCtl('A friend invites me', np('inv'), v => sv('inv', v), 'With Join, straight into their game.'),
-    togCtl('Someone wants to be friends', np('req'), v => sv('req', v), 'Accept or decline in one tap.'),
-    togCtl('A friend starts playing', np('play'), v => sv('play', v), 'When a friend opens a lobby or goes into the woods. As a notification at most once every half hour for each friend.'),
-    togCtl('A friend comes online', np('on'), v => sv('on', v), 'When a friend opens the game after a while away. As a notification at most once every three hours for each friend.'),
-    setNote((on ? '' : 'While notifications are off on this device, these show only while the game is open. ') + 'To hear less from one friend: Friends, then the dots next to their name, then Mute.'));
+  if (PUSH.msg || !can) p.append(setNote(PUSH.msg || (isIOS() && !standalone() ? 'Add the game to your Home Screen first' : 'Not available here')));
+  if (on) p.append(btnCtl('Test notification', 'Send', () => Net.send('fr', {op: 'test'}), svg('bell')));
+  p.append(setHead('Tell me about'), togCtl('Friend invites', np('inv'), v => sv('inv', v)), togCtl('Friend requests', np('req'), v => sv('req', v)),
+    togCtl('Friends playing', np('play'), v => sv('play', v)), togCtl('Friends online', np('on'), v => sv('on', v)));
 }
 
 /* ---------- links: ?friend=CODE, ?signin=CODE, ?fr (the Friends panel), ?facc=ID (accept a request) ----------

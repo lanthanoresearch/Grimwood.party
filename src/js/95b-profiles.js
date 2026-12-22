@@ -129,13 +129,13 @@ function dirDraw() {
   $('frSort').classList.toggle('off', searching);
   if (!on) {
     L.textContent = ''; N.className = 'frdn dim';
-    N.textContent = Net.kind == 'online' ? 'Signing in...' : Net.kind == 'tabs' ? 'Finding players needs the game server, and there is none here.' : 'You are offline. Finding players needs the game server.';
+    N.textContent = Net.kind == 'online' ? 'Signing in...' : 'Can\'t connect';
     return;
   }
   N.className = 'frdn' + (PROF.dirErr ? ' bad' : ' dim');
-  N.textContent = PROF.dirErr || (!d ? (searching ? 'Searching...' : 'Looking for players...')
-    : searching ? (d.n ? d.n + (d.n == 1 ? ' player' : ' players') + ' found' : 'No one by that name or friend code. Check the spelling, or ask them for their code.')
-    : d.n ? d.n + (d.n == 1 ? ' player' : ' players') + (PROF.sort == 'new' ? ', newest first' : ', online first') : 'No one else is here yet. Share your friend code to bring people in.');
+  N.textContent = PROF.dirErr || (!d ? (searching ? 'Searching...' : 'Searching')
+    : searching ? (d.n ? d.n + (d.n == 1 ? ' player' : ' players') + ' found' : 'Nobody by that name or code')
+    : d.n ? d.n + (d.n == 1 ? ' player' : ' players') : 'Nobody here yet');
   /* rows already on screen stay (their portraits too); focus and scroll stay where they were */
   const fid = L.contains(document.activeElement) ? document.activeElement.closest('.dr')?.dataset.id : null, st = L.scrollTop;
   const want = d ? d.L : [], have = new Map([...L.querySelectorAll(':scope>.dr')].map(r => [r.dataset.id, r]));
@@ -240,7 +240,7 @@ function profDraw() {
     const box = el('div', 'port stage'); stBox.append(box);
     if (ap) { PROF.stage = portStage(box, ap, {frame: 'full'}); box.setAttribute('aria-label', (cleanName(p.name) ? cleanName(p.name) + '\'s' : 'Their') + ' look. Drag, or use the arrow keys, to turn.') }
     else box.classList.add(PROF.err ? 'none' : 'wait');
-    stBox.append(el('small', 'pfturn', TOUCH ? 'Drag to turn' : 'Drag, or press \u2190 \u2192, to turn'));
+    stBox.append(el('small', 'pfturn', TOUCH ? 'Drag to turn' : 'Drag to turn'));
     if (ap && window.ResizeObserver) { let w0 = 0; PROF.ro = new ResizeObserver(() => { const w = box.clientWidth + 'x' + box.clientHeight; if (w != w0 && PROF.stage) { w0 = w; PROF.stage.redraw() } }); PROF.ro.observe(box) }
   }
   const sc = info.scrollTop, fk = document.activeElement && info.contains(document.activeElement) ? document.activeElement.dataset.k : null;
@@ -276,8 +276,8 @@ function profDraw() {
   }
   /* what you can do */
   const A = profActs(p, rel); if (A) info.append(A);
-  if (!mine && p.stub && PROF.busy) info.append(el('p', 'frempty', 'Loading their profile...'));
-  if (mine && !frOnline()) info.append(el('p', 'frempty', Net.kind == 'tabs' ? 'There is no game server here. Your profile, friends and code live on the game server.' : 'You are offline. Your profile comes up to date when the game reaches its server.'));
+  if (!mine && p.stub && PROF.busy) info.append(el('p', 'frempty', 'Loading'));
+  if (mine && !frOnline()) info.append(el('p', 'frempty', Net.kind == 'tabs' ? 'Can\'t connect' : 'Can\'t connect'));
   /* totals from play */
   const st = mine ? statWithQueue(p.st || ME.st || {}) : p.st;
   if (st) info.append(sec('Nights in the woods'), statTiles(st));
@@ -304,7 +304,7 @@ function profActs(p, rel) {
   if (rel == 'me') {
     const lk = B('Change look', 'sm', () => { frClose(true); openCust('body') }, 'shirt', 'look');
     const can = G.phase == 'menu' && !$('menu').hidden && $('mHome') && !$('mHome').hidden;
-    lk.disabled = !can; if (!can) a.append(el('small', 'pfa-n', 'Change your look from the main menu.'));
+    lk.disabled = !can; if (!can) a.append(el('small', 'pfa-n', 'Only from the main menu'));
     return a;
   }
   if (!p.id && !p.fc) return null;
@@ -363,7 +363,7 @@ function achBlock(ach, mine) {
   const L = Object.entries(ach).filter(([id]) => typeof id == 'string').sort((a, b) => (+b[1] || 0) - (+a[1] || 0));
   const all = typeof achTotal == 'function' ? achTotal() : 0;
   const h = sec('Achievements', L.length ? (all ? L.length + ' of ' + all : L.length) : null);
-  if (!L.length) { const o = [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')]; if (mine && typeof achOpen == 'function') { const m = frBtn('See them all', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; o.push(m) } return o }
+  if (!L.length) { const o = [h, el('p', 'frempty', 'None yet')]; if (mine && typeof achOpen == 'function') { const m = frBtn('See them all', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; o.push(m) } return o }
   const g = el('div', 'pfach'), lim = PROF.achAll ? L.length : 12;
   for (const [id, at] of L.slice(0, lim)) {
     const i = achName(id), c = el('div', 'pfa1');

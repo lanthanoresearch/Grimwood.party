@@ -131,20 +131,11 @@ function riseCam(dt) {
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
-  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
+  if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(endHead(R), endLine(R)) }
   if (t > RISEL - 1.6) capHide();
   skipBtn(t < RISEL - 1, () => { s.t = max(s.t, RISEL - 1) });
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
-}
-/* the results' words; with two monsters they speak of both */
-const riseHead = R => modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
-function riseLine(R) {
-  const ml = modeLine(R); if (ml) return ml;
-  const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
-  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
-  if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
-  return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
 /* ground mist that thins as the sun gets up */
 function riseMist(parts) {
@@ -239,9 +230,9 @@ function resScene(R, hist) {
   G.blood.forEach(b => b.k = 1); G.ents = E; G.gibs = [];
   /* words */
   const s = R.P.filter(p => p.ok).length;
-  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + (R.len ? ' of ' + clk(R.len) : '') + (R.md && R.md.m && MODES[R.md.m] ? ' · ' + MODES[R.md.m].n : '');
-  $('et').textContent = riseHead(R);
-  $('es').textContent = riseLine(R);
+  $('ek').textContent = [R.md && MODES[R.md.m] ? MODES[R.md.m].n : '', hist ? new Date(R.at).toLocaleDateString(undefined, {day: 'numeric', month: 'long'}) : ''].filter(Boolean).join(' · ');
+  $('et').textContent = endHead(R); $('ek').hidden = !$('ek').textContent; capShow('', '');   // (the same words stood over the sunrise)
+  $('es').textContent = endLine(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok) => {

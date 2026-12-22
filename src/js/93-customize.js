@@ -168,7 +168,7 @@ function custUI() {
   const tb = $('ctabs'); tb.textContent = '';
   for (const [v, n] of CTABS) {
     if (v != 'feats' && !fieldsOf(v).length) continue;
-    const b = el('button', null, n); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v;
+    const b = el('button', null, n); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; symBtn(b, TAB_IC[v]);
     b.onclick = () => { if (CUST.tab == v) return; CUST.tab = v; MENU.view = TAB_CAM[v]; MENU.spinT = 0; custUI(); $('cbody').scrollTop = 0 };
     tb.append(b);
   }

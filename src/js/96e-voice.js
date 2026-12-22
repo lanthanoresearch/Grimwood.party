@@ -29,14 +29,14 @@ const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.
 const vEar = () => AU.ear || (G.me ? vHead(G.me) : [0, 0, 0]);
 /* why voice is not on (empty: it is) */
 function voiceWhy() {
-  if (!chatGame()) return 'Voice is for games with other people.';
-  if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
+  if (!chatGame()) return 'Nobody to talk to here';
+  if (chatMon()) return 'Monsters can only roar';
   const a = ageState();
   if (a == 'm') return 'Voice chat is for players 18 and over.';
   if (!a) return 'Answer one question first: are you 18 or older?';
   if (VC.banned) return 'Voice chat is closed to you after reports from other players.';
-  if (!vcs('voice')) return 'Voice chat is off.';
-  if (!window.RTCPeerConnection) return 'This browser has no voice chat.';
+  if (!vcs('voice')) return 'Voice chat is off';
+  if (!window.RTCPeerConnection) return 'No voice chat here';
   return '';
 }
 const pttKey = () => vcs('key') || ['KeyB', 'KeyZ', 'CapsLock', 'Backquote'].find(k => !Object.values(S.keys).includes(k)) || 'KeyB';
@@ -98,10 +98,10 @@ async function vMic() {
   if (VC.mic) return true;
   if (VC.micAsk) return VC.micAsk;
   VC.micAsk = (async () => {
-    audioInit(); const c = AU.ctx; if (!c) { VC.err = 'No sound on this device.'; return false }
+    audioInit(); const c = AU.ctx; if (!c) { VC.err = 'No sound here'; return false }
     let st;
     try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}) }
-    catch (e) { VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
+    catch (e) { VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'Allow the microphone, then try again' : 'No microphone found'; toast(VC.err, 5); return false }
     const src = c.createMediaStreamSource(st), hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
     let head = src;
     /* masking runs on your own voice before anything is sent */
@@ -223,8 +223,8 @@ const vRelay = () => !!(VC.ice && VC.ice.some(s => s.username));
 function vFailWhy(id) {
   const f = VC.fail[id]; if (!f) return '';
   const n = chatWho(id).name;
-  if (f.lost) return 'The voice connection to ' + n + ' was lost. Reconnecting...';
-  return 'Voice could not reach ' + n + '. ' + (vRelay() ? 'A network in between blocks it, even through the game\'s relay.' : 'Some phone networks and strict Wi-Fi block calls straight between players.') + ' Trying again; switching to Wi-Fi often helps.';
+  if (f.lost) return 'Lost ' + n + '\'s voice. Reconnecting.';
+  return 'Can\'t reach ' + n + '\'s voice. Try Wi-Fi.';
 }
 function vFail(P) {
   const was = VC.fail[P.id];

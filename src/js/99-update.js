@@ -32,13 +32,13 @@ async function updCheck(){
 function updSaw(b){
  if(!b||!GW_BUILD||GW_BUILD.startsWith('__')||b==GW_BUILD)return;
  GWUPD.pending=b;
- if(updInMatch()){if(!GWUPD.told){GWUPD.told=1;try{toast('A new version of the game is ready. It installs when this night ends.')}catch(e){}}return}
+ if(updInMatch()){if(!GWUPD.told){GWUPD.told=1;try{toast('Update ready after this night')}catch(e){}}return}
  updInstall();
 }
 /* download the new page (showing real progress), refresh the service worker, then restart into it */
 async function updInstall(){
  if(GWUPD.busy)return;GWUPD.busy=1;
- updShow('Updating the game','Getting the newest version. This only takes a moment.',.02);
+ updShow('Updating the game','Just a moment',.02);
  const est=document.documentElement.outerHTML.length||6e5;
  try{
   const r=await fetch('./?update='+Date.now(),{cache:'no-store'});
@@ -60,8 +60,8 @@ function updMaint(eta){
 function updTick(){
  const D=GWUPD.down;if(!D){clearInterval(GWUPD.t);return}
  const s=(performance.now()-D.at)/1000,left=D.eta-s,banner=updInMatch();
- if(left>-25)updShow('The game is updating',left>1?'Back in about '+ceil(left)+(ceil(left)==1?' second.':' seconds.'):'Almost there.',s/D.eta,banner);
- else updShow('The game is down for an update','It will be back shortly. This page will reconnect by itself.',null,banner);
+ if(left>-25)updShow('The game is updating',left>1?'Back in '+ceil(left)+' s':'Almost there',s/D.eta,banner);
+ else updShow('The game is updating','Back soon',null,banner);
 }
 function updBack(){if(!GWUPD.down)return;GWUPD.down=null;clearInterval(GWUPD.t);if(!GWUPD.busy)updHide();updCheck()}
 /* listen to the server: 'ver' (the current build) and 'maint' (a restart is coming) */

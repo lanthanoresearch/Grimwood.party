@@ -31,12 +31,12 @@ function groundHud(me) {
   switch (g.k) {
     case 'fall': s = ''; can = 0; break;
     case 'wait': s = 'Getting your breath back'; bar = g.u; break;
-    case 'early': s = 'Not yet. You are still winded'; can = 0; break;
+    case 'early': s = 'Still winded'; can = 0; break;
     case 'ready': s = how; break;
-    case 'up': s = TOUCH ? 'Getting up. Keep pressing' : 'Getting up. Keep pressing ' + key; bar = g.u; break;
-    case 'fail': s = 'Your strength gives out. Try again'; can = 0; break;
-    case 'leg': t = 'You cannot stand'; s = 'Your leg will not take your weight. Crawl'; can = 0; break;
-    case 'arms': t = 'You cannot stand'; s = 'You cannot push yourself up. Crawl'; can = 0; break;
+    case 'up': s = TOUCH ? 'Keep pressing' : 'Keep pressing ' + key; bar = g.u; break;
+    case 'fail': s = 'Try again'; can = 0; break;
+    case 'leg': t = 'You cannot stand'; s = 'Crawl'; can = 0; break;
+    case 'arms': t = 'You cannot stand'; s = 'Crawl'; can = 0; break;
     case 'nostand': t = 'You cannot stand'; s = g.why == 'leg' ? 'Your leg gives way under you' : 'Your arms give way under you'; can = 0; break;
   }
   const sig = t + '|' + s + '|' + can;

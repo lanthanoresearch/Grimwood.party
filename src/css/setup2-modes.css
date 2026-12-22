@@ -1,33 +1,26 @@
 /* ===== game modes (55-modes, 94b-modes-ui) ===== */
-/* the cold creeping in at the edges of the view (Survive the night) */
+/* the cold creeping in at the edges of the view (Survive the monster) */
 #frost{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.2s;
  background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 52%,rgba(170,200,226,.16) 74%,rgba(214,232,246,.42) 100%);
  mix-blend-mode:screen}
 
 /* --- the mode and the length: main options, across the top like the map --- */
-#modeRow>span,#lenRow>span{display:none}
 #mapsec .mapd{margin-top:-4px}
 .seg.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg.modes button[data-v]{min-height:50px;padding:4px 8px;line-height:1.1}
 .seg.modes button small{font-size:12px;margin-top:3px}
-.seg.lens{display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
-.seg.lens button[data-v]{min-height:40px;padding:0 2px;font-size:14px;white-space:nowrap}
-.seg.lens button[data-v]:nth-last-child(2){border-right:0}
 .seg button[data-v]:disabled:not([aria-pressed=true]){opacity:.32;cursor:not-allowed}
-@media (max-width:1100px) and (min-width:621px) and (min-height:501px){.seg.lens{grid-template-columns:repeat(6,minmax(0,1fr))}.seg.lens button[data-v]{border-bottom:1px solid var(--line)}}
 /* joining mid-night: why it is off in this mode */
 #lateWhy{margin:2px 0 0;font-size:var(--fs-s);color:var(--dim);line-height:1.3}
 .tog.na{opacity:.5}
 /* phones: one row each, the value between arrows (stepify) */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #modeRow>span,#lenRow>span{display:block}
+ #modeRow>span{display:flex}
  .seg.modes.step,.seg.lens.step{display:flex}
  .seg.modes.step>button[data-v]:not([aria-pressed=true]),.seg.lens.step>button[data-v]:not([aria-pressed=true]){display:none}
  .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
  .seg.modes.step small{display:none}
- /* the longest mode name (Survive the night) fits between the arrows */
- #hostOnly #mapsec .seg.step{width:min(250px,62vw)}   /* (the three rows of The game line up) */
- #mapsec #modeRow,#mapsec #lenRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ #mapsec #modeRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
  #modeD{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
 }
 

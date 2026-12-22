@@ -134,14 +134,14 @@ function phDraw() {
   const k = (th || '') + '|' + lines.map(l => (l.n || l.at) + l.st).join() + '|' + lines.length;
   if (k != PH.key) {
     PH.key = k; L.textContent = '';
-    if (!lines.length) L.append(el('p', 'phe', th ? 'Write to ' + fn + '. Only they can read it.' : 'No messages yet.'));
+    if (!lines.length) L.append(el('p', 'phe', th ? 'Write to ' + fn + '. Only they can read it.' : 'No messages yet'));
     let last = '';
     for (const l of lines) {
       const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
       if (!l.me && l.id != last) b.append(el('b', null, l.name + (l.k == 'dead' ? ' (dead)' : '')));
       last = l.id;
       b.append(el('span', null, chatText(l)));
-      if (l.st == 'err') b.append(el('small', null, l.err || 'Not sent.'));
+      if (l.st == 'err') b.append(el('small', null, l.err || 'Not sent'));
       if (th && !l.me) b.classList.add('dm');
       L.append(b);
     }

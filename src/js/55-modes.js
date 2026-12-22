@@ -14,12 +14,12 @@
    host's, sent as 'mode' events and in the full state. The monsters start far from the hunters, and can be held
    asleep for a while (setup.wake, in seconds). */
 const MODES = {
-  classic: {n: 'Classic', t: 'Survive it', d: 'Stay alive until dawn, or kill it. With no time limit the last ones standing win.', late: 'half', inf: 1},
-  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', late: 0, inf: 0, cold: 1, monRe: 60},
-  hunt: {n: 'Hunt', t: 'Kill it', d: 'Kill the monster. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', late: 1, inf: 1, re: 9, howl: 1},
-  reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn far away. Reach them and you are out. Nobody joins once it starts.', late: 0, inf: 1},
-  obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', late: 1, inf: 1},
-  roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, inf: 1, re: 10, monRe: 40, pub: 1},
+  classic: {n: 'Survive the monster', d: 'Last until dawn, or kill it', late: 'half', inf: 1},
+  night: {n: 'Survive the cold', d: 'Stay near fire until dawn', late: 0, inf: 0, cold: 1, monRe: 60},
+  hunt: {n: 'Kill the monster', d: 'Die and you come back', late: 1, inf: 1, re: 9, howl: 1},
+  reach: {n: 'Escape the woods', d: 'Reach the red flares', late: 0, inf: 1},
+  obj: {n: 'Find a way out', d: 'Find parts, fix it, get out', late: 1, inf: 1},
+  roam: {n: 'The open woods', d: 'Tasks, all night long', late: 1, inf: 1, re: 10, monRe: 40, pub: 1},
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
 const LENS = [2, 5, 10, 15, 20, 25, 30, 45, 60, 120, 0];   // minutes; 0 is no time limit
@@ -98,35 +98,35 @@ const placeTk = (k, r, o) => tk(k, taskAt(r), PLACE_NM[r.t] || 'there', {ri: [r.
 function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
-  const flares = (minR, say, esc, from) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from), 'the flares')], need: esc ? 1e9 : 1, esc, say});
-  if (id == 'reach') S.push(flares(400, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
+  const flares = (minR, say, sub, esc, from) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from), 'the flares')], need: esc ? 1e9 : 1, esc, say, sub});
+  if (id == 'reach') S.push(flares(400, 'Reach the red flares', 'Far out in the woods', 1));
   if (id == 'obj') {
     const camps = P.filter(r => r.t == 'camp'), sc = camps.length >= 2 && rnd() < .34 ? 'fires' : P.length < 3 ? 'flares' : rnd() < .5 || P.length < 5 ? 'truck' : 'radio';
-    if (sc == 'flares') S.push(flares(400, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
+    if (sc == 'flares') S.push(flares(400, 'Reach the red flares', 'Far out in the woods', 1));
     else if (sc == 'radio') {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
-      S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
+      S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'Find ' + min(3, L.length) + ' fuses', sub: 'Search the lantern-lit places', what: 'fuse'});
       const R = P.find(r => r.t == 'cabin') || take(1)[0] || L[0]; if (P.includes(R)) P.splice(P.indexOf(R), 1);
-      S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
-      S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
-      S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
-      S.push(flares(200, 'They are landing. Get to the flares: whoever is there gets out.', 1, [R.x, R.z]));
+      S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'Fix the radio', sub: 'At ' + PLACE_NM[R.t]});
+      S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'Call for help', sub: 'It will hear you'});
+      S.push({k: 'wait', w: 75, say: 'Hold out', sub: 'Help is coming'});
+      S.push(flares(200, 'Get to the flares', 'Help is here', 1, [R.x, R.z]));
     } else if (sc == 'truck') {
       const R = P.find(r => r.t == 'wreck') || take(1)[0]; if (R && P.includes(R)) P.splice(P.indexOf(R), 1);
       const L = take(4), has = L.map((_, i) => i < 2).sort(() => rnd() - .5);
       /* the old car at the wreck could still run; anywhere else it is a truck left there */
-      const car = !R || R.t == 'wreck', V = car ? 'the old car' : 'the truck at ' + PLACE_NM[R.t], veh = car ? 'car' : 'truck', cap_ = t => t[0].toUpperCase() + t.slice(1);
-      S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(2, L.length), say: cap_(V) + ' could still run. It needs fuel and a battery. Search the places with a lantern burning.', what: 'part'});
+      const car = !R || R.t == 'wreck', veh = car ? 'car' : 'truck';
+      S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(2, L.length), say: 'Find fuel and a battery', sub: 'Search the lantern-lit places', what: 'part'});
       if (R) {
-        S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the ' + veh})], need: 1, say: 'You have what it needs. Fix ' + V + '.'});
-        S.push({k: 'call', T: [placeTk('call', R, {t: 4, w: 'start the engine', loud: 1, eng: 1})], need: 1, say: 'Start the engine. It will hear it.'});
-        S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, veh, say: 'The engine is running. Everyone to the ' + veh + ': it leaves in thirty seconds.'});
+        S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the ' + veh})], need: 1, say: 'Fix the ' + veh, sub: 'At ' + PLACE_NM[R.t]});
+        S.push({k: 'call', T: [placeTk('call', R, {t: 4, w: 'start the engine', loud: 1, eng: 1})], need: 1, say: 'Start the engine', sub: 'It will hear it'});
+        S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, veh, say: 'Get in the ' + veh, sub: 'It leaves in 30 seconds'});
       }
     } else {
       const C = camps.slice(0, 3); for (const r of C) { r.cold = 1; P.splice(P.indexOf(r), 1) }
-      S.push({k: 'fire', T: C.map(r => tk('fire', fireP(r), PLACE_NM.camp, {ri: [r.i, r.j]})), need: C.length, say: 'Light the signal fires at the dark campsites. You need a burning torch: torches catch at any fire or lamp.'});
-      S.push({k: 'wait', w: 90, say: 'The fires are burning. Someone will see them. Hold out.'});
-      S.push(flares(220, 'They are here. Get to the flares to get out.', 1));
+      S.push({k: 'fire', T: C.map(r => tk('fire', fireP(r), PLACE_NM.camp, {ri: [r.i, r.j]})), need: C.length, say: 'Light ' + C.length + ' campfires', sub: 'Bring a burning torch'});
+      S.push({k: 'wait', w: 90, say: 'Hold out', sub: 'Someone will see the fires'});
+      S.push(flares(220, 'Get to the flares', 'Help is here', 1));
     }
     s.sc = sc;
   }
@@ -136,12 +136,12 @@ function modePlan(s) {
 function roamStage(mp, n) {
   const r_ = rng(codeSeed(String(mp.seed) + 'roam' + n)), P = modePlaces(mp.seed), k = floor(r_() * 4);
   const pick = m => { const L = []; for (let i = 0; i < 40 && L.length < m && P.length; i++) { const r = P[floor(r_() * P.length)]; if (!L.includes(r)) L.push(r) } return L };
-  if (k == 0 && P.length >= 3) { const L = pick(3), hi = floor(r_() * L.length); return {k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3, has: i == hi ? 1 : 0})), need: 1, say: 'Supplies were left at one of the places with a lantern burning. Find them.', what: 'sup'} }
-  if (k == 1 && P.length) { const r = pick(1)[0]; return {k: 'fix', T: [placeTk('fix', r, {t: 8, w: 'fix the generator', loud: 1})], need: 1, say: 'Get the generator at ' + PLACE_NM[r.t] + ' going. It will hear it.'} }
-  if (k == 2) { const p = openFar(r_, 90); return {k: 'reach', T: [tk('reach', p, 'the flares')], need: 1, say: 'Someone lit flares out in the woods. Check them.'} }
+  if (k == 0 && P.length >= 3) { const L = pick(3), hi = floor(r_() * L.length); return {k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3, has: i == hi ? 1 : 0})), need: 1, say: 'Find the supplies', sub: 'Search the lantern-lit places', what: 'sup'} }
+  if (k == 1 && P.length) { const r = pick(1)[0]; return {k: 'fix', T: [placeTk('fix', r, {t: 8, w: 'fix the generator', loud: 1})], need: 1, say: 'Fix the generator', sub: 'At ' + PLACE_NM[r.t]} }
+  if (k == 2) { const p = openFar(r_, 90); return {k: 'reach', T: [tk('reach', p, 'the flares')], need: 1, say: 'Check the flares', sub: 'Someone lit them'} }
   const camp = P.find(r => r.t == 'camp' && hsh(r.i, r.j, 77) >= .7);
-  if (camp) return {k: 'fire', T: [tk('fire', fireP(camp), PLACE_NM.camp, {ri: [camp.i, camp.j]})], need: 1, say: 'Light the cold campfire. You need a burning torch.'};
-  const p = openFar(r_, 80); return {k: 'reach', T: [tk('reach', p, 'the flares')], need: 1, say: 'Someone lit flares out in the woods. Check them.'};
+  if (camp) return {k: 'fire', T: [tk('fire', fireP(camp), PLACE_NM.camp, {ri: [camp.i, camp.j]})], need: 1, say: 'Light the campfire', sub: 'Bring a burning torch'};
+  const p = openFar(r_, 80); return {k: 'reach', T: [tk('reach', p, 'the flares')], need: 1, say: 'Check the flares', sub: 'Someone lit them'};
 }
 const curStage = () => { const D = G.md, P = G.mp; if (!D || !P) return null; if (modeId() == 'roam') while (P.S.length <= D.st) P.S.push(roamStage(P, P.S.length)); return P.S[D.st] || null };
 
@@ -156,32 +156,33 @@ function modeStart(s) {
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
-  coldFx.l = 0; modeTick.t = 0; coldFx(0); monBar.u = 0; modeNote.n = null;
+  coldFx.l = 0; modeTick.t = 0; coldFx(0); monBar.u = 0;
 }
-/* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
+/* when the sunset is over: what the card has not said yet (the game's name and the monster were on it), then the first task */
 function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
-  const w = G.setup.wake > 0 ? ' It wakes in ' + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
-  clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
-  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
-  say(({classic: G.inf ? 'Stay alive. The last ones standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it. Listen for its howl.', reach: 'Get to the flares.', obj: 'Find out what needs doing.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
+  const s = G.setup.wake, w = s > 0 ? 'It wakes in ' + (s < 60 ? s + ' s' : s / 60 + ' min') : '';
+  if (me.mon) {
+    /* (asleep: the countdown says it, modeTick) */
+    if (!s && id == 'hunt') say('Keep moving', 4, 'Your howls give you away');
+    else if (!s && (id == 'reach' || id == 'obj')) say('Let nobody out', 4);
+  } else if (id == 'night') say('Stay near fire', 4, w || 'The cold kills too');
+  else if (id == 'hunt') say('Listen for its howl', 4, w);
+  else if (w) say(w, 4);
+  clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(), s > 0 || me.mon ? 4500 : 700);
 }
-/* say what the current task is: at its start (1), or as a reminder with where it is from here */
-function modeTell(start) {
-  const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
-  if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
-  if (!alive(me)) return;
-  let t = start ? S.say : '';
-  const T = openTasks(S); if (T.length && S.k != 'wait') { const q = T.map(x => [dist2(x.p, me.pos), x]).sort((a, b) => a[0] - b[0])[0][1]; t = (t ? t + ' ' : '') + dirTxt(me, q) }
-  if (S.k == 'wait') t = t || 'Hold out. ' + max(0, ceil(G.md.wt - G.t)) + ' seconds.';
-  if (t) modeNote(t, start ? 11 : 7);
+/* a task begins: say what it is (where it is stays in the corner, modeHud) */
+function modeTell() {
+  const S = curStage(), me = G.me; if (!S || !me || !S.say || G.winner || G.phase != 'play') return;
+  if (me.mon) { if (S.k != 'wait') say(S.k == 'reach' ? 'They are at the flares' : S.k == 'board' ? 'They are leaving' : 'They are ' + ({search: 'searching', fix: 'fixing something', call: 'calling for help', fire: 'lighting fires'}[S.k] || 'up to something'), 4, 'See your map'); return }
+  if (alive(me)) say(S.say, 5, S.sub, 'task');
 }
 const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
-/* "The lantern at the barn: 180 m ahead and to your left" */
+/* "180 m ahead and to your left": how far, and which way */
 function dirTxt(me, x) {
   const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look), s = a > 0 ? 'left' : 'right', b = abs(a);
-  const w = d < 6 ? 'right here' : b < .4 ? 'ahead' : b < 1.2 ? 'ahead, to your ' + s : b < 2.1 ? 'to your ' + s : b < 2.75 ? 'behind you, to your ' + s : 'behind you';
-  return (x.k == 'howl' ? '' : (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : x.k == 'warm' ? 'The nearest fire' : 'The lantern at ' + x.nm) + ': ') + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
+  const w = d < 6 ? 'Right here' : b < .4 ? 'ahead' : b < 2.1 ? 'to your ' + s : 'behind you';
+  return d < 6 ? w : fmtDist(d) + ' ' + w;
 }
 
 /* ---------- the host, every step of the night ---------- */
@@ -340,7 +341,7 @@ function coldFx(dt) {
   let f = el_; if (!f) { f = document.createElement('div'); f.id = 'frost'; document.body.append(f) }
   const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
   const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;
-  if (lvl > (coldFx.l || 0)) { const r = nearFire(me.pos, 2000); say((lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.') + (r ? ' ' + dirTxt(me, {k: 'warm', p: fireP(r)}) : ''), 5) }
+  if (lvl > (coldFx.l || 0)) { const r = nearFire(me.pos, 2000); say(lvl == 2 ? 'You are freezing' : 'You are getting cold', 5, r ? 'Fire ' + dirTxt(me, {k: 'warm', p: fireP(r)}) : 'Find a fire', 'cold') }
   coldFx.l = lvl;
 }
 
@@ -427,51 +428,48 @@ function modeFx(ev) {
   if (!G.host && ev.m) modeApply(ev.m);
   const me = G.me, by = ev.by != null && G.ents.find(x => x.id == ev.by), byN = by ? (by === me ? 'You' : cleanName(by.name)) : 'Someone';
   switch (ev.e) {
-    case 'wake': if (me) say(me.mon ? 'You are awake. Hunt.' : 'Something woke up out there.', 4); break;
-    case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'a can of fuel' : 'a battery', sup: 'the supplies'}[S.what] || 'something') + '.' + (S.need > 1 ? ' ' + n + ' of ' + S.need + '.' : ''), 3.5); break }
-    case 'empty': if (by === me) say('Nothing here.', 2.5); break;
+    case 'wake': if (me) say(me.mon ? 'Hunt' : 'It is awake', 4, '', 'wake'); break;
+    case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'fuel' : 'a battery', sup: 'the supplies'}[S.what] || 'something'), 3.5, S.need > 1 ? n + ' of ' + S.need : ''); break }
+    case 'empty': if (by === me) say('Nothing here', 2); break;
     case 'done': modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
-    case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
+    case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out', 5); else if (h) say(cleanName(h.name) + ' got out', 3); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) replaceEnt(old, e); else G.ents.push(e); unpack(ev.o, 1) }
-      { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
+      { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back', 3.5) } break;
     case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, own: ev.d.own, name: ev.d.name, skin: ev.d.skin, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
-      if (me) say(me.mon ? 'You are back. Hunt.' : modeId() == 'night' ? 'It is not dead. It is out there again.' : 'It came back.', 4); break;
+      if (me) say(me.mon ? 'You are back' : 'It is back', 4); break;
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;
-      if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
-      if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + dirTxt(me, {k: 'howl', p: hk.p}), 6);
+      if (me.mon) { if (m === me) say('You howled', 3.5, 'They heard where you are'); break }
+      if (alive(me)) say((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled', 4, dirTxt(me, {k: 'howl', p: hk.p}), 'howl');
       break;
     }
-    case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) { modeNote.n = null; modeHud.t = 1 } break;
-    case 'stall': if (me && !me.mon) modeNote('Nobody was at the ' + ((curStage() && curStage().veh) || 'truck') + '. The engine died. Start it again.', 9); else if (me) say('They missed their ride. The engine died.', 4); break;
+    case 'stall': if (me && !me.mon) say('The engine died', 5, 'Start it again'); else if (me) say('They missed their ride', 4); break;
   }
   /* a new task: say so (and how far it is), with a low bell */
-  if (was && G.md && (G.md.st != was.st) && ev.e != 'stall') { modeTone('stage'); setTimeout(() => modeTell(1), 900) }
+  if (was && G.md && (G.md.st != was.st) && ev.e != 'stall') { modeTone('stage'); setTimeout(modeTell, 900) }
 }
 /* reminders now and then (where the current task is from here); the cold on this page */
 function modeTick(dt) {
   modeHud(dt);
   if (G.phase != 'play' || !G.md) return;
   coldFx(dt);
-  modeTick.t = (modeTick.t || 0) + dt;
-  if (modeTick.t > 45) { modeTick.t = 0; if (G.me && !G.me.mon && curStage()) modeTell(0) }
+  /* a minute to go */
+  if (!G.inf && G.me && !modeTick.dawn && G.len > 100 && G.t > G.len - 60 && G.t < G.len - 50) { modeTick.dawn = 1; say('Dawn is coming', 4, '1 minute left') }
+  if (G.t < G.len - 61) modeTick.dawn = 0;
   /* the monster player waiting to wake: a countdown */
-  const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
+  const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5, '', 'asleep') } }
 }
-/* a longer line under the task (what to do now, what just happened): in the corner of the screen, never across
-   the middle of the view where the task itself is (a phone held sideways has no room for three lines there) */
-function modeNote(t, s = 8) { modeNote.n = {t, u: T0 + s}; modeHud.t = 1 }
 /* the task in a corner of the screen (the hunted): what to do, how many are done, and where it is from here.
    Got out: that you made it and how many are still in the woods. Dead in Hunt or the open woods: when you are back. */
 function modeHud(dt) {
   let o = $('mobj');
   const me = G.me, id = modeId(), M = modeOf(), S = curStage(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md);
-  const st = !live ? '' : me.out ? 'out' : !alive(me) ? (M.re ? 'dead' : '') : id != 'classic' || modeNote.n && T0 < modeNote.n.u ? 'play' : '';
+  const st = !live ? '' : me.out ? 'out' : !alive(me) ? (M.re ? 'dead' : '') : id != 'classic' ? 'play' : '';
   monBar(dt, live && !me.out);
   if (!o) {
     if (!st) return;
     o = document.createElement('div'); o.id = 'mobj';
-    o.innerHTML = '<b></b><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18.5 19 12 15.2 5.5 19z"/></svg></i><em></em></span><p></p>';
+    o.innerHTML = '<b></b><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18.5 19 12 15.2 5.5 19z"/></svg></i><em></em></span>';
     $('hud').append(o);
   }
   if (o.hidden == !!st) o.hidden = !st;
@@ -479,26 +477,20 @@ function modeHud(dt) {
   modeHud.t = (modeHud.t || 0) + dt; if (modeHud.t < .2 && o.dataset.st == G.md.st + st) return; modeHud.t = 0;
   if (o.dataset.st != G.md.st + st) { o.dataset.st = G.md.st + st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
   const n = G.md.d.filter(v => v == 1).length, sec = max(0, ceil((G.md.wt || 0) - G.t)), cap = w => w ? w[0].toUpperCase() + w.slice(1) : '';
-  const note = o.querySelector('p'), nt = modeNote.n && T0 < modeNote.n.u && st == 'play' ? modeNote.n.t : '';
-  if (note.textContent != nt) note.textContent = nt; note.hidden = !nt;
   let t = '', x = null, sub = '';
   if (st == 'out') {
     const left = hunters().filter(h => alive(h) && !h.kst).length;
-    t = 'You got out'; sub = left ? 'Waiting for the others · ' + left + (left == 1 ? ' still in the woods' : ' still in the woods') : 'Everyone is out of the woods';
+    t = 'You got out'; sub = left ? left + ' still in the woods' : 'Everyone is out';
   } else if (st == 'dead') {
-    const s = max(1, ceil(M.re - (me.deadT || 0))); t = 'You died'; sub = 'Back in ' + s + ' s, somewhere else';
+    const s = max(1, ceil(M.re - (me.deadT || 0))); t = 'Back in ' + s + ' s';
   } else if (!S || !S.T && S.k != 'wait') {
-    t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
+    t = id == 'night' ? 'Until dawn · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill the monster' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
     /* Hunt: where it last howled (or was last hit) */
     const hk = G.md.hk; if (id == 'hunt' && hk) x = {k: 'howl', p: hk.p, age: max(0, G.t - hk.t)};
   } else {
-    const T0_ = S.T && S.T[0];
-    t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
-      : S.k == 'fix' ? cap(T0_ && T0_.w) || 'Fix it' : S.k == 'call' ? cap(T0_ && T0_.w) || 'Make the call'
-      : S.k == 'fire' ? 'Light the ' + (S.T.length > 1 ? 'signal fires · ' + n + ' of ' + S.T.length : 'cold campfire')
-      : S.k == 'reach' ? (S.esc ? 'Get to the flares' : 'Check the flares') : S.k == 'wait' ? 'Hold out · ' + sec + ' s' : S.k == 'board' ? 'Get to the ' + (S.veh || 'truck') + ' · it leaves in ' + sec + ' s' : '';
+    /* the same words as when it was announced, and how far along it is */
+    t = (S.say || '') + (S.k == 'search' && S.need > 1 || S.k == 'fire' && S.T.length > 1 ? ' · ' + n + ' of ' + S.need : S.k == 'wait' || S.k == 'board' ? ' · ' + sec + ' s' : '');
   }
-  if (!t && nt) t = id == 'classic' ? (G.inf ? 'Stay alive' : 'Until dawn · ' + modeClock().replace(' until dawn', '')) : '';
   if (id == 'roam' && t && st == 'play') t += ' · ' + (G.md.sc || 0) + ' done';
   if (st == 'play' && S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
   /* Survive the night, getting cold: the arrow points to the nearest fire */
@@ -510,8 +502,8 @@ function modeHud(dt) {
     ic.style.transform = 'rotate(' + (-a * 180 / PI).toFixed(0) + 'deg)';
     /* a signal fire needs a flame: say so right there, not only in the words at the start of the stage */
     const cold = x.k == 'fire' && d < 6 && !(me.lt && me.lt.k == 'torch' && me.lt.lit);
-    sub = x.k == 'howl' ? 'Its howl, ' + (x.age < 10 ? 'just now' : x.age < 60 ? round(x.age) + ' s ago' : floor(x.age / 60) + ' min ago') + ' · ' + fmtDist(d)
-      : (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.k == 'warm' ? 'Nearest fire' : cap(x.nm)) + ' · ' + (d < 6 ? 'here' : fmtDist(d)) + (cold ? ' · you need a burning torch' : '');
+    sub = x.k == 'howl' ? 'It howled ' + (x.age < 10 ? 'just now' : x.age < 60 ? round(x.age) + ' s ago' : floor(x.age / 60) + ' min ago') + ' · ' + fmtDist(d)
+      : (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.k == 'warm' ? 'Nearest fire' : cap(x.nm)) + ' · ' + (d < 6 ? 'here' : fmtDist(d)) + (cold ? ' · bring a burning torch' : '');
   }
   sp.lastChild.textContent = sub;
 }
@@ -628,33 +620,35 @@ function modeClock() {
   const t = max(0, G.len - G.t), h = floor(t / 3600);
   return hw + (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
-/* the pause screen's line: the time, who is left, and what has to be done */
+/* the pause screen: the time, who is left and the task, each with its symbol (chipLine, 97-symbols) */
 function modePause() {
-  const id = modeId(), H = hunters(), S = curStage(), alive_ = H.filter(alive).length, out = H.filter(h => h.out).length;
-  let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
-  t += ' ' + alive_ + ' of ' + H.length + ' people ' + (MODES[id].re ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
-  if (S && G.me && !G.me.mon) t += ' Now: ' + (S.say || '').split('. ')[0].replace(/\.$/, '') + '.';
-  return t;
+  const H = hunters(), S = curStage(), n = H.filter(alive).length, L = [];
+  L.push(['clock', G.inf ? modeId() == 'roam' ? modeClock() : 'No limit' : ceil(max(0, G.len - G.t) / 60) + ' min left']);
+  L.push(['friends', n + ' of ' + H.length + ' alive']);
+  if (S && S.say && G.me && !G.me.mon) L.push(['mode', S.say]);
+  return L;
 }
 /* the results (92-cutscenes): what the night was, in its own words */
 const monWon = R => /^(monster|time|lost)$/.test(R.w);
-function modeHead(R) {
-  const id = R.md && R.md.m; if (!id) return null;
-  if (R.w == 'last') return 'Last one standing';
-  if (id == 'classic') return null;
-  return ({esc: 'They got out', time: 'It got away', lost: 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
+/* a few big words, for the one who reads them: what became of you, or how the night ended; under them one fact */
+function endHead(R) {
+  const p = R.P.find(p => p.id == R.me), m = R.M.find(m => m.id == R.me), two = R.M.length > 1, w = R.w;
+  if (m) return w == 'monster' ? 'You got them all' : w == 'people' ? (two && m.ok ? 'They won' : 'They killed you') : w == 'esc' ? 'They got out' : w == 'time' ? 'They never got you' : w == 'lost' ? 'Nobody got out' : 'They survived';
+  if (w == 'last') return p && p.ok ? 'Last one standing' : 'You died';
+  if (p && p.out) return 'You got out';
+  if (w == 'lost') return 'Nobody got out';
+  if (w == 'time') return 'It got away';
+  if (w == 'people') return two ? 'You killed them both' : 'You killed it';
+  if (p) return p.ok ? 'You survived' : w == 'monster' ? (two ? 'They got you all' : 'It got you all') : 'You died';
+  return w == 'monster' ? 'Nobody survived' : w == 'esc' ? 'They got out' : 'They survived';
 }
-function modeLine(R) {
-  const id = R.md && R.md.m; if (!id) return null;
-  if (R.w == 'last') { const w = R.P.find(p => p.ok); return (w ? cleanName(w.n) || 'Someone' : 'Someone') + ' outlasted everyone, after ' + clk(R.t) + '.' }
-  if (id == 'classic') return null;
-  const o = R.P.filter(p => p.out).length, n = R.P.length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
-  if (R.w == 'esc') return o + ' of ' + n + (o == 1 ? ' made it out in ' : ' made it out in ') + clk(R.t) + '.';
-  if (R.w == 'time') return 'Dawn came and it was still alive. They died ' + dn + (dn == 1 ? ' time.' : ' times.');
-  if (R.w == 'lost') return 'Dawn came and nobody had got out.';
-  if (R.w == 'people' && id == 'hunt') return 'It took ' + clk(R.t) + ' and ' + dn + (dn == 1 ? ' death.' : ' deaths.');
-  if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived through the cold.' }
-  return null;
+function endLine(R) {
+  const id = R.md && R.md.m, n = R.P.length, ok = R.P.filter(p => p.ok).length, o = R.P.filter(p => p.out).length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
+  if (R.w == 'last') { const w = R.P.find(p => p.ok); return w && w.id != R.me ? (cleanName(w.n) || 'Someone') + ' was the last' : 'After ' + clk(R.t) }
+  if (R.w == 'esc') return o + ' of ' + n + ' got out';
+  if (id == 'hunt') return dn + (dn == 1 ? ' death' : ' deaths');
+  if (R.w == 'monster' || R.w == 'people') return 'After ' + clk(R.t);
+  return ok + ' of ' + n + ' made it';
 }
 /* added to the night's result (40-sim) */
 function modeResult(out) {

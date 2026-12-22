@@ -58,12 +58,12 @@ setInterval(() => {
 }, 400);
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
-  if (!chatGame()) return 'Chat is for games with other people.';
-  if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
+  if (!chatGame()) return 'Nobody to chat with here';
+  if (chatMon()) return 'Monsters can only roar';
   const a = ageState();
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
-  if (!vcs('chat')) return 'Game chat is off in Settings.';
+  if (!vcs('chat')) return 'Game chat is off';
   return '';
 }
 function chatAdd(o) {
@@ -81,15 +81,15 @@ function chatSend(text) {
   const n = 'c' + (++CHAT.seq).toString(36) + rid(3), k = chatDead() ? 'dead' : 'all';
   chatAdd({me: 1, id: Net.id, name: cleanName(ME.name) || 'You', x, k, n, st: 'send'});
   Net.send('chat', {x, k, n});
-  setTimeout(() => { const l = CHAT.L.find(l => l.n == n); if (l && l.st == 'send') { l.st = 'err'; l.err = 'Not sent: no answer from the server.'; chatChanged() } }, 8000);
+  setTimeout(() => { const l = CHAT.L.find(l => l.n == n); if (l && l.st == 'send') { l.st = 'err'; l.err = 'Not sent'; chatChanged() } }, 8000);
   return '';
 }
-const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first', sign: 'Signing in',
+  fast: 'Slow down a little', mon: 'Monsters can only roar', off: 'Chat is not available', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
-    if (m.ok) { l.st = 'ok'; l.got = m.got } else { l.st = 'err'; l.err = m.err == 'pii' && m.k ? 'Not sent: that looks like ' + (PII_WHY[m.k] || 'personal details') + '.' : CHAT_ERR[m.err] || 'Not sent.' }
+    if (m.ok) { l.st = 'ok'; l.got = m.got } else { l.st = 'err'; l.err = m.err == 'pii' && m.k ? 'Not sent: that looks like ' + (PII_WHY[m.k] || 'personal details') + '.' : CHAT_ERR[m.err] || 'Not sent' }
     chatChanged(); return;
   }
   if (m.code != chatGame() || ageState() != 'a' || !vcs('chat') || chatMon()) return;

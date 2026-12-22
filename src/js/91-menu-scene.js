@@ -164,6 +164,7 @@ function menuFree() {
   const W = innerWidth, H = innerHeight;
   if (MENU.mode != 'cust' || $('menu').hidden) {
     if (W / H < .9) return {x0: 0, x1: W, y0: H * .14, y1: H * .62};        // portrait: between the title and the buttons
+    if (H <= 500) return {x0: W * .38, x1: W * .62, y0: H * .05, y1: H * .86};   // a phone held sideways: between the two columns, above Share
     return {x0: W * .36, x1: W, y0: H * .06, y1: H * .97};
   }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
