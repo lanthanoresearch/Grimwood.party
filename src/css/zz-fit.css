@@ -27,9 +27,36 @@ body{overflow-wrap:break-word}
 /* profile numbers never lose digits: a long one ("34 h 18 min") goes on two lines */
 .pftt b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 
-/* your friend code: wide letters (W, M) still fit next to Share */
-.frside .frme b{letter-spacing:.04em}
+/* your friend code: wide letters (W, M) still fit next to Share, also with large text */
+.frside .frme b{letter-spacing:.03em;font-size:min(var(--fs-xl),22px)}
 
-/* open games on a wide screen: the details and Join keep one line; a long game name wraps beside them */
+/* open games: a long game name wraps beside the details (on a wide screen the details keep their room) */
 .ogn{min-width:0;flex:1 1 auto}
-@media (min-height:501px) and (min-width:621px){ .ogm span{white-space:nowrap} }
+@media (min-height:501px) and (min-width:621px){ .ogn{flex:1 1 0} .ogm span{text-wrap:balance} }
+
+/* unread counts never squeeze into a column of digits */
+.badge{flex:none;white-space:nowrap}
+
+/* the lobby held sideways on a phone: the kind of game ("Create a game") keeps its words, the name ends with "..." */
+.ltit .eyebrow{flex:none}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ /* the options fit the screen when they can; when they cannot (more rows, large text), they scroll instead of
+    hiding Advanced options under the screen's edge */
+ #hostOnly{overflow-y:auto;overflow-x:hidden;padding:0 3px 3px;overscroll-behavior:contain}
+}
+
+/* chat lines over the game and the menus: a long message shows its first three lines (the chat panel has it all) */
+#chF .chl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* on a touch screen: in the menus the lines sit at the bottom (there are no buttons there); in a night they start
+   under the middle of the screen and never run off its bottom: the oldest fade out at the top instead */
+body.tc #chF.menus{top:auto;bottom:calc(16px + var(--sb))}
+body.tc #chF:not(.menus){max-height:calc(44vh - 16px - var(--sb));margin-top:-22px;padding-top:22px;overflow:hidden;justify-content:flex-end;
+ -webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+
+/* the achievement card: as wide as what it says (centred with left:50%, it would otherwise get only half the
+   screen and squeeze its words) */
+#achT{width:max-content}
+.achtt span{overflow:hidden;text-overflow:ellipsis}
+
+/* a profile's "what they are doing" line: a long game name wraps */
+.pfl{overflow-wrap:anywhere;min-width:0}

@@ -143,6 +143,7 @@ const SCREENS = [
   ['dlg-forget', `accForget({id:'q',name:${J(N24)}})`, 1],
   ['dlg-friend-link', `Net.kind='online';ACCT.ready=true;frLinkLook({ok:1,fc:'ABCXYZ',name:${J(N24)},id:'zz'})`, 1],
   /* in a night: the HUD lines, the coach tip, a caption, the touch buttons, pause, how to play, results */
+  ['line', `LB.line={pos:123,n:4567,est:5000,rough:0};showLine()`, 1],
   ['wait', `waitFor('Connection lost','Trying to get you back in. This can take a moment on a slow connection.')`, 1],
   /* in a night: built once per viewport, these come last (the results end it) */
   ['fr-ingame', `${GAMEN};togglePause(true);${SOCIAL};frOpen()`, 2, 1],
@@ -192,7 +193,7 @@ for (const grp of groups) {
       /* back to the main menu, nothing else open */
       await E(`for(const f of [()=>{$('load').hidden=true},()=>updHide(),()=>{$('toast').hidden=true},()=>capHide(),()=>{$('cap').hidden=true},()=>skipBtn(0),()=>shareFallbackHide(),()=>dlgClose(true),()=>custMore(false),
         ()=>{if(G.phase!='menu'&&(!${inGame ? 1 : 0}||G.phase=='res')){paused=false;LB.solo=true;toMenu()}},()=>{paused=false},()=>{if(MENU.mode=='cust')closeCust()},()=>{$('how').hidden=true;$('edit').hidden=true;$('adv').hidden=true},()=>{waiting=0;clearInterval(waitFor.t)},
-        ()=>frClose(true),()=>achClose(),()=>newsClose(),()=>chpClose(),()=>{for(const n of [...NC.list])ncDrop(n.id)},()=>{ACHP.q.length=0;$('achT').hidden=true;ACHP.cur=null},()=>{$('set').hidden=true},()=>{$('pause').hidden=true},
+        ()=>frClose(true),()=>achClose(),()=>newsClose(),()=>chpClose(),()=>{for(const n of [...NC.list])ncDrop(n.id)},()=>{CHAT.L.length=0;$('chF').textContent=''},()=>{ACHP.q.length=0;$('achT').hidden=true;ACHP.cur=null},()=>{$('set').hidden=true},()=>{$('pause').hidden=true},
         ()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()},()=>{Net.kind='off';if(G.phase=='menu'){LB.players=[];show('menu')}else show(null)}])try{f()}catch(e){}0`);
       const res = await E(`try{${js};for(let i=0;i<${inGame ? fr : 0};i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
       if (res != 'ok') { bad.push(`${vn} ${sn}: could not open (${res})`); console.log(`  ${vn.padEnd(9)} ${sn.padEnd(18)} COULD NOT OPEN: ${res}`); continue }
@@ -242,6 +243,9 @@ function FIT() {
       /* screen-reader-only text (clipped to a pixel) */
       if (cs(p).clip != 'auto' && cs(p).position == 'absolute' || p.closest('.sr,.vh,.sronly')) continue;
       const txt = '"' + n.data.trim().slice(0, 24) + '"';
+      /* a line that ends with an ellipsis shows only what fits its box */
+      const ell = ellipsis(p) && (() => { let x = p; while (cs(x).display == 'inline') x = x.parentElement; return x.getBoundingClientRect() })();
+      if (ell) { u.left = Math.max(u.left, ell.left); u.right = Math.min(u.right, ell.right) }
       /* 1. the element that lays this text out: its own box must hold it */
       let blk = p; while (blk && blk != document.body && cs(blk).display == 'inline' && blk.tagName != 'BUTTON') blk = blk.parentElement;
       if (blk && blk != document.body && !seen.has(blk)) {
@@ -252,24 +256,27 @@ function FIT() {
         if (ox > 1 && !scrolls(s.overflowX) && !ellipsis(p) && blk.clientWidth > 0) out.push(`${name(blk)} ${txt} text wider than its box: ${blk.scrollWidth} > ${blk.clientWidth}`);
         else if (oy > Math.max(2, parseFloat(s.fontSize) * .3) && !scrolls(s.overflowY) && !clamped(p) && blk.clientHeight > 0 && s.overflowY != 'visible') out.push(`${name(blk)} ${txt} text taller than its box: ${blk.scrollHeight} > ${blk.clientHeight}`);
       }
-      /* 2. clipped by a parent, or outside the nearest box around it (stops at a scrolling list) */
-      let inScroll = false, boxDone = false;
+      /* 2. clipped by a parent, or outside the nearest box around it (up to a scrolling list: what is out of its
+         view scrolls into it) */
+      let inScroll = false, boxDone = false, found = false;
       for (let a = p; a && a != document.body; a = a.parentElement) {
         const s = cs(a), r = a.getBoundingClientRect();
         const sx = scrolls(s.overflowX), sy = scrolls(s.overflowY);
-        const outX = u.left < r.left - 1 || u.right > r.right + 1, outY = u.top < r.top - 1 || u.bottom > r.bottom + 1;
-        if (!boxDone && boxy(a) && a.getBoundingClientRect().width > 0) {
+        const outX = u.left < r.left - 1 || u.right > r.right + 1, tY = Math.max(1, fs * .1), outY = u.top < r.top - tY || u.bottom > r.bottom + tY;   // letters leave a little room in their em box
+        if (!found && !boxDone && boxy(a) && r.width > 0) {
           boxDone = true;
-          if ((outX && !sx && !(ellipsis(p) && a.contains(p))) || (outY && !sy && !clamped(p))) { out.push(`${name(p)} ${txt} outside its box ${name(a)}: text ${R(u)} box ${R(r)}`); break }
+          if ((outX && !sx && !(ellipsis(p) && a.contains(p))) || (outY && !sy && !clamped(p))) { out.push(`${name(p)} ${txt} outside its box ${name(a)}: text ${R(u)} box ${R(r)}`); found = true }
         }
+        /* a fade at a clipping edge (mask) is meant: the oldest chat lines fade out there */
+        if (s.maskImage && s.maskImage != 'none' || s.webkitMaskImage && s.webkitMaskImage != 'none') { inScroll = true; break }
         if (s.overflowX != 'visible' || s.overflowY != 'visible') {
-          if ((outX && !sx && s.overflowX != 'visible' && !ellipsis(p)) || (outY && !sy && s.overflowY != 'visible' && !clamped(p))) { out.push(`${name(p)} ${txt} cut off by ${name(a)}: text ${R(u)} clip ${R(r)}`); break }
+          if (!found && ((outX && !sx && s.overflowX != 'visible' && !ellipsis(p)) || (outY && !sy && s.overflowY != 'visible' && !clamped(p)))) { out.push(`${name(p)} ${txt} cut off by ${name(a)}: text ${R(u)} clip ${R(r)}`); found = true }
           if (sx || sy) { inScroll = true; break }
         }
         if (s.position == 'fixed') break;
       }
       /* 3. on the screen, clear of the notch */
-      if (!inScroll && (u.left < SA.l - 1 || u.right > SA.r + 1 || u.top < SA.t - 1 || u.bottom > SA.b + 1)) out.push(`${name(p)} ${txt} off the screen: text ${R(u)} screen ${Math.round(SA.r - SA.l)}x${Math.round(SA.b - SA.t)}`);
+      if (!inScroll && !found && (u.left < SA.l - 1 || u.right > SA.r + 1 || u.top < SA.t - 1 || u.bottom > SA.b + 1)) out.push(`${name(p)} ${txt} off the screen: text ${R(u)} screen ${Math.round(SA.r - SA.l)}x${Math.round(SA.b - SA.t)}`);
     }
     return [...new Set(out)];
   };
