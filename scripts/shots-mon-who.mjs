@@ -23,7 +23,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   await p.goto('file://' + join(root, 'index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 300000}); await p.evaluate(() => window.__ready);
   const E = async s => { const t = Date.now(); const r = await p.evaluate(s => window.__E(s), s); if (process.env.DBG) console.log('  E', Date.now() - t, 'ms', s.slice(0, 70).replace(/\s+/g, ' ')); return r };
-  const shot = async n => { if (process.env.NOSHOT) return; await E(`draw(.016);0`); const t = Date.now(); try { await p.screenshot({path: join(out, tag + '-' + n + '.png'), timeout: 240000}); console.log('shot', tag, n, Date.now() - t, 'ms') } catch (e) { console.log('shot failed', tag, n, e.message.split('\n')[0]) } };
+  const shot = async n => { if (process.env.NOSHOT || process.env.FROM && parseInt(n) < +process.env.FROM) return; await E(`draw(.016);0`); const t = Date.now(); try { await p.screenshot({path: join(out, tag + '-' + n + '.png'), timeout: 240000}); console.log('shot', tag, n, Date.now() - t, 'ms') } catch (e) { console.log('shot failed', tag, n, e.message.split('\n')[0]) } };
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   if (mob) await E(`setDev('touch',1);0`);
   await E(`audioInit();S.tut=1;SET.role='h';SET.soloWho='ai';ME.name='Wren';hostGame(1)`);
@@ -55,7 +55,8 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
 
   /* ---- the night: Mara (a friend) is the monster; the sunset card ---- */
   await E(`LB.solo=true;Net.kind='off';$('bGo').click()`);
-  await E(`Net.kind='online';LB.solo=false;G.setup.solo=false;const m=G.ents.find(e=>e.mon);m.own='p2';m.name='Mara';0`);
+  /* (no voice in this check: its audio graph alone keeps a busy machine without a GPU from drawing) */
+  await E(`vTick=()=>{};if(VC.live)voiceStop();Net.kind='online';LB.solo=false;G.setup.solo=false;const m=G.ents.find(e=>e.mon);m.own='p2';m.name='Mara';0`);
   /* (a frame takes seconds on a busy machine: as few as possible) */
   await E(`G.ct=4;logic(.016);mwTick();0`); await p.waitForTimeout(1800); await E(`draw(.016)`);
   ok(await E(`!$('mwC').hidden&&$('mwC').classList.contains('on')&&$('mwC').getAttribute('aria-label')`) == 'The monster tonight: Mara (your friend)', tag + ': the sunset card names the friend');
@@ -67,6 +68,8 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   await E(`G.ct=CUTL;logic(.05);mwTick();0`); await p.waitForTimeout(1200); await E(`mwTick()`);
   if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
   ok(await E(`$('mwC').hidden||!$('mwC').classList.contains('on')`), tag + ': the card is gone once the night starts');
+  /* (the monster far from the camera: up close it takes minutes to draw on a busy machine without a GPU) */
+  await E(`for(const m of G.ents.filter(e=>e.mon)){m.pos=[G.me.pos[0]+120,m.pos[1],G.me.pos[2]+60];m.ai=null}0`);
   /* the pause screen */
   await E(`togglePause(true);mwTick();0`); await p.waitForTimeout(300);
   ok(/a stranger, Kestrel/.test(await E(`$('pwho').textContent`)), tag + ': the pause screen says it: "' + await E(`$('pwho').textContent`) + '"');
@@ -76,6 +79,9 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   await E(`G.setup.mid='late1';const m=G.ents.find(e=>e.mon);m.own=null;m.name='The monster';mwTick();0`); await p.waitForTimeout(1300);
   await E(`mwTick();0`); await p.waitForTimeout(1300);
   ok(await E(`!$('mwC').hidden&&$('mwC').getAttribute('aria-label')`) == 'The monster tonight is played by the game (AI).', tag + ': a late joiner is told too (AI)');
+  /* (from here the pictures are of the words only: past the sunset a frame of the woods can take minutes to draw on
+     a busy machine without a GPU, long enough for the browser to give up) */
+  await E(`document.querySelector('canvas').style.visibility='hidden';draw=()=>{};MW.hold=1;0`);
   await shot('7-late-ai');
   /* the words for two monsters, one of them you, and an AI playing for someone who left */
   const t2 = await E(`(()=>{const L=[{k:'you',n:'Wren'},{k:'friend',n:'Mara'}];mwCardFill(L);return mwText(L)})()`);
@@ -84,9 +90,9 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   const t3 = await E(`mwText([{k:'ai',was:'Mara'}])`);
   ok(t3 == 'The monster tonight: the game (AI) while Mara is away', tag + ': "' + t3 + '"');
   /* the results */
-  await E(`mwCard(false);MW.last=[{k:'friend',n:'Mara'},{k:'stranger',n:'Kestrel'}];G.winner='h';showEnd();0`);
-  await E(`RISE.t=RISEL;draw(.016);mwTick();0`);
-  for (let i = 0; i < 20 && await E(`$('end').hidden`); i++) await E(`draw(.05);mwTick();0`);
+  await E(`MW.hold=0;mwCard(false);MW.last=[{k:'friend',n:'Mara'},{k:'stranger',n:'Kestrel'}];G.winner='h';showEnd();0`);
+  await E(`RISE.t=RISEL;riseCam(.016);mwTick();0`);
+  for (let i = 0; i < 20 && await E(`$('end').hidden`); i++) await E(`riseCam(.05);mwTick();0`);
   await E(`mwTick();0`); await p.waitForTimeout(1500);
   ok(/Mara \(your friend\) and a stranger, Kestrel/.test(await E(`$('ewho')?$('ewho').textContent:''`)), tag + ': the results say it');
   await shot('9-results');

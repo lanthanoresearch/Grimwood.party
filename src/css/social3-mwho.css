@@ -15,3 +15,5 @@
 .mwand{font:italic 400 clamp(18px,2.2vw,26px)/1 var(--serif);color:var(--dim);padding-bottom:clamp(26px,3.4vw,36px)}
 @media (max-height:500px){#mwC{bottom:calc(5vh + var(--sb))}.mwp b{font-size:clamp(26px,9vh,44px)}.mwe{margin-bottom:6px}.mwho{margin-top:6px;font-size:13px}}
 html.calm #mwC{transition:opacity .4s}
+/* phones held sideways: the results panel is a grid of fixed rows (phone.css); the line gets a row of its own */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}#ewho{margin:0}}

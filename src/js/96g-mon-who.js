@@ -103,6 +103,7 @@ function mwLine(id, after) {
   return E;
 }
 function mwTick() {
+  if (MW.hold) return;   // (the screenshot checks hold the card as it is)
   const inNight = typeof G != 'undefined' && G.setup && G.ents && (G.phase == 'cut' || G.phase == 'play') && !G.winner;
   if (inNight) {
     const L = mwNight();
