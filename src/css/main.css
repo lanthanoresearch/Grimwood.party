@@ -96,6 +96,7 @@ html.calm *{transition:none!important;animation:none!important}
  .pcard{grid-template-columns:1fr;gap:var(--s5)}.pnav .sm{justify-content:center}
 }/* the sunset cutscene: only the film and the Skip button (class set in logic(), 85-fx-camera-input) */
 body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
+/* the creature's life filling back up (46c monRegen) */#mhp.rg{animation:mrg 1.6s ease-in-out infinite}@keyframes mrg{50%{filter:brightness(1.6);box-shadow:0 0 6px rgba(232,105,43,.7)}}
 /* the touch torch button: a small bar beside it shows how high the torch is held (48-torch.js) */
 /* three marks, lit up to the height the torch is held: low, side, raised */
 .tb[data-lv]::after{content:"";position:absolute;right:-10px;top:12%;width:6px;height:76%;border-radius:2px;background:linear-gradient(to top,rgba(245,150,60,.95) calc((var(--tl) + 1) * 33.4%),rgba(255,255,255,.25) 0);-webkit-mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%);mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%)}

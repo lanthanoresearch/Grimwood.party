@@ -3,7 +3,10 @@
 // Also checks the item rules: with a shotgun in its fist the attack is a club blow (no shot is fired, ammo untouched),
 // a burning torch it picks up goes out, and with something in hand E offers nothing.
 // Usage: node scripts/test-monster-accuracy.mjs [n=trials] [err=max aim error in degrees]
-import {boot} from './lib-gp.mjs';
+import {boot as bootB} from './lib-gp.mjs';
+import {bootNode} from './lib-node-game.mjs';
+/* node=1: the logic in Node without a browser (lib-node-game), much lighter (nothing here draws) */
+const boot = process.argv.includes('node=1') ? bootNode : bootB;
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const N = +arg('n', '40'), ERR = +arg('err', '10');
 const g = await boot({out: arg('out', '.shots-gp/accuracy'), role: 'm', w: 480, h: 320});
