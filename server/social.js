@@ -52,11 +52,13 @@ const ON_WAIT = +process.env.GW_ON_WAIT_MS || 15e3;       // and only if they ar
 function limiter() {
   const hits = new Map();
   setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > 3600e3) hits.delete(k); }, 600e3).unref();
-  return (key, n, ms) => {
+  const allow = (key, n, ms) => {
     const now = Date.now(), v = (hits.get(key) || []).filter(t => now - t < ms);
     if (v.length >= n) { hits.set(key, v); return false; }
     v.push(now); hits.set(key, v); return true;
   };
+  allow.drop = key => hits.delete(key);   // forget one key (an invite taken back may be sent again at once)
+  return allow;
 }
 
 /**
@@ -465,6 +467,14 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       reply({ok: 1, id: b.id, name: b.name || '', on: isOn(b) ? 1 : 0});
       if (pushed) pushed.catch(() => {});
       return;
+    }
+    // take an invite back: it goes from their notifications and their Friends panel
+    if (m.op == 'uninv') {
+      const code = String(m.code || '').slice(0, 8);
+      if (!allow('uninv:' + a.id, 30, 600e3)) return reply({err: 'Wait a few minutes.'});
+      tell(b, {t: 'fr', from: 'server', op: 'uninvd', id: a.id, code});
+      allow.drop('inv:' + a.id + '>' + b.id);   // taken back by mistake: inviting again works at once (still 30 in 10 min)
+      return reply({ok: 1, id: b.id});
     }
     reply({err: 'Unknown request.'});
   }

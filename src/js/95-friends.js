@@ -197,7 +197,7 @@ function drawAccount(p) {
 }
 
 /* ---------- friends ---------- */
-const FR = {fr: [], rin: [], rout: [], inv: [], got: 0, pend: {}, invSent: {}, t0: Date.now()};
+const FR = {fr: [], rin: [], rout: [], inv: [], got: 0, pend: {}, invSent: {}, invTo: {}, t0: Date.now()};
 const NP0 = {inv: 1, req: 1, play: 1, on: 1};
 const np = k => (S.np && typeof S.np == 'object' ? S.np : NP0)[k] !== 0;
 /* once signed in: the list, what we are doing, the notification choices, and this device's push subscription */
@@ -252,9 +252,15 @@ function frAddBtn(fc, name, small) {
 const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
 function frInvite(f) {
   const c = myGameCode(); if (!c) return;
-  FR.invSent[f.id] = Date.now(); Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
+  FR.invSent[f.id] = Date.now(); FR.invTo[f.id] = {code: c, at: Date.now()}; Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
   if (typeof achGet == 'function') achGet('so_invite');   // achievements (96b-ach)
 }
+/* take an invite back: it goes from their notifications and their Friends panel */
+function frUninvite(f) {
+  const i = FR.invTo[f.id]; if (!i) return;
+  delete FR.invTo[f.id]; Net.send('fr', {op: 'uninv', id: f.id, code: i.code}); toast('Invite to ' + (cleanName(f.name) || 'your friend') + ' taken back'); frChanged();
+}
+const invOut = (f, c) => { const i = FR.invTo[f.id]; return i && i.code == c && Date.now() - i.at < 900e3 };
 /* join a friend's game: from a card, the Friends panel or a notification. Leaving the game you are in asks first. */
 function frJoin(code, who) {
   if (!/^[A-Z0-9]{4}$/.test(String(code))) return;
@@ -337,6 +343,9 @@ Net.on.fr = m => {
     pushAskSoon(m.f.name); return;
   }
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
+  /* a friend took their invite back */
+  if (op == 'uninvd') { FR.inv = FR.inv.filter(x => !(x.id == m.id && x.code == m.code)); ncDrop('inv' + m.code); frChanged(); return }
+  if (op == 'uninv') { if (m.err) toast(m.err, 4); return }
   if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
   if (op == 'add') {
     const away = $('fr').hidden || PROF.view != 'friends';   // the Friends view says it in its own line
@@ -502,7 +511,7 @@ function frDraw() {
     for (const f of F) {
       const acts = [];
       if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
-      if (code) { const sent = Date.now() - (FR.invSent[f.id] || 0) < 20e3, b = frBtn(sent ? 'Invited' : 'Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.disabled = sent; b.dataset.k = 'i' + f.id; acts.push(b) }
+      if (code) { const sent = invOut(f, code), b = sent ? frBtn('Cancel invite', 'sm', () => frUninvite(f), null, 'Take back the invite to ' + cleanName(f.name)) : frBtn('Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.dataset.k = (sent ? 'u' : 'i') + f.id; acts.push(b) }
       /* a conversation with them (96c-dm, 96f-chat-panel), with what is unread */
       if (typeof chpShow == 'function') { const u = DM.unread[f.id] || 0, mb = frBtn('', 'ic1' + (u ? ' unread' : ''), () => { frClose(true); chpShow('dm', f.id) }, 'chat', 'Message ' + cleanName(f.name) + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb) }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + cleanName(f.name)); mo.dataset.k = 'm' + f.id; acts.push(mo);

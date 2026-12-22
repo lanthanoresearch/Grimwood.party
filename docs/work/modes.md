@@ -36,3 +36,53 @@ Owner message 88 (verbatim in docs/OWNER_REQUESTS.md). Fit the original vibe: cr
 - Name your game and save a game setup (mode, map, length, monster, rules, items) as a preset to load later.
 - Settings are organised: main settings on the main screen; Advanced settings hold the rest (hidden until opened);
   "a ton of settings" with control over pretty much everything, incl. how dark the map is.
+
+## Status (stream/modes)
+Built:
+- `src/js/55-modes.js`: the modes (Classic, Survive the night, Hunt, Escape, Objectives, and the open woods), the
+  plan of tasks made from the night's seed on every page (searches with lanterns, fixing a radio or a truck, calling
+  for help, lighting signal fires, red flares to reach, a truck to board), progress kept by the host and sent as
+  `mode` events and in the full state (`M`), the monsters' far start (220-360 m out) and sleep at the start
+  (`setup.wake`), Hunt and open-woods respawns somewhere else, the monster coming back in Survive the night (and the
+  cold: frost at the edges, AI go to the fires), escaping, win rules per mode, Classic with no time limit ending with
+  the last one standing, the task line in a corner of the screen (what, how many, an arrow and the distance), lights
+  at the tasks, the monster's map showing them, results in each mode's own words, "How dark the night is".
+- `src/js/94b-modes-ui.js`: the mode and length as main options (2 min to 2 hours, or no limit where it makes
+  sense), when the monster wakes and how dark under Advanced, Saved setups (name, save, load, delete), the lobby
+  lighting up the row of whoever came in with a bell (and the tab title while in the background), Remove (with the
+  server keeping them out), late join per mode explained, the open woods (one tap from the menu or Play, bots make
+  way for people), the setup coming back after leaving the open woods.
+- Server: `{t:'pub'}` (find or open the open woods), `{t:'kick'}`, `uninv` (take an invite back); docs/PROTOCOL.md.
+- Tests: `scripts/test-modes.mjs` (every mode in the page), `scripts/test-server-modes.mjs` (pub, kick),
+  `scripts/test-social.mjs` (uninvite); screenshots `scripts/shots-modes.mjs`.
+- Round 2: the flares (Escape, Objectives, the open woods) and the task places are chosen so the way there from the
+  start, or from the last task, crosses no river (AI got stuck at a river bank and never got out); the monsters never
+  start within 170 m of a way out; the old car / the truck named by what is there; Quick play fits beside Play on short
+  screens; an open game's card in the phone header shows only "OPEN GAME"; a bell when someone leaves mid-night; a
+  joiner held by the mode's rule asks every 6 s; Escape's flares are 400 m out or more (AI got out in 90 s at 270 m).
+- Survive the night, round 2: every campfire burns from the start; the cold takes six minutes in the open (fifteen
+  with a burning torch); once you are getting cold the task line's arrow and the warning point to the nearest fire;
+  AI set out for a fire at half cold (or light a dark one with their torch) and stay until warm. Before, the AI froze
+  to death because the nearest fire was 420 m away and they only looked within 160 m.
+- Saved setups name a weak, tough or ridiculous monster (Monster toughness, owner msg 93, is in every preset).
+- More tests: `scripts/test-modes-ai.mjs` (Node, no browser: AI hunters play Objectives through its stages, run for
+  the flares and get out, come back in Hunt, keep warm in Survive the night; two monsters start far and apart),
+  `scripts/test-modes-live.mjs` (server + real browsers: invite, Cancel invite, Not now, Join; bell, toast and lit row
+  for the host and for players; Remove and kept out; leaving heard; Quick play opens the open woods and a second
+  person's Quick play takes them into the same night as an AI makes way; Escape refuses mid-night joiners, Hunt
+  takes them).
+- Fix round 3: Hunt is a hunt. Every 38-52 s each monster howls and everyone hears where (`hk` in the progress): the
+  hunters' task line points there ("Its howl, 20 s ago · 180 m"), a note says where it was, and the AI hunters head
+  there and search round it; a hit marks where it is too. In Hunt the AI never break and run or hide, close in, and
+  shoot from further (5 AI hunters found and killed an idle monster in about 3 minutes; against an AI monster they
+  fight it). The monster's HUD says when it howls next. The monster's life bar for the hunters (bottom middle): always
+  in Hunt, and for a few seconds after your own hit in any mode, flashing, the lost part red. Dead in Hunt or the open
+  woods: "You died · back in N s". Out of the woods: "You got out · waiting for the others", the camera follows a
+  teammate (a tap for the next), no play buttons (none while dead either). The car or truck leaving with nobody at it:
+  the engine dies and has to be started again (it used to end the night as the monster's win). Task notes go in the
+  corner box, not across the middle of a phone. A cold signal fire says a burning torch is needed. The task lanterns
+  are storm lanterns hung from a stake beside the spot (standing on the floor indoors). The monsters' start keeps 3 m
+  from trunks and clear of props. Open games and the code preview name the mode; Classic stops saying "Join now" in
+  its second half and says why it holds you; bots make way for joiners in Hunt and Objectives too. Monster toughness
+  shows the life of each choice. Screenshots: `scripts/shots-modes-play.mjs`.
+Not done here: the end-of-night map with where everyone died (results stream), monster types (monster stream).
