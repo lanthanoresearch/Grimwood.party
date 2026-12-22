@@ -8,7 +8,7 @@ function gibStep(g,dt){const it=g.it;if(g.rest)return;const w=it.v[1];if(bodySte
  /* shortest turn from how it left the body to how it lies now */const a=g.a0,d=it.d,x=cross(a,d),c=dot(a,d),u=1/(1+max(-.999,c)),R=[c+x[0]*x[0]*u,x[0]*x[1]*u+x[2],x[0]*x[2]*u-x[1],x[0]*x[1]*u-x[2],c+x[1]*x[1]*u,x[1]*x[2]*u+x[0],x[0]*x[2]*u+x[1],x[1]*x[2]*u-x[0],c+x[2]*x[2]*u];for(let b=0;b<BN;b++){const o=b*16;for(let k=0;k<3;k++){const v=m3v(R,[g.B0[o+k*4],g.B0[o+k*4+1],g.B0[o+k*4+2]]);g.rig.B[o+k*4]=v[0];g.rig.B[o+k*4+1]=v[1];g.rig.B[o+k*4+2]=v[2]}const t=m3v(R,[g.B0[o+12]-g.c0[0],g.B0[o+13]-g.c0[1],g.B0[o+14]-g.c0[2]]);for(let k=0;k<3;k++)g.rig.B[o+12+k]=t[k]+g.pos[k]}}
 fxHook=e=>{switch(e.type){case'ask':case'askr':askFx(e);break;case'team':teamFx(e);break;case'camp':campFx(e);break;case'mode':modeFx(e);break;
  case'snd':{const m=G.me;sfx(e.n,e.p,e.v??1,{s:e.s,id:e.id,mine:m&&e.id===m.id&&(e.n=='step'||e.n=='mstep'||e.n=='jump'||e.n=='pant')});if(m&&(e.n=='land'||e.n=='mstep'&&e.v>.5)&&e.id!=m.id)FX.shake=max(FX.shake,.30*(e.n=='land'?1.4:.5)*exp(-dist(e.p,m.pos)/9));if(e.n=='roar'&&m)FX.shake=max(FX.shake,.5*exp(-dist(e.p,m.pos)/25));break}
- case'hitm':bloodFx(e.p,.4+e.d/60);if(G.me&&G.me.id==e.id)FX.shake=max(FX.shake,.35);break;case'burst':bloodFx(e.p,e.n);break;case'blood':pool(e.p,e.r);break;case'gib':addGib(e);break;
+ case'hitm':bloodFx(e.p,.4+e.d/60);if(G.me&&G.me.id==e.id)FX.shake=max(FX.shake,.35);modeHit(e);/* its life bar (55-modes) */break;case'burst':bloodFx(e.p,e.n);break;case'blood':pool(e.p,e.r);break;case'gib':addGib(e);break;
  case'shot':sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
  case'rk':if(!G.host)takeRock(e.x,e.z);break;
  case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':'You are dead.',4);break}
@@ -50,7 +50,7 @@ function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
 function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
-function useDown(){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if((e.deadT||0)>1.2)specGo(1);return}IN.ut=performance.now();IN.uk=useKind(e);IN.uh=0;const K=IN.uk;if(K=='claw'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){IN.d.act=1;IN.an=1;IN.aid=1}}
+function useDown(){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if(e.out||(e.deadT||0)>1.2)specGo(1);return}IN.ut=performance.now();IN.uk=useKind(e);IN.uh=0;const K=IN.uk;if(K=='claw'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){IN.d.act=1;IN.an=1;IN.aid=1}}
 function useUp(){const e=G.me,K=IN.uk;if(!K)return;const dt=performance.now()-IN.ut;IN.uk=null;if(IN.aid){IN.aid=0;IN.d.act=0;IN.d.bind=0}if(!e||!alive(e))return;if(K=='gun'&&IN.touchUse){IN.e.atk=1;IN.rmb=0}else if(K=='throw')IN.e.mon?0:IN.e.thr=1;else if(!IN.uh&&K=='bulb')IN.e.f=1;else if(!IN.uh&&K=='hit'&&!e.tool)IN.e.atk=1}
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
 function actDown(drop){const e=G.me;if(!e||!playing()||paused)return;IN.at=performance.now();IN.an=!!(e.mon?interact(e)||findTree(e,1.3)&&!e.tool:interact(e));IN.d.act=1;IN.ad=drop}
@@ -82,10 +82,10 @@ function logic(dt){
  for(const g of G.gibs)gibStep(g,dt);for(const b of G.blood)b.k=min(1,b.k+dt*.5);
  FX.parts=FX.parts.filter(p=>{p.age+=dt;if(p.age>p.life)return false;p.v[1]-=p.g*dt;p.p=madd(p.p,p.v,dt);p.s+=p.gr*dt;return true});FX.lights=FX.lights.filter(l=>(l.t-=dt)>0);FX.shake=max(0,FX.shake-dt*.9)}
 const CUTL=13.5;
-function specList(){const me=G.me,sm=G.setup&&(G.setup.solo||G.setup.opt.specM!==false);const V=G.ents.filter(x=>x!==me&&(!x.mon||sm||me&&me.mon));return[...(me?[me]:[]),...V.filter(x=>alive(x)&&!x.mon),...V.filter(x=>x.mon),...V.filter(x=>!alive(x)&&!x.mon)]}
+function specList(){const me=G.me,sm=G.setup&&(G.setup.solo||G.setup.opt.specM!==false);/* (someone who got out of the woods (55-modes) is not there to watch) */const V=G.ents.filter(x=>x!==me&&!x.out&&(!x.mon||sm||me&&me.mon));return[...(me&&!me.out?[me]:[]),...V.filter(x=>alive(x)&&!x.mon),...V.filter(x=>x.mon),...V.filter(x=>!alive(x)&&!x.mon)]}
 /* remembers who, not which number, so a death does not throw you onto someone else */
-function specOf(){const L=specList();let e=L.find(x=>x.id==CAMV.who);if(!e){e=L[0];CAMV.who=e&&e.id}return e}
-function specGo(n){const L=specList(),i=L.findIndex(x=>x.id==CAMV.who);const e=L[((i<0?0:i)+n+L.length)%L.length];CAMV.who=e.id;CAMV.bp=null;CAMV.y=null;CAMV.h=null;CAMV.nmT=T0+2.5}
+function specOf(){const L=specList();let e=L.find(x=>x.id==CAMV.who);if(!e){e=L[0];CAMV.who=e&&e.id}return e||G.me}
+function specGo(n){const L=specList(),i=L.findIndex(x=>x.id==CAMV.who);const e=L[((i<0?0:i)+n+L.length)%L.length];if(!e)return;CAMV.who=e.id;CAMV.bp=null;CAMV.y=null;CAMV.h=null;CAMV.nmT=T0+2.5}
 function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me;const post={mon:0,blood:0,sense:0,hurt:0,dz:0,nv:0,fade:1};
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2)env.ex*=1+1.1*smooth(2,4,me.deadT);
@@ -110,7 +110,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  for(const r of REGL){if(!r.S)continue;const d=hypot(r.x-cam[0],r.z-cam[2]);if(d>240)continue;if(r.t=='lamp'){const p=fireP(r),n=G.phase=='menu'&&MF.off?.02:sin(T0*31+r.i)*sin(T0*7.3+r.j)>.93?.35:1,f=n*(.94+.06*sin(T0*47));LC.push({p,c:[30*f,18*f,7.5*f],r:42,i:r.i});parts.push({p,s:1.1+d*.02,t:0,c:[.9*f,.5*f,.18*f,1]})}if(r.t=='camp'&&campLit(r)){const p=fireP(r),f=flick(r.i)*1.3;LC.push({p:add(p,[0,.5,0]),c:[17*f,6.4*f,1.8*f],r:32,i:r.i});flame(p,.42,r.i);flame(add(p,[.13,-.06,.1]),.3,r.i+5);flame(add(p,[-.12,-.06,-.08]),.28,r.i+9)}
   if(r.t=='wreck'&&frac(T0*.7+r.yaw)<.45){for(const s of[-1,1]){const[x,z]=toW(r,s*.72,2.28);if(s>0)LC.push({p:[x,r.h+.6,z],c:[2.6,1.15,.12],r:13});parts.push({p:[x,r.h+.55,z],s:.22+d*.012,t:0,c:[1.3,.55,.05,1]})}}}
  worldLights(cam,LC,parts,T0);
- stageLights(LC,parts);/* 92-cutscenes.js */modeLights(cam,LC,parts,dt);/* 55-modes */
+ stageLights(LC,parts);/* 92-cutscenes.js */modeLights(cam,LC,parts,dt,props);/* 55-modes */
  for(const l of FX.lights)LC.push({...l,f:1});
  const near=LC.map(l=>{const d=dist(l.p,cam);return[(l.c[0]+l.c[1])/(1+d*d*.004)*(l.f?9:1)*(me&&l.own===me?6:1),l]}).filter(a=>dist(a[1].p,cam)<a[1].r+75).sort((a,b)=>b[0]-a[0]).slice(0,Q.nl).map(a=>a[1]);const LP=new Float32Array(32).fill(0),Lc=new Float32Array(24),LD=new Float32Array(32);near.forEach((l,i)=>{LP.set([...l.p,l.r],i*4);Lc.set(l.c,i*3);LD.set(l.d?[...l.d,.83]:[0,0,0,-2],i*4)});
  let tL=null,td=1e9;near.forEach((l,i)=>{if(l.f)return;const d=dist(l.p,fpos)-(me&&me.lp&&dist(l.p,me.lp)<.3?5:0)-(l.d&&l.own===me?9:0);if(d<td&&l.r>14&&d<34){td=d;tL={p:l.p,d:l.d,i}}});

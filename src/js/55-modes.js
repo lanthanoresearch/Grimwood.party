@@ -16,7 +16,7 @@
 const MODES = {
   classic: {n: 'Classic', t: 'Survive it', d: 'Stay alive until dawn, or kill it. With no time limit the last ones standing win.', late: 'half', inf: 1},
   night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', late: 0, inf: 0, cold: 1, monRe: 60},
-  hunt: {n: 'Hunt', t: 'Kill it', d: 'Kill the monster. Every time you die you come back somewhere else in the woods.', late: 1, inf: 1, re: 9},
+  hunt: {n: 'Hunt', t: 'Kill it', d: 'Kill the monster. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', late: 1, inf: 1, re: 9, howl: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn far away. Reach them and you are out. Nobody joins once it starts.', late: 0, inf: 1},
   obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', late: 1, inf: 1},
   roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, inf: 1, re: 10, monRe: 40, pub: 1},
@@ -35,13 +35,16 @@ function modeLateOK() { const M = modeOf(); if (!M.late) return false; if (M.lat
 const PLACE_NM = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', lamp: 'the lamp post', camp: 'the campsite'};
 
 /* ---------- where things are ---------- */
-/* a spot a person or the creature can stand on: not in water, a building, a trunk, near the rim or on a cliff */
-function spotOK(x, z, far = 0) {
+/* a spot a person or the creature can stand on: not in water, a building, a prop (a hay bale, a fence, a car), a
+   trunk, near the rim or on a cliff. cl: how much room round it from trunks (the creature's camera is a few metres
+   behind it: its first view must not be a trunk or a bale filling the screen) */
+function spotOK(x, z, far = 0, cl = 1) {
   if (rimDist(x, z) > -60 || structAt(x, z)) return false;
   for (const [a, b] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]]) if (waterAt(x + a, z + b) != null) return false;
   const h = terrainH(x, z); if (abs(terrainH(x + 1.5, z) - h) > .9 || abs(terrainH(x, z + 1.5) - h) > .9) return false;
   if (far) for (const m of G.ents) if (m.mon && alive(m) && hypot(m.pos[0] - x, m.pos[2] - z) < far) return false;
-  let t = 0; treesNear(x, z, q => { if (hypot(q.x - x, q.z - z) < (q.r || .4) + 1) t = 1 }); return !t;
+  if (propHit([x, h + .8, z], cl + .2)) return false;
+  let t = 0; treesNear(x, z, q => { if (hypot(q.x - x, q.z - z) < (q.r || .4) + cl) t = 1 }); return !t;
 }
 /* the monsters' start: plenty far from the hunters (who start by the overlook at the middle), the same on every machine */
 function farSpot(seed, k, avoid = []) {
@@ -49,7 +52,7 @@ function farSpot(seed, k, avoid = []) {
   /* (and, for the first tries, not sitting on the way out: the flares are the hunters' to reach) */
   for (let t = 0; t < 80; t++) {
     const a = (h % 6283) / 1000 + k * 2.4 + t * .61, r = R0 * (1 - (t % 4) * .07), x = cos(a) * r, z = sin(a) * r;
-    if (spotOK(x, z) && (t >= 60 || !avoid.some(p => hypot(p[0] - x, p[2] - z) < 170))) return [x, z];
+    if (spotOK(x, z, 0, t < 40 ? 3 : 1) && (t >= 60 || !avoid.some(p => hypot(p[0] - x, p[2] - z) < 170))) return [x, z];
   }
   return null;
 }
@@ -147,15 +150,15 @@ function modeStart(s) {
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
-  coldFx.l = 0; modeTick.t = 0; coldFx(0);
+  coldFx.l = 0; modeTick.t = 0; coldFx(0); monBar.u = 0; modeNote.n = null;
 }
 /* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
 function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
   const w = G.setup.wake > 0 ? ' It wakes in ' + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
   clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
-  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They will keep coming back. Kill them faster than they come.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
-  say(({classic: G.inf ? 'Stay alive. The last ones standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it.', reach: 'Get to the flares.', obj: 'Find out what needs doing.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
+  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
+  say(({classic: G.inf ? 'Stay alive. The last ones standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it. Listen for its howl.', reach: 'Get to the flares.', obj: 'Find out what needs doing.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
 }
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
@@ -165,14 +168,14 @@ function modeTell(start) {
   let t = start ? S.say : '';
   const T = openTasks(S); if (T.length && S.k != 'wait') { const q = T.map(x => [dist2(x.p, me.pos), x]).sort((a, b) => a[0] - b[0])[0][1]; t = (t ? t + ' ' : '') + dirTxt(me, q) }
   if (S.k == 'wait') t = t || 'Hold out. ' + max(0, ceil(G.md.wt - G.t)) + ' seconds.';
-  if (t) say(t, start ? 7 : 4.5);
+  if (t) modeNote(t, start ? 11 : 7);
 }
 const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
 /* "The lantern at the barn: 180 m ahead and to your left" */
 function dirTxt(me, x) {
   const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look), s = a > 0 ? 'left' : 'right', b = abs(a);
   const w = d < 6 ? 'right here' : b < .4 ? 'ahead' : b < 1.2 ? 'ahead, to your ' + s : b < 2.1 ? 'to your ' + s : b < 2.75 ? 'behind you, to your ' + s : 'behind you';
-  return (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : x.k == 'warm' ? 'The nearest fire' : 'The lantern at ' + x.nm) + ': ' + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
+  return (x.k == 'howl' ? '' : (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : x.k == 'warm' ? 'The nearest fire' : 'The lantern at ' + x.nm) + ': ') + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
 }
 
 /* ---------- the host, every step of the night ---------- */
@@ -183,6 +186,7 @@ function modeStep(dt) {
   /* the dead come back (Hunt, the public game), somewhere else */
   if (M.re) for (const h of hunters()) if (h.state == 'dead' && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
   if (M.monRe) for (const m of monsters()) if (m.state == 'dead') { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
+  if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
@@ -192,19 +196,40 @@ function modeStep(dt) {
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
   if ((S.k == 'wait' || S.k == 'board') && G.t >= D.wt) {
-    if (S.k == 'board') for (const h of hunters()) if (alive(h) && !h.kst && dist2(h.pos, S.T[0].p) < 12) escape(h);
+    if (S.k == 'board') {
+      const on = hunters().filter(h => alive(h) && !h.kst && dist2(h.pos, S.T[0].p) < 12);
+      /* nobody at it: nobody drives it away. The engine dies and has to be started again (the night goes on) */
+      if (!on.length) { D.st--; D.d = []; D.wt = 0; modeSend({e: 'stall'}); return }
+      for (const h of on) escape(h);
+    }
     stageNext(); return;
   }
   if (ch && D.d.filter(v => v == 1).length >= S.need) stageNext();
 }
+/* Hunt: every 38-52 s each monster howls, and everyone hears where it is (its place goes on the hunters' HUD and
+   is where the AI hunters head). The first howl comes 25-35 s after it wakes. */
+function huntHowls() {
+  const w = G.setup.wake || 0; if (G.t < w) return;
+  for (const m of monsters()) {
+    if (!alive(m)) continue;
+    if (m.hwN == null) { m.hwN = max(w, G.t) + 25 + random() * 10; (G.md.hn ||= {})[m.id] = round(m.hwN) }
+    if (G.t >= m.hwN) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
+  }
+}
+/* the hunters know where it is now: it howled (1), or it was hit (0, no sound) */
+function huntHeard(m, loud) {
+  G.md.hk = {p: m.pos.map(v => round(v)), t: round(G.t), id: m.id};
+  if (loud) emit('snd', {n: 'roar', p: m.pos, id: m.id});
+  modeSend({e: loud ? 'howl' : 'mark', id: m.id});
+}
 function stageNext() { const D = G.md; D.st++; D.d = []; D.wt = 0; if (modeId() == 'roam') D.sc++; const S = curStage(); if (S && (S.k == 'wait' || S.k == 'board')) D.wt = G.t + S.w; modeSend({e: 'stage'}) }
 /* the host tells everyone (and itself, through fxHook) */
 function modeSend(o) { emit('mode', {...o, m: modeWire()}) }
-const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk} };
+const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null} };
 function modeApply(w) {
   if (!w || typeof w != 'object') return;
   const D = G.md || (G.md = {});
-  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0});
+  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null});
   for (const e of G.ents) if (D.out[e.id] && !e.out) { e.out = +D.out[e.id] || 1 }
 }
 
@@ -330,6 +355,7 @@ function modeAI(e, A, I, face, scan, dt) {
       }
     }
   }
+  if (M.howl) return huntAI(e, A, I, face, scan);
   if (!S || !S.T || S.k == 'wait') return false;
   const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
   /* who goes: everyone for a way out, the nearest two for anything else (a lone bot never does all of it while you wait) */
@@ -345,6 +371,28 @@ function modeAI(e, A, I, face, scan, dt) {
   if (S.k == 'reach' || S.k == 'board') { if (dist2(x.p, e.pos) > 3) go(e, I, x.p, tgt[2] > 25 && e.en > 25, 2); else scan(); return true }
   if (dist2(x.p, e.pos) > 1.6) { go(e, I, x.p, tgt[2] > 30 && e.en > 30, 1.1); return true }
   face(x.p, .3); const q = interact(e); if (q && q.a == 'mode') I.use = 1; return true;
+}
+
+/* Hunt: the AI hunters go after it. Where one of them last saw it; else where it last howled, then searching round
+   there; else sweeping the woods. Each keeps a few metres off the others' line so they come in as a loose group, and
+   they run while it is far. (The fighting itself is 50-ai's, made bolder in Hunt.) */
+function huntAI(e, A, I, face, scan) {
+  const th = A.threat, hk = G.md.hk, o = A.off || 0;
+  let p = null, why = 'hunt';
+  if (th && G.t - th.t < 15) p = th.p;
+  else if (hk && G.t - hk.t < 150) {
+    /* on the way to the howl, then a search round it: a new spot within 35 m when one is reached */
+    if (!A.hs_ || A.hs_.t !== hk.t) A.hs_ = {t: hk.t, p: hk.p, at: G.t};
+    if (dist2(A.hs_.p, e.pos) < 6 || G.t - A.hs_.at > 40) { const a = random() * TAU, r = 10 + random() * 25; A.hs_ = {t: hk.t, p: [hk.p[0] + cos(a) * r, hk.p[1], hk.p[2] + sin(a) * r], at: G.t} }
+    p = A.hs_.p;
+  } else {
+    if (!A.sw || dist2(A.sw.p, e.pos) < 8 || G.t - A.sw.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.sw = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
+    p = A.sw.p; why = 'sweep';
+  }
+  const d = dist2(p, e.pos), q = d > 12 ? [p[0] + cos(o) * 4, p[1], p[2] + sin(o) * 4] : p;
+  A.why = why; go(e, I, [q[0], terrainH(q[0], q[2]), q[2]], d > 35 && e.en > 35, 1.2);
+  scan();
+  return true;
 }
 
 /* ---------- what everyone sees and hears ---------- */
@@ -363,9 +411,17 @@ function modeFx(ev) {
       { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
     case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, own: ev.d.own, name: ev.d.name, skin: ev.d.skin, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
       if (me) say(me.mon ? 'You are back. Hunt.' : modeId() == 'night' ? 'It is not dead. It is out there again.' : 'It came back.', 4); break;
+    case 'howl': {
+      const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;
+      if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
+      if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + dirTxt(me, {k: 'howl', p: hk.p}), 6);
+      break;
+    }
+    case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) modeNote.n = null; break;
+    case 'stall': if (me && !me.mon) modeNote('Nobody was at the ' + ((curStage() && curStage().veh) || 'truck') + '. The engine died. Start it again.', 9); else if (me) say('They missed their ride. The engine died.', 4); break;
   }
   /* a new task: say so (and how far it is), with a low bell */
-  if (was && G.md && (G.md.st != was.st)) { modeTone('stage'); setTimeout(() => modeTell(1), 900) }
+  if (was && G.md && (G.md.st != was.st) && ev.e != 'stall') { modeTone('stage'); setTimeout(() => modeTell(1), 900) }
 }
 /* reminders now and then (where the current task is from here); the cold on this page */
 function modeTick(dt) {
@@ -377,39 +433,130 @@ function modeTick(dt) {
   /* the monster player waiting to wake: a countdown */
   const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
 }
-/* the task in a corner of the screen (the hunted): what to do, how many are done, and where it is from here */
+/* a longer line under the task (what to do now, what just happened): in the corner of the screen, never across
+   the middle of the view where the task itself is (a phone held sideways has no room for three lines there) */
+function modeNote(t, s = 8) { modeNote.n = {t, u: T0 + s}; modeHud.t = 1 }
+/* the task in a corner of the screen (the hunted): what to do, how many are done, and where it is from here.
+   Got out: that you made it and how many are still in the woods. Dead in Hunt or the open woods: when you are back. */
 function modeHud(dt) {
-  let o = document.getElementById('mobj');
-  const me = G.me, id = modeId(), S = curStage(), on = !!(me && !me.mon && !me.out && G.phase == 'play' && !G.winner && G.md && id != 'classic' && alive(me));
-  if (!o) { if (!on) return; o = document.createElement('div'); o.id = 'mobj'; o.innerHTML = '<b></b><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18.5 19 12 15.2 5.5 19z"/></svg></i><em></em></span>'; $('hud').append(o) }
-  if (o.hidden == on) o.hidden = !on;
-  if (!on) return;
-  modeHud.t = (modeHud.t || 0) + dt; if (modeHud.t < .2 && o.dataset.st == G.md.st) return; modeHud.t = 0;
-  if (o.dataset.st != G.md.st) { o.dataset.st = G.md.st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
-  const n = G.md.d.filter(v => v == 1).length, sec = max(0, ceil((G.md.wt || 0) - G.t));
-  let t = '', x = null;
-  if (!S || !S.T && S.k != 'wait') t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
-  else {
-    const T0_ = S.T && S.T[0], cap = w => w ? w[0].toUpperCase() + w.slice(1) : '';
+  let o = $('mobj');
+  const me = G.me, id = modeId(), M = modeOf(), S = curStage(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md);
+  const st = !live ? '' : me.out ? 'out' : !alive(me) ? (M.re ? 'dead' : '') : id != 'classic' || modeNote.n && T0 < modeNote.n.u ? 'play' : '';
+  monBar(dt, live && !me.out);
+  if (!o) {
+    if (!st) return;
+    o = document.createElement('div'); o.id = 'mobj';
+    o.innerHTML = '<b></b><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18.5 19 12 15.2 5.5 19z"/></svg></i><em></em></span><p></p>';
+    $('hud').append(o);
+  }
+  if (o.hidden == !!st) o.hidden = !st;
+  if (!st) return;
+  modeHud.t = (modeHud.t || 0) + dt; if (modeHud.t < .2 && o.dataset.st == G.md.st + st) return; modeHud.t = 0;
+  if (o.dataset.st != G.md.st + st) { o.dataset.st = G.md.st + st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
+  const n = G.md.d.filter(v => v == 1).length, sec = max(0, ceil((G.md.wt || 0) - G.t)), cap = w => w ? w[0].toUpperCase() + w.slice(1) : '';
+  const note = o.querySelector('p'), nt = modeNote.n && T0 < modeNote.n.u && st == 'play' ? modeNote.n.t : '';
+  if (note.textContent != nt) note.textContent = nt; note.hidden = !nt;
+  let t = '', x = null, sub = '';
+  if (st == 'out') {
+    const left = hunters().filter(h => alive(h) && !h.kst).length;
+    t = 'You got out'; sub = left ? 'Waiting for the others · ' + left + (left == 1 ? ' still in the woods' : ' still in the woods') : 'Everyone is out of the woods';
+  } else if (st == 'dead') {
+    const s = max(1, ceil(M.re - (me.deadT || 0))); t = 'You died'; sub = 'Back in ' + s + ' s, somewhere else';
+  } else if (!S || !S.T && S.k != 'wait') {
+    t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
+    /* Hunt: where it last howled (or was last hit) */
+    const hk = G.md.hk; if (id == 'hunt' && hk) x = {k: 'howl', p: hk.p, age: max(0, G.t - hk.t)};
+  } else {
+    const T0_ = S.T && S.T[0];
     t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
       : S.k == 'fix' ? cap(T0_ && T0_.w) || 'Fix it' : S.k == 'call' ? cap(T0_ && T0_.w) || 'Make the call'
       : S.k == 'fire' ? 'Light the ' + (S.T.length > 1 ? 'signal fires · ' + n + ' of ' + S.T.length : 'cold campfire')
       : S.k == 'reach' ? (S.esc ? 'Get to the flares' : 'Check the flares') : S.k == 'wait' ? 'Hold out · ' + sec + ' s' : S.k == 'board' ? 'Get to the ' + (S.veh || 'truck') + ' · it leaves in ' + sec + ' s' : '';
   }
-  if (id == 'roam' && t) t += ' · ' + (G.md.sc || 0) + ' done';
-  if (S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
+  if (!t && nt) t = id == 'classic' ? (G.inf ? 'Stay alive' : 'Until dawn · ' + modeClock().replace(' until dawn', '')) : '';
+  if (id == 'roam' && t && st == 'play') t += ' · ' + (G.md.sc || 0) + ' done';
+  if (st == 'play' && S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
   /* Survive the night, getting cold: the arrow points to the nearest fire */
-  if (!x && modeOf().cold && (me.cold || 0) > .3) { const r = nearFire(me.pos, 2000); if (r) x = {k: 'warm', p: fireP(r)} }
+  if (st == 'play' && !x && M.cold && (me.cold || 0) > .3) { const r = nearFire(me.pos, 2000); if (r) x = {k: 'warm', p: fireP(r)} }
   o.querySelector('b').textContent = t;
-  const sp = o.querySelector('span'); sp.hidden = !x;
+  const sp = o.querySelector('span'), ic = sp.firstChild; sp.hidden = !x && !sub; ic.hidden = !x;
   if (x) {
     const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look);
-    sp.firstChild.style.transform = 'rotate(' + (-a * 180 / PI).toFixed(0) + 'deg)';
-    sp.lastChild.textContent = (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.k == 'warm' ? 'Nearest fire' : x.nm[0].toUpperCase() + x.nm.slice(1)) + ' · ' + (d < 6 ? 'here' : fmtDist(d));
+    ic.style.transform = 'rotate(' + (-a * 180 / PI).toFixed(0) + 'deg)';
+    /* a signal fire needs a flame: say so right there, not only in the words at the start of the stage */
+    const cold = x.k == 'fire' && d < 6 && !(me.lt && me.lt.k == 'torch' && me.lt.lit);
+    sub = x.k == 'howl' ? 'Its howl, ' + (x.age < 10 ? 'just now' : x.age < 60 ? round(x.age) + ' s ago' : floor(x.age / 60) + ' min ago') + ' · ' + fmtDist(d)
+      : (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.k == 'warm' ? 'Nearest fire' : cap(x.nm)) + ' · ' + (d < 6 ? 'here' : fmtDist(d)) + (cold ? ' · you need a burning torch' : '');
   }
+  sp.lastChild.textContent = sub;
 }
-/* lights at the tasks: a lantern by every place to search or fix, red flares where the way out is (seen from far off) */
-function modeLights(cam, LC, parts, dt) {
+/* the monster's life, for the hunters: always in Hunt, and for a few seconds after you hit it in any mode, so a hit
+   is felt (the bar flashes and the lost part shows red before it drains) */
+function modeHit(ev) {
+  const me = G.me; if (!me || me.mon || !G.md) return;
+  const mine = ev.from && dist(ev.from, me.pos) < 2.5;
+  if (mine || modeId() == 'hunt') { monBar.u = T0 + (mine ? 6 : 3); monBar.hit = T0 }
+  /* (the host) Hunt: a hit tells everyone where it is, now and then */
+  const m = G.ents.find(x => x.id == ev.id);
+  if (G.host && modeOf().howl && m && alive(m) && (!G.md.hk || G.t - G.md.hk.t > 6)) huntHeard(m, 0);
+}
+function monBar(dt, on) {
+  let o = $('mlb');
+  const M = monsters(); on = !!(on && M.length && (modeId() == 'hunt' || T0 < (monBar.u || 0)));
+  if (!o) { if (!on) return; o = document.createElement('div'); o.id = 'mlb'; o.setAttribute('aria-label', 'Its life'); $('hud').append(o) }
+  if (o.hidden != !on) o.hidden = !on;
+  if (!on) return;
+  if (o.childElementCount != M.length) o.innerHTML = M.map(() => '<div><span></span><i><s></s><u></u></i></div>').join('');
+  M.forEach((m, k) => {
+    const r = o.children[k], f = alive(m) ? clamp(m.life / (m.maxLife || 1)) : 0, q = r.querySelector('u'), lag = r.querySelector('s');
+    const nm = M.length > 1 ? (m.ai ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
+    r.firstChild.textContent = alive(m) ? nm : nm + ' · down';
+    q.style.width = (f * 100).toFixed(1) + '%';
+    /* the red part that was just lost drains after a moment */
+    r.lf = r.lf == null ? f : T0 - (monBar.hit || 0) > .7 ? damp(r.lf, f, 3, dt) : max(r.lf, f); lag.style.width = (r.lf * 100).toFixed(1) + '%';
+  });
+  o.classList.toggle('hit', T0 - (monBar.hit || 0) < .25);
+}
+/* ---------- the lanterns at the tasks ----------
+   An old storm lantern left at every place to search or fix: outdoors it hangs from a crooked stake knocked into the
+   ground beside the spot (its arm reaching over it), indoors it stands on the floor. Glass, wire guard, cap and bail. */
+function stormLantern(m, x, y, z, hang) {
+  const I = 26, G_ = 27;
+  if (hang) m.tube([[x - .068, y + .21, z], [x - .04, y + .29, z], [x, y + .315, z], [x + .04, y + .29, z], [x + .068, y + .21, z]], [.006, .006, .006, .006, .006], 4, I, {ur: 1});   // the bail it hangs by
+  else m.tube([[x - .07, y + .2, z], [x - .045, y + .27, z], [x, y + .29, z], [x + .045, y + .27, z], [x + .07, y + .2, z]], [.006, .006, .006, .006, .006], 4, I, {ur: 1});
+  m.tube([[x, y + .262, z], [x, y + .235, z], [x, y + .205, z]], [.016, .052, .07], 10, I, {ur: 1, cap: I});        // the cap
+  m.tube([[x, y + .205, z], [x, y + .17, z], [x, y + .1, z], [x, y + .055, z]], [.048, .062, .066, .05], 10, G_, {ur: 1, cap: G_});   // the glass, lit
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + .4, c = cos(a) * .072, d = sin(a) * .072; m.tube([[x + c * .8, y + .205, z + d * .8], [x + c, y + .13, z + d], [x + c * .85, y + .055, z + d * .85]], [.004, .004, .004], 4, I, {ur: 1}) }
+  m.tube([[x, y + .055, z], [x, y + .03, z], [x, y, z]], [.06, .074, .07], 10, I, {ur: 1, cap: I});                // the fuel tank below
+}
+function lanternMeshes() {
+  if (MS.mlanS) return;
+  const s = new Mesh();
+  /* a split stake of dead wood, leaning a little, an iron arm nailed on near the top, a hook at its end */
+  s.tube([[0, -.35, 0], [.015, .6, .01], [.03, 1.25, .02], [.045, 1.62, .03]], [.05, .046, .042, .036], 7, L.OAK, {ur: 1, vs: .4, cap: L.RINGS});
+  s.tube([[.03, 1.5, .03], [.17, 1.56, .03], [.33, 1.58, .03], [.4, 1.575, .03]], [.013, .012, .011, .01], 5, 26, {ur: 1});
+  s.tube([[.03, 1.38, .03], [.12, 1.47, .03], [.2, 1.56, .03]], [.009, .009, .008], 4, 26, {ur: 1});
+  s.tube([[.4, 1.575, .03], [.4, 1.545, .03], [.39, 1.53, .03]], [.006, .006, .005], 4, 26, {ur: 1});
+  stormLantern(s, .4, 1.215, .03, 1);
+  MS.mlanS = s.build();
+  const f = new Mesh(); stormLantern(f, 0, 0, 0, 0); MS.mlanF = f.build();
+}
+/* where a task's lantern goes (once per task): the stake a metre out from the spot, away from the middle of the place
+   (off the car's door, the bench, the tent), its arm reaching back over the spot; indoors, on the floor by it */
+function lanternAt(x) {
+  if (x.lan) return x.lan;
+  const r = x.ri && reg(x.ri[0], x.ri[1]), inside = r && (r.t == 'barn' || r.t == 'cabin') && x.k != 'fire';
+  if (inside) { const [u, w] = toW(r, ...(r.t == 'barn' ? [2.6, -2.7] : [-.9, -1.2])); return x.lan = {in: 1, p: [u, r.h + .02, w], q: qY(r.yaw || 0), L: [u, r.h + .15, w]} }
+  let dx = 1, dz = 0;
+  if (x.k == 'fire') { dx = cos(x.ri ? x.ri[0] * 1.7 + x.ri[1] : 0); dz = sin(x.ri ? x.ri[0] * 1.7 + x.ri[1] : 0) }
+  else if (r) { const vx = x.p[0] - r.x, vz = x.p[2] - r.z, l = hypot(vx, vz); if (l > .4) { dx = vx / l; dz = vz / l } }
+  const k = x.k == 'fire' ? 1.7 : .95, sx = x.p[0] + dx * k, sz = x.p[2] + dz * k, y = surf(sx, sz, terrainH(sx, sz) + .3);
+  /* local +x (the arm) turned to point back at the spot: qY(a) takes x to (cos a, 0, -sin a) */
+  const a = atan2(dz, -dx), c = cos(a), sn = sin(a), loc = (u, v, w) => [sx + c * u + sn * w, y + v, sz - sn * u + c * w];
+  return x.lan = {p: [sx, y, sz], q: qY(a), L: loc(.4, 1.36, .03)};
+}
+/* lights at the tasks: the lanterns, and red flares where the way out is (seen from far off) */
+function modeLights(cam, LC, parts, dt, props) {
   if (G.phase != 'play' || !G.md) return;
   const S = curStage(); if (!S || !S.T) return;
   S.T.forEach((x, i) => {
@@ -426,11 +573,13 @@ function modeLights(cam, LC, parts, dt) {
       }
       return;
     }
-    /* an old storm lantern hung at the spot: warm, swaying a little; once a fix is done the radio's red light blinks */
-    const sw = sin(T0 * 1.3 + i) * .03, p = add(x.p, [sw + (x.k == 'fire' ? 1.6 : 0), x.k == 'fire' ? .9 : .55, 0]), f = .8 + .2 * sin(T0 * 3.1 + i * 2) * sin(T0 * 11 + i);
-    LC.push({p, c: [12 * f, 7.5 * f, 3.4 * f], r: 15, i: id});
-    parts.push({p, s: .09 + d * .0055, t: 0, c: [2.2 * f, 1.3 * f, .55 * f, 1]});
-    parts.push({p, s: .035 + d * .0012, t: 0, c: [9 * f, 6 * f, 3 * f, 1]});
+    /* the lantern: its mesh near enough to be seen, its warm light, and a soft glow that carries far through the trees */
+    const Ln = lanternAt(x), f = .82 + .18 * sin(T0 * 3.1 + i * 2) * sin(T0 * 11 + i), p = Ln.L;
+    if (props && d < 90) { lanternMeshes(); props.push({m: Ln.in ? 'mlanF' : 'mlanS', p: Ln.p, q: Ln.q, ts: 1}) }
+    LC.push({p: add(p, [0, .05, 0]), c: [12 * f, 7.5 * f, 3.4 * f], r: 15, i: id});
+    const g = smooth(4, 30, d);   // close up the glass itself is the light; the halo is for far away
+    parts.push({p, s: .05 + d * .0055, t: 0, c: [2.2 * f * (.25 + .75 * g), 1.3 * f * (.25 + .75 * g), .55 * f * (.25 + .75 * g), 1]});
+    if (g > .05) parts.push({p, s: .03 + d * .0012, t: 0, c: [9 * f * g, 6 * f * g, 3 * f * g, 1]});
   });
 }
 /* the monster's map: where they are trying to go (its advantage, like the rest of its HUD) */
@@ -448,9 +597,11 @@ function modeClock() {
   const id = modeId(), S = curStage();
   if (id == 'roam') return (G.md.sc || 0) + (G.md.sc == 1 ? ' task done' : ' tasks done');
   if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the ' + (S.veh || 'truck') + ' leaves' : 'help comes');
-  if (G.inf) return 'No time limit';
+  /* Hunt, the monster's own HUD: when it howls next (they will hear where it is) */
+  const me = G.me, hn = id == 'hunt' && me && me.mon && G.md.hn && G.md.hn[me.id], hw = hn && hn > G.t ? 'Howl in ' + ceil(hn - G.t) + ' s · ' : '';
+  if (G.inf) return hw + 'No time limit';
   const t = max(0, G.len - G.t), h = floor(t / 3600);
-  return (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + ' until dawn';
+  return (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
 /* the pause screen's line: the time, who is left, and what has to be done */
 function modePause() {
@@ -501,7 +652,7 @@ function modeEnd() {
   /* Escape and Objectives */
   const P = G.mp, done = P && G.md.st >= P.S.length && P.S.length;
   if (!M.some(alive)) endGame('people');
-  else if (!live.length || done) endGame(out ? 'esc' : 'monster');
+  else if (!live.length || done && out) endGame(out ? 'esc' : 'monster');
   else if (up) endGame(out ? 'esc' : 'lost');
   return true;
 }
