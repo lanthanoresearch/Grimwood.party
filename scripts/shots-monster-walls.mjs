@@ -6,7 +6,7 @@
 //   trample  walking over someone lying on the ground: the feet that land on them
 //   pounce   a leap onto someone lying on the ground
 //   tree     thrown into a tree
-// Usage: node scripts/shots-monster-walls.mjs [only=wall,trample] [out=.shots-gp/mwalls]
+// Usage: node scripts/shots-monster-walls.mjs [only=wall,trample] [out=.shots-gp/mwalls] [every=2]
 // (Its own boot, as shots-world.mjs: the frames are drawn with draw() from a fixed camera (camFor); the lib-gp boot
 // crashes the headless renderer on this machine at its first screenshot.)
 import {createRequire} from 'node:module';
@@ -15,6 +15,7 @@ import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
+const EV = +arg('every', 1);/* every=2: half the pictures (a busy machine) */
 const ONLY = arg('only', 'wall,inside,carry,trample,pounce,tree').split(',');
 const out = resolve(arg('out', '.shots-gp/mwalls')); mkdirSync(out, {recursive: true});
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
@@ -46,7 +47,7 @@ const look = (from, to) => g.E(`(()=>{const a=${from},b=${to};window.__vc=[a,nor
 const frames = async (name, n, every, each, from, to) => {
   for (let i = 0; i < n; i++) {
     await g.E(`(()=>{${each || ''};return 0})()`.replace('__I__', i));
-    if (i % every == 0) { await look(from, to); await g.tick(); await g.shot(`${name}-${String(i).padStart(3, '0')}`) }
+    if (i % (every * EV) == 0) { await look(from, to); await g.tick(); await g.shot(`${name}-${String(i).padStart(3, '0')}`) }
     else await g.E(`__step(1);0`);
   }
 };

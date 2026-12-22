@@ -89,7 +89,7 @@ const hardOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.hard)??1,compOf=()=>(G.setup
 function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m.yaw),fat=m.kv==2?2.7:2.35;if(!v){setState(m,'ok');m.anim=null;return}
  if(m.kv==2){const L=1.55;v.pos=[m.pos[0]+f[0]*L,0,m.pos[2]+f[2]*L];v.pos[1]=surf(v.pos[0],v.pos[2],m.pos[1]+.3);v.yaw=m.yaw+PI;m.kp=[v.pos[0],v.pos[1]+.22,v.pos[2]]}
  else if(t<3.2||!m.fatal){/* held up in its hands, where its hands are (46c holdPlace) */holdPlace(m,v);v.vel=[0,0,0]}
- if(!m.fatal&&t>=fat){m.fatal=true;v.gore=1;m.gore=min(1,(m.gore||0)+.2);const hp=add(v.pos,[0,m.kv==2?.3:1.6,0]);emit('burst',{p:hp,n:1.4});emit('snd',{n:m.kv==1?'tear':'crunch',p:v.pos});
+ if(!m.fatal&&t>=fat&&scarfSave(m,v))return;if(!m.fatal&&t>=fat){m.fatal=true;v.gore=1;m.gore=min(1,(m.gore||0)+.2);const hp=add(v.pos,[0,m.kv==2?.3:1.6,0]);emit('burst',{p:hp,n:1.4});emit('snd',{n:m.kv==1?'tear':'crunch',p:v.pos});
   if(m.kv==0){v.headless=1;emit('gib',{id:v.id,part:'head',p:hp,d:[f[2]*2,2.5,-f[0]*2]})}if(m.kv==1){v.torn=[0,-.02,0]}v.kst=1;v.life=0;v.deadAt=G.t;for(const s of['tool','lt'])if(v[s])dropItem(v,s)}
  
  if(m.kv==2&&m.fatal&&random()<dt*5)emit('burst',{p:add(v.pos,[0,.3,0]),n:.35});

@@ -25,6 +25,7 @@ const MC = {
   stompR: 3.4, stompD: 56, stompAt: .42, /* it steps in to stomp someone lying up to this far in front */
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
   slamD: 42, throwV: 13, throwD: 16,
+  scarf: .09,                       /* the chance a scarf saves someone from the teeth at the neck (scarfSave) */
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
   regenDelay: 10, regenRate: 1 / 48, /* life refills after this long without a wound, at this share of its whole life a second */
 };
@@ -613,6 +614,16 @@ function monFinish(m, v) {
   setState(m, 'kill'); m.anim = {n: 'kill', t: 0, len: 3.7, sp: monKillSpeed(m, v)}; m.vel = [0, 0, 0];
   v.anim = null; v.deadDir = -1; m.ate = G.t;
   emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'growl', p: m.pos, id: m.id});
+}
+
+/* the scarf (gear.md, owner message 84): going for the neck or the head, the teeth can catch in thick wool and tear it
+   away instead; a small chance, once per person per night. They are dropped, hurt, and run. */
+function scarfSave(m, v) {
+  if (m.kv != 0 && m.kv != 2 || !v.ap || v.ap.scarfOff || v.scarfT || random() >= MC.scarf) return false;
+  v.scarfT = 1; v.life = max(1, v.life - 18);
+  emit('snd', {n: 'tear', p: v.pos}); emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('burst', {p: add(v.pos, [0, 1.5, 0]), n: .3});
+  releaseVictim(m, v); m.stag = max(m.stag || 0, .3);
+  return true;
 }
 
 /* ---------- leaping onto a trunk ---------- */
