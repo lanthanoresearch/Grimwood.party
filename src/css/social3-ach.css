@@ -66,6 +66,11 @@
 .achtt{display:grid;gap:2px;min-width:0}
 .achtt span{font:600 10px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
 .achtt b{font:400 var(--fs-l)/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.achtt small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}/* as wide as the name: the list never widens the card */
+/* several at once: how many more on the medallion's rim */
+#achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 10px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
+/* moving below a friend's card that came while it was up */
+#achT.mv{transition:top .25s var(--ease)}
 @keyframes achIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
 @keyframes achOut{to{opacity:0;transform:translate(-50%,-10px)}}
 
@@ -73,7 +78,7 @@
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #ach{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
  .achc{height:100%;padding:8px 14px 10px;gap:8px;border-radius:10px}
- .achc .vh{min-height:40px;padding-bottom:6px;gap:10px}.achc .vh h2{font-size:var(--fs-xl)}
+ .achc .vh{min-height:40px;padding-bottom:6px;gap:var(--s4)}.achc .vh h2{font-size:var(--fs-xl)}
  .achsum{gap:9px}.achsum b{font-size:var(--fs-xl)}.achsr{width:130px;gap:4px}.achsr>span{font-size:12px}
  .achbody{grid-template-columns:148px minmax(0,1fr);gap:var(--s3)}
  .achcat{min-height:34px;gap:8px;padding:0 8px 0 7px;font-size:var(--fs-s);grid-template-columns:17px minmax(0,1fr) auto}.achcat svg{width:17px;height:17px}
@@ -85,6 +90,17 @@
  .achtx b{font-size:var(--fs-s)}
  .achds{font-size:12px;-webkit-line-clamp:1}
  #achT{top:calc(6px + var(--st));padding:5px 16px 5px 5px;gap:10px}#achT .achm{width:34px;height:34px}#achT .achm svg{width:19px;height:19px}.achtt b{font-size:var(--fs-m)}
+}
+/* short sideways phones: all ten categories stand in the column without scrolling (390 px tall and up; a 360 px
+   one scrolls the last one into view, with a fade at the foot saying there is more) */
+@media (max-height:430px) and (min-aspect-ratio:4/5){
+ .achc .vh{min-height:36px;padding-bottom:5px}
+ .achcat{min-height:30px;border-radius:7px}
+ .achcats{gap:0}
+}
+@media (max-height:380px) and (min-aspect-ratio:4/5){
+ .achcat{min-height:28px}
+ .achcats{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);padding-bottom:12px}
 }
 /* ---------- phones held upright ---------- */
 @media (max-width:600px) and (max-aspect-ratio:4/5){

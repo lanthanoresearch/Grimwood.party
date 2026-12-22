@@ -71,6 +71,45 @@ for (const sz of SIZES) {
   /* the toast over the menu */
   await E(`achToast(ACH_BY.e_swim);0`); await sleep(500); await shot('07-toast-menu');
   await fits('#achT', 'the toast');
+  const reset = `clearTimeout(ACHP.tT);clearInterval(ACHP.pT);clearTimeout(ACHP.gT);ACHP.gT=0;$('achT').hidden=true;ACHP.showing=0;ACHP.q=[];$('nc').textContent='';0`;
+  /* a burst (the end of a night): one card, named for the biggest, with how many came with it */
+  await E(reset);
+  await E(`for(const id of ['t_dmg','n_1','s_1','t_kill','t_krev','e_wade'])achToast(ACH_BY[id]);0`); await sleep(500); await shot('08-toast-group');
+  ok(await E(`!$('achT').hidden&&$('achT').querySelector('b').textContent==ACH_BY.t_kill.name&&/6 achievements/.test($('achT').textContent)&&!ACHP.q.length`), sz + ' a burst is one card, named for the monster\'s fall');
+  await fits('#achT', 'the grouped toast');
+  /* a friend's invite and an unlock at the same moment: the card stays readable, the toast goes below it */
+  await E(reset);
+  await E(`ncCard({id:'x1',k:'inv',title:'Mara invited you to her game',text:'Code KQ7D',acts:[['Join','big',()=>{}],['Not now','',()=>{}]],ttl:20});achToast(ACH_BY.t_hit);0`); await sleep(900); await shot('09-toast-invite');
+  const ov = await E(`(()=>{const a=$('achT').getBoundingClientRect(),c=$('nc').querySelector('.ncard').getBoundingClientRect();return a.left<c.right&&a.right>c.left&&a.top<c.bottom&&a.bottom>c.top})()`);
+  ok(!ov, sz + ' the toast does not cover a friend\'s invite');
+  await fits('#achT', 'the toast below an invite');
+  /* the setting: off means no card */
+  await E(reset + `;S.achT='off'`); await E(`achToast(ACH_BY.e_swim);0`); await sleep(500);
+  ok(await E(`$('achT').hidden`), sz + ' pop-ups off: no card');
+  await E(`S.achT='on'`);
+  /* the sunrise holds cards back to the results; "After the night" holds them through the night too */
+  await E(reset + `;G.phase='rise'`); await E(`achToast(ACH_BY.e_swim);0`); await sleep(700);
+  ok(await E(`$('achT').hidden&&ACHP.q.length==1`), sz + ' no card during the sunrise');
+  await E(`G.phase='res'`); await sleep(900);
+  ok(await E(`!$('achT').hidden`), sz + ' it comes on the results');
+  await E(reset + `;S.achT='end';G.phase='play'`); await E(`achToast(ACH_BY.e_swim);0`); await sleep(700);
+  ok(await E(`$('achT').hidden&&ACHP.q.length==1`), sz + ' After the night: nothing during the night');
+  await E(`G.phase='res'`); await sleep(900);
+  ok(await E(`!$('achT').hidden`), sz + ' After the night: on the results');
+  await E(reset + `;S.achT='on';G.phase='menu'`);
+  /* the page open: the page shows it, no card over its header */
+  await E(reset); await E(`$('bAch').click();achToast(ACH_BY.e_swim);0`); await sleep(500);
+  ok(await E(`$('achT').hidden`), sz + ' no card over the Achievements page');
+  /* every category reachable without scrolling on screens 390 px tall and up */
+  if (h >= 390 && w > h) { const cc = await E(`(()=>{const C=$('achCats'),r=C.getBoundingClientRect(),l=C.lastElementChild.getBoundingClientRect();return [Math.round(l.bottom),Math.round(r.bottom),C.scrollHeight,C.clientHeight]})()`); ok(cc[0] <= cc[1] + 1, sz + ' all categories show in the column ' + cc) }
+  await E(`achClose();0`);
+  /* the settings for the pop-ups (Game tab) */
+  await E(reset + `;openSet('game');0`); await sleep(150);
+  await E(`const r=[...$('pane').children].find(x=>/Achievement pop-ups/.test(x.textContent));r&&r.scrollIntoView({block:'center'});0`); await sleep(100);
+  await shot('10-settings');
+  ok(await E(`/Achievement pop-ups/.test($('pane').textContent)&&/Achievement bell/.test($('pane').textContent)`), sz + ' the settings are there');
+  await fits('#pane .seg button', 'the pop-up setting');
+  await E(`$('set').hidden=true;0`);
   await ctx.close();
 }
 await b.close();

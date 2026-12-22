@@ -15,3 +15,6 @@ Built: src/js/96d-news.js (the notes, newest first; each release adds one at the
 tile with an unread dot, the page with "A game by LanTHANZero" at its foot, the note after an update with "Don't show this
 again"), src/css/social4-news.css. New players never get the note; returning players get it once per update, after three
 quiet seconds on the main menu. Checked by scripts/shots-news.mjs (rules, words, every screen size).
+Someone who played before this page existed has no "last seen" update: they get the newest one only (no "earlier
+updates" line, only the newest marked New). Whether a player is returning is decided as the page loads, so nothing this
+visit unlocks can turn a first visit into a "returning" one.

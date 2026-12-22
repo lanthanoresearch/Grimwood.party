@@ -79,6 +79,14 @@ for (const sz of SIZES) {
     /* Esc closes the note and counts as seen */
     await E(`NEWSP.off=false;NEWSP.seen='2000-01-01';newsPopup();0`); await p.keyboard.press('Escape'); await sleep(60);
     ok(await E(`!DLG.on&&NEWSP.seen==NEWS[0].id`), 'Esc closes the note; it counts as seen');
+    /* the first update with this page: someone who played before it existed has never "seen" one. Only the newest is
+       new to them; nothing about "earlier updates" (we cannot know which of those they played) */
+    await E(`NEWSP.ret=true;NEWSP.off=false;NEWSP.seen=null;store.del('newsSeen');newsPopup();0`); await sleep(60);
+    ok(await E(`!!DLG.on&&!/earlier update/.test($('dlg').textContent)`), 'first update with this page: no "earlier updates" line');
+    ok(await E(`!/\\d/.test(($('dlg').querySelector('.nwmore')||{}).textContent||'')`), 'the counts in the note are words, not numerals');
+    await E(`[...$('dlgR').children].find(b=>/See all/.test(b.textContent)).click()`); await sleep(100);
+    ok(await E(`$('newsL').querySelectorAll('.nwnew').length==1&&!!$('newsL').querySelector('.nwr.top .nwnew')`), 'and only the newest update is marked New');
+    await E(`newsClose();NEWSP.ret=false;0`);
   }
 
   /* ---- screenshots: the menu with an unread update, the note, the page ---- */

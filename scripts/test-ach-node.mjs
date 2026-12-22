@@ -21,11 +21,12 @@ const has = (N, id) => N.E(`achHas('${id}')`);
   const N = night();
   const T = N.E(`JSON.stringify((()=>{const ids=new Set(),bad=[];for(const a of ACH){if(ids.has(a.id))bad.push('dup '+a.id);ids.add(a.id);if(!ACH_IC[a.ic])bad.push('icon '+a.id);if(!ACH_CATS.some(c=>c[0]==a.cat))bad.push('cat '+a.id);if(a.c&&!a.n)bad.push('n '+a.id);if(!a.name||!a.desc)bad.push('words '+a.id)}return {n:ACH.length,bad}})())`);
   const t = JSON.parse(T);
-  ok(t.n >= 80 && t.n <= 150, `80-150 achievements (${t.n})`);
+  ok(t.n >= 80 && t.n <= 250, `80-250 achievements (${t.n})`);
   ok(!t.bad.length, 'every entry sound ' + t.bad.join(', '));
   ok(N.E(`ACH_BY.n_achall.n`) == t.n - 1, 'the last one counts every other');
   /* the What's new note promises a number: keep it true */
-  ok(N.E(`NEWS[0].items.some(s=>s.includes(ACH.length+' of them'))`) || !N.E(`NEWS[0].items.some(s=>/\\d+ of them/.test(s))`), 'the What\'s new note states the right number of achievements');
+  /* "153 of them", or "more than 150 of them" while the table only grows past it */
+  ok(N.E(`NEWS[0].items.every(s=>{const m=/(more than )?(\\d+) of them/.exec(s);return !m||(m[1]?ACH.length>+m[2]:ACH.length==+m[2])})`), 'the What\'s new note states the right number of achievements');
 }
 
 /* --- what landed the last blow --- */
@@ -65,5 +66,35 @@ for (const [tough, want] of [[3, true], [1, false]]) {
   toasts = N.E(`__toasts`);
   N.E(`hurtMon(monsters()[0],10,G.me,'revolver');0`);
   ok(N.E(`__toasts`) == toasts, 'nothing unlocks twice');
+}
+/* a torch lit from a teammate's: Borrowed Fire for the one lighting, Pass the Flame for the one whose torch it was */
+{
+  const N = night();
+  N.E(`const o=hunters().find(h=>h!==G.me);fxHook({type:'ach',k:'u',a:'relight',id:G.me.id,f:o.id});0`);
+  ok(has(N, 't_borrow') && !has(N, 't_lend'), 'lighting your torch from a teammate\'s: Borrowed Fire');
+  N.E(`const o=hunters().find(h=>h!==G.me);fxHook({type:'ach',k:'u',a:'relight',id:o.id,f:G.me.id});0`);
+  ok(has(N, 't_lend'), 'a teammate lighting theirs from yours: Pass the Flame');
+  const M = night();
+  M.E(`fxHook({type:'ach',k:'u',a:'relight',id:G.me.id});0`);
+  ok(!has(M, 't_borrow'), 'a torch lit at a campfire is not borrowed');
+  /* the host's real path: fireNear names the teammate whose torch it is */
+  ok(M.E(`(()=>{const o=hunters().find(h=>h!==G.me);o.lt={k:'torch',lit:1,fuel:200};const f=fireNear({pos:o.pos},50);return !!f&&f.h===o})()`), 'fireNear says whose torch it is');
+}
+/* Hat Collector counts hats, not "no hat"; Specialist only for a feat the player raised */
+{
+  const N = night();
+  N.E(`ACHS.sets={};ACHS.c={};ACHS.N=null;G.me.ap={...(G.me.ap||{}),hat:0};achNight();0`);
+  ok(!N.E(`achVal('hats')`), 'no hat is not a hat');
+  N.E(`ACHS.N=null;G.setup.mid='x2';G.me.ap={...G.me.ap,hat:2};achNight();0`);
+  ok(N.E(`achVal('hats')`) == 1, 'a real hat counts');
+  /* a new player dealt a look with a feat at 5: nothing */
+  /* an in-memory store (the node stubs have no real localStorage) */
+  N.E(`{const M={};store.get=(k,d)=>k in M?JSON.parse(M[k]):d;store.set=(k,v)=>{M[k]=JSON.stringify(v)};store.del=k=>{delete M[k]}}0`);
+  N.E(`G.phase='menu';store.del('achap');ME.ap={...ME.ap,sp:5,str:1,ey:1,tg:1,sta:2,ft:2};achMenu();achMenu();0`);
+  ok(!has(N, 'l_feat') && !has(N, 'l_look'), 'the dealt look unlocks nothing (Specialist, New Look)');
+  N.E(`ME.ap={...ME.ap,hat:3};achMenu();0`);
+  ok(has(N, 'l_look') && !has(N, 'l_feat'), 'changing something else: New Look, but no Specialist for the feat that came at 5');
+  N.E(`ME.ap={...ME.ap,sp:4,str:5};achMenu();0`);
+  ok(has(N, 'l_feat'), 'raising a feat to 5 yourself: Specialist');
 }
 console.log(fails ? `FAIL: ${fails}` : 'achievements (node) ok'); process.exit(fails ? 1 : 0);

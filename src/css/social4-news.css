@@ -16,13 +16,13 @@
 #news{z-index:6;grid-template-rows:100%;grid-template-columns:100%}
 #news>.nwc{justify-self:center;align-self:center}
 .nwc{width:min(860px,100%);height:min(700px,100%);grid-template-rows:auto minmax(0,1fr) auto;gap:var(--s3);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line);border-radius:12px;padding:var(--s4) var(--s5) var(--s3);box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.nwc .vh{border-bottom:1px solid var(--line2);padding-bottom:var(--s3)}
+.nwc .vh{border-bottom:1px solid var(--line2);padding-bottom:var(--s3);gap:var(--s5)}
 .nwl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;padding:0 8px 0 2px}
 /* one update: the date down the side, the title and its points beside it */
 .nwr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--s5);padding:var(--s5) 0;border-bottom:1px solid var(--line2);animation:up .35s var(--ease) both}
 .nwr:last-child{border-bottom:0}
 .nwd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
-.nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
 .nwr.top .nwd time{color:var(--em)}
 .nwnew,.nwlat{font:700 10px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
 .nwnew{color:#160802;background:var(--em)}
@@ -68,7 +68,9 @@
  #news{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
  .nwc{height:100%;padding:8px 14px 8px;gap:6px;border-radius:10px}
  .nwc .vh{min-height:40px;padding-bottom:6px}.nwc .vh h2{font-size:var(--fs-xl)}
- .nwr{grid-template-columns:118px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
+ .nwr{grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
+ .nwd time{letter-spacing:.07em}
+ .nwc .vh{gap:var(--s4)}
  .nwb h3{font-size:var(--fs-l);margin-bottom:8px}
  .nwb li{font-size:var(--fs-s);line-height:1.38}.nwb ul{gap:6px}
  .nwf{padding-top:6px}.nwf .byline{font-size:11px}

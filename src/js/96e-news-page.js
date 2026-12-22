@@ -4,12 +4,17 @@
    - After an update, a returning player gets a short note on the main menu, once: the newest update's points, a way to
      the page, and "Don't show this again". New players never get it (there is nothing "new" to them yet).
    Stored on the device: 'newsSeen' (the id of the newest update this player has been shown) and 'newsOff'. */
-const NEWSP = {seen: store.get('newsSeen', null), off: !!store.get('newsOff', false), seenWas: null, t: 0, tries: 0};
+const NEWSP = {seen: store.get('newsSeen', null), off: !!store.get('newsOff', false), seenWas: null, t: 0, tries: 0, ret: null};
 
 /* "December 22, 2026" in the player's language (the date is a day, not a moment: read it at noon so no zone moves it) */
 const newsDay = (d, o) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, o || {year: 'numeric', month: 'long', day: 'numeric'}) } catch (e) { return d } };
-/* the updates this player has not been shown yet (all of them when they have never seen one) */
-const newsUnseen = () => { const i = NEWS.findIndex(n => n.id == NEWSP.seen); return i < 0 ? NEWS.slice() : NEWS.slice(0, i) };
+/* the updates newer than the one a player last saw. Never having seen one (everyone who played before this page
+   existed) means only the newest: there is no telling which of the older ones they lived through. */
+const newsAfter = seen => { if (seen == null) return NEWS.slice(0, 1); const i = NEWS.findIndex(n => n.id == seen); return i < 0 ? NEWS.slice() : NEWS.slice(0, i) };
+const newsUnseen = () => newsAfter(NEWSP.seen);
+/* small counts in words, the way the rest of the note reads */
+const newsNum = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
+const newsCap = t => t.charAt(0).toUpperCase() + t.slice(1);
 function newsMarkSeen() {
   if (!NEWS.length || NEWSP.seen == NEWS[0].id) return;
   NEWSP.seen = NEWS[0].id; store.set('newsSeen', NEWSP.seen); newsTile();
@@ -46,12 +51,13 @@ function newsClose() {
 }
 function newsDraw() {
   const L = $('newsL'); L.textContent = '';
-  const fresh = new Set((i => i < 0 ? NEWS.map(n => n.id) : NEWS.slice(0, i).map(n => n.id))(NEWS.findIndex(n => n.id == NEWSP.seenWas)));
+  /* New: what came since they last looked (a brand-new player has nothing New, only the Latest) */
+  const fresh = new Set(NEWSP.seenWas == null && !newsReturning() ? [] : newsAfter(NEWSP.seenWas).map(n => n.id));
   NEWS.forEach((n, i) => {
     const a = el('article', 'nwr' + (i == 0 ? ' top' : '')); a.setAttribute('role', 'listitem');
     const side = el('div', 'nwd');
     side.append(el('time', null, newsDay(n.date)));
-    if (fresh.has(n.id) && NEWSP.seenWas != null) side.append(el('em', 'nwnew', 'New'));
+    if (fresh.has(n.id)) side.append(el('em', 'nwnew', 'New'));
     else if (i == 0) side.append(el('em', 'nwlat', 'Latest'));
     side.querySelector('time').dateTime = n.date;
     const body = el('div', 'nwb');
@@ -75,7 +81,11 @@ setInterval(() => { if (!$('news').hidden && G.phase != 'menu') newsClose() }, 3
 
 /* ---------- the note after an update ---------- */
 /* has this person played here before? (a night in their history, or anything unlocked) */
-const newsReturning = () => !!(store.get('hist', null) || store.get('match', null) || Object.keys(store.get('ach', {}) || {}).length || +((store.get('achc', {}) || {}).nights) > 0);
+const newsPlayed = () => !!(store.get('hist', null) || store.get('match', null) || Object.keys(store.get('ach', {}) || {}).length || +((store.get('achc', {}) || {}).nights) > 0);
+/* decided as the page loads, before this visit itself writes anything (an achievement for changing a look, say):
+   a first visit stays a first visit */
+NEWSP.ret = newsPlayed();
+const newsReturning = () => NEWSP.ret;
 /* quiet on the main menu: nothing loading, no warning, no dialog or page over it, not customizing */
 function newsCalm() {
   if (G.phase != 'menu' || $('menu').hidden || $('mHome').hidden || !$('load').hidden || !$('warn').hidden || DLG.on) return false;
@@ -93,7 +103,7 @@ function newsPopup(force) {
   for (const t of n.items.slice(0, MAXI)) ul.append(el('li', null, t));
   B.append(ul);
   const extra = n.items.length - MAXI;
-  if (extra > 0 || more) B.append(el('p', 'nwmore', [extra > 0 ? 'And ' + extra + ' more in this update.' : '', more ? (more == 1 ? 'One earlier update' : more + ' earlier updates') + ' since you last played.' : ''].filter(Boolean).join(' ')));
+  if (extra > 0 || more) B.append(el('p', 'nwmore', [extra > 0 ? 'And ' + newsNum(extra) + ' more in this update.' : '', more ? newsCap(newsNum(more)) + (more == 1 ? ' earlier update' : ' earlier updates') + ' since you last played.' : ''].filter(Boolean).join(' ')));
   /* the check box: a real button, so keys, touch and the controller all reach it */
   const ck = el('button', 'nwck'); ck.type = 'button'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', 'false');
   ck.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></svg></i>';

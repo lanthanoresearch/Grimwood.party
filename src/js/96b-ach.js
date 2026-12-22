@@ -12,6 +12,8 @@ const ACHS = {got: store.get('ach', {}), c: store.get('achc', {}), sets: store.g
 if (!ACHS.got || typeof ACHS.got != 'object') ACHS.got = {};
 if (!ACHS.c || typeof ACHS.c != 'object') ACHS.c = {};
 if (!ACHS.sets || typeof ACHS.sets != 'object') ACHS.sets = {};
+/* "no hat" was once counted as a hat for Hat Collector: take it out of the count (an unlock already earned stays) */
+if (ACHS.sets.hats && ACHS.sets.hats[0]) { delete ACHS.sets.hats[0]; ACHS.c.hats = Object.keys(ACHS.sets.hats).length }
 
 /* ---------- the store ---------- */
 function achSave() {
@@ -96,7 +98,8 @@ function achNight() {
     if (ap.top == 3) achGet('l_camo');
     if (ap.f == 2) achGet('l_hockey');
     if (ap.f == 9) achGet('l_sack');
-    achMark('hats', ap.hat | 0); achMark('kits', ap.st | 0);
+    if (ap.hat | 0) achMark('hats', ap.hat | 0);   // 0 is no hat at all
+    achMark('kits', ap.st | 0);
     if (ap.h >= 1.075) achGet('l_tall');
     if (ap.h && ap.h <= .925) achGet('l_short');
   }
@@ -136,6 +139,7 @@ function achLook(N, me, t) {
     if (N.walk > .5) { achCount('walk', round(N.walk)); N.walk = 0 }
     if (N.swim > .5) { achCount('swim', round(N.swim)); N.swim = 0 }
     achCount('time', 5);
+    achFriendNight();
   }
   if (me.wsw) achGet('e_swim');
   if (me.wclb) N.climbOut = 1;
@@ -189,6 +193,13 @@ function achPlace(N, me) {
     }
   }
 }
+/* a friend (95-friends) is in this game with you */
+function achFriendNight() {
+  try {
+    if (typeof LB == 'undefined' || typeof frByFc != 'function' || Net.kind != 'online') return;
+    if (LB.players.some(p => p.id != Net.id && p.fc && frByFc(p.fc))) achGet('so_frnight');
+  } catch (e) {}
+}
 function achMonLook(N, me) {
   const tree = me.state == 'tree';
   if (tree && !N.wasTree) { achGet('m_climb'); achCount('climbs') }
@@ -202,7 +213,10 @@ function achEv(e) {
   const me = G.me; if (!me) return;
   const N = achNight(); if (!N) return;
   switch (e.type) {
-    case 'ach': if (e.id === me.id) achMine1(N, me, e); break;
+    case 'ach':
+      if (e.id === me.id) achMine1(N, me, e);
+      else if (e.k == 'u' && e.a == 'relight' && e.f === me.id && !me.mon) achGet('t_lend');   // someone lit their torch from yours
+      break;
     case 'askr': if (e.ok) { if (e.b === me.id) { achGet('t_give'); achCount('gives') } else if (e.a === me.id) achGet('t_ask') } break;
     case 'dead': achDead(N, me, e); break;
     case 'mdead': if (e.id === me.id) achMonDead(N, me); break;
@@ -216,6 +230,7 @@ function achMine1(N, me, e) {
     if (e.a == 'self') achGet('s_selfbind');
     if (e.a == 'kindle') { achGet('t_kindle'); achCount('kindles') }
     if (e.a == 'lightit') achGet('t_light');
+    if (e.a == 'relight' && e.f != null) achGet('t_borrow');
   } else if (e.k == 'hm') {
     if (me.mon) return;
     N.dmg = 1; achGet('t_hit'); achCount('mdmg', +e.d || 0);
@@ -307,7 +322,7 @@ function achEnd(N, me, R) {
   /* who was there */
   const real = P.filter(x => !x.ai).length + M.filter(x => x.n).length;
   if (s.solo) achGet('so_solo');
-  if (real >= 2) { achGet('so_online'); if (N.host) achGet('so_host'); else achGet('so_join') }
+  if (real >= 2) { achGet('so_online'); if (N.host) achGet('so_host'); else achGet('so_join'); achFriendNight() }
   if (N.late) achGet('so_late');
   if (s.open) achGet('so_open');
   const dawn = R.w == 'dawn';
@@ -352,10 +367,14 @@ function achMenu() {
   try {
     const ap = JSON.stringify(ME.ap || {}), nm = ME.name || '';
     const was = store.get('achap', null), wasN = store.get('achnm', null);
-    if (was == null) store.set('achap', ap); else if (was != ap && G.phase == 'menu') { achGet('l_look'); store.set('achap', ap) }
+    if (was == null) store.set('achap', ap); else if (was != ap && G.phase == 'menu') {
+      achGet('l_look'); store.set('achap', ap);
+      /* a feat raised to the top by the player (the look a new player is dealt can have one there already: that is not theirs) */
+      let W = {}; try { W = JSON.parse(was) || {} } catch (e) {}
+      const A = ME.ap || {};
+      if (['sp', 'str', 'ey', 'tg', 'sta', 'ft'].some(k => A[k] >= 5 && !(W[k] >= 5))) achGet('l_feat');
+    }
     if (wasN == null) store.set('achnm', nm); else if (wasN != nm && nm) { achGet('l_name'); store.set('achnm', nm) }
-    const A = ME.ap || {};
-    if (['sp', 'str', 'ey', 'tg', 'sta', 'ft'].some(k => A[k] >= 5)) achGet('l_feat');
     if (typeof FR != 'undefined' && FR.fr) { const n = FR.fr.length; achBest('friends', n); if (n) achGet('so_friend') }
   } catch (e) {}
 }

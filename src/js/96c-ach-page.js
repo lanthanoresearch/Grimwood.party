@@ -117,27 +117,72 @@ addEventListener('keydown', e => {
 setInterval(() => { if (!$('ach').hidden && G.phase != 'menu' && $('pause').hidden) achClose() }, 300);
 achBtnSync();
 
-/* ---------- the toast ---------- */
+/* ---------- the toast ----------
+   Unlocks that come together (the end of a night brings ten at once) are gathered into ONE card: the biggest
+   one's name, and how many came with it. Never more than a card at a time, never over the sunrise, never over a
+   friend's invite (it slides below the cards and the context prompt). Settings (game tab): pop-ups during the
+   night, only after it, or off; the bell on or off. With the Achievements page open the page itself shows them. */
+/* how much a moment matters: the monster's fall and the rare ones go first and give the card its name */
+const ACH_BIG = new Set(['t_kill', 't_kgun', 't_krev', 't_kaxe', 't_kstick', 'x_fist', 'x_david', 't_ridic', 'm_sweep', 's_last', 's_all', 'n_achall', 'e_rim']);
+const achRank = a => ACH_BIG.has(a.id) ? 3 : a.hid ? 2 : a.n ? 1 : 0;
 function achToast(a) {
+  const mode = S.achT || 'on';
+  if (mode == 'off') return;
+  if (!$('ach').hidden) { if (S.achSnd !== false) achChime(); return }   // the page shows it (marked New)
   ACHP.q.push(a);
-  if (!ACHP.showing) achToastNext();
+  achToastPump();
 }
+/* can a card come up now? Not during the sunrise or a cutscene, not in a night when the player wants them after it */
+function achToastOK() {
+  if (G.phase == 'rise' || G.phase == 'cut') return false;
+  if ((S.achT || 'on') == 'end' && G.phase == 'play') return false;
+  return true;
+}
+function achToastPump() {
+  if (ACHP.showing || !ACHP.q.length || ACHP.gT) return;
+  if (!$('ach').hidden) { ACHP.q = []; return }
+  if (!achToastOK()) return;
+  /* a short breath first, so a burst of unlocks lands in one card */
+  ACHP.gT = setTimeout(() => { ACHP.gT = 0; achToastNext() }, 220);
+}
+setInterval(achToastPump, 400);
 function achToastNext() {
-  const a = ACHP.q.shift(), T = $('achT');
-  if (!a) { ACHP.showing = 0; return }
+  const B = ACHP.q.splice(0), T = $('achT');
+  if (!B.length || !$('ach').hidden) { ACHP.showing = 0; return }
+  if (!achToastOK()) { ACHP.q.unshift(...B); return }   // the sunrise began in the meantime: they wait for the results
   ACHP.showing = 1;
+  /* the biggest first (in the order they came among equals) */
+  const R = B.map((x, i) => [x, i]).sort((p, q) => achRank(q[0]) - achRank(p[0]) || p[1] - q[1]).map(p => p[0]), a = R[0], more = B.length - 1;
   T.textContent = '';
   const m = el('i', 'achm'); m.innerHTML = achIcon(a, true);
-  const tx = el('div', 'achtt'); tx.append(el('span', null, a.hid ? 'Secret unlocked' : 'Achievement unlocked'), el('b', null, a.name));
+  if (more) m.append(el('em', 'achplus', '+' + more));
+  const tx = el('div', 'achtt');
+  tx.append(el('span', null, more ? (more + 1) + ' achievements unlocked' : a.hid ? 'Secret unlocked' : 'Achievement unlocked'), el('b', null, a.name));
+  if (more) tx.append(el('small', null, 'Also ' + R.slice(1).map(x => x.name).join(', ')));   // cut with … when long
   T.append(m, tx);
-  /* out of the way of the context prompt at the top of the screen in a night */
-  const tip = $('tip'), tr = tip && !tip.hidden && G.phase != 'menu' ? tip.getBoundingClientRect() : null;
-  T.style.marginTop = tr && tr.height ? (tr.bottom + 6) + 'px' : '';
+  T.setAttribute('aria-label', more ? (more + 1) + ' achievements unlocked: ' + B.map(x => x.name).join(', ') : 'Achievement unlocked: ' + a.name);
   T.classList.remove('out'); T.hidden = false;
-  achChime();
-  const dur = G.phase == 'play' ? 3200 : 3800;
-  clearTimeout(ACHP.tT);
-  ACHP.tT = setTimeout(() => { T.classList.add('out'); setTimeout(() => { T.hidden = true; T.classList.remove('out'); setTimeout(achToastNext, 350) }, 260) }, dur);
+  achToastPlace(1);
+  if (S.achSnd !== false) achChime();
+  const dur = (G.phase == 'play' ? 3200 : 3800) + (more ? 900 : 0);
+  clearTimeout(ACHP.tT); clearInterval(ACHP.pT);
+  /* friend cards can come and go while it is up: keep it clear of them */
+  ACHP.pT = setInterval(achToastPlace, 200);
+  ACHP.tT = setTimeout(() => {
+    T.classList.add('out');
+    setTimeout(() => { clearInterval(ACHP.pT); T.hidden = true; T.classList.remove('out'); setTimeout(() => { ACHP.showing = 0; achToastPump() }, 450) }, 260);
+  }, dur);
+}
+/* top centre, below anything already there: the friend notification cards (#nc) and the context prompt (#tip) */
+function achToastPlace(now) {
+  const T = $('achT'); if (T.hidden) return;
+  const w = T.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;
+  let y = 0;
+  const avoid = r => { if (r.height > 0 && r.right > x0 - 8 && r.left < x1 + 8) y = max(y, r.bottom + 8) };
+  const tip = $('tip'); if (tip && !tip.hidden && G.phase == 'play' && !$('hud').hidden) avoid(tip.getBoundingClientRect());
+  const nc = $('nc'); if (nc) for (const c of nc.children) avoid(c.getBoundingClientRect());
+  const top = y ? y + 'px' : '';
+  if (T.style.top != top) { T.classList.toggle('mv', !now); T.style.top = top }
 }
 /* a soft, low bell: three partials of a struck bowl, the second note a fourth above (quiet, through the master volume) */
 function achChime() {

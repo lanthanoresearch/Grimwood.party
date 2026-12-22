@@ -17,7 +17,7 @@ for (const role of ['h', 'm']) {
     /* --- the table --- */
     const T = await E(`(()=>{const ids=new Set(),bad=[];for(const a of ACH){if(ids.has(a.id))bad.push('dup '+a.id);ids.add(a.id);if(!ACH_IC[a.ic])bad.push('icon '+a.id);if(!ACH_CATS.some(c=>c[0]==a.cat))bad.push('cat '+a.id);if(!/^[A-Za-z0-9_.-]{1,40}$/.test(a.id))bad.push('id '+a.id);if(/\\{/.test(achDesc(a)))bad.push('desc '+a.id);if(a.c&&!a.n)bad.push('n '+a.id)}return {n:ACH.length,bad,cats:ACH_CATS.map(c=>[c[0],ACH.filter(a=>a.cat==c[0]).length])}})()`);
     console.log('achievements:', T.n, JSON.stringify(T.cats));
-    ok(T.n >= 80 && T.n <= 150, '80-150 achievements (' + T.n + ')');
+    ok(T.n >= 80 && T.n <= 250, '80-250 achievements (' + T.n + ')');
     ok(!T.bad.length, 'every entry has a unique id, an icon, a category, words: ' + T.bad.join(', '));
     ok(await E(`achDesc(ACH_BY.n_walk1)`) == 'Walk 1.0 mi in the woods.', 'distances in imperial by default: ' + await E(`achDesc(ACH_BY.n_walk1)`));
     ok(await E(`S.units='met';const d=achDesc(ACH_BY.n_walk1);S.units='imp';d`) == 'Walk 1.6 km in the woods.', 'and metric when chosen');

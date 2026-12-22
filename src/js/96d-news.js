@@ -7,7 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
-    'Achievements: 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',
+    'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',
     'The monster can be killed: far less life (about 700 on Normal), and your weapon matters. Bare hands barely scratch it, a stick does little, an axe hurts, guns hit hard.',
     'Choose how tough the monster is: Weak, Normal, Tough or Ridiculous, in the game setup\'s Advanced options.',
     'This What\'s new page, and a short note like this one after each update. You can turn the note off.',

@@ -89,6 +89,9 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
   togCtl('Show what you can pick up',S.hint,sv(v=>S.hint=v),'A small hint near things you can pick up, climb or use.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
+  /* achievement pop-ups (96c-ach-page) */
+  segCtl('Achievement pop-ups',[['on','During the night'],['end','After the night'],['off','Off']],S.achT||'on',sv(v=>S.achT=v),'A small card when you unlock one. After the night keeps the woods clear and shows them all on the results. Off: find them on the Achievements page.'),
+  togCtl('Achievement bell',S.achSnd!==false,sv(v=>S.achSnd=v),'A soft bell with each card.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
   /* the preset, across the whole list, with what it is for under its name */
