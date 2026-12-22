@@ -55,4 +55,15 @@ Built:
 - Server: `{t:'pub'}` (find or open the open woods), `{t:'kick'}`, `uninv` (take an invite back); docs/PROTOCOL.md.
 - Tests: `scripts/test-modes.mjs` (every mode in the page), `scripts/test-server-modes.mjs` (pub, kick),
   `scripts/test-social.mjs` (uninvite); screenshots `scripts/shots-modes.mjs`.
+- Round 2: the flares (Escape, Objectives, the open woods) and the task places are chosen so the way there from the
+  start, or from the last task, crosses no river (AI got stuck at a river bank and never got out); the monsters never
+  start within 170 m of a way out; the old car / the truck named by what is there; Quick play fits beside Play on short
+  screens; an open game's card in the phone header shows only "OPEN GAME"; a bell when someone leaves mid-night; a
+  joiner held by the mode's rule asks every 6 s.
+- More tests: `scripts/test-modes-ai.mjs` (Node, no browser: AI hunters play Objectives through its stages, run for
+  the flares and get out, come back in Hunt, keep warm in Survive the night; two monsters start far and apart),
+  `scripts/test-modes-live.mjs` (server + real browsers: invite, Cancel invite, Not now, Join; bell, toast and lit row
+  for the host and for players; Remove and kept out; leaving heard; Quick play opens the open woods and a second
+  person's Quick play takes them into the same night as an AI makes way; Escape refuses mid-night joiners, Hunt
+  takes them).
 Not done here: the end-of-night map with where everyone died (results stream), monster types (monster stream).

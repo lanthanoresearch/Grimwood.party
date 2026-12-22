@@ -91,3 +91,5 @@
  .mnav .qp{min-height:48px;padding:0 6px}
  .mnav .qp span{white-space:nowrap}.mnav .qp small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* an open game's card in the phone header: only the small "OPEN GAME" word (the long sentence is for the side column) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.lhead #codeRow.open .dim{font-size:0;white-space:nowrap}}

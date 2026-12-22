@@ -73,10 +73,14 @@ function taskAt(r) {
   const [x, z] = toW(r, o[0], o[1]); return [x, r.h + o[2], z];
 }
 /* an open spot far out (a flare to reach), seeded */
-function openFar(rnd, minR) {
-  const maxR = clamp(WR * .5, 280, 560);
-  /* (the first 150 tries also want a way there from the start that crosses no river) */
-  for (let t = 0; t < 200; t++) { const a = rnd() * TAU, r = lerp(minR, maxR, rnd()), x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && (t >= 150 || dryLine(0, 0, x, z))) return [x, terrainH(x, z), z] }
+function openFar(rnd, minR, from = null) {
+  const maxR = clamp(WR * .5, 280, 560), f = from || [0, 0];
+  /* the first 150 tries also want a way there that crosses no river, from the start or from where the last task was
+     (and, from a task, a walk of 120-380 m: far enough to be a run, not across the whole map) */
+  for (let t = 0; t < 200; t++) {
+    const a = rnd() * TAU, r = lerp(minR, maxR, rnd()), x = cos(a) * r, z = sin(a) * r, df = hypot(x - f[0], z - f[1]);
+    if (spotOK(x, z) && (t >= 150 || dryLine(f[0], f[1], x, z)) && (!from || t >= 100 || df > 120 && df < 380)) return [x, terrainH(x, z), z];
+  }
   return [cos(1) * minR, terrainH(cos(1) * minR, sin(1) * minR), sin(1) * minR];
 }
 const tk = (k, p, nm, o = {}) => ({k, p, nm, ...o});
@@ -85,7 +89,7 @@ const placeTk = (k, r, o) => tk(k, taskAt(r), PLACE_NM[r.t] || 'there', {ri: [r.
 function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
-  const flares = (minR, say, esc) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR), 'the flares')], need: esc ? 1e9 : 1, esc, say});
+  const flares = (minR, say, esc, from) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from), 'the flares')], need: esc ? 1e9 : 1, esc, say});
   if (id == 'reach') S.push(flares(260, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
   if (id == 'obj') {
     const camps = P.filter(r => r.t == 'camp'), sc = camps.length >= 2 && rnd() < .34 ? 'fires' : P.length < 3 ? 'flares' : rnd() < .5 || P.length < 5 ? 'truck' : 'radio';
@@ -97,15 +101,17 @@ function modePlan(s) {
       S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
       S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
       S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
-      S.push(flares(200, 'They are landing. Get to the flares: whoever is there gets out.', 1));
+      S.push(flares(200, 'They are landing. Get to the flares: whoever is there gets out.', 1, [R.x, R.z]));
     } else if (sc == 'truck') {
       const R = P.find(r => r.t == 'wreck') || take(1)[0]; if (R && P.includes(R)) P.splice(P.indexOf(R), 1);
       const L = take(4), has = L.map((_, i) => i < 2).sort(() => rnd() - .5);
-      S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(2, L.length), say: 'The truck at ' + PLACE_NM[(R || L[0]).t] + ' needs fuel and a battery. Search the places with a lantern burning.', what: 'part'});
+      /* the old car at the wreck could still run; anywhere else it is a truck left there */
+      const car = !R || R.t == 'wreck', V = car ? 'the old car' : 'the truck at ' + PLACE_NM[R.t], veh = car ? 'car' : 'truck', cap_ = t => t[0].toUpperCase() + t.slice(1);
+      S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(2, L.length), say: cap_(V) + ' could still run. It needs fuel and a battery. Search the places with a lantern burning.', what: 'part'});
       if (R) {
-        S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the truck'})], need: 1, say: 'You have what it needs. Fix the truck at ' + PLACE_NM[R.t] + '.'});
+        S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the ' + veh})], need: 1, say: 'You have what it needs. Fix ' + V + '.'});
         S.push({k: 'call', T: [placeTk('call', R, {t: 4, w: 'start the engine', loud: 1, eng: 1})], need: 1, say: 'Start the engine. It will hear it.'});
-        S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, say: 'The engine is running. Everyone to the truck: it leaves in thirty seconds.'});
+        S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, veh, say: 'The engine is running. Everyone to the ' + veh + ': it leaves in thirty seconds.'});
       }
     } else {
       const C = camps.slice(0, 3); for (const r of C) { r.cold = 1; P.splice(P.indexOf(r), 1) }
@@ -152,7 +158,7 @@ function modeIntro() {
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
-  if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the truck.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
+  if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
   if (!alive(me)) return;
   let t = start ? S.say : '';
   const T = openTasks(S); if (T.length && S.k != 'wait') { const q = T.map(x => [dist2(x.p, me.pos), x]).sort((a, b) => a[0] - b[0])[0][1]; t = (t ? t + ' ' : '') + dirTxt(me, q) }
@@ -365,7 +371,7 @@ function modeHud(dt) {
     t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
       : S.k == 'fix' ? cap(T0_ && T0_.w) || 'Fix it' : S.k == 'call' ? cap(T0_ && T0_.w) || 'Make the call'
       : S.k == 'fire' ? 'Light the ' + (S.T.length > 1 ? 'signal fires · ' + n + ' of ' + S.T.length : 'cold campfire')
-      : S.k == 'reach' ? (S.esc ? 'Get to the flares' : 'Check the flares') : S.k == 'wait' ? 'Hold out · ' + sec + ' s' : S.k == 'board' ? 'Get to the truck · it leaves in ' + sec + ' s' : '';
+      : S.k == 'reach' ? (S.esc ? 'Get to the flares' : 'Check the flares') : S.k == 'wait' ? 'Hold out · ' + sec + ' s' : S.k == 'board' ? 'Get to the ' + (S.veh || 'truck') + ' · it leaves in ' + sec + ' s' : '';
   }
   if (id == 'roam' && t) t += ' · ' + (G.md.sc || 0) + ' done';
   if (S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
@@ -416,7 +422,7 @@ function modeMap(c, P, H) {
 function modeClock() {
   const id = modeId(), S = curStage();
   if (id == 'roam') return (G.md.sc || 0) + (G.md.sc == 1 ? ' task done' : ' tasks done');
-  if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the truck leaves' : 'help comes');
+  if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the ' + (S.veh || 'truck') + ' leaves' : 'help comes');
   if (G.inf) return 'No time limit';
   const t = max(0, G.len - G.t), h = floor(t / 3600);
   return (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + ' until dawn';

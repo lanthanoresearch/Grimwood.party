@@ -155,6 +155,9 @@ try {
   a.fr('uninv', {id: b.me.id, code});
   const un = await b.wait('fr', m => m.op == 'uninvd'); ok(un && un.code == code, 'Ada takes the invite back: Bram hears it at once (it leaves his notifications)');
   ok(!!(await a.wait('fr', m => m.op == 'uninv' && m.ok)), 'and Ada is told it is done');
+  a.clear(); b.clear(); a.fr('inv', {id: b.me.id, code});
+  const iv2 = await b.wait('fr', m => m.op == 'inv' && m.inv); ok(iv2 && iv2.inv.code == code, 'taken back by mistake: Ada can invite Bram again at once');
+  a.fr('uninv', {id: b.me.id, code}); await b.wait('fr', m => m.op == 'uninvd');
   b.send('join', {code, name: 'Bram'}); await a.wait('join');
   a.send('lob', {code, key: 'keyA-123456', ph: 'night', P: [{id: 'a1', name: 'Ada'}, {id: 'b1', name: 'Bram'}], cfg: {ppl: 4, cap: 2, mon: 1, name: 'Owls'}});
   await sleep(200);

@@ -39,7 +39,7 @@ async function player(name, ctxOpt = DESK) {
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon|AudioContext/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
-  await p.goto(url);
+  await p.goto(url, {timeout: 180000});
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
@@ -78,12 +78,15 @@ async function part1() {
   await B.until(`!NC.list.some(n=>n.id.startsWith('inv'))&&!FR.inv.length`, 'the invite is taken back: the card leaves Bram\'s screen');
   ok(await toasted(A, /taken back/), 'Ada is told the invite was taken back');
   await A.until(`!!$('frL').querySelector('[data-k^=i]')`, 'Invite is back on Bram\'s row');
-  /* invite again; this time Bram says Not now, then joins from a fresh invite */
+  /* invite again (the server lets one person invite the same friend once every 20 s); this time Bram says Not now,
+     then joins from a fresh invite */
+  await sleep(21000);
   await A.E(`$('frL').querySelector('[data-k^=i]').click()`);
   await B.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'the second invite arrives');
   await clickCard(B, 'inv', 'Not now');
   await B.until(`!NC.list.some(n=>n.id.startsWith('inv'))`, 'Not now: the card goes');
   ok(await B.E(`G.phase=='menu'&&$('lobby').hidden`), 'and Bram stays where he was');
+  await sleep(21000);
   await A.E(`FR.invTo={};frChanged()`); await A.until(`!!$('frL').querySelector('[data-k^=i]')`, 'Invite again');
   await A.E(`$('frL').querySelector('[data-k^=i]').click()`);
   await B.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'the third invite arrives');
