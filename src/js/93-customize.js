@@ -317,7 +317,7 @@ function personBar() {
     why.show.textContent = back.length ? nb + ' taken back: ' + back.join(', ')
       : x ? abs(x) + (abs(x) == 1 ? ' point ' : ' points ') + (x > 0 ? 'extra' : 'fewer') + ': ' + W.join(', ') : 'The usual number for an average body';
     if (back.length) { tail.textContent = '. ' + (nb == 1 ? 'It returns' : 'They return') + ' if you slide back'; why.show.append(tail) }
-    why.className = 'steady pbw' + (back.length ? ' back' : x > 0 ? ' up' : x < 0 ? ' down' : '');
+    why.className = 'steady pbw' + (back.length ? ' taken' : x > 0 ? ' up' : x < 0 ? ' down' : '');
     const P = personWords(ME.ap);
     good.show.textContent = P.good.length ? sayList(P.good) : 'No great strength'; bad.show.textContent = P.bad.length ? sayList(P.bad) : 'No real weakness';
   });
