@@ -158,10 +158,19 @@ person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, 
   do not tire, knocked down they stay down; a monster opens its hands. A page on its pause screen is there, not disconnected.
 - Left: `how:'left'`, no killer, no gore, no kill sound; out of the creature's hands without a mark; leaving during the sunset, they
   drop as the night begins. Someone already dead when they leave stays dead of what killed them.
+- How they fall: they sink down and lie out along the ground (never folded up on their knees, never through the air in slow
+  motion, still within about three seconds), on every page the same, monsters too. Never in a campfire: they sink away from one, and
+  no dead body rests inside a ring of stones (`firesBy`, 41-ragdoll). `scripts/test-leave-lie.mjs` measures it.
+- Nobody treats a disconnected person as there: they cannot be asked for what they hold, and a question under way is dropped.
+- The results: "Disconnected, but alive" (never "walked out", and not counted among those who did), and one row a person: someone who
+  left and came back in is listed once, as who they were last, with what they did before added. In a night nobody walked out of
+  ("Nobody came back", "Nobody got out"), the living are "Unhurt, still in the woods".
+- The Friends list of a night follows what happens while it is open (someone drops, leaves, is removed, comes back); the host's
+  button says "Remove", and the row then says "Removed".
 - Their place: a disconnected person keeps it, someone who left frees it, and joins again as anyone new (the old body stays).
 - The end: the last monster's player leaving ends the night ("The monster left"). When nobody who is connected can play on and one
   side is only frozen people, everyone is told and the night ends after 90 s (300 s with nobody connected): "Nobody came back".
   In Hunt a disconnected person who dies comes back to life when their player is here again.
 - Open woods (no end of the night): a disconnected person keeps their place there too; when no place is left the server opens
   another open woods for the next people.
-Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.
+Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-lie.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.

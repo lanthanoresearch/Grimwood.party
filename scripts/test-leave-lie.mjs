@@ -22,16 +22,18 @@ E(`window.trial=(mon,vel,at,crouch)=>{const s=G.me.pos;let X=at&&[at[0]+sin(at[3
   const ang=(a,b,c_)=>{const u=sub(a,b),v=sub(c_,b);return round(acos(clamp(dot(u,v)/(len(u)*len(v)),-1,1))*57.3)};
   const run=e=>{let still=0,pr=null,mx=0;for(let i=0;i<240;i++){e.deadT=(e.deadT||0)+.033;e.rig.update(e,.033,surf);const w=e.rig.w,q=['hea','pel','anL','anR','wrL','wrR'].map(k=>[...w[k]]);if(pr){const v=max(...q.map((p,k)=>dist(p,pr[k])/.033));mx=max(mx,v);if(v>.12)still=(i+1)*.033}pr=q}
     const w=e.rig.w,H=k=>w[k][1]-surf(w[k][0],w[k][2],w[k][1]+.3),F=firesBy(w.pel,5),kn=mul(add(w.knL,w.knR),.5);
-    return{hip:ang(w.che,w.pel,kn),kn:min(ang(w.hiL,w.knL,w.anL),ang(w.hiR,w.knR,w.anR)),head:round(H('hea')*100)/100,pel:round(H('pel')*100)/100,still:round(still*10)/10,mx:round(mx*10)/10,
+    return{hip:ang(w.che,w.pel,kn),kn:min(ang(w.hiL,w.knL,w.anL),ang(w.hiR,w.knR,w.anR)),kn2:max(ang(w.hiL,w.knL,w.anL),ang(w.hiR,w.knR,w.anR)),head:round(H('hea')*100)/100,pel:round(H('pel')*100)/100,still:round(still*10)/10,mx:round(mx*10)/10,
       fire:F.length?round(min(...F.flatMap(f=>['hea','che','pel','knL','knR','anL','anR','wrL','wrR'].map(q=>hypot(w[q][0]-f[0],w[q][2]-f[2]))))*100)/100:9}};
   return[run(h),run(c)]};0`);
 const V = +(process.env.V || 0);
-/* (someone who sank down over the log they sat on hangs over it: folded a little more than on flat ground) */
+/* (a monster now and then comes to rest on its side, a shoulder under its head: one in ten may, never more) */
+/* (someone who sank down over the log they sat on hangs over it: hips folded a little more than on flat ground, and one
+   leg may lie bent against the log, the other never) */
 const group = (name, n, f, mon, log) => {
   const R = []; for (let i = 0; i < n; i++) R.push(...J(f(i))); if (V) R.forEach((r, i) => console.log('     ', i % 2 ? 'other' : 'host ', JSON.stringify(r)));
   const lo = k => Math.min(...R.map(r => r[k])), hi = k => Math.max(...R.map(r => r[k])), med = k => R.map(r => r[k]).sort((a, b) => a - b)[R.length >> 1];
-  ok((mon || lo('hip') >= (log ? 60 : 105) && lo('kn') >= (log ? 60 : 85)) && hi('head') < (mon ? .6 : .4) && hi('pel') < (mon ? .6 : .35) && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
-    `hips open ${lo('hip')}..${med('hip')} deg, knees ${lo('kn')}..${med('kn')}, head up to ${hi('head')} m, pelvis ${hi('pel')} m, still by ${hi('still')} s, fastest part ${hi('mx')} m/s` + (lo('fire') < 9 ? `, nearest the fire ${lo('fire')} m` : ''));
+  ok((mon || lo('hip') >= (log ? 75 : 105) && (log ? lo('kn2') >= 85 : lo('kn') >= 85)) && hi('head') < (mon ? .9 : .4) && (!mon || med('head') < .3 && R.filter(r => r.head > .6).length <= R.length / 10) && hi('pel') < (mon ? .6 : .35) && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
+    `hips open ${lo('hip')}..${med('hip')} deg, knees ${lo('kn')}..${med('kn')} (the straighter one ${lo('kn2')}), head up to ${hi('head')} m, pelvis ${hi('pel')} m, still by ${hi('still')} s, fastest part ${hi('mx')} m/s` + (lo('fire') < 9 ? `, nearest the fire ${lo('fire')} m` : ''));
 };
 group('standing', N, () => 'trial(0,0)');
 group('walking', N, () => 'trial(0,1.6)');
