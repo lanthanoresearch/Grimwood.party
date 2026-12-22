@@ -100,8 +100,10 @@ function senseSee(v, h) {
   if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, 115);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
   if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70) }
-  /* by eye: what they wear and their skin count (39b-gear seeOf), unless their own light gives them away */
-  let visE = d < R ? (1 - .8 * d / R) * (own ? 1 : senseCloth(h)) : 0, visH = 0;
+  /* by eye: what they wear and their skin count (39b-gear seeOf: a ghillie suit is made out at half the distance,
+     a hi-vis vest from further), unless their own light gives them away */
+  const Rc = R * (own ? 1 : clamp(senseCloth(h), .4, 1.4));
+  let visE = d < Rc ? 1 - .8 * d / Rc : 0, visH = 0;
   /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out); how warm
      they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */
   if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }

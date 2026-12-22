@@ -103,6 +103,12 @@ function heatSprites(S, push) {
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
   }
   for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
+  /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
+  for (const it of G.items) {
+    if (it.k != 'decoy') continue; const h = decoyHeat(it); if (h < .02) continue;
+    if (it.up && !it.fly) { const px = max(1, dist(it.p, cam) / 34); glow(add(it.p, [0, 1.0, 0]), .42 * px, .62 * h, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * h) }
+    else glow(it.p, .3, .5 * h);
+  }
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
      however far they are: an upright body (lying flat when they are down or crawling) and a hotter head on top, each a
      few pixels at least. Close up only the bodies themselves are drawn (heatPass). */

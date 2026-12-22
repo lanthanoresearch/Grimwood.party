@@ -109,7 +109,7 @@ function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, rule = o.kit | 0, its = o.items || {};
   let st = e.ap.st | 0; if (!kitAllowed(st, rule) || its[CARRY_TO[START_KIT[st]] || START_KIT[st]] === false) st = 0;
   const k = START_KIT[st] || 'torch', id = 40000 + e.id * 4;
-  e.lt = null; e.tool = null; e.nvg = null; e.helm = null;
+  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0}; e.rl = 0;
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
@@ -119,5 +119,128 @@ function giveStartKit(e, opt) {
 }
 /* sim item kinds by their CARRY name */
 const CARRY_TO = {flashlight: 'flash'};
-/* guns: how many they hold, and what their ammo is called (ammo is found in the woods, 44c-gear-items) */
+/* guns: how many they hold, and what their ammo is called (ammo is found in the woods, below) */
 const GUNS = {revolver: {cap: 6, one: 'round', many: 'rounds'}, shotgun: {cap: 2, one: 'shell', many: 'shells'}};
+
+/* ---------- things found in the woods (owner: "ammo for every gun found in the world", "medical kits that treat but
+   never refill life", "a heat decoy") ----------
+   Ammunition (rounds for the revolver, shells for the shotgun) and first-aid kits go into the pouches on your belt
+   (e.pk, drawn on the body), never into your hands. A gun in your hands loads itself from the pouch, one at a time,
+   whenever you are not aiming or shooting. A first-aid kit treats every wound (bleeding stops), but life only comes
+   back with rest (43-health). The heat decoy is carried in a hand like a torch; set down (Attack, or dropped), it
+   unfolds into a person-sized foil figure and warms up: to heat sight it is a person standing there, and an AI monster
+   goes for it until it gets close enough to see what it is. It cools after a minute and a half. */
+const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rounds: 'rv', shells: 'sg'};
+const PK_MAX = {med: 2, rv: 24, sg: 12};
+const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
+const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0});
+const ammoOf = o => clamp((o && o.ammo) ?? 2, 0, 3);
+/* nothing more of it fits (the take is not offered) */
+function beltFull(e, it) { const k = it.k == 'med' ? 'med' : AMMO_FOR[it.k] ? PK_OF[it.k] : null; return !!k && pkOf(e)[k] >= PK_MAX[k] }
+function beltTake(e, it) {
+  const p = pkOf(e);
+  if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
+  if (AMMO_FOR[it.k]) { const k = PK_OF[it.k]; p[k] = min(PK_MAX[k], p[k] + (it.n ?? AMMO_N[it.k][2])); return true }
+  return false;
+}
+const medN = e => e.pk ? e.pk.med | 0 : 0;
+/* what the take prompt says for these */
+const takeTxt = it => AMMO_FOR[it.k] ? 'Take ' + (it.n ?? 0) + ' ' + GUNS[AMMO_FOR[it.k]][(it.n ?? 0) == 1 ? 'one' : 'many'] + ' for the ' + AMMO_FOR[it.k]
+  : it.k == 'med' ? 'Take first-aid kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null;
+/* each step, for a person: a gun in their hands loads itself from the pouch */
+function gearStep(e, dt) {
+  const t = e.tool, g = t && GUNS[t.k], p = e.pk;
+  if (g && p && (t.ammo | 0) < g.cap && p[PK_OF[t.k]] > 0 && canUse(e) && !e.act && !e.aim && !(e.anim && e.anim.n == 'shot') && G.t - (e.shotT ?? -9) > 1) {
+    e.rl = (e.rl || 0) + dt;
+    if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
+  } else e.rl = 0;
+}
+/* the decoy: how warm it is (0..1) from when it was set off */
+const DECOY_T = 90;
+function decoyHeat(it) { if (it.on == null) return 0; const a = G.t - it.on; return a < 0 ? 0 : smooth(0, 4, a) * (a < DECOY_T ? 1 : exp(-(a - DECOY_T) / 20)) * (it.cut ? .25 : 1) }
+/* set it down in front of you, standing, and set it off */
+function plantDecoy(e) {
+  const it = e.tool; if (!it || it.k != 'decoy') return;
+  e.tool = null; refreshHold(e);
+  const f = [sin(e.yaw), 0, cos(e.yaw)], x = e.pos[0] + f[0] * .8, z = e.pos[2] + f[2] * .8;
+  Object.assign(it, {p: [x, terrainH(x, z) + .02, z], yaw: e.yaw, fly: 0, lean: 0, q: null, stuck: 0, d: [0, 1, 0], up: 1});
+  if (it.on == null) it.on = G.t;
+  if (!G.items.includes(it)) G.items.push(it);
+  itemDirty(it); emit('snd', {n: 'hiss', p: it.p});
+}
+/* the AI monster with its heat sight on: a warm decoy it can see pulls it in, as if a person stood there; close up it
+   sees what it is, tears it and loses interest (a person close to it still counts as a person) */
+function decoyLure(m, A, H) {
+  A.fk = A.fk || new Set();
+  let best = null, bd = 1e9;
+  for (const it of G.items) {
+    if (it.k != 'decoy' || it.fly || A.fk.has(it.id) || it.on == null) continue;
+    const d = dist(it.p, m.pos);
+    /* close enough to see it is no one (heat sight or not) */
+    if (d < 4.5) { A.fk.add(it.id); if (it.up) { it.cut = 1; it.up = 0; itemDirty(it); emit('snd', {n: 'tear', p: it.p}) } A.tk = 0; continue }
+    if (!(m.pow > 0)) continue;
+    const h = decoyHeat(it); if (h < .3 || d > 62 * h || d > bd) continue;
+    if (!los(add(m.pos, [0, 2.4, 0]), add(it.p, [0, 1.1, 0]))) continue;
+    best = it; bd = d;
+  }
+  if (!best) return;
+  /* whoever it was after and has not actually seen for a moment: it thinks this is them */
+  for (const h of H) { const K = A.know.get(h.id); if (K && !(K.q == 2 && G.t - K.t < .5 && dist(K.p, h.pos) < 2)) { if (dist(h.pos, best.p) > 6) { K.p = [...best.p]; K.v = [0, 0, 0]; K.t = G.t; K.q = 2; K.dc = best.id } } }
+}
+/* the woods' extra things: ammunition, first-aid kits and decoys (after applyOpts in loadWorld), by the host's options */
+function gearItems(o) {
+  o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;
+  /* found guns hold what the Ammunition setting says */
+  for (const i of ITEMS) if (GUNS[i.k]) i.ammo = min(GUNS[i.k].cap, i.k == 'revolver' ? [0, 2, 3, 6][a] : [0, 1, 2, 2][a]);
+  let id = 30000;
+  const put = (r, k, x, z, y, ex) => { if (its[k] === false) return; const c = cos(r.yaw), s = sin(r.yaw); ITEMS.push({id: id++, k, p: [r.x + x * c + z * s, r.h + y, r.z - x * s + z * c], yaw: hsh(id, 3, 5) * TAU, ...ex}) };
+  const box = (r, k, x, z, y) => { if (a > 0 && !gunsOff) put(r, k, x, z, y, {n: AMMO_N[k][a]}) };
+  const ch = [0, .45, .7, .95][a];
+  for (const r of REGL) {
+    if (!r.S) continue; const q = k => hsh(r.i, r.j, 140 + k), inner = max(abs(r.i), abs(r.j)) == 1;
+    if (r.t == 'barn') { if (inner || q(1) < ch) box(r, 'shells', 3.1, -3.45, .52); if (q(2) < ch * .7) box(r, 'rounds', 2.65, -4.2, .52); if (q(3) < .45) put(r, 'med', 2.6, -3.0, .52); if (q(4) < .3) put(r, 'decoy', 3.15, -4.15, .52) }
+    if (r.t == 'wreck') { if (q(1) < ch) box(r, 'rounds', -.2, -.25, .76); if (q(2) < .35) put(r, 'med', .1, -.5, .76) }
+    if (r.t == 'camp') { if (inner || q(1) < ch * .8) box(r, 'rounds', .6, .7, .08); if (q(2) < ch * .5) box(r, 'shells', -.7, .9, .08); if (q(3) < .4) put(r, 'med', -.6, .2, .08); if (q(4) < .35) put(r, 'decoy', 2.3, 1.5, .08) }
+    if (r.t == 'cabin') { if (q(1) < ch) box(r, 'shells', -1.75, -1.15, .79); if (q(2) < ch * .6) box(r, 'rounds', -1.85, -.45, .79); if (q(3) < .6) put(r, 'med', 1.75, -1.95, .58); if (q(4) < .25) put(r, 'decoy', -1.55, -1.75, .79) }
+  }
+}
+
+/* ---------- how the new things look (meshes; built with the other item meshes in 30-render) ---------- */
+function gearMeshes() {
+  const M = () => new Mesh();
+  /* revolver rounds: a small carton, a dark band round it */
+  const r = M(); box(r, [0, .016, 0], [.038, .016, .026], I3, 29); box(r, [0, .016, 0], [.039, .006, .027], I3, 21);
+  /* shotgun shells: a bigger carton with a pale label and a row of brass ends showing at the open top */
+  const sh = M(); box(sh, [0, .024, 0], [.052, .024, .034], I3, 30); box(sh, [0, .03, .0345], [.04, .01, .001], I3, 25);
+  for (let i = 0; i < 4; i++) sh.tube([[-.03 + i * .02, .046, -.012], [-.03 + i * .02, .052, -.012]], [.0085, .0085], 8, 26, {cap: 26});
+  /* first-aid kit: a dark red case with a white cross and a handle */
+  const md = M(); box(md, [0, .035, 0], [.085, .035, .055], I3, 30); box(md, [0, .0705, 0], [.012, .001, .034], I3, 25); box(md, [0, .0705, 0], [.034, .001, .012], I3, 25);
+  md.tube([[-.03, .07, 0], [-.025, .085, 0], [.025, .085, 0], [.03, .07, 0]], [.006, .006, .006, .006], 6, 21);
+  /* the heat decoy, folded: a foil canister with dark end caps and a red band (along z, as it is held) */
+  const dc = M(); dc.tube([[0, 0, -.11], [0, 0, .11]], [.04, .04], 14, 25, {cap: 21}); dc.tube([[0, 0, .02], [0, 0, .05]], [.0415, .0415], 14, 30);
+  /* set off: a crinkled foil figure the size of a person on a stake (what heat sight reads as somebody standing there) */
+  const du = M(), prof = (y0, y1, rs) => rs.map((_, i) => [0, y0 + (y1 - y0) * i / (rs.length - 1), 0]);
+  du.tube([[0, 0, 0], [0, 1.72, 0]], [.012, .012], 6, 21);
+  { const rs = [.05, .15, .19, .2, .2, .17, .07]; du.tube(prof(.5, 1.46, rs), rs, 14, 25, {flare: (t, a) => 1 + .08 * sin(a * 5 + t * 9)}) }
+  { const rs = [.02, .085, .1, .09, .02]; du.tube(prof(1.47, 1.73, rs), rs, 12, 25) }
+  for (const sx of [-1, 1]) du.tube([[sx * .17, 1.38, 0], [sx * .23, 1.1, .02], [sx * .22, .82, .05]], [.05, .045, .04], 8, 25, {cap: 25});
+  return {rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
+}
+
+/* what you carry, small in a corner while playing: the gun's load, the rounds or shells in your pouch, first-aid kits */
+let kitrS = null;
+function gearHud(me, al) {
+  let t = '';
+  if (al && me && !me.mon) {
+    const g = me.tool && GUNS[me.tool.k], p = me.pk || {}, b = [];
+    if (g) b.push(NAMES[me.tool.k][0].toUpperCase() + NAMES[me.tool.k].slice(1) + ' ' + (me.tool.ammo | 0) + '/' + g.cap + (me.rl > 0 ? ' · loading' : ''));
+    if (p.rv > 0) b.push(p.rv + (p.rv == 1 ? ' round' : ' rounds'));
+    if (p.sg > 0) b.push(p.sg + (p.sg == 1 ? ' shell' : ' shells'));
+    if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
+    if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
+    t = b.join('   ');
+  }
+  if (t === kitrS) return; kitrS = t;
+  let d = $('kitr'); if (!d) { d = el('div'); d.id = 'kitr'; d.setAttribute('aria-live', 'polite'); $('hud').append(d) }
+  d.textContent = t; d.hidden = !t;
+}

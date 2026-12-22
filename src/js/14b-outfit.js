@@ -12,13 +12,16 @@
    stall a frame. Materials 16-23 (13-charshader): 16 coated nylon, 17 ghillie burlap, 18 hunting camo, 19 wool,
    20 hi-vis, 21 thermal cloak (olive outside, foil inside), 22 knit scarf, 23 scarf fringe. */
 
-const OUTF = {near: new Map(), far: new Map(), jobs: new Map(), F: null};
+const OUTF = {near: new Map(), far: new Map(), jobs: new Map(), F: null, dl: Infinity, pre: 0};
+/* building in slices: a builder yields when its slice of the frame is used up (built all at once, dl is Infinity) */
+const outLate = () => performance.now() > OUTF.dl;
 /* what changes the shape of an outfit (colours do not: they are uniforms) */
 const outfitKey = A => [A.ol | 0, A.sc ? 1 : 0, (A.ol | 0) == 2 && !(A.hat | 0) ? 1 : 0].join();
 const hasOutfit = A => !!((A.ol | 0) || A.sc);
 
 /* ---------- facts about each vertex of the body, worked out once ---------- */
-function humFacts() {
+function humFacts() { if (OUTF.F) return OUTF.F; const g = humFactsG(); let r; while (!(r = g.next()).done); return r.value }
+function* humFactsG() {
   if (OUTF.F) return OUTF.F;
   const C = HUM && HUM.cpu; if (!C) return null;
   const nv = HUM.nv, u8 = C.vtx, f32 = new Float32Array(u8.buffer, u8.byteOffset, nv * 11), i8 = new Int8Array(u8.buffer, u8.byteOffset, nv * 44);
@@ -27,6 +30,7 @@ function humFacts() {
   /* where along the arm (0 shoulder, .5 elbow, 1 wrist) */
   const seg = (p, a, b) => { const d = sub(b, a), t = clamp(dot(sub(p, a), d) / dot(d, d)); return [t, len(sub(p, madd(a, d, t)))] };
   for (let i = 0; i < nv; i++) {
+    if ((i & 1023) == 0 && outLate()) yield;
     for (let k = 0; k < 3; k++) { P[i * 3 + k] = f32[i * 11 + k]; N[i * 3 + k] = i8[i * 44 + 12 + k] / 127 }
     for (let k = 0; k < 4; k++) {
       const w = u8[i * 44 + 20 + k] / 255, b = u8[i * 44 + 24 + k];
@@ -48,6 +52,7 @@ function humFacts() {
   for (let j = 0; j < RNY; j++) cz[j] = cn[j] ? cz[j] / cn[j] : 0;
   for (let j = 1; j < RNY; j++) if (!cn[j]) cz[j] = cz[j - 1];
   for (let i = 0; i < nv; i++) {
+    if ((i & 1023) == 0 && outLate()) yield;
     if (arm[i] > .25 || head[i] > .6 && P[i * 3 + 1] > 1.55) continue;
     const y = P[i * 3 + 1], j0 = round((y - RY0) / RDY);
     for (let j = j0 - 1; j <= j0 + 1; j++) {
@@ -113,14 +118,15 @@ function obPack(o) {
 }
 /* smooth normals for just these vertices, from just these triangles */
 function obNormalsOf(o, tri, verts) {
-  const acc = new Map(), P = o.p;
-  for (const v of verts) acc.set(v, [0, 0, 0]);
+  const P = o.p, n = o.mat.length, acc = new Float32Array(n * 3), on = new Uint8Array(n);
+  for (const v of verts) on[v] = 1;
   for (let t = 0; t < tri.length; t += 3) {
-    const a = tri[t], b = tri[t + 1], c = tri[t + 2];
-    const f = cross([P[b * 3] - P[a * 3], P[b * 3 + 1] - P[a * 3 + 1], P[b * 3 + 2] - P[a * 3 + 2]], [P[c * 3] - P[a * 3], P[c * 3 + 1] - P[a * 3 + 1], P[c * 3 + 2] - P[a * 3 + 2]]);
-    for (const v of [a, b, c]) { const s = acc.get(v); if (s) for (let k = 0; k < 3; k++) s[k] += f[k] }
+    const a = tri[t] * 3, b = tri[t + 1] * 3, c = tri[t + 2] * 3;
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
+    const fx = uy * wz - uz * wy, fy = uz * wx - ux * wz, fz = ux * wy - uy * wx;
+    for (const v of [a, b, c]) if (on[v / 3]) { acc[v] += fx; acc[v + 1] += fy; acc[v + 2] += fz }
   }
-  for (const [v, s] of acc) { const q = norm(s); for (let k = 0; k < 3; k++) o.n[v * 3 + k] = q[k] }
+  for (const v of verts) { const x = acc[v * 3], y = acc[v * 3 + 1], z = acc[v * 3 + 2], l = Math.hypot(x, y, z) || 1; o.n[v * 3] = x / l; o.n[v * 3 + 1] = y / l; o.n[v * 3 + 2] = z / l }
 }
 
 /* ---------- a layer made of the body's own surface ----------
@@ -128,7 +134,7 @@ function obNormalsOf(o, tri, verts) {
    skirt: test(i) picks the bottom edge, len, flare), tip(i) (how loose: sways), rim (thickness of open edges) */
 function* bodyLayer(o, F, tris, sel, opt) {
   const nv = F.nv, map = new Int32Array(nv).fill(-1), inn = new Int32Array(nv).fill(-1), T = new Float32Array(nv), v0 = o.mat.length;
-  const fold = opt.fold || 0, mat = opt.mat;
+  const fold = opt.fold || 0, mat = opt.mat, FP = F.P, FN = F.N;
   /* drape: soft vertical folds that deepen lower down, from smooth noise */
   const D = p => fold * ((n3(p[0] * 9 + 3, p[1] * 2.2, p[2] * 9) - .5) * 1.4 + (n3(p[0] * 21, p[1] * 5 + 7, p[2] * 21) - .5) * .6) * (.35 + smooth(1.42, .95, p[1]));
   const own = [];
@@ -138,41 +144,64 @@ function* bodyLayer(o, F, tris, sel, opt) {
     own.push(i);
     return map[i] = obV(o, madd(p, n, T[i]), n, w, b, i, mat, opt.tip ? opt.tip(i) : 0, opt.vr ? opt.vr(i) : 0, 0, 0, F.u8[i * 44 + 15] / 127);
   };
-  for (let i = 0; i < nv; i++) T[i] = sel(i);
+  for (let i = 0; i < nv; i++) { if ((i & 2047) == 0 && outLate()) yield; T[i] = sel(i) }
+  /* edges used by one triangle only are the cloth's open edges */
   const E = new Map(), i0 = o.ix.length;
   for (let t = 0; t < tris.length; t += 3) {
-    if ((t & 4095) == 0) yield;
+    if ((t & 1023) == 0 && outLate()) yield;
     const a = tris[t], b = tris[t + 1], c = tris[t + 2];
     if (!(T[a] > 0 && T[b] > 0 && T[c] > 0)) continue;
     o.ix.push(outer(a), outer(b), outer(c));
-    for (const [u, v, w] of [[a, b, c], [b, c, a], [c, a, b]]) { const k = u < v ? u * nv + v : v * nv + u, e = E.get(k); if (e) e.n++; else E.set(k, {u, v, w, n: 1}) }
-  }
-  const lt = o.ix.slice(i0), P = o.p;
-  /* cloth does not follow every dip of the body: smooth the layer (it bridges the hollows of the chest, the small of
-     the back, the armpits), never letting it sink below most of its thickness */
-  if (opt.smooth) {
-    const nb = new Map(); for (const i of own) nb.set(map[i], new Set());
-    for (let t = 0; t < lt.length; t += 3) for (let k = 0; k < 3; k++) { const a = lt[t + k], b = lt[t + (k + 1) % 3]; nb.get(a).add(b); nb.get(b).add(a) }
-    const bnd = new Set(); for (const e of E.values()) if (e.n == 1) { bnd.add(map[e.u]); bnd.add(map[e.v]) }
-    const nP = new Float32Array(P.length);
-    for (let it = 0; it < opt.smooth; it++) {
-      yield;
-      for (const i of own) {
-        const v = map[i], N_ = nb.get(v); if (!N_.size) continue;
-        let x = 0, y = 0, z = 0; for (const q of N_) { x += P[q * 3]; y += P[q * 3 + 1]; z += P[q * 3 + 2] } const k = 1 / N_.size, l = bnd.has(v) ? .25 : .6;
-        nP[v * 3] = P[v * 3] + (x * k - P[v * 3]) * l; nP[v * 3 + 1] = P[v * 3 + 1] + (y * k - P[v * 3 + 1]) * l; nP[v * 3 + 2] = P[v * 3 + 2] + (z * k - P[v * 3 + 2]) * l;
-      }
-      for (const i of own) {
-        const v = map[i], b = bodyP(F, i), n = bodyN(F, i), q = [nP[v * 3], nP[v * 3 + 1], nP[v * 3 + 2]], d = dot(sub(q, b), n), lo = T[i] * .75;
-        const r = d < lo ? madd(q, n, lo - d) : q; P[v * 3] = r[0]; P[v * 3 + 1] = r[1]; P[v * 3 + 2] = r[2];
-      }
+    for (let k = 0; k < 3; k++) {
+      const u = k == 0 ? a : k == 1 ? b : c, v = k == 0 ? b : k == 1 ? c : a, w = k == 0 ? c : k == 1 ? a : b;
+      const key = u < v ? u * nv + v : v * nv + u, e = E.get(key); if (e) e.n++; else E.set(key, {u, v, w, n: 1});
     }
   }
+  const lt = o.ix.slice(i0), P = o.p, M = own.length;
+  /* cloth does not follow every dip of the body: smooth the layer (it bridges the hollows of the chest, the small of
+     the back, the armpits), never letting it sink below most of its thickness. Flat arrays, no garbage. */
+  if (opt.smooth && M) {
+    const loc = new Int32Array(o.mat.length).fill(-1); for (let j = 0; j < M; j++) loc[map[own[j]]] = j;
+    const deg = new Int32Array(M + 1);
+    for (let t = 0; t < lt.length; t++) deg[loc[lt[t]] + 1] += 2;
+    for (let j = 0; j < M; j++) deg[j + 1] += deg[j];
+    const adj = new Int32Array(deg[M]), fill = deg.slice(0, M);
+    for (let t = 0; t < lt.length; t += 3) for (let k = 0; k < 3; k++) {
+      const a = loc[lt[t + k]], b = loc[lt[t + (k + 1) % 3]], c = loc[lt[t + (k + 2) % 3]];
+      adj[fill[a]++] = b; adj[fill[a]++] = c;
+    }
+    const bnd = new Uint8Array(M); for (const e of E.values()) if (e.n == 1) { bnd[loc[map[e.u]]] = 1; bnd[loc[map[e.v]]] = 1 }
+    const X = new Float32Array(M * 3), Y = new Float32Array(M * 3);
+    for (let j = 0; j < M; j++) { const v = map[own[j]]; X[j * 3] = P[v * 3]; X[j * 3 + 1] = P[v * 3 + 1]; X[j * 3 + 2] = P[v * 3 + 2] }
+    for (let it = 0; it < opt.smooth; it++) {
+      if (outLate()) yield;
+      for (let j = 0; j < M; j++) {
+        const s0 = deg[j], s1 = deg[j + 1], cnt = s1 - s0;
+        if (!cnt) { Y[j * 3] = X[j * 3]; Y[j * 3 + 1] = X[j * 3 + 1]; Y[j * 3 + 2] = X[j * 3 + 2]; continue }
+        let x = 0, y = 0, z = 0; for (let q = s0; q < s1; q++) { const r = adj[q] * 3; x += X[r]; y += X[r + 1]; z += X[r + 2] }
+        const k = 1 / cnt, l = bnd[j] ? .25 : .6;
+        let qx = X[j * 3] + (x * k - X[j * 3]) * l, qy = X[j * 3 + 1] + (y * k - X[j * 3 + 1]) * l, qz = X[j * 3 + 2] + (z * k - X[j * 3 + 2]) * l;
+        const i = own[j], bx = FP[i * 3], by = FP[i * 3 + 1], bz = FP[i * 3 + 2], nx = FN[i * 3], ny = FN[i * 3 + 1], nz = FN[i * 3 + 2];
+        const d = (qx - bx) * nx + (qy - by) * ny + (qz - bz) * nz, lo = T[i] * .75;
+        if (d < lo) { qx += nx * (lo - d); qy += ny * (lo - d); qz += nz * (lo - d) }
+        Y[j * 3] = qx; Y[j * 3 + 1] = qy; Y[j * 3 + 2] = qz;
+      }
+      X.set(Y);
+    }
+    for (let j = 0; j < M; j++) { const v = map[own[j]]; P[v * 3] = X[j * 3]; P[v * 3 + 1] = X[j * 3 + 1]; P[v * 3 + 2] = X[j * 3 + 2] }
+  }
+  if (outLate()) yield;
+  if (outLate()) yield;
   if (opt.smooth || fold) obNormalsOf(o, lt, own.map(i => map[i]));
+  if (outLate()) yield;
   if (fold) {
-    for (const i of own) { const v = map[i], d0 = D(bodyP(F, i)) + fold * .5; for (let k = 0; k < 3; k++) P[v * 3 + k] += o.n[v * 3 + k] * d0 }
+    let c_ = 0;
+    for (const i of own) {
+      if ((++c_ & 511) == 0 && outLate()) yield; const v = map[i], d0 = D(bodyP(F, i)) + fold * .5; for (let k = 0; k < 3; k++) P[v * 3 + k] += o.n[v * 3 + k] * d0 }
+    if (outLate()) yield;
     obNormalsOf(o, lt, own.map(i => map[i]));
   }
+  if (outLate()) yield;
   /* open edges: a rolled edge back toward the skin, or (on a hem) a hanging skirt */
   const hem = opt.hem, cols = new Map(), sk = [];
   const col = i => {
@@ -188,7 +217,9 @@ function* bodyLayer(o, F, tris, sel, opt) {
     cols.set(i, c); return c;
   };
   const rim = (i, depth) => { if (inn[i] >= 0) return inn[i]; const p = bodyP(F, i), n = bodyN(F, i), [w, b] = bodyWB(F, i); return inn[i] = obV(o, madd(p, n, T[i] * depth), n, w, b, i, mat, 0, 0, 0, 0, .55) };
+  let c_ = 0;
   for (const e of E.values()) {
+    if ((++c_ & 2047) == 0 && outLate()) yield;
     if (e.n != 1) continue;
     const {u, v, w} = e;
     if (hem && hem.test(u) && hem.test(v)) {
@@ -204,6 +235,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
     o.ix.push(b, a, d, b, d, c);
   }
   /* the skirt gets its own smooth normals; the cloth above keeps the body's */
+  if (outLate()) yield;
   if (sk.length) { obNormalsOf(o, sk, [...cols.values()].flatMap(c => c.slice(1))); for (const v of sk) o.ix.push(v) }
   void i0;
   return v0;
@@ -346,7 +378,7 @@ function* ghillieStrips(o, F, tris, ok, count, seed) {
 
 /* ---------- a whole outfit ---------- */
 function* outfitGen(A, fine) {
-  const F = humFacts(); if (!F) return {n: 0};
+  const F = OUTF.F || (yield* humFactsG()); if (!F) return {n: 0};
   const L = HUM.lods[fine ? 0 : 2], tris = HUM.cpu.idx.subarray(L[0], L[0] + L[1]), o = obNew(), ol = A.ol | 0;
   const torso = i => F.hand[i] < .05 && F.head[i] < .5;
   const sleeve = (i, to) => F.arm[i] < .5 || F.aT[i] < to;
@@ -358,6 +390,7 @@ function* outfitGen(A, fine) {
   if (ol == 1) {/* rain poncho: loose and longer lower down, wide sleeves to the forearm, a skirt over the hips, a rolled hood at the back */
     yield* bodyLayer(o, F, tris, i => jac(i) && torso(i) && sleeve(i, .8) ? .014 + .03 * smooth(1.42, .9, y(i)) + .02 * F.arm[i] * F.aT[i] : 0,
       {mat: 24, smooth: 10, fold: .008, rim: .12, vr: cuff, hem: {test: bottom(.96), len: .2, flare: .5, rows: 4, loose: .45}, tip: i => .15 * smooth(1.1, .9, y(i))});
+    yield;
     neckBand(o, F, {yAt: a => 1.465 + .02 * (1 - cos(a)) * .5, hh: .03, th: .018, off: .016, mat: 24, from: PI - 1.25, to: PI + 1.25, puff: a => .2 * sin(a * 6), seg: 32});
   } else if (ol == 2) {/* ghillie suit: a close netting layer over the clothes (and a hood without a hat), then the shaggy strips */
     const crown = i => !(A.hat | 0) && F.head[i] > .5 && y(i) > 1.64 && (nz(i) < .2 || y(i) > 1.73) && F.fS[i] > -.02;
@@ -368,16 +401,19 @@ function* outfitGen(A, fine) {
     const t = ol == 5 ? .014 : ol == 3 ? .011 : .009, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19;
     yield* bodyLayer(o, F, tris, i => jac(i) && torso(i) && sleeve(i, .95) ? t + .005 * smooth(1.2, .95, y(i)) + .004 * F.arm[i] : 0,
       {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, hem: {test: bottom(.92), len: ol == 5 ? .2 : .045, flare: ol == 5 ? .2 : .15, rows: ol == 5 ? 4 : 1, loose: ol == 5 ? .35 : .1}});
+    yield;
     col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
     if (ol == 4) neckBand(o, F, {yAt: a => 1.47 + .025 * (1 - cos(a)) * .5, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - 1.15, to: PI + 1.15, puff: a => .18 * sin(a * 5), seg: 32});
   } else if (ol == 6) {/* thermal cloak: over the shoulders, back and upper arms, open in front, long at the back */
     const front = i => nz(i) > .35 && y(i) < 1.4 && F.arm[i] < .3 && abs(F.P[i * 3]) < .14;
     yield* bodyLayer(o, F, tris, i => jac(i) && torso(i) && sleeve(i, .6) && !front(i) ? .022 + .02 * smooth(1.4, .95, y(i)) : 0,
       {mat: 21, smooth: 10, fold: .01, rim: .1, hem: {test: i => y(i) < .97 && F.arm[i] < .3, len: .3, flare: .3, rows: 4, loose: .5}, tip: i => .1 * smooth(1.2, .95, y(i))});
+    yield;
     col(21, .04, .05, .03, .01);
   } else if (ol == 7) {/* hi-vis vest: the torso only, arm holes and a V neck */
     yield* bodyLayer(o, F, tris, i => jac(i) && F.arm[i] < .1 && torso(i) && y(i) > .9 && y(i) < 1.47 && !(nz(i) > .3 && y(i) > 1.3 + abs(F.P[i * 3]) * 1.3) ? .007 : 0, {mat: 20, smooth: 4, rim: .35});
   }
+  yield;
   if (A.sc) scarfMesh(o, F, [0, .03, .03, .022, .02, .028, .034, .012][ol] || 0);
   yield;
   return obPack(o);
@@ -385,31 +421,46 @@ function* outfitGen(A, fine) {
 /* the outfit to draw: the fine one near the camera once built (asked for here), else the light one */
 function outfitFor(A, near) {
   if (!hasOutfit(A) || !HUM || !HUM.cpu) return null;
-  const k = outfitKey(A);
+  const k = outfitKey(A), sync = KITQ.now || window.__T && !window.__KITLAZY;
+  const build = (C, fine) => { OUTF.dl = Infinity; const g = outfitGen(A, fine); let r; while (!(r = g.next()).done); outfitPut(C, k, r.value); return r.value };
   if (near) {
     const m = OUTF.near.get(k);
     if (m) return m;
-    if (KITQ.now || window.__T && !window.__KITLAZY) { const g = outfitGen(A, 1); let r; while (!(r = g.next()).done); outfitPut(OUTF.near, k, r.value); return r.value }
-    if (!OUTF.jobs.has(k)) OUTF.jobs.set(k, {A: {...A}});
+    if (sync) return build(OUTF.near, 1);
+    if (!OUTF.jobs.has(k + 'n')) OUTF.jobs.set(k + 'n', {A: {...A}, k, fine: 1});
   }
-  let f = OUTF.far.get(k);
-  if (!f) { const g = outfitGen(A, 0); let r; while (!(r = g.next()).done); f = r.value; outfitPut(OUTF.far, k, f) }
-  return f;
+  const f = OUTF.far.get(k);
+  if (f) return f;
+  if (sync) return build(OUTF.far, 0);
+  /* not built yet: built over the next frames (the coarse one first); until then the body is drawn without it */
+  if (!OUTF.jobs.has(k + 'f')) OUTF.jobs.set(k + 'f', {A: {...A}, k, fine: 0, first: 1});
+  return null;
 }
 function outfitPut(C, k, m) {
   C.set(k, m);
-  if (C.size > 16) { const [f] = C.keys(); if (f != k) { const o = C.get(f); o.va && gl.deleteVertexArray(o.va); C.delete(f) } }
+  if (C.size > 40) { const [f] = C.keys(); if (f != k) { const o = C.get(f); o.va && gl.deleteVertexArray(o.va); C.delete(f) } }
 }
-/* builds asked-for fine outfits for up to ms milliseconds (from kitPump) */
+/* builds asked-for outfits for up to ms milliseconds a frame (from kitPump): coarse ones first, then fine ones; with
+   nothing asked for, it builds the others ahead in spare time (so a change of clothes or someone joining finds theirs
+   ready): every layer with and without the scarf, a slice at a time */
+const OUT_ALL = [0, 1, 2, 3, 4, 5, 6, 7].flatMap(ol => [0, 1].flatMap(sc => ol == 2 ? [{ol, sc, hat: 0}, {ol, sc, hat: 1}] : ol || sc ? [{ol, sc, hat: 1}] : []));
 function outfitPump(ms) {
-  const t0 = performance.now();
-  for (const [k, j] of OUTF.jobs) {
-    if (OUTF.near.has(k)) { OUTF.jobs.delete(k); continue }
-    if (!j.g) j.g = outfitGen(j.A, 1);
-    let r;
-    do r = j.g.next(); while (!r.done && performance.now() - t0 < ms);
-    if (r.done) { outfitPut(OUTF.near, k, r.value); OUTF.jobs.delete(k) }
-    if (performance.now() - t0 >= ms) return;
+  if (!HUM || !HUM.cpu) return;
+  const t0 = performance.now(); OUTF.dl = t0 + ms;
+  if (!OUTF.jobs.size && OUTF.pre < OUT_ALL.length * 2) {
+    const i = OUTF.pre++, A = OUT_ALL[i >> 1], fine = i & 1, k = outfitKey(A);
+    if (!(fine ? OUTF.near : OUTF.far).has(k)) OUTF.jobs.set(k + (fine ? 'n' : 'f'), {A, k, fine});
   }
+  const order = [...OUTF.jobs].sort((a, b) => (b[1].first | 0) - (a[1].first | 0));
+  for (const [jk, j] of order) {
+    const C = j.fine ? OUTF.near : OUTF.far;
+    if (C.has(j.k)) { OUTF.jobs.delete(jk); continue }
+    if (!j.g) j.g = outfitGen(j.A, j.fine);
+    let r;
+    do r = j.g.next(); while (!r.done && !outLate());
+    if (r.done) { outfitPut(C, j.k, r.value); OUTF.jobs.delete(jk) }
+    if (outLate()) break;
+  }
+  OUTF.dl = Infinity;
 }
-function outfitReset() { for (const C of [OUTF.near, OUTF.far]) { for (const m of C.values()) m.va && gl.deleteVertexArray(m.va); C.clear() } OUTF.jobs.clear() }
+function outfitReset() { for (const C of [OUTF.near, OUTF.far]) { for (const m of C.values()) m.va && gl.deleteVertexArray(m.va); C.clear() } OUTF.jobs.clear(); OUTF.pre = 0 }
