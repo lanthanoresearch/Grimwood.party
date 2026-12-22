@@ -581,7 +581,13 @@ function* outfitGen(A, fine) {
   if (A.sc) {
     /* the neck and the underside of the jaw, for the scarf's rolls */
     /* the neck and shoulder tops as they are at rest and with the arms down (the trapezius rises as they come down) */
-    if (!F.envN) { const L0 = HUM.lods[0], T = HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]), sel = i => F.arm[i] < .35 && F.hand[i] < .02 && F.P[i * 3 + 1] < 1.585; F.envN = yield* envBuild(F, F.P, T, sel, 1.38, 1.62, .003, 0); F.envN2 = yield* envBuild(F, armsDown(F), T, sel, 1.38, 1.62, .003, 0); F.envS = yield* envBuild(F, armsDown(F), T, i => F.arm[i] < .2 && F.hand[i] < .02 && !(F.head[i] > .5 && F.P[i * 3 + 1] > 1.5), .45, 1.6, .004, .2) }
+    /* (set together once all three are built: another outfit may be building on F at the same time) */
+    if (!F.envS) {
+      const L0 = HUM.lods[0], T = HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]), sel = i => F.arm[i] < .35 && F.hand[i] < .02 && F.P[i * 3 + 1] < 1.585;
+      const a = yield* envBuild(F, F.P, T, sel, 1.38, 1.62, .003, 0), b = yield* envBuild(F, armsDown(F), T, sel, 1.38, 1.62, .003, 0);
+      const c = yield* envBuild(F, armsDown(F), T, i => F.arm[i] < .2 && F.hand[i] < .02 && !(F.head[i] > .5 && F.P[i * 3 + 1] > 1.5), .45, 1.6, .004, .2);
+      if (!F.envS) { F.envN = a; F.envN2 = b; F.envS = c }
+    }
     /* what the scarf lies over: how far the outer layer stands off the body at each height */
     const ov = [y => 0, y => .026 + .03 * clamp((1.47 - y) / .67), y => .018, y => .016, y => .017, y => .019, y => .03 + .03 * clamp((1.47 - y) / .87), y => .012][ol] || (y => 0);
     scarfMesh(o, F, ER, ov);
