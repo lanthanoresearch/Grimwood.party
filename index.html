@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Grimwood.Party</title>
-<meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
+<meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="b69671db70ab">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="851724fc5316">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -26,6 +26,7 @@ h1{font:400 64px/.9 var(--serif);margin:0;letter-spacing:-.02em;text-shadow:0 2p
 h2{font:400 var(--fs-h2)/1.1 var(--serif);margin:0}h3{font:600 var(--fs-m)/1.3 var(--sans);margin:0}p{margin:0}.dim{color:var(--dim)}
 /* the brand lockup: bone Grimwood over ember Party, dark outline, soft shadow, a moonlit top edge */
 .logo{font-family:var(--serif);font-weight:400;color:var(--ink);-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill;text-shadow:0 -1px 0 rgba(214,226,236,.35),0 3px 2px rgba(0,0,0,.55),0 6px 34px rgba(0,0,0,.85)}
+.byline{margin:.35em 0 0;font-size:13px;letter-spacing:.12em;font-style:normal;color:var(--ink);opacity:.55;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .logo em{color:var(--em);-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill}
 /* the same lockup, smaller, on the pause and results screens: Party under Grimwood, as on the main menu */
 .logo.lsm{font-size:42px;line-height:.9;letter-spacing:-.02em;white-space:nowrap;margin:0}.logo.lsm em{display:block;font-style:normal;font-size:.62em;letter-spacing:0;margin:.08em 0 0 .12em}
@@ -135,6 +136,7 @@ button:disabled{cursor:default}
 #mHome{position:absolute;inset:0;pointer-events:none;display:grid;align-content:center;gap:26px;padding:calc(28px + var(--st)) 24px calc(28px + var(--sb)) calc(clamp(24px,6vw,96px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.78),rgba(3,5,4,.35) 34%,transparent 55%);animation:fade .8s ease both}
 #mHome h1{font-size:clamp(56px,8.4vw,112px);animation:up .9s var(--ease) both}
 .tagline{font:italic 400 19px/1.35 var(--sans);color:var(--dim);margin-top:-10px;max-width:22em;animation:up .9s .12s var(--ease) both}
+#mHome .byline{animation:up .9s .18s var(--ease) both}
 .mnav{display:grid;gap:12px;width:min(300px,80vw);pointer-events:auto;animation:up .9s .22s var(--ease) both}
 .mnav .big{min-height:62px;font-size:28px}
 .mnav .sm{min-height:52px;font:400 21px/1 var(--serif);background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}
@@ -1229,13 +1231,14 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rwfa>.rwp{min-height:28px;font-size:12px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p></div>
+<div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p></div>
 
 <!-- main menu: the woods, your person in a pool of light, and only the few things you need -->
 <main id="menu" class="ui" hidden>
  <div id="mHome">
   <h1 class="logo">Grimwood<em>Party</em></h1>
   <p class="tagline">One of you is the thing in the trees.</p>
+  <p class="byline">A game by LanTHANZero</p>
   <nav class="mnav" aria-label="Main menu">
    <button class="big" id="bPlay">Play</button>
    <div class="mrow">
@@ -10866,7 +10869,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  /* lights, flames, props */const props=[],parts=[],LC=[];const fpos=foc&&foc.pos||cam;
  const flame=(p,s,i,fu=1)=>{const f=flick(i)*fu,d=dist(p,cam);if(d<150){/* a flame right by your eyes (your own torch, looking down) is drawn a little smaller and softer so it never fills the view */const nf=.62+.38*smooth(.35,1.4,d);/* the flame stands on its wick along the view's own up: a billboard lifted along world up drifts off a torch seen close and from above */const U=CAMV.up||[0,1,0],uo=k=>madd(p,U,s*k);parts.push({p:uo(.80),s:s*.82*nf,r:1.75,a:0,t:1,c:[1,1,1,min(1,fu*1.2)*nf],sd:frac(i*.37)});parts.push({p:add(uo(.66),[s*.06,0,s*.05]),s:s*.66*nf,r:1.6,a:0,t:1,c:[1,1,1,min(1,fu)*.8*nf],sd:frac(i*.37+.43)});/* the glow round a flame shrinks right in front of the eyes: your own torch never becomes a blob over the view */const nk=.3+.7*smooth(.5,1.8,d);parts.push({p:uo(.4),s:s*(2.4+d*.05)*nk,t:0,c:[.55*f*nk,.20*f*nk,.05*f*nk,.5]});if(random()<dt*7&&d<30)part({p:add(p,[(random()-.5)*s*.5,s*.5,(random()-.5)*s*.5]),v:[(random()-.5)*.5,.7+random()*1.2,(random()-.5)*.5],g:-.3,life:.6+random()*1.3,s:.006+random()*.008,t:2,c:[8,2.6,.5,1]});if(random()<dt*2.2&&d<25)part({p:add(p,[0,s*1.5,0]),v:[.12,.7,.06],life:2.2,s:s*.5,gr:.28,t:3,c:[.012,.011,.011,.22]})}};
  const torchL=(p,i,fuel,s=1)=>{const fu=smooth(0,45,fuel)*.62+.38,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,.12,cos(T0*11+i)*.02]),c:[17*f,7.2*f,2.3*f],r:29,i});flame(p,.21*s,i,fu)};
- for(const e of G.ents){if(dist(e.pos,cam)<130&&e.state!='dead')heldProps(e,props);if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel);else{const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;LC.push({p:e.lp,c:[34*b*w,32*b*w,27*b*w],r:62,d:e.ld,own:e});const gf=smooth(-.15,.9,dot(norm(sub(cam,e.lp)),e.ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,e.ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
+ for(const e of G.ents){if(dist(e.pos,cam)<130&&e.state!='dead')heldProps(e,props);if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel);else{/* the beam's direction comes from the hand item when it was drawn; a flashlight not drawn this frame (out of a hand pose, just switched from a torch) aims where the person faces, never undefined (that threw every frame and froze the screen) */const ld=e.ld||[sin(e.yaw||0),0,cos(e.yaw||0)];const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;LC.push({p:e.lp,c:[34*b*w,32*b*w,27*b*w],r:62,d:ld,own:e});const gf=smooth(-.15,.9,dot(norm(sub(cam,e.lp)),ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
   if(e.mon&&e.tool&&e.tool.k=='torch'&&e.tool.lit&&e.lp&&e.state!='dead')torchL(e.lp,e.id,e.tool.fuel);
   if(e.mon&&max(e.eye||0,e.gl||0)>.03&&e.rig.w.hea&&e.state!='dead'){const P=e.rig.w,R=P.Rh;for(const s of[-1,1]){const q=add(P.hea,m3v(R,mul([s*.057,.064,.135],MK)));const f=dot(norm(sub(cam,q)),m3v(R,[0,0,1]));const v=max(e.eye||0,e.gl||0)*smooth(-.1,.4,f),d=dist(q,cam);const bk=me&&me.nvg?5:1;parts.push({p:q,s:(.035+d*.0045)*(bk>1?2.6:1),t:0,c:[4.2*v*bk,.34*v*bk,.10*v*bk,1]});parts.push({p:q,s:(.016+d*.0014),t:0,c:[9*v*bk,1.3*v*bk,.5*v*bk,1]})}}}
  eyeShine(cam,D,parts);
