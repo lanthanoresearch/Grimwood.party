@@ -1,0 +1,46 @@
+// GPU objects must not pile up over a long session (freeze/memory), in Node without a browser (seconds, not the
+// half hour of scripts/test-leaks.mjs). The game's gl is wrapped so every create* hands out a fresh object and
+// every delete* of one takes it back, per kind; then:
+//  1. a new world, again and again (every night and every trip to the menu loads one: terrain, far hills, water,
+//     waterfalls): after the first, the live count of every kind stays flat;
+//  2. many different looks (each person's worn kit is built into a GPU mesh, fine and coarse, kept in caches of 24):
+//     once the caches are full, more looks must not add buffers or VAOs.
+// Usage: node scripts/test-gl-leaks.mjs
+import {bootNode} from './lib-node-game.mjs';
+let fail = 0;
+const bad = m => { console.log('FAIL', m); fail++ };
+const g = await bootNode({role: 'h', seed: 5});
+const E = g.ev;
+E(`{const L=globalThis.__gl={},g0=gl;let n=0;
+  gl=new Proxy(g0,{get(t,k){const m=typeof k=='string'&&/^(create|delete)(Buffer|Texture|VertexArray|Framebuffer|Renderbuffer|Program|Shader|Query|Sampler)$/.exec(k);
+    if(!m)return g0[k];
+    if(m[1]=='create')return()=>{const o={__lk:1,id:++n};L[m[2]]=(L[m[2]]||0)+1;return o};
+    return o=>{if(o&&o.__lk==1){o.__lk=2;L[m[2]]--}}}})}0`);
+const live = () => JSON.parse(E('JSON.stringify(__gl)'));
+const grew = (a, b) => Object.keys(b).filter(k => (b[k] || 0) > (a[k] || 0)).map(k => `${k} ${a[k] || 0} -> ${b[k]}`);
+
+/* 1: worlds */
+const codes = ['DUSK7', 'AB12', 'QX9Z', 'MOSS', 'K3RN', 'PINE', 'DUSK7', 'W4TR'];
+E(`loadWorld('${codes[0]}');0`);
+const w1 = live();
+for (const c of codes.slice(1)) E(`loadWorld('${c}');0`);
+const w2 = live();
+console.log('after one world', JSON.stringify(w1), 'after', codes.length, JSON.stringify(w2));
+const gw = grew(w1, w2);
+if (gw.length) bad('new worlds leave GPU objects behind: ' + gw.join(', '));
+
+/* 2: looks */
+/* 10 faces x 9 hats: every i below 90 is a look of its own */
+const look = i => E(`{const A=randAp(rng(${i * 7919 + 13}));A.f=${i % 10};A.hat=${Math.floor(i / 10) % 9};kitLo(A);kitOf(A)}0`);
+let i = 0;
+for (; i < 30; i++) look(i);
+const k1 = live(), n1 = E('kitCache.size+","+kitCacheC.size');
+for (; i < 54; i++) look(i);
+const k2 = live(), n2 = E('kitCache.size+","+kitCacheC.size');
+console.log(`after 30 looks (caches ${n1})`, JSON.stringify(k1), `after 54 (caches ${n2})`, JSON.stringify(k2));
+if (n2 != '24,24') bad('the kit caches are not full (' + n2 + '): the test does not reach eviction');
+const gk = grew(k1, k2);
+if (gk.length) bad('dropped kits leave GPU objects behind: ' + gk.join(', '));
+await g.close?.();
+if (fail) { console.log(fail + ' problem(s)'); process.exit(1) }
+console.log('gl leaks ok');
