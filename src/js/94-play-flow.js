@@ -7,7 +7,7 @@
    full), a peek at a code before joining, and the list of open games. Without a server the game still
    works alone, and windows of the same browser can find each other (for testing). */
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
-const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['hatchet', 'Hatchets'], ['knife', 'Knives'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['sledge', 'Sledgehammers']]],
+const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['rifle', 'Hunting rifles'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['hatchet', 'Hatchets'], ['knife', 'Knives'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['sledge', 'Sledgehammers']]],
   ['Tools', [['shovel', 'Shovels'], ['pan', 'Frying pans']]],
   ['Light', [['flash', 'Flashlights'], ['torch', 'Torches']]], ['Gear', [['tq', 'Tourniquets'], ['helm', 'Helmets'], ['nvg', 'Night vision goggles']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */

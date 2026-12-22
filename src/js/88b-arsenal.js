@@ -33,8 +33,11 @@ const ARSENAL = {
   pan: {name: 'frying pan', two: 0, d: 14, r: 1.9, t: .62, mon: 6, thr: 12, bash: 28, rod: [.22, .06, .1], w: .18, sw: [.2, .22, .34], en: 6, gj: .3, gr: .6, style: 'swing',
     carry: {name: 'Frying pan', mass: 1.8, spd: .985, sta: .98, noise: .04}, val: 2.6, spin: 8, clang: 1},
 };
-for (const k in ARSENAL) {
-  const a = ARSENAL[k];
+/* a hunting rifle: a gun (88-weapons GUN.rifle) that bashes with its butt like the others */
+const RIFLE = {name: 'hunting rifle', two: 1, d: 22, r: 2.5, t: .9, mon: 12, thr: 18, bash: 34, rod: [.62, .04, .2], w: .16, sw: [.2, .21, .33], en: 8, gj: .3, gr: .55,
+  carry: {name: 'Hunting rifle', mass: 3.6, spd: .94, sta: .93, noise: .06}, val: 8.5};
+for (const k of [...Object.keys(ARSENAL), 'rifle']) {
+  const a = ARSENAL[k] || RIFLE;
   WPN[k] = {d: a.d, r: a.r, t: a.t}; NAMES[k] = a.name; THROWD[k] = a.thr; ROD[k] = a.rod; MON_MELEE[k] = a.mon;
   BASHD[k] = a.bash; WFX_M[k] = .4 + a.carry.mass * .25; CARRY[k] = a.carry;
   if (a.two) TWO[k] = 1;
@@ -42,7 +45,7 @@ for (const k in ARSENAL) {
 }
 /* how each blow is shaped (88-weapons swingKeys): a thrust drives the point along the aim, a chop comes down through
    it from over the shoulder, a swing sweeps across it. A rock is brought down on what it hits. */
-const SWING_STYLE = {fork: 'thrust', shotgun: 'thrust', revolver: 'thrust', flash: 'thrust', none: 'thrust', jab: 'thrust', axe: 'chop', rock: 'chop'};
+const SWING_STYLE = {fork: 'thrust', shotgun: 'thrust', rifle: 'thrust', revolver: 'thrust', flash: 'thrust', none: 'thrust', jab: 'thrust', axe: 'chop', rock: 'chop'};
 for (const k in ARSENAL) SWING_STYLE[k] = ARSENAL[k].style;
 const swingStyle = k => SWING_STYLE[k] || 'swing';
 /* blades stab (the sound) and stick in a trunk when thrown hard; a fork or a spear flies point first */
@@ -53,9 +56,9 @@ const blowSnd = k => ARSENAL[k] && ARSENAL[k].clang ? 'clang' : sharpK(k) ? 'sta
 /* how fast a thrown thing turns end over end */
 const spinOf = k => pointFirst(k) ? 0 : k == 'rock' ? 2 : ARSENAL[k] ? ARSENAL[k].spin : 11;
 /* where the second hand holds a two-handed thing, along the handle from the first */
-const offHand = k => k == 'shotgun' ? .3 : k == 'fork' ? .42 : ARSENAL[k] && ARSENAL[k].off || .34;
+const offHand = k => k == 'shotgun' ? .3 : k == 'rifle' ? .34 : k == 'fork' ? .42 : ARSENAL[k] && ARSENAL[k].off || .34;
 /* held in both hands at rest (11-rig) */
-const bigK = k => k == 'fork' || k == 'axe' || k == 'shotgun' || !!(ARSENAL[k] && ARSENAL[k].two);
+const bigK = k => !!TWO[k];
 
 /* ---------- how they look ----------
    Every mesh has its grip (where the hand closes) at the origin and runs along +z to the business end; +y is the way
@@ -160,7 +163,25 @@ function panMesh() {
   m.tube([[0, -.044, .21], [0, -.05, .21]], [.124, .12], 18, 22);
   return m;
 }
-const ARSENAL_MESH = {knife: knifeMesh, hatchet: hatchetMesh, machete: macheteMesh, spear: spearMesh, bat: batMesh, shovel: shovelMesh, sledge: sledgeMesh, pan: panMesh};
+/* a bolt-action hunting rifle: walnut stock with a pistol grip, blued receiver and barrel, a scope, the bolt handle on
+   the right (grip at the wrist of the stock, like the shotgun) */
+function rifleMesh() {
+  const m = new Mesh(), M = 26;
+  m.tube([[0, .03, .02], [0, .03, .96]], [.0105, .0085], 8, M, {ur: 1, cap: 24});
+  box(m, [0, .028, .06], [.017, .02, .1], I3, M);
+  box(m, [0, .0, .3], [.018, .017, .22], I3, L.OAK, {us: 2});
+  box(m, [0, -.012, .06], [.016, .022, .08], I3, L.OAK, {us: 2});
+  box(m, [0, -.04, -.21], [.017, .04, .2], rotYXZ(0, -.18, 0), L.OAK, {us: 2});
+  box(m, [0, -.083, -.405], [.019, .055, .012], rotYXZ(0, -.18, 0), 24);
+  m.tube([[0, .072, -.03], [0, .072, .2]], [.0125, .0125], 10, M, {cap: 22});
+  m.tube([[0, .072, -.075], [0, .072, -.03]], [.017, .0125], 10, M, {cap: 22});
+  m.tube([[0, .072, .2], [0, .072, .25]], [.0125, .019], 10, M, {cap: 22});
+  for (const z of [.01, .15]) box(m, [0, .053, z], [.006, .008, .006], I3, M);
+  m.tube([[.016, .034, -.005], [.045, .02, -.01]], [.004, .004], 6, M); m.tube([[.045, .02, -.01], [.05, .018, -.01]], [.008, .008], 6, M, {cap: M});
+  box(m, [0, -.018, -.01], [.004, .012, .022], I3, M);
+  return m;
+}
+const ARSENAL_MESH = {rifle: rifleMesh, knife: knifeMesh, hatchet: hatchetMesh, machete: macheteMesh, spear: spearMesh, bat: batMesh, shovel: shovelMesh, sledge: sledgeMesh, pan: panMesh};
 { const b0 = buildPropMeshes; buildPropMeshes = function () { b0(); for (const k in ARSENAL_MESH) MS[k] = ARSENAL_MESH[k]().build() } }
 
 /* ---------- where they are found ----------
@@ -177,6 +198,9 @@ function arsenalItems(o) {
     if (!r.S) continue; const q = k => hsh(r.i, r.j, 160 + k), ok = (k, ch) => q(k) < min(1, ch * few + more);
     /* a shovel leans blade down by the barn's pitchfork; the rest lie where the usual finds lie */
     if (r.t == 'barn') { if (ok(1, .7)) { const y = r.yaw + PI / 2; put('shovel', loc(r, -3.9, -.9, .76), {lean: 1, yaw: y, d: norm([-sin(y) * .28, -.96, -cos(y) * .28])}) } if (ok(2, .45)) put('sledge', loc(r, 2.3, -4.0, .52)); if (ok(3, .3)) put('hatchet', loc(r, 2.5, -2.6, .52)) }
+    /* a hunting rifle on a cabin's rack or in a barn now and then, with a few cartridges in it */
+    if (r.t == 'cabin' && ok(5, .3)) put('rifle', loc(r, 1.72, -2.0, .57), {ammo: 3});
+    if (r.t == 'barn' && ok(5, .12)) put('rifle', loc(r, 3.0, -2.2, .52), {ammo: 3});
     if (r.t == 'cabin') { if (ok(1, .6)) put('knife', loc(r, -1.55, -1.0, .79)); if (ok(2, .55)) put('pan', loc(r, -1.7, -.25, .8)); if (ok(3, .22)) put('machete', loc(r, 1.65, -1.75, .6)); else if (ok(4, .3)) put('bat', loc(r, 1.6, -1.6, .6)) }
     if (r.t == 'camp') { if (ok(1, .5)) put('hatchet', loc(r, 3.5, 1.9, .06)); if (ok(2, .35)) put('knife', loc(r, .75, .15, .1)); if (ok(3, .3)) put('pan', loc(r, -.45, .85, .1)); if (ok(4, .5)) put('spear', loc(r, 2.4, -.9, .05)) }
     if (r.t == 'wreck') { if (ok(1, .55)) put('bat', loc(r, .55, -2.6, .06)); if (ok(2, .2)) put('machete', loc(r, -.3, -.5, .76)) }

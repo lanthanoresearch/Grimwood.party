@@ -112,7 +112,7 @@ function aimPoint(e) {
   }
   const crawl = e.state == 'crawl';
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
-    const sg = k == 'shotgun', o = aimEye(e), r = aimRay(o, d, sg ? 40 : 80, e, sg ? .35 : .3);
+    const sg = k == 'shotgun', o = aimEye(e), r = aimRay(o, d, (GUN[k] || GUN.revolver).range, e, sg ? .35 : .3);
     /* the ring: how wide the pattern is at that distance (88-weapons GUN cone), and the wobble of a bad grip */
     const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = (sg ? GUN.shotgun.cone * r.t : 0) + (bad ? .06 * r.t : 0) + (shaky(e) ? .035 * r.t : 0); return r;
   }

@@ -303,12 +303,17 @@ function groundKit(e) {
 }
 
 /* ---------- guns ---------- */
-const GUN = {shotgun: {cap: 2, reload: 2.1, n: 9, cone: .026, range: 40, mon: 29, ppl: 13}, revolver: {cap: 6, reload: 3.2, n: 1, cone: .0025, range: 80, mon: 140, ppl: 78}};
+/* cap: rounds the gun holds; reload: seconds to load it from empty; n: pellets a shot; cone: spread (radians); range;
+   mon/ppl: damage per pellet to the creature / to a person. A hunting rifle (88b-arsenal) hits hardest at any range. */
+const GUN = {shotgun: {cap: 2, reload: 2.1, n: 9, cone: .026, range: 40, mon: 29, ppl: 13}, revolver: {cap: 6, reload: 3.2, n: 1, cone: .0025, range: 80, mon: 140, ppl: 78},
+  rifle: {cap: 5, reload: 3.6, n: 1, cone: .0012, range: 130, mon: 190, ppl: 105}};
+/* long guns go to the shoulder (11-rig) and their muzzle is far out along the grip */
+const longGun = k => k == 'shotgun' || k == 'rifle';
 /* where the barrel ends, from the hand that holds it */
 function muzzleOf(e) {
   const W = e.rig && e.rig.w, t = e.tool; if (!W || !t) return null;
   const s = e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'R' : 'L', h = W['ha' + s], g = W['gr' + s];
-  return h && g ? madd(h, g, t.k == 'shotgun' ? .74 : .22) : null;
+  return h && g ? madd(h, g, t.k == 'shotgun' ? .74 : t.k == 'rifle' ? .92 : .22) : null;
 }
 /* the first thing one pellet or bullet meets: {t, m (creature), h (person), part} */
 function pelletHit(e, o, d, range) {
@@ -325,10 +330,11 @@ function fire(e) {
   t.ammo--; t.dry = 0;
   /* on the ground (knocked down or crawling): slower to bring back on, and the body does not turn under it */
   const wob = shaky(e);
-  e.cd = (sg ? 1.1 : .75) * (wob ? 1.6 : 1); e.anim = {n: 'shot', t: 0, len: .5}; if (e.state != 'down') e.yaw = e.look; e.aim = true;
+  /* a rifle's bolt is worked between shots */
+  e.cd = (sg ? 1.1 : t.k == 'rifle' ? 1.25 : .75) * (wob ? 1.6 : 1); e.anim = {n: 'shot', t: 0, len: .5}; if (e.state != 'down') e.yaw = e.look; e.aim = true;
   /* empty, and there are rounds in the pouch: load once the gun has come down from the shot */
   if (t.ammo == 0 && spareOf(e, t.k) > 0) e.rlq = G.t + .45;
-  else if (t.ammo == 0 && e === G.me) say(sg ? 'That was your last shell.' : 'That was your last round.', 2);
+  else if (t.ammo == 0 && e === G.me) say('That was your last ' + ROUNDS[t.k][0] + '.', 2);
   e.shotT = G.t;
   const bad = TWO[t.k] && (arms(e) < 2 || !!e.lt), mv = hypot(e.vel[0], e.vel[2]) > .5;
   const o = aimEye(e), aim = jitterDir(aimDirOf(e), (bad ? .06 : .004) + (mv ? .012 : 0) + (wob ? .035 : 0));
@@ -369,8 +375,8 @@ function shotFx(ev) {
    your belt, e.pk (rv: revolver rounds, sg: shotgun shells; the same pouch stream/gear fills from ammo boxes).
    Walking over (or using) a gun of the kind you hold takes its rounds: your gun is filled first, the rest go in the
    pouch; the empty gun stays where it lies. */
-const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds']}, PKK = {revolver: 'rv', shotgun: 'sg'};
-const pouch = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
+const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds'], rifle: ['cartridge', 'cartridges']}, PKK = {revolver: 'rv', shotgun: 'sg', rifle: 'rf'};
+const pouch = e => { const P = e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0}); if (P.rf == null) P.rf = 0; return P };
 const spareOf = (e, k) => e.pk && PKK[k] ? e.pk[PKK[k]] | 0 : 0;
 function ammoFrom(e, it) { return !e.mon && e.tool && it && it.k == e.tool.k && ROUNDS[it.k] && it.ammo > 0 && arms(e) > 0 }
 function takeAmmo(e, it) {
@@ -396,6 +402,8 @@ function gunStep(e) {
   const t = e.tool, G_ = t && GUN[t.k]; if (!G_) return;
   const A = e.act;
   if (A && A.k == 'reload') {
+    /* pulling the trigger while topping up a gun that still has rounds in it: stop loading and shoot */
+    if (t.ammo > 0 && e.aq > 0 && !A.done) { e.act = null; return }
     /* the rounds go in one by one; the last one shuts it */
     const n = A.len > 2.6 ? 3 : 2, ph = floor(clamp((A.t / A.len - .16) / .66) * n + .6);
     if (ph > (A.ph || 0)) { A.ph = ph; emit('snd', {n: 'pick', p: e.pos, v: .45}) }

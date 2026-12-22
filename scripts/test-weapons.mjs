@@ -51,7 +51,7 @@ const PIN = `for(const o of G.ents)if(o.__pin){o.pos=[...o.__pin];o.vel=[0,0,0];
 const step = (n, dt = 1 / 30) => g.E(`for(let i=0;i<${n};i++){${PIN};${CAM};T0+=${dt};logic(${dt})}0`);
 const place = (k, fp, extra = '') => g.E(`(()=>{const m=G.me;S.fp=${fp ? 1 : 0};setState(m,'ok');m.life=maxLife(m);m.en=100;m.tired=false;m.dz=0;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.wound=[0,0,0,0];m.limb=[1,1,1,1];m.brk=[0,0,0,0];
  m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;INM.prone=0;INM.st=0;INM.taps=[];m.pr0=false;m.gdn=0;m.getup=0;m.gtf=null;m.sv=null;m.land=0;m.jp=0;m.bal=0;m.stum=0;m.ys=null;m.aq=0;FPV.lk=0;FPV.D=null;
- m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k.endsWith('0') ? ',ammo:0,dry:1' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
+ m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k == 'rifle' ? ',ammo:5' : k.endsWith('0') ? ',ammo:0,dry:1' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
 /* the creature at a spot relative to me (right, up, ahead), standing still, full of life */
 const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;M.pain=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
 /* turn the view so the middle of the screen is on a world point (the camera moves as it turns, so a few passes) */
@@ -89,7 +89,7 @@ if (want('melee')) {
 }
 
 if (want('guns')) {
-  for (const fp of [1, 0]) for (const k of ['shotgun', 'revolver']) for (const [d, y] of [[5, 0], [12, 0], [20, .6], [9, -.6]]) await tc(`gun ${k} ${d}`, async () => {
+  for (const fp of [1, 0]) for (const k of ['shotgun', 'revolver', 'rifle']) for (const [d, y] of [[5, 0], [12, 0], [20, .6], [9, -.6]]) await tc(`gun ${k} ${d}`, async () => {
     await place(k, fp); await monAt(0, y, d); await step(4); await aimAt(monChe);
     await g.E(`__ev.length=0;IN.rmb=1;0`); await step(8); await aimAt(monChe);
     const dot = await g.E(`(()=>{const a=aimPoint(G.me);return {who:a.who?(a.who.mon?'mon':'person'):null,p:a.p,o:aimEye(G.me)}})()`);
@@ -106,11 +106,11 @@ if (want('guns')) {
     await g.E(`IN.rmb=0;0`);
   });
   /* every pull fires while it has ammo; then it clicks */
-  for (const k of ['shotgun', 'revolver']) await tc(`pulls ${k}`, async () => {
+  for (const k of ['shotgun', 'revolver', 'rifle']) await tc(`pulls ${k}`, async () => {
     await place(k, 0); await monAt(0, 0, 60); await step(3);
     await g.E(`__ev.length=0;0`);
-    const cap = k == 'shotgun' ? 2 : 6;
-    for (let i = 0; i < cap + 1; i++) { await g.E(`IN.e.atk=1;0`); await step(k == 'shotgun' ? 130 : 40) }
+    const cap = k == 'shotgun' ? 2 : k == 'rifle' ? 5 : 6;
+    for (let i = 0; i < cap + 1; i++) { await g.E(`IN.e.atk=1;0`); await step(k == 'shotgun' ? 130 : 50) }
     const r = await g.E(`(()=>({shots:__ev.filter(e=>e.type=='shot').length,clicks:__ev.filter(e=>e.type=='snd').length,ammo:G.me.tool.ammo}))()`);
     check(r.shots == cap && r.ammo == 0 && r.clicks >= 1, `${k}: ${cap + 1} pulls -> ${r.shots} shots, ammo ${r.ammo}, dry clicks ${r.clicks}`);
   });
@@ -169,11 +169,11 @@ if (want('fp')) {
 }
 
 if (want('ammo')) {
-  for (const k of ['shotgun', 'revolver']) await tc(`ammo ${k}`, async () => {
+  for (const k of ['shotgun', 'revolver', 'rifle']) await tc(`ammo ${k}`, async () => {
     await place(k, 0, `m.tool.ammo=1`);
-    const n = k == 'shotgun' ? 2 : 6;
+    const n = k == 'shotgun' ? 2 : k == 'rifle' ? 5 : 6;
     const s = await g.E(`(()=>{const m=G.me,it={id:G.nid++,k:'${k}',ammo:${n},p:madd(m.pos,[0,0,1],.5),v:[0,0,0]};it.p[1]=terrainH(it.p[0],it.p[2])+.05;G.items.push(it);itemDirty(it);window.__it=it;const x=interact(m);return x&&x.s})()`);
-    check(s == `Take ${n} ${k == 'shotgun' ? 'shells' : 'rounds'}`, `${k}: the prompt over another one reads "${s}"`);
+    check(s == `Take ${n} ${k == 'shotgun' ? 'shells' : k == 'rifle' ? 'cartridges' : 'rounds'}`, `${k}: the prompt over another one reads "${s}"`);
     await g.E(`(()=>{const m=G.me;m.pos=[...__it.p];m.pos[1]=terrainH(m.pos[0],m.pos[2]);return 0})()`); await step(2);
     const r = await g.E(`({mine:G.me.tool.ammo+spareOf(G.me,'${k}'),gun:G.me.tool.ammo,its:__it.ammo,still:G.items.includes(__it)})`);
     check(r.mine == 1 + n && r.gun == n && r.its == 0 && r.still, `${k}: walking over it takes its ${n} (gun full: ${r.gun}, ${r.mine} in all, it has ${r.its}, it stays on the ground ${r.still})`);
