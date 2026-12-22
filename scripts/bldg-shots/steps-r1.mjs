@@ -12,13 +12,13 @@ const setup = `(()=>{G.ents.forEach(e=>{if(e!==G.me){e.ai=null;e.pos=[e.pos[0]+6
    if(!h)return false;bldHide(me,h);const y=h.yaw+(dy||0);IN.yaw=me.look=y;IN.pitch=0;return k+' '+h.s};
  return BLD.list.length})()`;
 const V = [];
-V.push({n: 'r-shed-dusk', js: `__bv('shed',0,[2.5,7],[0,0,1.5],.08)`, tick: .033, frames: 4});
-V.push({n: 'r-ruin-dusk', js: `__bv('ruin',0,[5,9],[0,0,1.3],.08)`, tick: .033, frames: 4});
-V.push({n: 'r-barn-dusk', js: `__bv('barn',0,[6,14],[0,0,2],.08)`, tick: .033, frames: 4});
-V.push({n: 'r-cabin-in', js: `__bv('cabin',0,[1.4,2.3],[-1,-2.2,.9],.08)`, tick: .033, frames: 4});
+V.push({n: 'r-shed-dusk', js: `__bv('shed',0,[2.5,7],[0,0,1.5],.08)`, frames: 3});
+V.push({n: 'r-ruin-dusk', js: `__bv('ruin',0,[5,9],[0,0,1.3],.08)`, frames: 3});
+V.push({n: 'r-barn-dusk', js: `__bv('barn',0,[6,14],[0,0,2],.08)`, frames: 3});
+V.push({n: 'r-cabin-in', js: `__bv('cabin',0,[1.4,2.3],[-1,-2.2,.9],.08)`, frames: 3});
 /* the paper map, held up and read by flashlight, then by nothing */
-V.push({n: 'r-map-flash', js: `(()=>{const me=G.me;if(me.hide)bldUnhide(me);G.t=G.len*.3;const it=G.items.find(i=>i.k=='pmap');if(!it)return false;takeItem(me,it);refreshHold(me);me.rdm=1;return 'ok'})()`, tick: .033, frames: 6});
+V.push({n: 'r-map-flash', js: `(()=>{const me=G.me;if(me.hide)bldUnhide(me);G.t=G.len*.3;const it=G.items.find(i=>i.k=='pmap');if(!it)return false;takeItem(me,it);refreshHold(me);me.rdm=1;return 'ok'})()`, frames: 3});
 V.push({n: 'r-map-3p', js: `(()=>{S.fp=false;return 1})()`, tick: .033, frames: 6, after: `S.fp=true;G.me.rdm=0;0`});
 for (const k of ['wardrobe', 'bed', 'table', 'trailer', 'hlog', 'shelter', 'thicket', 'tent', 'locker', 'pew'])
-  V.push({n: 'r-hide-' + k, js: `__hd('${k}',.12,.3)`, tick: .033, frames: 5});
+  V.push({n: 'r-hide-' + k, js: `__hd('${k}',.12,.3)`, frames: 3});
 export default [{n: null, js: setup, frames: 0, noshot: 1}, ...V];
