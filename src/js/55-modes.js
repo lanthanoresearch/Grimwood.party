@@ -141,6 +141,8 @@ function modeStart(s) {
   G.inf = !(s.len > 0); if (G.inf) G.len = 1e7;
   G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
   G.mp = modePlan(s);
+  /* Survive the night: every campsite has its fire going (the night is spent going from one to the next) */
+  if (modeOf(s).cold) for (const r of REGL) if (r.t == 'camp') campSet(r);
   /* the monsters start plenty far away (owner msg 88), each somewhere else */
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }

@@ -26,7 +26,7 @@
  .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
  .seg.modes.step small{display:none}
  /* the longest mode name (Survive the night) fits between the arrows */
- #hostOnly .seg.modes.step{width:min(250px,62vw)}
+ #hostOnly #mapsec .seg.step{width:min(250px,62vw)}   /* (the three rows of The game line up) */
  #mapsec #modeRow,#mapsec #lenRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
  #modeD{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
 }
