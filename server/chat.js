@@ -22,6 +22,7 @@ import {readFileSync, statSync} from 'node:fs';
 import {appendFile, mkdir} from 'node:fs/promises';
 import {createHmac, randomBytes} from 'node:crypto';
 import {join} from 'node:path';
+import dgram from 'node:dgram';
 import vm from 'node:vm';
 
 const CHAT_MAX = 160;                       // characters in one game chat line (CHAT_MAX in the page)
@@ -132,6 +133,18 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const TURN_SECRET = process.env.GW_TURN_SECRET || '';
   const TURN_TTL = 6 * 3600;
   log('voice relay (TURN): ' + (TURN.length && TURN_SECRET ? TURN.join(' ') : 'not set up, STUN only (deploy/TURN.md)'));
+  /* is our own relay answering? (a STUN binding request to coturn on this machine, once at start) */
+  if (TURN.length && TURN_SECRET && process.env.GW_TURN_CHECK !== '0') {
+    const sock = dgram.createSocket('udp4'), id = randomBytes(12);
+    let fin = false;
+    const done = (ok) => { if (fin) return; fin = true; clearTimeout(t); try { sock.close(); } catch (e) {} log('voice relay (TURN) on this machine ' + (ok ? 'answers' : 'does not answer on 3478/udp: voice for players behind strict NATs will fail (systemctl status coturn)')); };
+    const t = setTimeout(() => done(false), 3000); t.unref();
+    sock.on('message', b => { if (b.length >= 20 && b.readUInt16BE(0) === 0x0101 && b.subarray(8, 20).equals(id)) done(true); });
+    sock.on('error', () => done(false));
+    const req = Buffer.alloc(20); req.writeUInt16BE(0x0001, 0); req.writeUInt16BE(0, 2); req.writeUInt32BE(0x2112A442, 4); id.copy(req, 8);
+    sock.send(req, 3478, '127.0.0.1', e => { if (e) done(false); });
+    sock.unref();
+  }
   function ice(ws) {
     if (!adult(ws)) return send(ws, {t: 'ice', from: 'server', to: ws.id, err: notWhy(ws)});
     const L = STUN.length ? [{urls: STUN}] : [];

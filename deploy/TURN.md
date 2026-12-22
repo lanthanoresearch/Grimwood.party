@@ -48,7 +48,8 @@ A hosted TURN service with the same REST scheme works too: set the two variables
 ## Checking it
 
 - `systemctl status coturn`, `journalctl -u coturn` (coturn logs to the journal)
-- `journalctl -u grimwood | grep 'voice relay'` shows the relay addresses the game hands out
+- `journalctl -u grimwood | grep 'voice relay'` shows the relay addresses the game hands out, and whether the relay
+  on this machine answered when the game server started ("answers" / "does not answer on 3478/udp")
 - In a browser: https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/ with a username and
   password made as above; a `relay` candidate means it works.
 - Bandwidth: about 40-60 kbit/s each way per relayed pair. The config caps one user at 12 allocations and
