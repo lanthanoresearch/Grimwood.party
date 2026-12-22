@@ -64,7 +64,8 @@ ok(!st('Mara').away, 'nine seconds on the pause screen: not disconnected');
 /* the host's own page */
 E(`window.__hid=1`); live(people, .2); ok(E(`G.me.away&&G.me.afk==1&&!G.me.ai`), 'the host\'s page hidden: the host freezes, no AI');
 E(`window.__hid=0`); live(people, .2); ok(E(`!G.me.away&&!G.me.ai`), 'in sight again: the host plays');
-/* crouched, lying, sitting: kept */
+/* crouched, lying, sitting: kept, from the moment the page stops sending or pauses */
+live(people, 1.2, {stance: 1}); quiet(3); ok(st('Mara').crouch && !st('Mara').away, 'crouched, and her page goes quiet: she stays crouched'); quiet(4); ok(st('Mara').crouch && st('Mara').away, 'and freezes crouched');
 live(people, 1.2, {stance: 1}); bye('Mara', 1); { quiet(8); const m = st('Mara'); ok(m.crouch && m.away && !m.own && !m.ai && !m.left, 'the connection drops while crouched: frozen crouched', m) }
 ok(J('SAID').some(s => s == 'Mara disconnected.'), 'one plain line: "Mara disconnected."', J('SAID'));
 E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); ok(st('Mara').away && st('Mara').own == 'p2', 'back in: still frozen until the page plays');
