@@ -12,8 +12,11 @@ if (!LENS.includes(+SET.len)) SET.len = [10, 20, 30, 45, 60].includes(+SET.len) 
 if (!WAKES.includes(+SET.wake)) SET.wake = 0;
 if (!SET.len && !MODES[SET.mode].inf) SET.len = 20;
 HOLD.mode = 'This game does not let anyone in once a night is on. You will be in for the next one.';
+HOLD.half = 'This game lets people in only in the first half of a night. You will be in for the next one.';
 WHY.kicked = 'The host removed you from that game.';
 DIE.cold = 'Froze to death';
+/* Monster toughness says how much life each choice gives it (40-sim MON_TOUGH; a little more with a big group) */
+$('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUGH[+b.dataset.v]; if (v && !b.querySelector('small')) b.append(el('small', null, v + ' life')) });
 
 /* ---------- the mode, the length, the wake-up ---------- */
 function modesUI(c, al) {
@@ -191,7 +194,7 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
 /* a person needs a place in a public night that is full of AI: one of them makes way, where nobody sees it go
    (the furthest from every real person; a pure AI before someone who left and is played by AI) */
 function botToFade() {
-  if (!LB.pub || !G.ents) return 0;
+  if (!(LB.pub || modeOf().late) || !G.ents) return 0;
   const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own);
   const far = h => real.reduce((d, r) => min(d, dist2(r.pos, h.pos)), 1e9);
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));

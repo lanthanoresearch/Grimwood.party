@@ -99,7 +99,7 @@ function joinMsg(t, kind = '', meta) {
   if (t) j.append(el('p', null, t));
 }
 /* a night counts places (bots and AI monsters take them too); a lobby counts the people in it */
-const gameMeta = m => [(MAP_TYPES[m.map] || [])[0], m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.pub ? 'join any time' : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
+const gameMeta = m => [MODES[m.mode] && !m.pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.pub ? 'join any time' : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -282,11 +282,11 @@ function placesNow() {
   /* with "Let people join mid-game" off, newcomers wait for the next night: what counts is the room in the party */
   const byNight = night && SET.late !== false;
   /* the open woods: the AI there make way for people, so only people count */
-  const taken = byNight ? (LB.pub ? G.ents.filter(e => e.own && !e.away).length : nightTaken()) : LB.players.length, room = byNight ? nightMax() : ROOM();
+  const taken = byNight ? (LB.pub ? G.ents.filter(e => e.own && !e.away).length : modeOf().late ? G.ents.filter(e => e.own && !e.away || e.mon).length : nightTaken()) : LB.players.length, room = byNight ? nightMax() : ROOM();
   return {taken, full: taken >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late, name: gameName(), cap: ROOM(), map: SET.opt.map ?? 1});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: gameName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -388,10 +388,11 @@ Object.assign(Net.on, {
         Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
         return;
       }
-      Net.send('hold', {to: m.from, why: SET.late !== false ? 'mode' : 'next'}); return;
+      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode'}); return;
     }
     /* every place counts, AI ones too: a night filled with bots has no room for anyone new (they come back for their own) */
-    const rm = !back && nightFull() && LB.pub ? botToFade() : 0;
+    /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
+    const rm = !back && nightFull() ? botToFade() : 0;
     if (!back && nightFull() && !rm) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
@@ -408,7 +409,7 @@ Object.assign(Net.on, {
     lateJoin(p, rm);
   },
   /* a host keeping us waiting: the sunset is on, or they are on the results */
-  hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = HOLD[m.why] ? m.why : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), LB.hold == 'next' || LB.hold == 'mode' ? 6000 : 2500); clearTimeout(joinCode.t) },
+  hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = HOLD[m.why] ? m.why : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), LB.hold == 'next' || LB.hold == 'mode' || LB.hold == 'half' ? 6000 : 2500); clearTimeout(joinCode.t) },
   ok(m) {
     LB.hostId = m.from; LB.in = 1; LB.hold = null; clearTimeout(joinCode.r); clearTimeout(joinCode.t);
     /* let in to a night that is on: the whole night comes next ('resume'), and building it takes a moment */
