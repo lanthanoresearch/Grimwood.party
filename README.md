@@ -36,7 +36,7 @@ node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, 
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
-node scripts/test-gear.mjs       # Node: clothing vs the monster's eyes and heat sight, speed, empty guns and ammunition, first-aid kits, rest, belt and back, heat decoys
+node scripts/test-gear.mjs       # Node: clothing vs the monster's eyes and heat sight, speed, empty guns and ammunition, first-aid kits, rest, belt and back (AI hunters too), heat decoys
 node scripts/shots-gear.mjs      # screenshots: every outer layer and the scarf from several sides, the things to find, belt and back (only=items poses=ground,belt)
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
