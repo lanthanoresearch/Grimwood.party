@@ -95,6 +95,9 @@ function startRise() {
   for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
+  /* the pause screen goes with the night (online it ended while you were in it): so does the pause, and the sound that
+     stopped when you went away and came back (97-life) comes back for the sunrise, as Resume would have */
+  paused = false; if (!LIFE.away) lifeUnmute();
   capShow('', '');
 }
 function riseCam(dt) {

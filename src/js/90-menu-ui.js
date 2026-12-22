@@ -2,7 +2,7 @@
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
 Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m.from);if(e&&G.rin&&m.I&&typeof m.I=='object'){const I=m.I;for(const k of['mx','mz','yaw','pitch','fw','sd'])I[k]=clamp(+I[k]||0,-7,7);/* taken in at a steady delay (72-netsync) */nsInput(e,m,I)}},
- /* snapshots go through the jitter buffer (72-netsync); items into G.chg too, so that whoever hosts next has every item move */s(m){if(LB.host||G.phase=='menu'||!G.setup)return;if(waiting)unwait();nsRecv(m)},
+ /* snapshots go through the jitter buffer (72-netsync); items into G.chg too, so that whoever hosts next has every item move */s(m){if(LB.host||G.phase=='menu'||!G.setup)return;G.rxAt=performance.now();if(waiting)unwait();nsRecv(m)},
  /* someone closed the game and came back */back(m){if(!LB.host||G.phase=='menu'||!G.pids)return;/* their own person, alive or dead (94-play-flow whoseBack) */const e=whoseBack(m);if(!e){Net.send('no',{to:m.from,why:'full'});return}admitBack(m.from,e,m)},
  /* in: coming back, or joining a night in progress (late: fade in where the host put us) */
  resume(m){resumeIn(m)},hello(){if(!LB.host&&waiting)askBack()}});
@@ -12,7 +12,7 @@ function bindEl(a){const t=bindTxt(a);if(t!=null)return el('b',null,t);const q=e
 const HOWP=[['move','Walk'],['look','Look around'],['run','Run. You get out of breath, so listen to yourself'],['jump','Jump'],['crouch','Tap: crouch, crawl, stand. Hold: lower until you let go'],['use','Use what is in your hands: swing, fire, throw. Hold it to put out a torch or click a flashlight'],['aim','Hold to aim: the dot shows where a shot hits or a throw lands. With nothing to fire, let go to throw'],['act','Take, sit, help someone, light a torch from another flame'],['bind','Tie off your own wound']];
 const HOWM=[['move','Walk. Walking is silent'],['look','Look around'],['run','Gallop'],['jump','Hold to load a leap. Keep holding in the air to catch a tree'],['act','Climb, pick up boulders and weapons'],['use','Grab. Where you aim decides what you get. With something in your fist, club with it'],['aim','Hold to aim a throw, the dot shows where it lands. Let go to throw'],['sight','Night sight, for as long as you like. They can see your eyes while it is on'],['roar','Roar']];
 function openHow(first){const mon=G.me&&G.me.mon;$('how').hidden=false;$('hwT').textContent=mon?'You are the monster':'You are being hunted';$('hwG').textContent=mon?'Kill everyone before dawn. The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.':'Stay alive until dawn, or find weapons and kill it. It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.';const k=$('hwK');k.textContent='';for(const[a,t]of mon?HOWM:HOWP){if(a=='bind'&&DEV=='touch')continue;k.append(bindEl(a),el('span',null,t))}$('hwS').hidden=!first;$('hwY').textContent=first?'Teach me as I go':'Close';openHow.f=first;if(first)paused=true;freePtr();/* nothing of the sunset stays on screen behind it */if(typeof skipBtn=='function')skipBtn(0);$('touch').hidden=true;$('pz').hidden=true;if(DEV!='touch')setTimeout(()=>{if(!$('how').hidden)$('hwY').focus({preventScroll:true})},30)}
-function closeHow(learn){$('how').hidden=true;if(!openHow.f){if(!$('pause').hidden&&DEV!='touch')$('bHowP').focus({preventScroll:true});return}openHow.f=0;paused=false;S.tut=1;saveAll();if(learn)coach.start();$('touch').hidden=!TOUCH;$('pz').hidden=!TOUCH;lockPtr()}
+function closeHow(learn){$('how').hidden=true;if(!openHow.f){if(!$('pause').hidden&&DEV!='touch')$('bHowP').focus({preventScroll:true});return}openHow.f=0;paused=false;S.tut=1;saveAll();if(learn)coach.start();$('touch').hidden=!TOUCH;$('pz').hidden=!TOUCH;/* the sound too: away and back while the card was up (97-life) left it off, and only Resume turned it on again */if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}
 $('hwY').onclick=()=>closeHow(1);$('hwS').onclick=()=>closeHow(0);
 const coach={on:0,i:0,t:0,start(){this.on=1;this.i=0;this.t=0;this.L=G.me&&G.me.mon?
   [['move','to walk. Nobody hears you walking.',m=>m.rig.sp>1],['jump','Hold to load a leap, then let go.',m=>!m.ground&&m.state=='ok'],['act','next to a tree to climb it.',m=>m.state=='tree'],['sight','to see in the dark. Your eyes will shine.',m=>m.pow>0],['use','to grab. Aim for the head or the body.',m=>m.anim&&m.anim.n=='claw']]:
@@ -24,11 +24,26 @@ $('bBack2').onclick=()=>{audioInit();const m=resumable();if(!m)return;if(m.host)
 function askBack(){Net.send('back',{pid:myPid()})}
 function waitFor(t,i){waiting=1;$('wt').textContent=t;$('wi').textContent=i;show('wait');clearInterval(waitFor.t);let n=0;waitFor.t=setInterval(()=>{if(!waiting)return clearInterval(waitFor.t);/* only asking counts: while this page has no connection (a phone between masts, a slow link still connecting) it keeps waiting and asks again the moment it is back (netUp), however long that takes */if(Net.kind!='online'&&Net.kind!='tabs')return;if(++n>40){store.del('match');toMenu();toast('Nobody was there any more.');return}askBack()},3000)}
 function unwait(){if(!waiting)return;waiting=0;clearInterval(waitFor.t);show(null)}
+/* a night someone else hosts, and their snapshots stopped (their page froze: a locked phone, a frozen tab; or their link
+   is gone). Said on screen after a few seconds, so a night that stands still is never a mystery. With the server, the
+   game goes to someone else whose page runs after 10 s of silence (server.js HOST_SILENT); the notice goes when
+   snapshots come again. */
+function hostWatch(){const on=G.phase=='play'&&!!G.setup&&!G.setup.solo&&!G.host&&!LB.host&&!G.winner&&!waiting,now=performance.now();if(!on||!G.rxAt)G.rxAt=now;/* the server is told every 4 s that this page runs (a player who stands still, or watches, sends nothing else): it hands the game only to a page that runs */if(on&&now-(hostWatch.p||0)>4000){hostWatch.p=now;Net.ping()}const q=now-G.rxAt,v=q>4000,s=$('stall');if(s.hidden==v)s.hidden=!v;if(!v)return;const t=q<12000?'The host\'s game is not answering. Waiting for it...':Net.kind=='online'?'Still waiting for the host. If they do not come back, someone else takes over the game.':'Still waiting for the host.';if(s.textContent!=t)s.textContent=t}
+setInterval(hostWatch,500);
 function hostGone(){waitFor('The host dropped out','The night is on hold for two minutes in case they come back.')}
 $('bWL').onclick=()=>{store.del('match');toMenu()};
 function netUp(){if(G.phase!='menu'&&G.setup&&!G.winner){Net.room=G.setup.code||G.setup.mid;if(LB.host&&!solo()){pushLobby();Net.send('hello')}else if(!LB.host)askBack()}else if(LB.host&&G.phase=='menu'){if(LB.solo);else if(LB.code)pushLobby();else askCode()}else if(LB.host&&LB.code&&G.setup)pushLobby();/* a player whose link dropped for a moment is no longer in the game on the server: still knocking, in the lobby or on the results, they say they are here again (the host knows them by their lasting id), or the next night would start without them */else if(!LB.host&&LB.code&&!LB.gone&&(G.phase=='menu'?LB.joining||LB.in:G.winner)){if(LB.joining)joinAsk(LB.joining);else Net.send('join',{name:myName(),pid:myPid(),ap:ME.ap,role:SET.role})}if(!$('set').hidden)drawSet();if(!$('lobby').hidden)lobbyUI()}
 function netDown(){if(G.phase!='menu'&&!LB.host&&!G.winner)waitFor('Connection lost','Trying to get you back in.');if(!$('set').hidden)drawSet()}
-function setQuality(v){store.set('q',v);if(playing()&&G.setup&&!G.winner){if(LB.host)store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()});store.set('auto',1)}location.reload()}
+/* load the page again and come straight back into the night (a hosted night from this page's copy of it) */
+function reloadIn(){if(playing()&&G.setup&&!G.winner){if(LB.host)store.set('match',{at:Date.now(),host:1,setup:G.setup,pids:G.pids,full:fullState()});store.set('auto',1)}location.reload()}
+function setQuality(v){store.set('q',v);reloadIn()}
+/* the graphics were taken away (a phone short of memory takes them from a tab in the background; a driver reset).
+   Nothing can be drawn until the page loads again. Said on screen with a button; the page reloads by itself as soon as
+   the browser gives the graphics back, and goes straight back into the night. Meanwhile a night hosted here goes on
+   for the others (the timer below runs it, as for a hidden tab). */
+const GLX={lost:0};
+function glLost(){GLX.lost=1;running=false;lateCover.on=false;$('load').classList.remove('join');$('load').hidden=false;$('bar').hidden=true;$('lt').textContent='The graphics driver reset. The game reloads as soon as it is back.';$('ldR').hidden=false;freePtr();lifeMute()}
+$('ldR').onclick=()=>reloadIn();
 /* --- match --- */
 /* the world from the game's options: the map (opt.map: Deep Forest, Woodland, Meadows, Mixed, Farmland) and how many
    places there are (opt.obj: Few, Normal, Many, Lots; buildRegions in 20-world). land (0-2) is the older three-step
@@ -49,10 +64,11 @@ function openHist(){const H=store.get('hist',[]),d=$('hl');d.textContent='';cons
 $('bHist').onclick=openHist;$('hb').onclick=()=>openPlay();$('hc').onclick=()=>{if($('hc').dataset.s){store.del('hist');delete $('hc').dataset.s;$('hc').textContent='Forget all of them';openHist()}else{$('hc').dataset.s=1;$('hc').textContent='Tap again to forget them all'}};
 /* the results' buttons: 94-play-flow (endButtons) */
 function toMenu(){document.body.classList.remove('cine');if(Net.room)Net.send('bye',{host:LB.host});LB.host=false;Net.room=null;paused=false;waiting=0;if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();clearInterval(waitFor.t);menuScene();show('menu')}
-setInterval(()=>{if(document.hidden&&G.host&&!solo()&&G.phase=='play')for(let i=0;i<20;i++)logic(.05)},1000);
+/* a host's night goes on while its tab is hidden, or its graphics are lost (no frames then): the sunset too, or it would never end and nobody's night would start */
+setInterval(()=>{if((document.hidden||GLX.lost)&&G.host&&!solo()&&(G.phase=='play'||G.phase=='cut'))for(let i=0;i<20;i++)logic(.05)},1000);
 async function boot(){const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
  let gpu='';try{const g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)+'';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
  const big=/nvidia|geforce|rtx|radeon (rx|pro)|apple m\d/i.test(gpu);/* the quality to build with: Settings, Graphics (97-graphics) */gfxBoot(big);
  if(!initGL($('c'))){$('lt').textContent='This browser cannot run the game. It needs WebGL 2.';return}
- $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;$('load').hidden=false;$('lt').textContent='The graphics driver reset. Reload the page to go back in.'});
+ $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();glLost()});$('c').addEventListener('webglcontextrestored',()=>reloadIn());
  try{reseed(7);await tick('Painting bark, leaves and stone',0);await buildAssets(tick);Net.init();labStart();menuScene();$('load').hidden=true;show(S.warn?'menu':'warn');menuSync();const auto=store.get('auto',0);store.del('auto');if(window.__T)return;running=true;last=performance.now();requestAnimationFrame(frame);if(auto&&resumable())setTimeout(()=>$('bBack2').onclick(),Net.kind=='tabs'?50:900)}catch(e){console.error(e);$('lt').textContent='Something went wrong while loading: '+String(e.message||e).slice(0,160)}}
