@@ -121,7 +121,7 @@ function chatQuick(on) {
     const why = chatWhy(); if (why) { toast(why, 4); return }
     CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = chatDead() ? 'Only the dead hear you' : 'Enter to send, Esc to cancel';
     q.classList.toggle('dead', chatDead());
-    if (typeof IN != 'undefined') IN.d = {};
+    if (typeof IN != 'undefined') bindFree();
     setTimeout(() => i.focus({preventScroll: true}), 0);
   } else { CHAT.quick = false; q.hidden = true; i.blur(); $('chQh').textContent = '' }
 }

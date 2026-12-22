@@ -22,7 +22,7 @@ function navStep() {
   if (!$('ach').hidden) { achClose(); return }   // achievements (96c-ach-page)
   if (!$('news').hidden) { newsClose(); return }   // what's new (96e-news-page)
   if (!$('fr').hidden) { frClose(); return }
-  if (!$('edit').hidden) { $('eD').click(); return }
+  if (!$('edit').hidden) { edBack(); return }
   if (!$('set').hidden) { closeSet(); return }
   if (!$('adv').hidden) { closeAdv(); return }
   if (!$('cust').hidden) { if (CUST.more) custMore(false); else closeCust(); return }

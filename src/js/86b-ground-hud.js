@@ -16,7 +16,7 @@ function groundHudEls() {
   const up = ev => { ev.stopPropagation(); IN.d.jump = 0; b.classList.remove('on') };
   b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); try { b.setPointerCapture(ev.pointerId) } catch (_) {} IN.e.jump = 1; IN.d.jump = 1; b.classList.add('on') });
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-  $('touch').append(b); GH.btn = b;
+  $('touch').append(b); GH.btn = b; gupPlace();/* where your layout has it (86a) */
 }
 
 function groundHud(me) {

@@ -250,7 +250,7 @@ function groundUse(e, I, dt) {
   e.aq = max(0, (e.aq || 0) - dt);
   /* lying where you fell, the body does not swing round to the aim: a shot or a jab goes only where the arms reach */
   const front = !down || abs(wrapA(e.look - e.yaw)) < 1.9;
-  e.aim = gun && front && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && !e.act;
+  e.aim = gun && front && (aimHeld(e, I) || e.aq > 0 || shotHeld(e, I)) && !e.act;
   e.aimT = e.aim ? (e.aimT || 0) + dt : 0;
   e.ys = down ? e.yaw : null;
   if (e.aq > 0 && e.cd <= 0 && front && !e.anim && !e.act && !e.use) {

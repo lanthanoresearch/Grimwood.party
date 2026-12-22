@@ -34,7 +34,7 @@ function throwAimUp() {
 /* what a throw would throw: what is in your hands, else (a person) the torch or flashlight (owner message 83: the
    secondary button throws every held thing) */
 const thrown = e => e.tool || (!e.mon && e.lt) || null;
-const throwAiming = e => !!(IN.thw && IN.rmb && (thrown(e) || e.mon && e.state == 'hold'));
+const throwAiming = e => !!(IN.thw && (IN.rmb || IN.thl) && (thrown(e) || e.mon && e.state == 'hold'));
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
   if (!CAMV.D) return aimDir(e);

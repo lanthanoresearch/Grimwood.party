@@ -111,7 +111,29 @@ if (want('kb')) {
   await E(`canvas.style.visibility='hidden';0`); await openCtl('kb');
   await p.locator('#pane .sr', {hasText: 'Every key and mouse button'}).locator('button').click();
   check((await J(`[bindsOf('kb','jump')[0],bindsOf('kb','drop')[1],Object.keys(S.kb).length]`)).join() == 'Space,,0', 'keyboard: Reset puts every key back');
-  await E(`closeSet();0`);
+  /* one control's jobs, and giving one of them its own key (owner message 103) */
+  await E(`JUI.open={};S.sep={};S.ctlAdv=false;drawSet();0`);
+  const useRow = p.locator('#pane .kr2').filter({has: p.locator('.jnm', {hasText: /^Use$/})});
+  check(/Fire a gun/.test(await useRow.textContent()) && /Punch/.test(await useRow.textContent()), 'jobs: Use says under its name what it does');
+  await useRow.locator('.jbt').click();
+  const job = n => p.locator('#pane .job').filter({has: p.locator('b', {hasText: n})});
+  check(await p.locator('#pane .job').count() == await J(`jobsOf('use','kb').length`), 'jobs: it opens to the whole list');
+  await job('Fire the gun').locator('button', {hasText: 'Give it its own control'}).click();
+  check(await J('BCAP&&BCAP.a') == 'oFire', 'jobs: Give it its own control asks for a key at once');
+  await p.keyboard.press('Escape');
+  check(!(await J('S.sep.fire||0')), 'jobs: backing out leaves it where it was');
+  await job('Fire the gun').locator('button', {hasText: 'Give it its own control'}).click(); await p.keyboard.press('KeyL');
+  check((await J(`[bindsOf('kb','oFire')[0],S.sep.fire,jobHere('fire','kb')]`)).join() == 'KeyL,1,false' && await p.locator('#pane .kr2.sub').count() == 1, 'jobs: L for it: Fire is on L only, with a row of its own under Use');
+  check(/Only on L/.test(await job('Fire the gun').textContent()), 'jobs: the list says where it is now');
+  await job('Fire the gun').locator('button', {hasText: 'Put it back'}).click();
+  check(await J(`jobHere('fire','kb')&&!bindsOf('kb','oFire')[0]`) && !(await p.locator('#pane .kr2.sub').count()), 'jobs: Put it back puts it back on Use');
+  /* emptying what a night needs asks first */
+  await slot('Aim', 0).click(); await p.keyboard.press('Backspace');
+  check(await p.isVisible('#dlg') && (await J(`bindsOf('kb','aim')[0]`)) == 'M2', 'jobs: emptying Aim warns first and keeps it meanwhile');
+  await p.locator('#dlg button', {hasText: 'Leave it as it was'}).click();
+  await E(`setBind('kb','aim',0,null);drawSet();0`); check(await p.isVisible('#pane .bcon'), 'jobs: what nothing does any more is said on top'); await p.locator('#pane .bcon button', {hasText: 'Fix it'}).click();
+  check((await J(`bindsOf('kb','aim')[0]`)) == 'M2', 'jobs: Fix it gives it back');
+  await E(`JUI.open={};bindReset('kb');S.ctlAdv=true;closeSet();0`);
 
   /* a night on the keyboard and mouse alone, through the bindings */
   await E(`setBind('kb','jump',0,'KeyK');setBind('kb','drop',1,'M1');setBind('kb','torchDn',0,'KeyB');0`);
@@ -243,7 +265,29 @@ if (want('touch')) {
     await shot(`touch-${ori}-editor`);
     const ent = await J(`S.pos${ori}.jump`), other = await J(`S.pos${ori == 'P' ? 'L' : 'P'}.jump||null`);
     check(moved && ent[2] == 1.4 && ent[3] == .5 && (ori == 'L' ? other == null : JSON.stringify(other) != JSON.stringify(ent)), `touch ${ori}: Jump moved (${moved}), size ${ent[2]}, shows ${ent[3]}; the other layout is untouched`);
-    await E(`$('eD').click();closeSet();$('touch').hidden=false;0`);
+    /* undo and redo, the other layout from here, Cancel asks, Save keeps it over a reload of the settings */
+    const j1 = await J(`S.pos${ori}.jump`); await E(`edUndo(-1);0`); const j2 = await J(`S.pos${ori}.jump||null`); await E(`edUndo(1);0`); const j3 = await J(`S.pos${ori}.jump`);
+    check(JSON.stringify(j2) != JSON.stringify(j1) && JSON.stringify(j3) == JSON.stringify(j1), `touch ${ori}: undo and redo`);
+    const oth = ori == 'P' ? 'L' : 'P', keep = await J(`JSON.stringify(S.pos${ori})`); await p.locator('#edBar button', {hasText: oth == 'P' ? 'Upright' : 'Sideways'}).click(); await p.waitForTimeout(60);
+    { const s = await p.locator('#edStage [data-id="act"]').boundingBox(); await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.mouse.down(); await p.mouse.move(s.x + s.width / 2 - 4, s.y - 30, {steps: 4}); await p.mouse.up();
+      check(await J(`!!S.pos${oth}.act`) && await J(`JSON.stringify(S.pos${ori})`) == keep, `touch ${ori}: the other layout is changed from here, this one stays`); await E(`edUndo(-1);0`) }
+    await E(`ED.ori='${ori}';ED.sel=null;edDraw();0`);
+    /* two on top of each other are said, and made room for */
+    await E(`edDo(()=>{const a=tbRect('act',ED.V);edPutAt('run',a.l+6,a.t+6)});0`); const o1 = await J('edCheck().length'), said = await p.isVisible('#edMsg.bad'); await p.locator('#edMsg button').click(); await p.waitForTimeout(40);
+    check(o1 > 0 && said && await J('edCheck().length') == 0, `touch ${ori}: an overlap is said in red, Make room moves them apart (${o1} before)`);
+    await E(`edUndo(-1);edUndo(-1);0`);
+    /* nothing leaves the screen, wherever it is put */
+    check(await J(`['use','act','jump','run','crouch'].every(id=>[[-900,-900],[9000,9000],[-900,9000]].every(([l,t])=>{const e=tbEntry(id,{...tbRect(id,ED.V),l,t},ED.V),r=tbRect(id,ED.V,e);return r.l>=0&&r.t>=0&&r.l+r.w<=ED.V.W&&r.t+r.h<=ED.V.H&&r.w>=44}))`), `touch ${ori}: no button can leave the screen or get too small`);
+    /* Cancel asks, a saved layout of your own comes back */
+    await E(`edCancel();0`); check(await p.isVisible('#dlg'), `touch ${ori}: Cancel with changes asks first`); await p.locator('#dlg button', {hasText: 'Keep editing'}).click();
+    await E(`edTry(true);0`); check(await p.isVisible('#edTry') && await J(`(()=>{tryPress('aim',TRY.B.aim);TRY.B.aim._at-=100;tryRelease('aim',TRY.B.aim);const a=TRY.aim;tryPress('run',TRY.B.run);return a=='gun'&&TRY.aim==''})()`), `touch ${ori}: Try it: aim, and Run stops it`); await E(`edBack();0`);
+    await E(`$('eD').click();0`); if (await p.isVisible('#dlg')) await p.locator('#dlg button', {hasText: 'Save as it is'}).click();
+    check(await J(`$('edit').hidden&&S.pos${ori}.jump[2]==1.4&&store.get('set',{}).pos${ori}.jump[2]==1.4`), `touch ${ori}: Save keeps it`);
+    /* a job with a button of its own */
+    await E(`ctlTab='touch';JUI.open={use:1};drawSet();0`); await p.locator('#pane .job').filter({has: p.locator('b', {hasText: 'fire the gun'})}).locator('button', {hasText: 'Give it its own button'}).click();
+    check(await J(`!!TB.oFire&&!jobHere('fire','touch')&&!!S.posL.oFire&&!!S.posP.oFire`), `touch ${ori}: Fire gets a button of its own, placed in both layouts`);
+    check(await J(`['L','P'].every(o=>{const V=layView(o),r=tbRect('oFire',V);return tBtns(0,V.pos).every(id=>id=='oFire'||tbOver(r,tbRect(id,V))<2)})`), `touch ${ori}: it is not on top of another`);
+    await E(`jobMerge('fire');closeSet();$('touch').hidden=false;0`); check(await J(`!TB.oFire&&jobHere('fire','touch')`), `touch ${ori}: put back, the button goes`);
     const sz = await J(`TB.jump.getBoundingClientRect().width/(66*TBL.jump[2]*SC())`), op = await J(`+TB.jump.style.opacity`);
     check(sz > 1.25 && op < .6, `touch ${ori}: in the night Jump is bigger (${sz.toFixed(2)}x) and fainter (${op})`);
     await E(`toMenu();0`);

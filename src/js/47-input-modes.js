@@ -6,8 +6,9 @@
 
    Crouch, hold mode: hold to crouch, double-tap to lie down / get up again.
    Crouch, toggle mode: tap cycles stand, crouch, prone (holding adds one level while held).
-   Aim, toggle mode: press the aim button once to raise the gun, again to lower it. */
-const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0};
+   Aim, toggle mode: press the aim button once to raise the gun, again to lower it; a throw is aimed the same way and
+   goes with Use. */
+const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0, tl: 0};
 
 /* the crouch button cycles stand, crouch, lie down on every input unless Settings asks for hold (owner: 'the crouch button doesn't cycle') */
 const crouchToggles = () => S.crouchToggle ?? true;
@@ -28,15 +29,18 @@ function stanceNow() {
   return INM.prone ? 2 : IN.d.crouch ? 1 : 0;
 }
 
-/* aiming: held by default, or latched on and off with each press */
+/* aiming: held by default, or latched on and off with each press (when it starts and stops: 47b-aim-stop) */
 function aimNow(e) {
   const r = IN.rmb ? 1 : 0;
   /* the touch Throw button held on a loaded gun aims a throw, not the sights (87-aim-dot throwAimDown) */
   if (IN.thg) { INM.rmb = r; return 0 }
-  if (!S.aimToggle || e.mon) { INM.aim = 0; INM.rmb = r; return r }
-  if (r && !INM.rmb) INM.aim = INM.aim ? 0 : 1;
+  if (e.mon || IN.thw) { INM.aim = 0; INM.rmb = r; return r || IN.thl ? 1 : 0 }
+  /* the touch Use button holding a gun up, and hold-to-aim */
+  if (IN.tua) { INM.rmb = r; return 1 }
+  if (!S.aimToggle && !INM.tl) { INM.aim = 0; INM.rmb = r; return r }
+  if (S.aimToggle && r && !INM.rmb) INM.aim = INM.aim ? 0 : 1;
   INM.rmb = r;
   const gun = e.tool && GUN[e.tool.k];/* every gun kind (88-weapons GUN) */
-  if (!gun || e.state != 'ok') INM.aim = 0;
+  if (!gun || !/^(ok|crawl|down)$/.test(e.state)) INM.aim = INM.tl = 0;
   return INM.aim;
 }

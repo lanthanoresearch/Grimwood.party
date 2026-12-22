@@ -429,7 +429,7 @@ function monHoldStep(m, I, dt) {
   if (free && m.ht > .3) {
     if (I.atk) { m.anim = {n: 'slam', t: 0, len: 1.1}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
     else if (I.thr) { m.anim = {n: 'mthrow', t: 0, len: 1.0}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
-    else if (I.grab || I.use && !m.usedE) { m.usedE = 1; monFinish(m, v); return }
+    else if (I.grab || I.use && !m.usedE && jOk(m, 'finish')) { m.usedE = 1; monFinish(m, v); return }
     else if (I.g) { monRelease(m, v, 'drop'); return }
   }
   /* it walks (slowly) with them; a slam or throw roots it */

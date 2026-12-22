@@ -133,11 +133,3 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .bcon p{margin:0;color:#f3b48f;font-size:var(--fs-s)}
 .bcon .row{display:flex;gap:8px;flex-wrap:wrap}.bcon .sm{min-height:var(--hit-s);padding:0 14px;font-size:var(--fs-s)}
 @media (max-width:620px),(max-height:500px){.kr2{gap:6px}.kr2 .key{min-width:86px;max-width:118px;padding:0 6px;font-size:var(--fs-xs)}.kz{width:34px}}
-#edit .tb.sel{outline:2px solid var(--em);outline-offset:3px}
-#edit .esel{display:grid;gap:6px;justify-items:center;width:100%;padding:8px 10px;border-radius:10px;background:rgba(6,8,7,.72)}
-#edit .esel .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
-#edit .esel .f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;width:100%}
-#edit .esel .sm{min-height:34px;padding:0 12px;font-size:var(--fs-s)}
-/* the layout editor sits over the night: dim what is behind it so its words read, and keep the menu button off it */
-#edit{background:rgba(4,6,5,.84)}
-body:has(#edit:not([hidden])) #pz,body:has(#edit:not([hidden])) #hud{visibility:hidden}

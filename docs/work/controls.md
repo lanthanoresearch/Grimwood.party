@@ -90,3 +90,72 @@ resets, and separate touch layouts for upright and sideways with a first editor.
    - A warning before a player leaves an essential job without any control. Prompts always name the right key for that job.
    - Defaults stay simple: nothing is separated until the player asks for it.
 4. The same screens work fully with keyboard, mouse, controller and touch, fit every phone size, and text never overflows.
+
+### What each control really does (read from the code; the list itself is `JOBS` in src/js/80b-jobs.js)
+
+"Own control" is the action a job moves to when the player gives it a control of its own (`o...`: made for the job; the
+others are in the list anyway). "stays": part of what the control is. "needed": leaving it with no control warns first.
+
+| Control | Who | Job | When | Own control |
+| --- | --- | --- | --- | --- |
+| Use | hunters | Fire the gun in your hands | An empty gun clicks once, then swings like a club. | oFire, needed |
+| Use | hunters | Swing or bash with what you hold | Every weapon, tool, rock, stick and empty gun. | oSwing, needed |
+| Use | hunters | Punch, or jab with your torch or flashlight | With nothing else in your hands. | oPunch |
+| Use | hunters | Put on the tourniquet you hold | Hold it: on a bleeding friend beside you, or on yourself. | oTq |
+| Use | hunters | Held down with only a light: flashlight on or off, torch out | Light does this at once. | light |
+| Use | monster | Strike with your claws | Again for a combo, hold to smash, at a gallop a barge, a stomp on someone on the ground. | oClaw, needed |
+| Use | monster | Club with what you hold | With a branch, a rock or a person's weapon in your fist. | oClub |
+| Use | monster | Slam down who you hold | With someone in your hands. | oSlam |
+| Use | hunters | Fight back while the monster has you | Any button does; moving helps too. | stays |
+| Aim (touch: Use) | hunters | Aim the gun in your hands | Run or Stop aiming lowers it. | oSight (touch aim), needed |
+| Aim (touch: Throw) | everyone | Aim a throw, let go to throw | Everything you can hold; the monster throws people too. Run or Stop aiming calls it off. | oThrow (touch throw), needed |
+| Aim (touch: Throw) | monster | Grab someone, with empty hands | Grab does this at once. | grab, needed |
+| Pick up and interact | everyone | Pick up what is in front of you | Weapons, lights, rounds, rocks; boulders for the monster. | oTake, needed |
+| Pick up and interact | hunters | Tie off a friend's wound | Hold it beside someone who is bleeding. | oHelp, needed |
+| Pick up and interact | hunters | Light a torch or a campfire | Hold it by a flame, or with a lit torch by a cold one. | oFlame, needed |
+| Pick up and interact | monster | Climb the tree in front of you | With empty hands. | oClimb, needed |
+| Pick up and interact, Grab (monster) | monster | Finish who you hold | With someone in your hands. | oFinish |
+| Pick up and interact | hunters | Ask a teammate for what they carry | Hold it in front of them. | ask |
+| Pick up and interact | hunters | Tell a teammate to come with you, or go their own way | Tap it in front of them. | oTeam |
+| Pick up and interact | hunters | Give a teammate what they ask you for | Only while they ask. | stays |
+| Pick up and interact | hunters | Break a branch off a tree | When nothing else is near. | oBranch |
+| Pick up and interact | hunters | Sit down by a fire or on a bench | When nothing else is near. | oSit |
+| Pick up and interact | hunters | Held with nothing near: tie off your own wound | Tie off your wound does this at once. | bind, needed |
+| Pick up and interact | everyone | Tapped with nothing near: put down what you hold (controller, touch) | Drop does this at once. | drop |
+| Jump | hunters | Jump |  | stays |
+| Jump | hunters | Get up when you are on the ground | Keep pressing to push harder. | oGetup (touch gup), needed |
+| Jump | monster | Hold to load a leap, let go to fly | Kept down in the air, you catch a trunk. On a tree, leap off it. | stays |
+| Run | everyone | Run; the monster gallops | Faster in the water too. | stays |
+| Run | everyone | Stop aiming, then run | Always, on every device. Stop aiming has a control of its own as well. | stays |
+| Crouch | everyone | Crouch, and stand up again | The monster creeps, slower and quieter. | stays |
+| Crouch | hunters | Once more: lie down flat | Lie down or get up does this at once. | prone |
+| Crouch | monster | Let go of the tree you are on |  | oLetgo |
+| Drop | everyone | Put down what is in your hands | Says no when a teammate asks for it. | stays |
+| Drop | hunters | With only a light: put the light down | Drop your light does this at once. | dropl |
+| Drop | monster | Let go of who you hold, alive |  | oRelease |
+| Light | hunters | Flashlight on or off |  | oFlash |
+| Light | hunters | Put your torch out | You need another flame to light it again. | oSnuff |
+| Goggles or helmet off | hunters | Take off night goggles |  | stays |
+| Goggles or helmet off | hunters | Take off a helmet | Once the goggles are off. | oHelm |
+| Grab (monster) | monster | Grab someone in front of you |  | stays |
+
+On their own already: moving, looking with keys, Stop aiming (Q for hunters, right stick press on a controller), Lie down or get
+up, Tie off your wound, Drop your light, Ask a teammate, torch higher and lower (stream/carry makes that the carry height of
+everything), night sight, roar, map, view, watching others, pause. There is nothing to eat, open or hide in, so no such jobs.
+
+### Status (built on stream/controls2)
+
+1. **Stop aiming** (src/js/47b-aim-stop.js, the rules in one place). Run, Stop aiming, Aim again (tap), letting go (a gun), sliding
+   onto or tapping Stop on touch, and everything that takes the aim away: hit down, grabbed, dead, sitting, a tree, swimming,
+   breaking a branch, another thing in the hands, pause, chat, menus, blur, a controller unplugged, a mouse button or finger let
+   go where the page did not see it. None of them fires, throws or drops. The host and the prediction both have "run beats aim".
+   While you aim you walk even with Run held from before; the newest press wins. On touch Pick up turns into Stop while you aim
+   (or the Stop aiming button, if added), and a gun has an Aim button: tap on, tap off, or hold.
+2. **Touch editor** (86a-touch-layout: geometry and buttons; 86c-touch-editor; 86d-touch-try). Everything in the list above. Entries
+   are measured from the nearest corner; old saved layouts read as they were. Keyboard: Tab, Enter picks up, arrows move, + and -
+   resize, Ctrl+Z. Controller: D-pad, A, bumpers, X undo, Y More, B back.
+3. **Jobs** (80b-jobs, 81a-jobs-ui). A separated job keeps working on its shared control on a device where its own is still empty,
+   unless the player takes it off on purpose. Prompts, the How to play card and the touch buttons follow.
+4. Tests: scripts/test-aim-stop.mjs (Node: every ending on every input, host and prediction, jobs), scripts/test-controls.mjs
+   (real keys, clicks and drags), scripts/shots-controls.mjs (five screen sizes; fails on cut or overflowing text and on default
+   layouts that overlap).
