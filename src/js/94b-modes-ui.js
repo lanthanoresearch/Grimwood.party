@@ -77,13 +77,13 @@ function kickBtn(p) {
 }
 function kickAsk(p) {
   const n = cleanName(p.name) || 'them';
-  dlgOpen({title: 'Remove ' + n + '?', text: n + ' leaves this game and cannot come back into it.', buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
+  dlgOpen({title: 'Remove ' + n + '?', text: n + (G.phase == 'play' && !G.winner && G.ents.some(e => e.own == p.id && alive(e)) ? ' dies where they are, and cannot come back into this game.' : ' leaves this game and cannot come back into it.'), buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
 }
 function kickDo(p) {
   if (!LB.host) return;
   (LB.kicked || (LB.kicked = new Set())).add(p.pid || p.id);
   Net.send('kick', {to: p.id});
-  Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: an AI takes over their person in a night
+  Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: in a night their person drops dead (94c-leave)
   LOBW.ids && LOBW.ids.delete(p.id);
   toast(cleanName(p.name) + ' was removed');
   if (!$('lobby').hidden) lobbyUI();
@@ -192,7 +192,7 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
 { const l0 = lobbyLeave; lobbyLeave = () => { l0(); pubOff() } }
 { const c0 = useCode; useCode = c => { c0(c); pubStart() } }
 /* a person needs a place in a public night that is full of AI: one of them makes way, where nobody sees it go
-   (the furthest from every real person; only a bot: someone who left stays themselves, AI playing, 94c-takeover) */
+   (the furthest from every real person; only a bot: someone disconnected keeps their place, 94c-leave) */
 function botToFade() {
   if (!(LB.pub || modeOf().late) || !G.ents) return 0;
   const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id));

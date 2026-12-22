@@ -68,7 +68,7 @@ function startRise() {
   G.R = R;
   const H = store.get('hist', []); H.unshift(R); store.set('hist', H.slice(0, 40));
   if (typeof acctStat == 'function') fenced('account totals', acctStat, R);   // the account's totals (95-friends); never stops the sunrise
-  if (typeof tkCred == 'function') fenced('totals of those who left', tkCred, R);   // ...and those of anyone who left part way (94c-takeover)
+  if (typeof lvCred == 'function') fenced('totals of those who left', lvCred, R);   // ...and those of anyone who left part way (94c-leave)
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
@@ -139,9 +139,9 @@ function riseCam(dt) {
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
 /* the results' words; with two monsters they speak of both */
-const riseHead = R => modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
+const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
 function riseLine(R) {
-  const ml = modeLine(R); if (ml) return ml;
+  const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
   if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
   if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + s + (s == 1 ? ' walked out.' : ' walked out together.');
@@ -223,9 +223,11 @@ function resScene(R, hist) {
     for (let k = 0; k < 8; k++) e.rig.update(e, .033, surf);
     if (!p.ok) {
       e.headless = p.hl; if (p.tn) { e.torn = [0, -.02, 0]; e.tornG = 1 }
-      e.gore = 1; e.state = 'dead'; e.deadDir = i % 2 ? 1 : -1; e.fallK = [(random() - .5) * 1.2, 0, (random() - .5) * 1.2]; pool(e.pos, .5);
+      /* (someone who left the game: no blood that was not theirs already, 94c-leave) */
+      const left = p.how == 'left'; if (!left) e.gore = 1;
+      e.state = 'dead'; e.deadDir = i % 2 ? 1 : -1; e.fallK = [(random() - .5) * 1.2, 0, (random() - .5) * 1.2]; if (!left) pool(e.pos, .5);
       for (let k = 0; k < 75; k++) { e.rig.update(e, .033, surf); e.deadT = (e.deadT || 0) + .033 }
-      e.frozen = 1; const P = e.rig.w; pool(P.che || e.pos, /bled|half|head|neck/.test(p.how) ? 1.1 : .7);
+      e.frozen = 1; const P = e.rig.w; if (!left) pool(P.che || e.pos, /bled|half|head|neck/.test(p.how) ? 1.1 : .7);
     } else if (legs(e) < 2) { e.state = 'crawl'; e.prone = 0; for (let k = 0; k < 20; k++) e.rig.update(e, .033, surf) }
     else if (p.wd.some(v => v > .1)) pool(e.pos, .25);
     E.push(e);
@@ -254,7 +256,7 @@ function resScene(R, hist) {
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : m.lv ? 'Left the game' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
   if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end');

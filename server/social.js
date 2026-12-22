@@ -588,7 +588,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
 
   return {
     account, friends, notify,
-    /* a night someone left part way (the AI played on for them): the host's results count for their account */
+    /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
     credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d)); if (t) save(); return t; },
     /* hooks from the relay */
     closed: ws => unbind(ws),

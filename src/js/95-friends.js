@@ -501,8 +501,8 @@ function frDraw() {
     const P = inGamePeople(), here = new Set(P.map(p => p.fc).filter(Boolean));
     if (P.length || AI.length) {
       L.append(sec('In this game', P.length + AI.length));
-      /* someone the AI plays for (away, or gone) is still themselves: their name, their profile, a quiet note (94c-takeover) */
-      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof tkLine == 'function' ? tkLine(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [frAddBtn(p.fc, p.name)], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
+      /* someone disconnected (or who left) is still themselves: their name, their profile, a quiet note (94c-leave) */
+      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [frAddBtn(p.fc, p.name)], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
       aiRows();
     }
     /* friends who are in this game are listed above, once */
@@ -550,8 +550,8 @@ function frMore(f) {
 function inGamePeople() {
   if (!LB.code || LB.solo || !(LB.host || LB.in)) return [];
   const L = LB.players.filter(p => p.id != Net.id).map((p, i) => ({sid: p.id, name: p.name, fc: p.fc, ap: p.ap, host: LB.host ? false : p.id == LB.hostId || i == 0 && !LB.hostId}));
-  /* in a night: who the AI is playing for, and those who left (still themselves, 94c-takeover) */
-  return typeof tkPeople == 'function' ? tkPeople(L) : L;
+  /* in a night: who is disconnected, and who left (still themselves, 94c-leave) */
+  return typeof lvPeople == 'function' ? lvPeople(L) : L;
 }
 $('bFr').onclick = () => frOpen();
 $('bFrX').onclick = () => frClose();
@@ -617,8 +617,8 @@ function frResults(R, hist) {
     const a = AI.find(x => x.ai == p.id);
     if (a) { FR.res.push({w: wrap(), ai: a}); return }   // an AI: its profile, for this game only (95c)
     if (!online) return;
-    /* someone who left: still themselves, from the night's own record of them (94c-takeover) */
-    const o = own(p.id), q = o && LB.players.find(x => x.id == o) || (typeof tkGone == 'function' ? tkGone(p.id) : null);
+    /* someone who left: still themselves, from the night's own record of them (94c-leave) */
+    const o = own(p.id), q = o && LB.players.find(x => x.id == o) || (typeof lvPast == 'function' ? lvPast(p.id) : null);
     if (!q || !q.fc || q.fc == ME.fc) return;
     FR.res.push({w: wrap(), fc: q.fc, name: q.name, ap: q.ap});
   });

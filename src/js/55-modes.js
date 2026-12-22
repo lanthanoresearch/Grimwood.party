@@ -189,9 +189,10 @@ function modeStep(dt) {
   const D = G.md, M = modeOf(); if (!D || G.phase != 'play' || G.winner) return;
   if (G.setup.wake > 0 && !D.wk && G.t >= G.setup.wake) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
   if (M.cold) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
-  /* the dead come back (Hunt, the public game), somewhere else */
-  if (M.re) for (const h of hunters()) if (h.state == 'dead' && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
-  if (M.monRe) for (const m of monsters()) if (m.state == 'dead') { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
+  /* the dead come back (Hunt, the public game), somewhere else: not those who left the game, and someone disconnected
+     when they are here again (94c-leave) */
+  if (M.re) for (const h of hunters()) if (h.state == 'dead' && !h.left && !h.away && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
+  if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
@@ -651,7 +652,7 @@ function modeResult(out) {
 function modeEnd() {
   const id = modeId(), H = hunters(), M = monsters(), live = H.filter(h => alive(h) && !h.kst), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len;
   /* Classic with no time limit: the last one standing wins (when there was more than one) */
-  if (id == 'classic') { if (G.inf && H.length > 1 && live.length == 1 && M.some(alive)) { endGame('last'); return true } return false }
+  if (id == 'classic') { if (G.inf && H.filter(h => h.how != 'left').length > 1 /* someone leaving the game is nobody's win */ && live.length == 1 && M.some(alive)) { endGame('last'); return true } return false }
   if (id == 'roam') return true;
   if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); return true }
   if (id == 'hunt') { if (!M.some(alive)) endGame('people'); else if (up) endGame('time'); return true }

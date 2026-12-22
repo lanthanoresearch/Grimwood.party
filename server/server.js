@@ -183,7 +183,7 @@ setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.s
 // During a night the host's page sends snapshots ('s') about 20 times a second, and 'lob' every 3 s while its night runs
 // (never while it stands still). A host that has sent neither for HOST_SILENT has stopped running (the phone locked, the
 // browser froze the tab) while its connection stays open, and everyone else sits in a frozen night: someone else hosts,
-// as if it had dropped (the others hear its 'bye' with drop:1, so an AI plays its person). Its page, when it runs again,
+// as if it had dropped (the others hear its 'bye' with drop:1, so its person stands frozen until it is back). Its page, when it runs again,
 // hears the 'mig' and comes back in as a player.
 setInterval(() => {
   const now = Date.now();
@@ -198,17 +198,17 @@ const banned = (r, ws, m) => !!(r && r.ban && (r.ban.has('i' + ws.id) || ws.acc 
 
 /* ---------------- the open woods: the public game that is always on ----------------
    {t:'pub'} -> {t:'pub', code} (go in: the fullest open woods with room, counting real people only; the AI there
-   make way), {host:1} (there are none: open them; nobody else is told to for PUB_WAIT, so two pages do not both
+   make way, and someone disconnected keeps their place), {host:1} (there are none: open them; nobody else is told to for PUB_WAIT, so two pages do not both
    open a public game at once), or {wait:1} (someone is opening them right now: ask again in a moment). */
 const PUB_WAIT = 10e3;
 let pubOpener = null;                         // {ws, at}: the page told to open the open woods
 const pubRooms = () => [...rooms.values()].filter(r => r.meta && r.meta.pub && liveHost(r));
 const pubPeople = () => pubRooms().reduce((n, r) => n + r.socks.size, 0);
-function pubAsk(ws) {
-  const P = pubRooms().filter(r => !r.socks.has(ws) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, {})).sort((a, b) => b.socks.size - a.socks.size || a.at - b.at);
+function pubAsk(ws, m) {
+  const P = pubRooms().filter(r => !r.socks.has(ws) && (!r.meta.full || isBack(r, ws, m)) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, {})).sort((a, b) => b.socks.size - a.socks.size || a.at - b.at);
   if (P.length) return send(ws, {t: 'pub', from: 'server', to: ws.id, code: P[0].code});
   const o = pubOpener;
-  if (o && o.ws !== ws && o.ws.readyState === 1 && Date.now() - o.at < PUB_WAIT && !pubRooms().length) return send(ws, {t: 'pub', from: 'server', to: ws.id, wait: 1});
+  if (o && o.ws !== ws && o.ws.readyState === 1 && Date.now() - o.at < PUB_WAIT && !pubRooms().some(r => !r.meta.full)) return send(ws, {t: 'pub', from: 'server', to: ws.id, wait: 1});
   pubOpener = {ws, at: Date.now()};
   send(ws, {t: 'pub', from: 'server', to: ws.id, host: 1});
 }
@@ -302,7 +302,7 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
     // the public game (the open woods): one tap, no code. The fullest one with room; none: this page opens them.
-    if (m.t === 'pub') return pubAsk(ws);
+    if (m.t === 'pub') return pubAsk(ws, m);
     // a new game: the server picks its code (or, with the site full, a place in line)
     if (m.t === 'host') {
       if (!admit(ws, {t: 'host'})) return;
@@ -379,7 +379,8 @@ wss.on('connection', (ws, req) => {
       r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
-      // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back
+      // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
+      // '-' in front: who that person was before they left the game for good (they have nobody to come back to)
       r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;
       if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
       // who is dead or watching in the night (chat.js keeps the dead's chat among the dead)
@@ -402,22 +403,22 @@ wss.on('connection', (ws, req) => {
       return;
     }
     if (m.t === 'go') r.playing = true;
-    // the night is over: the host's results count for the accounts of those who left part way (the AI played on for
-    // them). Only for accounts that had a person in this night and are not here now (they count their own nights).
+    // the night is over: the host's results count for the accounts of those who are not here any more (left, or
+    // still disconnected). Only for accounts that had a person in this night and are not here now (they count their own nights).
     if (m.t === 'cred') {
       if (r.host !== ws || !r.back || !Array.isArray(m.L)) return;
       const here = new Set([...r.socks].map(c => c.acc).filter(Boolean));
       for (const x of m.L.slice(0, 16)) {
         const k = x && typeof x.k === 'string' ? x.k : '';
-        if (k[0] !== 'a' || !r.back.has(k) || here.has(k.slice(1))) continue;
+        if (k[0] !== 'a' || !(r.back.has(k) || r.back.has('-' + k)) || here.has(k.slice(1))) continue;
         if (SOC.credit(k.slice(1), x.d)) log('game', code, 'night counted for an account that left');
       }
       return;
     }
     relay(r, ws, m, out);
   });
-  // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1, so an AI can
-  // take over their person until they come back. A host that vanishes gets HOST_GRACE to come back, then hands over.
+  // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1, so their
+  // person freezes where it is until they come back (a 'bye' without drop is someone leaving: their person dies). A host that vanishes gets HOST_GRACE to come back, then hands over.
   ws.on('close', () => {
     lineDrop(ws);
     setImmediate(() => SOC.closed(ws));   // after it has left its games: its friends see it go offline

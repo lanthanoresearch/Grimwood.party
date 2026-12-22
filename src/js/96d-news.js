@@ -14,7 +14,8 @@ const NEWS = [
     'No more random freezes: a hiccup in one part of the game can no longer stop the whole screen, and the end of the night never gets stuck.',
     'The monster heals slowly now, so a team that keeps up the pressure can finish it. Dodge sideways at the right moment and its claw only grazes you.',
     'Keys, mouse and controller no longer go dead after typing a game code or leaving the pause screen.',
-    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.'
+    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.',
+    'Lose your connection and your character simply stands still until you are back: no AI plays for you. Leave the game and it drops where it stands.'
   ]},
   {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
     'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',

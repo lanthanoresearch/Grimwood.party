@@ -8,7 +8,7 @@
    starts, it can no longer be opened, and one left open says it is gone.
    The profile view itself is 95b-profiles (profOpen / profDraw call in here when the person is an AI). */
 
-/* an AI from the start of the night (a bot, or an AI monster), not a person who left and whom the AI plays for */
+/* an AI from the start of the night (a bot, or an AI monster), never a person who is disconnected or left */
 function aiIsBot(id) {
   const d = G.setup && Array.isArray(G.setup.ents) && G.setup.ents.find(d => d.id == id);
   return !!(d && d.ai);
