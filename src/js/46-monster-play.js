@@ -3,7 +3,7 @@
    - Target lock (monTarget): a living hunter within MA.range (5.2 m) across and 2.6 m up/down, inside MA.cone of where it
      looks (cos .62, about 52 degrees either side); anyone within 1.2 m always counts. Best = smallest angle, then nearest.
    - Lunge: a swing at a locked target carries the creature at up to MA.lunge (10 m/s) to MA.stop (1.1 m) short of where
-     the target will be when the blow falls (a running hunter is led: their velocity times the time left, at most 3 m).
+     the target will be when the blow falls (a running hunter is led: their velocity times the time left, at most 4.2 m).
      The blow falls MA.hit0 (.36 s) after the swing starts from MA.near (2.4 m) or closer, MA.hitPer (.14 s) later per
      metre further, up to MA.hit1 (.75 s) at the edge of the range: from further off it charges first and the claws come
      round in the last .36 s. The heading is set when the swing starts and turns only MA.steer (.5 rad/s) for MA.set
@@ -45,6 +45,8 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
     if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
     const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
+    /* nobody behind a wall (46c wallCut) */
+    if (!monCanTouch(m, h)) continue;
     const s = (1 - c) * 6 + r * .35; if (s < bs) { bs = s; best = h }
   }
   return best;
@@ -54,7 +56,7 @@ function monLocked(m, R) {
   const a = m.anim, H = a && a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
   if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return null;
   const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw);
-  return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) ? H : null;
+  return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) && monCanTouch(m, H) ? H : null;
 }
 /* pull the aim ray toward the target's chest when it is roughly right */
 function monMagnet(o, d, H) {
@@ -62,29 +64,19 @@ function monMagnet(o, d, H) {
   const to = norm(sub(c, o)), ang = acos(clamp(dot(d, to), -1, 1)), k = smooth(MA.mag0, MA.mag1, ang);
   return k > 0 ? norm(mix3(d, to, k)) : d;
 }
-/* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 3 m) */
+/* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 4.2 m, a
+   sprinter over the longest charge: the claw's full blow lands only on the line it drives along, 46c swipeStep) */
 function monLead(H, t) {
   const v = H.vel || [0, 0, 0], l = mul([v[0], 0, v[2]], t), n = len(l);
-  return n > 3 ? madd(H.pos, l, 3 / n) : add(H.pos, l);
-}
-/* a claw swing begins: lock on, face it, and go for it. The blow falls when the lunge gets there: MA.hit0 (.36 s)
-   after the swing starts up close, up to MA.hit1 (.6 s) from the edge of its range (the swing plays slower to match,
-   a longer, readable wind-up for the hunter to dodge). It goes for where a running hunter will be, not where they are. */
-function monSwing(m) {
-  const H = monTarget(m); m.side = -(m.side || 1);
-  m.anim = {n: 'claw', t: 0, len: 1.0, v: !m.ground || H ? 0 : m.side > 0 ? 1 : 2, tg: H ? H.id : null, rt: 0}; m.cd = 1.25;
-  if (H) {
-    const r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = clamp(MA.hit0 + (r - MA.near) * MA.hitPer, MA.hit0, MA.hit1), L = monLead(H, th);
-    m.anim.hd = m.yaw = atan2(L[0] - m.pos[0], L[2] - m.pos[2]);
-    /* from further off it charges first: the swing itself waits (plays at almost nothing) until .36 s before the blow */
-    if (m.ground) { m.anim.th = th; m.cd += th - .36; if (th > .37) m.anim.sp = 1e-4 }
-  }
-  else { if (m.ground) m.vel = add(m.vel, mul(dirOf(m.look), 2.6)); m.yaw = m.look }
-  emit('snd', {n: 'mswing', p: m.pos, id: m.id});
+  return n > 4.2 ? madd(H.pos, l, 4.2 / n) : add(H.pos, l);
 }
 /* during a wind-up at a locked target: [dirX, dirZ, speed] for moveBody, or null */
 function monLunge(m, dt) {
-  const a = m.anim; if (!a || (a.n != 'claw' && a.n != 'bash')) return null;
+  const a = m.anim; if (!a) return null;
+  /* a barge keeps its gallop going; a stomp walks it into place over the body (46c-monster-combat) */
+  if (a.n == 'barge') return a.t < .5 ? [sin(m.yaw), cos(m.yaw), max(MC.bargeV, a.v0 * (1 - .35 * a.t))] : null;
+  if (a.n == 'stomp') return m.ground ? stompMove(m, a, dt) : null;
+  if (a.n != 'claw' && a.n != 'bash' && a.n != 'grab') return null;
   const H = a.hit || a.tg == null || !m.ground ? null : monLocked(m, MA.range + 2.5);
   /* the charge is over (or there is nobody to charge at): the swing plays on at its own speed */
   if (!H) { if (a.sp) a.sp = 0; return null }
@@ -97,9 +89,9 @@ function monLunge(m, dt) {
   const L = monLead(H, left);
   if (a.hd == null) a.hd = m.yaw;
   if (a.rt < MA.set) { const want = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt)); m.yaw = dampA(m.yaw, a.hd, 16, dt) }
-  else m.yaw = a.hd;
+  else m.yaw = dampA(m.yaw, a.hd, 20, dt);
   /* run on along the heading until where they will be is within reach */
-  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
+  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : a.n == 'claw' ? 1.75 /* a swipe wants room for the arm to come round */ : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
   if (ahead <= reach) return [0, 0, 0];
   const sp = min(MA.lunge, (ahead - reach) / left);
   m.vel[0] = hx * sp; m.vel[2] = hz * sp; m.wv = [m.vel[0], m.vel[2]];
@@ -131,18 +123,26 @@ function monKillSpeed(m, H) {
 const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
 function monBash(m) {
   const it = m.tool, big = it.k == 'boulder', H = monTarget(m, MA.range + .4);
-  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null}; m.cd = big ? 1.5 : 1.0;
-  m.yaw = H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look;
+  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look}; m.cd = big ? 1.5 : 1.0;
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
 function bashHit(m) {
   const it = m.tool; if (!it) return;
-  const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw);
-  if (!H) { emit('snd', {n: 'whoosh', p: m.pos}); return }
-  H.lastMon = m.id; H.fallK = add(mul(f, 2.2), [0, .3, 0]);
-  emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: H.pos});
-  blowTo(H, (BASHD[k] || 20) * (.85 + random() * .3), m, 'm_' + k);
-  if (alive(H) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(H, floor(random() * 4));
+  const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw), lf = [f[2], 0, -f[0]];
+  /* the club sweeps like the claws (46c swipeStep): everyone standing in its arc in front is hit, the one it aimed at hardest */
+  const V = H ? [H] : [];
+  for (const o of hunters()) {
+    if (o === H || !alive(o) || o.kst || o.state == 'held' || o.state == 'pinned' || lowBody(o)) continue;
+    const v = sub(o.pos, m.pos), r = hypot(v[0], v[2]); if (r > 3.0 || abs(v[1]) > 2 || (v[0] * f[0] + v[2] * f[2]) / max(r, .3) < .35 || !monCanTouch(m, o)) continue;
+    V.push(o);
+  }
+  if (!V.length) { emit('snd', {n: 'whoosh', p: m.pos}); return }
+  for (const o of V) {
+    const v = sub(o.pos, m.pos), sd = v[0] * lf[0] + v[2] * lf[2], dir = norm(add(mul(f, .7), mul(lf, (sd >= 0 ? 1 : -1) * .5))), P = o.rig && o.rig.w;
+    emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: o.pos});
+    monHitH(m, o, (BASHD[k] || 20) * (.85 + random() * .3) * (o === H ? 1 : .8), dir, k == 'boulder' ? 1.4 : o === H ? 1.05 : .9, 'mb_' + k, P && P.che ? [...P.che] : add(o.pos, [0, 1.2, 0]));
+    if (alive(o) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(o, floor(random() * 4));
+  }
   m.ate = G.t;
   /* sticks and torches are not made for this */
   if (k == 'stick' || k == 'torch') { it.use = (it.use || 0) + 1; if (it.use >= 3) { m.tool = null; emit('snd', {n: 'snap', p: m.pos}) } }
