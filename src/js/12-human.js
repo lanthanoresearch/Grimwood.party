@@ -111,6 +111,8 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     if (e.mon) { drawMonster(e, P, main, d); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
+    /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
+    if (!KITQ.now && kitWait(A)) continue;
     if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem});
     setU(P, {uKind: 0, uMorph: [fem, A.b || 0, 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7], uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);

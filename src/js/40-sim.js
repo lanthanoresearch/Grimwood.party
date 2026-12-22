@@ -276,5 +276,5 @@ function lateSpot(){const M=monsters().filter(alive),mD=(x,z)=>M.reduce((d,m)=>m
  for(let i=0;i<400;i++){const a=random()*TAU,r=sqrt(random())*280,x=cos(a)*r,z=sin(a)*r;if(ok(x,z,30))return at(x,z,atan2(-x,-z))}
  return at(-4.2,0,-PI/2)}
 /* a person who joined late, made the same way on every machine from {id, own, name, ap} */
-function mkLate(d,p,yaw){const e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[...p],yaw,look:yaw});headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}else if(e.lt)e.lt.lit=1;
+function mkLate(d,p,yaw){const e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[...p],yaw,look:yaw});/* their worn things: built a few ms a frame, shown once ready (14-kit kitSoon) */kitSoon(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}else if(e.lt)e.lt.lit=1;
  e.pos[1]=surf(e.pos[0],e.pos[2],500);e.late=1;refreshHold(e);return e}

@@ -199,7 +199,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
       WW.spb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, WW.spb);
       gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribDivisor(4, 1);
       gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(5, 1);
-      WW.psp = prog(WSPV, WSPF);
+      WW.psp = WW.psp || prog(WSPV, WSPF);
     }
     /* one buffer kept between frames (a new one each frame left the collector behind on slow machines) */
     if (!WW.spa || WW.spa.length < SPRAY.length * 8) WW.spa = new Float32Array(max(512, SPRAY.length * 8 * 2));
