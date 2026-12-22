@@ -82,7 +82,7 @@ const kitKey = A => [A.f, A.hat, A.hair, A.beard, A.scarfOff ? 1 : 0].join();
 const kitRes = () => Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, KIT_RESC = .0105;
 function kitPut(C, k, m) {
   C.set(k, m);
-  if (C.size > 24) { const [f] = C.keys(); if (f != k) { const o = C.get(f); o.va && gl.deleteVertexArray(o.va); C.delete(f) } }
+  if (C.size > 24) { const [f] = C.keys(); if (f != k) { const o = C.get(f); delVAO(o.va); C.delete(f) } }
 }
 /* the fine kit, built now if it is not there yet */
 function kitOf(A) {
