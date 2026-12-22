@@ -121,6 +121,9 @@ globalThis.__SK = {
 /* the soak in a game already loaded into E (lib-node-sim's nodeNight, or lib-node-game's bootNode with drawing) */
 function install(E, {me = 'ai', chaos = 1, draw = 0} = {}) {
   E(CHAOS + ';0');
+  /* the game fences each piece of a frame (00-core oops/fenced: skipped, logged once, the frame goes on); every one
+     that is caught there counts here as the exception it is */
+  E(`if(typeof oops=='function'&&!oops.soak){const o=oops;oops=(k,x)=>{__SK.rec(x,'fenced '+k);return o(k,x)};oops.soak=1}0`);
   /* the player's own person: an AI, or chaos input (idle between) */
   E(`readInput=e=>{const s=__SK.F.get(e.id);return s?__SK.fuzz(e,s):{...IDLE,yaw:e.look,pitch:e.pitch||0}};0`);
   const setup = () => {

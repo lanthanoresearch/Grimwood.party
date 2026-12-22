@@ -48,3 +48,13 @@ function hsh(x,z,k=0){let h=Math.imul(x|0,374761393)^Math.imul(z|0,668265263)^Ma
 function h3(x,y,z){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(z|0,2147483647-5);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
 function n3(x,y,z){const X=floor(x),Y=floor(y),Z=floor(z);x-=X;y-=Y;z-=Z;const u=x*x*(3-2*x),v=y*y*(3-2*y),w=z*z*(3-2*z);
  const l=(a,b,t)=>a+(b-a)*t;return l(l(l(h3(X,Y,Z),h3(X+1,Y,Z),u),l(h3(X,Y+1,Z),h3(X+1,Y+1,Z),u),v),l(l(h3(X,Y,Z+1),h3(X+1,Y,Z+1),u),l(h3(X,Y+1,Z+1),h3(X+1,Y+1,Z+1),u),v),w)*2-1}
+/* the last line of defence against a frozen screen. The frame loop (85-fx-camera-input) asks for the next frame before
+   it runs one, so an exception thrown every frame used to stop everything after it, every frame: no drawing, no input,
+   a frozen screen. Each piece of a frame (one person's or monster's step, one draw pass, the sound, the HUD) now runs
+   fenced off: a piece that throws is skipped for that frame and the rest of the frame still runs and draws. Never
+   silent: each distinct error is logged once with its stack (console.error) and counted in OOPS, so the bug behind it
+   is seen and fixed (scripts/soak-errors.mjs and scripts/test-fenced.mjs fail on any). */
+const OOPS=new Map();
+function oops(k,x){const m=String(x&&x.message||x),key=k+'|'+m,o=OOPS.get(key)||OOPS.size>60&&OOPS.get('more');if(o){o.n++;return}
+ OOPS.set(OOPS.size>60?'more':key,{k,n:1,at:Date.now(),msg:m,stack:String(x&&x.stack||x)});console.error('Grimwood.Party: '+k+' threw and was skipped this frame, the game goes on: '+(x&&x.stack||x))}
+function fenced(k,f,a,b){try{return f(a,b)}catch(x){oops(k,x)}}
