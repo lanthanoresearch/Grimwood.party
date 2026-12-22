@@ -32,6 +32,8 @@ half of a night), never a reason or an apology. Think of the menus of a finished
    "Find 3 fuses" with a small "Search the lantern-lit places".
 3. **The results** start with what happened in a few big words ("You survived", "It got you all"), then who was the monster, then the
    rest, quietly.
+   (In a picture of an upright phone "Dawn / 5 people lived to see the sun." of the sunrise still lay over the list of people. Play a
+   night to its end at normal speed and see whether it does that; the same words must never be on screen twice.)
 4. **Play, join, open games, the lobby, setup and Advanced options, saved setups, Settings, Friends, profiles, achievements, notifications,
    the pause screen, How to play, the first-night teaching, the waiting line, dialogs:** apply the rule to all of them. Setup shows the few
    things that matter; the rest sits under Advanced options. "How to play" is a key and a verb ("Run", "Aim", "Grab"), the goal in one
