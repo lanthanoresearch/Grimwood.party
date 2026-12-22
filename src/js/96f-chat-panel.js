@@ -321,9 +321,10 @@ function vMeUI() {
 /* names of the people whose voice reaches you while they talk (and you) */
 function vListUI() {
   const T = $('vT'); if (!T) return;
-  const rows = [];
+  const rows = [], night = chatNight();
+  /* never during a night (owner msg 121): you hear people or you do not. Only your own open microphone shows */
   if (VC.live && VC.talk) rows.push(['You', 'me']);
-  for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, P.rule == 'flat' && chatNight() ? 'dead' : '']);
+  if (!night) for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, '']);
   T.textContent = '';
   for (const [n, c] of rows) { const r = el('p', c); r.innerHTML = svg('mic'); r.append(el('span', null, n)); T.append(r) }
   if (!$('chP').hidden && CHP.tab == 'voice') { clearTimeout(vListUI.t); vListUI.t = setTimeout(() => chpDraw(), 120) }
