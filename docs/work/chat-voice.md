@@ -33,7 +33,8 @@ Owner message 87 (verbatim in docs/OWNER_REQUESTS.md).
 
 ## Status (stream/chat-voice)
 Built and tested; see each file's header for the details.
-- Age: `src/js/96a-age.js` (asked once after the warning; minors keep only the day they turn 18; the account keeps the
+- Age: `src/js/96a-age.js` (asked once after the warning; minors keep only the month they turn 18 (stored as the 1st of
+  the month after it, so never the birthday or its day); the account keeps the
   stricter answer; `acct` op `age` in `server/social.js`). Settings > Voice and chat shows it; a minor cannot change it.
 - Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, the dead talk to
   the dead), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
@@ -43,20 +44,37 @@ Built and tested; see each file's header for the details.
   the server only queues sealed boxes in memory for 3 days).
 - Voice: `src/js/96e-voice.js` (WebRTC mesh with perfect negotiation, HRTF, distance, walls/hills/trunks occlusion,
   forest/room/cave echo, push to talk on B or the mic button, open mic with a noise-following gate, per-person volume
-  and mute, the echo-cancel loopback). Rules: living hunters are heard from where they stand by everyone near; the
-  creature only by another creature; the dead only by the dead; in the lobby and on the results everyone, plainly.
+  and mute, the echo-cancel loopback). Rules: living hunters are heard from where they stand by the living hunters
+  and the dead near them; the creature is not a voice participant (it neither hears the hunters nor is heard by
+  them; it talks only to another creature); the dead only by the dead; in the lobby and on the results everyone,
+  plainly. Voice keeps going while the page is only out of focus (alt-tab, the notification shade), stops when the
+  page is hidden, and comes back with the page even on the pause screen (`src/js/97-life.js`). A connection that
+  will not come up says why (a toast once, and the Voice tab while it lasts).
 - Masking: `src/js/96d-voice-mask.js` (AudioWorklet phase vocoder with the spectral envelope kept apart).
 - UI: `src/js/96f-chat-panel.js`, `src/css/social3-chat.css` (the panel: This game / Friends / Voice with mute, volume,
   block, report; the dock beside Leave, on the pause screen and the results; the phone mic button and chat button in a
   night; Settings > Voice and chat).
-- TURN: `deploy/turnserver.conf`, `deploy/install-turn.sh` (optional, not run by install.sh), `deploy/TURN.md`.
+- TURN: `deploy/turnserver.conf`, `deploy/install-turn.sh` (run by `deploy/install.sh` every time, so the live server
+  sets it up on its next installer update; `TURN=0` skips it), `deploy/TURN.md`.
+- Safety on the server: in a night the dead's chat reaches only the dead (the host's `lob` lists who is dead); reports
+  are read with `node server/reports.mjs`, and `ban <account>` keeps someone out of game chat and voice. Block and
+  Report sit in plain sight: tap a name in the chat, or the People tab (Voice for adults) with Block and Report on
+  each row for anyone under 18.
 - Tests: `scripts/test-chat-server.mjs`, `scripts/test-filter.mjs`, `scripts/test-voice-mask.mjs`,
   `scripts/test-chat-voice.mjs` (three real pages with a fake microphone through the real server: chat, minors, PII,
   voice by distance and through a wall, masking heard at the other end, the dead, leaving, friend messages),
-  `scripts/shots-chat-phone.mjs` (phone screenshots).
+  `scripts/shots-chat-phone.mjs` (phone screenshots), `scripts/shots-chat-night.mjs` (a night on desktop and phones:
+  the HUD and mic button, leaving and coming back with voice, the pause screen, a failed connection, a minor's People).
 
 Round 2 (after the interruption): the mask now sends one channel (a silent second one halved the voice); reconnecting
 no longer ping-pongs (a connection made in answer to an offer does not ask for a new one); a connected call is not
 hung up for a late heartbeat, and time a page spends stopped does not count against the others; the voice-mask
 speed test measures CPU time. `scripts/test-chat-voice.mjs` passes end to end (`FAST=1` skips the masking check and
 the lobby screenshots; `QUICK=1` stops after the lobby). On a very busy machine it takes 20+ minutes.
+
+Round 3 (critic fixes): voice no longer goes silent when the page loses focus during a night (it shared the game's
+audio clock, which the away handler stopped); the TURN relay is installed by install.sh; failed voice connections
+explain themselves; the creature does not hear the hunters; the e2e test survives slow screenshots and draws the
+night for its pictures; the phone mic button moved to the top bar beside the chat button; minors keep only the month;
+Block and Report are easy to find, and reports can be read and acted on; the server keeps the dead's chat among the
+dead. Voice for the dead cannot be policed by the server (peer to peer): the pages decide who sends to whom.

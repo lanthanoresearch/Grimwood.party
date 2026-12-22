@@ -20,7 +20,12 @@ for (const [tag, vp] of [['up', {width: 390, height: 844}], ['side', {width: 844
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`setDev('touch',1);0`); await p.waitForTimeout(1500);
-  const shot = async n => { await p.waitForTimeout(450); await p.screenshot({path: join(out, 'phone-' + tag + '-' + n + '.png')}); console.log('shot', tag, n) };
+  /* a dialog or the panel is shot once it has finished fading in (a fixed wait was too short on a busy machine) */
+  const shot = async n => {
+    await p.waitForTimeout(450);
+    try { await p.waitForFunction(() => [...document.querySelectorAll('#dlg:not([hidden]), #dlg:not([hidden]) .dlg, #chP:not([hidden])')].every(e => getComputedStyle(e).opacity == '1'), null, {timeout: 20000}) } catch (e) {}
+    await p.screenshot({path: join(out, 'phone-' + tag + '-' + n + '.png'), timeout: 240000}); console.log('shot', tag, n);
+  };
   await E(`ageAsk()`); await shot('1-age');
   await E(`$('dlgR').querySelector('button').click()`); await p.waitForTimeout(200); await shot('2-birthday');
   await E(`dlgClose(1);AGE.v='a';ageSave();0`);

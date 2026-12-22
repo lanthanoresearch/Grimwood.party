@@ -75,7 +75,15 @@ async function player(name, age, vp = {width: 1280, height: 720}, mobile) {
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await sleep(150) } log('timed out:', name, what); ok(false, name + ': ' + what); return false };
   return {p, E, until, name};
 }
-const shot = async (P, n) => { await P.p.screenshot({path: join(shots, n + '.png'), timeout: 120000}); log('shot', n) };
+/* a screenshot on a busy machine can take minutes: it never ends the run (the checks matter more), and a dialog or
+   panel is shown only once it has finished fading in */
+const shot = async (P, n) => {
+  try { await P.p.waitForFunction(() => [...document.querySelectorAll('#dlg:not([hidden]), #dlg:not([hidden]) .dlg, #chP:not([hidden])')].every(e => getComputedStyle(e).opacity == '1'), null, {timeout: 20000}) } catch (e) {}
+  for (let i = 0; i < 2; i++) try { await P.p.screenshot({path: join(shots, n + '.png'), timeout: 240000}); log('shot', n); return } catch (e) { log('screenshot failed', n, e.message.split('\n')[0]) }
+};
+/* the frame loop does not run under __T: draw the night by hand; and keep the fading chat lines on screen for
+   the picture (copies of them, without their fade timers) */
+const drawNight = P => P.E(`(()=>{for(let i=0;i<3;i++)try{draw(.016)}catch(e){}const f=$('chF'),c=[...f.children].map(x=>{const y=x.cloneNode(true);y.classList.remove('old');y.style.animation='none';return y});f.textContent='';f.append(...c);return c.length})()`);
 const age18 = (() => { const d = new Date(); d.setFullYear(d.getFullYear() + 3); return d.toISOString().slice(0, 10) })();
 const [A, B, C] = await Promise.all([player('Wren', {v: 'a'}), player('Hollis', {v: 'a'}), player('Pip', {v: 'm', at: age18})]);
 for (const P of [A, B, C]) await P.until(`Net.kind=='online'&&ACCT.ready`, 'online and signed in');
@@ -89,6 +97,9 @@ const code = await A.E('LB.code');
 for (const P of [B, C]) { await P.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`); await P.until(`!$('lobby').hidden&&LB.in`, 'in the lobby') }
 await A.until(`LB.players.length>=3`, 'everyone in the lobby');
 const ids = {A: await A.E('Net.id'), B: await B.E('Net.id'), C: await C.E('Net.id')};
+/* a joiner's lobby lists everyone (a screenshot once showed it empty) */
+await C.until(`$('plist').children.length>=3`, 'the joiner\'s lobby lists the people');
+log('joiner lobby', await C.E(`JSON.stringify({rows:$('plist').children.length,names:[...$('plist').children].map(l=>l.textContent.slice(0,20)),op:[...$('plist').children].map(l=>getComputedStyle(l).opacity),pc:$('pcount').textContent})`));
 
 /* game chat */
 ok(await A.E(`chatWhy()==''`) && await C.E(`chatWhy()!=''`), 'game chat is open to the adults and closed to the minor');
@@ -195,14 +206,15 @@ ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='idle';0`);
 /* and A (on its own page, alive) does not send to someone it may not reach: the creature-only rule */
 ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunter is heard from where they stand');
+ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringify(ids.A)},Net.id);G.me.mon=m;return r})()`) === '', 'the creature does not hear the hunters talk');
 
 /* the fading lines in a night and the talking light */
 await B.E(`__put(${X0 + 4},${Z0},${X0},${Z0})`);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
 await B.until(`$('vT').children.length>0`, 'the talking light shows who is talking', 8000);
-await sleep(300); await shot(B, '04-night-lines');
-await B.E(`chatQuick(true);$('chQi').value='coming';0`); await sleep(200); await shot(B, '05-quick-line'); await B.E(`chatQuick(false)`);
+await sleep(300); log('lines on screen', await drawNight(B)); await shot(B, '04-night-lines');
+await B.E(`chatQuick(true);$('chQi').value='coming';0`); await sleep(200); await drawNight(B); await shot(B, '05-quick-line'); await B.E(`chatQuick(false)`);
 
 /* ---------- leaving: the game's chat is gone ---------- */
 await B.E(`leaveGame()`);
