@@ -6,12 +6,13 @@
 // frames (standing, walking, running, crouching, crawling, holding a light, aiming, swimming, in the creature's hands,
 // knocked down, dead) and seen from all round, above and below, a pixel fails when
 //   - a covered part of the body is seen in front of the outside of the cloth it is under, or, deeply covered, with no
-//     cloth behind it at all; and going straight out from the body there meets no cloth that belongs over it. (With
+//     cloth behind it at all (close-fitting cloth: a skirt or a cape rides up as the limbs bend, and shows more of them); and going straight out from the body there meets no cloth that belongs over it. (With
 //     cloth over it, it is only being looked at through an opening: up a sleeve, in at a slit or a neckline.) Parts
 //     that face an opening even when standing still (the insides of the thighs over a coat's hem), with no cloth close
 //     beneath them, are not held to that; or
 //   - bare skin of the head shows with a hat, mask or hood close round it on all sides, and it is not at one of the
-//     holes cut for the eyes or the face (whatever the garment itself claims to cover); or
+//     holes cut for the eyes or the face (whatever the garment itself claims to cover; masks: in front of the ears); or
+//   - a piece of the body that was left out because it is covered would have been in sight: a hole is being looked into; or
 //   - the clothes under the scarf come up through it: cloth just in front of the scarf with the scarf round it. (Along
 //     the line where a roll rests on a shoulder it sinks in a little, as soft things do.)
 // Part 2, the body: every triangle between the neck and the middle of the thigh, at every level of detail, is drawn as
@@ -32,11 +33,11 @@ let fails = 0;
 /* ---------- the poses: a person driven through the game's own frames, bone matrices copied at chosen moments ---------- */
 await g.E(`window.__poses=(ap)=>{const h=G.me;h.ap=ap;h.lt=null;h.tool=null;refreshHold(h);if(window.__away==null){window.__away=1;window.__home=[...h.pos];
   for(const e of G.ents)if(e!==h){e.pos=[e.pos[0]+90,0,e.pos[2]+90];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9)}}
-  const fresh=()=>{Object.assign(h,{state:'ok',st:0,life:maxLife(h),vel:[0,0,0],ground:true,crouch:0,prone:false,wsw:0,aim:false,kst:0,by:null,use:null,act:null,seat:null,limb:[1,1,1,1],cut:[0,0,0,0],wound:[0,0,0,0]});h.pos=[...__home];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.rig.rag=null;h.rig.first=1;WB.fake=null;IN.yaw=0;IN.pitch=-.1;IN.st=0;IN.d={}};fresh();
+  const fresh=()=>{Object.assign(h,{state:'ok',st:0,life:maxLife(h),vel:[0,0,0],ground:true,crouch:0,prone:false,wsw:0,aim:false,kst:0,by:null,use:null,act:null,seat:null,limb:[1,1,1,1],cut:[0,0,0,0],wound:[0,0,0,0]});h.pos=[...__home];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.rig=new Rig(false);h.rig.first=1;h.anim=null;h.grabT=0;h.esc=0;WB.fake=null;IN.yaw=0;IN.pitch=-.1;IN.st=0;INM.prone=0;INM.taps=[];IN.d={}};fresh();
   /* the rest pose itself: the clothes are built on it */
   const I=new Float32Array(h.rig.B.length);for(let b=0;b<I.length/16;b++){I[b*16]=I[b*16+5]=I[b*16+10]=I[b*16+15]=1}
   const out=[{n:'rest',B:I}],snap=n=>out.push({n,B:Float32Array.from(h.rig.B)}),run=(d,f,every,name)=>{for(let i=0;i<f;i++){IN.d=d;T0+=1/30;h.life=max(h.life,20);logic(1/30);if(every&&i%every==every-1)snap(name+i)}};
-  run({},30,0);snap('stand');
+  run({},45,0);snap('stand');
   run({fwd:1},36,12,'walk');
   run({fwd:1,run:1},42,6,'run');
   run({},20,0);run({crouch:1},30,0);snap('crouch');run({crouch:1,fwd:1},24,8,'crouchwalk');run({},30,0);
@@ -52,10 +53,10 @@ await g.E(`window.__poses=(ap)=>{const h=G.me;h.ap=ap;h.lt=null;h.tool=null;refr
   fresh();run({},5,0);return out};0`);
 
 /* a look: its meshes and its cut body, built exactly as the game builds them; lod: which level of the body */
-await g.E(`window.__look=(ap,fine)=>{const holes=ap=>{const pr=kitPrims(ap);if(!pr.some(q=>q.wr!=null))return null;const s=pr.filter(q=>q.sub),F=OUTF.F||(()=>{const q=humFactsG();let r;while(!(r=q.next()).done);return r.value})(),H=new Uint8Array(F.nv);
-    for(let i=0;i<F.nv;i++){const p=kitUnwarp(F.P[i*3],F.P[i*3+1],F.P[i*3+2]);if(HUM.cpu.vtx[i*HUMV+16]||s.some(q=>sdPrim(q,p[0],p[1],p[2])<.012))H[i]=1}return H};OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
+await g.E(`window.__look=(ap,fine)=>{const holes=ap=>{const pr=kitPrims(ap);if(!pr.some(q=>q.wr!=null))return null;const s=pr.filter(q=>q.sub),mk=pr.filter(q=>q.wr!=null).every(q=>q.mask||q.strap),F=OUTF.F||(()=>{const q=humFactsG();let r;while(!(r=q.next()).done);return r.value})(),H=new Uint8Array(F.nv);
+    for(let i=0;i<F.nv;i++){const p=kitUnwarp(F.P[i*3],F.P[i*3+1],F.P[i*3+2]);if(HUM.cpu.vtx[i*HUMV+16]||s.some(q=>sdPrim(q,p[0],p[1],p[2])<.012)||mk&&abs(atan2(p[0],p[2]+.015))>1.15)H[i]=1}return H};OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
   const c=cutBodyOf(ap,o,fine),k=kitPrims(ap).some(q=>!q.sub)?sdfMesh(kitPrims(ap),fine?kitRes():KIT_RESC,kitWarp):null;
-  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hole:holes(ap),hair:hairOf(ap),cover:coverOf(ap)}};0`);
+  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,inner:c&&c.inner,kind:o&&o.cov&&o.cov.under,wm:kitPrims(ap).filter(q=>q.wr!=null).map(q=>q.mat),l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hole:holes(ap),hair:hairOf(ap),cover:coverOf(ap)}};0`);
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,T:COV_T,B:COV_B,F:HUMF,NECK:HUMNECK,BN})`);
 const nv = HU.n, bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, nv * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset, nv * 44);
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
@@ -97,19 +98,27 @@ function overAt(L, S, bix, t, w, dir = 1) {
 }
 /* one look in one pose: the failing pixels over all views */
 function judge(L, l, S, save) {
-  const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0, hole: 0}; let worst = 0, at = NONE;
+  const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0, hole: 0, gap: 0}; let worst = 0, at = NONE;
   const back = i => L.c ? L.c.V[i * 4 + 1] / 255 : 0, tk = i => L.c ? L.c.V[i * 4] / 255 * HU.T : 0;
   const mid = [0, 1, 2].map(a => { let lo = 1e9, hi = -1e9; for (let i = a; i < b.P.length; i += 3) { lo = Math.min(lo, b.P[i]); hi = Math.max(hi, b.P[i]) } return (lo + hi) / 2 });
+  const gone = L.c && L.inner && L.inner[l] && L.inner[l][1] ? L.c.ix.subarray(L.inner[l][0], L.inner[l][0] + L.inner[l][1]) : null, faceIn = i => HU.u8[i * 44 + 16] != 0;
   for (const D of DIRS) {
     const C = camera(D, mid, W, W, PX), F = frame(W, W);
     draw(F, C, b.P, bix, 0, {bias: L.bias}); if (o) draw(F, C, o.P, L.o.idx, 1, {bias: L.obias}); if (k) draw(F, C, k.P, L.k.idx, 2);
     /* pixels to look into: a covered bit of the body, or cloth that lies under the scarf */
-    const Q = new Map();
+    const Q = new Map(), G_ = new Map();
     for (let q = 0; q < W * W; q++) {
-      if (F.id[q] == 0) { const t = F.tri[q], [x, y, z] = [bix[t], bix[t + 1], bix[t + 2]], bk = Math.min(back(x), back(y), back(z)); if (bk > .3) Q.set(q, {i: x, t, d: F.z[q] - bk * HU.B, deep: Math.min(tk(x), tk(y), tk(z)) >= (L.head[x] > .5 ? .0095 : .0145), front: F.fr[q], nf: 9, nb: 9, v: 0, y: bf[x * 11 + 1]}) }
+      if (F.id[q] == 0) { const t = F.tri[q], [x, y, z] = [bix[t], bix[t + 1], bix[t + 2]], bk = Math.min(back(x), back(y), back(z)); if (bk > .3) Q.set(q, {i: x, t, d: F.z[q] - bk * HU.B, deep: Math.min(tk(x), tk(y), tk(z)) >= (L.head[x] > .5 ? .0095 : .0145) && !(L.kind && L.kind[x] > 1), front: F.fr[q], nf: 9, nb: 9, v: 0, y: bf[x * 11 + 1]}) }
       else if (F.id[q] == 1 && L.scarf) { const t = F.tri[q], x = L.o.idx[t], m = L.o.u8[x * 44 + 16]; if (m != 22 && m != 23 && F.fr[q]) Q.set(q, {i: x, d: F.z[q], cloth: 1, nf: 9, nb: 9}) }
     }
-    if (!Q.size && !L.hole) continue;
+    if (gone) draw(F, C, b.P, gone, 0, {bias: L.bias, each: (q, z, front, t) => {
+      if (!front || z > F.z[q] - .002 || F.id[q] == 3) return;
+      /* in front of the outside of the cloth over it: that is what it was left out for */
+      const id = F.id[q], m = id == 1 ? L.o : id == 2 ? L.k : null; if (m && F.fr[q] && z > F.z[q] - .12) return;
+      if (m && F.fr[q] && !L.out1(m, F.tri[q])) return; if (faceIn(gone[t])) return;
+      if (!G_.has(q)) G_.set(q, gone[t]);
+    }});
+    if (!Q.size && !L.hole && !G_.size) continue;
     const near = (m, P, id) => draw(F, C, P, m.idx, id, {each: (q, z, front, t) => {
       const e = Q.get(q); if (!e) return; const d = z - e.d; if (d < -.004) return;
       const v = m.idx[t]; if (e.cloth && (m.u8[v * 44 + 16] < 22 || m.u8[v * 44 + 16] > 23)) return;
@@ -134,12 +143,13 @@ function judge(L, l, S, save) {
       if (why && hit.length % 25 == 1) { const f = n => (n * 1000).toFixed(0), p3 = (a, i) => [0, 1, 2].map(k => a[i * 11 + k].toFixed(3)).join(' '); console.log(`      view ${DIRS.indexOf(D)} ${kind}: body ${p3(src, e.i)} tuck ${f(tk(e.i))} back ${f(back(e.i) * HU.B)} mm, cloth ${e.nf < 9 ? p3(m, e.v) : '-'} out ${e.nf < 9 && e.id == 1 ? L.o.out[e.v] : ''}, outside ${f(e.nf)} inside ${f(e.nb)} mm behind`) } if (e.nf < 9 && e.nf > worst || !at) { worst = Math.max(worst, e.nf < 9 ? e.nf : 0); at = [kind, ...[0, 1, 2].map(a => +src[e.i * 11 + a].toFixed(2))] }
     }
     if (L.hole && k) {
-      const isK = q => F.id[q] == 2, near_ = (q, d) => { for (let n = 1; n <= 7; n++) if (isK(q + d * n)) return true; return false };
+      const isK = q => F.id[q] == 2 && L.wm.includes(L.k.u8[L.k.idx[F.tri[q]] * 44 + 16]), near_ = (q, d) => { for (let n = 1; n <= 7; n++) if (isK(q + d * n)) return true; return false };
       for (let q = W * 8; q < W * W - W * 8; q++) {
         if (F.id[q] || !F.fr[q]) continue; const t = F.tri[q], i = bix[t]; if (L.head[i] < .5 || L.hole[i] || L.hole[bix[t + 1]] || L.hole[bix[t + 2]] || surf(i)) continue;
         if (near_(q, 1) && near_(q, -1) && near_(q, W) && near_(q, -W)) { bad.hole++; hit.push(q); at = at || ['hole', ...[0, 1, 2].map(a => +bf[i * 11 + a].toFixed(3))] }
       }
     }
+    for (const [q, i] of G_) { bad.gap++; hit.push(q); at = at || ['gap', ...[0, 1, 2].map(a => +bf[i * 11 + a].toFixed(3))] }
     if (save && hit.length) picture(`${save}-${DIRS.indexOf(D)}`, L, F, C, S, bix, hit);
   }
   return {...bad, worst: +(worst * 1000).toFixed(1), at};
@@ -178,6 +188,7 @@ if (part != '2') {
     const pf = arg('poses') && `${arg('poses')}/${bn}.json`;
     const P = pf && existsSync(pf) ? JSON.parse(readFileSync(pf)).map(p => ({n: p.n, B: Float32Array.from(p.B)})) : await g.E(`(()=>{const ap=cleanAp({...AP0,...${JSON.stringify(B)}});return __poses(ap)})()`); poses.set(bn, P);
     if (pf) { mkdirSync(arg('poses'), {recursive: true}); writeFileSync(pf, JSON.stringify(P.map(p => ({n: p.n, B: [...p.B]})))) }
+    { const s = P.find(p => p.n == 'stand'), up = s.B[5]; if (up < .85) { console.log(`  FAIL ${bn}: the standing pose is not standing (${up.toFixed(2)})`); fails++ } }
     if (verbose) console.log(bn, P.map(p => p.n).join(' '));
     for (const [ln, A] of looks) {
       if (only.length && !only.includes(ln)) continue;
@@ -185,7 +196,7 @@ if (part != '2') {
       /* the fine clothes with the nearest body, and (with lod) the coarse ones with each body they are drawn on */
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
         const L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${fine})`);
-        L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
+        L.out1 = (m, t) => !m.out || m.out[m.idx[t]] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]]; L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
         if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.012 : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), str = Math.max(-.6, Math.min(1, ((B.str ?? 2) - 2) / 3)) * .7, mw = [B.sx, Math.max(B.b, 0), Math.max(-B.b, 0), str, 0];
@@ -197,7 +208,7 @@ if (part != '2') {
           if ((isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
           if (poseOnly.length && !poseOnly.includes(ps.n)) continue;
           const S = posed(ps);
-          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`), n = r.skin + r.edge + r.layer + r.hole; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole}, ${r.worst} mm at ${r.at}`);
+          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
         }
         console.log(`  ${tot ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
         if (tot) { fails++; for (const b of verbose ? bad : bad.slice(0, 4)) console.log('         ' + b) }

@@ -11,7 +11,8 @@ const wrapT = q => q.shell ? .011 : q.mat == 9 || q.strap ? .0035 : q.mat == 5 |
    that direction from the middle of the head, up to a third of the way in: a nose stands that far out of a sack */
 function wrapHas(q, pr, p) {
   const zc = -.015, dz = p[2] - zc;
-  if (q.wr) { const a = abs(atan2(p[0], dz)); if (p[1] < q.wr - .03 * smooth(.5, 1.4, a)) return false }   // a hat's lower edge: above the brow, lower at the sides and the back
+  if (q.mask && abs(atan2(p[0], dz)) > 1.3) return false;   // a mask's edge runs down in front of the ears
+  if (q.wr) { const a = abs(atan2(p[0], dz)); if (p[1] < q.wr - .014 * smooth(.5, 1.4, a)) return false }   // a hat's lower edge: above the brow, lower at the sides and the back
   /* its holes: the eyes of a mask, the open front of a hood */
   for (const s of pr) if (s.sub && !!s.open == !!q.shell && sdPrim(s, p[0], p[1], p[2]) < .004) return false;
   for (let k = 1; k > .64; k -= .07) if (sdPrim(q, p[0] * k, p[1], zc + dz * k) < 0) return true;

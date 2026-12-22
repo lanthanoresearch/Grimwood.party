@@ -213,10 +213,10 @@ function* bodyLayer(o, F, tris, sel, opt) {
   /* what it covers: the body it is made on, and what its hanging hem hangs over (not where a coat is split) */
   const hm = opt.hem; let y0 = 9; if (hm) for (let i = 0; i < nv; i++) if (T[i] > 0 && hm.test(i)) y0 = min(y0, FP[i * 3 + 1]);
   for (let i = 0; i < nv; i++) {
-    if (T[i] > 0) o.under[i] = max(o.under[i], hm && FP[i * 3 + 1] < y0 + .1 ? 2 : 1);
+    if (T[i] > 0) o.under[i] = max(o.under[i], hm && FP[i * 3 + 1] < y0 + .1 ? 3 : 1);
     else if (hm && FP[i * 3 + 1] < y0 + .02 && FP[i * 3 + 1] > y0 - hm.len && F.arm[i] < .1 && F.hand[i] < .02) {
       if (hm.split) { const a = abs(atan2(FP[i * 3], FP[i * 3 + 2] - envCz(opt.env, y0))); if (a < hm.split + .05 || PI - a < hm.split + .05) continue }
-      o.under[i] = 2;
+      o.under[i] = 3;
     }
   }
   /* edges used by one triangle only are the cloth's open edges */
@@ -584,6 +584,7 @@ function* outfitGen(A, fine) {
   const jac = i => F.fJ[i] > -.004 || F.neck[i] > .5 && F.P[i * 3 + 1] < 1.5;
   const y = i => F.P[i * 3 + 1], nz = i => F.N[i * 3 + 2];
   const bottom = (yy) => i => y(i) < yy && F.arm[i] < .3;
+  /* (with a scarf on there is no collar or bound neckline: the scarf lies there, and in a bent neck they came up through it) */
   const col = (mat, hh, back, off, th) => neckBand(o, F, {E: ER, yAt: a => lerp(topC(a), min(topC(a), 1.5) + back * .6, (1 - cos(a)) * .5), hh, th: th || .006, off, mat, from: .55, to: TAU - .55, puff: a => .06 * sin(a * 5), nb: yy => clamp((yy - 1.44) / .1) * .8, seg: 48});
   const cuff = i => F.arm[i] > .5 ? .5 + .5 * F.aT[i] : 0;   // vr: where along the sleeve (the shader's cuffs)
   const ER = yield* envRest(F);
@@ -599,7 +600,7 @@ function* outfitGen(A, fine) {
     const T = yield* tentMesh(o, F, {mat: 24, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top, hem: a => .83 + .33 * pow(abs(sin(a)), 1.6), ease, fold: .016, th: .005, loose: .45, wsmooth: 1});
     yield;
     const cl = [...o.cv];
-    yield* rideOn(o, neckBand(o, F, {E: T.E, yAt: a => top(a) + .006, hh: .013, th: .011, off: .004, mat: 24, puff: a => .12 * sin(a * 6), seg: 40}), cl);
+    if (!A.sc) yield* rideOn(o, neckBand(o, F, {E: T.E, yAt: a => top(a) + .006, hh: .013, th: .011, off: .004, mat: 24, puff: a => .12 * sin(a * 6), seg: 40}), cl);
     yield* rideOn(o, hoodBack(o, F, T.E, y => ease(clamp((1.47 - y) / .67)) + .01, 24), cl);
   } else if (ol == 2) {/* ghillie suit: a close netting layer over the clothes (and a hood without a hat), then the shaggy strips */
     /* without a hat, a hood over the whole head and the ears, open only round the face */
@@ -614,13 +615,13 @@ function* outfitGen(A, fine) {
       {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
         hem: {test: bottom(cut + .04), len: ol == 5 ? .24 : ol == 3 ? .05 : .04, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 5 : 1, loose: ol == 5 ? .3 : .08, ease: t + .002, thigh: ol == 5 ? .85 : .55, split: ol == 5 ? .1 : 0}});
     yield;
-    col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
-    if (ol == 4) neckBand(o, F, {E: ER, yAt: a => min(topC(a), 1.5) - .005, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
+    if (!A.sc) col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
+    if (ol == 4 && !A.sc) neckBand(o, F, {E: ER, yAt: a => min(topC(a), 1.5) - .005, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
   } else if (ol == 6) {/* thermal cloak: a cape over the shoulders and arms, open down the front, long at the back */
     const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: neckTop(yield* envDown(F), .085), hem: a => .60 + .2 * (1 + cos(a)) / 2,
       ease: f => .014 + .03 * f, op: yy => .2 + .45 * smooth(1.42, .75, yy), fold: .02, th: .006, loose: .5});
     void T; yield;
-    const cl = [...o.cv]; yield* rideOn(o, col(21, .04, .05, .03, .01), cl);
+    const cl = [...o.cv]; if (!A.sc) yield* rideOn(o, col(21, .04, .05, .03, .01), cl);
   } else if (ol == 7) {/* hi-vis vest: straps over the shoulders, deep arm holes, a V neck, hanging loose off the chest */
     const vneck = i => nz(i) > .15 && y(i) > 1.27 + abs(F.P[i * 3]) * 1.7;
     yield* bodyLayer(o, F, tris, i => F.arm[i] < .26 && F.hand[i] < .01 && F.head[i] < .3 && F.neck[i] < .4 && y(i) > .94 && !vneck(i) ? .008 : 0,

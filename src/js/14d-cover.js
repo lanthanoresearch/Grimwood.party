@@ -43,7 +43,9 @@ function* covDepth(F, under, far) {
 }
 /* a garment's cover: per vertex how far to draw the body in (tk), how far back it counts (bk), and whether it is gone
    (cut). The coarse garments are made of big triangles whose edges end a little before the fine ones': more margin */
-const COV_M = [0, .055, .2], COV_K = [0, .022, .03];   // by kind (1 close-fitting, 2 loose): the margin inside an opening, the tuck
+/* by kind (1 close-fitting, 2 loose, 3 a coat's skirt, which can be looked up into as far as it goes: nothing is cut
+   there): the margin inside an opening, the tuck */
+const COV_M = [0, .055, .2, 9], COV_K = [0, .022, .03, .022];
 function* coverGen(F, under, fine) {
   const D = yield* covDepth(F, under, .3), nv = F.nv, tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv), s = fine ? 0 : .03;
   for (let i = 0; i < nv; i++) {
@@ -52,7 +54,7 @@ function* coverGen(F, under, fine) {
       thin = (F.arm[i] > .5 ? .7 : 1) * smooth(.03, .13, hypot(F.P[i * 3], (F.P[i * 3 + 1] - .86) * .8));
     tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, .012, d) * (F.arm[i] > .5 ? .04 : .075) / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
   }
-  return {tk, bk, cut};
+  return {tk, bk, cut, ...(window.__FIT ? {under: under.slice()} : {})};
 }
 
 /* ---------- hats, hoods and masks ----------
@@ -68,7 +70,7 @@ function* headCover(A) {
   const F = OUTF.F || (yield* humFactsG()), pr = kitPrims({...A, hair: 0, beard: 0}), nv = F.nv, under = new Uint8Array(nv); if (!pr.some(q => q.wr != null)) return null;
   for (const s of yield* wrapSets(F, pr)) for (let i = 0; i < nv; i++) if (s.on[i]) under[i] = 1;
   const D = yield* covDepth(F, under, .06), tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv);
-  for (let i = 0; i < nv; i++) { if (!under[i]) continue; const d = D[i]; tk[i] = 255 * smooth(.002, .02, d) * .01 / COV_T; bk[i] = 255 * smooth(0, .006, d) * .02 / COV_B; cut[i] = d > .014 ? 1 : 0 }
+  for (let i = 0; i < nv; i++) { if (!under[i]) continue; const d = D[i]; tk[i] = 255 * smooth(.002, .02, d) * .01 / COV_T; bk[i] = 255 * smooth(0, .006, d) * .02 / COV_B; cut[i] = d > .022 ? 1 : 0 }
   return {tk, bk, cut};
 }
 
