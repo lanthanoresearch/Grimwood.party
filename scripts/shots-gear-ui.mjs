@@ -28,7 +28,7 @@ await E(`ME.ap=cleanAp({...ME.ap,ol:5,oc:2,sc:1});menuScene();openCust('clothing
 const sub = n => E(`(()=>{const b=[...document.querySelectorAll('.csubs button')].find(b=>b.textContent==${JSON.stringify(n)});if(!b)throw new Error('no sub-tab ${n}');b.click();return 0})()`);
 await sub('Body'); await tick(2);
 await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=ol]');if(!c)throw new Error('no outer layer cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('2-outer-layers');
-await E(`ME.ap=cleanAp({...ME.ap,hat:1});menuScene()`); await sub('Head'); await tick(20);
+await E(`setAp({...ME.ap,hat:1});0`); await sub('Head'); await tick(20);
 await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=hat]');if(!c)throw new Error('no hat cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('3-hats');
 await E(`CUST.tab='kit';MENU.view='hands';custUI()`); await tick(20); await shot('4-kit');
 await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=so]');if(!c)throw new Error('no belt cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('4b-kit-belt');
