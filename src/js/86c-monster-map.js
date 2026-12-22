@@ -65,7 +65,7 @@ function drawMap(me) {
       c.fillStyle = 'rgba(205,48,28,.24)'; c.strokeStyle = 'rgba(232,84,56,.9)';
       c.beginPath(); c.arc(x, y, max(9, rw * k), 0, TAU); c.fill(); c.stroke();
     } else {
-      const a = atan2(y, x), w = clamp(atan(rw / max(dw, 1)), .1, .55), ex = cos(a) * lim, ey = sin(a) * lim;
+      const a = atan2(y, x), w = clamp(Math.atan(rw / max(dw, 1)), .1, .55), ex = cos(a) * lim, ey = sin(a) * lim;
       c.strokeStyle = 'rgba(232,84,56,.5)'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, lim + 9, a - w, a + w); c.stroke();
       c.save(); c.translate(ex, ey); c.rotate(a); c.fillStyle = 'rgba(240,96,64,.95)';
       c.beginPath(); c.moveTo(14, 0); c.lineTo(-4, -10); c.lineTo(1, 0); c.lineTo(-4, 10); c.closePath(); c.fill(); c.restore();

@@ -12,7 +12,7 @@ export async function boot({out = '.shots-gameplay', role = 'h', w = 640, h = 40
   out = resolve(out); mkdirSync(out, {recursive: true});
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required',
     /* one process for the GPU: on a shared, loaded machine the separate GPU process gets killed for memory */
-    '--in-process-gpu', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
+    ...(process.env.GP_OUTPROC ? [] : ['--in-process-gpu']), ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
   try { return await boot2(b, {out, role, w, h, day, quality, pre, seed}) } catch (err) { await b.close().catch(() => {}); throw err }
 }
 async function boot2(b, {out, role, w, h, day, quality, pre, seed}) {

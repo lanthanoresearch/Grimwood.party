@@ -1,0 +1,23 @@
+/* the monster choice in game setup (39b-monsters) */
+.seg.mk button{padding:4px 6px}
+/* Map of the night, on the results (92b-night-map) */
+.nmb{justify-self:start;animation:fade 1s .6s both}
+#nmap{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605;overflow:auto}
+.nmc{width:min(1180px,100%)}
+.nmw{display:grid;grid-template-columns:minmax(0,auto) minmax(220px,300px);gap:20px;align-items:start;justify-content:center}
+#nmC{width:min(82dvh,64vw);aspect-ratio:1;border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 50px rgba(0,0,0,.6);background:#0b0f0b;display:block}
+.nms{display:grid;gap:12px;align-content:start;max-height:82dvh;overflow:auto}
+.nmkey{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--dim);font-size:14px;margin:0}
+.nmkey span{display:inline-flex;align-items:center;gap:6px}
+.nmkey .k{width:12px;height:12px;display:inline-block;border-radius:50%}
+.nmkey .k.s{background:#e8d6a8;box-shadow:0 0 0 2px #000}.nmkey .k.e{border:2.5px solid #9fc4d8}.nmkey .k.m{border:3px solid #d7261e}
+.nmkey .k.p{background:#f0b866;box-shadow:0 0 8px #f0b866}.nmkey .k.w{background:#e9e2cf;border-radius:1px;transform:rotate(45deg) scale(.8)}
+.nmkey .k.x{border-radius:0;background:linear-gradient(45deg,transparent 40%,#e0372a 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#e0372a 40% 60%,transparent 60%)}
+.nml{display:grid;gap:4px}
+.nmk{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:rgba(236,229,214,.04);min-height:var(--hit-s,40px)}
+.nmk i{width:14px;height:4px;border-radius:2px}
+.nmk.mon i{height:5px;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.6) 3px 5px)!important}
+.nmk b{font-weight:600}.nmk span{color:var(--dim);font-size:14px}
+.nmk[aria-pressed=true]{border-color:var(--ink);background:rgba(236,229,214,.1)}
+@media (max-aspect-ratio:1/1){.nmw{grid-template-columns:1fr}#nmC{width:min(92vw,62dvh);justify-self:center}.nms{max-height:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#nmap{padding:calc(6px + var(--st)) calc(12px + var(--sr)) calc(6px + var(--sb)) calc(12px + var(--sl))}.nmc .vh{min-height:36px}#nmC{width:min(80dvh,56vw)}.nms{max-height:80dvh}.nmw{gap:12px}}

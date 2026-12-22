@@ -225,7 +225,7 @@ function resScene(R, hist) {
     E.push(e);
   });
   R.M.forEach((m, i) => {
-    const e = mkMonster({id: m.id, pos: at((i - (R.M.length - 1) / 2) * 5 + (R.M.length < 2 ? 1.6 : 0), -9 - i), yaw: y0, life: m.lf || 1, maxLife: m.ml, skin: m.sk});
+    const e = mkMonster({id: m.id, pos: at((i - (R.M.length - 1) / 2) * 5 + (R.M.length < 2 ? 1.6 : 0), -9 - i), yaw: y0, life: m.lf || 1, maxLife: m.ml, skin: m.sk, mtype: m.mt == 1 ? 1 : 0});
     e.look = y0; e.gore = m.g; e.vel = [0, 0, 0]; RS.at.push([...e.pos]);
     for (let k = 0; k < 6; k++) e.rig.update(e, .033, surf);
     E.push(e);
@@ -248,7 +248,7 @@ function resScene(R, hist) {
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || (m.mt == 1 || R.M.some(q => q.mt == 1) ? MTYPES[m.mt == 1 ? 1 : 0].name : monName(m.sk ?? i, R.M.length)), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
   if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end');
