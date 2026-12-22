@@ -5,8 +5,8 @@
    Each stat: {k, name, unit, base, feat, kit, total} so the UI can show base + your points + your kit. */
 const STAT_DEF=[
  {k:'speed',name:'Run speed',unit:'m/s',feat:'sp',fmt:1},
- {k:'stamina',name:'Stamina',unit:'breath',feat:'sta',fmt:0},
- {k:'health',name:'Toughness',unit:'life',feat:'tg',fmt:0},
+ {k:'stamina',name:'Stamina',unit:'%',feat:'sta',fmt:0},
+ {k:'health',name:'Toughness',unit:'%',feat:'tg',fmt:0},
  {k:'strength',name:'Strength',unit:'%',feat:'str',fmt:0},
  {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0},
  {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},

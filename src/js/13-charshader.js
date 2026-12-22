@@ -100,7 +100,7 @@ void main(){
    else if(uCover.x>.5&&fC+ns>0.)surf=6;
    else if(uHair.w>.5&&fS+(fb(p*vec3(160.,40.,160.))-.5)*.006>0.)surf=4;
    /* a beard thins out hair by hair at its edge (no hard painted outline), and runs up into sideburns to the hairline */
-   else if(uHair.y>0.&&lips<.5&&(smoothstep(-.0055,.0035,fBe+(fb(p*90.)-.5)*.003)>v3(p*1300.)*.9+.05||p.y>1.6&&p.y<1.7&&abs(p.x)>.062&&fBe>-.016&&fS>-.022&&p.z>-.01))surf=5;
+   else if(uHair.y>0.&&lips<.5&&fBe+(fb(p*90.)-.5)*.003>-.0065)surf=5;
    else if(uHair.z>0.&&mous>.5)surf=5;
    float f=fb(p*14.);
    if(surf==0){/* skin */skin=true;A=uPal[0];
@@ -119,7 +119,9 @@ void main(){
     vec3 cr=vec3(0.,${(HUMLAND.top - .03).toFixed(3)},${HUMLAND.zc.toFixed(3)});vec3 Tr=surf==5?normalize(vec3(sign(p.x)*.3,-1.,.2)):normalize(p-cr);vec3 nr=normalize(vNr);Tr=normalize(Tr-nr*dot(Tr,nr));
     vec3 ttr=normalize(cross(nr,Tr));float u=dot(p,ttr)*1400.,v=dot(p,Tr)*90.;float s=v3(vec3(u,v,0.))*.6+v3(vec3(u*2.7,v*2.,5.))*.4;
     vec3 T=normalize(vT-Ng*dot(vT,Ng)),tt=cross(Ng,T);
-    A=uPal[6]*(.45+.95*s);A=mix(A,A*.5,smoothstep(.01,-.003,(surf==4?fS:fBe)));R=.5;sp=.02;g=tt*(s-.5)*.9;ao*=.75+.25*s;xs=hairSpec(vP,T,uPal[6]+.02,1.)*(.5+s);}
+    A=uPal[6]*(.45+.95*s);A=mix(A,A*.5,smoothstep(.01,-.003,(surf==4?fS:fBe)));
+    /* a beard's edge: the hairs thin out over a few millimetres into the skin (strand by strand, never a cut-out edge) */
+    float bcv=1.;if(surf==5&&uHair.y>0.){bcv=clamp(smoothstep(-.0065,.004,fBe+(fb(p*90.)-.5)*.003)*(.55+.45*s)*1.25,0.,1.);A=mix(uPal[0]*(.88+.24*fb(p*38.)),A,bcv);}R=.5;sp=.02;g=tt*(s-.5)*.9;ao*=.75+.25*s;xs=hairSpec(vP,T,uPal[6]+.02,1.)*(.5+s);g*=bcv;xs*=bcv;}
    else if(surf==1){/* jacket, by style */vec3 q=vec3(abs(p.x),p.y,p.z);A=uPal[1];
     float w=sin(p.x*900.)*sin(p.y*900.);A*=.72+.5*f;A*=.94+.06*w;
     if(uTop==1){float pl=step(.5,fract(p.y*9.+.2))*.5+step(.5,fract((p.x+p.z*.6)*9.))*.5;A=mix(A,A*vec3(.22),pl*.8);float th=step(.5,fract(p.y*36.))*step(.5,fract(p.x*36.));A*=.92+.12*th;}
