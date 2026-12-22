@@ -607,7 +607,7 @@ function modeClock() {
   const me = G.me, hn = id == 'hunt' && me && me.mon && G.md.hn && G.md.hn[me.id], hw = hn && hn > G.t ? 'Howl in ' + ceil(hn - G.t) + ' s · ' : '';
   if (G.inf) return hw + 'No time limit';
   const t = max(0, G.len - G.t), h = floor(t / 3600);
-  return (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
+  return hw + (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
 /* the pause screen's line: the time, who is left, and what has to be done */
 function modePause() {
