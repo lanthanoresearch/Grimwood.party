@@ -48,8 +48,7 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | Client sends | Server replies |
 |---|---|
 | `{t:'host', key}` | `{t:'code', code}`: a new game, with a code no other game has. The sender is its host. (Or `line` when the site is full.) |
-| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, hfc, n, max, cap, mon, len, mode, map, ph, at, full, taken, places}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `host` the name on the host's own row of `P` and `hfc` the host's friend code (from its account: a friend is marked as one), both updated at once by a hand-over; `mode` is `cfg.mode`; `full` 1 when every place is taken, bots included; `taken` of `places` in a night) |
-| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, map, ph, late, at}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `late` 1 when the host lets people join mid-game, the default, 0 when joiners wait for the next night) |
+| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, hfc, n, max, cap, mon, len, mode, map, ph, late, at, full, taken, places}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `host` the name on the host's own row of `P` and `hfc` the host's friend code (from its account: a friend is marked as one), both updated at once by a hand-over; `mode` is `cfg.mode`; `late` 1 when the host lets people join mid-game, the default, 0 when joiners wait for the next night; `full` 1 when every place is taken, bots included; `taken` of `places` in a night) |
 | `{t:'join', code}` to a game with no live host | `{t:'no', code, why:'none'}` immediately |
 | `{t:'join', code}` to a game with 16 sockets, as many people as its host allows (`cfg.cap`, at most 12), or whose host says it is full (`cfg.full`: a night with every place taken, AI places included) | `{t:'no', code, why:'full'}` immediately |
 | `{t:'join', code}` while the site is full | `{t:'line', ...}` (see above) |
@@ -62,7 +61,7 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | `{t:'fr', op, ...}` | `{t:'fr', op, ...}`: friends, presence, invites, notifications, see below |
 | (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting, pub: people in the open woods}` |
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game, so the host can let an AI take over until they are back |
-| (the host left) | `{t:'mig', code, host, old}` to everyone in the game |
+| (the host left) | `{t:'mig', code, host, old}` to everyone in the game; the host that left with `bye` gets `{t:'left', code, host, hfc}`: the name and friend code of whoever hosts now ("You left. Mara is hosting now.") |
 
 A game can be joined at any time: there is no `why:'started'`. With `cfg.late` false ("Let people join mid-game" off) a joiner during a night is held with `hold {why:'next'}` and let into the party on the results (`ok {res:1, nx:1}`), so the next night starts with them.
 
@@ -177,8 +176,8 @@ quietly with `more` and `quiet:1` (at most three times in half an hour); never a
 left in the last 15 minutes; at most once per friend per half hour), `on` (a friend came back after at least ten minutes away and is still in the
 menus 15 s later; not after a reload, not when they went straight into a game; at most once per friend every three
 hours), `test`. At most 12 per hour per account; subscriptions the push service calls gone
-(404/410) are dropped. The payload is `{k, id, n, c?, g?, gn?, h?, more?, quiet?, yes?}` (`gn` the
-game's name, `h` who hosts it); the service worker (`src/sw.js`) writes the words,
+(404/410) are dropped. The payload is `{k, id, n, c?, g?, gn?, h?, o?, more?, quiet?, yes?}` (`gn` the
+game's name, `h` who hosts it, `o` 1 when it is an open game, whose code is not shown); the service worker (`src/sw.js`) writes the words,
 cleans the name with the same filter as the page, and on a tap opens or focuses the game with `?join=CODE`, `?fr=1`
 (the Friends panel) or `?facc=ID` (accept). Pushes only go when no page of that account is showing.
 

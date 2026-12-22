@@ -127,12 +127,15 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
   friend back in the game they were just in, or back online after a moment away, is no news. Pushes: one notification
   per game (tag `play<CODE>`, later friends replace it quietly), the same rules, and none in the first 3 minutes after
   the server starts. Leaving says one line: "You left. Bram is hosting now." (host) or "You left Kestrel.".
+  The server tells the leaving host who really hosts now (`left`; it prefers a player whose page is running, so the page
+  cannot know). The games just left are remembered over a reload; "Not now" on a game's card holds for that game.
 - Who hosts: the server's room meta names the host from the host's own row with its friend code (`hfc`), updated at
   once by a hand-over; the Open games list, the code preview, "Joining...", friend cards, invites and the Friends panel
-  show the game's name, then "Hosted by <name>" with a Friend tag. The mode now reaches the list too (it never did).
+  show the game's name, then "Hosted by <name>" with a Friend tag (two with the same name and host name show their code). The mode now reaches the list too (it never did).
 - Tests: `scripts/test-lobby-host.mjs` (four browsers and the server: leaving from the lobby, mid-night, after a
   hand-over, while friends reconnect; one card per game; hosts in the list, preview, invite; screenshots),
   `scripts/test-net-server.mjs` and `scripts/test-social.mjs` (server side).
+  `scripts/shots-hosts.mjs`: the list, preview, cards and the line with very long names on phones and desktop.
 
 
 ## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97

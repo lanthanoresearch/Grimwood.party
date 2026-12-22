@@ -7,3 +7,6 @@
 .gcard .hby{font-size:14px}
 .gcard>*{min-width:0;overflow-wrap:anywhere}
 @media (max-height:500px) and (min-aspect-ratio:4/5){ .gcard .hby{font-size:13px} }
+/* a card's words take a second line before they are cut (a long game name, a long host name) */
+.nct span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.3}
+.nct b{overflow-wrap:anywhere}

@@ -149,11 +149,13 @@ function openList(rooms) {
   E.hidden = !!rooms.length;
   E.textContent = 'No open games right now. Create one and choose "Anyone" so others can find it, or check back in a minute.';
   const now = Date.now();
+  /* the same name and the same host's name (two people called Sam): only then the code tells them apart */
+  const same = r => rooms.some(x => x != r && gameTitle(x) == gameTitle(r) && hostOf(x).name == hostOf(r).name);
   for (const r of rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
     const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
     /* its name, then who hosts it (a friend marked; 95d-hosts), so games with the same name are told apart */
-    const a = el('div', 'ogn'), hl = el('span', 'ogh'); hl.append(hostEl(r), (hostOf(r).name ? ' · ' : '') + (PHASE[r.ph] || PHASE.lobby) + ' · ' + ago(now - (+r.at || now)));
+    const a = el('div', 'ogn'), hl = el('span', 'ogh'); hl.append(hostEl(r), (hostOf(r).name ? ' · ' : '') + (PHASE[r.ph] || PHASE.lobby) + ' · ' + ago(now - (+r.at || now)) + (same(r) ? ' · ' + r.code : ''));
     a.append(el('b', null, gameTitle(r)), hl);
     /* a night with every place taken (bots count) cannot be joined: shown, and the button does nothing. The night
        you were in yourself always takes you back (the server says so: r.back), full or not; a game you just left
@@ -319,7 +321,7 @@ $('tLate').onclick = () => { if (LB.host) { SET.late = SET.late === false; svL()
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { const t = leaveLine(); if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); if (t) toast(t, 4) }
+function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
 
 /* ---------- starting a night ----------
@@ -655,7 +657,7 @@ function othersHere() {
   ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
   return ids.size;
 }
-function leaveGame() { const t = leaveLine(); store.del('match'); LB.line = null; toMenu(); if (t) toast(t, 4) }   // one plain line (95d-hosts)
+function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); leaveSay(code, h, t) }   // one plain line (95d-hosts)
 function askLeave(then = leaveGame) {
   const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
   const night = G.phase != 'menu' && G.setup && !G.winner;

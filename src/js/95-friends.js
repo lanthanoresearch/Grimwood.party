@@ -288,7 +288,8 @@ function presTxt(f) {
   if (!f.g) return PRES[f.st] || 'Online';
   const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g);
   /* the game by its name and who hosts it ("Kestrel, Dov's game"), unless it is the friend's own */
-  const game = gameTitle(f.g) + (h.name && h.name != cleanName(f.name) ? (h.rel == 'you' ? ', your game' : ', hosted by ' + h.name) : h.name ? ', their game' : '');
+  const own = f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name);
+  const game = gameTitle(f.g) + (!cleanTitle(f.g.name) || !h.name ? '' : own ? ', their game' : h.rel == 'you' ? ', your game' : ', hosted by ' + h.name);
   return [PRES[f.st], game, f.g.full ? 'Full' : n].filter(Boolean).join(' · ');
 }
 const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full);
@@ -324,7 +325,8 @@ function frInvIn(inv) {
   FR.inv = [...FR.inv.filter(x => x.id != inv.id), {...inv, at: Date.now()}];
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
-  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you', text: [gameTitle(g), g.hfc && g.hfc == inv.fc ? 'Their game' : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '),
+  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you to ' + (cleanTitle(g.name) || (g.hfc && g.hfc == inv.fc ? 'their game' : gameTitle(g))),
+    text: [g.hfc && g.hfc == inv.fc ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
@@ -411,7 +413,7 @@ function ncFill(n) {
     for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
     parts.push(r);
   } else if (acts) tx.append(el('small', null, DEV == 'pad' ? 'To answer: pause, then Friends.' : 'To answer: pause (Esc), then Friends.'));
-  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id);
+  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => { ncDrop(o.id); o.no && o.no() };
   parts.push(x);
   c.prepend(...parts);
   c.classList.toggle('act', !!(acts && !pas));
@@ -502,7 +504,7 @@ function frDraw() {
     const inv = FR.inv.filter(i => Date.now() - i.at < 10 * 60e3);
     if (inv.length) {
       L.append(sec('Invites'));
-      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', 'Invited you · ' + [gameTitle(g), g.hfc && g.hfc == i.fc ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
+      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', 'Invited you · ' + [gameTitle(g), !cleanTitle(g.name) ? '' : g.hfc && g.hfc == i.fc ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
         [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')], '', {id: i.id, fc: i.fc, name: i.name, ap: (frById(i.id) || {}).ap})) }
     }
     if (FR.rin.length) {

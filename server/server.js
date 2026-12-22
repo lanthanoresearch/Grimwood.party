@@ -340,7 +340,11 @@ wss.on('connection', (ws, req) => {
         const wasHost = r.host === ws;
         leave(ws, code, true);
         // the host leaving hands the game on; the others hear it as an ordinary 'bye' after the 'mig'
-        if (wasHost && r.socks.size) { migrate(r, ws); relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code})); }
+        if (wasHost && r.socks.size) {
+          // the one leaving hears who really hosts now ("You left. Mara is hosting now."): only the server knows
+          if (migrate(r, ws)) send(ws, {t: 'left', from: 'server', to: ws.id, code, host: (r.meta && r.meta.host) || '', hfc: r.meta && r.meta.hfc});
+          relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code}));
+        }
         else relay(r, ws, m, raw);
       }
       return;

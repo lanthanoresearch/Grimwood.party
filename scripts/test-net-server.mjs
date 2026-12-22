@@ -94,6 +94,8 @@ try {
   ok(pv && pv.meta.host == 'Mara' && pv.meta.name == 'Night owls', 'a peek shows the name and who hosts it, from the host\'s own row');
   /* the host leaves: Bram hosts, and the list says so before Bram's page has said anything */
   h1.send('bye', {code: cA, host: 1}); await m1.wait('mig');
+  const lf = await h1.wait('left');
+  ok(lf && lf.code == cA && lf.host == 'Bram' && lf.hfc, 'the host that left hears who hosts now: ' + (lf && lf.host));
   v.send('peek', {code: cA}); pv = await v.wait('peek');
   ok(pv && pv.meta.host == 'Bram' && pv.meta.hfc && pv.meta.hfc != ra.hfc, 'after a hand-over the shown host is the new one at once: ' + (pv && pv.meta.host));
 } catch (err) { fails++; console.error(err) }

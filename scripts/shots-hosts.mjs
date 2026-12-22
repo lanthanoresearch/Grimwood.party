@@ -1,0 +1,40 @@
+// Who hosts a game, at the sizes people play at (owner message 99): the open games list, the code preview, friend and
+// invite cards and the line after leaving, with ordinary and very long names, on a phone (both ways up) and a desktop.
+// One page, no server: the lists and cards are filled by hand. Checks that no text runs outside its box.
+// Usage: node scripts/build.mjs && node scripts/shots-hosts.mjs [outDir]
+import {createRequire} from 'node:module';
+import {mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+const {chromium} = createRequire(import.meta.url)('playwright');
+const out = resolve(process.argv[2] || '.shots-hosts'); mkdirSync(out, {recursive: true});
+const file = 'file://' + resolve(new URL('../index.html', import.meta.url).pathname);
+let fails = 0; const ok = (c, w) => { console.log(c ? 'ok  ' : 'FAIL', w); if (!c) fails++ };
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
+try {
+  const p = await (await b.newContext({viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1})).newPage();
+  p.on('pageerror', e => ok(false, 'page error: ' + e.message));
+  await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', '"Ada"') } catch (e) {} });
+  await p.goto(file, {timeout: 240000});
+  await p.waitForFunction(() => window.__E, null, {timeout: 300000}); await p.evaluate(() => window.__ready);
+  const E = s => p.evaluate(s => window.__E(s), s);
+  if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+  /* two friends (one with the longest name there is), and games with the same name */
+  await E(`Net.kind='online';clearInterval(netUI.t);FR.fr=[{id:'u1',fc:'BRAM22',name:'Bram',st:'lobby',code:'AAAA'},{id:'u2',fc:'WWWW22',name:'WWWWWWWWWWWWWW',st:'night',code:'BBBB'}];
+    window.G_=[{code:'AAAA',name:'Night owls',host:'Bram',hfc:'BRAM22',n:3,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()-60e3},
+     {code:'CCCC',name:'Night owls',host:'Dov',hfc:'DOVV22',n:1,max:8,cap:7,ph:'lobby',mode:'hunt',map:1,mon:2,len:30,at:Date.now()-9e5},
+     {code:'BBBB',name:'WWWWWWWWWWWWWWWWWWWWWWWW',host:'WWWWWWWWWWWWWW',hfc:'WWWW22',n:9,max:12,cap:11,ph:'night',mode:'survive',map:2,mon:2,len:30,late:0,taken:9,places:12,at:Date.now()-4e6},
+     {code:'QQ22',name:'',host:'Sam',n:1,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()},{code:'WW33',name:'',host:'Sam',n:2,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()}];0`);
+  const spill = () => E(`JSON.stringify([...document.querySelectorAll('#olist *,#jn *,#nc *,#toast')].filter(e=>e.offsetParent!==null||e.id=='toast').filter(e=>{const r=e.getBoundingClientRect(),q=(e.closest('.og,.ncard,.gcard')||e).getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1||r.right>q.right+1||r.bottom>q.bottom+1)}).map(e=>e.className+':'+e.textContent.slice(0,40)))`);
+  for (const [n, w, h] of [['phone-side', 740, 360], ['phone-small', 640, 360], ['phone-up', 360, 740], ['desktop', 1280, 720]]) {
+    await p.setViewportSize({width: w, height: h});
+    const snap = async k => { await p.waitForTimeout(900); await p.screenshot({path: `${out}/${n}-${k}.png`, timeout: 90000}); const s = JSON.parse(await spill()); ok(!s.length, n + ' ' + k + ': nothing outside its box ' + s.join(' | ')) };
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));Net.kind='online';openPlay();playView('open');openList(G_);0`);
+    await E(`toast('You left. Bram is hosting now.',60)`); await snap('list-and-line');
+    await E(`$('toast').hidden=true;playView('join');$('codeIn').value='BBBB';joinMsg('Found it.','ok',G_[2]);0`); await snap('preview');
+    await E(`toMenu();NC.list.slice().forEach(n=>ncDrop(n.id));FR.fr[0].code=FR.fr[1].code='CCCC';FR.fr[0].g=FR.fr[1].g={...G_[1],full:false};frGameCard('CCCC',true,'u1');0`); await snap('card');
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));frInvIn({id:'u2',fc:'WWWW22',name:'WWWWWWWWWWWWWW',code:'BBBB',g:G_[2]});0`); await snap('invite-long');
+    await E(`NC.list.slice().forEach(n=>ncDrop(n.id));frInvIn({id:'u1',fc:'BRAM22',name:'Bram',code:'AAAA',g:G_[0]});0`); await snap('invite');
+  }
+} catch (e) { console.error(e); fails++ }
+await b.close();
+console.log(fails ? fails + ' FAILED' : 'hosts shots ok'); process.exit(fails ? 1 : 0);

@@ -260,6 +260,9 @@ async function part4() {
   let N = await push({k: 'inv', n: 'Bram', c: 'ABCD', id: 'u1', ff: true});
   const inv = N.find(n => n.tag == 'invABCD');
   ok(inv && inv.title == 'Bram invited you' && /ABCD/.test(inv.body) && inv.actions[0] == 'Join' && inv.data.url == './?join=ABCD', 'an invite: "Bram invited you", with Join: ' + JSON.stringify(inv));
+  N = await push({k: 'inv', n: 'Bram', c: 'EFGH', id: 'u1', ff: true, gn: 'Night owls', h: 'Dov', o: 1});
+  const io = N.find(n => n.tag == 'invEFGH');
+  ok(io && /Night owls, hosted by Dov/.test(io.body) && !/EFGH/.test(io.body) && io.data.url == './?join=EFGH', 'an invite into an open game: its name and host, no code: ' + (io && io.body));
   N = await push({k: 'req', n: 'fuckface', id: 'u2', ff: true});
   const rq = N.find(n => n.tag == 'requ2');
   ok(rq && !/fuck/i.test(rq.title) && / wants to be friends$/.test(rq.title) && rq.actions[0] == 'Accept', 'a request from a rude name: the name is filtered: ' + (rq && rq.title));

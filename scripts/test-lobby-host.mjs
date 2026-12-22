@@ -106,9 +106,10 @@ try {
     await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
     await A.until(`G.phase=='menu'&&!LB.code`, 'Ada is out');
     await shot(A, '01a-the-one-line');
-    await B.until(`LB.host&&LB.code=='${code}'`, 'Bram hosts now');
-    ok(await A.E(`$('toast').textContent`) == 'You left. Bram is hosting now.', 'one plain line: "You left. Bram is hosting now."');
     const S = await watchLeaver(A, t, 'leaving her lobby');
+    const hosts = []; for (const P of [B, C, D]) if (await P.E(`LB.host&&LB.code=='${code}'`)) hosts.push(P.name);
+    const says = S.filter(s => s.k == 'toast').map(s => s.t);
+    ok(hosts.length == 1 && says.length == 1 && says[0] == 'You left. ' + hosts[0] + ' is hosting now.', 'one plain line, naming the one who really hosts now (' + hosts + '): ' + says.join(' / '));
     await shot(A, '01-after-leaving-lobby');
     ok(!S.some(s => s.k == 'card' && /Join/.test(s.t)), 'no card invites Ada back into the game she left');
     ok(S.filter(s => s.k == 'toast' || s.k == 'card').length <= 1, 'at most one line after leaving');
@@ -134,10 +135,9 @@ try {
     const hostNow = await A.E('LB.host') ? A : await C.E('LB.host') ? C : D;
     log('   hosting after Bram left:', hostNow.name);
     t = await now(hostNow);
-    const said = await hostNow.E(`leaveLine()`);
     await hostNow.E(`leaveGame()`);
     S = await watchLeaver(hostNow, t, 'leaving after a hand-over');
-    const next = [A, C, D].find(P => P != hostNow && said.includes(P.name));
+    const said = (S.find(s => s.k == 'toast') || {t: ''}).t, next = [A, C, D].find(P => P != hostNow && said.includes(P.name));
     ok(next && await next.E('LB.host'), 'the line names the one who really hosts next: ' + said);
     ok(!S.some(s => s.k == 'card' && /Join/.test(s.t)), 'after a hand-over: no card invites the leaver back');
     for (const P of [A, B, C, D]) await P.E(`if(G.phase!='menu'||LB.code)leaveGame()`);
@@ -173,8 +173,15 @@ try {
     log('   cards:', S.map(s => s.id + ' ' + s.t).join(' || '));
     ok(new Set(S.map(s => s.id)).size == 1, 'one card for the game, not one per friend');
     const cardTxt = await A.E(`NC.list.find(n=>n.id=='pl${code}').el.textContent`);
-    ok(/Bram and Cleo are in Kestrel/.test(cardTxt) && /Hosted by Dov/.test(cardTxt) && /Join/.test(cardTxt), 'the card: "Bram and Cleo are in Kestrel", hosted by Dov, with Join: ' + cardTxt);
+    ok(/(Bram and Cleo|Cleo and Bram) are in Kestrel/.test(cardTxt) && /Hosted by Dov/.test(cardTxt) && /Join/.test(cardTxt), 'the card: "Bram and Cleo are in Kestrel", hosted by Dov, with Join: ' + cardTxt);
     await shot(A, '03-one-card-per-game');
+    /* "Not now" holds for that game: a friend going in later does not ask again */
+    await A.E(`[...NC.list.find(n=>n.id=='pl${code}').el.querySelectorAll('button')].find(b=>b.textContent=='Not now').click()`);
+    await C.E(`lobbyLeave()`); await sleep(2000); await A.E(`delete FRIN[FR.fr.find(f=>f.name=='Cleo').id]`);
+    t = await now(A);
+    await C.E(`openPlay();playView('join');joinCode('${code}')`); await C.until(`LB.in&&LB.code=='${code}'`, 'Cleo goes back in');
+    await sleep(4000);
+    ok(!(await seen(A, t)).some(s => s.k == 'card'), '"Not now" holds: no second card about the same game');
     /* Ada goes in: the card goes; she leaves: nothing about it comes back */
     await A.E(`frJoin('${code}','Bram')`);
     await A.until(`LB.in&&LB.code=='${code}'`, 'Ada joins from the card');
@@ -188,6 +195,15 @@ try {
     await C.E(`openPlay();playView('join');joinCode('${code}')`); await C.until(`LB.in&&LB.code=='${code}'`, 'Cleo back in');
     await sleep(4000);
     ok(!(await seen(A, t)).some(s => s.k == 'card'), 'a friend going (back) into the game Ada just left: no card');
+    /* the same after a reload of her page: it still knows which game she just left */
+    await A.p.reload({timeout: 240000}); await A.p.waitForFunction(() => window.__E, null, {timeout: 240000}); await A.p.evaluate(() => window.__ready);
+    await A.E(`S.tut=1`); await A.E(DRIVE); await A.E(SPY);
+    await A.until(`Net.kind=='online'&&ACCT.ready&&FR.fr.length>=2`, 'signed in again after a reload', 90000);
+    await sleep(5000);
+    await C.E(`lobbyLeave()`); await sleep(2500); t = await now(A);
+    await C.E(`openPlay();playView('join');joinCode('${code}')`); await C.until(`LB.in&&LB.code=='${code}'`, 'Cleo back in again');
+    await sleep(4000);
+    ok(!(await seen(A, t)).some(s => s.k == 'card'), 'after a reload too: no card about the game she just left');
     await A.E(`openPlay();playView('open');listAsk()`);
     await A.until(`[...$('olist').children].some(b=>b.dataset.code=='${code}'&&/Go back in/.test(b.textContent))`, 'the Open games list offers "Go back in" for the game she left');
     for (const P of [B, C, D]) await P.E(`lobbyLeave()`);
@@ -205,6 +221,10 @@ try {
     ok(rb && rd && /Night owls/.test(rb.t) && /Night owls/.test(rd.t) && /Hosted by Bram/.test(rb.t) && /Hosted by Dov/.test(rd.t), 'same name, told apart by who hosts them');
     ok(rb && rb.fr && rd && !rd.fr, 'the friend hosting one of them is marked as a friend');
     await shot(A, '04-open-games-hosts-desktop');
+    ok(!rows.some(r => r.t.includes(r.c)), 'no code on the rows while the hosts tell them apart');
+    /* two hosts with the same name as well: then the code tells them apart */
+    const two = JSON.parse(await A.E(`(()=>{const L=LB.list;openList(['QQ22','WW33'].map(code=>({code,name:'Night owls',host:'Sam',n:1,cap:8,ph:'lobby',mode:'classic',map:0,at:Date.now()})));const t=[...$('olist').children].map(b=>b.textContent);LB.list=null;listAsk();return JSON.stringify(t)})()`));
+    ok(two.length == 2 && /QQ22/.test(two[0]) && /WW33/.test(two[1]), 'same name and the same host name: the code tells them apart: ' + two.join(' || '));
     await C.E(`frClose(true)`); await B.E(`frClose(true)`);
     /* the join-with-code preview */
     await A.E(`playView('join');const i=$('codeIn');i.value='${cD}';i.oninput()`);
@@ -220,7 +240,7 @@ try {
     await B.E(`frInvite(FR.fr.find(f=>f.name=='Ada'))`);
     await A.until(`NC.list.some(n=>n.id=='inv${cB}')`, 'Ada gets Bram\'s invite');
     const it = await A.E(`NC.list.find(n=>n.id=='inv${cB}').el.textContent`);
-    ok(/Night owls/.test(it) && /Their game/.test(it), 'the invite names the game and whose it is: ' + it);
+    ok(/invited you to Night owls/.test(it) && /Hosted by Bram/.test(it), 'the invite names the game and whose it is: ' + it);
     await shot(A, '06-invite-card-desktop');
     /* the phone: the same list, sideways */
     await D.E(`openPlay();playView('open');LB.list=null;listAsk()`);
