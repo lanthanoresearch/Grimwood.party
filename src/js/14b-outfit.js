@@ -213,7 +213,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
   /* what it covers: the body it is made on, and what its hanging hem hangs over (not where a coat is split) */
   const hm = opt.hem; let y0 = 9; if (hm) for (let i = 0; i < nv; i++) if (T[i] > 0 && hm.test(i)) y0 = min(y0, FP[i * 3 + 1]);
   for (let i = 0; i < nv; i++) {
-    if (T[i] > 0) o.under[i] = max(o.under[i], opt.open || hm && FP[i * 3 + 1] < y0 + .42 ? 3 : 1);
+    if (T[i] > 0) o.under[i] = max(o.under[i], opt.open || hm && FP[i * 3 + 1] < y0 + .5 ? 3 : 1);
     else if (hm && FP[i * 3 + 1] < y0 + .02 && FP[i * 3 + 1] > y0 - hm.len && F.arm[i] < .1 && F.hand[i] < .02) {
       if (hm.split) { const a = abs(atan2(FP[i * 3], FP[i * 3 + 2] - envCz(opt.env, y0))); if (a < hm.split + .05 || PI - a < hm.split + .05) continue }
       o.under[i] = 3;

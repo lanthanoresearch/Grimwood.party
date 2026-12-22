@@ -17,7 +17,7 @@ const looks = {
 };
 /* everyone else out of the way; the person put back on their feet at the same place before each pose */
 await E(`window.__home=[...G.me.pos];for(const e of G.ents)if(e!==G.me){e.pos=[e.pos[0]+90,0,e.pos[2]+90];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9)}
-window.__fresh=()=>{const h=G.me;Object.assign(h,{state:'ok',st:0,life:maxLife(h),vel:[0,0,0],ground:true,crouch:0,prone:false,wsw:0,aim:false,kst:0,by:null,use:null,act:null,seat:null,limb:[1,1,1,1],cut:[0,0,0,0],wound:[0,0,0,0],torn:null});h.lt=null;h.tool=null;h.pos=[...__home];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.rig=new Rig(false);h.rig.first=1;h.anim=null;WB.fake=null;IN.yaw=0;IN.pitch=-.1;IN.st=0;INM.prone=0;INM.taps=[];IN.d={};refreshHold(h)};
+window.__fresh=()=>{const h=G.me;Object.assign(h,{state:'ok',frozen:0,deadT:0,st:0,life:maxLife(h),vel:[0,0,0],ground:true,crouch:0,prone:false,wsw:0,aim:false,kst:0,by:null,use:null,act:null,seat:null,limb:[1,1,1,1],cut:[0,0,0,0],wound:[0,0,0,0],torn:null});h.lt=null;h.tool=null;h.pos=[...__home];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.rig=new Rig(false);h.rig.first=1;h.anim=null;WB.fake=null;IN.yaw=0;IN.pitch=-.1;IN.st=0;INM.prone=0;INM.taps=[];IN.d={};refreshHold(h)};
 window.__go=(d,n)=>{for(let i=0;i<n;i++){IN.d=d;__aim();T0+=1/30;logic(1/30)}};0`);
 const poses = {
   stand: `__go({},40)`, run: `__go({},10);__go({fwd:1,run:1},26)`, crouch: `__go({},10);__go({crouch:1},30);__go({crouch:1,fwd:1},10)`,
