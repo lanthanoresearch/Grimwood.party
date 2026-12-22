@@ -43,3 +43,9 @@ src/js/39-stats.js (heroStats, bodyMul: the one place that turns a person into n
    the body and feats. AI people get varied, believable bodies, mostly near average; extremes, above all very short, are rare.
 8. **Old saves and other players**: looks saved before this keep working and look the same; missing values mean average; the server
    and every page clamp what they are sent, and points are checked by the host so nobody plays with more than allowed.
+
+## Message 108 changes this work (newest, wins over anything above that says otherwise)
+The page does not explain in words what height, build, wits, feats, ready-made people or gear do. It shows it: the stats change live
+while the finger or mouse is still moving. See docs/work/show-stats.md. For this stream that means: no line of effects under a slider,
+no "taller: ...", no "good at / weak at" sentences, no reasons beside the points. The number of points simply changes. A ready-made
+person is a name and, when picked, the stats move. Anything a slider changes must be visible in a stat; if it is not, add the stat.
