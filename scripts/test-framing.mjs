@@ -33,7 +33,7 @@ for (const mobile of [1, 0]) {
   for (const [vn, w, h] of vps) {
     await p.setViewportSize({width: w, height: h});
     await E(`dispatchEvent(new Event('resize'));if(MENU.mode=='cust')closeCust();menuScene();show('menu');for(let i=0;i<10;i++)tick(1/15);openCust('body');for(let i=0;i<45;i++)tick(1/30);0`);
-    for (const [hn, hv] of [['short', .92], ['tall', 1.08]]) {
+    for (const [hn, hv] of [['short', .828], ['tall', 1.172]]) {
       /* move the slider the way a finger does: many small steps, a frame each */
       const R = await E(`(()=>{const i=[...document.querySelectorAll('#cbody input[type=range]')].find(x=>x.getAttribute('aria-label')=='Height');const v0=+i.value,R=[];for(let k=1;k<=12;k++){i.value=v0+(${hv}-v0)*k/12;i.dispatchEvent(new Event('input',{bubbles:true}));tick(1/30);R.push(__fr())}for(let k=0;k<45;k++){tick(1/30);if(k%5==4)R.push(__fr())}return R})()`);
       const mt = Math.min(...R.map(r => r.mt)), mb = Math.min(...R.map(r => r.mb)), ml = Math.min(...R.map(r => r.ml)), mr = Math.min(...R.map(r => r.mr)), last = R[R.length - 1];

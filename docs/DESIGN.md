@@ -171,6 +171,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   the monster's heat vision, each with honest trade-offs shown in the stats panel.
 - Body: **male / female** body types (and a blend), height, build, head shape, face shape (jaw, cheekbones, nose, brow, eyes, lips, ears),
   skin tone, age details.
+- Three things shape what a body can do: **Height** (4'9" to 6'9"), **Build** and **Wits**. Each end gives something and costs
+  something, all of it real in the woods (stride, reach, eye height, hiding, heat, noise, hearing, nerve, careful work). A hard body
+  to play gets a point or two more for feats, a favourable one fewer. No build is the best one (docs/work/body-build.md).
+- Nothing on the page moves while a slider is dragged.
 - Hair: style, colour, length. Facial hair: style, colour. None for female bodies by default, and hidden when not applicable.
   Eyebrows, eye colour.
 - Clothing: tops, jackets, trousers, boots, hats, glasses and masks, gloves, each with colours and patterns.

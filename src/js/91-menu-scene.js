@@ -191,7 +191,9 @@ function menuCam(dt) {
   let hy = fov, hx = fov * asp; if (asp < 1) { hy = fov * 1.18; hx = hy * asp }
   const fz = menuFree(), W = innerWidth, H = innerHeight;
   const cx = ((fz.x0 + fz.x1) / W - 1), cy = 1 - (fz.y0 + fz.y1) / H, hf = max(.2, (fz.y1 - fz.y0) / H);
-  const h = sizeOf(c);
+  /* on the body view the frame is sized mostly for the tallest person, with the feet staying put, so a short person
+     looks short and a tall one tall while the slider moves (F.hk eases in and out with the view) */
+  const h1 = sizeOf(c), hk = fr === FRAMES.body ? .72 : 0, hOf = k => lerp(h1, max(h1, 1 + TALL_SPAN), k), h = hOf(hk);
   /* far enough back that the person fits the free part of the screen both ways: their height, and their width with
      a torch held out (half the height), so a narrow gap between the panels never cuts an arm off */
   const wf = max(.15, (fz.x1 - fz.x0) / W);
@@ -199,7 +201,7 @@ function menuCam(dt) {
   /* the eased framing is kept per unit of the person's height (y and d are multiplied by h below), so changing the
      height moves the camera with the body in the same frame: no lag that lets the hat or the feet leave the free
      part of the screen while the slider moves */
-  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof};
+  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof, hk};
   if (!MENU.F) { MENU.F = {...target}; MENU.V = {} }
   const F = MENU.F, w = MENU.mode == 'cust' ? 4.2 : 3.2;
   for (const k in target) spring(F, k, target[k], w, dt);
@@ -212,7 +214,7 @@ function menuCam(dt) {
   c.look = c.yaw + (lookCam ? -MENU.spin * .55 : .25 * sin(T0 * .23)); c.pitch = .03 * sin(T0 * .4) + (MENU.view == 'feet' ? -.25 : 0);
   /* camera on its own orbit around the person */
   const a = menuYaw0 + F.yaw, f = [sin(a) * cos(F.pitch), sin(F.pitch), cos(a) * cos(F.pitch)];
-  const Fy = F.y * h, Fd = F.d * h;
+  const hF = hOf(F.hk), Fy = F.y * hF, Fd = F.d * hF;
   const T = add(c.pos, [0, Fy, 0]);
   let cam = madd(T, f, Fd);
   cam[1] += sin(T0 * .45) * .01;

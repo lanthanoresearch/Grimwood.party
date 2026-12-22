@@ -43,6 +43,10 @@ const run = (t, b, o = '{}') => J(`const e=__mk(${t},${b},0,${o});let q=null;for
 /* scared: the creature six metres off */
 { const L = [-1, 0, 1].map(w => J(`const e=__mk(0,0,${w}),m=monsters()[0];__put(e,0,0);__put(m,6,0);return[scaredOf(e),shakeAim(e)*57.3]`));
   console.log(`     six metres from it, a shot strays by up to: unwary ${n2(L[0][1])}°, average ${n2(L[1][1])}°, sharp ${n2(L[2][1])}°`); ok(L[2][1] < L[1][1] && L[1][1] < L[0][1], 'nerve steadies the hand') }
+/* off the ground again: the drawn body stays where the person is, whatever their size (the blend out of a fall) */
+{ const D = [-1, 0, 1].map(t => J(`const e=__mk(${t},0,0);__put(e,60,40);G.ents.push(e);let far=0;const G_=(x,z,y)=>surf(x,z,y);for(let i=0;i<12;i++)e.rig.update(e,1/30,G_);setState(e,'down');for(let i=0;i<30;i++){T0+=1/30;e.rig.update(e,1/30,G_)}setState(e,'ok');e.lie=null;
+    for(let i=0;i<24;i++){T0+=1/30;e.rig.update(e,1/30,G_);const b=e.rig.B,j=HJ.pel,x=b[0]*j[0]+b[4]*j[1]+b[8]*j[2]+b[12],z=b[2]*j[0]+b[6]*j[1]+b[10]*j[2]+b[14];far=Math.max(far,Math.hypot(x-e.pos[0],z-e.pos[2]))}G.ents=G.ents.filter(x=>x!==e);return far`));
+  ok(D.every(d => d < 1.2), 'getting up, the hips stay within ' + D.map(n2).join(', ') + ' m of the person (short, average, tall)') }
 /* heat: one value */
 { const L = J(`return [[-1,-1],[0,0],[1,1]].map(([t,b])=>{const e=__mk(t,b,0);return[heatAllOf(e),heroStatsOf(e).heat.total/100,bodyMul(e.ap).heat]})`);
   console.log('     heat: small and thin ' + n2(L[0][0]) + ', average ' + n2(L[1][0]) + ', big and heavy ' + n2(L[2][0])); ok(L[0][0] < L[1][0] * .75 && L[2][0] > L[1][0] * 1.25, 'heat follows the body'); ok(L.every(x => Math.abs(x[0] - x[1]) < .02), 'the page shows the same heat the creature sees') }

@@ -53,7 +53,7 @@ button:disabled{cursor:default}
 .cfe{display:flex;justify-content:space-between;font-size:12px;line-height:1;color:var(--dim);margin-top:-6px}
 /* the person bar (93-customize personBar): the points this body gets and why, and what the whole person is good and bad at.
    It stays at the top while the page scrolls, and every line of it has its own reserved room */
-.pbar{position:sticky;top:-8px;z-index:2;display:grid;gap:3px;margin:0 -18px;padding:12px 18px 10px;background:rgba(9,11,10,.98);border-bottom:1px solid rgba(236,229,214,.14);font-size:13.5px;line-height:1.3}
+.pbar{position:sticky;top:-8px;z-index:2;display:grid;gap:3px;margin:0 -18px;padding:12px 18px 10px;background:#090b0a;border-bottom:1px solid rgba(236,229,214,.14);font-size:13.5px;line-height:1.3}
 .pbt{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap}
 .pbn{font:400 19px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}.pbl{color:var(--dim);font-variant-numeric:tabular-nums}.pbl.some{color:var(--amber)}
 .pbw{color:var(--dim)}.pbw.up{color:var(--good)}.pbw.down{color:#e9b27f}.pbw.back{color:var(--amber)}
@@ -209,6 +209,8 @@ button:disabled{cursor:default}
 .sa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- small screens ---------- */
+/* all fifteen numbers and the line under them fit a small laptop without scrolling */
+@media(min-width:901px) and (max-height:820px){.spanel{padding:12px 18px 10px}.st{padding:1px 6px 2px}#sWhy{height:calc(2.6em + 9px);margin-top:6px}#sNote{display:none}}
 @media(max-aspect-ratio:4/5){
  #mHome{align-content:space-between;background:linear-gradient(180deg,rgba(3,5,4,.7),transparent 28%,transparent 58%,rgba(3,5,4,.9) 84%);padding:calc(26px + var(--st)) 22px calc(26px + var(--sb))}
  #mHome h1{font-size:clamp(52px,15vw,80px)}.tagline{margin-top:-14px}
@@ -216,7 +218,10 @@ button:disabled{cursor:default}
  .cpanel{top:auto;width:100%;height:50dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel{top:calc(8px + var(--st));right:calc(62px + var(--sr));left:8px;width:auto;transform:none;max-height:none;padding:8px 10px;border-radius:8px;animation:fade .5s both}
- .spanel h3,#sWhy,#sNote{display:none}#stats{grid-template-columns:repeat(3,1fr);gap:2px 16px}.st{gap:2px;padding:1px 4px 2px;margin:0 -4px}.stn .nl{display:none}.stn .ns{display:inline}.sth{--vw:44px;gap:4px}.stn{font-size:12px}.stv{font-size:13px}.sbar{height:3px}.std{font-size:10px}
+ .spanel h3,#sWhy,#sNote{display:none}#stats{grid-template-columns:repeat(3,1fr);gap:2px 16px}.st{gap:2px;padding:1px 4px 2px;margin:0 -4px}.stn .nl{display:none}.stn .ns{display:inline}.sth{--vw:32px;gap:3px}.pbx{display:none}
+ /* little room: the two lines about the person scroll away, the points stay in sight */
+ .pbar{padding:9px 18px 8px;gap:2px;font-size:13px;top:-46px}.pbg{order:-2}.pbb{order:-1}
+ @media(max-width:380px){#stats{column-gap:9px}.stn{font-size:11px}.stv{font-size:12px}.sth{--vw:28px}}.stn{font-size:12px}.stv{font-size:13px}.sbar{height:3px}.std{font-size:10px}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
  .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}

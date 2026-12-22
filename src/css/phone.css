@@ -61,7 +61,7 @@
  .spanel{width:min(220px,25vw);right:calc(10px + var(--sr));padding:10px 12px;max-height:calc(100% - 20px);border-radius:8px}
  .spanel h3{margin-bottom:6px;font-size:11px}#stats{gap:0}.st{gap:1px;padding:1px 4px 2px;margin:0 -4px}.stn .nl{display:none}.stn .ns{display:inline}.stn{font-size:12px;line-height:1.1}.stv{font-size:13px}.sbar{height:3px}
  .spanel h3,#sWhy,#sNote,#dragHint{display:none}
- .pbar{margin:0 -12px;padding:7px 12px 6px;top:-2px;font-size:12.5px;gap:1px}.pbn{font-size:16px}
+ .pbar{margin:0 -12px;padding:7px 12px 6px;top:-41px;font-size:12.5px;gap:1px}.pbg{order:-2}.pbb{order:-1}.pbn{font-size:16px}.pbx{display:none}
  .ready .kc span{display:none}
 
  /* play: Create / Join / Open in one row, compact */

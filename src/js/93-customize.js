@@ -272,8 +272,8 @@ function fieldUI(f) {
 const STAT_WORD = {speed: 'speed', stamina: 'stamina', health: 'toughness', strength: 'strength', sight: 'eyesight', footing: 'footing', hearing: 'hearing', calm: 'nerve', hands: 'careful work', reach: 'reach', hide: 'hiding', noise: 'noise', seen: 'easy to see', heat: 'heat'};
 function bodyNote(ap, k) {
   const solo = {...AP0, sx: ap.sx, h: hOfTall(1, ap), b: 0, wi: 0, [k]: ap[k]}, M = bodyMul(solo);
-  const L = Object.keys(STAT_WORD).map(q => [q, round((M[q] - 1) * 100)]).filter(x => x[1]).sort((x, y) => abs(y[1]) - abs(x[1]));
-  return L.length ? L.map(([q, v]) => STAT_WORD[q] + ' ' + (v > 0 ? '+' : '−') + abs(v) + '%').join(' · ') : 'Average: changes nothing';
+  const L = Object.keys(STAT_WORD).map(q => [q, round((M[q] - 1) * 100)]).filter(x => x[1]).sort((x, y) => abs(y[1]) - abs(x[1])).slice(0, 6);   // the six that matter most; the numbers beside show the rest
+  return L.length ? capFirst(L.map(([q, v]) => STAT_WORD[q] + ' ' + (v > 0 ? '+' : '−') + abs(v) + '%').join(' · ')) : 'Average: changes nothing';
 }
 /* ---------- the person as a whole ----------
    Up to three things they are clearly better at than an average person, and three they are worse at, from the numbers
@@ -302,7 +302,10 @@ function personBar() {
   const N = {short: 'short', tall: 'tall', thin: 'thin', thick: 'heavy', slow: 'unwary', quick: 'sharp'};
   const box = el('div', 'pbar'), top = el('div', 'pbt'), n = el('b', 'pbn'), left = el('span', 'pbl');
   top.append(n, left);
-  const why = steadyText('pbw', ['2 points fewer: tall, heavy, sharp', '4 taken back: ' + longestOf(FEAT.map(f => f[1]), 4).map(n => n + ' −1').join(', ') + '. They return if you slide back']);
+  const why = steadyText('pbw', ['2 points fewer: tall, heavy, sharp']);
+  /* the second half of the "taken back" notice is left out where there is no room for it (.pbx, phones) */
+  const longWhy = el('i', null, '4 taken back: ' + longestOf(FEAT.map(f => f[1]), 4).map(n => n + ' −1').join(', ')), tail = el('span', 'pbx');
+  longWhy.setAttribute('aria-hidden', 'true'); longWhy.append(el('span', 'pbx', '. They return if you slide back')); why.prepend(longWhy);
   const good = steadyText('pbg', ['Hard to find, sharp and steady, keen-eyed']), bad = steadyText('pbb', ['Soon out of breath, jumpy and unwary, fragile']);
   why.setAttribute('aria-live', 'polite');
   box.append(top, why, good, bad);
@@ -311,8 +314,9 @@ function personBar() {
     n.textContent = max + ' feat points'; left.textContent = max - used ? max - used + ' left to spend' : 'all spent';
     left.classList.toggle('some', max > used);
     const back = FEAT.filter(([k]) => want[k] > ME.ap[k]).map(([k, nm]) => nm + ' −' + (want[k] - ME.ap[k])), nb = FEATK.reduce((s, k) => s + max0(want[k] - ME.ap[k]), 0);
-    why.show.textContent = back.length ? nb + ' taken back: ' + back.join(', ') + '. ' + (nb == 1 ? 'It returns' : 'They return') + ' if you slide back'
+    why.show.textContent = back.length ? nb + ' taken back: ' + back.join(', ')
       : x ? abs(x) + (abs(x) == 1 ? ' point ' : ' points ') + (x > 0 ? 'extra' : 'fewer') + ': ' + W.join(', ') : 'The usual number for an average body';
+    if (back.length) { tail.textContent = '. ' + (nb == 1 ? 'It returns' : 'They return') + ' if you slide back'; why.show.append(tail) }
     why.className = 'steady pbw' + (back.length ? ' back' : x > 0 ? ' up' : x < 0 ? ' down' : '');
     const P = personWords(ME.ap);
     good.show.textContent = P.good.length ? sayList(P.good) : 'No great strength'; bad.show.textContent = P.bad.length ? sayList(P.bad) : 'No real weakness';
@@ -490,7 +494,7 @@ function statsUI() {
     b2.className = 'sb2 ' + (kitUp == !STAT_LOWER_BETTER[k] ? 'good' : 'bad') + (abs(p.kit) < 1e-6 ? ' z' : '');
     const parts = ['base ' + fmtStat(s, cv(p.base))], shown = x => +fmtStat(s, cv(abs(x))) != 0;   // a part that rounds to nothing is not shown
     if (shown(p.pts)) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.pts))) + ' feats');
-    if (abs(p.body) > (s.fmt ? .004 : .4)) parts.push((p.body > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.body))) + (['hearing', 'calm', 'hands'].includes(k) ? ' wits' : ['stamina', 'health', 'strength'].includes(k) ? ' body and wits' : ' body'));
+    if (abs(p.body) > (s.fmt ? .004 : .4)) parts.push((p.body > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.body))) + (['hearing', 'calm', 'hands'].includes(k) ? ' wits' : ['stamina', 'health', 'strength'].includes(k) ? ' body + wits' : ' body'));
     /* what you carry and what you wear, each on its own (height and build are in p.body, 39-stats bodyMul) */
     const bare = heroStats(ME.ap, kitOfAp(ME.ap), 1).by[k].total, kitPart = bare - (p.base + p.pts + p.body), wearPart = p.total - bare;
     if (shown(kitPart)) parts.push((kitPart > 0 ? '+' : '−') + fmtStat(s, cv(abs(kitPart))) + ' ' + kitOfAp(ME.ap).map(x => (CARRY[x] || {name: 'kit'}).name.toLowerCase()).join(', '));
