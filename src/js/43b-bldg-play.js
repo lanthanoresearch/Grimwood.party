@@ -157,9 +157,9 @@ function bldHideSpots(x, z, r) {
   if (typeof propHides == 'function') for (const h of propHides(x, z, r)) out.push(h);
   return out.filter(h => hypot(h.p[0] - x, h.p[2] - z) < r);
 }
-function bldSpotOf(s) { const c = s[0]; if (c == 'o' || c == 't') return propSpotOf(s); const [b] = s.slice(1).split('.').map(Number); const B = BLD.list[b]; return B && bldHideSpots(B.x, B.z, B.R + 2).find(h => h.s == s) || null }
+function bldSpotOf(s) { const c = s[0]; if (c == 'o' || c == 't' || c == 'c') return propSpotOf(s); const [b] = s.slice(1).split('.').map(Number); const B = BLD.list[b]; return B && bldHideSpots(B.x, B.z, B.R + 2).find(h => h.s == s) || null }
 const HIDE_TXT = {bed: 'Hide under the bed', bunk: 'Hide under the bunk', table: 'Crawl under the table', tablec: 'Hide under the table', desk: 'Crawl under the desk', bench: 'Crawl under the workbench', wagon: 'Crawl under the cart', pew: 'Lie down behind the pew',
-  hlog: 'Crawl into the hollow log', shelter: 'Crawl under the rock', thicket: 'Crawl into the thicket',
+  hlog: 'Crawl into the hollow log', shelter: 'Crawl under the rock', thicket: 'Crawl into the thicket', tent: 'Crawl into the tent',
   wardrobe: 'Hide in the wardrobe', locker: 'Hide in the locker', closet: 'Hide in the closet', confess: 'Hide in the confessional', trailer: 'Crawl under the trailer', porch: 'Crawl under the porch'};
 /* is someone free to tuck in there now? (one person a spot) */
 const spotFree = (h, e) => !G.ents.some(x => x !== e && x.hide && x.hide.s == h.s);

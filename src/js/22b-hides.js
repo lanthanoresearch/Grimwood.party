@@ -4,7 +4,7 @@
    - thickets: the biggest bushes and bramble patches of the undergrowth; you crouch down inside.
    They are hiding places like the beds and wardrobes of the buildings (43b-bldg-play bldHideSpots): E tucks you in,
    the creature has to search them (50b-bldg-ai), and they hide you well but not for ever.
-   Spot keys: 'o<prop id>.<n>' for props, 't<x*10>_<z*10>' for thickets (the undergrowth is the same on every client). */
+   Tents at the camps are one too. Spot keys: 'o<prop id>.<n>' for props, 'c<i>_<j>' for a camp's tent, 't<x*10>_<z*10>' for thickets (the undergrowth is the same on every client). */
 
 /* a lump of rock: rockMesh's shape, scaled and turned, appended to m (normals bent for the scale) */
 function hdRock(m, c, s, yaw, seed, ao = 1) {
@@ -76,6 +76,11 @@ function propHides(x, z, r) {
     const T = PT[P.k]; if (!T.hides || abs(P.x - x) > r + 3 || abs(P.z - z) > r + 3) continue;
     T.hides.forEach((h, i) => { const [hx, hz] = pW(P, h[0], h[2]); out.push({B: null, P, p: [hx, P.y + h[1], hz], yaw: P.yaw + h[3], pose: h[4], cov: h[5], out: h[6], k: P.k, s: 'o' + P.id + '.' + i}) });
   }
+  /* the camps' tents: crawl in under the canvas (26-cloth) */
+  for (const r_ of REGL) if (r_.t == 'camp' && r_.h != null && abs(r_.x - x) < r + 4 && abs(r_.z - z) < r + 4) {
+    const [hx, hz] = toW(r_, 0, -.2);
+    out.push({B: null, p: [hx, r_.h + .04, hz], yaw: r_.yaw, pose: 'prone', cov: .62, out: 1.75, k: 'tent', s: 'c' + r_.i + '_' + r_.j});
+  }
   /* thickets: the big bushes and bramble patches (20-world tile: [type, x, y, z, size, ...]) */
   if (typeof tile == 'function' && r < 40) {
     for (let i = floor((x - r) / TL); i <= floor((x + r) / TL); i++) for (let j = floor((z - r) / TL); j <= floor((z + r) / TL); j++) {
@@ -92,5 +97,6 @@ function propHides(x, z, r) {
 function propSpotOf(s) {
   if (s[0] == 'o') { const [id, i] = s.slice(1).split('.').map(Number), P = PROPS[id]; if (!P) return null; return propHides(P.x, P.z, 1).find(h => h.s == s) || null }
   const [a, b] = s.slice(1).split('_').map(Number);
+  if (s[0] == 'c') { const r_ = reg(a, b); return r_ ? propHides(r_.x, r_.z, 2).find(h => h.s == s) || null : null }
   return propHides(a / 10, b / 10, 1.5).find(h => h.s == s) || null;
 }
