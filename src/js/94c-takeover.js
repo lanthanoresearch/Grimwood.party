@@ -13,7 +13,7 @@
      ('aw' p) and keeps its person (the AI goes on playing it if it was, until Resume).
    - The host's own person while the host's page is hidden: the same, on the host.
    Bots from the start are not people (95c-ai-profiles aiIsBot): this is only ever about people. */
-const TKO = {hb: 0, mid: '', seen: new Map()};
+const TKO = {hb: 0, fr: 0, mid: '', seen: new Map()};
 const TK_IDLE = 5;   // seconds without a word from a page before the AI plays for its person
 const TK_NEW = 30;   // ...for a page not heard from since it (re)joined: building the woods takes a while on a phone
 
@@ -79,11 +79,12 @@ function tkClient() {
   if (!tkMine() || document.hidden) return;
   const now = performance.now(), me = G.me;
   if (paused || waiting) { if (now - TKO.hb > 1500) { TKO.hb = now; tkSay('p') } return }
-  if (me.afk && now - TKO.hb > 500) { TKO.hb = now; tkSay('b') }
+  /* (only while this page's frames run: one the browser has stopped drawing is not playing) */
+  if (me.afk && now - TKO.hb > 500 && now - TKO.fr < 1000) { TKO.hb = now; tkSay('b') }
 }
 /* taking our person back: we look where the AI was looking, so nothing turns under us */
 { const n0 = nsSendIn; nsSendIn = (dt, I) => {
-  const me = G.me;
+  const me = G.me; TKO.fr = performance.now();
   if (I && me && me.afk) { IN.yaw = me.look; IN.pitch = clamp(me.pitch || 0, -1.2, 1.2); I.yaw = IN.yaw; I.pitch = IN.pitch; tkClient() }
   return n0(dt, I);
 } }

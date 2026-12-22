@@ -100,8 +100,10 @@ try {
   /* (the host's night runs slower than real time here: its time is what counts) */
   await A.until(`${ent('Bram')}.afk==1&&!!${ent('Bram')}.ai`, 'a page that says nothing: the AI takes over within seconds', 120000);
   log('   after ' + (await A.E('G.t') - tq).toFixed(1) + ' s of the night', await A.E(`JSON.stringify({alive:alive(${ent('Bram')}),afk:${ent('Bram')}.afk,t:G.t,from:${ent('Bram')}.tkFrom,live:${ent('Bram')}.tkLive,iq:${ent('Bram')}.iqT})`));
+  await sleep(2500);
+  ok(await A.E(`${ent('Bram')}.afk==1`), 'and keeps playing for him while his page stays frozen');
   await B.E(`window.__stop=0`);
-  await A.until(`!${ent('Bram')}.ai`, 'it wakes up: Bram plays again', 10000);
+  await A.until(`!${ent('Bram')}.ai`, 'it wakes up: Bram plays again', 30000);
 
   log('--- 3. Cleo (the monster) closes her tab');
   await C.p.context().close();
