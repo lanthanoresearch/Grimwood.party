@@ -286,6 +286,8 @@ function bldLoot(r, it, q, inner) {
   else if (t == 'church') { put('flash'); put('stick'); if (q(1) < .6) put('tq'); if (q(2) < .25) put('revolver', {ammo: 6}) }
   else if (t == 'trailer') { put('flash'); if (q(1) < .5) put('tq'); if (q(2) < .3) put('revolver', {ammo: 6}); if (q(3) < .3) put('bar') }
   else if (t == 'ruin') { put('stick'); if (q(1) < .5) put('bar'); if (q(2) < .3) put('axe') }
+  /* a paper map of the area (88-paper-map): always at a ranger station, sometimes in a cabin or a trailer */
+  if (t == 'ranger' || (t == 'cabin' || t == 'trailer') && q(11) < .2) put('pmap');
 }
 /* buildings whose bounding circle may touch (x,z) within r */
 function bldsAt(x, z) { return BLD.grid.get(floor(x / BLD.cell) * 65536 + floor(z / BLD.cell)) || [] }
