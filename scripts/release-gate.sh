@@ -9,7 +9,7 @@ fail=0; log=$(mktemp -d)
 step() {   # step <name> <cmd...>: run, retry once, record
   local n=$1; shift
   for try in 1 2; do
-    if timeout 1200 "$@" > "$log/$n.log" 2>&1; then echo "  ok    $n"; return 0; fi
+    if timeout "${TMO:-1200}" "$@" > "$log/$n.log" 2>&1; then echo "  ok    $n"; return 0; fi
     sleep 30   # a second try: on a loaded machine browsers get killed and multi-client timings slip
   done
   echo "  FAIL  $n  ($(tail -n 2 "$log/$n.log" | tr '\n' ' ' | cut -c1-200))"; fail=1
@@ -26,6 +26,8 @@ done
 step smoke node scripts/smoke.mjs .smoke-gate
 # a night survives a reload and comes back (game server path), the back button never strands you
 for t in test-resume test-back test-share test-dialogs; do [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs; done
+# no text runs outside its box on any screen or pop-up, at every screen size (owner message 98)
+[ -f scripts/test-ui-fit.mjs ] && TMO=3000 step test-ui-fit node scripts/test-ui-fit.mjs .ui-fit-gate
 # AI must not be worse than what is live (informational: these are statistical)
 for t in test-ai-stuck test-ai-teammates; do
   [ -f scripts/$t.mjs ] && { timeout 1200 node scripts/$t.mjs > "$log/$t.log" 2>&1; echo "  info  $t: $(tail -n 1 "$log/$t.log")"; }

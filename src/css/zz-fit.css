@@ -1,0 +1,35 @@
+/* ===== Text always fits its box (owner message 98) =====
+   Loaded last, so these small overrides win over the screens' own rules. Checked by scripts/test-ui-fit.mjs at every
+   screen size with long names, wide letters, accents and emoji. Names and words longer than their line break
+   (overflow-wrap) instead of running out; single-line labels end with an ellipsis; flex and grid items may shrink
+   (min-width:0) so the text inside wraps instead of pushing the box wider. */
+
+/* a word longer than its line breaks instead of running out of its box (names with no spaces, links) */
+body{overflow-wrap:break-word}
+/* text that sits in a grid or flex row: break anywhere, so a long word does not widen the row */
+.dlg #dlgT,.dlg #dlgP,#dlgB p,.ncard .nct b,#toast,#msg,#cap p,.pfn,.ogn b,#soloH,.lhead .ltit,#wt,#wi{overflow-wrap:anywhere}
+
+/* main menu: "Share game" and "Customize" fit their half of the row */
+.mrow .sm{gap:8px;padding:0 10px}
+
+/* the game's name over the lobby: wraps on a wide screen (phones end it with an ellipsis, phone.css) */
+.lhead .ltit{min-width:0}
+
+/* the map buttons: a little less room for the picture so "Deep Forest" fits; it wraps before it runs out */
+.seg.maps button[data-v]{gap:6px;padding:0 5px}
+.seg.maps button[data-v] svg{width:32px}
+.seg.maps button[data-v] span{min-width:0;white-space:normal;text-align:left}
+
+/* "Who is the monster": on one line when there is room, two when there is not */
+#sWho button{padding:0 10px}
+#whoL{white-space:normal;text-wrap:balance}
+
+/* profile numbers never lose digits: a long one ("34 h 18 min") goes on two lines */
+.pftt b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+
+/* your friend code: wide letters (W, M) still fit next to Share */
+.frside .frme b{letter-spacing:.04em}
+
+/* open games on a wide screen: the details and Join keep one line; a long game name wraps beside them */
+.ogn{min-width:0;flex:1 1 auto}
+@media (min-height:501px) and (min-width:621px){ .ogm span{white-space:nowrap} }
