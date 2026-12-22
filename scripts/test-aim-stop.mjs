@@ -25,7 +25,7 @@ const stops = {
   'hit down': [`setState(G.me,'down');step(2);`, ''],
   'grabbed': [`G.me.state='held';step(1);globalThis.gr=aimState();G.me.state='ok';step(2);`, ''],
   'the thing in your hands changing': [`globalThis.old=G.me.tool;G.me.tool={id:G.nid++,k:'axe'};refreshHold(G.me);step(3);G.me.tool=old;refreshHold(G.me);step(2);`, ''],
-  'sitting down': [`G.me.seat={x:0};step(1);G.me.seat=null;step(2);`, ''],
+  'sitting down': [`G.me.seat=[...G.me.pos,0];step(1);G.me.seat=null;step(2);`, ''],
   'swimming': [`G.me.wsw=1;bindTick(1/30);G.me.wsw=0;step(2);`, ''],
   'a text field taking the keyboard': [`globalThis.ae=document;document={activeElement:{tagName:'INPUT',type:'text'}};aimGuard();document=ae;step(2);`, ''],
 };
@@ -62,8 +62,8 @@ g.ev(`set('shotgun',2);S.runToggle=true;S.aimToggle=true;IN.d.fwd=1;bindTok('kb'
 /* dying */
 g.ev(`set('shotgun',2);bindTok('kb','M2',1);step(4);0`); g.ev(`globalThis.al0=G.me.state;G.me.state='dead';aimGuard();0`); check(!J('!!(IN.rmb||INM.aim||IN.thw)'), 'dying ends it'); g.ev(`G.me.state='ok';0`);
 /* a mouse button let go outside the window: the next move of the mouse says so */
-g.ev(`set('axe',0);bindTok('kb','M2',1);step(4);mouseLost({isTrusted:true,buttons:0});step(6);0`); check(clean(st(), 'axe') && !J('BH.size'), 'a right button let go outside the window: the throw is called off, nothing stays held');
-g.ev(`set('axe',0);bindTok('kb','M2',1);step(4);mouseLost({isTrusted:true,buttons:2});step(2);0`); check(st().aim == 'throw', 'with the button really down, moving the mouse changes nothing');
+g.ev(`set('axe',0);bindTok('kb','M2',1);step(4);for(let i=0;i<2;i++)mouseLost({isTrusted:true,buttons:0,movementX:3,movementY:0});step(6);0`); check(clean(st(), 'axe') && !J('BH.size'), 'a right button let go outside the window: the throw is called off, nothing stays held');
+g.ev(`set('axe',0);bindTok('kb','M2',1);step(4);for(let i=0;i<3;i++)mouseLost({isTrusted:true,buttons:2,movementX:3,movementY:0});for(let i=0;i<3;i++)mouseLost({isTrusted:true,buttons:0,movementX:0,movementY:0});step(2);0`); check(st().aim == 'throw', 'with the button really down, moving the mouse changes nothing, nor do the moves the browser makes up');
 /* a controller unplugged with its trigger down */
 g.ev(`set('axe',0);bindTok('kb','M2',0);globalThis.pg={id:'x',connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};globalThis.navigator={getGamepads:()=>pg?[pg]:[]};S.input='pad';DEV='pad';padPoll(1/30);pg.buttons[6].pressed=true;padPoll(1/30);step(3);0`);
 if (st().aim == 'throw') { g.ev(`pg=null;padPoll(1/30);step(6);0`); check(clean(st(), 'axe'), 'a controller unplugged while aiming a throw: nothing is thrown') } else console.log('skip the controller unplug here (test-controls.mjs has it)');
@@ -106,6 +106,7 @@ g.ev(`globalThis.lay=()=>{const m=G.me;const i={id:G.nid++,k:'axe',p:[m.pos[0]+s
 { const a = J('G.me.tool?1:0'); g.ev(`bindTok('kb','KeyL',1);step(12);bindTok('kb','KeyL',0);step(20);0`); check(!a && J('G.me.tool?G.me.tool.k:0') == 'axe', `jobs: picking up on L: Pick up leaves the axe (${a}), L takes it (${JSON.stringify(J('[G.me.tool&&G.me.tool.k,G.me.lt&&G.me.lt.k,(interactAs(G.me,4)||{}).s,G.me.state,G.me.act&&G.me.act.k,G.me.use,G.me.dis,G.me.wsw,li.p,G.me.pos,G.me.look,G.items.includes(li)]'))})`) }
 check(J(`(()=>{S.sep={};const a=readInput(G.me);S.sep={take:1};IN.d.act=1;IN.jd=new Set(['act']);const b=readInput(G.me);letGoAll();return [a.jm==null,b.jm===(JALL&~JBIT.take)]})()`).every(Boolean), 'jobs: the input only says which jobs when one has moved');
 g.ev(`S.sep={};S.kb={};bindSync();0`);
+check(J('G.me.pos.every(isFinite)&&isFinite(G.me.yaw)'), 'the player is still in one place at the end');
 if (g.errs.length) { console.log('ERRORS\n' + [...new Set(g.errs)].slice(0, 8).join('\n')); fails++ }
 console.log(`\naim-stop: ${oks} ok, ${fails} failed`);
 process.exit(fails ? 1 : 0);

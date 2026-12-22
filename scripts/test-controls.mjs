@@ -254,6 +254,12 @@ if (want('touch')) {
     check(seen >= 4 && !ov.length, `touch ${ori}: ${seen} buttons on screen, none overlap or leave the screen ${ov.join(', ')}`);
     await E(`canvas.style.visibility='hidden';0`);
     await shot(`touch-${ori}-hud`);
+    /* with a gun up: Pick up is the Stop button; sliding onto it and letting go fires nothing (a real finger's path) */
+    await fresh();
+    await E(`(()=>{const m=G.me;m.lt=null;m.tool={id:G.nid++,k:'revolver',ammo:4};refreshHold(m);const x=TB.use,r=x.getBoundingClientRect(),q=TB.act.getBoundingClientRect(),ev=(t,a,b)=>x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:9,buttons:1,pressure:.5,clientX:a,clientY:b}));ev('pointerdown',r.x+r.width/2,r.y+r.height/2);window.__sl=()=>ev('pointermove',q.x+q.width/2,q.y+q.height/2);window.__up=()=>ev('pointerup',q.x+q.width/2,q.y+q.height/2);return 0})()`);
+    await logic(5); await E(`hud(1/30);0`); const sb = await J(`[aimState(),TB.act.classList.contains('stopb'),TB.act.getAttribute('aria-label')]`); await shot(`touch-${ori}-aiming`);
+    await E(`__sl();0`); await shot(`touch-${ori}-aiming-stop`); await E(`__up();0`); await logic(8);
+    check(sb.join() == 'gun,true,Stop aiming' && await J(`aimState()==''&&G.me.tool.ammo==4&&!!G.me.tool`), `touch ${ori}: with a gun up Pick up is a Stop button, and sliding onto it fires nothing (${sb})`);
     /* the layout editor: drag Jump, make it bigger and fainter; only this orientation changes */
     await E(`openSet('controls');ctlTab='touch';drawSet();0`); await shot(`touch-${ori}-settings`);
     await E(`openEdit();0`);

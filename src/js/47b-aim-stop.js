@@ -107,10 +107,14 @@ function aimGuard() {
    mouse says which buttons are really down */
 const MBIT = {M0: 1, M1: 4, M2: 2, M3: 8, M4: 16};
 function mouseLost(e) {
+  /* the browser makes up a move of its own when the page changes under the pointer, with no buttons in it: only a mouse
+     that really moved counts, twice in a row */
+  if (!e.movementX && !e.movementY) return;
   if (!BH.size || !e.isTrusted || e.pointerType == 'touch' || e.sourceCapabilities?.firesTouchEvents) return;
   const gone = new Set();
   for (const h of BH.values()) for (const t of h) { const b = MBIT[t.slice(2)]; if (t[0] == 'k' && b && !(e.buttons & b)) gone.add(t.slice(2)) }
-  if (!gone.size) return;
+  if (!gone.size) { mouseLost.n = 0; return }
+  if ((mouseLost.n = (mouseLost.n || 0) + 1) < 2) return; mouseLost.n = 0;
   stopAim(); IN.uk = null;
   for (const t of gone) bindTok('kb', t, 0);
 }

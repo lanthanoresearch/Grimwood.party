@@ -41,6 +41,9 @@ node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, 
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
+node scripts/test-aim-stop.mjs  # aiming ends when it should and never by firing or throwing, on every input, lost inputs included; jobs on controls of their own (Node)
+node scripts/test-controls.mjs  # real keys, mouse, controller and touch: rebinding, a control's jobs, the touch layout editor (only=kb,pad,touch)
+node scripts/shots-controls.mjs # screenshots: the controls lists and the touch editor at five screen sizes (only=390x844)
 node scripts/test-weapons.mjs   # every weapon in Node (no browser): melee in every direction, guns, reloads, ammo, first-person limits, friendly fire, bare hands, fighting from the ground, live stats, the newer weapons and tools thrown with the secondary button (only=arsenal)
 QA_CANVAS=1 node scripts/shots-weapons.mjs      # screenshots: every weapon held, swung and fired (third and first person), punches, fighting from the ground
 QA_CANVAS=1 node scripts/shots-first-person.mjs # screenshots: first person in every body state (role=m for the monster)
