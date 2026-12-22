@@ -12,8 +12,8 @@ It runs in the browser on WebGL 2 with a hand-written engine. It can be installe
 | `src/css/` | Styles (`fonts.css` holds the embedded font) |
 | `src/js/` | Game code, joined in file-name order into one script. `00-core` math, `01-gl-textures`, `02-meshes` props, `10-characters` models and rig, `20-world` terrain/world gen, `30-render` shaders/renderer, `40-sim` gameplay, `50-ai`, `60-audio`, `70-net`, `80-settings`, `85-fx-camera-input`, `86-hud-touch`, `90-menu-ui`, `99-boot` |
 | `assets/` | Files loaded at runtime (models, textures, sounds) |
-| `server/` | Node server: serves the game, relays multiplayer, keeps the open-games list, accounts and friends |
-| `deploy/` | Caddy, systemd and update scripts for the server |
+| `server/` | Node server: serves the game, relays multiplayer, keeps the open-games list, accounts and friends; `chat.js` game chat, friend messages (end to end encrypted), voice signalling, reports; `reports.mjs` reads reports and bans from chat and voice |
+| `deploy/` | Caddy, systemd and update scripts for the server; `TURN.md` the voice relay (coturn, set up by install.sh) |
 | `docs/` | Setup guides and design notes |
 | `scripts/` | `build.mjs` builds `index.html`; `smoke.mjs` boots the game headlessly and plays a little |
 
@@ -32,6 +32,11 @@ node scripts/test-profiles.mjs  # server tests for Find players, profiles, priva
 node scripts/test-profiles-ui.mjs # several browsers: find by name and code, profiles (optional details hidden until turned on), block, join mid-game off
 node scripts/shots-profiles.mjs # screenshots: Friends, Find players, profiles and the lobby on a desktop, a phone sideways and upright
 node scripts/shots-ai-profiles.mjs # offline: AI people's profiles (pause > Friends, the results, gone after the game), Escape while renaming, arrow keys turn the portrait
+node scripts/test-chat-server.mjs # server tests for game chat (adults only, nothing stored, personal details refused, the dead's chat kept among the dead), voice signalling, TURN credentials, friend messages, reports and bans
+node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
+node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
+node scripts/shots-chat-phone.mjs # screenshots: the age question, the chat panel and the mic on a phone
+node scripts/shots-chat-night.mjs # a night (desktop, phone sideways and upright): chat lines, the mic button, voice through leaving and coming back, the pause screen, a failed voice connection, a minor's People tab
 node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, memory, event-loop delay, bandwidth)
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)

@@ -8,7 +8,7 @@
 /* something is over the game that needs the cursor */
 function uiBlocked() {
   if (typeof DLG != 'undefined' && DLG.on) return true;
-  for (const id of ['how', 'pause', 'set', 'adv', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line']) {
+  for (const id of ['how', 'pause', 'set', 'adv', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line', 'chP']) {
     const e = $(id); if (e && !e.hidden) return true;
   }
   const u = $('upd'); if (u && !u.hidden && !u.classList.contains('banner')) return true;

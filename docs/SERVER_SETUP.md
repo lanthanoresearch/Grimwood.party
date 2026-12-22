@@ -140,6 +140,11 @@ with the accounts: new keys mean every device has to turn notifications on again
 `https://grimwood.party`) is the contact the push services see. Browsers only allow push on HTTPS (or localhost);
 on an iPhone it works once the game is added to the Home Screen.
 
+Voice chat goes straight between players' browsers and needs nothing set up. Players behind strict NATs (some phone
+networks, schools, offices) need a relay to hear each other: `bash /opt/grimwood/deploy/install-turn.sh` installs
+coturn on this server for that (optional; see `deploy/TURN.md`). Reports from players are appended to
+`/opt/grimwood/server/data/reports.jsonl`; game chat is never written anywhere.
+
 ## How many players it can take
 
 The server only passes messages on: the host's browser runs the night, sends a state snapshot 20 times a
