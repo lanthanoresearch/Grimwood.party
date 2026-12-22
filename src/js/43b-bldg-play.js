@@ -33,6 +33,7 @@ function bldDebris(B, p, v, s, lay) {
   if (n > BDEB.max) { const old = BLD.list.reduce((a, b) => b.deb.length > a.deb.length ? b : a); old.deb.shift() }
 }
 function bldFx(dt) {
+  clothTick(dt);
   for (const B of BLD.list) {
     /* doors swing to where they are wanted */
     const S = B.st;
@@ -113,7 +114,7 @@ function bldTarget(m, reach = 1.5) {
   return best;
 }
 function bldStrike(m, pw = 1) {
-  const T = bldTarget(m, pw > 1 ? 1.9 : 1.5); if (!T) return false;
+  const T = bldTarget(m, pw > 1 ? 1.9 : 1.5); if (!T) return clSlash(m);
   const {B} = T, S = B.st, f = dirOf(m.yaw);
   const hp = T.k == 'op' ? (S.hp[T.i] -= pw) : T.k == 'rf' ? (S.rhp[T.i] -= pw) : (B.fur[T.i].hp -= pw);
   emit('bd', {k: 'hit', b: B.id, t: T.k, i: T.i, d: [f[0], 0, f[2]], br: hp <= 0 ? 1 : 0});
@@ -122,6 +123,7 @@ function bldStrike(m, pw = 1) {
 }
 /* everyone's view of a 'bd' event */
 function bldEv(e) {
+  if (e.k == 'cl') { const C = CL.list[e.c]; if (C) clTear(C, e.p, .42); return }   /* cloth torn by the creature (26-cloth) */
   const B = BLD.list[e.b]; if (!B) return;
   const S = B.st, host = G.host;
   if (e.k == 'hit') {
@@ -152,8 +154,9 @@ function bldHideSpots(x, z, r) {
   if (typeof propHides == 'function') for (const h of propHides(x, z, r)) out.push(h);
   return out.filter(h => hypot(h.p[0] - x, h.p[2] - z) < r);
 }
-function bldSpotOf(s) { const c = s[0]; const [b] = s.slice(1).split('.').map(Number); const B = c == 'o' ? null : BLD.list[b]; const all = B ? bldHideSpots(B.x, B.z, B.R + 2) : typeof propHides == 'function' ? propHidesAll() : []; return all.find(h => h.s == s) || null }
+function bldSpotOf(s) { const c = s[0]; if (c == 'o' || c == 't') return propSpotOf(s); const [b] = s.slice(1).split('.').map(Number); const B = BLD.list[b]; return B && bldHideSpots(B.x, B.z, B.R + 2).find(h => h.s == s) || null }
 const HIDE_TXT = {bed: 'Hide under the bed', bunk: 'Hide under the bunk', table: 'Crawl under the table', tablec: 'Hide under the table', desk: 'Crawl under the desk', bench: 'Crawl under the workbench', wagon: 'Crawl under the cart', pew: 'Lie down behind the pew',
+  hlog: 'Crawl into the hollow log', shelter: 'Crawl under the rock', thicket: 'Crawl into the thicket',
   wardrobe: 'Hide in the wardrobe', locker: 'Hide in the locker', closet: 'Hide in the closet', confess: 'Hide in the confessional', trailer: 'Crawl under the trailer', porch: 'Crawl under the porch'};
 /* is someone free to tuck in there now? (one person a spot) */
 const spotFree = (h, e) => !G.ents.some(x => x !== e && x.hide && x.hide.s == h.s);
@@ -176,7 +179,7 @@ function bldHide(e, h) {
 function bldUnhide(e, forced) {
   const h = e.hide; if (!h) return; e.hide = null;
   /* out the way you went in: in front of the piece */
-  const out = madd(h.p, dirOf(h.yaw), h.pose == 'stand' ? .75 : h.under ? .9 : .7);
+  const out = madd(h.p, dirOf(h.yaw), h.out ?? (h.pose == 'stand' ? .75 : h.under ? .9 : .7));
   out[1] = surf(out[0], out[2], out[1] + 1);
   const p = [...out]; collide(p, .3); e.pos = p;
   if (forced && h.pose == 'prone') e.prone = true;
@@ -306,7 +309,10 @@ function bldSee(v, h, d, fc) {
     if (v.mon && h.hide.found && G.t - h.hide.found < 12) return 1.2;
     const own = h.lt && h.lt.lit, cov = h.hide.cov * (own ? .35 : 1) * (hypot(h.vel[0], h.vel[2]) > .5 ? .6 : 1);
     /* (a faint glimpse would add up over time to a sure sighting: too faint counts as nothing, like senseSee) */
-    const k = bldRay(eye, add(h.pos, [0, h.hide.pose == 'prone' ? .25 : 1.2, 0]), 1) != null && !own ? (d < 1.6 && fc > .3 ? .5 : 0) : d < 3 ? (fc > .3 ? 1.2 : .4) : d < 12 && fc > .3 ? .5 : 0;
+    /* how close it has to be to make them out at all: right up to a poor hiding place, never into a good one
+       (under a bed, in a wardrobe or a hollow log only searching finds them: 50b-bldg-ai) */
+    const near = 6 * (1 - cov), wall = bldRay(eye, add(h.pos, [0, h.hide.pose == 'prone' ? .25 : 1.2, 0]), 1) != null && !own;
+    const k = wall ? (d < min(1.6, near) && fc > .3 ? .5 : 0) : d < near ? (fc > .3 ? 1.2 : .4) : d < 12 && fc > .3 && cov < .6 ? .5 : 0;
     const v_ = (1 - cov) * k;
     return v_ < .1 ? 0 : v_;
   }

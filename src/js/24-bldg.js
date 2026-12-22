@@ -76,6 +76,7 @@ const BKIND = {
     P.rf.push({u: 1.3 * m, w: -1.5, hu: .95, hw: 1.0, open: v ? 1 : 0}); /* a rotten patch (fallen in on variant 1) */
     P.porch = {d: 1.9, mat: 'plank', roof: 1, rail: 1};
     P.chim = {s: v ? 'r' : 'l', at: .4};
+    P.line = [[m * (P.w + 2.6), -2.6], [m * (P.w + 2.6), 2.4]];            /* a washing line on the far side from the chimney (26-cloth) */
     P.furn = [['bed', 1.85 * m, -2.25, PI / 2 * m], ['table', -1.45 * m, .55, 0], ['chair', -1.45 * m, 1.35, PI], ['chair', -.6 * m, .6, -PI / 2 * m],
       ['wardrobe', -2.35 * m, -2.55, PI / 2 * m], ['stove', (v ? 2.25 : -2.3), .9 + 0, (v ? -1 : 1) * PI / 2], ['shelf', 2.45 * m, .2, -PI / 2 * m], ['crate', .6 * m, -2.85, .2]];
     return P;
@@ -153,6 +154,7 @@ const BKIND = {
     bpOp(P, 'weak', 'b', 0, {hw: .95, y1: 1.4, ty: 2.62});                /* the back wall panel hangs loose */
     P.rf.push({u: 0, w: .5, hu: .5, hw: .55, open: 0, vent: 1});
     P.stoop = {s, at: 1.6};
+    P.line = [[-m * (P.w + 2.4), -3.2], [-m * (P.w + 2.4), 1.6]];
     P.furn = [['bed', 0, -3.55, 0], ['closet', -.85 * m, -2.1, PI / 2 * m], ['table', -.85 * m, 3.4, PI / 2 * m], ['couch', -1.0 * m, .6, PI / 2 * m], ['counter', 1.05 * m, -.6, -PI / 2 * m]];
     return P;
   },
@@ -187,6 +189,8 @@ function bldPlan(k, v) {
     P.box.push([p[0], p[1], abs(W.d[0]) * .5 + abs(W.n[0]) * .32, abs(W.d[1]) * .5 + abs(W.n[1]) * .32, -1, P.top + .8]);
   }
   if (P.flag) { P.flagAt = [P.w + 1.4, 7.0, P.l + P.porch.d + 1.3]; P.box.push([P.w + 1.4, P.l + P.porch.d + 1.3, .06, .06, -1, 7.2]) }
+  /* washing line posts: a T at each end of the line (the line sits about 2 m over the ground) */
+  if (P.line) { P.lineY = 2.0 - P.fl; for (const [u, w] of P.line) P.box.push([u, w, .06, .06, -1, P.lineY + .1]) }
   P.doors = P.ops.filter(o => o.t == 'door');
   /* the radius that holds it all (porch and eaves included) */
   P.R = hypot(P.w + .8, P.l + (P.porch ? P.porch.d + .6 : .8));
@@ -251,6 +255,7 @@ function bldFoot(x, z, m = 0) {
     const [u, w] = bL(B, x, z), P = B.P, ex = P.porch ? P.porch.d + .6 : P.stoop ? 0 : 0, sx = P.stoop ? 1.1 : 0;
     if (abs(u) < P.w + .5 + m + (P.stoop && Math.sign(u) == (P.stoop.s == 'r' ? 1 : -1) ? sx : 0) && w > -P.l - .5 - m && w < P.l + .5 + m + ex) return B;
     if (P.flag && hypot(u - P.flagAt[0], w - P.flagAt[2]) < .5 + m) return B;
+    if (P.line && abs(u - P.line[0][0]) < .7 + m && w > P.line[0][1] - .5 - m && w < P.line[1][1] + .5 + m) return B;
   }
   return null;
 }

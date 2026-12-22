@@ -21,8 +21,11 @@ await p.evaluate(() => window.__ready);
 const T0 = Date.now(), lg = m => console.log(((Date.now() - T0) / 1000).toFixed(1) + 's', m);
 const E = s => p.evaluate(s => window.__E(s), s);
 lg('booted');
+await p.waitForTimeout(1500);
+if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 if (process.env.Q) await E(`Q=QUAL['${process.env.Q}']`);
 await E(`SET.role='${process.env.ROLE || 'h'}';SET.soloWho=SET.role=='m'?'me':'ai';SET.opt={...SET.opt,obj:3};hostGame(1)`);
+await p.waitForTimeout(500); lg('hosted');
 await E(`$('bGo').click()`); lg('game started');
 for (let i = 0; i < 30 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
 if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
@@ -44,11 +47,21 @@ for (const k of kinds) {
 views.push({n: 'cabin-broken', pre: `{const B=BLD.list.find(b=>b.k=='cabin');for(const o of B.P.br)bldBreak(B,o.id,null,0);B.P.rf.forEach((q,i)=>bldRoofBreak(B,i,0));for(const f of B.fur)if(f.hp)furBreak(f,null,0);for(let i=0;i<90;i++)bldFx(1/30)}`, v: ['cabin', 0, [-6, 7, 2.2], [0, 0, 1.2]]});
 views.push({n: 'cabin-broken-in', v: ['cabin', 0, [1.5, 2.4, 1.6], [-1, -2, .9]]});
 views.push({n: 'barn-broken', pre: `{const B=BLD.list.find(b=>b.k=='barn');for(const o of B.P.br)bldBreak(B,o.id,null,0);for(let i=0;i<90;i++)bldFx(1/30)}`, v: ['barn', 0, [9, -12, 2.5], [0, 0, 2]]});
+/* cloth: washing by a cabin, the ranger's flag, a camp's tent and tarp (26-cloth), after a few seconds of wind */
+const settle = `for(let i=0;i<120;i++)clothTick(1/60)`;
+await E(`window.__cv=(n,from,to)=>{const r=REGL.filter(r=>r.t=='camp')[n||0];if(!r)return null;const f=toW(r,from[0],from[1]),t=toW(r,to[0],to[1]);return[[f[0],r.h+from[2],f[1]],[t[0],r.h+to[2],t[1]]]};0`);
+{
+  const lu = await E(`(()=>{const B=BLD.list.find(b=>b.k=='cabin');return B.P.line[0][0]})()`);
+  views.push({n: 'cabin-wash', pre: settle, v: ['cabin', 0, [lu + Math.sign(lu) * 5, -4.5, 1.8], [lu, 0, 1.3]]});
+  views.push({n: 'ranger-flag', pre: settle, v: ['ranger', 0, [-2, 14, 2.5], [3, 6, 5.5]]});
+  views.push({n: 'camp-tent', pre: settle, cv: [0, [4.2, 4.5, 1.7], [-.3, -.8, .7]]});
+  views.push({n: 'camp-tarp', pre: settle, cv: [1, [-4, 2.5, 1.8], [-.6, -3.4, .6]]});
+}
 for (const v of views) {
   if (only && !only.includes(v.n)) continue;
   const t0 = Date.now();
   if (v.pre) await E(v.pre);
-  const ok = await E(`(()=>{const q=__bv(...${JSON.stringify(v.v)});if(!q)return 0;G.t=G.len*${process.env.T ?? .08};G.warm=1;window.__cam=q[0];window.__dir=norm(sub(q[1],q[0]));return 1})()`);
+  const ok = await E(`(()=>{const q=${v.cv ? `__cv(...${JSON.stringify(v.cv)})` : `__bv(...${JSON.stringify(v.v)})`};if(!q)return 0;G.t=G.len*${process.env.T ?? .08};G.warm=1;window.__cam=q[0];window.__dir=norm(sub(q[1],q[0]));return 1})()`);
   if (!ok) { console.log('no', v.n); continue }
   for (let i = 0; i < 4; i++) await E(`draw(.016)`);
   await p.screenshot({path: `${out}/${v.n}.png`});

@@ -128,7 +128,7 @@ function bldSearchSpots(m, c, r, A) {
   const out = [], seen = A.hsSeen || (A.hsSeen = new Map());
   for (const h of bldHideSpots(c[0], c[2], min(r + 6, 30))) {
     if (G.t - (seen.get(h.s) || -999) < 60) continue;
-    const f = madd(h.p, dirOf(h.yaw), h.under ? 1.9 : 1.6), q = [f[0], surf(f[0], f[2], h.p[1] + 1.5), f[2]];
+    const f = madd(h.p, dirOf(h.yaw), (h.out ?? 0) + (h.under ? 1.9 : 1.6) - (h.out ? .6 : 0)), q = [f[0], surf(f[0], f[2], h.p[1] + 1.5), f[2]];
     q.hs = h; out.push([hypot(h.p[0] - c[0], h.p[2] - c[2]) + r01() * 6 - (G.ents.some(x => x.hide && x.hide.s == h.s) ? 2 : 0), q]);
   }
   out.sort((a, b) => a[0] - b[0]);
@@ -168,5 +168,5 @@ function bldAIHide(e, A, tp) {
     if (s < bs) { bs = s; best = h }
   }
   if (!best) return;
-  A.hsb = best; A.hs = madd(best.p, dirOf(best.yaw), best.under ? .9 : .7); A.hide = 20 + r01() * 25;
+  A.hsb = best; A.hs = madd(best.p, dirOf(best.yaw), best.out ?? (best.under ? .9 : .7)); A.hide = 20 + r01() * 25;
 }

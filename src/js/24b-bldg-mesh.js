@@ -304,6 +304,13 @@ function bmExtras(m, P, r) {
     for (const [o, y] of [[.25, -.06], [.72, -.34]]) wBox(m, W, cc, y, o, .6, .03, .22, MAT.IRON);
     for (const s of [-1, 1]) wBox(m, W, cc + s * .6, -.35, .5, .02, .35, .45, MAT.IRON);
   }
+  /* washing line: two weathered T-posts and a sagging wire between them (the washing is cloth: 26-cloth) */
+  if (P.line) {
+    const [a, b] = P.line, y = P.lineY;
+    for (const [u, w] of P.line) { m.tube([[u, -1.2, w], [u, y + .08, w]], [.055, .045], 7, L.DEAD, {ur: 1, cap: L.RINGS}); box(m, [u, y + .02, w], [.35, .035, .035], I3, L.DEAD) }
+    const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([lerp(a[0], b[0], t), y - .12 * 4 * t * (1 - t), lerp(a[1], b[1], t)]) }
+    m.tube(pts, pts.map(() => .006), 4, MAT.IRON, {ur: 1});
+  }
   /* a ranger station's sign over the porch and the flagpole by the steps */
   if (P.flag) {
     box(m, [0, P.h - .25, P.l + .17], [1.1, .2, .03], I3, L.PLANK, {us: .5}); box(m, [0, P.h - .25, P.l + .205], [.95, .12, .005], I3, MAT.WHITEP);

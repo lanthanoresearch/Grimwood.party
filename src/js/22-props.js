@@ -406,6 +406,8 @@ function buildProps(R, land, sites) {
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
   }
+  /* hollow logs and rock shelters to hide in (22b-hides) */
+  propHidePlace(spot, put, free, R);
   /* heights, grids */
   for (const p of PROPS) {
     if (p.y == null) {
