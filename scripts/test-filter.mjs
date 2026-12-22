@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'src/js/71-filter.js'), 'utf8');
 const ctx = vm.createContext({atob, Buffer});
-const F = vm.runInContext(src + '\n;({cleanText, ffFilter, limitText, cleanName, cleanTitle})', ctx);
+const F = vm.runInContext(src + '\n;({cleanText, ffFilter, limitText, cleanName, cleanTitle, piiFind})', ctx);
 const r = s => s.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 65 : 97) + (c.toLowerCase().charCodeAt(0) - 97 + 13) % 26));
 let fail = 0, n = 0;
 const eq = (got, want, what) => { n++; if (got !== want) { fail++; console.error(`FAIL ${what}\n   got:  ${JSON.stringify(got)}\n   want: ${JSON.stringify(want)}`); } };
@@ -86,6 +86,21 @@ const ctx2 = vm.createContext({atob, Buffer, S: {ff: false}});
 const F2 = vm.runInContext(src + '\n;({cleanText})', ctx2);
 eq(F2.cleanText(' ' + r('shpx') + '\u200B '), r('shpx'), 'family-friendly off: only limits apply');
 eq(F.cleanText(r('shpx')), '----', 'family-friendly on by default');
+
+/* --- personal details are never sent (piiFind: chat and friend messages, page and server) --- */
+const pii = (s, k) => { n++; const o = F.piiFind(s); if (!o || o.k !== k) { fail++; console.error(`FAIL personal detail not caught: ${JSON.stringify(s)} -> ${JSON.stringify(o)} (want ${k})`); } };
+const fine = s => { n++; const o = F.piiFind(s); if (o) { fail++; console.error(`FAIL chat blocked for nothing: ${JSON.stringify(s)} -> ${o.k}`); } };
+for (const s of ['call me 555 123 4567', '(555) 123-4567', '+44 7700 900123', '555.123.4567', 'five five five one two three four', 'five 5 5 one 2 three 4',
+  '5 5 5 1 2 3 4', '555-O1O1-222', '4111 1111 1111 1111', '123-45-6789', '192.168.1.20', 'my number is 07700900123', '５５５１２３４５６７']) pii(s, 'phone');
+for (const s of ['john.smith@gmail.com', 'mail me: a_b+c@mail.example.org', 'john at gmail dot com', 'john (at) gmail (dot) com', 'john [at] yahoo [dot] co [dot] uk',
+  'j o h n @ g m a i l . c o m', 'johnny at hotmail', 'ｊｏｈｎ＠ｇｍａｉｌ．ｃｏｍ']) pii(s, 'email');
+for (const s of ['I live at 42 Elm Street', '123 main st', '1600 Pennsylvania Avenue', '221b Baker Street', 'apt 4', 'SW1A 1AA', 'K1A 0B1', 'zip code 90210', 'my address is 12 oak']) pii(s, 'address');
+for (const s of ['check www.example.com', 'go to evil.gg/abc', 'https://x.y', 'discord.gg/abcd', 'site dot com', 'bit.ly/xyz']) pii(s, 'link');
+for (const s of ['add me on snap: dark_wolf99', 'my discord is wolf#1234', '@wolfy99', 'insta: wolf.girl_22', 'hmu on kik', 'add me on snapchat']) pii(s, 'contact');
+for (const s of ['I have 3 guns and 4 knives', 'meet at the barn', 'the monster is at the cabin', 'b4 3am lets go', 'grimwood.party is cool', 'join grimwood.party/?join=ABCD',
+  'my phone died', 'he is 200 meters north', 'room 2 of 12', 'I can not add you on steam lol', 'see you at 10 pm', 'the 2nd barn', 'follow me', 'dont text me',
+  'press 1 2 3', 'run to the 3rd house on the left', 'shotgun at the car', 'at least 2 of us', 'it is at 50 health', 'look at me', 'lol', 'gg', 'nice shot', 'one two three go',
+  'the big road', 'wait at the old lane', 'I am at 12 percent', 'got 2 shells and 1 axe']) fine(s);
 
 console.log(`${n - fail}/${n} filter tests passed`);
 if (fail) process.exit(1);

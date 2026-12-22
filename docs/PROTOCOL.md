@@ -67,7 +67,7 @@ A game can be joined at any time: there is no `why:'started'`. With `cfg.late` f
 ## Relayed between players (the server only routes them)
 | Message | From | What |
 |---|---|---|
-| `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12: everyone in the night, AI monsters included), `ppl` and `cap` (how many real players it lets in: `max`, less the AI monsters when `who` is `ai`), `taken` and `full` (places taken: in a night everyone in it, bots, AI monsters, the dead and those who left included; in the lobby the people in it; `full` when none is left), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person. |
+| `lob {key, ph, P, cfg, pids?}` | host | Who is in the game and its settings. Sent on every change in the lobby and every 3 s whatever the game is doing. `ph` is `lobby`, `night` or `res`; `cfg`: `max` (Players, 2-12: everyone in the night, AI monsters included), `ppl` and `cap` (how many real players it lets in: `max`, less the AI monsters when `who` is `ai`), `taken` and `full` (places taken: in a night everyone in it, bots, AI monsters, the dead and those who left included; in the lobby the people in it; `full` when none is left), `mon` (1-2), `who` (`rand`, `me`, `pick`, `ai`), `pickIds`, `fill`, `len`, `open`, `name`, `map`, `opt` (`map` 0-4: Deep Forest, Woodland, Meadows, Mixed, Farmland; `obj` 0-3 places density; `amt` 0-3 things to find; `items` {kind: false} for things left out; `hard`, `comp`, `ff`, `specM`). During a night `pids` maps each player's lasting id to their person, and `dead` lists the sockets with no living person (dead or watching): the server keeps their game chat among the dead. |
 | `join {name, pid, ap, role, fc, acc}` | joiner | Let me in. Sent again every 2.5 s while held. `fc` (the joiner's friend code) and `acc` (their account id) are set by the server, not the page; the host passes `fc` on in `lob` `P[].fc` so others can send a friend request, and knows a returning player by `acc` (else by the page's lasting `pid`). |
 | `ok {late?, res?}` | host | You are in the lobby; with `late:1`, you are in the night that is on, and `resume` follows (the page shows "Going into the woods" while it builds the night); with `res:1`, you were in the night just played and are back in the party while the host is on the results (after a reload): the next `go` or the lobby's `lob` takes you along. |
 | `hold {why}` | host | Wait: `cut` (the sunset is on) or `res` (they are on the results). The joiner keeps asking and is let in at the next step. |
@@ -190,6 +190,35 @@ host answers `ok {res:1}`); a host sends its `lob` with its key and has its game
 in the lobby keeps the game for 60 s (6 s during a night) before someone else hosts, so a phone has time to reload;
 if someone else hosts by then, the server answers `no {why:'nothost'}` and the page joins instead. A member that
 finds itself missing from the host's `lob` (the host's page reloaded) sends `join` again.
+
+## Chat, voice and safety (`server/chat.js`)
+Everything here needs a signed-in socket, and game chat and voice need an account whose age answer says adult
+(`acct` op `age`). Nothing is written to disk except reports.
+
+| `acct` op | What |
+|---|---|
+| `age {tok, v:'a'}` or `age {tok, v:'m', at}` | The age answer (asked once, `src/js/96a-age.js`). `a` 18 or older; `m` under 18 until `at` (YYYY-MM-01, the 1st of the month after the one they turn 18 in, at most 19 years ahead; an exact day is rounded up the same way). The birthday is never sent, nor its day. A minor cannot become an adult before `at` (the server turns them into an adult on the day). Reply `{op:'age', ok, age}`; the account's other sockets get the same. `me.age` is `{v, at?}` or null. |
+
+| Message | What |
+|---|---|
+| `chat {x, k, n}` (in a game) | A line of game chat (`k` `all`, or `dead`: only to the dead during a night. The host's `lob` `dead` says who is dead; a dead player's line is always `dead` and reaches only the dead, whatever the page sends). Only from and to adults, never across a block; at most 160 characters; 6 per 8 s per socket, 40 a minute per account. Text with personal details (`piiFind` in `src/js/71-filter.js`: phone numbers, emails, addresses, links, handles on other apps) is refused. Others get `{t:'chat', from, code, x, k, n, at}`; the sender gets `{t:'chat', from:'server', ok, n, got}` (`got` how many received it) or `{err:'minor'/'age'/'banned'/'sign'/'fast'/'off'/'pii', k?, n}` (`banned`: kept out of chat and voice by the owner after reports, `server/reports.mjs`). Never stored: the server forgets each line once passed on, and the game's chat ends with the game. |
+| `rtc {to, d}` (in a game) | WebRTC signalling for voice, passed to one other socket in the same game (`d` is `{sdp}` or `{c}` (an ICE candidate), at most 16000 bytes). Only between adults who have not blocked each other; otherwise the sender gets `{t:'rtc', from:'server', err:'peer'/'minor'/'banned', peer}`. |
+| `vs {on, t}` (in a game) | Voice state to everyone else in the game (adults): voice on and talking. At most 400 bytes. |
+| `ice` | `{t:'ice', ice:[RTCIceServer]}`: STUN (`GW_STUN_URLS`), and TURN with a fresh 6-hour credential when `GW_TURN_URLS` and `GW_TURN_SECRET` are set (see deploy/TURN.md). Adults only. |
+| `rep {sid? , fc?, why, note?, lines?, code?}` | A report about a player in the same game (`sid`, their socket) or by friend code: `why` one of `harass hate sexual personal minor cheat spam other`, a note (300), and up to 10 chat lines the reporter saw. Appended to `DATA_DIR/reports.jsonl` (read them with `node server/reports.mjs`; `ban <account>` keeps someone out of game chat and voice through `DATA_DIR/chat-bans.json`, picked up within 10 s). 12 per hour. Reply `{t:'rep', ok}` or `{err}`. |
+
+Friend messages (`dm` ops), end-to-end encrypted (`src/js/96c-dm.js`): each device has an ECDH P-256 key pair (the
+private key never leaves the browser); a message is sealed with a fresh AES-GCM key, and that key is sealed for each of
+the friend's devices and the sender's other devices (ECDH + HKDF-SHA256 + AES-GCM). The server routes the box and
+cannot open it. Minors can message their friends.
+
+| `dm` op | What |
+|---|---|
+| `key {dev, pub}` | Publish this device's public key (`dev` 6-24 lowercase letters and digits; at most 8 devices per account, the oldest dropped). |
+| `keys {id}` | A friend's device keys: `{op:'keys', ok, id, keys:[{d, k}], mine:[{d, k}]}`. Friends only. |
+| `send {id, n, box}` | `box` `{v, s, k, iv, c, w:{dev:[iv, sealed key]}}`, at most 6000 bytes. Friends only, not blocked; 20 per 10 s, 400 an hour. The friend's sockets and the sender's other sockets get `{op:'msg', f, id, mid, n, at, box}`; the sender `{op:'send', ok, n, mid, at, live}`. A friend who is offline gets it with `pull`: the server keeps at most 100 sealed boxes per account for 3 days, in memory only. |
+| `pull` | The waiting boxes, as `msg`. Sent after signing in. |
+| `typing {id}` | The friend gets `{op:'typing', f}`. |
 
 ## Links
 `https://grimwood.party/?join=CODE` opens the game and, once it has loaded, joins that code straight away (the
