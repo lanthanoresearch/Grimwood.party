@@ -198,11 +198,19 @@ const qY=a=>[0,sin(a/2),0,cos(a/2)];
 const qTree=t=>{const a=sin(t.a/2),b=cos(t.a/2);const x=t.tl/2,z=t.tm/2;return t.q||(t.q=m3q(rotYXZ(t.a,t.tl,t.tm)))};
 let frameNo=0,sunVP=null,sunC=[0,-1e9,0];
 /* ---- one frame ---- */
+/* the ground round the camera: chunks made (one new one a frame) and meshed, nearest first; returns [in view, near].
+   A chunk with no mesh yet within 120 m must be drawn this frame (a hole in the ground is worse than a hitch), but
+   after a jump of the camera (watching someone else, a respawn) there can be a dozen of them, made by the world
+   queries round the people there: each at full detail stalled that frame by a quarter of a second or more on a phone.
+   So beyond the camera's own chunk they are meshed coarse (cheap) first and brought to full detail at the usual pace. */
+function groundChunks(cam,fr,warm){
+ const cr=ceil(Q.R/CH),ccx=floor(cam[0]/CH),ccz=floor(cam[2]/CH);let budget=warm?1e3:1;const vis=[],near=[];
+ const tmp=[];for(let j=-cr;j<=cr;j++)for(let i=-cr;i<=cr;i++){const X=(ccx+i+.5)*CH,Z=(ccz+j+.5)*CH,d=hypot(X-cam[0],Z-cam[2]);if(d<Q.R+20)tmp.push([d,ccx+i,ccz+j])}tmp.sort((a,b)=>a[0]-b[0]);
+ for(const[d,x,z]of tmp){if(!chunks.has(x*4096+z)){if(budget<=0)continue;budget--}const c=chunk(x,z);const want=d<105?Q.tgrid:d<200?Q.tgrid/2:16;if(c.lod!=want&&(!c.gl||budget>0)&&(budget>0||!c.gl&&d<120)){terrainMesh(c,budget>0||d<48?want:min(want,8));budget-=.6}if(!c.gl)continue;c.d=d;const lo=min(c.lo,c.ymin)-2,hi=max(c.hi,c.ymax)+2,rr=hypot(CH*.72,(hi-lo)/2);c.v=inFr(fr,x*CH+32,(lo+hi)/2,z*CH+32,rr);if(c.v)vis.push(c);if(d<115)near.push(c)}
+ return[vis,near]}
 function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts,post} */
  frameNo++;ST.tri=ST.dc=0;chunkClock=frameNo;resize();const cam=S.cam,VP=M4.mul(S.proj,S.view),fr=M4.planes(VP),R=RTs;
- const cr=ceil(Q.R/CH),ccx=floor(cam[0]/CH),ccz=floor(cam[2]/CH);let budget=S.warm?1e3:1;const vis=[],near=[];
- const tmp=[];for(let j=-cr;j<=cr;j++)for(let i=-cr;i<=cr;i++){const X=(ccx+i+.5)*CH,Z=(ccz+j+.5)*CH,d=hypot(X-cam[0],Z-cam[2]);if(d<Q.R+20)tmp.push([d,ccx+i,ccz+j])}tmp.sort((a,b)=>a[0]-b[0]);
- for(const[d,x,z]of tmp){if(!chunks.has(x*4096+z)){if(budget<=0)continue;budget--}const c=chunk(x,z);const want=d<105?Q.tgrid:d<200?Q.tgrid/2:16;if(c.lod!=want&&(!c.gl||budget>0)&&(budget>0||!c.gl&&d<120)){terrainMesh(c,want);budget-=.6}if(!c.gl)continue;c.d=d;const lo=min(c.lo,c.ymin)-2,hi=max(c.hi,c.ymax)+2,rr=hypot(CH*.72,(hi-lo)/2);c.v=inFr(fr,x*CH+32,(lo+hi)/2,z*CH+32,rr);if(c.v)vis.push(c);if(d<115)near.push(c)}
+ const[vis,near]=groundChunks(cam,fr,S.warm);
  if(frameNo%60==0){for(const[k,c]of chunks)if(frameNo-c.use>900){if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.delete(k)}for(const[k,t]of tiles)if(frameNo-t.use>600)tiles.delete(k)}
  const bk=env.lightD===env.moonD;bakeTick(cam,S.warm);
  /* batches */
