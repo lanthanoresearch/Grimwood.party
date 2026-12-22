@@ -135,7 +135,7 @@ const CARRY_POSE = {
   pistol: [{t: [.29, -.3, .08], g: [.04, -.95, .3]}, {t: [.16, -.16, .3], g: [-.12, -.42, 1]}, {t: [.2, .1, .24], g: [.04, 1, .28]}],
   pistolF: [{t: [.3, -.22, .3], g: [-.05, -.8, .7]}, {t: [.28, -.04, .42], g: [-.06, -.12, 1]}, {t: [.3, .04, .4], g: [.02, 1, .35]}],
   /* a pitchfork or a spear: at your side in one hand, the point low ahead / across the body / upright like a staff */
-  pole: [{t: [.33, -.3, .06], g: [.03, -.24, 1], one: 1}, {t: [.1, -.2, .26], g: [-.8, .6, .9]}, {t: [.26, .02, .28], g: [.03, 1, .02], off: .28}],
+  pole: [{t: [.33, -.3, .06], g: [.03, -.24, 1], one: 1}, {t: [.1, -.17, .28], g: [-.9, .38, .72]}, {t: [.27, .02, .31], g: [.0, 1, -.07], off: .26}],
   poleF: [{t: [.33, -.2, .26], g: [-.04, -.3, 1], one: 1}, {t: [.22, -.07, .28], g: [-.16, -.05, 1], off: .16}, {t: [.2, .03, .33], g: [.24, 1, .06], off: .24}],
   /* an axe, a shovel, a sledgehammer, a bat: hanging at your side in one hand, the head down / across the body / up at the shoulder, ready to come down */
   haft: [{t: [.33, -.33, .08], g: [.04, -.55, .8], one: 1}, {t: [.1, -.2, .26], g: [-.8, .6, .9]}, {t: [.19, -.1, .25], g: [.26, 1, -.38], off: -.17}],
