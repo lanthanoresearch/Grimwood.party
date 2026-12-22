@@ -11,7 +11,7 @@
 .ogn .ogh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .oga{display:none}
- .ogn{flex:1 1 50%}.ogm span{white-space:normal;text-wrap:balance}
+ .og{display:grid;grid-template-columns:minmax(0,max-content) minmax(46%,1fr)}.ogm{justify-content:flex-end}.ogm span{white-space:normal;text-wrap:balance}
 }
 @media (max-width:560px) and (max-aspect-ratio:4/5){ .oga{display:none}.ogn .ogh{white-space:normal;overflow-wrap:anywhere} }
 .gcard .hby{font-size:14px}
