@@ -79,6 +79,7 @@ function phOpen(st) {
   const was = PH.st;
   PH.st = st; PH.idleT = 0; if (!PH.thread) CHAT.unread = 0; else if (st != 'peek') dmRead(PH.thread); PH.upAt = performance.now();
   if (was == 'down' || was == 'peek') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
+  if (st != 'peek') $('phB').classList.remove('gl');   // (a glance hides the box you write in)
   phWake(); phDraw();   // shown and drawn first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
   if (st == 'type') { const i = $('phI'); i.focus({preventScroll: true}); IN.d = {}; phDraw() }
   else $('phI').blur();

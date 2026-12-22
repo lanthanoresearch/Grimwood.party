@@ -182,6 +182,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   /* what is half written stays with whom it is for: never ready to go to everyone */
   await E(`phOpen('type');$('phI').value='fine, by the well';0`);
   ok(!(await E(`DM.unread.f1`)), tag + ': opened, it is read');
+  ok(await E(`document.activeElement.id`) == 'phI', tag + ': answering from a glance goes straight to writing');
   await p.keyboard.press('Tab');
   let sw = JSON.parse(await E(`JSON.stringify({th:PH.thread,v:$('phI').value})`)); ok(sw.th == null && !/well/.test(sw.v), tag + ': Tab goes to the game\'s messages, without the words meant for the friend ' + JSON.stringify(sw));
   await p.keyboard.press('Tab');
