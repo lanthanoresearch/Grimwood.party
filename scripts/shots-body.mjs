@@ -32,7 +32,7 @@ if (!only || only == 'people') {
     heights: `[1-TALL_SPAN,1-TALL_SPAN/2,1,1+TALL_SPAN/2,1+TALL_SPAN].map((t,i)=>({h:hOfTall(t,{sx:0}),sx:0,b:0,fs:i%3}))`,
     women: `[1-TALL_SPAN,1-TALL_SPAN/2,1,1+TALL_SPAN/2,1+TALL_SPAN].map((t,i)=>({h:hOfTall(t,{sx:1}),sx:1,b:0,fs:i%3}))`,
     builds: `[[1-TALL_SPAN,-1],[1-TALL_SPAN,1],[1,0],[1+TALL_SPAN,-1],[1+TALL_SPAN,1]].map(([t,b])=>({h:hOfTall(t,{sx:0}),sx:0,b}))`,
-    clothes: `[1-TALL_SPAN,1-TALL_SPAN,1,1+TALL_SPAN,1+TALL_SPAN].map((t,i)=>({h:hOfTall(t,{sx:i%2}),sx:i%2,b:i%2?1:-1,o:1+i%3,ht:1+i%4}))`})) {
+    clothes: `[1-TALL_SPAN,1-TALL_SPAN,1,1+TALL_SPAN,1+TALL_SPAN].map((t,i)=>({h:hOfTall(t,{sx:i%2}),sx:i%2,b:i%2?1:-1,ol:[1,3,5,2,6][i],hat:1+i,sc:i%2}))`})) {
     for (const [view, dx, dy, dz, fov] of [['front', 0, 1.15, 5.2, .62], ['side', 4, 1.3, 4, .62]]) {
       await E(`(()=>{const m=G.ents[0],Q=window.__P0||(window.__P0=[...G.ents[1].pos]),L=${L},Y=window.__Y0??(window.__Y0=G.ents[1].yaw||0),f=[Math.sin(Y),0,Math.cos(Y)],r=[f[2],0,-f[0]];
         if(${JSON.stringify(view)}=='front')G.ents=[m,...L.map((a,i)=>{const q=madd(Q,r,(i-2)*1.0),e=mkHunter({id:50+i,name:'',ap:cleanAp({...AP0,...a}),pos:q,yaw:Y});q[1]=terrainH(q[0],q[2]);e.look=Y;e.lt=e.tool=e.pk=null;refreshHold(e);return e})];

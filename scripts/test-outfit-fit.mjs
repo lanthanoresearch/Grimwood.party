@@ -39,7 +39,7 @@ await g.E(`window.__skin=(u8,mor,n,B,mw)=>{const f=new Float32Array(u8.buffer,u8
 
 /* one look on one body through every pose: the worst skin outside the cloth */
 await g.E(`window.__fit=(ap)=>{OUTF.dl=Infinity;const gg=outfitGen(ap,1);let r;while(!(r=gg.next()).done);const O=r.value.cpu;if(!O)return{err:'no outfit'};
-  const on=O.u8.length/44,OF=new Float32Array(O.u8.buffer,O.u8.byteOffset,on*11),cv=O.cv,poses=__poses(ap),mw=[ap.sx||0,Math.max(ap.b,0),Math.max(-ap.b,0),clamp(((ap.str??2)-2)/3,-.6,1)*.7,0];
+  const on=O.u8.length/44,OF=new Float32Array(O.u8.buffer,O.u8.byteOffset,on*11),cv=O.cv,poses=__poses(ap),mw=[ap.sx||0,Math.max(shapeB(ap),0),Math.max(-shapeB(ap),0),clamp(((ap.str??2)-2)/3,-.6,1)*.7,0];
   const H=HUM.cpu,F=OUTF.F,res=[];
   for(const ps of poses){
     const b=__skin(H.vtx,H.mor,HUM.nv,ps.B,mw),o=__skin(O.u8,O.mor,on,ps.B,mw);

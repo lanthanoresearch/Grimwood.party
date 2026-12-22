@@ -31,7 +31,8 @@ const mid = tot(AP0);
 /* average */
 for (const sx of [0, 1]) { const M = bodyMul(cleanAp({sx})); for (const k in M) ok(near(M[k], 1), `average (sx ${sx}) changes ${k}`) }
 /* an old look (no wits) keeps its height and build */
-{ const a = cleanAp({h: 1.08, b: .6}), w = cleanAp({sx: 1, h: .92, b: -.4}); ok(a.h == 1.08 && a.b == .6 && a.wi === 0 && w.h == .92 && w.b == -.4, 'an old look changed: ' + JSON.stringify([a, w])) }
+{ const a = cleanAp({h: 1.08, b: .6}), w = cleanAp({sx: 1, h: .92, b: -.4}); const s = b => b * (1 + .7 * Math.abs(b));
+  ok(a.h == 1.08 && near(s(a.b), .6, 1e-6) && a.wi === 0 && w.h == .92 && near(s(w.b), -.4, 1e-6), 'an old look changed: ' + JSON.stringify([a, w])) }
 
 /* the ends */
 const ends = {tall: [1, 0, 0], short: [-1, 0, 0], heavy: [0, 1, 0], thin: [0, -1, 0], sharp: [0, 0, 1], unwary: [0, 0, -1]};

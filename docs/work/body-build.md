@@ -43,3 +43,24 @@ src/js/39-stats.js (heroStats, bodyMul: the one place that turns a person into n
    the body and feats. AI people get varied, believable bodies, mostly near average; extremes, above all very short, are rare.
 8. **Old saves and other players**: looks saved before this keep working and look the same; missing values mean average; the server
    and every page clamp what they are sent, and points are checked by the host so nobody plays with more than allowed.
+
+## Built (how it works now)
+- Numbers: 39-stats.js only (`BODY_K` what each end of a slider does, `FEAT_K` what a feat point does, `PTS_K` points, `BUILDS` the
+  ready-made people, `TALL_SPAN` the height range). Everything else asks `statOf`, `sizeOf`, `eyeY`, `reachOf`, `handsOf`,
+  `scareK` (39c-body-sim.js).
+- True height is `tallOf(ap)` (1 = 1.76 m). `ap.h` for a woman is stored against a woman's smaller frame, so old looks stay as they were.
+- A look without `wi` was saved before wits: `cleanAp` gives it average wits and the build that draws the same shape (the ends of
+  the Build slider are now drawn further out, `shapeB`).
+- Wits for a player: a soft arc on the side a noise of the creature came from (88-hear-cue.js), further off, narrower and truer the
+  sharper they are; plus nerve (aim, trembling, screams) and careful work. The woods have no footprints or tracks to notice yet.
+- Hiding: 53-sense (cover against the size of the body, times the hiding stat). Lying under the cabin's table hides small people.
+- Page: the points, the reason, what was taken back and the person in words stay in reserved lines (93-customize `personBar`).
+
+## Measured
+- Page: scripts/test-cust-still.mjs, no row, card or line moves on any tab (computer, phones upright and sideways, both text sizes).
+- scripts/test-body-sim.mjs, crouched in tall grass 9 m from the creature: its eyes notice short / average / tall at 0 / .10 / .14 a
+  second, its heat sight at .11 / .23 / .30. Five seconds of running: 22.2 / 26.1 / 26.9 m. Six rounds loaded: 3.5 s unwary, 2.8 average,
+  2.2 sharp. Heat .62 small and thin, 1.37 big and heavy.
+- scripts/test-builds.mjs, 37 nights with all six ready-made people in each (1 = the average of the six): worth of All-rounder .98,
+  Scout 1.03, Tank 1.04, Runner 1.00, Ghost .99, Hunter .95 (staying alive .91 to 1.10, usefulness .95 to 1.09; luck about .07).
+- AI people: 86% near average height, very short 1.1%, very tall 2.6%.

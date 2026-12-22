@@ -86,6 +86,11 @@ const tallOf=ap=>((ap||AP0).h??1)*femOf(ap),hOfTall=(k,ap)=>k/femOf(ap);
 const clampH=(h,ap)=>hOfTall(clamp(h*femOf(ap),1-TALL_SPAN,1+TALL_SPAN),ap);
 /* how big a person is in the world (eye height, reach of a blow, what covers them...); the creature has its own numbers */
 const sizeOf=e=>e.mon?1:tallOf(e.ap);
+/* how much of the body model's heavy (above 0) or thin (below) shape is drawn for a build: past half way the slider goes
+   beyond the model's own ends (which are only a few centimetres round the waist), so a heavy person is plainly heavy.
+   A look saved before wits existed was drawn with the slider's value as it is: oldB finds the build that looks the same */
+const SHAPE_B=.7,shapeB=ap=>{const b=clamp((ap&&ap.b)||0,-1,1);return b*(1+SHAPE_B*abs(b))};
+const oldB=v=>(v<0?-1:1)*(sqrt(1+4*SHAPE_B*abs(v))-1)/(2*SHAPE_B);
 const bodyOf=ap=>{ap=ap||AP0;return{t:clamp((tallOf(ap)-1)/TALL_SPAN,-1,1),b:clamp(ap.b??0,-1,1),w:clamp(ap.wi??0,-1,1)}};
 /* multipliers per stat (1 = no change), kept per look because the simulation asks many times a frame */
 const BODYC=new WeakMap();

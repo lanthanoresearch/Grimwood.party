@@ -43,7 +43,7 @@ const APM={sk:8,hc:8,tc:12,c1:12,pc:8,bc:12,oc:9};
 /* whatever comes in (an old save, another player) becomes a legal person: every value in range, missing ones average,
    no more feat points than this body gets (39-stats ptsOf, trimFeats). sx: 0 a man's body .. 1 a woman's (the body's
    morph); no facial hair on a woman's */
-function cleanAp(a){const o={...AP0};if(a&&typeof a=='object')for(const k in AP0){const v=a[k]==null?NaN:+a[k];if(!isFinite(v)){if(k=='h')o.h=hOfTall(1,o);continue}o[k]=k=='b'||k=='wi'?clamp(v,-1,1):k=='sx'?clamp(v,0,1):k=='h'?clampH(v,o):FEAT.some(f=>f[0]==k)?clamp(round(v),0,5):clamp(floor(v),0,(APN[k]?APN[k].length:APM[k])-1)}if(o.sx>.5)o.beard=0;return trimFeats(o)}
+function cleanAp(a){const o={...AP0};if(a&&typeof a=='object')for(const k in AP0){const v=a[k]==null?NaN:+a[k];if(!isFinite(v)){if(k=='h')o.h=hOfTall(1,o);continue}o[k]=k=='b'||k=='wi'?clamp(v,-1,1):k=='sx'?clamp(v,0,1):k=='h'?clampH(v,o):FEAT.some(f=>f[0]==k)?clamp(round(v),0,5):clamp(floor(v),0,(APN[k]?APN[k].length:APM[k])-1)}if(a&&a.wi==null&&o.b)o.b=oldB(o.b);/* saved before wits: the same shape as it had (39-stats) */if(o.sx>.5)o.beard=0;return trimFeats(o)}
 const feat=(e,k)=>((e.ap||AP0)[k]??2)-2;/* -2 .. +3 */
 /* a random body with its feats: people are mostly near average (women a little shorter), far ends are rare and a very
    short person rarest of all; wide: for the character screen's own dice, where unusual people are welcome */
