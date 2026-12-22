@@ -78,7 +78,7 @@ function nsSend(dt) {
   if (NSY.last.size > G.ents.length + 4) for (const id of [...NSY.last.keys()]) if (!G.ents.some(e => e.id == id)) NSY.last.delete(id);
   const m = {gt: round(G.t * 1000) / 1000, n: ++NSY.n, E, D: [...G.dirty].map(([i, v]) => [i, v && itWire(v)]), V: G.ev};
   if (key) m.k = 1;
-  Net.send('s', m);
+  Net.send('s', m); NSY.sentAt = performance.now();
   G.ev = []; G.dirty.clear();
 }
 /* a player missed something (a gap in the snapshots, a person it does not know): the next snapshot is whole */
@@ -167,7 +167,11 @@ function nsLagged(att, f) {
 /* the hits a player's own hand decides: shots, blows, the monster's grab and its club (40-sim, 46-monster-play) */
 { const f = fire; fire = e => nsLagged(e, () => f(e)) }
 { const f = melee; melee = e => nsLagged(e, () => f(e)) }
-{ const f = strike; strike = m => nsLagged(m, () => f(m)) }
+/* the creature's blows, grabs and stomps are judged frame by frame as its arms sweep (46c): each of those frames is
+   judged against where the others were on its player's screen */
+{ const f = monAttack; monAttack = (m, I) => nsLagged(m, () => f(m, I)) }
+{ const f = monGrab; monGrab = m => nsLagged(m, () => f(m)) }
+{ const f = monCombatStep; monCombatStep = (m, I, dt) => m.anim ? nsLagged(m, () => f(m, I, dt)) : f(m, I, dt) }
 { const f = bashHit; bashHit = m => nsLagged(m, () => f(m)) }
 /* a predicted step makes no sounds or effects of its own: the host's come with the snapshots */
 { const f = emit; emit = (t, d) => NSY.mute ? undefined : f(t, d) }
@@ -303,12 +307,12 @@ function nsFrame(dt, I) {
   } else G.t += dt;
   nsPlay(NSY.rt);
   const me = G.me;
+  /* each one fenced (00-core): one that fails stays put this frame, never everyone */
   for (const e of G.ents) {
     if (e === me) continue;
-    const q = nsAt(NSY.smp.get(e.id), NSY.rt); if (!q) continue;
-    nsGlide(e, q, dt, cj);
+    try { const q = nsAt(NSY.smp.get(e.id), NSY.rt); if (q) nsGlide(e, q, dt, cj) } catch (x) { oops('net glide', x) }
   }
-  if (me) nsOwn(me, I, dt);
+  if (me) fenced('own person', () => nsOwn(me, I, dt));
   for (const e of G.ents) {
     if (e.anim) e.anim.t += dt * (e.anim.sp || 1);
     if (e.state == 'dead') e.deadT = (e.deadT || 0) + dt;
@@ -342,7 +346,9 @@ function nsCanPredict(e) {
   if (!alive(e) || e.kst || e.wsw || e.away) return false;
   if (e.mon) {
     if (e.state != 'ok') return false;
-    const a = e.anim; if (a && (a.n == 'claw' || a.n == 'bash') && !a.hit && a.tg != null) return false;   // a lunge at someone
+    /* a lunge at someone, or a blow that steers the body itself (the stomp's step in, the committed barge): the host's
+       position is followed */
+    const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
     return true;
   }
   return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.brb && !e.ask && !(e.bal > .35);
@@ -372,7 +378,7 @@ function nsOwn(me, I, dt) {
   const p = Object.create(me);
   Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
   NSY.mute = 1;
-  try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { console.error(x) } finally { NSY.mute = 0 }
+  try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { oops('own prediction', x) } finally { NSY.mute = 0 }
   Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
   R.hist.push({t: now, p: [...R.pos], v: [...R.vel], g: R.ground}); while (R.hist.length > 2 && R.hist[0].t < now - 2) R.hist.shift();
   /* a correction is never seen as a jump: it is eased away, never faster than a small part of your own speed (a
@@ -439,11 +445,11 @@ function nsMonMove(m, I, dt) {
   const want = wl > .1, look = I.yaw ?? m.look;
   m.leapT = max(0, (m.leapT || 0) - dt); m.noLatch = max(0, (m.noLatch || 0) - dt);
   const sl = m.slow > 0 ? .8 : 1, run = I.run && want;
-  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? (m.tool.k == 'boulder' ? .5 : .82) : 1) * (m.anim && m.anim.n == 'claw' && m.ground ? .55 : 1);
+  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? (m.tool.k == 'boulder' ? .5 : .82) : 1) * monAnimMul(m);
   if (I.crouch) sp = min(sp, 1.5);
   const mvv = hypot(m.vel[0], m.vel[2]);
   if (want && !m.anim) m.yaw = dampA(m.yaw, mvv > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), mvv > 1 ? 6 : 3, dt);
-  else if (m.anim || abs(wrapA(look - m.yaw)) > 1 || m.turn) { m.turn = abs(wrapA(look - m.yaw)) > .15; m.yaw = dampA(m.yaw, look, 9, dt) }
+  else monTurn(m, look, dt);
   if (m.ground) {
     if (I.jumpHeld) m.charge = min(1, (m.charge || 0) + dt * 1.7);
     else if (m.charge > 0) {
@@ -454,12 +460,13 @@ function nsMonMove(m, I, dt) {
       m.vel = [f[0] * (5 + 11 * c), 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * (5 + 11 * c)]; m.ground = false; m.leapT = 2; m.noLatch = .25;
     }
   }
-  monHome(m, dt);
+  monHome(m, dt); monPounce(m, dt);
   moveBody(m, wx, wz, sp, m.ground ? (run ? 5 : 7) : .8, dt);
+  monWallBody(m);   // as the host does (46c): its body stays on its side of a wall
 }
 /* the input to the host: at once when something changes (a key, the direction you move in), else every 30 ms.
    Your page started moving you on it this very frame, so the host should start at the same moment of your time. */
-const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h'];
+const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah'];
 function nsSendIn(dt, I) {
   const me = G.me; if (!I || !me) return;
   const a = G.acc = G.acc || {}, L = NSY.lastIn;

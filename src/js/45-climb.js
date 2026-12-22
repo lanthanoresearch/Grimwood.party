@@ -129,7 +129,7 @@ function climbStep(m, I, dt) {
   const k = trunkAt(T, m.tax), n = climbN(k.ax, m.ta), want = madd(k.c, n, k.r + HUG * MK), lk = m.st < .6 ? 10 : 40;
   /* the leap onto the trunk carries through, it does not snap */
   for (let i = 0; i < 3; i++) m.pos[i] = damp(m.pos[i], want[i], lk, dt);
-  m.tn = [sin(m.ta), cos(m.ta)]; m.tr = k.r; m.yaw = atan2(-m.tn[0], -m.tn[1]); m.vel = [0, 0, 0]; m.ground = false;
+  m.tn = [sin(m.ta), cos(m.ta)]; m.tr = k.r; /* it turns to face the bark as the leap carries it on, not in one frame */m.yaw = dampA(m.yaw, atan2(-m.tn[0], -m.tn[1]), lk * 1.2, dt); m.vel = [0, 0, 0]; m.ground = false;
 }
 
 /* The rig's view of the trunk, in rig space (the creature is posed at 1/k scale):
@@ -147,4 +147,41 @@ Rig.prototype.climbFrame = function (e) {
     return {p: madd(q.c, d, q.r + out), d, U: q.ax};
   };
   return {U, ap, grip, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
+};
+
+/* ===== The creature catching a trunk or letting go of it: a crossfade of the whole body =====
+   On the frame it latches on (or leaps off), every limb's target changes completely: from the flying pose to hands and
+   feet on the bark. The per-limb smoothing in the rig only takes up small pops, so without this the limbs would jump
+   a metre in one frame. Instead the last pose before the change is kept, and the new pose is blended in from it over
+   XF_LEN seconds: the arms and legs swing round onto the trunk (or off it) in one movement. Blended in rig space,
+   relative to the pelvis, so the body itself goes on moving the way it was. */
+const XF_LEN = .26;
+Rig.prototype.xfSnap = function (e) {
+  const st = e.state, was = this.xfS; this.xfS = st;
+  if (was == null || was === st || this.first || !(was == 'tree' || st == 'tree')) return 0;
+  /* this.B still holds last frame's bones, scaled up by the rig's size (Rig.update); P is in rig space */
+  const k = this.k || 1, B = this.xfB = Float32Array.from(this.B);
+  if (k != 1) for (let q = 0; q < B.length; q++) if (q % 16 != 15) B[q] /= k;
+  const P = this.P, o = this.xfO = P.pel ? [...P.pel] : [0, 0, 0], Q = this.xfP = {};
+  for (const n in P) { const v = P[n]; if (Array.isArray(v) && v.length == 3 && !/^(fw|lf|gr|up|fx)/.test(n)) Q[n] = sub(v, o) }
+  this.xfT = 0; return 1;
+};
+Rig.prototype.xfade = function (dt, started) {
+  if (!started) this.xfT += dt;
+  const w = smooth(0, 1, this.xfT / XF_LEN), P = this.P, pel = P.pel || this.xfO, B = this.B, O = this.xfB;
+  if (w >= 1 || !pel) { this.xfB = this.xfP = null; return }
+  /* the old pose goes along with the body: its pelvis is put where the pelvis is now */
+  const d = sub(pel, this.xfO);
+  for (let b = 0; b < BN; b++) {
+    const o = b * 16;
+    for (let c = 0; c < 3; c++) {
+      /* each axis of the bone turns from the old to the new; its length is kept */
+      let x = 0, y = 0, z = 0, l0 = 0, l1 = 0;
+      for (let r = 0; r < 3; r++) { const a = O[o + c * 4 + r], n = B[o + c * 4 + r], v = a + (n - a) * w; l0 += a * a; l1 += n * n; if (r == 0) x = v; else if (r == 1) y = v; else z = v }
+      const L = Math.hypot(x, y, z), want = Math.sqrt(l0) + (Math.sqrt(l1) - Math.sqrt(l0)) * w, f = L > 1e-6 ? want / L : 1;
+      B[o + c * 4] = x * f; B[o + c * 4 + 1] = y * f; B[o + c * 4 + 2] = z * f;
+    }
+    for (let r = 0; r < 3; r++) { const a = O[o + 12 + r] + d[r]; B[o + 12 + r] = a + (B[o + 12 + r] - a) * w }
+  }
+  for (const n in this.xfP) { const v = P[n]; if (Array.isArray(v) && v.length == 3) { const a = add(this.xfP[n], pel); P[n] = mix3(a, v, w) } }
 };

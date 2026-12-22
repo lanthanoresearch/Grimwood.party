@@ -74,7 +74,7 @@ addEventListener('wheel', ev => {
   torchNudge(ev.deltaY < 0 ? 1 : -1);
 }, {passive: true});
 addEventListener('keydown', ev => {
-  if (ev.repeat || !S.keys.torch || ev.code != S.keys.torch || /INPUT/.test(ev.target.tagName) || capt) return;
+  if (ev.repeat || !S.keys.torch || ev.code != S.keys.torch || typing(ev.target) || capt) return;
   if (playing() && G.phase == 'play') torchNudge(1, 1);
 });
 
