@@ -355,7 +355,7 @@ function drawVoiceSet(p) {
   else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
     togCtl('Show new messages during a night', !!vcs('pop'), sv('pop')),
     togCtl('Show new messages in the lobby', !!vcs('feed'), sv('feed')),
-    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out the phone in your hand during a night, to text the others. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
+    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out your phone during a night. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
   p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
