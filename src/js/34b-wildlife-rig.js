@@ -11,7 +11,7 @@
    (scripts/wildlife/bake.mjs, made from the joints below). */
 
 /* bones, in the order the meshes use */
-const WB = {pel: 0, loin: 1, chest: 2, nk1: 3, nk2: 4, head: 5, jaw: 6, earL: 7, earR: 8, tl1: 9, tl2: 10, tl3: 11,
+const WBN = {pel: 0, loin: 1, chest: 2, nk1: 3, nk2: 4, head: 5, jaw: 6, earL: 7, earR: 8, tl1: 9, tl2: 10, tl3: 11,
   fL: 12, fR: 17, hL: 22, hR: 26, N: 30};   // a foreleg is scapula, humerus, radius, cannon, pastern; a hind leg femur, tibia, metatarsus, pastern
 
 /* Rest joints in metres for a grown female, facing +z, the left side (x > 0); measured off photographs and skeletons.
@@ -77,14 +77,14 @@ function wildKind(name) {
   /* bone b: its joint, its direction and its forward hint in the rest pose */
   const bone = (b, a, c, h) => { P[b] = a; D[b] = norm(sub(c, a)); H[b] = h };
   for (let i = 0; i < 3; i++) bone(i, S.s[i], S.s[i + 1], [0, 1, 0]);
-  bone(WB.nk1, S.nk[0], S.nk[1], [0, 1, -1]); bone(WB.nk2, S.nk[1], S.nk[2], [0, 1, -1]); bone(WB.head, S.nk[2], S.no, [0, 1, 0]);
-  bone(WB.jaw, S.jaw, add(S.jaw, sub(S.no, S.nk[2])), [0, 1, 0]);
-  bone(WB.earL, S.ear[0], S.ear[1], [.35, 0, 1]); bone(WB.earR, m(S.ear[0]), m(S.ear[1]), [-.35, 0, 1]);
-  for (let i = 0; i < 3; i++) bone(WB.tl1 + i, S.tl[i], S.tl[i + 1], [0, 0, 1]);
+  bone(WBN.nk1, S.nk[0], S.nk[1], [0, 1, -1]); bone(WBN.nk2, S.nk[1], S.nk[2], [0, 1, -1]); bone(WBN.head, S.nk[2], S.no, [0, 1, 0]);
+  bone(WBN.jaw, S.jaw, add(S.jaw, sub(S.no, S.nk[2])), [0, 1, 0]);
+  bone(WBN.earL, S.ear[0], S.ear[1], [.35, 0, 1]); bone(WBN.earR, m(S.ear[0]), m(S.ear[1]), [-.35, 0, 1]);
+  for (let i = 0; i < 3; i++) bone(WBN.tl1 + i, S.tl[i], S.tl[i + 1], [0, 0, 1]);
   for (const s of [0, 1]) {
     const q = s ? m : v => v, f = S.f.map(q), h = S.h.map(q);
-    for (let i = 0; i < 5; i++) bone((s ? WB.fR : WB.fL) + i, f[i], f[i + 1], [0, 0, 1]);
-    for (let i = 0; i < 4; i++) bone((s ? WB.hR : WB.hL) + i, h[i], h[i + 1], [0, 0, 1]);
+    for (let i = 0; i < 5; i++) bone((s ? WBN.fR : WBN.fL) + i, f[i], f[i + 1], [0, 0, 1]);
+    for (let i = 0; i < 4; i++) bone((s ? WBN.hR : WBN.hL) + i, h[i], h[i + 1], [0, 0, 1]);
   }
   const Ri = D.map((d, i) => m3t(basis(d, H[i])));
   /* the hind leg: femur and metatarsus keep the angle between them, so together they act as one bone of length X */
@@ -103,7 +103,7 @@ function wildKind(name) {
 class WildRig {
   constructor(kind, o = {}) {
     this.K = wildKind(kind); this.sc = o.sc || 1; this.big = o.big || {}; this.leg = o.leg || 1;
-    this.B = new Float32Array(WB.N * 12);      // what the shader gets: a 3x4 matrix a bone
+    this.B = new Float32Array(WBN.N * 12);      // what the shader gets: a 3x4 matrix a bone
     this.ph = .3; this.off = [...WOFF.walk]; this.feet = null; this.t = 0; this.g = 0; this.run = 0; this.trot = 0;
     this.n = 0; this.T = 1; this.leap = 0; this.seed = o.seed || 0;
     this.feed = 0; this.alert = 0; this.tail = 0; this.lk = [0, 0]; this.nk = [...this.K.S.neck.go]; this.nv = [0, 0, 0];
@@ -248,7 +248,7 @@ class WildRig {
     return [tip[0] - fd[0] * t[2] * this.sc, tip[1] - t[1] * this.sc, tip[2] - fd[2] * t[2] * this.sc];
   }
   fore(k, J, beta, w, tip, fd, inC, Rc, m) {
-    const K = this.K, sc = this.sc, b0 = k ? WB.fR : WB.fL, top = inC(m(J[0])), LL = (K.lR + K.lC) * sc * this.leg, a = K.lH * sc;
+    const K = this.K, sc = this.sc, b0 = k ? WBN.fR : WBN.fL, top = inC(m(J[0])), LL = (K.lR + K.lC) * sc * this.leg, a = K.lH * sc;
     /* the shoulder blade swings with the leg */
     const rel = sub(tip, top), fz = rel[0] * fd[0] + rel[2] * fd[2], r0 = sub(J[5], J[0]), an = clamp((atan2(fz, -rel[1]) - atan2(r0[2], -r0[1])) * .42, -.38, .42);
     const sh = add(top, m3v(Rc, mul(wilTilt(sub(m(J[1]), m(J[0])), an), sc)));
@@ -265,7 +265,7 @@ class WildRig {
     const pd = norm(sub(tip, fe)); this.bone(b0 + 4, fe, pd, fd);
   }
   hind(k, J, beta, tip, fd, inP, Rp, m) {
-    const K = this.K, sc = this.sc, b0 = k == 3 ? WB.hR : WB.hL, hip = inP(m(J[0])), X = K.hX * sc * this.leg, b = K.lT * sc * this.leg;
+    const K = this.K, sc = this.sc, b0 = k == 3 ? WBN.hR : WBN.hL, hip = inP(m(J[0])), X = K.hX * sc * this.leg, b = K.lT * sc * this.leg;
     let fe, D, d;
     for (let i = 0; i < 9; i++) { fe = this.pastern(tip, J, 3, beta, fd); D = sub(fe, hip); d = len(D); if (d < (X + b) * .985 || beta > 1.35) break; beta += .17 }
     d = len(D); if (d > (X + b) * .998) { fe = wilTo(hip, D, (X + b) * .998 / d); D = sub(fe, hip); d = len(D) }
@@ -284,7 +284,7 @@ class WildRig {
   head(I, dt, inC, yaw, v) {
     const K = this.K, S = K.S, N = S.neck, sc = this.sc, R = this.run, W = this.w;
     const al = this.alert = damp(this.alert, I.alert || 0, 7, dt), fe = this.feed = damp(this.feed, I.feed || 0, I.feed > this.feed ? 2.6 : 3.6, dt);
-    const base = inC(S.nk[0]), Ln = K.nkL.map((l, i) => l * sc * (this.big[WB.nk1 + i] ? this.big[WB.nk1 + i][1] : 1)), sl = this.pit;
+    const base = inC(S.nk[0]), Ln = K.nkL.map((l, i) => l * sc * (this.big[WBN.nk1 + i] ? this.big[WBN.nk1 + i][1] : 1)), sl = this.pit;
     /* where it looks: heading and height from the head, within what a neck can do */
     let ly = 0, lp = null;
     if (I.look) { const d = sub(I.look, this.hp || base); ly = clamp(wrapA(atan2(d[0], d[2]) - yaw), -2.3, 2.3); lp = clamp(atan2(d[1], hypot(d[0], d[2])), -.7, .6) }
@@ -302,20 +302,20 @@ class WildRig {
     /* feeding: the mouth just touches the ground; and the muzzle never goes into it */
     const g = I.gy(P[2][0], P[2][2]) + .012 * sc + .016 * sc * (1 - fe);
     for (let i = 0; i < 4; i++) { const e = P[2][1] - g; if (fe > .5 ? abs(e) < .004 : e > 0) break; const k = -e * (fe > .5 ? smooth(.5, .98, fe) : 1) / ((Ln[0] * cos(e1) + Ln[1] * cos(e2)) + .02 * sc); e1 += clamp(k, -.25, .25); e2 += clamp(k, -.25, .25); e1 = max(e1, -1.25); e2 = max(e2, -1.35); P = head() }
-    this.bone(WB.nk1, base, wilDir(y1, e1), wilUp(y1, e1)); this.bone(WB.nk2, P[0], wilDir(y2, e2), wilUp(y2, e2));
+    this.bone(WBN.nk1, base, wilDir(y1, e1), wilUp(y1, e1)); this.bone(WBN.nk2, P[0], wilDir(y2, e2), wilUp(y2, e2));
     const tilt = I.tilt || 0, hd = wilDir(yh, eh), up = wilUp(yh, eh), sdv = cross(up, hd), hu = add(mul(up, cos(tilt)), mul(sdv, sin(tilt)));
-    this.bone(WB.head, P[1], hd, hu);
-    const Rh = m3m(basis(hd, hu), K.Ri[WB.head]); this.Rh = Rh; this.hp = P[1]; this.nose = P[2];
-    const hb = this.big[WB.head] || [1, 1, 1], inH = p => add(P[1], m3v(Rh, mul(sub(p, S.nk[2]), sc * hb[1])));
+    this.bone(WBN.head, P[1], hd, hu);
+    const Rh = m3m(basis(hd, hu), K.Ri[WBN.head]); this.Rh = Rh; this.hp = P[1]; this.nose = P[2];
+    const hb = this.big[WBN.head] || [1, 1, 1], inH = p => add(P[1], m3v(Rh, mul(sub(p, S.nk[2]), sc * hb[1])));
     W.eyes = [inH(S.eye), inH([-S.eye[0], S.eye[1], S.eye[2]])]; W.fw = m3v(Rh, [0, 0, 1]);
-    const ch = (I.chew || 0) * (.5 + .5 * sin(this.t * 9.5)) * .16; this.setR(WB.jaw, inH(S.jaw), m3m(Rh, rotYXZ((I.chew || 0) * .10 * sin(this.t * 4.75), ch, 0)));
+    const ch = (I.chew || 0) * (.5 + .5 * sin(this.t * 9.5)) * .16; this.setR(WBN.jaw, inH(S.jaw), m3m(Rh, rotYXZ((I.chew || 0) * .10 * sin(this.t * 4.75), ch, 0)));
     /* ears: forward when it listens, loose at the sides, laid back at a run; each turns by itself now and then */
     for (let s = 0; s < 2; s++) {
       const e = this.ear[s], q = this.t * .37 + s * 1.7 + this.seed * .61, c = floor(q), f = q - c, r = h3(c, s, this.seed + 3), tw = r > .45 ? smooth(0, .12, f) * smooth(.75, .5, f) * (h3(c, s, 9) < .5 ? 1 : -1) : 0;
       const flick = h3(floor(this.t * 1.3), s, this.seed + 7) > .86 ? sin(this.t * 40) * smooth(0, .1, frac(this.t * 1.3)) * smooth(.35, .2, frac(this.t * 1.3)) * .35 : 0;
       const back = max(R * .9, 0), t0 = lerp(lerp(.25 + tw * .8, -.32 + tw * .35, al), 1.0, back), t1 = lerp(lerp(.22, -.12, al), .30, back) + fe * .15;
       e[0] = damp(e[0], t0, 11, dt); e[1] = damp(e[1], t1, 9, dt);
-      const sg = s ? -1 : 1, b = WB.earL + s;
+      const sg = s ? -1 : 1, b = WBN.earL + s;
       /* turned about its own length (which way the cup faces), then swept back and out */
       const E = K.D[b], c0 = cos(e[0] * sg), s0 = sin(e[0] * sg), rot = this.axis(E, c0, s0);
       this.setR(b, inH(sg > 0 ? S.ear[0] : [-S.ear[0][0], S.ear[0][1], S.ear[0][2]]), m3m(Rh, m3m(rotYXZ(0, -e[0] * .42 + flick * .5, -sg * e[1] + flick), rot)));
@@ -326,7 +326,7 @@ class WildRig {
     const K = this.K, S = K.S, sc = this.sc, fox = K.name == 'fox', R = this.run;
     this.tail = damp(this.tail, I.flag || 0, 9, dt);
     const f = this.tail, wide = 1 + .75 * f, wag = K.name == 'deer' ? sin(this.t * 13) * .28 * f + (h3(floor(this.t * .5), 4, this.seed) > .72 ? sin(this.t * 22) * .30 * smooth(.45, .2, frac(this.t * .5)) : 0) * (1 - f) : sin(this.ph * TAU + .8) * .10 * smooth(.1, 1, v) + sin(this.t * .7 + this.seed) * .05;
-    if (K.name == 'deer') this.big[WB.tl1] = this.big[WB.tl2] = this.big[WB.tl3] = [wide, 1, 1];   // the hair of a raised tail stands out
+    if (K.name == 'deer') this.big[WBN.tl1] = this.big[WBN.tl2] = this.big[WBN.tl3] = [wide, 1, 1];   // the hair of a raised tail stands out
     let p = inP(S.tl[0]);
     for (let i = 0; i < 3; i++) {
       const r = sub(S.tl[i + 1], S.tl[i]), a0 = atan2(r[1], -r[2]);          // rest: angle above level, pointing back
@@ -335,9 +335,9 @@ class WildRig {
       e += this.pit * .8 + (fox || K.name == 'coon' ? .06 * sin(this.ph * TAU * 2 + i * .9) * smooth(.3, 1.5, v) : 0);
       const y = yaw - this.bend * (1 + i * .5) + wag * (1 + i * .5) + PI, d = wilDir(y, e);
       /* its flat side keeps facing the way it did at rest */
-      const D0 = K.D[WB.tl1 + i], n0 = norm([0, -D0[2], D0[1]]), n1 = wilUp(y, e);
-      this.setR(WB.tl1 + i, p, m3m(basis(d, n1), m3t(basis(D0, n0))));
-      p = wilTo(p, d, K.tlL[i] * sc * (this.big[WB.tl1 + i] ? this.big[WB.tl1 + i][1] : 1));
+      const D0 = K.D[WBN.tl1 + i], n0 = norm([0, -D0[2], D0[1]]), n1 = wilUp(y, e);
+      this.setR(WBN.tl1 + i, p, m3m(basis(d, n1), m3t(basis(D0, n0))));
+      p = wilTo(p, d, K.tlL[i] * sc * (this.big[WBN.tl1 + i] ? this.big[WBN.tl1 + i][1] : 1));
     }
   }
 }

@@ -260,6 +260,14 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Moving things (people, the monster, items) cast dynamic shadows.
 - All textures and lighting are high quality and realistic.
 
+### Wildlife (owner's message 109)
+Deer in small groups (does, a buck, now and then a fawn), a fox, rabbits, a raccoon, an owl, birds that burst from a tree,
+crows, bats, fish, frogs, fireflies. To be seen and heard, never reached: they notice people the way animals do (a quiet,
+dark, slow person gets closer) and are gone before anyone is within about ten metres. Nobody can hurt them and they
+block, push and harm nobody. Near the monster they flee or fall silent: that is a clue for players who listen.
+Everyone sees the same animals (34-wildlife.js has how). Legs are solved, not animated (34b): feet never slide. The
+bodies come from `scripts/wildlife/bake.mjs`; `scripts/wildlife/view.mjs` draws any animal in any gait without a browser.
+
 ### Audio
 - Engulfing, realistic soundscape: layered ambience (wind in canopy, distant animals, creaks), convolution reverb that changes with
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.

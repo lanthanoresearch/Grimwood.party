@@ -34,7 +34,7 @@ function viaRound(r,p,T){const F=footOf(r),W=F[2]+.45,L=F[3]+.45,o=q=>{const l=t
  if(!best)return T;const w=toW(r,best[0]+F[0],best[1]+F[1]);return[w[0],T[1],w[1]]}
 const lookAt=(e,p,h=1.4)=>{const o=add(e.pos,[0,e.mon?3:1.55,0]),d=sub(add(p,[0,h,0]),o);return[atan2(d[0],d[2]),atan2(d[1],hypot(d[0],d[2]))]};
 function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0)-dt;A.tk=(A.tk||0)-dt;A.clk=(A.clk||0)+dt;A.I=A.I||{...IDLE,yaw:e.look};const I=A.I;I.dodge=null;I.stance=undefined;/* (jumpHeld too: a hold left over from a leap or a hop between trees made the creature grab any trunk it passed in the air and kept a leap charged on the ground) */for(const k of['atk','jump','jumpHeld','thr','f','g','x','h','n','q','roar','use','crouch','run','aim','grab','ah'])I[k]=0;I.mx=I.mz=0;I.fw=I.sd=0;A.wy=A.wy??e.look;A.wp=A.wp??0;
- if(e.mon)monAI(e,A,I,dt);else{humAI(e,A,I,dt);if((I.atk||I.thr)&&e.state!='held'&&e.state!='pinned'&&ffOn()&&inWay(e)){I.atk=I.thr=0}}
+ if(e.mon){monAI(e,A,I,dt);wilGlance(e,A)}else{humAI(e,A,I,dt);if((I.atk||I.thr)&&e.state!='held'&&e.state!='pinned'&&ffOn()&&inWay(e)){I.atk=I.thr=0}}
  /* heads turn like necks, not turrets */const k=(e.mon?7:[4,5.5,7.5][compOf()])*(A.snap?2:1);const dy=wrapA(A.wy-I.yaw);I.yaw=I.yaw+clamp(dy*(1-exp(-k*dt)),-7*dt,7*dt);I.pitch=lerp(I.pitch,A.wp,1-exp(-k*dt));if(e.mon)I.ao=null,I.ad=A.aim||null;return I}
 /* ------------------------------------------------ people */
 /* nobody sane shoots through a friend */

@@ -26,6 +26,9 @@ node scripts/test-filter.mjs    # unit tests for the family-friendly name filter
 node scripts/test-join.mjs      # starts the server and plays games in several browsers: one code for life, joining mid-night, open games, host hand-over
 node scripts/test-back.mjs      # the Back button everywhere, desktop and an Android phone, and the "Leave the game?" question
 node scripts/test-server.mjs    # server unit tests: the site-wide cap and its line, hosts handing over, games closing
+node scripts/test-wildlife.mjs  # wild animals over whole nights: on open ground, never reached, two machines and a late joiner agree
+node scripts/shots-wildlife.mjs out only=day,walk,bolt,night,heat,small   # looks at them in the game; scripts/wildlife/view.mjs draws gaits without a browser
+node scripts/wildlife/bake.mjs  # bakes assets/models/wild.bin from the skeletons in src/js/34b-wildlife-rig.js
 node scripts/test-social.mjs    # server tests for accounts, friends, presence, invites and push (against a mock push service)
 node scripts/test-friends.mjs   # several browsers: friend requests, presence, Join and Invite, parties, another device, push in the service worker
 node scripts/test-profiles.mjs  # server tests for Find players, profiles, privacy, decline and block, play totals, saving

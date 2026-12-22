@@ -101,6 +101,7 @@ function heatSprites(S, push) {
     if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
   }
+  fenced('wild heat', wilHeat, glow, cam); fenced('wild heat', wilSmallHeat, glow);   // wild animals (34c)
   for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
      however far they are: an upright body (lying flat when they are down or crawling) and a hotter head on top, each a
@@ -131,5 +132,6 @@ function heatPass(S, R, VP, hsO, hsN) {
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
     setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
+  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }

@@ -129,6 +129,13 @@ The host's page runs the night (`src/js/72-netsync.js`). About 20 times a second
   you (knocked down, held, swimming, climbing, a lunge) is the host's.
 - The host judges a player's shots, blows and grabs against where the others were at that player's `vt` (up to
   350 ms back): what you hit on your screen is what you hit.
+- Wild animals (`src/js/34-wildlife.js`) are not in the snapshots. Every page works out where they are from the seed and
+  a short record per group; the host sends a `wl` event only when something changes: `{type:'wl', i, r}`. For `i` 0-5
+  (deer, deer, fox, rabbit, raccoon, rabbit) `r` is the record: `n` serial, `t` when, `x` where each one stood
+  (decimetres), `d` the way they went, `m` 0 roam / 1 run off / 2 walk in from there, and `dl`, `tf`, `D`, `w` for a
+  stare (seconds already stood still, since when, for how long, at whom). `i` 20 is the owl's flight to its next perch,
+  `i` 21 birds bursting from a tree. About 100 bytes each, roughly 10 bytes a second. The full state carries the
+  records as `W`, so a late join, a reload or a change of host sees the same animals in the same places.
 Measured with `scripts/net-lag.mjs` (phone links through `scripts/lib-netem.mjs`); numbers in `docs/work/net.md`.
 
 ## Accounts and friends
