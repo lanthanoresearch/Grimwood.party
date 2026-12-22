@@ -310,6 +310,13 @@ if (want('arsenal')) {
     const r = await g.E(`({life:monsters()[0].life,held:!!G.me.tool})`);
     check(!r.held && r.life < l0, `${k}: thrown with the secondary button at the creature 7 m away (life ${l0.toFixed(0)} -> ${r.life.toFixed(0)})`);
   });
+  /* a lit torch, nothing else in your hands: the secondary throws it too, and it lands still burning */
+  await tc('throw torch', async () => {
+    await place('torch', 0); await monAt(30, 0, 30); await step(4); await g.E(`IN.pitch=.2;0`);
+    await g.E(`IN.rmb=1;throwAimDown();0`); await step(10); await g.E(`IN.rmb=0;throwAimUp();0`); await step(120);
+    const r = await g.E(`(()=>{const it=G.items.filter(i=>i.k=='torch'&&!i.fly&&dist(i.p,G.me.pos)>3&&dist(i.p,G.me.pos)<25);return {held:!!G.me.lt,n:it.length,lit:it.some(i=>i.lit),d:it.length?dist(it[0].p,G.me.pos):0}})()`);
+    check(!r.held && r.n == 1 && r.lit, `a lit torch thrown with the secondary button: it landed ${r.d.toFixed(1)} m away, still burning ${r.lit}`);
+  });
 }
 await g.close();
 console.log(fails ? `${fails} FAILED (${oks} ok)` : `weapons ok (${oks} checks)`);

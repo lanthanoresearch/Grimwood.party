@@ -85,3 +85,25 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
 - More weapons and utensils (melee, thrown, guns, tools), each held, aimed and used the right way; players choose which exist in their games (advanced options, see gear.md).
 - Controls for EVERY held thing (rocks, sticks, spears, pitchforks, axes...): the MAIN button is melee/bash, the SECONDARY is throw. The touch buttons for a rock must never swap; all touch controls work as you'd expect.
 - Guns start empty when chosen in the starting kit; ammo for every gun kind is found in the world; the revolver holds 6 rounds (gear.md).
+
+## Status (stream/weapons)
+- Aim (87-aim-dot, 88-weapons huntAimAt/aimDirOf): the camera's ray to the first thing past your head, the action aimed from
+  your eyes at that point (blows: at weapon's reach along the ray); the point travels in the input (I.at). Dot steady.
+- Blows (88-weapons strikeAt/melee/swingKeys): the weapon's reach along the aim against body capsules, not through trunks;
+  each kind has its own timing (SWING_T), breath (BLOW_EN), sweep width (BLOW_W) and shape (SWING_STYLE: thrust, chop,
+  swing); the edge leads. Damage to the creature is MON_MELEE (owner msg 93): hands 1.5, stick 5, pan 6, rock 8,
+  knife 12, bat 12, shovel 15, bar 18, machete 22, hatchet 26, fork 30, spear 32, axe 45, sledgehammer 50; guns 140
+  (revolver) and up to 260 (shotgun, nine pellets, close). Monster life is the toughness setting (test-monster-life).
+- More weapons and utensils (88b-arsenal.js): knife, hatchet, machete, spear, bat, shovel, sledgehammer, frying pan. Each
+  has a mesh, grip, swing, throw (spear point first; blades stick in trunks), stats (CARRY), AI value, death lines, and
+  is found in barns, cabins, camps and wrecks; on/off per kind in Advanced options (Weapons, Tools).
+- Controls: for every held thing the main button (Use, click, pad Use) swings or bashes it, the secondary (right click,
+  pad Aim, touch Throw) aims a throw and throws on release; a rock bashes too. A torch or flashlight with nothing else
+  in your hands is thrown the same way. The touch Use icon never changes with what is near (no more flashlight/rock
+  swaps); Throw is always on the touch screen while you hold something. A loaded gun: Use fires, Aim aims.
+- Guns: t.ammo is what is in the gun (revolver 6, shotgun 2); spare rounds go in the belt pouch e.pk (rv, sg), the same
+  pouch stream/gear fills from ammo boxes. Walking over a gun of your kind fills yours and pouches the rest. Empty with
+  rounds in the pouch: the gun comes down and is loaded (reload act). With gear's gearStep present it does the topping
+  up; this keeps only the empty case.
+- Tests: node scripts/test-weapons.mjs (Node, no browser; only=arsenal for the new things, kinds=knife,spear for a subset
+  of the melee sweep); screenshots: QA_CANVAS=1 node scripts/shots-weapons.mjs only=knife,spear,... tags=lvl.

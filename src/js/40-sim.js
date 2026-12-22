@@ -124,7 +124,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(e.act){wx*=.35;wz*=.35}
  if(e.state=='down'){/* a gun or a jab from where you lie (88-weapons) */groundUse(e,I,dt);downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}
- if(e.state=='crawl'){groundStep(e,I,dt);const A=arms(e),Lg=legs(e);const sp=A==0&&Lg==0?0.05:A==2?(Lg?.95:.5):A==1?(Lg?.6:.3):(Lg?.28:.05);moveBody(e,wx,wz,(e.gtf?.15:1)*sp*wadeMul(e,0),1,dt);/* first person: the body drags itself round after the look (89-first-person) */if(I.fp)e.yaw=dampA(e.yaw,e.look,2.2,dt);else if(wl>.1)e.yaw=dampA(e.yaw,atan2(wx,wz),2,dt);useStep(e,I,dt);/* on the ground: guns still fire (slower, less steadily), anything else only jabs (88-weapons groundUse) */if(canUse(e))groundUse(e,I,dt);gunStep(e);if(canUse(e)&&I.thr&&e.tool&&e.cd<=0)throwTool(e);miscKeys(e,I);return}
+ if(e.state=='crawl'){groundStep(e,I,dt);const A=arms(e),Lg=legs(e);const sp=A==0&&Lg==0?0.05:A==2?(Lg?.95:.5):A==1?(Lg?.6:.3):(Lg?.28:.05);moveBody(e,wx,wz,(e.gtf?.15:1)*sp*wadeMul(e,0),1,dt);/* first person: the body drags itself round after the look (89-first-person) */if(I.fp)e.yaw=dampA(e.yaw,e.look,2.2,dt);else if(wl>.1)e.yaw=dampA(e.yaw,atan2(wx,wz),2,dt);useStep(e,I,dt);/* on the ground: guns still fire (slower, less steadily), anything else only jabs (88-weapons groundUse) */if(canUse(e))groundUse(e,I,dt);gunStep(e);if(canUse(e)&&I.thr&&thrown(e)&&e.cd<=0)throwTool(e);miscKeys(e,I);return}
  /* off balance, dazed: the legs do not quite go where you send them */{[wx,wz]=balanceStep(e,wx,wz,dt);wl=hypot(wx,wz);if(e.state!='ok')return}
  /* breaking a branch off a tree walks you to it and holds you there (44-branch) */if(e.brb){const w=brkStep(e,I,dt);if(w){[wx,wz]=w;wl=hypot(wx,wz)}}
  e.getup=max(0,(e.getup||0)-dt);const stc=I.stance??(I.crouch?1:0);e.crouch=stc==1;e.prone=stc==2&&e.ground;/* getting down onto the ground and up off it take about a second, and you do not travel meanwhile (11b-crawl) */if(e.prone&&!e.pr0){e.deadDir=1;e.gdn=.85}if(!e.prone&&e.pr0)e.getup=.9;e.pr0=e.prone;e.gdn=max(0,(e.gdn||0)-dt);
@@ -142,7 +142,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  footsteps(e,dt);useStep(e,I,dt);gunStep(e);
  e.aimT=e.aim?(e.aimT||0)+dt:0;if(I.atk)e.aq=gun?1.2:.25;e.aq=max(0,(e.aq||0)-dt);if(gun&&e.aq>0&&!e.use&&!e.act&&!(e.dis>0)){e.aim=true;if(e.aimT>.24&&e.cd<=0){e.aq=0;attack(e,I)}}
  else if(e.aq>0&&e.cd<=0&&!e.anim&&!e.use&&!e.act&&!(e.dis>0)&&arms(e)){e.aq=0;attack(e,I)}
- if(I.thr&&e.tool&&e.cd<=0&&!e.anim&&!e.use&&!e.act)throwTool(e);
+ if(I.thr&&thrown(e)&&e.cd<=0&&!e.anim&&!e.use&&!e.act)throwTool(e);
  if(e.anim&&e.anim.n=='stab'&&!e.anim.hit&&e.anim.t>blowAt(e)/* 88-weapons: each weapon's own timing */*e.anim.sl){e.anim.hit=1;melee(e)}if(e.anim&&e.anim.n=='throw'&&!e.anim.hit&&e.anim.t>.27){e.anim.hit=1;launch(e)}
  miscKeys(e,I)}
 /* people have bodies: brush past at a walk, go down together at a run */
@@ -163,8 +163,8 @@ function shotPerson(h,part,d,by,close){h.killer=by.id;if(part=='head'){emit('bur
 /* they remember who hurt them */
 function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
 /* melee(e) and fire(e): 88-weapons.js */
-function throwTool(e){e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9;e.yaw=e.look}
-function launch(e){const it=e.tool;if(!it)return;const d=aimDirOf(e);const o=add(e.pos,[0,e.state=='crawl'?.5:1.6,0]);const x=dropItem(e,'tool');const sp=(arms(e)<2?10:15)*(1+(strOf(e)-1)*.73);x.p=madd(o,d,.5);x.v=add(mul(d,sp),[0,2.2,0]);x.thr=1;x.by=e.id;if(pointFirst(it.k))x.d=[...d];x.w=spinOf(it.k)/* 88b-arsenal */;x.q=null;itemDirty(x);emit('snd',{n:'whoosh',p:e.pos})}
+function throwTool(e){e.anim={n:'throw',t:0,len:.7,w:e.tool?(okL(e,1)?1:0):(e.hold[0]&&e.hold[0].r=='light'?0:1)};e.cd=.9;e.yaw=e.look}
+function launch(e){const it=thrown(e)/* a torch or a flashlight too, with nothing else in your hands (87-aim-dot) */;if(!it)return;const d=aimDirOf(e);const o=add(e.pos,[0,e.state=='crawl'?.5:1.6,0]);const x=dropItem(e,it===e.tool?'tool':'lt');const sp=(arms(e)<2?10:15)*(1+(strOf(e)-1)*.73);x.p=madd(o,d,.5);x.v=add(mul(d,sp),[0,2.2,0]);x.thr=1;x.by=e.id;if(pointFirst(it.k))x.d=[...d];x.w=spinOf(it.k)/* 88b-arsenal */;x.q=null;itemDirty(x);emit('snd',{n:'whoosh',p:e.pos})}
 /* --- interaction --- */
 const FIRES=()=>REGL.filter(r=>r.t=='camp'&&campLit(r)),ffOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.ff===false);
 const LAMPS=()=>REGL.filter(r=>r.t=='lamp'||r.t=='camp'&&campLit(r)),campLit=r=>r.lit!=null&&r.lit===G.setup||hsh(r.i,r.j,77)<.7,fireP=r=>{const[x,z]=r.t=='lamp'?toW(r,0,.95):toW(r,2.9,.2);return[x,r.h+(r.t=='lamp'?4.1:.35),z]};

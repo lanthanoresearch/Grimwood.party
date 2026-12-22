@@ -36,7 +36,7 @@ node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, 
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
-node scripts/test-weapons.mjs   # every weapon in Node (no browser): melee in every direction, guns, reloads, ammo, first-person limits, friendly fire, bare hands, fighting from the ground, live stats
+node scripts/test-weapons.mjs   # every weapon in Node (no browser): melee in every direction, guns, reloads, ammo, first-person limits, friendly fire, bare hands, fighting from the ground, live stats, the newer weapons and tools thrown with the secondary button (only=arsenal)
 QA_CANVAS=1 node scripts/shots-weapons.mjs      # screenshots: every weapon held, swung and fired (third and first person), punches, fighting from the ground
 QA_CANVAS=1 node scripts/shots-first-person.mjs # screenshots: first person in every body state (role=m for the monster)
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080

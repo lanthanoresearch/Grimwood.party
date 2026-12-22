@@ -16,9 +16,12 @@ function aimDotEl() {
 }
 /* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot follows the
    arc to where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
-function throwAimDown() { const m = G.me; IN.thw = !!(m && m.tool && (m.mon || !(m.tool.ammo > 0)) && alive(m)) }
+function throwAimDown() { const m = G.me, t = m && thrown(m); IN.thw = !!(t && (m.mon || !(t.ammo > 0)) && alive(m)) }
 function throwAimUp() { if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
-const throwAiming = e => !!(IN.thw && IN.rmb && e.tool);
+/* what a throw would throw: what is in your hands, else (a person) the torch or flashlight (owner message 83: the
+   secondary button throws every held thing) */
+const thrown = e => e.tool || (!e.mon && e.lt) || null;
+const throwAiming = e => !!(IN.thw && IN.rmb && thrown(e));
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
   if (!CAMV.D) return aimDir(e);
@@ -96,7 +99,7 @@ function aimArc(p0, v0, rad, by, hitsMon, H = 0, ax = [1, 0, 0], w = 0) {
 }
 /* what your current action would hit: {p, ring (metres), who} */
 function aimPoint(e) {
-  const d = aimNowDir(e), t = e.tool, k = t ? t.k : null;
+  const d = aimNowDir(e), t = e.tool || (throwAiming(e) ? thrown(e) : null), k = t ? t.k : null;
   if (e.mon) {
     const eye = add(e.pos, [0, 2.9, 0]);
     if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
