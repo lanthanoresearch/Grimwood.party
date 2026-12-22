@@ -398,7 +398,6 @@ Object.assign(Net.on, {
       }
       Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode'}); return;
     }
-    /* every place counts, AI ones too: a night filled with bots has no room for anyone new (they come back for their own) */
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
     const rm = back ? 0 : nightFull() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
@@ -538,9 +537,8 @@ Object.assign(Net.on, {
     toast(cleanName(d.name) + ' joined'); modeTone('join');
   },
 });
-/* host: bring someone new into the night that is on, into an empty place (the caller checked there is one: AI places
-   count as taken, so a night filled with bots takes nobody new). They come in as a hunter at the start of the night,
-   and the monsters get the life an extra hunter would have given them at the start. */
+/* host: bring someone new into the night that is on, into an empty place or a bot's (rm; the caller checked).
+   They come in as a hunter at the start of the night, and the monsters get the life an extra hunter would have given them at the start. */
 function lateJoin(p, rm = 0) {
   /* the public game: an AI makes way for them, out of everyone's sight (94b-modes-ui) */
   if (rm) unEnt(rm);
@@ -565,8 +563,8 @@ const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
 /* ---------- who may come into a night ----------
    The Players number is the most people a night holds, monsters and AI included. Every person in the night takes a
    place whatever happens to them: bots (Fill with bots), AI monsters, the dead (they watch), and people who are
-   disconnected (frozen until they come back). So a night filled with bots is full, and only a host who leaves places
-   empty lets new people in. Someone coming back to the night they were in always gets their own person back: alive they
+   disconnected (frozen until they come back). In a mode that takes joiners a bot makes way for someone new (botToFade,
+   94b-modes-ui); nobody else ever does. Someone coming back to the night they were in always gets their own person back: alive they
    play on, dead they stay dead (and watch). Someone who left the game for good dropped dead as they went (94c-leave):
    their place is free, and they can only come back in as anyone new would. */
 const nightMax = () => clamp(+(G.setup && G.setup.max) || CAP(), 2, GAME_MAX);
@@ -847,12 +845,12 @@ function partyHostBack(r) {
   toast('Back in your game');
 }
 if (PARTY0 && !JOIN_LINK) {
-  /* the minute for the game server counts from the end of loading (a slow phone can take longer than that to load) */
-  let t0 = Date.now(); const iv = setInterval(() => {
-    if (!$('load').hidden) t0 = Date.now();
-    if (Date.now() - t0 > 60e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
+  /* a minute for the game server, counted in turns of this timer spent on the menu with no server yet: loading, the opening
+     screen, an open question or a page that stalls (a slow phone) do not use it up, or their person would stay frozen */
+  let n = 0; const iv = setInterval(() => {
+    if (n > 240 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
     if (!$('load').hidden || $('menu').hidden || DLG.on) return;
-    if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after a minute)
+    if (Net.kind != 'online' && Net.kind != 'tabs') { n++; return }   // the game server first (given up after a minute)
     clearInterval(iv);
     const r = PARTY0, m = resumable();
     if (m && (m.host ? m.setup && m.setup.code == r.code : m.code == r.code)) { $('bBack2').onclick(); return }

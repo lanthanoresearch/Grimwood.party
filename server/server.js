@@ -409,7 +409,7 @@ wss.on('connection', (ws, req) => {
       for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
-      // full: every place in the night is taken (AI places count: a night filled with bots takes nobody new)
+      // full: every place in the night is taken (a bot's place counts as free in modes where bots make way)
       r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
