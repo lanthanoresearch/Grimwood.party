@@ -66,7 +66,7 @@ function heroStats(ap,kit=[],bare){
  /* K: what the kit and the clothes make of the number with feats and body */
  const mk=(d,base,withFeat,K)=>{const withBody=withFeat*(B[d.k]??1),total=K(withBody);return{...d,base,feat:withFeat-base,body:withBody-withFeat,kit:total-withBody,total}};
  /* clothes and shoes (39b-gear wearOf); bare: as if in the base shirt and trousers (the character screen splits kit from clothes) */
- const W=bare?{spd:1,foot:1,noise:0,see:1,heatAll:1,head:0,neck:0}:wearOf(ap||AP0),hk=kit.includes('helm')?.6:0;
+ const W=bare?{spd:1,foot:1,noise:0,see:1,heatAll:1,head:0,neck:0}:wearOf(ap||AP0),hm=kit.includes('helm');
  const run0=5.5;out.speed=mk(STAT_DEF[0],run0,run0*(1+f('sp')*.017),x=>x*spdK*W.spd);
  const en0=100;out.stamina=mk(STAT_DEF[1],en0,en0*(1+f('sta')*.07),x=>x*staK);
  out.health=mk(STAT_DEF[2],100,100*(1+f('tg')*.065),x=>x);
@@ -76,7 +76,7 @@ function heroStats(ap,kit=[],bare){
  out.noise=mk(STAT_DEF[6],100,100,x=>x*max(.5,1+noiseK+W.noise));
  out.seen=mk(STAT_DEF[7],100,100,x=>x*W.see*(c.some(q=>q.light)?1.05:1));
  out.heat=mk(STAT_DEF[8],100,100,x=>x*W.heatAll);
- /* the chance a killing bite at the head is turned aside, exactly as the creature's finish rolls it (39b biteGuard, 46c scarfSave) */out.guard=mk(STAT_DEF[9],0,0,()=>100*min(1,(bare?0:biteGuard(ap,1))+hk));
+ /* the chance a killing bite at the head is turned aside, exactly as the creature's finish rolls it (39b biteGuard, 46c scarfSave) */out.guard=mk(STAT_DEF[9],0,0,()=>100*(bare?(hm?HELM_SAVE:0):biteGuard(ap,1,hm)));
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */

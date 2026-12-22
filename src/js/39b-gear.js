@@ -18,6 +18,8 @@ const OUTCN = ['Olive', 'Forest green', 'Brown', 'Black', 'Navy', 'Grey', 'Tan',
    spd and foot multipliers, noise added, head/neck protection. "a bit of both" pieces are never the best at either */
 /* the chance, once a night, that the teeth catch in a scarf at the head or the throat and you get away (46c MC.scarf) */
 const SCARF_SAVE = .09;
+/* a helmet on your head (the item, e.helm): the chance it turns a killing bite at the head; it flies off when it does */
+const HELM_SAVE = .6;
 const WEAR = {
   ol: [
     {txt: 'Just your shirt.', see: 1, heat: [1, 1, 1]},
@@ -93,8 +95,8 @@ function wearOf(a) {
   WEARC.set(k, w); return w;
 }
 /* the chance a killing bite is turned aside, as 46c scarfSave rolls it: at the throat only a scarf; at the head a hard
-   hat or a mask, or the scarf, whichever is better (the Protection stat and the character screen show this) */
-function biteGuard(a, head) { const w = wearOf(a || AP0); return head ? max(w.neck, w.head) : w.neck }
+   hat, a mask, a helmet or the scarf, whichever is best (the Protection stat and the character screen show this) */
+function biteGuard(a, head, helm) { const w = wearOf(a || AP0); return head ? max(w.neck, w.head, helm ? HELM_SAVE : 0) : w.neck }
 /* the creature's heat sight reads this (35-heat heatVec): [head, torso, limbs]; mud and cold water hide heat for a while */
 function heatOf(e) {
   const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = 1 - .3 * wet;

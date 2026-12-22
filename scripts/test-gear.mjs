@@ -25,6 +25,13 @@ check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0, 'a scarf gives a small chance 
 const pg = J(`(()=>{const sc=cleanAp({...AP0,sc:1,hat:0,f:0}),hh=cleanAp({...AP0,sc:1,hat:6,f:0});return [heroStats(sc).by.guard.total,MC.scarf*100,heroStats(hh).by.guard.total,Math.max(MC.scarf,wearOf(hh).head)*100,heroStats(cleanAp({...AP0,sc:0,hat:0,f:0})).by.guard.total]})()`);
 console.log('  Protection shown / rolled: scarf ' + pg[0].toFixed(1) + ' / ' + pg[1].toFixed(1) + ', scarf and hard hat ' + pg[2].toFixed(1) + ' / ' + pg[3].toFixed(1) + ', nothing ' + pg[4]);
 check(Math.abs(pg[0] - pg[1]) < .01 && Math.abs(pg[2] - pg[3]) < .01 && pg[4] == 0, 'the Protection stat is the chance the creature\'s finish really rolls (scarf, and scarf with a hard hat)');
+/* the helmet: what the stat shows is what the finish does; it saves once and is knocked off; it is no help when torn in two */
+const hl = J(`(()=>{const h=G.me,m=monsters()[0],ap=h.ap,ap0=cleanAp({...AP0,sc:0,hat:0,f:0});let n=0,off=0,tear=0;const N=3000;
+  for(let i=0;i<N*2;i++){const kv=i<N?0:1;h.ap=ap0;h.scarfT=0;h.helm={id:G.nid++,k:'helm'};h.life=100;setState(m,'kill');m.vic=h.id;m.kv=kv;setState(h,'held');h.by=m.id;const s=scarfSave(m,h);if(kv){tear+=s?1:0}else if(s){n++;if(!h.helm&&!h.scarfT&&h.life<100)off++}}
+  G.items=G.items.filter(x=>x.k!='helm');h.helm=null;h.scarfT=0;h.ap=ap;h.life=100;setState(h,'ok');setState(m,'ok');
+  return [heroStats(ap0,['helm']).by.guard.total,n/N*100,off==n,tear,heroStats(cleanAp({...ap0,hat:6}),['helm']).by.guard.total]})()`);
+console.log('  helmet: shown ' + hl[0].toFixed(1) + ', rolled ' + hl[1].toFixed(1) + ', with a hard hat under it ' + hl[4].toFixed(1));
+check(Math.abs(hl[0] - hl[1]) < 4 && hl[2] && hl[3] == 0 && Math.abs(hl[4] - hl[0]) < .01, 'a helmet turns a bite at the head as often as the Protection stat says, and is knocked off by it');
 const skin = J(`[0,AP_SKIN_N-1].map(sk=>wearOf(cleanAp({...AP0,sk})).see)`.replace('AP_SKIN_N', '(APN.sk||[0,0,0,0,0,0]).length'));
 check(skin[0] !== skin[1], 'skin tone changes how easy you are to see at night');
 

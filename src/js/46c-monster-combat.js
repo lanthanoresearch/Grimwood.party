@@ -627,13 +627,16 @@ function monFinish(m, v) {
 
 /* the scarf (gear.md, owner message 84): going for the neck or the head, the teeth can catch in thick wool and tear it
    away instead; a small chance, once per person per night. They are dropped, hurt, and run. Only for someone wearing
-   a scarf (ap.sc, 39b-gear); going for the head, a hard hat or a mask can turn the teeth too (39b-gear wearOf head). */
+   a scarf (ap.sc, 39b-gear); going for the head, a hard hat or a mask can turn the teeth too (39b-gear wearOf head).
+   A helmet does it best and is knocked off by it, so it works again only for someone who picks one up. */
 function scarfSave(m, v) {
-  if (m.kv != 0 && m.kv != 2 || !v.ap || v.scarfT) return false;
+  const helm = m.kv == 0 && v.helm ? HELM_SAVE : 0;
+  if (m.kv != 0 && m.kv != 2 || !v.ap || v.scarfT && !helm) return false;
   /* (39b-gear biteGuard is this same chance, for the Protection stat; MC.scarf is SCARF_SAVE unless a test forces it) */
-  const sc = (v.ap.sc | 0) ? MC.scarf : 0, hd = m.kv == 0 ? wearOf(v.ap).head : 0, hat = hd > sc, p = max(sc, hd);
+  const sc = !v.scarfT && (v.ap.sc | 0) ? MC.scarf : 0, hd = !v.scarfT && m.kv == 0 ? wearOf(v.ap).head : 0, hat = max(hd, helm) > sc, p = max(sc, hd, helm);
   if (!(p > 0) || random() >= p) return false;
-  v.scarfT = 1; v.life = max(1, v.life - 18);
+  if (helm && helm >= p) { const d = dirOf(m.yaw); dropItem(v, 'helm', [d[0] * 3 + rnd(-1, 1), 3.2, d[2] * 3 + rnd(-1, 1)]) } else v.scarfT = 1;
+  v.life = max(1, v.life - 18);
   emit('snd', {n: hat ? 'clang' : 'tear', p: v.pos}); emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('burst', {p: add(v.pos, [0, 1.5, 0]), n: .3});
   releaseVictim(m, v); m.stag = max(m.stag || 0, .3);
   return true;
