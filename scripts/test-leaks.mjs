@@ -1,6 +1,6 @@
 // A long session in one page must not pile anything up (freeze/memory): several nights in a row, both roles, through
-// every way out of the results (Play again, Change settings, Main menu), the settings and the play screen, with the
-// whole game loop drawing. At the same point of each round (the main menu, where the world is the menu's own and
+// every way out of the results (Play again, Change settings, Main menu), the settings, the play screen and the
+// character screen, with the whole game loop drawing. At the same point of each round (the main menu, where the world is the menu's own and
 // built afresh) it counts live WebGL objects per kind (created minus deleted), live Web Audio nodes, running
 // intervals and pending timeouts, event listeners, DOM nodes and the JS heap after a full GC (scripts/lib-leak.mjs).
 // After the first round (first-time things: shaders, caches, the audio graph) every count must stay flat.
@@ -63,10 +63,17 @@ try {
     /* Main menu, then every settings tab, the history of nights and the play screen, and back */
     await E(`$('bMenu').click()`); await frames(30, 3);
     await E(`for(const t of SETTABS)openSet(t[0]);closeSet();openHist();$('hb').click();playView('join');show('menu');0`);
-    await frames(60, 3);
+    await frames(30, 3);
+    /* and the character screen (its tabs, the portrait), and back */
+    await E(`for(const t of Object.keys(TAB_CAM))openCust(t);0`); await frames(30, 3); await E(`closeCust();0`);
+    await frames(30, 3);
+    /* the list of earlier nights grows by design (up to 40 nights, a button each): it is emptied before counting */
+    await E(`store.del('hist');$('hl').textContent='';0`);
     const c = await leakCounts(p, cd, X);
-    /* the list of earlier nights grows by design (up to 40): it is left out of the DOM count */
-    c.nodes -= await E(`(()=>{let n=0;const w=document.createTreeWalker($('hl'));while(w.nextNode())n++;return n})()`);
+    /* the worn-kit caches fill up by design (24 looks each, 14-kit): the meshes they hold are left out of the WebGL
+       count, so what is counted is what they dropped and did not free */
+    const kv = JSON.parse(await E(`JSON.stringify((()=>{let v=0,b=0;for(const m of[...kitCache.values(),...kitCacheC.values()])if(m.va){v++;b+=(VAOBUF.get(m.va)||[]).length}return{v,b}})())`));
+    c.gl.VertexArray -= kv.v; c.gl.Buffer -= kv.b;
     rounds.push(c);
     console.log(`round ${r} menu`, sec(), JSON.stringify(c));
   }
