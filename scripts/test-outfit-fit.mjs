@@ -10,6 +10,8 @@
 //     cloth over it, it is only being looked at through an opening: up a sleeve, in at a slit or a neckline.) Parts
 //     that face an opening even when standing still (the insides of the thighs over a coat's hem), with no cloth close
 //     beneath them, are not held to that; or
+//   - bare skin of the head shows with a hat, mask or hood close round it on all sides, and it is not at one of the
+//     holes cut for the eyes or the face (whatever the garment itself claims to cover); or
 //   - the clothes under the scarf come up through it: cloth just in front of the scarf with the scarf round it. (Along
 //     the line where a roll rests on a shoulder it sinks in a little, as soft things do.)
 // Part 2, the body: every triangle between the neck and the middle of the thigh, at every level of detail, is drawn as
@@ -50,9 +52,10 @@ await g.E(`window.__poses=(ap)=>{const h=G.me;h.ap=ap;h.lt=null;h.tool=null;refr
   fresh();run({},5,0);return out};0`);
 
 /* a look: its meshes and its cut body, built exactly as the game builds them; lod: which level of the body */
-await g.E(`window.__look=(ap,fine)=>{OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
+await g.E(`window.__look=(ap,fine)=>{const holes=ap=>{const pr=kitPrims(ap);if(!pr.some(q=>q.wr!=null))return null;const s=pr.filter(q=>q.sub),F=OUTF.F||(()=>{const q=humFactsG();let r;while(!(r=q.next()).done);return r.value})(),H=new Uint8Array(F.nv);
+    for(let i=0;i<F.nv;i++){const p=kitUnwarp(F.P[i*3],F.P[i*3+1],F.P[i*3+2]);if(HUM.cpu.vtx[i*HUMV+16]||s.some(q=>sdPrim(q,p[0],p[1],p[2])<.012))H[i]=1}return H};OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
   const c=cutBodyOf(ap,o,fine),k=kitPrims(ap).some(q=>!q.sub)?sdfMesh(kitPrims(ap),fine?kitRes():KIT_RESC,kitWarp):null;
-  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hair:hairOf(ap),cover:coverOf(ap)}};0`);
+  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hole:holes(ap),hair:hairOf(ap),cover:coverOf(ap)}};0`);
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,T:COV_T,B:COV_B,F:HUMF,NECK:HUMNECK,BN})`);
 const nv = HU.n, bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, nv * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset, nv * 44);
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
@@ -94,7 +97,7 @@ function overAt(L, S, bix, t, w, dir = 1) {
 }
 /* one look in one pose: the failing pixels over all views */
 function judge(L, l, S, save) {
-  const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0}; let worst = 0, at = NONE;
+  const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0, hole: 0}; let worst = 0, at = NONE;
   const back = i => L.c ? L.c.V[i * 4 + 1] / 255 : 0, tk = i => L.c ? L.c.V[i * 4] / 255 * HU.T : 0;
   const mid = [0, 1, 2].map(a => { let lo = 1e9, hi = -1e9; for (let i = a; i < b.P.length; i += 3) { lo = Math.min(lo, b.P[i]); hi = Math.max(hi, b.P[i]) } return (lo + hi) / 2 });
   for (const D of DIRS) {
@@ -106,7 +109,7 @@ function judge(L, l, S, save) {
       if (F.id[q] == 0) { const t = F.tri[q], [x, y, z] = [bix[t], bix[t + 1], bix[t + 2]], bk = Math.min(back(x), back(y), back(z)); if (bk > .3) Q.set(q, {i: x, t, d: F.z[q] - bk * HU.B, deep: Math.min(tk(x), tk(y), tk(z)) >= (L.head[x] > .5 ? .0095 : .0145), front: F.fr[q], nf: 9, nb: 9, v: 0, y: bf[x * 11 + 1]}) }
       else if (F.id[q] == 1 && L.scarf) { const t = F.tri[q], x = L.o.idx[t], m = L.o.u8[x * 44 + 16]; if (m != 22 && m != 23 && F.fr[q]) Q.set(q, {i: x, d: F.z[q], cloth: 1, nf: 9, nb: 9}) }
     }
-    if (!Q.size) continue;
+    if (!Q.size && !L.hole) continue;
     const near = (m, P, id) => draw(F, C, P, m.idx, id, {each: (q, z, front, t) => {
       const e = Q.get(q); if (!e) return; const d = z - e.d; if (d < -.004) return;
       const v = m.idx[t]; if (e.cloth && (m.u8[v * 44 + 16] < 22 || m.u8[v * 44 + 16] > 23)) return;
@@ -129,6 +132,13 @@ function judge(L, l, S, save) {
       if (!kind) continue;
       bad[kind]++; hit.push(q);
       if (why && hit.length % 25 == 1) { const f = n => (n * 1000).toFixed(0), p3 = (a, i) => [0, 1, 2].map(k => a[i * 11 + k].toFixed(3)).join(' '); console.log(`      view ${DIRS.indexOf(D)} ${kind}: body ${p3(src, e.i)} tuck ${f(tk(e.i))} back ${f(back(e.i) * HU.B)} mm, cloth ${e.nf < 9 ? p3(m, e.v) : '-'} out ${e.nf < 9 && e.id == 1 ? L.o.out[e.v] : ''}, outside ${f(e.nf)} inside ${f(e.nb)} mm behind`) } if (e.nf < 9 && e.nf > worst || !at) { worst = Math.max(worst, e.nf < 9 ? e.nf : 0); at = [kind, ...[0, 1, 2].map(a => +src[e.i * 11 + a].toFixed(2))] }
+    }
+    if (L.hole && k) {
+      const isK = q => F.id[q] == 2, near_ = (q, d) => { for (let n = 1; n <= 7; n++) if (isK(q + d * n)) return true; return false };
+      for (let q = W * 8; q < W * W - W * 8; q++) {
+        if (F.id[q] || !F.fr[q]) continue; const t = F.tri[q], i = bix[t]; if (L.head[i] < .5 || L.hole[i] || L.hole[bix[t + 1]] || L.hole[bix[t + 2]] || surf(i)) continue;
+        if (near_(q, 1) && near_(q, -1) && near_(q, W) && near_(q, -W)) { bad.hole++; hit.push(q); at = at || ['hole', ...[0, 1, 2].map(a => +bf[i * 11 + a].toFixed(3))] }
+      }
     }
     if (save && hit.length) picture(`${save}-${DIRS.indexOf(D)}`, L, F, C, S, bix, hit);
   }
@@ -180,14 +190,14 @@ if (part != '2') {
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), str = Math.max(-.6, Math.min(1, ((B.str ?? 2) - 2) / 3)) * .7, mw = [B.sx, Math.max(B.b, 0), Math.max(-B.b, 0), str, 0];
         let tot = 0, worst = 0; const bad = [];
-        const posed = ps => ({b: skin(HU, ps.B, mw, T), o: L.o && skin({u8: L.o.u8, mor: L.o.mor, n: L.o.u8.length / 44}, ps.B, mw), k: L.k && skin({u8: L.k.u8, mor: null, n: L.k.u8.length / 44}, ps.B, mw)});
+        const posed = ps => ({b: skin(HU, ps.B, mw, T), o: L.o && skin({u8: L.o.u8, mor: L.o.mor, n: L.o.u8.length / 44}, ps.B, mw), k: L.k && skin({u8: L.k.u8, mor: L.k.mor, n: L.k.u8.length / 44}, ps.B, mw)});
         L.still = posed(P.find(p => p.n == 'stand'));
         for (const l of fine ? [0, 2] : [1, 3]) for (const ps of P) {
           /* what the head wears moves with it: a few poses are enough; so are they for the coarser bodies */
           if ((isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
           if (poseOnly.length && !poseOnly.includes(ps.n)) continue;
           const S = posed(ps);
-          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`), n = r.skin + r.edge + r.layer; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer}, ${r.worst} mm at ${r.at}`);
+          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`), n = r.skin + r.edge + r.layer + r.hole; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole}, ${r.worst} mm at ${r.at}`);
         }
         console.log(`  ${tot ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
         if (tot) { fails++; for (const b of verbose ? bad : bad.slice(0, 4)) console.log('         ' + b) }

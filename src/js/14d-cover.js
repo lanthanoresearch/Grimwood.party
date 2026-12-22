@@ -2,7 +2,7 @@
    Skin (or the shirt and trousers painted on the body) can only come through a garment if it is there. So every look
    gets its own cut of the body:
    - each garment says which of the body's vertices lie under it (o.under: 14b bodyLayer and scarfMesh, 14c tentMesh;
-     hats, hoods and masks: headCover, from their own shapes);
+     hats, hoods and masks: headCover);
    - how deep under it each one is: the distance along the body to the nearest opening (cuff, hem, neckline, eye hole);
    - deeper than a margin, the body's triangles are left out of its index lists, at every level of detail;
    - inside the margin, where an opening can be looked into, the body stays but is drawn in under the cloth (COV_T) and
@@ -56,8 +56,7 @@ function* coverGen(F, under, fine) {
 }
 
 /* ---------- hats, hoods and masks ----------
-   Their shapes are solids (14-kit kitPrims), moved onto the real head by kitWarp: a vertex of the head inside one lies
-   under it. The holes (eyes, the front of the hood) are cut out of the shapes, so they stay uncovered. */
+   What each of them covers of the head, and the cloth that covers it: 14e-headwrap (wrapSets). */
 const headKey = A => [A.f | 0, A.hat | 0, ghHood(A) ? 1 : 0].join();
 const hasHeadKit = A => (A.f | 0) > 0 || (A.hat | 0) > 0;
 /* kitWarp the other way: from the head to where its parts were shaped */
@@ -66,13 +65,8 @@ function kitUnwarp(x, y, z) {
   return [x / (1 - .07 * h), qy - KIT_D[1], (z - KIT_ZF) / KIT_ZS + KIT_ZF - KIT_D[2]];
 }
 function* headCover(A) {
-  const F = OUTF.F || (yield* humFactsG()), pr = kitPrims({...A, hair: 0, beard: 0}), nv = F.nv, under = new Uint8Array(nv); if (!pr.length) return null;
-  for (let i = 0; i < nv; i++) {
-    if ((i & 255) == 0 && covLate()) yield;
-    if (F.P[i * 3 + 1] < HUMNECK - .03 || F.head[i] + F.neck[i] < .5) continue;
-    const p = kitUnwarp(F.P[i * 3], F.P[i * 3 + 1], F.P[i * 3 + 2]);
-    if (sdAll(pr, p[0], p[1], p[2]) < .002) under[i] = 1;
-  }
+  const F = OUTF.F || (yield* humFactsG()), pr = kitPrims({...A, hair: 0, beard: 0}), nv = F.nv, under = new Uint8Array(nv); if (!pr.some(q => q.wr != null)) return null;
+  for (const s of yield* wrapSets(F, pr)) for (let i = 0; i < nv; i++) if (s.on[i]) under[i] = 1;
   const D = yield* covDepth(F, under, .06), tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv);
   for (let i = 0; i < nv; i++) { if (!under[i]) continue; const d = D[i]; tk[i] = 255 * smooth(.002, .02, d) * .01 / COV_T; bk[i] = 255 * smooth(0, .006, d) * .02 / COV_B; cut[i] = d > .014 ? 1 : 0 }
   return {tk, bk, cut};

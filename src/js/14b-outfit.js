@@ -158,8 +158,9 @@ function obNormals(o, v0, i0) {
   }
   for (let v = v0; v < n; v++) { const q = norm([acc[(v - v0) * 3], acc[(v - v0) * 3 + 1], acc[(v - v0) * 3 + 2]]); o.n[v * 3] = q[0]; o.n[v * 3 + 1] = q[1]; o.n[v * 3 + 2] = q[2] }
 }
-function obPack(o) {
-  const n = o.mat.length; if (!n) return {n: 0};
+/* the vertices as the engine takes them: {n, u8 (HUMV bytes each), mor (their shape changes), ix} */
+function obBytes(o) {
+  const n = o.mat.length;
   const B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B), FW = HUMV / 4;
   const mor = new Uint8Array(n * 30), src = HUM.cpu.mor, m16 = new Int16Array(mor.buffer), s16 = o.mB && o.mB.size ? new Int16Array(src.buffer, src.byteOffset, src.length >> 1) : null;
   for (let i = 0; i < n; i++) {
@@ -173,7 +174,11 @@ function obPack(o) {
     if (mb) { for (let k = 0; k < 15; k++) { let t = 0; for (const j of mb) t += s16[j * 15 + k]; m16[i * 15 + k] = round(t / mb.length) } }   // a blend of several body vertices' shapes (five int16 xyz morphs)
     else if (o.m[i] >= 0) mor.set(src.subarray(o.m[i] * 30, o.m[i] * 30 + 30), i * 30);
   }
-  const big = n > 65535, idx = big ? new Uint32Array(o.ix) : new Uint16Array(o.ix);
+  return {n, u8, mor, ix: o.ix};
+}
+function obPack(o) {
+  if (!o.mat.length) return {n: 0};
+  const {n, u8, mor} = obBytes(o), big = n > 65535, idx = big ? new Uint32Array(o.ix) : new Uint16Array(o.ix);
   return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n, ...(window.__FIT ? {cpu: {u8, mor, idx, cv: [...o.cv]}} : {})};
 }
 /* smooth normals for just these vertices, from just these triangles */
