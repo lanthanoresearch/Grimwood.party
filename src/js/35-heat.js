@@ -44,7 +44,8 @@ void main(){
  float zone=mix(mix(uHeat.y,uHeat.z,limb),uHeat.x,head);/* head, torso, limbs */
  float h;
  if(uKind==2)h=.5+.08*head;/* the creature: warm-blooded, not as hot as a person */
- else if(uKind==1)h=.42;/* hats, masks, scarves: warm through */
+ else if(uKind==1){int Mk=int(vM.x*255.+.5);/* hats, masks, scarves: warm through; outfits (14b-outfit) hold heat in by kind */
+  h=Mk<16?.42:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
  else{const float FU=${HUMF.toFixed(4)};float fJ=vA.x*FU,fP=vA.y*FU,fB=vA.z*FU,fS=vA.w*FU,fBe=vB.x*FU,fC=vB.z*FU;int M=int(vM.x*255.+.5);
   h=1.;/* bare skin */
   if(M==1)h=1.;else if(M>1)h=.6;

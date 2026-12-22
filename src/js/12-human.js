@@ -61,7 +61,8 @@ function parseHuman(buf) {
   HUMF = H.fieldUnit; HUMNECK = H.joints.nec[1] - .06;
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
   fold18(vtx, nv);
-  HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H};
+  /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
+  HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
 }
 
 /* builds every character mesh and program; called from buildAssets */
@@ -111,19 +112,23 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     if (e.mon) { drawMonster(e, P, main, d); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
     setU(P, {uKind: 0, uMorph: [fem, A.b || 0, 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7], uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
     const body = () => { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3 };
-    const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (!k.n) return; setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) };
-    if (e.only >= 0) { body(); continue }
+    const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
+    /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
+    const outfit = () => { const o = outfitFor(A, d < (hq ? 9 : 6)); if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
+    if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); kit(); continue }
-    if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); continue }
-    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
-    body(); kit();
+    if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
+    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
+    body(); outfit(); kit();
   }
 }
+/* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
+function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }
 function drawMonster(e, P, main, d) {
   if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});

@@ -11,7 +11,7 @@ layout(location=3)in vec3 m0;layout(location=4)in vec3 m1;layout(location=5)in v
 uniform mat4 uVP,uB[${nb}];
 uniform int uKind;
 uniform vec4 uMorph,uHair,uCover;
-uniform float uBlink,uSh,uTime,uTorn;
+uniform float uBlink,uSh,uTime,uTorn;uniform vec4 uSway;
 out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out float vAO,vHd;
 void main(){
  /* body shape: feminine, heavy or thin, muscular; and the blink */
@@ -33,11 +33,14 @@ void main(){
   m+=uB[b]*w;}
  vec4 P=m*vec4(p,1.);vN=normalize(mat3(m)*n);
  if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;P.xyz+=vN*l*uSh*1.1+vec3(sin(uTime*1.7+cP.y*5.)*.006,-l*.75*uSh*uSh*(1.-.6*hd),0.);}
+ /* loose cloth (14b-outfit: ghillie strips, scarf ends, hems; cM.y = how loose) lifts and flutters with movement */
+ if(uKind==1&&cM.y>0.){float t=cM.y*cM.y,ph=dot(cP,vec3(31.,17.,23.));int Mk=int(cM.x*255.+.5);vec3 od=normalize(mat3(m)*(Mk==22?vec3(0.,-.2,1.):n));
+  P.xyz+=od*t*(.003+.03*uSway.w)*(.7+.3*sin(uTime*(7.+3.*uSway.w)+ph))-uSway.xyz*t*.004+vec3(sin(uTime*2.1+ph),0.,cos(uTime*1.7+ph*1.3))*t*.003;}
  vec3 tr_=uKind==0?(cB.x>cA.w?normalize(vec3(sign(cP.x)*.3,-1.,.2)):normalize(cP-vec3(0.,${(HUMLAND.top-.03).toFixed(3)},${HUMLAND.zc.toFixed(3)}))):normalize(vec3(0.,-1.,-.3));vT=mat3(m)*tr_;vNr=n;
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16];uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -57,6 +60,10 @@ void main(){
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
+ /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */
+ if(uKind==1){int Mk=int(vM.x*255.+.5);
+  if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}
+  if(Mk==23){float k=fract(vD.x*11.);if(k>.62||vD.y>.62+.38*v3(vec3(floor(vD.x*11.)*3.7,2.,1.)))discard;}}
  if(uSh>0.&&int(vM.x*255.+.5)!=0)discard;
  /* your own creature, see-through where it would hide what you aim at (87-aim-dot seeThrough): dithered, soft edged */
  if(uKind==2)for(int i=0;i<3;i++){if(uSee[i].w<=0.)continue;float e=(1.-dot(normalize(vP-uCam),uSee[i].xyz))/uSee[i].w;if(e<1.){float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(n>mix(.2,1.,smoothstep(.3,1.,e)))discard;}}
@@ -64,7 +71,10 @@ void main(){
 #elif defined(MASK)
  o=vec4(1);
 #else
- vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;vec3 N=Ng,gN=Ng;int M=int(vM.x*255.+.5);
+ vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;int M=int(vM.x*255.+.5);
+ /* clothing is cloth on both sides: its back is never the inside of a wound */
+ if(uKind==1&&M>=16){gore=false;if(!gl_FrontFacing)Ng=-Ng;}
+ vec3 N=Ng,gN=Ng;
  vec3 A=vec3(.1);float R=.8,sp=.045,ao=mix(.3,1.,vAO),tr=0.;vec3 em=vec3(0),g=vec3(0),xs=vec3(0);
  bool skin=false;float wet=0.;
  if(uKind==0){
@@ -141,7 +151,34 @@ void main(){
   else if(M==14){if(uPal[14].x>.1){float wv=sin(p.x*900.)*sin(p.y*900.);A*=.6+.5*f;A*=.85+.2*wv;g=nz3(p*vec3(34.,20.,34.))*.9;A=mix(A,A*.4,smoothstep(.55,.72,fb(p*13.)));R=.95;}else{A*=.7+.5*f;R=.48;sp=.08;}}
   else if(M==15){A*=.7+.5*f;R=.35;sp=.16;A=mix(A,vec3(.09,.06,.035),smoothstep(.55,.7,fb(p*24.))*.6);}
   else if(M==12){A=vec3(.012,.013,.015);R=.07;sp=.75;g=vec3(0);}
-  else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}}
+  else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}
+  /* ---- outfits (14b-outfit, 39b-gear) ---- */
+  else if(M==16||M==24){/* coated nylon (24 rain poncho, 16 rain shell): matte with a faint sheen, creases; the shell has a zip, cuffs, a chest pocket */
+   A=uOut*(.78+.38*f);float cr=fb(p*vec3(30.,9.,30.));g=nz3(p*vec3(40.,12.,40.))*.45+vec3(0.,cr-.5,0.)*.5;R=.58;sp=.07;tr=.06;
+   if(M==16){float fr=step(.045,p.z)*step(p.y,1.46)*step(.84,p.y);float zp=smoothstep(.006,.003,abs(p.x))*fr;A=mix(A,A*.28,zp);A=mix(A,vec3(.12,.12,.12),smoothstep(.0015,.0005,abs(p.x))*fr*.6);
+    float pk=smoothstep(.003,.001,abs(p.y-1.29-(p.x-.05)*.35))*step(.03,p.x)*step(p.x,.12)*fr;A*=1.-.5*pk;A*=1.-.35*smoothstep(.93,.96,vM.z);}}
+  else if(M==17){/* ghillie: jute and burlap in forest colours, every strip its own shade */
+   float h=vM.z;vec3 c=h<.3?vec3(.034,.042,.02):h<.55?vec3(.058,.05,.028):h<.8?vec3(.022,.032,.015):vec3(.07,.064,.04);if(vD.y<=0.)c*=.45;
+   float fib=v3(vec3(p.x*700.,p.y*110.,p.z*700.));A=c*(.55+.75*fib)*(.75+.5*f);g=nz3(p*320.)*.9;R=.97;sp=.008;tr=.3;ao*=.65+.35*smoothstep(0.,.7,vD.y+step(vD.y,0.)*.5);}
+  else if(M==18){/* hunting camo: leaf and bark print over a quilted lining's diamond stitching */
+   float c1=fb(p*vec3(9.,13.,9.)+2.),c2=fb(p*vec3(12.,16.,12.)+9.);A=vec3(.075,.064,.04);A=mix(A,vec3(.034,.046,.022),smoothstep(.47,.51,c1));A=mix(A,vec3(.105,.082,.05),smoothstep(.55,.59,c2));A=mix(A,vec3(.015,.016,.011),smoothstep(.6,.64,c1*.5+c2*.5+.05));
+   vec2 q=vec2(p.x+p.y,p.x-p.y)*26.;float st=smoothstep(.07,.0,min(abs(fract(q.x)-.5),abs(fract(q.y)-.5)));A*=1.-.3*st;g=nz3(p*vec3(30.,20.,30.))*.5+vec3(0.,st,0.)*.4;R=.86;sp=.03;tr=.1;
+   float fr=step(.045,p.z)*step(p.y,1.46)*step(.84,p.y);A=mix(A,vec3(.02,.019,.015),smoothstep(.007,.004,abs(p.x))*fr);/* zip placket, pocket flaps, cuffs */
+   vec2 pq=abs(vec2(abs(p.x)-.09,p.y-1.0))-vec2(.045,.012);A*=1.-.45*smoothstep(.003,.0,abs(max(pq.x,pq.y)))*step(.03,p.z);A*=1.-.3*smoothstep(.93,.96,vM.z);}
+  else if(M==19){/* wool coat: a heavy twill with a little fuzz; a buttoned front, pockets with flaps, turned-back cuffs */
+   float tw=sin((p.x*.7+p.y)*700.)*.5+.5;A=uOut*(.65+.5*f)*(.85+.25*tw);g=nz3(p*520.)*.45+nz3(p*vec3(25.,15.,25.))*.55;R=.97;sp=.012;tr=.15;
+   float fr=step(.045,p.z)*step(p.y,1.42)*step(.7,p.y);float ed=smoothstep(.0025,.0008,abs(p.x-.012))*fr;A*=1.-.55*ed;g+=vec3(ed,0.,0.)*.8;
+   float by=fract((p.y-1.)*9.+.5)-.5;float bt=smoothstep(.0095,.0075,length(vec2((p.x-.04)*1.,by/9.)))*fr*step(.95,p.y)*step(p.y,1.36);A=mix(A,vec3(.03,.022,.016),bt);sp=mix(sp,.25,bt);R=mix(R,.35,bt);
+   vec2 pq=abs(vec2(abs(p.x)-.1,p.y-.96))-vec2(.05,.014);float pf=smoothstep(.003,.0,abs(max(pq.x,pq.y)))*step(.02,p.z);A*=1.-.5*pf;A*=1.-.3*smoothstep(.9,.93,vM.z)+.12*smoothstep(.93,.96,vM.z);}
+  else if(M==20){/* hi-vis: fluorescent, with grey retroreflective bands */vec3 fl=vec3(.62,.74,.04);A=fl*(.82+.28*f);
+   float b=max(smoothstep(.021,.015,abs(p.y-1.04)),smoothstep(.021,.015,abs(p.y-1.16)));b=max(b,smoothstep(.019,.013,abs(abs(p.x)-.09))*step(1.17,p.y));
+   A=mix(A,vec3(.42,.42,.4),b);R=mix(.72,.18,b);sp=mix(.05,1.1,b);g=nz3(p*vec3(90.,60.,90.))*.3;}
+  else if(M==21){/* thermal cloak: olive ripstop outside, crinkled foil inside */
+   if(gl_FrontFacing){float rs=max(step(.93,fract(p.x*80.+p.z*80.)),step(.93,fract(p.y*80.)));A=vec3(.048,.054,.03)*(.75+.4*f)*(1.-.18*rs);R=.74;sp=.05;g=nz3(p*vec3(40.,15.,40.))*.6;}
+   else{float cr=fb(p*60.);A=vec3(.42,.42,.44)*(.7+.4*cr);g=nz3(p*140.)*1.5;R=.12;sp=1.;}}
+  else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
+   A=abs(uPal[7])*1.25;float kn=sin(vD.x*43.98+sin(vD.y*420.)*.9)*.5+.5,rw=smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.));
+   if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35;R=.98;sp=.01;tr=.2;}}
  else{/* the monster */int Mm=M;
   if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
   else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);

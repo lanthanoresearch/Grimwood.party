@@ -76,12 +76,9 @@ function senseShape(h) {
   if (h.crouch) return {ht: 1.1, k: .58};
   return {ht: 1.75, k: 1};
 }
-/* what they wear: pale clothes catch the light, dark ones and camouflage melt into the night (heat sight does not care) */
-function senseCloth(h) {
-  const a = h.ap; if (!a || h.mon) return 1;
-  const c = CLOTH[a.c1] || CLOTH[0], lum = .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
-  return clamp(.84 + lum * 1.4, .84, 1.2) * (a.top == 3 ? .82 : 1);
-}
+/* what they wear (39b-gear): pale clothes, bright colours, hi-vis and pale skin catch the light; dark cloth, camouflage
+   and above all a ghillie suit melt into the night (heat sight does not care) */
+function senseCloth(h) { return seeOf(h) }
 /* how fast viewer v notices h, per second: 0 = it cannot */
 function senseSee(v, h) {
   const d = dist(v.pos, h.pos);
@@ -103,14 +100,16 @@ function senseSee(v, h) {
   if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, 115);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
   if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70) }
-  let vis = d < R ? 1 - .8 * d / R : 0;
-  /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out) */
-  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1; if (d < 62) vis = max(vis, (1 - .7 * d / 62) * glare) }
-  if (vis <= 0) return 0;
-  const cov = senseCover(h.pos, S.ht), heat = v.mon && v.pow > 0 && !h.mon;
+  /* by eye: what they wear and their skin count (39b-gear seeOf), unless their own light gives them away */
+  let visE = d < R ? (1 - .8 * d / R) * (own ? 1 : senseCloth(h)) : 0, visH = 0;
+  /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out); how warm
+     they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */
+  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
+  if (visE <= 0 && visH <= 0) return 0;
+  const cov = own ? 0 : senseCover(h.pos, S.ht), heat = visH > 0;
   /* a still shape is hard to make out in the dark (a warm one glows still or not); a light of their own gives them away whatever they do */
   const still = mv < .3 ? (Le > .8 || heat ? .85 : .6) : mv > 3.2 ? 1.5 : 1;
-  vis *= fov * (own ? max(.9, S.k) : S.k) * still * (own ? 1 : 1 - (heat ? .8 : .9) * cov) * (own || heat ? 1 : senseCloth(h));
+  let vis = max(visE * (1 - .9 * cov), visH * (1 - .8 * cov)) * fov * (own ? max(.9, S.k) : S.k) * still;
   /* too faint to make out at all: no number of glances adds up to seeing it */
   if (vis < .1) return 0;
   /* a clear line from the eyes to them */

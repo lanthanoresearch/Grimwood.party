@@ -27,6 +27,8 @@ const maxLife=e=>e.mon?e.maxLife||MONSTER_STATS.life:heroStatsOf(e).health.total
 function mkHunter(o){const e=mkHunter0(o);e.life=maxLife(e);e.en=enMax(e);return e}
 function mkHunter0(o){return{mon:false,pos:[0,0,0],vel:[0,0,0],yaw:PI,look:PI,pitch:0,ground:true,state:'ok',st:0,anim:null,life:100,en:100,tool:null,lt:{id:G.nid++,k:'torch',fuel:TORCH_T,lit:0},nvg:null,helm:null,limb:[1,1,1,1],wound:[0,0,0,0],brk:[0,0,0,0],belt:1,sleeve:1,hold:[null,null],cut:[0,0,0,0],skin:0,seed:random()*9,crouch:false,gore:0,cd:0,tripT:0,dz:0,rig:new Rig(false),...o}}
 /* how much life the monster has: the host's Monster toughness in game setup (owner msg 93: Weak, Normal around 700, Tough, Ridiculous) */
+/* the monster's night (heat) sight can be switched off for the night in Advanced options (on unless the host says no) */
+const monSightOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.mnv===false);
 const MON_TOUGH=[400,700,1100,2500],monLife=()=>MON_TOUGH[(G.setup&&G.setup.opt&&G.setup.opt.tough)??1]||MONSTER_STATS.life;
 /* what each thing does to the monster when it hits: hands almost nothing, a stick very little, heavy tools real harm; guns (fire) do a ton */
 const MON_MELEE={none:1.5,tq:1.5,flash:4,torch:6,stick:5,rock:8,revolver:9,shotgun:12,bar:18,fork:30,axe:45};
@@ -98,6 +100,8 @@ function strike(m){const o=m.aimO||add(m.pos,[0,2.9,0]);let d=m.aimD||aimDir(m);
  const sw=m.anim&&m.anim.n=='claw'?m.anim.v:0;if(sw&&H.state!='crawl'&&H.state!='down'&&!(typeof part=='number'&&random()<.45)){/* an open-handed swipe: it throws them off their feet and opens them up */const s=sw==1?-1:1,l=[f[2],0,-f[0]];H.fallK=add(mul(f,1.5),mul(l,-s*1.9));H.vel=add(mul(f,3),add(mul(l,-s*3.6),[0,1.6,0]));H.ground=false;m.ate=G.t;m.cd=.75;emit('snd',{n:'crunch',p:H.pos});if(part=='head'&&H.helm){dropItem(H,'helm',[f[0]*4,4,f[2]*4]);emit('snd',{n:'clang',p:H.pos});part='torso'}blowTo(H,part=='head'?58:30+random()*16,m,'claw');if(alive(H)&&typeof part=='number')breakLimb(H,part);return true}
  if(typeof part=='number'){wound(H,part);m.cd=1.5;m.gore=min(1,(m.gore||0)+.06);H.vel=[f[0]*3.2,1.8,f[2]*3.2];H.fallK=mul(f,1.2);H.ground=false;setState(H,'down');H.deadDir=1;m.ate=G.t;return true}
  if(part=='head'&&H.helm){dropItem(H,'helm',[f[0]*4,4,f[2]*4]);fall(H,'hit');H.dz=1;m.cd=1.4;emit('snd',{n:'clang',p:H.pos});return true}
+ /* what they wear can turn it (39b-gear): a hard hat or a mask a blow to the head, a scarf a bite at the neck catches cloth */
+ {const Wg=wearOf(H.ap),neck=H.state=='crawl'||H.state=='down'||part!='head';if(random()<(part=='head'?Wg.head:0)+(neck?Wg.neck:0)){fall(H,'hit');H.dz=1;m.cd=1.3;H.vel=[f[0]*2.6,1.4,f[2]*2.6];H.ground=false;emit('snd',{n:part=='head'&&Wg.head?'clang':'tear',p:H.pos});blowTo(H,12,m,'claw');return true}}
  /* kill */const ksp=monKillSpeed(m,H);m.vic=H.id;H.by=m.id;H.esc=0;H.sc=.12;m.kv=(H.state=='crawl'||H.state=='down')&&random()<.55?2:part=='head'?0:random()<.6?1:2;m.fatal=false;cancelAct(H);setState(m,'kill');m.anim={n:'kill',t:0,len:m.kv==2?4.2:3.7,sp:ksp};m.vel=[0,0,0];setState(H,m.kv==2?'pinned':'held');H.deadDir=-1;H.vel=[0,0,0];H.anim=null;m.ate=G.t;m.kp=[...H.pos];emit('snd',{n:'scream',p:H.pos,id:H.id,v:1});emit('snd',{n:'growl',p:m.pos,id:m.id});return true}
 function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m.yaw),fat=m.kv==2?2.7:2.35;if(!v){setState(m,'ok');m.anim=null;return}
  if(m.kv==2){const L=1.55;v.pos=[m.pos[0]+f[0]*L,0,m.pos[2]+f[2]*L];v.pos[1]=surf(v.pos[0],v.pos[2],m.pos[1]+.3);v.yaw=m.yaw+PI;m.kp=[v.pos[0],v.pos[1]+.22,v.pos[2]]}
@@ -202,7 +206,7 @@ function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a too
  if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};return null}
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){waterDead(m,dt);return}
  if(G.t-m.hitT>30&&m.life<m.maxLife)m.life=min(m.maxLife,m.life+dt*1.3*m.maxLife/700);
- if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
+ if(I.q&&m.state!='down'&&monSightOn()){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;if(m.anim){m.anim.t+=dt*(m.anim.sp||1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=m.carry=='boulder';
  waterStep(m,dt);if(m.state=='dead')return;
@@ -275,5 +279,5 @@ function lateSpot(){const M=monsters().filter(alive),mD=(x,z)=>M.reduce((d,m)=>m
  for(let i=0;i<400;i++){const a=random()*TAU,r=sqrt(random())*280,x=cos(a)*r,z=sin(a)*r;if(ok(x,z,30))return at(x,z,atan2(-x,-z))}
  return at(-4.2,0,-PI/2)}
 /* a person who joined late, made the same way on every machine from {id, own, name, ap} */
-function mkLate(d,p,yaw){const e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[...p],yaw,look:yaw});headOf(e.ap);const st=e.ap.st;if(st){e.lt=null;if(st>1)e.tool={id:40000+d.id,k:st==2?'stick':'rock'}}else if(e.lt)e.lt.lit=1;
+function mkLate(d,p,yaw){const e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[...p],yaw,look:yaw});headOf(e.ap);giveStartKit(e);if(e.lt&&e.lt.k=='torch')e.lt.lit=1;
  e.pos[1]=surf(e.pos[0],e.pos[2],500);e.late=1;refreshHold(e);return e}

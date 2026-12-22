@@ -40,7 +40,7 @@ function kitWarp(p, N) {
 
 function kitPrims(A) {
   const {p, c, m} = prims(), H = 4, fc = A.f | 0, ht = A.hat | 0, hr = A.hair | 0, bd = A.beard | 0;
-  if (!A.scarfOff) { c([0, 1.515, -.022], [0, 1.545, -.016], .079, .069, 3, 7, .004, {s: [1, 1, 1.02]}); c([.03, 1.535, .05], [.045, 1.45, .098], .02, .026, 3, 7, .015, {s: [1, 1, .6]}) }
+  /* the scarf is no longer part of the head kit: it is built on the neck and chest (14b-outfit scarfMesh) */
   /* hair that hangs or sticks up (the cap of hair itself is drawn on the scalp) */
   if (ht != 3 && fc != 4 && fc != 9) {
     const cap = ht == 1 || ht == 2 || ht >= 4;
@@ -78,7 +78,7 @@ function kitPrims(A) {
    starts stalled the start by seconds on phones, and a person joining mid-night stalled every page; the fine ones
    are now built a few milliseconds a frame (kitPump, from draw) for people near the camera. */
 const kitCache = new Map(), kitCacheC = new Map(), KITQ = {jobs: new Map(), now: 0};
-const kitKey = A => [A.f, A.hat, A.hair, A.beard, A.scarfOff ? 1 : 0].join();
+const kitKey = A => [A.f, A.hat, A.hair, A.beard].join();
 const kitRes = () => Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, KIT_RESC = .0105;
 function kitPut(C, k, m) {
   C.set(k, m);
@@ -111,6 +111,7 @@ function kitFor(A, near) {
 /* builds asked-for fine kits for up to ms milliseconds */
 function kitPump(ms) {
   const t0 = performance.now();
+  outfitPump(ms * .5);
   for (const [k, j] of KITQ.jobs) {
     if (kitCache.has(k)) { KITQ.jobs.delete(k); continue }
     if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(kitCache, k, {n: 0}); KITQ.jobs.delete(k); continue } j.g = sdfGen(pr, kitRes(), kitWarp) }
@@ -121,4 +122,4 @@ function kitPump(ms) {
   }
 }
 /* a new quality: drop what was built for the old one */
-function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear() }
+function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); outfitReset() }
