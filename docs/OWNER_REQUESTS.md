@@ -372,6 +372,13 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **108.** I'd rather the moving your height and weight and stuff not show people exactly like what it does, but let them see what it changes in their stats in real time. And that for like pretty much everything. Don't let the no weapon thing say. Don't let a lot of the objects say what it does. Just let people see.
 
+**109.** Add some wildlife too. Like, not something you can like interact with, but like, or you can interact them, worst case scenario if you get to them, but mainly stuff like deer you see in the trees, or animals that make noises, or birds and fish and stuff. You shouldn't be able to get too close, but fun stuff to make it more natural.
+
+**110.** It's looking amazing. The only issue is things the UI seems needlessly complicated. This is designed for a player. They don't need to know how it works. They don't need to know logistics. They just need to know what something is, like a label, maybe a subtext explaining what it does when necessary. Try to keep it simple, like a good AAA game. And when you enter the game, it's almost like it's announcing something. It looks like a game title instead of what it does. So when you say like the game is playing also, it's like it's not announcing correctly. It should say mainly the main text should be what the game is. Subtext should be by who is the monster or whatever information is relevant. Try to make the game better, rounded, a lot nicer, stuff like that.
+
+**111.** and slightly the main screen. Like the share button should be a big button at the bottom of the screen. Everything else could be in the 4 grid or whatever, or a 3 grid with friends being a big button or something, but it can be slightly laid out where what's important is better, and shares at the bottom and stuff like that. And just overall, like, give everything a good polish and make sure everything's official and good.
+
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
