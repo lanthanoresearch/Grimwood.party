@@ -106,3 +106,18 @@ a PC, which needs real devices.
    decided) every player is told who plays each monster: "The monster tonight: Mara (your friend)", "The monster tonight: a
    stranger, Kestrel", or "The monster tonight is played by the game (AI)". With two monsters, both are named. It is also shown on the
    pause screen and the results. Friends are marked as friends (from the friends list). A player who joins late is told too.
+
+## Added later by the owner (message 100; verbatim in docs/OWNER_REQUESTS.md)
+
+> The voice chat works, and I like it. However, it almost seems like it packages the thing up and sends it when you finish recording. And no matter what style of recording, it should all be trying to go live as soon as possible. So like with as little lag as possible, being sent as quickly as possible.
+
+Voice is live, not recorded-then-sent, in every mode (push-to-talk, open mic, every voice setting): the first syllable is heard
+while it is still being spoken. Target mouth-to-ear delay on a normal connection: under 150 ms with "no change" and under 200 ms
+with a masked voice (the mask adds at most one analysis window; shorten it if quality allows). Measure it end to end (a click or
+tone burst into the fake microphone, timestamped where it comes out of the listener's Web Audio graph) for each mode and voice
+setting, and find every source of delay: the open-mic gate's attack and any look-ahead or hang time that holds speech back, the
+push-to-talk start, the mask's window and any extra buffering, the encoder (Opus with low ptime, no DTX that delays onsets, no
+large jitter buffer: set playoutDelayHint/jitterBufferTarget low where supported), the receive path (no MediaElement buffering,
+no smoothing that fades in late), the proximity gain (fades fast enough that a first word is not lost), the peer connection being
+(re)made or renegotiated on each push to talk (keep it open and just gate the audio), and relay routing. Report the measured
+numbers before and after.
