@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = 'e621287df099', CACHE = 'grimwood-' + VERSION;
+const VERSION = '8700167fe588', CACHE = 'grimwood-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=a271196e', 'icons/icon-512.png?v=a271196e', 'icons/favicon-32.png?v=a271196e', 'icons/badge-96.png?v=a271196e', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
@@ -40,7 +40,7 @@ self.addEventListener('fetch', e => {
    allowlist of innocent words that contain a blocked fragment (the Scunthorpe problem).
    The word lists are base64 so this file stays readable. Entries ending in "=" only count as a whole word
    (plus endings like -s, -ed, -ing); the rest are also caught inside longer words. */
-const NAME_MAX = 14, TITLE_MAX = 24, CHAT_MAX = 120;
+const NAME_MAX = 14, TITLE_MAX = 24, CHAT_MAX = 160;
 const FF_BLOCK = 'bmlnZ2VyLG5pZ2dhLG5pZ2dhaCxuaWdndWgsbmlnZyxuaWdsZXQsa2lrZSx3ZXRiYWNrLHJhZ2hlYWQsdG93ZWxoZWFkLGppZ2Fib28semlwcGVyaGVhZCxwaWNrYW5pbm55LGdvbGxpd29nLHNwZWFyY2h1Y2tlcixqdW5nbGVidW5ueSxwb3JjaG1vbmtleSxjaGluZ2Nob25nLHNhbmRuaWdnZXIsamV3Ym95LG5hemksaGl0bGVyLGtrayxzaWVnaGVpbCx3aGl0ZXBvd2VyLGdhc3RoZWpld3MsaGVpbD0sZmFnZ290LGZhZz0sZmFncz0scmV0YXJkLHRyYW5ueT0sZHlrZT0sZnVjayxmdWssZmNrPSxmY3VrLHBodWNrLGZ2Y2ssc2hpdCxjdW50LGFzc2hvbGUsYXJzZWhvbGUsYml0Y2gsYmFzdGFyZCx3aG9yZSxzbHV0LHR3YXQsd2Fuayxjb2Nrc3Vja2VyLGRpY2toZWFkLGNvY2s9LHB1c3N5PSxjdW09LGppenosZGlsZG8scmFwZT0scmFwaXN0LHBpc3MscHJpY2s9LHBvcm4sYW5hbD0scGVuaXMsdmFnaW5hLHRpdHM9LHRpdHRpZXMsYXNzPSxhcnNlPSxib2xsb2NrcyxiZWxsZW5kLHNrYW5rLGNvb249LHNwaWM9LGNoaW5rPSxnb29rPSxwYWtpPSxiZWFuZXI9LHdvcD0sZGFnbz0sZ3lwcG89LG1vdGhlcmZ1Y2tlcg==';
 const FF_ALLOW = 'c2N1bnRob3JwZSxuaWdnbGUsbmlnZ2xpbmcsbmlnZ2xlZCxuaWdnbGVzLG5pZ2dhcmQsbmlnZ2FyZGx5LHNuaWdnZXIsc25pZ2dlcmVkLHNuaWdnZXJpbmcsc2hpaXRha2Usc2hpdGFrZSx0aGVyYXBpc3QsdGhlcmFwaXN0cyxyZXRhcmRhbnQscmV0YXJkYXRpb24sc3dhbmssc3dhbmt5LGZ1a3VzaGltYSxwZW5pc3RvbmUscGlzc2Fycm8sY29ja3RhaWwscGVhY29jayxoYW5jb2NrLGNvY2twaXQsYW5hbHlzaXMsdGl0YW4sc3BpY2UsYXNzYXNzaW4sY2xhc3MscGFzcyxncmFzcyxiYXNzLGdsYXNzLG1hc3MsY2xhc3NpYyxhc3Npc3QsYXNzdW1lLHNjcmFwZSxncmFwZSxkcmFwZSxjdW1pbixjdWN1bWJlcixkb2N1bWVudCxjaXJjdW1zdGFuY2UsYWNjdW11bGF0ZSxhcnNlbmFsLGFyc2VuaWMsbmF6aXIsZGlja2VucyxoZWxsbyxzaGVsbCxidXR0ZXIsYnV0dG9uLHB1c3N5Y2F0LHNjdW1iYWcsc3BpY3ksc3BpY2VyLHNwaWNpZXIsY29ja3ksY29ja2VyLHdhbmtlbCxhc2hrZW5hemksYXNoa2VuYXppbSxiYWNrY291bnRyeSxoZWxsLGhlbGxzLGhlbGxpc2gsaGVsbGVy';
 
@@ -142,6 +142,68 @@ function ffFilter(s) {
 const familyOn = () => typeof S == 'undefined' || !S || S.ff !== false;
 function cleanText(s, n = 200) { const t = limitText(s, n); return familyOn() ? ffFilter(t) : t }
 const cleanName = s => cleanText(s, NAME_MAX), cleanTitle = s => cleanText(s, TITLE_MAX);
+
+/* ===== Personal details never go out in chat (owner msg 87) =====
+   piiFind(s) -> null, or {k, why}: the first personal detail found in what someone is about to send, where k is
+   'phone' (seven or more digits in a row, also typed as words or with spaces, dots and dashes between them; covers
+   card numbers, ID numbers and IP addresses), 'email', 'address' (a street address or a postcode), 'link' (web
+   addresses), or 'contact' (a handle on another app: "add me on snap", "@someone", name#1234).
+   The page checks before sending (game chat, and friend messages before they are encrypted); the server checks
+   game chat again (server/chat.js loads this file). Not foolproof, and it does not try to be: it stops the easy
+   ways and most of the tricks (spelled-out digits, spaced letters, "at" and "dot"). */
+const PII_WHY = {phone: 'a phone number or another long number', email: 'an email address', address: 'a home address', link: 'a web link', contact: 'a way to reach someone on another app'};
+const PII_NUM = {zero: '0', oh: '0', o: '0', none: '', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12'};
+const PII_TLD = 'com|net|org|io|gg|co|me|tv|xyz|app|dev|ly|be|uk|us|ca|de|fr|ru|au|info|biz|link|site|online|club|live|edu|gov|to|cc|ai|ws|top|fun|shop|store|onion';
+const PII_DOMAIN = new RegExp('\\b[a-z0-9-]{2,}\\.(?:[a-z0-9-]+\\.)*(?:' + PII_TLD + ')(?![a-z0-9])');
+const PII_APPS = 'snap\\s*chat|snap|sc|insta\\s*gram|insta|ig|discord|disc|dc|tik\\s*tok|tt|whats\\s*app|wa|telegram|tg|kik|facebook|fb|messenger|twitter|twt|reddit|steam|xbox|xbl|psn|playstation|skype|wechat|line|signal|roblox|twitch|youtube|yt|threads|bereal|venmo|cash\\s*app|paypal|email|mail|number|cell|phone|mobile';
+function piiFind(s) {
+  const raw = String(s ?? '');
+  if (!raw.trim()) return null;
+  /* one plain lowercase copy: look-alikes and full-width letters to ASCII, accents off, invisible characters out */
+  let t = Array.from(raw.normalize('NFKC').replace(FF_INVIS, '')).map(c => { const b = c.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase(); return FF_HOMO[b] ?? b }).join('');
+  t = t.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\uff0e\u3002\u2024]/g, '.').replace(/[\uff20\uFE6B]/g, '@');
+  /* letters typed apart ("j o h n", "5 5 5") are joined for the checks below */
+  const joined = t.replace(/\b([a-z0-9@.])\s(?=[a-z0-9@.]\b)/g, '$1');
+  const hit = k => ({k, why: PII_WHY[k]});
+  for (const u of [t, joined]) {
+    /* "at" and "dot" written out, with or without brackets */
+    const e = u.replace(/\s*[([{<]\s*(at|@)\s*[)\]}>]\s*|\s+at\s+(?=[a-z0-9-]+\s*(\.|dot|\(dot\)|\[dot\])|gmail|yahoo|hotmail|outlook|icloud|aol|proton|gmx|live\b|msn)/g, '@')
+      .replace(/\s*[([{<]\s*(dot|\.)\s*[)\]}>]\s*|\s+dot\s+/g, '.').replace(/\s*@\s*/g, '@').replace(/\s*\.\s*(?=[a-z])/g, '.');
+    if (/[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/.test(e)) return hit('email');
+    if (/[a-z0-9._%+-]+@(gmail|g\s*mail|yahoo|hotmail|outlook|icloud|aol|proton(mail)?|gmx|live|msn|ymail|me)\b/.test(e)) return hit('email');
+    /* web addresses (the game's own is fine) */
+    const nl = e.replace(/(https?:\/\/)?(www\.)?grimwood\.party\S*/g, ' ');
+    if (/\bhttps?:\/\/|\bwww\.[a-z0-9-]/.test(nl) || PII_DOMAIN.test(nl)) return hit('link');
+  }
+  /* long numbers: digits and number words in a row, with separators between them */
+  const tok = t.replace(/[^a-z0-9@#]+/g, ' ').trim().split(' ');
+  let run = '', best = '';
+  for (const w of tok) {
+    const d = /^\d+$/.test(w) ? w : Object.hasOwn(PII_NUM, w) && !((w == 'o' || w == 'oh') && !run) ? PII_NUM[w] : null;
+    if (d != null) { run += d; if (run.length > best.length) best = run } else run = '';
+  }
+  if (best.length >= 7) return hit('phone');
+  /* a digit with letters swapped in (O for 0, l for 1) inside a long number: 555-O1O1-222 */
+  const swapped = t.replace(/(?<=\d[\s.-]?)[oO](?=[\s.-]?[\dO])|(?<=\d[\s.-]?)[lI|](?=[\s.-]?\d)/g, m => /[oO]/.test(m) ? '0' : '1');
+  if ((swapped.match(/\d/g) || []).length >= 7 && /\d[\d\s().+\-\/]{8,}\d/.test(swapped)) return hit('phone');
+  /* street addresses: a house number, up to four words, and a street word */
+  if (/\b\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|way|place|pl|terrace|ter|circle|cir|highway|hwy|parkway|pkwy|crescent|cres|close|grove|gardens|square|sq|trail|trl|pike|alley|row|mews)\b\.?/.test(t)) return hit('address');
+  if (/\b(apt|apartment|suite|unit|flat|po box|p\.o\. box)\s*#?\s*\d+/.test(t)) return hit('address');
+  if (/\b(i live|my house|my address|address is|i stay)\b[^.!?]{0,30}\b\d{1,6}\b/.test(t)) return hit('address');
+  /* postcodes: UK (SW1A 1AA), Canada (K1A 0B1); US ZIP only next to a state or "zip" */
+  if (/\b[a-z]{1,2}\d[a-z\d]?\s+\d(?!am\b|pm\b|nd\b|rd\b|th\b|st\b)[a-z]{2}\b/.test(t)) return hit('address');
+  if (/\b[a-z]\d[a-z]\s?\d[a-z]\d\b/.test(t)) return hit('address');
+  if (/\b(zip|postcode|post code|postal code|zip code)\b[^a-z]{0,6}\w+/.test(t)) return hit('address');
+  /* handles on other apps */
+  const apps = new RegExp('\\b(' + PII_APPS + ')\\b');
+  if (apps.test(t) && /\b(add|follow|dm|msg|message|text|call|hmu|hit me up|my|me on|is|im|i'?m|username|user|handle|@|:)/.test(t) && /\b(add|follow|dm|msg|message|text|call|hmu|hit me up|my|me on|username|user|handle)\b|@\w|:\s*\w/.test(t)) {
+    /* "my phone died", "my email" alone are not a handle: there has to be something that looks like one */
+    if (/@[a-z0-9_.]{3,}|\b(add|follow|dm|msg|text|hmu|hit me up)\b.{0,12}\b(me|on)\b|\b(is|:)\s*[a-z0-9_.]*\d[a-z0-9_.]*\b|(snap|insta|ig|discord|tiktok|kik|telegram|whats\s*app|steam|xbox|psn|roblox|twitch)\b[^a-z0-9]{0,3}(is|:|@)?\s*[a-z0-9_.]{3,}/.test(t) && !/\b(no|not|dont|don't|never)\b.{0,10}\b(add|follow|dm|text)\b/.test(t)) return hit('contact');
+  }
+  if (/(^|\s)@[a-z0-9_.]{3,}/.test(t)) return hit('contact');
+  if (/\b[a-z0-9_.]{2,32}#\d{4}\b/.test(t)) return hit('contact');
+  return null;
+}
 const swName = (n, ff) => { let s = String(n || '').slice(0, 40); try { s = ff === false ? limitText(s, NAME_MAX) : ffFilter(limitText(s, NAME_MAX)) } catch (e) {} return s || 'A friend' };
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {} } catch (x) {}

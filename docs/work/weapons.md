@@ -85,3 +85,21 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
 - More weapons and utensils (melee, thrown, guns, tools), each held, aimed and used the right way; players choose which exist in their games (advanced options, see gear.md).
 - Controls for EVERY held thing (rocks, sticks, spears, pitchforks, axes...): the MAIN button is melee/bash, the SECONDARY is throw. The touch buttons for a rock must never swap; all touch controls work as you'd expect.
 - Guns start empty when chosen in the starting kit; ammo for every gun kind is found in the world; the revolver holds 6 rounds (gear.md).
+
+## Added later by the owner (message 95; verbatim in docs/OWNER_REQUESTS.md): a first-person body that never looks broken
+
+> Make sure that when you're using first-person view, you look down, you're not seeing the meaty part of the person, or if you're in the monster running or a person running, you're not seeing the inside of their head and stuff like that. But when you look down, you're like seeing your torso and stuff, like you naturally should, and nothing looks glitched out or broken.
+
+- Never see the inside of your own body: no neck stump, open neck or shoulder cut ("the meaty part"), no inside of the head, jaw,
+  teeth, eyes, hair, hood or hat, for people and for every monster kind, standing, walking, running, galloping, crouching,
+  crawling, lying, climbing, swimming, jumping, leaping, being grabbed, carrying, dying, and at every look angle the view allows.
+  The eye sits just in front of where the face is; the head and neck (and anything worn on them) are not drawn for yourself, and
+  what is drawn ends cleanly with closed, skin- or cloth-covered surfaces, never open edges or backfaces.
+- Looking down shows your own body as it should: chest/torso, belly, arms and hands holding what you hold, hips, legs and feet
+  stepping (with clothing and worn kit), lit and shadowed like the world; the monster sees its own chest, arms and claws.
+  Head-bob and running stay comfortable; the camera follows the head bone smoothly, never jitters into the mesh.
+- The near plane and body are set so nothing clips at the screen edge (no slices of shoulder or jaw), and no body part fills the
+  screen when running or turning fast.
+- Verify with screenshot sequences you look at (every movement state above, looking straight, down at 45 and 80 degrees, and to
+  the sides at the neck limit, for a man, a woman, a heavy build and each monster kind) and with an automated check that counts
+  backfaces / near-plane hits of your own mesh in first person.
