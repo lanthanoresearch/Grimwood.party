@@ -302,6 +302,11 @@ function vPlace(p) {
 }
 let vOccT = 0;
 function vTick() {
+  VC.ticks = (VC.ticks || 0) + 1;
+  /* a page that was itself stopped for a while (a busy phone, a hidden tab) does not blame the others for the
+     silence: time spent stopped does not count towards hanging up */
+  const tnow = Date.now(), gap = tnow - (VC.lastTick || tnow); VC.lastTick = tnow;
+  if (gap > 1500) { VC.wokeAt = tnow; for (const P of VC.peers.values()) if (P.downAt) P.downAt += gap }
   /* on when it may be, off when it may not */
   const why = voiceWhy();
   if (!why && !VC.live) voiceStart(); else if (why && VC.live) voiceStop();
@@ -320,7 +325,7 @@ function vTick() {
     const vs = VC.vs[P.id];
     /* (a live connection is proof enough that they are there: a busy phone can go quiet for a while, so only a
        connection that is not up is hung up after 12 s without news; a connected one after 45 s) */
-    const quiet = !vs ? 1e9 : Date.now() - vs.at, up = P.pc.connectionState == 'connected';
+    const quiet = !vs ? 1e9 : Date.now() - Math.max(vs.at, VC.wokeAt || 0), up = P.pc.connectionState == 'connected';
     if (!LB.players.some(p => p.id == P.id)) { vDrop(P.id, 'left'); continue }
     if (quiet > (up ? 45e3 : 12e3)) { vDrop(P.id, 'quiet'); continue }
     /* not connected for 20 s (never came up, or lost and ICE could not restart): hang up, try again in 10 s */

@@ -75,7 +75,7 @@ async function player(name, age, vp = {width: 1280, height: 720}, mobile) {
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await sleep(150) } log('timed out:', name, what); ok(false, name + ': ' + what); return false };
   return {p, E, until, name};
 }
-const shot = async (P, n) => { await P.p.screenshot({path: join(shots, n + '.png')}); log('shot', n) };
+const shot = async (P, n) => { await P.p.screenshot({path: join(shots, n + '.png'), timeout: 120000}); log('shot', n) };
 const age18 = (() => { const d = new Date(); d.setFullYear(d.getFullYear() + 3); return d.toISOString().slice(0, 10) })();
 const [A, B, C] = await Promise.all([player('Wren', {v: 'a'}), player('Hollis', {v: 'a'}), player('Pip', {v: 'm', at: age18})]);
 for (const P of [A, B, C]) await P.until(`Net.kind=='online'&&ACCT.ready`, 'online and signed in');
@@ -129,6 +129,7 @@ const lob = await B.E(`__lvl(1500)`);
 log('lobby level', lob.toFixed(4));
 ok(lob > .01, 'A is heard in the lobby (' + lob.toFixed(3) + ')');
 const PITCH = `(async()=>{const r=[];for(let i=0;i<40&&r.length<12;i++){const P=VC.peers.get(${JSON.stringify(ids.A)});P.big.getFloatTimeDomainData(P.bb);let s=0;for(const v of P.bb)s+=v*v;if(Math.sqrt(s/P.bb.length)>.004){const f=__pitch();if(isFinite(f))r.push(f)}await new Promise(q=>setTimeout(q,110))}r.sort((a,b)=>a-b);return r.length?r[r.length>>1]:0})()`;
+if (!process.env.FAST) {
 const pOff = await B.E(PITCH);
 await A.E(`vMaskSet('m');0`); await sleep(1500);
 const pM = await B.E(PITCH);
@@ -136,18 +137,23 @@ log('pitch at B: no change', pOff.toFixed(0), 'Hz; Default male', pM.toFixed(0),
 ok(Math.abs(pOff - 215) < 25, 'without masking the voice arrives at its own pitch (' + pOff.toFixed(0) + ' Hz)');
 ok(Math.abs(pM - 110) < 18, '"Default male" arrives near 110 Hz at the other player (' + pM.toFixed(0) + ' Hz)');
 await A.E(`vMaskSet('off');0`);
+}
 if (process.env.QUICK) { console.log(errs.join('\n')); await stop(fails ? 1 : 0) }
 
 /* screenshots: the chat panel in the lobby */
+if (!process.env.FAST) {   // FAST=1 skips the masking check and the lobby screenshots
 await A.E(`chpShow('game')`); await sleep(400); await shot(A, '01-lobby-chat');
 await A.E(`chpShow('voice')`); await sleep(400); await shot(A, '02-voice-tab');
 await A.E(`chpClose()`);
 await C.E(`chpShow('game')`); await sleep(300); await shot(C, '03-minor-chat');
 await C.E(`chpClose()`);
+}
 
 /* ---------- a night: distance, walls, the dead ---------- */
 await A.E(`$('bGo').click()`);
+const VDBG = `JSON.stringify({live:VC.live,why:voiceWhy(),drops:VC.drops||[],peers:[...VC.peers.values()].map(P=>[P.id,P.pc.connectionState,P.pc.signalingState,P.polite,Math.round((Date.now()-P.at)/1e3)]),vs:Object.fromEntries(Object.entries(VC.vs).map(([k,v])=>[k,[v.on,Math.round((Date.now()-v.at)/1e3),v.no?Math.round((Date.now()-v.no)/1e3):null]])),pl:LB.players.map(p=>p.id),ticks:VC.ticks})`;
 for (const P of [A, B]) await P.until(`G.phase=='play'||G.phase=='cut'`, 'the night', 60000);
+log('voice at night: A', await A.E(VDBG)); log('voice at night: B', await B.E(VDBG));
 await sleep(800);
 /* B listens. The frame loop does not run in tests: put both people where we want them on B's page and let the
    voice loop (its own timer) do the rest. Find a cabin or a barn for the wall. */
@@ -156,8 +162,14 @@ log('structure for the wall test', JSON.stringify(st));
 await B.E(`window.__put=(ax,az,bx,bz)=>{const a=G.ents.find(e=>e.own==${JSON.stringify(ids.A)}),me=G.me;a.pos=[ax,terrainH(ax,az),az];me.pos=[bx,terrainH(bx,bz),bz];a.state='idle';me.state='idle';AU.ear=null;
   const P=VC.peers.get(${JSON.stringify(ids.A)});if(P)P.occ=null;return !!a};0`);
 const X0 = st ? st.x + 60 : 300, Z0 = st ? st.z + 60 : 300;
-const peerUp = () => B.until(`(VC.peers.get(${JSON.stringify(ids.A)})||{pc:{}}).pc.connectionState=='connected'`, 'the voice connection (again)', 40000);
-const at = async (d, label) => { await peerUp(); await B.E(`__put(${X0 + d},${Z0},${X0},${Z0})`); await sleep(700); const L = await B.E(`__lvl(1400)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
+const peerUp = async () => {
+  if (await B.until(`(VC.peers.get(${JSON.stringify(ids.A)})||{pc:{}}).pc.connectionState=='connected'`, 'the voice connection (again)', 40000)) return true;
+  log('voice A', await A.E(VDBG)); log('voice B', await B.E(VDBG)); return false;
+};
+/* after moving them, wait for the voice loop to run a few times (its timer is late on a busy machine), then listen
+   for a few syllables */
+const settle = async () => { const t = await B.E('VC.ticks'); await B.until(`VC.ticks>=${t + 4}`, 'the voice loop runs', 20000); await sleep(400) };
+const at = async (d, label) => { await peerUp(); await B.E(`__put(${X0 + d},${Z0},${X0},${Z0})`); await settle(); const L = await B.E(`__lvl(2600)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
 const d2 = await at(2, '2 m'), d10 = await at(10, '10 m'), d25 = await at(25, '25 m'), d45 = await at(45, '45 m');
 ok(d2.L > d10.L * 1.8 && d10.L > d25.L * 1.4, `louder near, quieter far (2 m ${d2.L.toFixed(3)}, 10 m ${d10.L.toFixed(3)}, 25 m ${d25.L.toFixed(3)})`);
 ok(d45.L < d2.L * .02, 'gone out of range (45 m: ' + d45.L.toFixed(4) + ')');
@@ -166,10 +178,10 @@ if (st) {
   /* B inside, A outside behind a wall, 6 m apart; then the same 6 m in the open */
   const wall = await B.E(`(()=>{const s=structAt(${st.x},${st.z}),B=HOUSE[s.t];for(let k=0;k<24;k++){const a=k/24*TAU,bx=s.x,bz=s.z,ax=bx+6*cos(a),az=bz+6*sin(a);const o=vOcc([bx,terrainH(bx,bz)+1.5,bz],[ax,terrainH(ax,az)+1.5,az]);if(o.walls==1&&!o.hill)return [ax,az,bx,bz]}return null})()`);
   if (wall) {
-    await peerUp(); await B.E(`__put(${wall.join(',')})`); await sleep(800);
-    const Lw = await B.E(`__lvl(1400)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
-    await B.E(`__put(${X0 + 6},${Z0},${X0},${Z0})`); await sleep(800);
-    const Lo = await B.E(`__lvl(1400)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
+    await peerUp(); await B.E(`__put(${wall.join(',')})`); await settle();
+    const Lw = await B.E(`__lvl(2600)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
+    await B.E(`__put(${X0 + 6},${Z0},${X0},${Z0})`); await settle();
+    const Lo = await B.E(`__lvl(2600)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
     log('through a wall', Lw.toFixed(4), fw.toFixed(0), 'Hz, in', env, '| in the open', Lo.toFixed(4), fo.toFixed(0), 'Hz');
     ok(Lw < Lo * .75 && fw < fo * .4, `muffled through a wall (level x${(Lw / Lo).toFixed(2)}, filter ${fo.toFixed(0)} -> ${fw.toFixed(0)} Hz)`);
     ok(env == 'room', 'inside a ' + st.t + ' the voice has the echo of a room (' + env + ')');
@@ -177,7 +189,7 @@ if (st) {
 }
 /* the dead: A dies; living B no longer hears A */
 await B.E(`__put(${X0 + 3},${Z0},${X0},${Z0})`); await sleep(500);
-await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await sleep(700);
+await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await settle();
 const Ld = await B.E(`__lvl(1000)`);
 ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='idle';0`);
@@ -193,7 +205,8 @@ await sleep(300); await shot(B, '04-night-lines');
 await B.E(`chatQuick(true);$('chQi').value='coming';0`); await sleep(200); await shot(B, '05-quick-line'); await B.E(`chatQuick(false)`);
 
 /* ---------- leaving: the game's chat is gone ---------- */
-await B.E(`leaveGame()`); await sleep(1200);
+await B.E(`leaveGame()`);
+await B.until(`!CHAT.L.length`, 'the chat is cleared', 10000);
 ok(!(await B.E(`CHAT.L.length`)), 'after leaving the game its chat is gone from the page');
 ok(!(await B.E('VC.live')) && !(await B.E('VC.peers.size')), 'and voice is off with every connection closed');
 await A.until(`!VC.peers.has(${JSON.stringify(ids.B)})`, 'the host drops the voice connection to the one who left', 15000);
