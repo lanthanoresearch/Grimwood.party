@@ -5,10 +5,11 @@
      direction (HRTF), muffled and quieter through walls, a hill or a lot of trunks, and with the echo of the place
      you are in (the forest, inside a cabin or barn, a cave). In the lobby and on the results everyone hears everyone,
      plainly (a setting).
-   - Who hears whom in a night: the living hunters are heard by the other people near them; the creature is not a
-     voice participant (spec: not unless the owner says so): it is not heard in the woods (its roars are game
-     sounds), it does not hear the hunters talk, and it talks only to another creature; the dead talk among the
-     dead and still hear the living from where they watch.
+   - Who hears whom in a night: the living hunters are heard by the other people near them; a monster (any kind,
+     alive or dead) is not a voice participant at all (owner msg 94: "they roar and that's it"): its voice is off for
+     the night, it does not hear the hunters, and every page hangs up on it until the results (the server also
+     refuses voice signalling to and from it); the dead talk among the dead and still hear the living from where
+     they watch.
    - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
    - What you would not be heard by is not even sent (that connection carries silence).
@@ -31,9 +32,8 @@ const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.
 function vRule(s, l) {
   if (!chatNight()) return vcs('lobby') ? 'flat' : '';
   const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es), lDead = !et || !alive(et);
+  if (es && es.mon || et && et.mon) return '';   // monsters neither talk nor hear (owner msg 94)
   if (sDead) return lDead ? 'flat' : '';
-  if (es.mon) return et && et.mon && !lDead ? 'near' : '';
-  if (et && et.mon && !lDead) return '';   // the creature does not hear the hunters
   return 'near';
 }
 const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.state == 'down' ? .5 : 1.55), e.pos[2]];
@@ -41,6 +41,7 @@ const vEar = () => AU.ear || (G.me ? vHead(G.me) : [0, 0, 0]);
 /* why voice is not on (empty: it is) */
 function voiceWhy() {
   if (!chatGame()) return 'Voice is for games with other people.';
+  if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
   const a = ageState();
   if (a == 'm') return 'Voice chat is for players 18 and over.';
   if (!a) return 'Answer one question first: are you 18 or older?';
@@ -424,7 +425,7 @@ function vSendOne(P) {
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 Net.on.rtc = m => {
-  if (m.from == 'server') { if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if (m.err == 'peer' && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
+  if (m.from == 'server') { if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if ((m.err == 'peer' || m.err == 'mon') && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
   vSignal(m);
 };
 /* who has voice on: tiny messages ('vs'), and the talking lights */
@@ -437,7 +438,8 @@ Net.on.vs = m => {
   const was = VC.vs[m.from] || {};
   VC.vs[m.from] = {on: m.on ? 1 : 0, t: m.t ? 1 : 0, at: Date.now(), no: was.no};
   if (!m.on) { vDrop(m.from, 'off'); return }
-  if (VC.live && !VC.peers.has(m.from) && LB.players.some(p => p.id == m.from) && !(was.no && Date.now() - was.no < 60e3)) { const P = vPeer(m.from); if (P && !P.polite) vSay(true) }
+  const mon = chatNight() && (vEnt(m.from) || {}).mon;   // never a voice link with a monster in a night
+  if (VC.live && !mon && !VC.peers.has(m.from) && LB.players.some(p => p.id == m.from) && !(was.no && Date.now() - was.no < 60e3)) { const P = vPeer(m.from); if (P && !P.polite) vSay(true) }
   vListUI();
 };
 Net.on.ice = m => { if (m.from != 'server') return; if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if (m.ice) { VC.ice = m.ice; VC.iceAt = Date.now(); for (const P of VC.peers.values()) try { P.pc.setConfiguration({iceServers: VC.ice}) } catch (e) {} } };
@@ -477,7 +479,7 @@ function vPttUp() { if (vcs('mode') != 'open' && VC.ptt) { VC.ptt = false; vTalk
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
-  if (!chatGame()) return;
+  if (!chatGame() || chatMon()) return;
   if (vcs('mode') == 'open') return;   // the key does nothing with an open mic (mute is in the chat panel and on the phone button)
   vPttDown();
 }, true);
@@ -548,6 +550,8 @@ function vTick() {
        connection that is not up is hung up after 12 s without news; a connected one after 45 s) */
     const quiet = !vs ? 1e9 : Date.now() - Math.max(vs.at, VC.wokeAt || 0), up = P.pc.connectionState == 'connected';
     if (!LB.players.some(p => p.id == P.id)) { vDrop(P.id, 'left'); continue }
+    /* a monster in this night: no voice link at all until the night is over */
+    if (night) { const e = vEnt(P.id); if (e && e.mon) { vDrop(P.id, 'monster'); continue } }
     if (quiet > (up ? 45e3 : 12e3)) { vDrop(P.id, 'quiet'); continue }
     /* not connected for 20 s (never came up, or lost and ICE could not restart): hang up, try again in 10 s */
     if (P.pc.connectionState == 'connected') P.downAt = 0; else if (!P.downAt) P.downAt = Date.now();

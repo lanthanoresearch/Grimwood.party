@@ -107,6 +107,43 @@ a PC, which needs real devices.
    stranger, Kestrel", or "The monster tonight is played by the game (AI)". With two monsters, both are named. It is also shown on the
    pause screen and the results. Friends are marked as friends (from the friends list). A player who joins late is told too.
 
+## Status of message 94 (stream/chat-phone)
+1. Monsters never chat or talk: `chatMon()` (96b) in a night for any entity with `e.mon`, alive or dead. No chat, no
+   phone, no quick line, no mic (voice is off for the night, `voiceWhy`), no chat panel (`chpShow`) and friend messages
+   wait unread until the night is over (96c); lines of the hunters are dropped, and every page hangs up voice links to a
+   monster (96e `vRule`, `vTick`) and never makes new ones (`vs`). The server enforces it too: the night's `go` and the
+   host's `lob` `mons` list the monsters' sockets, and `server/chat.js` refuses their chat (`err:'mon'`), gives them
+   nobody's chat, and passes no voice signalling or voice state to or from them (`scripts/test-chat-server.mjs`).
+2. The phone in your hand: `src/js/96h-phone.js`, `src/css/social3-phone.css`. The "Corvid": a worn graphite
+   candybar of our own and the hand that holds it, ray-marched once from a small 3D scene lit by the phone's own screen
+   and the night sky (`scripts/bake-phone-hand.py` + `.c` make `src/js/96h-phone-art.js`: the handset, and the light on
+   the skin, which the page multiplies by your own skin tone). Real text on its amber-lit screen: bubbles, a status bar
+   with the night's clock and fewer bars deep in the woods, what you write wrapping over up to four lines with its 160
+   count, soft keys. It sways with each step (more when running), bobs with breathing, jolts when you are hurt, trembles
+   as the monster comes near (within ~30 m), lags behind the look, and springs up and drops away, all on real time (a
+   slow frame never slows it down); with Less motion (calm) it barely moves. The chat key (Enter; Settings > Voice and
+   chat > Phone key) takes it out typing; Enter sends and keeps it up while you walk; Esc puts it away (the game never
+   pauses); using what is in your hands puts it away too. A line that comes in lifts it for a few seconds with a quiet
+   two-tone beep: on a touch
+   screen that glance stands clear of the buttons (above them held upright, beside them sideways) and takes none of them. Touch: the chat button types with the
+   system keyboard (which stays touch: Android's 'Unidentified' keys do not switch the game to keyboard mode; its Enter
+   sends and the keyboard stays), soft keys Close and Send, a tap on the screen types. Controller: View (in the list of
+   controls; the soft keys name the buttons) takes it out with ready-made texts; the d-pad picks, A sends, B puts it
+   away; moving and looking still work.
+   Friends' private messages in a night come in on the same phone ("MARA (PRIVATE)"), not as a card: Tab, the d-pad
+   sideways or a tap goes between them and the game's messages; a line half written stays with whom it is for.
+   Readable at 360 px tall and on a TV. Your body holds the phone up and looks at it (11-rig `phK`, `phProp`): you see it
+   in third person and everyone else sees it on you, with its glow; what that hand held is put away meanwhile. A lit
+   phone is a very dim light for the AI monster (`senseLight` adds 0.12; a flashlight adds 0.45).
+   Checks: `scripts/shots-phone-hand.mjs` (desktop, TV, a phone sideways at 360 px tall and upright),
+   `scripts/shots-phone-body.mjs` (from outside), `scripts/shots-phone-art.mjs` (the drawing, every skin tone).
+3. Who plays the monster: `src/js/96g-mon-who.js`, `src/css/social3-mwho.css`. One line under the lobby roster
+   (`mwLobbyLine`, as soon as the host's choice decides it: Me, Pick, AI; Random says it is drawn when the night
+   starts), a title card over the sunset (and for someone who joins mid-night), a line on the pause screen and on the
+   results. Friends from the friends list ("Mara (your friend)"), "a stranger, Kestrel", "played by the game (AI)",
+   two monsters both named; a monster whose player dropped out still shows them ("Mara (your friend, away)").
+   `scripts/shots-mon-who.mjs`.
+
 ## Added later by the owner (message 100; verbatim in docs/OWNER_REQUESTS.md)
 
 > The voice chat works, and I like it. However, it almost seems like it packages the thing up and sends it when you finish recording. And no matter what style of recording, it should all be trying to go live as soon as possible. So like with as little lag as possible, being sent as quickly as possible.
