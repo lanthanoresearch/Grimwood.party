@@ -1,9 +1,10 @@
 // Buildings, close up: boots the game headlessly, starts a solo night in a world with every kind of building,
 // and photographs each kind from outside and inside, whole and broken into, as a person and as the creature.
 // Usage: node scripts/shots-buildings.mjs [outDir] [only-these-shots,comma,separated]
-//   env: T (night fraction, default .08 = dusk light so the work can be judged; .5 = deep night), W, H, Q (quality)
+//   env: RESUME=1 skips shots already in outDir, BOOTQ detail tier (default med), NOCLOTH=1 leaves the cloth out,
+//   T (night fraction, default .08 = dusk light so the work can be judged; .5 = deep night), W, H, Q (quality)
 import {createRequire} from 'node:module';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync, writeFileSync, existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
@@ -12,9 +13,12 @@ const only = process.argv[3] ? process.argv[3].split(',') : null;
 const errs = [];
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: +(process.env.W || 960), height: +(process.env.H || 540)}});
+p.on('crash', () => console.error('the page crashed (out of memory on a loaded machine?)'));
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => (m.type() == 'error' || process.env.LOG) && errs.push('console: ' + m.text()));
 await p.addInitScript(() => { window.__T = 1; });
+/* the detail tier to build with (BOOTQ=high for full textures; medium keeps the page under the memory a loaded test machine allows) */
+await p.addInitScript(q => { try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, process.env.BOOTQ || 'med');
 await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 120000});
 await p.evaluate(() => window.__ready);
@@ -37,7 +41,8 @@ lg('kinds: ' + await E(`[...new Set(BLD.list.map(b=>b.k))].join(' ')`));
 await E(`window.__cam=[0,60,0];window.__dir=[1,0,0];camFor=(e,dt)=>[window.__cam,window.__dir];$('hud').hidden=true;0`);
 /* a view of building B: from (u, w, y) local to it, looking at (u, w, y) local */
 await E(`window.__bv=(k,n,from,to)=>{const B=BLD.list.filter(b=>b.k==k)[n||0];if(!B)return null;const f=bW(B,from[0],from[1]),t=bW(B,to[0],to[1]);return[[f[0],B.y+from[2],f[1]],[t[0],B.y+to[2],t[1]]]};0`);
-lg('world loaded');
+if (process.env.NOCLOTH) await E(`clothBatches=()=>{};clothTick=()=>{};0`);
+lg('world loaded, heap ' + await E(`(performance.memory?performance.memory.usedJSHeapSize/1e6|0:0)+' MB'`));
 const kinds = ['cabin', 'shed', 'barn', 'church', 'ranger', 'trailer', 'ruin'];
 const views = [];
 for (const k of kinds) {
@@ -62,12 +67,15 @@ await E(`window.__cv=(n,from,to)=>{const r=REGL.filter(r=>r.t=='camp')[n||0];if(
 }
 for (const v of views) {
   if (only && !only.includes(v.n)) continue;
+  if (process.env.RESUME && existsSync(`${out}/${v.n}.png`)) continue;   /* after a crash: only what is missing */
   const t0 = Date.now();
   if (v.pre) await E(v.pre);
   const ok = await E(`(()=>{const q=${v.cv ? `__cv(...${JSON.stringify(v.cv)})` : `__bv(...${JSON.stringify(v.v)})`};if(!q)return 0;G.t=G.len*${process.env.T ?? .08};G.warm=1;window.__cam=q[0];window.__dir=norm(sub(q[1],q[0]));return 1})()`);
   if (!ok) { console.log('no', v.n); continue }
-  for (let i = 0; i < 4; i++) { await E(`draw(.016)`); lg('  frame ' + i) }
-  await p.screenshot({path: `${out}/${v.n}.png`});
+  for (let i = 0; i < 4; i++) { await E(`draw(.016)`); lg('  frame ' + i + ' heap ' + await E(`(performance.memory?performance.memory.usedJSHeapSize/1e6|0:0)+' MB'`)) }
+  /* the canvas itself (kept under __T): cheaper than a page screenshot on a machine short of memory */
+  const url = await E(`canvas.toDataURL('image/png')`);
+  writeFileSync(`${out}/${v.n}.png`, Buffer.from(url.split(',')[1], 'base64'));
   console.log('shot', v.n, Date.now() - t0, 'ms', await E(`JSON.stringify({tri:ST.tri,dc:ST.dc})`));
 }
 await b.close();
