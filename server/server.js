@@ -208,7 +208,7 @@ function pubAsk(ws, m) {
   const P = pubRooms().filter(r => !r.socks.has(ws) && (!r.meta.full || isBack(r, ws, m)) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, {})).sort((a, b) => b.socks.size - a.socks.size || a.at - b.at);
   if (P.length) return send(ws, {t: 'pub', from: 'server', to: ws.id, code: P[0].code});
   const o = pubOpener;
-  if (o && o.ws !== ws && o.ws.readyState === 1 && Date.now() - o.at < PUB_WAIT && !pubRooms().some(r => !r.meta.full)) return send(ws, {t: 'pub', from: 'server', to: ws.id, wait: 1});
+  if (o && o.ws !== ws && o.ws.readyState === 1 && Date.now() - o.at < PUB_WAIT && !pubRooms().some(r => r.host === o.ws || !r.meta.full)) return send(ws, {t: 'pub', from: 'server', to: ws.id, wait: 1});
   pubOpener = {ws, at: Date.now()};
   send(ws, {t: 'pub', from: 'server', to: ws.id, host: 1});
 }
