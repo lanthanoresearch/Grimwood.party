@@ -95,13 +95,33 @@ function bootToes(vtx, mor, idx, lods, nv) {
   return {vtx: v2_, mor: m2, idx: new Uint16Array(out), lods: L, nv: N};
 }
 
+/* The woman's shape (morph 0) in human.bin also moves the skeleton: the whole body some 12 cm shorter, the shoulders
+   lower and narrower with the arms swung in. Skinned on the rig's joints (one skeleton for everyone, 11-rig) that put
+   the arms inside the body. So each part's own mean shift (the bone carrying it) is taken out of the morph, leaving only
+   shape (breasts, waist, hips, a softer face, slimmer limbs), and a woman's rig is scaled down instead (FEM_K, 11-rig). */
+const FEM_K = .935;
+function femFix(vtx, mor, nv) {
+  const dv = new DataView(mor.buffer, mor.byteOffset, mor.byteLength), bn = b => b < 18 ? b : b < 33 ? 7 : 10;
+  const M = Array.from({length: 18}, () => [0, 0, 0, 0]);
+  for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) {
+    const w = vtx[i * HUMV + 20 + k] / 255; if (w < .5) continue; const m = M[bn(vtx[i * HUMV + 24 + k])];
+    for (let a = 0; a < 3; a++) m[a] += w * dv.getInt16(i * 30 + a * 2, true); m[3] += w;
+  }
+  for (const m of M) if (m[3] > 0) for (let a = 0; a < 3; a++) m[a] /= m[3];
+  for (let i = 0; i < nv; i++) {
+    const d = [0, 0, 0]; let ws = 0;
+    for (let k = 0; k < 4; k++) { const w = vtx[i * HUMV + 20 + k] / 255; if (!w) continue; const m = M[bn(vtx[i * HUMV + 24 + k])]; ws += w; for (let a = 0; a < 3; a++) d[a] += w * m[a] }
+    if (ws > 0) for (let a = 0; a < 3; a++) dv.setInt16(i * 30 + a * 2, clamp(round(dv.getInt16(i * 30 + a * 2, true) - d[a] / ws), -32767, 32767), true);
+  }
+}
 function parseHuman(buf) {
   const dv = new DataView(buf);
   if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) != 'GWH1') throw Error('human.bin: bad file');
   const hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
   let o = 8 + hl; let nv = H.nv;
   let vtx = new Uint8Array(buf.slice(o, o + nv * HUMV)); o += nv * HUMV;
-  let mor = new Uint8Array(buf, o, nv * 30); o += nv * 30;
+  let mor = new Uint8Array(buf.slice(o, o + nv * 30)); o += nv * 30;
+  if (!H.femFixed) femFix(vtx, mor, nv);   /* before the toes, which copy it */
   const ni = H.lods.reduce((s, l) => s + l[1], 0), B0 = bootToes(vtx, mor, new Uint16Array(buf.slice(o, o + ni * 2)), H.lods, nv), idx = B0.idx;
   ({vtx, mor, nv} = B0);
   /* the rig's rest pose comes from the mesh */
