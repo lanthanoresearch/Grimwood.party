@@ -35,6 +35,8 @@ function cutLook(seed) {
 function cutStart(s) {
   const L = G.cutL = cutLook(s.seed || s.mid);
   T0 += L.clouds;                         // the sky's clouds drift with time: a different patch each match
+  /* every torch is already burning when the sunset starts: nothing bursts into flame on screen (owner, message 64) */
+  for (const e of hunters()) if (e.lt && e.lt.k == 'torch') { e.lt.lit = 1; e.lit0 = 1 }
 }
 const rotY = (v, a) => [v[0] * cos(a) + v[2] * sin(a), v[1], -v[0] * sin(a) + v[2] * cos(a)];
 function cutCam(dt) {
@@ -47,7 +49,6 @@ function cutCam(dt) {
   const C0 = mix3([6.2, h, 2.4], [4.6, h - .15, 1.5], smooth(0, 9, t)), D0 = norm(rotY([-1, sin(HZ) + .045 - .02 * smooth(0, 8, t), -.02 - .03 * sin(t * .2)], L.az * .35));
   let fov = lerp(.30, .46, smooth(0, 9.5, t)), cam = C0, D = D0, fade = 1;
   const k = smooth(9.2, CUTL, t);
-  hunters().forEach((e, i) => { if (e.lt && t > 9 + i * .42 && !e.lit0) { e.lit0 = 1; e.lt.lit = 1; if (dist(e.pos, C0) < 30) sfx('ignite', e.pos) } });
   if (me && !me.mon) { IN.yaw = -PI / 2; IN.pitch = -.05; const [c, d] = camFor(me, .1); cam = mix3(C0, c, k); D = norm(mix3(D0, d, k)); fov = lerp(fov, .66, k) }
   else if (me) {
     if (t > 11) { if (!CAMV.mj) { CAMV.mj = 1; IN.yaw = atan2(-me.pos[0], -me.pos[2]); IN.pitch = -.05 } [cam, D] = camFor(me, .1); fov = .7 }

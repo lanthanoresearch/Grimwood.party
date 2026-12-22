@@ -1,5 +1,11 @@
-/* ===== The creature's heat vision =====
-   When its sight is on, the world is a dim, cool thermal picture and warm things glow by their real heat.
+/* ===== The creature's sight: red night vision with heat on top =====
+   Its normal sight is plain night sight, like a person's. Its special sight (Q / the eye button) is layered:
+   - night vision: the dark world amplified into a clear, grainy picture in deep reds, with a little local contrast
+     and the outlines of near things drawn from the depth buffer, so trunks, ground and props read in the dark;
+   - heat on top: living warm things, fire and heat stand out orange through yellow to white;
+   - bright lights blind it: torches, lamps, fires, flashlights, muzzle flashes and the infrared beams of people's
+     night-vision goggles bloom white, and looking into them washes the view out, with a short recovery after
+     looking away (monSightTick: glare, from the lights in view).
    Heat is rendered per object into its own buffer (RTs.mk, half resolution, red channel 0..1), not guessed from the
    final colours:
    - people: a per-region heat from the body shader's own clothing fields: bare skin hottest (the face most), then the
@@ -9,27 +15,60 @@
    - fire: torches, campfires and lamps burn white-hot; flashlight bulbs are warm.
    - fresh blood and the warm spots where someone sat or lay glow and cool over time.
    Occlusion uses the scene's depth, so you see heat through gaps in the leaves but not through trunks or hills.
-   The final pass maps it to an iron thermal palette (black, blue, violet, red, orange, yellow, white) with bloom,
-   a little grain and faint scanlines. Costs nothing while the sight is off. */
+   Costs nothing while the sight is off. */
 
 /* GLSL used by the final pass (30-render FNF). A function so it can be read before this file has run. */
 function heatGLSL() {
   return `
-vec3 thermal(float t){t=clamp(t,0.,1.);
- vec3 c=mix(vec3(.0,.0,.008),vec3(.035,.04,.11),smoothstep(.0,.16,t));/* cold: near black, a little cool, never a blue filter */
- c=mix(c,vec3(.30,.03,.46),smoothstep(.14,.34,t));c=mix(c,vec3(.78,.07,.22),smoothstep(.32,.52,t));
- c=mix(c,vec3(.98,.40,.03),smoothstep(.5,.68,t));c=mix(c,vec3(1.,.80,.16),smoothstep(.66,.84,t));return mix(c,vec3(1.,1.,.94),smoothstep(.82,1.,t));}
-vec3 heatView(vec3 c,vec2 u){
- /* cold things: only their shape, low in the palette, so the forest stays readable but never competes with heat */
- float l=dot(c,vec3(.3,.5,.2)),w=clamp(pow(log(1.+l*900.)/7.4,1.25),0.,1.2);float cold=.02+.125*w;
- vec2 px=1./vec2(textureSize(uM,0));
- /* the heat buffer is half resolution: a small tent filter keeps silhouettes soft instead of stair-stepped */
- float h=(2.*texture(uM,u).r+texture(uM,u+px*vec2(.9,.9)).r+texture(uM,u+px*vec2(-.9,.9)).r+texture(uM,u+px*vec2(.9,-.9)).r+texture(uM,u+px*vec2(-.9,-.9)).r)/6.;
- float b=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));b+=texture(uM,u+d*px*2.5).r+.55*texture(uM,u+d*px*6.).r+.3*texture(uM,u+d*px*12.).r;}b/=14.8;
- h=max(h,smoothstep(2.5,9.,l)*.9);/* anything burning that slipped past the heat buffer */
- float T=max(cold,h)+b*.32*(1.-h);
- float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.)*97.,vec2(12.9898,78.233)))*43758.5)-.5;T+=g*.022+.004*sin(gl_FragCoord.y*3.1416);/* a little grain, the faintest scanlines */
- return thermal(T)*1.3;}`;
+uniform sampler2D uD,uBa;uniform vec2 uNF;uniform float uNvG,uGlare;
+/* the palette: 0..~.48 the cold world from black through deep red to red; above that heat, orange, yellow, white */
+vec3 redSight(float t){t=clamp(t,0.,1.);
+ vec3 c=mix(vec3(0.),vec3(.055,.002,.001),smoothstep(.0,.1,t));
+ c=mix(c,vec3(.25,.012,.005),smoothstep(.08,.26,t));c=mix(c,vec3(.62,.05,.018),smoothstep(.24,.46,t));
+ c=mix(c,vec3(1.,.30,.035),smoothstep(.46,.6,t));c=mix(c,vec3(1.15,.75,.16),smoothstep(.6,.8,t));
+ return mix(c,vec3(1.3,1.25,1.1),smoothstep(.8,1.,t));}
+/* the scene's average brightness (with exposure), from the coarsest bloom level: night-vision gain follows it */
+float nvAvg(){float av=0.;for(int i=0;i<5;i++){vec2 q=vec2(.5)+vec2(i==1?-.3:i==2?.3:0.,i==3?-.28:i==4?.28:0.);av+=dot(texture(uBa,q).rgb,vec3(.3,.5,.2));}return av*uEx/5.;}
+float sLz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
+vec3 monSight(vec3 c,vec2 u){
+ /* night vision: amplify (uNvG keeps moonlit or sky-lit ground in the middle of the range, clear or overcast),
+    compress, and sharpen against the blurred picture so shapes stand out */
+ float L0=dot(c,vec3(.3,.5,.2)),B0=dot(texture(uB,u).rgb*uEx,vec3(.3,.5,.2));
+ /* the eyes' own gain: the scene's average (the coarsest bloom level) is pulled toward the middle, so a dark forest
+    floor still reads, while a fire or torch in view turns the rest of the view down, and being dazzled more so */
+ float ag0=clamp(.45/max(nvAvg()*uNvG,1e-4),.1,4.),ag=ag0*(1.-.6*uGlare);
+ float l=L0*uNvG*ag,lb=B0*uNvG*ag;
+ float w=1.-exp(-l*1.5),wb=1.-exp(-lb*1.5),det=clamp(w+(w-wb)*.7,0.,1.);
+ /* outlines of near things, from depth; the sky stays dim so the world is what stands out */
+ vec2 px=1./uRes;float zr=texture(uD,u).r,z=sLz(zr),e=0.;
+ for(int i=0;i<4;i++){vec2 o=vec2(i==0?1.5:i==1?-1.5:0.,i==2?1.5:i==3?-1.5:0.)*px;e=max(e,abs(sLz(texture(uD,u+o).r)-z));}
+ float edge=smoothstep(.2,.6,e/z)*smoothstep(40.,10.,z);
+ float T=.03+.37*pow(det,.75)+edge*.04*(1.-det);
+ if(zr>=1.)T*=.36;
+ /* heat: red = warm bodies, blood, warm spots and the hot core of a flame; green = the warm air round a fire.
+    The buffer is half resolution, so a small tent filter keeps silhouettes soft */
+ vec2 hp=1./vec2(textureSize(uM,0));
+ vec2 h2=(2.*texture(uM,u).rg+texture(uM,u+hp*vec2(.9,.9)).rg+texture(uM,u+hp*vec2(-.9,.9)).rg+texture(uM,u+hp*vec2(.9,-.9)).rg+texture(uM,u+hp*vec2(-.9,-.9)).rg)/6.;
+ float h=h2.x,hz=h2.y;
+ float b=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));b+=texture(uM,u+d*hp*2.5).r+.55*texture(uM,u+d*hp*6.).r+.3*texture(uM,u+d*hp*12.).r;}b/=14.8;
+ float hk=smoothstep(.02,.1,h);
+ /* warm things over the cold world, orange through yellow to white, keeping a little of their shape's shading */
+ T=mix(T,.47+.53*h+(det-.5)*.07*(1.-h),hk);
+ T=mix(T,max(T,.34+.2*b),smoothstep(.03,.3,b)*.6*(1.-hk));/* a warm haze round a body */
+ T=mix(T,max(T,.3+.22*hz),smoothstep(.0,.35,hz)*(1.-hk));/* hot air round a fire */
+ /* bright lights burn out to white (the lights themselves, not what they light), with a flare round them that
+    spreads wide while it is dazzled */
+ float gl=clamp(smoothstep(2.5,12.,L0)+smoothstep(2.,10.,B0)*.45*(.5+.5*smoothstep(40.,300.,uNvG)),0.,1.);
+ T=mix(T,max(T,.5+.5*gl),smoothstep(0.,.12,gl));
+ float B4=dot(texture(uBa,u).rgb,vec3(.3,.5,.2))*uEx*uNvG*ag0;/* the widest bloom, against the eyes' gain */
+ float fl=smoothstep(1.,7.,B4)*(.2+1.1*uGlare);
+ T=max(T,(.3+.62*min(fl,1.))*smoothstep(0.,.15,fl));
+ /* blinded: the blacks lift into a dull red veil and the picture loses its contrast */
+ T=mix(T,T*.45+.24,uGlare*.8);
+ /* grain, more in the dark, and the faintest scanlines */
+ float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime*7.)*97.,vec2(12.9898,78.233)))*43758.5)-.5;
+ T+=g*(.05-.03*det)+.004*sin(gl_FragCoord.y*3.1416);
+ return redSight(T);}`;
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
 const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
@@ -52,7 +91,7 @@ void main(){
   h*=1.-.3*leg*(1.-head);/* blood keeps the core warm; legs and feet run cooler */
   h*=mix(.93,1.03,head);}
  vec3 N=normalize(vN),V=normalize(uCam-vP);h*=.78+.22*abs(dot(N,V));/* grazing surfaces read a little cooler */
- o=vec4(vec3(h*zone*uHeat.w),1.);}`;
+ o=vec4(h*zone*uHeat.w,0.,0.,1.);}`;
 
 /* how hot a body is: [head, torso, limbs, overall] */
 const HEATB = new WeakMap();
@@ -86,22 +125,26 @@ function heatSpotsTick() {
 /* sprites for the heat buffer, pushed into the instance stream: glow particles (type 0) whose colour is the heat */
 function heatSprites(S, push) {
   heatSpotsTick();
-  /* st: the sprite stretched upright by st (1 = round) */
-  const cam = S.cam, glow = (p, s, h, st = 1) => { if (h > .01 && dist(p, cam) < 260) push(p[0], p[1], p[2], s, [h, h, h, 1], 0, st, 0, 0) };
+  /* st: the sprite stretched upright by st (1 = round). Red is heat itself (bodies, flames, blood); green, air, is
+     the hot air round a fire, drawn as a soft orange haze rather than as a warm thing */
+  const cam = S.cam, glow = (p, s, h, st = 1, air = 0) => { if (h > .01 && dist(p, cam) < 260) push(p[0], p[1], p[2], s, air ? [0, h, 0, 1] : [h, 0, 0, 1], 0, st, 0, 0) };
   for (const l of S.heat || []) {
     const I = l.c[0] + l.c[1] + l.c[2];
+    if (l.ir) continue;                                       /* an infrared illuminator is cold */
     if (l.d) { glow(l.p, .16, .55); continue }               /* a flashlight's bulb */
-    /* far away a fire keeps a few pixels of white-hot core: its glow grows with distance */
-    /* a torch is a small hot flame; a campfire (about 33) or a lamp a big one, and a campfire's bed of embers glows too */
-    const f = smooth(8, 30, I), s = (.3 + .58 * f) * max(1, dist(l.p, cam) / 22), h = clamp(I / 22, .55, 1);
-    glow(l.p, s, h); glow(l.p, s * 3.2, h * .3);
-    if (I > 25 && I < 45) glow(add(l.p, [0, -.42, 0]), s * 1.3, .85);
+    if (l.f) continue;                                        /* muzzle flashes and sparks: light, not heat that lasts */
+    /* a torch is a small hot flame, a campfire or a lamp a bigger one; far away a fire keeps a few pixels of
+       white-hot core (its sprite grows with distance) */
+    const big = l.tor ? 0 : smooth(20, 45, I), far = max(1, dist(l.p, cam) / 22), s = (.13 + .3 * big) * far, h = clamp(I / 22, .7, 1);
+    glow(l.p, s, h);
+    glow(add(l.p, [0, .2 + .5 * big, 0]), (.9 + 1.9 * big) * far, .55 + .3 * big, 1.5, 1);/* the hot air rising off it */
+    if (!l.tor && I > 20 && I < 45) glow(add(l.p, [0, -.3, 0]), s * 1.1, .8);/* a campfire's bed of embers */
   }
   for (const b of G.blood) {/* blood is body-warm when it is spilt and cools */
     if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
-    const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
+    const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .05, 0]), (b.r || .4) * 1.4, .62 * exp(-age / 90), .3);
   }
-  for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
+  for (const s of HEATS.spots) glow(add(s.p, [0, .05, 0]), .6, .34 * exp(-(T0 - s.t) / 25), .4);
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
      however far they are: an upright body (lying flat when they are down or crawling) and a hotter head on top, each a
      few pixels at least. Close up only the bodies themselves are drawn (heatPass). */
@@ -132,4 +175,57 @@ function heatPass(S, R, VP, hsO, hsN) {
     setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
+}
+
+/* ---- the creature's sight on the CPU: night-vision gain, glare, and the infrared beams ---- */
+const MSI = {glare: 0, gain: 0, vis: new Map(), t: 0};
+/* people's night-vision goggles have an infrared illuminator: a beam like a flashlight's that only night-vision eyes
+   see (the creature's sight, or goggles). Pushed as a light only for such a viewer, so nobody else ever sees it. */
+function irBeams(LC, parts, cam) {
+  MSI.ir = 0;
+  const me = G.me; if (!me || (G.phase != 'play' && G.phase != 'over')) return;
+  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : me.nvg ? 1 : 0;
+  if (k < .02) return;
+  for (const e of hunters()) {
+    const W = e.rig && e.rig.w; if (!e.nvg || !alive(e) || e.headless || !W || !W.hea) continue;
+    const f = m3v(W.Rh, [0, 0, 1]), p = add(W.hea, m3v(W.Rh, [0, .118, .135])), d = dist(cam, p);
+    if (d > 140) continue;
+    MSI.ir++;
+    LC.push({p, c: [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
+    /* the illuminator itself, a small bright point when it faces you */
+    /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up) */
+    const bd = norm(add(f, [0, -.16, 0]));
+    for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
+    if (e !== CAMV.hide) { const fa = smooth(.1, .95, dot(norm(sub(cam, p)), f)) * k; if (fa > .01) parts.push({p, s: .02 + d * .0022, t: 0, c: [3.5 * fa, 3.5 * fa, 3.5 * fa, 1]}) }
+  }
+}
+/* once a frame for the creature's own view: how hard to amplify the dark, and how blinded it is right now */
+function monSightTick(post, cam, D, LC, dt) {
+  const me = G.me;
+  if (!me || !me.mon || !(post.sense > .01)) { MSI.glare = 0; MSI.gain = 0; return }
+  const L = x => .3 * x[0] + .5 * x[1] + .2 * x[2];
+  /* a moonlit or sky-lit mid-grey surface sits in the middle of the range, clear night or overcast */
+  const ref = env.ex * (L(env.amU) * .8 + L(env.lightC) * 3 * (WX.k ? WX.mvA : 1) * .45) * .2;
+  const g = clamp(.85 / max(ref, 1e-5), 6, 1400);
+  MSI.gain = MSI.gain ? damp(MSI.gain, g, 1.5, dt) : g;
+  post.nvG = MSI.gain;
+  /* glare: how much light from the lights in view reaches its eyes (hidden ones do not count) */
+  let s = 0; MSI.t += dt; const fresh = MSI.t > .2; if (fresh) MSI.t = 0;
+  for (const l of LC) {
+    const v = sub(l.p, cam), d = len(v) || 1, u = mul(v, 1 / d), fw = dot(u, D);
+    if (fw < .45 || d > 140) continue;
+    let I = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d) * smooth(.45, .9, fw);
+    if (l.d) I *= .12 + 6 * smooth(.72, .97, -dot(u, l.d));/* looking into a beam */
+    if (l.ir) I *= .1;/* an infrared illuminator is weak: it dazzles a little, it does not blind */
+    if (I < .01) continue;
+    const key = (l.ir ? 'i' : '') + (l.i ?? (l.own && l.own.id) ?? '') + ':' + round(l.p[0]) + ',' + round(l.p[2]);
+    let c = MSI.vis.get(key);
+    if (c == null || fresh) { c = d < 1.2 || !rayTree(cam, madd(l.p, u, -.6)) ? 1 : 0; MSI.vis.set(key, c) }
+    s += I * c;
+  }
+  if (MSI.vis.size > 300) MSI.vis.clear();
+  /* a fire across the clearing dazzles a little; a torch or a flashlight in its face blinds it */
+  const tg = 1 - exp(-pow(max(0, s - .15), 1.3) * .6 * clamp(Math.pow(MSI.gain / 80, .25), .6, 1.3));
+  MSI.glare = damp(MSI.glare, tg, tg > MSI.glare ? 9 : 1.3, dt);
+  post.glare = MSI.glare * post.sense;
 }
