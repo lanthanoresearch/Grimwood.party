@@ -190,6 +190,13 @@ function bldUnhide(e, forced) {
   if (h.pose == 'stand') emit('snd', {n: 'door', p: e.pos, v: .6});
 }
 
+/* your view while tucked in: from just inside the way you got in, at the height you are lying or crouching, looking
+   where you look (85-fx camFor) */
+function bldHideCam(e, D) {
+  const h = e.hide, out = h.out ?? (h.pose == 'stand' ? .75 : h.under ? .9 : .7), f = dirOf(h.yaw);
+  const o = madd(h.p, f, out * .55); o[1] = h.p[1] + (h.pose == 'prone' ? .28 : h.pose == 'crouch' ? .78 : 1.5);
+  return [o, D];
+}
 /* --- E near a building: doors, hiding, dragging --- */
 function bldInteract(e) {
   if (e.mon) return null;
