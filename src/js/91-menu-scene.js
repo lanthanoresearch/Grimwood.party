@@ -41,15 +41,18 @@ function menuScene() {
 const KIT_OF_ST = st => START_KIT[st] || 'none';
 function menuEquip(c, st, now) {
   const k = KIT_OF_ST(st);
-  c.lt = k == 'torch' ? {id: 9001, k: 'torch', fuel: TORCH_T, lit: now ? 1 : 0} : null;
-  c.tool = k == 'stick' || k == 'rock' ? {id: 9002, k} : null;
+  c.lt = k == 'torch' ? {id: 9001, k: 'torch', fuel: TORCH_T, lit: now ? 1 : 0} : k == 'flashlight' ? {id: 9001, k: 'flash', fuel: FLASH_T, lit: 1} : null;
+  c.tool = k != 'torch' && k != 'flashlight' && k != 'none' ? {id: 9002, k, ...(GUNS[k] ? {ammo: 0} : {})} : null;
+  /* head gear you start with shows on the head too */
+  menuHeadGear(c);
   refreshHold(c);
 }
-const handOf = (c, k) => k == 'torch' ? 0 : k == 'none' ? -1 : 1;
+function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; c.nvg = g == 1 ? {id: 9003, k: 'nvg'} : null; c.helm = g == 2 ? {id: 9004, k: 'helm'} : null; /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0} }
+const handOf = (c, k) => k == 'torch' || k == 'flashlight' ? 0 : k == 'none' ? -1 : 1;
 /* hand to the hip, let go, take the next thing, bring it up; a torch is lit once it is up */
 function menuSwapKit(st) {
   const c = menuChar(); if (!c) return;
-  const from = c.lt ? 'torch' : c.tool ? c.tool.k : 'none', to = KIT_OF_ST(st);
+  const from = c.lt ? (c.lt.k == 'flash' ? 'flashlight' : 'torch') : c.tool ? c.tool.k : 'none', to = KIT_OF_ST(st);
   if (from == to) return;
   MENU.swap = {st, from, to, stage: from == 'none' ? 1 : 0, t: 0, done: false};
 }

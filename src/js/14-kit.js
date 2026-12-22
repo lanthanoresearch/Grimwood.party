@@ -43,9 +43,9 @@ function kitWarp(p, N) {
 
 function kitPrims(A) {
   const {p, c, m} = prims(), H = 4, fc = A.f | 0, ht = A.hat | 0, hr = A.hair | 0, bd = A.beard | 0;
-  if (!A.scarfOff) { c([0, 1.515, -.022], [0, 1.545, -.016], .079, .069, 3, 7, .004, {s: [1, 1, 1.02]}); c([.03, 1.535, .05], [.045, 1.45, .098], .02, .026, 3, 7, .015, {s: [1, 1, .6]}) }
+  /* the scarf is no longer part of the head kit: it is built on the neck and chest (14b-outfit scarfMesh) */
   /* hair that hangs or sticks up (the cap of hair itself is drawn on the scalp) */
-  if (ht != 3 && fc != 4 && fc != 9) {
+  if (ht != 3 && fc != 4 && fc != 9 && !ghHood(A)) {
     const cap = ht == 1 || ht == 2 || ht >= 4;
     if (hr == 2 && !cap) { m([.0, 1.797, .03], [.06, 1.765, .045], .019, .014, H, 6, .02); c([-.04, 1.80, -.01], [.045, 1.795, .0], .022, .016, H, 6, .02) }
     if (hr == 5 && !cap) { for (let i = 0; i < 9; i++) { const a = i * 2.4, x = cos(a) * .055, z = sin(a) * .06 - .02; c([x, 1.785, z], [x * 1.5 + .01, 1.815 + .012 * sin(i * 3), z * 1.3 + .01], .018, .006, H, 6, .012) } m([.02, 1.785, .06], [.04, 1.75, .083], .015, .007, H, 6, .012) }
@@ -69,7 +69,7 @@ function kitPrims(A) {
   if (ht == 1) { c([0, 1.742, -.010], [0, 1.770, -.022], .099 * big, .088 * big, H, 5, .004, {s: [.9, 1, 1.04]}); c([0, 1.732, -.018], [0, 1.744, -.012], .1045 * big, .1045 * big, H, 5, .006, {s: [.9, .35, 1.04]}) }
   if (ht == 2 || ht == 8) { const back = ht == 8 ? -1 : 1; c([0, 1.748, -.010], [0, 1.766, -.018], .098 * big, .088 * big, H, 5, .004, {s: [.9, 1, 1.04]}); c([0, 1.748, back * .066 - .01], [0, 1.738, back * .142 - .01], .061, .05, H, 5, .01, {s: [1.05, .12, 1]}) }
   if (ht == 4) { c([0, 1.765, -.014], [0, 1.805, -.016], .094 * big, .076 * big, H, 5, .006, {s: [.9, 1, 1.06]}); c([0, 1.752, -.012], [0, 1.752, -.012], .165, .165, H, 5, .012, {s: [.95, .075, 1.06]}); c([0, 1.768, -.014], [0, 1.768, -.014], .0985 * big, .0985 * big, H, 9, .002, {s: [.9, .14, 1.06]}) }
-  if (ht == 5) { c([0, 1.748, -.012], [0, 1.768, -.02], .103 * big, .094 * big, H, 5, .006, {s: [.9, 1, 1.04]}); c([-.03, 1.752, .082], [.03, 1.752, .082], .03, .03, H, 6, .01, {s: [1.3, 1, .6]}); m([.083, 1.735, -.004], [.088, 1.635, .006], .03, .026, H, 6, .02, {s: [.55, 1, 1]}); c([0, 1.71, -.095], [0, 1.66, -.095], .045, .04, H, 6, .02) }
+  if (ht == 5) { c([0, 1.748, -.012], [0, 1.768, -.02], .103 * big, .094 * big, H, 5, .006, {s: [.9, 1, 1.04]}); c([-.03, 1.752, .082], [.03, 1.752, .082], .03, .03, H, 6, .01, {s: [1.3, 1, .6]}); /* ear flaps: flat fur-lined slabs lying on the ears, under the crown's rim */m([.104, 1.688, -.024], [.104, 1.688, -.024], .005, .005, H, 6, .008, {box: [.0045, .043, .027]}); c([0, 1.71, -.095], [0, 1.66, -.095], .045, .04, H, 6, .02) }
   if (ht == 6) { c([0, 1.765, -.012], [0, 1.772, -.014], .107 * big, .104 * big, H, 15, .004, {s: [.9, .92, 1.1]}); c([0, 1.748, .0], [0, 1.748, .0], .122, .122, H, 15, .004, {s: [.9, .07, 1.16]}); c([0, 1.85, -.07], [0, 1.855, .05], .014, .014, H, 15, .01); c([0, 1.79, .098], [0, 1.79, .122], .021, .024, H, 11, .003) }
   if (ht == 7) { c([0, 1.762, -.012], [0, 1.79, -.014], .1 * big, .088 * big, H, 5, .006, {s: [.9, .9, 1.05]}); c([0, 1.755, -.01], [0, 1.72, -.008], .108, .135, H, 5, .006, {s: [.93, .4, 1.04]}) }
   if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {shell: 1, s: [.93, 1.06, 1.06]}); c([0, 1.66, -.03], [0, 1.54, -.03], .092, .11, H, 1, .03, {shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
@@ -81,7 +81,9 @@ function kitPrims(A) {
    starts stalled the start by seconds on phones, and a person joining mid-night stalled every page; the fine ones
    are now built a few milliseconds a frame (kitPump, from draw) for people near the camera. */
 const kitCache = new Map(), kitCacheC = new Map(), KITQ = {jobs: new Map(), lo: new Map(), now: 0, fr: 0};
-const kitKey = A => [A.f, A.hat, A.hair, A.beard, A.scarfOff ? 1 : 0].join();
+const kitKey = A => [A.f, A.hat, A.hair, A.beard, ghHood(A) ? 1 : 0].join();
+/* a ghillie suit without a hat pulls its hood over the head: hair goes under it (14b-outfit) */
+const ghHood = A => (A.ol | 0) == 2 && !(A.hat | 0);
 const kitRes = () => Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, KIT_RESC = .0105;
 function kitPut(C, k, m) {
   m.used = KITQ.fr; C.set(k, m);
@@ -137,6 +139,7 @@ function kitFor(A, near) {
    part of the budget, even on a phone. */
 function kitPump(ms) {
   const t0 = performance.now(); KITQ.fr++;
+  outfitPump(ms * .5);
   for (const [J, C, res] of [[KITQ.lo, kitCacheC, KIT_RESC], [KITQ.jobs, kitCache, 0]]) for (const [k, j] of J) {
     if (C.has(k)) { J.delete(k); continue }
     if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(C, k, {n: 0}); J.delete(k); continue } j.g = sdfGen(pr, res || kitRes(), kitWarp) }
@@ -147,4 +150,4 @@ function kitPump(ms) {
   }
 }
 /* a new quality: drop what was built for the old one */
-function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); KITQ.lo.clear() }
+function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); KITQ.lo.clear(); outfitReset() }

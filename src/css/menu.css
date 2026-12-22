@@ -204,3 +204,11 @@ button:disabled{cursor:default}
  #end{background:linear-gradient(0deg,rgba(4,6,5,.94) 52%,transparent 70%);align-items:end;justify-items:stretch}.rp{width:100%}#tbl{max-height:34dvh}
 }
 @media(max-width:900px) and (min-aspect-ratio:4/5) and (min-height:501px){.lcols{grid-template-columns:1fr}.lopts{grid-template-columns:1fr 1fr}}
+/* clothing cards (93-customize gearField): what each piece does, in plain words */
+.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.kc.wc{grid-template-columns:1fr;align-content:start;align-items:start}
+.kc.wc span{grid-column:1}
+.wtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.wtags:empty{display:none}
+.wtags i{font-style:normal;font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.wtags i.good{color:#9bc48a}.wtags i.bad{color:#d98a6a}

@@ -92,7 +92,8 @@ for (const [tough, want] of [[3, true], [1, false]]) {
   N.E(`{const M={};store.get=(k,d)=>k in M?JSON.parse(M[k]):d;store.set=(k,v)=>{M[k]=JSON.stringify(v)};store.del=k=>{delete M[k]}}0`);
   N.E(`G.phase='menu';store.del('achap');ME.ap={...ME.ap,sp:5,str:1,ey:1,tg:1,sta:2,ft:2};achMenu();achMenu();0`);
   ok(!has(N, 'l_feat') && !has(N, 'l_look'), 'the dealt look unlocks nothing (Specialist, New Look)');
-  N.E(`ME.ap={...ME.ap,hat:3};achMenu();0`);
+  /* a hat it is not wearing yet (the dealt look can already have any hat) */
+  N.E(`ME.ap={...ME.ap,hat:(ME.ap.hat|0)==3?4:3};achMenu();0`);
   ok(has(N, 'l_look') && !has(N, 'l_feat'), 'changing something else: New Look, but no Specialist for the feat that came at 5');
   N.E(`ME.ap={...ME.ap,sp:4,str:5};achMenu();0`);
   ok(has(N, 'l_feat'), 'raising a feat to 5 yourself: Specialist');

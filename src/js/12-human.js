@@ -48,13 +48,32 @@ function charVAO(vtx, idx, morph) {
 /* fingers ride the hand when the shader only has the 18 main bones */
 function fold18(vtx, nv) { if (CHNB >= BN) return; for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) { const o = i * HUMV + 24 + k; if (vtx[o] >= 18) vtx[o] = vtx[o] < 33 ? 7 : 10 } }
 
+/* The woman's shape (morph 0) in human.bin also moves the skeleton: the whole body some 12 cm shorter, the shoulders
+   lower and narrower with the arms swung in. Skinned on the rig's joints (one skeleton for everyone, 11-rig) that put
+   the arms inside the body. So each part's own mean shift (the bone carrying it) is taken out of the morph, leaving only
+   shape (breasts, waist, hips, a softer face, slimmer limbs), and a woman's rig is scaled down instead (FEM_K, 11-rig). */
+const FEM_K = .935;
+function femFix(vtx, mor, nv) {
+  const dv = new DataView(mor.buffer, mor.byteOffset, mor.byteLength), bn = b => b < 18 ? b : b < 33 ? 7 : 10;
+  const M = Array.from({length: 18}, () => [0, 0, 0, 0]);
+  for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) {
+    const w = vtx[i * HUMV + 20 + k] / 255; if (w < .5) continue; const m = M[bn(vtx[i * HUMV + 24 + k])];
+    for (let a = 0; a < 3; a++) m[a] += w * dv.getInt16(i * 30 + a * 2, true); m[3] += w;
+  }
+  for (const m of M) if (m[3] > 0) for (let a = 0; a < 3; a++) m[a] /= m[3];
+  for (let i = 0; i < nv; i++) {
+    const d = [0, 0, 0]; let ws = 0;
+    for (let k = 0; k < 4; k++) { const w = vtx[i * HUMV + 20 + k] / 255; if (!w) continue; const m = M[bn(vtx[i * HUMV + 24 + k])]; ws += w; for (let a = 0; a < 3; a++) d[a] += w * m[a] }
+    if (ws > 0) for (let a = 0; a < 3; a++) dv.setInt16(i * 30 + a * 2, clamp(round(dv.getInt16(i * 30 + a * 2, true) - d[a] / ws), -32767, 32767), true);
+  }
+}
 function parseHuman(buf) {
   const dv = new DataView(buf);
   if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) != 'GWH1') throw Error('human.bin: bad file');
   const hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
   let o = 8 + hl; const nv = H.nv;
   const vtx = new Uint8Array(buf.slice(o, o + nv * HUMV)); o += nv * HUMV;
-  const mor = new Uint8Array(buf, o, nv * 30); o += nv * 30;
+  const mor = new Uint8Array(buf.slice(o, o + nv * 30)); o += nv * 30;
   const ni = H.lods.reduce((s, l) => s + l[1], 0), idx = new Uint16Array(buf.slice(o, o + ni * 2));
   /* the rig's rest pose comes from the mesh */
   for (const k in H.joints) HJ[k] = H.joints[k];
@@ -63,8 +82,10 @@ function parseHuman(buf) {
   HUMEYE = {L: {c: f3(H.eye.L.c), ax: f3(H.eye.L.ax)}, R: {c: f3(H.eye.R.c), ax: f3(H.eye.R.ax)}};
   HUMF = H.fieldUnit; HUMNECK = H.joints.nec[1] - .06;
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
+  femFix(vtx, mor, nv);
   fold18(vtx, nv);
-  HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H};
+  /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
+  HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
 }
 
 /* builds every character mesh and program; called from buildAssets */
@@ -87,7 +108,7 @@ async function buildCharacters(tick) {
 /* what an appearance asks of the body shader */
 function hairOf(A) {
   const ht = A.hat | 0, fc = A.f | 0, hr = A.hair | 0, bd = A.beard | 0;
-  const covered = ht == 3 || fc == 4 || fc == 9, hat = ht > 0 && ht != 3;
+  const covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), hat = ht > 0 && ht != 3;
   let t = [0, .0028, .0085, .0095, .0065, .0105][hr];
   if (hat) t = min(t, .0022);
   const masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
@@ -116,19 +137,23 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
     setU(P, {uKind: 0, uMorph: [fem, A.b || 0, 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7], uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
     const body = () => { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3 };
-    const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (!k.n) return; setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) };
-    if (e.only >= 0) { body(); continue }
+    const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
+    /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
+    const outfit = () => { const o = outfitFor(A, d < (hq ? 9 : 6)); if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
+    if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); kit(); continue }
-    if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); continue }
-    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
-    body(); kit();
+    if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
+    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
+    body(); outfit(); kit();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }
+/* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
+function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }
 function drawMonster(e, P, main, d) {
   if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});

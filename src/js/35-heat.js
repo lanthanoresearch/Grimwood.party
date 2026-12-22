@@ -44,7 +44,8 @@ void main(){
  float zone=mix(mix(uHeat.y,uHeat.z,limb),uHeat.x,head);/* head, torso, limbs */
  float h;
  if(uKind==2)h=.5+.08*head;/* the creature: warm-blooded, not as hot as a person */
- else if(uKind==1)h=.42;/* hats, masks, scarves: warm through */
+ else if(uKind==1){int Mk=int(vM.x*255.+.5);/* hats, masks, scarves: warm through; outfits (14b-outfit) hold heat in by kind */
+  h=Mk<16?.42:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
  else{const float FU=${HUMF.toFixed(4)};float fJ=vA.x*FU,fP=vA.y*FU,fB=vA.z*FU,fS=vA.w*FU,fBe=vB.x*FU,fC=vB.z*FU;int M=int(vM.x*255.+.5);
   h=1.;/* bare skin */
   if(M==1)h=1.;else if(M>1)h=.6;
@@ -102,6 +103,12 @@ function heatSprites(S, push) {
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
   }
   for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
+  /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
+  for (const it of G.items) {
+    if (it.k != 'decoy') continue; const h = decoyHeat(it); if (h < .02) continue;
+    if (it.up && !it.fly) { const px = max(1, dist(it.p, cam) / 34); glow(add(it.p, [0, 1.0, 0]), .42 * px, .62 * h, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * h) }
+    else glow(it.p, .3, .5 * h);
+  }
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
      however far they are: an upright body (lying flat when they are down or crawling) and a hotter head on top, each a
      few pixels at least. Close up only the bodies themselves are drawn (heatPass). */

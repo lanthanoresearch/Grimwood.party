@@ -7,26 +7,40 @@
 
 /* until the appearance data ships its own LOOK_FIELDS, the same description built from APN/APM */
 const LOOK_FALLBACK = [
+  {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
   {k: 'h', name: 'Height', group: 'body', type: 'slider', min: .92, max: 1.08, step: .01, cam: 'body'},
   {k: 'b', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body'},
-  {k: 'f', name: 'On your face', group: 'face', type: 'choice', opts: APN.f, cam: 'face'},
+  {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
   {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face'},
   {k: 'hc', name: 'Hair colour', group: 'hair', type: 'colour', opts: HAIRC, cam: 'face'},
   {k: 'beard', name: 'Facial hair', group: 'hair', type: 'choice', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
-  {k: 'hat', name: 'Hat', group: 'clothing', type: 'choice', opts: APN.hat, cam: 'face', sub: 'Head'},
+  /* clothing: the shirt and trousers are the base; every other piece is optional and shows what it does (39b-gear) */
+  {k: 'top', name: 'Shirt', group: 'clothing', type: 'choice', opts: APN.top, cam: 'body', sub: 'Body'},
+  {k: 'c1', name: 'Shirt colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
+  {k: 'ol', name: 'Over your shirt', group: 'clothing', type: 'gear', opts: APN.ol, cam: 'body', sub: 'Body'},
+  {k: 'oc', name: 'Its colour', group: 'clothing', type: 'colour', opts: OUTC, names: OUTCN, cam: 'body', sub: 'Body', when: ap => !!(WEAR.ol[ap.ol] || {}).col},
+  {k: 'hat', name: 'Hat', group: 'clothing', type: 'gear', opts: APN.hat, cam: 'face', sub: 'Head'},
   {k: 'tc', name: 'Hat colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'face', sub: 'Head', when: ap => ap.hat > 0},
-  {k: 'top', name: 'Top', group: 'clothing', type: 'choice', opts: APN.top, cam: 'body', sub: 'Body'},
-  {k: 'c1', name: 'Top colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
-  {k: 'bc', name: 'Bandana and scarf', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
+  {k: 'sc', name: 'Scarf', group: 'clothing', type: 'gear', opts: APN.sc, cam: 'face', sub: 'Neck'},
+  {k: 'bc', name: 'Scarf and bandana colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'face', sub: 'Neck'},
   {k: 'pc', name: 'Trousers', group: 'clothing', type: 'colour', opts: TROU, cam: 'feet', sub: 'Legs'},
-  {k: 'st', name: 'You start with', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
+  {k: 'sh', name: 'Shoes', group: 'clothing', type: 'gear', opts: APN.sh, cam: 'feet', sub: 'Legs'},
+  {k: 'st', name: 'In your hands', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
+  {k: 'sg', name: 'On your head', group: 'kit', type: 'gear', opts: APN.sg, cam: 'face'},
+  {k: 'so', name: 'On your belt', group: 'kit', type: 'gear', opts: APN.so, cam: 'body'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 const CTABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothing', 'Clothing'], ['kit', 'Kit'], ['feats', 'Feats']];
 const TAB_CAM = {body: 'body', face: 'face', hair: 'face', clothing: 'body', kit: 'hands', feats: 'body'};
 const FEAT_TXT = {sp: 'Faster on your feet', str: 'Hit harder, break free, carry more', ey: 'See further in the dark', tg: 'Take more before you go down', sta: 'Run longer before you run out of breath', ft: 'Trip and fall less'};
-const KIT_TXT = {torch: 'Light, and fire to light others. They see you coming.', none: 'Empty hands. You run faster.', stick: 'Something to swing.', rock: 'Something to throw.'};
+const KIT_TXT = {torch: 'Light, and fire to light others. They see you coming.', none: 'Empty hands. You run faster.', stick: 'Something to swing.', rock: 'Something to throw.',
+  flashlight: 'A beam to search with. It shows where you look.', revolver: 'Six shots once you find rounds. Empty to start.', shotgun: 'Two shells, a ton of harm, once you find some. Empty to start.',
+  decoy: 'Set it down and it warms up like a person standing there. It fools heat sight for a while.'};
+/* head gear you can start with (APN.sg) */
+const SG_TXT = ['Nothing extra.', 'See in the dark. Its glow shows to the creature.', 'Turns one blow to the head. Heavy.'];
+/* on your belt or in a pouch (APN.so) */
+const SO_TXT = ['Nothing extra.', 'Ties off a bleeding arm or leg. Ready on your belt.', 'Treats your wounds and stops the bleeding. It does not give life back.'];
 const CUST = {tab: 'body', undo: [], prev: null, pushT: 0, built: '', more: false};
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
@@ -79,6 +93,7 @@ function setAp(next, keys) {
     if (ch.includes('st')) menuSwapKit(ME.ap.st);
     if (wipe && !MENU.wipe) menuWipe(c.ap);
     c.ap = ME.ap;
+    if (ch.includes('sg')) menuHeadGear(c);
   }
   $('bUndo').disabled = !CUST.undo.length;
   custValues(); statsUI();
@@ -86,7 +101,7 @@ function setAp(next, keys) {
 function custUndo() {
   const a = CUST.undo.pop(); if (!a) return;
   CUST.pushT = performance.now(); const old = ME.ap; ME.ap = cleanAp(a); saveAll();
-  const c = menuChar(); if (c) { if (old.st != ME.ap.st) menuSwapKit(ME.ap.st); c.ap = ME.ap }
+  const c = menuChar(); if (c) { if (old.st != ME.ap.st) menuSwapKit(ME.ap.st); c.ap = ME.ap; menuHeadGear(c) }
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
 const tabKeys = t => t == 'feats' ? FEAT.map(f => f[0]) : fieldsOf(t).map(f => f.k);
@@ -164,7 +179,7 @@ function custUI() {
     for (const f of F) {
       if (only && f.sub && f.sub != only) continue;
       if (!only && f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
-      d.append(f.k == 'st' ? kitField(f) : fieldUI(f));
+      d.append(f.k == 'st' ? kitField(f) : f.type == 'gear' ? gearField(f) : fieldUI(f));
     }
   }
   custValues();
@@ -234,11 +249,51 @@ function kitField(f) {
   UPD.push(() => B.forEach((b, i) => b.setAttribute('aria-checked', i == ME.ap[f.k])));
   return r;
 }
+/* clothing and head gear: a card per choice with a line about it and what it changes, measured against wearing
+   nothing there (39b-gear wearOf): easier or harder to see, heat, speed, noise, footing, protection */
+function wearTags(k, i) {
+  const a = {...ME.ap, [k]: i}, z = {...ME.ap, [k]: 0}, W = wearOf(a), Z = wearOf(z), out = [];
+  const pct = (v, w) => round((v / w - 1) * 100), add_ = (t, good) => out.push([t, good]);
+  if (k == 'sg') { if (i == 1) add_('see in the dark', 1); if (i == 2) add_('turns a blow to the head', 1), add_('heavier', 0); return out }
+  if (k == 'so') { if (i == 1) add_('stops a limb bleeding', 1); if (i == 2) add_('treats wounds', 1), add_('no life back', 0); return out }
+  const sd = pct(W.see, Z.see); if (abs(sd) >= 2) add_(sd < 0 ? 'harder to see ' + abs(sd) + '%' : 'easier to see +' + sd + '%', sd < 0);
+  const hd = pct(W.heatAll, Z.heatAll); if (abs(hd) >= 2) add_('heat ' + (hd < 0 ? '−' + abs(hd) : '+' + hd) + '%', hd < 0);
+  const vd = pct(W.spd, Z.spd); if (abs(vd) >= 1) add_('speed ' + (vd < 0 ? '−' + abs(vd) : '+' + vd) + '%', vd > 0);
+  const nd = round((W.noise - Z.noise) * 100); if (abs(nd) >= 2) add_(nd > 0 ? 'louder +' + nd + '%' : 'quieter ' + abs(nd) + '%', nd < 0);
+  const fd = pct(W.foot, Z.foot); if (abs(fd) >= 1) add_('footing ' + (fd < 0 ? '−' + abs(fd) : '+' + fd) + '%', fd > 0);
+  const gd = round((W.head + W.neck - Z.head - Z.neck) * 100); if (gd >= 1) add_('protection +' + gd + '%', 1);
+  return out;
+}
+function gearField(f) {
+  const r = el('div', 'cf kit gear'); r.dataset.k = f.k; r.append(el('div', 'cfh', f.name));
+  const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
+  const txt = i => f.k == 'sg' ? SG_TXT[i] : f.k == 'so' ? SO_TXT[i] : ((WEAR[f.k] || [])[i] || {}).txt || '';
+  const B = (f.opts || []).map((n, i) => {
+    const b = el('button', 'kc wc'); b.setAttribute('role', 'radio');
+    const tg = el('span', 'wtags');
+    b.append(el('b', null, n), el('span', null, txt(i)), tg);
+    b.onclick = () => setAp({...ME.ap, [f.k]: i});
+    b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
+    g.append(b); return {b, tg, i};
+  });
+  r.append(g);
+  /* tags depend on the rest of the look (a coat's colour, the skin that shows), so they are redrawn with it */
+  UPD.push(() => B.forEach(({b, tg, i}) => {
+    b.setAttribute('aria-checked', i == (ME.ap[f.k] | 0));
+    const T = wearTags(f.k, i), sig = JSON.stringify(T);
+    if (tg.dataset.s != sig) { tg.dataset.s = sig; tg.textContent = ''; for (const [t, good] of T) tg.append(el('i', good ? 'good' : 'bad', t)) }
+  }));
+  return r;
+}
 const KIT_IC = {
   torch: '<path d="M12 3c2 2.4 3.2 3.9 3.2 5.8a3.2 3.2 0 0 1-6.4 0c0-1.3.8-2.2 1.4-3.3.6.6.9 1.2.9 1.8.8-1.3 1.2-2.5.9-4.3zM10.5 12.5h3l-.6 8.5h-1.8z"/>',
   none: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v5.5M14 10.5V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.2 6.5-5.5 6.5-2.8 0-4.2-1.3-5.5-3.7L4.2 13.5a1.4 1.4 0 0 1 2.4-1.4L8 14"/>',
   stick: '<path d="M5 20 18 5M14 9l3 1M10 13l-2.5-.5"/>',
   rock: '<path d="M5 16c-1-3 1-7 4-8.5 3-1.5 7-1 9 1.5s1.5 6.5-1 8-9 2-12-1z"/>',
+  flashlight: '<path d="M9 3h6v4l-1.5 2.5V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V9.5L9 7zM9 7h6M12 13v2"/>',
+  revolver: '<path d="M3 9h12l1-2h3v3l-2 1v1H9l-1 2-1 4H4l1-5H3zM9 12v2.5h2.5L12 12M17 8h4"/>',
+  shotgun: '<path d="M2 11h15l2-1h3v2h-3l-1 1H9l-2 1-3 4H2l2-5H2z"/>',
+  decoy: '<path d="M12 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 3zM8.5 9h7l1 6h-1.6l-.4 6h-5l-.4-6H7.5zM12 21v1.5M9 22.5h6"/>',
 };
 /* feats: points added on top of the base, five at most in one thing */
 function featsUI(d) {
@@ -272,8 +327,8 @@ function featsUI(d) {
 }
 
 /* ---------- the stats panel ---------- */
-const STAT_LOWER_BETTER = {noise: 1};
-const kitOfAp = ap => [START_KIT[ap.st] || 'none'];
+const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
+const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
 /* the base is a person with no points in that feat; heroStats gives what kit adds on top */
 /* which feat moves a stat (heroStats overwrites 'feat' with the amount the feats add) */
 const featKey = k => { const d = typeof STAT_DEF != 'undefined' && STAT_DEF.find(d => d.k == k); return d && typeof d.feat == 'string' ? d.feat : null };
@@ -288,7 +343,7 @@ function statParts(ap) {
   return out;
 }
 /* a scale per stat: the most it can be with every point in it and the lightest kit */
-function statMax(k, ap) { const fk = featKey(k), m = heroStats(fk ? {...ap, [fk]: 5} : ap).by[k]; return k == 'noise' ? (m.base + m.feat) * 1.6 : (m.base + m.feat) * 1.2 }
+function statMax(k, ap) { if (k == 'seen' || k == 'heat') return 160; if (k == 'guard') return 100; const fk = featKey(k), m = heroStats(fk ? {...ap, [fk]: 5} : ap).by[k]; return k == 'noise' ? (m.base + m.feat) * 1.6 : (m.base + m.feat) * 1.2 }
 const fmtStat = (s, v) => s.fmt ? v.toFixed(s.fmt) : String(round(v));
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
@@ -314,10 +369,13 @@ function statsUI() {
     const kb = p.base + max(0, p.pts);
     b2.style.left = kitUp ? w(kb) : w(kb + p.kit); b2.style.width = w(abs(p.kit));
     b2.className = 'sb2 ' + (kitUp == !STAT_LOWER_BETTER[k] ? 'good' : 'bad') + (abs(p.kit) < 1e-6 ? ' z' : '');
-    const parts = ['base ' + fmtStat(s, cv(p.base))];
-    if (abs(p.pts) > 1e-6) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.pts))) + ' feats');
+    const parts = ['base ' + fmtStat(s, cv(p.base))], shown = x => +fmtStat(s, cv(abs(x))) != 0;   // a part that rounds to nothing is not shown
+    if (shown(p.pts)) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.pts))) + ' feats');
     if (abs(p.body) > (s.fmt ? .004 : .4)) parts.push((p.body > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.body))) + ' height and build');
-    if (abs(p.kitOnly) > 1e-6) parts.push((p.kitOnly > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.kitOnly))) + ' ' + (CARRY[kitOfAp(ME.ap)[0]] || {name: 'kit'}).name.toLowerCase());
+    /* what you carry and what you wear, each on its own (height and build are in p.body, 39-stats bodyMul) */
+    const bare = heroStats(ME.ap, kitOfAp(ME.ap), 1).by[k].total, kitPart = bare - (p.base + p.pts + p.body), wearPart = p.total - bare;
+    if (shown(kitPart)) parts.push((kitPart > 0 ? '+' : '−') + fmtStat(s, cv(abs(kitPart))) + ' ' + kitOfAp(ME.ap).map(x => (CARRY[x] || {name: 'kit'}).name.toLowerCase()).join(', '));
+    if (shown(wearPart)) parts.push((wearPart > 0 ? '+' : '−') + fmtStat(s, cv(abs(wearPart))) + ' clothes');
     r.querySelector('.stb').textContent = parts.join('  ·  ');
     /* what just changed, and which way */
     if (prev && prev[k]) {
