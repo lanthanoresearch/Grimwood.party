@@ -5,6 +5,7 @@
 //   - game chat reaches the other adults in the same game only, never minors or people who have not answered, never
 //     someone who blocked you (blocking works by friend code too), never another game; personal details are refused
 //     (phone, email, address, link, handle), long lines are cut, a flood is slowed; nothing is kept after the game;
+//   - in a night the monsters neither chat nor talk, and do not get the hunters' chat or voice (owner msg 94);
 //   - voice signalling: offers pass between two adults in the same game and nowhere else; STUN and TURN addresses,
 //     with coturn's time-limited HMAC credentials;
 //   - friend messages: device keys, only friends, sealed boxes passed as they are, kept for an offline friend and
@@ -121,6 +122,30 @@ try {
   ok(r && r.k == 'dead' && !A.has('chat', m => m.from == 'pb'), 'another dead player gets it, marked for the dead');
   A.send('chat', {code, x: 'where?', n: 'a3'}); r = await B.wait('chat', m => m.from == 'pa');
   ok(r && r.k == 'all', 'the dead still read the living');
+  /* ---- the monsters never chat or talk in a night (owner msg 94); the host's 'lob' lists them like the dead ---- */
+  await sleep(1400);
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: [], mons: ['pg']});
+  await sleep(200); for (const c of [A, B, G]) c.clear();
+  G.send('chat', {code, x: 'grr', n: 'm1'}); r = await G.wait('chat', m => m.from == 'server' && m.n == 'm1'); await sleep(150);
+  ok(r && r.err == 'mon' && !A.has('chat', m => m.from == 'pg') && !B.has('chat', m => m.from == 'pg'), 'in a night a monster cannot send game chat (' + (r && r.err) + ')');
+  A.send('chat', {code, x: 'it went past the well', n: 'a5'}); r = await A.wait('chat', m => m.from == 'server' && m.n == 'a5'); await sleep(150);
+  ok(r && r.ok && r.got == 1 && B.has('chat', m => m.from == 'pa') && !G.has('chat', m => m.from == 'pa'), 'and does not read the hunters: only the other hunter got it (' + (r && r.got) + ')');
+  G.send('rtc', {code, to: 'pa', d: {type: 'offer', sdp: 'v=0'}}); r = await G.wait('rtc', m => m.from == 'server'); await sleep(100);
+  ok(r && r.err == 'mon' && !A.has('rtc', m => m.from == 'pg'), 'no voice offer from a monster in a night');
+  A.send('rtc', {code, to: 'pg', d: {type: 'offer', sdp: 'v=0'}}); r = await A.wait('rtc', m => m.from == 'server'); await sleep(100);
+  ok(r && r.err == 'peer' && !G.has('rtc', m => m.from == 'pa'), 'nor to a monster');
+  G.send('vs', {code, on: 1}); A.send('vs', {code, on: 1}); await sleep(250);
+  ok(!A.has('vs', m => m.from == 'pg') && !G.has('vs', m => m.from == 'pa') && B.has('vs', m => m.from == 'pa'), 'voice presence neither from nor to a monster; the hunters still have theirs');
+  /* the night's setup ('go') already names the monsters, before the host's next 'lob' */
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'lobby', P: lobP, cfg: {open: false, max: 6}}); await sleep(200);
+  G.send('chat', {code, x: 'gg', n: 'm2'}); r = await G.wait('chat', m => m.from == 'server' && m.n == 'm2');
+  ok(r && r.ok, 'in the lobby the monster of last night chats again');
+  A.send('go', {code, setup: {ents: [{id: 1, own: 'pa'}, {id: 2, own: 'pg'}, {id: 3, own: 'pb', mon: 1}]}}); await sleep(200); B.clear();
+  B.send('chat', {code, x: 'here I come', n: 'm3'}); r = await B.wait('chat', m => m.from == 'server' && m.n == 'm3');
+  ok(r && r.err == 'mon', 'from the night\'s first second ("go"), its monster cannot chat');
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'res', P: lobP, cfg: {open: false, max: 6}}); await sleep(200);
+  B.send('chat', {code, x: 'that was close', n: 'm4'}); r = await B.wait('chat', m => m.from == 'server' && m.n == 'm4');
+  ok(r && r.ok, 'on the results everyone chats again');
   A.send('lob', {code, key: 'hostkey-123456', ph: 'lobby', P: lobP, cfg: {open: false, max: 6}});
   await sleep(1400);
   /* block by friend code: neither side reaches the other */
