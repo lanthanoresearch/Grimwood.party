@@ -6,7 +6,8 @@
 .phb{position:relative;width:100%;height:100%}
 .phv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* the screen's light on the hand and the air in front of it */
-.phm::before{content:'';position:absolute;left:4%;top:-6%;width:92%;height:70%;background:radial-gradient(closest-side,rgba(255,178,92,.20),rgba(255,160,70,.07) 55%,transparent);pointer-events:none}
+/* the screen's light in the air round the phone: behind the handset, so the graphite shell stays one colour */
+.phm::before{content:'';position:absolute;left:-6%;top:-4%;width:112%;height:62%;background:radial-gradient(closest-side,rgba(255,178,92,.16),rgba(255,160,70,.05) 55%,transparent);pointer-events:none;z-index:-1}
 .phled{fill:#2c1a0c}
 .phb.new .phled{animation:phLed 1s steps(2,jump-none) 3}
 @keyframes phLed{0%{fill:#7cff6a}100%{fill:#2c1a0c}}
@@ -27,6 +28,11 @@
 .phbat b{width:.32em;background:#2a1505}
 .phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.18em .55em;line-height:1.1}
 .phh.dead{background:#4a3a2c;color:#e9d9b8}
+.phh.dm{background:#3a2410}
+/* a private message waiting, while the game's are shown: a line to open it */
+.phw{all:unset;cursor:pointer;display:block;font:700 .74em/1.2 var(--mono);padding:.22em .55em;background:rgba(42,21,5,.16);border-bottom:.1em dashed rgba(42,21,5,.5);color:#2a1505;animation:phIn .18s steps(3) both}
+.phw[hidden]{display:none}.phw:focus-visible{background:#2a1505;color:#f6d690}
+.phm1.dm{border-style:double;border-width:.2em}
 .phl{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:.35em .4em .3em;display:flex;flex-direction:column;gap:.28em;scrollbar-width:none;overscroll-behavior:contain}
 .phl::-webkit-scrollbar{display:none}
 .phl>:first-child{margin-top:auto}
@@ -41,11 +47,13 @@
 .pherr{margin:0;opacity:1;color:#6e1a05;text-align:left;font-size:.78em;border-left:.2em solid #6e1a05;padding-left:.35em}
 .phq{list-style:none;margin:0;padding:.25em .35em;flex:0 0 auto;max-height:52%;overflow:hidden;border-top:.1em solid rgba(42,21,5,.45)}
 .phq li{padding:.06em .4em;font-size:.9em;border-radius:.2em}.phq li.on{background:#2a1505;color:#f6d690}
-.phc{display:flex;align-items:center;gap:.3em;margin:0;padding:.16em .4em;border-top:.1em solid rgba(42,21,5,.45)}
-.phc input{flex:1;min-width:0;height:1.65em;padding:0;border:0;background:none;outline:0;font:inherit;color:inherit;caret-color:#2a1505}
-.phc input::placeholder{color:rgba(42,21,5,.55)}
-.phc.on input{animation:none}.phc:not(.on) input::placeholder{font-size:.86em}
-.phn{font-size:.7em;opacity:.7}
+/* what you write wraps over up to four lines, like an old phone's message box */
+.phc{display:flex;align-items:flex-end;gap:.3em;margin:0;padding:.2em .4em;border-top:.1em solid rgba(42,21,5,.45);flex:0 0 auto}
+.phc textarea{flex:1;min-width:0;height:1.3em;min-height:1.3em;padding:0;border:0;background:none;outline:0;font:inherit;line-height:1.3;color:inherit;caret-color:#2a1505;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none;display:block}
+.phc textarea::-webkit-scrollbar{display:none}
+.phc textarea::placeholder{color:rgba(42,21,5,.55)}
+.phc:not(.on) textarea::placeholder{font-size:.86em}
+.phn{font-size:.7em;opacity:.7;line-height:1.9}
 .phsk{display:flex;justify-content:space-between;border-top:.1em solid rgba(42,21,5,.45)}
 .phsk button{all:unset;cursor:pointer;font:700 .82em/1 var(--mono);color:#2a1505;padding:.36em .55em .34em;letter-spacing:.04em;text-transform:uppercase}
 .phsk button:focus-visible{background:#2a1505;color:#f6d690}
@@ -54,3 +62,5 @@ body.tc .phsk button{padding:.55em .7em}
 .phb.pad .phl{flex:1 1 40%}
 html.calm .phm1{animation:none}
 .tb.phoff{opacity:0!important;pointer-events:none}
+/* a glance at a line that came in: under the touch buttons and the HUD, and never in the way of a thumb */
+body.phpk #ph{z-index:0}body.phpk .phs{pointer-events:none}

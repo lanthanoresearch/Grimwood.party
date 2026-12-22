@@ -87,8 +87,9 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   const t2 = await E(`(()=>{const L=[{k:'you',n:'Wren'},{k:'friend',n:'Mara'}];mwCardFill(L);return mwText(L)})()`);
   ok(t2 == 'The monsters tonight: you and Mara (your friend)', tag + ': "' + t2 + '"');
   await E(`mwCard(true)`); await p.waitForTimeout(1500); await shot('8-card-two');
-  const t3 = await E(`mwText([{k:'ai',was:'Mara'}])`);
-  ok(t3 == 'The monster tonight: the game (AI) while Mara is away', tag + ': "' + t3 + '"');
+  /* a monster whose player dropped out is still that player (owner msg 97), marked away, never 'the game (AI)' */
+  const t3 = await E(`(()=>{const m=G.ents.find(e=>e.mon);const o={own:m.own,away:m.away,name:m.name};MW_SEEN.set(m.id,{k:'friend',n:'Mara'});m.own=null;m.away=true;m.name='Mara';const t=mwText(mwNight());Object.assign(m,o);MW_SEEN.delete(m.id);return t})()`);
+  ok(t3 == 'The monster tonight: Mara (your friend, away)', tag + ': "' + t3 + '"');
   /* the results */
   await E(`MW.hold=0;mwCard(false);MW.last=[{k:'friend',n:'Mara'},{k:'stranger',n:'Kestrel'}];G.winner='h';showEnd();0`);
   await E(`RISE.t=RISEL;riseCam(.016);mwTick();0`);

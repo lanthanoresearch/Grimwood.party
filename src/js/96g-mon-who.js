@@ -7,17 +7,23 @@
    - The pause screen and the results say it too.
    Every entity with e.mon counts as a monster (any kind). Friends come from the friends list (95-friends). */
 const MW = {mid: '', card: 0, cardAt: 0, last: null, pk: '', ek: ''};
-/* one monster, as this player sees it: k is 'you', 'friend', 'stranger' or 'ai' (was: who the AI plays for) */
+/* one monster, as this player sees it: k is 'you', 'friend', 'stranger' or 'ai' (away: a person who dropped out) */
 function mwPlayer(p) {
   if (p.id == Net.id) return {k: 'you', n: myName()};
   return {k: typeof frByFc == 'function' && frByFc(p.fc) ? 'friend' : 'stranger', n: cleanName(p.name) || 'Someone'};
 }
+/* who played each monster, remembered while they are here: someone who drops out is still shown as themselves */
+const MW_SEEN = new Map();
 function mwEnt(e) {
   if (e === G.me || e.own && e.own == Net.id) return {k: 'you', n: myName()};
   const p = e.own ? LB.players.find(p => p.id == e.own) : null;
-  if (p) return mwPlayer(p);
-  /* a person who left or dropped out: the game plays their monster until they are back */
-  if (e.own == null && e.away) return {k: 'ai', was: cleanName(e.name)};
+  if (p) { const w = mwPlayer(p); MW_SEEN.set(e.id, w); return w }
+  /* a person who left or dropped out: still their monster and their name (owner msg 97), marked away */
+  if (e.own == null && e.away) {
+    const was = MW_SEEN.get(e.id), n = cleanName(e.name) || (was && was.n) || 'Someone';
+    const fr = was ? was.k == 'friend' : typeof FR != 'undefined' && FR.fr.some(f => cleanName(f.name) == n);
+    return {k: fr ? 'friend' : 'stranger', n, away: 1};
+  }
   if (e.own) return {k: 'stranger', n: cleanName(e.name) || 'Someone'};
   return {k: 'ai'};
 }
@@ -42,15 +48,15 @@ function mwParts(L) {
   const two = Array.isArray(L) && L.length > 1;
   if (L == 'pick') return [['', 'The host picks who is the monster.']];
   if (!L || !L.length) return [['', two || (LB.host ? SET : LB.cfg || {}).mon > 1 ? 'The monsters tonight are drawn at random when the night starts.' : 'The monster tonight is drawn at random when the night starts.']];
-  if (L.every(x => x.k == 'ai' && !x.was)) return [['', two ? 'The monsters tonight are both played by the game ' : 'The monster tonight is played by the game '], ['b', '(AI)'], ['', '.']];
+  if (L.every(x => x.k == 'ai')) return [['', two ? 'The monsters tonight are both played by the game ' : 'The monster tonight is played by the game '], ['b', '(AI)'], ['', '.']];
   if (!two && L[0].k == 'you') return [['', 'You are the monster tonight.']];
   const P = [['', two ? 'The monsters tonight: ' : 'The monster tonight: ']];
   L.forEach((x, i) => {
     if (i) P.push(['', ' and ']);
     if (x.k == 'you') P.push(['b', 'you']);
-    else if (x.k == 'friend') P.push(['b', x.n], ['i', ' (your friend)']);
-    else if (x.k == 'stranger') P.push(['i', 'a stranger, '], ['b', x.n]);
-    else P.push(['', 'the game '], ['b', '(AI)'], ...(x.was ? [['i', ' while ' + x.was + ' is away']] : []));
+    else if (x.k == 'friend') P.push(['b', x.n], ['i', x.away ? ' (your friend, away)' : ' (your friend)']);
+    else if (x.k == 'stranger') P.push(['i', 'a stranger, '], ['b', x.n], ...(x.away ? [['i', ' (away)']] : []));
+    else P.push(['', 'the game '], ['b', '(AI)']);
   });
   return P;
 }
@@ -86,7 +92,7 @@ function mwCardFill(L) {
     if (i) N.append(el('span', 'mwand', 'and'));
     const d = el('div', 'mwp ' + x.k);
     d.append(el('b', null, x.k == 'you' ? two ? 'You' : 'You are the monster' : x.k == 'ai' ? 'The game' : x.n),
-      el('small', null, x.k == 'you' ? two ? 'the monster' : 'hunt them down before dawn' : x.k == 'friend' ? 'your friend' : x.k == 'stranger' ? 'a stranger' : 'played by the game (AI)' + (x.was ? ' while ' + x.was + ' is away' : '')));
+      el('small', null, x.k == 'you' ? two ? 'the monster' : 'hunt them down before dawn' : (x.k == 'friend' ? 'your friend' : x.k == 'stranger' ? 'a stranger' : 'played by the game (AI)') + (x.away ? ', away' : '')));
     N.append(d);
   });
   $('mwC').setAttribute('aria-label', mwText(L));
