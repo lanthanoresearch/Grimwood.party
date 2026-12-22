@@ -123,7 +123,9 @@ export async function bootOwn({role = 'h', seed = 5, quality = 'low', pre = ''} 
   const reset = (k = null, sl = 'tool') => E(`(()=>{const m=G.me;for(const o of G.ents)if(o!==m){o.ai=null;o.anim=null;o.vic=null;if(alive(o))setState(o,'ok');o.pos=[__O[0]+90+o.id*3,0,__O[1]+90];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0]}WB.fake=null;setState(m,'ok');m.rig.rag=null;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.life=maxLife(m);m.dz=0;m.daze=0;m.fallK=null;m.vic=null;m.by=null;m.seat=0;m.tree=null;m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.ground=true;IN.yaw=0;IN.pitch=-.05;IN.d={};IN.e={};IN.st=0;IN.cr=0;IN.rmb=0;IN.thw=0;INM.prone=0;INM.st=0;INM.taps=[];INM.aim=0;m.prone=m.crouch=false;m.pr0=false;m.gdn=0;m.getup=0;FPV.lk=0;m.en=100;
     if(!m.mon){m.lt=null;m.tool=null;m.limb=[1,1,1,1];m.wound=[0,0,0,0];m.brk=[0,0,0,0];m.cut=[0,0,0,0];m.gore=0;${k ? (sl == 'lt' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1};` : `m.tool={id:G.nid++,k:'${k}',ammo:GUN['${k}']?2:undefined};`) : ''}refreshHold(m)}
     m.rig.first=1;CAMV.y=null;CAMV.bp=null;CAMV.ho=null;CAMV.fk=null;CAMV.ep=null;return 0})()`);
-  return {...g, E, ev: E, look, reset, frame: (n = 1, asp = 1.6) => E(`__fr(${n},${asp})`), run: s => E(`(()=>{${s};return 0})()`)};
+  /* a new person with this build, made the way the game makes one (a living body never changes its build) */
+  const build = ap => E(`(()=>{const o=G.me,n=mkHunter({id:o.id,own:o.own,name:o.name,ap:{...o.ap,${ap}}});refreshHold(n);G.ents[G.ents.indexOf(o)]=n;G.me=n;return 0})()`);
+  return {...g, E, ev: E, look, build, reset, frame: (n = 1, asp = 1.6) => E(`__fr(${n},${asp})`), run: s => E(`(()=>{${s};return 0})()`)};
 }
 
 /* a picture file from the drawn pixels (several side by side) */

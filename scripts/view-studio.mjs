@@ -18,7 +18,7 @@ mkdirSync(OUT, {recursive: true});
 
 /* the night, in Node: what to draw, picture by picture */
 const g = await bootOwn({role: R}), jobs = [];
-if (arg('ap', '')) g.E(`Object.assign(G.me.ap,{${arg('ap', '')}});0`);
+if (arg('ap', '')) g.build(arg('ap', ''));
 g.E(`window.__snap=()=>{const e=G.me,r=e.rig,p=[];heldProps(e,p);return JSON.stringify({e:{mon:e.mon,pos:e.pos,ap:e.ap,cut:e.cut,gore:e.gore,eye:e.eye,fpv:e.fpv,skin:e.skin,state:e.state,rig:{B:[...r.B],k:r.k,w:r.w,look:r.look,blink:r.blink}},p:p.map(x=>({m:x.m,p:x.p,q:x.q,s:x.s})),c:__cam,gy:terrainH(e.pos[0],e.pos[2])})};0`);
 for (const s of STATES[R].filter(s => ONLY.includes(s.n))) for (const k of HELD.length ? HELD : [s.held || null]) for (const view of VIEWS) for (const skin of R == 'm' ? SKINS : [0]) {
   const at = s.at || [s.f || 16], ims = [];

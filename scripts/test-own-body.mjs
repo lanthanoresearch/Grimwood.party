@@ -19,7 +19,7 @@ for (const R of arg('role', '') ? [arg('role', '')] : ['h', 'm']) {
   const g = await bootOwn({role: R});
   const bs = Object.keys(BUILDS[R]).filter(b => !arg('builds', '') || arg('builds', '').split(',').includes(b));
   for (const b of bs) {
-    if (BUILDS[R][b]) g.E(`G.me.ap={...G.me.ap,${BUILDS[R][b]}};0`);
+    if (BUILDS[R][b]) g.build(BUILDS[R][b]);
     for (const s of STATES[R]) {
       if (ONLY.length ? !ONLY.includes(s.n) : b != bs[0] && !CORE.includes(s.n)) continue;
       if (+arg('quick', 0) && !CORE.includes(s.n)) continue;

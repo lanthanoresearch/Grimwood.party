@@ -8,7 +8,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const R = arg('role', 'h'), ONLY = arg('only', '').split(',').filter(Boolean), OUT = arg('out', '.shots-gp/own-' + R), W = +arg('w', 200), H = +arg('h', 125), HELD = arg('held', '').split(',').filter(Boolean);
 mkdirSync(OUT, {recursive: true});
 const g = await bootOwn({role: R});
-if (arg('ap', '')) g.E(`Object.assign(G.me.ap,{${arg('ap', '')}});0`);
+if (arg('ap', '')) g.build(arg('ap', ''));
 const st = STATES[R].filter(s => !ONLY.length || ONLY.includes(s.n));
 for (const s of st) for (const k of HELD.length ? HELD : [s.held || null]) {
   const ims = [];
