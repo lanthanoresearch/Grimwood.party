@@ -15,8 +15,12 @@
    </div>
    <!-- friends: who is online, requests and invites waiting (95-friends) -->
    <button class="sm ico frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
+   <!-- achievements: its own page (96c-ach-page) -->
+   <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
   </nav>
   <p class="mstat dim" id="mNet" role="status"></p>
+  <!-- what's new: the latest update, opens its page (96e-news-page) -->
+  <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
  </div>
  <button class="hot" id="bHot" hidden><span>Customize</span></button>
 
@@ -129,6 +133,7 @@
   <button class="big" id="bRes">Back to the woods</button>
   <button class="sm ico" id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Settings</span></button>
   <button class="sm ico frb" id="bFrP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><i class="badge" id="frBadgeP" hidden></i></button>
+  <button class="sm ico achbtn" id="bAchP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achNP"></small></button>
   <button class="sm ico" id="bHowP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 16.9h.01"/></svg><span>How to play</span></button>
   <button class="txt" id="bQuit">Leave game</button>
  </nav>
@@ -205,6 +210,24 @@
  </div>
  <div class="frprof" id="frV3" role="tabpanel" hidden></div>
 </div></section>
+<!-- achievements: every one, by category, with progress (96c-ach-page) -->
+<section id="ach" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="achH"><div class="card w achc">
+ <header class="vh"><button class="back" id="bAchX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="achH">Achievements</h2>
+  <div class="achsum" aria-live="polite"><b id="achPct">0%</b><span class="achsr"><span id="achCnt"></span><i class="achbar"><u id="achBar"></u></i></span></div>
+ </header>
+ <div class="achbody">
+  <nav class="achcats" id="achCats" role="tablist" aria-label="Categories"></nav>
+  <div class="achl" id="achL" role="list" aria-labelledby="achH"></div>
+ </div>
+</div></section>
+<!-- what's new: every update, newest first (96e-news-page) -->
+<section id="news" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="card w nwc">
+ <header class="vh"><button class="back" id="bNewsX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="newsH">What's new</h2></header>
+ <div class="nwl" id="newsL" role="list" aria-labelledby="newsH"></div>
+ <footer class="nwf"><span class="byline">A game by LanTHANZero</span></footer>
+</div></section>
+<!-- an achievement just unlocked: a small card at the top, then gone -->
+<div id="achT" hidden role="status" aria-live="polite"></div>
 <!-- cards: a friend request, an invite, a friend starting to play -->
 <div id="nc" aria-live="polite"></div>
 <div id="toast" hidden role="status"></div>

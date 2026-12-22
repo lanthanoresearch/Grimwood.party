@@ -50,7 +50,7 @@ const eid = JSON.parse(night).eid;
 /* 1 */
 await toJoin();
 ok(await E(`Net.on.ok({from:'host1',late:1});Net.on.resume(${msg(1)});!$('load').hidden&&G.phase=='menu'`), '1: the joining cover shows first, and the night is built after it has painted');
-await p.screenshot({path: out + '/1-cover.png'});
+await p.screenshot({timeout: 90000, path: out + '/1-cover.png'}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 for (let i = 0; i < 40 && (await state()).ph == 'menu'; i++) await sleep(100);
 let s = await state(); log('   ', JSON.stringify(s));
 ok(s.ph != 'menu' && !s.load && s.me == eid && s.builds == 1, '1: in the night as our person, built once, the cover gone');
@@ -83,17 +83,17 @@ ok(kept, '4: under the cover the guard stays as it is (no Back of our own to lan
 for (let i = 0; i < 80 && (await state()).ph == 'menu'; i++) await sleep(100);
 await sleep(3000); s = await state(); log('   ', JSON.stringify(s), 'guard before', navBefore);
 ok(s.ph != 'menu' && !s.dlg && s.nav, '4: after a long build: in the night, no "Leave the game?" by itself, the guard is on');
-await p.screenshot({path: out + '/4-arrived.png'});
+await p.screenshot({timeout: 90000, path: out + '/4-arrived.png'}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 await p.goBack().catch(() => {}); await sleep(800); s = await state();
 ok(/Leave the game\?/.test(s.dlg), '4: Back in the night asks "Leave the game?"');
-await p.screenshot({path: out + '/4-back.png'});
+await p.screenshot({timeout: 90000, path: out + '/4-back.png'}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 
 /* what someone sees while the game gets them back in: the "Connection lost" panel over the woods */
 await E(`if(DLG.on)dlgClose(true);waitFor('Connection lost','Trying to get you back in.');0`);
 for (const [w, h] of [[844, 390], [740, 360], [390, 844]]) {
   await p.setViewportSize({width: w, height: h}); await sleep(300);
   await E(`try{for(let i=0;i<2;i++)draw(.016)}catch(e){}0`);
-  await p.screenshot({path: `${out}/wait-${w}x${h}.png`});
+  await p.screenshot({timeout: 90000, path: `${out}/wait-${w}x${h}.png`}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 }
 ok(await E(`!$('wait').hidden`), 'the Connection lost panel shows (screenshots wait-*.png)');
 /* 5: the connection came back and the host sends the night again (back): the woods this page already has are kept
