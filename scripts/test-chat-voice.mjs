@@ -81,9 +81,6 @@ const shot = async (P, n) => {
   try { await P.p.waitForFunction(() => [...document.querySelectorAll('#dlg:not([hidden]), #dlg:not([hidden]) .dlg, #chP:not([hidden])')].every(e => getComputedStyle(e).opacity == '1'), null, {timeout: 20000}) } catch (e) {}
   for (let i = 0; i < 2; i++) try { await P.p.screenshot({path: join(shots, n + '.png'), timeout: 240000}); log('shot', n); return } catch (e) { log('screenshot failed', n, e.message.split('\n')[0]) }
 };
-/* the frame loop does not run under __T: draw the night by hand; and keep the fading chat lines on screen for
-   the picture (copies of them, without their fade timers) */
-const drawNight = P => P.E(`(()=>{for(let i=0;i<3;i++)try{draw(.016)}catch(e){}const f=$('chF'),c=[...f.children].map(x=>{const y=x.cloneNode(true);y.classList.remove('old');y.style.animation='none';return y});f.textContent='';f.append(...c);return c.length})()`);
 const age18 = (() => { const d = new Date(); d.setFullYear(d.getFullYear() + 3); return d.toISOString().slice(0, 10) })();
 const [A, B, C] = await Promise.all([player('Wren', {v: 'a'}), player('Hollis', {v: 'a'}), player('Pip', {v: 'm', at: age18})]);
 for (const P of [A, B, C]) await P.until(`Net.kind=='online'&&ACCT.ready`, 'online and signed in');
@@ -172,6 +169,10 @@ const st = await B.E(`(()=>{let best=null;for(let b=-10;b<=10;b++)for(let a=-10;
 log('structure for the wall test', JSON.stringify(st));
 await B.E(`window.__put=(ax,az,bx,bz)=>{const a=G.ents.find(e=>e.own==${JSON.stringify(ids.A)}),me=G.me;a.pos=[ax,terrainH(ax,az),az];me.pos=[bx,terrainH(bx,bz),bz];a.state='idle';me.state='idle';AU.ear=null;
   const P=VC.peers.get(${JSON.stringify(ids.A)});if(P)P.occ=null;return !!a};0`);
+/* A decides on its own page whether B is near enough to send to (and the host's state moves people back), so the
+   same places go to both pages */
+await A.E(`window.__put=(ax,az,bx,bz)=>{const b=G.ents.find(e=>e.own==${JSON.stringify(ids.B)}),me=G.me;me.pos=[ax,terrainH(ax,az),az];if(b)b.pos=[bx,terrainH(bx,bz),bz];me.state='idle';return !!b};0`);
+const put = (...c) => Promise.all([B.E(`__put(${c.join(',')})`), A.E(`__put(${c.join(',')})`)]);
 const X0 = st ? st.x + 60 : 300, Z0 = st ? st.z + 60 : 300;
 const peerUp = async () => {
   if (await B.until(`(VC.peers.get(${JSON.stringify(ids.A)})||{pc:{}}).pc.connectionState=='connected'`, 'the voice connection (again)', 40000)) return true;
@@ -180,7 +181,7 @@ const peerUp = async () => {
 /* after moving them, wait for the voice loop to run a few times (its timer is late on a busy machine), then listen
    for a few syllables */
 const settle = async () => { const t = await B.E('VC.ticks'); await B.until(`VC.ticks>=${t + 4}`, 'the voice loop runs', 20000); await sleep(400) };
-const at = async (d, label) => { await peerUp(); await B.E(`__put(${X0 + d},${Z0},${X0},${Z0})`); await settle(); const L = await B.E(`__lvl(2600)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
+const at = async (d, label) => { await peerUp(); await put(X0 + d, Z0, X0, Z0); await settle(); const L = await B.E(`__lvl(2600)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
 const d2 = await at(2, '2 m'), d10 = await at(10, '10 m'), d25 = await at(25, '25 m'), d45 = await at(45, '45 m');
 ok(d2.L > d10.L * 1.8 && d10.L > d25.L * 1.4, `louder near, quieter far (2 m ${d2.L.toFixed(3)}, 10 m ${d10.L.toFixed(3)}, 25 m ${d25.L.toFixed(3)})`);
 ok(d45.L < d2.L * .02, 'gone out of range (45 m: ' + d45.L.toFixed(4) + ')');
@@ -189,9 +190,9 @@ if (st) {
   /* B inside, A outside behind a wall, 6 m apart; then the same 6 m in the open */
   const wall = await B.E(`(()=>{const s=structAt(${st.x},${st.z}),B=HOUSE[s.t];for(let k=0;k<24;k++){const a=k/24*TAU,bx=s.x,bz=s.z,ax=bx+6*cos(a),az=bz+6*sin(a);const o=vOcc([bx,terrainH(bx,bz)+1.5,bz],[ax,terrainH(ax,az)+1.5,az]);if(o.walls==1&&!o.hill)return [ax,az,bx,bz]}return null})()`);
   if (wall) {
-    await peerUp(); await B.E(`__put(${wall.join(',')})`); await settle();
+    await peerUp(); await put(...wall); await settle();
     const Lw = await B.E(`__lvl(2600)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
-    await B.E(`__put(${X0 + 6},${Z0},${X0},${Z0})`); await settle();
+    await put(X0 + 6, Z0, X0, Z0); await settle();
     const Lo = await B.E(`__lvl(2600)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
     log('through a wall', Lw.toFixed(4), fw.toFixed(0), 'Hz, in', env, '| in the open', Lo.toFixed(4), fo.toFixed(0), 'Hz');
     ok(Lw < Lo * .75 && fw < fo * .4, `muffled through a wall (level x${(Lw / Lo).toFixed(2)}, filter ${fo.toFixed(0)} -> ${fw.toFixed(0)} Hz)`);
@@ -199,7 +200,7 @@ if (st) {
   } else ok(false, 'found a spot with one wall between the two');
 }
 /* the dead: A dies; living B no longer hears A */
-await B.E(`__put(${X0 + 3},${Z0},${X0},${Z0})`); await sleep(500);
+await put(X0 + 3, Z0, X0, Z0); await sleep(500);
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await settle();
 const Ld = await B.E(`__lvl(1000)`);
 ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
@@ -209,12 +210,17 @@ ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunt
 ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringify(ids.A)},Net.id);G.me.mon=m;return r})()`) === '', 'the creature does not hear the hunters talk');
 
 /* the fading lines in a night and the talking light */
-await B.E(`__put(${X0 + 4},${Z0},${X0},${Z0})`);
+await put(X0 + 4, Z0, X0, Z0);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
 await B.until(`$('vT').children.length>0`, 'the talking light shows who is talking', 8000);
-await sleep(300); log('lines on screen', await drawNight(B)); await shot(B, '04-night-lines');
-await B.E(`chatQuick(true);$('chQi').value='coming';0`); await sleep(200); await drawNight(B); await shot(B, '05-quick-line'); await B.E(`chatQuick(false)`);
+/* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
+   take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
+   draws the night with the chat lines, the talking names and the mic button instead.) */
+ok(await B.E(`[...$('chF').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows among the fading lines at the lower left');
+await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
+await B.E(`chatQuick(true);$('chQi').value='coming';0`); await sleep(200);
+ok(await B.E(`!$('chQ').hidden&&document.activeElement==$('chQi')`), 'Enter opens the quick line, ready to type'); await B.E(`chatQuick(false)`);
 
 /* ---------- leaving: the game's chat is gone ---------- */
 await B.E(`leaveGame()`);
