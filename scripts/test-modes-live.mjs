@@ -168,7 +168,7 @@ async function part3() {
     await G_.E(`if(G.phase!='menu')toMenu();openPlay();playView('join');joinCode('${code}')`);
     if (late) await G_.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code}'`, 'Hunt: Gus joins mid-night', 60000);
     else {
-      await G_.until(`/once a night is on/.test($('jn').textContent)`, 'Escape: Gus is told nobody joins once it is on');
+      await G_.until(`/next night/.test($('jn').textContent)`, 'Escape: Gus is told nobody joins once it is on');
       ok(await F.E(`!hunters().some(h=>h.name=='Gus')`), 'and he is not in the night');
       await shot(G_, '08-escape-no-late-join-phone');
       await G_.E(`joinStop&&joinStop()`);

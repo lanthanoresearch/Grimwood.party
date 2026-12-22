@@ -188,7 +188,7 @@ async function part2() {
   await A.until(`LB.players.length==2`, 'Cleo leaving on her own: the party goes on without her');
   /* the host leaves to the main menu: the party ends for the host; Bram keeps the game and hosts it now */
   await A.E(`$('bLeave').click()`); await A.until(`DLG.on`, 'Leave asks first');
-  ok(/keeps going/.test(await A.E(`$('dlgP').textContent`)), 'the question says the game keeps going for the others');
+  ok(/goes on without you/.test(await A.E(`$('dlgP').textContent`)), 'the question says the game keeps going for the others');
   await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
   await A.until(`G.phase=='menu'&&!LB.code`, 'Ada is out');
   await B.until(`LB.host&&LB.code==${JSON.stringify(code)}`, 'Bram hosts the game now, same code');
@@ -207,7 +207,7 @@ async function part3() {
   await A.E(`openSet('account')`); await sleep(300);
   await shot(A, '10-settings-account-desktop');
   await A.E(`[...$('pane').querySelectorAll('button')].find(b=>/Get a code/.test(b.textContent)).click()`);
-  await A.until(`DLG.on&&/another device/.test($('dlgT').textContent)&&!!$('dlg').querySelector('.qr svg')`, 'a code and a QR code');
+  await A.until(`DLG.on&&/Another phone/.test($('dlgT').textContent)&&!!$('dlg').querySelector('.qr svg')`, 'a code and a QR code');
   const sc = (await A.E(`$('dlg').querySelector('.lnc').textContent`)).replace(/-/g, '');
   ok(/^[A-Z0-9]{8}$/.test(sc), 'the sign-in code: ' + sc);
   await shot(A, '11-signin-code-desktop');
@@ -270,7 +270,7 @@ async function part4() {
   ok(await sw.evaluate(async () => (await self.registration.getNotifications()).every(n => /icons\/badge-96\.png/.test(n.badge))), 'every notification has the status-bar badge');
   /* tapping the invite while the game is open: the game asks to join */
   await sw.evaluate(async () => { const n = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD'); self.dispatchEvent(new NotificationEvent('notificationclick', {notification: n, action: 'join'})) });
-  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
+  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/No game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
   await close(A);
 }
 

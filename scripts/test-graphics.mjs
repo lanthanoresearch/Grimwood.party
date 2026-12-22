@@ -35,7 +35,7 @@ for (const mobile of [true, false]) {
   ok(pf == (mobile ? '30,30,30' : '0,0,0'), `${dev}: Low, Medium and High frame rate limit ${pf}`);
   await E(`gfxSet('battery');drawSet();0`);
   /* one option changed: Custom */
-  await E(`[...$('pane').querySelectorAll('.sr')].find(r=>r.firstChild.textContent=='Resolution').querySelector('button[data-v="1"]').click();0`);
+  await E(`SFOLD.graphics=1;drawSet();[...$('pane').querySelectorAll('.sr')].find(r=>r.dataset.n=='Resolution').querySelector('button[data-v="1"]').click();0`);
   const cu = await E(`({p:gfxPre(),sc:Q.sc,fps:GFX.fps,label:$('pane').querySelector('.sr.wide button[aria-pressed=true]').textContent})`);
   ok(cu.p == 'custom' && cu.sc == 1 && cu.fps == 30 && cu.label == 'Custom', `${dev}: changing one option makes it Custom and keeps the rest (resolution ${cu.sc}, ${cu.fps} fps)`);
   /* depth of field off reaches the menu scene */
@@ -46,7 +46,7 @@ for (const mobile of [true, false]) {
   await E(`gfxSet('auto');0`);
   /* hold or tap to run: every run button follows the switch */
   ok(await E(`S.runToggle`) === false, `${dev}: run is hold by default`);
-  await E(`ctlTab='gen';openSet('controls');[...$('pane').querySelectorAll('.tog')].find(t=>t.firstChild.textContent=='Hold to run').click();0`);
+  await E(`ctlTab='gen';openSet('controls');[...$('pane').querySelectorAll('.tog')].find(t=>t.dataset.n=='Hold to run').click();0`);
   ok(await E(`S.runToggle`) === true, `${dev}: switching Hold to run off makes run a tap`);
   await E(`ctlTab=null;closeSet();0`);
 }

@@ -101,7 +101,7 @@ const SCREENS = [
   /* play */
   ['play', `Net.kind='online';Net.who={n:12345,g:1234,open:999};openPlay()`, 1],
   ['play-off', `Net.kind='off';openPlay()`, 1],
-  ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='WWWW';joinMsg('Found it. Tap Join.','good',{name:${J(W24)},host:${J(N24)},n:7,max:8,mon:2,len:45})`, 1],
+  ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='WWWW';joinMsg('Found it','good',{name:${J(W24)},host:${J(N24)},n:7,max:8,mon:2,len:45})`, 1],
   ['join-err', `Net.kind='online';openPlay();playView('join');$('codeIn').value='WWWW';joinMsg('That game is full. Every place is taken, by people or bots.','bad')`, 1],
   ['open', `Net.kind='online';openPlay();playView('open');openList(LB.list=[{code:'ABCD',name:${J(W24)},host:${J(N24)},n:7,max:8,mon:2,len:45,at:Date.now()-120000},{code:'WXYZ',name:${J(ACC + ACC)},host:${J(EMO)},n:5,max:6,mon:2,len:45,at:Date.now()},{code:'QRST',name:'',host:${J(WW)},n:1,max:6,mon:1,len:30,at:Date.now()-900000}])`, 1],
   ['create', `Net.kind='online';SET.name=${J(W24)};hostGame(0)`, 1],

@@ -32,7 +32,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
     LB.players=[{id:'me1',pid:'dme1',name:'Wren'},{id:'p2',pid:'dp2',name:'Mara',fc:'ABCDEF'},{id:'p3',pid:'dp3',name:'Kestrel',fc:'GHJKMN'}];
     FR.fr=[{id:'am',fc:'ABCDEF',name:'Mara',st:'on'}];SET.max=6;SET.mon=1;SET.who='rand';lobbyUI();0`);
   const line = () => E(`$('lwho')&&!$('lwho').hidden?$('lwho').textContent:''`);
-  ok(await line() == 'Monster: random', tag + ': Random: "' + await line() + '"');
+  ok(await line() == '', tag + ': Random: the setup says it, no line: "' + await line() + '"');
   await shot('1-lobby-random');
   await E(`SET.who='pick';SET.pick=['dp2'];lobbyUI();0`);
   ok(await line() == 'Monster: Mara', tag + ': picked friend: "' + await line() + '"');

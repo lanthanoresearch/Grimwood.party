@@ -164,7 +164,7 @@ async function part1() {
 
   /* pause shows the code */
   await B.E(`togglePause(true)`);
-  ok(await B.E(`!$('pcBox').hidden&&$('pcCode').hidden&&/Open game/.test($('pcBox').textContent)&&/Share the link/.test($('pcOpen').textContent)`), 'pause says "open game" and offers the link, no code (an open game is found under Open games)');
+  ok(await B.E(`!$('pcBox').hidden&&$('pcCode').hidden&&/Open game/.test($('pcBox').textContent)&&!$('pcShare').hidden`), 'pause says "open game" and offers the link, no code (an open game is found under Open games)');
   await shot(B, 'pause-740x360', `!$('pause').hidden`);
   await B.p.setViewportSize({width: 390, height: 844}); await B.p.waitForTimeout(300); await shot(B, 'pause-390x844', `!$('pause').hidden`);
   await B.p.setViewportSize({width: 740, height: 360});
@@ -235,7 +235,7 @@ async function part3() {
      game on before Ada leaves; then the hand-over toasts below were already shown to someone else, earlier) */
   const early = srvLog.includes('game ' + code + ' host moved') || !await A.E('LB.host&&G.host');
   if (early) log('note: the server moved the host before Ada left (her page stalled): skipping the hand-over toast checks');
-  ok(/keeps going for the others/.test(await A.E(`askLeave();$('dlgP').textContent`)), 'leave dialog: the game keeps going for the others');
+  ok(/goes on without you/.test(await A.E(`askLeave();$('dlgP').textContent`)), 'leave dialog: the game keeps going for the others');
   await A.p.waitForTimeout(200);
   ok(await A.E(`document.activeElement&&document.activeElement.textContent`) == 'Stay', 'keys start on Stay, not Leave');
   await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
@@ -267,12 +267,12 @@ async function part3() {
     if (H3) {
       live = [H3];
       await H3.until(`othersHere()==0`, 'the others are gone', 15000);
-      ok(/close the entire game/.test(await H3.E(`askLeave();$('dlgP').textContent`)), 'the last real player is told it closes the entire game');
+      ok(/ends the game/.test(await H3.E(`askLeave();$('dlgP').textContent`)), 'the last real player is told it closes the entire game');
       await shot(H3, 'leave-last');
       await H3.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
       await H3.p.waitForTimeout(800);
       await H3.E(`$('codeIn').value='';openPlay();playView('join');$('codeIn').value='${code}';$('codeIn').oninput()`);
-      await H3.until(`/no game with that code/.test($('jn').textContent)`, 'the game is closed once nobody is in it');
+      await H3.until(`/No game with that code/.test($('jn').textContent)`, 'the game is closed once nobody is in it');
       await H3.E(`Net.send('list')`); await H3.p.waitForTimeout(600);
       ok(!(await H3.E(`(LB.list||[]).some(r=>r.code=='${code}')`)), 'and it is gone from the open games');
     }
@@ -296,7 +296,7 @@ async function part4() {
   await C3.until(`/Found it/.test($('jn').textContent)`, 'peek finds the private game by code');
   let t = Date.now();
   await C3.E(`$('codeIn').value='QQQQ';joinCode('QQQQ')`);
-  await C3.until(`/no game with that code/.test($('jn').textContent)`, 'none answer');
+  await C3.until(`/No game with that code/.test($('jn').textContent)`, 'none answer');
   const tNone = Date.now() - t; ok(tNone < 1500, 'no such game: answered in ' + tNone + ' ms');
   await D2.E(`for(let i=0;LB.players.length<CAP();i++)LB.players.push({id:'fake'+i,pid:'fake'+i,name:'Fake'+i,role:'h'});pushLobby()`);
   await D2.p.waitForTimeout(400);
@@ -320,7 +320,7 @@ async function part4() {
   await D2.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
   await D2.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('people'),false)}`);
   const rt = await D2.E(`$('et').textContent+' | '+$('es').textContent+' | '+$('tbl').textContent`); log('results', rt);
-  ok(/The monsters bled out/.test(rt) && /killed both/.test(rt) && /The first monster/.test(rt) && /The second monster/.test(rt), 'the results speak of both monsters and tell them apart');
+  ok(/They survived|killed them both/.test(rt) && /The first monster/.test(rt) && /The second monster/.test(rt), 'the results speak of both monsters and tell them apart');
   await close(D2, C3);
 }
 

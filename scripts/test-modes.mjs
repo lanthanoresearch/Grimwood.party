@@ -51,7 +51,7 @@ try {
     ok(await E(`G.inf&&G.len>1e6`), 'classic, no limit: no dawn');
     await E(`(()=>{const H=hunters();for(const h of H.slice(1))killH(h,'claw');return H.length})()`);
     const w0 = await run(1); ok(w0 == 'last', 'classic, no limit: the last one standing wins (' + w0 + ')');
-    ok(await E(`riseHead(G.R||result('last'))`) == 'Last one standing', 'the results say: Last one standing');
+    ok(await E(`endHead(G.R||result('last'))`) == 'Last one standing', 'the results say: Last one standing');
     ok(await E(`!monWon(result('last'))`), "and it is not the monster's win");
   }
   if (want('hunt')) {
@@ -68,7 +68,7 @@ try {
     await run(3); ok(await E(`hunters().filter(h=>h.ai&&alive(h)).some(h=>/hunt|fight|item/.test(h.ai.why))`), 'hunt: the AI hunters go after it (' + await E(`hunters().filter(h=>h.ai).map(h=>h.ai.why).join(',')`) + ')');
     await E(`(()=>{for(const m of monsters()){m.life=0;m.state='dead'}})()`);
     ok(await run(1) == 'people', 'hunt: kill it and the hunters win');
-    ok(/hunted it down/.test(await E(`riseHead(G.R)`)), 'results head: ' + await E(`riseHead(G.R)`));
+    ok(/^You killed it$/.test(await E(`endHead(G.R)`)), 'results head: ' + await E(`endHead(G.R)`));
     await fresh(); await night('hunt', 2); await run(2); await E(`G.t=G.len-1`); const wt = await run(3); ok(wt == 'time', 'hunt, 2 min: at dawn it got away (' + wt + ')');
     ok(await E(`monWon(G.R)`), "and that counts as the monster's night");
   }
@@ -105,7 +105,7 @@ try {
       }
       const w = await E(`G.winner`);
       ok(w == 'esc', 'objectives ' + sc + ': all stages done, they got out (' + w + ', ' + n + ' steps)');
-      ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(riseLine(G.R))`), '  line: ' + await E(`riseLine(G.R)`));
+      ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(endLine(G.R))`), '  line: ' + await E(`endLine(G.R)`));
     }
     /* the car or truck: nobody at it when its time is up: the engine dies, the night goes on, start it again */
     await fresh();

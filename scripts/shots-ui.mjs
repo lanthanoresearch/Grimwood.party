@@ -33,7 +33,7 @@ const SCREENS = [
   ['name', `openCust('body');$('nm').focus()`, 4],
   ['play', `Net.kind='online';Net.who={n:5,g:1,open:2};openPlay()`, 2],
   ['play-off', `Net.kind='off';openPlay()`, 2],
-  ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg('Found it. Tap Join.','good',{name:'Late night run',host:'Mara',n:3,max:6,mon:1,len:20})`, 2],
+  ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg('Found it','good',{name:'Late night run',host:'Mara',n:3,max:6,mon:1,len:20})`, 2],
   ['open', `Net.kind='online';openPlay();playView('open');openList([{code:'ABCD',name:'Late night run',host:'Mara',n:2,max:4,mon:1,len:20,at:Date.now()-120000},{code:'WXYZ',name:'',host:'Tobin',n:5,max:6,mon:2,len:45,at:Date.now()},{code:'QRST',name:'Campfire',host:'Ines',n:1,max:6,mon:1,len:30,at:Date.now()-900000}])`, 2],
   ['open-empty', `Net.kind='online';openPlay();playView('open');openList([])`, 2],
   ['create', `Net.kind='online';hostGame(0)`, 2],

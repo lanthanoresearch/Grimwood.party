@@ -26,11 +26,11 @@ for (const [nm, w, h, touch] of [['desk', 1280, 720, false], ['phone', 844, 390,
   await E(`$('bAdv').click()`); await p.waitForTimeout(500);
   for (const t of [0, 1, 2, 3]) {
     await E(`SET.opt={...SET.opt,tough:${t}};svL()`); await p.waitForTimeout(250);
-    await p.evaluate(() => document.querySelector('#toughH').scrollIntoView({block: 'center'}));
+    await p.evaluate(() => document.querySelector('#sTough').scrollIntoView({block: 'center'}));
     await p.waitForTimeout(200);
-    const txt = await E(`$('toughH').textContent`), vis = await p.isVisible('#toughH');
+    const txt = await E(`$('sTough').querySelector('[aria-pressed=true] small').textContent`), vis = await p.isVisible('#sTough');
     const life = [400, 700, 1100, 2500][t];
-    const good = vis && txt.startsWith(life + ' life') && /whoever plays it/.test(txt);
+    const good = vis && parseInt(txt) == life;
     console.log(nm, t, good ? 'ok  ' : 'FAIL', JSON.stringify(txt)); if (!good) fails++;
     await p.screenshot({path: `${out}/${nm}-tough${t}.png`});
   }

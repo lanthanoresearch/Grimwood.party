@@ -17,7 +17,7 @@ const CHATSET = `AGE.v='a';ageSave();Net.kind='online';Net.id='me1';Net.room=LB.
 const PROFP = rel => `${SOCIAL};PROF.want={id:'zz'};frOpen('prof');PROF.busy=0;PROF.err='';
   PROF.p={id:'zz',fc:'ZZZXYZ',name:'Milo',ap:ME.ap,rel:'${rel}',pr:{s:'night',g:{name:'Night of Foxes',n:3,cap:6}},st:{n:42,s:19,k:12,m:9,t:98000,w:187654,x:55,mp:4,f:Date.now()-90*864e5},
   ach:Object.fromEntries(ACH.slice(0,9).map((a,i)=>[a.id,Date.now()-i*864e5])),since:Date.now()-30*864e5,made:Date.now()-120*864e5,first:Date.now()-90*864e5,nfr:7};profDraw()`;
-const GAME = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false;buildTouch();window.__hunter=G.me.id};G.me.name='Alex'`;
+const GAME = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false;buildTouch();window.__hunter=G.me.id};G.me.name='Alex';$('hud').hidden=false;$('pz').hidden=!TOUCH;$('touch').hidden=!TOUCH`;
 const NIGHTON = `${GAME};Net.kind='online';Net.id='me1';Net.room=LB.code='K7QX';LB.in=true;LB.host=true;LB.solo=false;G.setup.solo=false;LB.players=[{id:'me1',name:'Alex'},{id:'p2',name:'Sam',fc:'ABCDEF'},{id:'p3',name:'Rosa',fc:'GHJKMN'}];CHAT.code='K7QX'`;
 const TIP = i => `coach.start();coach.i=${i};coach.sh=-1;coach.ok=0;coach.tick(0);coach.on=1`;
 const HIST = `store.set('hist',[{at:Date.now()-3600e3,t:900,len:1200,w:'dawn',me:1,P:[{id:1,n:'Alex',ok:1,lb:[1,1,1,1],bk:[0,0,0,0],lf:90,wl:1400,at:900},{id:2,n:'Sam',ok:0,how:'claw',lb:[1,1,1,1],bk:[0,0,0,0],lf:0,wl:400,at:600}],M:[{id:9,n:'Rosa',ok:1,k:1,lf:500,ml:900}]}])`;
@@ -32,8 +32,8 @@ export const SCREENS = [
   ['upd', `updShow('Updating the game','Getting the newest version. This only takes a moment.',.4)`],
   ['play', `Net.kind='online';Net.who={n:42,g:9,open:3};openPlay()`],
   ['play-off', `Net.kind='off';openPlay()`],
-  ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg('Found it. Tap Join.','good',{name:'Night of Foxes',host:'Sam',n:3,max:6,mon:1,len:20})`],
-  ['join-err', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg(typeof JERR!='undefined'?JERR.full:'That game is full. Every place is taken, by people or bots.','bad')`],
+  ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg('Found it','good',{name:'Night of Foxes',host:'Sam',n:3,max:6,mon:1,len:20})`],
+  ['join-err', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg(WHY.full,'bad')`],
   ['open', `Net.kind='online';openPlay();playView('open');openList(LB.list=[{code:'ABCD',name:'Night of Foxes',host:'Sam',n:3,max:6,mon:1,len:20,at:Date.now()-120000},{code:'WXYZ',name:'Old Mill',host:'Rosa',n:5,max:8,mon:2,len:45,at:Date.now()}])`],
   ['open-none', `Net.kind='online';openPlay();playView('open');openList(LB.list=[])`],
   ['create', `Net.kind='online';SET.name='Night of Foxes';hostGame(0)`],
@@ -45,8 +45,11 @@ export const SCREENS = [
   ['hist', `${HIST};openHist()`],
   ...['game', 'graphics', 'display', 'sound'].map(t => ['set-' + t, `openSet('${t}')`]),
   ...['gen', 'touch', 'kb', 'pad'].map(t => ['set-controls-' + t, `ctlTab='${t}';openSet('controls')`]),
+  ...['game', 'graphics', 'sound'].map(t => ['set-' + t + '-adv', `SFOLD.${t}=1;openSet('${t}')`]),
+  ...['gen', 'touch', 'kb', 'pad'].map(t => ['set-controls-' + t + '-adv', `SFOLD.${t}=1;ctlTab='${t}';openSet('controls')`]),
   ['set-access', `openSet('access')`],
   ['set-voice', `AGE.v='a';openSet('voice')`],
+  ['set-voice-adv', `AGE.v='a';SFOLD.voice=1;openSet('voice')`],
   ['set-notify', `openSet('notify')`],
   ['set-account', `Net.kind='online';ACCT.ready=true;ME.name='Alex';ME.fc='ABCDEF';openSet('account')`],
   ['fr-list', `${SOCIAL};frOpen()`],
@@ -55,7 +58,7 @@ export const SCREENS = [
   ['fr-me', `${SOCIAL};ME.name='Alex';ME.st={n:12,s:5,k:3,m:2,t:18000,w:40000};profOpen('me')`],
   ['fr-prof', PROFP('none')],
   ['fr-prof-friend', PROFP('fr')],
-  ['fr-prof-err', `${SOCIAL};PROF.want={id:'zz'};frOpen('prof');PROF.p={stub:1,id:'zz',name:'Milo'};PROF.err='This profile cannot be shown.';profDraw()`],
+  ['fr-prof-err', `${SOCIAL};PROF.want={id:'zz'};frOpen('prof');PROF.p={stub:1,id:'zz',name:'Milo'};PROF.err='This profile cannot be shown';profDraw()`],
   ['fr-more', `${SOCIAL};frOpen();frMore(FR.fr[0])`],
   ['nc-inv', `${SOCIAL};frInvIn({id:'f1',code:'KQ7D',name:'Rosa',g:{ph:'night',name:'Old Mill',n:5,cap:8}});ncReq({id:'r9',fc:'RQ9XYZ',name:'Nora'})`],
   ['ach-all', `achOpen('all')`],
@@ -77,7 +80,7 @@ export const SCREENS = [
   ['dlg-link', `Net.kind='online';linkShow({sc:'ABCDEFGH',ms:600e3})`],
   ['dlg-forget', `accForget({id:'q',name:'Sam'})`],
   ['dlg-friend-link', `Net.kind='online';ACCT.ready=true;frLinkLook({ok:1,fc:'ABCXYZ',name:'Milo',id:'zz'})`],
-  ['wait', `waitFor('Connection lost','Trying to get you back in. This can take a moment on a slow connection.')`],
+  ['wait', `waitFor('Connection lost','Getting you back in')`],
   ['cust-body', `ME.name='Alex';openCust('body')`],
   /* a night */
   ['sunset-one', `${GAME};mwCardFill([{k:'friend',n:'Sam'}]);$('hud').hidden=true;$('touch').hidden=true;$('pz').hidden=true;$('mwC').hidden=false;$('mwC').classList.add('on');skipBtn(1,()=>{})`, 1],
@@ -96,7 +99,7 @@ export const SCREENS = [
 ];
 
 /* everything closed, back on the main menu (in a night: back to the night, which goes on) */
-export const RESET = night => `for(const f of [()=>{$('load').hidden=true},()=>updHide(),()=>{$('toast').hidden=true},()=>{$('stall').hidden=true},()=>{capHide();$('cap').hidden=true},()=>skipBtn(0),()=>shareFallbackHide(),()=>dlgClose(true),()=>custMore(false),
+export const RESET = night => `for(const f of [()=>{for(const k in SFOLD)delete SFOLD[k]},()=>whHide(),()=>{$('load').hidden=true},()=>updHide(),()=>{$('toast').hidden=true},()=>{$('stall').hidden=true},()=>{capHide();$('cap').hidden=true},()=>skipBtn(0),()=>shareFallbackHide(),()=>dlgClose(true),()=>custMore(false),
   ()=>{MW.hold=1;$('mwC').hidden=true;$('mwC').classList.remove('on')},()=>{if(CHAT.quick)chatQuick(false)},()=>{PH.st='down';PH.slide=1;PH.sv=0;PH.thread=null;$('ph').hidden=true;document.body.classList.remove('phpk')},()=>{VC.live=false;$('vB').hidden=true;$('vT').textContent='';$('chT').hidden=true},
   ()=>{$('msg').style.opacity=0;$('tip').hidden=true;coach.on=0},()=>{if(GH.el){GH.el.hidden=true;GH.btn.hidden=true}},()=>{$('rot').hidden=true;$('edit').hidden=true},
   ()=>{const h=G.ents&&G.phase=='play'&&G.ents.find(e=>window.__hunter==e.id);if(h)G.me=h},

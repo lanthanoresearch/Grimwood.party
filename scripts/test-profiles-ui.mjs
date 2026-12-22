@@ -155,7 +155,7 @@ async function part3() {
   await A.E(`$('bGo').click()`); await A.until(`G.phase=='play'`, 'the night starts');
   /* Bram, with the code, during the night: he waits for the next one */
   await B.E(`openPlay();playView('join');joinCode('${code}')`);
-  await B.until(`/next one/.test($('jn').textContent)`, 'Bram is told he will be in for the next night');
+  await B.until(`/next night/.test($('jn').textContent)`, 'Bram is told he will be in for the next night');
   await shot(B, '09-join-next-night-phone');
   ok(await B.E(`G.phase=='menu'`) && !(await A.E(`G.ents.some(e=>e.name=='Bram')`)), 'he is not put into the night');
   /* the night ends: on the results he joins the party; Play again takes him in */
@@ -163,7 +163,7 @@ async function part3() {
   await A.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
   await A.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('dawn'),false)}`);
   await A.until(`LB.players.some(p=>p.name=='Bram')`, 'on the results, the host lets Bram into the party', 20000);
-  await B.until(`/next one starts with you/.test($('jn').textContent)`, 'Bram hears that the next night starts with him');
+  await B.until(`/next night/.test($('jn').textContent)`, 'Bram hears that the next night starts with him');
   await A.E(`$('bAgain').click()`);
   await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code}'&&G.me&&G.me.name=='Bram'`, 'Play again: Bram is in the next night with everyone', 60000);
   /* the pause card: a private game shows its code */
