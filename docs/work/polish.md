@@ -190,3 +190,9 @@ a killable monster that regenerates (balance.md), realistic crawling (motion.md)
 
 ## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
 - 'Make sure that everything is updated and runs really well': highest textures, graphics and animations on high; the game loop really good; devices never glitch, bug or break; universal quality. Final pass checks every item of messages 83-86.
+
+## Added later (owner message 87)
+- "Put every single thing in", "test everything", "be thorough", fast, runs on devices; top-tier 3D models, animations,
+  textures and lighting, a really realistic world; max settings for high-end machines, and phones run it without
+  heating up (a battery-friendly low preset: frame cap, lower resolution, cheaper shaders). All systems work with each
+  other; nothing breaks or glitches; online play is smooth and fun.
