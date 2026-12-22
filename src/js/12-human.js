@@ -4,7 +4,7 @@
 let HUM = null;                      // {va, lods:[[offset,count]], nv, head}
 let HUMF = .002, HUMNECK = 1.45, HUMSPLIT = 1.05, HUMEYE = null, HUMLAND = null;
 const HUMV = 44;                     // bytes per vertex (see the bake for the layout)
-const HUMVER = 2;                    // bump whenever human.bin is re-baked (assets are cached for a day)
+const HUMVER = 3;                    // bump whenever human.bin is re-baked (assets are cached for a day)
 const HGRIP = {L: [0, 0, 1], R: [0, 0, 1]};  // rest-pose direction a held rod runs through each fist
 let HFING = null;                    // finger chains per hand, rest pose: [{j:[3 joints], a:[3 axes]}] x5
 let CHNB = BN;                       // bone matrices the shader gets (18 on GPUs with few vertex uniforms)

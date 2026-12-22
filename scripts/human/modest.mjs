@@ -6,6 +6,7 @@
 //   - each trouser leg likewise, from the crotch to the knee, hanging from the seat;
 //   - the chest and shoulders above are smoothed; the woman's bust is reduced to a soft, single form;
 //   - every body shape (woman, heavy, thin, strong) goes through the same treatment, so no mix brings anything back;
+//   - the boots are made whole: a boot's shape instead of a squashed bare foot;
 //   - normals are made again from the new shape and the baked shading (ambient occlusion, cavities) is evened out.
 // Heights never change (but for the few points between the legs), so the painted hems, collars and seams stay where they were. Running it twice is refused.
 // Usage: node scripts/human/modest.mjs [in.bin] [out.bin]
@@ -170,17 +171,93 @@ for (let m = 0; m < 4; m++) {
   for (const i of Z) f32[i * 11 + 1] = out[i * 3 + 1];
   console.log('drawn taut between the legs:', Z.length, 'points');
 }
+/* ---- boots. The first step only squashed the bare foot: its toes lay folded into each other, stuck out of a chopped
+   toe end, and their undersides showed red (the inside of a body) at the soles. Below the ankle everything is taken
+   away and a boot is built there instead, from the ring round the ankle down the sides and in under the sole: a grid of
+   NC columns and NR rows, of which the farther bodies take every second and every fourth. It uses the vertices the foot
+   had (their number stays), and far fewer triangles. ---- */
+const NC = 48, NR = 16;
+const boots = [];
+for (const sd of [1, -1]) {
+  const [an, ba] = [H.joints.anL, H.joints.baL].map(j => [j[0] * sd, j[1], j[2]]);
+  const C = [], inC = new Uint8Array(nv), edge = new Set(); for (let i = 0; i < nv; i++) if (body[i] && f32[i * 11] * sd > 0 && abs(f32[i * 11]) < .4 && f32[i * 11 + 1] < .115) { C.push(i); inC[i] = 1 }
+  for (const i of C) for (const j of AD[i]) if (!inC[j]) edge.add(j);
+  const pt = i => [f32[i * 11], f32[i * 11 + 1], f32[i * 11 + 2]], R_ = [...edge], c = [0, 1, 2].map(k => R_.reduce((s, i) => s + pt(i)[k], 0) / R_.length);
+  const ring = R_.map(i => { const p = pt(i); return {a: atan2(p[0] - c[0], p[2] - c[2]), r: hypot(p[0] - c[0], p[2] - c[2]), y: p[1]} }).sort((p, q) => p.a - q.a);
+  const ringAt = a => { let k = ring.findIndex(q => q.a > a); if (k < 0) k = 0; const q = ring[k], p = ring[(k + ring.length - 1) % ring.length], d = ((q.a - p.a) % TAU + TAU) % TAU || 1, t = (((a - p.a) % TAU + TAU) % TAU) / d; return [lerp(p.r, q.r, t), lerp(p.y, q.y, t)] };
+  /* the boot, solid: is (x, h, z) in it? heel, waist, ball and a round toe box, along the line from the ankle to the ball */
+  const z0 = -.05, z1 = ba[2] + .062, W = [[0, .036], [.2, .037], [.42, .036], [.7, .047], [.85, .046], [1, .042]], TOP = [[0, .13], [.42, .125], [.52, .1], [.66, .078], [.82, .066], [1, .054]];
+  const curve = (P, u) => { let k = 1; while (k < P.length - 1 && P[k][0] < u) k++; return lerp(P[k - 1][1], P[k][1], smooth(P[k - 1][0], P[k][0], u) * .5 + clamp((u - P[k - 1][0]) / (P[k][0] - P[k - 1][0])) * .5) };
+  const solid = (x, h, z) => {
+    const u = (z - z0) / (z1 - z0); if (u < 0 || u > 1) return false;
+    const w = curve(W, u) + (h < .021 ? .003 : 0), t = max(0, (h - .026) / (curve(TOP, u) - .026)), q = abs(x - (an[0] + (ba[0] - an[0]) * (z - an[2]) / (ba[2] - an[2]))) / w;
+    const e = u > .72 ? (u - .72) / .28 : u < .17 ? (.17 - u) / .17 : 0;
+    return e ** 2.3 + q ** 2.3 + (u < .17 ? 0 : t ** 2.4) <= 1;
+  };
+  const out_ = (a, h) => { let r = .3; while (r > 0 && !solid(c[0] + sin(a) * r, h, c[2] + cos(a) * r)) r -= .003; if (r <= 0) return 0; let lo = r, hi = r + .003; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; solid(c[0] + sin(a) * m, h, c[2] + cos(a) * m) ? lo = m : hi = m } return lo };
+  /* the way from the ring down to the middle of the sole, for each direction round the ankle, measured along it */
+  const NA_ = 180, NH = 70, ways = [];
+  for (let k = 0; k < NA_; k++) {
+    const a = -PI + k / NA_ * TAU, [r0, y0] = ringAt(a), w = [[r0, y0, 0]];
+    const add = (r, h) => { const l = w[w.length - 1]; w.push([r, h, l[2] + hypot(r - l[0], h - l[1])]) };
+    for (let j = 1; j <= NH; j++) { const h = y0 * (1 - j / NH), sh = r0 * lerp(.9, 1, smooth(.05, y0, h)), f = out_(a, max(h, .0001)), m = clamp(.5 + .5 * (f - sh) / .014), top = smooth(y0, y0 - .012, h); add(lerp(r0, lerp(sh, f, m) + .014 * m * (1 - m), top) - (h < .004 ? .002 : 0), h) }
+    for (let j = 1; j <= 12; j++) add(w[NH][0] * (1 - j / 12), 0);
+    ways.push(w);
+  }
+  const way = (k, s) => { const w = ways[k], L = s * w[w.length - 1][2]; let j = 1; while (j < w.length - 1 && w[j][2] < L) j++; const t = clamp((L - w[j - 1][2]) / (w[j][2] - w[j - 1][2] || 1)); return [lerp(w[j - 1][0], w[j][0], t), lerp(w[j - 1][1], w[j][1], t)] };
+  /* columns: closer together where the sole's outline is long (the toe), so they come down evenly spread */
+  const cum = [0]; for (let k = 0; k < NA_; k++) { const p = ways[k][NH], q = ways[(k + 1) % NA_][NH], d = TAU / NA_, l = hypot(p[0] - q[0], d * (p[0] + q[0]) / 2); cum.push(cum[k] + l + .3 * d * .06) }
+  const cols = []; for (let n = 0; n < NC; n++) { const L = n / NC * cum[NA_]; let k = 0; while (k < NA_ - 1 && cum[k + 1] < L) k++; cols.push(k + (L - cum[k]) / (cum[k + 1] - cum[k])) }
+  boots.push({C, inC, c, an, ways, cols, NH, ringA: i => { const p = pt(i); return atan2(p[0] - c[0], p[2] - c[2]) }, NA_});
+}
+const lods = [], newIdx = [];
+for (const [o, n] of H.lods) { const T = []; for (let t = o; t < o + n; t += 3) if (!boots.some(b => b.inC[idx[t]] || b.inC[idx[t + 1]] || b.inC[idx[t + 2]])) T.push(idx[t], idx[t + 1], idx[t + 2]); lods.push(T) }
+for (const b of boots) {
+  const {ways, cols, NH, c, an, C, NA_} = b, along = (w, L) => { let j = 1; while (j < w.length - 1 && w[j][2] < L) j++; const t = clamp((L - w[j - 1][2]) / (w[j][2] - w[j - 1][2] || 1)); return [lerp(w[j - 1][0], w[j][0], t), lerp(w[j - 1][1], w[j][1], t)] };
+  /* rows: down to the sole's edge evenly, then the edge once more a little way in, and the middle */
+  const at = (row, col) => {
+    const q = cols[col], k = floor(q), t = q - k, a = -PI + q / NA_ * TAU, P2 = [ways[k], ways[(k + 1) % NA_]].map(w => { const L = w[NH][2]; return row < NR - 1 ? along(w, L * (row + 1) / (NR - 1)) : [w[NH][0] - .007, 0] });
+    const r = lerp(P2[0][0], P2[1][0], t); return [c[0] + sin(a) * r, lerp(P2[0][1], P2[1][1], t), c[2] + cos(a) * r];
+  };
+  const mean = m => { const R_ = []; for (const i of C) for (const j of AD[i]) if (!b.inC[j]) R_.push(j); return [0, 1, 2].map(k => R_.reduce((s, i) => s + m16[i * 15 + m * 3 + k], 0) / R_.length) }, M = [0, 1, 2, 3, 4].map(mean);
+  const B = an[0] > 0 ? [12, 13] : [15, 16], vid = (r, k) => C[r * NC + k % NC], mid = C[NR * NC]; if (C.length <= NR * NC) throw 'too few vertices for a boot';
+  for (let n = 0; n < C.length; n++) {
+    const i = C[n], p = n < NR * NC ? at(floor(n / NC), n % NC) : [c[0] + (H.joints.baL[0] * Math.sign(c[0]) - c[0]) * .3, 0, c[2] + .04], o = i * ST;
+    kS[i] = 1; for (let k = 0; k < 3; k++) out[i * 3 + k] = p[k]; f32[i * 11 + 1] = p[1];
+    /* a woman's foot is a little smaller; for the rest every body wears the same boot */
+    const d = smooth(.115, .05, p[1]); for (let m = 0; m < 5; m++) for (let k = 0; k < 3; k++) m16[i * 15 + m * 3 + k] = round(M[m][k] - (m == 0 && k != 1 ? (p[k] - an[k]) * .06 * d * 1e4 : 0));
+    /* the shin carries the top, the foot the rest */
+    const w = round(.62 * smooth(.055, .125, p[1]) * 255); u8.set([255 - w, w, 0, 0, B[1], B[0], 0, 0], o + 20);
+    /* leather all over: no ear, lip or nail, the boot's field by height */
+    u8[o + 15] = 124; u8[o + 17] = u8[o + 18] = 0; u8[o + 19] = p[1] < .003 ? 190 : 245; i8[o + 30] = clamp(round((H.land.boot - p[1]) / .002), -127, 127); u8.fill(0, o + 36, o + 41);
+  }
+  lods.forEach((T, l) => {
+    const st = [1, 2, 4, 4][l], rows = []; for (let r = 0; r < NR - 2; r += st) rows.push(r); rows.push(NR - 2, NR - 1);
+    const cs = []; for (let k = 0; k < NC; k += st) cs.push(k);
+    /* the hole left in this level's mesh, in order */
+    const E = new Map(), [o, n] = H.lods[l]; for (let t = o; t < o + n; t += 3) { const v = [idx[t], idx[t + 1], idx[t + 2]]; if (v.some(i => b.inC[i])) for (let k = 0; k < 3; k++) { const x = v[k], y = v[(k + 1) % 3]; if (!b.inC[x] && !b.inC[y]) E.set(x, y) } }
+    const loop = [...E.keys()].sort((x, y) => b.ringA(x) - b.ringA(y)), q = loop.length, m = cs.length, ang = k => -PI + cols[cs[k % m]] / NA_ * TAU + (k >= m ? TAU : 0), la = k => b.ringA(loop[k % q]) + (k >= q ? TAU : 0);
+    /* sewn to the first row: whichever side is behind steps on (upward columns run the same way round on both) */
+    let i = 0, j = 0; const tri = (x, y, z) => T.push(x, y, z);
+    while (i < q || j < m) { const x = loop[i % q], y = vid(rows[0], cs[j % m]); if (j >= m || i < q && la(i + 1) + la(i) < ang(j + 1) + ang(j)) { tri(x, y, loop[(i + 1) % q]); i++ } else { tri(x, y, vid(rows[0], cs[(j + 1) % m])); j++ } }
+    for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < m; k++) { const a = vid(rows[r], cs[k]), e = vid(rows[r], cs[(k + 1) % m]), f = vid(rows[r + 1], cs[k]), g = vid(rows[r + 1], cs[(k + 1) % m]); tri(a, f, e); tri(e, f, g) }
+    for (let k = 0; k < m; k++) tri(vid(rows[rows.length - 1], cs[k]), mid, vid(rows[rows.length - 1], cs[(k + 1) % m]));
+  });
+}
+{ let o = 0; H.lods = lods.map(T => { const r = [o, T.length]; o += T.length; for (const v of T) newIdx.push(v); return r }) }
+const boot_ = new Uint8Array(nv); for (const b of boots) for (const i of b.C) boot_[i] = 1;
+const idx2 = Uint16Array.from(newIdx), tris2 = idx2.subarray(0, H.lods[0][1]);
 /* ---- normals of the new shape; the baked shading evened out (no dark lines where creases were) ---- */
 const NN = new Float32Array(nv * 3);
-for (let t = 0; t < tris.length; t += 3) {
-  const [a, b, c] = [tris[t] * 3, tris[t + 1] * 3, tris[t + 2] * 3], u = [0, 1, 2].map(k => out[b + k] - out[a + k]), v = [0, 1, 2].map(k => out[c + k] - out[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+for (let t = 0; t < tris2.length; t += 3) {
+  const [a, b, c] = [tris2[t] * 3, tris2[t + 1] * 3, tris2[t + 2] * 3], u = [0, 1, 2].map(k => out[b + k] - out[a + k]), v = [0, 1, 2].map(k => out[c + k] - out[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
   for (const o of [a, b, c]) for (let k = 0; k < 3; k++) NN[o + k] += n[k];
 }
 for (const [off, sc] of [[15, 127], [19, 255]]) {
   let A = new Float32Array(nv); for (let i = 0; i < nv; i++) A[i] = u8[i * ST + off] / sc;
-  for (let it = 0; it < 60; it++) { const B = Float32Array.from(A); for (let i = 0; i < nv; i++) { if (!kS[i]) continue; let s = 0; for (const j of AD[i]) s += A[j]; if (AD[i].length) B[i] = lerp(A[i], s / AD[i].length, .7 * kS[i]) } A = B }
+  for (let it = 0; it < 60; it++) { const B = Float32Array.from(A); for (let i = 0; i < nv; i++) { if (!kS[i] || boot_[i]) continue; let s = 0; for (const j of AD[i]) s += A[j]; if (AD[i].length) B[i] = lerp(A[i], s / AD[i].length, .7 * kS[i]) } A = B }
   /* the seat and the front of the body are open to the light; only the inside of the thighs and the armpits stay darker */
-  for (let i = 0; i < nv; i++) if (kS[i]) { const lo = max(kT[i], .0) * .86; u8[i * ST + off] = round(clamp(max(A[i], lerp(A[i], lo, kS[i]))) * sc) }
+  for (let i = 0; i < nv; i++) if (kS[i] && !boot_[i]) { const lo = max(kT[i], .0) * .86; u8[i * ST + off] = round(clamp(max(A[i], lerp(A[i], lo, kS[i]))) * sc) }
 }
 let moved = 0;
 for (let i = 0; i < nv; i++) {
@@ -192,5 +269,5 @@ for (let i = 0; i < nv; i++) {
 H.modest = 1; H.femFixed = 1;
 let hb = Buffer.from(JSON.stringify(H)); while (hb.length % 4) hb = Buffer.concat([hb, Buffer.from(' ')]);
 const len = Buffer.alloc(4); len.writeUInt32LE(hb.length);
-writeFileSync(dst, Buffer.concat([Buffer.from('GWH1'), len, hb, Buffer.from(u8.buffer), Buffer.from(mor.buffer), Buffer.from(idx.buffer)]));
+writeFileSync(dst, Buffer.concat([Buffer.from('GWH1'), len, hb, Buffer.from(u8.buffer), Buffer.from(mor.buffer), Buffer.from(idx2.buffer)]));
 console.log('wrote', dst, '- moved up to', (moved * 1000).toFixed(0), 'mm');

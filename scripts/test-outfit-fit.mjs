@@ -277,9 +277,17 @@ if (part != '1') {
   /* the shader really has the rule the CPU copy above uses, and it is the last word before skin */
   const fs = await g.E('charFS()'), rule = `if(surf==0&&p.y<${(HU.NECK - .02).toFixed(3)}&&p.y>.5&&abs(p.x)<.38)surf=8;`, i0 = fs.indexOf(rule), i1 = fs.indexOf('if(surf==0){/* skin */');
   const chk = (n, ok, x = '') => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${n}${x ? '  ' + x : ''}`); if (!ok) fails++ };
+  /* everything in the shape it was made in */
+  const still = new Float32Array(HU.BN * 16); for (let b = 0; b < HU.BN; b++) for (let k = 0; k < 4; k++) still[b * 16 + k * 5] = 1;
   for (const [ln, A] of looks) if (A.ol || A.sc) for (const fine of [1, 0]) {
     const {o} = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify({hat: 0, f: 0, sc: 0, ...A})}}),${fine})`), H = clothHoles(o);
     if (H.length || fine) chk(`no holes in the cloth: ${ln}${fine ? '' : ' (far)'}`, !H.length, H.slice(0, 6).map(e => `${(e.l * 100).toFixed(1)} cm round at ${e.p.map(v => v.toFixed(2))}`).join('; '));
+  }
+  /* the body is whole: its inside (drawn as raw flesh, for torn bodies) shows nowhere from outside, the boots least of all */
+  for (const l of [0, 1, 2]) {
+    let n = 0, at = ''; const ix = HU.idx.subarray(HU.lods[l][0], HU.lods[l][0] + HU.lods[l][1]);
+    for (const D of DIRS) { const F = frame(640, 640); draw(F, camera(D, [0, .9, .03], 640, 640, 330), skin({...HU, u8: HU.u8, n: nv}, still, [0, 0, 0, 0, 0]).P, ix, 0); for (let q = 0; q < F.id.length; q++) if (F.id[q] == 0 && !F.fr[q]) { const i = ix[F.tri[q]]; if (bf[i * 11 + 1] < HU.NECK) { n++; at = [0, 1, 2].map(k => bf[i * 11 + k].toFixed(2)) } } }
+    chk(`the body and its boots are closed, detail ${l}`, n < 4, n ? n + ' pixels, last at ' + at : '');
   }
   chk('the body is never drawn without its underclothes (shader rule)', i0 > 0 && i1 > i0 && !/surf=0/.test(fs.slice(i0, i1)));
   /* every triangle from the collar to the middle of the thigh, at each level, with the shader's edge noise at its worst */
