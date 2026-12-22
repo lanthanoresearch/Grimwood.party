@@ -30,6 +30,7 @@ const ALLOW = [
   [/^ach-/, /./, 'what each achievement asks for'],
   [/^fr-(me|prof)/, /^(Have|Get|Be|Make|Change|Lose|Bleed|Survive|Play|Kill|Find|Walk) .*\.$/, 'what each achievement asks for'],
   [/./, /^One of you is the thing in the trees\.$/, 'the line under the title'],
+  [/./, /^Also .*, /, 'the names of achievements'],
   [/^(cust-)/, /./, 'Customize (its own rules: 93-customize)'],
 ];
 const bad = [], seen = new Set(), ok = (n, t) => ALLOW.some(([s, w]) => s.test(n) && w.test(t));

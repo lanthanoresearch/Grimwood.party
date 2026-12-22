@@ -875,7 +875,8 @@ function advSum(c, o) {
   if (!al && !c.fill) L.push('No AI players'); else if ((o.comp ?? 1) != 1) L.push(pick('sComp', o.comp) + ' AI players');
   if (o.ff === false) L.push('No friendly fire');
   if (!al && c.late === false) L.push('No joining mid-game');
-  $('advSum').textContent = L.join(' · ') || 'Standard';
+  /* one change by its name, more as a number: a cut-off list tells nobody anything */
+  $('advSum').textContent = L.length > 1 ? L.length + ' changed' : L[0] || 'Standard'; $('bAdv').title = L.length > 1 ? L.join(', ') : '';
   $('bAdv').classList.toggle('chg', !!L.length);
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */

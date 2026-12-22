@@ -107,6 +107,7 @@ button[aria-pressed=true]>.sy{color:inherit}
  #hostOnly>.advb{grid-column:auto;min-height:36px;margin-top:2px;padding:0 10px;gap:8px}#hostOnly.ro>.advb,#hostOnly>.advb:only-of-type{grid-column:1/-1}
  #modeD{padding-bottom:4px;margin-top:-9px}
  .srl .sy{margin-right:6px}
+ #advO .seg.step,#advO #gnRow input{width:min(190px,22vw)}#advO .seg.step .sa{width:32px}#advO .wh{margin-left:4px}
  #lobby.solo #hostOnly .f{min-height:36px}
 }
 
@@ -125,4 +126,13 @@ button[aria-pressed=true]>.sy{color:inherit}
  body.tc #msg{left:22%;right:22%}
  #mwC{bottom:auto;top:calc(8vh + var(--st))}#cap{padding:calc(8vh + var(--st)) 20px 12vh}#capT{font-size:clamp(26px,9vh,44px)}#capS{margin-top:6px;font-size:15px}
 }
+/* the smallest phones held sideways */
+@media (max-width:720px) and (max-height:500px) and (min-aspect-ratio:4/5){
+ #pane:not([data-two]){grid-template-columns:minmax(0,1fr)}
+ .mb{gap:9px;padding:0 11px}.mb small{font-size:11px}
+ #hostOnly>.advb:first-of-type small{display:none}#hostOnly.ro>.advb:first-of-type small{display:block}
+}
+@media (max-height:380px) and (min-aspect-ratio:4/5){#lobby.solo #hostOnly .f{min-height:34px}#lobby.solo #hostOnly .seg .sa,#lobby.solo #hostOnly .seg>button[data-v]{min-height:31px}#hostOnly>.advb{min-height:33px}}
 html.calm .sfold .chev,html.calm .whp{transition:none;animation:none}
+/* nothing of the night (the aiming dot, what someone just said) shows through the pause screen, How to play or the results */
+body:has(#pause:not([hidden]),#how:not([hidden]),#end:not([hidden])) :is(#hud,#aimdot,#aimring){visibility:hidden}
