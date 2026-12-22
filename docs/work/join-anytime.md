@@ -161,6 +161,8 @@ person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, 
 - How they fall: they sink down and lie out along the ground (never folded up on their knees, never through the air in slow
   motion, still within about three seconds), on every page the same, monsters too. Never in a campfire: they sink away from one, and
   no dead body rests inside a ring of stones (`firesBy`, 41-ragdoll). `scripts/test-leave-lie.mjs` measures it.
+  Not perfect yet: about one monster in 25 comes to rest on its side with its head 0.5 to 0.9 m up, and now and then a foot that starts
+  inside a log or a stone is pushed out of it in one frame (the test prints the fastest part, it does not fail on it).
 - Nobody treats a disconnected person as there: they cannot be asked for what they hold, and a question under way is dropped.
 - The results: "Disconnected, but alive" (never "walked out", and not counted among those who did), and one row a person: someone who
   left and came back in is listed once, as who they were last, with what they did before added. In a night nobody walked out of
@@ -173,4 +175,4 @@ person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, 
   In Hunt a disconnected person who dies comes back to life when their player is here again.
 - Open woods (no end of the night): a disconnected person keeps their place there too; when no place is left the server opens
   another open woods for the next people.
-Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-lie.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.
+Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-lie.mjs`, `scripts/test-leave-ui.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.
