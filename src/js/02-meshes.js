@@ -138,7 +138,7 @@ function* netsGen(pr,res){let lo=[9,9,9],hi=[-9,-9,-9];for(const q of pr){if(q.s
   for(let c=0;c<8;c++)for(const b of[1,2,4])if(!(c&b)){const d=c|b;if((m>>c&1)!=(m>>d&1)){const u=g[i+(c&1)+(c>>1&1)*sy+(c>>2)*sz],w=g[i+(d&1)+(d>>1&1)*sy+(d>>2)*sz],t=u/(u-w);X+=(c&1)+(b==1?t:0);Y+=(c>>1&1)+(b==2?t:0);Z+=(c>>2)+(b==4?t:0);n++}}
   id[i]=vs.length;vs.push([lo[0]+(x+X/n)*res,lo[1]+(y+Y/n)*res,lo[2]+(z+Z/n)*res])}
  const q4=(a,b,c,d,f)=>{if(a<0||b<0||c<0||d<0)return;f?ix.push(a,c,b,a,d,c):ix.push(a,b,c,a,c,d)};
- for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const i=(z*ny+y)*nx+x,s=g[i]<0;if(s!=g[i+1]<0)q4(id[i],id[i-sy],id[i-sy-sz],id[i-sz],!s);if(s!=g[i+sy]<0)q4(id[i],id[i-sz],id[i-sz-1],id[i-1],!s);if(s!=g[i+sz]<0)q4(id[i],id[i-1],id[i-1-sy],id[i-sy],!s)}
+ yield;for(let z=1;z<nz-1;z++,yield)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const i=(z*ny+y)*nx+x,s=g[i]<0;if(s!=g[i+1]<0)q4(id[i],id[i-sy],id[i-sy-sz],id[i-sz],!s);if(s!=g[i+sy]<0)q4(id[i],id[i-sz],id[i-sz-1],id[i-1],!s);if(s!=g[i+sz]<0)q4(id[i],id[i-1],id[i-1-sy],id[i-sy],!s)}
  return[vs,ix]}
 function sdN(pr,p){const e=.003;return norm([sdAll(pr,p[0]+e,p[1],p[2])-sdAll(pr,p[0]-e,p[1],p[2]),sdAll(pr,p[0],p[1]+e,p[2])-sdAll(pr,p[0],p[1]-e,p[2]),sdAll(pr,p[0],p[1],p[2]+e)-sdAll(pr,p[0],p[1],p[2]-e)])}
 const CAR={w:.92,l:2.25,h:1.42};

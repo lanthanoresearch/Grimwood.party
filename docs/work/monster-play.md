@@ -73,7 +73,7 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   always counts); aim magnetism toward the chest, full inside 15 degrees, none past 30. A swing at a locked hunter is a
   charge and a lunge: the blow falls .36 s after the swing starts from 2.4 m or closer, .14 s later per metre further
   (.75 s at most); from further off the claws wait and come round in the last .36 s. The heading points at where the
-  hunter will be when the blow falls (their velocity times the time left, at most 3 m), may turn .5 rad/s for .15 s, then
+  hunter will be when the blow falls (their velocity times the time left, at most 4.2 m), may turn .5 rad/s for .15 s, then
   is committed; the lunge (up to 10 m/s) runs along it until that point is 1.1 m ahead. When the blow falls the claws
   take them within 2.3 m centre to centre and 20 degrees of where it faces; out to +.6 m and 45 degrees the tips rake
   (11-20 damage). A player's well aimed blow (aim ray within .42 m of the body) at the hunter it locked on to always
@@ -127,5 +127,10 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   Aim dot, hunter: rocks come down within 0.22 m of the dot, the shotgun's dot 0.00 deg off the shot.
   So the dodge is a sideways break as the charge starts (from 3.5 m), or within 0.2 s from 4.5 m; up close, running
   straight or turning late you are caught. Faster hunter acceleration (motion stream) would widen the window.
+  Re-measured with the sweeping claw (monster-combat fix round 1: full blow only within .25-.42 m of the line it
+  drives along, lead up to 4.2 m; 'grab' = full claw, 20+): sidestep as it swings grab/rake/rake/rake; 0.2 s late
+  grab/grab/rake/rake; cuts back at once grab/rake (1 of 4 full)/rake/rake; 0.2 s late grab/grab/grab/rake;
+  standing (aim error 0-20 deg) and running away always grab; running across already grab/grab/rake (20 of 24 led
+  runners taken in full). Before the fix every sideways break and cut-back was hit in full (20 of 20 and 8 of 8).
 - Gameplay tests run Chromium with the GPU in process (scripts/lib-gp.mjs): on a loaded machine the separate GPU process
   was killed for memory.

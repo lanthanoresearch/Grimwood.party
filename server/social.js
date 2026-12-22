@@ -147,7 +147,33 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const accByTok = tok => { if (typeof tok != 'string' || tok.length > 80) return null; const id = byTok.get(H(tok)); return id && ACC.byId[id] || null; };
   const pvOf = a => ({...PV0, ...a.pv});
   const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made,
-    devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length});
+    devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length, age: ageView(a)});
+  /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
+     Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
+     never the birthday itself, not even its day. A minor's account cannot be switched to adult before that day; on
+     that day it becomes adult by itself. (An exact day, from an older page or account, is rounded up the same way.) */
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const monthOf = at => { const [y, m, d] = at.split('-').map(Number); if (d === 1) return at; const t = new Date(Date.UTC(y, m, 1)); return t.toISOString().slice(0, 7) + '-01'; };
+  const today = () => new Date().toISOString().slice(0, 10);
+  function ageOfAcc(a) {
+    const g = a && a.age; if (!g) return '';
+    if (g.v == 'm' && DAY_RE.test(g.at) && monthOf(g.at) !== g.at) { g.at = monthOf(g.at); save(); }
+    if (g.v == 'm' && DAY_RE.test(g.at) && g.at <= today()) { a.age = {v: 'a', set: Date.now(), was: 'm'}; save(); }
+    return a.age.v == 'a' ? 'a' : 'm';
+  }
+  const ageView = a => { const v = ageOfAcc(a); return v ? {v, at: v == 'm' ? a.age.at : undefined} : null; };
+  function setAge(a, m) {
+    const cur = ageOfAcc(a), v = m.v == 'a' ? 'a' : m.v == 'm' ? 'm' : '';
+    if (!v) return {err: 'Unknown answer.'};
+    if (cur == 'm' && v == 'a') return {ok: 1, age: ageView(a), kept: 1};   // a minor stays one until the day they turn 18
+    if (v == 'm') {
+      let at = String(m.at || ''); const t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
+      if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
+      at = monthOf(at);
+      a.age = {v: 'm', at, set: Date.now()};
+    } else a.age = {v: 'a', set: Date.now()};
+    save(); return {ok: 1, age: ageView(a)};
+  }
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
   const isOn = a => !!(socks.get(a.id) && socks.get(a.id).size);
   // someone is "there" when a socket of theirs is open and its page is showing (a hidden tab gets a push instead)
@@ -308,6 +334,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     }
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
+    if (op == 'age') { const r = setAge(a, m); for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r}); return reply(r); }
     if (op == 'save') {
       const old = a.name, oldAp = JSON.stringify(a.ap || null);
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
@@ -330,6 +357,11 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       }
       achAdd(a, m.ach); save();
       return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
+    }
+    if (op == 'ach') {   // achievements: add this device's, answer with all of them (another device's unlocks come back here)
+      if (!allow('ach:' + a.id, 30, 60e3)) return reply({err: 'Too many requests. Try again in a minute.'});
+      achAdd(a, m.ach); save();
+      return reply({ok: 1, ach: a.ach});
     }
     if (op == 'link') {   // "Use this account on another device": a code (and link) that works once, for ten minutes
       for (const [c, s] of signins) if (s.id == a.id || s.exp < Date.now()) signins.delete(c);
@@ -390,7 +422,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       tell(a, snapshot(a));
       return reply({ok: 1, sent: 1, id: b.id, name: b.name || ''});
     }
-    const b = other(m.id);
+    // (block and report also work by friend code: people met in a game are known by the code their game passes on)
+    const b = other(m.id) || (m.op == 'blk' && m.fc ? ACC.byId[byFc.get(norm(m.fc, 6))] : null);
     if (!b) return reply({err: 'That player is gone.'});
     if (m.op == 'ok') { if (!a.rin[b.id] && !a.dec[b.id]) return reply({err: 'That request is gone.'}); return accept(a, b, ws); }   // (a "no" can still become a yes)
     // a quiet no: it leaves our list; they keep seeing "Asked" until it runs out or they take it back
@@ -544,6 +577,13 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     moved: ws => { if (ws.acc) touch(ws.acc); },                    // a socket went into or out of a game
     roomChanged: r => { for (const ws of r.socks) if (ws.acc) touch(ws.acc); },
     fcOf: ws => { const a = accOf(ws); return a ? a.fc : undefined; },
+    /* for chat.js: text chat, friend messages and voice */
+    ageOf: ws => ageOfAcc(accOf(ws)),
+    accOf, byId: id => typeof id == 'string' && ACC.byId[id] || null, byFc: fc => ACC.byId[byFc.get(norm(fc, 6))] || null,
+    socksOf: id => socks.get(id) || new Set(),
+    areFriends: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].fr[y]),
+    blocked: (x, y) => !!(x && y && (ACC.byId[x] && ACC.byId[x].blk[y] || ACC.byId[y] && ACC.byId[y].blk[x])),
+    save: () => save(),
     flush: () => { clearTimeout(saveT); return flush(); },
     vapidKey: () => wp && VAPID ? VAPID.publicKey : '',
     _acc: () => ACC,

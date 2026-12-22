@@ -84,3 +84,35 @@ up to 2 monsters."
   confirmation, and Esc opens or closes pause.
 - The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
   main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.
+
+## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md)
+
+> and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
+
+When anyone leaves or drops mid-night (hunter or monster, host or not, by Leave, closing the tab, losing signal, a locked phone,
+being removed), AI takes over their person at once and plays it well (same AI as bots, from where they are, keeping what they
+hold, their wounds, their role and team), with no pop, teleport, re-spawn or change of look. Everywhere, that person stays the
+player: their own look (body, skin, outfit, gear), their name on the name patch and in every list (Friends "In this game",
+spectate list, map, the "who is the monster" line, pause screen, results, history, achievements), and opening them shows the
+PLAYER's profile (with their friend code, add/block as usual), never an AI profile. A small, quiet note says the AI is playing for
+them ("Mara · away, AI playing") where lists show status; nothing else changes. Their stats and the night's results are credited to
+the player. If they come back (rejoin or reconnect) they take their person back from exactly where the AI left it. Works for the
+second monster too, on every page (host and everyone else), after a host hand-over, and in every game mode (modes.md; the open
+woods: a real player who leaves stays themselves until the night ends rather than turning into a bot). Tested with real browsers
+and the game server (two or three pages; one leaves in each way) plus Node tests for the AI takeover.
+
+## Added later by the owner (message 99; verbatim in docs/OWNER_REQUESTS.md)
+
+> I'm not positive if it was a thing, but I think there was a glitch where if I left a game that I made, it said like, hey, this person and this person and this person have made a game. Do you want to join now? And it was really complicated and confusing. And when you go to join a game, you should be able to see who hosts them along with the name. So it's like if you're trying to join somebody, but there's a bunch of games named the same thing, you should be able to see like who actually is hosting one.
+
+1. **Leaving your own game is quiet and clear.** Find the confusing prompt: reproduce leaving a game you host (lobby and mid-night,
+   with friends and strangers still in it, after the host hand-over) and every notification, card, toast, push or dialog that
+   follows (friend presence cards "X is playing / Join", invite cards, "game you left is still going", host hand-over notes,
+   open-games prompts). After you leave you get at most one short, plain line ("You left. Mara is hosting now."), and nothing
+   invites you back into the game you just left as if it were a new game made by the people in it. A game you left can still be
+   rejoined from the normal places (the Open games list shows it as "Go back in" if allowed) without a pop-up. Friend-presence
+   cards about a game merge into one card per game ("Mara and 2 others are in Kestrel's game · Join"), never one per person, and
+   never for the game you are in or just left. Same for push notifications.
+2. **Every game shows who hosts it.** In the Open games list, the join-with-code preview, friend cards and invites: the game's
+   name, then "hosted by <host name>" (friend marked as friend), the mode, players and phase. Games with the same name are told
+   apart by their host (and the code). After a host hand-over the shown host updates.

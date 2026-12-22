@@ -281,10 +281,10 @@ function bldLoot(r, it, q, inner) {
   const put = (k, o) => { const p = S[n++ % S.length]; it(k, [...p], o) };
   const t = r.t;
   if (t == 'barn') { it('fork', bldLootAt(r, 2), {lean: 1, yaw: r.yaw + PI / 2}); put('bar'); if (inner || q(1) < .18) put('shotgun', {ammo: 2}); if (q(2) < .5) put('flash'); if (q(7) < .75) put('tq'); if (q(8) < .16) put('helm') }
-  else if (t == 'cabin' || t == 'ranger') { put('flash'); if (q(1) < .65) put('tq'); if (q(2) < .5) put('bar'); if (q(3) < .3) put('helm'); if (q(4) < (t == 'ranger' ? .45 : .28)) put('shotgun', {ammo: 2}); if (t == 'ranger' && q(5) < .3) put('revolver', {ammo: 3}) }
+  else if (t == 'cabin' || t == 'ranger') { put('flash'); if (q(1) < .65) put('tq'); if (q(2) < .5) put('bar'); if (q(3) < .3) put('helm'); if (q(4) < (t == 'ranger' ? .45 : .28)) put('shotgun', {ammo: 2}); if (t == 'ranger' && q(5) < .3) put('revolver', {ammo: 6}) }
   else if (t == 'shed') { put(q(1) < .5 ? 'axe' : 'bar'); if (q(2) < .5) put('flash'); if (q(3) < .35) put('tq') }
-  else if (t == 'church') { put('flash'); put('stick'); if (q(1) < .6) put('tq'); if (q(2) < .25) put('revolver', {ammo: 3}) }
-  else if (t == 'trailer') { put('flash'); if (q(1) < .5) put('tq'); if (q(2) < .3) put('revolver', {ammo: 3}); if (q(3) < .3) put('bar') }
+  else if (t == 'church') { put('flash'); put('stick'); if (q(1) < .6) put('tq'); if (q(2) < .25) put('revolver', {ammo: 6}) }
+  else if (t == 'trailer') { put('flash'); if (q(1) < .5) put('tq'); if (q(2) < .3) put('revolver', {ammo: 6}); if (q(3) < .3) put('bar') }
   else if (t == 'ruin') { put('stick'); if (q(1) < .5) put('bar'); if (q(2) < .3) put('axe') }
 }
 /* buildings whose bounding circle may touch (x,z) within r */
@@ -422,7 +422,12 @@ function bldRay(a, b, see = 1) {
       const t = ((s[0] - ua) * Z - (s[1] - wa) * X) / den, q = ((s[0] - ua) * dw - (s[1] - wa) * du) / den;
       if (t <= .002 || t >= .998 || q < 0 || q > 1) continue;
       const y = ya + (yb - ya) * t;
-      if (y > s[4] && y < s[5] && (best == null || t < best)) best = t;
+      if (y > s[4] && y < s[5] && (best == null || t < best)) {
+        best = t;
+        /* the wall's face toward a, in the world (46c wallHit pushes reaching limbs back along it) */
+        const l = hypot(X, Z) || 1; let nu = Z / l, nw = -X / l; if ((ua - s[0]) * nu + (wa - s[1]) * nw < 0) { nu = -nu; nw = -nw }
+        const d = bDir(B, [nu, nw]); bldRay.n = [d[0], 0, d[1]];
+      }
     }
     /* the roof: march the line through the footprint (roofs are not flat planes once they have holes) */
     if (B.P.roof != 'none') {
@@ -431,11 +436,11 @@ function bldRay(a, b, see = 1) {
         const t = i / n, u = ua + du * t, w = wa + dw * t, y = ya + (yb - ya) * t;
         const ry = abs(u) < B.P.w + .45 && abs(w) < B.P.l + .45 ? bldRoofY(B, u, w) : null;
         const sd = ry == null ? null : y - ry;
-        if (sd != null && prev != null && sd * prev < 0 && t > .01 && t < .99) { if (best == null || t < best) best = t; break }
+        if (sd != null && prev != null && sd * prev < 0 && t > .01 && t < .99) { if (best == null || t < best) { best = t; bldRay.n = [0, 0, 0] } break }
         prev = sd;
       }
     }
-    if (typeof furRay == 'function') { const f = furRay(B, a, b); if (f != null && (best == null || f < best)) best = f }
+    if (typeof furRay == 'function') { const f = furRay(B, a, b); if (f != null && (best == null || f < best)) { best = f; bldRay.n = [0, 0, 0] } }
   }
   return best;
 }

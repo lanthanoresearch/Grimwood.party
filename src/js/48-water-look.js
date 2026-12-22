@@ -124,7 +124,9 @@ const WPOSE = {
         if (st > .01) { const z = ph * TAU * 2.3 + i * 2.1; g = mix3(g, at(.42 + .2 * sin(z), .5 + .22 * cos(z * .8), .05 + .5 * max(0, sin(z))), st) }
         if (role == 'tool') g = mix3(g, at(.6, .22, -.3), .55), gr = grip;
       }
-      t = mix3(t, g, sw); pole = norm(mix3(pole, pl, sw)); grip = gr && sw > .5 ? gr : sw > .5 ? null : grip;
+      /* the creature swiping from the water (46c monSwimStrike): its arms leave the stroke for the blow and go back to it */
+      const a_ = M && e.anim && e.anim.n == 'claw' ? e.anim : null, ws = sw * (a_ ? 1 - smooth(0, .14, a_.t) * (1 - smooth(a_.len - .25, a_.len, a_.t)) : 1);
+      t = mix3(t, g, ws); pole = norm(mix3(pole, pl, ws)); grip = gr && ws > .5 ? gr : ws > .5 ? null : grip;
     }
     /* climbing out: both hands on the edge */
     const C = e.wclb;

@@ -196,3 +196,17 @@ a killable monster that regenerates (balance.md), realistic crawling (motion.md)
   textures and lighting, a really realistic world; max settings for high-end machines, and phones run it without
   heating up (a battery-friendly low preset: frame cap, lower resolution, cheaper shaders). All systems work with each
   other; nothing breaks or glitches; online play is smooth and fun.
+
+## Added later by the owner (message 98; verbatim in docs/OWNER_REQUESTS.md)
+
+> and make sure your pop-ups and stuff like that don't have text that runs outside the boundaries and stuff.
+
+No text ever runs outside its box, anywhere: pop-ups, dialogs, toasts, notes, friend cards, invite cards, achievement cards, the
+What's new note and page, the age question, chat lines and the chat panel, name tags, tooltips, buttons, segmented controls,
+setting rows, lobby rows, results, the pause screen, the HUD lines and the touch buttons. Long words and names wrap or end with an
+ellipsis (with the full text available on focus/hover or in the profile); buttons grow or wrap rather than clip; nothing is
+hidden behind a screen edge or the notch (safe areas). Checked at 1920x1080, 1280x720, 1024x768, 844x390, 740x360, 640x360,
+390x844 and 360x740, with the longest real strings and stress strings (a 24-character name with no spaces, wide letters like
+"WWWWWWWW", accents and emoji), and at the browser's larger text size. An automated check (scripts/test-ui-fit.mjs) opens every
+screen and pop-up and fails if any text box's content is wider or taller than the box (scrollWidth/scrollHeight beyond
+clientWidth/clientHeight without a scroller, or a rect outside its parent card or the viewport); it is part of the release gate.

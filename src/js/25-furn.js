@@ -224,6 +224,9 @@ const fW = (f, u, w) => [f.x + u * f.c + w * f.s, f.z - u * f.s + w * f.c];
 const furBoxes = f => f.br ? [[0, 0, f.T.box[0][2] * .8, f.T.box[0][3] * .8, 0, .18]] : f.T.box;
 function furCollide(B, p, rad, y, H) {
   let hit = 0;
+  /* the creature climbing in from the ground below a raised floor (a trailer on blocks) steps up as it comes: what it can
+     step over is judged from the floor, or a low bed under a torn hole holds it outside for ever */
+  if (rad > .6) y = max(y, -.05);
   for (const f of B.fur) {
     if (abs(p[0] - f.x) > 2.6 + rad || abs(p[2] - f.z) > 2.6 + rad) continue;
     let [u, w] = fL(f, p[0], p[2]), ch = 0;

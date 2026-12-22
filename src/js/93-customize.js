@@ -98,8 +98,9 @@ function custRand() {
   if (CUST.tab == 'feats') for (const [k] of FEAT) o[k] = r[k];
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
+  if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
-function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI() }
+function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI(); if (typeof achGet == 'function') achGet('l_rand') }
 function custMore(v) {
   v = v ?? !CUST.more; CUST.more = !!v;
   const m = $('cMore'); m.hidden = !v; $('bMore').setAttribute('aria-expanded', !!v);
@@ -190,7 +191,10 @@ function fieldUI(f) {
     i.oninput = () => { set(+i.value); val.textContent = fmt(+i.value) };
     i.ondblclick = () => { set(AP0[f.k] ?? (f.min + f.max) / 2); custValues() };
     r.append(i);
-    UPD.push(() => { if (document.activeElement !== i) i.value = ME.ap[f.k] ?? 0; val.textContent = fmt(+(ME.ap[f.k] ?? 0)) });
+    /* height and build change the stats a little (39-stats bodyMul): say how, right under the slider */
+    const nt = (f.k == 'h' || f.k == 'b') && typeof bodyMul == 'function' ? el('div', 'cfn') : null;
+    if (nt) { nt.style.cssText = 'font-size:.78em;opacity:.72;margin-top:.15em;min-height:1.2em'; r.append(nt) }
+    UPD.push(() => { if (document.activeElement !== i) i.value = ME.ap[f.k] ?? 0; val.textContent = fmt(+(ME.ap[f.k] ?? 0)); if (nt) nt.textContent = bodyNote(ME.ap, f.k) });
   } else if (f.type == 'colour') {
     const w = el('div', 'sw'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = (f.opts || []).map((c, i) => {
@@ -207,6 +211,12 @@ function fieldUI(f) {
     UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => b.setAttribute('aria-checked', i == v)); val.textContent = '' });
   }
   return r;
+}
+/* what this slider alone does to the stats, e.g. "Run speed +3% · Footing −5% · Strength −3%" (nothing at the middle) */
+function bodyNote(ap, k) {
+  const solo = k == 'h' ? {...AP0, h: ap.h ?? 1, b: 0} : {...AP0, h: 1, b: ap.b ?? 0}, M = bodyMul(solo), N = {speed: 'Run speed', stamina: 'Stamina', health: 'Toughness', strength: 'Strength', sight: 'Eyesight', footing: 'Footing', noise: 'Noise'};
+  const L = Object.keys(N).map(q => [q, round((M[q] - 1) * 100)]).filter(x => x[1]).sort((x, y) => abs(y[1]) - abs(x[1]));
+  return L.length ? L.map(([q, v]) => N[q] + ' ' + (v > 0 ? '+' : '−') + abs(v) + '%').join(' · ') : 'Average: no change to your stats';
 }
 /* the start kit: cards with what each choice does to you */
 function kitField(f) {
@@ -272,7 +282,8 @@ function statParts(ap) {
   for (const s of H.list) {
     const fk = featKey(s.k), z = fk ? heroStats({...ap, [fk]: 0}, kitOfAp(ap)).by[s.k] : s;
     const base = z.base + z.feat, withPts = s.base + s.feat;
-    out[s.k] = {s, base, pts: withPts - base, kit: s.kit, total: s.total};
+    /* height and build (39-stats bodyMul) are shown with the kit as what changes you on top of your points */
+    out[s.k] = {s, base, pts: withPts - base, body: s.body || 0, kit: s.kit + (s.body || 0), kitOnly: s.kit, total: s.total};
   }
   return out;
 }
@@ -305,7 +316,8 @@ function statsUI() {
     b2.className = 'sb2 ' + (kitUp == !STAT_LOWER_BETTER[k] ? 'good' : 'bad') + (abs(p.kit) < 1e-6 ? ' z' : '');
     const parts = ['base ' + fmtStat(s, cv(p.base))];
     if (abs(p.pts) > 1e-6) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.pts))) + ' feats');
-    if (abs(p.kit) > 1e-6) parts.push((p.kit > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.kit))) + ' ' + (CARRY[kitOfAp(ME.ap)[0]] || {name: 'kit'}).name.toLowerCase());
+    if (abs(p.body) > (s.fmt ? .004 : .4)) parts.push((p.body > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.body))) + ' height and build');
+    if (abs(p.kitOnly) > 1e-6) parts.push((p.kitOnly > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.kitOnly))) + ' ' + (CARRY[kitOfAp(ME.ap)[0]] || {name: 'kit'}).name.toLowerCase());
     r.querySelector('.stb').textContent = parts.join('  ·  ');
     /* what just changed, and which way */
     if (prev && prev[k]) {

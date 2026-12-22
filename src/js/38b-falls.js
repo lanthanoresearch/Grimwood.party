@@ -132,7 +132,7 @@ function fallsPass(VP, LU, cam, fr) {
     WW.mva = gl.createVertexArray(); gl.bindVertexArray(WW.mva);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    WW.pmist = prog(WMISTV, WMISTF);
+    WW.pmist = WW.pmist || prog(WMISTV, WMISTF);
   }
   const M = WW.pmist; gl.useProgram(M.p); gl.bindVertexArray(WW.mva);
   for (const p of vis) {
