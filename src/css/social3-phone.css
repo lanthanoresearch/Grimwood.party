@@ -53,3 +53,4 @@ body.tc .phsk button{padding:.55em .7em}
 .phb.no{animation:shake .3s}
 .phb.pad .phl{flex:1 1 40%}
 html.calm .phm1{animation:none}
+.tb.phoff{opacity:0!important;pointer-events:none}

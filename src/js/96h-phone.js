@@ -26,31 +26,33 @@ function phSvg() {
   let K = '';
   keys.forEach(([n, l], i) => {
     const c = i % 3, r = Math.floor(i / 3), x = 30 + c * 60, y = 364 + r * 34, o = 1 - (wear[n] || 0);
-    K += `<rect x="${x}" y="${y}" width="52" height="27" rx="12" fill="url(#phK)" stroke="#0c0d0d" stroke-width="1.4"/><path d="M${x + 8} ${y + 3.5}h36" stroke="#6d7172" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>`;
+    K += `<rect x="${x}" y="${y}" width="52" height="27" rx="12" fill="url(#pgK)" stroke="#0c0d0d" stroke-width="1.4"/><path d="M${x + 8} ${y + 3.5}h36" stroke="#6d7172" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>`;
     K += `<text x="${x + 17}" y="${y + 18.5}" font-size="13" fill="#c9c6bc" fill-opacity="${.75 * o}" text-anchor="middle" font-family="ui-sans-serif,Arial,sans-serif" font-weight="700">${n}</text><text x="${x + 37}" y="${y + 18}" font-size="8" fill="#a9a69d" fill-opacity="${.6 * o}" text-anchor="middle" font-family="ui-sans-serif,Arial,sans-serif">${l}</text>`;
   });
   /* scuffs on the plastic: short pale scratches and a chipped corner */
   const scr = [[8, 120, 22, 116], [206, 300, 214, 318], [12, 330, 6, 352], [150, 18, 176, 14], [40, 486, 58, 490], [196, 452, 204, 470], [178, 330, 188, 334]];
   let Sc = scr.map(([a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}" stroke="#cfd2cf" stroke-opacity=".16" stroke-width="1"/>`).join('');
   return `<svg class="phv" viewBox="${PH_VB.join(' ')}" aria-hidden="true"><defs>
-<linearGradient id="phB" x1="0" x2="1"><stop offset="0" stop-color="#1b1d1e"/><stop offset=".12" stop-color="#3a3e3f"/><stop offset=".55" stop-color="#2c2f30"/><stop offset=".9" stop-color="#232526"/><stop offset="1" stop-color="#121314"/></linearGradient>
-<linearGradient id="phT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
-<linearGradient id="phK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4f50"/><stop offset="1" stop-color="#2a2d2e"/></linearGradient>
-<radialGradient id="phN" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#55595a"/><stop offset="1" stop-color="#222526"/></radialGradient>
-<linearGradient id="phSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3024"/><stop offset=".4" stop-color="#22150f"/><stop offset="1" stop-color="#0f0907"/></linearGradient>
-<linearGradient id="phF" x1="0" x2="1"><stop offset="0" stop-color="#0c0806" stop-opacity="0"/><stop offset=".35" stop-color="#140d09"/><stop offset=".7" stop-color="#3b2a21"/><stop offset=".9" stop-color="#6e5040"/><stop offset="1" stop-color="#83604c"/></linearGradient>
-<linearGradient id="phTh" x1="0" y1="280" x2="0" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8e6a56"/><stop offset=".18" stop-color="#5b4033"/><stop offset=".5" stop-color="#271a13"/><stop offset="1" stop-color="#0e0907"/></linearGradient>
-<filter id="phNz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .9" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .78  0 0 0 0 .78  0 0 0 0 .74  .9 0 0 0 -.5"/><feComposite operator="in" in2="SourceGraphic"/></filter>
-<filter id="phBl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-<radialGradient id="phGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc77a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
+<linearGradient id="pgB" x1="0" x2="1"><stop offset="0" stop-color="#121314"/><stop offset=".1" stop-color="#2e3132"/><stop offset=".5" stop-color="#222526"/><stop offset=".9" stop-color="#1a1c1d"/><stop offset="1" stop-color="#0b0c0c"/></linearGradient>
+<linearGradient id="pgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+<linearGradient id="pgK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4f50"/><stop offset="1" stop-color="#2a2d2e"/></linearGradient>
+<radialGradient id="pgN" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#55595a"/><stop offset="1" stop-color="#222526"/></radialGradient>
+<linearGradient id="pgSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3024"/><stop offset=".4" stop-color="#22150f"/><stop offset="1" stop-color="#0f0907"/></linearGradient>
+<linearGradient id="pgF" x1="0" x2="1"><stop offset="0" stop-color="#0c0806" stop-opacity="0"/><stop offset=".35" stop-color="#140d09"/><stop offset=".7" stop-color="#3b2a21"/><stop offset=".9" stop-color="#6e5040"/><stop offset="1" stop-color="#83604c"/></linearGradient>
+<linearGradient id="pgTh" x1="0" y1="280" x2="0" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8e6a56"/><stop offset=".18" stop-color="#5b4033"/><stop offset=".5" stop-color="#271a13"/><stop offset="1" stop-color="#0e0907"/></linearGradient>
+<clipPath id="pgC"><rect x="0" y="0" width="232" height="540" rx="38"/></clipPath>
+<filter id="pgNz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .9" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .78  0 0 0 0 .78  0 0 0 0 .74  .9 0 0 0 -.5"/><feComposite operator="in" in2="SourceGraphic"/></filter>
+<filter id="pgBl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+<radialGradient id="pgGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc77a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
 </defs>
-<g class="phpalm"><path d="M214 410C262 418 286 470 290 540L292 640H150C168 590 196 520 214 410Z" fill="url(#phSk)"/></g>
+<g class="phpalm"><path d="M214 410C262 418 286 470 290 540L292 640H150C168 590 196 520 214 410Z" fill="url(#pgSk)"/></g>
 <path d="M150 -14h46a8 8 0 0 1 8 8v14h-62v-14a8 8 0 0 1 8-8z" fill="#1d1f20" stroke="#0a0b0b" stroke-width="2"/>
-<rect x="0" y="0" width="232" height="540" rx="38" fill="url(#phB)" stroke="#0a0b0b" stroke-width="3"/>
-<rect x="0" y="0" width="232" height="540" rx="38" fill="url(#phT)"/>
-<rect x="0" y="0" width="232" height="540" rx="38" filter="url(#phNz)" opacity=".28"/>
+<rect x="0" y="0" width="232" height="540" rx="38" fill="url(#pgB)" stroke="#0a0b0b" stroke-width="3"/>
+<rect x="0" y="0" width="232" height="540" rx="38" fill="url(#pgT)"/>
+<rect x="0" y="0" width="232" height="540" rx="38" filter="url(#pgNz)" opacity=".2"/>
 <path d="M4 96V38A34 34 0 0 1 38 4h52M228 440v62a34 34 0 0 1-34 34h-40" fill="none" stroke="#8d918d" stroke-opacity=".22" stroke-width="2.2" stroke-dasharray="14 3 22 5 9 4"/>
 <rect x="7" y="7" width="218" height="526" rx="32" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/>
+<ellipse cx="116" cy="170" rx="170" ry="200" fill="url(#pgGl)" opacity=".28" clip-path="url(#pgC)"/>
 <path d="M232 470l-10 34 -16 4 6 -22z" fill="#5a5e5e" fill-opacity=".5"/>
 ${Sc}
 <rect x="88" y="26" width="56" height="7" rx="3.5" fill="#0b0c0c"/><g fill="#2a2d2e">${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${96 + i * 8}" cy="29.5" r="1.3"/>`).join('')}</g>
@@ -58,15 +60,15 @@ ${Sc}
 <rect x="${PH_LCD[0] - 10}" y="${PH_LCD[1] - 12}" width="${PH_LCD[2] + 20}" height="${PH_LCD[3] + 24}" rx="14" fill="#070807" stroke="#000" stroke-width="2"/>
 <rect x="${PH_LCD[0] - 10}" y="${PH_LCD[1] - 12}" width="${PH_LCD[2] + 20}" height="${PH_LCD[3] + 24}" rx="14" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1"/>
 <text x="116" y="278" font-size="10" fill="#9da1a0" fill-opacity=".45" text-anchor="middle" font-family="ui-sans-serif,Arial,sans-serif" letter-spacing="3.5" font-weight="700">CORVID</text>
-<path d="M26 292q4-6 14-6h28q6 0 6 6v4q0 6-8 7l-30 4q-10 1-10-8z" fill="url(#phK)" stroke="#0c0d0d" stroke-width="1.4"/>
-<path d="M206 292q-4-6-14-6h-28q-6 0-6 6v4q0 6 8 7l30 4q10 1 10-8z" fill="url(#phK)" stroke="#0c0d0d" stroke-width="1.4"/>
-<circle cx="116" cy="318" r="33" fill="url(#phN)" stroke="#0c0d0d" stroke-width="2"/><circle cx="116" cy="318" r="14" fill="#2f3233" stroke="#0c0d0d" stroke-width="1.5"/>
+<path d="M26 292q4-6 14-6h28q6 0 6 6v4q0 6-8 7l-30 4q-10 1-10-8z" fill="url(#pgK)" stroke="#0c0d0d" stroke-width="1.4"/>
+<path d="M206 292q-4-6-14-6h-28q-6 0-6 6v4q0 6 8 7l30 4q10 1 10-8z" fill="url(#pgK)" stroke="#0c0d0d" stroke-width="1.4"/>
+<circle cx="116" cy="318" r="33" fill="url(#pgN)" stroke="#0c0d0d" stroke-width="2"/><circle cx="116" cy="318" r="14" fill="#2f3233" stroke="#0c0d0d" stroke-width="1.5"/>
 <g fill="#9fa3a2" fill-opacity=".45"><path d="M116 290l-4 5h8z"/><path d="M116 346l-4-5h8z"/><path d="M88 318l5-4v8z"/><path d="M144 318l-5-4v8z"/></g>
-<rect x="24" y="314" width="50" height="22" rx="11" fill="url(#phK)" stroke="#0c0d0d" stroke-width="1.4"/><path d="M41 325c3-5 13-5 16 0" stroke="#6fa06a" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<rect x="158" y="314" width="50" height="22" rx="11" fill="url(#phK)" stroke="#0c0d0d" stroke-width="1.4"/><path d="M175 323c3 5 13 5 16 0" stroke="#b25a4a" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="24" y="314" width="50" height="22" rx="11" fill="url(#pgK)" stroke="#0c0d0d" stroke-width="1.4"/><path d="M41 325c3-5 13-5 16 0" stroke="#6fa06a" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<rect x="158" y="314" width="50" height="22" rx="11" fill="url(#pgK)" stroke="#0c0d0d" stroke-width="1.4"/><path d="M175 323c3 5 13 5 16 0" stroke="#b25a4a" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 ${K}
-<g class="phfing">${[[232, 25, -4], [262, 26, -7], [293, 25, -10], [323, 22, -13]].map(([y, h, r], i) => `<g transform="rotate(${r} 6 ${y + h / 2})"><path d="M-44 ${y}H${4 - i * 2}a${h / 2} ${h / 2} 0 0 1 0 ${h}H-44z" fill="url(#phF)"/><path d="M-14 ${y + 3.5}H${2 - i * 2}" stroke="#ffd2ac" stroke-opacity="${.16 - i * .03}" stroke-width="1.2" stroke-linecap="round"/></g>`).join('')}</g>
-<g class="phthumb"><path d="M346 618C306 528 268 428 234 364C222 342 206 324 204 308C202 294 214 286 226 291C242 298 258 324 274 348C306 398 350 478 390 568L390 640L346 640Z" fill="#000" fill-opacity=".45" filter="url(#phBl)"/><path d="M340 610C300 520 262 420 228 356C216 334 200 316 198 300C196 286 208 278 220 283C236 290 252 316 268 340C300 390 344 470 384 560L384 640L340 640Z" fill="url(#phTh)"/>
+<g class="phfing">${[[232, 25, -4], [262, 26, -7], [293, 25, -10], [323, 22, -13]].map(([y, h, r], i) => `<g transform="rotate(${r} 6 ${y + h / 2})"><path d="M-44 ${y}H${4 - i * 2}a${h / 2} ${h / 2} 0 0 1 0 ${h}H-44z" fill="url(#pgF)"/><path d="M-14 ${y + 3.5}H${2 - i * 2}" stroke="#ffd2ac" stroke-opacity="${.16 - i * .03}" stroke-width="1.2" stroke-linecap="round"/></g>`).join('')}</g>
+<g class="phthumb"><path d="M346 618C306 528 268 428 234 364C222 342 206 324 204 308C202 294 214 286 226 291C242 298 258 324 274 348C306 398 350 478 390 568L390 640L346 640Z" fill="#000" fill-opacity=".45" filter="url(#pgBl)"/><path d="M340 610C300 520 262 420 228 356C216 334 200 316 198 300C196 286 208 278 220 283C236 290 252 316 268 340C300 390 344 470 384 560L384 640L340 640Z" fill="url(#pgTh)"/>
 <path d="M222 284C238 292 254 318 270 342C300 388 330 440 352 492" stroke="#ffcf9a" stroke-opacity=".2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 <ellipse cx="212" cy="298" rx="9" ry="12" transform="rotate(-32 212 298)" fill="#b88a72" fill-opacity=".5" stroke="#4a2c1f" stroke-opacity=".6" stroke-width="1"/><path d="M206 290c3-4 8-5 12-3" stroke="#ffe0c4" stroke-opacity=".4" stroke-width="1.3" fill="none" stroke-linecap="round"/>
 <path d="M222 344q12-2 20-12" stroke="#0b0705" stroke-opacity=".45" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
@@ -102,10 +104,10 @@ function phOpen(st) {
   const was = PH.st;
   PH.st = st; PH.idleT = 0; CHAT.unread = 0;
   if (was == 'down' || was == 'peek') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
-  phWake();   // shown first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
-  if (st == 'type') { const i = $('phI'); if (document.activeElement != i) i.value = PH.draft || ''; i.focus({preventScroll: true}); IN.d = {} }
+  phWake(); phDraw();   // shown and drawn first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
+  if (st == 'type') { const i = $('phI'); if (document.activeElement != i) i.value = PH.draft || ''; i.focus({preventScroll: true}); IN.d = {}; phDraw() }
   else $('phI').blur();
-  phDraw(); chatButtons();
+  chatButtons();
 }
 function phClose() {
   if (PH.st == 'down') return;
@@ -257,7 +259,8 @@ function phGeo() {
   const lcdBot = typingTouch ? top0 + V - 6 : top0 + V - Math.max(64, V * .2);
   const y = lcdBot - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s;
   const portrait = W < V;
-  const x = portrait ? W - Wd * .86 : W - Wd - W * .045;
+  /* on a touch screen held sideways it keeps clear of the column of buttons at the right edge (attack, light, drop) */
+  const x = portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
   return {s, H, Wd, x, y, V: top0 + V, lcdH};
 }
 function phWake() {
@@ -278,7 +281,7 @@ function phFrame(now) {
   /* the slide: 0 up, 1 out of sight; a spring, so it lifts with a little overshoot and drops with weight */
   const want = PH.st == 'down' ? 1 : PH.st == 'peek' ? .34 : 0;
   PH.sv += ((want - PH.slide) * 140 - PH.sv * 19) * dt; PH.slide += PH.sv * dt;
-  if (PH.st == 'down' && PH.slide > .99 && Math.abs(PH.sv) < .05) { PH.slide = 1; PH.sv = 0; R.hidden = true; phLit(0); return }
+  if (PH.st == 'down' && PH.slide > .99 && Math.abs(PH.sv) < .05) { PH.slide = 1; PH.sv = 0; R.hidden = true; phLit(0); phTouchClear(false); return }
   R.hidden = false;
   const g = PH.geo = phGeo(), me = G.me;
   /* walking and running: the hand swings with each step */
@@ -312,9 +315,20 @@ function phFrame(now) {
   y += PH.slide * (g.V - g.y + 30);
   rz += PH.slide * 9; rx += PH.slide * 10;
   M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--fs:${Math.max(11, 12.2 * s).toFixed(1)}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
-  if (Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) phStatus();
+  if (Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && PH.slide < .9) }
   phLit(PH.slide < .6 ? 1 : 0);
   PH.raf = requestAnimationFrame(phFrame);
+}
+/* on a touch screen the buttons the phone lies over are put aside while it is out (the stick and the rest stay) */
+function phTouchClear(on) {
+  const T = $('touch'); if (!T) return;
+  const r = on ? $('phB').getBoundingClientRect() : null;
+  for (const b of T.querySelectorAll('.tb')) {
+    let hit = false;
+    /* the handset itself: from 16% to 84% of its box across (the box also holds the hand) */
+    if (r) { const q = b.getBoundingClientRect(), L = r.left + r.width * .14, Rt = r.left + r.width * .86; hit = q.right > L && q.left < Rt && q.bottom > r.top + 10 && q.top < r.bottom }
+    if (b.classList.contains('phoff') != hit) b.classList.toggle('phoff', hit);
+  }
 }
 /* ---------- a lit phone is a very dim light in the woods ---------- */
 /* for the AI monster (53-sense senseLight reads G.phLit) and a glow everyone sees at the hands */

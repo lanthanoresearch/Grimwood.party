@@ -90,7 +90,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await E(`const m=G.ents.find(e=>e.mon);m.pos=[G.me.pos[0]+120,m.pos[1],G.me.pos[2]+60];0`);
   /* a dim light for the monster, told to the others */
   ok(await E(`phLitOn(G.me)`) && await E(`__sent.some(x=>x[0]=='phl'&&x[1].on==1)`), tag + ': a lit phone is a light the others are told about');
-  const l1 = await E(`SENSE.L.clear();senseLight(G.me)`); await E(`delete G.phLit[G.me.id];SENSE.L.clear();0`); const l0 = await E(`senseLight(G.me)`); await E(`G.phLit[G.me.id]=performance.now();0`);
+  const [l1, l0] = JSON.parse(await E(`(()=>{SENSE.L.clear();const a=senseLight(G.me);const t=G.phLit[G.me.id];delete G.phLit[G.me.id];SENSE.L.clear();const b=senseLight(G.me);G.phLit[G.me.id]=t;return JSON.stringify([a,b])})()`));
   ok(l1 > l0 && l1 - l0 < .3, tag + ': the monster\'s eyes count it, much dimmer than a flashlight (+' + (l1 - l0).toFixed(2) + ')');
   /* Esc puts it away (and does not pause) */
   await p.keyboard.press('Escape'); await p.waitForTimeout(1300);
@@ -119,9 +119,14 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
     /* touch: the chat button types; the soft key closes */
     await E(`chatButtons();0`);
     ok(!(await E(`$('chT').hidden`)), tag + ': the chat button is there');
+    await E(`window.__blur=[];$('phI').addEventListener('blur',()=>__blur.push(String(document.activeElement&&(document.activeElement.id||document.activeElement.tagName))+' '+PH.st+' '+phCan()));0`);
     await p.tap('#chT'); await p.waitForTimeout(900);
+    if (await E(`PH.st`) != 'type') console.log(tag, 'after the chat button', await E(`JSON.stringify({st:PH.st,ae:document.activeElement&&(document.activeElement.id||document.activeElement.tagName),can:phCan(),blur:__blur,dev:DEV})`));
+    const off = await E(`[...document.querySelectorAll('#touch .tb')].filter(b=>b.classList.contains('phoff')).length+' of '+document.querySelectorAll('#touch .tb').length`);
+    console.log(tag, 'touch buttons put aside under the phone:', off);
+    await shot('7-touch-typing');
     ok(await E(`PH.st`) == 'type' && await E(`document.activeElement.id`) == 'phI', tag + ': the chat button opens it typing (system keyboard)');
-    await p.tap('#phK1'); await p.waitForTimeout(1200);
+    await p.tap('#phK1', {force: true});   // it never stands still (it breathes) await p.waitForTimeout(1200);
     ok(await E(`PH.st`) == 'down', tag + ': the Close soft key puts it away');
   }
   /* an error shows on the phone */
