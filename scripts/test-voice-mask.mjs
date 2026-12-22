@@ -14,8 +14,10 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 48000;
-const ctx = vm.createContext({sampleRate: SR, Math, Float32Array, Uint16Array});
-const Mask = vm.runInContext(readFileSync(join(root, 'src/js/96d-voice-mask.js'), 'utf8') + '\n;voiceMaskWorklet()', ctx);
+const ctx = vm.createContext({sampleRate: SR});   // the context's own Math and typed arrays (the host's are slow to call across)
+/* inside a function, so Math and the typed arrays are local names: a vm context's own globals are looked up through a
+   slow interceptor, which would make the speed figure below meaningless (an AudioWorklet's globals are plain) */
+const Mask = vm.runInContext('(() => { const {Math, Float32Array, Float64Array, Uint16Array, sampleRate} = globalThis;\n' + readFileSync(join(root, 'src/js/96d-voice-mask.js'), 'utf8') + '\n;return voiceMaskWorklet() })()', ctx);
 let fails = 0;
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 
@@ -44,9 +46,11 @@ function voice(sec, f0, F, seed = 1) {
 }
 function run(x, mode) {
   const p = new Mask({processorOptions: {mode}}), out = new Float32Array(x.length);
-  const t0 = performance.now();
+  /* CPU time of this thread, not wall time: the machine running the tests is often shared and busy */
+  const t0 = process.cpuUsage();
   for (let i = 0; i + 128 <= x.length; i += 128) { const o = [new Float32Array(128)]; p.process([[x.subarray(i, i + 128)]], [o]); out.set(o[0], i) }
-  return {y: out, ms: performance.now() - t0};
+  const t = process.cpuUsage(t0);
+  return {y: out, ms: (t.user + t.system) / 1000};
 }
 /* pitch of a stretch (autocorrelation, 60-450 Hz) */
 function pitchOf(x, a, b) {
@@ -89,7 +93,9 @@ console.log(`     woman ${p0.toFixed(0)} Hz -> ${p1.toFixed(0)} Hz; centroid ${c
 ok(Math.abs(p1 - 110) < 14, 'a high voice through "Default male" lands near 110 Hz (' + p1.toFixed(0) + ' Hz)');
 ok(c1 < c0 * .97 && c1 > c0 * .7, 'its formants move down, but much less than the pitch (' + (c1 / c0).toFixed(2) + 'x)');
 ok(Math.abs(Math.log(rms(r.y, a, b) / rms(w, a, b))) < Math.log(2.2), 'loudness stays about the same (' + (rms(r.y, a, b) / rms(w, a, b)).toFixed(2) + 'x)');
-ok(sec * 1000 / r.ms > 3, 'runs several times faster than real time, even inside a vm on a busy machine (' + (sec * 1000 / r.ms).toFixed(0) + 'x)');
+/* speed: a warm run (the first one includes compiling), best of three, in CPU time */
+const spd = Math.max(...[0, 1, 2].map(() => sec * 1000 / run(w, 'm').ms));
+ok(spd > 6, 'runs many times faster than real time, in CPU time (' + spd.toFixed(0) + 'x)');
 
 /* a man's voice -> default female */
 const mvox = voice(sec, vib(118), A, 7);
