@@ -184,6 +184,18 @@ function achToastPlace(now) {
   const top = y ? y + 'px' : '';
   if (T.style.top != top) { T.classList.toggle('mv', !now); T.style.top = top }
 }
+/* the settings for it: Settings, Notifications, under the friends' ones (drawNotify is 95-friends.js) */
+{
+  const f0 = drawNotify;
+  drawNotify = p => {
+    f0(p);
+    const sv = f => v => { f(v); saveAll() };
+    p.append(setHead('Achievements'),
+      segCtl('Pop-ups', [['on', 'Right away'], ['end', 'After the night'], ['off', 'Off']], S.achT || 'on', sv(v => S.achT = v),
+        'A small card when you unlock one. After the night keeps the woods clear and shows them on the results. Off: find them on the Achievements page.'),
+      togCtl('Bell', S.achSnd !== false, sv(v => S.achSnd = v), 'A soft bell with each card.'));
+  };
+}
 /* a soft, low bell: three partials of a struck bowl, the second note a fourth above (quiet, through the master volume) */
 function achChime() {
   try {

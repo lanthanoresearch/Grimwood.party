@@ -103,12 +103,12 @@ for (const sz of SIZES) {
   /* every category reachable without scrolling on screens 390 px tall and up */
   if (h >= 390 && w > h) { const cc = await E(`(()=>{const C=$('achCats'),r=C.getBoundingClientRect(),l=C.lastElementChild.getBoundingClientRect();return [Math.round(l.bottom),Math.round(r.bottom),C.scrollHeight,C.clientHeight]})()`); ok(cc[0] <= cc[1] + 1, sz + ' all categories show in the column ' + cc) }
   await E(`achClose();0`);
-  /* the settings for the pop-ups (Game tab) */
-  await E(reset + `;openSet('game');0`); await sleep(150);
-  await E(`const r=[...$('pane').children].find(x=>/Achievement pop-ups/.test(x.textContent));r&&r.scrollIntoView({block:'center'});0`); await sleep(100);
+  /* the settings for the pop-ups (Notifications tab) */
+  await E(reset + `;openSet('notify');0`); await sleep(150);
+  await E(`$('pane').scrollTop=1e5;0`); await sleep(100);
   await shot('10-settings');
-  ok(await E(`/Achievement pop-ups/.test($('pane').textContent)&&/Achievement bell/.test($('pane').textContent)`), sz + ' the settings are there');
-  await fits('#pane .seg button', 'the pop-up setting');
+  ok(await E(`/Achievements/.test($('pane').textContent)&&/Pop-ups/.test($('pane').textContent)&&/Bell/.test($('pane').textContent)`), sz + ' the settings are there (Notifications)');
+  await fits('#pane .sr:last-child, #pane .sr:last-child *', 'the achievement settings');
   await E(`$('set').hidden=true;0`);
   await ctx.close();
 }

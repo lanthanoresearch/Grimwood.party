@@ -95,7 +95,7 @@
    one scrolls the last one into view, with a fade at the foot saying there is more) */
 @media (max-height:430px) and (min-aspect-ratio:4/5){
  .achc .vh{min-height:36px;padding-bottom:5px}
- .achcat{min-height:30px;border-radius:7px}
+ .achcat{min-height:29px;border-radius:7px}
  .achcats{gap:0}
 }
 @media (max-height:380px) and (min-aspect-ratio:4/5){

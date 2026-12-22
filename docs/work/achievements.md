@@ -51,7 +51,7 @@ the new game modes and the second monster (modes.md, monsters.md): add their ach
 test allows up to 250).
 Toast: unlocks that come together are gathered into one card (named for the biggest, "+N" on the medallion), never during
 the sunrise (they wait for the results), placed below friend notification cards and the context prompt, and not shown at
-all while the Achievements page is open. Settings, Game tab: "Achievement pop-ups" (During the night / After the night /
-Off) and "Achievement bell".
+all while the Achievements page is open. Settings, Notifications tab, under Achievements:
+"Pop-ups" (Right away / After the night / Off) and "Bell".
 Tests: scripts/test-ach-node.mjs (Node, in the release gate), scripts/test-ach.mjs and scripts/shots-ach.mjs (browser; the
 toast rules, grouping, invites, the setting and the page layout are checked there).
