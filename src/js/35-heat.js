@@ -235,7 +235,7 @@ function monSightTick(post, cam, D, LC, dt) {
   }
   if (MSI.vis.size > 300) MSI.vis.clear();
   /* a fire across the clearing dazzles a little; a torch or a flashlight in its face blinds it */
-  const tg = 1 - exp(-pow(max(0, s - .15), 1.3) * .6 * clamp(Math.pow(MSI.gain / 80, .25), .6, 1.3));
+  const tg = 1 - exp(-pow(max(0, s - .15), 1.3) * .9 * clamp(Math.pow(MSI.gain / 80, .25), .6, 1.3));
   MSI.glare = damp(MSI.glare, tg, tg > MSI.glare ? 9 : 1.3, dt);
   post.glare = MSI.glare * post.sense;
 }

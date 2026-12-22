@@ -112,6 +112,8 @@ if (!only || only.includes('eyes')) {
     const px = await g.E(`(()=>{const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,a=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
       const X=Math.round(${P[0]}*w),Y=Math.round((1-${P[1]})*h);let best=[0,0,0],n=0;for(let y=Y-14;y<=Y+14;y++)for(let x=X-14;x<=X+14;x++){if(x<0||y<0||x>=w||y>=h)continue;const i=(y*w+x)*4,r=a[i],g=a[i+1];if(r-g>best[0]-best[1])best=[r,g,a[i+2]];if(r>60&&r>g*2)n++}return{red:best,px:n}})()`);
     console.log('     eyes on screen at', P.map(v => v.toFixed(3)).join(','), 'reddest pixel', px.red.join(','), 'red pixels', px.px);
+    /* up close with its sight off: only the dim natural eyeshine, nothing glowing */
+    if (d == 2) { await g.E(`(()=>{const m=monsters()[0];m.pow=0;m.eye=0;return 0})()`); await g.tick(2, 1 / 30); await g.E(`monsters()[0].eye=0;0`); await shot(g, 'eyes-2m-off') }
 
   }
   /* a person wearing goggles: the green view, another wearer's infrared beam, and the creature at 25 m with its sight on */

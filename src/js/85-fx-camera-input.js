@@ -107,7 +107,9 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
    /* small and subtle: up close a glow round each eye; farther off it never grows past a pin dot (about a pixel), and it
       dims with distance and the dark air, so it is never a beacon. Hidden behind things by the depth test. */
    const qe=madd(q,norm(sub(cam,q)),min(.3,d*.02))/* drawn a little toward you so the head itself never hides it */,px=2*CAMV.hy*d/max(1,RTs?RTs.h:canvas.clientHeight),fall=1/(1+d*d/900)*exp(-d*.008),gk=v*bk*fall;
-   if(d<35){const h=gk*fall*smooth(35,12,d);parts.push({p:qe,s:max(.045,px*4),t:0,c:[3.4*h,.26*h,.08*h,1]})}parts.push({p:qe,s:max(.013,px*2.2),t:0,c:[9*gk,1.1*gk,.45*gk,1]})}}}
+   /* a soft glow round each eye only up close (within about 10 m); the core is a dim-enough point that the bloom does not
+      grow it into a blob: two small eyes at 10 m, one or two pin pricks of red at 30 m and beyond */
+   if(d<12){const h=gk*fall*smooth(12,3,d);parts.push({p:qe,s:max(.04,px*3),t:0,c:[2.6*h,.2*h,.06*h,1]})}parts.push({p:qe,s:max(.012,px*1.7),t:0,c:[5.5*gk,.6*gk,.25*gk,1]})}}}
  eyeShine(cam,D,parts);
  for(const it of G.items){const d=hypot(it.p[0]-cam[0],it.p[2]-cam[2]);if(d>130)continue;if(d<60||it.k=='torch'&&it.lit){const k=it.k,s=k=='boulder'?it.s||.7:ISZ[k]||1,ax=itAxis(it),of=(ROD[k]||[0,0,0])[2];const p=madd(it.p,ax,-of);if(k=='torch'){props.push({m:'torch',p,q:m3q(basis(ax,[.3,.2,.9])),ts:1});if(it.lit)torchL(madd(p,ax,.45),it.id,it.fuel,.85)}
    else {const flat=k=='tq'||k=='helm';props.push({m:IM[k]||k,p:flat?add(it.p,[0,k=='helm'?-.06:-.03,0]):p,q:flat&&!it.fly?qY(it.yaw||0):dirQ(ax),s:[s,s*.9,s],ts:1})}

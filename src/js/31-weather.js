@@ -33,7 +33,7 @@ const DARK_LV = [
   {cl: .5, op: 1, amb: 1.3, R: [24, 78], ad: 1},
   {cl: 1, op: 1, amb: 1, R: [12, 62], ad: 1},
   {cl: 1.03, op: .55, amb: .7, R: [8, 42], ad: 1.08},
-  {cl: 1.1, op: 0, amb: .42, R: [5, 12], ad: 1.15},
+  {cl: 1.2, op: 0, amb: .42, R: [5, 12], ad: 1.15},
 ];
 function darkLevel() {
   if (DARK.force != null) return clamp(DARK.force | 0, 0, 3);

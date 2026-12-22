@@ -74,3 +74,27 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - The creature's night vision can be turned off in game setup (on by default; gear.md).
 - Foliage, bushes and trees slightly block night-vision/infrared and heat sight.
 - Clothing camouflage and heat stats and skin tone change how visible you are (gear.md).
+
+## Status of the later items (stream/darkness, second round)
+- How dark the night is: ONE knob, `darkLevel()` in 31-weather.js, reading the night's setup option `G.setup.opt.dark`
+  (0 Moonlit, 1 Dark = the default, 2 Very dark, 3 Pitch black; the same values the modes stream's setup control
+  `sDark` writes) or `DARK.force` for tests. It drives the cloud deck's thickness, how far the breaks open (none on
+  Pitch black: the moon never comes out), the sky's glow, how far unlit shapes still show and how far the eyes adjust
+  (table DARK_LV). Only the night changes; the sunset, the dawn and the menu are the same at every level. The AI's light
+  (53-sense senseLight via wxMoonAt, 31-weather nightLight) follows it, so AI sight matches what players see.
+  Merge note: the modes stream has its own `nightDark()` (55-modes) called at the end of setEnv; with this branch merged,
+  drop that function and its call and keep the setup control: the option key is the same, so the control drives this.
+- The creature's night sight is on by default: a player's monster starts the night with it on (90 startMatch; Q turns
+  it off and on); the host can switch it off for the night in Advanced options (`opt.mnv === false`, built by the gear
+  stream: monSightOn, the tMnv toggle). Never through walls: heat is drawn per body with the scene's depth (trunks, rocks,
+  walls and hills hide it), the far-body heat sprites are soft particles hidden by what is in front of them, and the AI's
+  heat sight needs a clear line (53-sense los).
+- Foliage slightly blocks heat: leaves and grass in the depth buffer cut the body up, and bushes, ferns and tall grass
+  round someone dim their heat by up to half (35-heat heatCover, the same cover the AI's heat sight counts).
+- Skin tone and clothes: the renderer lights every surface by its own colour, so pale skin and pale clothes catch the
+  moon and the torches and show further than dark skin and dark clothes; measured by `measure-dark.mjs looks=1` (table
+  below). The AI's side is the gear stream's `seeOf` (39b-gear: what you wear and your skin) read by 53-sense senseCloth.
+- Its eyes: up close two small red eyes with a soft glow (within about 10 m); farther off a red pin prick that dims with
+  distance; hidden by anything in front of them (soft particles against the scene's depth).
+- Glare: a torch held up in its face blinds the creature's sight (glare about .6) and it recovers within about a second
+  of looking away.
