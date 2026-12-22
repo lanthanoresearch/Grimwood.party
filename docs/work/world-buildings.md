@@ -49,3 +49,23 @@ Built:
 Tests (Node): scripts/test-buildings.mjs (every kind entered by the creature and by people, never through a wall),
 scripts/test-hide.mjs and scripts/test-hides-out.mjs (found sometimes, not always), scripts/test-cloth.mjs.
 Screenshots: scripts/shots-buildings.mjs (ROLE=m for the creature's view).
+Fix round 1:
+- Boards look sawn and weathered (a board texture, L.BOARD / MAT.BOARD, BOARDG), not dead-tree bark; the ruin is rough
+  field stone with dark mortar, fire-blackened higher up (MAT.SOOT).
+- Every kind of building turns up at every Objects density (20-world buildRegions: the bag is repeated until each
+  kind has its share).
+- More hiding places outdoors: 30 hollow logs, up to 14 rock shelters, ditches along the trails and the road, the
+  outhouses, under porches wherever the ground leaves room. The hollow log is a grey shell with a black hole; the
+  rock shelter has a slab lip and a black depth.
+- Hiding views (43c-hide-view.js): the eye sits inside the piece and the piece frames the view (doors pulled almost
+  shut, louvres, a grille, the underside of a bed or table, joists, leaves, rock, the log's mouth, the tent's door, the
+  banks of a ditch); the head turns only as far as the opening lets you see out; leaves near the eye are no longer
+  cleared. Hiding state also travels with the body packet (70-net 'hs') for anyone who missed the event.
+- Hiding lasts: a look into a good place finds you about one time in five or six; a still person in a good place
+  gives off a whiff only now and then.
+- Tents: ridge line, guy lines and pegs, a closed back wall and two door flaps (one tied back), more give in the wind;
+  the orange nylon no longer glows. Cloth is simulated only within 40 m (20 m on phones).
+- Furniture: wool blankets with stripes on the beds and bunks, drawers with pulls on the desk. Window panes that are
+  gone leave a shard tucked into the corner, never floating; more wreckage flies from a break.
+- The paper map (owner message 65, docs/work/maps.md): 88-paper-map.js, scripts/test-paper-map.mjs. Not yet a
+  starting-kit choice.

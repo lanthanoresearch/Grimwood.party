@@ -78,7 +78,15 @@ function clPlace() {
     /* an A-frame: across the ridge from peg line to peg line, along it from end to end */
     const nu = 13, nv = 9, hw = 1.24, hl = 1.25, ry = 1.5;
     clMake('tent', nu, nv, (i, j) => { const s = i / (nu - 1) * 2 - 1; return L(s * hw, ry * (1 - abs(s)) + .02, -hl + 2 * hl * j / (nv - 1)) },
-      (i, j) => i == (nu - 1) / 2 && (j == 0 || j == nv - 1 || j % 2 == 0) || (i == 0 || i == nu - 1) && j % 2 == 0, {layer: nylon ? MAT.ORANGE : MAT.CANVAS, w: .55, damp: .97, sd: .5});
+      (i, j) => i == (nu - 1) / 2 && (j == 0 || j == nv - 1 || j % 4 == 0) || (i == 0 || i == nu - 1) && j % 2 == 0, {layer: nylon ? MAT.ORANGE : MAT.CANVAS, w: .95, damp: .975, sd: .5});
+    /* its back wall, closed, and the door at the front: two flaps hanging from the front edges of the slopes, one
+       tied most of the way back, the other loose and swinging (the triangle between them is the way in) */
+    const tri = (sd, t, s, z) => L(sd * hw * t * (1 - s), ry * (1 - t) + .02, z), lay = nylon ? MAT.ORANGE : MAT.CANVAS;
+    clMake('tentb', 7, 6, (i, j) => tri(i < 3 ? -1 : 1, .1 + .9 * j / 5, i < 3 ? i / 3 : (6 - i) / 3, -hl), (i, j) => j == 5 || i == 0 || i == 6, {layer: lay, w: .6, damp: .97, sd: .2});
+    for (const sd of [-1, 1]) {
+      const open = sd < 0 ? .78 : .35;
+      clMake('tentd', 4, 6, (i, j) => tri(sd, .1 + .9 * j / 5, i / 3 * (1 - open), hl + .01), (i, j) => i == 0 || j == 5 && i == 0, {layer: lay, w: 1.1, damp: .985, sd: sd * .3 + .5});
+    }
     if (hsh(r.i, r.j, 187) < .55) {
       /* a tarp lean-to on two sticks, pegged down behind */
       const a = [-1.6, -2.9], nu2 = 9, nv2 = 8;
@@ -167,7 +175,7 @@ function clothTick(dt) {
   if (!CL.list.length) return;
   const low = Q === QUAL.low, h = low ? 1 / 30 : 1 / 60, cam = CL.cam || (G.me ? G.me.pos : null);
   CL.acc = min(CL.acc + dt, h * 3);
-  const R = low ? 35 : 70, ents = G.ents.filter(e => e.state != 'dead' || e.mon);
+  const R = low ? 20 : 40, ents = G.ents.filter(e => e.state != 'dead' || e.mon);
   while (CL.acc >= h) {
     CL.acc -= h; CL.t += h;
     for (const C of CL.list) {

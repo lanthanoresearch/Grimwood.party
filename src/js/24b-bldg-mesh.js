@@ -128,9 +128,10 @@ function bmFrame(m, P, W, o, r) {
     for (let j = 1; j < ny; j++) wBox(m, W, o.c, y0 + (y1 - y0) * j / ny, 0, hw, .02, .025, trim);
     if (!o.board) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       const cx = o.c - hw + (i + .5) * 2 * hw / nx, cy = y0 + (j + .5) * (y1 - y0) / ny, hx = hw / nx - .02, hy = (y1 - y0) / ny / 2 - .02, q = r();
-      if (q < .45) wBox(m, W, cx, cy, -.005, hx, hy, .004, MAT.GLASS);
-      else for (let k = 0; k < 2; k++) { const sx = r() < .5 ? -1 : 1, sy = r() < .5 ? -1 : 1, L_ = .3 + r() * .5;
-        box(m, wP(W, cx + sx * hx * (1 - L_ * .5), cy + sy * hy * (1 - L_ * .5), -.005), [hx * L_ * .55, hy * L_ * .45, .004], m3m(wR(W), rotYXZ(0, 0, (r() - .5) * 1.2)), MAT.GLASS) }
+      if (q < .7) wBox(m, W, cx, cy, -.005, hx, hy, .004, MAT.GLASS);
+      /* a pane gone: one jagged shard left in a corner, tucked into the bars (it never floats in the hole) */
+      else { const sx = r() < .5 ? -1 : 1, sy = r() < .5 ? -1 : 1, a = .3 + r() * .25;
+        box(m, wP(W, cx + sx * hx, cy + sy * hy, -.005), [hx * a, hy * a * .8, .004], m3m(wR(W), rotYXZ(0, 0, PI / 4 * sx * sy)), MAT.GLASS) }
     }
     if (o.board) for (let k = 0; k < 3; k++) { const y = y0 + .2 + k * (y1 - y0 - .4) / 2; box(m, wP(W, o.c, y, d + .02), [hw + .14, .085, .014], m3m(wR(W), rotYXZ(0, 0, (r() - .5) * .35)), MAT.BOARD, {ou: r()}) }
     if (o.curtain) for (const s of [-1, 1]) wBox(m, W, o.c + s * (hw - .16 - r() * .1), (y0 + y1) / 2 + .05, -W.th - .04, .16 + r() * .08, (y1 - y0) / 2 + .05, .01, s < 0 ? MAT.RED : MAT.WHITE, {us: 1});

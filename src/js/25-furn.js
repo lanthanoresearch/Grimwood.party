@@ -18,8 +18,14 @@ function furBedMesh(bunk) {
     for (const z of [-Lh, Lh]) { const t = z < 0 ? .55 : .3; m.tube([[-W, y + t, z], [W, y + t, z]], [.018, .018], 6, I, {ur: 1}); for (let i = 1; i < 6; i++) m.tube([[-W + i * W / 3, y + .1, z], [-W + i * W / 3, y + t, z]], [.009, .009], 4, I, {ur: 1}) }
     for (const x of [-W, W]) m.tube([[x, y + .08, -Lh], [x, y + .08, Lh]], [.018, .018], 6, I, {ur: 1});
     box(m, [0, y + .17, 0], [W - .03, .08, Lh - .04], I3, MAT.TICK, {us: 1});
-    box(m, [0, y + .25, .18], [W + .02, .025, Lh - .2], rotYXZ(0, (R() - .5) * .04, 0), MAT.CLOTH, {us: 1.2});
-    for (const s of [-1, 1]) box(m, [s * (W + .03), y + .05, .18], [.012, .2, Lh - .22], rotYXZ(0, 0, s * .05), MAT.CLOTH, {us: 1.2});
+    /* a wool blanket (red on a cabin's bed, navy on a bunk) with a pale stripe across the foot, turned back at the head
+       over a white sheet; it hangs down the sides in a few folds */
+    const bl = bunk ? MAT.TARP : MAT.RED;
+    box(m, [0, y + .25, .18], [W + .02, .025, Lh - .2], rotYXZ(0, (R() - .5) * .04, 0), bl, {us: 1.2});
+    box(m, [0, y + .262, -Lh + .5], [W + .01, .03, .07], rotYXZ(0, .05, 0), MAT.WHITE, {us: 1});
+    for (const z of [Lh - .32, Lh - .22]) box(m, [0, y + .277, z], [W + .025, .004, .025], I3, MAT.WHITE);
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) box(m, [s * (W + .03 + .008 * (k % 2)), y + .05, -.25 + k * .38], [.012, .2, .2], rotYXZ(0, 0, s * (.05 + .04 * (k % 2))), bl, {us: 1.2});
+    for (const z of [Lh - .32, Lh - .22]) for (const s of [-1, 1]) box(m, [s * (W + .045), y + .05, z], [.004, .2, .025], rotYXZ(0, 0, s * .05), MAT.WHITE);
     box(m, [0, y + .3, -Lh + .28], [.3, .07, .17], rotYXZ(.1, .08, 0), MAT.WHITE, {us: 1});
   };
   deck(.42); if (bunk) { deck(1.55); for (const x of [-W, W]) for (const z of [-Lh, Lh]) m.tube([[x, 0, z], [x, 1.1, z]], [.022, .022], 6, I, {ur: 1}); for (let i = 0; i < 5; i++) m.tube([[W + .02, .3 + i * .3, Lh - .3], [W + .02, .3 + i * .3, Lh - .02]], [.012, .012], 4, I, {ur: 1}) }
@@ -133,6 +139,12 @@ function furDeskMesh() {
   box(m, [0, .76, 0], [.75, .025, .38], I3, P);
   for (const s of [-1, 1]) box(m, [s * .55, .38, 0], [.2, .37, .36], I3, P);
   box(m, [0, .5, -.35], [.35, .25, .015], I3, P);
+  /* drawers down both pedestals: a dark gap round each front, a brass pull */
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const y = .15 + k * .22; box(m, [s * .55, y, .362], [.185, .1, .006], I3, MAT.BLACK); box(m, [s * .55, y, .37], [.175, .09, .01], I3, P, {us: .6});
+    m.tube([[s * .55 - .05, y + .03, .38], [s * .55 + .05, y + .03, .38]], [.008, .008], 4, MAT.IRON, {ur: 1});
+  }
+  box(m, [0, .7, .37], [.33, .04, .008], I3, MAT.BLACK);
   /* the radio: a box with dials and a handset */
   box(m, [.25, .89, -.1], [.25, .11, .15], I3, MAT.METAL); for (let i = 0; i < 3; i++) m.tube([[.1 + i * .13, .9, .05], [.1 + i * .13, .9, .065]], [.025, .025], 8, MAT.BLACK, {ur: 1, cap: MAT.BLACK});
   box(m, [-.35, .79, .05], [.2, .01, .14], rotYXZ(.2, 0, 0), MAT.WHITE);
