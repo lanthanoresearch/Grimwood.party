@@ -129,7 +129,8 @@ function melee(e) {
   const gj = e.anim.gnd ? GROUND_JAB[k] ?? .35 : 1;
   if (H.mon) {
     const st0 = H.stag, sv0 = H.stagV;
-    hurtMon(H, W.d * gj * strOf(e) * (bad ? .45 : 1) * (unlit ? .4 : 1) * (.85 + random() * .3) * (s.part == 'head' ? 1.25 : 1), e, k);
+    /* damage to the creature spreads widely (owner msg 93, MON_MELEE in 40-sim): hands almost nothing, an axe real harm */
+    hurtMon(H, (MON_MELEE[k] ?? W.d) * gj * strOf(e) * (bad ? .45 : 1) * (unlit ? .4 : 1) * (.85 + random() * .3) * (s.part == 'head' ? 1.25 : 1), e, k);
     if (k == 'none') {
       /* a fist does next to nothing to it: it only rocks back when one lands square on the snout */
       if (s.part == 'head' && random() < .5) H.stag = max(st0 || 0, .35); else { H.stag = st0; H.stagV = sv0 }
@@ -302,7 +303,7 @@ function groundKit(e) {
 }
 
 /* ---------- guns ---------- */
-const GUN = {shotgun: {cap: 2, reload: 2.1, n: 9, cone: .026, range: 40, mon: 23, ppl: 13}, revolver: {cap: 6, reload: 3.2, n: 1, cone: .0025, range: 80, mon: 105, ppl: 78}};
+const GUN = {shotgun: {cap: 2, reload: 2.1, n: 9, cone: .026, range: 40, mon: 29, ppl: 13}, revolver: {cap: 6, reload: 3.2, n: 1, cone: .0025, range: 80, mon: 140, ppl: 78}};
 /* where the barrel ends, from the hand that holds it */
 function muzzleOf(e) {
   const W = e.rig && e.rig.w, t = e.tool; if (!W || !t) return null;

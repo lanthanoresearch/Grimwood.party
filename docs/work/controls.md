@@ -27,3 +27,7 @@ button doesn't cycle through crouch, lay flat" (stand -> crouch -> lie flat -> s
    (motion stream owns the look; you own the input).
 5. Tests: a rebinding test per device (capture, conflict, reset, persists after reload), a play-through per input type that
    reaches the night and does each action, screenshots of the controls screens at phone and desktop sizes.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- All touchscreen controls work like you'd expect; primary = bash/melee, secondary = throw for every held thing; rock buttons never swap.
+- 'Show me what I can pick up' is ON by default; review every default.

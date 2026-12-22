@@ -28,3 +28,6 @@ hiding from a monster is actually realistic, but you're not going to be able to 
   narrows its search, and the night (dawn timer, the monster's growing hunger/aggression, events) pushes players to move.
 - Tests: measure detection distances per light/posture/cover; scripted hide-and-seek runs showing hiding succeeds for a while
   and the monster eventually finds people who never move.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- AIs 'pick up on pretty much everything': light, sound, heat, movement, posture, clothing camouflage and heat stats, skin tone at night, foliage cover, hiding spots under beds and tables, heat decoys (which can fool an AI creature for a while). AI hunters use gear, ammo found in the world, medical kits, decoys and hiding places well.

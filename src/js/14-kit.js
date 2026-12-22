@@ -3,10 +3,13 @@
    plus the distance-field mesher that turns these parts (and the monster) into skinned meshes. */
 
 /* distance-field parts -> a skinned mesh in the character vertex layout (HUMV) */
-function sdfMesh(pr, res, warp) {
-  const [v, ix] = nets(pr, res), n = v.length, B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B);
+function sdfMesh(pr, res, warp) { const g = sdfGen(pr, res, warp); let r; while (!(r = g.next()).done); return r.value }
+/* the same, in slices: kitPump runs it a few milliseconds a frame */
+function* sdfGen(pr, res, warp) {
+  const [v, ix] = yield* netsGen(pr, res), n = v.length, B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B);
   const op = pr.find(q => q.open), add_ = pr.filter(q => !q.sub), w = new Float32Array(BN), FW = HUMV / 4;
   for (let i = 0; i < n; i++) {
+    if ((i & 255) == 255) yield;
     const p = v[i], N = sdN(pr, p); let best = 9, mat = 0; w.fill(9);
     for (const q of add_) { let d = sdPrim(q, p[0], p[1], p[2]); if (q.shell) d = sdPrim(op, p[0], p[1], p[2]) < .004 ? 9 : abs(d); if (d < best) { best = d; mat = q.mat } if (d < w[q.bone]) w[q.bone] = d }
     for (const q of pr) if (q.sub && q.mat == 12 && sdPrim(q, p[0], p[1], p[2]) < .004) mat = 12;
@@ -69,15 +72,53 @@ function kitPrims(A) {
   if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {shell: 1, s: [.93, 1.06, 1.06]}); c([0, 1.66, -.03], [0, 1.54, -.03], .092, .11, H, 1, .03, {shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
   return p;
 }
-const kitCache = new Map();
+/* Each look's kit is built twice: a coarse mesh (cheap: a few hundredths of a second, about 7,000 triangles) that is
+   drawn beyond a few metres, in shadows and while the fine one is not ready yet, and the fine one (up to ~50,000
+   triangles on high, half a second or more to build on a phone) for close up. Building every fine kit when a night
+   starts stalled the start by seconds on phones, and a person joining mid-night stalled every page; the fine ones
+   are now built a few milliseconds a frame (kitPump, from draw) for people near the camera. */
+const kitCache = new Map(), kitCacheC = new Map(), KITQ = {jobs: new Map(), now: 0};
+const kitKey = A => [A.f, A.hat, A.hair, A.beard, A.scarfOff ? 1 : 0].join();
+const kitRes = () => Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, KIT_RESC = .0105;
+function kitPut(C, k, m) {
+  C.set(k, m);
+  if (C.size > 24) { const [f] = C.keys(); if (f != k) { const o = C.get(f); o.va && gl.deleteVertexArray(o.va); C.delete(f) } }
+}
+/* the fine kit, built now if it is not there yet */
 function kitOf(A) {
-  const k = [A.f, A.hat, A.hair, A.beard, A.scarfOff ? 1 : 0].join();
+  const k = kitKey(A);
   let m = kitCache.get(k);
-  if (!m) {
-    const pr = kitPrims(A);
-    m = pr.some(q => !q.sub) ? sdfMesh(pr, Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, kitWarp) : {n: 0};
-    kitCache.set(k, m);
-    if (kitCache.size > 24) { const [f] = kitCache.keys(); if (f != k) { const o = kitCache.get(f); o.va && gl.deleteVertexArray(o.va); kitCache.delete(f) } }
-  }
+  if (!m) { const pr = kitPrims(A); m = pr.some(q => !q.sub) ? sdfMesh(pr, kitRes(), kitWarp) : {n: 0}; kitPut(kitCache, k, m); KITQ.jobs.delete(k) }
   return m;
 }
+/* the coarse kit */
+function kitLo(A) {
+  const k = kitKey(A);
+  let m = kitCacheC.get(k);
+  if (!m) { const pr = kitPrims(A); m = pr.some(q => !q.sub) ? sdfMesh(pr, KIT_RESC, kitWarp) : {n: 0}; kitPut(kitCacheC, k, m) }
+  return m;
+}
+/* what to draw: near the camera the fine kit once it is built (asked for here), else the coarse one. KITQ.now (a
+   portrait, kept as a picture) and the test harness (window.__T without __KITLAZY) take the fine one at once. */
+function kitFor(A, near) {
+  if (!near) return kitLo(A);
+  const k = kitKey(A), m = kitCache.get(k);
+  if (m) return m;
+  if (KITQ.now || window.__T && !window.__KITLAZY) return kitOf(A);
+  if (!KITQ.jobs.has(k)) KITQ.jobs.set(k, {A: {...A}});
+  return kitLo(A);
+}
+/* builds asked-for fine kits for up to ms milliseconds */
+function kitPump(ms) {
+  const t0 = performance.now();
+  for (const [k, j] of KITQ.jobs) {
+    if (kitCache.has(k)) { KITQ.jobs.delete(k); continue }
+    if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(kitCache, k, {n: 0}); KITQ.jobs.delete(k); continue } j.g = sdfGen(pr, kitRes(), kitWarp) }
+    let r;
+    do r = j.g.next(); while (!r.done && performance.now() - t0 < ms);
+    if (r.done) { kitPut(kitCache, k, r.value); KITQ.jobs.delete(k) }
+    if (performance.now() - t0 >= ms) return;
+  }
+}
+/* a new quality: drop what was built for the old one */
+function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear() }

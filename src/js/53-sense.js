@@ -156,6 +156,8 @@ function monSearch(m, A, I, h, K, press) {
     }
     H.sort((a, b) => b[0] - a[0]);
     for (const q of H.slice(0, 4)) L.push(q[1]);
+    /* one look per place: blood round a body is many pools a step apart, and a stop at each held it over the body */
+    for (let i = L.length - 1; i > 0; i--) if (L.slice(0, i).some(q => dist2(q, L[i]) < 4.5)) L.splice(i, 1);
     /* nearest first, then on from there */
     const O = []; let at = m.pos;
     while (L.length) { let bi = 0; for (let i = 1; i < L.length; i++) if (dist2(L[i], at) < dist2(L[bi], at)) bi = i; at = L.splice(bi, 1)[0]; O.push(at) }

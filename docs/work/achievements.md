@@ -35,3 +35,9 @@ achievements for everything. But these are secondary to the gameplay, the core m
   falling off the rim and teammate fire as the water and strategies work lands.
 - The pause screen (ui-phone layout) must make room for the Achievements button next to Resume / Settings / How to play /
   Leave and the game code, and still fit a 640x360 landscape phone.
+
+## Added later (owner message 79, verbatim)
+"And achievements don't have a dedicated page on the main menu."
+- The main menu gets its own Achievements button opening a dedicated Achievements page (categories, progress, locked and
+  unlocked, hidden ones as ???, percentage complete), on every screen size and input; the pause screen links to the same page;
+  profiles show the same achievements (95b-profiles.js already reads them through typeof guards).
