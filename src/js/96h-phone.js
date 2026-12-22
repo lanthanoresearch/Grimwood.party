@@ -209,6 +209,8 @@ $('phI').addEventListener('input', e => {
 /* the box grows with what you write, up to four lines, then scrolls */
 function phFit() {
   const i = $('phI'); if (!i) return;
+  /* nothing written: one line (the hint would count as text, and before the phone has its size it wraps to many) */
+  if (!i.value) { i.style.height = ''; return }
   i.style.height = 'auto';
   const lh = parseFloat(getComputedStyle(i).lineHeight) || 16;
   i.style.height = Math.min(i.scrollHeight, lh * 4 + 2) + 'px';
@@ -386,7 +388,9 @@ function phFrame(now) {
   /* off the bottom while it slides; a little turn as it comes up */
   y += PH.slide * (g.V - g.y + 30);
   rz += PH.slide * 9; rx += PH.slide * 10;
-  M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--fs:${Math.max(11, 12.2 * s).toFixed(1)}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+  const fs = Math.max(11, 12.2 * s).toFixed(1), refit = PH.fitS != fs; PH.fitS = fs;   // (a new size: what is being written wraps anew)
+  M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--fs:${fs}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+  if (refit) phFit();
   /* a glance (a line came in) lies under the touch buttons and takes none of them; held up, it puts aside the ones it covers */
   const pk = PH.st == 'peek', full = pk && g.gl == 2;
   if (full != $('phB').classList.contains('gl')) { $('phB').classList.toggle('gl', full); $('phL').scrollTop = 1e6 }   // only the messages: nothing to press on a glance

@@ -62,7 +62,7 @@ const CHATSET = `AGE.v='a';ageSave();Net.kind='online';Net.id='me1';Net.room=LB.
 const PROFP = (rel) => `${SOCIAL};PROF.want={id:'zz'};frOpen('prof');PROF.busy=0;PROF.err='';
   PROF.p={id:'zz',fc:'ZZZXYZ',name:${J(N24)},ap:ME.ap,rel:'${rel}',pr:{s:'night',g:{name:${J(W24)},n:3,cap:6}},st:{n:999,s:888,k:777,m:66,t:123456,w:987654,x:55,mp:44,f:Date.now()-400*864e5},
   ach:Object.fromEntries(ACH.slice(0,30).map((a,i)=>[a.id,Date.now()-i*864e5])),since:Date.now()-90*864e5,made:Date.now()-500*864e5,first:Date.now()-400*864e5,nfr:1234};profDraw()`;
-const GAME = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false;buildTouch();window.__hunter=G.me.id}`;
+const GAME = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<40&&G.phase!='play';i++){G.ct=typeof CUTL!='undefined'?CUTL:99;tick(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);$('hud').hidden=false;buildTouch();window.__hunter=G.me.id}document.body.classList.remove('cine')`;
 const GAMEN = `${GAME};for(const [i,e] of G.ents.entries())if(e!==G.me)e.name=${J(NAMES)}[i%${NAMES.length}];G.me.name=${J(WW)}`;
 /* the same night with other people in it: chat and the mic have their buttons */
 const NIGHTON = `${GAMEN};Net.kind='online';Net.id='me1';Net.room=LB.code='K7QX';LB.in=true;LB.host=true;LB.solo=false;G.setup.solo=false;LB.players=[{id:'me1',name:${J(WW)}},{id:'p2',name:${J(N24)},fc:'ABCDEF'},{id:'p3',name:${J(EMO)},fc:'GHJKMN'}];CHAT.code='K7QX';VC.live=true;vMeUI();chatButtons()`;
@@ -186,7 +186,7 @@ const SCREENS = [
   ['game-inv', `${NIGHTON};${SOCIAL};frInvIn({id:'f1',code:'KQ7D',name:${J(N24)},g:{ph:'night',name:${J(W24)},n:5,cap:8}});ncReq({id:'r9',fc:'RQ9XYZ',name:${J(WW)}});achToast(${ACHL});toast(${J(WW + ' accepted your request')});say('Stay alive until dawn.',9)`, 1, 1],
   ['game-ask', `${NIGHTON};askHud();const q=ASKUI.el;q.innerHTML='${N24.slice(0, 14)} asks for your flashlight · <b>Use</b> give · <b>Drop</b> no (12)';q.style.opacity=1;${ASKAT}`, 1, 1],
   ['game-ground', `${GAMEN};groundHudEls();GH.el.hidden=false;GH.el.querySelector('b').textContent='You cannot stand';GH.el.querySelector('span').textContent='Your leg will not take your weight. Crawl';if(TOUCH)GH.btn.hidden=false;achToast(${ACHL})`, 0, 1],
-  ['game-talk', `${NIGHTON};VC.live=true;VC.talk=true;$('vT').innerHTML=[${J(WW)},${J(EMO)},'You'].map(n=>'<p>'+svg('mic')+'<span>'+n+'</span></p>').join('')`, 1, 1],
+  ['game-talk', `${NIGHTON};VC.live=true;VC.talk=true;for(const id of ['p2','p3'])VC.peers.set(id,{id,talk:1,rule:'near',pc:{connectionState:'connected'},g:1});vMeUI();VC.peers.clear()`, 1, 1],
   /* the phone in your hand (96h): a glance, held up, writing, a friend's private message, the controller's texts */
   ['phone-glance', `${NIGHTON};${LINES};PH.st='peek';PH.peekT=99;PH.slide=0;phWake();phDraw()`, 1, 1],
   ['phone-up', `${NIGHTON};${LINES};DM.unread={f2:1};PH.st='up';PH.slide=0;phWake();phDraw()`, 1, 1],
@@ -221,12 +221,12 @@ const vps = VP.filter(v => !vpOnly.length || vpOnly.includes(v[0]));
 const devs = [0, 1].filter(t => vps.some(v => v[3] == t));
 /* everything closed, back on the main menu (a night goes on: the next screen of the night uses it) */
 const RESET = night => `for(const f of [()=>{$('load').hidden=true},()=>updHide(),()=>{$('toast').hidden=true},()=>{$('stall').hidden=true},()=>{capHide();$('cap').hidden=true},()=>skipBtn(0),()=>shareFallbackHide(),()=>dlgClose(true),()=>custMore(false),
-  ()=>{MW.hold=1;$('mwC').hidden=true;$('mwC').classList.remove('on')},()=>{if(CHAT.quick)chatQuick(false)},()=>{PH.st='down';PH.slide=1;PH.sv=0;PH.thread=null;$('ph').hidden=true;document.body.classList.remove('phpk')},()=>{VC.live=false;$('vB').hidden=true;$('vT').textContent='';$('chT').hidden=true},
+  ()=>{MW.hold=1;$('mwC').hidden=true;$('mwC').classList.remove('on')},()=>{if(CHAT.quick)chatQuick(false)},()=>{PH.st='down';PH.slide=1;PH.sv=0;PH.thread=null;$('ph').hidden=true;document.body.classList.remove('phpk')},()=>{VC.live=false;VC.talk=false;$('vB').hidden=true;$('vT').textContent='';$('chT').hidden=true},
   ()=>{$('msg').style.opacity=0;$('tip').hidden=true;coach.on=0},()=>{$('tcue')&&$('tcue').classList.remove('on')},()=>{if(GH.el){GH.el.hidden=true;GH.btn.hidden=true}},()=>{window.onresize=null;if(ASKUI.el)ASKUI.el.style.opacity=0},()=>{$('rot').hidden=true;$('edit').hidden=true},
   ()=>{const h=G.ents&&G.phase=='play'&&G.ents.find(e=>window.__hunter==e.id);if(h)G.me=h},
   ()=>{if(G.phase!='menu'&&(!${night ? 1 : 0}||G.phase=='res')){paused=false;LB.solo=true;Net.kind='off';toMenu()}},()=>{paused=false},()=>{if(MENU.mode=='cust')closeCust()},()=>{$('how').hidden=true;$('adv').hidden=true},()=>{waiting=0;clearInterval(waitFor.t)},
   ()=>frClose(true),()=>achClose(),()=>newsClose(),()=>chpClose(),()=>{for(const n of [...NC.list])ncDrop(n.id);$('nc').textContent=''},()=>{CHAT.L.length=0;CHAT.unread=0;$('chF').textContent=''},()=>{ACHP.q.length=0;$('achT').hidden=true;ACHP.showing=0;clearTimeout(ACHP.tT)},()=>{$('set').hidden=true},()=>{$('pause').hidden=true},
-  ()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()},()=>{Net.kind='off';LB.code='';LB.in=false;if(G.phase=='menu'){LB.players=[];show('menu')}else{G.setup.solo=true;LB.solo=true;show(null)}},()=>{for(const e of document.querySelectorAll('.ui,.ui *'))if(e.scrollTop)e.scrollTop=0}])try{f()}catch(e){}0`;
+  ()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()},()=>{Net.kind='off';LB.code='';LB.in=false;if(G.phase=='menu'){LB.players=[];show('menu')}else{G.setup.solo=true;LB.solo=true;show(null);buildTouch();hud(.1)}},()=>{for(const e of document.querySelectorAll('.ui,.ui *'))if(e.scrollTop)e.scrollTop=0}])try{f()}catch(e){}0`;
 const done = new Set();
 /* the whole run in one page, from where a crashed try stopped */
 async function run() {
@@ -254,7 +254,7 @@ async function run() {
   const settle = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) try { a.finish() } catch (e) {} r() }))));
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   /* no server, no first-night card, the 3D view tiny and not composited (a software-drawn frame takes seconds) */
-  await E(`if(typeof dlgClose=='function')dlgClose(true);AGE.v='a';ageSave();Net.send=()=>{};S.tut=1;dynScale=.04;$('c').style.visibility='hidden';0`);
+  await E(`if(typeof dlgClose=='function')dlgClose(true);AGE.v='a';ageSave();Net.send=()=>{};S.tut=1;hostWatch=()=>{};vTick=()=>{};dynScale=.04;$('c').style.visibility='hidden';0`);
   await p.evaluate(FIT);
   for (const [sn, js, fr, inGame, dev] of SCREENS) {
     if (!want(sn)) continue;
@@ -263,7 +263,7 @@ async function run() {
       const t0 = Date.now(), notes = [];
       await p.setViewportSize({width: L[0][1], height: L[0][2]});
       await p.evaluate(() => window.__hold(false));
-      await E(RESET(inGame)); await E(`setDev('${t ? 'touch' : 'kb'}',1);0`);
+      await E(`setDev('${t ? 'touch' : 'kb'}',1);0`); await E(RESET(inGame));
       const res = await E(`try{${js};for(let i=0;i<${inGame ? fr : 0};i++)hud(1/15);'ok'}catch(e){'ERR '+e.message+' '+String(e.stack).split('\\n')[1]}`);
       if (res != 'ok') { for (const v of L) done.add(v[0] + ' ' + sn); bad.push(`${sn}: could not open (${res})`); console.log(`  ${sn.padEnd(18)} COULD NOT OPEN: ${res}`); continue }
       await settle(); await p.waitForTimeout(260);
@@ -273,7 +273,7 @@ async function run() {
         await p.evaluate(([big, sa]) => { const r = document.documentElement; r.style.fontSize = big ? '125%' : ''; ['l', 't', 'r', 'b'].forEach((k, i) => sa ? r.style.setProperty('--s' + k, sa[i] + 'px') : r.style.removeProperty('--s' + k)) }, [big, sa || null]);
         await E(`S.txt=${big ? 2 : 1};accApply();0`);
         /* what small timers do every 200 ms, at once; no waiting for frames (a busy machine draws few of them) */
-        await E(`puTick();if(!$('ph').hidden){PH.geo=null;cancelAnimationFrame(PH.raf);PH.raf=0;PH.last=performance.now();phFrame(PH.last)}0`);
+        await E(`puTick();if(!$('ph').hidden){PH.geo=null;PH.tbAt=0;cancelAnimationFrame(PH.raf);PH.raf=0;PH.last=performance.now();phFrame(PH.last);const M=$('phM');M.style.transform=M.style.transform.replace(/ rotate.*/,'');cancelAnimationFrame(PH.raf);PH.raf=0;$('phL').scrollTop=1e6}PUP.c=null;window.onresize&&window.onresize();0`);   // (the phone held straight: a tilted box cannot be measured)
         const found = await p.evaluate(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) try { a.finish() } catch (e) {} return window.__fit() });
         total++; done.add(vn + ' ' + sn);
         for (const f of found) bad.push(`${vn} ${sn}: ${f}`);
@@ -319,12 +319,13 @@ function FIT() {
     for (let n; (n = tw.nextNode());) {
       if (!n.data.trim()) continue;
       const p = n.parentElement;
-      if (!p || /^(SCRIPT|STYLE|OPTION|NOSCRIPT|TEXTAREA|TITLE)$/.test(p.tagName) || p.closest('#c,canvas,select,[data-fit-skip]') || !shown(p)) continue;
+      if (!p || /^(SCRIPT|STYLE|OPTION|NOSCRIPT|TEXTAREA|TITLE)$/.test(p.tagName) || p.closest('#c,canvas,select,[data-fit-skip],.phpk .phsk,.phpk .phc') || !shown(p)) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       const rs = [...rg.getClientRects()].filter(r => r.width > .5 && r.height > .5); if (!rs.length) continue;
       /* a line's rect is the font's whole content area (taller than the letters): keep its em box, where the ink is */
       const fs = parseFloat(cs(p).fontSize) || 14, cut = r => Math.max(0, (r.height - fs) / 2);
       const u = {left: Math.min(...rs.map(r => r.left)), right: Math.max(...rs.map(r => r.right)), top: Math.min(...rs.map(r => r.top + cut(r))), bottom: Math.max(...rs.map(r => r.bottom - cut(r)))};
+      /* (skipped above: the phone's soft keys and writing line during a glance, when it is only half lifted) */
       /* screen-reader-only text (clipped to a pixel) */
       if (cs(p).clip != 'auto' && cs(p).position == 'absolute' || p.closest('.sr,.vh,.sronly')) continue;
       const txt = '"' + n.data.trim().slice(0, 24) + '"';
@@ -366,6 +367,12 @@ function FIT() {
       /* 3. on the screen, clear of the notch */
       if (!inScroll && !found && (u.left < SA.l - 1 || u.right > SA.r + 1 || u.top < SA.t - 1 || u.bottom > SA.b + 1)) out.push(`${name(p)} ${txt} off the screen: text ${R(u)} screen ${Math.round(SA.r - SA.l)}x${Math.round(SA.b - SA.t)}`);
       if (!found) texts.push({p, txt, rs});
+      /* a plain word is never broken in the middle ("Tw" / "o"); made-up long names may be.
+         (Not checked on the Customize page's kit cards, which are being remade.) */
+      if (!p.closest('.kitg')) for (const c of p.childNodes) if (c.nodeType == 3) for (const m of c.data.matchAll(/(?<![\p{L}\p{N}])\p{Lu}?\p{Ll}{1,12}(?![\p{L}\p{N}])/gu)) {
+        const g = document.createRange(); g.setStart(c, m.index); g.setEnd(c, m.index + m[0].length);
+        const L = [...g.getClientRects()].filter(r => r.width > .5); if (L.length > 1 && L[L.length - 1].top > L[0].top + 2) out.push(`${name(p)} ${txt} breaks the word ${m[0]}`);
+      }
     }
     /* a code's box shows all its letters (other fields scroll as you write) */
     const ci = document.getElementById('codeIn'); if (ci && shown(ci) && ci.scrollWidth > ci.clientWidth + 1) out.push(`#codeIn "${ci.value}" wider than its box: ${ci.scrollWidth} > ${ci.clientWidth}`);
@@ -378,7 +385,7 @@ function FIT() {
       for (const h of document.elementsFromPoint(x, y)) {
         if (h == p || h.contains(p) || p.contains(h)) return null;
         if (h.closest('.phx,.phgl,.phv,.phled,#c') || h.closest(passing) || +getComputedStyle(h).opacity < .05) continue;
-        if (h.tagName == 'CANVAS' || hasText(h, x, y)) return h;
+        if (getComputedStyle(h).position != 'sticky' && !h.closest('.cmenu') && (h.tagName == 'CANVAS' || hasText(h, x, y))) return h;
         /* (a pinned button or header over a list that scrolls, and a menu that drops down, are meant to cover) */
         for (let b = h; b && !b.contains(p); b = b.parentElement) { if (getComputedStyle(b).position == 'sticky' || b.classList.contains('cmenu')) return null; if (boxy(b)) return b }
       }
@@ -394,15 +401,31 @@ function FIT() {
       }
       if (free && by.size) out.push(`${name(p)} ${txt} partly covered by ${[...by].map(name).slice(0, 2).join(' and ')}`);
     }
+    /* two texts written over each other with nothing solid between them */
+    {
+      const T = []; for (const {p, txt, rs} of texts) { const f = parseFloat(cs(p).fontSize) || 14; for (const r of rs.slice(0, 6)) { const k = Math.max(0, (r.height - f * .8) / 2); T.push({p, txt, l: r.left, r: r.right, t: r.top + k, b: r.bottom - k}) } }
+      const told = new Set();
+      for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+        const a = T[i], c = T[j]; if (a.p == c.p) continue;
+        const l = Math.max(a.l, c.l), r = Math.min(a.r, c.r), t = Math.max(a.t, c.t), b = Math.min(a.b, c.b); if (r - l < 3 || b - t < 3) continue;
+        if (a.p.contains(c.p) || c.p.contains(a.p) || a.p.closest(passing) || c.p.closest(passing)) continue;
+        const L = document.elementsFromPoint((l + r) / 2, (t + b) / 2), x = L.indexOf(a.p), y = L.indexOf(c.p); if (x < 0 || y < 0) continue;
+        const low = L[Math.max(x, y)]; if (L.slice(Math.min(x, y), Math.max(x, y)).some(e => !e.contains(low) && (boxy(e) || cs(e).position == 'sticky'))) continue;
+        const m = `${name(a.p)} ${a.txt} written over ${name(c.p)} ${c.txt}`; if (!told.has(m)) { told.add(m); out.push(m) }
+      }
+    }
     all.remove();
     /* 5. the pop-ups of a night: clear of the controls and of each other (an invite's card is over nothing else) */
     if (night) {
       const vis = q => [...document.querySelectorAll(q)].filter(e => shown(e) && e.getClientRects().length);
       const box = e => { const r = e.getBoundingClientRect(); return {n: name(e), e, left: r.left, right: r.right, top: r.top, bottom: r.bottom} };
-      const txt = e => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); return {n: name(e), e, left: r.left, right: r.right, top: r.top, bottom: r.bottom} };
+      /* (a text's lines as tall as the letters, not as the font's whole line) */
+      const txt = e => { const g = document.createRange(); g.selectNodeContents(e); const f = parseFloat(getComputedStyle(e).fontSize), L = [...g.getClientRects()].filter(r => r.width > .5), k = r => Math.max(0, (r.height - f) / 2); return {n: name(e), e, left: Math.min(...L.map(r => r.left)), right: Math.max(...L.map(r => r.right)), top: Math.min(...L.map(r => r.top + k(r))), bottom: Math.max(...L.map(r => r.bottom - k(r)))} };
       const P = [...vis('#achT,#toast,#stall,#tip,#nc .ncard,#gnd,#askh,#rot,#chQ').map(box), ...vis('#msg,#prt,.vt p span,#mwC .mwe,#mwC .mwp b,#mwC .mwp small,#capT,#capS').map(txt)].filter(r => r.right > r.left);
       const C = vis('#pz,#gear,#chT,#vB,#bSkip,#map,#mst,#gup,#touch .tb:not(.phoff),#edit .tb').map(box);
       const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1.5;
+      const B = vis('#touch .tb:not(.phoff)').map(e => ({...box(e), n: 'button "' + e.getAttribute('aria-label') + '"'})), gap = (a, b) => Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2) - (a.right - a.left + b.right - b.left) / 2;
+      B.forEach((a, i) => { for (const b of B.slice(i + 1)) if (gap(a, b) < -1) out.push(`${a.n} over ${b.n}: ${R(a)} and ${R(b)}`) });
       P.forEach((a, i) => { for (const b of [...C, ...P.slice(i + 1)]) if (a.e != b.e && !a.e.contains(b.e) && !b.e.contains(a.e) && over(a, b)) out.push(`${a.n} over ${b.n}: ${R(a)} and ${R(b)}`) });
       for (const a of P) if (a.left < SA.l - 1 || a.right > SA.r + 1 || a.top < SA.t - 1 || a.bottom > SA.b + 1) out.push(`${a.n} off the screen: ${R(a)}`);
     }

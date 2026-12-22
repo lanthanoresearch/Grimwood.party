@@ -31,7 +31,7 @@ const chpOpen = (tab, id, open) => {
   /* in the menus of a game the Chat and mic buttons sit in the screen itself (beside Leave in the lobby, under the
      game code on the pause screen, with the buttons on the results), never over its controls */
   const D = mk('div', 'chDock', 'chdock'); D.hidden = true;
-  const B = el('button', 'sm ico chb'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
+  const B = el('button', 'sm ico'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
   B.onclick = () => chpShow(chatGame() ? 'game' : 'friends');
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
