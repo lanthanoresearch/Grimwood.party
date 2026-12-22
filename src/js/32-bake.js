@@ -102,7 +102,8 @@ function sbDrawTile(a, b) {
   list(MS.limb, () => { for (const q of lb) push(q.x, q.y, q.z, 1, qY(q.a - PI / 2), q.l, 2.1, q.l, frac(q.x)) });
   br.forEach((A, k) => list(MS.br[k][1], () => { for (const q of A) push(q.base[0], q.base[1], q.base[2], 1, q.q, q.len, q.len, q.len, q.sd) }));
   for (const k in pp) list(MS['p_' + k], () => { for (const p of pp[k]) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) });
-  for (const r of REGL) if (r.S && inT(r.x, r.h + 3, r.z, 16)) list(MS[r.t], () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
+  bldBake(inT, list);
+  for (const r of REGL) if (r.S && MS[r.t] && inT(r.x, r.h + 3, r.z, 16)) list(MS[r.t], () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
   if (!iN) return;
   gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, iN * IF), gl.DYNAMIC_DRAW);
   gl.useProgram(PR.stD.p); setU(PR.stD, { uVP: VP, uTime: 0, uFR: 0, uTreeS: 0, uBend: 0, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY) });

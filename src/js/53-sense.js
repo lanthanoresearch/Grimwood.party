@@ -90,6 +90,8 @@ function senseSee(v, h) {
   const look = v.mon ? v.look : v.look ?? v.yaw, f = [sin(look), 0, cos(look)];
   const w = sub(h.pos, v.pos), fc = d < .1 ? 1 : (w[0] * f[0] + w[2] * f[2]) / max(.1, hypot(w[0], w[2]));
   const mv = hypot(h.vel[0], h.vel[2]);
+  /* walls between, or tucked away in a hiding place (43b-bldg-play) */
+  if (BLD.list.length || h.hide) { const b = bldSee(v, h, d, fc); if (b != null) return b }
   if (d < 2.2 || d < 4.5 && (fc > 0 || mv > 1)) return 1.2;
   /* nobody sees behind them; out of the corner of the eye only what moves */
   const fov = fc > .7 ? 1 : fc > .25 ? .55 : fc > -.15 ? (mv > .4 ? .2 : .05) : 0;
@@ -156,8 +158,10 @@ function monSearch(m, A, I, h, K, press) {
     }
     H.sort((a, b) => b[0] - a[0]);
     for (const q of H.slice(0, 4)) L.push(q[1]);
+    /* beds, wardrobes, hollow logs, under the trailer: places a person could be tucked into (50b-bldg-ai) */
+    for (const q of bldSearchSpots(m, c, r, A)) L.push(q);
     /* one look per place: blood round a body is many pools a step apart, and a stop at each held it over the body */
-    for (let i = L.length - 1; i > 0; i--) if (L.slice(0, i).some(q => dist2(q, L[i]) < 4.5)) L.splice(i, 1);
+    for (let i = L.length - 1; i > 0; i--) if (!L[i].hs && L.slice(0, i).some(q => dist2(q, L[i]) < 4.5)) L.splice(i, 1);
     /* nearest first, then on from there */
     const O = []; let at = m.pos;
     while (L.length) { let bi = 0; for (let i = 1; i < L.length; i++) if (dist2(L[i], at) < dist2(L[bi], at)) bi = i; at = L.splice(bi, 1)[0]; O.push(at) }
@@ -179,7 +183,9 @@ function monSearch(m, A, I, h, K, press) {
   if (S.w0 == null) S.w0 = G.t;
   I.mx = I.mz = 0; I.crouch = 1;
   A.wy = (A.sy ??= m.look) + sin((G.t - S.w0) * 1.6) * 1.3; A.wp = -.1;
+  if (P.hs) { A.wy = atan2(P.hs.p[0] - m.pos[0], P.hs.p[2] - m.pos[2]) + sin((G.t - S.w0) * 2.2) * .25; A.wp = -.35 }
   if (G.t - S.w0 > lerp(2.6, 1.1, press) || A.nogo > G.t - .1) {
+    if (P.hs) bldSearchCheck(m, P.hs, press);
     (A.looked ||= []).push([...m.pos]); if (A.looked.length > 40) A.looked.shift();
     S.i++; S.w0 = null; A.sy = null;
   }

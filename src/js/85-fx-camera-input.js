@@ -10,7 +10,7 @@ fxHook=e=>{switch(e.type){case'ask':case'askr':askFx(e);break;case'team':teamFx(
  case'snd':{const m=G.me;sfx(e.n,e.p,e.v??1,{s:e.s,id:e.id,mine:m&&e.id===m.id&&(e.n=='step'||e.n=='mstep'||e.n=='jump'||e.n=='pant')});if(m&&(e.n=='land'||e.n=='mstep'&&e.v>.5)&&e.id!=m.id)FX.shake=max(FX.shake,.30*(e.n=='land'?1.4:.5)*exp(-dist(e.p,m.pos)/9));if(e.n=='roar'&&m)FX.shake=max(FX.shake,.5*exp(-dist(e.p,m.pos)/25));break}
  case'hitm':bloodFx(e.p,.4+e.d/60);if(G.me&&G.me.id==e.id)FX.shake=max(FX.shake,.35);break;case'burst':bloodFx(e.p,e.n);break;case'blood':pool(e.p,e.r);break;case'gib':addGib(e);break;
  case'shot':sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
- case'rk':if(!G.host)takeRock(e.x,e.z);break;
+ case'rk':if(!G.host)takeRock(e.x,e.z);break;case'bd':bldEv(e);break;
  case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':'You are dead.',4);break}
  case'mdead':{/* with two monsters, say which this was */const M=monsters(),left=M.filter(m=>alive(m)&&m.id!=e.id).length;say(M.length<2?'It stopped moving.':left?'One of them stopped moving. The other is still out there.':'The other one stopped moving too.',5);break}case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
 /* --- things in hands and on heads --- */
@@ -80,7 +80,7 @@ function logic(dt){
  grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}
  waterFx(dt);/* ripples, splashes, bubbles (48-water-look) */
  for(const g of G.gibs)gibStep(g,dt);for(const b of G.blood)b.k=min(1,b.k+dt*.5);
- FX.parts=FX.parts.filter(p=>{p.age+=dt;if(p.age>p.life)return false;p.v[1]-=p.g*dt;p.p=madd(p.p,p.v,dt);p.s+=p.gr*dt;return true});FX.lights=FX.lights.filter(l=>(l.t-=dt)>0);FX.shake=max(0,FX.shake-dt*.9)}
+ bldFx(dt);FX.parts=FX.parts.filter(p=>{p.age+=dt;if(p.age>p.life)return false;p.v[1]-=p.g*dt;p.p=madd(p.p,p.v,dt);p.s+=p.gr*dt;return true});FX.lights=FX.lights.filter(l=>(l.t-=dt)>0);FX.shake=max(0,FX.shake-dt*.9)}
 const CUTL=13.5;
 function specList(){const me=G.me,sm=G.setup&&(G.setup.solo||G.setup.opt.specM!==false);const V=G.ents.filter(x=>x!==me&&(!x.mon||sm||me&&me.mon));return[...(me?[me]:[]),...V.filter(x=>alive(x)&&!x.mon),...V.filter(x=>x.mon),...V.filter(x=>!alive(x)&&!x.mon)]}
 /* remembers who, not which number, so a death does not throw you onto someone else */

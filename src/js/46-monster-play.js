@@ -45,6 +45,7 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
     if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
     const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
+    if (BLD.list.length && bldWall(m, h)) continue;     /* not through a wall (43b-bldg-play) */
     const s = (1 - c) * 6 + r * .35; if (s < bs) { bs = s; best = h }
   }
   return best;
@@ -138,7 +139,7 @@ function monBash(m) {
 function bashHit(m) {
   const it = m.tool; if (!it) return;
   const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw);
-  if (!H) { emit('snd', {n: 'whoosh', p: m.pos}); return }
+  if (!H || bldWall(m, H)) { if (!bldStrike(m, k == 'boulder' ? 2 : 1.5)) emit('snd', {n: 'whoosh', p: m.pos}); return }
   H.lastMon = m.id; H.fallK = add(mul(f, 2.2), [0, .3, 0]);
   emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: H.pos});
   blowTo(H, (BASHD[k] || 20) * (.85 + random() * .3), m, 'm_' + k);

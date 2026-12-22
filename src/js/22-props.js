@@ -262,7 +262,7 @@ function buildProps(R, land, sites) {
   const taken = [];          /* circles already used by something */
   const free = (x, z, r) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
     taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
-    !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r);
+    !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r) && !bldFoot(x, z, r + 1.5);
   const slope = (x, z) => abs(hPre(x + 2, z) - hPre(x - 2, z)) + abs(hPre(x, z + 2) - hPre(x, z - 2));
   const put = (k, x, z, yaw, o) => { const p = addProp(k, x, z, yaw, o); taken.push([x, z, PT[k].r]); return p };
   const along = (P, d) => {   /* point and heading at distance d along a polyline */
@@ -478,7 +478,7 @@ function propHit(p, rad) {
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }
-  return false;
+  return bldHit(p, rad);   /* walls, roofs and big furniture (24-bldg) */
 }
 /* seats on props near p: [x, y, z, facing] */
 function propSeats(p, R_, out) {

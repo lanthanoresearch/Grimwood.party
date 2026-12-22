@@ -64,7 +64,7 @@ function pickGoal(c, L, avoid) {
     if (c.vis.has(r)) s -= 2.4;
     const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);
     if (lit) s += care * .6 + fear * 1.2 + (needFire && r.t == 'camp' ? 2.5 : 0);
-    if (HOUSE[r.t] || r.t == 'wreck') s += cur * .5;
+    if (bldHouse(r.t) || r.t == 'wreck') s += cur * .5;
     if (flame && campCold(r)) s += .5 + care * .4 + fear * .6;
     for (const o of others) {
       if (o.g && hypot(o.g.p[0] - r.x, o.g.p[2] - r.z) < 90) s -= 1.3;
@@ -77,8 +77,8 @@ function pickGoal(c, L, avoid) {
   if (best) {
     c.vis.add(best);
     const lit = best.t == 'lamp' || best.t == 'camp' && campLit(best);
-    k = (lit || flame && campCold(best)) && (care + fear > .85 || needFire || !lit || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
-    const B = HOUSE[best.t];
+    k = (lit || flame && campCold(best)) && (care + fear > .85 || needFire || !lit || r01() < .4) ? 'hold' : bldHouse(best.t) || best.t == 'wreck' ? 'search' : 'scout';
+    const B = bldHouse(best.t);
     const [x, z] = best.t == 'camp' ? toW(best, 2.9, 2.6) : best.t == 'lamp' ? toW(best, 1.3, .9) : B ? toW(best, 0, B.l + 3) : toW(best, 0, 3.5);
     p = [x, surf(x, z, best.h + 2), z];
   } else {
@@ -193,6 +193,7 @@ function splitCrew(c) {
 
 /* is p inside the walls of a building, a wreck or a camp? */
 function inFoot(p) {
+  if (bldFoot(p[0], p[2], -.15)) return true;
   const r = structNear(p[0], p[2], 14), F = r && footOf(r); if (!F) return false;
   const [u, w] = toLoc(r, p[0], p[2]); return abs(u - F[0]) < F[2] + .35 && abs(w - F[1]) < F[3] + .35;
 }
@@ -320,7 +321,7 @@ function dwell(e, A, I, c, g, face, scan) {
   const r = g.r, ctr = g.p;
   if (g.k == 'search') {
     if (!A.sx || A.spc !== g || dist2(A.sx, e.pos) < 1.6 || G.t > A.spt || A.nogo > G.t - .1) {
-      const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7), B = r && HOUSE[r.t];
+      const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7), B = r && bldHouse(r.t);
       let x = (r ? r.x : ctr[0]) + sin(a) * R, z = (r ? r.z : ctr[2]) + cos(a) * R;
       /* a building: in through the door to look inside, then round the outside walls (never a spot inside a wall) */
       if (B) { const P = [[0, B.l * .3], [0, -B.l * .5], [B.w + 2.2, 0], [-B.w - 2.2, 0], [0, -B.l - 2.4], [B.w + 1.8, B.l + 2.6], [-B.w - 1.8, B.l + 2.6]], q = P[floor(r01() * P.length)];
