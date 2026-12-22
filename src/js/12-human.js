@@ -85,7 +85,7 @@ async function buildCharacters(tick) {
 /* what an appearance asks of the body shader */
 function hairOf(A) {
   const ht = A.hat | 0, fc = A.f | 0, hr = A.hair | 0, bd = A.beard | 0;
-  const covered = ht == 3 || fc == 4 || fc == 9, hat = ht > 0 && ht != 3;
+  const covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), hat = ht > 0 && ht != 3;
   let t = [0, .0028, .0085, .0095, .0065, .0105][hr];
   if (hat) t = min(t, .0022);
   const masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;

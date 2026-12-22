@@ -127,7 +127,8 @@ function drapeAt(F, i) {
 const bodyP = (F, i) => [F.P[i * 3], F.P[i * 3 + 1], F.P[i * 3 + 2]], bodyN = (F, i) => [F.N[i * 3], F.N[i * 3 + 1], F.N[i * 3 + 2]];
 
 /* ---------- a small mesh in the character vertex layout ---------- */
-function obNew() { return {p: [], n: [], w: [], b: [], m: [], mat: [], tip: [], vr: [], d: [], ao: [], ix: []} }
+function obNew() { return {p: [], n: [], w: [], b: [], m: [], mat: [], tip: [], vr: [], d: [], ao: [], ix: [], cv: new Set()} }
+/* cv: the vertices of surfaces that cover the body (their normals face away from it): the fit test (scripts/test-outfit-fit.mjs) checks no skin comes out through them */
 /* w, b: four weights (0..255) and bones; ms: the body vertex whose shape morphs it shares (-1 none) */
 function obV(o, p, n, w, b, ms, mat, tip = 0, vr = 0, d0 = 0, d1 = 0, ao = 1) {
   o.p.push(p[0], p[1], p[2]); o.n.push(n[0], n[1], n[2]); o.w.push(w[0], w[1], w[2], w[3]); o.b.push(b[0], b[1], b[2], b[3]);
@@ -169,7 +170,7 @@ function obPack(o) {
     else if (o.m[i] >= 0) mor.set(src.subarray(o.m[i] * 30, o.m[i] * 30 + 30), i * 30);
   }
   const big = n > 65535, idx = big ? new Uint32Array(o.ix) : new Uint16Array(o.ix);
-  return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n};
+  return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n, ...(window.__FIT ? {cpu: {u8, mor, idx, cv: [...o.cv]}} : {})};
 }
 /* smooth normals for just these vertices, from just these triangles */
 function obNormalsOf(o, tri, verts) {
@@ -197,7 +198,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
     if (map[i] >= 0) return map[i];
     const p = bodyP(F, i), n = bodyN(F, i), [w, b] = bodyWB(F, i);
     own.push(i);
-    return map[i] = obV(o, madd(p, n, T[i]), n, w, b, i, mat, opt.tip ? opt.tip(i) : 0, opt.vr ? opt.vr(i) : 0, 0, 0, F.u8[i * 44 + 15] / 127);
+    map[i] = obV(o, madd(p, n, T[i]), n, w, b, i, mat, opt.tip ? opt.tip(i) : 0, opt.vr ? opt.vr(i) : 0, 0, 0, F.u8[i * 44 + 15] / 127); o.cv.add(map[i]); return map[i];
   };
   for (let i = 0; i < nv; i++) { if ((i & 2047) == 0 && outLate()) yield; T[i] = sel(i) }
   /* edges used by one triangle only are the cloth's open edges */
@@ -213,6 +214,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
     }
   }
   const lt = o.ix.slice(i0), P = o.p, M = own.length;
+  for (const e of E.values()) if (e.n == 1) { o.cv.delete(map[e.u]); o.cv.delete(map[e.v]) }   // open edges do not cover
   /* cloth does not follow every dip of the body: smooth the layer (it bridges the hollows of the chest, the small of
      the back, the armpits), never letting it sink below most of its thickness. Flat arrays, no garbage. */
   if (opt.smooth && M) {
@@ -243,7 +245,8 @@ function* bodyLayer(o, F, tris, sel, opt) {
       for (const s0 of [bn[j * 2], bn[j * 2 + 1]]) { let pv = j, c = s0; for (let st = 0; st < 3 && c >= 0 && c != j; st++) { L.push(own[c]); const nx = bn[c * 2] == pv ? bn[c * 2 + 1] : bn[c * 2]; pv = c; c = nx } }
       o.mB.set(map[own[j]], L);
     }
-    const X = new Float32Array(M * 3), Y = new Float32Array(M * 3);
+    const X = new Float32Array(M * 3), Y = new Float32Array(M * 3), EK = opt.env ? new Float32Array(M) : null;
+    if (EK) for (let j = 0; j < M; j++) EK[j] = opt.envK(own[j]);
     for (let j = 0; j < M; j++) { const v = map[own[j]]; X[j * 3] = P[v * 3]; X[j * 3 + 1] = P[v * 3 + 1]; X[j * 3 + 2] = P[v * 3 + 2] }
     /* a loose layer keeps its distance from a smoothed body, so small bumps of the body under it never show through */
     let SB = null;
@@ -276,11 +279,30 @@ function* bodyLayer(o, F, tris, sel, opt) {
         let d = (qx - B_[o_]) * nx + (qy - B_[o_ + 1]) * ny + (qz - B_[o_ + 2]) * nz;
         if (d < lo) { qx += nx * (lo - d); qy += ny * (lo - d); qz += nz * (lo - d) }
         if (SB) { d = (qx - FP[i * 3]) * nx + (qy - FP[i * 3 + 1]) * ny + (qz - FP[i * 3 + 2]) * nz; if (d < .004) { qx += nx * (.004 - d); qy += ny * (.004 - d); qz += nz * (.004 - d) } }
+        /* loose cloth rests on the body's envelope (14c): it bridges the hollows instead of showing the anatomy */
+        if (EK && EK[j] > 0) { const q = envPush(opt.env, [qx, qy, qz], T[i] * (opt.envT ?? 1), EK[j]); qx = q[0]; qz = q[2] }
         Y[j * 3] = qx; Y[j * 3 + 1] = qy; Y[j * 3 + 2] = qz;
       }
       X.set(Y);
     }
     for (let j = 0; j < M; j++) { const v = map[own[j]]; P[v * 3] = X[j * 3]; P[v * 3 + 1] = X[j * 3 + 1]; P[v * 3 + 2] = X[j * 3 + 2] }
+    /* cloth that now hangs well off the body point it was made from (bridging the seat, the small of the back) moves
+       with the body right under where it hangs: its weights and shape changes come from the nearest few body points */
+    if (EK) {
+      const GR = F.grR || (F.grR = garGrid(F, F.P, i => F.hand[i] < .05 && !(F.head[i] > .5 && F.P[i * 3 + 1] > 1.55)));
+      for (let j = 0; j < M; j++) {
+        if (!EK[j]) continue;
+        const i = own[j], v = map[i], q = [X[j * 3], X[j * 3 + 1], X[j * 3 + 2]], d = len(sub(q, madd(bodyP(F, i), bodyN(F, i), T[i]))), k = smooth(.004, .02, d);
+        if (k <= 0) continue;
+        const L = garNear(GR, q, 5), mix = [[1 - k, ...bodyWB(F, i)]];
+        let tw = 0; for (const [dd] of L) tw += 1 / (dd + 1e-5) ** 2;
+        for (const [dd, b] of L) mix.push([k / (dd + 1e-5) ** 2 / tw, ...bodyWB(F, b)]);
+        const [W, B] = wbMix(mix.map(([f, w, b]) => [f, w.map(x => x / 255), b]));
+        for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = W[t]; o.b[v * 4 + t] = B[t] }
+        if (k > .5) o.mB.set(v, L.map(x => x[1]));
+      }
+      if ((outLate())) yield;
+    }
   }
   if (outLate()) yield;
   if (outLate()) yield;
@@ -300,11 +322,22 @@ function* bodyLayer(o, F, tris, sel, opt) {
     let c = cols.get(i); if (c) return c;
     const R = hem.rows || 4, p = [o.p[map[i] * 3], o.p[map[i] * 3 + 1], o.p[map[i] * 3 + 2]], n = bodyN(F, i), h = norm([n[0], 0, n[2]]), [w, b] = bodyWB(F, i);
     c = [map[i]];
+    const E = opt.env, a0 = E ? atan2(p[0], p[2] - envCz(E, p[1])) : 0;
+    let rp = E ? hypot(p[0], p[2] - envCz(E, p[1])) : 0;
     for (let j = 1; j <= R; j++) {
-      const f = j / R, L = hem.len * f, q = add(p, [h[0] * hem.flare * L, -L, h[2] * hem.flare * L]);
+      const f = j / R, L = hem.len * f;
+      let q = add(p, [h[0] * hem.flare * L, -L, h[2] * hem.flare * L]);
       /* a gentle wave round the hem so it does not read as a stiff ring */
       const wv = (n3(p[0] * 14, j * .3, p[2] * 14) - .5) * .02 * f;
-      c.push(obV(o, madd(q, h, wv), norm([h[0], hem.flare * .7, h[2]]), w, b, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f));
+      q = madd(q, h, wv);
+      if (E) {/* it hangs over the hips, buttocks and thighs (the envelope, 14c), and never tucks back in going down */
+        const cz = envCz(E, q[1]), r = max(rp, envAt(E, q[1], a0) + (hem.ease ?? .012)), r0 = hypot(q[0], q[2] - cz);
+        if (r0 < r) q = [sin(a0) * r, q[1], cz + cos(a0) * r];
+        rp = max(r, r0);
+      }
+      /* lower down, it goes a little with the thigh on its side */
+      const sd = clamp(q[0] / .03, -1, 1), tk = (hem.thigh ?? .4) * smooth(0, .6, f) * abs(sd), [W2, B2] = tk > .01 ? wbMix([[1 - tk, w, b], [tk, [255, 0, 0, 0], [sd > 0 ? 11 : 14, 0, 0, 0]]]) : [w, b];
+      c.push(obV(o, q, norm([h[0], hem.flare * .7, h[2]]), W2, B2, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f)); if (j < R) o.cv.add(c[c.length - 1]);
     }
     cols.set(i, c); return c;
   };
@@ -323,6 +356,8 @@ function* bodyLayer(o, F, tris, sel, opt) {
     const {u, v, w} = e;
     if (hem && hem.test(u) && hem.test(v)) {
       const A = col(u), B = col(v);
+      /* a long coat's skirt is split up the front and has a vent at the back, so each half goes with its own leg */
+      if (hem.split) { const pa = o.p, m = [(pa[A[0] * 3] + pa[B[0] * 3]) / 2, 0, (pa[A[0] * 3 + 2] + pa[B[0] * 3 + 2]) / 2], a = atan2(m[0], m[2] - envCz(opt.env, pa[A[0] * 3 + 1])); if (abs(a) < hem.split || abs(abs(a) - PI) < hem.split * .8) continue }
       for (let j = 0; j < A.length - 1; j++) sk.push(B[j], A[j], A[j + 1], B[j], A[j + 1], B[j + 1]);   // across the edge from its triangle: the other way round
       continue;
     }
@@ -385,6 +420,7 @@ function tubeMesh(o, pts, mat, closed, vr = .5) {
     for (let j = 0; j < C; j++) {
       const t = j / C * TAU, cu = cos(t), cv = sin(t);
       row.push(obV(o, add(q.p, add(mul(U, cu * q.ra), mul(V, cv * q.rb))), add(mul(U, cu), mul(V, cv)), q.w, q.b, q.ms, mat, q.tip || 0, vr, j / C, k / (n - 1 || 1), cu < -.3 ? .55 : 1));
+      if (cu > .8) o.cv.add(row[row.length - 1]);
     }
     rows.push(row);
   }
@@ -393,68 +429,66 @@ function tubeMesh(o, pts, mat, closed, vr = .5) {
   if (!closed) for (const [Rw, f] of [[rows[0], 1], [rows[n - 1], 0]]) for (let j = 1; j < C - 1; j++) f ? o.ix.push(Rw[0], Rw[j + 1], Rw[j]) : o.ix.push(Rw[0], Rw[j], Rw[j + 1]);
   obNormals(o, v0, i0);
 }
-/* The scarf: two soft wraps of chunky knit resting on the neck and the tops of the shoulders, a knot low on the
-   left of the throat, and two flat ends hanging over the chest, one over the other, with a fringe; all built on this
-   body's neck and chest (owner msg 84: "look like a real scarf"; the old one was a tube hanging down the middle) */
-function scarfMesh(o, F, out) {   // out: how far it sits over whatever is worn under it
-  const sv0 = o.mat.length;
-  const wrap = (yf, yb, ra, rb, ph, k0) => {
+/* The scarf (rebuilt for owner msgs 83/84: "make sure the scarf actually looks like a scarf"): a long, wide knit
+   scarf wound twice round the neck in thick soft rolls that cover it from the collar to under the jaw, one end
+   hanging down the left of the chest and the other thrown back, hanging down the back; both ends wide and flat,
+   fringed. Nothing hangs down the middle of the chest. Built on this body's neck and chest (its envelope, 14c), over
+   whatever is worn: out(y) is how far the clothes under it stand off the body at height y. */
+function scarfMesh(o, F, E, out) {
+  const sv0 = o.mat.length, EN = F.envN;
+  const nbOf = y => clamp((y - 1.46) / .09) * .8;
+  /* a roll round the neck: lower and further out in front, bunched where the front end comes out from under it */
+  const wrap = (yf, yb, ra, rb, ph, bun, lift) => {
     const pts = [];
-    for (let k = 0; k < 56; k++) {
-      const a = k / 56 * TAU - PI, y = lerp(yf, yb, (1 - cos(a)) * .5), q = ringAt(F, y, a), bn = q.i >= 0 ? bodyN(F, q.i) : [sin(a), 0, cos(a)];
-      /* it rests on the body: outward is the body's own normal there, a little flattened toward level */
-      const u = norm([bn[0], bn[1] * .5, bn[2]]), bunch = 1 + .08 * sin(a * 3 + ph) + .05 * sin(a * 7 + ph * 2);
-      const r = ra * (1 + .1 * sin(a * 5 + ph)), c = [sin(a) * (q.r + r * .92 + out), y, q.cz + cos(a) * (q.r + r * .92 + out)];
-      const nb = clamp((y - 1.45) / .08) * .85, [W, B] = wbMix([[nb, [255, 0, 0, 0], [3, 0, 0, 0]], [1 - nb, [255, 0, 0, 0], [2, 0, 0, 0]]]);
-      pts.push({p: c, u, ra: r, rb: rb * bunch, w: W, b: B, ms: q.i});
+    for (let k = 0; k < 64; k++) {
+      /* lower in front, higher at the back, and lifted over the tops of the shoulders at the sides */
+      const a = k / 64 * TAU - PI, y = lerp(yf, yb, (1 - cos(a)) * .5) + lift * sin(a) ** 2, q = ringAt(F, y, a), o_ = out(y), bn = q.i >= 0 ? bodyN(F, q.i) : [sin(a), 0, cos(a)];
+      /* it rests on the widest the neck (and the jaw above it) gets over the roll's whole height */
+      let rN = 0; for (let t = -1; t <= 1; t += .25) rN = max(rN, envAt(EN, y + t * rb * 1.05, a)); q.r = rN; q.cz = envCz(EN, y);
+      const u = norm([bn[0], bn[1] * .4, bn[2]]), da = (((a - .42 + PI) % TAU + TAU) % TAU) - PI, lump = 1 + bun * exp(-da * da / .08);
+      const bunch = 1 + .1 * sin(a * 3 + ph) + .06 * sin(a * 7 + ph * 2), r = ra * (1 + .1 * sin(a * 5 + ph)) * lump;
+      const c = [sin(a) * (q.r + r * .95 + o_), y, q.cz + cos(a) * (q.r + r * .95 + o_)], [W, B] = wbMix([[nbOf(y), [255, 0, 0, 0], [3, 0, 0, 0]], [1 - nbOf(y), [255, 0, 0, 0], [2, 0, 0, 0]]]);
+      pts.push({p: c, u, ra: r, rb: rb * bunch * lump, w: W, b: B, ms: q.i});
     }
     tubeMesh(o, pts, 22, true);
   };
-  wrap(1.468, 1.492, .0175, .023, 0);
-  wrap(1.503, 1.528, .016, .021, 2);
-  /* the knot: a fat loop round the two ends, low on the left of the throat */
-  const ka = .38, kq = ringAt(F, 1.462, ka), kr = kq.r + .03 + out, kc = [sin(ka) * kr, 1.452, kq.cz + cos(ka) * kr], [kW, kB] = wbMix([[.3, [255, 0, 0, 0], [3, 0, 0, 0]], [.7, [255, 0, 0, 0], [2, 0, 0, 0]]]);
-  {
-    const pts = [];
-    /* a soft lump, taller than wide, leaning a little with the ends */
-    const prof = [.008, .019, .025, .026, .022, .012];
-    for (let k = 0; k < prof.length; k++) { const f = k / (prof.length - 1); pts.push({p: add(kc, [-.004 * f, .026 - f * .05, .004 * sin(f * PI)]), u: [sin(ka), 0, cos(ka)], ra: prof[k] * .85, rb: prof[k], w: kW, b: kB, ms: kq.i}) }
-    tubeMesh(o, pts, 22, false);
-  }
-  /* the hanging ends: flat, soft-edged, following the chest down; the shorter one lies over the longer */
-  const chestAt = (x, y) => { const a = atan2(x, .12), q = ringAt(F, y, a); return {z: q.cz + sqrt(max(0, q.r * q.r - x * x)), i: q.i} };
-  for (const [x0, x1, L, w0, lay] of [[kc[0] - .012, kc[0] - .03, .31, .066, 0], [kc[0] + .006, kc[0] + .018, .25, .062, 1]]) {
-    const S = 12, v0 = o.mat.length, i0 = o.ix.length, secs = [], th = .0065;
-    let last = null;
-    /* how it hangs: the body rings are coarse rows, so the chest profile is stepped. Cloth hanging from the knot can
-       only curve back in slowly, so it lies over the bulges and bridges the hollows; then soften it twice */
-    const X = [], C = [], Z = [];
-    for (let s = 0; s <= S; s++) { const f = s / S, y = kc[1] - .012 - f * L, x = lerp(x0, x1, f) + .005 * sin(f * 5 + lay * 2), c = chestAt(x, y); X.push(x); C.push(c); Z.push(c.z + .015 + out + lay * .011 + .004 * f) }
-    const lo = Z.slice(), dy = L / S;
-    Z[0] = max(Z[0], kc[2] - .012);
-    for (let s = 1; s <= S; s++) Z[s] = max(Z[s], Z[s - 1] - .3 * dy);
-    for (let n = 0; n < 2; n++) for (let s = 1; s < S; s++) Z[s] = max(lo[s], (Z[s - 1] + 2 * Z[s] + Z[s + 1]) / 4);
+  wrap(1.476, 1.5, .027, .03, 0, .35, .022);
+  wrap(1.518, 1.54, .023, .025, 2.1, 0, .016);
+  /* the ends: wide flat knit lying on the chest or the back, hanging from under the lower roll */
+  const end = (a0, a1, y0, L, w, lay) => {
+    const S = 16, v0 = o.mat.length, i0 = o.ix.length, th = .012, dy = L / S, secs = [];
+    let rp = 0, last = null;
     for (let s = 0; s <= S; s++) {
-      const f = s / S, y = kc[1] - .012 - f * L, x = X[s];
-      const c = C[s], z = Z[s], w = w0 * (.7 + .3 * smooth(0, .3, f)), [W, B] = WB1(2), tip = smooth(.3, 1, f) * .5;
-      const sec = [];
-      for (let k = 0; k < 10; k++) {
-        const t = k / 10 * TAU, cx = cos(t), cy = sin(t), px = x + cx * w * .5, pz = z + cy * th * (1 - .4 * cx * cx) + .003 * sin(px * 80 + f * 9);
-        sec.push(obV(o, [px, y, pz], norm([cx * .25, 0, cy]), W, B, c.i, 22, tip, .5, k / 10, f));
+      const f = s / S, y = y0 - f * L, a = lerp(a0, a1, f) + .025 * sin(f * 4.2 + lay), cz = envCz(E, y);
+      /* it lies on whatever it hangs over, never tucking back in faster than knit hangs */
+      let r = envAt(E, y, a) + out(y) + th * .6 + .003; r = s ? max(r, rp - .12 * dy) : r; rp = r;
+      const n = [sin(a), 0, cos(a)], t0 = [cos(a), 0, -sin(a)], tw = .22 * sin(f * 3.1 + lay * 2), t = norm(add(mul(t0, cos(tw)), mul(n, sin(tw) * .4)));
+      const c = [n[0] * r, y, cz + n[2] * r], ww = w * (.78 + .22 * smooth(0, .35, f)), nb = y > 1.4 ? .2 : 0;
+      const [W, B] = wbMix([[1 - nb - (y < 1.2 ? .25 : 0), [255, 0, 0, 0], [2, 0, 0, 0]], [nb, [255, 0, 0, 0], [3, 0, 0, 0]], [y < 1.2 ? .25 : 0, [255, 0, 0, 0], [1, 0, 0, 0]]]);
+      const tip = smooth(.25, 1, f) * .55, sec = [];
+      for (let k = 0; k < 12; k++) {
+        const g = k / 12 * TAU, cx = cos(g), cy = sin(g), soft = 1 - .35 * cx * cx;
+        const px = add(c, add(mul(t, cx * ww * .5), mul(n, cy * th * .5 * soft + .002 * sin(cx * 9 + f * 13))));
+        sec.push(obV(o, px, norm(add(mul(t, cx * .3), mul(n, cy))), W, B, -1, 22, tip, .5, k / 12, f * L * 2.5)); if (cy > .5) o.cv.add(sec[sec.length - 1]);
       }
-      secs.push(sec); last = {x, y, z, w, i: c.i};
+      secs.push(sec); last = {c, t, n, ww, W, B, tip};
     }
-    for (let s = 0; s < S; s++) for (let k = 0; k < 10; k++) { const a = secs[s][k], b = secs[s][(k + 1) % 10], c = secs[s + 1][k], d = secs[s + 1][(k + 1) % 10]; o.ix.push(a, b, d, a, d, c) }
-    const E0 = secs[0], E = secs[S]; for (let k = 1; k < 9; k++) { o.ix.push(E[0], E[k + 1], E[k]); o.ix.push(E0[0], E0[k], E0[k + 1]) }
+    for (let s = 0; s < S; s++) for (let k = 0; k < 12; k++) { const a = secs[s][k], b = secs[s][(k + 1) % 12], c = secs[s + 1][k], d = secs[s + 1][(k + 1) % 12]; o.ix.push(a, b, d, a, d, c) }
+    const E0 = secs[0], E1 = secs[S]; for (let k = 1; k < 11; k++) { o.ix.push(E1[0], E1[k + 1], E1[k]); o.ix.push(E0[0], E0[k], E0[k + 1]) }
     obNormals(o, v0, i0);
-    /* fringe: a short comb of strands (cut in the shader from the across/along coordinates) */
-    const [W, B] = WB1(2), {x, y, z, w, i} = last;
-    const a = obV(o, [x - w * .48, y + .002, z], [0, 0, 1], W, B, i, 23, .5, .5, 0, 0), b = obV(o, [x + w * .48, y + .002, z], [0, 0, 1], W, B, i, 23, .5, .5, 1, 0);
-    const c = obV(o, [x + w * .5, y - .034, z + .006], [0, 0, 1], W, B, i, 23, .8, .5, 1, 1), d = obV(o, [x - w * .5, y - .034, z + .006], [0, 0, 1], W, B, i, 23, .8, .5, 0, 1);
-    o.ix.push(a, b, c, a, c, d);
-  }
-  /* the wraps, knot and ends move with the body right under them */
-  blendRange(o, F, sv0, p => { const y = p[1], q = ringAt(F, y, atan2(p[0], p[2] - F.cz[clamp(round((y - F.RY0) / F.RDY), 0, F.RNY - 1)])), a = atan2(p[0], p[2] - q.cz); return [sin(a) * q.r * .9, y, q.cz + cos(a) * q.r * .9] });
+    /* fringe: a short comb of strands (cut in the shader from the across/along coordinates), on both faces */
+    const {c, t, n, ww, W, B, tip} = last;
+    for (const sd of [1, -1]) {
+      const q = (x, d) => add(add(c, mul(t, x * ww * .5)), add(mul(n, sd * .004), [0, -d, 0])), nn = mul(n, sd);
+      const a = obV(o, q(-.96, 0), nn, W, B, -1, 23, tip, .5, 0, 0), b = obV(o, q(.96, 0), nn, W, B, -1, 23, tip, .5, 1, 0);
+      const cc = obV(o, q(1, .036), nn, W, B, -1, 23, min(1, tip + .2), .5, 1, 1), d = obV(o, q(-1, .036), nn, W, B, -1, 23, min(1, tip + .2), .5, 0, 1);
+      triFace(o, a, b, cc, nn); triFace(o, a, cc, d, nn);
+    }
+  };
+  end(.5, .44, 1.468, .37, .088, 0);              // the front end, down the left of the chest
+  end(PI + .5, PI + .42, 1.49, .3, .082, 1);      // the back end, thrown over: down the back, right of the spine
+  /* the rolls and ends move with the body right under them (its shape changes too) */
+  blendRange(o, F, sv0, p => { const y = p[1], j = clamp(round((y - F.RY0) / F.RDY), 0, F.RNY - 1), a = atan2(p[0], p[2] - F.cz[j]), q = ringAt(F, y, a); return [sin(a) * q.r * .9, y, q.cz + cos(a) * q.r * .9] });
 }
 
 /* ---------- ghillie strips: burlap and jute hanging from the suit ---------- */
@@ -478,8 +512,11 @@ function* ghillieStrips(o, F, tris, ok, count, seed) {
     for (let k = 0; k < 3; k++) { const p = bodyP(F, vi[k]), n = bodyN(F, vi[k]); for (let j = 0; j < 3; j++) { P[j] += p[j] * bw[k]; N[j] += n[j] * bw[k] } }
     const n = norm(N), main = vi[bw.indexOf(max(...bw))], [W, B] = bodyWB(F, main);
     /* hang: down the surface, leaning out a little, longer on the back and shoulders */
-    let dn = sub([0, -1, 0], mul(n, -n[1])); dn = len(dn) < .2 ? norm(cross(n, [1, 0, 0])) : norm(dn);
-    const tw = (r() - .5) * 1.2, side = norm(cross(dn, n)), dir = norm(add(add(dn, mul(n, .45 + r() * .4)), mul(side, tw * .4)));
+    let dn = sub([0, -1, 0], mul(n, -n[1]));
+    /* on surfaces that face up (the crown of the hood, the tops of the shoulders) strips fall over the edge and down,
+       never standing up */
+    if (n[1] > .35 || len(dn) < .2) { const hz = norm([P[0], 0, P[2] - (P[1] > 1.55 ? .04 : 0)]); dn = norm(add(mul(hz, .55), [0, -1, 0])) } else dn = norm(dn);
+    const tw = (r() - .5) * 1.2, side = norm(cross(dn, n)), dir = norm(add(add(dn, mul(n, .12 + r() * .3)), mul(side, tw * .4)));
     const L = (.07 + r() * .13) * (n[2] < -.2 || P[1] > 1.3 ? 1.25 : 1) * (P[1] > 1.62 ? .85 : 1), w = .016 + r() * .03, vr = r();
     const root = madd(P, n, .009), seg = 3, L_ = [], R_ = [];
     for (let k = 0; k <= seg; k++) {
@@ -501,35 +538,51 @@ function* outfitGen(A, fine) {
   const bottom = (yy) => i => y(i) < yy && F.arm[i] < .3;
   const col = (mat, hh, back, off, th) => neckBand(o, F, {yAt: a => lerp(1.455, 1.47 + back, (1 - cos(a)) * .5), hh, th: th || .006, off, mat, from: .55, to: TAU - .55, puff: a => .06 * sin(a * 5), nb: yy => clamp((yy - 1.44) / .1) * .8, seg: 48});
   const cuff = i => F.arm[i] > .5 ? .5 + .5 * F.aT[i] : 0;   // vr: where along the sleeve (the shader's cuffs)
-  if (ol == 1) {/* rain poncho: loose and longer lower down, wide sleeves to the forearm, a skirt over the hips, a rolled hood at the back */
-    yield* bodyLayer(o, F, tris, i => jac(i) && torso(i) && sleeve(i, .8) ? .014 + .03 * smooth(1.42, .9, y(i)) + .02 * F.arm[i] * F.aT[i] + drapeAt(F, i) * 1.3 : 0,
-      {mat: 24, smooth: 14, lo: .7, fold: .008, rim: .12, vr: cuff, hem: {test: bottom(.96), len: .2, flare: .5, rows: 4, loose: .45}, tip: i => .15 * smooth(1.1, .9, y(i))});
+  const ER = yield* envRest(F);
+  /* how much a coat's vertex rests on the envelope: all of the body, fading out over the shoulders and into the sleeves */
+  const coatK = i => (1 - smooth(.04, .3, F.arm[i])) * smooth(1.48, 1.38, y(i));
+  /* the hips and the seat, from the cut up (the shirt's own region stops at the waist) */
+  const seat = cut => i => y(i) > cut && F.arm[i] < .08 && F.hand[i] < .02 && F.head[i] < .3;
+  if (ol == 1) {/* rain poncho: one piece of cloth over the head, falling over the shoulders and arms (no sleeves), longer
+      front and back than at the sides; a bound neckline and a hood lying on the back */
+    const top = a => 1.468 + .012 * (1 - cos(a)) / 2, ease = f => .013 + .04 * f;
+    const T = yield* tentMesh(o, F, {mat: 24, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top, hem: a => .83 + .33 * pow(abs(sin(a)), 1.6), ease, fold: .016, th: .005, loose: .45, wsmooth: 1});
     yield;
-    /* a bound neckline all round, so the cut edge never shows ragged */
-    neckBand(o, F, {yAt: a => 1.465 + .02 * (1 - cos(a)) * .5, hh: .03, th: .018, off: .016, mat: 24, from: PI - .9, to: PI + .9, puff: a => .2 * sin(a * 6), seg: 32});
+    neckBand(o, F, {yAt: a => top(a) + .006, hh: .013, th: .011, off: .011, mat: 24, puff: a => .12 * sin(a * 6), seg: 40});
+    hoodBack(o, F, T.E, y => ease(clamp((1.47 - y) / .67)) + .01, 24);
   } else if (ol == 2) {/* ghillie suit: a close netting layer over the clothes (and a hood without a hat), then the shaggy strips */
-    const crown = i => !(A.hat | 0) && F.head[i] > .5 && y(i) > 1.64 && (nz(i) < .2 || y(i) > 1.73) && F.fS[i] > -.02;
+    /* without a hat, a hood over the whole head and the ears, open only round the face */
+    const face = i => nz(i) > .2 && y(i) > 1.54 && y(i) < 1.745 && abs(F.P[i * 3]) < .066;
+    const crown = i => !(A.hat | 0) && (F.head[i] > .5 || F.neck[i] > .3) && y(i) > 1.5 && !face(i) && F.hand[i] < .1;
     const cov = i => (F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < .1 && F.head[i] < .3 && F.fB[i] < .004;
     yield* bodyLayer(o, F, tris, i => cov(i) ? .008 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
     yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137);
-  } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat */
-    const t = ol == 5 ? .014 : ol == 3 ? .011 : .009, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19;
-    yield* bodyLayer(o, F, tris, i => jac(i) && torso(i) && sleeve(i, .95) ? t + .005 * smooth(1.2, .95, y(i)) + .004 * F.arm[i] + drapeAt(F, i) * (ol == 5 ? 1 : .8) : 0,
-      {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, hem: {test: bottom(.92), len: ol == 5 ? .2 : .045, flare: ol == 5 ? .2 : .15, rows: ol == 5 ? 4 : 1, loose: ol == 5 ? .35 : .1}});
+  } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat: sleeves, the body hanging off the envelope, down over the seat */
+    const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
+    yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && torso(i) && sleeve(i, .95) ? t + .003 * F.arm[i] : 0,
+      {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
+        hem: {test: bottom(cut + .04), len: ol == 5 ? .24 : ol == 3 ? .05 : .04, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 5 : 1, loose: ol == 5 ? .3 : .08, ease: t + .002, thigh: ol == 5 ? .85 : .55, split: ol == 5 ? .1 : 0}});
     yield;
     col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
     if (ol == 4) neckBand(o, F, {yAt: a => 1.47 + .025 * (1 - cos(a)) * .5, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
-  } else if (ol == 6) {/* thermal cloak: over the shoulders, back and upper arms, open in front, long at the back */
-    const front = i => nz(i) > .35 && y(i) < 1.4 && F.arm[i] < .3 && abs(F.P[i * 3]) < .14;
-    yield* bodyLayer(o, F, tris, i => jac(i) && torso(i) && sleeve(i, .6) && !front(i) ? .022 + .02 * smooth(1.4, .95, y(i)) : 0,
-      {mat: 21, smooth: 10, lo: .7, fold: .01, rim: .1, hem: {test: i => y(i) < .97 && F.arm[i] < .3, len: .3, flare: .3, rows: 4, loose: .5}, tip: i => .1 * smooth(1.2, .95, y(i))});
-    yield;
+  } else if (ol == 6) {/* thermal cloak: a cape over the shoulders and arms, open down the front, long at the back */
+    const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: a => 1.47 + .012 * (1 - cos(a)) / 2, hem: a => .60 + .2 * (1 + cos(a)) / 2,
+      ease: f => .014 + .03 * f, op: yy => .2 + .45 * smooth(1.42, .75, yy), fold: .02, th: .006, loose: .5});
+    void T; yield;
     col(21, .04, .05, .03, .01);
-  } else if (ol == 7) {/* hi-vis vest: the torso only, arm holes and a V neck */
-    yield* bodyLayer(o, F, tris, i => jac(i) && F.arm[i] < .1 && torso(i) && y(i) > .9 && y(i) < 1.47 && !(nz(i) > .3 && y(i) > 1.3 + abs(F.P[i * 3]) * 1.3) ? .007 : 0, {mat: 20, smooth: 4, rim: .35});
+  } else if (ol == 7) {/* hi-vis vest: straps over the shoulders, deep arm holes, a V neck, hanging loose off the chest */
+    const vneck = i => nz(i) > .15 && y(i) > 1.27 + abs(F.P[i * 3]) * 1.7;
+    yield* bodyLayer(o, F, tris, i => F.arm[i] < .26 && F.hand[i] < .01 && F.head[i] < .3 && F.neck[i] < .4 && y(i) > .94 && !vneck(i) ? .008 : 0,
+      {mat: 20, smooth: 5, rim: .4, env: ER, envK: i => smooth(1.44, 1.34, y(i)) * (1 - smooth(.1, .26, F.arm[i])), envT: 1.3});
   }
   yield;
-  if (A.sc) scarfMesh(o, F, [0, .035, .03, .03, .026, .04, .04, .016][ol] || 0);
+  if (A.sc) {
+    /* the neck and the underside of the jaw, for the scarf's rolls */
+    if (!F.envN) { const L0 = HUM.lods[0]; F.envN = yield* envBuild(F, F.P, HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]), i => F.arm[i] < .35 && F.hand[i] < .02 && F.P[i * 3 + 1] < 1.585, 1.38, 1.62, .003, 0) }
+    /* what the scarf lies over: how far the outer layer stands off the body at each height */
+    const ov = [y => 0, y => .026 + .03 * clamp((1.47 - y) / .67), y => .018, y => .016, y => .017, y => .019, y => .03 + .03 * clamp((1.47 - y) / .87), y => .012][ol] || (y => 0);
+    scarfMesh(o, F, ER, ov);
+  }
   yield;
   return obPack(o);
 }
