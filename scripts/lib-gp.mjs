@@ -22,6 +22,8 @@ async function boot2(b, {out, role, w, h, day, quality, pre, seed}) {
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (m.text().startsWith('[t]')) console.log(m.text()) });
   /* build the assets at the test quality too (low keeps the headless renderer's memory down) */
   await p.addInitScript(q => { window.__T = 1; if (q) try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, quality);
+  /* QA_NOAUDIO=1: no sound bank (it is built in the background for the first minute or so and is the biggest memory user then) */
+  if (process.env.QA_NOAUDIO) await p.addInitScript(() => { window.__NOAUDIO = 1 });
   /* seed=N: Math.random is a seeded generator (the game binds it at load), so a run can be repeated exactly;
      window.__seed(n) re-seeds it between cases */
   if (seed) await p.addInitScript(s => { let a = s >>> 0; window.__seed = n => { a = n >>> 0 }; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }, seed);

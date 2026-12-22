@@ -28,3 +28,24 @@ all the way back up."
    - Two monsters: same rules for each.
 3. Tests: a stats test (height/build extremes produce the expected signed deltas, the middle is neutral, live update while
    customizing, kit dropped changes stats live), and a balance harness that prints win rates and time to kill.
+
+## Measured (stream monster-combat, fix round 1)
+`node scripts/test-balance.mjs node=1 teams=2|4 nights=2 secs=360 kinds=armed|found` (whole nights in Node, every
+hunter and the monster played by the AI, the first 6 minutes of a 20-minute night; Normal toughness: 717 life with
+2 hunters, 753 with 4). "armed": the hunters start with an axe, a revolver (6 rounds), a pitchfork and a shotgun
+(2 shells) in turn, brave and loyal; "found": their starting kit, weapons only from the woods.
+
+| night | before the fix (10 s / 48 s regen, AI fled at 5.5% of life, team sizes not real) | after |
+|---|---|---|
+| armed, 2 hunters | 0 of 3 dead, full life by dawn every night | 1 of 2 dead (at 121 s); the other ended at 345/717 |
+| armed, 4 hunters | 0 of 3 dead | 1 of 2 dead (at 119 s); the other ended at 499/753 |
+| found, 4 hunters | 0 of 3 dead | 0 of 2 dead (729/753, 753/753): unarmed hunters rarely can |
+| found, 2 hunters (earlier builds of this round) | 0 of 3 | 0 of 3: twice it killed both hunters, once dawn came with it untouched |
+
+So a team that fights back with real weapons kills it in about half the nights, and wounds stay: nights it survived
+it was still at half to two thirds life at the 6-minute mark. A lone or unarmed team rarely does. What changed:
+healing waits 30 s and takes about 4 minutes for a whole life (it still fills all the way up); the AI monster leaves
+only after a hard wound and comes back still hurt; the harness brings in enough hunters for the team size (a solo
+night has only two) and gives guns what a gun found in the woods holds. Tests: scripts/test-monster-life.mjs
+(healing, spread of damage, fired guns), scripts/test-monster-combat.mjs (regen). The machine these ran on was
+heavily loaded (6-15 minutes of real time per night), so the sample is small: run more nights before retuning.
