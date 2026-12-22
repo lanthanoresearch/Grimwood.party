@@ -32,6 +32,8 @@ Message 114 (verbatim): "Second monster also kinda sees life but gets his vision
   So it plays stop, listen, rush. Its clicks still show the woods for a moment at the price of the pulses.
 - Loud things close to it (a shot, someone banging, a scream) wash its picture out for a moment too: hunters can blind it with noise.
 - It must look intended and beautiful, never like a broken screen, and stay comfortable (the calm setting softens it; no hard flashing).
+- Animals are heat, life and noise too (wildlife.md, message 115): they show to all three senses and can fool each of them. In outline sight
+  they are lines like everything else.
 - The AI plays by the same rule: it stops to sense, finds still people only near and only then, and is fooled while it runs or right after
   a loud noise.
 - In the game's words: "Sees sound and life" and "Keep still to see".

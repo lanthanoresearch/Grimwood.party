@@ -384,6 +384,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **114.** Second monster also kinda sees life but gets his vision messed up when he moves or makes noise.
 
+**115.** Make sure that animals mess with stuff too. They are heat, life and noise.
+
 
 ## Appendix: owner messages recorded elsewhere
 
