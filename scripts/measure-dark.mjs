@@ -58,7 +58,7 @@ await E(`(()=>{
  /* the target at distance d (or far away), a few frames to settle, then one frame drawn at a fixed time */
  window.__frame=(pl,d)=>{const T=__tg,P=d?[pl.o[0]+pl.dir[0]*d,0,pl.o[1]+pl.dir[2]*d]:[pl.o[0]-pl.dir[0]*300,0,pl.o[1]-pl.dir[2]*300];
   T.pos=[P[0],terrainH(P[0],P[2]),P[2]];T.vel=[0,0,0];T.yaw=T.look=atan2(-pl.dir[0],-pl.dir[2]);T.state='ok';
-  for(let i=0;i<3;i++){G.ents.forEach(e=>e.ai=null);tick(1/30)}T0=1000;draw(0);
+  for(let i=0;i<3;i++){G.ents.forEach(e=>e.ai=null);T0+=1/30;logic(1/30)}T0=1000;draw(0);/* the world steps without drawing; one frame is drawn */
   const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,a=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
   const L=new Float32Array(w*h);let s=0;for(let i=0;i<w*h;i++){L[i]=.2126*a[i*4]+.7152*a[i*4+1]+.0722*a[i*4+2];s+=L[i]}return{L,mean:s/(w*h),w,h}};
  /* the screen box a standing person at distance d covers */
@@ -104,9 +104,10 @@ if (arg('looks', '')) {
   if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exit(1) }
   console.log('measure ok'); process.exit(0);
 }
-const DIST = [3, 5, 8, 11, 15, 20, 26, 33, 42, 52, 65, 80];
+/* quick=1: fewer distances and no half cloud (a loaded machine); places=open,forest picks the places */
+const QUICK = !!arg('quick', ''), DIST = QUICK ? [4, 8, 12, 18, 26, 36, 50, 65] : [3, 5, 8, 11, 15, 20, 26, 33, 42, 52, 65, 80];
 const rows = [];
-for (const place of ['open', 'forest']) {
+for (const place of arg('places', 'open,forest').split(',')) {
   /* bushes, saplings and grass are not in the trunk test: the first line along which a person shows plainly in daylight
      at every distance is the one measured */
   let pl = null;
@@ -120,7 +121,7 @@ for (const place of ['open', 'forest']) {
     if (day.every(v => v >= 10)) { pl = cs; break }
   }
   if (!pl) { console.log('no clear line found in the', place); continue }
-  for (const [wn, w] of [['clear moon', 1], ['half cloud', .5], ['overcast', 0]]) for (const torch of [0, 1]) {
+  for (const [wn, w] of [['clear moon', 1], ...(QUICK ? [] : [['half cloud', .5]]), ['overcast', 0]]) for (const torch of [0, 1]) {
     const t0 = Date.now();
     await E(`__pose(${pl},${w},${torch})`);
     let far = 0, miss = 0; const pts = [];

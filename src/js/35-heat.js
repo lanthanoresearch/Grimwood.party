@@ -76,7 +76,10 @@ uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uOnly,uHide;unifor
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){
  /* behind something solid: not seen (the scene's depth, with room for the body itself) */
- float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;/* a few blades of grass right in front of someone far off do not hide them */
+ float zf=lin(gl_FragCoord.z);/* the room is only for the body's own front surface (this pass is half resolution against the full scene depth), so
+    a person pressed to the far side of a wall or a trunk never shows through it; grass and leaves in front cut the
+    body up where they are solid, which is the slight blocking foliage should give */
+ if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
  if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
   if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
  float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
