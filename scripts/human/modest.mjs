@@ -96,7 +96,7 @@ for (let i = 0; i < nv; i++) {
   kS[i] = nn * smooth(.5, .6, y) * (1 - lerp(smooth(1.28, 1.38, y), smooth(1.43, 1.47, y), fr)) * (1 - smooth(.35, .7, arm[i]));
 }
 /* one body shape through the treatment: P in, new P out (heights kept) */
-function dress(P0) {
+function dress(P0, ANG) {
   /* the seat stands out behind the shoulder blades by less than half of what it did: trousers and a loose shirt, not tights */
   let zb = 0; for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .2 && Y[i] > 1.2 && Y[i] < 1.38) zb = min(zb, P0[i * 3 + 2]);
   P0 = Float32Array.from(P0); zb += .012;
@@ -114,7 +114,7 @@ function dress(P0) {
      crease that is bridged spread over the cloth instead of piling up; the surface itself is only ever the outline's
      (smoothing the mesh instead leaves points where it is dense) */
   const Q = new Float32Array(P.length), on = i => KT[i] > 0 || KL[i] > 0;
-  for (let it = 0; it < 60; it++) {
+  for (let it = 0; it < (ANG.ok ? 0 : 60); it++) {
     Q.set(P);
     for (let i = 0; i < nv; i++) {
       if (!on(i)) continue;
@@ -128,6 +128,13 @@ function dress(P0) {
     }
     P.set(Q);
   }
+  /* the other shapes keep the places round the body found for the first one, each on its own outline: the difference
+     between two shapes is then as smooth as they are (clothes built over the body take it from the nearest points) */
+  for (let i = 0; i < nv; i++) if (KT[i] > 0) {
+    const c = torso.c(Y[i]); if (!ANG.ok) { ANG[i] = atan2(P[i * 3] - c[0], P[i * 3 + 2] - c[1]); continue }
+    const w = torso.at(Y[i], ANG[i]) + .003; if (w > .01) { P[i * 3] = c[0] + sin(ANG[i]) * w; P[i * 3 + 2] = c[1] + cos(ANG[i]) * w }
+  }
+  ANG.ok = 1;
   /* and only then mixed with the body's own surface where the treatment fades out (shoulders, armpits, knees, crotch) */
   for (let i = 0; i < nv; i++) {
     const k = clamp(KT[i] + KL[i]); if (!k) continue;
@@ -145,12 +152,12 @@ const base = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let k =
 for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .4) { const y = Y[i], k = smooth(1.12, 1.2, y) * (1 - smooth(1.4, 1.47, y)) * smooth(.0, .06, base[i * 3 + 2]); if (k > 0 && m16[i * 15 + 2] > 0) m16[i * 15 + 2] = round(m16[i * 15 + 2] * (1 - .45 * k)) }
 /* and her seat stands out less */
 for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .1) { const k = smooth(.62, .8, Y[i]) * (1 - smooth(1.0, 1.1, Y[i])) * smooth(.0, -.06, base[i * 3 + 2]); if (k > 0 && m16[i * 15 + 2] < 0) m16[i * 15 + 2] = round(m16[i * 15 + 2] * (1 - .6 * k)) }
-const out = dress(base);
+const ANG = new Float32Array(nv), out = dress(base, ANG);
 for (let m = 0; m < 4; m++) {
   const S = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) S[i] = base[i] + m16[(i / 3 | 0) * 15 + m * 3 + i % 3] * 1e-4;
   /* the shape's own heights: its slices are cut where its surface is; the vertices keep the height change they had */
   const keepY = Float32Array.from(Y); for (let i = 0; i < nv; i++) Y[i] = S[i * 3 + 1];
-  const D = dress(S); Y.set(keepY);
+  const D = dress(S, ANG); Y.set(keepY);
   for (let i = 0; i < nv; i++) if (body[i]) for (const k of [0, 2]) m16[i * 15 + m * 3 + k] = clamp(round((D[i * 3 + k] - out[i * 3 + k]) * 1e4), -32767, 32767);
 }
 /* ---- normals of the new shape; the baked shading evened out (no dark lines where creases were) ---- */

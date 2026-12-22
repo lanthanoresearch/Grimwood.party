@@ -96,6 +96,9 @@ function nearMs(F, p, n = 4) {
   best.sort((a, b) => a[0] - b[0]);
   return best.slice(0, n).map(b => b[1]);
 }
+/* n vertices from v0 on, one cross-section of a band or a scarf's end, take the shape changes of the body round p all
+   alike: taken one by one from their own nearest points a flat band came out ragged on another body */
+function blendSec(o, F, v0, n, p) { o.mB = o.mB || new Map(); const L = nearMs(F, p, 14); if (L.length) for (let k = 0; k < n; k++) o.mB.set(v0 + k, L) }
 function blendRange(o, F, v0, at) {   // at(p): where on the body a vertex at p rests (default: p itself)
   o.mB = o.mB || new Map();
   for (let v = v0; v < o.mat.length; v++) { const p = [o.p[v * 3], o.p[v * 3 + 1], o.p[v * 3 + 2]], L = nearMs(F, at ? at(p) : p); if (L.length) o.mB.set(v, L) }
@@ -387,7 +390,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
 
 /* ---------- a band round the neck (collars, the scarf's wraps) ----------
    yAt(a): height of the band's middle at angle a; hh: half height; th: thickness; off: gap off the body;
-   from/to: the angles it covers (a full ring when omitted); bump(a): extra puff; nb: neck share of the skinning */
+   E: the envelope it lies on (yAt: neckTop, 14c); from/to: the angles it covers (a full ring when omitted); bump(a): extra puff; nb: neck share of the skinning */
 function neckBand(o, F, s) {
   const S = s.seg || 64, C = 10, v0 = o.mat.length, i0 = o.ix.length, a0 = s.from ?? -PI, a1 = s.to ?? PI, full = s.from == null;
   const rows = [];
@@ -395,8 +398,7 @@ function neckBand(o, F, s) {
     if (full && k == S) { rows.push(rows[0]); break }
     const a = lerp(a0, a1, k / S), y = s.yAt(a), ek = full ? 1 : smooth(0, .16, min(k / S, 1 - k / S)), hh = s.hh * (1 + (s.puff ? s.puff(a) : 0)) * lerp(.3, 1, ek), th = s.th * (1 + (s.puff ? s.puff(a) * .8 : 0)) * lerp(.35, 1, ek);   /* an open band (a collar) rolls down at its ends instead of stopping square */
     /* the widest the body reaches over the band's height */
-    let r = 0, bi = -1, cz = 0;
-    for (const yy of [y - hh, y - hh * .5, y, y + hh * .5, y + hh]) { const q = ringAt(F, yy, a); if (q.r > r) { r = q.r; bi = q.i } cz += q.cz / 5 }
+    let r = envAt(s.E, y, a), bi = -1, cz = envCz(s.E, y);
     const rc = r + s.off + th, u = [sin(a), 0, cos(a)];
     const nb = s.nb ? s.nb(y) : clamp((y - 1.43) / .12), [W, B] = wbMix([[nb, [255, 0, 0, 0], [3, 0, 0, 0]], [1 - nb, [255, 0, 0, 0], [2, 0, 0, 0]]]);
     const row = [];
@@ -412,8 +414,8 @@ function neckBand(o, F, s) {
   /* open ends: closed with a fan */
   if (!full) for (const R of [rows[0], rows[rows.length - 1]]) { for (let c = 1; c < C - 1; c++) o.ix.push(R[0], R[c], R[c + 1]) }
   obNormals(o, v0, i0);
-  /* a collar or a rolled hood moves with the body right under it */
-  blendRange(o, F, v0, p => { const j = clamp(round((p[1] - F.RY0) / F.RDY), 0, F.RNY - 1), x = p[0], z = p[2] - F.cz[j], l = hypot(x, z) || 1, k = max(0, l - s.off - s.th * 2) / l; return [x * k, p[1], F.cz[j] + z * k] });
+  /* a collar or a rolled hood moves with the body right under it: each cross-section as one piece, so it stays round */
+  for (let k = 0; k <= S; k++) { const a = lerp(a0, a1, k / S), y = s.yAt(a); if (!full || k < S) blendSec(o, F, rows[k][0], C, [sin(a) * envAt(s.E, y, a), y, envCz(s.E, y) + cos(a) * envAt(s.E, y, a)]) }
   return v0;
 }
 
@@ -447,7 +449,7 @@ function tubeMesh(o, pts, mat, closed, vr = .5) {
 function scarfMesh(o, F, E, out) {
   /* its rolls cover the neck all round, from the collar to under the jaw */
   for (let i = 0; i < F.nv; i++) if (F.arm[i] < .15 && F.hand[i] < .02) { const p = bodyP(F, i), b = (1 - cos(atan2(p[0], p[2]))) * .5; if (p[1] > lerp(1.462, 1.485, b) && p[1] < lerp(1.53, 1.555, b) && hypot(p[0], p[2]) < .1) o.under[i] = max(o.under[i], 1) }
-  const sv0 = o.mat.length, EN = F.envN;
+  const EN = F.envN, secs_ = [];   // secs_: [first vertex, how many, the body point under them]
   const nbOf = y => clamp((y - 1.46) / .09) * .8;
   /* a roll round the neck: lower and further out in front, bunched where the front end comes out from under it */
   const wrap = (yf, yb, ra, rb, ph, bun, lift) => {
@@ -464,7 +466,8 @@ function scarfMesh(o, F, E, out) {
         [W, B] = wbMix([[nbOf(y) * (1 - bk), [255, 0, 0, 0], [3, 0, 0, 0]], [(1 - nbOf(y)) * (1 - bk), [255, 0, 0, 0], [2, 0, 0, 0]], ...(bk ? [[bk, bodyWB(F, q.i)[0], bodyWB(F, q.i)[1].map(b => b == 4 || b == 17 ? 3 : b)]] : [])]);
       pts.push({p: c, u, ra: r, rb: rb * bunch * lump, w: W, b: B, ms: q.i});
     }
-    tubeMesh(o, pts, 22, true);
+    const v0 = o.mat.length; tubeMesh(o, pts, 22, true);
+    pts.forEach((q, k) => { const l = len([q.u[0], 0, q.u[2]]) || 1; secs_.push([v0 + k * 10, 10, [q.p[0] - q.u[0] / l * q.ra, q.p[1], q.p[2] - q.u[2] / l * q.ra]]) });
   };
   wrap(1.476, 1.5, .027, .03, 0, .35, .022);
   wrap(1.518, 1.54, .023, .025, 2.1, 0, .016);
@@ -485,13 +488,14 @@ function scarfMesh(o, F, E, out) {
         const px = add(c, add(mul(t, cx * ww * .5), mul(n, cy * th * .5 * soft + .002 * sin(cx * 9 + f * 13))));
         sec.push(obV(o, px, norm(add(mul(t, cx * .3), mul(n, cy))), W, B, -1, 22, tip, .5, k / 12, f * L * 2.5)); if (cy > .5) o.cv.add(sec[sec.length - 1]);
       }
+      { const rb = envAt(E, y, a); secs_.push([sec[0], 12, [n[0] * rb, y, cz + n[2] * rb]]) }
       secs.push(sec); last = {c, t, n, ww, W, B, tip};
     }
     for (let s = 0; s < S; s++) for (let k = 0; k < 12; k++) { const a = secs[s][k], b = secs[s][(k + 1) % 12], c = secs[s + 1][k], d = secs[s + 1][(k + 1) % 12]; o.ix.push(a, b, d, a, d, c) }
     const E0 = secs[0], E1 = secs[S]; for (let k = 1; k < 11; k++) { o.ix.push(E1[0], E1[k + 1], E1[k]); o.ix.push(E0[0], E0[k], E0[k + 1]) }
     obNormals(o, v0, i0);
     /* fringe: a short comb of strands (cut in the shader from the across/along coordinates), on both faces */
-    const {c, t, n, ww, W, B, tip} = last;
+    const {c, t, n, ww, W, B, tip} = last; secs_.push([o.mat.length, 8, secs_[secs_.length - 1][2]]);
     for (const sd of [1, -1]) {
       const q = (x, d) => add(add(c, mul(t, x * ww * .5)), add(mul(n, sd * .004), [0, -d, 0])), nn = mul(n, sd);
       const a = obV(o, q(-.96, 0), nn, W, B, -1, 23, tip, .5, 0, 0), b = obV(o, q(.96, 0), nn, W, B, -1, 23, tip, .5, 1, 0);
@@ -501,8 +505,8 @@ function scarfMesh(o, F, E, out) {
   };
   end(.5, .44, 1.468, .37, .088, 0);              // the front end, down the left of the chest
   end(PI + .5, PI + .42, 1.49, .3, .082, 1);      // the back end, thrown over: down the back, right of the spine
-  /* the rolls and ends move with the body right under them (its shape changes too) */
-  blendRange(o, F, sv0, p => { const y = p[1], j = clamp(round((y - F.RY0) / F.RDY), 0, F.RNY - 1), a = atan2(p[0], p[2] - F.cz[j]), q = ringAt(F, y, a); return [sin(a) * q.r * .9, y, q.cz + cos(a) * q.r * .9] });
+  /* the rolls and ends move with the body right under them (its shape changes too), a cross-section at a time */
+  for (const [v, n, p] of secs_) blendSec(o, F, v, n, p);
 }
 
 /* ---------- ghillie strips: burlap and jute hanging from the suit ---------- */
@@ -550,19 +554,21 @@ function* outfitGen(A, fine) {
   const jac = i => F.fJ[i] > -.004 || F.neck[i] > .5 && F.P[i * 3 + 1] < 1.5;
   const y = i => F.P[i * 3 + 1], nz = i => F.N[i * 3 + 2];
   const bottom = (yy) => i => y(i) < yy && F.arm[i] < .3;
-  const col = (mat, hh, back, off, th) => neckBand(o, F, {yAt: a => lerp(1.455, 1.47 + back, (1 - cos(a)) * .5), hh, th: th || .006, off, mat, from: .55, to: TAU - .55, puff: a => .06 * sin(a * 5), nb: yy => clamp((yy - 1.44) / .1) * .8, seg: 48});
+  const col = (mat, hh, back, off, th) => neckBand(o, F, {E: ER, yAt: a => lerp(topC(a), min(topC(a), 1.5) + back * .6, (1 - cos(a)) * .5), hh, th: th || .006, off, mat, from: .55, to: TAU - .55, puff: a => .06 * sin(a * 5), nb: yy => clamp((yy - 1.44) / .1) * .8, seg: 48});
   const cuff = i => F.arm[i] > .5 ? .5 + .5 * F.aT[i] : 0;   // vr: where along the sleeve (the shader's cuffs)
   const ER = yield* envRest(F);
+  /* where the neck comes out of what is worn: the height the body is that wide at, all round (over the tops of the shoulders) */
+  const topC = neckTop(ER, .078);
   /* how much a coat's vertex rests on the envelope: all of the body, fading out over the shoulders and into the sleeves */
   const coatK = i => (1 - smooth(.04, .3, F.arm[i])) * smooth(1.48, 1.38, y(i));
   /* the hips and the seat, from the cut up (the shirt's own region stops at the waist) */
   const seat = cut => i => y(i) > cut && F.arm[i] < .08 && F.hand[i] < .02 && F.head[i] < .3;
   if (ol == 1) {/* rain poncho: one piece of cloth over the head, falling over the shoulders and arms (no sleeves), longer
       front and back than at the sides; a bound neckline and a hood lying on the back */
-    const top = a => 1.468 + .012 * (1 - cos(a)) / 2, ease = f => .013 + .04 * f;
+    const top = neckTop(yield* envDown(F), .09), ease = f => .013 + .04 * f;
     const T = yield* tentMesh(o, F, {mat: 24, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top, hem: a => .83 + .33 * pow(abs(sin(a)), 1.6), ease, fold: .016, th: .005, loose: .45, wsmooth: 1});
     yield;
-    neckBand(o, F, {yAt: a => top(a) + .006, hh: .013, th: .011, off: .011, mat: 24, puff: a => .12 * sin(a * 6), seg: 40});
+    neckBand(o, F, {E: T.E, yAt: a => top(a) + .006, hh: .013, th: .011, off: .004, mat: 24, puff: a => .12 * sin(a * 6), seg: 40});
     hoodBack(o, F, T.E, y => ease(clamp((1.47 - y) / .67)) + .01, 24);
   } else if (ol == 2) {/* ghillie suit: a close netting layer over the clothes (and a hood without a hat), then the shaggy strips */
     /* without a hat, a hood over the whole head and the ears, open only round the face */
@@ -578,9 +584,9 @@ function* outfitGen(A, fine) {
         hem: {test: bottom(cut + .04), len: ol == 5 ? .24 : ol == 3 ? .05 : .04, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 5 : 1, loose: ol == 5 ? .3 : .08, ease: t + .002, thigh: ol == 5 ? .85 : .55, split: ol == 5 ? .1 : 0}});
     yield;
     col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
-    if (ol == 4) neckBand(o, F, {yAt: a => 1.47 + .025 * (1 - cos(a)) * .5, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
+    if (ol == 4) neckBand(o, F, {E: ER, yAt: a => min(topC(a), 1.5) - .005, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
   } else if (ol == 6) {/* thermal cloak: a cape over the shoulders and arms, open down the front, long at the back */
-    const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: a => 1.47 + .012 * (1 - cos(a)) / 2, hem: a => .60 + .2 * (1 + cos(a)) / 2,
+    const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: neckTop(yield* envDown(F), .085), hem: a => .60 + .2 * (1 + cos(a)) / 2,
       ease: f => .014 + .03 * f, op: yy => .2 + .45 * smooth(1.42, .75, yy), fold: .02, th: .006, loose: .5});
     void T; yield;
     col(21, .04, .05, .03, .01);

@@ -48,7 +48,8 @@ function* coverGen(F, under, fine) {
   const D = yield* covDepth(F, under, .3), nv = F.nv, tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv), s = fine ? 0 : .03;
   for (let i = 0; i < nv; i++) {
     const u = under[i]; if (!u) continue;
-    const d = max(0, D[i] - s), thin = F.arm[i] > .5 ? .7 : 1;
+    const d = max(0, D[i] - s), /* arms are thin; and drawn in between the legs the body would turn inside out */
+      thin = (F.arm[i] > .5 ? .7 : 1) * smooth(.03, .13, hypot(F.P[i * 3], (F.P[i * 3 + 1] - .86) * .8));
     tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, .012, d) * .04 / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
   }
   return {tk, bk, cut};

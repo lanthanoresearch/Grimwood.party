@@ -84,7 +84,8 @@ function judge(L, l, S, save) {
     const near = (m, P, id) => draw(F, C, P, m.idx, id, {each: (q, z, front, t) => {
       const e = Q.get(q); if (!e) return; const d = z - e.d; if (d < -.004) return;
       const v = m.idx[t]; if (e.cloth && (m.u8[v * 44 + 16] < 22 || m.u8[v * 44 + 16] > 23)) return;
-      if (front) { if (d < e.nf) { e.nf = d; e.v = v; e.id = id } } else if (d < e.nb) e.nb = d;
+      /* the garment's outside is made of its covering surfaces (o.cv); its lining and rolled edges are its inside */
+      if (front && (!m.out || m.out[v] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]])) { if (d < e.nf) { e.nf = d; e.v = v; e.id = id } } else if (d < e.nb) e.nb = d;
     }});
     if (o) near(L.o, o.P, 1); if (k) near(L.k, k.P, 2);
     const hit = [];
@@ -141,7 +142,7 @@ if (part != '2') {
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
         const L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${fine})`);
         L.head = headW; L.scarf = ap.sc; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
-        if (L.o) { L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.012 : 0 } }
+        if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.012 : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), str = Math.max(-.6, Math.min(1, ((B.str ?? 2) - 2) / 3)) * .7, mw = [B.sx, Math.max(B.b, 0), Math.max(-B.b, 0), str, 0];
         let tot = 0, worst = 0; const bad = [];
