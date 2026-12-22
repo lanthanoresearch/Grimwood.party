@@ -15,6 +15,7 @@ button:disabled{cursor:default}
 #mHome{position:absolute;inset:0;pointer-events:none;display:grid;align-content:center;gap:26px;padding:calc(28px + var(--st)) 24px calc(28px + var(--sb)) calc(clamp(24px,6vw,96px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.78),rgba(3,5,4,.35) 34%,transparent 55%);animation:fade .8s ease both}
 #mHome h1{font-size:clamp(56px,8.4vw,112px);animation:up .9s var(--ease) both}
 .tagline{font:italic 400 19px/1.35 var(--sans);color:var(--dim);margin-top:-10px;max-width:22em;animation:up .9s .12s var(--ease) both}
+#mHome .byline{animation:up .9s .18s var(--ease) both}
 .mnav{display:grid;gap:12px;width:min(300px,80vw);pointer-events:auto;animation:up .9s .22s var(--ease) both}
 .mnav .big{min-height:62px;font-size:28px}
 .mnav .sm{min-height:52px;font:400 21px/1 var(--serif);background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}

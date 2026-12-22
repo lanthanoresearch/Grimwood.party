@@ -16,6 +16,7 @@ h1{font:400 64px/.9 var(--serif);margin:0;letter-spacing:-.02em;text-shadow:0 2p
 h2{font:400 var(--fs-h2)/1.1 var(--serif);margin:0}h3{font:600 var(--fs-m)/1.3 var(--sans);margin:0}p{margin:0}.dim{color:var(--dim)}
 /* the brand lockup: bone Grimwood over ember Party, dark outline, soft shadow, a moonlit top edge */
 .logo{font-family:var(--serif);font-weight:400;color:var(--ink);-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill;text-shadow:0 -1px 0 rgba(214,226,236,.35),0 3px 2px rgba(0,0,0,.55),0 6px 34px rgba(0,0,0,.85)}
+.byline{margin:.35em 0 0;font-size:13px;letter-spacing:.12em;font-style:normal;color:var(--ink);opacity:.55;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .logo em{color:var(--em);-webkit-text-stroke:.04em #0d0907;paint-order:stroke fill}
 /* the same lockup, smaller, on the pause and results screens: Party under Grimwood, as on the main menu */
 .logo.lsm{font-size:42px;line-height:.9;letter-spacing:-.02em;white-space:nowrap;margin:0}.logo.lsm em{display:block;font-style:normal;font-size:.62em;letter-spacing:0;margin:.08em 0 0 .12em}

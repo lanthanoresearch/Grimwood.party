@@ -22,3 +22,6 @@ heating up and stuff. Pretty much make it run well."
    LODs, shader cost, fewer state changes, stop rendering hidden UI scenes, sleep the menu scene when not visible, pause
    rendering when the tab is hidden). Report before/after numbers.
 4. Battery: when the app is in the background render nothing; in menus cap to 30 fps; avoid busy loops/timers.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- The game loop must be really good on every device; no random freezes (owner message 82) and no glitches.

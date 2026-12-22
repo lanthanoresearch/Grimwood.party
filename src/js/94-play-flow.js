@@ -214,7 +214,7 @@ function lobbyUI() {
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sComp', o.comp ?? 1], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
@@ -294,7 +294,7 @@ $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
-for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
@@ -516,19 +516,22 @@ Object.assign(Net.on, {
    and the monsters get the life an extra hunter would have given them at the start. */
 function lateJoin(p) {
   const id = G.ents.reduce((a, e) => max(a, e.id), 0) + 1, S_ = lateSpot();
-  for (const m of monsters()) { m.maxLife += MON_PER_HUNTER; m.life += MON_PER_HUNTER }
+  const nh = hunters().length, ml = round(monLife() * (monBonus(nh + 1) - monBonus(nh)));   // what one more hunter at the start would have given
+  for (const m of monsters()) { m.maxLife += ml; m.life += ml }
   const d = {id, own: p.id, name: p.name, ap: p.ap};
   const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
   G.setup.ents.push({...d}); G.pids[p.pid] = id; G.setup.humans = (G.setup.humans || 0) + 1;
   store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   /* everyone else: add this person, and raise the monsters' life */
-  Net.send('add', {d, o: packEnt(e), rm: 0, ml: MON_PER_HUNTER});
+  Net.send('add', {d, o: packEnt(e), rm: 0, ml});
   /* the newcomer: in you come (so they stop waiting at the door), then the whole night as it is */
   Net.send('ok', {to: p.id, late: 1});
   Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: id, late: 1});
   pushLobby(); toast(cleanName(p.name) + ' joined');
 }
-const MON_PER_HUNTER = 150;   // a monster's life grows by this for each hunter at the start (startMatch in 90-menu-ui)
+/* a monster's life grows a little with more hunters (2.5% for each beyond the first, at most 15%), so a big group does
+   not face a weaker monster, but its life stays in range (owner msg 93: Normal around 600-800) */
+const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
 /* ---------- who may come into a night ----------
    The Players number is the most people a night holds, monsters and AI included. Every person in the night takes a
    place whatever happens to them: bots (Fill with bots), AI monsters, the dead (they watch), and people who left
@@ -832,7 +835,7 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
-  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
+  $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
 const ADV_KEYS = ['amt', 'obj', 'hard', 'comp'];

@@ -128,3 +128,18 @@ where he can tell where things are or stuff a little bit better."
   the chance if it fits; optional).
 - Any scream, shout, gunshot, splash or other loud noise narrows that person's circle on the monster's map for a couple of
   seconds (smaller circle, centred closer to the truth), then it relaxes back. The AI monster's senses get the same cue.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- Stepping on people is realistic: every time a foot comes down on someone it counts as a stomp on them (contact from the real foot, not an area).
+- The creature never attacks through walls, never shows through walls, never clips through geometry to grab someone; grabs and carries keep the bodies attached in its hands (never detached or floating apart).
+- A plethora of unique ways to die (and the achievements for them, achievements.md).
+- The creature can break furniture and get into every building (through roofs in places, never through walls; world-buildings.md).
+- A heat decoy dropped by a hunter can fool the creature's heat sight and its AI (gear.md).
+- The scarf gives a hunter a tiny extra chance not to have the neck ripped out.
+
+## Added later (owner message 93)
+- Done in 40-sim.js/90-menu-ui.js/94-play-flow.js: Normal monster life 700 (Weak 400, Tough 1100, Ridiculous 2500: "Monster
+  toughness" in Advanced options), +2.5% per extra hunter, at most +15% (was 800 + 230 per hunter, e.g. 1260 with 2).
+  Damage to the monster spreads widely (MON_MELEE): hands 1.5, stick 5, rock 8, bar 18, fork 30, axe 45; revolver 140,
+  shotgun up to 260 close. Regen scales with life. Test: scripts/test-monster-life.mjs. stream/monster-combat
+  (life 520) must merge onto this, keeping the toughness setting and these numbers unless the owner says otherwise.
