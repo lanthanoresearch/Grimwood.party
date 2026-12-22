@@ -20,6 +20,21 @@ function senseSky(p) {
   treesNear(p[0], p[2], t => { const d = hypot(t.x - p[0], t.z - p[2]); if (d < 7 && t.H > 6) n += 1 - d / 9 });
   return clamp(1 - n * .11, .3, 1);
 }
+/* how far an eye makes someone out in that much light: a few metres in the dark, ~35 m under a clear moon, far by a lamp;
+   what night-vision goggles make of the light; and the creature's eyes, a little better than a person's */
+const seeReach = L => 3 + 88 * min(1.3, L), nvgLight = (L, moon) => max(L * 2, .45 + .4 * moon), MON_EYES = 1.25;
+/* what a light of their own adds to the light on someone, and how far off it can be seen when it points your way */
+const OWN_LIGHT = {torch: 1.2, flash: .45}, LIGHT_FAR = 115, SEE_MAX = 130, BEAM_R = 32;
+/* for the stats (39d-kit-stats), out in the open on an ordinary dark night: how far off you make a person out (a
+   flashlight shows them as far as its beam goes), and how far off the creature makes out somebody standing up who
+   wears this, with this light lit (from any side, not only down its beam) */
+const openDark = () => .06 + .42 * SENSE.moon;
+const nightReach = (nvg, light) => max(seeReach(nvg ? nvgLight(openDark(), SENSE.moon) : openDark()), light == 'flash' ? BEAM_R : 0);
+const clothSeen = see => clamp(see, .4, 1.4);
+function seenFrom(ap, light) {
+  const R = seeReach(openDark() + (OWN_LIGHT[light] || 0)) * MON_EYES;
+  return min(SEE_MAX, light == 'torch' ? max(R, LIGHT_FAR) : light ? R : R * clothSeen(wearOf(ap).see));
+}
 /* the light falling on (or coming from) a person, cached for a moment: 0 dark, ~.35 open ground under a clear moon,
    ~1 by a lamp or a fire, more with a light of their own */
 function senseLight(h) {
@@ -29,13 +44,13 @@ function senseLight(h) {
   let L = .06 + .42 * senseMoon(p) * senseSky(p) + dawn;
   /* their own light */
   if (h.mon) { if (h.tool && h.tool.k == 'torch' && h.tool.lit) L += 1.2 }
-  else if (h.lt && h.lt.lit) L += h.lt.k == 'torch' ? 1.2 : .45;
+  else if (h.lt && h.lt.lit) L += OWN_LIGHT[h.lt.k] || OWN_LIGHT.flash;
   /* other people's torches, and flashlight beams on them */
   for (const o of hunters()) {
     if (o === h || !o.lt || !o.lt.lit || !alive(o)) continue;
     const d = dist(o.pos, p);
     if (o.lt.k == 'torch') { if (d < 12) L += 1.1 * (1 - d / 12) }
-    else if (d < 32 && d > .5 && dot(norm(sub(add(p, [0, 1, 0]), add(o.pos, [0, 1.5, 0]))), aimDir(o)) > .93) L += .25 + .85 * (1 - d / 32);
+    else if (d < BEAM_R && d > .5 && dot(norm(sub(add(p, [0, 1, 0]), add(o.pos, [0, 1.5, 0]))), aimDir(o)) > .93) L += .25 + .85 * (1 - d / BEAM_R);
   }
   for (const m of monsters()) if (m !== h && m.tool && m.tool.k == 'torch' && m.tool.lit) { const d = dist(m.pos, p); if (d < 12) L += 1.1 * (1 - d / 12) }
   for (const i of G.items) if (i.k == 'torch' && i.lit && !i.fly) { const d = dist(i.p, p); if (d < 10) L += .9 * (1 - d / 10) }
@@ -82,7 +97,7 @@ function senseCloth(h) { return seeOf(h) }
 /* how fast viewer v notices h, per second: 0 = it cannot */
 function senseSee(v, h) {
   const d = dist(v.pos, h.pos);
-  if (d > 130) return 0;
+  if (d > SEE_MAX) return 0;
   /* right beside you: you notice them (a sound, a touch, a shape) unless they are behind you and keeping still */
   const look = v.mon ? v.look : v.look ?? v.yaw, f = [sin(look), 0, cos(look)];
   const w = sub(h.pos, v.pos), fc = d < .1 ? 1 : (w[0] * f[0] + w[2] * f[2]) / max(.1, hypot(w[0], w[2]));
@@ -94,15 +109,15 @@ function senseSee(v, h) {
   const S = senseShape(h), L = senseLight(h), own = h.mon ? h.tool && h.tool.lit : h.lt && h.lt.lit;
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
-  if (v.nvg) Le = max(Le * 2, .45 + .4 * senseMoon(h.pos));
-  let R = (3 + 88 * min(1.3, Le)) * (v.mon ? 1.25 : 1);
+  if (v.nvg) Le = nvgLight(Le, senseMoon(h.pos));
+  let R = seeReach(Le) * (v.mon ? MON_EYES : 1);
   /* a light pointed your way can be seen from very far */
-  if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, 115);
+  if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
   if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70) }
   /* by eye: what they wear and their skin count (39b-gear seeOf: a ghillie suit is made out at half the distance,
      a hi-vis vest from further), unless their own light gives them away */
-  const Rc = R * (own ? 1 : clamp(senseCloth(h), .4, 1.4));
+  const Rc = R * (own ? 1 : clothSeen(senseCloth(h)));
   let visE = d < Rc ? 1 - .8 * d / Rc : 0, visH = 0;
   /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out); how warm
      they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */

@@ -19,8 +19,8 @@ check(W[5].heat < W[0].heat, 'a wool coat hides some heat');
 check(W[2].spd < W[0].spd && W[5].spd < W[0].spd, 'heavy layers (ghillie, wool coat) slow you a little');
 const sh = J(`[0,1,2].map(sh=>heroStats(cleanAp({...AP0,sh}),["torch"]).by.speed.total)`);
 check(sh[1] > sh[0], 'trail runners are faster than work boots');
-const prot = J(`[wearOf(cleanAp({...AP0,sc:1})).neck,wearOf(cleanAp({...AP0,hat:6})).head,wearOf(AP0).neck+wearOf(AP0).head]`);
-check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0, 'a scarf gives a small chance against a bite at the throat, a hard hat against one at the head');
+const prot = J(`[biteGuard(cleanAp({...AP0,sc:1}),null,2),biteGuard(cleanAp({...AP0,hat:6}),null,0),biteGuard(AP0,null,0),biteGuard(AP0,1,0)]`);
+check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0 && prot[3] > prot[1], 'a scarf gives a small chance against a bite at the throat, a hard hat and more so a helmet against one at the head');
 const skin = J(`[0,AP_SKIN_N-1].map(sk=>wearOf(cleanAp({...AP0,sk})).see)`.replace('AP_SKIN_N', '(APN.sk||[0,0,0,0,0,0]).length'));
 check(skin[0] !== skin[1], 'skin tone changes how easy you are to see at night');
 

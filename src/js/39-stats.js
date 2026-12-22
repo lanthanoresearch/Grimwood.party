@@ -2,7 +2,7 @@
    The simulation (40-sim) and the character screen (90-menu-ui) both read from here, so what the
    menu shows is exactly what happens in the woods.
    Feats are points you ADD on top of a base: ap[k] is 0..5, 2 is "average", so the bonus is ap[k]-2.
-   Each stat: {k, name, unit, base, feat, kit, total} so the UI can show base + your points + your kit. */
+   Each stat: {k, name, unit, base, feat, kit, total}. The ones that come from things you carry are in 39d-kit-stats. */
 const STAT_DEF=[
  {k:'speed',name:'Run speed',unit:'m/s',feat:'sp',fmt:1},
  {k:'stamina',name:'Stamina',unit:'%',feat:'sta',fmt:0},
@@ -11,9 +11,9 @@ const STAT_DEF=[
  {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0},
  {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
  {k:'noise',name:'Noise',unit:'%',feat:null,fmt:0},
- /* what you wear (39b-gear): how easy you are to see, how bright in heat sight, and the chance a bite is turned aside */
+ /* what you wear (39b-gear): how easy you are to see, how bright in heat sight, and the chance a bite to the head is turned aside */
  {k:'seen',name:'Easy to see',unit:'%',feat:null,fmt:0},
- {k:'heat',name:'Heat you give off',unit:'%',feat:null,fmt:0},
+ {k:'heat',name:'Body heat',unit:'%',feat:null,fmt:0},
  {k:'guard',name:'Protection',unit:'%',feat:null,fmt:0},
 ];
 /* what carrying a thing does to you. mass in kg; spd/sta are multipliers; noise adds to how far you are heard */
@@ -59,24 +59,26 @@ function bodyMul(ap){const{t,b}=bodyOf(ap),c=x=>clamp(x,.92,1.08)/* both sliders
  noise:c(1+.04*t+.045*b)}}
 /* kit: array of CARRY keys being carried (hands + belt). Returns {list:[stat...], by:{k:stat}}.
    Each stat: base (an average person), feat (what the feats add), body (what height and build add), kit (what is carried and worn), total */
-function heroStats(ap,kit=[],bare){
+function heroStats(ap,kit=[]){
  const ks=kit.length?kit:['none'],held=ks.filter(k=>k!='none'),c=[...(!held.length||ks.includes('none')?[CARRY.none]:[]),...held.map(k=>CARRY[k]||CARRY.stick)];
  const spdK=c.reduce((m,x)=>m*x.spd,1),staK=c.reduce((m,x)=>m*x.sta,1),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={},B=bodyMul(ap);
  /* K: what the kit and the clothes make of the number with feats and body */
  const mk=(d,base,withFeat,K)=>{const withBody=withFeat*(B[d.k]??1),total=K(withBody);return{...d,base,feat:withFeat-base,body:withBody-withFeat,kit:total-withBody,total}};
- /* clothes and shoes (39b-gear wearOf); bare: as if in the base shirt and trousers (the character screen splits kit from clothes) */
- const W=bare?{spd:1,foot:1,noise:0,see:1,heatAll:1,head:0,neck:0}:wearOf(ap||AP0),hk=kit.includes('helm')?.6:0;
+ /* clothes and shoes (39b-gear wearOf) */
+ const W=wearOf(ap||AP0);
  const run0=5.5;out.speed=mk(STAT_DEF[0],run0,run0*(1+f('sp')*.017),x=>x*spdK*W.spd);
  const en0=100;out.stamina=mk(STAT_DEF[1],en0,en0*(1+f('sta')*.07),x=>x*staK);
  out.health=mk(STAT_DEF[2],100,100*(1+f('tg')*.065),x=>x);
  out.strength=mk(STAT_DEF[3],100,100*(1+f('str')*.055),x=>x);
- out.sight=mk(STAT_DEF[4],100,100*(1+f('ey')*.08),x=>x);
+ out.sight=mk(STAT_DEF[4],100,100*(1+f('ey')*.08),x=>x*W.lens);
  out.footing=mk(STAT_DEF[5],100,100*(1+f('ft')*.07),x=>x*W.foot);
  out.noise=mk(STAT_DEF[6],100,100,x=>x*max(.5,1+noiseK+W.noise));
- out.seen=mk(STAT_DEF[7],100,100,x=>x*W.see*(c.some(q=>q.light)?1.05:1));
+ out.seen=mk(STAT_DEF[7],100,100,x=>x*W.see);
  out.heat=mk(STAT_DEF[8],100,100,x=>x*W.heatAll);
- out.guard=mk(STAT_DEF[9],0,0,()=>100*min(1,W.head+W.neck+hk));
+ out.guard=mk(STAT_DEF[9],0,0,()=>100*biteGuard(ap,kit.includes('helm'),0));
+ /* what the things in your hands, on your head and on your belt do (39d-kit-stats) */
+ kitStats(out,ap,kit,out.strength.total/100);
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */
