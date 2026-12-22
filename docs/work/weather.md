@@ -1,0 +1,42 @@
+# Stream: weather (rain, clouds, wind, fog, and nights that fall calm and eerie)
+
+## Owner's words (message 116, verbatim; also in docs/OWNER_REQUESTS.md)
+"And the forest should still sometimes go calm and erie. And also, add weather, rain, clouds, wind, etc."
+
+## What exists: build on it, never beside it
+- stream/monsters (from stream/darkness): 31-weather.js, clouds over the moon from the night's seed and G.t, so everyone sees the same sky with no
+  network traffic; uWx in LIT, the sky and the composite. Extend this one file's schedule: one weather, one clock.
+- WIND in 30-render.js (gust(), wind()): trees and grass sway by a fixed strength; no setting for a still or a stormy night yet.
+- 60-audio.js audioTick: L_wind, L_leaves loops. stream/audio (unmerged) has a far richer ambience: take its nature sounds if they fit.
+- 37-water-sim, 49-water: rings on water. mistC(), env fog in 30-render. 53-sense.js: what the AI sees and hears.
+
+## 1. The night has weather that changes
+- Kinds: still and clear, broken cloud, overcast, windy, drizzle, rain, storm, ground fog. A night moves between two or three of them, over
+  minutes, never with a jump: the wind picks up, clouds thicken, first drops, rain, it eases, things drip. All from seed and G.t: the same for all
+  players, late joiners and after a host change. Heavy weather is a treat, not every night: about half have none.
+- **Rain**: streaks with depth lit by torches, lightning and the moon, splashes on the ground, rings on water, drips from branches after, wet dark
+  shiny ground, trunks, clothes and skin that dry again. **Never under a roof**: dry inside, loud on the roof, seen through windows.
+- **Wind**: one strength and direction for trees, grass, clouds, rain slant, smoke, fire, cloth, leaves in the air, and the sound. Gusts cross the forest.
+- **Clouds**: layered, moonlit edges, moving with the same wind. **Fog**: in hollows and over water. **Storm**: far lightning that lights the woods for a blink
+  (soft with the calm setting), thunder later by distance.
+
+## 2. Calm, eerie spells
+- Sometimes everything stops: the wind dies, leaves hang still, crickets and frogs cut out one by one, mist lies low, and all you hear is your own steps and
+  breath, a drip, one far crack. 40 to 120 seconds, once or twice in most nights, never at a fixed time. Then the woods breathe again.
+- It means something: sound carries further in it, for hunters and monsters. Now and then the forest goes quiet because the monster is near
+  (animals and insects stop round it), and sometimes for no reason at all, so nobody can be sure.
+
+## 3. It changes the game, fairly
+- Rain and wind cover sound for ears, AI and the Pale One alike (its sound sight is full of rain noise; it is at its best in a calm). Rain dims heat a little and
+  hides tracks and blood smell; it can put a carried torch out slowly in heavy rain, never a flashlight or lantern. Fog shortens sight for all.
+- AI uses the same numbers as players get. No weather makes a night unplayable, too dark to walk in, or unfair to one side.
+
+## 4. The choice (simple-ui.md)
+- Under Advanced: Weather, with symbols: Changing (default), Clear, Rain, Storm, Fog. No explanations. Rain has its own row in graphics settings only if a
+  slow phone needs it off; the drops themselves scale with quality on their own.
+
+## Bar
+- Looks like a top game in frame sequences and stills: desktop, a phone at low quality, first person under a tree, on a roof edge, in a cabin, by torch, at a
+  lake, in heat sight and in the monster's sight. No streaks through roofs or the camera, no popping, no seams.
+- Phones: rain costs under 1 ms of GPU at low and allocates nothing per frame. Node test: the same seed gives the same weather, sound and sight follow it, calm
+  spells come in most nights, nothing is wet under a roof.

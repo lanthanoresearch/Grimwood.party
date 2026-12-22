@@ -386,6 +386,9 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **115.** Make sure that animals mess with stuff too. They are heat, life and noise.
 
+**116.** Chats text shouldnt show in game, it ahould show a notification bubble on your chat button. So you open the phone to see the messages. 
+And the forest should still sometimes go calm and erie. And also, add weather, rain, clouds, wind, etc.
+
 
 ## Appendix: owner messages recorded elsewhere
 
