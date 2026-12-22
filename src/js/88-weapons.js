@@ -232,7 +232,9 @@ function blowMods(e) {
 const onGround = e => !e.mon && (e.state == 'crawl' || e.state == 'down' || !!e.prone);
 /* how much of a standing blow a jab from the ground is worth, and how much of the reach it keeps */
 const GROUND_JAB = {fork: .45, stick: .4, bar: .3, axe: .22, shotgun: .3, revolver: .3, flash: .35, torch: .3, none: .5, rock: .4};
-const GROUND_R = {fork: .62, stick: .62, bar: .58, axe: .52, shotgun: .55, torch: .6, none: .8};
+/* a pitchfork is as long as a spear: from the ground it still reaches the belly of a creature standing over you
+   (at .62 the nearest part of one 1.6 m away sat exactly on the edge of the reach, so a jab landed or not by a hair) */
+const GROUND_R = {fork: .7, stick: .62, bar: .58, axe: .52, shotgun: .55, torch: .6, none: .8};
 function reachOf(e, k) { return (WPN[k] || WPN.none).r * (onGround(e) ? GROUND_R[k] ?? .7 : 1) }
 /* knocked down or crawling (not lying prone by choice): the gun wavers */
 const shaky = e => !e.mon && (e.state == 'crawl' || e.state == 'down');
@@ -292,8 +294,7 @@ function groundKit(e) {
   if (!again && !news) return;
   /* going down laid it there already (42b-ground groundEnter); lying prone by choice lays it here */
   if (e.lt && e.lt.k == 'torch') {
-    const s = e.hold && e.hold[0] && e.hold[0].r == 'light' ? 1 : -1, l = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
-    if (dropItem(e, 'lt', [l[0] * .9 + e.vel[0] * .3, .6, l[2] * .9 + e.vel[2] * .3])) e.gTorch = G.t;
+    if (layTorch(e, e.hold && e.hold[0] && e.hold[0].r == 'light' ? 1 : -1)) e.gTorch = G.t; /* 42b-ground */
   }
   if (G.t - (e.gTorch ?? -9) < 1.2 && e.gTorchSaid !== e.gTorch) { e.gTorchSaid = e.gTorch; if (e === G.me) say('Your torch is beside you, still burning.', 2.2) }
   else if (news && e === G.me && e.tool) {

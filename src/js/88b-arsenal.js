@@ -61,6 +61,8 @@ const spinOf = k => pointFirst(k) ? 0 : k == 'rock' ? 2 : ARSENAL[k] ? ARSENAL[k
 const offHand = k => k == 'shotgun' ? .3 : k == 'rifle' ? .34 : k == 'fork' ? .42 : ARSENAL[k] && ARSENAL[k].off || .34;
 /* held in both hands at rest (11-rig) */
 const bigK = k => !!TWO[k];
+/* carried low at rest, by the thigh, pointing ahead and down (11-rig): the short one-handed things */
+const LOWK = {knife: 1, machete: 1, hatchet: 1, pan: 1};
 
 /* ---------- how they look ----------
    Every mesh has its grip (where the hand closes) at the origin and runs along +z to the business end; +y is the way

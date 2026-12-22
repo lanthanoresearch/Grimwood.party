@@ -17,9 +17,22 @@ const GROUND_NOHOLD = {torch: 1};
 function groundEnter(e) {
   if (e.mon || !e.lt || !GROUND_NOHOLD[e.lt.k]) return;
   /* laid down rather than thrown: a little way out to the side, with almost no speed */
-  const s = random() < .5 ? 1 : -1, side = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
-  dropItem(e, 'lt', [side[0] * .9 + e.vel[0] * .3, .6, side[2] * .9 + e.vel[2] * .3]);
+  layTorch(e, random() < .5 ? 1 : -1);
   e.gTorch = G.t; /* 88-weapons groundKit says where it went */
+}
+/* the torch out of your hand onto the ground beside you (s: which side), still burning */
+function layTorch(e, s) {
+  const side = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
+  const it = dropItem(e, 'lt', [side[0] * .9 + e.vel[0] * .3, .6, side[2] * .9 + e.vel[2] * .3]);
+  /* from a hand that may already be at the ground (or inside the falling body), the rod started half in the earth and
+     the solver threw it metres away, sometimes out where it could not be found again: set it down from just above the
+     ground beside you instead, lying along the body, flame forward, with hardly any spin */
+  if (it) {
+    const f = [sin(e.yaw), 0, cos(e.yaw)], x = e.pos[0] + side[0] * .55, z = e.pos[2] + side[2] * .55;
+    it.p = [x, terrainH(x, z) + .3, z]; it.d = norm([f[0], .25, f[2]]); it.q = null; it.w = .3;
+    it.v = [side[0] * .5 + e.vel[0] * .2, .2, side[2] * .5 + e.vel[2] * .2];
+  }
+  return it;
 }
 
 /* a try to stand while you cannot: you push up on your arms, the leg will not take it, and you go back down */
