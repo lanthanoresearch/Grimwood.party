@@ -199,7 +199,7 @@ function custHead() {
   $('bUndo').disabled = !CUST.undo.length;
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
-function custMoreBelow() { const c = $('cbody'); c.classList.toggle('mb', c.scrollHeight - c.clientHeight - c.scrollTop > 6) }
+function custMoreBelow() { const c = $('cbody'); c.parentElement.classList.toggle('below', c.scrollHeight - c.clientHeight - c.scrollTop > 6) }
 $('cbody').addEventListener('scroll', custMoreBelow, {passive: true});
 if (typeof ResizeObserver != 'undefined') new ResizeObserver(custMoreBelow).observe($('cbody'));
 /* every control knows how to show the current value */
@@ -283,7 +283,7 @@ const KIT_IC = {
 };
 /* feats: points added on top of the base, five at most in one thing */
 function featsUI(d) {
-  const full = 'All ' + FPTS + ' points added. Take one away to move it.', left = steadyText('fleft', [full, FPTS + ' points left to add']); d.append(left);
+  const full = 'No points left', left = steadyText('fleft', [full, FPTS + ' points left']); d.append(left);
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
     const t = el('div', 'fn'); t.append(el('b', null, n));
@@ -302,7 +302,7 @@ function featsUI(d) {
   }
   UPD.push(() => {
     const u = used(), L = FPTS - u;
-    left.show.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left to add' : full;
+    left.show.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left' : full;
     left.classList.toggle('done', L == 0);
     for (const r of rows) {
       const v = ME.ap[r.k]; r.v.textContent = '+' + v;

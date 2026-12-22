@@ -10,7 +10,7 @@ const out = resolve(process.argv[2] || '.shots-stats-feel'); mkdirSync(out, {rec
 let fails = 0; const ok = (v, what) => { console.log(v ? '  ok  ' : '  FAIL', what); if (!v) fails++ };
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 async function open(w, h, touch) {
-  const c = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch}), p = await c.newPage(); p.setDefaultTimeout(0);
+  const c = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1}), p = await c.newPage(); p.setDefaultTimeout(0);
   p.on('pageerror', e => ok(false, 'page error: ' + e.message));
   await p.addInitScript(() => { window.__T = 1 });
   await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
@@ -24,7 +24,7 @@ const inSight = `JSON.stringify(['h','b'].map(k=>{const i=document.querySelector
 
 for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
   const {c, p, E, draw} = await open(w, h, true), at = `${w}x${h} text ${txt}`;
-  await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
+  await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
   ok(JSON.parse(await E(inSight)).every(Boolean), at + ': Height and Build are both in sight with every stat as the screen opens');
   if (txt == 1) {
     /* a real finger drags Build; no card may lie on the stats, then or in the six seconds after */
@@ -38,6 +38,10 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
     ok(+await E(`ACHP.q.length`) > 0, at + ': the first one is waiting');
     await p.tap('#bCDone'); let came = false; for (let t = 0; t < 40 && !came; t++) { await p.waitForTimeout(150); came = await E(`!$('achT').hidden`) }
     ok(came, at + ': it comes when you are done');
+    /* turned sideways while you change yourself: the list and the stats take their new places whole */
+    await p.tap('#bCust'); await p.setViewportSize({width: h, height: w}); await p.waitForTimeout(900);
+    ok(await E(`(()=>{const c=$('cbody').getBoundingClientRect(),i=[...document.querySelectorAll('#cbody input[type=range]')].map(i=>i.getBoundingClientRect()),s=$('spanel').getBoundingClientRect();return c.bottom>innerHeight*.9&&i.every(r=>r.top>=c.top&&r.bottom<=c.bottom)&&s.bottom<=innerHeight&&s.left>=c.right})()`), at + ': turned sideways, both sliders and every stat are in sight');
+    await draw(); await p.screenshot({path: `${out}/side-${h}.png`});
   }
   await c.close();
 }

@@ -34,7 +34,7 @@
  .hot{min-height:40px;font-size:17px}
 
  /* character screen: categories as a slim rail, the options beside it, the stats on the right */
- .cpanel{width:min(420px,50vw);display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:calc(8px + var(--st)) 0 calc(4px + var(--sb)) var(--sl)}
+ .cpanel{--fadeL:calc(83px + var(--sl));width:min(420px,50vw);display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:calc(8px + var(--st)) 0 calc(4px + var(--sb)) var(--sl)}
  .chead{grid-column:1/-1;gap:8px;padding:0 10px 8px 6px;border-bottom:1px solid var(--line)}
  .chead .back{min-height:40px;font-size:var(--fs-l);padding-right:8px}#nm{height:40px;font-size:17px;padding:0 10px}
  .chead .ic{width:40px;height:40px}.cmenu{right:10px;min-width:220px}
@@ -43,7 +43,7 @@
  .ctabs button[aria-selected=true]{border-left-color:var(--em);background:rgba(236,229,214,.06)}
  .cbody{padding:2px 12px 12px}
  .csub{margin:10px 0 0;font-size:11px}
- .csubs{margin:0 -12px;padding:6px 12px 6px;top:-2px;gap:5px}.csubs button{min-height:34px;padding:0 12px;font-size:13px}
+ .csubs{margin:-2px -12px 0;padding:6px 12px 6px;gap:5px}.csubs button{min-height:34px;padding:0 12px;font-size:13px}
  .cf input[type=range]{height:32px}
  .cf{gap:6px;padding:8px 0}.cfh{font-size:14px}.cfv{font-size:13px}
  .chips{gap:5px}.chips button{min-height:36px;padding:0 11px;font-size:14px}

@@ -40,11 +40,11 @@ button:disabled{cursor:default}
 .ctabs button:focus-visible{outline-offset:-3px;border-radius:5px}
 .ctabs button[aria-selected=true]{color:var(--ink);border-color:var(--em)}.ctabs button:hover{color:var(--ink)}
 .cbody{flex:1;overflow-y:auto;padding:8px 18px 18px;display:grid;align-content:start;gap:4px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
-/* more below: the list fades out at its foot */
-.cbody.mb{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),rgba(0,0,0,.08));mask-image:linear-gradient(#000 calc(100% - 34px),rgba(0,0,0,.08))}
+/* more below: the list fades out at the foot of the panel */
+.cpanel::after{content:"";position:absolute;left:var(--fadeL,0px);right:0;bottom:0;height:calc(46px + var(--sb));background:linear-gradient(rgba(6,8,7,0),rgba(6,8,7,.94) 80%);pointer-events:none;opacity:0;transition:opacity .2s}.cpanel.below::after{opacity:1}
 .cbody>*{animation:up .3s var(--ease) both}.cbody>*:nth-child(2){animation-delay:.03s}.cbody>*:nth-child(3){animation-delay:.06s}.cbody>*:nth-child(4){animation-delay:.09s}.cbody>*:nth-child(n+5){animation-delay:.12s}
 /* sub-sections of a category as small tabs (Clothing: Head, Body, Legs) */
-.csubs{position:sticky;top:-8px;z-index:1;display:flex;gap:6px;flex-wrap:wrap;margin:0 -18px;padding:10px 18px 8px;background:linear-gradient(180deg,rgba(7,9,8,.97) 80%,rgba(7,9,8,0))}
+.csubs{position:sticky;top:0;z-index:1;display:flex;gap:6px;flex-wrap:wrap;margin:-8px -18px 0;padding:10px 18px 8px;background:linear-gradient(180deg,rgba(7,9,8,.97) 80%,rgba(7,9,8,0))}
 .csubs button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);font-size:14px;transition:background .15s,color .15s,border-color .15s}
 .csubs button[aria-selected=true]{background:rgba(232,105,43,.16);border-color:rgba(232,105,43,.75);color:var(--ink)}.csubs button:hover:not([aria-selected=true]){color:var(--ink);border-color:var(--line)}
 .csub{margin:14px 0 2px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
@@ -87,7 +87,9 @@ button:disabled{cursor:default}
 .spanel{--rmax:28px;--sf:14px;--room:calc(100dvh - 76px - var(--st) - var(--sb));position:absolute;right:calc(18px + var(--sr));top:50%;transform:translateY(-50%);width:min(290px,26vw);overflow:hidden;pointer-events:auto;padding:14px 16px 12px;border-radius:10px;background:var(--pan2);border:1px solid rgba(236,229,214,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:slideR .5s .08s var(--ease) both}
 :root.tx2 .spanel{--rmax:31px;--sf:16px;width:min(310px,27vw)}
 .spanel h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin-bottom:8px}
-#stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,19)));display:grid;grid-auto-rows:var(--rh)}
+#stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,21)));display:grid;grid-auto-rows:var(--rh)}
+/* whole pixels, so every line sits the same */
+@supports(width:round(down,1.5px,1px)){#stats{--rh:min(var(--rmax),round(down,calc(var(--room)/var(--n,21)),1px))}}
 .st{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:minmax(0,1fr) auto;column-gap:7px;align-items:center;padding:0 6px calc(var(--rh)*.14);margin:0 -6px;border-radius:5px;white-space:nowrap;line-height:1;font-size:min(var(--sf),calc(var(--rh)*.66));transition:background .25s}
 .stv{font:400 1.1em/1 var(--serif);font-variant-numeric:tabular-nums;text-align:right;transition:color .25s}
 /* what a change did (.on): a tick or a cross and the amount, then it fades as it is; .good and .bad are only its colour */
@@ -106,9 +108,9 @@ button:disabled{cursor:default}
 @media(max-aspect-ratio:4/5),(max-height:500px){
  .st{position:relative;isolation:isolate;column-gap:5px;padding:0 6px;margin:0;font-size:min(var(--sf),calc(var(--rh)*.74));grid-template-rows:minmax(0,1fr)}
  .st.on.good,.st.on.bad{background:none}
- .sbar{position:absolute;inset:1px 0;height:auto;z-index:-1;background:rgba(236,229,214,.055)}
+ .sbar{position:absolute;inset:1px 0;grid-area:auto;height:auto;z-index:-1;background:rgba(236,229,214,.055)}
  .sb0{background:rgba(236,229,214,.17)}.std,.stv{text-shadow:0 0 2px #0a0c0a,0 1px 3px #0a0c0a}
- .st.good .sb1{color:rgba(143,196,106,.42)}.st.bad .sb1{color:rgba(224,96,74,.5)}.sbar .sb1.gone{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 6px)}
+ .st.good .sb1{color:rgba(143,196,106,.42)}.st.bad .sb1{color:rgba(224,96,74,.42)}.sbar .sb1.gone{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 6px)}
  .st.good .std,.st.on.good .stv{color:#b9e39b}.st.bad .std,.st.on.bad .stv{color:#ff9d8a}
 }
 /* read out, not shown */
@@ -222,13 +224,13 @@ button:disabled{cursor:default}
  .mnav{width:100%;margin-top:auto}#mHome{grid-template-rows:auto auto 1fr auto auto}
  .cpanel{top:auto;width:100%;height:47dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
- .spanel,:root.tx2 .spanel{--rmax:clamp(16.5px,2.2dvh,18.5px);--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:clamp(17px,2.25dvh,19.5px);--sf:13.5px}
- .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,10),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
+ .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:19px;--sf:13.5px}
+ .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,11),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
  /* a short phone: a little more of the screen for the person */
- @media(max-height:700px){.cpanel{height:45dvh}}
+ @media(max-height:700px){.cpanel{height:45dvh}.spanel{--rmax:17px}:root.tx2 .spanel{--rmax:18px;--sf:13px}}
  /* a slider is one line (its name, itself, its value), so Height and Build are both in sight as the sheet opens */
  .cf.sl{grid-template-columns:3.6em minmax(0,1fr) 3.6em;align-items:center;gap:12px;padding:5px 0;font-size:15px}.cf.sl .cfh{display:contents}.cf.sl input{grid-area:1/2;height:38px;margin:0}.cf.sl .cfv{grid-area:1/3}
- .cbody{padding-top:4px}
+ .cbody[data-tab=body]{padding-top:4px}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
  .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}
