@@ -444,10 +444,12 @@ function scarfMesh(o, F, E, out) {
       /* lower in front, higher at the back, and lifted over the tops of the shoulders at the sides */
       const a = k / 64 * TAU - PI, y = lerp(yf, yb, (1 - cos(a)) * .5) + lift * sin(a) ** 2, q = ringAt(F, y, a), o_ = out(y), bn = q.i >= 0 ? bodyN(F, q.i) : [sin(a), 0, cos(a)];
       /* it rests on the widest the neck (and the jaw above it) gets over the roll's whole height */
-      let rN = 0; for (let t = -1; t <= 1; t += .25) rN = max(rN, envAt(EN, y + t * rb * 1.05, a)); q.r = rN; q.cz = envCz(EN, y);
+      let rN = 0; for (let t = -1; t <= 1; t += .25) rN = max(rN, envAt(EN, y + t * rb * 1.05, a), envAt(F.envN2, y + t * rb * 1.05, a)); q.r = rN; q.cz = envCz(EN, y);
       const u = norm([bn[0], bn[1] * .4, bn[2]]), da = (((a - .42 + PI) % TAU + TAU) % TAU) - PI, lump = 1 + bun * exp(-da * da / .08);
       const bunch = 1 + .1 * sin(a * 3 + ph) + .06 * sin(a * 7 + ph * 2), r = ra * (1 + .1 * sin(a * 5 + ph)) * lump;
-      const c = [sin(a) * (q.r + r * .95 + o_), y, q.cz + cos(a) * (q.r + r * .95 + o_)], [W, B] = wbMix([[nbOf(y), [255, 0, 0, 0], [3, 0, 0, 0]], [1 - nbOf(y), [255, 0, 0, 0], [2, 0, 0, 0]]]);
+      const c = [sin(a) * (q.r + r * .95 + o_), y, q.cz + cos(a) * (q.r + r * .95 + o_)], bk = q.i >= 0 ? .6 : 0,
+        /* half its own (neck and chest), half the skin under it, so it rises with the shoulders as the arms move */
+        [W, B] = wbMix([[nbOf(y) * (1 - bk), [255, 0, 0, 0], [3, 0, 0, 0]], [(1 - nbOf(y)) * (1 - bk), [255, 0, 0, 0], [2, 0, 0, 0]], ...(bk ? [[bk, bodyWB(F, q.i)[0], bodyWB(F, q.i)[1].map(b => b == 4 || b == 17 ? 3 : b)]] : [])]);
       pts.push({p: c, u, ra: r, rb: rb * bunch * lump, w: W, b: B, ms: q.i});
     }
     tubeMesh(o, pts, 22, true);
@@ -461,7 +463,7 @@ function scarfMesh(o, F, E, out) {
     for (let s = 0; s <= S; s++) {
       const f = s / S, y = y0 - f * L, a = lerp(a0, a1, f) + .025 * sin(f * 4.2 + lay), cz = envCz(E, y);
       /* it lies on whatever it hangs over, never tucking back in faster than knit hangs */
-      let r = envAt(E, y, a) + out(y) + th * .6 + .003; r = s ? max(r, rp - .12 * dy) : r; rp = r;
+      let r = max(envAt(E, y, a), envAt(F.envS, y, a)) + out(y) + th * .6 + .003 + .008 * lay; r = s ? max(r, rp - .12 * dy) : r; rp = r;
       const n = [sin(a), 0, cos(a)], t0 = [cos(a), 0, -sin(a)], tw = .22 * sin(f * 3.1 + lay * 2), t = norm(add(mul(t0, cos(tw)), mul(n, sin(tw) * .4)));
       const c = [n[0] * r, y, cz + n[2] * r], ww = w * (.78 + .22 * smooth(0, .35, f)), nb = y > 1.4 ? .2 : 0;
       const [W, B] = wbMix([[1 - nb - (y < 1.2 ? .25 : 0), [255, 0, 0, 0], [2, 0, 0, 0]], [nb, [255, 0, 0, 0], [3, 0, 0, 0]], [y < 1.2 ? .25 : 0, [255, 0, 0, 0], [1, 0, 0, 0]]]);
@@ -578,7 +580,8 @@ function* outfitGen(A, fine) {
   yield;
   if (A.sc) {
     /* the neck and the underside of the jaw, for the scarf's rolls */
-    if (!F.envN) { const L0 = HUM.lods[0]; F.envN = yield* envBuild(F, F.P, HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]), i => F.arm[i] < .35 && F.hand[i] < .02 && F.P[i * 3 + 1] < 1.585, 1.38, 1.62, .003, 0) }
+    /* the neck and shoulder tops as they are at rest and with the arms down (the trapezius rises as they come down) */
+    if (!F.envN) { const L0 = HUM.lods[0], T = HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]), sel = i => F.arm[i] < .35 && F.hand[i] < .02 && F.P[i * 3 + 1] < 1.585; F.envN = yield* envBuild(F, F.P, T, sel, 1.38, 1.62, .003, 0); F.envN2 = yield* envBuild(F, armsDown(F), T, sel, 1.38, 1.62, .003, 0); F.envS = yield* envBuild(F, armsDown(F), T, i => F.arm[i] < .2 && F.hand[i] < .02 && !(F.head[i] > .5 && F.P[i * 3 + 1] > 1.5), .45, 1.6, .004, .2) }
     /* what the scarf lies over: how far the outer layer stands off the body at each height */
     const ov = [y => 0, y => .026 + .03 * clamp((1.47 - y) / .67), y => .018, y => .016, y => .017, y => .019, y => .03 + .03 * clamp((1.47 - y) / .87), y => .012][ol] || (y => 0);
     scarfMesh(o, F, ER, ov);
