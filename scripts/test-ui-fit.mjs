@@ -9,7 +9,7 @@
 //   - text outside the viewport (inside the safe area), unless it sits in a scrolling list.
 // Prints each offender with screen, viewport, selector, text and sizes; saves a screenshot of each screen that has
 // one (or of every screen with "shots"); exits non-zero on any offender or page error.
-// Usage: node scripts/test-ui-fit.mjs [outDir] [vp=dt1920,pl844,...] [only=lobby,fr-...] [shots] [q=low]
+// Usage: node scripts/test-ui-fit.mjs [outDir] [vp=dt1920,pl844,...] [only=lobby,fr-...] [shots] [q=low|med|high]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -164,14 +164,18 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 /* one page per kind of device (touch or not) and text size: each boots the game once */
 const groups = [];
 for (const v of VP) if (!vpOnly.length || vpOnly.includes(v[0])) { const k = v[3] + '/' + (v[4] || 0); let g = groups.find(g => g.k == k); if (!g) groups.push(g = {k, touch: v[3], big: v[4], vps: []}); g.vps.push(v) }
-for (const grp of groups) {
+/* one group: boot the game once, then every viewport and screen from where a crashed try stopped */
+const done = new Set();
+async function runGroup(grp) {
   const ctx = await b.newContext({viewport: {width: grp.vps[0][1], height: grp.vps[0][2]}, isMobile: !!grp.touch, hasTouch: !!grp.touch, deviceScaleFactor: 1});
   const p = await ctx.newPage();
+  try {
   p.setDefaultTimeout(600000);
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/favicon|ERR_FILE_NOT_FOUND|WebSocket|net::/.test(m.text()) && errs.push('console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; });
-  if (arg('q', '')) await p.addInitScript(q => { localStorage.setItem('gw_q', JSON.stringify(q)) }, arg('q', ''));
+  /* the lightest renderer (layout is what is measured; a full world on a loaded machine can run out of memory) */
+  await p.addInitScript(q => { localStorage.setItem('gw_q', JSON.stringify(q)) }, arg('q', 'low'));
   if (grp.big) await p.addInitScript(() => { localStorage.setItem('gw_set', JSON.stringify({txt: 2})); document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '125%' }) });
   await p.goto('file://' + resolve('index.html'), {timeout: 600000});
   await p.waitForFunction(() => window.__E, null, {timeout: 600000});
@@ -188,7 +192,7 @@ for (const grp of groups) {
     await p.setViewportSize({width: w, height: h});
     await E(`if(G.phase!='menu'){paused=false;LB.solo=true;toMenu()}dispatchEvent(new Event('resize'));dynScale=.04;resize();menuScene();show('menu');tick(1/15);0`);
     for (const [sn, js, fr, inGame] of SCREENS) {
-      if (!want(sn)) continue;
+      if (!want(sn) || done.has(vn + ' ' + sn)) continue;
       const t0 = Date.now();
       /* back to the main menu, nothing else open */
       await E(`for(const f of [()=>{$('load').hidden=true},()=>updHide(),()=>{$('toast').hidden=true},()=>capHide(),()=>{$('cap').hidden=true},()=>skipBtn(0),()=>shareFallbackHide(),()=>dlgClose(true),()=>custMore(false),
@@ -196,6 +200,7 @@ for (const grp of groups) {
         ()=>frClose(true),()=>achClose(),()=>newsClose(),()=>chpClose(),()=>{for(const n of [...NC.list])ncDrop(n.id)},()=>{CHAT.L.length=0;$('chF').textContent=''},()=>{ACHP.q.length=0;$('achT').hidden=true;ACHP.cur=null},()=>{$('set').hidden=true},()=>{$('pause').hidden=true},
         ()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()},()=>{Net.kind='off';if(G.phase=='menu'){LB.players=[];show('menu')}else show(null)}])try{f()}catch(e){}0`);
       const res = await E(`try{${js};for(let i=0;i<${inGame ? fr : 0};i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
+      done.add(vn + ' ' + sn);
       if (res != 'ok') { bad.push(`${vn} ${sn}: could not open (${res})`); console.log(`  ${vn.padEnd(9)} ${sn.padEnd(18)} COULD NOT OPEN: ${res}`); continue }
       await settle(); await p.waitForTimeout(80); await settle();
       const found = await p.evaluate(() => window.__fit());
@@ -205,7 +210,17 @@ for (const grp of groups) {
       if (found.length || allShots) await p.screenshot({path: `${out}/${vn}-${sn}.png`, timeout: 600000}).catch(e => console.log('    (no screenshot: ' + e.message.split('\n')[0] + ')'));
     }
   }
-  await ctx.close();
+  } finally { await ctx.close().catch(() => {}) }
+}
+for (const grp of groups) {
+  /* Chromium can be killed on a loaded machine ("Target crashed"): open the page again and go on from there */
+  for (let tries = 0; ; tries++) {
+    try { await runGroup(grp); break }
+    catch (e) {
+      if (tries >= 2 || !/crash|closed|Target/i.test(e.message)) throw e;
+      console.log(`  (the page was lost: ${e.message.split('\n')[0]}; opening it again)`);
+    }
+  }
 }
 await b.close();
 console.log(`\n${total} screens checked, ${bad.length} offenders`);
