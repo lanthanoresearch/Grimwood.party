@@ -1,15 +1,16 @@
 /* ===== Hold or toggle: run, crouch, aim =====
-   Settings (no screen for them yet; menu can add one): S.runToggle, S.crouchToggle, S.aimToggle.
-   Default is hold for all three on keyboard and mouse. On touch, crouch keeps cycling with a tap unless
-   S.crouchToggle is set to false. These only shape the input state (I.run, I.stance, I.aim) the
-   simulation receives, so the host, clients and AI all see the same thing.
+   Settings (Controls, General): S.runToggle, S.crouchToggle, S.aimToggle.
+   Run and aim default to hold. Crouch defaults to a tap that cycles stand, crouch, lie down on every input
+   (S.crouchToggle false: hold to crouch, double-tap to lie down). These only shape the input state (I.run,
+   I.stance, I.aim) the simulation receives, so the host, clients and AI all see the same thing.
 
    Crouch, hold mode: hold to crouch, double-tap to lie down / get up again.
    Crouch, toggle mode: tap cycles stand, crouch, prone (holding adds one level while held).
    Aim, toggle mode: press the aim button once to raise the gun, again to lower it. */
 const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0};
 
-const crouchToggles = () => S.crouchToggle ?? !!TOUCH;
+/* the crouch button cycles stand, crouch, lie down on every input unless Settings asks for hold (owner: 'the crouch button doesn't cycle') */
+const crouchToggles = () => S.crouchToggle ?? true;
 
 /* the stance for this frame: 0 stand, 1 crouch, 2 prone */
 function stanceNow() {
@@ -30,10 +31,12 @@ function stanceNow() {
 /* aiming: held by default, or latched on and off with each press */
 function aimNow(e) {
   const r = IN.rmb ? 1 : 0;
+  /* the touch Throw button held on a loaded gun aims a throw, not the sights (87-aim-dot throwAimDown) */
+  if (IN.thg) { INM.rmb = r; return 0 }
   if (!S.aimToggle || e.mon) { INM.aim = 0; INM.rmb = r; return r }
   if (r && !INM.rmb) INM.aim = INM.aim ? 0 : 1;
   INM.rmb = r;
-  const gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun');
+  const gun = e.tool && GUN[e.tool.k];/* every gun kind (88-weapons GUN) */
   if (!gun || e.state != 'ok') INM.aim = 0;
   return INM.aim;
 }

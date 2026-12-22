@@ -16,11 +16,11 @@
    val (how much an AI hunter wants it), sharp (a blade: stabs and sticks in trunks), point (flies point first),
    spin (end over end when thrown), off (where the second hand holds, along the handle from the first) */
 const ARSENAL = {
-  knife: {name: 'knife', two: 0, d: 34, r: 1.75, t: .5, mon: 12, thr: 24, bash: 20, rod: [.14, .02, .08], w: .07, sw: [.12, .14, .24], en: 4, gj: .6, gr: .9, style: 'thrust',
+  knife: {name: 'knife', two: 0, d: 34, r: 2.05, t: .5, mon: 12, thr: 24, bash: 20, rod: [.14, .02, .08], w: .07, sw: [.12, .14, .24], en: 4, gj: .6, gr: .9, style: 'thrust',
     carry: {name: 'Knife', mass: .25, spd: 1, sta: 1, noise: 0}, val: 4, sharp: 1, spin: 13},
-  hatchet: {name: 'hatchet', two: 0, d: 40, r: 2.0, t: .8, mon: 26, thr: 40, bash: 36, rod: [.25, .05, .05], w: .16, sw: [.26, .28, .4], en: 8, gj: .3, gr: .55, style: 'chop',
+  hatchet: {name: 'hatchet', two: 0, d: 40, r: 2.25, t: .8, mon: 26, thr: 40, bash: 36, rod: [.25, .05, .05], w: .16, sw: [.26, .28, .4], en: 8, gj: .3, gr: .55, style: 'chop',
     carry: {name: 'Hatchet', mass: .8, spd: .995, sta: .99, noise: 0}, val: 5, sharp: 1, spin: 11},
-  machete: {name: 'machete', two: 0, d: 36, r: 2.25, t: .66, mon: 22, thr: 22, bash: 30, rod: [.29, .03, .21], w: .14, sw: [.2, .22, .33], en: 7, gj: .3, gr: .55, style: 'swing',
+  machete: {name: 'machete', two: 0, d: 36, r: 2.4, t: .66, mon: 22, thr: 22, bash: 30, rod: [.29, .03, .21], w: .14, sw: [.2, .22, .33], en: 7, gj: .3, gr: .55, style: 'swing',
     carry: {name: 'Machete', mass: .6, spd: 1, sta: .995, noise: 0}, val: 4.6, sharp: 1, spin: 10},
   spear: {name: 'spear', two: 1, d: 42, r: 3.3, t: .9, mon: 32, thr: 55, bash: 36, rod: [1.09, .035, .09], w: .1, sw: [.22, .24, .36], en: 9, gj: .45, gr: .62, style: 'thrust',
     carry: {name: 'Spear', mass: 2.0, spd: .975, sta: .96, noise: .02}, val: 5.5, sharp: 1, point: 1, off: .42},
@@ -30,7 +30,7 @@ const ARSENAL = {
     carry: {name: 'Shovel', mass: 2.2, spd: .97, sta: .95, noise: .03}, val: 3.6, spin: 6, off: .4},
   sledge: {name: 'sledgehammer', two: 1, d: 60, r: 2.4, t: 1.4, mon: 50, thr: 34, bash: 60, rod: [.45, .06, .2], w: .2, sw: [.5, .54, .7], en: 16, gj: .1, gr: .5, style: 'chop',
     carry: {name: 'Sledgehammer', mass: 4.5, spd: .9, sta: .88, noise: .06}, val: 5.2, spin: 5, off: .34},
-  pan: {name: 'frying pan', two: 0, d: 14, r: 1.9, t: .62, mon: 6, thr: 12, bash: 28, rod: [.22, .06, .1], w: .18, sw: [.2, .22, .34], en: 6, gj: .3, gr: .6, style: 'swing',
+  pan: {name: 'frying pan', two: 0, d: 14, r: 2.15, t: .62, mon: 6, thr: 12, bash: 28, rod: [.22, .06, .1], w: .18, sw: [.2, .22, .34], en: 6, gj: .3, gr: .6, style: 'swing',
     carry: {name: 'Frying pan', mass: 1.8, spd: .985, sta: .98, noise: .04}, val: 2.6, spin: 8, clang: 1},
 };
 /* a hunting rifle: a gun (88-weapons GUN.rifle) that bashes with its butt like the others */
@@ -43,6 +43,8 @@ for (const k of [...Object.keys(ARSENAL), 'rifle']) {
   if (a.two) TWO[k] = 1;
   BLOW_W[k] = a.w; SWING_T[k] = a.sw; BLOW_EN[k] = a.en; GROUND_JAB[k] = a.gj; GROUND_R[k] = a.gr;
 }
+/* the carton: a small thing you pocket (88-weapons AMMO_BOX), never a weapon; the creature has no use for it (THROWD under 10) */
+NAMES.carts = 'cartridges'; THROWD.carts = 4; ROD.carts = [.05, .03, 0]; BASHD.carts = 6; WFX_M.carts = .3; WPN.carts = WPN.none; MON_MELEE.carts = 1.5;
 /* how each blow is shaped (88-weapons swingKeys): a thrust drives the point along the aim, a chop comes down through
    it from over the shoulder, a swing sweeps across it. A rock is brought down on what it hits. */
 const SWING_STYLE = {fork: 'thrust', shotgun: 'thrust', rifle: 'thrust', revolver: 'thrust', flash: 'thrust', none: 'thrust', jab: 'thrust', axe: 'chop', rock: 'chop'};
@@ -181,7 +183,14 @@ function rifleMesh() {
   box(m, [0, -.018, -.01], [.004, .012, .022], I3, M);
   return m;
 }
-const ARSENAL_MESH = {rifle: rifleMesh, knife: knifeMesh, hatchet: hatchetMesh, machete: macheteMesh, spear: spearMesh, bat: batMesh, shovel: shovelMesh, sledge: sledgeMesh, pan: panMesh};
+/* a carton of rifle cartridges: a dark card box with a pale label band and brass tips showing at the torn-open end */
+function cartsMesh() {
+  const m = new Mesh();
+  box(m, [0, .02, 0], [.03, .02, .052], I3, 29); box(m, [0, .02, .008], [.031, .021, .02], I3, 25);
+  for (let i = 0; i < 3; i++) m.tube([[-.016 + i * .016, .03, .05], [-.016 + i * .016, .03, .064]], [.0045, .002], 6, 26, {cap: 26});
+  return m;
+}
+const ARSENAL_MESH = {carts: cartsMesh, rifle: rifleMesh, knife: knifeMesh, hatchet: hatchetMesh, machete: macheteMesh, spear: spearMesh, bat: batMesh, shovel: shovelMesh, sledge: sledgeMesh, pan: panMesh};
 { const b0 = buildPropMeshes; buildPropMeshes = function () { b0(); for (const k in ARSENAL_MESH) MS[k] = ARSENAL_MESH[k]().build() } }
 
 /* ---------- where they are found ----------
@@ -192,16 +201,24 @@ function arsenalItems(o) {
   o = o || {}; const a = o.amt ?? 1;
   const more = a >= 2 ? .3 : 0, few = a == 0 ? .5 : 1;
   let id = 26000;
+  /* no hunting rifles in this night (Advanced options): no cartridges either */
+  const carts = !(o.items && o.items.rifle === false) && o.guns !== false;
   const loc = (r, x, z, y) => { const c = cos(r.yaw), s = sin(r.yaw); return [r.x + x * c + z * s, r.h + y, r.z - x * s + z * c] };
   const put = (k, p, ex = {}) => ITEMS.push({id: id++, k, p, yaw: hsh(id, 3, 5) * TAU, ...ex});
   for (const r of REGL) {
     if (!r.S) continue; const q = k => hsh(r.i, r.j, 160 + k), ok = (k, ch) => q(k) < min(1, ch * few + more);
     /* a shovel leans blade down by the barn's pitchfork; the rest lie where the usual finds lie */
-    if (r.t == 'barn') { if (ok(1, .7)) { const y = r.yaw + PI / 2; put('shovel', loc(r, -3.9, -.9, .76), {lean: 1, yaw: y, d: norm([-sin(y) * .28, -.96, -cos(y) * .28])}) } if (ok(2, .45)) put('sledge', loc(r, 2.3, -4.0, .52)); if (ok(3, .3)) put('hatchet', loc(r, 2.5, -2.6, .52)) }
+    if (r.t == 'barn') { if (ok(1, .7)) { const y = r.yaw + PI / 2; put('shovel', loc(r, -3.9, -.9, .76), {lean: 1, yaw: y, d: norm([-sin(y) * .28, -.96, -cos(y) * .28])}) } if (ok(2, .45)) put('sledge', loc(r, 2.3, -4.0, .52)); if (ok(3, .3)) put('hatchet', loc(r, 2.45, -3.4, .52)) }
     /* a hunting rifle on a cabin's rack or in a barn now and then, with a few cartridges in it */
-    if (r.t == 'cabin' && ok(5, .3)) put('rifle', loc(r, 1.72, -2.0, .57), {ammo: 3});
-    if (r.t == 'barn' && ok(5, .12)) put('rifle', loc(r, 3.0, -2.2, .52), {ammo: 3});
-    if (r.t == 'cabin') { if (ok(1, .6)) put('knife', loc(r, -1.55, -1.0, .79)); if (ok(2, .55)) put('pan', loc(r, -1.7, -.25, .8)); if (ok(3, .22)) put('machete', loc(r, 1.65, -1.75, .6)); else if (ok(4, .3)) put('bat', loc(r, 1.6, -1.6, .6)) }
+    /* inside a cabin the bed (+x) and the table (-x) already carry the usual finds: the rifle lies on the floor along the
+       back wall, the knife at the table's far corner, the pan on the stove, a machete or a bat on the floor by the wall */
+    if (r.t == 'cabin' && ok(5, .3)) put('rifle', loc(r, .15, -2.95, .06), {ammo: 3, yaw: r.yaw + PI / 2});
+    if (r.t == 'barn' && ok(5, .12)) put('rifle', loc(r, 2.3, -2.55, .52), {ammo: 3, yaw: r.yaw});
+    if (r.t == 'cabin') { if (ok(1, .6)) put('knife', loc(r, -2.05, -1.35, .79)); if (ok(2, .55)) put('pan', loc(r, 2.2, 1.9, 1.12)); if (ok(3, .22)) put('machete', loc(r, -.9, -2.95, .06), {yaw: r.yaw + PI / 2}); else if (ok(4, .3)) put('bat', loc(r, 2.3, .4, .06), {yaw: r.yaw}) }
+    /* boxes of rifle cartridges: on a cabin's floor by the bed, on a barn's bench, now and then at a camp */
+    if (carts && r.t == 'cabin' && ok(6, .45)) put('carts', loc(r, .85, -2.6, .05), {ammo: 5});
+    if (carts && r.t == 'barn' && ok(6, .35)) put('carts', loc(r, 2.35, -4.55, .52), {ammo: 5});
+    if (carts && r.t == 'camp' && ok(6, .15)) put('carts', loc(r, -.9, .3, .08), {ammo: 5});
     if (r.t == 'camp') { if (ok(1, .5)) put('hatchet', loc(r, 3.5, 1.9, .06)); if (ok(2, .35)) put('knife', loc(r, .75, .15, .1)); if (ok(3, .3)) put('pan', loc(r, -.45, .85, .1)); if (ok(4, .5)) put('spear', loc(r, 2.4, -.9, .05)) }
     if (r.t == 'wreck') { if (ok(1, .55)) put('bat', loc(r, .55, -2.6, .06)); if (ok(2, .2)) put('machete', loc(r, -.3, -.5, .76)) }
   }

@@ -12,7 +12,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const ONLY = arg('only', '').split(',').filter(Boolean), FP = arg('fp', '1') != '0', TP = arg('tp', '1') != '0';
 const OUT = resolve(arg('out', '.shots-gp/weapons'));
 if (arg('fresh', '') == '1') rmSync(OUT, {recursive: true, force: true});
-const ITEMS = {axe: 'tool', fork: 'tool', stick: 'tool', bar: 'tool', shotgun: 'tool', revolver: 'tool', rock: 'tool', knife: 'tool', hatchet: 'tool', machete: 'tool', spear: 'tool', bat: 'tool', shovel: 'tool', sledge: 'tool', pan: 'tool', torch: 'lt', flash: 'lt', hands: null, ground: null};
+const ITEMS = {axe: 'tool', fork: 'tool', stick: 'tool', bar: 'tool', shotgun: 'tool', revolver: 'tool', rifle: 'tool', rock: 'tool', knife: 'tool', hatchet: 'tool', machete: 'tool', spear: 'tool', bat: 'tool', shovel: 'tool', sledge: 'tool', pan: 'tool', torch: 'lt', flash: 'lt', hands: null, ground: null};
 const want = k => !ONLY.length || ONLY.includes(k);
 const have = n => existsSync(`${OUT}/${n}.png`);
 
@@ -29,7 +29,7 @@ async function start() {
    for(const o of G.ents)if(o!==m){o.ai=null;o.pos=[best[0]+70+o.id*3,0,best[1]+70];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0]}return best})()`);
 }
 const place = (k, sl, extra = '') => g.E(`(()=>{const m=G.me;setState(m,'ok');m.rig.rag=null;m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.life=maxLife(m);m.dz=0;m.en=100;m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;INM.prone=0;INM.st=0;INM.taps=[];m.prone=m.crouch=false;m.pr0=false;m.gdn=0;m.getup=0;FPV.lk=0;
- m.lt=null;m.tool=null;${sl == 'lt' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : sl == 'tool' ? `m.tool={id:G.nid++,k:'${k}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : ''}}` : ''};refreshHold(m);m.rig.first=1;CAMV.y=null;CAMV.bp=null;${extra};return 0})()`);
+ m.lt=null;m.tool=null;${sl == 'lt' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : sl == 'tool' ? `m.tool={id:G.nid++,k:'${k}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k == 'rifle' ? ',ammo:5' : ''}}` : ''};refreshHold(m);m.rig.first=1;CAMV.y=null;CAMV.bp=null;${extra};return 0})()`);
 /* the camera at a point on the body from a side angle relative to the body's facing */
 const cam = (yawOff, d, h = 1.25, fov = .42, pitch = -.08) => g.E(`(()=>{const m=G.me,y=m.yaw+${yawOff},t=add(m.pos,[0,${h},0]),D=norm([-sin(y),${pitch},-cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`);
 /* n frames: the simulation for all but the last two, which are drawn too (the camera's own smoothing settles) */
@@ -37,7 +37,7 @@ const adv = async n => { if (n > 2) await g.logic(n - 2); await g.tick(Math.min(
 const shot = async n => { if (!have(n)) await g.shot(n) };
 
 async function weapon(k) {
-  const sl = ITEMS[k], gun = k == 'shotgun' || k == 'revolver';
+  const sl = ITEMS[k], gun = k == 'shotgun' || k == 'revolver' || k == 'rifle';
   if (TP) {
     await g.E('S.fp=0;0');
     if (!have(`${k}-tp-rest-side`) || !have(`${k}-tp-rest-front`)) {

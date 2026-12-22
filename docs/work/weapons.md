@@ -114,3 +114,12 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
 - Tests: node scripts/test-weapons.mjs (Node, no browser; only=arsenal for the new things, kinds=knife,spear for a subset
   of the melee sweep); screenshots: QA_CANVAS=1 node scripts/shots-weapons.mjs only=knife,spear,... tags=lvl. Without a browser: node scripts/probe-held.mjs only=spear,sledge frames=0,9,13 [fp=1] draws
   the body and the held thing at rest and through a swing (side, front, hand close-up, above) into .shots-gp/held.
+- Fix round 1: the hunting rifle counts as a gun everywhere (Aim button tap mode, a client's own prediction in
+  72-netsync); the touch Throw button aims and throws on release for every held thing, a loaded gun only after a
+  deliberate hold (a stray tap keeps it); holding attack with a weapon in one hand and a torch in the other never puts
+  the torch out (only Use with nothing but the light in your hands does); found revolvers hold six; boxes of rifle
+  cartridges (carts, five each, AMMO_BOX in 88-weapons: walked over or picked up into the pouch) in cabins, barns and
+  camps, none when rifles are switched off; new things in cabins placed clear of the old ones (rifle and machete on the
+  floor by the back wall, bat by the side wall, knife at the table's far corner, pan on the stove); a knife, hatchet,
+  machete, pan, rock and flashlight reach a little further than a bare fist; limbs break by weapon (LIMB_BREAK:
+  sledgehammer most, then axe and crowbar, hatchet, bat, machete, shovel).

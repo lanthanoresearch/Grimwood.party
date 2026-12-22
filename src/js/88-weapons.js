@@ -143,7 +143,7 @@ function melee(e) {
     const f = norm([d[0], 0, d[2]]); H.fallK = mul(f, 1.6 * gj);
     emit('snd', {n: hard, p: s.p});
     blowTo(H, W.d * gj * 1.25 * strOf(e) * (bad ? .5 : 1) * (unlit ? .5 : 1) * (s.part == 'head' ? 1.4 : 1), e, 'm_' + k);
-    if (alive(H) && !e.anim.gnd && typeof s.part == 'number' && (k == 'axe' || k == 'bar') && random() < .5) breakLimb(H, s.part);
+    if (alive(H) && !e.anim.gnd && typeof s.part == 'number' && random() < (LIMB_BREAK[k] || 0)) breakLimb(H, s.part);
   }
   /* a branch breaks after a few good blows */
   if (k == 'stick' && t) { t.use = (t.use || 0) + 1; if (t.use >= 4) { e.tool = null; refreshHold(e); emit('snd', {n: 'snap', p: e.pos}) } }
@@ -302,6 +302,9 @@ function groundKit(e) {
   }
 }
 
+/* the chance a blow to an arm or a leg breaks it: heavy and edged things only (a sledgehammer most of all) */
+const LIMB_BREAK = {axe: .5, bar: .5, sledge: .75, hatchet: .4, machete: .3, bat: .35, shovel: .3};
+
 /* ---------- guns ---------- */
 /* cap: rounds the gun holds; reload: seconds to load it from empty; n: pellets a shot; cone: spread (radians); range;
    mon/ppl: damage per pellet to the creature / to a person. A hunting rifle (88b-arsenal) hits hardest at any range. */
@@ -375,14 +378,22 @@ function shotFx(ev) {
    your belt, e.pk (rv: revolver rounds, sg: shotgun shells; the same pouch stream/gear fills from ammo boxes).
    Walking over (or using) a gun of the kind you hold takes its rounds: your gun is filled first, the rest go in the
    pouch; the empty gun stays where it lies. */
-const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds'], rifle: ['cartridge', 'cartridges']}, PKK = {revolver: 'rv', shotgun: 'sg', rifle: 'rf'};
+const ROUNDS = {shotgun: ['shell', 'shells'], revolver: ['round', 'rounds'], rifle: ['cartridge', 'cartridges'], carts: ['cartridge', 'cartridges']}, PKK = {revolver: 'rv', shotgun: 'sg', rifle: 'rf'};
+/* boxes of rounds found in the woods, and the gun each one feeds (stream/gear adds its own boxes here) */
+const AMMO_BOX = {carts: 'rifle'};
 const pouch = e => { const P = e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0}); if (P.rf == null) P.rf = 0; return P };
 const spareOf = (e, k) => e.pk && PKK[k] ? e.pk[PKK[k]] | 0 : 0;
-function ammoFrom(e, it) { return !e.mon && e.tool && it && it.k == e.tool.k && ROUNDS[it.k] && it.ammo > 0 && arms(e) > 0 }
+/* a box goes in the pouch whatever you hold; a gun's rounds only into a gun of the same kind */
+function ammoFrom(e, it) { if (e.mon || !it || !(it.ammo > 0)) return false; if (AMMO_BOX[it.k]) return true; return !!(e.tool && it.k == e.tool.k && ROUNDS[it.k] && arms(e) > 0) }
 function takeAmmo(e, it) {
   if (!ammoFrom(e, it)) return;
-  const n = it.ammo, t = e.tool, cap = GUN[t.k].cap, inGun = min(n, max(0, cap - (t.ammo | 0)));
-  t.ammo = (t.ammo | 0) + inGun; pouch(e)[PKK[t.k]] += n - inGun; t.dry = 0; it.ammo = 0; itemDirty(it);
+  const n = it.ammo, box = AMMO_BOX[it.k];
+  if (box) {/* the box is emptied into the pouch and gone; the gun it feeds loads from there (gunStep) */
+    pouch(e)[PKK[box]] += n; it.ammo = 0; G.items = G.items.filter(x => x !== it); G.dirty.set(it.id, null);
+  } else {
+    const t = e.tool, cap = GUN[t.k].cap, inGun = min(n, max(0, cap - (t.ammo | 0)));
+    t.ammo = (t.ammo | 0) + inGun; pouch(e)[PKK[t.k]] += n - inGun; t.dry = 0; it.ammo = 0; itemDirty(it);
+  }
   emit('snd', {n: 'click', p: e.pos}); emit('snd', {n: 'pick', p: e.pos});
   if (e === G.me) say('Took ' + n + ' ' + ROUNDS[it.k][n == 1 ? 0 : 1] + '.', 1.6);
 }
@@ -420,8 +431,9 @@ function gunStep(e) {
 }
 /* walking over it is enough */
 function ammoWalk(e) {
-  if (!e.tool || !ROUNDS[e.tool.k] || e.state != 'ok' && e.state != 'crawl') return;
-  for (const it of G.items) if (!it.fly && it.k == e.tool.k && it.ammo > 0 && dist2(it.p, e.pos) < .75 && abs(it.p[1] - e.pos[1]) < 1.2) { takeAmmo(e, it); break }
+  if (e.mon || e.state != 'ok' && e.state != 'crawl') return;
+  const k = e.tool && ROUNDS[e.tool.k] ? e.tool.k : null;
+  for (const it of G.items) if (!it.fly && (it.k === k || AMMO_BOX[it.k]) && it.ammo > 0 && dist2(it.p, e.pos) < .75 && abs(it.p[1] - e.pos[1]) < 1.2) { takeAmmo(e, it); break }
 }
 
 /* ---------- an empty gun ----------

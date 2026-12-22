@@ -233,7 +233,9 @@ if (want('ground')) {
   for (const k of ['fork', 'axe', 'stick', 'none']) await tc('ground ' + k, async () => {
     const dmg = async (setup, wait) => {
       await place(k, 0, setup); await monAt(0, 0, k == 'fork' ? 1.6 : 1.25); await step(wait); await aimAt(monChe); await step(1); await aimAt(monChe);
-      const dot = await g.E(`(()=>{const a=aimPoint(G.me);return a.who?1:0})()`);
+      /* what the player sees: the dot stays hot .18 s once on a target (87-aim-dot), so a single frame of the crawl's
+         sway at the edge of reach does not count as a miss; three frames (.1 s) */
+      let dot = 0; for (let f = 0; f < 3 && !dot; f++) { if (f) { await step(1); await aimAt(monChe) } dot = await g.E(`(()=>{const a=aimPoint(G.me);return a.who?1:0})()`) }
       const l0 = await g.E(`monsters()[0].life`); await g.E(`IN.e.atk=1;0`); await follow(40, monChe);
       const r = {d: l0 - await g.E(`monsters()[0].life`), dot, gnd: await g.E(`onGround(G.me)`)}; if (V) console.log('  ', k, setup || 'standing', r); return r;
     };

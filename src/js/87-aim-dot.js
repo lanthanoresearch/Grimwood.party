@@ -16,8 +16,15 @@ function aimDotEl() {
 }
 /* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot follows the
    arc to where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
-function throwAimDown() { const m = G.me, t = m && thrown(m); IN.thw = !!(t && (m.mon || !(t.ammo > 0)) && alive(m)) }
-function throwAimUp() { if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
+function throwAimDown(gun) { const m = G.me, t = m && thrown(m); IN.thg = gun && t && t.ammo > 0 ? performance.now() : 0; IN.thw = !!(t && (m.mon || !(t.ammo > 0) || IN.thg) && alive(m)) }
+/* a loaded gun goes only on a deliberate hold of the touch Throw button: a stray tap next to Run and Jump must never
+   throw away the best thing you have (critic round 1) */
+function throwAimUp() {
+  if (!IN.thw) return;
+  const g = IN.thg; IN.thw = 0; IN.thg = 0;
+  if (g && performance.now() - g < 380) { say('Hold Throw, then let go, to throw a loaded gun away.', 2.2); return }
+  IN.e.thr = 1;
+}
 /* what a throw would throw: what is in your hands, else (a person) the torch or flashlight (owner message 83: the
    secondary button throws every held thing) */
 const thrown = e => e.tool || (!e.mon && e.lt) || null;
@@ -111,7 +118,7 @@ function aimPoint(e) {
     const r = aimRay(eye, d, t ? 3.4 : 3.8, e); return r;
   }
   const crawl = e.state == 'crawl';
-  if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
+  if (t && t.ammo > 0 && !(IN.thg && throwAiming(e))) {/* a gun (unless it is being thrown away): where the shot lands; the shotgun counts anything within .95 m of it */
     const sg = k == 'shotgun', o = aimEye(e), r = aimRay(o, d, (GUN[k] || GUN.revolver).range, e, sg ? .35 : .3);
     /* the ring: how wide the pattern is at that distance (88-weapons GUN cone), and the wobble of a bad grip */
     const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = (sg ? GUN.shotgun.cone * r.t : 0) + (bad ? .06 * r.t : 0) + (shaky(e) ? .035 * r.t : 0); return r;
