@@ -327,7 +327,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* and after a second or two on the ground the last of the motion drains away (the way a body's weight
      settles into the ground), so it is lying still by ~1.5 s instead of creeping for another second */
   const rest = dead && r.hit > .2 ? smooth(.6, 1.2, r.dT) * smooth(.3, .9, r.hit) : 0;
-  const damp_ = GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
+  /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
+  const damp_ = r.fly && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
   /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
   const WT = this.ragWaterPrep(e);
   /* a creature's foot on the body: the body is pushed out from under it (46c ragPushers), so a sole never sinks through */
@@ -395,7 +396,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
         const vy = a[1] - b[1], fr = (GT ? .5 : dead ? .4 + .4 * settle : .4) * (WT ? WT.f[q] : 1); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++ }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
     }
-    if (hits > 2) r.hit += h;
+    if (hits > 2) { r.hit += h; r.fly = 0 }
     r.still = mv < .002 ? r.still + h : 0;
   }
   /* a dead body goes to sleep once every part of it has come to rest */

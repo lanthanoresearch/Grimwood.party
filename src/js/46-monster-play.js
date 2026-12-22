@@ -45,6 +45,8 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
     if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
     const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
+    /* nobody behind a wall (46c wallCut) */
+    if (!monCanTouch(m, h)) continue;
     const s = (1 - c) * 6 + r * .35; if (s < bs) { bs = s; best = h }
   }
   return best;
@@ -54,7 +56,7 @@ function monLocked(m, R) {
   const a = m.anim, H = a && a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
   if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return null;
   const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw);
-  return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) ? H : null;
+  return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) && monCanTouch(m, H) ? H : null;
 }
 /* pull the aim ray toward the target's chest when it is roughly right */
 function monMagnet(o, d, H) {
@@ -130,7 +132,7 @@ function bashHit(m) {
   const V = H ? [H] : [];
   for (const o of hunters()) {
     if (o === H || !alive(o) || o.kst || o.state == 'held' || o.state == 'pinned' || lowBody(o)) continue;
-    const v = sub(o.pos, m.pos), r = hypot(v[0], v[2]); if (r > 3.0 || abs(v[1]) > 2 || (v[0] * f[0] + v[2] * f[2]) / max(r, .3) < .35) continue;
+    const v = sub(o.pos, m.pos), r = hypot(v[0], v[2]); if (r > 3.0 || abs(v[1]) > 2 || (v[0] * f[0] + v[2] * f[2]) / max(r, .3) < .35 || !monCanTouch(m, o)) continue;
     V.push(o);
   }
   if (!V.length) { emit('snd', {n: 'whoosh', p: m.pos}); return }
