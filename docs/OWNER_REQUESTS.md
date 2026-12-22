@@ -362,6 +362,14 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **103.** And make aure that once you start aiming theres a way to stop aiming (running, or something or button). And make the ui editing for where the controls go for touch is really robust and good and easy to change. And separate layouts for upright or sideways. And also, make sure you can reassign keys to any job for keyboard and mouse, and for controllers and stuff. And make sure you show what controls are merged into the same function so players can wisly chose which they want separated to their own controls
 
+**104.** Can you fix the skin poking through the garments? That needs to be flawless, and don't model nudity or anything like that just in case.
+
+**105.** Also, go ahead and fix whenever you're sizing your character's height and width or whatever. You're also like the line height, the text lines or whatever, adjust the entire page's height or whatever, so lock that in. And then also, whenever you're adjusting that, have another slider or another effect that gives you the amount of points you can have. So like if you increase something or decrease something, it gives you more points to use toward different things you want or less. Maybe like a point or two.
+
+**106.** And whenever you get around to it, make sure that there's like a third thing that you can change when it comes to your person. So like, I don't know, make sure that like whenever you make your person bigger, like thicker or whatever, it'll increase his heat he gives off. A thinner person gives off less heat. Make sure that a taller person has advantages, but a smaller person, and make it where you can have like a height difference of 2 feet. Make sure that you can really go small and like hide in bushes and things on the map, and really like lock in the feats. Like, just make sure that it does stuff. If there's a third thing to show, like cognitive ability, I don't know, just something, make sure that they all intertwine together. That way you can build somebody who's not overpowered in one thing, but specialized, or you can make somebody who's specialized completely oppositely, or in another way, or just kind of rounded in all ways and not really great at anything. And just do a whole bunch of different stuff, and keep the option to randomize stuff. Just randomize a person. Make sure that going extremely short isn't super common with AIs or anything, and it has a lot of disabilities, but like you're not nearly as fast at all, but you also can hide easier. So just make sure a lot of different things work.
+
+**107.** go ahead and finish or continue, and make sure you do everything just the way you were. Make sure it's all really good. I know we got interrupted, but you can do it.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

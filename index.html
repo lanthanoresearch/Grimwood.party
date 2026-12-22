@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="7824af218824">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="230a86cb5f3d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1255,6 +1255,14 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .achsr>span{font-size:var(--fs-s);color:var(--dim);white-space:nowrap}
 .achbar{display:block;height:4px;border-radius:2px;background:rgba(236,229,214,.12);overflow:hidden}
 .achbar u{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a9461a,var(--em));transition:width .6s var(--ease)}
+/* the filter (owner msg 96): All, Done, Not yet; the same look as the categories, the chosen one in ember */
+.achf{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:9px;background:rgba(0,0,0,.25);flex:none}
+.achf button{min-height:38px;padding:0 13px;border-radius:7px;border:1px solid transparent;color:var(--dim);font-size:var(--fs-s);white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
+.achf button:hover{color:var(--ink);background:rgba(236,229,214,.04)}
+.achf button[aria-pressed=true]{color:var(--ink);background:rgba(232,105,43,.1);border-color:rgba(232,105,43,.38)}
+.achf button:focus-visible{outline-offset:-2px}
+/* nothing passes the filter */
+.ache{margin:var(--s5) 4px;color:var(--dim);font-size:var(--fs-m)}
 .achbody{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--s5);min-height:0}
 /* the categories */
 .achcats{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;scrollbar-width:thin;padding:2px;overscroll-behavior:contain}
@@ -1318,6 +1326,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  .achc .vh{min-height:40px;padding-bottom:6px;gap:var(--s4)}.achc .vh h2{font-size:var(--fs-xl)}
  .achsum{gap:9px}.achsum b{font-size:var(--fs-xl)}.achsr{width:130px;gap:4px}.achsr>span{font-size:12px}
  .achbody{grid-template-columns:148px minmax(0,1fr);gap:var(--s3)}
+ .achf{border-radius:8px}.achf button{min-height:34px;padding:0 11px;border-radius:6px}
  .achcat{min-height:34px;gap:8px;padding:0 8px 0 7px;font-size:var(--fs-s);grid-template-columns:17px minmax(0,1fr) auto}.achcat svg{width:17px;height:17px}
  .achcats{gap:1px}
  .achg2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
@@ -1337,6 +1346,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 }
 @media (max-height:380px) and (min-aspect-ratio:4/5){
  .achcat{min-height:28px}
+ .achf button{min-height:32px;padding:0 10px}
  .achcats{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);padding-bottom:12px}
 }
 /* ---------- phones held upright ---------- */
@@ -1344,6 +1354,8 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  .achc{height:100%;padding:10px 14px 12px;border-radius:10px;gap:8px}
  .achc .vh{flex-wrap:wrap;row-gap:8px;padding-bottom:8px}
  .achsum{order:3;flex:1 1 100%}.achsr{flex:1;width:auto}
+ /* the filter across the card, under the totals */
+ .achf{order:4;flex:1 1 100%}.achf button{flex:1;min-height:36px}
  .achbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
  /* the categories as a row of chips that slides sideways */
  .achcats{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;gap:6px;padding:2px 2px 4px}
@@ -1801,6 +1813,7 @@ body:has(#pause:not([hidden])) #chF{display:none}
 <!-- achievements: every one, by category, with progress (96c-ach-page) -->
 <section id="ach" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="achH"><div class="card w achc">
  <header class="vh"><button class="back" id="bAchX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="achH">Achievements</h2>
+  <div class="achf" id="achF" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="done">Done</button><button data-f="todo">Not yet</button></div>
   <div class="achsum" aria-live="polite"><b id="achPct">0%</b><span class="achsr"><span id="achCnt"></span><i class="achbar"><u id="achBar"></u></i></span></div>
  </header>
  <div class="achbody">
@@ -17203,9 +17216,17 @@ addEventListener('keydown', e => {
    The page opens from its own button on the main menu and from the pause screen (over the night, which goes on
    behind it online). Categories down the side (across the top on an upright phone), every achievement as a tile:
    unlocked ones lit in ember with the day they came, locked ones dim with their progress, secret ones as ???.
+   A filter in the header (owner msg 96): All, Done or Not yet, together with the category, remembered between visits.
    Back, Esc, the controller's B and the browser's Back close it (98-back), like the other pages.
    The toast: a small card at the top that says what you unlocked, with a soft bell, one at a time, then gone. */
-const ACHP = {cat: 'all', open: [], seen: +store.get('achseen', 0) || 0, q: [], showing: 0};
+const ACHP = {cat: 'all', f: ['done', 'todo'].includes(store.get('achf')) ? store.get('achf') : 'all', open: [], seen: +store.get('achseen', 0) || 0, q: [], showing: 0};
+/* does an achievement pass the filter (a secret not yet found is a Not yet, still shown as ???) */
+const achPass = a => ACHP.f == 'all' || (ACHP.f == 'done') == achHas(a.id);
+/* the filter: All, Done, Not yet; a press redraws the list from the top and keeps the choice for next time */
+for (const b of $('achF').children) b.onclick = () => {
+  const f = b.dataset.f; if (ACHP.f == f) return;
+  ACHP.f = f; store.set('achf', f); ACHP.open = []; achDraw(); $('achL').scrollTop = 0;
+};
 
 /* ---------- the page ---------- */
 function achOpen(cat) {
@@ -17267,23 +17288,34 @@ function achDraw() {
     b.querySelector('small').textContent = n + '/' + L.length;
     const on = k == ACHP.cat; b.setAttribute('aria-selected', on); b.classList.toggle('done', n == L.length);
   }
-  /* the list: by category, unlocked first (newest first), then the nearest to done, the secrets last */
+  for (const b of $('achF').children) b.setAttribute('aria-pressed', b.dataset.f == ACHP.f);
+  /* the list: by category, unlocked first (newest first), then the nearest to done, the secrets last;
+     only what passes the filter, and in All a category's heading only when something of it is left */
   const Lst = $('achL'), top = Lst.scrollTop, foc = document.activeElement && Lst.contains(document.activeElement) ? document.activeElement.dataset.id : null;
   Lst.textContent = '';
   const groups = ACHP.cat == 'all' ? ACH_CATS : ACH_CATS.filter(c => c[0] == ACHP.cat);
+  let shown = 0;
   for (const [k, name] of groups) {
-    const L = ACH.filter(a => a.cat == k);
+    const C = ACH.filter(a => a.cat == k), L = C.filter(achPass);
+    if (!L.length) continue;
+    shown += L.length;
     const rank = a => achHas(a.id) ? 2e13 + (+ACHS.got[a.id] || 0) : !achShown(a) ? -1 : (p => p ? p[0] / p[1] : 0)(achProg(a));
     L.sort((a, b) => rank(b) - rank(a) || ACH.indexOf(a) - ACH.indexOf(b));
     if (ACHP.cat == 'all') {
-      const h = el('h3', 'achh'); h.append(el('span', null, name), el('small', null, L.filter(a => achHas(a.id)).length + ' of ' + L.length)); Lst.append(h);
+      const h = el('h3', 'achh'); h.append(el('span', null, name), el('small', null, C.filter(a => achHas(a.id)).length + ' of ' + C.length)); Lst.append(h);
     }
     const g = el('div', 'achg2');
     for (const a of L) g.append(achTile(a));
     Lst.append(g);
   }
+  /* nothing left: say so plainly */
+  if (!shown) Lst.append(el('p', 'ache', ACHP.f == 'todo' ? 'All done here' : 'Nothing done here yet'));
   Lst.scrollTop = top;
-  if (foc) { const t = Lst.querySelector('[data-id="' + foc + '"]'); t && t.focus({preventScroll: true}) }
+  if (foc) {
+    /* the focused one left the list (it unlocked under Not yet): the nearest tile, or the category, takes the focus */
+    const t = Lst.querySelector('[data-id="' + foc + '"]') || Lst.querySelector('.acht') || C.querySelector('[aria-selected=true]');
+    t && t.focus({preventScroll: true});
+  }
 }
 /* one achievement */
 function achTile(a) {
@@ -17574,6 +17606,16 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22b', date: '2026-12-22', title: 'Talk in the woods, and no more freezes', items: [
+    'Voice chat that sounds like the woods: people fade with distance, sound muffled through walls and echo inside. Keep your own voice, or use a default male or female one.',
+    'Text chat in every game, gone when the game ends. Message your friends privately; only the two of you can read it.',
+    'Phone numbers, emails and addresses are blocked automatically. Mute, block or report anyone with one tap on their name.',
+    'Under 18? You still play with everyone and message friends; voice and chat with strangers stay off.',
+    'No more random freezes: a hiccup in one part of the game can no longer stop the whole screen, and the end of the night never gets stuck.',
+    'The monster heals slowly now, so a team that keeps up the pressure can finish it. Dodge sideways at the right moment and its claw only grazes you.',
+    'Keys, mouse and controller no longer go dead after typing a game code or leaving the pause screen.',
+    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.'
+  ]},
   {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
     'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',
     'The monster can be killed: far less life (about 700 on Normal), and your weapon matters. Bare hands barely scratch it, a stick does little, an axe hurts, guns hit hard.',
