@@ -1,0 +1,45 @@
+# Stream: body-build (height, build, wits and feats that make different people)
+
+## Owner's words (verbatim; also in docs/OWNER_REQUESTS.md)
+Message 105: "Also, go ahead and fix whenever you're sizing your character's height and width or whatever. You're also like the line height, the text lines or whatever, adjust the entire page's height or whatever, so lock that in. And then also, whenever you're adjusting that, have another slider or another effect that gives you the amount of points you can have. So like if you increase something or decrease something, it gives you more points to use toward different things you want or less. Maybe like a point or two."
+
+Message 106: "And whenever you get around to it, make sure that there's like a third thing that you can change when it comes to your person. So like, I don't know, make sure that like whenever you make your person bigger, like thicker or whatever, it'll increase his heat he gives off. A thinner person gives off less heat. Make sure that a taller person has advantages, but a smaller person, and make it where you can have like a height difference of 2 feet. Make sure that you can really go small and like hide in bushes and things on the map, and really like lock in the feats. Like, just make sure that it does stuff. If there's a third thing to show, like cognitive ability, I don't know, just something, make sure that they all intertwine together. That way you can build somebody who's not overpowered in one thing, but specialized, or you can make somebody who's specialized completely oppositely, or in another way, or just kind of rounded in all ways and not really great at anything. And just do a whole bunch of different stuff, and keep the option to randomize stuff. Just randomize a person. Make sure that going extremely short isn't super common with AIs or anything, and it has a lot of disabilities, but like you're not nearly as fast at all, but you also can hide easier. So just make sure a lot of different things work."
+
+## Where things are
+src/js/39-stats.js (heroStats, bodyMul: the one place that turns a person into numbers; the menu shows exactly what the woods do),
+10-characters.js (FEAT, FPTS 12 points over six feats, random looks), 93-customize.js (the sliders, the points, the effect lines),
+53-sense.js (how the monster and people notice someone: senseShape, senseCover, heat), 39b-gear.js (clothes: seen, heat, noise),
+35-heat.js (heat sight as drawn), 11-rig / 12-human (the body drawn at a height and build).
+
+## Work
+1. **The page never moves while you drag.** On Customize, changing height, build or anything else must not change the height or the
+   scroll place of the page: text that changes gets a fixed space (reserved lines), numbers have fixed width, bars change in place.
+   Same at every size and text size, on phones upright and sideways. A test drags each slider end to end and fails on any movement.
+2. **Three things shape the body**, each a slider with real costs both ways: Height, Build, and a third, **Wits** (sharp senses and a
+   cool head against raw physical power). Wits high: notices sounds and tracks sooner, hears where the monster is more exactly, calmer
+   (steadier aim, less shaking and noise when scared), quicker at careful work (bandaging, reloading, lighting, objectives), but less
+   strength, stamina and toughness. Wits low: the reverse. A better idea is welcome if it is as clear, and every effect must be real
+   in the simulation, not only a number on the page.
+3. **Height covers two feet**: about 4 ft 9 in to 6 ft 9 in (the average stays in the middle), shown in feet and inches or metric.
+   - Tall: longer stride and reach, faster, sees over grass and bushes, steps over more; seen and heard from further, harder to hide,
+     hits its head on low things, a bigger target.
+   - Short: much slower, less reach, strength and carrying, cannot see over cover; but really hides: bushes, tall grass, logs, under
+     beds, low gaps cover far more of them, smaller heat, quieter steps. A very short person is hard to play, on purpose.
+   - It is a real size in the world: eye height, hit shapes, cover, hiding places, doors, seats, climbing, being carried, wading and
+     swimming depth, first-person arms and held things, clothes and hats, shadows, portraits, ragdolls. Adults at every height,
+     natural proportions, never a scaled child.
+4. **Heat follows the body**: thicker gives off more heat, thinner less, taller more, shorter less; the drawn heat sight, the AI's
+   heat sense and the number on the page all use the same value, together with clothes.
+5. **Points follow the body.** The body choices give or take a point or two to spend on feats: a body with more drawbacks than gains
+   gives +1 or +2, a favourable one takes 1 or 2 (12 in the middle). It is shown right at the sliders ("2 extra points"), with the
+   reason, in fixed space. If a change would leave more points spent than allowed, the page says so and takes them back in a clear,
+   predictable way (never silently), and going back restores them.
+6. **Feats do real things**, noticeable but never overpowering: go through all six, check each changes the game in ways a player feels,
+   and that they work together with height, build, wits, clothes and kit. The page shows plainly what the whole person is good and
+   bad at ("Hard to find, slow, weak"), and a few ready-made people to start from (Scout, Tank, Runner, Ghost, Hunter, All-rounder).
+   Opposite specialists and an all-rounder must all be worth playing: no best build. Prove it with simulated nights (many seeds) per
+   ready-made person: survival and usefulness within a sensible band of each other, no build above it.
+7. **Randomize stays**: one button for a whole random person (looks, clothes and body, always a legal use of points), and one for only
+   the body and feats. AI people get varied, believable bodies, mostly near average; extremes, above all very short, are rare.
+8. **Old saves and other players**: looks saved before this keep working and look the same; missing values mean average; the server
+   and every page clamp what they are sent, and points are checked by the host so nobody plays with more than allowed.

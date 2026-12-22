@@ -18,6 +18,14 @@
 .achsr>span{font-size:var(--fs-s);color:var(--dim);white-space:nowrap}
 .achbar{display:block;height:4px;border-radius:2px;background:rgba(236,229,214,.12);overflow:hidden}
 .achbar u{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a9461a,var(--em));transition:width .6s var(--ease)}
+/* the filter (owner msg 96): All, Done, Not yet; the same look as the categories, the chosen one in ember */
+.achf{display:flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:9px;background:rgba(0,0,0,.25);flex:none}
+.achf button{min-height:38px;padding:0 13px;border-radius:7px;border:1px solid transparent;color:var(--dim);font-size:var(--fs-s);white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
+.achf button:hover{color:var(--ink);background:rgba(236,229,214,.04)}
+.achf button[aria-pressed=true]{color:var(--ink);background:rgba(232,105,43,.1);border-color:rgba(232,105,43,.38)}
+.achf button:focus-visible{outline-offset:-2px}
+/* nothing passes the filter */
+.ache{margin:var(--s5) 4px;color:var(--dim);font-size:var(--fs-m)}
 .achbody{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--s5);min-height:0}
 /* the categories */
 .achcats{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;scrollbar-width:thin;padding:2px;overscroll-behavior:contain}
@@ -81,6 +89,7 @@
  .achc .vh{min-height:40px;padding-bottom:6px;gap:var(--s4)}.achc .vh h2{font-size:var(--fs-xl)}
  .achsum{gap:9px}.achsum b{font-size:var(--fs-xl)}.achsr{width:130px;gap:4px}.achsr>span{font-size:12px}
  .achbody{grid-template-columns:148px minmax(0,1fr);gap:var(--s3)}
+ .achf{border-radius:8px}.achf button{min-height:34px;padding:0 11px;border-radius:6px}
  .achcat{min-height:34px;gap:8px;padding:0 8px 0 7px;font-size:var(--fs-s);grid-template-columns:17px minmax(0,1fr) auto}.achcat svg{width:17px;height:17px}
  .achcats{gap:1px}
  .achg2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
@@ -100,6 +109,7 @@
 }
 @media (max-height:380px) and (min-aspect-ratio:4/5){
  .achcat{min-height:28px}
+ .achf button{min-height:32px;padding:0 10px}
  .achcats{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);padding-bottom:12px}
 }
 /* ---------- phones held upright ---------- */
@@ -107,6 +117,8 @@
  .achc{height:100%;padding:10px 14px 12px;border-radius:10px;gap:8px}
  .achc .vh{flex-wrap:wrap;row-gap:8px;padding-bottom:8px}
  .achsum{order:3;flex:1 1 100%}.achsr{flex:1;width:auto}
+ /* the filter across the card, under the totals */
+ .achf{order:4;flex:1 1 100%}.achf button{flex:1;min-height:36px}
  .achbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
  /* the categories as a row of chips that slides sideways */
  .achcats{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;gap:6px;padding:2px 2px 4px}
