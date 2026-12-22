@@ -197,6 +197,12 @@ const ACH = [];
   A('t_save', 'team', 'Not Today', 'Hurt the monster while it has someone else in its grip.', 'hand');
   A('t_kill', 'team', 'Monster Slayer', 'Land the blow that kills the monster.', 'star');
   A('t_mob', 'team', 'Mob Justice', 'Help bring the monster down.', 'crowd');
+  /* what landed the last blow: guns hit hard, an axe hurts, a stick barely does anything (owner msg 93) */
+  A('t_kgun', 'team', 'Buckshot', 'Bring the monster down with a shotgun.', 'gun');
+  A('t_krev', 'team', 'Six Shooter', 'Bring the monster down with a revolver.', 'aim');
+  A('t_kaxe', 'team', 'Timber', 'Bring the monster down with an axe.', 'axe');
+  A('t_kstick', 'team', 'Twig Justice', 'Finish the monster off with a stick.', 'branch');
+  A('t_ridic', 'team', 'Against All Odds', 'Help bring down a Ridiculous monster.', 'crown');
   A('t_dmg', 'team', 'Thorn in Its Side', 'Deal 300 damage to monsters in all.', 'axe', {c: 'mdmg', n: 300});
   A('t_near', 'team', 'Stick Together', 'Spend five minutes of one night close to the others.', 'people');
   A('t_crowd', 'team', 'Safety in Numbers', 'Stand close to three other living people.', 'crowd');
@@ -252,6 +258,7 @@ const ACH = [];
   A('x_leap', 'secret', 'Leap of Faith', 'As the monster, fall off the end of the world.', 'rim', {hid: 1});
   A('x_sink', 'secret', 'Can\'t Swim', 'As the monster, drown.', 'bubbles', {hid: 1});
   A('x_torch', 'secret', 'Hot Potato', 'Get killed by a thrown torch.', 'torch', {hid: 1});
+  A('x_fist', 'secret', 'Bare Knuckles', 'Finish the monster off with your bare hands.', 'hand', {hid: 1});
 }
 const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
 /* "every other achievement": the last one counts all the rest */

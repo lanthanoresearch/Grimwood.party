@@ -19,6 +19,8 @@
    <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
   </nav>
   <p class="mstat dim" id="mNet" role="status"></p>
+  <!-- what's new: the latest update, opens its page (96e-news-page) -->
+  <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
  </div>
  <button class="hot" id="bHot" hidden><span>Customize</span></button>
 
@@ -217,6 +219,12 @@
   <nav class="achcats" id="achCats" role="tablist" aria-label="Categories"></nav>
   <div class="achl" id="achL" role="list" aria-labelledby="achH"></div>
  </div>
+</div></section>
+<!-- what's new: every update, newest first (96e-news-page) -->
+<section id="news" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="card w nwc">
+ <header class="vh"><button class="back" id="bNewsX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="newsH">What's new</h2></header>
+ <div class="nwl" id="newsL" role="list" aria-labelledby="newsH"></div>
+ <footer class="nwf"><span class="byline">A game by LanTHANZero</span></footer>
 </div></section>
 <!-- an achievement just unlocked: a small card at the top, then gone -->
 <div id="achT" hidden role="status" aria-live="polite"></div>

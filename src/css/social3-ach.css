@@ -102,3 +102,9 @@
  .achds{font-size:13px}
  #achT{top:calc(10px + var(--st));max-width:calc(100vw - 90px)}
 }
+/* ---------- very short sideways phones (360-400 px tall): the main menu's extra Achievements button still fits ---------- */
+@media (max-height:400px) and (min-aspect-ratio:4/5){
+ #mHome{gap:8px;padding-top:calc(10px + var(--st));padding-bottom:calc(8px + var(--sb))}
+ #mHome h1{font-size:clamp(36px,13vh,52px)}
+ .mnav{gap:6px}.mnav .big{min-height:46px}.mnav .sm,.mrow .sm{min-height:40px}
+}

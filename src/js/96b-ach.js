@@ -225,6 +225,8 @@ function achMine1(N, me, e) {
   } else if (e.k == 'mk') {
     if (me.mon) return;
     achGet('t_kill'); if (e.w == 'throw') achGet('x_david');
+    const K = {shotgun: 't_kgun', revolver: 't_krev', axe: 't_kaxe', stick: 't_kstick', none: 'x_fist'}[e.w];
+    if (K) achGet(K);
   } else if (e.k == 'sp') {
     const t = G.ents.find(x => x.id === e.t); if (t && !t.mon) achGet('x_ffshot');
   } else if (e.k == 'th') {
@@ -320,7 +322,7 @@ function achEnd(N, me, R) {
     }
     return;
   }
-  if (R.w == 'people' && N.dmg) achGet('t_mob');
+  if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (opt.tough == 3) achGet('t_ridic') }
   if (!p.ok) return;
   /* you saw the morning */
   achGet('s_1'); achCount('surv');

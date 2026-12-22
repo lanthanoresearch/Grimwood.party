@@ -1,0 +1,90 @@
+/* ===== What's new: the main menu's tile, the page and the note after an update (96e-news-page) =====
+   The same glass, type and ember accents as the achievements page; quiet enough to sit in a corner of the menu. */
+
+/* ---------- the tile: bottom right of the main menu ---------- */
+.mnews{position:absolute;right:calc(26px + var(--sr));bottom:calc(24px + var(--sb));pointer-events:auto;display:grid;gap:3px;width:min(300px,30vw);padding:12px 16px 13px;border-radius:10px;text-align:left;
+ background:linear-gradient(180deg,rgba(16,17,14,.74),rgba(8,10,9,.82));border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ transition:border-color .18s,transform .18s var(--ease),background .18s;animation:up .9s .4s var(--ease) both}
+.mnews:hover,.mnews:focus-visible{border-color:rgba(232,105,43,.5);transform:translateY(-2px)}
+.mnk{display:flex;align-items:center;gap:8px;font:600 11px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+.mndot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 0 3px rgba(232,105,43,.18),0 0 10px rgba(232,105,43,.8);animation:nwPulse 2.4s ease-in-out infinite}
+.mnews b{font:400 var(--fs-l)/1.22 var(--serif);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mnews small{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
+@keyframes nwPulse{50%{box-shadow:0 0 0 5px rgba(232,105,43,.06),0 0 14px rgba(232,105,43,.55)}}
+
+/* ---------- the page ---------- */
+#news{z-index:6;grid-template-rows:100%;grid-template-columns:100%}
+#news>.nwc{justify-self:center;align-self:center}
+.nwc{width:min(860px,100%);height:min(700px,100%);grid-template-rows:auto minmax(0,1fr) auto;gap:var(--s3);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line);border-radius:12px;padding:var(--s4) var(--s5) var(--s3);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.nwc .vh{border-bottom:1px solid var(--line2);padding-bottom:var(--s3)}
+.nwl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;padding:0 8px 0 2px}
+/* one update: the date down the side, the title and its points beside it */
+.nwr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--s5);padding:var(--s5) 0;border-bottom:1px solid var(--line2);animation:up .35s var(--ease) both}
+.nwr:last-child{border-bottom:0}
+.nwd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
+.nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.nwr.top .nwd time{color:var(--em)}
+.nwnew,.nwlat{font:700 10px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
+.nwnew{color:#160802;background:var(--em)}
+.nwlat{color:var(--em);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
+.nwb h3{margin:0 0 10px;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--ink)}
+.nwr:not(.top) .nwb h3{color:#d6cebd}
+.nwb ul,.nwpop ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.nwb li,.nwpop li{position:relative;padding-left:20px;font-size:var(--fs-m);line-height:1.45;color:var(--dim)}
+.nwb li::before,.nwpop li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--em);opacity:.85;box-shadow:0 0 8px rgba(232,105,43,.5)}
+.nwr:not(.top) li::before{background:#8b5a3c;box-shadow:none}
+.nwr.top li{color:#cfc7b6}
+/* the credit at the foot of the page */
+.nwf{display:flex;justify-content:center;border-top:1px solid var(--line2);padding-top:var(--s3)}
+.nwf .byline{margin:0;font-size:12px}
+
+/* ---------- the note after an update (a dialog, 96-dialog) ---------- */
+.dlg.news{width:min(520px,100%);gap:var(--s2)}
+.dlg.news #dlgT{font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+.nwpop{display:grid;gap:var(--s3)}
+.nwpop .nwk{margin:0;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em}
+.nwpop h3{margin:-6px 0 2px;font:400 var(--fs-h2)/1.12 var(--serif);color:var(--ink)}
+.nwpop li{font-size:var(--fs-s);color:#cfc7b6}
+.nwmore{margin:0;font-size:var(--fs-s);color:var(--dim);font-style:italic}
+/* "Don't show this again" */
+.nwck{display:flex;align-items:center;gap:12px;min-height:var(--hit-s);margin-right:auto;padding:0 6px 0 2px;border-radius:var(--r);color:var(--dim);font-size:var(--fs-s);text-align:left}
+.nwck i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:5px;border:1.5px solid rgba(236,229,214,.4);background:rgba(0,0,0,.25);transition:background .15s,border-color .15s}
+.nwck svg{width:16px;height:16px;fill:none;stroke:#160802;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s var(--ease)}
+.nwck:hover{color:var(--ink)}.nwck:hover i{border-color:rgba(236,229,214,.7)}
+.nwck[aria-checked=true]{color:var(--ink)}
+.nwck[aria-checked=true] i{background:var(--em);border-color:var(--em)}
+.nwck[aria-checked=true] svg{opacity:1;transform:none}
+.dlg.news #dlgR{border-top:1px solid var(--line2);padding-top:var(--s3);margin-top:var(--s1);flex-wrap:wrap;row-gap:var(--s2);align-items:center}
+
+/* ---------- tablets and small laptops: the tile is narrower ---------- */
+@media (max-width:1100px) and (min-aspect-ratio:4/5){.mnews{width:min(260px,34vw)}}
+
+/* ---------- phones held sideways: a small pill, the page tighter ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .mnews{right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));width:auto;max-width:42vw;padding:8px 12px 9px;gap:2px;border-radius:8px}
+ .mnews b{font-size:var(--fs-s);-webkit-line-clamp:1}
+ .mnews small{display:none}
+ .mnk{font-size:10px}
+ #news{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
+ .nwc{height:100%;padding:8px 14px 8px;gap:6px;border-radius:10px}
+ .nwc .vh{min-height:40px;padding-bottom:6px}.nwc .vh h2{font-size:var(--fs-xl)}
+ .nwr{grid-template-columns:118px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
+ .nwb h3{font-size:var(--fs-l);margin-bottom:8px}
+ .nwb li{font-size:var(--fs-s);line-height:1.38}.nwb ul{gap:6px}
+ .nwf{padding-top:6px}.nwf .byline{font-size:11px}
+ .dlg.news{width:min(600px,100%);padding:12px 18px}
+ .nwpop{gap:8px}.nwpop h3{font-size:var(--fs-xl);margin-top:-4px}.nwpop ul{gap:5px}.nwpop li{font-size:13px;line-height:1.35}
+ .nwpop li{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .dlg.news #dlgR{padding-top:8px}
+}
+/* ---------- phones held upright ---------- */
+@media (max-width:620px) and (orientation:portrait){
+ .mnews{position:static;width:100%;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 14px;margin-top:-2px}
+ .mnews b{font-size:var(--fs-s);-webkit-line-clamp:1}
+ .mnews small{display:none}
+ .nwc{height:100%;padding:10px 14px 10px;border-radius:10px}
+ .nwr{grid-template-columns:minmax(0,1fr);gap:8px;padding:var(--s4) 0}
+ .nwd{flex-direction:row;align-items:center;gap:10px;padding-top:0}
+ .nwb h3{font-size:var(--fs-l)}
+ .nwb li{font-size:var(--fs-s)}
+}
