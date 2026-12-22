@@ -360,12 +360,13 @@ wss.on('connection', (ws, req) => {
       if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
       // who is dead or watching in the night (chat.js keeps the dead's chat among the dead)
       r.dead = ph === 'night' && Array.isArray(m.dead) ? new Set(m.dead.slice(0, 32).map(x => String(x).slice(0, 40))) : null;
+      if (CHAT) CHAT.roomLob(r, m, ph);   // and who plays a monster (no chat or voice for them in a night, owner msg 94)
       SOC.roomChanged(r);   // friends see the game's phase and size
       out = JSON.stringify(m);
     }
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;
     if (r.host === ws && (m.t === 's' || m.t === 'lob')) r.hostAt = now;   // the host's night is running (see HOST_SILENT)
-    if (m.t === 'go') r.playing = true;
+    if (m.t === 'go') { r.playing = true; if (CHAT) CHAT.roomGo(r, m); }
     relay(r, ws, m, out);
   });
   // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1, so an AI can
