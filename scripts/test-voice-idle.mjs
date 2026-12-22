@@ -62,6 +62,9 @@ async function player(name) {
 const STAT = `(async()=>{const o={t:performance.now(),n:0,pk:0,by:0,d:0,em:0};for(const P of VC.peers.values()){o.n++;(await P.pc.getStats()).forEach(x=>{if(x.type=='outbound-rtp')o.pk+=x.packetsSent;if(x.type=='transport')o.by+=x.bytesSent;if(x.type=='inbound-rtp'){o.d+=x.jitterBufferDelay;o.em+=x.jitterBufferEmittedCount}})}return o})()`;
 async function rate(P, ms) { const a = await P.E(STAT); await sleep(ms); const c = await P.E(STAT), s = (c.t - a.t) / 1000 * c.n; return {n: c.n, pps: (c.pk - a.pk) / s, kbps: (c.by - a.by) * 8 / 1000 / s, jb: c.em > a.em ? 1000 * (c.d - a.d) / (c.em - a.em) : 0} }
 const show = r => `${r.pps.toFixed(1)} packets/s, ${r.kbps.toFixed(1)} kb/s for each of ${r.n}`;
+/* a swollen jitter buffer is 1 to 1.5 s (docs/work/chat-voice.md). On a machine with far more work than processors the
+   sound itself comes late and it grows to 100-400 ms by right; scripts/test-voice-latency.mjs measures it closely */
+const SWOLLEN = 600;
 const cheap = r => r.pps < 15 && r.kbps < 8;
 const up = n => `VC.live&&VC.peers.size==${n}&&[...VC.peers.values()].every(P=>P.pc.connectionState=='connected'&&P.src)`;
 
@@ -91,7 +94,7 @@ try {
   ok(await hear(B, A) && await hear(C, A), 'the first press is heard by both others');
   ok(await A.E(`$('vM').classList.contains('live')&&/Talking/.test($('vM').textContent)`), 'the button says so');
   r = await rate(A, 5000); ok(r.pps > 85, 'talking: ' + show(r));
-  const l = await rate(B, 3000); ok(l.jb < 200, `the listener's jitter buffer stays small after a first press (${l.jb.toFixed(0)} ms)`);
+  const l = await rate(B, 3000); ok(l.jb < SWOLLEN, `the listener's jitter buffer stays small after a first press (${l.jb.toFixed(0)} ms)`);
   await A.up(); await A.until('!VC.talk', 'the key is up'); await sleep(600);
   ok(await A.E(`!!VC.mic&&$('vM').classList.contains('live')&&!/Talking/.test($('vM').textContent)`), 'between presses the microphone stays on, and the button shows it');
   r = await rate(A, 3000); ok(cheap(r), 'the key is up (still speaking): ' + show(r)); ok(!(await hears(B, A)), 'and nothing of it is heard');
@@ -101,7 +104,7 @@ try {
   ok(await A.E('__keep0>=25000'), 'in a real game it stays ready for ' + (await A.E('__keep0')) / 1000 + ' s (this kind of device)');
   r = await rate(A, 5000); ok(cheap(r), 'after that: ' + show(r));
   await A.down(); ok(await hear(B, A), 'the next press opens it again and is heard');
-  const l2 = await rate(B, 4000); ok(l2.jb < 200, `with the jitter buffer still small (${l2.jb.toFixed(0)} ms)`);
+  const l2 = await rate(B, 4000); ok(l2.jb < SWOLLEN, `with the jitter buffer still small (${l2.jb.toFixed(0)} ms)`);
   ok(await A.E('VC.negs||0') == negs && await B.E(`[...VC.peers.values()].map(P=>P.sid).join()`) == ids, 'no connection was made again or renegotiated for any of it');
 
   /* ---------- someone who should not hear me costs nothing ---------- */
