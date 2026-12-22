@@ -127,7 +127,7 @@ function modePlan(s) {
 function roamStage(mp, n) {
   const r_ = rng(codeSeed(String(mp.seed) + 'roam' + n)), P = modePlaces(mp.seed), k = floor(r_() * 4);
   const pick = m => { const L = []; for (let i = 0; i < 40 && L.length < m && P.length; i++) { const r = P[floor(r_() * P.length)]; if (!L.includes(r)) L.push(r) } return L };
-  if (k == 0 && P.length >= 3) { const L = pick(3); return {k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3, has: i == floor(r_() * L.length) ? 1 : 0})), need: 1, say: 'Supplies were left at one of the places with a lantern burning. Find them.', what: 'sup'} }
+  if (k == 0 && P.length >= 3) { const L = pick(3), hi = floor(r_() * L.length); return {k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3, has: i == hi ? 1 : 0})), need: 1, say: 'Supplies were left at one of the places with a lantern burning. Find them.', what: 'sup'} }
   if (k == 1 && P.length) { const r = pick(1)[0]; return {k: 'fix', T: [placeTk('fix', r, {t: 8, w: 'fix the generator', loud: 1})], need: 1, say: 'Get the generator at ' + PLACE_NM[r.t] + ' going. It will hear it.'} }
   if (k == 2) { const p = openFar(r_, 90); return {k: 'reach', T: [tk('reach', p, 'the flares')], need: 1, say: 'Someone lit flares out in the woods. Check them.'} }
   const camp = P.find(r => r.t == 'camp' && hsh(r.i, r.j, 77) >= .7);
@@ -224,7 +224,11 @@ function modeAct(e) {
 function modeDo(e, x) {
   const S = curStage(), D = G.md; if (!S || !S.T || D.d[x.i] || x.st != null && x.st != D.st) return;   // (the task moved on while they held Use)
   const T = S.T[x.i]; if (!T) return;
-  if (T.k == 'search') { D.d[x.i] = T.has ? 1 : 2; modeSend({e: T.has ? 'found' : 'empty', i: x.i, by: e.id}) }
+  if (T.k == 'search') {
+    /* (never a search that cannot be finished: when the places left are fewer than what is still missing, it is here) */
+    const left = S.T.filter((q, i) => !D.d[i]).length, miss = S.need - D.d.filter(v => v == 1).length, has = T.has || left <= miss;
+    D.d[x.i] = has ? 1 : 2; modeSend({e: has ? 'found' : 'empty', i: x.i, by: e.id});
+  }
   else { D.d[x.i] = 1; modeSend({e: 'done', i: x.i, by: e.id}) }
   if (T.loud) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
   if (D.d.filter(v => v == 1).length >= S.need) stageNext();
