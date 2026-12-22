@@ -92,22 +92,28 @@ function fpEye(e, D, dt) {
   }
   /* never under the ground, never inside your own body: a chin on the chest, an arm flung over the face */
   const gr = terrainH(o[0], o[2]) + .12; o[1] = max(o[1], gr);
-  o = eyeClear(o, P, m, k, lock || e.rig.mix > 0, e.cut); o[1] = max(o[1], gr);
+  /* (the shove comes at once, as the arm does, and eases off again) */
+  const cl = sub(eyeClear(o, P, m, k, e.cut), o), ep = CAMV.ep || [0, 0, 0], q = damp(1, 0, 7, dt);
+  CAMV.ep = [0, 1, 2].map(i => abs(cl[i]) > abs(ep[i] * q) || cl[i] * ep[i] < 0 ? cl[i] : ep[i] * q);
+  o = add(o, CAMV.ep); o[1] = max(o[1], gr);
   return o;
 }
 /* the body as capsules [from, to, radius at each end] in rest size: the eye is pushed out of them, to where the near
-   plane is clear of the skin. Arms and legs count only when the body is thrown about; on your feet they pass by. */
+   plane is clear of the skin. An arm swung past
+   the face or reaching up a trunk shoves the view a little instead of passing through it. */
 const EYECAP = {
-  h: [['pel', 'spi', .15, .15], ['spi', 'che', .15, .155], ['che', 'nec', .155, .07]], hl: [['sh', 'el', .062, .052], ['el', 'wr', .052, .042], ['wr', 'ha', .045, .06], ['hi', 'kn', .1, .07], ['kn', 'an', .07, .055], ['an', 'ba', .055, .055]],
-  m: [['pel', 'spi', .24, .24], ['spi', 'che', .26, .36], ['che', 'hea', .36, .15]], ml: [['sh', 'el', .2, .15], ['el', 'wr', .17, .11], ['wr', 'ha', .12, .15], ['hi', 'kn', .19, .12], ['kn', 'an', .12, .08], ['an', 'ba', .08, .1]]};
-function eyeClear(o, P, m, k, limbs, cut) {
-  const gap = m ? .16 : .085, C = [...EYECAP[m ? 'm' : 'h']];
-  if (limbs) for (const s of [0, 1]) for (const [a, b, r, q] of EYECAP[m ? 'ml' : 'hl']) if (!(cut && cut[(/^[hka]/.test(a) ? 2 : 0) + s])) C.push([a + 'LR'[s], b + 'LR'[s], r, q]);
+  h: [['pel', 'spi', .165, .165], ['spi', 'che', .165, .175], ['che', 'nec', .175, .1]], hl: [['nec', 'sh', .125, .115], ['ha', 'tip', .055, .045], ['sh', 'el', .072, .075], ['el', 'wr', .075, .045], ['wr', 'ha', .045, .06], ['hi', 'kn', .1, .07], ['kn', 'an', .07, .055], ['an', 'ba', .055, .055]],
+  m: [['pel', 'spi', .24, .24], ['spi', 'che', .26, .36], ['che', 'hea', .36, .15]], ml: [['ha', 'tip', .13, .1], ['sh', 'el', .2, .15], ['el', 'wr', .17, .11], ['wr', 'ha', .12, .15], ['hi', 'kn', .19, .12], ['kn', 'an', .12, .08], ['an', 'ba', .08, .1]]};
+function eyeClear(o, P, m, k, cut) {
+  const gap = m ? .16 : .085, fat = m ? 1 : 1 + .22 * max(0, G.me.ap.b || 0), C = [...EYECAP[m ? 'm' : 'h']];
+  for (const s of [0, 1]) for (const [a, b, r, q] of EYECAP[m ? 'ml' : 'hl']) if (!(cut && cut[(/^(hi|kn|an)$/.test(a) ? 2 : 0) + s])) C.push([P[a + 'LR'[s]] ? a + 'LR'[s] : a, b + 'LR'[s], r, q]);
   for (let n = 0; n < 6; n++) {
     let bd = 1e-3, bn = null;
     for (const [a, b, r, q] of C) {
-      const A = P[a], B = P[b]; if (!A || !B) continue;
-      const u = sub(B, A), t = clamp(dot(sub(o, A), u) / (dot(u, u) || 1)), c = madd(A, u, t), v = sub(o, c), d = len(v), R = lerp(r, q, t) * k + gap;
+      const A = P[a]; let B = P[b];
+      if (b.startsWith('tip')) { const w = P['wr' + b[3]]; B = A && w && madd(A, sub(A, w), 1.1) }   /* the fingers */
+      if (!A || !B) continue;
+      const u = sub(B, A), t = clamp(dot(sub(o, A), u) / (dot(u, u) || 1)), c = madd(A, u, t), v = sub(o, c), d = len(v), R = lerp(r, q, t) * k * fat + gap;
       if (R - d > bd) { bd = R - d; bn = d > .02 ? mul(v, 1 / d) : norm(add(m3v(P.Rh, [0, .4, 1]), v)) }
     }
     if (!bn) break; o = madd(o, bn, bd);

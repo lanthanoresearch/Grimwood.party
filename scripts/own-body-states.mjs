@@ -2,6 +2,10 @@
 // n name, go: set it up (after a reset), each: run before every frame, f / at: the frames to look at, turn: body yaw,
 // lock: the view is the head's own there, held: what is in the hands.
 const mon = `const M=monsters()[0],m=G.me;M.ai=null;M.pos=[m.pos[0],m.pos[1],m.pos[2]+1.4];M.yaw=PI;M.state='ok';M.vic=m.id;m.by=M.id;M.fatal=false;M.vel=[0,0,0];m.deadDir=-1;M.kp=[...m.pos];`;
+/* a trunk to climb: the nearest good one to a point, in the real wood (ends in the climb state where the game allows it) */
+const tree = `const m=G.me;let t=null;for(let r=0;r<90&&!t;r+=6)for(let a=0;a<8&&!t;a++)treesNear(m.pos[0]+cos(a*.785)*r,m.pos[2]+sin(a*.785)*r,q=>{if(!t&&q.r>.2&&q.r<.5&&q.H>9)t=q});m.pos=[t.x+t.r+1,0,t.z];m.pos[1]=terrainH(m.pos[0],m.pos[2])+.6;m.yaw=m.look=IN.yaw=-PI/2;m.ground=false;latch(m,t);`;
+/* still water, 2.3 m deep, everywhere round the player */
+const pool = `const m=G.me;WB.fake=(x,z)=>{if(hypot(x-m.pos[0],z-m.pos[2])>40)return null;const b=terrainH(x,z);return{L:b+D_,b,d:D_,vx:0,vz:0,spd:0,turb:0,kind:'river'}};`;
 export const STATES = {
   h: [
     {n: 'stand', f: 12},
@@ -28,6 +32,9 @@ export const STATES = {
     {n: 'aim-revolver', held: 'revolver', go: `IN.rmb=1`, f: 16},
     {n: 'reload', held: 'shotgun', go: `G.me.tool.ammo=0;pouch(G.me).sg=4`, at: [14, 30, 45]},
     {n: 'torch', held: 'torch', go: `IN.d.fwd=1;IN.d.run=1`, at: [16, 26]},
+    {n: 'swim', go: `const D_=2.3;` + pool + `IN.d.fwd=1`, at: [40, 50, 60]},
+    {n: 'tread', go: `const D_=2.3;` + pool, at: [50, 62]},
+    {n: 'wade', go: `const D_=.9;` + pool + `IN.d.fwd=1`, at: [24, 32]},
     {n: 'no-left-arm', go: `const m=G.me;m.limb[0]=0;m.cut[0]=1`, f: 12},
     {n: 'no-right-arm', go: `const m=G.me;m.limb[1]=0;m.cut[1]=1`, f: 12},
     {n: 'no-leg', go: `const m=G.me;m.limb[2]=0;m.cut[2]=1;setState(m,'crawl')`, f: 26},
@@ -43,6 +50,8 @@ export const STATES = {
     {n: 'smash', go: `IN.e.atk=1;IN.d.atkh=1`, each: `IN.d.atkh=1`, at: [10, 24, 40, 52]},
     {n: 'grab', go: `IN.e.grab=1;IN.d.grab=1`, at: [5, 10, 15]},
     {n: 'jump', go: `IN.d.fwd=1;IN.d.run=1;IN.d.jump=1`, at: [16, 22, 30]},
+    {n: 'climb', go: tree + `IN.d.fwd=1`, turn: -Math.PI / 2, at: [6, 20, 34, 48]},
+    {n: 'swim', go: `const D_=3.4;` + pool + `IN.d.fwd=1`, at: [40, 54]},
     {n: 'roar', go: `IN.e.roar=1`, at: [6, 20]},
     {n: 'down', go: `setState(G.me,'down');G.me.downT=2.8;G.me.deadDir=1`, at: [8, 24, 50], lock: 1},
     {n: 'hurt', go: `G.me.life=80;G.me.gore=.7;IN.d.fwd=1`, at: [20, 30]},

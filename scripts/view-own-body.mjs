@@ -16,7 +16,7 @@ for (const s of st) for (const k of HELD.length ? HELD : [s.held || null]) {
     g.reset(k, /torch|flash/.test(k || '') ? 'lt' : 'tool'); g.run(`IN.pitch=${pitch};${s.go || ''}`);
     for (let i = 0; i < x; i++) { if (s.each) g.run(s.each); if (s.lock !== 1) g.run(`IN.pitch=${pitch};IN.yaw=wrapA(${s.turn ?? 0}+${side}*1.5)`); g.frame(1, W / H) }
     const p = g.look({W, H, lod: +arg('lod', 1), raw: +arg('raw', 0)}); ims.push(p);
-    console.log(s.n, k || '', 'pitch', pitch, 'side', side, 'f', x, 'back', (p.back * 100).toFixed(2) + '%', 'near', (p.near * 100).toFixed(2) + '%', 'own', (p.own * 100).toFixed(0) + '%', 'closest', p.min.toFixed(3));
+    console.log(s.n, k || '', 'pitch', pitch, 'side', side, 'f', x, 'back', (p.back * 100).toFixed(2) + '%', 'near', (p.near * 100).toFixed(2) + '%', 'own', (p.own * 100).toFixed(0) + '%', 'closest', p.min.toFixed(3), 'shove', g.E('len(CAMV.ep||[0,0,0])').toFixed(3));
   }
   writeFileSync(`${OUT}/${s.n}${k ? '-' + k : ''}.png`, sheet(ims, (s.at || [0]).length > 1 ? s.at.length : 5));
 }
