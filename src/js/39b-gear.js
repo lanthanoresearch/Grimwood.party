@@ -100,7 +100,8 @@ const heatAllOf = e => { const h = heatOf(e); return .25 * h[0] + .5 * h[1] + .2
 const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see;
 
 /* ---------- the start kit ----------
-   st: what is in your hands (START_KIT order, 39-stats); sg: head gear (NVG or a helmet). Guns start EMPTY: ammo is
+   st: what is in your hands (START_KIT order, 39-stats); sg: head gear (NVG or a helmet); so: on your belt (a
+   tourniquet) or in a pouch (a first-aid kit). Guns start EMPTY: ammo is
    found in the woods. The host's Advanced options can limit it: kit 0 anything, 1 no guns, 2 the basics only
    (a torch, nothing, a stick or a rock), 3 everyone starts with nothing but a torch. */
 const KIT_RULES = ['Anything', 'No guns', 'Basics only', 'Torch only'];
@@ -115,6 +116,8 @@ function giveStartKit(e, opt) {
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
   const sg = e.ap.sg | 0, hk = sg == 1 ? 'nvg' : sg == 2 ? 'helm' : null;
   if (hk && rule < 2 && its[hk] !== false) e[hk] = {id: id + 2, k: hk};
+  const so = e.ap.so | 0, sk = so == 1 ? 'tq' : so == 2 ? 'med' : null;
+  if (sk && rule < 2 && its[sk] !== false) e.pk[sk] = 1;
   refreshHold(e);
 }
 /* sim item kinds by their CARRY name */
@@ -220,13 +223,21 @@ function gearMeshes() {
   const md = M(); box(md, [0, .035, 0], [.085, .035, .055], I3, 30); box(md, [0, .0705, 0], [.012, .001, .034], I3, 25); box(md, [0, .0705, 0], [.034, .001, .012], I3, 25);
   md.tube([[-.03, .07, 0], [-.025, .085, 0], [.025, .085, 0], [.03, .07, 0]], [.006, .006, .006, .006], 6, 21);
   /* the heat decoy, folded: a foil canister with dark end caps and a red band (along z, as it is held) */
-  const dc = M(); dc.tube([[0, 0, -.11], [0, 0, .11]], [.04, .04], 14, 25, {cap: 21}); dc.tube([[0, 0, .02], [0, 0, .05]], [.0415, .0415], 14, 30);
-  /* set off: a crinkled foil figure the size of a person on a stake (what heat sight reads as somebody standing there) */
+  const dc = M(); dc.tube([[0, 0, -.11], [0, 0, .11]], [.04, .04], 14, 26, {cap: 21, flare: (t, a) => 1 + .05 * sin(a * 9 + t * 40)}); dc.tube([[0, 0, .02], [0, 0, .05]], [.0415, .0415], 14, 30);
+  /* set off: a person-sized figure of crinkled foil sheet (dark, mirror-like: it shines only where a light catches
+     it), pulled over a frame on a stake with three feet: head, shoulders, arms hanging, legs (what heat sight reads as
+     somebody standing there) */
   const du = M(), prof = (y0, y1, rs) => rs.map((_, i) => [0, y0 + (y1 - y0) * i / (rs.length - 1), 0]);
-  du.tube([[0, 0, 0], [0, 1.72, 0]], [.012, .012], 6, 21);
-  { const rs = [.05, .15, .19, .2, .2, .17, .07]; du.tube(prof(.5, 1.46, rs), rs, 14, 25, {flare: (t, a) => 1 + .08 * sin(a * 5 + t * 9)}) }
-  { const rs = [.02, .085, .1, .09, .02]; du.tube(prof(1.47, 1.73, rs), rs, 12, 25) }
-  for (const sx of [-1, 1]) du.tube([[sx * .17, 1.38, 0], [sx * .23, 1.1, .02], [sx * .22, .82, .05]], [.05, .045, .04], 8, 25, {cap: 25});
+  /* crinkled: the sheet bunches into many small folds that each catch a light differently */
+  const foil = (sq, k) => (t, a) => sq * (1 + .07 * sin(a * 7 + t * k) + .05 * sin(a * 13 - t * k * 1.7) + .03 * sin(a * 23 + t * k * 3.1));
+  du.tube([[0, 0, 0], [0, 1.66, 0]], [.011, .011], 6, 21);
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3; du.tube([[0, .32, 0], [sin(a) * .22, 0, cos(a) * .22]], [.008, .008], 5, 21) }
+  { const rs = [.12, .135, .14, .15, .17, .185, .19, .17, .09, .05]; du.tube(prof(.78, 1.5, rs), rs, 18, 26, {flare: foil(1, 31)}) }
+  { const rs = [.035, .075, .092, .095, .085, .055, .01]; du.tube(prof(1.49, 1.74, rs), rs, 14, 26, {flare: foil(1, 23)}) }
+  for (const sx of [-1, 1]) {
+    du.tube([[sx * .19, 1.41, 0], [sx * .235, 1.15, .015], [sx * .22, .9, .04]], [.05, .042, .035], 10, 26, {cap: 26, flare: foil(1, 19)});
+    du.tube([[sx * .075, .8, 0], [sx * .09, .55, .01], [sx * .1, .3, 0]], [.065, .052, .042], 10, 26, {cap: 26, flare: foil(1, 17)});
+  }
   return {rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
 }
 
@@ -240,6 +251,8 @@ function gearHud(me, al) {
     if (p.rv > 0) b.push(p.rv + (p.rv == 1 ? ' round' : ' rounds'));
     if (p.sg > 0) b.push(p.sg + (p.sg == 1 ? ' shell' : ' shells'));
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
+    if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
+    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back' + (GUNS[me.back.k] ? ' ' + (me.back.ammo | 0) + '/' + GUNS[me.back.k].cap : ''));
     if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
     t = b.join('   ');
   }
