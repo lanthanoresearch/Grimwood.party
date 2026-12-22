@@ -103,6 +103,11 @@ async function buildCharacters(tick) {
   /* a finer sculpt for close up (the coarse one carries the fur shells, shadows and distance) */
   if (Q !== QUAL.low) { $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0)); MS.monD = sdfMesh(monsterBody(), Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = sdfMesh(monsterHead(), Q === QUAL.high ? .0062 : .0075) }
   else MS.monD = MS.monHD = null;
+  MS.beast = {b: MS.mon, h: MS.monH, bd: MS.monD, hd: MS.monHD};
+  /* the Pale One (10b-pale): thin parts need a finer grid than the Beast's coarse body */
+  $('lt').textContent = 'Waking something pale'; await new Promise(r => setTimeout(r, 0));
+  MS.pale = {b: sdfMesh(paleBody(), Q.res * 1.15), h: sdfMesh(paleHead(), Q === QUAL.high ? .0085 : .0105)};
+  if (Q !== QUAL.low) { await new Promise(r => setTimeout(r, 0)); MS.pale.bd = sdfMesh(paleBody(), Q.res * (Q === QUAL.high ? .8 : .95)); MS.pale.hd = sdfMesh(paleHead(), Q === QUAL.high ? .006 : .0075) }
 }
 
 /* what an appearance asks of the body shader */
@@ -155,13 +160,14 @@ function drawChars(P, vp, f, LU, cam, ents) {
 /* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
 function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }
 function drawMonster(e, P, main, d) {
-  if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
+  if (main) setU(P, {uPal: monPal(e), uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
-  if (main && d < 14 && MS.monD) { part(MS.monD); part(MS.monHD) } else { part(MS.mon); part(MS.monH) }
-  if (main) {
+  const MM = monMeshes(e);   // the Beast's or the Pale One's body (10b-pale)
+  if (main && d < 14 && MM.bd) { part(MM.bd); part(MM.hd) } else { part(MM.b); part(MM.h) }
+  if (main && !isPale(e)) {   /* fur shells: the Beast only */
     const n = d < 9 ? (Q === QUAL.high ? 14 : Q === QUAL.med ? 9 : 6) : d < 24 ? 6 : d < 50 ? 3 : 0;
-    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); part(MS.monH) }
+    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MM.b); part(MM.h) }
     setU(P, {uSh: 0});
   }
 }

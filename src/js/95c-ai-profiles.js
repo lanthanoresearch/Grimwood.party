@@ -27,13 +27,13 @@ function aiPeople() {
   if (G.phase == 'res') {
     const R = RS.R;
     for (const p of R.P) if (p.ai || aiIsBot(p.id)) L.push({ai: p.id, name: cleanName(p.n) || 'AI', ap: p.ap, mon: 0});
-    R.M.forEach((m, i) => { if (aiIsBot(m.id)) L.push({ai: m.id, name: cleanName(m.n) || monName(m.sk ?? i, R.M.length), ap: {mon: 1, sk: m.sk || 0}, mon: 1}) });
+    R.M.forEach((m, i) => { if (aiIsBot(m.id)) L.push({ai: m.id, name: cleanName(m.n) || monName(m.sk ?? i, R.M.length), ap: {mon: 1, sk: m.sk || 0, mt: m.mt || 0}, mon: 1}) });
     return L;
   }
   const M = G.ents.filter(e => e.mon);
   for (const e of G.ents) {
     if (!aiIsBot(e.id) || e.gib) continue;
-    L.push(e.mon ? {ai: e.id, name: cleanTitle(e.name) /* 'The second monster': longer than a player's name may be */ || monName(M.indexOf(e), M.length), ap: {mon: 1, sk: e.skin || 0}, mon: 1}
+    L.push(e.mon ? {ai: e.id, name: cleanTitle(e.name) /* 'The second monster': longer than a player's name may be */ || monName(M.indexOf(e), M.length), ap: {mon: 1, sk: e.skin || 0, mt: mtypeOf(e)}, mon: 1}
       : {ai: e.id, name: cleanName(e.name) || 'AI', ap: e.ap, mon: 0});
   }
   return L;

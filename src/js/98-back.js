@@ -25,6 +25,7 @@ function navStep() {
   if (!$('edit').hidden) { $('eD').click(); return }
   if (!$('set').hidden) { closeSet(); return }
   if (!$('adv').hidden) { closeAdv(); return }
+  if (!$('nmap').hidden) { nmClose(); return }   // the map of the night (92b-night-map)
   if (!$('cust').hidden) { if (CUST.more) custMore(false); else closeCust(); return }
   if (!$('line').hidden) { lineLeave(); return }
   if (G.phase == 'res' && RS.hist) { $('bMenu').click(); return }   // a past night: back to the list

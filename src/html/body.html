@@ -112,6 +112,8 @@
    <section class="osec" id="psec"><h3>Who plays</h3>
     <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
     <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
+    <div class="f mkf" id="mkRow"><span id="mkL">Which monster</span><div class="seg mk" id="sMk1"><button data-v="b">Beast<small>Strong, heat sight</small></button><button data-v="p">Pale One<small>Fast, blind, hears all</small></button><button data-v="r">Random<small>Either one</small></button></div></div>
+    <div class="f mkf" id="mkRow2" hidden><span>Second monster</span><div class="seg mk" id="sMk2"><button data-v="b">Beast<small>Strong, heat sight</small></button><button data-v="p">Pale One<small>Fast, blind, hears all</small></button><button data-v="r">Random<small>Either one</small></button></div></div>
     <div class="f"><span id="whoL">Who is the monster</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>Bots take places: a game full of bots cannot be joined</small></span><i></i></button>
    </section>
@@ -174,6 +176,12 @@
    </section>
   </div>
 </div></section>
+<!-- the map of the night, over the results (92b-night-map) -->
+<section id="nmap" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="nmH"><div class="card w nmc">
+ <header class="vh"><button class="back" id="bNmX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="nmH">The night from above</h2></header>
+ <div class="nmw"><canvas id="nmC" width="900" height="900" aria-label="Map of the night"></canvas>
+  <div class="nms"><p class="nmkey" id="nmKey"></p><div id="nmL" class="nml"></div></div></div>
+</div></section>
 <section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS">Skip, I know how to play</button></div></div></section>
 <!-- the site is full: a place in line, let in automatically when a place comes free -->
 <section id="line" class="ui scr" hidden><div class="card lncard" role="status" aria-live="polite">
@@ -185,7 +193,7 @@
  <div class="row"><button class="sm" id="lnSolo">Play alone with AI instead</button><button class="txt" id="lnX">Leave the line</button></div>
 </div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
-<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
+<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><div class="rh"><div class="rht"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p></div><button class="nmt" id="bNMap" aria-label="Map of the night: open it bigger"><canvas id="nmT" width="420" height="420"></canvas><span>Map of the night</span></button></div><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
 <section id="hist" class="ui scr" hidden><div class="card hcard"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
 <section id="warn" class="ui scr" hidden><div class="card"><h2>Before you go in</h2><p id="wP">This game has blood and gore in it. People get hurt, lose arms and legs, and die, and it is meant to be frightening. If you would rather not see that, this might not be the game for you.</p><div class="row"><button class="big" id="wY">I am fine with that</button><button class="txt" id="wN">Not for me</button></div></div></section>
 <section id="set" class="ui" hidden><div class="in">

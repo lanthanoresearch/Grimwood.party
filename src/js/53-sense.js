@@ -83,6 +83,7 @@ function senseShape(h) {
 function senseCloth(h) { return seeOf(h) }
 /* how fast viewer v notices h, per second: 0 = it cannot */
 function senseSee(v, h) {
+  if (isPale(v)) return paleSee(v, h);   // nearly blind: it feels movement close by (53b-pale-sense)
   const d = dist(v.pos, h.pos);
   if (d > 130) return 0;
   /* right beside you: you notice them (a sound, a touch, a shape) unless they are behind you and keeping still */
@@ -140,7 +141,7 @@ function monSearch(m, A, I, h, K, press) {
     const fz = fuzz(h), age = clue ? G.t - K.lt : 999;
     const c = clue ? K.lp : [fz[0], h.pos[1], fz[1]];
     /* narrow round a fresh clue, wider as it gets old, never wider than the map's circle */
-    const r = clue ? clamp(7 + age * .45, 7, max(10, h.fr)) : max(10, h.fr * .8);
+    const r = (clue ? clamp(7 + age * .45, 7, max(10, h.fr)) : max(10, h.fr * .8)) * mapShrink(m);   // a roar narrows it for a while (86c-monster-map)
     const L = [];
     if (clue && (!S || S.id !== h.id || K.lt > S.t0)) L.push([...c]);
     for (const b of G.blood) if (dist2(b.p, c) < r && b.r > .2) L.push([...b.p]);
