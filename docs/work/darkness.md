@@ -69,3 +69,8 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - Tests: scripts/shots-dark.mjs (places x clear / cloud edge / overcast, sky, a cloud crossing time-lapse, the opening,
   dawn; prints luminance), scripts/shots-monster-sight.mjs (the creature's sight near/far/forest/goggles/glare, its
   eyes at 2-60 m, a person's goggles view).
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- The creature's night vision can be turned off in game setup (on by default; gear.md).
+- Foliage, bushes and trees slightly block night-vision/infrared and heat sight.
+- Clothing camouflage and heat stats and skin tone change how visible you are (gear.md).

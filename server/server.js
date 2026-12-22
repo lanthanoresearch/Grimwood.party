@@ -5,6 +5,7 @@
 // - Keeps a public list of open games and answers "does this code exist" instantly.
 // - Keeps the accounts (one made automatically for every device), friends, presence, invites and push
 //   notifications (social.js; data/accounts.json, data/vapid.json).
+// - Game chat, end-to-end encrypted friend messages, voice signalling and TURN credentials, reports (chat.js).
 //
 // Run:  PORT=8080 node server.js        (put Caddy or nginx in front of it for HTTPS)
 // See docs/SERVER_SETUP.md for the full setup.
@@ -15,6 +16,7 @@ import {join, normalize, extname, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer} from 'ws';
 import {makeSocial} from './social.js';
+import {makeChat} from './chat.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = normalize(process.env.GAME_ROOT || join(HERE, '..'));
@@ -107,7 +109,8 @@ const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const GAME_MAX = 12;                         // people in one game (of whom up to 2 are monsters)
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
-const LOBBY_GRACE = 20e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it)
+const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
+                                             // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
 const KEEP_EMPTY = 2 * 60e3;                 // a game whose last player vanished (no 'bye') keeps its code this long, for a reload
 const rooms = new Map();                     // code -> {code, socks:Set (in joining order), host, key, meta, playing, at, empty, graceT}
 const roomOf = code => { let r = rooms.get(code); if (!r) { r = {code, socks: new Set(), host: null, key: null, meta: null, playing: false, at: Date.now(), empty: 0, graceT: null}; rooms.set(code, r); } return r; };
@@ -123,6 +126,7 @@ function freeCode() {
 /* in and out of a game; 'active' counts sockets that are in at least one game (the site-wide cap counts these) */
 let active = 0;
 let SOC = null;                              // social.js: accounts, friends, presence (made once the relay is up)
+let CHAT = null;                             // chat.js: game chat, friend messages, voice signalling, reports
 function enter(ws, r) {
   if (r.socks.has(ws)) return;
   if (!ws.rooms.size) { active++; ws.resv = 0; }
@@ -134,7 +138,7 @@ function leave(ws, code, quiet) {
   r.socks.delete(ws); ws.rooms.delete(code);
   if (!ws.rooms.size) { active--; freed(); }
   if (r.host === ws) r.host = null;
-  if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else rooms.delete(code); }
+  if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else { rooms.delete(code); if (CHAT) CHAT.roomGone(code); } }
   if (SOC) SOC.moved(ws);
   return r;
 }
@@ -167,7 +171,7 @@ function openList(ws, q = {}) {
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
-setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.socks.size && now - r.empty > KEEP_EMPTY) rooms.delete(c); }, 30e3);
+setInterval(() => { const now = Date.now(); for (const [c, r] of rooms) if (!r.socks.size && now - r.empty > KEEP_EMPTY) { rooms.delete(c); if (CHAT) CHAT.roomGone(c); } }, 30e3);
 
 /* ---------------- the site-wide cap and the line ----------------
    At most SITE_MAX real players are in games at once (lobbies and nights; playing alone with AI never touches the
@@ -249,6 +253,11 @@ wss.on('connection', (ws, req) => {
       try { return m.t === 'acct' ? SOC.account(ws, m) : SOC.friends(ws, m); }
       catch (e) { log('social error', m.t, m.op, e && e.stack || e); return send(ws, {t: m.t, from: 'server', op: String(m.op || '').slice(0, 12), err: 'Something went wrong. Try again.'}); }
     }
+    // friend messages, voice relay addresses and reports (chat.js)
+    if (m.t === 'dm' || m.t === 'ice' || m.t === 'rep') {
+      try { return m.t === 'dm' ? CHAT.dm(ws, m) : m.t === 'ice' ? CHAT.ice(ws) : CHAT.report(ws, m, w => [...w.rooms].map(c => rooms.get(c)).filter(Boolean)); }
+      catch (e) { log('chat error', m.t, e && e.stack || e); return; }
+    }
     if (m.t === 'list') return send(ws, {t: 'list', from: 'server', to: ws.id, rooms: openList(ws, m)});
     if (m.t === 'ping') return send(ws, {t: 'pong', from: 'server', to: ws.id, c: m.c});
     if (m.t === 'unline') { lineDrop(ws); ws.resv = 0; return; }
@@ -262,6 +271,12 @@ wss.on('connection', (ws, req) => {
     }
     const code = m.code;
     if (!isCode(code)) return;
+    // game chat and voice signalling: only inside a game the sender is in, only between adults (chat.js)
+    if (m.t === 'chat' || m.t === 'rtc' || m.t === 'vs') {
+      const r = rooms.get(code);
+      if (r && r.socks.has(ws)) try { CHAT.room(ws, r, m, raw); } catch (e) { log('chat error', m.t, e && e.stack || e); }
+      return;
+    }
     // Asking to join a game that does not exist, or is full, gets an answer right away instead of a timeout.
     // A game can be joined at any time, in the lobby or in the middle of a night.
     if (m.t === 'join' || m.t === 'peek') {
@@ -322,6 +337,8 @@ wss.on('connection', (ws, req) => {
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back
       r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;
       if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
+      // who is dead or watching in the night (chat.js keeps the dead's chat among the dead)
+      r.dead = ph === 'night' && Array.isArray(m.dead) ? new Set(m.dead.slice(0, 32).map(x => String(x).slice(0, 40))) : null;
       SOC.roomChanged(r);   // friends see the game's phase and size
       out = JSON.stringify(m);
     }
@@ -346,9 +363,16 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('error', () => {});
 });
+// A player whose link cannot keep up (a phone on a weak signal) would otherwise get every snapshot late, later and later:
+// they queue here and the player falls further and further behind the night. Snapshots ('s') are only ever the newest
+// state, so while a player still has more than SLOW_BUF waiting to go out, new ones are skipped for them. Their page
+// sees the gap in the numbering and asks the host for a whole one ('kf'), which arrives as soon as the queue drains.
+// Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
+const SLOW_BUF = 48 << 10;
 function relay(r, from, m, raw) {
   if (m.to) { for (const c of r.socks) if (c.id === m.to) { send(c, raw); return; } return; }
-  for (const c of r.socks) if (c !== from) send(c, raw);
+  const snap = m.t === 's';
+  for (const c of r.socks) if (c !== from && !(snap && c.bufferedAmount > SLOW_BUF)) send(c, raw);
 }
 // drop dead connections; tell everyone how many people are around (and the line where they stand)
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch (e) {} } }, 15000);
@@ -378,5 +402,6 @@ function gameOf(code) {
   return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || ''};
 }
 SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX});
+CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); SOC.flush().finally(() => process.exit(0)); });

@@ -6,6 +6,7 @@
 //   3. the same copy again after we are in: nothing rebuilt, no cover.
 //   4. the Back button's guard while the night is built under the cover and the page is blocked for seconds (as on a
 //      phone): no "Leave the game?" appears by itself afterwards, and Back still asks.
+//   5. back after a dropped connection to the night we still show: brought up to date, not rebuilt.
 // Usage: node scripts/test-resume.mjs [outDir]     (needs node scripts/build.mjs first)
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -49,7 +50,7 @@ const eid = JSON.parse(night).eid;
 /* 1 */
 await toJoin();
 ok(await E(`Net.on.ok({from:'host1',late:1});Net.on.resume(${msg(1)});!$('load').hidden&&G.phase=='menu'`), '1: the joining cover shows first, and the night is built after it has painted');
-await p.screenshot({path: out + '/1-cover.png'});
+await p.screenshot({timeout: 90000, path: out + '/1-cover.png'}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 for (let i = 0; i < 40 && (await state()).ph == 'menu'; i++) await sleep(100);
 let s = await state(); log('   ', JSON.stringify(s));
 ok(s.ph != 'menu' && !s.load && s.me == eid && s.builds == 1, '1: in the night as our person, built once, the cover gone');
@@ -82,20 +83,25 @@ ok(kept, '4: under the cover the guard stays as it is (no Back of our own to lan
 for (let i = 0; i < 80 && (await state()).ph == 'menu'; i++) await sleep(100);
 await sleep(3000); s = await state(); log('   ', JSON.stringify(s), 'guard before', navBefore);
 ok(s.ph != 'menu' && !s.dlg && s.nav, '4: after a long build: in the night, no "Leave the game?" by itself, the guard is on');
-await p.screenshot({path: out + '/4-arrived.png'});
+await p.screenshot({timeout: 90000, path: out + '/4-arrived.png'}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 await p.goBack().catch(() => {}); await sleep(800); s = await state();
 ok(/Leave the game\?/.test(s.dlg), '4: Back in the night asks "Leave the game?"');
-await p.screenshot({path: out + '/4-back.png'});
+await p.screenshot({timeout: 90000, path: out + '/4-back.png'}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 
 /* what someone sees while the game gets them back in: the "Connection lost" panel over the woods */
 await E(`if(DLG.on)dlgClose(true);waitFor('Connection lost','Trying to get you back in.');0`);
 for (const [w, h] of [[844, 390], [740, 360], [390, 844]]) {
   await p.setViewportSize({width: w, height: h}); await sleep(300);
   await E(`try{for(let i=0;i<2;i++)draw(.016)}catch(e){}0`);
-  await p.screenshot({path: `${out}/wait-${w}x${h}.png`});
+  await p.screenshot({timeout: 90000, path: `${out}/wait-${w}x${h}.png`}).catch(e => console.log("  (screenshot skipped: " + e.message.split("\n")[0] + ")"));
 }
 ok(await E(`!$('wait').hidden`), 'the Connection lost panel shows (screenshots wait-*.png)');
-await E(`unwait();0`);
+/* 5: the connection came back and the host sends the night again (back): the woods this page already has are kept
+   (a rebuild froze a phone for seconds every time its signal dropped), the night is brought up to date, the panel goes */
+await E(`__builds=0;{const t=performance.now();while(performance.now()-t<10);}0`);
+s = JSON.parse(await E(`(()=>{const m=${msg(0, ',back:1')};const o=m.full.E.find(o=>o.i==m.eid);o.p=[o.p[0]+3,o.p[1],o.p[2]];Net.on.resume(m);return JSON.stringify({x:o.p[0],me:G.me&&G.me.pos[0],builds:__builds,wait:!$('wait').hidden,ph:G.phase,id:G.me&&G.me.id})})()`));
+log('   ', JSON.stringify(s));
+ok(s.builds == 0 && !s.wait && s.ph == 'play' && s.id == eid && Math.abs(s.me - s.x) < .01, '5: back after a dropped connection: nothing rebuilt, the panel gone, where the host has us');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 console.log(fails ? fails + ' failed' : 'resume ok');

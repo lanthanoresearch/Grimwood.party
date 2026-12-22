@@ -108,6 +108,12 @@ EOF
 systemctl enable caddy >/dev/null
 systemctl restart caddy
 
+# the voice chat relay (TURN, coturn) for players behind strict NATs: phones on mobile data cannot always reach
+# each other directly. A failure here never stops the game: voice then works only where a direct link does.
+if [ "${TURN:-1}" != "0" ]; then
+  DOMAIN=$SITE bash /opt/grimwood/deploy/install-turn.sh || echo "The voice relay (TURN) could not be set up; voice uses direct links only. See deploy/TURN.md."
+fi
+
 sleep 2
 curl -fsS http://127.0.0.1:8080/healthz >/dev/null && echo "Game server is running."
 echo "$SITE" > /opt/grimwood/server/data/site.txt

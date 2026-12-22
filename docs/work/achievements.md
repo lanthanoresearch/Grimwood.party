@@ -41,3 +41,17 @@ achievements for everything. But these are secondary to the gameplay, the core m
 - The main menu gets its own Achievements button opening a dedicated Achievements page (categories, progress, locked and
   unlocked, hidden ones as ???, percentage complete), on every screen size and input; the pause screen links to the same page;
   profiles show the same achievements (95b-profiles.js already reads them through typeof guards).
+
+## Status
+153 achievements (96a-ach-data.js), rules in 96b-ach.js, page and toast in 96c-ach-page.js. Owner msg 93 added the ones for
+what lands the monster's last blow (shotgun, revolver, axe, stick, bare hands) and helping bring down a Ridiculous monster.
+Teamwork and Social now cover lighting your torch from a teammate's (and letting them light theirs from yours) and playing
+a night with a friend. Not yet covered, waiting for the streams that build them: helping someone up (no such action yet),
+the new game modes and the second monster (modes.md, monsters.md): add their achievements when those land (the release-gate
+test allows up to 250).
+Toast: unlocks that come together are gathered into one card (named for the biggest, "+N" on the medallion), never during
+the sunrise (they wait for the results), placed below friend notification cards and the context prompt, and not shown at
+all while the Achievements page is open. Settings, Notifications tab, under Achievements:
+"Pop-ups" (Right away / After the night / Off) and "Bell".
+Tests: scripts/test-ach-node.mjs (Node, in the release gate), scripts/test-ach.mjs and scripts/shots-ach.mjs (browser; the
+toast rules, grouping, invites, the setting and the page layout are checked there).

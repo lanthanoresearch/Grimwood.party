@@ -66,7 +66,7 @@
 /* the ground they stand on: a soft dark pool under the feet */
 .pfst::after{content:"";position:absolute;left:22%;right:22%;bottom:5.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
 .port.stage{position:absolute;inset:0;border-radius:0;background:none;box-shadow:none;cursor:grab;touch-action:none;z-index:1}
-.port.stage.drag{cursor:grabbing}.port.stage:focus-visible{outline-offset:-3px}
+.port.stage.turning{cursor:grabbing}.port.stage:focus-visible{outline-offset:-3px}
 .port.stage.wait::before,.port.stage.none::before{content:"";position:absolute;inset:16% 26% 8%;opacity:.35;background:no-repeat center bottom/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='3.6' fill='%23574f43'/%3E%3Cpath d='M6.5 11.5h11l1.5 15h-2.5l-1-11-.5 31h-3l-.5-17-.5 17h-3L8 15.5l-1 11H4.5z' fill='%23574f43'/%3E%3C/svg%3E")}
 .port.stage.wait::before{animation:pfwait 1.6s ease-in-out infinite alternate}
 @keyframes pfwait{from{opacity:.15}to{opacity:.4}}

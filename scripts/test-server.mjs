@@ -83,11 +83,11 @@ try {
   a2.send('bye', {code}); await sleep(50);
   /* only the host can send host-only messages */
   d.send('go', {code, setup: {}}); ok(!(await b.wait('go', () => true, 300)), 'a non-host cannot start a night');
-  /* the host vanishes (no bye): after the grace time the game is handed on (in the lobby 20 s, so a reload
-     takes it back; not before 15 s) */
+  /* the host vanishes (no bye): after the grace time the game is handed on (in the lobby 60 s, so a slow phone
+     reloading the page takes it back; not before 50 s) */
   b.ws.terminate();
-  ok(!(await d.wait('mig', () => true, 15000)), 'host vanished in the lobby: nobody takes over for the first 15 s (room for a reload)');
-  const md2 = await d.wait('mig', () => true, 9000);
+  ok(!(await d.wait('mig', () => true, 50000)), 'host vanished in the lobby: nobody takes over for the first 50 s (room for a slow reload)');
+  const md2 = await d.wait('mig', () => true, 15000);
   ok(md2 && md2.host == 'd', 'host vanished: after the grace time d hosts');
   ok(!!(await d.wait('bye', m => m.from == 'b' && m.drop)), 'and d hears b dropped');
   /* the last player leaves: the game closes at once */
