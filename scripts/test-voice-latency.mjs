@@ -3,7 +3,8 @@
 // listens. Wren's microphone is a generator in her own page (a buzzy 180 Hz voice-like tone, switched on and off
 // sharply), so every syllable has a known start. Probes (AudioWorklets that note the first sample of each sound after
 // a silence) sit along the path:
-//   in    Wren: where the microphone enters the voice chain (the mic source node)
+//   in    Wren: where the microphone enters the voice chain (the filter right behind the mic source node, which the
+//         game may make again, vStall)
 //   sent  Wren: what goes into the WebRTC track (after the mask and the gate)
 //   recv  Hollis: Wren's voice as it comes out of the connection into Web Audio
 //   ear   Hollis: after her volume / proximity gain (what goes to the speakers when echo cancelling is off)
@@ -136,8 +137,8 @@ for (const P of [A, B]) await P.E(`vcSet('mode','open');vcSet('mask','off');vcSe
 await A.until(`VC.live&&!!VC.mic&&!!window.__gen`, 'voice on with the generator microphone (Wren)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on (Hollis)');
 await B.until(`(VC.peers.get(${JSON.stringify(idA)})||{pc:{}}).pc.connectionState=='connected'&&!!VC.peers.get(${JSON.stringify(idA)}).src`, 'Hollis connected to Wren', 90000);
-const PROBES_A = `(async()=>{await __probe('in',VC.mic.src);await __probe('sent',VC.mic.gate);return 1})()`;
-const PROBES_B = `(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});await __probe('recv',P.src);await __probe('ear',P.vol);
+const PROBES_A = `(async()=>{await __probe('in',VC.mic.hpD||VC.mic.src);await __probe('sent',VC.mic.gate);return 1})()`;
+const PROBES_B = `(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});await __probe('recv',P.lp);await __probe('ear',P.vol);
   /* tap: the same sound through one more MediaStream hop inside the page: what the loop's own probe costs (so the
      loop's own delay is loop - ear - (tap - ear)) */
   if(!P.tapD){P.tapD=AU.ctx.createMediaStreamDestination();P.vol.connect(P.tapD);P.tapS=AU.ctx.createMediaStreamSource(P.tapD.stream)}await __probe('tap',P.tapS);

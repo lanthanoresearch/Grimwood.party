@@ -21,6 +21,7 @@
      a hidden page say, makes the connection again, vJb). Opus goes out in 10 ms packets with
      no silence skipping; the listener asks for the smallest jitter buffer; push to talk acts within 3 ms; the
      microphone is kept open once allowed, so even the first press of a night is heard at once.
+     The echo-cancel loop (vOut), which costs the listener 65-100 ms, runs only where and while it is needed.
      scripts/test-voice-latency.mjs measures it end to end. */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, track: null, talk: false, ptt: false, open: false, selfMute: false, level: 0, floor: .004,
   ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
@@ -96,29 +97,90 @@ function vBus() {
     room: [vIR(c, .5, R(18, .002, .022, .6), 5, .8), 0],
     cave: [vIR(c, 2.9, R(22, .01, .08, .5), 1.2, .4), 0]};
   for (const k in VC.conv) { const cv = c.createConvolver(); cv.buffer = VC.conv[k][0]; const g = c.createGain(); g.gain.value = 0; VC.wetIn.connect(g); g.connect(cv); cv.connect(VC.bus); VC.conv[k] = {cv, g} }
+  /* the way out: straight to the speakers unless the echo-cancel loop takes over (vRoute); a meter for vEchoTick */
+  VC.direct = c.createGain(); VC.bus.connect(VC.direct); VC.direct.connect(c.destination);
+  VC.outAn = c.createAnalyser(); VC.outAn.fftSize = 2048; VC.bus.connect(VC.outAn);
   vOut();
   return VC.bus;
 }
-/* where the voices come out: straight to the speakers, or (with the microphone open) through a local WebRTC loop so
-   the browser's echo cancelling hears them and keeps them out of your microphone (it ignores plain Web Audio output).
-   The loop costs time (measured 50-100 ms: a second encode and jitter buffer), so it is left out when it is not
-   needed: a browser whose echo cancelling covers all sound ('all', VC.ecAll), or headphones (VC.hp: nothing from
-   the speakers reaches the microphone). With it, 10 ms packets and the smallest jitter buffer. */
+/* where the voices come out: straight to the speakers, or through a local WebRTC loop so the browser's echo cancelling
+   hears them and keeps them out of your microphone. The loop costs time (65-85 ms: a second encode and jitter buffer),
+   so it is used only where, and only while, it is needed (vLoopNeed, vRoute):
+   - not where the browser's echo cancelling already covers everything it plays: Chrome on a computer (VC.ecAll;
+     scripts/test-voice-echo.mjs: plain Web Audio comes back 46 dB quieter, as good as through the loop). Should the
+     others' voices be heard in the microphone all the same, the loop comes on (vEchoTick);
+   - not with headphones (VC.hp: nothing from the speakers reaches the microphone);
+   - with push to talk only while you hold the key: until then nothing of your microphone goes out. The loop stays
+     connected and is switched into, so the press loses nothing (the echo canceller has it within 0.3 s). */
+const vLoopNeed = () => !!(vcs('ec') && VC.mic && window.RTCPeerConnection && (VC.echo || !(VC.ecAll || VC.hp)));
 function vOut() {
   const c = VC.ctx; if (!c || !VC.bus) return;
-  const loop = !!(vcs('ec') && VC.mic && !VC.ecAll && !VC.hp && window.RTCPeerConnection);
-  if (loop == !!VC.loop) return;
-  try { VC.bus.disconnect() } catch (e) {}
-  if (!loop) { VC.bus.connect(c.destination); if (VC.loop) { VC.loop.a.close(); VC.loop.b.close(); VC.loop.el.srcObject = null; VC.loop = null } return }
-  const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: c.createMediaStreamDestination(), el: new Audio()};
-  L.el.autoplay = true; VC.bus.connect(L.dst);
+  const need = vLoopNeed();
+  if (need == !!VC.loop) { vRoute(); return }
+  if (!need) { vLoopOff(); return }
+  const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: c.createMediaStreamDestination(), inn: c.createGain(), el: new Audio(), on: false};
+  L.el.autoplay = true; L.inn.gain.value = 0; VC.bus.connect(L.inn); L.inn.connect(L.dst); if (VC.keep) VC.keep.connect(L.dst);
   L.a.onicecandidate = e => e.candidate && L.b.addIceCandidate(e.candidate).catch(() => {});
   L.b.onicecandidate = e => e.candidate && L.a.addIceCandidate(e.candidate).catch(() => {});
+  L.a.onconnectionstatechange = () => { if (VC.loop === L) { if (L.a.connectionState == 'failed') { L.dead = true; vRoute(true) } else vRoute() } };
   L.b.ontrack = e => { vFast(e.receiver); L.el.srcObject = e.streams[0] || new MediaStream([e.track]); L.el.play().catch(() => {}) };
   L.a.addTrack(L.dst.stream.getAudioTracks()[0], L.dst.stream);
   /* keep it stereo (the direction of voices) and clear, in 10 ms packets */
   const st = s => vOpus(s, true);
-  (async () => { try { const o = await L.a.createOffer(); await L.a.setLocalDescription(o); await L.b.setRemoteDescription({type: 'offer', sdp: st(o.sdp)}); const a = await L.b.createAnswer(); await L.b.setLocalDescription(a); await L.a.setRemoteDescription({type: 'answer', sdp: st(a.sdp)}) } catch (e) { try { VC.bus.disconnect() } catch (x) {} VC.bus.connect(c.destination); VC.loop = null } })();
+  (async () => { try { const o = await L.a.createOffer(); await L.a.setLocalDescription(o); await L.b.setRemoteDescription({type: 'offer', sdp: st(o.sdp)}); const a = await L.b.createAnswer(); await L.b.setLocalDescription(a); await L.a.setRemoteDescription({type: 'answer', sdp: st(a.sdp)}) } catch (e) { L.dead = true; if (VC.loop === L) vRoute(true) } })();
+}
+function vLoopOff() {
+  const L = VC.loop; if (!L) return;
+  VC.loop = null; VC.direct.gain.setTargetAtTime(1, VC.ctx.currentTime, .004);
+  try { VC.bus.disconnect(L.inn); if (VC.keep) VC.keep.disconnect(L.dst) } catch (e) {}
+  L.a.close(); L.b.close(); L.el.srcObject = null;
+}
+/* straight out, or through the loop, right now. Into the loop at once (what was said up to now has been heard, the
+   rest follows through the loop); back out of it when nobody is heard, so no word is heard twice. */
+function vRoute(now) {
+  const L = VC.loop; if (!L || !VC.direct) return;
+  const want = !L.dead && L.a.connectionState == 'connected' && (vcs('mode') == 'open' || VC.ptt);
+  if (want == L.on) { L.offAt = 0; return }
+  if (!want && !now && !L.dead) {
+    L.offAt = L.offAt || Date.now();
+    if (Date.now() - L.offAt < 4000 && [...VC.peers.values()].some(P => P.talk)) return;
+  }
+  L.on = want; L.offAt = 0;
+  const t = VC.ctx.currentTime; L.inn.gain.setTargetAtTime(want ? 1 : 0, t, .004); VC.direct.gain.setTargetAtTime(want ? 0 : 1, t, .004);
+}
+/* Chrome on a computer cancels the echo of everything it plays, not only of calls (it says which kinds it knows since
+   the version that lets a page ask, which is newer than that). Phones do not say, so they keep the loop. */
+function vEcWide(kinds) {
+  if (!Array.isArray(kinds)) return false;
+  const u = navigator.userAgentData;
+  return kinds.includes('remote-only') && !!u && !u.mobile && /^(Windows|macOS|Linux)$/.test(u.platform || '');
+}
+/* the safety net while the voices go straight out: does the microphone hear them? The level of what is played and of
+   the microphone over the last 6 seconds, compared at delays up to 0.35 s: if the microphone keeps rising and falling
+   with it, that is an echo, and the loop is used from then on. (People talking over each other do not match.) */
+const vEcho = {o: [], m: []};
+function vEchoMatch(o, m) {
+  let best = 0;
+  for (let d = 0; d <= 7; d++) {
+    let n = 0, so = 0, sm = 0, oo = 0, mm = 0, om = 0;
+    for (let i = 0; i + d < o.length; i++) { const a = Math.log(o[i] + .003), b = Math.log(m[i + d] + .003); n++; so += a; sm += b; oo += a * a; mm += b * b; om += a * b }
+    const vo = oo / n - (so / n) ** 2, vm = mm / n - (sm / n) ** 2;
+    if (vo > .15 && vm > .1) best = Math.max(best, (om / n - so * sm / n / n) / Math.sqrt(vo * vm));
+  }
+  return best;
+}
+function vEchoTick() {
+  const E = vEcho;
+  if (!VC.mic || !VC.mic.gw || VC.echo || (VC.loop && VC.loop.on) || !vcs('ec') || !VC.outAn) { E.o.length = E.m.length = 0; return }
+  const b = E.b = E.b || new Float32Array(VC.outAn.fftSize); VC.outAn.getFloatTimeDomainData(b);
+  let s = 0; for (let i = 0; i < b.length; i += 4) s += b[i] * b[i];
+  E.o.push(Math.sqrt(s / (b.length / 4))); E.m.push(VC.level || 0);
+  if (E.o.length < 120) return;
+  /* loud enough on both sides, and for long enough, to mean anything */
+  const loud = E.o.filter(v => v > .015).length, heard = E.m.filter(v => v > .006).length;
+  E.hits = loud > 24 && heard > 16 && vEchoMatch(E.o, E.m) > .7 ? (E.hits || 0) + 1 : 0;
+  E.o.splice(0, 40); E.m.splice(0, 40);
+  if (E.hits >= 2) { VC.echo = true; E.hits = 0; vOut() }
 }
 
 /* headphones or a headset in use (by the names of the default output and of the microphone; only names that cannot
@@ -151,8 +213,11 @@ async function vMic() {
     let st;
     try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}) }
     catch (e) { VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
-    /* echo cancelling that covers every sound the device plays makes the loop (vOut) unnecessary */
-    try { const tr = st.getAudioTracks()[0], ec = tr.getCapabilities && tr.getCapabilities().echoCancellation; if (Array.isArray(ec) && ec.includes('all')) { await tr.applyConstraints({echoCancellation: 'all', noiseSuppression: true, autoGainControl: true}); VC.ecAll = tr.getSettings().echoCancellation == 'all' } } catch (e) { VC.ecAll = false }
+    /* echo cancelling that covers every sound the browser or the device plays makes the loop (vOut) unnecessary */
+    VC.ecAll = false;
+    try { const tr = st.getAudioTracks()[0], ec = tr.getCapabilities && tr.getCapabilities().echoCancellation; if (Array.isArray(ec) && ec.includes('all')) { await tr.applyConstraints({echoCancellation: 'all', noiseSuppression: true, autoGainControl: true}); VC.ecAll = tr.getSettings().echoCancellation == 'all' } VC.ecAll = VC.ecAll || vEcWide(ec) } catch (e) {}
+    /* unplugged, or taken by a phone call: let go of it (vTick opens the one there is now) */
+    st.getAudioTracks()[0].onended = () => { if (VC.mic && VC.mic.st === st) vMicStop() };
     const src = c.createMediaStreamSource(st), hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
     let head = src, gate = null, an = null, gw = false;
     /* masking runs on your own voice before anything is sent */
@@ -163,7 +228,7 @@ async function vMic() {
     try { await VC.worklet; gate = new AudioWorkletNode(c, 'gw-gate', {numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: vGateSet()}); hp.connect(gate, 0, 0); hpD.connect(gate, 0, 1); gw = true; gate.port.onmessage = e => vGateMsg(e.data) }
     catch (e) { gate = c.createGain(); gate.gain.value = 0; hp.connect(gate); an = c.createAnalyser(); an.fftSize = 1024; hp.connect(an) }   // no AudioWorklet: the old way (a check every 50 ms)
     vBus(); gate.connect(VC.sendBus);
-    VC.mic = {st, src, an, gate, gw, hpD, buf: new Float32Array(1024), sent: ''}; VC.err = '';
+    VC.mic = {st, src, an, gate, gw, hp, hpD, head: VC.maskNode, at: Date.now(), buf: new Float32Array(1024), sent: ''}; VC.err = '';
     vTalkTick(); vOut(); vSendAll(); vPhones();
     return true;
   })();
@@ -210,6 +275,25 @@ function vTalkTick() {
   if (talk != VC.talk) { VC.talk = talk; vSay(true); vMeUI() }
 }
 
+/* a stream on its way into Web Audio waits in a small queue. What piles up in it while the page is busy (loading, a
+   voice just connecting) stays: the voice is late by that much from then on (measured: 10-40 ms). A new source node
+   starts with an empty queue, so one is made once a connection has settled, and again after the audio clock was held
+   up (vStall: a hiccup, a page that was hidden), in a quiet moment so nobody hears it. */
+function vSrcIn(P) { const n = VC.ctx.createMediaStreamSource(P.st), old = P.src; n.connect(P.lp); P.src = n; if (old) try { old.disconnect() } catch (e) {} }
+function vMicSrc() {
+  const m = VC.mic, n = m.gate.context.createMediaStreamSource(m.st), old = m.src;
+  n.connect(m.head || m.hp); n.connect(m.hpD); m.src = n; try { old.disconnect() } catch (e) {}
+}
+const vLag = {min: 1e12, was: 1e12, n: 0, at: 0, stalls: 1};
+function vStall() {
+  /* how far the audio clock is behind the real one: the least in 2 seconds, against the 2 seconds before */
+  const L = vLag; L.min = Math.min(L.min, performance.now() - VC.ctx.currentTime * 1000);
+  if (++L.n >= 40) { if (L.min > L.was + 8) { L.stalls++; L.at = Date.now() } L.was = L.min; L.min = 1e12; L.n = 0 }
+  const m = VC.mic;
+  if (Date.now() - L.at < 3000) return;
+  if (m && m.gw && !VC.talk && m.stalls != L.stalls && Date.now() - m.at > 3000) { m.stalls = L.stalls; vMicSrc() }
+}
+
 /* ---------- connections, one per person (perfect negotiation: the one with the larger id gives way) ---------- */
 /* asked: made in answer to their offer, so it does not ask for one (asking back would make them start over, and
    them us, for ever) */
@@ -234,8 +318,7 @@ function vPeer(id, asked) {
     const st = e.streams[0] || new MediaStream([e.track]);
     /* Chrome only lets a remote stream into Web Audio while a media element plays it (muted) */
     P.el = P.el || new Audio(); P.el.muted = true; P.el.srcObject = st; P.el.play().catch(() => {});
-    if (P.src) try { P.src.disconnect() } catch (x) {}
-    P.src = c.createMediaStreamSource(st); P.src.connect(P.lp);
+    P.st = st; vSrcIn(P);
   };
   pc.onicecandidate = e => vSig(P, {c: e.candidate ? e.candidate.toJSON() : null});
   pc.onnegotiationneeded = async () => { try { P.making = true; VC.negs = (VC.negs || 0) + 1; await pc.setLocalDescription(); vSig(P, {sdp: pc.localDescription.toJSON()}) } catch (e) {} finally { P.making = false } };
@@ -382,13 +465,15 @@ function voiceStop() {
 async function vPttDown() {
   VC.micNo = false;
   /* the usual case first, with nothing in between: the microphone is open, tell the gate now */
-  if (VC.live && VC.mic && vcs('mode') != 'open') { VC.ptt = true; vTalkTick(); return }
+  if (VC.live && VC.mic && vcs('mode') != 'open') { VC.ptt = true; vTalkTick(); vRoute(); vWake(); return }
   if (!VC.live) { const w = voiceWhy(); if (w) { toast(w, 4); return } voiceStart() }
   if (vcs('mode') == 'open') { VC.selfMute = !VC.selfMute; if (!VC.selfMute) await vMic(); vMeUI(); return }
-  if (!await vMic()) return;
-  VC.ptt = true; vTalkTick();
+  /* held from now: letting go while the microphone is still opening counts (it must not stay on by itself) */
+  VC.ptt = true;
+  if (!await vMic()) { VC.ptt = false; return }
+  vTalkTick(); vRoute();
 }
-function vPttUp() { if (vcs('mode') != 'open' && VC.ptt) { VC.ptt = false; vTalkTick() } }
+function vPttUp() { if (vcs('mode') != 'open' && VC.ptt) { VC.ptt = false; vTalkTick(); vRoute() } }
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
@@ -449,7 +534,7 @@ function vTick() {
      talk the microphone opens as soon as the site is allowed to use it (sending nothing until you press), so the
      first press is heard at once instead of after the microphone starts up */
   if ((vcs('mode') == 'open' || VC.perm == 'granted') && !VC.selfMute && !VC.mic && !VC.micAsk && !VC.micNo) vMic();
-  vTalkTick(); vSay(false);
+  vTalkTick(); vSay(false); vRoute(); vEchoTick(); vStall();
   const c = VC.ctx, now = c.currentTime, ear = vEar(), night = chatNight();
   if (VC.bus) VC.bus.gain.setTargetAtTime(vcs('vol'), now, .1);
   /* the echo of the place */
@@ -499,6 +584,7 @@ function vTick() {
     P.an.getFloatTimeDomainData(P.buf); let s = 0; for (let i = 0; i < P.buf.length; i += 4) s += P.buf[i] * P.buf[i];
     const lv = Math.sqrt(s / (P.buf.length / 4)), talk = lv > .006 && P.g > .03;
     if (talk) P.talkAt = Date.now();
+    if (lv < .002 && P.src && P.stalls != vLag.stalls && P.up && Date.now() - Math.max(P.up, vLag.at) > 3000) { P.stalls = vLag.stalls; vSrcIn(P) }
     const t2 = Date.now() - (P.talkAt || 0) < 350;
     if (t2 != P.talk) { P.talk = t2; vListUI() }
   }

@@ -34,6 +34,8 @@ node scripts/shots-profiles.mjs # screenshots: Friends, Find players, profiles a
 node scripts/shots-ai-profiles.mjs # offline: AI people's profiles (pause > Friends, the results, gone after the game), Escape while renaming, arrow keys turn the portrait
 node scripts/test-chat-server.mjs # server tests for game chat (adults only, nothing stored, personal details refused, the dead's chat kept among the dead), voice signalling, TURN credentials, friend messages, reports and bans
 node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
+node scripts/test-voice-latency.mjs # how long after you speak the others hear it, per mode and voice setting (RT=1 as root on a busy machine)
+node scripts/test-voice-echo.mjs # voices from the speakers stay out of the microphone, and the echo-cancel loop runs only while needed (needs a PulseAudio null sink, see its top)
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
 node scripts/shots-chat-phone.mjs # screenshots: the age question, the chat panel and the mic on a phone
 node scripts/shots-chat-night.mjs # a night (desktop, phone sideways and upright): chat lines, the mic button, voice through leaving and coming back, the pause screen, a failed voice connection, a minor's People tab
