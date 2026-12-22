@@ -52,13 +52,16 @@ if (only.includes('pale')) {
 
 /* 3. the end of the night: results, then the map of the night */
 if (only.includes('night')) {
-  const g = await boot({out, role: 'h', w: 1100, h: 640, day: false, quality: q, pre: "SET.max=4;SET.mon=2;SET.mk=['p','b'];SET.who='ai';SET.fill=true"});
-  /* let the AI play a couple of minutes of the night (logic only, in short runs), with two people dying on the way */
-  const play = async secs => { for (let k = 0; k < secs / 5; k++) await g.E(`for(let i=0;i<150;i++){T0+=1/30;logic(1/30)}0`) };
-  const kill = () => g.E(`(()=>{const H=hunters().filter(h=>h!==G.me&&alive(h));if(H[0]){H[0].life=0;killH(H[0],'claw')}return 0})()`);
-  await play(40); await kill(); await play(40); await kill(); await play(30);
-  console.log('  heap MB', await g.E(`performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):-1`), 'night t', await g.E('Math.round(G.t)'));
-  await g.E(`G.winner='dawn';startRise();resScene(result('dawn'),false);0`);
+  /* the night itself is played in Node (no browser: light on a crowded machine), with two people dying on the way;
+     the page then only shows its results from the menu, the way a past night is shown */
+  const {nodeNight} = await import('./lib-node-sim.mjs');
+  const N = nodeNight({role: 'h', pre: `SET.max=4;SET.mon=2;SET.who='ai';SET.mk=['p','b'];SET.fill=true`, seed: 6});
+  const kill = () => N.E(`(()=>{const H=hunters().filter(h=>h!==G.me&&alive(h));if(H[0]){H[0].life=0;killH(H[0],'claw')}return 0})()`);
+  N.run(60); kill(); N.run(60); kill(); N.run(40);
+  const R = N.E(`JSON.stringify(result('dawn'))`);
+  console.log('  night of', N.E('Math.round(G.t)'), 's, result', R.length, 'bytes');
+  const g = await bootMenu(out, 1100, 640);
+  await g.E(`resScene(${R},false);0`);
   /* the 3D scene behind is not drawn here (memory on the shared test machine): the screens themselves are what is checked */
   await g.E(`canvas.style.visibility='hidden';document.body.style.background='#0b0d0c';for(const a of document.getAnimations())a.finish();0`);
   ok(await g.p.isVisible('#bNMap'), 'the results offer the map of the night');
@@ -79,6 +82,23 @@ if (only.includes('night')) {
 console.log(bad ? 'FAILED ' + bad : 'monsters shots ok');
 process.exit(bad ? 1 : 0);
 function abs(x) { return Math.abs(x) }
+/* the page at the menu only (no night started) */
+async function bootMenu(out, w, h) {
+  const {createRequire} = await import('node:module'), {resolve} = await import('node:path'), {mkdirSync} = await import('node:fs');
+  const {chromium} = createRequire(import.meta.url)('playwright');
+  out = resolve(out); mkdirSync(out, {recursive: true});
+  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
+  const p = await b.newPage({viewport: {width: w, height: h}}), errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', '"low"') });
+  await p.goto('file://' + resolve('index.html'));
+  await p.waitForFunction(() => window.__E, null, {timeout: 300000});
+  await p.evaluate(() => window.__ready);
+  const E = s => p.evaluate(s => window.__E(s), s);
+  if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+  return {p, E, out, shot: async n => { await p.screenshot({path: `${out}/${n}.png`, timeout: 400000}); console.log('shot', n) },
+    close: async () => { await b.close(); if (errs.length) { console.log('page errors:', errs.slice(0, 5)); bad++ } }};
+}
 /* a 2D canvas of the page as a PNG, without a screenshot */
 async function canvasPng(g, id, name) {
   const {writeFileSync} = await import('node:fs');

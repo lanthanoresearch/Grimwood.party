@@ -15,7 +15,7 @@ const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const W = +arg('w', 640), H = +arg('h', 360);
 const errs = [];
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', '--in-process-gpu']});
+const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', ...(process.env.GP_OUTPROC ? [] : ['--in-process-gpu'])]});
 const p = await b.newPage({viewport: {width: W, height: H}});
 p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
@@ -97,7 +97,7 @@ for (const place of ['open', 'forest']) {
       pts.push(m);
       const seen = m.c >= 4 && m.px >= 6;
       if (seen) { far = d; miss = 0 } else if (++miss >= 2) break;
-      if ([8, 15, 26, 42].includes(d)) { await E(`__frame(${pl},${d});0`); await p.screenshot({path: `${out}/${place}-${wn.replace(' ', '-')}-${torch ? 'torch' : 'dark'}-${d}m.png`}) }
+      if ([8, 15, 26, 42].includes(d)) { await E(`__frame(${pl},${d});0`); await p.screenshot({timeout: 400000, path: `${out}/${place}-${wn.replace(' ', '-')}-${torch ? 'torch' : 'dark'}-${d}m.png`}) }
     }
     const row = {place, light: wn, own: torch ? 'torch' : 'none', seenTo: far, mean: pts[0].mean, pts: pts.map(q => `${q.d}m:${q.c}(${q.px}px)`).join(' ')};
     rows.push(row);
