@@ -73,7 +73,7 @@ function* headCover(A) {
   const F = OUTF.F || (yield* humFactsG()), pr = kitPrims({...A, hair: 0, beard: 0}), nv = F.nv, under = new Uint8Array(nv); if (!pr.some(q => q.wr != null)) return null;
   for (const s of yield* wrapSets(F, pr)) for (let i = 0; i < nv; i++) if (s.on[i]) under[i] = 1;
   const D = yield* covDepth(F, under, .06), tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv);
-  for (let i = 0; i < nv; i++) { if (!under[i]) continue; const d = D[i]; tk[i] = 255 * smooth(.002, .02, d) * .01 / COV_T; bk[i] = 255 * smooth(0, .006, d) * .02 / COV_B; cut[i] = d > .022 ? 1 : 0 }
+  for (let i = 0; i < nv; i++) { if (!under[i]) continue; const d = D[i]; tk[i] = 255 * smooth(.002, .02, d) * .01 / COV_T; /* the throat counts further back: a chin on the chest bends it out through a hood's front */ bk[i] = 255 * smooth(0, .006, d) * lerp(.05, .02, smooth(1.52, 1.56, F.P[i * 3 + 1])) / COV_B; cut[i] = d > .022 ? 1 : 0 }
   return {tk, bk, cut};
 }
 

@@ -201,8 +201,9 @@ void main(){
   else if(M==20){/* hi-vis: fluorescent, with grey retroreflective bands */vec3 fl=vec3(.62,.74,.04);A=fl*(.82+.28*f);
    float b=max(smoothstep(.021,.015,abs(p.y-1.04)),smoothstep(.021,.015,abs(p.y-1.16)));b=max(b,smoothstep(.019,.013,abs(abs(p.x)-.09))*step(1.17,p.y));
    A=mix(A,vec3(.42,.42,.4),b);R=mix(.72,.18,b);sp=mix(.05,1.1,b);g=nz3(p*vec3(90.,60.,90.))*.3;}
-  else if(M==21){/* thermal cloak: olive ripstop outside, crinkled foil inside */
-   if(gl_FrontFacing&&vM.z<.9){float rs=max(step(.93,fract(p.x*80.+p.z*80.)),step(.93,fract(p.y*80.)));A=vec3(.048,.054,.03)*(.75+.4*f)*(1.-.18*rs);R=.74;sp=.05;g=nz3(p*vec3(40.,15.,40.))*.6;}
+  else if(M==21){/* thermal cloak: olive ripstop outside, crinkled foil inside. In a sharp crease the lining (vM.z 1) can
+      cross the outside by a hair: its back, seen from outside, is ripstop too, so no foil glints through */
+   if(gl_FrontFacing==(vM.z<.9)){float rs=max(step(.93,fract(p.x*80.+p.z*80.)),step(.93,fract(p.y*80.)));A=vec3(.048,.054,.03)*(.75+.4*f)*(1.-.18*rs);R=.74;sp=.05;g=nz3(p*vec3(40.,15.,40.))*.6;}
    else{float cr=fb(p*60.);A=vec3(.15,.15,.16)*(.7+.4*cr);g=nz3(p*140.)*1.5;R=.12;sp=.8;}}
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kn=sin(vD.x*43.98+sin(vD.y*420.)*.9)*.5+.5,rw=smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.));
