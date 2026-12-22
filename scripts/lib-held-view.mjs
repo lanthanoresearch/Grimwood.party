@@ -107,7 +107,7 @@ export const HOLD = (k, lv, o = {}) => `(()=>{const m=G.me;setState(m,'ok');m.an
   carryNight();CQ.lv={};${k ? `CQ.lv['${k}']=${lv};` : ''}${o.light ? `CQ.lv['${o.light}']=${o.ltLv ?? 1};` : ''}return 0})()`;
 /* the state to draw or measure, as JSON */
 export const STATE = `(()=>{const m=G.me,W=m.rig.w,J={};for(const q in W)if(Array.isArray(W[q])&&W[q].length==3&&typeof W[q][0]=='number')J[q]=W[q];const p=[];heldProps(m,p);const M=${MESHES};
-  return JSON.stringify({J,B:Array.from(m.rig.B),yaw:m.yaw,pos:m.pos,vel:m.vel,off:m.tool?carryOff(m.rig,m,m.tool.k):0,free:m.rig.cyFr||0,two:(m.hold||[]).some(h=>h&&h.r=="off")?1:0,hold:m.hold,its:p.filter(x=>M[x.m]).map(x=>{const ms=M[x.m]();return{m:x.m,v:Array.from(ms.v),i:ms.i,p:x.p,q:x.q,s:x.s||[1,1,1]}})})})()`;
+  return JSON.stringify({J,B:Array.from(m.rig.B),yaw:m.yaw,pos:m.pos,gr:(()=>{const[x,,z]=m.pos;return[(terrainH(x+.7,z)-terrainH(x-.7,z))/1.4,(terrainH(x,z+.7)-terrainH(x,z-.7))/1.4]})(),vel:m.vel,off:m.tool?carryOff(m.rig,m,m.tool.k):0,free:m.rig.cyFr||0,two:(m.hold||[]).some(h=>h&&h.r=="off")?1:0,hold:m.hold,its:p.filter(x=>M[x.m]).map(x=>{const ms=M[x.m]();return{m:x.m,v:Array.from(ms.v),i:ms.i,p:x.p,q:x.q,s:x.s||[1,1,1]}})})})()`;
 /* how the thing sits: {deep: the deepest any of it goes into the body (the hands and sleeves that hold it aside), where,
    off: how far the second palm is from the handle's middle, right: the same for the holding palm} */
 export function fit(body, st) {
@@ -121,5 +121,5 @@ export function fit(body, st) {
     /* in a hand is where it belongs: what counts is the rest of the body */
     const r = depthIn(body, S, p); if (!hand(r.bone) && r.d > deep) { deep = r.d; at = r.bone + '@' + dot(sub(p, it.p), ax).toFixed(2) }
   }
-  return {deep, at, right: line(hR), off: st.two && !(st.free > .5) ? line(J.haL) : 0, tip: Math.min(...it.w.map(p => p[1])) - st.pos[1]};
+  return {deep, at, right: line(hR), off: st.two && !(st.free > .5) ? line(J.haL) : 0, tip: Math.min(...it.w.map(p => p[1] - st.gr[0] * (p[0] - st.pos[0]) - st.gr[1] * (p[2] - st.pos[2]))) - st.pos[1]};
 }

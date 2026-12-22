@@ -129,17 +129,17 @@ const carryShows = h => h.mon || !h.tool || h.cw == null ? 1 : h.cw == 2 ? 1.04 
    the lower right and the edge of the view so that nothing hides what is in front of you. */
 const CARRY_POSE = {
   /* a rifle or shotgun: trailed at your side in one hand, the muzzle to the ground / the low ready / muzzle up, the stock by the ribs */
-  lgun: [{t: [.33, -.27, .1], g: [.03, -.62, .8], one: 1}, {t: [.13, -.04, .17], g: [-.36, -.32, .9], off: .31}, {t: [.16, -.03, .32], g: [-.1, .9, .4], off: .3}],
-  lgunF: [{t: [.33, -.2, .26], g: [-.05, -.6, .8], one: 1}, {t: [.15, -.06, .17], g: [-.24, -.12, 1], off: .27}, {t: [.14, -.08, .32], g: [.26, .95, .34], off: .28}],
+  lgun: [{t: [.33, -.27, .1], g: [.03, -.62, .8], one: 1}, {t: [.13, -.04, .17], g: [-.36, -.32, .9], off: .31}, {t: [.16, .03, .35], g: [-.1, .95, .3], off: .3}],
+  lgunF: [{t: [.33, -.2, .26], g: [-.05, -.6, .8], one: 1}, {t: [.15, -.06, .17], g: [-.24, -.12, 1], off: .27}, {t: [.14, -.02, .35], g: [.26, .95, .26], off: .28}],
   /* a revolver: down along the leg / in front of the belly, muzzle down a little / up in front of the shoulder */
   pistol: [{t: [.29, -.3, .08], g: [.04, -.95, .3]}, {t: [.16, -.16, .3], g: [-.12, -.42, 1]}, {t: [.2, .1, .24], g: [.04, 1, .28]}],
   pistolF: [{t: [.3, -.22, .3], g: [-.05, -.8, .7]}, {t: [.28, -.04, .42], g: [-.06, -.12, 1]}, {t: [.3, .04, .4], g: [.02, 1, .35]}],
   /* a pitchfork or a spear: at your side in one hand, the point low ahead / across the body / upright like a staff */
-  pole: [{t: [.33, -.3, .06], g: [.03, -.24, 1], one: 1}, {t: [.1, -.24, .23], g: [-.8, .6, .95]}, {t: [.26, .02, .28], g: [.03, 1, .02], off: .28}],
+  pole: [{t: [.33, -.3, .06], g: [.03, -.24, 1], one: 1}, {t: [.1, -.2, .26], g: [-.8, .6, .9]}, {t: [.26, .02, .28], g: [.03, 1, .02], off: .28}],
   poleF: [{t: [.33, -.2, .26], g: [-.04, -.3, 1], one: 1}, {t: [.22, -.07, .28], g: [-.16, -.05, 1], off: .16}, {t: [.2, .03, .33], g: [.24, 1, .06], off: .24}],
   /* an axe, a shovel, a sledgehammer, a bat: hanging at your side in one hand, the head down / across the body / up at the shoulder, ready to come down */
-  haft: [{t: [.33, -.33, .08], g: [.04, -.55, .8], one: 1}, {t: [.1, -.24, .23], g: [-.8, .6, .95]}, {t: [.19, -.1, .25], g: [.26, 1, -.38], off: -.17}],
-  haftF: [{t: [.33, -.2, .26], g: [-.05, -.5, .8], one: 1}, {t: [.21, -.04, .3], g: [-.26, .3, 1], off: .16}, {t: [.13, -.04, .38], g: [.6, .85, .17], off: -.12}],
+  haft: [{t: [.33, -.33, .08], g: [.04, -.55, .8], one: 1}, {t: [.1, -.2, .26], g: [-.8, .6, .9]}, {t: [.19, -.1, .25], g: [.26, 1, -.38], off: -.17}],
+  haftF: [{t: [.33, -.2, .26], g: [-.05, -.5, .8], one: 1}, {t: [.21, -.04, .3], g: [-.26, .3, 1], off: .16}, {t: [.13, 0, .39], g: [.58, .85, .07], off: -.12}],
   /* a knife, a hatchet, a machete, a pan, a crowbar, a stick: by the thigh / at the waist / raised to strike */
   one: [{t: [.32, -.38, .1], g: [.45, -.6, .75]}, {t: [.28, -.2, .26], g: [-.06, .3, 1]}, {t: [.4, .36, .12], g: [.06, 1, .1]}],
   oneF: [{t: [.32, -.2, .32], g: [.1, -.45, 1]}, {t: [.3, -.04, .42], g: [.2, .6, .68]}, {t: [.31, .1, .42], g: [.05, 1, .3]}],
@@ -179,7 +179,7 @@ function carryHold(R, e, k, sg, run, sw, c, fpv, dt, CR, fw, lf, gy) {
   /* neither end goes into the ground (crouched, uphill): the thing is tilted just enough to clear it */
   const r = ROD[k];
   if (r && !fpv) {
-    const H = add(t, mul(g, .06)), up = g[1] > 0, l = 1.12 * (up ? r[0] - r[2] : r[0] + r[2]), E = madd(H, g, up ? -l : l), room = H[1] - max(gy(E[0], E[2]), gy(H[0], H[2]) - .3) - .135, m = max(0, room) / l;
+    const H = add(t, mul(g, .06)), up = g[1] > 0, l = 1.12 * (up ? r[0] - r[2] : r[0] + r[2]), E = madd(H, g, up ? -l : l), room = H[1] - max(gy(E[0], E[2]), gy(H[0], H[2]) - .3) - (T === CARRY_POSE.haft ? .16 /* the head hangs under the handle */ : .1), m = max(0, room) / l;
     if (abs(g[1]) > m) { const h = hypot(g[0], g[2]) || 1e-3, q = sqrt(1 - min(1, m * m)) / h; g = [g[0] * q, up ? m : -m, g[2] * q] }
   }
   return {t, g, p: pl};
