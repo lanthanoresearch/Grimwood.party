@@ -41,7 +41,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   /* ---- the night: chat lines, who is talking, the mic button ---- */
   await E(`CHAT.L=[];$('chF').textContent='';
     chatAdd({id:'p2',name:'Hollis',x:'I hear something behind the cabin',k:'all'});chatAdd({id:'p3',name:'Marrow',x:'stay low, it went north',k:'all'});chatAdd({me:1,id:'me1',name:'You',x:'coming',k:'all',st:'ok'});
-    VC.talk=true;VC.peers.set('p2',{id:'p2',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();chatButtons();vMeUI();0`);
+    VC.talk=true;VC.peers.set('p2',{id:'p2',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();chatButtons();vMeUI();askHud();0`);
   await shot('1-hud');
   if (mob) {
     /* the mic button sits in the top bar, clear of the buttons on the right and of the chat button */

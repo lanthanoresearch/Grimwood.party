@@ -141,7 +141,7 @@ audioRT();
 let lob = 0; for (let i = 0; i < 5 && lob <= .01; i++) lob = Math.max(lob, await B.E(`__lvl(1500)`));
 log('lobby level', lob.toFixed(4));
 ok(lob > .01, 'A is heard in the lobby (' + lob.toFixed(3) + ')');
-const PITCH = `(async()=>{const r=[];for(let i=0;i<40&&r.length<12;i++){const P=VC.peers.get(${JSON.stringify(ids.A)});P.big.getFloatTimeDomainData(P.bb);let s=0;for(const v of P.bb)s+=v*v;if(Math.sqrt(s/P.bb.length)>.004){const f=__pitch();if(isFinite(f))r.push(f)}await new Promise(q=>setTimeout(q,110))}r.sort((a,b)=>a-b);return r.length?r[r.length>>1]:0})()`;
+const PITCH = `(async()=>{const r=[];for(let i=0;i<40&&r.length<12;i++){const P=VC.peers.get(${JSON.stringify(ids.A)});if(__vm()<0){await new Promise(q=>setTimeout(q,1000));continue}P.big.getFloatTimeDomainData(P.bb);let s=0;for(const v of P.bb)s+=v*v;if(Math.sqrt(s/P.bb.length)>.004){const f=__pitch();if(isFinite(f))r.push(f)}await new Promise(q=>setTimeout(q,110))}r.sort((a,b)=>a-b);return r.length?r[r.length>>1]:0})()`;
 if (!process.env.FAST) {
 const pOff = await B.E(PITCH);
 await A.E(`vMaskSet('m');0`); await sleep(1500);
@@ -220,6 +220,8 @@ ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunt
 ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringify(ids.A)},Net.id);G.me.mon=m;return r})()`) === '', 'the creature does not hear the hunters talk');
 
 /* the fading lines in a night and the talking light */
+/* (the phone comes out once the opening is over: no frames run here, so step past it) */
+for (let i = 0; i < 40 && await B.E('G.phase') != 'play'; i++) await B.E(`G.ct=CUTL;tick(.05);0`);
 await put(X0 + 4, Z0, X0, Z0);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
@@ -227,6 +229,7 @@ await B.until(`$('vT').children.length>0`, 'the talking light shows who is talki
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
    draws the night with the chat lines, the talking names and the mic button instead.) */
+log('the phone', await B.E(`JSON.stringify({phase:G.phase,why:chatWhy(),can:phCan(),st:PH.st})`));
 ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
 await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
 await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);

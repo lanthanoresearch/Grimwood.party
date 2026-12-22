@@ -409,7 +409,8 @@ function vDrop(id, why) {
 /* a swollen jitter buffer. After a pause in someone's packets (their page was hidden, a phone too busy to send, the
    network dropped out for a moment) the browser's jitter buffer can jump to about 1.5 s and take a minute to come
    down, holding their voice back all that time. Once a second (vTick) each connection is looked at: after such a
-   pause, a buffer over 300 ms twice in a row makes the connection again (a second or two of silence, then live).
+   pause, a buffer over 500 ms twice in a row while they talk makes the connection again (a second or two of silence, then live;
+   a slow line or a busy machine can need 300 ms by right, and starting over would not help it).
    Not more than once a minute per person, so a really bad line is not hung up on again and again. */
 async function vJb(P) {
   if (P.jbBusy || P.pc.connectionState != 'connected') return;
@@ -422,11 +423,13 @@ async function vJb(P) {
     P.jb = {pk: x.packetsReceived, em: x.jitterBufferEmittedCount || 0, d: x.jitterBufferDelay || 0, cs: x.concealedSamples || 0, ts: x.totalSamplesReceived || 0, at: now, still: L ? L.still : 0};
     if (!L) return;
     /* a pause: no packet for a while, or more than 150 ms of this second made up by the decoder (a stall) */
-    if (x.packetsReceived == L.pk) { if (!P.jb.still) P.jb.still = L.at } else { if (P.jb.still && now - P.jb.still > 500) P.gapAt = now; P.jb.still = 0 }
-    const dts = P.jb.ts - L.ts; if (dts > 0 && P.jb.cs - L.cs > .15 * dts * 1000 / Math.max(1, now - L.at)) P.gapAt = now;
+    if (x.packetsReceived == L.pk) { if (!P.jb.still) P.jb.still = L.at } else { if (P.jb.still && now - P.jb.still > 500) P.gapN = 20; P.jb.still = 0 }
+    const dts = P.jb.ts - L.ts; if (dts > 0 && P.jb.cs - L.cs > .15 * dts * 1000 / Math.max(1, now - L.at)) P.gapN = 20;
     const de = P.jb.em - L.em, ms = de > 0 ? 1000 * (P.jb.d - L.d) / de : 0;
     P.jbMs = ms;
-    P.jbHigh = ms > 300 && P.gapAt && now - P.gapAt < 20e3 ? (P.jbHigh || 0) + 1 : 0;
+    /* (looked at for the next 20 seconds of their talk, however long they were silent in between: in silence a few
+       packets a second say nothing about it, and bring a swollen buffer down no sooner) */
+    if (x.packetsReceived - L.pk > 30) { P.jbHigh = ms > 500 && P.gapN > 0 ? (P.jbHigh || 0) + 1 : 0; if (P.gapN > 0) P.gapN-- }
     VC.resyncAt = VC.resyncAt || {};
     if (P.jbHigh >= 2 && now - (VC.resyncAt[P.id] || 0) > 60e3) {
       VC.resyncAt[P.id] = now; vDrop(P.id, 'resync');
