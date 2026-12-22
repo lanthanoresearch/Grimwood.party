@@ -372,6 +372,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **108.** I'd rather the moving your height and weight and stuff not show people exactly like what it does, but let them see what it changes in their stats in real time. And that for like pretty much everything. Don't let the no weapon thing say. Don't let a lot of the objects say what it does. Just let people see.
 
+**109.** Add some wildlife too. Like, not something you can like interact with, but like, or you can interact them, worst case scenario if you get to them, but mainly stuff like deer you see in the trees, or animals that make noises, or birds and fish and stuff. You shouldn't be able to get too close, but fun stuff to make it more natural.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
