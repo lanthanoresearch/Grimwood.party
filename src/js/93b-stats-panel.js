@@ -23,8 +23,9 @@ function statShown(s, v) {
   const [x, u] = statVal(s, v), t = statNum(s, x);
   return {n: +t, u, t};
 }
-/* with its decimals only where they tell something: 8.2 ft, but 230 ft */
-const statNum = (s, x) => x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt).replace(/\.0$/, '');
+/* with its decimals only where they tell something: 8.2 ft, but 230 ft; 5.5 min, but 5 min. A speed always keeps its
+   one, so it does not jump about while a slider moves */
+const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
 /* now: what is shown; base: what the marks count from; held: a finger on a slider; slide: the slider being moved */
 const STP = {now: null, base: null, held: false, slide: null, settle: 0, fade: 0, rows: null};
 const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 6 6M8 2 2 8"/>'};

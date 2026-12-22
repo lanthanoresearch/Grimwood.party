@@ -26,6 +26,7 @@ if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 const PICS = arg('pics', '1') != '0', draw = async f => { await E(`resize&&resize();for(let i=0;i<90;i++){T0+=.05;menuCam(.05)}tick(.05);0`); await p.screenshot({path: `${out}/${f}.png`}) };
 /* in the page: what is cut off, overlapped or out of sight */
 await E(`window.__look = tab => {
+  for (const x of document.getAnimations()) try { x.finish() } catch (e) {}   // where things come to rest, however slow the machine
   const bad = [], R = e => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, pn = R($('spanel')), cp = R(document.querySelector('.cpanel'));
   if (pn.left < 0 || pn.top < 0 || pn.right > W + .5 || pn.bottom > H + .5) bad.push('the panel leaves the screen');
   if (pn.left < cp.right - .5 && pn.right > cp.left && pn.top < cp.bottom && pn.bottom > cp.top + .5) bad.push('the panel lies over the choices');

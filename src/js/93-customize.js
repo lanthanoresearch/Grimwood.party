@@ -201,7 +201,7 @@ function custHead() {
 const UPD = [];
 function custValues() { for (const u of UPD) u() }
 /* a field that has nothing to change right now (a hat colour with no hat on) keeps its place, dimmed, and says why */
-const OFF_WHY = {tc: 'No hat on', oc: 'Nothing over your shirt', beard: 'Not with this body'};
+const OFF_WHY = {tc: 'No hat on', oc: 'Nothing to colour', beard: 'Not with this body'};
 function fieldUI(f) {
   const r = el('div', 'cf'); r.dataset.k = f.k;
   const head = el('div', 'cfh'), lab = el('span', 'cfl', f.name), val = el('span', 'cfv');
