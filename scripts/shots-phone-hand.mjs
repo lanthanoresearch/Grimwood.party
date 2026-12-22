@@ -55,7 +55,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await p.keyboard.type('where is everyone? the light by the barn went out and i cannot see the path back', {delay: 5});
   await E(`chatAdd({id:'p2',name:'Hollis',x:'I hear something behind the cabin',k:'all'});chatAdd({id:'p3',name:'Marrow',x:'stay low, it went north',k:'all'});0`);
   await p.waitForTimeout(600);
-  ok(/^where is everyone\? the light/.test(await E(`$('phI').value`)) && /81\/160/.test(await E(`$('phN').textContent`)), tag + ': what you type shows on the phone, with the count');
+  ok(/^where is everyone\? the light/.test(await E(`$('phI').value`)) && /80\/160/.test(await E(`$('phN').textContent`)), tag + ': what you type shows on the phone, with the count');
   const lines = await E(`(()=>{const i=$('phI');return Math.round(i.clientHeight/parseFloat(getComputedStyle(i).lineHeight))})()`);
   ok(lines >= 2 && lines <= 4, tag + ': a long line wraps over several lines, like an old phone (' + lines + ' lines)');
   await shot('1-typing');
@@ -172,8 +172,16 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await until(`PH.st=='peek'&&PH.slide<.6`, 20000);
   let dm = JSON.parse(await E(`JSON.stringify({th:PH.thread,h:$('phH').textContent,txt:$('phL').textContent,nc:__nc,unread:DM.unread.f1||0})`));
   ok(dm.th == 'f1' && /Mara \(private\)/.test(dm.h) && /are you ok/.test(dm.txt) && !dm.nc, tag + ': a friend\'s message comes in on the phone ' + JSON.stringify(dm));
+  ok(dm.unread == 1, tag + ': a glance does not mark it read');
   await shot('8-dm');
-  await E(`phOpen('type');$('phI').value='fine, by the well';0`); await E(`window.__dms=[];dmSend=(id,x)=>{__dms.push([id,x]);return ''};$('phC').requestSubmit();0`);
+  /* what is half written stays with whom it is for: never ready to go to everyone */
+  await E(`phOpen('type');$('phI').value='fine, by the well';0`);
+  ok(!(await E(`DM.unread.f1`)), tag + ': opened, it is read');
+  await p.keyboard.press('Tab');
+  let sw = JSON.parse(await E(`JSON.stringify({th:PH.thread,v:$('phI').value})`)); ok(sw.th == null && !/well/.test(sw.v), tag + ': Tab goes to the game\'s messages, without the words meant for the friend ' + JSON.stringify(sw));
+  await p.keyboard.press('Tab');
+  sw = JSON.parse(await E(`JSON.stringify({th:PH.thread,v:$('phI').value})`)); ok(sw.th == 'f1' && sw.v == 'fine, by the well', tag + ': and back, where they still are ' + JSON.stringify(sw));
+ await E(`window.__dms=[];dmSend=(id,x)=>{__dms.push([id,x]);return ''};$('phC').requestSubmit();0`);
   ok(await until(`__dms.length&&__dms[0][0]=='f1'`, 5000), tag + ': and the answer goes to that friend only');
   await E(`$('phI').blur();PH.st='up';phDraw();0`); await E(`$('phK1').click();0`);
   ok(await E(`PH.thread`) == null && /Messages|dead/.test(await E(`$('phH').textContent`)), tag + ': Back goes to the game\'s messages');
@@ -182,12 +190,12 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   /* ---- third person: your body holds the phone up and looks at it; the others see it too ---- */
   if (!mob) {
     await E(`S.fp=false;phOpen('up');0`); await until(`PH.slide<.3`, 20000);
-    for (let i = 0; i < 40; i++) await E(`logic(.016);tick(.016);0`);
+    for (let i = 0; i < 14; i++) await E(`PH.idleT=0;logic(.05);0`);
     const tp = JSON.parse(await E(`(()=>{const a=[];heldProps(G.me,a);return JSON.stringify({k:+G.me.rig.phK.toFixed(2),phone:a.some(q=>q.m=='phone'),hand:phHand(G.me)})})()`));
     ok(tp.k > .8 && tp.phone, tag + ': in third person you hold the phone up to your face ' + JSON.stringify(tp));
     await shot('9-third-person');
-    const H = await E(`(()=>{const h=G.ents.find(e=>!e.mon&&e!==G.me&&e.own=='p2');Net.on.phl({from:'p2',e:h.id,on:2});return h.id})()`);
-    for (let i = 0; i < 40; i++) await E(`logic(.016);tick(.016);0`);
+    const H = await E(`(()=>{const h=G.ents.find(e=>!e.mon&&e!==G.me&&e.own=='p2');window.__ph2=()=>Net.on.phl({from:'p2',e:h.id,on:2});__ph2();return h.id})()`);
+    for (let i = 0; i < 14; i++) await E(`__ph2();logic(.05);0`);
     ok(await E(`G.ents.find(e=>e.id==${H}).rig.phK`) > .8, tag + ': another player holding a phone up is seen doing it');
     await E(`phClose();S.fp=true;0`); await until(`$('ph').hidden`);
   }

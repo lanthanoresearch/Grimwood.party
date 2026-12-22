@@ -115,25 +115,32 @@ a PC, which needs real devices.
    host's `lob` `mons` list the monsters' sockets, and `server/chat.js` refuses their chat (`err:'mon'`), gives them
    nobody's chat, and passes no voice signalling or voice state to or from them (`scripts/test-chat-server.mjs`).
 2. The phone in your hand: `src/js/96h-phone.js`, `src/css/social3-phone.css`. The "Corvid": a worn graphite
-   candybar of our own (SVG handset with rubber keys, scuffs, a cracked screen corner, the hand's fingertips round the
-   left edge and the thumb on the soft key), with real text on its amber-lit screen (bubbles, a status bar with the
-   night's clock and fewer bars deep in the woods, the line being typed with its 160 count, soft keys). It sways with
-   each step (more when running), bobs with breathing, jolts when you are hurt, trembles as the monster comes near
-   (within ~30 m), lags behind the look, and springs up and drops away. Enter takes it out typing; Enter sends and keeps
-   it up while you walk; Esc puts it away (the game never pauses). A line that comes in lifts it into view for a few
-   seconds with a quiet two-tone beep (key ticks, send and close beeps are synthesized, quiet, through the game's
-   volume). Touch: the chat button types with the system keyboard (the phone moves above it, `visualViewport`), soft
-   keys Close and Send, a tap on the screen types. Controller: View (Back/Share, button 8) takes it out with ready-made
-   texts; the d-pad picks, A sends, B puts it away; moving and looking still work. Sized from the visible height (the
-   screen is never under 150 px tall; about half of the height in view), readable at 360 px tall and on a TV. A lit
-   phone is a very dim light: `senseLight` (53-sense) adds 0.12 (a flashlight adds 0.45) for the AI monster, and
-   others are told (`phl`) so everyone sees a faint warm glow at the hands (one small light in FX.lights, no pass).
-   `scripts/shots-phone-hand.mjs` (desktop, TV, a phone sideways at 360 px tall and upright).
+   candybar of our own and the hand that holds it, ray-marched once from a small 3D scene lit by the phone's own screen
+   and the night sky (`scripts/bake-phone-hand.py` + `.c` make `src/js/96h-phone-art.js`: the handset, and the light on
+   the skin, which the page multiplies by your own skin tone). Real text on its amber-lit screen: bubbles, a status bar
+   with the night's clock and fewer bars deep in the woods, what you write wrapping over up to four lines with its 160
+   count, soft keys. It sways with each step (more when running), bobs with breathing, jolts when you are hurt, trembles
+   as the monster comes near (within ~30 m), lags behind the look, and springs up and drops away, all on real time (a
+   slow frame never slows it down); with Less motion (calm) it barely moves. The chat key (Enter; Settings > Voice and
+   chat > Phone key) takes it out typing; Enter sends and keeps it up while you walk; Esc puts it away (the game never
+   pauses); using what is in your hands puts it away too. A line that comes in lifts it for a few seconds with a quiet
+   two-tone beep: that glance lies under the touch buttons and takes none of them. Touch: the chat button types with the
+   system keyboard (which stays touch: Android's 'Unidentified' keys do not switch the game to keyboard mode; its Enter
+   sends and the keyboard stays), soft keys Close and Send, a tap on the screen types. Controller: View (in the list of
+   controls; the soft keys name the buttons) takes it out with ready-made texts; the d-pad picks, A sends, B puts it
+   away; moving and looking still work.
+   Friends' private messages in a night come in on the same phone ("MARA (PRIVATE)"), not as a card: Tab, the d-pad
+   sideways or a tap goes between them and the game's messages; a line half written stays with whom it is for.
+   Readable at 360 px tall and on a TV. Your body holds the phone up and looks at it (11-rig `phK`, `phProp`): you see it
+   in third person and everyone else sees it on you, with its glow; what that hand held is put away meanwhile. A lit
+   phone is a very dim light for the AI monster (`senseLight` adds 0.12; a flashlight adds 0.45).
+   Checks: `scripts/shots-phone-hand.mjs` (desktop, TV, a phone sideways at 360 px tall and upright),
+   `scripts/shots-phone-body.mjs` (from outside), `scripts/shots-phone-art.mjs` (the drawing, every skin tone).
 3. Who plays the monster: `src/js/96g-mon-who.js`, `src/css/social3-mwho.css`. One line under the lobby roster
    (`mwLobbyLine`, as soon as the host's choice decides it: Me, Pick, AI; Random says it is drawn when the night
    starts), a title card over the sunset (and for someone who joins mid-night), a line on the pause screen and on the
    results. Friends from the friends list ("Mara (your friend)"), "a stranger, Kestrel", "played by the game (AI)",
-   two monsters both named, "the game (AI) while Mara is away" for a monster whose player left.
+   two monsters both named; a monster whose player dropped out still shows them ("Mara (your friend, away)").
    `scripts/shots-mon-who.mjs`.
 
 ## Added later by the owner (message 100; verbatim in docs/OWNER_REQUESTS.md)

@@ -332,6 +332,10 @@ function chatAgeChanged() {
 SETTABS.splice(SETTABS.findIndex(t => t[0] == 'notify'), 0, ['voice', 'Voice and chat', 'mic']);
 SETHINT.voice = 'Text chat, voice chat, how your voice sounds, and who you hear.';
 let vKeyCap = false;
+/* a button that shows a key and takes the next one you press (vKeyCap: which one waits) */
+function keyCapBtn(which, now) {
+  const b = el('button', 'sm key'); b.textContent = vKeyCap == which ? 'Press a key...' : keyName(now()); b.onclick = () => { vKeyCap = which; drawSet() }; return b;
+}
 function drawVoiceSet(p) {
   const a = ageState(), sv = (k) => v => { vcSet(k, v) };
   const lock = a != 'a';
@@ -343,7 +347,8 @@ function drawVoiceSet(p) {
   p.append(setHead('Text chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Game chat is for players 18 and over.' : 'Game chat waits for the age question.'));
   else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
-    togCtl('Show chat during a night', !!vcs('feed'), sv('feed'), 'A few faint lines at the lower left that fade away. Enter (or the chat button on a phone) to talk.'));
+    togCtl('Show new messages during a night', !!vcs('feed'), sv('feed'), 'The phone in your hand lifts into view for a moment when someone writes. Off: it only beeps.'),
+    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out the phone in your hand during a night, to text the others. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
   p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
@@ -351,8 +356,7 @@ function drawVoiceSet(p) {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
       p.append(segCtl('How you talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false }, 'Push to talk sends only while you hold the key or the mic button. An open mic sends whenever you speak.'));
-      const kb = el('button', 'sm key'); kb.textContent = vKeyCap ? 'Press a key...' : keyName(pttKey()); kb.onclick = () => { vKeyCap = true; drawSet() };
-      p.append(setRow('Push to talk key', kb, 'Hold it to talk. On a phone, hold the mic button.'));
+      p.append(setRow('Push to talk key', keyCapBtn('key', pttKey), 'Hold it to talk. On a phone, hold the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
         btnCtl('Hear how you sound', VC.test ? 'Listening...' : 'Test', () => vTest(), 'Speak for three seconds, then hear yourself as the others will.', svg('mic')),
@@ -369,7 +373,7 @@ function drawVoiceSet(p) {
   }
   p.append(setNote('Text in game chat and messages never includes phone numbers, emails, addresses or links: they are blocked before sending. Block or report anyone who makes you uncomfortable: open Chat in a game, then tap their name or use the ' + chpPplTab()[0] + ' tab. They are not told.'));
 }
-addEventListener('keydown', e => { if (!vKeyCap) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code != 'Escape') { if (Object.values(S.keys).includes(e.code)) toast(keyName(e.code) + ' is already used by the game.', 3); else vcSet('key', e.code) } vKeyCap = false; drawSet() }, true);
+addEventListener('keydown', e => { if (!vKeyCap) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code != 'Escape') { if (Object.values(S.keys).includes(e.code)) toast(keyName(e.code) + ' is already used by the game.', 3); else if (e.code == (vKeyCap == 'key' ? chatKey : pttKey)()) toast(keyName(e.code) + ' is already used for ' + (vKeyCap == 'key' ? 'the phone.' : 'push to talk.'), 3); else vcSet(vKeyCap, e.code) } vKeyCap = false; drawSet() }, true);
 /* speak for three seconds, then hear yourself (masked) as the others will */
 async function vTest() {
   if (VC.test) return;

@@ -1,16 +1,17 @@
 /* The phone in your hand during a night (96h-phone.js, owner msg 94): a worn 2000s handset of our own, the
-   "Corvid", with an amber-lit screen. The handset is an SVG; the screen is real text over its window. */
+   "Corvid", with an amber-lit screen. The handset and hand are one baked picture on a canvas (96h-phone-art.js); the
+   screen is real text over its window. */
 #ph{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;perspective:1100px}
 #ph[hidden]{display:none}
 .phm{position:absolute;left:0;top:0;transform-origin:62% 64%;will-change:transform;--fs:13px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
 .phb{position:relative;width:100%;height:100%}
-.phv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.phv{position:absolute;left:-8.1395%;top:0;width:141.8605%;height:88.75%;max-width:none}
 /* the screen's light on the hand and the air in front of it */
 /* the screen's light in the air round the phone: behind the handset, so the graphite shell stays one colour */
 .phm::before{content:'';position:absolute;left:-6%;top:-4%;width:112%;height:62%;background:radial-gradient(closest-side,rgba(255,178,92,.16),rgba(255,160,70,.05) 55%,transparent);pointer-events:none;z-index:-1}
-.phled{fill:#2c1a0c}
+.phled{position:absolute;left:71.5%;top:8.44%;width:1.6%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:transparent}
 .phb.new .phled{animation:phLed 1s steps(2,jump-none) 3}
-@keyframes phLed{0%{fill:#7cff6a}100%{fill:#2c1a0c}}
+@keyframes phLed{0%{background:#7cff6a;box-shadow:0 0 6px 2px rgba(110,255,90,.55)}100%{background:transparent}}
 /* the lit screen: amber backlight, dark pixels, a faint dot grid, a dimmer edge */
 .phs{position:absolute;left:25%;top:12.8125%;width:50%;height:30%;border-radius:3px;overflow:hidden;pointer-events:auto;display:flex;flex-direction:column;
  font:600 var(--fs)/1.22 var(--mono);color:#2a1505;letter-spacing:-.01em;
