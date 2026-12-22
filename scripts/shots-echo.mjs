@@ -13,6 +13,16 @@ await g.E(`(()=>{const m=G.me;for(const o of G.ents)if(o!==m)o.ai=null;let best=
  const H=hunters();H.forEach((h,i)=>{setState(h,'ok');h.vel=[0,0,0];const P=[[-4,14],[6,22],[-10,30],[2,-25]][i%4];h.pos=[m.pos[0]+P[0],0,m.pos[2]+P[1]];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI});return H.length})()`);
 const step = (i, v) => g.E(`(()=>{const h=hunters()[${i}];emit('snd',{n:'step',p:[...h.pos],v:${v},id:h.id});return 0})()`);
 await g.logic(6, 1 / 30);
+if (arg('quick', '')) {
+  /* quick=1: one frame only (a loaded machine kills long browser runs): people walking and running, a shot, a shout,
+     all spreading at once; then the map with its rings */
+  for (let k = 0; k < 4; k++) { await step(0, .5); await step(1, 1); await g.logic(8, 1 / 30) }
+  await g.E(`(()=>{const H=hunters();emit('shot',{p:add(H[2].pos,[0,1.4,0]),d:[0,0,-1],sg:1,id:H[2].id});emit('snd',{n:'shout',p:[...H[0].pos],id:H[0].id});return 0})()`);
+  await g.logic(5, 1 / 30);
+  { const {writeFileSync} = await import('node:fs'); const d = await g.E(`(()=>{drawMap(G.me);return mapC.canvas.toDataURL('image/png')})()`); writeFileSync(g.out + '/06-map.png', Buffer.from(d.split(',')[1], 'base64')); console.log('saved 06-map') }
+  await glShot(g, '01-waves');
+  await g.close(); process.exit(process.exitCode || 0);
+}
 await glShot(g, '00-still');           // nobody moves: almost nothing to see
 /* one walks, one runs: steps every ~0.35 s */
 for (let k = 0; k < 6; k++) { await step(0, .5); await step(1, 1); await g.E(`(()=>{const h=hunters()[1];h.pos[0]+=1.6;h.pos[1]=terrainH(h.pos[0],h.pos[2]);return 0})()`); await g.logic(10, 1 / 30); }
