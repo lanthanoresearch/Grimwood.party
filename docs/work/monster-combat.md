@@ -85,7 +85,12 @@ bodies), 85-fx (blood, dust, stomp and fling reactions, grips while held), 87-ai
 - Claw combo: left across, right across, right backhand (3rd hits harder: 34-41 vs 24-31 life; the claws' tips beyond
   2.55 m rake for 55%). A press after .3 s into a swing is buffered and cuts the recovery at .58 s. Each swipe sweeps its arc
   frame by frame (.26-.58 s): EVERY standing hunter the hand passes through is hit once, pushed along the swing and away;
-  loose items in the arc fly. People lying down are under the claws (that is what the stomp is for).
+  loose items in the arc fly. People lying down are under the claws (that is what the stomp is for). The full blow (and
+  the knock-down) lands only on the line it drives along: within .28 m of its heading's line (fading out by .45 m);
+  anyone else the arm sweeps through is raked (55%, a stagger). That keeps the dodge: a sideways break as the charge
+  starts is only raked from 3.5 m (MC.core; scripts/test-monster-fair.mjs).
+- In deep water (swimming) it still swipes (46c monSwimStrike; the arms leave the stroke for the blow, 48-water-look);
+  no stomp, barge, smash or grab from the water. Test: scripts/test-monster-swim.mjs.
 - Smash: 36-74 by charge, radius 2.7-3.4 m round where the fists land 2 m in front; hits everyone, people on the ground too.
 - Barge: 20-30, knocks everyone in a 1.9 m x 2.4 m box in front aside (it keeps galloping, 14% slower per body).
 - Stomp: walks to stand ~1 m behind the body, lifts the foot (to .32 s), drives it down (.42 s), keeps it planted to .72 s.
@@ -108,7 +113,9 @@ bodies), 85-fx (blood, dust, stomp and fling reactions, grips while held), 87-ai
   damages it. Small hits while it holds someone no longer make it drop them (25+ does).
 - Tree leap: in the air holding Jump (or Act), within 1 m of a trunk: it catches it if slow (<3.2 m/s) or meeting it within
   60 degrees of head-on; otherwise, coming in fast (>5.5 m/s) and partly into it, it glances off, goes down as a ragdoll for
-  ~1-1.3 s and gets up where it lies (damage only over 12 m/s).
+  about a second and gets up where it lies (on its feet again about 1.5 s after the impact; damage only over 12 m/s).
+  The bark and the boards stopping its hands are eased over a few frames (11-rig absorb 'hs'), so a glancing leap never
+  snaps an elbow or a wrist (test-monster-tree.mjs: bone snaps under .4 m a frame).
 - Aim dot: placed at the target's body (pos + 1.22 x height, .3 for low bodies) not its animated chest, glides at fixed
   rates, lock hysteresis; while holding someone it shows the throw arc landing point.
 - Map (monster HUD): running hunters are a pinpoint dot at their real position, walking a medium circle (17 m), crouched

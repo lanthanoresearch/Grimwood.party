@@ -24,10 +24,10 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'stand,dodge,cut,led').split(','), P = k => PART.includes(k);
 const g = await boot({out: '.shots-gp/fair', role: 'm', w: 320, h: 200});
 await g.E(`window.__NOPOST=1;for(const h of hunters())h.ai=null;0`);
-/* a flat open spot, away from trees, props and buildings */
-await g.E(`(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=m.pos[0]+(i%30-15)*6,z=m.pos[2]+(floor(i/30)-15)*6;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<10)c++});const sl=abs(terrainH(x+5,z)-terrainH(x-5,z))+abs(terrainH(x,z+5)-terrainH(x,z-5));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],8)?20:0)+(structAt(x,z)?50:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;return best})()`);
+/* a flat open spot, away from trees, props, buildings and water (a creature swimming in a lake is not this test) */
+await g.E(`(()=>{const m=G.me;const wet=(x,z)=>{for(let a=0;a<12;a++)for(const r of [0,4,9])if(waterAt(x+Math.sin(a*.52)*r,z+Math.cos(a*.52)*r)!=null)return true;return false};let best=null,bs=1e9;for(let i=0;i<900;i++){const x=m.pos[0]+(i%30-15)*6,z=m.pos[2]+(floor(i/30)-15)*6;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<10)c++});const sl=abs(terrainH(x+5,z)-terrainH(x-5,z))+abs(terrainH(x,z+5)-terrainH(x,z-5));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],8)?20:0)+(structAt(x,z)?50:0)+(wet(x,z)?99:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;return best})()`);
 /* record where the hunter was when the blow fell */
-await g.E(`if(!window.__mr0){window.__mr0=monHitH;monHitH=function(m,H,...a){const v=sub(H.pos,m.pos),f=dirOf(m.yaw),r=hypot(v[0],v[2]);if(!window.__fell)window.__fell={r:+r.toFixed(2),off:+(acos(clamp((v[0]*f[0]+v[2]*f[2])/max(r,1e-3),-1,1))*57.3).toFixed(1)};return __mr0(m,H,...a)}}0`);
+await g.E(`if(!window.__mr0){window.__mr0=monHitH;monHitH=function(m,H,...a){const v=sub(H.pos,m.pos),f=dirOf(m.yaw),r=hypot(v[0],v[2]);if(!window.__fell)window.__fell={r:+r.toFixed(2),off:+(acos(clamp((v[0]*f[0]+v[2]*f[2])/max(r,1e-3),-1,1))*57.3).toFixed(1)};(window.__hw||(window.__hw=[])).push(a[3]+':'+Math.round(a[0]));return __mr0(m,H,...a)}}0`);
 const sp = await g.E(`heroStatsOf(hunters()[0]).speed.total`);
 console.log('hunter sprint speed', (+sp).toFixed(2), 'm/s');
 /* The hunter is driven like a remote player (its input through G.rin, so it accelerates, turns and sprints with the
@@ -43,10 +43,10 @@ const trial = (r, ang, ey, mv, react, pre = 0, cut = 0) => g.E(`(()=>{const m=G.
  G.rin[h.id]=still;for(let i=0;i<4;i++){aim();T0+=1/30;logic(1/30)}
  if(${pre}){G.rin[h.id]=run;for(let i=0;i<21;i++){aim();T0+=1/30;logic(1/30)}}
  const r0=hypot(h.pos[0]-m.pos[0],h.pos[2]-m.pos[2]);
- window.__fell=null;aim();IN.e.atk=1;const l0=h.life;let st='miss',t=0;
+ window.__fell=null;window.__hw=[];aim();IN.e.atk=1;const l0=h.life;let st='miss',t=0;
  for(let i=0;i<40;i++){const go=t>=${react}-1e-6;if(${cut})G.rin[h.id]=h.state!='ok'?still:go?back_:run;else if(${pre}||go)G.rin[h.id]=h.state=='ok'?run:still;T0+=1/30;logic(1/30);t+=1/30;
    aim();if(!m.anim)break}
- G.rin={};if(h.life<l0)st=l0-h.life>=20?'hit':'rake';return {st,fell:window.__fell,r0:+r0.toFixed(1)}})()`);
+ G.rin={};if(h.life<l0)st=l0-h.life>=20?'hit':'rake';return {st,fell:window.__fell,r0:+r0.toFixed(1),hw:__hw.join('+')+(Math.round(l0-h.life)>__hw.reduce((s,x)=>s+ +x.split(':')[1],0)+1?'+other:'+Math.round(l0-h.life-__hw.reduce((s,x)=>s+ +x.split(':')[1],0)):'')}})()`);
 const D = Math.PI / 180;
 /* cache=file keeps finished rows, so a run killed by a crashing browser picks up where it stopped */
 const CACHE = (process.argv.find(a => a.startsWith('cache=')) || '').slice(6);
@@ -55,7 +55,7 @@ const done = CACHE && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')
 async function row(label, n, fn) {
   if (!done[label]) {
     const res = {}, outs = [], fell = [];
-    for (let i = 0; i < n; i++) { const o = await fn(i); res[o.st] = (res[o.st] || 0) + 1; outs.push(o.st); fell.push(o.fell ? `${o.fell.r}m/${o.fell.off}deg${o.r0 != null ? ` (from ${o.r0}m)` : ''}` : '-') }
+    for (let i = 0; i < n; i++) { const o = await fn(i); res[o.st] = (res[o.st] || 0) + 1; outs.push(o.st); fell.push(o.fell ? `${o.fell.r}m/${o.fell.off}deg${o.r0 != null ? ` (from ${o.r0}m)` : ''}${o.hw ? ' [' + o.hw + ']' : ''}` : '-') }
     done[label] = {res, outs, fell}; if (CACHE) writeFileSync(CACHE, JSON.stringify(done));
   }
   const r = done[label]; console.log(label + ':', JSON.stringify(r.res), ' blow fell at', r.fell.join(' ')); return r;

@@ -68,13 +68,14 @@ const good = by(r => r.t.r >= .2 && r.off <= 45 && r.meet != null && r.meet <= 5
 ok(good.length > pick.length * 3 && good.every(r => r.st == 'caught'), `head-on, slanting or slow leaps catch the trunk (${good.length} that reach it)`);
 ok(by(r => r.s >= 9 && (r.meet == null || r.meet >= 64)).every(r => r.st == 'flop' || r.st == 'passed'), 'fast leaps that meet it at a bad angle do not catch (they flop off or fly past)');
 ok(by(r => r.off >= 72 && r.s >= 9).some(r => r.st == 'flop'), 'some of them flop against it');
-ok(by(r => r.st == 'flop').every(r => r.up != null && r.up < 2.6), 'a flop is up again within a couple of seconds');
+ok(by(r => r.st == 'flop').every(r => r.up != null && r.up < 1.8), 'a flop is a short tumble: up again within 1.8 s');
 ok(by(r => r.st == 'caught' || r.st == 'other').every(r => r.far < 1.05), 'never latches from further off than its arms reach (about a metre from the bark)');
 ok(by(r => r.st == 'caught').every(r => r.hug < .12), 'on the tree it hugs the bark');
 ok(rows.every(r => !r.nan), 'no NaN');
 ok(rows.every(r => r.inside < .15), 'never inside a trunk');
 ok(rows.every(r => r.jump < .25), `no body jumps (worst ${Math.max(...rows.map(r => r.jump)).toFixed(3)} m beyond its speed)`);
-ok(rows.every(r => r.bone < .65), `no bone snaps (worst ${Math.max(...rows.map(r => r.bone)).toFixed(3)} m off its own motion in a frame, relative to the pelvis)`);
+/* half a metre in one frame is a visible snap even at 30 fps (owner message 66: nothing jumps) */
+ok(rows.every(r => r.bone < .4), `no bone snaps (worst ${Math.max(...rows.map(r => r.bone)).toFixed(3)} m off its own motion in a frame, relative to the pelvis)`);
 
 /* on a tree: up, down, and a leap off */
 const climb = await g.E(`(()=>{const t=${JSON.stringify(pick[Math.floor(pick.length / 2)] || {})},q=treesNear0(t),m=G.me,T=trunkOf(q);if(!q)return null;

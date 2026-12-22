@@ -17,6 +17,7 @@
 const MC = {
   reach: 2.55, rake: 3.15,          /* claws take someone fully this far (centre to centre); the tips rake to here */
   swipeD: [24, 31], backD: [34, 41], rakeK: .55,
+  core: .25,                        /* the swipe takes someone fully only this close (m) to the line it drives along (swipeStep) */
   comboWin: .55,                    /* press again within this long after a swipe's blow (chainAt) to chain the next */
   chainAt: .58,                     /* a buffered press cuts the swipe's recovery here */
   chargeT: .24,                     /* hold attack this long to wind up the overhead smash instead */
@@ -27,7 +28,10 @@ const MC = {
   slamD: 42, throwV: 13, throwD: 16,
   scarf: .09,                       /* the chance a scarf saves someone from the teeth at the neck (scarfSave) */
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
-  regenDelay: 10, regenRate: 1 / 48, /* life refills after this long without a wound, at this share of its whole life a second */
+  /* life refills all the way, but only after half a minute with no new wound, and slowly (a whole life in 4 minutes,
+     1.5x faster while it feeds or with nobody within 30 m): wounds from a fight carry over to the next one, so a team
+     that keeps at it can finish it, and one hit and a long wait cannot (balance.md, owner messages 64 and 93) */
+  regenDelay: 30, regenRate: 1 / 240, regenFast: 1.5,
 };
 const rnd = (a, b) => a + (b - a) * random();
 /* blows that steer the body themselves (a heading, the stomp's step, the committed barge): the look does not turn it meanwhile (40-sim) */
@@ -215,13 +219,18 @@ function swipeStep(m, a) {
     /* the claw stops at a wall: whoever is behind it is safe */
     if (!monCanTouch(m, H)) continue;
     a.hits.push(H.id); a.hit = 1;
-    const full = r <= MC.reach + .2, D = a.v == 3 ? MC.backD : MC.swipeD, dmg = rnd(D[0], D[1]) * (full ? 1 : MC.rakeK);
+    /* the blow has its full weight only on the line the creature drives along (its lunge's heading), where its body
+       goes in behind the arm: someone within a body's width of that line (MC.core) takes it fully. Off the line the
+       arm only passes: it still catches everyone it sweeps through, as a rake that staggers. So whoever it went for
+       and stood is caught, and a hunter who broke sideways in time is only raked (the dodge, test-monster-fair.mjs) */
+    const core = 1 - smooth(MC.core, MC.core + .17, abs(r * sin(hb))), D = a.v == 3 ? MC.backD : MC.swipeD;
+    const k = r <= MC.reach + .2 ? lerp(MC.rakeK, 1, core) : MC.rakeK, full = k > .95, dmg = rnd(D[0], D[1]) * k;
     /* pushed the way the claw was going, and away from it */
     const th = clamp(hb, -1.6, 1.6), tan = add(mul(fw, -sin(th) * sg), mul(lf, cos(th) * sg)), rad = add(mul(fw, cos(th)), mul(lf, sin(th)));
     const dir = norm(add(mul(tan, .8), mul(rad, .55)));
     const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, 1.25, 0]);
     if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
-    monHitH(m, H, dmg, dir, full ? (a.v == 3 ? 1.35 : 1.0) : .5, a.v == 3 ? 'backhand' : 'claw', at);
+    monHitH(m, H, dmg, dir, lerp(.5, a.v == 3 ? 1.35 : 1.0, (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
   /* loose things in the way go flying too */
@@ -682,6 +691,14 @@ function monCombatStep(m, I, dt) {
   if (I.atk && !m.qAtk && m.anim && m.anim.n != 'claw' && m.anim.t > m.anim.len - .4) m.qAtk = 1;
 }
 
+/* ---------- in deep water ----------
+   Swimming there is nothing under its feet to stomp, barge or smash from, and it cannot lift someone out of the water,
+   but its arms are free: it still swipes at whoever is in reach (a lake is no safe place to stand against it). */
+function monSwimStrike(m, I, dt) {
+  if ((I.atk || m.qAtk && !m.anim) && m.cd <= 0 && !m.anim && m.stag < .3 && !m.tool) { m.qAtk = 0; monSwipe(m) }
+  if (m.anim && m.anim.n == 'claw') monCombatStep(m, I, dt); else thrownStep(m, dt);  /* (someone it threw flies on) */
+}
+
 /* ---------- life: easier to kill for people who work together, and it heals to full when left alone ---------- */
 function monRegen(m, dt) {
   const wait = G.t - m.hitT;
@@ -689,7 +706,7 @@ function monRegen(m, dt) {
   if (!m.regen) return;
   /* feeding or out of everyone's reach it knits faster */
   const feed = m.state == 'hold' || m.state == 'kill', alone = !hunters().some(h => alive(h) && dist(h.pos, m.pos) < 30);
-  m.life = min(m.maxLife, m.life + dt * MC.regenRate * m.maxLife * (feed || alone ? 1.8 : 1) * smooth(MC.regenDelay, MC.regenDelay + 3, wait));
+  m.life = min(m.maxLife, m.life + dt * MC.regenRate * m.maxLife * (feed || alone ? MC.regenFast : 1) * smooth(MC.regenDelay, MC.regenDelay + 3, wait));
 }
 /* blows from several people at once land harder: it cannot face all of them */
 function monGang(m, src) {

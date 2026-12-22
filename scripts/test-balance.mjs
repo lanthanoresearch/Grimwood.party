@@ -2,7 +2,8 @@
 // outcome: who won, when the monster died (time to kill) or how many hunters it took and how fast.
 // Team sizes from teams= (default 2,4,6). Two kinds of night:
 //   found  - the hunters start as they would (their starting kit), and must find weapons in the woods
-//   armed  - the hunters fight back well: each starts with a weapon (axe, pitchfork, shotgun, crowbar in turn),
+//   armed  - the hunters fight back well: each starts with a weapon (axe, revolver with 6 rounds, pitchfork, shotgun
+//            with 2 shells in turn: what a gun found in the woods holds),
 //            the AI is brave and loyal (comes to help), the way a coordinated team plays (strategies.md)
 // Every night is capped at secs= seconds of game time (default 420); a night still going then counts as 'dawn'.
 // Prints one line per night and a table: monster deaths %, mean time to kill, hunters lost per night.
@@ -19,6 +20,9 @@ const TEAMS = arg('teams', '2,4,6').split(',').map(Number), NIGHTS = +arg('night
 const done = OUT && existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
 const g = await boot({out: '.shots-gp/balance', role: 'h', w: 200, h: 120, day: false});
 await g.E(`window.__NOPOST=1;0`);
+/* a solo night starts with only a couple of hunters: bring in enough for the biggest team (as late joiners would come) */
+await g.E(`(()=>{const N=${Math.max(...TEAMS)};for(let i=hunters().length;i<N;i++){const b=hunters()[0],id=G.ents.reduce((a,e)=>Math.max(a,e.id),0)+1;
+  const e=mkLate({id,name:'Hunter '+id,ap:randAp()},add(b.pos,[1.6*Math.sin(i*2.1),0,1.6*Math.cos(i*2.1)]),b.yaw);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=mkHumAI(id);G.ents.push(e)}return hunters().length})()`);
 /* the starting state of the world, to put back before every night */
 await g.E(`window.__S0=G.ents.map(e=>({id:e.id,pos:[...e.pos],yaw:e.yaw}));window.__IT0=JSON.stringify(G.items);0`);
 async function night(n, kind, seed) {
@@ -28,16 +32,16 @@ async function night(n, kind, seed) {
    /* this many hunters in the night; the rest leave */
    const keep=H0.slice(0,${n});G.ents=G.ents.filter(e=>e.mon||keep.includes(e));
    for(const e of G.ents){const s0=__S0.find(x=>x.id==e.id);e.pos=[...s0.pos];e.yaw=e.look=s0.yaw;e.vel=[0,0,0];e.anim=null;e.cd=0;e.rig.rag=null;
-    if(e.mon){setState(e,'ok');e.maxLife=e.life=MONSTER_STATS.life+${n}*MON_PER_HUNTER;e.vic=null;e.tool=null;e.stag=0;e.slow=0;e.hitT=-99;e.gang={};e.sd=0;e.ai=mkMonAI(0)}
+    if(e.mon){setState(e,'ok');e.maxLife=e.life=Math.round(monLife()*(1+monBonus(${n})));e.vic=null;e.tool=null;e.stag=0;e.slow=0;e.hitT=-99;e.gang={};e.sd=0;e.ai=mkMonAI(0)}
     else{setState(e,'ok');e.life=maxLife(e);e.en=enMax(e);e.limb=[1,1,1,1];e.brk=[0,0,0,0];e.wound=[0,0,0,0];e.cut=[0,0,0,0];e.by=null;e.kst=0;e.headless=0;e.torn=0;e.gore=0;e.dz=0;e.sd=0;e.ai=mkHumAI(e.id);
-     if('${kind}'=='armed'){const k=['axe','fork','shotgun','bar'][keep.indexOf(e)%4];e.tool={id:G.nid++,k,...(k=='shotgun'?{ammo:6}:{})};e.ai.brave=.95;e.ai.loyal=.95;e.ai.fear=0}
+     if('${kind}'=='armed'){const k=['axe','revolver','fork','shotgun'][keep.indexOf(e)%4];e.tool={id:G.nid++,k,...(k=='shotgun'?{ammo:2}:k=='revolver'?{ammo:6}:{})};e.ai.brave=.95;e.ai.loyal=.95;e.ai.fear=0}
      refreshHold(e)}}
    G.me=G.ents.find(e=>!e.mon);
    const t0=performance.now();let dead=null,lost=[];
    while(!G.winner&&G.t<${SECS}){T0+=${DT};logic(${DT});const m=monsters()[0];if(!alive(m)&&dead==null)dead=G.t;
     for(const h of hunters())if((!alive(h)||h.kst)&&!lost.find(x=>x.id==h.id))lost.push({id:h.id,t:+G.t.toFixed(0)})}
    const m=monsters()[0];
-   return {w:G.winner||'dawn',ttk:dead,lost:lost.length,lostT:lost.map(x=>x.t),mlife:Math.round(m.life),ml:m.maxLife,dmg:hunters().map(h=>Math.round(h.sd||0)),ms:Math.round(performance.now()-t0)}})()`);
+   return {n:hunters().length,w:G.winner||'dawn',ttk:dead,lost:lost.length,lostT:lost.map(x=>x.t),mlife:Math.round(m.life),ml:m.maxLife,dmg:hunters().map(h=>Math.round(h.sd||0)),ms:Math.round(performance.now()-t0)}})()`);
 }
 const rows = {};
 for (const kind of KINDS) for (const n of TEAMS) for (let i = 0; i < NIGHTS; i++) {

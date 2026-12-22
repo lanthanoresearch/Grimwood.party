@@ -835,6 +835,10 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
+  /* what the toughness means: its life (40-sim MON_TOUGH) in shots and blows (MON_GUN, MON_MELEE), and that it holds for
+     a monster played by a person too, unlike the AI monster row above it */
+  const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
+  $('toughH').textContent = `${L} life: about ${ceil(L / MON_GUN.revolver)} revolver shots or ${ceil(L / MON_MELEE.axe)} axe blows, whoever plays it. AI monster sets only how well the AI plays.`;
   $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
