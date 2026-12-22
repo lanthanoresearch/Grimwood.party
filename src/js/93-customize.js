@@ -145,8 +145,25 @@ $('bDice').onclick = () => custAsk('all');
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 
+/* ---------- nothing moves (owner message 105) ----------
+   Changing anything on this page only changes what its text and bars say: never the height of a row, of the page,
+   or where it is scrolled to. So a line whose words change is given the room of its longest wording from the start:
+   the longest versions sit in the same grid cell, unseen, and the shown one lies over them. The browser lays them
+   out like any text, so it holds at every width and text size. scripts/test-cust-still.mjs drags every slider and
+   presses every choice, and fails on any movement. */
+function steadyText(cls, longest) {
+  const box = el('div', 'steady ' + cls), show = el('span');
+  for (const t of new Set(longest)) { const g = el('i', null, t); g.setAttribute('aria-hidden', 'true'); box.append(g) }
+  box.append(show); box.show = show; return box;
+}
+/* the few longest of many wordings (the one with the most letters is not always the widest) */
+const longestOf = (L, n = 3) => [...new Set(L)].sort((a, b) => b.length - a.length).slice(0, n);
+
 /* ---------- building the panel ---------- */
 function custUI() {
+  /* the same page as already shown: new values in the same controls, nothing rebuilt */
+  const page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
+  if (CUST.page == page && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
   const tb = $('ctabs'); tb.textContent = '';
   for (const [v, n] of CTABS) {
@@ -155,14 +172,13 @@ function custUI() {
     b.onclick = () => { if (CUST.tab == v) return; CUST.tab = v; MENU.view = TAB_CAM[v]; MENU.spinT = 0; custUI(); $('cbody').scrollTop = 0 };
     tb.append(b);
   }
-  $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
-  $('bUndo').disabled = !CUST.undo.length;
+  custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (CUST.tab == 'feats') featsUI(d);
   else {
     /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,
        so the panel stays short; the camera frames the part being changed */
-    const F = fieldsOf(CUST.tab).filter(visible), subs = [...new Set(F.map(f => f.sub).filter(Boolean))];
+    const F = fieldsOf(CUST.tab), subs = [...new Set(F.map(f => f.sub).filter(Boolean))];
     let only = null;
     if (subs.length > 1) {
       CUST.sub = CUST.sub || {};
@@ -182,17 +198,18 @@ function custUI() {
       d.append(f.k == 'st' ? kitField(f) : f.type == 'gear' ? gearField(f) : fieldUI(f));
     }
   }
+  CUST.page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
   custValues();
+}
+function custHead() {
+  $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+  $('bUndo').disabled = !CUST.undo.length;
 }
 /* every control knows how to show the current value */
 const UPD = [];
-function custValues() {
-  for (const u of UPD) if (u.isConnected !== false) u();
-  /* a field that appears or disappears (a beard on a female body, a hat colour with no hat) rebuilds the list */
-  const sig = lookFields().filter(f => f.group == CUST.tab).map(f => visible(f) ? 1 : 0).join('');
-  if (CUST.sig != null && sig != CUST.sig) { CUST.sig = sig; custUI(); return }
-  CUST.sig = sig;
-}
+function custValues() { for (const u of UPD) u() }
+/* a field that has nothing to change right now (a hat colour with no hat on) keeps its place, dimmed, and says why */
+const OFF_WHY = {tc: 'No hat on', oc: 'Nothing over your shirt', beard: 'Not with this body'};
 function fieldUI(f) {
   const r = el('div', 'cf'); r.dataset.k = f.k;
   const head = el('div', 'cfh'), lab = el('span', 'cfl', f.name), val = el('span', 'cfv');
@@ -207,9 +224,9 @@ function fieldUI(f) {
     i.ondblclick = () => { set(AP0[f.k] ?? (f.min + f.max) / 2); custValues() };
     r.append(i);
     /* height and build change the stats a little (39-stats bodyMul): say how, right under the slider */
-    const nt = (f.k == 'h' || f.k == 'b') && typeof bodyMul == 'function' ? el('div', 'cfn') : null;
-    if (nt) { nt.style.cssText = 'font-size:.78em;opacity:.72;margin-top:.15em;min-height:1.2em'; r.append(nt) }
-    UPD.push(() => { if (document.activeElement !== i) i.value = ME.ap[f.k] ?? 0; val.textContent = fmt(+(ME.ap[f.k] ?? 0)); if (nt) nt.textContent = bodyNote(ME.ap, f.k) });
+    const nt = (f.k == 'h' || f.k == 'b') && typeof bodyMul == 'function' ? steadyText('cfn', longestOf(Array.from({length: 33}, (_, q) => bodyNote({...ME.ap, [f.k]: +f.min + (f.max - f.min) * q / 32}, f.k)))) : null;
+    if (nt) r.append(nt);
+    UPD.push(() => { const v = +(ME.ap[f.k] ?? 0); if (+i.value != v) i.value = v; val.textContent = fmt(v); if (nt) nt.show.textContent = bodyNote(ME.ap, f.k) });
   } else if (f.type == 'colour') {
     const w = el('div', 'sw'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = (f.opts || []).map((c, i) => {
@@ -225,6 +242,7 @@ function fieldUI(f) {
     r.append(w);
     UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => b.setAttribute('aria-checked', i == v)); val.textContent = '' });
   }
+  if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });
   return r;
 }
 /* what this slider alone does to the stats, e.g. "Run speed +3% · Footing −5% · Strength −3%" (nothing at the middle) */
@@ -297,7 +315,7 @@ const KIT_IC = {
 };
 /* feats: points added on top of the base, five at most in one thing */
 function featsUI(d) {
-  const left = el('p', 'fleft'); d.append(left);
+  const full = 'All ' + FPTS + ' points added. Take one away to move it.', left = steadyText('fleft', [full, FPTS + ' points left to add']); d.append(left);
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
     const t = el('div', 'fn'); t.append(el('b', null, n), el('span', null, FEAT_TXT[k] || ''));
@@ -316,7 +334,7 @@ function featsUI(d) {
   }
   UPD.push(() => {
     const u = used(), L = FPTS - u;
-    left.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left to add' : 'All ' + FPTS + ' points added. Take one away to move it.';
+    left.show.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left to add' : full;
     left.classList.toggle('done', L == 0);
     for (const r of rows) {
       const v = ME.ap[r.k]; r.v.textContent = '+' + v;

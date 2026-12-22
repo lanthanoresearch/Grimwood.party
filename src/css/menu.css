@@ -46,6 +46,11 @@ button:disabled{cursor:default}
 .csub{margin:14px 0 2px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
 .cf{display:grid;gap:9px;padding:12px 0;border-bottom:1px solid rgba(236,229,214,.08)}
 .cfh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--dim);font-size:15px}.cfv{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+/* text that changes while you drag: its longest wordings hold the room (93-customize steadyText), so nothing moves */
+.steady{display:grid}.steady>*{grid-area:1/1;font-style:normal;min-width:0}.steady>i{visibility:hidden}
+.cfv{min-width:4ch;text-align:right}.cfv::before{content:'\200b'}/* an empty value still holds its line */
+.cfn{font-size:.78em;line-height:1.35;color:var(--dim);font-variant-numeric:tabular-nums}
+.cf.off>:not(.cfh),.cf.off .cfl{opacity:.32}.cf.off .cfv{color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:15px;transition:background .15s,border-color .15s,color .15s}
 .chips button:hover{border-color:rgba(232,105,43,.7)}.chips button[aria-checked=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
@@ -79,14 +84,15 @@ button:disabled{cursor:default}
 .st{display:grid;gap:4px;padding:3px 6px;margin:0 -6px;border-radius:5px}
 .st.flash.good{animation:flashG 1.4s ease}.st.flash.bad{animation:flashR 1.4s ease}
 @keyframes flashG{0%{background:rgba(143,196,106,.22)}100%{background:transparent}}@keyframes flashR{0%{background:rgba(224,96,74,.22)}100%{background:transparent}}
-.sth{display:flex;align-items:baseline;gap:8px}.stn{flex:1;font-size:14px}.stv{font:400 16px/1 var(--serif);font-variant-numeric:tabular-nums}
-.std{font-size:12px;font-style:normal;opacity:0;min-width:0;white-space:nowrap}.std.show{opacity:1}.std.good{color:var(--good)}.std.bad{color:var(--bad)}.std.go{animation:dpop 2.6s ease both}
+/* one line each, whatever they say: the name, the number at a fixed width, and what just changed over the end of the name */
+.sth{--vw:62px;position:relative;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.stn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}.stv{min-width:var(--vw);text-align:right;font:400 16px/1 var(--serif);font-variant-numeric:tabular-nums}
+.std{position:absolute;right:calc(var(--vw) + 2px);bottom:0;padding:0 2px 0 14px;background:linear-gradient(90deg,transparent,rgba(12,14,12,.95) 12px);font-size:12px;font-style:normal;opacity:0;white-space:nowrap}.std.show{opacity:1}.std.good{color:var(--good)}.std.bad{color:var(--bad)}.std.go{animation:dpop 2.6s ease both}
 @keyframes dpop{0%{opacity:0;transform:translateY(6px)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
 .sbar{position:relative;height:6px;border-radius:3px;background:rgba(236,229,214,.09);overflow:hidden}
 .sbar i{position:absolute;top:0;bottom:0;left:0;transition:left .55s var(--ease),width .55s var(--ease)}
 .sb0{background:rgba(236,229,214,.5)}.sb1{background:var(--amber)}.sb2.good{background:var(--good)}.sb2.bad{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,rgba(224,96,74,.45) 3px 6px)}.sb2.z{opacity:0}
-.stb{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
-#sNote{margin-top:10px;line-height:1.35}
+.stb{font-size:12px;line-height:1.3;height:2.6em;overflow:hidden;color:var(--dim);font-variant-numeric:tabular-nums}
+#sNote{margin-top:10px;line-height:1.35;height:2.7em;overflow:hidden}
 #dragHint{position:absolute;bottom:calc(18px + var(--sb));left:calc(min(430px,40vw) + (100% - min(430px,40vw) - min(290px,26vw)) / 2);transform:translateX(-50%);font-size:14px;pointer-events:none;animation:fade 1s .8s both;letter-spacing:.04em}
 
 /* ---------- play ---------- */
