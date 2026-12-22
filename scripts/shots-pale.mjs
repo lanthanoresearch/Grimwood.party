@@ -32,7 +32,7 @@ for (const [name, hgt, yaw, d, fov, pt] of poses) {
   if (only.length && !only.includes(name)) continue;
   await E(`(()=>{const c=G.ents[0];const y=(c.yaw||0)+${yaw};const t=${hgt}<0&&c.rig.W&&c.rig.W.hea?add(c.rig.W.hea,[0,.05,0]):add(c.pos,[0,${hgt},0]);const D=[-Math.sin(y),${pt},-Math.cos(y)];const cam=madd(t,norm(D),-${d});window.__cf=[cam,D,${fov}];CAMV.force=window.__cf;return 0})()`);
   await tick(3);
-  await p.screenshot({path: `${out}/${name}.png`});
+  await p.screenshot({path: `${out}/${name}.png`, timeout: 400000});
   console.log('shot', name);
 }
 await b.close();
