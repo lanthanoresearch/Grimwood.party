@@ -122,7 +122,9 @@ await B.E(`window.__vm=()=>{const P=VC.peers.get(${JSON.stringify(ids.A)});if(!P
   window.__pitch=()=>{const P=VC.peers.get(${JSON.stringify(ids.A)}),sr=VC.ctx.sampleRate;P.big.getFloatTimeDomainData(P.bb);const x=P.bb.subarray(8192-3072);let best=0,bl=0;const e0=x.reduce((q,v)=>q+v*v,0)||1;for(let l=floor(sr/450);l<sr/60;l++){let c=0;for(let i=0;i+l<x.length;i++)c+=x[i]*x[i+l];c/=e0*(1-l/x.length);if(c>best){best=c;bl=l}}for(let k=2;k<=4;k++){const l=round(bl/k);let c=0;for(let i=0;i+l<x.length;i++)c+=x[i]*x[i+l];c/=e0*(1-l/x.length);if(c>best*.85){bl=l;break}}return sr/bl};0`);
 await sleep(1500);
 log('A:', JSON.stringify(await A.E(`({lv:VC.level,talk:VC.talk,floor:VC.floor,ctx:AU.ctx.state,tr:VC.track&&VC.track.readyState,mask:!!VC.maskNode,gate:VC.mic.gate.gain.value,send:[...VC.peers.values()].map(P=>[P.polite,!!P.send,P.send&&!!P.send.track,P.pc.connectionState])})`)));
-log('B:', JSON.stringify(await B.E(`(async()=>{const P=VC.peers.get(${JSON.stringify(ids.A)});const st=await P.pc.getStats();let r={};st.forEach(x=>{if(x.type=='inbound-rtp')r={bytes:x.bytesReceived,lvl:x.audioLevel}});return {ctx:VC.ctx.state,src:!!P.src,g:P.vol.gain.value,el:P.el&&P.el.paused,polite:P.polite,send:!!P.send,rule:P.rule,r}})()`)));
+log('B:', JSON.stringify(await B.E(`(async()=>{const P=VC.peers.get(${JSON.stringify(ids.A)});const st=await P.pc.getStats();let r={};st.forEach(x=>{if(x.type=='inbound-rtp')r={bytes:x.bytesReceived,samples:x.totalSamplesReceived}});return {ctx:VC.ctx.state,src:!!P.src,g:P.vol.gain.value,el:P.el&&P.el.paused,polite:P.polite,send:!!P.send,rule:P.rule,r}})()`)));
+/* a fresh connection takes a moment (longer on a busy machine) before the first sound comes out of it */
+await B.until(`__vm()>.004`, 'the first sound from A arrives', 40000);
 const lob = await B.E(`__lvl(1500)`);
 log('lobby level', lob.toFixed(4));
 ok(lob > .01, 'A is heard in the lobby (' + lob.toFixed(3) + ')');

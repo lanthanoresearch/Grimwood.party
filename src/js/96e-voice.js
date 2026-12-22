@@ -94,7 +94,7 @@ async function vMic() {
     const src = c.createMediaStreamSource(st), hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
     let head = src;
     /* masking runs on your own voice before anything is sent */
-    try { if (!VC.worklet) { const u = URL.createObjectURL(new Blob([voiceMaskSrc()], {type: 'text/javascript'})); VC.worklet = c.audioWorklet.addModule(u) } await VC.worklet; const m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m); head = m; VC.maskNode = m } catch (e) { VC.maskNode = null }
+    try { if (!VC.worklet) { const u = URL.createObjectURL(new Blob([voiceMaskSrc()], {type: 'text/javascript'})); VC.worklet = c.audioWorklet.addModule(u) } await VC.worklet; const m = new AudioWorkletNode(c, 'gw-mask', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: {mode: vcs('mask')}}); src.connect(m); head = m; VC.maskNode = m } catch (e) { VC.maskNode = null }
     head.connect(hp);
     const an = c.createAnalyser(); an.fftSize = 1024; hp.connect(an);
     const gate = c.createGain(); gate.gain.value = 0; hp.connect(gate);
@@ -160,7 +160,7 @@ function vPeer(id) {
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
     if (s == 'connected') P.up = Date.now();
-    if (s == 'failed') { try { pc.restartIce() } catch (e) { vDrop(id) } }
+    if (s == 'failed') { try { pc.restartIce() } catch (e) { vDrop(id, 'failed') } }
   };
   /* the impolite side starts: one two-way audio line */
   if (!P.polite) { P.tr = pc.addTransceiver('audio', {direction: 'sendrecv'}); P.send = P.tr.sender }
@@ -174,7 +174,7 @@ async function vSignal(m) {
   if (!VC.live || !m.d || !LB.players.some(p => p.id == m.from)) return;
   const d = m.d;
   let P = VC.peers.get(m.from);
-  if (P && d.s && P.rsid && P.rsid != d.s) { if (!d.hi && (!d.sdp || d.sdp.type != 'offer')) return; vDrop(m.from); P = null }
+  if (P && d.s && P.rsid && P.rsid != d.s) { if (!d.hi && (!d.sdp || d.sdp.type != 'offer')) return; vDrop(m.from, 'renew'); P = null }
   P = P || vPeer(m.from); if (!P) return;
   if (d.s && !P.rsid) P.rsid = d.s;
   if (d.hi) return;            // a fresh connection on their side: ours (made just now if needed) offers
@@ -192,9 +192,11 @@ async function vSignal(m) {
     } else if ('c' in d) { try { await pc.addIceCandidate(d.c || null) } catch (e) { if (!P.ignore) throw e } }
   } catch (e) { console.warn('voice', e && e.message) }
 }
-function vDrop(id) {
+function vDrop(id, why) {
   const P = VC.peers.get(id); if (!P) return;
   VC.peers.delete(id);
+  /* the last few hang-ups and why, for looking into a voice that would not stay up */
+  (VC.drops = VC.drops || []).push([id, why || '', Math.round((Date.now() - P.at) / 1e3)]); if (VC.drops.length > 12) VC.drops.shift();
   try { P.pc.close() } catch (e) {}
   for (const n of [P.src, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an]) if (n) try { n.disconnect() } catch (e) {}
   if (P.el) { P.el.srcObject = null; P.el = null }
@@ -211,7 +213,7 @@ function vSendOne(P) {
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 Net.on.rtc = m => {
-  if (m.from == 'server') { if (m.err == 'peer' && m.peer) { vDrop(m.peer); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
+  if (m.from == 'server') { if (m.err == 'peer' && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
   vSignal(m);
 };
 /* who has voice on: tiny messages ('vs'), and the talking lights */
@@ -223,7 +225,7 @@ function vSay(now) {
 Net.on.vs = m => {
   const was = VC.vs[m.from] || {};
   VC.vs[m.from] = {on: m.on ? 1 : 0, t: m.t ? 1 : 0, at: Date.now(), no: was.no};
-  if (!m.on) { vDrop(m.from); return }
+  if (!m.on) { vDrop(m.from, 'off'); return }
   if (VC.live && !VC.peers.has(m.from) && LB.players.some(p => p.id == m.from) && !(was.no && Date.now() - was.no < 60e3)) { const P = vPeer(m.from); if (P && !P.polite) vSay(true) }
   vListUI();
 };
@@ -316,10 +318,14 @@ function vTick() {
   for (const P of VC.peers.values()) {
     /* gone from the game, or silent for long: hang up */
     const vs = VC.vs[P.id];
-    if (!LB.players.some(p => p.id == P.id) || !vs || Date.now() - vs.at > 12e3) { vDrop(P.id); continue }
+    /* (a live connection is proof enough that they are there: a busy phone can go quiet for a while, so only a
+       connection that is not up is hung up after 12 s without news; a connected one after 45 s) */
+    const quiet = !vs ? 1e9 : Date.now() - vs.at, up = P.pc.connectionState == 'connected';
+    if (!LB.players.some(p => p.id == P.id)) { vDrop(P.id, 'left'); continue }
+    if (quiet > (up ? 45e3 : 12e3)) { vDrop(P.id, 'quiet'); continue }
     /* not connected for 20 s (never came up, or lost and ICE could not restart): hang up, try again in 10 s */
     if (P.pc.connectionState == 'connected') P.downAt = 0; else if (!P.downAt) P.downAt = Date.now();
-    if (P.downAt && Date.now() - P.downAt > 20e3) { vDrop(P.id); VC.vs[P.id].no = Date.now() - 50e3; continue }
+    if (P.downAt && Date.now() - P.downAt > 20e3) { vDrop(P.id, 'down'); VC.vs[P.id].no = Date.now() - 50e3; continue }
     const r = vRule(P.id, Net.id), vol = pplGet(P.id, 'mv') ? 0 : pplGet(P.id, 'vol') ?? 1;
     let g = 0, fc = 16000, wet = 0, sp = 0;
     if (r == 'flat') g = 1;
