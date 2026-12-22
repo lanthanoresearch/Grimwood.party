@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Optional: a TURN relay for voice chat on this same server (coturn). install.sh does not run this.
-# Run as root after install.sh:   bash /opt/grimwood/deploy/install-turn.sh
+# A TURN relay for voice chat on this same server (coturn), for players behind strict NATs (phone networks).
+# install.sh runs this every time (TURN=0 skips it); by hand, as root:   bash /opt/grimwood/deploy/install-turn.sh
 # Uses the game's own domain (from the Caddy setup) for TLS, opens 3478 (UDP/TCP), 5349 (TCP) and the relay
-# ports 49160-49400 (UDP), and gives the game server the shared secret. Safe to run again (keeps the secret).
+# ports 49160-49400 (UDP), and gives the game server the shared secret. Safe to run again (keeps the secret, and
+# restarts the game server only when its relay settings changed).
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 APT="apt-get -y -o DPkg::Lock::Timeout=600"
@@ -36,8 +37,14 @@ sed -i 's/^#\?TURNSERVER_ENABLED=.*/TURNSERVER_ENABLED=1/' /etc/default/coturn 2
 ufw allow 3478 >/dev/null; ufw allow 5349/tcp >/dev/null; ufw allow 49160:49400/udp >/dev/null
 
 mkdir -p /etc/systemd/system/grimwood.service.d
-(umask 077; printf '[Service]\nEnvironment=GW_TURN_SECRET=%s\nEnvironment=GW_TURN_URLS=turn:%s:3478?transport=udp,turn:%s:3478?transport=tcp,turns:%s:5349?transport=tcp\n' "$SECRET" "$DOM" "$DOM" "$DOM" > /etc/systemd/system/grimwood.service.d/turn.conf)
+CONF=/etc/systemd/system/grimwood.service.d/turn.conf
+OLD=$(cat "$CONF" 2>/dev/null || true)
+(umask 077; printf '[Service]\nEnvironment=GW_TURN_SECRET=%s\nEnvironment=GW_TURN_URLS=turn:%s:3478?transport=udp,turn:%s:3478?transport=tcp,turns:%s:5349?transport=tcp\n' "$SECRET" "$DOM" "$DOM" "$DOM" > "$CONF")
 systemctl daemon-reload
-systemctl enable --now coturn
-systemctl restart coturn grimwood
-echo "TURN relay on $DOM (3478, 5349). The game server now hands out relay credentials."
+systemctl enable coturn >/dev/null 2>&1 || true
+systemctl restart coturn
+# the game server reads the relay settings when it starts
+[ "$OLD" = "$(cat "$CONF")" ] || systemctl restart grimwood
+sleep 1
+if systemctl is-active --quiet coturn; then echo "TURN relay on $DOM (3478, 5349). The game server hands out relay credentials."
+else echo "coturn did not start: see journalctl -u coturn"; exit 1; fi

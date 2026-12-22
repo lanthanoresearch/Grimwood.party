@@ -2,11 +2,16 @@
 
 Voice chat goes straight between players' browsers (WebRTC, encrypted). The game server only passes the
 connection offers between adults in the same game (`rtc` messages, see docs/PROTOCOL.md) and hands out the
-addresses to try (`ice`). Most connections work with STUN alone. When both players are behind strict NATs
-(some phone networks, offices, schools) the audio needs a relay: a TURN server. Without one those players simply
-do not hear each other; nothing else breaks.
+addresses to try (`ice`). Most connections work with STUN alone. When a player is behind a strict NAT (phones on
+mobile data behind carrier NAT, offices, schools) the audio needs a relay: a TURN server. Without one those players
+do not hear each other (the Voice tab and a message tell them the connection could not be made, and it retries);
+nothing else breaks.
 
-## On our own server (optional)
+## On our own server (installed by install.sh)
+
+`deploy/install.sh` runs `deploy/install-turn.sh` every time it runs (a fresh install, and every update that
+changes the installer), so the live server sets up its relay by itself. `TURN=0 bash install.sh` skips it. If it
+fails, the install goes on and voice uses direct links only. By hand:
 
     bash /opt/grimwood/deploy/install-turn.sh
 
@@ -19,8 +24,9 @@ ports (3478 UDP/TCP, 5349 TCP, 49160-49400 UDP), and writes the systemd drop-in
     Environment=GW_TURN_SECRET=<the shared secret>
     Environment=GW_TURN_URLS=turn:<domain>:3478?transport=udp,turn:<domain>:3478?transport=tcp,turns:<domain>:5349?transport=tcp
 
-`install.sh` does not run it and does not need it: without `GW_TURN_SECRET` the server hands out STUN only.
-Running `install.sh` again (updates) leaves the drop-in and coturn alone.
+Without `GW_TURN_SECRET` the server hands out STUN only. Running it again keeps the secret, and restarts the game
+server only when the relay settings changed. The game server says at start which it is: `voice relay (TURN): ...`
+in `journalctl -u grimwood`.
 
 ## How the credentials work
 
@@ -41,7 +47,8 @@ A hosted TURN service with the same REST scheme works too: set the two variables
 
 ## Checking it
 
-- `systemctl status coturn`, `tail /var/log/turnserver.log`
+- `systemctl status coturn`, `journalctl -u coturn` (coturn logs to the journal)
+- `journalctl -u grimwood | grep 'voice relay'` shows the relay addresses the game hands out
 - In a browser: https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/ with a username and
   password made as above; a `relay` candidate means it works.
 - Bandwidth: about 40-60 kbit/s each way per relayed pair. The config caps one user at 12 allocations and
