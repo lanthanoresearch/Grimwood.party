@@ -143,34 +143,56 @@ What made it feel recorded-then-sent, found by measuring (`scripts/test-voice-la
 - **Opus**: 10 ms packets (was 20), no DTX, mono 32 kb/s, in-band FEC; the listener asks for the smallest jitter
   buffer (`jitterBufferTarget` 0). The connection is never remade or renegotiated to talk (the test counts it: 0).
 - **The echo-cancel loop** (voices sent through a local WebRTC loop so the browser's echo cancelling hears them) costs
-  65-85 ms of its own. It is now left out with headphones or a headset (told by the device names) and when the browser
-  cancels echo from all sound (`echoCancellation: 'all'`); with speakers it stays (else the others hear themselves).
-  It too uses 10 ms packets and the smallest jitter buffer.
+  the listener 65-100 ms of its own. It is now used only where, and only while, it is needed:
+  - Not in Chrome (or Edge) on a computer: its echo cancelling already covers everything the browser plays. Measured
+    with a loudspeaker-to-microphone rig (`scripts/test-voice-echo.mjs`, a PulseAudio null sink as the room): plain Web
+    Audio comes back 46 dB quieter, as good as through the loop (39 dB). A safety net listens anyway: if the microphone
+    follows what is played for some seconds, the loop comes on (`vEchoTick`; found in about 5-10 s of talk with Chrome's
+    wide cancelling switched off; about one false alarm in 50 hours of simulated talk, which only costs the loop's delay).
+  - Not with headphones or a headset (told by the device names), nor where the device cancels all sound ('all').
+  - On phones and in other browsers it stays, but with push to talk only while you hold the key: until then nothing
+    of your microphone goes out, so there is nothing to cancel. It stays connected and is switched into at the press;
+    the canceller has the echo within 0.3 s. With an open mic there it is always on.
+- **Sound left waiting in a queue.** A stream entering Web Audio waits in a small queue, and what piled up in it while
+  the page was busy (loading, a voice just connecting) stayed: 10-40 ms for the rest of the game, different every time.
+  The source node is now made again, in a quiet moment, once a connection has settled and after a hiccup (`vStall`).
 - Not delays: the proximity gain follows distance, not speech, so a first word is never faded in; nothing is played
   through a media element's buffer (the muted element only lets Chrome hand the stream to Web Audio); relay (TURN) is
   used only when a direct path fails.
 
-Measured on this machine (two pages through the real server, a sharp tone burst into the microphone chain, probes
-in the listener's graph; ms, median of 4-12; the machine was very busy (load ~60 on 4 cores), so the test runs the
-browser at real-time priority; "ear" is what goes to the speakers with headphones, "+loop" with speakers):
+Measured on this machine (two pages through the real server, a sharp tone burst into the microphone chain, probes in
+the listener's graph; ms, medians; load 40-60 on 4 cores, so the test runs the browser at real-time priority). "ear" is
+what goes to the speakers wherever the loop is not used; "+loop" is with it (the probe's own 21 ms taken off). Before:
+the voice files of the release branch, full run (and the same cases in two more runs in brackets); after: the last full
+run (and the range over the two short runs and one full run made with the same code before it).
 
 | case | before: ear | before: +loop | after: ear | after: +loop |
 |---|---|---|---|---|
-| open mic, first word after silence (no change) | 160 (gate 34) | 272 | 86 (gate 1) | 171 |
-| open mic, running speech | 124 | 222 | 84 | 169 |
-| push to talk, from the press | 125 | 223 | 85 | 170 |
-| push to talk, first press of a game | 1015, then 754 for the next minute | 1113 | 95 (128 if the site must ask first) | 187 |
-| after a pause in the speaker's sound | (swelled as above) | | 109 | 200 |
-| Default male, first word / running | 258 / 140 | 354 / 236 | 121 / 110 | 227 / 206 |
-| Default male, push to talk | 118-140 | 213-235 | 100-108 | 194-202 |
-| Default female, first word / running | 187 / 141 | 282 / 236 | 134 / 100 | 234 / 183 |
-| Default female, push to talk | 118-140 | 213-240 | 113 | 203-204 |
+| No change, open mic, first word after silence | 137 (147, 163) | 220 | 67 (84-92) | 163 |
+| No change, open mic, running speech | 94 (104, 112) | 176 | 65 (81-97) | 141 |
+| No change, push to talk, from the press | 96 (99, 115) | 169 | 66 (73-89) | 142 |
+| No change, first press of a game | 977 (993, 1000) | 1049 | 66 (82-89) | 142 |
+| No change, first press, the site must ask first | 1000 (991, 1002) | 1080 | 89 (103-116) | 165 |
+| No change, push to talk, a word soon after that | 578 (530, 571) | 651 | 68 (72-88) | 144 |
+| No change, after a pause in the speaker's sound | 139 | 212 | 69 | 139 |
+| Default male, first word / running | 249 / not usable (buffer still at 1.8 s) | 322 / - | 77 / 78 | 153 / 153 |
+| Default male, press / key held, then a word | 234 / 120 | 307 / 193 | 76 / 85 | 146 / 155 |
+| Default female, first word / running | 160 / 122 | 233 / 195 | 90 / 89 | 159 / 159 |
+| Default female, press / key held, then a word | 100 / 122 | 172 / 195 | 83 / 81 | 153 / 150 |
 
-In-graph delays (do not depend on load): gate 0-50 ms -> under 2 ms; push to talk -> under 3 ms; mask 40 / 38 ms ->
-19 / 25-29 ms; Opus packet 20 -> 10 ms (and a shorter encoder look-ahead). The rest of the ~85 ms here is the
-jitter buffer (30-60 ms on this starved machine; less on a quiet one), Chrome's hand-over of a remote stream to Web
-Audio (~20 ms) and its capture buffering. Targets met: under 150 ms with no change and under 200 ms masked, with
-headphones; with speakers the echo-cancel loop adds ~85 ms on top (still under 200 ms with no change).
-Run: `node scripts/build.mjs && RT=1 node scripts/test-voice-latency.mjs` (as root for `RT`; `MASKS=off,m,f REPS=6`).
-Not verifiable here: real phones and real networks (the jitter buffer adapts to the real line; the loop's cost on a
-phone), and whether a given Android phone's own echo cancelling makes the loop unnecessary there.
+Who hears what: a computer with Chrome or Edge, anyone with headphones, and a phone on push to talk with the key up get
+the "ear" column (before, with speakers, always "+loop"). A phone with an open mic, or while its key is held, gets
+"+loop". So on speakers the usual wait went from about 170-220 ms (over 1 s after a first press) to about 65-90 ms.
+The first word after silence with a phone's open mic is the only "no change" case over 150 ms (163), and the first
+press that has to ask for the microphone (165).
+
+In-graph delays (do not depend on load): the gate 0-50 ms (a check every 50 ms) -> under 2 ms; push to talk -> under
+3 ms; the mask 40 / 38 ms -> 19 / 25-29 ms (from sound to sound; the burst's first trace comes through after 10-14, before
+23-25); the Opus packet 20 -> 10 ms. What is left of the ~65 ms: a 10 ms packet and its encoding, the jitter buffer (27-35 ms
+on this busy machine), and two 10 ms steps where Chrome hands the sound over.
+Run: `node scripts/build.mjs && RT=1 node scripts/test-voice-latency.mjs` (as root for `RT`; `MASKS=off,m,f REPS=6`), and
+`RT=1 PULSE_SERVER=... node scripts/test-voice-echo.mjs` (its header says how to make the room).
+Also fixed: a quick tap on the very first press, let go while the microphone was still opening, left it sending; a
+microphone that is unplugged or taken by a phone call is replaced by the one there is.
+Not verifiable here: real phones and real networks (the jitter buffer adapts to the real line), and Chrome on Windows and
+macOS (the same echo cancelling as the Linux build tested here; the safety net is there if it is not).

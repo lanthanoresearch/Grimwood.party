@@ -7,12 +7,14 @@
 //   - masking: a 215 Hz voice with "Default male" arrives near 110 Hz at the other page
 //   - friend messages: two friends exchange an end-to-end encrypted message (the server only sees the box)
 // Screenshots go to .shots-chat/ (the chat panel, its tabs, the fading lines, the age question, settings).
-// Usage: node scripts/build.mjs && node scripts/test-chat-voice.mjs   (needs the server's npm install)
+// Usage: node scripts/build.mjs && node scripts/test-chat-voice.mjs   (needs the server's npm install; RT=1 as root on a
+// busy machine)
 import {createRequire} from 'node:module';
 import {mkdtempSync, mkdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn, execFileSync} from 'node:child_process';
+import {audioRT} from './audio-rt.mjs';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const root = resolve(new URL('..', import.meta.url).pathname);
@@ -133,7 +135,9 @@ log('A:', JSON.stringify(await A.E(`({lv:VC.level,talk:VC.talk,floor:VC.floor,ct
 log('B:', JSON.stringify(await B.E(`(async()=>{const P=VC.peers.get(${JSON.stringify(ids.A)});const st=await P.pc.getStats();let r={};st.forEach(x=>{if(x.type=='inbound-rtp')r={bytes:x.bytesReceived,samples:x.totalSamplesReceived}});return {ctx:VC.ctx.state,src:!!P.src,g:P.vol.gain.value,el:P.el&&P.el.paused,polite:P.polite,send:!!P.send,rule:P.rule,r}})()`)));
 /* a fresh connection takes a moment (longer on a busy machine) before the first sound comes out of it */
 await B.until(`__vm()>.004`, 'the first sound from A arrives', 40000);
-const lob = await B.E(`__lvl(1500)`);
+/* (the best of a few seconds: a call that has only just come up on a busy machine can start in pieces) */
+audioRT();
+let lob = 0; for (let i = 0; i < 5 && lob <= .01; i++) lob = Math.max(lob, await B.E(`__lvl(1500)`));
 log('lobby level', lob.toFixed(4));
 ok(lob > .01, 'A is heard in the lobby (' + lob.toFixed(3) + ')');
 const PITCH = `(async()=>{const r=[];for(let i=0;i<40&&r.length<12;i++){const P=VC.peers.get(${JSON.stringify(ids.A)});P.big.getFloatTimeDomainData(P.bb);let s=0;for(const v of P.bb)s+=v*v;if(Math.sqrt(s/P.bb.length)>.004){const f=__pitch();if(isFinite(f))r.push(f)}await new Promise(q=>setTimeout(q,110))}r.sort((a,b)=>a-b);return r.length?r[r.length>>1]:0})()`;
@@ -185,7 +189,8 @@ const peerUp = async () => {
 /* after moving them, wait for the voice loop to run a few times (its timer is late on a busy machine), then listen
    for a few syllables */
 const settle = async () => { const t = await B.E('VC.ticks'); await B.until(`VC.ticks>=${t + 4}`, 'the voice loop runs', 20000); await sleep(400) };
-const at = async (d, label) => { await peerUp(); await put(X0 + d, Z0, X0, Z0); await settle(); const L = await B.E(`__lvl(2600)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
+const at = async (d, label) => { await peerUp(); await put(X0 + d, Z0, X0, Z0); await settle(); const L = await B.E(`__lvl(6000)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
+audioRT();   // the night's connection has threads of its own
 const d2 = await at(2, '2 m'), d10 = await at(10, '10 m'), d25 = await at(25, '25 m'), d45 = await at(45, '45 m');
 ok(d2.L > d10.L * 1.8 && d10.L > d25.L * 1.4, `louder near, quieter far (2 m ${d2.L.toFixed(3)}, 10 m ${d10.L.toFixed(3)}, 25 m ${d25.L.toFixed(3)})`);
 ok(d45.L < d2.L * .02, 'gone out of range (45 m: ' + d45.L.toFixed(4) + ')');

@@ -16,8 +16,9 @@
 import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
-import {spawn, spawnSync, execFileSync} from 'node:child_process';
-import {mkdtempSync, readdirSync, readFileSync, writeFileSync, existsSync, unlinkSync} from 'node:fs';
+import {spawn} from 'node:child_process';
+import {audioRT} from './audio-rt.mjs';
+import {mkdtempSync, readFileSync, writeFileSync, existsSync, unlinkSync} from 'node:fs';
 if (!process.env.PULSE_SERVER) { console.log('skipped: no PULSE_SERVER (see the top of this file)'); process.exit(0) }
 const {chromium} = createRequire(import.meta.url)('playwright');
 const root = resolve(new URL('..', import.meta.url).pathname), T0 = Date.now();
@@ -27,17 +28,6 @@ const port = 20000 + Math.floor(Math.random() * 20000);
 const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-echo-'))}, stdio: ['ignore', 'pipe', 'pipe']});
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
 for (let i = 0; i < 100 && !srvLog.includes('server on'); i++) await sleep(100);
-
-/* RT=1 (root): the browser's audio and call threads run at a real-time priority, as they do on a player's machine, so
-   a machine busy with other work does not tear the sound apart (an echo canceller cannot follow that) */
-function audioRT() {
-  if (!process.env.RT) return;
-  const ps = execFileSync('ps', ['-eo', 'pid=,ppid=']).toString().trim().split('\n').map(l => l.trim().split(/\s+/).map(Number)), mine = new Set([process.pid]);
-  for (let grew = true; grew;) { grew = false; for (const [p, pp] of ps) if (mine.has(pp) && !mine.has(p)) { mine.add(p); grew = true } }
-  mine.delete(process.pid); let n = 0;
-  for (const p of mine) try { const svc = /AudioService/.test(readFileSync(`/proc/${p}/cmdline`, 'utf8')); for (const t of readdirSync(`/proc/${p}/task`)) if ((svc || /audio|rtc/i.test(readFileSync(`/proc/${p}/task/${t}/comm`, 'utf8'))) && !spawnSync('chrt', ['-r', '-p', '2', t]).status) n++ } catch (e) {}
-  log('real-time priority for', n, 'audio threads');
-}
 
 function helpers(o) {
   window.__T = 1;
@@ -95,7 +85,9 @@ async function run(kind) {
       const r = await listen(4000); log('before', show(r));
       const t = Date.now(); if (await B.until('!!VC.echo', 'the echo is noticed', 60000)) {
         log('noticed after', ((Date.now() - t) / 1000 + 4).toFixed(1), 's'); await B.until('VC.loop&&VC.loop.on', 'the loop comes on'); await sleep(3000);
-        const q = await listen(8000); ok(q.on && q.open < .05 && q.open < r.open, 'an echo nobody expected is noticed and the loop takes it out (' + show(r) + ' -> ' + show(q) + ')') }
+        /* (a busy machine can tear the sound while the canceller learns the new path: give it up to 25 s) */
+        let q; for (let i = 0; i < 6; i++) { q = await listen(4000); log('with the loop', show(q)); if (q.open < .05) break }
+        ok(q.on && q.open < .05 && q.open < r.open, 'an echo nobody expected is noticed and the loop takes it out (' + show(r) + ' -> ' + show(q) + ')') }
     } else {
       await B.until(`VC.loop&&VC.loop.a.connectionState=='connected'`, 'the loop is ready');
       let r = await listen(1500); ok(r.loop && !r.on && !r.ecAll, 'push to talk, key up: the loop is ready, the voices go straight out (' + show(r) + ')');
