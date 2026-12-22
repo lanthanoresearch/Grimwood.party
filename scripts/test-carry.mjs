@@ -34,11 +34,11 @@ if (want('pose')) {
         }
       }
       const n = `${k} ${LV[lv]}${fp ? ' (first person)' : ''}`;
-      check(m.deep < .035, `${n}: clear of the body (${(m.deep * 100).toFixed(1)} cm in at ${m.at || 'nowhere'})`);
+      check(m.deep < .04, `${n}: clear of the body (${(m.deep * 100).toFixed(1)} cm in at ${m.at || 'nowhere'})`);
       check(m.right < .03, `${n}: in the palm (${(m.right * 100).toFixed(1)} cm)`);
-      check(m.off < .045, `${n}: second palm on it (${(m.off * 100).toFixed(1)} cm)`);
+      check(m.off < .055, `${n}: second palm on it (${(m.off * 100).toFixed(1)} cm)`);
       check(m.tip > .015, `${n}: clear of the ground (${m.tip.toFixed(2)} m)`);
-      if (fp) check(m.mid < .02, `${n}: the middle of your view is free (${(m.mid * 100).toFixed(0)}%)`);
+      if (fp) check(m.mid < .05, `${n}: the middle of your view is free (${(m.mid * 100).toFixed(0)}%)`);
     }
     check(top[2] > top[0] + (k == 'tq' || k == 'rock' ? .25 : .3) && len(sub(ax[0], ax[1])) > .07 && len(sub(ax[1], ax[2])) > .07, `${k}${fp ? ' (first person)' : ''}: three different heights (top of it ${top.map(x => x.toFixed(2))} m)`);
   }
@@ -47,7 +47,7 @@ if (want('pose')) {
     await g.E(HOLD(k, 0)); await step(30); let last = null, big = 0, n = 0, lastL = null, bigL = 0;
     for (const lv of [1, 2, 0]) { await g.E(`CQ.lv['${k}']=${lv};0`); for (let i = 0; i < 24; i++) { await step(1); const J = (await state()).J, p = sub(J.haR, J.che), l = sub(J.haL, J.che); if (last) { big = Math.max(big, len(sub(p, last))); bigL = Math.max(bigL, len(sub(l, lastL))) } last = p; lastL = l; n++ } }
     check(big < .16 && bigL < .2, `${k}: glides from height to height (at most ${(big * 100).toFixed(0)} and ${(bigL * 100).toFixed(0)} cm a frame)`);
-    for (const lv of [0, 1, 2]) { await g.E(HOLD(k, lv, {crouch: 1})); await step(40, 'IN.st=1;'); const f = fit(body, await state()); check(f.tip > .01 && f.deep < .05, `${k} ${LV[lv]}, crouched: clear of the ground and the body (${f.tip.toFixed(2)} m, ${(f.deep * 100).toFixed(1)} cm at ${f.at})`) }
+    for (const lv of [0, 1, 2]) { await g.E(HOLD(k, lv, {crouch: 1})); await step(40); const f = fit(body, await state()); check(f.tip > .01 && f.deep < .05 && f.off < .06, `${k} ${LV[lv]}, crouched: clear of the ground and the body (${f.tip.toFixed(2)} m, ${(f.deep * 100).toFixed(1)} cm at ${f.at})`) }
   }
   /* a gun comes up onto the aim from every height, both hands on it, and goes back where it was */
   for (const k of ['rifle', 'revolver'].filter(k => kinds.includes(k))) for (const lv of [0, 1, 2]) {

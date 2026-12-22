@@ -169,3 +169,20 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
      aiming stops the run: one consistent rule on keyboard, controller and touch);
    - heavier weapons slow you a little more; speed eases in and out rather than snapping;
    - the client's prediction (72-netsync) uses exactly the same speeds as the host, so nobody rubber-bands.
+
+### Status (message 102): done
+
+- **Carrying**: `src/js/48b-carry.js` (poses, control, cue, touch button, memory for the night). Heights 0, 1, 2 in the input as
+  `I.th` (the light) and `I.cw` (the tool), on the entity and in the snapshot as `th` and `cw`. The bindings keep their old names
+  (`torch`, `torchDn`), so saved keys still work; the setting keeps its key `S.torch` and is called Carry height.
+  With a light and a weapon in hand: a tap moves the light, holding the same key, button or touch button moves the weapon, and so
+  does the wheel while the key is held. The cue on the screen says so the first few times.
+  Low is at your side in one hand for anything two-handed; the second hand takes hold again for a blow, the aim, or a higher carry.
+  Lying flat has its own one way of holding things (11b-crawl) and does not change with the height.
+- **Speed**: `src/js/43b-pace.js`, one place for the speed of people and the creature, used by the host and by the prediction.
+  Aiming: 60% of the speed you would have, less 2.2% for every kilo held (a revolver 58%, a rifle 52%). Rule: aiming wins and
+  stops a run on every input; with run still held (or tapped on) it runs again when the aim comes down.
+- **The small differences**: raised, a blow comes 5% sooner and you are 4% easier to make out; low, 3% harder.
+- **Checks** (Node, no browser): `scripts/test-pace.mjs`, `scripts/test-carry.mjs`; pictures: `scripts/probe-carry.mjs`
+  (every kind, three heights, outside and first person; walk, run, crouch, flat, aim); the button and cue in a browser:
+  `scripts/shots-carry-hud.mjs`.

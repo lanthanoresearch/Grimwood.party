@@ -102,7 +102,7 @@ export const MESHES = `{knife:knifeMesh,hatchet:hatchetMesh,machete:macheteMesh,
 export const KINDS = ['shotgun', 'rifle', 'revolver', 'fork', 'spear', 'axe', 'shovel', 'sledge', 'bat', 'bar', 'stick', 'knife', 'machete', 'hatchet', 'pan', 'rock', 'tq'];
 /* alone on flat ground: everyone else far away and without a mind */
 export const ALONE = `window.__NOPOST=1;(()=>{const m=G.me;for(const o of G.ents)if(o!==m){o.ai=null;o.pos=[m.pos[0]+80+o.id*3,0,m.pos[2]+80];o.pos[1]=terrainH(o.pos[0],o.pos[2])}return 0})()`;
-export const HOLD = (k, lv, o = {}) => `(()=>{const m=G.me;setState(m,'ok');m.anim=null;m.cd=0;m.aq=0;m.act=null;m.use=null;m.en=100;m.life=maxLife(m);m.bal=0;m.stum=0;m.vel=[0,0,0];m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=${o.crouch ? 1 : 0};S.fp=${o.fp ? 'true' : 'false'};CAMV.hide=null;m.fpv=${o.fp ? 1 : 0};m.limb=[1,1,1,1];
+export const HOLD = (k, lv, o = {}) => `(()=>{const m=G.me;setState(m,'ok');m.anim=null;m.cd=0;m.aq=0;m.act=null;m.use=null;m.en=100;m.life=maxLife(m);m.bal=0;m.stum=0;m.vel=[0,0,0];m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=INM.st=0;INM.taps=[];INM.prone=${o.crouch == 2 ? 1 : 0};IN.d.crouch=${o.crouch == 1 ? 1 : 0};m.getup=m.gdn=0;S.fp=${o.fp ? 'true' : 'false'};CAMV.hide=null;m.fpv=${o.fp ? 1 : 0};m.limb=[1,1,1,1];
   m.lt=${o.light ? `{id:G.nid++,k:'${o.light}',fuel:200,lit:1}` : 'null'};m.tool=${k ? `{id:G.nid++,k:'${k}',ammo:${o.ammo ? 2 : 0},dry:1}` : 'null'};refreshHold(m);
   carryNight();CQ.lv={};${k ? `CQ.lv['${k}']=${lv};` : ''}${o.light ? `CQ.lv['${o.light}']=${o.ltLv ?? 1};` : ''}return 0})()`;
 /* the state to draw or measure, as JSON */
