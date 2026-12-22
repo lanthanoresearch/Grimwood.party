@@ -81,14 +81,16 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await shot('2-up');
   /* it moves: still, walking, running, hurt, the monster near */
   const tf = () => E(`$('phM').style.transform`);
-  const still = await tf(); await p.waitForTimeout(300); const still2 = await tf();
-  ok(still != still2, tag + ': it bobs with breathing even standing still');
-  /* (the springs and timers run on real time: a slow frame moves them on, never in slow motion) */
-  await E(`G.me.vel=[0,0,5.6];0`); await p.waitForTimeout(300); const run1 = await tf(); await p.waitForTimeout(160); const run2 = await tf();
+  /* the most it moves between drawn frames .1 to .3 s apart, over 1.5 s of its own time (a busy machine may draw none for a while) */
+  const sway = async () => { let a = await tf(), m = 0, t = await E(`PH.t`); const end = t + 1.5; while (t < end) { const t0 = t; for (let i = 0; i < 400 && (t = await E(`PH.t`)) < t0 + .1; i++) await p.waitForTimeout(25); const c = await tf(); m = Math.max(m, diff(a, c)); a = c; if (t == t0) break } return m };
   const num = t => (t.match(/-?[\d.]+/g) || []).map(Number);
   const diff = (a, c) => num(a).reduce((s, v, i) => s + Math.abs(v - (num(c)[i] || 0)), 0);
-  console.log(tag, 'breath diff', diff(still, still2).toFixed(1), 'run diff', diff(run1, run2).toFixed(1));
-  ok(diff(run1, run2) > diff(still, still2), tag + ': running swings it more than breathing');
+  const calm0 = await sway();
+  ok(calm0 > 0, tag + ': it bobs with breathing even standing still');
+  /* (the springs and timers run on real time: a slow frame moves them on, never in slow motion) */
+  await E(`window.__run=1;(()=>{const f=()=>{if(__run){G.me.vel=[0,0,5.6];requestAnimationFrame(f)}};f()})();0`); await p.waitForTimeout(300); const run0 = await sway(); await E(`__run=0;0`);
+  console.log(tag, 'breathing moves it', calm0.toFixed(1), 'running', run0.toFixed(1));
+  ok(run0 > calm0, tag + ': running swings it more than breathing');
   await E(`window.__hm=0;(()=>{const f=()=>{__hm=Math.max(__hm,PH.hurt);if(__hm<.3)requestAnimationFrame(f)};f()})();G.me.vel=[0,0,0];G.me.life-=20;0`);
   ok(await until(`__hm>.3`, 20000), tag + ': hurt: a jolt');
   await E(`const m=G.ents.find(e=>e.mon);m.pos=[G.me.pos[0]+6,G.me.pos[1],G.me.pos[2]];0`); await until(`PH.fear>.3`, 20000);
@@ -144,7 +146,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
     h = await hand('light', `G.me.tool=null;G.me.lt={id:9002,k:'flash',fuel:200,lit:1}`);
     ok(h.hand == 1 && h.in && h.mid > .5 && h.props.includes('flash'), tag + ', ' + f + ': a flashlight in the left stays, the phone is in the right ' + JSON.stringify(h));
     h = await hand('both', `G.me.tool={id:9001,k:'axe'};G.me.lt={id:9002,k:'flash',fuel:200,lit:1}`);
-    ok(h.hand == 1 && h.props.includes('flash') && !h.props.includes('axe'), tag + ', ' + f + ': both hands full: the light stays on, the axe is put away while you read ' + JSON.stringify(h));
+    ok(h.hand == 1 && h.props.includes('flash') && h.props.includes('axe') == !fp, tag + ', ' + f + ': both hands full: the light stays on, ' + (fp ? 'the axe is put away while you read ' : 'your figure keeps the axe ') + JSON.stringify(h));
     h = await hand('gun', `G.me.tool={id:9003,k:'shotgun',ammo:0};G.me.lt=null`);
     ok(h.hand == 0 && h.props.some(m => /shotgun/.test(m)), tag + ', ' + f + ': a long gun stays in the right hand, the left lets go of it for the phone ' + JSON.stringify(h));
     await shot('9-gun-' + (fp ? 'fp' : 'tp'));
