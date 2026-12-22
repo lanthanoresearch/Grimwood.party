@@ -257,9 +257,11 @@ addEventListener('keydown', e => {
 addEventListener('mousedown', e => {
   if (!BCAP || BCAP.dev != 'kb' || !BCAP.armed) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  /* the click this press makes must not press whatever is under the pointer */
-  const eat = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); removeEventListener('click', eat, true); removeEventListener('auxclick', eat, true) };
-  addEventListener('click', eat, true); addEventListener('auxclick', eat, true); setTimeout(() => { removeEventListener('click', eat, true); removeEventListener('auxclick', eat, true) }, 600);
+  /* the click this press makes must not press whatever is under the pointer; only that button's own click (a left
+     click after a middle one taken here is the next thing you meant to press) */
+  const b = e.button, ty = b == 0 ? 'click' : 'auxclick';
+  const eat = ev => { if (ev.button != b) return; ev.preventDefault(); ev.stopImmediatePropagation(); removeEventListener(ty, eat, true) };
+  addEventListener(ty, eat, true); setTimeout(() => removeEventListener(ty, eat, true), 600);
   bindGot('M' + e.button);
 }, true);
 addEventListener('wheel', e => {

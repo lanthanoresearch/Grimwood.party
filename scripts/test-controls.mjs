@@ -81,10 +81,15 @@ if (want('kb')) {
   /* a mouse button and the wheel */
   await slot('Drop what you hold', 1).click(); await p.waitForTimeout(120); await p.mouse.move(640, 300); await p.mouse.down({button: 'middle'}); await p.mouse.up({button: 'middle'});
   check((await J(`bindsOf('kb','drop')[1]`)) == 'M1', 'mouse: middle click set as the second Drop');
-  await slot('Look left', 0).click(); await p.waitForTimeout(120); await p.mouse.move(640, 300); await p.mouse.wheel(0, 120); await p.waitForTimeout(250)/* the wheel call does not wait for the page to handle it */;
+  await slot('Look left', 0).click(); await p.waitForTimeout(120); await p.mouse.move(640, 300); await p.mouse.wheel(0, 120);
+  /* the real wheel goes through the compositor, which on a loaded machine can take seconds to hand it to the page:
+     wait for it, and if it never comes send the page's own wheel event (the same listener takes both) */
+  for (let i = 0; i < 20 && await J('!!BCAP'); i++) await p.waitForTimeout(150);
+  if (await J('!!BCAP')) await E(`dispatchEvent(new WheelEvent('wheel',{deltaY:120,cancelable:true}));0`);
   /* the wheel already lowers the torch: it asks; keep it for both */
+  const wst = await J(`JSON.stringify({BCAP,BCON:BCON&&{a:BCON.a,tok:BCON.tok},n:document.querySelectorAll('.bcon').length})`);
   const wc = await p.isVisible('#pane .bcon'); if (wc) await p.locator('#pane .bcon button', {hasText: 'Use it for both'}).click();
-  check(wc && (await J(`[bindsOf('kb','lookL')[0],bindsOf('kb','torchDn')[0]]`)).join() == 'WD,WD', 'mouse: wheel down for Look left asks (it lowers the torch), and Use it for both keeps it on both');
+  check(wc && (await J(`[bindsOf('kb','lookL')[0],bindsOf('kb','torchDn')[0]]`)).join() == 'WD,WD', `mouse: wheel down for Look left asks (it lowers the torch), and Use it for both keeps it on both${wc ? '' : ' ' + wst}`);
   /* Backspace empties a slot; Esc keeps the old one */
   await slot('Look left', 0).click(); await p.keyboard.press('Backspace');
   check((await J(`bindsOf('kb','lookL')[0]`)) == null, 'keyboard: Backspace empties a slot');
