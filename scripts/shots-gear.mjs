@@ -53,7 +53,7 @@ for (const [name, ap] of Object.entries(looks)) {
   /* the things to find, laid out in front of them, and a full belt */
   if (name == 'items') await E(`(()=>{const c=G.ents[1],f=[Math.sin(c.yaw),0,Math.cos(c.yaw)],r=[f[2],0,-f[0]];c.pk={med:1,rv:6,sg:4};c.tool={id:8e5+9,k:'revolver',ammo:6};refreshHold(c);
     const at=(a,b)=>{const x=c.pos[0]+f[0]*a+r[0]*b,z=c.pos[2]+f[2]*a+r[2]*b;return[x,terrainH(x,z)+.05,z]};
-    [['rounds',.7,-.35,{n:6}],['shells',.75,-.12,{n:4}],['med',.8,.15],['decoy',.7,.45],['decoy',1.3,-1.1,{on:G.t-10,up:1}]].forEach(([k,a,b,o],i)=>G.items.push({id:8e5+i,k,p:at(a,b),yaw:c.yaw+i,...(o||{})}));return 0})()`);
+    [['rounds',.7,-.35,{n:6}],['shells',.75,-.12,{n:4}],['med',.8,.15],['decoy',.7,.45],['decoy',.3,-.8,{on:G.t-10,up:1}]].forEach(([k,a,b,o],i)=>G.items.push({id:8e5+i,k,p:at(a,b),yaw:c.yaw+i,...(o||{})}));return 0})()`);
   if (run) await E(`(()=>{const c=G.ents[1];c.vel=[0,0,4.5];return 0})()`);
   await tick(4);
   for (const [pn, [hgt, yaw, d, fov, pt]] of Object.entries(poses)) {
