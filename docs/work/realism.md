@@ -1,0 +1,25 @@
+# Stream: realism (hands, faces and people as real as they can be)
+
+## Owner's words (message 118, verbatim; also in docs/OWNER_REQUESTS.md)
+"Allow to chose right or left hand dominant. And also make hands and faces and everything as realistic as possible"
+
+Read docs/work/characters2.md. stream/characters2 (unmerged, about 4,500 lines) has better hair, cloth, headwear, textures and monster sculpt and fur: start
+from it, take what is better than what is live, and merge it with next2, garments and body-build (one human.bin bake: see garments' modest.mjs; no
+nudity, no skin through clothes, message 104).
+
+## Order of work: what players see most, first
+1. **Your own hands** in first person: they fill the screen. Real proportions, knuckles, tendons that move with the fingers, nails with an edge and a
+   moon, creases at the joints and palm, veins, pores, dirt and small cuts, wetness, blood that dries. Fingers wrap what they hold with no gap and
+   no finger through it: every weapon, tool, light, ledge, tree, the phone. Relaxed when empty, tense when gripping, shaking when afraid or cold.
+2. **Faces** at talking distance, by torch and by moon: skin with depth (light softening through ears and nose), pores, uneven colour, stubble, brows and lashes
+   as hairs, wet eyes that focus on what matters and dart, lids that follow them, lips and teeth that are not painted on. Real expression: calm, listening,
+   strain, fear, pain, shock, dead. Mouths move with voice chat. No two AI people look alike; no doll stare, no wax.
+3. **Bodies and movement of weight**: necks, shoulders and elbows that bend without pinching; breathing you can see; breath in cold air.
+4. **Hair and clothes** as in stream/characters2, with wind, rain and wet looks ready for weather.md.
+5. **The monsters** to the same bar.
+
+## Bar and limits
+- Judge by pictures next to real photographs in the mind's eye, never by lists: close-ups at 1 m, 2 m and 5 m of eight different people, all skin tones, both
+  sexes, young and old, six lights; hands holding every item, first person, high and low quality. Anything that looks like a doll is not done.
+- Detail costs only near the eye: far people cost what they do now, phones keep their frame rate and memory (measure before and after).
+- CC0 sources only (GitHub, npm, PyPI reachable), recorded in assets/CREDITS.md. Never nude, never sexualised.
