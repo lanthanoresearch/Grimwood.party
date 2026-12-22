@@ -99,7 +99,8 @@ void main(){
    else if(uCover.y>.5&&p.y>${HUMNECK.toFixed(3)}&&fE+ns*.5<0.)surf=7;
    else if(uCover.x>.5&&fC+ns>0.)surf=6;
    else if(uHair.w>.5&&fS+(fb(p*vec3(160.,40.,160.))-.5)*.006>0.)surf=4;
-   else if(uHair.y>0.&&fBe+(fb(p*120.)-.5)*.006>0.&&lips<.5)surf=5;
+   /* a beard thins out hair by hair at its edge (no hard painted outline), and runs up into sideburns to the hairline */
+   else if(uHair.y>0.&&lips<.5&&(smoothstep(-.0055,.0035,fBe+(fb(p*90.)-.5)*.003)>v3(p*1300.)*.9+.05||p.y>1.6&&p.y<1.7&&abs(p.x)>.062&&fBe>-.016&&fS>-.022&&p.z>-.01))surf=5;
    else if(uHair.z>0.&&mous>.5)surf=5;
    float f=fb(p*14.);
    if(surf==0){/* skin */skin=true;A=uPal[0];
@@ -131,6 +132,15 @@ void main(){
     g+=nz3(p*vec3(26.,17.,26.))*.75+vec3(sin(p.y*900.),sin(p.x*900.),0.)*.06;float dt=smoothstep(.5,.7,fb(p*8.+9.));A=mix(A,vec3(.05,.038,.026),dt*.45);R=.85;sp=.03;tr=.12;}
    else if(surf==2){/* trousers: twill, a side seam, mud low on the legs */A=uPal[2];float tw=sin((p.x+p.y)*1400.)*.5+.5;A*=.65+.6*f;A*=.9+.15*tw;g=nz3(p*vec3(22.,13.,22.))*.7;
     vec3 nr=normalize(vNr);float ss=smoothstep(.05,.025,abs(nr.z))*step(.4,nr.x*sign(p.x))*step(p.y,.98);A*=1.-.4*ss;g+=vec3(0.,0.,ss*.6);
+    /* cloth, not tights: creases behind and over the knees, folds stacked above the boots, wrinkles fanning from the
+       crotch, a cargo pocket with its flap on the outside of each thigh, slanted front pockets, a belt line */
+    float kn=exp(-pow((p.y-.52)/.055,2.)),cr=sin(p.y*230.+fb(p*28.)*7.)*kn;
+    float an=smoothstep(.36,.27,p.y)*smoothstep(.17,.22,p.y),ab=sin(p.y*300.+fb(p*40.)*5.)*an;
+    float ct=smoothstep(.9,.8,p.y)*smoothstep(.68,.78,p.y)*smoothstep(.07,.02,abs(abs(p.x)-.05)),cw=sin((p.y-abs(p.x)*1.6)*320.)*ct;
+    g+=vec3(0.,cr*.55+ab*.7+cw*.4,0.);A*=1.-.16*max(cr,0.)-.2*max(ab,0.)-.12*max(cw,0.);
+    float sd=step(.45,nr.x*sign(p.x));vec2 pq=abs(vec2(p.z-.02,p.y-.655))-vec2(.048,.058);float pk=smoothstep(.0035,.0005,abs(max(pq.x,pq.y)))*sd;
+    float fl=smoothstep(.0035,.0005,abs(p.y-.7))*step(abs(p.z-.02),.05)*sd;A*=1.-.42*max(pk,fl);g+=vec3(0.,fl*.8,0.)+nr*pk*.3;A*=1.+.08*step(max(pq.x,pq.y),0.)*sd;
+    float fp=smoothstep(.0035,.0005,abs((abs(p.x)-.095)*1.3-(.975-p.y)))*step(.9,p.y)*step(p.y,.985)*step(.3,nr.z);A*=1.-.45*fp;
     float mu=smoothstep(.55,.12,p.y+.25*(f-.5));A=mix(A,vec3(.055,.04,.028),mu*.7);R=.88;sp=.03;tr=.1;}
    else if(surf==3){/* boots: leather, laces up the front, a rubber sole */A=uPal[3];float lth=fb(p*90.);A*=.6+.7*f;A*=.85+.3*lth;g=nz3(p*400.)*.25;R=.42;sp=.14;
     vec3 nb=normalize(vNr);float dz=p.z-${HUMLAND.ankZ.toFixed(3)};float fr=step(.025,dz)*step(dz,.115)*step(p.y,${(HUMLAND.boot - .008).toFixed(3)})*step(.07,p.y)*step(.35,nb.y+nb.z);float lc=abs(abs(p.x)-${HUMLAND.ankX.toFixed(3)}-dz*.12);float lace=step(lc,.017)*fr*smoothstep(.35,.0,abs(fract(p.y*95.)-.5)-abs(lc*30.-.25));A=mix(A,vec3(.05,.045,.035),lace*.8);
@@ -174,8 +184,8 @@ void main(){
    float b=max(smoothstep(.021,.015,abs(p.y-1.04)),smoothstep(.021,.015,abs(p.y-1.16)));b=max(b,smoothstep(.019,.013,abs(abs(p.x)-.09))*step(1.17,p.y));
    A=mix(A,vec3(.42,.42,.4),b);R=mix(.72,.18,b);sp=mix(.05,1.1,b);g=nz3(p*vec3(90.,60.,90.))*.3;}
   else if(M==21){/* thermal cloak: olive ripstop outside, crinkled foil inside */
-   if(gl_FrontFacing){float rs=max(step(.93,fract(p.x*80.+p.z*80.)),step(.93,fract(p.y*80.)));A=vec3(.048,.054,.03)*(.75+.4*f)*(1.-.18*rs);R=.74;sp=.05;g=nz3(p*vec3(40.,15.,40.))*.6;}
-   else{float cr=fb(p*60.);A=vec3(.42,.42,.44)*(.7+.4*cr);g=nz3(p*140.)*1.5;R=.12;sp=1.;}}
+   if(gl_FrontFacing&&vM.z<.9){float rs=max(step(.93,fract(p.x*80.+p.z*80.)),step(.93,fract(p.y*80.)));A=vec3(.048,.054,.03)*(.75+.4*f)*(1.-.18*rs);R=.74;sp=.05;g=nz3(p*vec3(40.,15.,40.))*.6;}
+   else{float cr=fb(p*60.);A=vec3(.15,.15,.16)*(.7+.4*cr);g=nz3(p*140.)*1.5;R=.12;sp=.8;}}
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kn=sin(vD.x*43.98+sin(vD.y*420.)*.9)*.5+.5,rw=smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.));
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35;R=.98;sp=.01;tr=.2;}}
