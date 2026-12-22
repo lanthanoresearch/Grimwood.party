@@ -74,15 +74,15 @@ function paleHead() {
   /* a gaunt, almost human face with nothing where the eyes should be: a heavy brow over smooth hollows */
   c([0, 2.255, .1], [0, 2.235, .15], .066, .052, H, 0, .04, {s: [.9, 1, 1]});
   m([.048, 2.282, .156], [.006, 2.29, .172], .019, .018, H, 0, .03);
-  /* the sockets: deep pits gone dark inside, with what is left of an eye far back in each, a small milky bead */
-  m([.044, 2.248, .19], [.042, 2.25, .2], .026, .026, H, 12, .022, {sub: 1});
+  /* the sockets: deep pits (their own shadow darkens them), with what is left of an eye far back in each, a small milky bead */
+  m([.044, 2.248, .19], [.042, 2.25, .205], .026, .026, H, 0, .022, {sub: 1});
   m([.041, 2.25, .158], [.041, 2.25, .158], .0052, .0052, H, 8, .004);
   /* cheekbones over sunken cheeks */
   m([.062, 2.24, .135], [.072, 2.232, .07], .02, .017, H, 0, .02);
   m([.062, 2.2, .125], [.062, 2.195, .07], .022, .022, H, 0, .035, {sub: 1});
   /* no nose to speak of: a flat bridge and two slits */
   c([0, 2.25, .2], [0, 2.218, .21], .014, .016, H, 0, .02);
-  m([.009, 2.212, .224], [.015, 2.224, .2], .0075, .0065, H, 12, .006, {sub: 1});
+  m([.009, 2.212, .224], [.015, 2.224, .2], .0075, .0065, H, 0, .006, {sub: 1});
   /* the upper jaw: a wide, lipless grin that runs back nearly to the ears */
   c([0, 2.19, .175], [0, 2.185, .09], .034, .05, H, 0, .03, {s: [1.25, .55, 1]});
   m([.07, 2.18, .06], [.072, 2.17, .05], .018, .018, H, 0, .02);
