@@ -3,13 +3,13 @@
 // a river to a place well over on the other side (and from the water's edge, already wading, and from far along the
 // river, where the straight way runs beside it), the way the Objectives task sends the nearest two to a radio or a
 // car. Each trip must end at the place, in good time for the walk; the times are printed.
-// Usage: node scripts/test-ai-rivers.mjs [seeds=3,4] [trips per river=5]
+// Usage: node scripts/test-ai-rivers.mjs [seeds=3,4] [trips per river=5] [only trip number n]
 import {nodeSim} from './lib-node-sim.mjs';
-const SEEDS = (process.argv[2] || '3,4').split(',').map(Number), TRIPS = +(process.argv[3] || 5);
+const SEEDS = (process.argv[2] || '3,4').split(',').map(Number), TRIPS = +(process.argv[3] || 5), ONLY = process.argv[4] == null ? -1 : +process.argv[4];
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++ };
 for (const seed of SEEDS) {
-  const S = nodeSim({seed, land: 1, ai: 1, monsters: 0, hunters: 2});
+  const S = nodeSim({seed, land: 1, ai: 1, monsters: 0, hunters: 2, rand: 1});
   const E = S.ev;
   /* the hunter goes where it is told (in place of the Objectives task, which is where 50-ai asks for it) and nothing
      else gets in: the player far off and out of it, no items to fetch */
@@ -28,13 +28,15 @@ for (const seed of SEEDS) {
       if((kind!='edge'&&!dry(a[0],a[1]))||(kind=='edge'&&(!wQ(a[0],a[1])||wBad({pos:[a[0],0,a[1]],ai:{}},a[0],a[1])>.3))||!dry(b[0],b[1]))continue;
       out.push([kind,[a[0],surf(a[0],a[1],500),a[1]],[b[0],surf(b[0],b[1],500),b[1]]]);k++}
     return JSON.stringify(out)})()`));
-  for (const [kind, a, b] of trips) {
+  for (const [n, [kind, a, b]] of trips.entries()) {
+    if (ONLY >= 0 && ONLY != n) continue;
+    S.rand(n);   // the same trip every time, whichever ran before it
     const D = Math.hypot(b[0] - a[0], b[2] - a[2]);
-    E(`{const h=hunters().find(x=>x.ai);h.pos=${JSON.stringify(a)};h.vel=[0,0,0];h.state='ok';h.life=h.maxLife||100;h.en=100;h.ai.wx=null;h.ai.dto=null;h.ai.goal=null;h.ai.gt=G.t+1e4;__GO={id:h.id,T:${JSON.stringify(b)}};globalThis.__H=h}0`);
+    E(`{const h=hunters().find(x=>x.ai);h.pos=${JSON.stringify(a)};h.vel=[0,0,0];h.state='ok';h.life=h.maxLife||100;h.en=100;for(const k of['wx','dto','goal','nogo','wdg','wtr','wsh','nw','wno'])h.ai[k]=null;h.ai.wok=h.ai.wsok=h.ai.unst=0;h.ai.gt=G.t+1e4;__GO={id:h.id,T:${JSON.stringify(b)}};globalThis.__H=h}0`);
     /* in good time: four times the straight walk at a stroll, and two minutes to find the way over */
     const lim = 120 + D / 1.4 * 1.6;
     let t = 0, got = false, wet = 0;
-    while (t < lim) { S.step(30); t += 1; if (E('__H.wL!=null')) wet++; if (E(`dist2(__H.pos,__GO.T)<4`)) { got = true; break } }
+    while (t < lim) { S.step(30); t += 1; if (E('__H.wL!=null')) wet++; if (process.env.TRACE && t % +process.env.TRACE == 0) console.log(t, E(process.env.WHY || `__H.pos.map(v=>v.toFixed(1))+' '+__H.state+' '+(__H.wsw?'swimming ':'')+JSON.stringify(__H.ai.wx,(k,v)=>k=='R'?0:typeof v=='number'?+v.toFixed(1):v)`)); if (E(`dist2(__H.pos,__GO.T)<4`)) { got = true; break } }
     const where = E(`__H.pos.map(Math.round).join(',')`);
     ok(got, `seed ${seed}, from ${kind == 'edge' ? 'the water\'s edge' : kind == 'along' ? 'along the river' : 'a bank'} ${a.map(Math.round).join(',')} to ${b.map(Math.round).join(',')} (${Math.round(D)} m straight): ${got ? 'there in ' + t + ' s' : 'not there after ' + Math.round(lim) + ' s, at ' + where + ', ' + E('__H.ai.why')}, ${wet} s in water`);
   }

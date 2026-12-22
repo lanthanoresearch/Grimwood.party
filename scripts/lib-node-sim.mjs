@@ -4,8 +4,9 @@
 // run reliably on a crowded machine where headless browsers get killed for memory.
 // Usage: const S = nodeSim({seed:'ESC1', land:1, ai:0}); S.ev('G.me.pos'); S.step(30, {mz:1});
 import {nodeWorld} from './lib-node-world.mjs';
-export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1} = {}) {
-  const W = nodeWorld();
+export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1, rand} = {}) {
+  /* rand: a number makes Math.random repeatable (S.rand(n) starts it again) */
+  const W = nodeWorld({seed: rand});
   const ev = W.ev;
   ev('gl=document;audioInit=()=>{};0');
   const ents = [{id: 1, own: 'me', name: 'Me', ap: {}}];
@@ -20,7 +21,7 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
     grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);
      if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}};0`);
   return {
-    ev, W,
+    ev, W, rand: W.rand,
     /* n frames of 1/30 s with my input I (world-axis move mx/mz, run, jump, stance...) */
     step: (n = 1, I = {}) => ev(`for(let i=0;i<${n};i++)__frame(1/30,${JSON.stringify(I)});0`),
     json: s => JSON.parse(ev(`JSON.stringify(${s})`)),
