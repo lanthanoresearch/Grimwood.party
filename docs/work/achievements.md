@@ -55,3 +55,12 @@ all while the Achievements page is open. Settings, Notifications tab, under Achi
 "Pop-ups" (Right away / After the night / Off) and "Bell".
 Tests: scripts/test-ach-node.mjs (Node, in the release gate), scripts/test-ach.mjs and scripts/shots-ach.mjs (browser; the
 toast rules, grouping, invites, the setting and the page layout are checked there).
+
+## Added later by the owner (message 96; verbatim in docs/OWNER_REQUESTS.md)
+
+> Also make a filter for your completed achievements in your achievements page.
+
+A filter on the Achievements page: **All / Done / Not yet** (a three-way segmented control in the page header, beside the totals),
+working together with the categories (e.g. Done + Combat). The category counts stay "done/total"; an empty result says so plainly
+("Nothing done here yet" / "All done here"). It is remembered between visits, reachable with keyboard, controller (the D-pad stays
+inside the page) and touch, and fits a 360 px tall sideways phone and an upright phone.

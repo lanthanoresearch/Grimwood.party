@@ -344,6 +344,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **95.** Make sure that when you're using first-person view, you look down, you're not seeing the meaty part of the person, or if you're in the monster running or a person running, you're not seeing the inside of their head and stuff like that. But when you look down, you're like seeing your torso and stuff, like you naturally should, and nothing looks glitched out or broken.
 
+**96.** Also make a filter for your completed achievements in your achievements page.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
