@@ -4,7 +4,7 @@
 let HUM = null;                      // {va, lods:[[offset,count]], nv, head}
 let HUMF = .002, HUMNECK = 1.45, HUMSPLIT = 1.05, HUMEYE = null, HUMLAND = null;
 const HUMV = 44;                     // bytes per vertex (see the bake for the layout)
-const HUMVER = 1;                    // bump whenever human.bin is re-baked (assets are cached for a day)
+const HUMVER = 2;                    // bump whenever human.bin is re-baked (assets are cached for a day)
 const HGRIP = {L: [0, 0, 1], R: [0, 0, 1]};  // rest-pose direction a held rod runs through each fist
 let HFING = null;                    // finger chains per hand, rest pose: [{j:[3 joints], a:[3 axes]}] x5
 let CHNB = BN;                       // bone matrices the shader gets (18 on GPUs with few vertex uniforms)
@@ -33,18 +33,19 @@ const VAOBUF = new WeakMap();
 function delVAO(va) { if (!va) return; for (const b of VAOBUF.get(va) || []) gl.deleteBuffer(b); VAOBUF.delete(va); gl.deleteVertexArray(va) }
 function charVAO(vtx, idx, morph) {
   const va = gl.createVertexArray(), bufs = [], buf = () => { const b = gl.createBuffer(); bufs.push(b); return b }; VAOBUF.set(va, bufs); gl.bindVertexArray(va);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf()); gl.bufferData(gl.ARRAY_BUFFER, vtx, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf()); gl.bufferData(gl.ARRAY_BUFFER, vtx, gl.STATIC_DRAW); charAttr();
+  if (morph) { gl.bindBuffer(gl.ARRAY_BUFFER, buf()); gl.bufferData(gl.ARRAY_BUFFER, morph, gl.STATIC_DRAW); morphAttr() }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  gl.bindVertexArray(null); return va;
+}
+/* the layout itself, for the buffer bound now (the body's buffers are shared by every cut body, 14d-cover) */
+function charAttr() {
   const at = (l, n, t, nm, o) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, t, nm, HUMV, o) };
   at(0, 3, gl.FLOAT, false, 0); at(1, 4, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(7, 4, gl.UNSIGNED_BYTE, true, 20);
   gl.enableVertexAttribArray(8); gl.vertexAttribIPointer(8, 4, gl.UNSIGNED_BYTE, HUMV, 24);
   at(9, 4, gl.BYTE, false, 28); at(10, 4, gl.BYTE, false, 32); at(11, 4, gl.UNSIGNED_BYTE, true, 36); at(14, 4, gl.UNSIGNED_BYTE, true, 40);
-  if (morph) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf()); gl.bufferData(gl.ARRAY_BUFFER, morph, gl.STATIC_DRAW);
-    [3, 4, 5, 6, 13].forEach((l, k) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.SHORT, false, 30, k * 6) });
-  }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-  gl.bindVertexArray(null); return va;
 }
+const morphAttr = () => [3, 4, 5, 6, 13].forEach((l, k) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.SHORT, false, 30, k * 6) });
 /* fingers ride the hand when the shader only has the 18 main bones */
 function fold18(vtx, nv) { if (CHNB >= BN) return; for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) { const o = i * HUMV + 24 + k; if (vtx[o] >= 18) vtx[o] = vtx[o] < 33 ? 7 : 10 } }
 
@@ -82,7 +83,7 @@ function parseHuman(buf) {
   HUMEYE = {L: {c: f3(H.eye.L.c), ax: f3(H.eye.L.ax)}, R: {c: f3(H.eye.R.c), ax: f3(H.eye.R.ax)}};
   HUMF = H.fieldUnit; HUMNECK = H.joints.nec[1] - .06;
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
-  femFix(vtx, mor, nv);
+  if (!H.femFixed) femFix(vtx, mor, nv);
   fold18(vtx, nv);
   /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
   HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
@@ -125,6 +126,7 @@ const irisOf = A => A.sk > 4 ? IRIS[1] : IRIS[(A.sk * 7 + A.hc * 3 + (A.c1 || 0)
 function drawChars(P, vp, f, LU, cam, ents) {
   gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0});
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
+  gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
   const main = !!LU, hq = Q === QUAL.high;
   for (const e of ents) try {
     if (f && !f(e)) continue;
@@ -141,12 +143,21 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uKind: 0, uMorph: [fem, A.b || 0, 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7], uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
-    const body = () => { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3 };
+    /* what is worn, and the body without the parts it covers (14d-cover): always together, so skin is never drawn under
+       cloth. Someone with a lost limb, torn or in pieces also gets the inside of the covered parts (never their outside) */
+    const near = d < (hq ? 9 : 6), hurt = e.only >= 0 || e.gib && e.gib != 'wipe' || e.headless || e.torn || (e.cut && e.cut.some(x => x)), wn = wornFor(e, A, near);
+    if (wn && wn.b) lod = clamp(lod, wn.b.l0, wn.b.l1);
+    setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
+    const body = () => {
+      if (!wn || !wn.b) { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; return }
+      const L = wn.b.lods[lod], I = wn.b.inner[lod]; gl.bindVertexArray(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;
+      if (hurt && main && I[1]) { const c = gl.isEnabled(gl.CULL_FACE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, I[1], gl.UNSIGNED_SHORT, I[0] * 2); gl.cullFace(gl.BACK); if (!c) gl.disable(gl.CULL_FACE) }
+    };
     const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
     /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
-    const outfit = () => { const o = outfitFor(A, d < (hq ? 9 : 6)); if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
+    const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
     if (e.only >= 0) { body(); outfit(); continue }
-    if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); kit(); continue }
+    if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
     if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
     body(); outfit(); kit();

@@ -127,7 +127,8 @@ function drapeAt(F, i) {
 const bodyP = (F, i) => [F.P[i * 3], F.P[i * 3 + 1], F.P[i * 3 + 2]], bodyN = (F, i) => [F.N[i * 3], F.N[i * 3 + 1], F.N[i * 3 + 2]];
 
 /* ---------- a small mesh in the character vertex layout ---------- */
-function obNew() { return {p: [], n: [], w: [], b: [], m: [], mat: [], tip: [], vr: [], d: [], ao: [], ix: [], cv: new Set()} }
+function obNew() { return {p: [], n: [], w: [], b: [], m: [], mat: [], tip: [], vr: [], d: [], ao: [], ix: [], cv: new Set(), under: new Uint8Array(HUM.nv)} }
+/* under: which of the body's vertices lie under the cloth: 1 close-fitting, 2 loose (14d-cover cuts the body away there) */
 /* cv: the vertices of surfaces that cover the body (their normals face away from it): the fit test (scripts/test-outfit-fit.mjs) checks no skin comes out through them */
 /* w, b: four weights (0..255) and bones; ms: the body vertex whose shape morphs it shares (-1 none) */
 function obV(o, p, n, w, b, ms, mat, tip = 0, vr = 0, d0 = 0, d1 = 0, ao = 1) {
@@ -201,6 +202,15 @@ function* bodyLayer(o, F, tris, sel, opt) {
     map[i] = obV(o, madd(p, n, T[i]), n, w, b, i, mat, opt.tip ? opt.tip(i) : 0, opt.vr ? opt.vr(i) : 0, 0, 0, F.u8[i * 44 + 15] / 127); o.cv.add(map[i]); return map[i];
   };
   for (let i = 0; i < nv; i++) { if ((i & 2047) == 0 && outLate()) yield; T[i] = sel(i) }
+  /* what it covers: the body it is made on, and what its hanging hem hangs over (not where a coat is split) */
+  const hm = opt.hem; let y0 = 9; if (hm) for (let i = 0; i < nv; i++) if (T[i] > 0 && hm.test(i)) y0 = min(y0, FP[i * 3 + 1]);
+  for (let i = 0; i < nv; i++) {
+    if (T[i] > 0) o.under[i] = max(o.under[i], hm && FP[i * 3 + 1] < y0 + .1 ? 2 : 1);
+    else if (hm && FP[i * 3 + 1] < y0 + .02 && FP[i * 3 + 1] > y0 - hm.len && F.arm[i] < .1 && F.hand[i] < .02) {
+      if (hm.split) { const a = abs(atan2(FP[i * 3], FP[i * 3 + 2] - envCz(opt.env, y0))); if (a < hm.split + .05 || PI - a < hm.split + .05) continue }
+      o.under[i] = 2;
+    }
+  }
   /* edges used by one triangle only are the cloth's open edges */
   const E = new Map(), i0 = o.ix.length;
   for (let t = 0; t < tris.length; t += 3) {
@@ -435,6 +445,8 @@ function tubeMesh(o, pts, mat, closed, vr = .5) {
    fringed. Nothing hangs down the middle of the chest. Built on this body's neck and chest (its envelope, 14c), over
    whatever is worn: out(y) is how far the clothes under it stand off the body at height y. */
 function scarfMesh(o, F, E, out) {
+  /* its rolls cover the neck all round, from the collar to under the jaw */
+  for (let i = 0; i < F.nv; i++) if (F.arm[i] < .15 && F.hand[i] < .02) { const p = bodyP(F, i), b = (1 - cos(atan2(p[0], p[2]))) * .5; if (p[1] > lerp(1.462, 1.485, b) && p[1] < lerp(1.53, 1.555, b) && hypot(p[0], p[2]) < .1) o.under[i] = max(o.under[i], 1) }
   const sv0 = o.mat.length, EN = F.envN;
   const nbOf = y => clamp((y - 1.46) / .09) * .8;
   /* a roll round the neck: lower and further out in front, bunched where the front end comes out from under it */
@@ -593,7 +605,7 @@ function* outfitGen(A, fine) {
     scarfMesh(o, F, ER, ov);
   }
   yield;
-  return obPack(o);
+  const cov = yield* coverGen(F, o.under, fine), r = obPack(o); r.cov = cov; return r;
 }
 /* the outfit to draw: the fine one near the camera once built (asked for here), else the light one */
 function outfitFor(A, near) {
@@ -616,7 +628,7 @@ function outfitFor(A, near) {
 function outfitPut(C, k, m) {
   C.set(k, m);
   /* its buffers go with it (12-human delVAO: the GPU memory leak fixed for the kits) */
-  if (C.size > 40) { const [f] = C.keys(); if (f != k) { const o = C.get(f); delVAO(o.va); C.delete(f) } }
+  if (C.size > 40) { const [f] = C.keys(); if (f != k) { const o = C.get(f); delVAO(o.va); o.gone = 1; C.delete(f) } }
 }
 /* builds asked-for outfits for up to ms milliseconds a frame (from kitPump): coarse ones first, then fine ones; with
    nothing asked for, it builds the others ahead in spare time (so a change of clothes or someone joining finds theirs
@@ -641,4 +653,4 @@ function outfitPump(ms) {
   }
   OUTF.dl = Infinity;
 }
-function outfitReset() { for (const C of [OUTF.near, OUTF.far]) { for (const m of C.values()) delVAO(m.va); C.clear() } OUTF.jobs.clear(); OUTF.pre = 0 }
+function outfitReset() { for (const C of [OUTF.near, OUTF.far]) { for (const m of C.values()) { delVAO(m.va); m.gone = 1 } C.clear() } OUTF.jobs.clear(); OUTF.pre = 0 }

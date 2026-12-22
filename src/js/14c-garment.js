@@ -142,6 +142,12 @@ function* tentMesh(o, F, opt) {
   /* the cloth falls over the shoulders and upper arms; forearms and hands come out from under it */
   const under = i => F.head[i] < .4 && F.hand[i] < .3 && !(F.arm[i] > .5 && F.aT[i] > .62);
   const E = F.envD || (F.envD = yield* envBuild(F, Pd, tris, under, .45, 1.6, .004, .22));
+  /* it covers the body under it, as it stands, from the collar to the hem, all round but for an opening */
+  for (let i = 0; i < F.nv; i++) {
+    if (!under(i) || F.head[i] > .1 || F.neck[i] > .6) continue;
+    const y = Pd[i * 3 + 1], a = atan2(Pd[i * 3], Pd[i * 3 + 2] - envCz(E, y));
+    if (y < opt.top(a) && y > opt.hem(a) && !(opt.op && abs(a) < opt.op(y) + .04)) o.under[i] = 2;
+  }
   const NA = opt.NA, NR = opt.NR, open = !!opt.op, C = open ? NA + 1 : NA, N = C * NR, v0 = o.mat.length, i0 = o.ix.length;
   const G = new Float32Array(N * 3), Ff = new Float32Array(N), Aa = new Float32Array(N);
   /* 1. each column: a line from the collar down to the hem over the envelope, resampled evenly along its length */

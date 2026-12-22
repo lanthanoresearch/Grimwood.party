@@ -26,7 +26,7 @@ function* sdfGen(pr, res, warp) {
   const big = n > 65535, idx = big ? new Uint32Array(ix.length) : new Uint16Array(ix.length);
   for (let i = 0; i < ix.length; i++) { idx[i] = ix[i]; if ((i & 65535) == 65535) yield }
   yield;
-  return {va: charVAO(u8, idx, null), n: ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
+  return {va: charVAO(u8, idx, null), n: ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, ...(window.__FIT ? {cpu: {u8, idx}} : {})};
 }
 
 /* The old sculpted head was built around a head joint 2.65 cm lower and 5 cm further back; these parts
@@ -139,7 +139,7 @@ function kitFor(A, near) {
    part of the budget, even on a phone. */
 function kitPump(ms) {
   const t0 = performance.now(); KITQ.fr++;
-  outfitPump(ms * .5);
+  outfitPump(ms * .5); coverPump(ms * .3);
   for (const [J, C, res] of [[KITQ.lo, kitCacheC, KIT_RESC], [KITQ.jobs, kitCache, 0]]) for (const [k, j] of J) {
     if (C.has(k)) { J.delete(k); continue }
     if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(C, k, {n: 0}); J.delete(k); continue } j.g = sdfGen(pr, res || kitRes(), kitWarp) }
@@ -150,4 +150,4 @@ function kitPump(ms) {
   }
 }
 /* a new quality: drop what was built for the old one */
-function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); KITQ.lo.clear(); outfitReset() }
+function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); KITQ.lo.clear(); outfitReset(); coverReset() }
