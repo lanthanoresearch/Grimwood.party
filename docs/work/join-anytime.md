@@ -101,26 +101,45 @@ second monster too, on every page (host and everyone else), after a host hand-ov
 woods: a real player who leaves stays themselves until the night ends rather than turning into a bot). Tested with real browsers
 and the game server (two or three pages; one leaves in each way) plus Node tests for the AI takeover.
 
-### Status (stream/takeover, owner message 97)
-Built (`src/js/94c-takeover.js`, small hooks elsewhere):
-- Every way of going mid-night gives the person to the AI at once, from where they are (what they hold, wounds, life,
-  role, look and name unchanged): the server's `bye` (Leave, a closed tab, a lost connection, removed by the host;
-  the host leaving after the hand-over), and a page that is hidden or frozen (a locked phone): the page says `aw h`,
-  or the host hears nothing from it for 5 s. The page on its pause screen says it is there (`aw p`) and keeps its
-  person; back from being away, the AI plays on until Resume (a quiet line on the pause card says so), and the first
-  input takes it back, looking where the AI looked. The host's own person while the host's page is hidden too.
-- Coming back (reload, the code, another device): the AI plays on until the page is ready, then it is theirs, from
-  exactly where the AI left it. Everyone's lists follow the new connection (`bk {own}`).
-- They stay the player everywhere: the night keeps each person's friend code (`setup.ents[].fc`, `pap` a monster
-  player's own look), so the Friends panel's "In this game" lists someone away or gone as themselves with
-  "Away, AI playing" (and "Watching" when you watch them), opening their own profile (friend code, Add, Block); the
-  results name them and give them a profile and Add friend; they are never listed as AI people. Fixed on the way:
-  the results marked anyone the AI played as AI (and the monster lost its player's name), a host taking a night back
-  after a reload turned everyone else into bots, the open woods faded people who left out for a joiner, the second
-  monster's AI thought it was the first, the life bar named a player's monster "The first one".
-- Totals: the host's results count for the accounts of those who left (`cred`; the server checks they had a person
-  in the night and are not in the game now).
-- Tests: `scripts/test-takeover-node.mjs` (Node: every way of going on the host, the AI playing the hunter and the
-  monster, lists, results, coming back, totals, the host's own page hidden), `scripts/test-takeover-live.mjs` (the
-  server and three browsers: a locked phone, a frozen page, the monster's tab closed, Leave, coming back, the host
-  leaving, the results; screenshots).
+## Added later by the owner (message 99; verbatim in docs/OWNER_REQUESTS.md)
+
+> I'm not positive if it was a thing, but I think there was a glitch where if I left a game that I made, it said like, hey, this person and this person and this person have made a game. Do you want to join now? And it was really complicated and confusing. And when you go to join a game, you should be able to see who hosts them along with the name. So it's like if you're trying to join somebody, but there's a bunch of games named the same thing, you should be able to see like who actually is hosting one.
+
+1. **Leaving your own game is quiet and clear.** Find the confusing prompt: reproduce leaving a game you host (lobby and mid-night,
+   with friends and strangers still in it, after the host hand-over) and every notification, card, toast, push or dialog that
+   follows (friend presence cards "X is playing / Join", invite cards, "game you left is still going", host hand-over notes,
+   open-games prompts). After you leave you get at most one short, plain line ("You left. Mara is hosting now."), and nothing
+   invites you back into the game you just left as if it were a new game made by the people in it. A game you left can still be
+   rejoined from the normal places (the Open games list shows it as "Go back in" if allowed) without a pop-up. Friend-presence
+   cards about a game merge into one card per game ("Mara and 2 others are in Kestrel's game · Join"), never one per person, and
+   never for the game you are in or just left. Same for push notifications.
+2. **Every game shows who hosts it.** In the Open games list, the join-with-code preview, friend cards and invites: the game's
+   name, then "hosted by <host name>" (friend marked as friend), the mode, players and phase. Games with the same name are told
+   apart by their host (and the code). After a host hand-over the shown host updates.
+
+## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97
+
+> Make sure that if a player disconnected for a minute it doesn't start an ai on them. And if they leave the game they physically die and drop with no blood or anything. Like their soul left. So no ai taking over. Just playsrs freeze if they disconnect. Die if they leave.
+
+AI never plays a real person's character, in any mode, for hunters or monsters. This overrides every earlier line in the specs that
+says AI plays for someone who left or dropped (this file, modes.md, net.md, friends.md). What stays from message 97: the person is
+always shown as the player (their look, name and profile), never as an AI.
+
+1. **Disconnected = frozen.** Lost signal, a locked phone, a frozen or hidden page, a reload, a closed tab or browser, a crash: the
+   character stops where it is and holds still, in the pose it had (standing, sitting, lying; settling to the ground or the water
+   surface if it was in the air; a climber keeps hold). No AI, no wandering, no input held down. It stays in the world, can be seen,
+   and can still be hurt or killed like anyone standing still; wounds keep bleeding. Lists say "Mara, disconnected". Coming back gives
+   them their character back exactly as it is. It stays frozen until they come back or the night ends; there is no timer that turns it
+   into an AI or kills it.
+2. **Left on purpose = dies on the spot.** Leave game (and being removed by the host): the character goes limp and drops where it is,
+   as if the soul left. A soft, natural collapse with the ragdoll: no blood, wounds, gibs, scream, hit sound or killer. What they
+   held falls beside them and can be taken. It counts as "left", not as a kill: no kill credit, stat or achievement for anyone, and
+   the results say "Left the game". The map of the night gets no X from a kill (a quiet mark is fine). One plain line tells everyone:
+   "Mara left the game."
+3. **A monster player** follows the same rules: disconnected, it freezes; leaving, it drops dead. If no monster is left and the mode
+   needs one, the night ends for the hunters with a reason that says the monster left (not that they killed it).
+4. **The night can still end.** Frozen people count as alive, but if every real player who is still connected is dead or out and only
+   frozen ones remain, or if nobody is connected, the night must not hang: use the mode's normal end checks, treating a frozen person
+   as unable to finish the night for others.
+5. **Host.** If the host leaves or disconnects, the hand-over works as now; their own character then follows rule 1 or 2.
+6. AI bots that were bots from the start are unchanged (they still fill games and step aside for joiners).
