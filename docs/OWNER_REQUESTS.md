@@ -360,6 +360,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 (The message ends there, cut off.)
 
+**103.** And make aure that once you start aiming theres a way to stop aiming (running, or something or button). And make the ui editing for where the controls go for touch is really robust and good and easy to change. And separate layouts for upright or sideways. And also, make sure you can reassign keys to any job for keyboard and mouse, and for controllers and stuff. And make sure you show what controls are merged into the same function so players can wisly chose which they want separated to their own controls
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
