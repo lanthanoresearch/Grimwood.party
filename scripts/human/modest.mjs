@@ -7,7 +7,7 @@
 //   - the chest and shoulders above are smoothed; the woman's bust is reduced to a soft, single form;
 //   - every body shape (woman, heavy, thin, strong) goes through the same treatment, so no mix brings anything back;
 //   - normals are made again from the new shape and the baked shading (ambient occlusion, cavities) is evened out.
-// Heights never change, so the painted hems, collars and seams stay where they were. Running it twice is refused.
+// Heights never change (but for the few points between the legs), so the painted hems, collars and seams stay where they were. Running it twice is refused.
 // Usage: node scripts/human/modest.mjs [in.bin] [out.bin]
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -159,6 +159,16 @@ for (let m = 0; m < 4; m++) {
   const keepY = Float32Array.from(Y); for (let i = 0; i < nv; i++) Y[i] = S[i * 3 + 1];
   const D = dress(S, ANG); Y.set(keepY);
   for (let i = 0; i < nv; i++) if (body[i]) for (const k of [0, 2]) m16[i * 15 + m * 3 + k] = clamp(round((D[i * 3 + k] - out[i * 3 + k]) * 1e4), -32767, 32767);
+}
+/* ---- between the legs the base mesh is folded over itself (its left side reaches across the middle and back). That patch
+   is drawn taut like the gusset of trousers: every point at the mean of its neighbours, held at the patch's edge; that
+   unfolds it. The same sums on the shapes' differences do it for every body ---- */
+{
+  const Z = []; for (let i = 0; i < nv; i++) if (body[i] && AD[i].length && abs(out[i * 3]) < .034 && Y[i] > .8525 && Y[i] < .894 && out[i * 3 + 2] > -.1 && out[i * 3 + 2] < .078) Z.push(i);
+  const taut = (V, st, o) => { const W = Float64Array.from(V); for (let it = 0; it < 1500; it++) for (const i of Z) for (let k = 0; k < 3; k++) { let s = 0; for (const j of AD[i]) s += W[j * st + o + k]; W[i * st + o + k] = s / AD[i].length } return W };
+  out.set(taut(out, 3, 0)); for (let m = 0; m < 5; m++) { const W = taut(m16, 15, m * 3); for (const i of Z) for (let k = 0; k < 3; k++) m16[i * 15 + m * 3 + k] = round(W[i * 15 + m * 3 + k]) }
+  for (const i of Z) f32[i * 11 + 1] = out[i * 3 + 1];
+  console.log('drawn taut between the legs:', Z.length, 'points');
 }
 /* ---- normals of the new shape; the baked shading evened out (no dark lines where creases were) ---- */
 const NN = new Float32Array(nv * 3);

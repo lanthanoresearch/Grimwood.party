@@ -136,12 +136,14 @@ void main(){
    else if(surf==1){/* jacket, by style */vec3 q=vec3(abs(p.x),p.y,p.z);A=uPal[1];
     float w=sin(p.x*900.)*sin(p.y*900.);A*=.72+.5*f;A*=.94+.06*w;
     if(uTop==1){float pl=step(.5,fract(p.y*9.+.2))*.5+step(.5,fract((p.x+p.z*.6)*9.))*.5;A=mix(A,A*vec3(.22),pl*.8);float th=step(.5,fract(p.y*36.))*step(.5,fract(p.x*36.));A*=.92+.12*th;}
-    else if(uTop==2){float kx=p.x*62.+(p.z<0.?.5:0.),ky=p.y*62.;float kn=abs(fract(kx)-.5)*2.;float vv=fract(ky+kn*.5);A*=.55+.6*smoothstep(0.,.5,vv)*(1.-.4*kn);g+=vec3(kn-.5,vv-.5,0.)*.8;float rib=smoothstep(.04,.0,fJ);A*=1.-.25*rib*step(.5,fract(p.x*120.));}
+    else if(uTop==2){float kx=p.x*62.+(p.z<0.?.5:0.),ky=p.y*62.;float kn=abs(fract(kx)-.5)*2.;float vv=fract(ky+kn*.5);A*=.55+.6*smoothstep(0.,.5,vv)*(1.-.4*kn);g+=vec3(kn-.5,vv-.5,0.)*.8;float rib=smoothstep(.04,.0,fJ)*max(smoothstep(.055,.1,q.x),smoothstep(1.0,1.04,p.y));A*=1.-.25*rib*step(.5,fract(p.x*120.));}
     else if(uTop==3){float c1=fb(p*vec3(11.,15.,11.)+2.),c2=fb(p*vec3(13.,17.,13.)+9.);vec3 k1=A*.45,k2=mix(A,vec3(.09,.075,.045),.6),k3=vec3(.02,.022,.016);A=mix(A,k1,smoothstep(.5,.53,c1));A=mix(A,k2,smoothstep(.56,.59,c2));A=mix(A,k3,smoothstep(.62,.65,c1*.5+c2*.5+.06));}
-    else{A*=.86+.28*v3(p*vec3(60.,9.,60.));float zs=smoothstep(.0035,.001,abs(p.x))*step(.02,p.z)*step(p.y,1.47);A=mix(A,vec3(.16,.15,.13),zs*.7);}
-    if(uTop!=2){/* seams, yoke, chest pockets (plain flaps: a pale button on each side of the chest read as something else), cuffs and hem */float sm=smoothstep(.0028,.0008,abs(q.y-1.40+.1*q.x))*step(q.x,.18);sm=max(sm,smoothstep(.003,.001,abs(fJ-.03)));
+    else{A*=.86+.28*v3(p*vec3(60.,9.,60.));float zs=smoothstep(.0035,.001,abs(p.x))*step(.02,p.z)*step(p.y,1.47)*step(.93,p.y);A=mix(A,vec3(.16,.15,.13),zs*.7);}
+    /* (the hem's lines follow the jacket's edge; between the legs that edge runs up into a point, and they would draw a
+       cleft up the middle of the seat: they fade out there) */
+    float hm=max(smoothstep(.055,.1,q.x),smoothstep(1.0,1.04,p.y));if(uTop!=2){/* seams, yoke, chest pockets (plain flaps: a pale button on each side of the chest read as something else), cuffs and hem */float sm=smoothstep(.0028,.0008,abs(q.y-1.40+.1*q.x))*step(q.x,.18);sm=max(sm,smoothstep(.003,.001,abs(fJ-.03))*hm);
      if(p.z>.04&&q.x<.16){vec2 b=abs(vec2(q.x-.088,q.y-1.29))-vec2(.040,.046);float bx=abs(max(b.x,b.y));sm=max(sm,smoothstep(.0028,.0008,bx)*step(-.001,q.y-1.235));sm=max(sm,smoothstep(.0028,.0008,abs(q.y-1.315))*step(b.x,0.));}
-     A*=1.-.55*sm;A*=1.-.15*smoothstep(.03,.0,fJ);}
+     A*=1.-.55*sm;A*=1.-.15*smoothstep(.03,.0,fJ)*hm;}
     g+=nz3(p*vec3(26.,17.,26.))*.75+vec3(sin(p.y*900.),sin(p.x*900.),0.)*.06;float dt=smoothstep(.5,.7,fb(p*8.+9.));A=mix(A,vec3(.05,.038,.026),dt*.45);R=.85;sp=.03;tr=.12;}
    else if(surf==2){/* trousers: twill, a side seam, mud low on the legs */A=uPal[2];float tw=sin((p.x+p.y)*1400.)*.5+.5;A*=.65+.6*f;A*=.9+.15*tw;g=nz3(p*vec3(22.,13.,22.))*.7;
     vec3 nr=normalize(vNr);float ss=smoothstep(.05,.025,abs(nr.z))*step(.4,nr.x*sign(p.x))*step(p.y,.98);A*=1.-.4*ss;g+=vec3(0.,0.,ss*.6);

@@ -1,7 +1,7 @@
 // People in the clothes they can wear, in the game's own renderer, moving: for looking at (docs/work/gear.md, owner
 // message 104: skin never comes through clothes, plain underclothes under everything).
 // Each look goes through standing, running, crouching, crawling, swimming and lying dead, seen from two sides.
-// Usage: node scripts/shots-garments.mjs [outDir] [only=look,...] [poses=stand,run,...] [w=..] [h=..]
+// Usage: node scripts/shots-garments.mjs [outDir] [only=look,...] [poses=stand,run,...] [w=..] [h=..] [fov=.2 (closer)]
 import {boot} from './lib-gp.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
 const only = arg('only').split(',').filter(Boolean), poseOnly = arg('poses').split(',').filter(Boolean);
@@ -11,7 +11,7 @@ const {E} = g;
 await E(`document.querySelectorAll('#menu,#warn,.scr,#hud,#gear').forEach(x=>x.style.visibility='hidden');window.__KITLAZY=0;0`);
 const looks = {
   under: 'sx:1,b:0,ol:0,sc:0,hat:0,f:0', underman: 'sx:0,b:0,ol:0,sc:0,hat:0,f:0',
-  poncho: 'sx:0,b:0,ol:1,sc:1,hat:1,f:0', ghillie: 'sx:0,b:0,ol:2,sc:0,hat:0,f:0', hunting: 'sx:1,b:0,ol:3,sc:1,hat:2,f:0',
+  poncho: 'sx:0,b:0,ol:1,sc:1,hat:1,f:0', ghillie: 'sx:0,b:0,ol:2,sc:1,hat:0,f:0', hunting: 'sx:1,b:0,ol:3,sc:1,hat:2,f:0',
   shell: 'sx:0,b:1,ol:4,sc:0,hat:3,f:2', coat: 'sx:1,b:1,ol:5,sc:1,hat:5,f:0', cloak: 'sx:0,b:-1,ol:6,sc:0,hat:4,f:3', vest: 'sx:1,b:-1,ol:7,sc:0,hat:6,f:9',
 };
 /* everyone else out of the way; the person put back on their feet at the same place before each pose */
@@ -27,9 +27,9 @@ for (const [ln, ap] of Object.entries(looks)) {
   if (only.length && !only.includes(ln)) continue;
   for (const [pn, js] of Object.entries(poses)) {
     if (poseOnly.length && !poseOnly.includes(pn)) continue;
-    await E(`G.me.ap=cleanAp({...G.me.ap,${ap}});__fresh();${js};0`);
+    await E(`G.me.ap=cleanAp({...G.me.ap,${ap}});G.me.ap.sx=${/sx:1/.test(ap) ? 1 : 0};__fresh();${js};0`);
     for (const [vn, yaw, pitch] of [['a', .5, -.12], ['b', 3.7, -.3]]) {
-      await E(`(()=>{const h=G.me,B=h.rig.W&&h.rig.W.pel,t=B?add(B,[0,${pn == 'stand' || pn == 'run' ? .02 : .05},0]):add(h.pos,[0,.9,0]),D=norm([-Math.sin(${yaw}),${pitch},-Math.cos(${yaw})]);CAMV.force=[madd(t,D,-3.1),D,.4];FP=0;return 0})()`).catch(async () => {});
+      await E(`(()=>{const h=G.me,B=h.rig.W&&h.rig.W.pel,t=B?add(B,[0,${pn == 'stand' || pn == 'run' ? .02 : .05},0]):add(h.pos,[0,.9,0]),D=norm([-Math.sin(${yaw}),${pitch},-Math.cos(${yaw})]);CAMV.force=[madd(t,D,-3.1),D,${+(arg('fov') || .4)}];FP=0;return 0})()`).catch(async () => {});
       await E(`paused=true;tick(1/1000);tick(1/1000);paused=false;0`);
       await g.shot(`${ln}-${pn}-${vn}`);
     }

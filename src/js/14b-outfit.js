@@ -213,7 +213,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
   /* what it covers: the body it is made on, and what its hanging hem hangs over (not where a coat is split) */
   const hm = opt.hem; let y0 = 9; if (hm) for (let i = 0; i < nv; i++) if (T[i] > 0 && hm.test(i)) y0 = min(y0, FP[i * 3 + 1]);
   for (let i = 0; i < nv; i++) {
-    if (T[i] > 0) o.under[i] = max(o.under[i], opt.open || hm && FP[i * 3 + 1] < y0 + .25 ? 3 : 1);
+    if (T[i] > 0) o.under[i] = max(o.under[i], opt.open || hm && FP[i * 3 + 1] < y0 + .42 ? 3 : 1);
     else if (hm && FP[i * 3 + 1] < y0 + .02 && FP[i * 3 + 1] > y0 - hm.len && F.arm[i] < .1 && F.hand[i] < .02) {
       if (hm.split) { const a = abs(atan2(FP[i * 3], FP[i * 3 + 2] - envCz(opt.env, y0))); if (a < hm.split + .05 || PI - a < hm.split + .05) continue }
       o.under[i] = 3;
@@ -550,7 +550,7 @@ function scarfMesh(o, F, E, out) {
 }
 
 /* ---------- ghillie strips: burlap and jute hanging from the suit ---------- */
-function* ghillieStrips(o, F, tris, ok, count, seed) {
+function* ghillieStrips(o, F, tris, ok, count, seed, clear) {   // clear(p): no strip may start or hang here (a scarf lies there)
   const r = rng(seed), area = [], tl = [];
   let tot = 0;
   for (let t = 0; t < tris.length; t += 3) {
@@ -576,6 +576,7 @@ function* ghillieStrips(o, F, tris, ok, count, seed) {
     if (n[1] > .35 || len(dn) < .2) { const hz = norm([P[0], 0, P[2] - (P[1] > 1.55 ? .04 : 0)]); dn = norm(add(mul(hz, .55), [0, -1, 0])) } else dn = norm(dn);
     const tw = (r() - .5) * 1.2, side = norm(cross(dn, n)), dir = norm(add(add(dn, mul(n, .12 + r() * .3)), mul(side, tw * .4)));
     const L = (.07 + r() * .13) * (n[2] < -.2 || P[1] > 1.3 ? 1.25 : 1) * (P[1] > 1.62 ? .85 : 1), w = .016 + r() * .03, vr = r();
+    if (clear && [0, .2, .4, .6, .8, 1].some(f => [-w, 0, w].some(e => clear(madd(madd(P, dir, L * f), side, e))))) continue;
     const root = madd(P, n, .009), seg = 3, L_ = [], R_ = [];
     for (let k = 0; k <= seg; k++) {
       const f = k / seg, c = add(madd(root, dir, L * f), mul(n, .012 * f * f)), ww = w * (1 - .45 * f) * .5, sd = norm(add(side, mul(n, .3 * sin(tw + f * 2))));
@@ -615,11 +616,13 @@ function* outfitGen(A, fine) {
     yield* rideOn(o, hoodBack(o, F, T.E, y => ease(clamp((1.47 - y) / .67)) + .01, 24), cl);
   } else if (ol == 2) {/* ghillie suit: a close netting layer over the clothes (and a hood without a hat), then the shaggy strips */
     /* without a hat, a hood over the whole head and the ears, open only round the face */
-    const face = i => nz(i) > .2 && y(i) > 1.54 && y(i) < 1.745 && abs(F.P[i * 3]) < .066;
+    /* (by place and not only by which way it faces, or bits of hood lined the nostrils and the corners of the eyes) */
+    const face = i => y(i) > 1.54 && y(i) < 1.745 && abs(F.P[i * 3]) < .066 && (nz(i) > .2 || F.P[i * 3 + 2] > .03);
     const crown = i => !(A.hat | 0) && (F.head[i] > .5 || F.neck[i] > .3) && y(i) > 1.5 && !face(i) && F.hand[i] < .1;
-    const cov = i => (F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < .1 && F.head[i] < .3 && F.fB[i] < .004;
+    const cov = i => (jac(i) || (A.hat | 0) && y(i) > 1.4 && y(i) < 1.535 || F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < .1 && (F.head[i] < .3 || y(i) < 1.535) && F.fB[i] < .004;
     yield* bodyLayer(o, F, tris, i => cov(i) ? .008 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
-    yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137);
+    yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137,
+      !A.sc ? null : p => { const a = atan2(p[0], p[2]); return p[1] > 1.41 && p[1] < 1.64 && hypot(p[0], p[2]) < .23 || p[1] > 1.06 && p[1] < 1.5 && (abs(a - .46) < .33 || abs(a + PI - .46) < .33) });
   } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat: sleeves, the body hanging off the envelope, down over the seat */
     const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
     yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && torso(i) && sleeve(i, .95) ? t + .003 * F.arm[i] : 0,

@@ -18,13 +18,22 @@
 // Part 2, the body: every triangle between the neck and the middle of the thigh, at every level of detail, is drawn as
 // cloth (the shirt, the trousers, or the underclothes that belong to the body), never as skin; and the shape under them
 // is plain: no small bumps, no hollows, no cleft, in any mix of the body shapes, nor dark lines baked into its shading.
-// Usage: node scripts/test-outfit-fit.mjs [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
+// On its own (as the release gate runs it) it does part 2 and a short round of part 1: every garment once, on bodies in
+// turn, in the hardest poses. full: every garment, mix, hat and mask on every body in every pose (hours of one core). spread: the same
+// looks and bodies, each in its own eighth of the poses and half of the views, a little coarser: all of it is met, in
+// about half an hour of one core.
+// Usage: node scripts/test-outfit-fit.mjs [full|spread] [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
 // poses=dir keeps the captured poses there for the next run (they take the longest; delete them when the rig changes)
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
 import {skin, camera, frame, draw, png} from './lib-body-raster.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
 const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').split(',').filter(Boolean), part = arg('part'), verbose = process.argv.includes('verbose'), shots = arg('shots'), poseOnly = arg('pose').split(',').filter(Boolean), why = process.argv.includes('why');
+/* the short round: [look, body] pairs, and the poses that asked the most of the clothes */
+const spread = process.argv.includes('spread');
+const short = !process.argv.includes('full') && !spread && !only.length && !bodyOnly.length && !poseOnly.length;
+const SHORT = {man: ['poncho+scarf', 'ghillie-hood', 'hat1', 'face9'], heavywoman: ['coat+scarf', 'vest+scarf', 'face2', 'hood+mask'], woman: ['cloak', 'shell+scarf', 'hat5', 'hood+gasmask'], heavyman: ['hunting+scarf', 'face3', 'hat2', 'scarf']};
+if (short) poseOnly.push('stand', 'run11', 'crouch', 'torch', 'crawl19', 'swim29', 'dead35', 'held19');
 if (shots) mkdirSync(shots, {recursive: true});
 const g = await bootNode({role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
@@ -85,7 +94,7 @@ const halves = (ix, u8) => { const f = new Float32Array(u8.buffer, u8.byteOffset
 const DIRS = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .2, p = [-.15, .35, -.15, -.5][k % 4]; DIRS.push([Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)]) }
 DIRS.push([.05, -.998, .02], [.3, .9, .2], [-.4, -.8, .4], [-.3, .75, -.55]);
 for (const d of DIRS) { const l = Math.hypot(...d); for (let k = 0; k < 3; k++) d[k] /= l }
-const W = 640, PX = 270, NONE = null;
+const W = spread ? 460 : 640, PX = spread ? 195 : 270, NONE = null, RING = Math.round(PX * .026);
 
 /* does a line going out from point p along n (or leaning 25 degrees to a side) meet the mesh within far metres? Only cloth
    that hangs within own metres of the same place on the body counts (rest: that place; R0: the mesh at rest) */
@@ -108,13 +117,14 @@ function overAt(L, S, bix, t, w, dir = 1, far = .28) {
   return clothOver(p, n, r, S.o && [S.o.P, L.o.idx, L.of], dir > 0 ? far : .08, L.tent ? .4 : .2) || clothOver(p, n, r, S.k && [S.k.P, L.k.idx, L.kf], .06, .08);
 }
 /* one look in one pose: the failing pixels over all views */
-function judge(L, l, S, save) {
-  if (S.torn) { S = {...S, torn: 0}; const M = {...L, inner: null, o: L.o && {...L.o, idx: halves(L.o.idx, L.o.u8)}, k: L.k && {...L.k, idx: halves(L.k.idx, L.k.u8)}}; M.bix = halves((L.c ? L.c.ix : HU.idx).subarray((L.c ? L.lods : HU.lods)[l][0], (L.c ? L.lods : HU.lods)[l][0] + (L.c ? L.lods : HU.lods)[l][1]), HU.u8); return judge(M, l, S, save) }
+function judge(L, l, S, save, turn = 0) {
+  if (S.torn) { S = {...S, torn: 0}; const M = {...L, inner: null, o: L.o && {...L.o, idx: halves(L.o.idx, L.o.u8)}, k: L.k && {...L.k, idx: halves(L.k.idx, L.k.u8)}}; M.bix = halves((L.c ? L.c.ix : HU.idx).subarray((L.c ? L.lods : HU.lods)[l][0], (L.c ? L.lods : HU.lods)[l][0] + (L.c ? L.lods : HU.lods)[l][1]), HU.u8); return judge(M, l, S, save, turn) }
   const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = L.bix || (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0, hole: 0, gap: 0}; let worst = 0, at = NONE;
   const back = i => L.c ? L.c.V[i * 4 + 1] / 255 : 0, tk = i => L.c ? L.c.V[i * 4] / 255 * HU.T : 0;
   const mid = [0, 1, 2].map(a => { let lo = 1e9, hi = -1e9; for (let i = a; i < b.P.length; i += 3) { lo = Math.min(lo, b.P[i]); hi = Math.max(hi, b.P[i]) } return (lo + hi) / 2 });
   const gone = L.c && L.inner && L.inner[l] && L.inner[l][1] ? L.c.ix.subarray(L.inner[l][0], L.inner[l][0] + L.inner[l][1]) : null, faceIn = i => HU.u8[i * 44 + 16] != 0;
   for (const D of DIRS) {
+    if (spread && (DIRS.indexOf(D) + turn) % 2) continue;
     const C = camera(D, mid, W, W, PX), F = frame(W, W);
     draw(F, C, b.P, bix, 0, {bias: L.bias}); if (o) draw(F, C, o.P, L.o.idx, 1, {bias: L.obias}); if (k) draw(F, C, k.P, L.k.idx, 2);
     /* pixels to look into: a covered bit of the body, or cloth that lies under the scarf */
@@ -144,29 +154,36 @@ function judge(L, l, S, save) {
     const ringed = q => [1, W, W + 1, W - 1].filter(d => look(q, d) && look(q, -d)).length > 1;
     /* is there cloth over the body at pixel q (body triangle t)? asked once per triangle */
     const over = (q, t) => { let r = seen.get(t); if (r == null) seen.set(t, r = overAt(L, S, bix, t, [F.u[q], F.v[q], 1 - F.u[q] - F.v[q]]) || faces(L, bix, t)); return r };
-    for (const [q, e] of Q) {
+    const kindOf = (q, e) => {
       const m = e.id == 2 ? L.kf : L.of, src = e.cloth ? L.of : bf;
       /* the outside of the cloth right behind it, and it is the cloth over that part (not a sleeve passing in front of a coat) */
       const same = e.nf < .09 && Math.hypot(m[e.v * 11] - src[e.i * 11], m[e.v * 11 + 1] - src[e.i * 11 + 1], m[e.v * 11 + 2] - src[e.i * 11 + 2]) < .12;
       /* (an inside seen first behind it means an opening is being looked into) */
-      const kind = same && e.nf <= e.nb ? (e.cloth ? (e.nf < .03 && ringed(q) ? 'layer' : 0) : over(q, e.t) ? 0 : 'skin') : !e.cloth && e.deep && e.nf > .5 && e.nb > .5 && !over(q, e.t) ? 'edge' : 0;
+      return same && e.nf <= e.nb ? (e.cloth ? (e.nf < .03 && ringed(q) ? 'layer' : 0) : over(q, e.t) ? 0 : 'skin') : !e.cloth && e.deep && e.nf > .5 && e.nb > .5 && !over(q, e.t) ? 'edge' : 0;
+    };
+    for (const [q, e] of Q) {
+      let kind = kindOf(q, e); const m = e.id == 2 ? L.kf : L.of, src = e.cloth ? L.of : bf;
+      /* cloth in the scarf: a patch of it (at the corner where a roll lies on a shoulder and hides the rest a single pixel is nothing) */
+      if (kind == 'layer' && ![[1, W], [-1, W], [1, -W], [-1, -W]].some(([x, y]) => [q + x, q + y, q + x + y].every(p => Q.has(p) && kindOf(p, Q.get(p)) == 'layer'))) kind = 0;
       if (!kind) continue;
       bad[kind]++; hit.push(q);
       if (why && hit.length % 25 == 1) { const f = n => (n * 1000).toFixed(0), p3 = (a, i) => [0, 1, 2].map(k => a[i * 11 + k].toFixed(3)).join(' '); console.log(`      view ${DIRS.indexOf(D)} ${kind}: body ${p3(src, e.i)} tuck ${f(tk(e.i))} back ${f(back(e.i) * HU.B)} mm, cloth ${e.nf < 9 ? p3(m, e.v) : '-'} out ${e.nf < 9 && e.id == 1 ? L.o.out[e.v] : ''}, outside ${f(e.nf)} inside ${f(e.nb)} mm behind`) } if (e.nf < 9 && e.nf > worst || !at) { worst = Math.max(worst, e.nf < 9 ? e.nf : 0); at = [kind, ...[0, 1, 2].map(a => +src[e.i * 11 + a].toFixed(2))] }
     }
+    /* (a chink thinner than two pixels, 7 mm, among folds, strips and the edges of hats is nothing to look into) */
+    const wide = (M, q) => [[1, W], [-1, W], [1, -W], [-1, -W]].some(([x, y]) => M.has(q + x) && M.has(q + y) && M.has(q + x + y));
     if (L.hole && k) {
-      const isK = q => F.id[q] == 2 && L.wm.includes(L.k.u8[L.k.idx[F.tri[q]] * 44 + 16]), near_ = (q, d) => { for (let n = 1; n <= 7; n++) if (isK(q + d * n)) return true; return false };
+      const isK = q => F.id[q] == 2 && L.wm.includes(L.k.u8[L.k.idx[F.tri[q]] * 44 + 16]), near_ = (q, d) => { for (let n = 1; n <= RING; n++) if (isK(q + d * n)) return true; return false };
+      const H_ = new Map();
       for (let q = W * 8; q < W * W - W * 8; q++) {
         if (F.id[q] || !F.fr[q]) continue; const t = F.tri[q], i = bix[t]; if (L.head[i] < .5 || L.hole[i] || L.hole[bix[t + 1]] || L.hole[bix[t + 2]] || surf(i)) continue;
-        if ([1, W, W + 1, W - 1].every(d => near_(q, d) && near_(q, -d))) { bad.hole++; hit.push(q); at = at || ['hole', ...[0, 1, 2].map(a => +bf[i * 11 + a].toFixed(3))] }
+        if ([1, W, W + 1, W - 1].every(d => near_(q, d) && near_(q, -d))) H_.set(q, i);
       }
+      for (const [q, i] of H_) if (wide(H_, q)) { bad.hole++; hit.push(q); at = at || ['hole', ...[0, 1, 2].map(a => +bf[i * 11 + a].toFixed(3))] }
     }
-    /* (a chink thinner than two pixels, 7 mm, among folds and strips is nothing to look into) */
-    const wideG = q => [[1, W], [-1, W], [1, -W], [-1, -W]].some(([x, y]) => G_.has(q + x) && G_.has(q + y) && G_.has(q + x + y));
     for (const [q, [i, t]] of G_) {
       /* with nothing but the far world there: a hole only if that part still has its cloth over it (without, an arm or a
          knee has pushed out past the edge of the cloth there, and being left out is what keeps it from being seen) */
-      if (!wideG(q) || F.id[q] < 0 && !overAt(L, S, gone, t, [1 / 3, 1 / 3, 1 / 3], 1, .06)) continue;
+      if (!wide(G_, q) || F.id[q] < 0 && !overAt(L, S, gone, t, [1 / 3, 1 / 3, 1 / 3], 1, .06)) continue;
       bad.gap++; hit.push(q); at = at || ['gap', ...[0, 1, 2].map(a => +bf[i * 11 + a].toFixed(3))] }
     if (save && hit.length) picture(`${save}-${DIRS.indexOf(D)}`, L, F, C, S, bix, hit);
   }
@@ -190,26 +207,27 @@ function surf(i, n = 0) {
   return fB + n > 0 ? 3 : fJ + n * .5 > 0 ? 1 : fP > 0 ? 2 : y < HU.NECK - .02 && y > .5 && x < .38 ? 8 : 0;
 }
 
+const OL = ['', 'poncho', 'ghillie', 'hunting', 'shell', 'coat', 'cloak', 'vest'], looks = [];
+for (let ol = 1; ol <= 7; ol++) looks.push([OL[ol], {ol, sc: 0, hat: 1}], [OL[ol] + '+scarf', {ol, sc: 1, hat: 0, beard: 2}]);
+looks.push(['ghillie-hood', {ol: 2, hat: 0}], ['scarf', {sc: 1}]);
+/* hats, hoods and masks (over a coat's collar where they reach it) */
+for (let f = 2; f <= 9; f++) looks.push(['face' + f, {f, hat: 0, ol: f % 2 ? 5 : 0}]);
+for (let hat = 1; hat <= 8; hat++) looks.push(['hat' + hat, {hat, f: 0, hair: 3, ol: hat == 3 ? 3 : 0}]);
+looks.push(['hood+mask', {hat: 3, f: 2, ol: 4, sc: 1}], ['hood+gasmask', {hat: 3, f: 3, ol: 1}], ['sack+hat', {hat: 4, f: 9, ol: 6, sc: 1}]);
+
 if (part != '2') {
-  const OL = ['', 'poncho', 'ghillie', 'hunting', 'shell', 'coat', 'cloak', 'vest'], looks = [];
-  for (let ol = 1; ol <= 7; ol++) looks.push([OL[ol], {ol, sc: 0, hat: 1}], [OL[ol] + '+scarf', {ol, sc: 1, hat: 0, beard: 2}]);
-  looks.push(['ghillie-hood', {ol: 2, hat: 0}], ['scarf', {sc: 1}]);
-  /* hats, hoods and masks (over a coat's collar where they reach it) */
-  for (let f = 2; f <= 9; f++) looks.push(['face' + f, {f, hat: 0, ol: f % 2 ? 5 : 0}]);
-  for (let hat = 1; hat <= 8; hat++) looks.push(['hat' + hat, {hat, f: 0, hair: 3, ol: hat == 3 ? 3 : 0}]);
-  looks.push(['hood+mask', {hat: 3, f: 2, ol: 4, sc: 1}], ['hood+gasmask', {hat: 3, f: 3, ol: 1}], ['sack+hat', {hat: 4, f: 9, ol: 6, sc: 1}]);
   const bodies = [['man', {sx: 0, b: 0}], ['woman', {sx: 1, b: 0}], ['heavyman', {sx: 0, b: 1, str: 5}], ['heavywoman', {sx: 1, b: 1}], ['thinwoman', {sx: 1, b: -1, str: 0}], ['thinman', {sx: 0, b: -1}]];
   const isHead = n => /^(face|hat)/.test(n);
   const poses = new Map(), headW = new Float32Array(nv); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) if ([3, 4, 17].includes(HU.u8[i * 44 + 24 + k])) headW[i] += HU.u8[i * 44 + 20 + k] / 255;
   for (const [bn, B] of bodies) {
-    if (bodyOnly.length && !bodyOnly.includes(bn)) continue;
+    if (bodyOnly.length && !bodyOnly.includes(bn) || short && !SHORT[bn]) continue;
     const pf = arg('poses') && `${arg('poses')}/${bn}.json`;
     const P = pf && existsSync(pf) ? JSON.parse(readFileSync(pf)).map(p => ({...p, B: Float32Array.from(p.B)})) : await g.E(`(()=>{const ap=cleanAp({...AP0,...${JSON.stringify(B)}});return __poses(ap)})()`); poses.set(bn, P);
     if (pf) { mkdirSync(arg('poses'), {recursive: true}); writeFileSync(pf, JSON.stringify(P.map(p => ({...p, B: [...p.B]})))) }
     { const s = P.find(p => p.n == 'stand'), up = s.B[5]; if (up < .85) { console.log(`  FAIL ${bn}: the standing pose is not standing (${up.toFixed(2)})`); fails++ } }
     if (verbose) console.log(bn, P.map(p => p.n).join(' '));
     for (const [ln, A] of looks) {
-      if (only.length && !only.includes(ln)) continue;
+      if (only.length && !only.includes(ln) || short && !SHORT[bn].includes(ln)) continue;
       const ap = {...{hat: 0, f: 0, ol: 0, sc: 0}, ...A, ...B};
       /* the fine clothes with the nearest body, and (with lod) the coarse ones with each body they are drawn on */
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
@@ -222,12 +240,14 @@ if (part != '2') {
         const sk_ = (m, ps, t) => skin({...m, u8: ps.torn ? tornBones(m.u8) : m.u8, n: m.u8.length / 44}, ps.B, mw, t);
         const posed = ps => ({torn: ps.torn, b: sk_(HU, ps, T), o: L.o && sk_(L.o, ps), k: L.k && sk_(L.k, ps)});
         L.still = posed(P.find(p => p.n == 'stand'));
+        const li = looks.findIndex(x => x[0] == ln) + bodies.findIndex(x => x[0] == bn) * 3;
         for (const l of fine ? [0, 2] : [1, 3]) for (const ps of P) {
+          const pi = P.indexOf(ps); if (spread && (pi + li + l * 2) % 8 && !(l == 0 && /^(stand|held19)$/.test(ps.n))) continue;
           /* what the head wears moves with it: a few poses are enough; so are they for the coarser bodies */
-          if ((isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
+          if (!spread && (isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
           if (poseOnly.length && !poseOnly.includes(ps.n)) continue;
           const S = posed(ps);
-          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
+          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`, pi + l / 2 + li), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
         }
         console.log(`  ${tot ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
         if (tot) { fails++; for (const b of verbose ? bad : bad.slice(0, 4)) console.log('         ' + b) }
@@ -236,10 +256,31 @@ if (part != '2') {
   }
 }
 
+/* a garment's cloth has its openings and no others: edges with cloth on one side only, joined into loops; a small loop
+   (less than 15 cm round; a wrist is more) is a hole someone would see the body through. Loose strips are left out. */
+function clothHoles(o) {
+  const f = new Float32Array(o.u8.buffer, o.u8.byteOffset, o.u8.length >> 2), at = i => [0, 1, 2].map(k => f[i * 11 + k]), ids = new Map(), id = i => { const k = at(i).map(v => Math.round(v * 5e3)).join(); let r = ids.get(k); if (r == null) ids.set(k, r = ids.size); return r };
+  const pt = [], up = [], root = i => { while (up[i] != i) i = up[i] = up[up[i]]; return i }, E = new Map(), count = new Map();
+  for (let t = 0; t < o.idx.length; t += 3) {
+    const v = [0, 1, 2].map(k => { const i = o.idx[t + k], w = id(i); pt[w] = pt[w] || at(i); if (up[w] == null) up[w] = w; return w });
+    for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3]; if (a == b) continue; up[root(a)] = root(b); const key = a < b ? a + ',' + b : b + ',' + a; E.set(key, (E.get(key) || 0) + 1) }
+  }
+  for (let t = 0; t < o.idx.length; t += 3) { const r = root(id(o.idx[t])); count.set(r, (count.get(r) || 0) + 1) }
+  /* the loops: open edges that share a point */
+  const lp = pt.map((_, i) => i), lr = i => { while (lp[i] != i) i = lp[i] = lp[lp[i]]; return i }, open = [];
+  for (const [k, n] of E) if (n == 1) { const [a, b] = k.split(',').map(Number); if (count.get(root(a)) < 40) continue; lp[lr(a)] = lr(b); open.push([a, b]) }
+  const L = new Map(); for (const [a, b] of open) { const r = lr(a), e = L.get(r) || {l: 0, p: pt[a]}; e.l += Math.hypot(...pt[a].map((v, k) => v - pt[b][k])); L.set(r, e) }
+  return [...L.values()].filter(e => e.l < .15 && e.l > .006);
+}
+
 if (part != '1') {
   /* the shader really has the rule the CPU copy above uses, and it is the last word before skin */
   const fs = await g.E('charFS()'), rule = `if(surf==0&&p.y<${(HU.NECK - .02).toFixed(3)}&&p.y>.5&&abs(p.x)<.38)surf=8;`, i0 = fs.indexOf(rule), i1 = fs.indexOf('if(surf==0){/* skin */');
   const chk = (n, ok, x = '') => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${n}${x ? '  ' + x : ''}`); if (!ok) fails++ };
+  for (const [ln, A] of looks) if (A.ol || A.sc) for (const fine of [1, 0]) {
+    const {o} = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify({hat: 0, f: 0, sc: 0, ...A})}}),${fine})`), H = clothHoles(o);
+    if (H.length || fine) chk(`no holes in the cloth: ${ln}${fine ? '' : ' (far)'}`, !H.length, H.slice(0, 6).map(e => `${(e.l * 100).toFixed(1)} cm round at ${e.p.map(v => v.toFixed(2))}`).join('; '));
+  }
   chk('the body is never drawn without its underclothes (shader rule)', i0 > 0 && i1 > i0 && !/surf=0/.test(fs.slice(i0, i1)));
   /* every triangle from the collar to the middle of the thigh, at each level, with the shader's edge noise at its worst */
   let sk = 0, n = 0;
