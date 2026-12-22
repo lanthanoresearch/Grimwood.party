@@ -166,8 +166,7 @@ What made it feel recorded-then-sent, found by measuring (`scripts/test-voice-la
   jitter buffer at the other end jump (target 1500 ms); for the next minute everything you said reached them 0.7 to
   1.8 s late, the length of a whole sentence. Now each connection carries one track for its whole life (a gain per
   connection decides whether your voice goes into it; silence otherwise, so who hears whom is unchanged), a silent
-  source keeps its packets coming while no microphone is open, the microphone stays open once the site may use it
-  (push to talk sends nothing until pressed), and a listener whose jitter buffer is still swollen after a pause in
+  source keeps its clock running while no microphone is open, and a listener whose jitter buffer is still swollen after a pause in
   someone's packets (their page hidden, a phone too busy) makes that connection again (`vJb`, at most once a minute).
 - **The open-mic gate was a check every 50 ms on the main thread**: a word started up to 50 ms (and on a busy phone
   much more) before the gate opened, and its first sound was cut. It is now an AudioWorklet (`voiceGateWorklet` in
@@ -177,15 +176,15 @@ What made it feel recorded-then-sent, found by measuring (`scripts/test-voice-la
   clean as before when moving a voice down); "Default female" keeps the 2048-sample detail a low voice needs in a
   low-delay shape (long rise over the past, short fall, a short synthesis window): 25-29 ms. Pitch is still followed
   over 2048 samples. `scripts/test-voice-mask.mjs` checks the delay and that the result stays as periodic as the input.
-- **Opus**: 10 ms packets (was 20), no DTX, mono 32 kb/s, in-band FEC; the listener asks for the smallest jitter
+- **Opus**: 10 ms packets while there is sound (was 20), silence skipped (DTX, see round 2), mono 32 kb/s, in-band FEC; the listener asks for the smallest jitter
   buffer (`jitterBufferTarget` 0). The connection is never remade or renegotiated to talk (the test counts it: 0).
 - **The echo-cancel loop** (voices sent through a local WebRTC loop so the browser's echo cancelling hears them) costs
   the listener 65-100 ms of its own. It is now used only where, and only while, it is needed:
   - Not in Chrome (or Edge) on a computer: its echo cancelling already covers everything the browser plays. Measured
     with a loudspeaker-to-microphone rig (`scripts/test-voice-echo.mjs`, a PulseAudio null sink as the room): plain Web
     Audio comes back 46 dB quieter, as good as through the loop (39 dB). A safety net listens anyway: if the microphone
-    follows what is played for some seconds, the loop comes on (`vEchoTick`; found in about 5-10 s of talk with Chrome's
-    wide cancelling switched off; about one false alarm in 50 hours of simulated talk, which only costs the loop's delay).
+    follows what is played for some seconds, the loop comes on (the echo watch in `voiceGateWorklet`: on the audio
+    thread, so a busy page does not slow it down; 8-10 s of talk).
   - Not with headphones or a headset (told by the device names), nor where the device cancels all sound ('all').
   - On phones and in other browsers it stays, but with push to talk only while you hold the key: until then nothing
     of your microphone goes out, so there is nothing to cancel. It stays connected and is switched into at the press;
@@ -229,6 +228,23 @@ In-graph delays (do not depend on load): the gate 0-50 ms (a check every 50 ms) 
 on this busy machine), and two 10 ms steps where Chrome hands the sound over.
 Run: `node scripts/build.mjs && RT=1 node scripts/test-voice-latency.mjs` (as root for `RT`; `MASKS=off,m,f REPS=6`), and
 `RT=1 PULSE_SERVER=... node scripts/test-voice-echo.mjs` (its header says how to make the room).
+Round 2 (critic fixes): live, without paying for it when nobody talks.
+- **The microphone is on only while voice is used** (`vMicTick`, `vMicKeep`). Joining a game opens nothing. Push to talk
+  opens it on the first press and keeps it for the presses that follow; 120 s after the last use it is off again (25 s
+  on a phone or with a Bluetooth headset, where an open microphone turns all sound into call sound). Muted: the same.
+  A page that is hidden: at once. An open mic has it on. The mic button says "Mic starting" while the device opens (a
+  phone also buzzes shortly when it is live), carries a small light while the microphone is on, and the Voice tab says
+  it in words. The price: the first press after a rest waits for the device to start (not measurable here; the game's
+  own part is in `ptt-cold`). The mask and gate are made once and kept (they used to be made anew, and never went
+  away, with each microphone).
+- **Silence is nearly free**: with DTX a connection nobody talks on sends about 5 packets and 2.6 kb/s, where it was 100
+  and 50 (before anyone has talked, between words, key up, out of range, muted). Measured side by side: the first
+  sound after silence is not later, no jitter-buffer jump (the packets' clock runs on), and recorded speech loses
+  nothing that can be told from the coding itself.
+- **A microphone that comes too late is let go of** (`vMicOpen`): voice switched off or the game left while it opened.
+- `scripts/test-voice-idle.mjs` checks all of it, and three adults talking to each other.
+- A character's spoken line (52-ask) keeps clear of the names of who is talking and stays on the screen (`askPlace`).
+
 Also fixed: a quick tap on the very first press, let go while the microphone was still opening, left it sending; a
 microphone that is unplugged or taken by a phone call is replaced by the one there is.
 Not verifiable here: real phones and real networks (the jitter buffer adapts to the real line), and Chrome on Windows and

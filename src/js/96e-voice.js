@@ -60,10 +60,11 @@ const pttKey = () => vcs('key') || ['KeyB', 'KeyZ', 'CapsLock', 'Backquote'].fin
    packets. DTX (usedtx): while the gate is shut the encoder sends only a sign of life now and then (2.6 kb/s where
    the full rate was 50). The clock of the packets runs on, so the listener's jitter buffer stays small, and the first
    sound after silence goes out at once: measured as fast as without it. Voices are mono at 32 kb/s; the echo-cancel
-   loop keeps stereo (the directions) at a high rate. */
+   loop keeps stereo (the directions) at a high rate and runs without DTX (it never leaves the device, and the echo
+   canceller likes an even stream). */
 function vOpus(sdp, loop) {
   const m = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp); if (!m) return sdp;
-  const pt = m[1], want = {minptime: 10, useinbandfec: 1, usedtx: 1, stereo: loop ? 1 : 0, 'sprop-stereo': loop ? 1 : 0, maxaveragebitrate: loop ? 192000 : 32000};
+  const pt = m[1], want = {minptime: 10, useinbandfec: 1, usedtx: loop ? 0 : 1, stereo: loop ? 1 : 0, 'sprop-stereo': loop ? 1 : 0, maxaveragebitrate: loop ? 192000 : 32000};
   const fm = new RegExp('a=fmtp:' + pt + ' ([^\\r\\n]*)');
   const set = cur => { const o = {}; for (const kv of cur.split(';')) { const [k, v] = kv.split('='); if (k && k.trim()) o[k.trim()] = v } Object.assign(o, want); return Object.entries(o).map(([k, v]) => k + '=' + v).join(';') };
   sdp = fm.test(sdp) ? sdp.replace(fm, (a, cur) => 'a=fmtp:' + pt + ' ' + set(cur)) : sdp.replace(m[0], m[0] + '\r\na=fmtp:' + pt + ' ' + set(''));

@@ -55,7 +55,7 @@ async function run(kind) {
       if (await p.isVisible('#wY')) await E(`$('wY').click()`);
       /* (only voices matter here: the game's own sounds would reach the microphone too) */
       await E(`ME.name=${JSON.stringify(name)};S.tut=1;S.vol=0;audioInit();if(AU.m)AU.m.gain.value=0;AU.ctx.resume();window.__AU=AU;0`);
-      const until = async (x, what, ms = 90000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(200) } ok(false, `${kind}: ${name}: ${what}`); return false };
+      const until = async (x, what, ms = 90000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(200) } log(name, await E(`JSON.stringify({live:VC.live,why:voiceWhy(),mic:!!VC.mic,ask:!!VC.micAsk,no:!!VC.micNo,err:VC.err,gw:VC.mic&&VC.mic.gw,ctx:AU.ctx.state,hidden:document.hidden,ticks:VC.ticks,mode:vcs('mode'),peers:[...VC.peers.values()].map(P=>P.pc.connectionState),pl:LB.players.length})`)); ok(false, `${kind}: ${name}: ${what}`); return false };
       return {p, E, until};
     };
     const A = await player('Wren', {gen: 1}), B = await player('Hollis', {phone: kind == 'phone'});

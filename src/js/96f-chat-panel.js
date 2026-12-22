@@ -322,6 +322,8 @@ function vListUI() {
   const T = $('vT'); if (!T) return;
   const rows = [];
   if (VC.live && VC.talk) rows.push(['You', 'me']);
+  /* (a night on a computer has no mic button to say it) */
+  else if (VC.live && VC.ptt && !VC.mic && VC.micAsk && DEV != 'touch') rows.push(['Mic starting', 'me']);
   for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, P.rule == 'flat' && chatNight() ? 'dead' : '']);
   T.textContent = '';
   for (const [n, c] of rows) { const r = el('p', c); r.innerHTML = svg('mic'); r.append(el('span', null, n)); T.append(r) }
