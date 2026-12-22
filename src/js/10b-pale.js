@@ -73,19 +73,20 @@ function paleHead() {
   c([0, 2.385, -.08], [0, 2.37, .06], .011, .009, H, 0, .035);
   /* a gaunt, almost human face with nothing where the eyes should be: a heavy brow over smooth hollows */
   c([0, 2.255, .1], [0, 2.235, .15], .066, .052, H, 0, .04, {s: [.9, 1, 1]});
-  m([.048, 2.285, .158], [.006, 2.293, .175], .024, .022, H, 0, .03);
-  m([.045, 2.25, .19], [.045, 2.25, .19], .022, .022, H, 0, .03, {sub: 1});
-  m([.042, 2.252, .165], [.042, 2.252, .165], .0062, .0062, H, 8, .004);       // what is left of an eye: a small milky bead, half buried
+  m([.048, 2.282, .156], [.006, 2.29, .172], .019, .018, H, 0, .03);
+  /* the sockets: deep pits gone dark inside, with what is left of an eye far back in each, a small milky bead */
+  m([.044, 2.248, .19], [.042, 2.25, .2], .026, .026, H, 12, .022, {sub: 1});
+  m([.041, 2.25, .158], [.041, 2.25, .158], .0052, .0052, H, 8, .004);
   /* cheekbones over sunken cheeks */
   m([.062, 2.24, .135], [.072, 2.232, .07], .02, .017, H, 0, .02);
   m([.062, 2.2, .125], [.062, 2.195, .07], .022, .022, H, 0, .035, {sub: 1});
   /* no nose to speak of: a flat bridge and two slits */
   c([0, 2.25, .2], [0, 2.218, .21], .014, .016, H, 0, .02);
-  m([.009, 2.214, .222], [.014, 2.222, .2], .0055, .005, H, 12, .004, {sub: 1});
+  m([.009, 2.212, .224], [.015, 2.224, .2], .0075, .0065, H, 12, .006, {sub: 1});
   /* the upper jaw: a wide, lipless grin that runs back nearly to the ears */
   c([0, 2.19, .175], [0, 2.185, .09], .034, .05, H, 0, .03, {s: [1.25, .55, 1]});
   m([.07, 2.18, .06], [.072, 2.17, .05], .018, .018, H, 0, .02);
-  m([.01, 2.172, .185], [.058, 2.172, .07], .01, .01, H, 12, .008);            // gums, just inside the teeth
+  m([.01, 2.172, .183], [.058, 2.172, .07], .012, .012, H, 12, .01);            // gums, just inside the teeth
   /* the lower jaw on its own bone: narrow, long chin, the same grin below */
   m([.068, 2.172, .05], [.048, 2.105, .14], .015, .013, W, 0, .03);
   m([.048, 2.105, .14], [.016, 2.095, .195], .014, .012, W, 0, .03);
@@ -94,9 +95,9 @@ function paleHead() {
   /* needle teeth all along the grin, uneven, top and bottom */
   for (let i = 0; i < 11; i++) {
     const t = i / 10, x = .006 + .056 * t, z = .2 - .13 * t - .02 * t * t, l = (i % 3 == 0 ? .042 : i % 2 ? .026 : .034) * (1 - t * .45);
-    m([x, 2.174, z], [x * 1.02, 2.174 - l * 1.2, z + .006], .0055, .0006, H, 11, .002);
+    m([x, 2.174, z], [x * 1.02, 2.174 - l * 1.25, z + .006], .0068, .0008, H, 11, .002);
     const z2 = .19 - .12 * t, l2 = (i % 3 == 1 ? .036 : .024) * (1 - t * .4);
-    m([.006 + .05 * t, 2.102 + .012 * t, z2], [.006 + .05 * t, 2.102 + .012 * t + l2 * 1.2, z2 + .005], .005, .0006, W, 11, .002);
+    m([.006 + .05 * t, 2.102 + .012 * t, z2], [.006 + .05 * t, 2.102 + .012 * t + l2 * 1.25, z2 + .005], .0062, .0008, W, 11, .002);
   }
   /* ears: thin ragged membranes laid back along the skull, ridged like a bat's, catching every sound */
   for (const [y, z, l, r, u] of [[2.29, .04, .2, .042, .05], [2.25, .03, .16, .034, .0], [2.215, .02, .1, .024, -.03]]) {
@@ -110,3 +111,33 @@ function paleHead() {
 }
 /* the meshes a monster is drawn with: the Beast's or the Pale One's (built in buildCharacters, 12-human) */
 const monMeshes = e => isPale(e) && MS.pale ? MS.pale : MS.beast || {b: MS.mon, h: MS.monH, bd: MS.monD, hd: MS.monHD};
+/* The Pale One's head (11-rig, pose2): it hunts by ear, so the head never rests. Standing or creeping it holds
+   still for a moment, then jerks to a new angle and tilts, the way a blind thing turns an ear to the woods; when a
+   sound starts near it (87c-echo's waves, which every player has), the head snaps toward it. Running it steadies.
+   Returns [yaw, pitch, roll] to add to the head's turn; the state lives on the rig. */
+function paleTwitch(e, R, dt) {
+  if (e.state == 'dead' || e.state == 'down') return [0, 0, 0];
+  /* seen from its own eyes (first person) the head keeps almost still: the view must not jerk about */
+  const sp = R.sp || 0, calm = (1 - smooth(2.5, 6, sp)) * (e.fpv ? .12 : 1);
+  R.ptT = (R.ptT ?? 0) - dt;
+  /* a fresh sound close by: turn the near ear to it */
+  let snd = null;
+  if (typeof ECHO != 'undefined') for (const q of ECHO.r) if (q.k != 2 && T0 - q.t0 < .35 && T0 >= q.t0 && dist(q.p, e.pos) < q.R * 1.2 && q !== R.ptS) { snd = q; break }
+  if (snd) {
+    R.ptS = snd;
+    const a = wrapA(atan2(snd.p[0] - e.pos[0], snd.p[2] - e.pos[2]) - (e.yaw || 0));
+    R.ptY = clamp(a, -1.1, 1.1); R.ptR = (a > 0 ? -.45 : .45); R.ptP = -.08; R.ptT = .9 + random() * .8; R.ptK = 30;
+  } else if (R.ptT <= 0) {
+    /* nothing new: hold, then jerk to another listening angle (now and then a long, slow tilt instead) */
+    const slow = random() < .25;
+    R.ptT = slow ? 1.4 + random() * 1.6 : .3 + random() * 1.1;
+    R.ptY = (random() - .5) * .9; R.ptR = (random() - .5) * (slow ? 1.1 : .7); R.ptP = (random() - .5) * .3; R.ptK = slow ? 4 : 22;
+  }
+  const k = R.ptK || 20;
+  R.pty = damp(R.pty || 0, (R.ptY || 0) * calm, k, dt);
+  R.ptp = damp(R.ptp || 0, (R.ptP || 0) * calm, k, dt);
+  R.ptr = damp(R.ptr || 0, (R.ptR || 0) * calm, k * .8, dt);
+  /* a tremor that never stops, finer while it listens */
+  const c = R.clk, tr = .018 + .02 * calm;
+  return [R.pty + sin(c * 23.1) * tr * .6, R.ptp + sin(c * 17.3 + 1) * tr * .5, R.ptr + sin(c * 13.7 + 2) * tr];
+}
