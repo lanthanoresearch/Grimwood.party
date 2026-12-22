@@ -6,6 +6,10 @@
 //   - A voice already near the target is changed only a little.
 //   - It keeps intonation (a rising voice still rises), keeps the loudness about the same, and runs many times
 //     faster than real time.
+//   - It is live (owner msg 100): the masked voice comes out at most ~30 ms behind ("Default male" ~19 ms,
+//     "Default female" ~29 ms; a plain 2048 window was 40), and stays clean (as periodic as the voice that went in).
+//   - The microphone gate (the same file): opens within 2 ms of the first sound, holds through the gaps between
+//     words, closes after them, lets a key click through only briefly, and push to talk acts within one block.
 // Writes before/after WAV files to .shots-voice/ to listen to.
 // Usage: node scripts/test-voice-mask.mjs
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
@@ -17,7 +21,7 @@ const SR = 48000;
 const ctx = vm.createContext({sampleRate: SR});   // the context's own Math and typed arrays (the host's are slow to call across)
 /* inside a function, so Math and the typed arrays are local names: a vm context's own globals are looked up through a
    slow interceptor, which would make the speed figure below meaningless (an AudioWorklet's globals are plain) */
-const Mask = vm.runInContext('(() => { const {Math, Float32Array, Float64Array, Uint16Array, sampleRate} = globalThis;\n' + readFileSync(join(root, 'src/js/96d-voice-mask.js'), 'utf8') + '\n;return voiceMaskWorklet() })()', ctx);
+const [Mask, Gate] = vm.runInContext('(() => { const {Math, Float32Array, Float64Array, Uint16Array, sampleRate} = globalThis;\n' + readFileSync(join(root, 'src/js/96d-voice-mask.js'), 'utf8') + '\n;return [voiceMaskWorklet(), voiceGateWorklet()] })()', ctx);
 let fails = 0;
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 
@@ -114,6 +118,65 @@ const rise = voice(sec, t => 180 + 25 * t, Af, 3);
 r = run(rise, 'm'); wav(join(root, '.shots-voice/rising-to-male.wav'), r.y);
 const e1 = pitchOf(r.y, SR * 2, SR * 2 + 9600), e2 = pitchOf(r.y, SR * 3.6, SR * 3.6 + 9600);
 ok(e2 > e1 * 1.05, 'intonation stays: a rising voice still rises (' + e1.toFixed(0) + ' -> ' + e2.toFixed(0) + ' Hz)');
+
+/* ---------- live: how far behind the masked voice comes out, and how clean it stays ---------- */
+/* delay: syllables switched on and off every 100 ms; the shift that best lines up the loudness of input and output */
+function delayOf(mode) {
+  const x = voice(3, t => 150, [[700, 90, 1], [1200, 110, .5]], 5); for (let i = 0; i < x.length; i++) if (Math.floor(i / SR / .1) % 2) x[i] = 0;
+  const y = run(x, mode).y, env = a => { const e = new Float32Array(a.length); let v = 0; for (let i = 0; i < a.length; i++) { v = Math.max(Math.abs(a[i]), v * .995); e[i] = v } return e };
+  const ex = env(x), ey = env(y); let best = -1, bl = 0;
+  for (let l = 0; l < SR * .08; l += 24) { let c = 0; for (let i = SR; i < 2.8 * SR; i += 8) c += ex[i] * ey[i + l]; if (c > best) { best = c; bl = l } }
+  return bl / SR * 1000;
+}
+/* clean: the best normalised autocorrelation (60-450 Hz) over 40 ms frames, averaged (1 = perfectly periodic) */
+function harm(x, a, b) { let tot = 0, n = 0; const L = 1920; for (let s = a; s + L * 2 <= b; s += L) { const f = x.subarray(s, s + L * 2); let e0 = 0; for (let i = 0; i < L; i++) e0 += f[i] * f[i]; let best = 0; for (let l = Math.floor(SR / 450); l < SR / 60; l++) { let c = 0, e1 = 0; for (let i = 0; i < L; i++) { c += f[i] * f[i + l]; e1 += f[i + l] * f[i + l] } c /= Math.sqrt(e0 * e1) + 1e-12; if (c > best) best = c } tot += best; n++ } return tot / n }
+const dM = delayOf('m'), dF = delayOf('f');
+ok(dM <= 24, '"Default male" is live: the voice comes out ' + dM.toFixed(1) + ' ms behind (was 40)');
+ok(dF <= 32, '"Default female" is live: the voice comes out ' + dF.toFixed(1) + ' ms behind (was 38)');
+for (const [k, x, m] of [['woman -> male', w, 'm'], ['man -> female', mvox, 'f'], ['man -> male', mvox, 'm'], ['deep man -> female', voice(sec, vib(95), A, 9), 'f']]) {
+  const h0 = harm(x, a, b), h1 = harm(run(x, m).y, a, b);
+  ok(h1 > .93 && h1 > h0 - .03, `${k} stays clean (periodicity ${h0.toFixed(3)} -> ${h1.toFixed(3)})`);
+}
+
+/* ---------- the microphone gate ---------- */
+function gate(x, opts, ctl) {
+  const g = new Gate({processorOptions: {mode: 'open', en: true, sens: .5, ...opts}}), y = new Float32Array(x.length), msgs = [];
+  g.port = {postMessage: d => msgs.push([d, 0])};
+  for (let i = 0; i + 128 <= x.length; i += 128) { if (ctl) ctl(g, i); const o = [new Float32Array(128)]; g.process([[x.subarray(i, i + 128)], [x.subarray(i, i + 128)]], [o]); y.set(o[0], i); for (const m of msgs) if (!m[1]) m[1] = i + 128 }
+  return {y, msgs};
+}
+const firstAbove = (y, from, v) => { for (let i = from; i < y.length; i++) if (Math.abs(y[i]) > v) return i; return -1 };
+const lastAbove = (y, v) => { for (let i = y.length - 1; i >= 0; i--) if (Math.abs(y[i]) > v) return i; return -1 };
+{
+  /* a word after silence: a 150 Hz voice switched on at 0.5 s, sharp */
+  /* (with the faint noise of a room under it, which alone never opens the gate) */
+  let sd = 5; const hiss = () => ((sd = (sd * 16807) % 2147483647) / 2147483647 - .5) * .006;
+  const x = new Float32Array(SR * 2), v = voice(2, t => 150, A, 11); for (let i = 0; i < x.length; i++) x[i] = (i >= SR / 2 && i < SR * 1.2 ? v[i] : 0) + hiss();
+  ok(lastAbove(gate(x.map((q, i) => i >= SR / 2 && i < SR * 1.2 ? hiss() : q), {}).y, 1e-6) < 0, 'the room\'s faint noise alone never opens the gate');
+  const r = gate(x, {});
+  /* where the input first reaches half its level, the output must too, within 2 ms */
+  const tin = firstAbove(x, 0, .1), tout = firstAbove(r.y, 0, .1);
+  ok(tout >= 0 && (tout - tin) / SR * 1000 < 2, 'open mic: the gate lets the first sound of a word through within 2 ms (' + ((tout - tin) / SR * 1000).toFixed(2) + ' ms)');
+  const end = lastAbove(r.y, .001) / SR - 1.2;
+  ok(end > .35 && end < .6, 'it stays open a little after the word, then closes (' + (end * 1000).toFixed(0) + ' ms after)');
+  /* the same word with 200 ms pauses inside it: no holes */
+  const x2 = new Float32Array(SR * 2); for (let i = SR / 2; i < SR * 1.5; i++) x2[i] = Math.floor((i - SR / 2) / (SR * .2)) % 2 ? 0 : v[i];
+  const y2 = gate(x2, {}).y; let lost = 0; for (let i = SR / 2; i < SR * 1.5; i++) if (Math.abs(x2[i]) > .05 && Math.abs(y2[i] - x2[i]) > .02) lost++;
+  ok(lost < SR * .003, 'pauses between words do not cut the next word (' + (lost / SR * 1000).toFixed(1) + ' ms changed)');
+  /* a key click (5 ms) opens it only briefly */
+  const x3 = new Float32Array(SR).map(hiss); for (let i = SR / 2; i < SR / 2 + 240; i++) x3[i] = (i % 7 < 3 ? .4 : -.4) * (1 - (i - SR / 2) / 240);
+  const e3 = lastAbove(gate(x3, {}).y, 1e-3) / SR - .5;
+  ok(e3 < .2, 'a key click keeps the gate open only briefly (' + (e3 * 1000).toFixed(0) + ' ms)');
+  /* muted: nothing */
+  ok(lastAbove(gate(x, {en: false}).y, 1e-6) < 0, 'muted, nothing goes out');
+  /* push to talk: closed while speaking, opens on the press within one block */
+  const x4 = new Float32Array(SR * 2); for (let i = 0; i < x4.length; i++) x4[i] = v[i % v.length] || .2;
+  const press = SR;
+  const r4 = gate(x4, {mode: 'ptt'}, (g, i) => { if (i >= press && !g.ptt) g.port.onmessage ? g.port.onmessage({data: {ptt: true}}) : (g.ptt = true) });
+  const t4 = firstAbove(r4.y, 0, .01);
+  ok(t4 >= press && (t4 - press) / SR * 1000 < 3, 'push to talk: silent until the press, heard within ' + ((t4 - press) / SR * 1000).toFixed(2) + ' ms of it');
+  ok(r4.msgs.some(m => m[0].talk === true) && r.msgs.some(m => m[0].talk === false), 'the page is told when talking starts and stops');
+}
 
 console.log(fails ? `${fails} FAILED` : 'voice mask ok');
 process.exit(fails ? 1 : 0);
