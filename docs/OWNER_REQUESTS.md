@@ -346,6 +346,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **96.** Also make a filter for your completed achievements in your achievements page.
 
+**97.** and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

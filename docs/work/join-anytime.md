@@ -84,3 +84,19 @@ up to 2 monsters."
   confirmation, and Esc opens or closes pause.
 - The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
   main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.
+
+## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md)
+
+> and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
+
+When anyone leaves or drops mid-night (hunter or monster, host or not, by Leave, closing the tab, losing signal, a locked phone,
+being removed), AI takes over their person at once and plays it well (same AI as bots, from where they are, keeping what they
+hold, their wounds, their role and team), with no pop, teleport, re-spawn or change of look. Everywhere, that person stays the
+player: their own look (body, skin, outfit, gear), their name on the name patch and in every list (Friends "In this game",
+spectate list, map, the "who is the monster" line, pause screen, results, history, achievements), and opening them shows the
+PLAYER's profile (with their friend code, add/block as usual), never an AI profile. A small, quiet note says the AI is playing for
+them ("Mara · away, AI playing") where lists show status; nothing else changes. Their stats and the night's results are credited to
+the player. If they come back (rejoin or reconnect) they take their person back from exactly where the AI left it. Works for the
+second monster too, on every page (host and everyone else), after a host hand-over, and in every game mode (modes.md; the open
+woods: a real player who leaves stays themselves until the night ends rather than turning into a bot). Tested with real browsers
+and the game server (two or three pages; one leaves in each way) plus Node tests for the AI takeover.
