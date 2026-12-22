@@ -60,7 +60,7 @@ for (const [name, ap] of Object.entries(looks)) {
     if (poseOnly.length && !poseOnly.includes(pn)) continue;
     await E(`(()=>{const c=G.ents[1];const y=(c.yaw||0)+${yaw};const t=add(c.pos,[0,${hgt},0]);const D=[-Math.sin(y),${pt},-Math.cos(y)];const cam=madd(t,norm(D),-${d});CAMV.force=[cam,D,${fov}];return 0})()`);
     await tick(3);
-    await p.screenshot({path: `${out}/${name}-${pn}.png`});
+    await p.screenshot({path: `${out}/${name}-${pn}.png`, timeout: 240000});
   }
   console.log('shot', name);
 }
