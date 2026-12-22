@@ -186,22 +186,17 @@ function achToastNext() {
   const dur = (G.phase == 'play' ? 3200 : 3800) + (more ? 900 : 0);
   clearTimeout(ACHP.tT); clearInterval(ACHP.pT);
   /* friend cards can come and go while it is up: keep it clear of them */
-  ACHP.pT = setInterval(achToastPlace, 200);
+  ACHP.pT = setInterval(() => achToastPlace(0), 200);
   ACHP.tT = setTimeout(() => {
     T.classList.add('out');
     setTimeout(() => { clearInterval(ACHP.pT); T.hidden = true; T.classList.remove('out'); setTimeout(() => { ACHP.showing = 0; achToastPump() }, 450) }, 260);
   }, dur);
 }
-/* top centre, below anything already there: the friend notification cards (#nc) and the context prompt (#tip) */
+/* top centre, clear of the buttons and of anything already there (96i-popups); it slides when something comes up */
 function achToastPlace(now) {
   const T = $('achT'); if (T.hidden) return;
-  const w = T.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;
-  let y = 0;
-  const avoid = r => { if (r.height > 0 && r.right > x0 - 8 && r.left < x1 + 8) y = max(y, r.bottom + 8) };
-  const tip = $('tip'); if (tip && !tip.hidden && G.phase == 'play' && !$('hud').hidden) avoid(tip.getBoundingClientRect());
-  const nc = $('nc'); if (nc) for (const c of nc.children) avoid(c.getBoundingClientRect());
-  const top = y ? y + 'px' : '';
-  if (T.style.top != top) { T.classList.toggle('mv', !now); T.style.top = top }
+  T.classList.toggle('mv', now !== 1);
+  puTick();
 }
 /* the settings for it: Settings, Notifications, under the friends' ones (drawNotify is 95-friends.js) */
 {

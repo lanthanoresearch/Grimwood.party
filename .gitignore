@@ -6,3 +6,4 @@ node_modules/
 .cache/
 __pycache__/
 server/node_modules
+.ui-fit*/

@@ -150,7 +150,7 @@ function askHud() {
   if (!ASKUI.el) {
     const d = ASKUI.el = document.createElement('div');
     d.id = 'askh';
-    d.style.cssText = 'position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:5;font:13px/1.3 GW,Georgia,serif;color:#eee8dc;text-shadow:0 1px 2px #000;background:rgba(10,10,8,.38);padding:3px 8px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .25s';
+    d.style.cssText = 'position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:5;font:13px/1.3 GW,Georgia,serif;color:#eee8dc;text-shadow:0 1px 2px #000;background:rgba(10,10,8,.38);padding:3px 8px;border-radius:4px;white-space:nowrap;width:max-content;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .25s';
     document.body.append(d);
   }
   const el = ASKUI.el, me = G.me;
@@ -176,9 +176,16 @@ function askHud() {
   const P = who && who.rig && who.rig.w && who.rig.w.hea ? add(who.rig.w.hea, [0, .32, 0]) : who ? add(who.pos, [0, 2, 0]) : null;
   const sc = P && CAMV.rt ? askProject(P) : null;
   if (!sc || !s) { if (el.style.opacity != '0') el.style.opacity = '0'; return }
-  if (el._s != s) { el._s = s; el.innerHTML = s }
+  if (el._s != s || el._W != innerWidth) { el._s = s; el._W = innerWidth; el.innerHTML = s; el._w = el.offsetWidth / 2; el._h = el.offsetHeight }
   el.style.opacity = '1';
-  el.style.left = sc[0] + 'px'; el.style.top = sc[1] + 'px';
+  askPut(el, sc[0], sc[1]);
+}
+/* the whole line stays on the screen (someone near an edge would push half of it off) and off the touch buttons */
+function askPut(el, x, y) {
+  const w = el._w, h = el._h;
+  x = clamp(x, w + 8, max(w + 8, innerWidth - w - 8)); y = max(y, h + 8);
+  if (TOUCH) [x, y] = puClear(x, y, w, h);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
 }
 function askProject(p) {
   const v = sub(p, CAMV.pos), z = dot(v, CAMV.D);
