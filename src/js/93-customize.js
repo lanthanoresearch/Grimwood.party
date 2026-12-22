@@ -302,7 +302,7 @@ function personBar() {
   const N = {short: 'short', tall: 'tall', thin: 'thin', thick: 'heavy', slow: 'unwary', quick: 'sharp'};
   const box = el('div', 'pbar'), top = el('div', 'pbt'), n = el('b', 'pbn'), left = el('span', 'pbl');
   top.append(n, left);
-  const why = steadyText('pbw', ['2 points fewer: tall, heavy, sharp', '3 taken back: Toughness −2, Strength −1. They return if you slide back']);
+  const why = steadyText('pbw', ['2 points fewer: tall, heavy, sharp', '4 taken back: ' + longestOf(FEAT.map(f => f[1]), 4).map(n => n + ' −1').join(', ') + '. They return if you slide back']);
   const good = steadyText('pbg', ['Hard to find, sharp and steady, keen-eyed']), bad = steadyText('pbb', ['Soon out of breath, jumpy and unwary, fragile']);
   why.setAttribute('aria-live', 'polite');
   box.append(top, why, good, bad);

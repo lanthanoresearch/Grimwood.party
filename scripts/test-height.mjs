@@ -42,9 +42,9 @@ for (const [sx, bld] of [[0, 0], [1, 1], [.5, -1]]) {
   await E(base);
   const ref = await E(`__probe(G.ents[1])`);
   /* dragging: a new value every frame, down to the shortest and up to the tallest */
-  const drag = await run(`cust drag sx${sx} b${bld}`, '0', 50, `i=>{const v=i<25?1-.08*i/24:.92+.16*(i-25)/24;setAp({...ME.ap,h:+v.toFixed(2)})}`);
+  const drag = await run(`cust drag sx${sx} b${bld}`, '0', 50, `i=>{const v=i<25?1-.17*i/24:.83+.34*(i-25)/24;setAp({...ME.ap,h:+v.toFixed(2)})}`);
   /* a jump from one end to the other, then holding still */
-  const jump = await run(`cust jump sx${sx} b${bld}`, `setAp({...ME.ap,h:.92});0`, 30, `i=>{if(i==8)setAp({...ME.ap,h:1.08})}`);
+  const jump = await run(`cust jump sx${sx} b${bld}`, `setAp({...ME.ap,h:.83});0`, 30, `i=>{if(i==8)setAp({...ME.ap,h:1.17})}`);
   /* build changes too */
   const bl = await run(`cust build sx${sx}`, '0', 30, `i=>{setAp({...ME.ap,b:Math.sin(i*.4)})}`);
   check(`customize: drag height (sex ${sx}, build ${bld})`, drag, ref);
@@ -56,7 +56,7 @@ for (const [sx, bld] of [[0, 0], [1, 1], [.5, -1]]) {
 await p.setViewportSize({width: 700, height: 500});
 await E(`setAp({...ME.ap,sx:0,b:0,h:1});for(let i=0;i<60;i++)tick(1/30);0`);
 for (let i = 0; i < 6; i++) {
-  await E(`setAp({...ME.ap,h:${(0.92 + 0.032 * i).toFixed(3)}});tick(1/30);tick(1/30);0`);
+  await E(`setAp({...ME.ap,h:${(0.83 + 0.068 * i).toFixed(3)}});tick(1/30);tick(1/30);0`);
   await p.screenshot({path: `${out}/drag-${i}.png`});
 }
 /* the main menu after leaving the character screen */
@@ -67,7 +67,7 @@ check('main menu: idle after closing', await run('menu idle', '0', 20, 'i=>0'), 
    character screen (refC: the same feet and hips per metre of height), and stays there. Each night starts in a
    fresh page, entered one frame per call the way shots-world does. */
 await p.close();
-for (const hh of [1.08, .92]) {
+for (const hh of [1.17, .83]) {
   /* a phone-sized touch page: desktop-sized headless pages run the software renderer out of memory in a night */
   const gx = await b.newContext({viewport: {width: 640, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
   const g0 = await gx.newPage();

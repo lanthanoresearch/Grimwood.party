@@ -23,8 +23,9 @@ const E = s => p.evaluate(s => window.__E(s), s);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* runs in the page: where everything is, and what changed since */
 await E(`window.__still = {
-  /* the parts whose job is to move: the filled bars, the small "+3%" that pops up (it lies over the line), the slider's own knob */
-  skip: '.sbar *, .std, .steady > span, #cMore, #cMore *',
+  /* the parts whose job is to move: the filled bars, the small "+3%" that pops up (it lies over the line), the slider's own knob, a card's
+     tags (they lie in the room .wtags.room keeps for them) */
+  skip: '.sbar *, .std, .steady > span, .wtags:not(.room), .wtags:not(.room) *, #cMore, #cMore *',
   /* text may change its width inside its line; places and heights may not */
   snap() {
     const M = new Map();
