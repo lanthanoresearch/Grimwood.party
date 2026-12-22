@@ -378,6 +378,24 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **111.** and slightly the main screen. Like the share button should be a big button at the bottom of the screen. Everything else could be in the 4 grid or whatever, or a 3 grid with friends being a big button or something, but it can be slightly laid out where what's important is better, and shares at the bottom and stuff like that. And just overall, like, give everything a good polish and make sure everything's official and good.
 
+**112.** if you can go ahead and just make sure that there's more like symbols and stuff used, there's some way to make the UI easier for the player to navigate at a glance and stuff, but still detailed enough that a new player can learn what everything does. And keep like the common settings out where anybody can access them, and then if you want more detailed stuff, you can go inside. Like I'd count the monster's health as a detailed or an advanced setting and stuff like that. Go ahead and do some things to just make the game a better experience.
+
+**113.** Also make sure that like you can set which monster is being played, which monster you're playing as or whatever in advanced settings, and make sure that there's a even like more advanced, like not more advanced, but like in advanced settings you can set which monster you're playing with or both. And then you can like set out of the two monsters which monster is which and stuff. Like you have full control over what monsters are playing. Maybe create a third monster that can fly, but I'm not really positive on that one or how exactly it works. I'm just thinking of monsters with different things, and each one should have like an ability. Like the main monster, his ability is see frickin' heat vision or whatever, like the standard monster. The other monster is more of a it can see sound, it can do that. It's a little bit faster than the normal monster, but its eyesight is a whole lot worse normally. And then you can make like a monster that can fly or something that can also walk. I don't know. Make sure that it's not like a flight, like a plane where you're always moving when you're in the air or something. Like you should have really good control over it. The disadvantage is you can't really see anybody from the ground. The advantage of that one should pretty much be like outlined night vision, where when you look with your ability, you don't really see heat, but you see everything outlined really clearly.
+
+**114.** Second monster also kinda sees life but gets his vision messed up when he moves or makes noise.
+
+**115.** Make sure that animals mess with stuff too. They are heat, life and noise.
+
+**116.** Chats text shouldnt show in game, it ahould show a notification bubble on your chat button. So you open the phone to see the messages. 
+And the forest should still sometimes go calm and erie. And also, add weather, rain, clouds, wind, etc.
+
+**117.** Add an option for it to automatically show the message. And make sure it doesn't conflict with the thing(s) your carrying. 
+Also make sure that the things you store and carry show up on the person, unless they go in pockets. And make sure anything on the person outside pockets can be violently ripped off if the monster hits you and attacks
+
+**118.** Allow to chose right or left hand dominant. And also make hands and faces and everything as realistic as possible
+
+**119.** I don't know if you already do. But just the phone should float up in third person. No hand
+
 
 ## Appendix: owner messages recorded elsewhere
 

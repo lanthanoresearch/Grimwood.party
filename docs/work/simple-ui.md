@@ -5,6 +5,23 @@ Message 110: "It's looking amazing. The only issue is things the UI seems needle
 
 Message 111: "and slightly the main screen. Like the share button should be a big button at the bottom of the screen. Everything else could be in the 4 grid or whatever, or a 3 grid with friends being a big button or something, but it can be slightly laid out where what's important is better, and shares at the bottom and stuff like that. And just overall, like, give everything a good polish and make sure everything's official and good."
 
+Message 112: "if you can go ahead and just make sure that there's more like symbols and stuff used, there's some way to make the UI easier for the player to navigate at a glance and stuff, but still detailed enough that a new player can learn what everything does. And keep like the common settings out where anybody can access them, and then if you want more detailed stuff, you can go inside. Like I'd count the monster's health as a detailed or an advanced setting and stuff like that. Go ahead and do some things to just make the game a better experience."
+
+## Symbols, and common first (message 112)
+- **A symbol for everything you choose or watch**, beside its name: game modes, map, players, monsters, who can join, time, darkness, each
+  settings page, each Customize tab, weapons and items, friends' states, notifications, results. One drawn set, one line weight, one size
+  grid, in the style of the icons the game already has; a symbol means one thing everywhere. Names stay beside them (symbol alone only
+  for things everyone knows: back, close, settings, share, microphone). In a night, symbols carry more of the weight than words.
+- **A new player can still learn what everything does.** One quiet way, the same everywhere: a small "?" (or hold / hover / focus, and one
+  controller button) shows one short plain line about the thing. Nothing explained that way is also written out on the page. This is
+  where the few explanations worth keeping go. It must work with touch, mouse, keyboard, controller and a screen reader.
+- **Common things outside, details inside.** Setting up a game shows only: mode, map, players, who is the monster, how long, who can join.
+  Everything else is under Advanced options, in small groups with symbols: monster health (toughness), AI skill, darkness, when it wakes,
+  bots, houses, rules, items, ammunition, two monsters. Settings the same way: each page opens with the few things people really change
+  (volume, sensitivity, graphics preset, brightness, button layout), and one "Advanced" fold holds the rest. The line beside Advanced says
+  only what differs from normal ("Tough monster · Pitch black"), or "Standard".
+- Remember where the player was (tab, scroll, fold) when they come back to a page.
+
 ## The rule for every word on every screen
 A player reads a LABEL. A line under it only when the label alone leaves them unable to choose, and then one short line about what it
 does for them. Never how it works, never logistics (servers, bots taking places, saved on this device, restarts, what happens in which
@@ -32,6 +49,8 @@ half of a night), never a reason or an apology. Think of the menus of a finished
    "Find 3 fuses" with a small "Search the lantern-lit places".
 3. **The results** start with what happened in a few big words ("You survived", "It got you all"), then who was the monster, then the
    rest, quietly.
+   (In a picture of an upright phone "Dawn / 5 people lived to see the sun." of the sunrise still lay over the list of people. Play a
+   night to its end at normal speed and see whether it does that; the same words must never be on screen twice.)
 4. **Play, join, open games, the lobby, setup and Advanced options, saved setups, Settings, Friends, profiles, achievements, notifications,
    the pause screen, How to play, the first-night teaching, the waiting line, dialogs:** apply the rule to all of them. Setup shows the few
    things that matter; the rest sits under Advanced options. "How to play" is a key and a verb ("Run", "Aim", "Grab"), the goal in one
