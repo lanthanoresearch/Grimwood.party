@@ -356,6 +356,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **101.** Make sure that if a player disconnected for a minute it doesn't start an ai on them. And if they leave the game they physically die and drop with no blood or anything. Like their soul left. So no ai taking over. Just playsrs freeze if they disconnect. Die if they leave.
 
+**102.** Make sure the way you hold your torch up, medium, or low can apply to all your weapons, so you can like adjust how you carry them. And then make sure that if you're aiming weapon, you're slower and
+
+(The message ends there, cut off.)
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
