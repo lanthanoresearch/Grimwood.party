@@ -83,6 +83,9 @@ function furBreakFx(f, dir) {
   sfx(f.T.wl == MAT.METAL || f.T.wl == MAT.IRON ? 'clang' : f.T.wl == MAT.HAY ? 'rip' : 'splinter', p, 1);
 }
 
+/* how high above its feet the creature's claws reach someone: rearing up, it drags people down off a hunting stand,
+   a porch roof or a car (nowhere up a few metres is safe); otherwise its usual reach (40-sim strike, 46 monTarget) */
+const monUp = h => h.ground && h.state != 'tree' && h.pos[1] - terrainH(h.pos[0], h.pos[2]) > 1.8 ? 4.1 : 2.6;
 /* --- the creature's blows ---
    A blow that has nobody to land on (or a wall between) goes into what is in front of it: a door, a window, a
    weak spot, a piece of furniture, the roof under its feet. pw: how hard (a claw 1, a boulder 2) */

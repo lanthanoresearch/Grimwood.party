@@ -43,7 +43,7 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
   const f = dirOf(look); let best = null, bs = 1e9;
   for (const h of hunters()) {
     if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
-    const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
+    const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > monUp(h)) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
     if (BLD.list.length && bldWall(m, h)) continue;     /* not through a wall (43b-bldg-play) */
     const s = (1 - c) * 6 + r * .35; if (s < bs) { bs = s; best = h }
