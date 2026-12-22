@@ -94,6 +94,18 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - Skin tone and clothes: the renderer lights every surface by its own colour, so pale skin and pale clothes catch the
   moon and the torches and show further than dark skin and dark clothes; measured by `measure-dark.mjs looks=1` (table
   below). The AI's side is the gear stream's `seeOf` (39b-gear: what you wear and your skin) read by 53-sense senseCloth.
+  Measured on a default night (Dark), standing still in the open with no light of their own, seen by someone with no
+  light (contrast of at least 4/255 over the body and 6 px tall at 640x360; `measure-dark.mjs looks=1`):
+
+  | look                     | clear moon | overcast |
+  |--------------------------|-----------:|---------:|
+  | pale skin, pale clothes  |    ~33 m   |   ~11 m  |
+  | pale skin, dark clothes  |    ~33 m   |    ~5 m  |
+  | dark skin, pale clothes  |    ~20 m   |   ~11 m  |
+  | dark skin, dark clothes  |    ~20 m   |  under 5 m |
+
+  Under a clear moon a dark figure still shows as a silhouette against the moonlit ground, so there the face (skin)
+  matters most; overcast, pale clothes are what gives you away.
 - Its eyes: up close two small red eyes with a soft glow (within about 10 m); farther off a red pin prick that dims with
   distance; hidden by anything in front of them (soft particles against the scene's depth).
 - Glare: a torch held up in its face blinds the creature's sight (glare about .6) and it recovers within about a second

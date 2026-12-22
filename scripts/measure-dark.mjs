@@ -58,7 +58,7 @@ await E(`(()=>{
  /* the target at distance d (or far away), a few frames to settle, then one frame drawn at a fixed time */
  window.__frame=(pl,d)=>{const T=__tg,P=d?[pl.o[0]+pl.dir[0]*d,0,pl.o[1]+pl.dir[2]*d]:[pl.o[0]-pl.dir[0]*300,0,pl.o[1]-pl.dir[2]*300];
   T.pos=[P[0],terrainH(P[0],P[2]),P[2]];T.vel=[0,0,0];T.yaw=T.look=atan2(-pl.dir[0],-pl.dir[2]);T.state='ok';
-  for(let i=0;i<3;i++){G.ents.forEach(e=>e.ai=null);T0+=1/30;logic(1/30)}T0=1000;draw(0);/* the world steps without drawing; one frame is drawn */
+  for(let i=0;i<2;i++){G.ents.forEach(e=>e.ai=null);tick(1/30)}T0=1000;draw(0);/* (the rigs and worn things settle in drawn frames) */
   const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,a=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);
   const L=new Float32Array(w*h);let s=0;for(let i=0;i<w*h;i++){L[i]=.2126*a[i*4]+.7152*a[i*4+1]+.0722*a[i*4+2];s+=L[i]}return{L,mean:s/(w*h),w,h}};
  /* the screen box a standing person at distance d covers */
