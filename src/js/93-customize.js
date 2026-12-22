@@ -108,8 +108,9 @@ function custRand() {
   if (CUST.tab == 'feats') for (const [k] of FEAT) o[k] = r[k];
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
+  if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
-function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI() }
+function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI(); if (typeof achGet == 'function') achGet('l_rand') }
 function custMore(v) {
   v = v ?? !CUST.more; CUST.more = !!v;
   const m = $('cMore'); m.hidden = !v; $('bMore').setAttribute('aria-expanded', !!v);

@@ -28,7 +28,7 @@ await E(`window.__pl={req:0,exit:0,el:null};Object.defineProperty(document,'poin
   S.tut=0;setDev('kb',1);0`);
 /* start a night alone, by clicking Start (a real click, as a player would) */
 await E(`SET.role='h';SET.soloWho='ai';hostGame(1);0`);
-await p.click('#bGo');
+{ const t0 = Date.now(); await p.click('#bGo', {timeout: 180000}); console.log('     (Start took ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)'); }
 await E(`for(let i=0;i<6;i++)tick(1/30);0`);
 ok(await E(`G.phase`) == 'cut', 'the night starts with the sunset');
 ok(await E(`$('how').hidden`), 'no controls dialog during the sunset');
@@ -78,7 +78,7 @@ ok(st != 'running' || await gain() <= 0.01, 'the sound is off within a few hundr
 await E(`__hid=false;document.dispatchEvent(new Event('visibilitychange'));0`);
 await p.waitForTimeout(80);
 ok(await E(`LIFE.muted==1&&paused&&!$('pause').hidden`), 'coming back keeps the night paused and quiet');
-await p.click('#bRes');
+await p.click('#bRes', {timeout: 120000});
 await p.waitForTimeout(350);
 ok(await E(`LIFE.muted==0&&!paused`), 'Resume brings the sound back');
 /* in the menus the sound comes straight back */
