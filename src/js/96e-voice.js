@@ -91,11 +91,12 @@ function vBus() {
 }
 /* where the voices come out: straight to the speakers, or (with the microphone open) through a local WebRTC loop so
    the browser's echo cancelling hears them and keeps them out of your microphone (it ignores plain Web Audio output).
-   A browser whose echo cancelling covers all sound ('all', VC.ecAll) needs no loop, and the loop costs time: with
-   it, 10 ms packets and the smallest jitter buffer. */
+   The loop costs time (measured 50-100 ms: a second encode and jitter buffer), so it is left out when it is not
+   needed: a browser whose echo cancelling covers all sound ('all', VC.ecAll), or headphones (VC.hp: nothing from
+   the speakers reaches the microphone). With it, 10 ms packets and the smallest jitter buffer. */
 function vOut() {
   const c = VC.ctx; if (!c || !VC.bus) return;
-  const loop = !!(vcs('ec') && VC.mic && !VC.ecAll && window.RTCPeerConnection);
+  const loop = !!(vcs('ec') && VC.mic && !VC.ecAll && !VC.hp && window.RTCPeerConnection);
   if (loop == !!VC.loop) return;
   try { VC.bus.disconnect() } catch (e) {}
   if (!loop) { VC.bus.connect(c.destination); if (VC.loop) { VC.loop.a.close(); VC.loop.b.close(); VC.loop.el.srcObject = null; VC.loop = null } return }
@@ -109,6 +110,20 @@ function vOut() {
   const st = s => vOpus(s, true);
   (async () => { try { const o = await L.a.createOffer(); await L.a.setLocalDescription(o); await L.b.setRemoteDescription({type: 'offer', sdp: st(o.sdp)}); const a = await L.b.createAnswer(); await L.b.setLocalDescription(a); await L.a.setRemoteDescription({type: 'answer', sdp: st(a.sdp)}) } catch (e) { try { VC.bus.disconnect() } catch (x) {} VC.bus.connect(c.destination); VC.loop = null } })();
 }
+
+/* headphones or a headset in use (by the names of the default output and of the microphone; only names that cannot
+   be a loudspeaker: a phone's "Speakerphone" and "Headset earpiece" are not taken as headphones) */
+const vHpRe = /head ?phones?|head ?set|ear ?phones?|ear ?buds?|airpods|earpods|in-ear|\bbuds|arctis|kraken|hyperx cloud|astro a\d/i;
+const vIsHp = l => !!l && vHpRe.test(l) && !/speaker|earpiece/i.test(l);
+async function vPhones() {
+  try {
+    const ds = await navigator.mediaDevices.enumerateDevices(), outs = ds.filter(d => d.kind == 'audiooutput');
+    const out = outs.find(d => d.deviceId == 'default') || (outs.length == 1 ? outs[0] : null), mic = VC.mic && VC.mic.st.getAudioTracks()[0];
+    const hp = vIsHp(out && out.label) || vIsHp(mic && mic.label);
+    if (hp != !!VC.hp) { VC.hp = hp; vOut() }
+  } catch (e) {}
+}
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (VC.mic) vPhones() });
 
 /* ---------- the microphone ---------- */
 /* the audio clock may have been stopped (the page was hidden, 97-life): run it again while the page is seen.
@@ -139,7 +154,7 @@ async function vMic() {
     catch (e) { gate = c.createGain(); gate.gain.value = 0; hp.connect(gate); an = c.createAnalyser(); an.fftSize = 1024; hp.connect(an) }   // no AudioWorklet: the old way (a check every 50 ms)
     const dst = c.createMediaStreamDestination(); gate.connect(dst);
     VC.mic = {st, src, an, gate, gw, hpD, dst, buf: new Float32Array(1024), sent: ''}; VC.track = dst.stream.getAudioTracks()[0]; VC.err = '';
-    vTalkTick(); vOut(); vSendAll();
+    vTalkTick(); vOut(); vSendAll(); vPhones();
     return true;
   })();
   const r = await VC.micAsk; VC.micAsk = null; return r;

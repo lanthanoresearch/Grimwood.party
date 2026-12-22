@@ -8,6 +8,7 @@
 //   recv  Hollis: Wren's voice as it comes out of the connection into Web Audio
 //   ear   Hollis: after her volume / proximity gain (what goes to the speakers when echo cancelling is off)
 //   loop  Hollis: after the echo-cancel loopback (what goes to the speakers with echo cancelling on), if there is one
+//   tap   Hollis: "ear" through one more MediaStream hop, like the loop's probe has (loop - tap = the loop's own cost)
 // Times are the audio clocks mapped to the shared wall clock (getOutputTimestamp), so they compare across pages.
 // Cases, for each voice setting (no change, default male, default female):
 //   open-first   open mic, a first word after 1.2 s of silence (the gate has to open)
@@ -120,6 +121,13 @@ await B.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${c
 await B.until(`!$('lobby').hidden&&LB.in`, 'in the lobby');
 await A.until(`LB.players.length>=2`, 'both in the lobby');
 const idA = await A.E('Net.id');
+/* headphones are told from loudspeakers by name (no echo-cancel loop needed with them) */
+{
+  const hp = ['Default - Headphones (Realtek(R) Audio)', 'Headset Microphone (HyperX Cloud II)', 'AirPods Pro', 'Galaxy Buds2', 'SteelSeries Arctis 7 Game', 'Default - Headset Earphone (Logitech G Pro X)'];
+  const sp = ['Default - Speakers (Realtek(R) Audio)', 'Speakerphone', 'Headset earpiece', 'MacBook Pro Speakers', 'Microphone Array (Intel Smart Sound)', 'Fake Default Audio Input', 'JBL Flip 5', ''];
+  const r = await A.E(`[${JSON.stringify(hp)}.map(vIsHp),${JSON.stringify(sp)}.map(vIsHp)]`);
+  ok(r[0].every(Boolean) && !r[1].some(Boolean), 'headphones and headsets are told from loudspeakers by name (' + JSON.stringify(r) + ')');
+}
 /* both open mic (Hollis's generator stays silent, so her gate never opens; her microphone being open is what puts the
    echo-cancel loop in) */
 for (const P of [A, B]) await P.E(`vcSet('mode','open');vcSet('mask','off');vcSet('ec',${process.env.LOOP === '0' ? 0 : 1});0`);
@@ -128,6 +136,9 @@ await B.until(`VC.live&&!!VC.mic`, 'voice on (Hollis)');
 await B.until(`(VC.peers.get(${JSON.stringify(idA)})||{pc:{}}).pc.connectionState=='connected'&&!!VC.peers.get(${JSON.stringify(idA)}).src`, 'Hollis connected to Wren', 90000);
 const PROBES_A = `(async()=>{await __probe('in',VC.mic.src);await __probe('sent',VC.mic.gate);return 1})()`;
 const PROBES_B = `(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});await __probe('recv',P.src);await __probe('ear',P.vol);
+  /* tap: the same sound through one more MediaStream hop inside the page: what the loop's own probe costs (so the
+     loop's own delay is loop - ear - (tap - ear)) */
+  if(!P.tapD){P.tapD=AU.ctx.createMediaStreamDestination();P.vol.connect(P.tapD);P.tapS=AU.ctx.createMediaStreamSource(P.tapD.stream)}await __probe('tap',P.tapS);
   if(VC.loop){if(!VC.loop.tap){const r=VC.loop.b.getReceivers()[0];if(r&&r.track){VC.loop.tap=AU.ctx.createMediaStreamSource(new MediaStream([r.track]))}}if(VC.loop.tap)await __probe('loop',VC.loop.tap)}return 1})()`;
 await A.E(PROBES_A); await B.E(PROBES_B);
 /* REPL=dir: keep the pages and run dir/cmd.mjs bodies as they appear (for looking into a problem without reloading) */
@@ -142,10 +153,6 @@ if (process.env.REPL) {
     let res; try { res = await (new Function('A', 'B', 'sleep', 'log', 'idA', 'return (async()=>{' + src + '})()'))(A, B, sleep, log, idA) } catch (e) { res = 'ERR ' + e.message }
     writeFileSync(join(dir, 'out.txt'), typeof res == 'string' ? res : JSON.stringify(res, null, 1));
   }
-}
-if (process.env.DBG) {
-  await A.E(`__burst(300,300,10)`);
-  for (let i = 0; i < 12; i++) { await sleep(250); log('dbg', JSON.stringify(await B.E(`(()=>{const P=VC.peers.get(${JSON.stringify(idA)});const b=new Float32Array(2048);const a=AU.ctx.createAnalyser;P.an.getFloatTimeDomainData(P.buf);let m=0,s=0;for(const v of P.buf){m=Math.max(m,Math.abs(v));s+=v*v}return {m,rms:Math.sqrt(s/P.buf.length),g:P.vol.gain.value,talk:VC.talk}})()`)), JSON.stringify(await A.E(`(async()=>{const P=[...VC.peers.values()][0];const st=await P.pc.getStats();let r=[];st.forEach(x=>{if(x.type=='media-source'||x.type=='outbound-rtp')r.push([x.type,x.audioLevel,x.bytesSent,x.totalAudioEnergy])});return {talk:VC.talk,g:VC.mic.gate.gain.value,lv:VC.level,tr:!!(P.send&&P.send.track),same:P.send&&P.send.track===VC.track,rs:VC.track.readyState,en:VC.track.enabled,mu:VC.track.muted,r}})()`)), JSON.stringify(await B.E(`(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});const st=await P.pc.getStats();let r=[];st.forEach(x=>{if(x.type=='inbound-rtp')r.push([x.audioLevel,x.bytesReceived,x.totalAudioEnergy])});return {r,el:P.el&&[P.el.paused,P.el.readyState],tr:P.src&&P.src.mediaStream.getAudioTracks()[0].readyState}})()`))) }
 }
 log('setup', JSON.stringify(await B.E(`({sr:AU.ctx.sampleRate,base:AU.ctx.baseLatency,out:AU.ctx.outputLatency,loop:!!VC.loop})`)));
 
@@ -167,7 +174,9 @@ setRT(true);
 await A.E(`__burst(250,120,30)`); await sleep(12000);
 
 /* one case: run the speech on Wren, collect onsets on both pages, pair each "in" with the first onset after it */
-const STAGES = ['sent', 'recv', 'ear', 'loop'];
+const STAGES = ['sent', 'recv', 'ear', 'loop', 'tap'];
+/* a key press, timed on the audio clock like the probes (the gate acts from the next block the audio thread renders) */
+const PRESS = `(()=>{const t=__wall(AU.ctx.currentTime);dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));return t})()`;
 async function measure(kind, run) {
   await A.E(`window.__on={};0`); await B.E(`window.__on={};0`);
   const s0 = await stats(), t0 = Date.now(), n0 = {a: await A.E('VC.negs||0'), b: await B.E('VC.negs||0')};
@@ -179,7 +188,7 @@ async function measure(kind, run) {
   const a = await A.E(`window.__on`), bb = await B.E(`window.__on`);
   const from = marks || a.in || [];
   if (process.env.DBG) { const z = from[0] || 0; log(kind, 'raw', JSON.stringify({from: from.map(v => +(v - z).toFixed(1)), ...Object.fromEntries(Object.entries({...a, ...bb}).map(([k, v]) => [k, v.map(x => +(x - z).toFixed(1))]))}), JSON.stringify(await B.E(`(()=>{const t=AU.ctx.getOutputTimestamp();return [t.contextTime,t.performanceTime,AU.ctx.currentTime,performance.now()]})()`))) }
-  const on = {sent: a.sent || [], recv: bb.recv || [], ear: bb.ear || [], loop: bb.loop || []};
+  const on = {sent: a.sent || [], recv: bb.recv || [], ear: bb.ear || [], loop: bb.loop || [], tap: bb.tap || []};
   const d = {};
   for (const s of STAGES) {
     d[s] = from.map((t, k) => { const nx = from[k + 1] ?? Infinity, x = on[s].find(v => v >= t - 3 && v < Math.min(nx, t + 3000)); return x == null ? null : x - t }).filter(v => v != null);
@@ -188,6 +197,7 @@ async function measure(kind, run) {
 }
 const med = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] };
 const fmt = a => a.length ? `${med(a).toFixed(0).padStart(4)} (${Math.min(...a).toFixed(0)}-${Math.max(...a).toFixed(0)})` : '   -';
+const pad = (x, n) => (x + ' '.repeat(n)).slice(0, Math.max(n, x.length + 1));
 const rows = [];
 const stats = async () => ({...(await B.E(`(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});const st=await P.pc.getStats();let r={};st.forEach(x=>{if(x.type=='inbound-rtp'&&x.kind=='audio')r={d:x.jitterBufferDelay,em:x.jitterBufferEmittedCount,jb:x.jitterBufferEmittedCount?1000*x.jitterBufferDelay/x.jitterBufferEmittedCount:0,jbt:x.jitterBufferEmittedCount?1000*(x.jitterBufferTargetDelay||0)/x.jitterBufferEmittedCount:0,jbm:x.jitterBufferEmittedCount?1000*(x.jitterBufferMinimumDelay||0)/x.jitterBufferEmittedCount:0,proc:x.totalSamplesReceived?1000*(x.totalProcessingDelay||0)/x.jitterBufferEmittedCount:0,conc:x.concealedSamples,pk:x.packetsReceived}});
   let lp={};if(VC.loop){const s2=await VC.loop.b.getStats();s2.forEach(x=>{if(x.type=='inbound-rtp'&&x.kind=='audio')lp={d:x.jitterBufferDelay,em:x.jitterBufferEmittedCount,jb:x.jitterBufferEmittedCount?1000*x.jitterBufferDelay/x.jitterBufferEmittedCount:0}})}
@@ -210,7 +220,7 @@ for (const mask of MASKS) {
     await A.E(`__burst(${REPS * 1400 + 600},0,1)`); await sleep(400);
     const presses = [];
     for (let k = 0; k < REPS; k++) {
-      presses.push(await A.E(`(()=>{const t=__now();dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));return t})()`));
+      presses.push(await A.E(PRESS));
       await sleep(500); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
     }
     return presses;
@@ -221,7 +231,7 @@ for (const mask of MASKS) {
     for (let k = 0; k < Math.min(REPS, 4); k++) {
       await A.E(`vMicStop();VC.ptt=false;0`); await sleep(1500);
       await A.E(`__burst(1500,0,1)`); await sleep(300);
-      presses.push(await A.E(`(()=>{const t=__now();dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));return t})()`));
+      presses.push(await A.E(PRESS));
       await sleep(700); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
     }
     await A.until(`!!VC.mic`, 'the microphone open again'); await A.E(PROBES_A);
@@ -235,15 +245,14 @@ for (const mask of MASKS) {
     return null;
   }))});
   const st = await stats();
-  const ms = await A.E(`(()=>{const sr=AU.ctx.sampleRate;return {N:typeof voiceMaskWin=='function'?voiceMaskWin(sr):(sr>32000?2048:1024),sr}})()`);
-  log(`mask ${mask}: receive jitter buffer ${st.r.jb?.toFixed(1)} ms (target ${st.r.jbt?.toFixed(1)}, min ${st.r.jbm?.toFixed(1)}), decode+processing ${st.r.proc?.toFixed(1)} ms, concealed ${st.r.conc}, ${((st.r.pk - pk0) / 1)} packets; loop jitter buffer ${st.lp.jb?.toFixed(1) ?? '-'} ms; mask window ${(mask == 'off' ? 0 : ms.N / ms.sr * 1000).toFixed(1)} ms`);
+  log(`mask ${mask}: receive jitter buffer ${st.r.jb?.toFixed(1)} ms (target ${st.r.jbt?.toFixed(1)}, min ${st.r.jbm?.toFixed(1)}), decode+processing ${st.r.proc?.toFixed(1)} ms, concealed ${st.r.conc}, ${((st.r.pk - pk0) / 1)} packets; loop jitter buffer ${st.lp.jb?.toFixed(1) ?? '-'} ms`);
 }
 
 setRT(false);
 /* the table */
 const out = [`voice latency (${label}), ms from the sound entering Wren's microphone chain (ptt-press: from the key press); median (min-max)`,
-  'mask  case         n   ' + STAGES.map(s => s.padEnd(15)).join('') + 'jitterbuf  loop-jb  pkt/s  renegotiations'];
-for (const r of rows) out.push(`${r.mask.padEnd(5)} ${r.kind.padEnd(11)} ${String(r.n).padStart(2)}   ` + STAGES.map(s => fmt(r.d[s]).padEnd(15)).join('') + `${r.net.jb.toFixed(0).padStart(6)}    ${r.net.loop.toFixed(0).padStart(6)}  ${r.net.pps.toFixed(0).padStart(5)}  ${r.net.negs}`);
+  'mask  case         n   ' + STAGES.map(s => pad(s, 15)).join('') + 'jitterbuf  loop-jb  pkt/s  renegotiations'];
+for (const r of rows) out.push(`${r.mask.padEnd(5)} ${r.kind.padEnd(11)} ${String(r.n).padStart(2)}   ` + STAGES.map(s => pad(fmt(r.d[s]), 15)).join('') + `${r.net.jb.toFixed(0).padStart(6)}    ${r.net.loop.toFixed(0).padStart(6)}  ${r.net.pps.toFixed(0).padStart(5)}  ${r.net.negs}`);
 console.log(out.join('\n'));
 mkdirSync(join(root, '.shots-voice'), {recursive: true});
 writeFileSync(join(root, '.shots-voice', `latency-${label}.txt`), out.join('\n') + '\n');
