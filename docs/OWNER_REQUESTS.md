@@ -336,6 +336,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **91.** I don't know how you can do it and not sacrifice quality, but please shorten the amount of time this will take. Or if the double value of your usage implements something, keep the quality. I'm just saying, like, it needs to be done in a reasonable amount of time, like 1 or 2 days.
 
+**92.** The capitalization in LanTHANZero matters.
+
+**93.** And also make sure that the monster's health is significantly lower so that there is a possibility of killing him. And where the game is currently playing right now, I'd say that 31 and 1200 is ridiculous, and I'd keep it around 600 or 800 so it's within range, and make sure like there can be a wide range in damage. Sticks doing very little, hands doing almost nothing, and shotguns and handguns doing a ton. Make sure that the monster's settings can be changed, so you can either have a tough monster, a weak monster, or like a ridiculous monster. Just make sure everything's make sure everything is competently built.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

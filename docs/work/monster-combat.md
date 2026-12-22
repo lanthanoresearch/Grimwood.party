@@ -93,3 +93,10 @@ where he can tell where things are or stuff a little bit better."
 - The creature can break furniture and get into every building (through roofs in places, never through walls; world-buildings.md).
 - A heat decoy dropped by a hunter can fool the creature's heat sight and its AI (gear.md).
 - The scarf gives a hunter a tiny extra chance not to have the neck ripped out.
+
+## Added later (owner message 93)
+- Done in 40-sim.js/90-menu-ui.js/94-play-flow.js: Normal monster life 700 (Weak 400, Tough 1100, Ridiculous 2500: "Monster
+  toughness" in Advanced options), +2.5% per extra hunter, at most +15% (was 800 + 230 per hunter, e.g. 1260 with 2).
+  Damage to the monster spreads widely (MON_MELEE): hands 1.5, stick 5, rock 8, bar 18, fork 30, axe 45; revolver 140,
+  shotgun up to 260 close. Regen scales with life. Test: scripts/test-monster-life.mjs. stream/monster-combat
+  (life 520) must merge onto this, keeping the toughness setting and these numbers unless the owner says otherwise.
