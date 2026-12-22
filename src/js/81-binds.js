@@ -24,8 +24,8 @@ const ACTS = [
   {id: 'drop', n: 'Drop what you hold', c: 'a', k: ['KeyG'], p: ['b4'], simple: 1},
   {id: 'light', n: 'Flashlight on or off, put a torch out', c: 'h', k: ['KeyF'], p: ['b3'], simple: 1},
   {id: 'dropl', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
-  {id: 'torch', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b15']},
-  {id: 'torchDn', n: 'Torch lower', c: 'h', k: ['WD']},
+  {id: 'torch', n: 'Hold it higher: torch, weapon or tool', c: 'h', k: ['KeyT', 'WU'], p: ['b15']},
+  {id: 'torchDn', n: 'Hold it lower: torch, weapon or tool', c: 'h', k: ['WD']},
   {id: 'bind', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
   {id: 'head', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'ask', n: 'Ask a teammate for what they carry', c: 'h', k: []},
@@ -148,7 +148,7 @@ function bindTok(dev, tok, on) {
   return any;
 }
 /* let go of everything (the window lost focus, the game paused) */
-function bindFree() { for (const [a] of BH) actOff(a, 'kb'); BH.clear() }
+function bindFree() { CQ.down = null; for (const [a] of BH) actOff(a, 'kb'); BH.clear() }
 /* what each action does when its input goes down */
 function actOn(a, dev, tok) {
   const me = G.me;
@@ -173,9 +173,9 @@ function actOn(a, dev, tok) {
     case 'sight': IN.e.q = 1; break;
     case 'roar': IN.e.roar = 1; break;
     case 'view': S.fp = !S.fp; saveAll(); break;
-    /* the wheel steps the torch without wrapping round; a key or button wraps from high back to low */
-    case 'torch': if (G.phase == 'play') torchNudge(1, !/^W[UD]$/.test(tok)); break;
-    case 'torchDn': if (G.phase == 'play') torchNudge(-1, 0); break;
+    /* how high you carry what you hold (48b-carry). The wheel never goes round; a key or button goes from high back to
+       low, and held down with a light and a weapon in hand it moves the weapon */
+    case 'torch': case 'torchDn': { const d = a == 'torch' ? 1 : -1; if (/^W[UD]$/.test(tok)) carryWheel(d); else carryPress(d); break }
     case 'map': BMAP.off = !BMAP.off; break;
     case 'specN': case 'specP': if (me && (me.deadT || 0) > 1.2) specGo(a == 'specN' ? 1 : -1); break;
     case 'pause': togglePause(); break;
@@ -189,6 +189,7 @@ function actOff(a, dev) {
     case 'use': useUp(); break;
     case 'aim': IN.rmb = 0; throwAimUp(); break;
     case 'act': case 'ask': actUp(); break;
+    case 'torch': case 'torchDn': carryRelease(); break;
   }
 }
 /* the monster's map, hidden with its key (86-hud-touch hud) */

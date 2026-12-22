@@ -317,6 +317,6 @@ function unpackGame(e, o) {
   e.daze = min(1, o.dz || 0);
   e.ask = o.ak ? {by: o.ak[0], k: o.ak[1], t: o.ak[2]} : null;
   e.asking = o.as || null;
-  e.th = o.th; e.offEdge = o.oe || 0;
+  e.th = o.th; e.cw = o.cw; e.offEdge = o.oe || 0;
   const b = o.bb; e.brb = b ? {ph: b[0], t: b[1], g: [b[2], b[3], b[4]], dir: [b[5], b[6], b[7]]} : null;
 }

@@ -32,7 +32,7 @@ Rig.prototype.fingers = function (e, dt) {
     const H = (e.hold || [])[s], role = H && H.r;
     let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
     if (role == 'light' || role == 'tool') g = .92;
-    else if (role == 'off') g = .78;
+    else if (role == 'off') g = lerp(.78, g, this.cyFr || 0);   // let go of while the other hand trails it (48b-carry)
     if (e.state == 'tree') g = .72;
     if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
     if (this.rag) g = e.state == 'dead' ? .42 + .1 * s : .7;

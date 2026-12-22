@@ -435,7 +435,7 @@ function monHoldStep(m, I, dt) {
   /* it walks (slowly) with them; a slam or throw roots it */
   let wx = I.mx, wz = I.mz; const wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl }
   const busy = a && (a.n == 'slam' || a.n == 'mthrow');
-  const sp = busy ? 0 : (I.run ? MC.holdRun : MC.holdWalk) * (1 - .45 * clamp(m.stag));
+  const sp = busy ? 0 : holdPace(m, I); /* 43b-pace: slower while it aims the throw */
   if (busy) m.yaw = dampA(m.yaw, m.look, 6, dt);
   else if (wl > .1) m.yaw = dampA(m.yaw, hypot(m.vel[0], m.vel[2]) > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), 5, dt);
   else if (abs(wrapA(m.look - m.yaw)) > .6) m.yaw = dampA(m.yaw, m.look, 4, dt);

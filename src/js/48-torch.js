@@ -6,13 +6,10 @@
      1 Side    up and out beside the head: the default
      2 Raised  high overhead: throws the light farther
    Running, the arm comes forward and low (unless you are deliberately holding it raised).
-   The resting height is a setting (S.torch); the mouse wheel, the torch key (bindings torch/torchDn, 81-binds) and the
-   D-pad right raise and lower it in play, and looking well down or up moves it too. On a touch screen a small
-   torch button (shown while you carry a torch) steps it up on a tap, or raises / lowers it with a swipe up or
-   down. The level travels to the host in the input (I.th) and on to
-   everyone in the snapshot (e.th), so other players see where you hold it. */
+   Everything else you hold has the same three heights, and the controls for all of them are in 48b-carry. The torch's
+   height travels to the host in the input (I.th) and on to everyone in the snapshot (e.th), so other players see
+   where you hold it. */
 
-const TORCH_LV = {low: 0, side: 1, raised: 2};
 /* hand offsets in the chest frame [out to the side, up, forward] and the shaft's tilt [out, up, forward] */
 const TORCH_POSE = [
   {t: [.34, -.24, .27], g: [.14, 1, .26]},
@@ -21,51 +18,9 @@ const TORCH_POSE = [
 ];
 const TORCH_RUN = {t: [.33, -.10, .42], g: [.10, 1, .55]};
 
-/* the local player's current level (starts at the setting, nudged in play) */
-const TQ = {lv: null, pad: 0};
-const torchRest = () => TORCH_LV[S.torch] ?? 1;
-function torchLevel() { if (TQ.me !== G.me) { TQ.me = G.me; TQ.lv = null } if (TQ.lv == null) TQ.lv = torchRest(); return TQ.lv }
-function torchNudge(d, wrap) {
-  const e = G.me; if (!e || e.mon || !e.lt || e.lt.k != 'torch' || paused) return;
-  const v = torchLevel() + d, o = TQ.lv;
-  TQ.lv = wrap ? (v + 3) % 3 : clamp(v, 0, 2);
-  if (TQ.lv != o || !TOUCH) torchCue();
-}
-/* off a touch screen there is no button showing the height, and in first person a raised torch is out of sight:
-   a brief cue near the bottom of the screen says where it is now */
-function torchCue() {
-  if (TOUCH) return;
-  let x = $('tcue');
-  if (!x) { x = document.createElement('div'); x.id = 'tcue'; x.innerHTML = '<i><b></b><b></b><b></b></i><span></span>'; document.body.append(x) }
-  const lv = torchLevel();
-  x.querySelectorAll('b').forEach((b, i) => b.classList.toggle('lit', i <= lv));
-  x.querySelector('span').textContent = 'Torch ' + ['low', 'at your side', 'held high'][lv];
-  x.classList.add('on'); clearTimeout(TQ.cueT); TQ.cueT = setTimeout(() => x.classList.remove('on'), 1400);
-}
-
-/* the touch button (86-hud-touch builds it): tap steps the torch up (round to low again), a swipe up or
-   down on it raises or lowers it one step */
-function torchTouchBtn(x) {
-  let y0 = null;
-  x.addEventListener('pointerdown', ev => { y0 = ev.clientY });
-  const up = ev => { if (y0 == null) return; const dy = ev.clientY - y0; y0 = null; if (abs(dy) > 22) torchNudge(dy < 0 ? 1 : -1); else torchNudge(1, 1) };
-  x.addEventListener('pointerup', up); x.addEventListener('pointercancel', () => { y0 = null });
-}
-/* each frame: only there while you carry a torch, and it shows how high you hold it */
-function torchTouchHud(x, me) {
-  const has = !me.mon && me.lt && me.lt.k == 'torch';
-  if (x.hidden == !!has) x.hidden = !has;
-  if (has) { const lv = String(torchLevel()); if (x.dataset.lv != lv) { x.dataset.lv = lv; x.style.setProperty('--tl', lv) } }
-}
-
-/* called by readInput (85): the level the player wants this frame */
-function torchInput(e) {
-  if (e.mon) return undefined;
-  /* the controller's torch button (D-pad right unless changed) is a binding: 81-binds */
-  return torchLevel();
-}
-
-/* the wheel and the torch key are bindings now: 81-binds (torch, torchDn) */
+/* the height you hold it at, the keys, the wheel, the touch button and the cue on the screen: 48b-carry, which does the
+   same for everything else you can hold */
+const torchLevel = () => carryLevel('torch');
 
 /* the rig asks where the torch hand goes (11-rig, role 'light'). R is the rig, sg the side (+1 left),
    run 0..1, sw the walking arm swing, c the rig clock */
@@ -75,7 +30,7 @@ function torchHold(R, e, sg, run, sw, c, fpv, dt) {
   const pt = e.pitch || 0, look = -smooth(.35, .8, -pt) * 1.1 + smooth(.3, .7, pt) * .6;
   /* your own torch answers your input at once, without waiting for the host's echo */
   const own = G.me && e.id === G.me.id && G.phase != 'menu' ? torchLevel() : null;
-  const lv = clamp((own ?? e.th ?? (G.phase == 'menu' ? torchRest() : 1)) + look, 0, 2);
+  const lv = clamp((own ?? e.th ?? (G.phase == 'menu' ? carryRest() : 1)) + look, 0, 2);
   /* the arm moves between heights, it does not jump */
   R.thS = R.thS == null ? lv : damp(R.thS, lv, 4.5, dt);
   const L = clamp(R.thS, 0, 2), i = min(1, floor(L)), u = smooth(0, 1, L - i), A = TORCH_POSE[i], B = TORCH_POSE[i + 1];

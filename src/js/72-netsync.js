@@ -370,16 +370,16 @@ function nsOwn(me, I, dt) {
   me.nsT = null;
   if (!P || !P.on) {
     /* start from where you are drawn (no jump), with the host's speed */
-    NSY.pr = {on: true, pos: [...me.pos], vel: [...(w.v || me.vel)], wv: [me.vel[0], me.vel[2]], ground: !!w.g, yaw: me.yaw, jp: 0, getup: 0, pr0: !!me.prone, charge: 0, leapT: 0, noLatch: 0, turn: 0, hist: []};
+    NSY.pr = {on: true, pos: [...me.pos], vel: [...(w.v || me.vel)], wv: [me.vel[0], me.vel[2]], ground: !!w.g, yaw: me.yaw, jp: 0, getup: 0, gdn: 0, aq: 0, pr0: !!me.prone, charge: 0, leapT: 0, noLatch: 0, turn: 0, hist: []};
   }
   /* moved by your own clock (nsFrame): after a hitch your legs catch up in small steps */
   const R = NSY.pr, now = NSY.ct, real = NSY.dct;
   if (!(real > 0)) return;
   const p = Object.create(me);
-  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
+  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, gdn: R.gdn, aq: R.aq, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
   NSY.mute = 1;
   try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { oops('own prediction', x) } finally { NSY.mute = 0 }
-  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
+  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, gdn: p.gdn, aq: p.aq, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
   R.hist.push({t: now, p: [...R.pos], v: [...R.vel], g: R.ground}); while (R.hist.length > 2 && R.hist[0].t < now - 2) R.hist.shift();
   /* a correction is never seen as a jump: it is eased away, never faster than a small part of your own speed (a
      galloping monster's view does not lurch), small ones within about a tenth of a second */
@@ -418,18 +418,12 @@ function nsHunMove(e, I, dt) {
   let wx = I.mx || 0, wz = I.mz || 0, wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; wl = 1 }
   if (e.use || e.dis > 0) { wx = wz = 0; wl = 0 } if (e.act) { wx *= .35; wz *= .35 }
   if (e.state == 'crawl') {
-    const A = arms(e), Lg = legs(e), sp = A == 0 && Lg == 0 ? .05 : A == 2 ? (Lg ? .95 : .5) : A == 1 ? (Lg ? .6 : .3) : (Lg ? .28 : .05);
-    moveBody(e, wx, wz, sp * wadeMul(e, 0), 1, dt); if (wl > .1) e.yaw = dampA(e.yaw, atan2(wx, wz), 2, dt); return;
+    moveBody(e, wx, wz, crawlPace(e, I) /* 43b-pace, as the host */, 1, dt); nsPull(e, I, dt, 1.4); if (wl > .1) e.yaw = dampA(e.yaw, atan2(wx, wz), 2, dt); return;
   }
-  e.getup = max(0, (e.getup || 0) - dt);
-  const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
-  if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
-  const want = wl > .1, gun = e.tool && GUN[e.tool.k] && (e.tool.ammo > 0 || !!(e.anim && e.anim.dry));/* every gun kind (88-weapons GUN), the hunting rifle too; as the host has it (40-sim) */
-  const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
+  const st = stanceStep(e, I, dt), prone = st.prone;
+  const want = wl > .1, aim = gunUp(e, I);
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
-  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35);
-  let sp = run ? heroStatsOf(e).speed.total : prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0;
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
+  const {sp} = hunterPace(e, I, st, want, fwdM);   // the host's own speeds (43b-pace): aiming, crouched, getting up
   const mvY = want ? atan2(wx, wz) : e.yaw, vv = hypot(e.vel[0], e.vel[2]), look = I.yaw ?? e.look;
   if (I.fp && !e.act) e.yaw = dampA(e.yaw, look, e.prone ? 2.2 : 11, dt);   // as 40-sim: lying prone the body drags round slowly
   else if (want && !aim && !(e.anim && e.anim.n != 'shot') && !e.act) e.yaw = dampA(e.yaw, vv > .5 ? atan2(e.vel[0], e.vel[2]) : mvY, vv > .5 ? 6.5 : 3.6, dt);
@@ -438,18 +432,23 @@ function nsHunMove(e, I, dt) {
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv; e.ground = false } }
   moveBody(e, wx, wz, sp, 1, dt);
   if (e.stum > .3) { const q = exp(-1.5 * dt); e.vel[0] *= q; e.vel[2] *= q }
+  nsPull(e, I, dt, 1.2);
+}
+/* the trigger pulled with the gun down brings it up for the shot (40-sim e.aq), and the host slows you from that moment:
+   so does this page, until the shot comes back in a snapshot */
+function nsPull(e, I, dt, t) {
+  if (e.anim && e.anim.n == 'shot') { e.aq = 0; return }
+  if (I.atk && e.tool && GUN[e.tool.k] && e.tool.ammo > 0) e.aq = t;
+  e.aq = max(0, (e.aq || 0) - dt);
 }
 /* the legs of the monster (monsterStep in 40-sim: walking, galloping, a loaded leap, bending toward someone in the air) */
 function nsMonMove(m, I, dt) {
   let wx = I.mx || 0, wz = I.mz || 0; const wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl }
   const want = wl > .1, look = I.yaw ?? m.look;
   m.leapT = max(0, (m.leapT || 0) - dt); m.noLatch = max(0, (m.noLatch || 0) - dt);
-  const sl = m.slow > 0 ? .8 : 1, run = I.run && want;
-  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? (m.tool.k == 'boulder' ? .5 : .82) : 1) * monAnimMul(m);
-  if (I.crouch) sp = min(sp, 1.5);
+  let {run, sp} = monsterPace(m, I, wx, wz);   // the host's own speeds (43b-pace)
   const mvv = hypot(m.vel[0], m.vel[2]);
-  /* as 40-sim: in first person it faces where it looks (and backs off slower); a flick behind turns it over a few tenths */
-  if (I.fp && want && (wx * sin(look) + wz * cos(look)) < -.3) sp *= .5;
+  /* as 40-sim: in first person it faces where it looks; a flick behind turns it over a few tenths */
   if (I.fp && !m.anim && m.state == 'ok') m.yaw = dampA(m.yaw, look, want ? 6 : 4, dt);
   else if (want && !m.anim) m.yaw = dampA(m.yaw, mvv > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), mvv > 1 ? 6 : 3, dt);
   else monTurn(m, look, dt);

@@ -197,7 +197,7 @@ function swingKeys(k, sg, che, yaw, pitch, e, eye) {
   const thrust = swingStyle(k) == 'thrust';
   return {w0, s0, s1, wt: w, st: s, wg, sg: sgp,
     /* a thrust keeps its flat side level (tines across, sights up); a swing turns its edge into the travel */
-    edge: g => { const x = thrust ? U : cross(N, g); return len(x) > .05 ? norm(x) : null }};
+    edge: g => { const x = thrust ? cross(g, L) /* U along the aim; carried muzzle up it turns with the thing, never about it */ : cross(N, g); return len(x) > .05 ? norm(x) : null }};
 }
 
 /* ---------- bare hands ---------- */
