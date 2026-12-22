@@ -343,10 +343,10 @@ function castNight() {
   const nmAll = mons.length + aiM, want = max(1, CAP() - nmAll);
   let ai = SET.fill || LB.solo ? max(0, want - hum.length) : 0; if (hum.length + ai < 1) ai = 1;
   const ents = [], pids = {}; let id = 1;
-  hum.forEach(p => { pids[p.pid] = id; ents.push({id: id++, own: p.id, name: nOK(p.name), ap: p.ap}) });
+  hum.forEach(p => { pids[p.pid] = id; ents.push({id: id++, own: p.id, name: nOK(p.name), ap: p.ap, fc: p.fc}) });
   const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June', 'Hale', 'Petra']).filter(n => !P.some(p => nOK(p.name) == n));
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: randAp()});
-  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i}) }
+  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: (SET.len || (modeOf({mode: SET.mode}).inf ? 0 : 20)) * 60, mode: MODES[SET.mode] ? SET.mode : 'classic', wake: +SET.wake || 0, ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
   return {setup, pids};
@@ -456,7 +456,7 @@ Object.assign(Net.on, {
       if (G.phase == 'menu') { pushLobby(); lobbyUI(); if (p || us) toast(cleanName(p ? p.name : 'The host') + ' left.' + us, us ? 5 : 3); return }
       pushLobby();
       const e = G.ents.find(e => e.own == m.from);
-      if (e && !G.winner) { e.own = null; e.away = true; e.left = !m.drop; e.ai = e.mon ? mkMonAI(0) : mkHumAI(e.id); toast(cleanName(e.name) + (m.drop ? ' dropped out. AI plays for them until they are back.' : ' left. AI plays for them.') + us, us ? 5 : 3); modeTone('leave') }
+      if (e && !G.winner) { e.own = null; e.left = !m.drop; tkTake(e); toast(cleanName(e.name) + (m.drop ? ' dropped out. AI plays for them until they are back.' : ' left. AI plays for them.') + us, us ? 5 : 3); modeTone('leave') }
       else if (p || us) toast(cleanName(p ? p.name : 'The host') + ' left.' + us, us ? 5 : 3);
     }
   },
@@ -532,7 +532,7 @@ function lateJoin(p, rm = 0) {
   /* what one more hunter at the start would have given (none when they take an AI's place: as many as before) */
   const nh = hunters().length, ml = rm ? 0 : round(monLife() * (monBonus(nh + 1) - monBonus(nh)));
   for (const m of monsters()) { m.maxLife += ml; m.life += ml }
-  const d = {id, own: p.id, name: p.name, ap: p.ap};
+  const d = {id, own: p.id, name: p.name, ap: p.ap, fc: p.fc};
   const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
   G.setup.ents.push({...d}); G.pids[p.pid] = id; G.setup.humans = (G.setup.humans || 0) + 1;
   store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
@@ -581,17 +581,23 @@ function admitBack(from, e, m) {
      told, and leaves the night (it would otherwise go on drawing a person nobody controls from there) */
   const old = e.own, was = e.away || e.left || !!e.ai;
   if (old && old != from && old != Net.id) Net.send('taken', {to: old});
-  e.own = from; e.away = false; e.left = false; e.ai = null;
+  /* the AI goes on playing them until their page is ready and plays (its first input takes over, 94c-takeover) */
+  e.own = from; e.left = false; if (was && alive(e) && !e.out && !G.winner) tkTake(e, 1); else tkFree(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
-  const d = G.setup.ents.find(d => d.id == e.id); if (d) d.own = from;
+  const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0 }
   if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h'});
   Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
-  if (was || old != from) { const t = backTxt(e); toast(t); Net.send('bk', {id: e.id}) }
+  if (was || old != from) { const t = backTxt(e); toast(t); Net.send('bk', {id: e.id, own: from}) }
 }
 const backTxt = e => cleanName(e.name) + (alive(e) ? ' is back.' : ' is back, watching.');
-Net.on.bk = m => { if (LB.host || !G.ents) return; const e = G.ents.find(e => e.id == +m.id); if (e && e !== G.me) toast(backTxt(e)) };
+Net.on.bk = m => {
+  if (LB.host || !G.ents) return; const e = G.ents.find(e => e.id == +m.id);
+  /* who plays them now (a new connection after a reload): lists match them to the person by it (94c-takeover) */
+  const d = G.setup && G.setup.ents.find(d => d.id == +m.id); if (d && typeof m.own == 'string') { d.own = m.own.slice(0, 40); d.away = 0; if (e && e !== G.me) e.own = d.own }
+  if (e && e !== G.me) toast(backTxt(e));
+};
 /* this night is being played on another page or device of ours now: this page steps out (the night is kept, so
    Back on the play screen takes it back here) */
 Net.on.taken = () => {
@@ -674,9 +680,13 @@ function becomeHost(old) {
       if (e.mon) mi++;
       e.np = null;
       const real = e.own && e.own != old && LB.players.some(p => p.id == e.own);
-      if (e.own == Net.id || real || e.own == old) continue;   // the old host's person: their 'bye' comes next
-      if (e.own) { e.own = null; e.away = true }
-      if (!e.ai) e.ai = e.mon ? mkMonAI(mi - 1) : mkHumAI(e.id);
+      if (e.own == Net.id) { if (e.afk) tkFree(e); continue }
+      if (e.own == old) continue;   // the old host's person: their 'bye' comes next
+      /* the others still here play on (one away from their page keeps the AI playing for them, 94c-takeover) */
+      if (real) { if (e.afk) tkTake(e, 1); else tkFree(e); continue }
+      if (e.own) e.own = null;
+      /* a bot stays a bot; a person who is not here any more is still that person, the AI playing for them */
+      if (aiIsBot(e.id)) { if (!e.ai) e.ai = e.mon ? mkMonAI(mi - 1) : mkHumAI(e.id) } else tkTake(e);
     }
     store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   }

@@ -291,7 +291,7 @@ function nsFrame(dt, I) {
   let cj = NSY.cj; NSY.cj = 0;
   /* paused (or the input not read): the host is told once that you stand still, so you do not walk on without you */
   if (I) NSY.idle = 0;
-  else if (G.me && alive(G.me) && !NSY.idle) { NSY.idle = 1; Net.send('in', nsTag({eid: G.me.id, I: {...IDLE, yaw: G.me.look || 0, pitch: G.me.pitch || 0}, to: LB.hostId || undefined})) }
+  else if (G.me && alive(G.me) && !NSY.idle) { NSY.idle = 1; Net.send('in', nsTag({eid: G.me.id, I: {...IDLE, yaw: G.me.look || 0, pitch: G.me.pitch || 0}, pz: 1, to: LB.hostId || undefined})) }
   /* the render time runs with the clock, a little faster or slower to keep about D of snapshots in hand */
   if (NSY.off != null) {
     /* far behind (a burst after a stall): catch up at once; otherwise a speed change nobody sees */

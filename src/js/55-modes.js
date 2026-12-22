@@ -515,7 +515,7 @@ function monBar(dt, on) {
   if (o.childElementCount != M.length) o.innerHTML = M.map(() => '<div><span></span><i><s></s><u></u></i></div>').join('');
   M.forEach((m, k) => {
     const r = o.children[k], f = alive(m) ? clamp(m.life / (m.maxLife || 1)) : 0, q = r.querySelector('u'), lag = r.querySelector('s');
-    const nm = M.length > 1 ? (m.ai ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
+    const nm = M.length > 1 ? (aiIsBot(m.id) ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
     r.firstChild.textContent = alive(m) ? nm : nm + ' · down';
     q.style.width = (f * 100).toFixed(1) + '%';
     /* the red part that was just lost drains after a moment */

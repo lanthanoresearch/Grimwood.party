@@ -68,6 +68,7 @@ function startRise() {
   G.R = R;
   const H = store.get('hist', []); H.unshift(R); store.set('hist', H.slice(0, 40));
   if (typeof acctStat == 'function') acctStat(R);   // the account's totals (95-friends)
+  if (typeof tkCred == 'function') tkCred(R);   // ...and those of anyone who left part way (94c-takeover)
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;

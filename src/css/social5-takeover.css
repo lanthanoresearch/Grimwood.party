@@ -1,0 +1,4 @@
+/* someone the AI plays for (away from their page, or gone): still listed as themselves, a little quieter (94c-takeover) */
+.dot.away{background:none;box-shadow:inset 0 0 0 1.5px var(--ink);opacity:.55}
+.frr.away .frt b{opacity:.78}
+.frr.away .frt span{font-style:italic;opacity:.85}

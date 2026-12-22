@@ -380,6 +380,18 @@ wss.on('connection', (ws, req) => {
       return;
     }
     if (m.t === 'go') r.playing = true;
+    // the night is over: the host's results count for the accounts of those who left part way (the AI played on for
+    // them). Only for accounts that had a person in this night and are not here now (they count their own nights).
+    if (m.t === 'cred') {
+      if (r.host !== ws || !r.back || !Array.isArray(m.L)) return;
+      const here = new Set([...r.socks].map(c => c.acc).filter(Boolean));
+      for (const x of m.L.slice(0, 16)) {
+        const k = x && typeof x.k === 'string' ? x.k : '';
+        if (k[0] !== 'a' || !r.back.has(k) || here.has(k.slice(1))) continue;
+        if (SOC.credit(k.slice(1), x.d)) log('game', code, 'night counted for an account that left');
+      }
+      return;
+    }
     relay(r, ws, m, out);
   });
   // someone who just vanishes (closed the tab, lost signal): the host hears it as a 'bye' with drop:1, so an AI can

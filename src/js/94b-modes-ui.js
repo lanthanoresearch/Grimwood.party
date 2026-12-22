@@ -192,10 +192,10 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
 { const l0 = lobbyLeave; lobbyLeave = () => { l0(); pubOff() } }
 { const c0 = useCode; useCode = c => { c0(c); pubStart() } }
 /* a person needs a place in a public night that is full of AI: one of them makes way, where nobody sees it go
-   (the furthest from every real person; a pure AI before someone who left and is played by AI) */
+   (the furthest from every real person; only a bot: someone who left stays themselves, AI playing, 94c-takeover) */
 function botToFade() {
   if (!(LB.pub || modeOf().late) || !G.ents) return 0;
-  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own);
+  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id));
   const far = h => real.reduce((d, r) => min(d, dist2(r.pos, h.pos)), 1e9);
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));
   return L.length ? L[0].id : 0;
