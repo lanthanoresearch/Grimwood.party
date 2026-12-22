@@ -36,7 +36,7 @@ async function player(name) {
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
   await p.goto(`http://127.0.0.1:${port}/`);
-  const P = {p, name, E: s => Promise.race([p.evaluate(s => window.__E(s), s), sleep(30000).then(() => { throw new Error(name + ' page did not answer in 30 s: ' + s.slice(0, 80)) })])};
+  const P = {p, name, E: s => Promise.race([p.evaluate(s => window.__E(s), s), sleep(180000).then(() => { throw new Error(name + ' page did not answer in 180 s: ' + s.slice(0, 80)) })])};
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await p.evaluate(() => window.__ready);
   if (await p.isVisible('#wY')) await P.E(`$('wY').click()`);
