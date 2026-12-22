@@ -53,7 +53,7 @@ const place = (k, fp, extra = '') => g.E(`(()=>{const m=G.me;S.fp=${fp ? 1 : 0};
  m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;m.pitch=0;IN.yaw=0;IN.pitch=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;IN.st=0;m.prone=m.crouch=false;INM.prone=0;INM.st=0;INM.taps=[];m.pr0=false;m.gdn=0;m.getup=0;m.gtf=null;m.sv=null;m.land=0;m.jp=0;m.bal=0;m.stum=0;m.ys=null;m.aq=0;FPV.lk=0;FPV.D=null;
  m.lt=null;m.tool=null;${k == 'torch' || k == 'flash' ? `m.lt={id:G.nid++,k:'${k}',fuel:300,lit:1}` : k && k != 'none' ? `m.tool={id:G.nid++,k:'${k.replace(/0$/, '')}'${k == 'shotgun' ? ',ammo:2' : k == 'revolver' ? ',ammo:6' : k == 'rifle' ? ',ammo:5' : k.endsWith('0') ? ',ammo:0,dry:1' : ''}}` : ''};refreshHold(m);${extra};return 0})()`);
 /* the creature at a spot relative to me (right, up, ahead), standing still, full of life */
-const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;M.stag=0;M.pain=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
+const monAt = (x, y, z) => g.E(`(()=>{const M=monsters()[0],m=G.me;M.ai=null;setState(M,'ok');M.anim=null;M.vic=null;M.life=M.maxLife;/* a limb an earlier blow broke (88-weapons LIMB_BREAK) changes how it stands: whole again for every case */if(M.limb)M.limb=M.limb.map(()=>1);if(M.brk)M.brk=M.brk.map(()=>0);M.dz=0;M.stag=0;M.pain=0;const p=[m.pos[0]+${x},0,m.pos[2]+${z}];p[1]=terrainH(p[0],p[2])+${y};M.__pin=p;M.pos=[...p];M.yaw=PI;M.look=PI;return 0})()`);
 /* turn the view so the middle of the screen is on a world point (the camera moves as it turns, so a few passes) */
 const AIM = (pt, off = 0, n = 6) => `for(let i=0;i<${n};i++){${PIN};${CAM};const t=${pt},v=sub(t,CAMV.pos);IN.yaw=atan2(v[0],v[2])+${off};IN.pitch=atan2(v[1],hypot(v[0],v[2]))}${CAM};`;
 const aimAt = (pt, off = 0) => g.E(`(()=>{${AIM(pt, off)}return 0})()`);
@@ -233,9 +233,7 @@ if (want('ground')) {
   for (const k of ['fork', 'axe', 'stick', 'none']) await tc('ground ' + k, async () => {
     const dmg = async (setup, wait) => {
       await place(k, 0, setup); await monAt(0, 0, k == 'fork' ? 1.6 : 1.25); await step(wait); await aimAt(monChe); await step(1); await aimAt(monChe);
-      /* what the player sees: the dot stays hot .18 s once on a target (87-aim-dot), so a single frame of the crawl's
-         sway at the edge of reach does not count as a miss; three frames (.1 s) */
-      let dot = 0; for (let f = 0; f < 3 && !dot; f++) { if (f) { await step(1); await aimAt(monChe) } dot = await g.E(`(()=>{const a=aimPoint(G.me);return a.who?1:0})()`) }
+      const dot = await g.E(`(()=>{const a=aimPoint(G.me);return a.who?1:0})()`);
       const l0 = await g.E(`monsters()[0].life`); await g.E(`IN.e.atk=1;0`); await follow(40, monChe);
       const r = {d: l0 - await g.E(`monsters()[0].life`), dot, gnd: await g.E(`onGround(G.me)`)}; if (V) console.log('  ', k, setup || 'standing', r); return r;
     };

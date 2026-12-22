@@ -46,6 +46,8 @@ async function night(role = 'h') {
   await E(`$('bGo').click()`);
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
   if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
+  /* the sunset's film class is taken off by a drawn frame (85-fx-camera-input); frames here are not drawn */
+  await E(`document.body.classList.remove('cine');0`);
   /* everyone else far away and still, so nothing interrupts */
   await E(`for(const o of G.ents)if(o!==G.me){o.ai=null;o.pos=[o.pos[0]+120,0,o.pos[2]+120];o.pos[1]=terrainH(o.pos[0],o.pos[2])}window.DAY=1;0`);
 }
@@ -98,7 +100,7 @@ if (want('kb')) {
   check((await J(`[bindsOf('kb','jump')[0],bindsOf('kb','drop')[1],bindsOf('kb','map')[0],bindsOf('kb','specP')[1]]`)).join() == 'KeyE,M1,M4,KeyJ', 'keyboard and mouse: every change is still there after a reload');
   /* reset the whole device */
   await E(`canvas.style.visibility='hidden';0`); await openCtl('kb');
-  await p.locator('#pane .sr', {hasText: 'Keyboard and mouse'}).locator('button').click();
+  await p.locator('#pane .sr', {hasText: 'Every key and mouse button'}).locator('button').click();
   check((await J(`[bindsOf('kb','jump')[0],bindsOf('kb','drop')[1],Object.keys(S.kb).length]`)).join() == 'Space,,0', 'keyboard: Reset puts every key back');
   await E(`closeSet();0`);
 
@@ -217,7 +219,8 @@ if (want('touch')) {
     check(await tap('use', 'IN.e.atk||0') == 1, `touch ${ori}: Use bashes with a rock`);
     /* the button rects must not overlap, and stay on screen */
     const ov = await J(`(()=>{const r=Object.values(TB).filter(x=>!x.hidden).map(x=>[x.getAttribute('aria-label'),x.getBoundingClientRect()]);const o=[];for(let i=0;i<r.length;i++){const a=r[i][1];if(a.left<0||a.top<0||a.right>innerWidth||a.bottom>innerHeight)o.push(r[i][0]+' off screen');for(let j=i+1;j<r.length;j++){const b=r[j][1];if(a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2)o.push(r[i][0]+' / '+r[j][0])}}return o})()`);
-    check(!ov.length, `touch ${ori}: no buttons overlap or leave the screen ${ov.join(', ')}`);
+    const seen = await J(`Object.values(TB).filter(x=>!x.hidden&&x.getBoundingClientRect().width>20).length`);
+    check(seen >= 4 && !ov.length, `touch ${ori}: ${seen} buttons on screen, none overlap or leave the screen ${ov.join(', ')}`);
     await E(`canvas.style.visibility='hidden';0`);
     await shot(`touch-${ori}-hud`);
     /* the layout editor: drag Jump, make it bigger and fainter; only this orientation changes */
@@ -231,8 +234,8 @@ if (want('touch')) {
     await shot(`touch-${ori}-editor`);
     const ent = await J(`S.pos${ori}.jump`), other = await J(`S.pos${ori == 'P' ? 'L' : 'P'}.jump||null`);
     check(moved && ent[2] == 1.4 && ent[3] == .5 && (ori == 'L' ? other == null : JSON.stringify(other) != JSON.stringify(ent)), `touch ${ori}: Jump moved (${moved}), size ${ent[2]}, shows ${ent[3]}; the other layout is untouched`);
-    await E(`$('eD').click();closeSet();0`);
-    const sz = await J(`TB.jump.getBoundingClientRect().width/TB.act.getBoundingClientRect().width`), op = await J(`+TB.jump.style.opacity`);
+    await E(`$('eD').click();closeSet();$('touch').hidden=false;0`);
+    const sz = await J(`TB.jump.getBoundingClientRect().width/(66*TBL.jump[2]*SC())`), op = await J(`+TB.jump.style.opacity`);
     check(sz > 1.25 && op < .6, `touch ${ori}: in the night Jump is bigger (${sz.toFixed(2)}x) and fainter (${op})`);
     await E(`toMenu();0`);
   }

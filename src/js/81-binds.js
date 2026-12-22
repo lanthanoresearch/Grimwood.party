@@ -367,13 +367,13 @@ function drawControls(p) {
       togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), 'The ring under your left thumb. It works the same when hidden.'),
       sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.'),
       setHead('Extra buttons'), x('drop', 'Drop'), /* Throw is always there while you hold something (86-hud-touch) */ x('light', 'Torch or flashlight'), x('bind', 'Tie off your wound'), x('view', 'First or third person'), x('roar', 'Roar'),
-      btnCtl('Touch', 'Reset', () => { S.posL = {}; S.posP = {}; S.size = 1; S.op = 1; S.x = {}; S.tly = 'std'; S.swap = false; S.stick = 'float'; S.vis = true; touchPosSync(); saveAll(); buildTouch(); drawSet() }, 'Both layouts, sizes and extra buttons back to the start.'));
+      btnCtl('Every touch button', 'Reset', () => { S.posL = {}; S.posP = {}; S.size = 1; S.op = 1; S.x = {}; S.tly = 'std'; S.swap = false; S.stick = 'float'; S.vis = true; touchPosSync(); saveAll(); buildTouch(); drawSet() }, 'Both layouts, sizes and extra buttons back to the start.'));
   } else if (c == 'kb') {
     const lay = v => { const go = keep => { S.kbl = v; if (!keep) S.kb = {}; bindSync(); saveAll(); drawSet() };
       if (Object.keys(S.kb || {}).length) dlgOpen({title: 'Use the ' + KBL[v][0] + ' layout?', text: 'You have changed some keys yourself. Keep your changes on top of the new layout, or start clean?', buttons: [['Cancel', 'txt'], ['Start clean', 'sm', () => go(0)], ['Keep my changes', 'big', () => go(1)]]});
       else go(1) };
     p.append(segCtl('Layout', Object.entries(KBL).map(([k, v]) => [k, v[0]]), S.kbl, lay, 'Ready-made key layouts. Pick one, then change anything below.'),
-      showAll(), btnCtl('Keyboard and mouse', 'Reset', () => { bindReset('kb'); drawSet() }, 'Every key and mouse button back to the layout above.'),
+      showAll(), btnCtl('Every key and mouse button', 'Reset', () => { bindReset('kb'); drawSet() }, 'Every key and mouse button back to the layout above.'),
       setNote('Any key, mouse button (left, right, middle, back, forward) or the wheel can do anything. Each action takes two.'));
     drawBinds(p, 'kb');
   } else {
@@ -382,7 +382,7 @@ function drawControls(p) {
       segCtl('Layout', Object.entries(PLY).map(([k, v]) => [k, v[0]]), S.ply, sv(v => { S.ply = v }), 'Ready-made button layouts for a controller. Pick one, then change any button below.'),
       sldCtl('Stick dead zone', .05, .4, .01, padDz(), sv(v => S.dz = v), x => round(x * 100) + '%', 'How far a stick moves before it counts. Raise it if your view drifts on its own.'),
       sldCtl('Vibration', 0, 1, .05, S.vib ?? 1, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes when you are hit or fire.'),
-      showAll(), btnCtl('Controller', 'Reset', () => { bindReset('pad'); drawSet() }, 'Every button back to the layout above.'));
+      showAll(), btnCtl('Every controller button', 'Reset', () => { bindReset('pad'); drawSet() }, 'Every button back to the layout above.'));
     drawBinds(p, 'pad');
   }
 }

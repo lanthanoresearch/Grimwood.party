@@ -138,3 +138,6 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 #edit .esel .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
 #edit .esel .f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;width:100%}
 #edit .esel .sm{min-height:34px;padding:0 12px;font-size:var(--fs-s)}
+/* the layout editor sits over the night: dim what is behind it so its words read, and keep the menu button off it */
+#edit{background:rgba(4,6,5,.84)}
+body:has(#edit:not([hidden])) #pz,body:has(#edit:not([hidden])) #hud{visibility:hidden}

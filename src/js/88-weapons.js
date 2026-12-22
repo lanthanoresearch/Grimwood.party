@@ -233,7 +233,7 @@ const onGround = e => !e.mon && (e.state == 'crawl' || e.state == 'down' || !!e.
 /* how much of a standing blow a jab from the ground is worth, and how much of the reach it keeps */
 const GROUND_JAB = {fork: .45, stick: .4, bar: .3, axe: .22, shotgun: .3, revolver: .3, flash: .35, torch: .3, none: .5, rock: .4};
 /* a pitchfork is as long as a spear: from the ground it still reaches the belly of a creature standing over you
-   (at .62 the nearest part of one 1.6 m away sat exactly on the edge of the reach, so a jab landed or not by a hair) */
+   (at .62 the nearest part of one 1.6 m away often sat right on the edge of the reach) */
 const GROUND_R = {fork: .7, stick: .62, bar: .58, axe: .52, shotgun: .55, torch: .6, none: .8};
 function reachOf(e, k) { return (WPN[k] || WPN.none).r * (onGround(e) ? GROUND_R[k] ?? .7 : 1) }
 /* knocked down or crawling (not lying prone by choice): the gun wavers */

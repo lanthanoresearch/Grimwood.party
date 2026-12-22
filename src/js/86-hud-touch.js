@@ -53,7 +53,7 @@ function openEdit(){const E=$('edit'),top=E.querySelector('.top');E.hidden=false
   const sl=(lab,lo,hi,st,v,f)=>{const w=el('div','f');w.append(el('span',null,lab));const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=v;i.setAttribute('aria-label',lab+': '+TNM[sel]);i.oninput=()=>f(+i.value);w.append(i);pn.append(w)};
   const q=ent(sel);sl('Size',.7,1.6,.05,q[2],v=>{setE(sel,2,v);drawE()});sl('Shows',.2,1,.05,q[3],v=>{setE(sel,3,v);drawE()});
   const r=el('div','row');if(EXTRA.includes(sel)){const h=el('button','sm','Remove it');h.onclick=()=>{S.x[sel]=false;delete S.pos[sel];sel=null;drawE();panel()};r.append(h)}
-  const rs=el('button','txt','Put it back');rs.onclick=()=>{delete S.pos[sel];drawE();panel()};const ok=el('button','txt','Done');ok.onclick=()=>{sel=null;drawE();panel()};r.append(rs,ok);pn.append(r)};
+  const rs=el('button','txt','Put it back');rs.onclick=()=>{delete S.pos[sel];drawE();panel()};const ok=el('button','txt','Done with '+TNM[sel].toLowerCase());ok.onclick=()=>{sel=null;drawE();panel()};r.append(rs,ok);pn.append(r)};
  const pick=id=>{sel=sel==id?null:id;drawE();panel()};
  const drawE=()=>{E.querySelectorAll('.tb').forEach(b=>b.remove());for(const id of tBtns(mon)){const x=el('button','tb'+(id==sel?' sel':''));x.innerHTML=svg(TIC[id]);x.setAttribute('aria-label',TNM[id]);x.style.opacity=max(.4,tOp(id));place(x,id);let o=null,mv=0;
   x.onpointerdown=e=>{e.preventDefault();x.setPointerCapture(e.pointerId);const p=tPos(id);o=[e.clientX,e.clientY,p[0],p[1]];mv=0};
