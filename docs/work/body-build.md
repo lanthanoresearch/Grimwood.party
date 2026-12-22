@@ -61,6 +61,6 @@ src/js/39-stats.js (heroStats, bodyMul: the one place that turns a person into n
 - scripts/test-body-sim.mjs, crouched in tall grass 9 m from the creature: its eyes notice short / average / tall at 0 / .10 / .14 a
   second, its heat sight at .11 / .23 / .30. Five seconds of running: 22.2 / 26.1 / 26.9 m. Six rounds loaded: 3.5 s unwary, 2.8 average,
   2.2 sharp. Heat .62 small and thin, 1.37 big and heavy.
-- scripts/test-builds.mjs, 37 nights with all six ready-made people in each (1 = the average of the six): worth of All-rounder .98,
-  Scout 1.03, Tank 1.04, Runner 1.00, Ghost .99, Hunter .95 (staying alive .91 to 1.10, usefulness .95 to 1.09; luck about .07).
+- scripts/test-builds.mjs, 42 nights with all six ready-made people in each (1 = the average of the six): worth of All-rounder .99,
+  Scout 1.03, Tank 1.01, Runner 1.00, Ghost 1.01, Hunter .97 (staying alive .93 to 1.09, usefulness .94 to 1.07; luck about .06).
 - AI people: 86% near average height, very short 1.1%, very tall 2.6%.

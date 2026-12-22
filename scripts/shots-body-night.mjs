@@ -1,6 +1,7 @@
 // People of very different size in the woods (docs/work/body-build.md): crouched in tall grass, standing by a trunk, on a
 // bench, in the creature's grip, in deep water, and what the shortest and the tallest see in first person.
 // Usage: node scripts/shots-body-night.mjs [outDir] [only=grass,stand,bench,held,water,fp]
+import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
 const out = process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-body-night', only = ((process.argv.find(a => a.startsWith('only=')) || '').slice(5)).split(',').filter(Boolean);
 const g = await boot({out, role: 'h', w: 640, h: 360, day: true, quality: 'low', seed: 5}), want = k => !only.length || only.includes(k);
@@ -10,7 +11,11 @@ await g.E(`document.querySelectorAll('#hud,#touch,#menu,#toast,#ach').forEach(x=
    e=mkHunter({id:60+i,name:'',ap:cleanAp({...AP0,h:hOfTall(1+TALL_SPAN*t,{sx:0}),sx:0,...o}),pos:[x,surf(x,z,500),z],yaw:Y});e.look=Y;e.lt=null;e.tool=null;refreshHold(e);e.ground=1;return e});G.ents=[m,...L];G.me=L[1];m.pos=[X+120,0,Z];m.pos[1]=surf(m.pos[0],m.pos[2],500);m.ai=null;return L};
  /* people only move their bodies here, nobody thinks: a frame of posing and a frame drawn */
  window.__pose=n=>{for(let i=0;i<n;i++)for(const e of G.ents)if(!e.mon||e.vic)e.rig.update(e,1/30,(x,z,y)=>surf(x,z,y))};window.__still=()=>{paused=true};0`);
-const cam = (at, to, fov) => g.E(`(()=>{const a=${at},t=${to};CAMV.force=[a,norm(sub(t,a)),${fov}];return 0})()`), draw = async n => { await g.E(`paused=true;tick(1/60);tick(1/60);0`); await g.shot(n) };
+const cam = (at, to, fov) => g.E(`(()=>{const a=${at},t=${to};CAMV.force=[a,norm(sub(t,a)),${fov}];return 0})()`), draw = async n => {
+  /* read straight from the canvas in the same breath as the frame: lighter than a page screenshot on a busy machine */
+  const t = Date.now(), d = await g.E(`paused=true;tick(1/60);canvas.toDataURL('image/png')`);
+  writeFileSync(`${out}/${n}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('shot', n, ((Date.now() - t) / 1000).toFixed(0) + ' s');
+};
 if (want('grass') || want('stand')) {
   /* the best of some places: tall grass all along a row of three, open towards the camera */
   await g.E(`(()=>{let bv=-1;for(let i=0;i<1500;i++){const x=(i*37.7)%240-120,z=(i*91.3)%240-120;if(!spotOK(x,z))continue;const v=Math.min(...[-1.3,0,1.3].map(d=>senseCover([x+d,0,z],1.1)));if(v<=bv||!los([x,surf(x,z,500)+1.6,z+7],[x,surf(x,z,500)+.7,z]))continue;bv=v;window.__G=[x,z];if(v>.4)break}return bv})()`);
@@ -37,7 +42,7 @@ if (want('water')) {
   if (await g.E(`!!window.__W`)) { await cam(`[__W[0]+1,__W[2]+1.5,__W[1]+5.5]`, `[__W[0],__W[2]+.1,__W[1]]`, .4); await draw('water') }
 }
 if (want('fp')) for (const [i, n] of [[0, 'short'], [2, 'tall']]) for (const [k, t] of [['torch', `e.lt={id:9001,k:'torch',lit:1};e.tool=null`], ['shotgun', `e.lt=null;e.tool={id:9002,k:'shotgun',ammo:2}`]]) {
-  await g.E(`(()=>{const [x,z]=window.__G||[0,0],L=__trio(x,z,0,1.3),e=L[${i}];G.ents=[G.ents[0],e];G.me=e;${t};refreshHold(e);S.fp=true;CAMV.force=null;IN.yaw=0;IN.pitch=-.12;paused=false;__pose(10);for(let k=0;k<14;k++)tick(1/30);return 0})()`);
-  await g.shot(`fp-${n}-${k}`);
+  await g.E(`(()=>{const [x,z]=window.__G||[0,0],L=__trio(x,z,0,1.3),e=L[${i}];G.ents=[G.ents[0],e];G.me=e;${t};refreshHold(e);S.fp=true;CAMV.force=null;IN.yaw=0;IN.pitch=-.12;paused=false;__pose(10);for(let k=0;k<20;k++){T0+=1/30;logic(1/30)}tick(1/30);return 0})()`);
+  await draw(`fp-${n}-${k}`);
 }
 await g.close();

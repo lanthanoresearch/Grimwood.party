@@ -47,6 +47,13 @@ const run = (t, b, o = '{}') => J(`const e=__mk(${t},${b},0,${o});let q=null;for
 { const D = [-1, 0, 1].map(t => J(`const e=__mk(${t},0,0);__put(e,60,40);G.ents.push(e);let far=0;const G_=(x,z,y)=>surf(x,z,y);for(let i=0;i<12;i++)e.rig.update(e,1/30,G_);setState(e,'down');for(let i=0;i<30;i++){T0+=1/30;e.rig.update(e,1/30,G_)}setState(e,'ok');e.lie=null;
     for(let i=0;i<24;i++){T0+=1/30;e.rig.update(e,1/30,G_);const b=e.rig.B,j=HJ.pel,x=b[0]*j[0]+b[4]*j[1]+b[8]*j[2]+b[12],z=b[2]*j[0]+b[6]*j[1]+b[10]*j[2]+b[14];far=Math.max(far,Math.hypot(x-e.pos[0],z-e.pos[2]))}G.ents=G.ents.filter(x=>x!==e);return far`));
   ok(D.every(d => d < 1.2), 'getting up, the hips stay within ' + D.map(n2).join(', ') + ' m of the person (short, average, tall)') }
+/* in the creature's grip: its hand is on them, whatever their size */
+{ const D = [-1, 0, 1].map(t => J(`const h=__mk(${t},0,0),m=monsters()[0],E0=G.ents;const q=[60,surf(60,40,500),40];m.pos=[q[0],q[1],q[2]-1.5];m.yaw=m.look=0;m.ai=null;h.ai=null;h.human=1;h.pos=[...q];h.yaw=h.look=Math.PI;G.ents=[m,h];m.vic=h.id;h.by=m.id;h.esc=0;h.sc=.12;m.kv=0;m.fatal=false;
+    setState(m,'kill');m.anim={n:'kill',t:0,len:3.7};setState(h,'held');h.deadDir=-1;m.kp=[...h.pos];const G_=(x,z,y)=>surf(x,z,y);let best=[];for(let i=0;i<60;i++){T0+=1/30;logic(1/30);const W=m.rig.w,V=h.rig.w;if(i>30&&h.state=='held')best.push(Math.min(...[W.haL,W.haR].map(a=>Math.min(...[V.nec,V.che,V.hea,V.spi].map(b=>dist(a,b))))))}
+    G.ents=E0;m.vic=null;m.anim=null;setState(m,'ok');return best.length?best.reduce((a,b)=>a+b)/best.length:9`));
+  console.log('     held: from its hand to the body ' + D.map(n2).join(', ') + ' m (short, average, tall)'); ok(D.every(d => d < .45), 'its hand is on them at every height') }
+/* deep water: the shorter you are, the sooner you swim */
+{ const L = J(`return [-1,0,1].map(t=>{const B=wBody(__mk(t,0,0));return B.hip*B.swimIn})`); ok(L[0] < L[1] - .15 && L[2] > L[1] + .15, 'they have to swim from a depth of ' + L.map(n2).join(', ') + ' m') }
 /* heat: one value */
 { const L = J(`return [[-1,-1],[0,0],[1,1]].map(([t,b])=>{const e=__mk(t,b,0);return[heatAllOf(e),heroStatsOf(e).heat.total/100,bodyMul(e.ap).heat]})`);
   console.log('     heat: small and thin ' + n2(L[0][0]) + ', average ' + n2(L[1][0]) + ', big and heavy ' + n2(L[2][0])); ok(L[0][0] < L[1][0] * .75 && L[2][0] > L[1][0] * 1.25, 'heat follows the body'); ok(L.every(x => Math.abs(x[0] - x[1]) < .02), 'the page shows the same heat the creature sees') }
