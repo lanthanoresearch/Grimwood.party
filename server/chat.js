@@ -1,0 +1,208 @@
+// Grimwood.Party: text chat, friend messages, proximity voice signalling and reports (owner msg 87).
+//
+// What the server does, and what it never does:
+// - Game chat ({t:'chat'}) is passed from one player to the others in the same game and forgotten at once: nothing
+//   is written down, so when the game goes away its chat is gone. Only adults take part (the account's age, set by
+//   the age question; see social.js), blocked people never reach each other, and personal details (phone numbers,
+//   emails, addresses, links, handles on other apps) are refused here too, with the same detector the page uses
+//   (src/js/71-filter.js, piiFind), in case a page was changed to skip it.
+// - Friend messages ({t:'dm'}) are end-to-end encrypted by the pages (WebCrypto: ECDH P-256 per device, AES-GCM).
+//   The server only sees who sends to whom and a sealed box it cannot open. It routes them between friends, and
+//   keeps a few for a friend who is offline, in memory only (gone after 3 days or a restart).
+// - Voice ({t:'rtc'}) is peer to peer (WebRTC, encrypted with DTLS-SRTP). The server only passes the connection
+//   offers between two adults in the same game, and hands out STUN/TURN addresses ({t:'ice'}). TURN credentials are
+//   short-lived HMACs of a secret shared with coturn (deploy/turnserver.conf, the "REST API" scheme), so a relay
+//   on our own server serves only our players.
+// - Reports ({t:'rep'}) are appended to data/reports.jsonl for a person to read: who reported whom, why, and the few
+//   lines of chat the reporter chose to attach (what they saw on their own screen).
+import {readFileSync} from 'node:fs';
+import {appendFile, mkdir} from 'node:fs/promises';
+import {createHmac, randomBytes} from 'node:crypto';
+import {join} from 'node:path';
+import vm from 'node:vm';
+
+const CHAT_MAX = 160;                       // characters in one game chat line (CHAT_MAX in the page)
+const BOX_MAX = 6000;                        // bytes of one sealed friend message (the text is at most 1000 characters)
+const QUEUE_MAX = 100, QUEUE_MS = 3 * 864e5; // friend messages kept for someone offline
+const KEYS_MAX = 8;                          // devices with a message key per account
+const RTC_MAX = 16000;                       // one WebRTC offer or answer
+
+function limiter() {
+  const hits = new Map();
+  setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > 3600e3) hits.delete(k); }, 600e3).unref();
+  return (key, n, ms) => {
+    const now = Date.now(), v = (hits.get(key) || []).filter(t => now - t < ms);
+    if (v.length >= n) { hits.set(key, v); return false; }
+    v.push(now); hits.set(key, v); return true;
+  };
+}
+
+/* the page's own personal-details detector, so both sides agree on what is refused */
+function loadPii(root, log) {
+  try {
+    const src = readFileSync(join(root, 'src/js/71-filter.js'), 'utf8');
+    const ctx = vm.createContext({atob: s => Buffer.from(s, 'base64').toString('binary'), Buffer});
+    return vm.runInContext(src + '\n;piiFind', ctx);
+  } catch (e) { log('chat: personal-details check unavailable (' + e.message + '): game chat is refused'); return null; }
+}
+
+/**
+ * @param o.send   send(ws, obj)
+ * @param o.log    logger
+ * @param o.SOC    social.js (ageOf, accOf, byId, byFc, socksOf, areFriends, blocked, save)
+ * @param o.txt    text cleaner (same rules as limitText in the page)
+ * @param o.ROOT   the game's folder (for src/js/71-filter.js)
+ * @param o.DATA   data folder (reports.jsonl)
+ */
+export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
+  const allow = limiter();
+  const piiFind = loadPii(ROOT, log);
+  const queue = new Map();                   // account id -> [{at, msg}] friend messages waiting for them
+  const recent = new Map();                  // room code -> Map(socket id -> account id) of everyone who chatted there (for reports)
+  let seq = 0;
+  const adult = ws => SOC.ageOf(ws) === 'a';
+  const apart = (x, y) => !!(x.acc && y.acc && SOC.blocked(x.acc, y.acc));
+
+  /* ---------- game chat: {t:'chat', code, x, k} -> everyone else in the game who may read it ---------- */
+  function roomChat(ws, r, m) {
+    const err = (why, extra) => send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, err: why, n: m.n, ...extra});
+    if (!ws.acc) return err('sign');
+    if (!adult(ws)) return err(SOC.ageOf(ws) === 'm' ? 'minor' : 'age');
+    if (!allow('c:' + ws.id, 6, 8e3) || !allow('cm:' + ws.acc, 40, 60e3)) return err('fast');
+    const x = txt(m.x, CHAT_MAX);
+    if (!x) return;
+    if (!piiFind) return err('off');
+    const p = piiFind(x);
+    if (p) return err('pii', {k: p.k});
+    const out = JSON.stringify({t: 'chat', from: ws.id, code: r.code, x, k: m.k === 'dead' ? 'dead' : m.k === 'team' ? 'team' : 'all', n: m.n, at: Date.now()});
+    let got = 0;
+    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws)) { send(c, out); got++; }
+    if (!recent.has(r.code)) recent.set(r.code, new Map());
+    recent.get(r.code).set(ws.id, ws.acc);
+    send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got});
+  }
+  /* ---------- voice signalling: offers, answers and ICE candidates between two adults in one game ---------- */
+  function roomRtc(ws, r, m, raw) {
+    if (raw.length > RTC_MAX || typeof m.to != 'string') return;
+    if (!adult(ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: SOC.ageOf(ws) === 'm' ? 'minor' : 'age', peer: m.to});
+    if (!allow('r:' + ws.id, 300, 10e3)) return;
+    for (const c of r.socks) if (c.id === m.to) {
+      if (c === ws || !adult(c) || apart(c, ws)) return send(ws, {t: 'rtc', from: 'server', to: ws.id, code: r.code, err: 'peer', peer: m.to});
+      return send(c, raw);
+    }
+  }
+  /* voice presence ({t:'vs'}: talking, muted, which channel) is tiny and goes to the game's other adults */
+  function roomVs(ws, r, m, raw) {
+    if (raw.length > 400 || !adult(ws) || !allow('v:' + ws.id, 40, 2e3)) return;
+    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws)) send(c, raw);
+  }
+  /* returns true when the message was one of ours (handled or dropped), false to let the relay carry on */
+  function room(ws, r, m, raw) {
+    if (m.t === 'chat') { roomChat(ws, r, m); return true; }
+    if (m.t === 'rtc') { roomRtc(ws, r, m, raw); return true; }
+    if (m.t === 'vs') { roomVs(ws, r, m, raw); return true; }
+    return false;
+  }
+  /* a game that closed takes its chat with it (there was nothing stored; this forgets who chatted there) */
+  function roomGone(code) { recent.delete(code); }
+
+  /* ---------- STUN and TURN for voice ---------- */
+  const STUN = String(process.env.GW_STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302').split(',').map(s => s.trim()).filter(Boolean);
+  const TURN = String(process.env.GW_TURN_URLS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const TURN_SECRET = process.env.GW_TURN_SECRET || '';
+  const TURN_TTL = 6 * 3600;
+  function ice(ws) {
+    if (!adult(ws)) return send(ws, {t: 'ice', from: 'server', to: ws.id, err: SOC.ageOf(ws) === 'm' ? 'minor' : 'age'});
+    const L = STUN.length ? [{urls: STUN}] : [];
+    if (TURN.length && TURN_SECRET) {
+      // coturn use-auth-secret: username "<expiry>:<who>", password base64(HMAC-SHA1(secret, username))
+      const username = (Math.floor(Date.now() / 1e3) + TURN_TTL) + ':' + (ws.acc || ws.id);
+      L.push({urls: TURN, username, credential: createHmac('sha1', TURN_SECRET).update(username).digest('base64')});
+    }
+    send(ws, {t: 'ice', from: 'server', to: ws.id, ice: L, ttl: TURN_TTL});
+  }
+
+  /* ---------- friend messages (end-to-end encrypted by the pages) ---------- */
+  const DEV_RE = /^[a-z0-9]{6,24}$/, B64_RE = /^[A-Za-z0-9_-]{16,200}$/;
+  const keysOf = a => Object.entries(a.keys || {}).map(([d, v]) => ({d, k: v.k}));
+  function deliver(b, msg) {
+    const S = SOC.socksOf(b.id);
+    if (S.size) { for (const c of S) send(c, msg); return true; }
+    const q = (queue.get(b.id) || []).filter(x => Date.now() - x.at < QUEUE_MS);
+    q.push({at: Date.now(), msg}); if (q.length > QUEUE_MAX) q.splice(0, q.length - QUEUE_MAX);
+    queue.set(b.id, q); return false;
+  }
+  function dm(ws, m) {
+    const reply = o => send(ws, {t: 'dm', from: 'server', to: ws.id, op: m.op, ...o});
+    const a = SOC.accOf(ws);
+    if (!a) return reply({err: 'sign'});
+    // this device's public key (raw P-256 point, base64url): friends encrypt to it
+    if (m.op === 'key') {
+      if (!DEV_RE.test(String(m.dev)) || !B64_RE.test(String(m.pub))) return reply({err: 'bad'});
+      a.keys = a.keys && typeof a.keys == 'object' ? a.keys : {};
+      a.keys[m.dev] = {k: m.pub, at: Date.now()};
+      const ks = Object.entries(a.keys).sort((x, y) => y[1].at - x[1].at);
+      if (ks.length > KEYS_MAX) for (const [d] of ks.slice(KEYS_MAX)) delete a.keys[d];
+      SOC.save(); ws.dev = m.dev;
+      return reply({ok: 1});
+    }
+    // the keys of a friend's devices (and of your own other devices, so they can read what you send)
+    if (m.op === 'keys') {
+      const b = m.id === a.id ? a : SOC.byId(m.id);
+      if (!b || b !== a && (!SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id))) return reply({err: 'friend', id: m.id});
+      return reply({ok: 1, id: b.id, keys: keysOf(b), mine: keysOf(a)});
+    }
+    // messages that waited while this account was away
+    if (m.op === 'pull') {
+      const q = (queue.get(a.id) || []).filter(x => Date.now() - x.at < QUEUE_MS); queue.delete(a.id);
+      for (const x of q) send(ws, x.msg);
+      return reply({ok: 1, n: q.length});
+    }
+    if (m.op === 'send') {
+      const b = SOC.byId(m.id);
+      if (!b || !SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id)) return reply({err: 'friend', n: m.n});
+      const box = m.box;
+      let size = 0; try { size = JSON.stringify(box).length; } catch (e) {}
+      if (!box || typeof box != 'object' || !size || size > BOX_MAX) return reply({err: 'big', n: m.n});
+      if (!allow('d:' + a.id, 20, 10e3) || !allow('dh:' + a.id, 400, 3600e3)) return reply({err: 'fast', n: m.n});
+      const n = String(m.n || '').slice(0, 24), at = Date.now(), id = 'm' + (++seq).toString(36) + randomBytes(3).toString('hex');
+      const msg = {t: 'dm', from: 'server', op: 'msg', f: a.id, id: b.id, mid: id, n, at, box};
+      const live = deliver(b, msg);
+      for (const c of SOC.socksOf(a.id)) if (c !== ws) send(c, msg);   // your other devices see what you sent
+      return reply({ok: 1, n, mid: id, at, live: live ? 1 : 0});
+    }
+    if (m.op === 'typing') {
+      const b = SOC.byId(m.id);
+      if (!b || !SOC.areFriends(a.id, b.id) || !allow('t:' + a.id, 20, 10e3)) return;
+      for (const c of SOC.socksOf(b.id)) send(c, {t: 'dm', from: 'server', op: 'typing', f: a.id});
+      return;
+    }
+    return reply({err: 'op'});
+  }
+
+  /* ---------- reports: written down for a person to look at ---------- */
+  async function report(ws, m, roomsOf) {
+    const reply = o => send(ws, {t: 'rep', from: 'server', to: ws.id, ...o});
+    const a = SOC.accOf(ws);
+    if (!a) return reply({err: 'sign'});
+    if (!allow('rep:' + a.id, 12, 3600e3)) return reply({err: 'fast'});
+    // who: by friend code, by account id, or by their connection in a game you share
+    let b = m.fc ? SOC.byFc(m.fc) : m.id ? SOC.byId(m.id) : null, sid = '';
+    if (!b && typeof m.sid == 'string') {
+      for (const r of roomsOf(ws)) for (const c of r.socks) if (c.id === m.sid && c.acc) { b = SOC.byId(c.acc); sid = c.id; }
+      if (!b) for (const r of roomsOf(ws)) { const acc = recent.get(r.code) && recent.get(r.code).get(m.sid); if (acc) b = SOC.byId(acc); }
+    }
+    if (!b) return reply({err: 'who'});
+    if (b === a) return reply({err: 'self'});
+    const WHY = ['harass', 'hate', 'sexual', 'personal', 'cheat', 'spam', 'minor', 'other'];
+    const rec = {at: new Date().toISOString(), by: a.id, byName: a.name || '', of: b.id, ofName: b.name || '', ofFc: b.fc, why: WHY.includes(m.why) ? m.why : 'other',
+      note: txt(m.note, 300), code: typeof m.code == 'string' ? m.code.slice(0, 8) : '', sid: sid || undefined,
+      lines: Array.isArray(m.lines) ? m.lines.slice(-10).map(l => txt(l, CHAT_MAX + 20)).filter(Boolean) : []};
+    try { await mkdir(DATA, {recursive: true}); await appendFile(join(DATA, 'reports.jsonl'), JSON.stringify(rec) + '\n'); }
+    catch (e) { log('could not save a report', e.message); return reply({err: 'save'}); }
+    log('report', rec.why, 'about', b.id, 'from', a.id);
+    return reply({ok: 1});
+  }
+
+  return {room, roomGone, ice, dm, report, _queue: queue};
+}
