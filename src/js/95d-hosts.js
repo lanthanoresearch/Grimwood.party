@@ -33,6 +33,8 @@ function hostTxt(m) {
   const h = hostOf(m);
   return h.name ? 'Hosted by ' + (h.rel == 'you' ? 'you' : h.name + (h.rel == 'friend' ? ' (friend)' : '')) : '';
 }
+/* the game's mode in a word (the open woods are their own thing) */
+const modeName = m => m && MODES[m.mode] && !m.pub ? MODES[m.mode].n : '';
 /* "Hosted by Dov [Friend]", as an element (the list and the preview) */
 function hostEl(m) {
   const h = hostOf(m), s = el('span', 'hby');
@@ -73,12 +75,12 @@ function frGameCard(code, fresh, first) {
   const who = n == 1 ? names[0] : n == 2 ? names[0] + ' and ' + names[1] : names[0] + ' and ' + (n - 1) + ' others';
   const pl = g.cap ? (g.full ? 'Full' : (g.n || 1) + ' of ' + g.cap) : '';
   const o = {id, k: 'play', title: who + (n == 1 ? ' is' : ' are') + ' in ' + gameTitle(g),
-    text: [hostTxt(g), night ? 'In the woods' : F.some(f => f.st == 'res') ? 'Between nights' : 'In the lobby', pl].filter(Boolean).join(' · '),
+    text: [hostTxt(g), modeName(g), pl, night ? 'In the woods' : F.some(f => f.st == 'res') ? 'Between nights' : 'In the lobby'].filter(Boolean).join(' · '),
     acts: F.some(joinable) ? [['Join', 'big', () => frJoin(code, F[0].name)], ['Not now', 'txt']] : [], ttl: 10};
   /* already on screen: the same card with the new words (no second card, no new slide-in) */
   if (shown) { shown.o = o; ncFill(shown); if (fresh) shown.left = shown.ttl; return }
   ncCard(o);
-  const n = NC.list.find(n => n.id == id); if (n) n.first = first;
+  const made = NC.list.find(c => c.id == id); if (made) made.first = first;
 }
 
 /* ---------- leaving: one plain line ---------- */

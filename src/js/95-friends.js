@@ -324,7 +324,7 @@ function frInvIn(inv) {
   FR.inv = [...FR.inv.filter(x => x.id != inv.id), {...inv, at: Date.now()}];
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
-  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you', text: [gameTitle(g), g.hfc && g.hfc == inv.fc ? 'Their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], g.cap ? (g.n || 1) + ' of ' + g.cap : ''].filter(Boolean).join(' · '),
+  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you', text: [gameTitle(g), g.hfc && g.hfc == inv.fc ? 'Their game' : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
