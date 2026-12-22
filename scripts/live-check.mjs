@@ -33,7 +33,8 @@ try {
   await p.waitForTimeout(8000);
   say(true, 'loads on a phone-sized screen in ' + (Date.now() - t0) + ' ms');
   say(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
-  await p.screenshot({path: (process.env.OUT || '.') + '/live-check.png'});
+  /* the picture is for a person to look at; a busy machine can time out taking it, which says nothing about the site */
+  await p.screenshot({path: (process.env.OUT || '.') + '/live-check.png', timeout: 60000}).catch(e => console.log('  (no screenshot: ' + e.message.split('\n')[0] + ')'));
 } finally { await b.close() }
 console.log(bad ? 'LIVE CHECK FAILED' : 'LIVE CHECK PASSED');
 process.exit(bad ? 1 : 0);
