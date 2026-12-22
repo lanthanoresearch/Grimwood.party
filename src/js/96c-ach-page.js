@@ -2,9 +2,17 @@
    The page opens from its own button on the main menu and from the pause screen (over the night, which goes on
    behind it online). Categories down the side (across the top on an upright phone), every achievement as a tile:
    unlocked ones lit in ember with the day they came, locked ones dim with their progress, secret ones as ???.
+   A filter in the header (owner msg 96): All, Done or Not yet, together with the category, remembered between visits.
    Back, Esc, the controller's B and the browser's Back close it (98-back), like the other pages.
    The toast: a small card at the top that says what you unlocked, with a soft bell, one at a time, then gone. */
-const ACHP = {cat: 'all', open: [], seen: +store.get('achseen', 0) || 0, q: [], showing: 0};
+const ACHP = {cat: 'all', f: ['done', 'todo'].includes(store.get('achf')) ? store.get('achf') : 'all', open: [], seen: +store.get('achseen', 0) || 0, q: [], showing: 0};
+/* does an achievement pass the filter (a secret not yet found is a Not yet, still shown as ???) */
+const achPass = a => ACHP.f == 'all' || (ACHP.f == 'done') == achHas(a.id);
+/* the filter: All, Done, Not yet; a press redraws the list from the top and keeps the choice for next time */
+for (const b of $('achF').children) b.onclick = () => {
+  const f = b.dataset.f; if (ACHP.f == f) return;
+  ACHP.f = f; store.set('achf', f); ACHP.open = []; achDraw(); $('achL').scrollTop = 0;
+};
 
 /* ---------- the page ---------- */
 function achOpen(cat) {
@@ -66,23 +74,34 @@ function achDraw() {
     b.querySelector('small').textContent = n + '/' + L.length;
     const on = k == ACHP.cat; b.setAttribute('aria-selected', on); b.classList.toggle('done', n == L.length);
   }
-  /* the list: by category, unlocked first (newest first), then the nearest to done, the secrets last */
+  for (const b of $('achF').children) b.setAttribute('aria-pressed', b.dataset.f == ACHP.f);
+  /* the list: by category, unlocked first (newest first), then the nearest to done, the secrets last;
+     only what passes the filter, and in All a category's heading only when something of it is left */
   const Lst = $('achL'), top = Lst.scrollTop, foc = document.activeElement && Lst.contains(document.activeElement) ? document.activeElement.dataset.id : null;
   Lst.textContent = '';
   const groups = ACHP.cat == 'all' ? ACH_CATS : ACH_CATS.filter(c => c[0] == ACHP.cat);
+  let shown = 0;
   for (const [k, name] of groups) {
-    const L = ACH.filter(a => a.cat == k);
+    const C = ACH.filter(a => a.cat == k), L = C.filter(achPass);
+    if (!L.length) continue;
+    shown += L.length;
     const rank = a => achHas(a.id) ? 2e13 + (+ACHS.got[a.id] || 0) : !achShown(a) ? -1 : (p => p ? p[0] / p[1] : 0)(achProg(a));
     L.sort((a, b) => rank(b) - rank(a) || ACH.indexOf(a) - ACH.indexOf(b));
     if (ACHP.cat == 'all') {
-      const h = el('h3', 'achh'); h.append(el('span', null, name), el('small', null, L.filter(a => achHas(a.id)).length + ' of ' + L.length)); Lst.append(h);
+      const h = el('h3', 'achh'); h.append(el('span', null, name), el('small', null, C.filter(a => achHas(a.id)).length + ' of ' + C.length)); Lst.append(h);
     }
     const g = el('div', 'achg2');
     for (const a of L) g.append(achTile(a));
     Lst.append(g);
   }
+  /* nothing left: say so plainly */
+  if (!shown) Lst.append(el('p', 'ache', ACHP.f == 'todo' ? 'All done here' : 'Nothing done here yet'));
   Lst.scrollTop = top;
-  if (foc) { const t = Lst.querySelector('[data-id="' + foc + '"]'); t && t.focus({preventScroll: true}) }
+  if (foc) {
+    /* the focused one left the list (it unlocked under Not yet): the nearest tile, or the category, takes the focus */
+    const t = Lst.querySelector('[data-id="' + foc + '"]') || Lst.querySelector('.acht') || C.querySelector('[aria-selected=true]');
+    t && t.focus({preventScroll: true});
+  }
 }
 /* one achievement */
 function achTile(a) {

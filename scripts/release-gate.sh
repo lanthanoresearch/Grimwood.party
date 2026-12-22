@@ -18,8 +18,8 @@ echo "release gate on $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short
 step build node scripts/build.mjs                       # also refuses duplicate top-level names
 [ -d server/node_modules ] || (cd server && npm ci -s >/dev/null 2>&1)
 node --check server/server.js && node --check server/social.js && { [ ! -f server/chat.js ] || node --check server/chat.js; } || fail=1
-# game server, accounts, friends, profiles, the chat filter, water you can always get out of
-for t in test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask; do
+# game server, accounts, friends, profiles, the chat filter, water you can always get out of, GPU objects that pile up
+for t in test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds test-end-fenced test-monster-walls; do
   [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs
 done
 # the page loads, both roles start a night and play, no page errors

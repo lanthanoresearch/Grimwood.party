@@ -1,5 +1,5 @@
 <canvas id="c"></canvas>
-<div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p></div>
+<div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p><button id="ldR" class="big" hidden>Reload</button></div>
 
 <!-- main menu: the woods, your person in a pool of light, and only the few things you need -->
 <main id="menu" class="ui" hidden>
@@ -155,6 +155,7 @@
     <div class="f"><span>The monster wakes</span><div class="seg" id="sWake"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
     <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
     <div class="f"><span>Monster toughness</span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
+    <p class="fhint" id="toughH"></p>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
    <section class="osec"><h3>Places in the woods</h3><p class="osd">Houses, barns, old cars, lamp posts and camps</p>
@@ -221,6 +222,7 @@
 <!-- achievements: every one, by category, with progress (96c-ach-page) -->
 <section id="ach" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="achH"><div class="card w achc">
  <header class="vh"><button class="back" id="bAchX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="achH">Achievements</h2>
+  <div class="achf" id="achF" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="done">Done</button><button data-f="todo">Not yet</button></div>
   <div class="achsum" aria-live="polite"><b id="achPct">0%</b><span class="achsr"><span id="achCnt"></span><i class="achbar"><u id="achBar"></u></i></span></div>
  </header>
  <div class="achbody">
@@ -239,3 +241,4 @@
 <!-- cards: a friend request, an invite, a friend starting to play -->
 <div id="nc" aria-live="polite"></div>
 <div id="toast" hidden role="status"></div>
+<div id="stall" hidden role="status"></div>

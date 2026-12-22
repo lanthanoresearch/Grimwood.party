@@ -111,6 +111,8 @@ const GAME_MAX = 12;                         // people in one game (of whom up t
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
 const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
                                              // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
+const HOST_SILENT = 10e3;                    // a host whose night stops for this long (a locked phone, a frozen background tab: its
+                                             // socket stays open and the browser still answers pings) hands the game over
 const KEEP_EMPTY = 2 * 60e3;                 // a game whose last player vanished (no 'bye') keeps its code this long, for a reload
 const rooms = new Map();                     // code -> {code, socks:Set (in joining order), host, key, meta, playing, at, empty, graceT}
 const roomOf = code => { let r = rooms.get(code); if (!r) { r = {code, socks: new Set(), host: null, key: null, meta: null, playing: false, at: Date.now(), empty: 0, graceT: null}; rooms.set(code, r); } return r; };
@@ -142,15 +144,21 @@ function leave(ws, code, quiet) {
   if (SOC) SOC.moved(ws, code);
   return r;
 }
-/* someone else hosts: the first of the players the host listed (else the longest connected) */
-function migrate(r, old) {
+/* someone else hosts: the first of the players the host listed (else the longest connected). A page that is running
+   (it sent something lately: players in a night say so every 4 s) comes first, since a frozen one would only stop the
+   night again. live: only a running page will do (a host that went silent hands over to nobody else). */
+const RUNNING = 8e3;
+function migrate(r, old, live) {
   clearTimeout(r.graceT); r.graceT = null;
-  const ids = new Set((r.meta && r.meta.ids) || []);
+  const ids = new Set((r.meta && r.meta.ids) || []), now = Date.now();
+  const can = c => c !== old && c.readyState === 1, runs = c => now - c.last < RUNNING;
   let next = null;
-  for (const c of r.socks) if (c !== old && c.readyState === 1 && ids.has(c.id)) { next = c; break; }
-  if (!next) for (const c of r.socks) if (c !== old && c.readyState === 1) { next = c; break; }
+  for (const want of [c => ids.has(c.id) && runs(c), runs, ...(live ? [] : [c => ids.has(c.id), () => true])]) {
+    for (const c of r.socks) if (can(c) && want(c)) { next = c; break; }
+    if (next) break;
+  }
   if (!next) return false;
-  r.host = next; r.key = null; r.closed = 0;
+  r.host = next; r.key = null; r.closed = 0; r.since = Date.now();   // (the new host's page gets HOST_SILENT from now to speak)
   // the shown host changes at once (the new host's own 'lob' follows and says the same)
   if (r.meta) { r.meta.host = (r.names && r.names.get(next.id)) || r.meta.host; r.meta.hfc = SOC ? SOC.fcOf(next) : undefined; }
   const msg = JSON.stringify({t: 'mig', from: 'server', code: r.code, host: next.id, old: old ? old.id : r.oldHost || ''});
@@ -193,6 +201,20 @@ function pubAsk(ws) {
   pubOpener = {ws, at: Date.now()};
   send(ws, {t: 'pub', from: 'server', to: ws.id, host: 1});
 }
+
+// During a night the host's page sends snapshots ('s') about 20 times a second, and 'lob' every 3 s while its night runs
+// (never while it stands still). A host that has sent neither for HOST_SILENT has stopped running (the phone locked, the
+// browser froze the tab) while its connection stays open, and everyone else sits in a frozen night: someone else hosts,
+// as if it had dropped (the others hear its 'bye' with drop:1, so an AI plays its person). Its page, when it runs again,
+// hears the 'mig' and comes back in as a player.
+setInterval(() => {
+  const now = Date.now();
+  for (const r of rooms.values()) {
+    if (!liveHost(r) || r.graceT || !r.meta || r.meta.ph !== 'night' || now - Math.max(r.hostAt || 0, r.since || 0) < HOST_SILENT) continue;
+    const old = r.host;
+    if (migrate(r, old, true)) { r.oldHost = old.id; log('game', r.code, 'host silent for', Math.round((now - old.last) / 1000), 's'); relay(r, null, {}, JSON.stringify({t: 'bye', from: old.id, code: r.code, drop: 1})); }
+  }
+}, 2000);
 
 /* ---------------- the site-wide cap and the line ----------------
    At most SITE_MAX real players are in games at once (lobbies and nights; playing alone with AI never touches the
@@ -384,6 +406,8 @@ wss.on('connection', (ws, req) => {
       log('game', code, 'host removed', k.id);
       return;
     }
+
+    if (r.host === ws && (m.t === 's' || m.t === 'lob')) r.hostAt = now;   // the host's night is running (see HOST_SILENT)
     if (m.t === 'go') r.playing = true;
     relay(r, ws, m, out);
   });

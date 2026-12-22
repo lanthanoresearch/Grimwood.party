@@ -300,7 +300,10 @@ function pushLobby() {
   const night = G.phase != 'menu' && G.setup;
   Net.send('lob', {key: LB.key, ph: lobPhase(), P: LB.players.map(({pid, ...p}) => p), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined});
 }
-setInterval(() => { if (LB.host && !LB.solo && LB.code) pushLobby() }, 3000);
+/* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
+   nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
+const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
+setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby() }, 3000);
 $('gName').oninput = () => { const i = $('gName'); if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); store.set('lobby', SET); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
 $('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; store.set('lobby', SET); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
@@ -495,6 +498,14 @@ Object.assign(Net.on, {
     if (m.host == Net.id) { becomeHost(String(m.old || '')); return }
     /* still knocking: the old host may never have seen it, so ask the new one */
     if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
+    /* we were the host, and someone else hosts now: this page stopped running for a while (a locked phone, a frozen
+       tab) and the server handed the game on. It must not go on running a night of its own that nobody sees: it
+       comes back in as a player of the same night, as the same person (as after 'nothost') */
+    if (LB.host && G.host && G.phase != 'menu' && G.setup && !G.winner) {
+      LB.host = false; G.host = false; for (const e of G.ents) e.ai = null;
+      toast('Your game stopped for a while, so someone else hosts it now.', 5);
+      waitFor('Getting back in', 'Someone else is hosting this game now.'); askBack(); return;
+    }
     LB.host = false; if (waiting) unwait();
     nsNewHost();   // the new host's clock is its own (72-netsync)
     const p = LB.players.find(p => p.id == m.host);
@@ -854,6 +865,10 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
+  /* what the toughness means: its life (40-sim MON_TOUGH) in shots and blows (MON_GUN, MON_MELEE), and that it holds for
+     a monster played by a person too, unlike the AI monster row above it */
+  const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
+  $('toughH').textContent = `${L} life: about ${ceil(L / MON_GUN.revolver)} revolver shots or ${ceil(L / MON_MELEE.axe)} axe blows, whoever plays it. AI monster sets only how well the AI plays.`;
   $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */

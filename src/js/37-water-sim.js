@@ -23,6 +23,11 @@ function waterGLInit() {
   const q = wqual();
   PR.wf = prog(WVS_FAR, WFS); PR.wn = prog(WVS_NEAR, WFS); PR.wsim = prog(FSV, WSIM);
   const sk = skyHemiFS(); PR.wsky = sk ? prog(FSV, sk) : null;
+  /* the programs drawn only now and then (under water, spray, waterfalls and their mist) are made here too, while
+     the night loads: made on first use, each one stalled the frame of the first dive, splash or waterfall in view
+     by tens to hundreds of ms on a phone (they do not depend on the quality, so they are made once) */
+  WW.pu = WW.pu || prog(FSV, WUND); WW.psp = WW.psp || prog(WSPV, WSPF);
+  WW.pfall = WW.pfall || prog(WFALLV, WFALLF); WW.pmist = WW.pmist || prog(WMISTV, WMISTF);
   /* the wave map */
   const R = rng(4242), K = [];
   for (let i = 0; i < 40; i++) {

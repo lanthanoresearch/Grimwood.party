@@ -6,6 +6,16 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22b', date: '2026-12-22', title: 'Talk in the woods, and no more freezes', items: [
+    'Voice chat that sounds like the woods: people fade with distance, sound muffled through walls and echo inside. Keep your own voice, or use a default male or female one.',
+    'Text chat in every game, gone when the game ends. Message your friends privately; only the two of you can read it.',
+    'Phone numbers, emails and addresses are blocked automatically. Mute, block or report anyone with one tap on their name.',
+    'Under 18? You still play with everyone and message friends; voice and chat with strangers stay off.',
+    'No more random freezes: a hiccup in one part of the game can no longer stop the whole screen, and the end of the night never gets stuck.',
+    'The monster heals slowly now, so a team that keeps up the pressure can finish it. Dodge sideways at the right moment and its claw only grazes you.',
+    'Keys, mouse and controller no longer go dead after typing a game code or leaving the pause screen.',
+    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.'
+  ]},
   {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
     'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',
     'The monster can be killed: far less life (about 700 on Normal), and your weapon matters. Bare hands barely scratch it, a stick does little, an axe hurts, guns hit hard.',
