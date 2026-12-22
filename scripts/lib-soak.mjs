@@ -147,6 +147,9 @@ export function soakNight(o = {}) {
 }
 /* logic and the whole draw (camera, lights, HUD, sound, the renderer's JavaScript; WebGL itself is a stub) */
 export async function soakDraw(o = {}) {
-  const g = await bootNode({role: o.role || 'h', seed: o.seed ?? 1, quality: o.quality || 'low', day: false, pre: preOf(o)});
+  /* built at low quality (the higher ones wait on timers that never fire in Node), then drawn at the one asked for:
+     the draw's JavaScript reads Q every frame (how many lights, trees near and far, the terrain grid, multisampling) */
+  const g = await bootNode({role: o.role || 'h', seed: o.seed ?? 1, quality: 'low', day: false, pre: preOf(o)});
+  g.ev(`Q=QUAL['${o.quality || 'low'}'];0`);
   return install(g.ev, {...o, draw: 1});
 }
