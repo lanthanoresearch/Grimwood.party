@@ -21,6 +21,10 @@ const sh = J(`[0,1,2].map(sh=>heroStats(cleanAp({...AP0,sh}),["torch"]).by.speed
 check(sh[1] > sh[0], 'trail runners are faster than work boots');
 const prot = J(`[wearOf(cleanAp({...AP0,sc:1})).neck,wearOf(cleanAp({...AP0,hat:6})).head,wearOf(AP0).neck+wearOf(AP0).head]`);
 check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0, 'a scarf gives a small chance against a bite at the throat, a hard hat against one at the head');
+/* the Protection stat shows exactly the chance the creature's finish rolls (owner: show players what really happens) */
+const pg = J(`(()=>{const sc=cleanAp({...AP0,sc:1,hat:0,f:0}),hh=cleanAp({...AP0,sc:1,hat:6,f:0});return [heroStats(sc).by.guard.total,MC.scarf*100,heroStats(hh).by.guard.total,Math.max(MC.scarf,wearOf(hh).head)*100,heroStats(cleanAp({...AP0,sc:0,hat:0,f:0})).by.guard.total]})()`);
+console.log('  Protection shown / rolled: scarf ' + pg[0].toFixed(1) + ' / ' + pg[1].toFixed(1) + ', scarf and hard hat ' + pg[2].toFixed(1) + ' / ' + pg[3].toFixed(1) + ', nothing ' + pg[4]);
+check(Math.abs(pg[0] - pg[1]) < .01 && Math.abs(pg[2] - pg[3]) < .01 && pg[4] == 0, 'the Protection stat is the chance the creature\'s finish really rolls (scarf, and scarf with a hard hat)');
 const skin = J(`[0,AP_SKIN_N-1].map(sk=>wearOf(cleanAp({...AP0,sk})).see)`.replace('AP_SKIN_N', '(APN.sk||[0,0,0,0,0,0]).length'));
 check(skin[0] !== skin[1], 'skin tone changes how easy you are to see at night');
 

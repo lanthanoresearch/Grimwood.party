@@ -26,7 +26,7 @@ const MC = {
   stompR: 3.4, stompD: 56, stompAt: .42, /* it steps in to stomp someone lying up to this far in front */
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
   slamD: 42, throwV: 13, throwD: 16,
-  scarf: .09,                       /* the chance a scarf saves someone from the teeth at the neck (scarfSave) */
+  scarf: SCARF_SAVE,                /* the chance a scarf saves someone from the teeth at the head or neck (scarfSave; 39b-gear, shown in the Protection stat) */
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
   /* life refills all the way, but only after half a minute with no new wound, and slowly (a whole life in 4 minutes,
      1.5x faster while it feeds or with nobody within 30 m): wounds from a fight carry over to the next one, so a team
@@ -630,6 +630,7 @@ function monFinish(m, v) {
    a scarf (ap.sc, 39b-gear); going for the head, a hard hat or a mask can turn the teeth too (39b-gear wearOf head). */
 function scarfSave(m, v) {
   if (m.kv != 0 && m.kv != 2 || !v.ap || v.scarfT) return false;
+  /* (39b-gear biteGuard is this same chance, for the Protection stat; MC.scarf is SCARF_SAVE unless a test forces it) */
   const sc = (v.ap.sc | 0) ? MC.scarf : 0, hd = m.kv == 0 ? wearOf(v.ap).head : 0, hat = hd > sc, p = max(sc, hd);
   if (!(p > 0) || random() >= p) return false;
   v.scarfT = 1; v.life = max(1, v.life - 18);

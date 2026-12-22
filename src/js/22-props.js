@@ -468,13 +468,15 @@ function propSurf(x, z, y, h) {
   return h;
 }
 /* does a ball of radius rad at p touch a prop? (camera sweeps, sight lines) */
-function propHit(p, rad) {
+/* (feet: where the feet of whoever asks are; a top that can be walked on and stepped up onto from there is no obstacle:
+   the AI took the end of a footbridge for a wall and walked round in circles beside it) */
+function propHit(p, rad, feet) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k], y = p[1] - P.y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
     for (const q of T.col) {
-      if (Array.isArray(q)) { if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
+      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < .5) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }

@@ -345,6 +345,26 @@ function coldFx(dt) {
 }
 
 /* ---------- AI hunters help (50-ai: after gear, before their crew) ---------- */
+/* the two who go for each of this stage's tasks: chosen once, nearest first, and kept until one can no longer go (dead,
+   gone, down for 20 s, following a friend), then the next nearest takes that place; each goes to the nearest task it
+   is one of the two for. (Chosen afresh each frame by straight-line distance, the pair changed hands whenever the two
+   had to walk away from it round a river to its bridge, and the new pair walked back the other way: Objectives
+   stalled for whole nights with everyone going back and forth.) */
+let MODE_CREW = null;
+function modeCrew(S, T, e) {
+  const able = h => h && h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok';
+  let C = MODE_CREW;
+  if (!C || C.md !== G.md || C.S !== S) C = MODE_CREW = {md: G.md, S, by: {}};
+  const H = hunters(), byId = new Map(H.map(h => [h.id, h]));
+  const keep = id => { const h = byId.get(id); if (able(h)) { h.ai.mcd = 0; return true } if (!h || !alive(h) || h.out || h.fw || !h.ai) return false; h.ai.mcd = h.ai.mcd || G.t; return G.t - h.ai.mcd < 20 };
+  let best = null, bd = 1e18;
+  for (const [x, i] of T) {
+    const ids = C.by[i] = (C.by[i] || []).filter(keep);
+    if (ids.length < 2) for (const h of H.filter(h => able(h) && !ids.includes(h.id)).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= 2) break; ids.push(h.id) }
+    if (ids.includes(e.id)) { const d = dist2(x.p, e.pos); if (d < bd) { bd = d; best = [x, i, d] } }
+  }
+  return best;
+}
 function modeAI(e, A, I, face, scan, dt) {
   const S = curStage(), M = modeOf(); if (!G.md || G.winner) return false;
   /* the cold: to a lit campfire in good time (a fire can be 400 m off: they set out at half cold), and stay until warm;
@@ -366,10 +386,9 @@ function modeAI(e, A, I, face, scan, dt) {
   const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
   /* who goes: everyone for a way out, the nearest two for anything else (a lone bot never does all of it while you wait) */
   const all = S.k == 'board' || S.k == 'reach' && S.esc;
-  const tgt = T.map(([x, i]) => [x, i, dist2(x.p, e.pos)]).sort((a, b) => a[2] - b[2])[0];
+  let tgt = T.map(([x, i]) => [x, i, dist2(x.p, e.pos)]).sort((a, b) => a[2] - b[2])[0];
   if (!all) {
-    const mine = hunters().filter(h => h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok').sort((a, b) => dist2(a.pos, tgt[0].p) - dist2(b.pos, tgt[0].p)).slice(0, 2);
-    if (!mine.includes(e)) return false;
+    if (!(tgt = modeCrew(S, T, e))) return false;
     if (S.k == 'fire' && !(e.lt && e.lt.k == 'torch' && e.lt.lit)) return false;   // 50-ai's own wants find them a flame first
   }
   const x = tgt[0]; A.why = 'task';
