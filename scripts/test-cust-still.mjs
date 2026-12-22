@@ -2,7 +2,7 @@
 // section, on a computer, a phone upright and a phone sideways, at both text sizes and in feet and metres, this drags
 // each slider end to end and presses every choice, and fails if any row, card, line of text or button changes its
 // place or its size, or if the page's height or scroll place changes.
-// Usage: node scripts/test-cust-still.mjs [outDir] [only=<part of a screen's name>]
+// Usage: node scripts/test-cust-still.mjs [outDir] [only=<part of a screen's name>] [tab=body,feats] [shots=0]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -68,7 +68,7 @@ for (const [name, w, h, txt] of SCREENS) {
   for (const units of w > 1000 ? ['imp'] : ['imp', 'met']) {
     await E(`S.txt=${txt};S.units='${units}';S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('body');window.__me=G.ents;G.ents=[];0`); // only the page is on trial: without the person in the scene every change is quick
     await p.addStyleTag({content: '#cust *{animation:none!important;transition:none!important}'});
-    const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`));
+    const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`)).filter(t => !arg('tab', '') || arg('tab', '').split(',').includes(t));
     for (const t of tabs) {
       await E(`document.querySelector('#ctabs [data-v=${t}]').click();0`);
       const subs = +await E(`document.querySelectorAll('.csubs button').length`);
@@ -77,7 +77,7 @@ for (const [name, w, h, txt] of SCREENS) {
         const r = JSON.parse(await E(`setAp(cleanAp({}));JSON.stringify(__still.run())`)), at = `${name} ${units} ${t}${subs ? '/' + s : ''}`;
         console.log(r.res.length ? 'MOVED' : 'still', at, r.n + ' changes');
         for (const x of r.res) { bad.push(at + ': ' + x); console.log('   ', x) }
-        if (units == 'imp' && (t == 'body' || t == 'feats' || t == 'clothing')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}${s || ''}.png`, timeout: 0}) }
+        if (arg('shots', '1') != '0' && units == 'imp' && (t == 'body' || t == 'feats' || t == 'clothing')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}${s || ''}.png`, timeout: 0}) }
       }
     }
     await E(`closeCust();0`);

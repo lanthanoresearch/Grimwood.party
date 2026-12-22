@@ -306,7 +306,10 @@ function personBar() {
   /* the second half of the "taken back" notice is left out where there is no room for it (.pbx, phones) */
   const longWhy = el('i', null, '4 taken back: ' + longestOf(FEAT.map(f => f[1]), 4).map(n => n + ' −1').join(', ')), tail = el('span', 'pbx');
   longWhy.setAttribute('aria-hidden', 'true'); longWhy.append(el('span', 'pbx', '. They return if you slide back')); why.prepend(longWhy);
-  const good = steadyText('pbg', ['Hard to find, sharp and steady, keen-eyed']), bad = steadyText('pbb', ['Soon out of breath, jumpy and unwary, fragile']);
+  /* what they are good and bad at: a line each with room for the three longest words; sideways phones leave out the third (.pb3) */
+  const say = (to, L) => { to.textContent = sayList(L.slice(0, 2)); if (L.length > 2) to.append(el('span', 'pb3', ', ' + L[2])) };
+  const row = (cls, i) => { const r = steadyText(cls, []), g = el('i'); g.setAttribute('aria-hidden', 'true'); say(g, longestOf(TRAITS.map(t => t[i]))); r.prepend(g); return r };
+  const good = row('pbg', 2), bad = row('pbb', 3);
   why.setAttribute('aria-live', 'polite');
   box.append(top, why, good, bad);
   UPD.push(() => {
@@ -319,7 +322,7 @@ function personBar() {
     if (back.length) { tail.textContent = '. ' + (nb == 1 ? 'It returns' : 'They return') + ' if you slide back'; why.show.append(tail) }
     why.className = 'steady pbw' + (back.length ? ' taken' : x > 0 ? ' up' : x < 0 ? ' down' : '');
     const P = personWords(ME.ap);
-    good.show.textContent = P.good.length ? sayList(P.good) : 'No great strength'; bad.show.textContent = P.bad.length ? sayList(P.bad) : 'No real weakness';
+    say(good.show, P.good.length ? P.good : ['no great strength']); say(bad.show, P.bad.length ? P.bad : ['no real weakness']);
   });
   return box;
 }

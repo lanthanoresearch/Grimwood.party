@@ -42,7 +42,8 @@ if (want('water')) {
   if (await g.E(`!!window.__W`)) { await cam(`[__W[0]+1,__W[2]+1.5,__W[1]+5.5]`, `[__W[0],__W[2]+.1,__W[1]]`, .4); await draw('water') }
 }
 if (want('fp')) for (const [i, n] of [[0, 'short'], [2, 'tall']]) for (const [k, t] of [['torch', `e.lt={id:9001,k:'torch',lit:1};e.tool=null`], ['shotgun', `e.lt=null;e.tool={id:9002,k:'shotgun',ammo:2}`]]) {
-  await g.E(`(()=>{const [x,z]=window.__G||[0,0],L=__trio(x,z,0,1.3),e=L[${i}];G.ents=[G.ents[0],e];G.me=e;${t};refreshHold(e);S.fp=true;CAMV.force=null;IN.yaw=0;IN.pitch=-.12;paused=false;__pose(10);for(let k=0;k<20;k++){T0+=1/30;logic(1/30)}tick(1/30);return 0})()`);
+  await g.E(`(()=>{const [x,z]=window.__G||[0,0],L=__trio(x,z,0,1.3),e=L[${i}];G.ents=[G.ents[0],e];G.me=e;${t};refreshHold(e);S.fp=true;CAMV.force=null;IN.yaw=0;IN.pitch=-.12;paused=false;__pose(10);for(let k=0;k<20;k++){T0+=1/30;logic(1/30)}return 0})()`); console.log('ready', n, k);
+  await draw('warm');   // the first frame tells the rig it is seen from inside
   await draw(`fp-${n}-${k}`);
 }
 await g.close();
