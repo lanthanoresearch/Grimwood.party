@@ -48,19 +48,20 @@
  .cf{gap:6px;padding:8px 0}.cfh{font-size:14px}.cfv{font-size:13px}
  .chips{gap:5px}.chips button{min-height:36px;padding:0 11px;font-size:14px}
  .sw{gap:6px}.sw button{width:30px;height:30px}
- .kitg{gap:6px}.kc{padding:6px 10px;gap:8px;min-height:44px}.kc.wc{min-height:40px}.kc svg{width:24px;height:24px}.kc b{font-size:16px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+ .kitg{gap:6px}.kc{padding:6px 10px;gap:8px;min-height:44px}.kc.wc{min-height:40px}.kc svg{width:24px;height:24px}.kc b{font-size:16px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
  .fleft{padding:8px 10px;margin:4px 0 2px;font-size:13px}
  .feat{grid-template-columns:minmax(0,1fr) 36px auto 26px 36px;gap:6px;padding:7px 0}.fn b{font-size:16px}
  .fb{width:36px;height:36px;font-size:20px}
  /* a narrow one: the picture over the name, so the name keeps the whole width of the card */
  @media (max-width:760px){.kc:not(.wc){grid-template-columns:1fr;align-content:center;gap:4px}.kc:not(.wc) svg{width:20px;height:20px}}
+ @media (max-width:760px){.csubs{gap:4px}.csubs button{padding:0 9px}}
  @media (max-width:760px){.sw{gap:4px}.sw button{width:28px;height:28px}}
  /* the narrowest phones: the number says it, the pips make room for the name */
  @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}}
  /* the narrowest: colour swatches in even rows of four rather than six and two */
  @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
- .spanel,:root.tx2 .spanel{--rmax:22px;--sf:12.5px;--room:calc(100dvh - 28px - var(--st) - var(--sb));width:max(178px,23vw);right:calc(8px + var(--sr));padding:6px 11px;border-radius:8px}:root.tx2 .spanel{--sf:13px;width:max(186px,23vw)}
+ .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(178px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(186px,23vw)}
  .spanel h3,#dragHint{display:none}
 
  /* play: Create / Join / Open in one row, compact */

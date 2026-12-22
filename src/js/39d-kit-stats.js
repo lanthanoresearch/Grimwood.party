@@ -1,16 +1,18 @@
 /* ===== The stats of what you carry and wear (owner message 108: no card says what a thing does, the stats show it) =====
    Everything a choice in the character screen changes in the woods has to move a number in "Your stats", or nobody
    could find it out. 39-stats has the body's numbers; here are the ones that come from things: how hard and how far you
-   hit, what a gun holds, how long a light lasts and how far it gives you away, how you see in the dark, the heat decoy
+   hit, what a gun does and holds, how long a light lasts and how far off it shows you, how you see in the dark, the heat decoy
    and bandaging. Each is read from the very number the game uses (40-sim, 39b-gear, 46c, 53-sense), never a copy.
    scripts/test-show-stats.mjs plays every option and fails when one that changes the game moves no stat. */
 /* lo: less of it is better; top: a full bar (metres, minutes, seconds... as the unit says) */
 const KIT_STATS = [
   {k: 'night', name: 'Night sight', unit: 'm', fmt: 0, top: 60},
-  {k: 'from', name: 'Seen from', unit: 'm', fmt: 0, top: 130, lo: 1},
-  {k: 'hit', name: 'Hit', unit: '', fmt: 0, top: 260},
+  {k: 'hit', name: 'Hit', unit: '', fmt: 0, top: 60},
   {k: 'far', name: 'Reach', unit: 'm', fmt: 1, top: 4},
+  {k: 'shot', name: 'Gun hit', unit: '', fmt: 0, top: 300},
+  {k: 'range', name: 'Gun reach', unit: 'm', fmt: 0, top: 100},
   {k: 'mag', name: 'Gun holds', unit: '', fmt: 0, top: 6},
+  {k: 'from', name: 'Light shows', unit: 'm', fmt: 0, top: 130, lo: 1},
   {k: 'glow', name: 'Light lasts', unit: 'min', fmt: 1, top: 6},
   {k: 'lure', name: 'Decoy lasts', unit: 'min', fmt: 1, top: 2},
   {k: 'ties', name: 'Bandages', unit: '', fmt: 0, top: 6},
@@ -30,10 +32,14 @@ function kitStats(out, ap, kit, str) {
   /* what the Attack button swings: a decoy is set down instead, so with one in hand it is still your fists */
   const w = sim.find(k => WPN[k] && k != 'decoy' && k != 'tq') || 'none', gun = GUNS[w], light = sim.find(k => LIGHTK[k]);
   put('night', nightReach(0), nightReach(has('nvg'), light));
-  put('from', seenFrom(AP0), seenFrom(ap, light));
-  put('hit', hitMon('none'), gun ? MON_GUN[w] : hitMon(w) * str);
-  put('far', WPN.none.r, gun ? GUN_R[w] : WPN[w].r);
+  /* the blow: with a gun too, because you set out with it empty and swing it until you find something to load it with.
+     What it does once it is loaded stands on lines of its own */
+  put('hit', hitMon('none'), hitMon(w) * str);
+  put('far', WPN.none.r, WPN[w].r);
+  put('shot', 0, gun ? MON_GUN[w] : 0);
+  put('range', 0, gun ? GUN_R[w] : 0);
   put('mag', 0, gun ? gun.cap : 0);
+  put('from', 0, light ? lightSeen(light) : 0);
   put('glow', 0, (light == 'torch' ? TORCH_T : light ? FLASH_T : 0) / 60);
   put('lure', 0, has('decoy') ? DECOY_T / 60 : 0);
   put('ties', TIES.own, TIES.own + (has('tq') ? TIES.tq : 0) + (has('med') ? TIES.med : 0));

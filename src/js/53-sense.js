@@ -27,13 +27,13 @@ const seeReach = L => 3 + 88 * min(1.3, L), nvgLight = (L, moon) => max(L * 2, .
 const OWN_LIGHT = {torch: 1.2, flash: .45}, LIGHT_FAR = 115, SEE_MAX = 130, BEAM_R = 32;
 /* for the stats (39d-kit-stats), out in the open on an ordinary dark night: how far off you make a person out (a
    flashlight shows them as far as its beam goes), and how far off the creature makes out somebody standing up who
-   wears this, with this light lit (from any side, not only down its beam) */
+   holds this light, lit (from any side, not only down its beam): the light gives them away, whatever they wear */
 const openDark = () => .06 + .42 * SENSE.moon;
 const nightReach = (nvg, light) => max(seeReach(nvg ? nvgLight(openDark(), SENSE.moon) : openDark()), light == 'flash' ? BEAM_R : 0);
 const clothSeen = see => clamp(see, .4, 1.4);
-function seenFrom(ap, light) {
+function lightSeen(light) {
   const R = seeReach(openDark() + (OWN_LIGHT[light] || 0)) * MON_EYES;
-  return min(SEE_MAX, light == 'torch' ? max(R, LIGHT_FAR) : light ? R : R * clothSeen(wearOf(ap).see));
+  return min(SEE_MAX, light == 'torch' ? max(R, LIGHT_FAR) : R);
 }
 /* the light falling on (or coming from) a person, cached for a moment: 0 dark, ~.35 open ground under a clear moon,
    ~1 by a lamp or a fire, more with a light of their own */

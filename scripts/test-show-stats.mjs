@@ -24,18 +24,23 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
   o.life=maxLife(h);o.stamina=enMax(h);o.strength=strOf(h);o.footing=footingOf(h);o.sight=heroStatsOf(h).sight.total;o.fuel=h.lt?h.lt.fuel:0;
   /* seen by the creature, by eye (light on and light off) and by heat */
   const see=d=>{m.pos=__at(d);m.look=__ray+PI;SENSE.L.clear();return senseSee(m,h)>0};
-  o.from=__far(see,__clear);const lt=h.lt;h.lt=null;o.seen=__far(see,__clear);m.pow=1;o.heat=__far(see,__clear);m.pow=0;h.lt=lt;
+  /* their light from the side: a flashlight pointed straight at you is seen from further, but it is not always */
+  h.look=h.yaw=__ray+PI/2;o.from=__far(see,__clear);h.look=h.yaw=__ray;const lt=h.lt;h.lt=null;o.seen=__far(see,__clear);m.pow=1;o.heat=__far(see,__clear);m.pow=0;h.lt=lt;
   if(look)return o;
   /* how far they see: somebody of plain looks standing out there, down the beam of a flashlight in the hand */
   h.vel=[0,0,0];
   const w=G.__w||(G.__w=Object.assign(mkHunter0({}),{id:77,ap:cleanAp({}),lt:null}));o.night=__far(d=>{w.pos=__at(d);SENSE.L.clear();return senseSee(h,w)>0},__clear);
   /* how loud a run is */
   h.vel=[0,0,5];o.noise=noiseOf(h);h.vel=[0,0,0];
-  /* a gun loads itself from a full pouch */
+  /* the blow as you set out, with the gun still empty (you start with none to load it with): hit() below plays both */
+  const g0=h.tool&&h.tool.ammo;o.ammo0=h.tool&&GUNS[h.tool.k]?g0:0;
+  const held=h.tool,hit=(d,gun)=>{m.pos=__at(d);m.state='ok';m.pain=0;m.life=1e6;h.pitch=gun?atan2(m.pos[1]+1.6-h.pos[1]-1.45,d):0;h.cd=0;h.en=enMax(h);h.anim={n:'swing',t:0,len:1};if(gun){h.tool.ammo=1;fire(h)}else{if(h.tool&&h.tool.k=='decoy')h.tool=null;else if(h.tool&&h.tool.ammo>0)throw Error('a gun you start with is loaded');melee(h);if(held){held.use=0;h.tool=held}}return 1e6-m.life};
+  /* how hard on average, and from how far (the creature's own body, .75, taken off a swing) */
+  const avg=gun=>{let s=0;for(let i=0;i<160;i++)s+=hit(1.8,gun);return s/160},reach=gun=>__far(d=>{for(let i=0;i<(gun?12:1);i++)if(hit(d,gun)>0)return true;return false},min(__clear,90));
+  o.hit=avg(0);o.reach=reach(0)-.75;
+  /* a gun loads itself from a full pouch, and then it shoots */
   if(h.tool&&GUNS[h.tool.k]){h.pk.rv=h.pk.sg=12;for(let i=0;i<400;i++){G.t+=.05;gearStep(h,.05)}o.cap=h.tool.ammo}else o.cap=0;
-  /* the blow or the shot: how hard on average, and from how far (the creature's own body, .75 for a swing, taken off) */
-  const gun=o.cap>0,held=h.tool,hit=d=>{m.pos=__at(d);m.state='ok';m.pain=0;m.life=1e6;h.pitch=gun?atan2(m.pos[1]+1.6-h.pos[1]-1.45,d):0;h.anim={n:'swing',t:0,len:1};if(gun){h.tool.ammo=1;fire(h)}else{if(h.tool&&h.tool.k=='decoy')h.tool=null;melee(h);if(held){held.use=0;h.tool=held}}return 1e6-m.life};
-  let s=0;for(let i=0;i<160;i++)s+=hit(1.8);o.hit=s/160;o.reach=__far(d=>{for(let i=0;i<(gun?12:1);i++)if(hit(d)>0)return true;return false},min(__clear,90))-(gun?0:.75);h.anim=null;h.cd=0;h.pitch=0;m.pos=__at(130);
+  o.shot=o.cap?avg(1):0;o.range=o.cap?reach(1):0;h.anim=null;h.cd=0;h.pitch=0;m.pos=__at(130);
   /* a bite to the head and one to the neck: how often something turns it aside */
   let n=0;for(let i=0;i<600;i++){h.scarfT=0;const hm=h.helm;setState(m,'kill');m.vic=h.id;m.kv=0;if(scarfSave(m,h))n++;h.helm=hm}o.bite=n/600;
   /* the decoy: minutes at full warmth */
@@ -49,9 +54,9 @@ const FIELDS = J(`lookFields().filter(f=>f.type!='slider').map(f=>({k:f.k,name:f
 /* a colour that needs something worn to show */
 const WITH = {tc: {hat: 1}, bc: {sc: 1}, oc: {ol: 1}};
 /* what was measured, and the stats that must show it when it changes */
-const SHOWS = {run: ['speed'], life: ['health'], stamina: ['stamina'], strength: ['strength'], footing: ['footing'], sight: ['sight'], from: ['from', 'seen'], seen: ['seen'], heat: ['heat'], night: ['night'], noise: ['noise'], fuel: ['glow'], cap: ['mag'], hit: ['hit'], reach: ['far'], bite: ['guard'], decoy: ['lure'], bindT: ['tie'], bindN: ['ties']};
+const SHOWS = {run: ['speed'], life: ['health'], stamina: ['stamina'], strength: ['strength'], footing: ['footing'], sight: ['sight'], from: ['from', 'seen'], seen: ['seen'], heat: ['heat'], night: ['night'], noise: ['noise'], fuel: ['glow'], cap: ['mag'], hit: ['hit'], reach: ['far'], shot: ['shot'], range: ['range'], bite: ['guard'], decoy: ['lure'], bindT: ['tie'], bindN: ['ties']};
 /* small enough to be chance or rounding: under this share of a change nobody could tell in the woods either */
-const NOISE = {bite: .25, hit: .06, from: .02, seen: .02, run: .015, reach: .03};
+const NOISE = {bite: .25, hit: .06, from: .02, seen: .02, run: .015, reach: .03, shot: .06, range: .03};
 const shown = ap => J(`Object.fromEntries(heroStats(cleanAp(${JSON.stringify(ap)}),kitOfAp(cleanAp(${JSON.stringify(ap)}))).list.map(s=>[s.k,{t:statShown(s,s.total).t,v:s.total}]))`);
 const played = (ap, look) => { const m = J(`__measure(${JSON.stringify(ap)},${!!look})`); if (look) return m; m.run = J(`(__reset(${JSON.stringify(ap)}),__run2())`); const b = J(`(__reset(${JSON.stringify(ap)}),__bind())`); m.bindT = b.first; m.bindN = b.n; return m };
 const same = (k, a, b) => Math.abs(a - b) <= (NOISE[k] ?? .008) * Math.max(Math.abs(a), Math.abs(b), k == 'bite' ? .2 : 1e-6);
@@ -70,7 +75,8 @@ for (const f of FIELDS) {
     const says = (k, got, tol, what2) => check(Math.abs(s[k].v - got) <= tol, ` ${what}: ${what2} says ${s[k].v.toFixed(2)}, the woods say ${got.toFixed(2)}`);
     says('health', m.life, .01, 'Toughness'); says('stamina', m.stamina, .01, 'Stamina'); if (f.look) continue;
     says('mag', m.cap, 0, 'Gun holds'); says('glow', m.fuel / 60, .001, 'Light lasts');
-    says('hit', m.hit, s.hit.v * .06, 'Hit'); says('far', m.reach, Math.max(.12, s.far.v > 20 ? s.far.v * .05 + 1 : 0), 'Reach'); says('guard', m.bite * 100, 7, 'Protection');
+    says('hit', m.hit, s.hit.v * .06, 'Hit'); says('far', m.reach, .12, 'Reach'); says('shot', m.shot, s.shot.v * .06, 'Gun hit'); says('range', m.range, s.range.v * .05 + (s.range.v ? 1 : 0), 'Gun reach');
+    if (f.k == 'st') says('from', s.from.v ? m.from : 0, 1.5, 'Light shows'); says('guard', m.bite * 100, 7, 'Protection');
     says('ties', m.bindN + (f.k == 'so' && i == 2 ? 3 : 0), 0, 'Bandages'); says('tie', m.bindT, .15, 'Bandage time'); says('lure', m.decoy / 60, .05, 'Decoy lasts');
   }
 }

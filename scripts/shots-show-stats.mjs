@@ -74,7 +74,7 @@ for (const [name, w, h] of SCREENS) for (const txt of arg('txt', '') ? [+arg('tx
 if (!arg('only', '')) {
   await p.setViewportSize({width: 1280, height: 720}); await E(`S.txt=1;accApply();ME.ap=cleanAp({});menuScene();openCust('body');G.ents=[];$('sSay').textContent='';window.__said=0;new MutationObserver(()=>window.__said++).observe($('sSay'),{childList:true,characterData:true,subtree:true});0`); await wait(700);
   const i = p.locator('#cbody input[type=range]').last(), q = await i.boundingBox(); await i.scrollIntoViewIfNeeded(); const r = await i.boundingBox() || q;
-  const read = async () => JSON.parse(await E(`JSON.stringify([...$('stats').children].map(r=>[r.dataset.k,r.querySelector('.stv').textContent,r.matches('.good,.bad')?r.querySelector('.std').textContent:'']))`));
+  const read = async () => JSON.parse(await E(`JSON.stringify([...$('stats').children].map(r=>[r.dataset.k,r.querySelector('.stv').textContent,r.matches('.on')?r.querySelector('.std').textContent:'']))`));
   const num = t => parseFloat(t), seen = new Set(), from = Object.fromEntries((await read()).map(x => [x[0], num(x[1])]));
   await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down();
   for (let k = 0; k <= 20; k++) {
@@ -86,7 +86,7 @@ if (!arg('only', '')) {
   await wait(900); const during = +await E('__said'); await p.mouse.up(); await wait(1200); const after = +await E('__said'), said = await E(`$('sSay').textContent`);
   console.log(`drag: ${seen.size} different panels in 21 steps; a screen reader hears "${said}"`);
   if (seen.size < 8) bad.push('the numbers do not follow the drag'); if (during) bad.push('it speaks during the drag'); if (after != 1 && after != 2 || !said) bad.push('it does not speak once after the drag (' + after + ')');
-  await wait(2600); if (+await E(`document.querySelectorAll('.st.good,.st.bad').length`)) bad.push('the marks do not go away');
+  await wait(2600); if (+await E(`document.querySelectorAll('.st.on,.st.good,.st.bad').length`)) bad.push('the marks do not go away');
 }
 await b.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1) }

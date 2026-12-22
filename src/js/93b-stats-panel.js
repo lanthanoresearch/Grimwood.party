@@ -10,13 +10,13 @@
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
 const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
 /* the order on the panel: your body, then how you are found, then your things. A stat not named here comes last */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'sight', 'night', 'footing', 'noise', 'seen', 'from', 'heat', 'guard', 'hit', 'far', 'mag', 'glow', 'lure', 'ties', 'tie'];
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'sight', 'night', 'footing', 'noise', 'seen', 'heat', 'guard', 'hit', 'far', 'shot', 'range', 'mag', 'from', 'glow', 'lure', 'ties', 'tie'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
 const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160};
 const statTop = s => s.top || STAT_TOP[s.k] || (s.k == 'guard' ? 60 : 140);
 const statLower = s => !!(s.lo || STAT_LOWER_BETTER[s.k]);
-/* a hit runs from a slap to a shotgun: its bar is drawn by the root, so the small ones differ too */
+/* a hit runs from a slap to an axe: its bar is drawn by the root, so the small ones differ too */
 const statShare = (s, v) => clamp(s.k == 'hit' ? sqrt(max(0, v) / statTop(s)) : v / statTop(s), 0, 1);
 /* a stat as it is shown: the number, rounded as it is written, and its unit */
 function statShown(s, v) {
@@ -27,10 +27,10 @@ function statShown(s, v) {
    one, so it does not jump about while a slider moves */
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
 /* now: what is shown; base: what the marks count from; held: a finger on a slider; slide: the slider being moved */
-const STP = {now: null, base: null, held: false, slide: null, settle: 0, fade: 0, rows: null};
+const STP = {now: null, base: null, held: false, slide: null, settle: 0, fade: 0, tidy: 0, rows: null};
 const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 6 6M8 2 2 8"/>'};
 /* a fresh start, nothing marked (the screen opens) */
-function statsReset() { clearTimeout(STP.settle); clearTimeout(STP.fade); STP.now = STP.base = STP.slide = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null) }
+function statsReset() { clearTimeout(STP.settle); clearTimeout(STP.fade); STP.now = STP.base = STP.slide = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
@@ -43,11 +43,24 @@ function statsBuild(L) {
     STP.rows[s.k] = {r, val, d, fill, part, sig: ''};
   }
 }
-/* the mark on one line: null takes it away; only what differs from the mark already there is touched */
+/* the mark on one line: null takes it away; only what differs from the mark already there is touched.
+   A mark goes away by fading as it is: its colour, its words and its piece of the bar stay what they were until nothing
+   of them shows (statsTidy), or a piece that was lost would light up for a moment as if it had come back */
 function statMark(o, m) {
   const sig = m ? m.t + m.cls : ''; if (o.sig == sig) return; o.sig = sig;
-  o.r.classList.toggle('good', !!m && m.cls == 'good'); o.r.classList.toggle('bad', !!m && m.cls == 'bad');
-  if (m) { o.d.innerHTML = '<svg viewBox="0 0 10 10">' + STP_ICON[m.cls] + '</svg>'; o.d.append(m.t) }   // the words stay while a mark fades out
+  o.r.classList.toggle('on', !!m);
+  if (!m) { clearTimeout(STP.tidy); STP.tidy = setTimeout(statsTidy, 400); return }
+  o.r.classList.toggle('good', m.cls == 'good'); o.r.classList.toggle('bad', m.cls == 'bad');
+  o.d.innerHTML = '<svg viewBox="0 0 10 10">' + STP_ICON[m.cls] + '</svg>'; o.d.append(m.t);
+}
+/* what a faded mark leaves behind, put away unseen: the next piece of the bar grows from where the bar ends now */
+function statsTidy() {
+  clearTimeout(STP.tidy);
+  for (const k in STP.rows) {
+    const o = STP.rows[k]; if (o.sig) continue;
+    o.r.classList.remove('good', 'bad'); o.d.textContent = '';
+    o.part.classList.remove('gone'); o.part.style.left = o.fill.style.width; o.part.style.width = '0%';
+  }
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
@@ -65,9 +78,9 @@ function statsUI() {
     o.r.classList.toggle('nil', !v.n);
     const dv = +(v.n - w.n).toFixed(s.fmt), a = statShare(s, was), b = statShare(s, s.total);
     statMark(o, dv ? {cls: (dv > 0) != statLower(s) ? 'good' : 'bad', t: (dv > 0 ? '+' : '−') + statNum(s, abs(dv))} : null);
-    /* the bar: what is there, and the piece that came or went */
-    o.fill.style.width = 100 * min(a, b) + '%'; o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = (dv ? 100 * abs(a - b) : 0) + '%';
-    o.part.classList.toggle('gone', b < a);
+    /* the bar: what is there, and the piece that came or went (left alone while it fades, see statMark) */
+    o.fill.style.width = 100 * min(a, b) + '%';
+    if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
   if (changed) statsLater();
 }

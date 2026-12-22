@@ -7,10 +7,11 @@
 
 /* until the appearance data ships its own LOOK_FIELDS, the same description built from APN/APM */
 const LOOK_FALLBACK = [
-  {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
-  {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
+  /* the two sliders first: on an upright phone they are in sight with the stats they move, without scrolling */
   {k: 'h', name: 'Height', group: 'body', type: 'slider', min: .92, max: 1.08, step: .01, cam: 'body'},
   {k: 'b', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body'},
+  {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
+  {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
   {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
   {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face'},
   {k: 'hc', name: 'Hair colour', group: 'hair', type: 'colour', opts: HAIRC, cam: 'face'},
@@ -191,12 +192,16 @@ function custUI() {
     }
   }
   CUST.page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
-  custValues();
+  custValues(); custMoreBelow();
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
   $('bUndo').disabled = !CUST.undo.length;
 }
+/* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
+function custMoreBelow() { const c = $('cbody'); c.classList.toggle('mb', c.scrollHeight - c.clientHeight - c.scrollTop > 6) }
+$('cbody').addEventListener('scroll', custMoreBelow, {passive: true});
+if (typeof ResizeObserver != 'undefined') new ResizeObserver(custMoreBelow).observe($('cbody'));
 /* every control knows how to show the current value */
 const UPD = [];
 function custValues() { for (const u of UPD) u() }
@@ -210,6 +215,7 @@ function fieldUI(f) {
   r.addEventListener('focusin', focus); r.addEventListener('pointerdown', focus);
   const set = v => setAp({...ME.ap, [f.k]: v});
   if (f.type == 'slider') {
+    r.classList.add('sl');
     const i = el('input'); i.type = 'range'; i.min = f.min; i.max = f.max; i.step = f.step || .01; i.setAttribute('aria-label', f.name);
     const fmt = v => f.k == 'h' ? fmtHeight(HUMAN_H * v) : f.fmt ? f.fmt(v) : (v > 0 ? '+' : v < 0 ? '−' : '') + abs(v).toFixed(abs(f.max - f.min) > 3 ? 0 : 2).replace(/\.?0+$/, '') ;
     i.oninput = () => { set(+i.value); val.textContent = fmt(+i.value) };
