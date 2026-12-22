@@ -14,7 +14,7 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); 
   const M = JSON.parse(r);
   console.log('  two monsters:', r);
   check(M.length == 2 && M[0].mt == 1 && M[1].mt == 0, 'first monster the Pale One, second the Beast, as set up');
-  check(M[0].life < M[1].life * .8, 'the Pale One is frailer than the Beast');
+  check(M[0].life < M[1].life * .9 && M[0].life > 450, 'the Pale One is frailer than the Beast, but not a pushover (about 580 at Normal)');
   check(/Pale/.test(M[0].title) && /Beast/.test(M[1].title), 'each is named for its kind with two in the night');
   const kinds = new Set();
   for (let s = 1; s < 12; s++) { const n = nodeNight({role: 'h', pre: `SET.max=3;SET.mon=1;SET.who='ai';SET.mk=['r','b']`, seed: s}); kinds.add(n.E('mtypeOf(monsters()[0])')) }

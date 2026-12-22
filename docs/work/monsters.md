@@ -25,7 +25,7 @@ Owner message 88 (verbatim in docs/OWNER_REQUESTS.md).
 - Choice: game setup "Which monster" (Beast, Pale One, Random) per monster (a second row with two monsters); Advanced
   options "The Beast can use heat sight" (on by default). 39b-monsters (MTYPES, mtypeOf, isPale, monTitle).
 - The Pale One: its own body and head (10b-pale: starved, ribbed, rope-thin limbs, long claws, eyeless skull with dark
-  pits, bat-like ear membranes, lipless needle grin), hide shader (13-charshader, pale flag), 72% of the Beast's life,
+  pits, bat-like ear membranes, lipless needle grin), hide shader (13-charshader, pale flag), 82% of the Beast's life (about 580 at Normal toughness),
   about 1.3x its speed (test: 11.5 vs 8.6 m/s), its own voice (60-audio: shriek, chitter, wheeze, hurt, tongue clicks),
   a listening head that never rests and snaps toward sounds (paleTwitch in 11-rig pose2, steadied in first person).
 - Its senses: AI (53b-pale-sense, 50-ai) nearly blind (a still person is noticed only within ~3 m, a runner to ~15 m),

@@ -7,7 +7,7 @@
    (m.kind is already the ground under a body's feet). */
 const MTYPES = [
   {k: 'b', name: 'The Beast', short: 'Beast', life: 1, run: 1, walk: 1, leap: 1, hear: 1, blurb: 'Heavy and strong, with heat sight'},
-  {k: 'p', name: 'The Pale One', short: 'Pale One', life: .72, run: 1.34, walk: 1.28, leap: 1.18, hear: 2.6, blurb: 'Much faster, nearly blind, sees by sound'}
+  {k: 'p', name: 'The Pale One', short: 'Pale One', life: .82, run: 1.34, walk: 1.28, leap: 1.18, hear: 2.6, blurb: 'Much faster, nearly blind, sees by sound'}
 ];
 const mtypeOf = m => m && m.mtype === 1 ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
 const isPale = m => !!(m && m.mon && m.mtype === 1);
