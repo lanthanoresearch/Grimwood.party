@@ -370,6 +370,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **107.** go ahead and finish or continue, and make sure you do everything just the way you were. Make sure it's all really good. I know we got interrupted, but you can do it.
 
+**108.** I'd rather the moving your height and weight and stuff not show people exactly like what it does, but let them see what it changes in their stats in real time. And that for like pretty much everything. Don't let the no weapon thing say. Don't let a lot of the objects say what it does. Just let people see.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
