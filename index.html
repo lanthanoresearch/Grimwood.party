@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="039fe869592f">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="e621287df099">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1229,6 +1229,224 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .rwfa>.rwp:hover{border-color:rgba(236,229,214,.35)}.rwfa>.rwp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rwfa>.rwp .aibadge{font-size:10px;padding:2px 5px 2px 6px}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rwfa>.rwp{min-height:28px;font-size:12px}}
+/* ===== Achievements: the menu and pause buttons, the page, the toast (96c-ach-page) =====
+   Same type and spacing scale as the Friends panel; unlocked medallions carry the ember ring, locked ones are dim. */
+
+/* ---------- the buttons ---------- */
+.achbtn{position:relative}
+.achbtn small{font:400 var(--fs-s)/1 var(--sans);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mnav .achbtn{gap:10px}
+
+/* ---------- the page ---------- */
+#ach{z-index:6;grid-template-rows:100%;grid-template-columns:100%}
+#ach>.achc{justify-self:center;align-self:center}
+.achc{width:min(1060px,100%);height:min(700px,100%);grid-template-rows:auto minmax(0,1fr);gap:var(--s4);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line);border-radius:12px;padding:var(--s4) var(--s5) var(--s5);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.achc .vh{gap:var(--s4);border-bottom:1px solid var(--line2);padding-bottom:var(--s3)}
+/* how far along: a big percentage, the count and a bar */
+.achsum{display:flex;align-items:center;gap:12px}
+.achsum b{font:400 calc(var(--fs-xl) * 1.35)/1 var(--serif);color:var(--em);font-variant-numeric:tabular-nums;min-width:2.4em;text-align:right}
+.achsr{display:grid;gap:6px;width:170px}
+.achsr>span{font-size:var(--fs-s);color:var(--dim);white-space:nowrap}
+.achbar{display:block;height:4px;border-radius:2px;background:rgba(236,229,214,.12);overflow:hidden}
+.achbar u{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a9461a,var(--em));transition:width .6s var(--ease)}
+.achbody{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--s5);min-height:0}
+/* the categories */
+.achcats{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;scrollbar-width:thin;padding:2px;overscroll-behavior:contain}
+.achcat{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:42px;padding:0 12px 0 10px;border-radius:8px;border:1px solid transparent;color:var(--dim);text-align:left;font-size:var(--fs-m);white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
+.achcat i{display:block;line-height:0}
+.achcat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.achcat span{overflow:hidden;text-overflow:ellipsis}
+.achcat small{font-size:var(--fs-xs);font-variant-numeric:tabular-nums;color:var(--dim)}
+.achcat:hover{color:var(--ink);background:rgba(236,229,214,.04)}
+.achcat[aria-selected=true]{color:var(--ink);background:rgba(232,105,43,.1);border-color:rgba(232,105,43,.38)}
+.achcat[aria-selected=true] i{color:var(--em)}
+.achcat.done small{color:var(--em)}
+.achcat:focus-visible{outline-offset:-2px}
+/* the list */
+.achl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 6px 12px 2px;touch-action:pan-y}
+.achh{display:flex;align-items:baseline;gap:10px;margin:var(--s5) 0 var(--s2);font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
+.achh:first-child{margin-top:2px}.achh small{color:var(--dim);letter-spacing:.04em;font-weight:400}
+.achg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+/* one achievement */
+.acht{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:13px;min-height:72px;padding:10px 14px 10px 10px;border-radius:10px;text-align:left;background:rgba(236,229,214,.025);border:1px solid var(--line2);transition:border-color .15s,background .15s;animation:up .3s var(--ease) both}
+.acht:hover{border-color:var(--line)}
+.acht:focus-visible{outline-offset:-1px}
+.acht.on{background:linear-gradient(120deg,rgba(232,105,43,.11),rgba(232,105,43,.02) 65%);border-color:rgba(232,105,43,.3)}
+/* the medallion */
+.achm{position:relative;flex:none;width:50px;height:50px;display:grid;place-content:center;border-radius:50%;background:radial-gradient(circle at 50% 32%,#23211c,#111110 72%);box-shadow:inset 0 0 0 1px rgba(236,229,214,.13);color:#686256}
+.achm svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.acht.on .achm,#achT .achm{background:radial-gradient(circle at 50% 28%,#4a2a17,#1d120b 68%);box-shadow:inset 0 0 0 1.5px var(--em),inset 0 0 12px rgba(232,105,43,.3),0 0 16px rgba(232,105,43,.18);color:#f4ead8}
+.achm .achlk{position:absolute;right:-4px;bottom:-4px;width:19px;height:19px;padding:3.5px;border-radius:50%;background:#1a1a16;box-shadow:0 0 0 1px rgba(236,229,214,.18);color:#9a9282;stroke-width:2.2}
+.acht.hid .achm{color:#4f4b43}
+.achtx{display:grid;gap:2px;min-width:0}
+.achtx b{font:400 var(--fs-m)/1.25 var(--serif);color:#d6cebd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:34px}
+.acht.on .achtx b{color:var(--ink)}
+.achds{font-size:var(--fs-s);line-height:1.32;color:var(--dim);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.acht.open .achds{display:block}
+.acht.hid .achds{font-style:italic}
+.achday{font-size:var(--fs-xs);color:#d08d62;letter-spacing:.02em}
+.achp{display:flex;align-items:center;gap:9px;margin-top:3px}
+.achp i{flex:1;height:3px;border-radius:2px;background:rgba(236,229,214,.12);overflow:hidden}.achp u{display:block;height:100%;background:var(--em);border-radius:inherit}
+.achp small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.achnew{position:absolute;top:8px;right:9px;font:700 10px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#160802;background:var(--em);padding:3px 6px;border-radius:4px}
+
+/* ---------- the toast ---------- */
+#achT{position:fixed;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:12px;padding:7px 20px 7px 7px;border-radius:999px;background:linear-gradient(180deg,rgba(30,27,22,.96),rgba(13,13,11,.96));border:1px solid rgba(232,105,43,.42);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 26px rgba(232,105,43,.1);pointer-events:none;max-width:min(380px,calc(100vw - 150px));animation:achIn .4s var(--ease) both}
+#achT.out{animation:achOut .26s ease both}
+#achT .achm{width:40px;height:40px}#achT .achm svg{width:22px;height:22px}
+.achtt{display:grid;gap:2px;min-width:0}
+.achtt span{font:600 10px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
+.achtt b{font:400 var(--fs-l)/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.achtt small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}/* as wide as the name: the list never widens the card */
+/* several at once: how many more on the medallion's rim */
+#achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 10px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
+/* moving below a friend's card that came while it was up */
+#achT.mv{transition:top .25s var(--ease)}
+@keyframes achIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
+@keyframes achOut{to{opacity:0;transform:translate(-50%,-10px)}}
+
+/* ---------- phones held sideways ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #ach{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
+ .achc{height:100%;padding:8px 14px 10px;gap:8px;border-radius:10px}
+ .achc .vh{min-height:40px;padding-bottom:6px;gap:var(--s4)}.achc .vh h2{font-size:var(--fs-xl)}
+ .achsum{gap:9px}.achsum b{font-size:var(--fs-xl)}.achsr{width:130px;gap:4px}.achsr>span{font-size:12px}
+ .achbody{grid-template-columns:148px minmax(0,1fr);gap:var(--s3)}
+ .achcat{min-height:34px;gap:8px;padding:0 8px 0 7px;font-size:var(--fs-s);grid-template-columns:17px minmax(0,1fr) auto}.achcat svg{width:17px;height:17px}
+ .achcats{gap:1px}
+ .achg2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+ .achh{margin:var(--s3) 0 6px}
+ .acht{grid-template-columns:40px minmax(0,1fr);gap:10px;min-height:56px;padding:6px 10px 6px 6px;border-radius:8px}
+ .achm{width:40px;height:40px}.achm svg{width:22px;height:22px}.achm .achlk{width:16px;height:16px;padding:3px;right:-3px;bottom:-3px}
+ .achtx b{font-size:var(--fs-s)}
+ .achds{font-size:12px;-webkit-line-clamp:1}
+ #achT{top:calc(6px + var(--st));padding:5px 16px 5px 5px;gap:10px}#achT .achm{width:34px;height:34px}#achT .achm svg{width:19px;height:19px}.achtt b{font-size:var(--fs-m)}
+}
+/* short sideways phones: all ten categories stand in the column without scrolling (390 px tall and up; a 360 px
+   one scrolls the last one into view, with a fade at the foot saying there is more) */
+@media (max-height:430px) and (min-aspect-ratio:4/5){
+ .achc .vh{min-height:36px;padding-bottom:5px}
+ .achcat{min-height:29px;border-radius:7px}
+ .achcats{gap:0}
+}
+@media (max-height:380px) and (min-aspect-ratio:4/5){
+ .achcat{min-height:28px}
+ .achcats{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);padding-bottom:12px}
+}
+/* ---------- phones held upright ---------- */
+@media (max-width:600px) and (max-aspect-ratio:4/5){
+ .achc{height:100%;padding:10px 14px 12px;border-radius:10px;gap:8px}
+ .achc .vh{flex-wrap:wrap;row-gap:8px;padding-bottom:8px}
+ .achsum{order:3;flex:1 1 100%}.achsr{flex:1;width:auto}
+ .achbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
+ /* the categories as a row of chips that slides sideways */
+ .achcats{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;gap:6px;padding:2px 2px 4px}
+ .achcats::-webkit-scrollbar{display:none}
+ .achcat{flex:none;grid-template-columns:16px auto auto;gap:7px;min-height:36px;padding:0 12px 0 10px;border-radius:999px;border-color:var(--line2);font-size:var(--fs-s)}.achcat svg{width:16px;height:16px}
+ .achg2{grid-template-columns:minmax(0,1fr);gap:6px}
+ .acht{grid-template-columns:42px minmax(0,1fr);gap:11px;min-height:60px;padding:7px 10px 7px 7px}
+ .achm{width:42px;height:42px}.achm svg{width:23px;height:23px}
+ .achds{font-size:13px}
+ #achT{top:calc(10px + var(--st));max-width:calc(100vw - 90px)}
+}
+/* ---------- very short sideways phones (360-400 px tall): the main menu's extra Achievements button still fits ---------- */
+@media (max-height:400px) and (min-aspect-ratio:4/5){
+ #mHome{gap:8px;padding-top:calc(10px + var(--st));padding-bottom:calc(8px + var(--sb))}
+ #mHome h1{font-size:clamp(36px,13vh,52px)}
+ .mnav{gap:6px}.mnav .big{min-height:46px}.mnav .sm,.mrow .sm{min-height:40px}
+}
+/* ===== What's new: the main menu's tile, the page and the note after an update (96e-news-page) =====
+   The same glass, type and ember accents as the achievements page; quiet enough to sit in a corner of the menu. */
+
+/* ---------- the tile: bottom right of the main menu ---------- */
+.mnews{position:absolute;right:calc(26px + var(--sr));bottom:calc(24px + var(--sb));pointer-events:auto;display:grid;gap:3px;width:min(300px,30vw);padding:12px 16px 13px;border-radius:10px;text-align:left;
+ background:linear-gradient(180deg,rgba(16,17,14,.74),rgba(8,10,9,.82));border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ transition:border-color .18s,transform .18s var(--ease),background .18s;animation:up .9s .4s var(--ease) both}
+.mnews:hover,.mnews:focus-visible{border-color:rgba(232,105,43,.5);transform:translateY(-2px)}
+.mnk{display:flex;align-items:center;gap:8px;font:600 11px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+.mndot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 0 3px rgba(232,105,43,.18),0 0 10px rgba(232,105,43,.8);animation:nwPulse 2.4s ease-in-out infinite}
+.mnews b{font:400 var(--fs-l)/1.22 var(--serif);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mnews small{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
+@keyframes nwPulse{50%{box-shadow:0 0 0 5px rgba(232,105,43,.06),0 0 14px rgba(232,105,43,.55)}}
+
+/* ---------- the page ---------- */
+#news{z-index:6;grid-template-rows:100%;grid-template-columns:100%}
+#news>.nwc{justify-self:center;align-self:center}
+.nwc{width:min(860px,100%);height:min(700px,100%);grid-template-rows:auto minmax(0,1fr) auto;gap:var(--s3);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line);border-radius:12px;padding:var(--s4) var(--s5) var(--s3);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.nwc .vh{border-bottom:1px solid var(--line2);padding-bottom:var(--s3);gap:var(--s5)}
+.nwl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;padding:0 8px 0 2px}
+/* one update: the date down the side, the title and its points beside it */
+.nwr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--s5);padding:var(--s5) 0;border-bottom:1px solid var(--line2);animation:up .35s var(--ease) both}
+.nwr:last-child{border-bottom:0}
+.nwd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
+.nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.nwr.top .nwd time{color:var(--em)}
+.nwnew,.nwlat{font:700 10px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
+.nwnew{color:#160802;background:var(--em)}
+.nwlat{color:var(--em);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
+.nwb h3{margin:0 0 10px;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--ink)}
+.nwr:not(.top) .nwb h3{color:#d6cebd}
+.nwb ul,.nwpop ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.nwb li,.nwpop li{position:relative;padding-left:20px;font-size:var(--fs-m);line-height:1.45;color:var(--dim)}
+.nwb li::before,.nwpop li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--em);opacity:.85;box-shadow:0 0 8px rgba(232,105,43,.5)}
+.nwr:not(.top) li::before{background:#8b5a3c;box-shadow:none}
+.nwr.top li{color:#cfc7b6}
+/* the credit at the foot of the page */
+.nwf{display:flex;justify-content:center;border-top:1px solid var(--line2);padding-top:var(--s3)}
+.nwf .byline{margin:0;font-size:12px}
+
+/* ---------- the note after an update (a dialog, 96-dialog) ---------- */
+.dlg.news{width:min(520px,100%);gap:var(--s2)}
+.dlg.news #dlgT{font:600 var(--fs-xs)/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+.nwpop{display:grid;gap:var(--s3)}
+.nwpop .nwk{margin:0;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em}
+.nwpop h3{margin:-6px 0 2px;font:400 var(--fs-h2)/1.12 var(--serif);color:var(--ink)}
+.nwpop li{font-size:var(--fs-s);color:#cfc7b6}
+.nwmore{margin:0;font-size:var(--fs-s);color:var(--dim);font-style:italic}
+/* "Don't show this again" */
+.nwck{display:flex;align-items:center;gap:12px;min-height:var(--hit-s);margin-right:auto;padding:0 6px 0 2px;border-radius:var(--r);color:var(--dim);font-size:var(--fs-s);text-align:left}
+.nwck i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:5px;border:1.5px solid rgba(236,229,214,.4);background:rgba(0,0,0,.25);transition:background .15s,border-color .15s}
+.nwck svg{width:16px;height:16px;fill:none;stroke:#160802;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s var(--ease)}
+.nwck:hover{color:var(--ink)}.nwck:hover i{border-color:rgba(236,229,214,.7)}
+.nwck[aria-checked=true]{color:var(--ink)}
+.nwck[aria-checked=true] i{background:var(--em);border-color:var(--em)}
+.nwck[aria-checked=true] svg{opacity:1;transform:none}
+.dlg.news #dlgR{border-top:1px solid var(--line2);padding-top:var(--s3);margin-top:var(--s1);flex-wrap:wrap;row-gap:var(--s2);align-items:center}
+
+/* ---------- tablets and small laptops: the tile is narrower ---------- */
+@media (max-width:1100px) and (min-aspect-ratio:4/5){.mnews{width:min(260px,34vw)}}
+
+/* ---------- phones held sideways: a small pill, the page tighter ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .mnews{right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));width:auto;max-width:42vw;padding:8px 12px 9px;gap:2px;border-radius:8px}
+ .mnews b{font-size:var(--fs-s);-webkit-line-clamp:1}
+ .mnews small{display:none}
+ .mnk{font-size:10px}
+ #news{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
+ .nwc{height:100%;padding:8px 14px 8px;gap:6px;border-radius:10px}
+ .nwc .vh{min-height:40px;padding-bottom:6px}.nwc .vh h2{font-size:var(--fs-xl)}
+ .nwr{grid-template-columns:132px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
+ .nwd time{letter-spacing:.07em}
+ .nwc .vh{gap:var(--s4)}
+ .nwb h3{font-size:var(--fs-l);margin-bottom:8px}
+ .nwb li{font-size:var(--fs-s);line-height:1.38}.nwb ul{gap:6px}
+ .nwf{padding-top:6px}.nwf .byline{font-size:11px}
+ .dlg.news{width:min(600px,100%);padding:12px 18px}
+ .nwpop{gap:8px}.nwpop h3{font-size:var(--fs-xl);margin-top:-4px}.nwpop ul{gap:5px}.nwpop li{font-size:13px;line-height:1.35}
+ .nwpop li{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .dlg.news #dlgR{padding-top:8px}
+}
+/* ---------- phones held upright ---------- */
+@media (max-width:620px) and (orientation:portrait){
+ .mnews{position:static;width:100%;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 14px;margin-top:-2px}
+ .mnews b{font-size:var(--fs-s);-webkit-line-clamp:1}
+ .mnews small{display:none}
+ .nwc{height:100%;padding:10px 14px 10px;border-radius:10px}
+ .nwr{grid-template-columns:minmax(0,1fr);gap:8px;padding:var(--s4) 0}
+ .nwd{flex-direction:row;align-items:center;gap:10px;padding-top:0}
+ .nwb h3{font-size:var(--fs-l)}
+ .nwb li{font-size:var(--fs-s)}
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p></div>
@@ -1247,8 +1465,12 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
    </div>
    <!-- friends: who is online, requests and invites waiting (95-friends) -->
    <button class="sm ico frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
+   <!-- achievements: its own page (96c-ach-page) -->
+   <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
   </nav>
   <p class="mstat dim" id="mNet" role="status"></p>
+  <!-- what's new: the latest update, opens its page (96e-news-page) -->
+  <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
  </div>
  <button class="hot" id="bHot" hidden><span>Customize</span></button>
 
@@ -1361,6 +1583,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
   <button class="big" id="bRes">Back to the woods</button>
   <button class="sm ico" id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Settings</span></button>
   <button class="sm ico frb" id="bFrP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><i class="badge" id="frBadgeP" hidden></i></button>
+  <button class="sm ico achbtn" id="bAchP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achNP"></small></button>
   <button class="sm ico" id="bHowP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 16.9h.01"/></svg><span>How to play</span></button>
   <button class="txt" id="bQuit">Leave game</button>
  </nav>
@@ -1437,6 +1660,24 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  </div>
  <div class="frprof" id="frV3" role="tabpanel" hidden></div>
 </div></section>
+<!-- achievements: every one, by category, with progress (96c-ach-page) -->
+<section id="ach" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="achH"><div class="card w achc">
+ <header class="vh"><button class="back" id="bAchX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="achH">Achievements</h2>
+  <div class="achsum" aria-live="polite"><b id="achPct">0%</b><span class="achsr"><span id="achCnt"></span><i class="achbar"><u id="achBar"></u></i></span></div>
+ </header>
+ <div class="achbody">
+  <nav class="achcats" id="achCats" role="tablist" aria-label="Categories"></nav>
+  <div class="achl" id="achL" role="list" aria-labelledby="achH"></div>
+ </div>
+</div></section>
+<!-- what's new: every update, newest first (96e-news-page) -->
+<section id="news" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="card w nwc">
+ <header class="vh"><button class="back" id="bNewsX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="newsH">What's new</h2></header>
+ <div class="nwl" id="newsL" role="list" aria-labelledby="newsH"></div>
+ <footer class="nwf"><span class="byline">A game by LanTHANZero</span></footer>
+</div></section>
+<!-- an achievement just unlocked: a small card at the top, then gone -->
+<div id="achT" hidden role="status" aria-live="polite"></div>
 <!-- cards: a friend request, an invite, a friend starting to play -->
 <div id="nc" aria-live="polite"></div>
 <div id="toast" hidden role="status"></div>
@@ -6254,10 +6495,10 @@ const aimDir=e=>[sin(e.look)*cos(e.pitch),sin(e.pitch),cos(e.look)*cos(e.pitch)]
 function setState(e,s){if(e.state!=s){e.state=s;e.st=0;e.brb=null;if(s=='down')downReset(e);/* on the ground: the torch goes down beside you (42b-ground) */if(s=='down'||s=='crawl')groundEnter(e)}}
 function fall(e,why){if(e.state!='ok')return;cancelAct(e);e.bal=0;e.fallK=why=='trip'?mul(dirOf(e.yaw),1.1):[0,.3,0];setState(e,'down');e.deadDir=1;e.crouch=false;emit('snd',{n:'fall',p:e.pos,id:e.id});if(why=='trip'&&random()<.35&&e.lt)dropItem(e,'lt');if(why=='trip'&&random()<.25&&e.tool)dropItem(e,'tool')}
 /* --- damage to monster --- */
-function hurtMon(m,d,src,kind){if(!alive(m))return;if(src){const q=min(d*(m.state=='down'?.45:1),m.life);src.sd=(src.sd||0)+q;src.sh=(src.sh||0)+1}if(m.state=='down')d*=.45;m.life-=d;m.hitT=G.t;m.pain+=d;m.blood=min(1,m.blood+.25+d/110);m.gore=min(1,(m.gore||0)+d/700);/* it flinches, it does not stop */m.stagV=min(.8,.12+d/190);m.stag=max(m.stag,m.stagV);m.lastBy=src&&src.id;emit('hitm',{p:add(m.pos,[0,1.9,0]),d,id:m.id,from:src?[...src.pos]:null});
+function hurtMon(m,d,src,kind){if(!alive(m))return;if(src){const q=min(d*(m.state=='down'?.45:1),m.life);src.sd=(src.sd||0)+q;src.sh=(src.sh||0)+1}if(m.state=='down')d*=.45;m.life-=d;m.hitT=G.t;m.pain+=d;m.blood=min(1,m.blood+.25+d/110);m.gore=min(1,(m.gore||0)+d/700);/* it flinches, it does not stop */m.stagV=min(.8,.12+d/190);m.stag=max(m.stag,m.stagV);m.lastBy=src&&src.id;/* achievements (96b-ach) */achNote(src,'hm',{w:kind,d:round(d),kh:m.state=='kill'&&m.vic!=src?.id?1:0});emit('hitm',{p:add(m.pos,[0,1.9,0]),d,id:m.id,from:src?[...src.pos]:null});
  if(m.state=='kill'&&m.anim&&!m.fatal){const v=G.ents.find(x=>x.id==m.vic);releaseVictim(m,v)}
  if(m.state=='tree'){setState(m,'ok');m.ground=false;m.vel=[0,0,0]}
- if(m.life<=0){m.life=0;setState(m,'dead');m.deadDir=1;m.anim=null;m.ground=true;emit('mdead',{p:m.pos,id:m.id});return}
+ if(m.life<=0){m.life=0;setState(m,'dead');m.deadDir=1;m.anim=null;m.ground=true;emit('mdead',{p:m.pos,id:m.id});achNote(src,'mk',{w:kind});return}
  if(m.state=='ok'){if(m.pain>=230&&G.t>(m.noDown||0)){m.pain=0;m.noDown=G.t+20;m.downT=2.8;setState(m,'down');m.deadDir=1;m.anim=null;emit('snd',{n:'mdown',p:m.pos,id:m.id})}else if(d>60&&m.anim&&m.anim.n=='claw'&&m.anim.t<.28){m.anim=null;m.cd=.5}}}
 function releaseVictim(m,v){setState(m,'ok');m.anim=null;m.cd=1.6;m.vic=null;if(v&&v.state!='dead'){setState(v,'down');v.deadDir=1;v.ground=false;v.dz=1;emit('snd',{n:'gasp',p:v.pos,id:v.id})}}
 /* --- damage to people --- */
@@ -6345,13 +6586,13 @@ function bodies(e,dt){for(const o of G.ents){if(o===e||!alive(o)||o.state=='held
   if(rv>1.4&&!(e.bmp>.3)){e.bmp=o.bmp=1;e.bms=1;o.bms=-1;emit('snd',{n:'bump',p:e.pos,v:min(1,rv/5)});const j=rv*.45;e.vel[0]+=n[0]*j;e.vel[2]+=n[2]*j;o.vel[0]-=n[0]*j;o.vel[2]-=n[2]*j;for(const q of[e,o]){/* shoulder to shoulder: a wobble at a jog, a tumble at a sprint */const s=q===e?1:-1;if(rv>3.2)q.stum=.8;if(jolt(q,(rv-1.6)/5.2,[n[0]*s,0,n[2]*s],'hit'))emit('snd',{n:'grunt',p:q.pos,id:q.id})}}}}
 function footsteps(e,dt){if(e.mon&&e.ground)trample(e);const R=e.rig;const a=floor(R.ph*2);if(R.P.mv&&a!=e.fa){e.fa=a;const v=hypot(e.vel[0],e.vel[2]);if(e.ground)emit('snd',{n:e.mon?'mstep':'step',p:e.pos,v:e.mon?(v>5?1:.1):e.crouch?.16:v>3?1:.5,s:e.kind,id:e.id})}}
 /* every open flame someone could light a torch from */
-function fireNear(e,R){let b=null,bd=R;const t=(p,full,y=2.2)=>{const d=dist2(p,e.pos);if(d<bd&&abs(p[1]-e.pos[1])<y+2.4){bd=d;b={p,full}}};for(const r of FIRES())t(fireP(r),1,3);for(const h of hunters())if(h!==e&&h.lt&&h.lt.k=='torch'&&h.lt.lit)t(h.rig.w&&h.rig.w.haL?add(h.rig.w[h.hold[0]&&h.hold[0].r=='light'?'haL':'haR'],[0,.4,0]):h.pos,0);for(const i of G.items)if(i.k=='torch'&&i.lit&&!i.fly)t(madd(i.p,itAxis(i),.3),0);return b}
+function fireNear(e,R){let b=null,bd=R;const t=(p,full,y=2.2,h)=>{const d=dist2(p,e.pos);if(d<bd&&abs(p[1]-e.pos[1])<y+2.4){bd=d;b={p,full,h}}};for(const r of FIRES())t(fireP(r),1,3);for(const h of hunters())if(h!==e&&h.lt&&h.lt.k=='torch'&&h.lt.lit)t(h.rig.w&&h.rig.w.haL?add(h.rig.w[h.hold[0]&&h.hold[0].r=='light'?'haL':'haR'],[0,.4,0]):h.pos,0,2.2,h);for(const i of G.items)if(i.k=='torch'&&i.lit&&!i.fly)t(madd(i.p,itAxis(i),.3),0);return b}
 function miscKeys(e,I){if(I.f&&e.lt&&!e.act&&!e.use){if(e.lt.k=='flash'){e.lt.lit=e.lt.lit?0:1;emit('snd',{n:'click',p:e.pos})}else if(e.lt.lit)e.act={k:'snuff',t:0,len:1.0,w:e.hold[0]&&e.hold[0].r=='light'?0:1}}
  if(I.g&&!e.act&&!e.use){const sl=e.tool?'tool':e.lt?'lt':null;if(sl)e.act={k:'drop',sl,t:0,len:.36,w:sl=='lt'?(e.hold[0]&&e.hold[0].r=='light'?0:1):(e.hold[1]&&e.hold[1].r=='tool'?1:0)}}if(I.x&&e.lt&&!e.act)e.act={k:'drop',sl:'lt',t:0,len:.36,w:e.hold[0]&&e.hold[0].r=='light'?0:1};if(I.n){if(e.nvg)dropItem(e,'nvg');else if(e.helm)dropItem(e,'helm')}}
 function attack(e,I){const t=e.tool;if(t&&t.ammo>0){fire(e);return}const i=t?(okL(e,1)?1:0):e.lt?(e.hold[0]&&e.hold[0].r=='light'?0:1):1;if(e.en<6){e.cd=.3;return}e.en-=7;const W=WPN[t?t.k:e.lt?e.lt.k:'none'];const bad=t&&TWO[t.k]&&(arms(e)<2||e.lt);const sl=bad?1.75:1;e.anim={n:'stab',t:0,len:W.t*sl,sl,w:i,bad};e.cd=W.t*sl+.12;e.yaw=e.look;emit('snd',{n:'whoosh',p:e.pos,v:.5})}
 /* people are just as soft as each other */
 function shotHit(e,o,d,bt,sg){let b=null,bd=bt;for(const h of hunters()){if(h===e||!alive(h)||h.kst)continue;const P=h.rig.w;if(!P||!P.hea)continue;let in_=0;for(const[n,a,c]of PARTS){if(typeof n=='number'&&!h.limb[n])continue;const C=n=='head'?madd(P[c],sub(P[c],P[a]),1.5):P[c];const[q,t]=raySeg(o,d,n=='head'?P[c]:P[a],C);const r=n=='head'?.125:n=='torso'?.17:.08,m=r+(sg?.05+t*.012:0)-q;/* whichever part the shot passes deepest through */if(m>0&&(b&&b.h===h?m/r>in_:t<bd)){bd=min(bd,t);in_=m/r;b={h,part:n,t}}}}return b}
-function shotPerson(h,part,d,by,close){h.killer=by.id;if(part=='head'){emit('burst',{p:[...h.rig.w.hea],n:1.2});if(close)h.headless=1;killH(h,'shot')}else if(part=='torso')blowTo(h,d,by,'shot');else{blowTo(h,d*.34,by,'shot');if(alive(h))breakLimb(h,part)}}
+function shotPerson(h,part,d,by,close){h.killer=by.id;achNote(by,'sp',{t:h.id});if(part=='head'){emit('burst',{p:[...h.rig.w.hea],n:1.2});if(close)h.headless=1;killH(h,'shot')}else if(part=='torso')blowTo(h,d,by,'shot');else{blowTo(h,d*.34,by,'shot');if(alive(h))breakLimb(h,part)}}
 /* they remember who hurt them */
 function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
 function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const d=aimDir(e),f=dirOf(e.look),bad=e.anim.bad;if(bad&&random()<.45)return;let got=0;for(const m of monsters()){if(!alive(m))continue;const v=sub(m.pos,e.pos),r=hypot(v[0],v[2]);if(r>W.r+.75||abs(v[1])>2.4)continue;if(r>1&&(v[0]*f[0]+v[2]*f[2])/r<.55)continue;hurtMon(m,(MON_MELEE[k]??W.d)*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);got=1;emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}break}
@@ -6366,7 +6607,7 @@ const bleeding=h=>h.wound.some(w=>w>.2);
 function interact(e){/* what would E do right now? */if(e.mon)return monInteract(e);if(e.state!='ok'&&e.state!='crawl')return null;const R=e.state=='crawl'?1.5:2.1;const f=dirOf(e.look);const near=(p,r)=>{const d=dist2(p,e.pos);return d<r&&abs(p[1]-e.pos[1])<2.2&&(d<.8||((p[0]-e.pos[0])*f[0]+(p[2]-e.pos[2])*f[2])/d>.1)};
  if(arms(e)){let b=null;for(const h of hunters())if(h!==e&&alive(h)&&bleeding(h)&&dist(h.pos,e.pos)<R+.3)b=h;if(b){const has=e.tool&&e.tool.k=='tq',own=b.belt||b.sleeve||e.belt||e.sleeve;if(has)return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply tourniquet'};if(own)return{a:'treat',h:b,t:4,s:b.belt||e.belt?'Hold to tie off with a belt':'Hold to tie off with a sleeve'}}}
  if(!canUse(e))return null;
- if(e.lt&&e.lt.k=='torch'&&(!e.lt.lit||e.lt.fuel<TORCH_T*.6)){const f=fireNear(e,2.5);if(f&&(!e.lt.lit||f.full))return{a:'relight',t:1.5,s:'Hold to light your torch',p:f.p,full:f.full}}
+ if(e.lt&&e.lt.k=='torch'&&(!e.lt.lit||e.lt.fuel<TORCH_T*.6)){const f=fireNear(e,2.5);if(f&&(!e.lt.lit||f.full))return{a:'relight',t:1.5,s:'Hold to light your torch',p:f.p,full:f.full,from:f.h}}
  if(e.lt&&e.lt.k=='torch'&&e.lt.lit)for(const i of G.items)if(i.k=='torch'&&!i.lit&&!i.fly&&i.fuel>5&&dist2(i.p,e.pos)<1.6&&near(i.p,1.6)&&e.lt.fuel>i.fuel*.2)return{a:'lightit',it:i,t:1.2,s:'Hold to light the torch on the ground',p:i.p};
  /* a cold campfire (54-fires) */{const k=kindleFor(e);if(k)return k}
  let it=null,bd=R;for(const i of G.items){if(i.fly||i.k=='boulder'||e.state=='crawl'&&GROUND_NOHOLD[i.k])continue;if(abs(i.p[0]-e.pos[0])>3||abs(i.p[2]-e.pos[2])>3)continue;const d=dist2(i.p,e.pos)-(i.k=='stick'?0:.4);if(d<bd&&near(i.p,R+.2)){bd=d;it=i}}if(it){let s='Take '+NAMES[it.k]+(it.ammo>0?' ('+it.ammo+')':it.ammo===0?' (empty)':'');if(TWO[it.k]&&e.lt)s+=' and drop your light';return{a:'take',it,t:0,s}}
@@ -6380,7 +6621,7 @@ function useStep(e,I,dt){const self=I.h&&arms(e)>0&&bleeding(e)&&(e.belt||e.slee
  if(!e.use||e.use.key!=key){if(e.usedE&&!self)return;const wi=h=>h.wound.findIndex(w=>w==max(...h.wound));e.use={key,k:x.a,t:0,len:x.t,h:x.h&&x.h.id,limb:x.a=='self'?wi(e):x.h?wi(x.h):0};if(x.a=='self')emit('snd',{n:'grunt',p:e.pos,id:e.id});if(x.a=='treat'||x.a=='self')emit('snd',{n:'cloth',p:e.pos})}
  e.use.t+=dt;if(e.use.k=='self'&&floor(e.use.t/2.6)!=floor((e.use.t-dt)/2.6))emit('snd',{n:random()<.5?'grunt':'cloth',p:e.pos,id:e.id});e.useP=x.h?woundP(x.h,e.use.limb):x.a=='relight'||x.a=='lightit'||x.a=='kindle'?x.p:null;const tg=x.h?x.h.pos:x.p;if(tg&&!self)e.yaw=dampA(e.yaw,atan2(tg[0]-e.pos[0],tg[2]-e.pos[2]),8,dt);if(e.use.t>=x.t){doUse(e,x);e.use=null;e.usedE=1}}
 function woundP(h,i){const P=h.rig.w;if(!P||!P.hiL)return add(h.pos,[0,.3,0]);return i<2?mix3(P[i?'shR':'shL'],P[i?'elR':'elL'],.4):mix3(P[i==3?'hiR':'hiL'],P[i==3?'knR':'knL'],.5)}
-function doUse(e,x){if(x.a=='take')takeItem(e,x.it);if(x.a=='sit'){e.seat=x.seat;emit('snd',{n:'cloth',p:e.pos})}if(x.a=='ask')askStart(e,x.tm,x.sl);
+function doUse(e,x){achNote(e,'u',{a:x.a,it:x.it?x.it.k:x.r&&x.a=='rock'?'rock':undefined,h:x.h&&x.h!==e?x.h.id:undefined,f:x.from?x.from.id:undefined});if(x.a=='take')takeItem(e,x.it);if(x.a=='sit'){e.seat=x.seat;emit('snd',{n:'cloth',p:e.pos})}if(x.a=='ask')askStart(e,x.tm,x.sl);
  if(x.a=='rock'){takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});if(e.tool)dropItem(e,'tool');if(e.lt&&arms(e)<2)dropItem(e,'lt');e.tool={id:G.nid++,k:'rock'};refreshHold(e);emit('snd',{n:'pick',p:e.pos})}
  if(x.a=='kindle')kindle(e,x);if(x.a=='lightit'){x.it.lit=1;itemDirty(x.it);emit('snd',{n:'ignite',p:x.it.p})}
  if(x.a=='relight'){e.lt.fuel=x.full?TORCH_T:max(e.lt.fuel,90);e.lt.lit=1;emit('snd',{n:'ignite',p:e.pos})}
@@ -6434,7 +6675,7 @@ function bodyStep(it,dt,hit){/* a rod made of two weighted ends: it topples, bou
  if(!it.fly){it.q=null;it.thr=0;it.v=null;return true}}
 const itWire=it=>{if(!it)return it;const{q,...o}=it;if(o.p)o.p=v3r(o.p);if(o.d)o.d=v3r(o.d);if(o.v)o.v=v3r(o.v);return o},v3r=a=>a.map(v=>round(v*1e3)/1e3);
 function itemsStep(dt){for(const it of G.items){if(it.k=='torch'&&it.lit){it.fuel-=dt;if(it.fuel<=0){it.fuel=0;it.lit=0;itemDirty(it)}}waterItem(it,dt);if(!it.fly)continue;
-  const done=bodyStep(it,dt,()=>{if(!it.thr)return false;for(const e of G.ents){if(e.id==it.by||!alive(e))continue;if(it.thr==2&&e.mon||it.thr!=2&&!e.mon&&(!ffOn()||src_(it)&&src_(it).ai))continue;const h=e.mon?3.2:e.state=='crawl'||e.state=='down'?.6:1.8,rd=(e.mon?.9:.42)+(it.k=='boulder'?.45:0);if(it.p[1]>e.pos[1]-.1&&it.p[1]<e.pos[1]+h+.1&&hypot(it.p[0]-e.pos[0],it.p[2]-e.pos[2])<rd){const src=G.ents.find(x=>x.id==it.by);const iv=it.v;if(e.mon)hurtMon(e,THROWD[it.k]||10,src,'throw');else{if(it.thr!=2&&src){friendly(src,e);e.killer=src.id}e.fallK=mul(norm(iv),2.4);blowTo(e,THROWD[it.k]*(.8+random()*.4),src,'t_'+it.k)}it.thr=0;it.v=mul(iv,-.14);it.v[1]=1.4;it.w=5;emit('snd',{n:it.k=='fork'||it.k=='axe'?'stab':'thud',p:it.p});itemDirty(it);return true}}return false});if(done)itemDirty(it)}}
+  const done=bodyStep(it,dt,()=>{if(!it.thr)return false;for(const e of G.ents){if(e.id==it.by||!alive(e))continue;if(it.thr==2&&e.mon||it.thr!=2&&!e.mon&&(!ffOn()||src_(it)&&src_(it).ai))continue;const h=e.mon?3.2:e.state=='crawl'||e.state=='down'?.6:1.8,rd=(e.mon?.9:.42)+(it.k=='boulder'?.45:0);if(it.p[1]>e.pos[1]-.1&&it.p[1]<e.pos[1]+h+.1&&hypot(it.p[0]-e.pos[0],it.p[2]-e.pos[2])<rd){const src=G.ents.find(x=>x.id==it.by);const iv=it.v;if(e.mon)hurtMon(e,THROWD[it.k]||10,src,'throw');else{if(it.thr!=2&&src){friendly(src,e);e.killer=src.id}e.fallK=mul(norm(iv),2.4);blowTo(e,THROWD[it.k]*(.8+random()*.4),src,'t_'+it.k)}achNote(src,'th',{it:it.k,t:e.id});it.thr=0;it.v=mul(iv,-.14);it.v[1]=1.4;it.w=5;emit('snd',{n:it.k=='fork'||it.k=='axe'?'stab':'thud',p:it.p});itemDirty(it);return true}}return false});if(done)itemDirty(it)}}
 /* in its hands you still have yours: hit it, burn it, kick. Enough of that and it lets go */
 const src_=it=>G.ents.find(x=>x.id==it.by);
 function struggle(e,I,dt){const m=G.ents.find(x=>x.id==e.by);e.sk=max(0,(e.sk||0)-dt*3.2);e.thr=max(0,(e.thr||0)-dt*1.6);e.sc=max(0,(e.sc||0)-dt);e.esc=max(0,(e.esc||0)-dt*.10);if(!m||m.state!='kill'||m.fatal)return;if((I.atk||I.jump||I.thr||hypot(I.mx,I.mz)>.5&&e.sc<=-0)&&e.sc<=0){const hit=I.atk||I.thr,t=e.tool,armed=hit&&arms(e);e.sc=armed&&t?.42:.15;e.thr=1;let g=.055*(1+(strOf(e)-1)*1.64);if(hypot(I.mx,I.mz)>.5&&!I.atk&&!I.jump)g*=.3;if(armed){e.sk=1;const W=WPN[t?t.k:e.lt?e.lt.k:'none'];if(t&&t.ammo>0){t.ammo--;emit('shot',{p:add(e.pos,[0,1.2,0]),d:norm(sub(add(m.pos,[0,2.4,0]),add(e.pos,[0,1.2,0]))),sg:t.k=='shotgun',id:e.id});m.life-=t.k=='shotgun'?150:85;g=1}else if(t){g=.16+W.d*.0055;m.life-=W.d*.5;emit('snd',{n:'stab',p:e.pos})}else if(e.lt&&e.lt.lit&&e.lt.k=='torch'){g=.24;m.life-=5;emit('snd',{n:'ignite',p:e.pos,v:.6})}if(g>.1){m.hitT=G.t;m.blood=min(1,m.blood+.2);emit('hitm',{p:add(m.pos,[0,2.3,0]),d:12,id:m.id})}}e.esc+=g*(m.ai?[1.6,1,.8,.6][hardOf()]:1)}
@@ -10703,7 +10944,7 @@ function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTa
 let ctlTab=null;
 /* the categories, each with its icon, and what each one is for (the line under the list until you touch an option) */
 const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','Display','sun'],['sound','Audio','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['notify','Notifications','bell'],['account','Account','user']];
-const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What your friends can tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
+const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
 function setHint(t){const h=$('shint');if(h&&h.textContent!=t)h.textContent=t}
 {const P=$('pane');const pick=e=>{const r=!P.dataset.one&&e.target.closest&&e.target.closest('[data-hint]');setHint(r?r.dataset.hint:SETHINT[setTab]||'')};P.addEventListener('focusin',pick);P.addEventListener('pointerover',pick);P.addEventListener('pointerdown',pick)}
 function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;acMsg='';drawSet();$('pane').scrollTop=0};t.append(b)}
@@ -10836,7 +11077,7 @@ let last=0,T0=0,running=false,paused=false,waiting=0,ftA=16,ftN=0,netT=0,inT=0,m
 function flick(i){const t=T0;return .86+.09*sin(t*11.3+i*7)+.07*sin(t*23.7+i*3)+.05*sin(t*5.1+i)}
 function frame(now){if(!running)return;requestAnimationFrame(frame);/* frame rate limit, Settings > Graphics (97-graphics) */if(GFX.fps&&now-last<1000/GFX.fps-3)return;const raw=now-last;last=now;const fk=GFX.fps?max(1,60/GFX.fps):1;if(raw>4&&raw<400*fk){ftA=lerp(ftA,raw/fk,.04);if(++ftN>70&&G.phase!='menu'&&!document.hidden){ftN=0;if(GFX.dyn&&ftA>27&&dynScale>.5)dynScale=max(.5,dynScale-.1);else if(ftA>45&&Q!==QUAL.low&&!G.slowMsg){G.slowMsg=1;say('Running slowly? Lower the graphics: pause, Settings, Graphics.',6)}else if(ftA<13.5&&dynScale<1)dynScale=min(1,dynScale+.05)}}if(paused&&G.setup&&G.setup.solo)return;tick(min(.05,max(.001,raw/1000)))}
 const solo=()=>!!(G.setup&&G.setup.solo);const EDGE=['atk','thr','jump','f','g','x','n','q','roar'];
-function tick(dt){T0+=dt;padPoll(dt);logic(dt);draw(dt)}
+function tick(dt){T0+=dt;padPoll(dt);logic(dt);/* achievements (96b-ach) */if(typeof achTick=='function')achTick(dt);draw(dt)}
 /* where its hands actually are decides where the person in them is */
 function grips(){for(const m of G.ents){if(m.mon&&m.anim&&m.anim.n=='claw'){if(m.anim.t<.1||!m.atH){let b=3.9;m.atH=null;for(const h of hunters()){if(!alive(h))continue;const q=dist2(h.pos,m.pos);if(q<b&&dot(norm([h.pos[0]-m.pos[0],0,h.pos[2]-m.pos[2]]),dirOf(m.yaw))>.3){b=q;m.atH=h}}}const c=m.atH&&m.atH.rig.w.che;m.atP=c?[...c]:null}else if(m.mon)m.atH=m.atP=null;if(!m.mon||m.state!='kill')continue;const v=G.ents.find(x=>x.id==m.vic),W=m.rig.w;if(!v||!W||!W.haR||!m.anim)continue;const t=m.anim.t,mouth=add(W.hea,m3v(W.Rh,[0,-.10,.50]));v.hd2=add(W.hea,m3v(W.Rh,[0,.02,.3]));
   if(m.kv==0){const mid=mix3(W.haL,W.haR,.5);v.an={che:mid,spi:add(mid,[0,-.2,0])};if(t>1.95&&!m.fatal)v.an.top=mix3(add(mid,[0,.45,0]),mouth,smooth(1.95,2.3,t))}
@@ -10948,13 +11189,13 @@ let padB=[],navT=0;
 function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=g.buttons.map(b=>b.pressed||b.value>.45),was=padB,P=i=>B[i]&&!was[i],U=i=>!B[i]&&was[i];padB=B;const dz=(x,y)=>{const l=hypot(x,y);if(l<.17)return[0,0];const k=min(1,(l-.17)/.78)/l;return[x*k,y*k]};let a=dz(g.axes[0]||0,g.axes[1]||0),b=dz(g.axes[2]||0,g.axes[3]||0);if(M.swap)[a,b]=[b,a];
  if(B.some((v,i)=>v&&!was[i])||hypot(...a)>.5||hypot(...b)>.5)setDev('pad');if(DEV!='pad')return;
  if(P(M.menu)){if(DLG.on)dlgCancel();else if(!$('how').hidden)closeHow(0);else if(!$('set').hidden)closeSet();else if(playing())togglePause()}
- const ui=!playing()||paused||waiting;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
+ const ui=!playing()||paused||waiting;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('ach').hidden)achClose();else if(!$('news').hidden)newsClose();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
  IN.pm=[a[0],-a[1]];const c=v=>v*(.35+.65*abs(v));if(b[0]||b[1])look(c(b[0])*1000*dt,c(b[1])*760*dt,.0030);
  if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;throwAimDown()}if(U(M.aim)){IN.rmb=0;throwAimUp()}if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;if(P(M.crouch))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head))IN.e.n=1;if(P(M.dropl))IN.e.x=1}
 function rumble(s,ms){if(DEV!='pad'||!S.shake)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.shake,weakMagnitude:s*.6*S.shake})}catch(e){}}
-function padNav(x,y){/* a control that turns or steps with left and right (a profile's portrait) takes them */const a_=document.activeElement;if(x&&a_&&a_._arrow&&a_._arrow(x))return;const R_=['dlg','fr','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input,[data-arrows][tabindex]')].filter(e=>e.offsetParent&&!e.disabled);if(!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}else if(y){/* nothing further that way: scroll what it sits in, so text below the last button can be read */let p_=c.parentElement;while(p_&&p_!==R_&&!(p_.scrollHeight>p_.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p_).overflowY)))p_=p_.parentElement;if(p_)p_.scrollBy({top:y*p_.clientHeight*.6,behavior:'smooth'})}}
+function padNav(x,y){/* a control that turns or steps with left and right (a profile's portrait) takes them */const a_=document.activeElement;if(x&&a_&&a_._arrow&&a_._arrow(x))return;const R_=['dlg','ach','news','fr','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input,[data-arrows][tabindex]')].filter(e=>e.offsetParent&&!e.disabled);if(R_.id=='menu'&&!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}else if(y){/* nothing further that way: scroll what it sits in, so text below the last button can be read */let p_=c.parentElement;while(p_&&p_!==R_&&!(p_.scrollHeight>p_.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p_).overflowY)))p_=p_.parentElement;if(p_)p_.scrollBy({top:y*p_.clientHeight*.6,behavior:'smooth'})}}
 /* --- screens --- */
-const show=id=>{$('adv').hidden=true;$('fr').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn','line'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
+const show=id=>{$('adv').hidden=true;$('fr').hidden=true;$('ach').hidden=true;$('news').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn','line'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
 /* the settings gear: only on the main menu itself (not while customizing, not in a night; the pause screen has its own) */
 function gearSync(){const g=$('gear'),v=!$('menu').hidden&&G.phase=='menu'&&MENU.mode=='home'&&$('set').hidden;if(g.hidden==v)g.hidden=!v}
 $('gear').innerHTML=svg('gear');$('pz').innerHTML=svg('menu');$('bSet').firstChild.innerHTML=IC.gear;$('set').querySelector('h2 svg').innerHTML=IC.gear;$('gear').onclick=()=>openSet('game');
@@ -11922,8 +12163,9 @@ function custRand() {
   if (CUST.tab == 'feats') for (const [k] of FEAT) o[k] = r[k];
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
+  if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
-function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI() }
+function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI(); if (typeof achGet == 'function') achGet('l_rand') }
 function custMore(v) {
   v = v ?? !CUST.more; CUST.more = !!v;
   const m = $('cMore'); m.hidden = !v; $('bMore').setAttribute('aria-expanded', !!v);
@@ -13123,6 +13365,7 @@ function accsSave() { ACCT.accs = ACCT.accs.filter((a, i, L) => a && a.tok && a.
 const curAcc = () => ({tok: ME.tok, rc: ME.rc, id: ME.id, name: ME.name, fc: ME.fc, st: ME.st});
 Net.on.acct = m => {
   if (m.from != 'server') return;
+  if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
   const op = m.op;
@@ -13136,7 +13379,7 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
-    ACCT.ready = true; frStart(); setTimeout(statFlush, 1500);
+    ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
@@ -13317,6 +13560,7 @@ const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room =
 function frInvite(f) {
   const c = myGameCode(); if (!c) return;
   FR.invSent[f.id] = Date.now(); Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
+  if (typeof achGet == 'function') achGet('so_invite');   // achievements (96b-ach)
 }
 /* join a friend's game: from a card, the Friends panel or a notification. Leaving the game you are in asks first. */
 function frJoin(code, who) {
@@ -14391,7 +14635,7 @@ function achBlock(ach, mine) {
   const L = Object.entries(ach).filter(([id]) => typeof id == 'string').sort((a, b) => (+b[1] || 0) - (+a[1] || 0));
   const all = typeof achTotal == 'function' ? achTotal() : 0;
   const h = sec('Achievements', L.length ? (all ? L.length + ' of ' + all : L.length) : null);
-  if (!L.length) return [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')];
+  if (!L.length) { const o = [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')]; if (mine && typeof achOpen == 'function') { const m = frBtn('See them all', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; o.push(m) } return o }
   const g = el('div', 'pfach'), lim = PROF.achAll ? L.length : 12;
   for (const [id, at] of L.slice(0, lim)) {
     const i = achName(id), c = el('div', 'pfa1');
@@ -14402,6 +14646,7 @@ function achBlock(ach, mine) {
   }
   const out = [h, g];
   if (L.length > lim) { const m = frBtn('Show all ' + L.length, 'txt pfmore', () => { PROF.achAll = true; profDraw() }); m.dataset.k = 'achall'; out.push(m) }
+  if (mine && typeof achOpen == 'function') { const m = frBtn('Open the achievements page', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; out.push(m) }   // 96c-ach-page
   return out;
 }
 /* the feats (points on top of average) and what they start the night with */
@@ -14758,6 +15003,1052 @@ function shareFallbackShow(txt, d = {}) {
 }
 function shareFallbackHide() { if (DLG.on && DLG.on.o.cls == 'share') dlgClose(true) }
 $('bShare').onclick = () => shareGame();
+/* ===== Achievements: the table and its icons (docs/work/achievements.md) =====
+   Every achievement is one line: id, category, name, what to do, icon, and options:
+     c / n   a counter and the number it has to reach (shown as progress: 3 of 10)
+     m       the counter is in metres: shown in feet and miles or metres and km (97-units), never stored that way
+     hid     hidden until unlocked (shown as ??? on the page)
+   The rules that unlock them live in 96b-ach.js; the page and the toast in 96c-ach-page.js.
+   Ids are stable forever (they are stored on the device and on the account): rename the words, never the id. */
+
+/* the categories, in page order */
+const ACH_CATS = [
+  ['death', 'Deaths', 'skull'], ['surv', 'Survival', 'sun'], ['mon', 'Monster', 'claw'], ['expl', 'Exploration', 'compass'],
+  ['team', 'Teamwork', 'people'], ['soc', 'Social', 'link'], ['look', 'Look', 'shirt'], ['mile', 'Milestones', 'trophy'], ['secret', 'Secrets', 'question']];
+
+/* icons: one line style (24 x 24, drawn with a 1.7 stroke, round ends), bone on ember when unlocked */
+const ACH_IC = {
+  skull: '<path d="M12 3.5c-4 0-7 2.9-7 6.9 0 2.2 1 3.8 2.5 4.8v3.3h9v-3.3c1.5-1 2.5-2.6 2.5-4.8 0-4-3-6.9-7-6.9z"/><circle cx="9.3" cy="10.9" r="1.5"/><circle cx="14.7" cy="10.9" r="1.5"/><path d="m12 13.4-.9 1.8h1.8zM10.2 18.5v2M13.8 18.5v2"/>',
+  drop: '<path d="M12 3.5S6 10 6 14.3a6 6 0 0 0 12 0C18 10 12 3.5 12 3.5z"/><path d="M9.3 14.6a2.8 2.8 0 0 0 2.4 2.7"/>',
+  drops: '<path d="M9 4S4.5 9 4.5 12.2a4.5 4.5 0 0 0 9 0C13.5 9 9 4 9 4z"/><path d="M17 11.5s-2.8 3-2.8 5a2.8 2.8 0 0 0 5.6 0c0-2-2.8-5-2.8-5z"/>',
+  fall: '<path d="M3 5.5h6.5l1.4 2.2"/><path d="M16 4v12.5m-4-4 4 4 4-4"/><path d="M3.5 20.5h17"/>',
+  rim: '<path d="M2.5 8.5h10.3l-1.1 3 1.5 2.6-1.1 3.3.7 3.1"/><path d="M5.2 8.5V6.2M8.4 8.5V5.4"/><circle cx="17.6" cy="11.6" r=".9"/><circle cx="19.6" cy="16.4" r=".7"/><circle cx="16.4" cy="19.4" r=".6"/>',
+  wave: '<path d="M3 8c1.5 0 1.5-1.4 3-1.4S7.5 8 9 8s1.5-1.4 3-1.4S13.5 8 15 8s1.5-1.4 3-1.4S19.5 8 21 8M3 12.5c1.5 0 1.5-1.4 3-1.4s1.5 1.4 3 1.4 1.5-1.4 3-1.4 1.5 1.4 3 1.4 1.5-1.4 3-1.4 1.5 1.4 3 1.4M3 17c1.5 0 1.5-1.4 3-1.4S7.5 17 9 17s1.5-1.4 3-1.4 1.5 1.4 3 1.4 1.5-1.4 3-1.4 1.5 1.4 3 1.4"/>',
+  bubbles: '<circle cx="9" cy="16" r="3.6"/><circle cx="15.5" cy="9" r="2.4"/><circle cx="11.2" cy="5.2" r="1.4"/><circle cx="17.8" cy="16.6" r="1.6"/>',
+  claw: '<path d="M5.5 4c3 3.6 4.4 9 3.8 16.5M11 3.5c2.6 4 3.6 9.6 2.7 16.8M16.2 4.5c2 3.5 2.7 8.2 1.9 13.6"/>',
+  jaw: '<path d="M3.5 7.5c2.6 2.8 5.4 4 8.5 4s5.9-1.2 8.5-4M3.5 16.5c2.6-2.8 5.4-4 8.5-4s5.9 1.2 8.5 4"/><path d="m7 9.6 1.1 2.7 1-2.1M14.9 10.2l1 2.1 1.1-2.7M8.6 14.9l1-2.2 1 1.8M13.4 14.5l1-1.8 1 2.2"/>',
+  foot: '<path d="M10.2 21c-2.4 0-3.7-1.7-3.4-4.3.3-2.7 1.4-4.5 1.3-7.4C8 6.7 9.4 5 11.2 5s3 1.7 2.8 4.5c-.3 3 1.2 4.4 1.2 7.2 0 2.5-2 4.3-5 4.3z"/><circle cx="16.8" cy="6.2" r="1.1"/><circle cx="15.2" cy="3.6" r=".9"/><circle cx="18.6" cy="9" r="1"/>',
+  feet: '<path d="M7.6 13.5c-1.9 0-2.9-1.4-2.7-3.4.2-2.1 1.1-3.6 1-5.8C5.9 2.4 7 1 8.4 1s2.4 1.4 2.2 3.6c-.2 2.3.9 3.5.9 5.7 0 2-1.6 3.2-3.9 3.2z" transform="translate(0 2.5)"/><path d="M16.4 22.5c-2.3 0-3.2-1.4-3-3.4.2-2.1 1.1-3.6 1-5.8-.1-1.9 1-3.3 2.4-3.3s2.4 1.4 2.2 3.6c-.2 2.3.9 3.5.9 5.7 0 2-1.3 3.2-3.5 3.2z"/>',
+  tree: '<path d="M12 2.8 7 9.5h2.8l-4.3 5.6h3.9L5.8 20h12.4l-3.6-4.9h3.9l-4.3-5.6H17z"/><path d="M12 20v1.8"/>',
+  climb: '<path d="M9 21.5V3M9 8l-3.5-2.5M9 13l4-2.2M9 17.5l-3.2-1.8"/><path d="M17 15.5V5m-3 3 3-3 3 3"/>',
+  moon: '<path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/>',
+  sun: '<path d="M3 17.5h18M7 17.5a5 5 0 0 1 10 0M12 9.5V6.5M6.2 12 4.3 10.1M17.8 12l1.9-1.9M5 20.5h14"/>',
+  flame: '<path d="M12 3c.7 3.2 5 4.9 5 9.6a5 5 0 0 1-10 0c0-2.5 1.4-3.7 2.4-5 .3 1.8 1.1 2.6 2 2.9-.4-2.9 0-5.4.6-7.5z"/><path d="M12 19.5a2 2 0 0 1-2-2c0-1.3 1.2-2 2-3.3.8 1.3 2 2 2 3.3a2 2 0 0 1-2 2z"/>',
+  fire: '<path d="M4.5 21 19.5 17M4.5 17l15 4"/><path d="M12 3.5c.5 2.4 3.8 3.7 3.8 7.3a3.8 3.8 0 0 1-7.6 0c0-1.9 1.1-2.8 1.8-3.8.2 1.4.9 2 1.5 2.2-.3-2.2 0-4.1.5-5.7z"/>',
+  torch: '<path d="M10.5 21.5 9 11.5h6l-1.5 10z"/><path d="M12 2.5c.4 2 3.2 3 3.2 5.6A3.2 3.2 0 0 1 12 11.3a3.2 3.2 0 0 1-3.2-3.2c0-1.5.9-2.3 1.5-3.1.2 1.1.7 1.6 1.2 1.8-.2-1.8 0-3.2.5-4.3z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  grass: '<path d="M3.5 20.5h17M5 20.5c0-5 1-8.6 3-11.6M8.6 20.5c0-3.8-.6-6.6-2.1-9M11 20.5c0-6 1.2-10 3.6-14M14.4 20.5c0-4.4 1-7.4 3-9.4M18.4 20.5c0-3-.8-5.4-2-7"/>',
+  swap: '<path d="M4 8.5h14l-3.2-3.2M20 15.5H6l3.2 3.2"/>',
+  gift: '<rect x="4" y="9.5" width="16" height="11" rx="1.2"/><path d="M3 9.5h18M12 9.5v11M12 9.5C10.6 5.6 6 5.3 6.8 8.3c.3 1 2 1.2 5.2 1.2zM12 9.5c1.4-3.9 6-4.2 5.2-1.2-.3 1-2 1.2-5.2 1.2z"/>',
+  cross: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 7.5v9M7.5 12h9"/>',
+  bandage: '<rect x="2.6" y="8.6" width="18.8" height="6.8" rx="3.4" transform="rotate(-40 12 12)"/><path d="M10.5 10.5h.01M13.5 10.5h.01M10.5 13.5h.01M13.5 13.5h.01" stroke-width="2.4"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  gun: '<path d="M2.5 9.5h15l1.5-1.6h2.5v2.8l-5 1.3-1.8 3.6H11l1-3.2H2.5z"/><path d="M14 12.4h-2.2M4.5 9.5V8"/>',
+  axe: '<path d="M5 20.5 15.5 10"/><path d="M13.2 5.2c2.6-1.2 5.3-.7 7 1.3-2.2.6-3.3 2.2-3.2 4.8-2.2-1.2-3.8-3.4-3.8-6.1z"/>',
+  rock: '<path d="M3.5 18 6.2 10l5-3.6 5.7 2.1 3.6 6.8-2.6 3.7H5.5z"/><path d="m11.2 6.4-1.3 5.8-3.7-2.2M9.9 12.2l8.2-1.5"/>',
+  boulder: '<path d="M3 19.5c-.6-4.5 1-9.6 5-11.8 4.5-2.4 10.5-.6 12.3 4.2 1 2.6.7 5.4-.5 7.6z"/><path d="M8 7.7c1.6 2 1.8 4.4.8 6.6M14 9.5c-.6 1.8 0 3.6 1.5 4.6M2.5 19.5h19"/>',
+  aim: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/>',
+  person: '<circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/>',
+  people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/>',
+  crowd: '<circle cx="12" cy="7" r="2.6"/><path d="M7.2 17c.5-3 2.4-4.8 4.8-4.8s4.3 1.8 4.8 4.8"/><circle cx="5.2" cy="9.8" r="2"/><path d="M1.8 18.5c.4-2.3 1.7-3.6 3.4-3.6"/><circle cx="18.8" cy="9.8" r="2"/><path d="M22.2 18.5c-.4-2.3-1.7-3.6-3.4-3.6"/>',
+  link: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.6 6.6 8.4 6.9 8.4-6.9"/>',
+  door: '<path d="M5 20.5V4h8.5v16.5M3 20.5h18"/><path d="M20 12h-6.5m2.5-2.5L13.5 12l2.5 2.5"/><path d="M10.5 12.5h.01" stroke-width="2.4"/>',
+  flag: '<path d="M5.5 21V3.5"/><path d="M5.5 4.5c3.5-1.8 6 1.6 13 0v8.5c-7 1.6-9.5-1.8-13 0"/>',
+  star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+  crown: '<path d="M3.5 8 7.5 13 12 6l4.5 7 4-5-1.5 10.5h-14z"/><path d="M6 20.5h12"/>',
+  trophy: '<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/>',
+  hourglass: '<path d="M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 4.5 4.5 5.5 4.5 8.5s-4.5 4-4.5 8.5M16.5 3.5c0 4.5-4.5 5.5-4.5 8.5s4.5 4 4.5 8.5"/><path d="M9.8 18.2h4.4"/>',
+  bolt: '<path d="M13.2 2.5 5.5 13.5h5.6l-1.3 8 8.7-11.8h-5.8z"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21"/>',
+  map: '<path d="M3.5 6.5 9 4.5l6 2 5.5-2v13L15 19.5l-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
+  cabin: '<path d="M3.5 11.5 12 4.5l8.5 7M6 9.6v10.9h12V9.6"/><path d="M10 20.5V15h4v5.5M6 13h3M15 13h3"/>',
+  barn: '<path d="M3.5 10 7 5h10l3.5 5v10.5h-17zM3.5 10h17"/><path d="M8.5 20.5v-6.5h7v6.5M8.5 14l7 6.5M15.5 14l-7 6.5"/>',
+  car: '<path d="M3 16.5v-3.2l2.4-4.8h9.2l3 4.2 3.4 1v2.8z"/><circle cx="7" cy="17" r="1.9"/><circle cx="16.8" cy="17" r="1.9"/><path d="M6.5 12.5h10M11 8.5v4"/>',
+  lamp: '<path d="M12 21.5V9M9 21.5h6M8.8 9h6.4l-1.2-3.5h-4z"/><path d="M6 11.5 4.5 13M18 11.5l1.5 1.5M12 12.5v.01"/>',
+  tent: '<path d="M2.5 20 12 5l9.5 15z"/><path d="M12 5v15M9.3 20 12 15.4l2.7 4.6"/>',
+  roof: '<path d="M2.5 13 12 5.5l9.5 7.5"/><path d="M5 11v9.5h14V11"/><circle cx="12" cy="3" r="1.3"/>',
+  helmet: '<path d="M4 15.5a8 8 0 0 1 16 0z"/><path d="M2.5 15.5h19M12 7.5v3.5M8 9.2l1 2.6M16 9.2l-1 2.6"/>',
+  goggles: '<circle cx="7.5" cy="12" r="3.6"/><circle cx="16.5" cy="12" r="3.6"/><path d="M11.1 12h1.8M3.9 11 2 10.2M20.1 11l1.9-.8"/>',
+  lantern: '<path d="M9 5.5h6M10 3.5h4M8.5 7.5h7l-.8 11h-5.4z"/><path d="M7 20.5h10M12 11v4"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/>',
+  shirt: '<path d="M8 4 3.8 6.6l1.7 4 2-1v10.9h9V9.6l2 1 1.7-4L16 4c-.5 1.6-2 2.6-4 2.6S8.5 5.6 8 4z"/>',
+  mask: '<path d="M12 3c-4.2 0-6.5 3-6.5 7.6 0 5.6 3 10.4 6.5 10.4s6.5-4.8 6.5-10.4C18.5 6 16.2 3 12 3z"/><path d="M8.2 10.5h2.6M13.2 10.5h2.6M9.5 15h.01M12 16h.01M14.5 15h.01M12 13.2h.01" stroke-width="2"/>',
+  hat: '<path d="M3 17.5c2.4 1.3 5.4 2 9 2s6.6-.7 9-2"/><path d="M6.5 17.6C6.6 11 8.6 6.5 12 6.5s5.4 4.5 5.5 11.1"/><path d="M6.8 14.5c3.4.9 7 .9 10.4 0"/>',
+  ruler: '<path d="M8 3h8v18H8z"/><path d="M8 6.5h3M8 10h4.5M8 13.5h3M8 17h4.5"/>',
+  muscle: '<path d="M4 18.5c0-6 1.5-10.6 4.5-13.5l2.5 1.5-1.5 3.5c2.6-1.4 6.6-1 8.6 1.5 2.4 3 1 7-3.6 7z"/><path d="M4 18.5h10.5"/>',
+  roar: '<path d="M3.5 9.5v5h3l5 4v-13l-5 4z"/><path d="M15 9a4 4 0 0 1 0 6M17.6 6.5a7.6 7.6 0 0 1 0 11"/>',
+  branch: '<path d="M3 20.5 20.5 6"/><path d="M11.3 13.7 10 8.5M14.8 10.8l4.6 1.4M7.2 17l-3.4-1.4"/><path d="M10 8.5c-.8-1.4-2.4-2-3.8-1.6 0 1.6 1.4 2.8 3.8 1.6zM19.4 12.2c1.4-.4 2.4.4 2.4 1.7-1.4.4-2.6-.3-2.4-1.7z"/>',
+  bench: '<path d="M3.5 12.5h17M3.5 8.5h17M5 12.5v7M19 12.5v7M6 8.5v4M18 8.5v4"/>',
+  swim: '<circle cx="16.5" cy="6.5" r="2"/><path d="M4 12.5 9 9.5l3.6 2.7 3-1.6"/><path d="M2.5 16.5c1.6 0 1.6-1.3 3.2-1.3s1.6 1.3 3.2 1.3 1.6-1.3 3.2-1.3 1.6 1.3 3.2 1.3 1.6-1.3 3.2-1.3 1.6 1.3 3 1.3M2.5 20.5c1.6 0 1.6-1.3 3.2-1.3s1.6 1.3 3.2 1.3 1.6-1.3 3.2-1.3 1.6 1.3 3.2 1.3 1.6-1.3 3.2-1.3 1.6 1.3 3 1.3"/>',
+  rapids: '<path d="M2.5 9c2.5 0 3-3 5.5-3s2.5 3 5 3 3-3 5.5-3c1.2 0 2 .6 3 1.6M2.5 14.5c2.5 0 3-3 5.5-3s2.5 3 5 3 3-3 5.5-3c1.2 0 2 .6 3 1.6M2.5 20c2.5 0 3-3 5.5-3s2.5 3 5 3 3-3 5.5-3c1.2 0 2 .6 3 1.6"/>',
+  ghost: '<path d="M6 20.5V10a6 6 0 0 1 12 0v10.5l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6z"/><path d="M10 10.5h.01M14 10.5h.01" stroke-width="2.4"/>',
+  hand: '<path d="M7.5 12.5V6a1.5 1.5 0 0 1 3 0v5M10.5 11V4.5a1.5 1.5 0 0 1 3 0V11M13.5 11V5.5a1.5 1.5 0 0 1 3 0v6M16.5 9.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1a6 6 0 0 1-4.9-2.6l-3.1-4.5a1.6 1.6 0 0 1 2.6-1.9l.9 1.2"/>',
+  chain: '<path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/>',
+  bone: '<path d="M7.5 9.5 14.5 16.5"/><path d="M7.5 9.5a2.2 2.2 0 1 1-2.8-2.8 2.2 2.2 0 1 1 2.8-2.8 2.2 2.2 0 1 1 2.6 2.6M14.5 16.5a2.2 2.2 0 1 1 2.8 2.8 2.2 2.2 0 1 1-2.8 2.8 2.2 2.2 0 1 1-2.6-2.6"/>',
+  sleep: '<path d="M3.5 18.5h17M5 18.5v-4.5h14v4.5M7.5 14v-2.5a1.5 1.5 0 0 1 3 0V14"/><path d="M13.5 4.5h4l-4 4.5h4"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 16.9h.01"/>',
+  lock: '<rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+};
+
+/* the achievements. Distances are in metres and only formatted for showing (1609 m reads "1.0 mi" or "1.6 km") */
+const ACH = [];
+{
+  const A = (id, cat, name, desc, ic, o) => ACH.push({id, cat, name, desc, ic, ...o});
+
+  /* --- Deaths: every way the woods can end you --- */
+  A('d_head', 'death', 'Heads Up', 'Have your head bitten off by the monster.', 'jaw');
+  A('d_half', 'death', 'Wishbone', 'Get torn in half.', 'bone');
+  A('d_neck', 'death', 'Jugular', 'Have your throat torn out.', 'jaw');
+  A('d_claw', 'death', 'Ribbons', 'Get clawed to pieces.', 'claw');
+  A('d_stomp', 'death', 'Underfoot', 'Have your head crushed under the monster\'s foot.', 'foot');
+  A('d_crush', 'death', 'Dead Weight', 'Be crushed when the monster lands on you.', 'boulder');
+  A('d_ram', 'death', 'Roadkill', 'Get trampled by the monster at full speed.', 'feet');
+  A('d_bled', 'death', 'Red Trail', 'Bleed to death.', 'drop');
+  A('d_bledA', 'death', 'Disarmed', 'Lose an arm and bleed out.', 'drops');
+  A('d_bledL', 'death', 'Legless', 'Lose a leg and bleed out.', 'drops');
+  A('d_fell', 'death', 'Gravity Wins', 'Die from a fall.', 'fall');
+  A('d_rim', 'death', 'Edge of the World', 'Fall off the rim at the end of the world.', 'rim');
+  A('d_drown', 'death', 'Under', 'Drown.', 'bubbles');
+  A('d_shot', 'death', 'Friendly Fire', 'Get shot by one of your own.', 'aim');
+  A('d_bash', 'death', 'Improvised', 'Get beaten to death by the monster swinging something it picked up.', 'gun');
+  A('d_thrown', 'death', 'Incoming', 'Get killed by something the monster threw.', 'rock');
+  A('d_boulder', 'death', 'Flattened', 'Get flattened by a boulder.', 'boulder');
+  A('d_first', 'death', 'First Blood', 'Be the first to die in a night with at least three people.', 'drop');
+  A('d_quick', 'death', 'Blink', 'Die in the first minute of a night.', 'bolt');
+  A('d_dawn', 'death', 'So Close', 'Die in the last thirty seconds before dawn.', 'sun');
+  A('d_camp', 'death', 'Not Safe Here Either', 'Die in the light of a burning campfire.', 'fire');
+  A('d_grass', 'death', 'Found You', 'Die while lying hidden in tall grass.', 'grass');
+  A('d_swim', 'death', 'Nowhere to Swim', 'Be killed by the monster while you are in the water.', 'swim');
+  A('d_limbs', 'death', 'Flesh Wound', 'Die having lost two or more limbs.', 'bone');
+  A('d_mon', 'death', 'Hunter Becomes Hunted', 'Be killed while you are the monster.', 'claw');
+  A('d_kinds', 'death', 'Connoisseur', 'Die in 8 different ways.', 'skull', {c: 'dkinds', n: 8});
+  A('d_n10', 'death', 'Frequent Victim', 'Die 10 times.', 'skull', {c: 'deaths', n: 10});
+
+  /* --- Survival --- */
+  A('s_1', 'surv', 'First Light', 'Survive until dawn.', 'sun');
+  A('s_10', 'surv', 'Old Hand', 'Survive 10 nights.', 'sun', {c: 'surv', n: 10});
+  A('s_last', 'surv', 'Last One Standing', 'Be the only one left alive at dawn, out of three or more.', 'person');
+  A('s_all', 'surv', 'Nobody Left Behind', 'See dawn with everyone still alive, three or more of you.', 'crowd');
+  A('s_dark', 'surv', 'Nyctophile', 'Survive a night without ever holding a burning light.', 'moon');
+  A('s_thread', 'surv', 'By a Thread', 'Survive a night badly hurt.', 'heart');
+  A('s_limb', 'surv', 'Just a Scratch', 'Survive a night after losing a limb.', 'bandage');
+  A('s_long', 'surv', 'The Long Night', 'Survive a night of 45 minutes or more.', 'hourglass');
+  A('s_two', 'surv', 'Double Trouble', 'Survive a night with two monsters.', 'claw');
+  A('s_brutal', 'surv', 'No Mercy', 'Survive a night against a Brutal AI monster.', 'crown');
+  A('s_grass', 'surv', 'Blend In', 'Stay hidden in tall grass while the monster passes close by.', 'grass');
+  A('s_still', 'surv', 'Statue', 'Lie flat for a whole minute during a night.', 'sleep');
+  A('s_free', 'surv', 'Wriggle Free', 'Fight your way out of the monster\'s grip.', 'hand');
+  A('s_close', 'surv', 'Breathing Down Your Neck', 'Survive a night after the monster got within {d:3} of you.', 'eye');
+  A('s_selfbind', 'surv', 'Grit Your Teeth', 'Bind your own wound.', 'bandage');
+
+  /* --- Monster --- */
+  A('m_1', 'mon', 'First Taste', 'Kill someone as the monster.', 'claw');
+  A('m_10', 'mon', 'Apex', 'Kill 10 people as the monster.', 'claw', {c: 'kills', n: 10});
+  A('m_50', 'mon', 'Legend of the Woods', 'Kill 50 people as the monster.', 'crown', {c: 'kills', n: 50});
+  A('m_double', 'mon', 'Two for One', 'Kill two people within twenty seconds.', 'jaw');
+  A('m_five', 'mon', 'Insatiable', 'Kill five people in one night.', 'skull');
+  A('m_sweep', 'mon', 'Clean Sweep', 'Win a night as the monster with nobody left alive.', 'moon');
+  A('m_fast', 'mon', 'Quick Work', 'Win as the monster before half the night is gone.', 'bolt');
+  A('m_head', 'mon', 'Headhunter', 'Bite someone\'s head off.', 'jaw');
+  A('m_half', 'mon', 'Pull Apart', 'Tear someone in half.', 'bone');
+  A('m_stomp', 'mon', 'Stomp', 'Crush someone\'s head underfoot.', 'foot');
+  A('m_crush', 'mon', 'Death From Above', 'Land on someone and crush them.', 'fall');
+  A('m_ram', 'mon', 'Freight Train', 'Trample someone at full speed.', 'feet');
+  A('m_throw', 'mon', 'Fastball', 'Kill someone with something you threw.', 'rock');
+  A('m_boulder', 'mon', 'Boulder Dash', 'Kill someone with a thrown boulder.', 'boulder');
+  A('m_gun', 'mon', 'Wrong End', 'Throw a shotgun at someone and hit them.', 'gun');
+  A('m_bash', 'mon', 'Tool User', 'Kill someone by hitting them with something you picked up.', 'axe');
+  A('m_alone', 'mon', 'Ambush', 'Kill someone with nobody else within {d:40} of them.', 'eye');
+  A('m_camp', 'mon', 'Moth to a Flame', 'Kill someone in the light of a campfire.', 'fire');
+  A('m_water', 'mon', 'From the Deep', 'Kill someone while they are in the water.', 'wave');
+  A('m_tree', 'mon', 'Drop In', 'Kill someone moments after coming down from a tree.', 'tree');
+  A('m_climb', 'mon', 'Up a Tree', 'Climb a tree.', 'climb');
+  A('m_climb25', 'mon', 'Canopy Dweller', 'Climb 25 trees.', 'climb', {c: 'climbs', n: 25});
+  A('m_hide', 'mon', 'Thick Hide', 'See dawn as the monster after taking a beating.', 'heart');
+  A('m_pack', 'mon', 'Pack Hunter', 'Win a night as one of two monsters.', 'claw');
+
+  /* --- Exploration --- */
+  A('e_rim', 'expl', 'The End of the World', 'Reach the rim where the world drops away.', 'rim');
+  A('e_rim4', 'expl', 'Circumnavigator', 'Reach the rim to the north, east, south and west.', 'compass', {c: 'rims', n: 4});
+  A('e_far', 'expl', 'Far From Home', 'Get {d:800} from where you started the night.', 'map');
+  A('e_maps', 'expl', 'Well Travelled', 'Play a night on every kind of map.', 'map', {c: 'maps', n: 5});
+  A('e_barn', 'expl', 'Barn Find', 'Step inside a barn.', 'barn');
+  A('e_cabin', 'expl', 'Cabin Fever', 'Find a cabin.', 'cabin');
+  A('e_wreck', 'expl', 'Wreck', 'Find a wrecked car.', 'car');
+  A('e_camp', 'expl', 'Campsite', 'Find a campsite.', 'tent');
+  A('e_lamp', 'expl', 'Lamplight', 'Find one of the old lamps.', 'lamp');
+  A('e_places', 'expl', 'Property Inspector', 'Find every kind of place: barn, cabin, wreck, campsite and lamp.', 'compass', {c: 'places', n: 5});
+  A('e_roof', 'expl', 'Up on the Roof', 'Stand on the roof of a building.', 'roof');
+  A('e_wade', 'expl', 'Wet Feet', 'Wade into a river.', 'wave');
+  A('e_rapid', 'expl', 'White Water', 'Get into a river where it runs fast over the rocks.', 'rapids');
+  A('e_swim', 'expl', 'Into the Deep', 'Swim.', 'swim');
+  A('e_swim100', 'expl', 'Strong Swimmer', 'Swim {d:300} in all.', 'swim', {c: 'swim', n: 300, m: 1});
+  A('e_branch', 'expl', 'Snap', 'Break a branch off a tree.', 'branch');
+  A('e_kinds', 'expl', 'Scavenger', 'Carry 10 different kinds of thing.', 'gift', {c: 'items', n: 10});
+  A('e_gun', 'expl', 'Boomstick', 'Pick up a shotgun.', 'gun');
+  A('e_nvg', 'expl', 'Night Eyes', 'Put on night vision goggles.', 'goggles');
+  A('e_helm', 'expl', 'Hard Hat Area', 'Wear a helmet.', 'helmet');
+
+  /* --- Teamwork --- */
+  A('t_give', 'team', 'Sharing Is Caring', 'Give something to someone who asked for it.', 'gift');
+  A('t_give10', 'team', 'Quartermaster', 'Give away 10 things.', 'gift', {c: 'gives', n: 10});
+  A('t_ask', 'team', 'Mind If I Borrow That?', 'Ask someone for something and get it.', 'swap');
+  A('t_treat', 'team', 'Patch Job', 'Bind someone else\'s wound.', 'cross');
+  A('t_kindle', 'team', 'Keeper of the Flame', 'Light a cold campfire.', 'fire');
+  A('t_light', 'team', 'Rekindle', 'Light a torch that was lying on the ground.', 'torch');
+  A('t_borrow', 'team', 'Borrowed Fire', 'Light your torch from someone else\'s.', 'torch');
+  A('t_lend', 'team', 'Pass the Flame', 'Let someone light their torch from yours.', 'fire');
+  A('t_hit', 'team', 'Fight Back', 'Hurt the monster.', 'axe');
+  A('t_shoot', 'team', 'Good Shot', 'Shoot the monster.', 'aim');
+  A('t_save', 'team', 'Not Today', 'Hurt the monster while it has someone else in its grip.', 'hand');
+  A('t_kill', 'team', 'Monster Slayer', 'Land the blow that kills the monster.', 'star');
+  A('t_mob', 'team', 'Mob Justice', 'Help bring the monster down.', 'crowd');
+  /* what landed the last blow: guns hit hard, an axe hurts, a stick barely does anything (owner msg 93) */
+  A('t_kgun', 'team', 'Buckshot', 'Bring the monster down with a shotgun.', 'gun');
+  A('t_krev', 'team', 'Six Shooter', 'Bring the monster down with a revolver.', 'aim');
+  A('t_kaxe', 'team', 'Timber', 'Bring the monster down with an axe.', 'axe');
+  A('t_kstick', 'team', 'Twig Justice', 'Finish the monster off with a stick.', 'branch');
+  A('t_ridic', 'team', 'Against All Odds', 'Help bring down a Ridiculous monster.', 'crown');
+  A('t_dmg', 'team', 'Thorn in Its Side', 'Deal 300 damage to monsters in all.', 'axe', {c: 'mdmg', n: 300});
+  A('t_near', 'team', 'Stick Together', 'Spend five minutes of one night close to the others.', 'people');
+  A('t_crowd', 'team', 'Safety in Numbers', 'Stand close to three other living people.', 'crowd');
+
+  /* --- Social --- */
+  A('so_online', 'soc', 'Not Alone', 'Play a night with another real person.', 'people');
+  A('so_host', 'soc', 'Host', 'Host a night that someone else plays in.', 'flag');
+  A('so_join', 'soc', 'Guest', 'Join someone else\'s game.', 'door');
+  A('so_late', 'soc', 'Fashionably Late', 'Join a night that has already begun.', 'hourglass');
+  A('so_open', 'soc', 'Open Doors', 'Play a night in a game anyone can join.', 'door');
+  A('so_solo', 'soc', 'Me and the Machines', 'Play a night alone with AI.', 'person');
+  A('so_friend', 'soc', 'Friendship', 'Make a friend.', 'heart');
+  A('so_frnight', 'soc', 'Old Friends', 'Play a night in the same game as a friend.', 'people');
+  A('so_friends5', 'soc', 'Popular', 'Have 5 friends.', 'people', {c: 'friends', n: 5});
+  A('so_share', 'soc', 'Spread the Word', 'Share the game.', 'link');
+  A('so_invite', 'soc', 'You\'re Invited', 'Invite a friend to your game.', 'mail');
+  A('so_ghost', 'soc', 'Ghost Story', 'Keep watching for three minutes after you die.', 'ghost');
+
+  /* --- Look --- */
+  A('l_look', 'look', 'New Look', 'Change how you look in Customize.', 'shirt');
+  A('l_name', 'look', 'What\'s in a Name', 'Change your name.', 'person');
+  A('l_rand', 'look', 'Roll the Dice', 'Randomize your look.', 'dice');
+  A('l_camo', 'look', 'Camouflage', 'Play a night in camouflage.', 'shirt');
+  A('l_hockey', 'look', 'Friday Night', 'Play a night in a hockey mask.', 'mask');
+  A('l_sack', 'look', 'Scarecrow', 'Play a night with a sack over your head.', 'mask');
+  A('l_hats', 'look', 'Hat Collector', 'Play nights in 5 different hats.', 'hat', {c: 'hats', n: 5});
+  A('l_kits', 'look', 'Prepared', 'Start a night with each of the four starting kits.', 'torch', {c: 'kits', n: 4});
+  A('l_tall', 'look', 'Tall Tale', 'Play a night at the tallest height.', 'ruler');
+  A('l_short', 'look', 'Small Target', 'Play a night at the shortest height.', 'ruler');
+  A('l_feat', 'look', 'Specialist', 'Put everything you can into one feat.', 'muscle');
+
+  /* --- Milestones --- */
+  A('n_1', 'mile', 'Into the Woods', 'Play your first night.', 'moon');
+  A('n_10', 'mile', 'Regular', 'Play 10 nights.', 'moon', {c: 'nights', n: 10});
+  A('n_100', 'mile', 'Lives Out Here', 'Play 100 nights.', 'moon', {c: 'nights', n: 100});
+  A('n_mon10', 'mile', 'Usual Suspect', 'Be the monster in 10 nights.', 'claw', {c: 'monn', n: 10});
+  A('n_walk1', 'mile', 'Wanderer', 'Walk {d:1609} in the woods.', 'feet', {c: 'walk', n: 1609, m: 1});
+  A('n_walk10', 'mile', 'Long Walk', 'Walk {d:16093} in the woods.', 'feet', {c: 'walk', n: 16093, m: 1});
+  A('n_walk42', 'mile', 'Marathon', 'Walk {d:42195} in the woods.', 'feet', {c: 'walk', n: 42195, m: 1});
+  A('n_hour', 'mile', 'Night Owl', 'Spend an hour in the woods.', 'hourglass', {c: 'time', n: 3600, t: 1});
+  A('n_ach10', 'mile', 'Collector', 'Unlock 10 achievements.', 'trophy', {c: 'ach', n: 10});
+  A('n_achall', 'mile', 'Grimwood Legend', 'Unlock every other achievement.', 'crown', {c: 'ach'});
+
+  /* --- Secrets (hidden until unlocked) --- */
+  A('x_branch', 'secret', 'Of All Things', 'Die from running into a branch.', 'branch', {hid: 1});
+  A('x_veg', 'secret', 'Vegetarian', 'See dawn as the monster without killing anyone.', 'grass', {hid: 1});
+  A('x_treedawn', 'secret', 'Treehugger', 'Be up a tree as the monster when dawn breaks.', 'tree', {hid: 1});
+  A('x_photo', 'secret', 'Photo Finish', 'Survive the night with the monster within {d:6} of you at dawn.', 'sun', {hid: 1});
+  A('x_traitor', 'secret', 'Traitor', 'Kill one of your own.', 'skull', {hid: 1});
+  A('x_ffshot', 'secret', 'Wrong Target', 'Shoot one of your own.', 'aim', {hid: 1});
+  A('x_david', 'secret', 'Giant Slayer', 'Bring the monster down with something you threw.', 'rock', {hid: 1});
+  A('x_empty', 'secret', 'Empty Handed', 'Survive a night without ever holding anything.', 'hand', {hid: 1});
+  A('x_sleep', 'secret', 'Sleep Through It', 'Lie flat for the last minute of a night you survive.', 'sleep', {hid: 1});
+  A('x_leap', 'secret', 'Leap of Faith', 'As the monster, fall off the end of the world.', 'rim', {hid: 1});
+  A('x_sink', 'secret', 'Can\'t Swim', 'As the monster, drown.', 'bubbles', {hid: 1});
+  A('x_torch', 'secret', 'Hot Potato', 'Get killed by a thrown torch.', 'torch', {hid: 1});
+  A('x_fist', 'secret', 'Bare Knuckles', 'Finish the monster off with your bare hands.', 'hand', {hid: 1});
+}
+const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
+/* "every other achievement": the last one counts all the rest */
+ACH_BY.n_achall.n = ACH.length - 1;
+/* ===== Achievements: what unlocks them (the table is 96a-ach-data.js, the page and the toast 96c-ach-page.js) =====
+   Everything comes from the host's game, never from this page's guesses:
+   - the host's simulation notes the moments that matter with achNote(person, kind, data) (40-sim: using things,
+     hurting or killing the monster, shooting or hitting people with thrown things). That is an 'ach' event, sent
+     to every page with the night's other events; each page only looks at the ones about its own person.
+   - the night's own events ('dead', 'mdead', 'askr', 'end' with the results) arrive the same way.
+   - a few times a second this page looks at its own person as the host last sent it (where they are, what they
+     hold, swimming, hiding, up a tree) for the things that are about being somewhere or doing something for a while.
+   Kept on the device (store 'ach': {id: when}, 'achc': counters, 'achs': sets) and on the account when there is
+   one (op 'ach' in server/social.js, and with every night's totals). Never lost: unlocks only ever add up. */
+const ACHS = {got: store.get('ach', {}), c: store.get('achc', {}), sets: store.get('achs', {}), N: null, saveT: 0, syncT: 0, acc: 0, slow: 0};
+if (!ACHS.got || typeof ACHS.got != 'object') ACHS.got = {};
+if (!ACHS.c || typeof ACHS.c != 'object') ACHS.c = {};
+if (!ACHS.sets || typeof ACHS.sets != 'object') ACHS.sets = {};
+/* "no hat" was once counted as a hat for Hat Collector: take it out of the count (an unlock already earned stays) */
+if (ACHS.sets.hats && ACHS.sets.hats[0]) { delete ACHS.sets.hats[0]; ACHS.c.hats = Object.keys(ACHS.sets.hats).length }
+
+/* ---------- the store ---------- */
+function achSave() {
+  clearTimeout(ACHS.saveT);
+  ACHS.saveT = setTimeout(() => { store.set('ach', ACHS.got); store.set('achc', ACHS.c); store.set('achs', ACHS.sets) }, 400);
+}
+const achHas = id => !!ACHS.got[id];
+/* how many are unlocked (the table's own ones; the last, "every other", does not count itself) */
+const achDone = () => ACH.reduce((n, a) => n + (ACHS.got[a.id] && a.id != 'n_achall' ? 1 : 0), 0);
+/* unlock one. quiet: no toast (one that came from another device of this account) */
+function achGet(id, quiet) {
+  const a = ACH_BY[id];
+  if (!a || ACHS.got[id]) return false;
+  ACHS.got[id] = Date.now(); achSave();
+  if (!quiet && typeof achToast == 'function') achToast(a);
+  achCheck('ach');
+  achSyncSoon();
+  if (typeof achPageSync == 'function') achPageSync();
+  return true;
+}
+/* a counter: add to it, keep the best, or count the different things in a set */
+const achVal = k => k == 'ach' ? achDone() : +ACHS.c[k] || 0;
+function achCount(k, v = 1) { if (!(v > 0)) return; ACHS.c[k] = (+ACHS.c[k] || 0) + v; achSave(); achCheck(k) }
+function achBest(k, v) { if (!(v > (+ACHS.c[k] || 0))) return; ACHS.c[k] = v; achSave(); achCheck(k) }
+function achMark(k, item) {
+  const s = ACHS.sets[k] = ACHS.sets[k] || {};
+  if (item == null || s[item]) return;
+  s[item] = 1; ACHS.c[k] = Object.keys(s).length; achSave(); achCheck(k);
+}
+/* every achievement on this counter that has reached its number */
+function achCheck(k) { const v = achVal(k); for (const a of ACH) if (a.c == k && a.n && v >= a.n) achGet(a.id) }
+
+/* ---------- for the profiles page (95b-profiles reads these through typeof guards) ---------- */
+function achInfo(id) {
+  const a = ACH_BY[id]; if (!a) return null;
+  return {name: a.name, desc: achDesc(a), icon: achIcon(a, true), cat: a.cat};
+}
+const achTotal = () => ACH.length;
+function achMine() { const o = {}; for (const id in ACHS.got) if (ACH_BY[id]) o[id] = ACHS.got[id]; return o }
+/* the words, with distances in the player's units ({d:1609} is a distance in metres) */
+const achDesc = a => a.desc.replace(/\{d:(\d+)\}/g, (_, m) => typeof fmtDist == 'function' ? (+m < 200 ? fmtLen(+m) : fmtDist(+m)) : m + ' m');
+/* the icon: the glyph on a medallion (a dim one while locked) */
+function achIcon(a, on) {
+  return '<svg viewBox="0 0 24 24" class="achg' + (on ? ' on' : '') + '" aria-hidden="true">' + (ACH_IC[a.ic] || ACH_IC.star) + '</svg>';
+}
+
+/* ---------- the account ---------- */
+function achSyncSoon() { clearTimeout(ACHS.syncT); ACHS.syncT = setTimeout(achSync, 3000) }
+/* send this device's, get back every one the account has */
+function achSync() {
+  try {
+    if (typeof ACCT == 'undefined' || !ACCT.ready || !ME.tok || Net.kind != 'online') return;
+    acct('ach', {ach: achMine()});
+  } catch (e) {}
+}
+/* the server's answer (95-friends passes it here): unlocks from the account's other devices, without toasts */
+function achFromServer(m) {
+  if (!m || !m.ok || !m.ach || typeof m.ach != 'object') return;
+  let n = 0;
+  for (const [id, at] of Object.entries(m.ach)) if (ACH_BY[id] && !ACHS.got[id]) { ACHS.got[id] = +at > 1 ? +at : Date.now(); n++ }
+  if (n) { achSave(); achCheck('ach'); if (typeof achPageSync == 'function') achPageSync() }
+}
+
+/* ---------- the host notes a moment (40-sim). Only real people: the AI earns nothing ---------- */
+function achNote(e, k, o) {
+  if (!e || e.ai || !G.host || G.phase != 'play') return;
+  emit('ach', {...o, id: e.id, k});
+}
+
+/* ---------- this night ---------- */
+function achNight() {
+  const me = G.me, s = G.setup;
+  if (!me || !s) return null;
+  const mid = s.mid || s.seed || 'night';
+  if (ACHS.N && ACHS.N.mid == mid) return ACHS.N;
+  /* a new night (or this page has just come into one: joining, coming back) */
+  const N = ACHS.N = {mid, t0: G.t, late: G.t > 25 && !G.host, host: !!G.host, pos0: [...me.pos], last: [...me.pos], lit: 0, held: 0,
+    kills: [], lieT: 0, nearT: 0, hidT: 0, hidAt: -9, low: 0, close: 0, dmg: 0, treeAt: -99, wasTree: 0, walk: 0, swim: 0, ended: 0, deadT: 0, mon: !!me.mon};
+  /* how they came: their look and their kit */
+  const ap = me.ap || ME.ap || {};
+  if (!me.mon) {
+    if (ap.top == 3) achGet('l_camo');
+    if (ap.f == 2) achGet('l_hockey');
+    if (ap.f == 9) achGet('l_sack');
+    if (ap.hat | 0) achMark('hats', ap.hat | 0);   // 0 is no hat at all
+    achMark('kits', ap.st | 0);
+    if (ap.h >= 1.075) achGet('l_tall');
+    if (ap.h && ap.h <= .925) achGet('l_short');
+  }
+  return N;
+}
+const achAlive = e => e && typeof alive == 'function' && alive(e);
+const achD2 = (a, b) => hypot(a[0] - b[0], a[2] - b[2]);
+/* a burning campfire near a place */
+function achCampAt(p, R = 7) {
+  try { const r = structNear(p[0], p[2], 12); if (r && r.t == 'camp' && campLit(r)) { const f = fireP(r); return achD2(f, p) < R } } catch (e) {}
+  return false;
+}
+
+/* a few times a second (85-fx-camera-input's tick calls this): where your own person is and what they are doing */
+function achTick(dt) {
+  try {
+    if (G.phase != 'play' || !G.me || !G.setup) return;
+    const N = achNight(); if (!N) return;
+    ACHS.acc += dt; N.time = (N.time || 0) + dt;
+    if (ACHS.acc < .25) return;
+    const t = ACHS.acc; ACHS.acc = 0;
+    achLook(N, G.me, t);
+  } catch (e) { if (!achTick.warned) { achTick.warned = 1; console.warn('achievements:', e && e.message) } }
+}
+function achLook(N, me, t) {
+  const P = me.pos;
+  if (!achAlive(me)) {
+    /* watching the rest of the night after dying */
+    if (!me.mon && me.state == 'dead') { N.deadT += t; if (N.deadT >= 180) achGet('so_ghost') }
+    N.last = [...P]; return;
+  }
+  /* distance on foot or swimming (a jump of more than a few metres is being moved, not walking) */
+  const step = achD2(P, N.last); N.last = [...P];
+  if (step < 4 + 12 * t) { if (me.wsw) N.swim += step; else if (!me.mon && me.ground) N.walk += step }
+  if ((ACHS.slow += t) >= 5) {
+    ACHS.slow = 0;
+    if (N.walk > .5) { achCount('walk', round(N.walk)); N.walk = 0 }
+    if (N.swim > .5) { achCount('swim', round(N.swim)); N.swim = 0 }
+    achCount('time', 5);
+    achFriendNight();
+  }
+  if (me.wsw) achGet('e_swim');
+  if (me.wclb) N.climbOut = 1;
+  /* the rim, and how far from where the night began */
+  const rd = rimDist(P[0], P[2]);
+  if (rd > -12) { achGet('e_rim'); achMark('rims', ((round(atan2(P[2], P[0]) / (PI / 2)) % 4) + 4) % 4) }
+  if (achD2(P, N.pos0) > 800) achGet('e_far');
+  if (me.mon) { achMonLook(N, me); return }
+  /* what they carry */
+  const lt = me.lt, tl = me.tool;
+  if (lt && lt.lit) N.lit = 1;
+  if (lt || tl) N.held = 1;
+  for (const it of [lt, tl]) if (it && it.k) { achMark('items', it.k); if (it.k == 'shotgun') achGet('e_gun'); if (it.k == 'lamp') N.lamp = 1 }
+  if (me.nvg) { achMark('items', 'nvg'); achGet('e_nvg') }
+  if (me.helm) { achMark('items', 'helm'); achGet('e_helm') }
+  if (me.brb) achGet('e_branch');
+  /* places: once a second is enough */
+  N.pl = (N.pl || 0) + t;
+  if (N.pl >= 1) { N.pl = 0; achPlace(N, me) }
+  /* hurt */
+  if (me.life <= 25) N.low = 1;
+  /* lying flat, and hiding in tall grass with the monster close */
+  if (me.prone) N.lieT += t; else N.lieT = 0;
+  if (N.lieT >= 60) achGet('s_still');
+  const M = monsters().filter(achAlive);
+  let md = 1e9; for (const m of M) md = min(md, achD2(m.pos, P));
+  N.md = md;
+  if (md < 3) N.close = 1;
+  const low = me.prone || me.crouch;
+  const cover = low && typeof senseCover == 'function' ? senseCover(P, me.prone ? .35 : .95) : 0;
+  if (cover > .55) { N.hidAt = G.t; if (md < 8 && me.state == 'ok') { N.hidT += t; if (N.hidT >= 1.5) achGet('s_grass') } } else N.hidT = 0;
+  /* close to the others */
+  let near = 0, crowd = 0;
+  for (const h of hunters()) if (h !== me && achAlive(h)) { const d = achD2(h.pos, P); if (d < 12) near++; if (d < 8) crowd++ }
+  if (near) { N.nearT += t; if (N.nearT >= 300) achGet('t_near') }
+  if (crowd >= 3) achGet('t_crowd');
+}
+/* the places of the map (barns, cabins, wrecks, campsites, lamps) and their roofs, and the water */
+function achPlace(N, me) {
+  const P = me.pos, s = structAt(P[0], P[2]);
+  if (s && /^(barn|cabin|wreck|camp|lamp)$/.test(s.t) && achD2([s.x, 0, s.z], P) < (s.t == 'barn' ? 6.5 : 8)) {
+    achMark('places', s.t); achGet('e_' + s.t);
+    const B = typeof HOUSE != 'undefined' && HOUSE[s.t];
+    if (B && me.ground && P[1] > s.h + B.h - .3) achGet('e_roof');
+  }
+  if (typeof waterInfo == 'function') {
+    const w = waterInfo(P[0], P[2]);
+    if (w && P[1] < w.L - .15) {
+      if (w.kind == 'river' || w.kind == 'creek') achGet('e_wade');
+      if (w.kind == 'river' && w.turb > .4) achGet('e_rapid');
+    }
+  }
+}
+/* a friend (95-friends) is in this game with you */
+function achFriendNight() {
+  try {
+    if (typeof LB == 'undefined' || typeof frByFc != 'function' || Net.kind != 'online') return;
+    if (LB.players.some(p => p.id != Net.id && p.fc && frByFc(p.fc))) achGet('so_frnight');
+  } catch (e) {}
+}
+function achMonLook(N, me) {
+  const tree = me.state == 'tree';
+  if (tree && !N.wasTree) { achGet('m_climb'); achCount('climbs') }
+  if (tree) N.treeAt = G.t;
+  N.wasTree = tree;
+}
+
+/* ---------- the night's events (every page gets them: fxHook in 85-fx-camera-input, wrapped below) ---------- */
+function achEv(e) {
+  if (G.phase != 'play' && e.type != 'end') return;
+  const me = G.me; if (!me) return;
+  const N = achNight(); if (!N) return;
+  switch (e.type) {
+    case 'ach':
+      if (e.id === me.id) achMine1(N, me, e);
+      else if (e.k == 'u' && e.a == 'relight' && e.f === me.id && !me.mon) achGet('t_lend');   // someone lit their torch from yours
+      break;
+    case 'askr': if (e.ok) { if (e.b === me.id) { achGet('t_give'); achCount('gives') } else if (e.a === me.id) achGet('t_ask') } break;
+    case 'dead': achDead(N, me, e); break;
+    case 'mdead': if (e.id === me.id) achMonDead(N, me); break;
+    case 'end': if (e.R) achEnd(N, me, e.R); break;
+  }
+}
+/* the host noted something you did */
+function achMine1(N, me, e) {
+  if (e.k == 'u') {
+    if (e.a == 'treat' && e.h != null) { achGet('t_treat'); achCount('treats') }
+    if (e.a == 'self') achGet('s_selfbind');
+    if (e.a == 'kindle') { achGet('t_kindle'); achCount('kindles') }
+    if (e.a == 'lightit') achGet('t_light');
+    if (e.a == 'relight' && e.f != null) achGet('t_borrow');
+  } else if (e.k == 'hm') {
+    if (me.mon) return;
+    N.dmg = 1; achGet('t_hit'); achCount('mdmg', +e.d || 0);
+    if (e.w == 'shotgun' || e.w == 'revolver') achGet('t_shoot');
+    if (e.kh) achGet('t_save');
+    if (e.w == 'struggle') achGet('s_free');
+  } else if (e.k == 'mk') {
+    if (me.mon) return;
+    achGet('t_kill'); if (e.w == 'throw') achGet('x_david');
+    const K = {shotgun: 't_kgun', revolver: 't_krev', axe: 't_kaxe', stick: 't_kstick', none: 'x_fist'}[e.w];
+    if (K) achGet(K);
+  } else if (e.k == 'sp') {
+    const t = G.ents.find(x => x.id === e.t); if (t && !t.mon) achGet('x_ffshot');
+  } else if (e.k == 'th') {
+    const t = G.ents.find(x => x.id === e.t);
+    if (me.mon && t && !t.mon && e.it == 'shotgun') achGet('m_gun');
+  }
+}
+/* the kinds of death, by the cause the game records (90-menu-ui DIE has the words) */
+const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', ram: 'd_ram', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch'};
+const ACH_MONHOW = /^(head|half|neck|stomp|crush|ram|claw|bled)/;
+function achDead(N, me, e) {
+  const v = G.ents.find(x => x.id === e.id), how = String(e.how || ''), p = e.p || (v && v.pos) || [0, 0, 0];
+  if (e.id === me.id) { if (!me.mon) achDie(N, me, how, p); return }
+  if (!v || v.mon) return;
+  /* one of your own, killed by you (a shot, something thrown, a swing) */
+  if (!me.mon && v.killer === me.id && /^(shot|t_|m_)/.test(how)) achGet('x_traitor');
+  if (!me.mon || !achAlive(me)) return;
+  /* was it you? Held in your jaws, or you are the monster nearest to them */
+  let mine = v.by === me.id;
+  if (!mine && (ACH_MONHOW.test(how) || /^(t_|m_|fell|drowned)/.test(how))) {
+    const M = monsters().filter(m => m !== me && achAlive(m));
+    const d = achD2(me.pos, p), far = /^bled/.test(how) ? 40 : 14;
+    mine = d < far && M.every(m => achD2(m.pos, p) > d) && !(v.killer != null && G.ents.some(x => x.id === v.killer && !x.mon));
+  }
+  if (mine) achKill(N, me, v, how, p);
+}
+function achDie(N, me, how, p) {
+  let id = ACH_DIE[how];
+  if (/^bled/.test(how)) achGet('d_bled');
+  if (how == 'fell') id = rimDist(p[0], p[2]) > -3 || me.offEdge ? 'd_rim' : 'd_fell';
+  if (/^t_/.test(how) && how != 't_boulder' && how != 't_torch') {
+    const k = me.killer != null && G.ents.find(x => x.id === me.killer);
+    id = k && !k.mon ? null : 'd_thrown';
+  }
+  if (how == 't_boulder' || how == 't_torch') { const k = me.killer != null && G.ents.find(x => x.id === me.killer); if (!k || k.mon) achGet('d_thrown') }
+  if (/^m_/.test(how) && monsters().some(m => achD2(m.pos, p) < 6)) id = 'd_bash';
+  if (id) { achGet(id); achMark('dkinds', id) }
+  achCount('deaths');
+  /* when and where */
+  const H = hunters();
+  if (H.length >= 3 && !H.some(h => h !== me && !achAlive(h))) achGet('d_first');
+  if (G.t < 60) achGet('d_quick');
+  if (G.len && G.len - G.t < 30 && G.len - G.t >= -1) achGet('d_dawn');
+  if (achCampAt(p)) achGet('d_camp');
+  if (G.t - N.hidAt < 1.5 && me.prone) achGet('d_grass');
+  if ((me.wsw || me.under > .3) && ACH_MONHOW.test(how)) achGet('d_swim');
+  if (me.limb && me.limb.filter(x => !x).length >= 2) achGet('d_limbs');
+}
+/* you, the monster, got someone */
+function achKill(N, me, v, how, p) {
+  achGet('m_1'); achCount('kills');
+  N.kills.push(G.t);
+  if (N.kills.length >= 2 && G.t - N.kills[N.kills.length - 2] <= 20) achGet('m_double');
+  if (N.kills.length >= 5) achGet('m_five');
+  const K = {head: 'm_head', half: 'm_half', stomp: 'm_stomp', crush: 'm_crush', ram: 'm_ram'}[how];
+  if (K) achGet(K);
+  if (/^t_/.test(how)) { achGet('m_throw'); if (how == 't_boulder') achGet('m_boulder') }
+  if (/^m_/.test(how)) achGet('m_bash');
+  if (!hunters().some(h => h !== v && achAlive(h) && achD2(h.pos, p) < 40)) achGet('m_alone');
+  if (achCampAt(p)) achGet('m_camp');
+  if (v.wsw || v.under > .3) achGet('m_water');
+  if (G.t - N.treeAt < 4) achGet('m_tree');
+}
+function achMonDead(N, me) {
+  achGet('d_mon'); achMark('dkinds', 'd_mon'); achCount('deaths');
+  if (rimDist(me.pos[0], me.pos[2]) > -3) achGet('x_leap');
+  else if (me.drown || me.under > .5 || me.wsw) achGet('x_sink');
+}
+/* dawn, or the night is decided: the results (the same ones the end screen shows) */
+function achEnd(N, me, R) {
+  if (N.ended) return; N.ended = 1;
+  const P = R.P || [], M = R.M || [], s = G.setup || {}, opt = s.opt || {};
+  const p = P.find(x => x.id === me.id), m = M.find(x => x.id === me.id);
+  if (!p && !m) return;
+  achGet('n_1'); achCount('nights');
+  if (N.walk > .5) { achCount('walk', round(N.walk)); N.walk = 0 }
+  if (opt.map != null) achMark('maps', +opt.map);
+  /* who was there */
+  const real = P.filter(x => !x.ai).length + M.filter(x => x.n).length;
+  if (s.solo) achGet('so_solo');
+  if (real >= 2) { achGet('so_online'); if (N.host) achGet('so_host'); else achGet('so_join'); achFriendNight() }
+  if (N.late) achGet('so_late');
+  if (s.open) achGet('so_open');
+  const dawn = R.w == 'dawn';
+  if (m) {
+    achCount('monn');
+    const won = R.w == 'monster';
+    if (won) { achGet('m_sweep'); if (R.t < (R.len || G.len || 1e9) / 2) achGet('m_fast'); if (M.length >= 2) achGet('m_pack') }
+    if (dawn && m.ok) {
+      if (!m.k) achGet('x_veg');
+      if (me.state == 'tree') achGet('x_treedawn');
+      if (m.ml && m.lf < m.ml * .5) achGet('m_hide');
+    }
+    return;
+  }
+  if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (opt.tough == 3) achGet('t_ridic') }
+  if (!p.ok) return;
+  /* you saw the morning */
+  achGet('s_1'); achCount('surv');
+  const others = P.filter(x => x !== p);
+  if (P.length >= 3 && others.every(x => !x.ok)) achGet('s_last');
+  if (P.length >= 3 && P.every(x => x.ok)) achGet('s_all');
+  if (!N.lit) achGet('s_dark');
+  if (!N.held) achGet('x_empty');
+  if (N.low || p.lf < 30) achGet('s_thread');
+  if (p.lb && p.lb.some(x => !x)) achGet('s_limb');
+  if ((R.len || G.len) >= 2700) achGet('s_long');
+  if (M.length >= 2) achGet('s_two');
+  if (opt.hard == 3 && M.some(x => !x.n)) achGet('s_brutal');
+  if (N.close) achGet('s_close');
+  if (N.md < 6) achGet('x_photo');
+  if (N.lieT >= 60) achGet('x_sleep');
+}
+
+/* every event of the night passes here too (after the game's own handling; nothing here can break it) */
+{
+  const f0 = fxHook;
+  fxHook = e => { f0(e); try { achEv(e) } catch (err) { if (!achEv.warned) { achEv.warned = 1; console.warn('achievements:', err && err.message) } } };
+}
+
+/* ---------- outside the woods: your look and name, friends, sharing (once a second, cheap) ---------- */
+function achMenu() {
+  try {
+    const ap = JSON.stringify(ME.ap || {}), nm = ME.name || '';
+    const was = store.get('achap', null), wasN = store.get('achnm', null);
+    if (was == null) store.set('achap', ap); else if (was != ap && G.phase == 'menu') {
+      achGet('l_look'); store.set('achap', ap);
+      /* a feat raised to the top by the player (the look a new player is dealt can have one there already: that is not theirs) */
+      let W = {}; try { W = JSON.parse(was) || {} } catch (e) {}
+      const A = ME.ap || {};
+      if (['sp', 'str', 'ey', 'tg', 'sta', 'ft'].some(k => A[k] >= 5 && !(W[k] >= 5))) achGet('l_feat');
+    }
+    if (wasN == null) store.set('achnm', nm); else if (wasN != nm && nm) { achGet('l_name'); store.set('achnm', nm) }
+    if (typeof FR != 'undefined' && FR.fr) { const n = FR.fr.length; achBest('friends', n); if (n) achGet('so_friend') }
+  } catch (e) {}
+}
+setInterval(achMenu, 1000);
+for (const id of ['bShare', 'pcShare', 'bShareG', 'bFrShare']) { const b = $(id); if (b) b.addEventListener('click', () => achGet('so_share')) }
+/* counters that were already reached (an achievement added to the table after the counter passed it) */
+setTimeout(() => { for (const k of Object.keys(ACHS.c)) achCheck(k); achCheck('ach') }, 3000);
+/* ===== Achievements: the page, the toast and its sound =====
+   The page opens from its own button on the main menu and from the pause screen (over the night, which goes on
+   behind it online). Categories down the side (across the top on an upright phone), every achievement as a tile:
+   unlocked ones lit in ember with the day they came, locked ones dim with their progress, secret ones as ???.
+   Back, Esc, the controller's B and the browser's Back close it (98-back), like the other pages.
+   The toast: a small card at the top that says what you unlocked, with a soft bell, one at a time, then gone. */
+const ACHP = {cat: 'all', open: [], seen: +store.get('achseen', 0) || 0, q: [], showing: 0};
+
+/* ---------- the page ---------- */
+function achOpen(cat) {
+  try { audioInit() } catch (e) {}
+  if (typeof freePtr == 'function') freePtr();
+  if (cat) ACHP.cat = cat;
+  ACHP.open = [];
+  $('ach').hidden = false;
+  achDraw();
+  /* what came since you last looked is marked New this time; after that it is just unlocked */
+  ACHP.seenWas = ACHP.seen; ACHP.seen = Date.now(); store.set('achseen', ACHP.seen); achBtnSync();
+  if (DEV != 'touch') setTimeout(() => { const b = $('achCats').querySelector('[aria-selected=true]'); b && b.focus({preventScroll: true}) }, 30);
+}
+function achClose() {
+  if ($('ach').hidden) return;
+  $('ach').hidden = true;
+  if (DEV != 'touch') { const b = !$('pause').hidden ? $('bAchP') : !$('menu').hidden ? $('bAch') : null; b && !b.hidden && b.focus({preventScroll: true}) }
+}
+const achShown = a => !a.hid || achHas(a.id);
+/* progress of a counted one: [have, need] */
+function achProg(a) {
+  if (!a.c || !a.n) return null;
+  return [min(achVal(a.c), a.n), a.n];
+}
+const achFmtN = (a, v) => a.m ? (v < 200 ? fmtLen(v) : fmtDist(v)) : a.t ? (v >= 3600 ? (v / 3600).toFixed(v % 3600 ? 1 : 0).replace(/\.0$/, '') + ' h' : round(v / 60) + ' min') : String(v);
+const achDay = t => { try { return new Date(t).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}) } catch (e) { return '' } };
+/* the summary in the header, and the counts on the buttons */
+function achSum() {
+  const n = achDone() + (achHas('n_achall') ? 1 : 0), all = ACH.length, pct = round(100 * n / all);
+  $('achPct').textContent = pct + '%';
+  $('achCnt').textContent = n + ' of ' + all + ' unlocked';
+  $('achBar').style.width = (100 * n / all) + '%';
+}
+function achBtnSync() {
+  const n = achDone() + (achHas('n_achall') ? 1 : 0), all = ACH.length;
+  for (const id of ['achN', 'achNP']) { const s = $(id); if (s) s.textContent = n + '/' + all }
+  const fresh = Object.values(ACHS.got).filter(t => +t > ACHP.seen).length, b = $('achBadge');
+  if (b) { b.hidden = !fresh; b.textContent = fresh > 9 ? '9+' : fresh }
+}
+/* something changed (an unlock, another device's arriving): the page and the buttons follow */
+function achPageSync() { achBtnSync(); if (!$('ach').hidden) achDraw() }
+
+function achDraw() {
+  achSum();
+  /* the categories, with how many of each */
+  const C = $('achCats'), cats = [['all', 'All', 'trophy'], ...ACH_CATS];
+  if (C.children.length != cats.length) {
+    C.textContent = '';
+    for (const [k, name, ic] of cats) {
+      const b = el('button', 'achcat'); b.dataset.v = k; b.setAttribute('role', 'tab');
+      const i = el('i'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ACH_IC[ic] + '</svg>';
+      b.append(i, el('span', null, name), el('small'));
+      b.onclick = () => { if (ACHP.cat != k) { ACHP.cat = k; ACHP.open = []; achDraw(); $('achL').scrollTop = 0 } };
+      C.append(b);
+    }
+  }
+  for (const b of C.children) {
+    const k = b.dataset.v, L = k == 'all' ? ACH : ACH.filter(a => a.cat == k), n = L.filter(a => achHas(a.id)).length;
+    b.querySelector('small').textContent = n + '/' + L.length;
+    const on = k == ACHP.cat; b.setAttribute('aria-selected', on); b.classList.toggle('done', n == L.length);
+  }
+  /* the list: by category, unlocked first (newest first), then the nearest to done, the secrets last */
+  const Lst = $('achL'), top = Lst.scrollTop, foc = document.activeElement && Lst.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  Lst.textContent = '';
+  const groups = ACHP.cat == 'all' ? ACH_CATS : ACH_CATS.filter(c => c[0] == ACHP.cat);
+  for (const [k, name] of groups) {
+    const L = ACH.filter(a => a.cat == k);
+    const rank = a => achHas(a.id) ? 2e13 + (+ACHS.got[a.id] || 0) : !achShown(a) ? -1 : (p => p ? p[0] / p[1] : 0)(achProg(a));
+    L.sort((a, b) => rank(b) - rank(a) || ACH.indexOf(a) - ACH.indexOf(b));
+    if (ACHP.cat == 'all') {
+      const h = el('h3', 'achh'); h.append(el('span', null, name), el('small', null, L.filter(a => achHas(a.id)).length + ' of ' + L.length)); Lst.append(h);
+    }
+    const g = el('div', 'achg2');
+    for (const a of L) g.append(achTile(a));
+    Lst.append(g);
+  }
+  Lst.scrollTop = top;
+  if (foc) { const t = Lst.querySelector('[data-id="' + foc + '"]'); t && t.focus({preventScroll: true}) }
+}
+/* one achievement */
+function achTile(a) {
+  const got = achHas(a.id), shown = achShown(a), p = achProg(a), fresh = got && +ACHS.got[a.id] > (ACHP.seenWas ?? ACHP.seen);
+  const t = el('button', 'acht' + (got ? ' on' : shown ? '' : ' hid') + (ACHP.open.includes(a.id) ? ' open' : ''));
+  t.dataset.id = a.id; t.setAttribute('role', 'listitem');
+  const m = el('i', 'achm'); m.innerHTML = shown ? achIcon(a, got) : '<svg viewBox="0 0 24 24" aria-hidden="true">' + ACH_IC.question + '</svg>';
+  if (!got) m.insertAdjacentHTML('beforeend', '<svg class="achlk" viewBox="0 0 24 24" aria-hidden="true">' + ACH_IC.lock + '</svg>');
+  const tx = el('span', 'achtx');
+  tx.append(el('b', null, shown ? a.name : '???'), el('span', 'achds', shown ? achDesc(a) : 'A secret. It shows itself when you find it.'));
+  if (got) tx.append(el('small', 'achday', 'Unlocked ' + achDay(+ACHS.got[a.id])));
+  else if (p && shown) {
+    const r = el('span', 'achp'), bar = el('i'), u = el('u'); u.style.width = (100 * p[0] / p[1]) + '%'; bar.append(u);
+    r.append(bar, el('small', null, achFmtN(a, p[0]) + ' of ' + achFmtN(a, p[1]))); tx.append(r);
+  }
+  t.append(m, tx);
+  if (fresh) t.append(el('em', 'achnew', 'New'));
+  t.setAttribute('aria-label', (shown ? a.name + '. ' + achDesc(a) : 'Secret achievement') + (got ? ' Unlocked.' : p && shown ? ' ' + achFmtN(a, p[0]) + ' of ' + achFmtN(a, p[1]) + '.' : ' Locked.'));
+  /* a tap opens the whole description on small screens (it is cut to one line there) */
+  t.onclick = () => { const i = ACHP.open.indexOf(a.id); if (i < 0) ACHP.open.push(a.id); else ACHP.open.splice(i, 1); t.classList.toggle('open', i < 0) };
+  return t;
+}
+$('bAch').onclick = () => achOpen();
+$('bAchP').onclick = () => achOpen();
+$('bAchX').onclick = () => achClose();
+/* Esc: closes the page (first, before the night's own Esc handling sees it) */
+addEventListener('keydown', e => {
+  if (e.code != 'Escape' || $('ach').hidden || (typeof DLG != 'undefined' && DLG.on)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); achClose();
+}, true);
+/* the night carried on (the pause screen closed under it, a new screen came up): the page goes with it */
+setInterval(() => { if (!$('ach').hidden && G.phase != 'menu' && $('pause').hidden) achClose() }, 300);
+achBtnSync();
+
+/* ---------- the toast ----------
+   Unlocks that come together (the end of a night brings ten at once) are gathered into ONE card: the biggest
+   one's name, and how many came with it. Never more than a card at a time, never over the sunrise, never over a
+   friend's invite (it slides below the cards and the context prompt). Settings (game tab): pop-ups during the
+   night, only after it, or off; the bell on or off. With the Achievements page open the page itself shows them. */
+/* how much a moment matters: the monster's fall and the rare ones go first and give the card its name */
+const ACH_BIG = new Set(['t_kill', 't_kgun', 't_krev', 't_kaxe', 't_kstick', 'x_fist', 'x_david', 't_ridic', 'm_sweep', 's_last', 's_all', 'n_achall', 'e_rim']);
+const achRank = a => ACH_BIG.has(a.id) ? 3 : a.hid ? 2 : a.n ? 1 : 0;
+function achToast(a) {
+  const mode = S.achT || 'on';
+  if (mode == 'off') return;
+  if (!$('ach').hidden) { if (S.achSnd !== false) achChime(); return }   // the page shows it (marked New)
+  ACHP.q.push(a);
+  achToastPump();
+}
+/* can a card come up now? Not during the sunrise or a cutscene, not in a night when the player wants them after it */
+function achToastOK() {
+  if (G.phase == 'rise' || G.phase == 'cut') return false;
+  if ((S.achT || 'on') == 'end' && G.phase == 'play') return false;
+  return true;
+}
+function achToastPump() {
+  if (ACHP.showing || !ACHP.q.length || ACHP.gT) return;
+  if (!$('ach').hidden) { ACHP.q = []; return }
+  if (!achToastOK()) return;
+  /* a short breath first, so a burst of unlocks lands in one card */
+  ACHP.gT = setTimeout(() => { ACHP.gT = 0; achToastNext() }, 220);
+}
+setInterval(achToastPump, 400);
+function achToastNext() {
+  const B = ACHP.q.splice(0), T = $('achT');
+  if (!B.length || !$('ach').hidden) { ACHP.showing = 0; return }
+  if (!achToastOK()) { ACHP.q.unshift(...B); return }   // the sunrise began in the meantime: they wait for the results
+  ACHP.showing = 1;
+  /* the biggest first (in the order they came among equals) */
+  const R = B.map((x, i) => [x, i]).sort((p, q) => achRank(q[0]) - achRank(p[0]) || p[1] - q[1]).map(p => p[0]), a = R[0], more = B.length - 1;
+  T.textContent = '';
+  const m = el('i', 'achm'); m.innerHTML = achIcon(a, true);
+  if (more) m.append(el('em', 'achplus', '+' + more));
+  const tx = el('div', 'achtt');
+  tx.append(el('span', null, more ? (more + 1) + ' achievements unlocked' : a.hid ? 'Secret unlocked' : 'Achievement unlocked'), el('b', null, a.name));
+  if (more) tx.append(el('small', null, 'Also ' + R.slice(1).map(x => x.name).join(', ')));   // cut with … when long
+  T.append(m, tx);
+  T.setAttribute('aria-label', more ? (more + 1) + ' achievements unlocked: ' + B.map(x => x.name).join(', ') : 'Achievement unlocked: ' + a.name);
+  T.classList.remove('out'); T.hidden = false;
+  achToastPlace(1);
+  if (S.achSnd !== false) achChime();
+  const dur = (G.phase == 'play' ? 3200 : 3800) + (more ? 900 : 0);
+  clearTimeout(ACHP.tT); clearInterval(ACHP.pT);
+  /* friend cards can come and go while it is up: keep it clear of them */
+  ACHP.pT = setInterval(achToastPlace, 200);
+  ACHP.tT = setTimeout(() => {
+    T.classList.add('out');
+    setTimeout(() => { clearInterval(ACHP.pT); T.hidden = true; T.classList.remove('out'); setTimeout(() => { ACHP.showing = 0; achToastPump() }, 450) }, 260);
+  }, dur);
+}
+/* top centre, below anything already there: the friend notification cards (#nc) and the context prompt (#tip) */
+function achToastPlace(now) {
+  const T = $('achT'); if (T.hidden) return;
+  const w = T.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;
+  let y = 0;
+  const avoid = r => { if (r.height > 0 && r.right > x0 - 8 && r.left < x1 + 8) y = max(y, r.bottom + 8) };
+  const tip = $('tip'); if (tip && !tip.hidden && G.phase == 'play' && !$('hud').hidden) avoid(tip.getBoundingClientRect());
+  const nc = $('nc'); if (nc) for (const c of nc.children) avoid(c.getBoundingClientRect());
+  const top = y ? y + 'px' : '';
+  if (T.style.top != top) { T.classList.toggle('mv', !now); T.style.top = top }
+}
+/* the settings for it: Settings, Notifications, under the friends' ones (drawNotify is 95-friends.js) */
+{
+  const f0 = drawNotify;
+  drawNotify = p => {
+    f0(p);
+    const sv = f => v => { f(v); saveAll() };
+    p.append(setHead('Achievements'),
+      segCtl('Pop-ups', [['on', 'Right away'], ['end', 'After the night'], ['off', 'Off']], S.achT || 'on', sv(v => S.achT = v),
+        'A small card when you unlock one. After the night keeps the woods clear and shows them on the results. Off: find them on the Achievements page.'),
+      togCtl('Bell', S.achSnd !== false, sv(v => S.achSnd = v), 'A soft bell with each card.'));
+  };
+}
+/* a soft, low bell: three partials of a struck bowl, the second note a fourth above (quiet, through the master volume) */
+function achChime() {
+  try {
+    const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
+    const t0 = c.currentTime + .02;
+    const ring = (t, f, v) => {
+      for (const [k, g, d] of [[1, 1, 1.5], [2.76, .32, .7], [5.4, .12, .35]]) {
+        const o = c.createOscillator(), e = c.createGain();
+        o.type = 'sine'; o.frequency.value = f * k;
+        e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v * g, t + .006); e.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(e); e.connect(AU.m); o.start(t); o.stop(t + d + .05);
+      }
+    };
+    ring(t0, 392, .07); ring(t0 + .14, 523.25, .055);
+  } catch (e) {}
+}
+/* ===== What's new: the release notes players see (the page and the pop-up are 96e-news-page.js) =====
+   Every release adds one entry AT THE TOP (docs/work/README.md, Releasing). Rules for the words:
+   - only what a player notices, in the game's plain, friendly voice;
+   - never developer notes, test or file names, internal names, branch names or commit hashes;
+   - a short title, then a handful of one-line points, the biggest first.
+   id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
+   It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
+const NEWS = [
+  {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
+    'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',
+    'The monster can be killed: far less life (about 700 on Normal), and your weapon matters. Bare hands barely scratch it, a stick does little, an axe hurts, guns hit hard.',
+    'Choose how tough the monster is: Weak, Normal, Tough or Ridiculous, in the game setup\'s Advanced options.',
+    'This What\'s new page, and a short note like this one after each update. You can turn the note off.',
+    'Fixed a rare freeze when holding a flashlight on high graphics.'
+  ]},
+  {id: '2026-12-20', date: '2026-12-20', title: 'Steadier all round', items: [
+    'Your figure on the profile page no longer disappears when you turn it.',
+    'The monster\'s hands grip the trunk properly when it climbs.',
+    'AI players steer around fences and over bridges instead of getting caught on them.',
+    'Slow phones get more time to connect and to come back after reloading.'
+  ]},
+  {id: '2026-12-19', date: '2026-12-19', title: 'Smarter AI, safer water, and profiles', items: [
+    'AI players no longer freeze in place, and AI teammates work with you: they follow you, go their own way, and hand things over when you ask.',
+    'Water is no longer a death trap. You can climb out of rivers and ponds.',
+    'Every player has a profile. Search all players by name or code and add them as friends.',
+    'Lost your connection? You go straight back into your game.',
+    'Smoother movement, and better play on a slow or laggy connection.'
+  ]},
+  {id: '2026-12-18', date: '2026-12-18', title: 'Friends, water, and playing the monster', items: [
+    'Friends and parties: add friends, see who is online, invite them in one tap, and stay together from one game to the next.',
+    'Rivers, creeks and ponds: wade, swim, hold your breath, and try not to drown.',
+    'Playing the monster: climb trees hand over hand, throw rocks and boulders, see in the dark.',
+    'Game codes last as long as the game. Join a game at any time, or join an open game anyone can play.',
+    'Made for phones: menus that fit the screen, a back button that works, sharing, and feet and inches (metric in Settings).'
+  ]},
+  {id: '2026-12-17', date: '2026-12-17', title: 'A new forest', items: [
+    'A huge new forest: cliffs, creeks, ponds, trails, an old road, and the rim where the world drops into a misty chasm.',
+    'Lifelike people and a new monster, with eyes that catch your light.',
+    'A new main menu and a full Customize screen: your look, clothes, starting kit and feats.',
+    'A sunset before each night and a sunrise when it ends.',
+    'Snap branches off trees, and ask a teammate for what they are carrying.',
+    'The game keeps itself up to date.'
+  ]}
+];
+/* ===== What's new: the menu's tile, the page, and the note after an update (the words are in 96d-news.js) =====
+   - The main menu shows the latest update's title in a small tile (an ember dot while it is unread); it opens the page.
+   - The page lists every update, newest first. Back, Esc, the controller's B and the browser's Back close it (98-back).
+   - After an update, a returning player gets a short note on the main menu, once: the newest update's points, a way to
+     the page, and "Don't show this again". New players never get it (there is nothing "new" to them yet).
+   Stored on the device: 'newsSeen' (the id of the newest update this player has been shown) and 'newsOff'. */
+const NEWSP = {seen: store.get('newsSeen', null), off: !!store.get('newsOff', false), seenWas: null, t: 0, tries: 0, ret: null};
+
+/* "December 22, 2026" in the player's language (the date is a day, not a moment: read it at noon so no zone moves it) */
+const newsDay = (d, o) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, o || {year: 'numeric', month: 'long', day: 'numeric'}) } catch (e) { return d } };
+/* the updates newer than the one a player last saw. Never having seen one (everyone who played before this page
+   existed) means only the newest: there is no telling which of the older ones they lived through. */
+const newsAfter = seen => { if (seen == null) return NEWS.slice(0, 1); const i = NEWS.findIndex(n => n.id == seen); return i < 0 ? NEWS.slice() : NEWS.slice(0, i) };
+const newsUnseen = () => newsAfter(NEWSP.seen);
+/* small counts in words, the way the rest of the note reads */
+const newsNum = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
+const newsCap = t => t.charAt(0).toUpperCase() + t.slice(1);
+function newsMarkSeen() {
+  if (!NEWS.length || NEWSP.seen == NEWS[0].id) return;
+  NEWSP.seen = NEWS[0].id; store.set('newsSeen', NEWSP.seen); newsTile();
+}
+
+/* ---------- the tile on the main menu ---------- */
+function newsTile() {
+  const n = NEWS[0], b = $('bNews'); if (!b) return;
+  b.hidden = !n; if (!n) return;
+  $('newsHd').textContent = n.title;
+  $('newsDt').textContent = newsDay(n.date, {month: 'short', day: 'numeric'});
+  const unread = NEWSP.seen != n.id;
+  $('newsDot').hidden = !unread;
+  b.setAttribute('aria-label', 'What\'s new: ' + n.title + (unread ? '. New.' : ''));
+}
+
+/* ---------- the page ---------- */
+function newsOpen(was) {
+  try { audioInit() } catch (e) {}
+  if (typeof freePtr == 'function') freePtr();
+  if (DLG.on) dlgClose(true);
+  /* what was new when the page opened keeps its New mark this time */
+  NEWSP.seenWas = was !== undefined ? was : NEWSP.seen;
+  newsDraw();
+  $('news').hidden = false;
+  $('newsL').scrollTop = 0;
+  newsMarkSeen();
+  if (DEV != 'touch') setTimeout(() => $('bNewsX').focus({preventScroll: true}), 30);
+}
+function newsClose() {
+  if ($('news').hidden) return;
+  $('news').hidden = true;
+  if (DEV != 'touch' && !$('menu').hidden) { const b = $('bNews'); b && !b.hidden && b.focus({preventScroll: true}) }
+}
+function newsDraw() {
+  const L = $('newsL'); L.textContent = '';
+  /* New: what came since they last looked (a brand-new player has nothing New, only the Latest) */
+  const fresh = new Set(NEWSP.seenWas == null && !newsReturning() ? [] : newsAfter(NEWSP.seenWas).map(n => n.id));
+  NEWS.forEach((n, i) => {
+    const a = el('article', 'nwr' + (i == 0 ? ' top' : '')); a.setAttribute('role', 'listitem');
+    const side = el('div', 'nwd');
+    side.append(el('time', null, newsDay(n.date)));
+    if (fresh.has(n.id)) side.append(el('em', 'nwnew', 'New'));
+    else if (i == 0) side.append(el('em', 'nwlat', 'Latest'));
+    side.querySelector('time').dateTime = n.date;
+    const body = el('div', 'nwb');
+    body.append(el('h3', null, n.title));
+    const ul = el('ul');
+    for (const t of n.items) ul.append(el('li', null, t));
+    body.append(ul);
+    a.append(side, body);
+    L.append(a);
+  });
+}
+$('bNews').onclick = () => newsOpen();
+$('bNewsX').onclick = () => newsClose();
+/* Esc closes the page (before anything under it sees the key) */
+addEventListener('keydown', e => {
+  if (e.code != 'Escape' || $('news').hidden || DLG.on) return;
+  e.preventDefault(); e.stopImmediatePropagation(); newsClose();
+}, true);
+/* a night started under it (an invite accepted, a party leader starting): the page goes */
+setInterval(() => { if (!$('news').hidden && G.phase != 'menu') newsClose() }, 300);
+
+/* ---------- the note after an update ---------- */
+/* has this person played here before? (a night in their history, or anything unlocked) */
+const newsPlayed = () => !!(store.get('hist', null) || store.get('match', null) || Object.keys(store.get('ach', {}) || {}).length || +((store.get('achc', {}) || {}).nights) > 0);
+/* decided as the page loads, before this visit itself writes anything (an achievement for changing a look, say):
+   a first visit stays a first visit */
+NEWSP.ret = newsPlayed();
+const newsReturning = () => NEWSP.ret;
+/* quiet on the main menu: nothing loading, no warning, no dialog or page over it, not customizing */
+function newsCalm() {
+  if (G.phase != 'menu' || $('menu').hidden || $('mHome').hidden || !$('load').hidden || !$('warn').hidden || DLG.on) return false;
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'how', 'edit', 'cust']) { const e = $(id); if (e && !e.hidden) return false }
+  const u = $('upd'); if (u && !u.hidden) return false;
+  return true;
+}
+function newsPopup(force) {
+  const n = NEWS[0]; if (!n) return false;
+  if (!force && (NEWSP.off || NEWSP.seen == n.id)) return false;
+  const was = NEWSP.seen, unseen = newsUnseen(), more = max(0, unseen.length - 1);
+  const B = el('div', 'nwpop');
+  B.append(el('p', 'nwk', 'Updated ' + newsDay(n.date)), el('h3', null, n.title));
+  const ul = el('ul'), MAXI = matchMedia('(max-height:500px)').matches ? 3 : 4;   // a phone held sideways has room for three
+  for (const t of n.items.slice(0, MAXI)) ul.append(el('li', null, t));
+  B.append(ul);
+  const extra = n.items.length - MAXI;
+  if (extra > 0 || more) B.append(el('p', 'nwmore', [extra > 0 ? 'And ' + newsNum(extra) + ' more in this update.' : '', more ? newsCap(newsNum(more)) + (more == 1 ? ' earlier update' : ' earlier updates') + ' since you last played.' : ''].filter(Boolean).join(' ')));
+  /* the check box: a real button, so keys, touch and the controller all reach it */
+  const ck = el('button', 'nwck'); ck.type = 'button'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', 'false');
+  ck.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></svg></i>';
+  ck.append(el('span', null, 'Don\'t show this again'));
+  ck.onclick = () => ck.setAttribute('aria-checked', ck.getAttribute('aria-checked') != 'true');
+  /* however it closes, it has been seen; the box decides about next time */
+  const done = () => { newsMarkSeen(); NEWSP.off = ck.getAttribute('aria-checked') == 'true'; store.set('newsOff', NEWSP.off) };
+  const shown = dlgOpen({title: 'What\'s new', body: B, cls: 'news', focus: 1,
+    buttons: [['See all updates', 'sm', () => { done(); setTimeout(() => newsOpen(was), 0) }], ['Got it', 'big', done]], cancel: done});
+  /* the box sits at the left of the buttons' row */
+  if (shown) $('dlgR').prepend(ck);
+  if (shown) { if (typeof achChime == 'function') try { achChime() } catch (e) {} }
+  return shown;
+}
+/* a little after the main menu settles (and again if something else was in the way), once per page load */
+function newsWatch() {
+  clearInterval(NEWSP.t); newsTile();
+  if (!NEWS.length || NEWSP.seen == NEWS[0].id) return;
+  if (NEWSP.seen == null && !newsReturning()) { newsMarkSeen(); return }   // a new player: nothing is "new" to them
+  if (NEWSP.off) return;                                                   // they asked not to see it (the tile's dot still tells them)
+  let calm = 0;
+  NEWSP.t = setInterval(() => {
+    if (++NEWSP.tries > 600) { clearInterval(NEWSP.t); return }               // ten minutes on other screens: leave it to the tile
+    calm = newsCalm() ? calm + 1 : 0;
+    if (calm >= 3) { clearInterval(NEWSP.t); newsPopup() }                   // three quiet seconds on the main menu
+  }, 1000);
+}
+newsTile();
+/* not under the test harness (window.__T): scripts open it themselves */
+if (!window.__T) setTimeout(newsWatch, 1500);
 /* ===== Accessibility and sound options that live outside the renderer =====
    Text size (S.txt 1|2): the type scale grows a step (html.tx2, main.css).
    Less motion (S.calm): screens and buttons change without sliding or fading (html.calm, main.css).
@@ -14914,7 +16205,7 @@ addEventListener('focus', () => { if (!document.hidden) appBack() });
 /* something is over the game that needs the cursor */
 function uiBlocked() {
   if (typeof DLG != 'undefined' && DLG.on) return true;
-  for (const id of ['how', 'pause', 'set', 'adv', 'fr', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line']) {
+  for (const id of ['how', 'pause', 'set', 'adv', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line']) {
     const e = $(id); if (e && !e.hidden) return true;
   }
   const u = $('upd'); if (u && !u.hidden && !u.classList.contains('banner')) return true;
@@ -14929,7 +16220,7 @@ function freePtr() {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && uiBlocked()) freePtr() });
 
 /* arrow keys inside dialogs and small screens: the same spatial focus moves as the controller's D-pad (padNav) */
-const NAV_ROOTS = ['dlg', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line'];
+const NAV_ROOTS = ['dlg', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line'];
 addEventListener('keydown', e => {
   if (!/^Arrow/.test(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target;
@@ -14991,12 +16282,14 @@ const NAV = {on: !!(history.state && history.state.gw == 'guard'), self: 0};
 function navDeep() {
   if (!$('load').hidden || !$('warn').hidden) return false;
   if (DLG.on || G.phase != 'menu') return true;
-  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
   return false;
 }
 /* one step back: the thing on top first */
 function navStep() {
   if (DLG.on) { dlgCancel(); return }
+  if (!$('ach').hidden) { achClose(); return }   // achievements (96c-ach-page)
+  if (!$('news').hidden) { newsClose(); return }   // what's new (96e-news-page)
   if (!$('fr').hidden) { frClose(); return }
   if (!$('edit').hidden) { $('eD').click(); return }
   if (!$('set').hidden) { closeSet(); return }

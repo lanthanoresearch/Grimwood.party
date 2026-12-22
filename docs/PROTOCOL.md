@@ -144,6 +144,7 @@ friends and the push subscriptions; `at` (when they last changed) decides which 
 | `newcode {tok}` | A new recovery code (the old one stops working): `{code}`. Shown once. |
 | `save {tok, name?, ap?, set?, at, ach?}` | Store what changed. A new name is passed to friends at once. `ach`: achievements unlocked on this device (`{id: when}`, at most 400, ids of letters, digits and `_.-` up to 40 characters; only ever added to). |
 | `stat {tok, d:{n,s,k,m,t,w,x,mp}, ach?}` | A night finished: totals that follow the account (`n` nights, `s` survived, `k` kills as the monster, `m` a night as the monster, `t` seconds played, `w` metres walked, `x` shots, `mp` the map 0-9; one per 50 s). The first one also sets `st.f`, when they started playing. Reply `{ok, took, me}`: `took` 0 when it came too soon and was not counted (the page keeps it and sends it again; nights played offline or before signing in wait on the device the same way). |
+| `ach {tok, ach}` | Achievements (src/js/96b-ach.js): adds this device's (`{id: when}`, same rules as `save`) and answers `{ok, ach}` with every achievement the account has, so one unlocked on another device shows here too. 30 a minute. |
 | `look {fc}` | The name behind a friend code, before sending a request (a `?friend=` link asks first). |
 | `me`, `others`, `logout` | Read; sign out every other device; sign this device out. |
 | `forget {tok}` | Delete an account for good (a device's own fresh account after signing in with another). Never moves this socket to it. |

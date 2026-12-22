@@ -363,7 +363,7 @@ function achBlock(ach, mine) {
   const L = Object.entries(ach).filter(([id]) => typeof id == 'string').sort((a, b) => (+b[1] || 0) - (+a[1] || 0));
   const all = typeof achTotal == 'function' ? achTotal() : 0;
   const h = sec('Achievements', L.length ? (all ? L.length + ' of ' + all : L.length) : null);
-  if (!L.length) return [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')];
+  if (!L.length) { const o = [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')]; if (mine && typeof achOpen == 'function') { const m = frBtn('See them all', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; o.push(m) } return o }
   const g = el('div', 'pfach'), lim = PROF.achAll ? L.length : 12;
   for (const [id, at] of L.slice(0, lim)) {
     const i = achName(id), c = el('div', 'pfa1');
@@ -374,6 +374,7 @@ function achBlock(ach, mine) {
   }
   const out = [h, g];
   if (L.length > lim) { const m = frBtn('Show all ' + L.length, 'txt pfmore', () => { PROF.achAll = true; profDraw() }); m.dataset.k = 'achall'; out.push(m) }
+  if (mine && typeof achOpen == 'function') { const m = frBtn('Open the achievements page', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; out.push(m) }   // 96c-ach-page
   return out;
 }
 /* the feats (points on top of average) and what they start the night with */
