@@ -333,6 +333,11 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       achAdd(a, m.ach); save();
       return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
+    if (op == 'ach') {   // achievements: add this device's, answer with all of them (another device's unlocks come back here)
+      if (!allow('ach:' + a.id, 30, 60e3)) return reply({err: 'Too many requests. Try again in a minute.'});
+      achAdd(a, m.ach); save();
+      return reply({ok: 1, ach: a.ach});
+    }
     if (op == 'link') {   // "Use this account on another device": a code (and link) that works once, for ten minutes
       for (const [c, s] of signins) if (s.id == a.id || s.exp < Date.now()) signins.delete(c);
       let c = randCode(8); while (signins.has(c)) c = randCode(8);

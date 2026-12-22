@@ -58,6 +58,7 @@ function accsSave() { ACCT.accs = ACCT.accs.filter((a, i, L) => a && a.tok && a.
 const curAcc = () => ({tok: ME.tok, rc: ME.rc, id: ME.id, name: ME.name, fc: ME.fc, st: ME.st});
 Net.on.acct = m => {
   if (m.from != 'server') return;
+  if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
   const op = m.op;
@@ -71,7 +72,7 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
-    ACCT.ready = true; frStart(); setTimeout(statFlush, 1500);
+    ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
@@ -252,6 +253,7 @@ const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room =
 function frInvite(f) {
   const c = myGameCode(); if (!c) return;
   FR.invSent[f.id] = Date.now(); FR.invTo[f.id] = {code: c, at: Date.now()}; Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
+  if (typeof achGet == 'function') achGet('so_invite');   // achievements (96b-ach)
 }
 /* take an invite back: it goes from their notifications and their Friends panel */
 function frUninvite(f) {
