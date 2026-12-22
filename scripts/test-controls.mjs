@@ -58,6 +58,14 @@ const openCtl = async tab => { await E(`openSet('controls');ctlTab='${tab}';draw
 const slot = (n, s) => p.locator('#pane .kr2').filter({has: p.locator('.srl', {hasText: new RegExp('^' + n.replace(/[()]/g, '\\$&'))})}).locator('.key').nth(s);
 const resetBtn = n => p.locator('#pane .kr2').filter({has: p.locator('.srl', {hasText: new RegExp('^' + n.replace(/[()]/g, '\\$&'))})}).locator('.kz');
 const J = async s => JSON.parse(await E(`JSON.stringify(${s})`));
+/* a real wheel turn. It goes through the compositor, which on a loaded machine can take seconds to hand it to the page
+   (and the call itself can hang): wait for it until done() is true, and if it never comes send the page's own wheel
+   event, which the same listeners take */
+const wheel = async (dy, done) => {
+  await Promise.race([p.mouse.wheel(0, dy), new Promise(r => setTimeout(r, 3000))]);
+  for (let i = 0; i < 20 && !(await J(done)); i++) await p.waitForTimeout(150);
+  if (!(await J(done))) await E(`dispatchEvent(new WheelEvent('wheel',{deltaY:${dy},cancelable:true}));0`);
+};
 const shot = async name => { await p.screenshot({path: `${out}/${name}.png`}); console.log('shot', name) };
 
 await open();
@@ -81,11 +89,7 @@ if (want('kb')) {
   /* a mouse button and the wheel */
   await slot('Drop what you hold', 1).click(); await p.waitForTimeout(120); await p.mouse.move(640, 300); await p.mouse.down({button: 'middle'}); await p.mouse.up({button: 'middle'});
   check((await J(`bindsOf('kb','drop')[1]`)) == 'M1', 'mouse: middle click set as the second Drop');
-  await slot('Look left', 0).click(); await p.waitForTimeout(120); await p.mouse.move(640, 300); await p.mouse.wheel(0, 120);
-  /* the real wheel goes through the compositor, which on a loaded machine can take seconds to hand it to the page:
-     wait for it, and if it never comes send the page's own wheel event (the same listener takes both) */
-  for (let i = 0; i < 20 && await J('!!BCAP'); i++) await p.waitForTimeout(150);
-  if (await J('!!BCAP')) await E(`dispatchEvent(new WheelEvent('wheel',{deltaY:120,cancelable:true}));0`);
+  await slot('Look left', 0).click(); await p.waitForTimeout(120); await p.mouse.move(640, 300); await wheel(120, '!BCAP');
   /* the wheel already lowers the torch: it asks; keep it for both */
   const wst = await J(`JSON.stringify({BCAP,BCON:BCON&&{a:BCON.a,tok:BCON.tok},n:document.querySelectorAll('.bcon').length})`);
   const wc = await p.isVisible('#pane .bcon'); if (wc) await p.locator('#pane .bcon button', {hasText: 'Use it for both'}).click();
@@ -135,7 +139,7 @@ if (want('kb')) {
   /* the torch: T up, B (rebound) down */
   await fresh(); await E(`(()=>{const m=G.me;m.tool=null;m.lt={id:G.nid++,k:'torch',fuel:300,lit:1};refreshHold(m);TQ.lv=1;return 0})()`);
   await p.keyboard.press('KeyT'); const t1 = await J('torchLevel()'); await p.keyboard.press('KeyB'); const t2 = await J('torchLevel()');
-  await p.mouse.move(640, 360); await p.mouse.wheel(0, -120); await p.waitForTimeout(250); const t3 = await J('torchLevel()');
+  await p.mouse.move(640, 360); await wheel(-120, 'torchLevel()==2'); const t3 = await J('torchLevel()');
   check(t1 == 2 && t2 == 1 && t3 == 2, `keyboard night: T raises the torch, B (rebound) lowers it, the wheel raises it (${t1},${t2},${t3})`);
   /* the mouse: left uses, right aims, middle (rebound) drops (the canvas must be there to be clicked) */
   await E(`canvas.style.visibility='';0`); await fresh(); await E(`(()=>{const m=G.me;m.lt=null;m.tool={id:G.nid++,k:'axe'};refreshHold(m);return 0})()`);
