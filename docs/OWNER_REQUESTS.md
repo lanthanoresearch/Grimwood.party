@@ -332,6 +332,10 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **89.** There is a thing going on now where your usage goes twice as far. So take that into consideration, and obviously multiple weeks is ridiculous. I'm thinking like a day or two. So I don't know what needs to be sacrificed, but try not to reduce quality, but maybe faster.
 
+**90.** And the only other thing to add is, it's a game by LanTHANZero, so include that. That's like the game developers.
+
+**91.** I don't know how you can do it and not sacrifice quality, but please shorten the amount of time this will take. Or if the double value of your usage implements something, keep the quality. I'm just saying, like, it needs to be done in a reasonable amount of time, like 1 or 2 days.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
