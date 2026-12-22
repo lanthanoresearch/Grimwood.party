@@ -46,7 +46,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
  o1=vec4(0);
  #endif
  return;}}
- else{float ly=l;vec3 tint=vec3(1);if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else if(l<31.5){ly=3.;tint=vec3(2.6,2.1,1.1);}else if(l<32.5)ly=20.;else if(l<43.5){ly=19.;tint=l<41.5?vec3(1.3,.42,.32):l<42.5?vec3(.55,.85,.62):vec3(1.3,1.28,1.2);}else{ly=13.;tint=vec3(.7,.55,.42);}}
+ else{float ly=l;vec3 tint=vec3(1);if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else if(l<31.5){ly=3.;tint=vec3(2.6,2.1,1.1);}else if(l<32.5)ly=20.;else if(l<43.5){ly=19.;tint=l<41.5?vec3(1.3,.42,.32):l<42.5?vec3(.55,.85,.62):vec3(1.3,1.28,1.2);}else if(l<44.5){ly=13.;tint=vec3(.7,.55,.42);}else if(l<45.5)ly=21.;else if(l<46.5){ly=2.;tint=vec3(.42,.39,.36);}else{ly=21.;tint=vec3(.78,.86,.8);}}
   A=texture(uA,vec3(u,ly));vec4 n=texture(uN,vec3(u,ly));alb=A.rgb*A.rgb*tint;
   #ifndef BAKE
   #ifndef DEPTH
@@ -170,7 +170,7 @@ async function buildAssets(tick){
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];
  MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
- MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildFurMeshes();buildBldMeshes();buildBranchMeshes();sbInit();
+ MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildFurMeshes();buildBldMeshes();buildPaperMapMeshes();buildBranchMeshes();sbInit();
  await buildCharacters(tick);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);

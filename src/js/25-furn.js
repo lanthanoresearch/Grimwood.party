@@ -6,7 +6,7 @@
    boards: no hiding in it any more, and whoever was inside is out in the open.
    Extra material numbers (30-render SFS): 32 shingles; flat 35 glass, 36 blue tarp, 37 canvas, 38 red cloth,
    39 pale cloth, 40 orange nylon; painted boards 41 barn red, 42 forest green, 43 white; 44 dark stained wood. */
-const MAT = {SHINGLE: 32, GLASS: 35, TARP: 36, CANVAS: 37, RED: 38, WHITE: 39, ORANGE: 40, BARNRED: 41, GREEN: 42, WHITEP: 43, STAIN: 44, METAL: 20, ASH: 21, BLACK: 22, TICK: 23, LGREY: 25, IRON: 26, CLOTH: 28, HAY: 31};
+const MAT = {SHINGLE: 32, GLASS: 35, TARP: 36, CANVAS: 37, RED: 38, WHITE: 39, ORANGE: 40, BARNRED: 41, GREEN: 42, WHITEP: 43, STAIN: 44, BOARD: 45, SOOT: 46, BOARDG: 47, METAL: 20, ASH: 21, BLACK: 22, TICK: 23, LGREY: 25, IRON: 26, CLOTH: 28, HAY: 31};
 
 /* --- meshes --- (origin on the floor at the piece's centre, front toward +z) */
 function legsMesh(m, hx, hz, h, r, layer, inset = .05) { for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(m, [x * (hx - inset), h / 2, z * (hz - inset)], [r, h / 2, r], I3, layer, {us: .6}) }
@@ -93,7 +93,7 @@ function furBenchMesh() {   /* a workbench: thick top, a vice, tools on it, a sh
 function furBarrelMesh() { const m = new Mesh(); m.tube([[0, 0, 0], [0, .45, 0], [0, .9, 0]], [.3, .33, .3], 14, L.PLANK, {ur: 3, cap: L.PLANK}); for (const y of [.12, .78]) m.tube([[0, y, 0], [0, y + .04, 0]], [.31, .31], 14, MAT.IRON, {ur: 2}); return m }
 function furHayMesh() { const m = new Mesh(); box(m, [0, .27, 0], [.55, .27, .38], I3, MAT.HAY, {us: 1.2}); for (const x of [-.25, .25]) box(m, [x, .27, 0], [.008, .275, .385], I3, MAT.ASH); return m }
 function furStallMesh() {  /* a stall partition: a low plank wall with a post and a top rail, open in front */
-  const m = new Mesh(), R = rng(58), P = L.DEAD;
+  const m = new Mesh(), R = rng(58), P = MAT.BOARD;
   for (let i = 0; i < 6; i++) box(m, [0, .12 + i * .24, 0], [1.1, .11, .025], I3, P, {ou: R()});
   for (const x of [-1.1, 1.1]) box(m, [x, .8, 0], [.06, .8, .06], I3, P);
   box(m, [0, 1.6, 0], [1.15, .04, .05], I3, P);
@@ -101,7 +101,7 @@ function furStallMesh() {  /* a stall partition: a low plank wall with a post an
 }
 function furChestMesh() { const m = new Mesh(), P = MAT.STAIN; box(m, [0, .3, 0], [.5, .3, .3], I3, P); box(m, [0, .62, -.02], [.52, .03, .32], rotYXZ(0, -.04, 0), P); for (const x of [-.4, .4]) box(m, [x, .3, .305], [.03, .29, .005], I3, MAT.IRON); return m }
 function furWagonMesh() {
-  const m = new Mesh(), P = L.DEAD, R = rng(59);
+  const m = new Mesh(), P = MAT.BOARD, R = rng(59);
   for (let i = 0; i < 5; i++) box(m, [0, .75, -1.0 + i * .5], [.7, .03, .24], I3, P, {ou: R()});
   for (const s of [-1, 1]) box(m, [s * .72, .95, 0], [.03, .2, 1.25], I3, P);
   for (const [x, z] of [[-.85, -.75], [.85, -.75], [-.85, .75], [.85, .75]]) { const p = []; for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU; p.push([x, .45 + cos(a) * .44, z + sin(a) * .44]) } m.tube(p, p.map(() => .03), 5, P, {ur: 1}); for (let k = 0; k < 6; k++) { const a = k / 6 * PI; m.tube([[x, .45 + cos(a) * .42, z + sin(a) * .42], [x, .45 - cos(a) * .42, z - sin(a) * .42]], [.015, .015], 4, P, {ur: 1}) } }
@@ -186,9 +186,9 @@ const FT = {
   bench:    {mesh: furBenchMesh, box: [[0, 0, 1.02, .36, .82, .92], [-.92, -.27, .05, .05, 0, .9], [.92, -.27, .05, .05, 0, .9], [-.92, .27, .05, .05, 0, .9], [.92, .27, .05, .05, 0, .9]], top: .92, hide: [0, 0, 0, 'prone', .45], hp: 2, mv: 2, wl: L.PLANK},
   barrel:   {mesh: furBarrelMesh, box: [[0, 0, .3, .3, 0, .9]], top: .9, hp: 1, mv: 1, wl: L.PLANK},
   hay:      {mesh: furHayMesh, box: [[0, 0, .55, .38, 0, .54]], top: .54, hp: 1, mv: 1, wl: MAT.HAY, stack: 1},
-  stall:    {mesh: furStallMesh, box: [[0, 0, 1.15, .06, 0, 1.6]], hp: 2, mv: 0, see: 1, wl: L.DEAD},
+  stall:    {mesh: furStallMesh, box: [[0, 0, 1.15, .06, 0, 1.6]], hp: 2, mv: 0, see: 1, wl: MAT.BOARD},
   chest:    {mesh: furChestMesh, box: [[0, 0, .5, .3, 0, .62]], top: .64, hp: 2, mv: 1, wl: MAT.STAIN},
-  wagon:    {mesh: furWagonMesh, box: [[0, 0, .75, 1.3, .7, 1.15]], top: .78, hide: [0, 0, 0, 'prone', .45], hp: 3, mv: 0, wl: L.DEAD},
+  wagon:    {mesh: furWagonMesh, box: [[0, 0, .75, 1.3, .7, 1.15]], top: .78, hide: [0, 0, 0, 'prone', .45], hp: 3, mv: 0, wl: MAT.BOARD},
   pew:      {mesh: furPewMesh, box: [[0, -.05, 1.38, .27, 0, .48], [0, -.21, 1.38, .04, .48, 1.08]], hide: [0, .5, PI, 'prone', .55], hp: 2, mv: 0, seat: [0, .47, .05, 0], wl: MAT.STAIN},
   altar:    {mesh: furAltarMesh, box: [[0, 0, .98, .46, 0, 1.05]], top: 1.05, hp: 0, mv: 0, see: 1},
   lectern:  {mesh: furLecternMesh, box: [[0, 0, .25, .25, 0, 1.2]], hp: 1, mv: 1, wl: MAT.STAIN},

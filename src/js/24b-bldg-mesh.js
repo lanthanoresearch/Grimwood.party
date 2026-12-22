@@ -56,7 +56,7 @@ function bmFill(m, P, W, R, r) {
       }
     }
   };
-  const rotL = R.rot ? L.DEAD : null, side = W.s == 'r' || W.s == 'l';
+  const rotL = R.rot ? MAT.BOARDG : null, side = W.s == 'r' || W.s == 'l';
   if (mat == 'log') {
     const lay = rotL || L.OAK;
     courses(.27, side ? .135 : 0, (a, b, ya, yb, k) => {
@@ -69,10 +69,10 @@ function bmFill(m, P, W, R, r) {
     }, min(P.h, 99));
     /* the gable above the logs: weathered boards */
     if (P.roof == 'gable' && !side && W.s != 'i') {
-      boards(.21, (c, w, y0, y1) => { if (y1 > P.h) wBox(m, W, c, (max(y0, P.h - .05) + y1) / 2, .02, w / 2 - .006, (y1 - max(y0, P.h - .05)) / 2, .02, L.DEAD, {ou: r(), us: .8}) }, 99);
+      boards(.21, (c, w, y0, y1) => { if (y1 > P.h) wBox(m, W, c, (max(y0, P.h - .05) + y1) / 2, .02, w / 2 - .006, (y1 - max(y0, P.h - .05)) / 2, .02, MAT.BOARD, {ou: r(), us: .8}) }, 99);
     }
   } else if (mat == 'board' || mat == 'barn') {
-    const lay = rotL || (mat == 'barn' ? MAT.BARNRED : L.DEAD);
+    const lay = rotL || (mat == 'barn' ? MAT.BARNRED : P.boardL || MAT.BOARD);
     boards(.22, (c, w, y0, y1) => {
       if (!R.part && r() < .025) return;                                     /* a missing board here and there */
       const t1 = y1 - (r() < .06 ? r() * .4 : 0), t0 = y0 + (R.rot ? r() * .25 : 0);
@@ -91,8 +91,16 @@ function bmFill(m, P, W, R, r) {
     courses(.3, 0, (a, b, ya, yb, k) => {
       let c = a;
       while (c < b - .04) {
-        const l = min(b - c, .32 + r() * .38), top = R.top(c + l / 2), crumble = P.roof == 'none' && yb > top - .35 && r() < .45;
-        if (!crumble) wBox(m, W, c + l / 2, (ya + yb) / 2 + (r() - .5) * .02, (r() - .5) * .03, l / 2 - .012, .142, W.th + (r() - .5) * .02, L.STONE, {ou: r(), us: .55}, (r() - .5) * .03);
+        const l = min(b - c, .26 + r() * .4), top = R.top(c + l / 2), crumble = P.roof == 'none' && yb > top - .35 && r() < .45;
+        /* rough field stones, not cut blocks: uneven sizes, set in and out of the face, tilted; fire-blackened more the
+           higher they are (the roof burnt above them), rock-grey low down */
+        if (!crumble) {
+          const sh = (r() - .5) * .07, hy = .118 + r() * .03, soot = r() < .25 + .6 * clamp(ya / 2.4);
+          box(m, wP(W, c + l / 2, (ya + yb) / 2 + (r() - .5) * .04, sh), [l / 2 - .02 - r() * .02, hy, W.th + .01 + r() * .05],
+            m3m(wR(W, (r() - .5) * .05), rotYXZ((r() - .5) * .12, (r() - .5) * .1, (r() - .5) * .08)), soot ? MAT.SOOT : L.ROCK, {ou: r(), us: .5});
+          /* dark mortar in the joint behind it */
+          if (r() < .5) wBox(m, W, c + l / 2, ya + .01, -.02, l / 2, .03, W.th - .02, MAT.BLACK);
+        }
         c += l;
       }
     });
@@ -124,15 +132,15 @@ function bmFrame(m, P, W, o, r) {
       else for (let k = 0; k < 2; k++) { const sx = r() < .5 ? -1 : 1, sy = r() < .5 ? -1 : 1, L_ = .3 + r() * .5;
         box(m, wP(W, cx + sx * hx * (1 - L_ * .5), cy + sy * hy * (1 - L_ * .5), -.005), [hx * L_ * .55, hy * L_ * .45, .004], m3m(wR(W), rotYXZ(0, 0, (r() - .5) * 1.2)), MAT.GLASS) }
     }
-    if (o.board) for (let k = 0; k < 3; k++) { const y = y0 + .2 + k * (y1 - y0 - .4) / 2; box(m, wP(W, o.c, y, d + .02), [hw + .14, .085, .014], m3m(wR(W), rotYXZ(0, 0, (r() - .5) * .35)), L.DEAD, {ou: r()}) }
+    if (o.board) for (let k = 0; k < 3; k++) { const y = y0 + .2 + k * (y1 - y0 - .4) / 2; box(m, wP(W, o.c, y, d + .02), [hw + .14, .085, .014], m3m(wR(W), rotYXZ(0, 0, (r() - .5) * .35)), MAT.BOARD, {ou: r()}) }
     if (o.curtain) for (const s of [-1, 1]) wBox(m, W, o.c + s * (hw - .16 - r() * .1), (y0 + y1) / 2 + .05, -W.th - .04, .16 + r() * .08, (y1 - y0) / 2 + .05, .01, s < 0 ? MAT.RED : MAT.WHITE, {us: 1});
     /* a shutter on a log cabin, one of them hanging by a hinge */
-    if (P.mat == 'log' && !o.board) for (const s of [-1, 1]) { const hang = s > 0 && r() < .6; box(m, wP(W, o.c + s * (hw + .1 + hw / 2), (y0 + y1) / 2 - (hang ? .15 : 0), d + .03), [hw / 2, (y1 - y0) / 2, .02], m3m(wR(W), rotYXZ(0, 0, hang ? s * .35 : 0)), L.DEAD, {ou: r()}) }
+    if (P.mat == 'log' && !o.board) for (const s of [-1, 1]) { const hang = s > 0 && r() < .6; box(m, wP(W, o.c + s * (hw + .1 + hw / 2), (y0 + y1) / 2 - (hang ? .15 : 0), d + .03), [hw / 2, (y1 - y0) / 2, .02], m3m(wR(W), rotYXZ(0, 0, hang ? s * .35 : 0)), MAT.GREEN, {ou: r(), us: .9}) }
   }
 }
 /* torn edges: stubs of what was there, splinters, and wreckage on the floor both sides */
 function bmTorn(m, P, W, o, r) {
-  const [c0, c1, ya, yb] = opTorn(o), y0 = max(ya, 0), mat = P.mat, lay = mat == 'log' ? L.OAK : mat == 'barn' ? MAT.BARNRED : mat == 'clap' ? (P.paint || MAT.WHITEP) : mat == 'metal' ? MAT.LGREY : mat == 'stone' ? L.STONE : L.DEAD;
+  const [c0, c1, ya, yb] = opTorn(o), y0 = max(ya, 0), mat = P.mat, lay = mat == 'log' ? L.OAK : mat == 'barn' ? MAT.BARNRED : mat == 'clap' ? (P.paint || MAT.WHITEP) : mat == 'metal' ? MAT.LGREY : mat == 'stone' ? MAT.SOOT : P.boardL || MAT.BOARD;
   if (mat == 'board' || mat == 'barn') {
     for (let c = c0 + .11; c < c1; c += .22) {
       const lb = r() * .6, lt = r() * .5;
@@ -169,7 +177,7 @@ function bmSlope(m, P, S, keep, r, rot) {
   const runsT = (a) => { const out = []; let s = null; for (let t = 0; t <= Lt + 1e-6; t += .08) { const k = keep(min(t, Lt), a); if (k && s == null) s = t; if (!k && s != null) { out.push([s, t - .04]); s = null } } if (s != null) out.push([s, Lt]); return out.filter(q => q[1] - q[0] > .1) };
   if (P.rmat == 'shingle') {
     for (let t = .12; t < Lt; t += .21) for (const [a, b] of runs(t)) {
-      const lay = rot ? L.DEAD : MAT.SHINGLE;
+      const lay = rot ? MAT.BOARDG : MAT.SHINGLE;
       if (rot && r() < .3) continue;
       box(m, at(t, (a + b) / 2, -.03 + (r() - .5) * .006), [(b - a) / 2, .018, .13], m3m(Rm, rotYXZ(0, 0, 0)), lay, {ou: r(), us: .9});
     }
@@ -336,7 +344,7 @@ function bmPyramid(m, c, hw, h, layer) {
 function bmLeaf(P, o, k) {
   const m = new Mesh(), r = rng(o.id * 17 + 5), w = k == 'slide' || k == 'double' ? o.hw : o.hw * 2, h = o.y1 - .02;
   if (k == 'plank' || k == 'slide') {
-    const lay = k == 'slide' ? MAT.BARNRED : L.DEAD, n = max(3, round(w / .14));
+    const lay = k == 'slide' ? MAT.BARNRED : MAT.BOARD, n = max(3, round(w / .14));
     for (let i = 0; i < n; i++) box(m, [(i + .5) * w / n, h / 2, 0], [w / n / 2 - .004, h / 2 - (r() < .2 ? r() * .03 : 0), .02], I3, lay, {ou: r(), us: .9});
     const tr = k == 'slide' ? MAT.WHITEP : lay;
     for (const y of [.25, h - .25]) box(m, [w / 2, y, .03], [w / 2 - .03, .06, .015], I3, tr);

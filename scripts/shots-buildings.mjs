@@ -72,7 +72,7 @@ for (const v of views) {
   if (v.pre) await E(v.pre);
   const ok = await E(`(()=>{const q=${v.cv ? `__cv(...${JSON.stringify(v.cv)})` : `__bv(...${JSON.stringify(v.v)})`};if(!q)return 0;G.t=G.len*${process.env.T ?? .08};G.warm=1;window.__cam=q[0];window.__dir=norm(sub(q[1],q[0]));return 1})()`);
   if (!ok) { console.log('no', v.n); continue }
-  for (let i = 0; i < 4; i++) { await E(`draw(.016)`); lg('  frame ' + i + ' heap ' + await E(`(performance.memory?performance.memory.usedJSHeapSize/1e6|0:0)+' MB'`)) }
+  for (let i = 0; i < 4; i++) { await E(`draw(.016);gl.finish();0`); lg('  frame ' + i + ' heap ' + await E(`(performance.memory?performance.memory.usedJSHeapSize/1e6|0:0)+' MB'`)) }
   /* the canvas itself (kept under __T): cheaper than a page screenshot on a machine short of memory */
   const url = await E(`canvas.toDataURL('image/png')`);
   writeFileSync(`${out}/${v.n}.png`, Buffer.from(url.split(',')[1], 'base64'));

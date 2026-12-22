@@ -19,7 +19,7 @@ let emptyVAO;const FSV='out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_Vert
 function fsq(P,u){gl.useProgram(P.p);setU(P,u);gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3)}
 
 /* Every texture is painted at load: leaves, needles and twigs on canvas, bark/rock/soil in shaders, then normal-mapped on the GPU */
-const L={PINE:0,OAK:1,ROCK:2,LITTER:3,MOSS:4,DIRT:5,FROND:6,FERN:7,GRASS:8,TWIG:9,BUSH:10,RINGS:11,RUST:12,PLANK:13,BIRCH:14,MAPLE:15,DEAD:16,GRAVEL:17,STONE:18,PAINT:19,SHAKE:20,N:21};
+const L={PINE:0,OAK:1,ROCK:2,LITTER:3,MOSS:4,DIRT:5,FROND:6,FERN:7,GRASS:8,TWIG:9,BUSH:10,RINGS:11,RUST:12,PLANK:13,BIRCH:14,MAPLE:15,DEAD:16,GRAVEL:17,STONE:18,PAINT:19,SHAKE:20,BOARD:21,N:22};
 const GLN=`
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.31);}
 vec2 h2(vec2 p){return vec2(h1(p+3.7),h1(p.yx+91.3));}
@@ -107,6 +107,17 @@ async function bakeTextures(S,tick){
   float tn=h1(vec2(id,row+3.));vec3 wd=mix(vec3(.13,.11,.095),vec3(.32,.29,.25),tn*.7+g*.4)*(.75+.35*g2);
   float ms=smoothstep(.55,.7,pf(u+.3,7.,5)+(1.-k)*.25);c=mix(wd*k+vec3(.015,.012,.01)*(1.-k),vec3(.07,.09,.035)*(.7+.6*f3),ms*.65);
   c*=.6+.4*smoothstep(0.,.35,rf);h=k*(.35+.45*rf+.15*g)+ms*.1;}
+ else if(uL==21){/* sawn boards gone grey-brown outdoors (sheds, gables, barn insides): straight grain along v, darker
+   growth rings, a few knots, saw marks across, rain streaks and rusty nail holes; each board box shows its own slice (ou) */
+  float wv=pa(vec2(u.x,u.y),vec2(3.,1.),3)*.06;float gx=u.x+wv;float rg=pa(vec2(gx,u.y),vec2(64.,1.),4),rf=pa(vec2(gx+.3,u.y),vec2(180.,3.),3);
+  float ring=smoothstep(.55,.75,rg);vec3 kn=vor(vec2(gx*5.,u.y*2.),vec2(5,2));float knot=smoothstep(.13,.03,kn.x)*step(.78,kn.z),kr=smoothstep(.3,.12,kn.x)*step(.78,kn.z);
+  float saw=.5+.5*sin(u.y*420.+sin(u.y*31.)*3.+gx*9.);float tone=pf(vec2(gx*.7,u.y*.2),3.,3);
+  vec3 wd=mix(vec3(.105,.085,.068),vec3(.215,.18,.145),tone*.8+rf*.3)*(1.-.32*ring);wd=mix(wd,vec3(.07,.065,.06),smoothstep(.55,.8,pf(vec2(gx*2.,u.y*.15),8.,4))*.55);
+  wd*=.93+.07*saw;wd=mix(wd,vec3(.05,.035,.025),knot*.85);wd=mix(wd,wd*.7,kr*(1.-knot));
+  vec2 nq=vec2(fract(gx*2.)-.5,fract(u.y*1.5)-.5);float nl=length(nq*vec2(1.,.9));float nail=smoothstep(.035,.02,nl);float rust=smoothstep(.05,.0,abs(nq.x))*smoothstep(.0,-.25,nq.y)*smoothstep(-.4,-.05,nq.y);
+  wd=mix(wd,vec3(.13,.06,.03),rust*.35);wd=mix(wd,vec3(.04,.03,.025),nail);
+  wd=mix(wd,vec3(.16,.17,.12),smoothstep(.62,.75,pf(u+.37,7.,5))*.35);
+  c=wd;h=.5+.18*ring*-1.+.12*rf+.06*saw-.35*knot-.25*nail+.1*tone;}
  else{vec4 q=texture(uC,u);float a=q.a;vec3 k=pow(q.rgb,vec3(2.2));vec3 bl=pow(textureLod(uC,u,3.).rgb/max(textureLod(uC,u,3.).a,.05),vec3(2.2));c=a>.3?k:mix(uAvg,bl,step(.06,textureLod(uC,u,3.).a));o=vec4(c,a);return;}
  o=vec4(c,h);}`);
  const P2=prog(FSV,`in vec2 v;layout(location=0)out vec4 a;layout(location=1)out vec4 n;uniform sampler2D uS;uniform float uK,uF,uPx;float H(vec2 u){vec4 t=texture(uS,u);return uF>.5?dot(t.rgb,vec3(1.5,3.,1.))*t.a:t.a;}
@@ -115,7 +126,7 @@ async function bakeTextures(S,tick){
  const blank=tex2(1,1,gl.RGBA8),f2=gl.createFramebuffer();
  const up=(c)=>{const m=floor(Math.log2(c.width))+1,t=tex2(c.width,c.width,gl.RGBA8,{mips:m,rep:1});gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);return t};
  const paint={3:paintLitter,6:paintFrond,7:paintFern,8:paintGrass,9:paintTwig,10:paintBush,15:paintMaple},avg={6:[.012,.03,.012],7:[.03,.07,.012],8:[.08,.08,.025],9:[.05,.035,.025],10:[.02,.04,.012],15:[.09,.035,.01]};
- const K={0:5,1:5,2:4.5,3:3.4,4:2.1,5:4,6:5,7:4,8:3,9:5,10:5,11:2,12:2,13:4,14:2.4,15:5,16:4.5,17:3.6,18:3,19:3,20:4};
+ const K={0:5,1:5,2:4.5,3:3.4,4:2.1,5:4,6:5,7:4,8:3,9:5,10:5,11:2,12:2,13:4,14:2.4,15:5,16:4.5,17:3.6,18:3,19:3,20:4,21:3.5};
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
  for(let i=0;i<L.N;i++){let c=blank,h=blank;if(paint[i]){const r=paint[i](S);c=up(r[0]);if(r[1])h=up(r[1])}
   gl.viewport(0,0,S,S);gl.bindFramebuffer(gl.FRAMEBUFFER,sf);fsq(P1,{uL:i,uC:T(c,0),uH:T(h,1),uAvg:avg[i]||[0,0,0]});

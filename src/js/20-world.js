@@ -31,8 +31,11 @@ function reg(i,j){return regs.get(i*1000+j)}
 function buildRegions(land=1,map=1,obj=land){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
  /* wild woods far outnumber places: you can walk a long way before you find anything */
  const wild=['pine','pine','fir','old','old','dead','dead','thicket','birch','mixed','mixed','fir','birch','pine','old','rocks','dead','mixed'],plc=['barn','wreck','lamp','camp','cabin','shed','church','cabin','ranger','trailer','ruin','wreck','camp','shed'];
- MAPK=MAP_KIND[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=PLACE_SHARE[clamp(obj|0,0,3)],np=max(1,round(sh*base.length/(1-sh)));
- const bag=[...base];for(let k=0;k<np;k++)bag.push(plc[k%plc.length]);
+ MAPK=MAP_KIND[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=PLACE_SHARE[clamp(obj|0,0,3)];
+ /* the bag is copied until every kind of place has its share in it, whatever the density: on Few and Normal the rare
+    kinds (a chapel, a ranger station, a trailer, a ruin) turn up too, only less often than on Lots */
+ const rep=max(1,ceil(plc.length*(1-sh)/(sh*base.length))),np=max(1,round(sh*base.length*rep/(1-sh)));
+ const bag=[];for(let k=0;k<rep;k++)bag.push(...base);for(let k=0;k<np;k++)bag.push(plc[k%plc.length]);
  const ring=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){let t=bag[floor(hsh(i,j,11)*bag.length)];const r={i,j,t,x:(i+(hsh(i,j,12)-.5)*.5)*REG,z:(j+(hsh(i,j,13)-.5)*.5)*REG,yaw:hsh(i,j,14)*TAU};if(!i&&!j){r.t='over';r.x=r.z=0}regs.set(i*1000+j,r);REGL.push(r);if(max(abs(i),abs(j))==1)ring.push(r)}
  /* the first ring always has loot worth walking to; west stays wild for the sunset view */
  const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);reg(-1,0).t='pine';
@@ -45,8 +48,9 @@ function buildRegions(land=1,map=1,obj=land){regs=new Map();REGL=[];const n=ceil
  for(const r of REGL){const q=k=>hsh(r.i,r.j,40+k);/* in the buildings: on tables, benches, shelves and crates (24-bldg bldLoot) */if(BKIND[r.t])bldLoot(r,it,q,inner(r));
   if(r.t=='wreck'){it('flash',loc(r,-.28,.1,.76));if(q(3)<.6)it('bar',loc(r,.5,-3.1,.05));if(q(4)<.1)it('revolver',loc(r,.28,.1,.76),{ammo:6});if(q(7)<.7)it('tq',loc(r,.3,-.1,.74));if(q(8)<.12)it('helm',loc(r,.2,-.85,.76))}
   if(r.t=='camp'){it('stick',loc(r,1.5,1.7,.42));it('axe',loc(r,3.9,1.3,.42));if(q(7)<.5)it('tq',loc(r,-.3,.5,.06));if(q(9)<.5)it('torch',loc(r,1.9,2.1,.06),{fuel:300,lit:0});if(inner(r)&&!gun++||q(5)<.15)it('revolver',loc(r,.2,.3,.1),{ammo:6})}
+  /* a paper map in a car's glovebox or left at a camp (88-paper-map) */if(r.t=='wreck'&&q(11)<.12)it('pmap',loc(r,.3,.15,.8));if(r.t=='camp'&&q(12)<.15)it('pmap',loc(r,-.5,.7,.05));
   if(r.t=='lamp'){it('stick',loc(r,1.1,1.1,.06));if(q(6)<.3)it('bar',loc(r,1.6,.95,.48))}
-  if(edgeD(r.x,r.z)<WR-70)for(let k=0;k<5;k++){const x=r.x+(q(10+k)-.5)*REG,z=r.z+(q(20+k)-.5)*REG;it('stick',[x,terrainH(x,z)+.06,z])}};buildProps(rng((SEED*40503+17)>>>0),land,REGL.filter(r=>r.S));rasterMask()}
+  if(edgeD(r.x,r.z)<WR-70)for(let k=0;k<5;k++){const x=r.x+(q(10+k)-.5)*REG,z=r.z+(q(20+k)-.5)*REG;it('stick',[x,terrainH(x,z)+.06,z])}};/* at least two maps in every world: in the places nearest the middle */{const S_=REGL.filter(r=>r.S&&(BKIND[r.t]||r.t=='camp')).sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z));for(let k=0;ITEMS.filter(i=>i.k=='pmap').length<2&&k<S_.length;k++){const r=S_[k];if(ITEMS.some(i=>i.k=='pmap'&&hypot(i.p[0]-r.x,i.p[2]-r.z)<20))continue;it('pmap',BKIND[r.t]?bldLootAt(r,5):loc(r,-.5,.7,.05))}}buildProps(rng((SEED*40503+17)>>>0),land,REGL.filter(r=>r.S));rasterMask()}
 /* match options: which finds exist, and how many */
 function applyOpts(o){o=o||{};const G_={shotgun:'guns',revolver:'guns',fork:'heavy',axe:'heavy',flash:'flash',tq:'med',nvg:'nvg',helm:'helm',bar:'heavy'};ITEMS=ITEMS.filter(i=>!(G_[i.k]&&o[G_[i.k]]===false));const a=o.amt??1;if(a==0)ITEMS=ITEMS.filter(i=>!G_[i.k]||hsh(i.id,1,91)<.5);
  if(a>=2){const S=REGL.filter(r=>r.S),add_=[];let id=20000;const K=['flash','tq','bar','axe','fork','revolver','helm','shotgun','tq','flash'];for(const r of S){for(let k=0;k<(a==3?5:2);k++){const n=K[floor(hsh(r.i,r.j,95+k)*K.length)];if(o[G_[n]]===false)continue;const[x,z]=toW(r,(hsh(r.i,r.j,97+k)-.5)*3.4,r.t=='barn'?2.5-k*1.6:r.t=='cabin'?-.2+k*.5:r.t=='wreck'?-3.2-k*.5:-2.6-k*.6);add_.push({id:id++,k:n,p:[x,bldFloorAt(x,z,r.h)+.07,z],yaw:hsh(id,2,3)*TAU,...(n=='revolver'?{ammo:6}:n=='shotgun'?{ammo:2}:{})})}}ITEMS.push(...add_)}}
