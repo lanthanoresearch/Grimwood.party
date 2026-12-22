@@ -9,7 +9,7 @@ Read docs/work/monsters.md on stream/monsters too: the Beast and the Pale One ex
 ## 1. One monster, one ability
 | | Beast | Pale One | the Shrike (working name) |
 |---|---|---|---|
-| Ability (the sight button) | sees heat | sees sound | sees outlines |
+| Ability (the sight button) | sees heat | sees sound, and faintly life, while it is still and quiet | sees outlines |
 | Without it | normal eyes | nearly blind | cannot pick people out below it |
 | Moves | heavy, strong | a little faster (about 1.2x the Beast; 1.3x now) | flies and walks |
 | Life | full | about 80% | the least, about 65%; wings can be hurt |
@@ -21,6 +21,20 @@ The game says it with a symbol and a few words each (simple-ui.md): "Sees heat",
 - Outside Advanced stays only "Who is the monster" as today; set there, it fills the first row. The two never contradict each other.
 - Playing alone as the monster: the same rows, so you choose what you play as. Everyone in the lobby sees the choice (symbol and name).
 - Works for late joiners, a host change, saved setups, quick play, and old saved settings; old clients never break a night.
+
+## 2b. The Pale One senses life, and its own noise blinds it
+Message 114 (verbatim): "Second monster also kinda sees life but gets his vision messed up when he moves or makes noise."
+- With its sight on, standing still and silent, living things near it (people, the other monster, animals) show as a faint pulse of life, a
+  soft beat at the chest, not a body shape: close ones clear, far ones barely, gone past about 35 m or behind solid walls. Fear, running
+  and wounds beat faster and stronger; someone still and calm is only just there. The dead show nothing.
+- Its own movement and noise mess the picture up: walking blurs and ripples it, running, landing, striking and roaring tear it to static
+  with its own waves washing over everything, life pulses first of all. Stop, and it settles again over about a second and a half.
+  So it plays stop, listen, rush. Its clicks still show the woods for a moment at the price of the pulses.
+- Loud things close to it (a shot, someone banging, a scream) wash its picture out for a moment too: hunters can blind it with noise.
+- It must look intended and beautiful, never like a broken screen, and stay comfortable (the calm setting softens it; no hard flashing).
+- The AI plays by the same rule: it stops to sense, finds still people only near and only then, and is fooled while it runs or right after
+  a loud noise.
+- In the game's words: "Sees sound and life" and "Keep still to see".
 
 ## 3. The Shrike: a monster that flies and walks
 - **Flight you fully control.** Never a plane: let go and it hangs still in the air, wings beating. Move goes where you look, level;

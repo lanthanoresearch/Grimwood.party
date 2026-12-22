@@ -382,6 +382,8 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **113.** Also make sure that like you can set which monster is being played, which monster you're playing as or whatever in advanced settings, and make sure that there's a even like more advanced, like not more advanced, but like in advanced settings you can set which monster you're playing with or both. And then you can like set out of the two monsters which monster is which and stuff. Like you have full control over what monsters are playing. Maybe create a third monster that can fly, but I'm not really positive on that one or how exactly it works. I'm just thinking of monsters with different things, and each one should have like an ability. Like the main monster, his ability is see frickin' heat vision or whatever, like the standard monster. The other monster is more of a it can see sound, it can do that. It's a little bit faster than the normal monster, but its eyesight is a whole lot worse normally. And then you can make like a monster that can fly or something that can also walk. I don't know. Make sure that it's not like a flight, like a plane where you're always moving when you're in the air or something. Like you should have really good control over it. The disadvantage is you can't really see anybody from the ground. The advantage of that one should pretty much be like outlined night vision, where when you look with your ability, you don't really see heat, but you see everything outlined really clearly.
 
+**114.** Second monster also kinda sees life but gets his vision messed up when he moves or makes noise.
+
 
 ## Appendix: owner messages recorded elsewhere
 
