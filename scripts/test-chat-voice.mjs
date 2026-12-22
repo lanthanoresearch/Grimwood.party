@@ -3,7 +3,8 @@
 //   - game chat between adults in the lobby; personal details stopped (in the page and by the server); a minor's
 //     page gets no game chat and no voice, and the server never sends them any; the chat is gone after the game
 //   - voice: the peers connect, the voice is heard in the lobby; in a night it is louder near and quieter far,
-//     gone out of range, muffled and quieter through a cabin wall; the dead are not heard by the living
+//     gone out of range, muffled and quieter through a cabin wall; the dead are not heard by the living; a line in a
+//     night shows on the phone in your hand
 //   - masking: a 215 Hz voice with "Default male" arrives near 110 Hz at the other page
 //   - friend messages: two friends exchange an end-to-end encrypted message (the server only sees the box)
 // Screenshots go to .shots-chat/ (the chat panel, its tabs, the fading lines, the age question, settings).
@@ -217,10 +218,10 @@ await B.until(`$('vT').children.length>0`, 'the talking light shows who is talki
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
    draws the night with the chat lines, the talking names and the mic button instead.) */
-ok(await B.E(`[...$('chF').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows among the fading lines at the lower left');
+ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
 await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
-await B.E(`chatQuick(true);$('chQi').value='coming';0`); await sleep(200);
-ok(await B.E(`!$('chQ').hidden&&document.activeElement==$('chQi')`), 'Enter opens the quick line, ready to type'); await B.E(`chatQuick(false)`);
+await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
+ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
 
 /* ---------- leaving: the game's chat is gone ---------- */
 await B.E(`leaveGame()`);

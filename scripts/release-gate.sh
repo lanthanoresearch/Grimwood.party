@@ -1,38 +1,54 @@
 #!/bin/bash
 # Release gate: nothing goes live unless the game still builds, loads, starts a night and plays.
 # Owner (message 80): update the site in chunks over time, but it must always work and be playable.
-# Usage: scripts/release-gate.sh            (run from the repo root on the branch to release)
-# Exit 0 = safe to push. Every step is retried once: on a loaded machine headless Chromium can be killed for memory
-# ("Target crashed") and multi-client timings slip, which says nothing about the game.
+# Usage: scripts/release-gate.sh [test names...]   (run from anywhere in the branch to release; names: only those)
+# Exit 0 = safe to push (only a run without names covers everything). Every step is retried once: on a loaded machine
+# headless Chromium can be killed for memory ("Target crashed") and multi-client timings slip, which says nothing about
+# the game. The steps share nothing (own random ports, own temporary folders, the build is only read), so they run
+# side by side: NODE_JOBS tests without a browser, WEB_JOBS with one; a browser waits until there is memory for it.
 cd "$(dirname "$0")/.." || exit 1
-fail=0; log=$(mktemp -d)
-step() {   # step <name> <cmd...>: run, retry once, record
-  local n=$1; shift
+NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
+log=$(mktemp -d); only=" $* "
+renice -n -10 -p $$ >/dev/null 2>&1   # ahead of other work on a shared machine, when allowed
+want() { [ -z "${only// /}" ] || [[ "$only" == *" $1 "* ]]; }
+mem() { awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; }
+step() {   # step <seconds> <name> <cmd...>: run, retry once, record
+  local s=$1 n=$2 t0=$SECONDS; shift 2
   for try in 1 2; do
-    if timeout "${TMO:-1200}" "$@" > "$log/$n.log" 2>&1; then echo "  ok    $n"; return 0; fi
-    sleep 30   # a second try: on a loaded machine browsers get killed and multi-client timings slip
+    if timeout -k 20 "$s" "$@" > "$log/$n.$try.log" 2>&1; then echo "  ok    $n ($((SECONDS - t0)) s$([ $try = 2 ] && echo ', second try'))"; return 0; fi
+    [ $try = 1 ] && sleep 20
   done
-  echo "  FAIL  $n  ($(tail -n 2 "$log/$n.log" | tr '\n' ' ' | cut -c1-200))"; fail=1
+  echo "  FAIL  $n  ($(tail -n 2 "$log/$n.2.log" | tr '\n' ' ' | cut -c1-200))"; touch "$log/failed"
 }
-echo "release gate on $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD)"
-step build node scripts/build.mjs                       # also refuses duplicate top-level names
+pool() {   # pool <jobs> <MB free each needs> <seconds> <names...>
+  local j=$1 mb=$2 s=$3 n; shift 3
+  for n in "$@"; do
+    want "$n" && [ -f "scripts/$n.mjs" ] || continue
+    while [ "$(jobs -rp | wc -l)" -ge "$j" ]; do wait -n; done
+    if [ "$mb" -gt 0 ]; then for i in $(seq 60); do [ "$(mem)" -ge "$mb" ] && break; sleep 10; done; fi   # ten minutes at most
+    step "$s" "$n" node "scripts/$n.mjs" $([ "$n" = smoke ] && echo .smoke-gate) &
+    [ "$mb" -gt 0 ] && sleep 15   # let a browser take its memory before the next one looks
+  done
+  wait
+}
+echo "release gate on $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD)${1:+, only: $*}"
+step 600 build node scripts/build.mjs                       # also refuses duplicate top-level names
+[ -f "$log/failed" ] && { echo "GATE FAILED"; exit 1; }
 [ -d server/node_modules ] || (cd server && npm ci -s >/dev/null 2>&1)
-node --check server/server.js && node --check server/social.js && { [ ! -f server/chat.js ] || node --check server/chat.js; } || fail=1
-# game server, accounts, friends, profiles, the chat filter, water you can always get out of, GPU objects that pile up
-for t in test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds test-end-fenced test-monster-walls; do
-  [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs
-done
-# the page loads, both roles start a night and play, no page errors
-step smoke node scripts/smoke.mjs .smoke-gate
-# a night survives a reload and comes back (game server path), the back button never strands you
-for t in test-resume test-back test-share test-dialogs; do [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs; done
-# no text runs outside its box on any screen or pop-up, at every screen size (owner message 98)
-[ -f scripts/test-ui-fit.mjs ] && TMO=3000 step test-ui-fit node scripts/test-ui-fit.mjs .ui-fit-gate
+for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.js || { echo "  FAIL  server/$f.js does not parse"; touch "$log/failed"; }; done
+# without a browser: game server, accounts, friends, profiles, the chat filter, water you can always get out of, AI
+# senses, the monster's life, GPU objects that pile up, the fences round the frame loop, modes, gear
+pool "$NODE_JOBS" 0 2400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
+  test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
+  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear &
+# with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
+# back button never strands you; sharing, dialogs, the modes; no text runs outside its box or under another control on any screen or pop-up
+pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-resume test-back test-share test-dialogs test-modes test-modes-live test-cust-still test-ui-fit &
+wait
 # AI must not be worse than what is live (informational: these are statistical)
-for t in test-ai-stuck test-ai-teammates; do
-  [ -f scripts/$t.mjs ] && { timeout 1200 node scripts/$t.mjs > "$log/$t.log" 2>&1; echo "  info  $t: $(tail -n 1 "$log/$t.log")"; }
-done
+info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
+if [ ! -f "$log/failed" ]; then info test-ai-stuck & info test-ai-teammates & wait; fi
 git checkout -q -- index.html sw.js version.json manifest.webmanifest favicon.ico 2>/dev/null
 echo "logs in $log"
-[ $fail = 0 ] && echo "GATE PASSED" || echo "GATE FAILED"
-exit $fail
+if [ -f "$log/failed" ]; then echo "GATE FAILED"; exit 1; fi
+echo "GATE PASSED${1:+ (only: $*)}"
