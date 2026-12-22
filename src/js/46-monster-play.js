@@ -139,7 +139,7 @@ function bashHit(m) {
   for (const o of V) {
     const v = sub(o.pos, m.pos), sd = v[0] * lf[0] + v[2] * lf[2], dir = norm(add(mul(f, .7), mul(lf, (sd >= 0 ? 1 : -1) * .5))), P = o.rig && o.rig.w;
     emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: o.pos});
-    monHitH(m, o, (BASHD[k] || 20) * (.85 + random() * .3) * (o === H ? 1 : .8), dir, k == 'boulder' ? 1.4 : o === H ? 1.05 : .9, 'm_' + k, P && P.che ? [...P.che] : add(o.pos, [0, 1.2, 0]));
+    monHitH(m, o, (BASHD[k] || 20) * (.85 + random() * .3) * (o === H ? 1 : .8), dir, k == 'boulder' ? 1.4 : o === H ? 1.05 : .9, 'mb_' + k, P && P.che ? [...P.che] : add(o.pos, [0, 1.2, 0]));
     if (alive(o) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(o, floor(random() * 4));
   }
   m.ate = G.t;

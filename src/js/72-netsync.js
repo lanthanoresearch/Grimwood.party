@@ -460,8 +460,9 @@ function nsMonMove(m, I, dt) {
       m.vel = [f[0] * (5 + 11 * c), 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * (5 + 11 * c)]; m.ground = false; m.leapT = 2; m.noLatch = .25;
     }
   }
-  monHome(m, dt);
+  monHome(m, dt); monPounce(m, dt);
   moveBody(m, wx, wz, sp, m.ground ? (run ? 5 : 7) : .8, dt);
+  monWallBody(m);   // as the host does (46c): its body stays on its side of a wall
 }
 /* the input to the host: at once when something changes (a key, the direction you move in), else every 30 ms.
    Your page started moving you on it this very frame, so the host should start at the same moment of your time. */
