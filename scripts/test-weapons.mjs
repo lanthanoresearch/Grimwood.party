@@ -60,6 +60,11 @@ const aimAt = (pt, off = 0) => g.E(`(()=>{${AIM(pt, off)}return 0})()`);
 /* n frames, keeping the view on a point as things move */
 const follow = async (n, pt, off = 0) => { for (let i = 0; i < n; i += 3) await g.E(`(()=>{for(let f=0;f<${Math.min(3, n - i)};f++){${AIM(pt, off, 2)}T0+=1/30;logic(1/30)}return 0})()`) };
 const monChe = `(()=>{const M=monsters()[0],W=M.rig.w;return W&&W.che?mix3(W.che,W.pel,.3):add(M.pos,[0,1.8,0])})()`;
+/* from the ground you jab at what you can reach: its belly, with the creature standing over you (1.25 m). Its chest, 2.6 m
+   from your eyes for one 1.6 m away, is out of a jab's reach (2.2 m): the dot only found something on the way when an
+   idle arm swung across the line or the creature (its build is random) was a big one, so the old check passed or failed
+   by chance */
+const monBelly = `(()=>{const M=monsters()[0],W=M.rig.w;return W&&W.che?mix3(W.che,W.pel,.85):add(M.pos,[0,1.4,0])})()`;
 
 if (want('melee')) {
   const K = ['none', 'stick', 'bar', 'fork', 'axe', 'torch', 'flash', 'shotgun0', 'revolver0', 'rock', 'knife', 'hatchet', 'machete', 'spear', 'bat', 'shovel', 'sledge', 'pan'].filter(k => !arg('kinds', '') || arg('kinds', '').split(',').includes(k));
@@ -232,9 +237,10 @@ if (want('ground')) {
   /* on the ground: long things jab weakly, an axe barely; guns still fire, slower and less steady; a torch is laid down */
   for (const k of ['fork', 'axe', 'stick', 'none']) await tc('ground ' + k, async () => {
     const dmg = async (setup, wait) => {
-      await place(k, 0, setup); await monAt(0, 0, k == 'fork' ? 1.6 : 1.25); await step(wait); await aimAt(monChe); await step(1); await aimAt(monChe);
+      const tg = setup ? monBelly : monChe;
+      await place(k, 0, setup); await monAt(0, 0, k == 'fork' && !setup ? 1.6 : 1.25); await step(wait); await aimAt(tg); await step(1); await aimAt(tg);
       const dot = await g.E(`(()=>{const a=aimPoint(G.me);return a.who?1:0})()`);
-      const l0 = await g.E(`monsters()[0].life`); await g.E(`IN.e.atk=1;0`); await follow(40, monChe);
+      const l0 = await g.E(`monsters()[0].life`); await g.E(`IN.e.atk=1;0`); await follow(40, tg);
       const r = {d: l0 - await g.E(`monsters()[0].life`), dot, gnd: await g.E(`onGround(G.me)`)}; if (V) console.log('  ', k, setup || 'standing', r); return r;
     };
     let st = {d: 0}, cr = {d: 0};

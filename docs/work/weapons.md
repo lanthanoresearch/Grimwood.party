@@ -123,3 +123,10 @@ and fired (slower, less accurate). The aim dot and prompts reflect it. motion.md
   floor by the back wall, bat by the side wall, knife at the table's far corner, pan on the stove); a knife, hatchet,
   machete, pan, rock and flashlight reach a little further than a bare fist; limbs break by weapon (LIMB_BREAK:
   sledgehammer most, then axe and crowbar, hatchet, bat, machete, shovel).
+  Rest poses (seen with scripts/probe-held.mjs, out=.shots-gp/held-r1): a knife, machete, hatchet or pan hangs by the
+  thigh pointing ahead and down and a little out (LOWK, 11-rig); the rifle and shotgun rest at the low ready, muzzle
+  ahead and down, stock under the arm, clear of the thighs. Going down with a torch sets it on the ground beside you
+  (42b-ground layTorch): before, it was dropped from a hand already at the ground and the solver could fling it metres
+  away, sometimes into water. A pitchfork jab from the ground reaches like a spear's (GROUND_R .7).
+  Not seen: the new weapons in the game's own renderer. Every headless Chromium run that draws a frame
+  (scripts/shots-weapons.mjs, now with the rifle) was killed for memory on the shared test machine this round.
