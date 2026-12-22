@@ -358,6 +358,21 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   a notification when everything is finished, merged and live on grimwood.party.
 - Before calling it finished: focus on the details, review the whole game, and play-test it (docs/work/polish.md D).
 
+### Words and symbols (owner messages 110 to 112)
+- Players get what a thing is, and one short line of what it does only when they need it. Never how the game works, never
+  logistics (servers, restarts, who hosts), never a reason or an apology. A label is 1 to 3 words; a line under it at most
+  about 6 words, with no full stop. In full on purpose: the blood and gore warning, age, safety, privacy, reporting and
+  blocking, and what a button that cannot be undone destroys. `scripts/test-words.mjs` checks every screen.
+- One symbol means one thing everywhere: `IC` (90-menu-ui, 97-symbols), 24 px grid, one line weight. Names stay beside them.
+- What a row does is behind its "?": one line per name in `WHAT` (97-symbols). Hover or tap the "?", press ? or F1 on the
+  row, or Y on a controller. A new row in the setup of a game or in Settings needs a line there (that is all it needs).
+- Common choices stand outside; the rest is one step in: "Advanced options" for a game (monster health first), the
+  "Advanced" fold of a settings tab (`setFold`). Closed, it says only what is not standard.
+- Words over a night (85b-announce `say(big, seconds, small)`): what just happened, big; one fact under it. One at a time,
+  one place.
+- The same thing has the same name everywhere: the woods, a night, a game, the monster, players, the host, game code, friend
+  code, items, stop bleeding, Can't connect, Leave, Back, Done.
+
 ## Working rules
 - Edit `src/`, never `index.html` directly. Run `node scripts/build.mjs` to rebuild and `node scripts/smoke.mjs` to check
   (it must print `smoke ok`). Look at the screenshots it saves in `.smoke/`.
