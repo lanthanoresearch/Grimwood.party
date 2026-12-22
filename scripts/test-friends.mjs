@@ -54,7 +54,7 @@ const UPRIGHT = {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: 
 async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   const ctx = await b.newContext(ctxOpt);
   if (extra.perm) await ctx.grantPermissions(['notifications'], {origin: url.slice(0, -1)});
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(120000);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"med"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);

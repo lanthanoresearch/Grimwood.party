@@ -24,7 +24,7 @@ import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-lobby-host'); mkdirSync(out, {recursive: true});
-const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8').split(',').map(Number);
+const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8').replace('parts=', '').split(',').map(Number);
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
