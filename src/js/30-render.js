@@ -139,7 +139,8 @@ void main(){vec3 c=texture(uC,v).rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2
   vec3 b=vec3(.42,.47,.55)*(1.-exp(-lum*9.))*.6*smoothstep(12.,2.5,L)*(sky?0.:1.)+vec3(.75,.8,.88)*max(lum-.9,0.)*.12+vec3(.006,.008,.012);
   vec3 e=vec3(0);
   if(!sky)for(int i=0;i<16;i++){if(i>=uEN)break;vec4 q=uER[i],k=uEI[i];vec3 w=P-q.xyz;float d=length(w);float x=(d-q.w)/k.y;
-   float ring=exp(-x*x)+.16*exp(-max(-x,0.)*.25)*step(d,q.w);float sh=.3+.7*max(dot(nn,-w/max(d,.01)),0.);
+   float ring=exp(-x*x)+.07*exp(-max(-x,0.)*.9)*step(d,q.w)/* a thin wake behind the front only: the woods it has passed go dark again */
+    +(k.w<1.5?.9*exp(-d*d*.35)*smoothstep(.5,.05,q.w/max(k.z,1.)):0.)/* the one who made a people or gun sound glows where they stand while it is fresh */;float sh=.3+.7*max(dot(nn,-w/max(d,.01)),0.);
    float fl=.5+.5*texture(uNo,P.xz*.35+q.xz).r;/* grainy, like dust shaken loose */
    vec3 col=k.w<.5?vec3(.72,.88,1.):k.w<1.5?vec3(1.,.82,.6):k.w<2.5?vec3(.3,.42,.66):k.w<3.5?vec3(.45,.85,.85):vec3(.85,.45,.4);
    e+=col*ring*sh*fl*k.x*1.6;}

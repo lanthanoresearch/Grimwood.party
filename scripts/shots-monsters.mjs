@@ -60,35 +60,44 @@ if (only.includes('night')) {
   N.run(60); kill(); N.run(60); kill(); N.run(40);
   const R = N.E(`JSON.stringify(result('dawn'))`);
   console.log('  night of', N.E('Math.round(G.t)'), 's, result', R.length, 'bytes');
-  const g = await bootMenu(out, 1100, 640);
-  await g.E(`resScene(${R},false);0`);
-  /* the 3D scene behind is not drawn here (memory on the shared test machine): the screens themselves are what is checked */
-  await g.E(`canvas.style.visibility='hidden';document.body.style.background='#0b0d0c';for(const a of document.getAnimations())a.finish();0`);
-  ok(await g.p.isVisible('#bNMap'), 'the results offer the map of the night');
-  await g.shot('night-1-results');
-  await g.E(`$('bNMap').click();0`);
-  for (let i = 0; i < 120 && !(await g.E(`!!NMAP.land`)); i++) await sleep(250);
-  ok(await g.E(`!!NMAP.land`), 'the land is drawn');
-  await g.E(`for(const a of document.getAnimations())a.finish();0`);
-  await g.shot('night-2-map');
-  await g.E(`$('nmL').querySelector('.nmk').click();0`);
-  await g.shot('night-3-picked');
-  await g.p.setViewportSize({width: 390, height: 844}); await sleep(300);
-  await g.shot('night-4-phone');
-  await g.E(`nmClose();0`);
-  ok(await g.E(`$('nmap').hidden`), 'Back closes the map');
-  await g.close();
+  /* a desktop window, then a phone held sideways (touch), the owner's two ways of playing */
+  for (const [w, h, touch, tag] of [[1280, 720, 0, 'desk'], [844, 390, 1, 'phone']]) {
+    const g = await bootMenu(out, w, h, touch);
+    await g.E(`resScene(${R},false);0`);
+    /* the 3D scene behind is not drawn here (memory on the shared test machine): the screens themselves are what is checked */
+    await g.E(`canvas.style.visibility='hidden';document.body.style.background='#0b0d0c';for(const a of document.getAnimations())a.finish();0`);
+    ok(await g.p.isVisible('#nmT'), tag + ': the results show the map of the night');
+    for (let i = 0; i < 240 && !(await g.E(`!!NMAP.land`)); i++) await sleep(250);
+    ok(await g.E(`!!NMAP.land`), tag + ': the land is drawn');
+    /* nothing on the results sits on top of anything else */
+    const lap = await g.E(`(()=>{const r=e=>e.getBoundingClientRect(),T=r($('tbl')),A=[...document.querySelectorAll('#end .rht>*,#bNMap,#tbl>.rw,#end .row>button')].filter(e=>e.offsetParent).map(e=>{let q=r(e);/* a row scrolled out of the table is clipped by it */if(e.classList.contains('rw'))q={left:q.left,right:q.right,top:max(q.top,T.top),bottom:min(q.bottom,T.bottom)};return[e.id||e.className,q]}).filter(([,q])=>q.bottom>q.top);const L=[];
+      for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const[a,p]=A[i],[b,q]=A[j];if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1){if(/rw/.test(a)&&/rw/.test(b))continue;L.push(a+' / '+b)}}return L.join('; ')})()`);
+    ok(!lap, tag + ': nothing overlaps on the results' + (lap ? ' (' + lap + ')' : ''));
+    await g.E(`for(const a of document.getAnimations())a.finish();0`);
+    await g.shot(`night-${tag}-1-results`);
+    await g.E(`$('bNMap').click();0`);
+    await g.E(`for(const a of document.getAnimations())a.finish();0`);
+    const ov = await g.E(`(()=>{const a=$('nmC').getBoundingClientRect(),b=document.querySelector('.nms').getBoundingClientRect();return a.right>b.left+1&&a.bottom>b.top+1&&b.bottom>a.top+1?Math.round(a.right-b.left):0})()`);
+    ok(!ov, tag + ': the key does not cover the map' + (ov ? ' (' + ov + ' px)' : ''));
+    await g.shot(`night-${tag}-2-map`);
+    await g.E(`$('nmL').querySelectorAll('.nmk')[1].click();0`);
+    await g.shot(`night-${tag}-3-picked`);
+    await canvasPng(g, 'nmC', `night-${tag}-4-map-canvas`);
+    await g.E(`nmClose();0`);
+    ok(await g.E(`$('nmap').hidden`), tag + ': Back closes the map');
+    await g.close();
+  }
 }
 console.log(bad ? 'FAILED ' + bad : 'monsters shots ok');
 process.exit(bad ? 1 : 0);
 function abs(x) { return Math.abs(x) }
 /* the page at the menu only (no night started) */
-async function bootMenu(out, w, h) {
+async function bootMenu(out, w, h, touch) {
   const {createRequire} = await import('node:module'), {resolve} = await import('node:path'), {mkdirSync} = await import('node:fs');
   const {chromium} = createRequire(import.meta.url)('playwright');
   out = resolve(out); mkdirSync(out, {recursive: true});
-  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
-  const p = await b.newPage({viewport: {width: w, height: h}}), errs = [];
+  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--in-process-gpu']});
+  const p = await b.newPage({viewport: {width: w, height: h}, hasTouch: !!touch, isMobile: !!touch}), errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', '"low"') });
   await p.goto('file://' + resolve('index.html'));

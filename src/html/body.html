@@ -169,7 +169,7 @@
 <section id="nmap" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="nmH"><div class="card w nmc">
  <header class="vh"><button class="back" id="bNmX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="nmH">The night from above</h2></header>
  <div class="nmw"><canvas id="nmC" width="900" height="900" aria-label="Map of the night"></canvas>
-  <div class="nms"><p class="nmkey"><span><i class="k s"></i>Started</span><span><i class="k x"></i>Died</span><span><i class="k e"></i>Lived</span><span><i class="k m"></i>Monster</span><span><i class="k w"></i>Weapon</span><span><i class="k p"></i>Lamp or fire</span></p><div id="nmL" class="nml"></div></div></div>
+  <div class="nms"><p class="nmkey" id="nmKey"></p><div id="nmL" class="nml"></div></div></div>
 </div></section>
 <section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS">Skip, I know how to play</button></div></div></section>
 <!-- the site is full: a place in line, let in automatically when a place comes free -->
@@ -182,7 +182,7 @@
  <div class="row"><button class="sm" id="lnSolo">Play alone with AI instead</button><button class="txt" id="lnX">Leave the line</button></div>
 </div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
-<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><button class="sm ico nmb" id="bNMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/><path d="m11.2 10.2 2.6 2.6m0-2.6-2.6 2.6"/></svg><span>Map of the night</span></button><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
+<section id="end" class="ui" hidden><p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p><div class="rp"><div class="rh"><div class="rht"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p></div><button class="nmt" id="bNMap" aria-label="Map of the night: open it bigger"><canvas id="nmT" width="420" height="420"></canvas><span>Map of the night</span></button></div><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div></section>
 <section id="hist" class="ui scr" hidden><div class="card hcard"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
 <section id="warn" class="ui scr" hidden><div class="card"><h2>Before you go in</h2><p id="wP">This game has blood and gore in it. People get hurt, lose arms and legs, and die, and it is meant to be frightening. If you would rather not see that, this might not be the game for you.</p><div class="row"><button class="big" id="wY">I am fine with that</button><button class="txt" id="wN">Not for me</button></div></div></section>
 <section id="set" class="ui" hidden><div class="in">

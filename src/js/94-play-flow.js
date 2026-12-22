@@ -14,7 +14,7 @@ const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers bre
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
   ['Farmland', 'Old fields and lonely barns, with woods between the farms.']];
 const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, open: false, late: true, name: '', mk: ['b', 'b'], opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, open: false, late: true, name: '', mk: ['b', 'b'], opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1, tough: 1}};
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -847,7 +847,7 @@ function advSum(c, o) {
   $('advSum').textContent = [c.len + ' min', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : '')].join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = ['amt', 'obj', 'hard', 'comp'];
+const ADV_KEYS = ['amt', 'obj', 'hard', 'comp', 'tough'];   // every option under Advanced that Reset puts back
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
   return a.len == d.len && ADV_KEYS.every(k => (o[k] ?? 1) == d.opt[k]) && o.ff !== false && o.specM !== false && o.heat !== false && !Object.values(items).includes(false);

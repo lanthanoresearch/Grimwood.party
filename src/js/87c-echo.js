@@ -11,6 +11,8 @@
    buffer gives the world point under every pixel, so a wave front is lit where it meets real geometry. */
 const ECHO = {r: [], amb: 0, U: new Float32Array(64), I: new Float32Array(64), A: new Float32Array(24)};
 const ECHO_MAX = 16, ECHO_EDGE = 6;
+/* the touch button for its click: a mouth with sound rings going out (86-hud-touch tIc) */
+IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.6a4.8 4.8 0 0 1 0 6.8M13.4 5.6a9 9 0 0 1 0 12.8M16.8 2.8a13 13 0 0 1 0 18.4"/>';
 /* per sound: [how far its wave runs (m), how bright, colour kind: 0 people, 1 gunfire, 2 the Pale One's own, 3 water, 4 a monster] */
 const ECHO_SND = {
   scream: [60, 1, 0], shout: [48, .9, 0], hurt: [32, .8, 0], gasp: [14, .55, 0], sob: [12, .5, 0], grunt: [12, .5, 0], pant: [7, .35, 0],
@@ -69,7 +71,7 @@ function echoU(S) {
   for (const [q] of L) {
     const rad = max(.01, (T0 - q.t0) * q.sp), u = rad / q.R, fade = pow(clamp(1 - u), 1.3) * smooth(0, .05, T0 - q.t0);
     U.set([q.p[0], q.p[1], q.p[2], rad], n * 4);
-    I.set([q.I * fade, .35 + rad * .05, 0, q.k], n * 4); n++;
+    I.set([q.I * fade, .35 + rad * .05, q.R, q.k], n * 4); n++;
   }
   /* out of view: an edge glow toward the sound, for a second or so after it */
   let na = 0; const D = S.dir || CAMV.D, Rt = S.right, Up = S.up;

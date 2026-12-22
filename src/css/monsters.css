@@ -1,23 +1,31 @@
 /* the monster choice in game setup (39b-monsters) */
 .seg.mk button{padding:4px 6px}
-/* Map of the night, on the results (92b-night-map) */
-.nmb{justify-self:start;animation:fade 1s .6s both}
+/* Map of the night (92b-night-map): a small map beside the results' heading, and the big one over the results */
+#end .rh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+#end .rht{display:grid;gap:12px;min-width:0}
+.nmt{display:grid;gap:5px;justify-items:center;padding:0;background:none;border:0;color:var(--dim);font-size:13px;letter-spacing:.04em;cursor:pointer;animation:fade 1s .5s both}
+.nmt canvas{width:clamp(112px,13vw,176px);aspect-ratio:1;border-radius:10px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.6);display:block;transition:border-color .15s,transform .15s}
+.nmt:hover canvas,.nmt:focus-visible canvas{border-color:var(--em);transform:scale(1.03)}.nmt:hover,.nmt:focus-visible{color:var(--ink)}
 #nmap{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605;overflow:auto}
 .nmc{width:min(1180px,100%)}
-.nmw{display:grid;grid-template-columns:minmax(0,auto) minmax(220px,300px);gap:20px;align-items:start;justify-content:center}
-#nmC{width:min(82dvh,64vw);aspect-ratio:1;border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 50px rgba(0,0,0,.6);background:#0b0f0b;display:block}
-.nms{display:grid;gap:12px;align-content:start;max-height:82dvh;overflow:auto}
+.nmw{display:grid;grid-template-columns:minmax(0,min(82dvh,64vw)) minmax(220px,300px);gap:20px;align-items:start;justify-content:center}
+#nmC{width:100%;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 50px rgba(0,0,0,.6);background:#0b0f0b;display:block}
+.nms{display:grid;gap:12px;align-content:start;max-height:82dvh;overflow:auto;min-width:0}
 .nmkey{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--dim);font-size:14px;margin:0}
 .nmkey span{display:inline-flex;align-items:center;gap:6px}
-.nmkey .k{width:12px;height:12px;display:inline-block;border-radius:50%}
-.nmkey .k.s{background:#e8d6a8;box-shadow:0 0 0 2px #000}.nmkey .k.e{border:2.5px solid #9fc4d8}.nmkey .k.m{border:3px solid #d7261e}
-.nmkey .k.p{background:#f0b866;box-shadow:0 0 8px #f0b866}.nmkey .k.w{background:#e9e2cf;border-radius:1px;transform:rotate(45deg) scale(.8)}
-.nmkey .k.x{border-radius:0;background:linear-gradient(45deg,transparent 40%,#e0372a 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#e0372a 40% 60%,transparent 60%)}
+.nmkey .k{width:18px;height:18px;display:inline-block}
 .nml{display:grid;gap:4px}
-.nmk{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:rgba(236,229,214,.04);min-height:var(--hit-s,40px)}
-.nmk i{width:14px;height:4px;border-radius:2px}
-.nmk.mon i{height:5px;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.6) 3px 5px)!important}
+.nmk{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:rgba(236,229,214,.04);min-height:var(--hit-s,40px)}
+.nmk i{width:18px;height:4px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.nmk.mon i{height:6px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px)!important}
 .nmk b{font-weight:600}.nmk span{color:var(--dim);font-size:14px}
 .nmk[aria-pressed=true]{border-color:var(--ink);background:rgba(236,229,214,.1)}
-@media (max-aspect-ratio:1/1){.nmw{grid-template-columns:1fr}#nmC{width:min(92vw,62dvh);justify-self:center}.nms{max-height:none}}
-@media (max-height:500px) and (min-aspect-ratio:4/5){#nmap{padding:calc(6px + var(--st)) calc(12px + var(--sr)) calc(6px + var(--sb)) calc(12px + var(--sl))}.nmc .vh{min-height:36px}#nmC{width:min(80dvh,56vw)}.nms{max-height:80dvh}.nmw{gap:12px}}
+@media (max-aspect-ratio:1/1){.nmw{grid-template-columns:minmax(0,1fr)}#nmC{width:min(92vw,62dvh);justify-self:center}.nms{max-height:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #nmap{padding:calc(6px + var(--st)) calc(12px + var(--sr)) calc(6px + var(--sb)) calc(12px + var(--sl))}.nmc .vh{min-height:36px}
+ .nmw{grid-template-columns:minmax(0,min(80dvh,56vw)) minmax(180px,1fr);gap:12px}.nms{max-height:80dvh}
+ #end .rh{gap:10px}#end .rht{gap:6px}.nmt{font-size:11px;gap:3px}.nmt canvas{width:min(25vh,104px)}
+}
+/* the results on a phone (phone.css lays them out in rows): heading and small map, the table (scrolls inside itself), the buttons */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){#end .rp{grid-template-rows:auto minmax(0,1fr) auto}}
+@media (max-width:620px) and (orientation:portrait){.nmt canvas{width:min(26vw,110px)}}

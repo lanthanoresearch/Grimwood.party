@@ -250,6 +250,7 @@ function resScene(R, hist) {
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
   R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || (m.mt == 1 || R.M.some(q => q.mt == 1) ? MTYPES[m.mt == 1 ? 1 : 0].name : monName(m.sk ?? i, R.M.length)), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  if (typeof nmThumb == 'function') nmThumb(R);   /* the map of the night beside the heading (92b-night-map) */
   if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end');
