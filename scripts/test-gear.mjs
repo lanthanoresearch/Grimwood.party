@@ -64,6 +64,16 @@ const rest = J(`(()=>{const h=G.me,mx=maxLife(h);h.hurtT=-99;h.life=mx*.6;h.seat
 check(Math.abs(rest.a - rest.mx * .6) < .01, 'above 40% nothing comes back on its own');
 check(rest.b > rest.a + rest.mx * .1, 'resting (sitting) brings life back above that');
 
+/* --- 6b. the belt's tourniquet and the shotgun on your back --- */
+const car = J(`(()=>{const h=G.me;h.pk={med:0,rv:0,sg:0,tq:0};h.back=null;h.lt=null;h.tool={id:9e5+5,k:'shotgun',ammo:2};refreshHold(h);
+  const tq={id:9e5+6,k:'tq',p:[...h.pos]};G.items.push(tq);const ax={id:9e5+7,k:'axe',p:[...h.pos]};G.items.push(ax);takeItem(h,ax);const a1=[h.tool&&h.tool.k,h.back&&h.back.k];
+  takeItem(h,tq);const a2=[h.tool&&h.tool.k,h.pk.tq];h.wound=[.7,0,0,0];h.life=maxLife(h)*.5;doUse(h,{a:'self'});const a3=[h.wound[0],h.pk.tq];
+  const sw=slingFor(h);slingSwap(h);return{a1,a2,a3,sw:sw&&sw.s,a4:[h.tool&&h.tool.k,h.back,kitOfEnt(h)]}})()`);
+check(car.a1[0] == 'axe' && car.a1[1] == 'shotgun', 'picking up an axe puts the shotgun over your back');
+check(car.a2[0] == 'axe' && car.a2[1] == 1, 'a tourniquet picked up with full hands goes on the belt');
+check(car.a3[0] == 0 && car.a3[1] == 0, 'the belt tourniquet is used to stop the bleeding');
+check(car.sw && car.a4[0] == 'shotgun' && car.a4[1] == null, 'Use swaps the shotgun from your back into your hands');
+
 /* --- 7. the heat decoy pulls the AI monster in --- */
 const dc = J(`(()=>{const h=G.me,m=monsters()[0];h.tool={id:9e5+2,k:'decoy'};refreshHold(h);h.yaw=0;plantDecoy(h);const it=G.items.find(i=>i.id==9e5+2);
   G.t+=6;it.on=G.t-6;/* the person walks well away, out of sight; the monster is 30 m from the decoy with its heat sight on */

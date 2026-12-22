@@ -18,7 +18,7 @@ const OUTCN = ['Olive', 'Forest green', 'Brown', 'Black', 'Navy', 'Grey', 'Tan',
 const WEAR = {
   ol: [
     {txt: 'Just your shirt.', see: 1, heat: [1, 1, 1]},
-    {txt: 'A loose waterproof cape: it breaks up your outline, and dark colours hide you. It rustles.', see: .9, col: 1, heat: [1, .82, .9], spd: .985, noise: .14, cover: 1},
+    {txt: 'A loose waterproof cape: it breaks up your outline, and dark colours hide you. It rustles.', see: .84, col: 1, heat: [1, .82, .9], spd: .985, noise: .14, cover: 1},
     {txt: 'Shaggy strips in forest colours: the best way not to be seen. Heavy and slow; it hides only a little heat.', see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, cover: 2},
     {txt: 'Camouflage with a quilted lining: a bit of both, the best at neither.', see: .74, heat: [1, .7, .84], spd: .99, noise: .03, cover: 1},
     {txt: 'Light and quick to move in. It swishes, and does little for your heat.', see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, cover: 1},
@@ -109,7 +109,7 @@ function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, rule = o.kit | 0, its = o.items || {};
   let st = e.ap.st | 0; if (!kitAllowed(st, rule) || its[CARRY_TO[START_KIT[st]] || START_KIT[st]] === false) st = 0;
   const k = START_KIT[st] || 'torch', id = 40000 + e.id * 4;
-  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0}; e.rl = 0;
+  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = null;
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
@@ -131,9 +131,9 @@ const GUNS = {revolver: {cap: 6, one: 'round', many: 'rounds'}, shotgun: {cap: 2
    unfolds into a person-sized foil figure and warms up: to heat sight it is a person standing there, and an AI monster
    goes for it until it gets close enough to see what it is. It cools after a minute and a half. */
 const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rounds: 'rv', shells: 'sg'};
-const PK_MAX = {med: 2, rv: 24, sg: 12};
+const PK_MAX = {med: 2, rv: 24, sg: 12, tq: 2};
 const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
-const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0});
+const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
 const ammoOf = o => clamp((o && o.ammo) ?? 2, 0, 3);
 /* nothing more of it fits (the take is not offered) */
 function beltFull(e, it) { const k = it.k == 'med' ? 'med' : AMMO_FOR[it.k] ? PK_OF[it.k] : null; return !!k && pkOf(e)[k] >= PK_MAX[k] }
@@ -154,6 +154,9 @@ function gearStep(e, dt) {
     e.rl = (e.rl || 0) + dt;
     if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
   } else e.rl = 0;
+  /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */
+  const A = e.ai;
+  if (A && e.back && (e.back.ammo > 0 || p && p.sg > 0) && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
 }
 /* the decoy: how warm it is (0..1) from when it was set off */
 const DECOY_T = 90;
@@ -243,4 +246,23 @@ function gearHud(me, al) {
   if (t === kitrS) return; kitrS = t;
   let d = $('kitr'); if (!d) { d = el('div'); d.id = 'kitr'; d.setAttribute('aria-live', 'polite'); $('hud').append(d) }
   d.textContent = t; d.hidden = !t;
+}
+
+/* ---------- the belt's tourniquet and the shotgun slung on your back ----------
+   A tourniquet picked up while your hands are full goes on the belt (two at most) and is used from there. A shotgun
+   in your hands goes over your back when you pick up something else (instead of being dropped), and with nothing
+   else to do, Use swaps it back into your hands. Both show on the body (85 heldProps). */
+const pkTq = e => e.pk ? e.pk.tq | 0 : 0;
+function stowTq(e, it) { if (it.k != 'tq' || !e.tool || e.tool.k == 'tq') return false; const p = pkOf(e); if ((p.tq | 0) >= PK_MAX.tq) return false; p.tq = (p.tq | 0) + 1; return true }
+function sling(e) { if (!e.tool || e.tool.k != 'shotgun' || e.back) return false; e.back = e.tool; e.tool = null; return true }
+function slingFor(e) {
+  if (!e.back || arms(e) < 2 || e.state != 'ok') return null;
+  const t = e.tool, lt = e.lt;
+  return {a: 'sling', t: .5, s: 'Hold to take the shotgun off your back' + (t && t.k != 'shotgun' ? ' and drop the ' + NAMES[t.k] : '') + (lt ? ' and drop your light' : '')};
+}
+function slingSwap(e) {
+  const g = e.back; if (!g) return;
+  if (e.tool) dropItem(e, 'tool');
+  if (e.lt) dropItem(e, 'lt');
+  e.back = null; e.tool = g; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos});
 }
