@@ -76,8 +76,8 @@ server keeps your game running. If you leave it, you can rejoin it. Just like ma
   Test: `scripts/shots-ai-profiles.mjs` (offline, desk / phone sideways / upright).
 - (Moved to docs/work/net.md, the net stream, together with message 75's rejoin rules; do not build it here.) A real player who leaves a running game (on purpose or not) can rejoin it while it lives: from the open games list, their
   game code or link, a "Rejoin your game" entry on the main menu for a while after leaving, or an invite. They come back as
-  themselves if their character is alive (taking back the place the AI held for them), or as a fresh hunter / spectator by the
-  join-anytime rules. The server keeps the game running while any real player is in it (host hand-over exists on main).
+  themselves if they were disconnected (their character stood frozen meanwhile; owner message 101), or as a fresh hunter / spectator
+  by the join-anytime rules if they had left on purpose. The server keeps the game running while any real player is in it (host hand-over exists on main).
 
 ## Added later (owner message 79, verbatim)
 "And rotating rhe profile player makes them invisible"

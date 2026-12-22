@@ -190,6 +190,15 @@ Rig.prototype.lieInfo = function () {
   return {a, yaw: atan2(Z[0], Z[2]), pel: mul(p.pel, k), still: r.still};
 };
 
+/* the campfires near a point: [x, y, z] of the middle of each ring of stones (the campsites' and the small ones in the woods) */
+const FIRE_R = .66;
+function firesBy(p, R) {
+  const L = [], add_ = (x, y, z) => { if (hypot(x - p[0], z - p[2]) < R && abs(y - p[1]) < 3) L.push([x, y, z]) };
+  const r = structNear(p[0], p[2], R + 4); if (r && r.t == 'camp') { const [x, z] = toW(r, 2.9, .2); add_(x, r.h, z) }
+  for (const q of PLIGHTS) if (q.fire) add_(q.x, q.y, q.z);
+  return L;
+}
+
 /* hands, wrists and feet hold their pose a little more loosely */
 const RAG_SOFT = {haL: 1, haR: 1, wrL: 1, wrR: 1, baL: 1, baR: 1};
 
@@ -254,12 +263,16 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* a body already lying on the ground when it dies (pinned, down, crawling) has nothing left to slump:
        pulling it toward the standing slump would lever the hips up off the ground */
     if (r.lyD == null) r.lyD = r.hit > .15 && p.pel[1] - G(p.pel[0], p.pel[2], p.pel[1] + .35) < .3 ? 1 : 0;
-    const sk = r.lyD ? 1 : smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
+    /* left the game (94c-leave): nobody struck them, they sink down and end laid out, not folded up in a heap: the
+       limbs ease straight on the way down and go slack a moment later than after a killing blow */
+    const gone = e.how == 'left' && !r.lyD;
+    if (gone && !r.lay) { const D = (a, b) => dist(this.J[a], this.J[b]); r.lay = [['che', 'knL'], ['che', 'knR'], ['hiL', 'anL'], ['hiR', 'anR'], ['hea', 'pel']].map(([a, b]) => [a, b, D(a, b)]) }
+    const sk = r.lyD ? 1 : gone ? smooth(.18, .5, r.dT) : smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
     REL = {}; for (const q in A) REL[q] = mix3(A[q], B[q], sk);
     tone = (/^bled/.test(e.how) ? .016 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
     /* once it is down on the ground what is left of the muscle lets go: a dead body pulled toward a pose
        while it lies there levers its hips and knees about (the 'breathing' corpse) */
-    tone *= 1 - smooth(.25, .9, r.hit);
+    if (gone) tone = .034 * smooth(2.2, .9, r.dT) * (1 - smooth(.9, 1.5, r.hit)); else tone *= 1 - smooth(.25, .9, r.hit);
     /* dying in someone's hands (or while down): the slump takes over from the slack body it was, it does
        not snap the limbs into place */
     if (r.tl != null && !r.lyD) tone = lerp(r.tl, tone, smooth(0, .4, r.dT));
@@ -320,7 +333,16 @@ Rig.prototype.ragStep = function (e, dt, G) {
   }
   /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
   const gnd = {};
-  for (const q of RAGK) gnd[q] = G(p[q][0], p[q][2], p[q][1] + .35);
+  for (const q of RAGK) {
+    const a = p[q]; let g = G(a[0], a[2], a[1] + .35);
+    /* someone who left the game and sinks down by a log or a stone: a foot or a head that slides against its side stops
+       there. (Taken for the ground under it, the top would snatch it up onto the log in one frame, then let it go again) */
+    if (r.lay) {
+      const L = r.gx || (r.gx = {}), b = o[q];
+      if (L[q] && g > a[1] - r.rad[q] + .12 / k) { a[0] = b[0] = L[q][0]; a[2] = b[2] = L[q][1]; g = min(g, G(a[0], a[2], a[1] + .35)) } else L[q] = [a[0], a[2]];
+    }
+    gnd[q] = g;
+  }
   /* air drag, and a body that has hit the ground loses its motion fast: once a dead body is down it comes
      to rest within a second or so instead of rocking on its springs */
   const settle = dead ? smooth(.05, .7, r.hit) : 0;
@@ -337,11 +359,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (WT || PU.length) r.sleep = 0;
   /* resting: nothing left to simulate, the body stays exactly as it lies */
   if (r.sleep) { r.still += dt; this.ragWrite(e); return }
+  /* someone who left the game: what is still up in the air falls like anything else (the damping that stills a body on the ground
+     would let it sink as if through treacle, a standing monster above all), until it is down */
+  const loose = r.lay ? smooth(M ? 3 : 2.6, M ? 2.2 : 1.8, r.dT) : 0;
+  /* and a little later the very last of the motion is let out of it, also when it ended up hung over a log or against a tree,
+     where the solver would keep a limb trembling: from then on it is as still as the ground */
+  const ebb = r.lay && !WT && !PU.length ? smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT) * smooth(.8, 1.5, r.hit) : 0, P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate (keeping where each joint was, so the drawn body moves evenly between substeps) */
     for (const q of RAGK) r.pp[q] = [...p[q]];
-    for (const q of RAGK) { const a = p[q], b = o[q]; for (let i = 0; i < 3; i++) { const v = (a[i] - b[i]) * damp_; b[i] = a[i]; a[i] += v } a[1] -= 9.8 / k * h * h }
+    for (const q of RAGK) { const a = p[q], b = o[q], dq = loose && a[1] > gnd[q] + r.rad[q] + .06 ? lerp(damp_, max(damp_, .982), loose) : damp_; for (let i = 0; i < 3; i++) { const v = (a[i] - b[i]) * dq; b[i] = a[i]; a[i] += v } a[1] -= 9.8 / k * h * h }
     if (WT) this.ragWaterSub(WT, h);
     /* held off the ground, the legs swing from the hips and the swing dies away: they hang, they do not whip
        round over the head when the body is lifted or stopped */
@@ -365,6 +393,16 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (GT && gw > 0) for (const q of RAGK) {
       const t = GT[q], a = p[q], b = o[q], s = gw * (/^(pel|che|spi)/.test(q) ? .09 : /^(ha|ba|an|kn)/.test(q) ? .07 : .05);
       for (let i = 0; i < 3; i++) { const d = (t[i] - a[i]) * s; a[i] += d; b[i] += d * .8 }
+    }
+    /* someone who left the game, once down: what holds them folded lets go and the body lies out along the ground (the
+       knees and hips open to a loose bend, never past it), so nobody ends on their knees with their face in the dirt */
+    if (r.lay) {
+      const u = smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit) * (e.torn ? 0 : 1), v = smooth(M ? 3 : 2.5, M ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
+      if (u * v > 0) for (const [a, b, L] of r.lay) {
+        const A = p[a], B = p[b], d = sub(B, A), l = len(d) || 1e-4, g = L * .92 * u - l; if (g <= 0) continue;
+        const s = min(g * .12, M ? .013 : .008) * v / l / (w[a] + w[b]);
+        for (let i = 0; i < 3; i++) { const q = d[i] * s; A[i] -= q * w[a]; o[a][i] -= q * w[a] * .9; B[i] += q * w[b]; o[b][i] += q * w[b] * .9 }
+      }
     }
     /* constraints, joint limits */
     for (let it = 0, nIt = Q === QUAL.low ? 5 : 7; it < nIt; it++) {
@@ -399,14 +437,25 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (hits > 2) { r.hit += h; r.fly = 0 }
     r.still = mv < .002 ? r.still + h : 0;
   }
+  if (ebb) RAGK.forEach((q, j) => { for (let i = 0; i < 3; i++) { const d = (P0[j][i] - p[q][i]) * ebb; p[q][i] += d; o[q][i] += d; r.pp[q][i] = lerp(r.pp[q][i], P0[j][i], ebb) } });
   /* a dead body goes to sleep once every part of it has come to rest */
   if (dead && r.dT > .8) {
     let vm = 0; for (const q of RAGK) { const a = p[q], b = o[q]; vm = max(vm, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) }
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
-    if (r.calm > .25 || r.dT > 9) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if (r.calm > .25 || r.dT > 9 || ebb == 1) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
+  /* a dead body does not lie in a campfire: it slides off the ring of stones to the side it is nearer (at a body's own pace,
+     never thrown out in a frame) */
+  if (dead) {
+    if (!r.fires || (r.fT = (r.fT || 0) - dt) < 0) { r.fires = firesBy(mul(p.pel, k), M ? 6 : 3.5).map(f => mul(f, 1 / k)); r.fT = .3 }
+    for (const f of r.fires) for (const q of RAGK) {
+      const a = p[q], x = a[0] - f[0], z = a[2] - f[2], d = hypot(x, z) || 1e-4, R = FIRE_R / k + r.rad[q];
+      if (d >= R || a[1] > f[1] + .9 / k) continue;
+      const g = min(R - d, 1.6 / k * dt) / d; a[0] += x * g; a[2] += z * g; o[q][0] += x * g * .9; o[q][2] += z * g * .9; r.calm = 0; r.still = 0;
+    }
+  }
   this.ragWrite(e);
 };
 

@@ -249,13 +249,13 @@ async function part3() {
     const others = live.filter(P => P !== H2);
     const t1 = await others[0].E('G.t'); await sleep(2500); const t2 = await others[0].E('G.t');
     ok(t2 > t1 + 1, 'the night goes on under the new host (time ' + t1.toFixed(1) + ' -> ' + t2.toFixed(1) + ')');
-    ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&e.ai&&e.away&&!e.own)})()`), 'the old host\'s person is run by AI (at the new host)');
+    ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&!e.ai&&!e.own&&(e.how=='left'||e.away))})()`), 'the old host\'s person dropped dead as they left, no AI (at the new host)');
     if (!early) {
     /* (a page busy elsewhere may not have read its messages yet: give it a moment) */
     for (let i = 0; i < 40 && !/is now hosting/.test(await others[0].E(`__toasts.join('|')`)); i++) await sleep(250);
     const ht = await H2.E(`__toasts.join('|')+' rx '+__rx.join(',')`), ot = await others[0].E(`__toasts.join('|')+' rx '+__rx.join(',')`);
-    /* (a page on a loaded machine can stall so long that the server takes its leaving as a drop: then "Ada dropped out") */
-    const hok = /Ada (left|dropped out)\b[^|]*You are hosting now/.test(ht);
+    /* (a page on a loaded machine can stall so long that the server takes its leaving as a drop: then "Ada disconnected") */
+    const hok = /Ada (left the game|disconnected)\b[^|]*You are hosting now/.test(ht);
     ok(hok, 'the new host is told in one toast that Ada left and they host now' + (hok ? '' : ' (saw: ' + ht + ')'));
     ok(/is now hosting/.test(ot), 'the others are told who hosts now' + (/is now hosting/.test(ot) ? '' : ' (saw: ' + ot + ')'));
     }

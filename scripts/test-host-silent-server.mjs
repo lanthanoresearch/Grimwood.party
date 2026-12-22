@@ -79,7 +79,7 @@ try {
     ok(!!(await c.wait('mig', m => m.host == b.id, 2000)), 'the silent player hears it too');
     ok(!!(await host.wait('mig', m => m.host == b.id, 2000)), 'the old host hears it (its page comes back in as a player when it runs again)');
     const bye = await c.wait('bye', m => m.from == host.id, 2000);
-    ok(bye && bye.drop == 1, 'the others hear the old host as dropped (an AI plays its person)');
+    ok(bye && bye.drop == 1, 'the others hear the old host as dropped (its person stands frozen)');
     /* the new host speaks for the game */
     lob(b, code, 'key-3b-123456', [b.id, c.id, host.id], 'night');
     b.every(50, () => b.send('s', {code, gt: 2, n: 2, E: []}));
