@@ -394,6 +394,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **118.** Allow to chose right or left hand dominant. And also make hands and faces and everything as realistic as possible
 
+**119.** I don't know if you already do. But just the phone should float up in third person. No hand
+
 
 ## Appendix: owner messages recorded elsewhere
 
