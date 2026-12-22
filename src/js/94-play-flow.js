@@ -155,13 +155,13 @@ function openList(rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
     const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
     /* its name, then who hosts it (a friend marked; 95d-hosts), so games with the same name are told apart */
-    const a = el('div', 'ogn'), hl = el('span', 'ogh'); hl.append(hostEl(r), (hostOf(r).name ? ' · ' : '') + (PHASE[r.ph] || PHASE.lobby) + ' · ' + ago(now - (+r.at || now)) + (same(r) ? ' · ' + r.code : ''));
+    const a = el('div', 'ogn'), hl = el('span', 'ogh'); hl.append(hostEl(r), (hostOf(r).name ? ' · ' : '') + (PHASE[r.ph] || PHASE.lobby) + (same(r) ? ' · ' + r.code : ''), el('span', 'oga', ' · ' + ago(now - (+r.at || now))));
     a.append(el('b', null, gameTitle(r)), hl);
     /* a night with every place taken (bots count) cannot be joined: shown, and the button does nothing. The night
        you were in yourself always takes you back (the server says so: r.back), full or not; a game you just left
        says "Go back in" too (no pop-up ever asks) */
     const mine = !!r.back || justLeft(r.code) && !r.full, full = !!r.full && !r.back, m = el('div', 'ogm');
-    m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join for the next night' : 'Join now') : 'Join'));
+    m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join next night' : 'Join now') : 'Join'));
     b.append(a, m); b.classList.toggle('isfull', full); b.setAttribute('aria-disabled', full);
     b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } LB.peek = {code: r.code, meta: r}; joinCode(r.code) };   // "Joining..." shows the game and its host
     L.append(b); if (fc == r.code) b.focus({preventScroll: true});

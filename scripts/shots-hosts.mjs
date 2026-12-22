@@ -18,13 +18,15 @@ try {
   await p.waitForFunction(() => window.__E, null, {timeout: 300000}); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+  await p.waitForTimeout(3000);
   /* two friends (one with the longest name there is), and games with the same name */
   await E(`Net.kind='online';clearInterval(netUI.t);FR.fr=[{id:'u1',fc:'BRAM22',name:'Bram',st:'lobby',code:'AAAA'},{id:'u2',fc:'WWWW22',name:'WWWWWWWWWWWWWW',st:'night',code:'BBBB'}];
     window.G_=[{code:'AAAA',name:'Night owls',host:'Bram',hfc:'BRAM22',n:3,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()-60e3},
      {code:'CCCC',name:'Night owls',host:'Dov',hfc:'DOVV22',n:1,max:8,cap:7,ph:'lobby',mode:'hunt',map:1,mon:2,len:30,at:Date.now()-9e5},
      {code:'BBBB',name:'WWWWWWWWWWWWWWWWWWWWWWWW',host:'WWWWWWWWWWWWWW',hfc:'WWWW22',n:9,max:12,cap:11,ph:'night',mode:'survive',map:2,mon:2,len:30,late:0,taken:9,places:12,at:Date.now()-4e6},
      {code:'QQ22',name:'',host:'Sam',n:1,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()},{code:'WW33',name:'',host:'Sam',n:2,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()}];0`);
-  const spill = () => E(`JSON.stringify([...document.querySelectorAll('#olist *,#jn *,#nc *,#toast')].filter(e=>e.offsetParent!==null||e.id=='toast').filter(e=>{const r=e.getBoundingClientRect(),q=(e.closest('.og,.ncard,.gcard')||e).getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1||r.right>q.right+1||r.bottom>q.bottom+1)}).map(e=>e.className+':'+e.textContent.slice(0,40)))`);
+  const spill = () => E(`JSON.stringify([...document.querySelectorAll('#olist *,#jn *,#nc *,#toast')].filter(e=>e.offsetParent!==null||e.id=='toast').filter(e=>{const r=e.getBoundingClientRect(),q=(e.closest('.og,.ncard,.gcard')||e).getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1||r.right>q.right+1||r.bottom>q.bottom+1||getComputedStyle(e).overflowX=='visible'&&getComputedStyle(e).display!='inline'&&e.scrollWidth>e.clientWidth+1)}).map(e=>e.className+':'+e.textContent.slice(0,40)))`);
+  await E(`openPlay()`); await p.waitForTimeout(4000);   // the first screen fades in from black
   for (const [n, w, h] of [['phone-side', 740, 360], ['phone-small', 640, 360], ['phone-up', 360, 740], ['desktop', 1280, 720]]) {
     await p.setViewportSize({width: w, height: h});
     const snap = async k => { await p.waitForTimeout(900); await p.screenshot({path: `${out}/${n}-${k}.png`, timeout: 90000}); const s = JSON.parse(await spill()); ok(!s.length, n + ' ' + k + ': nothing outside its box ' + s.join(' | ')) };

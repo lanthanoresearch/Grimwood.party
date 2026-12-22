@@ -3,7 +3,17 @@
 .hby{display:inline;color:var(--dim)}
 .hby .hn{font:inherit;font-weight:600;color:var(--ink)}
 .hfr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid rgba(143,196,106,.4);color:#bfe0a6;font-size:.78em;line-height:1.35;font-weight:600;font-style:normal;letter-spacing:.03em;vertical-align:1px}
+/* a row of the list: a long name takes a second line and then is cut, never over the rest of the row; the button
+   keeps its words whole. How long ago it started is the first thing to go on a phone. */
+.ogn{flex:1 1 auto;min-width:0}.ogm{flex:0 1 auto;min-width:0}
+.ogn b{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.ogm i{flex:none;white-space:nowrap}
 .ogn .ogh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .oga{display:none}
+ .ogn{flex:1 1 50%}.ogm span{white-space:normal;text-wrap:balance}
+}
+@media (max-width:560px) and (max-aspect-ratio:4/5){ .oga{display:none}.ogn .ogh{white-space:normal;overflow-wrap:anywhere} }
 .gcard .hby{font-size:14px}
 .gcard>*{min-width:0;overflow-wrap:anywhere}
 @media (max-height:500px) and (min-aspect-ratio:4/5){ .gcard .hby{font-size:13px} }
