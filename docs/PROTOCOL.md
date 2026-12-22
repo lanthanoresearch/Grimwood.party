@@ -63,6 +63,7 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting, pub: people in the open woods}` |
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game, so the host can let an AI take over until they are back |
 | (the host left) | `{t:'mig', code, host, old}` to everyone in the game |
+| `{t:'cred', code, L:[{k, d}]}` from the host, as a night ends | (nothing back) The night's totals `d` (as in `acct` `stat`) count for each account `k` (`'a' + account id`) that had a person in this night (`lob` `pids`) and is not in the game now: someone who left part way while the AI played on for them. Ignored from anyone but the host. |
 
 A game can be joined at any time: there is no `why:'started'`. With `cfg.late` false ("Let people join mid-game" off) a joiner during a night is held with `hold {why:'next'}` and let into the party on the results (`ok {res:1, nx:1}`), so the next night starts with them.
 
@@ -82,7 +83,9 @@ A game can be joined at any time: there is no `why:'started'`. With `cfg.late` f
 | `resume {setup, full, eid, late?}` | host | In a night: everything a newcomer needs and which person is theirs. `late:1` for someone joining mid-night (their screen fades in). Also the answer to `back`. A host that was asked twice sends it twice (late or not): the joiner builds only the newest copy, once, and ignores a copy of the night it is already in. |
 | `add {d, o, rm, ml}` | host | Someone new joined mid-night: `d` is `{id, own, name, ap}`, `o` their packed state. Everyone else makes their person and shows "<name> joined". `ml`: how much the monsters' life grew (as for an extra hunter at the start). `rm` is 0 (bots no longer make way). |
 | `s {gt, n, k?, E, D, V}` | host | State snapshot, 20/s (see [Snapshots](#snapshots)): `gt` the host's night clock, `n` a running number, `k:1` a keyframe; `E` per person only what changed; `D` items moved; `V` events (sounds, blood, ...). |
-| `in {eid, I, q, vt}` | player | Input, ~33/s, sent `to` the host only. `q` numbers it (the host says in `s` which one it used), `vt` is the host time the player's screen shows (lag compensation). |
+| `in {eid, I, q, vt, pz?}` | player | Input, ~33/s, sent `to` the host only. `q` numbers it (the host says in `s` which one it used), `vt` is the host time the player's screen shows (lag compensation). `pz:1`: the one "stand still" a page sends as it pauses. Any other input from a page whose person the AI is playing gives it back to them. |
+| `aw {st}` | player | Where the page stands, `to` the host: `h` it is hidden (switched away, the phone locked, closing): the AI plays their person at once; `p` it is on its pause screen (every 1.5 s): it is still there (no takeover; an AI already playing goes on until Resume); `b` it plays again (every 0.5 s while the AI still has its person): back to them. A page the host hears nothing from (no `in`, no `aw`) for 5 s (30 s after it joined or came back) gets the AI too. Snapshots say who the AI plays for: `aw` 1 (left or dropped out), 2 (away from their page). |
+| `bk {id, own}` | host | Someone is back in their person `id`, played from the connection `own` now. |
 | `kf {to}` | player | The page missed something (a gap in `n`, someone it does not know): the host's next snapshot is a keyframe. |
 | `back {pid, acc}` | player | I was in this night (after a reload or a lost connection); give me my person back (alive or dead: `resume`). `acc` is set by the server. |
 | `role`, `hello`, `bye {host?}` | | Lobby role choice; host is back; leaving. |

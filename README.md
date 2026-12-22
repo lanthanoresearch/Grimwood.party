@@ -32,6 +32,8 @@ node scripts/test-profiles.mjs  # server tests for Find players, profiles, priva
 node scripts/test-profiles-ui.mjs # several browsers: find by name and code, profiles (optional details hidden until turned on), block, join mid-game off
 node scripts/shots-profiles.mjs # screenshots: Friends, Find players, profiles and the lobby on a desktop, a phone sideways and upright
 node scripts/shots-ai-profiles.mjs # offline: AI people's profiles (pause > Friends, the results, gone after the game), Escape while renaming, arrow keys turn the portrait
+node scripts/test-takeover-node.mjs # the AI taking over whoever leaves a night (every way), who they stay everywhere, coming back, in Node
+node scripts/test-takeover-live.mjs # the same with the server and three browsers: a locked phone, a frozen page, a closed tab, Leave, the host leaving
 node scripts/test-chat-server.mjs # server tests for game chat (adults only, nothing stored, personal details refused, the dead's chat kept among the dead), voice signalling, TURN credentials, friend messages, reports and bans
 node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages

@@ -100,3 +100,27 @@ the player. If they come back (rejoin or reconnect) they take their person back 
 second monster too, on every page (host and everyone else), after a host hand-over, and in every game mode (modes.md; the open
 woods: a real player who leaves stays themselves until the night ends rather than turning into a bot). Tested with real browsers
 and the game server (two or three pages; one leaves in each way) plus Node tests for the AI takeover.
+
+### Status (stream/takeover, owner message 97)
+Built (`src/js/94c-takeover.js`, small hooks elsewhere):
+- Every way of going mid-night gives the person to the AI at once, from where they are (what they hold, wounds, life,
+  role, look and name unchanged): the server's `bye` (Leave, a closed tab, a lost connection, removed by the host;
+  the host leaving after the hand-over), and a page that is hidden or frozen (a locked phone): the page says `aw h`,
+  or the host hears nothing from it for 5 s. The page on its pause screen says it is there (`aw p`) and keeps its
+  person; back from being away, the AI plays on until Resume (a quiet line on the pause card says so), and the first
+  input takes it back, looking where the AI looked. The host's own person while the host's page is hidden too.
+- Coming back (reload, the code, another device): the AI plays on until the page is ready, then it is theirs, from
+  exactly where the AI left it. Everyone's lists follow the new connection (`bk {own}`).
+- They stay the player everywhere: the night keeps each person's friend code (`setup.ents[].fc`, `pap` a monster
+  player's own look), so the Friends panel's "In this game" lists someone away or gone as themselves with
+  "Away, AI playing" (and "Watching" when you watch them), opening their own profile (friend code, Add, Block); the
+  results name them and give them a profile and Add friend; they are never listed as AI people. Fixed on the way:
+  the results marked anyone the AI played as AI (and the monster lost its player's name), a host taking a night back
+  after a reload turned everyone else into bots, the open woods faded people who left out for a joiner, the second
+  monster's AI thought it was the first, the life bar named a player's monster "The first one".
+- Totals: the host's results count for the accounts of those who left (`cred`; the server checks they had a person
+  in the night and are not in the game now).
+- Tests: `scripts/test-takeover-node.mjs` (Node: every way of going on the host, the AI playing the hunter and the
+  monster, lists, results, coming back, totals, the host's own page hidden), `scripts/test-takeover-live.mjs` (the
+  server and three browsers: a locked phone, a frozen page, the monster's tab closed, Leave, coming back, the host
+  leaving, the results; screenshots).

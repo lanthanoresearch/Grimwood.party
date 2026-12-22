@@ -42,7 +42,7 @@ function tkHost() {
     if (!e.own || e.own == Net.id || e.afk || !alive(e) || e.out) continue;
     if (e.tkFrom == null) e.tkFrom = G.t;
     const heard = max(e.iqT ?? -1e9, e.tkLive ?? -1e9);
-    if (heard > e.tkFrom ? G.t - heard > TK_IDLE : G.t - e.tkFrom > TK_NEW) tkTake(e, 1);
+    if (heard >= e.tkFrom ? G.t - heard > TK_IDLE : G.t - e.tkFrom > TK_NEW) tkTake(e, 1);
   }
   const me = G.me;
   if (me && me.own == Net.id) {
@@ -52,7 +52,10 @@ function tkHost() {
 }
 { const s0 = nsSend; nsSend = dt => { tkHost(); return s0(dt) } }
 /* host: an input from a page the AI was playing for: it is back (not the one 'stand still' a page sends as it pauses, pz) */
-{ const i0 = nsInput; nsInput = (e, m, I) => { if (G.host && e && e.afk && e.own && !m.pz) tkFree(e); return i0(e, m, I) } }
+{ const i0 = nsInput; nsInput = (e, m, I) => {
+  if (G.host && e && e.own) { if ((e.afk || e.ai) && !m.pz) tkFree(e); e.tkLive = G.t }   // heard from (tkHost)
+  return i0(e, m, I);
+} }
 /* host: a page saying where it stands: h hidden (play for me), p paused (I am here), b back (my person, please) */
 Net.on.aw = m => {
   if (!LB.host || !tkNight()) return;
@@ -96,7 +99,14 @@ function tkWatch() {
     if (w == 1) { toast(cleanName(e.name) + ' left. AI plays for them.', 3); if (typeof modeTone == 'function') modeTone('leave') }
   }
 }
-setInterval(() => { tkClient(); tkWatch() }, 500);
+/* back on the pause screen while the AI still plays for you: a quiet line says so */
+function tkPauseNote() {
+  const on = !!(paused && G.me && G.me.afk && tkNight() && !$('pause').hidden);
+  let n = $('pAi');
+  if (!n) { if (!on) return; const i = $('pinfo'); if (!i) return; n = el('p', 'dim', 'The AI is playing for you while you are away. Resume to take over.'); n.id = 'pAi'; i.after(n) }
+  if (n.hidden != !on) n.hidden = !on;
+}
+setInterval(() => { tkClient(); tkWatch(); tkPauseNote() }, 500);
 
 /* ---------- lists: the people of this night stay themselves ---------- */
 /* the person d (from the night's setup) is played by the AI for now */
@@ -105,7 +115,8 @@ const tkAway = id => { const e = G.ents && G.ents.find(e => e.id == id); return 
    their connection id in sid), marked when the AI is playing for them, and in a night those who left too */
 function tkPeople(L) {
   const S = G.setup;
-  if (!S || S.solo || G.phase == 'menu' || !Array.isArray(S.ents) || !G.ents) return L;
+  /* (on the results the night is over: those who left are on the results' own rows) */
+  if (!S || S.solo || !['cut', 'play', 'over', 'rise'].includes(G.phase) || !Array.isArray(S.ents) || !G.ents) return L;
   const used = new Set();
   for (const p of L) {
     const d = S.ents.find(d => !d.ai && !used.has(d.id) && (d.own && d.own == p.sid || p.fc && d.fc == p.fc));
@@ -122,7 +133,7 @@ function tkPeople(L) {
 function tkLine(p) {
   const e = p.eid != null && G.ents ? G.ents.find(e => e.id == p.eid) : null;
   const watch = e && G.me && !alive(G.me) && G.phase == 'play' && CAMV.who == e.id ? 'Watching' : '';
-  const away = p.away ? e && alive(e) && !e.out ? 'Away, AI playing' : 'Away' : '';
+  const away = p.away ? e && alive(e) && !e.out && !G.winner ? 'Away, AI playing' : 'Away' : '';
   return [watch, away, p.host ? 'Hosting' : ''].filter(Boolean).join(' · ');
 }
 /* the results: someone who left, as themselves (their friend code from the night's setup) */

@@ -61,7 +61,7 @@ const frLine = (P, n) => P.E(`(()=>{const r=[...$('frL').querySelectorAll('.frr'
 
 try {
   const A = await player('Ada'), B = await player('Bram', PHONE), C = await player('Cleo');
-  await A.E(`SET.open=false;SET.max=6;SET.fill=true;SET.mon=2;SET.who='pick';SET.mode='classic';SET.len=30;SET.wake=0;SET.late=true;hostGame(0)`);
+  await A.E(`SET.open=false;SET.max=6;SET.fill=true;SET.mon=2;SET.who='pick';SET.mode='classic';SET.len=30;SET.wake=180;SET.late=true;hostGame(0)`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&!$('lobby').hidden`, 'Ada has a game');
   const code = await A.E('LB.code');
   for (const P of [B, C]) { await P.E(`openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby') }
@@ -99,7 +99,7 @@ try {
   const tq = await A.E('G.t');
   /* (the host's night runs slower than real time here: its time is what counts) */
   await A.until(`${ent('Bram')}.afk==1&&!!${ent('Bram')}.ai`, 'a page that says nothing: the AI takes over within seconds', 120000);
-  log('   after ' + (await A.E('G.t') - tq).toFixed(1) + ' s of the night');
+  log('   after ' + (await A.E('G.t') - tq).toFixed(1) + ' s of the night', await A.E(`JSON.stringify({alive:alive(${ent('Bram')}),afk:${ent('Bram')}.afk,t:G.t,from:${ent('Bram')}.tkFrom,live:${ent('Bram')}.tkLive,iq:${ent('Bram')}.iqT})`));
   await B.E(`window.__stop=0`);
   await A.until(`!${ent('Bram')}.ai`, 'it wakes up: Bram plays again', 10000);
 

@@ -294,7 +294,7 @@ function replaceEnt(old, e) {
 function respawnH(h) {
   const S_ = respawnSpot(), d = {id: h.id, own: h.own, name: h.name, ap: h.ap};
   const e = mkLate(d, S_.p, S_.yaw); e.late = 0;
-  Object.assign(e, {away: h.away, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
+  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
   if (h.ai) e.ai = mkHumAI(e.id);
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
   replaceEnt(h, e);
@@ -306,7 +306,7 @@ function respawnM(m) {
   for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
   const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: m.maxLife, maxLife: m.maxLife});
-  e.look = e.yaw; e.away = m.away; if (m.ai) e.ai = mkMonAI(m.skin || 0);
+  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (m.ai) e.ai = mkMonAI(m.skin || 0);
   replaceEnt(m, e);
   modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin}, o: packEnt(e)});
   emit('snd', {n: 'roar', p: e.pos, id: e.id});
