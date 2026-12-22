@@ -41,3 +41,8 @@ achievements for everything. But these are secondary to the gameplay, the core m
 - The main menu gets its own Achievements button opening a dedicated Achievements page (categories, progress, locked and
   unlocked, hidden ones as ???, percentage complete), on every screen size and input; the pause screen links to the same page;
   profiles show the same achievements (95b-profiles.js already reads them through typeof guards).
+
+## Status
+150 achievements (96a-ach-data.js), rules in 96b-ach.js, page and toast in 96c-ach-page.js. Owner msg 93 added the ones for
+what lands the monster's last blow (shotgun, revolver, axe, stick, bare hands) and helping bring down a Ridiculous monster.
+Tests: scripts/test-ach-node.mjs (Node, in the release gate), scripts/test-ach.mjs and scripts/shots-ach.mjs (browser).
