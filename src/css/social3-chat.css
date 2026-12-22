@@ -34,6 +34,12 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 #chB .badge,#chT .badge{top:-7px;right:-7px}
 #chT{position:fixed;right:calc(14px + var(--sr) + 56px);top:calc(12px + var(--st));z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #chT svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* with a keyboard or a controller: a small sign with its key, only while something new waits */
+#chT.kb{right:calc(16px + var(--sr));width:auto;height:38px;padding:0 12px;display:flex;align-items:center;gap:9px;pointer-events:none}#chT.kb[hidden]{display:none}
+#chT.kb kbd{font:600 var(--fs-xs)/1 var(--sans);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:3px;padding:3px 7px}
+#chT.new svg{animation:chRing .6s ease 2}
+@keyframes chRing{0%,100%{transform:none}20%{transform:rotate(-13deg)}45%{transform:rotate(11deg)}70%{transform:rotate(-6deg)}}
+html.calm #chT.new svg{animation:none}
 /* the mic: hold to talk (or tap to mute an open mic). In the top bar beside the chat button, away from the
    movement and action buttons on the right (a held button there was too easy to confuse with them) */
 .vb{position:fixed;right:calc(14px + var(--sr) + 66px + var(--hit));top:calc(12px + var(--st));z-index:3;display:flex;align-items:center;gap:6px;height:var(--hit);padding:0 14px 0 10px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}

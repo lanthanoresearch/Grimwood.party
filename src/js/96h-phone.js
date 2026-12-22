@@ -1,5 +1,5 @@
 /* ===== The phone in your hand (owner msg 94) =====
-   In a night, game chat is a worn old mobile phone held in your hand at the side of the screen: a chunky handset of
+   In a night, game chat is a worn old mobile phone that floats up at the side of the screen: a chunky handset of
    our own design (the "Corvid", graphite plastic, a small amber-lit screen, a cracked corner, rubber keys). The game
    never pauses: you see the woods past it and can walk while it is up.
    - It moves: sways with walking and more with running, bobs with breathing, shakes when you are hurt or the monster
@@ -9,44 +9,27 @@
      again types; Esc puts it away. Touch: the chat button types (system keyboard), the soft keys close or send, a
      tap on the screen types again. Controller: View (Back/Share) takes it out with ready-made texts; the d-pad
      picks, A sends, B puts it away; the sticks still move and look.
-   - A line that comes in while it is down: the phone lifts into view for a few seconds with a short quiet beep.
+   - A line that comes in while it is down never shows its words over the game (owner msg 116): a short quiet beep, and
+     a number on the chat button (96f). Taking the phone out then opens what is new, to read; once more writes.
    - Lit, it is a very dim light: the AI monster's eyes count it (53-sense senseLight, G.phLit), and everyone sees a
      faint glow at your hands ('phl' messages, relayed by the server to the game).
    - Monsters have no phone (chatMon, 96b). In the lobby and on the results chat is the panel (96f).
    DOM and CSS only (one picture, one transform a frame while it is in view; nothing at all while it is put away). */
-const PH = {st: 'down', slide: 1, sv: 0, peekT: 0, idleT: 0, sel: 0, t: 0, step: 0, yawP: null, pitP: null, lag: [0, 0], lagV: [0, 0], hurt: 0, fear: 0, life: null, key: '', raf: 0, last: 0, buzz: 0, lit: 0, sentLit: 0, litAt: 0, geo: null, gl: 0, tb: null, tbAt: 0, thread: null, drafts: {}};
+const PH = {st: 'down', slide: 1, sv: 0, idleT: 0, sel: 0, t: 0, step: 0, yawP: null, pitP: null, lag: [0, 0], lagV: [0, 0], hurt: 0, fear: 0, life: null, key: '', raf: 0, last: 0, buzz: 0, lit: 0, sentLit: 0, litAt: 0, geo: null, thread: null, drafts: {}};
 /* ready-made texts for a controller (no keyboard to type with) */
 const PH_QUICK = ['Over here!', 'Help me!', 'I see it!', 'Run!', 'Where are you?', 'On my way.', 'Found something.', 'Stay together.', 'I\'m hurt.', 'Behind you!'];
 /* the handset's own units (232 wide): the box it is placed by (x, y, w, h), the window the lit screen
    (real text) sits in. The picture covers
    -84, -24, 488, 568 (the hand reaches past the box): .phv in social3-phone.css */
 const PH_VB = [-56, -24, 344, 640], PH_LCD = [30, 58, 172, 192];
-/* ---------- the handset and the hand that holds it ----------
+/* ---------- the handset ----------
    One picture, ray-marched from a small 3D scene (scripts/bake-phone-hand.py -> PH_ART, 96h-phone-art.js), lit by the
-   phone's own screen and the night sky: the handset, and under it the light that falls on the skin. The light times
-   your own skin colour gives your own hand. Drawn once for a look, then it is only moved. */
-const PHA = {key: ''};
-/* put the hand in your skin tone (nothing to do while your look stays the same; made ready as a night starts, below) */
-function phSkin() {
-  const ap = (G.me && G.me.ap) || (typeof ME != 'undefined' && ME.ap) || AP0, key = 's' + ap.sk;
-  if (PHA.key == key) return; PHA.key = key;
-  const im = new Image(); im.onload = () => { if (PHA.key == key) phTint(im, SKINC[ap.sk] || SKINC[1]) }; im.src = PH_ART;
-}
-function phTint(im, c) {
-  const W = im.width, H = im.height >> 1, C = $('phV'); C.width = W; C.height = H * 2;
-  const x = C.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
-  const s = x.getImageData(0, 0, W, H * 2).data; C.height = H;
-  const o = x.createImageData(W, H), d = o.data;
-  /* sums are made in linear light: tables there and back */
-  const lin = new Float32Array(256), back = new Uint8ClampedArray(2049);
-  for (let i = 0; i < 256; i++) { const v = i / 255; lin[i] = v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }
-  for (let i = 0; i <= 2048; i++) { const v = (i / 2048) ** 2; back[i] = 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) }   // (steps finer in the dark)
-  const K = [0, 1, 2].map(k => lin.map(v => v * 1.6 * c[k])), n = W * H * 4;   // 1.6: how the bake stores the light on the skin
-  for (let i = 0; i < n; i += 4) {
-    const a = d[i + 3] = s[i + 3]; if (!a) continue;
-    for (let k = 0; k < 3; k++) d[i + k] = back[Math.min(2048, Math.sqrt(lin[s[i + k]] + K[k][s[n + i + k]]) * 2048) | 0];
-  }
-  x.putImageData(o, 0, 0);
+   phone's own screen and the night sky. It floats up by itself, with no hand round it, in third and first person. */
+const PHA = {on: 0, done: 0};
+/* the picture is unpacked before the first message (nothing to do after that) */
+function phArt() {
+  if (PHA.on) return; PHA.on = 1;
+  const im = new Image(); im.onload = () => { const C = $('phV'); C.width = im.width; C.height = im.height; C.getContext('2d').drawImage(im, 0, 0); PHA.done = 1 }; im.src = PH_ART;
 }
 /* the crack in the glass, over the lit screen, from a knock at its top right corner */
 const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -61,7 +44,8 @@ const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="no
     '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea><span class="phn" id="phN"></span></form>' +
     '<div class="phsk"><button type="button" id="phK1">Back</button><button type="button" id="phK2">Write</button></div>' + PH_CRACK + '<i class="phgl"></i></div>' +
     '</div></div>';
-  /* just before the touch controls: lifted (z-index) over them while held up, but a glance lies under them (social3-phone.css) */
+  /* just before the touch controls, lifted (z-index) over them (social3-phone.css) */
+  const C = el('div', 'phpop'); C.id = 'phP'; C.hidden = true; C.setAttribute('role', 'log'); C.setAttribute('aria-live', 'polite'); document.body.append(C);
   const T = $('touch'); if (T) T.before(R); else document.body.append(R);
   /* a focused input inside would scroll its box to show itself: the phone places itself, never scrolled */
   R.addEventListener('scroll', () => { R.scrollTop = 0; R.scrollLeft = 0 });
@@ -71,15 +55,20 @@ const phNight = () => chatNight() && G.phase == 'play' && !G.winner;
 function phCan() {
   return phNight() && !chatWhy() && typeof playing == 'function' && playing() && !paused && $('pause').hidden && $('set').hidden && $('how').hidden && !DLG.on && $('chP').hidden;
 }
-/* take it out: 'type' (typing at once), 'up' (held, reading), 'peek' (lifted for a moment by a new line) */
+/* take it out: 'type' (typing at once, or reading first when something new waits), 'up' (held, reading) */
 function phOpen(st) {
   const why = chatWhy(); if (why) { toast(why, 4); return }
   if (!phCan()) return;
   audioInit && audioInit();
   const was = PH.st;
-  PH.st = st; PH.idleT = 0; if (!PH.thread) CHAT.unread = 0; else if (st != 'peek') dmRead(PH.thread); PH.upAt = performance.now();
-  if (was == 'down' || was == 'peek') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
-  if (st != 'peek') $('phB').classList.remove('gl');   // (a glance hides the box you write in)
+  if (was == 'down') {
+    /* something new waits: read it first (the game's, else a friend's) */
+    const dm = !CHAT.unread && phWaiting();
+    if (st == 'type' && (CHAT.unread || dm)) st = 'up';
+    if (dm) { phTo(dm); PH.lastDm = dm }
+  }
+  phPop(); PH.st = st; PH.idleT = 0; if (!PH.thread) CHAT.unread = 0; else dmRead(PH.thread); PH.upAt = performance.now();
+  if (was == 'down') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
   phWake(); phDraw();   // shown and drawn first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
   if (st == 'type') { const i = $('phI'); i.focus({preventScroll: true}); IN.d = {}; phDraw() }
   else $('phI').blur();
@@ -95,21 +84,31 @@ function phTo(id) {
   id = id || null; if (PH.thread == id) return;
   const i = $('phI'); PH.drafts[PH.thread || ''] = i.value; PH.thread = id; i.value = PH.drafts[id || ''] || ''; PH.key = '';
 }
-/* a line came in (or went out): true when the phone shows it (in a night), so the fading lines stay away */
+/* a line came in (or went out). In a night its words show on the phone alone, and only while it is in your hand */
 function phLine(l) {
-  if (!phNight() || chatMon()) return false;
-  if (!l.me) {
-    phBeep('in');
-    const B = $('phB'); B.classList.remove('new'); void B.offsetWidth; B.classList.add('new');   // the little light blinks
-    if (PH.st == 'down' && vcs('feed') && phCan()) { PH.st = 'peek'; PH.peekT = 5.5; PH.upAt = performance.now(); PH.buzz = 1; phWake(); CHAT.unread = 0; if (DEV == 'pad' && typeof rumble == 'function') rumble(.25, 120); else if (DEV == 'touch' && S.shake && navigator.vibrate) try { navigator.vibrate(35) } catch (e) {} }
-    else if (PH.st == 'peek') { PH.peekT = Math.max(PH.peekT, 4); PH.buzz = 1 }
-    else if (PH.st != 'down') PH.buzz = .5;
-  }
-  /* glancing at a friend's message: the newest line wins; reading it: a line on the screen says there is more (phW) */
-  if (PH.st == 'peek' && PH.thread && !l.me) phTo(null);
+  if (!phNight() || chatMon()) return;
+  if (!l.me) { phNew(!PH.thread); phPop(l.name + (l.k == 'dead' ? ' (dead)' : ''), chatText(l)) }
   if (PH.st != 'down' && !PH.thread) CHAT.unread = 0;
   phDraw();
-  return true;
+}
+/* something new: a beep, a shake of the handset in your hand, a nudge of the controller or touch phone, and the chat
+   button's number (96f). seen: it is on the screen you are reading */
+function phNew(seen) {
+  phBeep('in');
+  const B = $('phB'); B.classList.remove('new'); void B.offsetWidth; B.classList.add('new');   // the little light blinks
+  if (PH.st != 'down') { PH.buzz = seen ? .5 : 1; return }
+  if (DEV == 'pad' && typeof rumble == 'function') rumble(.25, 120); else if (DEV == 'touch' && S.shake && navigator.vibrate) try { navigator.vibrate(35) } catch (e) {}
+}
+/* Settings, Voice and chat, 'Show new messages during a night' (off unless you turn it on; owner msg 117): what came in
+   slides out under the chat button on the phone's own little screen, for a few seconds. It takes no hand, no button and
+   none of the view you play in. With nothing to say: put it away (the phone comes out, a menu opens) */
+function phPop(who, x) {
+  const C = $('phP');
+  if (!who) { clearTimeout(PH.popT); C.hidden = true; C.textContent = ''; return }
+  if (!vcs('pop') || PH.st != 'down' || !phCan()) return;
+  const m = el('div', 'phm1'); m.append(el('b', null, who), el('span', null, x)); C.append(m);
+  while (C.children.length > 2) C.firstChild.remove();
+  C.hidden = false; clearTimeout(PH.popT); PH.popT = setTimeout(() => phPop(), 5000 + Math.min(4000, x.length * 35));
 }
 /* ---------- the screen ---------- */
 const phClock = () => {
@@ -232,14 +231,14 @@ function phThread(id) {
   if (!id) CHAT.unread = 0;
   phDraw();
 }
-/* a friend's private message came in during the night (96c dmGot): on the phone, not a card over the game.
-   False when the phone cannot show it (a monster, a menu up, game chat closed to you): the card shows it then */
+/* a friend's private message came in (96c dmGot). True in a night: it waits on the phone, with a number on the chat
+   button. False when there is no phone to read it on (alone in the woods, or game chat closed to you): a card says so */
 function phDm(id) {
-  if (!phNight() || chatMon() || !phCan()) return false;
-  if ((PH.st == 'down' || PH.st == 'peek') && vcs('feed')) { phTo(id); PH.lastDm = id; PH.st = 'peek'; PH.peekT = 6; PH.upAt = performance.now(); PH.buzz = 1; phWake() }
-  else if (PH.thread == id) { if (typeof dmRead == 'function') dmRead(id); PH.buzz = .5 }
-  else PH.buzz = .5;   // reading the game's: the waiting line shows it
-  phBeep('in'); phDraw(); return true;
+  if (!phNight() || chatWhy()) return false;
+  const on = PH.st != 'down' && PH.thread == id;
+  if (on) dmRead(id);
+  phNew(on); if (!on) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanText(l.x, CHAT_MAX) : 'New message') }
+  phDraw(); return true;
 }
 $('phK2').onclick = () => { if (DEV == 'pad' && PH.st == 'up') phSend(PH_QUICK[PH.sel]); else if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };
 $('phL').onclick = () => { if (PH.st != 'type') phOpen('type') };
@@ -254,8 +253,8 @@ addEventListener('keydown', e => {
 let phPadB = [];
 function phPad(B, was) {
   const P = i => B[i] && !was[i];
-  if (P(padMap().phone)) { if (PH.st == 'down' || PH.st == 'peek') phOpen('up'); else phClose(); return PH.st != 'down' }
-  if (PH.st == 'down' || PH.st == 'peek') return false;
+  if (P(padMap().phone)) { if (PH.st == 'down') phOpen('up'); else phClose(); return PH.st != 'down' }
+  if (PH.st == 'down') return false;
   if (PH.st == 'up') {
     if (P(12)) { PH.sel = (PH.sel + PH_QUICK.length - 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
     if (P(13)) { PH.sel = (PH.sel + 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
@@ -300,32 +299,18 @@ function phGeo() {
   const y = lcdBot - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s;
   const portrait = W < V;
   /* on a touch screen held sideways it keeps clear of the column of buttons at the right edge (attack, light, drop) */
-  const x = portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
-  return PH.gl && phGlance({s, H, Wd, x, y, V: top0 + V}, W, V, portrait) || {s, H, Wd, x, y, V: top0 + V};
+  const x = PH.lsd ? W * .045 : portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
+  return {s, H, Wd, x, y, V: top0 + V};
 }
-/* a glance on a touch screen must be readable without taking the thumbs' buttons: where its lit screen would lie under
-   them, held upright it is smaller and higher (the screen above the buttons, its keys behind them), sideways it stands
-   beside them. Null: nothing in the way, or no touch buttons */
-function phGlance(g, W, V, portrait) {
-  if (DEV != 'touch') return null;
-  const now = performance.now();
-  if (!PH.tb || now - PH.tbAt > 400) { PH.tbAt = now; PH.tb = [...document.querySelectorAll('#touch .tb')].map(b => b.getBoundingClientRect()).filter(q => q.width) }
-  const yG = g.y + .34 * (g.V - g.y + 30), at = (x, y, s) => { const l = x + (PH_LCD[0] - PH_VB[0]) * s, t = y + (PH_LCD[1] - PH_VB[1]) * s; return {l, t, r: l + PH_LCD[2] * s, b: Math.min(g.V, t + PH_LCD[3] * s)} };
-  const L = at(g.x, yG, g.s), hit = PH.tb.filter(q => q.right > L.l - 8 && q.left < L.r + 8 && q.bottom > L.t - 8 && q.top < L.b);
-  if (!hit.length) return {...g, y: yG, gl: 1};
-  if (portrait) {
-    /* the highest button its column would meet; the screen's edge goes just above it. Big enough that the hand
-       still runs off the bottom, and as far right as its screen allows: the middle of the view stays clear */
-    const l = at(W - g.Wd * .86, 0, g.s), top = Math.min(...PH.tb.filter(q => q.right > l.l - 8 && q.left < l.r + 24 && q.top > V * .3).map(q => q.top), g.V);
-    const s = clamp(Math.max(150, V * .19) / PH_LCD[3], (g.V - top + 20) / 294, 1.3), Wd = PH_VB[2] * s;
-    return {s, H: PH_VB[3] * s, Wd, x: W - 10 - (PH_LCD[0] + PH_LCD[2] - PH_VB[0]) * s, y: Math.max(8, top - 12 - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s), V: g.V, gl: 2};
-  }
-  const left = Math.min(...PH.tb.filter(q => q.right > W * .5 && q.bottom > L.t - 20).map(q => q.left), W);
-  return {...g, x: Math.max(W * .28, left - 10 - (232 - PH_VB[0]) * g.s), y: yG, gl: 1};
-}
+/* which hand takes it out: a free one, so what you carry stays in the other (phHand). In first person with a keyboard
+   or a controller it comes up on that hand's side; in third person, and over the touch buttons, on the right */
+function phSide() { PH.fp = !!S.fp; PH.hand = G.me ? phHand(G.me) : 1; PH.lsd = PH.fp && PH.hand == 0 && DEV != 'touch' }
+/* your own hand i has the phone in it, seen through your own eyes: nothing else is held there (11-rig, 85 heldProps) */
+const phMine = (e, i) => e === G.me && !!e.fpv && PH.st != 'down' && PH.hand == i;
 function phWake() {
   const R = $('ph');
-  phSkin();   // your own hand, in your skin tone
+  if (R.hidden) phSide();
+  phArt();
   if (PH.st != 'down') R.hidden = false;
   if (!PH.raf) { PH.last = performance.now(); PH.raf = requestAnimationFrame(phFrame) }
 }
@@ -339,16 +324,15 @@ function phFrame(now) {
   /* put it away when a menu comes up or the night ends */
   if (PH.st != 'down' && !phCan()) { PH.st = 'down'; $('phI').blur() }
   /* using what is in your hands (a swing, a shot, aiming) puts it away: your hand goes back to it */
-  if ((PH.st == 'up' || PH.st == 'peek') && typeof IN != 'undefined' && (IN.ut > PH.upAt || IN.rmb)) phClose();
-  if (PH.st == 'peek') { PH.peekT -= dt; if (PH.peekT <= 0) PH.st = 'down' }
+  if (PH.st == 'up' && typeof IN != 'undefined' && (IN.ut > PH.upAt || IN.rmb)) phClose();
   if (PH.st == 'up' && DEV != 'pad') { PH.idleT += dt; if (PH.idleT > 30) PH.st = 'down' }
+  if (PH.fp != !!S.fp) phSide();   // the view was changed with the phone out
   if (PH.st != was) { if (PH.st == 'down') phTo(null); chatButtons() }   // next time it opens on the game's messages
   /* the springs (the slide, and the lag behind the look) in small steps, so a long frame never overshoots */
-  if (PH.st == 'peek') PH.gl = 1; else if (PH.st != 'down') PH.gl = 0;   // (going down it stays where the glance was)
   const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
   if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
   PH.geo = g;
-  const want = PH.st == 'down' ? 1 : PH.st == 'peek' && !g.gl ? .34 : 0;
+  const want = PH.st == 'down' ? 1 : 0;
   const yaw = IN.yaw, pit = IN.pitch;
   let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;
   const kx = clamp(-dy / Math.max(dt, .008) * 9, -60, 60), ky = clamp(dp / Math.max(dt, .008) * 9, -40, 40);
@@ -356,7 +340,7 @@ function phFrame(now) {
     PH.sv += ((want - PH.slide) * 140 - PH.sv * 19) * h; PH.slide += PH.sv * h;   // 0 up, 1 out of sight: lifts with a little overshoot, drops with weight
     for (const [i, k] of [[0, kx], [1, ky]]) { PH.lagV[i] += ((k - PH.lag[i]) * 60 - PH.lagV[i] * 12) * h; PH.lag[i] += PH.lagV[i] * h }
   }
-  if (PH.st == 'down' && PH.slide > .99 && Math.abs(PH.sv) < .05) { PH.slide = 1; PH.sv = 0; R.hidden = true; phLit(0); phTouchClear(false); document.body.classList.remove('phpk'); return }
+  if (PH.st == 'down' && PH.slide > .99 && Math.abs(PH.sv) < .05) { PH.slide = 1; PH.sv = 0; R.hidden = true; phLit(0); phTouchClear(false); return }
   R.hidden = false;
   const me = G.me;
   /* calm (Settings, Accessibility): it still slides up and down, but barely sways, never shakes or buzzes */
@@ -376,7 +360,8 @@ function phFrame(now) {
   const amp = (.5 + .5 * mv + run * .9) * s * cm;
   let x = Math.sin(st) * 7 * amp * mv + PH.lag[0] * s * .6 * cm;
   let y = Math.abs(Math.cos(st)) * 9 * amp * mv - 4 * amp * mv + Math.sin(t * 1.55) * 2.2 * s * cm + PH.lag[1] * s * .5 * cm;
-  let rz = -4.5 + (Math.sin(st) * 1.6 * mv * (1 + run) + Math.sin(t * 1.55 + 1) * .35 + PH.lag[0] * .045) * cm;
+  const sd = PH.lsd ? -1 : 1;
+  let rz = -4.5 * sd + (Math.sin(st) * 1.6 * mv * (1 + run) + Math.sin(t * 1.55 + 1) * .35 + PH.lag[0] * .045) * cm;
   let ry = PH.lag[0] * .16 * cm, rx = 4 - PH.lag[1] * .12 * cm;
   /* the tremble (fear) and the jolt (hurt) */
   const tr = calm ? 0 : PH.fear * 2.6 + PH.hurt * 7;
@@ -385,14 +370,10 @@ function phFrame(now) {
   if (PH.buzz > 0) { PH.buzz = Math.max(0, PH.buzz - dt * 2.2); if (!calm) { x += Math.sin(t * 95) * 2.2 * PH.buzz * s; rz += Math.sin(t * 80) * .8 * PH.buzz } }
   /* off the bottom while it slides; a little turn as it comes up */
   y += PH.slide * (g.V - g.y + 30);
-  rz += PH.slide * 9; rx += PH.slide * 10;
+  rz += PH.slide * 9 * sd; rx += PH.slide * 10;
   M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--fs:${Math.max(11, 12.2 * s).toFixed(1)}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
-  /* a glance (a line came in) lies under the touch buttons and takes none of them; held up, it puts aside the ones it covers */
-  const pk = PH.st == 'peek', full = pk && g.gl == 2;
-  if (full != $('phB').classList.contains('gl')) { $('phB').classList.toggle('gl', full); $('phL').scrollTop = 1e6 }   // only the messages: nothing to press on a glance
-  if (document.body.classList.contains('phpk') != pk) document.body.classList.toggle('phpk', pk);
-  if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && !pk && PH.slide < .9) }
-  /* lit: held up (2, the body raises it, 11-rig) or only glanced at (1) */
+  if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && PH.slide < .9) }
+  /* lit: held up (2, the body raises it, 11-rig) or on its way down (1) */
   phLit(PH.slide < .6 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);
   PH.raf = requestAnimationFrame(phFrame);
 }
@@ -410,7 +391,7 @@ function phTouchClear(on) {
 /* ---------- a lit phone is a very dim light in the woods ---------- */
 /* for the AI monster (53-sense senseLight reads G.phLit) and a glow everyone sees at the hands */
 G.phLit = G.phLit || {};
-/* on: 0 put away, 1 lit for a glance (a line came in), 2 held up to read or type (the body raises it) */
+/* on: 0 put away, 1 still lit on its way down, 2 held up to read or type (the body raises it) */
 function phLit(on) {
   if (!G.me || !phNight() || G.me.mon) on = 0;
   if (G.me) { if (on) G.phLit[G.me.id] = {t: performance.now(), up: on == 2}; else delete G.phLit[G.me.id] }
@@ -427,10 +408,11 @@ Net.on.phl = m => {
 function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
 /* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp) */
 function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
-/* the hand it is in: the right, unless that arm is lost or holds the light; -1 when no hand is free for it */
+/* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
+   thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
 function phHand(e) {
-  const h = e.hold || [], free = i => okL(e, i) && !(h[i] && h[i].r == 'light');
-  return free(1) ? 1 : free(0) ? 0 : -1;
+  const h = e.hold || [], has = r => [1, 0].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
+  return has('') ?? has('off') ?? has('tool') ?? -1;
 }
 /* the phone itself in that hand, for everyone to see (85 heldProps): a small dark handset, its screen to the face */
 function phProp(e, props, P) {
@@ -455,7 +437,7 @@ function phMesh() {
 /* the faint glow at their hands, each frame (FX.lights is read by the renderer) */
 const PHG = new Map();
 setInterval(() => {
-  if (typeof G != 'undefined' && chatGame() && chatNight() && !chatMon()) phSkin();   // the picture is ready before the first message
+  if (typeof G != 'undefined' && chatGame() && chatNight() && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
   for (const e of G.ents) {
     if (!phLitOn(e)) { PHG.delete(e.id); continue }
