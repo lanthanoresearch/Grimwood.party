@@ -1,7 +1,7 @@
 /* ===== Involuntary screams, and noise that gives people away (docs/work/monster-combat.md, owner message 72) =====
    Nobody chooses to scream. A person screams when the creature takes hold of them, when a blow lands hard, when it
    appears close out of the dark, and sometimes when it roars nearby. How likely depends on how close it is, whether
-   they are alone, how hurt they are, and how steady they are (a heavier build and more toughness: steadier).
+   they are alone, how hurt they are, and how steady they are (nerve comes from the Wits slider, and more toughness helps).
    The host decides (it runs the simulation for everyone, players included); the scream is a voice event like any other.
    Every scream, shout, gunshot or other loud noise from a person narrows that person's circle on the creature's map
    for a couple of seconds (50-ai fuzz reads h.loudT/h.loudR), then it relaxes back. Because it is read from the events
@@ -19,8 +19,8 @@ const LOUD_R = {scream: 4.5, shout: 7, hurt: 8, gasp: 12, shot: 3, splash: 6};
 
 /* how easily this person is frightened into screaming, around 1 (lower is steadier) */
 function frightK(h) {
-  const {b} = bodyOf(h.ap), tg = featOf(h.ap, 'tg');
-  let k = (1 - .14 * b) * (1 - .07 * clamp(tg, -2, 3));
+  const tg = featOf(h.ap, 'tg');
+  let k = scareK(h) * (1 - .07 * clamp(tg, -2, 3));
   if (!hunters().some(o => o !== h && alive(o) && dist(o.pos, h.pos) < 12)) k *= 1.35;   /* alone */
   k *= 1 + .5 * clamp(1 - h.life / max(1, maxLife(h)) - .3);                              /* badly hurt */
   if (h.ai) k *= .8 + .5 * clamp(h.ai.fear || 0);
@@ -56,7 +56,7 @@ function monFright(m, dt) {
     const d = dist(h.pos, m.pos), S = h.mSeen || (h.mSeen = {});
     if (d < 16 && (h.stT = (h.stT || 0) - dt) <= 0) {
       h.stT = .2;
-      const seen = d < 3.5 || los(add(h.pos, [0, 1.6, 0]), add(m.pos, [0, 2, 0]));
+      const seen = d < 3.5 || los(add(h.pos, [0, eyeY(h), 0]), add(m.pos, [0, 2, 0]));
       if (seen) {
         const gone = G.t - (S[m.id] ?? -99);
         if (d < SCR.startleR && gone > SCR.startleGone && random() < clamp(.65 * frightK(h), 0, .95)) h.scrAt = G.t + .1 + random() * .25;

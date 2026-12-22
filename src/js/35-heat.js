@@ -68,7 +68,7 @@ function heatVec(e) {
     else if (Array.isArray(r)) [hd, to, li] = [r[0] ?? 1, r[1] ?? r[0] ?? 1, r[2] ?? r[1] ?? 1];
     else if (r) { hd = r.head ?? 1; to = r.torso ?? 1; li = r.limbs ?? 1 }
   }
-  const c = x => clamp(+x || 0, 0, 1.2);
+  const c = x => clamp(+x || 0, 0, 1.6);   // a big, heavy body runs hotter than 1 (39-stats)
   return [c(hd), c(to), c(li), w];
 }
 /* warm spots: where someone sat, lay or fell (cools in about a minute) */

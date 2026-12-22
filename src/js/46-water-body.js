@@ -33,7 +33,7 @@ const wDisturb = waterDisturb, wSplash = waterSplash;
 const WBODY_M = {hip: MJ.pel[1] * MK, mouth: 2.45, lw: .5, tw: .8, m: 280, V: .28, draft: 2.1, air: 150, swimIn: 1.4, swimOut: 1.26};
 function wBody(e) {
   if (e.mon) return WBODY_M;
-  const k = (e.ap && e.ap.h) || 1, b = e.ap ? e.ap.b || 0 : 0, key = k * 100 + b;
+  const k = sizeOf(e), b = e.ap ? e.ap.b || 0 : 0, key = k * 100 + b;
   if (e._wbk === key) return e._wb;
   const m = 72 * k * k * k * (1 + .2 * b);
   e._wbk = key;
@@ -64,7 +64,7 @@ const W_FLOAT = {torch: 1, stick: 1, tq: 1};
 /* the mouth's height: from the posed body when there is one, else a guess from the stance */
 function wMouth(e, B) {
   const W = e.rig && e.rig.w;
-  if (W && W.hea && W.Rh && !e.rig.first) { const k = e.mon ? MK : (e.ap && e.ap.h) || 1, R = W.Rh; return W.hea[1] + (R[4] * (e.mon ? -.06 : -.03) + R[7] * (e.mon ? .2 : .09)) * k }
+  if (W && W.hea && W.Rh && !e.rig.first) { const k = e.mon ? MK : sizeOf(e), R = W.Rh; return W.hea[1] + (R[4] * (e.mon ? -.06 : -.03) + R[7] * (e.mon ? .2 : .09)) * k }
   const s = e.state;
   return e.pos[1] + (s == 'down' || s == 'dead' ? .15 : s == 'crawl' ? .35 : e.prone ? .22 : B.mouth * (e.crouch ? .72 : 1));
 }

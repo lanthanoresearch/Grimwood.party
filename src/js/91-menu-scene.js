@@ -95,7 +95,7 @@ function wipeTick(c, dt) {
   c.part = [1, y, .035, 0];
   if (MENU.ghost) { MENU.ghost.part = [-1, y, .035, 0]; MENU.ghost.pos = c.pos }
   /* threads of light along the seam */
-  const h = c.ap.h || 1, sy = c.pos[1] + y * h;
+  const h = sizeOf(c), sy = c.pos[1] + y * h;
   for (let i = 0; i < 3; i++) {
     const a = random() * TAU, r = .14 + random() * .14;
     part({p: [c.pos[0] + cos(a) * r, sy, c.pos[2] + sin(a) * r], v: [cos(a) * .25, .25 + random() * .35, sin(a) * .25], g: -.2, life: .3 + random() * .3, s: .004 + random() * .005, t: 2, c: [5, 3.6, 2.2, 1]});
@@ -191,7 +191,7 @@ function menuCam(dt) {
   let hy = fov, hx = fov * asp; if (asp < 1) { hy = fov * 1.18; hx = hy * asp }
   const fz = menuFree(), W = innerWidth, H = innerHeight;
   const cx = ((fz.x0 + fz.x1) / W - 1), cy = 1 - (fz.y0 + fz.y1) / H, hf = max(.2, (fz.y1 - fz.y0) / H);
-  const h = c.ap.h || 1;
+  const h = sizeOf(c);
   /* far enough back that the person fits the free part of the screen both ways: their height, and their width with
      a torch held out (half the height), so a narrow gap between the panels never cuts an arm off */
   const wf = max(.15, (fz.x1 - fz.x0) / W);
@@ -235,7 +235,7 @@ function menuLights(LC) {
   const c = G.ents[1], F = MENU.F, cu = MENU.mode == 'cust' && !$('menu').hidden ? 1 : 0;
   const k = MENU.ck = damp(MENU.ck || 0, cu, 3, 1 / 60);
   const a = menuYaw0 + (F ? F.yaw : 0), f = [sin(a), 0, cos(a)], sd = [cos(a), 0, -sin(a)];
-  const h = c.ap.h || 1;
+  const h = sizeOf(c);
   LC.push({p: add(c.pos, add(mul(f, 2.1), add(mul(sd, 1.5), [0, 2.3 * h, 0]))), c: mul([7.5, 5.4, 3.6], (MF.off ? .06 : 1) * (1 - .25 * k)), r: 16});
   /* close up, the torch in their hand would burn out the face: hold it back while customizing */
   for (const L of LC) if (L.i == c.id) {
@@ -249,7 +249,7 @@ function menuLights(LC) {
 /* ---------- pointing at your person: a Customize button appears beside them ---------- */
 function charRect() {
   const ci = MENU.camInfo, c = G.ents[1]; if (!ci || !c) return null;
-  const {cam, D, hx, hy} = ci, R = norm(cross(D, [0, 1, 0])), U = cross(R, D), h = (c.ap.h || 1);
+  const {cam, D, hx, hy} = ci, R = norm(cross(D, [0, 1, 0])), U = cross(R, D), h = (sizeOf(c));
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const y of [0, .9 * h, 1.85 * h]) for (const s of [-.33, .33]) {
     const p = add(c.pos, add(mul(R, s), [0, y, 0])), v = sub(p, cam), z = dot(v, D); if (z < .1) return null;

@@ -71,10 +71,21 @@ function senseCover(p, ht) {
 function senseShape(h) {
   if (h.mon) return {ht: h.crouch ? 2 : 3, k: h.crouch ? .85 : 1.35};
   if (h.state == 'dead') return {ht: .35, k: .3};
-  if (h.prone || h.state == 'crawl' || h.state == 'down') return {ht: .45, k: .32};
-  if (h.seat) return {ht: 1.2, k: .7};
-  if (h.crouch) return {ht: 1.1, k: .58};
-  return {ht: 1.75, k: 1};
+  /* (lying down, how thick they are counts more than how tall) */
+  const z = sizeOf(h);
+  if (h.prone || h.state == 'crawl' || h.state == 'down') return {ht: .45 * (1 + (z - 1) * .5), k: .32};
+  if (h.seat) return {ht: 1.2 * z, k: .7};
+  if (h.crouch) return {ht: 1.1 * z, k: .58};
+  return {ht: 1.75 * z, k: 1};
+}
+/* low gaps: lying under the table in a cabin (its top is .69 m up) puts wood between you and whoever looks in. The
+   smaller the body, the more of it fits; a big or heavy one sticks out */
+function nookCover(h, ht) {
+  if (h.mon || !(h.prone || h.state == 'crawl' || h.state == 'down')) return 0;
+  const r = structAt(h.pos[0], h.pos[2]); if (!r || r.t != 'cabin') return 0;
+  const [u, w] = toLoc(r, h.pos[0], h.pos[2]);
+  if (abs(u + 1.8) > .65 || abs(w + 1.2) > .95) return 0;
+  return .8 * smooth(.85, .4, ht + .12 * bodyOf(h.ap).b);
 }
 /* what they wear (39b-gear): pale clothes, bright colours, hi-vis and pale skin catch the light; dark cloth, camouflage
    and above all a ghillie suit melt into the night (heat sight does not care) */
@@ -95,7 +106,8 @@ function senseSee(v, h) {
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
   if (v.nvg) Le = max(Le * 2, .45 + .4 * senseMoon(h.pos));
-  let R = (3 + 88 * min(1.3, Le)) * (v.mon ? 1.25 : 1);
+  /* a person's own eyesight: the feat, and how much they see over (39-stats) */
+  let R = (3 + 88 * min(1.3, Le)) * (v.mon ? 1.25 : statOf(v, 'sight'));
   /* a light pointed your way can be seen from very far */
   if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, 115);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
@@ -108,14 +120,15 @@ function senseSee(v, h) {
      they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */
   if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
   if (visE <= 0 && visH <= 0) return 0;
-  const cov = own ? 0 : senseCover(h.pos, S.ht), heat = visH > 0;
+  /* the same bush covers a small person far better than a big one (39-stats hide) */
+  const cov = own ? 0 : h.mon ? senseCover(h.pos, S.ht) : max(nookCover(h, S.ht), min(1, senseCover(h.pos, S.ht / sizeOf(h)) * statOf(h, 'hide'))), heat = visH > 0;
   /* a still shape is hard to make out in the dark (a warm one glows still or not); a light of their own gives them away whatever they do */
   const still = mv < .3 ? (Le > .8 || heat ? .85 : .6) : mv > 3.2 ? 1.5 : 1;
   let vis = max(visE * (1 - .9 * cov), visH * (1 - .8 * cov)) * fov * (own ? max(.9, S.k) : S.k) * still;
   /* too faint to make out at all: no number of glances adds up to seeing it */
   if (vis < .1) return 0;
   /* a clear line from the eyes to them */
-  const eye = add(v.pos, [0, v.mon ? (v.crouch ? 2 : 2.6) : v.crouch ? 1.1 : 1.6, 0]);
+  const eye = add(v.pos, [0, v.mon ? (v.crouch ? 2 : 2.6) : (v.crouch ? 1.1 : 1.6) * sizeOf(v), 0]);
   if (!los(eye, add(h.pos, [0, S.ht * .75, 0]))) return 0;
   return vis;
 }

@@ -216,6 +216,7 @@ function downStep(e, I, dt) {
   if (I.jump) { e.gmash = .35; emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .4}) }
   e.gmash = max(0, (e.gmash || 0) - dt);
   const g0 = e.gp;
+  vig *= clamp(1 + .8 * (footingOf(e) - 1), .75, 1.3);   // sure-footed people are up sooner
   e.gp = min(1, e.gp + dt * vig * (1 + (e.gmash > 0 ? .7 : 0)) / (tot * .8));
   /* the hard parts: getting a knee under you, and standing */
   for (const nm of ['kneel', 'stand']) {
