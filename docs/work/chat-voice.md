@@ -83,3 +83,26 @@ x0.30 and 13.7 kHz -> 2.75 kHz; Default male 219 -> 109 Hz; leaving clears the c
 Not verifiable from here: the relay on the live server (it installs on the server's next installer update; then
 `journalctl -u grimwood | grep 'voice relay'` should say it answers), and voice between a phone on mobile data and
 a PC, which needs real devices.
+
+## Added later by the owner (message 94; verbatim in docs/OWNER_REQUESTS.md)
+
+> Make sure tue monster(s) don't get to chat or talk. They roar and thats it. And make the text chat look like your texting into a old phone or something. Where it obviously doesn't stop the game, your looking at a phone with half your screen and it moves around akd atuff. Kinda like gta 5s phone. And tell the whole game of players who the mosnter is. Whether it is ai, or a friend and which friend.
+
+1. **Monsters never chat or talk.** During a night a player who is a monster (any kind, including the second monster) has no game
+   chat and no voice: no chat box, no mic, no quick lines; the roar is their only voice. They also do not read or hear the
+   hunters' chat or voice during the night (it would give the hunters away). Enforced on the server too (the host's lobby message
+   says who the monsters are, like the dead list), not only in the page. In the lobby and on the results, everyone chats as before.
+   Friend messages (private, encrypted) are not game chat; a monster cannot open them during a night either (no phone for it).
+2. **Text chat is a phone in your hand.** In a night, chatting brings up an old, worn mobile phone (our own design: a chunky
+   2000s-style handset with a small lit screen, worn plastic, a cracked corner, soft keys; NOT a copy of any game's phone) held
+   in the player's hand at the side of the screen, taking up to about half the screen height. The game never pauses and never
+   stops: you keep seeing the woods and can still walk while it is up. It moves: it sways with walking and running, bobs with
+   breathing, shakes when hurt or near the monster, tilts with the look direction, slides up when opened and down when put away.
+   The screen glows and lights the hand a little (and in the world, a lit phone is a small light the monster can see, like a
+   flashlight, but much dimmer). Lines show as text messages in bubbles on the little screen; typing shows on it; on phones the
+   system keyboard types into it. Message tones are short, quiet phone beeps. It is readable at 360 px tall and on a TV-sized screen,
+   and works with keyboard, controller and touch. The lobby and results keep the normal panel (or the same phone, front and center).
+3. **Everyone is told who the monster is.** At the start of every night (the sunset, and in the lobby roster as soon as it is
+   decided) every player is told who plays each monster: "The monster tonight: Mara (your friend)", "The monster tonight: a
+   stranger, Kestrel", or "The monster tonight is played by the game (AI)". With two monsters, both are named. It is also shown on the
+   pause screen and the results. Friends are marked as friends (from the friends list). A player who joins late is told too.

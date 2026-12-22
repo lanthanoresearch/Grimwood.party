@@ -68,7 +68,7 @@ function startRise() {
   const R = G.R || result(G.winner); R.me = G.me ? G.me.id : 0; R.seed = G.setup && G.setup.seed; R.opt = G.setup && G.setup.opt;
   G.R = R;
   const H = store.get('hist', []); H.unshift(R); store.set('hist', H.slice(0, 40));
-  if (typeof acctStat == 'function') acctStat(R);   // the account's totals (95-friends)
+  if (typeof acctStat == 'function') fenced('account totals', acctStat, R);   // the account's totals (95-friends); never stops the sunrise
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
@@ -96,6 +96,9 @@ function startRise() {
   for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
+  /* the pause screen goes with the night (online it ended while you were in it): so does the pause, and the sound that
+     stopped when you went away and came back (97-life) comes back for the sunrise, as Resume would have */
+  paused = false; if (!LIFE.away) lifeUnmute();
   capShow('', '');
 }
 function riseCam(dt) {

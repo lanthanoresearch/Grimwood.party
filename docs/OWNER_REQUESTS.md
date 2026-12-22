@@ -340,6 +340,18 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **93.** And also make sure that the monster's health is significantly lower so that there is a possibility of killing him. And where the game is currently playing right now, I'd say that 31 and 1200 is ridiculous, and I'd keep it around 600 or 800 so it's within range, and make sure like there can be a wide range in damage. Sticks doing very little, hands doing almost nothing, and shotguns and handguns doing a ton. Make sure that the monster's settings can be changed, so you can either have a tough monster, a weak monster, or like a ridiculous monster. Just make sure everything's make sure everything is competently built.
 
+**94.** Make sure tue monster(s) don't get to chat or talk. They roar and thats it. And make the text chat look like your texting into a old phone or something. Where it obviously doesn't stop the game, your looking at a phone with half your screen and it moves around akd atuff. Kinda like gta 5s phone. And tell the whole game of players who the mosnter is. Whether it is ai, or a friend and which friend.
+
+**95.** Make sure that when you're using first-person view, you look down, you're not seeing the meaty part of the person, or if you're in the monster running or a person running, you're not seeing the inside of their head and stuff like that. But when you look down, you're like seeing your torso and stuff, like you naturally should, and nothing looks glitched out or broken.
+
+**96.** Also make a filter for your completed achievements in your achievements page.
+
+**97.** and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
+
+**98.** and make sure your pop-ups and stuff like that don't have text that runs outside the boundaries and stuff.
+
+**99.** I'm not positive if it was a thing, but I think there was a glitch where if I left a game that I made, it said like, hey, this person and this person and this person have made a game. Do you want to join now? And it was really complicated and confusing. And when you go to join a game, you should be able to see who hosts them along with the name. So it's like if you're trying to join somebody, but there's a bunch of games named the same thing, you should be able to see like who actually is hosting one.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

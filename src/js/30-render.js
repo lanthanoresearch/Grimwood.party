@@ -192,7 +192,7 @@ function bakeImpostors(){const W=Q.tex>600?512:320,H=W*2,N=MS.tree.length,C=8;IM
  MS.tree.forEach((t,i)=>{const m=t[0],hw=m.r*1.02,y0=0,y1=m.ymax*1.01;gl.viewport(W*(i%C),H*floor(i/C),W,H);const P=M4.ortho(hw,(y1-y0)/2,.1,200),V=M4.look([0,(y0+y1)/2,80],[0,(y0+y1)/2,0],[0,1,0]);setU(PR.stB,{uVP:M4.mul(P,V),uTime:0,uFR:0,uTreeS:0,uBend:0,uMoss:.6,uA:T(TA,0,gl.TEXTURE_2D_ARRAY),uN:T(TN,1,gl.TEXTURE_2D_ARRAY),uNo:T(TNoise,2),uFl:1});drawI(m,0,1);IMP.m.push(hw,y0,y1,1)});
  for(const t of[A,B]){gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D)}IMP.A=A;IMP.B=B;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function buildFar(){/* distant hills for the sunset */const n=96,S=2900,w=n+1,f=new Float32Array(w*w*4),b=new Int8Array(f.buffer),st=S/n;for(let j=0;j<w;j++)for(let i=0;i<w;i++){const x=(i-n/2)*st,z=(j-n/2)*st,k=j*w+i,y=baseH(x,z);f[k*4]=x;f[k*4+1]=y;f[k*4+2]=z;const N=norm([baseH(x-9,z)-baseH(x+9,z),18,baseH(x,z-9)-baseH(x,z+9)]);for(let q=0;q<3;q++)b[k*16+12+q]=N[q]*127}const ix=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*w+i;ix.push(k,k+w,k+1,k+1,k+w,k+w+1)}
- if(FARM){gl.deleteVertexArray(FARM.va)}const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);FARM={va,n:ix.length};
+ /* a new world each night: the old hills' buffers go with their VAO (they used to stay behind, one pair a night) */if(FARM){gl.deleteVertexArray(FARM.va);gl.deleteBuffer(FARM.vb);gl.deleteBuffer(FARM.ib)}const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);FARM={va,vb,ib,n:ix.length};
  const a=[];const C=8.5;for(let i=-150;i<0;i++)for(let j=-100;j<=100;j++){const x=(i+hsh(i,j,70))*C,z=(j+hsh(i,j,71))*C,d=hypot(x,z);if(d<Q.R-20||abs(z)>-x*.85||d>1300||rimDist(x,z)>-30)continue;const h=baseH(x,z);a.push(x,h-1,z,(.85+.5*hsh(i,j,72))*1.1,[0,10,4,14,7,1,5,10,9,3,2,11][floor(hsh(i,j,73)*12)],hsh(i,j,75),.6+.6*hsh(i,j,76),0,0,0,0,0)}
  const bf=FART?FART.b:gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);FART={b:bf,n:a.length/12};buildWater();sbReset()}
 function resize(){const dpr=min(window.devicePixelRatio||1,2),s=Q.sc*dynScale,mx=Q===QUAL.low?1280:Q===QUAL.med?1700:2560;let w=canvas.clientWidth*dpr*s,h=canvas.clientHeight*dpr*s;const k=min(1,mx/max(w,h));w=max(64,w*k|0);h=max(64,h*k|0);if(RTs&&RTs.w==w&&RTs.h==h)return;canvas.width=w;canvas.height=h;
@@ -204,13 +204,21 @@ const qY=a=>[0,sin(a/2),0,cos(a/2)];
 const qTree=t=>{const a=sin(t.a/2),b=cos(t.a/2);const x=t.tl/2,z=t.tm/2;return t.q||(t.q=m3q(rotYXZ(t.a,t.tl,t.tm)))};
 let frameNo=0,sunVP=null,sunC=[0,-1e9,0];
 /* ---- one frame ---- */
+/* the ground round the camera: chunks made (one new one a frame) and meshed, nearest first; returns [in view, near].
+   A chunk with no mesh yet within 120 m must be drawn this frame (a hole in the ground is worse than a hitch), but
+   after a jump of the camera (watching someone else, a respawn) there can be a dozen of them, made by the world
+   queries round the people there: each at full detail stalled that frame by a quarter of a second or more on a phone.
+   So beyond the camera's own chunk they are meshed coarse (cheap) first and brought to full detail at the usual pace. */
+function groundChunks(cam,fr,warm){
+ const cr=ceil(Q.R/CH),ccx=floor(cam[0]/CH),ccz=floor(cam[2]/CH);let budget=warm?1e3:1;const vis=[],near=[];
+ const tmp=[];for(let j=-cr;j<=cr;j++)for(let i=-cr;i<=cr;i++){const X=(ccx+i+.5)*CH,Z=(ccz+j+.5)*CH,d=hypot(X-cam[0],Z-cam[2]);if(d<Q.R+20)tmp.push([d,ccx+i,ccz+j])}tmp.sort((a,b)=>a[0]-b[0]);
+ for(const[d,x,z]of tmp){if(!chunks.has(x*4096+z)){if(budget<=0)continue;budget--}const c=chunk(x,z);const want=d<105?Q.tgrid:d<200?Q.tgrid/2:16;if(c.lod!=want&&(!c.gl||budget>0)&&(budget>0||!c.gl&&d<120)){terrainMesh(c,budget>0||d<48?want:min(want,8));budget-=.6}if(!c.gl)continue;c.d=d;const lo=min(c.lo,c.ymin)-2,hi=max(c.hi,c.ymax)+2,rr=hypot(CH*.72,(hi-lo)/2);c.v=inFr(fr,x*CH+32,(lo+hi)/2,z*CH+32,rr);if(c.v)vis.push(c);if(d<115)near.push(c)}
+ return[vis,near]}
 function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts,post} */
  frameNo++;ST.tri=ST.dc=0;chunkClock=frameNo;resize();const cam=S.cam,VP=M4.mul(S.proj,S.view),fr=M4.planes(VP),R=RTs;
- const cr=ceil(Q.R/CH),ccx=floor(cam[0]/CH),ccz=floor(cam[2]/CH);let budget=S.warm?1e3:1;const vis=[],near=[];
- const tmp=[];for(let j=-cr;j<=cr;j++)for(let i=-cr;i<=cr;i++){const X=(ccx+i+.5)*CH,Z=(ccz+j+.5)*CH,d=hypot(X-cam[0],Z-cam[2]);if(d<Q.R+20)tmp.push([d,ccx+i,ccz+j])}tmp.sort((a,b)=>a[0]-b[0]);
- for(const[d,x,z]of tmp){if(!chunks.has(x*4096+z)){if(budget<=0)continue;budget--}const c=chunk(x,z);const want=d<105?Q.tgrid:d<200?Q.tgrid/2:16;if(c.lod!=want&&(!c.gl||budget>0)&&(budget>0||!c.gl&&d<120)){terrainMesh(c,want);budget-=.6}if(!c.gl)continue;c.d=d;const lo=min(c.lo,c.ymin)-2,hi=max(c.hi,c.ymax)+2,rr=hypot(CH*.72,(hi-lo)/2);c.v=inFr(fr,x*CH+32,(lo+hi)/2,z*CH+32,rr);if(c.v)vis.push(c);if(d<115)near.push(c)}
+ const[vis,near]=groundChunks(cam,fr,S.warm);
  if(frameNo%60==0){for(const[k,c]of chunks)if(frameNo-c.use>900){if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.delete(k)}for(const[k,t]of tiles)if(frameNo-t.use>600)tiles.delete(k)}
- const bk=env.lightD===env.moonD;bakeTick(cam,S.warm);
+ const bk=env.lightD===env.moonD;fenced('bake',bakeTick,cam,S.warm);
  /* batches */
  iN=0;const B=[];const list=(m,f,o={})=>{const a=iN;f();if(iN>a)B.push({m,o:a,n:iN-a,...o})};
  const N4=()=>SP.map(()=>[]),t0=N4(),t1=N4(),ts=N4(),im=[],l0=Q.l0*Q.l0,l1=Q.l1*Q.l1;const tp=S.tLight?S.tLight.p:null,tr=N4();
@@ -226,14 +234,15 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* structures & items */
  for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{ts:1})}
  for(const p of S.props){if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4));if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{ts:1})}}
- worldBatches(S,cam,fr,vis,near,list,bk,tp);
+ try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */
  const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1))continue;const k=o[0]*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
  ub.forEach((a,k)=>a&&list(MS.ug[k>>1][k&1],()=>{for(const o of a)push(o[1],o[2],o[3],1,o[5],o[4],o[4],o[4],o[6])},{ug:1}));
- const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;/* heat sources for the creature's sight (35-heat.js) */const hsO=iN;if(S.post&&S.post.sense>0)heatSprites(S,push);const hsN=iN-hsO;
+ const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;/* heat sources for the creature's sight (35-heat.js) */const hsO=iN;if(S.post&&S.post.sense>0)fenced('heat sprites',heatSprites,S,push);const hsN=iN-hsO;
  gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);
  const tA=T(TA,0,gl.TEXTURE_2D_ARRAY),tN=T(TN,1,gl.TEXTURE_2D_ARRAY),tNo=T(TNoise,2);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
- const chars=(P,vp,f,LU)=>drawChars(P,vp,f,LU,cam,S.ents);
+ /* passes fenced (00-core): one that throws is skipped and logged once, the rest of the frame is still drawn */
+ const chars=(P,vp,f,LU)=>{try{drawChars(P,vp,f,LU,cam,S.ents)}catch(x){oops('people draw',x)}};
  /* shadows */
  gl.disable(gl.CULL_FACE);const sunDir=env.lightD,sunOn=env.lightI>.001;
  if(sunOn){const d2=hypot(S.focus[0]-sunC[0],S.focus[2]-sunC[2]);if(frameNo%(Q===QUAL.high?2:3)==1||d2>4||S.warm){sunC=S.focus;sunFoc=S.focus;const ext=34,tx_=ext*2/Q.sh;const V=M4.look(add(S.focus,mul(sunDir,70)),S.focus,[0,1,.01]);const P_=M4.ortho(ext,ext,1,150);V[12]=round(V[12]/tx_)*tx_;V[13]=round(V[13]/tx_)*tx_;sunVP=M4.mul(P_,V);gl.bindFramebuffer(gl.FRAMEBUFFER,SH.sunF);gl.viewport(0,0,Q.sh,Q.sh);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PR.stD.p);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);setU(PR.stD,{uVP:sunVP,uTime:S.time,uFR:0,uTreeS:0,uBend:0,uA:tA});for(const b of B)if(b.sh)drawI(b.m,b.o,b.n);chars(PR.chD,sunVP,e=>dist2(e.pos,S.focus)<30);gl.disable(gl.POLYGON_OFFSET_FILL)}}
@@ -251,13 +260,13 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:0,uCam:cam,...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
- /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */waterPass(S,R,LU,VP,cam,fr);
+ /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */try{waterPass(S,R,LU,VP,cam,fr)}catch(x){oops('water draw',x)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
  if(paN){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
- dofPass(R);/* menu depth of field: 95-dof.js */
+ fenced('depth of field',dofPass,R);/* menu depth of field: 95-dof.js */
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);
- heatPass(S,R,VP,hsO,hsN);/* the creature's heat vision: 35-heat.js */
+ try{heatPass(S,R,VP,hsO,hsN)}catch(x){oops('heat sight',x)}/* the creature's heat vision: 35-heat.js */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uDk:env.dk,uRes:[R.w,R.h]});
  /* the depth and bloom the final pass read must not stay bound while the next frame renders into them */for(const u of[6,7]){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,null)}
  gl.activeTexture(gl.TEXTURE0);}
