@@ -19,13 +19,13 @@ step build node scripts/build.mjs                       # also refuses duplicate
 [ -d server/node_modules ] || (cd server && npm ci -s >/dev/null 2>&1)
 node --check server/server.js && node --check server/social.js && { [ ! -f server/chat.js ] || node --check server/chat.js; } || fail=1
 # game server, accounts, friends, profiles, the chat filter, water you can always get out of, GPU objects that pile up
-for t in test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds test-end-fenced test-monster-walls; do
+for t in test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear; do
   [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs
 done
 # the page loads, both roles start a night and play, no page errors
 step smoke node scripts/smoke.mjs .smoke-gate
 # a night survives a reload and comes back (game server path), the back button never strands you
-for t in test-resume test-back test-share test-dialogs; do [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs; done
+for t in test-resume test-back test-share test-dialogs test-modes test-modes-live; do [ -f scripts/$t.mjs ] && step $t node scripts/$t.mjs; done
 # AI must not be worse than what is live (informational: these are statistical)
 for t in test-ai-stuck test-ai-teammates; do
   [ -f scripts/$t.mjs ] && { timeout 1200 node scripts/$t.mjs > "$log/$t.log" 2>&1; echo "  info  $t: $(tail -n 1 "$log/$t.log")"; }
