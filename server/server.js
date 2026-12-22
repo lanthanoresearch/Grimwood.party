@@ -193,6 +193,22 @@ setInterval(() => {
     if (migrate(r, old, true)) { r.oldHost = old.id; log('game', r.code, 'host silent for', Math.round((now - old.last) / 1000), 's'); relay(r, null, {}, JSON.stringify({t: 'bye', from: old.id, code: r.code, drop: 1})); }
   }
 }, 2000);
+/* ---------------- gone, told twice ----------------
+   Whether someone left on purpose (their person drops dead) or lost their connection (it stands frozen) is decided by
+   their 'bye', and a host that is not running just then (its own page reloading, its link gone, about to hand over)
+   would miss it, and the person would stand there for good. So during a night every bye is also kept, and given to
+   the host ({t:'gone', id, acc, pid, drop?}) right after its next snapshot, which only a running night sends. A host that
+   heard the 'bye' already does nothing. Coming back in takes the note away. */
+const sameWho = (q, ws, pid) => q.id === ws.id || !!ws.acc && q.acc === ws.acc || typeof pid === 'string' && q.pid === pid;
+function goneNote(r, ws, drop) {
+  if (!r.playing) return;
+  r.gone = (r.gone || []).filter(q => q.id !== ws.id).slice(-31);
+  r.gone.push({id: ws.id, acc: ws.acc || undefined, pid: ws.pid || undefined, drop: drop ? 1 : undefined});
+}
+function goneTell(r) { const L = r.gone; r.gone = null; for (const q of L) if (!sameWho(q, r.host, r.host.pid)) send(r.host, {t: 'gone', from: 'server', to: r.host.id, code: r.code, ...q}); }
+/* the same page on another connection (a phone that changed networks: its old socket lingers for up to half a minute) */
+const twins = (r, ws) => [...r.socks].filter(c => c !== ws && c.id === ws.id && (c.acc || '') === (ws.acc || ''));
+
 /* someone the host removed from a game: by socket id, account, or the page's device id */
 const banned = (r, ws, m) => !!(r && r.ban && (r.ban.has('i' + ws.id) || ws.acc && r.ban.has('a' + ws.acc) || typeof m.pid === 'string' && r.ban.has('p' + m.pid)));
 
@@ -334,13 +350,30 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'bye') {
       const r = rooms.get(code);
       if (r && r.socks.has(ws)) {
-        const wasHost = r.host === ws;
+        let wasHost = r.host === ws;
+        const tw = twins(r, ws);
         leave(ws, code, true);
+        for (const c of tw) { wasHost = wasHost || r.host === c; leave(c, code, true); }
+        goneNote(r, ws, !wasHost && m.drop);
         // the host leaving hands the game on; the others hear it as an ordinary 'bye' after the 'mig'
         if (wasHost && r.socks.size) { migrate(r, ws); relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code})); }
         else relay(r, ws, m, raw);
       }
       return;
+    }
+    // a page that left on purpose while it had no connection (its 'bye' never got here) says so once it has one again.
+    // Only for someone with a person in this night. wait:1: ask again (its account is not known yet, or its old
+    // connection still counts as in the game).
+    if (m.t === 'gone') {
+      const r = rooms.get(code), pid = typeof m.pid === 'string' ? m.pid.slice(0, 60) : '';
+      const ack = o => send(ws, {t: 'gone', from: 'server', to: ws.id, code, ok: 1, ...o});
+      if (!r || !r.playing || r.socks.has(ws)) return ack();
+      if (!ws.acc && pid[0] === 'a') return ack({wait: 1});
+      const wasHost = twins(r, ws).some(c => r.host === c);
+      for (const c of twins(r, ws)) leave(c, code, true);
+      if ([...r.socks].some(c => ws.acc ? c.acc === ws.acc : pid && c.pid === pid)) return ack({wait: 1});   // on another page or device
+      if (isBack(r, ws, m) && r.socks.size) { ws.pid = pid; goneNote(r, ws, false); if (wasHost) { migrate(r, ws); relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code})); } }
+      return ack();
     }
     // Anything else goes to a game this socket is in. Getting into one any other way than 'join' (a player coming
     // back with 'back', a host reconnecting with its key in 'lob') still respects the site cap and the line, and only
@@ -359,6 +392,7 @@ wss.on('connection', (ws, req) => {
     let out = raw;
     // the joiner's friend code comes from their account here, so whoever sees them in a game can add them as a friend
     if ((m.t === 'join' || m.t === 'back') && typeof m.pid === 'string' && m.pid.length <= 60) ws.pid = m.pid;
+    if ((m.t === 'join' || m.t === 'back') && r.gone) r.gone = r.gone.filter(q => !sameWho(q, ws, m.pid));
     if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     // who is coming back, by their account (a page cannot claim to be someone else): the host gives them their own person
     if (m.t === 'back') { m.acc = ws.acc || undefined; out = JSON.stringify(m); }
@@ -390,10 +424,13 @@ wss.on('connection', (ws, req) => {
     }
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;
     if (r.host === ws && (m.t === 's' || m.t === 'lob')) r.hostAt = now;   // the host's night is running (see HOST_SILENT)
+    if (m.t === 's' && r.host === ws && r.gone && r.gone.length) goneTell(r);
     // the host removes someone: out of this game, and kept out of it (by socket id, account and device)
     if (m.t === 'kick') {
       if (r.host !== ws || typeof m.to !== 'string' || m.to === ws.id) return;
-      const k = [...r.socks].find(c => c.id === m.to); if (!k) return;
+      const k = [...r.socks].find(c => c.id === m.to);
+      // someone disconnected: nobody to tell, but their account or device (as the host's pids name them) stays out
+      if (!k) { if (typeof m.pid === 'string' && /^[ad][\w-]{4,59}$/.test(m.pid)) { (r.ban || (r.ban = new Set())).add(m.pid[0] === 'a' ? m.pid : 'p' + m.pid); log('game', code, 'host removed someone disconnected'); } return; }
       (r.ban || (r.ban = new Set())).add('i' + k.id); if (k.acc) r.ban.add('a' + k.acc); if (k.pid) r.ban.add('p' + k.pid);
       if (r.ban.size > 200) r.ban = new Set([...r.ban].slice(-100));
       leave(k, code, true);
@@ -402,7 +439,7 @@ wss.on('connection', (ws, req) => {
       log('game', code, 'host removed', k.id);
       return;
     }
-    if (m.t === 'go') r.playing = true;
+    if (m.t === 'go') { r.playing = true; r.gone = null; }
     // the night is over: the host's results count for the accounts of those who are not here any more (left, or
     // still disconnected). Only for accounts that had a person in this night and are not here now (they count their own nights).
     if (m.t === 'cred') {
@@ -427,6 +464,9 @@ wss.on('connection', (ws, req) => {
       const wasHost = r.host === ws;
       leave(ws, code);
       if (!r.socks.size) continue;
+      // an old connection of a page that is already back on a new one: nobody is gone
+      if (!wasHost && twins(r, ws).length) continue;
+      if (ws.id) goneNote(r, ws, true);
       if (!wasHost) { if (ws.id) relay(r, ws, {}, JSON.stringify({t: 'bye', from: ws.id, code, drop: 1})); continue; }
       r.oldHost = ws.id; clearTimeout(r.graceT);
       r.graceT = setTimeout(() => { r.graceT = null; if (!liveHost(r) && r.socks.size && migrate(r, null)) relay(r, null, {}, JSON.stringify({t: 'bye', from: r.oldHost, code: r.code, drop: 1})); }, r.meta && r.meta.ph == 'lobby' ? LOBBY_GRACE : HOST_GRACE);

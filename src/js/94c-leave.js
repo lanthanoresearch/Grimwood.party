@@ -9,7 +9,8 @@
    - Left on purpose (Leave game, or removed by the host): it dies on the spot. It goes limp and drops, with no blood,
      no sound of a blow, no killer and no credit to anyone; what it held falls beside it. e.left, e.how 'left'.
    How the two are told apart: only the Leave buttons send a plain 'bye' (and the server sends one for a removed player);
-   every other way out of the game is a 'bye' with drop:1 (docs/PROTOCOL.md).
+   every other way out of the game is a 'bye' with drop:1 (docs/PROTOCOL.md). A leave that could not be heard (no
+   signal as Leave was tapped, or no host running at that moment) is said again until it is: see 'gone' below.
    Everywhere the person stays the PLAYER: their name, look, own profile, results and totals, never an AI's. */
 const LV = {hb: 0, fr: 0, mid: '', seen: new Map(), us: '', stuck: 0, said: 0, keep: 0, walkOut: 0};
 const LV_IDLE = 5;    // seconds without a word from a page before its person counts as disconnected (and freezes)
@@ -93,6 +94,38 @@ function lvGone(e, drop, us) {
   /* during the sunset nobody drops dead on the stage: they do as the night begins (lvHost) */
   if (G.phase != 'play') { e.own = null; e.leaving = 1; if (us) toast('The host left.' + us, 5); return }
   LV.us = us; lvDie(e); LV.us = '';
+}
+
+/* a leave (or a drop) said again, so none is ever missed (server.js 'gone, told twice').
+   To the host: who has gone. Usually their 'bye' was heard and there is nothing left to do; not when it came while this
+   page was reloading, or before it took the night over. */
+Net.on.gone = m => {
+  if (m.from != 'server') return;
+  if (m.ok) { const L = lvLeftGet(); if (L && L.code == m.code && !m.wait) store.del('left'); return }   // the answer to our own (lvLeftSay)
+  if (!LB.host || !G.host || m.code != LB.code || !G.setup || G.setup.solo || !G.ents || G.winner || G.phase != 'play' && G.phase != 'cut') return;
+  const live = e => e && !e.left && !e.leaving && e !== G.me && !aiIsBot(e.id) ? e : null;
+  const e = live(G.ents.find(e => !e.left && e.own == m.id)) || live(G.ents.find(e => !e.left && !e.own && e.ex == m.id)) || live(whoseBack({acc: m.acc, pid: m.pid, from: m.id}));
+  /* (their person is played from another connection by now, or has already been let go of) */
+  if (!e || e.own && e.own != m.id && LB.players.some(p => p.id == e.own) || m.drop && !e.own) return;
+  LB.players = LB.players.filter(p => p.id != m.id); pushLobby();
+  lvGone(e, !!m.drop, '');
+};
+/* On the page that left: Leave is remembered until the server has taken it down, so it is a leave even if the signal
+   was gone as it was tapped (the server saw only a lost connection, and the person would stand frozen for good). */
+const lvLeftGet = () => { const L = store.get('left', null); return L && L.code && Date.now() - L.at < 3 * 3600e3 ? L : null };
+{ const t0 = toMenu; toMenu = function (lost) {
+  const night = waiting || G.phase == 'cut' || G.phase == 'play' && !G.winner;
+  if (!lost && NET_SERVER && LB.code && !LB.solo && night) store.set('left', {code: LB.code, at: Date.now()});
+  return t0.apply(this, arguments);
+} }
+function lvLeftSay() {
+  const L = lvLeftGet(); if (!L || Net.kind != 'online' || !ACCT.ready) return;
+  /* back in that game since: this is the person they are now, not one they left */
+  if (Net.room == L.code) { store.del('left'); return }
+  if (Date.now() - (lvLeftSay.t || 0) < 4000) return;
+  lvLeftSay.t = Date.now(); lvLeftSay.n = (lvLeftSay.c == L.at ? lvLeftSay.n : 0) + 1; lvLeftSay.c = L.at;
+  if (lvLeftSay.n > 20) { store.del('left'); return }   // over a minute of 'ask again': they play it somewhere else
+  Net.send('gone', {code: L.code, pid: myPid()});
 }
 
 /* host, every frame (and in the background, see 90-menu-ui): pages gone quiet, people with no page, our own page hidden */
@@ -213,7 +246,7 @@ function lvKeep() {
   if (!lvMine() || Date.now() - LV.keep < 30e3) return;
   LV.keep = Date.now(); store.set('match', {at: Date.now(), mid: G.setup.mid, code: G.setup.code});
 }
-setInterval(() => { lvClient(); lvWatch(); lvKeep() }, 500);
+setInterval(() => { lvClient(); lvWatch(); lvKeep(); lvLeftSay() }, 500);
 
 /* a frozen person is a still figure: once they have come to rest their body is not posed again (no breathing, no shifting
    about) until something moves them. Worked out on every page from what the host sends (85 logic asks before posing) */
@@ -262,6 +295,13 @@ function lvPeople(L) {
     mark(p, e); L.push(p);
   }
   return L;
+}
+/* the host, in a night: Remove, next to someone in 'In this game' (someone disconnected who is not coming back too:
+   their place comes free). The question is 94b's; their person drops dead, as if they had left */
+function lvKick(p) {
+  if (!LB.host || LB.pub || !lvNight() || p.left || p.eid == null) return null;
+  const e = G.ents.find(e => e.id == p.eid); if (!e || e.left || e.own == Net.id) return null;
+  return kickBtn({id: e.own || e.ex || '', eid: e.id, name: p.name, pid: Object.keys(G.pids || {}).find(k => k[0] != '-' && G.pids[k] == e.id)});
 }
 /* the line under a person's name in a list */
 function lvTag(p) {

@@ -77,13 +77,14 @@ function kickBtn(p) {
 }
 function kickAsk(p) {
   const n = cleanName(p.name) || 'them';
-  dlgOpen({title: 'Remove ' + n + '?', text: n + (G.phase == 'play' && !G.winner && G.ents.some(e => e.own == p.id && alive(e)) ? ' dies where they are, and cannot come back into this game.' : ' leaves this game and cannot come back into it.'), buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
+  dlgOpen({title: 'Remove ' + n + '?', text: n + (G.phase == 'play' && !G.winner && G.ents.some(e => (p.eid != null ? e.id == p.eid : e.own == p.id) && alive(e)) ? ' dies where they are, and cannot come back into this game.' : ' leaves this game and cannot come back into it.'), buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
 }
 function kickDo(p) {
   if (!LB.host) return;
   (LB.kicked || (LB.kicked = new Set())).add(p.pid || p.id);
-  Net.send('kick', {to: p.id});
-  Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: in a night their person drops dead (94c-leave)
+  Net.send('kick', {to: p.id, pid: p.pid});   // (pid: someone disconnected has no connection to go by)
+  if (p.id) Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: in a night their person drops dead (94c-leave)
+  { const e = p.eid != null && G.phase == 'play' && !G.winner && G.ents.find(e => e.id == p.eid); if (e && !e.left) { lvDie(e); pushLobby() } }
   LOBW.ids && LOBW.ids.delete(p.id);
   toast(cleanName(p.name) + ' was removed');
   if (!$('lobby').hidden) lobbyUI();

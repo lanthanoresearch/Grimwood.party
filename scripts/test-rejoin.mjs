@@ -3,8 +3,8 @@
 //      "That game is full". Nobody new gets in.
 //   2. A night with empty places (Fill with bots off): a newcomer comes in at the start, as a living hunter, safe,
 //      and the monster's life grows as for an extra hunter.
-//   3. Alive, the page reloads (or the phone drops the tab): back as the same person, still alive, where the AI kept
-//      them; nobody new was made.
+//   3. Alive, the page reloads (or the phone drops the tab): back as the same person, still alive, where
+//      they stood (frozen meanwhile, no AI); nobody new was made.
 //   4. Dead, leaves the game on purpose, joins again with the code: back as the same person, still dead (watching).
 //      Never a second person for the same player.
 // Usage: [NET=phone4g] [CPU=4] node scripts/test-rejoin.mjs [outDir]   (needs node scripts/build.mjs and the server's npm install)
@@ -112,7 +112,7 @@ await B.until(`G.phase=='play'&&!!G.me&&!waiting`, 'back in the night after the 
 ok(await B.E('G.me.id') == bid && await B.E('alive(G.me)'), 'back as the same person, alive');
 ok(await A.E(`G.ents.length`) == 3 && await A.E(`G.ents.filter(e=>e.name=='Bram').length`) == 1, 'nobody new: still three, one Bram');
 const after = JSON.parse(await A.E(`JSON.stringify(G.ents.find(e=>e.id==${bid}).pos)`));
-ok(Math.hypot(after[0] - before[0], after[2] - before[2]) < 25, 'where they were (the AI kept them nearby meanwhile)');
+ok(Math.hypot(after[0] - before[0], after[2] - before[2]) < 3, 'where they were (frozen meanwhile)');
 ok(await A.E(`(()=>{const e=G.ents.find(e=>e.id==${bid});return e.own==${JSON.stringify(await B.E('Net.id'))}&&!e.ai&&!e.away})()`), 'the host gave the person back to the player (no AI)');
 
 /* ---- 4. dead: leaves, joins again ---- */

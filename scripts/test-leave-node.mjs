@@ -166,6 +166,25 @@ night({fill: true}); live(people, .4); E(`LB.pids={...G.pids};LB.host=false;G.ho
 ok(st('Mara').s == 'dead' && st('Mara').how == 'left' && J('SAID').includes('Mara left the game. You are hosting now.'), 'the old host left: drops dead', J('SAID'));
 bye('Odd', 1); E(`SENT.length=0;Net.kind='online';lvCred(G.R=result('dawn'));Net.kind='offline'`);
 { const c = J(`SENT.find(m=>m.t=='cred')`), k = (c ? c.L : []).map(x => x.k + ':' + x.d.s).sort().join(); ok(k == 'a222222:0,a444444:1', 'the night counts for the accounts of those gone: not survived for the one who left', k) }
+/* a leave this page could not hear (it was reloading, or not hosting yet), told again by the server after a snapshot */
+night({fill: true}); live(people, .4); E(`LB.pids={...G.pids};LB.host=false;G.host=false;LB.players=[{id:'p2',name:'Mara'},{id:'p4',name:'Odd'},{id:Net.id,name:'Me'},{id:'p3',name:'Rook'}];becomeHost('p3')`); bye('Rook', 1);
+ok(st('Mara').s == 'ok' && st('Odd').s == 'ok', '(Mara and Odd went while nobody hosted: the new host knows nothing of it)'); E('SAID.length=EVS.length=0');
+E(`Net.on.gone({from:'server',code:'TKAB',id:'p2',acc:'222222',pid:'a222222'});Net.on.gone({from:'server',code:'TKAB',id:'p4',acc:'444444',pid:'a444444',drop:1});Net.on.gone({from:'server',code:'TKAB',id:'p3',acc:'333333',pid:'a333333',drop:1})`); live([], 1);
+ok(st('Mara').s == 'dead' && st('Mara').how == 'left' && st('Odd').s == 'ok' && st('Odd').away && !st('Odd').own && st('Rook').away && !evs(GORE).length && J('SAID').join('|') == 'Mara left the game.|Odd disconnected.', 'told again: the one who left drops dead, the one who dropped is frozen, each said once', [st('Mara'), st('Odd'), J('SAID')]);
+E(`SAID.length=0;Net.on.gone({from:'server',code:'TKAB',id:'p2',acc:'222222',pid:'a222222'});Net.on.gone({from:'server',code:'TKAB',id:'p4',pid:'a444444',acc:'444444',drop:1})`); ok(!J('SAID').length, 'told a third time: nothing more happens');
+E(`Net.on.gone({from:'server',code:'TKAB',id:'zz9',acc:'444444',pid:'a444444'})`); ok(st('Odd').s == 'dead' && st('Odd').how == 'left', 'disconnected, and later the player says they had left (no signal as they tapped Leave): drops dead');
+E(`Net.on.gone({from:'server',code:'TKAB',id:'zz8',pid:G.me.own,acc:''});Net.on.gone({from:'p3',code:'TKAB',id:'p3'})`); ok(E('alive(G.me)') && st('Rook').s == 'ok', 'never the host themselves, never on another player\'s word');
+/* the host removes someone from the Friends panel, disconnected or not */
+night(); live(people, .4); bye('Odd', 1); E('SENT.length=0');
+{ const L = J(`inGamePeople().map(p=>[p.name,!!lvKick(p)])`); ok(L.length == 3 && L.every(x => x[1]), 'the host can remove anyone in the night, disconnected too', L);
+  E(`kickDo({id:'',eid:${ent('Odd')}.id,name:'Odd',pid:'a444444'})`); ok(st('Odd').s == 'dead' && st('Odd').how == 'left' && J(`SENT.filter(m=>m.t=='kick')`)[0].pid == 'a444444', 'removing someone disconnected: drops dead, and is kept out');
+  E(`kickDo({id:'p2',eid:${ent('Mara')}.id,name:'Mara',pid:'a222222'})`); ok(st('Mara').s == 'dead' && st('Mara').how == 'left' && !evs(GORE).length, 'removing someone who is here: the same, no blood');
+  ok(!E(`inGamePeople().some(p=>p.left&&lvKick(p))`), 'nothing to remove about someone who left'); }
+/* the page that leaves says so until the server has it */
+E(`Net.kind='online';ACCT.ready=true;SENT.length=0;lvLeftSay.t=0;store.set('left',{code:'QQQQ',at:Date.now()});lvLeftSay();lvLeftSay()`);
+ok(J(`SENT.filter(m=>m.t=='gone')`).length == 1, 'a leave the server may have missed is said again once online'); E(`Net.on.gone({from:'server',code:'QQQQ',ok:1,wait:1})`); ok(E(`!!lvLeftGet()`), 'asked to wait: kept'); E(`Net.on.gone({from:'server',code:'QQQQ',ok:1})`); ok(!E(`!!lvLeftGet()`), 'taken down: forgotten');
+E(`store.set('left',{code:'TKAB',at:Date.now()});lvLeftSay.t=0;SENT.length=0;lvLeftSay()`); ok(!E(`!!lvLeftGet()`) && !J(`SENT.filter(m=>m.t=='gone')`).length, 'back in that game: it is not said any more'); E(`Net.kind='offline'`);
+night({fill: true}); live(people, .4); bye('Mara'); bye('Odd', 1); live(['Rook'], .5);
 /* the host's own page reloaded: the others stand frozen until they are back, bots play */
 { const n = E(`(()=>{const s=JSON.parse(JSON.stringify(G.setup)),f=JSON.parse(JSON.stringify(fullState()));s.ents.forEach(d=>{const mine=d.id==G.me.id;d.own=mine?Net.id:null;d.away=!mine&&!d.ai&&!d.left?1:0});startMatch(s,f);return G.ents.filter(e=>e.ai&&!aiIsBot(e.id)).length})()`); run(1);
   ok(n == 0 && st('Odd').away && !st('Odd').ai && st('Mara').s == 'dead' && st('Mara').left && !st('Mara').away, 'the host\'s page reloaded: people frozen, the one who left still dead, bots play', [n, st('Odd'), st('Mara')]) }

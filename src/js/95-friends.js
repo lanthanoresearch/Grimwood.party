@@ -502,7 +502,7 @@ function frDraw() {
     if (P.length || AI.length) {
       L.append(sec('In this game', P.length + AI.length));
       /* someone disconnected (or who left) is still themselves: their name, their profile, a quiet note (94c-leave) */
-      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [frAddBtn(p.fc, p.name)], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
+      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [frAddBtn(p.fc, p.name), typeof lvKick == 'function' ? lvKick(p) : null], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
       aiRows();
     }
     /* friends who are in this game are listed above, once */

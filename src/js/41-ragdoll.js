@@ -254,12 +254,15 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* a body already lying on the ground when it dies (pinned, down, crawling) has nothing left to slump:
        pulling it toward the standing slump would lever the hips up off the ground */
     if (r.lyD == null) r.lyD = r.hit > .15 && p.pel[1] - G(p.pel[0], p.pel[2], p.pel[1] + .35) < .3 ? 1 : 0;
-    const sk = r.lyD ? 1 : smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
+    /* left the game (94c-leave): nobody struck them, they sink down and end laid out, not folded up in a heap: the
+       limbs ease straight on the way down and go slack a moment later than after a killing blow */
+    const gone = e.how == 'left' && !r.lyD;
+    const sk = r.lyD ? 1 : gone ? smooth(.18, .5, r.dT) : smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
     REL = {}; for (const q in A) REL[q] = mix3(A[q], B[q], sk);
     tone = (/^bled/.test(e.how) ? .016 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
     /* once it is down on the ground what is left of the muscle lets go: a dead body pulled toward a pose
        while it lies there levers its hips and knees about (the 'breathing' corpse) */
-    tone *= 1 - smooth(.25, .9, r.hit);
+    if (gone) tone = .034 * smooth(2.2, .9, r.dT) * (1 - smooth(.9, 1.5, r.hit)); else tone *= 1 - smooth(.25, .9, r.hit);
     /* dying in someone's hands (or while down): the slump takes over from the slack body it was, it does
        not snap the limbs into place */
     if (r.tl != null && !r.lyD) tone = lerp(r.tl, tone, smooth(0, .4, r.dT));
