@@ -144,6 +144,14 @@ void main(){
   else if(M==0){skin=true;A=uPal[0];R=.5;sp=.06;tr=.4;}}
  else{/* the monster */int Mm=M;
   if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
+  else if(Mm==0&&uPal[15].x>.5){/* the Pale One (10b-pale): damp, bloodless grey-white hide over bone, faint veins under it, bruised creases, filth on hands and feet */
+   float f=fb(p*6.),f2=fb(p*29.),f3=fb(p*90.),vn=abs(fb(p*vec3(9.,4.,9.)+4.)-.5),bl=fb(p*3.+11.);
+   A=uPal[0]*(.55+.3*f);A=mix(A,A*vec3(.86,.8,.84),smoothstep(.45,.75,bl));A=mix(A,vec3(.2,.24,.32),smoothstep(.018,.0,vn)*.35*smoothstep(.4,.7,f2));
+   A=mix(A,A*vec3(.5,.4,.42),smoothstep(.45,.9,1.-vAO));A*=.8+.3*f2;A*=.92+.16*f3;
+   float lim=smoothstep(.4,.04,p.y)+smoothstep(.72,.9,abs(p.x))*smoothstep(.75,.3,p.y);A=mix(A,A*vec3(.3,.27,.24),clamp(lim,0.,1.)*.85*(.6+.4*f));
+   R=.55+.18*f2;sp=.07;g=nz3(p*85.)*.22+nz3(p*26.)*.3;tr=.45;skin=true;
+   float wet=smoothstep(2.0,2.1,p.y)*smoothstep(.13,.22,p.z);float gr=smoothstep(.55,.8,fb(p*5.+3.));R=mix(R-.22*gr,.12,wet);sp=mix(sp+.07*gr,.4,wet);A*=1.-.3*wet;}
+  else if(Mm==8&&uPal[15].x>.5){/* its eyes: small, filmed over, milky; barely any shine */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.42,.44,.42)*(.7+.3*v3(p*400.));em=vec3(.5,.55,.5)*pow(fa,30.)*.4;R=.12;sp=.55;}
   else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
   else if(Mm==11){A=uPal[11]*(.6+.6*v3(p*50.));R=.3;sp=.2;}else if(Mm==12){A=vec3(.028,.008,.007)*(.5+v3(p*70.));R=.22;sp=.2;}else if(Mm==8){/* eyeshine: the light comes back toward whoever looks at it */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.018,.012,.008);em=vec3(1.,.62,.22)*uEye*7.*(.3+.7*fa*fa)+vec3(.9,.8,.5)*pow(fa,40.)*1.5;R=.08;sp=.5;}

@@ -52,7 +52,7 @@ function portPerson(ap, yaw) {
   const key = portKey(ap);
   let e = PORT.ent;
   if (!e || PORT.key != key) {
-    if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
+    if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, 1), mtype: ap.mt == 1 ? 1 : 0, eye: .35});
     else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: ''}); e.lt = null; e.tool = null; e.nvg = null; e.helm = null; refreshHold(e) }
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }

@@ -1,8 +1,11 @@
 /* outfits: skin jacket pants boots glove hat hair collar eye belt lips tooth dark; collar.x<0 → plaid */
 const PALM=[new Float32Array([.135,.112,.098,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.24,.2,.15,.10,.02,.018,...Array(9).fill(0)]),new Float32Array([.075,.068,.07,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.14,.12,.1,.09,.02,.02,...Array(9).fill(0)])];
-function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?PALM[e.skin||0]:palOf(e.ap||AP0),uTop:e.mon?0:(e.ap||AP0).top,uBlood:e.gore||0,uEye:e.mon?(e.eye||0):0});
- const full=[1,-9,0,0];if(e.mon){part(MS.mon,full);if(!e.noHead)part(MS.monH,full);
-  if(lit&&!e.noHead){const d=dist(e.pos,cam),n=d<9?(Q===QUAL.high?14:Q===QUAL.med?9:6):d<24?6:d<50?3:0;for(let i=1;i<=n;i++){setU(P,{uSh:i/n});part(MS.mon,full);part(MS.monH,full)}setU(P,{uSh:0})}return}
+/* the Pale One's palettes (39b-monsters): bluish-white hide, yellowed needle teeth, raw gums; the last entry is the shader's pale flag */
+const PALM_PALE=[new Float32Array([.6,.6,.585,...Array(21).fill(.2),.62,.64,.6,0,0,0,0,0,0,.34,.31,.24,.16,.035,.04,0,0,0,0,0,0,1,0,0]),new Float32Array([.55,.57,.58,...Array(21).fill(.2),.62,.64,.6,0,0,0,0,0,0,.3,.29,.22,.14,.03,.035,0,0,0,0,0,0,1,0,0])];
+const monPal=e=>isPale(e)?PALM_PALE[(e.skin||0)&1]:PALM[e.skin||0];
+function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?monPal(e):palOf(e.ap||AP0),uTop:e.mon?0:(e.ap||AP0).top,uBlood:e.gore||0,uEye:e.mon?(e.eye||0):0});
+ const full=[1,-9,0,0];if(e.mon){const MM=monMeshes(e);part(MM.b,full);if(!e.noHead)part(MM.h,full);
+  /* fur shells: the Beast only (the Pale One is bare) */if(lit&&!e.noHead&&!isPale(e)){const d=dist(e.pos,cam),n=d<9?(Q===QUAL.high?14:Q===QUAL.med?9:6):d<24?6:d<50?3:0;for(let i=1;i<=n;i++){setU(P,{uSh:i/n});part(MM.b,full);part(MM.h,full)}setU(P,{uSh:0})}return}
  if(e.only>=0){part(MS.human,full);return}if(e.gib=='head'){part(headOf(e.ap||AP0),[1,1.555,.03,0]);return}
  if(e.torn){part(MS.human.cut,[1,1.06,.05,0]);part(headOf(e.ap||AP0),full);part(MS.human.cut,[-1,1.04,.05,0]);return}
  if(e.headless){part(MS.human,[-1,1.555,.03,0]);return}
@@ -202,7 +205,7 @@ function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a too
  if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};return null}
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){waterDead(m,dt);return}
  if(G.t-m.hitT>30&&m.life<m.maxLife)m.life=min(m.maxLife,m.life+dt*1.3*m.maxLife/700);
- if(I.q&&m.state!='down'){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
+ if(I.q&&m.state!='down'){if(isPale(m)){/* the Pale One has no sight to switch on: it clicks, and the echo shows it the woods round it for a moment (87c-echo); people hear the click too */if(!(m.clkT>G.t)){m.clkT=G.t+1.2;emit('snd',{n:'pclick',p:m.pos,id:m.id})}}else if(heatOK()||m.pow>0){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;if(m.anim){m.anim.t+=dt*(m.anim.sp||1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=m.carry=='boulder';
  waterStep(m,dt);if(m.state=='dead')return;
@@ -213,7 +216,7 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
   if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.yaw=m.look;m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
  m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
  if(m.wsw){swimStep(m,I,dt,wx,wz);return}
- const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run:MONSTER_STATS.walk)*MONSTER_STATS.speedMul*sl*wadeMul(m,run)*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*(m.anim&&m.anim.n=='claw'&&m.ground?.55:1);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
+ const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run*mtOf(m).run:MONSTER_STATS.walk*mtOf(m).walk)*MONSTER_STATS.speedMul*sl*wadeMul(m,run)*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*(m.anim&&m.anim.n=='claw'&&m.ground?.55:1);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
  const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else if(m.anim||abs(wrapA(m.look-m.yaw))>1||m.turn){m.turn=abs(wrapA(m.look-m.yaw))>.15;/* that bulk swings round quickly, but not at any speed: a flick of the view behind it turns it over a few tenths of a second */const ny=dampA(m.yaw,m.look,9,dt);m.yaw=wrapA(m.yaw+clamp(wrapA(ny-m.yaw),-7.5*dt,7.5*dt))}
  if(I.dodge&&m.ground&&m.stag<.4&&!m.anim){const d=I.dodge;m.vel=[d[0]*11,4.2,d[2]*11];m.ground=false;m.noLatch=.5;m.leapT=.6;m.charge=0;I.jumpHeld=0;emit('snd',{n:'mswing',p:m.pos,id:m.id})}
  /* hold jump to load a bigger leap, let go to fly */
@@ -255,10 +258,10 @@ function simStep(dt,inputs){G.t+=dt;worldFall();for(const e of G.ents){const I=e
 function endGame(w){G.winner=w;G.endT=G.t;emit('end',{w,R:result(w)})}
 /* everything worth remembering about a night, small enough to keep and to send */
 function result(w){const n1=v=>Math.round(v*10)/10,out={at:Date.now(),w,t:Math.round(G.t),len:G.len,P:[],M:[]};for(const h of hunters()){const m=G.ents.find(x=>x.id==h.by),ks=h.kst&&h.state!='dead',k=G.ents.find(x=>x.id==h.killer),ok=alive(h)&&!h.kst;out.P.push({id:h.id,n:h.name,ap:h.ap,ok:ok?1:0,how:ok?'':ks?['head','half','neck'][m?m.kv:2]:h.how,at:ok?0:Math.round(h.deadAt||G.t),lb:[...h.limb],bk:[...h.brk],wd:[...h.wound],g:n1(h.gore||0),hl:h.headless?1:0,tn:h.torn||ks&&m&&m.kv==1?1:0,hm:h.helm?1:0,nv:h.nvg?1:0,tl:h.tool?h.tool.k:null,lf:ok?Math.round(h.life):0,sd:Math.round(h.sd||0),sh:h.sh||0,wl:Math.round(h.wl||0),kb:k&&k!==h&&!k.mon&&/^(shot|m_|t_)/.test(h.how||'')?k.name:monsters().length>1&&!ok?monBy(h):'',ai:h.ai?1:0})}
- for(const m of monsters()){const K=hunters().filter(h=>(!alive(h)||h.kst)&&(h.kst?h.by==m.id:h.lastMon==m.id)).map(h=>Math.round(h.deadAt||G.t)).sort((a,b)=>a-b);out.M.push({id:m.id,n:m.ai?'':m.name||'',lf:Math.max(0,Math.ceil(m.life)),ml:m.maxLife,ok:alive(m)?1:0,k:K.length,k1:K[0]||0,k2:K.length?K[K.length-1]:0,sd:Math.round(m.sd||0),sl:m.sl||0,wl:Math.round(m.wl||0),g:n1(m.gore||0),sk:m.skin||0})}return out}
+ for(const m of monsters()){const K=hunters().filter(h=>(!alive(h)||h.kst)&&(h.kst?h.by==m.id:h.lastMon==m.id)).map(h=>Math.round(h.deadAt||G.t)).sort((a,b)=>a-b);out.M.push({id:m.id,n:m.ai?'':m.name||'',lf:Math.max(0,Math.ceil(m.life)),ml:m.maxLife,ok:alive(m)?1:0,k:K.length,k1:K[0]||0,k2:K.length?K[K.length-1]:0,sd:Math.round(m.sd||0),sl:m.sl||0,wl:Math.round(m.wl||0),g:n1(m.gore||0),sk:m.skin||0,mt:mtypeOf(m)})}return out}
 
 /* with two monsters, which one got this person (for the results: 'Head bitten off by the second monster') */
-function monBy(h){const m=G.ents.find(x=>x.mon&&x.id==(h.kst?h.by:h.lastMon));return!m?'':m.ai||!m.own?monName(m.skin||0,2).replace(/^The/,'the'):m.name||''}
+function monBy(h){const m=G.ents.find(x=>x.mon&&x.id==(h.kst?h.by:h.lastMon));return!m?'':m.ai||!m.own?monTitle(m).replace(/^The/,'the'):m.name||''}
 /* --- someone new joining in the middle of a night (host) ---
    They come in as a hunter at the start of the night, where everyone began, when the monster is not near it; else
    next to living people, the ones furthest from the monster first; with nobody left standing, on a trail near the

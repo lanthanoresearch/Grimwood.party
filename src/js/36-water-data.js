@@ -122,7 +122,7 @@ function waterAt(x, z) {
 
 /* ---------- events ---------- */
 const WATER_EV = [];
-function waterEv(t, x, y, z, s) { if (WATER_EV.length > 96) WATER_EV.splice(0, 32); WATER_EV.push({ t, x, y, z, s }) }
+function waterEv(t, x, y, z, s) { if (WATER_EV.length > 96) WATER_EV.splice(0, 32); WATER_EV.push({ t, x, y, z, s }); echoWater(t, x, y, z, s) }   // the Pale One sees splashes (87c-echo)
 /* ripple sources waiting for the next simulation step: x, z, strength, radius */
 const WDQ = [];
 function waterDisturb(x, z, s, r) {

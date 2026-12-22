@@ -439,7 +439,7 @@ function nsMonMove(m, I, dt) {
   const want = wl > .1, look = I.yaw ?? m.look;
   m.leapT = max(0, (m.leapT || 0) - dt); m.noLatch = max(0, (m.noLatch || 0) - dt);
   const sl = m.slow > 0 ? .8 : 1, run = I.run && want;
-  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? (m.tool.k == 'boulder' ? .5 : .82) : 1) * (m.anim && m.anim.n == 'claw' && m.ground ? .55 : 1);
+  let sp = (run ? MONSTER_STATS.run * mtOf(m).run : MONSTER_STATS.walk * mtOf(m).walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? (m.tool.k == 'boulder' ? .5 : .82) : 1) * (m.anim && m.anim.n == 'claw' && m.ground ? .55 : 1);
   if (I.crouch) sp = min(sp, 1.5);
   const mvv = hypot(m.vel[0], m.vel[2]);
   if (want && !m.anim) m.yaw = dampA(m.yaw, mvv > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), mvv > 1 ? 6 : 3, dt);
