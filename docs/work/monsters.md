@@ -36,8 +36,16 @@ Owner message 88 (verbatim in docs/OWNER_REQUESTS.md).
 - Roar (both): the map's circles shrink to 62% for 7 s, easing back over 4 s; the map's rim pulses red meanwhile.
 - The monster's map (86c-monster-map): 150 m radius, people as areas (bigger when far), arrows at the edge with a wide
   arc for anyone off the map.
-- End of the night (92b-night-map): "Map of the night" on the results: land in relief, forest, clearings, water, the cliff
-  rim, places, weapons, everyone's start, the monsters' starts, paths, X where people died, where the living ended up;
-  tap a name to follow one. Paths are recorded by the host and sent in the result (about 1-3 KB).
+- End of the night (92b-night-map): the results show a small map of the night beside the heading (tap it for the big
+  one): land in relief with every tree (the world's own treeAt), trails and the road, clearings, water, the cliff rim,
+  places, every kind of key thing (guns, blades and bars, lights, medical kits, goggles, helmets; with a key), everyone's
+  start, the monsters' starts, paths (people's drawn over the monsters'; the Beast red, the Pale One violet), X where
+  people died, where the living ended up; tap a name to follow one. Paths are recorded by the host and sent in the
+  result (about 1-3 KB).
+- Monster toughness (owner message 93, Advanced options): Weak 400, Normal 700, Tough 1100, Ridiculous 2500 life for
+  the Beast (plus up to 15% with many hunters; the Pale One 82% of it). Damage is spread wide: hands ~1.5, a stick ~5,
+  a bar 18, a fork 30, an axe 45, a revolver 140, a shotgun up to 260. Reset to defaults puts toughness back too.
+- With the Beast's heat sight switched off there is no sight button, How to play line or first-night tip for it.
+- A hit on a monster reddens its screen edge by the size of the blow (never a full blackout of its view).
 - Tests: scripts/test-monsters.mjs (Node: setup, speed, senses, roar, result), scripts/shots-monsters.mjs (map, roar,
   arrows, the Pale One listening, results and the map of the night), scripts/shots-pale.mjs, scripts/shots-echo.mjs.

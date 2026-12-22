@@ -61,7 +61,7 @@ function nmLand(box, N, S, done) {
   const sc = sm.getContext('2d'), img = sc.createImageData(N, N), D = img.data;
   const s = box.h * 2 / N, H = new Float32Array((N + 1) * (N + 1)), k = S / (box.h * 2);
   const X = i => box.cx - box.h + i * s, Z = j => box.cz - box.h + j * s;
-  const later = f => setTimeout(() => { if (job == NMAP.job) f() }, 0), busy = t => performance.now() - t < 10;
+  const wc = G.worldCode, later = f => setTimeout(() => { if (job == NMAP.job && G.worldCode == wc) f() }, 0)/* stops if another night's woods are loaded meanwhile */, busy = t => performance.now() - t < 10;
   let j = 0;
   const rows = () => {
     const t = performance.now();
@@ -227,8 +227,8 @@ function nmLegend() {
 }
 /* the land for this night's results: made once, drawn on the small map on the results and on the big one */
 function nmPrep(R) {
-  if (NMAP.R === R && NMAP.box) return true;
-  NMAP.R = R; NMAP.box = nmBox(R); NMAP.land = null; NMAP.hi = -1;
+  if (NMAP.R === R && NMAP.box && NMAP.wc == G.worldCode) return true;
+  NMAP.R = R; NMAP.wc = G.worldCode; NMAP.box = nmBox(R); NMAP.land = null; NMAP.hi = -1;
   if (!NMAP.box) return false;
   const lo = Q === QUAL.low;
   nmLand(NMAP.box, lo ? 300 : 450, lo ? 720 : 900, cv => { if (NMAP.R === R) { NMAP.land = cv; nmThumbDraw(); if (!$('nmap').hidden) nmDraw() } });

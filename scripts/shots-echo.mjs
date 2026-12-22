@@ -12,8 +12,9 @@ await g.E(`(()=>{const m=G.me;for(const o of G.ents)if(o!==m)o.ai=null;let best=
  setState(m,'ok');m.pos=[best[0],0,best[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.vel=[0,0,0];m.yaw=m.look=0;IN.yaw=0;IN.pitch=-.12;S.fp=0;
  const H=hunters();H.forEach((h,i)=>{setState(h,'ok');h.vel=[0,0,0];const P=[[-4,14],[6,22],[-10,30],[2,-25]][i%4];h.pos=[m.pos[0]+P[0],0,m.pos[2]+P[1]];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.yaw=h.look=PI});return H.length})()`);
 const step = (i, v) => g.E(`(()=>{const h=hunters()[${i}];emit('snd',{n:'step',p:[...h.pos],v:${v},id:h.id});return 0})()`);
-await g.logic(6, 1 / 30);
+await g.logic(90, 1 / 30);   /* the waves of setting the scene up have died away */
 if (arg('quick', '')) {
+  await glShot(g, '00-still');   // nobody moves: almost nothing to see
   /* quick=1: one frame only (a loaded machine kills long browser runs): people walking and running, a shot, a shout,
      all spreading at once; then the map with its rings */
   for (let k = 0; k < 4; k++) { await step(0, .5); await step(1, 1); await g.logic(8, 1 / 30) }
