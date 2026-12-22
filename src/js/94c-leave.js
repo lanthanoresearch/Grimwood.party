@@ -62,7 +62,9 @@ function lvDie(e) {
 }
 function lvLimp(e) {
   e.st = 0; e.deadT = 0; e.life = 0; e.deadAt = G.t; e.how = 'left'; e.killer = null; e.lastMon = null; e.lastHow = null;
-  e.fallK = [0, 0, 0]; e.anim = null; e.ground = true; e.frozen = 0;
+  /* the least lean, forward or a little to a side, so the knees giving way ends lying down and not folded in a heap */
+  const a = e.yaw + (random() - .5) * 2.2, k = e.mon ? 1.6 : .8;
+  e.fallK = [sin(a) * k, 0, cos(a) * k]; e.anim = null; e.ground = true; e.frozen = 0;
 }
 function lvDropHum(e) {
   /* out of the creature's hands first: it is left holding nothing (no gasp, no shove) */

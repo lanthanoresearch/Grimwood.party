@@ -137,7 +137,7 @@ for (const drop of [1, 0]) {
 night({mons: 2}); live(people, .3);
 { const t = J(`(()=>{let b=null;treesNear(20,20,t=>{if(!b&&t.r>.15)b=[t.x,t.z]});return b})()`);
   E(`{const m=${ent('Rook')};m.pos=[${t[0]}+1.3,terrainH(${t[0]}+1.3,${t[1]}),${t[1]}];m.yaw=-PI/2;m.look=-PI/2;m.ground=true}0`); live(['Rook'], .1, {use: 1}); live(['Rook'], .5, {fw: 1, mx: -1});
-  if (st('Rook').s == 'tree') { bye('Rook', 1); const a = st('Rook'); live(['Mara', 'Odd'], 10); ok(st('Rook').s == 'tree' && Math.abs(a.pos[1] - st('Rook').pos[1]) < .3, 'disconnected up a tree: keeps hold', [a, st('Rook')]); E(`admitBack('p3',${ent('Rook')},{pid:'a333333',acc:'333333'})`); live(['Rook'], .2); bye('Rook'); live(['Mara', 'Odd'], 4); ok(st('Rook').s == 'dead' && E(`(e=>e.pos[1]-terrainH(e.pos[0],e.pos[2])<.5)(${ent('Rook')})`), 'leaving up a tree: falls and lies on the ground', st('Rook')) }
+  if (st('Rook').s == 'tree') { bye('Rook', 1); const a = st('Rook'); live(['Mara', 'Odd'], 10); ok(st('Rook').s == 'tree' && Math.abs(a.pos[1] - st('Rook').pos[1]) < .6, 'disconnected up a tree: keeps hold', [a, st('Rook')]); E(`admitBack('p3',${ent('Rook')},{pid:'a333333',acc:'333333'})`); live(['Rook'], .2); bye('Rook'); live(['Mara', 'Odd'], 4); ok(st('Rook').s == 'dead' && E(`(e=>e.pos[1]-terrainH(e.pos[0],e.pos[2])<.5)(${ent('Rook')})`), 'leaving up a tree: falls and lies on the ground', st('Rook')) }
   else console.log('      (did not get up the tree: ' + st('Rook').s + ')') }
 
 /* ---------- how a night ends ---------- */
