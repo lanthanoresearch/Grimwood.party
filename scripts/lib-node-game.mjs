@@ -32,12 +32,12 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
   ctx.localStorage = mkStore(); ctx.sessionStorage = mkStore();
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.__T = 1;
   ctx.window.__seed = n => { a = n >>> 0 };
-  const bin = readFileSync(join(root, 'assets/models/human.bin'));
-  ctx.__humanBin = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
+  /* the model file the game asks for (human.bin, wild.bin) */
+  ctx.__bin = url => { const b = readFileSync(join(root, url.split('?')[0])); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) };
   vm.createContext(ctx);
   vm.runInContext('{' + js + '\n;globalThis.__E=s=>eval(s)}', ctx, {filename: 'game.js'});
   const ev = s => ctx.__E(s);
-  ev(`loadBin=async()=>__humanBin;Q=QUAL['${quality}'];initGL(document);0`);
+  ev(`loadBin=async u=>__bin(u);Q=QUAL['${quality}'];initGL(document);0`);
   await ev(`(async()=>{reseed(7);await buildAssets(()=>Promise.resolve());return 0})()`);
   ev(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
   /* nothing here ever un-pauses (no page to see the game) */
