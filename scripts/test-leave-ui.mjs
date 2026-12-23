@@ -34,13 +34,16 @@ await night(); await run(1);
 await E(`frOpen();0`); await wait();
 let r = await row('Mara'); ok(r && r.line == '' && r.kick == 'Remove', 'Friends, in a night: Mara, here, with Remove', r);
 await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); r = await rowTo('Mara', r => r.line == 'Disconnected'); ok(r && r.line == 'Disconnected' && r.kick == 'Remove', 'she disconnects while the list is open: it says so', r);
-await E(`admitBack('p2',${V('Mara')},{pid:'a222222'});0`); await run(.3); r = await rowTo('Mara', r => r.line == ''); ok(r && r.line == '', 'she is back: the list follows', r);
+await E(`admitBack('p2',${V('Mara')},{pid:'a222222',fc:'MARA22'});0`); await run(.3); r = await rowTo('Mara', r => r.line == ''); ok(r && r.line == '', 'she is back: the list follows', r);
+ok(await E(`(LB.players.find(p=>p.name=='Mara')||{}).fc`) == 'MARA22', 'and her friend code came back with her');
 await E(`Net.on.bye({from:'p4',code:'TKAB'});0`); r = await rowTo('Wilhelmina', r => r.line == 'Left the game' && !r.kick); ok(r && r.line == 'Left the game' && !r.kick, 'Wilhelmina leaves: "Left the game", nothing to remove', r);
 await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); await wait();
 for (const [n, w, h] of SIZES) {
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(400); await E('frDraw();0'); await shot('friends-' + n);
   const q = await E(`(()=>{const L=$('frL').getBoundingClientRect();return[...document.querySelectorAll('#frL .kick')].map(b=>{const r=b.getBoundingClientRect(),a=getComputedStyle(b,'::after'),row=b.closest('.frr'),t=row.querySelector('.frtw b')||row.querySelector('b'),n=t.getBoundingClientRect();return{w:r.width,h:r.height-2*parseFloat(a.top),in:r.right<=L.right+1&&r.left>=L.left,cut:[t,row.querySelector('.frtw span')].some(x=>x&&x.scrollWidth>x.clientWidth+1),over:[...row.querySelectorAll('.fra>*')].some(x=>{const q=x.getBoundingClientRect();return q.left<n.right-1&&q.top<n.bottom-1})}})})()`);
   ok(q.length == 2 && q.every(x => x.w >= 44 && x.h >= 44 && x.in && !x.cut && !x.over), `Remove, ${w}x${h}: a thumb's size, inside the list, nothing cut or covered`, q);
+  const dl = await E(`[...document.querySelectorAll('#frL .frtw span')].filter(x=>x.textContent=='Disconnected').map(x=>x.getClientRects().length&&Math.round(x.getBoundingClientRect().height/parseFloat(getComputedStyle(x).lineHeight)))`);
+  ok(dl.length == 1 && dl[0] == 1, `"Disconnected" in one piece, ${w}x${h}`, dl);
 }
 await p.setViewportSize({width: 844, height: 390});
 await E(`[...document.querySelectorAll('#frL .frr')].find(r=>r.textContent.includes('Mara')).querySelector('.kick').click();0`); await shot('remove-ask');
@@ -65,8 +68,25 @@ for (const w of ['mleft', 'away']) {
     const c = await E(`[...document.querySelectorAll('#tbl .rwf')].filter(w=>{const s=w.querySelector('.ra span'),a=w.querySelector('.rwfa');if(!s||!a)return false;const g=document.createRange();g.selectNodeContents(s);const t=g.getBoundingClientRect(),r=a.getBoundingClientRect();return t.right>r.left+1&&t.bottom>r.top+3}).map(w=>w.innerText)`);
     ok(!c.length, `results (${w}), ${W}x${H}: no button over how someone ended`, c);
     ok(q.every(x => x[1] >= 0 && x[2] <= H - 8) && q[4][3] > 80, `results (${w}), ${W}x${H}: everything on the screen, with a margin`, q);
+    const o = await E(`(()=>{const w=$('ewho'),t=$('tbl').getBoundingClientRect(),r=w&&!w.hidden&&w.getBoundingClientRect();return r?{line:[r.top,r.bottom].map(Math.round),list:Math.round(t.top)}:null})()`);
+    ok(o && o.line[1] <= o.list + 1, `results (${w}), ${W}x${H}: who the monsters were stands above the list, not over it`, o);
   }
 }
+/* the same screen in an online game: Chat is there, can be tapped, and takes no height from the list on a phone held sideways */
+await night(); await run(.4); await E(`G.R=result('dawn');G.R.me=G.me.id;G.winner='dawn';resScene(G.R,false);Net.kind='online';Net.room=LB.code='TKAB';LB.in=1;LB.solo=false;0`);
+for (const [W, H] of [[844, 390], [740, 360], [640, 360]]) for (const h of [true, false]) {
+  await p.setViewportSize({width: W, height: H}); await E(`LB.host=${h};endButtons(false);chatButtons();0`); await p.waitForTimeout(300);
+  const q = await E(`(()=>{const r=$('chB').getBoundingClientRect();return{dock:!$('chDock').hidden,tap:r.width>=40&&r.height>=40&&$('chB').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),list:$('tbl').clientHeight,all:$('tbl').scrollHeight}})()`);
+  ok(q.dock && q.tap && (q.list > 150 || q.list >= q.all - 2), `online results, ${h ? 'host' : 'guest'}, ${W}x${H}: Chat can be tapped and the list keeps its height`, q);
+}
+/* the line about who left or hosts now, on that screen: over no button */
+for (const [W, H] of [[844, 390], [740, 360], [640, 360]]) {
+  await p.setViewportSize({width: W, height: H}); await E(`LB.host=true;endButtons(false);chatButtons();toast('Rook left the game. You are hosting now.',30);0`); await p.waitForTimeout(700);
+  const c = await E(`(()=>{const t=$('toast').getBoundingClientRect();return[...$('end').querySelectorAll('.row button'),$('chB')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top}).map(b=>b.textContent)})()`);
+  ok(!c.length, `online results, ${W}x${H}: the line of news covers no button`, c);
+}
+await shot('results-news-small'); await E(`$('toast').hidden=true;0`);
+await E(`Net.kind='none';0`);
 await b.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); fails++ }
 console.log(fails ? fails + ' failed' : 'leave ui ok'); process.exit(fails ? 1 : 0);
