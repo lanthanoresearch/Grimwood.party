@@ -240,7 +240,7 @@ button:disabled{cursor:default}
     the ready-made people in one row that slides, so the three sliders and the person all fit */
  @media(max-height:700px){.cpanel{height:51dvh}.chead{padding-bottom:4px}.ctabs button{min-height:42px}.spanel{--rmax:17px}:root.tx2 .spanel{--rmax:18px;--sf:13px}
   #stats{display:block;columns:2;column-gap:8px}.st{height:var(--rh);break-inside:avoid}.st.nil:not(.on){display:none}
-  .ready{display:flex;flex:none;gap:6px;margin:0 -18px;padding:6px 18px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.ready::-webkit-scrollbar{display:none}.ready button{flex:none;padding:0 11px}
+  .ready{display:flex;flex:none;min-height:46px;gap:6px;margin:0 -18px;padding:6px 18px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.ready::-webkit-scrollbar{display:none}.ready button{flex:none;padding:0 11px}
   .cf.sl input{height:32px}}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}

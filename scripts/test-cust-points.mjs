@@ -25,7 +25,7 @@ await E(`window.__fin=()=>{for(const x of document.getAnimations())try{x.finish(
 for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
   const at = `${n} text ${txt}`; await p.setViewportSize({width: w, height: h});
   await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({ol:1,sx:${txt - 1}});menuScene();openCust('body');__fin();0`);
-  const hid = await J(`(()=>{const c=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('.pbar,.ready button,.cf.sl')];return L.filter(e=>{const r=e.getBoundingClientRect();return r.top<c.top-.5||r.bottom>c.bottom+.5||e.scrollWidth>e.clientWidth+1||r.right>c.right}).map(e=>(e.dataset.k||e.textContent).slice(0,20))})()`);
+  const hid = await J(`(()=>{const c=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('.pbar,.ready button,.cf.sl')];return L.filter(e=>{const r=e.getBoundingClientRect();return r.top<c.top-.5||r.bottom>c.bottom+.5||e.scrollWidth>e.clientWidth+1||r.right>c.right&&!(e.closest('.ready')&&$('cbody').querySelector('.ready').scrollWidth>c.width+20)}).map(e=>(e.dataset.k||e.textContent).slice(0,20))})()`);
   ok(!hid.length, at + ': the people to start from and all three sliders are in sight' + (hid.length ? ', except ' + hid.join(', ') : ''));
   ok(await E(`{const r=document.querySelector('.ready');r.clientHeight>=r.firstElementChild.offsetHeight}`), at + ': the row of people is not squeezed');
   if (pics) { await E(`setAp(apOfBuild(BUILDS[2],ME.ap));MENU.F=null;for(let i=0;i<4;i++)tick(.1);__fin();0`); await p.screenshot({path: `${out}/${n}-t${txt}.png`}) }

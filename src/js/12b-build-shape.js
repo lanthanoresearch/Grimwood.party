@@ -11,7 +11,7 @@ const SHAPE_END = 1.7;
 /* heavy: [belly forward, sides at the waist, seat and hips, chest, shoulders out, upper arm, forearm, thigh, calf, neck, cheeks]
    (metres for the first five, a share of the girth for the rest) */
 const BUILD_SHAPE = {
-  heavy: {belly: .088, waist: .056, seat: .030, chest: .026, sh: .008, arm: .135, fore: .09, thigh: .14, calf: .15, neck: .22, face: .12},
+  heavy: {belly: .088, waist: .056, seat: .030, chest: .026, sh: .008, arm: .13, fore: .06, thigh: .14, calf: .15, neck: .22, face: .12},
   thin: {belly: -.012, waist: -.004, seat: -.012, chest: -.018, sh: -.026, arm: -.17, fore: -.13, thigh: -.10, calf: -.13, neck: -.13, face: -.07},
 };
 /* where the belly is, and how high it reaches (the vertex shader tips the light on it the same way) */
@@ -31,7 +31,7 @@ function buildShape(vtx, mor, nv) {
         for (let q = 0; q < 3; q++) d[q] += r[q] * s * (q == 0 && inner && r[0] * sg < 0 ? .25 : 1);   // the insides of the thighs have nowhere to go
       };
       for (const [s, sh, el, wr, hi, kn, an, A, F_, T, C] of [['L', 'shL', 'elL', 'wrL', 'hiL', 'knL', 'anL', 5, 6, 11, 12], ['R', 'shR', 'elR', 'wrR', 'hiR', 'knR', 'anR', 8, 9, 14, 15]]) {
-        girth(HJ[sh], HJ[el], W[A], B.arm, lerp(B.arm, B.fore, .6)); girth(HJ[el], HJ[wr], W[F_], B.fore, 0);
+        girth(HJ[sh], HJ[el], W[A], B.arm, lerp(B.arm, B.fore, .9)); girth(HJ[el], HJ[wr], W[F_], B.fore, 0);
         girth(HJ[hi], HJ[kn], W[T], B.thigh, lerp(B.thigh, B.calf, .5), 1); girth(HJ[kn], HJ[an], W[C] * smooth(.20, .34, y), B.calf, B.calf * .6);
       }
       /* the trunk: round its middle, by height */
