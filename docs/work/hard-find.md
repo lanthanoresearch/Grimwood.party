@@ -38,6 +38,15 @@ keep the pop-up ... it works good for missions and stuff and what you're suppose
 - The signal finder stays as the help for Easy and Normal (weak, points to the nearest one); on the harder levels only eyes, ears and each other. Missions in Objectives keep their corner
   line and their arrow as they are on Easy and Normal. One rule for all modes: the corner line says what; how well you are told where depends on the level.
 
+### Objectives without an arrow on the screen (message 161)
+"for objectives, find some other way to have you get there ... other than like a HUD element. I really want to keep those HUD elements pretty darn rare."
+- The way there is in the world and in your hands, not on the screen: the paper map marks the place (and you, only as well as you would know), the phone's finder points when you take it out, and the
+  place itself shows: a mast's red light above the trees, a lamp left on, smoke, a trail blaze or sign at a fork, a generator you can hear. Each kind of goal has one far sign (seen or heard from about
+  100-150 m) and one near sign (30-40 m).
+- On the screen: the goal in words for a few seconds when it is new or changes, then gone (it is on the map and in the pause screen; a press shows it again). No arrow, no distance, no marker.
+  This replaces "Missions keep their corner line and arrow" above. A setting "Help finding goals" (off by default; on in Easy) may bring the old line back.
+- Test: AI-free walk with only those signs: each goal can be found on every land in a fair time.
+
 ## 3. Reaching the flares
 "Make sure that the game doesn't end when somebody reaches the flares, but everybody has to reach the flares, or you have to reach the flares to be safe. And then
 once you make it there, you win."
