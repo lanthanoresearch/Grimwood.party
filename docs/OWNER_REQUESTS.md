@@ -484,6 +484,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **162.** And also, like, randomize where you are in the lineup. Right now, it always moves your camera to the very right side of the line. Randomize where you are and stuff. And make the fog a lot thicker. Right now, it's pretty underwhelming.
 
+**163.** make sure while you're spectating the monster, you can zoom in and zoom out or whatever. Same thing for all the people, so that whenever you're like swapping back and forth from first person view to third person view, it's not like worthless. It's like you can get like you can view him from the normal viewing distance or closer.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
