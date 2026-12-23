@@ -40,7 +40,8 @@ const AU_SX = {
   owl: { bus: 'amb', pri: 1, send: .6 }, coyote: { bus: 'amb', pri: 1, send: .8 }, fox: { bus: 'amb', pri: 1, send: .7 }, song: { bus: 'amb', pri: 1 }, caw: { bus: 'amb', pri: 1, send: .5 },
   frog: { bus: 'amb', pri: 1, h: 0 }, frogb: { bus: 'amb', pri: 1, h: 0 }, twig: { bus: 'amb', pri: 1, send: .5, h: .1 }, cricket: { bus: 'amb', pri: 0, h: .1 }, drip: { bus: 'amb', pri: 0, h: .1 },
   thunder: { bus: 'amb', pri: 4, send: 0 }, treecreak: { bus: 'amb', pri: 1 }, branchfall: { bus: 'amb', pri: 1 }, gust: { bus: 'amb', pri: 0, h: 0, send: .1 },
-  sting: { bus: 'music', pri: 5, send: 0 }, sting_big: { bus: 'music', pri: 5, send: 0 }, wph: { bus: 'music', pri: 1, send: .3, rate: [.7, .5] },
+  /* (k: the music is turned down by default, a fright is not) */
+  sting: { bus: 'music', pri: 5, send: 0, k: 1.6 }, sting_big: { bus: 'music', pri: 5, send: 0, k: 1.6 }, wph: { bus: 'music', pri: 1, send: .3, rate: [.7, .5] },
 };
 /* how loud each surface is underfoot, relative to the others */
 const AU_STEPV = { leaves: 1, needles: .85, dirt: .9, gravel: 1, grass: .8, mud: .9, splash: .5, wade: .25, wood: 1, plank: 1, rock: .85, metal: .9 };
@@ -64,7 +65,7 @@ function sfx(n, p, v = 1, o = {}) {
   if (n == 'step') return auStep(D, p, v * k, v, d, o);
   if (n == 'mstep') return auMStep(D, p, v * k, v, d, o);
   if (n == 'shot') return auShot(D, p, v * k, d, o);
-  const X = AU_SX[n] || {}, vol = D[1] * v * k; let bank = D[0], rate = X.rate ? X.rate[0] + random() * X.rate[1] : .94 + random() * .12, who;
+  const X = AU_SX[n] || {}, vol = D[1] * v * k * (X.k || 1); let bank = D[0], rate = X.rate ? X.rate[0] + random() * X.rate[1] : .94 + random() * .12, who;
   /* it calls with the voice of someone it has killed */
   if (n == 'mimic' && AU.rec.mimic_m) bank += '_' + auSex(auEnt(o.id) || { id: o.id });
   if (X.vo) { who = o.id || 0; bank += '_' + auSex(auEnt(o.id) || { id: who }); rate = .95 + ((who * 37) % 10) * .011 + random() * .04 }
