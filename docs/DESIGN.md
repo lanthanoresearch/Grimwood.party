@@ -370,6 +370,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Commit as you go. Give the owner an estimate, report progress in percent (about every 10%; docs/work/PROGRESS.md), and send
   a notification when everything is finished, merged and live on grimwood.party.
 - Before calling it finished: focus on the details, review the whole game, and play-test it (docs/work/polish.md D).
+- The AI creature knows what holds it: it wades round a small old bridge, uses a sound one, and still charges onto an old one when somebody is on it.
 
 ## Working rules
 - Edit `src/`, never `index.html` directly. Run `node scripts/build.mjs` to rebuild and `node scripts/smoke.mjs` to check

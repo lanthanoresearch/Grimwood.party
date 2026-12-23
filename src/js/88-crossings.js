@@ -102,6 +102,8 @@ function legThrough(e, S, u, w) {
   e.lgt = 1.25 + random() * .5; e.lgi = random() < .5 ? 0 : 1; e.dis = max(e.dis || 0, e.lgt); e.vel = [0, 0, 0]; e.wv = [0, 0]; cancelAct(e); e.land = max(e.land || 0, .5); e.fl = .8;
   e.life -= 2 + v * .8; e.lastHow = 'fell'; e.hurtT = G.t; emit('snd', { n: 'crackb', p: e.pos }); emit('snd', { n: v > 3 ? 'hurt' : 'grunt', p: e.pos, id: e.id });
 }
+/* how near its end a bridge is, 0 to about 1.5 */
+const spOld = S => S.rot + (1 - S.hp / S.hp0) * .8 + (S.brk ? .12 : 0);
 /* what a bridge carries, and when it has had enough (host, a few times a second) */
 function spansStep(dt) {
   for (const S of SPANS) {
@@ -110,7 +112,7 @@ function spansStep(dt) {
     let mon = 0, ppl = 0, run = 0, at = 0;
     for (const e of G.ents) if (e.sp_ === S && e.ground && !e.out) { const w = pL(S, e.pos[0], e.pos[2])[1], q = 1 - (w / S.hl) ** 2, v = hypot(e.vel[0], e.vel[2]); if (e.mon) { mon += q * (1 + .12 * v); at = w } else { ppl += q; run += q * smooth(3, 5, v); if (!mon) at = w } }
     if (!mon && ppl < 2.4) continue;
-    const old = S.rot + (1 - S.hp / S.hp0) * .8 + (S.brk ? .12 : 0), sh = S.k == 'road' ? .25 : S.k == 'log' ? .5 : 1;
+    const old = spOld(S), sh = S.k == 'road' ? .25 : S.k == 'log' ? .5 : 1;
     if (random() < dt * sh * (mon ? max(0, old - .3) * 1.1 * mon : max(0, old - .62) * .25 * (ppl - 2 + run))) spanGive(S, at);
     else if (mon && random() < dt * (.3 + old)) emit('snd', { n: 'groanw', p: spMid(S, at), v: .8 });
   }
@@ -319,7 +321,20 @@ function aiCross(e, I) {
   if (e.ai && (e.onl || e.sp_)) { I = { ...I }; aiCross(e, I) }
   f(e, I, dt); logStep(e, I, dt); spanStep(e, I, dt); natStepE(e, I, dt);
 } }
-{ const f = monsterStep; monsterStep = (m, I, dt) => { m.pmx = I.mx; m.pmz = I.mz; f(m, I, dt); spanStep(m, I, dt); monOnSpan(m, dt) } }
+/* an AI creature knows what holds it: it goes round a small old bridge through the water, unless somebody is on it */
+function monMinds(m, I) {
+  const il = hypot(I.mx || 0, I.mz || 0); if (il < .1 || m.sp_ || !m.ground) return I; const hx = I.mx / il, hz = I.mz / il;
+  for (const d of [1, 3, 5]) { const x = m.pos[0] + hx * d, z = m.pos[2] + hz * d;
+    for (const S of spansAt(x, z)) {
+      if (!(S.k == 'plank' || S.k == 'rope') || !S.f && spOld(S) < .55) continue; const [u, w] = pL(S, x, z), [mu, mw] = pL(S, m.pos[0], m.pos[2]), al = hx * S.s + hz * S.c, W = S.hw + 1.5;
+      if (abs(w) > S.hl + 1 || abs(u) > W || abs(al) < .5 || abs(mu) > W && (mu > 0) == (hx * S.c - hz * S.s > -.2) || G.ents.some(e => !e.mon && e.sp_ === S && !e.out)) continue;
+      const s = m.mnS === S ? m.mnd : (m.mnS = S, m.mnd = mu < 0 ? -1 : 1), k = abs(mu) > W ? 0 : abs(mw) < S.hl + 1.6 ? 1 : .75, a = sgn_(al) * (1 - k), n = hypot(k, a) || 1;
+      return { ...I, mx: (S.c * s * k + S.s * a) / n * il, mz: (-S.s * s * k + S.c * a) / n * il };
+    } }
+  return I;
+}
+const sgn_ = v => v < 0 ? -1 : 1;
+{ const f = monsterStep; monsterStep = (m, I, dt) => { if (m.ai) I = monMinds(m, I); m.pmx = I.mx; m.pmz = I.mz; f(m, I, dt); spanStep(m, I, dt); monOnSpan(m, dt) } }
 { const f = simStep; simStep = (dt, I) => { f(dt, I); fenced('bridges', spansStep, dt); fenced('natural ways', natStep, dt) } }
 { const f = noiseOf; noiseOf = e => f(e) * (e.sp_ && e.ground ? 1.25 + .3 * e.sp_.rot : 1) }
 { const f = packEnt; packEnt = e => { const o = f(e); o.xr = packCross(e); return o } }
