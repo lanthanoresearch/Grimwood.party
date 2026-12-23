@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="230a86cb5f3d">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="35d601349ac1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1504,6 +1504,91 @@ body:has(#chQ:not([hidden])) #chF{bottom:calc(142px + var(--sb))}
 body:has(#pause:not([hidden])) #askh{display:none}
 /* the pause screen has its own Chat button (with what is unread): the fading lines would run over its text */
 body:has(#pause:not([hidden])) #chF{display:none}
+/* Who plays the monster tonight (96g-mon-who.js, owner msg 94) */
+.mwho{margin:10px 0 0;font:var(--fs-s)/1.4 var(--sans);color:var(--dim);padding-left:10px;border-left:2px solid var(--em)}
+.mwho b{color:var(--ink);font-weight:600}.mwho i{font-style:normal}
+#pwho{margin:0}#ewho{margin:10px 0 0;font-size:var(--fs-m);animation:up 1s .35s var(--ease) both}
+/* the card over the sunset */
+#mwC{position:fixed;left:0;right:0;bottom:calc(6vh + var(--sb));z-index:4;pointer-events:none;text-align:center;opacity:0;transform:translateY(10px);transition:opacity 1.4s ease,transform 2.4s cubic-bezier(.2,.7,.2,1);text-shadow:0 2px 3px rgba(0,0,0,.8),0 0 40px rgba(0,0,0,.9)}
+#mwC.on{opacity:1;transform:none}
+#mwC::before{content:'';position:absolute;left:50%;top:50%;width:min(900px,96vw);height:240%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(3,4,4,.62),rgba(3,4,4,.3) 55%,transparent);z-index:-1}
+.mwt{margin:0;padding:0 20px;font:400 clamp(34px,5.4vw,68px)/1.05 var(--serif);color:var(--ink);letter-spacing:-.01em;text-wrap:balance}
+.mws{margin:14px 0 0;padding:0 20px;font:400 clamp(16px,1.8vw,22px)/1.3 var(--sans);color:var(--dim);text-wrap:balance}
+.mws b{font-weight:600;color:#f3a26c}.mws i{font-style:normal}
+@media (max-height:500px){#mwC{bottom:calc(5vh + var(--sb))}.mwt{font-size:clamp(26px,9vh,44px)}.mws{margin-top:6px}.mwho{margin-top:6px;font-size:13px}}
+html.calm #mwC{transition:opacity .4s}
+/* phones held sideways: the results panel is a grid of fixed rows (phone.css); the line gets a row of its own */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}#ewho{margin:0}}
+/* The phone in your hand during a night (96h-phone.js, owner msg 94): a worn 2000s handset of our own, the
+   "Corvid", with an amber-lit screen. The handset and hand are one baked picture on a canvas (96h-phone-art.js); the
+   screen is real text over its window. */
+#ph{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;perspective:1100px}
+#ph[hidden]{display:none}
+.phm{position:absolute;left:0;top:0;transform-origin:62% 64%;will-change:transform;--fs:13px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
+.phb{position:relative;width:100%;height:100%}
+.phv{position:absolute;left:-8.1395%;top:0;width:141.8605%;height:88.75%;max-width:none;-webkit-mask-image:linear-gradient(#000 95%,transparent);mask-image:linear-gradient(#000 95%,transparent)}
+/* the screen's light on the hand and the air in front of it */
+/* the screen's light in the air round the phone: behind the handset, so the graphite shell stays one colour */
+.phm::before{content:'';position:absolute;left:-6%;top:-4%;width:112%;height:62%;background:radial-gradient(closest-side,rgba(255,178,92,.16),rgba(255,160,70,.05) 55%,transparent);pointer-events:none;z-index:-1}
+.phled{position:absolute;left:71.5%;top:8.44%;width:1.6%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:transparent}
+.phb.new .phled{animation:phLed 1s steps(2,jump-none) 3}
+@keyframes phLed{0%{background:#7cff6a;box-shadow:0 0 6px 2px rgba(110,255,90,.55)}100%{background:transparent}}
+/* the lit screen: amber backlight, dark pixels, a faint dot grid, a dimmer edge */
+.phs{position:absolute;left:25%;top:12.8125%;width:50%;height:30%;border-radius:3px;overflow:hidden;pointer-events:auto;display:flex;flex-direction:column;
+ font:600 var(--fs)/1.22 var(--mono);color:#2a1505;letter-spacing:-.01em;
+ background:radial-gradient(120% 90% at 45% 40%,#f2cc85,#dcaa5c 62%,#b47f38);
+ box-shadow:0 0 calc(var(--fs)*2.6) rgba(255,176,84,.42),0 0 calc(var(--fs)*.6) rgba(255,190,110,.5),inset 0 0 calc(var(--fs)*1.4) rgba(90,44,0,.42)}
+.phs::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(70,34,0,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(70,34,0,.05) 0 1px,transparent 1px 3px)}
+.phgl{position:absolute;inset:0;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 26%,transparent 42%);z-index:2}
+.phx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.phst{display:flex;align-items:center;gap:.4em;padding:.18em .45em .12em;font-size:.74em;line-height:1;white-space:nowrap}
+.phop{flex:1;letter-spacing:.08em;opacity:.75}
+.phsig{display:inline-flex;align-items:flex-end;gap:1px;height:.95em}
+.phsig b{width:.22em;background:#2a1505}.phsig b:nth-child(1){height:30%}.phsig b:nth-child(2){height:52%}.phsig b:nth-child(3){height:76%}.phsig b:nth-child(4){height:100%}.phsig b.off{opacity:.18}
+.phbat{display:inline-flex;gap:1px;padding:1px;border:1.5px solid #2a1505;border-radius:1px;height:.8em;width:1.7em;position:relative}
+.phbat::after{content:'';position:absolute;right:-.24em;top:25%;height:50%;width:.16em;background:#2a1505}
+.phbat b{width:.32em;background:#2a1505}
+.phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.18em .55em;line-height:1.1}
+.phh.dead{background:#4a3a2c;color:#e9d9b8}
+.phh.dm{background:#3a2410}
+/* a private message waiting, while the game's are shown: a line to open it */
+.phw{all:unset;cursor:pointer;display:block;font:700 .74em/1.2 var(--mono);padding:.22em .55em;background:rgba(42,21,5,.16);border-bottom:.1em dashed rgba(42,21,5,.5);color:#2a1505;animation:phIn .18s steps(3) both}
+.phw[hidden]{display:none}.phw:focus-visible{background:#2a1505;color:#f6d690}
+.phm1.dm{border-style:double;border-width:.2em}
+.phl{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:.35em .4em .3em;display:flex;flex-direction:column;gap:.28em;scrollbar-width:none;overscroll-behavior:contain}
+.phl::-webkit-scrollbar{display:none}
+.phl>:first-child{margin-top:auto}
+.phm1{align-self:flex-start;max-width:90%;border:.1em solid #2a1505;border-radius:.6em .6em .6em .15em;padding:.14em .42em .18em;background:rgba(255,236,186,.28);overflow-wrap:anywhere;animation:phIn .18s steps(3) both}
+.phm1 b{display:block;font-size:.76em;letter-spacing:.02em;opacity:.8;margin-bottom:.06em}
+.phm1.me{align-self:flex-end;background:#2a1505;color:#f6d690;border-radius:.6em .6em .15em .6em}
+.phm1.dead{border-style:dashed;background:rgba(255,236,186,.12)}
+.phm1.wait{opacity:.62}
+.phm1.bad{border-color:#7a1d06}.phm1 small{display:block;font-size:.72em;color:#f3a37a}.phm1:not(.me) small{color:#7a1d06}
+@keyframes phIn{from{opacity:0;transform:translateY(.4em)}}
+.phe,.pherr{margin:auto 0 0;font-size:.82em;text-align:center;opacity:.6}
+.pherr{margin:0;opacity:1;color:#6e1a05;text-align:left;font-size:.78em;border-left:.2em solid #6e1a05;padding-left:.35em}
+.phq{list-style:none;margin:0;padding:.25em .35em;flex:0 0 auto;max-height:52%;overflow:hidden;border-top:.1em solid rgba(42,21,5,.45)}
+.phq li{padding:.06em .4em;font-size:.9em;border-radius:.2em}.phq li.on{background:#2a1505;color:#f6d690}
+/* what you write wraps over up to four lines, like an old phone's message box */
+.phc{display:flex;align-items:flex-end;gap:.3em;margin:0;padding:.2em .4em;border-top:.1em solid rgba(42,21,5,.45);flex:0 0 auto}
+.phc textarea{flex:1;min-width:0;height:1.3em;min-height:1.3em;padding:0;border:0;background:none;outline:0;font:inherit;line-height:1.3;color:inherit;caret-color:#2a1505;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none;display:block}
+.phc textarea::-webkit-scrollbar{display:none}
+.phc textarea::placeholder{color:rgba(42,21,5,.55)}
+.phc:not(.on) textarea::placeholder{font-size:.86em}
+.phn{font-size:.7em;opacity:.7;line-height:1.9}
+.phsk{display:flex;justify-content:space-between;border-top:.1em solid rgba(42,21,5,.45)}
+.phsk button{all:unset;cursor:pointer;font:700 .82em/1 var(--mono);color:#2a1505;padding:.36em .55em .34em;letter-spacing:.04em;text-transform:uppercase}
+.phsk button:focus-visible{background:#2a1505;color:#f6d690}
+body.tc .phsk button{padding:.55em .7em}
+.phb.no{animation:shake .3s}
+.phb.pad .phl{flex:1 1 40%}
+html.calm .phm1{animation:none}
+.tb.phoff{opacity:0!important;pointer-events:none}
+/* a glance at a line that came in: under the touch buttons and the HUD, and never in the way of a thumb */
+body.phpk #ph{z-index:0}body.phpk .phs{pointer-events:none}
+
+/* ... held upright the glance is a whole small screen: just the messages */
+.phb.gl .phc,.phb.gl .phsk{display:none}
 /* ===== What's new: the main menu's tile, the page and the note after an update (96e-news-page) =====
    The same glass, type and ember accents as the achievements page; quiet enough to sit in a corner of the menu. */
 
@@ -2353,7 +2438,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* keep legs reachable: settle pelvis over planted feet on slopes */
   if(!air&&!tree&&dw<.5&&!held&&sit<.3&&sk<.2){let lim=1e9,need=-1e9;for(let i=0;i<2;i++){const F=this.ft[i];const an=this.ankle(F,yaw,gy,0),hx=pel[0]-an[0]+lf[0]*(i?-.09:.09),hz=pel[2]-an[2]+lf[2]*(i?-.09:.09),R=(this.l[2]+this.l[3])*.985,Dm=(this.l[2]+this.l[3])*.62;/* a foot up on something high (a ledge, a log) lifts the hips with it: the leg folds no further than a big step up */need=max(need,(an[1]+sqrt(max(0,Dm*Dm-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1])-pel[1])*smooth(.12,.36,an[1]-this.hy));if(F.s>=0&&mv)continue;lim=min(lim,an[1]+sqrt(max(.01,R*R-hx*hx-hz*hz))+(J.pel[1]-J.hiL[1]))}const up=max(0,need);this.rz=damp(this.rz||0,up,up>(this.rz||0)?14:5,dt);if(up>0)lim=1e9;{const sl=abs(gy(x+fw[0]*.4,z+fw[2]*.4)-gy(x-fw[0]*.4,z-fw[2]*.4));const q=min(max(0,pel[1]-lim),mv&&!M?.065+sl*.6:9);/* knees stay a little bent through the whole stride instead of bobbing with every step */const d0=this.drop||0;this.drop=damp(d0,q,q>d0?9:(M?3:.9),dt);/* and never sinks faster than legs give way (a foot left down in a hole would drag the hips down a metre in a frame; the leg stretches and the foot comes up instead) */if(this.drop>d0)this.drop=min(this.drop,d0+(M?1.5:1.1)*dt)}pel[1]+=this.rz-this.drop}else{/* leaving the ground (or sitting, lying) lets the hips back up over a moment, not in a frame */this.drop=tele?0:damp(this.drop||0,0,7,dt);this.rz=damp(this.rz||0,0,6,dt);pel[1]+=this.rz-this.drop}
   const sw_=WA?WA.sw:0,Rp=rotYXZ(hipY,cp*(M?.55:.4)+(dw>0?cp*(M?.45:.6)*dw:0)+cp*(M?.45:.6)*sw_,pr),Rc=rotYXZ(cy-sin(w2+.9)*.16*walk*(1-qd)+(a.tw||0),cp+br*2,-pr*.6),Rs=rotYXZ((hipY+cy)/2,cp*lerp(.75,1,max(dw,sw_)),pr*.3);
-  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(kn>.02)hp=lerp(hp,.45,kn);hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
+  const ly=clamp(wrapA((e.look??yaw)-yaw),-1.25,1.25)*(1-dw),lp=clamp(e.pitch||0,-.8,.9);let hp=-lp*.8+(M?.12:0);/* the phone held up to read or type (96h-phone): the head bows to it */this.phK=damp(this.phK||0,!M&&!e.fpv&&e.state=='ok'&&!e.prone&&typeof phUpOn=='function'&&phUpOn(e)?1:0,6,dt);if(this.phK>.01)hp=lerp(hp,.5,smooth(0,1,this.phK)*.85);let hy=ly+sin(c*.9+(e.seed||0))*.05+(this.gl||0)*(1-dw);if(sit>.02){hp=lerp(hp,.62,sit);hy=lerp(hy,e.use&&e.use.limb<2?(e.use.limb?-.75:.75):(e.use&&e.use.limb==3?-.2:.2),sit)}if(kn>.02)hp=lerp(hp,.45,kn);hp+=hu*.22;if(sw_>.01)hp=lerp(hp,WA.hp,sw_);
   if(M&&e.state=='kill'){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
   if(dw>0){hp=lerp(hp,crawl||e.state=='down'?.35:cp*.9,dw);hy=lerp(hy,crawl||e.state=='down'?.2*sin(c*2.1):.75*(e.seed%2>1?1:-1),dw)}if(LB){/* lying on the forearms the head is held up, looking ahead and where you look */const lp2=clamp(e.pitch||0,-.6,.6);hp=lerp(hp,.42-.55*lp2,LB.flat);hy=lerp(hy,clamp(wrapA((e.look??yaw)-yaw),-.9,.9)*.7,LB.flat)}
@@ -2431,6 +2516,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
        else{const q0=smooth(0,.22,at2)*(1-smooth(.24,.36,at2)),q=smooth(.24,.38,at2)*(1-smooth(.46,.8,at2));t=mix3(mix3(t,CR([sg*.36,.3,-.14]),q0),CR([-sg*.16,-.1,.52]),q);grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(add([0,1,0],mul(fw,-.5)),q0),mul(add(D,mul(lf,-sg*.5)),q))))}}}
     else t=CR([sg*.2,-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]),grip=m3v(Rc,[0,-.2,1]),pole=m3v(Rc,[sg*.6,-.5,-.8]),t[1]+=bob*.5;
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:k=='fork'?.42:.34;t=madd(P.wrR,g,sl);grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
+    if(this.phK>.01&&i==phHand(e)){/* the phone (96h-phone): in front of the chest, its screen turned up to the face */const q=smooth(0,1,this.phK);t=mix3(t,CR([sg*.06,.12+.008*sin(c*1.6),.33]),q);grip=norm(mix3(grip||fw,add([0,1,0],mul(fw,.75)),q));pole=m3v(Rc,[sg*.9,-.7,-.3])}else if(this.phK>.01&&role=='off'){/* the other hand lets go of the two-handed thing that is put away meanwhile */t=mix3(t,CR([sg*.2,-.36,.1]),smooth(0,1,this.phK));grip=null}
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(k=='fork'||k=='shotgun'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
     if(flail>.02){/* windmilling: wider and slower circles when the ground has gone from under you */const ow=oe||0,w=c*(11-3*ow)+i*PI,am=1+.9*ow;t=mix3(t,CR([sg*(.42+.12*am*sin(w)),.18+.1*ow+.2*am*cos(w),.30+.15*am*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
@@ -11086,6 +11172,8 @@ function senseLight(h) {
   /* their own light */
   if (h.mon) { if (h.tool && h.tool.k == 'torch' && h.tool.lit) L += 1.2 }
   else if (h.lt && h.lt.lit) L += h.lt.k == 'torch' ? 1.2 : .45;
+  /* a lit phone in their hand (96h-phone): much dimmer than a flashlight */
+  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h)) L += .12;
   /* other people's torches, and flashlight beams on them */
   for (const o of hunters()) {
     if (o === h || !o.lt || !o.lt.lit || !alive(o)) continue;
@@ -12109,7 +12197,7 @@ const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'
 const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',torch:'KeyQ'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'KeyP',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash'}]};
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
-const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9};
+const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
 const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
@@ -12232,7 +12320,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   else if(c=='kb'){p.dataset.two=1;p.append(segCtl('Layout',Object.entries(KBL).map(([k,v])=>[k,v[0]]),S.kbl,sv(v=>{S.kbl=v;S.keys={...KEYS0,...KBL[v][1]}}),'Ready-made key layouts. Pick one, then change any key below.'),
     setNote('Left mouse uses what is in your hands. Right mouse aims a gun or throws. With only a light in hand, hold left mouse to put it out.'));
    for(const a in KEYN){const b=el('button','key'+(capt==a?' w':''),capt==a?'Press a key':keyName(S.keys[a]));b.onclick=()=>{capt=a;drawSet()};p.append(setRow(KEYN[a],b,capt==a?'Press the key you want. Esc keeps the old one.':'Select, then press the key you want.','kr'))}}
-  else{const g=padOf();p.dataset.two=1;p.append(setNote(g?'Connected: '+g.id.replace(/\(.*$/,'').trim().slice(0,40):'Connect a controller and press any button on it.'),segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>S.ply=v),'Ready-made button layouts for a controller.'));const M=padMap();for(const[a,n]of[['use','Use what is in your hands'],['aim','Aim a gun, throw'],['act','Pick up, climb, help, drop'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light. Monster: night sight'],['drop','Drop'],['bind','Tie off your wound'],['roar','Monster: roar'],['view','First or third person'],['head','Take off goggles or helmet'],['menu','Menu']])p.append(setRow(n,el('b','key',padName(M[a])),null,'kr'))}}
+  else{const g=padOf();p.dataset.two=1;p.append(setNote(g?'Connected: '+g.id.replace(/\(.*$/,'').trim().slice(0,40):'Connect a controller and press any button on it.'),segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>S.ply=v),'Ready-made button layouts for a controller.'));const M=padMap();for(const[a,n]of[['use','Use what is in your hands'],['aim','Aim a gun, throw'],['act','Pick up, climb, help, drop'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light. Monster: night sight'],['drop','Drop'],['bind','Tie off your wound'],['roar','Monster: roar'],['view','First or third person'],['head','Take off goggles or helmet'],['phone','Phone (text chat in a night). While it is up: d-pad picks a text, A sends, B puts it away'],['menu','Menu']])p.append(setRow(n,el('b','key',padName(M[a])),null,'kr'))}}
  if(setTab=='account')drawAccount(p);
  if(setTab=='voice')drawVoiceSet(p);/* 96f-chat-panel.js */
  if(setTab=='notify')drawNotify(p);
@@ -12245,7 +12333,7 @@ const padOf=()=>{try{return[...navigator.getGamepads()].find(g=>g&&g.connected&&
 const padMap=()=>({...PAD0,...(PLY[S.ply]||PLY.std)[1]});
 const padName=i=>{const g=padOf(),ps=g&&/054c|dualsense|dualshock|playstation/i.test(g.id);return(ps?['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3']:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Press left stick','Press right stick'])[i]||['D-pad up','D-pad down','D-pad left','D-pad right'][i-12]||'?'};
 function setDev(d,force){if(S.input!='auto'&&d!=S.input)return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
-addEventListener('pointerdown',e=>setDev(e.pointerType=='touch'||e.pointerType=='pen'?'touch':'kb'),true);addEventListener('keydown',()=>setDev('kb'),true);addEventListener('mousemove',e=>{if(abs(e.movementX)+abs(e.movementY)>6&&!e.sourceCapabilities?.firesTouchEvents&&DEV=='pad')setDev('kb')},true);addEventListener('gamepadconnected',()=>{setDev('pad');toast('Controller connected')});addEventListener('gamepaddisconnected',()=>{if(!padOf())setDev(TOUCH0?'touch':'kb')});
+addEventListener('pointerdown',e=>setDev(e.pointerType=='touch'||e.pointerType=='pen'?'touch':'kb'),true);addEventListener('keydown',e=>{/* a phone's own on-screen keyboard is not a keyboard: Android reports its keys as 'Unidentified' (keyCode 229), and any key typed into a text field on a touch screen stays touch (96h-phone) */if(e.isComposing||e.keyCode==229||e.key=='Unidentified'||DEV=='touch'&&e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;setDev('kb')},true);addEventListener('mousemove',e=>{if(abs(e.movementX)+abs(e.movementY)>6&&!e.sourceCapabilities?.firesTouchEvents&&DEV=='pad')setDev('kb')},true);addEventListener('gamepadconnected',()=>{setDev('pad');toast('Controller connected')});addEventListener('gamepaddisconnected',()=>{if(!padOf())setDev(TOUCH0?'touch':'kb')});
 if(S.input!='auto')setTimeout(()=>setDev(S.input,1),0);
 
 /* ===== Effects, camera, input, screens ===== */
@@ -12281,9 +12369,10 @@ function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
   if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||e.nvg)continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=e.ap?e.ap.h:1;for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):ISZ[e.tool.k]||1;const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:IM[e.tool.k]||e.tool.k,p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
- const ids=['L','R'];for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;
+ const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held is put away meanwhile */if(phU&&h.r=='tool'&&i==phHand(e))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
   else props.push({m:IM[it.k]||it.k,p:H,q:dirQ(g),s:ISZ[it.k]?[.085,.07,.08]:undefined,ts:1})}
+ if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
  const hb=(o)=>{const R=P.Rh;return add(P.hea,m3v(R,o))};if(!e.headless&&!(e===CAMV.hide)){if(e.nvg)props.push({m:'nvg',p:hb([0,.114,.062]),q:m3q(P.Rh),ts:1});if(e.helm)props.push({m:'helm',p:hb([0,.142,-.016]),q:m3q(P.Rh),ts:1})}}
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
@@ -12450,6 +12539,7 @@ function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=
  if(P(M.menu)){if(DLG.on)dlgCancel();else if(!$('how').hidden)closeHow(0);else if(!$('set').hidden)closeSet();else if(playing())togglePause()}
  const ui=!playing()||paused||waiting;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('ach').hidden)achClose();else if(!$('news').hidden)newsClose();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
  IN.pm=[a[0],-a[1]];const c=v=>v*(.35+.65*abs(v));if(b[0]||b[1])look(c(b[0])*1000*dt,c(b[1])*760*dt,.0030);
+ /* the phone in your hand (96h): View takes it out; while it is up the d-pad, A and B are its own (move and look still work) */if(typeof phPad=='function'&&phPad(B,was))return;
  if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;throwAimDown()}if(U(M.aim)){IN.rmb=0;throwAimUp()}if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;if(P(M.crouch))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head))IN.e.n=1;if(P(M.dropl))IN.e.x=1}
 function rumble(s,ms){if(DEV!='pad'||!S.shake)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.shake,weakMagnitude:s*.6*S.shake})}catch(e){}}
 function padNav(x,y){/* a control that turns or steps with left and right (a profile's portrait) takes them */const a_=document.activeElement;if(x&&a_&&a_._arrow&&a_._arrow(x))return;const R_=['dlg','ach','news','fr','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input,[data-arrows][tabindex]')].filter(e=>e.offsetParent&&!e.disabled);if(R_.id=='menu'&&!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}else if(y){/* nothing further that way: scroll what it sits in, so text below the last button can be read */let p_=c.parentElement;while(p_&&p_!==R_&&!(p_.scrollHeight>p_.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p_).overflowY)))p_=p_.parentElement;if(p_)p_.scrollBy({top:y*p_.clientHeight*.6,behavior:'smooth'})}}
@@ -12712,11 +12802,11 @@ Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m
  /* in: coming back, or joining a night in progress (late: fade in where the host put us) */
  resume(m){resumeIn(m)},hello(){if(!LB.host&&waiting)askBack()}});
 /* --- how to play: always shows the controls as they are set right now --- */
-const bindTxt=(a,x)=>{const map={use:'use',aim:'aim',act:'act',jump:'jump',run:'run',crouch:'crouch',light:'light',bind:'bind',sight:'sight',roar:'roar',view:'view',drop:'drop'};if(DEV=='pad'){const i=padMap()[a=='sight'?'light':map[a]];return a=='move'?'Left stick':a=='look'?'Right stick':padName(i)}if(DEV=='touch')return null;return a=='move'?[S.keys.fwd,S.keys.left,S.keys.back,S.keys.right].map(keyName).join(' '):a=='look'?'Mouse':a=='use'?'Left mouse':a=='aim'?'Right mouse':keyName(S.keys[a])};
+const bindTxt=(a,x)=>{/* the phone in your hand (96h): the chat key, View on a controller, the chat button on a touch screen */if(a=='phone')return DEV=='pad'?padName(padMap().phone):DEV=='touch'?'Chat button':keyName(chatKey());const map={use:'use',aim:'aim',act:'act',jump:'jump',run:'run',crouch:'crouch',light:'light',bind:'bind',sight:'sight',roar:'roar',view:'view',drop:'drop'};if(DEV=='pad'){const i=padMap()[a=='sight'?'light':map[a]];return a=='move'?'Left stick':a=='look'?'Right stick':padName(i)}if(DEV=='touch')return null;return a=='move'?[S.keys.fwd,S.keys.left,S.keys.back,S.keys.right].map(keyName).join(' '):a=='look'?'Mouse':a=='use'?'Left mouse':a=='aim'?'Right mouse':keyName(S.keys[a])};
 function bindEl(a){const t=bindTxt(a);if(t!=null)return el('b',null,t);const q=el('b','bi');if(a=='move')q.textContent=S.swap?'Right thumb':'Left thumb';else if(a=='look')q.textContent=S.swap?'Left thumb':'Right thumb';else q.innerHTML=svg(a=='aim'?'throw':a=='bind'?'aid':a=='light'?'snuff':a=='use'?'hit':a=='act'?'grab':a=='sight'?'eye':a=='crouch'?'crouch':a);return q}
-const HOWP=[['move','Walk'],['look','Look around'],['run','Run. You get out of breath, so listen to yourself'],['jump','Jump'],['crouch','Tap: crouch, crawl, stand. Hold: lower until you let go'],['use','Use what is in your hands: swing, fire, throw. Hold it to put out a torch or click a flashlight'],['aim','Hold to aim: the dot shows where a shot hits or a throw lands. With nothing to fire, let go to throw'],['act','Take, sit, help someone, light a torch from another flame'],['bind','Tie off your own wound']];
+const HOWP=[['move','Walk'],['look','Look around'],['run','Run. You get out of breath, so listen to yourself'],['jump','Jump'],['crouch','Tap: crouch, crawl, stand. Hold: lower until you let go'],['use','Use what is in your hands: swing, fire, throw. Hold it to put out a torch or click a flashlight'],['aim','Hold to aim: the dot shows where a shot hits or a throw lands. With nothing to fire, let go to throw'],['act','Take, sit, help someone, light a torch from another flame'],['bind','Tie off your own wound'],['phone','Your phone: text the others in this game. You keep moving while it is up']];
 const HOWM=[['move','Walk. Walking is silent'],['look','Look around'],['run','Gallop'],['jump','Hold to load a leap. Keep holding in the air to catch a tree'],['act','Climb, pick up boulders and weapons'],['use','Strike. Press again for a combo of claw swipes; hold for an overhead smash; galloping, a barge; at someone on the ground, a stomp. Every blow hits everyone it sweeps through. With something in your fist, club with it'],['aim','Grab someone. Holding them: Strike slams them down, Aim throws them, Grab again finishes them, Drop lets go. With a thing in your fist, hold to aim a throw'],['light','Grab, the same as Aim with empty hands'],['sight','Night sight, for as long as you like. They can see your eyes while it is on'],['roar','Roar']];
-function openHow(first){const mon=G.me&&G.me.mon;$('how').hidden=false;$('hwT').textContent=mon?'You are the monster':'You are being hunted';$('hwG').textContent=mon?'Kill everyone before dawn. The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.':'Stay alive until dawn, or find weapons and kill it. It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.';const k=$('hwK');k.textContent='';for(const[a,t]of mon?HOWM:HOWP){if(a=='bind'&&DEV=='touch'||mon&&a=='light'&&(DEV=='pad'||DEV=='touch'))continue;k.append(bindEl(a),el('span',null,t))}$('hwS').hidden=!first;$('hwY').textContent=first?'Teach me as I go':'Close';openHow.f=first;if(first)paused=true;freePtr();/* nothing of the sunset stays on screen behind it */if(typeof skipBtn=='function')skipBtn(0);$('touch').hidden=true;$('pz').hidden=true;if(DEV!='touch')setTimeout(()=>{if(!$('how').hidden)$('hwY').focus({preventScroll:true})},30)}
+function openHow(first){const mon=G.me&&G.me.mon;$('how').hidden=false;$('hwT').textContent=mon?'You are the monster':'You are being hunted';$('hwG').textContent=mon?'Kill everyone before dawn. The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.':'Stay alive until dawn, or find weapons and kill it. It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.';const k=$('hwK');k.textContent='';for(const[a,t]of mon?HOWM:HOWP){if(a=='phone'&&!(typeof chatGame=='function'&&chatGame()&&!chatWhy()))continue;if(a=='bind'&&DEV=='touch'||mon&&a=='light'&&(DEV=='pad'||DEV=='touch'))continue;k.append(bindEl(a),el('span',null,t))}$('hwS').hidden=!first;$('hwY').textContent=first?'Teach me as I go':'Close';openHow.f=first;if(first)paused=true;freePtr();/* nothing of the sunset stays on screen behind it */if(typeof skipBtn=='function')skipBtn(0);$('touch').hidden=true;$('pz').hidden=true;if(DEV!='touch')setTimeout(()=>{if(!$('how').hidden)$('hwY').focus({preventScroll:true})},30)}
 function closeHow(learn){$('how').hidden=true;if(!openHow.f){if(!$('pause').hidden&&DEV!='touch')$('bHowP').focus({preventScroll:true});return}openHow.f=0;paused=false;S.tut=1;saveAll();if(learn)coach.start();$('touch').hidden=!TOUCH;$('pz').hidden=!TOUCH;/* the sound too: away and back while the card was up (97-life) left it off, and only Resume turned it on again */if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}
 $('hwY').onclick=()=>closeHow(1);$('hwS').onclick=()=>closeHow(0);
 const coach={on:0,i:0,t:0,start(){this.on=1;this.i=0;this.t=0;this.L=G.me&&G.me.mon?
@@ -13991,6 +14081,7 @@ function lobbyUI() {
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || Net.kind != 'online' || !LB.code;
   $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
 const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)');
@@ -14017,7 +14108,7 @@ function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
   const night = G.phase != 'menu' && G.setup;
-  Net.send('lob', {key: LB.key, ph: lobPhase(), P: LB.players.map(({pid, ...p}) => p), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined});
+  Net.send('lob', {key: LB.key, ph: lobPhase(), P: LB.players.map(({pid, ...p}) => p), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
 }
 /* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
@@ -17078,6 +17169,9 @@ setTimeout(() => { for (const k of Object.keys(ACHS.c)) achCheck(k); achCheck('a
      (piiFind, 71-filter) and again by the server. Other people's lines show through the family-friendly filter.
    - Mute and block per person (96f-chat-panel); muted lines never show.
    - During a night the dead talk among themselves: their lines reach only the dead (and everyone on the results).
+   - During a night the monsters never chat (owner msg 94): no chat, no quick line, no voice, and they do not read or
+     hear the hunters; their roar is their only voice. The server enforces it too (the host's 'lob' lists them).
+   - In a night the chat is a worn old phone in your hand (96h-phone); in the menus of a game, the panel (96f).
    - On screen: a few faint lines at the lower left that fade away (no box over the game), the chat panel (96f)
      for the whole conversation, and on a keyboard Enter for a quick line without stopping. */
 const VC0 = {chat: 1, feed: 1, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
@@ -17104,6 +17198,8 @@ function pplSet(id, k, v) {
 /* in a night and dead (watching): your lines go to the dead only */
 const chatNight = () => typeof G != 'undefined' && !!G.setup && G.phase != 'menu' && !G.winner && (G.phase == 'play' || G.phase == 'cut');
 const chatDead = () => chatNight() && !!G.me && !alive(G.me);
+/* I play a monster in this night: no game chat, no voice, no phone (owner msg 94) */
+const chatMon = () => chatNight() && !!G.me && !!G.me.mon;
 const chatCanSee = k => k != 'dead' || !chatNight() || !G.me || !alive(G.me);
 /* the host tells the server who is dead or watching in a night ('lob'), so the server itself keeps the dead's lines
    from the living (a changed page cannot read them): everyone in the game without a living person */
@@ -17111,15 +17207,21 @@ function chatDeadIds() {
   if (!chatNight() || !G.ents) return [];
   return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return !e || !alive(e) }).map(p => p.id);
 }
+/* ... and who plays a monster (every entity with e.mon; the server keeps them out of chat and voice in a night) */
+function chatMonIds() {
+  if (!chatNight() || !G.ents) return [];
+  return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return e && e.mon }).map(p => p.id);
+}
 /* the host says so as soon as it changes, not only every few seconds */
 setInterval(() => {
   if (!LB.host || LB.solo || !chatGame()) return;
-  const k = chatDeadIds().join();
+  const k = chatDeadIds().join() + '|' + chatMonIds().join();
   if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
 }, 400);
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
+  if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
   const a = ageState();
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
@@ -17145,27 +17247,31 @@ function chatSend(text) {
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  fast: 'Slow down a little.', mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
     if (m.ok) { l.st = 'ok'; l.got = m.got } else { l.st = 'err'; l.err = m.err == 'pii' && m.k ? 'Not sent: that looks like ' + (PII_WHY[m.k] || 'personal details') + '.' : CHAT_ERR[m.err] || 'Not sent.' }
     chatChanged(); return;
   }
-  if (m.code != chatGame() || ageState() != 'a' || !vcs('chat')) return;
+  if (m.code != chatGame() || ageState() != 'a' || !vcs('chat') || chatMon()) return;
   if (pplGet(m.from, 'mc') || !chatCanSee(m.k)) return;
   const w = chatWho(m.from);
   chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: m.k == 'dead' ? 'dead' : 'all', at: Date.now()});
-  if (!chpOpen('game') && typeof sfx == 'function' && AU.ctx) sfx('click', null, .25);
+  if (!chpOpen('game') && !(typeof phNight == 'function' && phNight()) && typeof sfx == 'function' && AU.ctx) sfx('click', null, .25);   // in a night the phone beeps (96h)
 };
 /* a new game, or none: the old game's chat is gone */
 setInterval(() => {
   const c = chatGame();
   if (c != CHAT.code) { CHAT.code = c; CHAT.L = []; CHAT.unread = 0; const f = $('chF'); if (f) f.textContent = ''; chatChanged() }
+  /* a monster's night starts: nothing of the hunters' talk stays on its screen, and its chat closes */
+  const mon = chatMon();
+  if (mon && !CHAT.mon) { const f = $('chF'); if (f) f.textContent = ''; if (CHAT.quick) chatQuick(false); if (typeof chpClose == 'function') chpClose(); CHAT.unread = 0 }
+  CHAT.mon = mon;
   chatButtons();
 }, 400);
 /* something changed: redraw what shows it */
-function chatChanged() { if (typeof chpDraw == 'function' && chpOpen()) chpDraw(); chatButtons() }
+function chatChanged() { if (typeof chpDraw == 'function' && chpOpen()) chpDraw(); if (typeof phDraw == 'function') phDraw(); chatButtons() }
 /* lines as other people see them: their text through your family-friendly filter */
 const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
 
@@ -17178,6 +17284,7 @@ const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
   q.append(el('b', 'chqk', 'Say'), i, hint); document.body.append(q);
 }
 function chatFeed(l) {
+  if (typeof phLine == 'function' && phLine(l)) return;   // in a night the phone in your hand shows it (96h)
   const f = $('chF'); if (!f || !vcs('feed') || chpOpen()) return;
   const p = el('p', 'chl' + (l.k == 'dead' ? ' dead' : '') + (l.me ? ' me' : ''));
   p.append(el('b', null, l.name), document.createTextNode(' ' + chatText(l)));
@@ -17210,7 +17317,9 @@ addEventListener('keydown', e => {
   if (e.code != chatKey() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
   if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame()) return;
-  e.preventDefault(); e.stopImmediatePropagation(); chatQuick(true);
+  e.preventDefault(); e.stopImmediatePropagation();
+  /* in a night: the phone in your hand (96h); a second press while it is held types */
+  if (typeof phOpen == 'function' && chatNight()) phOpen('type'); else chatQuick(true);
 }, true);
 /* ===== Achievements: the page, the toast and its sound =====
    The page opens from its own button on the main menu and from the pause screen (over the night, which goes on
@@ -17575,6 +17684,10 @@ async function dmGot(m) {
   if (!l) return;
   if (!mine && !chpOpen('dm', who)) {
     DM.unread[who] = (DM.unread[who] || 0) + 1; store.set('dmu', DM.unread);
+    /* a monster has no phone in a night (owner msg 94): the message waits, unread, until the night is over */
+    if (chatMon()) { chatChanged(); return }
+    /* a hunter in a night: it comes in on the phone in your hand (96h), not as a card over the game */
+    if (typeof phDm == 'function' && phDm(who)) { delete DM.typing[who]; chatChanged(); return }
     const f = frById(who), nm = cleanName(f && f.name) || 'A friend';
     if (typeof ncCard == 'function') ncCard({id: 'dm' + who, k: 'msg', title: nm, text: bad ? x : cleanText(x, 90), ttl: 8, acts: [['Reply', 'big', () => chpOpen('dm', who, true)]]});
     if (typeof sfx == 'function' && AU.ctx) sfx('click', null, .3);
@@ -17606,6 +17719,18 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22d', date: '2026-12-22', title: 'A clearer start', items: [
+    'The night now opens with what you have to do, and who the monster is right under it.',
+    'The lobby, pause screen and results say who the monster is in a word or two.'
+  ]},
+  {id: '2026-12-22c', date: '2026-12-22', title: 'An old phone in your hand', items: [
+    'Text chat in a night is now a worn old phone your character holds up. Walk with it, run with it: the game never stops, and it shakes when you do.',
+    'A new message lifts the phone into view for a moment. On a phone or tablet it stays clear of your buttons.',
+    'Careful: its screen is a small light, and the monster can see it. Your friends can see you holding it too.',
+    'Messages from friends come in on the same phone during a night.',
+    'The monster never chats or talks, and it cannot read or hear the hunters. It roars, and that is all.',
+    'Everyone is told who the monster is.'
+  ]},
   {id: '2026-12-22b', date: '2026-12-22', title: 'Talk in the woods, and no more freezes', items: [
     'Voice chat that sounds like the woods: people fade with distance, sound muffled through walls and echo inside. Keep your own voice, or use a default male or female one.',
     'Text chat in every game, gone when the game ends. Message your friends privately; only the two of you can read it.',
@@ -17974,10 +18099,11 @@ if (!window.__T) setTimeout(newsWatch, 1500);
      direction (HRTF), muffled and quieter through walls, a hill or a lot of trunks, and with the echo of the place
      you are in (the forest, inside a cabin or barn, a cave). In the lobby and on the results everyone hears everyone,
      plainly (a setting).
-   - Who hears whom in a night: the living hunters are heard by the other people near them; the creature is not a
-     voice participant (spec: not unless the owner says so): it is not heard in the woods (its roars are game
-     sounds), it does not hear the hunters talk, and it talks only to another creature; the dead talk among the
-     dead and still hear the living from where they watch.
+   - Who hears whom in a night: the living hunters are heard by the other people near them; a monster (any kind,
+     alive or dead) is not a voice participant at all (owner msg 94: "they roar and that's it"): its voice is off for
+     the night, it does not hear the hunters, and every page hangs up on it until the results (the server also
+     refuses voice signalling to and from it); the dead talk among the dead and still hear the living from where
+     they watch.
    - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
    - What you would not be heard by is not even sent (the track is taken off that connection). */
@@ -17989,9 +18115,8 @@ const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.
 function vRule(s, l) {
   if (!chatNight()) return vcs('lobby') ? 'flat' : '';
   const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es), lDead = !et || !alive(et);
+  if (es && es.mon || et && et.mon) return '';   // monsters neither talk nor hear (owner msg 94)
   if (sDead) return lDead ? 'flat' : '';
-  if (es.mon) return et && et.mon && !lDead ? 'near' : '';
-  if (et && et.mon && !lDead) return '';   // the creature does not hear the hunters
   return 'near';
 }
 const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.state == 'down' ? .5 : 1.55), e.pos[2]];
@@ -17999,6 +18124,7 @@ const vEar = () => AU.ear || (G.me ? vHead(G.me) : [0, 0, 0]);
 /* why voice is not on (empty: it is) */
 function voiceWhy() {
   if (!chatGame()) return 'Voice is for games with other people.';
+  if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
   const a = ageState();
   if (a == 'm') return 'Voice chat is for players 18 and over.';
   if (!a) return 'Answer one question first: are you 18 or older?';
@@ -18210,7 +18336,7 @@ function vSendOne(P) {
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 Net.on.rtc = m => {
-  if (m.from == 'server') { if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if (m.err == 'peer' && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
+  if (m.from == 'server') { if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if ((m.err == 'peer' || m.err == 'mon') && m.peer) { vDrop(m.peer, 'refused'); VC.vs[m.peer] = {on: 0, at: Date.now(), no: Date.now()} } return }
   vSignal(m);
 };
 /* who has voice on: tiny messages ('vs'), and the talking lights */
@@ -18223,7 +18349,8 @@ Net.on.vs = m => {
   const was = VC.vs[m.from] || {};
   VC.vs[m.from] = {on: m.on ? 1 : 0, t: m.t ? 1 : 0, at: Date.now(), no: was.no};
   if (!m.on) { vDrop(m.from, 'off'); return }
-  if (VC.live && !VC.peers.has(m.from) && LB.players.some(p => p.id == m.from) && !(was.no && Date.now() - was.no < 60e3)) { const P = vPeer(m.from); if (P && !P.polite) vSay(true) }
+  const mon = chatNight() && (vEnt(m.from) || {}).mon;   // never a voice link with a monster in a night
+  if (VC.live && !mon && !VC.peers.has(m.from) && LB.players.some(p => p.id == m.from) && !(was.no && Date.now() - was.no < 60e3)) { const P = vPeer(m.from); if (P && !P.polite) vSay(true) }
   vListUI();
 };
 Net.on.ice = m => { if (m.from != 'server') return; if (m.err == 'banned') { VC.banned = 1; voiceStop(); return } if (m.ice) { VC.ice = m.ice; VC.iceAt = Date.now(); for (const P of VC.peers.values()) try { P.pc.setConfiguration({iceServers: VC.ice}) } catch (e) {} } };
@@ -18257,7 +18384,7 @@ function vPttUp() { if (vcs('mode') != 'open') { VC.ptt = false; vTalkTick() } }
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
-  if (!chatGame()) return;
+  if (!chatGame() || chatMon()) return;
   if (vcs('mode') == 'open') return;   // the key does nothing with an open mic (mute is in the chat panel and on the phone button)
   vPttDown();
 }, true);
@@ -18326,6 +18453,8 @@ function vTick() {
        connection that is not up is hung up after 12 s without news; a connected one after 45 s) */
     const quiet = !vs ? 1e9 : Date.now() - Math.max(vs.at, VC.wokeAt || 0), up = P.pc.connectionState == 'connected';
     if (!LB.players.some(p => p.id == P.id)) { vDrop(P.id, 'left'); continue }
+    /* a monster in this night: no voice link at all until the night is over */
+    if (night) { const e = vEnt(P.id); if (e && e.mon) { vDrop(P.id, 'monster'); continue } }
     if (quiet > (up ? 45e3 : 12e3)) { vDrop(P.id, 'quiet'); continue }
     /* not connected for 20 s (never came up, or lost and ICE could not restart): hang up, try again in 10 s */
     if (P.pc.connectionState == 'connected') P.downAt = 0; else if (!P.downAt) P.downAt = Date.now();
@@ -18404,7 +18533,7 @@ const chpOpen = (tab, id, open) => {
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
   const T = mk('button', 'chT', 'ic cht', svg('chat') + '<i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
-  T.onclick = () => chpShow('game');
+  T.onclick = () => { if (chatNight() && typeof phOpen == 'function') { if (PH.st == 'type' || PH.st == 'up') phClose(); else phOpen('type') } else chpShow('game') };
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
   for (const X of [V, M]) {
     X.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); X.setPointerCapture && X.setPointerCapture(e.pointerId); vPttDown() });
@@ -18420,6 +18549,8 @@ const chpOpen = (tab, id, open) => {
   $('chPX').onclick = () => chpClose();
 }
 function chpShow(tab, id) {
+  /* a monster has no chat and no phone in a night (owner msg 94) */
+  if (chatMon()) { toast('Monsters do not talk. Your roar is your only voice tonight.', 3); return }
   audioInit && audioInit();
   const p = $('chP');
   CHP.tab = tab == 'dm' ? 'friends' : tab || CHP.tab; CHP.thread = tab == 'dm' ? id : tab == 'friends' ? null : CHP.thread;
@@ -18580,7 +18711,7 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. The creature does not hear the hunters talk and is not heard by them, and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
@@ -18650,7 +18781,7 @@ function chatButtons() {
   const scr = ['lobby', 'pause', 'end'].find(id => !$(id).hidden), menus = !!scr;
   const busy = !$('set').hidden || !$('fr').hidden || !$('adv').hidden || !!DLG.on || !$('how').hidden;
   const onMenu = !$('menu').hidden && $('cust').hidden && !!dmN;
-  D.hidden = panel || busy || !(menus && game || onMenu);
+  D.hidden = panel || busy || chatMon() || !(menus && game || onMenu);
   if (!D.hidden) {
     /* where the dock goes on this screen */
     const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), $('bLeave').nextSibling] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
@@ -18698,6 +18829,10 @@ function chatAgeChanged() {
 SETTABS.splice(SETTABS.findIndex(t => t[0] == 'notify'), 0, ['voice', 'Voice and chat', 'mic']);
 SETHINT.voice = 'Text chat, voice chat, how your voice sounds, and who you hear.';
 let vKeyCap = false;
+/* a button that shows a key and takes the next one you press (vKeyCap: which one waits) */
+function keyCapBtn(which, now) {
+  const b = el('button', 'sm key'); b.textContent = vKeyCap == which ? 'Press a key...' : keyName(now()); b.onclick = () => { vKeyCap = which; drawSet() }; return b;
+}
 function drawVoiceSet(p) {
   const a = ageState(), sv = (k) => v => { vcSet(k, v) };
   const lock = a != 'a';
@@ -18709,7 +18844,8 @@ function drawVoiceSet(p) {
   p.append(setHead('Text chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Game chat is for players 18 and over.' : 'Game chat waits for the age question.'));
   else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
-    togCtl('Show chat during a night', !!vcs('feed'), sv('feed'), 'A few faint lines at the lower left that fade away. Enter (or the chat button on a phone) to talk.'));
+    togCtl('Show new messages during a night', !!vcs('feed'), sv('feed'), 'The phone in your hand lifts into view for a moment when someone writes. Off: it only beeps.'),
+    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out the phone in your hand during a night, to text the others. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
   p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
@@ -18717,8 +18853,7 @@ function drawVoiceSet(p) {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
       p.append(segCtl('How you talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false }, 'Push to talk sends only while you hold the key or the mic button. An open mic sends whenever you speak.'));
-      const kb = el('button', 'sm key'); kb.textContent = vKeyCap ? 'Press a key...' : keyName(pttKey()); kb.onclick = () => { vKeyCap = true; drawSet() };
-      p.append(setRow('Push to talk key', kb, 'Hold it to talk. On a phone, hold the mic button.'));
+      p.append(setRow('Push to talk key', keyCapBtn('key', pttKey), 'Hold it to talk. On a phone, hold the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
         btnCtl('Hear how you sound', VC.test ? 'Listening...' : 'Test', () => vTest(), 'Speak for three seconds, then hear yourself as the others will.', svg('mic')),
@@ -18735,7 +18870,7 @@ function drawVoiceSet(p) {
   }
   p.append(setNote('Text in game chat and messages never includes phone numbers, emails, addresses or links: they are blocked before sending. Block or report anyone who makes you uncomfortable: open Chat in a game, then tap their name or use the ' + chpPplTab()[0] + ' tab. They are not told.'));
 }
-addEventListener('keydown', e => { if (!vKeyCap) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code != 'Escape') { if (Object.values(S.keys).includes(e.code)) toast(keyName(e.code) + ' is already used by the game.', 3); else vcSet('key', e.code) } vKeyCap = false; drawSet() }, true);
+addEventListener('keydown', e => { if (!vKeyCap) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code != 'Escape') { if (Object.values(S.keys).includes(e.code)) toast(keyName(e.code) + ' is already used by the game.', 3); else if (e.code == (vKeyCap == 'key' ? chatKey : pttKey)()) toast(keyName(e.code) + ' is already used for ' + (vKeyCap == 'key' ? 'the phone.' : 'push to talk.'), 3); else vcSet(vKeyCap, e.code) } vKeyCap = false; drawSet() }, true);
 /* speak for three seconds, then hear yourself (masked) as the others will */
 async function vTest() {
   if (VC.test) return;
@@ -18756,6 +18891,608 @@ async function vTest() {
   rec.start(); toast('Speak now...', 3); setTimeout(() => rec.state != 'inactive' && rec.stop(), 3000);
 }
 setInterval(chatButtons, 500);
+/* ===== Who plays the monster tonight (owner msg 94) =====
+   Everyone in a game is told who plays each monster, as a short label: "Monster: Mara", "Monster: AI"; with two
+   monsters both are named.
+   - The lobby roster says it as soon as it is decided (the host, picked people or the AI; Random is drawn when the
+     night starts): mwLobbyLine(), called once at the end of lobbyUI (94-play-flow).
+   - The sunset: a card while the sun goes down: what the game is, big, and who the monster is under it (msg 110). Someone who joins mid-night gets the same card.
+   - The pause screen and the results say it too.
+   Every entity with e.mon counts as a monster (any kind). Friends come from the friends list (95-friends). */
+const MW = {mid: '', card: 0, cardAt: 0, last: null, pk: '', ek: ''};
+/* one monster, as this player sees it: k is 'you', 'friend', 'stranger' or 'ai' (away: a person who dropped out) */
+function mwPlayer(p) {
+  if (p.id == Net.id) return {k: 'you', n: myName()};
+  return {k: typeof frByFc == 'function' && frByFc(p.fc) ? 'friend' : 'stranger', n: cleanName(p.name) || 'Someone'};
+}
+/* who played each monster, remembered while they are here: someone who drops out is still shown as themselves */
+const MW_SEEN = new Map();
+function mwEnt(e) {
+  if (e === G.me || e.own && e.own == Net.id) return {k: 'you', n: myName()};
+  const p = e.own ? LB.players.find(p => p.id == e.own) : null;
+  if (p) { const w = mwPlayer(p); MW_SEEN.set(e.id, w); return w }
+  /* a person who left or dropped out: still their monster and their name (owner msg 97), marked away */
+  if (e.own == null && e.away) {
+    const was = MW_SEEN.get(e.id), n = cleanName(e.name) || (was && was.n) || 'Someone';
+    const fr = was ? was.k == 'friend' : typeof FR != 'undefined' && FR.fr.some(f => cleanName(f.name) == n);
+    return {k: fr ? 'friend' : 'stranger', n, away: 1};
+  }
+  if (e.own) return {k: 'stranger', n: cleanName(e.name) || 'Someone'};
+  return {k: 'ai'};
+}
+/* tonight's monsters, from the night itself */
+const mwNight = () => G.ents ? G.ents.filter(e => e.mon).map(mwEnt) : [];
+/* the lobby: null while it is still to be drawn (Random), else who it will be */
+function mwLobby() {
+  const c = LB.host ? SET : LB.cfg || {}, nm = clamp(+c.mon || 1, 1, typeof MON_MAX != 'undefined' ? MON_MAX : 2);
+  if (LB.solo) { const w = SET.soloWho; return w == 'me' ? [{k: 'you', n: myName()}] : w == 'ai' ? Array.from({length: nm}, () => ({k: 'ai'})) : null }
+  const who = c.who || 'rand';
+  if (who == 'rand') return null;
+  const L = who == 'ai' ? [] : LB.players.filter(p => monWill(p)).map(mwPlayer);
+  if (who == 'pick' && !L.length) return 'pick';
+  /* the places left go to the AI, as castNight does, while there is room in the night */
+  const cap = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
+  const ai = who == 'ai' ? nm : max(0, min(nm - L.length, cap - LB.players.length));
+  for (let i = 0; i < ai; i++) L.push({k: 'ai'});
+  return L;
+}
+/* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note (owner msg 110: say what it
+   is, never how it works): "Monster: Mara", "Monster: AI", "Monsters: you and Mara", "You are the monster" */
+function mwParts(L) {
+  const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && (LB.host ? SET : LB.cfg || {}).mon > 1);
+  const H = ['', one ? 'Monster: ' : 'Monsters: '];
+  if (L == 'pick') return [H, ['b', 'the host picks']];
+  if (!L || !L.length) return [H, ['b', 'random']];
+  if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
+  if (!two && L[0].k == 'you') return [['', 'You are the monster']];
+  const P = [H];
+  L.forEach((x, i) => {
+    if (i) P.push(['', ' and ']);
+    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.n]);
+    if (x.away) P.push(['i', ' (away)']);
+  });
+  return P;
+}
+const mwText = L => mwParts(L).map(p => p[1]).join('');
+/* write the sentence into an element (only when it changed) */
+function mwWrite(E, L) {
+  const P = mwParts(L), k = JSON.stringify(P);
+  if (E.dataset.k == k) return; E.dataset.k = k; E.textContent = '';
+  for (const [t, x] of P) E.append(t ? el(t, null, x) : document.createTextNode(x));
+}
+
+/* ---------- the lobby roster: one line under the people ---------- */
+function mwLobbyLine() {
+  let E = $('lwho');
+  if (!E) { const ul = $('plist'); if (!ul) return; E = el('p', 'mwho'); E.id = 'lwho'; E.setAttribute('aria-live', 'polite'); ul.after(E) }
+  /* alone with AI the setup row already says what you play */
+  E.hidden = !!LB.solo;
+  if (!LB.solo) mwWrite(E, mwLobby());
+}
+
+/* ---------- the sunset card (and the same for someone who joins mid-night) ---------- */
+{
+  const C = el('div', 'mwc'); C.id = 'mwC'; C.hidden = true; C.setAttribute('role', 'status'); C.setAttribute('aria-live', 'polite');
+  C.innerHTML = '<p class="mwt" id="mwCE"></p><p class="mws" id="mwCN"></p>';
+  document.body.append(C);
+}
+/* what tonight's game is, in a few words: the big line of the card */
+function mwGame() {
+  const m = G.setup && typeof MODES != 'undefined' && typeof modeId == 'function' ? modeId() : 'classic';
+  if (m != 'classic') return MODES[m].n;
+  if (G.me && G.me.mon) return 'Hunt them all down';
+  return G.inf ? 'Last one standing' : 'Survive until dawn';
+}
+/* the card: what the game is, big; under it, who the monster is */
+function mwCardFill(L) {
+  $('mwCE').textContent = mwGame();
+  mwWrite($('mwCN'), L);
+  $('mwC').setAttribute('aria-label', mwGame() + '. ' + mwText(L));
+}
+function mwCard(on) {
+  const C = $('mwC'); if (!C) return;
+  if (on && C.hidden) { C.hidden = false; C.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => C.classList.add('on'))) }
+  else if (!on && !C.hidden && C.classList.contains('on')) { C.classList.remove('on'); clearTimeout(mwCard.t); mwCard.t = setTimeout(() => { if (!C.classList.contains('on')) C.hidden = true }, 900) }
+}
+/* the pause screen and the results: one line each */
+function mwLine(id, after) {
+  let E = $(id);
+  if (!E && after) { E = el('p', 'mwho'); E.id = id; after.after(E) }
+  return E;
+}
+function mwTick() {
+  if (MW.hold) return;   // (the screenshot checks hold the card as it is)
+  const inNight = typeof G != 'undefined' && G.setup && G.ents && (G.phase == 'cut' || G.phase == 'play') && !G.winner;
+  if (inNight) {
+    const L = mwNight();
+    if (L.length) MW.last = L;
+    /* a new night: the card during the sunset; joined mid-night: the card for a few seconds once you are in */
+    if (G.setup.mid != MW.mid) { MW.mid = G.setup.mid; MW.card = G.phase == 'cut' ? 1 : 2; MW.cardAt = performance.now() }
+    const k = JSON.stringify(L) + mwGame();
+    if (k != MW.ck) { MW.ck = k; if (L.length) mwCardFill(L) }
+    let show = false;
+    if (MW.card == 1) show = G.phase == 'cut' && G.ct > 3 && G.ct < 10.2;
+    else if (MW.card == 2) show = !paused && performance.now() - MW.cardAt > 900 && performance.now() - MW.cardAt < 7500;
+    if (MW.card == 1 && G.phase == 'play') MW.card = 0;
+    if (MW.card == 2 && performance.now() - MW.cardAt > 7500) MW.card = 0;
+    mwCard(show && L.length && $('how').hidden && $('pause').hidden);
+  } else { mwCard(false); if (typeof G != 'undefined' && G.phase == 'menu') { MW.mid = ''; MW.card = 0 } }
+  /* the pause screen */
+  if (!$('pause').hidden) { const E = mwLine('pwho', $('pinfo')); if (E) { E.hidden = !MW.last; if (MW.last) mwWrite(E, MW.last) } }
+  /* the results: who played the monster in the night that just ended */
+  if (!$('end').hidden) { const E = mwLine('ewho', $('es')); if (E) { E.hidden = !MW.last; if (MW.last) mwWrite(E, MW.last) } }
+}
+setInterval(mwTick, 200);
+/* Made by scripts/bake-phone-hand.py: the old phone and the hand that holds it, ray-marched once. The upper half is the
+   handset (and what shines); the lower half is the light on the skin, which 96h-phone.js multiplies by your skin colour. */
+const PH_ART = 'data:image/webp;base64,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';
+/* ===== The phone in your hand (owner msg 94) =====
+   In a night, game chat is a worn old mobile phone held in your hand at the side of the screen: a chunky handset of
+   our own design (the "Corvid", graphite plastic, a small amber-lit screen, a cracked corner, rubber keys). The game
+   never pauses: you see the woods past it and can walk while it is up.
+   - It moves: sways with walking and more with running, bobs with breathing, shakes when you are hurt or the monster
+     is near, lags behind the look, slides up when opened and down when put away.
+   - Messages are bubbles on its little screen; what you type shows on it (a phone's own keyboard types into it).
+   - Opening it: the chat key (Enter, 96b) types at once; Enter sends and keeps it up so you can walk and read; Enter
+     again types; Esc puts it away. Touch: the chat button types (system keyboard), the soft keys close or send, a
+     tap on the screen types again. Controller: View (Back/Share) takes it out with ready-made texts; the d-pad
+     picks, A sends, B puts it away; the sticks still move and look.
+   - A line that comes in while it is down: the phone lifts into view for a few seconds with a short quiet beep.
+   - Lit, it is a very dim light: the AI monster's eyes count it (53-sense senseLight, G.phLit), and everyone sees a
+     faint glow at your hands ('phl' messages, relayed by the server to the game).
+   - Monsters have no phone (chatMon, 96b). In the lobby and on the results chat is the panel (96f).
+   DOM and CSS only (one picture, one transform a frame while it is in view; nothing at all while it is put away). */
+const PH = {st: 'down', slide: 1, sv: 0, peekT: 0, idleT: 0, sel: 0, t: 0, step: 0, yawP: null, pitP: null, lag: [0, 0], lagV: [0, 0], hurt: 0, fear: 0, life: null, key: '', raf: 0, last: 0, buzz: 0, lit: 0, sentLit: 0, litAt: 0, geo: null, gl: 0, tb: null, tbAt: 0, thread: null, drafts: {}};
+/* ready-made texts for a controller (no keyboard to type with) */
+const PH_QUICK = ['Over here!', 'Help me!', 'I see it!', 'Run!', 'Where are you?', 'On my way.', 'Found something.', 'Stay together.', 'I\'m hurt.', 'Behind you!'];
+/* the handset's own units (232 wide): the box it is placed by (x, y, w, h), the window the lit screen
+   (real text) sits in. The picture covers
+   -84, -24, 488, 568 (the hand reaches past the box): .phv in social3-phone.css */
+const PH_VB = [-56, -24, 344, 640], PH_LCD = [30, 58, 172, 192];
+/* ---------- the handset and the hand that holds it ----------
+   One picture, ray-marched from a small 3D scene (scripts/bake-phone-hand.py -> PH_ART, 96h-phone-art.js), lit by the
+   phone's own screen and the night sky: the handset, and under it the light that falls on the skin. The light times
+   your own skin colour gives your own hand. Drawn once for a look, then it is only moved. */
+const PHA = {key: ''};
+/* put the hand in your skin tone (nothing to do while your look stays the same; made ready as a night starts, below) */
+function phSkin() {
+  const ap = (G.me && G.me.ap) || (typeof ME != 'undefined' && ME.ap) || AP0, key = 's' + ap.sk;
+  if (PHA.key == key) return; PHA.key = key;
+  const im = new Image(); im.onload = () => { if (PHA.key == key) phTint(im, SKINC[ap.sk] || SKINC[1]) }; im.src = PH_ART;
+}
+function phTint(im, c) {
+  const W = im.width, H = im.height >> 1, C = $('phV'); C.width = W; C.height = H * 2;
+  const x = C.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
+  const s = x.getImageData(0, 0, W, H * 2).data; C.height = H;
+  const o = x.createImageData(W, H), d = o.data;
+  /* sums are made in linear light: tables there and back */
+  const lin = new Float32Array(256), back = new Uint8ClampedArray(2049);
+  for (let i = 0; i < 256; i++) { const v = i / 255; lin[i] = v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }
+  for (let i = 0; i <= 2048; i++) { const v = (i / 2048) ** 2; back[i] = 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) }   // (steps finer in the dark)
+  const K = [0, 1, 2].map(k => lin.map(v => v * 1.6 * c[k])), n = W * H * 4;   // 1.6: how the bake stores the light on the skin
+  for (let i = 0; i < n; i += 4) {
+    const a = d[i + 3] = s[i + 3]; if (!a) continue;
+    for (let k = 0; k < 3; k++) d[i + k] = back[Math.min(2048, Math.sqrt(lin[s[i + k]] + K[k][s[n + i + k]]) * 2048) | 0];
+  }
+  x.putImageData(o, 0, 0);
+}
+/* the crack in the glass, over the lit screen, from a knock at its top right corner */
+const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M172 6L150 20L139 17L121 34L108 31M150 20L146 41L131 52L127 70M139 17L133 4M146 41L163 52L172 50M121 34L118 46" stroke="#1d0f05" stroke-opacity=".45" stroke-width="2.2"/>
+<path d="M172 6L150 20L139 17L121 34L108 31M150 20L146 41L131 52L127 70M139 17L133 4M146 41L163 52L172 50M121 34L118 46" stroke="#fff6e0" stroke-opacity=".7" stroke-width=".8"/>
+<path d="M161 0l-3 11 6 4z" fill="#fff4d8" fill-opacity=".18" stroke="none"/></g></svg>`;
+{
+  const R = el('div', 'ph'); R.id = 'ph'; R.hidden = true;
+  R.innerHTML = '<div class="phm" id="phM"><div class="phb" id="phB"><canvas class="phv" id="phV" aria-hidden="true"></canvas><i class="phled"></i>' +
+    '<div class="phs" id="phS"><div class="phst"><i class="phsig" id="phSig"><b></b><b></b><b></b><b></b></i><span class="phop">GRIMNET</span><span id="phClk">21:00</span><i class="phbat"><b></b><b></b></i></div>' +
+    '<div class="phh" id="phH">Messages</div><button type="button" class="phw" id="phW" hidden></button><div class="phl" id="phL" role="log" aria-live="polite" aria-label="Game chat"></div><ol class="phq" id="phQ" hidden></ol>' +
+    '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea><span class="phn" id="phN"></span></form>' +
+    '<div class="phsk"><button type="button" id="phK1">Back</button><button type="button" id="phK2">Write</button></div>' + PH_CRACK + '<i class="phgl"></i></div>' +
+    '</div></div>';
+  /* just before the touch controls: lifted (z-index) over them while held up, but a glance lies under them (social3-phone.css) */
+  const T = $('touch'); if (T) T.before(R); else document.body.append(R);
+  /* a focused input inside would scroll its box to show itself: the phone places itself, never scrolled */
+  R.addEventListener('scroll', () => { R.scrollTop = 0; R.scrollLeft = 0 });
+}
+const phNight = () => chatNight() && G.phase == 'play' && !G.winner;
+/* can the phone be out right now: a night, playing, someone to chat with, no menu over the game */
+function phCan() {
+  return phNight() && !chatWhy() && typeof playing == 'function' && playing() && !paused && $('pause').hidden && $('set').hidden && $('how').hidden && !DLG.on && $('chP').hidden;
+}
+/* take it out: 'type' (typing at once), 'up' (held, reading), 'peek' (lifted for a moment by a new line) */
+function phOpen(st) {
+  const why = chatWhy(); if (why) { toast(why, 4); return }
+  if (!phCan()) return;
+  audioInit && audioInit();
+  const was = PH.st;
+  PH.st = st; PH.idleT = 0; if (!PH.thread) CHAT.unread = 0; else if (st != 'peek') dmRead(PH.thread); PH.upAt = performance.now();
+  if (was == 'down' || was == 'peek') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
+  if (st != 'peek') $('phB').classList.remove('gl');   // (a glance hides the box you write in)
+  phWake(); phDraw();   // shown and drawn first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
+  if (st == 'type') { const i = $('phI'); i.focus({preventScroll: true}); IN.d = {}; phDraw() }
+  else $('phI').blur();
+  chatButtons();
+}
+function phClose() {
+  if (PH.st == 'down') return;
+  PH.st = 'down'; phTo(null); $('phI').blur(); phBeep('close'); phWake(); chatButtons();
+}
+/* whom you write to: a friend's id, or null for everyone in the game. What is written and not sent stays with the one it
+   was for (words meant for a friend must never sit ready to go to everyone) */
+function phTo(id) {
+  id = id || null; if (PH.thread == id) return;
+  const i = $('phI'); PH.drafts[PH.thread || ''] = i.value; PH.thread = id; i.value = PH.drafts[id || ''] || ''; PH.key = '';
+}
+/* a line came in (or went out): true when the phone shows it (in a night), so the fading lines stay away */
+function phLine(l) {
+  if (!phNight() || chatMon()) return false;
+  if (!l.me) {
+    phBeep('in');
+    const B = $('phB'); B.classList.remove('new'); void B.offsetWidth; B.classList.add('new');   // the little light blinks
+    if (PH.st == 'down' && vcs('feed') && phCan()) { PH.st = 'peek'; PH.peekT = 5.5; PH.upAt = performance.now(); PH.buzz = 1; phWake(); CHAT.unread = 0; if (DEV == 'pad' && typeof rumble == 'function') rumble(.25, 120); else if (DEV == 'touch' && S.shake && navigator.vibrate) try { navigator.vibrate(35) } catch (e) {} }
+    else if (PH.st == 'peek') { PH.peekT = Math.max(PH.peekT, 4); PH.buzz = 1 }
+    else if (PH.st != 'down') PH.buzz = .5;
+  }
+  /* glancing at a friend's message: the newest line wins; reading it: a line on the screen says there is more (phW) */
+  if (PH.st == 'peek' && PH.thread && !l.me) phTo(null);
+  if (PH.st != 'down' && !PH.thread) CHAT.unread = 0;
+  phDraw();
+  return true;
+}
+/* ---------- the screen ---------- */
+const phClock = () => {
+  /* 21:00 at nightfall, 05:30 at dawn */
+  const k = G.len ? clamp(G.t / G.len) : 0, m = Math.round(21 * 60 + k * 510) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+};
+function phDraw() {
+  const L = $('phL'); if (!L || $('ph').hidden && PH.st == 'down') return;
+  /* the game's messages, or a friend's private (end to end encrypted) messages that came in during the night (96c) */
+  const th = PH.thread, f = th && typeof frById == 'function' && frById(th), fn = th ? cleanName(f && f.name) || 'A friend' : '';
+  const dead = !th && chatDead();
+  const lines = th ? dmThread(th).slice(-24).map(l => ({...l, id: l.me ? 'me' : th, name: fn, k: 'dm'})) : CHAT.L.slice(-24);
+  $('phH').textContent = th ? fn + ' (private)' : dead ? 'The dead only' : 'Messages';
+  $('phH').classList.toggle('dead', dead);
+  $('phH').classList.toggle('dm', !!th);
+  /* a private message waiting while you read the game's shows as a line that opens it; the same line leads back */
+  const wait = !th && phWaiting(), nm = id => { const w = frById(id); return cleanName(w && w.name) || 'a friend' };
+  const W = $('phW'), key = DEV == 'pad' ? 'D-pad right: ' : DEV == 'kb' ? 'Tab: ' : '', end = key ? '' : ' >'; W.hidden = !th && !wait;
+  if (th) { W.dataset.id = ''; W.textContent = key + (CHAT.unread ? 'new in the game' : 'the game\'s messages') + end }
+  else if (wait) { W.dataset.id = wait; W.textContent = key + 'new from ' + nm(wait) + end }
+  const k = (th || '') + '|' + lines.map(l => (l.n || l.at) + l.st).join() + '|' + lines.length;
+  if (k != PH.key) {
+    PH.key = k; L.textContent = '';
+    if (!lines.length) L.append(el('p', 'phe', th ? 'Write to ' + fn + '. Only they can read it.' : 'No messages yet.'));
+    let last = '';
+    for (const l of lines) {
+      const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
+      if (!l.me && l.id != last) b.append(el('b', null, l.name + (l.k == 'dead' ? ' (dead)' : '')));
+      last = l.id;
+      b.append(el('span', null, chatText(l)));
+      if (l.st == 'err') b.append(el('small', null, l.err || 'Not sent.'));
+      if (th && !l.me) b.classList.add('dm');
+      L.append(b);
+    }
+    L.scrollTop = L.scrollHeight;
+  }
+  /* the controller's ready-made texts, or the line being typed */
+  const pad = DEV == 'pad' && PH.st == 'up';
+  const Q = $('phQ'); Q.hidden = !pad;
+  if (pad) {
+    if (Q.childElementCount != PH_QUICK.length) { Q.textContent = ''; PH_QUICK.forEach(t => Q.append(el('li', null, t))) }
+    [...Q.children].forEach((li, i) => li.classList.toggle('on', i == PH.sel));
+    const on = Q.children[PH.sel]; if (on) on.scrollIntoView({block: 'nearest'});
+  }
+  $('phC').hidden = pad;
+  const typing = PH.st == 'type', v = $('phI').value;
+  $('phC').classList.toggle('on', typing);
+  $('phI').placeholder = typing ? (dead ? 'To the dead...' : 'Write a message') : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
+  $('phN').textContent = typing ? Array.from(v).length + '/' + CHAT_MAX : '';
+  if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
+  const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
+  $('phK1').textContent = pn(1) + (th ? 'Back' : 'Close');
+  $('phK2').textContent = pad ? pn(0) + 'Send' : typing ? 'Send' : 'Write';
+  $('phB').classList.toggle('pad', pad);
+}
+/* the status bar: the clock of the night, fewer bars deep in the woods */
+function phStatus() {
+  const c = phClock(); if ($('phClk').textContent != c) $('phClk').textContent = c;
+  const me = G.me, d = me ? Math.hypot(me.pos[0], me.pos[2]) : 0, n = clamp(4 - Math.floor(d / 140), 1, 4);
+  const S = $('phSig'); if (S.dataset.n != n) { S.dataset.n = n; [...S.children].forEach((b, i) => b.classList.toggle('off', i >= n)) }
+}
+/* ---------- sending ---------- */
+function phSend(text) {
+  if (PH.thread) {   // a private message to a friend (sealed on this device, 96c)
+    const id = PH.thread; Promise.resolve(dmSend(id, text)).then(w => { if (w) phErr(w) });
+    phBeep('send'); return true;
+  }
+  const why = chatSend(text);
+  if (why) { phErr(why); return false }
+  phBeep('send'); return true;
+}
+function phErr(why) {
+  const L = $('phL'); const p = el('p', 'pherr', why); L.append(p); L.scrollTop = L.scrollHeight; PH.key = '';
+  $('phB').classList.remove('no'); void $('phB').offsetWidth; $('phB').classList.add('no'); phBeep('err');
+}
+$('phC').onsubmit = e => {
+  e.preventDefault();
+  const i = $('phI');
+  if (!i.value.trim()) { phOpen('up'); return }
+  if (phSend(i.value)) { i.value = ''; phOpen(DEV == 'touch' ? 'type' : 'up') }   // on a phone the keyboard stays for the next line
+};
+$('phI').addEventListener('keydown', e => {
+  if (e.code == 'Escape') { e.preventDefault(); e.stopPropagation(); phClose(); return }
+  /* the line wraps over several lines like an old phone's, but Enter sends it (Shift+Enter too: one line per text) */
+  if (e.key == 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); $('phC').requestSubmit(); return }
+  if (e.code == 'Tab') { e.preventDefault(); e.stopPropagation(); phSwap(); return }
+  if (!e.repeat && !/Enter|Backspace|Delete|Arrow/.test(e.code) && e.key.length == 1) phBeep('key');
+  e.stopPropagation();
+});
+$('phI').addEventListener('input', e => {
+  const i = $('phI');
+  /* a phone's keyboard may put its Enter in as a line break: that sends */
+  if (/[\r\n]/.test(i.value)) { i.value = i.value.replace(/[\r\n]+/g, ' ').trim(); if (e.inputType == 'insertLineBreak' || e.inputType == 'insertParagraph') { $('phC').requestSubmit(); return } }
+  PH.idleT = 0; phDraw();
+});
+/* the box grows with what you write, up to four lines, then scrolls */
+function phFit() {
+  const i = $('phI'); if (!i) return;
+  i.style.height = 'auto';
+  const lh = parseFloat(getComputedStyle(i).lineHeight) || 16;
+  i.style.height = Math.min(i.scrollHeight, lh * 4 + 2) + 'px';
+}
+/* the system keyboard went away (or a click elsewhere): still held, no longer typing */
+$('phI').addEventListener('blur', () => setTimeout(() => { if (PH.st == 'type' && document.activeElement != $('phI')) { PH.st = 'up'; phDraw() } }, 120));
+$('phI').addEventListener('focus', () => { if (PH.st != 'type' && phCan()) { PH.st = 'type'; IN.d = {}; phDraw() } });
+$('phK1').onclick = () => { if (PH.thread && PH.st != 'type') phThread(null); else if (PH.st == 'type' && PH.thread) { $('phI').blur(); PH.st = 'up'; phDraw() } else phClose() };
+$('phW').onclick = phSwap;
+/* the friend whose private message waits unread (none: undefined) */
+const phWaiting = () => typeof DM != 'undefined' ? Object.keys(DM.unread || {}).find(id => DM.unread[id] > 0) : undefined;
+/* between the game's messages and the waiting (or the last) friend's: Tab, the d-pad sideways, or a tap on the line */
+function phSwap() {
+  const id = PH.thread ? null : phWaiting() || PH.lastDm; if (!PH.thread && !id) return;
+  phBeep('key'); phThread(id);
+}
+/* open a friend's private messages on the phone (null: back to the game's) */
+function phThread(id) {
+  phTo(id); PH.idleT = 0; if (id) PH.lastDm = id;
+  if (id && typeof dmRead == 'function') dmRead(id);
+  if (!id) CHAT.unread = 0;
+  phDraw();
+}
+/* a friend's private message came in during the night (96c dmGot): on the phone, not a card over the game.
+   False when the phone cannot show it (a monster, a menu up, game chat closed to you): the card shows it then */
+function phDm(id) {
+  if (!phNight() || chatMon() || !phCan()) return false;
+  if ((PH.st == 'down' || PH.st == 'peek') && vcs('feed')) { phTo(id); PH.lastDm = id; PH.st = 'peek'; PH.peekT = 6; PH.upAt = performance.now(); PH.buzz = 1; phWake() }
+  else if (PH.thread == id) { if (typeof dmRead == 'function') dmRead(id); PH.buzz = .5 }
+  else PH.buzz = .5;   // reading the game's: the waiting line shows it
+  phBeep('in'); phDraw(); return true;
+}
+$('phK2').onclick = () => { if (DEV == 'pad' && PH.st == 'up') phSend(PH_QUICK[PH.sel]); else if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };
+$('phL').onclick = () => { if (PH.st != 'type') phOpen('type') };
+/* keys while it is held (not typing): Enter types, Esc puts it away (before the pause screen takes Esc) */
+addEventListener('keydown', e => {
+  if (PH.st == 'down' || PH.st == 'type' || e.repeat) return;
+  const t = e.target; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+  if (e.code == 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); phClose() }
+  else if (e.code == 'Tab' && PH.st == 'up') { e.preventDefault(); e.stopImmediatePropagation(); phSwap() }
+}, true);
+/* the controller: View takes it out or puts it away; while it is up, the d-pad, A and B are the phone's */
+let phPadB = [];
+function phPad(B, was) {
+  const P = i => B[i] && !was[i];
+  if (P(padMap().phone)) { if (PH.st == 'down' || PH.st == 'peek') phOpen('up'); else phClose(); return PH.st != 'down' }
+  if (PH.st == 'down' || PH.st == 'peek') return false;
+  if (PH.st == 'up') {
+    if (P(12)) { PH.sel = (PH.sel + PH_QUICK.length - 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
+    if (P(13)) { PH.sel = (PH.sel + 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
+    if (P(0)) { phSend(PH_QUICK[PH.sel]); PH.idleT = 0 }
+    if (P(14) || P(15)) { phSwap(); PH.idleT = 0 }
+    if (P(1)) { if (PH.thread) phThread(null); else phClose() }
+  }
+  return true;
+}
+
+/* ---------- beeps: short and quiet, like an old handset's ---------- */
+function phBeep(k) {
+  const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
+  const now = c.currentTime, out = c.createGain(); out.gain.value = k == 'key' ? .035 : .07; out.connect(AU.m);
+  const tone = (f, t0, d, type = 'square') => {
+    const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, now + t0); g.gain.linearRampToValueAtTime(1, now + t0 + .004); g.gain.setValueAtTime(1, now + t0 + d - .01); g.gain.linearRampToValueAtTime(0, now + t0 + d);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;   // a tiny speaker
+    o.connect(g); g.connect(lp); lp.connect(out); o.start(now + t0); o.stop(now + t0 + d + .02);
+  };
+  if (k == 'key') tone(1400 + Math.random() * 120, 0, .03);
+  else if (k == 'in') { tone(1318, 0, .07); tone(1760, .1, .09) }
+  else if (k == 'send') { tone(1046, 0, .05); tone(1568, .07, .07) }
+  else if (k == 'open') tone(1174, 0, .045);
+  else if (k == 'close') tone(784, 0, .05);
+  else if (k == 'err') { tone(392, 0, .09); tone(330, .11, .12) }
+  setTimeout(() => out.disconnect(), 600);
+}
+
+/* ---------- where it sits and how it moves ---------- */
+/* the size and resting place, from the visible part of the page (the system keyboard takes some of it) */
+function phGeo() {
+  const vv = window.visualViewport, W = innerWidth, V = vv ? vv.height : innerHeight, top0 = vv ? vv.offsetTop : 0;
+  const typingTouch = PH.st == 'type' && DEV == 'touch' && V < innerHeight * .8;
+  /* the lit screen: about a third of the height (never too small to read), the handset no wider than 60% */
+  let lcdH = typingTouch ? V * .82 : clamp(V * .26, 150, 300);
+  let s = Math.min(lcdH / PH_LCD[3], W * .58 / 232);
+  lcdH = PH_LCD[3] * s;
+  const H = PH_VB[3] * s, Wd = PH_VB[2] * s;
+  /* the screen's bottom edge rests above the bottom, with the soft keys showing */
+  const lcdBot = typingTouch ? top0 + V - 6 : top0 + V - Math.max(64, V * .2);
+  const y = lcdBot - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s;
+  const portrait = W < V;
+  /* on a touch screen held sideways it keeps clear of the column of buttons at the right edge (attack, light, drop) */
+  const x = portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
+  return PH.gl && phGlance({s, H, Wd, x, y, V: top0 + V}, W, V, portrait) || {s, H, Wd, x, y, V: top0 + V};
+}
+/* a glance on a touch screen must be readable without taking the thumbs' buttons: where its lit screen would lie under
+   them, held upright it is smaller and higher (the screen above the buttons, its keys behind them), sideways it stands
+   beside them. Null: nothing in the way, or no touch buttons */
+function phGlance(g, W, V, portrait) {
+  if (DEV != 'touch') return null;
+  const now = performance.now();
+  if (!PH.tb || now - PH.tbAt > 400) { PH.tbAt = now; PH.tb = [...document.querySelectorAll('#touch .tb')].map(b => b.getBoundingClientRect()).filter(q => q.width) }
+  const yG = g.y + .34 * (g.V - g.y + 30), at = (x, y, s) => { const l = x + (PH_LCD[0] - PH_VB[0]) * s, t = y + (PH_LCD[1] - PH_VB[1]) * s; return {l, t, r: l + PH_LCD[2] * s, b: Math.min(g.V, t + PH_LCD[3] * s)} };
+  const L = at(g.x, yG, g.s), hit = PH.tb.filter(q => q.right > L.l - 8 && q.left < L.r + 8 && q.bottom > L.t - 8 && q.top < L.b);
+  if (!hit.length) return {...g, y: yG, gl: 1};
+  if (portrait) {
+    /* the highest button its column would meet; the screen's edge goes just above it. Big enough that the hand
+       still runs off the bottom, and as far right as its screen allows: the middle of the view stays clear */
+    const l = at(W - g.Wd * .86, 0, g.s), top = Math.min(...PH.tb.filter(q => q.right > l.l - 8 && q.left < l.r + 24 && q.top > V * .3).map(q => q.top), g.V);
+    const s = clamp(Math.max(150, V * .19) / PH_LCD[3], (g.V - top + 20) / 294, 1.3), Wd = PH_VB[2] * s;
+    return {s, H: PH_VB[3] * s, Wd, x: W - 10 - (PH_LCD[0] + PH_LCD[2] - PH_VB[0]) * s, y: Math.max(8, top - 12 - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s), V: g.V, gl: 2};
+  }
+  const left = Math.min(...PH.tb.filter(q => q.right > W * .5 && q.bottom > L.t - 20).map(q => q.left), W);
+  return {...g, x: Math.max(W * .28, left - 10 - (232 - PH_VB[0]) * g.s), y: yG, gl: 1};
+}
+function phWake() {
+  const R = $('ph');
+  phSkin();   // your own hand, in your skin tone
+  if (PH.st != 'down') R.hidden = false;
+  if (!PH.raf) { PH.last = performance.now(); PH.raf = requestAnimationFrame(phFrame) }
+}
+/* a little noise that is smooth in time (sums of sines) */
+const phN = (t, a) => Math.sin(t * 1.7 + a) * .5 + Math.sin(t * 2.9 + a * 2.1) * .3 + Math.sin(t * 5.3 + a * .7) * .2;
+function phFrame(now) {
+  PH.raf = 0;
+  /* real time: a slow frame (a busy phone) moves everything by the time that really passed, never in slow motion */
+  const dt = Math.min(.5, Math.max(0, (now - PH.last) / 1000)); PH.last = now; PH.t += dt;
+  const R = $('ph'), M = $('phM'), was = PH.st;
+  /* put it away when a menu comes up or the night ends */
+  if (PH.st != 'down' && !phCan()) { PH.st = 'down'; $('phI').blur() }
+  /* using what is in your hands (a swing, a shot, aiming) puts it away: your hand goes back to it */
+  if ((PH.st == 'up' || PH.st == 'peek') && typeof IN != 'undefined' && (IN.ut > PH.upAt || IN.rmb)) phClose();
+  if (PH.st == 'peek') { PH.peekT -= dt; if (PH.peekT <= 0) PH.st = 'down' }
+  if (PH.st == 'up' && DEV != 'pad') { PH.idleT += dt; if (PH.idleT > 30) PH.st = 'down' }
+  if (PH.st != was) { if (PH.st == 'down') phTo(null); chatButtons() }   // next time it opens on the game's messages
+  /* the springs (the slide, and the lag behind the look) in small steps, so a long frame never overshoots */
+  if (PH.st == 'peek') PH.gl = 1; else if (PH.st != 'down') PH.gl = 0;   // (going down it stays where the glance was)
+  const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
+  if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
+  PH.geo = g;
+  const want = PH.st == 'down' ? 1 : PH.st == 'peek' && !g.gl ? .34 : 0;
+  const yaw = IN.yaw, pit = IN.pitch;
+  let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;
+  const kx = clamp(-dy / Math.max(dt, .008) * 9, -60, 60), ky = clamp(dp / Math.max(dt, .008) * 9, -40, 40);
+  for (let n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, j = 0; j < n; j++) {
+    PH.sv += ((want - PH.slide) * 140 - PH.sv * 19) * h; PH.slide += PH.sv * h;   // 0 up, 1 out of sight: lifts with a little overshoot, drops with weight
+    for (const [i, k] of [[0, kx], [1, ky]]) { PH.lagV[i] += ((k - PH.lag[i]) * 60 - PH.lagV[i] * 12) * h; PH.lag[i] += PH.lagV[i] * h }
+  }
+  if (PH.st == 'down' && PH.slide > .99 && Math.abs(PH.sv) < .05) { PH.slide = 1; PH.sv = 0; R.hidden = true; phLit(0); phTouchClear(false); document.body.classList.remove('phpk'); return }
+  R.hidden = false;
+  const me = G.me;
+  /* calm (Settings, Accessibility): it still slides up and down, but barely sways, never shakes or buzzes */
+  const calm = !!S.calm, cm = calm ? .2 : 1;
+  /* walking and running: the hand swings with each step */
+  let sp = 0, run = 0;
+  if (me && alive(me)) { sp = Math.hypot(me.vel[0], me.vel[2]); run = clamp((sp - 3.2) / 2.5) }
+  const mv = clamp(sp / 3.2);
+  PH.step += dt * (sp > .3 ? 4.4 + sp * .9 : 0);
+  /* hurt: a jolt when life drops; fear: a tremble that grows as the monster comes near */
+  if (me) { if (PH.life != null && me.life < PH.life - .5) PH.hurt = Math.min(1.4, PH.hurt + .5 + (PH.life - me.life) * .04); PH.life = me.life }
+  PH.hurt = Math.max(0, PH.hurt - dt * 1.6);
+  let fear = 0;
+  if (me && alive(me) && G.ents) for (const m of G.ents) if (m.mon && alive(m)) { const d = dist(m.pos, me.pos); fear = Math.max(fear, clamp(1 - (d - 4) / 26)) }
+  PH.fear += (fear * fear - PH.fear) * Math.min(1, dt * 2);
+  const s = g.s, t = PH.t, st = PH.step;
+  const amp = (.5 + .5 * mv + run * .9) * s * cm;
+  let x = Math.sin(st) * 7 * amp * mv + PH.lag[0] * s * .6 * cm;
+  let y = Math.abs(Math.cos(st)) * 9 * amp * mv - 4 * amp * mv + Math.sin(t * 1.55) * 2.2 * s * cm + PH.lag[1] * s * .5 * cm;
+  let rz = -4.5 + (Math.sin(st) * 1.6 * mv * (1 + run) + Math.sin(t * 1.55 + 1) * .35 + PH.lag[0] * .045) * cm;
+  let ry = PH.lag[0] * .16 * cm, rx = 4 - PH.lag[1] * .12 * cm;
+  /* the tremble (fear) and the jolt (hurt) */
+  const tr = calm ? 0 : PH.fear * 2.6 + PH.hurt * 7;
+  if (tr > .01) { x += phN(t * 9, 1) * tr * s; y += phN(t * 10, 4) * tr * s; rz += phN(t * 8, 7) * tr * .45 }
+  /* a new line: the handset buzzes */
+  if (PH.buzz > 0) { PH.buzz = Math.max(0, PH.buzz - dt * 2.2); if (!calm) { x += Math.sin(t * 95) * 2.2 * PH.buzz * s; rz += Math.sin(t * 80) * .8 * PH.buzz } }
+  /* off the bottom while it slides; a little turn as it comes up */
+  y += PH.slide * (g.V - g.y + 30);
+  rz += PH.slide * 9; rx += PH.slide * 10;
+  M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--fs:${Math.max(11, 12.2 * s).toFixed(1)}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+  /* a glance (a line came in) lies under the touch buttons and takes none of them; held up, it puts aside the ones it covers */
+  const pk = PH.st == 'peek', full = pk && g.gl == 2;
+  if (full != $('phB').classList.contains('gl')) { $('phB').classList.toggle('gl', full); $('phL').scrollTop = 1e6 }   // only the messages: nothing to press on a glance
+  if (document.body.classList.contains('phpk') != pk) document.body.classList.toggle('phpk', pk);
+  if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && !pk && PH.slide < .9) }
+  /* lit: held up (2, the body raises it, 11-rig) or only glanced at (1) */
+  phLit(PH.slide < .6 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);
+  PH.raf = requestAnimationFrame(phFrame);
+}
+/* on a touch screen the buttons the phone lies over are put aside while it is out (the stick and the rest stay) */
+function phTouchClear(on) {
+  const T = $('touch'); if (!T) return;
+  const r = on ? $('phB').getBoundingClientRect() : null;
+  for (const b of T.querySelectorAll('.tb')) {
+    let hit = false;
+    /* the handset itself: from 16% to 84% of its box across (the box also holds the hand) */
+    if (r) { const q = b.getBoundingClientRect(), L = r.left + r.width * .14, Rt = r.left + r.width * .86; hit = q.right > L && q.left < Rt && q.bottom > r.top + 10 && q.top < r.bottom }
+    if (b.classList.contains('phoff') != hit) b.classList.toggle('phoff', hit);
+  }
+}
+/* ---------- a lit phone is a very dim light in the woods ---------- */
+/* for the AI monster (53-sense senseLight reads G.phLit) and a glow everyone sees at the hands */
+G.phLit = G.phLit || {};
+/* on: 0 put away, 1 lit for a glance (a line came in), 2 held up to read or type (the body raises it) */
+function phLit(on) {
+  if (!G.me || !phNight() || G.me.mon) on = 0;
+  if (G.me) { if (on) G.phLit[G.me.id] = {t: performance.now(), up: on == 2}; else delete G.phLit[G.me.id] }
+  /* tell the others when it changes, and every few seconds while it stays lit */
+  const now = performance.now();
+  if (Net.kind == 'online' && chatGame() && G.me && (on != PH.sentLit || on && now - PH.litAt > 3000)) { PH.sentLit = on; PH.litAt = now; Net.send('phl', {e: G.me.id, on}) }
+}
+Net.on.phl = m => {
+  if (!G.ents || !phNight()) return;
+  const e = G.ents.find(e => e.id == m.e && e.own == m.from); if (!e || e.mon) return;
+  if (m.on) G.phLit[e.id] = {t: performance.now(), up: m.on == 2}; else delete G.phLit[e.id];
+};
+/* who has a lit phone now (a lit one not heard of for 5 s is put away) */
+function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
+/* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp) */
+function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
+/* the hand it is in: the right, unless that arm is lost or holds the light; -1 when no hand is free for it */
+function phHand(e) {
+  const h = e.hold || [], free = i => okL(e, i) && !(h[i] && h[i].r == 'light');
+  return free(1) ? 1 : free(0) ? 0 : -1;
+}
+/* the phone itself in that hand, for everyone to see (85 heldProps): a small dark handset, its screen to the face */
+function phProp(e, props, P) {
+  if (e.mon || !(e.rig.phK > .5) || e === CAMV.hide) return;
+  const i = phHand(e); if (i < 0) return;
+  const H = P['ha' + (i ? 'R' : 'L')], g = P['gr' + (i ? 'R' : 'L')]; if (!H || !g || !P.hea) return;
+  if (!MS.phone) MS.phone = phMesh().build();
+  /* up the hand's grip; the screen turned to the eyes */
+  let z = norm(sub(P.hea, H)); z = norm(madd(z, g, -dot(z, g)));
+  const x = cross(g, z), p = madd(madd(H, g, .035), z, .018);
+  props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
+  e.phP = p;   // where its glow is (below)
+}
+function phMesh() {
+  const m = new Mesh();
+  box(m, [0, 0, 0], [.024, .055, .0095], I3, 26);                // the graphite shell
+  box(m, [0, .018, .0096], [.0185, .021, .0012], I3, 25);         // the lit screen
+  box(m, [0, -.03, .0096], [.018, .018, .0008], I3, 24);          // the keys, dark
+  box(m, [.013, .062, 0], [.004, .009, .004], I3, 26);            // the stub of the aerial
+  return m;
+}
+/* the faint glow at their hands, each frame (FX.lights is read by the renderer) */
+const PHG = new Map();
+setInterval(() => {
+  if (typeof G != 'undefined' && chatGame() && chatNight() && !chatMon()) phSkin();   // the picture is ready before the first message
+  if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
+  for (const e of G.ents) {
+    if (!phLitOn(e)) { PHG.delete(e.id); continue }
+    const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
+    let L = PHG.get(e.id);
+    if (!L || !FX.lights.includes(L)) { L = {p, c: [1.5, 1.05, .5], r: 4.5, t: .2}; FX.lights.push(L); PHG.set(e.id, L) }
+    L.p = p; L.t = .2;
+  }
+}, 100);
 /* ===== Accessibility and sound options that live outside the renderer =====
    Text size (S.txt 1|2): the type scale grows a step (html.tx2, main.css).
    Less motion (S.calm): screens and buttons change without sliding or fading (html.calm, main.css).

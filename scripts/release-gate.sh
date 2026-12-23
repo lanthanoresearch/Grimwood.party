@@ -15,7 +15,7 @@ mem() { awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; }
 step() {   # step <seconds> <name> <cmd...>: run, retry once, record
   local s=$1 n=$2 t0=$SECONDS; shift 2
   for try in 1 2; do
-    if timeout "$s" "$@" > "$log/$n.$try.log" 2>&1; then echo "  ok    $n ($((SECONDS - t0)) s$([ $try = 2 ] && echo ', second try'))"; return 0; fi
+    if timeout -k 20 "$s" "$@" > "$log/$n.$try.log" 2>&1; then echo "  ok    $n ($((SECONDS - t0)) s$([ $try = 2 ] && echo ', second try'))"; return 0; fi
     [ $try = 1 ] && sleep 20
   done
   echo "  FAIL  $n  ($(tail -n 2 "$log/$n.2.log" | tr '\n' ' ' | cut -c1-200))"; touch "$log/failed"
@@ -44,10 +44,10 @@ pool "$NODE_JOBS" 0 2400 test-server test-net-server test-social test-profiles t
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-outfit-fit &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes
-pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-resume test-back test-share test-dialogs test-modes test-modes-live &
+pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-resume test-back test-share test-dialogs test-modes test-modes-live test-cust-still &
 wait
 # AI must not be worse than what is live (informational: these are statistical)
-info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
+info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
 if [ ! -f "$log/failed" ]; then info test-ai-stuck & info test-ai-teammates & wait; fi
 git checkout -q -- index.html sw.js version.json manifest.webmanifest favicon.ico 2>/dev/null
 echo "logs in $log"
