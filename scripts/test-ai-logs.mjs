@@ -2,13 +2,13 @@
 // In Node (scripts/lib-node-sim.mjs): a hunter is put at 6 places round each end of every log and footbridge of a wood
 // (straight before it, behind it to either side, right beside its end, beside it a step further on) and sent 22 m past
 // the far end. Every trip is printed with how it went, and a failure with where it ended and why.
-// What counts: a trip from a place you can stand to a place legs can get to. Checked, never assumed, for every trip:
+// What counts: a trip from a place you can stand to a place legs can get to. Checked, never assumed:
 //   rescue       the start is in water that takes you off your feet, or a bank you slide down into it: that is about
 //                getting out of a river, not about crossing it (run and printed, and counted apart)
 //   no way       no way for legs exists at all, by a flood over the ground from the goal back to the start
 // Usage: node scripts/test-ai-logs.mjs [seeds=3,4,5] [all] [part=0/3] [only=log|bridge|<crossing number>] [from=<0-5>] [dir=0|1]
 //        [secs=75] [trace=5]
-//   without arguments: the short run of the release gate, one of the six places at each end, another at the next.
+//   without arguments: the short run of the release gate, two of the six places at each end, others at the next.
 //   all: all six. part=i/n: every n-th crossing from the i-th (to run parts side by side). trace=n: how it goes every n s.
 import {nodeSim} from './lib-node-sim.mjs';
 const O = Object.fromEntries(process.argv.slice(2).map(a => { const i = a.indexOf('='); return i < 0 ? [a, 1] : [a.slice(0, i), a.slice(i + 1)] }));
@@ -49,9 +49,9 @@ for (const seed of SEEDS) {
       const head = `seed ${seed} ${k} ${num} ${A.map(Math.round)} dir ${f}`;
       /* (a goal in water or over the rim is nowhere to send anyone) */
       if (!E(`!worldAvoid(${q},null)&&!wQ(${q})&&rimDist(${q})<-30`)) { console.log(`--   ${head}: no dry ground 22 m past the far end`); continue }
-      E(`globalThis.__fl=__flood([${q[0]},0,${q[1]}],70);0`);
+      let fl = 0;
       for (const [pi, [al, sd]] of PLACES.entries()) {
-        if (O.from && +O.from != pi || SHORT && (pi + num * 2 + f) % 6) continue;
+        if (O.from && +O.from != pi || SHORT && (pi + num * 2 + f) % 3) continue;
         const p = [A[0] + ux * al - uz * sd, A[2] + uz * al + ux * sd];
         if (!E(`rimDist(${p})<-30`)) continue;
         S.rand(num * 100 + f * 10 + pi);
@@ -59,7 +59,7 @@ for (const seed of SEEDS) {
           for(const k of['wx','dto','goal','nogo','wdg','wtr','wsh','nw','wno'])h.ai[k]=null;h.ai.wok=0;h.ai.wsok=0;h.ai.unst=0;h.ai.stT=0;h.ai.wck=0;h.ai.gt=G.t+1e4;__GO={id:h.id,wait:1,T:[${q[0]},surf(${q},500),${q[1]}]};globalThis.__H=h}0`);
         /* a second and a half standing still: do the feet hold here? */
         const bad0 = E(`wBad(__H,${p})>=.3`); S.step(45);
-        let cls = bad0 || E(`__H.wL!=null&&(__H.wsw||__H.state!='ok'||wBad(__H,__H.pos[0],__H.pos[2])>=.3)`) ? 'rescue' : E(`__fl(${p})`) ? '' : 'no way';
+        let cls = bad0 || E(`__H.wL!=null&&(__H.wsw||__H.state!='ok'||wBad(__H,__H.pos[0],__H.pos[2])>=.3)`) ? 'rescue' : '';
         E('__GO.wait=0;0');
         let t = 0, got = 0, wet = 0; const from = E('__H.pos.map(v=>v.toFixed(1))+""');
         while (t < SECS) {
@@ -68,7 +68,8 @@ for (const seed of SEEDS) {
           if (O.trace && t % (+O.trace) == 0) console.log(`  ${t} s ${E('__why()')}`);
           if (E('dist2(__H.pos,__GO.T)<3')) { got = 1; break }
         }
-        if (got && cls == 'no way') cls = '';   // there was one after all
+        /* not there: was there a way at all? (the flood takes seconds, and a trip that got there has shown one) */
+        if (!got && !cls) { if (!fl) fl = E(`globalThis.__fl=__flood([${q[0]},0,${q[1]}],70);1`); if (!E(`__fl(${p})`)) cls = 'no way' }
         if (cls) { N[cls]++; if (!got) NB[cls]++ } else N[got ? 'ok' : 'bad']++;
         console.log(`${got ? 'ok  ' : cls ? '(no)' : 'BAD '} ${cls ? '[' + cls + '] ' : ''}${head} from ${al},${sd}: ${got ? 'there in ' : 'not there in '}${t} s, in water ${wet} s${got ? '' : ', started ' + from + (r ? ', log r ' + r.toFixed(2) : '') + ', ' + E('__why()')}`);
       }
