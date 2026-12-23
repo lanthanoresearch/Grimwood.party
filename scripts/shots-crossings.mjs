@@ -2,7 +2,7 @@
 // Usage: node scripts/shots-crossings.mjs [outDir] [only=name,name] [t=.04]     env W,H,Q as in shots-world
 // Each view builds the kind asked for in place of a bridge of the wood that is there, so all are seen on real banks.
 import {createRequire} from 'node:module';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url), {chromium} = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').split('=')[1];
@@ -26,7 +26,9 @@ let b, p; const E = s => p.evaluate(s => window.__E(s), s);
 const num = (q, S) => q.map(v => typeof v == 'string' ? `-S.hl+${v.slice(1)}` : v);
 const todo = V.filter(([n]) => !only.length || only.some(o => n == o || o.endsWith('*') && n.startsWith(o.slice(0, -1))));
 /* (a crowded machine kills a browser now and then: start another and go on with what is left) */
-for (let go = 0; todo.length && go < 6; go++) try {
+for (let go = 0; todo.length && go < 12; go++) try {
+/* and wait for room: a night in a software-rendered browser takes about 2 GB */
+for (let i = 0; i < 60 && +/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1] < (+process.env.FREE || 3500) * 1024; i++) await new Promise(r => setTimeout(r, 5e3));
 b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 p = await b.newPage({viewport: {width: +(process.env.W || 960), height: +(process.env.H || 540)}});
 p.on('pageerror', e => { errs.push(e.message); console.error('pageerror: ' + e.message) });

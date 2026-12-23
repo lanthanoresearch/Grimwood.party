@@ -72,7 +72,7 @@ function spanFit(k, x, z, yaw, L, W, o = {}) {
   S.dip = k == 'rope' ? min(1, .045 * 2 * S.hl) : 0; S.rise = k == 'stone' ? .35 + .05 * S.hl : k == 'road' ? .12 : 0;
   /* a rope bridge hangs, and never into the water */
   if (S.dip) S.dip = min(S.dip, max(.15, (ya + yb) / 2 - L - .75));
-  for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = -S.hl + (i + .5) * S.p; y[i] = max(lerp(ya, yb, t) + (S.rise - S.dip) * 4 * t * (1 - t) + .02, i && i < n - 1 ? top(w) + .03 : -99) }
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = -S.hl + (i + .5) * S.p; y[i] = max(lerp(ya, yb, t) + (S.rise - S.dip) * 4 * t * (1 - t) + .02, i && i < n - 1 ? top(w) + .045 : -99, i > 1 && i < n - 2 ? (waterAt(...spW(S, 0, w)) ?? -99) + .32 : -99) }
   /* no steps where the bank pokes up under it: the boards rise to it gently */
   const q = i => S.p * (i < 3 || i > n - 4 ? .7 : .34); for (let i = 1; i < n; i++) y[i] = max(y[i], y[i - 1] - q(i)); for (let i = n - 2; i >= 0; i--) y[i] = max(y[i], y[i + 1] - q(i));
   y[0] = min(y[0], ya + .045); y[n - 1] = min(y[n - 1], yb + .045); S.y0 = min(y[0], y[n - 1]);
@@ -120,6 +120,9 @@ function spanBest(k, x, z, yaw, L, W, o, move = 1) {
   return S;
 }
 
+/* an end that would lie in water (a creek that joins just there) */
+const spWet = S => [-1, 1].some(s => waterAt(...spW(S, 0, s * (S.hl + .2))) != null);
+
 /* put it in the world */
 function spanAdd(S) {
   S.id = SPANS.length; SPANS.push(S); spGaps(S); S.b0 = S.b.slice(); S.r0 = S.ra.map(q => q.slice()); S.hp0 = S.hp; S.y00 = S.y.slice(); S.f = 0;
@@ -165,7 +168,7 @@ function spansBuild(R, sites, taken) {
     const na = atan2(B[0] - A[0], B[1] - A[1]) + PI / 2, W = lerp(sg.wa, sg.wb, t), L = lerp(sg.la, sg.lb, t), dir = atan2(b[0] - a[0], b[1] - a[1]);
     const yaw = turn(na, dir), nr = nc++;
     let k = T.road ? 'road' : home(x, z) && nr % 2 ? 'stone' : nr % 2 ? 'log' : 'plank';
-    const S = spanBest(k, x, z, yaw, L, W / cos(wrapA(yaw - na)), { creek: 1, small: 1 }, T.road ? 0 : 1); if (!S) continue;
+    const S = spanBest(k, x, z, yaw, L, W / cos(wrapA(yaw - na)), { creek: 1, small: 1 }, T.road ? 0 : 1); if (!S || S.bad > .13 || spWet(S)) continue;   /* (banks no deck lies well on: the way goes through the water, which is shallow) */
     if (!T.road && nr % 3 == 1) { let h = HOW[hk++ % 5]; if (k == 'log' && (h == 'gaps' || h == 'posts')) h = 'norail'; if (k == 'stone') h = 'norail'; spanBreak(S, h, q) } else S.rot = k == 'stone' || k == 'road' ? 0 : q() * .7;
     put(S);
   }
@@ -181,6 +184,7 @@ function spansBuild(R, sites, taken) {
       if (P !== null) S.path.push([[S.x + o[0] * (S.hl - 2), S.z + o[2] * (S.hl - 2)], [e[0], e[2]], to]);
     }
   }
+  natBuild();
 }
 /* where the piece a-b of a trail crosses a polyline: [x, z, segment, t] or null */
 function spCrossAt(a, b, P) {
@@ -434,7 +438,7 @@ function spanPieces(S) {
 const spMesh = (m, far) => m == 'log' ? MS.log[far ? 1 : 0] : m[0] == 'r' && m[1] == 'k' ? MS.rock[+m[2]][1] : MS[m];
 /* into the frame's batches (34-world-render, 32-bake): keep(S) which spans; per mesh one list */
 function spanBatch(list, keep, o, far) {
-  const by = new Map();
+  const by = new Map(); natBatch(list, keep, o, far);   /* the logs, dams and ropes of 22c with them */
   for (const S of SPANS) {
     if (!keep(S)) continue;
     if (!S.pc) S.pc = spanPieces(S);
@@ -448,6 +452,11 @@ function spanBatch(list, keep, o, far) {
       push(x, y, z, 1, p.q, p.sx, p.sy, p.sz, p.sd);
     }
   }, o);
+}
+/* the pieces of broken ones, falling and floating (34-world-render, with the first spanBatch of a frame; 88-crossings moves them) */
+function debrisBatch(list, o) {
+  const by = new Map(); for (const d of SPDEB) { let a = by.get(d.m); if (!a) by.set(d.m, a = []); a.push(d) }
+  for (const [k, a] of by) if (k == 'log' || k[0] == 'r' && k[1] == 'k' || MS[k]) list(spMesh(k), () => { for (const d of a) { const f = min(1, (d.life - d.t) / 2.5); push(d.p[0], d.p[1] - (1 - f) * .4, d.p[2], 1, d.q, d.s[0], d.s[1], d.s[2], d.sd) } }, o);
 }
 /* the old night's buffers go with it (loadWorld builds the next world's spans) */
 function spansFree() { for (const S of SPANS) if (S.gm && typeof gl != 'undefined' && gl) { gl.deleteVertexArray(S.gm.va); S.gm = null } }

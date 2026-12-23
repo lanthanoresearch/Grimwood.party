@@ -235,7 +235,7 @@ const PT = {
 };
 function buildPropMeshes() {
   for (const k in PT) MS['p_' + k] = PT[k].mesh ? PT[k].mesh().build() : MS.wreck;
-  spanMeshes();
+  spanMeshes(); natMeshes();
 }
 
 /* --- placement --- */
@@ -424,7 +424,7 @@ function propCollide(p, rad, n) {
       p[0] = x; p[2] = z; hit = 1;
     }
   }
-  if (spanCollide(p, rad, n)) hit = 1;
+  if (spanCollide(p, rad, n)) hit = 1; if (natCollide(p, rad, n)) hit = 1;
   return hit;
 }
 /* the highest prop surface under (x,z) that someone at height y can stand on */
@@ -438,7 +438,7 @@ function propSurf(x, z, y, h) {
       if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
-  h = spanSurf(x, z, y, h); if (spanSurf.kind) k = spanSurf.kind;
+  h = spanSurf(x, z, y, h); if (spanSurf.kind) k = spanSurf.kind; h = natSurf(x, z, h); if (natSurf.kind) k = natSurf.kind;
   propSurf.kind = k;
   return h;
 }

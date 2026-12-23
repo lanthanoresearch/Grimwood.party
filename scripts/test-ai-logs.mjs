@@ -39,7 +39,7 @@ for (const seed of SEEDS) {
       const pr=[0,.6,-.6,1.2,-1.2,2.2,-2.2].map(o=>{let w='.';for(const d of[2.3,1.1]){const x=e.pos[0]+sin(a+o)*d,z=e.pos[2]+cos(a+o)*d;if(surf(x,z,y0)-y0>.6*max(1,d/1.2))w='step';treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.45)w='tree'});if(propHit([x,y0+.35,z],.2,y0))w='prop';if(worldAvoid(x,z,y0))w='drop';if(wAvoid(e,x,z))w='water'}return w}).join(' ');
       const ol=X&&X.a?wOnLine(e.pos,X.a,X.b):null;
       return'at '+e.pos.map(f)+' '+e.state+(e.wsw?' swimming':'')+(e.wL!=null?' water '+f(e.wd)+' m, '+f(e.wspd||0)+' m/s':'')+', grade '+f(hypot(...slopeAt(e.pos[0],e.pos[2])))+(X?X.none?', plan: none':X.bank?', plan: along the bank':', plan: '+(X.nar?'narrow ':'')+X.a.map(Math.round)+' > '+X.b.map(Math.round)+(X.in?' on it':'')+' back '+(X.off||0)+(ol?' (along '+f(ol[0])+'/'+f(ol[2])+' beside '+f(ol[1])+')':''):', no plan')+(A.dto?', detour '+A.dto.p.map(f):'')+', '+f(dist2(__GO.T,e.pos))+' m to go, ahead 0 .6 -.6 1.2 -1.2 2.2 -2.2: '+pr}}0`);
-  const L = JSON.parse(E(`JSON.stringify([...RLOGS.map(l=>['log',l.a,l.b,l.r]),...RCROSS.filter(c=>c.t=='bridge').map(c=>{const i=min(c.R.n-2,max(0,floor(c.s/RSTEP))),nx=-c.R.TZ[i],nz=c.R.TX[i];return ['bridge',[c.x+nx*5,0,c.z+nz*5],[c.x-nx*5,0,c.z-nz*5],0]})])`));
+  const L = JSON.parse(E(`JSON.stringify([...RLOGS.map(l=>['log',l.a,l.b,l.r]),...SPANS.filter(S=>S.R&&spOpen(S)).map(S=>['bridge',...spEnds(S,.6),0])])`));
   for (const [k, a, b, r] of L) {
     num++;
     if (O.only && O.only != k && O.only !== String(num) || num % PN != PI_) continue;

@@ -502,7 +502,7 @@ function riverDress(R, Rv) {
     const narrow = (a, b, no) => { let bi = -1, bw = 9; for (let i = max(8, round(a / RSTEP)); i <= min(n - 14, round(b / RSTEP)); i++) { const w = max(Rv.WL[i], Rv.WR[i]) + (RTYPES[Rv.TY[i] | 0] == 'chute' ? 3 : 0) + abs(Rv.K[i]) * 20; if (w < bw && !(no && abs(i * RSTEP - no) < 24)) { bw = w; bi = i } } return bi < 0 ? null : [bi * RSTEP, bw] };
     const sure = () => [0, ...RCROSS.filter(c => c.R === Rv && (c.t == 'bridge' && !c.brk || c.t == 'stones')).map(c => c.s), ...Rv.reaches.filter(r => r.t == 'ford').map(r => (r.s0 + r.s1) / 2), S_].sort((a, b) => a - b);
     for (let k = 0; k < 16; k++) {
-      const q = sure(), g = q.findIndex((s, j) => j < q.length - 1 && q[j + 1] - s > 225); if (g < 0) break;
+      const q = sure(), g = q.findIndex((s, j) => j < q.length - 1 && q[j + 1] - s > 212); if (g < 0) break;
       const a = q[g], m = q[g + 1] - a < 400 ? (a + q[g + 1]) / 2 : a + 205, w = narrow(m - 45, m + 40) || narrow(a + 40, min(a + 240, q[g + 1] - 30)); if (!w) break;
       const r = Rv.reaches.find(r => w[0] >= r.s0 && w[0] < r.s1);
       wild(w[0], r && r.t == 'run' && w[1] < 5.4 && R() < .45 ? 'stones' : 'bridge');

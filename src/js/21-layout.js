@@ -395,6 +395,7 @@ function rasterMask() {
   if (ROAD) stamp(ROAD.pts, ROAD.w, 1.2, 2), stamp(ROAD.pts, ROAD.w + 3, 3, 3);
   /* the path on and off each bridge, and no trees in its way */
   for (const S of SPANS) { for (const P of S.path) stamp(P, S.k == 'road' ? 2.2 : .8, 1.3, 0), stamp(P, 1.9, 1.5, 3); stamp(spEnds(S, 1).map(e => [e[0], e[2]]), S.hw + 1.7, 1.6, 3) }
+  for (const P of natLines()) stamp(P, 1.3, 1.4, 3);
   /* G: up to .5 = how wet the ground is; above .5 = under water or on a gravel bar, from silt (.5) to clean gravel (1) */
   for (const C of CREEKS) for (const s of C.segs) stamp([s.a, s.b], s.wb + 1.2, 3, 1, .5), stamp([s.a, s.b], s.wb * .85, .5, 1, .95), stamp([s.a, s.b], s.wb + 3, 3, 3);
   for (const P of PONDS) {

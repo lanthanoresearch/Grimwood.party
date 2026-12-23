@@ -97,7 +97,7 @@ function waterStep(e, dt) {
   /* the current against your footing */
   let p = 0;
   if (!e.wsw && e.ground && q.spd > .05) {
-    p = e.away ? 0 : wPress(B, e.wd, q.spd, footingOf(e));   // (disconnected, they stand where they stopped: 94c-leave)
+    p = e.away ? 0 : wPress(B, e.wd, q.spd, footingOf(e) * (e.rp ? 3 : 1)/* a hand on the rope: 22c, 88 */);   // (disconnected, they stand where they stopped: 94c-leave)
     const v = hypot(e.vel[0], e.vel[2]);
     p *= (1 + .25 * clamp(v / 3)) * (1 + .3 * q.turb) * (e.crouch ? .85 : 1);
   }

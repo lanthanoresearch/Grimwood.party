@@ -9,7 +9,7 @@
    Changes to a bridge are events {type:'span'} (docs/PROTOCOL.md); what has changed so far goes to whoever joins
    (spansPack, 70-net fullState). The functions it changes are wrapped at the end of the file. */
 
-const LOGB = { K: 6, C: 1.9, stand: .1, walk: .42, run: 1.3, crouch: .16, vw: .82, vr: .74, ast: .55 };   /* the wobble: spring, damping, how hard it is stirred; speeds */
+const LOGB = { K: 6, C: 1.9, stand: .1, walk: .46, run: 1.3, crouch: .16, vw: .82, vr: .74, ast: .55 };   /* the wobble: spring, damping, how hard it is stirred; speeds */
 const wetNow = () => typeof WXN != 'undefined' && WXN && WXN.now ? WXN.now.wet || 0 : 0;
 
 /* ---------- the log someone is on ----------
@@ -136,6 +136,66 @@ function monOnSpan(m, dt) {
   m.spv = m.vel[1]; m.spg = m.ground;
 }
 
+/* ---------- the natural ways (22c) ---------- */
+/* a step for whoever is near one (host) */
+function natStepE(e, I, dt) {
+  /* a hand on the rope across the ford (it takes one) */
+  e.rp = !e.mon && e.wL != null && !e.wsw && e.state == 'ok' && arms(e) && natRope(e.pos[0], e.pos[2]) ? 1 : 0;
+  if (!e.ground || e.state != 'ok') { e.nsl = null; return }
+  const v = hypot(e.vel[0], e.vel[2]), low = e.crouch || e.prone, wet = 1 + wetNow();
+  let on = null; solids(e.pos[0], e.pos[2], 4, c => { if (e.kind == 'rock') { for (const r of c.rocks) if (r.stone && hypot(e.pos[0] - r.x, e.pos[2] - r.z) < max(r.k[0], r.k[2])) on = r } else if (e.kind == 'wood') for (const l of c.clogs || []) if (l.jam && spSeg(l, e.pos[0], e.pos[2]) < l.r) on = l });
+  if (on && on !== e.nsl && !e.mon) {
+    /* stepping stones are wet: a stride from one to the next is easy, at a run you may slide off */
+    if (on.stone) { if (random() < (low ? 0 : v > 3 ? .15 : .02) * wet / footingOf(e)) { const a = e.yaw + (random() < .5 ? 1 : -1) * (.9 + random() * .6); e.bal = (e.bal || 0) + .7 + random() * .5; e.balA = a; e.vel[0] += sin(a) * 1.5; e.vel[2] += cos(a) * 1.5; emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .6 }) } }
+    /* a jam gives when weight comes onto the next trunk */
+    else { emit('snag', { i: on.jam.id, j: on.jam.ls.indexOf(on), v: r2(min(1, .3 + v * .15)) }); if (!low && random() < (v > 3 ? .5 : .16)) e.wbv = (e.wbv || 0) + (random() < .5 ? -1 : 1) * (v > 3 ? 1.9 : 1.1) }
+  }
+  e.nsl = on;
+}
+/* the dead trees that lean over the water: who pushes, and when one goes (host) */
+function natStep(dt) {
+  for (const N of NATS) if (N.k == 'snag' && !N.st) {
+    let f = 0; const d = [sin(N.yaw), cos(N.yaw)];
+    for (const e of G.ents) {
+      if (e.out || e.state != 'ok' || abs(e.pos[0] - N.x) > 3.4 || abs(e.pos[2] - N.z) > 3.4) continue;
+      const dx = N.x - e.pos[0], dz = N.z - e.pos[2], l = hypot(dx, dz) || 1, il = hypot(e.pmx || 0, e.pmz || 0);
+      /* pushing: right up against it, pressing toward it and the way it leans; or a blow of the creature's */
+      if (e.mon && e.anim && e.anim.hit && l < 3.3 && (sin(e.yaw) * dx + cos(e.yaw) * dz) / l > .5) f += 9;
+      if (l > N.r + (e.mon ? 1.35 : .62) || il < .3 || (e.pmx * dx + e.pmz * dz) / il / l < .75 || (dx * d[0] + dz * d[1]) / l < .25) continue;
+      f += e.mon ? 3 : arms(e) ? 1 : .3;
+    }
+    if (f && !(N.cr > G.t)) { N.cr = G.t + .8; emit('snag', { i: N.id, p: f > 1.5 ? 2 : 1 }) }
+    N.pu = f > 1.5 ? N.pu + dt * (f > 5 ? 4 : f > 2.5 ? 1.1 : .8) : max(0, N.pu - dt * .5);
+    if (N.pu > 1) { emit('snag', { i: N.id }); natGo(N) }
+  }
+  natTick();
+}
+function natGo(N) { if (N.st) return; N.st = 1; N.t0 = G.t; N.T = 1.5 + N.l.l * .06; NATF.push(N) }
+/* one that has reached the other side is a log from now on (every page) */
+function natTick() { if (NATF.length) NATF = NATF.filter(N => { if (N.st == 1 && G.t - N.t0 >= N.T) natLand(N); return N.st == 1 }) }
+function natLand(N, quiet) {
+  if (N.st == 2) return; N.st = 2; const l = N.l; (l.R ? RLOGS : NLOGS).push(l); natSolid(l, 1); if (l.R) { l.R._nar = null; if (l.R._wx) l.R._wx.clear() }
+  for (const p of [l.a, [l.x, 0, l.z], l.b]) bakeDirty(p[0], p[2]);
+  if (quiet) return;
+  if (G.host) for (const e of G.ents) if (!e.out && e.state != 'dead' && spSeg(l, e.pos[0], e.pos[2]) < l.r + .3) { const t = clamp(hypot(e.pos[0] - l.a[0], e.pos[2] - l.a[2]) / l.l), y = lerp(l.a[1], l.b[1], t); if (t < .08 || e.pos[1] > y + .1 || e.pos[1] < y - 2.2) continue; if (e.mon) e.stag = max(e.stag || 0, .9); else { if (e.state == 'ok') fall(e, 'stagger'); e.life -= 24; e.lastHow = 'fell'; e.hurtT = G.t } emit('snd', { n: 'hurt', p: e.pos, id: e.id }) }
+  if (typeof sfx == 'function') { const p = [l.x, l.a[1], l.z]; sfx('fall', p, 1.8); sfx('crackb', l.b, 1.3); const m = G.me; if (m) FX.shake = max(FX.shake, .7 * exp(-dist(p, m.pos) / 10));
+    for (let i = 1; i < 8; i++) { const t = i / 8, x = lerp(l.a[0], l.b[0], t), z = lerp(l.a[2], l.b[2], t), w = waterAt(x, z); if (w != null && lerp(l.a[1], l.b[1], t) - w < .5) waterSplash(x, w, z, .35, 0, 0); part({ p: [x, max(w ?? -1e9, terrainH(x, z)) + .2, z], v: [(random() - .5) * 2, random() * 1.2, (random() - .5) * 2], g: 1, life: 1.6, s: .5, gr: .9, t: 2, c: [.09, .08, .065, .3] }) } }
+}
+function natEv(e) {
+  const N = NATS[e.i]; if (!N) return;
+  if (N.k == 'jam') { const l = N.ls[e.j]; if (l) { l.shv = (l.shv || 0) - e.v * .7; if (!NATF.includes(N)) NATF.push(N); sfx(random() < .5 ? 'step_wood' : 'groanw', l.a[1] ? [l.x, l.a[1], l.z] : [N.x, 0, N.z], .3 + e.v * .5) } return }
+  if (e.p) { N.tv = (N.tv || 0) + .16 * e.p; N.tw = 1; if (!NATF.includes(N)) NATF.push(N); sfx(e.p > 1 ? 'groanw' : 'creakb', [N.x, N.y + 1.5, N.z], .5 * e.p); return }
+  sfx('crackb', [N.x, N.y + .5, N.z], 1.5); sfx('groanw', [N.x, N.y + 2, N.z], 1.2); if (!G.host) natGo(N);
+}
+/* the sway of a snag being pushed, the give of a trunk in a jam (every page) */
+function natFx(dt) {
+  if (!NATF.length) return; if (!G.host) natTick();
+  NATF = NATF.filter(N => {
+    if (N.k == 'jam') { let a = 0; for (const l of N.ls) if (l.shv || l.sh) { l.shv += (-60 * (l.sh || 0) - 5 * (l.shv || 0)) * dt; l.sh = clamp((l.sh || 0) + l.shv * dt, -.12, .08); if (abs(l.sh) < .001 && abs(l.shv) < .01) l.sh = l.shv = 0; else a = 1 } return a }
+    if (N.st == 1) return true; N.tv = (N.tv || 0) + (-22 * (N.tilt || 0) - 2.2 * (N.tv || 0)) * dt; N.tilt = (N.tilt || 0) + N.tv * dt; if (abs(N.tilt) < .001 && abs(N.tv) < .004) { N.tilt = N.tv = 0; return false } return true;
+  });
+}
+
 /* ---------- the change itself (every page) ---------- */
 function spanEv(v) {
   const S = SPANS[v.i]; if (!S) return;
@@ -165,9 +225,11 @@ function spanNew(S) {
 }
 /* for someone joining, coming back, or the host reopening the page: every bridge that is not as the night began */
 function spansPack() {
-  const o = []; for (const S of SPANS) { const b = S.b.some((v, i) => v != S.b0[i]), r = S.ra.some((q, s) => q.some((v, j) => v != S.r0[s][j])); if (b || r || S.hp < S.hp0) o.push([S.id, S.f, S.b.join(''), S.ra.map(q => q.join('')), round(S.hp)]) } return o;
+  const o = []; for (const S of SPANS) { const b = S.b.some((v, i) => v != S.b0[i]), r = S.ra.some((q, s) => q.some((v, j) => v != S.r0[s][j])); if (b || r || S.hp < S.hp0) o.push([S.id, S.f, S.b.join(''), S.ra.map(q => q.join('')), round(S.hp)]) }
+  return [o, NATS.filter(N => N.k == 'snag' && N.st).map(N => N.id)];
 }
-function spansUnpack(L) {
+function spansUnpack(X) {
+  const L = X && X[0]; for (const i of X && X[1] || []) if (NATS[i]) natLand(NATS[i], 1);
   for (const S of SPANS) { if (S.f) S.y.set(S.y00); S.b.set(S.b0); S.f = 0; S.hp = S.hp0; S.ra.forEach((q, s) => q.set(S.r0[s])) }
   for (const [i, f, b, r, hp] of L || []) { const S = SPANS[i]; if (!S) continue; if (f) spanDown(S, f - 1); for (let k = 0; k < S.n; k++) S.b[k] = +b[k] || 0; r.forEach((q, s) => { for (let j = 0; j < S.nr; j++) S.ra[s][j] = +q[j] || 0 }); S.hp = hp; spanNew(S) }
 }
@@ -207,7 +269,7 @@ function bitsStep(dt) {
 /* ---------- how it moves and sounds (every page) ---------- */
 const SP_GIVE = { plank: [.012, .06], log: [.006, .035], road: [.0015, .02], rope: [.045, .15] };
 function spansFx(dt) {
-  if (!(dt > 0) || !G.ents) return; if (SPDEB.length) bitsStep(dt);
+  if (!(dt > 0) || !G.ents) return; if (SPDEB.length) bitsStep(dt); natFx(dt);
   for (const S of SPANS) {
     let near = 0; S.ld.length = 0; let tg = 0; const kd = SP_GIVE[S.k];
     if (kd && !(S.brk == 'posts')) for (const e of G.ents) {
@@ -247,20 +309,21 @@ function aiCross(e, I) {
 
 /* ---------- into the rest of the game ---------- */
 { const f = slopeMove; slopeMove = (e, wx, wz, spd, dt) => { spBody = e.mon ? 2.3 : e.prone || e.state == 'crawl' || e.state == 'down' ? .5 : e.crouch ? 1.1 : 1.72; [wx, wz, spd] = f(e, wx, wz, spd, dt); return e.kind == 'wood' && !e.mon ? logSteer(e, wx, wz, spd) : [wx, wz, spd] } }
-{ const f = wadeMul; wadeMul = (e, run) => f(e, run) * (e.onl && !e.mon ? e.strd ? LOGB.ast / (e.prone ? .8 : 2) : run ? LOGB.vr : LOGB.vw : 1) }
+{ const f = wadeMul; wadeMul = (e, run) => f(e, run) * (e.onl && !e.mon ? e.strd ? LOGB.ast / (e.prone ? .8 : 2) : run ? LOGB.vr : LOGB.vw : 1) * (e.mon || e.kind != 'wood' || !e.ground || !natDamAt(e.pos[0], e.pos[2]) ? 1 : .62/* over a beaver dam */) }
 { const f = hunterStep; hunterStep = (e, I, dt) => {
+  e.pmx = I.mx; e.pmz = I.mz;
   /* lying down on a log is sitting astride it */
   if (e.onl && (I.stance ?? 0) == 2 && e.state == 'ok') { I = { ...I, stance: 0, crouch: 0, run: 0, jump: 0 }; e.strd = 1 } else e.strd = 0;
   if (e.ai && (e.onl || e.sp_)) { I = { ...I }; aiCross(e, I) }
-  f(e, I, dt); logStep(e, I, dt); spanStep(e, I, dt);
+  f(e, I, dt); logStep(e, I, dt); spanStep(e, I, dt); natStepE(e, I, dt);
 } }
-{ const f = monsterStep; monsterStep = (m, I, dt) => { f(m, I, dt); spanStep(m, I, dt); monOnSpan(m, dt) } }
-{ const f = simStep; simStep = (dt, I) => { f(dt, I); fenced('bridges', spansStep, dt) } }
+{ const f = monsterStep; monsterStep = (m, I, dt) => { m.pmx = I.mx; m.pmz = I.mz; f(m, I, dt); spanStep(m, I, dt); monOnSpan(m, dt) } }
+{ const f = simStep; simStep = (dt, I) => { f(dt, I); fenced('bridges', spansStep, dt); fenced('natural ways', natStep, dt) } }
 { const f = noiseOf; noiseOf = e => f(e) * (e.sp_ && e.ground ? 1.25 + .3 * e.sp_.rot : 1) }
 { const f = packEnt; packEnt = e => { const o = f(e); o.xr = packCross(e); return o } }
 { const f = unpack; unpack = (o, full) => { f(o, full); const e = G.ents.find(x => x.id == o.i); if (e) unpackCross(e, o.xr) } }
 { const f = logic; logic = dt => { fenced('bridges fx', spansFx, dt); return f(dt) } }
-{ const f = fxHook; fxHook = e => { if (e.type == 'span') { const S = SPANS[e.i]; if (!S) return; if (!G.host) spanEv(e); if (e.k == 'g') { S.sg = 1; S.sgT = 0 } else spanSound(S, e); return } return f(e) } }
+{ const f = fxHook; fxHook = e => { if (e.type == 'snag') return natEv(e); if (e.type == 'span') { const S = SPANS[e.i]; if (!S) return; if (!G.host) spanEv(e); if (e.k == 'g') { S.sg = 1; S.sgT = 0 } else spanSound(S, e); return } return f(e) } }
 function spanSound(S, e) {
   const p = spMid(S, e.n != null ? -S.hl + (e.n + .5) * S.p : e.j != null ? -S.hl + .5 + (e.j + .5) * S.rs : 0);
   if (e.k == 'b') sfx('crackb', p, e.v == 1 ? .9 : .5); else if (e.k == 'r') { sfx('crackb', p, .7); sfx('thud', p, .4) }
