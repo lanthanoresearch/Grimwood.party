@@ -463,7 +463,7 @@ try {
     const L = await linkPage(code, FLAKY);
     await L.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'the link goes in once the connection is back', 120000);
     log('   said on the way:', (await L.E(`JSON.stringify(window.__jn||[])`)));
-    ok(!(await L.E(`location.search`)).includes('join'), 'and the address is clean again');
+    await L.until(`!/[?&]join=/.test(location.search)`, 'and the address is clean again', 15000);
     /* the connection drops in the lobby, for the host and for the guest: both stay, and are together again */
     for (const P of [A, L]) await P.E(`window.__T=2;Net.sock.close()`);
     await sleep(300); await shot(A, '30-lobby-connection-dropped');
@@ -479,10 +479,10 @@ try {
     /* no connection while the page loads, then for some seconds after: the code is kept, and said */
     const L2 = await linkPage(code, () => { const W = WebSocket; window.WebSocket = class extends W { constructor(u, p) { super(window.__net ? u : u.replace(/\/ws$/, '/nowhere'), p) } } });
     await L2.until(`/Connecting to the game server/.test($('jn').textContent)`, 'no connection yet: it says it is connecting'); await shot(L2, '31-link-connecting');
-    await sleep(7000); ok(await L2.E(`!$('pJoin').hidden&&$('codeIn').value=='${code}'`) && (await L2.E('location.search')).includes('join=' + code), 'still there, with the code, seconds later');
+    await sleep(7000); ok(await L2.E(`!$('pGo').hidden&&(WANT.code=='${code}'||LB.joining=='${code}')`) && (await L2.E('location.search')).includes('join=' + code), 'still there, with the code, seconds later');
     await L2.E(`window.__net=1`); await L2.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'in, as soon as there is a connection', 40000);
     await close(L2);
-    const L3 = await linkPage('ZZZZ', () => {}); await L3.until(`/no game with that code/.test($('jn').textContent)`, 'a link to a game that is over says so', 60000);
+    const L3 = await linkPage('ZZZZ', () => {}); await L3.until(`!$('pGo').hidden&&/That game is not there any more/.test($('jn').textContent)&&!$('bGoL').hidden`, 'a link to a game that is over says so', 60000);
     await L3.until(`!/[?&]join=/.test(location.search)`, 'and is done with', 15000); await close(L3);
   }
 } catch (e) { console.error(e); fails++ }
