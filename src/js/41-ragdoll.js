@@ -337,10 +337,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
     for (const q of RAGK) for (let i = 0; i < 3; i++) o[q][i] = p[q][i] - (p[q][i] - o[q][i]) * .35;
     r.anS = r.anT = r.anP = null;
   }
-  /* ground under each particle, found once a frame (a plane is plenty for the substeps) */
-  const gnd = {};
+  /* ground under each particle, found once a frame (a plane is plenty for the substeps). Past the edge of the world there
+     is none: a body that goes over falls, scrapes down the face at most, and is gone (21c rimClear) */
+  const gnd = {}, rim = rimDist(p.pel[0] * k, p.pel[2] * k) > -12;
+  let gone = 0;
   for (const q of RAGK) {
-    const a = p[q]; let g = G(a[0], a[2], a[1] + .35);
+    const a = p[q];
+    if (rim) {
+      const v = mul(a, k), dn = rimClear(v, r.rad[q] * k);
+      if (dn) { const b = o[q], x = v[0] / k - a[0], z = v[2] / k - a[2]; a[0] += x; a[2] += z; if (x || z) { b[0] = a[0] - (a[0] - b[0] - x) * .8 - x * .25; b[2] = a[2] - (a[2] - b[2] - z) * .8 - z * .25; b[1] += (a[1] - b[1]) * .04 } gnd[q] = -1e9; gone = max(gone, dn); continue }
+    }
+    let g = G(a[0], a[2], a[1] + .35);
     /* someone who left the game and sinks down by a log or a stone: a foot or a head that slides against its side stops
        there. (Taken for the ground under it, the top would snatch it up onto the log in one frame, then let it go again) */
     if (r.lay) {
@@ -363,6 +370,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
   const PU = typeof ragPushers == 'function' ? ragPushers(e).map(([A, B, R]) => [mul(A, 1 / k), mul(B, 1 / k), R / k]) : [];
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
   if (WT || PU.length) r.sleep = 0;
+  /* lost to sight, far below: let go of it */
+  if (gone > 170 && dead) { r.sleep = 1; r.lost = 1 }
   /* resting: nothing left to simulate, the body stays exactly as it lies */
   if (r.sleep) { r.still += dt; this.ragWrite(e); return }
   /* someone who left the game: what is still up in the air falls like anything else (the damping that stills a body on the ground
@@ -450,7 +459,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (dead && r.dT > .8) {
     let vm = 0; for (const q of RAGK) { const a = p[q], b = o[q]; vm = max(vm, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) }
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
-    if (r.calm > .25 || r.dT > 9 || ebb == 1) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if (r.calm > .25 || r.dT > 9 && !gone || ebb == 1) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
