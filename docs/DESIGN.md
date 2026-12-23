@@ -208,9 +208,19 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   bridge under the creature groans and comes down a second later, the same for everyone.
 - A log is quick but a balance: walking slips under 5 in 100 times, running over 35, crouched under 1; lying down on it is
   sitting astride, which never slips. You always wobble before you fall. Wet bark, wounds, a tired body and full hands
-  make it worse. (`LOGB` in `88-crossings`; measured by `scripts/test-crossings.mjs walk`.)
-- Nature's own: log jams that give, beaver dams, a tree leaning on a cliff, a rope at a ford, and dead trees over the
-  water that two people, or the creature alone, can push across. Those stay for the night.
+  make it worse; hopping along is no way round it. You see and feel it: arms out, the horizon tips, the pad trembles.
+  Going over is a real tumble: arms and legs flail, a hand catches at the log, and you and your view go down with the
+  body into what is below. (`LOGB` in `88-crossings`; measured by `scripts/test-crossings.mjs walk`.)
+- Nature's own: log jams that give, beaver dams, a tree leaning on a cliff, and dead trees over the water that two
+  people, or the creature alone, can push across (press against the trunk, or hold the action button beside it; an AI person
+  with nothing on their heels comes and helps). Those stay for the night.
+- A rope across a rapid is a way over that is none without it: with a hand on it you wade water that would take you.
+- Cold shallows: a still reach of each river has thin ice along its banks that breaks underfoot, and a cold that makes you
+  shiver, tire and stand less surely until you are out of it (a minute; by a fire a few seconds).
+- Gullies: dry ditches two metres deep, about half of them across a trail. A scramble down and up on hands and feet, a walk
+  round the end, or over on planks (some broken) or a fallen tree. Down in one you are out of sight.
+- The creature is heavy on a log: a thick one bends and groans and it sways, and at a run it can go over the side; a thin one
+  cracks and breaks in the middle under it, for everyone, for the night.
 - AI people take a bridge when calm and the nearest way when chased, slow down when they wobble, and know what has gone.
 - The AI creature knows what holds it: it wades round a small old bridge, uses a sound one, and still charges onto an old one when somebody is on it.
 

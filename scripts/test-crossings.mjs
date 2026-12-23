@@ -7,6 +7,9 @@
 //          walk, a jump at a run clears the washed out middle, a deck too low for your head cannot be walked under
 //   nat    the natural ways (22c): every dam, jam, rope, creek log and leaning tree of a wood is walked; two people push a dead tree
 //          over, one cannot; it is a log everyone can use from then on, on a page that joins later too
+//   dry    gullies: people get down and up the sides of one on foot, and the AI crosses them, by what lies across when it is near
+//   rope   across the rapid: with a hand on the rope you wade it, without one the water takes you
+//   ice    the ice-cold shallows: thin ice breaks underfoot, the cold gets into you and leaves you again
 //   break  an old bridge under the creature comes down; everyone on it and what lay on it falls; a page that joins later
 //          (spansPack / spansUnpack) has the same bridge
 // Usage: node scripts/test-crossings.mjs [fit] [seeds=40]
@@ -24,16 +27,16 @@ if (on('fit')) {
       for(const sg of[-1,1])if(S.brk!='lean'||sg<0)for(const u of[-.3,0,.3]){const y=sg<0?S.y[0]:S.y[S.n-1];st=max(st,abs(y+u*S.hw*spRoll(S,sg*S.hl)-g(u*S.hw,sg*(S.hl+.03))))}
       for(let i=0;i<S.n;i++){const w=-S.hl+(i+.5)*S.p;if(S.brk!='lean')for(const u of[-.7,0,.7])pk=max(pk,g(u*S.hw,w)-u*S.hw*spRoll(S,w)-S.y00[i]);if(!S.b[i]&&i>1&&i<S.n-2&&!(S.lean&&i>=S.lean[0])){wt=min(wt,S.y[i]-(waterAt(...spW(S,0,w))??-99))}
         const q=spW(S,0,w);treesNear(q[0],q[1],t=>{if(hypot(t.x-q[0],t.z-q[1])<t.r+S.hw)ob=1});solids(q[0],q[1],4,c=>{for(const r of c.rocks)if(hypot(r.x-q[0],r.z-q[1])<max(r.k[0],r.k[2])*.8+.2&&r.y+r.k[1]>S.y[i]+.1)ob=2})}
-      o.sp.push([S.k,S.brk,st,pk,wt,ob,S.creek?1:0,S.cr?S.cr.k:'',spOpen(S)?1:0])}
+      o.sp.push([S.k,S.brk,st,pk,wt,ob,S.creek?1:0,S.cr?S.cr.k:'',spOpen(S)?1:0,S.dry?1:0])}
       for(const R of RIVERS){const L=(R.n-1)*RSTEP,q=[0,...SPANS.filter(S=>S.R===R&&!S.brk).map(S=>S.cr.s),...RCROSS.filter(c=>c.R===R&&c.t=='stones').map(c=>c.s),...R.reaches.filter(r=>r.t=='ford').map(r=>(r.s0+r.s1)/2),L].sort((a,b)=>a-b);let m=0;for(let i=1;i<q.length;i++)m=max(m,q[i]-q[i-1]);o.gap.push(m);
         for(const S of SPANS)if(S.R===R&&S.brk)o.only=max(o.only||0,min(...q.map(x=>abs(x-S.cr.s))))}
       return JSON.stringify(o)})()`));
-    for (const [k, b, st, pk, wt, ob, , cr] of r.sp) { n++; kinds[k] = (kinds[k] || 0) + 1; if (b) { nb++; brk[b] = (brk[b] || 0) + 1 } const at = `CX${s} ${k}${b ? ':' + b : ''}`;
+    for (const [k, b, st, pk, wt, ob, , cr, , dry] of r.sp) { n++; kinds[k] = (kinds[k] || 0) + 1; if (b) { nb++; brk[b] = (brk[b] || 0) + 1 } const at = `CX${s} ${k}${b ? ':' + b : ''}${dry ? ' (gully)' : ''}`;
       if (st > step[0]) step = [st, at]; if (pk > poke[0]) poke = [pk, at]; if (wt < wet[0]) wet = [wt, at]; if (ob) inWay.push(at + ' ' + ob); if (cr == 'road') roads++ }
     r.gap.forEach(g => { if (g > far[0]) far = [g, 'CX' + s] }); if (r.only > 125) only.push(`CX${s} ${r.only | 0} m`);
   }
   console.log(`     ${n} bridges in ${N} woods`, JSON.stringify(kinds), 'broken', JSON.stringify(brk));
-  check('both ends rest on the banks (step under 6.5 cm, nearly all under 5)', step[0] < .065, `worst ${(step[0] * 100).toFixed(1)} cm (${step[1]})`);
+  check('both ends rest on the banks (step under 5 cm)', step[0] < .05, `worst ${(step[0] * 100).toFixed(1)} cm (${step[1]})`);
   check('no ground through the boards (over 2.5 cm)', poke[0] < .025, `worst ${(poke[0] * 100).toFixed(1)} cm (${poke[1]})`);
   check('the deck stands clear of the water', wet[0] > .2, `lowest ${(wet[0] * 100).toFixed(0)} cm above it (${wet[1]})`);
   check('nothing grows or lies in the way', !inWay.length, inWay.slice(0, 5).join(', '));
@@ -112,5 +115,30 @@ if (on('nat')) {
     return JSON.stringify(o)})()`));
   for (const k of ['dam', 'jam', 'ramp up', 'ramp down', 'creek log']) { const a = R[k] || []; check(k, a.length ? a.filter(r => r.ok && !(k == 'dam' && r.wet > .3)).length >= a.length * (k == 'jam' || k == 'creek log' ? .8 : 1) : k != 'creek log', a.map(r => `${r.ok ? '' : 'NOT OVER '}${r.t}s dy ${r.y}${r.wet ? ' wet ' + r.wet : ''}${r.down ? ' fell' : ''}`).join(' | ') || 'none in this wood') }
   if (R.one) { check('one person cannot push the dead tree over', R.one.st == 0); check('two can', R.two.st == 2, R.two.t + ' s'); check('and it can be crossed', R.log.ok, JSON.stringify(R.log)); check('by the AI too', R.nar); check('and it is in what a new page gets', /\],\[\d/.test(R.pk), R.pk) }
+}
+if (on('dry')) {
+  let n = 0, ways = 0, foot = [0, 0], ai = [0, 0, 0], sec = 0, late = []; for (const seed of arg('dry') ? [arg('dry')] : ['DRY1', 'DRY2']) {
+    const S = nodeSim({seed, land: 1, ai: 0, hunters: 3, rand: 4}), E = S.ev; E(DECK);
+    const r = JSON.parse(E(`(()=>{const o={n:GULLIES.length,w:GULLIES.filter(g=>g.ways.length).length,foot:[],ai:[]},me=G.me,h=hunters().find(h=>h!==me);h.ai=mkHumAI(1);let T=null;aiThink=(e,dt)=>{const A=e.ai,I=A.I=A.I||{...IDLE,yaw:e.look};A.stT=(A.stT||0)-dt;A.unst=max(0,(A.unst||0)-dt);A.tk=(A.tk||0)-dt;Object.assign(I,{...IDLE,yaw:I.yaw});if(T){go(e,I,T,0);I.yaw=A.wy??I.yaw}return I};
+      for(const m of G.ents)if(m.mon){m.pos=[0,terrainH(0,0),0];m.ai=null}
+      const at=(e,p,T)=>{__on(SPANS[0],1);setState(e,'ok');e.life=e.en=100;e.pos=[p[0],surf(p[0],p[1],1e4),p[1]];e.vel=[0,0,0];e.wv=[0,0];e.ground=true;e.bal=e.wb=e.wbv=0;e.yaw=e.look=atan2(T[0]-p[0],T[2]-p[1]);e.rig=new Rig(0)};
+      for(const g of GULLIES.slice(0,6)){const i=g.mid,a=g.pts[i-1],b=g.pts[i+1],p=g.pts[i],y=atan2(b[0]-a[0],b[1]-a[1])+PI/2,s=sin(y),c=cos(y);
+        for(const d of[1,-1]){const A=[p[0]-s*d*13,p[1]-c*d*13],B=[p[0]+s*d*13,0,p[1]+c*d*13];
+          { at(me,A,B);let t=0,lo=0;const y0=me.pos[1];for(;t<30*40;t++){const x=B[0]-me.pos[0],z=B[2]-me.pos[2],l=hypot(x,z);if(l<1.5)break;__frame(1/30,{mx:x/l,mz:z/l});lo=min(lo,me.pos[1]-y0)}o.foot.push([t<1200?1:0,t/30])}
+          { at(h,A,B);h.ai=mkHumAI(1);T=B;let t=0,on=0,f=0;for(;t<30*60;t++){if(dist2(h.pos,B)<1.6)break;__frame(1/30,{});if(h.kind=='wood')on=1;if(h.state=='down')f=1}o.ai.push([t<1800?1:0,on,f,t/30,g.ways.length,h.pos.map(v=>+v.toFixed(1)),B.map(v=>+v.toFixed(1))]);T=null;h.pos=[0,terrainH(0,3),3] }}}
+      return JSON.stringify(o)})()`));
+    n += r.n; ways += r.w; for (const f of r.foot) { foot[1]++; foot[0] += f[0] } for (const a of r.ai) { ai[2]++; ai[0] += a[0]; ai[1] += a[1]; sec += a[3]; if (!a[0]) late.push(seed + JSON.stringify(a)) }
+  }
+  check('dry gullies, nearly all with something across', n > 24 && ways > n * .8, `${ways} of ${n}`); check('down one side and up the other on foot', foot[0] >= foot[1] * .97, `${foot[0]} of ${foot[1]}`);
+  check('the AI gets over them', ai[0] >= ai[2] * .97, `${ai[0]} of ${ai[2]}, ${(sec / ai[2]).toFixed(1)} s each ${late.slice(0, 3).join(' ')}`); check('  often by what lies across', ai[1] > ai[2] * .4, `${ai[1]} of ${ai[2]}`);
+}
+if (on('rope')) {
+  const o = [0, 0, 0, 0]; let n = 0; for (const seed of ['R1', 'R2', 'R3', 'R5']) {
+    const S = nodeSim({seed, land: 1, ai: 0, hunters: 2, rand: 9}), E = S.ev; E(DECK);
+    const r = JSON.parse(E(`(()=>{const o=[0,0,0,0,0],me=G.me;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i;if(wPress(ROPEB,Rv.D[i],Rv.V[i])<1)continue;o[4]++;for(const off of[.45,-.45,3.5])for(const rev of[0,1]){const A=rev?N.b:N.a,B=rev?N.a:N.b,ux=(B[0]-A[0])/N.ln,uz=(B[2]-A[2])/N.ln;__on(SPANS[0],1);me.pos=[A[0]-ux+Rv.TX[i]*off,0,A[2]-uz+Rv.TZ[i]*off];me.pos[1]=surf(me.pos[0],me.pos[2],1e4);me.wL=null;me.yaw=me.look=atan2(ux,uz);let ok=0;
+      const q=[...me.pos];for(let j=0;j<900;j++){__frame(1/30,{mx:ux,mz:uz});if(me.state!='ok'||me.wsw)break;if((me.pos[0]-q[0])*ux+(me.pos[2]-q[2])*uz>N.ln+1){ok=1;break}}const w=off>1?2:0;o[w]+=ok;o[w+1]++}}return JSON.stringify(o)})()`));
+    for (let i = 0; i < 4; i++) o[i] += r[i]; n += r[4];
+  }
+  check('ropes over water too fast to stand in', n > 1, `${n}`); check('with a hand on it you get over', o[0] >= o[1] * .9, `${o[0]} of ${o[1]}`); check('  and without it the river takes you', o[2] <= o[3] * .35, `over ${o[2]} of ${o[3]}`);
 }
 console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);
