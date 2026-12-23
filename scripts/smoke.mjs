@@ -8,12 +8,14 @@ import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.smoke'); mkdirSync(out, {recursive: true});
+/* a machine short of memory: QA_ROLE=h or m plays only that one, in a browser of its own; QA_SIZE=320x180 draws less */
+const [VW, VH] = (process.env.QA_SIZE || '640x360').split('x').map(Number);
 const url = 'file://' + resolve('index.html');
 let errs = [], bad = [], b = null;
 async function run() {
 errs = []; bad = [];
-b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
-const p = await b.newPage({viewport: {width: 640, height: 360}});
+b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
+const p = await b.newPage({viewport: {width: VW, height: VH}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
 p.setDefaultTimeout(240000);
@@ -35,7 +37,6 @@ const look = async n => {
   const q = JSON.parse(await E(`(()=>{tick(.016);draw(.016);const c=document.createElement('canvas');c.width=480;c.height=270;const x=c.getContext('2d');x.drawImage(canvas,0,0,480,270);const d=x.getImageData(0,0,480,270).data;let s=0,v=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s+=l;v+=l*l}return JSON.stringify({mean:s/n,dev:Math.sqrt(Math.max(0,v/n-(s/n)**2)),url:canvas.toDataURL('image/jpeg',.9)})})()`));
   writeFileSync(`${out}/${n}.jpg`, Buffer.from(q.url.split(',')[1], 'base64')); console.log('shot', n, 'light', q.mean.toFixed(1), 'detail', q.dev.toFixed(1)); return q;
 };
-/* QA_ROLE=h or m: only that one, in a browser of its own (a machine short of memory) */
 for (const role of process.env.QA_ROLE || 'hm') {
   const who = role == 'h' ? 'hunter' : 'monster';
   await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`); await p.waitForTimeout(500);
