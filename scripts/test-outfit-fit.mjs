@@ -18,58 +18,37 @@
 // Part 2, the body: every triangle between the neck and the middle of the thigh, at every level of detail, is drawn as
 // cloth (the shirt, the trousers, or the underclothes that belong to the body), never as skin; and the shape under them
 // is plain: no small bumps, no hollows, no cleft, in any mix of the body shapes, nor dark lines baked into its shading.
+//   and the clothes, whichever they are, bridge the hips: no crease at the seat, no crotch, measured on what is drawn (seatOf).
 // On its own (as the release gate runs it) it does part 2 and a short round of part 1: every garment once, on bodies in
 // turn, in the hardest poses. full: every garment, mix, hat and mask on every body in every pose (hours of one core). spread: the same
 // looks and bodies, each in its own eighth of the poses and half of the views, a little coarser: all of it is met, in
 // about half an hour of one core.
-// Usage: node scripts/test-outfit-fit.mjs [full|spread|spread=1..7 (other poses and views)] [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
+// Usage: node scripts/test-outfit-fit.mjs [seat|full|spread|spread=1..7 (other poses and views)] [only=poncho,...] [body=man,...] [part=1|2] [pose=stand,...] [lod] [shots=dir] [verbose] [why]
 // poses=dir keeps the captured poses there for the next run (they take the longest; delete them when the rig changes)
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
-import {skin, camera, frame, draw, png} from './lib-body-raster.mjs';
+import {skin, camera, frame, draw, png, hangOf, groundUnder} from './lib-body-raster.mjs';
+import {POSES_JS, LOOK_JS, BODIES, morphW, posesOf} from './lib-cloth.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
 const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').split(',').filter(Boolean), part = arg('part'), verbose = process.argv.includes('verbose'), shots = arg('shots'), poseOnly = arg('pose').split(',').filter(Boolean), why = process.argv.includes('why');
 /* the short round: [look, body] pairs, and the poses that asked the most of the clothes */
 const spread = process.argv.some(a => /^spread(=|$)/.test(a)), shift = +arg('spread') || 0;
-const short = !process.argv.includes('full') && !spread && !only.length && !bodyOnly.length && !poseOnly.length;
-const SHORT = {man: ['poncho+scarf', 'ghillie-hood', 'hat1', 'face9'], heavywoman: ['coat+scarf', 'vest+scarf', 'face2', 'hood+mask'], woman: ['cloak', 'shell+scarf', 'hat5', 'hood+gasmask'], heavyman: ['hunting+scarf', 'face3', 'hat2', 'scarf']};
+const short = !process.argv.includes('full') && !process.argv.includes('seat') && !spread && !only.length && !bodyOnly.length && !poseOnly.length;
+const SHORT = {man: ['plain', 'poncho+scarf', 'ghillie-hood', 'hat1', 'face9'], heavywoman: ['plain', 'coat+scarf', 'vest+scarf', 'face2', 'hood+mask'], woman: ['plain', 'coat', 'cloak', 'shell+scarf', 'hat5', 'hood+gasmask'], heavyman: ['plain', 'hunting+scarf', 'face3', 'hat2', 'scarf']};
+/* seat: only the measuring of the hips, every garment on every body in every pose of SEAT (a few minutes) */
+const seatOnly = process.argv.includes('seat');
 if (short) poseOnly.push('stand', 'run11', 'crouch', 'torch', 'crawl19', 'swim29', 'dead35', 'held19');
 if (shots) mkdirSync(shots, {recursive: true});
 const g = await bootNode({role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
 let fails = 0;
 
-/* ---------- the poses: a person driven through the game's own frames, bone matrices copied at chosen moments ---------- */
-await g.E(`window.__poses=(ap)=>{const h=G.me;h.ap=ap;h.lt=null;h.tool=null;refreshHold(h);if(window.__away==null){window.__away=1;window.__home=[...h.pos];
-  for(const e of G.ents)if(e!==h){e.pos=[e.pos[0]+90,0,e.pos[2]+90];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai&&(e.ai.gone=1e9)}}
-  const fresh=()=>{Object.assign(h,{state:'ok',st:0,life:maxLife(h),vel:[0,0,0],ground:true,crouch:0,prone:false,wsw:0,aim:false,kst:0,by:null,use:null,act:null,seat:null,limb:[1,1,1,1],cut:[0,0,0,0],wound:[0,0,0,0]});h.pos=[...__home];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.rig=new Rig(false);h.rig.first=1;h.anim=null;h.grabT=0;h.esc=0;WB.fake=null;IN.yaw=0;IN.pitch=-.1;IN.st=0;INM.prone=0;INM.taps=[];IN.d={}};fresh();
-  /* the rest pose itself: the clothes are built on it */
-  const I=new Float32Array(h.rig.B.length);for(let b=0;b<I.length/16;b++){I[b*16]=I[b*16+5]=I[b*16+10]=I[b*16+15]=1}
-  const out=[{n:'rest',B:I}],snap=n=>out.push({n,B:Float32Array.from(h.rig.B),torn:h.torn?1:0}),run=(d,f,every,name)=>{for(let i=0;i<f;i++){IN.d=d;T0+=1/30;h.life=max(h.life,20);logic(1/30);if(every&&i%every==every-1)snap(name+i)}};
-  run({},45,0);snap('stand');
-  run({fwd:1},36,12,'walk');
-  run({fwd:1,run:1},42,6,'run');
-  run({},20,0);run({crouch:1},30,0);snap('crouch');run({crouch:1,fwd:1},24,8,'crouchwalk');run({},30,0);
-  h.lt={id:9e5,k:'torch',on:1};refreshHold(h);run({},20,0);snap('torch');run({fwd:1,run:1},21,7,'torchrun');h.lt=null;refreshHold(h);
-  h.tool={id:9e5+1,k:'shotgun',ammo:2};refreshHold(h);run({},10,0);for(let i=0;i<20;i++){h.aim=true;IN.d={aim:1};T0+=1/30;logic(1/30)}snap('aim');h.tool=null;h.aim=false;refreshHold(h);
-  fresh();IN.st=2;run({},60,0);snap('prone');run({fwd:1},40,10,'crawl');
-  fresh();WB.fake=(x,z)=>{const b=terrainH(x,z);return{L:b+2.6,b,d:2.6,vx:0,vz:0,spd:0,turb:0,kind:'pool'}};run({},60,0);snap(h.wsw?'tread':'inwater');run({fwd:1},40,10,h.wsw?'swim':'wade');
-  /* in the creature's hands, knocked down, dead: ragdolls */
-  fresh();run({},10,0);h.state='down';h.downT=3;run({},45,9,'down');
-  fresh();run({fwd:1,run:1},20,0);h.state='dead';h.deadAt=G.t;h.life=0;for(let i=0;i<60;i++){T0+=1/30;h.rig.update?0:0;logic(1/30);if(i%12==11)snap('dead'+i)}
-  fresh();run({},10,0);{const m=G.ents.find(e=>e.role=='m'||e.mon||e.rig&&e.rig.mon);if(m){const home=[...m.pos];
-    /* (it stands there a moment first: put down and made to grab in the same frame, its hands are still where it came from) */
-    for(let i=0;i<24;i++){Object.assign(m,{pos:[h.pos[0],h.pos[1],h.pos[2]+1.3],vel:[0,0,0],ai:null,state:'ok',anim:null,yaw:PI});T0+=1/30;logic(1/30)}monSeize(m,h);
-    for(let i=0;i<40&&h.state=='held';i++){T0+=1/30;h.life=20;logic(1/30);if(i%10==9)snap('held'+i)}m.vic=null;m.state='ok';m.pos=home}}
-  fresh();run({},5,0);return out};0`);
+await g.E(POSES_JS);
 
 /* a look: its meshes and its cut body, built exactly as the game builds them; lod: which level of the body */
-await g.E(`window.__look=(ap,fine)=>{const holes=ap=>{const pr=kitPrims(ap);if(!pr.some(q=>q.wr!=null))return null;const s=pr.filter(q=>q.sub),mk=pr.filter(q=>q.wr!=null).every(q=>q.mask||q.strap),F=OUTF.F||(()=>{const q=humFactsG();let r;while(!(r=q.next()).done);return r.value})(),H=new Uint8Array(F.nv);
-    for(let i=0;i<F.nv;i++){const p=kitUnwarp(F.P[i*3],F.P[i*3+1],F.P[i*3+2]);if(HUM.cpu.vtx[i*HUMV+16]||s.some(q=>sdPrim(q,p[0],p[1],p[2])<.012)||mk&&abs(atan2(p[0],p[2]+.015))>1.15)H[i]=1}return H};OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
-  const c=cutBodyOf(ap,o,fine),k=kitPrims(ap).some(q=>!q.sub)?sdfMesh(kitPrims(ap),fine?kitRes():KIT_RESC,kitWarp):null;
-  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,inner:c&&c.inner,kind:o&&o.cov&&o.cov.under,wm:kitPrims(ap).filter(q=>q.wr!=null).map(q=>q.mat),l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hole:holes(ap),hair:hairOf(ap),cover:coverOf(ap)}};0`);
+await g.E(LOOK_JS);
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,T:COV_T,B:COV_B,F:HUMF,NECK:HUMNECK,SPLIT:HUMSPLIT,BN})`);
-const nv = HU.n, bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, nv * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset, nv * 44);
+const HG = await g.E('({H:HANG,J:HJ})'), nv = HU.n, bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, nv * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset, nv * 44);
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
 /* what the shader moves outward for hair and face coverings (charVS), and in for the tuck */
 function moved(L) {
@@ -115,6 +94,35 @@ function faces(L, bix, t) { const w = [1 / 3, 1 / 3, 1 / 3]; return !overAt(L, L
 function overAt(L, S, bix, t, w, dir = 1, far = .28) {
   const v = [bix[t], bix[t + 1], bix[t + 2]], at = (a, st) => [0, 1, 2].map(k => v.reduce((s, i, n) => s + a[i * st + k] * w[n], 0)), p = at(S.b.P, 3), n = at(S.b.N, 3).map(c => c * dir), r = at(bf, 11);
   return clothOver(p, n, r, S.o && [S.o.P, L.o.idx, L.of], dir > 0 ? far : .08, L.tent ? .4 : .2) || clothOver(p, n, r, S.k && [S.k.P, L.k.idx, L.kf], .06, .08);
+}
+/* No crease at the seat, no shape of the crotch (owner message 104: cloth bridges from hip to hip in any garment, body and
+   pose). What is drawn there, whatever it is (shirt, trousers, coat), is measured in the frame of the hips, looking at them
+   from straight behind, from behind and below, and from in front: along each line across, how far does the surface dip in
+   under a straight edge laid over it from hip to hip? A stride slants the seat; that is no dip. Down to just above where the
+   legs part (the trousers' crotch); arms and hands in the way are left out. */
+const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .86], ['behind and below', [0, .5, .866], .875], ['in front', [0, 0, -1], .87]], DIP = .0065;
+let seatN = 0, seatBad = 0, seatWorst = [0, ''];
+function seatOf(L, ps, S, ln, bn) {
+  const B = ps.B, k = Math.hypot(B[0], B[1], B[2]), dir = d => [0, 1, 2].map(c => (B[c] * d[0] + B[4 + c] * d[1] + B[8 + c] * d[2]) / k), at = q => [0, 1, 2].map(c => B[c] * q[0] + B[4 + c] * q[1] + B[8 + c] * q[2] + B[12 + c]);
+  const bix = (L.c ? L.c.ix : HU.idx).subarray((L.c ? L.lods : HU.lods)[0][0], (L.c ? L.lods : HU.lods)[0][0] + (L.c ? L.lods : HU.lods)[0][1]);
+  /* no arms and nothing from below the knees */
+  const armOf = (u8, v) => { let w = 0; for (let j = 0; j < 4; j++) { const b = u8[v * 44 + 24 + j]; if (b >= 5 && b <= 10 || b >= 18 || b == 12 || b == 13 || b == 15 || b == 16) w += u8[v * 44 + 20 + j] } return w > 100 };
+  for (const [vn, d, y0] of SEATV) {
+    const w = 150, h = 130, px = 500, D = dir(d), R = dir([-Math.sign(d[2]), 0, 0]), U = [R[1] * D[2] - R[2] * D[1], R[2] * D[0] - R[0] * D[2], R[0] * D[1] - R[1] * D[0]], C = {D, C: at([0, .94, 0]), R, U, w, h, px}, F = frame(w, h);
+    draw(F, C, S.b.P, bix, 0, {bias: L.bias, keep: (f, t) => f && !armOf(HU.u8, bix[t])}); if (S.o) draw(F, C, S.o.P, L.o.idx, 1, {keep: (f, t) => !armOf(L.o.u8, L.o.idx[t]) && L.o.u8[L.o.idx[t] * 44 + 16] != 17});
+    let worst = 0, wy = 0, wx = 0;
+    /* rows from the waist down to the crotch: the height a row looks at, in the hips' own frame, comes from what is seen in it */
+    for (let y = 0; y < h; y++) {
+      const X = []; for (let x = 0; x < w; x++) { const q = y * w + x; if (F.id[q] >= 0 && Math.abs(x - w / 2) < .115 * px * k) X.push([x, F.z[q] - (F.id[q] == 0 ? (L.bias[bix[F.tri[q]]] + L.bias[bix[F.tri[q] + 1]] + L.bias[bix[F.tri[q] + 2]]) / 3 : 0)]) }
+      if (X.length < 60) continue;
+      const mid = X[X.length >> 1], P = [0, 1, 2].map(c => C.C[c] + D[c] * mid[1] - U[c] * (y - h / 2) / px), hy = [4, 5, 6].reduce((s, o, c) => s + B[o] * (P[c] - B[12 + c]), 0) / k / k; if (hy < y0 || hy > 1.02) continue;
+      /* the straight edge: the near side of the hull of the line */
+      const H = []; for (const p of X) { while (H.length > 1 && (H[H.length - 1][1] - H[H.length - 2][1]) * (p[0] - H[H.length - 2][0]) >= (p[1] - H[H.length - 2][1]) * (H[H.length - 1][0] - H[H.length - 2][0])) H.pop(); H.push(p) }
+      let j = 0; for (const [x, z] of X) { while (j < H.length - 2 && H[j + 1][0] < x) j++; const [a, b] = [H[j], H[j + 1]], dip = z - (a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1)); if (dip > worst) { worst = dip; wy = hy; wx = (x - w / 2) / px } }
+    }
+    seatN++; if (worst > seatWorst[0]) seatWorst = [worst, `${ln}, ${bn}, ${ps.n}, ${vn}`];
+    if (worst > DIP * k) { seatBad++; if (verbose || seatBad < 12) console.log(`  FAIL seat: ${ln}, ${bn}, ${ps.n}, from ${vn}: a dip of ${(worst * 1000).toFixed(1)} mm, ${wy.toFixed(2)} m up, ${(wx * 100).toFixed(0)} cm to the side`) }
+  }
 }
 /* one look in one pose: the failing pixels over all views */
 function judge(L, l, S, save, turn = 0) {
@@ -212,18 +220,17 @@ for (let ol = 1; ol <= 7; ol++) looks.push([OL[ol], {ol, sc: 0, hat: 1}], [OL[ol
 looks.push(['ghillie-hood', {ol: 2, hat: 0}], ['scarf', {sc: 1}]);
 /* hats, hoods and masks (over a coat's collar where they reach it) */
 for (let f = 2; f <= 9; f++) looks.push(['face' + f, {f, hat: 0, ol: f % 2 ? 5 : 0}]);
+looks.push(['plain', {}]);
 for (let hat = 1; hat <= 8; hat++) looks.push(['hat' + hat, {hat, f: 0, hair: 3, ol: hat == 3 ? 3 : 0}]);
 looks.push(['hood+mask', {hat: 3, f: 2, ol: 4, sc: 1}], ['hood+gasmask', {hat: 3, f: 3, ol: 1}], ['sack+hat', {hat: 4, f: 9, ol: 6, sc: 1}]);
 
 if (part != '2') {
-  const bodies = [['man', {sx: 0, b: 0}], ['woman', {sx: 1, b: 0}], ['heavyman', {sx: 0, b: 1, str: 5}], ['heavywoman', {sx: 1, b: 1}], ['thinwoman', {sx: 1, b: -1, str: 0}], ['thinman', {sx: 0, b: -1}]];
+  const bodies = BODIES;
   const isHead = n => /^(face|hat)/.test(n);
   const poses = new Map(), headW = new Float32Array(nv); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) if ([3, 4, 17].includes(HU.u8[i * 44 + 24 + k])) headW[i] += HU.u8[i * 44 + 20 + k] / 255;
   for (const [bn, B] of bodies) {
     if (bodyOnly.length && !bodyOnly.includes(bn) || short && !SHORT[bn]) continue;
-    const pf = arg('poses') && `${arg('poses')}/${bn}.json`;
-    const P = pf && existsSync(pf) ? JSON.parse(readFileSync(pf)).map(p => ({...p, B: Float32Array.from(p.B)})) : await g.E(`(()=>{const ap=cleanAp({...AP0,...${JSON.stringify(B)}});return __poses(ap)})()`); poses.set(bn, P);
-    if (pf) { mkdirSync(arg('poses'), {recursive: true}); writeFileSync(pf, JSON.stringify(P.map(p => ({...p, B: [...p.B]})))) }
+    const P = await posesOf(g, bn, B, arg('poses')); poses.set(bn, P);
     { const s = P.find(p => p.n == 'stand'), up = s.B[5]; if (up < .85) { console.log(`  FAIL ${bn}: the standing pose is not standing (${up.toFixed(2)})`); fails++ } }
     if (verbose) console.log(bn, P.map(p => p.n).join(' '));
     for (const [ln, A] of looks) {
@@ -235,11 +242,13 @@ if (part != '2') {
         L.out1 = (m, t) => !m.out || m.out[m.idx[t]] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]]; L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
         if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.022 : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
-        const T = moved(L), str = Math.max(-.6, Math.min(1, ((B.str ?? 2) - 2) / 3)) * .7, mw = [B.sx, Math.max(B.b, 0), Math.max(-B.b, 0), str, 0];
+        const T = moved(L), mw = morphW(B);
         let tot = 0, worst = 0; const bad = [];
-        const sk_ = (m, ps, t) => skin({...m, u8: ps.torn ? tornBones(m.u8) : m.u8, n: m.u8.length / 44}, ps.B, mw, t);
-        const posed = ps => ({torn: ps.torn, b: sk_(HU, ps, T), o: L.o && sk_(L.o, ps), k: L.k && sk_(L.k, ps)});
+        const sk_ = (m, ps, t, h) => skin({...m, u8: ps.torn ? tornBones(m.u8) : m.u8, n: m.u8.length / 44}, ps.B, mw, t, h);
+        const posed = ps => { const b = sk_(HU, ps, T); return {torn: ps.torn, b, o: L.o && sk_(L.o, ps, null, hangOf(HG, groundUnder(ps.n, b.P))), k: L.k && sk_(L.k, ps)} };
         L.still = posed(P.find(p => p.n == 'stand'));
+        if (fine && !isHead(ln)) for (const ps of P) if (SEAT.test(ps.n) && !ps.torn) seatOf(L, ps, posed(ps), ln, bn);
+        if (seatOnly) continue;
         const li = looks.findIndex(x => x[0] == ln) + bodies.findIndex(x => x[0] == bn) * 3 + shift;
         for (const l of fine ? [0, 2] : [1, 3]) for (const ps of P) {
           const pi = P.indexOf(ps); if (spread && (pi + li + l * 2) % 8 && !(l == 0 && /^(stand|held19)$/.test(ps.n))) continue;
@@ -254,6 +263,7 @@ if (part != '2') {
       }
     }
   }
+  if (seatN) { console.log(`  ${seatBad ? 'FAIL' : 'ok  '} cloth bridges from hip to hip: ${seatBad} of ${seatN} looks at the hips show a dip; the deepest ${(seatWorst[0] * 1000).toFixed(1)} mm (${seatWorst[1]})`); if (seatBad) fails++ }
 }
 
 /* a garment's cloth has its openings and no others: edges with cloth on one side only, joined into loops; a small loop

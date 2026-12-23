@@ -6,7 +6,7 @@ import {writeFileSync} from 'node:fs';
 
 /* positions and normals after morphs, tuck and skinning. m: {u8, mor (or null), n}, B: bone matrices, mw: morph
    weights (uMorph as five numbers), cov: per-vertex [tuck, ...] bytes (or null), T: tuck at full cover, metres */
-export function skin(m, B, mw, tuck = null) {
+export function skin(m, B, mw, tuck = null, hang = null) {
   const n = m.n, f = new Float32Array(m.u8.buffer, m.u8.byteOffset, n * 11), i8 = new Int8Array(m.u8.buffer, m.u8.byteOffset, n * 44), u8 = m.u8;
   const mo = m.mor ? new Int16Array(m.mor.buffer, m.mor.byteOffset, n * 15) : null, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -22,8 +22,55 @@ export function skin(m, B, mw, tuck = null) {
     }
     const l = Math.hypot(qx, qy, qz) || 1; P[i * 3] = px; P[i * 3 + 1] = py; P[i * 3 + 2] = pz; N[i * 3] = qx / l; N[i * 3 + 1] = qy / l; N[i * 3 + 2] = qz / l;
   }
+  if (hang) hang(m, B, mw, P, N);
   return {P, N};
 }
+/* the vertex shader's hanging cloth (src/js/13b-hang hangGLSL), sum for sum. G: {H: HANG, J: HJ} from the game; gr: the
+   ground as a plane [slope x, there is any, slope z, height at 0,0]. For skin(.., hang) */
+export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
+  const {H, J} = G, n = m.n, i8 = new Int8Array(m.u8.buffer, m.u8.byteOffset, n * 44), u8 = m.u8, len = Math.hypot, hz = p => [p[0], p[1], p[2] + H.hz];
+  const tr = (b, p) => { const o = b * 16; return [0, 1, 2].map(k => B[o + k] * p[0] + B[o + 4 + k] * p[1] + B[o + 8 + k] * p[2] + B[o + 12 + k]) };
+  const k = len(B[0], B[1], B[2]), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+  const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz]), tr(2, [s * H.tx, H.ty[1], H.tz])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = r => r.map(v => (v + H.off) * k), Rk = rr(H.trunk), Rh = rr(H.thigh), mid = (a, b) => a.map((v, c) => (v + b[c]) / 2), am = [[tr(5, mid(J.elL, J.shL)), tr(5, J.elL)], [tr(8, mid(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)]], Ra = (H.arm + H.off) * k;
+  const capsule = (x, a, b, ra, rb) => {
+    const h = b.map((v, c) => v - a[c]), s = Math.min(1, Math.max(0, ((x[0] - a[0]) * h[0] + (x[1] - a[1]) * h[1] + (x[2] - a[2]) * h[2]) / Math.max(h[0] * h[0] + h[1] * h[1] + h[2] * h[2], 1e-6)));
+    const c = a.map((v, j) => v + h[j] * s), e = x.map((v, j) => v - c[j]), l = len(...e), r = ra + (rb - ra) * s; return l < r ? c.map((v, j) => v + e[j] * r / Math.max(l, 1e-4)) : x;
+  };
+  const slab = (x, [a, b], [c, d], [ra, rb]) => {
+    const o = a.map((v, j) => (v + c[j]) / 2), h = b.map((v, j) => (v + d[j]) / 2 - o[j]), s = Math.min(1, Math.max(0, h.reduce((t, v, j) => t + v * (x[j] - o[j]), 0) / Math.max(h.reduce((t, v) => t + v * v, 0), 1e-6))), r = ra + (rb - ra) * s;
+    return capsule(x, a.map((v, j) => v + (b[j] - v) * s), c.map((v, j) => v + (d[j] - v) * s), r, r);
+  };
+  const floor = (x, y, z, e) => gr && gr[1] > .5 ? Math.max(y, x * gr[0] + z * gr[2] + gr[3] + e) : y;
+  for (let i = 0; i < n; i++) {
+    const q = i * 44, w = i8[q + 31]; if (!w) continue;
+    const h = [0, 1, 2].map(c => (i8[q + 28 + c] + u8[q + 36 + c] / 255) * H.unit), of = [0, 0, 0];
+    for (let j = 0; j < 4; j++) { const f = u8[q + 20 + j] / 255; if (!f) continue; const o = u8[q + 24 + j] * 16; for (let c = 0; c < 3; c++) of[c] += f * (B[o + c] * h[0] + B[o + 4 + c] * h[1] + B[o + 8 + c] * h[2]) }
+    const L = len(...of); if (L < 1e-4) continue; const d0 = of.map(v => v / L); let x = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; const R = x.map((v, c) => v - of[c]), nn = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
+    if (u8[q + 16] == 17) {
+      let d = [0, -1, 0]; const s = Math.min(0, -nn[1] + .12); d = d.map((v, c) => v - nn[c] * s + d0[c] * .3); const l = len(...d); x = R.map((v, c) => v + d[c] / l * L); x[1] = floor(...x, H.lift * .5);
+      P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2]; continue;
+    }
+    const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
+    for (let it = 0; it < H.steps; it++) {
+      const o = x; x = x.map((v, c) => v + dn[c] * ll);
+      for (let j = 0; j < 2; j++) {
+        x = slab(x, tk[0], tk[1], Rk); x = slab(x, th[0], th[1], Rh); for (const [a, b] of th) x = capsule(x, a, b, ...Rh);
+        if (cape) for (const [a, b] of am) x = capsule(x, a, b, Ra, Ra);
+        x[1] = floor(...x, H.lift);
+        if (!j) { const e = x.map((v, c) => v - o[c]), r = len(...e) || 1e-6; x = o.map((v, c) => v + e[c] / r * ll) }
+      }
+    }
+    if (u8[q + 16] >= 22 && u8[q + 16] < 24) {
+      const [a, b] = [0, 1].map(t => [0, 1, 2].map(c => (tk[0][t][c] + tk[1][t][c]) / 2)), h = b.map((v, c) => v - a[c]), P0 = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], s = Math.min(1, Math.max(0, h.reduce((t, v, c) => t + v * (P0[c] - a[c]), 0) / h.reduce((t, v) => t + v * v, 0)));
+      let e = P0.map((v, c) => v - a[c] - h[c] * s); const l = len(...e) || 1; e = e.map(v => v / l); const t = Math.min(0, e.reduce((t, v, c) => t + v * (x[c] - P0[c]), 0)); x = x.map((v, c) => v - e[c] * t); x[1] = floor(...x, H.lift);
+    }
+    const e = x.map((v, c) => v - R[c]), l = len(...e) || 1e-6, d1 = e.map(v => v / l), v = [d0[1] * d1[2] - d0[2] * d1[1], d0[2] * d1[0] - d0[0] * d1[2], d0[0] * d1[1] - d0[1] * d1[0]], c = d0[0] * d1[0] + d0[1] * d1[1] + d0[2] * d1[2];
+    if (c > -.95) { const vn = v[0] * nn[0] + v[1] * nn[1] + v[2] * nn[2], cr = [v[1] * nn[2] - v[2] * nn[1], v[2] * nn[0] - v[0] * nn[2], v[0] * nn[1] - v[1] * nn[0]], r = nn.map((a, j) => a * c + cr[j] + v[j] * vn / (1 + c)), rl = len(...r) || 1; for (let j = 0; j < 3; j++) N[i * 3 + j] = r[j] / rl }
+    P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2];
+  }
+};
+/* the ground a lying body is on, for poses captured without it: level with the lowest point of the body */
+export function groundUnder(name, P) { if (!/^(dead|down|prone|crawl)/.test(name)) return null; let y = 1e9; for (let i = 1; i < P.length; i += 3) y = Math.min(y, P[i]); return [0, 1, 0, y] }
 
 /* a camera looking along D (unit) at C, orthographic, px pixels per metre, w x h pixels */
 export function camera(D, C, w, h, px) {
