@@ -31,3 +31,13 @@ Wanted soon (today or tomorrow): the simplest way that really looks good.
    and, when gear-rules is live, put it in. Old saved people with an impossible pair are put right quietly (cleanAp).
 4. Tests: a contact sheet script (few pictures, under a minute), and a Node check that no head vertex lies outside the cloth over it for the
    extremes of the body. Look at every picture yourself, close up, against photographs you know of real bandanas and beards.
+
+## Clothes too, in any combination (message 167: do this FIRST)
+"there's a really big issue with clashing things ... Like the clothing shouldn't clash. And either way you set up your guy ... just make sure it's all good."
+- Not a few pairs looked at: every pair of worn things that can meet (hat, hair, beard, face cloth, glasses and goggles, hood, scarf, collar, shirt, coat, vest, belt, pack, gloves, sleeves, trousers, boots, bare feet) on every body end
+  (thin, heavy, short, tall, both sexes) and in the poses that pull most (standing, running, crouched, crawling, arm up, sitting). By numbers first, in Node (scripts/test-outfit-fit.mjs and lib-cloth measure how far one
+  thing pokes through another): list the worst 30 pairs with their depth, fix from the top until nothing pokes through by more than a few millimetres, then ten pictures of the pairs that were worst.
+- Three ways to fix, in this order: the inner thing is hidden or drawn in where the outer covers it; the outer thing gets room; two that cannot go together in real life cannot be worn together (the later choice takes the
+  other off, and says so in one short line). The random person and old saved people follow the same rules, so nobody ever stands there with a clash.
+- Colours: the random person gets colours that go together.
+- stream/gear-rules has pair rules of its own (worn pairs test, boots and trousers, gloves and cuffs: test-worn-pairs, test-cuffs): merge it when it is done, do not do the same twice.
