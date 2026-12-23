@@ -300,6 +300,8 @@ function unpackCross(e, q) { if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd] = 
 function aiCross(e, I) {
   const X = e.ai.wx, S = e.sp_; if (e.state != 'ok') return;
   const thr = e.ai.threat && G.t - e.ai.threat.t < 4 ? dist2(e.ai.threat.p || e.pos, e.pos) : 99, il = hypot(I.mx || 0, I.mz || 0);
+  /* one at a time: someone just ahead on it, going the same way, is let go on */
+  if ((e.onl || S && S.hw < .7) && il > .1) for (const o of G.ents) if (o !== e && !o.mon && !o.out && o.state == 'ok' && (o.onl || o.sp_ === S && S)) { const dx = o.pos[0] - e.pos[0], dz = o.pos[2] - e.pos[2], d = hypot(dx, dz); if (d < 1.5 && (dx * I.mx + dz * I.mz) / d / il > .7 && o.vel[0] * I.mx + o.vel[2] * I.mz > -.1 * il) { I.mx *= .15; I.mz *= .15; I.run = 0 } }
   if (e.onl) { /* slow down when it wobbles, get low when it is bad; run only with the creature right behind */
     const w = abs(e.wb || 0); e.lowt = w > .5 ? G.t + 1.2 : e.lowt || 0; if (e.lowt > G.t) { I.run = 0; I.stance = 1; I.crouch = 1 } else if (thr < 11 && w < .3 && il) I.run = 1; else { I.run = 0; const k = w > .3 ? .6 : 1; I.mx *= k; I.mz *= k }
   }

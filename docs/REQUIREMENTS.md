@@ -82,6 +82,7 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [x] Cliffs, trees, barns, cars, small campfires, lampposts and benches (msg 2) [21-layout.js, 22-props.js]
 - [x] The world ends in a cliff, jumping off kills you, and nothing blocks the horizon (msg 2) [20-world.js worldEdgeKill]
 - [x] Same pieces rearranged every match (msg 2) [seeded 21-layout/22-props]
+- [x] Bridges that work, some of them broken; fallen logs you can cross with a chance to slip; other natural ways over (msg 120) [22b-spans.js, 22c-natural-ways.js, 88-crossings.js, test-crossings.mjs]
 - [x] Fewer trees and more dead trees, still dark and creepy (msg 2) [22-props.js]
 - [x] A robust and beautiful world (msg 22) [round 1 world]
 - [ ] (maps) Good variety across the map. Partly on main (msg 23)

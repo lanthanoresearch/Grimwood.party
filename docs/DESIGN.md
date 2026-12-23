@@ -200,6 +200,19 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Bodies don't float: the dead sink to the bottom. Items sink or float realistically (wood floats, metal sinks, torches go out).
 - Good variety across the map: dense dead stands, open meadows, rocky ridges, river valleys, marshy pond edges, cliffs, old farmland.
 
+### Crossings (message 120)
+- Every bridge is laid for its own gap and rests on both banks: planks with rails, rope, logs, a stone arch, the road's.
+  About a third are broken (boards gone, one side down, no rails, the middle washed out, only posts), and a sound way
+  over is never more than 125 m from a broken one, nor 250 m from anywhere on a river.
+- Old boards crack before they go, a leg can go through, rails stop a walk but not a body thrown at them, and an old
+  bridge under the creature groans and comes down a second later, the same for everyone.
+- A log is quick but a balance: walking slips under 5 in 100 times, running over 35, crouched under 1; lying down on it is
+  sitting astride, which never slips. You always wobble before you fall. Wet bark, wounds, a tired body and full hands
+  make it worse. (`LOGB` in `88-crossings`; measured by `scripts/test-crossings.mjs walk`.)
+- Nature's own: log jams that give, beaver dams, a tree leaning on a cliff, a rope at a ford, and dead trees over the
+  water that two people, or the creature alone, can push across. Those stay for the night.
+- AI people take a bridge when calm and the nearest way when chased, slow down when they wobble, and know what has gone.
+
 ### Skin and flesh
 - Human skin looks like skin: soft subsurface scattering, pores, micro-variation and low, broad specular. It must never shimmer,
   look plastic or look metallic. The same goes for the monster's skin.
