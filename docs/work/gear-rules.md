@@ -73,6 +73,15 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   follows from them), and far less body heat. It is shown in YOU like every other body choice. No extra points make up
   for the speed. The heat difference must be big enough to matter against a monster that sees heat, and to do nothing
   against one that does not. Measure both with scripts/test-builds.mjs and write the numbers here. AI people follow it too.
+- Built (39-stats FEM_B), against a man of the same height, build and points: speed 5.7 instead of 6.3 m/s (-9%), strength
+  76 instead of 100, footing 86 instead of 100, body heat 50 instead of 100. Feat points add on top for both alike.
+- Measured (`node scripts/test-builds.mjs set=women heat=1|0`), standing in the open dark without a light: a creature with
+  its heat sight on notices a man from 39.6 m and a woman from 30.0 m, and at 20 m makes her out 42% slower (0.263 against
+  0.454 a second); with no heat sight it is 17.8 m and 0.101 a second for both, no difference at all.
+- Whole nights, three men and the same three as women together, 16 nights each: with heat sight 75% of both live to the
+  end, without it 81% of both; the women do 0.65 (heat) and 1.0 (none) times the men's harm and cover 15% less ground.
+  How long they live is within luck either way (about 0.05 of the average): what a night comes to is decided more by
+  where people stand than by this.
 
 ## The legendary gun
 - One automatic gun with a 100-round belt or drum, 10 rounds a second, no ammunition for it anywhere else. Super rare: never

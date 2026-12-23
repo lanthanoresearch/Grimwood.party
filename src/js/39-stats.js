@@ -84,6 +84,10 @@ const BODY_K={
  hide:    [-.22,  .45,   -.10,   .10,    0,     0  ],
  heat:    [ .12, -.20,    .25,  -.18,    0,     0  ],
 };
+/* a woman's body (docs/work/gear-rules.md): clearly slower, less strong and less sure-footed than a man's of the same
+   height and build, and far less body heat to be seen by. No extra feat points make up for it: the heat does, against a
+   creature that sees heat, and nothing does against one that cannot. Measured by scripts/test-builds.mjs set=women */
+const FEM_B={speed:.91,strength:.76,footing:.86,heat:.5};
 /* the true height of a person, 1 = 1.76 m; and the ap.h that gives it to this body */
 const femOf=ap=>(ap&&ap.sx>.5?FEM_K:1);
 const tallOf=ap=>((ap||AP0).h??1)*femOf(ap),hOfTall=(k,ap)=>k/femOf(ap);
@@ -100,7 +104,7 @@ const bodyOf=ap=>{ap=ap||AP0;return{t:clamp((tallOf(ap)-1)/TALL_SPAN,-1,1),b:cla
 const BODYC=new WeakMap();
 function bodyMul(ap){ap=ap||AP0;let c=BODYC.get(ap);if(c&&c.h===ap.h&&c.b===ap.b&&c.w===ap.wi&&c.x===ap.sx)return c.m;
  const{t,b,w}=bodyOf(ap),m={};
- for(const k in BODY_K){const K=BODY_K[k];m[k]=1+(t>0?K[0]*t:-K[1]*t)+(b>0?K[2]*b:-K[3]*b)+(w>0?K[4]*w:-K[5]*w)}
+ for(const k in BODY_K){const K=BODY_K[k];m[k]=(1+(t>0?K[0]*t:-K[1]*t)+(b>0?K[2]*b:-K[3]*b)+(w>0?K[4]*w:-K[5]*w))*(ap.sx>.5?FEM_B[k]??1:1)}
  BODYC.set(ap,{h:ap.h,b:ap.b,w:ap.wi,x:ap.sx,m});return m}
 /* ---------- feat points ----------
    Twelve for an average person. A body that makes the night harder gets one or two more, one that makes it easier
