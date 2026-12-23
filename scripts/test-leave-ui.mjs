@@ -27,13 +27,15 @@ const night = () => E(`paused=false;menuScene();LB.host=true;LB.solo=false;LB.ki
 /* the row of someone in the open Friends list: the line under the name, and whether Remove is there. Nothing here redraws it */
 const row = n => E(`(r=>r?{line:(r.querySelector('.frt span')||{}).textContent||'',kick:(r.querySelector('.kick')||{}).innerText||''}:null)([...document.querySelectorAll('#frL .frr')].find(r=>r.textContent.includes('${n}')))`);
 const wait = () => p.waitForTimeout(1500);   // (the list looks for changes twice a second)
+/* a person's row once it reads as it should (ten seconds at most: a busy machine lets the page's timers wait) */
+const rowTill = async (n, f) => { let r; for (let i = 0; i < 40; i++) { r = await row(n); if (r && f(r)) break; await p.waitForTimeout(250) } return r };
 
 await night(); await run(1);
 await E(`frOpen();0`); await wait();
 let r = await row('Mara'); ok(r && r.line == '' && r.kick == 'Remove', 'Friends, in a night: Mara, here, with Remove', r);
-await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); await wait(); r = await row('Mara'); ok(r && r.line == 'Disconnected' && r.kick == 'Remove', 'she disconnects while the list is open: it says so', r);
-await E(`admitBack('p2',${V('Mara')},{pid:'a222222'});0`); await run(.3); await wait(); r = await row('Mara'); ok(r && r.line == '', 'she is back: the list follows', r);
-await E(`Net.on.bye({from:'p4',code:'TKAB'});0`); await wait(); r = await row('Wilhelmina'); ok(r && r.line == 'Left the game' && !r.kick, 'Wilhelmina leaves: "Left the game", nothing to remove', r);
+await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); r = await rowTill('Mara', r => r.line == 'Disconnected'); ok(r && r.line == 'Disconnected' && r.kick == 'Remove', 'she disconnects while the list is open: it says so', r);
+await E(`admitBack('p2',${V('Mara')},{pid:'a222222'});0`); await run(.3); r = await rowTill('Mara', r => r.line == ''); ok(r && r.line == '', 'she is back: the list follows', r);
+await E(`Net.on.bye({from:'p4',code:'TKAB'});0`); r = await rowTill('Wilhelmina', r => r.line == 'Left the game'); ok(r && r.line == 'Left the game' && !r.kick, 'Wilhelmina leaves: "Left the game", nothing to remove', r);
 await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); await wait();
 for (const [n, w, h] of SIZES) {
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(400); await E('frDraw();0'); await shot('friends-' + n);
