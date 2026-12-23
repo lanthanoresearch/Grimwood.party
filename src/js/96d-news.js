@@ -12,8 +12,6 @@ const NEWS = [
     'Things to find and carry: first-aid kits, tourniquets, ammunition and a decoy that gives off heat like a person.',
     'Watch your numbers change as you change your person. Nothing on the Customize page jumps around any more.',
     'New clothes: real boots, coats that hang and scarves that wrap.',
-    'The monster fights with its whole body, and it can stomp on you.',
-    'Lose your connection and your character freezes until you are back. Leave, and it sinks down and dies.',
     'AI hunters cross rivers, logs and footbridges without getting stuck.'
   ]},
   {id: '2026-12-22f', date: '2026-12-22', title: 'Tap to talk', items: [
