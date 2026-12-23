@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23i', date: '2026-12-23', title: 'Setting up a game sideways', items: [
+    'On a phone held sideways, every choice for your game is in reach. Nothing covers anything.',
+    'Start, Advanced options and Saved setups stay in view while you scroll through the choices.',
+    'Short people reach the rope over the rapids, and the view stays steady when you fall off a log.'
+  ]},
   {id: '2026-12-23h', date: '2026-12-23', title: 'If it looks open, it is open', items: [
     'Walk through the holes in the barn walls. The monster is too big for them, so they are a good way out.',
     'Doorways no longer catch you at the sides. You can use the whole doorway of a cabin or a barn.'
