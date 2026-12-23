@@ -124,6 +124,8 @@ The host's page runs the night (`src/js/72-netsync.js`). About 20 times a second
   state (`st`) is sent only when the state changes and an animation (`a`) only when one starts or changes: pages run
   them on. A field that went away is sent as `null`. A player's own person also carries `iq` (the number of their
   newest input the host had) and `ia` (ms since it came).
+  What someone carries is all in their entry, and pages draw it on the body from that: `pk` (belt and pockets), `bs` (on the
+  back), `nv` and `hm` (on the head), `gt` (torn straps, bits: 1 the sling, 4 and 8 the belt loops).
 - `k:1` marks a keyframe (everyone, every field): every 2 s, the first of a night or a new host, and after a `kf`.
 - Pages keep the snapshots in a jitter buffer and play them out a little behind the host: the delay is a snapshot
   gap plus twice the measured jitter (about 80-140 ms on 4G), and the playout runs at the host's own clock rate (a busy

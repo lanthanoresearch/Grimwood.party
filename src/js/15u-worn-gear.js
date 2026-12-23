@@ -173,7 +173,7 @@ function gearStepView(e) {
   /* swinging and bumping at a run, by the steps; heard on each step */
   const A = smooth(2, 5.6, sp) * (e.ground === false ? .4 : 1), ph = (e.rig.ph || 0) * TAU * 2, n = gearCount(e); if (n && e.state == 'ok') { const s0 = W.sw || (W.sw = [0, 0]); s0[0] = damp(s0[0], A * .055 * sin(ph * .5 + .6), 14, dt); s0[1] = damp(s0[1], A * .014 * abs(sin(ph * .5)), 18, dt); const b = floor((e.rig.ph || 0) * 2); if (W.b != null && b != W.b && A > .25 && G.phase == 'play') sfx('gear', e.pos, A * (.35 + .13 * min(5, n)), {id: e.id}); W.b = b } else W.sw = null;
   /* on their back */
-  if (e.back || it && as) { let k = 0; if (e.state != 'ok' && gearOn(e)) { const b = wornDir(e.rig.B, {w: [1, 0, 0, 0], b: [2, 0, 0, 0]}, [0, 0, -1]); k = smooth(-.35, -.8, b[1]) } W.lie = first ? k : damp(W.lie, k, 7, dt) }
+  if (e.back || it && as) { let k = 0; if (e.state != 'ok' && gearOn(e)) { const b = wornDir(e.rig.B, {w: [1, 0, 0, 0], b: [2, 0, 0, 0]}, [0, 0, -1]); c = e.rig.W.che; k = smooth(-.35, -.8, b[1]) * smooth(.62, .42, c[1] - gearGnd(e, c[0], c[2], c[1])) /* (held up in the air it stays on the back) */ } W.lie = first ? k : damp(W.lie, k, 7, dt) }
   return W;
 }
 const bell = u => smooth(0, .42, u) * smooth(1, .5, u);

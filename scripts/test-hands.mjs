@@ -19,6 +19,9 @@ run('crawling', 1, `e.prone=true;v(e,s,.7)`, 90); run('picking up', 1, `e.act={k
 run('tying off a leg', 1, `e.use={k:'self',t:0,len:3,limb:s>0?2:3}`, 90); run('stowing the gun', 1, `e.tool={id:7,k:'shotgun',ammo:2}`, 50, `if(i==5){e.back=e.tool;e.tool=null;refreshHold(e)}gearStepView(e)`);
 run('falling and dying', 1.05, `v(e,s,3)`, 240, `if(i==4){e.state='dead';e.life=0;e.deadT=0;e.fallK=[s*2,.4,1]}`);
 run('knocked down and up again', .94, `v(e,s,1)`, 200, `if(i==4){e.state='down';e.fallK=[s*1.5,.2,.6]}if(i==90){const L=e.rig.lieInfo();e.lie=L.a;e.gy=L.yaw;e.go=[L.pel[0],L.pel[2]]}if(i>90)e.gp=min(1,(i-90)/80);if(i==172){e.state='ok';e.yaw=e.look=e.gy;e.vel=[0,0,0]}`);
+/* in your own view: the eye turned round with the body, and what is stored does not pull a hand away */
+ev(`canvas={clientWidth:1280,clientHeight:720};0`);
+for (const k of ['revolver', 'fork']) { run('own view, ' + k + ' and a gun on the back', 1.04, `e.fpv=1;e.tool={id:4,k:'${k}'};if('${k}'=='revolver')e.lt={id:3,k:'torch',lit:1,fuel:99};e.back={id:9,k:'shotgun',ammo:2}`, 70, `CAMV.eo=[s*.05,1.6,.1];if(i==20)e.back={id:19,k:'shotgun',ammo:2};gearStepView(e)`) }
 /* a lost best arm: the other does it, clumsier */
 need(ev(`(()=>{const e=mk(1,1);e.tool={id:2,k:'bar'};e.brk=[1,0,0,0];refreshHold(e);return e.hold[1]&&e.hold[1].r=='tool'&&wrongHand(e)&&mainHand(e)==1})()`), 'the left arm broken: the tool goes to the right hand');
 /* the look: right by default, about one in ten of the others left, and it is part of what is saved and sent */

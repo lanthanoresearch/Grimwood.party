@@ -82,13 +82,22 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   They are never forced to. If they give it, it passes hand to hand (or they drop it for you) and you have it.
   Works the same in multiplayer.
 
+### What you carry shows (msgs 117, 118)
+- Everything stored hangs on the body at one fixed place (`GEAR` in `15u-worn-gear.js`): long things over the back on a sling, first-aid
+  kits, tourniquets, a pouch and the revolver's holster on the belt (on shoulder straps over a poncho or cloak), goggles and helmet on
+  the head. A few loose rounds or shells are in the pockets and do not show. It is there in every pose, and on the dead.
+- The monster tears it off (`39d-worn-loss.js`): by where a blow lands and how hard it is, at most two things a blow, never what is in a
+  pocket. A light blow only loosens. What comes off lies in the woods for anyone; the torn strap stays until something is hung there again.
+- The dead keep what they had, and it can be taken from the body, one thing at a time.
+- Right or left handed is part of the look (`ap.lh`). A left-handed person is worked out in a mirror (`11c-hands.js`), so no motion ever
+  needs a second version. Use `mainHand(e)` / `offHand(e)`, never "the right hand is 1".
+
 ### Names and family-friendly mode
-- Up close (about 4-5 m, in view, calm moments) other players' names appear above their heads; never during fights or sprints.
+- **People wear their names** (msg 122): a sewn tag on the chest and a steel tag on a chain, on the body itself and lit by the scene,
+  on everyone but the monster. Nothing floats above heads unless someone turns that on. Beside a dead person, looking at them lifts the
+  steel tag towards you to be read (`15t-name-tags.js`, `15s-worn-fit.js`).
 - Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
   keyboard, mouse and pad.
-- The owner changed this (msg 61 overrides msg 14): the name shown up close is the one **above the head** (rule above).
-  The embroidered chest name tag (part of the 3D model, lit by the scene, about 6 m) may stay as a physical detail, but the same
-  name never shows twice at once. The spectate stream decides and records the result here.
 - Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,
   no control or zero-width characters, collapsed whitespace. Lobby and game names: 24 characters.
 - **Family-friendly mode**, ON by default (Settings → Accessibility/Content). People can type anything; nothing is blocked from being sent.
