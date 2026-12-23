@@ -249,25 +249,7 @@ function gearMeshes() {
   return {rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
 }
 
-/* what you carry, small in a corner while playing: the gun's load, the rounds or shells in your pouch, first-aid kits */
-let kitrS = null;
-function gearHud(me, al) {
-  let t = '';
-  if (al && me && !me.mon) {
-    const g = me.tool && GUNS[me.tool.k], p = me.pk || {}, b = [];
-    if (g) b.push(NAMES[me.tool.k][0].toUpperCase() + NAMES[me.tool.k].slice(1) + ' ' + (me.tool.ammo | 0) + '/' + g.cap + (me.rl > 0 ? ' · loading' : ''));
-    if (p.rv > 0) b.push(p.rv + (p.rv == 1 ? ' round' : ' rounds'));
-    if (p.sg > 0) b.push(p.sg + (p.sg == 1 ? ' shell' : ' shells'));
-    if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
-    if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
-    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back' + (GUNS[me.back.k] ? ' ' + (me.back.ammo | 0) + '/' + GUNS[me.back.k].cap : ''));
-    if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
-    t = b.join('   ');
-  }
-  if (t === kitrS) return; kitrS = t;
-  let d = $('kitr'); if (!d) { d = el('div'); d.id = 'kitr'; d.setAttribute('aria-live', 'polite'); $('hud').append(d) }
-  d.textContent = t; d.hidden = !t;
-}
+/* (what you carry is not on the screen; the list you can turn on: 86c-carry.js) */
 
 /* ---------- the belt's tourniquet and the shotgun slung on your back ----------
    A tourniquet picked up while your hands are full goes on the belt (two at most) and is used from there. A shotgun

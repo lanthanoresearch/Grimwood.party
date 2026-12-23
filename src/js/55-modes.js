@@ -120,7 +120,7 @@ function modePlan(s) {
       if (R) {
         S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the ' + veh})], need: 1, say: 'You have what it needs. Fix ' + V + '.'});
         S.push({k: 'call', T: [placeTk('call', R, {t: 4, w: 'start the engine', loud: 1, eng: 1})], need: 1, say: 'Start the engine. It will hear it.'});
-        S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, veh, say: 'The engine is running. Everyone to the ' + veh + ': it leaves in thirty seconds.'});
+        S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, veh, say: 'The engine is running. Everyone to the ' + veh + '.'});
       }
     } else {
       const C = camps.slice(0, 3); for (const r of C) { r.cold = 1; P.splice(P.indexOf(r), 1) }
@@ -156,7 +156,7 @@ function modeStart(s) {
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
-  coldFx.l = 0; modeTick.t = 0; coldFx(0); monBar.u = 0; modeNote.n = null;
+  coldFx.l = 0; coldFx(0); monBar.u = 0; modeNote.n = null;
 }
 /* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
 function modeIntro() {
@@ -166,23 +166,16 @@ function modeIntro() {
   if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
   say(({classic: G.inf ? 'Stay alive. The last ones standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it. Listen for its howl.', reach: 'Get to the flares.', obj: 'Find out what needs doing.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
 }
-/* say what the current task is: at its start (1), or as a reminder with where it is from here */
+/* say what the current task is, at its start (1) */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
   if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
   if (!alive(me)) return;
-  let t = start ? S.say : '';
-  const T = openTasks(S); if (T.length && S.k != 'wait') { const q = T.map(x => [dist2(x.p, me.pos), x]).sort((a, b) => a[0] - b[0])[0][1]; t = (t ? t + ' ' : '') + dirTxt(me, q) }
-  if (S.k == 'wait') t = t || 'Hold out. ' + max(0, ceil(G.md.wt - G.t)) + ' seconds.';
+  /* where it is and how long is left stand on the line above it, and only there: a number written here would soon be another one */
+  const t = start ? S.say : '';
   if (t) modeNote(t, start ? 11 : 7);
 }
 const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
-/* "The lantern at the barn: 180 m ahead and to your left" */
-function dirTxt(me, x) {
-  const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look), s = a > 0 ? 'left' : 'right', b = abs(a);
-  const w = d < 6 ? 'right here' : b < .4 ? 'ahead' : b < 1.2 ? 'ahead, to your ' + s : b < 2.1 ? 'to your ' + s : b < 2.75 ? 'behind you, to your ' + s : 'behind you';
-  return (x.k == 'howl' ? '' : (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : x.k == 'warm' ? 'The nearest fire' : 'The lantern at ' + x.nm) + ': ') + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
-}
 
 /* ---------- the host, every step of the night ---------- */
 function modeStep(dt) {
@@ -341,7 +334,7 @@ function coldFx(dt) {
   let f = el_; if (!f) { f = document.createElement('div'); f.id = 'frost'; document.body.append(f) }
   const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
   const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;
-  if (lvl > (coldFx.l || 0)) { const r = nearFire(me.pos, 2000); say((lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.') + (r ? ' ' + dirTxt(me, {k: 'warm', p: fireP(r)}) : ''), 5) }
+  if (lvl > (coldFx.l || 0)) { say((lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.') , 5) }   // (where the nearest one is: the line at the top left, modeHud)
   coldFx.l = lvl;
 }
 
@@ -440,7 +433,7 @@ function modeFx(ev) {
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;
       if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
-      if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + dirTxt(me, {k: 'howl', p: hk.p}), 6);
+      if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled.', 6);
       break;
     }
     case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) { modeNote.n = null; modeHud.t = 1 } break;
@@ -449,13 +442,11 @@ function modeFx(ev) {
   /* a new task: say so (and how far it is), with a low bell */
   if (was && G.md && (G.md.st != was.st) && ev.e != 'stall') { modeTone('stage'); setTimeout(() => modeTell(1), 900) }
 }
-/* reminders now and then (where the current task is from here); the cold on this page */
+/* the task's lines and the cold, on this page */
 function modeTick(dt) {
   modeHud(dt);
   if (G.phase != 'play' || !G.md) return;
   coldFx(dt);
-  modeTick.t = (modeTick.t || 0) + dt;
-  if (modeTick.t > 45) { modeTick.t = 0; if (G.me && !G.me.mon && curStage()) modeTell(0) }
   /* the monster player waiting to wake: a countdown */
   const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
 }

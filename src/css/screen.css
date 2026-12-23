@@ -1,0 +1,62 @@
+/* ===== A night's screen: a place for everything (89-screen.js) =====
+   While you play, body.scr1 is on: every box is as big as its own words (never a full-width strip) and stands where
+   89-screen puts it (--px, --py). .scrw: no room just now, it waits unseen. In the menus none of this applies. */
+.scrp{position:fixed;left:-9px;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+body.scr1 :is(#map,#mst,#mobj,#dlog,#dlogT,#kitr,#mlb,#gup,#gnd,#pr,#stall,#msg,#tip,#phP,#vT,#tcue,#nc,#achT,#toast,#mwC,#rot){position:fixed;left:var(--px,-999px)!important;top:var(--py,-999px)!important;right:auto!important;bottom:auto!important;margin:0;transform:none}
+body.scr1 .scrw{visibility:hidden!important}
+body.scr1 :is(#stall,#toast,#achT){animation-name:scrIn}
+body.scr1 #achT.out{animation-name:scrOut}
+@keyframes scrIn{from{opacity:0;transform:translateY(6px)}}@keyframes scrOut{to{opacity:0;transform:translateY(-6px)}}
+/* a crowded small screen: the same words, smaller and narrower */
+body.scr1 .scrs{font-size:var(--fs-s)!important;max-width:min(300px,46vw)!important}
+@media (max-height:500px) and (orientation:landscape){body.scr1 .scrs{max-width:36vw!important}}
+body.scr1 #msg.scrs{font-size:var(--fs-l)!important}body.scr1 #gnd.scrs i{display:none}body.scr1 #mwC.scrs p{font-size:var(--fs-m)}
+body.scrt #mobj p,body.scrt2 #kitr{display:none}body.scrt2 #msg.scrs{font-size:var(--fs-s)!important}
+/* as wide as the words, up to a width that leaves room beside them */
+body.scr1 #msg{width:max-content;max-width:min(620px,84vw);padding-bottom:.15em}
+body.scr1 #pr{width:max-content;max-width:min(560px,80vw);padding:0;line-height:1.35}
+@media (orientation:landscape){body.scr1.tc #pr{max-width:max(180px,calc(100vw - 460px))}}
+@media (orientation:portrait){body.scr1 #mlb{width:min(300px,40vw)}}
+body.scr1 #toast{width:max-content}
+body.scr1 #tip{max-width:min(520px,72vw)!important}
+body.scr1 #mwC{width:max-content;max-width:88vw}
+body.scr1 #vT{width:max-content;max-width:40vw}
+body.scr1 #achT{max-width:min(380px,calc(100vw - 24px))}
+body.scr1 #stall{max-width:min(480px,72vw)}
+body.scr1 #nc{width:min(400px,calc(100vw - 24px))}
+#mst{width:max-content!important;min-width:clamp(96px,min(19vw,30vh),196px);max-width:44vw}#mst>div{gap:10px;white-space:nowrap}
+#msg,#toast,#pr{text-wrap:balance}
+body.scr1 .gup.on{transform:translateY(1px)}
+/* where a sound came from: the ring round the middle that everything else keeps clear of */
+#hear{width:var(--ring,46vmin);height:var(--ring,46vmin)}
+#askh{width:max-content;max-width:calc(100vw - 16px);white-space:normal!important;text-align:center}
+/* the controls card over the first night: nothing of the night's own words round it */
+body:has(#how:not([hidden])) #hud{display:none}
+/* what you carry (39e-carry), when you asked for it: a line a thing, its name and how many */
+#kitr{display:grid;grid-template-columns:auto auto;gap:3px 12px;align-items:baseline;width:max-content;max-width:min(260px,44vw);padding:7px 11px 8px;border-left:2px solid rgba(236,229,214,.28);background:linear-gradient(90deg,rgba(6,8,7,.55),rgba(6,8,7,0));font-size:var(--fs-s);line-height:1.2;color:var(--dim);pointer-events:none}
+#kitr b{font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#kitr b small{font-size:1em;font-weight:400;color:var(--dim)}
+#kitr .ld{animation:kitLd .5s ease-in-out infinite alternate}@keyframes kitLd{to{opacity:.35}}
+html.calm #kitr .ld{animation:none}
+/* the task: never wider than leaves the middle free on a small screen held sideways */
+@media (max-height:500px) and (orientation:landscape){#mobj{max-width:35vw!important}:root.tx2 #mobj p{font-size:14px}}
+@media (max-width:500px){#mobj{max-width:calc(100vw - 180px)!important}}
+/* the microphone: only its picture where there is little room (its words are read out all the same) */
+@media (max-width:760px){.vb:not(.kb){width:var(--hit);padding:0;justify-content:center}.vb:not(.kb) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* short screens: the small panel of the ground is a line or two */
+@media (max-height:500px){#gnd{min-width:0!important;padding:6px 14px 7px!important;gap:2px!important}#gnd b{font-size:var(--fs-m)!important}.gup{min-height:46px!important;min-width:120px!important}}
+/* dead: the chat to read, at the right side (96i-dead-chat) */
+#dlog{z-index:3;display:flex;flex-direction:column;width:min(310px,34vw);height:min(420px,56vh);border-radius:8px;background:rgba(7,9,8,.74);border:1px solid var(--line2);pointer-events:auto;font-size:var(--fs-s);animation:fade .5s both}
+#dlog header{display:flex;align-items:center;gap:10px;padding:7px 7px 7px 13px;border-bottom:1px solid var(--line2);flex:none}#dlog header b{flex:1;font:400 var(--fs-m)/1.2 var(--serif)}
+#dlog kbd,.dlogt kbd{font:600 var(--fs-xs)/1 var(--sans);color:var(--ink);border:1px solid rgba(255,255,255,.35);border-radius:3px;padding:3px 7px;margin-right:5px}
+#dlogX{width:34px;height:34px;display:grid;place-content:center;border-radius:6px;color:var(--dim)}#dlogX:hover{color:var(--ink)}#dlogX svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#dlogL{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:9px 13px;display:flex;flex-direction:column;gap:6px;line-height:1.35;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.25) transparent}
+#dlogL>:first-child{margin-top:auto}#dlogL p{overflow-wrap:anywhere}#dlogL b{font-weight:600;color:var(--em2)}#dlogL .me b,#dlogL .dle{color:var(--dim)}
+#dlogF{flex:none;padding:6px 13px 8px;border-top:1px solid var(--line2);font-size:var(--fs-xs);color:var(--dim)}
+.dlogt{z-index:3;display:flex;align-items:center;gap:9px;min-height:var(--hit);padding:0 13px;border-radius:8px;border:1px solid var(--line);background:rgba(7,9,8,.7);font-size:var(--fs-s);white-space:nowrap}.dlogt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dlogt kbd{margin:0}
+.dlogt .badge{position:static}
+#chT.dead{opacity:.35;pointer-events:none}
+@media (orientation:portrait){#dlog{width:min(330px,82vw);height:34vh}}
+@media (max-height:500px) and (orientation:landscape){#dlog{height:calc(100vh - var(--hit) - 40px - var(--st) - var(--sb));width:max(210px,31vw)}}
+/* the corner buttons stand on one line on a small screen too */
+@media (max-height:500px),(max-width:500px){#chT:not(.kb),.vb:not(.kb){top:calc(8px + var(--st))}#chT:not(.kb){right:calc(18px + var(--sr) + var(--hit))}.vb:not(.kb){right:calc(26px + var(--sr) + 2*var(--hit))}#chT[hidden]+.vb:not(.kb){right:calc(18px + var(--sr) + var(--hit))}}

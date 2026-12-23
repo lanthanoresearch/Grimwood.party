@@ -31,7 +31,7 @@
  .mnav .big{min-height:48px;font-size:24px}
  .mnav .sm,.mrow .sm{min-height:42px;font-size:17px}.mrow{gap:8px}.mrow .sm{padding:0 8px;gap:7px}.mrow svg{width:18px;height:18px}
  .mstat{font-size:13px;min-height:18px}
- .hot{min-height:40px;font-size:17px}
+ .hot:not(.tb){min-height:40px;font-size:17px}
 
  /* character screen: categories as a slim rail, the options beside it, the stats on the right */
  .cpanel{--fadeL:calc(83px + var(--sl));width:min(420px,50vw);display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:calc(8px + var(--st)) 0 calc(4px + var(--sb)) var(--sl)}
