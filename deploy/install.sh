@@ -33,6 +33,8 @@ ufw allow OpenSSH >/dev/null; ufw allow 80 >/dev/null; ufw allow 443 >/dev/null;
 
 id grimwood >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /opt/grimwood --shell /usr/sbin/nologin grimwood
 mkdir -p /opt/grimwood && chown grimwood:grimwood /opt/grimwood
+# the updater runs as root on this grimwood-owned checkout: tell git that is fine
+git config --system --get-all safe.directory 2>/dev/null | grep -qx /opt/grimwood || git config --system --add safe.directory /opt/grimwood
 if [ -d /opt/grimwood/.git ]; then
   sudo -u grimwood git -C /opt/grimwood fetch --depth 1 origin "$BRANCH"
   sudo -u grimwood git -C /opt/grimwood checkout -B "$BRANCH" FETCH_HEAD
@@ -105,6 +107,12 @@ http:// {
 EOF
 systemctl enable caddy >/dev/null
 systemctl restart caddy
+
+# the voice chat relay (TURN, coturn) for players behind strict NATs: phones on mobile data cannot always reach
+# each other directly. A failure here never stops the game: voice then works only where a direct link does.
+if [ "${TURN:-1}" != "0" ]; then
+  DOMAIN=$SITE bash /opt/grimwood/deploy/install-turn.sh || echo "The voice relay (TURN) could not be set up; voice uses direct links only. See deploy/TURN.md."
+fi
 
 sleep 2
 curl -fsS http://127.0.0.1:8080/healthz >/dev/null && echo "Game server is running."

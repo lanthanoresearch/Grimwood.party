@@ -7,6 +7,7 @@ const RIM_DROP = 430;      // how far the land falls at the rim
 const MASK_N = 2048, MASK_W = 2 * (WORLD_R + 80);   // world mask texture: trails, road, wet ground
 let CLIFFS = [], PONDS = [], CREEKS = [], TRAILS = [], ROAD = null, MASK = null, MASKTEX = null;
 let FGRID = new Map();     // 32 m cells -> features that shape the ground there
+const WQs = { L: 0, out: 0 };
 const FG = 32;
 
 /* --- the rim: a slightly ragged circle --- */
@@ -21,13 +22,21 @@ function rimDist(x, z) { return hypot(x, z) - rimR(x, z) }
    or is simply far out over the chasm. 40-sim kills whoever this returns true for. */
 function worldEdgeKill(p) {
   const e = rimDist(p[0], p[2]);
-  if (e < 1) return false;
+  if (e < -7) return false;
   if (e > 60) return true;
-  return p[1] < rimH(p[0], p[2]) - 14;
+  /* measured from the last of the ground (a river's own bed, where one goes over): nobody lives on in the face */
+  const j = rimJ(p[0], p[2], e); if (j < 0) return false;
+  const d = hypot(p[0], p[2]), k = (d - j - 1) / d;
+  return p[1] < terrainH(p[0] * k, p[2] * k) - 9;
 }
 /* called once per sim step from 40-sim: whoever fell into the chasm dies */
 function worldFall() {
-  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) { if (e.mon) hurtMon(e, 1e4, null, 'fell'); else killH(e, 'fell') }
+  for (const e of G.ents) if (alive(e)) rimClear(e.pos, e.mon ? .9 : .35);   // in the air beside the face, never inside the rock (21c)
+  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) {
+    const v = [...e.vel];
+    if (e.mon) { hurtMon(e, 1e4, null, 'fell'); e.blood = 0 } else killH(e, 'fell');
+    e.fallK = v; e.overV = max(9, -v[1]);   // the fall goes on: the body keeps all of its speed
+  }
 }
 /* height of the land at the rim nearest to (x,z) */
 function rimH(x, z) {
@@ -36,7 +45,8 @@ function rimH(x, z) {
 }
 /* AI helper: is (x,z) a bad place to step (near the rim, or a sheer drop from height y)? */
 function worldAvoid(x, z, y) {
-  if (rimDist(x, z) > -6) return true;
+  const e = rimDist(x, z);
+  if (e > -6 || e > -13 && rimJ(x, z, e) > -4) return true;
   return y != null && terrainH(x, z) < y - 3.2;
 }
 
@@ -64,7 +74,9 @@ function cliffAdd(C, x, z) {
   const top = .18 * smooth(0, -30, d) * C.H;       // the top keeps rising a little, like a tilted slab
   /* ledges in the face */
   const led = .12 * C.H * smooth(-.6, .6, sin(d * 1.7 + n2(x / 6, z / 6) * 2)) * step * (1 - step) * 4;
-  return (C.H * step + top + led) * f;
+  /* the high side eases back down to the land well before the band ends (it used to stop dead 40 m in: a hidden wall) */
+  const hd = max(0, -(r - C.R) * C.up);
+  return (C.H * step + top + led) * f * (1 - smooth(14, 38, hd));
 }
 
 /* the ground with cliffs, before water is carved into it */
@@ -76,78 +88,120 @@ function hPre(x, z) {
 }
 const fgk = (x, z) => floor(x / FG) * 65536 + floor(z / FG);
 
-/* Final shape of the land: features, water and the rim. Used by baseH. */
-function hFeat(x, z) {
-  let h = hPre(x, z);
-  const c = FGRID.get(fgk(x, z));
-  if (c) {
-    /* only the nearest creek segment shapes the ground, so neighbouring banks never refill a channel */
-    let cs = null, cq = 1e9, inPond = false;
-    for (const s of c.cr) { const q = segD(s, x, z) - s.wb; if (q < cq) { cq = q; cs = s } }
-    for (const P of c.po) { h = pondCarve(P, x, z, h, cq < 3); if (hypot(x - P.x, z - P.z) < P.R + 3) inPond = true }
-    if (cs) h = creekCarve(cs, x, z, h, inPond);
-  }
-  /* the rim: a low lip, then a sheer drop into the chasm */
+/* how far past the broken line of the lip (0: the last of the ground). The line itself is drawn in 21c-rim-cliff */
+function rimJ(x, z, e = rimDist(x, z)) { return e - rimAt(rimLine().out, atan2(z, x)) }
+/* Final shape of the land: features, water and the rim. Used by baseH. top: the ground as if it went on past the lip */
+function hFeat(x, z, top) {
   const e = rimDist(x, z);
+  let h = rimShape(hPre(x, z), e);
+  const c = FGRID.get(fgk(x, z));
+  if (c && (c.po.length || c.cr.length || c.rv.length)) h = waterCarve(c, x, z, h);
+  if (c && c.gu.length) h -= gullyCut(c.gu, x, z);   /* dry ditches: 21b-gullies */
+  /* the rim: a sheer drop into the chasm (rivers pour over it) */
+  if (e > RIM_IN && !top) {
+    const j = rimJ(x, z, e);
+    if (j <= 0) return h;
+    h -= 46 * smooth(0, 1.7, j);                                             // straight down: nowhere to climb, no slope to slide
+    h -= RIM_DROP * .68 * smooth(1.2, 15, j) + RIM_DROP * .22 * smooth(16, 180, e);
+    h -= 9 * smooth(2, 5, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);   // ribs and hollows in the face
+  }
+  return h;
+}
+/* the land lowers toward the rim and rises in a low lip just before it */
+function rimShape(h, e) {
   if (e > -140) {
     h = lerp(h, h * .5 + 2, smooth(-140, -30, e));
     h += 1.2 * smooth(-30, -6, e) * (1 - smooth(-6, 0, e));
-    if (e > -3) {
-      const j = e + 3.2 * n2(x / 7, z / 7 + 3) + 1.5 * n2(x / 2.3, z / 2.3);
-      h -= RIM_DROP * .78 * smooth(-1, 16, j) + RIM_DROP * .22 * smooth(16, 180, e);
-      h -= 9 * smooth(2, 6, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);  // ledges
-    }
   }
   return h;
 }
 
-/* ponds: a bowl below the water line, banks held just above it */
-function pondCarve(P, x, z, h, noBank) {
-  const d = hypot(x - P.x, z - P.z) * (1 + .12 * n2(x / 9 + P.k, z / 9));
-  if (d > P.R + 14) return h;
-  if (d < P.R) h = min(h, P.L - .25 - P.D * (1 - (d / P.R) ** 2));
-  else if (!noBank) {
-    const bank = P.L + .18 + (d - P.R) * .45;
-    const hb = max(min(h, bank), P.L + .14);
-    h = lerp(hb, h, smooth(P.R + 3, P.R + 14, d));
-  }
+/* ---- water in the land: ponds, creeks and rivers ----
+   Every body of water near a point gives a FLOOR (the land is raised to at least this: low banks that hold the water in)
+   and a CEILING (the land is cut down to at most this: the bed, then the banks rising away from the water), each with a
+   fade (0 = full effect, 1 = none). All floors are applied first, then all ceilings, so a channel always cuts through
+   any bank it meets and features never fight over a point. Every profile is a continuous function of position, the
+   bed meets the bank exactly at the waterline (both at level + WEDGE), and within one creek or river only the nearest
+   segment of each run of neighbouring segments shapes the ground, so there are no steps, cracks or seams anywhere.
+   (Before, the nearest feature or segment won outright and banks were switched on and off, which made walls and
+   ledges where two of them met; scripts/test-banks.mjs checks this.) */
+const WEDGE = .04;                       // the land at the waterline stands this far above the water
+/* Near the outer edge of a feature's reach its bank keeps steepening (up to about 1:1 at the edge), so where the land
+   around stands higher than the reach allows for, the bank climbs to meet it instead of ending in a step at the fade.
+   o: metres out from the waterline, reach: where the feature's say ends (same measure); it starts no nearer than 8 m. */
+const wallUp = (o, reach, len, k) => { const q = o - max(reach - len, 8); return q > 0 ? k * q * q : 0 };
+const WCF = new Float64Array(4 * 48);    // scratch: lo, fl, hi, fc per contributing feature
+let WCN = 0;
+function wcPush(lo, fl, hi, fc) { if (WCN < 48) { const k = WCN++ * 4; WCF[k] = lo; WCF[k + 1] = fl; WCF[k + 2] = hi; WCF[k + 3] = fc } }
+function waterCarve(c, x, z, h) {
+  WCN = 0;
+  for (let k = 0; k < c.po.length; k++) pondShape(c.po[k], x, z, h);
+  if (c.cr.length) creekShapes(c.cr, x, z);
+  if (c.rv.length) riverShapes(c.rv, x, z);
+  for (let k = 0; k < WCN; k++) { const lo = WCF[k * 4], fl = WCF[k * 4 + 1]; if (fl < 1 && lo > h) h = lerp(lo, h, fl) }
+  for (let k = 0; k < WCN; k++) { const hi = WCF[k * 4 + 2], fc = WCF[k * 4 + 3]; if (fc < 1 && hi < h) h = lerp(hi, h, fc) }
   return h;
 }
-/* the creek: a channel cut below its own water line */
+/* ponds: a bowl below the water line, a shore that rises gently from it. P.F: how far out the banks reach, longer
+   where the pond lies deep below the land around it, so its sides stay walkable slopes */
+/* how much the land around a would-be pond rises above its water: ponds only go where the ground holds them gently */
+function pondRise(P) {
+  let up = 0;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; up = max(up, hDry(P.x + cos(a) * (P.R * 1.15 + 14), P.z + sin(a) * (P.R * 1.15 + 14)) - P.L) }
+  return up;
+}
+/* how far out the banks reach: until the bank (rising .3 m a metre) stands above all the land around, then a fade
+   over the last 8 m that changes nothing (a fade across land still above the bank would make a steep step) */
+function pondReach(P) {
+  let up = 0;
+  for (const o of [4, 10, 18, 28, 40]) for (let i = 0; i < 12; i++) {
+    const a = (i + .5 * (o & 1)) / 12 * TAU, r = P.R * 1.15 + o;
+    up = max(up, hDry(P.x + cos(a) * r, P.z + sin(a) * r) - P.L);
+  }
+  return clamp(10 + up / .3, 16, 70);
+}
+function pondAdd(P) {
+  P.F = pondReach(P);
+  PONDS.push(P);
+  const m = P.R * 1.15 + P.F + 2;
+  fgAdd(P.x - m, P.z - m, P.x + m, P.z + m, 'po', P);
+}
+function pondDist(P, x, z) { return hypot(x - P.x, z - P.z) * (1 + .12 * n2(x / 9 + P.k, z / 9)) }
+function pondShape(P, x, z, h) {
+  const d = pondDist(P, x, z);
+  if (d > P.R + P.F) return;
+  if (d < P.R) {
+    const q = d / P.R, bed = P.L + WEDGE - (P.D + WEDGE) * (1 - q * q) - .12 * (1 - q * q) * (n2(x / 7 + P.k, z / 7) * .5 + .5);
+    wcPush(bed, 0, bed, 0);
+  } else {
+    const o = d - P.R;
+    wcPush(P.L + WEDGE + .05 * o, smooth(2, 7, o), P.L + WEDGE + .3 * o + wallUp(o, P.F, 22, .016), smooth(P.F - 8, P.F, o));
+  }
+}
+/* the creek: a channel cut below its own water line. Segments carry .ci (which creek) and .i (index along it) */
 function segD(s, x, z) {
   const ax = s.a[0], az = s.a[1], bx = s.b[0] - ax, bz = s.b[1] - az;
   const t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz));
   return hypot(x - ax - bx * t, z - az - bz * t);
 }
-function creekCarve(s, x, z, h, noBank) {
-  const ax = s.a[0], az = s.a[1], bx = s.b[0] - ax, bz = s.b[1] - az, L2 = bx * bx + bz * bz;
-  const t = clamp(((x - ax) * bx + (z - az) * bz) / L2), d = hypot(x - ax - bx * t, z - az - bz * t);
-  const w = lerp(s.wa, s.wb, t);
-  if (d > w + 12) return h;
-  const lv = lerp(s.la, s.lb, t);
-  if (d < w) return min(h, lv - .18 - s.D * (1 - (d / w) ** 2));
-  const bank = lv + .12 + (d - w) * .5;
-  const hb = noBank ? min(h, bank) : max(min(h, bank), lv + .1);
-  return lerp(hb, h, smooth(w + 2, w + 12, d));
-}
-/* water surface height at (x,z), or null on dry land */
-function waterAt(x, z) {
-  const c = FGRID.get(fgk(x, z));
-  if (!c) return null;
-  for (const P of c.po) if (hypot(x - P.x, z - P.z) < P.R + 2) return P.L;
-  for (const s of c.cr) {
-    const ax = s.a[0], az = s.a[1], bx = s.b[0] - ax, bz = s.b[1] - az;
-    const t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz));
-    if (hypot(x - ax - bx * t, z - az - bz * t) < lerp(s.wa, s.wb, t) + .6) return lerp(s.la, s.lb, t);
+function creekShapes(list, x, z) { runBlend(list, x, z, 0) }
+function creekShape(s, t, d, x, z) {
+  const w = lerp(s.wa, s.wb, t), lv = lerp(s.la, s.lb, t);
+  if (d < w) {
+    const q = d / w;
+    RSH.lo = RSH.hi = lv + WEDGE - (s.D + WEDGE) * (1 - q * q) - .06 * (1 - q * q) * (n2(x / 6 + 7, z / 6) * .5 + .5); RSH.fl = RSH.fc = 0;
+  } else {
+    const o = d - w;
+    RSH.lo = lv + WEDGE + .05 * o; RSH.fl = smooth(1.5, 5, o); RSH.hi = lv + WEDGE + .32 * o + wallUp(o, s.cr - w, 16, .025); RSH.fc = smooth(s.cr - 6, s.cr, d);
   }
-  return null;
 }
+/* waterAt(x, z), the water surface height or null, lives in 36-water-data with the rest of the water queries */
 
 function fgAdd(x0, z0, x1, z1, key, f) {
   for (let i = floor(x0 / FG); i <= floor(x1 / FG); i++) for (let j = floor(z0 / FG); j <= floor(z1 / FG); j++) {
     const k = i * 65536 + j;
     let c = FGRID.get(k);
-    if (!c) FGRID.set(k, c = { cl: [], po: [], cr: [] });
+    if (!c) FGRID.set(k, c = { cl: [], po: [], cr: [], rv: [], gu: [] });
     c[key].push(f);
   }
 }
@@ -166,7 +220,7 @@ function polyDist(P, x, z) {
 /* ---- generation ---- */
 function buildLayout(land) {
   const R = rng((SEED * 2654435761 >>> 0) ^ 0x5eed);
-  CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
+  RIML = null; CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
   const sites = REGL.filter(r => r.S);
   const farFromSites = (x, z, m) => sites.every(r => hypot(x - r.x, z - r.z) > (r.R || 8) + m);
   const inDisc = (x, z, m) => hypot(x, z) < WORLD_R - m;
@@ -183,60 +237,24 @@ function buildLayout(land) {
     fgAdd(C.x - C.R - 42, C.z - C.R - 42, C.x + C.R + 42, C.z + C.R + 42, 'cl', C);
   }
 
+  /* rivers pick their courses first; their profiles wait for the trails and the road they cross (35-rivers) */
+  riverPaths(R, land, sites);
+
   /* ponds sit in hollows */
-  const nPo = land == 0 ? 2 : 3;
+  const nPo = land == 0 ? 5 : land == 2 ? 7 : 6;
   for (let k = 0, tries = 0; k < nPo && tries < 300; tries++) {
     const a = R() * TAU, r = 160 + R() * (WORLD_R - 330), x = cos(a) * r, z = sin(a) * r;
     if (!farFromSites(x, z, 60) || PONDS.some(p => hypot(p.x - x, p.z - z) < 220)) continue;
     if (CLIFFS.some(C => hypot(C.x - x, C.z - z) < C.R + 70)) continue;
+    if (RIVERS.some(Q => { for (let i = 0; i < Q.n; i += 2) if (hypot(Q.X[i] - x, Q.Z[i] - z) < 75) return true })) continue;   /* rivers have their own valleys */
     let ring = 0; for (let i = 0; i < 8; i++) ring += hPre(x + cos(i) * 40, z + sin(i) * 40);
     if (hPre(x, z) > ring / 8 + .5 && tries < 220) continue;   // prefer low ground
     const P = { x, z, R: 13 + R() * 15, D: 1.2 + R() * 1.2, k: R() * 40 };
-    P.L = hPre(x, z) - .4;
-    PONDS.push(P);
-    fgAdd(x - P.R - 20, z - P.R - 20, x + P.R + 20, z + P.R + 20, 'po', P);
-  }
-
-  /* the creek runs downhill from a spring until it finds a pond, a hollow or the rim */
-  for (let n = 0, tries = 0; n < (land == 2 ? 1 : 2) && tries < 40; tries++) {
-    const a = R() * TAU, r = 250 + R() * 500;
-    let x = cos(a) * r, z = sin(a) * r;
-    if (!farFromSites(x, z, 40)) continue;
-    const pts = [[x, z]];
-    let dir = R() * TAU, lv = hPre(x, z) - .5;
-    const lvs = [lv];
-    let end = null;
-    for (let i = 0; i < 300; i++) {
-      const e = 3, gx = hPre(x + e, z) - hPre(x - e, z), gz = hPre(x, z + e) - hPre(x, z - e);
-      const want = atan2(-gx, -gz);           // straight downhill (x,z order matches sin/cos below)
-      const g = hypot(gx, gz);
-      dir = dampA(dir, want, g > .05 ? 1.2 : .25, 1) + (R() - .5) * .35;
-      x += sin(dir) * 7; z += cos(dir) * 7;
-      if (!farFromSites(x, z, 18) || CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 16)) break;
-      lv = min(lv - .025, hPre(x, z) - .45);
-      pts.push([x, z]); lvs.push(lv);
-      if (rimDist(x, z) > -150) { end = 'rim'; break }
-      const P = PONDS.find(p => hypot(p.x - x, p.z - z) < p.R);
-      if (P) { end = P; break }
-    }
-    if (pts.length < 25) continue;
-    if (end == null && PONDS.length < 5) {     // it pools where it stops
-      const P = { x, z, R: 10 + R() * 8, D: 1, k: R() * 40, L: lv + .05 };
-      PONDS.push(P); fgAdd(x - P.R - 20, z - P.R - 20, x + P.R + 20, z + P.R + 20, 'po', P);
-      end = P;
-    }
-    if (end && end.L != null) {               // the creek must arrive above the pond's water line
-      for (let i = 0; i < lvs.length; i++) lvs[i] = max(lvs[i], end.L + (lvs.length - 1 - i) * .02);
-    }
-    const W0 = .8 + R() * .4, W1 = 1.8 + R() * 1.4;
-    const segs = [];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const s = { a: pts[i], b: pts[i + 1], la: lvs[i], lb: lvs[i + 1], wa: lerp(W0, W1, i / pts.length), wb: lerp(W0, W1, (i + 1) / pts.length), D: .45 + .35 * i / pts.length };
-      segs.push(s);
-      fgAdd(min(s.a[0], s.b[0]) - 16, min(s.a[1], s.b[1]) - 16, max(s.a[0], s.b[0]) + 16, max(s.a[1], s.b[1]) + 16, 'cr', s);
-    }
-    CREEKS.push({ pts, lvs, segs, end: end == 'rim' ? 'rim' : 'pond' });
-    n++;
+    /* the water stands below the lowest point of its rim, so it never needs a dam on a slope */
+    P.L = hDry(x, z) - .4;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = P.R * 1.15 + 1.5; P.L = min(P.L, hDry(x + cos(a) * r, z + sin(a) * r) - .3) }
+    if (pondRise(P) > 7) continue;               /* not on a steep hillside */
+    pondAdd(P); k++;
   }
 
   /* the road: an old county road that crosses the forest from rim to rim */
@@ -260,9 +278,11 @@ function buildLayout(land) {
     const o = r.t == 'wreck' ? 4.6 : 4.2;
     const nxp = px - dz / l * o * side, nzp = pz + dx / l * o * side;
     if (!farFromSites(nxp, nzp, 0) && sites.some(s => s !== r && hypot(s.x - nxp, s.z - nzp) < 30)) continue;
-    r.x = nxp; r.z = nzp;
+    r.x = nxp; r.z = nzp; r.verge = { side, o };
     r.yaw = atan2(dx, dz) + (r.t == 'lamp' ? (side > 0 ? -PI / 2 : PI / 2) : (R() - .5) * .5 + (R() < .5 ? PI : 0));
   }
+  /* a building's levelled ground would bury a river: sites too near one move out of its valley (35-rivers) */
+  riverClearSites(sites);
 
   /* trails: a spanning tree over the sites, the overlook and the ponds, plus spurs to the road */
   {
@@ -288,6 +308,77 @@ function buildLayout(land) {
       TRAILS.push({ pts, w: .85 + R() * .3 });
     }
   }
+
+  riverProfiles(R); RIML = null;   /* (the lip runs differently where they pour over it) */
+
+  /* the creek runs downhill from a spring until it finds a pond, a hollow or the rim */
+  for (let n = 0, tries = 0; n < (land == 2 ? 1 : 2) && tries < 40; tries++) {
+    const a = R() * TAU, r = 250 + R() * 500;
+    let x = cos(a) * r, z = sin(a) * r;
+    if (!farFromSites(x, z, 40)) continue;
+    { const w = waterSample(x, z, WQs, 0); if (w && w.out < 30) continue }
+    const pts = [[x, z]];
+    let dir = R() * TAU, lv = hFeat(x, z) - .5;
+    const lvs = [lv];
+    let end = null;
+    for (let i = 0; i < 300; i++) {
+      const e = 3, gx = hPre(x + e, z) - hPre(x - e, z), gz = hPre(x, z + e) - hPre(x, z - e);
+      const want = atan2(-gx, -gz);           // straight downhill (x,z order matches sin/cos below)
+      const g = hypot(gx, gz);
+      /* (a creek never doubles back on itself in one step: a hairpin makes the channel's two sides fight over the bank) */
+      { const nd = dampA(dir, want, g > .05 ? 1.2 : .25, 1) + (R() - .5) * .35, dd = atan2(sin(nd - dir), cos(nd - dir)); dir += clamp(dd, -.55, .55) }
+      x += sin(dir) * 7; z += cos(dir) * 7;
+      if (!farFromSites(x, z, 30) || CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 16)) { [x, z] = pts[pts.length - 1]; break }
+      const g0 = hFeat(x, z) - .45;                   /* hFeat: river valleys and earlier creeks are already cut */
+      if (g0 > lv + 1) { [x, z] = pts[pts.length - 1]; break }   /* the land rises ahead: no canyons, it pools here instead */
+      /* the land falls away faster than a creek can cut down (a valley wall, a steep hillside): it soaks away here rather
+         than gouge a ravine whose sides nobody could walk */
+      if (g0 < lv - 2.4) { [x, z] = pts[pts.length - 1]; break }
+      /* circling in a hollow: it pools here */
+      let back = false; for (let k = 0; k < pts.length - 6; k++) if (hypot(pts[k][0] - x, pts[k][1] - z) < 24) { back = true; break }
+      if (back) { [x, z] = pts[pts.length - 1]; break }
+      lv = min(lv - .025, g0);
+      pts.push([x, z]); lvs.push(lv);
+      if (rimDist(x, z) > -150) { end = 'rim'; break }
+      const P = PONDS.find(p => hypot(p.x - x, p.z - z) < p.R);
+      if (P) { end = P; break }
+      const w = waterSample(x, z, WQs, 0);          /* a tributary: it ends where it meets a river */
+      if (w && w.k == 1 && w.out < 0) { end = { L: w.L, river: 1 }; break }
+      /* ... or where it meets an earlier creek */
+      let cm = null; for (const C of CREEKS) for (const s of C.segs) if (segD(s, x, z) < max(s.wa, s.wb) + 1) cm = s;
+      if (cm) { const t = clamp(((x - cm.a[0]) * (cm.b[0] - cm.a[0]) + (z - cm.a[1]) * (cm.b[1] - cm.a[1])) / ((cm.b[0] - cm.a[0]) ** 2 + (cm.b[1] - cm.a[1]) ** 2)); end = { L: lerp(cm.la, cm.lb, t), river: 1 }; break }
+    }
+    if (pts.length < 25) continue;
+    if (end == null) {                        // it pools where it stops
+      const P = { x, z, R: 10 + R() * 8, D: 1, k: R() * 40, L: lv + .05 };
+      for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = P.R * 1.15 + 1.5; P.L = min(P.L, hFeat(x + cos(a) * r, z + sin(a) * r) - .3) }
+      if (pondRise(P) < 9 && !PONDS.some(Q => hypot(Q.x - P.x, Q.z - P.z) < Q.R * 1.15 + P.R * 1.15 + 14)) { pondAdd(P); end = P }
+    }
+    if (end && end.L != null) {               // the creek must arrive above the pond's water line
+      for (let i = 0; i < lvs.length; i++) lvs[i] = max(lvs[i], end.L + .03);
+    }
+    const W0 = .8 + R() * .4, W1 = 1.8 + R() * 1.4;
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      /* with nowhere to go it soaks away into the ground: narrower and shallower over its last fifty metres */
+      const ta = end ? 1 : smooth(0, 7, pts.length - 1 - i), tb = end ? 1 : smooth(0, 7, pts.length - 2 - i);
+      const s = { a: pts[i], b: pts[i + 1], la: lvs[i], lb: lvs[i + 1], wa: lerp(W0, W1, i / pts.length) * lerp(.15, 1, ta), wb: lerp(W0, W1, (i + 1) / pts.length) * lerp(.15, 1, tb), D: (.45 + .35 * i / pts.length) * lerp(.1, 1, ta), ci: CREEKS.length, i };
+      /* how far its banks reach: until they (rising .32 m a metre) stand above the land beside it */
+      let g = 0; const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], l = hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, w = max(s.wa, s.wb);
+      for (const f of [0, .5, 1]) for (const o of [w + 4, w + 10, w + 20, w + 32]) for (const sg of [-1, 1]) g = max(g, hDry(s.a[0] + dx * f + nx * o * sg, s.a[1] + dz * f + nz * o * sg));
+      s.cr = min(44, w + 9 + max(0, g - max(s.la, s.lb) - WEDGE) / .32);
+      segs.push(s);
+    }
+    /* changing slowly along the creek (a moving maximum, then an average), so neighbouring segments agree */
+    { const m = segs.map((_, i) => { let v = 0; for (let j = max(0, i - 3); j <= min(segs.length - 1, i + 3); j++) v = max(v, segs[j].cr); return v });
+      segs.forEach((s, i) => { let v = 0, k = 0; for (let j = max(0, i - 3); j <= min(segs.length - 1, i + 3); j++) { v += m[j]; k++ } s.cr = v / k;
+        fgAdd(min(s.a[0], s.b[0]) - s.cr - 2, min(s.a[1], s.b[1]) - s.cr - 2, max(s.a[0], s.b[0]) + s.cr + 2, max(s.a[1], s.b[1]) + s.cr + 2, 'cr', s) }) }
+    CREEKS.push({ pts, lvs, segs, end: end == 'rim' ? 'rim' : end && end.river ? 'river' : end ? 'pond' : 'sink' });
+    n++;
+  }
+
+  waterIndex();
+  gulliesBuild();
 }
 
 /* ---- the world mask: R trail, G wet ground, B road, A cleared ground ---- */
@@ -317,10 +408,35 @@ function rasterMask() {
   };
   for (const T of TRAILS) stamp(T.pts, T.w, 1.4, 0), stamp(T.pts, T.w + 1.5, 2, 3);
   if (ROAD) stamp(ROAD.pts, ROAD.w, 1.2, 2), stamp(ROAD.pts, ROAD.w + 3, 3, 3);
-  for (const C of CREEKS) for (const s of C.segs) stamp([s.a, s.b], s.wb + 1.2, 3, 1), stamp([s.a, s.b], s.wb + 3, 3, 3);
+  /* the path on and off each bridge, and no trees in its way */
+  for (const S of SPANS) { for (const P of S.path) stamp(P, S.k == 'road' ? 2.2 : .8, 1.3, 0), stamp(P, 1.9, 1.5, 3); stamp(spEnds(S, 1).map(e => [e[0], e[2]]), S.hw + 1.7, 1.6, 3) }
+  for (const P of natLines()) stamp(P, 1.3, 1.4, 3);
+  /* gullies: bare earth down in them, no trees in the bottom */
+  for (const g of GULLIES) stamp(g.pts, .6, 1.6, 3), stamp(g.pts, .3, 1.9, 1, .3);
+  /* G: up to .5 = how wet the ground is; above .5 = under water or on a gravel bar, from silt (.5) to clean gravel (1) */
+  for (const C of CREEKS) for (const s of C.segs) stamp([s.a, s.b], s.wb + 1.2, 3, 1, .5), stamp([s.a, s.b], s.wb * .85, .5, 1, .95), stamp([s.a, s.b], s.wb + 3, 3, 3);
   for (const P of PONDS) {
     const pts = []; for (let i = 0; i <= 24; i++) pts.push([P.x + cos(i / 24 * TAU) * P.R, P.z + sin(i / 24 * TAU) * P.R]);
-    stamp(pts, 2.5, 4, 1); stamp([[P.x, P.z], [P.x + .01, P.z]], P.R + 4, 4, 3);
+    stamp(pts, 2.5, 4, 1, .5); stamp([[P.x, P.z], [P.x + .01, P.z]], P.R, 1, 1, .56); stamp([[P.x, P.z], [P.x + .01, P.z]], P.R + 4, 4, 3);
+  }
+  /* rivers: the bed by reach (silty pools, gravel fords and rapids), gravel bars inside the bends, wet margins */
+  {
+    const seen = new Uint8Array(MASK_N * MASK_N), o = {};
+    for (const Rv of RIVERS) for (let i = 0; i < Rv.n - 1; i++) {
+      const W = max(Rv.WL[i], Rv.WR[i]) + 8;
+      const i0 = floor(((min(Rv.X[i], Rv.X[i + 1]) - W) / MASK_W + .5) * MASK_N), i1 = ceil(((max(Rv.X[i], Rv.X[i + 1]) + W) / MASK_W + .5) * MASK_N);
+      const j0 = floor(((min(Rv.Z[i], Rv.Z[i + 1]) - W) / MASK_W + .5) * MASK_N), j1 = ceil(((max(Rv.Z[i], Rv.Z[i + 1]) + W) / MASK_W + .5) * MASK_N);
+      for (let j = max(0, j0); j <= min(MASK_N - 1, j1); j++) for (let q = max(0, i0); q <= min(MASK_N - 1, i1); q++) {
+        const id = j * MASK_N + q; if (seen[id]) continue; seen[id] = 1;
+        const x = (q + .5) * px - MASK_W / 2, z = (j + .5) * px - MASK_W / 2, w = waterSample(x, z, o, 0);
+        if (!w || w.k != 1) continue;
+        const Q = WQ.R, gr = rvI(Q, 'GR', WQ.i, WQ.t), bs = rvI(Q, WQ.u >= 0 ? 'BL' : 'BR', WQ.i, WQ.t), out = w.out;
+        let g = out < 0 ? .5 + .5 * gr : .5 * (1 - smooth(0, 3.5, out));
+        if (out >= 0 && bs < .14) g = max(g, (.62 + .3 * smooth(.14, .05, bs)) * (1 - smooth(2, 6, out)));
+        const k = id * 4;
+        MASK[k + 1] = max(MASK[k + 1], g * 255); MASK[k + 3] = max(MASK[k + 3], (1 - smooth(3, 8, out)) * 255);
+      }
+    }
   }
   for (const p of PROPS) { const T = PT[p.k]; if (T && T.clear) stamp([[p.x, p.z], [p.x + .01, p.z]], T.clear, 1.5, 3) }
   if (gl) {

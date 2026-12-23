@@ -50,14 +50,6 @@ function labPeople(L) {
   C('lunge', i => { const d = .75, x = vox({ dur: d, len: 80, wide: 1.6, f0: [[0, 55], [.2, 92], [d, 40]], shape: [[0, 'o'], [.2, 'A'], [d, 'u']], amp: [[0, 0], [.1, 1], [.4, .6], [d, 0]], tense: .95, breath: .8, rough: .9, am: 29, amd: .6 }); const w = biq(noise(d), 'bp', 420, .8); envl(w, [[0, 0], [.18, 1], [.34, .5], [d, 0]]); return fade(norm(biq(drive(layer([[x, 0, 1], [w, 0, .6]], d), 1.5), 'lp', 3600, .6), .9), .004, .15) });
   /* it has heard people call for help. it gets the tune almost right */
   C('mimic', i => { const d = 1.7, b = [170, 215, 190][i], x = vox({ dur: d, len: [44, 40, 48][i], wide: 1.15, f0: [[0, b], [.14, b * 1.5], [.42, b * 1.32], [.6, b * 1.1], [.95, b * 1.22], [1.25, b * 1.75], [d, b * .62]], shape: [[0, 'e'], [.16, 'e'], [.34, 'l'], [.46, 'm'], [.62, 'm'], [.82, 'i'], [1.2, 'i'], [d, 'u']], amp: [[0, 0], [.07, .8], [.3, .7], [.46, .02], [.64, .4], [.9, .9], [1.3, .7], [d, 0]], voice: [[0, 0], [.06, 1], [d, 1]], tense: .7, breath: [[0, 1.4], [.08, .25], [d, .8]], rough: [[0, .1], [.6, .35], [d, .95]], jit: .03, wob: .16 }); const z = vox({ dur: d, len: 84, wide: 1.5, f0: [[0, 40], [d, 33]], shape: [[0, 'u'], [d, 'm']], amp: [[0, 0], [.5, .6], [d, 1]], voice: .7, breath: .9, rough: .9, am: 21, amd: .8 }); return fade(norm(biq(layer([[x, 0, 1], [z, 0, .28]], d), 'lp', 3800, .6), .9), .01, .2) });
-  /* a long call that carries for kilometres: a howl from a throat far too big, with a second voice a tritone above */
-  C('howl', i => {
-    const d = rr(4.6, 5.6), b = [1, .9, 1.12][i];
-    const x = vox({ dur: d, len: 80, wide: 1.5, f0: [[0, 62 * b], [.7, 140 * b], [1.6, 186 * b], [d * .62, 172 * b], [d * .82, 118 * b], [d, 54 * b]], shape: [[0, 'u'], [.9, 'o'], [1.9, 'A'], [d * .65, 'o'], [d, 'u']], amp: [[0, 0], [.6, .7], [1.6, 1], [d * .75, .85], [d, 0]], tense: .85, breath: [[0, .7], [1.5, .35], [d, .9]], rough: [[0, .35], [2, .6], [d, .9]], jit: .025, shim: .15, wob: .1 });
-    const y = vox({ dur: d, len: 56, wide: 1.2, f0: [[0, 88 * b], [.9, 196 * b], [1.8, 262 * b], [d * .62, 244 * b], [d * .85, 160 * b], [d, 75 * b]], shape: [[0, 'u'], [1.2, 'o'], [d * .5, 'u'], [d, 'u']], amp: [[0, 0], [1.1, .45], [2.2, .6], [d * .8, .4], [d, 0]], tense: .8, breath: .5, rough: .5, jit: .02, wob: .2 });
-    const z = vox({ dur: d, len: 90, wide: 1.8, f0: [[0, 30 * b], [1.5, 46 * b], [d, 26 * b]], shape: [[0, 'o'], [d, 'u']], amp: [[0, 0], [1, .8], [d * .8, .6], [d, 0]], tense: .9, breath: .6, rough: .9, am: 23, amd: .7 });
-    return fade(norm(biq(biq(drive(layer([[x, 0, 1], [y, .25, .4], [z, 0, .5]], d + .3), 1.4), 'pk', 120, .8, 5), 'lp', 3200, .6), .95), .05, .9);
-  }, 3, 4);
   /* up close: lips back, a fast wet flutter, teeth knocking together */
   C('snarl', i => {
     const d = rr(1.2, 1.6), b = rr(.9, 1.15);

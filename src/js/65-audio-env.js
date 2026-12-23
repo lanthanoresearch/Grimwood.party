@@ -1,6 +1,7 @@
 /* ===== Where you are, what is between you and a sound, what you are standing on =====
    Reads the world (trees from already-built chunks only, so sound never forces terrain generation),
-   the layout (cliffs, the rim, water, the mask) and buildings. */
+   the layout (cliffs, the rim, the mask) and buildings. Only for the ears of whoever plays here: what the creature and the
+   AI hear is worked out elsewhere (wxEar, 53d-noise) and never from this. */
 
 /* trees near (x, z), but only from chunks that already exist */
 function auTrees(x, z, f) {
@@ -13,7 +14,6 @@ function auTrees(x, z, f) {
 }
 /* inside a barn or cabin? returns the region or null */
 function auInside(p) {
-  if (typeof structAt != 'function') return null;
   const s = structAt(p[0], p[2]); if (!s || !HOUSE[s.t]) return null;
   const [u, w] = toLoc(s, p[0], p[2]), B = HOUSE[s.t];
   return abs(u) < B.w && abs(w) < B.l && p[1] < s.h + B.h + .3 ? s : null;
@@ -42,9 +42,10 @@ function auOcc(a, b) {
   const ia = auInside(a), ib = auInside(b);
   if (ia !== ib) { const s = ia || ib, p = ia ? b : a; wall = auDoor(s, p) || auDoor(s, ia ? a : b) ? .45 : 1 }
   trees = min(trees, 14);
-  let g = pow(.965, trees), lp = 20000 * pow(.86, trees);
-  if (hill > 0) { const k = min(1, hill / 4); g *= 1 - .55 * k; lp = min(lp, lerp(2500, 550, k)) }
-  if (wall) { g *= 1 - .65 * wall; lp = min(lp, lerp(4000, 800, wall)) }
+  /* it dulls a sound far more than it weakens it: nothing that used to be heard may go missing */
+  let g = pow(.985, trees), lp = 20000 * pow(.88, trees);
+  if (hill > 0) { const k = min(1, hill / 4); g *= 1 - .25 * k; lp = min(lp, lerp(4000, 900, k)) }
+  if (wall) { g *= 1 - .3 * wall; lp = min(lp, lerp(4000, 1000, wall)) }
   return { g, lp: max(300, lp) };
 }
 /* for a new sound: a real ray while this frame's budget lasts, then a guess from distance and how dense the woods are */
@@ -52,11 +53,11 @@ function auOccOf(p) {
   if (!AU.ear) return { g: 1, lp: 20000 };
   if (AU.rayLeft > 0) { AU.rayLeft--; return auOcc(AU.ear, p) }
   const n = min(14, dist(AU.ear, p) / 100 * 5 * (AUE.dens * .6 + .25));
-  return { g: pow(.965, n), lp: max(300, 20000 * pow(.86, n)) };
+  return { g: pow(.985, n), lp: max(300, 20000 * pow(.88, n)) };
 }
 
 /* ---- the place around you: which reverb, how dense, how near the cliffs and the drop ---- */
-const AUE = { dens: .4, w: { open: 1 }, rimD: 1e9, cliffD: 1e9, cliffP: null, rimP: null, inside: null, region: null, t: -1, water: 1e9, waterP: null };
+const AUE = { dens: .4, w: { open: 1 }, rimD: 1e9, cliffD: 1e9, cliffP: null, rimP: null, inside: null, region: null };
 function auProbe(p) {
   /* trees within ~14 m (from five points, each counted once) */
   const st = ++auStamp; let n = 0;
@@ -81,14 +82,7 @@ function auProbe(p) {
   const w = { open: max(.05, 1 - fi - de), dense: de, field: fi * .9, cliff: cl * 1.6 };
   if (AUE.inside) { const k = AUE.inside.t == 'barn' ? 'barn' : 'cabin'; for (const q in w) w[q] *= .12; w[k] = 1 }
   AUE.w = w;
-  /* the nearest water you can hear */
-  let wd = 1e9, wp = null;
-  const near = (x, z, P) => { const d = hypot(x - p[0], z - p[2]); if (d < wd) { wd = d; wp = P } };
-  for (const C of auWaters()) { for (let i = 0; i < C.pts.length - 1; i++) { const a = C.pts[i], b = C.pts[i + 1], bx = b[0] - a[0], bz = b[1] - a[1], u = clamp(((p[0] - a[0]) * bx + (p[2] - a[1]) * bz) / (bx * bx + bz * bz || 1)); near(a[0] + bx * u, a[1] + bz * u, C) } }
-  AUE.water = wd; AUE.waterP = wp;
 }
-/* creeks, and rivers if the world has them */
-function auWaters() { const a = typeof CREEKS != 'undefined' ? CREEKS : []; return typeof RIVERS != 'undefined' && Array.isArray(RIVERS) ? a.concat(RIVERS.filter(r => r && r.pts)) : a }
 /* the cliff echo: a slap back off rock, panned to where the rock is */
 function auEcho(dt, ear, fwd) {
   const c = AU.ctx, t = c.currentTime;
@@ -103,7 +97,7 @@ function auEcho(dt, ear, fwd) {
 }
 /* discrete echoes of one loud sound (a shot, a roar): virtual copies at the rock that sent it back */
 function auEchoes(bank, src, vol, o = {}) {
-  const ear = AU.ear; if (!ear) return;
+  const ear = AU.ear; if (!ear || !src) return;
   const direct = dist(src, ear), R = [];
   if (AUE.cliffP && AUE.cliffD < 320) R.push([AUE.cliffP, .55 * min(1, AUE.cliffH / 7), 3200]);
   if (AUE.rimD < 350) R.push([AUE.rimP, .32, 900, 160]);
@@ -112,23 +106,24 @@ function auEchoes(bank, src, vol, o = {}) {
   for (const [P, k, lp, extra = 0] of R) {
     const path = dist(src, P) + dist(P, ear) + extra, dl = (path - direct) / 343;
     if (dl < .06 || dl > 4) continue;
-    auPlay(auPick(bank), { bus: o.bus || 'sfx', pos: P, vol: vol * k * min(1, (direct + 10) / (path + 10)) * 1.6, ref: o.ref || 10, delay: dl, lp, send: .9, pri: 2, rate: o.rate || 1, hrtf: false });
+    auPlay(auPick(bank, o.who), { bus: o.bus || 'sfx', pos: P, vol: vol * k * min(1, (direct + 10) / (path + 10)), ref: o.ref || 10, delay: dl, lp, send: .5, pri: 2, rate: o.rate || 1, hrtf: false });
   }
 }
 
-/* ---- what a footstep lands on: the sim says earth/wood/rock/metal/water; earth is refined here ---- */
+/* ---- what a footstep lands on: the sim says earth, wood, plank, rock, stone, metal or water; earth is refined here ---- */
 function auSurface(p, kind) {
-  if (kind == 'wood' || kind == 'rock' || kind == 'metal') return kind;
-  const x = p[0], z = p[2], wl = typeof waterAt == 'function' ? waterAt(x, z) : null;
+  if (kind == 'stone') return 'rock';
+  if (kind == 'wood' || kind == 'plank' || kind == 'rock' || kind == 'metal') return kind;
+  if (!p) return 'leaves';
+  const x = p[0], z = p[2], wl = waterAt(x, z);
+  /* deeper than the ankle the water itself makes the sound (38c), the ground under it none */
   if (wl != null && wl > p[1] - .08) return wl - p[1] > .3 ? 'wade' : 'splash';
   if (kind == 'water') return 'splash';
-  if (typeof maskAt == 'function') {
-    if (maskAt(x, z, 2) > .45) return 'gravel';
-    if (maskAt(x, z, 0) > .45) return 'dirt';
-    if (maskAt(x, z, 1) > .5) return 'mud';
-  }
+  if (maskAt(x, z, 2) > .45) return 'gravel';
+  if (maskAt(x, z, 0) > .45) return 'dirt';
+  if (maskAt(x, z, 1) > .5) return 'mud';
   const [r] = regionAt(x, z), T = RT[r.t] || {};
-  if (T.clr > 30 || r.t == 'field') return 'grass';
+  if (T.clr > 30) return 'grass';
   if (r.S && hypot(x - r.x, z - r.z) < r.R + 4) return 'dirt';
   if (r.t == 'pine' || r.t == 'fir') return n2(x / 9, z / 9) > .3 ? 'leaves' : 'needles';
   if (r.t == 'rocks') return n2(x / 7, z / 7) > .2 ? 'dirt' : 'leaves';

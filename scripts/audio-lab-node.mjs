@@ -1,4 +1,4 @@
-// Runs the sound lab (src/js/60..63) in Node, outside the browser: times every job and reports levels.
+// Runs the sound lab (src/js/60..63b) in Node, outside the browser: times every job and reports levels.
 // Usage: node scripts/audio-lab-node.mjs [filter-regex]
 // Used by scripts/test-audio.mjs too (export runLab).
 import {readFileSync} from 'node:fs';
@@ -6,19 +6,19 @@ import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export function labSource() {
-  const files = ['60-audio.js', '61-audio-voices.js', '62-audio-things.js', '63-audio-nature.js'];
+  const files = ['60-audio.js', '61-audio-voices.js', '62-audio-things.js', '63-audio-nature.js', '63b-audio-wild.js'];
   return files.map(f => readFileSync(join(root, 'src/js', f), 'utf8')).join('\n');
 }
 export function runLab(filter = null, onJob = null) {
   const src = labSource();
   // only the function declarations are needed: soundLab, labPeople, labThings, labNature, labAll, labHash
-  const mk = new Function('navigator', 'Worker', src + '\nreturn {soundLab, labAll, labHash};');
+  const mk = new Function('navigator', 'Worker', src + '\nreturn {labAll:()=>labAll(labParts()), labHash};');
   const {labAll, labHash} = mk({hardwareConcurrency: 1}, null);
   const L = labAll(), out = {};
   for (const [n, f, i, , sr] of L.J) {
     if (filter && !filter.test(n)) continue;
     L.rate(sr); L.seed(labHash(n) + i * 7919);
-    const t = performance.now(), x = L.trim(n, f(i)), ms = performance.now() - t;
+    const t = process.cpuUsage().user / 1e3, x = L.trim(n, f(i)), ms = process.cpuUsage().user / 1e3 - t;
     x.sr = sr; (out[n] = out[n] || [])[i] = x;
     if (onJob) onJob(n, i, x, ms);
   }

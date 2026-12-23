@@ -1,0 +1,649 @@
+// Grimwood.Party: accounts, friends, presence, invites and push notifications.
+//
+// Accounts are automatic. Every device gets one the first time the game connects ({t:'acct', op:'hello'} with no
+// token): no sign-up, no email, no password. The device keeps a token; the account keeps the name, look, settings,
+// a few totals, the friends and the push subscriptions. To use the same account on another device the player makes
+// a short-lived sign-in code (op 'link', ten minutes, one use) or uses the permanent recovery code (op 'login').
+//
+// Friends: every account has a six-character friend code. A request goes to a code (or to someone you played with,
+// whose code their game passed on); the other side accepts or declines. Friends see each other's presence
+// (offline, in the menus, playing alone, in a lobby, in the woods, between nights) with the game's code, so they can
+// join with one tap, and can invite each other into their game.
+//
+// Notifications: live over the WebSocket while the game is open; Web Push (VAPID; keys made on first run and kept in
+// data/vapid.json) when it is closed or hidden: "<friend> invited you", "<friend> wants to be friends",
+// "<friend> is playing", "<friend> is online". Everything that reaches someone else is rate-limited.
+//
+// The player directory and profiles (op 'dir', 'prof'): everyone with a name is listed, searchable by name (any part,
+// any case) or by friend code (exact). Anyone can send anyone a request; the other side accepts or declines. A decline
+// is quiet: the sender keeps seeing "Asked" until the request runs out (30 days) or they take it back. Block stops
+// someone's requests for good (they are not told) and hides you from them. A profile shows the look, the friend code,
+// achievements, play totals and the build; when they joined, when they started playing and how many friends they have
+// show only if they turned that on (all three are off by default). Online status shows to everyone, friends only or
+// nobody (default: everyone, and to people who are not friends only as "online" or "playing", never the game).
+import {readFile, writeFile, rename, mkdir} from 'node:fs/promises';
+import {createHash, randomBytes} from 'node:crypto';
+import {join} from 'node:path';
+
+const H = s => createHash('sha256').update(String(s)).digest('hex');
+const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';           // no look-alikes (0/O, 1/I/L)
+const randCode = n => Array.from(randomBytes(n), b => CH[b % CH.length]).join('');
+const tokFor = () => randomBytes(24).toString('base64url');
+const rcFor = () => randCode(16).replace(/(.{4})(?!$)/g, '$1-');
+const norm = (s, n) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, n);
+const FC_RE = /^[A-Z0-9]{6}$/;
+const FRIENDS_MAX = 200, REQ_IN_MAX = 100, BLOCK_MAX = 500, ACH_MAX = 400;
+const REQ_TTL = 30 * 864e5;                             // a request (answered "no" or not at all) runs out after 30 days
+const DIR_PAGE = 24;                                    // people per page of the directory
+const PV0 = {made: 0, first: 0, nfr: 0, on: 'all'};      // profile privacy: the optional fields are off by default
+const ON_VIS = ['all', 'fr', 'no'];
+const ACH_RE = /^[A-Za-z0-9_.-]{1,40}$/;
+/* names compared the way people type them: any case, accents and spacing ignored */
+const fold = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const int = (v, lo, hi) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
+const obj = v => v && typeof v == 'object' && !Array.isArray(v) ? v : {};
+const SIGNIN_MS = 10 * 60e3;                            // a sign-in code works for ten minutes, once
+const PLAY_PUSH_GAP = 30 * 60e3;                        // "is playing" at most once per friend per half hour
+const ON_PUSH_GAP = 3 * 3600e3;                         // "is online" at most once per friend every three hours,
+const ON_AWAY = +process.env.GW_ON_AWAY_MS || 10 * 60e3;  // only after ten minutes or more away (not a reload),
+const ON_WAIT = +process.env.GW_ON_WAIT_MS || 15e3;       // and only if they are still on (and not playing) 15 s later
+
+/* a simple sliding-window limit: true while key has had fewer than n hits in the last ms */
+function limiter() {
+  const hits = new Map();
+  setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > 3600e3) hits.delete(k); }, 600e3).unref();
+  const allow = (key, n, ms) => {
+    const now = Date.now(), v = (hits.get(key) || []).filter(t => now - t < ms);
+    if (v.length >= n) { hits.set(key, v); return false; }
+    v.push(now); hits.set(key, v); return true;
+  };
+  allow.drop = key => hits.delete(key);   // forget one key (an invite taken back may be sent again at once)
+  return allow;
+}
+
+/**
+ * @param o.DATA     data folder (accounts.json, vapid.json)
+ * @param o.send     send(ws, obj)
+ * @param o.log      logger
+ * @param o.txt      text cleaner (same rules as limitText in the page)
+ * @param o.clip     clip(value, maxJsonLength) -> value or null
+ * @param o.wss      the WebSocket server (for its clients)
+ * @param o.gameOf   gameOf(code) -> {ph, open, n, cap, name, host} for a live game, else null
+ * @param o.barred   barred(code, account id) -> the host removed them from that game
+ * @param o.unban    unban(code, host's account id, account id): that game's host asks them back in
+ */
+export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, NAME_MAX = 14}) {
+  const FILE = join(DATA, 'accounts.json');
+  let ACC = {byId: {}};
+  const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
+  const signins = new Map();                                        // sign-in code -> {id, exp}
+  const allow = limiter();
+  const lastOff = new Map();                                        // id -> when its presence last went offline
+
+  /* ---------- storage ---------- */
+  try { ACC = JSON.parse(await readFile(FILE, 'utf8')); ACC.byId ||= {}; } catch (e) { ACC = {byId: {}}; }
+  const now0 = Date.now();
+  for (const a of Object.values(ACC.byId)) {
+    // accounts from before friends (made by hand, op 'new') get everything they are missing
+    a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
+    a.made ||= now0; a.seen ||= now0;
+    // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
+    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st);
+    if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
+    byFc.set(a.fc, a.id);
+    for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
+    lastOff.set(a.id, a.seen);
+  }
+  let saveT = null, saving = Promise.resolve();
+  function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => { saving = saving.then(flush); }, 500);
+  }
+  async function flush() {
+    try { await mkdir(DATA, {recursive: true}); const tmp = FILE + '.tmp'; await writeFile(tmp, JSON.stringify(ACC)); await rename(tmp, FILE); }
+    catch (e) { log('could not save accounts', e.message); }
+  }
+  /* play totals: n nights, s survived, k kills as the monster, m nights as the monster, t seconds in the woods,
+     w metres on foot, x hits landed, mp nights on each map, f the first night (when they started playing) */
+  function stOf(st) {
+    st = obj(st);
+    const o = {n: 0, s: 0, k: 0, m: 0, t: 0, w: 0, x: 0, mp: {}, f: 0};
+    for (const k of ['n', 's', 'k', 'm', 't', 'w', 'x', 'f']) o[k] = int(st[k], 0, 1e13);
+    for (const [k, v] of Object.entries(obj(st.mp))) if (/^[0-9]$/.test(k)) o.mp[k] = int(v, 0, 1e7);
+    return o;
+  }
+  function freeFc() { for (let i = 0; i < 1000; i++) { const c = randCode(6); if (!byFc.has(c)) return c; } return randCode(8).slice(0, 6); }
+
+  /* ---------- push (Web Push with VAPID; optional: without the web-push package there is simply no push) ---------- */
+  let wp = null, VAPID = null;
+  try {
+    wp = (await import('web-push')).default;
+    try { VAPID = JSON.parse(await readFile(join(DATA, 'vapid.json'), 'utf8')); } catch (e) {}
+    if (!VAPID || !VAPID.publicKey) {
+      VAPID = wp.generateVAPIDKeys();
+      await mkdir(DATA, {recursive: true}); await writeFile(join(DATA, 'vapid.json'), JSON.stringify(VAPID), {mode: 0o600});
+      log('made new push keys in', join(DATA, 'vapid.json'));
+    }
+  } catch (e) { wp = null; log('push notifications are off (no web-push package):', e.message); }
+  const SUBJECT = process.env.GW_PUSH_SUBJECT || 'https://grimwood.party';
+  // push services are https; plain http (a local test service) only when GW_PUSH_TEST is set
+  const okEndpoint = u => { try { const x = new URL(u); return x.protocol == 'https:' || (process.env.GW_PUSH_TEST && x.protocol == 'http:' && ['127.0.0.1', 'localhost'].includes(x.hostname)); } catch (e) { return false; } };
+  async function pushTo(a, kind, data) {
+    if (!wp || !a.subs.length || a.np[kind] === 0) return 0;
+    /* nothing rings while they are in a game, on this device or another (owner msg 135): what they missed waits in Friends */
+    if (kind != 'test' && inGame(a)) return 0;
+    if (!allow('push:' + a.id, 12, 3600e3)) return 0;                    // nobody gets more than 12 an hour
+    const body = JSON.stringify({k: kind, ff: a.np.ff !== 0, ...data});
+    let n = 0;
+    for (const s of [...a.subs]) {
+      try {
+        const d = wp.generateRequestDetails({endpoint: s.endpoint, keys: s.keys}, body,
+          {vapidDetails: {subject: SUBJECT, publicKey: VAPID.publicKey, privateKey: VAPID.privateKey}, TTL: kind == 'inv' ? 900 : kind == 'on' ? 1800 : 3600, urgency: kind == 'play' || kind == 'on' ? 'normal' : 'high', topic: kind == 'play' || kind == 'on' ? kind + (data.id || '').slice(-8) : undefined});
+        const r = await fetch(d.endpoint, {method: d.method, headers: d.headers, body: d.body, signal: AbortSignal.timeout(10e3)});
+        if (r.status == 404 || r.status == 410) { a.subs = a.subs.filter(x => x !== s); save(); }
+        else if (r.ok) n++;
+        else log('push refused', r.status, new URL(s.endpoint).host);
+      } catch (e) { log('push failed', e.message); }
+    }
+    return n;
+  }
+
+  /* ---------- who is who ---------- */
+  const accOf = ws => ws.acc && ACC.byId[ws.acc] || null;
+  const accByTok = tok => { if (typeof tok != 'string' || tok.length > 80) return null; const id = byTok.get(H(tok)); return id && ACC.byId[id] || null; };
+  const pvOf = a => ({...PV0, ...a.pv});
+  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made,
+    devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length, age: ageView(a)});
+  /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
+     Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
+     never the birthday itself, not even its day. A minor's account cannot be switched to adult before that day; on
+     that day it becomes adult by itself. (An exact day, from an older page or account, is rounded up the same way.) */
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const monthOf = at => { const [y, m, d] = at.split('-').map(Number); if (d === 1) return at; const t = new Date(Date.UTC(y, m, 1)); return t.toISOString().slice(0, 7) + '-01'; };
+  const today = () => new Date().toISOString().slice(0, 10);
+  function ageOfAcc(a) {
+    const g = a && a.age; if (!g) return '';
+    if (g.v == 'm' && DAY_RE.test(g.at) && monthOf(g.at) !== g.at) { g.at = monthOf(g.at); save(); }
+    if (g.v == 'm' && DAY_RE.test(g.at) && g.at <= today()) { a.age = {v: 'a', set: Date.now(), was: 'm'}; save(); }
+    return a.age.v == 'a' ? 'a' : 'm';
+  }
+  const ageView = a => { const v = ageOfAcc(a); return v ? {v, at: v == 'm' ? a.age.at : undefined} : null; };
+  function setAge(a, m) {
+    const cur = ageOfAcc(a), v = m.v == 'a' ? 'a' : m.v == 'm' ? 'm' : '';
+    if (!v) return {err: 'Unknown answer.'};
+    if (cur == 'm' && v == 'a') return {ok: 1, age: ageView(a), kept: 1};   // a minor stays one until the day they turn 18
+    if (v == 'm') {
+      let at = String(m.at || ''); const t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
+      if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
+      at = monthOf(at);
+      a.age = {v: 'm', at, set: Date.now()};
+    } else a.age = {v: 'a', set: Date.now()};
+    save(); return {ok: 1, age: ageView(a)};
+  }
+  const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
+  const isOn = a => !!(socks.get(a.id) && socks.get(a.id).size);
+  // in the woods right now, alone or with others (also with the page in the background: they are still in that night)
+  const inGame = a => ['night', 'solo'].includes(presence(a).st);
+  // someone is "there" when a socket of theirs is open and its page is showing (a hidden tab gets a push instead)
+  const isLooking = a => [...(socks.get(a.id) || [])].some(ws => ws.vis !== 0);
+
+  /* presence: what a friend sees. The best of every device the account is on: a night beats a lobby beats the menus. */
+  const RANK = {off: 0, on: 1, solo: 2, res: 3, lobby: 4, night: 5};
+  function presence(a) {
+    const S = socks.get(a.id);
+    if (!S || !S.size) return {st: 'off', seen: a.seen};
+    let best = {st: 'on'};
+    for (const ws of S) {
+      if (ws.here == 'solo' && RANK.solo > RANK[best.st]) best = {st: 'solo'};
+      for (const code of ws.rooms || []) {
+        const g = gameOf(code); if (!g) continue;
+        const st = g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby';
+        if (RANK[st] >= RANK[best.st]) best = {st, code, g: {name: g.name, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub || undefined, n: g.n, cap: g.cap, open: g.open, full: !!(g.cap && g.n >= g.cap)}};
+      }
+    }
+    return best;
+  }
+  /* what someone may see of a's presence. Friends: everything (where, the game, when last seen), unless a shows it to
+     nobody (then a looks offline). Anyone else: only "online" or "playing", and only if a shows it to everyone. */
+  function presFor(a, viewer) {
+    const on = pvOf(a).on;
+    if (viewer && a.fr[viewer.id]) return on == 'no' ? {st: 'off'} : presence(a);
+    if (on != 'all' || viewer === a) return viewer === a ? presence(a) : null;
+    const st = presence(a).st;
+    return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play'};
+  }
+  /* a look as it is kept and passed on: the parts that decide what a person can do (height, build, wits, feats) stay
+     within what the game allows whatever was sent; the host of a night checks the exact number of points (cleanAp) */
+  const apIn = v => {
+    const ap = clip(v, 4000); if (!ap || typeof ap != 'object' || Array.isArray(ap)) return ap;
+    const o = {...ap}, lim = (k, lo, hi) => { if (o[k] == null) return; const n = +o[k]; if (isFinite(n)) o[k] = Math.min(hi, Math.max(lo, n)); else delete o[k] };
+    lim('h', .8, 1.26); lim('b', -1, 1); lim('wi', -1, 1);
+    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft']; for (const k of F) lim(k, 0, 5);
+    for (let n = F.reduce((q, k) => q + (o[k] ?? 2), 0); n > 14; n--) { const k = F.reduce((m, f) => (o[f] ?? 2) >= (o[m] ?? 2) ? f : m, F[0]); o[k] = (o[k] ?? 2) - 1 }
+    return o;
+  };
+  const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
+  const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
+  const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
+
+  /* tell an account's friends when its presence changes; "is playing" pushes go to friends who are away */
+  function touch(id) {
+    const a = ACC.byId[id]; if (!a) return;
+    const p = presence(a), k = JSON.stringify(p), was = said.get(id);
+    const back = p.code && wasIn(id, p.code);   // back in the game they were just in (a reload, a dropped link): no news
+    if (p.code) lastIn.set(id, {code: p.code, at: Date.now()});
+    if (k == was) return;
+    said.set(id, k);
+    const before = was ? JSON.parse(was).st : 'off';
+    for (const f of others(a)) {
+      tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
+      // opened a lobby or went into the woods (from the menus or offline): "<name> is playing", to friends who are away
+      const joinable = p.st == 'lobby' || p.st == 'night', wasPlaying = before == 'lobby' || before == 'night' || before == 'res';
+      if (joinable && !wasPlaying && !back && pvOf(a).on != 'no' && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0) playPush(f, a, p);
+    }
+    if (p.st == 'off') lastOff.set(id, Date.now());
+    else if (before == 'off' && Date.now() - (lastOff.get(id) || 0) > ON_AWAY) setTimeout(() => onPush(id), ON_WAIT);
+  }
+  /* "is playing" for one game is ONE notification per game, whoever of f's friends are in it ("Bram and 2 others are
+     in Dov's game"): the first friend in sends it, later ones replace it quietly (the same tag, at most a few times),
+     and never for the game f is in or has just left (leaving your own game must not look like an invitation). */
+  const LEFT_MS = 15 * 60e3;
+  const leftAt = new Map();                                          // account id + '>' + code -> when it left that game
+  const lastIn = new Map();                                          // account id -> {code, at}: the game it was last seen in
+  const wasIn = (id, code) => { const l = lastIn.get(id); return !!l && l.code == code && Date.now() - l.at < LEFT_MS; };
+  setInterval(() => { const old = Date.now() - LEFT_MS; for (const [k, t] of leftAt) if (t < old) leftAt.delete(k); for (const [k, l] of lastIn) if (l.at < old) lastIn.delete(k); }, 300e3).unref();
+  /* right after the server starts (a restart or an update) everyone comes back into their games at once: that is no news */
+  const BOOT = Date.now(), BOOT_QUIET = +(process.env.GW_BOOT_QUIET_MS ?? 180e3);
+  const inOrLeft = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code)) || Date.now() - (leftAt.get(f.id + '>' + code) || 0) < LEFT_MS;
+  function playPush(f, a, p) {
+    if (!p.code || inOrLeft(f, p.code) || barred(p.code, f.id) || Date.now() - BOOT < BOOT_QUIET) return;
+    const there = others(f).filter(x => !f.mute[x.id] && pvOf(x).on != 'no' && presence(x).code == p.code).map(x => x.id);
+    if (!there.includes(a.id)) there.unshift(a.id);
+    const g = p.g || {}, gk = 'playg:' + p.code + '>' + f.id;
+    const data = {id: a.id, n: a.name || 'A friend', more: there.length - 1, c: p.code, g: p.st, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined};
+    if (allow(gk, 1, PLAY_PUSH_GAP)) { if (allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP)) pushTo(f, 'play', data); else allow.drop(gk); }
+    else if (allow(gk + ':up', 3, PLAY_PUSH_GAP)) pushTo(f, 'play', {...data, quiet: 1});
+  }
+  /* back after a while away: "<name> is online", to friends who are away. Not when they went straight into a game
+     (the "is playing" notification says more), and not when they were only gone for a moment. */
+  function onPush(id) {
+    const a = ACC.byId[id]; if (!a) return;
+    const st = presence(a).st;
+    if (st == 'off' || st == 'lobby' || st == 'night' || pvOf(a).on == 'no') return;
+    for (const f of others(a))
+      if (!isLooking(f) && !f.mute[a.id] && f.np.on !== 0 && allow('on:' + a.id + '>' + f.id, 1, ON_PUSH_GAP)) pushTo(f, 'on', {id: a.id, n: a.name || 'A friend'});
+  }
+  function tell(a, o) { const S = socks.get(a.id); if (S) for (const ws of S) send(ws, {from: 'server', ...o}); }
+  function bind(ws, a) {
+    if (ws.acc == a.id) return;
+    unbind(ws);
+    ws.acc = a.id; if (!socks.has(a.id)) socks.set(a.id, new Set()); socks.get(a.id).add(ws);
+    a.seen = Date.now(); save();
+    touch(a.id);
+  }
+  function unbind(ws) {
+    const id = ws.acc; if (!id) return;
+    ws.acc = null; const S = socks.get(id);
+    if (S) { S.delete(ws); if (!S.size) socks.delete(id); }
+    const a = ACC.byId[id]; if (a) { a.seen = Date.now(); save(); }
+    touch(id);
+  }
+  /* everything a page needs to draw its friends panel */
+  /* requests: a.rin holds the ones waiting for a's answer, a.dec the ones a declined (a never sees them again; the
+     sender still sees "Asked" until it runs out). Both run out after REQ_TTL. */
+  const asked = (b, a) => b.rin[a.id] || b.dec[a.id] || 0;         // when a asked b (0: not asking)
+  function expire(a) {
+    const old = Date.now() - REQ_TTL; let n = 0;
+    for (const m of [a.rin, a.dec]) for (const [id, at] of Object.entries(m)) if (at < old || !ACC.byId[id]) { delete m[id]; n++; }
+    return n;
+  }
+  const snapshot = a => {
+    expire(a);
+    const rout = [];
+    for (const b of Object.values(ACC.byId)) { const at = asked(b, a); if (at && Date.now() - at < REQ_TTL) rout.push({id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), at}); }
+    return {t: 'fr', from: 'server', op: 'list',
+      fr: others(a).map(f => ({...entry(f, a), since: a.fr[f.id]})),
+      rin: Object.entries(a.rin).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', ap: apOf(ACC.byId[id]), at}).filter(Boolean),
+      rout: rout.sort((x, y) => y.at - x.at).slice(0, 100),
+      blk: Object.entries(a.blk).map(([id, at]) => ACC.byId[id] && {id, fc: ACC.byId[id].fc, name: ACC.byId[id].name || '', at}).filter(Boolean).slice(0, BLOCK_MAX)};
+  };
+
+  function newAccount(ws, m) {
+    const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
+    const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
+      rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
+      dec: {}, blk: {}, pv: {}, ach: {}};
+    a.st = stOf(null); achAdd(a, m.ach);
+    byTok.set(H(tok), id); byFc.set(fc, id); save();
+    return {a, tok, code};
+  }
+  /* achievements the page has unlocked: {id: when}. Only ever added to (an achievement is never lost). */
+  function achAdd(a, v) {
+    let n = Object.keys(a.ach).length;
+    for (const [id, at] of Object.entries(obj(v))) {
+      if (n >= ACH_MAX) break;
+      if (!ACH_RE.test(id) || a.ach[id]) continue;
+      a.ach[id] = int(at, 1, Date.now()) || Date.now(); n++;
+    }
+  }
+  function addTok(a) { const tok = tokFor(); a.toks[H(tok)] = Date.now(); byTok.set(H(tok), a.id); save(); return tok; }
+  function dropTok(a, h) { delete a.toks[h]; byTok.delete(h); }
+  /* remove an account and every trace of it in other accounts */
+  function forget(a) {
+    for (const f of others(a)) { delete f.fr[a.id]; delete f.mute[a.id]; tell(f, {t: 'fr', op: 'gone', id: a.id}); }
+    for (const b of Object.values(ACC.byId)) { delete b.rin[a.id]; delete b.dec[a.id]; delete b.blk[a.id]; }
+    for (const h of Object.keys(a.toks)) byTok.delete(h);
+    byFc.delete(a.fc); delete ACC.byId[a.id]; said.delete(a.id); save();
+  }
+
+  /* ---------- {t:'acct'} ---------- */
+  function account(ws, m) {
+    const reply = o => send(ws, {t: 'acct', from: 'server', op: m.op, ...o});
+    const op = m.op;
+    // the first thing every page says: here is my token, or make me an account
+    if (op == 'hello' || op == 'new') {
+      let a = op == 'hello' ? accByTok(m.tok) : null;
+      if (a) { a.toks[H(m.tok)] = Date.now(); bind(ws, a); return reply({ok: 1, me: meOf(a)}); }
+      if (!allow('new:' + ws.ip, 30, 3600e3)) return reply({err: 'Too many new accounts from here. Try again later.'});
+      const n = newAccount(ws, m); bind(ws, n.a);
+      return reply({ok: 1, tok: n.tok, code: n.code, me: meOf(n.a), fresh: 1});
+    }
+    // the recovery code (permanent) or a sign-in code from another device (ten minutes, once)
+    if (op == 'login' || op == 'signin') {
+      if (!allow('in:' + ws.ip, 12, 600e3)) return reply({err: 'Too many tries. Wait a few minutes.'});
+      let a = null;
+      const c = norm(m.rc || m.sc, 16);
+      if (c.length == 8) { const s = signins.get(c); if (s && s.exp > Date.now()) { a = ACC.byId[s.id]; signins.delete(c); } }
+      else if (c.length == 16) { const h = H(c); a = Object.values(ACC.byId).find(x => x.rc === h) || null; }
+      if (!a) return reply({err: c.length == 8 ? 'That sign-in code is wrong or has run out. Make a new one on your other device.' : 'That code does not match any account.'});
+      const tok = addTok(a); bind(ws, a);
+      return reply({ok: 1, tok, me: meOf(a)});
+    }
+    if (op == 'look') {   // a friend code's name, before sending a request (a ?friend= link asks first)
+      if (!allow('look:' + ws.ip, 60, 600e3)) return reply({err: 'Too many tries. Wait a few minutes.'});
+      const b = ACC.byId[byFc.get(norm(m.fc, 6))];
+      return reply(b ? {ok: 1, fc: b.fc, name: b.name || ''} : {err: 'No one has that friend code.', fc: norm(m.fc, 6)});
+    }
+    const a = accByTok(m.tok);
+    if (!a) return reply(op == 'me' ? {out: 1} : {err: 'This device is not signed in. Reload the game.'});
+    // delete an account for good (a device's own fresh account, after signing in with another)
+    if (op == 'forget') {   // never binds: this socket stays with the account it is using now
+      for (const c of wss.clients) if (c.acc === a.id) { if (c !== ws) send(c, {t: 'acct', from: 'server', out: 1}); unbind(c); }
+      forget(a); return reply({ok: 1});
+    }
+    a.toks[H(m.tok)] = Date.now(); bind(ws, a);
+    if (op == 'me') return reply({ok: 1, me: meOf(a)});
+    if (op == 'age') { const r = setAge(a, m); for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r}); return reply(r); }
+    if (op == 'save') {
+      const old = a.name, oldAp = JSON.stringify(a.ap || null);
+      if (m.name != null) a.name = txt(m.name, NAME_MAX);
+      const ap = apIn(m.ap), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
+      achAdd(a, m.ach);
+      a.at = +m.at || Date.now(); save();
+      if (m.name != null && m.name !== old || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it
+        for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
+        for (const b of Object.values(ACC.byId)) if (b.rin[a.id] && isOn(b)) tell(b, snapshot(b));
+      }
+      return;
+    }
+    if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
+      const took = statAdd(a, obj(m.d));
+      achAdd(a, m.ach); save();
+      return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
+    }
+    if (op == 'ach') {   // achievements: add this device's, answer with all of them (another device's unlocks come back here)
+      if (!allow('ach:' + a.id, 30, 60e3)) return reply({err: 'Too many requests. Try again in a minute.'});
+      achAdd(a, m.ach); save();
+      return reply({ok: 1, ach: a.ach});
+    }
+    if (op == 'link') {   // "Use this account on another device": a code (and link) that works once, for ten minutes
+      for (const [c, s] of signins) if (s.id == a.id || s.exp < Date.now()) signins.delete(c);
+      let c = randCode(8); while (signins.has(c)) c = randCode(8);
+      signins.set(c, {id: a.id, exp: Date.now() + SIGNIN_MS});
+      return reply({ok: 1, sc: c, ms: SIGNIN_MS});
+    }
+    if (op == 'newcode') { const code = rcFor(); a.rc = H(norm(code, 16)); save(); return reply({ok: 1, code, me: meOf(a)}); }
+    if (op == 'others') {
+      const mine = H(m.tok), n = Object.keys(a.toks).length - 1;
+      for (const h of Object.keys(a.toks)) if (h != mine) dropTok(a, h);
+      save();
+      for (const c of wss.clients) if (c !== ws && c.acc === a.id) { send(c, {t: 'acct', from: 'server', out: 1}); unbind(c); }
+      return reply({ok: 1, n, me: meOf(a)});
+    }
+    if (op == 'logout') { dropTok(a, H(m.tok)); save(); unbind(ws); return reply({ok: 1}); }
+    reply({err: 'Unknown request.'});
+  }
+
+  /* ---------- {t:'fr'}: friends, requests, invites, notification settings ---------- */
+  function friends(ws, m) {
+    const a = accOf(ws);
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: m.op, ...o});
+    if (m.op == 'vapid') return reply({key: wp && VAPID ? VAPID.publicKey : ''});
+    if (m.op == 'here') {   // what the server cannot see: playing alone, and whether the page is showing
+      ws.here = m.st == 'solo' ? 'solo' : ''; if (m.vis != null) ws.vis = m.vis ? 1 : 0;
+      if (ws.acc) touch(ws.acc);
+      return;
+    }
+    if (['np', 'sub', 'unsub', 'test'].includes(m.op)) return notify(ws, m);
+    if (!a) return reply({err: 'Not signed in yet.'});
+    const other = id => typeof id == 'string' && ACC.byId[id] || null;
+    if (m.op == 'list') return send(ws, snapshot(a));
+    if (m.op == 'dir') return directory(ws, a, m);
+    if (m.op == 'prof') return profile(ws, a, m);
+    if (m.op == 'pv') return privacy(ws, a, m);
+
+    // a request, by friend code (typed, from a link, or from someone you played with: their game passes their code on)
+    if (m.op == 'add') {
+      const b = ACC.byId[byFc.get(norm(m.fc, 6))];
+      if (!b) return reply({err: 'No one has that friend code. Check it and try again.'});
+      if (b === a) return reply({err: 'That is your own friend code.'});
+      if (a.fr[b.id]) return reply({err: (b.name || 'They') + ' is already your friend.', id: b.id});
+      if (a.blk[b.id]) return reply({err: 'You blocked ' + (b.name || 'them') + '. Unblock them on their profile first.', id: b.id});
+      if (a.rin[b.id] || a.dec[b.id]) return accept(a, b, ws);   // they asked first (even if we said no then): that is a yes
+      const sent = () => reply({ok: 1, sent: 1, id: b.id, name: b.name || '', again: 1});
+      if (asked(b, a)) return sent();                          // asked already (and maybe quietly declined): still asked
+      if (Object.keys(a.fr).length >= FRIENDS_MAX) return reply({err: 'You have ' + FRIENDS_MAX + ' friends, the most there can be.'});
+      if (!allow('req:' + a.id, 30, 3600e3) || !allow('reqd:' + a.id, 80, 864e5)) return reply({err: 'You have sent a lot of requests. Try again in a while.'});
+      // someone who blocked us never hears of it, and neither do we: the request just waits, unanswered, and runs out
+      if (b.blk[a.id]) { b.dec[a.id] = Date.now(); save(); tell(a, snapshot(a)); return reply({ok: 1, sent: 1, id: b.id, name: b.name || ''}); }
+      expire(b);
+      if (Object.keys(b.rin).length >= REQ_IN_MAX) return reply({err: 'They have too many requests waiting. Try again later.'});
+      b.rin[a.id] = Date.now(); save();
+      const r = {id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), at: b.rin[a.id]};
+      tell(b, {t: 'fr', from: 'server', op: 'req', r});
+      if (!isLooking(b) && allow('reqp:' + a.id + '>' + b.id, 1, 24 * 3600e3)) pushTo(b, 'req', {id: a.id, n: a.name || 'Someone', fc: a.fc});
+      tell(a, snapshot(a));
+      return reply({ok: 1, sent: 1, id: b.id, name: b.name || ''});
+    }
+    // (block and report also work by friend code: people met in a game are known by the code their game passes on)
+    const b = other(m.id) || (m.op == 'blk' && m.fc ? ACC.byId[byFc.get(norm(m.fc, 6))] : null);
+    if (!b) return reply({err: 'That player is gone.'});
+    if (m.op == 'ok') { if (!a.rin[b.id] && !a.dec[b.id]) return reply({err: 'That request is gone.'}); return accept(a, b, ws); }   // (a "no" can still become a yes)
+    // a quiet no: it leaves our list; they keep seeing "Asked" until it runs out or they take it back
+    if (m.op == 'no') { if (a.rin[b.id]) { a.dec[b.id] = a.rin[b.id]; delete a.rin[b.id]; save(); } tell(a, snapshot(a)); return; }
+    if (m.op == 'cancel') { delete b.rin[a.id]; delete b.dec[a.id]; save(); tell(a, snapshot(a)); tell(b, snapshot(b)); return; }
+    // block: no friendship, no requests either way, and they stop finding us; unblock undoes only the block
+    if (m.op == 'blk') {
+      if (b === a) return reply({err: 'That is you.'});
+      if (!m.v) { delete a.blk[b.id]; save(); tell(a, snapshot(a)); return reply({ok: 1, id: b.id, v: 0}); }
+      if (!a.blk[b.id] && Object.keys(a.blk).length >= BLOCK_MAX) return reply({err: 'You have blocked ' + BLOCK_MAX + ' people, the most there can be.'});
+      const wasFr = !!a.fr[b.id];
+      a.blk[b.id] = Date.now();
+      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id];
+      delete a.rin[b.id]; delete a.dec[b.id]; delete b.rin[a.id]; delete b.dec[a.id];
+      save();
+      if (wasFr) { tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id}); }
+      tell(a, snapshot(a)); tell(b, snapshot(b));
+      return reply({ok: 1, id: b.id, v: 1, name: b.name || ''});
+    }
+    if (m.op == 'rm') {
+      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; save();
+      tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id});
+      return;
+    }
+    if (m.op == 'mute') { if (m.v) a.mute[b.id] = 1; else delete a.mute[b.id]; save(); tell(a, {t: 'fr', from: 'server', op: 'up', f: entry(b, a)}); return; }
+    // an invite into the game you are in: friends only, and only to a game with room
+    if (m.op == 'inv') {
+      if (!a.fr[b.id]) return reply({err: 'You can only invite friends.'});
+      const code = String(m.code || '');
+      if (!ws.rooms || !ws.rooms.has(code)) return reply({err: 'Join or make a game first.'});
+      const g = gameOf(code);
+      if (!g) return reply({err: 'Your game is not running.'});
+      if (g.cap && g.n >= g.cap) return reply({err: 'Your game is full.'});
+      // someone the host removed from it: the host inviting them back lets them in again; nobody else can
+      unban(code, a.id, b.id);
+      if (barred(code, b.id)) return reply({err: 'The host removed ' + (b.name || 'them') + ' from this game.'});
+      if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({err: 'You just invited ' + (b.name || 'them') + '.'});
+      if (!allow('inv:' + a.id, 30, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
+      const inv = {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()};
+      tell(b, {t: 'fr', from: 'server', op: 'inv', inv});
+      const pushed = !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined}) : null;
+      reply({ok: 1, id: b.id, name: b.name || '', on: isOn(b) ? 1 : 0});
+      if (pushed) pushed.catch(() => {});
+      return;
+    }
+    // take an invite back: it goes from their notifications and their Friends panel
+    if (m.op == 'uninv') {
+      const code = String(m.code || '').slice(0, 8);
+      if (!allow('uninv:' + a.id, 30, 600e3)) return reply({err: 'Wait a few minutes.'});
+      tell(b, {t: 'fr', from: 'server', op: 'uninvd', id: a.id, code});
+      allow.drop('inv:' + a.id + '>' + b.id);   // taken back by mistake: inviting again works at once (still 30 in 10 min)
+      return reply({ok: 1, id: b.id});
+    }
+    reply({err: 'Unknown request.'});
+  }
+  function notify(ws, m) {
+    const a = accOf(ws), reply = o => send(ws, {t: 'fr', from: 'server', op: m.op, ...o});
+    if (!a) return reply({err: 'Not signed in yet.'});
+    if (m.op == 'np') {   // which notifications: inv, req, play, on (0 off); ff: the family-friendly filter on their text
+      const np = m.np && typeof m.np == 'object' ? m.np : {};
+      for (const k of ['inv', 'req', 'play', 'on', 'ff']) if (k in np) a.np[k] = np[k] ? 1 : 0;
+      save(); return reply({ok: 1, np: a.np});
+    }
+    if (m.op == 'sub') {   // this device's push subscription (endpoint and keys from PushManager.subscribe)
+      const s = m.sub || {}, k = s.keys || {};
+      if (!okEndpoint(s.endpoint) || typeof k.p256dh != 'string' || typeof k.auth != 'string' || k.p256dh.length > 200 || k.auth.length > 60 || String(s.endpoint).length > 800)
+        return reply({err: 'That push address does not look right.'});
+      a.subs = a.subs.filter(x => x.endpoint != s.endpoint).slice(-7);
+      a.subs.push({endpoint: s.endpoint, keys: {p256dh: k.p256dh, auth: k.auth}, at: Date.now()}); save();
+      return reply({ok: 1, push: a.subs.length});
+    }
+    if (m.op == 'unsub') { a.subs = a.subs.filter(x => x.endpoint != (m.sub && m.sub.endpoint || m.endpoint)); save(); return reply({ok: 1, push: a.subs.length}); }
+    if (m.op == 'test') {   // Settings: send a test notification to this account's devices
+      if (!allow('test:' + a.id, 3, 600e3)) return reply({err: 'Try again in a few minutes.'});
+      pushTo(a, 'test', {n: a.name || ''}).then(n => reply({ok: n ? 1 : 0, n, err: n ? undefined : 'No device of yours could be reached.'}));
+      return;
+    }
+  }
+  /* ---------- the player directory ----------
+     Everyone with a name, or the results of a search: by friend code (exact, also finds people with no name yet) and
+     by name (any part, any case). Browsing lists people who are on first (only those who show it to everyone), then
+     the most recently seen; 'new' lists the newest accounts first. People who blocked you are not in it. */
+  function directory(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'dir', ...o});
+    if (!allow('dir:' + a.id, 40, 60e3)) return reply({err: 'Slow down a little, then search again.'});
+    const q = fold(txt(m.q, 40)), off = int(m.off, 0, 5000), sort = m.sort == 'new' ? 'new' : 'on';
+    const fc = norm(m.q, 7), byCode = fc.length == 6 && FC_RE.test(fc) ? ACC.byId[byFc.get(fc)] : null;
+    const shown = b => b !== a && !b.blk[a.id];
+    /* the order never gives away what someone hides: whether they are on, and when they were last seen, count only
+       for people who show it to this viewer (everyone, or friends when they are friends) */
+    const vis = b => { const o = pvOf(b).on; return o == 'all' || o == 'fr' && !!a.fr[b.id] };
+    const onFor = b => vis(b) && isOn(b) ? 1 : 0, seenFor = b => vis(b) ? b.seen || 0 : 0;
+    let L;
+    if (q) {
+      L = [];
+      for (const b of Object.values(ACC.byId)) {
+        if (!shown(b) || !b.name) continue;
+        const n = fold(b.name), i = n.indexOf(q);
+        if (i >= 0) L.push([b, i == 0 ? (n == q ? 0 : 1) : 2]);   // the whole name, then names that start with it, then any part
+      }
+      L.sort((x, y) => x[1] - y[1] || onFor(y[0]) - onFor(x[0]) || seenFor(y[0]) - seenFor(x[0]) || y[0].made - x[0].made);
+      L = L.map(x => x[0]);
+      if (byCode && shown(byCode)) L = [byCode, ...L.filter(b => b !== byCode)];
+    } else {
+      L = Object.values(ACC.byId).filter(b => shown(b) && b.name);
+      L.sort(sort == 'new' ? (x, y) => y.made - x.made : (x, y) => onFor(y) - onFor(x) || seenFor(y) - seenFor(x) || y.made - x.made);
+    }
+    reply({ok: 1, q: String(m.q || '').slice(0, 40), sort, off, n: L.length, code: byCode && shown(byCode) ? byCode.id : undefined,
+      L: L.slice(off, off + DIR_PAGE).map(b => card(b, a))});
+  }
+  /* how a stands with b: 'me', 'fr' (friends), 'out' (a asked b), 'in' (b asked a), 'blk' (a blocked b), '' */
+  const relOf = (a, b) => a === b ? 'me' : a.fr[b.id] ? 'fr' : a.blk[b.id] ? 'blk' : a.rin[b.id] ? 'in' : asked(b, a) ? 'out' : '';
+  /* one person in the directory: enough to draw their row (the look draws their portrait) */
+  const card = (b, a) => ({id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
+    n: b.st.n || 0, ach: Object.keys(b.ach).length || undefined});
+  /* a profile: the look, the code, achievements, totals and the build. The optional fields only when turned on. */
+  function profile(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'prof', ...o});
+    if (!allow('prof:' + a.id, 90, 60e3)) return reply({err: 'Slow down a little, then try again.', id: m.id});
+    const b = typeof m.id == 'string' ? ACC.byId[m.id] : ACC.byId[byFc.get(norm(m.fc, 6))];
+    /* the same words whether there is no such player or they blocked you (a block is never told) */
+    if (!b || b !== a && b.blk[a.id]) return reply({err: 'This profile cannot be shown. The player may have left, or no longer be listed.', gone: 1, id: m.id, fc: m.fc});
+    const pv = pvOf(b), own = b === a;
+    const p = {id: b.id, fc: b.fc, name: b.name || '', ap: apOf(b), rel: relOf(a, b), pr: presFor(b, a) || undefined,
+      st: b.st, ach: b.ach, since: a.fr[b.id] || undefined, mute: a.mute[b.id] ? 1 : undefined};
+    if (own || pv.made) p.made = b.made;
+    if (own || pv.first) p.first = b.st.f || undefined;
+    if (own || pv.nfr) p.nfr = Object.keys(b.fr).length;
+    if (own) p.pv = pv;
+    reply({ok: 1, p});
+  }
+  /* your own profile's privacy: the optional fields and who sees you online */
+  function privacy(ws, a, m) {
+    const v = obj(m.pv), was = pvOf(a).on;
+    for (const k of ['made', 'first', 'nfr']) if (k in v) a.pv[k] = v[k] ? 1 : 0;
+    if (ON_VIS.includes(v.on)) a.pv.on = v.on;
+    save();
+    if (pvOf(a).on != was) for (const f of others(a)) tell(f, {t: 'fr', from: 'server', op: 'up', f: entry(a, f)});
+    send(ws, {t: 'fr', from: 'server', op: 'pv', ok: 1, pv: pvOf(a)});
+  }
+  function accept(a, b, ws) {
+    delete a.rin[b.id]; delete b.rin[a.id]; delete a.dec[b.id]; delete b.dec[a.id];
+    const t = Date.now(); a.fr[b.id] = t; b.fr[a.id] = t; save();
+    tell(a, snapshot(a)); tell(b, snapshot(b));
+    tell(b, {t: 'fr', from: 'server', op: 'yes', f: entry(a, b)});    // "<name> accepted your request"
+    if (!isLooking(b)) pushTo(b, 'req', {id: a.id, n: a.name || 'Someone', yes: 1});
+    send(ws, {t: 'fr', from: 'server', op: 'ok', ok: 1, id: b.id, name: b.name || ''});
+  }
+
+  // keep accounts tidy: a device account nobody used again (no name, no friends) goes after a year
+  setInterval(() => {
+    const old = Date.now() - 365 * 864e5;
+    for (const a of Object.values(ACC.byId)) if (a.seen < old && !a.name && !Object.keys(a.fr).length && !isOn(a)) forget(a);
+    let n = 0; for (const a of Object.values(ACC.byId)) n += expire(a);
+    if (n) save();
+  }, 6 * 3600e3).unref();
+
+  /* one night into an account's totals (at most one a minute counts) */
+  function statAdd(a, d) {
+    const st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+    if (took) {
+      st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
+      st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
+      const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
+      if (!st.f) st.f = Date.now();
+    }
+    return took;
+  }
+
+  return {
+    account, friends, notify,
+    /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
+    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d)); if (t) save(); return t; },
+    /* hooks from the relay */
+    closed: ws => unbind(ws),
+    moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)
+    roomChanged: r => { for (const ws of r.socks) if (ws.acc) touch(ws.acc); },
+    fcOf: ws => { const a = accOf(ws); return a ? a.fc : undefined; },
+    /* for chat.js: text chat, friend messages and voice */
+    ageOf: ws => ageOfAcc(accOf(ws)),
+    accOf, byId: id => typeof id == 'string' && ACC.byId[id] || null, byFc: fc => ACC.byId[byFc.get(norm(fc, 6))] || null,
+    socksOf: id => socks.get(id) || new Set(),
+    areFriends: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].fr[y]),
+    blocked: (x, y) => !!(x && y && (ACC.byId[x] && ACC.byId[x].blk[y] || ACC.byId[y] && ACC.byId[y].blk[x])),
+    save: () => save(),
+    flush: () => { clearTimeout(saveT); return flush(); },
+    vapidKey: () => wp && VAPID ? VAPID.publicKey : '',
+    _acc: () => ACC,
+  };
+}

@@ -1,0 +1,210 @@
+/* ===== Profiles and the player directory (95b-profiles): the Friends panel's tabs, Find players, a profile =====
+   Loaded after social.css (it is named so); the same type and spacing scale. */
+
+/* ---------- the panel's header: Back, the three tabs, your code (on the Friends tab) ---------- */
+#frH{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.frc .vh{position:relative}
+.frtabs{display:flex;align-items:stretch;gap:2px;margin-right:auto;align-self:stretch;margin-bottom:calc(-1 * var(--s3) - 1px)}
+.frtabs button{position:relative;display:inline-flex;align-items:center;gap:8px;padding:0 14px;min-height:var(--hit);color:var(--dim);font:400 var(--fs-l)/1 var(--serif);border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.frtabs button:hover{color:var(--ink)}
+.frtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--em)}
+.frtabs button:focus-visible{outline-offset:-3px}
+.frtabs svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frtabs .badge{position:static;margin-left:4px;min-width:20px;height:20px;font-size:12px;line-height:20px;box-shadow:none}
+.frav{width:26px;height:26px;flex:none;display:block}
+/* your friend code: at the top of the Friends tab's side column */
+/* a narrow column: the label on its own line, then the code with Share beside it (they never overlap) */
+.frside .frme{order:0;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;margin:var(--s1) 0 var(--s2);padding:8px 8px 10px 14px}
+.frside .frme>span{grid-column:1;grid-row:1;display:block;max-width:none;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.frside .frme b{grid-column:1;grid-row:2;min-width:0;white-space:nowrap;letter-spacing:.08em;overflow:hidden;text-overflow:clip}
+.frside .frme .sm{grid-row:1/3;grid-column:2;align-self:center}
+.frme .sm span{font-size:inherit;color:inherit;line-height:inherit}
+/* the panel keeps its size whatever is in it (a long list scrolls inside; it never grows the panel off screen) */
+#fr{grid-template-rows:100%;grid-template-columns:100%}
+#fr>.frc{justify-self:center;align-self:center}
+
+/* ---------- portraits: a quiet silhouette until the person is drawn, then they fade in ---------- */
+.port{position:relative;flex:none;display:block;border-radius:50%;background:radial-gradient(circle at 50% 38%,#2b2720,#14130f 72%);box-shadow:inset 0 0 0 1px rgba(236,229,214,.12)}
+.port canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;opacity:0;transition:opacity .3s ease}.port canvas[hidden]{display:none}.port canvas.lo{transition:none}
+.port.in canvas{opacity:1}
+.port.none::before,.port:not(.in):not(.stage)::before{content:"";position:absolute;inset:18% 20% 0;border-radius:inherit;opacity:.5;background:no-repeat center bottom/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.4' fill='%23574f43'/%3E%3Cpath d='M2.5 24c.6-6 4.4-9.4 9.5-9.4s8.9 3.4 9.5 9.4z' fill='%23574f43'/%3E%3C/svg%3E")}
+.port.av{width:38px;height:38px}
+.port.mini{width:26px;height:26px}
+.port>.dot{position:absolute;right:-2px;bottom:-1px;width:11px;height:11px;border:2px solid #121310;box-sizing:content-box}
+.port>.dot.off{display:none}
+
+/* ---------- Friends: a person's row opens their profile ---------- */
+.frr.pr{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 4px 4px 2px}
+.frr.pr .frt{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:4px 6px 4px 4px;border-radius:8px;transition:background .15s}
+.frr.pr .frt:hover{background:rgba(236,229,214,.05)}.frr.pr .frt:focus-visible{outline-offset:-2px}
+.frtw{display:grid;gap:2px;min-width:0}
+.frtag.bad{color:#f0a07a;border-color:rgba(240,160,122,.35)}
+
+/* ---------- Find players ---------- */
+.frdir{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:var(--s2);min-height:0}
+.frq{display:flex;gap:var(--s3);align-items:center}
+.frs{position:relative;flex:1;display:block}
+.frs>svg{position:absolute;left:13px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.frs input[type=text]{padding:0 44px 0 42px}
+.frqx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-content:center;color:var(--dim);border-radius:6px}.frqx:hover{color:var(--ink)}
+.frqx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.frsort{flex:none;width:min(280px,38%)}.frsort button{font-size:var(--fs-s)}.frsort.off{opacity:.45}
+.frdn{min-height:1.4em;font-size:var(--fs-s);line-height:1.35;padding:0 2px}.frdn.bad{color:#f0a07a}
+.frdl{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));column-gap:var(--s5);align-content:start;padding:0 4px 8px 0}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line2);animation:up .3s var(--ease) both}
+.drb{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:6px 6px 6px 2px;border-radius:8px;transition:background .15s}
+.drb:hover{background:rgba(236,229,214,.05)}.drb:focus-visible{outline-offset:-2px}
+.drb .port.av{width:46px;height:46px}
+.dr .fra .af{min-height:32px;padding:0 11px 0 8px;font-size:13px}.dr .fra .af svg{width:16px;height:16px}
+.drmore{grid-column:1/-1;justify-self:center;margin:var(--s3) 0;min-height:var(--hit-s);font-size:var(--fs-s)}
+
+/* ---------- a profile: the person on the left, everything about them on the right ---------- */
+.frprof{min-height:0}
+.pf{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1.5fr);gap:var(--s5);height:100%;min-height:0}
+.pfst{position:relative;min-height:0;border-radius:10px;overflow:hidden;border:1px solid var(--line2);
+ background:radial-gradient(ellipse 70% 45% at 50% 92%,rgba(232,105,43,.13),transparent 70%),radial-gradient(ellipse 80% 70% at 42% 30%,rgba(236,229,214,.06),transparent 70%),linear-gradient(180deg,#14140f,#0a0b09)}
+/* the ground they stand on: a soft dark pool under the feet */
+.pfst::after{content:"";position:absolute;left:22%;right:22%;bottom:5.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+.port.stage{position:absolute;inset:0;border-radius:0;background:none;box-shadow:none;cursor:grab;touch-action:none;z-index:1}
+.port.stage.turning{cursor:grabbing}.port.stage:focus-visible{outline-offset:-3px}
+.port.stage.wait::before,.port.stage.none::before{content:"";position:absolute;inset:16% 26% 8%;opacity:.35;background:no-repeat center bottom/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='3.6' fill='%23574f43'/%3E%3Cpath d='M6.5 11.5h11l1.5 15h-2.5l-1-11-.5 31h-3l-.5-17-.5 17h-3L8 15.5l-1 11H4.5z' fill='%23574f43'/%3E%3C/svg%3E")}
+.port.stage.wait::before{animation:pfwait 1.6s ease-in-out infinite alternate}
+@keyframes pfwait{from{opacity:.15}to{opacity:.4}}
+.pfturn{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em;pointer-events:none;z-index:2;opacity:.75}
+.pfi{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:2px 8px 10px 2px;display:flex;flex-direction:column;gap:var(--s3)}
+.pfi>.frh{margin:var(--s3) 0 0}
+.pfh{display:grid;gap:4px}.pfh .eyebrow{margin:0}
+.pfn{display:flex;align-items:center;gap:6px;font:400 calc(var(--fs-h2) * 1.1)/1.05 var(--serif);overflow-wrap:anywhere}
+.pfe{flex:none}.pfe svg{width:18px;height:18px}
+.pfl{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:var(--fs-s)}.pfl .dot{flex:none}
+.pfne{display:flex;gap:var(--s2);align-items:center}.pfne input[type=text]{flex:1;font:400 var(--fs-xl) var(--serif)}.pfne .sm{flex:none;min-height:var(--hit);padding:0 18px}
+.pfc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 8px 8px 14px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
+.pfc>span{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
+.pfc .fcode{margin-right:auto}
+.pfc .sm{min-height:var(--hit-s);padding:0 12px;font-size:var(--fs-s)}.pfc .sm svg{width:17px;height:17px}
+.pfa{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pfa .sm{min-height:var(--hit-s);padding:0 16px;font-size:var(--fs-s)}.pfa .sm svg{width:17px;height:17px}
+.pfa .txt{min-height:var(--hit-s);font-size:var(--fs-s);color:var(--dim)}.pfa .txt:hover{color:var(--ink)}
+.pfa .frtag{min-height:var(--hit-s);padding:0 14px}
+.pfa-n{font-size:var(--fs-xs);color:var(--dim)}
+/* totals */
+.pft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pftt{display:grid;align-content:start;gap:3px;padding:10px 12px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2);min-width:0}
+.pftt b{font:400 var(--fs-xl)/1.1 var(--serif);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pftt span{font-size:var(--fs-xs);color:var(--dim);line-height:1.25}
+.pftt small{font-size:var(--fs-xs);color:#f6c3a3;line-height:1.2}
+.pft.zero .pftt b{color:var(--dim)}
+.pftt.w b{font-size:var(--fs-l);white-space:normal;line-height:1.15}   /* a word (the map) rather than a number */
+/* achievements */
+.pfach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pfa1{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2)}
+.pfai{width:34px;height:34px;border-radius:50%;display:grid;place-content:center;background:rgba(232,105,43,.14);color:var(--em)}
+.pfai svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pfa1>div{display:grid;gap:1px;min-width:0}.pfa1 b{font-weight:400;font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pfa1 span{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfmore{align-self:flex-start;font-size:var(--fs-s);min-height:var(--hit-s)}
+/* the build */
+.pfb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px var(--s5)}
+.pfbr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;border-bottom:1px solid var(--line2);font-size:var(--fs-s)}
+.pfbr>span{color:var(--dim)}.pfbr.kit b{font-weight:400}
+.pips{display:flex;gap:3px}.pips u{width:14px;height:6px;border-radius:2px;background:rgba(236,229,214,.13)}.pips u.on{background:var(--em)}
+/* details someone chose to show */
+.pfd{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px var(--s5);margin:0;font-size:var(--fs-s)}.pfd dt{color:var(--dim)}.pfd dd{margin:0}
+/* your own: what others see */
+.pfnote{font-size:var(--fs-s);color:var(--dim);line-height:1.4}
+.pftog{min-height:calc(var(--hit) + 8px);padding:4px 0}.pftog .srl{display:grid;gap:2px}.pftog .srl b{font-weight:400;font-size:var(--fs-m)}.pftog .srl small{font-size:var(--fs-xs);color:var(--dim)}
+.pftog:disabled{opacity:.5;cursor:default}
+.pfonr{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,auto);align-items:center;gap:var(--s3) var(--s5);padding:6px 0 4px}
+.pfonr .srl{display:grid;gap:2px}.pfonr .srl b{font-weight:400;font-size:var(--fs-m)}.pfonr .srl small{font-size:var(--fs-xs);color:var(--dim);line-height:1.3}
+.pfon button{font-size:var(--fs-s);min-height:var(--hit-s)}
+
+/* ---------- the lobby and the results: a name that opens a profile ---------- */
+.pnb{display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left;border-radius:6px;padding:2px 4px;margin:-2px -4px;transition:background .15s}
+.pnb:hover{background:rgba(236,229,214,.06)}.pnb:hover .pn{text-decoration:underline;text-decoration-color:var(--em);text-underline-offset:4px}
+.pnb .port.av{width:30px;height:30px}
+.rwfa{position:absolute;right:12px;bottom:7px;display:flex;align-items:center;gap:6px}
+.rwfa>.af{min-height:32px;padding:0 12px 0 9px;font-size:13px;background:rgba(14,12,10,.85)}.rwfa>.af svg{width:16px;height:16px}
+
+/* ---------- phones held sideways ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .frtabs{margin-bottom:-7px}
+ .frside .frme{margin:0 0 4px;padding:4px 4px 6px 10px}.frside .frme>span{display:block;font-size:10px}.frside .frme .sm span{display:inline}
+ .frtabs button{min-height:38px;padding:0 10px;font-size:var(--fs-m);gap:6px}.frtabs svg{display:none}
+ .frav{width:22px;height:22px}.port.mini{width:22px;height:22px}
+ .frq{gap:var(--s2)}.frsort{width:200px}.frsort button{min-height:36px}
+ .frs input[type=text]{height:38px}
+ .frdl{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:var(--s4)}
+ .dr{min-height:52px}.drb{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:3px 4px 3px 2px}.drb .port.av{width:38px;height:38px}
+ .frr.pr .frt{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:2px 4px 2px 2px}.frr.pr .port.av{width:32px;height:32px}
+ .pf{grid-template-columns:minmax(150px,.55fr) minmax(0,1.6fr);gap:var(--s4)}
+ .pfn{font-size:var(--fs-h2)}
+ .pft{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pftt{padding:6px 8px}.pftt b{font-size:var(--fs-l)}
+ .pfach{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.pfa1{padding:5px 8px;grid-template-columns:28px minmax(0,1fr)}.pfai{width:28px;height:28px}
+ .pfc{padding:4px 6px 4px 12px}.pfc .sm,.pfa .sm,.pfa .txt,.pfa .frtag{min-height:34px}
+ .pfonr{grid-template-columns:minmax(0,1fr)}
+ .pfturn{bottom:6px}
+ .rwfa{right:8px}.rwfa>.af{min-height:28px;padding:0 10px 0 7px;font-size:12px}
+}
+/* ---------- phones held upright: one column; a profile scrolls as a whole, the person on top ---------- */
+@media (max-width:600px) and (max-aspect-ratio:4/5){
+ .frc .vh{flex-wrap:wrap}
+ .frtabs{order:4;flex:1 1 100%;margin:0 -4px -13px;justify-content:space-between}
+ .frtabs button{flex:1 1 auto;justify-content:center;padding:0 4px;font-size:var(--fs-s);gap:5px}.frtabs svg{display:none}
+ .frav,.port.mini{width:20px;height:20px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:11px}
+ #codeRow:not(.open) #bShareG span{display:none}#codeRow:not(.open) #bShareG{padding:0 12px}
+ .frq{flex-wrap:wrap}.frsort{width:100%}
+ .frdl{grid-template-columns:minmax(0,1fr)}
+ .frprof{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .pf{display:block;height:auto}
+ .pfst{height:min(48vh,380px);margin-bottom:var(--s4)}
+ .pfi{overflow:visible;padding:0 2px 12px}
+ .pft{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pfach{grid-template-columns:minmax(0,1fr)}
+ .pfb{grid-template-columns:minmax(0,1fr)}
+ .pfonr{grid-template-columns:minmax(0,1fr)}
+ /* a row's second line may take two lines here (a request's friend code is never cut off) */
+ .frr.pr .frtw span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+}
+/* (the lobby list and the results rows, after the sheets above) */
+#plist .pnb{flex:0 1 auto;overflow:hidden}
+/* the results: the name and how their night ended keep the whole first line; the buttons sit at the right of the
+   numbers line, which leaves them room */
+.rwf.has>.rw{padding-right:14px}.rwf.has>.rw .rs{padding-right:230px}.rwf.has.ai>.rw .rs{padding-right:128px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:196px}.rwf.has.ai>.rw .rs{padding-right:110px}.rwfa{bottom:3px}}
+@media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:146px}.rwf.has.ai>.rw .rs{padding-right:104px}.rwfa{bottom:3px}.rwf:not(.ai) .rwp>span{display:none}.rwp{padding:0 9px}}
+
+/* ---------- the lobby's code card (msg 64): a private game's code with Copy and Share; an open game, only Share ---------- */
+.codecard .cbt{display:flex;gap:8px;flex:none}
+.codecard .cbt .sm.ico{gap:7px}.codecard .cbt svg{width:18px;height:18px}
+#codeRow.open>div:first-child{flex:1}
+#codeRow.open .dim{color:var(--ink);font-size:var(--fs-m);line-height:1.35}
+.lhead #codeRow>.cbt{align-items:center}.lhead #bShareG{min-height:30px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
+.lhead #codeRow.open .dim::before{content:'Open game'}
+.lhead #codeRow.open .dim{color:var(--dim)}
+.pcc[hidden]+.pco{flex:1}
+/* in the side column (desktop, tablets): the code on the left, Copy over Share on the right; the code shrinks to the
+   column so the buttons never sit on it, and the label stays on one line */
+@media (min-width:621px) and (min-height:501px){
+ #codeRow{container-type:inline-size}
+ #codeRow:not(.open){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+ #codeRow:not(.open)>div:first-child{min-width:0}
+ #codeRow:not(.open) .dim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #codeRow:not(.open) #code{font-size:clamp(34px,calc((100cqw - 150px) / 4),60px);white-space:nowrap}
+ #codeRow:not(.open) .cbt{flex-direction:column;align-items:stretch;gap:6px}
+ #codeRow:not(.open) .cbt .sm{min-height:36px;justify-content:center;padding:0 14px}
+}
+
+/* ---------- AI people (95c-ai-profiles): a cool blue mark that no person's profile has ---------- */
+.aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 11px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}
+.pfn .aibadge{margin-left:12px;font-size:14px;padding:5px 8px 5px 9px}
+.pfainote{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;border-radius:8px;border:1px solid rgba(156,192,228,.42);background:rgba(156,192,228,.08)}
+.pfainote p{margin:0;font-size:var(--fs-s);line-height:1.4;color:#d5e2ee}
+.aibadge.big{font-size:17px;padding:8px 10px 8px 12px;border-radius:6px}
+.pffate{margin:0;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--em)}.pffate.gone{color:#d98f7a}
+.pf.ai .pfst{border-color:rgba(156,192,228,.3);background:radial-gradient(ellipse 70% 45% at 50% 92%,rgba(120,160,210,.12),transparent 70%),radial-gradient(ellipse 80% 70% at 42% 30%,rgba(200,220,240,.05),transparent 70%),linear-gradient(180deg,#121519,#090b0d)}
+.pf.ai .pft{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.frtag.ai{color:#b7d0ea;border-color:rgba(156,192,228,.45);font-weight:600;letter-spacing:.08em}
+.port>.dot.ai{display:none}
+.rwfa>.rwp{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 9px;font-size:13px;border-radius:999px;border:1px solid var(--line2);background:rgba(14,12,10,.85);color:var(--ink)}
+.rwfa>.rwp:hover{border-color:rgba(236,229,214,.35)}.rwfa>.rwp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rwfa>.rwp .aibadge{font-size:10px;padding:2px 5px 2px 6px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rwfa>.rwp{min-height:28px;font-size:12px}}

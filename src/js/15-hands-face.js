@@ -81,6 +81,8 @@ Rig.prototype.face = function (e, dt) {
 Rig.prototype.mouth = function (e, c) {
   if (e.state == 'held' || e.state == 'pinned') return .55 + .3 * sin(c * 9);
   if (e.state == 'dead') return .3;
+  /* a scream (46d-screams noteLoud): wide open, the jaw shaking with it */
+  if (e.scrT != null && G.t - e.scrT < 1.6 && G.t >= e.scrT) return .78 + .14 * sin(c * 17) * smooth(1.6, 1.1, G.t - e.scrT);
   if (e.state == 'down') return .25 + .1 * sin(c * 3);
   const tired = e.tired || (e.en ?? 100) < 30;
   return (tired ? .22 + .12 * abs(sin(c * 4.2)) : .03 * (.5 + .5 * sin(c * .9))) + .12 * smooth(3, 6, this.sp || 0);

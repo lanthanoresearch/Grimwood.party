@@ -69,36 +69,8 @@ function labNature(L) {
     }
     return rms(biq(o, 'lp', 7000, .7), .1);
   }, 1, 3, 16000);
-  /* a green frog plucking its banjo string; a bullfrog saying its name */
-  job('frog', i => {
-    if (i < 2) { const o = buf(.5), f = rr(160, 230); modes(o, .002, [[f, .05, 1], [f * 2.02, .03, .5], [f * 3.1, .02, .3]], .9, .2); thump(o, .002, f * .5, .08, .3); return fade(norm(biq(biq(o, 'pk', 600, 1, 6), 'lp', 2400, .7), .85), .002, .1) }
-    const d = 1.3, x = vox({ dur: d, len: 26, wide: 1.4, f0: [[0, 95], [.3, 108], [.5, 92], [.7, 100], [d, 80]], shape: [[0, 'o'], [.3, 'u'], [.45, 'o'], [.7, 'm'], [d, 'u']], amp: [[0, 0], [.05, 1], [.35, .8], [.45, .1], [.55, 1], [1.1, .7], [d, 0]], voice: 1, tense: .8, breath: .1, rough: .3, am: 30, amd: .5 });
-    return fade(norm(biq(x, 'lp', 1500, .7), .85), .01, .15);
-  }, 4, 4, 16000);
 
   /* ---- water ---- */
-  /* a creek over stones: thousands of bubbles closing, a low rush under them */
-  job('L_creek', () => {
-    const d = 8, o = buf(d);
-    const N = o.length;
-    for (let k = 0; k < 7000; k++) {
-      /* one bubble, written straight into the loop with wrap-around */
-      const f = 450 * Math.pow(7, rnd()), dd = rr(.003, .02), rise = rr(.4, 2), g = .08 * Math.pow(rnd(), 2), s = rnd() * N | 0, n = dd * 6 * SR | 0, kd = Math.exp(-1 / (dd * SR));
-      let ph = 0, e = 1; for (let i = 0; i < n; i++) { const u = i / n; ph += TAU * f * (1 + rise * u * u) / SR; o[(s + i) % N] += g * Math.sin(ph) * e * Math.min(1, i / 12); e *= kd }
-    }
-    const r = biq(pink(d), 'lp', 380, .6), w = L.wander(r.length, .5, .4); for (let k = 0; k < r.length; k++) r[k] *= .5 + w[k]; mix(o, rms(r, .05), 0, 1);
-    const h = biq(noise(d), 'bp', 2600, .6); mix(o, rms(h, .012), 0, 1);
-    return rms(o, .14);
-  }, 2, 3, 16000);
-  /* a pond's edge: small waves, a drip, now and then a plop */
-  job('L_pond', () => {
-    const d = 8, o = buf(d), x = biq(brown(d), 'lp', 500, .6);
-    for (let k = 0; k < x.length; k++) x[k] *= Math.pow(.5 + .5 * Math.sin(k / SR * TAU * .31 + Math.sin(k / SR * TAU * .07) * 2), 2);
-    mix(o, rms(x, .05), 0, 1);
-    for (let k = 0; k < 40; k++) { const b = buf(.08); bubble(b, 0, rr(900, 2600), rr(.004, .012), 1, rr(.8, 1.6)); mixw(o, b, rnd() * d, rr(.05, .2)) }
-    for (let k = 0; k < 3; k++) { const b = buf(.3); bubble(b, 0, rr(300, 500), .03, 1, .6); thump(b, 0, 80, .08, .3); mixw(o, b, rnd() * d, .3) }
-    return rms(o, .08);
-  }, 1, 3, 16000);
 
   /* ---- animals far off ---- */
   /* a great horned owl (hoo, hoo-hoo, hoo, hoo) and a barred owl (who cooks for you) */
@@ -108,38 +80,10 @@ function labNature(L) {
     else { let t = 0; for (const [l, a, b, g] of [[.3, 420, 520, .7], [.25, 470, 560, .8], [.22, 520, 500, .7], [.6, 560, 380, 1], [.3, 420, 520, .7], [.25, 470, 560, .8], [.25, 520, 500, .7], [.9, 600, 330, 1]]) { mix(o, whistle(l, [[0, a], [l * .4, b], [l, b * .9]], [[0, 0], [l * .2, g], [l * .8, g * .7], [l, 0]], .15, .06, .3), t, 1); t += l + .04 } }
     return fade(norm(biq(o, 'lp', 2200, .7), .7), .01, .1);
   }, 3, 4, 16000);
-  /* coyotes: one starts to howl, the others answer in yips and wavering cries */
-  job('coyotes', () => {
-    const d = 5.5, o = buf(d);
-    for (let v = 0; v < 4; v++) {
-      let t = v * rr(.2, .7);
-      while (t < d - .6) {
-        if (rnd() < .3) { const l = rr(.7, 1.4), f = rr(520, 820); mix(o, vox({ dur: l, len: 17, f0: [[0, f * .8], [l * .3, f * 1.2], [l * .7, f * 1.1], [l, f * .7]], shape: [[0, 'u'], [l * .4, 'o'], [l, 'u']], amp: [[0, 0], [l * .2, 1], [l * .8, .7], [l, 0]], tense: .85, breath: .3, rough: .3, wob: .25, jit: .03 }), t, rr(.4, .8)); t += l + rr(.05, .3) }
-        else { const l = rr(.07, .14), f = rr(750, 1200); mix(o, vox({ dur: l, len: 15, f0: [[0, f * .8], [l * .3, f * 1.25], [l, f * .9]], shape: [[0, 'e'], [l, 'A']], amp: [[0, 0], [l * .2, 1], [l, 0]], tense: .9, breath: .3, rough: .4 }), t, rr(.3, .7)); t += l + rr(.04, .2) }
-      }
-    }
-    return fade(norm(biq(o, 'lp', 4200, .7), .8), .05, .6);
-  }, 2, 5, 16000);
-  /* a wolf, very far away; in one, a second joins */
-  job('wolf', i => {
-    const d = 6.5, o = buf(d), w = (t0, b) => vox({ dur: 5.2, len: 22, f0: [[0, 300 * b], [.5, 450 * b], [2.6, 430 * b], [4.2, 395 * b], [5.2, 290 * b]], shape: [[0, 'u'], [.6, 'o'], [4.2, 'o'], [5.2, 'u']], amp: [[0, 0], [.5, 1], [4.2, .8], [5.2, 0]], tense: .7, breath: .25, rough: .1, wob: .06, jit: .008 });
-    mix(o, w(0, rr(.95, 1.05)), 0, 1); if (i) mix(o, w(0, rr(1.15, 1.25)), 1.2, .7);
-    return fade(norm(biq(o, 'lp', 3000, .7), .8), .05, .5);
-  }, 2, 5, 16000);
   /* a trunk leaning in the wind */
   job('treecreak', () => { const d = 3.4, o = buf(d); let t = .05; while (t < d - .2) { const u = t / d; modes(o, t, [[rr(150, 165) * (1 + .12 * Math.sin(u * 4)), .03, 1], [rr(330, 352), .02, .8], [rr(760, 820), .010, .35]], .4 * Math.pow(Math.sin(Math.PI * u), 2), .12); t += .020 + .03 * Math.abs(Math.sin(u * 7)) + rr(0, .006) } return fade(norm(o, .8), .01, .3) }, 3, 4, 16000);
   /* a dead branch letting go high up and coming down through the others */
   job('branchfall', () => { const o = buf(1.8); modes(o, .01, [[rr(105, 130), .05, 1], [rr(230, 280), .035, .6], [rr(480, 560), .02, .35]], .5); for (let i = 0; i < 130; i++) crack(o, Math.pow(rnd(), 1.1) * 1.1, rr(900, 6500), rr(.0008, .004), .4 * Math.pow(rnd(), 2)); thump(o, 1.05, rr(70, 90), .12, .7); for (let i = 0; i < 80; i++) crack(o, 1.05 + Math.pow(rnd(), 2) * .2, rr(1400, 8000), rr(.0005, .002), .4 * Math.pow(rnd(), 2)); return fade(norm(o, .85), .001, .2) }, 2, 4, 24000);
-  /* dawn: a robin, a thrush, a sparrow's trill, a chickadee; a crow */
-  job('bird', i => {
-    const o = buf(3); let t = .05;
-    if (i == 0) for (let n = 0; n < 4; n++) { const l = rr(.14, .22), a = rr(1900, 2500), b = a * rr(1.15, 1.4); mix(o, whistle(l, [[0, a], [l * .4, b], [l, a * .95]], [[0, 0], [l * .2, 1], [l, 0]], .12, .03), t, 1); t += l + rr(.05, .12) }
-    else if (i == 1) { mix(o, whistle(.45, [[0, 2600], [.45, 2620]], [[0, 0], [.05, 1], [.4, .8], [.45, 0]], .05, .01), t, 1); t += .5; for (let n = 0; n < 7; n++) { const l = .07, f = 3000 + 300 * n + rr(-80, 80); mix(o, whistle(l, [[0, f], [l, f * 1.05]], [[0, 0], [.01, 1], [l, 0]], .06, .01), t, .7 - n * .05); t += .075 } }
-    else if (i == 2) { for (let n = 0; n < 2; n++) { const l = .2; mix(o, whistle(l, [[0, 3500], [l, 4300]], [[0, 0], [.03, 1], [l, 0]], .05, .01), t, .8); t += .26 } for (let n = 0; n < 18; n++) { const l = .03; mix(o, whistle(l, [[0, 4800], [l, 4200]], [[0, 0], [.005, 1], [l, 0]], .05, 0), t, .7); t += .05 } }
-    else if (i == 3) { mix(o, whistle(.35, [[0, 3950], [.35, 3900]], [[0, 0], [.04, 1], [.3, .9], [.35, 0]], .03, 0), t, 1); mix(o, whistle(.4, [[0, 3420], [.4, 3380]], [[0, 0], [.04, .9], [.35, .8], [.4, 0]], .03, 0), t + .42, 1) }
-    else for (let n = 0; n < 3; n++) { const l = rr(.28, .36); mix(o, vox({ dur: l, len: 12, f0: [[0, 480], [l * .3, 560], [l, 420]], shape: [[0, 'a'], [l * .3, 'A'], [l, 'a']], amp: [[0, 0], [.02, 1], [l * .7, .7], [l, 0]], tense: .95, breath: .5, rough: .9, jit: .05 }), t, 1); t += l + rr(.15, .25) }
-    return fade(norm(biq(o, 'lp', 9000, .7), .75), .005, .1);
-  }, 5, 6, 24000);
 
   /* ---- rooms: stereo impulse responses, unit energy; the engine sets how much of each you hear ---- */
   const room = o => {

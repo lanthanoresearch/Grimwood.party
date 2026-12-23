@@ -1,0 +1,33 @@
+# Stream: clear-screen (nothing on the screen clashes; you remember what you carry; dark is dark)
+
+Owner message 133 (verbatim in docs/OWNER_REQUESTS.md; read it whole). This spec has its screen parts.
+
+## What you carry is not shown
+- By default nothing says what you hold, what is on your belt or back, or how many rounds you have (gearHud in 39b-gear, the
+  kitr line). You remember what you picked up and what is in the gun. No "Tourniquet on your belt" anywhere.
+- A setting, off to start: show what I carry. It is separate from the one for pick-up prompts. On: a small tidy list (one
+  line a thing, icon or word and a number: what is in the gun and in the pouch, medical items), in its own place.
+
+## Nothing overlaps
+- The mission line, held things, notes, prompts, clock, voice, map, life, touch buttons, monster HUD: no two may touch or
+  cover each other, in any mode, at any text size, on 640x360, 844x390, 915x412, 360x740, 1280x720, 1920x1080, touch and
+  not, with every setting on. Give the screen fixed areas and let things stack in them. A test measures every pair of
+  visible boxes in every mode and state (dead, in water, with phone out, bleeding, asleep monster, howl note).
+- No contradicting information: two lines never say different things about the same thing.
+
+## When you are dead
+- You can still see the chat: it opens by itself as a window at the right side of the screen, over nothing important,
+  and follows what is written. The chat button is disabled and there is no way at all to write or talk (message 132: the
+  server refuses it too, keep that). It never says who is dead. Closing it is possible; opening it again too.
+
+## Brightness is not a cheat
+- The Brightness setting makes the whole picture brighter or darker and nothing else: it must not bring out detail. In a
+  very dark night, turned up, black becomes a lighter flat black and what could not be made out still cannot. Work on the
+  finished picture (a lift, contrast never above what it was), not on exposure or gamma that opens up the shadows.
+  A test measures it: the contrast between a dark trunk and the dark ground must not grow at any setting.
+  Same check for every graphics setting and for the accessibility options.
+
+## Pitch black
+- "How dark the night is" at Pitch black: without a light you can hardly see 5 feet in front of you. Beyond that it is black.
+  Fires, torches, flashlights, lightning, goggles and a monster's eyes work as they should, and matter. Measure it.
+  AI people and the AI monster see as little (openDark / seeReach in 53-sense follow it). Look at it on a phone sized screen.

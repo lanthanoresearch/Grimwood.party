@@ -1,15 +1,17 @@
 /* ===== Sound lab =====
-   No sound files. Every sound is synthesized while the game loads: voices run through a model of a throat and mouth
+   Every sound is synthesized while the game loads, so the game always has sound, at once and offline; real recordings
+   take over one by one as they arrive (64b-audio-rec). Voices run through a model of a throat and mouth
    (a digital waveguide), the same for people and the creature (its throat is more than twice as long); footsteps, fire,
    water and leaves are built from thousands of tiny separate grains; rooms and woods are impulse responses made of
-   scattered reflections. The lab runs in a few workers in parallel and hands the results to the audio engine (63-audio-engine).
+   scattered reflections. The lab runs in two workers and hands the results to the audio engine (64-audio-engine).
 
    The lab is split into parts, each a self-contained function that is also stringified into the workers, so none of them
    may use anything from the game scope:
      soundLab()       helpers and the waveguide (this file)
      labPeople(L)     people and the creature (61-audio-voices)
      labThings(L)     footsteps, impacts, weapons, fire (62-audio-things)
-     labNature(L)     the night, water, wind, rooms and music (63-audio-nature)
+     labNature(L)     the night, wind, rooms and music (63-audio-nature)
+     labWild(L)       bridges, wild animals, rain (63b-audio-wild)
    The engine that plays them is 64-audio-engine and the files after it. */
 function soundLab() {
   const TAU = Math.PI * 2;
@@ -144,46 +146,53 @@ function soundLab() {
 }
 /* jobs are seeded from their name so the result is the same whichever worker makes them */
 const labHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0 };
-function labAll() {
+const labParts = () => [labPeople, labThings, labNature, labWild];
+function labAll(parts) {
   const L = soundLab();
-  for (const f of [labPeople, labThings, labNature]) f(L);
+  for (const f of parts) f(L);
   L.J.sort((a, b) => a[3] - b[3]);
   return L;
 }
 
-/* ---- running the lab: several workers in parallel, falling back to slices on the main thread ---- */
-const AU = { ctx: null, raw: {}, b: {}, done: 0 };
+/* ---- running the lab: two workers, falling back to slices on the main thread ---- */
+const AU = { ctx: null, raw: {}, b: {}, rec: {}, done: 0 };
 function labStart() {
   if (AU.started) return; AU.started = 1;
-  const got = AU.got = new Set();
-  const take = (n, i, x, sr) => { if (got.has(n + ':' + i)) return; got.add(n + ':' + i); x.sr = sr; (AU.raw[n] = AU.raw[n] || [])[i] = x; if (AU.ctx) toBuf(n) };
-  const W = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
-  let left = W;
+  const got = new Set(), Ws = [];
+  const take = (n, i, x, sr) => { if (got.has(n + ':' + i) || AU.rec[n]) return; got.add(n + ':' + i); x.sr = sr; (AU.raw[n] = AU.raw[n] || [])[i] = x; if (AU.ctx) toBuf(n) };
+  const N = Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1));
+  let left = N;
+  /* a recording has arrived: no need to make this one any more */
+  AU.labSkip = n => { for (const w of Ws) try { w.postMessage(n) } catch (e) { } };
   try {
-    const head = 'const labHash=' + labHash + ';' + [soundLab, labPeople, labThings, labNature].map(f => f.toString()).join('\n') + '\n' + labAll.toString() + '\n';
-    for (let k = 0; k < W; k++) {
-      const src = head + `const L=labAll();for(let q=${k};q<L.J.length;q+=${W}){const[n,f,i,,sr]=L.J[q];L.rate(sr);L.seed(labHash(n)+i*7919);let x=L.trim(n,f(i));const T=[];` +
-        `if(x.ch)x.ch.forEach(c=>T.push(c.buffer));else T.push(x.buffer);postMessage([n,i,x,sr],T)}postMessage(0);`;
-      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-      w.onmessage = e => { if (e.data) take(...e.data); else { w.terminate(); if (!--left) AU.done = 1 } };
-      w.onerror = e => { w.terminate(); slow() };
+    const parts = labParts(), head = 'const labHash=' + labHash + ';' + [soundLab, ...parts, labAll].map(f => f.toString()).join('\n') + '\n';
+    for (let k = 0; k < N; k++) {
+      /* one job at a time, with a breath between them in which the worker hears what to skip */
+      const src = head + `const L=labAll([${parts.map(f => f.name)}]),no=new Set();onmessage=e=>no.add(e.data);let q=${k};` +
+        `const go=()=>{while(q<L.J.length&&no.has(L.J[q][0]))q+=${N};if(q>=L.J.length)return postMessage(0);const[n,f,i,,sr]=L.J[q];q+=${N};L.rate(sr);L.seed(labHash(n)+i*7919);const x=L.trim(n,f(i));` +
+        `postMessage([n,i,x,sr],x.ch?x.ch.map(c=>c.buffer):[x.buffer]);setTimeout(go,0)};go();`;
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(url); Ws.push(w);
+      w.onmessage = e => { if (e.data) take(...e.data); else { w.terminate(); URL.revokeObjectURL(url); if (!--left) AU.done = 1 } };
+      w.onerror = () => { w.terminate(); slow() };
     }
   } catch (e) { slow() }
   /* no workers: make everything here, a slice per frame */
   function slow() {
     if (AU.sl) return; AU.sl = 1;
-    const L = labAll(); let q = 0;
-    const go = () => { const t = performance.now(); while (q < L.J.length && performance.now() - t < 10) { const [n, f, i, , sr] = L.J[q++]; if (got.has(n + ':' + i)) continue; L.rate(sr); L.seed(labHash(n) + i * 7919); take(n, i, L.trim(n, f(i)), sr) } if (q < L.J.length) setTimeout(go, 16); else AU.done = 1 };
+    const L = labAll(labParts()); let q = 0;
+    const go = () => { const t = performance.now(); while (q < L.J.length && performance.now() - t < 8) { const [n, f, i, , sr] = L.J[q++]; if (got.has(n + ':' + i) || AU.rec[n]) continue; L.rate(sr); L.seed(labHash(n) + i * 7919); take(n, i, L.trim(n, f(i)), sr) } if (q < L.J.length) setTimeout(go, 16); else AU.done = 1 };
     go();
   }
 }
-/* lab output -> AudioBuffers (once there is a context). The raw arrays are dropped once copied. */
+/* lab output -> AudioBuffers (once there is a context). The raw arrays are let go once copied. */
 function toBuf(n) {
   const c = AU.ctx, r = AU.raw[n] || [], b = AU.b[n] = AU.b[n] || [];
   for (let i = 0; i < r.length; i++) {
     const x = r[i]; if (!x) continue;
-    const ch = x.ch || [x], q = c.createBuffer(ch.length, ch[0].length, x.sr || 32000);
+    let ch = x.ch || [x], q, sr = x.sr || 32000;
+    /* old phones refuse low rates: give them 32 kHz */
+    try { q = c.createBuffer(ch.length, ch[0].length, sr) } catch (e) { const k = 32000 / sr; ch = ch.map(a => Float32Array.from({ length: a.length * k | 0 }, (_, j) => { const u = j / k, f = u | 0; return a[f] + ((a[f + 1] ?? a[f]) - a[f]) * (u - f) })); q = c.createBuffer(ch.length, ch[0].length, 32000) }
     ch.forEach((a, k) => q.copyToChannel ? q.copyToChannel(a, k) : q.getChannelData(k).set(a));
-    b.push(q); r[i] = null;
+    q.k = AU_LV[n] || 1; b.push(q); r[i] = null;
   }
 }

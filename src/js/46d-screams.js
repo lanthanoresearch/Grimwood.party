@@ -1,0 +1,79 @@
+/* ===== Involuntary screams, and noise that gives people away (docs/work/monster-combat.md, owner message 72) =====
+   Nobody chooses to scream. A person screams when the creature takes hold of them, when a blow lands hard, when it
+   appears close out of the dark, and sometimes when it roars nearby. How likely depends on how close it is, whether
+   they are alone, how hurt they are, and how steady they are (nerve comes from the Wits slider, and more toughness helps).
+   The host decides (it runs the simulation for everyone, players included); the scream is a voice event like any other.
+   Every scream, shout, gunshot or other loud noise from a person narrows that person's circle on the creature's map
+   for a couple of seconds (50-ai fuzz reads h.loudT/h.loudR), then it relaxes back. Because it is read from the events
+   themselves (noteLoud, from the fx hook), it works the same on the host, for the AI creature, and on a client
+   playing the creature. */
+const SCR = {
+  gap: 3.5,          /* seconds between two screams from the same person */
+  roarR: 45,         /* a roar is heard (and frightens) this far */
+  startleR: 9,       /* it appears this close... */
+  startleGone: 10,   /* ...after nobody near has seen it for this long */
+  loudFor: 2.6,      /* a noise sharpens the map for this long */
+};
+/* how a noise narrows the map: the circle's radius in metres while it lasts */
+const LOUD_R = {scream: 4.5, shout: 7, hurt: 8, gasp: 12, shot: 3, splash: 6};
+
+/* how easily this person is frightened into screaming, around 1 (lower is steadier) */
+function frightK(h) {
+  const tg = featOf(h.ap, 'tg');
+  let k = scareK(h) * (1 - .07 * clamp(tg, -2, 3));
+  if (!hunters().some(o => o !== h && alive(o) && dist(o.pos, h.pos) < 12)) k *= 1.35;   /* alone */
+  k *= 1 + .5 * clamp(1 - h.life / max(1, maxLife(h)) - .3);                              /* badly hurt */
+  if (h.ai) k *= .8 + .5 * clamp(h.ai.fear || 0);
+  if (h.tool && (h.tool.k == 'shotgun' || h.tool.k == 'revolver')) k *= .85;                   /* a gun in the hands steadies a little */
+  return k;
+}
+/* a scream now, if they can (not twice in a breath, not under water, not dead) */
+function scream(h, v = 1) {
+  if (!h || !alive(h) || h.mon || (h.scrN || 0) > G.t || h.under > .5) return false;
+  h.scrN = G.t + SCR.gap + random();
+  emit('snd', {n: 'scream', p: h.pos, id: h.id, v});
+  if (h.ai) h.ai.fear = min(1, (h.ai.fear || 0) + .15);
+  return true;
+}
+/* the creature roars: everyone in earshot may scream, a beat later (the time it takes to react) */
+function monRoar(m) {
+  for (const h of hunters()) {
+    if (!alive(h) || h.state == 'held') continue;
+    const d = dist(h.pos, m.pos); if (d > SCR.roarR) continue;
+    const p = clamp(.8 * smooth(SCR.roarR, 6, d) * frightK(h), 0, .95);
+    if (random() < p) h.scrAt = G.t + .25 + random() * .5;
+    else if (d < 25 && random() < .5) h.gaspAt = G.t + .2 + random() * .3;
+  }
+}
+/* each frame on the host: pending screams, and people startled by it coming out of the dark close by */
+function monFright(m, dt) {
+  for (const h of hunters()) {
+    if (!alive(h) || h.away) { h.scrAt = h.gaspAt = null; continue }   // (disconnected: nobody there to be frightened, 94c-leave)
+    if (h.scrAt != null && G.t >= h.scrAt) { h.scrAt = null; scream(h, 1) }
+    if (h.gaspAt != null && G.t >= h.gaspAt) { h.gaspAt = null; if ((h.scrN || 0) < G.t) emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .8}) }
+    if (h.state == 'held' || m.state == 'dead') continue;
+    /* when did this person last have it close (and in sight)? A sudden reappearance close is the fright */
+    const d = dist(h.pos, m.pos), S = h.mSeen || (h.mSeen = {});
+    if (d < 16 && (h.stT = (h.stT || 0) - dt) <= 0) {
+      h.stT = .2;
+      const seen = d < 3.5 || los(add(h.pos, [0, eyeY(h), 0]), add(m.pos, [0, 2, 0]));
+      if (seen) {
+        const gone = G.t - (S[m.id] ?? -99);
+        if (d < SCR.startleR && gone > SCR.startleGone && random() < clamp(.65 * frightK(h), 0, .95)) h.scrAt = G.t + .1 + random() * .25;
+        S[m.id] = G.t;
+      }
+    }
+  }
+}
+/* every event on every machine passes here: loud things from a person sharpen where the creature's map puts them */
+function noteLoud(e) {
+  let id = null, r = null;
+  if (e.type == 'snd' && LOUD_R[e.n] != null && e.id != null) { id = e.id; r = LOUD_R[e.n] }
+  else if (e.type == 'shot' && e.id != null) { id = e.id; r = LOUD_R.shot }
+  if (id == null) return;
+  const h = G.ents.find(x => x.id == id); if (!h || h.mon) return;
+  /* the louder noise wins while both last */
+  if (!(h.loudT > G.t - SCR.loudFor) || r < (h.loudR ?? 99)) h.loudR = r;
+  h.loudT = G.t;
+  if (e.n == 'scream') h.scrT = G.t;   /* the face screams with it (15-hands-face mouth) */
+}
