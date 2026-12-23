@@ -20,13 +20,13 @@ const pubMin = s => s > 90 ? round(s / 60) + ' min left' : 'Nearly over';
 /* ---------- the card: on Play, and first in the open list ---------- */
 function pubCard(b) {
   const P = pubNow(), on = Net.kind == 'online', any = on || Net.kind == 'tabs', g = pubGame(P.n), x = pubGame(pubNextN(P));
-  const T = [any ? pubTxt(g) : 'Needs the game server', any ? (P.shut ? 'Nearly over: you are in the next one' : pubMin(P.left)) + (P.ppl ? ' · ' + P.ppl + ' playing' : '') : '', any ? 'Next: ' + pubTxt(x) : ''];
+  const T = [any ? pubTxt(g) : 'Needs the game server', any ? (P.shut ? 'Nearly over' : pubMin(P.left)) + (P.ppl ? ' · ' + P.ppl + ' playing' : '') : '', any ? 'Next: ' + pubTxt(x) : ''];
   if (!b.querySelector('.pbt')) {
     b.textContent = ''; const ic = el('span', 'pbi'), t = el('span', 'pbt'); ic.setAttribute('aria-hidden', 'true');
     t.append(el('b', null, 'The public game'), el('span', 'pb0'), el('span', 'pb1'), el('span', 'pb2'));
     const go = el('i', 'go', 'Jump in'); go.setAttribute('aria-hidden', 'true'); b.append(ic, t, go);
   }
-  { const e = b.querySelector('.go'), s = P.shut ? 'Next one' : 'Jump in'; if (e.textContent != s) e.textContent = s }
+  { const e = b.querySelector('.go'), s = P.shut ? 'Join next' : 'Jump in'; if (e.textContent != s) e.textContent = s }
   T.forEach((s, i) => { const e = b.querySelector('.pb' + i); if (e.textContent != s) e.textContent = s; e.hidden = !s });
   /* the land's picture, the same as in game setup */
   const ic = b.querySelector('.pbi'); if (ic.dataset.m != g.map) { ic.dataset.m = g.map; const s = $('sMap').querySelector(`button[data-v="${g.map}"] svg`); ic.textContent = ''; if (s) ic.append(s.cloneNode(true)) }

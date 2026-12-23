@@ -182,7 +182,7 @@ function fieldGrow(x, z, a, b) {
 /* the crops of one tile, in their rows: added to o as [type 9 corn 10 grain 11 stubble, x, y, z, size, turn, random] */
 function fieldTile(tx, tz, o, r) {
   const X = tx * TL, Z = tz * TL, seen = new Set(); let H = null; const HN = 8, HS = TL / HN;   // (heights every 2 m: asking the land for every plant took too long)
-  const hAt = (x, z) => { if (!H) { H = []; for (let j = 0; j <= HN; j++) for (let i = 0; i <= HN; i++) H.push(terrainH(X + i * HS, Z + j * HS)) } const u = (x - X) / HS, v = (z - Z) / HS, i = min(HN - 1, floor(u)), j = min(HN - 1, floor(v)), k = j * (HN + 1) + i; return lerp(lerp(H[k], H[k + 1], u - i), lerp(H[k + HN + 1], H[k + HN + 2], u - i), v - j) };
+  const hAt = (x, z) => { if (!H) { H = []; for (let j = 0; j <= HN; j++) for (let i = 0; i <= HN; i++) H.push(terrainH(X + i * HS, Z + j * HS)) } const u = (x - X) / HS, v = (z - Z) / HS, i = min(HN - 1, floor(u)), j = min(HN - 1, floor(v)), k = j * (HN + 1) + i, lo = min(H[k], H[k + 1], H[k + HN + 1], H[k + HN + 2]), hi = max(H[k], H[k + 1], H[k + HN + 1], H[k + HN + 2]); if (hi - lo > .9) return hi - lo > 1.7 ? null : terrainH(x, z);/* a ditch: nobody sows its sides */ return lerp(lerp(H[k], H[k + 1], u - i), lerp(H[k + HN + 1], H[k + HN + 2], u - i), v - j) };
   for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5], [.5, 0], [0, .5], [1, .5], [.5, 1]]) {
     const f = fldCell(X + a * TL * .999, Z + b * TL * .999); if (!f || seen.has(f)) continue; seen.add(f);
     const P = FROW[f.k]; if (!P) continue;
@@ -199,7 +199,8 @@ function fieldTile(tx, tz, o, r) {
         if (n2(x / 11 + 31, z / 11) > .5 && h(3) < .8) continue;
         if (maskAt(x, z, 0) + maskAt(x, z, 2) > .3 || maskAt(x, z, 3) > .4 || f.wet && waterAt(x, z) != null || f.S.some(q => hypot(q.x - x, q.z - z) < q.R + 9)) continue;
         const sc = f.k == 1 ? .86 + h(4) * .26 : f.k == 4 ? .84 + h(4) * .36 : .8 + h(4) * .5, w = yw + (h(5) - .5) * (f.k == 2 ? .3 : .9), ln = (h(6) - .5) * .16;
-        o.push([ty, x, hAt(x, z) - .04, z, sc, m3q(basis([ln, 1, (h(7) - .5) * .16], [sin(w), 0, cos(w)])), h(8)]);
+        const y = hAt(x, z); if (y == null) continue;
+        o.push([ty, x, y - .04, z, sc, m3q(basis([ln, 1, (h(7) - .5) * .16], [sin(w), 0, cos(w)])), h(8)]);
       }
     }
   }

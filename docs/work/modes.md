@@ -107,7 +107,7 @@ This is how it is now; where the lines above differ, these count.
   says so (`lob` cfg `shut`), and the card and the way in say you are in the next one, as soon as this one ends.
 - Objectives never gives the same job twice running: with few buildings the jobs go out into the woods (a box to dig up, a
   beacon, lanterns to look at), and the plain flares are the rarest of them.
-- A night without a length is paced like a fifteen-minute one (the AI monster's rests between attacks, 50-ai).
+- A night without a length is paced like a fifteen-minute one, and the AI monster rests less the longer it goes on (50-ai).
 - Farmland (`20b-fields.js`): a patchwork of rectangular fields with hedges, tree rows and fences between them: corn that hides
   a standing person, stubble with bales, ploughed land, uncut grain, pasture, orchards, a wood left here and there. You start
   in a stubble field with a barn in sight and corn to the west. Water, cliffs and steep hills keep their trees. The ground is
