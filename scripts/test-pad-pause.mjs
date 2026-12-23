@@ -1,10 +1,9 @@
-// A controller in a night alone: paused, the night stops, and so did reading the controller (the frame loop returned
-// before the controller was polled). The pause screen, or the first night's how-to-play card, could then not be
-// closed or even moved through with the controller: the game looked frozen to someone playing with a pad only.
+// A controller in a night alone, in the menu and on the first night's how-to-play card: both can be used and closed
+// with it, and the night never stops behind them (owner msg 124).
 // Drives the real frame() by hand with a fake controller (navigator.getGamepads), alone as a hunter:
-//   1. Menu button pauses; Menu again resumes.
-//   2. Paused: the D-pad moves between the pause screen's buttons, B resumes.
-//   3. The first night's how-to-play card (it pauses the night) closes with A.
+//   1. Menu button opens the menu; Menu again closes it; the night's clock runs all the time.
+//   2. In it: the D-pad moves between the buttons, B closes it.
+//   3. The first night's how-to-play card closes with A.
 // Usage: node scripts/test-pad-pause.mjs [outDir]   (needs node scripts/build.mjs)
 import {boot} from './lib-gp.mjs';
 const out = process.argv[2] || '.shots-pad-pause';
@@ -21,11 +20,12 @@ const MENU = 9, A = 0, B = 1, DOWN = 13;
 
 /* 1. Menu pauses, Menu resumes */
 await E(`__press(${MENU})`);
-ok(await E(`paused&&!$('pause').hidden`), 'Menu on the controller pauses the night');
+ok(await E(`paused&&!$('pause').hidden`), 'Menu on the controller opens the menu');
+{ const t0 = await E('G.t'); await E(`__f(10)`); ok(await E('G.t') > t0 + .2, 'and the night goes on behind it') }
 await p.waitForTimeout(100);
 await g.shot('1-paused');
 await E(`__press(${MENU})`);
-ok(await E(`!paused&&$('pause').hidden`), 'Menu again resumes it (the controller is still read while paused)');
+ok(await E(`!paused&&$('pause').hidden`), 'Menu again closes it');
 
 /* 2. paused: D-pad moves, B resumes */
 await E(`__press(${MENU})`); await p.waitForTimeout(80);
@@ -34,13 +34,14 @@ await E(`__press(${DOWN})`);
 const f1 = await E(`document.activeElement&&document.activeElement.id`);
 ok(f1 && f1 != f0 && await E(`$('pause').contains(document.activeElement)`), `the D-pad moves through the pause screen (${f0} -> ${f1})`);
 await E(`__press(${B})`);
-ok(await E(`!paused&&$('pause').hidden`), 'B closes the pause screen');
+ok(await E(`!paused&&$('pause').hidden`), 'B closes the menu');
 
 /* 3. the first night's how-to-play card */
 await E(`openHow(1)`); await p.waitForTimeout(80);
-ok(await E(`paused&&!$('how').hidden`), 'the how-to-play card is up and the night waits for it');
+ok(await E(`paused&&!$('how').hidden`), 'the how-to-play card is up');
+{ const t0 = await E('G.t'); await E(`__f(10)`); ok(await E('G.t') > t0 + .2, 'and the night goes on behind it') }
 await E(`__press(${A})`);
-ok(await E(`$('how').hidden&&!paused`), 'A on its button closes it and the night goes on');
+ok(await E(`$('how').hidden&&!paused`), 'A on its button closes it');
 const t0 = await E('G.t'); await E(`__f(10)`);
 ok(await E('G.t') > t0 + .2, 'the night runs again');
 

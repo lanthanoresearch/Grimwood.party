@@ -3,7 +3,8 @@
 // animation frame does). Desktop 1280x720, a TV 1920x1080, a phone sideways at 360 px tall and upright.
 //   - Enter takes the phone out typing; the game is not paused; Enter sends and it stays up; you can walk with it up
 //   - bubbles from others and you, the dead's channel, an error shown on the phone
-//   - a line coming in while it is put away lifts it into view (peek) and it goes down again by itself
+//   - a line coming in while it is put away shows no words over the game: a number on the chat button (owner msg 116),
+//     and taking the phone out opens what is new to read, once more writes
 //   - it moves: walking/running sway, hurt jolt, monster-near tremble (transforms differ)
 //   - the controller: View takes it out with ready-made texts; the d-pad picks and A sends
 //   - a lit phone counts as a dim light for the monster's eyes (senseLight) and is told to the others ('phl')
@@ -19,7 +20,7 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 let fails = 0;
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const noShots = !!process.env.NOSHOT, quick = !!process.env.PEEK;   // PEEK=1: only as far as a line coming in
+const noShots = !!process.env.NOSHOT, quick = !!process.env.NEWS;   // NEWS=1: only as far as a line coming in
 for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {width: 1920, height: 1080}, 0], ['side', {width: 800, height: 360}, 1], ['up', {width: 390, height: 844}, 1]]) {
   if (only && !only.includes(tag)) continue;
   const ctx = await b.newContext({viewport: vp, isMobile: !!mob, hasTouch: !!mob});
@@ -80,16 +81,16 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await shot('2-up');
   /* it moves: still, walking, running, hurt, the monster near */
   const tf = () => E(`$('phM').style.transform`);
-  const still = await tf(); await p.waitForTimeout(300); const still2 = await tf();
-  ok(still != still2, tag + ': it bobs with breathing even standing still');
-  /* (the springs and timers run on real time: a slow frame moves them on, never in slow motion) */
-  /* (the widest swing seen over a second and a half: on a busy machine two looks in a row can show the same frame) */
-  await E(`G.me.vel=[0,0,5.6];0`); await p.waitForTimeout(300); const run1 = await tf(); let run2 = run1;
+  /* the most it moves between drawn frames .1 to .3 s apart, over 1.5 s of its own time (a busy machine may draw none for a while) */
+  const sway = async () => { let a = await tf(), m = 0, t = await E(`PH.t`); const end = t + 1.5; while (t < end) { const t0 = t; for (let i = 0; i < 400 && (t = await E(`PH.t`)) < t0 + .1; i++) await p.waitForTimeout(25); const c = await tf(); m = Math.max(m, diff(a, c)); a = c; if (t == t0) break } return m };
   const num = t => (t.match(/-?[\d.]+/g) || []).map(Number);
   const diff = (a, c) => num(a).reduce((s, v, i) => s + Math.abs(v - (num(c)[i] || 0)), 0);
-  for (let k = 0; k < 10; k++) { await p.waitForTimeout(150); const r = await tf(); if (diff(run1, r) > diff(run1, run2)) run2 = r }
-  console.log(tag, 'breath diff', diff(still, still2).toFixed(1), 'run diff', diff(run1, run2).toFixed(1));
-  ok(diff(run1, run2) > diff(still, still2), tag + ': running swings it more than breathing');
+  const calm0 = await sway();
+  ok(calm0 > 0, tag + ': it bobs with breathing even standing still');
+  /* (the springs and timers run on real time: a slow frame moves them on, never in slow motion) */
+  await E(`window.__run=1;(()=>{const f=()=>{if(__run){G.me.vel=[0,0,5.6];requestAnimationFrame(f)}};f()})();0`); await p.waitForTimeout(300); const run0 = await sway(); await E(`__run=0;0`);
+  console.log(tag, 'breathing moves it', calm0.toFixed(1), 'running', run0.toFixed(1));
+  ok(run0 > calm0, tag + ': running swings it more than breathing');
   await E(`window.__hm=0;(()=>{const f=()=>{__hm=Math.max(__hm,PH.hurt);if(__hm<.3)requestAnimationFrame(f)};f()})();G.me.vel=[0,0,0];G.me.life-=20;0`);
   ok(await until(`__hm>.3`, 20000), tag + ': hurt: a jolt');
   await E(`const m=G.ents.find(e=>e.mon);m.pos=[G.me.pos[0]+6,G.me.pos[1],G.me.pos[2]];0`); await until(`PH.fear>.3`, 20000);
@@ -105,28 +106,52 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   s = await st(); ok(s.st == 'down' && s.hidden && !s.paused, tag + ': Esc puts it away, the game is not paused ' + JSON.stringify(s));
   await until(`__sent.filter(x=>x[0]=='phl').slice(-1)[0][1].on==0`, 20000);
   ok(await E(`__sent.filter(x=>x[0]=='phl').slice(-1)[0][1].on`) == 0, tag + ': and the others are told it is dark again');
-  /* a line comes in while it is down: it lifts into view, then goes down by itself */
+  /* a line comes in while it is put away: no words over the game, a number on the chat button; opened, it is there to read */
+  const btn = () => E(`JSON.stringify((()=>{const T=$('chT'),N=$('chTn'),r=T.getBoundingClientRect(),q=N.getBoundingClientRect();return {st:PH.st,ph:$('ph').hidden,feed:$('chF').children.length,btn:!T.hidden,n:N.hidden?0:+N.textContent,key:$('chTk').hidden?'':$('chTk').textContent,
+    said:[...document.body.querySelectorAll('*')].some(e=>!e.children.length&&/behind the barn/.test(e.textContent)&&e.getClientRects().length),inView:r.width>0&&q.top>=-1&&q.right<=innerWidth+1,over:[...document.querySelectorAll('#touch .tb,#pz,#vB')].filter(b=>{const a=b.getBoundingClientRect();return a.width&&a.left<r.right-1&&a.right>r.left+1&&a.top<r.bottom-1&&a.bottom>r.top+1}).length}})())`).then(JSON.parse);
   if (mob) await E(`setDev('touch',1);chatButtons();0`);   // (Esc on this test's keyboard made it a keyboard game)
-  await E(`chatAdd({id:'p3',name:'Marrow',x:'it is right behind the barn, do not go in there',k:'all'});0`); await until(`PH.st=='peek'&&PH.slide<.6`, 20000);
-  ok(await E(`PH.st`) == 'peek' && !(await E(`$('ph').hidden`)), tag + ': a new line lifts the phone into view');
-  if (mob) {
-    /* a glance takes none of the touch buttons: it lies under them */
-    await frame(); await p.waitForTimeout(400);
-    const tb = await E(`JSON.stringify({off:document.querySelectorAll('#touch .tb.phoff').length,n:document.querySelectorAll('#touch .tb').length,pk:document.body.classList.contains('phpk'),z:getComputedStyle($('ph')).zIndex})`);
-    const T = JSON.parse(tb);
-    ok(T.off == 0 && T.n > 0 && T.pk && T.z == '0', tag + ': a line coming in leaves every touch button where it is ' + tb);
-    await p.waitForTimeout(900);
-    const ov = await E(`(()=>{const s=$('phL').getBoundingClientRect();return [...document.querySelectorAll('#touch .tb')].filter(b=>{const q=b.getBoundingClientRect(),x=(q.left+q.right)/2,y=(q.top+q.bottom)/2,R=q.width/2-3,dx=Math.max(s.left-x,0,x-s.right),dy=Math.max(s.top-y,0,y-Math.min(s.bottom,innerHeight));return q.width&&dx*dx+dy*dy<R*R}).length})()`);
-    ok(ov == 0, tag + ': and none of them lies over the message (' + ov + ')');
-  }
-  await shot('3-peek');
+  let B0 = await btn(); ok(!B0.n && B0.btn == !!mob, tag + ': nothing new: ' + (mob ? 'the chat button has no number' : 'no sign at all') + ' ' + JSON.stringify(B0));
+  await E(`chatAdd({id:'p3',name:'Marrow',x:'it is right behind the barn, do not go in there',k:'all'});0`); await p.waitForTimeout(500);
+  B0 = await btn();
+  ok(B0.st == 'down' && B0.ph && !B0.feed && !B0.said, tag + ': a new line never shows its words over the game ' + JSON.stringify(B0));
+  ok(B0.btn && B0.n == 1 && B0.inView && !B0.over && (mob ? !B0.key : B0.key == 'Enter'), tag + ': the chat button shows 1 new, in view, over no other button');
+  await E(`chatAdd({id:'p2',name:'Hollis',x:'go round the back',k:'all'});0`); B0 = await btn(); ok(B0.n == 2, tag + ': and counts on (' + B0.n + ')');
+  await shot('3-new');
+  if (mob) await p.tap('#chT'); else await p.keyboard.press('Enter');
+  await until(`PH.st=='up'&&PH.slide<.2`, 20000); B0 = await btn();
+  ok(B0.st == 'up' && !B0.n && B0.said, tag + ': taking the phone out opens them to read, and the number is gone ' + JSON.stringify(B0));
+  await shot('3-read');
+  if (mob) await p.tap('#phL', {force: true}); else await p.keyboard.press('Enter');
+  ok(await until(`PH.st=='type'`, 20000), tag + ': once more writes');
+  await E(`$('phI').blur();PH.st='up';phDraw();0`);
+  /* a swing (or aiming) puts it away at once: the hand goes back to what it holds */
+  await E(`PH.st='up';IN.ut=performance.now()+1;0`); ok(await until(`PH.st=='down'&&$('ph').hidden`, 20000), tag + ': using what is in your hands puts it away');
+  await E(`IN.ut=0;0`);
+  /* turned on in Settings: what comes in slides out under the chat button on a small screen, by itself, and goes again */
+  await E(`vcSet('pop',1);G.me.tool={id:9001,k:'axe'};G.me.lt=null;refreshHold(G.me);chatAdd({id:'p3',name:'Marrow',x:'the lights by the lake just went out, is that you?',k:'all'});clearTimeout(PH.popT);0`); await p.waitForTimeout(500);   // held for the picture
+  const pop = JSON.parse(await E(`JSON.stringify((()=>{const C=$('phP'),r=C.getBoundingClientRect();return {st:PH.st,on:!C.hidden,txt:C.textContent,n:+$('chTn').textContent,tool:!!G.me.tool&&!phMine(G.me,1),x:[r.left,r.top,r.right,r.bottom].map(Math.round),in:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<innerHeight*.6,
+    over:[...document.querySelectorAll('#touch .tb,#pz,#vB,#chT,#stk')].filter(b=>{const a=b.getBoundingClientRect();return a.width&&a.left<r.right-1&&a.right>r.left+1&&a.top<r.bottom-1&&a.bottom>r.top+1}).map(b=>b.id||b.getAttribute('aria-label'))}})())`));
+  ok(pop.on && pop.st == 'down' && /lights by the lake/.test(pop.txt) && pop.n == 1 && pop.tool, tag + ': turned on, a new message shows by itself; the phone and what you carry stay as they were ' + JSON.stringify(pop));
+  ok(pop.in && !pop.over.length, tag + ': it covers no button and stays in view');
+  await shot('3-auto');
+  await E(`clearTimeout(PH.popT);phPop();vcSet('pop',0);0`); ok(await E(`$('phP').hidden`), tag + ': and it goes away');
   if (quick) { await ctx.close(); continue }
-  /* a swing (or aiming) puts a glance away at once: the hand goes back to what it holds */
-  await E(`IN.ut=performance.now()+1;0`); const swung = await until(`PH.st=='down'`, 20000);
-  ok(swung, tag + ': using what is in your hands puts it away');
-  await E(`chatAdd({id:'p3',name:'Marrow',x:'still there?',k:'all'});0`); await until(`PH.st=='peek'`, 20000);
-  await E(`PH.peekT=.1;0`); await until(`PH.st=='down'&&$('ph').hidden`, 30000);
-  ok(await E(`PH.st`) == 'down' && await E(`$('ph').hidden`), tag + ': and it goes down again by itself');
+  /* a free hand takes the phone: what you carry stays in the other */
+  const hand = async (what, set) => { await E(`${set};refreshHold(G.me);phClose();0`); await until(`$('ph').hidden`); await E(`phOpen('up');0`); await until(`PH.slide<.1&&PHA.done`, 20000); await p.waitForTimeout(400);
+    return JSON.parse(await E(`JSON.stringify((()=>{const pr=[];for(let i=0;i<40;i++){logic(.016)}G.me.fpv=S.fp?1:0;heldProps(G.me,pr);const r=$('phS').getBoundingClientRect();return {what:'${what}',hand:PH.hand,mid:+((r.left+r.right)/2/innerWidth).toFixed(2),in:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight+1,props:pr.map(q=>q.m)}})())`)) };
+  for (const fp of [0, 1]) {
+    await E(`S.fp=${!!fp};0`); const f = fp ? 'first person' : 'third person';
+    let h = await hand('axe', `G.me.tool={id:9001,k:'axe'};G.me.lt=null`); await shot('9-axe-' + (fp ? 'fp' : 'tp'));
+    ok(h.hand == 0 && h.in && h.props.includes('axe') && (fp && !mob ? h.mid < .5 : h.mid > .5), tag + ', ' + f + ': an axe in the right hand stays there, the phone is in the left ' + JSON.stringify(h));
+    h = await hand('light', `G.me.tool=null;G.me.lt={id:9002,k:'flash',fuel:200,lit:1}`);
+    ok(h.hand == 1 && h.in && h.mid > .5 && h.props.includes('flash'), tag + ', ' + f + ': a flashlight in the left stays, the phone is in the right ' + JSON.stringify(h));
+    h = await hand('both', `G.me.tool={id:9001,k:'axe'};G.me.lt={id:9002,k:'flash',fuel:200,lit:1}`);
+    ok(h.hand == 1 && h.props.includes('flash') && h.props.includes('axe') == !fp, tag + ', ' + f + ': both hands full: the light stays on, ' + (fp ? 'the axe is put away while you read ' : 'your figure keeps the axe ') + JSON.stringify(h));
+    h = await hand('gun', `G.me.tool={id:9003,k:'shotgun',ammo:0};G.me.lt=null`);
+    ok(h.hand == 0 && h.props.some(m => /shotgun/.test(m)), tag + ', ' + f + ': a long gun stays in the right hand, the left lets go of it for the phone ' + JSON.stringify(h));
+    await shot('9-gun-' + (fp ? 'fp' : 'tp'));
+  }
+  await E(`S.fp=false;G.me.tool=null;G.me.lt=null;refreshHold(G.me);phClose();0`); await until(`$('ph').hidden`);
   /* the dead: their channel */
   await E(`G.me.state='dead';G.me.life=0;phOpen('up');chatAdd({id:'p2',name:'Hollis',x:'it got me too',k:'dead'});0`); await until(`PH.slide<.2`, 20000);
   ok(/dead/i.test(await E(`$('phH').textContent`)), tag + ': the dead see whom they talk to');
@@ -176,15 +201,17 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
 
   /* ---- a friend's private message in the night: on the phone, not a card ---- */
   await E(`FR.fr.push({id:'f1',name:'Mara',fc:'MARAAA'});DM.T.f1=[{me:0,x:'are you ok out there? call when you can',at:Date.now(),st:'ok'}];DM.unread.f1=1;window.__nc=0;const o=ncCard;ncCard=(...a)=>{__nc++;return o(...a)};phDm('f1');0`);
-  await until(`PH.st=='peek'&&PH.slide<.6`, 20000);
-  let dm = JSON.parse(await E(`JSON.stringify({th:PH.thread,h:$('phH').textContent,txt:$('phL').textContent,nc:__nc,unread:DM.unread.f1||0})`));
-  ok(dm.th == 'f1' && /Mara \(private\)/.test(dm.h) && /are you ok/.test(dm.txt) && !dm.nc, tag + ': a friend\'s message comes in on the phone ' + JSON.stringify(dm));
-  ok(dm.unread == 1, tag + ': a glance does not mark it read');
+  await p.waitForTimeout(300);
+  let dm = JSON.parse(await E(`JSON.stringify({st:PH.st,n:+$('chTn').textContent,btn:!$('chT').hidden,nc:__nc,unread:DM.unread.f1||0})`));
+  ok(dm.st == 'down' && dm.n == 1 && dm.btn && !dm.nc && dm.unread == 1, tag + ': a friend\'s message waits behind the number too, unread, with no card ' + JSON.stringify(dm));
+  await E(`phOpen('type');0`); await until(`PH.st=='up'&&PH.slide<.2`, 20000);
+  dm = JSON.parse(await E(`JSON.stringify({th:PH.thread,h:$('phH').textContent,txt:$('phL').textContent,unread:DM.unread.f1||0})`));
+  ok(dm.th == 'f1' && /Mara \(private\)/.test(dm.h) && /are you ok/.test(dm.txt) && !dm.unread, tag + ': opened, the phone is on their messages, read ' + JSON.stringify(dm));
   await shot('8-dm');
   /* what is half written stays with whom it is for: never ready to go to everyone */
   await E(`phOpen('type');$('phI').value='fine, by the well';0`);
   ok(!(await E(`DM.unread.f1`)), tag + ': opened, it is read');
-  ok(await E(`document.activeElement.id`) == 'phI', tag + ': answering from a glance goes straight to writing');
+  ok(await E(`document.activeElement.id`) == 'phI', tag + ': answering goes straight to writing');
   await p.keyboard.press('Tab');
   let sw = JSON.parse(await E(`JSON.stringify({th:PH.thread,v:$('phI').value})`)); ok(sw.th == null && !/well/.test(sw.v), tag + ': Tab goes to the game\'s messages, without the words meant for the friend ' + JSON.stringify(sw));
   await p.keyboard.press('Tab');
@@ -195,12 +222,12 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   ok(await E(`PH.thread`) == null && /Messages|dead/.test(await E(`$('phH').textContent`)), tag + ': Back goes to the game\'s messages');
   await E(`phClose();0`); await until(`$('ph').hidden`);
 
-  /* ---- third person: your body holds the phone up and looks at it; the others see it too ---- */
+  /* ---- third person: your figure keeps what it carries, only the handset floats up; the others see you hold a phone ---- */
   if (!mob) {
     await E(`S.fp=false;phOpen('up');0`); await until(`PH.slide<.3`, 20000);
     for (let i = 0; i < 14; i++) await E(`PH.idleT=0;logic(.05);0`);
     const tp = JSON.parse(await E(`(()=>{const a=[];heldProps(G.me,a);return JSON.stringify({k:+G.me.rig.phK.toFixed(2),phone:a.some(q=>q.m=='phone'),hand:phHand(G.me)})})()`));
-    ok(tp.k > .8 && tp.phone, tag + ': in third person you hold the phone up to your face ' + JSON.stringify(tp));
+    ok(tp.k < .05 && !tp.phone, tag + ': in third person only the big phone floats up, none in your figure\'s hand ' + JSON.stringify(tp));
     await shot('9-third-person');
     const H = await E(`(()=>{const h=G.ents.find(e=>!e.mon&&e!==G.me&&e.own=='p2');window.__ph2=()=>Net.on.phl({from:'p2',e:h.id,on:2});__ph2();return h.id})()`);
     for (let i = 0; i < 14; i++) await E(`__ph2();logic(.05);0`);

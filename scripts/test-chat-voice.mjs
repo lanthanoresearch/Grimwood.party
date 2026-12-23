@@ -214,12 +214,14 @@ ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringif
 await put(X0 + 4, Z0, X0, Z0);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
-await B.until(`$('vT').children.length>0`, 'the talking light shows who is talking', 8000);
+await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is heard talking', 8000);
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
-   draws the night with the chat lines, the talking names and the mic button instead.) */
+   draws the night with the chat lines, and the mic button instead.) */
 ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
-await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
+await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is still heard talking', 8000);
+ok(!await B.E(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`), 'no name pops up in a night when someone talks');
+ok(await B.E(`(()=>{const w=G.phase;G.phase='lobby';vListUI();const r=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase=w;vListUI();return r})()`), 'outside a night the talking light names who is talking');
 await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
 

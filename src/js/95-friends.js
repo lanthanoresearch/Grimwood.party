@@ -398,7 +398,7 @@ function ncFill(n) {
     const r = el('div', 'nca');
     for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
     parts.push(r);
-  } else if (acts) tx.append(el('small', null, DEV == 'pad' ? 'To answer: pause, then Friends.' : 'To answer: pause (Esc), then Friends.'));
+  } else if (acts) tx.append(el('small', null, DEV == 'pad' ? 'To answer: menu, then Friends.' : 'To answer: Esc, then Friends.'));
   const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id);
   parts.push(x);
   c.prepend(...parts);

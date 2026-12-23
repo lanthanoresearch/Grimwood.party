@@ -94,22 +94,24 @@ async function run(tag, ctxOpts) {
   await back();
   const t1 = await dlg(A);
   ok(/This will close the entire game\./.test(t1), tag + ': last real player is told "This will close the entire game."');
+  { const t0 = await E('G.t'); await A.p.waitForTimeout(1500); ok(await E('G.t') > t0 && !(await vis('pause')), tag + ': the night goes on while it asks') }
   await shot(A, tag + '-leave-last');
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Stay/.test(b.textContent)).click()`);
   await A.p.waitForTimeout(300);
-  ok(!(await E('DLG.on')) && await E(`G.phase=='play'`), tag + ': Stay keeps playing');
+  ok(!(await E('DLG.on')) && await E(`G.phase=='play'&&!paused`) && !(await vis('pause')), tag + ': Stay keeps playing');
   await back();
   ok(await E('DLG.on'), tag + ': after Stay, Back asks again');
-  await back();
+  await back(); await A.p.waitForTimeout(300);
+  ok(!(await E('DLG.on')) && !(await E('paused')), tag + ': Back on the question is Stay, and the night goes on');
   /* Esc is pause, never the question, and leaves history alone */
   const h0 = await E('history.length');
   await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
-  ok(await vis('pause') && !(await E('DLG.on')), tag + ': Esc in a night pauses (no question)');
+  ok(await vis('pause') && !(await E('DLG.on')), tag + ': Esc in a night opens the menu (no question)');
   ok(await E('history.length') == h0 && await E('NAV.on'), tag + ': Esc does not touch history');
   await back();
-  ok(await E('DLG.on') && await vis('pause'), tag + ': Back while paused asks to leave');
+  ok(await E('DLG.on') && await vis('pause'), tag + ': Back in the menu asks to leave');
   await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
-  ok(!(await E('DLG.on')) && await vis('pause'), tag + ': Esc closes the question, the pause stays');
+  ok(!(await E('DLG.on')) && await vis('pause'), tag + ': Esc closes the question, the menu stays');
   await back();
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Leave/.test(b.textContent)).click()`);
   await until(`G.phase=='menu'&&!$('menu').hidden`, 'Leave goes to the main menu');
@@ -120,6 +122,7 @@ async function run(tag, ctxOpts) {
   await until(`G.phase=='play'`, 'solo night started', 60000);
   await back();
   ok(/This night ends here\./.test(await dlg(A)), tag + ': solo night: "This night ends here."');
+  { const t0 = await E('G.t'); await A.p.waitForTimeout(1500); ok(await E('G.t') > t0, tag + ': solo night: it goes on while it asks') }
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Leave/.test(b.textContent)).click()`);
   await until(`G.phase=='menu'`, 'left the solo night');
   return A;
