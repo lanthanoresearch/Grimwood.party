@@ -227,7 +227,7 @@ button:disabled{cursor:default}
  .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:19px;--sf:13.5px}
  .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,11),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
  /* a short phone: a little more of the screen for the person */
- @media(max-height:700px){.cpanel{height:45dvh}.spanel{--rmax:17px}:root.tx2 .spanel{--rmax:18px;--sf:13px}}
+ @media(max-height:700px){.cpanel{height:42dvh}.spanel{--rmax:17px}:root.tx2 .spanel{--rmax:18px;--sf:12.6px}#stats{column-gap:6px}.st{column-gap:4px}}
  /* a slider is one line (its name, itself, its value), so Height and Build are both in sight as the sheet opens */
  .cf.sl{grid-template-columns:3.6em minmax(0,1fr) 3.6em;align-items:center;gap:12px;padding:5px 0;font-size:15px}.cf.sl .cfh{display:contents}.cf.sl input{grid-area:1/2;height:38px;margin:0}.cf.sl .cfv{grid-area:1/3}
  .cbody[data-tab=body]{padding-top:4px}
