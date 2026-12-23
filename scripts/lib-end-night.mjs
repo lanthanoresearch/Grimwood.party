@@ -30,9 +30,11 @@ export const END_SCENE = `(()=>{
         else if(k=='left')lvDropHum(h),h.left=1;
         else killH(h,'fell',1)});
       if(o.mdead)for(const x of M){x.life=0;setState(x,'dead');x.deadT=0;x.deadDir=1}
-      for(let i=0;i<(o.wait??30);i++){T0+=1/30;logic(1/30)}
+      /* (with every monster dead the game ends the night by itself: on a slow computer its 5.5 s of real time run out in here, and
+         the sunrise would start before the test asks for it, with a result of its own) */
+      for(let i=0;i<(o.wait??30);i++){T0+=1/30;if(G.winner)G.endAt=performance.now();logic(1/30)}
       return JSON.stringify(H.map((h,i)=>[h.name,W[i],h.dhow||'alive']))},
-    over(w){endGame(w);const t0=G.endAt=performance.now();for(let i=0;i<165;i++){T0+=1/30;logic(1/30)}if(G.phase=='play'){G.shown=1;showEnd()}return G.phase},
+    over(w){endGame(w);for(let i=0;i<165;i++){T0+=1/30;G.endAt=performance.now();logic(1/30)}if(G.phase=='play'){G.shown=1;showEnd()}return G.phase},
     /* through the sunrise without drawing it */
     rise(n=500){for(let i=0;i<n&&G.phase=='rise';i++){T0+=1/30;logic(1/30);stageCam(1/30)}return G.phase},
     /* how everything lies: joints and bones in mm */
