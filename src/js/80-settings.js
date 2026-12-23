@@ -12,7 +12,9 @@ const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'Key
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
-const SET0={tut:0,warn:0,hint:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+/* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
+   was kept with everyone's settings: the new name turns it on for them too */
+const SET0={tut:0,warn:0,pick:true,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
 /* stays the same for one player on every device, so a match can recognise them when they return */
@@ -91,7 +93,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
  if(setTab=='game'){p.append(
   segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),'Third person shows your whole body. First person sees through your eyes. Change it in a night with the view button.'),
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
-  togCtl('Show what you can pick up',S.hint,sv(v=>S.hint=v),'A small hint near things you can pick up, climb or use.'),
+  togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
@@ -107,7 +109,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v}),null,'Everything you hear: the woods, footsteps, the monster.'),
   togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),'Both ears hear everything. For one earbud, or hearing on one side.'),
   btnCtl('Test the sound','Play',()=>accTestSound(),'A knock on wood, to set the volume.',svg('snd')),
-  setNote('The game goes quiet and pauses when you switch to another app or lock your phone. Sound comes back when you carry on.'))}
+  setNote('The game goes quiet when you switch to another app or lock your phone.'))}
  if(setTab=='access'){p.append(
   sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
   togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */,

@@ -35,7 +35,7 @@ const chpOpen = (tab, id, open) => {
   B.onclick = () => chpShow(chatGame() ? 'game' : 'friends');
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
-  const T = mk('button', 'chT', 'ic cht', svg('chat') + '<i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
+  const T = mk('button', 'chT', 'ic cht', svg('chat') + '<kbd id="chTk" hidden></kbd><i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
   T.onclick = () => { if (chatNight() && typeof phOpen == 'function') { if (PH.st == 'type' || PH.st == 'up') phClose(); else phOpen('type') } else chpShow('game') };
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
   for (const X of [V, M]) {
@@ -294,8 +294,14 @@ function chatButtons() {
   $('chBn').textContent = n; $('chBn').hidden = !n;
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
   const play = typeof playing == 'function' && playing() && !paused && $('pause').hidden;
-  T.hidden = panel || !play || !game || DEV != 'touch' || !!chatWhy();
-  $('chTn').textContent = CHAT.unread; $('chTn').hidden = !CHAT.unread;
+  /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
+     with the key that takes the phone out. Never the words themselves (owner msg 116) */
+  const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey());
+  T.hidden = panel || !play || !game || !!chatWhy() || DEV != 'touch' && !tn;
+  if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
+  T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
+  const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
+  N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', tn ? 'Chat, ' + tn + ' new' : 'Chat');
   /* the mic button: phones during a night; everyone in the lobby and on the results */
   V.hidden = !VC.live || panel || busy || !(play && DEV == 'touch');
   V.classList.toggle('open', vcs('mode') == 'open');
@@ -315,9 +321,10 @@ function vMeUI() {
 /* names of the people whose voice reaches you while they talk (and you) */
 function vListUI() {
   const T = $('vT'); if (!T) return;
-  const rows = [];
+  const rows = [], night = chatNight();
+  /* never during a night (owner msg 121): you hear people or you do not. Only your own open microphone shows */
   if (VC.live && VC.talk) rows.push(['You', 'me']);
-  for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, P.rule == 'flat' && chatNight() ? 'dead' : '']);
+  if (!night) for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, '']);
   T.textContent = '';
   for (const [n, c] of rows) { const r = el('p', c); r.innerHTML = svg('mic'); r.append(el('span', null, n)); T.append(r) }
   if (!$('chP').hidden && CHP.tab == 'voice') { clearTimeout(vListUI.t); vListUI.t = setTimeout(() => chpDraw(), 120) }
@@ -347,8 +354,9 @@ function drawVoiceSet(p) {
   p.append(setHead('Text chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Game chat is for players 18 and over.' : 'Game chat waits for the age question.'));
   else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
-    togCtl('Show new messages during a night', !!vcs('feed'), sv('feed'), 'The phone in your hand lifts into view for a moment when someone writes. Off: it only beeps.'),
-    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out the phone in your hand during a night, to text the others. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
+    togCtl('Show new messages during a night', !!vcs('pop'), sv('pop')),
+    togCtl('Show new messages in the lobby', !!vcs('feed'), sv('feed')),
+    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out your phone during a night. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
   p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
