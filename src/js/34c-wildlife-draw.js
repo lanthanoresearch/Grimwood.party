@@ -96,7 +96,7 @@ function wilDraw(P, vp, LU, see, c, far, heat) {
     if (d > far || !see(o.x, y + .8 * k + max(0, q.rig.yb || 0), o.z, 1.5 * k)) continue;
     if (!on) { gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp}); on = 1 }
     const K = WILM_.kinds[q.c.k], z = d / k, lod = main && !low ? (z < 16 ? 0 : z < 48 ? 1 : 2) : main ? (z < 7 ? 0 : z < 26 ? 1 : 2) : z < 30 ? 1 : 2;
-    setU(P, {uB: q.rig.B, uTone: q.c.tone, uSz: 1 / max(k, .3), uSpot: q.c.sex == 'fawn' ? .35 : 0, uHot: 1 / k});
+    setU(P, {uB: q.rig.B, uTone: q.c.tone * (q.c.k == 'fox' ? .74 : 1), uSz: 1 / max(k, .3), uSpot: q.c.sex == 'fawn' ? .35 : 0, uHot: 1 / k});
     const part = i => { const m = WILM_.parts[i]; gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
     part(K.lod[lod]); if (q.c.sex == 'm' && K.ant) part(K.ant[lod < 1 ? 0 : 1]);
   }

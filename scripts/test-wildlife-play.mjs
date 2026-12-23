@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright'), A = k => (pro
 const out = resolve(process.argv[2] || '.wildlife-play'), N = +(process.argv[3] || 40); mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
 const p = await b.newPage({ viewport: { width: 480, height: 300 } }), errs = []; p.setDefaultTimeout(900000); let bad = 0;
-p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() == 'error' || m.type() == 'warning') errs.push(m.type() + ': ' + m.text()) });
+p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() == 'error' || m.type() == 'warning' && !/GPU stall due to ReadPixels/.test(m.text())) /* (that one is the screenshots) */ errs.push(m.type() + ': ' + m.text()) });
 await p.addInitScript(q => { window.__T = 1; try { const s = JSON.parse(localStorage.gw_s || '{}'); s.q = q; localStorage.gw_s = JSON.stringify(s) } catch (e) {} }, A('q') || 'med');
 await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s), wait = ms => new Promise(r => setTimeout(r, ms));

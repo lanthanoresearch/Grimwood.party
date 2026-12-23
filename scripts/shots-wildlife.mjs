@@ -40,6 +40,8 @@ const S = {
   },
   /* what the creature sees */
   async heat() { if (only.length && !only.includes('night')) await S.night(); await E(`{const f=renderScene;renderScene=S=>{S.post.sense=window.__hs||0;return f(S)}}window.__hs=1;window.__fov=.4;0`); await shot('heat'); await E('window.__fov=.14;0'); await shot('heat-near'); await E('window.__hs=0;window.__fov=.5;0') },
+  /* the other animals beside the path: a fox trotting, a rabbit, a raccoon, side on at dusk */
+  async others() { await E('window.DAY=1;window.__yw=null;0'); for (const [i, n, d] of [[2, 'fox', 2.6], [3, 'rabbit', 1.5], [4, 'coon', 2.2]]) { await E(`window.__s=__spot(G.me.pos[0],G.me.pos[2],3);WIL.g[0]=null;__at(${i},__s[0],__s[1],1);0`); await follow(i, 0, 1.4, d, .5, .3); await E('__run(20)'); await shot(n + '-still'); await E(`{const g=WIL.g[${i}];wilRun(g,g.an,[1,.3],null)}__run(24);0`); await seq(n, 3, 3) } await E('window.DAY=0;0') },
   /* the small things, each close up in daylight */
   async small() {
     await E(`window.DAY=1;__s=__spot(G.me.pos[0],G.me.pos[2],4);window.__cam=()=>{const s=__s,y=terrainH(s[0],s[1]),c=[s[0]+(window.__cd||[0,.7,1.8])[0],y+(window.__cd||[0,.7,1.8])[1],s[1]+(window.__cd||[0,.7,1.8])[2]];CAMV.force=[c,norm(sub([s[0],y+.55,s[1]],c)),.36,.1]};
