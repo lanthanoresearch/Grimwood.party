@@ -88,10 +88,12 @@ if (on('deck')) {
 }
 if (on('break')) {
   const S = nodeSim({seed: 'BRK1', land: 1, ai: 0, rand: 3}), E = S.ev; E(DECK);
+  E(`for(const k of['sp_p','sp_s0','sp_s1','sp_h','sp_ro'])MS[k]=MS[k]||1;0`);   /* (no meshes in Node: the pieces only ask whether there are any) */
   const r = JSON.parse(E(`(()=>{const o={},m=G.ents.find(e=>e.mon),S=SPANS.find(s=>(s.k=='plank'||s.k=='rope')&&!s.brk),me=G.me;S.rot=.8;S.hp=60;__on(S,1,.2,S.wm-.6);m.state='ok';m.ai=null;const q=spW(S,0,S.wm+.4);m.pos=[q[0],spY(S,S.wm),q[1]];m.vel=[0,0,0];m.ground=true;
-    const it={id:99901,k:'axe',p:[...spMid(S,S.wm-.3)],v:[0,0,0]};it.p[1]+=.06;G.items.push(it);let t=0;for(;t<60*30&&!S.f;t++){m.pos[0]=q[0];m.pos[2]=q[1];__frame(1/30,{})}o.t=t/30;o.f=S.f;for(let i=0;i<60;i++)__frame(1/30,{});
+    const it={id:99901,k:'axe',p:[...spMid(S,S.wm-.3)],v:[0,0,0]};it.p[1]+=.06;G.items.push(it);CAMV.pos=[S.x,S.y0+2,S.z];SPDEB=[];let t=0;for(;t<60*30&&!S.f;t++){m.pos[0]=q[0];m.pos[2]=q[1];__frame(1/30,{})}o.t=t/30;o.f=S.f;const D=[...SPDEB],P0=D.map(d=>[...d.p]);for(let i=0;i<240;i++)spansFx(1/30);o.deb=D.length;o.drop=D.filter((d,i)=>P0[i][1]-d.p[1]>.3).length;o.bad=D.filter(d=>d.p.some(v=>!isFinite(v))||d.p[1]<terrainH(d.p[0],d.p[2])-.05).length;o.drift=D.filter((d,i)=>hypot(d.p[0]-P0[i][0],d.p[2]-P0[i][2])>1.5).length;for(let i=0;i<60;i++)__frame(1/30,{});
     o.me=me.pos[1]-S.y0;o.it=it.p[1]-S.y0;o.mon=m.pos[1]-S.y0;const P=spansPack();o.pk=JSON.stringify(P).length;const b=[...S.b].join(''),y=[...S.y].map(v=>v.toFixed(2)).join(),ra=S.ra.map(x=>x.join('')).join();S.b.set(S.b0);S.y.set(S.y00);S.f=0;S.ra.forEach((x,i)=>x.set(S.r0[i]));spansUnpack(P);o.same=[...S.b].join('')==b&&[...S.y].map(v=>v.toFixed(2)).join()==y&&S.ra.map(x=>x.join('')).join()==ra;o.open=spOpen(S);o.nar=rvNarrows(S.R).some(n=>n.S===S);return JSON.stringify(o)})()`));
   check('an old bridge comes down under the creature', !!r.f, `after ${r.t.toFixed(1)} s`); check('and everything on it falls', r.me < -.3 && r.it < -.3 && r.mon < -.3, `me ${r.me.toFixed(2)} axe ${r.it.toFixed(2)} creature ${r.mon.toFixed(2)} m`);
+  check('its pieces fall, and float away on the water', r.deb > 8 && r.drop > r.deb * .8 && !r.bad && r.drift > r.deb * .3, `${r.deb} pieces, ${r.drop} fell, ${r.drift} drifted off in 8 s, ${r.bad} under the ground`);
   check('someone who joins later has the same bridge', r.same, `${r.pk} bytes`); check('and the AI no longer takes it', !r.open && !r.nar);
 }
 if (on('nat')) {
