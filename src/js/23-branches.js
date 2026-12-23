@@ -23,7 +23,7 @@ function treeBranches(c) {
   for (const t of c.trees) {
     if (t.r < .12) continue;
     const [n, kind] = brPlan(t.sp, hsh(t.i, t.j, 81));
-    const Rt = rotYXZ(t.a, t.tl, t.tm);
+    const TK = trunkOf(t);
     for (let k = 0; k < n; k++) {
       const q = (u) => hsh(t.i, t.j, 82 + k * 7 + u);
       const phi = q(0) * TAU, len = (kind == BR_KIND.CON ? 1.0 : .9) + q(1) * (kind == BR_KIND.LEAF ? .7 : 1.1);
@@ -34,9 +34,8 @@ function treeBranches(c) {
       const ground = terrainH(gx0, gz0);
       let hb = ground + gh - d[1] * len * .45 - t.y;      // base height on the trunk, above the tree's foot
       hb = clamp(hb, .9, 2.8);
-      const ax = m3v(Rt, [0, hb, 0]);                     // the trunk leans: follow it
-      const rr = TREES[t.sp].r * t.s * pow(max(0, 1 - hb / t.H), .75) + .015 * t.s;
-      const base = [t.x + ax[0] + d[0] * rr * .85, t.y + ax[1], t.z + ax[2] + d[2] * rr * .85];
+      const tq = trunkAt(TK, trunkAtY(TK, t.y + hb));     // the trunk leans and bends: on it, where it really is (45-climb)
+      const base = [tq.c[0] + d[0] * tq.r * .85, t.y + hb, tq.c[2] + d[2] * tq.r * .85];
       const grab = madd(base, d, len * .45);
       const h = grab[1] - terrainH(grab[0], grab[2]);
       if (h < 1.2 || h > 2.3) continue;
@@ -60,7 +59,7 @@ function branchesNear(pos, r) {
   solids(pos[0], pos[2], r + 3, c => {
     for (const b of c.br) {
       const d = dist(b.grab, pos);
-      if (d < r) out.push({ id: b.id, tree: b.tree, pos: [...b.grab], dir: [...b.dir], len: b.len, h: b.h, base: [...b.base], thick: b.th, kind: 'branch', d });
+      if (d < r) out.push({ id: b.id, tree: b.tree, pos: [...b.grab], dir: [...b.dir], len: b.len, h: b.h, base: [...b.base], thick: b.th, kind: 'branch', d, of: b });
     }
     for (const b of c.limbs) {
       const g = [(b.x + b.ex) / 2, b.y, (b.z + b.ez) / 2], d = dist(g, pos);
@@ -69,6 +68,13 @@ function branchesNear(pos, r) {
   });
   return out.sort((a, b) => a.d - b.d);
 }
+
+/* the upper side of a branch as it is drawn (it sags or lifts, and is thinner further out), t of the way along it */
+function branchTop(b, t) {
+  const o = b.of, f = BRLINE[o.kind], n = f ? f.length - 1 : 1, i = min(n - 1, floor(t * n)), c = f ? mix3(f[i], f[i + 1], t * n - i) : [t - .04, (o.kind == BR_KIND.CON ? -.09 : .05) * t * t, 0];
+  const v = mul(c, o.len), u = o.q.slice(0, 3), p = add(add(o.base, v), mul(cross(u, add(cross(u, v), mul(v, o.q[3]))), 2)); p[1] += (.034 * (1 - t * .82) + .003) * o.len; return p;
+}
+const BRLINE = [];   // the centre line of each kind's mesh (branchMesh)
 
 /* Break a branch off its tree. On the host this also tells every client (the same 'rk' event rocks use).
    Returns the branch as branchesNear describes it, or null if it is already gone. */
@@ -100,6 +106,7 @@ function branchMesh(kind, lod) {
     main.push([t - .04, (kind == BR_KIND.CON ? -.09 : .05) * t * t + (i && i < n ? (r() - .5) * .025 : 0), (i && i < n ? (r() - .5) * .03 : 0)]);
     rad.push(.034 * (1 - t * .82) + .003);
   }
+  if (!lod) BRLINE[kind] = main;
   m.tube(main, rad, lod ? 4 : 7, bark, { ur: 1, vs: 1.4, cap: L.RINGS });
   const at = t => { const f = t * n, i = min(n - 1, floor(f)), u = f - i; return mix3(main[i], main[i + 1], u) };
   if (kind == BR_KIND.CON) {

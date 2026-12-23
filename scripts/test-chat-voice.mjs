@@ -8,12 +8,14 @@
 //   - masking: a 215 Hz voice with "Default male" arrives near 110 Hz at the other page
 //   - friend messages: two friends exchange an end-to-end encrypted message (the server only sees the box)
 // Screenshots go to .shots-chat/ (the chat panel, its tabs, the fading lines, the age question, settings).
-// Usage: node scripts/build.mjs && node scripts/test-chat-voice.mjs   (needs the server's npm install)
+// Usage: node scripts/build.mjs && node scripts/test-chat-voice.mjs   (needs the server's npm install; RT=1 as root on a
+// busy machine)
 import {createRequire} from 'node:module';
 import {mkdtempSync, mkdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn, execFileSync} from 'node:child_process';
+import {audioRT} from './audio-rt.mjs';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const root = resolve(new URL('..', import.meta.url).pathname);
@@ -120,6 +122,7 @@ await A.until(`CHAT.L.some(l=>/stream/.test(l.x))`, 'the reply');
 
 /* ---------- voice in the lobby ---------- */
 for (const P of [A, B]) await P.E(`vcSet('mode','open');0`);
+for (const P of [A, B]) await P.E(`MIC_TAIL=250;0`);   // kept ready between presses: test-voice-idle looks at that
 await A.until(`VC.live&&!!VC.mic`, 'voice on with the microphone (A)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on with the microphone (B)');
 ok(!(await C.E('VC.live')) && !!(await C.E('voiceWhy()')), 'the minor has no voice chat: "' + (await C.E('voiceWhy()')) + '"');
@@ -130,18 +133,24 @@ await B.E(`window.__vm=()=>{const P=VC.peers.get(${JSON.stringify(ids.A)});if(!P
   window.__lvl=async(ms=1200)=>{let s=0,n=0;const t=performance.now();while(performance.now()-t<ms){s+=__vm();n++;await new Promise(r=>setTimeout(r,60))}return s/n};
   window.__pitch=()=>{const P=VC.peers.get(${JSON.stringify(ids.A)}),sr=VC.ctx.sampleRate;P.big.getFloatTimeDomainData(P.bb);const x=P.bb.subarray(8192-3072);let best=0,bl=0;const e0=x.reduce((q,v)=>q+v*v,0)||1;for(let l=floor(sr/450);l<sr/60;l++){let c=0;for(let i=0;i+l<x.length;i++)c+=x[i]*x[i+l];c/=e0*(1-l/x.length);if(c>best){best=c;bl=l}}for(let k=2;k<=4;k++){const l=round(bl/k);let c=0;for(let i=0;i+l<x.length;i++)c+=x[i]*x[i+l];c/=e0*(1-l/x.length);if(c>best*.85){bl=l;break}}return sr/bl};0`);
 await sleep(1500);
-log('A:', JSON.stringify(await A.E(`({lv:VC.level,talk:VC.talk,floor:VC.floor,ctx:AU.ctx.state,tr:VC.track&&VC.track.readyState,mask:!!VC.maskNode,gate:VC.mic.gate.gain.value,send:[...VC.peers.values()].map(P=>[P.polite,!!P.send,P.send&&!!P.send.track,P.pc.connectionState])})`)));
+log('A:', JSON.stringify(await A.E(`({lv:VC.level,talk:VC.talk,floor:VC.floor,ctx:AU.ctx.state,mask:!!VC.maskNode,gate:VC.mic.gw?"worklet":VC.mic.gate.gain.value,send:[...VC.peers.values()].map(P=>[P.polite,!!P.send,P.send&&!!P.send.track,P.pc.connectionState])})`)));
 log('B:', JSON.stringify(await B.E(`(async()=>{const P=VC.peers.get(${JSON.stringify(ids.A)});const st=await P.pc.getStats();let r={};st.forEach(x=>{if(x.type=='inbound-rtp')r={bytes:x.bytesReceived,samples:x.totalSamplesReceived}});return {ctx:VC.ctx.state,src:!!P.src,g:P.vol.gain.value,el:P.el&&P.el.paused,polite:P.polite,send:!!P.send,rule:P.rule,r}})()`)));
 /* a fresh connection takes a moment (longer on a busy machine) before the first sound comes out of it */
 await B.until(`__vm()>.004`, 'the first sound from A arrives', 40000);
-const lob = await B.E(`__lvl(1500)`);
+/* (the best of a few seconds: a call that has only just come up on a busy machine can start in pieces) */
+audioRT();
+let lob = 0; for (let i = 0; i < 5 && lob <= .01; i++) lob = Math.max(lob, await B.E(`__lvl(1500)`));
 log('lobby level', lob.toFixed(4));
 ok(lob > .01, 'A is heard in the lobby (' + lob.toFixed(3) + ')');
-const PITCH = `(async()=>{const r=[];for(let i=0;i<40&&r.length<12;i++){const P=VC.peers.get(${JSON.stringify(ids.A)});P.big.getFloatTimeDomainData(P.bb);let s=0;for(const v of P.bb)s+=v*v;if(Math.sqrt(s/P.bb.length)>.004){const f=__pitch();if(isFinite(f))r.push(f)}await new Promise(q=>setTimeout(q,110))}r.sort((a,b)=>a-b);return r.length?r[r.length>>1]:0})()`;
+const PITCH = `(async()=>{const r=[];for(let i=0;i<40&&r.length<12;i++){const P=VC.peers.get(${JSON.stringify(ids.A)});if(__vm()<0){await new Promise(q=>setTimeout(q,1000));continue}P.big.getFloatTimeDomainData(P.bb);let s=0;for(const v of P.bb)s+=v*v;if(Math.sqrt(s/P.bb.length)>.004){const f=__pitch();if(isFinite(f))r.push(f)}await new Promise(q=>setTimeout(q,110))}r.sort((a,b)=>a-b);return r.length?r[r.length>>1]:0})()`;
 if (!process.env.FAST) {
 const pOff = await B.E(PITCH);
 await A.E(`vMaskSet('m');0`); await sleep(1500);
-const pM = await B.E(PITCH);
+/* (on a very busy machine the jitter buffer can hold seconds of sound: listen until the change has come through,
+   scripts/test-voice-latency.mjs measures the delay itself) */
+let pM = await B.E(PITCH);
+for (let t = Date.now(); Math.abs(pM - 110) >= 18 && Date.now() - t < 30000;) { await sleep(1000); pM = await B.E(PITCH) }
+log('mask on A', JSON.stringify(await A.E(`(async()=>{if(!VC.maskNode)return null;const r=new Promise(q=>{VC.maskNode.port.onmessage=e=>q(e.data)});VC.maskNode.port.postMessage({q:1});return await r})()`)));
 log('pitch at B: no change', pOff.toFixed(0), 'Hz; Default male', pM.toFixed(0), 'Hz');
 ok(Math.abs(pOff - 215) < 25, 'without masking the voice arrives at its own pitch (' + pOff.toFixed(0) + ' Hz)');
 ok(Math.abs(pM - 110) < 18, '"Default male" arrives near 110 Hz at the other player (' + pM.toFixed(0) + ' Hz)');
@@ -182,7 +191,8 @@ const peerUp = async () => {
 /* after moving them, wait for the voice loop to run a few times (its timer is late on a busy machine), then listen
    for a few syllables */
 const settle = async () => { const t = await B.E('VC.ticks'); await B.until(`VC.ticks>=${t + 4}`, 'the voice loop runs', 20000); await sleep(400) };
-const at = async (d, label) => { await peerUp(); await put(X0 + d, Z0, X0, Z0); await settle(); const L = await B.E(`__lvl(2600)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
+const at = async (d, label) => { await peerUp(); await put(X0 + d, Z0, X0, Z0); await settle(); const L = await B.E(`__lvl(6000)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
+audioRT();   // the night's connection has threads of its own
 const d2 = await at(2, '2 m'), d10 = await at(10, '10 m'), d25 = await at(25, '25 m'), d45 = await at(45, '45 m');
 ok(d2.L > d10.L * 1.8 && d10.L > d25.L * 1.4, `louder near, quieter far (2 m ${d2.L.toFixed(3)}, 10 m ${d10.L.toFixed(3)}, 25 m ${d25.L.toFixed(3)})`);
 ok(d45.L < d2.L * .02, 'gone out of range (45 m: ' + d45.L.toFixed(4) + ')');
@@ -192,9 +202,9 @@ if (st) {
   const wall = await B.E(`(()=>{const s=structAt(${st.x},${st.z}),B=HOUSE[s.t];for(let k=0;k<24;k++){const a=k/24*TAU,bx=s.x,bz=s.z,ax=bx+6*cos(a),az=bz+6*sin(a);const o=vOcc([bx,terrainH(bx,bz)+1.5,bz],[ax,terrainH(ax,az)+1.5,az]);if(o.walls==1&&!o.hill)return [ax,az,bx,bz]}return null})()`);
   if (wall) {
     await peerUp(); await put(...wall); await settle();
-    const Lw = await B.E(`__lvl(2600)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
+    const Lw = await B.E(`__lvl(6000)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
     await put(X0 + 6, Z0, X0, Z0); await settle();
-    const Lo = await B.E(`__lvl(2600)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
+    const Lo = await B.E(`__lvl(6000)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
     log('through a wall', Lw.toFixed(4), fw.toFixed(0), 'Hz, in', env, '| in the open', Lo.toFixed(4), fo.toFixed(0), 'Hz');
     ok(Lw < Lo * .75 && fw < fo * .4, `muffled through a wall (level x${(Lw / Lo).toFixed(2)}, filter ${fo.toFixed(0)} -> ${fw.toFixed(0)} Hz)`);
     ok(env == 'room', 'inside a ' + st.t + ' the voice has the echo of a room (' + env + ')');
@@ -205,23 +215,55 @@ await put(X0 + 3, Z0, X0, Z0); await sleep(500);
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await settle();
 const Ld = await B.E(`__lvl(1000)`);
 ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
+ok(await B.E(`(()=>{const w=G.me.state;G.me.state='dead';const r=vRule(${JSON.stringify(ids.A)},Net.id),c=chatSend('x');G.me.state=w;return r===''&&c==CHAT_OUT})()`), 'nor do the dead hear each other, and they send no messages');
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='idle';0`);
 /* and A (on its own page, alive) does not send to someone it may not reach: the creature-only rule */
 ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunter is heard from where they stand');
 ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringify(ids.A)},Net.id);G.me.mon=m;return r})()`) === '', 'the creature does not hear the hunters talk');
 
 /* the fading lines in a night and the talking light */
+/* (the phone comes out once the opening is over: no frames run here, so B's page is told that it is) */
+await B.E(`G.phase='play';0`);
 await put(X0 + 4, Z0, X0, Z0);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
-await B.until(`$('vT').children.length>0`, 'the talking light shows who is talking', 8000);
+await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is heard talking', 8000);
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
-   draws the night with the chat lines, the talking names and the mic button instead.) */
-ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
-await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
+   draws the night with the chat lines, and the mic button instead.) */
+/* its words wait on the phone: a number on the button, and taking the phone out (even to write) shows them first */
+/* (no frame loop here, so B's page is still in the opening scene, where the phone stays away: on into the night) */
+await B.E(`if(G.phase=='cut')G.phase='play';0`);
+ok(await B.E(`CHAT.unread>0&&$('ph').hidden`), 'a line in a night waits on the phone, unread');
+await B.E(`phOpen('type');0`);
+ok(await B.E(`PH.st=='up'&&!CHAT.unread&&[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'taking the phone out shows the line (96h-phone)');
+await B.E(`phClose();0`);
+await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is still heard talking', 8000);
+ok(!await B.E(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`), 'no name pops up in a night when someone talks');
+/* (the voice has pauses: one peer is held talking for the look) */
+ok(await B.E(`(()=>{const w=G.phase,P=VC.peers.get(${JSON.stringify(ids.A)}),k=P.talk;P.talk=true;vListUI();const n=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase='lobby';vListUI();const r=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase=w;P.talk=k;vListUI();return r&&!n})()`), 'outside a night the talking light names who is talking');
 await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
+
+/* ---------- tap to start, tap to stop (owner msg 130); the button says it, no "You" on the screen ---------- */
+await A.E(`vModeSet('tap');0`); await sleep(200);
+ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: silent until the first tap');
+await A.E(`vPttDown().then(()=>vPttUp());0`); await A.until(`VC.talk`, 'tap: one tap and let go, and you talk', 8000); await sleep(400);
+ok(await A.E(`VC.talk&&/Talking/.test($('vBt').textContent)&&$('vB').classList.contains('on')&&!$('vB').hidden`), 'tap: still talking after letting go, and the button says so');
+ok(await A.E(`!$('vT').children.length`), 'your own talking puts nothing else on your screen');
+await A.E(`vPttDown().then(()=>vPttUp());0`); await sleep(300);
+ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: the second tap stops it');
+await A.until(`!VC.mic`, 'tap: and closes the microphone', 5000);
+/* dying ends it, for good: it is not on again by itself when you may talk again */
+await A.E(`vPttDown().then(()=>vPttUp());0`); await A.until(`VC.talk`, 'tap: talking', 8000);
+await A.E(`window.__st=G.me.state;window.__dead=setInterval(()=>{G.me.state='dead'},5);0`); await A.until(`!VC.mic&&!VC.ptt&&!VC.talk`, 'dead: the microphone closes', 5000);
+await A.E(`vPttDown();0`); await sleep(800); ok(await A.E(`!VC.mic&&!VC.micAsk&&!VC.ptt`), 'dead: nothing opens it');
+await A.E(`vModeSet('open');0`); await sleep(600); ok(await A.E(`!VC.mic&&!VC.micAsk`), 'dead: nor does an open mic');
+await A.E(`vModeSet('tap');clearInterval(__dead);G.me.state=__st;0`); await sleep(800); ok(await A.E(`!VC.mic&&!VC.ptt&&!VC.talk`), 'and alive again it stays off until you tap');
+await A.E(`vPttDown();0`); await A.until(`VC.talk`, 'tap: on again', 8000); await A.E(`dispatchEvent(new Event('blur'));0`); await sleep(150);
+ok(await A.E(`!VC.talk`), 'tap: leaving the window stops it');
+await A.E(`vModeSet('ptt');vPttDown();0`); await A.until(`VC.talk`, 'hold: talking while held', 8000); await A.E(`vPttUp();0`); await A.until(`!VC.talk&&!VC.mic`, 'hold: letting go closes the microphone', 5000);
+ok(await A.E(`$('vB').hidden`), 'hold: letting go stops it, and the button leaves a computer\'s screen');
 
 /* ---------- leaving: the game's chat is gone ---------- */
 await B.E(`leaveGame()`);

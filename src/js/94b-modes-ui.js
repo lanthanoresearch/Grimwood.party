@@ -14,8 +14,8 @@ if (!SET.len && !MODES[SET.mode].inf) SET.len = 20;
 HOLD.mode = HOLD.half = 'You join the next night';
 WHY.kicked = 'The host removed you';
 DIE.cold = 'Froze to death';
-/* Monster health says how much life each choice gives it (40-sim MON_TOUGH; a little more with a big group) */
-$('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUGH[+b.dataset.v]; if (v && !b.querySelector('small')) b.append(el('small', null, String(v))) });
+/* Monster toughness says how much life each choice gives it (40-sim MON_TOUGH; a little more with a big group) */
+$('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUGH[+b.dataset.v]; if (v && !b.querySelector('small')) b.append(el('small', null, v + ' life')) });
 
 /* ---------- the mode, the length, the wake-up ---------- */
 function modesUI(c, al) {
@@ -28,11 +28,11 @@ function modesUI(c, al) {
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
-  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n : '';
+  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : id == 'classic' ? 'In the first half of the night.' : '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
-  const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : '';
+  const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
@@ -52,7 +52,8 @@ function lobWatch() {
     for (const i of came) LOBW.fresh.set(i, Date.now());
     modeTone(came.length ? 'join' : 'leave');
     /* the host already says it (94-play-flow); everyone else hears it here */
-    if (!LB.host) toast(came.length ? came.map(i => cleanName(now.get(i).name)).join(', ') + (came.length == 1 ? ' joined' : ' joined') : went.map(i => cleanName(LOBW.ids.get(i).name)).join(', ') + ' left');
+    const nh = LB.newHost && went.includes(LB.newHost.old) && Date.now() - LB.newHost.at < 20e3 ? '. ' + LB.newHost.n + ' is hosting now.' : '';   // the host left: one line for both
+    if (!LB.host) toast(came.length ? came.map(i => cleanName(now.get(i).name)).join(', ') + ' joined' : went.map(i => cleanName(LOBW.ids.get(i).name)).join(', ') + ' left' + nh, nh ? 4 : 3);
     const pc = $('pcount'); pc.classList.remove('bump'); void pc.offsetWidth; pc.classList.add('bump');
     if (document.hidden) titleNote(came.length ? cleanName(now.get(came[0]).name) + ' joined' : 'Someone left');
     if (came.length) setTimeout(() => { if (!$('lobby').hidden) lobbyUI() }, 4600);   // the glow goes
@@ -67,33 +68,40 @@ function titleNote(t) {
 }
 
 /* ---------- the host removes someone ---------- */
-function kickBtn(p) {
-  const b = el('button', 'kick'); b.type = 'button';
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+/* words: the button says what it does (the Friends panel during a night, where it costs them their life); else a small x */
+function kickBtn(p, words) {
+  const b = el('button', 'kick' + (words ? ' say' : '')); b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'; if (words) b.append(el('span', null, words));
   b.setAttribute('aria-label', 'Remove ' + cleanName(p.name) + ' from the game'); b.title = 'Remove from the game';
   b.onclick = e => { e.stopPropagation(); kickAsk(p) };
   return b;
 }
 function kickAsk(p) {
   const n = cleanName(p.name) || 'them';
-  dlgOpen({title: 'Remove ' + n + '?', text: n + ' leaves this game and cannot come back into it.', buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
+  dlgOpen({title: 'Remove ' + n + '?', text: n + (G.phase == 'play' && !G.winner && G.ents.some(e => (p.eid != null ? e.id == p.eid : e.own == p.id) && alive(e)) ? ' dies where they are, and cannot come back into this game.' : ' leaves this game and cannot come back into it.'), buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
 }
 function kickDo(p) {
   if (!LB.host) return;
-  (LB.kicked || (LB.kicked = new Set())).add(p.pid || p.id);
-  Net.send('kick', {to: p.id});
-  Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: an AI takes over their person in a night
+  /* kept out of this game only: the next one this host makes starts with nobody kept out */
+  if (!LB.kicked || LB.kickedIn != LB.code) { LB.kicked = new Set(); LB.kickedIn = LB.code }
+  LB.kicked.add(p.pid || p.id);
+  { const e = G.ents && G.ents.find(e => p.eid != null ? e.id == p.eid : e.own && e.own == p.id); if (e) e.kicked = 1 }   // (94c lvTag)
+  Net.send('kick', {to: p.id, pid: p.pid});   // (pid: someone disconnected has no connection to go by)
+  if (p.id) Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: in a night their person drops dead (94c-leave)
+  { const e = p.eid != null && G.phase == 'play' && !G.winner && G.ents.find(e => e.id == p.eid); if (e && !e.left) { lvDie(e); pushLobby() } }
   LOBW.ids && LOBW.ids.delete(p.id);
   toast(cleanName(p.name) + ' was removed');
   if (!$('lobby').hidden) lobbyUI();
+  if (!$('fr').hidden) frDraw();   // the list says so at once
 }
 /* offline (windows of one browser) there is no server to keep them out: the host does */
-{ const j0 = Net.on.join; Net.on.join = m => { if (LB.host && LB.kicked && (LB.kicked.has(pidFrom(m)) || LB.kicked.has(m.from))) { Net.send('no', {to: m.from, why: 'kicked'}); return } j0(m) } }
+{ const j0 = Net.on.join; Net.on.join = m => { if (LB.host && LB.kicked && LB.kickedIn == LB.code && (LB.kicked.has(pidFrom(m)) || LB.kicked.has(m.from))) { Net.send('no', {to: m.from, why: 'kicked'}); return } j0(m) } }
 /* the server says the host removed us (between windows of one browser, the host's own 'kick' says it) */
 Net.on.kick = m => { if (Net.kind != 'online' && m.to == Net.id && !LB.host && (!LB.hostId || m.from == LB.hostId)) Net.on.kicked({from: 'server'}) };
 Net.on.kicked = m => {
   if (m.from != 'server') return;
   store.del('match'); store.del('party'); LB.line = null;
+  gameRemoved(m.code || LB.code);   // no way back in is offered for it (95d-hosts)
   if (G.phase != 'menu') toMenu(); else { LB.host = false; LB.in = 0; LB.code = ''; LB.joining = null; Net.room = null }
   openPlay(); toast(WHY.kicked, 5);
 };
@@ -153,14 +161,10 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 const PUB_SET = {mode: 'roam', len: 0, wake: 0, max: 8, mon: 1, who: 'ai', fill: true, open: true, late: true, name: 'The open woods', pick: [], opt: {amt: 2, map: 3, obj: 2, hard: 1, comp: 2, tough: 1}};
 function pubOn() {
-  if (!LB.pub) LB.pubSave = JSON.parse(JSON.stringify(SET));
-  LB.pub = 1; Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {opt: {...SET_DEF.opt, ...PUB_SET.opt}, role: SET.role});
+  setKeep(); LB.pub = 1; Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {opt: {...SET_DEF.opt, ...PUB_SET.opt}, role: SET.role});
 }
-/* back to this player's own setup (and never keep the public game's as theirs) */
-function pubOff() {
-  if (LB.pubSave) { for (const k in SET) if (!(k in LB.pubSave)) delete SET[k]; Object.assign(SET, LB.pubSave); store.set('lobby', SET) }
-  LB.pub = 0; LB.pubSave = null; clearTimeout(pubFind.t);
-}
+/* out of the open woods, or of a game taken over from someone who left: back to this player's own setup (94-play-flow) */
+function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The open woods (and the main menu's Quick play): the server says where to go */
 function pubFind() {
   audioInit();
@@ -190,10 +194,10 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
 { const l0 = lobbyLeave; lobbyLeave = () => { l0(); pubOff() } }
 { const c0 = useCode; useCode = c => { c0(c); pubStart() } }
 /* a person needs a place in a public night that is full of AI: one of them makes way, where nobody sees it go
-   (the furthest from every real person; a pure AI before someone who left and is played by AI) */
+   (the furthest from every real person; only a bot: someone disconnected keeps their place, 94c-leave) */
 function botToFade() {
   if (!(LB.pub || modeOf().late) || !G.ents) return 0;
-  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own);
+  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id));
   const far = h => real.reduce((d, r) => min(d, dist2(r.pos, h.pos)), 1e9);
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));
   return L.length ? L[0].id : 0;

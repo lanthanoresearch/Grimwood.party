@@ -21,7 +21,7 @@ function annShow(a, same) {
    woods) only real people are named; the last one's death is the end of the night, and the result says it */
 function annDied(d, e) {
   const me = G.me, n = hunters().filter(alive).length; if (!d || !me) return;
-  if (d === me) { say('You died', 4, dieTxt({how: e.how || d.how, kb: d.kb})); return }
+  if (d === me) { say('You died', 4, e.how == 'fell' && rimOver(d.pos) ? 'You fell off the world' : dieTxt({how: e.how || d.how, kb: d.kb})); return }
   if (!n || MODES[modeId()].re && (d.ai || !d.own)) return;
   say((cleanName(d.name) || 'Someone') + ' died', 3, MODES[modeId()].re ? '' : n + (me.mon ? ' left' : ' still alive'));
 }

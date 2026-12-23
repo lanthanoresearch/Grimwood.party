@@ -22,13 +22,21 @@ function rimDist(x, z) { return hypot(x, z) - rimR(x, z) }
    or is simply far out over the chasm. 40-sim kills whoever this returns true for. */
 function worldEdgeKill(p) {
   const e = rimDist(p[0], p[2]);
-  if (e < 1) return false;
+  if (e < -7) return false;
   if (e > 60) return true;
-  return p[1] < rimH(p[0], p[2]) - 14;
+  /* measured from the last of the ground (a river's own bed, where one goes over): nobody lives on in the face */
+  const j = rimJ(p[0], p[2], e); if (j < 0) return false;
+  const d = hypot(p[0], p[2]), k = (d - j - 1) / d;
+  return p[1] < terrainH(p[0] * k, p[2] * k) - 9;
 }
 /* called once per sim step from 40-sim: whoever fell into the chasm dies */
 function worldFall() {
-  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) { if (e.mon) hurtMon(e, 1e4, null, 'fell'); else killH(e, 'fell') }
+  for (const e of G.ents) if (alive(e)) rimClear(e.pos, e.mon ? .9 : .35);   // in the air beside the face, never inside the rock (21c)
+  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) {
+    const v = [...e.vel];
+    if (e.mon) { hurtMon(e, 1e4, null, 'fell'); e.blood = 0 } else killH(e, 'fell');
+    e.fallK = v; e.overV = max(9, -v[1]);   // the fall goes on: the body keeps all of its speed
+  }
 }
 /* height of the land at the rim nearest to (x,z) */
 function rimH(x, z) {
@@ -37,7 +45,8 @@ function rimH(x, z) {
 }
 /* AI helper: is (x,z) a bad place to step (near the rim, or a sheer drop from height y)? */
 function worldAvoid(x, z, y) {
-  if (rimDist(x, z) > -6) return true;
+  const e = rimDist(x, z);
+  if (e > -6 || e > -13 && rimJ(x, z, e) > -4) return true;
   return y != null && terrainH(x, z) < y - 3.2;
 }
 
@@ -79,17 +88,22 @@ function hPre(x, z) {
 }
 const fgk = (x, z) => floor(x / FG) * 65536 + floor(z / FG);
 
-/* Final shape of the land: features, water and the rim. Used by baseH. */
-function hFeat(x, z) {
+/* how far past the broken line of the lip (0: the last of the ground). The line itself is drawn in 21c-rim-cliff */
+function rimJ(x, z, e = rimDist(x, z)) { return e - rimAt(rimLine().out, atan2(z, x)) }
+/* Final shape of the land: features, water and the rim. Used by baseH. top: the ground as if it went on past the lip */
+function hFeat(x, z, top) {
   const e = rimDist(x, z);
   let h = rimShape(hPre(x, z), e);
   const c = FGRID.get(fgk(x, z));
   if (c && (c.po.length || c.cr.length || c.rv.length)) h = waterCarve(c, x, z, h);
+  if (c && c.gu.length) h -= gullyCut(c.gu, x, z);   /* dry ditches: 21b-gullies */
   /* the rim: a sheer drop into the chasm (rivers pour over it) */
-  if (e > -3) {
-    const j = e + 3.2 * n2(x / 7, z / 7 + 3) + 1.5 * n2(x / 2.3, z / 2.3);
-    h -= RIM_DROP * .78 * smooth(-1, 16, j) + RIM_DROP * .22 * smooth(16, 180, e);
-    h -= 9 * smooth(2, 6, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);  // ledges
+  if (e > RIM_IN && !top) {
+    const j = rimJ(x, z, e);
+    if (j <= 0) return h;
+    h -= 46 * smooth(0, 1.7, j);                                             // straight down: nowhere to climb, no slope to slide
+    h -= RIM_DROP * .68 * smooth(1.2, 15, j) + RIM_DROP * .22 * smooth(16, 180, e);
+    h -= 9 * smooth(2, 5, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);   // ribs and hollows in the face
   }
   return h;
 }
@@ -187,7 +201,7 @@ function fgAdd(x0, z0, x1, z1, key, f) {
   for (let i = floor(x0 / FG); i <= floor(x1 / FG); i++) for (let j = floor(z0 / FG); j <= floor(z1 / FG); j++) {
     const k = i * 65536 + j;
     let c = FGRID.get(k);
-    if (!c) FGRID.set(k, c = { cl: [], po: [], cr: [], rv: [] });
+    if (!c) FGRID.set(k, c = { cl: [], po: [], cr: [], rv: [], gu: [] });
     c[key].push(f);
   }
 }
@@ -206,7 +220,7 @@ function polyDist(P, x, z) {
 /* ---- generation ---- */
 function buildLayout(land) {
   const R = rng((SEED * 2654435761 >>> 0) ^ 0x5eed);
-  CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
+  RIML = null; CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
   const sites = REGL.filter(r => r.S);
   const farFromSites = (x, z, m) => sites.every(r => hypot(x - r.x, z - r.z) > (r.R || 8) + m);
   const inDisc = (x, z, m) => hypot(x, z) < WORLD_R - m;
@@ -295,7 +309,7 @@ function buildLayout(land) {
     }
   }
 
-  riverProfiles(R);
+  riverProfiles(R); RIML = null;   /* (the lip runs differently where they pour over it) */
 
   /* the creek runs downhill from a spring until it finds a pond, a hollow or the rim */
   for (let n = 0, tries = 0; n < (land == 2 ? 1 : 2) && tries < 40; tries++) {
@@ -364,6 +378,7 @@ function buildLayout(land) {
   }
 
   waterIndex();
+  gulliesBuild();
 }
 
 /* ---- the world mask: R trail, G wet ground, B road, A cleared ground ---- */
@@ -393,6 +408,11 @@ function rasterMask() {
   };
   for (const T of TRAILS) stamp(T.pts, T.w, 1.4, 0), stamp(T.pts, T.w + 1.5, 2, 3);
   if (ROAD) stamp(ROAD.pts, ROAD.w, 1.2, 2), stamp(ROAD.pts, ROAD.w + 3, 3, 3);
+  /* the path on and off each bridge, and no trees in its way */
+  for (const S of SPANS) { for (const P of S.path) stamp(P, S.k == 'road' ? 2.2 : .8, 1.3, 0), stamp(P, 1.9, 1.5, 3); stamp(spEnds(S, 1).map(e => [e[0], e[2]]), S.hw + 1.7, 1.6, 3) }
+  for (const P of natLines()) stamp(P, 1.3, 1.4, 3);
+  /* gullies: bare earth down in them, no trees in the bottom */
+  for (const g of GULLIES) stamp(g.pts, .6, 1.6, 3), stamp(g.pts, .3, 1.9, 1, .3);
   /* G: up to .5 = how wet the ground is; above .5 = under water or on a gravel bar, from silt (.5) to clean gravel (1) */
   for (const C of CREEKS) for (const s of C.segs) stamp([s.a, s.b], s.wb + 1.2, 3, 1, .5), stamp([s.a, s.b], s.wb * .85, .5, 1, .95), stamp([s.a, s.b], s.wb + 3, 3, 3);
   for (const P of PONDS) {

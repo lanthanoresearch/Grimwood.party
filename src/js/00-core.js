@@ -57,4 +57,4 @@ function n3(x,y,z){const X=floor(x),Y=floor(y),Z=floor(z);x-=X;y-=Y;z-=Z;const u
 const OOPS=new Map();
 function oops(k,x){const m=String(x&&x.message||x),key=k+'|'+m,o=OOPS.get(key)||OOPS.size>60&&OOPS.get('more');if(o){o.n++;return}
  OOPS.set(OOPS.size>60?'more':key,{k,n:1,at:Date.now(),msg:m,stack:String(x&&x.stack||x)});console.error('Grimwood.Party: '+k+' threw and was skipped this frame, the game goes on: '+(x&&x.stack||x))}
-function fenced(k,f,a,b){try{return f(a,b)}catch(x){oops(k,x)}}
+function fenced(k,f,a,b,c,d){try{return f(a,b,c,d)}catch(x){oops(k,x)}}

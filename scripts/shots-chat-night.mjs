@@ -41,7 +41,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   /* ---- the night: chat lines, who is talking, the mic button ---- */
   await E(`CHAT.L=[];$('chF').textContent='';
     chatAdd({id:'p2',name:'Hollis',x:'I hear something behind the cabin',k:'all'});chatAdd({id:'p3',name:'Marrow',x:'stay low, it went north',k:'all'});chatAdd({me:1,id:'me1',name:'You',x:'coming',k:'all',st:'ok'});
-    VC.talk=true;VC.peers.set('p2',{id:'p2',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();chatButtons();vMeUI();0`);
+    VC.talk=true;VC.peers.set('p2',{id:'p2',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();chatButtons();vMeUI();askHud();0`);
   await shot('1-hud');
   if (mob) {
     /* the mic button sits in the top bar, clear of the buttons on the right and of the chat button */
@@ -49,6 +49,25 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
     const o = JSON.parse(r), ov = (a, c) => a[0] < c[2] && c[0] < a[2] && a[1] < c[3] && c[1] < a[3];
     ok(!o.hidden && !ov(o.v, o.t) && !o.hits.some(h => ov(o.v, h)), tag + ': the mic button overlaps nothing (' + o.v.map(Math.round).join(',') + ')');
   }
+  ok(await E(`!$('vT').children.length`), tag + ': in a night nobody\'s name pops up when they talk, nor your own');
+  /* a character near the left edge says something. In a night no names show (96f); once it is decided they do again:
+     the line goes beside or under them, and stays on the screen */
+  await E(`G.winner='h';VC.peers.set('p3',{id:'p3',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();window.__ap=askProject;0`);
+  const T = await E(`(()=>{const r=$('vT').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()`);
+  let bad = 0; const line = 'Might be something useful in the old car.';
+  for (const [x, y] of [[30, T[1] + 12], [T[0] + 60, T[3]], [T[2] + 40, T[1] + 30], [T[0] + 20, T[3] + 14], [vp.width - 20, 200]]) {
+    const r = await E(`(()=>{askProject=()=>[${x},${y}];const h=G.ents.find(e=>e!==G.me&&!e.mon);ASKUI.msg={id:h.id,s:': \u201c${line}\u201d',until:T0+1e6};askHud();const r=ASKUI.el.getBoundingClientRect();return [ASKUI.el.style.opacity,r.left,r.top,r.right,r.bottom]})()`);
+    if (r[0] != '1' || r[1] < 0 || r[3] > vp.width || r[1] < T[2] && T[0] < r[3] && r[2] < T[3] && T[1] < r[4]) { bad++; console.log('  at', x, y, JSON.stringify(r), 'names', JSON.stringify(T)) }
+  }
+  ok(!bad, tag + ': a spoken line never runs into the names of who is talking, nor off the screen');
+  await E(`askProject=()=>[${T[0] + 60},${T[3]}];askHud();0`); await p.waitForTimeout(400); await shot('1b-line');
+  await E(`askProject=window.__ap;ASKUI.msg=null;askHud();G.winner=null;VC.peers.delete('p3');vListUI();0`); await p.waitForTimeout(300);
+  /* the mic button: starting (on a computer it comes up for it); an open mic waiting for you to speak; tap to talk */
+  await E(`VC.talk=false;VC.ptt=true;VC.micAsk=1;vMeUI();0`);
+  ok(await E(`!$('vB').hidden&&/Mic starting/.test($('vB').textContent)`), tag + ': the button says the microphone is starting'); await shot('1c-mic-starting');
+  await E(`VC.micAsk=null;VC.ptt=false;VC.mic={};vcSet('mode','open');vMeUI();0`); await shot('1d-open-mic'); await E(`VC.mic=null;vcSet('mode','tap');vMeUI();0`);
+  if (mob) { ok(await E(`/Tap to talk/.test($('vB').textContent)&&!$('vB').classList.contains('live')`), tag + ': tap to talk, and no light: the microphone is off'); await shot('1e-tap') }
+  await E(`vcSet('mode','ptt');vMeUI();0`);
   await E(`VC.peers.clear();VC.talk=false;vListUI();vMeUI();0`);
 
   /* ---- leaving and coming back ---- */
@@ -58,13 +77,15 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   console.log(tag, 'before', JSON.stringify(await st()));
   await E(`appLeave();0`); await p.waitForTimeout(300);
   let s = await st(); console.log(tag, 'out of focus', JSON.stringify(s));
-  ok(s.ctx == 'running' && s.paused && s.gain < .01, tag + ': out of focus the game goes quiet and pauses, but the audio clock keeps running for voice');
-  await E(`Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`); await p.waitForTimeout(300);
+  ok(s.ctx == 'running' && !s.paused && s.gain < .01, tag + ': out of focus the game goes quiet, but the audio clock keeps running for voice');
+  await E(`Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`);
+  /* (the clock takes a moment to stop, longer on a busy machine) */
+  for (let i = 0; i < 20 && (await st()).ctx != 'suspended'; i++) await p.waitForTimeout(150);
   s = await st(); console.log(tag, 'hidden', JSON.stringify(s));
   ok(s.ctx == 'suspended', tag + ': hidden, everything stops (voice too)');
   await E(`Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`); await p.waitForTimeout(500);
   s = await st(); console.log(tag, 'back', JSON.stringify(s));
-  ok(s.ctx == 'running' && s.pause && s.dock && s.mic && s.gain < .01, tag + ': back on the pause screen voice runs again, the game stays silent, and Chat and the mic are there');
+  ok(s.ctx == 'running' && !s.pause && s.gain > .01, tag + ': back in the game voice and sound run again');
   /* the mic button there wakes a stopped clock (a press is a user gesture) */
   await E(`AU.ctx.suspend();0`); await p.waitForTimeout(200);
   await E(`vWake();0`); await p.waitForTimeout(300);

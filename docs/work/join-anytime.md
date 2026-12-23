@@ -53,7 +53,7 @@ will close the entire game. Do you want to leave? They can say yes, and absolute
   the entire game." Yes leaves; No stays (and restores the history entry so the next Back asks again).
 - Games stay alive while any real player is in them: when the host leaves (or disconnects), host duties migrate to another
   player (the code stays the same; state is handed over or reconstructed from the new host's snapshot; everyone sees a brief
-  "<name> is now hosting" note); the game closes only when no real players are left; the open-games list drops it then.
+  "<name> is hosting now" note); the game closes only when no real players are left; the open-games list drops it then.
 - Tests: Playwright history navigation through every screen (desktop + Android emulation), the leave dialog in both cases,
   host migration with three browser contexts mid-night.
 
@@ -85,7 +85,9 @@ up to 2 monsters."
 - The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
   main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.
 
-## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md)
+## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md): the AI takeover is REPLACED by message 101 below
+
+(Only "you see the player's profile" still holds. Nothing here about AI playing for someone does.)
 
 > and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
 
@@ -117,6 +119,46 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
    name, then "hosted by <host name>" (friend marked as friend), the mode, players and phase. Games with the same name are told
    apart by their host (and the code). After a host hand-over the shown host updates.
 
+### Status (stream/lobby-host)
+- Found: the confusing prompt was the friend cards. Each friend in a game made a card of its own ("Bram is playing ·
+  Join", "Bram is online", "Cleo is playing · Join", ...), and they fired whenever a friend's connection dropped and came
+  back (a phone waking, a page update, a server restart), also right after you left that game: four cards inviting you
+  back into the game you had just left, as if they had each made one. Pushes had the same shape (one per friend).
+- Now (`src/js/95d-hosts.js`, `server/social.js`): one card per game ("Bram and Cleo are in Kestrel · Hosted by Dov ·
+  Join"), updated in place as more friends go in; never for the game you are in or left in the last 15 minutes; a
+  friend back in the game they were just in, or back online after a moment away, is no news. Pushes: one notification
+  per game (tag `play<CODE>`, later friends replace it quietly), the same rules, and none in the first 3 minutes after
+  the server starts. Leaving says one line: "You left. Bram is hosting now." (host) or "You left Kestrel.".
+  The server tells the leaving host who really hosts now (`left`; it prefers a player whose page is running, so the page
+  cannot know). The games just left are remembered over a reload; "Not now" on a game's card holds for that game.
+- Who hosts: the server's room meta names the host from the host's own row with its friend code (`hfc`), updated at
+  once by a hand-over; the Open games list, the code preview, "Joining...", friend cards, invites and the Friends panel
+  show the game's name, then "Hosted by <name>" with a Friend tag (two with the same name and host name show their code). The mode now reaches the list too (it never did).
+- Tests: `scripts/test-lobby-host.mjs` (four browsers and the server: leaving from the lobby, mid-night, after a
+  hand-over, while friends reconnect; one card per game; hosts in the list, preview, invite; screenshots),
+  `scripts/test-net-server.mjs` and `scripts/test-social.mjs` (server side).
+  `scripts/shots-hosts.mjs`: the list, preview, cards and the line with very long names on phones and desktop.
+- Fix round 1 (critic). Names: a game nobody named is sent without a name and shown as its host's night, so after a
+  hand-over "Ada's night" becomes "Bram's night" everywhere; a typed name stays with the game. Whoever takes a game over
+  uses its settings only while they host it (`setKeep`/`setMine`/`saveSet` in 94-play-flow, the open woods use the same):
+  their own name, visibility and options are back for the next game they make, and a reload in between goes on with
+  the same game. Removed: for that game only (page and server), no way in is offered for it anywhere, and its host can
+  invite the person back. Share links: the code is kept until it is settled (`wantJoin`), however long the page takes to
+  load and through dropped connections; the address keeps `?join=` until then. A lobby no longer closes when the
+  connection drops for a moment (sending the link from another app): it says "Reconnecting..." and goes on; it closes
+  after a minute without a server. Friends panel rows start with who hosts and are never cut. Cards for a friend's own
+  game are one sentence ("Ada opened a game"). The lobby's Chat button no longer shares a class with chat bubbles.
+- With the way leaving works (message 101, merged in): the host who leaves a night drops dead there like anyone, the next
+  host runs it, and everyone reads both in one line ("Ada left the game. Bram is hosting now."; "Ada disconnected. Bram is
+  hosting now." when the connection was lost, and then Ada stands frozen until she is back as a player). Someone removed
+  while disconnected is told so when they are back, and is kept out of that game only, until its host invites them.
+  `scripts/test-lobby-host.mjs` part 9 plays this with four pages.
+- A second look: whoever took a game over in the lobby knew the others only by their connection, so in the night they then
+  started a lost connection or a reload was for good ("That night is over", the person frozen until dawn), and someone they
+  removed could not be asked back. The server now tells the new host who everyone is (`mig` `who`, docs/PROTOCOL.md); part 10
+  plays it. On a phone held sideways the line of news on the results is in the free left corner, not over Play again.
+
+
 ## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97
 
 > Make sure that if a player disconnected for a minute it doesn't start an ai on them. And if they leave the game they physically die and drop with no blood or anything. Like their soul left. So no ai taking over. Just playsrs freeze if they disconnect. Die if they leave.
@@ -143,3 +185,34 @@ always shown as the player (their look, name and profile), never as an AI.
    as unable to finish the night for others.
 5. **Host.** If the host leaves or disconnects, the hand-over works as now; their own character then follows rule 1 or 2.
 6. AI bots that were bots from the start are unchanged (they still fill games and step aside for joiners).
+
+**Status (stream/leave):** done. `src/js/94c-leave.js` (was 94c-takeover) freezes and drops people; no code path gives a real
+person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, a respawn). How it plays:
+- Told apart by the server's `bye`: without `drop` it is Leave or Remove, with `drop:1` it is anything else (docs/PROTOCOL.md).
+  Neither is ever missed: the server tells the host again after its next snapshot (`gone`), for a host that was reloading or had
+  not taken over yet; a page whose Leave went nowhere (no signal as it was tapped) says it once it is online again; and an old
+  connection dying after the same page is back on a new one (a phone changing networks) is not a disconnect at all.
+- The host can remove someone during a night too (Friends, In this game), also someone disconnected who is not coming back:
+  they drop dead as if they had left, and their place comes free.
+- Frozen: the pose is held (standing, crouched, lying, sitting, up a tree); in the air they land, in water they float on the spot and
+  do not tire, knocked down they stay down; a monster opens its hands. A page on its pause screen is there, not disconnected.
+- Left: `how:'left'`, no killer, no gore, no kill sound; out of the creature's hands without a mark; leaving during the sunset, they
+  drop as the night begins. Someone already dead when they leave stays dead of what killed them.
+- How they fall: they sink down and lie out along the ground (never folded up on their knees, never through the air in slow
+  motion, still within about three seconds), on every page the same, monsters too. Never in a campfire: they sink away from one, and
+  no dead body rests inside a ring of stones (`firesBy`, 41-ragdoll). `scripts/test-leave-lie.mjs` measures it.
+  Not perfect yet: about one monster in 25 comes to rest on its side with its head 0.5 to 0.9 m up, and now and then a foot that starts
+  inside a log or a stone is pushed out of it in one frame (the test prints the fastest part, it does not fail on it).
+- Nobody treats a disconnected person as there: they cannot be asked for what they hold, and a question under way is dropped.
+- The results: "Disconnected, but alive" (never "walked out", and not counted among those who did), and one row a person: someone who
+  left and came back in is listed once, as who they were last, with what they did before added. In a night nobody walked out of
+  ("Nobody came back", "Nobody got out"), the living are "Unhurt, still in the woods".
+- The Friends list of a night follows what happens while it is open (someone drops, leaves, is removed, comes back); the host's
+  button says "Remove", and the row then says "Removed".
+- Their place: a disconnected person keeps it, someone who left frees it, and joins again as anyone new (the old body stays).
+- The end: the last monster's player leaving ends the night ("The monster left"). When nobody who is connected can play on and one
+  side is only frozen people, everyone is told and the night ends after 90 s (300 s with nobody connected): "Nobody came back".
+  In Hunt a disconnected person who dies comes back to life when their player is here again.
+- Open woods (no end of the night): a disconnected person keeps their place there too; when no place is left the server opens
+  another open woods for the next people.
+Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-lie.mjs`, `scripts/test-leave-ui.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.

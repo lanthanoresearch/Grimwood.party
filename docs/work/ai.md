@@ -31,3 +31,15 @@ hiding from a monster is actually realistic, but you're not going to be able to 
 
 ## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
 - AIs 'pick up on pretty much everything': light, sound, heat, movement, posture, clothing camouflage and heat stats, skin tone at night, foliage cover, hiding spots under beds and tables, heat decoys (which can fool an AI creature for a while). AI hunters use gear, ammo found in the world, medical kits, decoys and hiding places well.
+
+## Logs and footbridges (49-water-ai wNarrow; scripts/test-ai-logs.mjs, in the release gate)
+- Every river log and footbridge has one line of its own (rvNarrows): onto it at the end, straight along it at a walk with no
+  steering round things, off at the other end. A straight way or a "shallow place" that happens to run over one is not used.
+- Beside it instead of on it: back to the end and on again; the third time, that way over is left alone for 150 s.
+- One direction at a time over a log. Someone up on one without a plan goes on along it.
+- The ground had to be right too: the bank under a log no longer slides you off it (42b slopeMove), a log is solid in every
+  chunk it reaches into (35-rivers), the end of a footbridge is a step and not a wall (22-props).
+- Cliffs and ridges: someone stuck twice within 40 s searches for a whole way round on foot (aiWay in 49-water-ai: a 3 m grid,
+  gentle ground first), 8 cells a step so no frame waits for it, and walks it point by point (A.dto.q). Solved: seed 7 with
+  6 trips, -307,536 to -291,466, and seed 4's ridge at -955,-280. Seed 7's 215,417 to 205,337 is not stuck: it walks 900 m
+  round by a ford, longer than the test allows.

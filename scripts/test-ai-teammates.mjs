@@ -73,6 +73,18 @@ const PARTS = {
     g.run(3);
     check(g.E(`campLit(__R)`), 'holding Use lights the campfire');
     check(g.E(`campsLit().length`) == 1, 'a new joiner is told about it (full state)');
+    /* a friend with a dying torch between you and the fire: the fire is still what you light yours from, and it fills it */
+    g.E(`{const m=G.me,h=hunters().find(h=>h.ai),p=fireP(__R);m.lt.fuel=60;m.use=null;h.ai=null;h.lt={id:9e5+1,k:'torch',lit:1,fuel:50};refreshHold(h);h.pos=m.pos.map((v,i)=>v+(p[i]-v)*(i==1?0:.4));h.vel=[0,0,0]}0`);
+    g.run(.2);
+    const rf = g.E(`(()=>{const x=interact(G.me);return x?x.a+(x.full?' full':''):'none'})()`);
+    check(rf == 'relight full' || g.E(`G.me.lt.fuel`) > 200, `at a campfire beside a friend's weak torch, yours is filled at the fire (${rf})`);
+    /* the AI with torches burned out round the same fire: each gets a full one and goes on */
+    const g3 = night({role: 'h', pre: 'SET.max=5;SET.mon=1;SET.opt.hard=1;SET.len=15', me: 'idle', seed: seed0 + 8, post: CALM});
+    g3.run(3, 1);
+    g3.E(`{const r=FIRES().filter(r=>r.t=='camp'&&rimDist(r.x,r.z)<-60)[0]||${COLD};campSet(r);globalThis.__R=r;globalThis.__full={};const p=fireP(r);for(const [k,h] of hunters().filter(h=>h.ai).entries()){const a=k*1.5;h.pos=[p[0]+sin(a)*9,0,p[2]+cos(a)*9];h.pos[1]=surf(h.pos[0],h.pos[2],p[1]+3);h.vel=[0,0,0];h.lt={id:9e5+10+k,k:'torch',lit:0,fuel:0};refreshHold(h);h.ai.goal=null;h.ai.gt=0}}0`);
+    let all = -1; const nAI = g3.E(`hunters().filter(h=>h.ai).length`);
+    for (let t = 0; t < 80 && all < 0; t += 2) { g3.run(2); g3.E(`for(const h of hunters())if(h.ai&&(!h.lt||h.lt.k!='torch'||h.lt.fuel>TORCH_T*.8))__full[h.id]=1;0`); if (g3.E(`Object.keys(__full).length`) >= nAI) all = t + 2 }
+    check(all > 0, `${nAI} AI with torches burned out all fill them at one fire, or take up something else (${all < 0 ? 'only ' + g3.E(`Object.keys(__full).length`) : 'after ' + all + ' s'})`);
     /* an AI with a burning torch near another cold camp lights it on its own */
     const g2 = night({role: 'h', pre: 'SET.max=6;SET.mon=1;SET.opt.hard=1;SET.len=15', me: 'idle', seed: seed0 + 8, post: CALM});
     g2.run(3, 1);

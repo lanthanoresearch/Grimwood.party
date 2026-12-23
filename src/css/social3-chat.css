@@ -7,13 +7,13 @@
 #chF.menus{bottom:calc(20px + var(--sb))}
 .chl{margin:0;font:var(--fs-s)/1.35 var(--sans);color:var(--ink);text-shadow:0 1px 2px #000,0 0 12px rgba(0,0,0,.95),0 0 3px #000;animation:chIn .25s ease both;transition:opacity 1.6s ease;overflow-wrap:anywhere}
 .chl b{color:var(--em2);font-weight:600;margin-right:2px}.chl.me b{color:var(--dim)}.chl i{font-style:normal;font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:#8fa5b8;margin-right:4px}
-.chl.dead{color:#c8d3dc}.chl.dead b{color:#9fb6c9}
+
 .chl.old{opacity:0}
 @keyframes chIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 /* the quick line (Enter during a night) */
 #chQ{position:fixed;left:calc(14px + var(--sl));bottom:calc(52px + var(--sb));width:min(520px,calc(100vw - 28px));z-index:6;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:8px;background:rgba(6,8,7,.72);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:chIn .15s ease both;flex-wrap:wrap}
-#chQ.dead{border-color:rgba(143,165,184,.5)}#chQ.bad{border-color:var(--em);animation:shake .3s}
+#chQ.bad{border-color:var(--em);animation:shake .3s}
 .chqk{font:600 var(--fs-xs)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
 #chQi{flex:1;min-width:160px;height:36px;border:0;background:none;outline:0;font:var(--fs-m) var(--sans);color:var(--ink)}
 .chqh{flex-basis:100%;font-size:var(--fs-xs);color:var(--dim);padding:0 0 2px}.chqh:empty{display:none}
@@ -27,6 +27,9 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chdock[data-at=menu]{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr));z-index:7}
 .chdock .sm{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 14px}
 @media (max-width:560px){.chdock{gap:6px}.chdock .sm{width:42px;height:42px;padding:0;justify-content:center}.chdock .sm span{display:none}.chdock[data-at=lobby]{margin-left:-4px}}
+/* the results on a phone held sideways: Chat stands in the free corner under the game's name, not in a row of its own under the buttons (the list needs that height) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.chdock[data-at=end]{position:absolute;left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));margin:0}}
+@media (max-height:500px) and (max-width:720px) and (min-aspect-ratio:4/5){#end .row{gap:6px 8px}#end .row .big{padding:0 16px;font-size:18px}#end .row .sm{padding:0 12px}}
 .chdock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vm{touch-action:none;user-select:none;-webkit-user-select:none}
 .vm.on{border-color:var(--em);background:rgba(232,105,43,.22);box-shadow:0 0 18px rgba(232,105,43,.35)}
@@ -34,6 +37,12 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 #chB .badge,#chT .badge{top:-7px;right:-7px}
 #chT{position:fixed;right:calc(14px + var(--sr) + 56px);top:calc(12px + var(--st));z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #chT svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* with a keyboard or a controller: a small sign with its key, only while something new waits */
+#chT.kb{right:calc(16px + var(--sr));width:auto;height:38px;padding:0 12px;display:flex;align-items:center;gap:9px;pointer-events:none}#chT.kb[hidden]{display:none}
+#chT.kb kbd{font:600 var(--fs-xs)/1 var(--sans);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:3px;padding:3px 7px}
+#chT.new svg{animation:chRing .6s ease 2}
+@keyframes chRing{0%,100%{transform:none}20%{transform:rotate(-13deg)}45%{transform:rotate(11deg)}70%{transform:rotate(-6deg)}}
+html.calm #chT.new svg{animation:none}
 /* the mic: hold to talk (or tap to mute an open mic). In the top bar beside the chat button, away from the
    movement and action buttons on the right (a held button there was too easy to confuse with them) */
 .vb{position:fixed;right:calc(14px + var(--sr) + 66px + var(--hit));top:calc(12px + var(--st));z-index:3;display:flex;align-items:center;gap:6px;height:var(--hit);padding:0 14px 0 10px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}
@@ -42,11 +51,16 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 #chT[hidden]+.vb{right:calc(14px + var(--sr) + 56px)}
 .vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
 .vb.muted{color:var(--dim);border-style:dashed}
+/* the microphone is on (a small light by the icon, nothing is sent until you talk), or still starting */
+.vb.live::before,.vm.live::before{content:'';position:absolute;left:7px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--em2);box-shadow:0 0 6px rgba(232,105,43,.9)}
+.vb.wait,.vm.wait{border-color:rgba(232,105,43,.6)}.vb.wait svg,.vm.wait svg{animation:micW .7s ease-in-out infinite alternate}
+@keyframes micW{from{opacity:.35}to{opacity:1}}
+html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
+.vb.kb,#chT[hidden]+.vb.kb{right:calc(16px + var(--sr));top:calc(56px + var(--st));height:38px;pointer-events:none}.vb[hidden]{display:none}
 /* who is talking */
 .vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
 .vt p{display:flex;align-items:center;gap:7px;margin:0;font:600 var(--fs-s)/1 var(--sans);color:var(--ink);text-shadow:0 1px 3px #000,0 0 10px #000;animation:chIn .15s ease both}
 .vt svg{width:15px;height:15px;fill:none;stroke:var(--em2);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(232,105,43,.8))}
-.vt p.me{color:var(--dim)}.vt p.dead svg{stroke:#9fb6c9;filter:none}
 /* the panel */
 .chp{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:12;display:grid;grid-template-rows:auto minmax(0,1fr);background:linear-gradient(180deg,#0f100d,#080a08);border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) 16px;animation:chpIn .24s cubic-bezier(.2,.7,.2,1) both;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 @keyframes chpIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
@@ -67,7 +81,7 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chwho{padding:0;min-height:0;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;text-align:left}.chwho:hover,.chwho:focus-visible{text-decoration:underline;text-underline-offset:3px}.chm.me .chmh b{color:var(--dim)}
 .chmh time{margin-left:auto;font-size:var(--fs-xs);color:var(--dim);opacity:.7}
 .chtag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb6c9}
-.chm.dead p{color:#c8d3dc}.chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
+.chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
 .chcw{display:grid;gap:4px}
 .chcomp{display:flex;gap:8px}
 .chin{flex:1;height:var(--hit);padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.45);outline:0;font:var(--fs-m) var(--sans)}

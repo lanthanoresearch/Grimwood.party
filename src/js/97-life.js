@@ -1,12 +1,11 @@
 /* ===== Leaving the app and coming back =====
    Switching apps, locking the phone, hiding the tab (and, on phones, anything that takes focus away from the game):
-   all sound stops at once and the night pauses. Alone it truly pauses; online the pause screen opens and the night
-   goes on for the others. Coming back never starts the night again by itself: sound returns when you resume,
-   and in the menus as soon as you are back.
+   all sound stops at once and you stand still. The night never pauses, alone or online (owner msg 124; a phone that is
+   locked stops the whole page, which no page can help). Back in it you are straight in the game, with its sound.
    Voice chat is not game sound: while the page is still on screen (another window took the focus, the phone's
    notification shade) the game goes quiet but voices keep coming and going, so the audio clock keeps running;
    once the page is hidden (another app, a locked phone) everything stops, voice too, and voice comes back as soon
-   as the page does, even with the pause screen up (its Chat and mic buttons work there). */
+   as the page does. */
 const LIFE = {away: 0, muted: 0, t: 0};
 /* voice chat is on and the page can be seen: the audio clock must keep running (96e) */
 const lifeVoice = () => typeof VC != 'undefined' && VC.live && !document.hidden;
@@ -34,7 +33,7 @@ function lifeWake() {
   clearTimeout(LIFE.t);
   try { if (AU.ctx.state != 'running') AU.ctx.resume().catch(() => {}) } catch (e) {}
 }
-/* in a night that pausing means something for */
+/* in a night */
 const lifeInNight = () => typeof G != 'undefined' && playing() && !G.winner && !!G.setup;
 function appLeave() {
   /* already away (out of focus) and now hidden as well: stop the clock that voice kept running */
@@ -44,15 +43,12 @@ function appLeave() {
   /* let go of everything held down and of the mouse */
   try { IN.d = {}; IN.mx = IN.my = 0; IN.rmb = 0 } catch (e) {}
   try { if (document.pointerLockElement) document.exitPointerLock(); if (typeof G != 'undefined') G.hadLock = 0 } catch (e) {}
-  if (lifeInNight() && !paused) togglePause(true);
 }
 function appBack() {
   if (!LIFE.away) return;
   LIFE.away = 0;
-  /* in a night the pause screen stays up and the game's sound waits for Resume; voice comes back now (the game
-     stays silent: its master volume is still down) */
-  if (lifeInNight() && paused) { lifeWake(); return }
   lifeUnmute();
+  if (lifeInNight() && !paused && DEV == 'kb' && G.phase == 'play') say('Click to look around', 3);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) appLeave(); else appBack() });
 addEventListener('pagehide', appLeave);
@@ -63,3 +59,5 @@ document.addEventListener('resume', () => { if (!document.hidden) appBack() });
    A blur that is over at once (a permission prompt, the full-screen switch) does not count. */
 addEventListener('blur', () => { if (window.__T) return; clearTimeout(LIFE.bt); LIFE.bt = setTimeout(() => { if (!document.hasFocus()) appLeave() }, TOUCH0 ? 0 : 250) });
 addEventListener('focus', () => { if (!document.hidden) appBack() });
+/* a browser that will not start sound again without a press: the first one after coming back does it */
+for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, () => { if (!LIFE.away && !LIFE.muted && !document.hidden && typeof AU != 'undefined' && AU && AU.ctx && AU.ctx.state != 'running' && AU.ctx.state != 'closed') try { AU.ctx.resume().catch(() => {}) } catch (e) {} }, {capture: true, passive: true});

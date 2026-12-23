@@ -7,6 +7,7 @@
      keyboard: the ? key (or F1) on the thing you are on; with a controller: Y. Screen readers get it with the control
      (aria-describedby). */
 Object.assign(IC, {
+  crown: '<path d="M4.5 17.5 3.5 8l5 3.6L12 5.5l3.5 6.1 5-3.6-1 9.5z"/>',
   /* the game */
   mode: '<circle cx="12" cy="12" r="8.5"/><path d="m15.4 8.6-2 4.8-4.8 2 2-4.8z"/>',
   map: '<path d="M3.5 6.5 9 4.5l6 2 5.5-2v13L15 19.5l-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
@@ -113,7 +114,7 @@ const WHAT = {
   'Game name': ['pen', 'What others see when they join'],
   /* Settings: Game */
   'View': ['view', 'See your body, or see through your eyes'],
-  'Pickup hints': ['grab', 'Marks things you can take or use'],
+  'Pickup hints': ['grab', 'Says when you can take or use something'],
   'How to play': ['help', 'The goal and the controls'],
   'Units': ['ruler', 'Feet and miles, or metres'],
   'Torch height': ['torchlv', 'How high you carry a torch'],
@@ -156,6 +157,7 @@ const WHAT = {
   /* Accessibility */
   'Camera shake': ['shake', 'Lower it if it makes you dizzy'],
   'Family friendly names': ['shield', 'Hides rude words in names'],
+  'Show sounds': ['ear', 'An arc on the side the monster was heard'],
   'Text size': ['text', 'Bigger words everywhere'],
   'Less motion': ['calm', 'Screens change without sliding'],
   /* Notifications */
@@ -175,12 +177,13 @@ const WHAT = {
   /* Voice and chat */
   'Your age': ['user', ''], 'Are you 18 or older?': ['user', ''], 'I am under 18': ['user', ''],
   'Game chat': ['chat', ''],
-  'Chat during a night': ['phone', 'The phone in your hand lights up'],
+  'New messages in a night': ['phone', 'Your phone lifts when someone writes'],
+  'New messages in the lobby': ['chat', 'They show over the lobby'],
   'Phone key': ['kbd', 'Takes out your phone in a night'],
   'Messages from friends': ['mail', ''],
   'Voice chat': ['spk', 'Hear and talk to people near you'],
-  'How you talk': ['mic', 'Hold a key, or always on'],
-  'Push to talk key': ['kbd', 'Hold it to talk'],
+  'How you talk': ['mic', 'Hold a key, tap it, or always on'],
+  'Talk key': ['kbd', 'Lets the others hear you'],
   'Mic sensitivity': ['mic', 'Higher picks up quieter speech'],
   'Your voice': ['mask', 'Others hear this voice, not yours'],
   'Hear yourself': ['ear', 'Speak, then hear it as others do'],
@@ -259,7 +262,5 @@ function whKey() {
   k.hidden = !on; if (on) { const b = DEV == 'pad' ? 'Y' : '?'; if (k.dataset.b != b) { k.dataset.b = b; k.textContent = ''; k.append(el('b', null, b), el('span', null, 'What is this')) } }
 }
 
-/* the page as written gets its symbols once */
-for (const id of ['lobby', 'adv']) whatPage($(id));
-for (const b of $('sMode').querySelectorAll('[data-v]')) symBtn(b, MODE_IC[b.dataset.v]);
-symBtn($('sVis').querySelector('[data-v="1"]'), 'globe'); symBtn($('sVis').querySelector('[data-v="0"]'), 'lock');
+/* (setting up a game keeps its live look for now: its rows get their symbols with the new setup screen, by calling
+   whatPage(root) on them; the lines are ready in WHAT) */

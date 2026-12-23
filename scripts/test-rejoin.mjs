@@ -1,10 +1,10 @@
 // Who can join a night, and coming back to it (owner, message 75), through server/server.js with two browsers:
-//   1. A night filled with bots is full: the open list says Full (the row does nothing), and joining by code says
+//   1. A night whose every place is held by a person or a monster is full (a bot would make way): the open list says Full (the row does nothing), and joining by code says
 //      "That game is full". Nobody new gets in.
 //   2. A night with empty places (Fill with bots off): a newcomer comes in at the start, as a living hunter, safe,
 //      and the monster's life grows as for an extra hunter.
-//   3. Alive, the page reloads (or the phone drops the tab): back as the same person, still alive, where the AI kept
-//      them; nobody new was made.
+//   3. Alive, the page reloads (or the phone drops the tab): back as the same person, still alive, where
+//      they stood (frozen meanwhile, no AI); nobody new was made.
 //   4. Dead, leaves the game on purpose, joins again with the code: back as the same person, still dead (watching).
 //      Never a second person for the same player.
 // Usage: [NET=phone4g] [CPU=4] node scripts/test-rejoin.mjs [outDir]   (needs node scripts/build.mjs and the server's npm install)
@@ -48,7 +48,7 @@ async function player(name, ctxOpts, via = port) {
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', '"med"') } catch (e) {} });
-  await p.goto(`http://127.0.0.1:${via}/`);
+  await p.goto(`http://127.0.0.1:${via}/`, {timeout: 180000});
   const P = {p, name, E: s => p.evaluate(s => window.__E(s), s)};
   await setup(P);
   P.until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await P.E(expr)) return true } catch (e) {} await sleep(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await P.E(`JSON.stringify({phase:G.phase,me:!!G.me,waiting,room:Net.room,kind:Net.kind,code:LB.code,joining:LB.joining,party:store.get('party',null),match:!!store.get('match',null),shown:[...document.querySelectorAll('.scr,#wait,#menu,#play')].filter(e=>!e.hidden).map(e=>e.id),jn:$('jn')&&$('jn').textContent,toasts:window.__toasts})`)) } catch (e) {} return false };
@@ -73,9 +73,12 @@ const night = async (fill, max) => {
 };
 
 /* ---- 1. full of bots ---- */
-log('--- 1: a night filled with bots');
+log('--- 1: a full night');
 let code = await night(true, 4);
 ok(await A.E(`G.ents.length`) == 4 && await A.E(`nightFull()`), 'the night holds 4 (Ada, two bots, the monster): every place is taken');
+/* a bot makes way for a person (94b-modes-ui), so count these two as people for the rest of this night */
+await A.E(`G.setup.ents.forEach(d=>{const e=G.ents.find(e=>e.id==d.id);if(d.ai&&!e.mon)d.ai=0});pushLobby()`); await sleep(1500);
+ok(await A.E(`placesNow().full&&!botToFade()`), 'and nobody in it can make way');
 await B.E(`openPlay();playView('open')`);
 await B.until(`[...document.querySelectorAll('#olist .og')].some(b=>b.dataset.code=='${code}')`, 'the game is listed');
 ok(await B.E(`(()=>{const b=[...document.querySelectorAll('#olist .og')].find(b=>b.dataset.code=='${code}');return b.classList.contains('isfull')&&/Full/.test(b.textContent)})()`), 'the open list says Full');
@@ -100,19 +103,19 @@ const bid = await B.E('G.me.id');
 const sp = JSON.parse(await A.E(`(()=>{const e=G.ents.find(e=>e.id==${bid});return JSON.stringify({p:e.pos,alive:alive(e),mon:e.mon,w:waterAt(e.pos[0],e.pos[2]),m:min(...monsters().map(m=>dist(m.pos,e.pos)))})})()`));
 log('   spawn', JSON.stringify(sp));
 ok(sp.alive && !sp.mon && Math.hypot(sp.p[0] + 4.6, sp.p[2]) < 13 && sp.w == null && sp.m > 45, 'B came in alive, as a hunter, at the start of the night, out of the water, far from the monster');
-ok(await A.E(`monsters()[0].maxLife`) == life0 + 230, "the monster's life grew as for an extra hunter");
+ok(await A.E(`monsters()[0].maxLife`) == life0 + await A.E(`round(monLife()*(monBonus(2)-monBonus(1)))`) && await A.E(`monBonus(2)>monBonus(1)`), "the monster's life grew as for an extra hunter");
 ok(await A.E(`G.ents.length`) == 3, 'three in the night now');
 
 /* ---- 3. alive: the page reloads ---- */
 log('--- 3: alive, the page reloads');
 await B.E(`IN.yaw=1;IN.d.fwd=1`); await sleep(1500); await B.E(`IN.d={}`); await sleep(1500);
 const before = JSON.parse(await A.E(`JSON.stringify(G.ents.find(e=>e.id==${bid}).pos)`));
-px.on = false; await B.p.reload(); await setup(B); px.on = true;
+px.on = false; await B.p.reload({timeout: 180000}); await setup(B); px.on = true;
 await B.until(`G.phase=='play'&&!!G.me&&!waiting`, 'back in the night after the reload', 60000);
 ok(await B.E('G.me.id') == bid && await B.E('alive(G.me)'), 'back as the same person, alive');
 ok(await A.E(`G.ents.length`) == 3 && await A.E(`G.ents.filter(e=>e.name=='Bram').length`) == 1, 'nobody new: still three, one Bram');
 const after = JSON.parse(await A.E(`JSON.stringify(G.ents.find(e=>e.id==${bid}).pos)`));
-ok(Math.hypot(after[0] - before[0], after[2] - before[2]) < 25, 'where they were (the AI kept them nearby meanwhile)');
+ok(Math.hypot(after[0] - before[0], after[2] - before[2]) < 3, 'where they were (frozen meanwhile)');
 ok(await A.E(`(()=>{const e=G.ents.find(e=>e.id==${bid});return e.own==${JSON.stringify(await B.E('Net.id'))}&&!e.ai&&!e.away})()`), 'the host gave the person back to the player (no AI)');
 
 /* ---- 4. dead: leaves, joins again ---- */
@@ -129,7 +132,7 @@ ok(await A.E(`G.ents.length`) == 3 && await A.E(`G.ents.filter(e=>e.name=='Bram'
 await sleep(1500);
 await shot(B, '4-back-dead-740x360');
 /* and by reload while dead */
-px.on = false; await B.p.reload(); await setup(B); px.on = true;
+px.on = false; await B.p.reload({timeout: 180000}); await setup(B); px.on = true;
 await B.until(`G.phase=='play'&&!!G.me&&!waiting`, 'back again after a reload while dead', 60000);
 ok(await B.E('G.me.id') == bid && !(await B.E('alive(G.me)')), 'a reload while dead: still dead');
 ok(await A.E(`G.ents.length`) == 3, 'still three');

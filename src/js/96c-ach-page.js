@@ -151,10 +151,15 @@ function achToast(a) {
   ACHP.q.push(a);
   achToastPump();
 }
-/* can a card come up now? Not during the sunrise or a cutscene, not in a night when the player wants them after it */
+/* can a card come up now? Not during the sunrise or a cutscene, not over your stats while you change them on a phone, not in a night when the player wants them after it */
 function achToastOK() {
   if (G.phase == 'rise' || G.phase == 'cut') return false;
   if ((S.achT || 'on') == 'end' && G.phase == 'play') return false;
+  /* falling off the world: that view first (21c rimFallCam) */
+  if (G.phase == 'play' && G.me && !alive(G.me) && (G.me.deadT || 0) < 11 && rimOver(G.me.pos)) return false;
+  /* on a phone the character screen has no room for it: it would lie over the stats you are watching, or over the
+     choices. It comes when you are done there */
+  if (!$('cust').hidden && (innerWidth < 700 || innerHeight < 501)) return false;
   return true;
 }
 function achToastPump() {

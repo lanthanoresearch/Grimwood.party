@@ -26,7 +26,7 @@ function askFor(e) {
   const f = dirOf(e.look);
   let best = null, bd = ASK_R;
   for (const h of hunters()) {
-    if (h === e || !alive(h) || h.state != 'ok' || h.ask) continue;
+    if (h === e || !alive(h) || h.state != 'ok' || h.ask || h.away /* disconnected: nobody there to answer (94c-leave) */) continue;
     const v = sub(h.pos, e.pos), d = hypot(v[0], v[2]);
     if (d > bd || abs(v[1]) > 1.6 || (d > .7 && (v[0] * f[0] + v[2] * f[2]) / d < .35)) continue;
     const a = askable(e, h);
@@ -36,10 +36,16 @@ function askFor(e) {
 }
 
 function askStart(e, h, sl) {
-  if (!h || h.ask || !h[sl] || !alive(h)) return;
+  if (!h || h.ask || h.away || !h[sl] || !alive(h)) return;
   h.ask = {by: e.id, sl, k: h[sl].k, t: 0, dec: h.ai ? .8 + random() * 1.1 : 0};
   e.asking = h.id;
   emit('ask', {a: e.id, b: h.id, k: h[sl].k});
+}
+
+/* asked or asking, and disconnected: it is dropped without an answer (nobody 'keeps the axe') */
+function askDrop(e) {
+  if (e.ask) { const r = entById(e.ask.by); if (r) r.asking = null; e.ask = null }
+  if (e.asking != null) { const h = entById(e.asking); if (h && h.ask && h.ask.by == e.id) h.ask = null; e.asking = null }
 }
 
 function askEnd(h, ok) {
@@ -176,16 +182,24 @@ function askHud() {
   const P = who && who.rig && who.rig.w && who.rig.w.hea ? add(who.rig.w.hea, [0, .32, 0]) : who ? add(who.pos, [0, 2, 0]) : null;
   const sc = P && CAMV.rt ? askProject(P) : null;
   if (!sc || !s) { if (el.style.opacity != '0') el.style.opacity = '0'; return }
-  if (el._s != s || el._W != innerWidth) { el._s = s; el._W = innerWidth; el.innerHTML = s; el._w = el.offsetWidth / 2; el._h = el.offsetHeight }
+  if (el._s != s || el._w != innerWidth) { el._s = s; el._w = innerWidth; el.innerHTML = s; el._sz = [el.offsetWidth, el.offsetHeight] }
+  let at = askPlace(sc, el._sz);
+  if (TOUCH) at = puClear(at[0], at[1], el._sz[0] / 2, el._sz[1]);   // (and off the touch buttons)
   el.style.opacity = '1';
-  askPut(el, sc[0], sc[1]);
+  el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
 }
-/* the whole line stays on the screen (someone near an edge would push half of it off) and off the touch buttons */
-function askPut(el, x, y) {
-  const w = el._w, h = el._h;
-  x = clamp(x, w + 8, max(w + 8, innerWidth - w - 8)); y = max(y, h + 8);
-  if (TOUCH) [x, y] = puClear(x, y, w, h);
-  el.style.left = x + 'px'; el.style.top = y + 'px';
+/* keep the line on the screen, and clear of the names of who is talking at the left edge (96f): beside them if it fits
+   there, else under them. at: the middle of its bottom edge */
+function askPlace([x, y], [w, h]) {
+  const E = 8, lo = E + w / 2, hi = innerWidth - E - w / 2, fit = v => lo > hi ? innerWidth / 2 : clamp(v, lo, hi);
+  x = fit(x); y = max(y, h + E);
+  const T = $('vT'), n = T ? T.childElementCount : 0; if (!n) return [x, y];
+  /* (measured only when the list or the screen changed) */
+  const key = T.textContent + innerWidth + 'x' + innerHeight;
+  if (askPlace.k != key) { askPlace.k = key; askPlace.r = T.getBoundingClientRect() }
+  const r = askPlace.r; if (!r.width || x - w / 2 > r.right + 10 || y < r.top - 4 || y - h > r.bottom + 4) return [x, y];
+  const bx = r.right + 12 + w / 2;
+  return bx <= hi ? [bx, y] : [x, r.bottom + 8 + h];
 }
 function askProject(p) {
   const v = sub(p, CAMV.pos), z = dot(v, CAMV.D);

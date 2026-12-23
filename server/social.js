@@ -69,8 +69,10 @@ function limiter() {
  * @param o.clip     clip(value, maxJsonLength) -> value or null
  * @param o.wss      the WebSocket server (for its clients)
  * @param o.gameOf   gameOf(code) -> {ph, open, n, cap, name, host} for a live game, else null
+ * @param o.barred   barred(code, account id) -> the host removed them from that game
+ * @param o.unban    unban(code, host's account id, account id): that game's host asks them back in
  */
-export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX = 14}) {
+export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, NAME_MAX = 14}) {
   const FILE = join(DATA, 'accounts.json');
   let ACC = {byId: {}};
   const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
@@ -128,6 +130,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const okEndpoint = u => { try { const x = new URL(u); return x.protocol == 'https:' || (process.env.GW_PUSH_TEST && x.protocol == 'http:' && ['127.0.0.1', 'localhost'].includes(x.hostname)); } catch (e) { return false; } };
   async function pushTo(a, kind, data) {
     if (!wp || !a.subs.length || a.np[kind] === 0) return 0;
+    /* nothing rings while they are in a game, on this device or another (owner msg 135): what they missed waits in Friends */
+    if (kind != 'test' && inGame(a)) return 0;
     if (!allow('push:' + a.id, 12, 3600e3)) return 0;                    // nobody gets more than 12 an hour
     const body = JSON.stringify({k: kind, ff: a.np.ff !== 0, ...data});
     let n = 0;
@@ -178,6 +182,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   }
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
   const isOn = a => !!(socks.get(a.id) && socks.get(a.id).size);
+  // in the woods right now, alone or with others (also with the page in the background: they are still in that night)
+  const inGame = a => ['night', 'solo'].includes(presence(a).st);
   // someone is "there" when a socket of theirs is open and its page is showing (a hidden tab gets a push instead)
   const isLooking = a => [...(socks.get(a.id) || [])].some(ws => ws.vis !== 0);
 
@@ -192,7 +198,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       for (const code of ws.rooms || []) {
         const g = gameOf(code); if (!g) continue;
         const st = g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby';
-        if (RANK[st] >= RANK[best.st]) best = {st, code, g: {name: g.name, host: g.host, n: g.n, cap: g.cap, open: g.open, full: !!(g.cap && g.n >= g.cap)}};
+        if (RANK[st] >= RANK[best.st]) best = {st, code, g: {name: g.name, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub || undefined, n: g.n, cap: g.cap, open: g.open, full: !!(g.cap && g.n >= g.cap)}};
       }
     }
     return best;
@@ -206,7 +212,17 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     const st = presence(a).st;
     return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play'};
   }
-  const apOf = a => clip(a.ap, 4000) || undefined;          // the look, for portraits
+  /* a look as it is kept and passed on: the parts that decide what a person can do (height, build, wits, feats) stay
+     within what the game allows whatever was sent; the host of a night checks the exact number of points (cleanAp) */
+  const apIn = v => {
+    const ap = clip(v, 4000); if (!ap || typeof ap != 'object' || Array.isArray(ap)) return ap;
+    const o = {...ap}, lim = (k, lo, hi) => { if (o[k] == null) return; const n = +o[k]; if (isFinite(n)) o[k] = Math.min(hi, Math.max(lo, n)); else delete o[k] };
+    lim('h', .8, 1.26); lim('b', -1, 1); lim('wi', -1, 1);
+    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft']; for (const k of F) lim(k, 0, 5);
+    for (let n = F.reduce((q, k) => q + (o[k] ?? 2), 0); n > 14; n--) { const k = F.reduce((m, f) => (o[f] ?? 2) >= (o[m] ?? 2) ? f : m, F[0]); o[k] = (o[k] ?? 2) - 1 }
+    return o;
+  };
+  const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
   const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
 
@@ -214,6 +230,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   function touch(id) {
     const a = ACC.byId[id]; if (!a) return;
     const p = presence(a), k = JSON.stringify(p), was = said.get(id);
+    const back = p.code && wasIn(id, p.code);   // back in the game they were just in (a reload, a dropped link): no news
+    if (p.code) lastIn.set(id, {code: p.code, at: Date.now()});
     if (k == was) return;
     said.set(id, k);
     const before = was ? JSON.parse(was).st : 'off';
@@ -221,11 +239,30 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
       // opened a lobby or went into the woods (from the menus or offline): "<name> is playing", to friends who are away
       const joinable = p.st == 'lobby' || p.st == 'night', wasPlaying = before == 'lobby' || before == 'night' || before == 'res';
-      if (joinable && !wasPlaying && pvOf(a).on != 'no' && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0 && allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP))
-        pushTo(f, 'play', {id: a.id, n: a.name || 'A friend', c: p.code, g: p.st});
+      if (joinable && !wasPlaying && !back && pvOf(a).on != 'no' && !isLooking(f) && !f.mute[a.id] && f.np.play !== 0) playPush(f, a, p);
     }
     if (p.st == 'off') lastOff.set(id, Date.now());
     else if (before == 'off' && Date.now() - (lastOff.get(id) || 0) > ON_AWAY) setTimeout(() => onPush(id), ON_WAIT);
+  }
+  /* "is playing" for one game is ONE notification per game, whoever of f's friends are in it ("Bram and 2 others are
+     in Dov's game"): the first friend in sends it, later ones replace it quietly (the same tag, at most a few times),
+     and never for the game f is in or has just left (leaving your own game must not look like an invitation). */
+  const LEFT_MS = 15 * 60e3;
+  const leftAt = new Map();                                          // account id + '>' + code -> when it left that game
+  const lastIn = new Map();                                          // account id -> {code, at}: the game it was last seen in
+  const wasIn = (id, code) => { const l = lastIn.get(id); return !!l && l.code == code && Date.now() - l.at < LEFT_MS; };
+  setInterval(() => { const old = Date.now() - LEFT_MS; for (const [k, t] of leftAt) if (t < old) leftAt.delete(k); for (const [k, l] of lastIn) if (l.at < old) lastIn.delete(k); }, 300e3).unref();
+  /* right after the server starts (a restart or an update) everyone comes back into their games at once: that is no news */
+  const BOOT = Date.now(), BOOT_QUIET = +(process.env.GW_BOOT_QUIET_MS ?? 180e3);
+  const inOrLeft = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code)) || Date.now() - (leftAt.get(f.id + '>' + code) || 0) < LEFT_MS;
+  function playPush(f, a, p) {
+    if (!p.code || inOrLeft(f, p.code) || barred(p.code, f.id) || Date.now() - BOOT < BOOT_QUIET) return;
+    const there = others(f).filter(x => !f.mute[x.id] && pvOf(x).on != 'no' && presence(x).code == p.code).map(x => x.id);
+    if (!there.includes(a.id)) there.unshift(a.id);
+    const g = p.g || {}, gk = 'playg:' + p.code + '>' + f.id;
+    const data = {id: a.id, n: a.name || 'A friend', more: there.length - 1, c: p.code, g: p.st, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined};
+    if (allow(gk, 1, PLAY_PUSH_GAP)) { if (allow('play:' + a.id + '>' + f.id, 1, PLAY_PUSH_GAP)) pushTo(f, 'play', data); else allow.drop(gk); }
+    else if (allow(gk + ':up', 3, PLAY_PUSH_GAP)) pushTo(f, 'play', {...data, quiet: 1});
   }
   /* back after a while away: "<name> is online", to friends who are away. Not when they went straight into a game
      (the "is playing" notification says more), and not when they were only gone for a moment. */
@@ -273,7 +310,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
 
   function newAccount(ws, m) {
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
-    const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: clip(m.ap, 4000), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
+    const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}};
     a.st = stOf(null); achAdd(a, m.ach);
@@ -340,7 +377,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     if (op == 'save') {
       const old = a.name, oldAp = JSON.stringify(a.ap || null);
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
-      const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
+      const ap = apIn(m.ap), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
       achAdd(a, m.ach);
       a.at = +m.at || Date.now(); save();
       if (m.name != null && m.name !== old || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it
@@ -350,13 +387,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       return;
     }
     if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
-      const d = obj(m.d), st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
-      if (took) {
-        st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
-        st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
-        const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
-        if (!st.f) st.f = Date.now();
-      }
+      const took = statAdd(a, obj(m.d));
       achAdd(a, m.ach); save();
       return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
@@ -459,11 +490,14 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
       const g = gameOf(code);
       if (!g) return reply({err: 'Your game is not running.'});
       if (g.cap && g.n >= g.cap) return reply({err: 'Your game is full.'});
+      // someone the host removed from it: the host inviting them back lets them in again; nobody else can
+      unban(code, a.id, b.id);
+      if (barred(code, b.id)) return reply({err: 'The host removed ' + (b.name || 'them') + ' from this game.'});
       if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({err: 'You just invited ' + (b.name || 'them') + '.'});
       if (!allow('inv:' + a.id, 30, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
-      const inv = {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph}, at: Date.now()};
+      const inv = {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()};
       tell(b, {t: 'fr', from: 'server', op: 'inv', inv});
-      const pushed = !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph}) : null;
+      const pushed = !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined}) : null;
       reply({ok: 1, id: b.id, name: b.name || '', on: isOn(b) ? 1 : 0});
       if (pushed) pushed.catch(() => {});
       return;
@@ -580,11 +614,25 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     if (n) save();
   }, 6 * 3600e3).unref();
 
+  /* one night into an account's totals (at most one a minute counts) */
+  function statAdd(a, d) {
+    const st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+    if (took) {
+      st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
+      st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
+      const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
+      if (!st.f) st.f = Date.now();
+    }
+    return took;
+  }
+
   return {
     account, friends, notify,
+    /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
+    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d)); if (t) save(); return t; },
     /* hooks from the relay */
     closed: ws => unbind(ws),
-    moved: ws => { if (ws.acc) touch(ws.acc); },                    // a socket went into or out of a game
+    moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)
     roomChanged: r => { for (const ws of r.socks) if (ws.acc) touch(ws.acc); },
     fcOf: ws => { const a = accOf(ws); return a ? a.fc : undefined; },
     /* for chat.js: text chat, friend messages and voice */

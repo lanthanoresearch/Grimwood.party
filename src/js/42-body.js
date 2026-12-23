@@ -9,7 +9,7 @@
             ground to get up in), e.gp 0..1 (how far up), e.gf (a failed try, seconds), e.gtr (a trunk to lean on). */
 
 const injuryOf = e => e.mon ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / maxLife(e));
-const footingOf = e => e.mon ? 1.1 : heroStatsOf(e).footing.total / 100;
+const footingOf = e => e.mon ? 1.1 : heroStatsOf(e).footing.total / 100 * (e.chl ? 1 - .28 * e.chl : 1)/* cold through: 88d */;
 
 /* A knock: s is how hard (0 a brush, .5 a solid hit, 1 enough to put most people down), dir the world
    direction it shoves you (or null). Dazes you in proportion to the blow and to how hurt you already are,
@@ -180,12 +180,14 @@ function downSettle(e) {
   e.gtr = tr ? [tr.x, tr.z, tr.r] : 0;
   const inj = injuryOf(e);
   /* getting your breath back: a moment when nothing is wrong, longer dazed or hurt (the HUD shows it, 86b-ground-hud) */
-  e.gwait = e.gw0 = e.mon ? .2 : .8 + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
+  e.gwait = e.gw0 = e.mon ? .2 : (e.wL != null && e.wd > .3 ? .3 : .8)/* (the cold gets you moving) */ + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
 }
 
 /* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
 function downStep(e, I, dt) {
-  moveBody(e, 0, 0, 0, 1, dt);
+  /* still in the air: the person goes where the body falls (42c-tumble) */
+  if (bodyFalls(e, dt)) return;
+  surf.und = .3; moveBody(e, 0, 0, 0, 1, dt); surf.und = null;   // (under a log they are under it: 41-ragdoll logsOver)
   /* in water the current may have the body, or it comes up swimming (46-water-body) */
   if (waterDown(e, I, dt)) return;
   /* hard landings on the body, a try to get up too early (42b-ground) */
@@ -198,6 +200,9 @@ function downStep(e, I, dt) {
     return;
   }
   if (!canStand(e) || arms(e) == 0) { if (e.st > 1.5) { setState(e, 'crawl'); downReset(e) } return }
+  /* lying in a stream that is shallow enough to stand in, the body still drifts: they get up where it is now, not where it first
+     lay (it was dragged back metres in a third of a second) */
+  if (R && G.host && !(e.gp > 0) && !(e.gf > 0)) { const p = e.rig.lieInfo().pel; if (dist2(p, [e.go[0], 0, e.go[1]]) > .45) { const w = [e.gwait, e.gw0]; downSettle(e); [e.gwait, e.gw0] = w } }
   /* where the struggle happens */
   e.pos[0] = damp(e.pos[0], e.go[0], 4, dt); e.pos[2] = damp(e.pos[2], e.go[1], 4, dt);
   e.gwait -= dt;
@@ -207,6 +212,8 @@ function downStep(e, I, dt) {
     return;
   }
   if (e.gwait > 0) return;
+  /* disconnected: they stay lying there (half way up, they sink back down) until their player is back (94c-leave) */
+  if (e.away) { e.gp = max(0, e.gp - dt * .6); e.gmk = -1; return }
   const wl = hypot(I.mx || 0, I.mz || 0), push = e.ai || I.jumpHeld || I.jump || wl > .2 || e.st > 6 + (e.stun || 0);
   const inj = injuryOf(e), dz = min(1, e.dz || 0), help = e.helpBy && G.ents.find(x => x.id == e.helpBy && alive(x) && dist2(x.pos, e.pos) < 1.6);
   let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? 1.5 : 1);
@@ -216,6 +223,7 @@ function downStep(e, I, dt) {
   if (I.jump) { e.gmash = .35; emit('snd', {n: 'grunt', p: e.pos, id: e.id, v: .4}) }
   e.gmash = max(0, (e.gmash || 0) - dt);
   const g0 = e.gp;
+  vig *= clamp(1 + .8 * (footingOf(e) - 1), .75, 1.3);   // sure-footed people are up sooner
   e.gp = min(1, e.gp + dt * vig * (1 + (e.gmash > 0 ? .7 : 0)) / (tot * .8));
   /* the hard parts: getting a knee under you, and standing */
   for (const nm of ['kneel', 'stand']) {
@@ -244,6 +252,7 @@ function standUp(e) {
 
 /* the creature drops, finds its feet and comes up fast */
 function monDownStep(m, dt) {
+  if (bodyFalls(m, dt)) return;
   moveBody(m, 0, 0, 0, 6, dt);
   if (waterDown(m, null, dt)) return;
   const R = m.rig && m.rig.rag;
@@ -256,6 +265,7 @@ function monDownStep(m, dt) {
   }
   m.pos[0] = damp(m.pos[0], m.go[0], 4, dt); m.pos[2] = damp(m.pos[2], m.go[1], 4, dt);
   m.gwait -= dt; if (m.gwait > 0) return;
+  if (m.away) { m.gp = max(0, m.gp - dt * .6); return }   // disconnected: it stays down (94c-leave)
   const left = max(m.flopT > G.t ? .55 : .7, (m.downT || 2.8) - m.st + .4);
   m.gp = min(1, m.gp + dt / left);
   if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }

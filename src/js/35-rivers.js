@@ -8,7 +8,7 @@
      riverProfiles(R)              once trails and the road exist: crossings, reaches, levels, rocks, logs, stones
    hFeat (21-layout) calls riverCarve() so terrain, physics and rendering all agree. 36-water-data answers queries. */
 
-let RIVERS = [], RROCKS = [], RLOGS = [], RCROSS = [], RCHUNK = new Map();
+let RIVERS = [], RROCKS = [], RLOGS = [], RCROSS = [], RCHUNK = new Map(), RBRK = 0;
 const RSTEP = 4;   // metres between river samples
 /* reach types: core half width hw, max depth D, surface speed v, base turbulence tu, gravel on the bed gr,
    bank-side exponent of the cross section p (high = flat bottom, steep sides), minimum fall per metre sl, length */
@@ -30,7 +30,7 @@ function hDry(x, z) { return rimShape(hPre(x, z), rimDist(x, z)) }
 
 /* ---------- courses ---------- */
 function riverPaths(R, land, sites) {
-  RIVERS = []; RROCKS = []; RLOGS = []; RCROSS = []; RCHUNK = new Map(); WGRID = new Map();
+  RIVERS = []; RROCKS = []; RLOGS = []; RCROSS = []; RCHUNK = new Map(); WGRID = new Map(); RBRK = SEED % 3;
   const want = land == 2 ? 1 : 2;
   /* what a course should avoid: the overlook, buildings (their ground is levelled), cliffs, the sunset view, the other river */
   const pen = (x, z) => {
@@ -228,7 +228,10 @@ function riverProfile(R, Rv) {
   for (const c of cr) {
     c.R = Rv;
     if (c.s < 60 || c.s > S_ - 90) { c.t = 'none'; continue }
-    c.t = c.k == 'road' ? 'ford' : (nb++ % 2 == 0 ? 'bridge' : 'stones');
+    /* (the road keeps its bridge or, one in four, drives through a ford; every third footbridge is broken, and has
+       another way over close by: riverDress, 22b-spans) */
+    c.t = c.k == 'road' ? (hsh(floor(c.x), floor(c.z), 91) < .25/* (not R: the same seed keeps its same land) */ ? 'ford' : 'bridge') : (nb++ % 3 != 1 ? 'bridge' : 'stones');
+    if (c.t == 'bridge' && c.k != 'road' && (RBRK++ % 3) == 1) c.brk = 1;
     RCROSS.push(c);
   }
   const forced = cr.filter(c => c.t != 'none');
@@ -249,7 +252,7 @@ function riverProfile(R, Rv) {
     if (f && f.s - 20 <= s + 25) {          /* the crossing's own reach */
       const a = max(s, f.s - 22), b = min(S_, f.s + 22);
       if (a > s + 2) mk(prev == 'rapid' || prev == 'chute' ? 'pool' : 'run', s, a);
-      if (f.t == 'bridge') mk('run', a, b, { hw: 2.4 + R() * .5, D: 1.05, cr: f });
+      if (f.t == 'bridge') mk('run', a, b, { hw: (f.k == 'road' ? 3.1 : 2.3) + R() * (f.k == 'road' ? .6 : 1.2), D: 1.05, cr: f });
       else mk('ford', a, b, { hw: f.k == 'road' ? 7.5 : 6.5 + R() * 1.5, D: f.k == 'road' ? .3 : .38, cr: f });
       prev = rch[rch.length - 1].t; s = b; fi++; continue;
     }
@@ -298,6 +301,8 @@ function riverProfile(R, Rv) {
     const kk = K[i], bar = smooth(.006, .03, abs(kk)) * (r.t == 'chute' ? .3 : 1), sg = kk > 0 ? 1 : -1;
     const th = -sg * min(.5, abs(kk) * 22) * hw * smooth(.002, .012, abs(kk));
     const p = mx(T.p, T2.p), pin = lerp(p, 1.35, bar), pout = lerp(p, 7, bar);
+    /* the last twenty metres before it pours off the world (38b): it feels the edge, and breaks up white */
+    if (rimDist(Rv.X[n - 1], Rv.Z[n - 1]) > -8) tu = max(tu, .92 * smooth(24, 5, S[n - 1] - S[i]));
     Rv.HC[i] = hw; Rv.D[i] = D; Rv.TH[i] = th; Rv.V[i] = v; Rv.TU[i] = tu; Rv.GR[i] = mx(T.gr, T2.gr) * lerp(1, .6, bar * .5);
     Rv.WL[i] = hw; Rv.WR[i] = hw;
     Rv.PL[i] = sg > 0 ? pin : pout; Rv.PR[i] = sg > 0 ? pout : pin;
@@ -493,6 +498,25 @@ function riverDress(R, Rv) {
       if (r.t != pass || r.cr || s < 60 || s > S_ - 90 || have.some(q => abs(q - s) < 320) || pass == 'run' && Rv.HC[i] > 4.6) continue;
       RCROSS.push({ s, x: Rv.X[i], z: Rv.Z[i], k: 'none', dir: atan2(-Rv.TZ[i], Rv.TX[i]), R: Rv, t: 'stones' }); have.push(s);
     }
+    /* never more than 250 m along the water without a sure way over: where neither a crossing nor a ford lies between,
+       an old bridge at the narrowest place about halfway */
+    const wild = (s, t) => { const i = round(s / RSTEP); RCROSS.push({ s, x: Rv.X[i], z: Rv.Z[i], k: 'none', dir: atan2(-Rv.TZ[i], Rv.TX[i]), R: Rv, t }) };
+    const narrow = (a, b, no) => { let bi = -1, bw = 9; for (let i = max(8, round(a / RSTEP)); i <= min(n - 14, round(b / RSTEP)); i++) { const w = max(Rv.WL[i], Rv.WR[i]) + (RTYPES[Rv.TY[i] | 0] == 'chute' ? 3 : 0) + abs(Rv.K[i]) * 20; if (w < bw && !(no && abs(i * RSTEP - no) < 24)) { bw = w; bi = i } } return bi < 0 ? null : [bi * RSTEP, bw] };
+    const sure = () => [0, ...RCROSS.filter(c => c.R === Rv && (c.t == 'bridge' && !c.brk || c.t == 'stones')).map(c => c.s), ...Rv.reaches.filter(r => r.t == 'ford').map(r => (r.s0 + r.s1) / 2), S_].sort((a, b) => a - b);
+    for (let k = 0; k < 16; k++) {
+      const q = sure(), g = q.findIndex((s, j) => j < q.length - 1 && q[j + 1] - s > 212); if (g < 0) break;
+      const a = q[g], m = q[g + 1] - a < 400 ? (a + q[g + 1]) / 2 : a + 205, w = narrow(m - 45, m + 40) || narrow(a + 40, min(a + 240, q[g + 1] - 30)); if (!w) break;
+      const r = Rv.reaches.find(r => w[0] >= r.s0 && w[0] < r.s1);
+      wild(w[0], r && r.t == 'run' && w[1] < 5.4 && R() < .45 ? 'stones' : 'bridge');
+    }
+    /* and what is left of older ones */
+    let old = 0;
+    for (let k = 0; k < 9 && old < 3; k++) { const s = 90 + R() * (S_ - 200), w = narrow(s - 30, s + 30); if (w && !RCROSS.some(c => c.R === Rv && c.t != 'none' && abs(c.s - w[0]) < 42)) { wild(w[0], 'bridge'); RCROSS[RCROSS.length - 1].brk = 1; old++ } }
+    /* a broken bridge is never the only way: stepping stones, or a sound bridge, within a couple of minutes' walk */
+    for (const c of RCROSS.filter(c => c.R === Rv && c.brk)) {
+      if (RCROSS.some(o => o !== c && o.R === Rv && !o.brk && o.t != 'none' && abs(o.s - c.s) < 125) || Rv.reaches.some(r => r.t == 'ford' && abs((r.s0 + r.s1) / 2 - c.s) < 125)) continue;
+      const q = narrow(c.s - 115, c.s + 115, c.s); if (q) wild(q[0], 'bridge'); else c.brk = 0;
+    }
   }
   /* stepping stones and logs at the crossings */
   for (const c of RCROSS) {
@@ -511,10 +535,10 @@ function riverDress(R, Rv) {
   /* fallen logs across narrow fast water, away from the crossings; every river gets at least two
      (a second, looser pass takes any narrow enough stretch where the first found too few) */
   let logs = 0;
-  for (const [pr, hcMax, any] of [[.12, 4.8, 0], [1, 6.4, 1]]) for (let i = 30; i < n - 30 && logs < (any ? 2 : 3); i += 6) {
+  for (const [pr, hcMax, any] of [[.14, 5, 0], [1, 6.4, 1]]) for (let i = 24; i < n - 24 && logs < (any ? 3 : 5); i += 6) {
     const ty = RTYPES[Rv.TY[i] | 0];
     if ((!any && ty != 'rapid' && ty != 'run' && ty != 'chute') || Rv.HC[i] > hcMax || R() > pr) continue;
-    if (RCROSS.some(c => c.R === Rv && abs(c.s - i * RSTEP) < 80) || RLOGS.some(l => l.R === Rv && abs(l.i - i) < 40)) continue;
+    if (RCROSS.some(c => c.R === Rv && abs(c.s - i * RSTEP) < 45) || RLOGS.some(l => l.R === Rv && abs(l.i - i) < 40)) continue;
     const ang = (R() - .5) * .7, nx = -Rv.TZ[i], nz = Rv.TX[i], dx = nx * cos(ang) + Rv.TX[i] * sin(ang), dz = nz * cos(ang) + Rv.TZ[i] * sin(ang);
     const half = max(Rv.WL[i], Rv.WR[i]) + 2.2 + R() * 1.5, rd = .28 + R() * .14, x = Rv.X[i], z = Rv.Z[i];
     const ax = x - dx * half, az = z - dz * half, bx = x + dx * half, bz = z + dz * half;
@@ -524,9 +548,12 @@ function riverDress(R, Rv) {
     RLOGS.push(lg); logs++;
   }
   for (const q of rocks) { RROCKS.push(q); wgAdd(q.x - q.rr * 1.6, q.z - q.rr * 1.6, q.x + q.rr * 1.6, q.z + q.rr * 1.6, 'rk', q) }
-  for (const q of [...rocks, ...RLOGS.filter(l => l.R === Rv)]) {
-    const k = floor(q.x / CH) * 4096 + floor(q.z / CH); let a = RCHUNK.get(k); if (!a) RCHUNK.set(k, a = { rocks: [], logs: [] });
-    (q.l ? a.logs : a.rocks).push(q);
+  const at = (x, z) => { const k = floor(x / CH) * 4096 + floor(z / CH); let a = RCHUNK.get(k); if (!a) RCHUNK.set(k, a = { rocks: [], logs: [], ends: [] }); return a };
+  for (const q of rocks) at(q.x, q.z).rocks.push(q);
+  for (const l of RLOGS) if (l.R === Rv) {
+    const own = at(l.x, l.z); own.logs.push(l);
+    /* a log that reaches into the next chunk is solid there too (its end was air: you walked in under it) */
+    for (let t = 0; t <= 1; t += .125) { const c = at(lerp(l.a[0], l.b[0], t), lerp(l.a[2], l.b[2], t)); if (c !== own && !c.ends.includes(l)) c.ends.push(l) }
   }
 }
 /* 20-world asks for these when it builds a chunk */

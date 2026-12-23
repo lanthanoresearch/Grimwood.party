@@ -43,8 +43,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Parties: once someone joins your game they stay with you. When a night ends everyone goes back with the host to the same
   screen (results, lobby, game setup); when the host sets up a new game the party is automatically in it. The party only ends
   when the host leaves to the main menu (members can leave on their own at any time).
-- Leaving the app (switching apps, locking the phone, hiding the tab) mutes all sound at once and pauses: solo games truly pause,
-  online games open the pause screen (the world goes on for others). Sound comes back when you return and resume.
+- The night is live. Nothing pauses it: not the menu, not a question, not leaving the app, not playing alone (owner msg 124).
+  Leaving the app mutes all sound at once; you stand still, and come back straight into the game with its sound.
 - Measurements are shown in feet and inches by default (height 5'10"); a Units setting switches to metric.
 - Customize: changing height never sinks the character into the ground or makes it sit and pop back; feet stay planted on the
   ground through every change. Reset and Randomize ask for confirmation (or live in a small menu you have to open first) and Undo works.
@@ -171,6 +171,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   the monster's heat vision, each with honest trade-offs shown in the stats panel.
 - Body: **male / female** body types (and a blend), height, build, head shape, face shape (jaw, cheekbones, nose, brow, eyes, lips, ears),
   skin tone, age details.
+- Three things shape what a body can do: **Height** (4'9" to 6'9"), **Build** and **Wits**. Each end gives something and costs
+  something, all of it real in the woods (stride, reach, eye height, hiding, heat, noise, hearing, nerve, careful work). A hard body
+  to play gets a point or two more for feats, a favourable one fewer. No build is the best one (docs/work/body-build.md).
+- Nothing on the page moves while a slider is dragged.
 - Hair: style, colour, length. Facial hair: style, colour. None for female bodies by default, and hidden when not applicable.
   Eyebrows, eye colour.
 - Clothing: tops, jackets, trousers, boots, hats, glasses and masks, gloves, each with colours and patterns.
@@ -199,6 +203,30 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   where it is shallow you splash straight across (big splashes, slower steps); deep slow pools mean swimming.
 - Bodies don't float: the dead sink to the bottom. Items sink or float realistically (wood floats, metal sinks, torches go out).
 - Good variety across the map: dense dead stands, open meadows, rocky ridges, river valleys, marshy pond edges, cliffs, old farmland.
+
+### Crossings (message 120)
+- Every bridge is laid for its own gap and rests on both banks: planks with rails, rope, logs, a stone arch, the road's.
+  About a third are broken (boards gone, one side down, no rails, the middle washed out, only posts), and a sound way
+  over is never more than 125 m from a broken one, nor 250 m from anywhere on a river.
+- Old boards crack before they go, a leg can go through, rails stop a walk but not a body thrown at them, and an old
+  bridge under the creature groans and comes down a second later, the same for everyone.
+- A log is quick but a balance: walking slips under 5 in 100 times, running over 35, crouched under 1; lying down on it is
+  sitting astride, which never slips. You always wobble before you fall. Wet bark, wounds, a tired body and full hands
+  make it worse; hopping along is no way round it. You see and feel it: arms out, the horizon tips, the pad trembles.
+  Going over is a real tumble: arms and legs flail, a hand catches at the log, and you and your view go down with the
+  body into what is below. (`LOGB` in `88-crossings`; measured by `scripts/test-crossings.mjs walk`.)
+- Nature's own: log jams that give, beaver dams, a tree leaning on a cliff, and dead trees over the water that two
+  people, or the creature alone, can push across (press against the trunk, or hold the action button beside it; an AI person
+  with nothing on their heels comes and helps). Those stay for the night.
+- A rope across a rapid is a way over that is none without it: with a hand on it you wade water that would take you.
+- (Winter only, switched off until there are seasons: ICE in 88d, docs/work/seasons.md) Cold shallows: a still reach of each river has thin ice along its banks that breaks underfoot, and a cold that makes you
+  shiver, tire and stand less surely until you are out of it (a minute; by a fire a few seconds).
+- Gullies: dry ditches two metres deep, about half of them across a trail. A scramble down and up on hands and feet, a walk
+  round the end, or over on planks (some broken) or a fallen tree. Down in one you are out of sight.
+- The creature is heavy on a log: a thick one bends and groans and it sways, and at a run it can go over the side; a thin one
+  cracks and breaks in the middle under it, for everyone, for the night.
+- AI people take a bridge when calm and the nearest way when chased, slow down when they wobble, and know what has gone.
+- The AI creature knows what holds it: it wades round a small old bridge, uses a sound one, and still charges onto an old one when somebody is on it.
 
 ### Skin and flesh
 - Human skin looks like skin: soft subsurface scattering, pores, micro-variation and low, broad specular. It must never shimmer,
@@ -259,6 +287,22 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - A great night sky and moonlight. The moon is fixed, so lighting and shadows for static things are **baked**.
   Moving things (people, the monster, items) cast dynamic shadows.
 - All textures and lighting are high quality and realistic.
+
+### Wildlife (owner's message 109)
+Deer in small groups (does, a buck, now and then a fawn), a fox, rabbits, a raccoon, an owl, birds that burst from a tree,
+crows, bats, fish, frogs, fireflies. To be seen and heard, never reached: they notice people the way animals do (a quiet,
+dark, slow person gets closer) and are gone before anyone is within about ten metres. Nobody can hurt them and they
+block, push and harm nobody. Near the monster they flee or fall silent: that is a clue for players who listen.
+Everyone sees the same animals (34-wildlife.js has how). Legs are solved, not animated (34b): feet never slide. The
+bodies come from `scripts/wildlife/bake.mjs`; `scripts/wildlife/view.mjs` draws any animal in any gait without a browser.
+Animals are heat, life and noise (message 115), so no sign is certain. **Noise** (`53d-noise.js`): steps, wings, calls and splashes
+are heard like anybody's. On the monster's map they are rings, the same rings the steps of a person make when they are near enough to be
+heard (`noiseOf`); a ring lands a little beside the truth, more so further off. The AI monster, with nobody in sight, may go and look; a
+real look tells it, and it leaves those animals alone for two and a half minutes or more. Where a person scared animals (never where it
+did itself) it starts its search. AI hunters look at a crack in the brush, and birds going up make them more afraid. **Life**
+(`53c-life.js`, `lifeOf`): one function for people, monsters and animals: alive, where the chest is, how fast the heart beats, how strong.
+A stone that lands near animals, a shout or a shot sends them off; further away they only look at the spot. Somebody with a hand on a deer
+sees it kick out and spring away; nothing happens to either. Every night has its own calls, and spells in which nothing calls at all.
 
 ### Audio
 - Engulfing, realistic soundscape: layered ambience (wind in canopy, distant animals, creaks), convolution reverb that changes with

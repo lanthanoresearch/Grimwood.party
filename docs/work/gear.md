@@ -82,3 +82,19 @@ Shirts, coats and trousers follow the body so closely at the back that the creas
 person, by day and at night; stream/chat-phone's shots-phone-body and shots-phone-hand pictures). That counts as modelling nudity. Cloth
 bridges from hip to hip: no crease at the back, no navel, no nipples, no crotch shape, in any garment, body, height or build, standing,
 running, crouching and crawling. Look at every garment from behind and from below.
+
+### How it is built (for whoever changes clothes, bodies or bones next)
+- Cloth that hangs (coat skirts, hems, capes, scarf ends, ghillie strips) falls in the vertex shader from the point it is sewn to:
+  `src/js/13b-hang.js`. `scripts/lib-body-raster.mjs` does the same sums for the tests: change both together.
+- The seat is one piece from hip to hip: the baked body (`scripts/human/modest.mjs`, run on the base body before it: whenever the base
+  body changes, run it again) and every jacket and coat (`bodyLayer` in `src/js/14b-outfit.js`).
+- `node scripts/test-outfit-fit.mjs` (short), `seat` (the hips, every garment, body and pose), `full`; `node scripts/shots-cloth.mjs out.png
+  looks=coat+scarf bodies=man poses=dead59 views=top,low` draws any of it without a graphics card, to look at.
+- Every garment follows the body to both ends of the sliders. Cloth is cut on the average man; `src/js/14f-fit-ends.js` measures the
+  bodies at the ends (heaviest, thinnest, strongest, woman) and gives each point of the cloth its own way there, so it hangs over a
+  belly instead of sinking in under it. Capes and ponchos are made again for each of those bodies (`tentMesh` in `14c-garment.js`),
+  because a wider neck needs a wider neckline. What the hanging cloth must stay out of grows with the build: `HANG.fat`, `HANG.thin`.
+- What shape a person is drawn in is `morphOf(ap)` (`src/js/12b-build-shape.js`), for the game and the tests alike. The bodies tested are
+  `BODIES` in `scripts/lib-cloth.mjs`: the ends of Build and Height, not only the middle.
+- `node scripts/shots-bodyfit.mjs outDir [only=people|page] [wear=poncho,...] [view=front,back,side,close,low]`: the heaviest and
+  thinnest people in the game's own renderer and on the character screen, where it also checks that no text leaves its box.

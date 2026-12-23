@@ -6,6 +6,67 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23g', date: '2026-12-23', title: 'Bridges, logs and ways across', items: [
+    'Bridges fit their river and hold you. Some are old or broken, and you can see it before you step on.',
+    'Cross a river on a fallen log. Walk and you keep your balance. Run and you may fall in.',
+    'Ropes over rapids, dry gullies, and dead trees two people can push over to make a bridge.',
+    'Heavy monsters break thin logs and old bridges.',
+    'If the host leaves, the game goes on with a new host, and you always see who hosts.',
+    'At a campfire you can fill your torch even when a friend stands closer to it.',
+    'Teammates no longer get held up at things on the ground, fires and river banks.'
+  ]},
+  {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
+    'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
+    'Rain stays outside. Get under a roof to keep dry, but some old roofs leak.',
+    'Use it. Rain and wind cover your steps, fog hides you, and a storm slowly puts out a torch.',
+    'Nights are darker. A torch or flashlight is your little circle of safety, until the moon breaks through.',
+    'Sometimes the whole forest goes still. Every sound carries further then.',
+    'The monster sees the night in red, and warm things glow in it. Bright lights blind it.',
+    'Pick the weather in the Advanced options when you set up a game.'
+  ]},
+  {id: '2026-12-23d', date: '2026-12-23', title: 'Make a person who is really yours', items: [
+    'Height now runs over two feet, from very short to very tall. Tall people see over the grass, short people hide in it.',
+    'New: Build and Wits. Together with height they change how strong, fast, quiet and sharp your person is.',
+    'Points keep it fair: being great at one thing costs you something else.',
+    'Ready-made people to start from, or roll the dice.',
+    'Clothes fit every body, from the thinnest to the heaviest.',
+    'No notifications while you play. Invites wait until you pause or the night ends.'
+  ]},
+  {id: '2026-12-23c', date: '2026-12-23', title: 'Faster voice chat', items: [
+    'Voices arrive sooner, close to a phone call. No more long wait after somebody speaks.',
+    'Your microphone is only on when you talk, and for a few seconds after.',
+    'Changed voices work from your very first word.',
+    'Wild animals are easier on phones.'
+  ]},
+  {id: '2026-12-23b', date: '2026-12-23', title: 'The woods are alive', items: [
+    'Wild animals: deer, foxes, rabbits, a raccoon, an owl, birds, bats, fish, frogs and fireflies.',
+    'They hear you coming and run. If you see animals bolt, something scared them.',
+    'The monster can mistake an animal for a person. It sees their heat and hears them move.',
+    'The woods go quiet when the monster is close.'
+  ]},
+  {id: '2026-12-23', date: '2026-12-23', title: 'New ways to play, and gear that matters', items: [
+    'Game modes: Classic, Survive the night, Hunt, Escape and Objectives. Open woods is always on, so you can drop in any time.',
+    'What you wear counts. Coats, ponchos, cloaks, vests, scarves and helmets change how warm, quiet, safe and easy to spot you are.',
+    'Things to find and carry: first-aid kits, tourniquets, ammunition and a decoy that gives off heat like a person.',
+    'Watch your numbers change as you change your person. Nothing on the Customize page jumps around any more.',
+    'New clothes: real boots, coats that hang and scarves that wrap.',
+    'AI hunters cross rivers, logs and footbridges without getting stuck.'
+  ]},
+  {id: '2026-12-22f', date: '2026-12-22', title: 'Tap to talk', items: [
+    'You can now tap once to start talking and tap again to stop. Choose Hold, Tap or Open mic in Settings, Voice and chat.',
+    'The mic button shows when you are talking. Nothing else pops up on your screen.',
+    'Open your phone and you see your character take it out, in third person too. With both hands full, your axe hangs at your belt meanwhile.',
+    'The dead do not chat, and the chat never says who is dead. You find that out in the woods.'
+  ]},
+  {id: '2026-12-22e', date: '2026-12-22', title: 'Messages wait on your phone', items: [
+    'A new message shows as a number on your chat button. Open the phone to read it.',
+    'Want to see messages as they come in? Turn on "Show new messages during a night" in Settings, Voice and chat.',
+    'The phone goes to your free hand, so what you carry stays put.',
+    'You now see when something can be picked up. You can turn it off in Settings.',
+    'No more names popping up when people talk at night. If you can hear them, you can hear them.',
+    'The night is live: nothing pauses it, not even the menu or playing alone.',
+    'The back button asks before you leave.'
+  ]},
   {id: '2026-12-22d', date: '2026-12-22', title: 'A clearer start', items: [
     'The night now opens with what you have to do, and who the monster is right under it.',
     'The lobby, pause screen and results say who the monster is in a word or two.'
@@ -26,7 +87,8 @@ const NEWS = [
     'No more random freezes: a hiccup in one part of the game can no longer stop the whole screen, and the end of the night never gets stuck.',
     'The monster heals slowly now, so a team that keeps up the pressure can finish it. Dodge sideways at the right moment and its claw only grazes you.',
     'Keys, mouse and controller no longer go dead after typing a game code or leaving the pause screen.',
-    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.'
+    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.',
+    'Lose your connection and your character simply stands still until you are back: no AI plays for you. Leave the game and it drops where it stands.'
   ]},
   {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
     'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',

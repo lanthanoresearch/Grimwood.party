@@ -82,6 +82,7 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [x] Cliffs, trees, barns, cars, small campfires, lampposts and benches (msg 2) [21-layout.js, 22-props.js]
 - [x] The world ends in a cliff, jumping off kills you, and nothing blocks the horizon (msg 2) [20-world.js worldEdgeKill]
 - [x] Same pieces rearranged every match (msg 2) [seeded 21-layout/22-props]
+- [x] Bridges that work, some of them broken; fallen logs you can cross with a chance to slip; other natural ways over (msg 120) [22b-spans.js, 22c-natural-ways.js, 88-crossings.js, test-crossings.mjs]
 - [x] Fewer trees and more dead trees, still dark and creepy (msg 2) [22-props.js]
 - [x] A robust and beautiful world (msg 22) [round 1 world]
 - [ ] (maps) Good variety across the map. Partly on main (msg 23)
@@ -136,6 +137,12 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [ ] (people) Head shape (msg 22)
 - [ ] (people, ui-phone) Lots of customization, organised like a AAA game (msg 22). Main has tabs
 - [ ] (ui-phone) Changing height never sinks the character or makes it sit and pop back (msg 49)
+- [x] The Customize page never moves while you drag or press anything (msg 105) [93-customize steadyText, scripts/test-cust-still.mjs]
+- [x] The body gives or takes a feat point or two, shown at the sliders with the reason (msg 105) [39-stats bodyPts, 93 personBar]
+- [x] Bigger people give off more heat, thinner and shorter ones less (msg 106) [39-stats BODY_K, 39b-gear heatOf]
+- [x] A height range of two feet, tall and short both with real advantages and costs; small people hide in bushes and grass (msg 106) [53-sense, 39c-body-sim, scripts/test-body-sim.mjs]
+- [x] A third thing, Wits: hearing, nerve, careful work against strength, stamina, toughness (msg 106) [39-stats, 50-ai, 88-hear-cue]
+- [x] Specialists, opposites and all-rounders to start from; random body, random person; very short AI people are rare (msg 106) [39-stats BUILDS, 10-characters randBody]
 - [ ] (ui-phone) Reset and Randomize ask first or sit behind a More menu (msg 49)
 - [ ] (ui-phone) Share Game on the home screen: native share, then copy, then popup, then "can't", stopping at the first that works (msg 48)
 - [ ] (ui-phone) Menus, settings and pause organised so things are where you expect them, with How to play in pause (msg 2)

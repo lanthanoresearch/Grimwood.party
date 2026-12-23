@@ -14,12 +14,12 @@
    host's, sent as 'mode' events and in the full state. The monsters start far from the hunters, and can be held
    asleep for a while (setup.wake, in seconds). */
 const MODES = {
-  classic: {n: 'Survive the monster', d: 'Last until dawn, or kill it', late: 'half', inf: 1},
-  night: {n: 'Survive the cold', d: 'Stay near fire until dawn', late: 0, inf: 0, cold: 1, monRe: 60},
-  hunt: {n: 'Kill the monster', d: 'Die and you come back', late: 1, inf: 1, re: 9, howl: 1},
-  reach: {n: 'Escape the woods', d: 'Reach the red flares', late: 0, inf: 1},
-  obj: {n: 'Find a way out', d: 'Find parts, fix it, get out', late: 1, inf: 1},
-  roam: {n: 'The open woods', d: 'Tasks, all night long', late: 1, inf: 1, re: 10, monRe: 40, pub: 1},
+  classic: {n: 'Classic', t: 'Survive it', d: 'Stay alive until dawn, or kill it. With no time limit the last ones standing win.', late: 'half', inf: 1},
+  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', late: 0, inf: 0, cold: 1, monRe: 60},
+  hunt: {n: 'Hunt', t: 'Kill it', d: 'Kill the monster. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', late: 1, inf: 1, re: 9, howl: 1},
+  reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn far away. Reach them and you are out. Nobody joins once it starts.', late: 0, inf: 1},
+  obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', late: 1, inf: 1},
+  roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, inf: 1, re: 10, monRe: 40, pub: 1},
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
 const LENS = [2, 5, 10, 15, 20, 25, 30, 45, 60, 120, 0];   // minutes; 0 is no time limit
@@ -190,9 +190,10 @@ function modeStep(dt) {
   const D = G.md, M = modeOf(); if (!D || G.phase != 'play' || G.winner) return;
   if (G.setup.wake > 0 && !D.wk && G.t >= G.setup.wake) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
   if (M.cold) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
-  /* the dead come back (Hunt, the public game), somewhere else */
-  if (M.re) for (const h of hunters()) if (h.state == 'dead' && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
-  if (M.monRe) for (const m of monsters()) if (m.state == 'dead') { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
+  /* the dead come back (Hunt, the public game), somewhere else: not those who left the game, and someone disconnected
+     when they are here again (94c-leave) */
+  if (M.re) for (const h of hunters()) if (h.state == 'dead' && !h.left && !h.away && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
+  if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
@@ -295,7 +296,7 @@ function replaceEnt(old, e) {
 function respawnH(h) {
   const S_ = respawnSpot(), d = {id: h.id, own: h.own, name: h.name, ap: h.ap};
   const e = mkLate(d, S_.p, S_.yaw); e.late = 0;
-  Object.assign(e, {away: h.away, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
+  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
   if (h.ai) e.ai = mkHumAI(e.id);
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
   replaceEnt(h, e);
@@ -307,7 +308,7 @@ function respawnM(m) {
   for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
   const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: m.maxLife, maxLife: m.maxLife});
-  e.look = e.yaw; e.away = m.away; if (m.ai) e.ai = mkMonAI(m.skin || 0);
+  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (m.ai) e.ai = mkMonAI(m.skin || 0);
   replaceEnt(m, e);
   modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin}, o: packEnt(e)});
   emit('snd', {n: 'roar', p: e.pos, id: e.id});
@@ -526,7 +527,7 @@ function monBar(dt, on) {
   if (o.childElementCount != M.length) o.innerHTML = M.map(() => '<div><span></span><i><s></s><u></u></i></div>').join('');
   M.forEach((m, k) => {
     const r = o.children[k], f = alive(m) ? clamp(m.life / (m.maxLife || 1)) : 0, q = r.querySelector('u'), lag = r.querySelector('s');
-    const nm = M.length > 1 ? (m.ai ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
+    const nm = M.length > 1 ? (aiIsBot(m.id) ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
     r.firstChild.textContent = alive(m) ? nm : nm + ' · down';
     q.style.width = (f * 100).toFixed(1) + '%';
     /* the red part that was just lost drains after a moment */
@@ -632,6 +633,7 @@ function modePause() {
 const monWon = R => /^(monster|time|lost)$/.test(R.w);
 /* a few big words, for the one who reads them: what became of you, or how the night ended; under them one fact */
 function endHead(R) {
+  const lv = lvHead(R); if (lv) return lv;   // the monster or everyone left the game (94c-leave)
   const p = R.P.find(p => p.id == R.me), m = R.M.find(m => m.id == R.me), two = R.M.length > 1, w = R.w;
   if (m) return w == 'monster' ? 'You got them all' : w == 'people' ? (two && m.ok ? 'They won' : 'They killed you') : w == 'esc' ? 'They got out' : w == 'time' ? 'They never got you' : w == 'lost' ? 'Nobody got out' : 'They survived';
   if (w == 'last') return p && p.ok ? 'Last one standing' : 'You died';
@@ -643,7 +645,8 @@ function endHead(R) {
   return w == 'monster' ? 'Nobody survived' : w == 'esc' ? 'They got out' : 'They survived';
 }
 function endLine(R) {
-  const id = R.md && R.md.m, n = R.P.length, ok = R.P.filter(p => p.ok).length, o = R.P.filter(p => p.out).length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
+  const lv = lvLine(R); if (lv) return lv;
+  const id = R.md && R.md.m, n = R.P.length, ok = lvOut(R) /* not someone whose connection was gone */, o = R.P.filter(p => p.out).length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
   if (R.w == 'last') { const w = R.P.find(p => p.ok); return w && w.id != R.me ? (cleanName(w.n) || 'Someone') + ' was the last' : 'After ' + clk(R.t) }
   if (R.w == 'esc') return o + ' of ' + n + ' got out';
   if (id == 'hunt') return dn + (dn == 1 ? ' death' : ' deaths');
@@ -664,7 +667,7 @@ function modeResult(out) {
 function modeEnd() {
   const id = modeId(), H = hunters(), M = monsters(), live = H.filter(h => alive(h) && !h.kst), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len;
   /* Classic with no time limit: the last one standing wins (when there was more than one) */
-  if (id == 'classic') { if (G.inf && H.length > 1 && live.length == 1 && M.some(alive)) { endGame('last'); return true } return false }
+  if (id == 'classic') { if (G.inf && H.filter(h => h.how != 'left').length > 1 /* someone leaving the game is nobody's win */ && live.length == 1 && M.some(alive)) { endGame('last'); return true } return false }
   if (id == 'roam') return true;
   if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); return true }
   if (id == 'hunt') { if (!M.some(alive)) endGame('people'); else if (up) endGame('time'); return true }
@@ -674,17 +677,6 @@ function modeEnd() {
   else if (!live.length || done && out) endGame(out ? 'esc' : 'monster');
   else if (up) endGame(out ? 'esc' : 'lost');
   return true;
-}
-
-/* ---------- how dark the night is (the game's option; each player's Brightness comes on top) ----------
-   Moonlit lets you see the shapes of the trees a long way off; Pitch black is a moonless night: your light is all there is.
-   Only the night is changed: the sunset and the dawn look the same. */
-const DARK_K = [1.75, 1, .58, .3];
-function nightDark(dk) {
-  const o = G.phase != 'menu' && G.setup && G.setup.opt, k = DARK_K[o && o.dark != null ? o.dark : 1] ?? 1; if (k == 1) return;
-  const f = lerp(1, k, smooth(.45, 1, dk));
-  if (env.lightI != null && env.lightC[0] < .2) env.lightC = env.lightC.map(v => v * f);
-  env.amU = env.amU.map(v => v * f); env.amD = env.amD.map(v => v * f); env.fogC = env.fogC.map(v => v * (f < 1 ? lerp(1, f, .7) : f));
 }
 
 /* ---------- sounds made here (no files): a low bell for a task, a soft knock for news ---------- */

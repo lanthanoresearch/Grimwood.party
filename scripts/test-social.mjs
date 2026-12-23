@@ -9,7 +9,9 @@
 //   - invites: friends only, from inside your game, not into a full game, not twice in a row;
 //   - push: a closed app gets "wants to be friends", "invited you" and "is playing" as real Web Push messages
 //     (VAPID signed, aes128gcm encrypted: decrypted here with the subscription's own keys), and "is online" when a
-//     friend comes back after a while away (here the while is shortened to 1.5 s), but not after a quick reload.
+//     friend comes back after a while away (here the while is shortened to 1.5 s), but not after a quick reload;
+//     "is playing" is one notification per game (a second friend going in replaces it quietly), names who hosts it,
+//     and never comes for a game you just left.
 // Usage: node scripts/test-social.mjs        Needs: cd server && npm install
 import {spawn} from 'node:child_process';
 import {mkdtempSync, writeFileSync} from 'node:fs';
@@ -30,7 +32,7 @@ const pushed = [];
 const ps = http.createServer((req, res) => { const ch = []; req.on('data', d => ch.push(d)); req.on('end', () => { pushed.push({path: req.url, headers: req.headers, body: Buffer.concat(ch)}); res.writeHead(201).end() }) });
 await new Promise(r => ps.listen(pport, '127.0.0.1', r));
 
-const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA, GW_PUSH_TEST: '1', GW_ON_AWAY_MS: '1500', GW_ON_WAIT_MS: '300'}, stdio: ['ignore', 'pipe', 'pipe']});
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA, GW_PUSH_TEST: '1', GW_ON_AWAY_MS: '1500', GW_ON_WAIT_MS: '300', GW_BOOT_QUIET_MS: '0'}, stdio: ['ignore', 'pipe', 'pipe']});
 let slog = ''; srv.stdout.on('data', d => slog += d); srv.stderr.on('data', d => slog += d);
 for (let i = 0; i < 100 && !slog.includes('server on'); i++) await new Promise(r => setTimeout(r, 100));
 let fails = 0;
@@ -165,6 +167,26 @@ try {
   const a3 = await device('a3', 'Ada', a.tok); a3.fr('ok', {id: c.me.id}); await a3.wait('fr', m => m.op == 'ok');
   a.clear(); a.fr('inv', {id: c.me.id, code}); const fu = await a.wait('fr', m => m.op == 'inv' && (m.err || m.ok)); ok(/full/.test(fu && fu.err || ''), 'not into a full game (2 of 2) ' + JSON.stringify(fu));
 
+  /* ---- removed from a game: only its host can ask them back in ---- */
+  { const h = await device('h1', 'Hana'), g = await device('g1', 'Gus'), x = await device('x1', 'Xena');
+    for (const [p, q] of [[h, x], [g, x]]) { p.fr('add', {fc: q.me.fc}); await p.wait('fr', m => m.op == 'add'); await sleep(100); q.fr('ok', {id: p.me.id}); await q.wait('fr', m => m.op == 'ok') }
+    h.send('host', {key: 'keyH-123456'}); const hc = (await h.wait('code')).code;
+    h.send('lob', {code: hc, key: 'keyH-123456', ph: 'lobby', P: [{id: 'h1', name: 'Hana'}], cfg: {ppl: 6, cap: 6, mon: 1, open: true}});
+    for (const p of [g, x]) { p.send('join', {code: hc, name: p === g ? 'Gus' : 'Xena', pid: 'd' + (p === g ? 'g1' : 'x1')}); await h.wait('join') }
+    h.send('kick', {code: hc, to: 'x1'}); ok(!!(await x.wait('kicked')), 'the host removes Xena');
+    x.send('list', {pid: 'dx1'}); const L = await x.wait('list', m => m.rooms.some(r => r.code == hc)); ok(L && L.rooms.find(r => r.code == hc).out == 1, 'her list marks that game as one she cannot go back into');
+    g.send('list'); const L2 = await g.wait('list', m => m.rooms.some(r => r.code == hc)); ok(L2 && !L2.rooms.find(r => r.code == hc).out, 'nobody else\'s does');
+    g.fr('inv', {id: x.me.id, code: hc}); const gi = await g.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(gi && /removed Xena/.test(gi.err || ''), 'another player cannot invite her back in: ' + (gi && gi.err));
+    h.fr('inv', {id: x.me.id, code: hc}); const hi = await h.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(hi && hi.ok, 'the host can');
+    x.send('join', {code: hc, name: 'Xena', pid: 'dx1'}); ok(!!(await h.wait('join', m => m.from == 'x1')), 'and then she gets in again');
+    /* the same for someone removed while their connection was gone: the host names them by account */
+    h.fr('add', {fc: g.me.fc}); await h.wait('fr', m => m.op == 'add'); await sleep(100); g.fr('ok', {id: h.me.id}); await g.wait('fr', m => m.op == 'ok');
+    g.ws.terminate(); await h.wait('bye', m => m.from == 'g1' && m.drop == 1); h.send('kick', {code: hc, to: '', pid: 'a' + g.me.id}); await sleep(100);
+    const g2 = await device('g2', 'Gus', g.tok); g2.send('join', {code: hc, name: 'Gus', pid: 'a' + g.me.id}); const gn = await g2.wait('no'); ok(gn && gn.why == 'kicked', 'removed while disconnected: kept out when he is back');
+    h.fr('inv', {id: g.me.id, code: hc}); const hg = await h.wait('fr', m => m.op == 'inv' && m.id == g.me.id); ok(hg && hg.ok, 'the host asks him back in');
+    g2.send('join', {code: hc, name: 'Gus', pid: 'a' + g.me.id}); ok(!!(await h.wait('join', m => m.from == 'g2')), 'and he gets in again');
+    for (const p of [h, g2, x]) p.ws.close(); await sleep(200) }
+
   /* ---- push, when the app is closed ---- */
   a.fr('vapid'); const vk = await a.wait('fr', m => m.op == 'vapid');
   ok(vk && vk.key && Buffer.from(vk.key, 'base64url').length == 65, 'the server has push keys (VAPID, made on first run)');
@@ -195,6 +217,40 @@ try {
   ok(msg && msg.k == 'play' && msg.n == 'Cleo' && msg.c == code2, 'Dave gets "Cleo is playing" when she opens a lobby');
   c.send('lob', {code: code2, key: 'keyC-123456', ph: 'night', P: [{id: 'c1', name: 'Cleo'}], cfg: {ppl: 4, cap: 4, mon: 1, open: true}});
   ok(!(await waitPush('dave', 800)), 'and not again when her night starts (at most once per half hour)');
+  ok(msg && msg.own == 1 && msg.gn === '', 'and that it is her own game, with no name typed for it');
+  ok(msg && msg.h == 'Cleo' && !msg.more, 'the push names who hosts the game (Cleo) and that she is the only friend there');
+  /* one notification per game: another friend going into the same game replaces it quietly ("Cleo and 1 other") */
+  const e = await device('e1', 'Eve'); e.fr('add', {fc: d.me.fc}); await e.wait('fr', m => m.op == 'add');
+  const d5 = await device('d5', 'Dave', d.tok); d5.fr('ok', {id: e.me.id}); await d5.wait('fr', m => m.op == 'ok'); d5.ws.close(); await sleep(300);
+  pushed.length = 0;
+  e.send('join', {code: code2, name: 'Eve'}); await c.wait('join', m => m.from == 'e1');
+  c.send('lob', {code: code2, key: 'keyC-123456', ph: 'night', P: [{id: 'c1', name: 'Cleo'}, {id: 'e1', name: 'Eve'}], cfg: {ppl: 4, cap: 4, mon: 1, open: true}});
+  p = await waitPush('dave'); msg = p && decrypt(p.body, subD);
+  ok(msg && msg.k == 'play' && msg.c == code2 && msg.more == 1 && msg.quiet == 1 && msg.h == 'Cleo', 'Eve going into the same game: the same notification again, quietly, now "Eve and 1 other": ' + JSON.stringify(msg));
+  /* a friend coming back into the game they were just in (a reload, a dropped link) is no news */
+  e.send('bye', {code: code2}); await sleep(300); pushed.length = 0;
+  e.send('join', {code: code2, name: 'Eve'}); await c.wait('join', m => m.from == 'e1');
+  ok(!(await waitPush('dave', 1200)), 'Eve dropping out and back into the same game: no notification');
+  /* never about the game you just left: Dave goes in and out of Cleo's game; Finn going in tells him nothing */
+  const fi = await device('f1', 'Finn'); fi.fr('add', {fc: d.me.fc}); await fi.wait('fr', m => m.op == 'add');
+  const d6 = await device('d6', 'Dave', d.tok); d6.send('fr', {op: 'here', vis: 0});
+  d6.fr('ok', {id: fi.me.id}); await d6.wait('fr', m => m.op == 'ok');
+  d6.send('join', {code: code2, name: 'Dave'}); await c.wait('join', m => m.from == 'd6');
+  d6.send('bye', {code: code2}); await sleep(300);
+  pushed.length = 0;
+  fi.send('join', {code: code2, name: 'Finn'}); await c.wait('join', m => m.from == 'f1');
+  ok(!(await waitPush('dave', 1200)), 'Dave just left that game: Finn going in sends him nothing that invites him back into it');
+  d6.ws.close(); await sleep(200);
+  /* in a game: nothing rings, on any device, even with that page in the background (owner msg 135) */
+  for (const where of ['alone with AI', 'with others']) {
+    const g = await device('dg' + where.length, 'Dave', d.tok); await sleep(20500); pushed.length = 0;
+    if (where == 'alone with AI') g.fr('here', {st: 'solo'});
+    else { g.send('host', {key: 'keyD-123456'}); const cd = (await g.wait('code')).code; g.send('lob', {code: cd, key: 'keyD-123456', ph: 'night', P: [{id: 'dg', name: 'Dave'}], cfg: {ppl: 4, cap: 4, mon: 1}}) }
+    g.send('fr', {op: 'here', vis: 0, ...(where == 'alone with AI' ? {st: 'solo'} : {})}); await sleep(200);
+    a.clear(); a.fr('inv', {id: d.me.id, code}); const r = await a.wait('fr', m => m.op == 'inv' && (m.ok || m.err));
+    ok(r && r.ok && !(await waitPush('dave', 1500)), 'playing ' + where + ': an invite does not ring his phone ' + JSON.stringify(r));
+    g.ws.close(); await sleep(400);
+  }
   /* turned off */
   const d4 = await device('d4', 'Dave', d.tok); d4.fr('np', {np: {inv: 0}}); await d4.wait('fr', m => m.op == 'np'); d4.ws.close(); await sleep(300);
   await sleep(20500);   // past the "not twice in a row" limit

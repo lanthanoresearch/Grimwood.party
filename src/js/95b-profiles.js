@@ -217,7 +217,7 @@ function profSync() { if (!$('fr').hidden && PROF.view == 'prof') profDraw() }
 
 const fmtDay = t => { try { return new Date(t).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'}) } catch (e) { return '' } };
 const fmtMonth = t => { try { return new Date(t).toLocaleDateString(undefined, {year: 'numeric', month: 'long'}) } catch (e) { return '' } };
-function fmtTime(s) { s = max(0, +s || 0); if (s < 60) return s ? '<1 min' : '0 min'; const m = round(s / 60); return m < 60 ? m + ' min' : floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') }
+function fmtTime(s) { s = max(0, +s || 0); if (s < 60) return s ? '<1 min' : '0 min'; const m = round(s / 60); return m < 60 ? m + ' min' : floor(m / 60) + ' h' + (m % 60 && m < 600 ? ' ' + m % 60 + ' min' : '') }
 /* an achievement's name and words: from the achievements table when the game has one (typeof guards), else its id */
 function achName(id) {
   const i = typeof achInfo == 'function' ? achInfo(id) : null;
@@ -313,12 +313,12 @@ function profActs(p, rel) {
     const f = frById(p.id) || {};
     if (joinable(f)) B('Join', 'sm go', () => frJoin(f.code, f.name), null, 'join');
     if (myGameCode() && f.id) { const sent = Date.now() - (FR.invSent[f.id] || 0) < 20e3; const b = B(sent ? 'Invited' : 'Invite', 'sm', () => { frInvite(f); profSync() }, 'mail', 'inv'); b.disabled = sent || !on }
-    B(f.mute ? 'Unmute' : 'Mute', 'sm', () => { Net.send('fr', {op: 'mute', id: p.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again.' : 'No more notifications about ' + nm + '.') }, f.mute ? 'bell' : 'bell0', 'mute');
+    B(f.mute ? 'Unmute' : 'Mute', 'sm', () => { Net.send('fr', {op: 'mute', id: p.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again' : 'No more notifications about ' + nm) }, f.mute ? 'bell' : 'bell0', 'mute');
     B('Remove friend', 'txt', () => dlgOpen({title: 'Remove ' + nm + '?', text: 'You stop seeing each other online. You can add each other again any time.', buttons: [['Keep', 'txt'], ['Remove', 'big', () => { Net.send('fr', {op: 'rm', id: p.id}); FR.fr = FR.fr.filter(x => x.id != p.id); frChanged() }]], cls: 'ask', focus: 0}), null, 'rm');
   } else if (rel == 'in') {
     const r = FR.rin.find(r => r.id == p.id) || {id: p.id, fc: p.fc, name: p.name};
     B('Accept', 'sm go', () => frAnswer(r, true), 'check', 'ok');
-    B('Decline', 'sm', () => { frAnswer(r, false); toast('Declined. ' + (cleanName(p.name) || 'They') + ' is not told.') }, null, 'no');
+    B('Decline', 'sm', () => { frAnswer(r, false); toast('Declined. They are not told') }, null, 'no');
   } else if (rel == 'out') {
     a.append(el('span', 'frtag', 'Asked'));
     B('Cancel request', 'sm', () => { Net.send('fr', {op: 'cancel', id: p.id}); FR.rout = FR.rout.filter(x => x.id != p.id); if (p.fc) delete FR.pend[p.fc]; frChanged() }, null, 'cancel');
@@ -386,6 +386,8 @@ function buildBlock(ap) {
     for (let i = 0; i < 5; i++) pips.append(el('u', i < v ? 'on' : ''));
     r.append(el('span', null, n), pips); g.append(r);
   }
+  /* the body behind them, in the character screen's own words (93-customize) */
+  for (const f of lookFields()) if (f.body) { const r = el('div', 'pfbr kit'); r.append(el('span', null, f.name), el('b', null, f.fmt(f.get ? f.get(ap) : ap[f.k] || 0))); g.append(r) }
   const kit = START_KIT[ap.st || 0], c = CARRY[kit];
   const r = el('div', 'pfbr kit'); r.append(el('span', null, 'Starts with'), el('b', null, kit == 'none' ? 'Empty hands' : c ? c.name : kit)); g.append(r);
   return g;

@@ -4,8 +4,9 @@
 // run reliably on a crowded machine where headless browsers get killed for memory.
 // Usage: const S = nodeSim({seed:'ESC1', land:1, ai:0}); S.ev('G.me.pos'); S.step(30, {mz:1});
 import {nodeWorld} from './lib-node-world.mjs';
-export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1} = {}) {
-  const W = nodeWorld();
+export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1, rand, wx = 0} = {}) {
+  /* rand: a number makes Math.random repeatable (S.rand(n) starts it again) */
+  const W = nodeWorld({seed: rand});
   const ev = W.ev;
   ev('gl=document;audioInit=()=>{};0');
   const ents = [{id: 1, own: 'me', name: 'Me', ap: {}}];
@@ -13,6 +14,9 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
   for (let i = 0; i < monsters; i++) ents.push({id: 50 + i, mon: 1, ai: 1, name: 'M' + i});
   ev(`Net.id='me';LB.host=true;startMatch({seed:${JSON.stringify(seed)},opt:{land:${land}},solo:1,len:900,a:0,humans:1,ents:${JSON.stringify(ents)}});
     G.phase='play';G.host=1;window.__I={};0`);
+  /* a plain, dry night with some moon, so that tests of clothes, sight and hearing do not hang on the seed's weather
+     (wx: 1 for the night's own: test-weather, test-darkness) */
+  if (!wx) ev(`wxKeep();WX.force=1-.7/wxThick();/* SENSE.moon: .3 */WXN.force={r:0,w:.42,f:0,s:0,calm:0,shut:0,wet:0,hush:0,fl:0};0`);
   /* everyone else out of the way and idle unless asked for */
   if (!ai) ev(`G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=null}});0`);
   /* one host frame: input for me, the sim, then the rigs (as logic() does) */
@@ -20,7 +24,7 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
     grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);
      if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}};0`);
   return {
-    ev, W,
+    ev, W, rand: W.rand,
     /* n frames of 1/30 s with my input I (world-axis move mx/mz, run, jump, stance...) */
     step: (n = 1, I = {}) => ev(`for(let i=0;i<${n};i++)__frame(1/30,${JSON.stringify(I)});0`),
     json: s => JSON.parse(ev(`JSON.stringify(${s})`)),

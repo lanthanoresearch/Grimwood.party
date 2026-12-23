@@ -13,7 +13,7 @@ function wBad(e, x, z) {
   if (!q) return 0;
   const L = q.L, spd = q.spd, top = surf(x, z, L + .6);
   if (top > L - .08) return 0;
-  const B = wBody(e), d = L - top, p = wPress(B, d, spd, e.mon ? 1.1 : 1);
+  const B = wBody(e), d = L - top, p = wPress(B, d, spd, e.mon ? 1.1 : natRope(x, z) && !(e.limb && !arms(e)) ? 6.4 : 1);   // (with a rope to hold: 88c)
   /* (the current with a margin: walking and rough water push harder than standing still, up to 1.6x, and past 1.15 it
      takes people off their feet; AI teams kept falling and helping each other up in the same rapid) */
   if (e.mon) return smooth(1.4, 2.6, p);
@@ -41,13 +41,16 @@ function wAvoid(e, x, z) {
 /* the way to T crosses water we should not walk into: go round by a ford, a bridge or a log */
 function wRoute(e, A, T) {
   if (!A || e.mon) return T;
+  if (A.gx || !A.wx || A.wx.none) { const g = gullyWay(e, A, T); if (A.gx) return g }   /* a dry gully on the way: 21b */
   let X = A.wx;
   /* on the way across: along the line to the far end, swimming or not, whatever else set A.wok, and wherever T has
      moved to meanwhile (it used to head for T for .6 s of every .6 s after the first step in, straight across the
      current beside the bridge, and drift down a rapid) */
   if (X && X.in && G.t < X.t) {
-    A.wok = G.t + .6;
-    if (dist2(X.b, e.pos) < 2.5) { A.wx = null; return T }
+    if (dist2(X.b, e.pos) < (X.nar ? 1.5 : 2.5)) { A.wx = null; return T }
+    if (X.nar) return wNarrow(e, A, X, T);
+    A.wok = G.t + .6; /* along the rope from its post on, no steering round the rough water it is there for */
+    if (X.rope) { const dx = X.b[0] - X.a[0], dz = X.b[2] - X.a[2]; if (e.rp || abs((e.pos[0] - X.a[0]) * dz - (e.pos[2] - X.a[2]) * dx) / hypot(dx, dz) < 1) A.wst = G.t }
     return wLineAhead(e.pos, X.a, X.b);
   }
   if (e.wsw || A.wok > G.t) return T;
@@ -58,17 +61,27 @@ function wRoute(e, A, T) {
   else if (X && X.none) return T;
   else if (X && X.bank) {
     /* along this bank until the way to T is clear of the river */
-    if (G.t > (X.ck || 0)) { X.ck = G.t + .5; X.p = wLineHit(e, T, lim) < 0 ? null : rvBankWay(e, X) }
+    if (G.t > (X.ck || 0)) {
+      X.ck = G.t + .5; X.p = wLineHit(e, T, lim) < 0 ? null : rvBankWay(e, X);
+      /* whoever they follow has gone over meanwhile: a way across, planned afresh */
+      if (X.p) { const q = rvNearest(T[0], T[2], X.R); if (q.d > 2 && rvSide(X.R, q.i, T[0], T[2]) != X.s) { A.wx = null; A.wck = 0; return T } }
+      /* as far along the bank as it goes and a bend of the river is still between: straight on from here, round the water
+         as the steering does it (they stood at the end of the bank until the plan ran out, half a minute) */
+      if (X.p && dist2(X.p, e.pos) < 2.2) { X.at ??= G.t; if (G.t - X.at > 1) { A.wx = {none: 1, t: G.t + 12, T: [...T]}; return T } } else X.at = undefined;
+    }
     if (!X.p) { A.wx = null; return T }
     return X.p;
   }
   else if (X) {
+    /* (up on it already) */
+    if (X.nar && wUpOn(e, X)) { X.in = 1; X.t = max(X.t, G.t + 25); return wNarrow(e, A, X, T) }
     /* to the near bank, through, and out the other side */
     /* (or a few metres short of it and getting nowhere closer: the bank is in the way, so in from here) */
-    if (dist2(X.a, e.pos) < 2.5 || A.nogo > G.t - .5 && dist2(X.a, e.pos) < 7) {
+    /* (a rope is taken at its end, never from a few metres beside it: that is the rapid without a rope) */
+    if (dist2(X.a, e.pos) < (X.nar || X.rope ? .8 : 2.5) || !X.rope && A.nogo > G.t - .5 && dist2(X.a, e.pos) < 7) {
       /* a swim: get your breath back on the bank first (in with too little, they turned back halfway, again and again) */
       if (X.sw && e.en < 80 && !e.wsw && G.t - (X.rest ??= G.t) < 25) { X.t = max(X.t, G.t + 30); return e.pos }
-      X.in = 1; X.t = G.t + 25 + dist2(X.a, X.b) * 1.5; A.wok = G.t + .6; return wLineAhead(e.pos, X.a, X.b);
+      X.in = 1; X.t = G.t + 25 + dist2(X.a, X.b) * 1.5; A.wok = G.t + .6; return X.nar ? wNarrow(e, A, X, T) : wLineAhead(e.pos, X.a, X.b);
     }
     /* a crossing far along a river: along my bank while the straight way to it would go into the river */
     if (X.rv && dist2(X.a, e.pos) > 12) {
@@ -79,6 +92,10 @@ function wRoute(e, A, T) {
   }
   if (G.t < (A.wck || 0)) return T;
   A.wck = G.t + .5;
+  /* up on a log or a footbridge without a plan (climbed out of the water onto it, or another place to go halfway over): on
+     along it, to the end nearest T */
+  const O = wOver(e, T);
+  if (O) { A.wx = {...O, in: 1, T: [...T], t: G.t + 25 + dist2(O.a, O.b) * 1.5}; return wNarrow(e, A, A.wx, T) }
   const hit = wLineHit(e, T, lim);
   if (hit < 0) return T;
   /* a river: the best place along it to get across (a ford, a footbridge, stepping stones, a log, a shallow run),
@@ -92,18 +109,76 @@ function wRoute(e, A, T) {
   if (C.bank) return (C.p = rvBankWay(e, C));
   return C.a;
 }
-/* the first bad water (worse than lim) on the straight way to P, within 40 m: how far, or -1 */
+/* along something narrow, a log or a footbridge: onto it at its end (NAR_E on from X.a), then straight along it with no
+   steering round things (A.wst, 50-ai go: a step to the side is a step off it). Whoever is beside it instead, in its near
+   half, goes back to that end and steps on again; twice, and this way over is left alone for a while */
+const NAR_E = 1.5;
+function wNarrow(e, A, X, T) {
+  const [al, sd, L] = wOnLine(e.pos, X.a, X.b), on = wUpOn(e, X);
+  if (al > NAR_E + .5 && al < L * .5 && !on && !e.wsw && !e.wclb) {
+    X.in = 0; X.off = (X.off || 0) + 1; X.t = max(X.t, G.t + 30); A.wok = 0;
+    if (X.off > 2) { wGiveUp(A, X); return T }
+    return X.a;
+  }
+  /* (a log takes one at a time each way: whoever is coming over it the other way first, for as long as that may take) */
+  if (!on && al < NAR_E + .3 && X.nar < .6 && (X.w0 == null || G.t - X.w0 < 14) && G.ents.some(o => o !== e && !o.mon && alive(o) &&
+    wUpOn(o, X) && (o.ai && o.ai.wx && o.ai.wx.in ? dist2(o.ai.wx.b, X.a) < 2 : o.vel[0] * (X.b[0] - X.a[0]) + o.vel[2] * (X.b[2] - X.a[2]) < -1))) {
+    X.w0 ??= G.t; X.t = max(X.t, G.t + 30); return e.pos;
+  }
+  A.wok = G.t + .6;
+  if (on) A.wst = G.t;
+  /* (before the end: onto the line first, so that it is the end that is met and not the side) */
+  return wAlong(X.a, X.b, al < NAR_E ? max(al, 0) + (sd > .2 ? .5 : 1.2) : al + 1.6);
+}
+/* feet on it */
+function wUpOn(e, X) {
+  const [al, sd, L] = wOnLine(e.pos, X.a, X.b);
+  return al > NAR_E - .1 && al < L - NAR_E + .1 && sd < X.nar + .15 && max(e.pos[1], e.liftY ?? -1e9) > (X.S ? spY(X.S, pL(X.S, e.pos[0], e.pos[2])[1]) + spDip(X.S, 0) : lerp(X.y[0], X.y[1], al / L)) - .35;
+}
+/* the logs and footbridges of a river: {key, i, nar: half the width, S: the bridge, a, b: NAR_E before the one end and past the other,
+   y: the height of the top at both} */
+function rvNarrows(Rv) {
+  if (Rv._nar) return Rv._nar;
+  const N = Rv._nar = [], add_ = (key, i, nar, a, b, ya, yb) => {
+    const L = dist2(a, b) || 1, ex = (b[0] - a[0]) / L * NAR_E, ez = (b[2] - a[2]) / L * NAR_E;
+    N.push({key, i, nar, a: [a[0] - ex, ya, a[2] - ez], b: [b[0] + ex, yb, b[2] + ez], y: [ya, yb]});
+  };
+  for (const l of RLOGS) if (l.R === Rv) add_('l' + l.i, l.i, l.r, l.a, l.b, l.a[1] + l.r, l.b[1] + l.r);
+  /* (a bridge that is only posts, has gone down on one side or fallen in is no way over; one with its middle washed out
+     is a jump for someone with the creature behind him: 22b-spans) */
+  for (const S of SPANS) if (S.R === Rv && (spOpen(S) || S.brk == 'washed' && !S.f && S.hole < 2.4)) {
+    const [a, b] = spEnds(S); add_('b' + S.id, S.ri, S.hw, a, b, a[1], b[1]); const n = N[N.length - 1]; n.S = S; n.jump = spOpen(S) ? 0 : 1;
+  }
+  return N;
+}
+const narFlip = n => ({...n, a: n.b, b: n.a, y: [n.y[1], n.y[0]]});
+/* the log or footbridge e stands on, the way round that ends nearest T, or null */
+function wOver(e, T) {
+  if (e.pos[1] - terrainH(e.pos[0], e.pos[2]) < .2) return null;
+  for (const Rv of RIVERS) for (const n of rvNarrows(Rv)) if (wUpOn(e, n)) return {...(dist2(n.b, T) < dist2(n.a, T) ? n : narFlip(n)), rv: 1, R: Rv, ci: n.i};
+  return null;
+}
+/* a way over that did not work out: anywhere else is better for the next minutes (wRiverCross) */
+function wGiveUp(A, X) { if (X.key) (A.wno || (A.wno = {}))[X.key] = G.t + 150; A.wx = null; A.wck = 0 }
+/* the first bad water (worse than lim) on the straight way to P, within 40 m, or a log or a deck over water on it (walked
+   along its own line, never run over at whatever angle: they ran off the side of a log halfway): how far, or -1 */
 function wLineHit(e, P, lim) {
   const dx = P[0] - e.pos[0], dz = P[2] - e.pos[2], D = hypot(dx, dz) || 1, ux = dx / D, uz = dz / D;
-  for (let i = 1, n = min(D, 40) / 2; i <= n; i++) if (wBad(e, e.pos[0] + ux * i * 2, e.pos[2] + uz * i * 2) > lim) return i * 2;
+  for (let i = 1, n = min(D, 40) / 2; i <= n; i++) { surf.kind = 0; if (wBad(e, e.pos[0] + ux * i * 2, e.pos[2] + uz * i * 2) > lim || wDeck()) return i * 2 }
   return -1;
 }
-/* a point a few metres on along the line a -> b from the nearest point of it to p (back onto it after drifting) */
-function wLineAhead(p, a, b) {
-  const dx = b[0] - a[0], dz = b[2] - a[2], L2 = dx * dx + dz * dz || 1, L = sqrt(L2);
-  const t = min(1, clamp(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L2) + 3 / L);
-  return t >= 1 ? b : [a[0] + dx * t, b[1], a[2] + dz * t];
+const wDeck = () => surf.kind == 'wood' || surf.kind == 'plank' || surf.kind == 'stone';
+/* where p is along the line a -> b, how far to the side of it, and how long the line is */
+function wOnLine(p, a, b) {
+  const dx = b[0] - a[0], dz = b[2] - a[2], L = hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, x = p[0] - a[0], z = p[2] - a[2];
+  return [x * ux + z * uz, abs(x * uz - z * ux), L];
 }
+/* the point s metres along the line a -> b, and one 3 m on from the nearest point of it to p (back onto it after drifting) */
+function wAlong(a, b, s) {
+  const t = s / (dist2(a, b) || 1);
+  return t >= 1 ? b : [lerp(a[0], b[0], t), b[1], lerp(a[2], b[2], t)];
+}
+function wLineAhead(p, a, b) { return wAlong(a, b, max(0, wOnLine(p, a, b)[0]) + 3) }
 /* ---------- rivers: where to cross ----------
    The water met on the way to T belongs to a river when a river's line runs within ~40 m of it. Every place along that
    river (a sample every 2 RSTEP, plus its footbridges, fords, stepping stones and logs exactly) is tried as a line
@@ -126,7 +201,12 @@ function rvLineBad(e, Rv, key, ax, az, bx, bz) {
   const B = wBody(e), k = key + '|' + round(B.hip * 20), C = Rv._wx || (Rv._wx = new Map());
   const c = C.get(k); if (c && G.t < c.t) return c;
   let w = 0, sw = 0; const L = hypot(bx - ax, bz - az), n = max(2, ceil(L / .7));
-  for (let j = 0; j <= n && w <= WX_LIM; j++) { const b = wBad(e, ax + (bx - ax) * j / n, az + (bz - az) * j / n); w = max(w, b); if (b >= .6) sw += L / n }
+  for (let j = 0; j <= n && w <= WX_LIM; j++) {
+    surf.kind = 0;
+    const b = wBad(e, ax + (bx - ax) * j / n, az + (bz - az) * j / n); w = max(w, b); if (b >= .6) sw += L / n;
+    /* (a line that runs over a log or a deck: those are walked along their own line) */
+    if (key[0] == 'i' && wDeck()) w = 1;
+  }
   if (C.size > 4000) C.clear();
   const r = {w, sw, t: G.t + 60}; C.set(k, r); return r;
 }
@@ -162,26 +242,36 @@ function wRiverCross(e, T, hx, hz) {
     const nx = -Rv.TZ[i], nz = Rv.TX[i], w = max(Rv.WL[i], Rv.WR[i]) + 3, s = sMe;
     cand.push({key, i, a: [x + nx * s * w, e.pos[1], z + nz * s * w], b: [x - nx * s * w, e.pos[1], z - nz * s * w]});
   };
-  for (let i = 2; i < Rv.n - 2; i += 2) across(i, 'i' + i);
-  for (const c of RCROSS) if (c.R === Rv) across(min(Rv.n - 2, max(0, floor(c.s / RSTEP))), 'c' + round(c.s), c.x, c.z);
-  for (const l of RLOGS) if (l.R === Rv) {
-    const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], L = hypot(dx, dz) || 1, ex = dx / L * 1.5, ez = dz / L * 1.5;
-    const A_ = [l.a[0] - ex, e.pos[1], l.a[2] - ez], B_ = [l.b[0] + ex, e.pos[1], l.b[2] + ez];
-    const near = rvSide(Rv, l.i, A_[0], A_[2]) == sMe;
-    cand.push({key: 'l' + l.i, i: l.i, a: near ? A_ : B_, b: near ? B_ : A_});
-  }
+  /* (where a rope is, the water is only good along it: no plain wading line through there) */
+  const roped = i => NATS.some(N => N.k == 'rope' && N.R === Rv && abs(N.i - i) <= 3);
+  for (let i = 2; i < Rv.n - 2; i += 2) if (!roped(i)) across(i, 'i' + i);
+  for (const c of RCROSS) if (c.R === Rv && c.t != 'bridge' && !roped(round(c.s / RSTEP))) across(min(Rv.n - 2, max(0, floor(c.s / RSTEP))), 'c' + round(c.s), c.x, c.z);
+  /* a rope over a rapid: along it, within arm's reach on its downstream side */
+  for (const N of NATS) if (N.k == 'rope' && N.R === Rv && arms(e) && legs(e) == 2) { const i = N.i, o = .4; across(i, 'r' + N.id); const c = cand[cand.length - 1], s = dist2(N.a, c.a) < dist2(N.b, c.a), A = s ? N.a : N.b, B = s ? N.b : N.a, ux = (B[0] - A[0]) / N.ln, uz = (B[2] - A[2]) / N.ln, ox = Rv.TX[i] * o, oz = Rv.TZ[i] * o; c.a = [A[0] - ux * 1.6 + ox, e.pos[1], A[2] - uz * 1.6 + oz]; c.b = [B[0] + ux * 1.6 + ox, e.pos[1], B[2] + uz * 1.6 + oz]; c.rope = 1 }
+  for (const n of rvNarrows(Rv)) cand.push(rvSide(Rv, n.i, n.a[0], n.a[2]) == sMe ? {...n} : narFlip(n));
   /* the shortest walk, counting wading deeper than anyone would choose to as 250 m more and every metre of a swim as
      40 more (a swim costs a lot of breath, more with a gun in your hands: a long one is not made at all) */
   const P = e.pos, cost = c => dist2(P, c.a) + dist2(c.a, c.b) + dist2(c.b, T);
-  for (const c of cand) c.c = cost(c);
+  const no = e.ai && e.ai.wno;
+  /* and what might go wrong on the way over: with time to choose, a sound bridge is worth a walk; with the creature close
+     behind, the nearest way is the best (a log is where people slip: 88-crossings) */
+  const thr = e.ai && e.ai.threat && G.t - e.ai.threat.t < 6 && dist2(e.ai.threat.p || e.pos, e.pos) < 40 ? 1 : 0;
+  for (const c of cand) c.c = cost(c) + wRisk(e, c, thr) + (no && no[c.key] > G.t ? 400 : 0);
   cand.sort((p, q) => p.c - q.c);
   let best = null, bc = 1e18;
   for (const c of cand) {
     if (c.c >= bc) break;
-    const L = rvLineBad(e, Rv, c.key, c.a[0], c.a[2], c.b[0], c.b[2]); if (L.w > WX_LIM || L.sw > 25) continue;
+    const L = c.S || c.rope ? {w: 0, sw: 0}/* (a hole in a deck is stepped or jumped over: 88; a hand on a rope holds: 88c) */ : rvLineBad(e, Rv, c.key, c.a[0], c.a[2], c.b[0], c.b[2]); if (L.w > WX_LIM || L.sw > 25) continue;
     const tc = c.c + (L.w > .3 ? 250 : 0) + L.sw * 40; if (tc < bc) { bc = tc; best = c; best.sw = L.sw }
   }
-  return best && {a: best.a, b: best.b, rv: 1, R: Rv, s: sMe, ci: best.i, sw: best.sw};
+  return best && {a: best.a, b: best.b, rv: 1, R: Rv, s: sMe, ci: best.i, sw: best.sw, nar: best.nar, y: best.y, key: best.key, S: best.S, rope: best.rope};
+}
+/* metres of detour worth making to keep off this way over */
+function wRisk(e, c, chased) {
+  if (c.rope) return chased ? 4 : 25;
+  if (c.nar == null) return 0;
+  if (c.S) return c.jump ? (chased && e.en > 35 && legs(e) == 2 ? 8 : 900) : c.S.gv > 0 ? 900 : chased ? 0 : c.S.brk == 'gaps' ? 14 + 40 * injuryOf(e) : c.S.brk ? 5 : c.S.rot > .6 ? 10 : 0;
+  return (chased ? 6 : 40) * (1 + injuryOf(e) + wetNow() + (c.nar < .3 ? .4 : 0));
 }
 /* look along the bank, nearest first, for a line across with nothing worse than lim on it */
 function wCrossing(e, ux, uz, hit, lim) {
@@ -260,7 +350,57 @@ function wTrap(e, A) {
 /* 50-ai go(), when the way is getting nowhere: out of the water first if that is where we are stuck, else a detour */
 function aiUnstick(e, T) {
   if (e.wL != null && !e.mon) { const p = wExit(e, T); if (p) return {p, T: [...T], t: G.t + 14} }
+  /* stuck again soon after the last time: a few steps to the side were not enough (the foot of a ridge), so look for
+     a whole way round; meanwhile, try the ways close by as before */
+  if (!e.mon && e.ai.nogo1 > G.t - 40 && !e.ai.way && !(e.ai.wayT > G.t)) e.ai.way = {T: [...T], s: aiWay(e, T)};
   return aiDetour(e, T);
+}
+/* a way on foot from e towards T over ground that can be walked: a search over a 3 m grid, gentle ground first. Not all
+   the way if T is far or cannot be reached: then to the best place found nearer to it. The points to walk by, or null.
+   The whole search can take tens of milliseconds, so it is done a little a step (aiWayStep), never in one go. */
+let WAYT = -1;
+function aiWayStep(e, Tg) {
+  const A = e.ai, W = A.way;
+  if (!W || WAYT === G.t) return;   /* one person's search a step, whoever else is looking */
+  WAYT = G.t;
+  if (dist2(W.T, Tg) > 6 || e.state != 'ok') { A.way = null; return }
+  const r = W.s.next(); if (!r.done) return;
+  A.way = null; A.wayT = G.t + 5;
+  const q = r.value; if (!q) return;
+  /* they have moved about since it began: join it at the point nearest to them */
+  let k = 0; for (let i = 1; i < q.length; i++) if (dist2(q[i], e.pos) < dist2(q[k], e.pos)) k = i;
+  if (dist2(q[k], e.pos) > 14) return;
+  q.splice(0, k); A.dto = {p: q.shift(), q, T: [...W.T], t: G.t + 20};
+}
+function* aiWay(e, T) {
+  const C = 3, ox = e.pos[0], oz = e.pos[2], key = (i, j) => (i + 512) * 1024 + j + 512, H = (i, j) => hypot(ox + i * C - T[0], oz + j * C - T[2]);
+  const seen = new Map(), open = [], h0 = H(0, 0);
+  const push = n => { let i = open.push(n) - 1; while (i) { const u = (i - 1) >> 1; if (open[u].f <= n.f) break; open[i] = open[u]; i = u } open[i] = n };
+  const pop = () => { const r = open[0], n = open.pop(); if (open.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= open.length) break; if (c + 1 < open.length && open[c + 1].f < open[c].f) c++; if (open[c].f >= n.f) break; open[i] = open[c]; i = c } open[i] = n } return r };
+  const s0 = {i: 0, j: 0, y: terrainH(ox, oz), g: 0, f: h0, up: null}; seen.set(key(0, 0), s0); push(s0);
+  let best = null, bh = h0 - 6, end = null;
+  for (let n = 0; open.length && n < 2600; n++) {
+    if (n % 8 == 7) yield;
+    const c = pop(); if (c.done) { n--; continue } c.done = 1;
+    const h = H(c.i, c.j); if (h < C) { end = c; break }
+    if (h < bh) { bh = h; best = c }
+    for (let k = 0; k < 8; k++) {
+      const di = [1, 1, 0, -1, -1, -1, 0, 1][k], dj = [0, 1, 1, 1, 0, -1, -1, -1][k], i = c.i + di, j = c.j + dj;
+      if (abs(i) > 100 || abs(j) > 100) continue;
+      const q = seen.get(key(i, j)); if (q && q.done) continue;
+      const x = ox + i * C, z = oz + j * C, xm = x - di * C / 2, zm = z - dj * C / 2, L = C * (k & 1 ? Math.SQRT2 : 1);
+      const y = terrainH(x, z), ym = terrainH(xm, zm), up = max(ym - c.y, y - ym) / (L / 2), dn = max(c.y - ym, ym - y) / (L / 2);
+      if (up > .8 || dn > 1.3) continue;
+      const g = c.g + L * (1 + 5 * max(0, up - .35) + 12 * max(0, up - .6) + 2 * max(0, dn - .7));
+      if (q && q.g <= g) continue;
+      if (worldAvoid(x, z) || wAvoid(e, x, z) || worldAvoid(xm, zm) || wAvoid(e, xm, zm)) continue;
+      const m = {i, j, y, g, f: g + H(i, j), up: c}; seen.set(key(i, j), m); push(m);
+    }
+  }
+  let c = end || best; if (!c) return null;
+  const out = []; for (; c.up; c = c.up) out.unshift([ox + c.i * C, c.y, oz + c.j * C]);
+  /* every other point is plenty: steer() goes round the trees between them */
+  return out.length ? out.filter((p, k) => k % 2 || k == out.length - 1) : null;
 }
 /* swimming AI: tired, or swimming for no reason any more: make for the nearest place to stand */
 function wSwimAI(e, A, I) {

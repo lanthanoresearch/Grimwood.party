@@ -74,6 +74,8 @@
 .achtt span{font:600 10px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
 .achtt b{font:400 var(--fs-l)/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .achtt small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}/* as wide as the name: the list never widens the card */
+/* narrow screens: a long name takes a second line instead of being cut off, and the label gives up its wide spacing */
+@media (max-width:600px){#achT{border-radius:24px;width:max-content;max-width:min(380px,calc(100vw - 120px))}.achtt span{letter-spacing:.06em;white-space:normal}.achtt b{white-space:normal;text-wrap:balance;overflow:visible}}
 /* several at once: how many more on the medallion's rim */
 #achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 10px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
 /* moving below a friend's card that came while it was up */

@@ -28,7 +28,6 @@
 .phbat::after{content:'';position:absolute;right:-.24em;top:25%;height:50%;width:.16em;background:#2a1505}
 .phbat b{width:.32em;background:#2a1505}
 .phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.18em .55em;line-height:1.1}
-.phh.dead{background:#4a3a2c;color:#e9d9b8}
 .phh.dm{background:#3a2410}
 /* a private message waiting, while the game's are shown: a line to open it */
 .phw{all:unset;cursor:pointer;display:block;font:700 .74em/1.2 var(--mono);padding:.22em .55em;background:rgba(42,21,5,.16);border-bottom:.1em dashed rgba(42,21,5,.5);color:#2a1505;animation:phIn .18s steps(3) both}
@@ -40,7 +39,6 @@
 .phm1{align-self:flex-start;max-width:90%;border:.1em solid #2a1505;border-radius:.6em .6em .6em .15em;padding:.14em .42em .18em;background:rgba(255,236,186,.28);overflow-wrap:anywhere;animation:phIn .18s steps(3) both}
 .phm1 b{display:block;font-size:.76em;letter-spacing:.02em;opacity:.8;margin-bottom:.06em}
 .phm1.me{align-self:flex-end;background:#2a1505;color:#f6d690;border-radius:.6em .6em .15em .6em}
-.phm1.dead{border-style:dashed;background:rgba(255,236,186,.12)}
 .phm1.wait{opacity:.62}
 .phm1.bad{border-color:#7a1d06}.phm1 small{display:block;font-size:.72em;color:#f3a37a}.phm1:not(.me) small{color:#7a1d06}
 @keyframes phIn{from{opacity:0;transform:translateY(.4em)}}
@@ -63,8 +61,10 @@ body.tc .phsk button{padding:.55em .7em}
 .phb.pad .phl{flex:1 1 40%}
 html.calm .phm1{animation:none}
 .tb.phoff{opacity:0!important;pointer-events:none}
-/* a glance at a line that came in: under the touch buttons and the HUD, and never in the way of a thumb */
-body.phpk #ph{z-index:0}body.phpk .phs{pointer-events:none}
-
-/* ... held upright the glance is a whole small screen: just the messages */
-.phb.gl .phc,.phb.gl .phsk{display:none}
+/* what came in, shown by itself (off unless turned on in Settings): the phone's little screen under the chat button */
+.phpop{position:fixed;right:calc(14px + var(--sr));top:calc(20px + var(--hit) + var(--st));z-index:3;pointer-events:none;width:max-content;max-width:min(270px,62vw);max-height:34vh;overflow:hidden;display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:5px;
+ font:600 13px/1.24 var(--mono);color:#2a1505;background:radial-gradient(120% 90% at 45% 40%,#e6bd74,#c9964a 62%,#a06f30);box-shadow:0 0 0 4px #1b1d1e,0 0 0 5px #000,0 0 26px rgba(255,176,84,.22),inset 0 0 14px rgba(90,44,0,.42);animation:phPop .22s ease both}
+.phpop[hidden]{display:none}.phpop .phm1{max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+@keyframes phPop{from{opacity:0;transform:translateY(-10px)}}
+html.calm .phpop{animation:none}
+@media (max-height:420px){.phpop{font-size:12px;max-width:min(250px,36vw)}}

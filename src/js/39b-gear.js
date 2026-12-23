@@ -1,69 +1,64 @@
 /* ===== What you wear and what it does (docs/work/gear.md, owner messages 83-84) =====
    The base outfit is a shirt and trousers. Everything else is optional: an outer layer (poncho, ghillie suit,
    jackets, a thermal cloak, a hi-vis vest), a hat, something on the face, a scarf and shoes. Every piece changes
-   real numbers, read by the simulation, the AI's senses and the creature's heat sight, and shown in plain words
-   in the character screen:
+   real numbers, read by the simulation, the AI's senses and the creature's heat sight. No card says what a piece does:
+   the character screen shows it in your stats (owner message 108):
    - see: how easy you are to make out by eye (people, the AI, the creature's normal sight): 1 is a plain shirt,
      lower is harder to see (ghillie best, dark colours good), higher is easier (hi-vis, bright colours, pale skin);
    - heat: how bright you are in the creature's heat sight and to its AI, per body part [head, torso, limbs];
    - spd, noise, foot: run speed, how far you are heard, sure-footedness;
-   - head, neck: the chance a killing bite at the head or the throat is turned aside (46c scarfSave rolls exactly
-     these: biteGuard; the Protection stat and the character screen show the same numbers).
+   - head: the chance a killing bite to the head is turned aside (biteGuard); lens: how much light dark lenses let in.
    wearOf(ap) gives the totals (cached by look); heatOf(e) is what 35-heat and 53-sense read. */
 
 /* outer-layer colours (rain poncho, rain shell, wool coat) */
 const OUTC = [[.050, .056, .028], [.022, .045, .026], [.066, .042, .024], [.011, .011, .013], [.014, .021, .048], [.065, .066, .066], [.20, .15, .095], [.32, .03, .025], [.62, .14, .012]];
 const OUTCN = ['Olive', 'Forest green', 'Brown', 'Black', 'Navy', 'Grey', 'Tan', 'Red', 'Blaze orange'];
-/* per piece: name, a line about it, see (shape and pattern; col: its colour also counts), heat [head, torso, limbs],
-   spd and foot multipliers, noise added, head/neck protection. "a bit of both" pieces are never the best at either */
-/* the chance, once a night, that the teeth catch in a scarf at the head or the throat and you get away (46c MC.scarf) */
-const SCARF_SAVE = .09;
-/* a helmet on your head (the item, e.helm): the chance it turns a killing bite at the head; it flies off when it does */
-const HELM_SAVE = .6;
+/* per piece, in the order of APN: see (shape and pattern; col: its colour also counts), heat [head, torso, limbs],
+   spd and foot multipliers, noise added, head protection. "a bit of both" pieces are never the best at either */
 const WEAR = {
   ol: [
-    {txt: 'Just your shirt.', see: 1, heat: [1, 1, 1]},
-    {txt: 'A loose waterproof cape: it breaks up your outline, and dark colours hide you. It rustles.', see: .84, col: 1, heat: [1, .82, .9], spd: .985, noise: .14, cover: 1},
-    {txt: 'Shaggy strips in forest colours: the best way not to be seen. Heavy and slow; it hides only a little heat.', see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, cover: 2},
-    {txt: 'Camouflage with a quilted lining: a bit of both, the best at neither.', see: .74, heat: [1, .7, .84], spd: .99, noise: .03, cover: 1},
-    {txt: 'Light and quick to move in. It swishes, and does little for your heat.', see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, cover: 1},
-    {txt: 'Thick wool keeps your heat in. Heavy, but quiet.', see: .97, col: 1, heat: [1, .55, .72], spd: .965, cover: 1},
-    {txt: 'Foil-lined: your heat all but vanishes from the creature\'s heat sight. It crinkles loudly and slows you.', see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, cover: 1},
-    {txt: 'Reflective stripes. Everyone sees you, the creature too.', see: 1.45, heat: [1, .97, 1], cover: 1},
+    {see: 1, heat: [1, 1, 1]},
+    {see: .84, col: 1, heat: [1, .82, .9], spd: .985, noise: .14, cover: 1},
+    {see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, cover: 2},
+    {see: .74, heat: [1, .7, .84], spd: .99, noise: .03, cover: 1},
+    {see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, cover: 1},
+    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, cover: 1},
+    {see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, cover: 1},
+    {see: 1.45, heat: [1, .97, 1], cover: 1},
   ],
   /* None, Beanie, Cap, Hood, Wide brim, Trapper hat, Hard hat, Bucket hat, Cap backwards */
   hat: [
-    {txt: 'Nothing on your head.'},
-    {txt: 'Keeps some heat in.', heat: .85},
-    {txt: 'Shades your eyes a little.', heat: .94, see: .99},
-    {txt: 'Keeps heat in and shades your face.', heat: .8, see: .96},
-    {txt: 'Its brim shades your face.', heat: .9, see: .95},
-    {txt: 'Fur-lined: your head stays warm and hidden from heat sight.', heat: .72},
-    {txt: 'Bright, but it can turn a blow to the head.', heat: .95, see: 1.1, head: .3},
-    {txt: 'A soft brim that shades your face.', heat: .9, see: .97},
-    {txt: 'Shades your neck.', heat: .94},
+    {},
+    {heat: .85},
+    {heat: .94, see: .99},
+    {heat: .8, see: .96},
+    {heat: .9, see: .95},
+    {heat: .72},
+    {heat: .95, see: 1.1, head: .3},
+    {heat: .9, see: .97},
+    {heat: .94},
   ],
   /* Bare, Bandana, Hockey mask, Gas mask, Balaclava, Glasses, Sunglasses, Goggles, Bandana and shades, Sack */
   f: [
-    {txt: 'Your face shows: warm, and pale skin catches light.'},
-    {txt: 'Covers your nose and mouth.', heat: .88, hide: .5},
-    {txt: 'A white shell: it can take a hit, but it shows.', heat: .85, hide: .8, see: 1.06, head: .12},
-    {txt: 'Hides your breath and most of your face\'s heat.', heat: .7, hide: .8, head: .05},
-    {txt: 'Knit over the whole face: much less heat shows.', heat: .6, hide: .9},
-    {txt: 'Glasses.'},
-    {txt: 'Dark lenses: you see a little less at night.'},
-    {txt: 'Goggles.', heat: .95, hide: .2},
-    {txt: 'Covers your nose and mouth; dark lenses.', heat: .86, hide: .6},
-    {txt: 'Burlap over your head: no face shows at all.', heat: .7, hide: 1, see: .97},
+    {},
+    {heat: .88, hide: .5},
+    {heat: .85, hide: .8, see: 1.06, head: .12},
+    {heat: .7, hide: .8, head: .05},
+    {heat: .6, hide: .9},
+    {},
+    {lens: .93},
+    {heat: .95, hide: .2},
+    {heat: .86, hide: .6, lens: .93},
+    {heat: .7, hide: 1, see: .97},
   ],
   sh: [
-    {txt: 'Sturdy and steady.'},
-    {txt: 'Light: you run a little faster and step quieter, but slip more.', spd: 1.035, foot: .95, noise: -.05},
-    {txt: 'Heavy soles: surer footing, a little slower.', spd: .985, foot: 1.08, noise: .02},
+    {},
+    {spd: 1.035, foot: .95, noise: -.05},
+    {spd: .985, foot: 1.08, noise: .02},
   ],
   sc: [
-    {txt: 'Nothing round your neck.'},
-    {txt: 'Wool round your neck: a little warmth kept in, and a ' + Math.round(SCARF_SAVE * 100) + '% chance, once a night, that a bite at your head or throat catches in it and you get away.', heat: .94, neck: SCARF_SAVE},
+    {},
+    {heat: .94},
   ],
 };
 const lumOf = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
@@ -89,23 +84,27 @@ function wearOf(a) {
   w = {
     see, heat: [hh, ht, hl], heatAll: .25 * hh + .5 * ht + .25 * hl,
     spd: (L.spd || 1) * (S.spd || 1), foot: S.foot || 1, noise: (L.noise || 0) + (S.noise || 0),
-    head: min(.6, (H.head || 0) + (F.head || 0)), neck: C.neck || 0,
+    head: (H.head || 0) + (F.head || 0), lens: F.lens || 1,
   };
   if (WEARC.size > 300) WEARC.clear();
   WEARC.set(k, w); return w;
 }
-/* the chance a killing bite is turned aside, as 46c scarfSave rolls it: at the throat only a scarf; at the head a hard
-   hat, a mask, a helmet or the scarf, whichever is best (the Protection stat and the character screen show this) */
-function biteGuard(a, head, helm) { const w = wearOf(a || AP0); return head ? max(w.neck, w.head, helm ? HELM_SAVE : 0) : w.neck }
+/* the chance the creature's killing bite is turned aside (46c scarfSave): a scarf catches the teeth at the head and at
+   the neck; at the head (kv 0) a helmet, a hard hat or a mask can turn them too */
+const HELM_GUARD = .6;
+/* the chance, once a night, that the teeth catch in a scarf at the head or the throat (46c MC.scarf) */
+const SCARF_SAVE = .09;
+const biteGuard = (ap, helm, kv) => max(ap && ap.sc ? MC.scarf : 0, kv == 0 ? min(.6, wearOf(ap).head + (helm ? HELM_GUARD : 0)) : 0);
 /* the creature's heat sight reads this (35-heat heatVec): [head, torso, limbs]; mud and cold water hide heat for a while */
 function heatOf(e) {
-  const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = 1 - .3 * wet;
+  /* a big body gives off more, a small one less (39-stats BODY_K heat): the same number the character screen shows */
+  const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = (1 - .3 * wet) * bodyMul(e.ap).heat;
   return [h[0] * k, h[1] * k, h[2] * k];
 }
 /* one number for the AI's heat sense (53-sense): how bright this person is overall */
 const heatAllOf = e => { const h = heatOf(e); return .25 * h[0] + .5 * h[1] + .25 * h[2] };
-/* how easy this person is to make out by eye, from what they wear and their skin (53-sense senseCloth) */
-const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see;
+/* how easy this person is to make out by eye: what they wear, their skin, and how big a target they are (53-sense senseCloth) */
+const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see * bodyMul(e.ap).seen;
 
 /* ---------- the start kit ----------
    st: what is in your hands (START_KIT order, 39-stats); sg: head gear (NVG or a helmet); so: on your belt (a
@@ -162,7 +161,7 @@ const takeTxt = it => AMMO_FOR[it.k] ? 'Take ' + (it.n ?? 0) + ' ' + GUNS[AMMO_F
 function gearStep(e, dt) {
   const t = e.tool, g = t && GUNS[t.k], p = e.pk;
   if (g && p && (t.ammo | 0) < g.cap && p[PK_OF[t.k]] > 0 && canUse(e) && !e.act && !e.aim && !(e.anim && e.anim.n == 'shot') && G.t - (e.shotT ?? -9) > 1) {
-    e.rl = (e.rl || 0) + dt;
+    e.rl = (e.rl || 0) + dt * handsOf(e);
     if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
   } else e.rl = 0;
   /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */

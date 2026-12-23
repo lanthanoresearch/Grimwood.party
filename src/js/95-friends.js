@@ -171,7 +171,7 @@ function drawAccount(p) {
   const rc = el('div', 'srb');
   if (ME.rc) {
     const sh = el('button', 'sm', ACCT.showRC ? 'Hide' : 'Show'); sh.onclick = () => { ACCT.showRC = !ACCT.showRC; drawSet() };
-    const cp = el('button', 'sm', 'Copy'); cp.onclick = async () => { try { await navigator.clipboard.writeText(ME.rc); toast('Copied. Keep it somewhere safe.') } catch (e) { ACCT.showRC = true; drawSet(); toast('Select the code to copy it') } };
+    const cp = el('button', 'sm', 'Copy'); cp.onclick = async () => { try { await navigator.clipboard.writeText(ME.rc); toast('Copied. Keep it safe') } catch (e) { ACCT.showRC = true; drawSet(); toast('Select the code to copy it') } };
     rc.append(sh, cp);
   }
   const nw = el('button', 'sm', ME.rc ? 'New code' : 'Make one'); nw.disabled = !on || !ACCT.ready;
@@ -248,6 +248,7 @@ function frAddBtn(fc, name, small) {
 const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
 function frInvite(f) {
   const c = myGameCode(); if (!c) return;
+  if (LB.kicked) { LB.kicked.delete('a' + f.id); LB.kicked.delete(f.id) }   // someone removed earlier, asked back in (the server lifts it too)
   FR.invSent[f.id] = Date.now(); FR.invTo[f.id] = {code: c, at: Date.now()}; Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
   if (typeof achGet == 'function') achGet('so_invite');   // achievements (96b-ach)
 }
@@ -276,39 +277,60 @@ function frShareMine() {
   shareText({title: 'Grimwood.Party', text: 'Add me as a friend on Grimwood.Party. My friend code is ' + fmtFc(ME.fc) + '.', url: shareUrl() + '?friend=' + ME.fc, copied: 'Link copied', popTitle: 'Your friend link', popText: 'Send this link to a friend'});
 }
 
-/* where a friend is, in words */
+/* where a friend is, in words; who hosts comes first, so it is there however narrow the row is:
+   "Hosting Kestrel · In a lobby · 2 of 7", "In Kestrel, hosted by Dov · In the woods · 4 of 7", "In Dov's night · ..." */
 const PRES = {off: 'Offline', on: 'Online', solo: 'Playing alone', lobby: 'In a lobby', night: 'In the woods', res: 'Between nights'};
 function presTxt(f) {
   if (f.st == 'off') return f.seen ? 'Offline · seen ' + ago(Date.now() - f.seen) : 'Offline';
   if (f.st == 'on') return 'Online, in the menus';
   if (!f.g) return PRES[f.st] || 'Online';
-  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here';
-  return [PRES[f.st], cleanTitle(f.g.name) || '', f.g.full ? 'Full' : n].filter(Boolean).join(' · ');
+  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
+  const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
+  const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
+  const keep = t => String(t).replace(/ /g, '\u00a0');   // a line breaks after a dot, never inside "2 of 7"
+  return [game, keep(PRES[f.st] || ''), f.g.full ? 'Full' : keep(n)].filter(Boolean).join('\u00a0· ');
 }
-const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full);
+const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full) && !wasRemoved(f.code);
 const RANKF = {night: 0, lobby: 0, res: 0, solo: 1, on: 2, off: 3};
 const frSorted = () => [...FR.fr].sort((a, b) => (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3) || cleanName(a.name).localeCompare(cleanName(b.name)));
 
-/* a friend changed: presence, name or mute. Cards: came online, started playing (only for real changes) */
+/* a friend changed: presence, name or mute. Cards: came online, went into a game (only for real changes). A game's
+   card is one for the game, whoever of your friends are in it, and never the game you are in or just left (95d-hosts) */
 function frUp(f) {
+  gameTrack();   // a game just left counts as left before its news arrives
   const i = FR.fr.findIndex(x => x.id == f.id), old = i >= 0 ? FR.fr[i] : null;
   if (i >= 0) FR.fr[i] = {...old, ...f}; else FR.fr.push(f);
+  const cur = FR.fr[i >= 0 ? i : FR.fr.length - 1];
+  if (!PLAYING.includes(cur.st)) cur.code = cur.g = undefined;   // out of the game: its code goes too (no stale Join)
+  const back = frSeenIn(cur);
   if (old && !f.mute && Date.now() - FR.t0 > 4000) {
-    const was = old.st, now = f.st, nm = cleanName(f.name) || 'A friend';
-    if ((now == 'lobby' || now == 'night') && !['lobby', 'night', 'res'].includes(was) && f.code != myGameCode() && np('play'))
-      ncCard({id: 'pl' + f.id, k: 'play', title: nm + (now == 'lobby' ? ' opened a lobby' : ' is playing'), text: presTxt(f), acts: joinable(f) ? [['Join', 'big', () => frJoin(f.code, f.name)], ['Not now', 'txt']] : [], ttl: 10});
-    else if (was == 'off' && now != 'off' && np('on')) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
+    const was = old.st, now = cur.st, nm = cleanName(cur.name) || 'A friend';
+    const went = (now == 'lobby' || now == 'night') && (!PLAYING.includes(was) || old.code != cur.code) && !back;
+    /* "is online" only after a real while away: a reload or a dropped link (back in seconds) is not news */
+    const offAt = FR.offAt || (FR.offAt = {});
+    if (was != 'off' && now == 'off') offAt[f.id] = Date.now();
+    if (went && cur.code) frGameCard(cur.code, true, cur.id);
+    else if (was == 'off' && now != 'off' && np('on') && Date.now() - (offAt[f.id] || 0) > 120e3) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
+    if (cur.code && !went) frGameCard(cur.code, false);                     // the game's card keeps up (size, host)
+    if (old.code && old.code != cur.code) frGameCard(old.code, false);       // and the one they left loses them
   }
   frChanged();
 }
+/* "invited you to Kestrel", "... to their game" (their own, with no name), "... to Dov's night" */
+const invTxt = i => { const g = i.g || {}; return 'invited you to ' + (cleanTitle(g.name) || (hostsIt(g, i.fc) ? 'their game' : gameTitle(g))) };
+/* the invites that still lead somewhere: ten minutes old at most, and whoever sent it is still in that game (not when they
+   are only offline for a moment: a phone that went to sleep) */
+const invLive = () => FR.inv.filter(i => { const f = frById(i.id); return Date.now() - i.at < 10 * 60e3 && (!f || f.st == 'off' || f.code == i.code) });
 /* an invite into a friend's game */
 function frInvIn(inv) {
   const f = frById(inv.id) || {name: inv.name};
-  ncDrop('pl' + inv.id);   // "is playing" from the same friend says less than the invite
+  gameRemoved(inv.code, 1);   // the host who removed me asks me back in
+  ncDrop('pl' + inv.code);   // "are in this game" says less than the invite into it
   FR.inv = [...FR.inv.filter(x => x.id != inv.id), {...inv, at: Date.now()}];
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
-  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you', text: [PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], cleanTitle(g.name) || '', g.cap ? (g.n || 1) + ' of ' + g.cap : ''].filter(Boolean).join(' · '),
+  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' ' + invTxt(inv),
+    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
@@ -325,7 +347,7 @@ Net.on.fr = m => {
   if (m.err) m.err = String(m.err).replace(/\.$/, '');   // (a line of its own: no full stop)
   if (m.from != 'server') return;
   const op = m.op;
-  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
+  if (op == 'list') { const prev = FR.fr; FR.fr = Array.isArray(m.fr) ? m.fr : []; frListed(prev); FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
   if (op == 'up' && m.f) { frUp(m.f); return }
   /* the player directory, profiles, privacy and blocks (95b-profiles) */
   if (op == 'dir') { dirGot(m); return }
@@ -362,14 +384,17 @@ Net.on.fr = m => {
    Whatever a card offered stays in the Friends panel, counted on the Friends buttons. In the menus the cards sit at
    the top centre, between a screen's back button and its title (the results: top left, over the logo); during a night
    at the top right. A small screen shows one or two at a time (the next waits its turn). Nothing shows while
-   the Friends panel is open (it already lists it). Over a night played with a mouse the pointer is locked, so a card
-   only tells, until the pause screen frees the pointer: then its buttons appear. */
-const NC = {list: []};
+   the Friends panel is open (it already lists it). Nothing comes up during a night: it waits for the pause screen or the night's end (NC.later). */
+const NC = {list: [], later: []};
+const ncBusy = () => playing() && !paused;
 const ncPassive = () => playing() && !paused && !TOUCH;
 const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check'};
 function ncCard(o) {
   const box = $('nc'); if (!box) return;
   if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already
+  /* nothing pops up while you play (owner msg 135). Who came online or began to play is old news later; an invite, a
+     request or a message waits for the pause screen or the end of the night */
+  if (ncBusy()) { NC.later = NC.later.filter(x => x.id != o.id); if (o.k != 'on' && o.k != 'play') { NC.later.push({...o, at: Date.now()}); if (NC.later.length > 3) NC.later.shift() } return }
   ncDrop(o.id);
   const c = el('div', 'ncard k-' + (o.k || 'x')); c.dataset.id = o.id;
   const n = {id: o.id, k: o.k, o, el: c, pas: null, ttl: (o.ttl || 8) * 1000, left: (o.ttl || 8) * 1000, hold: false};
@@ -396,23 +421,27 @@ function ncFill(n) {
     for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
     parts.push(r);
   } else if (acts) tx.append(el('small', null, 'Answer under Pause, Friends'));
-  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id);
+  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => { ncDrop(o.id); o.no && o.no() };
   parts.push(x);
   c.prepend(...parts);
   c.classList.toggle('act', !!(acts && !pas));
 }
-function ncDrop(id) { const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
+function ncDrop(id) { NC.later = NC.later.filter(x => x.id != id); const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
 /* where the cards sit (a night or the menus), and their buttons once the pointer is free */
 function ncPlace() {
   const b = $('nc'); if (!b) return;
   const night = playing() && !paused;
   b.classList.toggle('night', night);
+  const home = !night && !$('menu').hidden && !!$('mHome').getClientRects().length, tall = home && innerWidth < innerHeight * .8;
+  b.classList.toggle('home', home);
+  if (tall) b.style.setProperty('--nct', round($('mHome').querySelector('.mtit').getBoundingClientRect().bottom + 10) + 'px');   // under the title, over your character
   b.classList.toggle('left', !night && !$('end').hidden);   // the results: over the logo, clear of the list
 }
 /* every quarter second: the cards' time runs (only while a card is on screen: one waiting its turn keeps its time,
    and not while the pointer is on it or a button in it has focus) */
 function ncTick() {
   const now = performance.now(), dt = min(1000, now - (ncTick.t || now)); ncTick.t = now;
+  if (NC.later.length && !ncBusy()) { const L = NC.later; NC.later = []; for (const o of L) if (o.k != 'inv' || Date.now() - o.at < 9e5) ncCard(o) }
   if (!NC.list.length) return;
   ncPlace();
   for (const n of [...NC.list]) {
@@ -451,7 +480,9 @@ function frMsg(t, k) { FR.msg = t; FR.msgK = k || ''; const m = $('frMsg'); if (
 function frRow(name, line, dot, acts, cls, who) {
   const r = el('div', 'frr' + (cls ? ' ' + cls : '') + (who ? ' pr' : ''));
   const d = el('i', 'dot ' + (dot || 'off'));
-  const t = el(who ? 'button' : 'div', 'frt'); t.append(el('b', null, name)); if (line) t.append(el('span', null, line));
+  const t = el(who ? 'button' : 'div', 'frt'), nb = el('b', null, name); t.append(nb);
+  /* what is always true of them, as a small symbol by the name: hosts this game; their bell is off */
+  for (const [c, ic, w] of [['host', 'crown', ''], ['muted', 'bell0', ', muted']]) if ((' ' + cls + ' ').includes(' ' + c + ' ')) { const i = el('i', 'nsy'); i.innerHTML = svg(ic); nb.append(i); name += w } if (line) t.append(el('span', null, line));
   if (who) {
     const av = portEl(who.ap, {w: 38, h: 38, frame: 'bust'}, 'av'); av.append(d);
     const w = el('div', 'frtw'); w.append(...t.childNodes); t.append(av, w);
@@ -484,10 +515,10 @@ function frDraw() {
   } else {
     const code = myGameCode();
     /* invites to answer */
-    const inv = FR.inv.filter(i => Date.now() - i.at < 10 * 60e3);
+    const inv = invLive();
     if (inv.length) {
       L.append(sec('Invites'));
-      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', 'Invited you · ' + [PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], cleanTitle(g.name)].filter(Boolean).join(' · '), 'inv',
+      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', [invTxt(i).replace(/^i/, 'I'), !cleanTitle(g.name) ? '' : hostsIt(g, i.fc) ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
         [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')], '', {id: i.id, fc: i.fc, name: i.name, ap: (frById(i.id) || {}).ap})) }
     }
     if (FR.rin.length) {
@@ -498,7 +529,8 @@ function frDraw() {
     const P = inGamePeople(), here = new Set(P.map(p => p.fc).filter(Boolean));
     if (P.length || AI.length) {
       L.append(sec('In this game', P.length + AI.length));
-      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', p.host ? 'Hosting' : '', 'here', [frAddBtn(p.fc, p.name)], '', p.fc ? p : null));
+      /* someone disconnected (or who left) is still themselves: their name, their profile, a quiet note (94c-leave) */
+      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [frAddBtn(p.fc, p.name), typeof lvKick == 'function' ? lvKick(p) : null], (p.away ? 'away' : '') + (p.host ? ' host' : ''), p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
       aiRows();
     }
     /* friends who are in this game are listed above, once */
@@ -507,12 +539,12 @@ function frDraw() {
     if (!F.length) L.append(el('div', 'frempty', all.length ? 'All your friends are here' : 'No friends yet'));
     for (const f of F) {
       const acts = [];
-      if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
+      if (joinable(f)) { const b = frBtn(justLeft(f.code) ? 'Go back in' : 'Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
       if (code) { const sent = invOut(f, code), b = sent ? frBtn('Cancel invite', 'sm', () => frUninvite(f), null, 'Take back the invite to ' + cleanName(f.name)) : frBtn('Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.dataset.k = (sent ? 'u' : 'i') + f.id; acts.push(b) }
       /* a conversation with them (96c-dm, 96f-chat-panel), with what is unread */
       if (typeof chpShow == 'function') { const u = DM.unread[f.id] || 0, mb = frBtn('', 'ic1' + (u ? ' unread' : ''), () => { frClose(true); chpShow('dm', f.id) }, 'chat', 'Message ' + cleanName(f.name) + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb) }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + cleanName(f.name)); mo.dataset.k = 'm' + f.id; acts.push(mo);
-      L.append(frRow(cleanName(f.name) || 'No name', presTxt(f) + (f.mute ? ' · muted' : ''), f.st, acts, f.st == 'off' ? 'off' : '', f));
+      L.append(frRow(cleanName(f.name) || 'No name', presTxt(f), f.st, acts, (f.st == 'off' ? 'off' : '') + (f.mute ? ' muted' : ''), f));
     }
   }
   L.scrollTop = ls;
@@ -534,26 +566,30 @@ function frDraw() {
   }
   if (fid) { const b = $('fr').querySelector('[data-k="' + fid + '"]'); b && b.focus({preventScroll: true}) }
 }
+/* the bell of one friend: news about them (invites, games, coming online), or not */
+function frBell(f, on) { f.mute = on ? 0 : 1; Net.send('fr', {op: 'mute', id: f.id, v: f.mute}); frChanged() }
 /* a friend's own menu: mute their notifications, or remove them */
 function frMore(f) {
   const nm = cleanName(f.name) || 'this friend';
-  dlgOpen({title: nm, text: presTxt(f) + '. Friend code ' + fmtFc(f.fc) + '.', buttons: [
-    [f.mute ? 'Unmute' : 'Mute notifications', 'sm', () => { Net.send('fr', {op: 'mute', id: f.id, v: f.mute ? 0 : 1}) }],
+  dlgOpen({title: nm, text: presTxt(f).replace(/^Offline .*/, 'Offline') + ' · ' + fmtFc(f.fc).replace('-', '\u2011'), buttons: [
+    [f.mute ? 'Unmute' : 'Mute notifications', 'sm', () => frBell(f, f.mute)],
     ['Remove friend', 'sm', () => { setTimeout(() => dlgOpen({title: 'Remove ' + nm + '?', text: 'You stop seeing each other online. You can add each other again any time.', buttons: [['Keep', 'txt'], ['Remove', 'big', () => { Net.send('fr', {op: 'rm', id: f.id}); FR.fr = FR.fr.filter(x => x.id != f.id); frChanged() }]], cls: 'ask', focus: 0}), 0) }],
     ['Close', 'txt']], cls: 'ask frm', focus: 2});
 }
 /* who is in the game I am in, with their friend codes (the host passes them on in 'lob') */
 function inGamePeople() {
   if (!LB.code || LB.solo || !(LB.host || LB.in)) return [];
-  return LB.players.filter(p => p.id != Net.id).map((p, i) => ({name: p.name, fc: p.fc, ap: p.ap, host: LB.host ? false : p.id == LB.hostId || i == 0 && !LB.hostId}));
+  const L = LB.players.filter(p => p.id != Net.id).map((p, i) => ({sid: p.id, name: p.name, fc: p.fc, ap: p.ap, host: LB.host ? false : p.id == LB.hostId || i == 0 && !LB.hostId}));
+  /* in a night: who is disconnected, and who left (still themselves, 94c-leave) */
+  return typeof lvPeople == 'function' ? lvPeople(L) : L;
 }
 $('bFr').onclick = () => frOpen();
 $('bFrX').onclick = () => frClose();
 $('bFrShare').onclick = () => frShareMine();
 $('bFrAdd').onclick = () => {
   const c = $('frCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.length != 6) { frMsg('A friend code has six letters and numbers.', 'bad'); return }
-  if (c == ME.fc) { frMsg('That is your own friend code.', 'bad'); return }
+  if (c.length != 6) { frMsg('A friend code has six letters', 'bad'); return }
+  if (c == ME.fc) { frMsg('That is your own code', 'bad'); return }
   frMsg('Sending...', ''); frAddFc(c); $('frCode').value = '';
 };
 $('frCode').oninput = () => { const i = $('frCode'), v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); i.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v };
@@ -571,7 +607,7 @@ addEventListener('keydown', e => {
 
 /* the badge on the menu's Friends button: requests and invites waiting; and how many friends are on */
 function frChanged() {
-  const n = FR.rin.length + FR.inv.filter(i => Date.now() - i.at < 10 * 60e3).length, on = FR.fr.filter(f => f.st != 'off').length;
+  const n = FR.rin.length + invLive().length, on = FR.fr.filter(f => f.st != 'off').length;
   const b = $('frBadge'); b.textContent = n; b.hidden = !n;
   $('frOn').textContent = on ? on + ' online' : ''; $('frOn').hidden = !on;
   const pb = $('frBadgeP'); if (pb) { pb.textContent = n; pb.hidden = !n }
@@ -611,7 +647,8 @@ function frResults(R, hist) {
     const a = AI.find(x => x.ai == p.id);
     if (a) { FR.res.push({w: wrap(), ai: a}); return }   // an AI: its profile, for this game only (95c)
     if (!online) return;
-    const o = own(p.id), q = o && LB.players.find(x => x.id == o);
+    /* someone who left: still themselves, from the night's own record of them (94c-leave) */
+    const o = own(p.id), q = o && LB.players.find(x => x.id == o) || (typeof lvPast == 'function' ? lvPast(p.id) : null);
     if (!q || !q.fc || q.fc == ME.fc) return;
     FR.res.push({w: wrap(), fc: q.fc, name: q.name, ap: q.ap});
   });
@@ -682,7 +719,7 @@ async function pushMove(on) {
 function pushAskSoon(name) {
   if (store.get('push', 0) || store.get('npAsk', 0) || !pushCan() || Notification.permission == 'denied') return;
   store.set('npAsk', 1);
-  setTimeout(() => ncCard({id: 'ask', k: 'friends', title: 'Know when ' + (cleanName(name) || 'friends') + ' invites you?', text: 'Get a notification even when the game is closed.', acts: [['Turn on', 'big', async () => { const ok = await pushOn(); toast(ok ? 'Notifications are on. Change them in Settings, Notifications.' : PUSH.msg, ok ? 4 : 6) }], ['Not now', 'txt']], ttl: 16}), 1500);
+  setTimeout(() => ncCard({id: 'ask', k: 'friends', title: 'Know when ' + (cleanName(name) || 'friends') + ' invites you?', text: 'Even with the game closed', acts: [['Turn on', 'big', async () => { const ok = await pushOn(); toast(ok ? 'Notifications are on' : PUSH.msg, ok ? 3 : 6) }], ['Not now', 'txt']], ttl: 16}), 1500);
 }
 
 /* ---------- Settings: Notifications ---------- */
@@ -696,6 +733,9 @@ function drawNotify(p) {
   if (on) p.append(btnCtl('Test notification', 'Send', () => Net.send('fr', {op: 'test'}), svg('bell')));
   p.append(setHead('Tell me about'), togCtl('Friend invites', np('inv'), v => sv('inv', v)), togCtl('Friend requests', np('req'), v => sv('req', v)),
     togCtl('Friends playing', np('play'), v => sv('play', v)), togCtl('Friends online', np('on'), v => sv('on', v)));
+  /* who it is about: a bell for each friend */
+  const F = [...FR.fr].sort((a, b) => cleanName(a.name).localeCompare(cleanName(b.name))), m = F.filter(f => !f.mute).length;
+  if (F.length) setFold(p, 'nfr', () => F.map(f => { const t = togCtl(cleanName(f.name) || 'No name', !f.mute, v => frBell(f, v)), i = el('span', 'sy'); i.innerHTML = svg(f.mute ? 'bell0' : 'bell'); i.setAttribute('aria-hidden', 'true'); t.firstChild.prepend(i); return t }), 'From', m == F.length ? 'All friends' : m ? m + ' of ' + F.length + ' friends' : 'Nobody');
 }
 
 /* ---------- links: ?friend=CODE, ?signin=CODE, ?fr (the Friends panel), ?facc=ID (accept a request) ----------
@@ -710,7 +750,7 @@ function linkRun() {
   if (LINK.facc && !FR.got && Date.now() - FR.t0 < 15e3) return;
   const o = {...LINK}; for (const k in LINK) delete LINK[k];
   const fc = String(o.friend || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (fc.length == 6) { if (fc == ME.fc) toast('That is your own friend link. Send it to a friend.', 4); else acct('look', {fc}) }
+  if (fc.length == 6) { if (fc == ME.fc) toast('That is your own link', 4); else acct('look', {fc}) }
   const sc = String(o.signin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name, look and settings. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
   if (o.facc) { const r = FR.rin.find(r => r.id == o.facc); if (r) frAnswer(r, true); else frOpen() }
@@ -720,7 +760,7 @@ function linkRun() {
 function frLinkLook(m) {
   if (m.err) { toast(m.err, 4); return }
   const rel = frRel(m.fc), nm = cleanName(m.name) || 'this player';
-  if (rel == 'friend') { toast(nm + ' is already your friend.'); return }
+  if (rel == 'friend') { toast(nm + ' is already your friend'); return }
   /* someone new without a name yet: ask for one here, so the request says who it is from */
   let body = null, i = null;
   if (!ME.name) { body = el('div', 'shbox nmbox'); i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); body.append(i) }

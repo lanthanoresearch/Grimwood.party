@@ -12,8 +12,13 @@ const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'Key
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
-const SET0={tut:0,warn:0,hint:true,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
-const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};/* 'Show what you can pick up' is on by default now: once, for saves made when it was off by default */if(!S.hint2){S.hint=true;S.hint2=1}
+/* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
+   was kept with everyone's settings: the new name turns it on for them too */
+const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
+/* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
+   character screen, never lost in silence (93-customize wantFeats) */
+{const a=store.get('ap',null);if(a&&store.get('apw',null)==null)store.set('apw',a)}
 const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
 /* stays the same for one player on every device, so a match can recognise them when they return */
 const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
@@ -98,7 +103,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
  if(setTab=='game'){p.append(
   btnCtl('How to play','Show',()=>openHow(0)),
   segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v)),
-  togCtl('Pickup hints',S.hint,sv(v=>S.hint=v)));
+  togCtl('Pickup hints',S.pick,sv(v=>S.pick=v)));
   setFold(p,'game',()=>[
    segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()})),
    segCtl('Torch height',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}))])}
@@ -117,6 +122,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
  if(setTab=='access'){p.append(
   segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()})),
   sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v)),
+  togCtl('Show sounds',!!S.hear,sv(v=>S.hear=v))/* 88-hear-cue.js */,
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()})),
   togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v))/* 71-filter.js */)}
  if(setTab=='controls'){const dev=S.input=='auto'?DEV:S.input,c=ctlTab||dev;

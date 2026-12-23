@@ -2,7 +2,7 @@
 // section, on a computer, a phone upright and a phone sideways, at both text sizes and in feet and metres, this drags
 // each slider end to end and presses every choice, and fails if any row, card, line of text or button changes its
 // place or its size, or if the page's height or scroll place changes.
-// Usage: node scripts/test-cust-still.mjs [outDir] [only=<part of a screen's name>]
+// Usage: node scripts/test-cust-still.mjs [outDir] [only=<part of a screen's name>] [tab=body,feats] [shots=0]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -23,9 +23,9 @@ const E = s => p.evaluate(s => window.__E(s), s);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* runs in the page: where everything is, and what changed since */
 await E(`window.__still = {
-  /* the parts whose job is to move: the filled bars, the small "+3%" that pops up (it lies over the line), the slider's own knob, a card's
-     tags (they lie in the room .wtags.room keeps for them) */
-  skip: '.sbar *, .std, .steady > span, .wtags:not(.room), .wtags:not(.room) *, #cMore, #cMore *',
+  /* the parts whose job is to move: the filled bars, the mark of what a change did (between the name and the number,
+     within the line), the slider's own knob */
+  skip: '.sbar *, .std, .std *, #cMore, #cMore *',
   /* text may change its width inside its line; places and heights may not */
   snap() {
     const M = new Map();
@@ -56,7 +56,7 @@ await E(`window.__still = {
       const lab = i.getAttribute('aria-label'), lo = +i.min, hi = +i.max;
       for (let q = 0; q <= 40; q++) { i.value = lo + (hi - lo) * (q <= 20 ? q / 20 : (40 - q) / 20); i.dispatchEvent(new Event('input', {bubbles: true})); check('drag ' + lab + ' to ' + i.value) }
     }
-    const B = [...c.querySelectorAll('.cf button, .feat button, .cq')];
+    const B = [...c.querySelectorAll('.ready button[aria-pressed], .cf button, .feat button')];
     for (const x of B) { if (x.disabled || x.closest('[inert]')) continue; x.click(); check('press ' + (x.getAttribute('aria-label') || x.textContent).slice(0, 30)) }
     /* the whole look at random, and back */
     for (let k = 0; k < 12; k++) { setAp(randAp()); custUI(); check('randomize') }
@@ -68,7 +68,7 @@ for (const [name, w, h, txt] of SCREENS) {
   for (const units of w > 1000 ? ['imp'] : ['imp', 'met']) {
     await E(`S.txt=${txt};S.units='${units}';S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('body');window.__me=G.ents;G.ents=[];0`); // only the page is on trial: without the person in the scene every change is quick
     await p.addStyleTag({content: '#cust *{animation:none!important;transition:none!important}'});
-    const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`));
+    const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`)).filter(t => !arg('tab', '') || arg('tab', '').split(',').includes(t));
     for (const t of tabs) {
       await E(`document.querySelector('#ctabs [data-v=${t}]').click();0`);
       const subs = +await E(`document.querySelectorAll('.csubs button').length`);
@@ -77,7 +77,7 @@ for (const [name, w, h, txt] of SCREENS) {
         const r = JSON.parse(await E(`setAp(cleanAp({}));JSON.stringify(__still.run())`)), at = `${name} ${units} ${t}${subs ? '/' + s : ''}`;
         console.log(r.res.length ? 'MOVED' : 'still', at, r.n + ' changes');
         for (const x of r.res) { bad.push(at + ': ' + x); console.log('   ', x) }
-        if (units == 'imp' && (t == 'body' || t == 'feats' || t == 'clothing')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}${s || ''}.png`, timeout: 0}) }
+        if (arg('shots', '1') != '0' && units == 'imp' && (t == 'body' || t == 'feats' || t == 'clothing')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}${s || ''}.png`, timeout: 0}) }
       }
     }
     await E(`closeCust();0`);

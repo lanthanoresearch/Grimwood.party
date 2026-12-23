@@ -5,7 +5,7 @@
 //   lobby (online, alone) -> asks, Stay, asks again; a night alone online -> "This will close the entire game.";
 //   a night with another player -> "The game keeps going for the others."; a solo night -> "This night ends here.";
 //   Esc in a night pauses (it does not ask and does not touch history), Back while paused asks.
-// Usage: node scripts/test-back.mjs [outDir]     (screenshots of the dialogs go to outDir, default ./.shots-back)
+// Usage: node scripts/test-back.mjs [outDir] [two]   (two: only the part with another player)     (screenshots of the dialogs go to outDir, default ./.shots-back)
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -14,7 +14,7 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium, devices} = require('playwright');
-const out = resolve(process.argv[2] || '.shots-back'); mkdirSync(out, {recursive: true});
+const out = resolve(process.argv.slice(2).find(a => a != 'two') || '.shots-back'); mkdirSync(out, {recursive: true});
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
@@ -36,7 +36,7 @@ async function page(name, ctxOpts) {
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
-  await p.goto(url);
+  await p.goto(url, {timeout: 180000});
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
@@ -94,22 +94,24 @@ async function run(tag, ctxOpts) {
   await back();
   const t1 = await dlg(A);
   ok(/This will close the entire game\./.test(t1), tag + ': last real player is told "This will close the entire game."');
+  { const t0 = await E('G.t'); await A.p.waitForTimeout(1500); ok(await E('G.t') > t0 && !(await vis('pause')), tag + ': the night goes on while it asks') }
   await shot(A, tag + '-leave-last');
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Stay/.test(b.textContent)).click()`);
   await A.p.waitForTimeout(300);
-  ok(!(await E('DLG.on')) && await E(`G.phase=='play'`), tag + ': Stay keeps playing');
+  ok(!(await E('DLG.on')) && await E(`G.phase=='play'&&!paused`) && !(await vis('pause')), tag + ': Stay keeps playing');
   await back();
   ok(await E('DLG.on'), tag + ': after Stay, Back asks again');
-  await back();
+  await back(); await A.p.waitForTimeout(300);
+  ok(!(await E('DLG.on')) && !(await E('paused')), tag + ': Back on the question is Stay, and the night goes on');
   /* Esc is pause, never the question, and leaves history alone */
   const h0 = await E('history.length');
   await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
-  ok(await vis('pause') && !(await E('DLG.on')), tag + ': Esc in a night pauses (no question)');
+  ok(await vis('pause') && !(await E('DLG.on')), tag + ': Esc in a night opens the menu (no question)');
   ok(await E('history.length') == h0 && await E('NAV.on'), tag + ': Esc does not touch history');
   await back();
-  ok(await E('DLG.on') && await vis('pause'), tag + ': Back while paused asks to leave');
+  ok(await E('DLG.on') && await vis('pause'), tag + ': Back in the menu asks to leave');
   await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
-  ok(!(await E('DLG.on')) && await vis('pause'), tag + ': Esc closes the question, the pause stays');
+  ok(!(await E('DLG.on')) && await vis('pause'), tag + ': Esc closes the question, the menu stays');
   await back();
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Leave/.test(b.textContent)).click()`);
   await until(`G.phase=='menu'&&!$('menu').hidden`, 'Leave goes to the main menu');
@@ -120,14 +122,16 @@ async function run(tag, ctxOpts) {
   await until(`G.phase=='play'`, 'solo night started', 60000);
   await back();
   ok(/This night ends here\./.test(await dlg(A)), tag + ': solo night: "This night ends here."');
+  { const t0 = await E('G.t'); await A.p.waitForTimeout(1500); ok(await E('G.t') > t0, tag + ': solo night: it goes on while it asks') }
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Leave/.test(b.textContent)).click()`);
   await until(`G.phase=='menu'`, 'left the solo night');
   return A;
 }
 
 try {
-  const A = await run('desktop', {viewport: {width: 1280, height: 720}});
-  const M = await run('android', ANDROID);
+  const two = process.argv.includes('two');   // only the part with two players
+  const A = two ? await page('Ada', {viewport: {width: 1280, height: 720}}) : await run('desktop', {viewport: {width: 1280, height: 720}});
+  const M = two ? await page('Bo', ANDROID) : await run('android', ANDROID);
   ok(await M.E(`DEV=='touch'||TOUCH0`), 'android: the page sees a touch device');
 
   /* with another player: the game goes on without you */
@@ -136,10 +140,10 @@ try {
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'got a code');
   const code = await A.E('LB.code');
   await M.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`);
-  await M.until(`LB.in&&!LB.host&&!$('lobby').hidden`, 'joined the lobby', 45000);
-  await A.until(`LB.players.length==2`, 'host sees the second player');
+  await M.until(`LB.in&&!LB.host&&!$('lobby').hidden`, 'joined the lobby', 180000);
+  await A.until(`LB.players.length==2`, 'host sees the second player', 90000);
   await A.E(`$('bGo').click()`);
-  await M.until(`G.phase=='play'&&!!G.me`, 'member in the night', 60000);
+  await M.until(`G.phase=='play'&&!!G.me`, 'member in the night', 180000);
   await M.back();
   ok(/The game keeps going for the others\./.test(await dlg(M)), 'member: "The game keeps going for the others."');
   await shot(M, 'android-leave-others');

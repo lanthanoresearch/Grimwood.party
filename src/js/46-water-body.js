@@ -33,7 +33,7 @@ const wDisturb = waterDisturb, wSplash = waterSplash;
 const WBODY_M = {hip: MJ.pel[1] * MK, mouth: 2.45, lw: .5, tw: .8, m: 280, V: .28, draft: 2.1, air: 150, swimIn: 1.4, swimOut: 1.26};
 function wBody(e) {
   if (e.mon) return WBODY_M;
-  const k = (e.ap && e.ap.h) || 1, b = e.ap ? e.ap.b || 0 : 0, key = k * 100 + b;
+  const k = sizeOf(e), b = e.ap ? e.ap.b || 0 : 0, key = k * 100 + b;
   if (e._wbk === key) return e._wb;
   const m = 72 * k * k * k * (1 + .2 * b);
   e._wbk = key;
@@ -64,7 +64,7 @@ const W_FLOAT = {torch: 1, stick: 1, tq: 1};
 /* the mouth's height: from the posed body when there is one, else a guess from the stance */
 function wMouth(e, B) {
   const W = e.rig && e.rig.w;
-  if (W && W.hea && W.Rh && !e.rig.first) { const k = e.mon ? MK : (e.ap && e.ap.h) || 1, R = W.Rh; return W.hea[1] + (R[4] * (e.mon ? -.06 : -.03) + R[7] * (e.mon ? .2 : .09)) * k }
+  if (W && W.hea && W.Rh && !e.rig.first) { const k = e.mon ? MK : sizeOf(e), R = W.Rh; return W.hea[1] + (R[4] * (e.mon ? -.06 : -.03) + R[7] * (e.mon ? .2 : .09)) * k }
   const s = e.state;
   return e.pos[1] + (s == 'down' || s == 'dead' ? .15 : s == 'crawl' ? .35 : e.prone ? .22 : B.mouth * (e.crouch ? .72 : 1));
 }
@@ -97,7 +97,7 @@ function waterStep(e, dt) {
   /* the current against your footing */
   let p = 0;
   if (!e.wsw && e.ground && q.spd > .05) {
-    p = wPress(B, e.wd, q.spd, footingOf(e));
+    p = e.away ? 0 : wPress(B, e.wd, q.spd, footingOf(e) * (e.rp ? 6.4 : 1)/* a hand on the rope: 22c, 88 */);   // (disconnected, they stand where they stopped: 94c-leave)
     const v = hypot(e.vel[0], e.vel[2]);
     p *= (1 + .25 * clamp(v / 3)) * (1 + .3 * q.turb) * (e.crouch ? .85 : 1);
   }
@@ -193,15 +193,16 @@ function swimStep(e, I, dt, wx, wz) {
     if (e.helm) load *= .95;
     lim = (.35 + .65 * arms(e) / 2) * (.55 + .45 * legs(e) / 2);
     /* slow, effortful strokes: treading water costs a little, swimming more, a fast crawl a lot */
-    const drain = (want ? (fast ? 8 : 2.6) : 1.1) * (2 - load) * (e.drown ? 2 : 1);
-    e.en -= drain * dt;
+    /* (disconnected, they float where they stopped and do not tire: 94c-leave) */
+    const drain = e.away ? -6 : (want ? (fast ? 8 : 2.6) : 1.1) * (2 - load) * (e.drown ? 2 : 1);
+    e.en = min(enMax(e), e.en - drain * dt);
     if (e.en <= 0) { e.en = 0; if (!e.tired) { e.tired = true; emit('snd', {n: 'pant', p: e.pos, id: e.id}) } }
     if (e.en > 28) e.tired = false;
   } else if (e.tool) load *= e.carryBig ? .5 : .85;
   let sp = M ? (fast ? 3.3 : 2.1) : e.tired ? .45 : fast ? 1.75 : 1.05;
   sp *= lim * load * (M ? 1 : 1 - .4 * clamp(1 - e.life / 60));
   /* the water carries a swimmer with it */
-  e.wdx = (e.wcx || 0) * .92; e.wdz = (e.wcz || 0) * .92;
+  e.wdx = e.away ? 0 : (e.wcx || 0) * .92; e.wdz = e.away ? 0 : (e.wcz || 0) * .92;
   /* held up by a teammate: towed along behind them */
   const hp = e.wHelp && G.t - e.wHelp.t < .4 && G.ents.find(x => x.id == e.wHelp.by);
   if (hp) { const v = sub(hp.pos, e.pos), d = hypot(v[0], v[2]); const k = d > 1.1 ? min(1.4, (d - 1.1) * 2) : 0; e.wdx = v[0] / (d || 1) * k + hp.vel[0] * .8; e.wdz = v[2] / (d || 1) * k + hp.vel[2] * .8; sp *= .5 }
@@ -214,12 +215,12 @@ function swimStep(e, I, dt, wx, wz) {
   e.wbp = (e.wbp || 0) + dt * (e.drown ? 1.9 : .7);
   let bob = 0;
   if (!M && (e.tired || e.drown) && !hp) bob = .22 * smooth(.25, .85, sin(e.wbp * 2.1) * .5 + .5) * (e.drown ? 1.3 : 1);
-  if (random() < dt * (e.wturb || 0) * (e.wspd || 0) * (M ? .05 : .2)) e.wdk = .5 + random() * (M ? .4 : 1.4);
+  if (!e.away && random() < dt * (e.wturb || 0) * (e.wspd || 0) * (M ? .05 : .2)) e.wdk = .5 + random() * (M ? .4 : 1.4);
   /* rolled under for more than a moment, the arm comes down to fight back up (a held torch goes in with it) */
   if (e.wdk > 0) { e.wdk -= dt; bob = max(bob, M ? .5 : .3); e.wdu = e.under > .5 ? (e.wdu || 0) + dt : 0 } else e.wdu = 0;
   e.wbob = damp(e.wbob || 0, bob, 6, dt);
   /* white water can roll a swimmer over and under */
-  if (!M && !hp && (e.wspd || 0) > 2.4 && (e.wturb || 0) > .45 && random() < dt * .12 * e.wturb * (e.tired ? 2 : 1)) { fall(e, 'stagger'); e.fallK = [(e.wcx || 0) * .5, -.3, (e.wcz || 0) * .5] }
+  if (!M && !hp && !e.away && (e.wspd || 0) > 2.4 && (e.wturb || 0) > .45 && random() < dt * .12 * e.wturb * (e.tired ? 2 : 1)) { fall(e, 'stagger'); e.fallK = [(e.wcx || 0) * .5, -.3, (e.wcz || 0) * .5] }
   /* hands full in deep water: a two-handed tool slips away when you go under */
   if (!M && e.under > .5 && e.tool && TWO[e.tool.k] && random() < dt * .25) dropItem(e, 'tool', [e.vel[0], -.5, e.vel[2]]);
   if (!M) { useStep(e, I, dt); miscKeys(e, I) }
@@ -317,7 +318,7 @@ function wOutDir(e, I) {
 function waterDown(e, I, dt) {
   const q = wQ(e.pos[0], e.pos[2]);
   if (!q) { e.wcar = 0; e.wtum = 0; e.wsc = null; return false }
-  const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1] + .5), depth = q.L - bed;
+  surf.und = -.2; const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1] + .5), depth = q.L - bed; surf.und = null;
   e.wsc = null;
   if (depth < .2) { e.wcar = 0; e.wtum = 0; return false }
   const hp = e.wHelp && G.t - e.wHelp.t < .4 && G.ents.find(x => x.id == e.wHelp.by);
@@ -343,7 +344,8 @@ function waterDown(e, I, dt) {
     const k = clamp((q.spd - .3) / 1.5) * .8;
     e.pos[0] += (q.vx * k + (e.wsc ? e.wsc[0] : 0)) * dt; e.pos[2] += (q.vz * k + (e.wsc ? e.wsc[1] : 0)) * dt;
   }
-  e.pos[1] = deep ? max(bed, q.L - .35) : bed;
+  /* (it sinks or rises there, it is not put there: the camera goes with it) */
+  { const y = deep ? max(bed, q.L - .35) : bed; e.pos[1] += clamp(y - e.pos[1], -2.5 * dt, 2.5 * dt) }
   e.lie = null; e.gp = 0; e.gf = 0;
   if (!e.mon && G.host) {
     /* white water bangs you against the rocks */
@@ -416,7 +418,8 @@ Rig.prototype.ragWaterSub = function (W, h) {
     const L = W.L[q]; if (L == null) continue;
     const a = p[q], b = o[q], rad = r.rad[q], s = clamp((L - a[1] + rad) / (2 * rad));
     if (s <= 0) continue;
-    const bu = W.dead ? .86 : (RAG_BUOY[q] ?? .9);
+    /* (in water that does not tear at it a living body with its breath held lies at the top, face and back out) */
+    const bu = W.dead ? .86 : (RAG_BUOY[q] ?? .9) + (RAG_BUOY[q] ? .3 : .08) * (1 - smooth(1, 2.4, W.sp));
     a[1] += g * s * bu;
     /* drag: the particle's velocity relaxes toward the water's */
     const tx = (W.vx[q] + W.sx) * h, tz = (W.vz[q] + W.sz) * h, vx = a[0] - b[0], vy = a[1] - b[1], vz = a[2] - b[2];

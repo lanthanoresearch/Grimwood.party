@@ -11,9 +11,11 @@ import {mkdirSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {openUI} from './lib-ui.mjs';
 import {SCREENS, RESET} from './ui-screens.mjs';
+/* the setup of a game and the lobby get their short words together with the new modes (docs/work/mode-rules.md): only when asked for by name until then */
+const LATER = /^(create|solo|adv.*|lobby-.*)$/;
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const VP = arg('vp', arg('shots', '') ? '1280x720,844x390,390x844' : '1280x720').split(',').map(v => v.split('x').map(Number));
-const only = arg('only', ''), re = only && new RegExp('^(' + only.split(',').join('|').replace(/\*/g, '.*') + ')$'), out = arg('shots', ''), L = SCREENS.filter(s => !re || re.test(s[0]));
+const only = arg('only', ''), re = only && new RegExp('^(' + only.split(',').join('|').replace(/\*/g, '.*') + ')$'), out = arg('shots', ''), L = SCREENS.filter(s => re ? re.test(s[0]) : !LATER.test(s[0]));
 if (out) mkdirSync(resolve(out), {recursive: true});
 const BAN = /\b(server|bots?|device|restart\w*|relay|browser|makes? way|reload\w*|half of (the|a) night|network|WebCrypto)\b/i;
 /* [screen, words, why they stay] */

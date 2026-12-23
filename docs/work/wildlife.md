@@ -36,3 +36,24 @@ sync 72-netsync.js, docs/PROTOCOL.md. The other branches with sounds: stream/aud
    simulated beyond ~120 m, fewer on phones. No measurable cost in frame time on the low setting; no new memory each night (test-gl-leaks).
 10. An on/off is not needed. Tests in Node: a night long, animals stay on the ground and out of trunks, houses and deep water, never come
    within reach of a walking person, and two clients agree on them.
+
+## Animals fool every sense (owner message 115, verbatim)
+"Make sure that animals mess with stuff too. They are heat, life and noise."
+- **Heat**: every warm animal glows in the Beast's heat sight and through a hunter's goggles, sized and shaped as itself. A deer behind
+  brush passes for a crouching person at a glance; fish and frogs are cold and do not show.
+- **Noise**: their steps, wing beats, calls and splashes are real sounds in the world, not decoration: they make waves in the Pale One's
+  sound sight, rings on the monster's map like any sound of that loudness, and an AI monster hears them and may go and look. Startled
+  birds and a bolting deer give away whoever startled them, hunter or monster; both sides, AI included, can use that.
+- **Life**: one function that says whether a thing is alive, where its chest is and how fast its heart beats, used for people and animals
+  alike, so the Pale One's sense of life (three-monsters.md, 2b) shows animals too, small ones fainter and faster.
+- AI is fooled fairly: it may check an animal out, tells it is one when it gets a real look, and does not run after the same deer all night. AI
+  hunters may start at a crack in the brush. Enough animals to make every sign doubtful, not so many that signs mean nothing.
+- The host decides the sounds and heat that matter to play, so everyone in a game has the same deer in the same place.
+- A Node test: an animal is in the heat list, its steps reach the AI's ears and the monster's map, and the AI lets it go again.
+
+## Merging
+- `53c-life.js` here is the first part of the same file in stream/three-monsters: take theirs whole. `53d-noise.js` adds the animals to its list
+  and, once `echoAdd` and `MMAP` exist, makes the Pale One's waves and map rings by itself (people's rings are then theirs).
+- `86-hud-touch.js` drawMap calls `noiseMap(c, P, k)`; three-monsters has its own drawMap (`86c`), which draws `MMAP.pings` instead.
+- With the weather of stream/sky, `wilCalm` follows `wxHush`, `noiseMade` uses `wxEar`, and `wildSeen` reads the moon through `senseMoon`.
+- `50-ai.js`: one line at the start of the prowl's search (`wildCurio`).

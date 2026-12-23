@@ -24,17 +24,24 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       for (const b of c.br) if (hypot(b.base[0] - sunFoc[0], b.base[2] - sunFoc[2]) < 40) brS[b.kind].push(b);
     }
   }
+  rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
   const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) };
   const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
   for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
   for (const k in ps) list(MS['p_' + k], P_(ps[k]), { sh: 1 });
+  /* bridges (22b-spans) */
+  const far_ = S => hypot(S.x - cam[0], S.z - cam[2]) > S.hl + 22;
+  spanBatch(list, S => hypot(S.x - cam[0], S.z - cam[2]) < 190 && inFr(fr, S.x, S.y0, S.z, S.hl + 3), {}, far_);
+  if (SPDEB.length) { debrisBatch(list, {}); if (tp) debrisBatch(list, { ts: 1 }) }
+  if (tp) spanBatch(list, S => hypot(S.x - tp[0], S.z - tp[2]) < S.hl + 24, { ts: 1 }, () => 1);
+  if (!bk) spanBatch(list, S => hypot(S.x - sunFoc[0], S.z - sunFoc[2]) < 50, { sh: 1 }, () => 1);
   brs.forEach((a, i) => a.length && list(MS.br[i >> 1][i & 1], B_(a)));
   brT.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { ts: 1 }));
   brS.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { sh: 1 }));
 }
 /* colour of the mist banks in the chasm: lit by the moon at night, by the sunset at dusk */
 function mistC() {
-  const f = env.fogC, k = env.dk;
-  return [f[0] * 1.5 + .004 * k, f[1] * 1.5 + .006 * k, f[2] * 1.5 + .01 * k];
+  const f = env.fogC, k = env.dk, s = WX.sk;/* as dark as the sky it lies under (31-weather) */
+  return [(f[0] * 1.5 + .004 * k) * s, (f[1] * 1.5 + .006 * k) * s, (f[2] * 1.5 + .01 * k) * s];
 }

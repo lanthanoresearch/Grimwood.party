@@ -35,6 +35,8 @@ function cutLook(seed) {
 function cutStart(s) {
   const L = G.cutL = cutLook(s.seed || s.mid);
   T0 += L.clouds;                         // the sky's clouds drift with time: a different patch each match
+  /* every torch is already burning when the sunset starts: nothing bursts into flame on screen (owner, message 64) */
+  for (const e of hunters()) if (e.lt && e.lt.k == 'torch') { e.lt.lit = 1; e.lit0 = 1 }
 }
 const rotY = (v, a) => [v[0] * cos(a) + v[2] * sin(a), v[1], -v[0] * sin(a) + v[2] * cos(a)];
 function cutCam(dt) {
@@ -47,7 +49,6 @@ function cutCam(dt) {
   const C0 = mix3([6.2, h, 2.4], [4.6, h - .15, 1.5], smooth(0, 9, t)), D0 = norm(rotY([-1, sin(HZ) + .045 - .02 * smooth(0, 8, t), -.02 - .03 * sin(t * .2)], L.az * .35));
   let fov = lerp(.30, .46, smooth(0, 9.5, t)), cam = C0, D = D0, fade = 1;
   const k = smooth(9.2, CUTL, t);
-  hunters().forEach((e, i) => { if (e.lt && t > 9 + i * .42 && !e.lit0) { e.lit0 = 1; e.lt.lit = 1; if (dist(e.pos, C0) < 30) sfx('ignite', e.pos) } });
   if (me && !me.mon) { IN.yaw = -PI / 2; IN.pitch = -.05; const [c, d] = camFor(me, .1); cam = mix3(C0, c, k); D = norm(mix3(D0, d, k)); fov = lerp(fov, .66, k) }
   else if (me) {
     if (t > 11) { if (!CAMV.mj) { CAMV.mj = 1; IN.yaw = atan2(-me.pos[0], -me.pos[2]); IN.pitch = -.05 } [cam, D] = camFor(me, .1); fov = .7 }
@@ -68,6 +69,7 @@ function startRise() {
   G.R = R;
   const H = store.get('hist', []); H.unshift(R); store.set('hist', H.slice(0, 40));
   if (typeof acctStat == 'function') fenced('account totals', acctStat, R);   // the account's totals (95-friends); never stops the sunrise
+  if (typeof lvCred == 'function') fenced('totals of those who left', lvCred, R);   // ...and those of anyone who left part way (94c-leave)
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
@@ -156,16 +158,18 @@ addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape'
 
 /* ---------- results ---------- */
 const RS = {R: null, f: -1, x: 0, z: 0, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => fmtDist(v);
-const fate = p => {
+const fate = (p, R) => {
   if (p.out) return 'Got out at ' + clk(p.out);
+  if (p.ok && p.aw) return 'Disconnected, but alive';   // frozen where they stood: they walked out of nothing (94c-leave)
   if (p.ok) {
     const a = 2 - p.lb[0] - p.lb[1], l = 2 - p.lb[2] - p.lb[3], L = [];
     if (a) L.push(a == 2 ? 'both arms' : 'an arm'); if (l) L.push(l == 2 ? 'both legs' : 'a leg');
     const B = p.bk.some((b, i) => b && p.lb[i]);
-    return L.length ? 'Survived without ' + L.join(' and ') : B ? 'Survived with broken bones' : p.lf > 85 ? 'Walked out without a scratch' : 'Survived, badly cut up';
+    return L.length ? 'Survived without ' + L.join(' and ') : B ? 'Survived with broken bones' : p.lf > 85 ? (R && /^(away|esc|lost)$/.test(R.w) ? 'Unhurt, still in the woods' /* nobody walked out of that night */ : 'Walked out without a scratch') : 'Survived, badly cut up';
   }
   return dieTxt({how: p.how, kb: p.kb});
 };
+const monFate = m => m.aw && m.ok ? 'Disconnected' : m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : m.lv ? 'Left the game' : 'Killed';
 function resStats(p) { const L = []; if (p.sd) L.push([p.sd, 'damage dealt']); if (p.sh) L.push([p.sh, p.sh == 1 ? 'hit landed' : 'hits landed']); L.push([km(p.wl), 'on foot']); if (p.dn) L.push([p.dn, p.dn == 1 ? 'death' : 'deaths']); if (p.ok) L.push([p.lf, 'life left']); else L.push([clk(p.at), 'lasted']); return L }
 function monStats(m) { const L = [[m.k, m.k == 1 ? 'kill' : 'kills']]; if (m.k) L.push([clk(m.k1), 'first kill']); if (m.k > 1) L.push([clk(m.k2 - m.k1), 'first to last']); if (m.sl) L.push([m.sl, m.sl == 1 ? 'limb taken' : 'limbs taken']); L.push([m.sd, 'damage dealt'], [km(m.wl), 'covered']); L.push(m.ok ? [m.lf + ' / ' + m.ml, 'life left'] : ['Dead', '']); return L }
 /* the end of the night: sunrise first, then the results */
@@ -213,9 +217,11 @@ function resScene(R, hist) {
     for (let k = 0; k < 8; k++) e.rig.update(e, .033, surf);
     if (!p.ok) {
       e.headless = p.hl; if (p.tn) { e.torn = [0, -.02, 0]; e.tornG = 1 }
-      e.gore = 1; e.state = 'dead'; e.deadDir = i % 2 ? 1 : -1; e.fallK = [(random() - .5) * 1.2, 0, (random() - .5) * 1.2]; pool(e.pos, .5);
+      /* (someone who left the game: no blood that was not theirs already, 94c-leave) */
+      const left = p.how == 'left'; if (!left) e.gore = 1;
+      e.state = 'dead'; e.deadDir = i % 2 ? 1 : -1; e.fallK = [(random() - .5) * 1.2, 0, (random() - .5) * 1.2]; if (!left) pool(e.pos, .5);
       for (let k = 0; k < 75; k++) { e.rig.update(e, .033, surf); e.deadT = (e.deadT || 0) + .033 }
-      e.frozen = 1; const P = e.rig.w; pool(P.che || e.pos, /bled|half|head|neck/.test(p.how) ? 1.1 : .7);
+      e.frozen = 1; const P = e.rig.w; if (!left) pool(P.che || e.pos, /bled|half|head|neck/.test(p.how) ? 1.1 : .7);
     } else if (legs(e) < 2) { e.state = 'crawl'; e.prone = 0; for (let k = 0; k < 20; k++) e.rig.update(e, .033, surf) }
     else if (p.wd.some(v => v > .1)) pool(e.pos, .25);
     E.push(e);
@@ -235,16 +241,16 @@ function resScene(R, hist) {
   $('es').textContent = endLine(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
-  const row = (i, n, txt, st, mon, me, ok) => {
-    const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : ''));
+  const row = (i, n, txt, st, mon, me, ok, aw) => {
+    const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : '') + (aw ? ' aw' : ''));
     const a = el('div', 'ra'); a.append(el('b', null, n + (me ? ' (you)' : '')), el('span', null, txt));
     const g = el('div', 'rs'); for (const [v, l] of st) { const q = el('span'); q.append(el('b', null, String(v)), l ? ' ' + l : ''); g.append(q) }
     b.append(a, g); b.style.animationDelay = (.25 + i * .08) + 's';
     b.onclick = () => { RS.f = RS.f == i ? -1 : i; t.querySelectorAll('.rw').forEach((x, k) => x.setAttribute('aria-pressed', k == RS.f)) };
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
-  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p), resStats(p), 0, p.id == R.me, p.ok));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), m.ok ? m.lf > m.ml * .8 ? 'Barely hurt' : m.lf > m.ml * .4 ? 'Wounded' : 'Nearly dead' : 'Killed', monStats(m), 1, m.id == R.me, m.ok));
+  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p, R), resStats(p), 0, p.id == R.me, p.ok, p.aw));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), monFate(m), monStats(m), 1, m.id == R.me, m.ok, m.aw));
   if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end');

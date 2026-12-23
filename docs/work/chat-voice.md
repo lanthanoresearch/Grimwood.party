@@ -36,8 +36,8 @@ Built and tested; see each file's header for the details.
 - Age: `src/js/96a-age.js` (asked once after the warning; minors keep only the month they turn 18 (stored as the 1st of
   the month after it, so never the birthday or its day); the account keeps the
   stricter answer; `acct` op `age` in `server/social.js`). Settings > Voice and chat shows it; a minor cannot change it.
-- Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, the dead talk to
-  the dead), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
+- Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, nothing from the
+  dead until it is over: owner msg 132), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
 - Personal details: `piiFind` in `src/js/71-filter.js` (phone numbers incl. spelled-out digits, emails incl. "at/dot",
   street addresses, postcodes, links, handles on other apps); `scripts/test-filter.mjs`.
 - Friend messages, end to end encrypted: `src/js/96c-dm.js` (ECDH P-256 per device, AES-GCM, kept on the device;
@@ -46,7 +46,7 @@ Built and tested; see each file's header for the details.
   forest/room/cave echo, push to talk on B or the mic button, open mic with a noise-following gate, per-person volume
   and mute, the echo-cancel loopback). Rules: living hunters are heard from where they stand by the living hunters
   and the dead near them; the creature is not a voice participant (it neither hears the hunters nor is heard by
-  them; it talks only to another creature); the dead only by the dead; in the lobby and on the results everyone,
+  them; it talks only to another creature); the dead by nobody until it is over; in the lobby and on the results everyone,
   plainly. Voice keeps going while the page is only out of focus (alt-tab, the notification shade), stops when the
   page is hidden, and comes back with the page even on the pause screen (`src/js/97-life.js`). A connection that
   will not come up says why (a toast once, and the Voice tab while it lasts).
@@ -56,7 +56,7 @@ Built and tested; see each file's header for the details.
   night; Settings > Voice and chat).
 - TURN: `deploy/turnserver.conf`, `deploy/install-turn.sh` (run by `deploy/install.sh` every time, so the live server
   sets it up on its next installer update; `TURN=0` skips it), `deploy/TURN.md`.
-- Safety on the server: in a night the dead's chat reaches only the dead (the host's `lob` lists who is dead); reports
+- Safety on the server: in a night the dead are refused (the host's `lob` lists who is dead); reports
   are read with `node server/reports.mjs`, and `ban <account>` keeps someone out of game chat and voice. Block and
   Report sit in plain sight: tap a name in the chat, or the People tab (Voice for adults) with Block and Report on
   each row for anyone under 18.
@@ -158,3 +158,128 @@ large jitter buffer: set playoutDelayHint/jitterBufferTarget low where supported
 no smoothing that fades in late), the proximity gain (fades fast enough that a first word is not lost), the peer connection being
 (re)made or renegotiated on each push to talk (keep it open and just gate the audio), and relay routing. Report the measured
 numbers before and after.
+
+### Status (stream/voice-latency)
+What made it feel recorded-then-sent, found by measuring (`scripts/test-voice-latency.mjs`):
+- **The first push to talk of a game swelled the listener's jitter buffer to 1.5 s for about a minute.** The microphone
+  only opened on the first press, and the new track it made, put on every connection mid-call, made the browser's
+  jitter buffer at the other end jump (target 1500 ms); for the next minute everything you said reached them 0.7 to
+  1.8 s late, the length of a whole sentence. Now each connection carries one track for its whole life (a gain per
+  connection decides whether your voice goes into it; silence otherwise, so who hears whom is unchanged), a silent
+  source keeps its clock running while no microphone is open, and a listener whose jitter buffer is still swollen after a pause in
+  someone's packets (their page hidden, a phone too busy) makes that connection again (`vJb`, at most once a minute).
+- **The open-mic gate was a check every 50 ms on the main thread**: a word started up to 50 ms (and on a busy phone
+  much more) before the gate opened, and its first sound was cut. It is now an AudioWorklet (`voiceGateWorklet` in
+  96d) deciding sample by sample on the raw microphone, ahead of the mask: open within 2 ms of the first sound, 450 ms
+  hold after speech, 80 ms after a click; push to talk acts at the next 128 samples.
+- **The mask held the voice 38-40 ms** (a 2048-sample window). "Default male" now analyses 1024 samples (19 ms, as
+  clean as before when moving a voice down); "Default female" keeps the 2048-sample detail a low voice needs in a
+  low-delay shape (long rise over the past, short fall, a short synthesis window): 25-29 ms. Pitch is still followed
+  over 2048 samples. `scripts/test-voice-mask.mjs` checks the delay and that the result stays as periodic as the input.
+- **Opus**: 10 ms packets while there is sound (was 20), silence skipped (DTX, see round 2), mono 32 kb/s, in-band FEC; the listener asks for the smallest jitter
+  buffer (`jitterBufferTarget` 0). The connection is never remade or renegotiated to talk (the test counts it: 0).
+- **The echo-cancel loop** (voices sent through a local WebRTC loop so the browser's echo cancelling hears them) costs
+  the listener 65-100 ms of its own. It is now used only where, and only while, it is needed:
+  - Not in Chrome (or Edge) on a computer: its echo cancelling already covers everything the browser plays. Measured
+    with a loudspeaker-to-microphone rig (`scripts/test-voice-echo.mjs`, a PulseAudio null sink as the room): plain Web
+    Audio comes back 46 dB quieter, as good as through the loop (39 dB). A safety net listens anyway: if the microphone
+    follows what is played for some seconds, the loop comes on (the echo watch in `voiceGateWorklet`: on the audio
+    thread, so a busy page does not slow it down; 8-10 s of talk).
+  - Not with headphones or a headset (told by the device names), nor where the device cancels all sound ('all').
+  - On phones and in other browsers it stays, but with push to talk only while you hold the key: until then nothing
+    of your microphone goes out, so there is nothing to cancel. It stays connected (30 s after the last press) and is
+    switched into at the press. With an open mic there it is always on.
+- **Sound left waiting in a queue.** A stream entering Web Audio waits in a small queue, and what piled up in it while
+  the page was busy (loading, a voice just connecting) stayed: 10-40 ms for the rest of the game, different every time.
+  The source node is now made again, in a quiet moment, once a connection has settled and after a hiccup (`vStall`).
+- Not delays: the proximity gain follows distance, not speech, so a first word is never faded in; nothing is played
+  through a media element's buffer (the muted element only lets Chrome hand the stream to Web Audio); relay (TURN) is
+  used only when a direct path fails.
+
+Measured on this machine (two pages through the real server, a sharp tone burst into the microphone chain, probes in
+the listener's graph; ms, medians; load 40-60 on 4 cores, so the test runs the browser at real-time priority). "ear" is
+what goes to the speakers wherever the loop is not used; "+loop" is with it (the probe's own 21 ms taken off). Before:
+the voice files of the release branch, full run (and the same cases in two more runs in brackets); after: the last full
+run (and the range over the two short runs and one full run made with the same code before it).
+
+| case | before: ear | before: +loop | after: ear | after: +loop |
+|---|---|---|---|---|
+| No change, open mic, first word after silence | 137 (147, 163) | 220 | 67 (84-92) | 163 |
+| No change, open mic, running speech | 94 (104, 112) | 176 | 65 (81-97) | 141 |
+| No change, push to talk, from the press | 96 (99, 115) | 169 | 66 (73-89) | 142 |
+| No change, first press of a game | 977 (993, 1000) | 1049 | 66 (82-89) | 142 |
+| No change, first press, the site must ask first | 1000 (991, 1002) | 1080 | 89 (103-116) | 165 |
+| No change, push to talk, a word soon after that | 578 (530, 571) | 651 | 68 (72-88) | 144 |
+| No change, after a pause in the speaker's sound | 139 | 212 | 69 | 139 |
+| Default male, first word / running | 249 / not usable (buffer still at 1.8 s) | 322 / - | 77 / 78 | 153 / 153 |
+| Default male, press / key held, then a word | 234 / 120 | 307 / 193 | 76 / 85 | 146 / 155 |
+| Default female, first word / running | 160 / 122 | 233 / 195 | 90 / 89 | 159 / 159 |
+| Default female, press / key held, then a word | 100 / 122 | 172 / 195 | 83 / 81 | 153 / 150 |
+
+Who hears what: a computer with Chrome or Edge, anyone with headphones, and a phone on push to talk with the key up get
+the "ear" column (before, with speakers, always "+loop"). A phone with an open mic, or while its key is held, gets
+"+loop". So on speakers the usual wait went from about 170-220 ms (over 1 s after a first press) to about 65-90 ms.
+The first word after silence with a phone's open mic is the only "no change" case over 150 ms (163), and the first
+press that has to ask for the microphone (165).
+
+In-graph delays (do not depend on load): the gate 0-50 ms (a check every 50 ms) -> under 2 ms; push to talk -> under
+3 ms; the mask 40 / 38 ms -> 19 / 25-29 ms (from sound to sound; the burst's first trace comes through after 10-14, before
+23-25); the Opus packet 20 -> 10 ms. What is left of the ~65 ms: a 10 ms packet and its encoding, the jitter buffer (27-35 ms
+on this busy machine), and two 10 ms steps where Chrome hands the sound over.
+Run: `node scripts/build.mjs && RT=1 node scripts/test-voice-latency.mjs` (as root for `RT`; `MASKS=off,m,f REPS=6`), and
+`RT=1 PULSE_SERVER=... node scripts/test-voice-echo.mjs` (its header says how to make the room).
+Round 2 (critic fixes): live, without paying for it when nobody talks.
+- **The microphone is on only while voice is used**: first until a while after the last use, since round 3 only while
+  you talk (below). Joining a game opens nothing. The mic button says "Mic starting" while the device opens (a phone
+  also buzzes shortly when it is live) and carries a small light while the microphone is on. The mask and gate are made
+  once and kept (they used to be made anew, and never went away, with each microphone).
+- **Silence is nearly free**: with DTX a connection nobody talks on sends about 5 packets and 2.6 kb/s, where it was 100
+  and 50 (before anyone has talked, between words, key up, out of range, muted). Measured side by side: the first
+  sound after silence is not later, no jitter-buffer jump (the packets' clock runs on), and recorded speech loses
+  nothing that can be told from the coding itself.
+- **A microphone that comes too late is let go of** (`vMicOpen`): voice switched off or the game left while it opened.
+- **The 1.5 s lag after a hiccup is caught before anyone hears it** (`vJb`). When a speaker's page stops for a moment
+  (the night loading, a hidden tab), the listener's browser at once *aims* for a jitter buffer of 1.5 s and keeps doing
+  so for up to a minute, but the voice only drifts there slowly while they talk. The check used to look at the delay
+  itself, so it acted when the lag was already heard (or never, if the pause went unseen). It now looks at the aim, and
+  makes the connection again in a silence.
+- `scripts/test-voice-idle.mjs` checks all of it, and three adults talking to each other.
+- A character's spoken line (52-ask) keeps clear of the names of who is talking and stays on the screen (`askPlace`).
+
+Also fixed: a quick tap on the very first press, let go while the microphone was still opening, left it sending; a
+microphone that is unplugged or taken by a phone call is replaced by the one there is.
+Not verifiable here: real phones and real networks (the jitter buffer adapts to the real line), and Chrome on Windows and
+macOS (the same echo cancelling as the Linux build tested here; the safety net is there if it is not).
+
+Round 3 (merged with the live game: hold, tap or open mic, the button alone says you talk, no voice once dead):
+- **The microphone is open only while you talk** (`vMicWant` is the one place that says so; `vMic` refuses without it).
+  Hold: from the press to letting go. Tap: from the first tap to the second. Open mic: all the time, unless muted. It
+  closes a quarter of a second after the end, when the gate has faded the last word out. Dying, another window, a hidden
+  page, leaving and switching voice off end a press or a tap for good: it never comes back on by itself. A microphone
+  that arrives after you let go is let go of.
+- **What it costs.** Every press starts the device, not only the first. The game's own part of that is about 20 ms
+  (`ptt-press`: 86-110 ms from the press to the ear, 64-86 ms for the words after it, "no change" and masks, two runs). The device's
+  part: about 0.1 s here with a real (virtual) sound card through PulseAudio; a phone or a Bluetooth headset can take
+  longer and could not be measured. The button says "Mic starting" for that time. An open mic has none of it. Keeping the
+  microphone open for some seconds after each press would take it away again: `MIC_TAIL` in 96e.
+- **Since the merge it is kept ready for 12 s after you let go** (`MIC_TAIL`, `vMicTail`), so a talk to and fro never waits
+  for the device and no first word is swallowed on a phone. Nothing is sent meanwhile and the button's light is off. Dead,
+  muted, in another window or on a hidden page it still closes at once.
+- A new microphone for every press does not let more of the others' voices back in: 18 presses each way, in turn, in the
+  echo rig on the loop: gone after 0.5 s at the latest either way, and the first half second was mostly quieter with the
+  new microphone (one press in 18 lost the canceller again for half a second; the machine was busy).
+- The echo watch adds up the seconds of several presses (it used to start again whenever the microphone closed).
+- In silence no voice is sent. What still goes out is the connection's sign of life, about 5 tiny packets a second:
+  stopping those too is what made the listener fall 1.5 s behind.
+- Tests: `scripts/test-voice-idle.mjs` (hold, tap, open mic, mute, leaving, late microphones; in the release gate),
+  dying while tapped on in `scripts/test-chat-voice.mjs`.
+
+Round 4 (a second look at the merged branch):
+- **Every press starts on the masked voice.** With the microphone closing between presses the mask began anew each time
+  and slid over from your own pitch: the first half second of every press was close to your real voice (a woman on
+  Default male: 189 Hz over the first tenth of a second, now 111; a man on Default female: 144, now 206). The very first
+  word of all, before your pitch is known, gets the fair guess at once (`scripts/test-voice-mask.mjs`).
+- **The first tap of all counts.** The browser's question about the microphone takes the focus from the page, which
+  ended the tap: allow it, and nothing was on. A tap now waits for the answer (another window still ends it, within a
+  second of the microphone coming), and a refused or lost microphone ends it, so the next tap tries again.
+- Run again after it: all voice and chat tests. An echo nobody expected is noticed after 5 s of talk (two runs of two).

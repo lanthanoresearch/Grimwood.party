@@ -18,7 +18,9 @@ function groundEnter(e) {
   if (e.mon || !e.lt || !GROUND_NOHOLD[e.lt.k]) return;
   /* laid down rather than thrown: a little way out to the side, with almost no speed */
   const s = random() < .5 ? 1 : -1, side = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
-  dropItem(e, 'lt', [side[0] * .9 + e.vel[0] * .3, .6, side[2] * .9 + e.vel[2] * .3]);
+  const it = dropItem(e, 'lt', [side[0] * .9 + e.vel[0] * .3, .6, side[2] * .9 + e.vel[2] * .3]);
+  /* knocked off something: it flies out of the hand, turning over */
+  if (it && e.tb) { it.v = [side[0] * (.7 + random()) + e.vel[0] * .8, 1.6 + random() * 1.2, side[2] * (.7 + random()) + e.vel[2] * .8]; it.w = 7 + 5 * random() }
 }
 
 /* a try to stand while you cannot: you push up on your arms, the leg will not take it, and you go back down */
@@ -116,6 +118,8 @@ function slopeAt(x, z) {
    slide where it is too steep to stand */
 function slopeMove(e, wx, wz, spd, dt) {
   if (!e.ground || e.wsw || e.state == 'tree' || e.seat || e.state == 'dead') { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); return [wx, wz, spd] }
+  /* up on a log or a deck, the ground far below has no say (a bank under it slid people off a log they walked along) */
+  if (e.pos[1] - terrainH(e.pos[0], e.pos[2]) > .3) { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); e.slid = 0; if (e.sv) e.sv = [0, 0]; return [wx, wz, spd] }
   const L = e.mon ? SLOPE.m : SLOPE.h, [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz);
   let ux = gx, uz = gz;
   e.slope = g;
@@ -127,7 +131,7 @@ function slopeMove(e, wx, wz, spd, dt) {
     { const ax = e.pos[0] + wx / wl * .7, az = e.pos[2] + wz / wl * .7, [hx, hz] = slopeAt(ax, az), u2 = (hx * wx + hz * wz) / wl; if (u2 > up) { up = u2; ux = hx; uz = hz } }
     if (up > 0) {
       /* uphill: each step lifts you, so you go slower; past the scramble you are on hands and feet */
-      const k = clamp(1 - up * L.slow - smooth(L.scram, L.climb, up) * .35, .12, 1);
+      const k = clamp(1 - up * L.slow / (e.mon ? 1 : footingOf(e)) - smooth(L.scram, L.climb, up) * .35, .12, 1);
       spd *= k;
       /* too steep to climb: the part of the push that goes up the slope gets nowhere */
       const no = smooth(L.climb - .08, L.climb + .1, up);
@@ -145,7 +149,7 @@ function slopeMove(e, wx, wz, spd, dt) {
     sv[0] += ux * a * dt; sv[1] += uz * a * dt;
     e.slid = (e.slid || 0) + dt * sl;
     /* people lose their footing on it (a slither, maybe a fall); the creature digs in */
-    if (!e.mon && e.state == 'ok' && random() < dt * 2.5 * sl) {
+    if (!e.mon && e.state == 'ok' && random() < dt * 2.5 * sl / footingOf(e)) {
       const s = .06 + .12 * sl, x = sin(e.balA ?? 0) * (e.bal || 0) + ux * s, z = cos(e.balA ?? 0) * (e.bal || 0) + uz * s;
       e.bal = hypot(x, z); e.balA = atan2(x, z);
     }

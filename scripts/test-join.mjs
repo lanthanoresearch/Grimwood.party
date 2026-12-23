@@ -16,6 +16,7 @@ import {resolve, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-join'); mkdirSync(out, {recursive: true});
 const root = resolve(new URL('..', import.meta.url).pathname);
@@ -45,12 +46,13 @@ const TIER = ['low', 'med', 'high'].includes(process.env.TIER) ? process.env.TIE
 const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 async function player(name, opts = {}, path = '') {
   const ctx = await b.newContext(opts.ctx || {viewport: {width: 1024, height: 600}});
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
-  await p.addInitScript(q => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, TIER);
+  /* (the name is there before the page starts, as a player's is: a ?join= link goes in as soon as the page can) */
+  await p.addInitScript(([q, n]) => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, [TIER, name]);
   await p.goto(url + path);
-  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
@@ -62,7 +64,7 @@ async function player(name, opts = {}, path = '') {
   /* under __T the frame loop does not run: drive the game logic (not the drawing) by hand */
   /* a step every 50 ms, but never more than half the page's time, so a loaded machine still leaves it room to answer */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
-  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({now:(performance.now()/1000).toFixed(1),rx:__rx,toasts:__toasts,lc:!!lateCover.on,ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({now:(performance.now()/1000).toFixed(1),rx:__rx,toasts:__toasts,lc:!!lateCover.on,ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   return {p, E, until, name};
 }
 const SHOTS = process.env.SHOTS != '0';
@@ -235,7 +237,7 @@ async function part3() {
      game on before Ada leaves; then the hand-over toasts below were already shown to someone else, earlier) */
   const early = srvLog.includes('game ' + code + ' host moved') || !await A.E('LB.host&&G.host');
   if (early) log('note: the server moved the host before Ada left (her page stalled): skipping the hand-over toast checks');
-  ok(/goes on without you/.test(await A.E(`askLeave();$('dlgP').textContent`)), 'leave dialog: the game keeps going for the others');
+  ok(/keeps going for the others/.test(await A.E(`askLeave();$('dlgP').textContent`)), 'leave dialog: the game keeps going for the others');
   await A.p.waitForTimeout(200);
   ok(await A.E(`document.activeElement&&document.activeElement.textContent`) == 'Stay', 'keys start on Stay, not Leave');
   await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
@@ -247,17 +249,19 @@ async function part3() {
   if (H2) {
     ok(await H2.E('LB.code') == code && await H2.E('Net.room') == code, 'the new host keeps the code');
     const others = live.filter(P => P !== H2);
-    const t1 = await others[0].E('G.t'); await sleep(2500); const t2 = await others[0].E('G.t');
+    /* (a busy machine plays it slower than the clock: what counts is that it does not stand still) */
+    const t1 = await others[0].E('G.t'); let t2 = t1; for (let k = 0; k < 10 * SLOW && t2 <= t1 + 1; k++) { await sleep(1000); t2 = await others[0].E('G.t') }
     ok(t2 > t1 + 1, 'the night goes on under the new host (time ' + t1.toFixed(1) + ' -> ' + t2.toFixed(1) + ')');
-    ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&e.ai&&e.away&&!e.own)})()`), 'the old host\'s person is run by AI (at the new host)');
+    ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&!e.ai&&!e.own&&(e.how=='left'||e.away))})()`), 'the old host\'s person dropped dead as they left, no AI (at the new host)');
     if (!early) {
     /* (a page busy elsewhere may not have read its messages yet: give it a moment) */
-    for (let i = 0; i < 40 && !/is now hosting/.test(await others[0].E(`__toasts.join('|')`)); i++) await sleep(250);
+    for (let i = 0; i < 40 && !/is hosting now/.test(await others[0].E(`__toasts.join('|')`)); i++) await sleep(250);
     const ht = await H2.E(`__toasts.join('|')+' rx '+__rx.join(',')`), ot = await others[0].E(`__toasts.join('|')+' rx '+__rx.join(',')`);
-    /* (a page on a loaded machine can stall so long that the server takes its leaving as a drop: then "Ada dropped out") */
-    const hok = /Ada (left|dropped out)\b[^|]*You are hosting now/.test(ht);
+    /* (a page on a loaded machine can stall so long that the server takes its leaving as a drop: then "Ada disconnected") */
+    const hok = /Ada (left the game|disconnected)\b[^|]*You are hosting now/.test(ht);
     ok(hok, 'the new host is told in one toast that Ada left and they host now' + (hok ? '' : ' (saw: ' + ht + ')'));
-    ok(/is now hosting/.test(ot), 'the others are told who hosts now' + (/is now hosting/.test(ot) ? '' : ' (saw: ' + ot + ')'));
+    const ook = /Ada (left the game|disconnected)\. \w+ is hosting now/.test(ot);
+    ok(ook, 'the others are told in one line who left and who hosts now' + (ook ? '' : ' (saw: ' + ot + ')'));
     }
     await others[0].until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}')})()`, 'still listed under Open games after the handover', 12000);
     /* the new host vanishes (closes the tab): after a few seconds someone else hosts */
@@ -267,7 +271,7 @@ async function part3() {
     if (H3) {
       live = [H3];
       await H3.until(`othersHere()==0`, 'the others are gone', 15000);
-      ok(/ends the game/.test(await H3.E(`askLeave();$('dlgP').textContent`)), 'the last real player is told it closes the entire game');
+      ok(/close the entire game/.test(await H3.E(`askLeave();$('dlgP').textContent`)), 'the last real player is told it closes the entire game');
       await shot(H3, 'leave-last');
       await H3.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
       await H3.p.waitForTimeout(800);

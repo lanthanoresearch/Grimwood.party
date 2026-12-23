@@ -12,6 +12,7 @@ import {resolve, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-modes-live'); mkdirSync(out, {recursive: true});
 const PARTS = (process.argv[3] || '1,2,3').split(',').map(Number);
@@ -35,17 +36,17 @@ const DESK = {viewport: {width: 1280, height: 720}}, PHONE = {viewport: {width: 
 const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
 const SPY = `window.__tones=[];{const t0=modeTone;modeTone=(k,v)=>{__tones.push(k);t0(k,v)}}{const t0=toast;toast=(t,...a)=>{(window.__toasts=window.__toasts||[]).push(String(t));return t0(t,...a)}}`;
 async function player(name, ctxOpt = DESK) {
-  const ctx = await b.newContext(ctxOpt), p = await ctx.newPage();
+  const ctx = await b.newContext(ctxOpt), p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon|AudioContext/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
-  await p.goto(url, {timeout: 180000});
-  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await p.goto(url, {timeout: 180000 * SLOW});
+  await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1;${SPY}`); await E(DRIVE);
-  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,jn:$('jn')&&$('jn').textContent,toasts:(window.__toasts||[]).slice(-4),screens:['menu','play','lobby','end','dlg'].filter(i=>$(i)&&!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,jn:$('jn')&&$('jn').textContent,toasts:(window.__toasts||[]).slice(-4),screens:['menu','play','lobby','end','dlg'].filter(i=>$(i)&&!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'online and signed in', 60000);
   return {p, E, until, name};
 }

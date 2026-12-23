@@ -2,7 +2,7 @@
 # Fetches the CC0 MakeHuman source data the human bake needs (base mesh, skeleton, weights,
 # a handful of targets, eye proxy) with a sparse, blob-less clone. About 25 MB on disk.
 # Usage: sh scripts/human/fetch-makehuman.sh [dir]   (default: .cache/makehuman)
-# Then:  python3 scripts/human/bake_human.py [dir]
+# Then:  python3 scripts/human/bake_human.py [dir] && node scripts/human/modest.mjs
 set -e
 D=${1:-.cache/makehuman}
 if [ ! -d "$D/.git" ]; then

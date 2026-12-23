@@ -78,4 +78,9 @@
  .mt{min-height:clamp(60px,8.6vh,82px);font:400 clamp(11.5px,3.15vw,17px)/1.1 var(--sans);gap:7px;padding:5px 1px}
  .mshare{min-height:clamp(50px,7vh,64px);font-size:22px}
 }
+/* tall enough: the same even two by two as on a wide screen, with room for the words */
+@media (max-aspect-ratio:4/5) and (min-height:760px){
+ .mtiles{grid-template-columns:1fr 1fr}
+ .mt{flex-direction:row;justify-content:flex-start;gap:12px;min-height:clamp(48px,6.6vh,64px);padding:0 14px;font:400 clamp(16px,4.5vw,21px)/1 var(--serif);text-align:left}
+}
 @media (max-width:620px){.mt .badge,.mb .badge{right:-4px}}
