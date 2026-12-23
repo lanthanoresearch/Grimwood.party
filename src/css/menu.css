@@ -106,7 +106,7 @@ button:disabled{cursor:default}
 /* on a phone, either way up, the line itself is the gauge: the bar fills the whole line behind the words, so it can be
    read at arm's length and the letters get the room */
 @media(max-aspect-ratio:4/5),(max-height:500px){
- .st{position:relative;isolation:isolate;column-gap:5px;padding:0 6px;margin:0;font-size:min(var(--sf),calc(var(--rh)*.74));grid-template-rows:minmax(0,1fr)}
+ .st{position:relative;isolation:isolate;column-gap:5px;padding:0 6px;margin:0;font-size:min(var(--sf),calc(var(--rh)*.74));grid-template-rows:auto;align-content:center;align-items:baseline}
  .st.on.good,.st.on.bad{background:none}
  .sbar{position:absolute;inset:1px 0;grid-area:auto;height:auto;z-index:-1;background:rgba(236,229,214,.055)}
  .sb0{background:rgba(236,229,214,.17)}.std,.stv{text-shadow:0 0 2px #0a0c0a,0 1px 3px #0a0c0a}
