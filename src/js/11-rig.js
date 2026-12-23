@@ -52,7 +52,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(crawl)this.cw=(this.cw||0)+v*dt*5.5;const cw=this.cw||0;
   let pitch=lerp(this.lean,lerp(.74+.03*sin(w2*2),1.02+.17*sin(w2+1.2),qr),qd),hipH=J.pel[1]-(M?.06:.022)-this.crouch*(M?.2:.33)-run*(M?.1:.05);
   let bob=M?.03*walk*cos(w2*2):walk*(.0115*(1-run)*cos(w2*2)+.026*run*cos(w2*2+2.6))*(1-.35*this.crouch);if(M)bob=lerp(bob,lerp(.022*cos(w2*2)*walk,.12*sin(w2+.6),qr),qd);if(qd)hipH=lerp(hipH,lerp(.97,.93,qr)-this.crouch*.16,qd);
-  const br=sin(c*(M?1.6:1.9)+(e.seed||0))*(M?.012:.006);let sway=-sin(w2+(M?0:.4))*.028*walk*(1-run*.6);
+  const br=M?sin(c*1.6+(e.seed||0))*.012:this.breathe(e,dt)/* 16c-breath */;let sway=-sin(w2+(M?0:.4))*.028*walk*(1-run*.6);
   if(v<.2)sway+=sin(c*.7)*.008;/* standing still, the weight settles onto one leg and later the other, and other people glance about */this.idl=v<.25&&!air&&!tree&&dw<.1&&!e.anim&&!e.act?(this.idl||0)+dt:0;const idw=!M&&this.idl>1.4;if(idw){if(!(this.wsT>0)){this.wsT=3.5+random()*4.5;this.wsG=this.wsG>0?-1:1}this.wsT-=dt;if(e!==G.me&&!(this.glT>0)){this.glT=2.5+random()*5;this.glA=(random()-.5)*1.9}this.glT-=dt}this.wsh=damp(this.wsh||0,idw?this.wsG:0,1.5,dt);this.gl=damp(this.gl||0,idw&&e!==G.me&&this.glT<1.3?this.glA:0,2.6,dt);sway+=(this.wsh||0)*.032;
   const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,kne=!M&&e.use&&e.use.k=='treat'?1:0;this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=damp(this.kn||0,kne||(e.act&&(e.act.k=='take'&&(e.act.y??.2)<.75||e.act.k=='snuff'&&e.act.t<.7))?1:0,e.act?9:6,dt);const sit=smooth(0,1,this.sit),kn=smooth(0,1,this.kn);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms||1;
   this.seatK=damp(this.seatK||0,seat,seat?5:6,dt);const sk=smooth(0,1,this.seatK);if(!M&&sk>0){hipH=lerp(hipH,.10+(e.seat?e.seat[1]-e.pos[1]:.44),sk);pitch=lerp(pitch,.10+.02*sin(c*.6),sk);bob*=1-sk;sway*=1-sk}
@@ -136,7 +136,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    this.limb(i?14:11,hip,kn,pole);this.limb(i?15:12,kn,a2,pole);this.limb(i?16:13,a2,ba,up)}
   /* arms */
   const CR=(v)=>add(P.che,m3v(Rc,v));
-  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=rel(P.che,Rc,'che','sh'+s);let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,gmin=0;
+  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,gmin=0;
    const sw=sin(w2+(i?0:PI))*walk;
    if(M){const reach=this.l[0]+this.l[1];t=CR([sg*(.62-.1*walk),-.74,.34+sw*.3]);hd=[0,-1,.1];
     /* the hand that takes up something small leaves the ground over a moment */const kc=this.kc||(this.kc=[1,1]);kc[i]=damp(kc[i],e.carry&&i==1&&!e.carryBig?0:1,8,dt);const qh=qd*kc[i];if(qh>.02){/* knuckles: the long arms carry half the weight */const H=this.hd[i],p2=frac(ph+lerp(.75-i*.5,.52+i*.16,qr)),d2=lerp(.62,.4,qr),lead=lerp(.16,.42,qr),WH=.17;const hm=[sh[0]+fw[0]*lead+lf[0]*sg*.05,0,sh[2]+fw[2]*lead+lf[2]*sg*.05];const ev=e.vel;

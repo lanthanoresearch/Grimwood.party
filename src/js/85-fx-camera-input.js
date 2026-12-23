@@ -96,7 +96,7 @@ function logic(dt){
  fenced('grips',grips);for(const e of G.ents){if(e.state=='dead'&&e.frozen||e.away&&lvStill(e,dt)/* disconnected: a still figure (94c-leave) */)continue;try{if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}catch(x){oops(e.mon?'monster pose':'person pose',x)}}
  fenced('water fx',waterFx,dt);/* ripples, splashes, bubbles (48-water-look) */
  for(const g of G.gibs)fenced('gib',gibStep,g,dt);for(const b of G.blood)b.k=min(1,b.k+dt*.5);
- FX.parts=FX.parts.filter(p=>{p.age+=dt;if(p.age>p.life)return false;p.v[1]-=p.g*dt;p.p=madd(p.p,p.v,dt);p.s+=p.gr*dt;/* a drop that lands is a spot on the ground */if(p.land&&p.v[1]<0&&p.p[1]<terrainH(p.p[0],p.p[2])+.01){if(p.land>0)pool(p.p,p.land);return false}return true});dripFx(dt);FX.lights=FX.lights.filter(l=>(l.t-=dt)>0);FX.shake=max(0,FX.shake-dt*.9)}
+ FX.parts=FX.parts.filter(p=>{p.age+=dt;if(p.age>p.life)return false;p.v[1]-=p.g*dt;p.p=madd(p.p,p.v,dt);p.s+=p.gr*dt;/* a drop that lands is a spot on the ground */if(p.land&&p.v[1]<0&&p.p[1]<terrainH(p.p[0],p.p[2])+.01){if(p.land>0)pool(p.p,p.land);return false}return true});dripFx(dt);breathFx(dt);FX.lights=FX.lights.filter(l=>(l.t-=dt)>0);FX.shake=max(0,FX.shake-dt*.9)}
 const CUTL=13.5;
 function specList(){const me=G.me,sm=G.setup&&(G.setup.solo||G.setup.opt.specM!==false);/* (someone who got out of the woods (55-modes) is not there to watch) */const V=G.ents.filter(x=>x!==me&&!x.out&&(!x.mon||sm||me&&me.mon));return[...(me&&!me.out?[me]:[]),...V.filter(x=>alive(x)&&!x.mon),...V.filter(x=>x.mon),...V.filter(x=>!alive(x)&&!x.mon)]}
 /* remembers who, not which number, so a death does not throw you onto someone else */

@@ -174,7 +174,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
     /* their own face, near enough to know them by it (16b-face) */
     const ps = d < (hq ? 12 : Q === QUAL.low ? 6 : 8) && P !== PR.chH ? personShape(A) : null, X = r.ex || [0, 0, 0];
-    setU(P, {uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0]});
+    setU(P, {uBr: r.bre || 0, uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0]});
     const bodyVA = va => { gl.bindVertexArray(va); shapeBind(va, ps); setU(P, {uFace: ps ? 1 : 0}) };
     const nh = P === PR.ch && nearHands(e, d);
     const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0, uFace: 0}); drawHands() };

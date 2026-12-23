@@ -47,12 +47,13 @@ Rig.prototype.fingers = function (e, dt) {
     const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
     /* a hand that lets go or takes hold changes pose over a moment, never in one frame */
     const want = handPose(C, GR ? GR.r : null, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
-    const live = this.rag ? 0 : 1, tr = GR || !live ? 0 : .012;
+    const live = this.rag ? 0 : 1, fear = (this.ex ? this.ex[0] : 0) * (GR ? .006 : .02), tr = GR || !live ? 0 : .012;
     for (let q = 0; q < 15; q++) P[q] += (want[q] - P[q]) * kq;
     for (let f = 0; f < 5; f++) {
       const F = ch[f];
       /* fingers at rest are never quite still */
-      const w = tr * sin(c * (.9 + .13 * f) + f * 1.7 + s * 2), th = [P[f * 3] + w, P[f * 3 + 1] + w * 1.6, P[f * 3 + 2] + w];
+      /* and they shake when afraid */
+      const w = tr * sin(c * (.9 + .13 * f) + f * 1.7 + s * 2) + live * fear * sin(c * 43 + f * 2.1 + s) * (.6 + .4 * sin(c * 5.3 + s)), th = [P[f * 3] + w, P[f * 3 + 1] + w * 1.6, P[f * 3 + 2] + w];
       let T = null;
       for (let k = 0; k < 3; k++) {
         const R = m4rot(F.j[k], F.a[k], th[k]);

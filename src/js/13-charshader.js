@@ -12,7 +12,7 @@ layout(location=12)in vec2 cV;/* under clothes (14d-cover): x drawn in under the
 uniform mat4 uVP,uB[${nb}];
 uniform int uKind;
 layout(location=15)in vec4 cF;/* near people (16b-face): where on the face's skin map, and how much of it is there */
-uniform vec4 uMorph,uHair,uCover,uEx;uniform float uFace;
+uniform vec4 uMorph,uHair,uCover,uEx;uniform float uFace,uBr;
 uniform float uBlink,uTime,uTorn;uniform vec4 uSway;
 out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out vec4 vF;out float vAO,vHd;
 ${hangGLSL()}
@@ -21,6 +21,8 @@ void main(){
     what the face feels: fear, strain, lips forward */
  vec4 mw_=uFace>.5?vec4(1.,uEx.xyz):vec4(uMorph.x,max(uMorph.y,0.),max(-uMorph.y,0.),uMorph.w);
  vec3 p=cP+(m0*mw_.x+m1*mw_.y+m2*mw_.z+m3*mw_.w+m4*uBlink)*1e-4;vF=cF;
+ /* a breath: the ribs widen and rise, under everything worn alike (16c-breath) */
+ if(uBr>0.){float bw=smoothstep(1.02,1.2,cP.y)*smoothstep(1.46,1.33,cP.y)*smoothstep(.23,.16,abs(cP.x))*uBr;p+=vec3(cP.x*5.,.3,.25+.75*smoothstep(-.03,.09,cP.z))*bw;}
  vec3 n=cN.xyz;
  if(uKind==0&&cM.x*255.<4.5){
   /* hair, beards and coverings sit on the skin: push the surface out where they are */

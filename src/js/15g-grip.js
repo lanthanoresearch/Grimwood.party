@@ -80,7 +80,8 @@ function gripFit(r) {
     e += 6 * abs(g) + (g < -.002 ? .4 : 0) + 2 * abs(g2) + (g2 < -.003 ? .4 : 0);
     for (const X of [idx, mid]) for (const s of [p, J[3], q]) for (let k = 0; k < 3; k++) { const d = seg(s, X[k], X[k + 1]) - .0172; if (d < 0) e += -d * 14 }
     /* it lies along the rod towards the index finger's side, not across the little finger */
-    e += .006 * max(0, a) + .02 * abs(c - .6) + .012 * abs(b - .4) + 6 * abs(off(J[3]) - r - .007);
+    e += .006 * max(0, a) + .02 * abs(c - .6) + .012 * abs(b - .4) + 6 * abs(off(J[3]) - r - .007)
+      + .09 * max(0, dot(norm(sub(J[3], J[1])), ax) - .1);   // round it, not up along it
     if (e < best) { best = e; v[0] = [a, b, c] }
   }
   GRIPFIT.set(key, v); return v;
