@@ -216,7 +216,8 @@ const SCREENS = [
 
 const errs = [], bad = [];
 let total = 0;
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+const launch = () => chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+let b = await launch();
 const vps = VP.filter(v => !vpOnly.length || vpOnly.includes(v[0]));
 const devs = [0, 1].filter(t => vps.some(v => v[3] == t));
 /* everything closed, back on the main menu (a night goes on: the next screen of the night uses it) */
@@ -230,6 +231,7 @@ const RESET = night => `for(const f of [()=>{$('load').hidden=true},()=>updHide(
 const done = new Set();
 /* the whole run in one page, from where a crashed try stopped */
 async function run() {
+  if (!b.isConnected()) b = await launch();
   const ctx = await b.newContext({viewport: {width: vps[0][1], height: vps[0][2]}, deviceScaleFactor: 1});
   const p = await ctx.newPage();
   try {
@@ -289,7 +291,8 @@ async function run() {
 for (let tries = 0; ; tries++) {
   try { await run(); break }
   catch (e) {
-    if (tries >= 2 || !/crash|closed|Target/i.test(e.message)) throw e;
+    if (tries >= 4 || !/crash|closed|Target/i.test(e.message)) throw e;
+    await new Promise(r => setTimeout(r, 20000));
     console.log(`  (the page was lost: ${e.message.split('\n')[0]}; opening it again)`);
   }
 }
@@ -374,6 +377,7 @@ function FIT() {
         const L = [...g.getClientRects()].filter(r => r.width > .5); if (L.length > 1 && L[L.length - 1].top > L[0].top + 2) out.push(`${name(p)} ${txt} breaks the word ${m[0]}`);
       }
     }
+    for (const e of document.querySelectorAll('#pcCode,#code')) if (shown(e) && e.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(e); const L = [...g.getClientRects()].filter(r => r.width > .5); if (L.length > 1 && L[L.length - 1].top > L[0].top + 2) out.push(`${name(e)} "${e.textContent}" is on two lines`) }
     /* a code's box shows all its letters (other fields scroll as you write) */
     const ci = document.getElementById('codeIn'); if (ci && shown(ci) && ci.scrollWidth > ci.clientWidth + 1) out.push(`#codeIn "${ci.value}" wider than its box: ${ci.scrollWidth} > ${ci.clientWidth}`);
     /* 4. half covered by something else, or two texts over each other. What is under each point, painted or not by

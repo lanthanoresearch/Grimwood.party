@@ -162,3 +162,10 @@ body:has(#hud[hidden]) #aimdot,body:has(#hud[hidden]) #aimring,body:has(#hud[hid
  #end:has(#ewho:not([hidden]))>.lsm{display:none}
  .rp:has(>#ewho:not([hidden])){max-height:calc(100dvh - var(--pad)*2 - var(--st) - var(--sb))}
 }
+/* the chat panel's tabs: whole words on one line; with large text, or on the smallest phones, without their pictures */
+.chpt button{padding:0 10px}.chpt button span{white-space:nowrap}
+@media (min-width:601px){html.tx2 .chpt button svg{display:none}}
+@media (min-width:601px) and (max-width:760px){.chpt button svg{display:none}}
+/* the game's code on the pause screen: four letters on one line, wide ones too */
+.pcc{white-space:nowrap}
+@media (max-width:430px) and (max-aspect-ratio:4/5){ .pcbox .pcc{font-size:min(38px,9.4vw);letter-spacing:.06em} }
