@@ -68,7 +68,9 @@ function sfx(n, p, v = 1, o = {}) {
   const X = AU_SX[n] || {}, vol = D[1] * v * k * (X.k || 1); let bank = D[0], rate = X.rate ? X.rate[0] + random() * X.rate[1] : .94 + random() * .12, who;
   /* it calls with the voice of someone it has killed */
   if (n == 'mimic' && AU.rec.mimic_m) bank += '_' + auSex(auEnt(o.id) || { id: o.id });
-  if (X.vo) { who = o.id || 0; bank += '_' + auSex(auEnt(o.id) || { id: who }); rate = .95 + ((who * 37) % 10) * .011 + random() * .04 }
+  if (X.vo) { who = o.id || 0; bank += '_' + auSex(auEnt(o.id) || { id: who }); rate = .93 + ((who * 37) % 11) * .0135 + random() * .025 }
+  /* one owl lives in a wood: a tawny one or a horned one, all night */
+  else if (n == 'owl') who = (WIL.seed || 0) & 1;
   else if (n == 'snap' && v >= 1) bank = 'snap_big';
   else if (n == 'stab' || n == 'thud') bank = auWeapon(p) || bank;
   const h = X.h ?? 1.2, pos = p && !mine ? [p[0], p[1] + h, p[2]] : null;

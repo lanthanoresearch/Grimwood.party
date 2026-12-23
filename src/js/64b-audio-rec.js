@@ -3,7 +3,7 @@
    fetched one after the other once sound is on, the voices first. Until a group is there, or if it never comes, the lab's
    own sound plays: nothing waits for them. The browser decodes them off the main thread; clips are pieces of one long
    buffer, never copied. What a recording replaces is let go again. */
-const AU_RECORDER = { on: 0, order: ['men', 'women', 'steps', 'beast', 'things', 'woods', 'music'] };
+const AU_RECORDER = { on: 0, order: ['men', 'women', 'steps', 'beast', 'things', 'water', 'wild', 'woods', 'music'] };
 async function auRecStart() {
   if (AU_RECORDER.on || AU.offline || window.__noRec) return; AU_RECORDER.on = 1;
   /* on a connection that is paid by the megabyte the lab's sounds stay */
@@ -15,7 +15,7 @@ async function auRecStart() {
 async function auRecLoad(g) {
   const [size, ver, rate, banks] = AU_REC[g], r = await fetch('assets/audio/' + g + '.mp3?v=' + ver); if (!r.ok) throw 0;
   const raw = await r.arrayBuffer(); if (raw.byteLength != size) throw 0;   // cut off on the way
-  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, 1, rate || auCfg().rate);
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, 1, rate || (auLow() && /^(water|wild|woods)$/.test(g) ? 16000 : auCfg().rate));   // (long and dull: a phone keeps them at half the memory)
   auRecTake(g, banks, await new Promise((ok, no) => { const p = o.decodeAudioData(raw, ok, no); p && p.catch && p.catch(no) }));
 }
 /* a decoder may add some silence in front: the click at .05 s says how much */

@@ -34,6 +34,22 @@ for (const q of ['low', 'high']) {
   }
   await E(`S.music=false;AUM.bed=AUM.deep=AUM.air=AUM.note=0;const n0=AU.vs.filter(v=>v.o.bus=='music'&&!v.o.loop).length;__go(1);window.__n=AU.vs.filter(v=>v.o.bus=='music'&&!v.o.loop).length-n0;S.music=true;0`);
   need(await E('__n') <= 0, `${q}: with the music off nothing of it is played`);
+  /* the water: the sounds made here play until the recordings are there, then those; both only once */
+  await E(`WAU.ready=0;WAU.gen=null;WAU.voices=[];WAU.buf={};window.__w=AU.rec.wa_flow;delete AU.rec.wa_flow;for(let i=0;i<80;i++)waterAudioTick([0,2,0]);AU.rec.wa_flow=__w;0`);
+  const w0 = await E(`WAU.ready==1&&!WAU.rec&&WAU.voices.length`); await E(`waterAudioTick([0,2,0]);0`);
+  need(w0 == 5 && await E(`WAU.rec&&WAU.voices.length==5&&WAU.voices.every(v=>[...AU.rec.wa_flow,...AU.rec.wa_rapids,...AU.rec.wa_lap].some(c=>c.b===v.s.buffer))&&!Object.keys(WAU.buf).length`), `${q}: the water is the recorded one`);
+  /* who screams, runs: the scream goes with them. And one person is one throat: ten times 'pant' is one person panting */
+  await E(`window.__e=G.ents;G.ents=[{id:501,pos:[14,2,-6],ap:{sx:1}},{id:502,mon:1,pos:[14,2,-6]}];AU.vs.filter(v=>!v.o.loop).forEach(v=>auStop(v,.01));0`);
+  for (const [n, id] of [['scream', 501], ['roar', 502]]) {
+    const far = await E(`(()=>{const e=auEnt(${id}),v=sfx('${n}',e.pos,1,{id:${id}});let m=0;for(let i=0;i<40;i++){e.pos[0]-=.2;audioTick(.025,__st);m=Math.max(m,dist(v.pos,add(e.pos,[0,1.5,0])))}return m})()`); need(far < 1.8, `${q}: a ${n} stays with whoever makes it (at most ${far.toFixed(1)} m behind)`);
+  }
+  await E(`AU.vs.filter(v=>!v.o.loop).forEach(v=>auStop(v,.01));AU.thr.clear();0`); let pants = 0, heard = 0;
+  for (let i = 0; i < 8; i++) { heard += await E(`sfx('pant',[4,2,0],.8,{id:501})?1:0`); await p.waitForTimeout(700); pants = Math.max(pants, await E(`(()=>{const P=new Set(AU.rec.pant_f.map(c=>c.off+c.dur));return AU.vs.filter(v=>v.fol&&v.fol.id==501&&!v.dying).length})()`)) }
+  need(pants <= 1 && heard > 1, `${q}: one person pants once at a time (${heard} of 8 played, ${pants} at once)`);
+  need(await E(`(()=>{const a=sfx('scream',[4,2,0],1,{id:501}),b=sfx('pant',[4,2,0],1,{id:501}),c=sfx('grunt',[4,2,0],1,{id:501});return !!a&&!b&&!c&&!a.dying})()`), `${q}: nobody pants through their own scream`);
+  await E(`G.ents=__e;0`);
+  /* people do not share one take: neighbours scream with different voices */
+  need(await E(`[['scream_f',6],['scream_m',4],['hurt_f',4],['hurt_m',4]].every(([k,n])=>new Set(Array.from({length:n},(_,i)=>auPick(k,i+2).w)).size==n)`), `${q}: six women and four men with voices of their own`);
   /* the same person always has the same voice, another one another */
   need(await E(`['scream_m','hurt_m','scream_f','hurt_f'].every(k=>{const v=w=>new Set(Array.from({length:12},()=>auPick(k,w).w)),s=new Set();for(let i=0;i<6;i++){if(v(i).size!=1)return false;s.add([...v(i)][0])}return s.size>1})`), `${q}: one person, one voice`);
   /* a very loud minute: no more voices than allowed, and all is given back */

@@ -19,12 +19,14 @@ function auMusic(dt, ear, fwd, S_) {
   AUM.sT -= dt;
   if (hunt && !AUM.seen && AUM.sT <= 0) { AUM.sT = .3; if (S_.mons.some(m => !m.mine && auSees(ear, fwd, m))) { AUM.seen = 1; AUM.st = now + 38; sfx('sting_big'); auDuck(.4, 1.4) } }
   if (S_.dread > .45 && !(AUM.st > now)) { AUM.st = now + 38; sfx('sting') }
-  const M = (k, bank, v) => auEmit(k, bank, null, v, { bus: 'music', send: 0, tc: 1.2 }), T_ = AUM.ten, play = !!AU.rec.mu_bed;
+  /* in a storm it plays up a little, or nobody would know it is there; it stays well under the wind */
+  const lift = 1 + .8 * smooth(.35, .9, wxAt().w + .4 * wxAt().r);
+  const M = (k, bank, v) => auEmit(k, bank, null, v * lift, { bus: 'music', send: 0, tc: 1.2 }), T_ = AUM.ten, play = !!AU.rec.mu_bed;
   M('mLow', 'mu_low', (play ? .04 : .07) + (play ? .3 : .45) * T_);
   if (!play) { M('mMenu', 'mu_menu', menu || G.phase == 'res' ? .3 : 0); M('mMid', 'mu_mid', .3 * smooth(.25, .7, T_)) }
   else if (auVol('volMusic') > 0) {
     M('mNear', 'mu_near', .75 * smooth(.35, .85, T_));
-    const hush = 1 - .8 * smooth(.3, .8, wxAt().calm) * (1 - T_), P = (bank, v, pan, o) => auPlay(auPick(bank), { bus: 'music', send: 0, pri: 3, vol: v * hush, pan: (random() * 2 - 1) * pan, ...o });
+    const hush = 1 - .8 * smooth(.3, .8, wxAt().calm) * (1 - T_), P = (bank, v, pan, o) => auPlay(auPick(bank), { bus: 'music', send: 0, pri: 3, vol: v * hush * lift, pan: (random() * 2 - 1) * pan, ...o });
     /* one timer for each kind of piece; less often in a night than in the menu, more often with danger */
     const due = (k, lo, hi) => { AUM[k] -= dt * (1 + T_); if (AUM[k] > 0) return false; AUM[k] = lo + random() * (hi - lo); return true };
     if (due('bed', 8, 13)) { P('mu_bed', .5 + .4 * T_, .35); if (!menu && random() < .4 - .4 * T_) AUM.bed += 6 + random() * 12 }

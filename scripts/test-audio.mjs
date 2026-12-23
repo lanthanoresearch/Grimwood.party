@@ -23,6 +23,8 @@ const SCENES = {
   chase: {dur: 14, wx: {w: .3}, step: WALK.replaceAll('SP', '4.6') + `me.en=max(5,60-t*5);` + RUNS.replaceAll('DMIN', '6').replaceAll('D0', '45').replaceAll('V', '5') + `;if(t>9&&!st.r){st.r=1;sfx('roar',m.pos,1,{id:m.id})}`},
   attack: {dur: 10, wx: {w: .3}, step: `m.pos=at(3);[[1,'leap'],[1.4,'growl'],[1.6,'latch'],[1.9,'scream',1],[2.6,'rip'],[3.2,'crunch'],[4,'hurt',1],[4.6,'stab'],[5,'mdown'],[6,'scream',1],[7,'fall']].forEach(([a,n,v],i)=>{if(t>a&&(st.i||0)<=i){st.i=i+1;sfx(n,v?me.pos:m.pos,1,{id:v?me.id:m.id,mine:v?1:0})}})`},
   guns: {dur: 9, wx: {w: .3}, step: `if(t>1&&!st.a){st.a=1;sfx('shot',me.pos,1,{mine:1})}if(t>3.5&&!st.b){st.b=1;sfx('shot',me.pos,1,{sg:1,mine:1})}if(t>6&&!st.c){st.c=1;sfx('shot',at(110),1,{})}`},
+  /* at the rapids, and somebody goes in: splash, wading, swimming, under and up again */
+  water: {dur: 14, wx: {w: .3}, water: 1, step: `if(AUE.w.open>=0)[[3,'splash',.6],[4,'wade',.5],[4.7,'wade',.6],[6,'splash',1.6],[7.5,'swim',.6],[8.6,'swim',.6],[10,'plunge',1],[11,'bubbles',.7],[12.2,'gasp',.8]].forEach(([a,k,s],i)=>{if(t>a&&(st.i||0)<=i){st.i=i+1;WATER_EV.push({t:k,x:me.pos[0]+2,y:me.pos[1],z:me.pos[2]-3,s})}})`},
   everything: {dur: 9, wx: {w: .9, r: .8, wet: 1}, step: `m.pos=at(3);if((st.q=(st.q||0)+dt)>.12){st.q=0;const L=['roar','scream','shot','snap','growl','hurt','mstep','land','thunder'];sfx(L[(st.j=(st.j||0)+1)%L.length],at(2+st.j%5),1,{id:st.j,sg:1})}`},
 };
 /* in the page: everything a scene needs, on an engine of its own */
@@ -30,16 +32,18 @@ const RUNNER = `window.__scene=async(q)=>{
   /* the same dice for every build */
   let sd=7;const R0=Math.random;Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const off=new OfflineAudioContext(2,${SR}*q.dur,${SR}),go=off.resume.bind(off);Object.defineProperty(off,'state',{get:()=>'running'});off.resume=()=>Promise.resolve();
-  const AC=window.AudioContext;window.AudioContext=function(){return off};AU.ctx=null;AU.L=AU.rv=null;AU.st=-1e9;AU.wp=20;AU.irBusy=0;if(!AU.bus)AU.vs=[];audioInit();window.AudioContext=AC;
+  const AC=window.AudioContext;window.AudioContext=function(){return off};AU.ctx=null;AU.L=AU.rv=null;AU.st=-1e9;AU.wp=20;AU.irBusy=0;if(typeof WAU!='undefined'){WAU.ready=0;WAU.voices=[];WAU.gen=null;WAU.t=-9;WATER_EV.length=0}if(!AU.bus)AU.vs=[];audioInit();window.AudioContext=AC;
   if(typeof AUB!='undefined'){Object.assign(AUB,{next:0,hnext:0,ex:0,fear:0,hurt:0,dz:0,ring:0,deadT:0});Object.assign(AUM,{ten:0,seen:1,st:-1e9,wph:20,mb:0,bed:1.5,deep:5,air:9,note:7,pair:0})}
   WXN.force=q.wx?{w:.3,r:0,f:0,calm:0,hush:0,wet:0,shut:0,fl:0,...q.wx}:null;WXN.nowT=null;WXN.bolts=[];
-  const me=G.me,m=G.phase=='play'?monsters()[0]:null,ear=me?add(me.pos,[0,1.62,0]):[0,terrainH(0,0)+2,0],st={},dt=1/40;
+  const me=G.me,m=G.phase=='play'?monsters()[0]:null,back=me&&[...me.pos];
+  if(q.water){let b=null;for(let a=0;a<6.2&&!b;a+=.3)for(let r=60;r<900&&!b;r+=60)b=waterFlowSources(cos(a)*r,sin(a)*r,60).find(s=>s.kind=='rapids')||null;if(b)me.pos=[b.x+5,b.y+.6,b.z+3];else throw new Error('no rapids')}
+  const ear=me?add(me.pos,[0,1.62,0]):[0,terrainH(0,0)+2,0],st={},dt=1/40;
   const at=d=>{const x=me.pos[0]+d*.3,z=me.pos[2]-d*.95;return[x,terrainH(x,z),z]};if(me){me.vel=[0,0,0];me.en=100;me.life=100;if(me.lt)me.lt.lit=0}if(m)m.pos=at(300);
   const step=eval('(st,t,dt,me,m,at)=>{'+(q.step||'')+'}');
   for(let k=1;k*dt<q.dur-.01;k++)off.suspend(k*dt).then(()=>{try{const t=k*dt;step(st,t,dt,me,m,at);
     let dread=0;if(m){const d=dist(m.pos,me.pos),v=hypot(m.vel[0],m.vel[2]);dread=smooth(34,5,d)*(v>4||d<9?1:.35);if(d>200)dread=0}
-    audioTick(dt,{ear,fwd:norm([.3,0,-.95]),time:t,torch:0,dread,live:1,mons:m?[m]:null})}catch(e){window.__err=e.stack}finally{go()}});
-  const b=await off.startRendering();Math.random=R0;AU.ctx=null;if(window.__err)throw new Error(window.__err);
+    audioTick(dt,{ear,fwd:norm([.3,0,-.95]),time:t,torch:0,dread,live:1,mons:m?[m]:null});if(q.water)waterAudioTick(ear)}catch(e){window.__err=e.stack}finally{go()}});
+  const b=await off.startRendering();Math.random=R0;AU.ctx=null;if(back)me.pos=back;if(window.__err)throw new Error(window.__err);
   const enc=i=>{const u=new Uint8Array(b.getChannelData(i).buffer);let s='';for(let k=0;k<u.length;k+=32766)s+=btoa(String.fromCharCode.apply(null,u.subarray(k,k+32766)));return s};return[enc(0),enc(1)]};0`;
 
 async function build(dir) {

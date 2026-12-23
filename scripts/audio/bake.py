@@ -85,14 +85,28 @@ _hp = butter(2, 120, 'hp', fs=SR, output='sos'); _hs = butter(1, 1500, 'hp', fs=
 def loud(x):
     y = sosfilt(_hp, x); y = y + .6 * sosfilt(_hs, y); n = min(len(y), int(.06 * SR)); c = np.cumsum(np.r_[0, y * y]); return np.sqrt(((c[n:] - c[:-n]) / n).max()), np.sqrt((y * y).mean())
 
+def audible(x, f=400):
+    """the loudest 60 ms of what a phone's speaker can play"""
+    y = sosfilt(butter(4, f, 'hp', fs=SR, output='sos'), x); n = min(len(y), int(.06 * SR)); c = np.cumsum(np.r_[0, y * y]); return np.sqrt(((c[n:] - c[:-n]) / n).max())
+def carry(x, want):
+    """a step that a phone can play too: more of what lies above 500 Hz until that is `want` of its loudness, and the first
+    hard hundredth of a second pressed a little, so every take can be brought to the same level"""
+    y = x
+    for g in np.arange(0, 14, .5):
+        y = near(x, 500, g)
+        if audible(y) >= want * loud(y)[0]: break
+    y = np.tanh(y / np.abs(y).max() * 1.6); return y
+
 # ---- what goes where ----
 G = {}                                        # group -> [(bank, samples, voice or None, loop?)]
 def put(group, bank, clips, who=None, lp=False):
     for x in clips: G.setdefault(group, []).append((bank, x, who, lp))
 E_ = {'step_%s' % s: 'step_earth' for s in 'leaves needles dirt gravel grass mud'.split()}
-TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
+TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'L_flow': 'wa_flow', 'L_rapids': 'wa_rapids', 'L_lap': 'wa_lap', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
 FIX = {'L_crickets': [.3, .11, .9], 'L_katydid': [.1, .055, .9], 'mu_bed': [.2, .1, .9], 'mu_deep': [.12, .1, .9], 'mu_air': [.13, .06, .9], 'mu_note': [.2, .1, .9], 'mu_near': [.2, .12, .9], 'sting_big': [.26, .1, .9], 'gust': [.32, .15, .9], 'shot_far': [.157, .05, .9], 'br_in': [.24, .1, .8], 'br_out': [.24, .1, .8], 'br_hurt': [.2, .08, .8]}
 
+# steps: how much of its loudness a phone's speaker must be able to play (what lies above 400 Hz)
+PHONE = {'step_dirt': .62, 'step_grass': .72, 'step_rock': .62, 'step_wood': .55, 'step_plank': .55, 'step_gravel': .7, 'step_mud': .7, 'step_needles': .62, 'step_splash': .7, 'step_wade': .6}
 # by whole scenes (scripts/test-audio.mjs, against the game as it was): the storm's wind weighs more on the ear than the old hiss
 TRIM = {'L_wind': .55, 'L_canopy': 1.5, 'gust': .8}
 
@@ -113,30 +127,46 @@ def voices():
     W = 'oga9/voice-clip-pack-male-adventurer-rpg/**/%s.wav'; w = lambda *n: [V(rd(W % k)) for k in n]
     put('men', 'scream_m', w('death1', 'attackbig0', 'attackbig1') + [V(cut(rd(W % 'death0'), 0, 2.2))], 2); put('men', 'hurt_m', w('hurt0', 'hurt1', 'hurt2', 'hurt4', 'hurt6'), 2)
     put('men', 'grunt_m', w('hurt3', 'hurt7', 'hurt8', 'attack1', 'attack4'), 2); put('men', 'shout_m', w('attackbig5', 'attackbig2'), 2)
+    # man 3: a scream from the chest
+    D = 'oga10/hurt-death-sound-effect-for-character/**/%d.mp3'; d = lambda *n: [V(rd(D % k)) for k in n]
+    put('men', 'scream_m', d(1, 9, 2, 10), 3); put('men', 'hurt_m', d(4, 11, 12, 17, 5), 3)
+    put('men', 'grunt_m', [fade(cut(q, 0, .36), .003, .12) for q in d(12, 4, 16)], 3); put('men', 'shout_m', [V(pitch(rd(Y % k), -2.5)) for k in ('1yell3', '1yell5')], 3)
     # woman 0
-    N = 'oga8/%s/*.ogg'; f0 = V(rd(N % 'female-scream-1')); ex = V(rd(N % 'female-exasperated-yell')); gr = segs(rd(N % 'female-hurt-grunts-groans'), -34, .25)
+    N = 'oga8/%s/*.ogg'; f0 = V(rd(N % 'female-scream-1')); gr = segs(rd(N % 'female-hurt-grunts-groans'), -34, .25)
     print('groans', [round(len(q) / SR, 2) for q in gr])
-    put('women', 'scream_f', [f0, V(pitch(f0, -1.2, .72)), V(pitch(f0, 1, .86)), ex], 0); put('women', 'hurt_f', [V(q) for q in gr[:6]], 0)
+    # (six women, each from a recording of her own; a second take of the same scream is the same woman a little higher or
+    # lower, longer or shorter)
+    put('women', 'scream_f', [f0, V(pitch(f0, -.9, .78))], 0); put('women', 'hurt_f', [V(q) for q in gr[:6]], 0)
     put('women', 'grunt_f', [fade(cut(V(q), 0, .4), .003, .14) for q in gr[-4:]], 0)
     he = [V(q) for q in segs(rd(N % 'please-help-somebody'), -30, .16, .2)]; print('please', [round(len(q) / SR, 2) for q in he])
     put('women', 'shout_f', he[1:3] + he[4:5] + he[6:8], 0)
-    # woman 1
-    sc = V(rd('Free-SFX/Owlish/**/SCREAM.opus')); hi = [V(flt(denoise(q, 20, -40), 500)) for q in segs(flt(rd('oga9/female-high-pitched-scream-sfx/*.ogg'), 400), -20, .3)]
-    print('high screams', [round(len(q) / SR, 2) for q in hi])
-    put('women', 'scream_f', [sc, V(pitch(sc, -2, .9)), V(pitch(sc, 1.5, 1.12))] + [V(pitch(q, -2.5, .85)) for q in hi[:2]], 1)
-    T = 'oga10/female-rpg-voice-starter-pack/**/Type %d/%s.wav'; r = lambda *k: [V(rd(T % q)) for q in k]
-    put('women', 'hurt_f', r((1, 'damaged1'), (1, 'damaged2'), (1, 'damaged3'), (2, 'damaged1'), (3, 'damaged1'), (3, 'damaged3')), 1)
-    put('women', 'grunt_f', r((1, 'jump1'), (1, 'jump2'), (1, 'jump3'), (2, 'damaged3')), 1)
+    sc = V(rd('Free-SFX/Owlish/**/SCREAM.opus')); put('women', 'scream_f', [sc, V(pitch(sc, -1.2, 1.18))], 1)
+    for who, (n, st, te) in enumerate((('shriek_1', -.8, .82), ('shriek_3', .8, 1.2), ('shriek_4', -1, .85)), 2):
+        q = V(flt(rd('viy/%s.ogg' % n), 160, 11000)); put('women', 'scream_f', [q, V(pitch(q, st, te))], who)
+    q = rd('sued-rs/assets/scream.ogg'); put('women', 'scream_f', [V(fade(cut(q, 0, 1.5), .003, .35)), V(fade(cut(q, 1.35, 3.1), .03, .2))], 5)
+    T = 'oga10/female-rpg-voice-starter-pack/**/Type %d/%s.wav'; r = lambda t, *k: [V(rd(T % (t, q))) for q in k]
+    put('women', 'hurt_f', r(1, 'damaged1', 'damaged3', 'attack1', 'attack3'), 1); put('women', 'grunt_f', r(1, 'jump1', 'jump2', 'attack2'), 1)
+    put('women', 'hurt_f', r(2, 'damaged2', 'damaged3', 'attack1', 'attack2'), 2); put('women', 'grunt_f', r(2, 'jump1', 'jump2', 'attack3'), 2)
+    put('women', 'hurt_f', r(3, 'damaged1', 'damaged2', 'attack2', 'jump3'), 3); put('women', 'grunt_f', r(3, 'jump1', 'jump2', 'attack1'), 3)
     put('women', 'shout_f', [V(pitch(q, 1.5)) for q in segs(rd(N % 'female-distressed-no-no-no'), -30, .25)[2:5]], 1)
+    put('women', 'shout_f', [V(pitch(q, -2)) for q in segs(rd(N % 'answer-me-0'), -30, .3, .3)[:2] + segs(rd(N % 'come-on-lets-run'), -30, .3, .3)[:1]], 2)
     # breath: the strong ones are breathed out, what lies between is breathed in
     H = 'Free-SFX/Owlish/**/Human/%s.opus'
     for sx, name in (('f', 'breath-female'), ('m', 'breath-male')):
         x = flt(denoise(rd(H % name), 14, -42), 160); e = 20 * np.log10(env(flt(x, 500, 7000), .05) + 1e-9); on = (e > e.max() - 13).astype(int); idx = np.flatnonzero(np.diff(np.r_[0, on, 0]))
-        S = [(a, b) for a, b in zip(idx[::2], idx[1::2]) if b - a > .12 * SR]; out = [x[max(0, a - int(.05 * SR)):b + int(.09 * SR)] for a, b in S]; inn = [x[b + int(.05 * SR):c - int(.02 * SR)] for (a, b), (c, d) in zip(S, S[1:]) if c - b > .15 * SR]
+        S = [(a, b) for a, b in zip(idx[::2], idx[1::2]) if b - a > .12 * SR]; out = [x[max(0, a - int(.05 * SR)):b + int(.09 * SR)] for a, b in S]; inn = [x[b + int(.05 * SR):c - int(.02 * SR)] for (a, b), (c, d) in zip(S, S[1:]) if .15 * SR < c - b < .75 * SR]
         print(name, len(out), len(inn), round(len(x) / SR, 1)); B = lambda q, hi=7000: fade(flt(q, None, hi), .05, .09); g = 'men' if sx == 'm' else 'women'
         put(g, 'br_out_h_' + sx, [B(q) for q in out[1:6]]); put(g, 'br_in_h_' + sx, [B(q) for q in inn[1:5]])
         put(g, 'br_out_c_' + sx, [B(q, 4500) for q in out[-5:-2]]); put(g, 'br_in_c_' + sx, [B(q, 4500) for q in inn[-4:-1]])
-        put(g, 'pant_' + sx, [fade(x[S[k][0] - int(.06 * SR):S[k + 3][1] + int(.12 * SR)], .05, .12) for k in (0, 3, 6)])
+        # panting: breaths that follow each other without a rest, two and a half seconds at most
+        W = []; k = 0
+        while k < len(S):
+            j = k
+            while j + 1 < len(S) and S[j + 1][0] - S[j][1] < .8 * SR and S[j + 1][1] - S[k][0] < 2.5 * SR: j += 1
+            if j > k: W.append((S[k][0], S[j][1]))
+            k = j + 1
+        W = sorted(W, key=lambda w: w[0] - w[1])[:3]; print('panting', [round(float(b - a) / SR, 2) for a, b in W])
+        put(g, 'pant_' + sx, [fade(x[max(0, a - int(.06 * SR)):b + int(.12 * SR)], .05, .12) for a, b in W])
     sb = flt(denoise(rd(H % 'scared-breathing'), 10, -45), 140); ga = segs(flt(denoise(rd(H % 'gasp1'), 12, -40), 200), -26, .2, .15); oh = flt(rd('oga4/oh-you-scared-me/*.ogg'), 120); fb = flt(rd(H % 'freakedbreath'), 160)
     print('gasps', [round(len(q) / SR, 2) for q in ga])
     ga = [ga[0], fb] + segs(cut(oh, 0, .9), -30)[:1]
@@ -184,11 +214,11 @@ def steps():
     sand = segs(flt(rd('oga9/water-splash-and-sand-footsteps/sand*.mp3'), 60), -14, .1, .1); print('sand', len(sand)); fz = [rd('oga11/fantozzis*/**/ogg/*Sand*.ogg', i) for i in range(6)]
     put('steps', 'step_gravel', [J(flt(mix((rnd(soft[i % 4]), 0, .5), (rnd(fz[i]), 0, .8), (rnd(peakwin(sand[1 + i], .05, .28)), 0, .4)), None, 8500)) for i in range(6)])
     gs = segs(flt(rd(F % 'grass_footsteps'), 60), -18, .12, .05) + [rd(F % ('grassy-footstep%d' % i)) for i in (2, 3, 4) if glob.glob(os.path.join(SRC, F % ('grassy-footstep%d' % i)), recursive=True)]; print('grass', len(gs))
-    put('steps', 'step_grass', [J(flt(mix((rnd(soft[i % 4]), 0, .45), (peakwin(q, .06, .26), 0, .8)), None, 6500)) for i, q in enumerate(gs[:7])])
+    put('steps', 'step_grass', [J(flt(mix((rnd(soft[i % 4]), 0, .4), (peakwin(q, .06, .26), 0, .7), (rnd(flt(ru[(i + 2) % 10], 900, 6000)), .004, .4)), None, 7000)) for i, q in enumerate(gs[:7])])
     put('steps', 'step_mud', [J(flt(mix((rnd(soft[i % 4]), 0, .5), (rd('oga10/25-cc0-mud-sfx/**/mud_%02d.ogg' % n), 0, .8)), None, 6000), .12) for i, n in enumerate((9, 12, 14, 16, 18, 20))])
     put('steps', 'step_rock', [J(mix((rnd(run2[2 + i * 2]), 0, .8), (rnd(heel[i % 4]), 0, .5))) for i in range(6)])
-    put('steps', 'step_wood', [J(near(mix((rnd(q), 0, .8), (rnd(heel[i % 4]), 0, .35)), 300, 5), .12) for i, q in enumerate(wood[:6])])
-    put('steps', 'step_plank', [J(near(mix((rate(q, .8), 0, .9), (rate(heel[(i + 1) % 4], .85), .0, .4), (rate(wood[(i + 2) % len(wood)], .95), .09, .3)), 300, 6), .14) for i, q in enumerate(wood[:5])])
+    put('steps', 'step_wood', [J(near(mix((rnd(q), 0, .8), (rnd(heel[i % 4]), 0, .35), (rnd(flt(heel[(i + 2) % 4], 500, 5000)), 0, .3)), 300, 5), .12) for i, q in enumerate(wood[:6])])
+    put('steps', 'step_plank', [J(near(mix((rate(q, .8), 0, .9), (rate(heel[(i + 1) % 4], .85), .0, .4), (rnd(flt(heel[(i + 3) % 4], 450, 4000)), 0, .3), (rate(wood[(i + 2) % len(wood)], .95), .09, .3)), 300, 6), .14) for i, q in enumerate(wood[:5])])
     put('steps', 'swish', [J(flt(peakwin(rd('oga12/20-rustles-dry-leaves/**/rustle%02d.flac' % i), .09, .25), 400, 4200), .14) for i in (15, 16, 17, 18)])
     put('steps', 'scuff', [J(flt(ru[i], 300, 3800), .1) for i in (2, 3, 6, 8)])
     # its feet: a weight that lands, and the litter it lands in
@@ -220,11 +250,45 @@ def things():
         a = max(0, st[i] - int(.008 * SR)); return x[a:a + int(d * SR)].copy()
     S = lambda x, o=.8: fade(x, .0005, o)
     # pressed, as every gun in a film is: the crack alone is over in a hundredth of a second, the weight is in what follows
-    P = lambda x: np.tanh(x / np.abs(x).max() * 4)
+    P = lambda x: np.tanh(x / np.abs(x).max() * 2.6)
     put('things', 'shot_rev', [S(flt(P(shot(n, i, 2.0)), 30, 9000)) for n, i in (('B_16P', 0), ('B_24P', 1))])
     put('things', 'shot_sg', [S(flt(P(shot(n, i, 2.4)), 28, 8500)) for n, i in (('N_26P', 1), ('K_22P', 1))])
     put('things', 'shot_far', [S(flt(shot(n, i, 3.0), 50, 1100), 1.2) for n, i in (('K_17P', 1), ('I_17P', 0))])
-    put('things', 'caw', [fade(trim(flt(rd(p), 300)), .005, .05) for p in ('oga10/crow-caw/*.wav', 'oga1/crow/*.ogg') if glob.glob(os.path.join(SRC, p))]); put('things', 'frog', [fade(trim(flt(rd('oga1/frog-croaks/%s.mp3' % n), 120)), .005, .05) for n in ('croak_01_0', 'croak_03', 'croak_04')])
+    put('things', 'caw', [fade(trim(flt(rd(p), 300)), .005, .05) for p in ('oga10/crow-caw/*.wav', 'oga1/crow/*.ogg', 'animals/animals/crow/*.flac') if glob.glob(os.path.join(SRC, p))]); put('things', 'frog', [fade(trim(flt(rd('oga1/frog-croaks/%s.mp3' % n), 120)), .005, .05) for n in ('croak_01_0', 'croak_03', 'croak_04')])
+
+def water():
+    # a creek: single drops and gurgles close by over the wash of a river further off; falls; ripples at a bank
+    riv = rd('oga8/park-ambiences/park_ambience_river.wav', extra='atrim=0:60'); tr = flt(rd('Free-SFX/**/*water-trickling.opus'), 180, 9000)
+    put('water', 'wa_flow', [loop(level(mix((cut(tr, a, a + 10), 0, .8), (flt(cut(riv, b, b + 10), 220, 3200), 0, .3)), 1.2)) for a, b in ((6, 3), (34, 21))], lp=True)
+    rp = flt(rd('audio-ecosystem-sounds-1/audio/compat/rain-rapids-nz.mp3'), 55, 6500, 1)
+    put('water', 'wa_rapids', [loop(level(mix((cut(rp, a, a + 10), 0, .8), (flt(cut(riv, a + 9, a + 19), 70, 2400), 0, .5)), 2)) for a in (4, 21)], lp=True)
+    vs = flt(rd('oga10/sea-and-river-wave-sounds/*.mp3'), 110, 5200); e = [np.abs(vs[i * SR:(i + 11) * SR]).max() for i in range(0, len(vs) // SR - 11)]; i = int(np.argmin(e)); print('ripples from', i)
+    # (small waves that come in one by one)
+    q = flt(cut(vs, i, i + 11), None, 2600); e = np.full(len(q), .12); t = 0
+    while t < len(q): n = int(rng.uniform(.9, 2.4) * SR); u = np.linspace(0, 1, n)[:len(q) - t]; e[t:t + n] += rng.uniform(.4, 1) * np.sin(np.pi * u ** .6) ** 2; t += int(n * .8)
+    put('water', 'wa_lap', [loop(q * e + cut(tr, 20, 31) * .12, 1.5)], lp=True)
+    W = 'oga10/40-cc0-water-splash-slime-sfx/**/%s.ogg'; w = lambda n, hi=8000: flt(rd(W % n), 60, hi); J = lambda x, o=.12: fade(trim(x, -32, -36, .003), .002, o)
+    s1, s2 = (trim(flt(rd('oga9/water-splash-and-sand-footsteps/splash%d_0.wav' % k), 50, 8500), -30, -38, .003) for k in (1, 2)); boom = lambda x: flt(rate(x, .5), 40, 260); sk = lambda n: flt(rd('oga11/skippy-fish-water-sound-collection/%s.wav' % n), 90, 7000)
+    put('water', 'wa_splash', [J(s2, .3), J(w('splash_05'), .2), J(w('splash_12'), .2), J(mix((w('splash_02'), 0, .8), (w('splash_11', 5000), .05, .4)), .25), J(rate(s1, 1.1), .25)])
+    put('water', 'wa_plunge', [J(mix((s1, 0, .8), (boom(s1)[:int(.8 * SR)], 0, .7), (w('bubble_01', 2500), .55, .3)), .3), J(mix((rate(s2, .85), 0, .8), (boom(s2)[:int(.9 * SR)], 0, .7), (w('bubble_02', 2500), .5, .35)), .3)])
+    put('water', 'wa_wade', [J(rate(w(n, 5000), k), .16) for n, k in (('splash_14', .85), ('splash_02', .9), ('splash_11', 1), ('splash_13', .85))])
+    st = segs(sk('swim'), -26, .25, .2); print('strokes', [round(len(q) / SR, 2) for q in st])
+    put('water', 'wa_swim', [J(q, .2) for q in st[:2]] + [J(rate(w('splash_07', 3600), .9), .3), J(rate(w('splash_13', 3000), .75), .3)])
+    lb = flt(rd(W % 'loop_bubbles_1'), 90, 3000); put('water', 'wa_bubbles', [fade(cut(lb, .2, 1.5), .02, .3), fade(cut(lb, 2.4, 3.8), .02, .3), J(w('bubble_01', 3000))])
+    put('water', 'step_splash', [J(cut(trim(q, -32, -36, .003), 0, .42), .14) for q in (w('splash_03'), w('splash_10'), w('splash_12'), w('splash_09'), sk('water'))])
+    put('water', 'step_wade', [J(cut(trim(rate(w(n, 4200), .85), -32, -36, .003), 0, .6), .2) for n in ('splash_14', 'splash_06', 'splash_15', 'splash_13')])
+
+def wild():
+    V = lambda x, o=.2: fade(trim(x, -34, -34), .01, o); E = 'audio-ecosystem-sounds-1/audio/compat/%s.mp3'
+    # a tawny owl (0) or a great horned one (1): one of the two lives in a wood
+    ho = flt(denoise(rd('Free-SFX/**/*owl-hoot.opus'), 18, -38), 420, 4200); q = segs(ho, -26, .3, .25); print('hoots', [round(len(x) / SR, 2) for x in q])
+    put('wild', 'owl', [V(ho), V(cut(ho, len(ho) / SR * .43, 9))], 0); gh = near(flt(rd('animals/animals/owl/owl.flac'), 160, 2500), 480, 5); put('wild', 'owl', [V(gh), V(rate(gh, .95))], 1)
+    fx = segs(flt(denoise(rd(E % 'fox'), 14, -45), 450, 9000), -22, .3, .15); print('fox', [round(len(x) / SR, 2) for x in fx]); put('wild', 'fox', [V(x) for x in sorted(fx, key=len)[-4:]])
+    # far off, one howls; or three, one after the other
+    wf = flt(rd('animals/animals/wolf/wolf.flac'), 150, 4500); wh = lambda a, b, k: fade(rate(cut(wf, a, b), k), .15, .7)
+    put('wild', 'coyote', [V(rate(wf, 1.12), .6), V(rate(cut(wf, 0, 6.2), 1.3), .8), V(mix((rate(wf, 1.22), 0, .8), (wh(0, 7, 1.42), 1.7, .55), (wh(.5, 6, 1.62), 3.1, .4)), .6)])
+    for n, k in (('song-thrush', 2), ('song-thrush-2', 1), ('eurasian-wren', 1), ('nightingale-vendee', 2)):
+        q = [x for x in segs(flt(denoise(rd(E % n), 12, -45), 1300, 9500), -24, .5, .8)]; q = sorted(q, key=lambda x: abs(len(x) / SR - 2.4)); print(n, [round(len(x) / SR, 2) for x in q[:4]]); put('wild', 'song', [V(fade(cut(x, 0, 3.4), .01, .25)) for x in q[:k]])
 
 def woods():
     # a storm in a real wood, evened out: the game's own wind (31b) is what makes it swell
@@ -275,7 +339,9 @@ def pack():
     for g, L in G.items():
         o = [np.zeros(MARK), np.r_[np.full(8, .9), np.full(8, -.9)], np.zeros(int(.25 * SR))]; pos = sum(map(len, o)); B = {}
         for bank, x, who, lp in L:
-            x = np.nan_to_num(x - x.mean()); T = FIX.get(bank) or FIX.get('_'.join(bank.split('_')[:2])) or LV.get(TWIN.get(bank, bank)); s, l = loud(x); pk = np.abs(x).max()
+            x = np.nan_to_num(x - x.mean()); want = PHONE.get(bank)
+            if want: x = carry(x, want)
+            T = FIX.get(bank) or FIX.get('_'.join(bank.split('_')[:2])) or LV.get(TWIN.get(bank, bank)); s, l = loud(x); pk = np.abs(x).max()
             k = T[1] / l if lp else T[0] / s
             k = min(k, 1.2 * T[2] / pk); y = x / pk * .8; k *= pk / .8 * TRIM.get(bank, 1)
             if lp: y = np.r_[y[-PAD:], y, y[:PAD]]
@@ -291,6 +357,6 @@ def pack():
     if len(sys.argv) > 2: return                       # only some groups: a try-out, the table is not written
     open(os.path.join(ROOT, 'src/js/64a-audio-recdata.js'), 'w').write(js + '};\n')
 
-PARTS = [f for f in (voices, beast, steps, things, woods, music) if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]
+PARTS = [f for f in (voices, beast, steps, things, water, wild, woods, music) if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]]
 for part in PARTS: part()
 pack()

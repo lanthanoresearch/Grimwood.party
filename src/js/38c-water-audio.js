@@ -2,10 +2,11 @@
    Rivers, creeks, ponds and falls are heard where they are: a few positional loops (rapids and falls roar, running
    water babbles, still water laps) follow the nearest audible water from waterFlowSources(), and the water events
    (WATER_EV: splash, wade, swim, plunge, gasp, bubbles) play as one-shots where they happened.
-   Everything is synthesised here once, on the first tick after the audio context exists (brown/pink noise shaped
-   by resonant filters and natural envelopes; no samples), and played through the game's master bus (60-audio AU.m).
+   They are recordings of real water (64a-audio-recdata, group 'water': wa_flow, wa_rapids, wa_lap, wa_splash ...). Until
+   those are there, or if they never come, the sounds made here play: shaped noise and bubbles, built once in small pieces
+   after the audio context exists. All of it goes through the game's master volume (AU.m).
    Hook: waterAudioTick(ear) is called once per rendered frame from waterPass (38-water-pass).
-   If the audio stream later takes over water sound it can drain WATER_EV itself and drop this file. */
+*/
 
 const WAU = { ready: 0, buf: {}, voices: [], bus: null, t: 0 };
 
@@ -117,7 +118,9 @@ function wauSetPos(p, x, y, z, c) {
   else p.setPosition(x, y, z);
 }
 function wauInit(c) {
-  for (const k in WAU.buf) WAU.buf[k] = Array.isArray(WAU.buf[k]) ? WAU.buf[k].map(x => wauToBuf(c, x)) : wauToBuf(c, WAU.buf[k]);
+  const B = x => x instanceof Float32Array ? wauToBuf(c, x) : x;
+  for (const k in WAU.buf) WAU.buf[k] = Array.isArray(WAU.buf[k]) ? WAU.buf[k].map(B) : B(WAU.buf[k]);
+  WAU.voices = []; WAU.rec = wauRecs();
   /* the water's bus goes through the master volume (S.vol, 60-audio); a low-pass muffles it while the listener's head
      is under water */
   WAU.bus = c.createGain(); WAU.bus.gain.value = 1;
@@ -125,33 +128,45 @@ function wauInit(c) {
   WAU.bus.connect(WAU.lp); WAU.lp.connect(AU.m);
   /* loop voices: two for rushing water, two for running water, one for lapping */
   for (const kind of ['rapids', 'rapids', 'flow', 'flow', 'lap']) {
-    const s = c.createBufferSource(); s.buffer = WAU.buf[kind]; s.loop = true; s.loopStart = 0;
-    s.playbackRate.value = .92 + random() * .16;
-    const g = c.createGain(); g.gain.value = 0;
     const p = wauPanner(c, kind == 'rapids' ? 9 : kind == 'flow' ? 4 : 2.5, kind == 'rapids' ? .9 : 1.1);
-    s.connect(g); g.connect(p); p.connect(WAU.bus);
-    s.start(c.currentTime + random() * .05, random() * 4);
-    WAU.voices.push({ kind, s, g, p, x: null });
+    p.connect(WAU.bus); WAU.voices.push({ kind, p, x: null, i: WAU.voices.length, ...wauLoopSrc(c, kind, WAU.voices.length, p) });
   }
   WAU.ready = 1;
 }
+/* are the recordings there? */
+const wauRecs = () => !!AU.rec.wa_flow;
+/* one of the loops, silent so far: {s source, g gain, k level of the recording} */
+function wauLoopSrc(c, kind, i, p) {
+  const R = AU.rec['wa_' + kind], q = R && R[i % R.length], s = c.createBufferSource(), g = c.createGain(), len = q ? q.dur : WAU.buf[kind].duration, off = q ? q.off : 0;
+  s.buffer = q ? q.b : WAU.buf[kind]; s.loop = true; s.loopStart = off; if (q) s.loopEnd = off + len;
+  s.playbackRate.value = q ? .96 + random() * .08 : .92 + random() * .16; g.gain.value = 0;
+  s.connect(g); g.connect(p); s.start(c.currentTime + random() * .05, off + random() * len * .95);
+  return { s, g, k: q ? q.k : 1 };
+}
+/* the recordings have come while the sounds made here play: the one fades into the other, then the made ones are let go */
+function wauSwap(c) {
+  WAU.rec = true; const t = c.currentTime;
+  for (const v of WAU.voices) { v.g.gain.setTargetAtTime(0, t, .5); const s = v.s, g = v.g; s.onended = () => g.disconnect(); s.stop(t + 3); Object.assign(v, wauLoopSrc(c, v.kind, v.i, v.p)) }
+  WAU.buf = {}; WAU.t = 0;
+}
 function wauOne(c, name, x, y, z, vol, ref = 2, d = 0) {
-  const L = WAU.buf[name]; if (!L || vol < .01) return;
-  const s = c.createBufferSource(); s.buffer = L[floor(random() * L.length)]; s.playbackRate.value = .88 + random() * .26;
-  const g = c.createGain(); g.gain.value = vol;
+  const R = AU.rec['wa_' + name], q = R ? auPick('wa_' + name) : null, L = WAU.buf[name]; if (!q && !L || vol < .01) return;
+  const s = c.createBufferSource(); s.buffer = q ? q.b : L[floor(random() * L.length)]; s.playbackRate.value = .88 + random() * .26;
+  const g = c.createGain(); g.gain.value = vol * (q ? q.k : 1);
   const p = wauPanner(c, ref, 1.2, d < 20); wauSetPos(p, x, y, z, c);
-  s.connect(g); g.connect(p); p.connect(WAU.bus); s.start(); sfxKeep(s, p);
+  s.connect(g); g.connect(p); p.connect(WAU.bus); q ? s.start(0, q.off, q.dur) : s.start(); sfxKeep(s, p);
 }
 function waterAudioTick(ear) {
   const c = typeof AU != 'undefined' && AU.ctx;
   if (!c || c.state != 'running' || !AU.m || typeof waterFlowSources != 'function') { WATER_EV.length = min(WATER_EV.length, 32); return }
   if (!WAU.ready) {
-    try { WAU.gen = WAU.gen || wauBuild(); if (WAU.gen.next().done) wauInit(c) } catch (e) { WAU.ready = -1 }
+    try { if (wauRecs()) wauInit(c); else { WAU.gen = WAU.gen || wauBuild(); if (WAU.gen.next().done) wauInit(c) } } catch (e) { WAU.ready = -1 }
     /* (events wait while the sounds are being made: the newest few are played once they are ready) */
     if (WATER_EV.length > 24) WATER_EV.splice(0, WATER_EV.length - 24);
     return;
   }
   if (WAU.ready < 0) return;
+  if (!WAU.rec && wauRecs()) wauSwap(c);
   /* the sliders for ambience and effects (64-audio-engine); the master volume applies through the bus */
   const amb = auVol('volAmb'), sfxv = auVol('volSfx'), now = c.currentTime;
   /* head under water: everything heard through the water is muffled and dull */
@@ -165,7 +180,7 @@ function waterAudioTick(ear) {
       let best = null;
       for (const q of src) if (!used.has(q) && (q.kind == v.kind || v.kind == 'flow' && q.kind == 'rapids' && q.d < 30)) { best = q; break }
       if (best) used.add(best);
-      const want = best ? (v.kind == 'rapids' ? .9 : v.kind == 'flow' ? .55 : .35) * clamp(best.s * 1.6, .15, 1) * amb : 0;
+      const want = best ? (v.kind == 'rapids' ? .9 : v.kind == 'flow' ? .55 : .35) * clamp(best.s * 1.6, .15, 1) * amb * v.k : 0;
       if (best) { if (v.x == null || v.g.gain.value < .01) { v.p.positionX ? (v.p.positionX.value = best.x, v.p.positionY.value = best.y + .2, v.p.positionZ.value = best.z) : v.p.setPosition(best.x, best.y + .2, best.z) } else wauSetPos(v.p, best.x, best.y + .2, best.z, c); v.x = best.x }
       v.g.gain.setTargetAtTime(want, now, .6);
     }
