@@ -464,6 +464,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **152.** And also make sure for Hunt the Monster, when you're setting that game up, you get to decide what people start with, and everyone should start with whatever power weapon they selected. Everybody should be set to a power weapon by default, so nobody's getting in there with no guns or whatever. Make sure your character, if you haven't set him up, starts with everything randomly assigned, and then all you can do is reassign him different things so that he's always prepped for whatever game mode.
 
+**153.** There was also something where it was like how many buildings in gear. It was like few, normal, many, a lot, and then it said your mix. And then as soon as I clicked something else, it like disappeared. It's like, what? I don't understand what that was, or it glitched out or something.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
