@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23f', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
+    'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
+    'Hair and beards grow strand by strand, and the monster has real fur.',
+    'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
+    'When the night is over, a map shows where everyone ended up.',
+    'Tap a name to fly down there, look around, and see how it went for them.',
+    'You can do that with your past nights too, from your history.',
+    'Look down and you see your own body, not the inside of your collar.'
+  ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
     'Rain stays outside. Get under a roof to keep dry, but some old roofs leak.',

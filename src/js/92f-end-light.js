@@ -34,6 +34,9 @@ function endMeter(q, dt, near) {
 }
 /* the light over them: from above and a little from the camera's side, wide and soft, no brighter than an open glade */
 function endFill(LC) {
+  /* a torch still burning in the morning adds little to the daylight: at its strength in the night it turned a boulder or
+     a birch beside it white */
+  for (const l of LC) l.c = mul(l.c, .4);
   const s = CAMV.see; if (!s || EN.cover && !EN.peek) return;
   const a = s.p, d = CAMV.pos, x = d[0] - a[0], z = d[2] - a[2], l = hypot(x, z) || 1, k = a[3] > 1.5 && s.lie ? 1.5 : 1, on = smooth(22, 7, dist(d, a));
   if (on > 0) LC.push({p: [a[0] + x / l * 1.1 * k, a[1] + 2.7 * k, a[2] + z / l * 1.1 * k], c: [5.2 * on * k * k, 5 * on * k * k, 4.5 * on * k * k], r: 11, f: 1});
