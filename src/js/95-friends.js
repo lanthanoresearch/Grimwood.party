@@ -365,14 +365,17 @@ Net.on.fr = m => {
    Whatever a card offered stays in the Friends panel, counted on the Friends buttons. In the menus the cards sit at
    the top centre, between a screen's back button and its title (the results: top left, over the logo); during a night
    at the top right. A small screen shows one or two at a time (the next waits its turn). Nothing shows while
-   the Friends panel is open (it already lists it). Over a night played with a mouse the pointer is locked, so a card
-   only tells, until the pause screen frees the pointer: then its buttons appear. */
-const NC = {list: []};
+   the Friends panel is open (it already lists it). Nothing comes up during a night: it waits for the pause screen or the night's end (NC.later). */
+const NC = {list: [], later: []};
+const ncBusy = () => playing() && !paused;
 const ncPassive = () => playing() && !paused && !TOUCH;
 const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check'};
 function ncCard(o) {
   const box = $('nc'); if (!box) return;
   if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already
+  /* nothing pops up while you play (owner msg 135). Who came online or began to play is old news later; an invite, a
+     request or a message waits for the pause screen or the end of the night */
+  if (ncBusy()) { NC.later = NC.later.filter(x => x.id != o.id); if (o.k != 'on' && o.k != 'play') { NC.later.push({...o, at: Date.now()}); if (NC.later.length > 3) NC.later.shift() } return }
   ncDrop(o.id);
   const c = el('div', 'ncard k-' + (o.k || 'x')); c.dataset.id = o.id;
   const n = {id: o.id, k: o.k, o, el: c, pas: null, ttl: (o.ttl || 8) * 1000, left: (o.ttl || 8) * 1000, hold: false};
@@ -404,7 +407,7 @@ function ncFill(n) {
   c.prepend(...parts);
   c.classList.toggle('act', !!(acts && !pas));
 }
-function ncDrop(id) { const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
+function ncDrop(id) { NC.later = NC.later.filter(x => x.id != id); const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
 /* where the cards sit (a night or the menus), and their buttons once the pointer is free */
 function ncPlace() {
   const b = $('nc'); if (!b) return;
@@ -416,6 +419,7 @@ function ncPlace() {
    and not while the pointer is on it or a button in it has focus) */
 function ncTick() {
   const now = performance.now(), dt = min(1000, now - (ncTick.t || now)); ncTick.t = now;
+  if (NC.later.length && !ncBusy()) { const L = NC.later; NC.later = []; for (const o of L) if (o.k != 'inv' || Date.now() - o.at < 9e5) ncCard(o) }
   if (!NC.list.length) return;
   ncPlace();
   for (const n of [...NC.list]) {
