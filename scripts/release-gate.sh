@@ -49,7 +49,7 @@ for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.
 # night's weather and darkness, and that the shaders compile
 pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
   test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
-  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-gear-use test-belt-gun test-worn-pairs test-thing-pics test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs test-outfit-fit \
+  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-gear-use test-belt-gun test-worn-pairs test-cuffs test-thing-pics test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs test-outfit-fit \
   test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked \
   test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings test-log-cam test-weather test-darkness test-shaders-node test-mode-rules test-public-clock test-amounts &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the

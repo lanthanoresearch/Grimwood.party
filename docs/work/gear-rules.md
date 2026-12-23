@@ -131,3 +131,14 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   hat or helmet go together (face and head are two places) unless the two really cannot be worn at once.
 - Every place that lists them follows: the character screen, the things to find, the power items rows, what you carry, the
   pictures. Things are shown by their picture first, with one short word; no walls of the same text.
+
+## How it was built (third round)
+- Goggles are a face pick (`fg`: 1 night vision, 2 heat), the helmet a head pick (`sg` 2); 39e-wear-rules says what cannot be
+  worn at once and the picture is crossed out with the reason above it. Older saved looks are carried over (splitPicks).
+- The legendary gun is held in both hands whenever it is out, walking, crouching or firing (40b mgHold, 11-rig).
+- Trouser legs (14g-feet CUFFS): the body's own hem is cut off straight at CUFF_Y and the leg goes on in a piece measured on
+  the body's own triangles, which changes shape with it. Hiking boots have the trousers inside them, the others outside.
+  `node scripts/test-cuffs.mjs` measures six bodies in all footwear and first proves it would notice cloth 12 mm tighter.
+- Pictures of things: `node scripts/bake-thing-pics.mjs` after any change to how a thing looks (assets/ui/things.webp).
+- Numbers of materials in 30-render: 33 corn, 34 dry stalks, 36 brass, 37 walnut, 38 army paint, 39 red enamel. A new one
+  takes the next free number; two things sharing one is not an error anybody reports.
