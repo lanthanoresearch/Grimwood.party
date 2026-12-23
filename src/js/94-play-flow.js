@@ -80,7 +80,7 @@ function playView(v) {
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
+  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : v == 'open' ? '#olist button,#bOCreate' : 'input,button.og,button');
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -1024,7 +1024,7 @@ function advReset() {
   const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
   delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
-function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
+function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => (NV.mode && navList($('advO')).find(e => e.getAttribute('aria-pressed') == 'true') || $('bAdvX')).focus({preventScroll: true}), 30) }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
 /* the rest about the monster folds out in its own section */
 $('bMon').onclick = () => { const v = $('monMore').hidden; $('monMore').hidden = !v; $('bMon').setAttribute('aria-expanded', v) };

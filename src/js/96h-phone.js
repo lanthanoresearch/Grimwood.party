@@ -148,7 +148,7 @@ function phDraw() {
   const pad = DEV == 'pad' && PH.st == 'up';
   const Q = $('phQ'); Q.hidden = !pad;
   if (pad) {
-    if (Q.childElementCount != PH_QUICK.length) { Q.textContent = ''; PH_QUICK.forEach(t => Q.append(el('li', null, t))) }
+    if (Q.childElementCount != PH_QUICK.length + 1) { Q.textContent = ''; [...PH_QUICK, 'Write your own'].forEach(t => Q.append(el('li', null, t))) }
     [...Q.children].forEach((li, i) => li.classList.toggle('on', i == PH.sel));
     const on = Q.children[PH.sel]; if (on) on.scrollIntoView({block: 'nearest'});
   }
@@ -160,7 +160,7 @@ function phDraw() {
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
   $('phK1').textContent = pn(1) + (th ? 'Back' : 'Close');
-  $('phK2').textContent = pad ? pn(0) + 'Send' : typing ? 'Send' : 'Write';
+  $('phK2').textContent = pad ? pn(0) + (PH_QUICK[PH.sel] ? 'Send' : 'Write') : typing ? 'Send' : 'Write';
   $('phB').classList.toggle('pad', pad);
 }
 /* the status bar: the clock of the night, fewer bars deep in the woods */
@@ -238,7 +238,7 @@ function phDm(id) {
   phNew(on); if (!on) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanText(l.x, CHAT_MAX) : 'New message') }
   phDraw(); return true;
 }
-$('phK2').onclick = () => { if (DEV == 'pad' && PH.st == 'up') phSend(PH_QUICK[PH.sel]); else if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };
+$('phK2').onclick = () => { if (DEV == 'pad' && PH.st == 'up' && PH_QUICK[PH.sel]) phSend(PH_QUICK[PH.sel]); else if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };
 $('phL').onclick = () => { if (PH.st != 'type') phOpen('type') };
 /* keys while it is held (not typing): Enter types, Esc puts it away (before the pause screen takes Esc) */
 addEventListener('keydown', e => {
@@ -248,15 +248,16 @@ addEventListener('keydown', e => {
   else if (e.code == 'Tab' && PH.st == 'up') { e.preventDefault(); e.stopImmediatePropagation(); phSwap() }
 }, true);
 /* the controller: View takes it out or puts it away; while it is up, the d-pad, A and B are the phone's */
-let phPadB = [];
+/* the last of the ready-made texts: your own words, on the controller's keyboard (97c) */
+function phWrite() { phOpen('type'); oskOpen($('phI'), () => { if (PH.st == 'type') phOpen('up') }) }
 function phPad(B, was) {
   const P = i => B[i] && !was[i];
   if (P(padMap().phone)) { if (PH.st == 'down') phOpen('up'); else phClose(); return PH.st != 'down' }
   if (PH.st == 'down') return false;
   if (PH.st == 'up') {
-    if (P(12)) { PH.sel = (PH.sel + PH_QUICK.length - 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
-    if (P(13)) { PH.sel = (PH.sel + 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
-    if (P(0)) { phSend(PH_QUICK[PH.sel]); PH.idleT = 0 }
+    if (P(12)) { PH.sel = (PH.sel + PH_QUICK.length) % (PH_QUICK.length + 1); PH.idleT = 0; phBeep('key'); phDraw() }
+    if (P(13)) { PH.sel = (PH.sel + 1) % (PH_QUICK.length + 1); PH.idleT = 0; phBeep('key'); phDraw() }
+    if (P(0)) { if (PH_QUICK[PH.sel]) phSend(PH_QUICK[PH.sel]); else phWrite(); PH.idleT = 0 }
     if (P(14) || P(15)) { phSwap(); PH.idleT = 0 }
     if (P(1)) { if (PH.thread) phThread(null); else phClose() }
   }
