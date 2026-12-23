@@ -181,7 +181,7 @@ left in the last 15 minutes; at most once per friend per half hour), `on` (a fri
 menus 15 s later; not after a reload, not when they went straight into a game; at most once per friend every three
 hours), `test`. At most 12 per hour per account; subscriptions the push service calls gone
 (404/410) are dropped. The payload is `{k, id, n, c?, g?, gn?, h?, o?, more?, quiet?, yes?}` (`gn` the
-game's name, `h` who hosts it, `o` 1 when it is an open game, whose code is not shown); the service worker (`src/sw.js`) writes the words,
+game's name, `h` who hosts it, `own` 1 when that is the friend it is about, `o` 1 when it is an open game, whose code is not shown); the service worker (`src/sw.js`) writes the words,
 cleans the name with the same filter as the page, and on a tap opens or focuses the game with `?join=CODE`, `?fr=1`
 (the Friends panel) or `?facc=ID` (accept). Pushes only go when no page of that account is showing.
 

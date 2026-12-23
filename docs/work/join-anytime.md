@@ -148,6 +148,11 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
   connection drops for a moment (sending the link from another app): it says "Reconnecting..." and goes on; it closes
   after a minute without a server. Friends panel rows start with who hosts and are never cut. Cards for a friend's own
   game are one sentence ("Ada opened a game"). The lobby's Chat button no longer shares a class with chat bubbles.
+- With the way leaving works (message 101, merged in): the host who leaves a night drops dead there like anyone, the next
+  host runs it, and everyone reads both in one line ("Ada left the game. Bram is hosting now."; "Ada disconnected. Bram is
+  hosting now." when the connection was lost, and then Ada stands frozen until she is back as a player). Someone removed
+  while disconnected is told so when they are back, and is kept out of that game only, until its host invites them.
+  `scripts/test-lobby-host.mjs` part 9 plays this with four pages.
 
 
 ## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97

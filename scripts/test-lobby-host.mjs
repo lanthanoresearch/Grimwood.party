@@ -313,6 +313,7 @@ try {
     await H.E(`$('sMap').querySelector('[data-v="4"]').click()`);
     ok(await H.E(`SET.opt.map==4&&store.get('lobby',{}).opt.map==1&&!store.get('lobby',{}).open`), 'what they change in a game they took over is not saved as their own setup');
     const t = await now(A);
+    await A.E(`FR.inv=[{id:FR.fr.find(f=>f.name=='${H.name}').id,name:'${H.name}',code:'${code}',g:{},at:Date.now()}]`); ok(await A.E(`invLive().length==1`), 'an invite into the game its sender is in');
     await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
     await H.E(`openPlay();$('cCreate').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
     const code2 = await H.E('LB.code');
@@ -330,8 +331,9 @@ try {
     await shot(A, '13-list-after-default-names');
     await A.E(`frOpen()`); await A.until(`$('frL').querySelectorAll('.frr').length>=2`, 'the Friends panel'); await shot(A, '14-friends-panel-hosts');
     const fr = JSON.parse(await A.E(`JSON.stringify([...$('frL').querySelectorAll('.frt span')].map(s=>[s.textContent,s.scrollHeight<=s.clientHeight+1&&s.scrollWidth<=s.clientWidth+1]))`));
+    ok(!fr.some(f => /Invited you/.test(f[0])), 'an invite into a game its sender has left is not offered any more');
     ok(fr.length >= 2 && fr.every(f => f[1]) && fr.every(f => /^Hosting a game/.test(f[0])), 'Friends: who hosts, in full: ' + fr.map(f => f[0]).join(' || '));
-    await A.E(`frClose(true)`);
+    await A.E(`FR.inv=[];frClose(true)`);
     /* a page that loads again while it hosts a game it took over goes on with that game, not with its own setup */
     await H.E(`lobbyLeave()`); await sleep(500); await joinAll(code, [H]);
     await O.E(`$('sMap').querySelector('[data-v="3"]').click()`); await sleep(2500);

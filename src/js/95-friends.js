@@ -322,6 +322,9 @@ function frUp(f) {
 }
 /* "invited you to Kestrel", "... to their game" (their own, with no name), "... to Dov's night" */
 const invTxt = i => { const g = i.g || {}; return 'invited you to ' + (cleanTitle(g.name) || (hostsIt(g, i.fc) ? 'their game' : gameTitle(g))) };
+/* the invites that still lead somewhere: ten minutes old at most, and whoever sent it is still in that game (not when they
+   are only offline for a moment: a phone that went to sleep) */
+const invLive = () => FR.inv.filter(i => { const f = frById(i.id); return Date.now() - i.at < 10 * 60e3 && (!f || f.st == 'off' || f.code == i.code) });
 /* an invite into a friend's game */
 function frInvIn(inv) {
   const f = frById(inv.id) || {name: inv.name};
@@ -506,7 +509,7 @@ function frDraw() {
   } else {
     const code = myGameCode();
     /* invites to answer */
-    const inv = FR.inv.filter(i => Date.now() - i.at < 10 * 60e3);
+    const inv = invLive();
     if (inv.length) {
       L.append(sec('Invites'));
       for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', [invTxt(i).replace(/^i/, 'I'), !cleanTitle(g.name) ? '' : hostsIt(g, i.fc) ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
@@ -596,7 +599,7 @@ addEventListener('keydown', e => {
 
 /* the badge on the menu's Friends button: requests and invites waiting; and how many friends are on */
 function frChanged() {
-  const n = FR.rin.length + FR.inv.filter(i => Date.now() - i.at < 10 * 60e3).length, on = FR.fr.filter(f => f.st != 'off').length;
+  const n = FR.rin.length + invLive().length, on = FR.fr.filter(f => f.st != 'off').length;
   const b = $('frBadge'); b.textContent = n; b.hidden = !n;
   $('frOn').textContent = on ? on + ' online' : ''; $('frOn').hidden = !on;
   const pb = $('frBadgeP'); if (pb) { pb.textContent = n; pb.hidden = !n }
