@@ -122,6 +122,7 @@ await A.until(`CHAT.L.some(l=>/stream/.test(l.x))`, 'the reply');
 
 /* ---------- voice in the lobby ---------- */
 for (const P of [A, B]) await P.E(`vcSet('mode','open');0`);
+for (const P of [A, B]) await P.E(`MIC_TAIL=250;0`);   // kept ready between presses: test-voice-idle looks at that
 await A.until(`VC.live&&!!VC.mic`, 'voice on with the microphone (A)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on with the microphone (B)');
 ok(!(await C.E('VC.live')) && !!(await C.E('voiceWhy()')), 'the minor has no voice chat: "' + (await C.E('voiceWhy()')) + '"');

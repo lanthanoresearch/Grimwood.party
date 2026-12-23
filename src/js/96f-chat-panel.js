@@ -323,7 +323,7 @@ function vMeUI() {
   M.classList.toggle('on', VC.talk); M.classList.toggle('muted', muted);
   /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
      is the microphone being on */
-  const wait = vWaits(), on = !!VC.mic && !muted;
+  const wait = vWaits(), on = !!VC.mic && !muted && vMicWant();   // kept ready between presses (MIC_TAIL) is not on
   const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
   for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';

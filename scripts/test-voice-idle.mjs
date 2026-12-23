@@ -90,6 +90,9 @@ try {
   const hears = (P, Q) => P.E(`!!(VC.peers.get('${id[Q.name]}')||{}).talk`), hear = (P, Q, ms = 15000) => P.until(`(VC.peers.get('${id[Q.name]}')||{}).talk`, 'hears ' + Q.name, ms);
   ok(true, 'three adults: everyone is connected to everyone');
 
+  /* the microphone kept ready between presses has a check of its own below; here every press is a whole one */
+  for (const P of all) await P.E('MIC_TAIL=250;0');
+
   /* ---------- nobody has talked ---------- */
   await sleep(6000);
   ok((await Promise.all(all.map(P => P.mics()))).every(m => m[0] == 0), 'push to talk: joining a game opens no microphone');
@@ -108,6 +111,10 @@ try {
   let m = await A.mics(); ok(m[0] == 1 && m[1] == 0, 'let go, it is off again (opened ' + m[0] + ', on ' + m[1] + ')');
   ok(!(await A.E(`$('vM').classList.contains('live')`)), 'and so is its light on the button');
   await A.down(); ok(await hear(B, A), 'the next press opens it again and is heard');
+  await A.E('MIC_TAIL=6000;0'); { const n1 = (await A.mics())[0]; await A.up(); await sleep(1500);
+    ok(await A.E(`!!VC.mic&&!VC.talk&&!$('vM').classList.contains('live')`) && !(await hears(B, A)), 'kept ready for the next press: not heard, and the button shows it off');
+    await A.down(); await A.until('VC.talk', 'the press after it talks at once', 1500); ok(await hear(B, A) && (await A.mics())[0] == n1, 'heard, without starting the device again');
+    await A.up(); await A.until('!VC.mic', 'and after a while without a word it closes', 12000); await A.E('MIC_TAIL=250;0'); await A.down(); await hear(B, A) }
   const l2 = await rate(B, 4000); ok(l2.jb < SWOLLEN, `with the jitter buffer still small (${l2.jb.toFixed(0)} ms)`);
   ok(await A.E('VC.negs||0') == negs && await B.E(`[...VC.peers.values()].map(P=>P.sid).join()`) == ids, 'no connection was made again or renegotiated for any of it');
   await A.up(); await A.until('!VC.mic', 'and it closes it', 5000);

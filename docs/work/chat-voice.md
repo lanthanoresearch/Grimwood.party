@@ -262,6 +262,9 @@ Round 3 (merged with the live game: hold, tap or open mic, the button alone says
   part: about 0.1 s here with a real (virtual) sound card through PulseAudio; a phone or a Bluetooth headset can take
   longer and could not be measured. The button says "Mic starting" for that time. An open mic has none of it. Keeping the
   microphone open for some seconds after each press would take it away again: `MIC_TAIL` in 96e.
+- **Since the merge it is kept ready for 12 s after you let go** (`MIC_TAIL`, `vMicTail`), so a talk to and fro never waits
+  for the device and no first word is swallowed on a phone. Nothing is sent meanwhile and the button's light is off. Dead,
+  muted, in another window or on a hidden page it still closes at once.
 - A new microphone for every press does not let more of the others' voices back in: 18 presses each way, in turn, in the
   echo rig on the loop: gone after 0.5 s at the latest either way, and the first half second was mostly quieter with the
   new microphone (one press in 18 lost the canceller again for half a second; the machine was busy).

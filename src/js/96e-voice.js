@@ -266,15 +266,18 @@ function vMicStop() {
    that is not muted. Never on a page nobody sees, nor for the dead (owner msg 132). */
 const vMicWant = () => !document.hidden && !chatDead() && (vcs('mode') == 'open' ? !VC.selfMute : VC.ptt);
 /* every tick: an open mic opens by itself (a refused one waits for a tap on the mic button); push to talk opens it on
-   the press (vPttDown; here only if it was unplugged while you talk). It closes when the gate has faded your last word
-   out, a quarter of a second after you let go. */
-const MIC_TAIL = 250;
+   the press (vPttDown; here only if it was unplugged while you talk). It stays ready for some seconds after you let go, with nothing
+   sent, so an answer never waits for the device to start again (on a phone or a Bluetooth headset that can swallow a
+   first word). When you may not be heard at all (dead, muted, another window) it closes as soon as the gate has faded
+   your last word out. */
+let MIC_TAIL = 12000;
+const vMicTail = () => VC.selfMute || chatDead() || !document.hasFocus() || vcs('mode') == 'open' ? 250 : MIC_TAIL;
 function vMicTick() {
   if (VC.ptt && chatDead()) vPttEnd();   // dying ends it (tapped on, it would go on by itself when the night is over)
   if (VC.askOut && VC.mic && Date.now() - VC.mic.at > 1000) { if (!document.hasFocus()) vPttEnd(); VC.askOut = false }   // it was another window after all
   const want = vMicWant(), now = Date.now();
   if (want) VC.usedAt = now;
-  if (VC.mic && !want && now - VC.usedAt > MIC_TAIL) vMicStop();
+  if (VC.mic && !want && now - VC.usedAt > vMicTail()) vMicStop();
   else if (want && !VC.mic && !VC.micAsk && !VC.micNo) vMic();
   if (VC.loop && !VC.mic) vOut();        // the echo-cancel loop goes a while after it
 }
