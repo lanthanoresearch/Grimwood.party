@@ -186,5 +186,5 @@ function natBatch(list, keep, o, far) {
       for (const e of [N.a, N.b]) P('sp_kn', e, qY(0), [1.7, 2, 1.7], .5);
     }
   }
-  for (const [m, a] of by) if (MS[m]) list(MS[m], () => { for (const [p, q, s, sd] of a) push(p[0], p[1], p[2], 1, q, s[0], s[1], s[2], sd) }, o);
+  for (const [m, a] of by) if (MS[m]) list(MS[m], () => { for (const [p, q, s, sd] of a) push(p[0], p[1], p[2], 1, q, s[0], s[1], s[2], sd) }, { ...o, mo: .62 });
 }

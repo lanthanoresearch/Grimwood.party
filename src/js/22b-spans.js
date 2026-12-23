@@ -281,7 +281,7 @@ function spanMeshes() {
   for (let i = 0; i < 4; i++) M('sp_b' + i, m => spBoard(m, 1.6, .2, .046, i == 3 ? L.DEAD : L.PLANK, 300 + i));
   for (let i = 0; i < 2; i++) M('sp_r' + i, m => { spBoard(m, 1.6, .185, .04, L.DEAD, 320 + i, { bare: 1 }); const R = rng(330 + i);
     /* what grows on a board nobody has walked on for years, and what has crumbled off it */
-    for (let k = 0; k < 5; k++) { const x = (R() - .5) * 1.4, z = (R() - .5) * .12; const [v, f] = icosphere(1), b = m.n, s = .035 + .05 * R(); v.forEach(p => m.vt([x + p[0] * s * 1.6, .02 + p[1] * s * .32, z + p[2] * s], p, x + p[0] * .1, z + p[2] * .1, .9, 0, L.MOSS)); f.forEach(t => m.i.push(t[0] + b, t[1] + b, t[2] + b)) }
+    for (let k = 0; k < 5; k++) { const x = (R() - .5) * 1.4, z = (R() - .5) * .12; const [v, f] = icosphere(1), b = m.n, s = .05 + .06 * R(), g = p => 1 + .55 * (n2(p[0] * 2.3 + k * 9 + i, p[2] * 2.3) - .5) * 2; v.forEach(p => m.vt([x + p[0] * s * 1.7 * g(p), .016 + p[1] * .014, clamp(z + p[2] * s * g(p), -.09, .09)], norm([p[0] * .4, p[1] + .3, p[2] * .4]), x + p[0] * .1, z + p[2] * .1, .9, 0, L.MOSS)); f.forEach(t => m.i.push(t[0] + b, t[1] + b, t[2] + b)) }
     box(m, [(R() - .5) * .9, .019, .08], [.06 + .06 * R(), .004, .016], I3, 22) });
   M('sp_c', m => { /* cracked through: two halves that sag to the break */
     const a = new Mesh(); spBoard(a, .86, .2, .044, L.DEAD, 341, { jag: 1, bare: 1 });
@@ -453,7 +453,7 @@ function spanBatch(list, keep, o, far) {
       if (S.act && !p.wr) { y += spDip(S, p.w); const q = (S.sw || 0) * sin(PI * clamp((p.w + S.hl) / (2 * S.hl))); if (q) { x += S.c * q; z -= S.s * q } if (p.i >= 0 && S.pr && S.pr[p.i]) y -= S.pr[p.i] * .014 }
       push(x, y, z, 1, p.q, p.sx, p.sy, p.sz, p.sd);
     }
-  }, o);
+  }, { ...o, mo: .34 });
 }
 /* the pieces of broken ones, falling and floating (34-world-render, with the first spanBatch of a frame; 88-crossings moves them) */
 function debrisBatch(list, o) {
