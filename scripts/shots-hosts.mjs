@@ -59,6 +59,7 @@ try {
     await E(`$('toast').hidden=true;SET.open=false;lobbyUI();0`); await snap('lobby-private');
     const cb = JSON.parse(await E(`JSON.stringify(['bCopy','bShareG'].map(i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}))`)), one = Math.abs(cb[0][0] - cb[1][0]) > 5;
     ok(one ? cb[0][1] == cb[1][1] && cb[0][3] == cb[1][3] : cb[0][0] == cb[1][0] && cb[0][2] == cb[1][2], n + ' private lobby: Copy and Share line up ' + JSON.stringify(cb));
+    ok(await E(`(()=>{const k=$('lKind').getBoundingClientRect(),h=$('soloH'),t=h.getBoundingClientRect();return h.scrollWidth<=h.clientWidth+1&&(!k.width||k.right<=t.left||k.bottom<=t.top+4)})()`), n + ' private lobby: the game\'s name is whole, and clear of the words before it');
     await E(`$('toast').hidden=true;LB.host=false;LB.code='';Net.room=null;0`);
   }
 } catch (e) { console.error(e); fails++ }

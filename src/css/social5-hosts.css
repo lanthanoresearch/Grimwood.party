@@ -23,7 +23,10 @@
 /* Friends: where someone is starts with who hosts ("Hosting Kestrel", "In Kestrel, hosted by Dov"), and wraps:
    names have a longest length, so it is never cut */
 .frl .frr .frt span{display:block;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
+/* upright, a friend in a game has more to say than fits beside the buttons: they go under the words */
+@media (max-width:600px) and (max-aspect-ratio:4/5){.frr.pr:has(.fra .go){grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:8px}.frr.pr:has(.fra .go) .fra{padding-left:54px}}
 /* a row of the lobby: a long name gives way, never the words after it (they ran into Friend) */
+#plist li:not(:has(.prow))>:first-child{margin-right:auto}
 #plist li>.dim,#plist li>.pm{flex:0 0 auto;max-width:9em;text-align:right;line-height:1.25}
 /* a phone held sideways: Create one instead sits in the header (94-play-flow placeCreate), and in a lobby the line of
    news shows over the people's column, above Start, never over the options */
@@ -35,3 +38,5 @@
 /* upright, Start is pinned to the bottom edge: the line of news shows above it */
 @media (max-width:600px) and (max-aspect-ratio:4/5){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }
 @keyframes toastSide{from{opacity:0;transform:translateY(8px)}}
+/* the smallest phones, sideways: the game's name gets the header's last bit of room to itself */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ .lhead:has(#codeRow) #lKind{display:none} }
