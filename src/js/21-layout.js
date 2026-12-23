@@ -96,6 +96,7 @@ function hFeat(x, z, top) {
   let h = rimShape(hPre(x, z), e);
   const c = FGRID.get(fgk(x, z));
   if (c && (c.po.length || c.cr.length || c.rv.length)) h = waterCarve(c, x, z, h);
+  if (c && c.gu.length) h -= gullyCut(c.gu, x, z);   /* dry ditches: 21b-gullies */
   /* the rim: a sheer drop into the chasm (rivers pour over it) */
   if (e > RIM_IN && !top) {
     const j = rimJ(x, z, e);
@@ -200,7 +201,7 @@ function fgAdd(x0, z0, x1, z1, key, f) {
   for (let i = floor(x0 / FG); i <= floor(x1 / FG); i++) for (let j = floor(z0 / FG); j <= floor(z1 / FG); j++) {
     const k = i * 65536 + j;
     let c = FGRID.get(k);
-    if (!c) FGRID.set(k, c = { cl: [], po: [], cr: [], rv: [] });
+    if (!c) FGRID.set(k, c = { cl: [], po: [], cr: [], rv: [], gu: [] });
     c[key].push(f);
   }
 }
@@ -377,6 +378,7 @@ function buildLayout(land) {
   }
 
   waterIndex();
+  gulliesBuild();
 }
 
 /* ---- the world mask: R trail, G wet ground, B road, A cleared ground ---- */
@@ -406,6 +408,11 @@ function rasterMask() {
   };
   for (const T of TRAILS) stamp(T.pts, T.w, 1.4, 0), stamp(T.pts, T.w + 1.5, 2, 3);
   if (ROAD) stamp(ROAD.pts, ROAD.w, 1.2, 2), stamp(ROAD.pts, ROAD.w + 3, 3, 3);
+  /* the path on and off each bridge, and no trees in its way */
+  for (const S of SPANS) { for (const P of S.path) stamp(P, S.k == 'road' ? 2.2 : .8, 1.3, 0), stamp(P, 1.9, 1.5, 3); stamp(spEnds(S, 1).map(e => [e[0], e[2]]), S.hw + 1.7, 1.6, 3) }
+  for (const P of natLines()) stamp(P, 1.3, 1.4, 3);
+  /* gullies: bare earth down in them, no trees in the bottom */
+  for (const g of GULLIES) stamp(g.pts, .6, 1.6, 3), stamp(g.pts, .3, 1.9, 1, .3);
   /* G: up to .5 = how wet the ground is; above .5 = under water or on a gravel bar, from silt (.5) to clean gravel (1) */
   for (const C of CREEKS) for (const s of C.segs) stamp([s.a, s.b], s.wb + 1.2, 3, 1, .5), stamp([s.a, s.b], s.wb * .85, .5, 1, .95), stamp([s.a, s.b], s.wb + 3, 3, 3);
   for (const P of PONDS) {

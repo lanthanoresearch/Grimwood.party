@@ -17,7 +17,7 @@ const SHORT = process.argv.length < 3;
 const PLACES = [[-6, 0], [-3, 5], [-3, -5], [0, 2.5], [0, -2.5], [1.5, 1.6]];
 const cpu = () => (process.cpuUsage().user / 1e6).toFixed(1);
 const N = {ok: 0, bad: 0, rescue: 0, 'no way': 0}, NB = {rescue: 0, 'no way': 0}, t00 = Date.now();
-let num = -1;
+let num = -1, steep = 0;
 for (const seed of SEEDS) {
   const S = nodeSim({seed, land: 1, ai: 1, monsters: 0, hunters: 2, rand: 1}), E = S.ev;
   E(`{const me=G.me;me.pos=[0,-400,0];me.state='dead';me.out=1;G.items.length=0;globalThis.__GO=null;
@@ -39,16 +39,18 @@ for (const seed of SEEDS) {
       const pr=[0,.6,-.6,1.2,-1.2,2.2,-2.2].map(o=>{let w='.';for(const d of[2.3,1.1]){const x=e.pos[0]+sin(a+o)*d,z=e.pos[2]+cos(a+o)*d;if(surf(x,z,y0)-y0>.6*max(1,d/1.2))w='step';treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.45)w='tree'});if(propHit([x,y0+.35,z],.2,y0))w='prop';if(worldAvoid(x,z,y0))w='drop';if(wAvoid(e,x,z))w='water'}return w}).join(' ');
       const ol=X&&X.a?wOnLine(e.pos,X.a,X.b):null;
       return'at '+e.pos.map(f)+' '+e.state+(e.wsw?' swimming':'')+(e.wL!=null?' water '+f(e.wd)+' m, '+f(e.wspd||0)+' m/s':'')+', grade '+f(hypot(...slopeAt(e.pos[0],e.pos[2])))+(X?X.none?', plan: none':X.bank?', plan: along the bank':', plan: '+(X.nar?'narrow ':'')+X.a.map(Math.round)+' > '+X.b.map(Math.round)+(X.in?' on it':'')+' back '+(X.off||0)+(ol?' (along '+f(ol[0])+'/'+f(ol[2])+' beside '+f(ol[1])+')':''):', no plan')+(A.dto?', detour '+A.dto.p.map(f):'')+', '+f(dist2(__GO.T,e.pos))+' m to go, ahead 0 .6 -.6 1.2 -1.2 2.2 -2.2: '+pr}}0`);
-  const L = JSON.parse(E(`JSON.stringify([...RLOGS.map(l=>['log',l.a,l.b,l.r]),...RCROSS.filter(c=>c.t=='bridge').map(c=>{const i=min(c.R.n-2,max(0,floor(c.s/RSTEP))),nx=-c.R.TZ[i],nz=c.R.TX[i];return ['bridge',[c.x+nx*5,0,c.z+nz*5],[c.x-nx*5,0,c.z-nz*5],0]})])`));
-  for (const [k, a, b, r] of L) {
+  const L = JSON.parse(E(`JSON.stringify([...RLOGS.map(l=>['log',l.a,l.b,l.r]),...SPANS.filter(S=>S.R&&spOpen(S)).map(S=>['bridge',...spEnds(S,.6),0,S.k+(S.brk?' '+S.brk:'')])])`));
+  for (const [k, a, b, r, how] of L) {
     num++;
     if (O.only && O.only != k && O.only !== String(num) || num % PN != PI_) continue;
     for (const f of [0, 1]) {
       if (O.dir && +O.dir != f) continue;
       const A = f ? b : a, B = f ? a : b, d = Math.hypot(B[0] - A[0], B[2] - A[2]), ux = (B[0] - A[0]) / d, uz = (B[2] - A[2]) / d, q = [B[0] + ux * 22, B[2] + uz * 22];
-      const head = `seed ${seed} ${k} ${num} ${A.map(Math.round)} dir ${f}`;
+      const head = `seed ${seed} ${k} ${num}${how ? ' (' + how + ')' : ''} ${A.map(Math.round)} dir ${f}`;
       /* (a goal in water or over the rim is nowhere to send anyone) */
       if (!E(`!worldAvoid(${q},null)&&!wQ(${q})&&rimDist(${q})<-30`)) { console.log(`--   ${head}: no dry ground 22 m past the far end`); continue }
+      /* (nor one on a hillside steeper than anyone walks up: that is about climbing, not about crossing) */
+      { const g = E(`hypot(...slopeAt(${q}))`); if (g > .9) { steep++; console.log(`--   ${head}: the goal is on a hillside of grade ${g.toFixed(1)}`); continue } }
       let fl = 0;
       for (const [pi, [al, sd]] of PLACES.entries()) {
         if (O.from && +O.from != pi || SHORT && (pi + num * 2 + f) % 3) continue;
@@ -76,5 +78,5 @@ for (const seed of SEEDS) {
     }
   }
 }
-console.log(`${N.ok + N.bad} trips, ${N.bad} not there in ${SECS} s; not counted: ${N.rescue} rescues (${NB.rescue} not there), ${N['no way']} with no way for legs (${NB['no way']} not there); ${Math.round((Date.now() - t00) / 1000)} s (${cpu()} s of processor)`);
+console.log(`${N.ok + N.bad} trips, ${N.bad} not there in ${SECS} s; not counted: ${N.rescue} rescues (${NB.rescue} not there), ${N['no way']} with no way for legs (${NB['no way']} not there), ${steep} goals on hillsides too steep; ${Math.round((Date.now() - t00) / 1000)} s (${cpu()} s of processor)`);
 process.exit(N.bad ? 1 : 0);

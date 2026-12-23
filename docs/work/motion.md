@@ -61,7 +61,8 @@ hard."
   snap), holds pull by position only (a hold the bones resist cannot pump speed into the body), a body let go keeps only
   a third of its speed, ragdolls are drawn between their 90 Hz substeps (no short-long-short buzz at 60 fps), a body
   that dies in the monster's hands takes on the slump over 0.4 s, one that dies already lying down is not levered up,
-  and a dead body is at rest by ~1-1.3 s (test-settle restAt).
+  and a dead body is at rest by ~1-1.9 s (test-settle restAt), also with the creature standing over it: only a foot that
+  can reach the body keeps it awake (it used to be any creature within 3.2 m, so most kills never got the last quieting).
 - Hands: a held thing's grip twist follows the forearm but keeps its last twist when the forearm lines up with the grip
   (a torch over a raised arm no longer spins the hand from frame to frame).
 - Torch: Raised / Side / Low setting, quick raise/lower (T, wheel, D-pad right; on touch a torch button shown while you

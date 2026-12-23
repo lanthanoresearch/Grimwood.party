@@ -53,7 +53,7 @@ will close the entire game. Do you want to leave? They can say yes, and absolute
   the entire game." Yes leaves; No stays (and restores the history entry so the next Back asks again).
 - Games stay alive while any real player is in them: when the host leaves (or disconnects), host duties migrate to another
   player (the code stays the same; state is handed over or reconstructed from the new host's snapshot; everyone sees a brief
-  "<name> is now hosting" note); the game closes only when no real players are left; the open-games list drops it then.
+  "<name> is hosting now" note); the game closes only when no real players are left; the open-games list drops it then.
 - Tests: Playwright history navigation through every screen (desktop + Android emulation), the leave dialog in both cases,
   host migration with three browser contexts mid-night.
 
@@ -118,6 +118,46 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
 2. **Every game shows who hosts it.** In the Open games list, the join-with-code preview, friend cards and invites: the game's
    name, then "hosted by <host name>" (friend marked as friend), the mode, players and phase. Games with the same name are told
    apart by their host (and the code). After a host hand-over the shown host updates.
+
+### Status (stream/lobby-host)
+- Found: the confusing prompt was the friend cards. Each friend in a game made a card of its own ("Bram is playing ·
+  Join", "Bram is online", "Cleo is playing · Join", ...), and they fired whenever a friend's connection dropped and came
+  back (a phone waking, a page update, a server restart), also right after you left that game: four cards inviting you
+  back into the game you had just left, as if they had each made one. Pushes had the same shape (one per friend).
+- Now (`src/js/95d-hosts.js`, `server/social.js`): one card per game ("Bram and Cleo are in Kestrel · Hosted by Dov ·
+  Join"), updated in place as more friends go in; never for the game you are in or left in the last 15 minutes; a
+  friend back in the game they were just in, or back online after a moment away, is no news. Pushes: one notification
+  per game (tag `play<CODE>`, later friends replace it quietly), the same rules, and none in the first 3 minutes after
+  the server starts. Leaving says one line: "You left. Bram is hosting now." (host) or "You left Kestrel.".
+  The server tells the leaving host who really hosts now (`left`; it prefers a player whose page is running, so the page
+  cannot know). The games just left are remembered over a reload; "Not now" on a game's card holds for that game.
+- Who hosts: the server's room meta names the host from the host's own row with its friend code (`hfc`), updated at
+  once by a hand-over; the Open games list, the code preview, "Joining...", friend cards, invites and the Friends panel
+  show the game's name, then "Hosted by <name>" with a Friend tag (two with the same name and host name show their code). The mode now reaches the list too (it never did).
+- Tests: `scripts/test-lobby-host.mjs` (four browsers and the server: leaving from the lobby, mid-night, after a
+  hand-over, while friends reconnect; one card per game; hosts in the list, preview, invite; screenshots),
+  `scripts/test-net-server.mjs` and `scripts/test-social.mjs` (server side).
+  `scripts/shots-hosts.mjs`: the list, preview, cards and the line with very long names on phones and desktop.
+- Fix round 1 (critic). Names: a game nobody named is sent without a name and shown as its host's night, so after a
+  hand-over "Ada's night" becomes "Bram's night" everywhere; a typed name stays with the game. Whoever takes a game over
+  uses its settings only while they host it (`setKeep`/`setMine`/`saveSet` in 94-play-flow, the open woods use the same):
+  their own name, visibility and options are back for the next game they make, and a reload in between goes on with
+  the same game. Removed: for that game only (page and server), no way in is offered for it anywhere, and its host can
+  invite the person back. Share links: the code is kept until it is settled (`wantJoin`), however long the page takes to
+  load and through dropped connections; the address keeps `?join=` until then. A lobby no longer closes when the
+  connection drops for a moment (sending the link from another app): it says "Reconnecting..." and goes on; it closes
+  after a minute without a server. Friends panel rows start with who hosts and are never cut. Cards for a friend's own
+  game are one sentence ("Ada opened a game"). The lobby's Chat button no longer shares a class with chat bubbles.
+- With the way leaving works (message 101, merged in): the host who leaves a night drops dead there like anyone, the next
+  host runs it, and everyone reads both in one line ("Ada left the game. Bram is hosting now."; "Ada disconnected. Bram is
+  hosting now." when the connection was lost, and then Ada stands frozen until she is back as a player). Someone removed
+  while disconnected is told so when they are back, and is kept out of that game only, until its host invites them.
+  `scripts/test-lobby-host.mjs` part 9 plays this with four pages.
+- A second look: whoever took a game over in the lobby knew the others only by their connection, so in the night they then
+  started a lost connection or a reload was for good ("That night is over", the person frozen until dawn), and someone they
+  removed could not be asked back. The server now tells the new host who everyone is (`mig` `who`, docs/PROTOCOL.md); part 10
+  plays it. On a phone held sideways the line of news on the results is in the free left corner, not over Play again.
+
 
 ## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97
 
