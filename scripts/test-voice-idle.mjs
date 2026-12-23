@@ -10,7 +10,7 @@
 //     microphone closed, and to someone you muted; talking it runs at the full rate and is heard at once, with the
 //     connection never made again and the listener's jitter buffer small
 //   - three adults: everyone connects to everyone and hears each of the others, also two at once
-// Usage: node scripts/build.mjs && node scripts/test-voice-idle.mjs   (RT=1 as root on a busy machine)
+// Usage: node scripts/build.mjs && node scripts/test-voice-idle.mjs   (RT=1 as root on a busy machine, RT=all on a very busy one)
 import {createRequire} from 'node:module';
 import {mkdtempSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -44,6 +44,8 @@ function helpers() {
   /* [microphones opened so far, still on] */
   window.__mics = () => [window.__ms.length, window.__ms.filter(s => s.getTracks().some(t => t.readyState == 'live')).length];
 }
+/* what a page knows about its voice when something does not come */
+const DUMP = `JSON.stringify({id:Net.id,ticks:VC.ticks,live:VC.live,why:voiceWhy(),room:Net.room,pl:LB.players.map(p=>p.id),mic:!!VC.mic,ptt:VC.ptt,talk:VC.talk,ctx:AU.ctx.state,peers:[...VC.peers.values()].map(P=>[P.id,P.pc.connectionState,P.pc.signalingState,P.polite,!!P.src,+(P.g||0).toFixed(2),!!P.sending,Math.round(P.jbMs||0),Math.round((Date.now()-P.at)/1e3)]),vs:Object.fromEntries(Object.entries(VC.vs).map(([k,v])=>[k,[v.on,v.t,Math.round((Date.now()-v.at)/1e3)]])),drops:VC.drops||[]})`;
 async function player(name) {
   const ctx = await b.newContext({viewport: {width: 900, height: 560}}); await ctx.grantPermissions(['microphone']);
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message));
@@ -53,14 +55,19 @@ async function player(name) {
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   /* (the microphone's rest is shortened to 6 s, so the test need not wait two minutes) */
   await E(`ME.name=${JSON.stringify(name)};S.tut=1;audioInit();AU.ctx.resume();window.__AU=AU;window.__keep0=0;{const k=vMicKeep;vMicKeep=l=>{k(l);window.__keep0=VC.keepMs;VC.keepMs=6000}}0`);
-  const until = async (x, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(100) } ok(false, name + ': ' + what); return false };
+  const until = async (x, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(100) } ok(false, name + ': ' + what); log('  ', name, await E(DUMP)); return false };
   const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:pttKey()}));0`);
   return {name, p, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`), mics: () => p.evaluate(() => window.__mics())};
 }
 /* what one person's voice connections send, over ms: packets and kb a second for each connection (with everything WebRTC
    adds, without IP and UDP headers), and the listeners' jitter buffers */
-const STAT = `(async()=>{const o={t:performance.now(),n:0,pk:0,by:0,d:0,em:0};for(const P of VC.peers.values()){o.n++;(await P.pc.getStats()).forEach(x=>{if(x.type=='outbound-rtp')o.pk+=x.packetsSent;if(x.type=='transport')o.by+=x.bytesSent;if(x.type=='inbound-rtp'){o.d+=x.jitterBufferDelay;o.em+=x.jitterBufferEmittedCount}})}return o})()`;
-async function rate(P, ms) { const a = await P.E(STAT); await sleep(ms); const c = await P.E(STAT), s = (c.t - a.t) / 1000 * c.n; return {n: c.n, pps: (c.pk - a.pk) / s, kbps: (c.by - a.by) * 8 / 1000 / s, jb: c.em > a.em ? 1000 * (c.d - a.d) / (c.em - a.em) : 0} }
+const STAT = `(async()=>{const o={t:performance.now(),p:{}};for(const P of VC.peers.values()){const q=o.p[P.sid]={pk:0,by:0,d:0,em:0};(await P.pc.getStats()).forEach(x=>{if(x.type=='outbound-rtp')q.pk=x.packetsSent;if(x.type=='transport')q.by=x.bytesSent;if(x.type=='inbound-rtp'){q.d=x.jitterBufferDelay;q.em=x.jitterBufferEmittedCount}})}return o})()`;
+/* (a connection made again meanwhile starts counting at 0: those that were there all the time are counted) */
+async function rate(P, ms) {
+  const a = await P.E(STAT); await sleep(ms); const c = await P.E(STAT), k = Object.keys(c.p).filter(i => a.p[i]), s = (c.t - a.t) / 1000 * k.length, D = f => k.reduce((v, i) => v + c.p[i][f] - a.p[i][f], 0);
+  if (k.length < Object.keys(c.p).length) log(P.name, 'a connection was made again meanwhile', JSON.stringify(await P.E('VC.drops||[]')));
+  return {n: k.length, pps: D('pk') / s, kbps: D('by') * 8 / 1000 / s, jb: D('em') > 0 ? 1000 * D('d') / D('em') : 0};
+}
 const show = r => `${r.pps.toFixed(1)} packets/s, ${r.kbps.toFixed(1)} kb/s for each of ${r.n}`;
 /* a swollen jitter buffer is 1 to 1.5 s (docs/work/chat-voice.md). On a machine with far more work than processors the
    sound itself comes late and it grows to 100-400 ms by right; scripts/test-voice-latency.mjs measures it closely */
@@ -116,8 +123,17 @@ try {
   /* ---------- a stop in someone's sound (their page was too busy) ----------
      the browser then wants a jitter buffer of 1.5 s for the next minute; the listener sees it and makes the connection
      again while nobody talks, so the next word is live */
-  await sleep(1500); await A.E(`window.__vw=vWake;vWake=()=>{};AU.ctx.suspend();0`); await sleep(2500); await A.E(`vWake=window.__vw;AU.ctx.resume();0`);
-  await B.until(`(VC.drops||[]).some(d=>d[0]=='${id.Wren}'&&/resync|renew/.test(d[1]))`, 'a listener notices the swollen jitter buffer in the silence and makes the connection again', 25000);
+  /* (what the listener's browser aims for, read here on its own: without a swollen aim there is nothing to notice) */
+  await B.E(`window.__aim=0;window.__al=null;window.__ai=setInterval(async()=>{const P=VC.peers.get('${id.Wren}');if(!P)return;(await P.pc.getStats()).forEach(x=>{if(x.type!='inbound-rtp')return;const L=window.__al,de=L&&L.s==P.sid?x.jitterBufferEmittedCount-L.e:0;if(de>0)window.__aim=Math.max(window.__aim,1000*(x.jitterBufferTargetDelay-L.t)/de);window.__al={s:P.sid,e:x.jitterBufferEmittedCount,t:x.jitterBufferTargetDelay}})},500);window.__sid=(VC.peers.get('${id.Wren}')||{}).sid;0`);
+  await A.down(); await A.say(1); await sleep(3000);
+  await A.E(`window.__vw=vWake;vWake=()=>{};AU.ctx.suspend();0`); await sleep(1500); await A.E(`vWake=window.__vw;AU.ctx.resume();0`);
+  await sleep(1500); await A.up(); await A.say(0);
+  const again = `(P=>P&&P.sid!=window.__sid)(VC.peers.get('${id.Wren}'))`;
+  for (let i = 0; i < 50 && !await B.E(again); i++) await sleep(500);
+  const aim = await B.E(`clearInterval(window.__ai);window.__aim`), redo = await B.E(again);
+  log('the aim after the stop', Math.round(aim), 'ms; made again:', redo, JSON.stringify(await B.E('VC.drops||[]')));
+  if (aim > 500) ok(redo, 'a listener notices the swollen jitter buffer in the silence and makes the connection again');
+  else ok(!redo, 'the stop did not swell the jitter buffer this time, and nothing was made again for it');
   for (const P of all) await P.until(up(2), 'connected again', 60000);
   await A.down(); await A.say(1); ok(await hear(B, A), 'and the next word is heard'); const l3 = await rate(B, 4000);
   ok(l3.jb < SWOLLEN, `live, not a second late (jitter buffer ${l3.jb.toFixed(0)} ms)`); await A.up(); await A.say(0);

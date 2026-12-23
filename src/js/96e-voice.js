@@ -379,7 +379,9 @@ async function vSignal(m) {
   const offer = !!(d.sdp && d.sdp.type == 'offer');
   if (!P && !offer && !d.hi) return;
   P = P || vPeer(m.from, offer); if (!P) return;
-  if (d.s && !P.rsid) P.rsid = d.s;
+  /* (which connection of theirs this is, told by an offer, an answer or a request; a late network address of their old
+     one must not be taken for it: the answer that follows would then be refused) */
+  if (!P.rsid) { if (d.s && (d.sdp || d.hi)) P.rsid = d.s; else if (d.s) return }
   if (d.hi) return;            // a fresh connection on their side: ours (made just now if needed) offers
   const pc = P.pc;
   try {

@@ -183,6 +183,7 @@ const STAGES = ['sent', 'recv', 'ear', 'loop', 'tap'];
 const PRESS = `(()=>{const t=__wall(AU.ctx.currentTime);dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));return t})()`;
 async function measure(kind, run) {
   setRT(true, true);                       // threads started since (a new microphone, a new connection) too
+  await A.E(PROBES_A); await B.E(PROBES_B);   // (Hollis may have made the connection again since: a hiccup of this machine, vJb)
   await A.E(`window.__on={};0`); await B.E(`window.__on={};0`);
   const s0 = await stats(), t0 = Date.now(), n0 = {a: await A.E('VC.negs||0'), b: await B.E('VC.negs||0')};
   const marks = await run();               // wall times the delays are counted from (the "in" onsets if not given)
