@@ -486,6 +486,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **163.** make sure while you're spectating the monster, you can zoom in and zoom out or whatever. Same thing for all the people, so that whenever you're like swapping back and forth from first person view to third person view, it's not like worthless. It's like you can get like you can view him from the normal viewing distance or closer.
 
+**164.** And I could be wrong, like the monster's definitely killing people, but it seems like he always just kills them the same way. So just make sure AI, like hunters and different things, like they're not doing the game for you, they're not completing all the missions and stuff like that, and the monster isn't always killing the same way. Like everything should just be really good. Like obviously they're there for you, they're going to help you and stuff, but at the same time it is a game for you as well, and it matters what you're doing and stuff.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
