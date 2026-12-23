@@ -214,7 +214,7 @@ function* buildHair(A, B, hs, bd, key) {
       .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
     const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
     for (const R of roots) {
-      if ((++lap & 15) == 0) yield;
+      if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
       if (under && !S.fall && !S.tail && hs != 6) continue;
@@ -269,6 +269,7 @@ function* buildHair(A, B, hs, bd, key) {
     }
     /* ponytail and bun: the gathered hair */
     if (S.tail) for (let i = 0; i < 260; i++) {
+      if ((i & 7) == 0) yield;   // (260 of these at once were one long frame)
       const a = rnd() * 6.28, r = .016 * sqrt(rnd()), p = add(tie, [cos(a) * r, sin(a) * r * .8, -.005]);
       const L = S.tail * hl * (.65 + .45 * rnd()), n = norm([cos(a), sin(a) * .5, -.6]);
       /* (out of the tie it bends straight down under its own weight: no plank standing out behind) */
@@ -283,6 +284,7 @@ function* buildHair(A, B, hs, bd, key) {
       strands.push({pts, n, w: .016 * (.8 + .4 * rnd()), col: 1, ao: .85 + .15 * rnd(), skin: 1, c: 'tail'});
     }
     if (hs == 6) for (let i = 0; i < 300; i++) {
+      if ((i & 31) == 0) yield;
       /* the bun: strands wound round a ball */
       const a0 = rnd() * 6.28, b0 = (rnd() - .5) * 2.9, r = .036 + .008 * rnd(), pts = [];   // (up to the poles: no hole in the middle)
       for (let k = 0; k <= 6; k++) { const a = a0 + k * .45, b = b0 + sin(k * .7 + a0) * .25; pts.push(add(bun, [cos(a) * cos(b) * r, sin(b) * r * .85, sin(a) * cos(b) * r * .8 - .01])) }

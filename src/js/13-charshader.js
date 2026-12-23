@@ -327,7 +327,8 @@ void main(){
   float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*52.,p.y*6.+uTime*.35*uWf.y,p.z*52.)),dr=smoothstep(.56,.68,wv)*k;
   A*=1.-(skin?.16:.58)*k*(1.-.8*wtr);/* (what the river soaked already gets no darker) */R=mix(R,skin?.24:min(R,.46),k);sp=mix(sp,max(sp,skin?.13:.17),k);
   /* threads of water running down it, and drops standing on it */
-  float bd=smoothstep(.72,.82,v3(p*170.))*k;dr=max(dr*.8,bd);R=mix(R,.17,dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
+  /* (drops too small for the screen even out into a duller shine: kept sharp they made a grid of sparks across a chest) */
+  float df=FD(1050.),bd=smoothstep(.72,.82,v3(p*170.))*k*df;dr=max(dr*.8*(skin?1.:.35+.65*df),bd);if(!skin){R=mix(R,max(R,.66),k*(1.-df));sp=mix(sp,min(sp,.07),k*(1.-df));}R=mix(R,.17+.1*(1.-df),dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7*df+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)
