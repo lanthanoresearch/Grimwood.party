@@ -9,8 +9,10 @@ const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.smoke'); mkdirSync(out, {recursive: true});
 const url = 'file://' + resolve('index.html');
-const errs = [];
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
+let errs = [], bad = [], b = null;
+async function run() {
+errs = []; bad = [];
+b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: 640, height: 360}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
@@ -27,7 +29,7 @@ await p.waitForTimeout(1500);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 await p.waitForTimeout(4000); await shot('01-menu');
 /* under window.__T the page's own frame loop does not run: the night is played here, step by step, with the same calls */
-const bad = [], need = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) bad.push(what) };
+const need = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) bad.push(what) };
 /* one drawn frame, read back at once: how bright it is on average, and how much is in it */
 const look = async n => {
   const q = JSON.parse(await E(`(()=>{tick(.016);draw(.016);const c=document.createElement('canvas');c.width=480;c.height=270;const x=c.getContext('2d');x.drawImage(canvas,0,0,480,270);const d=x.getImageData(0,0,480,270).data;let s=0,v=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s+=l;v+=l*l}return JSON.stringify({mean:s/n,dev:Math.sqrt(Math.max(0,v/n-(s/n)**2)),url:canvas.toDataURL('image/jpeg',.9)})})()`));
@@ -52,6 +54,14 @@ for (const role of ['h', 'm']) {
   await E('toMenu()'); await p.waitForTimeout(1000);
 }
 await b.close();
+}
+/* a browser that dies (a machine out of memory) is started again, twice at most; a failure of the game is not tried again */
+for (let n = 1; ; n++) try { await run(); break } catch (e) {
+  await b?.close().catch(() => {});
+  if (n > 2 || !/crashed|has been closed/.test(e.message)) throw e;
+  console.log('the browser died (' + e.message.split('\n')[0] + '), once more');
+}
 if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].join('\n')); process.exit(1); }
 if (bad.length) { console.error('NOT RIGHT:\n' + bad.join('\n')); process.exit(1); }
 console.log('smoke ok');
+process.exit(0);
