@@ -40,7 +40,7 @@ for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.
 # senses, the monster's life, GPU objects that pile up, the fences round the frame loop, modes, gear
 pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
   test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
-  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-ai-rivers \
+  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-ai-rivers test-ai-logs \
   test-leave-server test-leave-node test-leave-lie &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes

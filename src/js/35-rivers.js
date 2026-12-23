@@ -524,9 +524,12 @@ function riverDress(R, Rv) {
     RLOGS.push(lg); logs++;
   }
   for (const q of rocks) { RROCKS.push(q); wgAdd(q.x - q.rr * 1.6, q.z - q.rr * 1.6, q.x + q.rr * 1.6, q.z + q.rr * 1.6, 'rk', q) }
-  for (const q of [...rocks, ...RLOGS.filter(l => l.R === Rv)]) {
-    const k = floor(q.x / CH) * 4096 + floor(q.z / CH); let a = RCHUNK.get(k); if (!a) RCHUNK.set(k, a = { rocks: [], logs: [] });
-    (q.l ? a.logs : a.rocks).push(q);
+  const at = (x, z) => { const k = floor(x / CH) * 4096 + floor(z / CH); let a = RCHUNK.get(k); if (!a) RCHUNK.set(k, a = { rocks: [], logs: [], ends: [] }); return a };
+  for (const q of rocks) at(q.x, q.z).rocks.push(q);
+  for (const l of RLOGS) if (l.R === Rv) {
+    const own = at(l.x, l.z); own.logs.push(l);
+    /* a log that reaches into the next chunk is solid there too (its end was air: you walked in under it) */
+    for (let t = 0; t <= 1; t += .125) { const c = at(lerp(l.a[0], l.b[0], t), lerp(l.a[2], l.b[2], t)); if (c !== own && !c.ends.includes(l)) c.ends.push(l) }
   }
 }
 /* 20-world asks for these when it builds a chunk */
