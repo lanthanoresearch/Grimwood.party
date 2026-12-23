@@ -233,12 +233,12 @@ async function vMicOpen(gen) {
   const chain = vChain(), off = () => gen != VC.micGen || !VC.live, gone = () => off() || !vMicWant();
   let st;
   try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}) }
-  catch (e) { if (off()) return false; VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
+  catch (e) { if (off()) return false; VC.micNo = true; VC.ptt = false; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
   const drop = () => { for (const t of st.getTracks()) t.stop(); return false };
   if (gone()) return drop();
   let C, src;
   try { C = await chain; if (gone()) return drop(); src = c.createMediaStreamSource(st); src.connect(C.head); src.connect(C.hpD) }
-  catch (e) { if (!C) VC.chain = null; VC.micNo = true; VC.err = 'The microphone could not be started.'; return drop() }
+  catch (e) { if (!C) VC.chain = null; VC.micNo = true; VC.ptt = false; VC.err = 'The microphone could not be started.'; return drop() }
   /* unplugged, or taken by a phone call: let go of it (the next use opens the one there is then) */
   const tr = st.getAudioTracks()[0]; tr.onended = () => { if (VC.mic && VC.mic.st === st) vMicStop() };
   /* echo cancelling that covers every sound the browser or the device plays makes the loop (vOut) unnecessary. Asking
@@ -271,6 +271,7 @@ const vMicWant = () => !document.hidden && !chatDead() && (vcs('mode') == 'open'
 const MIC_TAIL = 250;
 function vMicTick() {
   if (VC.ptt && chatDead()) vPttEnd();   // dying ends it (tapped on, it would go on by itself when the night is over)
+  if (VC.askOut && VC.mic && Date.now() - VC.mic.at > 1000) { if (!document.hasFocus()) vPttEnd(); VC.askOut = false }   // it was another window after all
   const want = vMicWant(), now = Date.now();
   if (want) VC.usedAt = now;
   if (VC.mic && !want && now - VC.usedAt > MIC_TAIL) vMicStop();
@@ -519,7 +520,7 @@ async function vPttDown() {
   if (!VC.live) { const w = voiceWhy(); if (w) { toast(w, 4); return } voiceStart() }
   if (vcs('mode') == 'open') { VC.selfMute = !VC.selfMute; if (!VC.selfMute) await vMic(); vMeUI(); return }
   /* held from now: letting go while the microphone is still opening counts (it must not stay on by itself) */
-  VC.ptt = true; const press = VC.press = {}; vRoute();   // (the echo-cancel loop has the time the device takes)
+  VC.ptt = true; VC.askOut = false; const press = VC.press = {}; vRoute();   // (the echo-cancel loop has the time the device takes)
   if (!await vMic()) { if (VC.press === press) { VC.ptt = false; vMeUI() } return }
   vTalkTick(); vRoute();
   /* on a phone a short buzz says it is live now (the button shows it too) */
@@ -535,7 +536,10 @@ addEventListener('keydown', e => {
   vPttDown();
 }, true);
 addEventListener('keyup', e => { if (e.code == pttKey()) vPttUp() }, true);
-addEventListener('blur', () => { if (VC.ptt) vPttEnd() });   // away from the game: never left talking
+/* away from the game: never left talking. But the browser's own question about the microphone takes the focus too: a tap
+   waits for its answer, and goes on only if the page has the focus back then (vMicTick) */
+addEventListener('blur', () => { if (!VC.ptt) return; if (vcs('mode') == 'tap' && VC.micAsk) VC.askOut = true; else vPttEnd() });
+addEventListener('focus', () => { VC.askOut = false });
 
 /* ---------- every 50 ms: who may hear whom, from where, through what ---------- */
 /* walls between two points: the barn and cabin walls they cross (each structure's wall segments, in its own frame) */

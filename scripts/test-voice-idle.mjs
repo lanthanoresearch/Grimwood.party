@@ -4,6 +4,7 @@
 //   - the microphone is open only while you talk: not on joining, only from a press to letting go (hold) or to the
 //     second tap (tap); it closes on mute, on a hidden page and on leaving, a tap or press does not outlive any of
 //     them, and the button shows whether it is on
+//   - the browser's question about the microphone does not end a tap (another window does); a refused one does
 //   - voice switched off, or the game left, while the microphone is still opening (the browser's question, a slow
 //     phone): it is let go of the moment it comes; switched on again meanwhile, one microphone and no more
 //   - a silent connection is cheap (a few packets a second), before anyone has talked, between words, after the
@@ -34,6 +35,7 @@ function helpers() {
   try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_age', JSON.stringify({v: 'a'})) } catch (e) {}
   navigator.mediaDevices.getUserMedia = async () => {
     if (window.__umDelay) await new Promise(r => setTimeout(r, window.__umDelay));
+    if (window.__umNo) throw new DOMException('no', 'NotAllowedError');
     const x = window.__AU.ctx;
     if (!window.__g) {
       const o = x.createOscillator(), f = x.createBiquadFilter(), g = window.__g = x.createGain(), d = window.__d = x.createMediaStreamDestination();
@@ -123,7 +125,17 @@ try {
   /* the microphone comes after the second tap: not taken */
   await A.E(`window.__umDelay=1500;0`); await tap(); await sleep(200); ok(await A.E(`/Mic starting/.test($('vM').textContent)`), 'tapped, and the button says the microphone is starting');
   await tap(); await sleep(2500); ok((await A.mics())[1] == 0 && !(await A.E('!!VC.mic||VC.talk')), 'tapped off before it came: it is let go of');
-  await A.E(`window.__umDelay=0;vModeSet('ptt');0`);
+  /* the browser's question takes the focus from the page: the first tap of all still counts once it is answered */
+  await tap(); await sleep(200); await A.E(`dispatchEvent(new Event('blur'));0`); await A.until('!!VC.mic&&VC.talk', 'tapped, the browser asked, allowed: you are talking', 8000);
+  await sleep(1500); ok(await A.E('VC.talk'), 'and go on'); await tap(); await A.until('!VC.mic', 'tapped off', 5000);
+  /* the same, but it was another window, and you are still there */
+  await A.E(`document.hasFocus=()=>false;0`); await tap(); await sleep(200); await A.E(`dispatchEvent(new Event('blur'));0`); await sleep(1500);
+  await A.until('!VC.ptt&&!VC.mic&&!VC.micAsk', 'away in another window when the microphone came: it does not stay on', 6000); await A.E(`delete document.hasFocus;0`);
+  /* refused: not left tapped on with no microphone, so the next tap tries again */
+  await A.E(`window.__umDelay=0;window.__umNo=1;0`); await tap(); await sleep(700); ok(await A.E('!VC.ptt&&!VC.mic&&/blocked/.test(VC.err)'), 'the microphone is refused: tapped off, and it says why');
+  await A.E(`window.__umNo=0;0`); await tap(); await A.until('VC.talk', 'and one more tap tries again', 8000);
+  await A.E(`window.__umNo=1;VC.mic.st.getAudioTracks()[0].onended();0`); await A.until('!VC.mic&&!VC.ptt', 'taken away while talking, and no other: tapped off', 5000); await A.E(`window.__umNo=0;0`);
+  await A.E(`vModeSet('ptt');0`);
   await A.E(`vMic();0`); await sleep(800); ok((await A.mics())[1] == 0, 'and nothing else in the game can open it');
   await A.down(); ok(await hear(B, A), 'back to holding the key');
 
