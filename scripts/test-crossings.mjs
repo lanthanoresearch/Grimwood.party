@@ -1,0 +1,95 @@
+// Bridges, fallen logs and the other ways over water (docs/work/crossings.md), checked in Node on many woods.
+//   fit    every bridge rests on both banks: the step between ground and deck under 5 cm, no ground through the boards, the
+//          deck clear of the water, nothing solid standing on it; every river has a sure way over each 250 m
+//   walk   someone walks, runs, creeps and shuffles over the river logs many times: how often they slip off (walking under
+//          5 %, running over 35 %, creeping under 1 %, astride never), and a wobble is always seen before a fall
+//   deck   over every bridge of a wood, whole and broken: a person walks over the whole ones without a hitch, a rail holds a
+//          walk, a jump at a run clears the washed out middle, a deck too low for your head cannot be walked under
+//   break  an old bridge under the creature comes down; everyone on it and what lay on it falls; a page that joins later
+//          (spansPack / spansUnpack) has the same bridge
+// Usage: node scripts/test-crossings.mjs [fit] [seeds=40]
+import {nodeWorld} from './lib-node-world.mjs';
+import {nodeSim} from './lib-node-sim.mjs';
+const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').split('=')[1], want = process.argv.slice(2).filter(a => !a.includes('='));
+const on = k => !want.length || want.includes(k), N = +(arg('seeds') || 40);
+let bad = 0; const check = (n, ok, d = '') => { if (!ok) bad++; console.log(`${ok ? 'ok   ' : 'FAIL '} ${n}${d ? ' - ' + d : ''}`) };
+
+if (on('fit')) {
+  const W = nodeWorld(), E = W.ev, kinds = {}, brk = {}; let step = [0, ''], poke = [0, ''], wet = [9, ''], far = [0, ''], n = 0, nb = 0, inWay = [], roads = 0, only = [];
+  for (let s = 0; s < N; s++) {
+    W.gen('CX' + s, 1 + s % 5); E('chunks.clear();tiles.clear();0');
+    const r = JSON.parse(E(`(()=>{const o={sp:[],gap:[]};for(const S of SPANS){const g=(u,w)=>{const q=spW(S,u,w);return terrainH(q[0],q[1])};let st=0,pk=0,wt=9,ob=0;
+      for(const sg of[-1,1])if(S.brk!='lean'||sg<0)for(const u of[-.3,0,.3]){const y=sg<0?S.y[0]:S.y[S.n-1];st=max(st,abs(y+u*S.hw*spRoll(S,sg*S.hl)-g(u*S.hw,sg*(S.hl+.03))))}
+      for(let i=0;i<S.n;i++){const w=-S.hl+(i+.5)*S.p;if(S.brk!='lean')for(const u of[-.7,0,.7])pk=max(pk,g(u*S.hw,w)-u*S.hw*spRoll(S,w)-S.y00[i]);if(!S.b[i]&&!(S.lean&&i>=S.lean[0])){wt=min(wt,S.y[i]-(waterAt(...spW(S,0,w))??-99))}
+        const q=spW(S,0,w);treesNear(q[0],q[1],t=>{if(hypot(t.x-q[0],t.z-q[1])<t.r+S.hw)ob=1});solids(q[0],q[1],4,c=>{for(const r of c.rocks)if(hypot(r.x-q[0],r.z-q[1])<max(r.k[0],r.k[2])*.8+.2&&r.y+r.k[1]>S.y[i]+.1)ob=2})}
+      o.sp.push([S.k,S.brk,st,pk,wt,ob,S.creek?1:0,S.cr?S.cr.k:'',spOpen(S)?1:0])}
+      for(const R of RIVERS){const L=(R.n-1)*RSTEP,q=[0,...SPANS.filter(S=>S.R===R&&!S.brk).map(S=>S.cr.s),...RCROSS.filter(c=>c.R===R&&c.t=='stones').map(c=>c.s),...R.reaches.filter(r=>r.t=='ford').map(r=>(r.s0+r.s1)/2),L].sort((a,b)=>a-b);let m=0;for(let i=1;i<q.length;i++)m=max(m,q[i]-q[i-1]);o.gap.push(m);
+        for(const S of SPANS)if(S.R===R&&S.brk)o.only=max(o.only||0,min(...q.map(x=>abs(x-S.cr.s))))}
+      return JSON.stringify(o)})()`));
+    for (const [k, b, st, pk, wt, ob, , cr] of r.sp) { n++; kinds[k] = (kinds[k] || 0) + 1; if (b) { nb++; brk[b] = (brk[b] || 0) + 1 } const at = `CX${s} ${k}${b ? ':' + b : ''}`;
+      if (st > step[0]) step = [st, at]; if (pk > poke[0]) poke = [pk, at]; if (wt < wet[0]) wet = [wt, at]; if (ob) inWay.push(at + ' ' + ob); if (cr == 'road') roads++ }
+    r.gap.forEach(g => { if (g > far[0]) far = [g, 'CX' + s] }); if (r.only > 125) only.push(`CX${s} ${r.only | 0} m`);
+  }
+  console.log(`     ${n} bridges in ${N} woods`, JSON.stringify(kinds), 'broken', JSON.stringify(brk));
+  check('both ends rest on the banks (step under 5 cm)', step[0] < .05, `worst ${(step[0] * 100).toFixed(1)} cm (${step[1]})`);
+  check('no ground through the boards', poke[0] < .01, `worst ${(poke[0] * 100).toFixed(1)} cm (${poke[1]})`);
+  check('the deck stands clear of the water', wet[0] > .2, `lowest ${(wet[0] * 100).toFixed(0)} cm above it (${wet[1]})`);
+  check('nothing grows or lies in the way', !inWay.length, inWay.slice(0, 5).join(', '));
+  check('about a third are broken', nb / n > .2 && nb / n < .42, `${(nb / n * 100).toFixed(0)}%`);
+  check('a sure way over every 250 m of river', far[0] < 256, `longest without ${far[0] | 0} m (${far[1]})`);
+  check('a broken one never bars the only way (another within 125 m)', !only.length, only.join(', '));
+}
+const pct = v => (v * 100).toFixed(1) + '%';
+if (on('walk')) {
+  const S = nodeSim({seed: 'LOG' + (arg('from') || 1), land: 1, rand: 5}), E = S.ev, T = +(arg('n') || 60);
+  E(`window.__log=(l,dir)=>{const me=G.me,a=dir?l.b:l.a,b=dir?l.a:l.b,L=dist2(a,b),ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L;setState(me,'ok');me.state='ok';me.life=100;me.en=100;me.tired=false;me.dz=0;me.bal=0;me.wb=me.wbv=0;me.brk=[0,0,0,0];me.wound=[0,0,0,0];me.limb=[1,1,1,1];me.wet=0;me.wr=0;me.stum=0;me.dis=0;me.fl=0;me.getup=0;me.seat=null;me.wsw=0;me.tripT=0;
+    const x=a[0]+ux*1.2,z=a[2]+uz*1.2;me.pos=[x,surf(x,z,1e4),z];me.vel=[0,0,0];me.wv=[0,0];me.ground=true;me.liftY=null;me.sf=undefined;me.yaw=me.look=atan2(ux,uz);me.kind='wood';me.rig=new Rig(0);return JSON.stringify([ux,uz,L])};0`);
+  for (const [name, I, lim] of [['walking', {}, x => x < .05], ['running', {run: 1}, x => x > .35 && x < .8], ['creeping', {stance: 1, crouch: 1}, x => x < .01], ['astride', {stance: 2}, x => x == 0]]) {
+    let falls = 0, runs = 0, warned = 0, wob = 0, secs = 0, stuck = 0; const n = name == 'astride' ? 6 : name == 'creeping' ? T * .6 : T;
+    for (let k = 0; k < n; k++) {
+      const [ux, uz, L] = JSON.parse(E(`__log(RLOGS[${k}%RLOGS.length],${k >> 3 & 1})`));
+      const r = JSON.parse(E(`(()=>{const me=G.me,I=${JSON.stringify(I)},L=${L};let mx=0,w1=0,t=0,p0=[...me.pos],gone=0,seen=0;for(let i=0;i<30*50;i++){t=i/30;__frame(1/30,{...I,mx:${ux},mz:${uz}});const q=Math.abs(me.wb||0);if(q>.3)seen++;mx=Math.max(mx,q);if(me.state!='ok'||me.wsw||me.wL!=null&&me.wd>.3){gone=1;break}
+        const al=(me.pos[0]-p0[0])*${ux}+(me.pos[2]-p0[2])*${uz};if(al>L-2.6)return JSON.stringify({ok:1,mx,seen,t})}return JSON.stringify({ok:0,gone,mx,seen,t,s:me.state})})()`));
+      runs++; secs += r.t; if (!r.ok) { if (r.gone) { falls++; if (r.seen >= 4) warned++ } else stuck++ } if (r.mx > .35) wob++;
+    }
+    check(`${name} over a log`, lim(falls / runs) && !stuck, `${falls} of ${runs} slipped (${pct(falls / runs)}), ${pct(wob / runs)} wobbled, ${(secs / runs).toFixed(1)} s across${stuck ? ', stuck ' + stuck : ''}`);
+    if (falls) check('  and saw it coming (wobbled at least 0.13 s first)', warned == falls, `${warned} of ${falls}`);
+  }
+}
+/* a night with me placed at a bridge: __on(S, dir, u) stands me at its end, dir 1: heading +w */
+const DECK = `window.__on=(S,dir,u=0,w0)=>{const me=G.me;setState(me,'ok');me.life=100;me.en=100;me.tired=false;me.dz=me.bal=me.wb=me.wbv=0;me.brk=[0,0,0,0];me.wound=[0,0,0,0];me.limb=[1,1,1,1];me.stum=me.dis=me.fl=me.getup=me.tripT=me.lgt=me.wsw=me.wr=0;me.seat=null;me.jp=0;me.land=0;
+  const w=w0??-dir*(S.hl+1),q=spW(S,u,w);me.pos=[q[0],surf(q[0],q[1],1e4),q[1]];me.vel=[0,0,0];me.wv=[0,0];me.ground=true;me.liftY=null;me.sf=undefined;me.yaw=me.look=S.yaw+(dir<0?PI:0);me.rig=new Rig(0);me.spi=-1};
+ window.__go=(S,dir,I,secs,ju)=>{const me=G.me,o={fall:0,dy:0,off:0,lg:0,t:0};let y=me.pos[1];const n=secs*30;for(let i=0;i<n;i++){const[u,w]=pL(S,me.pos[0],me.pos[2]);const J=ju&&me.ground&&S.gw[spSlot(S,w+dir*(.95))]>=.5&&Math.abs(w)<S.hl?1:0;
+  __frame(1/30,{mx:S.s*dir-S.c*u*.6,mz:S.c*dir+S.s*u*.6,...I,...(J?{jump:1}:{})});if(me.state!='ok')o.fall=1;if(me.lgt>0)o.lg=1;if(me.wL!=null&&me.wd>.2)o.wet=1;if(!me.ground)o.off++;o.dy=Math.max(o.dy,Math.abs(me.pos[1]-y));y=me.pos[1];o.t=i/30;const a=pL(S,me.pos[0],me.pos[2])[1]*dir;if(a>S.hl+.6){o.over=1;break}}o.u=pL(S,me.pos[0],me.pos[2])[0];return o};0`;
+if (on('deck')) {
+  let n = 0, hitch = [], fell = [], notOver = [], rails = [], nr = 0, jumped = [0, 0], under = [], nu = 0;
+  for (const seed of (arg('seeds') ? [...Array(N)].map((_, i) => 'DK' + i) : ['DK0', 'DK1'])) {
+    const S = nodeSim({seed, land: 1, rand: 5}), E = S.ev; E(DECK);
+    for (let i = 0; i < +E('SPANS.length'); i++) {
+      const [k, brk, open, hole] = JSON.parse(E(`JSON.stringify([SPANS[${i}].k,SPANS[${i}].brk,spOpen(SPANS[${i}])?1:0,SPANS[${i}].hole])`)), at = `${seed}#${i} ${k}${brk ? ':' + brk : ''}`;
+      if (open) for (const dir of [1, -1]) {
+        n++; const r = JSON.parse(E(`__on(SPANS[${i}],${dir}),JSON.stringify(__go(SPANS[${i}],${dir},{},40,${hole >= .5 ? 1 : 0}))`));
+        if (!r.over) notOver.push(at + JSON.stringify(r)); else if (r.fall) fell.push(at); if (hole < .5 && r.dy > .13) hitch.push(`${at} ${r.dy.toFixed(2)}`);
+      }
+      if (!brk && k != 'log') { nr++; const r = JSON.parse(E(`(()=>{const S=SPANS[${i}];__on(S,1,0,S.wm*.5);const o=__go(S,1,{mx:S.c,mz:-S.s},2.5);return JSON.stringify(o)})()`)); if (r.fall || r.wet || Math.abs(r.u) > 3) rails.push(at + JSON.stringify(r)) }
+      if (brk == 'washed') for (const dir of [1, -1]) { jumped[1]++; const r = JSON.parse(E(`(()=>{const S=SPANS[${i}];__on(S,${dir});const me=G.me;const w=[];const o={};let done=0;const J=()=>{};
+        const g=S.gw;return JSON.stringify(__go(S,${dir},{run:1},12,1))})()`)); if (r.over && !r.wet) jumped[0]++; else if (process.env.LOG) console.log(at, dir, JSON.stringify(r)) }
+      /* in from the side near one end, where the deck is low */
+      { const r = JSON.parse(E(`(()=>{const S=SPANS[${i}];let bad=0,n=0;const me=G.me;for(const w of[-S.hl+1,-S.hl+2,S.hl-1.5]){const f=S.b[spSlot(S,w)];if(f==1)continue;const q=spW(S,S.hw+1.2,w),y=terrainH(q[0],q[1]),low=spY(S,w)-spUnder(S,w)-y;if(low>1.6||low<.45)continue;n++;__on(S,1,S.hw+1.2,w);me.pos[1]=y;for(let i=0;i<45;i++)__frame(1/30,{mx:-S.c,mz:S.s});const[u,w1]=pL(S,me.pos[0],me.pos[2]);if(Math.abs(u)<S.hw-.1&&me.pos[1]<spY(S,w1)-.5&&spY(S,w1)-spUnder(S,w1)-me.pos[1]<1.6)bad++}return JSON.stringify([n,bad])})()`)); nu += r[0]; if (r[1]) under.push(at) }
+    }
+  }
+  check('walking over every whole bridge, both ways', !notOver.length, `${n} crossings${notOver.length ? ', not over: ' + notOver.slice(0, 4).join(' ') : ''}`);
+  check('without falling', fell.length <= n * .04, fell.join(', ')); check('and without a hitch underfoot (13 cm in a 30th)', !hitch.length, hitch.slice(0, 5).join(', '));
+  check('rails hold a walk', !rails.length, `${nr} tried ${rails.slice(0, 3).join(' ')}`);
+  if (jumped[1]) check('the washed out middle can be jumped at a run', jumped[0] >= jumped[1] * .7, `${jumped[0]} of ${jumped[1]}`);
+  check('no walking under a deck lower than your head', !under.length, `${nu} tried ${under.join(' ')}`);
+}
+if (on('break')) {
+  const S = nodeSim({seed: 'BRK1', land: 1, ai: 0, rand: 3}), E = S.ev; E(DECK);
+  const r = JSON.parse(E(`(()=>{const o={},m=G.ents.find(e=>e.mon),S=SPANS.find(s=>(s.k=='plank'||s.k=='rope')&&!s.brk),me=G.me;S.rot=.8;S.hp=60;__on(S,1,.2,S.wm-.6);m.state='ok';m.ai=null;const q=spW(S,0,S.wm+.4);m.pos=[q[0],spY(S,S.wm),q[1]];m.vel=[0,0,0];m.ground=true;
+    const it={id:99901,k:'axe',p:[...spMid(S,S.wm-.3)],v:[0,0,0]};it.p[1]+=.06;G.items.push(it);let t=0;for(;t<60*30&&!S.f;t++){m.pos[0]=q[0];m.pos[2]=q[1];__frame(1/30,{})}o.t=t/30;o.f=S.f;for(let i=0;i<60;i++)__frame(1/30,{});
+    o.me=me.pos[1]-S.y0;o.it=it.p[1]-S.y0;o.mon=m.pos[1]-S.y0;const P=spansPack();o.pk=JSON.stringify(P).length;const b=[...S.b].join(''),y=[...S.y].map(v=>v.toFixed(2)).join(),ra=S.ra.map(x=>x.join('')).join();S.b.set(S.b0);S.y.set(S.y00);S.f=0;S.ra.forEach((x,i)=>x.set(S.r0[i]));spansUnpack(P);o.same=[...S.b].join('')==b&&[...S.y].map(v=>v.toFixed(2)).join()==y&&S.ra.map(x=>x.join('')).join()==ra;o.open=spOpen(S);o.nar=rvNarrows(S.R).some(n=>n.S===S);return JSON.stringify(o)})()`));
+  check('an old bridge comes down under the creature', !!r.f, `after ${r.t.toFixed(1)} s`); check('and everything on it falls', r.me < -.3 && r.it < -.3 && r.mon < -.3, `me ${r.me.toFixed(2)} axe ${r.it.toFixed(2)} creature ${r.mon.toFixed(2)} m`);
+  check('someone who joins later has the same bridge', r.same, `${r.pk} bytes`); check('and the AI no longer takes it', !r.open && !r.nar);
+}
+console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);
