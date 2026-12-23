@@ -11,5 +11,7 @@
 .mws b{font-weight:600;color:#f3a26c}.mws i{font-style:normal}
 @media (max-height:500px){#mwC{bottom:calc(5vh + var(--sb))}.mwt{font-size:clamp(26px,9vh,44px)}.mws{margin-top:6px}.mwho{margin-top:6px;font-size:13px}}
 html.calm #mwC{transition:opacity .4s}
-/* phones held sideways: the results panel is a grid of fixed rows (phone.css); the line gets a row of its own */
-@media (max-height:500px) and (min-aspect-ratio:4/5){.rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}#ewho{margin:0}}
+/* the results panel is a grid of fixed rows (menu.css, phone.css), the list in the one that gives way: this line gets a
+   row of its own (it lay over the first person's name when the headline took two lines) */
+.rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#ewho{margin:0}}

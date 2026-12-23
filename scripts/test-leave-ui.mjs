@@ -42,6 +42,8 @@ for (const [n, w, h] of SIZES) {
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(400); await E('frDraw();0'); await shot('friends-' + n);
   const q = await E(`(()=>{const L=$('frL').getBoundingClientRect();return[...document.querySelectorAll('#frL .kick')].map(b=>{const r=b.getBoundingClientRect(),a=getComputedStyle(b,'::after'),row=b.closest('.frr'),t=row.querySelector('.frtw b')||row.querySelector('b'),n=t.getBoundingClientRect();return{w:r.width,h:r.height-2*parseFloat(a.top),in:r.right<=L.right+1&&r.left>=L.left,cut:[t,row.querySelector('.frtw span')].some(x=>x&&x.scrollWidth>x.clientWidth+1),over:[...row.querySelectorAll('.fra>*')].some(x=>{const q=x.getBoundingClientRect();return q.left<n.right-1&&q.top<n.bottom-1})}})})()`);
   ok(q.length == 2 && q.every(x => x.w >= 44 && x.h >= 44 && x.in && !x.cut && !x.over), `Remove, ${w}x${h}: a thumb's size, inside the list, nothing cut or covered`, q);
+  const dl = await E(`[...document.querySelectorAll('#frL .frtw span')].filter(x=>x.textContent=='Disconnected').map(x=>x.getClientRects().length&&Math.round(x.getBoundingClientRect().height/parseFloat(getComputedStyle(x).lineHeight)))`);
+  ok(dl.length == 1 && dl[0] == 1, `"Disconnected" in one piece, ${w}x${h}`, dl);
 }
 await p.setViewportSize({width: 844, height: 390});
 await E(`[...document.querySelectorAll('#frL .frr')].find(r=>r.textContent.includes('Mara')).querySelector('.kick').click();0`); await shot('remove-ask');
@@ -66,6 +68,8 @@ for (const w of ['mleft', 'away']) {
     const c = await E(`[...document.querySelectorAll('#tbl .rwf')].filter(w=>{const s=w.querySelector('.ra span'),a=w.querySelector('.rwfa');if(!s||!a)return false;const g=document.createRange();g.selectNodeContents(s);const t=g.getBoundingClientRect(),r=a.getBoundingClientRect();return t.right>r.left+1&&t.bottom>r.top+3}).map(w=>w.innerText)`);
     ok(!c.length, `results (${w}), ${W}x${H}: no button over how someone ended`, c);
     ok(q.every(x => x[1] >= 0 && x[2] <= H - 8) && q[4][3] > 80, `results (${w}), ${W}x${H}: everything on the screen, with a margin`, q);
+    const o = await E(`(()=>{const w=$('ewho'),t=$('tbl').getBoundingClientRect(),r=w&&!w.hidden&&w.getBoundingClientRect();return r?{line:[r.top,r.bottom].map(Math.round),list:Math.round(t.top)}:null})()`);
+    ok(o && o.line[1] <= o.list + 1, `results (${w}), ${W}x${H}: who the monsters were stands above the list, not over it`, o);
   }
 }
 /* the same screen in an online game: Chat is there, can be tapped, and takes no height from the list on a phone held sideways */

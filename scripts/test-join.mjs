@@ -49,7 +49,8 @@ async function player(name, opts = {}, path = '') {
   const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
-  await p.addInitScript(q => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, TIER);
+  /* (the name is there before the page starts, as a player's is: a ?join= link goes in as soon as the page can) */
+  await p.addInitScript(([q, n]) => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, [TIER, name]);
   await p.goto(url + path);
   await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
