@@ -53,7 +53,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform int uGlv;/* the gloves worn (14h) */uniform vec2 uEnds;/* x 1: the body's own boots are left off, the leg ends y above them (14g-feet) */uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform int uGlv;/* the gloves worn (14h) */uniform vec2 uEnds;/* x 1: the body's own boots are left off, the leg ends at the height y (14g-feet) */uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -80,7 +80,7 @@ void main(){
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
- if(uKind==0&&uEnds.x>.5&&vA.z*FU>-uEnds.y&&vL.z+vL.w>.5)discard;
+ if(uKind==0&&uEnds.x>.5&&p.y<uEnds.y&&vL.z+vL.w>.5)discard;
  /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */
  if(uKind==1){int Mk=int(vM.x*255.+.5);
   if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}

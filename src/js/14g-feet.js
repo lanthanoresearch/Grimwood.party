@@ -156,38 +156,75 @@ function shoeInto(o, S, fine) {
   if (!S.cap) /* (a work boot's would come out through the trousers that fall over it) */ { const p = at(ring(F1 - 1.2), PI, .003), q = at(ring(F1 - .7), PI, .005); cord([p, [q[0] - .009, q[1], (p[2] + q[2]) / 2], [q[0] - .005, q[1], q[2] + .006], q], .003, FMAT.cord, S.v ? .9 : S.low ? .5 : .1) }
 }
 /* ---------- the trouser leg below the knee, as this footwear leaves it ----------
-   cut: how far above the plain boot's top the body's own leg ends (the first rings lie inside it, so no hole shows where
-   its triangles end); then rings [height, out from the leg, folds]. Its cloth is
-   the body's own (its shape changes with the body it hangs on) */
+   The body's own trouser leg ends in a hem of its own, bunched for the plain boot it was made with. All of that is left
+   off (13-charshader uEnds), straight across at CUFF_Y, and the leg goes on from there in rings [height, how far out of
+   the leg, how much it closes on the ankle under it]. The first two lie a little inside the body's leg, so there is
+   neither a gap nor a step where one takes over from the other. The cloth is the body's own and its shape changes with
+   the body it hangs on. */
+const CUFF_Y = .298;
 const CUFFS = [
-  {cut: .012, L: [[.27, -.005], [.252, -.0018], [.238, .0018], [.222, .003], [.206, .005], [.19, .0085], [.174, .006], [.157, .0105], [.14, .0085], [.122, .012], [.104, .011], [.1, .0095], [.104, .005]], tilt: .016, f: 1},
-  {cut: .012, L: [[.27, -.005], [.252, -.0018], [.238, .0014], [.222, .0016], [.2, .0014], [.18, .0005], [.16, .0025], [.142, .001], [.13, .0025], [.126, .001], [.131, -.004]], tilt: .008, f: .5},
-  {cut: .052, L: [[.292, -.004], [.274, .001], [.262, .006], [.252, .0095], [.243, .0085], [.237, .002], [.234, -.008]], tilt: 0, f: .8},
-  {cut: .05, L: [[.29, -.004], [.272, .0005], [.268, .005], [.266, .0085], [.256, .0115], [.242, .012], [.235, .0105], [.233, .006], [.236, -.002]], tilt: 0, f: .35},
+  {L: [[.316, -.004], [.302, -.0012], [.292, .0012], [.274, .003], [.254, .0042], [.238, .005], [.222, .0045], [.206, .0065], [.19, .0085], [.174, .006], [.157, .0105], [.14, .0085], [.122, .012], [.104, .011], [.1, .0095], [.104, .005]], tilt: .016, f: 1},
+  {L: [[.316, -.004], [.302, -.0012], [.292, .001], [.272, .0022], [.254, .002], [.238, .0022], [.222, .0016], [.2, .0024], [.18, .0005], [.16, .0025], [.142, .001], [.13, .0025], [.126, .001], [.131, -.004]], tilt: .008, f: .5},
+  /* (tucked in: it puffs out above the boot's collar and goes down inside it) */
+  {L: [[.316, -.004], [.302, -.0012], [.292, .0016], [.28, .006], [.267, .0095, .1], [.254, .0105, .3], [.243, .0085, .55], [.234, .005, .8], [.224, .002, 1], [.205, .0015, 1]], tilt: 0, f: 1},
+  {L: [[.316, -.004], [.302, -.0012], [.292, .0012], [.276, .003], [.268, .005], [.266, .0085], [.256, .0115], [.242, .012], [.235, .0105], [.233, .006], [.236, -.002]], tilt: 0, f: .35},
 ];
-/* the body's own leg as rings by height: how far out it is at each angle, and which of its points that is */
+/* one level slice through a leg: how far out from c its outermost point lies at each angle, and where that point is on
+   its triangle ([a, b, how far from a to b] on an edge, for each end of the crossing, and how far between them) */
+function sliceLeg(P, ix, sel, c, NA, y) {
+  const S = [], O = {r: new Float32Array(NA), at: []};
+  for (let t = 0; t < ix.length; t += 3) {
+    const v = [ix[t], ix[t + 1], ix[t + 2]], h = v.map(i => P[i * 3 + 1] - y);
+    if (h[0] > 0 == h[1] > 0 && h[1] > 0 == h[2] > 0 || !sel(v[0]) || !sel(v[1]) || !sel(v[2])) continue;
+    const e = []; for (let k = 0; k < 3; k++) { const n = (k + 1) % 3; if (h[k] > 0 == h[n] > 0) continue; const f = h[k] / (h[k] - h[n]), a = v[k], b = v[n]; e.push({e: [a, b, f], x: lerp(P[a * 3], P[b * 3], f) - c[0], z: lerp(P[a * 3 + 2], P[b * 3 + 2], f) - c[1]}) }
+    S.push(e);
+  }
+  for (let q = 0; q < NA; q++) {
+    const f = q / NA * TAU, sx = sin(f), cz = cos(f);
+    for (const [A, B] of S) {
+      const a = A.x * cz - A.z * sx, b = B.x * cz - B.z * sx; if (a * b > 0 || a == b) continue;
+      const t = a / (a - b), r = lerp(A.x, B.x, t) * sx + lerp(A.z, B.z, t) * cz; if (r > O.r[q]) { O.r[q] = r; O.at[q] = [A.e, B.e, t] }
+    }
+  }
+  return O;
+}
+/* the left leg: c its middle, low the ankle's width as the trousers are cut (an even one, the hem's folds taken together), and slices by height of
+   the trousers (body) and of the bare leg in them (foot) */
 function legRings() {
   if (FOOT.leg) return FOOT.leg;
-  const F = humFacts(), NA = 24, H = [.232, .248, .264, .28, .296, .312], c = [.2, .012], L = [];
+  const F = humFacts(), NA = 24, c = [.2, .012], low = new Float32Array(NA), w = new Float32Array(NA), L0 = HUM.lods[0];
   { let x = 0, z = 0, n = 0; for (let i = 0; i < F.nv; i++) { const y = F.P[i * 3 + 1]; if (F.leg[i] > .5 && F.P[i * 3] > 0 && y > .23 && y < .3) { x += F.P[i * 3]; z += F.P[i * 3 + 2]; n++ } } c[0] = x / n; c[1] = z / n }
-  for (const y of H) {
-    const r = new Float32Array(NA), id = new Int32Array(NA).fill(-1), w = new Float32Array(NA);
-    for (let i = 0; i < F.nv; i++) { const dy = abs(F.P[i * 3 + 1] - y); if (!(F.leg[i] > .5) || F.P[i * 3] < 0 || dy > .02 || F.u8[i * HUMV + 16]) continue; const x = F.P[i * 3] - c[0], z = F.P[i * 3 + 2] - c[1], a = (atan2(x, z) / TAU + 1) % 1 * NA; for (const q of [floor(a) % NA, ceil(a) % NA]) { const k = (1.02 - dy / .02) * (1.05 - min(1, abs(((a - q + NA * 1.5) % NA) - NA / 2))); r[q] += k * hypot(x, z); w[q] += k; if (id[q] < 0 || k > (id['k' + q] || 0)) { id[q] = i; id['k' + q] = k } } }
-    for (let q = 0; q < NA; q++) r[q] = w[q] ? r[q] / w[q] : .06;
-    L.push({y, r, id});
+  for (let i = 0; i < F.nv; i++) {
+    const dy = abs(F.P[i * 3 + 1] - .232); if (!(F.leg[i] > .5) || F.P[i * 3] < 0 || dy > .02 || F.u8[i * HUMV + 16]) continue;
+    const x = F.P[i * 3] - c[0], z = F.P[i * 3 + 2] - c[1], a = (atan2(x, z) / TAU + 1) % 1 * NA;
+    for (const q of [floor(a) % NA, ceil(a) % NA]) { const k = (1.02 - dy / .02) * (1.05 - min(1, abs(((a - q + NA * 1.5) % NA) - NA / 2))); low[q] += k * hypot(x, z); w[q] += k }
   }
-  return FOOT.leg = {c, NA, L};
+  for (let q = 0; q < NA; q++) low[q] = w[q] ? low[q] / w[q] : .06;
+  const near = new Uint8Array(F.nv); for (let i = 0; i < F.nv; i++) near[i] = F.leg[i] > .5 && F.P[i * 3] > 0 && !F.u8[i * HUMV + 16] && abs(F.P[i * 3 + 1] - .3) < .16 ? 1 : 0;
+  const T = HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]), ix = []; for (let t = 0; t < T.length; t += 3) if (near[T[t]] && near[T[t + 1]] && near[T[t + 2]]) ix.push(T[t], T[t + 1], T[t + 2]);
+  const B = new Map(), G = new Map(), of = (M, y, f) => { let o = M.get(y); if (!o) M.set(y, o = f(y)); return o };
+  return FOOT.leg = {c, NA, low, body: y => of(B, y, y => sliceLeg(F.P, ix, () => 1, c, NA, y)), foot: y => of(G, y, y => sliceLeg(FOOT.P, FOOT.ix, () => 1, c, NA, y))};
+}
+/* how a point of a slice moves with the body it belongs to (five int16 xyz shapes), k of it */
+function sliceMor(at, k) {
+  const s = bodyMor(), out = new Float32Array(15); if (!at) return out;
+  const [A, B, t] = at; for (let i = 0; i < 15; i++) { const e = q => lerp(s[q[0] * 15 + i], s[q[1] * 15 + i], q[2]); out[i] = k * lerp(e(A), e(B), t) }
+  return out;
 }
 function cuffInto(o, C) {
-  const G = legRings(), NA = G.NA, v0 = o.mat.length, i0 = o.ix.length, top = G.L[0].y;
-  C.L.forEach(([y, d], j) => {
-    const k = clamp((y - top) / .016, 0, G.L.length - 1.001), a = G.L[floor(k)], b = G.L[floor(k) + 1], t = k - floor(k), low = clamp((top - y) / .13);
+  const G = legRings(), NA = G.NA, v0 = o.mat.length, i0 = o.ix.length, top = .232;
+  C.L.forEach(([y, d, shut = 0], j) => {
+    const S = G.body(max(y, CUFF_Y + .002)), low = clamp((top - y) / .13), fall = smooth(CUFF_Y, top + .004, y), ft = shut ? G.foot(y) : null;
+    /* on a thin leg or a heavy one the cloth follows the calf. The end of it that hangs round a boot keeps its shape as
+       the boot does (narrowed to a thin ankle it had the boot sticking out through it), and so does what is in a boot */
+    const fol = smooth(.172, .226, y) * (1 - shut);
     for (let q = 0; q < NA; q++) {
-      const f = q / NA * TAU, tl = C.tilt * low * cos(f), fold = C.f * .0022 * sin(f * 3 + j * 1.7) * (j > 1 && j < C.L.length - 2 ? 1 : .3);
+      const f = q / NA * TAU, tl = C.tilt * low * cos(f), fold = C.f * .0022 * sin(f * 3 + j * 1.7) * (j < 3 ? 0 : j < C.L.length - 2 ? 1 - shut : .3 * (1 - shut));
       /* below the calf cloth hangs from it; it does not narrow to the ankle */
-      const r = lerp(a.r[q], b.r[q], t) + d + fold, Y = y + tl; const [w, bn] = footWB(max(Y, .15));
-      obV(o, [G.c[0] + sin(f) * r, Y, G.c[1] + cos(f) * r + .004 * low], [0, 0, 1], w, bn, t < .5 ? a.id[q] : b.id[q], 0, 1, 1, 0, 0, j >= C.L.length - 1 ? .3 : 1);
-      o.tr.add(o.mat.length - 1);
+      let r = lerp(S.r[q], G.low[q], fall); if (ft && ft.r[q]) r = lerp(r, ft.r[q], shut); r += d + fold;
+      const Y = y + tl, [w, bn] = footWB(max(Y, .15));
+      const i = obV(o, [G.c[0] + sin(f) * r, Y, G.c[1] + cos(f) * r + .004 * low * (1 - shut)], [0, 0, 1], w, bn, -1, 0, 1, 1, 0, 0, j >= C.L.length - 1 ? .3 : 1);
+      o.tr.add(i); o.mX.set(i, sliceMor(S.at[q], fol));
     }
   });
   for (let j = 0; j < C.L.length - 1; j++) for (let i = 0; i < NA; i++) { const a = v0 + j * NA + i, b = v0 + j * NA + (i + 1) % NA; o.ix.push(a, a + NA, b, b, a + NA, b + NA) }
@@ -205,28 +242,19 @@ function footInto(o, y0, y1, d, m, v = 0) {
 }
 /* the right one: the left in a mirror */
 function mirrorOb(o) {
-  const n = o.mat.length, X = o.ix.length, F = humFacts();
+  const n = o.mat.length, X = o.ix.length;
   for (let i = 0; i < n; i++) {
-    const k = obV(o, [-o.p[i * 3], o.p[i * 3 + 1], o.p[i * 3 + 2]], [-o.n[i * 3], o.n[i * 3 + 1], o.n[i * 3 + 2]], o.w.slice(i * 4, i * 4 + 4), o.b.slice(i * 4, i * 4 + 4).map(b => b ? b + 3 : 0), o.m[i] < 0 ? -1 : legTwin(F, o.m[i]), o.mat[i], o.tip[i], o.vr[i], o.d[i * 2], o.d[i * 2 + 1], o.ao[i]);
-    if (o.tr.has(i)) o.tr.add(k); if (o.nail.has(i)) o.nail.set(k, o.nail.get(i));
+    const k = obV(o, [-o.p[i * 3], o.p[i * 3 + 1], o.p[i * 3 + 2]], [-o.n[i * 3], o.n[i * 3 + 1], o.n[i * 3 + 2]], o.w.slice(i * 4, i * 4 + 4), o.b.slice(i * 4, i * 4 + 4).map(b => b ? b + 3 : 0), -1, o.mat[i], o.tip[i], o.vr[i], o.d[i * 2], o.d[i * 2 + 1], o.ao[i]);
+    if (o.tr.has(i)) o.tr.add(k); const mx = o.mX.get(i); if (mx) o.mX.set(k, mx.map((v, q) => q % 3 ? v : -v)); if (o.nail.has(i)) o.nail.set(k, o.nail.get(i));
   }
   for (let t = 0; t < X; t += 3) o.ix.push(o.ix[t] + n, o.ix[t + 2] + n, o.ix[t + 1] + n);
 }
-/* the body's point on the other leg */
-function legTwin(F, i) {
-  const T = FOOT.twin || (FOOT.twin = new Map()); if (T.has(i)) return T.get(i);
-  let b = i, d = 9; const x = -F.P[i * 3], y = F.P[i * 3 + 1], z = F.P[i * 3 + 2];
-  for (let j = 0; j < F.nv; j++) { const e = (F.P[j * 3] - x) ** 2 + (F.P[j * 3 + 1] - y) ** 2 + (F.P[j * 3 + 2] - z) ** 2; if (e < d) { d = e; b = j } }
-  T.set(i, b); return b;
-}
 const obFeet = () => Object.assign(obNew(), {tr: new Set(), nail: new Map()});
-/* a mesh drawn the way the body is: skin where it is foot, trouser cloth where it is trouser */
+/* a mesh drawn the way the body is: skin where it is foot, trouser cloth where it is trouser (bare skin keeps its shape on
+   every body, as shoes do: only the cloth follows it, cuffInto) */
 function obBodyPack(o) {
-  const {u8, mor} = obBytes(o), i8 = new Int8Array(u8.buffer), M = new Int16Array(mor.buffer, mor.byteOffset, mor.length >> 1);
-  for (let i = 0; i < o.mat.length; i++) { const q = i * HUMV; for (let k = 28; k < 36; k++) i8[q + k] = -100; if (o.tr.has(i)) i8[q + 29] = 60; u8[q + 17] = u8[q + 18] = 0; u8[q + 36] = u8[q + 37] = u8[q + 38] = 0; u8[q + 39] = o.nail.get(i) || 0; u8[q + 40] = u8[q + 41] = 0; 
-    /* bare skin and shoes keep their shape on every body. So does the end of the trouser leg that hangs round a boot: above
-       it follows the calf, thin or heavy; narrowed to a thin ankle it had the boot sticking out through it */
-    const f = o.tr.has(i) ? smooth(.172, .226, o.p[i * 3 + 1]) : 0; if (f < 1) for (let k = 0; k < 15; k++) M[i * 15 + k] *= f }
+  const {u8, mor} = obBytes(o), i8 = new Int8Array(u8.buffer);
+  for (let i = 0; i < o.mat.length; i++) { const q = i * HUMV; for (let k = 28; k < 36; k++) i8[q + k] = -100; if (o.tr.has(i)) i8[q + 29] = 60; u8[q + 17] = u8[q + 18] = 0; u8[q + 36] = u8[q + 37] = u8[q + 38] = 0; u8[q + 39] = o.nail.get(i) || 0; u8[q + 40] = u8[q + 41] = 0 }
   return {va: charVAO(u8, new Uint16Array(o.ix), mor), n: o.ix.length, t: gl.UNSIGNED_SHORT};
 }
 /* what to draw at the end of these legs: {skin, shoe, cut} */
@@ -239,10 +267,9 @@ function feetOf(A, fine) {
   else {
     shoeInto(b, SHOES[sh], fine);
     if (sh == 1) { footInto(b, .06, .125, .0028, FMAT.knit, .5); footInto(a, .115, .165, 0, 0) }
-    if (sh == 2) footInto(b, .2, .25, .0055, FMAT.knit, .9);
   }
   mirrorOb(a); if (b.mat.length) mirrorOb(b);
-  m = {skin: obBodyPack(a), shoe: b.mat.length ? obPack(b) : null, cut: CUFFS[sh].cut};
+  m = {skin: obBodyPack(a), shoe: b.mat.length ? obPack(b) : null, cut: CUFF_Y};
   FEETC.set(k, m); return m;
 }
 /* how shoes and gloves look (in 13-charshader's kit branch; vD: along the piece and round it, vM.z: which kind) */
