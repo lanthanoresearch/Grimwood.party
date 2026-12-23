@@ -55,7 +55,7 @@
  #mHome{--mg:8px;--mr:9px;--mp:clamp(14px,2.6vw,28px);grid-template-columns:minmax(0,30fr) minmax(0,20fr) minmax(0,30fr);grid-template-rows:auto minmax(0,1fr) auto;row-gap:8px;
   padding-top:calc(12px + var(--st));padding-bottom:calc(10px + var(--sb));background:linear-gradient(90deg,rgba(3,5,4,.78),rgba(3,5,4,.2) 38%,transparent 50%,rgba(3,5,4,.2) 62%,rgba(3,5,4,.7)),linear-gradient(0deg,rgba(3,5,4,.7),transparent 26%)}
  .mtit{grid-column:1;grid-row:1}
- #mHome h1{font-size:clamp(40px,min(15.5vh,7.4vw),66px)}
+ #mHome h1{font-size:clamp(40px,min(15.5vh,(100vw - var(--sl) - var(--sr))*.074),66px)}
  .tagline{font-size:14px;margin-top:7px}.mby{margin-top:3px;gap:2px 12px}.mby .byline{font-size:11.5px;letter-spacing:.08em}.mstat{font-size:12px}
  /* the nav's own box goes: its two groups sit in the screen's columns, in the same order */
  .mnav{display:contents}

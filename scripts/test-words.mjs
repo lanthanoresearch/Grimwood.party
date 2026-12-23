@@ -41,7 +41,7 @@ const read = () => {
   const top = ['dlg', 'warn', 'load', 'ach', 'news', 'fr', 'how', 'adv', 'hist', 'set', 'edit', 'end', 'wait', 'pause', 'line', 'lobby', 'play', 'menu'].map(i => document.getElementById(i)).find(e => e && !e.hidden && e.getClientRects().length);
   const all = [...(top ? top.querySelectorAll('*') : []), ...document.querySelectorAll('#hud *,#mwC *,#cap *,#nc *,#toast,#stall,#achT *,.chp *,#updC *')], O = [];
   for (const e of new Set(all)) {
-    if (/^(SCRIPT|STYLE|SVG|PATH|OPTION|TEXTAREA)$/i.test(e.tagName) || e.closest('svg,.vh0,.wh,.logo')) continue;
+    if (/^(SCRIPT|STYLE|SVG|PATH|OPTION|TEXTAREA)$/i.test(e.tagName) || e.closest('svg,.wh,.logo')) continue;
     const t = [...e.childNodes].filter(n => n.nodeType == 3).map(n => n.data).join(' ').replace(/\s+/g, ' ').trim();
     if (t.length < 2 || !/[a-z]/i.test(t) || !vis(e)) continue;
     O.push([t, e.matches('small,p,.dim,.dim *,.choice span,.osd') ? 'sub' : 'label']);

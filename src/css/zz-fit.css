@@ -108,7 +108,7 @@ body.tc #nc.night .ncard:nth-child(n+2){display:none}
 
 /* the Start button pinned over the options on an upright phone: the options end behind it, no half line below it */
 @media (max-width:600px) and (max-aspect-ratio:4/5){
- #bGo::after{content:"";position:absolute;left:-14px;right:-14px;top:100%;height:calc(28px + var(--sb));background:#050706;pointer-events:none}
+ #bGo::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(28px + var(--sb));background:#050706;pointer-events:none}
 }
 /* a screen's title gives way before the button beside it does */
 .vh h2{min-width:0}

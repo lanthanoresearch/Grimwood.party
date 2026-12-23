@@ -378,6 +378,7 @@ function FIT() {
       for (const h of document.elementsFromPoint(x, y)) {
         if (h == p || h.contains(p) || p.contains(h)) return null;
         if (h.closest('.phx,.phgl,.phv,.phled,#c') || h.closest(passing) || +getComputedStyle(h).opacity < .05) continue;
+        { const m = h.closest('.cmenu'); if (m && !m.contains(p)) return null }   // a menu that drops down is meant to cover: its words too
         if (h.tagName == 'CANVAS' || hasText(h, x, y)) return h;
         /* (a pinned button or header over a list that scrolls, and a menu that drops down, are meant to cover) */
         for (let b = h; b && !b.contains(p); b = b.parentElement) { if (getComputedStyle(b).position == 'sticky' || b.classList.contains('cmenu')) return null; if (boxy(b)) return b }

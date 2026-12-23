@@ -213,7 +213,7 @@ function symBtn(b, ic) { if (b && !b.querySelector('.sy') && IC[ic]) { const i =
 /* facts in a row, each with its symbol: [symbol, words, what the number counts (screen readers)] */
 function chipLine(e, L) {
   e.textContent = ''; e.classList.add('facts');
-  for (const [ic, t, w] of L) { const c = el('span', 'fact'); c.innerHTML = svg(ic); c.append(el('span', null, t)); if (w) c.append(el('span', 'vh0', ' ' + w)); e.append(c) }
+  for (const [ic, t, w] of L) { const c = el('span', 'fact'); c.innerHTML = svg(ic); c.append(el('span', null, t)); if (w) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', t + ' ' + w) } e.append(c) }
   return e;
 }
 /* How to play: what a control does; a tap on the words says the rest */
@@ -230,7 +230,7 @@ function whShow(row, pin) {
   const q = row.querySelector('.wh') || row, p = WH.el;
   if (!row.dataset.what || !row.getClientRects().length) return;
   p.textContent = row.dataset.what; p.hidden = false; WH.at = row; WH.pin = pin ? 1 : 0;
-  const r = q.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, up = r.top - h - 10 > 6;
+  const b = q.getBoundingClientRect(), g = q.className == 'wh' ? (b.height - 18) / 2 : 0, r = {left: b.left, width: b.width, top: b.top + g, bottom: b.bottom - g}, w = p.offsetWidth, h = p.offsetHeight, up = r.top - h - 10 > 6;
   p.style.left = clamp(r.left + r.width / 2 - w / 2, 8, max(8, innerWidth - w - 8)) + 'px';
   p.style.top = (up ? r.top - h - 9 : r.bottom + 9) + 'px'; p.classList.toggle('dn', !up);
 }
