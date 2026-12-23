@@ -52,7 +52,7 @@ window.__SHOT=o=>{
   if(o.pre)eval(o.pre);
   if(!e.mon)refreshHold(e);
   const n=o.frames??(o.keep?1:24);
-  for(let i=0;i<n;i++){G.t+=1/30;if(o.each)eval(o.each);e.rig.update(e,1/30,()=>0)}
+  for(let i=0;i<n;i++){G.t+=1/30;T0+=1/30;if(o.each)eval(o.each);e.rig.update(e,1/30,()=>0)}
   const W=e.rig.w,k=o.dpr||1,w=(o.w||300)*k|0,h=(o.h||380)*k|0;
   let t=o.at=='head'||o.at==null?add(W.hea,[0,.06,0]):typeof o.at=='number'?[0,o.at,0]:[...W[o.at]];if(o.off)t=add(t,o.off);
   const y=o.yaw||0,p=o.pitch||0,D=[-sin(y)*cos(p),-sin(p),-cos(y)*cos(p)];
@@ -81,7 +81,7 @@ window.__SHOT=o=>{
   const bg=o.bg||(o.light=='day'?[.35,.4,.45,1]:[.012,.014,.02,1]);gl.clearColor(...bg);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   ST.tri=0;const td=performance.now();
-  drawChars(PR.ch,VP,null,LU,cam,[e]);gl.finish();const tdr=performance.now()-td;
+  if(!o.keep&&o.settle!==0)e._nk=null;drawChars(PR.ch,VP,null,LU,cam,[e]);gl.finish();const tdr=performance.now()-td;
   /* what the hands hold */
   const props=[];if(!o.nohold)try{heldProps(e,props)}catch(x){console.warn('held',x.message)}
   if(props.length){gl.useProgram(PR.st.p);setU(PR.st,{...LU,uFR:0,uTreeS:0,uBend:0,uMoss:0});

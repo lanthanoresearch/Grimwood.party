@@ -183,7 +183,7 @@ function obBytes(o) {
 function obPack(o) {
   if (!o.mat.length) return {n: 0};
   const {n, u8, mor} = obBytes(o), big = n > 65535, idx = big ? new Uint32Array(o.ix) : new Uint16Array(o.ix);
-  return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n, ...(window.__FIT ? {cpu: {u8, mor, idx, cv: [...o.cv]}} : {})};
+  return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n, ...(o.keep ? {srf: {u8, mor, ix: idx}} : {}) /* (the coarse one: straps and tags are fitted on it, 15s) */, ...(window.__FIT ? {cpu: {u8, mor, idx, cv: [...o.cv]}} : {})};
 }
 /* smooth normals for just these vertices, from just these triangles */
 function obNormalsOf(o, tri, verts) {
@@ -687,7 +687,7 @@ function* outfitGen(A, fine) {
     const cl = [...o.cv], secs = scarfMesh(o, F, ER, ov); yield* rideOn(o, secs, cl);
   }
   yield;
-  const cov = yield* coverGen(F, o.under, fine), r = obPack(o); r.cov = cov; return r;
+  const cov = yield* coverGen(F, o.under, fine), r = (o.keep = !fine, obPack(o)); r.cov = cov; return r;
 }
 /* the outfit to draw: the fine one near the camera once built (asked for here), else the light one */
 function outfitFor(A, near) {

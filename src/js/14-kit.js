@@ -148,4 +148,4 @@ function kitPump(ms) {
   OUTF.dl = Infinity;
 }
 /* a new quality: drop what was built for the old one */
-function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); KITQ.lo.clear(); outfitReset(); coverReset(); hairReset() }
+function kitReset() { kitCache.clear(); kitCacheC.clear(); KITQ.jobs.clear(); KITQ.lo.clear(); outfitReset(); coverReset(); hairReset(); wornReset() }

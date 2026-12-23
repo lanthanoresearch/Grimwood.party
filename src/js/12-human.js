@@ -159,7 +159,8 @@ function drawChars(P, vp, f, LU, cam, ents) {
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
   gl.vertexAttrib4f(15, 0, 0, 0, 1);
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
-  const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
+  const main = !!LU, lace = P === PR.ch && ents, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
+  if (lace) { tagReady(ents); gl.useProgram(P.p); setU(P, {uTagT: tagTex(), ...TAG_OFF}) }
   for (const e of ents) try {
     if (f && !f(e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
@@ -191,7 +192,9 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uBr: r.bre || 0, uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0, 0, 1]});
     const bodyVA = va => { gl.bindVertexArray(va); shapeBind(va, ps); setU(P, {uFace: ps ? 1 : 0}) };
     const nh = P === PR.ch && nearHands(e, d);
-    const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0, uFace: 0}); drawHands() };
+    const body = () => { if (named) setU(P, tagUni(e, A, 0)); body2(); if (named) setU(P, TAG_OFF) };
+    const body2 = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0, uFace: 0}); drawHands() };
+    const named = lace && !e.gib && !(e.only >= 0) && d < 40;   // the tag on their chest (15t-name-tags), on the shirt or on the outfit over it
     const body1 = () => {
       if (!wn || !wn.b) { const L = HUM.lods[lod]; bodyVA(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; setU(P, {uFace: 0}); return }
       const L = wn.b.lods[lod], I = wn.b.inner[lod]; bodyVA(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;
@@ -200,7 +203,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     };
     const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
     /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
-    const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e), uGr: hangGround(r)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
+    const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e), uGr: hangGround(r)}); if (named) setU(P, tagUni(e, A, 1)); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; if (named) setU(P, TAG_OFF); setU(P, {uKind: 0}) };
     const hair = part => { if (grown && !hide) withFur(P, K, e, F => drawHair(e, A, grown, F, main, d, HL.hs, HL.bd, HL.brows), part) };
     if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); hair([2, 0, 0, 0]); continue }
@@ -208,6 +211,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); hair(); continue }
     body(); outfit(); kit(); hair();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
+  if (lace) fenced('laces', () => laceDraw(LU, vp, cam, ents, f));   // necklaces, slings and belts of everyone (15s-worn-fit)
 }
 /* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
 function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }

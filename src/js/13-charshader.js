@@ -57,7 +57,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT,uTagT;uniform vec4 uTag;uniform vec3 uTagC,uTagU,uTagV;/* the name on the chest, 15t */uniform float uHnd;
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -92,6 +92,7 @@ void main(){
  /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */
  if(uKind==1){int Mk=int(vM.x*255.+.5);
   if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}
+  /* (no strip hangs over the name tag) */if(Mk==17&&vD.y>0.&&uTag.x>-.5&&p.z>0.){vec3 d_=p-uTagC;if(abs(dot(d_,uTagU))<.052&&abs(dot(d_,uTagV))<.018)discard;}
   if(Mk==23){float k=fract(vD.x*11.);if(k>.62||vD.y>.62+.38*v3(vec3(floor(vD.x*11.)*3.7,2.,1.)))discard;}}
  /* the near hands (15h) take the place of the body's own from the cuff down */
  if(uHnd>.5&&uKind==0&&vM.x*255.<.5&&vA.x*FU+(fb(p*70.)-.5)*.002<=0.&&${handsGLSL()})discard;
@@ -305,6 +306,7 @@ void main(){
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}}
  if(lin){A=vec3(.012);R=.95;sp=.01;g=vec3(0);skin=false;tr=0.;xs=vec3(0);}
  if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
+ /* the name they wear */${TAG_FS()}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){/* fresh blood is bright and wet; it dries from its thin edges in, dark brown, dull and cracked */
   float dr=clamp(uWet.z*1.5-.5*smoothstep(.2,1.,bl),0.,1.),ck=smoothstep(.55,.75,v3(p*620.))*dr*FD(3800.);/* flakes come off where the skin bends */
   A=mix(A,mix(vec3(.052,.0030,.0024),vec3(.026,.0065,.0042),dr)*(.6+.8*v3(p*30.)),bl*(.94-.45*ck-.10*dr));R=mix(R,mix(.26,.78,dr),bl);sp=mix(sp,mix(.07,.02,dr),bl);skin=skin&&bl<.5;}
