@@ -187,8 +187,8 @@ What made it feel recorded-then-sent, found by measuring (`scripts/test-voice-la
     thread, so a busy page does not slow it down; 8-10 s of talk).
   - Not with headphones or a headset (told by the device names), nor where the device cancels all sound ('all').
   - On phones and in other browsers it stays, but with push to talk only while you hold the key: until then nothing
-    of your microphone goes out, so there is nothing to cancel. It stays connected and is switched into at the press;
-    the canceller has the echo within 0.3 s. With an open mic there it is always on.
+    of your microphone goes out, so there is nothing to cancel. It stays connected (30 s after the last press) and is
+    switched into at the press. With an open mic there it is always on.
 - **Sound left waiting in a queue.** A stream entering Web Audio waits in a small queue, and what piled up in it while
   the page was busy (loading, a voice just connecting) stayed: 10-40 ms for the rest of the game, different every time.
   The source node is now made again, in a quiet moment, once a connection has settled and after a hiccup (`vStall`).
@@ -229,14 +229,10 @@ on this busy machine), and two 10 ms steps where Chrome hands the sound over.
 Run: `node scripts/build.mjs && RT=1 node scripts/test-voice-latency.mjs` (as root for `RT`; `MASKS=off,m,f REPS=6`), and
 `RT=1 PULSE_SERVER=... node scripts/test-voice-echo.mjs` (its header says how to make the room).
 Round 2 (critic fixes): live, without paying for it when nobody talks.
-- **The microphone is on only while voice is used** (`vMicTick`, `vMicKeep`). Joining a game opens nothing. Push to talk
-  opens it on the first press and keeps it for the presses that follow; 120 s after the last use it is off again (25 s
-  on a phone or with a Bluetooth headset, where an open microphone turns all sound into call sound). Muted: the same.
-  A page that is hidden: at once. An open mic has it on. The mic button says "Mic starting" while the device opens (a
-  phone also buzzes shortly when it is live), carries a small light while the microphone is on, and the Voice tab says
-  it in words. The price: the first press after a rest waits for the device to start (not measurable here; the game's
-  own part is in `ptt-cold`). The mask and gate are made once and kept (they used to be made anew, and never went
-  away, with each microphone).
+- **The microphone is on only while voice is used**: first until a while after the last use, since round 3 only while
+  you talk (below). Joining a game opens nothing. The mic button says "Mic starting" while the device opens (a phone
+  also buzzes shortly when it is live) and carries a small light while the microphone is on. The mask and gate are made
+  once and kept (they used to be made anew, and never went away, with each microphone).
 - **Silence is nearly free**: with DTX a connection nobody talks on sends about 5 packets and 2.6 kb/s, where it was 100
   and 50 (before anyone has talked, between words, key up, out of range, muted). Measured side by side: the first
   sound after silence is not later, no jitter-buffer jump (the packets' clock runs on), and recorded speech loses
@@ -254,3 +250,23 @@ Also fixed: a quick tap on the very first press, let go while the microphone was
 microphone that is unplugged or taken by a phone call is replaced by the one there is.
 Not verifiable here: real phones and real networks (the jitter buffer adapts to the real line), and Chrome on Windows and
 macOS (the same echo cancelling as the Linux build tested here; the safety net is there if it is not).
+
+Round 3 (merged with the live game: hold, tap or open mic, the button alone says you talk, no voice once dead):
+- **The microphone is open only while you talk** (`vMicWant` is the one place that says so; `vMic` refuses without it).
+  Hold: from the press to letting go. Tap: from the first tap to the second. Open mic: all the time, unless muted. It
+  closes a quarter of a second after the end, when the gate has faded the last word out. Dying, another window, a hidden
+  page, leaving and switching voice off end a press or a tap for good: it never comes back on by itself. A microphone
+  that arrives after you let go is let go of.
+- **What it costs.** Every press starts the device, not only the first. The game's own part of that is about 20 ms
+  (`ptt-press`: 94-103 ms from the press to the ear, 70-86 ms for words after it, "no change" and masks). The device's
+  part: about 0.1 s here with a real (virtual) sound card through PulseAudio; a phone or a Bluetooth headset can take
+  longer and could not be measured. The button says "Mic starting" for that time. An open mic has none of it. Keeping the
+  microphone open for some seconds after each press would take it away again: `MIC_TAIL` in 96e.
+- A new microphone for every press does not let more of the others' voices back in: 18 presses each way, in turn, in the
+  echo rig on the loop: gone after 0.5 s at the latest either way, and the first half second was mostly quieter with the
+  new microphone (one press in 18 lost the canceller again for half a second; the machine was busy).
+- The echo watch adds up the seconds of several presses (it used to start again whenever the microphone closed).
+- In silence no voice is sent. What still goes out is the connection's sign of life, about 5 tiny packets a second:
+  stopping those too is what made the listener fall 1.5 s behind.
+- Tests: `scripts/test-voice-idle.mjs` (hold, tap, open mic, mute, leaving, late microphones; in the release gate),
+  dying while tapped on in `scripts/test-chat-voice.mjs`.

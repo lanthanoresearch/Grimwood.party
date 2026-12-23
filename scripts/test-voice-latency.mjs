@@ -138,7 +138,7 @@ for (const P of [A, B]) await P.E(`vcSet('mode','open');vcSet('mask','off');vcSe
 await A.until(`VC.live&&!!VC.mic&&!!window.__gen`, 'voice on with the generator microphone (Wren)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on (Hollis)');
 await B.until(`(VC.peers.get(${JSON.stringify(idA)})||{pc:{}}).pc.connectionState=='connected'&&!!VC.peers.get(${JSON.stringify(idA)}).src`, 'Hollis connected to Wren', 90000);
-const PROBES_A = `(async()=>{await __probe('in',VC.mic.hpD||VC.mic.src);await __probe('sent',VC.mic.gate);return 1})()`;
+const PROBES_A = `(async()=>{const C=await VC.chain;await __probe('in',C.hpD);await __probe('sent',C.gate);return 1})()`;
 const PROBES_B = `(async()=>{const P=VC.peers.get(${JSON.stringify(idA)});await __probe('recv',P.lp);await __probe('ear',P.vol);
   /* tap: the same sound through one more MediaStream hop inside the page: what the loop's own probe costs (so the
      loop's own delay is loop - ear - (tap - ear)) */
@@ -277,6 +277,8 @@ console.log(out.join('\n'));
 mkdirSync(join(root, '.shots-voice'), {recursive: true});
 writeFileSync(join(root, '.shots-voice', `latency-${label}.txt`), out.join('\n') + '\n');
 for (const r of rows) ok(r.d.ear.length >= Math.max(1, r.n - 1), `${r.mask} ${r.kind}: heard ${r.d.ear.length}/${r.n}`);
+/* the game's own part, which hardly depends on how busy the machine is: nothing held back on the way out */
+for (const r of rows) ok(med(r.d.sent) < (/press|cold/.test(r.kind) ? 90 : 45), `${r.mask} ${r.kind}: on its way after ${med(r.d.sent).toFixed(0)} ms`);
 ok(rows.every(r => !/ptt-(press|speak)/.test(r.kind) || !r.net.negs), 'talking never remakes or renegotiates the connection');
 /* a microphone opening must not leave the listener's jitter buffer swollen (it once went to 1.5 s for minutes) */
 { const i = rows.findIndex(r => r.kind == 'ptt-cold'), nx = rows[i + 1]; if (i >= 0 && nx) ok(nx.net.jb < 300, `after a first press the listener's jitter buffer stays small (${nx.net.jb.toFixed(0)} ms in the next case)`) }

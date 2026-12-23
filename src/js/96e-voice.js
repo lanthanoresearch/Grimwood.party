@@ -519,7 +519,7 @@ async function vPttDown() {
   if (!VC.live) { const w = voiceWhy(); if (w) { toast(w, 4); return } voiceStart() }
   if (vcs('mode') == 'open') { VC.selfMute = !VC.selfMute; if (!VC.selfMute) await vMic(); vMeUI(); return }
   /* held from now: letting go while the microphone is still opening counts (it must not stay on by itself) */
-  VC.ptt = true; const press = VC.press = {};
+  VC.ptt = true; const press = VC.press = {}; vRoute();   // (the echo-cancel loop has the time the device takes)
   if (!await vMic()) { if (VC.press === press) { VC.ptt = false; vMeUI() } return }
   vTalkTick(); vRoute();
   /* on a phone a short buzz says it is live now (the button shows it too) */
