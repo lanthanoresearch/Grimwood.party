@@ -17,8 +17,12 @@ out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out float vAO,vHd;
 ${hangGLSL()}
 void main(){
  /* body shape: feminine, heavy or thin, muscular; and the blink */
- vec3 p=cP+(m0*uMorph.x+m1*max(uMorph.y,0.)+m2*max(-uMorph.y,0.)+m3*uMorph.w+m4*uBlink)*1e-4;
+ /* (z: something is worn on the face, which keeps its own size from the jaw up) */
+ float by=uMorph.y*(1.-uMorph.z*smoothstep(1.535,1.56,cP.y));
+ vec3 p=cP+(m0*uMorph.x+m1*max(by,0.)+m2*max(-by,0.)+m3*uMorph.w+m4*uBlink)*1e-4;
  vec3 n=cN.xyz;
+ /* a belly turns towards the ground below its middle and up above it (12b-build-shape) */
+ if(uMorph.y>0.&&uKind<2){float v=(cP.y-${BELLY.y.toFixed(3)})/${BELLY.s.toFixed(3)};n.y+=uMorph.y*${BELLY_TIP.toFixed(3)}*v*exp(-v*v)*max(n.z,0.)*smoothstep(.215,.05,abs(cP.x))*(uKind==1?cM.w:1.);n=normalize(n);}
  if(uKind==0){
   /* hair, beards and coverings sit on the skin: push the surface out where they are */
   float FU=${HUMF.toFixed(4)};
@@ -50,6 +54,8 @@ void main(){
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
 uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+/* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
+#define EDGE_K 2.6
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}

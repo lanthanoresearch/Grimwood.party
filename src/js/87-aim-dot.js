@@ -53,7 +53,7 @@ function aimRay(o, d, maxT, skip, wide = .35) {
   let who = null, bt = maxT;
   for (const e of G.ents) {
     if (e === skip || !alive(e) || e.state == 'held') continue;
-    const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75;
+    const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75 * sizeOf(e);
     const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
     if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e }
   }
@@ -87,7 +87,7 @@ function aimArc(p0, v0, rad, by, hitsMon, H = 0, ax = [1, 0, 0], w = 0) {
     hv0 = hv;
     for (const e of G.ents) {
       if (e.id == by || !alive(e) || (hitsMon ? !e.mon : e.mon)) continue;
-      const Ht = e.mon ? 3.2 : e.state == 'crawl' || e.state == 'down' ? .6 : 1.8, rd = (e.mon ? .9 : .42) + (rad > .25 ? .45 : 0);
+      const Ht = e.mon ? 3.2 : e.state == 'crawl' || e.state == 'down' ? .6 : 1.8 * sizeOf(e), rd = (e.mon ? .9 : .42) + (rad > .25 ? .45 : 0);
       if (q[1] > e.pos[1] - .1 && q[1] < e.pos[1] + Ht + .1 && hypot(q[0] - e.pos[0], q[2] - e.pos[2]) < rd) return {p: q, who: e};
     }
   }
@@ -117,23 +117,23 @@ function aimPoint(e) {
     }
     AIMD.lk = H ? H.id : null;
     /* the dot sits on the body, not on a joint that bobs with every breath */
-    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * ((H.ap && H.ap.h) || 1), 0]), who: H};
+    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H};
     const r = aimRay(eye, d, t ? 3.4 : 3.8, e); return r;
   }
   const crawl = e.state == 'crawl';
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
-    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : 1.45, 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
+    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
     const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
   }
   if (t && (useKind(e) == 'throw' || throwAiming(e))) {
-    const o = add(e.pos, [0, crawl ? .5 : 1.6, 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
+    const o = add(e.pos, [0, crawl ? .5 : eyeY(e), 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
     /* a hunter's throw leaves the hand along the grip (40-sim launch, dropItem) */
     const W = e.rig && e.rig.w, gr = W && W.haR && W[e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'grR' : 'grL'];
     return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11);
   }
   /* swinging something, or bare hands: the end of your reach */
-  const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, o = add(e.pos, [0, crawl ? .4 : 1.4, 0]);
-  return aimRay(o, d, W.r, e);
+  const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.4), 0]);
+  return aimRay(o, d, W.r * reachOf(e), e);
 }
 /* Your own creature in third person stands between the camera and what it goes for: a hunter right in front of it
    would be hidden behind its back, with the dot drawn on its fur. So where its body hides the person a blow is locked

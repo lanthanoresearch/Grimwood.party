@@ -4,15 +4,18 @@
 import {deflateSync} from 'node:zlib';
 import {writeFileSync} from 'node:fs';
 
-/* positions and normals after morphs, tuck and skinning. m: {u8, mor (or null), n}, B: bone matrices, mw: morph
-   weights (uMorph as five numbers), cov: per-vertex [tuck, ...] bytes (or null), T: tuck at full cover, metres */
+/* positions and normals after morphs, tuck and skinning. m: {u8, mor (or null), n}, B: bone matrices, mw: the shape
+   (lib-cloth morphW: {w: the five morphs' weights, z: something is worn on the face, y: uMorph.y, bell: the light on the belly}), cov: per-vertex [tuck, ...] bytes (or null), T: tuck at full cover, metres */
 export function skin(m, B, mw, tuck = null, hang = null) {
   const n = m.n, f = new Float32Array(m.u8.buffer, m.u8.byteOffset, n * 11), i8 = new Int8Array(m.u8.buffer, m.u8.byteOffset, n * 44), u8 = m.u8;
   const mo = m.mor ? new Int16Array(m.mor.buffer, m.mor.byteOffset, n * 15) : null, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
+  const {w: Wm, z: worn = 0, y: fat = 0, bell = null} = mw, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   for (let i = 0; i < n; i++) {
     let x = f[i * 11], y = f[i * 11 + 1], z = f[i * 11 + 2];
-    if (mo) for (let k = 0; k < 5; k++) { const w = mw[k]; if (!w) continue; x += mo[i * 15 + k * 3] * 1e-4 * w; y += mo[i * 15 + k * 3 + 1] * 1e-4 * w; z += mo[i * 15 + k * 3 + 2] * 1e-4 * w }
-    const nx = i8[i * 44 + 12] / 127, ny = i8[i * 44 + 13] / 127, nz = i8[i * 44 + 14] / 127;
+    const fk = worn ? 1 - worn * sm(1.535, 1.56, y) : 1, y0 = y, x0 = x;
+    if (mo) for (let k = 0; k < 5; k++) { const w = Wm[k] * (k == 1 || k == 2 ? fk : 1); if (!w) continue; x += mo[i * 15 + k * 3] * 1e-4 * w; y += mo[i * 15 + k * 3 + 1] * 1e-4 * w; z += mo[i * 15 + k * 3 + 2] * 1e-4 * w }
+    let nx = i8[i * 44 + 12] / 127, ny = i8[i * 44 + 13] / 127, nz = i8[i * 44 + 14] / 127;
+    if (fat > 0 && bell) { const v = (y0 - bell[0]) / bell[1]; ny += fat * bell[2] * v * Math.exp(-v * v) * Math.max(nz, 0) * sm(.215, .05, Math.abs(x0)) * (m.lods ? 1 : u8[i * 44 + 19] / 255); const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l }
     if (tuck && tuck[i]) { const t = tuck[i]; x -= nx * t; y -= ny * t; z -= nz * t }
     let px = 0, py = 0, pz = 0, qx = 0, qy = 0, qz = 0;
     for (let k = 0; k < 4; k++) {
@@ -25,18 +28,21 @@ export function skin(m, B, mw, tuck = null, hang = null) {
   if (hang) hang(m, B, mw, P, N);
   return {P, N};
 }
-/* the vertex shader's hanging cloth (src/js/13b-hang hangGLSL), sum for sum. G: {H: HANG, J: HJ} from the game; gr: the
+/* the vertex shader's hanging cloth (src/js/13b-hang hangGLSL), sum for sum. G: {H: HANG, J: HJ, hand: handEnd of each side} from the game; gr: the
    ground as a plane [slope x, there is any, slope z, height at 0,0]. For skin(.., hang) */
 export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
   const {H, J} = G, n = m.n, i8 = new Int8Array(m.u8.buffer, m.u8.byteOffset, n * 44), u8 = m.u8, len = Math.hypot, hz = p => [p[0], p[1], p[2] + H.hz];
   const tr = (b, p) => { const o = b * 16; return [0, 1, 2].map(k => B[o + k] * p[0] + B[o + 4 + k] * p[1] + B[o + 8 + k] * p[2] + B[o + 12 + k]) };
   const k = len(B[0], B[1], B[2]), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
-  const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz]), tr(2, [s * H.tx, H.ty[1], H.tz])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = r => r.map(v => (v + H.off) * k), Rk = rr(H.trunk), Rh = rr(H.thigh), mid = (a, b) => a.map((v, c) => (v + b[c]) / 2), am = [[tr(5, mid(J.elL, J.shL)), tr(5, J.elL)], [tr(8, mid(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)]], Ra = (H.arm + H.off) * k;
+  /* what the build adds (HANG.fat, HANG.thin) */
+  const fat = mw.y || 0, Q = fat > 0 ? H.fat : H.thin, by = v => Math.abs(fat) * v;
+  const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz + by(Q.z[0])]), tr(2, [s * H.tx, H.ty[1], H.tz + by(Q.z[1])])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = (r, q) => r.map((v, e) => (v + H.off + by(q[e])) * k), Rk = rr(H.trunk, Q.trunk), Rh = rr(H.thigh, Q.thigh), up = (a, b) => a.map((v, c) => v + (b[c] - v) * H.armTop[0]), am = [[tr(5, up(J.elL, J.shL)), tr(5, J.elL)], [tr(8, up(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)], [tr(6, J.wrL), tr(7, G.hand[0])], [tr(9, J.wrR), tr(10, G.hand[1])]], Ra = (H.arm + H.off + by(Q.arm)) * k;
   const wideTk = tk.map((s, i) => s.map((p, e) => p.map((v, c) => v + (v - tk[1 - i][e][c]) * .35)));
   const capsule = (x, a, b, ra, rb) => {
     const h = b.map((v, c) => v - a[c]), s = Math.min(1, Math.max(0, ((x[0] - a[0]) * h[0] + (x[1] - a[1]) * h[1] + (x[2] - a[2]) * h[2]) / Math.max(h[0] * h[0] + h[1] * h[1] + h[2] * h[2], 1e-6)));
     const c = a.map((v, j) => v + h[j] * s), e = x.map((v, j) => v - c[j]), l = len(...e), r = ra + (rb - ra) * s; return l < r ? c.map((v, j) => v + e[j] * r / Math.max(l, 1e-4)) : x;
   };
+  const offLine = (x, a, b) => { const h = b.map((v, c) => v - a[c]), s = Math.min(1, Math.max(0, h.reduce((t, v, c) => t + v * (x[c] - a[c]), 0) / Math.max(h.reduce((t, v) => t + v * v, 0), 1e-6))); return len(...x.map((v, c) => v - a[c] - h[c] * s)) };
   const slab = (x, [a, b], [c, d], [ra, rb]) => {
     const o = a.map((v, j) => (v + c[j]) / 2), h = b.map((v, j) => (v + d[j]) / 2 - o[j]), s = Math.min(1, Math.max(0, h.reduce((t, v, j) => t + v * (x[j] - o[j]), 0) / Math.max(h.reduce((t, v) => t + v * v, 0), 1e-6))), r = ra + (rb - ra) * s;
     return capsule(x, a.map((v, j) => v + (b[j] - v) * s), c.map((v, j) => v + (d[j] - v) * s), r, r);
@@ -57,11 +63,12 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
     }
     const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
     const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.85, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.85, inSlab(R, th[0], th[1], Rh))), lay = H.lift - ins + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
+    const qA = cape ? [am[0], am[1]].map(([a, b]) => Math.min(1, Math.max(.7, offLine(R, a, b) / (Ra - ins)))) : null;
     for (let it = 0; it < H.steps; it++) {
       const g = Math.min(1, (it + 1) * ll / (k * H.full)), sc = (R, q) => R.map(v => (v - ins) * (q + (q1 - q) * g)), rk = sc(Rk, qt), rh = sc(Rh, qh), o = x; x = x.map((v, c) => v + dn[c] * ll);
       for (let j = 0; j < 2; j++) {
         x = slab(x, tK[0], tK[1], rk); x = slab(x, th[0], th[1], rh); for (const [a, b] of th) x = capsule(x, a, b, ...rh);
-        if (cape) for (const [a, b] of am) x = capsule(x, a, b, Ra - ins, Ra - ins);
+        if (cape) am.forEach(([a, b], n) => { const r = (Ra - ins) * (qA[n & 1] + (1 - qA[n & 1]) * g); x = capsule(x, a, b, n < 2 ? r * H.armTop[1] : r, r) });
         x[1] = floor(...x, lay);
         if (!j) { const e = x.map((v, c) => v - o[c]), r = len(...e) || 1e-6; x = o.map((v, c) => v + e[c] / r * ll) }
       }

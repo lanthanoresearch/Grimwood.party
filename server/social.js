@@ -128,6 +128,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const okEndpoint = u => { try { const x = new URL(u); return x.protocol == 'https:' || (process.env.GW_PUSH_TEST && x.protocol == 'http:' && ['127.0.0.1', 'localhost'].includes(x.hostname)); } catch (e) { return false; } };
   async function pushTo(a, kind, data) {
     if (!wp || !a.subs.length || a.np[kind] === 0) return 0;
+    /* nothing rings while they are in a game, on this device or another (owner msg 135): what they missed waits in Friends */
+    if (kind != 'test' && inGame(a)) return 0;
     if (!allow('push:' + a.id, 12, 3600e3)) return 0;                    // nobody gets more than 12 an hour
     const body = JSON.stringify({k: kind, ff: a.np.ff !== 0, ...data});
     let n = 0;
@@ -178,6 +180,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   }
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
   const isOn = a => !!(socks.get(a.id) && socks.get(a.id).size);
+  // in the woods right now, alone or with others (also with the page in the background: they are still in that night)
+  const inGame = a => ['night', 'solo'].includes(presence(a).st);
   // someone is "there" when a socket of theirs is open and its page is showing (a hidden tab gets a push instead)
   const isLooking = a => [...(socks.get(a.id) || [])].some(ws => ws.vis !== 0);
 
@@ -206,7 +210,17 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     const st = presence(a).st;
     return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play'};
   }
-  const apOf = a => clip(a.ap, 4000) || undefined;          // the look, for portraits
+  /* a look as it is kept and passed on: the parts that decide what a person can do (height, build, wits, feats) stay
+     within what the game allows whatever was sent; the host of a night checks the exact number of points (cleanAp) */
+  const apIn = v => {
+    const ap = clip(v, 4000); if (!ap || typeof ap != 'object' || Array.isArray(ap)) return ap;
+    const o = {...ap}, lim = (k, lo, hi) => { if (o[k] == null) return; const n = +o[k]; if (isFinite(n)) o[k] = Math.min(hi, Math.max(lo, n)); else delete o[k] };
+    lim('h', .8, 1.26); lim('b', -1, 1); lim('wi', -1, 1);
+    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft']; for (const k of F) lim(k, 0, 5);
+    for (let n = F.reduce((q, k) => q + (o[k] ?? 2), 0); n > 14; n--) { const k = F.reduce((m, f) => (o[f] ?? 2) >= (o[m] ?? 2) ? f : m, F[0]); o[k] = (o[k] ?? 2) - 1 }
+    return o;
+  };
+  const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
   const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
 
@@ -273,7 +287,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
 
   function newAccount(ws, m) {
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
-    const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: clip(m.ap, 4000), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
+    const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}};
     a.st = stOf(null); achAdd(a, m.ach);
@@ -340,7 +354,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
     if (op == 'save') {
       const old = a.name, oldAp = JSON.stringify(a.ap || null);
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
-      const ap = clip(m.ap, 4000), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
+      const ap = apIn(m.ap), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
       achAdd(a, m.ach);
       a.at = +m.at || Date.now(); save();
       if (m.name != null && m.name !== old || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it

@@ -9,11 +9,12 @@
    Nothing here changes its height or its place (scripts/test-cust-still.mjs), and every line is always in sight
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
 const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
-/* the order on the panel: your body, then how you are found, then your things. A stat not named here comes last */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'sight', 'night', 'footing', 'noise', 'seen', 'heat', 'guard', 'hit', 'far', 'shot', 'range', 'mag', 'from', 'glow', 'lure', 'ties', 'tie'];
+/* the order on the panel: your body, your head, then how you are found, then your things. A stat not named here comes
+   last; one that is told by another line (39-stats 'in') is not shown */
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard', 'hit', 'far', 'shot', 'range', 'mag', 'from', 'glow', 'lure', 'ties', 'tie'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
-const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160};
+const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160, hide: 160};
 const statTop = s => s.top || STAT_TOP[s.k] || (s.k == 'guard' ? 60 : 140);
 const statLower = s => !!(s.lo || STAT_LOWER_BETTER[s.k]);
 /* a hit runs from a slap to an axe: its bar is drawn by the root, so the small ones differ too */
@@ -64,7 +65,7 @@ function statsTidy() {
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = heroStats(ME.ap, kitOfAp(ME.ap)).list, at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = heroStats(ME.ap, kitOfAp(ME.ap)).list.filter(s => !s.in), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;

@@ -32,7 +32,7 @@ await E(`window.__look = tab => {
   const bad = [], R = e => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, pn = R($('spanel')), cp = R(document.querySelector('.cpanel'));
   if (pn.left < 0 || pn.top < 0 || pn.right > W + .5 || pn.bottom > H + .5) bad.push('the panel leaves the screen');
   if (pn.left < cp.right - .5 && pn.right > cp.left && pn.top < cp.bottom && pn.bottom > cp.top + .5) bad.push('the panel lies over the choices');
-  const rows = [...$('stats').children]; if (rows.length != STAT_DEF.length) bad.push(rows.length + ' of ' + STAT_DEF.length + ' stats');
+  const rows = [...$('stats').children]; const all = STAT_DEF.filter(s => !s.in).length; if (rows.length != all) bad.push(rows.length + ' of ' + all + ' stats');
   let least = 99;
   for (const r of rows) {
     const q = R(r), n = r.querySelector('.stn'), v = r.querySelector('.stv'), d = r.querySelector('.std'), rg = document.createRange(); rg.selectNodeContents(n); const nr = rg.getBoundingClientRect(), dr = R(d), vr = R(v);

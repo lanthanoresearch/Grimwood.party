@@ -15,7 +15,7 @@
 //   5. Reloads: the host's page reloading in the lobby takes its game back (everyone still together); a member reloading
 //      on the results is back in the party and goes into the next night with everyone; a member reloading in the
 //      middle of a night is back in the woods; after leaving on purpose a reload stays in the main menu.
-//   6. Cards: over a night played with a mouse a card only tells, and its buttons appear on the pause screen; the
+//   6. Cards: nothing comes up during a night, an invite waits for the pause screen; the
 //      Friends panel takes over from the cards; a card's time stops while the pointer is on it, and runs out in calm
 //      mode (no animations) too.
 // Each part runs in a browser of its own. Usage: node scripts/test-friends.mjs [outDir] [parts=1,2,3,4,5,6]
@@ -317,8 +317,9 @@ async function part6() {
   await D.E(`SET.role='h';hostGame(1);$('bGo').click()`); await D.until(`G.phase=='play'`, 'Dov plays alone');
   await A.E(`SET.open=false;SET.max=6;SET.who='ai';hostGame(0)`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'code');
   await A.E(`frInvite(FR.fr[0])`);
-  await D.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'Dov gets the invite in the middle of his night');
-  ok(await D.E(`!$('nc').querySelector('.nca')&&/pause/i.test($('nc').textContent)`), 'with the pointer locked the card only tells (answer from the pause screen)');
+  await D.until(`NC.later.some(n=>n.id.startsWith('inv'))`, 'Dov gets the invite in the middle of his night, and it waits');
+  await sleep(1500);
+  ok(await D.E(`!NC.list.length&&!$('nc').querySelector('.ncard')`), 'nothing comes up while he plays');
   await D.E(`togglePause(true)`);
   await D.until(`!!$('nc').querySelector('.nca .go')`, 'paused: the card has Join now');
   await shot(D, '23-pause-card-desktop');

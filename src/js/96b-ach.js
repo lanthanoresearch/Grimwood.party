@@ -100,8 +100,8 @@ function achNight() {
     if (ap.f == 9) achGet('l_sack');
     if (ap.hat | 0) achMark('hats', ap.hat | 0);   // 0 is no hat at all
     achMark('kits', ap.st | 0);
-    if (ap.h >= 1.075) achGet('l_tall');
-    if (ap.h && ap.h <= .925) achGet('l_short');
+    if (tallOf(ap) >= 1 + TALL_SPAN * .95) achGet('l_tall');
+    if (ap.h && tallOf(ap) <= 1 - TALL_SPAN * .95) achGet('l_short');
   }
   return N;
 }
@@ -145,7 +145,13 @@ function achLook(N, me, t) {
   if (me.wclb) N.climbOut = 1;
   /* the rim, and how far from where the night began */
   const rd = rimDist(P[0], P[2]);
-  if (rd > -12) { achGet('e_rim'); achMark('rims', ((round(atan2(P[2], P[0]) / (PI / 2)) % 4) + 4) % 4) }
+  /* the word of it never comes over the sky itself: it waits until you turn or step away from it (31e-rim-sky) */
+  if (rd > -12) N.rimQ = ((round(atan2(P[2], P[0]) / (PI / 2)) % 4) + 4) % 4;
+  if (N.rimQ != null) {
+    const D = CAMV.D, out = D ? (D[0] * P[0] + D[2] * P[2]) / (hypot(P[0], P[2]) || 1) : 0;
+    N.rimA = RSK.seen > 4 && out < -.15 ? (N.rimA || 0) + t : 0;
+    if ((N.rimT = (N.rimT || 0) + t) > 60 || N.rimA > .6 || rd < -14) achRim(N);
+  }
   if (achD2(P, N.pos0) > 800) achGet('e_far');
   if (me.mon) { achMonLook(N, me); return }
   /* what they carry */
@@ -268,9 +274,11 @@ function achDead(N, me, e) {
   }
   if (mine) achKill(N, me, v, how, p);
 }
+function achRim(N) { achGet('e_rim'); achMark('rims', N.rimQ); N.rimQ = null; N.rimT = 0 }
 function achDie(N, me, how, p) {
   let id = ACH_DIE[how];
   if (/^bled/.test(how)) achGet('d_bled');
+  if (N.rimQ != null) achRim(N);
   if (how == 'fell') id = rimDist(p[0], p[2]) > -3 || me.offEdge ? 'd_rim' : 'd_fell';
   if (/^t_/.test(how) && how != 't_boulder' && how != 't_torch') {
     const k = me.killer != null && G.ents.find(x => x.id === me.killer);
@@ -313,6 +321,7 @@ function achMonDead(N, me) {
 /* dawn, or the night is decided: the results (the same ones the end screen shows) */
 function achEnd(N, me, R) {
   if (N.ended) return; N.ended = 1;
+  if (N.rimQ != null) achRim(N);   // the night ended while they were still looking
   const P = R.P || [], M = R.M || [], s = G.setup || {}, opt = s.opt || {};
   const p = P.find(x => x.id === me.id), m = M.find(x => x.id === me.id);
   if (!p && !m) return;
