@@ -55,6 +55,10 @@ once you make it there, you win."
   the rest AI). Who is out gets a clear "You made it" and can watch the others, or leave with their win kept. The results say who got out and who did not.
 
 ## 4. Watching others, refined
+- **Zoom and view (message 163):** "while you're spectating the monster, you can zoom in and zoom out ... Same thing for all the people, so that whenever you're like swapping back and forth from first
+  person view to third person view, it's not like worthless ... view him from the normal viewing distance or closer." Watching anyone, people and creature: zoom from close (face, about 1.2 m; creature
+  2.5 m) over the usual playing distance (where it starts) to further out, by wheel, pinch, triggers, and + / - keys; the view key (V and its pad and touch buttons) swaps between through
+  their eyes and from outside, does something for everyone (their own head and hands hidden or shown as when they play), and each keeps its zoom. Stays as you set it when you go to the next person.
 "2 arrows on the left and right side of touch screens ... tapping just in the center doesn't do anything, that you can move around and pretty much spectate the person. For
 controller ... right and left ... Make sure that's the same thing on the keyboard".
 - Arrows at both edges, keys, bumpers and D-pad are there (92d-orbit.js). Check each on its device with someone dead and someone who got out: a tap in the middle does nothing at

@@ -35,7 +35,7 @@ const waited = () => E('QB.t=-1e4;0'), card = async n => { await waited(); await
 if (want('people')) {
   console.log('people');
   const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,sg:1,so:2});let n=0,twins=0;
-    const S=ap=>{const s=heroStats(ap,kitOfAp(ap)).by;return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
+    const S=ap=>{const s=heroStats(ap,kitOfYou(ap)).by;return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
     const say=(w,A)=>{if(bad.length<12)bad.push(w+' '+JSON.stringify(A))};
     const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(ap.st!=3||ap.sg!=1||ap.so!=2)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
     const V=[0,1,2,undefined];
@@ -47,7 +47,7 @@ if (want('people')) {
       if(!A.dress){const w=[0,1,2].map(a=>S(qbPerson({...A,dress:a},s,s+1,B)));/* (3: keeping the other promises can make the others a little thinner) */if(!(w[0].seen<w[1].seen+3&&w[0].seen<w[2].seen+3))say('sneaking is not the hardest to see',A);/* (someone fast wears a warm jacket, not the slow coat: much warmer than average, below, but others may wear one too) */if(A.pow&&!(w[1].heat<w[2].heat+3&&w[1].heat<w[0].heat+3))say('the cold is not the warmest dressed',A);if(!(w[2].guard>w[0].guard+20&&w[2].guard>w[1].guard+20))say('danger is not the best protected',A)}
       const a=qbPerson(A,s,s+1,B),c=qbPerson(A,s+5,s+9,B);if(JSON.stringify(a)==JSON.stringify(c)||a.h==c.h&&a.b==c.b)twins++}
     /* what was promised, for every height, dress and kit: the stat is better than an average person's, never listed as a weakness, and named first */
-    let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%7,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=heroStats(ap,kitOfAp(ap)).by,Z=heroStats({...AP0,st:K.st,sg:K.sg},kitOfAp(ap)).by;
+    let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%8,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=heroStats(ap,kitOfYou(ap)).by,Z=heroStats(BASE_AP,kitOfYou(BASE_AP)).by;
       for(const k of as){kept++;if(!(qbBetter(P,Z,k)>=.025))say(k+' is '+P[k].total.toFixed(1)+', average '+Z[k].total.toFixed(1),A);if(dn.includes(k)||!up.slice(0,as.length).includes(k))say(k+' is not named first',A)}
       if(A.dress==0&&(dn.includes('hide')||dn.includes('noise')))say('dressed for sneaking, but bad at it',A);
       const h=(tallOf(ap)-1)/TALL_SPAN;if(A.tall==0&&h>-.3||A.tall==2&&h<.3||A.tall==1&&abs(h)>.15)say('height '+h.toFixed(2),A)}
@@ -74,11 +74,10 @@ if (want('ways')) {
   await p.locator('.qbx').click(); await same(S, 'Cancel at once (it never has to wait)'); ok(await E(`document.activeElement==QB.btn`), 'the focus is back on the button');
   /* the guided way, half way, then Cancel */
   await open(); await card(0); ok(await T() == 'Who?', 'Build a simple one asks who'); await card(1);
-  /* (BASE_AP: once the panel's marks always count from an average person, owner message 149, there is nothing to reset) */
-  ok(await E(`(typeof BASE_AP!='undefined'||!document.querySelector('#stats .st.on'))&&!!QB.ap`), 'the first answer is somebody new: nothing is marked as won or lost'); await card(2); await card(0);
+  await card(2); await card(0);
   ok(await T() == 'Quiet or tough?' && await E(`QB.ap&&tallOf(QB.ap)>1.05&&menuChar().ap===QB.ap`), 'an answer goes on to the next, and the person in the scene is the one described');
   { const N = await J(snap); ok(N.slice(0, 6).join() == S.slice(0, 6).join(), 'while somebody is tried on nothing is yours or saved yet') }
-  ok(await E(`document.querySelectorAll('#stats .st.on').length>0&&document.querySelectorAll('#stats .st.on .std svg').length>0`), 'the stats mark what the answer gave');
+  ok(await E(`document.querySelectorAll('#stats .st.on').length>0&&document.querySelectorAll('#stats .st.on .std svg').length>0`), 'the stats mark how they differ from an average person');
   await p.locator('.qbx').click(); await same(S, 'Cancel half way');
   /* the dice, then Escape */
   await open(); ok(await E(`document.querySelectorAll('.qbc').length==2&&typeof BUILDS=='undefined'&&!/ready.?made/i.test($('dlg').textContent)`), 'two ways, and no ready-made people'); await card(1); for (const i of [1, 0, 1]) await card(i); ok(await T() == 'Random' && await E(`!!QB.ap`), 'the dice roll again and again');

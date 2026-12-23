@@ -32,7 +32,7 @@ await E(`window.__look = tab => {
   const bad = [], R = e => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, pn = R($('spanel')), cp = R(document.querySelector('.cpanel'));
   if (pn.left < 0 || pn.top < 0 || pn.right > W + .5 || pn.bottom > H + .5) bad.push('the panel leaves the screen');
   if (pn.left < cp.right - .5 && pn.right > cp.left && pn.top < cp.bottom && pn.bottom > cp.top + .5) bad.push('the panel lies over the choices');
-  const rows = [...$('stats').children]; const all = STAT_DEF.filter(s => !s.in).length; if (rows.length != all) bad.push(rows.length + ' of ' + all + ' stats');
+  const rows = [...$('stats').children]; const all = yourStats(ME.ap).length; if (rows.length != all) bad.push(rows.length + ' of ' + all + ' stats');
   let least = 99;
   for (const r of rows) {
     const q = R(r), n = r.querySelector('.stn'), v = r.querySelector('.stv'), d = r.querySelector('.std'), rg = document.createRange(); rg.selectNodeContents(n); const nr = rg.getBoundingClientRect(), dr = R(d), vr = R(v);
@@ -75,7 +75,7 @@ if (!arg('only', '')) {
   await p.setViewportSize({width: 1280, height: 720}); await E(`S.txt=1;accApply();ME.ap=cleanAp({});menuScene();openCust('body');G.ents=[];$('sSay').textContent='';window.__said=0;new MutationObserver(()=>window.__said++).observe($('sSay'),{childList:true,characterData:true,subtree:true});0`); await wait(700);
   const i = p.locator('#cbody input[type=range]').last(), q = await i.boundingBox(); await i.scrollIntoViewIfNeeded(); const r = await i.boundingBox() || q;
   const read = async () => JSON.parse(await E(`JSON.stringify([...$('stats').children].map(r=>[r.dataset.k,r.querySelector('.stv').textContent,r.matches('.on')?r.querySelector('.std').textContent:'']))`));
-  const num = t => parseFloat(t), seen = new Set(), from = Object.fromEntries((await read()).map(x => [x[0], num(x[1])]));
+  const num = t => parseFloat(t), seen = new Set(), from = JSON.parse(await E(`JSON.stringify(Object.fromEntries(yourStats(BASE_AP).map(s=>[s.k,statShown(s,s.total).n])))`));
   await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down();
   for (let k = 0; k <= 20; k++) {
     await p.mouse.move(r.x + r.width * (.5 + .5 * Math.sin(k / 20 * Math.PI * 1.5)), r.y + r.height / 2); await wait(60);
@@ -86,7 +86,10 @@ if (!arg('only', '')) {
   await wait(900); const during = +await E('__said'); await p.mouse.up(); await wait(1200); const after = +await E('__said'), said = await E(`$('sSay').textContent`);
   console.log(`drag: ${seen.size} different panels in 21 steps; a screen reader hears "${said}"`);
   if (seen.size < 8) bad.push('the numbers do not follow the drag'); if (during) bad.push('it speaks during the drag'); if (after != 1 && after != 2 || !said) bad.push('it does not speak once after the drag (' + after + ')');
-  await wait(2600); if (+await E(`document.querySelectorAll('.st.on,.st.good,.st.bad').length`)) bad.push('the marks do not go away');
+  await wait(1500); if (!+await E(`document.querySelectorAll('.st.on').length`)) bad.push('the marks went away');
+  /* always from the same person: another choice, then the first again, says the same as before */
+  const one = await E(`setAp(cleanAp({ol:5}));[...document.querySelectorAll('.st')].map(r=>r.querySelector('.stv').textContent+(r.matches('.on')?r.querySelector('.std').textContent:'')).join()`); await E(`setAp(cleanAp({ol:2,hat:4}));0`); if (await E(`setAp(cleanAp({ol:5}));[...document.querySelectorAll('.st')].map(r=>r.querySelector('.stv').textContent+(r.matches('.on')?r.querySelector('.std').textContent:'')).join()`) != one) bad.push('the marks depend on what was picked before');
+  await E(`setAp(cleanAp({}));0`); await wait(700); if (+await E(`document.querySelectorAll('.st.on,.st.good,.st.bad').length`)) bad.push('an average person has marks');
 }
 await b.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1) }

@@ -49,9 +49,7 @@
 /* what this person is good and bad at: symbol, name, arrow. Five lines of room, however many there are */
 .qbt{display:grid;grid-auto-rows:minmax(24px,1fr);gap:2px;align-content:start;height:calc(5*30px)}
 .qbt>span{display:flex;align-items:center;gap:11px;padding:0 10px;border-radius:5px;font-size:var(--fs-m);line-height:1;white-space:nowrap;background:rgba(236,229,214,.045)}.qbt b{flex:1;font-weight:400}
-.qbt i{position:relative;width:14px;height:14px}.qbt i svg,.spanel.qb .std svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round}.qbt .good i{color:var(--good)}.qbt .bad i{color:#ee7a63}.qbt .good i svg,.spanel.qb .st.good .std svg{fill:currentColor}.qbt .bad>svg{stroke:var(--dim)}
-/* (on the narrowest phones only the sign and the colour: an arrow would touch the name, menu.css) */
-.spanel.qb .std svg{width:.86em;height:.86em}@media(max-width:380px){.spanel.qb .std svg{display:none}}
+.qbt i{position:relative;width:14px;height:14px}.qbt i svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round}.qbt .good i{color:var(--good)}.qbt .bad i{color:#ee7a63}.qbt .good i svg{fill:currentColor}.qbt .bad>svg{stroke:var(--dim)}
 /* the finished person */
 .qb[data-way=end] .qbm{align-content:center;gap:16px}.qb[data-way=end] .qbt{height:calc(5*44px);gap:4px}.qb[data-way=end] .qbt>span{font-size:var(--fs-l)}.qb[data-way=end] .qbm .sm{justify-self:center;min-width:180px}
 .qb[data-way=end] .qbf .big{flex:1}.qb[data-way=end] .qbf .sm{flex:1;padding:0 8px;white-space:nowrap}
