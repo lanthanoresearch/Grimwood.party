@@ -270,3 +270,13 @@ Round 3 (merged with the live game: hold, tap or open mic, the button alone says
   stopping those too is what made the listener fall 1.5 s behind.
 - Tests: `scripts/test-voice-idle.mjs` (hold, tap, open mic, mute, leaving, late microphones; in the release gate),
   dying while tapped on in `scripts/test-chat-voice.mjs`.
+
+Round 4 (a second look at the merged branch):
+- **Every press starts on the masked voice.** With the microphone closing between presses the mask began anew each time
+  and slid over from your own pitch: the first half second of every press was close to your real voice (a woman on
+  Default male: 189 Hz over the first tenth of a second, now 111; a man on Default female: 144, now 206). The very first
+  word of all, before your pitch is known, gets the fair guess at once (`scripts/test-voice-mask.mjs`).
+- **The first tap of all counts.** The browser's question about the microphone takes the focus from the page, which
+  ended the tap: allow it, and nothing was on. A tap now waits for the answer (another window still ends it, within a
+  second of the microphone coming), and a refused or lost microphone ends it, so the next tap tries again.
+- Run again after it: all voice and chat tests. An echo nobody expected is noticed after 5 s of talk (two runs of two).
