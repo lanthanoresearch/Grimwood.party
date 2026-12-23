@@ -113,6 +113,15 @@ try {
   await A.E(`for(const P of VC.peers.values())pplSet(P.id,'mv',0);vSendAll();0`); ok(await hear(B, A), 'unmuted, heard again at once');
   await A.up(); await A.say(0);
 
+  /* ---------- a stop in someone's sound (their page was too busy) ----------
+     the browser then wants a jitter buffer of 1.5 s for the next minute; the listener sees it and makes the connection
+     again while nobody talks, so the next word is live */
+  await sleep(1500); await A.E(`window.__vw=vWake;vWake=()=>{};AU.ctx.suspend();0`); await sleep(2500); await A.E(`vWake=window.__vw;AU.ctx.resume();0`);
+  await B.until(`(VC.drops||[]).some(d=>d[0]=='${id.Wren}'&&/resync|renew/.test(d[1]))`, 'a listener notices the swollen jitter buffer in the silence and makes the connection again', 25000);
+  for (const P of all) await P.until(up(2), 'connected again', 60000);
+  await A.down(); await A.say(1); ok(await hear(B, A), 'and the next word is heard'); const l3 = await rate(B, 4000);
+  ok(l3.jb < SWOLLEN, `live, not a second late (jitter buffer ${l3.jb.toFixed(0)} ms)`); await A.up(); await A.say(0);
+
   /* ---------- three talk ---------- */
   for (const P of all) { await P.E(`vcSet('mode','open');0`); await P.until('!!VC.mic', 'open mic: the microphone opens by itself') }
   for (const P of all) {

@@ -242,6 +242,11 @@ Round 2 (critic fixes): live, without paying for it when nobody talks.
   sound after silence is not later, no jitter-buffer jump (the packets' clock runs on), and recorded speech loses
   nothing that can be told from the coding itself.
 - **A microphone that comes too late is let go of** (`vMicOpen`): voice switched off or the game left while it opened.
+- **The 1.5 s lag after a hiccup is caught before anyone hears it** (`vJb`). When a speaker's page stops for a moment
+  (the night loading, a hidden tab), the listener's browser at once *aims* for a jitter buffer of 1.5 s and keeps doing
+  so for up to a minute, but the voice only drifts there slowly while they talk. The check used to look at the delay
+  itself, so it acted when the lag was already heard (or never, if the pause went unseen). It now looks at the aim, and
+  makes the connection again in a silence.
 - `scripts/test-voice-idle.mjs` checks all of it, and three adults talking to each other.
 - A character's spoken line (52-ask) keeps clear of the names of who is talking and stays on the screen (`askPlace`).
 

@@ -406,12 +406,13 @@ function vDrop(id, why) {
   if (P.el) { P.el.srcObject = null; P.el = null }
   vListUI();
 }
-/* a swollen jitter buffer. After a pause in someone's packets (their page was hidden, a phone too busy to send, the
-   network dropped out for a moment) the browser's jitter buffer can jump to about 1.5 s and take a minute to come
-   down, holding their voice back all that time. Once a second (vTick) each connection is looked at: after such a
-   pause, a buffer over 500 ms twice in a row while they talk makes the connection again (a second or two of silence, then live;
-   a slow line or a busy machine can need 300 ms by right, and starting over would not help it).
-   Not more than once a minute per person, so a really bad line is not hung up on again and again. */
+/* a swollen jitter buffer. After a pause in someone's sound (their page was hidden or too busy: the night loading, a
+   phone doing something else) the browser decides it needs a jitter buffer of 1.5 s, and keeps thinking so for up to
+   a minute of calm: their voice then comes later and later, up to a second and more. It says so at once, as its
+   target, long before the voice is late. So once a second (vTick) each connection is looked at: a target over half a
+   second twice in a row, on a line that is itself steady (or after a pause we saw), makes the connection again. That
+   takes a second or two, so it is done while they are not talking; if they talk on and on, once their voice really is
+   late. Not more than once a minute per person: a bad line is not hung up on again and again. */
 async function vJb(P) {
   if (P.jbBusy || P.pc.connectionState != 'connected') return;
   P.jbBusy = 1;
@@ -420,18 +421,19 @@ async function vJb(P) {
     st.forEach(r => { if (r.type == 'inbound-rtp' && r.kind == 'audio') x = r });
     if (!x || VC.peers.get(P.id) !== P) return;
     const now = Date.now(), L = P.jb;
-    P.jb = {pk: x.packetsReceived, em: x.jitterBufferEmittedCount || 0, d: x.jitterBufferDelay || 0, cs: x.concealedSamples || 0, ts: x.totalSamplesReceived || 0, at: now, still: L ? L.still : 0};
+    P.jb = {pk: x.packetsReceived, em: x.jitterBufferEmittedCount || 0, d: x.jitterBufferDelay || 0, tg: x.jitterBufferTargetDelay, cs: x.concealedSamples || 0, ts: x.totalSamplesReceived || 0, at: now};
     if (!L) return;
-    /* a pause: no packet for a while, or more than 150 ms of this second made up by the decoder (a stall) */
-    if (x.packetsReceived == L.pk) { if (!P.jb.still) P.jb.still = L.at } else { if (P.jb.still && now - P.jb.still > 500) P.gapN = 20; P.jb.still = 0 }
-    const dts = P.jb.ts - L.ts; if (dts > 0 && P.jb.cs - L.cs > .15 * dts * 1000 / Math.max(1, now - L.at)) P.gapN = 20;
-    const de = P.jb.em - L.em, ms = de > 0 ? 1000 * (P.jb.d - L.d) / de : 0;
-    P.jbMs = ms;
-    /* (looked at for the next 20 seconds of their talk, however long they were silent in between: in silence a few
-       packets a second say nothing about it, and bring a swollen buffer down no sooner) */
-    if (x.packetsReceived - L.pk > 30) { P.jbHigh = ms > 500 && P.gapN > 0 ? (P.jbHigh || 0) + 1 : 0; if (P.gapN > 0) P.gapN-- }
+    /* a pause we saw: no packet for a second (in silence there are still a few), or more than 150 ms of this second
+       made up by the decoder. It counts for the next 20 seconds. */
+    const dts = P.jb.ts - L.ts;
+    if (x.packetsReceived == L.pk || dts > 0 && P.jb.cs - L.cs > .15 * dts * 1000 / Math.max(1, now - L.at)) P.gapAt = now;
+    const de = P.jb.em - L.em; if (de <= 0) return;
+    /* how late they are, and how late the browser means to have them (not every browser says) */
+    const ms = P.jbMs = 1000 * (P.jb.d - L.d) / de, aim = P.jb.tg == null ? ms : 1000 * (P.jb.tg - L.tg) / de;
+    const steady = x.jitter != null && x.jitter < .06 && P.jb.tg != null;
+    P.jbHigh = aim > 500 && (steady || now - (P.gapAt || 0) < 20e3) ? (P.jbHigh || 0) + 1 : 0;
     VC.resyncAt = VC.resyncAt || {};
-    if (P.jbHigh >= 2 && now - (VC.resyncAt[P.id] || 0) > 60e3) {
+    if (P.jbHigh >= 2 && (!P.talk || ms > 400) && now - (VC.resyncAt[P.id] || 0) > 60e3) {
       VC.resyncAt[P.id] = now; vDrop(P.id, 'resync');
       const N = vPeer(P.id); if (N && !N.polite) vSay(true);
     }

@@ -201,9 +201,9 @@ if (st) {
   const wall = await B.E(`(()=>{const s=structAt(${st.x},${st.z}),B=HOUSE[s.t];for(let k=0;k<24;k++){const a=k/24*TAU,bx=s.x,bz=s.z,ax=bx+6*cos(a),az=bz+6*sin(a);const o=vOcc([bx,terrainH(bx,bz)+1.5,bz],[ax,terrainH(ax,az)+1.5,az]);if(o.walls==1&&!o.hill)return [ax,az,bx,bz]}return null})()`);
   if (wall) {
     await peerUp(); await put(...wall); await settle();
-    const Lw = await B.E(`__lvl(2600)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
+    const Lw = await B.E(`__lvl(6000)`), fw = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`), env = await B.E(`VC.env`);
     await put(X0 + 6, Z0, X0, Z0); await settle();
-    const Lo = await B.E(`__lvl(2600)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
+    const Lo = await B.E(`__lvl(6000)`), fo = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`);
     log('through a wall', Lw.toFixed(4), fw.toFixed(0), 'Hz, in', env, '| in the open', Lo.toFixed(4), fo.toFixed(0), 'Hz');
     ok(Lw < Lo * .75 && fw < fo * .4, `muffled through a wall (level x${(Lw / Lo).toFixed(2)}, filter ${fo.toFixed(0)} -> ${fw.toFixed(0)} Hz)`);
     ok(env == 'room', 'inside a ' + st.t + ' the voice has the echo of a room (' + env + ')');
@@ -220,8 +220,8 @@ ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunt
 ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringify(ids.A)},Net.id);G.me.mon=m;return r})()`) === '', 'the creature does not hear the hunters talk');
 
 /* the fading lines in a night and the talking light */
-/* (the phone comes out once the opening is over: no frames run here, so step past it) */
-for (let i = 0; i < 40 && await B.E('G.phase') != 'play'; i++) await B.E(`G.ct=CUTL;tick(.05);0`);
+/* (the phone comes out once the opening is over: no frames run here, so B's page is told that it is) */
+await B.E(`G.phase='play';0`);
 await put(X0 + 4, Z0, X0, Z0);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
@@ -229,10 +229,10 @@ await B.until(`$('vT').children.length>0`, 'the talking light shows who is talki
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
    draws the night with the chat lines, the talking names and the mic button instead.) */
-log('the phone', await B.E(`JSON.stringify({phase:G.phase,why:chatWhy(),can:phCan(),st:PH.st})`));
+log('the phone', await B.E(`G.phase='play';phDraw();JSON.stringify({phase:G.phase,why:chatWhy(),can:phCan(),st:PH.st})`));
 ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
 await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
-await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
+await B.E(`G.phase='play';phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
 
 /* ---------- leaving: the game's chat is gone ---------- */
