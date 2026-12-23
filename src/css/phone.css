@@ -63,8 +63,6 @@
  .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(178px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(186px,23vw)}
  .spanel h3,#dragHint{display:none}
  .pbar{margin-left:-12px;margin-right:-12px;padding:6px 12px 5px}.pbn{font-size:16px}.pbl{font-size:13px}
- .ready{gap:5px;padding:6px 0 3px}.ready button{min-height:36px;font-size:12.5px;gap:4px;padding:0 2px}.ready svg{width:14px;height:14px}
- @media (max-width:700px){.ready{grid-template-columns:repeat(3,minmax(0,1fr))}.ready button{min-height:32px}}
  .cf.sl{padding:2px 0;gap:8px;font-size:14px}.cf.sl .cfv{font-size:13px}
 
  /* play: Create / Join / Open in one row, compact */

@@ -52,7 +52,7 @@ function statMark(o, m) {
   o.r.classList.toggle('on', !!m);
   if (!m) { clearTimeout(STP.tidy); STP.tidy = setTimeout(statsTidy, 400); return }
   o.r.classList.toggle('good', m.cls == 'good'); o.r.classList.toggle('bad', m.cls == 'bad');
-  o.d.innerHTML = '<svg viewBox="0 0 10 10">' + STP_ICON[m.cls] + '</svg>'; o.d.append(m.t);
+  o.d.innerHTML = '<svg viewBox="0 0 10 10">' + (QB.on ? QB_ARROW[m.t[0] == '+' ? 'up' : 'down'] : STP_ICON[m.cls]) + '</svg>'; o.d.append(m.t);
 }
 /* what a faded mark leaves behind, put away unseen: the next piece of the bar grows from where the bar ends now */
 function statsTidy() {
@@ -65,7 +65,7 @@ function statsTidy() {
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = heroStats(ME.ap, kitOfAp(ME.ap)).list.filter(s => !s.in), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = heroStats(custAp(), kitOfAp(custAp())).list.filter(s => !s.in), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
