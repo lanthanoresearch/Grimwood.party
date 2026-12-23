@@ -147,7 +147,9 @@ Measured with `scripts/net-lag.mjs` (phone links through `scripts/lib-netem.mjs`
 
 ## Accounts and friends
 Accounts are automatic (`server/social.js`): no sign-up, no email, no password. Every device gets one the first time it
-connects, and keeps its token in local storage. The account holds the name, look (`ap`), settings, a few totals, the
+connects, and keeps its token in local storage. (In a look, `h` height, `b` build, `wi` wits and the six feats decide what
+a person can do: the server clamps them to their ranges, `apIn` in social.js, and the host of a night cuts the feats down to
+the points that body gets, `cleanAp`. A look without `wi` means average wits.) The account holds the name, look (`ap`), settings, a few totals, the
 friends and the push subscriptions; `at` (when they last changed) decides which side is newer after signing in.
 
 | `acct` op | What |

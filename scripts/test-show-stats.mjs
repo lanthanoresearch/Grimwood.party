@@ -54,10 +54,10 @@ const FIELDS = J(`lookFields().filter(f=>f.type!='slider').map(f=>({k:f.k,name:f
 /* a colour that needs something worn to show */
 const WITH = {tc: {hat: 1}, bc: {sc: 1}, oc: {ol: 1}};
 /* what was measured, and the stats that must show it when it changes */
-const SHOWS = {run: ['speed'], life: ['health'], stamina: ['stamina'], strength: ['strength'], footing: ['footing'], sight: ['sight'], from: ['from', 'seen'], seen: ['seen'], heat: ['heat'], night: ['night'], noise: ['noise'], fuel: ['glow'], cap: ['mag'], hit: ['hit'], reach: ['far'], shot: ['shot'], range: ['range'], bite: ['guard'], decoy: ['lure'], bindT: ['tie'], bindN: ['ties']};
+const SHOWS = {run: ['speed'], life: ['health'], stamina: ['stamina'], strength: ['strength'], footing: ['footing'], sight: ['night'], from: ['from', 'seen'], seen: ['seen'], heat: ['heat'], night: ['night'], noise: ['noise'], fuel: ['glow'], cap: ['mag'], hit: ['hit'], reach: ['far'], shot: ['shot'], range: ['range'], bite: ['guard'], decoy: ['lure'], bindT: ['tie'], bindN: ['ties']};
 /* small enough to be chance or rounding: under this share of a change nobody could tell in the woods either */
 const NOISE = {bite: .25, hit: .06, from: .02, seen: .02, run: .015, reach: .03, shot: .06, range: .03};
-const shown = ap => J(`Object.fromEntries(heroStats(cleanAp(${JSON.stringify(ap)}),kitOfAp(cleanAp(${JSON.stringify(ap)}))).list.map(s=>[s.k,{t:statShown(s,s.total).t,v:s.total}]))`);
+const shown = ap => J(`Object.fromEntries(heroStats(cleanAp(${JSON.stringify(ap)}),kitOfAp(cleanAp(${JSON.stringify(ap)}))).list.filter(s=>!s.in).map(s=>[s.k,{t:statShown(s,s.total).t,v:s.total}]))`);
 const played = (ap, look) => { const m = J(`__measure(${JSON.stringify(ap)},${!!look})`); if (look) return m; m.run = J(`(__reset(${JSON.stringify(ap)}),__run2())`); const b = J(`(__reset(${JSON.stringify(ap)}),__bind())`); m.bindT = b.first; m.bindN = b.n; return m };
 const same = (k, a, b) => Math.abs(a - b) <= (NOISE[k] ?? .008) * Math.max(Math.abs(a), Math.abs(b), k == 'bite' ? .2 : 1e-6);
 
@@ -84,11 +84,16 @@ console.log(`  ${options} options played; these change nothing in the woods and 
 check(moved.length > 40, `${moved.length} options move a stat`);
 check(!fails, 'whatever an option changes in the woods, a stat shows it');
 
-/* the feats and the two body sliders, end to end */
-for (const [k, lo, hi] of [...J('FEAT').map(f => [f[0], 0, 5]), ['h', .92, 1.08], ['b', -1, 1]]) { const none = {...plain, sp: 0, str: 0, ey: 0, tg: 0, sta: 0, ft: 0}, a = shown({...none, [k]: lo}), b = shown({...none, [k]: hi}), n = Object.keys(a).filter(q => a[q].t != b[q].t); check(n.length > 0, `${k} from ${lo} to ${hi} moves ${n.join(', ') || 'nothing'}`) }
+/* the feats and the three body sliders, end to end */
+for (const [k, lo, hi] of [...J('FEAT').map(f => [f[0], 0, 5]), ['h', .827, 1.173], ['b', -1, 1], ['wi', -1, 1]]) { const none = {...plain, sp: 0, str: 0, ey: 0, tg: 0, sta: 0, ft: 0}, a = shown({...none, [k]: lo}), b = shown({...none, [k]: hi}), n = Object.keys(a).filter(q => a[q].t != b[q].t); check(n.length > 0, `${k} from ${lo} to ${hi} moves ${n.join(', ') || 'nothing'}`) }
+/* and the ends of the three are what the panel says they are: strength in the blow, arms in its reach, hands in a bandage */
+for (const [what, o] of [['shortest', {h: .827}], ['tallest', {h: 1.173}], ['thinnest', {b: -1}], ['heaviest', {b: 1}], ['least wits', {wi: -1}], ['most wits', {wi: 1}]]) {
+  const ap = {...plain, sp: 2, str: 1, ey: 2, tg: 1, sta: 2, ft: 2, wi: 0, ...o}, m = played(ap), q = shown(ap);
+  for (const [k, got, tol] of [['health', m.life, .01], ['stamina', m.stamina, .01], ['hit', m.hit, q.hit.v * .06], ['far', m.reach, .12], ['tie', m.bindT, .15]]) check(Math.abs(q[k].v - got) <= tol, `${what}: "${k}" says ${q[k].v.toFixed(2)}, the woods say ${got.toFixed(2)}`);
+}
 
 /* every look field the game's own files read (not the drawing of people) is one this test plays */
-const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b']), strange = [];
+const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi']), strange = [];
 for (const f of readdirSync('src/js').filter(f => /^(3[5-9]|4\d|5\d|8[5-7])/.test(f))) for (const x of readFileSync('src/js/' + f, 'utf8').matchAll(/\bap\.([a-zA-Z]\w*)/g)) if (!KNOWN.has(x[1]) && x[1] != 'name') strange.push(f + ': ap.' + x[1]);
 check(!strange.length, 'every look field the game reads is played here' + (strange.length ? ': ' + [...new Set(strange)].join(', ') : ''));
 

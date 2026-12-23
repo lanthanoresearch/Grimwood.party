@@ -100,8 +100,8 @@ function achNight() {
     if (ap.f == 9) achGet('l_sack');
     if (ap.hat | 0) achMark('hats', ap.hat | 0);   // 0 is no hat at all
     achMark('kits', ap.st | 0);
-    if (ap.h >= 1.075) achGet('l_tall');
-    if (ap.h && ap.h <= .925) achGet('l_short');
+    if (tallOf(ap) >= 1 + TALL_SPAN * .95) achGet('l_tall');
+    if (ap.h && tallOf(ap) <= 1 - TALL_SPAN * .95) achGet('l_short');
   }
   return N;
 }

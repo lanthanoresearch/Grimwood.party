@@ -97,13 +97,14 @@ const SCARF_SAVE = .09;
 const biteGuard = (ap, helm, kv) => max(ap && ap.sc ? MC.scarf : 0, kv == 0 ? min(.6, wearOf(ap).head + (helm ? HELM_GUARD : 0)) : 0);
 /* the creature's heat sight reads this (35-heat heatVec): [head, torso, limbs]; mud and cold water hide heat for a while */
 function heatOf(e) {
-  const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = 1 - .3 * wet;
+  /* a big body gives off more, a small one less (39-stats BODY_K heat): the same number the character screen shows */
+  const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = (1 - .3 * wet) * bodyMul(e.ap).heat;
   return [h[0] * k, h[1] * k, h[2] * k];
 }
 /* one number for the AI's heat sense (53-sense): how bright this person is overall */
 const heatAllOf = e => { const h = heatOf(e); return .25 * h[0] + .5 * h[1] + .25 * h[2] };
-/* how easy this person is to make out by eye, from what they wear and their skin (53-sense senseCloth) */
-const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see;
+/* how easy this person is to make out by eye: what they wear, their skin, and how big a target they are (53-sense senseCloth) */
+const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see * bodyMul(e.ap).seen;
 
 /* ---------- the start kit ----------
    st: what is in your hands (START_KIT order, 39-stats); sg: head gear (NVG or a helmet); so: on your belt (a
@@ -160,7 +161,7 @@ const takeTxt = it => AMMO_FOR[it.k] ? 'Take ' + (it.n ?? 0) + ' ' + GUNS[AMMO_F
 function gearStep(e, dt) {
   const t = e.tool, g = t && GUNS[t.k], p = e.pk;
   if (g && p && (t.ammo | 0) < g.cap && p[PK_OF[t.k]] > 0 && canUse(e) && !e.act && !e.aim && !(e.anim && e.anim.n == 'shot') && G.t - (e.shotT ?? -9) > 1) {
-    e.rl = (e.rl || 0) + dt;
+    e.rl = (e.rl || 0) + dt * handsOf(e);
     if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
   } else e.rl = 0;
   /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */

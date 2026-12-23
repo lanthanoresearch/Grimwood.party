@@ -1,4 +1,4 @@
-// The character screen as a new player meets it (docs/work/show-stats.md): on an upright phone both body sliders are in
+// The character screen as a new player meets it (docs/work/show-stats.md): on an upright phone all three body sliders are in
 // sight when it opens and a real finger moves the stats; no achievement card covers the stats on a phone, it comes when you
 // are done; a mark fades as it is (a lost piece of a bar never lights up as if it had come back); an empty gun's own
 // blow is what "Hit" says. Saves pictures. Usage: node scripts/test-stats-feel.mjs [outDir] [only=phone-390-t1|computer...]
@@ -21,13 +21,13 @@ async function open(w, h, touch) {
   return {b, c, p, E, draw};
 }
 const shown = `JSON.stringify(Object.fromEntries([...$('stats').children].map(r=>[r.dataset.k,r.querySelector('.stv').textContent])))`;
-const inSight = `JSON.stringify(['h','b'].map(k=>{const i=document.querySelector('.cf[data-k='+k+'] input').getBoundingClientRect(),c=$('cbody').getBoundingClientRect(),s=$('spanel').getBoundingClientRect();return i.top>=c.top&&i.bottom<=c.bottom&&i.bottom<=innerHeight&&s.bottom<=c.top&&i.width>90}))`;
+const inSight = `JSON.stringify(['h','b','wi'].map(k=>{const i=document.querySelector('.cf[data-k='+k+'] input').getBoundingClientRect(),c=$('cbody').getBoundingClientRect(),s=$('spanel').getBoundingClientRect();return i.top>=c.top&&i.bottom<=c.bottom&&i.bottom<=innerHeight&&s.bottom<=c.top&&i.width>90}))`;
 
 for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
   if (!`phone-${w}-t${txt}`.includes(only)) continue;
   const {b, c, p, E, draw} = await open(w, h, true), at = `${w}x${h} text ${txt}`;
   await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
-  ok(JSON.parse(await E(inSight)).every(Boolean), at + ': Height and Build are both in sight with every stat as the screen opens');
+  ok(JSON.parse(await E(inSight)).every(Boolean), at + ': Height, Build and Wits are all in sight with every stat as the screen opens');
   if (txt == 1) {
     /* a real finger drags Build; no card may lie on the stats, then or in the six seconds after */
     const r = await p.locator('.cf[data-k=b] input').boundingBox(), y = r.y + r.height / 2, cdp = await c.newCDPSession(p), T = (type, x) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type == 'touchEnd' ? [] : [{x, y}]});

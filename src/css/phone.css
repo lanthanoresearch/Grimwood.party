@@ -41,7 +41,7 @@
  .ctabs{flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:0;padding:6px 0;border-bottom:0;border-right:1px solid var(--line);touch-action:pan-y}
  .ctabs button{flex:none;min-height:40px;padding:0 8px 0 12px;margin:0;text-align:left;border-bottom:0;border-left:2px solid transparent;font-size:14px}
  .ctabs button[aria-selected=true]{border-left-color:var(--em);background:rgba(236,229,214,.06)}
- .cbody{padding:2px 12px 12px}
+ .cbody{--cpt:2px;padding:2px 12px 12px}
  .csub{margin:10px 0 0;font-size:11px}
  .csubs{margin:-2px -12px 0;padding:6px 12px 6px;gap:5px}.csubs button{min-height:34px;padding:0 12px;font-size:13px}
  .cf input[type=range]{height:32px}
@@ -49,7 +49,6 @@
  .chips{gap:5px}.chips button{min-height:36px;padding:0 11px;font-size:14px}
  .sw{gap:6px}.sw button{width:30px;height:30px}
  .kitg{gap:6px}.kc{padding:6px 10px;gap:8px;min-height:44px}.kc.wc{min-height:40px}.kc svg{width:24px;height:24px}.kc b{font-size:16px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
- .fleft{padding:8px 10px;margin:4px 0 2px;font-size:13px}
  .feat{grid-template-columns:minmax(0,1fr) 36px auto 26px 36px;gap:6px;padding:7px 0}.fn b{font-size:16px}
  .fb{width:36px;height:36px;font-size:20px}
  /* a narrow one: the picture over the name, so the name keeps the whole width of the card */
@@ -57,12 +56,16 @@
  @media (max-width:760px){.csubs{gap:4px}.csubs button{padding:0 9px}}
  @media (max-width:760px){.sw{gap:4px}.sw button{width:28px;height:28px}}
  /* the narrowest phones: the number says it, the pips make room for the name */
- @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}}
+ @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}/* and shows where the body took a point back */.fv.was{color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber);border-radius:4px;padding:4px 0}}
  /* the narrowest: colour swatches in even rows of four rather than six and two */
  @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
  .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(178px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(186px,23vw)}
  .spanel h3,#dragHint{display:none}
+ .pbar{margin-left:-12px;margin-right:-12px;padding:6px 12px 5px}.pbn{font-size:16px}.pbl{font-size:13px}
+ .ready{gap:5px;padding:6px 0 3px}.ready button{min-height:36px;font-size:12.5px;gap:4px;padding:0 2px}.ready svg{width:14px;height:14px}
+ @media (max-width:700px){.ready{grid-template-columns:repeat(3,minmax(0,1fr))}.ready button{min-height:32px}}
+ .cf.sl{padding:2px 0;gap:8px;font-size:14px}.cf.sl .cfv{font-size:13px}
 
  /* play: Create / Join / Open in one row, compact */
  #play{padding-top:calc(10px + var(--st));padding-bottom:calc(10px + var(--sb))}
