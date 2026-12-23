@@ -28,7 +28,7 @@ for (const t of ['cabin', 'barn']) {
   const idx = houses.find(i => g.ev(`REGL[${i}].t`) == t);
   if (idx == null) { console.log(`no ${t} near the middle of this map`); continue }
   tested++;
-  const S = `REGL[${idx}]`;
+  const S = `REGL[${idx}]`, w0 = t == 'barn' ? -4.6 : -.5;   /* a stretch of wall without a hole in it (the barn has holes people fit through: BARN_HOLES) */
   console.log(`-- ${t} at ${g.ev(`${S}.x|0`)}, ${g.ev(`${S}.z|0`)}`);
   /* the creature outside the side wall (u = +w + .95), someone just inside it (u = +w - .55), 1.5 m apart */
   const blow = (setup, act, sec = 1.6) => JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me,h=hunters()[0];const pm=__at(s,B.w+.95,.3),ph=__at(s,B.w-.55,.3);__place(m,pm,ph);__place(h,ph,pm);${setup};__run(.3);const l0=h.life;${act};let held=0;__run(${sec},i=>{if(h.state=='held')held++});return JSON.stringify({hurt:+(l0-h.life).toFixed(1),held,st:h.state,anim:m.anim&&m.anim.n,mi:__inside(m,s)})})()`));
@@ -44,11 +44,17 @@ for (const t of ['cabin', 'barn']) {
   const dr = JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me,h=hunters()[0];const pm=__at(s,0,B.l+2.0),ph=__at(s,0,B.l-.2);__place(m,pm,ph);__place(h,ph,pm);__run(.3);const l0=h.life;IN.e.atk=1;__run(1.4);return JSON.stringify({hurt:+(l0-h.life).toFixed(1),d:+dist(m.pos,h.pos).toFixed(2)})})()`));
   console.log(`  swipe through the open door: ${dr.hurt} damage`); ok(dr.hurt > 5, `${t}: a blow through the open doorway lands`);
   /* pushing into the wall, swiping, turning along it: its body stays outside */
-  const pu = JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me;const pm=__at(s,B.w+2.2,-.5),c=__at(s,0,-.5);__place(m,pm,c);let mx=0,at='';
+  const pu = JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me;const pm=__at(s,B.w+2.2,${w0}),c=__at(s,0,${w0});__place(m,pm,c);let mx=0,at='';
     __run(5,i=>{IN.d.fwd=1;if(i%50==0)IN.e.atk=1;if(i>150){IN.yaw+=.012}const d=__inside(m,s);if(d>mx){mx=d;at=i+' '+(m.anim?m.anim.n:'walk')}});IN.d={};return JSON.stringify({mx,at})})()`));
   console.log(`  pushing into the wall and swiping: deepest joint inside ${pu.mx} m (${pu.at})`); ok(pu.mx < .12, `${t}: its body never goes through the wall`);
+  if (t == 'barn') {   /* along the hole: a claw may reach in through it, and nothing goes through the boards beside it */
+    const ho = JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me,H=BARN_HOLES.find(h=>h[0]>0);const w=(H[1]+H[2])/2,pm=__at(s,B.w+2.2,w-1.5),c=__at(s,0,w-1.5);__place(m,pm,c);let mx=0,at='',body=0;
+      __run(6,i=>{IN.d.fwd=1;if(i%50==0)IN.e.atk=1;if(i>60)IN.yaw+=.012;const W=m.rig.w,A=[m.pos[0],m.pos[1]+1.5,m.pos[2]];const p=toLoc(s,m.pos[0],m.pos[2]);if(abs(p[0])<B.w)body=1;
+       for(const k in W){const q=W[k];if(!Array.isArray(q)||q.length!=3||!/^(pel|spi|che|nec|hea|kn|an|ba|sh|el)/.test(k)||q[1]<s.h)continue;const l=toLoc(s,q[0],q[2]),d=min(B.w-abs(l[0]),B.l-abs(l[1]));if(d>mx&&wallHit(A,q)){mx=d;at=k+' '+l[1].toFixed(2)}}});IN.d={};return JSON.stringify({mx:+mx.toFixed(2),at,body})})()`));
+    console.log(`  along the hole in the boards: deepest joint through boards ${ho.mx} m (${ho.at})`); ok(ho.mx < .15 && !ho.body, 'barn: at a hole made for people it does not come in, and nothing of it goes through the boards');
+  }
   /* carrying someone along and into the wall */
-  const ca = JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me,h=hunters()[0];const pm=__at(s,B.w+3.2,-1),c=__at(s,0,-1);__place(m,pm,c);const f=dirOf(m.yaw);__place(h,add(m.pos,mul(f,1.8)),m.pos);__run(.3);IN.e.grab=1;__run(1.2);const held=h.state=='held';let mx=0,mm=0;
+  const ca = JSON.parse(g.ev(`(()=>{__reset();const s=${S},B=HOUSE[s.t],m=G.me,h=hunters()[0];const pm=__at(s,B.w+3.2,${w0}-.5),c=__at(s,0,${w0}-.5);__place(m,pm,c);const f=dirOf(m.yaw);__place(h,add(m.pos,mul(f,1.8)),m.pos);__run(.3);IN.e.grab=1;__run(1.2);const held=h.state=='held';let mx=0,mm=0;
     __run(4,i=>{IN.d.fwd=1;if(i>120)IN.yaw+=.01;mx=max(mx,__inside(h,s));mm=max(mm,__inside(m,s))});IN.d={};return JSON.stringify({held,still:h.state=='held',mx,mm})})()`));
   console.log(`  carrying someone into the wall: held ${ca.held} (still ${ca.still}); their deepest joint inside ${ca.mx} m, its own ${ca.mm} m`);
   ok(ca.held && ca.mx < .15 && ca.mm < .12, `${t}: someone in its hands never goes through the wall`);
