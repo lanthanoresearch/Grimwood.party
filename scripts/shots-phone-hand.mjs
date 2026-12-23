@@ -2,7 +2,7 @@
 // Net.send recorded), frames drawn by hand (under window.__T the game's frame loop does not run; the phone's own
 // animation frame does). Desktop 1280x720, a TV 1920x1080, a phone sideways at 360 px tall and upright.
 //   - Enter takes the phone out typing; the game is not paused; Enter sends and it stays up; you can walk with it up
-//   - bubbles from others and you, the dead's channel, an error shown on the phone
+//   - bubbles from others and you, no phone for the dead, an error shown on the phone
 //   - a line coming in while it is put away shows no words over the game: a number on the chat button (owner msg 116),
 //     and taking the phone out opens what is new to read, once more writes
 //   - it moves: walking/running sway, hurt jolt, monster-near tremble (transforms differ)
@@ -152,10 +152,11 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
     await shot('9-gun-' + (fp ? 'fp' : 'tp'));
   }
   await E(`S.fp=false;G.me.tool=null;G.me.lt=null;refreshHold(G.me);phClose();0`); await until(`$('ph').hidden`);
-  /* the dead: their channel */
-  await E(`G.me.state='dead';G.me.life=0;phOpen('up');chatAdd({id:'p2',name:'Hollis',x:'it got me too',k:'dead'});0`); await until(`PH.slide<.2`, 20000);
-  ok(/dead/i.test(await E(`$('phH').textContent`)), tag + ': the dead see whom they talk to');
-  await shot('4-dead');
+  /* once you are dead: the phone goes away and stays away, and nothing says who else is dead (owner msg 132) */
+  await E(`phOpen('up');0`); await until(`PH.slide<.2`, 20000);
+  await E(`G.me.state='dead';G.me.life=0;0`); ok(await until(`$('ph').hidden`, 20000), tag + ': dying puts the phone away');
+  await E(`phOpen('type');chatAdd({id:'p2',name:'Hollis',x:'it got me too',k:'dead'});0`); await p.waitForTimeout(300);
+  ok(await E(`$('ph').hidden&&PH.st=='down'&&chatSend('hello')==CHAT_OUT&&$('chT').hidden`), tag + ': the dead take out no phone and send nothing');
   await E(`G.me.state='ok';G.me.life=G.me.maxLife||100;phClose();0`); await until(`$('ph').hidden`);
   /* the controller */
   await E(`setDev('pad',1);phOpen('up');0`); await until(`PH.slide<.2`, 20000);
@@ -219,15 +220,16 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
  await E(`window.__dms=[];dmSend=(id,x)=>{__dms.push([id,x]);return ''};$('phC').requestSubmit();0`);
   ok(await until(`__dms.length&&__dms[0][0]=='f1'`, 5000), tag + ': and the answer goes to that friend only');
   await E(`$('phI').blur();PH.st='up';phDraw();0`); await E(`$('phK1').click();0`);
-  ok(await E(`PH.thread`) == null && /Messages|dead/.test(await E(`$('phH').textContent`)), tag + ': Back goes to the game\'s messages');
+  ok(await E(`PH.thread`) == null && /Messages/.test(await E(`$('phH').textContent`)), tag + ': Back goes to the game\'s messages');
   await E(`phClose();0`); await until(`$('ph').hidden`);
 
-  /* ---- third person: your figure keeps what it carries, only the handset floats up; the others see you hold a phone ---- */
+  /* ---- third person: your figure takes its phone out (owner msg 130), the handset floats up without a hand; the others see it too ---- */
   if (!mob) {
     await E(`S.fp=false;phOpen('up');0`); await until(`PH.slide<.3`, 20000);
+    await E(`draw(.02);0`);   // the camera steps out of your head
     for (let i = 0; i < 14; i++) await E(`PH.idleT=0;logic(.05);0`);
     const tp = JSON.parse(await E(`(()=>{const a=[];heldProps(G.me,a);return JSON.stringify({k:+G.me.rig.phK.toFixed(2),phone:a.some(q=>q.m=='phone'),hand:phHand(G.me)})})()`));
-    ok(tp.k < .05 && !tp.phone, tag + ': in third person only the big phone floats up, none in your figure\'s hand ' + JSON.stringify(tp));
+    ok(tp.k > .8 && tp.phone, tag + ': in third person your figure holds its phone up ' + JSON.stringify(tp));
     await shot('9-third-person');
     const H = await E(`(()=>{const h=G.ents.find(e=>!e.mon&&e!==G.me&&e.own=='p2');window.__ph2=()=>Net.on.phl({from:'p2',e:h.id,on:2});__ph2();return h.id})()`);
     for (let i = 0; i < 14; i++) await E(`__ph2();logic(.05);0`);
