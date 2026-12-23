@@ -93,12 +93,12 @@ function startRise() {
     if (rimDist(p[0], p[2]) > -12) sc -= 5;
     if (sc > bs) { bs = sc; best = p }
   }
-  /* the way the monster goes off: out of the light, but to one side of the camera and never at it (owner msg 158); the clearest of a few */
+  /* the way the monster goes off: out of the light, close past the camera and never through it (owner msgs 158, 159); the clearest of a few */
   let go = null, gs = -1e9;
   if (mon) {
     const cy = atan2(best[0] - C[0], best[2] - C[2]);
-    for (const k of [-1.45, 1.45, -1.75, 1.75, -2.1, 2.1, -2.5, 2.5]) {
-      const f = [sin(cy + k), 0, cos(cy + k)], q = madd(C, f, 13), v = 13 * sweep(add(C, [0, 1.2, 0]), [q[0], terrainH(q[0], q[2]) + 1.2, q[2]], .8) - abs(k) * .8 - (rimDist(q[0], q[2]) > -4 ? 30 : 0);
+    for (const k of [-.5, .5, -.62, .62, -1.1, 1.1, -1.75, 1.75, -2.5, 2.5]) {
+      const f = [sin(cy + k), 0, cos(cy + k)], q = madd(C, f, 13), v = 13 * sweep(add(C, [0, 1.2, 0]), [q[0], terrainH(q[0], q[2]) + 1.2, q[2]], .8) - abs(k) * 1.5 - (rimDist(q[0], q[2]) > -4 ? 30 : 0);
       if (v > gs) { gs = v; go = f }
     }
   }
@@ -155,7 +155,7 @@ const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody le
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
-  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they went back into the trees.' : '. Then it went back into the trees.' : two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they were gone.' : '. Then it was gone.' : two ? '. At first light they left.' : '. At first light it left.');
   if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
