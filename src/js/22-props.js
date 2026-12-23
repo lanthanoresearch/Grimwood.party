@@ -1,5 +1,5 @@
 /* ===== Props: benches, picnic tables, fences, lampposts, campfires, cars, outhouses, hunting stands,
-   a water tower, wells, graves, woodpiles, hay, signposts and footbridges =====
+   a water tower, wells, graves, woodpiles, hay and signposts (bridges: 22b-spans) =====
    Each type has a mesh (built once in buildAssets), colliders in its own frame, seats and lights.
    PROPS is regenerated every match by buildProps(), seeded like the rest of the world. */
 
@@ -208,17 +208,6 @@ function signMesh() {
   board(m, [.05, 1.45, .07], [-.7, 1.38, .07], .18, .025, L.PLANK, [0, 0, 1]);
   return m;
 }
-function bridgeMesh() {
-  const m = new Mesh(), r = rng(9), Lh = 4.2;
-  for (const s of [-1, 1]) pole(m, [s * .7, .05, -Lh], [s * .7, .05, Lh], .14, L.PINE, 100 + s, { n: 6, cap: L.RINGS });
-  for (let i = 0; i < 28; i++) { const z = -Lh + .15 + i * .3; board(m, [-.85, .2, z], [.85, .2 + (r() - .5) * .02, z], .27, .05, L.PLANK, [0, 1, 0], { ou: r() }) }
-  for (const s of [-1, 1]) {
-    for (const z of [-Lh + .3, 0, Lh - .3]) pole(m, [s * .82, .1, z], [s * .82, 1.05, z], .055, L.DEAD, 110 + z * 3 + s, { n: 2 });
-    pole(m, [s * .84, .98, -Lh + .3], [s * .84, .98, Lh - .3], .045, L.DEAD, 120 + s, { n: 6, sag: .03 });
-  }
-  return m;
-}
-
 /* --- types: mesh, footprint and what it does ---
    col: boxes [cx, cz, hx, hz, top, walk, step: how high a step up onto it is taken in a stride (.35; a footbridge's end
    stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
@@ -243,10 +232,10 @@ const PT = {
   woodpile: { mesh: woodpileMesh, r: 1.5, clear: 2.2, col: [[0, 0, 1.2, .5, 1.25, 1]] },
   hay:      { mesh: hayMesh, r: 1, clear: 1.5, col: [{ c: [0, 0], r: .62, top: 1.24 }] },
   sign:     { mesh: signMesh, r: .9, clear: 1.2, col: [{ c: [0, 0], r: .07, top: 2.1 }] },
-  bridge:   { mesh: bridgeMesh, r: 4.4, clear: 0, col: [[0, 0, .9, 4.3, .23, 1, .6]] },
 };
 function buildPropMeshes() {
   for (const k in PT) MS['p_' + k] = PT[k].mesh ? PT[k].mesh().build() : MS.wreck;
+  spanMeshes(); natMeshes();
 }
 
 /* --- placement --- */
@@ -375,26 +364,9 @@ function buildProps(R, land, sites) {
       if (!free(x, z, 1.2) || slope(x, z) > 1.6) continue;
       put(R() < .7 ? 'bench' : 'sign', x, z, q[2] + (sd > 0 ? PI / 2 : -PI / 2));
     }
-    /* a footbridge where a trail crosses the creek */
-    for (const C of CREEKS) for (let i = 0; i < T.pts.length - 1; i++) {
-      const a = T.pts[i], b = T.pts[i + 1], m_ = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      const [d] = polyDist(C.pts, m_[0], m_[1]);
-      if (d < 2.5 && !PROPS.some(p => p.k == 'bridge' && hypot(p.x - m_[0], p.z - m_[1]) < 20)) {
-        const [, si, st] = polyDist(C.pts, m_[0], m_[1]), A = C.pts[si], B = C.pts[si + 1];
-        const x = A[0] + (B[0] - A[0]) * st, z = A[1] + (B[1] - A[1]) * st, ca = atan2(B[0] - A[0], B[1] - A[1]);
-        const lv = lerp(C.lvs[si], C.lvs[si + 1], st);
-        addProp('bridge', x, z, ca + PI / 2, { y: max(lv + .45, (hPre(x + cos(ca) * 4, z - sin(ca) * 4) + hPre(x - cos(ca) * 4, z + sin(ca) * 4)) / 2 - .05) });
-      }
-    }
   }
-  /* footbridges where a trail crosses a river at its narrows (35-rivers made the river narrow there) */
-  for (const c of RCROSS) {
-    if (c.t != 'bridge') continue;
-    const Rv = c.R, i = min(Rv.n - 2, floor(c.s / RSTEP)), ca = atan2(Rv.TX[i], Rv.TZ[i]), L = Rv.L[i];
-    const ex = cos(ca) * 4.1, ez = -sin(ca) * 4.1;
-    addProp('bridge', c.x, c.z, ca + PI / 2, { y: max(L + .55, (terrainH(c.x + ex, c.z + ez) + terrainH(c.x - ex, c.z - ez)) / 2 - .08) });
-    taken.push([c.x, c.z, 6]);
-  }
+  /* bridges, each fitted to its own gap: 22b-spans */
+  spansBuild(R, sites, taken);
   /* rock outcrops: clusters of big boulders (chunks add the rocks) */
   for (let k = 0; k < 16; k++) {
     const s = spot(90, WORLD_R - 60, 10, 30); if (!s) continue;
@@ -455,6 +427,7 @@ function propCollide(p, rad, n) {
       p[0] = x; p[2] = z; hit = 1;
     }
   }
+  if (spanCollide(p, rad, n)) hit = 1; if (natCollide(p, rad, n)) hit = 1;
   return hit;
 }
 /* the highest prop surface under (x,z) that someone at height y can stand on */
@@ -468,6 +441,7 @@ function propSurf(x, z, y, h) {
       if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
+  h = spanSurf(x, z, y, h); if (spanSurf.kind) k = spanSurf.kind; h = natSurf(x, z, h); if (natSurf.kind) k = natSurf.kind;
   propSurf.kind = k;
   return h;
 }
@@ -484,7 +458,7 @@ function propHit(p, rad, feet) {
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }
-  return false;
+  return spanHit(p, rad, feet);
 }
 /* seats on props near p: [x, y, z, facing] */
 function propSeats(p, R_, out) {

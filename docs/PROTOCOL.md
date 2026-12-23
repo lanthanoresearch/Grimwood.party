@@ -25,7 +25,7 @@ key and the same code and gets its game back.
   the time), gives the bots their AI again (never a person: someone who is gone stands frozen, or lies where they
   left), makes a new key and sends `lob` with it (`pids` from the
   last `lob` let it hand people their person back after a reload). The code stays the same; everyone sees
-  "<name> is now hosting".
+  "<name> is hosting now".
 - The old host coming back with its old key is answered `{t:'no', why:'nothost'}` and comes back in as a player.
 - The game closes when nobody is left: at once after the last `bye`, or 2 minutes after the last socket vanished
   (so a lone host can reload). The open-games list drops it as soon as it has no live host.
@@ -49,14 +49,14 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | Client sends | Server replies |
 |---|---|
 | `{t:'host', key}` | `{t:'code', code}`: a new game, with a code no other game has. The sender is its host. (Or `line` when the site is full.) |
-| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, n, max, cap, mon, len, mode, map, ph, at, full, taken, places}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`, may be empty; `full` 1 when every place is taken, bots included; `taken` of `places` in a night) |
+| `{t:'list'}` | `{t:'list', rooms:[{code, name, host, hfc, n, max, cap, mon, len, mode, map, ph, late, at, full, taken, places, out}]}`: every game whose host set `cfg.open`, for its whole life, nights in progress included (`ph`: `lobby`, `night` or `res`; `n` people in it; `map` 0-4; `name` is `cfg.name`: only a name somebody typed, empty otherwise, and then every page shows the game as its host's night ("Ada's night"), so the name follows a hand-over; `out` 1 when the host removed this player from it; `host` the name on the host's own row of `P` and `hfc` the host's friend code (from its account: a friend is marked as one), both updated at once by a hand-over; `mode` is `cfg.mode`; `late` 1 when the host lets people join mid-game, the default, 0 when joiners wait for the next night; `full` 1 when every place is taken, bots included (in modes where bots make way for people a bot's place is free); `taken` of `places` in a night) |
 | `{t:'join', code}` to a game with no live host | `{t:'no', code, why:'none'}` immediately |
 | `{t:'join', code}` to a game with 16 sockets, as many people as its host allows (`cfg.cap`, at most 12), or whose host says it is full (`cfg.full`: a night with every place taken, AI places included) | `{t:'no', code, why:'full'}` immediately |
 | `{t:'join', code}` while the site is full | `{t:'line', ...}` (see above) |
-| `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, n, max, cap, mon, len, map, ph, late}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
+| `{t:'peek', code}` | `{t:'peek', code, ok:1, meta:{open, name, host, hfc, mode, n, max, cap, mon, len, map, ph, late}}` or a `no` as above (check a code without joining; `meta` is null until the host has sent `lob`) |
 | `{t:'unline'}` | (leaves the line) |
 | `{t:'pub', pid}` | The open woods (the always-on public game, one tap, no code): `{t:'pub', code}` go in (the open woods with the most people and room for one more; AI there make way), `{t:'pub', host:1}` there are none: this page opens them (host a game with `cfg.pub:1` and start a night at once; nobody else is told to for 10 s), or `{t:'pub', wait:1}` someone is opening them right now: ask again in a moment. |
-| `{t:'kick', code, to}` from the host | `to` leaves the game and is told `{t:'kicked', code}`; the others get `{t:'bye', from: to}`. From then on that game answers their `join`, `peek` and `back` with `{t:'no', why:'kicked'}` (by socket id, account and device id). Anyone else sending `kick` is ignored. Someone disconnected has no connection to name: `pid` (their key in the host's `pids`) keeps that account or device out. |
+| `{t:'kick', code, to}` from the host | `to` leaves the game and is told `{t:'kicked', code}`; the others get `{t:'bye', from: to}`. From then on that game (only that one: a new game by the same host is a new room) answers their `join`, `peek` and `back` with `{t:'no', why:'kicked'}` (by socket id, account and device id), and their `list` marks it `out:1`. Its host inviting them (`fr inv`) lets them in again; nobody else can invite them. Anyone else sending `kick` is ignored. Someone disconnected has no connection to name: `pid` (their key in the host's `pids`) keeps that account or device out. |
 | `{t:'ping', c}` | `{t:'pong', c}` (measure round-trip time) |
 | `{t:'acct', op, tok?, ...}` | `{t:'acct', op, ok|err|out, tok?, code?, me?}`: accounts, see [Accounts and friends](#accounts-and-friends) |
 | `{t:'fr', op, ...}` | `{t:'fr', op, ...}`: friends, presence, invites, notifications, see below |
@@ -64,7 +64,7 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game: a disconnected player. The host freezes their person where it is until they are back (no AI, no timer). A `bye` without `drop` is someone leaving on purpose (Leave, or removed by the host with `kick`): their person drops dead, with no blood and no killer |
 | `{t:'gone', code, pid}` from a page that left on purpose (sent after every leave of a night, and again every 4 s until it is answered) | `{t:'gone', code, ok:1}`. If the server never got the `bye` (no signal as Leave was tapped, so it only saw a lost connection), it now counts as one. `wait:1`: ask again (the account is not signed in yet, or that player is still in the game on another connection). |
 | (someone left or dropped during a night) | `{t:'gone', id, acc, pid, drop?}` to the host, right after its next snapshot: the `bye` once more, for a host that could not hear it (its page was reloading, or it had not taken the game over yet). A host that did hear it does nothing. Dropped if they come back in first. An old connection dying while the same page is already back on a new one is no `bye` at all. |
-| (the host left) | `{t:'mig', code, host, old}` to everyone in the game |
+| (the host left) | `{t:'mig', code, host, old}` to everyone in the game, for the new host with `who`: `{socket id: 'a' + account, or the device id}` of everyone in it, so it knows them again after a lost connection or a reload; whoever left with `bye` gets `{t:'left', code, host, hfc}`: the name and friend code of whoever hosts now ("You left. Mara is hosting now.") |
 | `{t:'cred', code, L:[{k, d}]}` from the host, as a night ends | (nothing back) The night's totals `d` (as in `acct` `stat`) count for each account `k` (`'a' + account id`) that had a person in this night (`lob` `pids`) and is not in the game now: someone who left part way or is still disconnected (`pids` keeps those who left for good under `'-' + id`). Ignored from anyone but the host. |
 
 A game can be joined at any time: there is no `why:'started'`. With `cfg.late` false ("Let people join mid-game" off) a joiner during a night is held with `hold {why:'next'}` and let into the party on the results (`ok {res:1, nx:1}`), so the next night starts with them.
@@ -88,6 +88,10 @@ A game can be joined at any time: there is no `why:'started'`. With `cfg.late` f
 | `back {pid, acc}` | player | I was in this night (after a reload or a lost connection); give me my person back (alive or dead: `resume`). `acc` is set by the server. |
 | `role`, `hello`, `bye {host?, drop?}` | | Lobby role choice; host is back; leaving (`drop:1`: a page giving up on a night it was cut off from, which is not leaving it on purpose). |
 | `mode` events in `s.V` | host | Game modes (`setup.mode`: classic, night, hunt, reach, obj, roam; `setup.wake` seconds the monsters sleep; `setup.len` 0 = no time limit). `{e, m}`: `e` what happened (`wake`, `found`, `empty`, `done`, `stage`, `esc`, `resp` (a hunter back somewhere else, with `d`, `o`), `mresp` (the monster back)), `m` the whole progress (`st` stage, `d` tasks done, `wt` timer end, `out` who got out, `dn` deaths, `sc` tasks done in the open woods, `wk` awake, `hk` Hunt: where it last howled or was hit `{p, t, id}`). More `e`: `howl` (Hunt: it howled, everyone hears where), `mark` (Hunt: it was hit there), `stall` (Objectives: the vehicle's engine died with nobody at it; back to starting it). The full state (`resume`, keyframes) carries the same as `M`. The plan itself (where every task is) is made from `setup.seed` on every page alike. |
+| `span` events in `s.V` | host | A bridge changes (`88-crossings`): `{i, k}`, `i` which one (the world is the same on every page). `k:'b'` board `n` is now `v` (0 whole, 1 gone, 2 rotten, 3 cracked); `'r'` rail section `j` on side `s` breaks (`v` how hard); `'g'` it is about to go; `'c'` the middle comes down at board `n`. |
+| `snag` events in `s.V` | host | The dead trees and log jams: `{i}` this one falls across now; `{i, p}` it is being pushed (1 not hard enough, 2 it is going); `{i, j, v}` trunk `j` of a jam gives under someone; `{i, j, k: 1}` plate `j` of thin ice breaks; `{l, b: 1, t}` log number `l` breaks at `t` (0..1) of its length. |
+| `X` in `resume.full` | host | What has become of the crossings so far: `[[id, collapsed, boards, [rails, rails], strength], ...]` for each bridge that is not as the night began, the ids of the trees that have fallen, `[[log, where], ...]` for the logs that broke, and `[[id, '0110..'], ...]` for the plates of ice that did. |
+| `xr` of a person in `s` | host | Only while on something narrow: `[wobble -1..1, its direction, seconds a leg is stuck, which leg, on a log, astride, falling free, the dead tree being pushed + 1, the rope held + 1, which side of the tree (±1), how cold 0..1]`; or while pushing, holding on, falling or cold. |
 
 The server drops `s`, `go`, `ok`, `resume`, `add`, `hold` and `hello` from anyone but the game's live host.
 
@@ -170,7 +174,7 @@ Friends (`fr` ops, all need a signed-in socket). Friend codes are 6 characters w
 | Client sends | What happens |
 |---|---|
 | `list` | `{op:'list', fr:[entry], rin:[request], rout:[request]}`, also sent by the server after every change. `entry`: `{id, fc, name, ap?, mute, st, seen?, code?, g?, since}`; `request`: `{id, fc, name, ap?, at}`; `st` is `off`, `on` (menus), `solo`, `res`, `lobby` or `night`; `code` and `g:{name, host, n, cap, open, full}` when they are in a game. |
-| `here {st, vis}` | What the server cannot see: playing alone, and whether the page is showing. Presence changes reach friends as `{op:'up', f:entry}`. |
+| `here {st, vis}` | What the server cannot see: playing alone, and whether the page is showing. Presence changes reach friends as `{op:'up', f:entry}` (in a game: `st`, `code` and `g:{name, host, hfc, mode, pub, n, cap, open, full}`, `host` and `hfc` naming who hosts it). The page shows friends in one game as ONE card for that game ("Bram and 2 others are in Kestrel · Hosted by Dov"), never for the game it is in or just left. |
 | `add {fc}` | A request: the other side gets `{op:'req', r:{id, fc, name, at}}` (and a push if they are not looking, once a day per pair). If they had asked first, it is a yes. 30 per hour. |
 | `ok {id}` / `no {id}` / `cancel {id}` | Accept (both get the new list; the asker gets `{op:'yes', f}`), decline quietly (it leaves your list; the asker keeps seeing "Asked" until it runs out or they take it back; it can still become a yes), take back your own. |
 | `blk {id, v}` | `v:1` blocks: no friendship and no requests either way (theirs wait unanswered and run out), and they stop finding you in the directory or opening your profile. `v:0` unblocks. At most 500. Reply `{op:'blk', ok, id, v}`; the `list` carries `blk:[{id, fc, name, ap}]`. |
@@ -178,17 +182,20 @@ Friends (`fr` ops, all need a signed-in socket). Friend codes are 6 characters w
 | `prof {id}` or `prof {fc}` | A profile: `{op:'prof', ok, p:{id, fc, name, ap, rel, pr?, st, ach, since?, mute?, made?, first?, nfr?, pv?}}`, or `{err, id?, fc?}` (no such player, or they blocked you). `made` (account made), `first` (first night) and `nfr` (friend count) only when the owner turned each on, and always on your own, which also carries `pv`. 90 per minute. |
 | `pv {pv:{made?, first?, nfr?, on?}}` | Your profile's privacy: the three optional fields (0 or 1, all 0 at first) and who sees you online (`on`: `all`, the default, `fr` friends only, `no` nobody: you look offline). Reply `{op:'pv', ok, pv}`; friends get the change as `up`. |
 | `rm {id}` / `mute {id, v}` | Remove a friend (both get `{op:'gone', id}`); mute one friend's notifications. |
-| `inv {id, code}` | Invite a friend into the game you are in: friends only, the game must be running and not full (its cap, at most 12). They get `{op:'inv', inv:{id, fc, name, code, g, at}}`, or a push. Once per 20 s per friend, 30 per 10 minutes. |
+| `inv {id, code}` | Invite a friend into the game you are in: friends only, the game must be running and not full (its cap, at most 12). They get `{op:'inv', inv:{id, fc, name, code, g:{name, n, cap, ph, host, hfc, mode, pub}, at}}`, or a push. Once per 20 s per friend, 30 per 10 minutes. |
 | `vapid` | `{key}`: the server's public VAPID key ('' when push is off). |
 | `sub {sub}` / `unsub {sub}` / `test` | This device's push subscription (`PushManager.subscribe`); a test notification. |
 | `np {np:{inv, req, play, on, ff}}` | Which pushes this account wants (each 0 or 1), and whether their text goes through the family-friendly filter. |
 
 Push (Web Push, VAPID, `web-push` package; keys made on first run in `server/data/vapid.json`): `inv` (a friend invited
-you), `req` (a request, or `yes` when yours was accepted), `play` (a friend opened a lobby or started a night; at most
-once per friend per half hour), `on` (a friend came back after at least ten minutes away and is still in the
+you), `req` (a request, or `yes` when yours was accepted), `play` (a friend went into a lobby or a night: ONE notification
+per game, tagged with its code; the first friend in sends it, a later friend going into the same game replaces it
+quietly with `more` and `quiet:1` (at most three times in half an hour); never about the game the account is in or
+left in the last 15 minutes; at most once per friend per half hour), `on` (a friend came back after at least ten minutes away and is still in the
 menus 15 s later; not after a reload, not when they went straight into a game; at most once per friend every three
 hours), `test`. At most 12 per hour per account; subscriptions the push service calls gone
-(404/410) are dropped. The payload is `{k, id, n, c?, g?, yes?}`; the service worker (`src/sw.js`) writes the words,
+(404/410) are dropped. The payload is `{k, id, n, c?, g?, gn?, h?, o?, more?, quiet?, yes?}` (`gn` the
+game's name, `h` who hosts it, `own` 1 when that is the friend it is about, `o` 1 when it is an open game, whose code is not shown); the service worker (`src/sw.js`) writes the words,
 cleans the name with the same filter as the page, and on a tap opens or focuses the game with `?join=CODE`, `?fr=1`
 (the Friends panel) or `?facc=ID` (accept). Pushes only go when no page of that account is showing.
 

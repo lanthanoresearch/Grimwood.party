@@ -124,3 +124,10 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   one on Legs, hats and masks on Face and hair); the numbers stay those of all you wear. A choice is marked when it is on
   the person in the picture; a pick kept for other nights has a dashed edge. The thing card shows clothes as a close
   picture of you wearing them (95a PORT_CLOSE), made between frames.
+
+## Correction by owner message 145 (newest wins)
+- **Night vision goggles (and heat goggles) belong with the face things**: glasses, sunglasses, masks. One on the face at a time.
+- **The helmet belongs with the hats**, as the better one: a power item in the same list. One on the head at a time. Goggles and a
+  hat or helmet go together (face and head are two places) unless the two really cannot be worn at once.
+- Every place that lists them follows: the character screen, the things to find, the power items rows, what you carry, the
+  pictures. Things are shown by their picture first, with one short word; no walls of the same text.

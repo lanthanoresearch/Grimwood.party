@@ -27,6 +27,9 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chdock[data-at=menu]{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr) + 56px);z-index:7}
 .chdock .sm{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 14px}
 @media (max-width:560px){.chdock{gap:6px}.chdock .sm{width:42px;height:42px;padding:0;justify-content:center}.chdock .sm span{display:none}.chdock[data-at=lobby]{margin-left:-4px}}
+/* the results on a phone held sideways: Chat stands in the free corner under the game's name, not in a row of its own under the buttons (the list needs that height) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.chdock[data-at=end]{position:absolute;left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));margin:0}}
+@media (max-height:500px) and (max-width:720px) and (min-aspect-ratio:4/5){#end .row{gap:6px 8px}#end .row .big{padding:0 16px;font-size:18px}#end .row .sm{padding:0 12px}}
 .chdock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vm{touch-action:none;user-select:none;-webkit-user-select:none}
 .vm.on{border-color:var(--em);background:rgba(232,105,43,.22);box-shadow:0 0 18px rgba(232,105,43,.35)}

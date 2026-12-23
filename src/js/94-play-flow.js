@@ -28,6 +28,8 @@ const SET = (() => {
   for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = [];
+  /* once: taking over an unnamed game used to leave "<old host>'s night" behind as this player's own typed name */
+  if (!s.nv) { s.nv = 1; if (/^.+'s night$/.test(s.name || '')) s.name = '' }
   delete s.ppl; return s;
 })();
 const LB = {host: false, code: '', players: [], key: ''};
@@ -35,11 +37,35 @@ const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one gam
 /* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
 const ROOM = () => max(1, CAP() - (SET.who == 'ai' ? SET.mon : 0));
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
-const gameName = () => limitText(SET.name, TITLE_MAX) || myName() + "'s night";
+/* the name someone typed for this game, or nothing. A game nobody named is sent out without a name: every page shows it as
+   its host's night ("Ada's night", 95d-hosts gameTitle), so the name follows the host when someone else takes over */
+const typedName = () => { const n = limitText(SET.name, TITLE_MAX); return n == nightOf(myName()) ? '' : n };
+const nightOf = n => n + "'s night";
+const gameName = () => typedName() || nightOf(myName());
 /* what an AI monster is called: with two, which one (the first is the brown one, the second the dark one: skin 0 and 1) */
 const monName = (i, n) => n > 1 ? ['The first monster', 'The second monster'][i] || 'A monster' : 'The monster';
 const rOK = r => ['h', 'e', 'm'].includes(r) ? r : 'h', nOK = n => limitText(n, NAME_MAX) || 'Guest';
-const svL = () => { store.set('lobby', SET); pushLobby(); lobbyUI() };
+/* SET is this player's own setup, except while they run a game that is not theirs (taken over from a host who left, or
+   the open woods): then LB.mine holds their own until they are out of it (setKeep, setMine). Only their own is ever
+   saved as theirs; the game's is kept next to its code, so a reload in the middle of it goes on with the same game. */
+function setKeep() { if (!LB.mine) LB.mine = JSON.parse(JSON.stringify(SET)) }
+function setMine() {
+  if (!LB.mine) return;
+  const role = SET.role;   // the wish is always this player's own
+  for (const k in SET) if (!(k in LB.mine)) delete SET[k];
+  Object.assign(SET, LB.mine, {role}); LB.mine = null; store.del('hostset'); store.set('lobby', SET);
+}
+function saveSet() {
+  if (!LB.mine) { store.set('lobby', SET); return }
+  store.set('lobby', {...LB.mine, role: SET.role});
+  if (LB.host && LB.code) store.set('hostset', {code: LB.code, pub: LB.pub ? 1 : 0, s: SET});
+}
+/* this page loaded again while it ran such a game: the game's setup, not our own */
+function setTake(code) {
+  const h = store.get('hostset', null); if (!h || h.code != code || !h.s || typeof h.s != 'object') return;
+  setKeep(); Object.assign(SET, h.s); if (h.pub) LB.pub = 1;
+}
+const svL = () => { saveSet(); pushLobby(); lobbyUI() };
 
 /* ---------- the play screen and its three choices ---------- */
 let pView = 'choose';
@@ -58,7 +84,7 @@ $('bPlay').onclick = openPlay;
 $('bPB').onclick = () => { if (pView != 'choose') { playView('choose'); return } if (!LB.host) Net.room = null; show('menu'); $('bPlay').focus() };
 for (const b of document.querySelectorAll('#play [data-back]')) b.onclick = () => { joinStop(); playView('choose') };
 /* stop asking to get into a game (going back, or a 'no') */
-function joinStop() { resumeIn.next = null; clearTimeout(joinCode.t); clearTimeout(joinCode.r); if (LB.joining) { if (Net.room == LB.joining && G.phase == 'menu') Net.send('bye', {}); LB.joining = null; Net.room = null } LB.hold = null }
+function joinStop() { wantDrop(); resumeIn.next = null; clearTimeout(joinCode.t); clearTimeout(joinCode.r); if (LB.joining) { if (Net.room == LB.joining && G.phase == 'menu') Net.send('bye', {}); LB.joining = null; Net.room = null } LB.hold = null }
 $('cCreate').onclick = () => hostGame(0);
 $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
@@ -79,8 +105,25 @@ function netUI() {
   $('cOpen').disabled = !on;
   $('cOpenS').textContent = !on ? 'Needs the game server.' : w && w.open ? (w.open == 1 ? 'One game is open now.' : w.open + ' games are open now.') : 'Games anyone can join, no code needed.';
   $('play').classList.toggle('off', !netOK());
-  if (!netOK() && !$('lobby').hidden && !LB.solo && !window.__T) { LB.host = false; show('play'); playView('choose') }
-  if (!netOK() && !$('play').hidden && pView != 'choose') playView('choose');
+  netLost();
+}
+/* the connection dropped while we were in a lobby, joining or looking at the list. It is usually back in a second or two (a
+   phone coming back from sending the link to a friend), so we stay where we are, say so, and go on when it is back
+   (netUp). Only a lobby without a server for a whole minute closes. */
+function netLost() {
+  const on = netOK(), lob = !$('lobby').hidden && !LB.solo;
+  if (on || !lob) { clearTimeout(netLost.t); netLost.t = 0 }
+  else if (!netLost.t && window.__T != 1) netLost.t = setTimeout(() => {
+    netLost.t = 0; if (netOK() || $('lobby').hidden || LB.solo) return;
+    LB.host = false; LB.in = 0; LB.code = ''; LB.gone = 1; Net.room = null; pubOff(); openPlay(); toast('The game server cannot be reached, so the lobby closed.', 5);
+  }, 60e3);
+  if (lob && netLost.was != on) lobbyUI();
+  if (!$('play').hidden && netLost.was != on) {
+    if (pView == 'open') { LB.list = null; on ? listAsk() : openList(null) }
+    if (pView == 'join' && LB.joining) joinMsg(on ? 'Joining...' : 'The connection dropped. Getting it back...', 'wait');
+    else if (pView == 'join' && !WANT.code) joinMsg(on ? '' : 'Looking for the game server...', on ? '' : 'wait');
+  }
+  netLost.was = on;
 }
 
 /* ---------- join with a code ---------- */
@@ -94,7 +137,8 @@ function joinMsg(t, kind = '', meta) {
   $('bJoin').disabled = kind == 'wait' && !!LB.joining;   // asking already: no second tap
   if (meta) {
     const c = el('div', 'gcard');
-    c.append(el('b', null, cleanTitle(meta.name) || cleanName(meta.host) + "'s game"), el('span', null, gameMeta(meta)));
+    /* the game's name, who hosts it (same-named games told apart; 95d-hosts), then what kind of night it is */
+    c.append(el('b', null, gameTitle(meta)), hostEl(meta), el('span', null, [PHASE[meta.ph], gameMeta(meta)].filter(Boolean).join(' · ')));
     j.append(c);
   }
   if (t) j.append(el('p', null, t));
@@ -110,9 +154,10 @@ $('codeIn').oninput = () => {
 $('codeIn').onkeydown = e => { if (e.key == 'Enter') $('bJoin').click() };
 function joinCode(c) {
   audioInit();
-  if (!netOK()) { joinMsg('You are offline, so there is no one to join.', 'bad'); return }
   c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (c.length != 4) { joinMsg('Codes have four letters or numbers.', 'bad'); return }
+  if (!netOK()) { if (NET_SERVER) wantJoin(c); else joinMsg('You are offline, so there is no one to join.', 'bad'); return }
+  wantDrop();
   if (pView != 'join') playView('join');
   $('codeIn').value = c;
   if (LB.joining && LB.joining != c) joinStop();
@@ -120,6 +165,21 @@ function joinCode(c) {
   joinMsg('Joining...', 'wait', LB.peek && LB.peek.code == c ? LB.peek.meta : null);
   joinAsk(c);
 }
+/* a game to go into as soon as the game server answers: a link was opened, a code typed or a friend's card tapped while the
+   connection was still coming up, or had just dropped. It is kept and tried again the moment we are online (netUp), for
+   a minute and a half; Back forgets it. */
+const WANT = {code: '', t: 0};
+const WANT_MS = 90e3;
+function wantDrop() { clearTimeout(WANT.t); WANT.code = '' }
+function wantJoin(c) {
+  const left = Math.max(0, WANT.code == c ? WANT.until - Date.now() : WANT_MS);
+  joinStop(); LB.host = false; LB.solo = false; LB.in = 0; LB.code = ''; Net.room = null;
+  if (pView != 'join') playView('join');
+  $('codeIn').value = c; WANT.code = c; WANT.until = Date.now() + left;
+  joinMsg('Connecting to the game server. You go in as soon as it answers.', 'wait');
+  WANT.t = setTimeout(() => { wantDrop(); joinMsg('The game server cannot be reached right now. ' + (TOUCH ? 'Tap' : 'Press') + ' Join to try again.', 'bad') }, left);
+}
+{ const u0 = netUp; netUp = () => { u0(); const c = WANT.code; if (c) { wantDrop(); if (G.phase == 'menu' && !LB.code) joinCode(c) } } }
 /* ask the host to let us in; while they hold us (a sunset or the results), ask again every few seconds.
    Online the server has already said the game is there (or answered 'none' at once), so a busy host (a phone
    in the middle of a night) gets a while: we ask again every 7 s, for up to 45 s, before giving up. Asking twice
@@ -135,6 +195,8 @@ function joinAsk(c) {
     joinMsg(on ? WHY.slow : WHY.none, 'bad'); joinStop();
   }, on ? 7000 : 2200);
 }
+/* still in this game's lobby: say so to its host (they know us by our lasting id) */
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
 $('bJoin').onclick = () => joinCode($('codeIn').value);
 
 /* ---------- open games ---------- */
@@ -149,16 +211,22 @@ function openList(rooms) {
   E.hidden = !!rooms.length;
   E.textContent = 'No open games right now. Create one and choose "Anyone" so others can find it, or check back in a minute.';
   const now = Date.now();
+  /* the same name and the same host's name (two people called Sam): only then the code tells them apart */
+  const same = r => rooms.some(x => x != r && gameTitle(x) == gameTitle(r) && hostOf(x).name == hostOf(r).name);
   for (const r of rooms) {
     if (!/^[A-Z0-9]{4}$/.test(String(r.code))) continue;
     const b = el('button', 'og'); b.setAttribute('role', 'listitem'); b.dataset.code = r.code; if (seen.has(r.code)) b.style.animation = 'none';
-    const a = el('div', 'ogn'); a.append(el('b', null, cleanTitle(r.name) || cleanName(r.host) + "'s game"), el('span', null, (PHASE[r.ph] || PHASE.lobby) + ' · Made by ' + cleanName(r.host) + ' · ' + ago(now - (+r.at || now))));
+    /* its name, then who hosts it (a friend marked; 95d-hosts), so games with the same name are told apart */
+    const a = el('div', 'ogn'), hl = el('span', 'ogh'); hl.append(hostEl(r), (hostOf(r).name ? ' · ' : '') + (PHASE[r.ph] || PHASE.lobby) + (same(r) ? ' · ' + r.code : ''), el('span', 'oga', ' · ' + ago(now - (+r.at || now))));
+    a.append(el('b', null, gameTitle(r)), hl);
     /* a night with every place taken (bots count) cannot be joined: shown, and the button does nothing. The night
-       you were in yourself always takes you back (the server says so: r.back), full or not */
-    const mine = !!r.back, full = !!r.full && !mine, m = el('div', 'ogm');
-    m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join for the next night' : 'Join now') : 'Join'));
-    b.append(a, m); b.classList.toggle('isfull', full); b.setAttribute('aria-disabled', full);
-    b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } joinCode(r.code) };
+       you were in yourself always takes you back (the server says so: r.back), full or not; a game you just left
+       says "Go back in" too (no pop-up ever asks) */
+    /* a game whose host removed us offers no way in either */
+    const out = !!r.out || wasRemoved(r.code), full = !out && !!r.full && !r.back, mine = !out && (!!r.back || justLeft(r.code) && !r.full), m = el('div', 'ogm');
+    m.append(el('span', null, gameMeta(r)), el('i', full || out ? 'full' : mine ? 'mine' : null, out ? 'Removed' : full ? 'Full' : mine && (r.back || r.ph != 'night' || r.late !== 0) ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join next night' : 'Join now') : 'Join'));
+    b.append(a, m); b.classList.toggle('isfull', full || out); b.setAttribute('aria-disabled', full || out);
+    b.onclick = () => { if (out) { toast(WHY.kicked); return } if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } LB.peek = {code: r.code, meta: r}; joinCode(r.code) };   // "Joining..." shows the game and its host
     L.append(b); if (fc == r.code) b.focus({preventScroll: true});
   }
 }
@@ -183,7 +251,7 @@ function askCode() {
   Net.send('host', {key: LB.key});
   askCode.t = setTimeout(mine, 4000);
 }
-function useCode(c) { LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); pushLobby(); lobbyUI() }
+function useCode(c) { LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
 /* Players: 2 to 12, shown as the number with arrows either side */
 for (let i = 2; i <= GAME_MAX; i++) { const b = el('button', null, i); b.dataset.v = i; b.setAttribute('aria-label', i + ' players'); $('sMax').append(b) }
 const tog = (id, v) => $(id).setAttribute('aria-pressed', !!v);
@@ -197,8 +265,8 @@ function monWill(p) {
 }
 function lobbyUI() {
   const al = LB.host && LB.solo, c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
-  $('lKind').textContent = al ? 'Alone with AI' : LB.host ? 'Create a game' : 'You joined';
-  $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : cleanTitle(c.name) || 'A night in the woods';
+  $('lKind').textContent = al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
+  $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
   $('tFill').hidden = al; $('tSpec').hidden = al;
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
@@ -209,11 +277,11 @@ function lobbyUI() {
   $('roleRow').hidden = al || who != 'rand';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
   /* an open game shares a link and shows no code; a private one keeps its code (Copy) and a link (Share) */
-  const opn = !!c.open && Net.kind == 'online';
+  const opn = !!c.open && (Net.kind == 'online' || !!NET_SERVER), lost = !al && !netOK() && !!NET_SERVER;   // lost: the connection dropped, and is coming back
   $('codeRow').classList.toggle('open', opn); $('code').hidden = $('bCopy').hidden = opn;
   $('codeL').textContent = opn ? 'Open game: anyone can find it under Open games. Share the link to bring friends.' : 'Friends join with this code';
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
-  if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = myName() + "'s night" }
+  if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
   for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sAmmo', ammoOf(o)], ['sKit', o.kit | 0], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sWx', o.wx | 0], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
@@ -233,7 +301,7 @@ function lobbyUI() {
   document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
   $('bAdvR').hidden = !LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
   advSum(c, o);
-  $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
+  $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && (!LB.code || lost); $('bGo').textContent = lost ? 'Reconnecting...' : 'Start the night';
   /* the people here; with "Pick", the host taps who is the monster */
   lobWatch();   // who came or went since the last time (94b-modes-ui)
   /* rebuilt on every update (the host's lob every few seconds, friends' presence): only someone new fades in, or
@@ -264,10 +332,11 @@ function lobbyUI() {
   /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
   const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
   $('pcount').textContent = picking ? 'Tap who is the monster' : al ? '' : n == 1 ? 'Just you · room for ' + room : n + ' of ' + room + ' people here';
+  if (n > 1 && !al && !picking) $('pcount').replaceChildren(n + ' of ' + room, el('span', null, ' people'), ' here');   // (the smallest phones leave the word out: social5-hosts.css)
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
-  $('lnote').textContent = !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
@@ -276,8 +345,18 @@ function placeCode() {
   const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
   if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
   else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
+  /* and Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
+  const b = $('sideBt'), l = $('hostOnly');
+  for (const id of ['bAdv', 'bPre']) if (side != ($(id).parentNode == b)) (side ? b : l).append($(id));
 }
-LOB_SIDE.addEventListener?.('change', placeCode); placeCode();
+/* and under Open games, Create one instead goes up beside Refresh: the list gets the room, and a line of news at the bottom
+   covers nothing to tap */
+function placeCreate() {
+  const b = $('bOCreate'), h = $('pOpen').querySelector('.vh'), f = $('pOpen').querySelector('.oft'), side = LOB_SIDE.matches;
+  if (side && b.parentNode != h) h.insertBefore(b, $('bRef')); else if (!side && b.parentNode == h) f.append(b);
+}
+const placeSide = () => { placeCode(); placeCreate() };
+LOB_SIDE.addEventListener?.('change', placeSide); placeSide();
 /* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
    on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
    carries G.pids, so whoever hosts next can give people back their person. */
@@ -293,7 +372,7 @@ function placesNow() {
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: gameName(), cap: ROOM(), map: SET.opt.map ?? 1});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -304,9 +383,9 @@ function pushLobby() {
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
 const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
 setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby() }, 3000);
-$('gName').oninput = () => { const i = $('gName'); if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); store.set('lobby', SET); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
+$('gName').oninput = () => { const i = $('gName'); if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); saveSet(); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
 $('gName').onblur = () => { $('gName').value = SET.name };
-$('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; store.set('lobby', SET); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
+$('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
@@ -320,7 +399,7 @@ $('tLate').onclick = () => { if (LB.host) { SET.late = SET.late === false; svL()
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay() }
+function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
 
 /* ---------- starting a night ----------
@@ -434,7 +513,7 @@ Object.assign(Net.on, {
     /* we came back as the host, but someone else hosts this game now: back in as one of the players */
     if (m.why == 'nothost') {
       if (!LB.host || m.from != 'server') return;
-      LB.host = false; G.host = false; toast('Someone else is hosting this game now.');
+      LB.host = false; G.host = false; pubOff(); toast('Someone else is hosting this game now.');
       if (G.phase != 'menu' && G.setup && !G.winner) { waitFor('Getting back in', 'Someone else is hosting this game now.'); askBack() }
       else if (G.phase == 'menu') { LB.joining = LB.code; LB.in = 0; joinAsk(LB.code) }
       return;
@@ -442,11 +521,22 @@ Object.assign(Net.on, {
     /* the server, or a host, saying no */
     if (G.phase == 'menu' && !LB.host && $('wait').hidden) {
       const c = m.code || Net.room;
+      if (m.why == 'kicked' && m.from == 'server') gameRemoved(c);
+      /* in this lobby a moment ago, and back before its host is (the server restarted, or everyone's connection dropped
+         at once): asked again until the host is back too, for a minute */
+      if (m.from == 'server' && LB.in && !LB.joining && c == LB.code && !$('lobby').hidden) {
+        const t = LB.lostAt || (LB.lostAt = Date.now());
+        if (m.why == 'none' && Date.now() - t < 60e3) { setTimeout(() => { if (LB.lostAt && LB.in && !LB.host && LB.code == c && !$('lobby').hidden) rejoinSay() }, 2000); return }
+        LB.lostAt = 0; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); toast(m.why == 'none' ? 'That game has closed.' : WHY[m.why] || WHY.none, 5); return;
+      }
       if (LB.joining && c == LB.joining) { joinMsg(LB.auto == c && m.why == 'none' ? 'The game you were in has ended.' : WHY[m.why] || WHY.none, 'bad'); joinStop(); return }
       if (m.from == 'server' && c == $('codeIn').value && !LB.joining) joinMsg(WHY[m.why] || WHY.none, 'bad');
       return;
     }
-    if (!$('wait').hidden) { if (m.why == 'none') return; store.del('match'); toMenu(1); toast('That night is over.') }
+    if (!$('wait').hidden) { if (m.why == 'none') return; store.del('match');
+      /* removed while our connection was gone: that is why, and nothing offers a way back in */
+      const out = m.why == 'kicked', c = m.code || Net.room; toMenu(1); if (out) { store.del('party'); if (m.from == 'server') gameRemoved(c) }
+      toast(out ? WHY.kicked : 'That night is over.', out ? 5 : 3) }
   },
   role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); pushLobby(); lobbyUI() } },
   bye(m) {
@@ -459,20 +549,20 @@ Object.assign(Net.on, {
     if (LB.host) {
       const p = LB.players.find(p => p.id == m.from); LB.players = LB.players.filter(p => p.id != m.from);
       /* the host who just handed the game to us: say both things at once (one toast would hide the other) */
-      const us = m.from == LB.migFrom && Date.now() - LB.migAt < 20e3 ? ' You are hosting now.' : '';
+      const us = m.from == LB.migFrom && Date.now() - LB.migAt < 20e3 ? ' You are hosting now.' : '', wn = p ? p.name : LB.migName || 'The host';   // (becomeHost took them off the list already)
       if (us) { LB.migFrom = null; clearTimeout(LB.migT) }
-      if (G.phase == 'menu') { pushLobby(); lobbyUI(); if (p || us) toast(cleanName(p ? p.name : 'The host') + ' left.' + us, us ? 5 : 3); return }
+      if (G.phase == 'menu') { pushLobby(); lobbyUI(); if (p || us) toast(cleanName(wn) + ' left.' + us, us ? 5 : 3); return }
       pushLobby();
       /* (someone whose connection is back, but who leaves before they are let in again: e.ex is who they were) */
       const e = G.ents.find(e => e.own == m.from) || !m.drop && G.ents.find(e => !e.own && !e.left && e.ex == m.from);
       /* disconnected: they freeze. Left: they drop dead (94c-leave) */
       if (e && !G.winner) lvGone(e, !!m.drop, us);
-      else if (p || us) toast(cleanName(p ? p.name : 'The host') + ' left.' + us, us ? 5 : 3);
+      else if (p || us) toast(cleanName(wn) + ' left.' + us, us ? 5 : 3);
     }
   },
   lob(m) {
     if (LB.host) return;
-    LB.hostId = m.from;   // inputs go to the host only
+    LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
     const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
@@ -484,7 +574,7 @@ Object.assign(Net.on, {
     LB.in = 1; LB.joining = null; clearTimeout(joinCode.t);
     LB.players = P; LB.cfg = cfg;
     /* the host's list has lost us (the host's page reloaded and took the game back): say we are here again */
-    if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role}) }
+    if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); rejoinSay() }
     if ($('lobby').hidden) show('lobby');
     lobbyUI();
   },
@@ -498,21 +588,22 @@ Object.assign(Net.on, {
   mig(m) {
     if (m.from != 'server' || !LB.code || m.code != LB.code) return;
     LB.hostId = m.host;
-    if (m.host == Net.id) { becomeHost(String(m.old || '')); return }
+    if (m.host == Net.id) { becomeHost(String(m.old || ''), m.who); return }
     /* still knocking: the old host may never have seen it, so ask the new one */
     if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
     /* we were the host, and someone else hosts now: this page stopped running for a while (a locked phone, a frozen
        tab) and the server handed the game on. It must not go on running a night of its own that nobody sees: it
        comes back in as a player of the same night, as the same person (as after 'nothost') */
     if (LB.host && G.host && G.phase != 'menu' && G.setup && !G.winner) {
-      LB.host = false; G.host = false; for (const e of G.ents) e.ai = null;   // (the bots are the new host's to think for)
+      LB.host = false; G.host = false; pubOff(); for (const e of G.ents) e.ai = null;   // (the bots are the new host's to think for)
       toast('Your game stopped for a while, so someone else hosts it now.', 5);
       waitFor('Getting back in', 'Someone else is hosting this game now.'); askBack(); return;
     }
-    LB.host = false; if (waiting) unwait();
+    if (LB.host) { LB.host = false; pubOff() } if (waiting) unwait();
     nsNewHost();   // the new host's clock is its own (72-netsync)
-    const p = LB.players.find(p => p.id == m.host);
-    toast((p ? cleanName(p.name) : 'Someone else') + ' is now hosting');
+    const p = LB.players.find(p => p.id == m.host), n = p ? cleanName(p.name) : 'Someone else';
+    LB.newHost = {old: String(m.old || ''), n, at: Date.now()};   // "Ada left" comes next in the lobby, and says this too (94b lobWatch)
+    toast(n + ' is hosting now.');
   },
   /* the site is full: our place in line (and later, our turn) */
   line(m) {
@@ -603,7 +694,7 @@ function admitBack(from, e, m) {
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h'});
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', fc: d && d.fc || undefined});   // (with their friend code: Add friend, their profile)
   Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
@@ -664,7 +755,7 @@ function othersHere() {
   ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
   return ids.size;
 }
-function leaveGame() { store.del('match'); LB.line = null; toMenu() }
+function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); leaveSay(code, h, t) }   // one plain line (95d-hosts)
 function askLeave(then = leaveGame) {
   const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
   const night = G.phase != 'menu' && G.setup && !G.winner;
@@ -683,17 +774,23 @@ function askLeave(then = leaveGame) {
 /* the host left and the server picked us: we run the game from here on, from what we already have.
    The night goes on from our copy of it (every person, items, rocks, blood, the time). Bots get their AI back; people
    who are not here any more stand frozen until they are (94c-leave). The code stays the same. */
-function becomeHost(old) {
+function becomeHost(old, who) {
   LB.migFrom = old; LB.migAt = Date.now();   // their 'bye' comes next (see bye)
+  LB.migName = (LB.players.find(p => p.id == old) || {}).name || '';
   LB.host = true; LB.solo = false; LB.in = 1; LB.joining = null; LB.hold = null; LB.key = rid(16);
   store.set('hostkey', {code: LB.code, key: LB.key});
   if (waiting) unwait();
-  /* the game's settings become ours to change (not saved as our own until we change one) */
+  /* the game's settings are ours to change while we host it; our own setup waits, and is back when we are out of it
+     (setMine), so the next game we create is ours again: our name on it, open or not as we had it */
   const c = LB.cfg || {};
-  if (c.pub && !LB.pub) { LB.pubSave = JSON.parse(JSON.stringify(SET)); LB.pub = 1 }   // the open woods stay the open woods (94b-modes-ui)
+  setKeep(); LB.pub = c.pub ? 1 : 0;   // the open woods stay the open woods (94b-modes-ui)
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...(c.opt || {})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
-  const pidOf = id => { const e = G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || id };
+  /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
+     Known only by their connection, someone who lost it in our night could never have come back to their person */
+  who = who && typeof who == 'object' ? who : {};
+  const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
+  saveSet();
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
@@ -719,7 +816,7 @@ function becomeHost(old) {
   /* one notice, not two: the old host's 'bye' usually follows at once and says it with their name (see bye);
      if it does not come soon, say it here */
   clearTimeout(LB.migT);
-  LB.migT = setTimeout(() => { if (LB.migFrom == old && LB.host) { LB.migFrom = null; toast('The host left. You are hosting now.', 4) } }, 1500);
+  LB.migT = setTimeout(() => { if (LB.migFrom == old && LB.host) { LB.migFrom = null; toast((cleanName(LB.migName) || 'The host') + ' left. You are hosting now.', 4) } }, 1500);
 }
 
 /* ---------- the woods are full: a place in line ---------- */
@@ -816,12 +913,21 @@ $('pcShare').onclick = () => { if (G.setup && G.setup.code) shareCode(G.setup.co
 /* ---------- a link with ?join=CODE goes straight to joining that game, once the game has loaded ---------- */
 const JOIN_LINK = (() => { try { const c = new URLSearchParams(location.search).get('join') || ''; return /^[A-Za-z0-9]{4}$/.test(c) ? c.toUpperCase() : '' } catch (e) { return '' } })();
 if (JOIN_LINK) {
-  const t0 = Date.now(), iv = setInterval(() => {
-    if (!$('load').hidden || $('menu').hidden || G.phase != 'menu') { if (Date.now() - t0 > 120e3) clearInterval(iv); return }
-    if (NET_SERVER && Net.kind != 'online' && !Net.tried && Date.now() - t0 < 12e3) return;
-    clearInterval(iv);
-    try { const u = new URL(location.href); u.searchParams.delete('join'); u.searchParams.delete('n'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch (e) {}
-    openPlay(); playView('join'); $('codeIn').value = JOIN_LINK; joinCode(JOIN_LINK);
+  /* the code stays in the address until the link is settled (we are in, or got a plain no, or went Back), so a page that
+     reloads half way still goes there. Under the Back button's own history entry (98-back) lies one with the same
+     address: it is cleaned when Back gets to it. */
+  const settle = () => { try { const u = new URL(location.href); if (!u.searchParams.has('join')) return; u.searchParams.delete('join'); u.searchParams.delete('n'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch (e) {} };
+  let asked = false;
+  const iv = setInterval(() => {
+    if (!asked) {
+      if (!$('load').hidden || !$('warn').hidden) return;                     // however long a slow phone takes to load
+      if (G.phase == 'menu' && !LB.code && $('menu').hidden && $('play').hidden) return;   // looking at something else first
+      asked = true;
+      if (G.phase == 'menu' && !LB.code) { openPlay(); playView('join'); joinCode(JOIN_LINK) }   // no connection yet: it waits for it (wantJoin)
+      return;
+    }
+    if (WANT.code == JOIN_LINK || LB.joining == JOIN_LINK) return;
+    clearInterval(iv); settle(); addEventListener('popstate', () => setTimeout(settle, 0));
   }, 250);
 }
 
@@ -846,6 +952,7 @@ function partyHostBack(r) {
   const hk = store.get('hostkey', {});
   joinStop(); clearTimeout(askCode.t);
   LB.host = true; LB.solo = false; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
+  setTake(r.code);
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}];
   Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
   toast('Back in your game');

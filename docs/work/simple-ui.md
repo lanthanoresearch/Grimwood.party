@@ -62,3 +62,34 @@ half of a night), never a reason or an apology. Think of the menus of a finished
 6. **Proof.** A check (scripts/test-words.mjs) that walks every screen and fails on a sub-line over the limit, two sentences in a label
    block, or a banned word (server, bots, device, restart, relay, AI makes way...), with a short written list of allowed exceptions. The UI
    fit check still passes. Before and after pictures of every screen at three sizes, looked at one by one.
+
+## Now, not last (owner message 141, 23 December: "I'd like the UI edits and stuff faster if possible")
+- The saved work (daea5d5, it holds stream/ui-fit too) is old: merge the live version first, by hand, keeping what the live version gained (hosting 95d and
+  94c, weather and body in setup and Customize, notifications, phone).
+- Ship in pieces, each one complete, tested and better than what is there: 1) main screen, 2) words and symbols on menus, settings, friends, results,
+  3) announcements in a night, 4) setup and lobby.
+- Others at work on the same files: stream/mode-rules rebuilds what setup offers, stream/clear-screen what is on screen in a night, stream/char-simple the
+  Customize body page. Read their branches (git show, git diff), use their result for those parts and leave 4) until mode-rules is in.
+
+
+## Owner message 143: better, not different; simple first, tons of customization behind it
+- He loves the look and the mood of the game as it is. Keep fonts, colours, materials, names of places and where things are. Better
+  means: it fits, lines up, reads at a glance, answers at once, and nothing is hidden or covered. No new style, no reshuffling.
+- A lot of customization for setting up the game, the controls and the layout, one clear step behind a simple first view. It is
+  not a developer panel: real choices in plain words, each with a sensible value already set, and a way back to the defaults.
+- A phone held sideways is a first-class screen (message 142): every choice can be reached and hit at 844x340, 740x300, 667x331
+  and 568x270 too, alone and with friends. Setup's sideways layout is src/css/setup3-side.css (and placeCode in 94-play-flow).
+
+
+## Owner message 144: buttons with pictures, not left and right arrows
+- He liked the computer version of setup: every choice laid out as buttons, with pictures or symbols on them, and real switches.
+  Phones (both ways up) turn those into "<  Classic  >" steppers: take that away. Choices are laid out as buttons to tap, with a
+  picture or symbol wherever it says something (modes, lands, weather, darkness, who is the monster, how strong it is, amounts);
+  short values (minutes, people) are plain chips in a row. On/off stays a switch, with a symbol. All values visible at once, one tap.
+- It must look great: the game's own drawn style, a clear chosen state, a small answer to the tap. Not bland. Same mood as now.
+- Setup itself is done in stream setup-tiles (src/css/setup4-tiles.css); settings, controls and the rest of the screens follow
+  the same pattern here in simple-ui.
+
+
+Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
+Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.

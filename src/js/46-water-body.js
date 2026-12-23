@@ -97,7 +97,7 @@ function waterStep(e, dt) {
   /* the current against your footing */
   let p = 0;
   if (!e.wsw && e.ground && q.spd > .05) {
-    p = e.away ? 0 : wPress(B, e.wd, q.spd, footingOf(e));   // (disconnected, they stand where they stopped: 94c-leave)
+    p = e.away ? 0 : wPress(B, e.wd, q.spd, footingOf(e) * (e.rp ? 6.4 / min(1, sizeOf(e)) ** 4 : 1)/* a hand on the rope holds whoever has hold of it, short people too: 22c, 88 */);   // (disconnected, they stand where they stopped: 94c-leave)
     const v = hypot(e.vel[0], e.vel[2]);
     p *= (1 + .25 * clamp(v / 3)) * (1 + .3 * q.turb) * (e.crouch ? .85 : 1);
   }
@@ -318,7 +318,7 @@ function wOutDir(e, I) {
 function waterDown(e, I, dt) {
   const q = wQ(e.pos[0], e.pos[2]);
   if (!q) { e.wcar = 0; e.wtum = 0; e.wsc = null; return false }
-  const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1] + .5), depth = q.L - bed;
+  surf.und = -.2; const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1] + .5), depth = q.L - bed; surf.und = null;
   e.wsc = null;
   if (depth < .2) { e.wcar = 0; e.wtum = 0; return false }
   const hp = e.wHelp && G.t - e.wHelp.t < .4 && G.ents.find(x => x.id == e.wHelp.by);
@@ -344,7 +344,8 @@ function waterDown(e, I, dt) {
     const k = clamp((q.spd - .3) / 1.5) * .8;
     e.pos[0] += (q.vx * k + (e.wsc ? e.wsc[0] : 0)) * dt; e.pos[2] += (q.vz * k + (e.wsc ? e.wsc[1] : 0)) * dt;
   }
-  e.pos[1] = deep ? max(bed, q.L - .35) : bed;
+  /* (it sinks or rises there, it is not put there: the camera goes with it) */
+  { const y = deep ? max(bed, q.L - .35) : bed; e.pos[1] += clamp(y - e.pos[1], -2.5 * dt, 2.5 * dt) }
   e.lie = null; e.gp = 0; e.gf = 0;
   if (!e.mon && G.host) {
     /* white water bangs you against the rocks */
@@ -417,7 +418,8 @@ Rig.prototype.ragWaterSub = function (W, h) {
     const L = W.L[q]; if (L == null) continue;
     const a = p[q], b = o[q], rad = r.rad[q], s = clamp((L - a[1] + rad) / (2 * rad));
     if (s <= 0) continue;
-    const bu = W.dead ? .86 : (RAG_BUOY[q] ?? .9);
+    /* (in water that does not tear at it a living body with its breath held lies at the top, face and back out) */
+    const bu = W.dead ? .86 : (RAG_BUOY[q] ?? .9) + (RAG_BUOY[q] ? .3 : .08) * (1 - smooth(1, 2.4, W.sp));
     a[1] += g * s * bu;
     /* drag: the particle's velocity relaxes toward the water's */
     const tx = (W.vx[q] + W.sx) * h, tz = (W.vz[q] + W.sz) * h, vx = a[0] - b[0], vy = a[1] - b[1], vz = a[2] - b[2];
