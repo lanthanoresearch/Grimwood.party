@@ -12,7 +12,7 @@ const NEWS = [
     'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
     'When the night is over, a map shows where everyone ended up.',
     'Tap a name to fly down there, look around, and see how it went for them.',
-    'You can do that with your past nights too, from your history.',
+    'From now on Past nights keeps it too, so you can go back and look again.',
     'Look down and you see your own body, not the inside of your collar.'
   ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
