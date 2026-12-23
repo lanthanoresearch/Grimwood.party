@@ -466,6 +466,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **153.** There was also something where it was like how many buildings in gear. It was like few, normal, many, a lot, and then it said your mix. And then as soon as I clicked something else, it like disappeared. It's like, what? I don't understand what that was, or it glitched out or something.
 
+**154.** make sure that the monster can't wake up more than halfway into a game. So if you set the monster, or if you set the game limit to 2 minutes, you only have the options to have him wait up to a minute. If you have it set for 5 minutes, you only have up to 2 minutes. 3 minutes is not allowed. And it lets you only delay him by up to half of the game's time. So you can't have an issue where he exists like he spawns in afterward. That's completely ridiculous. You should also be able to have it where there is no monster. You just have the monster completely turned off. So you should have it pretty much look like, how many monsters do you want? It should be 0, 1, 2, and I'd actually like you to allow up to 3 monsters, so that when there are all 3, you can have all 3 monsters playing. And have it with the same slider as who plays and stuff. hide the monster stats in the advanced settings and kind of reformat the whole window thing to actually be more appropriate for different devices. Right now it's got gaps and it looks odd, it's not balanced or anything, but keep everything nice.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

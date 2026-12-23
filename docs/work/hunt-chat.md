@@ -1,6 +1,6 @@
-# Stream: armed in Hunt the monster, chat really off, clean chat, the amounts button
+# Stream: armed in Hunt the monster, chat really off, clean chat
 
-Owner messages 151, 152, 153 (verbatim in docs/OWNER_REQUESTS.md). Small and wanted TODAY, gameplay first.
+Owner messages 151, 152 (verbatim in docs/OWNER_REQUESTS.md). Small and wanted TODAY, gameplay first.
 
 ## 1. Hunt the monster: everyone starts armed (message 152)
 "for Hunt the Monster, when you're setting that game up, you get to decide what people start with, and everyone should start with
@@ -33,12 +33,6 @@ hear anybody's voices, turn them off. Make sure family friendly mode has another
   and AI people's words are replaced, 71-filter cleanText). Today S.ff does both. Someone who had S.ff off keeps both off. Hate speech and
   personal details stay blocked for everybody as now.
 
-## 3. The amounts button (message 153)
-"few, normal, many, a lot, and then it said your mix. And then as soon as I clicked something else, it like disappeared."
-- `#sAll` has a button "Own mix" that only exists while the amounts differ, and tapping another one throws the mix away. Make it always there, called
-  **Custom**, last in the row: tapping it brings back your last own mix; with none yet it opens the amounts in Advanced options. Few, Normal, Many
-  and A lot never delete the remembered mix. Nothing in a row of choices may ever appear or vanish because of a tap in that row: check the others.
-
 ## Proof
-A Node test for the start kits in every mode and rule, a browser test (one page, about a minute) for the switches and the amounts row, both in
+A Node test for the start kits in every mode and rule, a browser test (one page, about a minute) for the switches, both in
 the must-pass list; pictures of the setup in Hunt, the character screen and the chat settings at 844x390 and 1280x720, looked at.
