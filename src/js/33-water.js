@@ -47,7 +47,7 @@ void main(){vec2 I=iP.xy+aP;ivec2 st=ivec2(mod(I,uEN));vec4 e1=texelFetch(uE1,st
  vec2 wv=e1.gb;float sp=length(wv);float h=simS(p).r+windW(p,e2.b*smoothstep(1.,.3,sp)*uWQ*.35).z*gustW(p)+standW(p).z;
  vec3 P=vec3(p.x,e2.r+h*fd,p.y);vP=P;vF=vec4(e1.gb,e1.a,e1.r);vE=vec4(e2.b,e2.a,1.,h*fd);gl_Position=uVP*vec4(P,1.);vZ=gl_Position.w;}`;
 
-const WFS = `in vec3 vP;in vec4 vF,vE;in float vZ;out vec4 o;
+const WFS = `${RIM_GLSL}in vec3 vP;in vec4 vF,vE;in float vZ;out vec4 o;
 uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 vec3 skyR(vec3 r,float lod){r.y=max(r.y,0.);return textureLod(uSky,r.xz/(1.+r.y)*.5+.5,lod).rgb;}
@@ -59,7 +59,7 @@ vec4 flowT(vec2 p,float C,float sc,float rate){vec2 g=p/C-.5,i0=floor(g),f=fract
   vec2 u0=vec2((lq.x-dr*(t0-.5))/st,lq.y)/sc+vec2(wh1(c+floor(tt)),wh1(c.yx+floor(tt)*1.3)),u1=vec2((lq.x-dr*(t1-.5))/st,lq.y)/sc+vec2(wh1(c+floor(tt+.5)+7.),wh1(c.yx+floor(tt+.5)*1.3+3.));
   vec4 n=texture(uWN,u0)*b0+texture(uWN,u1)*(1.-b0);vec2 d=(n.rg*2.-1.)*vec2(1./st,1.);acc+=w*vec4(fd*d.x+fp*d.y,n.b,n.a);}
  return acc;}
-void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w)discard;
+void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (38b) */if(rimE(p)>.45)discard;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w)discard;
  vec3 Vv=uCam-vP;float dist=length(Vv);vec3 V=Vv/dist;bool below=uCam.y<vP.y-.02;
  vec2 fl=vF.xy;float spd=length(fl),tu=vF.z,fetch=vE.x,shore=vE.y;
  float lod1=smoothstep(140.,20.,dist),lod2=smoothstep(45.,6.,dist);

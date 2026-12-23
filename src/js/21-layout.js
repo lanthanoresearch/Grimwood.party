@@ -81,6 +81,12 @@ function hPre(x, z) {
 }
 const fgk = (x, z) => floor(x / FG) * 65536 + floor(z / FG);
 
+/* how far past the broken line of the lip (0: the last of the ground) */
+function rimJ(x, z, e = rimDist(x, z)) {
+  let k = 1;                                   // where a river pours over, the lip runs straight: the water reaches it and leaves it all at once
+  for (const R of RIVERS) { const n = R.n - 1, d = hypot(R.X[n] - x, R.Z[n] - z); if (d < 34) k = min(k, smooth(14, 32, d)) }
+  return e + k * (3.2 * n2(x / 10, z / 10 + 3) + .6 * n2(x / 3, z / 3));
+}
 /* Final shape of the land: features, water and the rim. Used by baseH. */
 function hFeat(x, z) {
   const e = rimDist(x, z);
@@ -89,7 +95,7 @@ function hFeat(x, z) {
   if (c && (c.po.length || c.cr.length || c.rv.length)) h = waterCarve(c, x, z, h);
   /* the rim: a sheer drop into the chasm (rivers pour over it) */
   if (e > -5) {
-    const j = e + 3.2 * n2(x / 10, z / 10 + 3) + .6 * n2(x / 3, z / 3);
+    const j = rimJ(x, z, e);
     h -= 46 * smooth(0, 1.7, j);                                             // straight down: nowhere to climb, no slope to slide
     h -= RIM_DROP * .68 * smooth(1.2, 15, j) + RIM_DROP * .22 * smooth(16, 180, e);
     h -= 9 * smooth(2, 5, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);   // ribs and hollows in the face

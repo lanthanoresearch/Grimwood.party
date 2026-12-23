@@ -34,7 +34,7 @@ function buildFalls() {
         const x = lx + dx * out + nx * lat, z = lz + dz * out + nz * lat;
         let y = L + .02 - 4.905 * t * t;
         const g = terrainH(x, z) + .35;
-        if (y < g) y = g;                           /* sliding down the face where the rock juts out */
+        if (y < g) y = min(g, L + .02);                           /* sliding down the face where the rock juts out */
         v.push(x, y, z, u, t, wt, k / NV, 0);
         xs.push(x); ys.push(y); zs.push(z);
       }

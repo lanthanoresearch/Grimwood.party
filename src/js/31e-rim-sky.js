@@ -85,7 +85,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
  /* deeper darks, richer lights */
  c*=mix(.95,1.75,smoothstep(.008,.085,dot(c,vec3(.33,.45,.22))));
  o=vec4(c,tr);}`;
-const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uC,uD;uniform float uK,uHi;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP;uniform vec3 uPa[5];${RSK_GL}
+const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP;uniform vec3 uPa[5];${RSK_GL}
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 vec3 tint(float t){return t<.22?vec3(1.,.66,.46):t<.45?vec3(1.,.88,.72):t<.78?vec3(.80,.89,1.):vec3(.60,.72,1.);}
 /* stars at no distance: one to a cell of a grid round your eyes */
@@ -115,9 +115,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  /* a falling star: a bright head and the line it leaves, going down and away */
  if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
   float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-pow((x-hd)/(px*2.),2.));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
- /* falling water and spray in front of it (they leave no depth) stay in front of it */
- float wl=dc<1.?0.:smoothstep(.012,.05,dot(texture(uC,v).rgb,vec3(.33,.45,.22)));
- float al=em*uK*(1.-.8*wl);/* above the horizon only the last of that far light, laid over the night that is there */
+ float al=em*uK;/* above the horizon only the last of that far light, laid over the night that is there */
  float ab=smoothstep(-.012,.012,d.y);o=vec4(mix(c,(uPa[1]*.035+uPa[4]*.022)*exp(-abs(d.y)*34.),ab)*al,al*(1.-ab));}`;
 
 
@@ -155,7 +153,7 @@ function rimSkyWarm() {
 /* its light on the people and the rock at the edge: two weak lamps out over the drop, just below the lip, for the
    surfaces only (nothing glows in the air), and only in the eyes of someone who stands there. LU: the frame's uniforms */
 function rimSkyLight(LU, S) {
-  const cam = LU.uCam, k = rimSkySee(S, cam); rimUniforms(LU, cam);
+  const cam = LU.uCam, k = rimSkySee(S, cam); rimUniforms(LU, cam); RSK.LU = LU;
   if (S.warm) rimSkyWarm();
   if (k <= 0) return;
   rimSkyNight();
@@ -188,8 +186,15 @@ function rimSkyPass(S, R, SU, cam) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, U);
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  fsq(RSK.p2, { ...U, uS: T(b.x, 5), uC: T(R.c, 3), uD: T(R.d, 4), ...rimSkyStar(cam) });
+  fsq(RSK.p2, { ...U, uS: T(b.x, 5), uD: T(R.d, 4), ...rimSkyStar(cam) });
   gl.disable(gl.BLEND);
+  /* water pouring over the rim leaves no depth, so the sky has just covered it: it is drawn once more, in front */
+  if (FALLS && FALLS.parts.some(p => hypot(p.lip[0] - cam[0], p.lip[2] - cam[2]) < 200)) {
+    if (RSK.fc != R.c2) { if (RSK.fb) gl.deleteFramebuffer(RSK.fb); RSK.fb = fbo([R.c2], R.d); RSK.fc = R.c2 }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, RSK.fb); gl.viewport(0, 0, R.w, R.h);
+    const VP = M4.mul(S.proj, S.view); fallsPass(VP, RSK.LU, cam, M4.planes(VP));
+    gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null);
+  }
 }
 /* Its sound: the forest falls away, a soft wind comes up from below, and one low, warm, airy chord swells once and sinks
    to almost nothing. Made when it is first needed and let go again when you have left */

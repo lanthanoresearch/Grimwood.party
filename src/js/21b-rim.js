@@ -16,6 +16,21 @@ function rimNear(cx, cz) {
 }
 /* a sheer edge needs a finer mesh than rolling ground, on every quality, or its lip looks folded from paper */
 const rimGrid = d => d < 105 ? 64 : 32;
+/* the ground's mesh is a square grid, and a sheer drop cut out of one is a staircase: of each row of points that crosses
+   the lip, the nearest is moved onto it (terrainMesh, 20-world). null: this one stays where it is */
+function rimSnap(x, z, st) {
+  const e = rimDist(x, z); if (e < -8 || e > 8) return null;
+  let j = rimJ(x, z, e) - .05; if (abs(j) > st * 1.6) return null;
+  let X = x, Z = z;
+  for (let i = 0; i < 2; i++) {
+    const gx = (rimJ(X + .2, Z) - rimJ(X - .2, Z)) / .4, gz = (rimJ(X, Z + .2) - rimJ(X, Z - .2)) / .4, g = gx * gx + gz * gz;
+    if (!i && abs(j) > .5 * st * max(abs(gx), abs(gz))) return null;
+    X -= j * gx / g; Z -= j * gz / g; j = rimJ(X, Z) - .05;
+  }
+  return hypot(X - x, Z - z) < st * .72 ? [X, Z] : null;
+}
+/* which way the ground faces there: as the land just behind it does, so the edge is crisp */
+function rimN(x, z) { const r = hypot(x, z), X = x - x / r * 1.6, Z = z - z / r * 1.6; return norm([terrainH(X - .6, Z) - terrainH(X + .6, Z), 1.2, terrainH(X, Z - .6) - terrainH(X, Z + .6)]) }
 /* called once for each chunk as it is made (20-world chunk()): the slabs are rocks like any other (you can stand on
    them, they cast shadows); what sits further down is only drawn (c.rim, drawn by rimBatches) */
 function rimChunk(c) {
@@ -29,10 +44,11 @@ function rimChunk(c) {
     if (mx < ox - 40 || mz < oz - 40 || mx > ox + CH + 40 || mz > oz + CH + 40) continue;
     const [r, y] = rimLip(a), at = e => [ca * (r + e), sa * (r + e)];
     const wet = waterAt(...at(-1)) != null || waterAt(...at(-5)) != null, road = maskAt(...at(-3), 2) > .3;
-    /* the lip: flat broken slabs, half in the ground and half over nothing */
-    if (h(1) < .62 && !wet) {
-      const s = .7 + 1.5 * h(4) * h(4), [x, z] = at(-.25 + .5 * h(5)), K = [s * (.9 + .6 * h(6)), s * (.26 + .26 * h(7)) * (road ? .5 : 1), s * (.8 + .5 * h(8))], yw = h(9) * TAU;
-      if (inC(x, z)) { const p = { x, z, y: y - K[1] * (.52 + .2 * h(10)), k: K, yaw: yw, v: floor(h(11) * 3), c: cos(yw), s: sin(yw), big: 1 }; c.rocks.push(p); c.ymax = max(c.ymax, p.y + K[1]) }
+    /* the lip: flat broken slabs, half in the ground and half over nothing (not where the rim runs steeply down: a ladder of shelves) */
+    const hs_ = d => terrainH(cos(a + d / WORLD_R) * (r - 1.5), sin(a + d / WORLD_R) * (r - 1.5)), steep = abs(hs_(2.5) - hs_(-2.5)) / 5;
+    if (h(1) < .62 && !wet && steep < .22 + .2 * h(12)) {
+      const s = .7 + 1.5 * h(4) * h(4), [x, z] = at(-.25 + .5 * h(5)), K = [s * (.9 + .6 * h(6)), (.14 + s * (.2 + .2 * h(7))) * (road ? .5 : 1), s * (.8 + .5 * h(8))], yw = h(9) * TAU;
+      if (inC(x, z)) { const p = { x, z, y: y - K[1] * (.42 + .2 * h(10)), k: K, yaw: yw, v: floor(h(11) * 3), c: cos(yw), s: sin(yw), big: 1 }; c.rocks.push(p); c.ymax = max(c.ymax, p.y + K[1]) }
     }
     /* the face: boulders and ribs of rock wedged in it, down to where the dark takes over */
     for (let i = 0; i < 2; i++) if (h(20 + i) < .8) {
@@ -80,8 +96,8 @@ function rimBatches(vis, cam, fr, list) {
 /* the ground turns to stone over the last twenty metres: the shader needs to know where the rim runs, so it gets the
    rim's radius at a few angles round the camera (uRimR) and draws straight lines between them */
 const RIM_GLSL = `uniform float uRimR[17];uniform vec2 uRimA;
-float rimStone(vec2 p,float n){if(uRimA.y<=0.)return 0.;float a=atan(p.y,p.x)-uRimA.x;a-=6.2831853*floor(a/6.2831853+.5);a=clamp(a/uRimA.y+8.,0.,15.999);int i=int(a);
- return smoothstep(-24.,-3.,length(p)-mix(uRimR[i],uRimR[i+1],fract(a))+(n-.5)*26.);}`;
+float rimE(vec2 p){if(uRimA.y<=0.)return -1e3;float a=atan(p.y,p.x)-uRimA.x;a-=6.2831853*floor(a/6.2831853+.5);a=clamp(a/uRimA.y+8.,0.,15.999);int i=int(a);return length(p)-mix(uRimR[i],uRimR[i+1],fract(a));}
+float rimStone(vec2 p,float n){return uRimA.y<=0.?0.:smoothstep(-24.,-3.,rimE(p)+(n-.5)*26.);}`;
 function rimUniforms(LU, cam) {
   const d = hypot(cam[0], cam[2]);
   if (d < WORLD_R - 330) { LU.uRimA = [0, 0]; return }
