@@ -41,3 +41,15 @@ just pretty much walk you through the steps like simply. Like just assign you a 
   answers give an allowed person whose stats lean the way that was asked, no text outside its box at 1280x720, 844x390, 390x844, 360x640, at both text sizes.
 - LOOK at each screen at those sizes.
 - What's new: one entry line, not a release of its own.
+
+
+## Changed by owner message 143: NO ready-made people
+"I don't like any of the pre-built players because I don't want everybody running around with the option to have a person who's
+the same as everybody else." So the ready-made people (and their data, words, pictures and tests) are taken out of the game
+completely, the Quick build pop-up included. Quick build has two ways: **Build a simple one** and **Random**. Two people who give
+the same answers must still not come out as the same person: everything the answers do not decide (face, hair, exact height,
+clothes, colours) is drawn at random each time. People who already use a ready-made one keep what they have.
+
+
+Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
+Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.

@@ -53,3 +53,10 @@ parts. gear-rules.md has the gear, clear-screen.md the HUD, chat when dead, brig
   diff in src/js/94-play-flow.js and server/ first and keep out of its way; do not undo it.
 - Update docs/PROTOCOL.md, docs/work/modes.md and the tests of modes; keep an old server and a new page (and the other way
   round) from breaking: both are released together but pages stay open.
+
+
+## Owner messages 142 and 143
+- Each mode asks for its own choice, never just a time limit (142): this stream has it; it is released right after the sideways fix.
+- Next step after that release: more to choose when setting up a game, behind Advanced options, simple first (143). Ideas to weigh:
+  what the hunted start with, how soon wounds bleed, stamina, how loud noise carries, whether friends can hurt each other, how fast
+  the night gets dark, how many come back as somebody new, animals, how often the monster rests. Every one must really work.

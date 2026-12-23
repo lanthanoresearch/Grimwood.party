@@ -235,7 +235,7 @@ function bodyStep(it,dt,hit){/* a rod made of two weighted ends: it topples, bou
    /* trunks as they really are (leaning, curving): trunkSlice in 45-climb */treesNear(p[0],p[2],t=>{const k=trunkSlice(t,p,r);if(!k)return;const X=p[0]-k.c[0],Z=p[2]-k.c[2],D=hypot(X,Z),R=k.r+r;if(D<R&&D>.01){const v=sub(p,o);if(it.thr&&(it.k=='fork'||it.k=='axe')&&len(v)/h>9){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});return}const nx=X/D,nz=Z/D,vn=v[0]*nx+v[2]*nz;p[0]=k.c[0]+nx*R;p[2]=k.c[2]+nz*R;o[0]=p[0]-(v[0]-1.4*vn*nx)*.7;o[2]=p[2]-(v[2]-1.4*vn*nz)*.7;if(vn/h<-2)emit('snd',{n:'knock',p});it.thr=0}});
    const c=[p[0],p[1],p[2]];const st=structAt(p[0],p[2]);if(st){collide(c,r);if(c[0]!=p[0]||c[2]!=p[2]){p[0]=c[0];p[2]=c[2];o[0]=p[0]+(p[0]-o[0])*.2;o[2]=p[2]+(p[2]-o[2])*.2;it.thr=0}}mv=max(mv,dist(p,o))}
   it.p=mix3(q.a,q.b,.5);it.d=norm(sub(q.a,q.b));it.v=mul(sub(it.p,mix3(q.pa,q.pb,.5)),1/h);if(hit&&hit()){it.q=null;return}
-  if(con&&abs(it.d[1])>.93&&H>.05){/* nothing balances on its end: the way it already leans, or any way */const lx=it.d[0]+.01*sin(it.id*7),lz=it.d[2]+.01*cos(it.id*7),l=hypot(lx,lz)*(it.d[1]<0?-1:1);q.a[0]+=.0032*lx/l;q.a[2]+=.0032*lz/l}
+  if(con&&abs(it.d[1])>.93&&H>.05){/* nothing balances on its end: the way it already leans, or any way */const id=it.id||0/* (a torn-off arm has no number) */,lx=it.d[0]+.01*sin(id*7),lz=it.d[2]+.01*cos(id*7),l=hypot(lx,lz)*(it.d[1]<0?-1:1);q.a[0]+=.0032*lx/l;q.a[2]+=.0032*lz/l}
   q.s=con&&mv<.0022?q.s+h:0;if(q.s>.35||q.t>14){it.fly=0}}
  if(!it.fly){it.q=null;it.thr=0;it.v=null;return true}}
 const itWire=it=>{if(!it)return it;const{q,...o}=it;if(o.p)o.p=v3r(o.p);if(o.d)o.d=v3r(o.d);if(o.v)o.v=v3r(o.v);return o},v3r=a=>a.map(v=>round(v*1e3)/1e3);

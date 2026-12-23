@@ -441,6 +441,19 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **141.** make sure that whenever you're editing your character and stuff, like randomization or just pre-built BODs and mods are behind like a pop-up or a setting or a gear icon or a more button or something like that, and that mostly you just have the sliders and options and all that. And then also have it where when you open that up or whatever, there's like the pre-builts, the randoms, and then there's an option to do it by like build a simple one, and then it should just pretty much walk you through the steps like simply. Like just assign you a height, or you answer like, do you want it fast, do you want it slow, yada yada yada. I'd like the UI edits and stuff faster if possible, but at the same time, like this particular update can be whatever, but the updates for the UI I'd appreciate to be a little faster.
 
+**142.** big issue, and this one needs to be a pretty soon update, is the sideways phone. I can't see all the options and I can't edit things when I'm setting up a game. The UI and stuff for sideways doesn't fit. It doesn't work. The overlap, they make sure they don't work correctly. And also, you need to fix the issue where with changing the mode you're playing, it's not always just the time limit for it. Some of them, it's just set to unlimited, and you're going to be changing a different variable for that game or something. So you need to get those pushed probably next, or put them pretty next up in line.
+
+**143.** I want the game UI and layout and the gameplay and the controls and everything. I want like tons of customization, not like dev tools for players, but like a lot of customization for gameplay setup and stuff like that. So at the same time, it can be simple for those who want it simple. I don't like any of the pre-built players because I don't want everybody running around with the option to have a person who's the same as everybody else. But I want the UI to be really good. I love the aesthetic and the vibes of the game right now. And I know it's pretty vague, but I want it to be better. Not different, but like a better setup, better everything. But I don't want everything like changed up and completely different. I know it's vague.
+
+**144.** I really liked whatever you had for Windows at one point, where it's like more images or icons for the buttons and stuff, and the toggles and switches and stuff. I'd prefer more of the buttons layout instead of like switches side to side and left and right, all kinds of stuff. Like, just make sure it's really cool. It's not like bland and boring, but also really good.
+
+**145.** Correction to something I stated way earlier. I think the night vision goggles would be along with the face objects and stuff. Helmet would go with hats and stuff as better, like a power item or whatever. So just make sure that whatever way you lay out the menus and stuff, and it all makes sense, and you keep the theme and the fonts and all that. Like, I really like the way it's laid out, especially with like the icons for images and not just text, because the text can get repetitive and you can't get things at a glance and stuff like that. So just make it like AAA professionalism game. Yeah.
+
+**146.** And eventually add heat vision goggles for players. And legendary things that players can't start with (eg. Gattling gun, heat/night vision combo, full body armor, etc.)
+And make sure everything works well. Those appear on the actual map, you can't start with them.
+
+**147.** And everything you have when you die is usable and up for grabs if someone finds you. And ammo or usage is tracked so it doesn't refill anything or reset to full. Same for ais.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

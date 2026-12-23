@@ -21,22 +21,34 @@ const MAP_KIND=[
  {n:'Mixed',bag:w=>[...w,...Array(5).fill('scrub'),...Array(7).fill('meadow'),'field','field','field'],td:1,gl:.55},
  {n:'Farmland',bag:w=>[...w,...Array(13).fill('field'),'barn','barn','barn','scrub','scrub','scrub','meadow','meadow'],td:.92,gl:.6}];
 const PLACE_SHARE=[.07,.12,.22,.34];
+/* the same lands as they are now (setups with 39c amounts; a setup from before makes the woods it always made). Measured
+   with scripts/survey-lands.mjs: Woodland has real clearings, Meadows are open, Farmland is fields. ck: how much wider the
+   open ones are; pd: how thick the trees stand round the places and at the start, against a wood's (you start in the open on
+   Meadows and Farmland, not in the same forest on every land); w: what the strips with nothing built are made of */
+const MAP_KIND2=[MAP_KIND[0],
+ {n:'Woodland',bag:w=>[...w,...w,'field','field','field','field','meadow','meadow','meadow','scrub','scrub'],td:.95,gl:.54,ck:1.1},
+ {n:'Meadows',bag:w=>[...w.slice(0,3),...Array(7).fill('scrub'),...Array(22).fill('meadow'),'field','field'],td:.66,gl:.4,ck:1.36,pd:.12,w:'scrub'},
+ {n:'Mixed',bag:w=>[...w,...Array(5).fill('scrub'),...Array(11).fill('meadow'),'field','field','field','field'],td:1,gl:.53,ck:1.2,pd:.6},
+ {n:'Farmland',bag:w=>[...w.slice(0,9),...Array(17).fill('field'),'scrub','scrub','meadow','meadow'],td:.92,gl:.58,ck:1.4,pd:.3,w:'scrub'}];
 let MAPK=MAP_KIND[1];
+/* the radius a region keeps clear of trees */
+const clrOf=r=>RT[r.t].clr*(r.S?1:MAPK.ck||1);
 let regs=new Map(),REGL=[],ITEMS=[];
 /* the land: hills and the overlook (hRaw), cliffs, water and the rim (hFeat in 21-layout) */
 function baseH(x,z){return hFeat(x,z)}
 function reg(i,j){return regs.get(i*1000+j)}
-function buildRegions(land=1,map=1,obj=land){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
+function buildRegions(land=1,map=1,obj=land,nb=null){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
  /* wild woods far outnumber places: you can walk a long way before you find anything */
  const wild=['pine','pine','fir','old','old','dead','dead','thicket','birch','mixed','mixed','fir','birch','pine','old','rocks','dead','mixed'],plc=['barn','wreck','lamp','camp','cabin'];
- MAPK=MAP_KIND[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=PLACE_SHARE[clamp(obj|0,0,3)],np=max(1,round(sh*base.length/(1-sh)));
- const bag=[...base];for(let k=0;k<np;k++)bag.push(plc[k%plc.length]);
+ const v2=nb!=null,pls=v2?nb?NB_KIND[map]||NB_KIND[1]:['camp']:plc;
+ MAPK=(v2?MAP_KIND2:MAP_KIND)[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=v2?NB_SHARE[nb]:PLACE_SHARE[clamp(obj|0,0,3)],np=max(1,round(sh*base.length/(1-sh)));
+ const bag=[...base];for(let k=0;k<np;k++)bag.push(pls[k%pls.length]);
  const ring=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){let t=bag[floor(hsh(i,j,11)*bag.length)];const r={i,j,t,x:(i+(hsh(i,j,12)-.5)*.5)*REG,z:(j+(hsh(i,j,13)-.5)*.5)*REG,yaw:hsh(i,j,14)*TAU};if(!i&&!j){r.t='over';r.x=r.z=0}regs.set(i*1000+j,r);REGL.push(r);if(max(abs(i),abs(j))==1)ring.push(r)}
  /* the first ring always has loot worth walking to; west stays wild for the sunset view */
- const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);reg(-1,0).t='pine';
+ const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(v2?NB_RING[nb]:land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);const wt=MAPK.w||'pine';reg(-1,0).t=wt;
  /* two rings out there is nothing built: the first walk is through the woods */
- for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=hsh(r.i,r.j,17)<.5?'dead':'pine';if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t='pine';r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
- buildLayout(land);for(const r of REGL)if(r.S)r.h=hFeat(r.x,r.z);
+ for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=MAPK.w||(hsh(r.i,r.j,17)<.5?'dead':'pine');if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t=wt;r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
+ const fld=v2&&map==4;if(fld)fieldHome(ring);buildLayout(land);fieldsBuild(fld);/* real fields (20b) */for(const r of REGL)if(r.S)r.h=hFeat(r.x,r.z);
  ITEMS=[];let id=0;const loc=(r,x,z,y)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.h+y,r.z-x*s+z*c]};const it=(k,p,o={})=>ITEMS.push({id:id++,k,p,yaw:hsh(id,3,5)*TAU,...o});
  const nv=REGL.filter(r=>r.S&&r.t!='lamp'&&hypot(r.x,r.z)>200&&hypot(r.x,r.z)<620).sort((a,b)=>hsh(a.i,a.j,90)-hsh(b.i,b.j,90))[0];if(nv)it('nvg',nv.t=='barn'?loc(nv,-2.4,-5.2,.65):nv.t=='wreck'?loc(nv,.1,-.8,.78):loc(nv,.3,-.4,.08));
  const inner=r=>max(abs(r.i),abs(r.j))==1;let gun=0;
@@ -54,9 +66,10 @@ function regionAt(x,z){const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);c
 const SP=TREES;
 function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.5)*.82)*TS;const d0=hypot(x,z);if(d0<17)return null;
  const e=rimDist(x,z),ln=rimLean(i,j,x,z,e);/* a few dead ones lean out over the drop (21b) */if(e>-12&&!ln)return null;/* nothing tall blocks the sky at the rim */
+ if(FLD.on&&!ln){const q=fieldTree(i,j,x,z);if(q!==undefined)return q}/* rows of trees, open fields (20b) */
  if(x<0&&x>-92&&abs(z)<-x*.5+7)return null;/* sunset window */
  if(maskAt(x,z,3)>.45||waterAt(x,z)!=null)return null;/* trails, the road, water and props stay open */if(ln){const s=ln[0],T_=TREES[ln[1]];return{x,z,y:terrainH(x,z)-.1,s,sp:ln[1],a:ln[2],tl:ln[3],tm:0,r:T_.r*s,H:T_.H*s,i,j}}
- const[r]=regionAt(x,z),R=RT[r.t];let den=(R.d+.2*n2(x/38+4,z/38))*MAPK.td;if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16);if(d<R.clr)return null;if(r.t=='field'&&d<R.clr+16)den=.3}
+ const[r]=regionAt(x,z);let R=RT[r.t];if(FLD.on&&R.clr&&!r.S)R=RT.mixed;/* a wood left between the fields */let den=(R.d+.2*n2(x/38+4,z/38))*MAPK.td*(r.S||r.t=='over'?MAPK.pd??1:1);if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16),cl=clrOf(r);if(d<cl)return null;if(r.t=='field'&&d<cl+16)den=.3}
  if(e>-70)den*=.35+.65*smooth(-40,-70,e);
  if(n2(x/55+80,z/55)>MAPK.gl)return null;/* glades */if(n2(x/23+9,z/23+40)>.7)return null;if(hsh(i,j,3)>den)return null;
  let sp=R.s[floor(hsh(i,j,4)*R.s.length)];if(e>-70&&TREES[sp].H>14)sp=hsh(i,j,10)<.5?9:12;/* only low snags near the edge */
@@ -68,7 +81,7 @@ function chunk(cx,cz){const k=cx*4096+cz;let c=chunks.get(k);if(c){c.use=chunkCl
  for(const p of c.props){c.ymin=min(c.ymin,p.y);c.ymax=max(c.ymax,p.y+PT[p.k].r*2.5)}
  const r=rng((hsh(cx,cz,30)*4e9)>>>0);const ox=cx*CH,oz=cz*CH;const[rg]=regionAt(ox+32,oz+32);
  /* where loose things may lie: not on trails, water, props, buildings or over the rim */
- const ok=(x,z,m)=>{if(rimDist(x,z)>-4-m)return 0;if(hypot(x,z)<14||x<0&&x>-30&&abs(z)<9)return 0;if(maskAt(x,z,0)>.2||maskAt(x,z,2)>.2||waterAt(x,z)!=null||spNear(x,z,m)||natNear(x,z,m))return 0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].r+m+.5)return 0;const[g]=regionAt(x,z);return!(g.S&&hypot(x-g.x,z-g.z)<g.R+3+m)};
+ const ok=(x,z,m)=>{if(rimDist(x,z)>-4-m||FLD.on&&fieldAt(x,z).k)return 0;if(hypot(x,z)<14||x<0&&x>-30&&abs(z)<9)return 0;if(maskAt(x,z,0)>.2||maskAt(x,z,2)>.2||waterAt(x,z)!=null||spNear(x,z,m)||natNear(x,z,m))return 0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].r+m+.5)return 0;const[g]=regionAt(x,z);return!(g.S&&hypot(x-g.x,z-g.z)<g.R+3+m)};
  const nr=floor((RT[rg.t].rk||1)*(4+r()*6));for(let i=0;i<nr;i++){const x=ox+r()*CH,z=oz+r()*CH,big=r();const s=big<.14?1.5+r()*1.7:big<.45?.7+r()*.8:.22+r()*.45;const k=[s*(.8+.5*r()),s*(.6+.4*r()),s*(.8+.5*r())],yw=r()*TAU,v=floor(r()*3);if(!ok(x,z,s))continue;c.rocks.push({x,z,y:terrainH(x,z)-k[1]*(.12+.25*r()),k,yaw:yw,v,c:cos(yw),s:sin(yw)})}
  /* outcrops and the rubble under cliffs: big boulders in clusters */
  for(const C of ROCKC){if(C.x+C.r+8<ox||C.x-C.r-8>ox+CH||C.z+C.r+8<oz||C.z-C.r-8>oz+CH)continue;const q=rng(C.seed);for(let i=0;i<C.n;i++){const a=q()*TAU,d=sqrt(q())*C.r,x=C.x+cos(a)*d,z=C.z+sin(a)*d,s=C.s*(i?.6+q()*1.1:1.4+q()*.8);const k=[s*(.9+.5*q()),s*(.55+.45*q()),s*(.9+.5*q())],yw=q()*TAU,v=floor(q()*3);if(floor(x/CH)!=cx||floor(z/CH)!=cz||rimDist(x,z)>-6||waterAt(x,z)!=null)continue;c.rocks.push({x,z,y:terrainH(x,z)-k[1]*(.22+.2*q()),k,yaw:yw,v,c:cos(yw),s:sin(yw),big:1});c.ymax=max(c.ymax,terrainH(x,z)+k[1])}}
@@ -102,7 +115,9 @@ function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const
   if(s.t=='camp'&&abs(u)<1.15&&abs(w)<1.25){const t=s.h+1.45-abs(u)*1.2;if(t>h){h=t}}}
  h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
  surf.kind=kind;return h}
-const segOf=(B,gap)=>[[-B.w,-B.l,B.w,-B.l],...(gap?[[-B.w,-B.l,-B.w,gap[0]],[-B.w,gap[1],-B.w,B.l]]:[[-B.w,-B.l,-B.w,B.l]]),[B.w,-B.l,B.w,B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];const barnSeg=segOf(BARN,[1,2.4]),cabinSeg=segOf(CABIN),SEG={barn:barnSeg,cabin:cabinSeg};
+/* the walls as lines in the building's own frame; holes: [side, from z, to z] in the side walls. What is open to the eye is open to walk through (test-gaps) */
+const segOf=(B,holes=[])=>{const S=[[-B.w,-B.l,B.w,-B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];for(const s of[-1,1]){let z=-B.l;for(const h of holes.filter(h=>h[0]==s).sort((a,b)=>a[1]-b[1])){S.push([s*B.w,z,s*B.w,h[1]]);z=h[2]}S.push([s*B.w,z,s*B.w,B.l])}return S};
+const barnSeg=segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),cabinSeg=segOf(CABIN),SEG={barn:barnSeg,cabin:cabinSeg};
 /* horizontal collision: slide around trunks, walls, posts */
 /* young trees in the undergrowth are small, but they are still in the way */
 function sapsNear(x,z,f){const a=floor(x/TL),b=floor(z/TL);for(const i of x-a*TL<.7?[a,a-1]:a*TL+TL-x<.7?[a,a+1]:[a])for(const j of z-b*TL<.7?[b,b-1]:b*TL+TL-z<.7?[b,b+1]:[b]){const t=tile(i,j);if(!t.sap)t.sap=t.o.filter(o=>o[0]==5||o[0]==8);for(const o of t.sap)f(o)}}
@@ -111,7 +126,7 @@ const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['lamp',1.65,.2,.24,.85,.85],['camp',
 /* (only a real push is written back: p*k/k is not always p to the last bit, and a ragdoll reads any change as a collision that eats its speed) */
 const clearOf=(p,r,k)=>{const w=collide([p[0]*k,p[1]*k,p[2]*k],r*k),x=w[0]/k,z=w[2]/k;if(abs(x-p[0])>1e-7||abs(z-p[2])>1e-7){p[0]=x;p[2]=z}return p};
 function collide(p,rad){collide.n=null;if(rad<.5&&rad>.2)sapsNear(p[0],p[2],o=>{const dx=p[0]-o[1],dz=p[2]-o[3],d=hypot(dx,dz),R=.05+o[4]*.2+rad*.6;if(d<R&&d>1e-4&&p[1]<o[2]+2){p[0]=o[1]+dx/d*R;p[2]=o[3]+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=1}});treesNear(p[0],p[2],t=>{if(p[1]>t.y+t.H*.6)return;const dx=p[0]-t.x,dz=p[2]-t.z,d=hypot(dx,dz),R=t.r*1.05+rad;if(d<R&&d>1e-4){p[0]=t.x+dx/d*R;p[2]=t.z+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=t.r<.13}});
- const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),R=rad+(s.t=='cabin'?.15:.06);if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
+ const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),th=s.t=='cabin'?.15:.06,R=th+(t>0&&t<1||abs(a+X*t)>HOUSE[s.t].w-.01&&abs(b+Z*t)>HOUSE[s.t].l-.01?rad:/* the edge of a doorway or a hole: shoulders turn, and only the body itself has to clear it (a door more than a metre wide let you through in its middle third) */rad>.35?rad*.78:min(rad,.2));if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
   if(s.t=='lamp'){const D=hypot(u,w),R=rad+.12;if(D<R&&D>1e-4){u*=R/D;w*=R/D;ch=1}}/* solid boxes: you stop at their sides unless you are already up on them */for(const[t,x,z,X,Z,top]of BOXES)if(t==s.t&&p[1]<s.h+top-.3){const a=u-x,b=w-z,r=min(rad,.45),px=X+r-abs(a),pz=Z+r-abs(b);if(px>0&&pz>0){if(px<pz)u+=(a<0?-1:1)*px;else w+=(b<0?-1:1)*pz;ch=1}}if(ch){const q=toW(s,u,w),x=q[0]-p[0],z=q[1]-p[2],d=hypot(x,z);if(d>1e-4){collide.n=[x/d,z/d];collide.thin=0}p[0]=q[0];p[2]=q[1]}}
  propCollide(p,rad,collide);
  /* past the rim there is only the drop; this bound is far out over the chasm */const D_=hypot(p[0],p[2]),M_=WORLD_R+90;if(D_>M_){p[0]*=M_/D_;p[2]*=M_/D_}return p}
@@ -141,7 +156,7 @@ function terrainMesh(c,n){const w=n+3,st=CH/n,W=w+2,ox=c.cx*CH,oz=c.cz*CH,H=new 
 /* undergrowth tiles */
 const tiles=new Map(),TL=16;
 function tile(tx,tz){const k=tx*8192+tz;let t=tiles.get(k);if(t){t.use=chunkClock;return t}const r=rng((hsh(tx,tz,60)*4e9)>>>0),o=[];const n=15,c=TL/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx*TL+(i+r())*c,z=tz*TL+(j+r())*c,a=r(),b=r(),yw=r()*TAU,d=n2(x/13+7,z/13),e=n2(x/22,z/22+30);let ty=-1,s=1;const[g]=a<.9?regionAt(x,z):[reg(0,0)];const st=structAt(x,z);if(st){const[u,w]=toLoc(st,x,z);if(HOUSE[st.t]&&abs(u)<HOUSE[st.t].w+.4&&abs(w)<HOUSE[st.t].l+.4||st.t=='wreck'&&abs(u)<1.1&&abs(w)<2.4||st.t=='camp'&&hypot(u-1,w)<3)continue}
-  const open=RT[g.t].clr>30;if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=.7+b*.8}else if(a>.945){ty=4;s=.06+b*.16}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
+  const open=RT[g.t].clr>30&&!FLD.on,fg=FLD.on?fieldGrow(x,z,a,b):undefined;if(fg===0)continue;if(fg){ty=fg[0];s=fg[1]}else if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=.7+b*.8}else if(a>.945){ty=4;s=.06+b*.16}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
   if(ty<0)continue;const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-32,-13,re)){if(b>.34)continue;ty=4;s=.04+b*.7}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);/* nothing grows out of a rock face */if(hypot(nx,nz)>1.25)continue;const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?.0:.02)-(ty==3?0:min(.2,.34*max(0,hypot(nx,nz)-.25)*s))/* on a steep side its foot is in the ground, not over it */,z,s,q,b])}
- t={o,use:chunkClock};tiles.set(k,t);return t}
+ if(FLD.on)fieldTile(tx,tz,o);t={o,use:chunkClock};tiles.set(k,t);return t}
 

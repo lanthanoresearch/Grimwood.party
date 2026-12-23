@@ -113,6 +113,10 @@ console.log('  in the woods (None, Normal, Plenty):', JSON.stringify(world));
 check(world[0].rounds + world[0].shells == 0 && world[0].gun == 0, 'Ammunition: None leaves no ammunition and empty guns');
 check(world[1].rounds > 0 && world[1].shells > 0 && world[1].med > 0, 'Normal puts rounds, shells and first-aid kits in the woods');
 check(world[2].rounds + world[2].shells > world[1].rounds + world[1].shells, 'Plenty puts more');
+/* a box that does not fit whole: what is over stays where it lies, not one round more or less */
+const over = J(`(()=>{const h=G.me,p=pkOf(h),was=p.sg,I=G.items;p.sg=PK_MAX.sg-3;const it={id:G.nid++,k:'shells',n:8,p:[...h.pos]};G.items=[...I,it];takeItem(h,it);
+  const r={got:p.sg-(PK_MAX.sg-3),left:G.items.includes(it)?it.n:0,sent:G.dirty.get(it.id)===it,full:beltFull(h,it)};p.sg=5;takeItem(h,it);r.then=p.sg;r.gone=!G.items.includes(it)&&G.dirty.get(it.id)===null;G.items=I;p.sg=was;return r})()`);
+check(over.got == 3 && over.left == 5 && over.sent && over.full && over.then == 10 && over.gone, 'a box of 8 shells with room for 3: take 3, the other 5 stay lying there ' + JSON.stringify(over));
 
 /* --- 9. the monster's heat sight can be switched off --- */
 const mnv = J(`(()=>{const m=monsters()[0];m.pow=0;m.ai=null;G.setup.opt={...G.setup.opt,mnv:false};const I={...IDLE,q:1};simStep(1/30,{[m.id]:I});const off=m.pow;G.setup.opt.mnv=true;m.pow=0;simStep(1/30,{[m.id]:{...IDLE,q:1}});return[off,m.pow]})()`);
