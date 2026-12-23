@@ -258,7 +258,7 @@ Round 3 (merged with the live game: hold, tap or open mic, the button alone says
   page, leaving and switching voice off end a press or a tap for good: it never comes back on by itself. A microphone
   that arrives after you let go is let go of.
 - **What it costs.** Every press starts the device, not only the first. The game's own part of that is about 20 ms
-  (`ptt-press`: 94-103 ms from the press to the ear, 70-86 ms for words after it, "no change" and masks). The device's
+  (`ptt-press`: 86-110 ms from the press to the ear, 64-86 ms for the words after it, "no change" and masks, two runs). The device's
   part: about 0.1 s here with a real (virtual) sound card through PulseAudio; a phone or a Bluetooth headset can take
   longer and could not be measured. The button says "Mic starting" for that time. An open mic has none of it. Keeping the
   microphone open for some seconds after each press would take it away again: `MIC_TAIL` in 96e.
