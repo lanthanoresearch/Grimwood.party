@@ -54,7 +54,7 @@ button:disabled{cursor:default}
 /* the points (93-customize ptsBar): one line at the top of Body and Feats that stays while the list scrolls under it. Its top
    sits on the very edge of the list (--cpt is the list's own padding), so nothing ever shows above it */
 .pbar{position:sticky;top:calc(-1*var(--cpt,8px));z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:calc(-1*var(--cpt,8px)) -18px 0;padding:11px 18px 9px;background:#090b0a;border-bottom:1px solid rgba(236,229,214,.14);white-space:nowrap;line-height:1.25}
-.pbn{font:400 19px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}.pbl{font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}.pbl.some{color:var(--amber)}
+.pbn{font:400 19px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}.pbl{flex:1;text-align:right;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}.pbl.some{color:var(--amber)}
 /* ready-made people and the dice (readyUI): two short rows of names */
 .ready{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 0 6px}
 .ready button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 4px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:14.5px;line-height:1.1;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
