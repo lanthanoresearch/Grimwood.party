@@ -293,7 +293,8 @@ function wilHost(dt) {
   for (const g of WIL.g) {
     if (!g || !g.awake || g.an.some(q => !q.ok && !q.gone)) continue;
     const k = WILS[g.i].k, M = WILM[k], an = g.an.filter(q => !q.gone); if (!an.length) continue;
-    const running = an.some(q => q.o.act == 'flee'); if (T < g.t || running && T - g.t < 5) continue;
+    /* (a flight whose way is still being worked out is a flight too: nothing may stop it to stare) */
+    const running = g.m == 1 && T < g.t + 1.5 || an.some(q => q.o.act == 'flee' || g.m == 1 && q.wt); if (T < g.t || running && T - g.t < 5) continue;
     let al = -dt * .25, who = null, wd = 1e9, flee = 0, from = [0, 0], look = null, hark = null, hot = null;
     for (const e of E) {
       let d = 1e9, n = null; for (const q of an) { const u = hypot(q.o.x - e.pos[0], q.o.z - e.pos[2]); if (u < d) { d = u; n = q } }
@@ -321,7 +322,8 @@ function wilHost(dt) {
     if (look && k != 'rabbit' && !running && T > g.tf + g.D + 1.5) {
       const dl = g.dl + (g.D ? g.D - .4 : 0), D = lerp(2.5, 6, h3(T * 7 | 0, g.i, 1));
       wilSay(g.i, {...wilRec(g), dl: r2(dl), tf: r2(T), D: r2(D), w: look.id});
-    } else if (look && g.D && T < g.tf + g.D && g.w == look.id && T > g.tf + g.D - .5 && g.D < 28) wilSay(g.i, {...wilRec(g), D: r2(g.D + 3)});
+    /* and go on staring; not once their clock has begun to move again (its last .4 s), that would set it back */
+    } else if (look && g.D && T < g.tf + g.D - .42 && g.w == look.id && T > g.tf + g.D - .9 && g.D < 28) wilSay(g.i, {...wilRec(g), D: r2(g.D + 3)});
   }
   wilArrive(E, dt); wilLifeHost(E, loud);
 }

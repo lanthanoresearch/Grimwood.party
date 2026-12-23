@@ -4,7 +4,7 @@
      node scripts/test-wildlife-play.mjs outDir [frames] [q=low|med|high] */
 import { createRequire } from 'node:module'; import { mkdirSync } from 'node:fs'; import { resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright'), A = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
-const out = resolve(process.argv[2] || '.wildlife-play'), N = +(process.argv[3] || 40); mkdirSync(out, { recursive: true });
+const out = resolve(process.argv[2] || ".wildlife-play"), N = parseInt(process.argv[3]) || 40; mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
 const p = await b.newPage({ viewport: { width: 480, height: 300 } }), errs = []; p.setDefaultTimeout(900000); let bad = 0;
 p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() == 'error' || m.type() == 'warning' && !/GPU stall due to ReadPixels/.test(m.text())) /* (that one is the screenshots) */ errs.push(m.type() + ': ' + m.text()) });

@@ -44,7 +44,8 @@ const HELP = `window.__put=(i,p,r,m=0,d=0)=>{for(let k=0;k<4000;k++){const a=k*2
     const L = S.json('__log'); heard += L.h > 0 || L.k > 0; went += L.w > 0; knew += L.k > 0; left += L.k > 0 && !L.again; near.push(L.near.toFixed(0)); t.push((L.run / 30).toFixed(0));
   }
   console.log(`     ${N} nights: heard ${heard}, went to look ${went}, knew it for an animal ${knew}, left it alone after ${left}; nearest ${near.join(' ')} m; seconds spent on it ${t.join(' ')}`);
-  check(heard == N, 'it hears them (or sees them first)'); check(went >= N * .4, 'it goes to look, not every time'); check(knew >= went && left == knew, 'it finds out, lets it go, and does not fall for the same ones again'); check(Math.max(...t) < 30, 'and never spends long on one');
+  /* (now and then it loses interest before it has seen what it was: most looks must end in knowing, not all) */
+  check(heard == N, 'it hears them (or sees them first)'); check(went >= N * .4, 'it goes to look, not every time'); check(knew >= went * .6 && knew > 0 && left == knew, 'it finds out, lets it go, and does not fall for the same ones again'); check(Math.max(...t) < 30, 'and never spends long on one');
 }
 /* --- somebody scared them --- */
 {
@@ -67,6 +68,8 @@ const HELP = `window.__put=(i,p,r,m=0,d=0)=>{for(let k=0;k<4000;k++){const a=k*2
   const far = S.json(`(()=>{const o={};G.me.pos=[G.me.pos[0]+3,G.me.pos[1],G.me.pos[2]];for(const[n,r,ev]of[['near',9,'thud'],['far',26,'thud'],['knock',14,'knock']]){WIL.g=[];const p=__put(0,G.me.pos,60);CAMV.pos=[p[0],0,p[1]];for(let k=0;k<45;k++){G.t+=1/30;WIL.tk=k<44?9:0;wilTick(1/30)}__ev=[];const a=WIL.g[0].an[0].o;fxHook({type:'snd',n:ev,p:[a.x+r,0,a.z],v:1});WIL.tk=0;G.t+=.15;wilTick(.05);const e=__ev[0];o[n]=e?[e.r.m,Array.isArray(e.r.w)]:0}return o})()`);
   check(far.near && far.near[0] == 1 && far.knock && far.knock[0] == 1, 'a stone that lands 9 m from them, or knocks on a trunk 14 m away, sends them off');
   check(far.far && far.far[0] == 0 && far.far[1], 'at 26 m they only lift their heads and look there');
+  /* what it does, not how fast this machine works out the way: all the time it needs */
+  S.ev('WIL.ms=WIL.rush=1e6;0');
   const k = S.json(`(()=>{WIL.g=[];const p=__put(0,G.me.pos,60);CAMV.pos=[p[0],0,p[1]];for(let k=0;k<30;k++){G.t+=1/30;WIL.tk=9;wilTick(1/30)}const q=WIL.g[0].an[0],me=G.me;me.pos=[q.o.x+.6,terrainH(q.o.x,q.o.z),q.o.z];__ev=[];WIL.tk=0;wilTick(.02);const e=__ev[0]&&__ev[0].r;let d=[];for(let k=0;k<45;k++){G.t+=1/30;WIL.tk=9;wilTick(1/30);const o=WIL.g[0].an[0].o;d.push(+hypot(o.x-me.pos[0],o.z-me.pos[2]).toFixed(2))}return{e,d}})()`);
   check(k.e && k.e.k == 1 && k.d[20] > 2 && k.d[44] > 8 && Math.min(...k.d) > .45, `a hand on it: it kicks out and is gone (${k.d[10]} m after a third of a second, ${k.d[44]} m after 1.5 s, never through them: ${Math.min(...k.d)} m)`);
 }

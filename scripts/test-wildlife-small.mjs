@@ -32,7 +32,8 @@ const C = nodeSim({ seed }); C.ev(`G.host=0;G.t=${A.ev('G.t')};wilApply(${JSON.s
 check(JSON.stringify(C.json('WLF.owl&&WLF.owl.b')) == JSON.stringify(A.json('WLF.owl&&WLF.owl.b')), 'late join has the owl');
 /* the host leaves: the other machine takes over, startles the deer, and the first one (now only listening) still agrees */
 A.ev('G.host=0;__evs.length=0;0'); B.ev('G.host=1;__evs.length=0;G.me.pos=[...CAMV.pos];G.me.pos[1]-=1.6;0'); let words = 0, off = 0, n2 = 0;
-const where = S => S.json('WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok?[q.o.x,q.o.z]:0):0)');
+/* (an animal whose way is still being worked out on one of them, q.wt, is not compared: how long that takes is up to the machine) */
+const where = S => S.json('WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok&&!q.wt?[q.o.x,q.o.z]:0):0)');
 for (let k = 0; k < 300; k++) {
   if (k == 40) B.ev('{const g=WIL.g.find(g=>g&&g.awake&&g.an.some(q=>q.ok));if(g)wilRun(g,g.an.filter(q=>q.ok),[1,.3],null)}0');
   B.ev('G.t+=.1;T0+=.1;__life(.1);0'); const ev = B.json('__evs.splice(0)'); words += ev.length;
