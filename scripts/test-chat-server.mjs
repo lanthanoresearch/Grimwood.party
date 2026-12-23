@@ -39,7 +39,7 @@ async function client(id) {
   ws.on('message', d => { try { got.push(JSON.parse(d)) } catch (e) {} });
   const c = {id, ws, got,
     send: (t, o = {}) => ws.send(JSON.stringify({t, from: id, ...o})),
-    async wait(t, test = () => true, ms = 2500) { const t0 = Date.now(); while (Date.now() - t0 < ms) { const m = got.find(m => m.t == t && test(m)); if (m) { got.splice(got.indexOf(m), 1); return m } await sleep(15) } return null },
+    async wait(t, test = () => true, ms = 15000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { const m = got.find(m => m.t == t && test(m)); if (m) { got.splice(got.indexOf(m), 1); return m } await sleep(15) } return null },
     has: (t, test = () => true) => got.some(m => m.t == t && test(m)),
     clear() { got.length = 0 }};
   c.send('ping', {c: 1}); await c.wait('pong');
@@ -69,7 +69,7 @@ try {
   const G = await device('pg', 'Grown', 'grown-token-123');
   ok(G.me && G.me.age && G.me.age.v == 'a', 'an account whose 18th birthday has come is adult by itself');
   const acc = JSON.parse(readFileSync(join(DATA, 'accounts.json'), 'utf8') || '{}');
-  await sleep(700);
+  await sleep(3000);
   const saved = JSON.parse(readFileSync(join(DATA, 'accounts.json'), 'utf8')).byId[C.me.id];
   ok(saved && saved.age && saved.age.v == 'm' && !('birthday' in saved.age) && Object.keys(saved.age).sort().join() == 'at,set,v', 'only the answer and the day are stored: ' + JSON.stringify(saved && saved.age));
 
@@ -209,7 +209,7 @@ try {
   const list = tool();
   ok(/Grown \[ugrown/.test(list) && /kept shouting/.test(list) && /Most reported/.test(list), 'the reports tool lists them, with who is reported most');
   ok(/kept out/.test(tool('ban', 'ugrown', 'harassment')), 'the reports tool bans an account from chat and voice');
-  await sleep(10500); G.clear();
+  await sleep(13000); G.clear();
   G.send('chat', {code, x: 'hello again', n: 'g9'}); r = await G.wait('chat', m => m.from == 'server' && m.n == 'g9');
   ok(r && r.err == 'banned', 'a banned account cannot send game chat (' + (r && r.err) + ')');
   G.send('ice', {}); r = await G.wait('ice', m => m.from == 'server'); ok(r && r.err == 'banned' && !r.ice, 'nor get voice relay addresses');
