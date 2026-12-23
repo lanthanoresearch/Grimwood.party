@@ -8,21 +8,22 @@
    - Who hears whom in a night: the living hunters are heard by the other people near them; a monster (any kind,
      alive or dead) is not a voice participant at all (owner msg 94: "they roar and that's it"): its voice is off for
      the night, it does not hear the hunters, and every page hangs up on it until the results (the server also
-     refuses voice signalling to and from it); the dead talk among the dead and still hear the living from where
-     they watch.
-   - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
+     refuses voice signalling to and from it); the dead say nothing until the night is over (owner msg 132) and still
+     hear the living from where they watch.
+   - Hold to talk (default; B, or the mic button on a phone), tap to start and tap to stop (owner msg 130), or an open
+     mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
    - What you would not be heard by is not even sent (the track is taken off that connection). */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, track: null, talk: false, ptt: false, open: false, selfMute: false, level: 0, floor: .004,
   ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
 const VOICE_R = 40;                       // metres: beyond this you hear nobody
 const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.own == id) || null : null);
-/* may speaker s be heard by listener l right now: 'flat' (lobby, the dead), 'near' (in the woods) or '' */
+/* may speaker s be heard by listener l right now: 'flat' (lobby, results), 'near' (in the woods) or '' */
 function vRule(s, l) {
   if (!chatNight()) return vcs('lobby') ? 'flat' : '';
-  const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es), lDead = !et || !alive(et);
+  const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es);
   if (es && es.mon || et && et.mon) return '';   // monsters neither talk nor hear (owner msg 94)
-  if (sDead) return lDead ? 'flat' : '';
+  if (sDead) return '';
   return 'near';
 }
 const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.state == 'down' ? .5 : 1.55), e.pos[2]];
@@ -132,7 +133,7 @@ function vLevel() {
 let vHold = 0;
 function vTalkTick() {
   const m = VC.mic; let talk = false;
-  if (m && VC.live && !VC.selfMute && !document.hidden) {
+  if (m && VC.live && !VC.selfMute && !document.hidden && !chatDead()) {
     const lv = VC.level = vLevel();
     if (vcs('mode') == 'open') {
       VC.floor = lv < VC.floor ? VC.floor * .85 + lv * .15 : Math.min(.03, VC.floor * 1.0012);   // the room's own noise: drops at once, creeps up (so talking on and on never mutes you)
@@ -278,15 +279,18 @@ function voiceStop() {
   for (const id of [...VC.peers.keys()]) vDrop(id);
   VC.vs = {}; VC.fail = {}; vMicStop(); VC.ptt = false; VC.talk = false; vMeUI(); vListUI();
 }
-/* push to talk: the key (held), the phone's mic button (held), or in open-mic mode the button mutes you */
+/* the key or the mic button: held to talk; tapped to start and tapped to stop (mode 'tap'); with an open mic the button mutes you */
 async function vPttDown() {
+  if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
+  if (chatDead()) { toast(CHAT_OUT, 4); return }
   VC.micNo = false;
   if (!VC.live) { const w = voiceWhy(); if (w) { toast(w, 4); return } voiceStart() }
   if (vcs('mode') == 'open') { VC.selfMute = !VC.selfMute; if (!VC.selfMute) await vMic(); vMeUI(); return }
   if (!await vMic()) return;
   VC.ptt = true; vTalkTick();
 }
-function vPttUp() { if (vcs('mode') != 'open') { VC.ptt = false; vTalkTick() } }
+function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
+function vPttEnd() { VC.ptt = false; vTalkTick(); vMeUI() }
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
@@ -295,7 +299,7 @@ addEventListener('keydown', e => {
   vPttDown();
 }, true);
 addEventListener('keyup', e => { if (e.code == pttKey()) vPttUp() }, true);
-addEventListener('blur', () => { if (VC.ptt) vPttUp() });
+addEventListener('blur', () => { if (VC.ptt) vPttEnd() });   // away from the game: never left talking
 
 /* ---------- every 50 ms: who may hear whom, from where, through what ---------- */
 /* walls between two points: the barn and cabin walls they cross (each structure's wall segments, in its own frame) */

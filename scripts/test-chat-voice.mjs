@@ -205,6 +205,7 @@ await put(X0 + 3, Z0, X0, Z0); await sleep(500);
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await settle();
 const Ld = await B.E(`__lvl(1000)`);
 ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
+ok(await B.E(`(()=>{const w=G.me.state;G.me.state='dead';const r=vRule(${JSON.stringify(ids.A)},Net.id),c=chatSend('x');G.me.state=w;return r===''&&c==CHAT_OUT})()`), 'nor do the dead hear each other, and they send no messages');
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='idle';0`);
 /* and A (on its own page, alive) does not send to someone it may not reach: the creature-only rule */
 ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunter is heard from where they stand');
@@ -231,6 +232,19 @@ ok(!await B.E(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`), 
 ok(await B.E(`(()=>{const w=G.phase,P=VC.peers.get(${JSON.stringify(ids.A)}),k=P.talk;P.talk=true;vListUI();const n=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase='lobby';vListUI();const r=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase=w;P.talk=k;vListUI();return r&&!n})()`), 'outside a night the talking light names who is talking');
 await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
+
+/* ---------- tap to start, tap to stop (owner msg 130); the button says it, no "You" on the screen ---------- */
+await A.E(`vModeSet('tap');0`); await sleep(200);
+ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: silent until the first tap');
+await A.E(`vPttDown().then(()=>vPttUp());0`); await A.until(`VC.talk`, 'tap: one tap and let go, and you talk', 8000); await sleep(400);
+ok(await A.E(`VC.talk&&/Talking/.test($('vBt').textContent)&&$('vB').classList.contains('on')&&!$('vB').hidden`), 'tap: still talking after letting go, and the button says so');
+ok(await A.E(`!$('vT').children.length`), 'your own talking puts nothing else on your screen');
+await A.E(`vPttDown().then(()=>vPttUp());0`); await sleep(300);
+ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: the second tap stops it');
+await A.E(`vPttDown();0`); await A.until(`VC.talk`, 'tap: on again', 8000); await A.E(`dispatchEvent(new Event('blur'));0`); await sleep(150);
+ok(await A.E(`!VC.talk`), 'tap: leaving the window stops it');
+await A.E(`vModeSet('ptt');vPttDown();0`); await A.until(`VC.talk`, 'hold: talking while held', 8000); await A.E(`vPttUp();0`); await sleep(150);
+ok(await A.E(`!VC.talk&&$('vB').hidden`), 'hold: letting go stops it, and the button leaves a computer\'s screen');
 
 /* ---------- leaving: the game's chat is gone ---------- */
 await B.E(`leaveGame()`);

@@ -108,20 +108,18 @@ try {
   for (let i = 0; i < 10; i++) A.send('chat', {code, x: 'spam ' + i, n: 's' + i});
   await sleep(300); n = B.got.filter(m => m.t == 'chat' && m.from == 'pa').length; B.clear();
   ok(n == 6 && A.has('chat', m => m.err == 'fast'), 'a flood is slowed: ' + n + ' of 10 went through');
-  /* dead players' chat is marked for the dead */
-  await sleep(8100); B.send('chat', {code, x: 'I died', k: 'dead', n: 'b1'}); r = await A.wait('chat', m => m.from == 'pb');
-  ok(r && r.k == 'dead', 'a dead player\'s line is marked for the dead only');
-  /* in a night the server keeps the dead's lines among the dead (the host's 'lob' says who is dead) */
+  /* the dead say nothing in a night (owner msg 132): the server refuses them (the host's 'lob' says who is dead) */
+  await sleep(8100);
   const lobP = [{id: 'pa', name: 'Ada', fc: A.me.fc}];
-  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pb']});
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pb', 'pg']});
   await sleep(200); for (const c of [A, B, G]) c.clear();
   B.send('chat', {code, x: 'it is by the well', k: 'all', n: 'b2'}); r = await B.wait('chat', m => m.from == 'server' && m.n == 'b2'); await sleep(150);
-  ok(r && r.ok && r.got === 0 && !A.has('chat', m => m.from == 'pb') && !G.has('chat', m => m.from == 'pb'), 'in a night the living never get a dead player\'s line, even one sent as "all"');
-  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pb', 'pg']});
-  await sleep(200); B.send('chat', {code, x: 'it is by the well', k: 'all', n: 'b3'}); r = await G.wait('chat', m => m.from == 'pb');
-  ok(r && r.k == 'dead' && !A.has('chat', m => m.from == 'pb'), 'another dead player gets it, marked for the dead');
+  ok(r && r.err == 'dead' && !A.has('chat', m => m.from == 'pb') && !G.has('chat', m => m.from == 'pb'), 'in a night a dead player\'s line is refused and reaches nobody, living or dead');
   A.send('chat', {code, x: 'where?', n: 'a3'}); r = await B.wait('chat', m => m.from == 'pa');
-  ok(r && r.k == 'all', 'the dead still read the living');
+  ok(r && r.k == 'all', 'the dead still get what the living write');
+  A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pg']});
+  await sleep(200); B.send('chat', {code, x: 'back on my feet', n: 'b3'}); r = await A.wait('chat', m => m.from == 'pb');
+  ok(r && r.k == 'all', 'someone who comes back to life writes again');
   /* ---- the monsters never chat or talk in a night (owner msg 94); the host's 'lob' lists them like the dead ---- */
   await sleep(1400);
   A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: [], mons: ['pg']});
