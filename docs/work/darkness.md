@@ -199,9 +199,10 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   tenth sooner, so a torch, a flashlight or a fire never shows more on Pitch black than on Very dark (measured patch by patch). What has
   no light on it is held back by how pale it is too, or a white shirt would hang in the black by itself;
   goggles and the creature's sight keep a reach of their own (Rn, WX.fd2n), and a flash of lightning opens the whole wood.
-- Measured (test-pitch-black, 844x390, how far somebody without a light stands out, in levels of 255): at 1 m 3.8, 1.5 m
-  2.8, 2.5 m 1.8, 4 m and beyond under 1 (the grain); the whole picture 2.2 on average. With a torch 40 at 4 m and 15 at 8 m,
-  a flashlight 25 at 14 m, somebody by a fire 54 at 16 m, lightning 16 at 14 m, goggles 45 at 10 m.
+- Measured (test-pitch-black, 844x390, how far somebody without a light stands out, in levels of 255): at 1 m 4.3, 1.5 m
+  3.2, 2.5 m 1.8, 4 m and beyond under 1 (the grain); the whole picture 2.2 on average. With a torch 36 at 4 m and 7 at 8 m,
+  a flashlight 28 at 6 m and 3 at 14 m, somebody by a fire 42 at 16 m, lightning 12 at 14 m, goggles 59 at 10 m.
+- Watching others when dead: the eyes start afresh when the view jumps, and the lift the dead get fades out near lights.
 - Goggles through your own eyes: their own infrared beam piled up into a white disc that hid whatever you looked at, on every
   night. The haze of your own beam is gone and the tube holds back where it is bright all round (30-render uOwn, ng; 35-heat).
 - The AI sees as little (53-sense pitchNow: seeReach, senseLight, openDark; 31-weather nightLight; 53d wildSeen): a still, unlit

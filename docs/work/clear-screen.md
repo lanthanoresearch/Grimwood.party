@@ -40,6 +40,8 @@ Owner message 133 (verbatim in docs/OWNER_REQUESTS.md; read it whole). This spec
 - One fact stands in one place: distances and countdowns are on the task's line only, not in the notes as well.
 - The big words stand in the middle (`ctr`: broken into more lines between the task and the corner buttons rather than pushed to
   one side) and a prompt stays low (`up`: smaller and narrower before it goes above the middle of the view).
+- Measuring words lays the page out, so each wording is measured once and remembered (`PLC.sz`); placing the same words again costs
+  one layout.
 - What you carry: nothing, unless Settings, Game, "Show what you carry" is on (`S.carry`, `86c-carry.js`). The prompts do not say it
   either: they name what you can do and what lies there ("Hold to treat your wound", "Hold to take a flame from the fire", "Take pitchfork
   · needs both hands"), never what is in your hands, on your belt or on your back. Taking the shotgun off your back has no

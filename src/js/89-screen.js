@@ -6,7 +6,7 @@
    waits, unseen, until there is some. The lasting ones come first, so a passing word never pushes them about.
    Nothing is measured per frame: the browser says when a box appeared, went or changed its size (ResizeObserver), and
    only then is everything placed again. In the menus the boxes that are shared with them go back to their own CSS. */
-const PLC = {on: false, dirty: true, R: new Map(), obs: [], seen: new WeakSet(), ring: 0, key: ''};
+const PLC = {on: false, dirty: true, R: new Map(), sz: new Map(), obs: [], seen: new WeakSet(), ring: 0, key: ''};
 const PLC_GAP = 6;
 /* id, home(w, h, V) = where its top left corner would like to be, kx/ky: what a pixel away from there costs, across
    and down (a big kx keeps it in its column); up: how much dearer higher than its home is than lower (a prompt stays low); ctr: its words
@@ -78,7 +78,7 @@ function scrShown(q, e) {
 function scrPhone() { if ($('ph').hidden || PH.st == 'down') return null; const g = phGeo(); return [g.x + g.Wd * .13, g.y + 6, g.x + g.Wd * .87, g.V] }
 /* tight: a second and a third try, when the big words, a prompt or the ground's panel found no room: the task's longer
    note waits for them, then the list of what you carry too */
-function scrPlace(tight) {
+function scrPlace(tight, again) {
   tight = tight | 0; document.body.classList.toggle('scrt', tight > 0); document.body.classList.toggle('scrt2', tight > 1);
   const on = scrActive();
   if (on != PLC.on) { PLC.on = on; document.body.classList.toggle('scr1', on) }
@@ -106,19 +106,30 @@ function scrPlace(tight) {
     if (!scrShown(it, e)) { if (e.classList.contains('scrw')) e.classList.remove('scrw'); continue }
     /* clear of the middle; with no such room, the same words smaller; then clear of the point you aim at. (While the
        ring of sounds is on nothing lies over it: it draws in for as long as the room is needed) */
-    let w, h, p;
-    const fit = (O, kx = it.kx) => { w = Math.ceil(e.offsetWidth); h = Math.ceil(e.offsetHeight); const [x, y] = it.home(w, h, V); return scrSpot(V, O, w, h, x, y, kx, it.ky, it.up) };
+    let w, h, p, sm = 0, mw = 0;
+    const flex = it.ctr || it.up, key = flex ? [it.id, V.W, V.H, S.txt, S.size, TOUCH, e.innerHTML].join('|') : '';
+    const wear = () => {
+      if (e.classList.contains('scrs') != !!sm) e.classList.toggle('scrs', !!sm);
+      if (flex) { const v = mw ? mw + 'px' : ''; if (e.style.getPropertyValue('--mw') != v) if (mw) e.style.setProperty('--mw', v); else e.style.removeProperty('--mw') }
+    };
+    /* measuring words means laying the page out: the same words the same way are measured once and remembered */
+    const size = () => {
+      const k = key + '|' + sm + '|' + mw; let z = flex && PLC.sz.get(k);
+      if (!z) { wear(); z = [Math.ceil(e.offsetWidth), Math.ceil(e.offsetHeight)]; if (flex) { if (PLC.sz.size > 300) PLC.sz.clear(); PLC.sz.set(k, z) } }
+      [w, h] = z;
+    };
+    const fit = (O, kx = it.kx) => { const [x, y] = it.home(w, h, V); return scrSpot(V, O, w, h, x, y, kx, it.ky, it.up) };
     /* is that a good place? The big words in the middle, a prompt low: a place that is not is only taken when nothing
        else will do */
     const good = () => p && (it.ctr ? abs(p[0] + w / 2 - V.cx) < 12 && h < V.h * .45 : it.up ? p[1] > V.cy - h / 2 : true);
     /* one way to stand: sm: the same words smaller; k: broken into lines, at most this part of their width; m: how much of
        the clear middle is left */
-    const ways = (sm, k, m, kx) => {
-      e.classList.toggle('scrs', !!sm); if (it.ctr || it.up) { if (k < 1) e.style.setProperty('--mw', round(k * wide) + 'px'); else e.style.removeProperty('--mw') }
+    const ways = (s, k, m, kx) => {
+      sm = s; mw = flex && k < 1 ? round(k * wide) : 0; size();
       return p = fit(it.mid ? L : [...L, m < 1 ? sq(q * m) : mid], kx);
     };
     let wide = 0, one = null; ways(0, 1, 1); wide = w;
-    if (!good() && (it.ctr || it.up)) {
+    if (!good() && flex) {
       /* the first good one of these; with none, the one nearest the middle */
       const T = it.ctr ? [[0, .8, 1], [0, .64, 1], [0, .5, 1], [0, .4, 1], [1, 1, 1], [1, .64, 1], [1, .5, 1], [1, .4, 1], [1, .36, 1], [0, 1, 1, 9], [1, .95, 1, 9]] : [[1, 1, 1], [1, .7, 1], [1, 1, .75], [1, .7, .75], [1, 1, .5], [1, .7, .5], [1, .5, .5]];
       let bad = 1e9; const off = () => abs(p[0] + w / 2 - V.cx) + 2 * max(0, h - V.h * .25);
@@ -128,7 +139,10 @@ function scrPlace(tight) {
     }
     if (!p) { ways(1, 1, 1); if (!p && !S.hear) p = fit([...L, core]) }
     if (!p && S.hear) for (const k of [.75, .5]) if (!p && (p = fit([...L, sq(q * k)]))) mid = sq(q *= k);
-    if (!p && tight < 2 && (it.id == 'msg' || it.id == 'gnd' || it.id == 'pr')) return scrPlace(tight + 1);
+    if (!p && tight < 2 && (it.id == 'msg' || it.id == 'gnd' || it.id == 'pr')) return scrPlace(tight + 1, again);
+    wear();
+    /* (remembered wrongly, a font that came in late: once more, measured afresh) */
+    if (flex && !again && (Math.ceil(e.offsetWidth) != w || Math.ceil(e.offsetHeight) != h)) { PLC.sz.clear(); return scrPlace(0, 1) }
     if (e.classList.contains('scrw') == !!p) e.classList.toggle('scrw', !p);
     if (!p) continue;
     const l = round(p[0]) + 'px', t = round(p[1]) + 'px';
