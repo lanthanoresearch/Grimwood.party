@@ -102,5 +102,16 @@ This is how it is now; where the lines above differ, these count.
 - Going in: straight in with a plain screen; the code screen only for a game that needs its code (`94d-join-go.js`).
 - How much of everything: six amounts from none to a lot, as numbers of things in the whole woods (`39c-amounts.js`), one
   row for all beside the map and each its own under Advanced. The lands were measured and set right (`MAP_KIND2`).
+- The public game takes people in for longer than any other: in Last man standing somebody new takes over from a bot that is
+  still up (as many are left as before), in Objectives until somebody has got out. When it takes nobody in any more its host
+  says so (`lob` cfg `shut`), and the card and the way in say you are in the next one, as soon as this one ends.
+- Objectives never gives the same job twice running: with few buildings the jobs go out into the woods (a box to dig up, a
+  beacon, lanterns to look at), and the plain flares are the rarest of them.
+- A night without a length is paced like a fifteen-minute one (the AI monster's rests between attacks, 50-ai).
+- Farmland (`20b-fields.js`): a patchwork of rectangular fields with hedges, tree rows and fences between them: corn that hides
+  a standing person, stubble with bales, ploughed land, uncut grain, pasture, orchards, a wood left here and there. You start
+  in a stubble field with a barn in sight and corn to the west. Water, cliffs and steep hills keep their trees. The ground is
+  drawn by the terrain shader from a small table of the fields (`FLD_GLSL`), near plants are undergrowth, corn further off is
+  plain cards. Setups from before make the land they always made.
 - Tests: `test-mode-rules`, `test-public-clock`, `test-amounts` (Node), `test-join-ways`, `test-modes-live` part 2 (real
   browsers); `scripts/survey-lands.mjs` measures the lands.
