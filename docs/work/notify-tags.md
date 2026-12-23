@@ -44,3 +44,8 @@ Lobby, friends, open games, menu during a night, results, recent players, invite
 - Server tests: choices x quiet hours (over midnight, two time zones, the day summer time starts and ends), chosen friends, mute, limits; nothing leaks to the friend.
 - Pictures of every list with 1, 8 and 16 people, long names, every mix of role, relation and state, at 360x640, 844x390, 1280x720. A fresh reviewer answers in one look:
   who is the monster, who hosts, who is my friend, who has not come yet.
+
+## Owner message 135: no notifications while you are playing
+- The app's notifications (push, the ones you turn on) never come in on a device that is in a game, and not on your other devices
+  either while you play. The server does not send them to someone in a game; the service worker drops one that arrives
+  while the game page is open and visible. What was missed waits quietly inside the game (the bell, the phone's number).

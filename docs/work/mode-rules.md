@@ -48,6 +48,7 @@ parts. gear-rules.md has the gear, clear-screen.md the HUD, chat when dead, brig
   there you join. Every way in, tested with real browsers against the server: list, public, friend, invite, link, code.
 
 ## Rules
+- Power items allowed or not (message 134; today's sKit row) belongs to stream/gear-rules: leave that row alone.
 - lobby-host (branch stream/lobby-host, nearly done) changes who hosts each game and the "do you want to join" lines: read its
   diff in src/js/94-play-flow.js and server/ first and keep out of its way; do not undo it.
 - Update docs/PROTOCOL.md, docs/work/modes.md and the tests of modes; keep an old server and a new page (and the other way
