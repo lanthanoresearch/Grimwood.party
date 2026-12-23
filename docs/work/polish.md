@@ -228,3 +228,7 @@ than on flat ground (on the rock or along it, not propped up), and about 1 creat
 - Someone who dies right on top of the creature's foot takes about 3 s to come to rest instead of 2 (`test-settle seed=3 only=shot,head,claw,bled`:
   bled). Slid off it at once, they would lie still in time.
 - Someone crouching who just goes limp may keep a knee up that tips over late: 12 of 40 still moved after 2 s (18 before).
+
+## Climbing: what is left (found with test-climb-crooked n=8 world=CLIMB1,...,CLIMB6: 46 trees)
+- Two trees of CLIMB3 (species 10 and 9) are missed by the test's leap from every side it tries, so the catch is not measured there; one catch
+  in CLIMB6 lets the hips swing out for a single frame. The gate's set (three worlds, five trees each) is clean.

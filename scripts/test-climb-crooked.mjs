@@ -7,17 +7,20 @@
 // tight band, so no limb or body floats in the air beside a leaning trunk), and saves a frame sequence per tree.
 // The numbers run in Node without a browser (lib-node-game: a seeded night, the same every time); shots=1 runs it in the
 // browser and takes the pictures.
-// Usage: node scripts/test-climb-crooked.mjs [n=trees] [seed=N] [shots=1] [out=dir]
+// Usage: node scripts/test-climb-crooked.mjs [n=trees] [seed=N] [world=CODE,CODE] [shots=1] [out=dir]
 import {bootNode} from './lib-node-game.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
-const N = +arg('n', '8'), SHOTS = arg('shots', '') == '1', SEED = +arg('seed', '1');
+const N = +arg('n', '5'), SHOTS = arg('shots', '') == '1', SEED = +arg('seed', '1');
 const g = SHOTS ? await (await import('./lib-gp.mjs')).boot({out: arg('out', '.shots-gp/climb-crooked'), role: 'm', w: 520, h: 520, seed: SEED}) : await bootNode({role: 'm', seed: SEED});
 /* (nobody else thinks: only its own body is measured) */
 await g.E(`window.__NOPOST=1;for(const e of G.ents)e.ai=null;0`);
+let worst = {hand: 0, foot: 0, pel: 0, out: 0}, fails = 0;
+/* several worlds: which trees stand near the start is a matter of the world, and one of them shows only so many shapes */
+for (const world of arg('world', 'CLIMB1,CLIMB2,CLIMB3').split(',')) {
+await g.E(`loadWorld(${JSON.stringify(world)},{...G.setup.opt});G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);typeof __seed=='function'&&__seed(${SEED});0`);
 /* the most crooked climbable trees near the spawn, of different species */
 const trees = await g.E(`(()=>{const m=G.me,c=[],seen=new Set();for(let gx=-45;gx<=45;gx+=TS*2)for(let gz=-45;gz<=45;gz+=TS*2)treesNear(m.pos[0]+gx,m.pos[2]+gz,q=>{const k=q.x+','+q.z;if(seen.has(k)||q.r<.17||q.H<8)return;seen.add(k);let cl=9;treesNear(q.x,q.z,o=>{if(o!==q)cl=min(cl,hypot(o.x-q.x,o.z-q.z))});if(cl<3)return;const T=trunkOf(q);const top=T.p[T.p.length-1];c.push({x:q.x,z:q.z,sp:q.sp,off:hypot(top[0]-q.x,top[2]-q.z)/q.H,top:T.top})});c.sort((a,b)=>b.off-a.off);const out=[],sp=new Set();for(const t of c){if(sp.has(t.sp)&&out.length<${N}-1)continue;sp.add(t.sp);out.push(t);if(out.length>=${N})break}return out})()`);
-console.log('trees', JSON.stringify(trees.map(t => ({sp: t.sp, lean: +t.off.toFixed(3), top: +t.top.toFixed(1)}))));
-let worst = {hand: 0, foot: 0, pel: 0, out: 0}, fails = 0;
+console.log(world, 'trees', JSON.stringify(trees.map(t => ({sp: t.sp, lean: +t.off.toFixed(3), top: +t.top.toFixed(1)}))));
 for (let ti = 0; ti < trees.length; ti++) {
   const t = trees[ti];
   /* approach from the side the trunk leans toward (hanging under it) on odd trees, from behind it on even ones */
@@ -25,7 +28,7 @@ for (let ti = 0; ti < trees.length; ti++) {
   /* (the nearest bearing with nothing else in the way of the leap, and where the wood is within its arms' reach: from right
      behind a tree that leans hard its body stops at the foot with the trunk more than a metre off, which it does not catch:
      46c monTreeCatch, never from further off than about touching) */
-  for(const o of [0,-.4,.4,-.8,.8,-1.2,1.2,-1.6,1.6]){const s=q.r*1.05+.8,K=trunkNear(T,[q.x+sin(la+o)*s,q.y+1.6,q.z+cos(la+o)*s]);let free=K.d-K.r<.95;for(let d=0;d<=3.4;d+=.4)treesNear(k0.c[0]+sin(la+o)*d,k0.c[2]+cos(la+o)*d,z=>{if((z.x!=q.x||z.z!=q.z)&&hypot(z.x-k0.c[0]-sin(la+o)*d,z.z-k0.c[2]-cos(la+o)*d)<z.r+1.3)free=0});if(free){la+=o;break}}window.__la=la;m.pos=[k0.c[0]+sin(la)*(k0.r+3.2),0,k0.c[2]+cos(la)*(k0.r+3.2)];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=la+PI;IN.yaw=m.yaw;
+  for(const o of [0,-.4,.4,-.8,.8,-1.2,1.2,-1.6,1.6,-2,2,-2.4,2.4,-2.8,2.8]){const s=q.r*1.05+.8,K=trunkNear(T,[q.x+sin(la+o)*s,q.y+1.6,q.z+cos(la+o)*s]);let free=K.d-K.r<.95;for(let d=0;d<=3.4;d+=.4)treesNear(k0.c[0]+sin(la+o)*d,k0.c[2]+cos(la+o)*d,z=>{if((z.x!=q.x||z.z!=q.z)&&hypot(z.x-k0.c[0]-sin(la+o)*d,z.z-k0.c[2]-cos(la+o)*d)<z.r+1.3)free=0});if(free){la+=o;break}}window.__la=la;m.pos=[k0.c[0]+sin(la)*(k0.r+3.2),0,k0.c[2]+cos(la)*(k0.r+3.2)];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=la+PI;IN.yaw=m.yaw;
   /* the leap: off the ground at the trunk (a metre above its foot, whether that is up the slope or down it), Jump held to catch it */
   m.ground=false;m.noLatch=0;m.airS=0;m.flopT=0;{const c=trunkAt(T,trunkAtY(T,q.y+1.85)),d=[c.c[0]-m.pos[0],0,c.c[2]-m.pos[2]],tm=(len(d)-c.r-.6)/7;m.vel=add(mul(norm(d),7),[0,(q.y+1-m.pos[1])/tm+10*tm,0])}IN.d.jump=1;let n=0;for(;n<40&&m.state!='tree';n++){T0+=1/30;logic(1/30)}IN.d.jump=0;
   const caught=m.state=='tree';if(!caught)latch(m,q);return [m.tax.toFixed(2),T.top.toFixed(2),caught?'caught after '+n+' frames':'NOT CAUGHT (latched by hand)']})()`);
@@ -61,6 +64,7 @@ for (let ti = 0; ti < trees.length; ti++) {
     if (stop) break;
   }
   console.log('tree', ti, 'sp', t.sp, r[2], 'at', r[0], 'top', r[1], 'final', await g.E(`G.me.state+' a='+(G.me.tax||0).toFixed(2)`));
+}
 }
 console.log('worst deviation (m): hand', worst.hand.toFixed(3), 'foot', worst.foot.toFixed(3), 'hips', worst.pel.toFixed(3), '; hips settle out after the catch at up to', worst.out.toFixed(2), 'm/s; bad frames', fails);
 console.log(fails ? 'climb FAILED' : 'climb ok');

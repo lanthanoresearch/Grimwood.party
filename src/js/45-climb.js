@@ -146,7 +146,9 @@ Rig.prototype.climbFrame = function (e) {
     const q = at(a), N = climbN(q.ax, ta), S = cross(N, q.ax), d = sub(mul(N, cos(ang)), mul(S, sin(ang) * sg));
     return {p: madd(q.c, d, q.r + out), d, U: q.ax};
   };
-  return {U, ap, grip, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
+  /* a hand on its way round the trunk goes round it, not through the wood */
+  const clear = (p, out) => { const q = trunkNear(T, mul(p, k)), c = mul(q.c, 1 / k), d = sub(p, c), l = len(d), R = q.r / k + out; return l < R && l > 1e-4 ? madd(c, d, R / l) : p };
+  return {U, ap, grip, clear, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
 };
 
 /* ===== The creature catching a trunk or letting go of it: a crossfade of the whole body =====
