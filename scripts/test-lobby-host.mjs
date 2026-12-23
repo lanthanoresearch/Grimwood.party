@@ -115,6 +115,8 @@ async function linkPage(code, init) {
   await E(`{const j=joinMsg;window.__jn=[];joinMsg=(t,...a)=>{if(t)window.__jn.push(t);return j(t,...a)}}`);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`);
+  /* the link starts once the loading screen is gone, however long that takes: the clocks below run from there */
+  for (let i = 0; i < 900 && !(await E(`$('load').hidden`)); i++) await p.waitForTimeout(500);
   const until = async (expr, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) { ok(true, name + ': ' + what); return true } } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({net:Net.kind,want:WANT.code,joining:LB.joining,code:LB.code,in:LB.in,view:pView,jn:window.__jn,search:location.search,screens:['load','warn','menu','play','lobby'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   return {p, E, until, name};
 }
@@ -129,7 +131,8 @@ async function watchLeaver(P, t, what) {
 
 b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
 try {
-  const A = await player('Ada'), B = await player('Bram', PHONE), C = await player('Cleo', PHONE), D = await player('Dov', PHONE);
+  /* (part 8 alone needs only the host: fewer pages, so it says something on a busy computer too) */
+  const lone = PARTS.every(n => n == 8), A = await player('Ada'), B = lone ? A : await player('Bram', PHONE), C = lone ? A : await player('Cleo', PHONE), D = lone ? A : await player('Dov', PHONE);
   await befriend(A, B, C);
   if (PARTS.includes(1)) {
     log('--- part 1: the host leaves from the lobby');
