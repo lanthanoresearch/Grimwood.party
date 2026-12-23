@@ -16,9 +16,10 @@ const HANG = {
   tx: .07, ty: [.95, 1.34], tz: .027, off: .012, lift: .012,   // the trunk's two axes; the cloth's distance from all of it, and from the ground
   lining: .006,                        // a piece with an inside of its own (a cape): how far that keeps inside its outside (they lay in one place and showed through each other)
   /* what a heavy and a thin person's shape (uMorph.y = 1 and -1) adds: to the thighs' radius (hip, knee), the trunk's
-     radius (hips, chest), how far forward the trunk's middle lies there, and the arms' radius (measured on the body; a heavy arm more, for
+     radius (hips, chest), how far forward the trunk's middle lies there, and the arms' radius (measured on the body; a heavy trunk a little more, its side came
+     through a poncho when it turned in the water, and a heavy arm more, for
      its elbow in a whole sleeve, 14d-cover: crawling and swimming it came out through a cape) */
-  fat: {thigh: [.016, .008], trunk: [.040, .021], z: [.015, .002], arm: .034}, thin: {thigh: [-.010, -.005], trunk: [-.009, -.006], z: [-.004, -.003], arm: -.008},
+  fat: {thigh: [.016, .008], trunk: [.052, .032], z: [.015, .002], arm: .030}, thin: {thigh: [-.010, -.005], trunk: [-.009, -.006], z: [-.004, -.003], arm: -.008},
   full: .13,                           // how far below its hanging point it lies at that distance (at the hanging point: as far out as it is sewn)
   heap: [.012, .006, 9, 13],           // on the ground cloth lies in layers: how much higher its upper part lies than its hem, and its folds (how high, how many each way)
 };
