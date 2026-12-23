@@ -40,3 +40,11 @@ you can kind of hover around them and view them and stuff like that, and it's re
 ## Proof
 - Node: rest poses at the end of a night equal those shown, on the host, a client and from the history, for 20 nights (with rivers, buildings, torn bodies, two monsters).
 - LOOK: frame sequences of the dive, three bodies each from eight sides (woods, building, river), 16 people, everyone alive, everyone dead, at 844x390, 390x844, 1280x720.
+
+## Built (how it works)
+- `src/js/92c-night-kept.js`: the night kept. The host writes down how everything lies once it has stopped moving (`keptPack`) and sends it once (`rest`, docs/PROTOCOL.md);
+  every page lays its bodies by that record (`keptApply`, a few a frame while the map covers them). About 0.7 KB a body. The latest 14 nights keep their record and paths on
+  the device (`kn_<when>`); older ones, and nights saved before this, open as the map only.
+- `src/js/92b-night-map.js`: the map (paths, places, marks that fan out). `src/js/92d-orbit.js`: the one orbit camera (`OC`), also for watching the others after you die.
+- `src/js/92e-end-screen.js`: the screen (`EN.mode`: map, fly, look), the flight between map and woods, what is made ready behind the map, the morning light, mist and birds.
+- Tests: `scripts/test-end-night.mjs` (Node, 20 nights), `scripts/test-end-ui.mjs` (mouse, keys, touch, controller, calm), pictures: `scripts/shots-end-night.mjs`.

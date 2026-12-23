@@ -20,7 +20,7 @@ function keptStart() {
    are there: during the sunrise the living turn and walk, and nothing may jump while someone is looking at it */
 function keptTick(dt) {
   if (!G.ents || G.phase != 'rise' && G.phase != 'res' || RS.hist) return;
-  if (KEPT.made) { if (!KEPT.laid && G.phase == 'res') { KEPT.laid = 1; keptApply(KEPT.K) } return }
+  if (KEPT.made) { if (!KEPT.laid && G.phase == 'res' && keptApply(KEPT.K)) KEPT.laid = 1; return }
   KEPT.t += dt;
   const D = G.ents.filter(e => e.state == 'dead' && !e.out && !e.frozen);
   if (G.host) {
@@ -79,12 +79,16 @@ function keptSend() { if (!solo() && LB.host && KEPT.K) { Net.send('rest', {K: K
 /* ---------- laying everything as the record has it ---------- */
 /* a record from the network or from this device's storage: is it one? */
 const keptOK = K => !!(K && typeof K == 'object' && K.v == 1 && Array.isArray(K.E) && K.E.length <= 40 && K.E.every(o => o && Array.isArray(o.p) && o.p.length == 3 && o.p.every(isFinite) && (!o.b || Array.isArray(o.b) && o.b.length == RAGK.length * 3 && o.b.every(isFinite))));
-/* the night that is still in memory: only how things lie changes, by millimetres on the host's page */
+/* the night that is still in memory: only how things lie changes, by millimetres on the host's page. A few bodies a
+   frame while the map covers them, so the results open without a hitch; true once everything is laid */
 function keptApply(K) {
-  if (!keptOK(K)) return;
-  for (const o of K.E) { const e = G.ents.find(e => e.id == o.i); if (e && !!e.mon == !!o.m) keptLay(e, o) }
-  keptThings(K);
-  if (G.phase == 'res' && typeof endKept == 'function') endKept();
+  if (!keptOK(K)) return true;
+  if (KEPT.q == null || KEPT.of !== K) { KEPT.q = 0; KEPT.of = K }
+  for (const t0 = performance.now(); KEPT.q < K.E.length && performance.now() - t0 < 5;) { const o = K.E[KEPT.q++], e = G.ents.find(e => e.id == o.i); if (e && !!e.mon == !!o.m) keptLay(e, o) }
+  if (KEPT.q < K.E.length) return false;
+  KEPT.q = null; keptThings(K);
+  if (typeof endKept == 'function') endKept();
+  return true;
 }
 /* a night from the history (or one this page was not in): everyone made again from the results and the record */
 function keptBuild(R, K) {
@@ -120,6 +124,7 @@ function keptLay(e, o) {
   if (!g.rag) g.ragStart({pos: mul(e.pos, 1 / k), vel: [0, 0, 0]});
   const r = g.rag; let i = 0;
   for (const q of RAGK) { const a = [0, 1, 2].map(j => o.p[j] / k + o.b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
+  e.brA = 0;   // (no breath in it yet: keptBreath)
   r.sleep = 1; r.still = 9; r.calm = 1; g.mix = 0; g.first = 0; g.clk = 0; g.ws = null;
   e.deadT = 20; e.frozen = 1; e.kept = 1;
   keptPose(e); for (let n = 0; n < 12; n++) keptPose(e, .1);   // (the fingers ease into their curl)
@@ -165,8 +170,8 @@ function keptLive(dt) {
     if (e.mon) e.eye = damp(e.eye || 0, .25 + .12 * sin(T0 * .6), 2, dt);
   }
 }
-function keptBreath(e) {
-  const r = e.rig.rag; if (!r) return; const a = .006 * sin(T0 * 1.7 + e.id), d = a - (e.brA || 0); e.brA = a;
+function keptBreath(e, a = .006 * sin(T0 * 1.7 + e.id)) {
+  const r = e.rig.rag; if (!r) return; const d = a - (e.brA || 0); e.brA = a;
   for (const [q, w] of [['che', 1], ['shL', .8], ['shR', .8], ['nec', .5], ['spi', .5]]) { r.p[q][1] += d * w; r.pp[q][1] += d * w }
   keptPose(e, .016);
 }

@@ -55,7 +55,7 @@ function endFree() {
   const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
   const st = $('end').style, short = H < 500;
   if (enUp()) { const top = round(clamp(H * .16, 104, 150)), bot = round(H * .4); st.setProperty('--enh', top + 'px'); st.setProperty('--enb', bot + 'px'); return {x: 10, y: top + t, w: W - 20, h: H - top - t - bot - b - 8} }
-  const p = round(short ? min(400, W * .44) : clamp(W * .36, 380, 500)); st.setProperty('--enp', p + 'px');
+  const p = round(short ? clamp(W * .45, 322, 420) : clamp(W * .36, 380, 500)); st.setProperty('--enp', p + 'px');
   return {x: 14 + l, y: 14 + t, w: W - p - 28 - l - r, h: H - 28 - t - b};
 }
 /* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
@@ -222,6 +222,7 @@ function endWarm() {
 function endWarmNow() { const q = EN.L[EN.at]; if (q && q.e) endReady(q, 40) }
 
 /* ---------- hands on it ---------- */
+addEventListener('resize', () => { if (EN.R && EN.V) endLayout() });
 { const E = $('end'), bg = t => t === E || t === $('enM') || t === $('enK') || t === $('enG') || t === $('enL');
   E.addEventListener('pointerdown', e => {
     if (!bg(e.target)) return; orbPinch.down(e); if (EN.mode == 'map') { endHi(-1); return }

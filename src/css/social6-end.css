@@ -26,6 +26,14 @@
 .eng{position:absolute;left:10px;top:9px;width:24px;height:24px;color:var(--c)}.eng svg{width:24px;height:24px}.eng .o{stroke-width:6}
 .rw.mon .eng svg{width:26px;height:26px}
 #tbl .rw[aria-pressed=true]{background:rgba(236,229,214,.13);box-shadow:inset 2px 0 0 var(--c)}
+/* chat and voice: icons in the corner (in the row of buttons they would push the way on off a phone) */
+#end .chdock{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr));z-index:4;margin:0;gap:6px}
+#end .chdock .sm{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#end .chdock .sm span{display:none}
+#end .rp:has(.chdock:not([hidden])) :is(#ek,h1){padding-right:96px}
+/* people's rows: an AI's profile button is its badge, a person's an icon; Add friend keeps its words, under how it went for them */
+#end .rwf.ai .rwfa{top:0;bottom:0}#end .rwf.has.ai>.rw{padding-right:58px}#end .rwf.has.ai>.rw .rs{padding-right:0}#end .rwf.ai .rwfa .rwp>span:not(.aibadge){display:none}#end .rwf.ai .rwfa .rwp{padding:0 10px;min-width:38px;justify-content:center}
+#end .rwf.has:not(.ai)>.rw{padding-bottom:18px}
+#end .rwf:not(.ai) .rwp{padding:0 10px}#end .rwf:not(.ai) .rwp>span{display:none}#end .rwf.has:not(.ai)>.rw .rs{padding-right:164px}
 /* with one of them: only their line, the way back to the map, the next and the one before, and the way on */
 #end.look::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(30%,150px);background:linear-gradient(0deg,rgba(5,7,5,.66),rgba(5,7,5,0));pointer-events:none;z-index:0;animation:fade .5s both}
 #end.look .rp{top:auto;left:auto;width:auto;background:none;padding:0 calc(20px + var(--sr)) calc(18px + var(--sb)) 0;display:block;z-index:2}
@@ -45,12 +53,11 @@
 .edgeb svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
 #enP,#spP{left:var(--sl);background:linear-gradient(90deg,rgba(6,8,6,.5),rgba(6,8,6,0))}#enN,#spN{right:var(--sr);background:linear-gradient(270deg,rgba(6,8,6,.5),rgba(6,8,6,0))}
 .edgeb:hover,.edgeb:active,.edgeb:focus-visible{opacity:1}
-/* phones: the profile button is only its badge, so how it went for them has the whole line */
-@media (max-height:500px),(max-width:620px){#end .rwfa{top:0;bottom:0}#end .rwf.has>.rw{padding-right:58px}#end .rwf.has>.rw .rs{padding-right:0}#end .rwfa .rwp>span:not(.aibadge){display:none}#end .rwfa .rwp{padding:0 10px;min-width:38px;justify-content:center}}
+@media (max-height:500px),(max-width:620px){#end .rwf.has:not(.ai)>.rw{padding-bottom:22px}#end .rwf.has:not(.ai)>.rw .rs{padding-right:146px}}
 /* a phone held sideways */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #end .rp{padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) 26px;gap:5px;height:auto;align-content:start}
- #end h1{font-size:clamp(26px,9.5vh,40px)}#es{font-size:13px;line-height:1.25}
+ #end h1{font-size:clamp(24px,8.4vh,38px)}#es{font-size:13px;line-height:1.25}
  #tbl .rw{padding:6px 8px 6px 38px}.eng{left:7px;top:6px}.eng svg,.eng{width:21px;height:21px}
  .enm span{font-size:12px}
  #end:not(.look) .row{flex-wrap:nowrap;gap:8px}#end .row .big{font-size:18px;min-height:40px;padding:0 14px;white-space:nowrap}#end .row .sm{min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}#end .row .txt{font-size:14px;min-height:40px;white-space:nowrap}
@@ -74,3 +81,5 @@
  .edgeb{top:26%;height:40%;width:60px}
 }
 @media (min-width:900px) and (max-aspect-ratio:4/5){#tbl .rw{padding:12px 14px 12px 50px}}
+/* the smallest phones, sideways */
+@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}}

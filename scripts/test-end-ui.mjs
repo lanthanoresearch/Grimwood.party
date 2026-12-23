@@ -13,7 +13,7 @@ const run = n => E(`for(let i=0;i<${n};i++){T0+=1/30;stageCam(1/30)}0`), mode = 
 await E(END_SCENE); await E(`G.ents.forEach(e=>{e.ai=null});const h=G.me;h.killer=0;killH(h,'fell',1);for(let i=0;i<60;i++){T0+=1/30;logic(1/30)}0`);
 await g.tick(3); ok(await E('watching()'), 'dead: watching'); ok(await E('OC.on') == 1, 'with the orbit camera'); await g.shot(tag + '-watch-me');
 const s0 = await E('CAMV.spec'); await p.keyboard.press('ArrowRight'); for (let i = 0; i < 4; i++) await g.tick(4); await g.tick(6); ok(await E('OC.who!=G.me.id'), 'Right goes to somebody else'); await g.shot(tag + '-watch-next');
-const d0 = await E('OC.dT'); await p.mouse.move(w / 2, h / 2); await p.mouse.wheel(0, 300); ok(await E('OC.dT') > d0, 'the wheel zooms out');
+const d0 = await E('OC.dT'); await p.mouse.move(w / 2, h / 2); await p.mouse.wheel(0, 300); await wait(150); ok(await E('OC.dT') > d0, 'the wheel zooms out');
 ok(await E('$("spN").hidden') == true, 'no edge buttons with a mouse');
 await E(`TOUCH=true;DEV='touch';0`); await g.tick(1); ok(!await E('$("spN").hidden'), 'edge buttons on touch'); await g.shot(tag + '-watch-touch'); const w0 = await E('OC.who'); await E(`$('spN').click();0`); await g.tick(2); ok(await E('OC.who') != w0, 'the right edge is the next one');
 await E(`TOUCH=false;DEV='kb';0`);

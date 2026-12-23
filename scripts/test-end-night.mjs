@@ -30,16 +30,23 @@ for (let n = 0; n < N; n++) {
   const R = H.ev('JSON.stringify(RS.R)');
   C.ev(`G.R=JSON.parse(${JSON.stringify(R)});G.winner=G.R.w;G.shown=1;showEnd();Net.on.rest({from:'host',...JSON.parse(${JSON.stringify(sent[0])})});__end.rise();for(let i=0;i<20;i++){T0+=1/30;logic(1/30);stageCam(1/30)}0`);
   const c = C.ev('__end.lie()');
+  /* somebody let in while the others are on the results: from the menu, with nothing of that night (92e endGuest) */
+  let gst = null;
+  if (n < 3) {
+    H.ev(`__net=[];endShare('g1',0)`); const m = JSON.parse(H.ev('JSON.stringify(__net)'))[0]; ok(m, 'night ' + n + ': the host sends the night to somebody let in');
+    C.ev(`menuScene();LB.host=false;LB.in=1;LB.code='TEST';Net.on.rest({from:'host',...JSON.parse(${JSON.stringify(m || '{}')})});for(let i=0;i<10;i++){T0+=1/30;logic(1/30);stageCam(1/30)}0`); ok(C.ev('G.phase') == 'res', 'night ' + n + ': they are on the results');
+    gst = C.ev('__end.lie()'); C.ev('LB.in=0;LB.code=null;0');
+  }
   /* and the history: this night opened from the list afterwards */
   H.ev(`menuScene();const _R=store.get('hist',[])[0];resScene(_R,true);for(let i=0;i<10;i++){T0+=1/30;logic(1/30);stageCam(1/30)}0`);
   const p = H.ev('__end.lie()');
-  for (const [w, x] of [['another page', c], ['the history', p]]) {
+  for (const [w, x] of [['another page', c], ['the history', p], ...(gst ? [['somebody let in', gst]] : [])]) {
     const A = JSON.parse(h), B = JSON.parse(x); ok(A.E.length == B.E.length && A.P.length == B.P.length && A.B.length == B.B.length, `night ${n}, ${w}: as many bodies, parts and pools (${A.E.length}/${B.E.length} ${A.P.length}/${B.P.length} ${A.B.length}/${B.B.length})`);
     let worst = 0, what = '';
     for (const e of A.E) { const f = B.E.find(f => f.i == e.i); if (!f) { ok(0, 'missing ' + e.i); continue } ok(e.s == f.s, `night ${n}, ${w}: ${e.i} is ${e.s}, not ${f.s}`); for (const k of ['p', 'b']) if (e[k]) e[k].forEach((v, i) => { const d = f[k] ? Math.abs(v - f[k][i]) : 1e9; if (d > worst) { worst = d; what = e.i + ' ' + k + i } }) }
     A.P.forEach((g, j) => g.forEach((v, i) => { const d = Math.abs(v - (B.P[j] || [])[i]); if (!(d <= worst)) { worst = isFinite(d) ? d : 1e9; what = 'part ' + j + ' ' + i } }));
     gibs += A.P.length;
-    ok(worst <= 6 /* mm: a few eased numbers of the rig (a sleeve, a lean) never settle quite the same */, `night ${n}, ${w}: everyone lies the same (off by ${worst} mm: ${what})`);
+    ok(worst <= 2 /* mm, or thousandths of a matrix: rounding */, `night ${n}, ${w}: everyone lies the same (off by ${worst} mm: ${what})`);
   }
   /* nobody alive has moved, nobody dead hangs in the air or under the ground */
   const E = JSON.parse(h).E; for (const [id, x, y, z] of at) { const e = E.find(e => e.i == id); if (e && e.s != 'dead') ok(Math.hypot(e.p[0] / 1e3 - x, e.p[2] / 1e3 - z) < 25, `night ${n}: ${id} is where they were (moved ${Math.hypot(e.p[0] / 1e3 - x, e.p[2] / 1e3 - z).toFixed(1)} m)`) }

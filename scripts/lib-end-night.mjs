@@ -35,5 +35,6 @@ export const END_SCENE = `(()=>{
     /* through the sunrise without drawing it */
     rise(n=420){for(let i=0;i<n&&G.phase=='rise';i++){T0+=1/30;logic(1/30);stageCam(1/30)}return G.phase},
     /* how everything lies: joints and bones in mm */
-    lie(){return JSON.stringify({E:G.ents.filter(e=>!e.out).map(e=>({i:e.id,s:e.state,p:e.pos.map(v=>round(v*1e3)),b:e.rig.rag&&e.state!='ok'?[0,2,4,6,7,9,10,12,13,15,16].flatMap(b=>[0,1,2,4,5,6,12,13,14].map(k=>round(e.rig.B[b*16+k]*1e3))):0})),P:G.gibs.map(g=>[g.only,...[KEPT_GIB[g.gib=='head'?'head':g.only][0]].flatMap(b=>[0,1,2,4,5,6,12,13,14].map(k=>round(g.rig.B[b*16+k]*1e3)))]),B:G.blood.map(b=>[...b.p,b.r].map(v=>round(v*100)))})}};
+    /* (those still alive breathe by each page's own clock: compared with the breath let out) */
+    lie(){for(const e of G.ents)if(e.kept&&e.brA)keptBreath(e,0);return JSON.stringify({E:G.ents.filter(e=>!e.out).map(e=>({i:e.id,s:e.state,p:e.pos.map(v=>round(v*1e3)),b:e.rig.rag&&e.state!='ok'?[0,2,4,6,7,9,10,12,13,15,16].flatMap(b=>[0,1,2,4,5,6,12,13,14].map(k=>round(e.rig.B[b*16+k]*1e3))):0})),P:G.gibs.map(g=>[g.only,...[KEPT_GIB[g.gib=='head'?'head':g.only][0]].flatMap(b=>[0,1,2,4,5,6,12,13,14].map(k=>round(g.rig.B[b*16+k]*1e3)))]),B:G.blood.map(b=>[...b.p,b.r].map(v=>round(v*100)))})}};
   return 0})()`;
