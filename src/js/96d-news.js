@@ -7,9 +7,9 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-23k', date: '2026-12-23', title: 'Quick build', items: [
-    'Customize shows your person and the sliders first. Everything that makes a whole person at once is behind one button, Quick build.',
+    'Customize shows your person and the sliders first. One button, Quick build, makes a whole person at once.',
     'Build a simple one: six short questions with pictures, and there is your person. Fast is really fast, quiet is really quiet.',
-    'Ready-made people and the dice are in there too. No two people come out the same.'
+    'The dice are in there too. Ready-made people are gone, so nobody looks and plays just like somebody else.'
   ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',

@@ -1,4 +1,4 @@
-// Quick build, the pop-up of the character screen (docs/work/char-simple.md, owner message 141).
+// Quick build, the pop-up of the character screen (docs/work/char-simple.md, owner messages 141 and 143).
 //   people:  every combination of answers to "Build a simple one", skips too, gives an allowed person with every point
 //            spent, whose stats lean the way that was asked; what was asked for is better than average in every one of them and
 //            comes first on the last screen; the same answers twice are not twins; the kit stays.
@@ -47,18 +47,16 @@ if (want('people')) {
       if(!A.dress){const w=[0,1,2].map(a=>S(qbPerson({...A,dress:a},s,s+1,B)));if(!(w[0].seen<w[1].seen&&w[0].seen<w[2].seen))say('sneaking is not the hardest to see',A);if(!(w[1].heat<w[0].heat&&w[1].heat<w[2].heat))say('the cold is not the warmest dressed',A);if(!(w[2].guard>w[0].guard+20&&w[2].guard>w[1].guard+20))say('danger is not the best protected',A)}
       const a=qbPerson(A,s,s+1,B),c=qbPerson(A,s+5,s+9,B);if(JSON.stringify(a)==JSON.stringify(c)||a.h==c.h&&a.b==c.b)twins++}
     /* what was promised, for every height, dress and kit: the stat is better than an average person's, never listed as a weakness, and named first */
-    let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%7,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,0,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=heroStats(ap,kitOfAp(ap)).by,Z=heroStats({...AP0,st:K.st,sg:K.sg},kitOfAp(ap)).by;
+    let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%7,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=heroStats(ap,kitOfAp(ap)).by,Z=heroStats({...AP0,st:K.st,sg:K.sg},kitOfAp(ap)).by;
       for(const k of as){kept++;if(!(qbBetter(P,Z,k)>=.03))say(k+' is '+P[k].total.toFixed(1)+', average '+Z[k].total.toFixed(1),A);if(dn.includes(k)||!up.slice(0,as.length).includes(k))say(k+' is not named first',A)}
       if(A.dress==0&&(dn.includes('hide')||dn.includes('noise')))say('dressed for sneaking, but bad at it',A);
       const h=(tallOf(ap)-1)/TALL_SPAN;if(A.tall==0&&h>-.3||A.tall==2&&h<.3||A.tall==1&&abs(h)>.15)say('height '+h.toFixed(2),A)}
-    /* the ready-made kinds: allowed, every point spent, never the same one twice, still that kind */
-    for(const b of BUILDS)for(let i=0;i<60;i++){const o=qbKind(b,B),q=qbKind(b,B);if(JSON.stringify(cleanAp(o))!=JSON.stringify(o)||ptsUsed(o)!=ptsOf(o))say('not allowed: '+b.n,{});if(o.h==q.h||o.b==q.b)twins++;if(abs((tallOf(o)-1)/TALL_SPAN-b.t)>.13||abs(o.b-b.b)>.11)say('not '+b.n,{})}
     /* whoever asked for it really is fast, strong, tough: above an average person of that height */
     for(let i=0;i<300;i++){const a=S(qbPerson({who:i%2,tall:1,pow:0,grit:1,wits:1},i,i,cleanAp({}))),c=S(qbPerson({who:i%2,tall:1,pow:2,grit:2,wits:1},i,i,cleanAp({})));if(a.pow<5.5*1.04)say('fast, but '+a.pow,{i});if(c.str<115||c.tough<115)say('strong and tough, but '+c.str+' '+c.tough,{i})}
     const one=qbPerson({who:0,tall:2},5,6,B),two=qbPerson({who:0,tall:2,dress:1},5,6,B);if(one.h!=two.h||one.hair!=two.hair||one.sk!=two.sk)say('the next answer changes the face',{});
     return{n,twins,kept,bad}})()`);
   ok(!r.bad.length, r.n + ' ways to answer: all allowed, every point spent, all lean as asked' + (r.bad.length ? '\n        ' + r.bad.join('\n        ') : ''));
-  ok(!r.twins, 'the same answers twice are two different people, and so are two of the same ready-made kind');
+  ok(!r.twins, 'the same answers twice are two different people');
   ok(r.kept > 3000, r.kept + ' promises kept: what was asked for is better than average, and named first');
 }
 
@@ -81,10 +79,9 @@ if (want('ways')) {
   { const N = await J(snap); ok(N.slice(0, 6).join() == S.slice(0, 6).join(), 'while somebody is tried on nothing is yours or saved yet') }
   ok(await E(`document.querySelectorAll('#stats .st.on').length>0&&document.querySelectorAll('#stats .st.on .std svg').length>0`), 'the stats mark what the answer gave');
   await p.locator('.qbx').click(); await same(S, 'Cancel half way');
-  /* the dice, ready-made, then Escape */
-  await open(); await card(2); for (const i of [1, 0, 1]) await card(i); ok(await T() == 'Random' && await E(`!!QB.ap`), 'the dice roll again and again');
-  await press('.qbb1'); ok(await T() == 'Quick build', 'Back goes back to the three ways'); await card(1); await card(2);
-  ok(await E(`document.querySelectorAll('.qbc[aria-pressed=true]').length==1&&document.querySelector('.qbc[aria-pressed=true]').textContent=='Tank'`), 'a ready-made person is marked as the one you are');
+  /* the dice, then Escape */
+  await open(); ok(await E(`document.querySelectorAll('.qbc').length==2&&typeof BUILDS=='undefined'&&!/ready.?made/i.test($('dlg').textContent)`), 'two ways, and no ready-made people'); await card(1); for (const i of [1, 0, 1]) await card(i); ok(await T() == 'Random' && await E(`!!QB.ap`), 'the dice roll again and again');
+  await press('.qbb1'); ok(await T() == 'Quick build', 'Back goes back to the two ways'); await card(1);
   await p.keyboard.press('Escape'); ok(await T() == 'Quick build', 'Escape goes one step back'); await p.keyboard.press('Escape'); await same(S, 'Escape twice');
   ok(await E(`!$('cust').hidden`), 'and the character screen is still there');
   /* keyboard only */
@@ -93,7 +90,7 @@ if (want('ways')) {
   await E(`dlgCancel();dlgCancel();0`); await same(S, 'out again');
   /* the browser's Back */
   await open(); await card(0); await card(0); await p.waitForTimeout(400); const back = async () => { await p.waitForFunction(() => window.__E('NAV.on&&!NAV.self')); await p.evaluate(() => history.back()); await p.waitForTimeout(500) };
-  await back(); ok(await T() == 'Who?', 'Back: one question back'); await back(); ok(await T() == 'Quick build', 'Back: the three ways'); await back(); await same(S, 'Back out of it'); ok(await E(`!$('cust').hidden`), 'the character screen is still there after Back');
+  await back(); ok(await T() == 'Who?', 'Back: one question back'); await back(); ok(await T() == 'Quick build', 'Back: the two ways'); await back(); await same(S, 'Back out of it'); ok(await E(`!$('cust').hidden`), 'the character screen is still there after Back');
   /* the controller */
   await E(`window.__pad={id:'Test pad (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[__pad];window.__press=i=>{for(const v of[1,0]){__pad.buttons[i].pressed=!!v;__pad.buttons[i].value=v;for(let k=0;k<3;k++){padPoll(.05);custPadTick(.05)}}};QB.btn.focus();__press(0);0`);
   ok(await T() == 'Quick build', 'controller: A opens it'); await p.waitForTimeout(80); await E(`QB.t=-1e4;__press(0);QB.t=-1e4;__press(15);__press(0);0`); ok(await T() == 'How tall?' && await E(`QB.A.who==1`), 'A and the D-pad answer');
@@ -101,7 +98,7 @@ if (want('ways')) {
   await E(`__press(1);__press(1);0`); ok(await T() == 'Quick build', 'B goes back'); await E(`__press(1);0`); await same(S, 'B out of it'); ok(await E(`!$('cust').hidden`), 'B does not close the character screen as well');
   await E(`delete navigator.getGamepads;setDev('kb',1);0`);
   /* keeping it */
-  await open(); await card(1); ok(await E(`document.querySelector('.qbf .big').disabled`), 'Done waits until there is something to keep'); await card(2); const t = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big');
+  await open(); await card(1); ok(await E(`document.querySelector('.qbf .big').disabled`), 'Done waits until there is something to keep'); await card(1); const t = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big');
   ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == t && await E(`localStorage.getItem('gw_ap')`) == t && await E(`menuChar().ap===ME.ap`), 'Done keeps exactly the one that was shown, and saves it');
   ok(await E(`CUST.undo.length`) == S[2] + 1, 'as one change'); await E(`custUndo();0`); ok(await E(`JSON.stringify(ME.ap)`) == S[0], 'that Undo takes back');
   await fresh(); await E(`document.querySelector('#ctabs [data-v=hair]').click();0`); await p.locator('#bMore').click(); await p.locator('#bDice').click(); ok(await T() == 'Quick build', 'in from the More menu, on any tab');
@@ -134,7 +131,7 @@ if (want('fit')) {
       const L = await J(`(()=>{__fin();const D=document.querySelector('.dlg'),d=D.getBoundingClientRect(),c=document.querySelector('#cust .cpanel').getBoundingClientRect(),L=[];
         if(d.left<c.left-.5||d.right>c.right+.5||d.top<c.top-.5||d.bottom>c.bottom+.5||d.bottom>innerHeight+.5)L.push('the pop-up is not over the panel only');
         if(D.scrollHeight>D.clientHeight+1||D.scrollWidth>D.clientWidth+1)L.push('the pop-up overflows '+D.scrollHeight+'/'+D.clientHeight+' '+D.scrollWidth+'/'+D.clientWidth);
-        for(const e of D.querySelectorAll('h2,button,b,.qbs,.qbt,.qbt>span,.qbf,.qbm,.qbo')){if(!e.offsetParent)continue;const r=e.getBoundingClientRect(),q=(e.closest('.qbc')||e.closest('.qbt>span')||D).getBoundingClientRect();
+        for(const e of D.querySelectorAll('h2,button,b,.qbt,.qbt>span,.qbf,.qbm,.qbo')){if(!e.offsetParent)continue;const r=e.getBoundingClientRect(),q=(e.closest('.qbc')||e.closest('.qbt>span')||D).getBoundingClientRect();
           if(r.left<q.left-.6||r.right>q.right+.6||r.top<q.top-.6||r.bottom>q.bottom+.6||e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!='inline'||e.tagName=='BUTTON'&&(r.height<33||r.width<33))L.push((e.className||e.tagName)+' "'+e.textContent.slice(0,20)+'" '+[r.width,r.height].map(Math.round))}
         /* the pieces lie one under another: title, pictures, foot */
         const T=$('dlgT').getBoundingClientRect(),M=D.querySelector('.qbm').getBoundingClientRect(),F=D.querySelector('.qbf').getBoundingClientRect(),X=D.querySelector('.qbx').getBoundingClientRect();if(T.bottom>M.top+.5||F.height&&M.bottom>F.top+.5||T.right>X.left+.5)L.push('pieces over each other');
@@ -148,7 +145,7 @@ if (want('fit')) {
     const go = i => `document.querySelectorAll('.qbc')[${i}].click()`;
     await check(`qbOpen()`, '0-ways');
     for (const [i, a] of [0, 0, 2, 2, 0, 2].entries()) await check(go(a), i + 1 + '-question');
-    await check(go(2), '7-person'); await check(`QB.way='';qbDraw()`, '8-ways'); await check(go(1), '9-ready'); await check(go(2), '9-ready-tank'); await check(`qbBack();QB.t=-1e4;${go(2)}`, 'a-random'); await check(go(1), 'a-random-rolled');
+    await check(go(2), '7-person'); await check(`QB.way='';qbDraw()`, '8-ways'); await check(go(1), '9-random'); await check(go(1), '9-random-rolled');
     await E(`dlgCancel();dlgCancel();0`); ok(!bad.length, at + ': everything fits, on every screen of it' + (bad.length ? '\n        ' + bad.slice(0, 10).join('\n        ') : ''));
   }
 }
@@ -157,8 +154,8 @@ if (want('speed')) {
   console.log('speed');
   await p.setViewportSize({width: 390, height: 844});
   /* until it is laid out. The quickest of nine goes: this machine is shared, so the others are its waiting, not the game's work */
-  const ms = await J(`(()=>{dlgClose();setDev('touch',1);if(MENU.mode!='cust')openCust('body');const M={sums:[],open:[],answer:[],ready:[],dice:[]},t=(k,f)=>{const a=performance.now();f();document.querySelector('.dlg').offsetHeight;$('stats').offsetHeight;M[k].push(performance.now()-a)},c=i=>{QB.t=-1e4;document.querySelectorAll('.qbc')[i].click()};
-    for(let i=0;i<9;i++){t('sums',()=>{let x=0;for(let k=0;k<3e6;k++)x+=sqrt(k);window.__x=x});t('open',()=>qbOpen());c(0);for(const a of[i%2,i%3,2,0,1,2])t('answer',()=>c(a));QB.way='';qbDraw();t('ready',()=>c(1));t('ready',()=>c(i%6));qbBack();c(2);t('dice',()=>c(1));dlgClose()}
+  const ms = await J(`(()=>{dlgClose();setDev('touch',1);if(MENU.mode!='cust')openCust('body');const M={sums:[],open:[],answer:[],dice:[]},t=(k,f)=>{const a=performance.now();f();document.querySelector('.dlg').offsetHeight;$('stats').offsetHeight;M[k].push(performance.now()-a)},c=i=>{QB.t=-1e4;document.querySelectorAll('.qbc')[i].click()};
+    for(let i=0;i<9;i++){t('sums',()=>{let x=0;for(let k=0;k<3e6;k++)x+=sqrt(k);window.__x=x});t('open',()=>qbOpen());c(0);for(const a of[i%2,i%3,2,0,1,2])t('answer',()=>c(a));QB.way='';qbDraw();c(1);t('dice',()=>c(1));dlgClose()}
     for(const k in M)M[k]=M[k].sort((a,b)=>a-b)[0];return M})()`);
   const {sums, ...M} = ms; console.log(`       three million square roots take ${sums.toFixed(1)} ms here (about 4 on an idle computer): how slow this machine is right now`);
   for (const k in M) ok(M[k] < 100, `${k}: ${M[k].toFixed(1)} ms, under 100`);

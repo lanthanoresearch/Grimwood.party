@@ -1,14 +1,14 @@
-/* ===== Quick build: the pop-up of the character screen (owner message 141, docs/work/char-simple.md) =====
+/* ===== Quick build: the pop-up of the character screen (owner messages 141 and 143, docs/work/char-simple.md) =====
    The page itself is the sliders and the options. Everything that makes a whole person at once is in here, one tap away:
    - Build a simple one: six short questions with a picture for each answer, then the finished person;
-   - Ready-made: the kinds of person in BUILDS (39-stats), never twice the same one;
    - Random: the body or the whole person, rolled as often as you like.
+   There are no ready-made people to pick from: nobody should be the same as somebody else.
    It lies over the panel of sliders only, so the person and their stats stay in view and change with every tap, and the
    page under it never moves. It is one of the game's own dialogs (96-dialog): Back, Escape and the controller's B go one
    step back and out of it at the start, exactly as they do elsewhere.
    While it is open the person is only tried on (QB.ap). ME.ap, what is saved and what others see do not change until Done
    or Wear it, so Cancel, a lost connection or a closed tab leave exactly who it was. */
-const QB = {on: false, ap: null, base: null, way: '', step: 0, A: {}, seed: 0, look: 0, pick: -1, near: 0, t: 0, box: null, first: false, btn: null};
+const QB = {on: false, ap: null, base: null, way: '', step: 0, A: {}, seed: 0, look: 0, near: 0, t: 0, box: null, first: false, btn: null};
 /* who the character screen shows right now: the one being tried on, else yours (93b-stats-panel reads this) */
 const custAp = () => QB.ap || ME.ap;
 
@@ -17,8 +17,8 @@ const custAp = () => QB.ap || ME.ap;
 const QB_Q = [
   {k: 'who', t: 'Who?', a: [['Woman', 'woman'], ['Man', 'man']]},
   {k: 'tall', t: 'How tall?', a: [['Short', 'stand', {k: .83, W: 86, line: 1}], ['Average', 'stand', {k: 1, W: 86, line: 1}], ['Tall', 'stand', {k: 1.17, W: 86, line: 1}]]},
-  {k: 'pow', t: 'Fast or strong?', a: [['Fast', 'fast'], ['Both', ['fast', 'strong']], ['Strong', 'strong']]},
-  {k: 'grit', t: 'Quiet or tough?', a: [['Quiet', 'quiet'], ['Both', ['quiet', 'tough']], ['Tough', 'tough']]},
+  {k: 'pow', t: 'Fast or strong?', a: [['Fast', 'fast'], ['Both', 'runlift'], ['Strong', 'strong']]},
+  {k: 'grit', t: 'Quiet or tough?', a: [['Quiet', 'quiet'], ['Both', 'hushed'], ['Tough', 'tough']]},
   {k: 'wits', t: 'How alert?', a: [['Carefree', 'calm'], ['Average', 'mind'], ['Alert', 'alert']]},
   {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['The cold', 'warm'], ['Danger', 'guard']]},
 ];
@@ -93,8 +93,7 @@ function qbLook(sx, dress, look) {
 }
 
 /* ---------- what a person is good at, in symbols ----------
-   Named as in "Your stats", read from the same numbers. ap against an average person carrying the same (bare: and wearing
-   the same, for the ready-made people, who are only a body). asked: what the answers asked for (qbAsked). Returns
+   Named as in "Your stats", read from the same numbers. ap against an average person carrying the same. asked: what the answers asked for (qbAsked). Returns
    {up: [stat...], down: [...]}, what was asked for first, then the biggest.
    QB_BIG: how much of a difference is a big one for this stat (a tenth faster is a lot, a tenth louder is not) */
 const QB_BIG = {speed: .1, stamina: .22, health: .25, strength: .28, footing: .22, night: .22, hearing: .25, hide: .28, seen: .22, noise: .18, heat: .3, guard: 30};
@@ -114,8 +113,8 @@ const QB_SYM = {
   even: '<path d="M5 9.500h14M5 14.500h14"/>',
 };
 const qbSvg = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
-function qbTraits(ap, bare, asked = []) {
-  const kit = kitOfAp(ap), P = heroStats(ap, kit).by, Z = heroStats(bare ? {...ap, h: hOfTall(1, ap), b: 0, wi: 0, ...featsOf(AP0)} : {...AP0, st: ap.st, sg: ap.sg, so: ap.so}, kit).by, L = [];
+function qbTraits(ap, asked = []) {
+  const kit = kitOfAp(ap), P = heroStats(ap, kit).by, Z = heroStats({...AP0, st: ap.st, sg: ap.sg, so: ap.so}, kit).by, L = [];
   for (const k in QB_SYM) {
     const s = P[k]; if (!s) continue;
     const d = qbBetter(P, Z, k) / QB_BIG[k]; if (abs(d) > .2) L.push({k, name: s.name, more: d > 0 != statLower(s), good: d > 0, d: abs(d) + (asked.includes(k) ? 99 : 0)});
@@ -126,7 +125,7 @@ function qbTraits(ap, bare, asked = []) {
 const QB_ARROW = {up: '<path d="M5 1.2 9 5.6H6.500V9h-3V5.600H1z"/>', down: '<path d="M5 8.800 1 4.400h2.500V1h3v3.400H9z"/>'};
 /* the few biggest, each a symbol, its name and an arrow (which way the number goes; solid is better, hollow is worse) */
 function qbTraitRow(ap, asked = []) {
-  const box = el('div', 'qbt'), T = qbTraits(ap, 0, asked), n = clamp(asked.length, 3, 4), L = [...T.up.slice(0, n), ...T.down.slice(0, 5 - n)];
+  const box = el('div', 'qbt'), T = qbTraits(ap, asked), n = clamp(asked.length, 3, 4), L = [...T.up.slice(0, n), ...T.down.slice(0, 5 - n)];
   for (const x of L) {
     const r = el('span', x.good ? 'good' : 'bad'); r.innerHTML = qbSvg(QB_SYM[x.k]); r.append(el('b', null, x.name));
     const a = el('i'); a.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true">' + QB_ARROW[x.more ? 'up' : 'down'] + '</svg>'; a.append(el('u', 'said', x.good ? 'better' : 'worse')); r.append(a); box.append(r);
@@ -171,16 +170,9 @@ const qbMine = ap => 'lh' in ME.ap ? cleanAp({...ap, lh: ME.ap.lh}) : ap;
 function qbRoll(all) {
   const o = custAp();
   qbTry(all ? qbMine(randAp(random, 1)) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
-  QB.pick = -1; if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
+  if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
-const qbSimple = () => { QB.pick = -1; qbTry(qbPerson(QB.A, QB.seed, QB.look, ME.ap)) };
-/* One of the ready-made kinds, as nobody else has it: the size, the build and the wits a little off each time, every point
-   that body gets spent, and the face, the clothes and the colours your own */
-function qbKind(b, base, r = random) {
-  const j = v => (r() * 2 - 1) * v, o = apOfBuild({...b, t: b.t + j(.12), b: clamp(b.b + j(.1), -1, 1), wi: clamp(b.wi + j(.08), -1, 1)}, base);
-  for (let n = ptsOf(o) - ptsUsed(o); n > 0; n--) o[FEATK.reduce((x, k) => o[k] < 5 && (o[x] >= 5 || b.f[k] > b.f[x]) ? k : x)]++;
-  return o;
-}
+const qbSimple = () => qbTry(qbPerson(QB.A, QB.seed, QB.look, ME.ap));
 /* Which part of the person to look at. On an upright phone there is little room for them: from the waist up where the face
    and the clothes are what matters (near), else all of them */
 const qbView = near => { QB.near = near; MENU.view = near && innerWidth < innerHeight * .8 ? 'near' : 'body' };
@@ -190,7 +182,7 @@ function qbOpen(way = '') {
   if (QB.on || G.phase != 'menu' || $('cust').hidden) return;
   if (CUST.more) { custMore(false); $('bMore').focus({preventScroll: true}) }   // (the focus comes back there)
   qbFirstOff();
-  Object.assign(QB, {on: true, ap: null, base: ME.ap, way, step: 0, A: {}, pick: -1});
+  Object.assign(QB, {on: true, ap: null, base: ME.ap, way, step: 0, A: {}});
   qbSeeds();
   QB.box = el('div', 'qb');
   /* a second tap that was meant for the screen before does not answer the one that has just come (Cancel always works) */
@@ -250,7 +242,7 @@ function qbPlace() {
 if (typeof ResizeObserver != 'undefined') new ResizeObserver(() => { if (QB.on) qbPlace() }).observe(document.querySelector('#cust .cpanel'));
 
 /* ---------- the screens ---------- */
-const qbTitle = () => QB.way == 'ready' ? 'Ready-made' : QB.way == 'random' ? 'Random' : QB.way == 'simple' ? (QB_Q[QB.step] ? QB_Q[QB.step].t : 'Your person') : 'Quick build';
+const qbTitle = () => QB.way == 'random' ? 'Random' : QB.way == 'simple' ? (QB_Q[QB.step] ? QB_Q[QB.step].t : 'Your person') : 'Quick build';
 /* where keys and the controller start: the answer given before, else the first thing to press */
 const qbFirst = () => QB.box.querySelector('.qbm [aria-pressed=true]') || QB.box.querySelector('.go') || QB.box.querySelector('.qbm button');
 /* built: before the dialog is up (it sets the title and the focus itself) */
@@ -262,7 +254,7 @@ function qbDraw(built) {
   const x = el('button', 'txt qbx', 'Cancel'); x.onclick = () => { if (DLG.on) { DLG.on.cancelled = 1; dlgClose() } };
   d.append(back, m, f, x);
   const done = () => { const b = el('button', 'big', 'Done'); b.onclick = qbKeep; b.disabled = !QB.ap; f.append(b); return b };
-  ({'': qbHome, ready: qbReady, random: qbRandom, simple: QB_Q[QB.step] ? qbAsk : qbEnd})[QB.way](m, f, done);
+  ({'': qbHome, random: qbRandom, simple: QB_Q[QB.step] ? qbAsk : qbEnd})[QB.way](m, f, done);
   f.hidden = !f.childElementCount;
   if (built) return;
   $('dlgT').textContent = qbTitle();
@@ -272,27 +264,17 @@ function qbDraw(built) {
 /* a big button with a picture */
 function qbCard(cls, art, name, fn) { const b = el('button', 'qbc' + (cls ? ' ' + cls : '')); b.innerHTML = art; b.append(el('b', null, name)); b.onclick = fn; return b }
 const QB_DICE = '<svg class="qbd" viewBox="0 0 60 48" aria-hidden="true"><g transform="rotate(-12 20 27)"><rect x="6" y="13" width="28" height="28" rx="6"/><path d="M13 20h.01M27 20h.01M20 27h.01M13 34h.01M27 34h.01"/></g><g transform="rotate(14 43 18)"><rect x="33" y="8" width="20" height="20" rx="4.500"/><path d="M38.500 13.500h.01M43 18h.01M47.500 22.500h.01"/></g></svg>';
-/* the three ways, the guided one first and biggest */
+/* the two ways, the guided one first and biggest */
 function qbHome(m, f, done) {
   const go = w => () => { QB.way = w; QB.step = 0; if (w == 'simple') { QB.A = {}; qbSeeds() } qbDraw() };
-  m.append(qbCard('go', qbArt(['warm', 'fast', 'guard']), 'Build a simple one', go('simple')), qbCard('', qbArt(['b5', 'b2', 'b4']), 'Ready-made', go('ready')), qbCard('', QB_DICE, 'Random', go('random')));
+  m.append(qbCard('go', qbArt(['quiet', 'fast', 'warm', 'tough']), 'Build a simple one', go('simple')), qbCard('', QB_DICE, 'Random', go('random')));
   if (QB.ap) done();
-}
-function qbReady(m, f, done) {
-  const B = BUILDS.map((b, i) => {
-    const c = qbCard('', qbArt('b' + i), b.n, () => { QB.pick = i; qbTry(qbKind(b, custAp())); ok.disabled = false; mark() });
-    const T = qbTraits(apOfBuild(b, AP0), 1).up.slice(0, 3), s = el('span', 'qbs'); s.innerHTML = T.length ? T.map(x => qbSvg(QB_SYM[x.k])).join('') : qbSvg(QB_SYM.even);
-    const say = T.length ? T.map(x => x.name).join(', ') : 'Average'; s.title = say; c.append(s); c.setAttribute('aria-label', b.n + ': ' + say); m.append(c); return {b, c};
-  });
-  const ok = done();
-  const mark = () => B.forEach(({c}, i) => c.setAttribute('aria-pressed', i == QB.pick));
-  mark();
 }
 function qbRandom(m, f, done) {
   let row = qbTraitRow(custAp());
   const roll = all => () => { qbRoll(all); qbView(all); const r = qbTraitRow(custAp()); row.replaceWith(r); row = r; ok.disabled = false; for (const d of m.querySelectorAll('.qbd')) { d.classList.remove('roll'); void d.getBoundingClientRect(); } (all ? b2 : b1).querySelector('.qbd').classList.add('roll') };
   /* the same person in two bodies, or two whole people, and the dice */
-  const b1 = qbCard('dc', qbArt(['thin', 'thick']) + QB_DICE, 'Body', roll(0)), b2 = qbCard('dc', qbArt(['b3', 'guard']) + QB_DICE, 'Whole person', roll(1));
+  const b1 = qbCard('dc', qbArt(['thin', 'thick']) + QB_DICE, 'Body', roll(0)), b2 = qbCard('dc', qbArt(['warm', 'dark']) + QB_DICE, 'Whole person', roll(1));
   m.append(b1, b2, row); const ok = done();
 }
 function qbAsk(m, f) {

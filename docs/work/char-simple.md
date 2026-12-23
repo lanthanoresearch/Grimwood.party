@@ -8,10 +8,9 @@ just pretty much walk you through the steps like simply. Like just assign you a 
 - Body shows the person and the sliders and options, nothing else first. The ready-made people and the dice leave the page.
 - One clear button at the top of Body, a symbol and one or two words ("Quick build"), opens the pop-up. It never moves the page.
 
-## The pop-up: three ways, big and plain
+## The pop-up: two ways, big and plain (message 143 took Ready-made out)
 1. **Build a simple one**: the guided way (below). First and biggest: it is for someone new.
-2. **Ready-made**: the people of BUILDS (39-stats) as cards with their picture and what they are good at in the same few symbols as the stats.
-3. **Random**: Body, or the whole person (as the dice do now), and roll again as often as you like while you watch the person change.
+2. **Random**: Body, or the whole person (as the dice do now), and roll again as often as you like while you watch the person change.
 - The person stays in view behind or beside it at every size (phone upright and sideways, desktop), and changes at once. Cancel puts back exactly who it was;
   Done keeps it. Back button, Escape and controller work as in every other dialog (52-ask / 96-dialog).
 
@@ -38,9 +37,7 @@ just pretty much walk you through the steps like simply. Like just assign you a 
   answered) is a row in `QB_WANT`: `qbPerson` changes the body, the points and the shoes until every promise is kept, and the last
   screen names those first.
 - A tap within 0.3 s of a new screen is not for it (`QB.t`), so a double tap answers one question.
-- Ready-made people are still in (`qbReady`, `qbKind`, the card in `qbHome`, `b0` to `b5` of the pictures, `BUILDS` in 39-stats):
-  message 141 asks for them, message 143 for none. So that nobody is the same as somebody else, each pick is a little different in size,
-  build and wits, and keeps your own face, clothes and colours. Taking them out is those five places and their tests.
+- No ready-made people anywhere (message 143). The balance test keeps its own six fixed bodies in scripts/lib-bodies.mjs.
 
 ## Proof
 - scripts/test-char-simple.mjs: every way in and out (Done, Cancel, Back, Escape, controller, touch), Cancel restores the person byte for byte, all combinations of

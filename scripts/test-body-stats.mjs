@@ -7,17 +7,18 @@
 // - whatever is sent in comes out as a legal person (hostile values, old saves, missing values);
 // - random people are legal, use all their points, are mostly near average, and very short ones are rare;
 // - the heat the creature sees, its AI's number and the page's number are the same;
-// - the ready-made people are legal and use exactly their points;
+// - the six bodies of the balance test (lib-bodies.mjs) are legal and use exactly their points;
 // - the live numbers follow the body and the kit. Prints the ends as a table. Exit code 1 on any failure.
 // Usage: node scripts/test-body-stats.mjs
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {BODIES_SRC} from './lib-bodies.mjs';
 const src = f => readFileSync(new URL('../src/js/' + f, import.meta.url), 'utf8');
 /* 10-characters: only the appearance part (from SKINC to the palette), not the sculpting */
 const ch = src('10-characters.js'), look = ch.slice(ch.indexOf('const SKINC='), ch.indexOf('const palCache='));
 const fem = src('12-human.js').match(/const FEM_K = [\d.]+;/)[0];
 const gear = src('39b-gear.js'), wear = gear.slice(0, gear.indexOf('/* ---------- the start kit'));
-const code = src('00-core.js') + '\n' + look + '\n' + fem + '\nfunction kitStats(){}\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,BUILDS,apOfBuild,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};';
+const code = src('00-core.js') + '\n' + look + '\n' + fem + '\nfunction kitStats(){}\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};' + BODIES_SRC;
 const ctx = {console, Math, performance: {now: () => 0}};
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const X = ctx.__x, {AP0, cleanAp, tallOf, hOfTall, bodyMul, ptsOf, ptsUsed, heroStats, heroStatsOf} = X;
@@ -82,8 +83,8 @@ for (const q of [[1, 1, 0], [-1, -1, 0], [0, .5, 0], [.4, -.7, 1]]) for (const o
   ok(near(.25 * h[0] + .5 * h[1] + .25 * h[2], page, 1e-6) && near(X.heatAllOf(e), page, 1e-6), `heat differs: sight ${h}, page ${page}`);
 }
 
-/* ready-made people */
-for (const B of X.BUILDS) for (const sx of [0, 1]) { const a = X.apOfBuild(B, {...AP0, sx}); ok(X.FEAT.every(f => a[f[0]] == B.f[f[0]]) && ptsUsed(a) == ptsOf(a), `${B.n}: spends ${Object.values(B.f).reduce((s, v) => s + v, 0)} of ${ptsOf(a)}`) }
+/* the six bodies of test-builds: legal, every point spent */
+for (const B of ctx.BODIES) for (const sx of [0, 1]) { const a = ctx.apOfBody(B, {...AP0, sx}); ok(X.FEAT.every(f => a[f[0]] == B.f[f[0]]) && ptsUsed(a) == ptsOf(a), `${B.n}: spends ${Object.values(B.f).reduce((s, v) => s + v, 0)} of ${ptsOf(a)}`) }
 
 /* live */
 const e = {ap: cleanAp({}), tool: null, lt: null}, v = k => heroStatsOf(e)[k].total;

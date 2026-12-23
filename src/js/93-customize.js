@@ -184,7 +184,7 @@ function custUI() {
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (bodyTab()) d.append(ptsBar());
-  if (CUST.tab == 'body') d.append(qbButton());   // ready-made people, the dice and the guided way (93d)
+  if (CUST.tab == 'body') d.append(qbButton());   // the guided way and the dice (93d)
   if (CUST.tab == 'feats') featsUI(d);
   else {
     /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,

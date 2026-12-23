@@ -107,18 +107,6 @@ const ptsOf=ap=>FPTS+bodyPts(ap),ptsUsed=ap=>FEAT.reduce((s,f)=>s+(ap[f[0]]??2),
 /* more points spent than this body gets: they are taken back one at a time from the highest feat (the last of equals).
    The host does this to whatever it is sent, and the character screen shows it with the same rule. Changes ap itself. */
 function trimFeats(ap,max=ptsOf(ap)){for(let n=ptsUsed(ap);n>max;n--){let k=FEAT[0][0];for(const f of FEAT)if(ap[f[0]]>=ap[k])k=f[0];ap[k]--}return ap}
-/* ready-made people to start from (the character screen), and what the balance test sends into the woods
-   (scripts/test-builds.mjs): size as the slider place (-1 shortest .. 1 tallest), build, wits, and every point spent */
-const BUILDS=[
- {n:'All-rounder',t:0,b:0,wi:0,f:{sp:2,str:2,ey:2,tg:2,sta:2,ft:2}},
- {n:'Scout',t:-.15,b:-.45,wi:.45,f:{sp:2,str:0,ey:4,tg:1,sta:3,ft:2}},
- {n:'Tank',t:.35,b:.9,wi:-.4,f:{sp:1,str:4,ey:1,tg:4,sta:0,ft:1}},
- {n:'Runner',t:.5,b:-.5,wi:0,f:{sp:4,str:0,ey:1,tg:1,sta:4,ft:2}},
- {n:'Ghost',t:-.7,b:-.4,wi:.2,f:{sp:3,str:1,ey:3,tg:1,sta:3,ft:3}},
- {n:'Hunter',t:.15,b:.35,wi:.25,f:{sp:1,str:3,ey:4,tg:1,sta:1,ft:1}},
-];
-/* the same person with another body: looks, clothes and kit stay */
-const apOfBuild=(B,ap)=>cleanAp({...(ap||AP0),h:hOfTall(1+TALL_SPAN*B.t,ap),b:B.b,wi:B.wi,...B.f});
 /* kit: array of CARRY keys being carried (hands + belt). Returns {list:[stat...], by:{k:stat}}.
    Each stat: base (an average person), feat (what the feats add), body (what height and build add), kit (what is carried and worn), total */
 function heroStats(ap,kit=[]){

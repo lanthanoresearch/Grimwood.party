@@ -23,27 +23,28 @@ const E = s => p.evaluate(s => window.__E(s), s);
    blink: how closed the eyes are; props: things they carry, at the middle of the hands
    tilt: the whole picture leans this many degrees; crop: [lowest, highest] part of the person that shows, in their own heights (none: all of them); px: how tall the picture is */
 const both = a => [a, a];
+/* people and arms used more than once */
+const LIFTER = {b: .8, hair: 2, hc: 2, beard: 2, ol: 4, oc: 2, pc: 6, sk: 3}, BRUTE = {b: .75, hair: 0, beard: 3, hc: 0, top: 0, c1: 5, pc: 7, sh: 2, sk: 2}, MIND = {hair: 5, hc: 3, ol: 4, oc: 0, pc: 1, sk: 1};
+const ROCK = {m: 'rock1', s: [.30, .22, .26], up: .2}, LIFT = both({t: [.24, .62, .12], p: [1, -.1, -.1]}), HIPS = both({t: [.2, -.1, .08], p: [1, .1, -.6]}), HUSH = {t: [.05, .24, .26], p: [.1, -1, .5]};
+const RUN = [{t: [.06, .12, .34], p: [.5, -1, -.3]}, {t: [.24, -.12, -.2], p: [.4, .3, -1]}];
 const POSES = {
   woman: {ap: {sx: 1, b: -.35, hair: 3, hc: 2, top: 1, c1: 0, pc: 1, sk: 2}, yaw: .42, look: -.3, crop: [.44, 1.04], px: 400},
   man: {ap: {sx: 0, hair: 2, hc: 1, beard: 2, top: 0, c1: 6, pc: 5, sk: 2}, yaw: -.38, look: .3, crop: [.44, 1.04], px: 400},
   stand: {ap: {top: 1, c1: 4, pc: 1, hair: 5, hc: 3, sk: 1}, yaw: .25, look: -.1},
-  fast: {ap: {b: -.45, sx: 1, hair: 4, hc: 2, top: 2, c1: 6, pc: 7, sh: 1, sk: 3}, run: 5.6, at: 21, yaw: .85, tilt: 9, arms: [{t: [.06, .12, .34], p: [.5, -1, -.3]}, {t: [.24, -.12, -.2], p: [.4, .3, -1]}], fist: .8},
-  strong: {ap: {b: .8, hair: 1, hc: 0, beard: 1, top: 1, c1: 0, pc: 6, sk: 4}, yaw: .2, pitch: .1, arms: both({t: [.24, .62, .12], p: [1, -.1, -.1]}), fist: .2, props: [{m: 'rock1', s: [.30, .22, .26], up: .2}]},
-  quiet: {ap: {b: -.3, hat: 1, tc: 3, top: 2, c1: 3, pc: 2, sk: 1, hc: 1}, cr: 1, yaw: .35, look: -.25, arms: [null, {t: [.05, .24, .26], p: [.1, -1, .5]}], fist: .95, point: 1},
-  tough: {ap: {b: .75, hair: 0, beard: 3, hc: 0, top: 0, c1: 5, pc: 7, sh: 2, sk: 2}, yaw: 0, arms: both({t: [.2, -.1, .08], p: [1, .1, -.6]}), fist: .9},
-  calm: {ap: {hair: 5, hc: 3, top: 1, c1: 2, pc: 1, sk: 1}, yaw: .15, pitch: .12, blink: .8, arms: both({t: [.09, .34, -.1], p: [.8, .8, .25]}), fist: .4, crop: [.56, 1.06], px: 330},
-  mind: {ap: {hair: 5, hc: 3, top: 1, c1: 2, pc: 1, sk: 1}, yaw: .15, crop: [.56, 1.06], px: 330},
-  alert: {ap: {hair: 5, hc: 3, top: 1, c1: 2, pc: 1, sk: 1}, yaw: .15, look: .7, arms: [null, {t: [.13, .41, .07], p: [.8, -1, -.1]}], fist: .15, crop: [.56, 1.06], px: 330},
+  fast: {ap: {b: -.45, sx: 1, hair: 4, hc: 2, top: 2, c1: 6, pc: 7, sh: 1, sk: 3}, run: 5.6, at: 0, yaw: .85, tilt: 9, arms: RUN, fist: .8},
+  strong: {ap: LIFTER, yaw: .2, pitch: .1, arms: LIFT, fist: .2, props: [ROCK]},
+  /* both at once: the strong one runs with the rock; the tough one keeps quiet */
+  runlift: {ap: LIFTER, run: 5.6, at: 3, yaw: .6, tilt: 7, pitch: .05, arms: LIFT, fist: .2, props: [ROCK]},
+  quiet: {ap: {b: -.3, hat: 1, tc: 3, top: 2, c1: 2, pc: 2, sk: 1, hc: 1}, cr: 1, yaw: .35, look: -.25, arms: [null, HUSH], fist: .95, point: 1},
+  tough: {ap: BRUTE, yaw: 0, arms: HIPS, fist: .9},
+  hushed: {ap: BRUTE, yaw: .2, look: -.15, arms: [HIPS[0], {t: [.12, .3, .3], p: [.3, -1, .3]}], fist: .95, point: 1},
+  calm: {ap: MIND, yaw: .15, pitch: .12, blink: .8, arms: both({t: [.09, .36, -.1], p: [.8, .8, .25]}), fist: .4, crop: [.3, 1.06], px: 400},
+  mind: {ap: MIND, yaw: .15, crop: [.3, 1.06], px: 400},
+  alert: {ap: MIND, yaw: .15, look: .7, arms: [null, {t: [.13, .41, .07], p: [.8, -1, -.1]}], fist: .15, crop: [.3, 1.06], px: 400},
   dark: {ap: {ol: 3, hat: 3, tc: 11, f: 4, bc: 11, pc: 2, c1: 11, top: 3, sh: 1, sk: 2}, cr: 1, run: .8, at: 10, yaw: .6, look: 0},
   warm: {ap: {ol: 5, oc: 2, hat: 5, tc: 6, sc: 1, bc: 0, hair: 2, beard: 2, hc: 2, pc: 1, sk: 1}, yaw: .25, arms: both({t: [.06, .02, .3], p: [1, -.5, 0]}), fist: .6},
-  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, b: .25}, yaw: .2, arms: both({t: [.2, -.1, .08], p: [1, .1, -.6]}), fist: .9},
+  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, b: .25}, yaw: .2, arms: HIPS, fist: .9},
   thin: {ap: {b: -1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: .8, yaw: .25, px: 300}, thick: {ap: {b: 1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: -.6, yaw: -.25, px: 300},
-  b0: {b: 0, ap: {top: 1, c1: 2, pc: 1, hair: 2, hc: 2}, yaw: .3, px: 260},
-  b1: {b: 1, ap: {sx: 1, top: 3, c1: 1, pc: 5, hair: 4, hc: 1, hat: 2, tc: 4, sk: 3}, yaw: .45, run: 1.4, px: 260},
-  b2: {b: 2, ap: {hair: 0, beard: 2, hc: 0, top: 0, c1: 5, pc: 7, sk: 2}, yaw: 0, arms: both({t: [.2, -.1, .08], p: [1, .1, -.6]}), fist: .9, px: 260},
-  b3: {b: 3, ap: {sx: 1, top: 2, c1: 0, pc: 7, sh: 1, hair: 4, hc: 3, sk: 4}, run: 6.2, yaw: .8, px: 260},
-  b4: {b: 4, ap: {hat: 3, tc: 11, c1: 11, hc: 0, ol: 3, pc: 3, f: 4, bc: 11}, cr: 1, run: .8, yaw: .6, px: 260},
-  b5: {b: 5, ap: {hat: 4, tc: 6, ol: 3, pc: 1, beard: 2, hc: 1, sk: 1}, yaw: -.55, tool: 'shotgun', aim: 1, px: 260},
 };
 await E(`window.__P=null;
 const _arm=crossArm,_ch=drawChars,_fi=Rig.prototype.fingers,_fa=Rig.prototype.face;
@@ -62,7 +63,7 @@ portPerson=(ap,yaw)=>{const P=__P,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});
   e.yaw=yaw;e.look=yaw+(P.look||0);e.pitch=P.pitch??-.02;e.crouch=!!P.cr;e.aim=P.aim?1:0;refreshHold(e);e.seed=1;e.rig.ph=0;
   const v=P.run||0,n=80+(P.at||0);e.vel=[sin(yaw)*v,0,cos(yaw)*v];for(let i=n;i>=0;i--){e.pos=[-e.vel[0]*i/60,0,-e.vel[2]*i/60];e.rig.update(e,1/60,()=>0)}window.__ent=e;return e};0`);
 
-const take = async P => JSON.parse(await E(`(()=>{const P=window.__P=${JSON.stringify(P)};let ap=cleanAp({...AP0,...(P.ap||{})});if(P.t!=null)ap=cleanAp({...ap,h:hOfTall(1+TALL_SPAN*P.t,ap)});if(P.b!=null)ap=apOfBuild(BUILDS[P.b],ap);
+const take = async P => JSON.parse(await E(`(()=>{const P=window.__P=${JSON.stringify(P)};let ap=cleanAp({...AP0,...(P.ap||{})});if(P.t!=null)ap=cleanAp({...ap,h:hOfTall(1+TALL_SPAN*P.t,ap)});
   const c0=P.crop?P.crop[0]:0,c1=P.crop?P.crop[1]:1.3,mid=(c0+c1)/2,h=(c1-c0)/2;PORT_FRAME.qb={y:P.crop?mid:.6,h:(P.crop?h:.72)/1.2,d:4.2,tilt:.02};
   const W=1000,H=1000;let cv=portDraw(ap,{frame:'qb',w:W,h:H,dpr:1,yaw:P.yaw||0,ex:P.ex||1.65});
   /* leaning into the run: the picture itself, about the feet */
@@ -74,7 +75,7 @@ const take = async P => JSON.parse(await E(`(()=>{const P=window.__P=${JSON.stri
   if(P.crop)y1=H-1;const w=x1-x0+1,hh=y1-y0+1,k=min(1,${P.px || 420}/(P.crop?hh:H*.72)),o=document.createElement('canvas');o.width=round(w*k);o.height=round(hh*k);
   const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cv,x0,y0,w,hh,0,0,o.width,o.height);
   /* metres of picture, so that a row of them is to one scale */
-  const m=2*h*0+(P.crop?(c1-c0):1.44)*tallOf(ap)*HUMAN_H*hh/H;return JSON.stringify({gap,w:o.width,h:o.height,m,url:o.toDataURL('image/webp',.72),png:o.toDataURL()})})()`));
+  const m=(P.crop?(c1-c0):1.44)*tallOf(ap)*HUMAN_H*hh/H;return JSON.stringify({gap,w:o.width,h:o.height,m,url:o.toDataURL('image/webp',.72),png:o.toDataURL()})})()`));
 const only = (process.argv.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
 const ART = existsSync(FILE) && only.length ? Function(readFileSync(FILE, 'utf8') + ';return QB_ART')() : {}, PNG = {};
 for (const [n, P] of Object.entries(POSES)) {
