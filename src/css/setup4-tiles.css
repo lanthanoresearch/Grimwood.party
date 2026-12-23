@@ -99,14 +99,19 @@
  .mown{margin-left:108px}.mown>.f>span{min-width:76px;white-space:nowrap}
 }
 @container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
-@container osec (max-width:375px){#sWx{gap:5px}#sWx>button{font-size:12.5px;padding-inline:0}}
+/* (a narrow column: three kinds of weather, then two wider ones) */
+@container osec (max-width:375px){#sWx{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}#sWx>button{grid-column:span 2}#sWx>button:nth-child(n+4){grid-column:span 3}}
 #lateWhy{margin:-9px 0 2px 34px}
-/* how much of everything: the name with its symbol, then five small piles */
-#amts{display:grid;gap:9px}
-#amts .tl{gap:4px}#amts .tl>button{gap:2px;font-size:12.5px;padding:3px 1px 4px;min-height:46px}#amts .ti{width:22px;height:22px}
+/* how much of everything: the five words once, over their columns; then a row for each kind: its name with its symbol,
+   and five piles. (Every button keeps its word for a screen reader.) */
+#amts{display:grid;gap:7px}
+#amts .tl,.amtw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row;gap:5px}
+#amts .tl>button{padding:3px 1px;min-height:44px}#amts .tl .tn{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;font-size:12px}
+#amts .ti{width:26px;height:26px;margin-top:-5px}
+.amtw{font-size:13px;line-height:1.1;text-align:center;color:var(--dim);white-space:nowrap}.lopts .amth>span:empty{display:none}
 #amts .f>span{color:var(--ink)}
-@container osec (min-width:320px){#amts .f{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#amts .f>span{font-size:13px;gap:5px}}
-@container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}
+@container osec (min-width:320px){#amts .f{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#amts .f>span{font-size:13px;gap:5px}.lopts .amth>span:empty{display:block}}
+@container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}@container osec (max-width:380px){.amtw{font-size:12px}}
 #amts .tl>button::after{width:14px;height:14px;background-size:10px}
 #gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
@@ -133,14 +138,23 @@
 .tnp::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#0b110f)}
 .tnt{position:relative;display:grid;gap:2px;padding:0 14px 12px;margin-top:-12px;z-index:1}
 .tnt b{font:400 23px/1.1 var(--serif);color:#fff;text-shadow:0 1px 6px #000}.tnt span{font-size:14px;line-height:1.3;color:var(--dim)}
-.tonite[data-d="0"] .land{filter:brightness(1.35)}.tonite[data-d="2"] .land{filter:brightness(.66)}.tonite[data-d="3"] .land{filter:brightness(.36)}
+.sky[data-d="0"] .land{filter:brightness(1.35)}.sky[data-d="2"] .land{filter:brightness(.72)}.sky[data-d="3"] .land{filter:brightness(.42)}
 .tnp i{position:absolute;inset:0}
-.tonite[data-w="2"] .tnp i,.tonite[data-w="3"] .tnp i{background:repeating-linear-gradient(104deg,transparent 0 7px,rgba(200,220,226,.2) 7px 8px,transparent 8px 13px)}
-.tonite[data-w="4"] .tnp i{background:linear-gradient(transparent 20%,rgba(190,205,202,.42) 62%,rgba(190,205,202,.2))}
+.sky[data-w="2"] .land+i,.sky[data-w="3"] .land+i{background:repeating-linear-gradient(104deg,transparent 0 7px,rgba(200,220,226,.2) 7px 8px,transparent 8px 13px)}
+.sky[data-w="4"] .land+i{background:linear-gradient(transparent 20%,rgba(190,205,202,.42) 62%,rgba(190,205,202,.2))}
+/* on a big screen also what is set under Advanced options, as symbols */
+.tnr{display:none}
+/* a phone held sideways: the picture gets all the height there is, and the words stand under it, not on it; the lower the
+   screen, the fewer of them (how many people and monsters shows in the list beside it, and so does the land) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .tonite{display:grid}.tnp,.tnp .land{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.tnp::after{inset:0;background:linear-gradient(transparent 10%,rgba(8,13,11,.93) 70%)}
- .tnt{align-self:end;margin:0;padding:0 11px 8px;gap:1px}.tnt b{font-size:19px}.tnt span{font-size:12.5px;line-height:1.25;color:#c4bdac}
+ .tonite{display:grid;grid-template-rows:minmax(0,1fr) auto;container:tonite/size}
+ .tnp{min-height:0}.tnp .land{position:absolute;inset:0;width:100%;height:calc(100% + 16px);aspect-ratio:auto}.tnp i{bottom:-16px}.tnp::after{inset:auto 0 -16px;height:26px}
+ .tnt{margin:0;padding:0 11px 8px;gap:1px;background:linear-gradient(rgba(11,17,15,0),#0b110f 16px)}.tnt b{font-size:19px}.tnt span{font-size:12.5px;line-height:1.25;color:#c4bdac}
 }
+@container tonite (max-height:170px){.tnt span:last-child{display:none}}
+/* (lower still: the ground and what stands on it, without a slice of the moon) */
+@container tonite (max-height:125px){.tnt span,.tnp .land>circle{display:none}.tnt{padding:0 10px 6px}.tnt b{font-size:17px}}
+@container tonite (max-height:70px){.tnt,.tnp::after{display:none}.tnp .land{height:calc(100% + 11px)}}
 
 /* ---------- phones: a little smaller, never under 12px and 40px ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
@@ -151,7 +165,7 @@
  .mapd,.mmb,.rohint{font-size:13px}.mown{padding:7px 10px 9px;gap:7px}
  .lopts .tog{min-height:46px;font-size:14px}
  .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
- #amts .tl>button{font-size:12px;min-height:44px}
+ .amtw{font-size:12px}
 }
 /* your wish beside the people here: low, the column is theirs */
 @media (max-height:500px) and (min-aspect-ratio:4/5){#roleRow{gap:4px}#roleRow .tl{gap:5px}#roleRow .tl>button{min-height:44px;gap:1px;padding:3px 1px;font-size:12px}#roleRow .ti{width:20px;height:20px}#roleRow>span{font-size:12px}}

@@ -9,6 +9,11 @@ const artSvg = (d, w = 24, h = 24, c = 'ti') => `<svg class="${c}" viewBox="0 0 
 /* a fir: its tip at (x, b - h), three skirts of branches */
 const artFir = (x, b, h) => { const r = n => n.toFixed(1), w = h * .21; return `M${r(x)} ${r(b - h)}l${r(w * .55)} ${r(h * .34)}h${r(-w * .2)}l${r(w * .5)} ${r(h * .3)}h${r(-w * .22)}l${r(w * .52)} ${r(h * .36)}H${r(x - w * 1.15)}l${r(w * .52)} ${r(-h * .36)}h${r(-w * .22)}l${r(w * .5)} ${r(-h * .3)}h${r(-w * .2)}z` };
 const artFirs = (b, L) => L.map(([x, h]) => artFir(x, b, h)).join('');
+/* a full moon with its dark plains, in a ring of light (never rays: that is the sun) */
+const artFullMoon = '<circle class="gh" cx="12" cy="12" r="10.600" stroke-width="1.200"/><circle class="f" cx="12" cy="12" r="7.400" stroke-width="0"/><g fill="#1a1712" opacity=".34"><circle cx="9.600" cy="9.500" r="2" stroke-width="0"/><circle cx="14.800" cy="11.600" r="1.400" stroke-width="0"/><circle cx="10.800" cy="14.800" r="1.700" stroke-width="0"/><circle cx="15.200" cy="15.400" r=".9" stroke-width="0"/></g>';
+/* goggles that see in the dark: two tubes on an arm from the forehead, a strap to the sides; what they see glows in the
+   lenses (gl: green for night vision, ember for heat) */
+const artTubes = (gl, e) => `<path d="M12 9.200V4.500M8.500 4.500h7M2.300 11.500l2-.7M21.700 11.500l-2-.7M10.900 14h2.200"/><path d="M4.300 10.800q0-1.600 1.500-1.600h2.700q1.500 0 1.500 1.600M14 10.800q0-1.600 1.500-1.600h2.700q1.500 0 1.500 1.600"/><circle cx="7.200" cy="14.500" r="4.300"/><circle cx="16.800" cy="14.500" r="4.300"/><g fill="${gl}" stroke="${gl}" stroke-width=".8"><circle cx="7.200" cy="14.500" r="2"/><circle cx="16.800" cy="14.500" r="2"/></g>${e || ''}`;
 /* somebody standing, feet at (x, y) */
 const artMan = (x, y, s, c = 'f') => `<g class="${c}" transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-15" r="3"/><path d="M-2.200 0-3-5.500l-1.500-.3V-10q0-1.700 1.700-1.700h5.600Q4.500-11.700 4.500-10v4.200L3-5.500 2.200 0z"/></g>`;
 /* the thing in the trees: long arms, high shoulders, two lit eyes */
@@ -61,7 +66,7 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S('<path class="ef" d="M3 7.500l7.800 5.300-5.300 2.700zM21 7.500l-7.800 5.300 5.300 2.700z"/>')],
     sVis: {1: S(A.people), 0: S(A.lock)},
     /* less and less moon */
-    sDark: [S('<circle class="f" cx="12" cy="12" r="5"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>'), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
+    sDark: [S(artFullMoon), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
     sSea: [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')],
     sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
@@ -78,9 +83,11 @@ const ITEM_ART = {
   bar: '<path d="M4.500 21 15.500 6.500c1.300-1.700 3.800-1.300 4.200.7l.3 1.600M4.500 21l-1.300-2.400M4.500 21l2.700-.4M17.800 5.400 19 8.700"/>',
   rounds: '<path d="M4 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM10 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM16 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9z"/><path class="e" d="M4 11.500h4M10 11.500h4M16 11.500h4"/>',
   shells: '<path d="M5 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14zM14 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14z"/><path class="e" d="M5 16h5M14 16h5"/>',
-  tq: '<path d="M4 9.500c3-2.300 13-2.300 16 0v5c-3 2.300-13 2.300-16 0z"/><path class="e" stroke-width="2.200" d="M7.500 5.500 16.500 18.500"/>',
+  /* a leg with a strap round it, and the rod that twists the strap tight */
+  tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
+  nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
 };
-const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, nvg: ACH_IC.goggles, thg: ACH_IC.goggles + '<path class="ef" d="M7.500 12h.01M16.500 12h.01" stroke-width="3.500"/>', decoy: KIT_IC.decoy}[k] || ACH_IC.star);
+const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */
 /* the name a choice goes by (its picture and the small line under it left out) */
@@ -95,7 +102,8 @@ function tileUp(g, A) {
 }
 function setupArt() {
   if (setupArt.on) return; setupArt.on = 1;
-  const L = setupArtList(), M = setupMarks();
+  const L = setupArt.L = setupArtList(), M = setupMarks();
+  { const a = $('amts').querySelector('.amtw'); if (!a) $('amts').insertAdjacentHTML('afterbegin', '<div class="f amth" aria-hidden="true"><span></span><div class="amtw">' + AMT_N.map(n => '<span>' + n + '</span>').join('') + '</div></div>') }   // the words of the five amounts once, over their columns
   for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg')) {
     tileUp(g, L[g.id]);
     const n = g.parentNode.querySelector(':scope>span'); if (n && M[g.id]) n.insertAdjacentHTML('afterbegin', artSvg(M[g.id], 24, 24, 'tm'));
@@ -105,15 +113,30 @@ function setupArt() {
 /* drawn once, when the page has loaded and before anyone can get here (lobbyUI asks too, for a page that opens in a lobby) */
 setTimeout(setupArt);
 
+/* ---------- the people in the lobby: what somebody is or wants to be, as a symbol with its word ----------
+   Where there is no room for the words (five people or more: .many, .lots in setup.css) the symbol stays: a runner, dice,
+   the monster; and a crown on the host. k: h, e, m. */
+function lobMark(k, words, c) {
+  const s = el('span', c); if (!words) return s;
+  s.innerHTML = (setupArt.L || (setupArt.L = setupArtList())).sRole[k].replace('"ti"', '"pi"'); s.append(el('span', 'tx', words)); s.title = words; return s;
+}
+function lobHost() { const h = el('small', 'hst'); h.innerHTML = artSvg(ACH_IC.crown, 24, 24, 'pi'); h.append(el('span', 'tx', 'host')); h.title = 'Host'; return h }
+
 /* ---------- the night as it is set up, in one picture (two columns only: beside the choices, above Start) ----------
-   The land under tonight's moon and weather, the mode, and the few numbers that matter. */
+   The land under tonight's moon and weather, the mode, and the few numbers that matter; on a big screen also what is set
+   under Advanced options (.tnr), as symbols. */
+/* a land under a night's moon and weather: .sky with data-d and data-w round it (setup4-tiles.css) */
+const skyArt = map => landArt(map) + '<i></i>';
 function toniteUI(c, o, max, who) {
-  const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, k = [map, dark, wx].join();
+  const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, k = [map, dark, wx].join(), A = setupArt.L;
   if (T.dataset.k != k) {
-    T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx;
-    T.innerHTML = '<div class="tnp">' + landArt(map) + '<i></i></div><div class="tnt"><b></b><span></span><span></span></div>';
+    T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.classList.add('sky');
+    T.innerHTML = '<div class="tnp">' + skyArt(map) + '</div><div class="tnt"><b></b><span></span><span></span></div><div class="tnr"></div>';
   }
   const M = MODES[c.mode] || MODES.classic, n = c.mon || 1, L = T.querySelectorAll('.tnt>*');
   const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + (n == 1 ? 'one monster' : 'two monsters')];
   say.forEach((t, i) => { if (L[i].textContent != t) L[i].textContent = t });
+  /* the night, the weather, how much there is, the bots: read from the tiles themselves */
+  const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');
+  if (B.dataset.k != rk) { B.dataset.k = rk; B.innerHTML = ''; for (const [t, id, v] of R) { const d = el('div'); d.innerHTML = (A[id] || {})[v] || ''; const w = el('span', null, tileName($(id).querySelector(`[data-v="${v}"]`))); w.prepend(el('small', null, t)); d.append(w); B.append(d) } }
 }

@@ -33,7 +33,9 @@ const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
   while (T.nextNode()) { const t = T.currentNode, e = t.parentElement; if (!t.textContent.trim() || !see(e) || e.closest('svg')) continue; const f = parseFloat(getComputedStyle(e).fontSize), s = t.textContent.trim().slice(0, 24);
     if (f && f < 12) bad.push('"' + s + '" is ' + f + 'px'); if (!f) continue;
     const box = e.closest('.tl>button,.tog,.advb,.f,.mown,.mmb,.big,.sm,.osec'); if (!box || getComputedStyle(e).textOverflow == 'ellipsis' || getComputedStyle(e).webkitLineClamp != 'none') continue;
-    D.selectNodeContents(t); const r = D.getBoundingClientRect(), q = box.getBoundingClientRect(); if (r.left < q.left - .5 || r.right > q.right + .5 || r.top < q.top - 2 || r.bottom > q.bottom + 2) bad.push('"' + s + '" runs out of its box by ' + Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom).toFixed(1)) }
+    D.selectNodeContents(t); const r = D.getBoundingClientRect(), q = box.getBoundingClientRect(); if (r.left < q.left - .5 || r.right > q.right + .5 || r.top < q.top - 2 || r.bottom > q.bottom + 2) bad.push('"' + s + '" runs out of its box by ' + Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom).toFixed(1));
+    /* (and clear of the frame of the chosen one, 2px wide) */
+    else if (box.matches('.tl>button') && parseFloat(getComputedStyle(e).opacity) && Math.min(r.left - q.left, q.right - r.right) < (box.closest('.find') ? 2.4 : 3.4)) bad.push('"' + s + '" is ' + Math.min(r.left - q.left, q.right - r.right).toFixed(1) + 'px from the edge of its button') }
   /* all the values of a choice at once */
   if (R.querySelector('.seg,.sa')) bad.push('a stepper is back');
   for (const g of R.querySelectorAll('.tl[id]')) if (see(g)) for (const x of g.querySelectorAll('button[data-v]:not([hidden])')) if (!see(x)) bad.push(g.id + ' hides ' + x.textContent);
@@ -70,6 +72,36 @@ for (const who of Object.keys(SETUP)) {
     ok(await E(`$('bAdv').parentNode.id`) == (h < 500 ? 'sideBt' : 'hostOnly') && await E(`$('bGo').getBoundingClientRect().bottom <= innerHeight`), `${who}, ${w}x${h}: Advanced options and Start are where they belong`);
   }
 }
+/* the people, however many and on whatever screen: who is host, what each wants to be, and with Pick a button to make somebody
+   the monster, all as symbols that show, with names long enough to tell apart */
+const ROWS = () => J(`JSON.stringify([...$('plist').children].map(l=>{const w=e=>e?e.getBoundingClientRect().width:0;const n=l.querySelector('.pnm');return{name:n.scrollWidth<=n.clientWidth+1?99:w(n),crown:w(l.querySelector('.hst .pi')),sym:w(l.querySelector('.dim>.pi,.pm>.pi,.pk>.pi')),mon:l.classList.contains('mon'),bg:getComputedStyle(l.querySelector('.pm,.pk')||l).backgroundColor}}))`);
+for (const n of [3, 4, 6]) for (const [w, h] of [[844, 390], [667, 331], [390, 844], [360, 640], [1280, 720]]) {
+  await p.setViewportSize({width: w, height: h});
+  await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<${n};i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'hem'[i%3],fc:i==1?'ABC123':undefined,name:['Maple','Old Tom','Wren','Wilhelmina','Bee','Hollis'][i]});SET.who='rand';lobbyUI();0`);
+  const a = await ROWS(); await E(`SET.who='pick';SET.pick=[];lobbyUI();$('plist').querySelectorAll('.prow')[2].click();0`); const b2 = await ROWS();
+  ok(a.concat(b2).every(r => r.name >= 34 && r.sym >= 15) && a[0].crown >= 14 && a.slice(1).every(r => !r.crown) && b2.filter(r => r.mon).length == 1 && b2[2].mon && b2[2].bg != b2[1].bg, `${n + 1} people, ${w}x${h}: a crown on the host, a symbol on everyone, the one who was picked stands out`, [a, b2].map(q => q.map(r => [r.name | 0, r.sym | 0, r.mon])));
+  if (out && n == 4) await p.screenshot({path: `${out}/people-${w}x${h}.png`});
+}
+ok(await E(`SET.pick=[];lobbyUI();$('lwho').textContent`) == 'Monster: nobody picked yet', 'the host, who picks, reads that nobody is picked yet');
+/* a mode nobody can join halfway says so beside the dead switch, sideways too */
+await p.setViewportSize({width: 844, height: 390});
+ok(await E(`SET.mode='night';lobbyUI();$('lateWhy').getBoundingClientRect().height>10&&$('tLate').disabled`), 'a switch that cannot be used says why');
+/* the picture of tonight: what stands in each land (its lit windows, its trees) is above the words, not under them */
+await E(`menuScene();hostGame(1);0`);
+for (const [w, h] of [[844, 390], [844, 340], [740, 300], [667, 331], [568, 270], [932, 430], [1280, 720], [1920, 1080]]) {
+  await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(80);
+  const L = await J(`JSON.stringify([1,3,4].map(m=>{SET.opt={...SET.opt,map:m};lobbyUI();const T=$('tonite').getBoundingClientRect(),b=T.top,t=document.querySelector('.tnt').getBoundingClientRect(),e=[...document.querySelectorAll('#tonite .land .ef')].map(e=>e.getBoundingClientRect());return[Math.min(...e.map(r=>r.top))-b,(t.height?t.top:T.bottom)-Math.max(...e.map(r=>r.bottom))]}))`);
+  ok(L.every(x => x[0] >= 0 && x[1] >= -3), `${w}x${h}: the house and the barn show in the picture of tonight`, L);
+}
+/* what has the focus has a whole frame: nothing round it cuts it off */
+await p.setViewportSize({width: 1280, height: 720});
+const fr = await J(`JSON.stringify(['bGo','bAdv','bPre'].map(i=>{const r=$(i).getBoundingClientRect(),q=document.querySelector('.lside').getBoundingClientRect();return Math.min(r.left-q.left,q.right-r.right,q.bottom-r.bottom)}))`);
+ok(fr.every(x => x >= 4 || x < 0), 'the frame of what has the focus is whole in the left column', fr);
+/* saved setups are pictures: the land and the mode of each */
+await E(`store.set('presets',[]);SET.mode='obj';presetSave('One');SET.mode='hunt';SET.opt={...SET.opt,map:2};presetSave('Two');openPresets();0`);
+for (const [w, h] of [[844, 390], [390, 844], [1280, 720]]) { await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(80);
+  ok(await E(`(()=>{const L=[...document.querySelectorAll('.preld')];return L.length==2&&L.every(b=>b.querySelector('.land').getBoundingClientRect().width>70&&b.querySelector('.pcm .ti').getBoundingClientRect().width>20&&b.scrollWidth<=b.clientWidth)})()`), `${w}x${h}: saved setups show their land and their mode`); }
+await E(`dlgClose(true);store.set('presets',[]);0`);
 /* each mode has its own choice and no other */
 await E(`menuScene();hostGame(1);0`);
 for (const [m, row] of [['classic', 'lastRow'], ['night', 'lenRow'], ['hunt', 'lenRow'], ['reach', ''], ['obj', 'goalRow']]) {

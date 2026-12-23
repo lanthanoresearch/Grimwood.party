@@ -4,10 +4,17 @@
 /* --- the people here: with "Pick", the host taps a row to make that person the monster --- */
 #plist li{align-items:center}
 #plist .pm{color:var(--em);font-size:14px}
-#plist .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plist .pn{display:flex;align-items:center;gap:8px;min-width:0}
+#plist .pnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the symbols (94g-setup-art lobMark, lobHost): a crown on the host; a runner, dice or the monster for what somebody wants
+   to be or is, in front of the word for it */
+.pi{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.pi .f{fill:currentColor}
+#plist .hst{flex:none;display:inline-flex;align-items:center;gap:5px;margin:0}#plist .hst .pi{width:16px;height:16px}
+#plist li>.dim,#plist li>.pm{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px}
+#plist .kick:focus-visible,#plist .prow:focus-visible,#plist .pnb:focus-visible{outline-offset:-2px}
 #plist li:has(.prow){padding:0;border-bottom:0}
 #plist .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(236,229,214,.1);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-#plist .pk{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
+#plist .pk{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
 #plist .prow:hover .pk,#plist .prow:focus-visible .pk{border-color:var(--em);color:var(--ink)}
 #plist .prow[aria-pressed=true] .pk{background:var(--em);border-color:var(--em);color:#160802}
 
@@ -21,11 +28,11 @@
 }
 /* phones: the rows of people are a little lower */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #plist .pk{min-height:26px;padding:0 9px;font-size:12px}
+ #plist .pk{min-height:26px;padding:0 9px 0 6px;font-size:12px}
  #plist .prow{min-height:40px}
 }
 /* held sideways: the code is one line in the header, the note under the people goes (Who can join says the same), and
-   with more than four people they sit two to a row */
+   with more than two people they sit two to a row */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  /* the code in the header (placeCode): one line, a small CODE in front of the letters */
  .lhead #codeRow{flex:none;margin-right:auto;margin-left:4px;padding:2px 4px 2px 10px;gap:10px}
@@ -34,35 +41,50 @@
  .lhead #code{font-size:24px;letter-spacing:.1em}
  .lhead #bCopy{min-height:40px;padding:0 10px;font-size:13px}
  .lhead .ltit{min-width:0;flex:0 1 auto}
- #plist.many li:has(.prow){padding:0}
  .lside:has(#bGo:not([hidden])) #lnote{display:none}
- #plist.many{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));column-gap:10px}
- #plist.many li{padding:2px 0;font-size:13px;line-height:19px;min-width:0}
- #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
- #plist.many li>.pm{font-size:0;flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
- #plist.many .prow{min-height:40px;padding:0}
- #plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
- #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+ #plist.some{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));column-gap:10px}
+ #plist.some li{font-size:13px;line-height:19px}
 }
 /* an upright phone: the same two to a row from five people on */
 @media (max-width:620px) and (min-height:501px){
  #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
- #plist.many li{min-width:0;font-size:14px}
- #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
- #plist.many li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
- #plist.many .prow{min-height:40px;padding:0}#plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
- #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.many li{font-size:14px}
 }
-/* elsewhere the list goes two to a row from seven people on (the wishes and Make monster give way to a dot) */
+/* elsewhere the list goes two to a row from seven people on */
+@media not all and (max-height:500px) and (min-aspect-ratio:4/5){#plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}}
+/* two to a row the words give way (they stay for a screen reader), the symbols do not: a crown on the host, what each wants
+   to be, a round button with the monster on it to pick somebody, filled with ember on whoever it is */
+/* (held sideways the column is narrow: the words would leave nothing of the names, so symbols for any number of people) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby #plist li{min-width:0;min-height:40px;padding:0;gap:6px}#lobby #plist .prow{min-height:40px;padding:0;gap:6px}#lobby #plist .pn{gap:5px}
+ #lobby #plist .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #lobby #plist li>.dim:not(:empty),#lobby #plist li>.pm,#lobby #plist .pk{position:relative;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%}
+ #lobby #plist li>.pm,#lobby #plist .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
+ #lobby #plist .prow[aria-pressed=true] .pnm,#lobby #plist li.mon .pnm{color:var(--em)}
+ #lobby #plist .kick{margin-inline:-6px -10px}
+ #lobby #plist .af{padding:0;width:28px;justify-content:center}#lobby #plist .af span{display:none}
+}
+@media (max-width:620px) and (min-height:501px){
+ #plist.many li{min-width:0;min-height:40px;padding:0;gap:6px}#plist.many .prow{min-height:40px;padding:0;gap:6px}#plist.many .pn{gap:5px}
+ #plist.many .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #plist.many li>.dim:not(:empty),#plist.many li>.pm,#plist.many .pk{position:relative;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%}
+ #plist.many li>.pm,#plist.many .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
+ #plist.many .prow[aria-pressed=true] .pnm,#plist.many li.mon .pnm{color:var(--em)}
+ #plist.many .kick{margin-inline:-6px -10px}
+}
 @media not all and (max-height:500px) and (min-aspect-ratio:4/5){
- #plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
- #plist.lots li{min-width:0;padding:7px 0}
- #plist.lots li>.dim,#plist.lots .pk{display:none}
- #plist.lots li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
- #plist.lots .prow{min-height:40px;padding:0}
- #plist.lots .prow[aria-pressed=true] .pn{color:var(--em)}
- #plist.lots .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.lots li{min-width:0;min-height:40px;padding:0;gap:6px}#plist.lots .prow{min-height:40px;padding:0;gap:6px}#plist.lots .pn{gap:5px}
+ #plist.lots .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #plist.lots li>.dim:not(:empty),#plist.lots li>.pm,#plist.lots .pk{position:relative;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%}
+ #plist.lots li>.pm,#plist.lots .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
+ #plist.lots .prow[aria-pressed=true] .pnm,#plist.lots li.mon .pnm{color:var(--em)}
+ #plist.lots .kick{margin-inline:-6px -10px}
 }
+#pbox{overflow-x:hidden;container:pbox/inline-size}
+#plist li.me .pnm{font-weight:600}
+/* two to a row in the narrow column of a phone held sideways the name needs the room: adding somebody as a friend is in
+   their profile, which opens with a tap on the name (an answer to their asking stays) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){@container pbox (min-width:210px) and (max-width:300px){#plist.some .af:not([aria-label^=Accept]),#plist.some .frtag{display:none}#lobby #plist.some li,#lobby #plist.some .prow{gap:4px}#lobby #plist.some .kick{margin-left:-9px}}}
 @media (max-height:380px) and (min-aspect-ratio:4/5){
  .lhead{padding-bottom:4px}.lhead h2{font-size:20px}
 }
@@ -93,7 +115,6 @@
 }
 @media (prefers-reduced-motion:reduce){.lnbar i::after{animation:none}}
 .osd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin-top:-4px}
-@media (max-height:500px) and (min-aspect-ratio:4/5){.osd{display:none}}
 
 /* --- joining a night that is on: the loading cover with a bar that runs by itself (transform only, so it keeps
    moving while the page builds the woods) --- */

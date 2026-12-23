@@ -16,7 +16,7 @@
  #lobby{overflow:hidden;grid-template-rows:minmax(0,1fr)}
  #lobby .card.wl{max-height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr)}
  .lcols{display:grid;grid-template-columns:clamp(260px,28%,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;min-height:0}
- .lside{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:none}
+ .lside{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:none;padding:5px;margin:-5px}   /* (room for the frame of what has the focus) */
  .lside>*{flex:none}
  #hostOnly{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px 26px 0;
   scroll-padding:6px 0 30px;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
@@ -42,6 +42,36 @@
  #hostOnly>#psec{grid-column:1}#hostOnly>#gsec{grid-column:1}#hostOnly>#monsec{grid-column:2;grid-row:2/span 2}
  #hostOnly>#mapsec{grid-row:1}#hostOnly>#psec{grid-row:2}#hostOnly>#gsec{grid-row:3;align-self:start}#hostOnly>#monsec{align-self:start}
 }
+/* a computer, alone: only one short row says who plays, so it is not a column of its own: one list, the monster's choices in pairs */
+@media (min-width:1080px) and (min-height:501px){
+ #lobby.solo #hostOnly{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ #lobby.solo #hostOnly>section{grid-column:1;grid-row:auto}#lobby.solo #psec{order:1}
+ #lobby.solo #psec{padding-block:12px}#lobby.solo #psec>h3{display:none}#lobby.solo #psec>.f{grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
+ #lobby.solo #monsec{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:22px}#lobby.solo #monsec>h3,#lobby.solo #monsec>.mmb,#lobby.solo #monMore{grid-column:1/-1}
+ #lobby.solo #monMore:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px}
+ #lobby.solo #monMore>*{align-self:start}#lobby.solo #monMore>.f,#lobby.solo #toughH{grid-column:1}#lobby.solo #monMore>#hardRow{grid-column:2;grid-row:1}#lobby.solo #tMnv{grid-column:2;grid-row:2/span 2}
+}
+/* a big screen: wider, the pictures larger, and under the night's picture what is set under Advanced options */
+@media (min-width:900px) and (min-height:960px){
+ .solo .tonite .tnr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px;margin:0 14px;padding:13px 0 14px;border-top:1px solid rgba(236,229,214,.12)}
+ .tnr>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:15px;line-height:1.15}.tnr .ti{width:26px;height:26px}.tnr small{display:block;font-size:12px;color:var(--dim)}
+ .solo .tonite .land{aspect-ratio:120/84}
+}
+@media (min-width:1600px) and (min-height:900px){
+ #lobby .card.wl{width:min(1560px,100%)}#adv .card.advc{width:min(1480px,100%)}
+ .lcols{grid-template-columns:420px minmax(0,1fr);gap:30px}
+ .tonite .tnt b{font-size:28px}.tonite .tnt span,.tonite .tnr>div{font-size:16px}
+ #hostOnly .tl.sym>button,#hostOnly .tl.pic>button{font-size:16px}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
+ .lopts .f>span,.mapd,.mmb{font-size:15px}
+ /* alone: how many play stands under the night's picture (94-play-flow placeCode moves it), and the whole list shows at once */
+ #lobby.solo .lside>#psec{order:0;display:grid;gap:8px;padding:12px 14px 14px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
+ #lobby.solo .lside>#psec>.f{grid-template-columns:minmax(0,1fr);gap:8px}#lobby.solo .lside>#psec>.f>span{display:flex;align-items:center;gap:7px}
+ #lobby.solo #monMore:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lobby.solo #monMore>.f:nth-of-type(n){grid-row:1;grid-column:auto}#lobby.solo #monMore>:first-child{order:-1}#lobby.solo #toughH{grid-row:2;grid-column:1}#lobby.solo #tMnv{grid-row:2;grid-column:2/-1}
+ #lobby.solo #hostOnly>section{padding:12px 16px;gap:10px}#lobby.solo #hostOnly .land{aspect-ratio:120/58}
+ #lobby.solo #sTough>button{font-size:15px}
+ #adv .tl>button{min-height:78px}#adv #amts .tl>button{min-height:58px}#adv .tl.sym>button{font-size:16px}#adv #sWx>button{font-size:15px}#adv .tl.find>button{font-size:14px;min-height:88px}#adv .tl .ti{width:34px;height:34px}#adv .lopts .tog{font-size:17px}#adv #amts .f>span{font-size:15px}#adv #amts .f{grid-template-columns:124px minmax(0,1fr)}
+}
 /* a computer with a low window: with people here the picture of tonight gives them its room, and the two buttons share a row */
 @media (min-width:900px) and (min-height:501px) and (max-height:860px){
  #lobby .card.wl{gap:14px}.lhead{padding-bottom:8px}.lhead h2{font-size:30px}
@@ -57,7 +87,7 @@
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #lobby .card.wl{width:min(1000px,100%)}
  .lcols{grid-template-columns:clamp(176px,29%,260px) minmax(0,1fr);gap:16px;height:100%}
- .lside{gap:8px;height:100%}
+ .lside{gap:8px}
  #hostOnly{height:100%;gap:10px}
  #lobby:not(.solo) .lside #pbox{flex:1 1 auto}
  #bGo{min-height:48px;font-size:21px}
@@ -81,14 +111,13 @@
 @media (max-height:360px) and (min-aspect-ratio:4/5){
  #lobby .lside #lnote{display:none}
 }
-@media (max-height:290px) and (min-aspect-ratio:4/5){.tnt span:last-child{display:none}}
 /* the lowest: alone, the picture gives way to the buttons */
 @media (max-height:350px) and (min-aspect-ratio:4/5){
  #lobby .lside{gap:6px}#lobby .lside #pbox{min-height:0}
  #sideBt{gap:6px}#lobby .lside #bGo{min-height:44px}
  #lobby:not(.solo) #sideBt .advb{min-height:40px;gap:1px;padding:2px}
 }
-@media (max-height:300px) and (min-aspect-ratio:4/5){.tnt{padding-bottom:6px}.tnt b{font-size:18px}#sideBt .advb{min-height:40px}#sideBt .advb small{display:none}#sideBt .advb>span:last-of-type{grid-row:1/span 2;align-self:center}}
+@media (max-height:300px) and (min-aspect-ratio:4/5){#sideBt .advb{min-height:40px}#sideBt .advb small{display:none}#sideBt .advb>span:last-of-type{grid-row:1/span 2;align-self:center}}
 
 /* ---------- one column: everything in order in one list, Start pinned to its bottom edge, lifted off it by a shadow ---------- */
 @media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
@@ -98,7 +127,7 @@
  /* the people two to a row: what you came for, the choices, starts higher */
  #plist{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));column-gap:24px}
  #codeRow{order:1}#roleRow{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}
- #bGo{order:6;position:sticky;bottom:0;z-index:2;min-height:54px;margin-top:auto;box-shadow:0 -10px 16px 6px rgba(5,7,6,.9)}
+ #bGo{order:6;position:sticky;bottom:0;z-index:2;min-height:54px;margin-top:auto;box-shadow:0 -10px 16px 6px rgba(5,7,6,.9)}#bGo:focus-visible{outline:2px solid #160802;outline-offset:-6px}
 }
 /* phones, both ways: no cards round the choices, the width is theirs */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){

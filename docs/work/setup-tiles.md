@@ -53,3 +53,11 @@ Classes: src/css/setup4-tiles.css (its first lines list them). Drawings: src/js/
    `<svg class="tm">` in front of its words. What belongs to the choice above it: `.mown`.
 7. On a phone a tile is never under 40px and its words never under 12px: `scripts/test-side-setup.mjs` measures that on every screen
    size for the setup; `scripts/shots-setup-tiles.mjs` makes the pictures.
+8. A table of the same few values (How much of everything): the words once over the columns (`.amtw`), pictures alone in the rows;
+   each button still holds its word (`.tn`) for a screen reader. Do the same wherever a word would stand in every row.
+9. A land under a night's moon and weather, any size: an element with the class `sky`, `data-d` (how dark) and `data-w` (the weather),
+   holding `skyArt(map)`. Tonight's picture and the saved setups (`presetCard`) use it.
+10. People in a list: `lobMark(k, words, cls)` (a runner, dice, the monster) and `lobHost()` (a crown). Where a list has no room for the
+   words, hide `.tx` (it stays for a screen reader), never the symbol.
+11. What a drawing must not say by accident: a line struck across means "not allowed" (No guns, things that are off), rays round a disc
+   mean day, green in a lens is night vision, ember in a lens is heat.

@@ -276,7 +276,7 @@ function lobbyUI() {
   $('tFill').hidden = al; $('tSpec').hidden = al;
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
-  $('lobby').classList.toggle('solo', al);
+  $('lobby').classList.toggle('solo', al); placeCode();
   $('whoL').textContent = al ? 'You play as' : 'Who plays it';
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   $('roleRow').hidden = al || who != 'rand';
@@ -317,15 +317,15 @@ function lobbyUI() {
   const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
   LB.players.forEach((p, i) => {
     const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
-    const n = el('span', 'pn', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : ''));
-    if (i == 0) n.append(el('small', null, 'host'));
-    const mon = monWill(p); li.classList.toggle('mon', mon);
+    const n = el('span', 'pn'); n.append(el('span', 'pnm', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')));
+    if (i == 0) n.append(lobHost());
+    const mon = monWill(p); li.classList.toggle('mon', mon); li.classList.toggle('me', p.id == Net.id);
     if (picking) {
       const b = el('button', 'prow'); b.setAttribute('aria-pressed', mon);
-      b.append(n, el('span', 'pk', mon ? 'Monster' : 'Make monster'));
+      b.append(n, lobMark('m', mon ? 'Monster' : 'Make monster', 'pk'));
       b.onclick = () => { const k = p.pid || p.id; let L = SET.pick.filter(x => x != k && LB.players.some(q => (q.pid || q.id) == x)); if (!mon) { L.push(k); L = L.slice(-SET.mon) } SET.pick = L; svL() };
       li.append(b);
-    } else li.append(!al && p.id != Net.id && p.fc ? profNameBtn(p, n) : n, el('span', mon ? 'pm' : 'dim', mon ? 'Monster' : wish ? ROLE[p.role] || '' : ''));   // a name opens their profile (95b-profiles)
+    } else li.append(!al && p.id != Net.id && p.fc ? profNameBtn(p, n) : n, mon ? lobMark('m', 'Monster', 'pm') : lobMark(p.role, wish ? ROLE[p.role] || '' : '', 'dim'));   // a name opens their profile (95b-profiles)
     /* anyone you meet here: Add friend (95-friends), or that they are one already */
     if (!al && p.id != Net.id) { const a = frAddBtn(p.fc, p.name, 1); if (a) li.append(a) }
     /* the host can remove someone (94b-modes-ui); everyone sees who just came in */
@@ -334,7 +334,7 @@ function lobbyUI() {
     ul.append(li);
   });
   /* many people: two to a row on a short screen (setup.css), so the whole party shows */
-  ul.classList.toggle('many', LB.players.length > 4); ul.classList.toggle('lots', LB.players.length > 6);
+  ul.classList.toggle('some', LB.players.length > 2); ul.classList.toggle('many', LB.players.length > 4); ul.classList.toggle('lots', LB.players.length > 6);
   /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
   const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
   $('pcount').textContent = picking ? 'Tap who is the monster' : al ? '' : n == 1 ? 'Just you · room for ' + room : n + ' of ' + room + ' people here';
@@ -346,7 +346,7 @@ function lobbyUI() {
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
-const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)');   // (the same two in setup3-side.css)
+const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)'), LOB_BIG = matchMedia('(min-width:1600px) and (min-height:900px)');   // (the same three in setup3-side.css)
 function placeCode() {
   const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
   if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
@@ -354,6 +354,9 @@ function placeCode() {
   /* and in two columns Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
   const b = $('sideBt'), l = $('hostOnly'), two = side || LOB_WIDE.matches;
   for (const id of ['bAdv', 'bPre']) if (two != ($(id).parentNode == b)) (two ? b : l).append($(id));
+  /* a big screen, alone: how many play goes under the picture of the night, so the list shows whole */
+  const ps = $('psec'), up = LOB_BIG.matches && $('lobby').classList.contains('solo');
+  if (up != (ps.parentNode != l)) up ? b.before(ps) : l.insertBefore(ps, $('monsec'));
 }
 /* and under Open games, Create one instead goes up beside Refresh: the list gets the room, and a line of news at the bottom
    covers nothing to tap */
@@ -362,7 +365,7 @@ function placeCreate() {
   if (side && b.parentNode != h) h.insertBefore(b, $('bRef')); else if (!side && b.parentNode == h) f.append(b);
 }
 const placeSide = () => { placeCode(); placeCreate() };
-for (const q of [LOB_SIDE, LOB_WIDE]) q.addEventListener?.('change', placeSide); placeSide();
+for (const q of [LOB_SIDE, LOB_WIDE, LOB_BIG]) q.addEventListener?.('change', placeSide); placeSide();
 /* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
    on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
    carries G.pids, so whoever hosts next can give people back their person. */
@@ -1003,10 +1006,8 @@ const amtSum = o => { const a = amtUp({...o}); return amtAll(a) != 'x' ? '' : AM
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
-  /* what the toughness means: its life (40-sim MON_TOUGH) in shots and blows (MON_GUN, MON_MELEE), and that it holds for
-     a monster played by a person too, unlike the AI monster row above it */
-  const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
-  $('toughH').textContent = `${L} life · about ${ceil(L / MON_GUN.revolver)} revolver shots`;
+  /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
+  $('toughH').textContent = `About ${ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) / MON_GUN.revolver)} revolver shots to kill it`;
   $('monSum').textContent = [pick('sTough', o.tough ?? 1) + ' strength', c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Awake at once', powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') || 'No power'].join(' · ');
   /* how well the AI plays it counts only when it can be the AI */
   $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && (+c.mon || 1) < 2;
