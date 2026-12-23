@@ -4,7 +4,7 @@
 // Run it again when the ready-made people (39-stats BUILDS), the body or the clothes change:
 //   node scripts/build.mjs && node scripts/bake-quick-art.mjs [previewDir] && node scripts/build.mjs
 import {createRequire} from 'node:module';
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, writeFileSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const out = resolve(process.argv[2] || '.shots-quick-art'); mkdirSync(out, {recursive: true});
@@ -12,19 +12,21 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 const p = await b.newPage({viewport: {width: 500, height: 400}}); p.setDefaultTimeout(0);
 p.on('pageerror', e => { console.error('page error', e.message); process.exit(1) });
 await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; localStorage.setItem('gw_q', '"low"') });
+/* the same dice every time, so that the same people come out */
+await p.addInitScript(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647 });
 await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 
 /* the poses. b: a ready-made body; ap: the look; run: metres a second; cr: crouched; lt, tool: in their hands; yaw: turned;
-   someone who moves is taken at the widest moment of their stride that fits a card */
+   someone who moves is taken at the moment of their stride with the most room between the legs, no wider than a card */
 const plain = {sx: 0, hat: 0, f: 0, ol: 0, sc: 0, hair: 2, beard: 0, top: 2, c1: 3, pc: 4, sk: 1, tc: 11};
 const POSES = {
   woman: {ap: {sx: 1, hair: 3, hc: 2}, yaw: .5}, man: {ap: {}, yaw: .35},
   short: {t: -.9, ap: {hair: 1}, yaw: .3}, middle: {t: 0, ap: {}, yaw: .3}, tall: {t: .9, ap: {}, yaw: .3},
   fast: {t: .1, ap: {b: -.4}, run: 5.5, yaw: 1.05}, both: {ap: {}, yaw: .7, run: 1.7}, strong: {ap: {b: .85}, tool: 'axe', yaw: .4},
   quiet: {ap: {b: -.4, hat: 1}, cr: 1, run: .8, yaw: .9}, tough: {ap: {b: .75, hair: 0, beard: 2}, yaw: .05},
-  dark: {ap: {ol: 3, hat: 3, f: 4}, cr: 1, yaw: .6}, warm: {ap: {ol: 5, oc: 2, hat: 5, sc: 1, bc: 8, hair: 3}, yaw: .3}, guard: {ap: {hat: 6, f: 3, top: 0, sh: 2, b: .2}, yaw: .25},
-  b0: {b: 0, yaw: .35}, b1: {b: 1, yaw: .6, lt: 'flash', run: 1.4}, b2: {b: 2, ap: {hair: 0, beard: 2}, yaw: .1}, b3: {b: 3, run: 5.8, yaw: 1.05}, b4: {b: 4, cr: 1, run: .8, yaw: .8, ap: {hat: 3}}, b5: {b: 5, yaw: .85, tool: 'shotgun', aim: 1, ap: {hat: 4}},
+  dark: {ap: {ol: 3, hat: 3, f: 4}, cr: 1, yaw: .6}, warm: {ap: {ol: 5, oc: 2, hat: 5, sc: 1, bc: 8, hair: 3}, yaw: .3}, guard: {ap: {hat: 6, f: 0, top: 0, sh: 2, b: .2}, yaw: .3},
+  b0: {b: 0, yaw: .35}, b1: {b: 1, yaw: .6, lt: 'flash', run: 1.4}, b2: {b: 2, ap: {hair: 0, beard: 2}, yaw: .1}, b3: {b: 3, run: 5.2, yaw: 1.05}, b4: {b: 4, cr: 1, run: .8, yaw: .8, ap: {hat: 3}}, b5: {b: 5, yaw: .85, tool: 'shotgun', aim: 1, ap: {hat: 4}},
 };
 await E(`window.__plain=${JSON.stringify(plain)};window.__pose=null;
 portPerson=function(ap,yaw){const P=window.__pose,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});
@@ -63,10 +65,20 @@ const take = async (n, P) => {
         [[1,[q(-.34,2),q(-.32,14),q(-.08,7),q(.05,6),q(.05,-1),q(-.1,-2)]],[2,[q(.02,-3),q(.62,-3),q(.62,3),q(.02,3)]],[1,[q(.12,3),q(.38,3),q(.38,7),q(.12,7)]]]))}
     return JSON.stringify({held,k:tallOf(ap),w:W,h:H,url:cv.toDataURL(),tones:[__trace(A1,W,H,.5,60,.9),__trace(L1,W,H,q(.52),70,1),__trace(L1,W,H,q(.84),46,.9)]})})()`));
 };
-const ART = {};
+/* only=fast,b3: draw these again, keep the rest as they are */
+const only = (process.argv.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
+const ART = only.length ? Function(readFileSync(resolve('src/js/93c-quick-art.js'), 'utf8') + ';return QB_ART')() : {};
+/* a stride: the widest gap between two parts of the figure at shin and knee height, in the units of the picture */
+const stride = r => {
+  const L = r.tones[0], q = L.flat(), k = .5 * r.k, xs = q.map(v => v[0]), ys = q.map(v => v[1]), y1 = Math.max(...ys), h = y1 - Math.min(...ys); let g = 0;
+  if ((Math.max(...xs) - Math.min(...xs)) * k > 100) return -1;
+  for (const f of [.12, .18, .24, .3]) { const y = y1 - h * f + .013, X = []; for (const P of L) P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if (a[1] > y != b[1] > y) X.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) }); X.sort((a, b) => a - b); for (let i = 1; i + 1 < X.length; i += 2) g += Math.max(0, X[i + 1] - X[i]) * k }
+  return g;
+};
 for (const [n, P] of Object.entries(POSES)) {
-  let r = null; const wide = r => { const x = r.tones[0].flat().map(q => q[0]); return (Math.max(...x) - Math.min(...x)) * .5 * r.k }, fits = w => w <= 100 ? w : 1 / w;
-  for (let at = 0; at < (P.run ? 44 : 1); at += 4) { const q = await take(n, {...P, at}); if (!r || fits(wide(q)) > fits(wide(r))) r = q }
+  if (only.length && !only.includes(n)) continue;
+  let r = null, best = -2;
+  for (let at = 0; at < (P.run ? 44 : 1); at += 4) { const q = await take(n, {...P, at}), v = stride(q); if (v > best) { r = q; best = v } }
   /* metres to one scale for all: the picture is 1.0 person high whatever their height, so it is scaled by it. The feet stand on y = 0 */
   for (const [i, P] of r.held) { r.tones[0].push(P); r.tones[i].push(P) }
   const S = .5 * r.k, all = r.tones[0].flat(), y1 = Math.max(...all.map(q => q[1])), xs = all.map(q => q[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2;

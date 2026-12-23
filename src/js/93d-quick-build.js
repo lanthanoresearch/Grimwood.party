@@ -107,6 +107,8 @@ function qbTraitRow(ap) {
 /* ---------- pictures ----------
    The figures of 93c-quick-art, side by side on one ground (wide: room for the widest of a row of pictures, so that they
    are all to one scale): they are shapes in the page, so there is nothing to wait for */
+/* protected: a shield before the chest */
+const QB_SHIELD = '<path class="aw" style="fill:#160f0ad9" d="M8-140c9 7 17 9 25 9 0 26-6 41-25 51-19-10-25-25-25-51 8 0 16-2 25-9z"/>';
 function qbArt(N, wide = 0) {
   if (!Array.isArray(N)) N = [N];
   const h = /^head(\d)$/.exec(N[0]);
@@ -117,7 +119,7 @@ function qbArt(N, wide = 0) {
     return `<svg class="qba" viewBox="-60 -196 120 118" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="qbF" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="qbM" maskUnits="userSpaceOnUse" x="-60" y="-200" width="120" height="118"><rect x="-60" y="-200" width="120" height="118" fill="url(#qbF)"/></mask></defs><g mask="url(#qbM)"><path class="a0" d="${a}"/><path class="a1" d="${m}"/><path class="a2" d="${l}"/></g><path class="aw" d="${w}"/></svg>`;
   }
   const gap = 12, W = N.reduce((s, n) => s + QB_ART[n][0], 0) + gap * (N.length - 1); let x = -W / 2, s = '';
-  for (const n of N) { const [w, , a, m, l] = QB_ART[n]; s += `<g transform="translate(${(x + w / 2).toFixed(1)})"><ellipse cx="0" cy="0" rx="${(w * .62).toFixed(1)}" ry="5"/><path class="a0" d="${a}"/><path class="a1" d="${m}"/><path class="a2" d="${l}"/></g>`; x += w + gap }
+  for (const n of N) { const [w, , a, m, l] = QB_ART[n]; s += `<g transform="translate(${(x + w / 2).toFixed(1)})"><ellipse cx="0" cy="0" rx="${(w * .62).toFixed(1)}" ry="5"/><path class="a0" d="${a}"/><path class="a1" d="${m}"/><path class="a2" d="${l}"/>${n == 'guard' ? QB_SHIELD : ''}</g>`; x += w + gap }
   const V = max(96, W + 16, wide + 16);
   return `<svg class="qba" viewBox="${(-V / 2).toFixed(1)} -216 ${V.toFixed(1)} 223" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${s}</svg>`;
 }
