@@ -2,6 +2,7 @@
 // monster, plays a few seconds each (stepped by hand), and fails on any page error, a black picture, a clock that
 // stands still or a person who cannot walk.
 // Usage: node scripts/smoke.mjs [outDir]   (screenshots go to outDir, default ./.smoke)
+// ONE_PROCESS=1: the graphics run inside the browser process (less memory, for a crowded machine)
 import {createRequire} from 'node:module';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -12,7 +13,7 @@ const url = 'file://' + resolve('index.html');
 let errs = [], bad = [], b = null;
 async function run() {
 errs = []; bad = [];
-b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
+b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', ...(process.env.ONE_PROCESS ? ['--in-process-gpu'] : [])]});
 const p = await b.newPage({viewport: {width: 640, height: 360}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));

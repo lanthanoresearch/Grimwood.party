@@ -49,3 +49,12 @@
 - `31-weather.js` still owns clouds and moonlight; it takes how closed the sky is from the table.
 - Merge note for stream/wildlife: animals go quiet with `wxHush(p)`; keep both that and `wilHush` in `60-audio.js` audioTick.
 - Pictures under one kind of weather: set `WXN.force={r,w,f,wet,calm,fl}` (scripts/shots-weather.mjs).
+- Rain in the picture: many thin, half-clear streaks (31c WXD_VS), fewer in the creature's red sight. Wet ground shines and is darker;
+  puddles stand on flat, trodden ground (30-render TFS `pd`) and mirror the sky and every lamp and torch near them; rings on
+  puddles and lakes. Leaves torn loose in a strong wind; flames, smoke, cloth, waves and fog lean with the same gusts.
+- `wxKeep()` works the night's weather out from the setup's seed, length and Weather choice wherever the game runs (also in a
+  host's hidden window), so late joiners and a new host have it from the first moment (test-weather.mjs checks this).
+- Walking without a light, in every weather: see darkness.md, "Never too dark to walk".
+- Node tests of other things (lib-node-sim) run in a plain dry night with some moon; pass `wx: 1` for the night's own weather.
+- Reviewed in pictures: `node scripts/shots-weather.mjs out walk-,rain-,fog-,storm-,mon-` (Q=low W=844 H=390 for a phone;
+  PERF=1 prints frame times dry and in each weather).

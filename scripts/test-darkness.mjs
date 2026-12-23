@@ -7,7 +7,7 @@ import {nodeSim} from './lib-node-sim.mjs';
 let fails = 0;
 const check = (ok, what, got) => { console.log((ok ? 'ok   ' : 'FAIL ') + what + (got !== undefined ? '   (' + got + ')' : '')); if (!ok) fails++ };
 
-const S = nodeSim({seed: 'DARK1', ai: 0, hunters: 2});
+const S = nodeSim({wx: 1, seed: 'DARK1', ai: 0, hunters: 2});
 const J = S.json, E = S.ev;
 /* the clouds start with the first frame drawn; here by hand, from the match seed */
 E(`wxInit(G.setup.seed,G.len);WX.force=null;DARK.force=null;0`);
@@ -55,7 +55,7 @@ check(J(`hunters().every(h=>!h.lt||h.lt.k!='torch'||h.lt.lit)`), 'the opening st
 
 /* ---- the creature's night sight: on by default for a player's monster, off if the host turns it off ---- */
 const mon = opt => {
-  const s = nodeSim({seed: 'DARK2', ai: 0, hunters: 1, monsters: 0});
+  const s = nodeSim({wx: 1, seed: 'DARK2', ai: 0, hunters: 1, monsters: 0});
   s.ev(`startMatch({seed:'DARK2',opt:${JSON.stringify(opt)},solo:1,len:900,a:0,humans:1,ents:[{id:1,own:'me',name:'Me',mon:1},{id:2,ai:1,name:'H',ap:{}}]});0`);
   return s.json(`(()=>{const m=G.ents.find(e=>e.mon);return{pow:m.pow,eye:m.eye}})()`);
 };

@@ -5,7 +5,7 @@
 import {nodeSim} from './lib-node-sim.mjs';
 let fails = 0;
 const check = (ok, what, got) => { console.log((ok ? 'ok   ' : 'FAIL ') + what + (got !== undefined ? '   (' + got + ')' : '')); if (!ok) fails++ };
-const S = nodeSim({seed: 'WX1', ai: 0, hunters: 2}), J = S.json, E = S.ev;
+const S = nodeSim({wx: 1, seed: 'WX1', ai: 0, hunters: 2}), J = S.json, E = S.ev;
 
 check(J(`(()=>{const ph=G.phase;G.phase='menu';WXN.nowT=null;const a=wxAt(),v=a.r==0&&a.f==0&&wxEar()==1&&wxSee()==1&&wxHeat()==1;G.phase=ph;WXN.nowT=null;return v})()`), 'in the menu everything is neutral');
 /* two players: one there from the start, one who joins late and knows only the setup and the clock */

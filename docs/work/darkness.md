@@ -130,3 +130,11 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   creature's model or shader was not found in this round. For the monster-look stream.
 - Not measured this round: how far a person shows with a torch in the observer's hand (`measure-dark.mjs quick=1`
   runs it; the machine was too loaded).
+
+## Never too dark to walk (stream/sky, after the merge with the weather)
+- Seen by eye the first overcast nights were black in a thick wood (mean 6 of 255). Eyes used to the dark now brighten the picture more
+  (`WX_AD` in 31-weather: 6 overcast, 2.5 under a clear moon, 1.25 with a light of your own), and what is within about 6 m of you
+  shows a little better still (`WX.nb`, per level `nb` in DARK_LV). How far things show (`R`) is unchanged, so the
+  forest past your bubble stays black, and the AI's numbers did not change.
+- Frame luminance with no light at all (mean of 255, shots-weather.mjs, medium quality): thick wood overcast 13 (was 6),
+  meadow overcast 24, storm 21, a trail in rain 16, in fog 21, meadow under a clear moon 34 (was 15); with a torch 45-70.
