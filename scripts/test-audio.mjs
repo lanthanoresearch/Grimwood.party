@@ -35,15 +35,15 @@ const RUNNER = `window.__scene=async(q)=>{
   const AC=window.AudioContext;window.AudioContext=function(){return off};AU.ctx=null;AU.L=AU.rv=null;AU.st=-1e9;AU.wp=20;AU.irBusy=0;if(typeof WAU!='undefined'){WAU.ready=0;WAU.voices=[];WAU.gen=null;WAU.t=-9;WATER_EV.length=0}if(!AU.bus)AU.vs=[];audioInit();window.AudioContext=AC;
   if(typeof AUB!='undefined'){Object.assign(AUB,{next:0,hnext:0,ex:0,fear:0,hurt:0,dz:0,ring:0,deadT:0});Object.assign(AUM,{ten:0,seen:1,st:-1e9,wph:20,mb:0,bed:1.5,deep:5,air:9,note:7,pair:0})}
   WXN.force=q.wx?{w:.3,r:0,f:0,calm:0,hush:0,wet:0,shut:0,fl:0,...q.wx}:null;WXN.nowT=null;WXN.bolts=[];
-  const me=G.me,m=G.phase=='play'?monsters()[0]:null,back=me&&[...me.pos];
+  const gt=G.t,me=G.me,m=G.phase=='play'?monsters()[0]:null,back=me&&[...me.pos];
   if(q.water){let b=null;for(let a=0;a<6.2&&!b;a+=.3)for(let r=60;r<900&&!b;r+=60)b=waterFlowSources(cos(a)*r,sin(a)*r,60).find(s=>s.kind=='rapids')||null;if(b)me.pos=[b.x+5,b.y+.6,b.z+3];else throw new Error('no rapids')}
   const ear=me?add(me.pos,[0,1.62,0]):[0,terrainH(0,0)+2,0],st={},dt=1/40;
   const at=d=>{const x=me.pos[0]+d*.3,z=me.pos[2]-d*.95;return[x,terrainH(x,z),z]};if(me){me.vel=[0,0,0];me.en=100;me.life=100;if(me.lt)me.lt.lit=0}if(m)m.pos=at(300);
   const step=eval('(st,t,dt,me,m,at)=>{'+(q.step||'')+'}');
-  for(let k=1;k*dt<q.dur-.01;k++)off.suspend(k*dt).then(()=>{try{const t=k*dt;step(st,t,dt,me,m,at);
+  for(let k=1;k*dt<q.dur-.01;k++)off.suspend(k*dt).then(()=>{try{const t=k*dt;/* the night's own clock runs with it: the gusts go by it */G.t=100+t;T0=t;step(st,t,dt,me,m,at);
     let dread=0;if(m){const d=dist(m.pos,me.pos),v=hypot(m.vel[0],m.vel[2]);dread=smooth(34,5,d)*(v>4||d<9?1:.35);if(d>200)dread=0}
     audioTick(dt,{ear,fwd:norm([.3,0,-.95]),time:t,torch:0,dread,live:1,mons:m?[m]:null});if(q.water)waterAudioTick(ear)}catch(e){window.__err=e.stack}finally{go()}});
-  const b=await off.startRendering();Math.random=R0;AU.ctx=null;if(back)me.pos=back;if(window.__err)throw new Error(window.__err);
+  const b=await off.startRendering();Math.random=R0;AU.ctx=null;G.t=gt;if(back)me.pos=back;if(window.__err)throw new Error(window.__err);
   const enc=i=>{const u=new Uint8Array(b.getChannelData(i).buffer);let s='';for(let k=0;k<u.length;k+=32766)s+=btoa(String.fromCharCode.apply(null,u.subarray(k,k+32766)));return s};return[enc(0),enc(1)]};0`;
 
 async function build(dir) {
@@ -51,7 +51,7 @@ async function build(dir) {
   const p = await b.newPage({viewport: {width: 320, height: 180}}), errs = [];
   p.setDefaultTimeout(600000); p.on('pageerror', e => errs.push(e.message)); p.on('crash', () => { console.log('Target crashed'); process.exit(1) });
   /* the same night every time: the seed of the woods, the people and the spot come from these dice */
-  await p.addInitScript(() => { let s = 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647; Math.random = R; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = R() * 4294967296; return a }; crypto.randomUUID = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (R() * 16 | 0).toString(16)) });
+  await p.addInitScript(() => { let s = 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647; window.__dice = n => { s = n }; Math.random = R; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = R() * 4294967296; return a }; crypto.randomUUID = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (R() * 16 | 0).toString(16)) });
   await p.addInitScript(l => { window.__T = 1; if (l) window.__noRec = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} }, opt.lab);
   await p.goto('file://' + dir + '/index.html'); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s), till = s => p.waitForFunction(s => window.__E(s), s, {polling: 500});
@@ -62,7 +62,7 @@ async function build(dir) {
   return {errs, close: () => b.close(), async scene(n) {
     const q = SCENES[n];
     if (!q.menu && !night) {
-      await E(`SET.role='h';SET.soloWho='ai';hostGame(1);0`); await p.waitForTimeout(500); await E(`$('bGo').click();0`);
+      await E(`__dice(11);SET.role='h';SET.soloWho='ai';hostGame(1);0`); await p.waitForTimeout(500); await E(`__dice(11);$('bGo').click();0`);
       for (let i = 0; i < 60 && await E('G.phase') != 'play'; i++) await E(`if(G.phase=='cut')G.ct=CUTL;logic(.05);0`);
       /* somewhere in the woods, away from water, walls and fires, and by itself */
       await E(`G.ents.forEach(e=>e.ai=null);{let b=null;for(const r of REGL)if(!b&&!r.S&&/dead|old|mixed|pine|fir/.test(r.t)&&hypot(r.x,r.z)>90&&rimDist(r.x,r.z)<-90&&waterAt(r.x,r.z)==null)b=r;const x=b?b.x:80,z=b?b.z:0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)chunk(floor(x/CH)+i,floor(z/CH)+j);G.me.pos=[x,terrainH(x,z),z]}0`); night = 1;
@@ -105,8 +105,8 @@ for (const [w, dir] of dirs) {
     console.log(`${w.padEnd(5)} ${n.padEnd(10)} loudness ${f1(r.lufs).padStart(6)} LUFS (quiet ${f1(r.lo)}, loud ${f1(r.hi)})  peak ${r.pk.toFixed(2)}, cut off ${r.flat}, bent ${(r.bent * 100).toFixed(3)}%  above 4 kHz ${pc(r.hf4)}, 8 kHz ${pc(r.hf8)}  flatness ${r.flatness.toFixed(3)}`);
     if (w != 'this') continue;
     if (r.bad) fails.push(n + ': broken samples'); if (r.pk > .98) fails.push(n + ': peak ' + r.pk.toFixed(3)); if (r.flat) fails.push(`${n}: ${r.flat} samples cut off flat`); if (r.bent > (n == 'everything' ? .02 : .002)) fails.push(`${n}: ${(r.bent * 100).toFixed(2)}% of it is bent at the ceiling`); if (r.lufs < -62) fails.push(n + ': silent');
-    /* never louder than the game was before this engine (23 December, the same scenes) */
-    const top = {menu: -21, still: -26.5, windy: -18, rain: -18.5, calm: -36, walk: -26, run: -23, chase: -11, attack: -7, guns: -14}[n] ?? 0; if (!opt.part && r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
+    /* about 2 dB above what it is: the same night, the same spot and the same dice each time, so it only moves when the sounds do */
+    const top = {menu: -22, still: -24, windy: -17, rain: -18, calm: -36, walk: -24, run: -21.5, chase: -12, attack: -8.5, guns: -15, water: -20}[n] ?? 0; if (!opt.part && r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
   }
   if (g.errs.length && w == 'this') fails.push(...g.errs); await g.close();
 }

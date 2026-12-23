@@ -123,7 +123,7 @@ function auMStep(D, p, v, v0, d, o) {
 /* a gunshot: the crack where you are, the forest answering, the cliffs and the chasm answering late */
 function auShot(D, p, v, d, o) {
   const mine = !!o.mine, far = d > 140, vol = D[1] * v, pos = mine || !p ? null : [p[0], p[1] + 1.2, p[2]];
-  const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, rate: .96 + .08 * random() });
+  const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, raw: 1, rate: .96 + .08 * random() });
   if (!s) return null;
   auDuck(.6 * min(1, 60 / max(20, d)), 1.4); auEchoes('shot_far', p, vol * .6, { ref: D[2] });
   if (d < 5 && G.me && !G.me.mon) AUB.ring = min(1, AUB.ring + (o.sg ? .3 : .2));

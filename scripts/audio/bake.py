@@ -250,7 +250,7 @@ def things():
         a = max(0, st[i] - int(.008 * SR)); return x[a:a + int(d * SR)].copy()
     S = lambda x, o=.8: fade(x, .0005, o)
     # pressed, as every gun in a film is: the crack alone is over in a hundredth of a second, the weight is in what follows
-    P = lambda x: np.tanh(x / np.abs(x).max() * 2.6)
+    P = lambda x: np.tanh(x / np.abs(x).max() * 3.2)
     put('things', 'shot_rev', [S(flt(P(shot(n, i, 2.0)), 30, 9000)) for n, i in (('B_16P', 0), ('B_24P', 1))])
     put('things', 'shot_sg', [S(flt(P(shot(n, i, 2.4)), 28, 8500)) for n, i in (('N_26P', 1), ('K_22P', 1))])
     put('things', 'shot_far', [S(flt(shot(n, i, 3.0), 50, 1100), 1.2) for n, i in (('K_17P', 1), ('I_17P', 0))])

@@ -130,7 +130,7 @@ function auPick(name, who) {
 }
 /* play a sound.
    o: bus, pos ([x,y,z] or null for in your head), vol, rate, ref (distance at full volume), roll, send, pri (0..5),
-      loop, off (start offset), delay (s), pan (-1..1, head-locked only), lp (extra low-pass), hrtf (false = never) */
+      loop, off (start offset), delay (s), pan (-1..1, head-locked only), lp (extra low-pass), hrtf (false = never), raw (not pressed when close: a gun) */
 function auPlay(clip, o) {
   const c = AU.ctx; if (!c || !clip) return null;
   const buf = clip.b || clip, off0 = clip.off || 0, dur = clip.dur || buf.duration, rate = o.rate || 1, vol = (o.vol ?? 1) * (clip.k || 1);
@@ -145,13 +145,13 @@ function auPlay(clip, o) {
   const t = c.currentTime + (o.delay || 0), s = c.createBufferSource(), g = c.createGain();
   s.buffer = buf; s.playbackRate.value = rate;
   if (o.loop) { s.loop = true; if (clip.dur) { s.loopStart = off0; s.loopEnd = off0 + dur } }
-  g.gain.value = vol * (o.loop ? 1 : auNear(est)); s.connect(g);
+  const near = o.loop || o.raw ? 1 : auNear(est); g.gain.value = vol * near; s.connect(g);
   const v = { s, g, o, est, vol, t0: t, end: o.loop ? 1e9 : t + dur / rate, pos: o.pos ? [...o.pos] : null, occ: 1, olp: 20000 }, bus = AU.bus[o.bus || 'sfx'];
   let out = g;
   if (o.pos) {
     const lp = v.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .3;
     const oc = auOccOf(o.pos, d); v.occ = oc.g; v.olp = oc.lp;
-    lp.frequency.value = min(auAir(d), oc.lp, o.lp || 20000); g.gain.value = vol * oc.g * (o.loop ? 1 : auNear(est));
+    lp.frequency.value = min(auAir(d), oc.lp, o.lp || 20000); g.gain.value = vol * oc.g * near;
     const pn = v.pn = c.createPanner(), hr = o.hrtf !== false && d < 60 && AU.vs.reduce((n, x) => n + (x.hr ? 1 : 0), 0) < cfg.hrtf;
     pn.panningModel = hr ? 'HRTF' : 'equalpower'; v.hr = hr;
     pn.distanceModel = 'exponential'; pn.refDistance = ref; pn.rolloffFactor = roll; pn.maxDistance = 1e4;
@@ -201,7 +201,7 @@ function auFollows(dt) {
 function auRefresh(v, tc = .08) {
   if (!v.pn || v.dying) return; const t = AU.ctx.currentTime, d = dist(v.pos, AU.ear);
   v.lp.frequency.setTargetAtTime(min(auAir(d), v.olp, v.o.lp || 20000), t, tc);
-  if (!v.o.loop) { v.est = v.vol * auFall(d, v.o.ref || 2, v.o.roll ?? 1); v.g.gain.setTargetAtTime(v.vol * v.occ * auNear(v.est), t, tc) }
+  if (!v.o.loop) { v.est = v.vol * auFall(d, v.o.ref || 2, v.o.roll ?? 1); v.g.gain.setTargetAtTime(v.vol * v.occ * (v.o.raw ? 1 : auNear(v.est)), t, tc) }
   if (v.sg) v.sg.gain.setTargetAtTime(v.wet * sqrt(auFall(d, v.o.ref || 2, v.o.roll ?? 1)), t, tc);
 }
 
