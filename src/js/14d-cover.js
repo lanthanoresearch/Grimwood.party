@@ -66,7 +66,7 @@ function* coverGen(F, under, fine) {
 
 /* ---------- hats, hoods and masks ----------
    What each of them covers of the head, and the cloth that covers it: 14e-headwrap (wrapSets). */
-const headKey = A => [A.f | 0, A.hat | 0, ghHood(A) ? 1 : 0].join();
+const headKey = A => [A.f | 0, A.hat | 0, ghHood(A) ? 1 : 0, faceClothKey(A)].join();
 const hasHeadKit = A => (A.f | 0) > 0 || (A.hat | 0) > 0;
 /* kitWarp the other way: from the head to where its parts were shaped */
 function kitUnwarp(x, y, z) {
@@ -74,11 +74,12 @@ function kitUnwarp(x, y, z) {
   return [x / (1 - .07 * h), qy - KIT_D[1], (z - KIT_ZF) / KIT_ZS + KIT_ZF - KIT_D[2]];
 }
 function* headCover(A) {
-  const F = OUTF.F || (yield* humFactsG()), pr = kitPrims({...A, hair: 0, beard: 0}), nv = F.nv, under = new Uint8Array(nv); if (!pr.some(q => q.wr != null)) return null;
-  for (const s of yield* wrapSets(F, pr)) for (let i = 0; i < nv; i++) if (s.on[i]) under[i] = 1;
+  const F = OUTF.F || (yield* humFactsG()), pr = kitPrims({...A, hair: 0, beard: 0}), nv = F.nv, under = new Uint8Array(nv); if (!faceCloth(A) && !pr.some(q => q.wr != null)) return null;
+  for (const s of yield* wrapSets(F, pr, A)) for (let i = 0; i < nv; i++) if (s.on[i]) under[i] = 1;
+  yield* faceClothUnder(F, A, under);
   const D = yield* covDepth(F, under, .06), tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv);
   for (let i = 0; i < nv; i++) { if (!under[i]) continue; const d = D[i]; tk[i] = 255 * smooth(.002, .02, d) * .01 / COV_T; /* the throat counts further back: a chin on the chest bends it out through a hood's front */ bk[i] = 255 * smooth(0, .006, d) * lerp(.05, .02, smooth(1.52, 1.56, F.P[i * 3 + 1])) / COV_B; cut[i] = d > .022 ? 1 : 0 }
-  return {tk, bk, cut};
+  return {tk, bk, cut, under};
 }
 
 /* ---------- the cut body of a look ---------- */

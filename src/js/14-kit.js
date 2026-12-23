@@ -3,10 +3,10 @@
    plus the distance-field mesher that turns these parts (and the monster) into skinned meshes. */
 
 /* distance-field parts -> a skinned mesh in the character vertex layout (HUMV) */
-function sdfMesh(pr, res, warp) { const g = sdfGen(pr, res, warp); let r; while (!(r = g.next()).done); return r.value }
+function sdfMesh(pr, res, warp, A) { const g = sdfGen(pr, res, warp, A); let r; while (!(r = g.next()).done); return r.value }
 /* the same, in slices: kitPump runs it a few milliseconds a frame */
-function* sdfGen(pr, res, warp) {
-  const [v, ix] = yield* netsGen(pr, res), n = v.length, B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B);
+function* sdfGen(pr, res, warp, A) {   // A: the look, for the cloth over its face (14g)
+  const [v, ix] = pr.some(q => !q.sub) ? yield* netsGen(pr, res) : [[], []], n = v.length, B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B);
   yield;
   const op = pr.find(q => q.open), add_ = pr.filter(q => !q.sub), w = new Float32Array(BN), FW = HUMV / 4;
   for (let i = 0; i < n; i++) {
@@ -27,11 +27,11 @@ function* sdfGen(pr, res, warp) {
     let sum = 0; for (let k = 0; k < 4; k++) { const q = s[k] ? round(s[k][0] / t * 255) : 0; u8[o + 20 + k] = q; sum += q; u8[o + 24 + k] = s[k] ? s[k][1] : 0 } u8[o + 20] += 255 - sum;
   }
   /* hats and masks: with the layers that fit them to the head (14e-headwrap) */
-  const hw = warp ? yield* headWrap(pr, res < .009) : null, N_ = n + (hw ? hw.n : 0), M_ = ix.length + (hw ? hw.ix.length : 0);
-  let V = u8, mor = null; if (hw) { V = new Uint8Array(N_ * HUMV); V.set(u8); V.set(hw.u8, n * HUMV); mor = new Uint8Array(N_ * 30); mor.set(hw.mor, n * 30) }
+  const ex = [warp ? yield* headWrap(pr, res < .009, A) : null, A ? yield* faceClothMesh(A, res < .009) : null].filter(x => x), N_ = ex.reduce((s, x) => s + x.n, n), M_ = ex.reduce((s, x) => s + x.ix.length, ix.length);
+  let V = u8, mor = null; if (ex.length) { V = new Uint8Array(N_ * HUMV); V.set(u8); mor = new Uint8Array(N_ * 30); let k = n; for (const x of ex) { V.set(x.u8, k * HUMV); mor.set(x.mor, k * 30); k += x.n } }
   const big = N_ > 65535, idx = big ? new Uint32Array(M_) : new Uint16Array(M_);
   for (let i = 0; i < ix.length; i++) { idx[i] = ix[i]; if ((i & 65535) == 65535) yield }
-  if (hw) for (let i = 0; i < hw.ix.length; i++) idx[ix.length + i] = hw.ix[i] + n;
+  { let k = n, j = ix.length; for (const x of ex) { for (const i of x.ix) idx[j++] = i + k; k += x.n; yield } }
   yield;
   return {va: charVAO(V, idx, mor), n: M_, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, ...(window.__FIT ? {cpu: {u8: V, idx, mor}} : {})};
 }
@@ -53,12 +53,11 @@ function kitPrims(A) {
   /* the scarf is no longer part of the head kit: it is built on the neck and chest (14b-outfit scarfMesh) */
   /* hair and beards are not kit: they are grown on the head (17-hair.js) */
   /* faces */
-  if (fc == 1 || fc == 8) { m([.0, 1.668, -.1], [.028, 1.645, -.118], .013, .008, H, 7, .006); m([.0, 1.668, -.1], [.0, 1.668, -.1], .016, .016, H, 7, .006) }
+  /* (a bandana, a balaclava and a sack are cloth laid over the head: 14g-face-cloth.js) */
   if (fc == 2) { c([0, 1.712, .028], [0, 1.645, .034], .083, .062, H, 13, .004, {wr: 0, mask: 1, s: [.93, 1.06, 1.06]}); c([0, 1.69, .103], [0, 1.66, .108], .012, .013, H, 13, .02); m([.0325, 1.7, .125], [.0335, 1.6985, .08], .0155, .0165, H, 12, .003, {sub: 1, s: [1.08, .8, 1]}); c([0, 1.66, -.02], [0, 1.74, -.02], .088, .09, H, 14, .002, {wr: 0, strap: 1, s: [.91, .09, 1.02]}) }
   if (fc == 3) { c([0, 1.705, .03], [0, 1.64, .04], .081, .066, H, 14, .006, {wr: 0, mask: 1, s: [.93, 1, 1.02]}); m([.0335, 1.702, .098], [.0345, 1.7015, .106], .0265, .0265, H, 14, .004); m([.0335, 1.702, .110], [.0335, 1.702, .110], .0215, .0215, H, 12, .001, {s: [1, 1, .32]}); c([0, 1.645, .09], [0, 1.628, .135], .032, .026, H, 14, .014); m([.046, 1.632, .085], [.092, 1.612, .112], .026, .03, H, 14, .01); m([.085, 1.615, .109], [.105, 1.606, .117], .0335, .0335, H, 15, .002); c([0, 1.70, -.02], [0, 1.70, -.02], .0935, .0935, H, 14, .002, {wr: 0, strap: 1, s: [.91, .12, 1.05]}) }
   if (fc == 5 || fc == 6 || fc == 8) { const r = fc == 5 ? .0215 : .0235; m([.0335, 1.6985, .108], [.0335, 1.6985, .108], r, r, H, 12, .001, {s: [1, .82, .26]}); m([.0145, 1.7155, .108], [.053, 1.7155, .105], .0026, .0026, H, 11, .001); m([.056, 1.706, .104], [.089, 1.704, .002], .0026, .0026, H, 11, .001); m([0, 1.704, .113], [.014, 1.706, .110], .0026, .0026, H, 11, .001) }
   if (fc == 7) { m([.0335, 1.701, .082], [.0345, 1.7, .104], .0275, .0265, H, 14, .004); m([.0335, 1.701, .106], [.0335, 1.701, .106], .0225, .0225, H, 12, .001, {s: [1, 1, .3]}); c([0, 1.703, -.018], [0, 1.703, -.018], .0945, .0945, H, 9, .002, {wr: 0, s: [.9, .12, 1.06]}) }
-  if (fc == 9) { c([0, 1.735, -.014], [0, 1.63, .004], .108, .094, H, 14, .012, {wr: 0, s: [.95, 1.05, 1.06]}); c([0, 1.60, .0], [0, 1.545, -.005], .085, .07, H, 14, .02, {wr: 0}); c([.03, 1.83, -.02], [.05, 1.85, -.03], .025, .012, H, 14, .02); m([.034, 1.704, .13], [.034, 1.702, .08], .0135, .0145, H, 12, .002, {sub: 1}); c([0, 1.555, -.006], [0, 1.555, -.006], .0745, .0745, H, 9, .002, {wr: 0, s: [1, .13, 1]}) }
   /* hats */
   const big = fc == 9 ? 1.12 : 1;
   if (ht == 1) { c([0, 1.742, -.010], [0, 1.770, -.022], .099 * big, .088 * big, H, 5, .004, {wr: 1.722, s: [.9, 1, 1.04]}); c([0, 1.732, -.018], [0, 1.744, -.012], .1045 * big, .1045 * big, H, 5, .006, {wr: 1.722, s: [.9, .35, 1.04]}) }
@@ -76,7 +75,9 @@ function kitPrims(A) {
    starts stalled the start by seconds on phones, and a person joining mid-night stalled every page; the fine ones
    are now built a few milliseconds a frame (kitPump, from draw) for people near the camera. */
 const kitCache = new Map(), kitCacheC = new Map(), KITQ = {jobs: new Map(), lo: new Map(), now: 0, fr: 0};
-const kitKey = A => [A.f, A.hat, ghHood(A) ? 1 : 0].join();
+const kitKey = A => [A.f, A.hat, ghHood(A) ? 1 : 0, faceClothKey(A)].join();
+/* is anything of the kit there at all */
+const kitAny = (A, pr) => faceCloth(A) > 0 || pr.some(q => !q.sub);
 /* a ghillie suit without a hat pulls its hood over the head: hair goes under it (14b-outfit) */
 const ghHood = A => (A.ol | 0) == 2 && !(A.hat | 0);
 const kitRes = () => Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, KIT_RESC = .0105;
@@ -90,14 +91,14 @@ function kitPut(C, k, m) {
 function kitOf(A) {
   const k = kitKey(A);
   let m = kitCache.get(k);
-  if (!m) { const pr = kitPrims(A); m = pr.some(q => !q.sub) ? sdfMesh(pr, kitRes(), kitWarp) : {n: 0}; kitPut(kitCache, k, m); KITQ.jobs.delete(k) }
+  if (!m) { const pr = kitPrims(A); m = kitAny(A, pr) ? sdfMesh(pr, kitRes(), kitWarp, A) : {n: 0}; kitPut(kitCache, k, m); KITQ.jobs.delete(k) }
   m.used = KITQ.fr; return m;
 }
 /* the coarse kit */
 function kitLo(A) {
   const k = kitKey(A);
   let m = kitCacheC.get(k);
-  if (!m) { const pr = kitPrims(A); m = pr.some(q => !q.sub) ? sdfMesh(pr, KIT_RESC, kitWarp) : {n: 0}; kitPut(kitCacheC, k, m); KITQ.lo.delete(k) }
+  if (!m) { const pr = kitPrims(A); m = kitAny(A, pr) ? sdfMesh(pr, KIT_RESC, kitWarp, A) : {n: 0}; kitPut(kitCacheC, k, m); KITQ.lo.delete(k) }
   m.used = KITQ.fr; return m;
 }
 /* someone arriving in the middle of a night: their coarse kit is built a few milliseconds a frame (kitPump), not all
@@ -139,7 +140,7 @@ function kitPump(ms) {
   outfitPump(ms * .5); coverPump(ms * .3); hairPump(ms * .5); OUTF.dl = t0 + ms;   // (the head layers' builder looks at it: 14b outLate)
   for (const [J, C, res] of [[KITQ.lo, kitCacheC, KIT_RESC], [KITQ.jobs, kitCache, 0]]) for (const [k, j] of J) {
     if (C.has(k)) { J.delete(k); continue }
-    if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(C, k, {n: 0}); J.delete(k); continue } j.g = sdfGen(pr, res || kitRes(), kitWarp) }
+    if (!j.g) { const pr = kitPrims(j.A); if (!kitAny(j.A, pr)) { kitPut(C, k, {n: 0}); J.delete(k); continue } j.g = sdfGen(pr, res || kitRes(), kitWarp, j.A) }
     let r;
     do r = j.g.next(); while (!r.done && performance.now() - t0 < ms);
     if (r.done) { kitPut(C, k, r.value); J.delete(k) }

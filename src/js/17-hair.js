@@ -90,9 +90,9 @@ function* scatter(B, fieldAt, n, rnd, minF = -.001) {
 /* what a look grows: {hs hair style (-1 none: covered), bd beard, key}. Hats press hair flat; hoods, sacks, balaclavas
    and a hunting suit's hood hide it, masks hide beards */
 function hairLook(A) {
-  const ht = A.hat | 0, fc = A.f | 0, covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
+  const ht = A.hat | 0, fc = A.f | 0, covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), masked = fc == 4 || fc == 9 || (fc == 1 || fc == 8) && (A.beard | 0) == 1;
   const hs = covered ? -1 : A.hair | 0, bd = masked ? 0 : A.beard | 0, brows = covered && fc != 0 && ht != 3 || fc == 2 || fc == 3 || fc == 9 ? 0 : 1;
-  return {hs, bd, brows, key: [hs, HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0, brows, fc == 2 || fc == 3 || fc == 7 ? fc : 0, shapeKey(A)].join()};
+  return {hs, bd, brows, key: [hs, HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 + faceClothKey(A) : 0, brows, fc == 2 || fc == 3 || fc == 7 ? fc : 0, shapeKey(A)].join()};
 }
 /* the hair of a look, or null while it is being built (a few milliseconds a frame: hairPump, from kitPump). Kept by
    look and shape, so several people share one. {cards, fur: short hair's own skin, land, eyes} */
@@ -167,7 +167,7 @@ function hatHairY(B, ht, p) {
   return (y > e ? e + (y - e) * .9 : y) - (ht == 5 ? .075 * smooth(1.05, 1.3, a) * smooth(2.3, 2, a) + .06 * smooth(2.3, 2.6, a) : 0);   // (a trapper hat's flaps cover the ears and the nape)
 }
 /* a mask's or goggles' straps round the back of the head: [from this angle, height in front, height behind, width] */
-const strapsOf = (B, fc) => fc == 2 || fc == 3 || fc == 7 ? [[.8, B.land[2] + .008, B.land[2] + .008, .03]] : [];
+const strapsOf = (B, fc, fall) => fc == 1 || fc == 8 ? fall ? [] /* (long hair falls over it) */ : [[1.35, 1.597, 1.600, .040]] /* (a bandana's band, 14g) */ : fc == 2 || fc == 3 || fc == 7 ? [[.8, B.land[2] + .008, B.land[2] + .008, .03]] : [];
 
 function* buildHair(A, B, hs, bd, key) {
   const rnd = rng32(hashStr(key)), S = HAIRS[hs], J = B.J, H = headProxy(B), HF = headFacts(), few = Q === QUAL.low ? .55 : 1; let lap = 0;   // few: fewer, wider cards on low quality
@@ -179,11 +179,17 @@ function* buildHair(A, B, hs, bd, key) {
   /* the hat's rim round the head (16x-headwear.js): under it hair is pressed flat */
   const rimY = p => hatOn ? hatHairY(B, A.hat | 0, p) : 9;
   /* the bands of a mask's or goggles' straps: hair under them lies flat */
-  const straps = strapsOf(B, A.f | 0), zc = B.land[3] - .015;
+  const overBand = bandana && S && S.fall, straps = strapsOf(B, A.f | 0, overBand), zc = B.land[3] - .015;
   /* (and under the gas mask harness's pad at the back of the head, which would otherwise be shredded by hair through it) */
   const padY = B.land[2] + .01, gasPad = (A.f | 0) == 3;
   const underStrap = p => { const a = abs(atan2(p[0], p[2] - zc)); for (const [a0, yf, yb, w] of straps) if (a > a0 - .05 && abs(p[1] - lerp(yf, yb, smooth(a0, PI, a))) < w * .5 + .008) return 1; return gasPad && a > PI - .5 && abs(p[1] - padY) < .05 ? 1 : 0 };
   const grav = [0, -1, 0];
+  /* long hair falls over a bandana's band and its knot at the nape (14g): it lies outside them */
+  const bandPush = p => {
+    const a = abs(atan2(p[0], p[2] - zc)); if (a < 1.1 || p[1] < 1.52 || p[1] > 1.66) return;
+    const k = smooth(1.66, 1.625, p[1]) * smooth(1.52, 1.56, p[1]) * smooth(1.1, 1.35, a), off = .0125 + .020 * smooth(2.55, 2.95, a); if (k <= 0) return;
+    const [dd, nn] = H.sdf(p); if (dd < off * k && dd > -.5) { const u = off * k - dd, l = hypot(nn[0], nn[2]) || 1; p[0] += nn[0] / l * u; p[2] += nn[2] / l * u }
+  };
   const eL = B.eyes.L, dh = 0;
   const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;
   /* grows one strand from a root: dir0 is the starting direction along the scalp */
@@ -209,6 +215,7 @@ function* buildHair(A, B, hs, bd, key) {
       if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
       if (hatOn && p[1] > rimY(p) - .006) { const [dd, nn] = H.sdf(p); if (dd > .0025 && dd < .5) p = madd(p, nn, .0025 - dd) }
+      if (overBand) bandPush(p);
       if (straps.length && underStrap(p)) { const [dd, nn] = H.sdf(p); if (dd > .003 && dd < .5) p = madd(p, nn, .003 - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
@@ -319,32 +326,13 @@ function* buildHair(A, B, hs, bd, key) {
     strands.length = 0; for (const s of keep) strands.push(s);
     yield;
   }
-  /* facial hair */
-  if (bd == 3 && !bandana) {
-    const beardF = i => HF.beard[i], chinZ = (() => { let z = -9; for (let i = 0; i < H.P.length / 3; i++) if (abs(H.P[i * 3 + 1] - chinY - .008) < .008 && abs(H.P[i * 3]) < .02) z = max(z, H.P[i * 3 + 2]); return z })();
-    
-    {
-      const long = true, roots = yield* scatter(B, beardF, round(1800 * few), rnd, -.001);
-      for (const R of roots) {
-        if ((++lap & 15) == 0) yield;
-        const {p, n} = R, chin = p[1] < J.hea[1] + .022 - .026 * rnd() && abs(p[0]) < .036 + .3 * max(0, J.hea[1] - .01 - p[1]);   // (not the angles of the jaw: from there the strands splayed out sideways)
-        if (long && !chin) continue;   // the short part of a long beard is shells
-        const dp = sub([0, -1, .15], mul(n, dot([0, -1, .15], n))), dir = long ? norm([n[0] * .12, -1, .2]) : norm(dp);   // (a long beard falls straight from the chin: where the face turns down, its tangent sent strands off sideways)
-        /* (many narrow cards, shorter toward the jaw, so the beard reads as strands falling from the shells, not one flat bib) */
-        const lowness = smooth(J.hea[1] + .02, J.hea[1] - .03, p[1]);
-        const mid = smooth(.044, .004, abs(p[0]));   // longest in the middle: it comes to a soft point, not a straight-cut bib
-        let L = (long ? (.018 + (.010 + .064 * mid + .026 * rnd()) * lowness) * (.72 + .5 * rnd()) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
-        const pts = grow(p, n, dir, L, long ? 7 : 3, long ? .03 : .25, long ? .0015 + .0045 * rnd() : .0025, {to: long ? [p[0] * .10, p[1] - L * 1.15, min(p[2] - .006, chinZ - .012 * abs(p[0]) / .03)] : 0, fall: long ? 1 : 0, fwd: long, zmax: chinZ + .007, curl: long ? .12 : .3, ph: rnd() * 6});
-        /* (a hanging beard's cards face forward: under the chin the skin faces down, and cards laid flat to it made a shelf) */
-        strands.push({pts, n: long ? norm([n[0] * .9, 0, .6]) : n, w: (long ? .0062 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .8 + .2 * rnd(), skin: 0, c: 'beard'});
-      }
-    }
-  }
+  /* facial hair: 17b-beard.js */
+  if (bd) yield* growBeard(A, B, H, HF, bd, {rnd, few, grow, strands});
   /* shading: how deep in the hair each point sits (inner layers and roots in the shade of the hair over them),
      and the centre the whole head of hair is lit round (one soft volume, not a pile of flat cards) */
   const thick = S ? max(.008, S.off || .01) : .01;
   /* (a soft range, so cards overlapping at different depths never show as light and dark blocks) */
-  for (const s of strands) { if ((++lap & 31) == 0) yield; s.ao2 = s.pts.map(p => { const d = H.sdf(p)[0]; return clamp(.8 + .2 * smooth(-.0005, thick + .006, d), 0, 1) * (.9 + .1 * s.ao) }) }
+  for (const s of strands) { if ((++lap & 31) == 0) yield; s.ao2 = s.pts.map(p => { const d = H.sdf(p)[0]; return s.deep ? (.50 + .50 * smooth(-.0005, .0085, d)) * (.8 + .2 * s.ao) : clamp(.8 + .2 * smooth(-.0005, thick + .006, d), 0, 1) * (.9 + .1 * s.ao) }) }
   yield;
   return yield* hairMesh(strands, key, J);
 }
@@ -386,7 +374,7 @@ function* hairMesh(strands, key, J) {
         /* weights: the head; hair lying on the back also follows the chest */
         const wc = s.skin ? clamp((neckY - q[1]) / .14, 0, .8) : 0, wh = 1 - wc;
         u8[o + 20] = round(wh * 255); u8[o + 21] = 255 - round(wh * 255); u8[o + 24] = 4; u8[o + 25] = 2;
-        u8[o + 28] = e * 255; u8[o + 29] = round(t * 255); u8[o + 30] = s.col * 85; u8[o + 31] = round(t * 255);
+        u8[o + 28] = (s.u1 ? lerp(s.u0, s.u1, e) : e) * 255; u8[o + 29] = round(t * 255); u8[o + 30] = s.col * 85; u8[o + 31] = round(t * 255);
         i8[o + 32] = d[0] * 127; i8[o + 33] = d[1] * 127; i8[o + 34] = d[2] * 127; i8[o + 35] = rid;
         v++;
       }
@@ -429,7 +417,7 @@ function drawHair(e, A, h, F, main, d, hs, bd, brows) {
     if (a2c) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
   /* lengths (m) of beard, a buzzed scalp, brows and moustache; far off the skin's own painted ones do */
-  const L = [bd >= 2 ? .009 : 0, hs == 1 ? .0045 : 0, brows && !FACES.tx ? .0016 : 0 /* (else they are on the skin map, hair by hair: 16b-face) */, bd >= 1 ? .008 : 0], far = Q === QUAL.low ? 5 : 9;
+  const L = [0 /* (a beard and a moustache are cards: 17b) */, hs == 1 ? .0045 : 0, brows && !FACES.tx ? .0016 : 0 /* (else they are on the skin map, hair by hair: 16b-face) */, 0], far = Q === QUAL.low ? 5 : 9;
   if (!main || d > far || !L.some(x => x)) return;
   const n = (d < 1.5 ? 12 : d < 4 ? 8 : 5) * (Q === QUAL.high ? 1 : Q === QUAL.med ? .7 : .5) | 0;
   setU(F, {uKind: 0, uShL: L, uLand: h.land, uEyeX: h.eyeX, uMth: h.mth});

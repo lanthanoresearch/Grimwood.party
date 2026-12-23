@@ -142,14 +142,14 @@ function hairOf(A) {
   const covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), hat = ht > 0 && ht != 3;
   let t = [0, .0028, .0085, .0095, .0065, .0105, .0065, .013, .0095, .0085][hr];
   if (hat) t = min(t, .0022);
-  const masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
+  const masked = fc >= 1 && fc <= 4 || fc >= 8;
   const beard = masked ? 0 : bd >= 2 ? (bd == 3 ? .0075 : .0048) : 0;
   const mous = masked ? 0 : bd >= 1 ? .0038 : 0;
   return [covered ? 0 : t, beard, mous, covered || hr == 0 ? 0 : 1];
 }
 /* the same with hair grown on the head: the skin under it only takes its colour, thin (.0004: painted, not padded) */
 const grownOf = L => [0, L.bd >= 2 ? .0004 : 0, L.bd >= 1 ? .0004 : 0, L.hs > 1 ? 1 : 0];
-const coverOf = A => [A.f == 1 || A.f == 8 ? 1 : 0, A.f == 4 ? 1 : 0, 0, 0];
+const coverOf = A => { const k = faceCloth(A); return [k == 1 ? 1 : 0, k > 1 ? k - 1 : 0, faceClothKey(A) == 1 ? 1 : 0, 0] };   // cloth over the face (14g)
 const IRIS = [[.055, .028, .012], [.032, .016, .007], [.07, .05, .02], [.038, .05, .062], [.042, .05, .028], [.02, .012, .006]];
 /* eye colour is not a choice: it follows from the rest of the look, darker eyes with darker skin */
 const irisOf = A => A.sk > 4 ? IRIS[1] : IRIS[(A.sk * 7 + A.hc * 3 + (A.c1 || 0)) % 6];

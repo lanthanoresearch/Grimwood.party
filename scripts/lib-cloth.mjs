@@ -30,10 +30,12 @@ export const POSES_JS = `window.__poses=(ap,few)=>{const h=G.me;h.ap=ap;h.lt=nul
   fresh();run({},5,0);return out};0`;
 
 /* a look: its meshes and its cut body, built exactly as the game builds them: __look(ap, fine) */
-export const LOOK_JS = `window.__look=(ap,fine)=>{const holes=ap=>{const pr=kitPrims(ap);if(!pr.some(q=>q.wr!=null))return null;const s=pr.filter(q=>q.sub),mk=pr.filter(q=>q.wr!=null).every(q=>q.mask||q.strap),F=OUTF.F||(()=>{const q=humFactsG();let r;while(!(r=q.next()).done);return r.value})(),H=new Uint8Array(F.nv);
-    for(let i=0;i<F.nv;i++){const p=kitUnwarp(F.P[i*3],F.P[i*3+1],F.P[i*3+2]);if(HUM.cpu.vtx[i*HUMV+16]||s.some(q=>sdPrim(q,p[0],p[1],p[2])<.012)||mk&&abs(atan2(p[0],p[2]+.015))>1.15)H[i]=1}return H};OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
-  const c=cutBodyOf(ap,o,fine),k=kitPrims(ap).some(q=>!q.sub)?sdfMesh(kitPrims(ap),fine?kitRes():KIT_RESC,kitWarp):null;
-  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,inner:c&&c.inner,kind:o&&o.cov&&o.cov.under,wm:kitPrims(ap).filter(q=>q.wr!=null).map(q=>q.mat),l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hole:holes(ap),hair:hairOf(ap),cover:coverOf(ap)}};0`;
+export const LOOK_JS = `window.__look=(ap,fine)=>{const holes=ap=>{const pr=kitPrims(ap),wr=pr.some(q=>q.wr!=null);if(!wr&&!faceCloth(ap))return null;const s=pr.filter(q=>q.sub),mk=pr.filter(q=>q.wr!=null).every(q=>q.mask||q.strap),F=OUTF.F||(()=>{const q=humFactsG();let r;while(!(r=q.next()).done);return r.value})(),H=new Uint8Array(F.nv);
+    for(let i=0;i<F.nv;i++){const p=kitUnwarp(F.P[i*3],F.P[i*3+1],F.P[i*3+2]);if(HUM.cpu.vtx[i*HUMV+16]||s.some(q=>sdPrim(q,p[0],p[1],p[2])<.012)||mk&&abs(atan2(p[0],p[2]+.015))>1.15)H[i]=1}
+    /* cloth over the face (14g): what is not under it, or lies along its edge, may be seen */
+    if(faceCloth(ap)){const U=new Uint8Array(F.nv),q=faceClothUnder(F,ap,U);while(!q.next().done);const D=(()=>{const q=covDepth(F,U,.03);let r;while(!(r=q.next()).done);return r.value})();for(let i=0;i<F.nv;i++)if(!wr||!H[i])H[i]=U[i]&&D[i]>.012?0:wr&&!H[i]&&F.P[i*3+1]>FC.y?0:1}return H};OUTF.dl=Infinity;const o=hasOutfit(ap)?(()=>{const q=outfitGen(ap,fine);let r;while(!(r=q.next()).done);return r.value})():null;
+  const c=cutBodyOf(ap,o,fine),k=kitAny(ap,kitPrims(ap))?sdfMesh(kitPrims(ap),fine?kitRes():KIT_RESC,kitWarp,ap):null;
+  return{o:o&&o.cpu,c:c&&c.cpu,lods:c&&c.lods,inner:c&&c.inner,kind:o&&o.cov&&o.cov.under,wm:[...kitPrims(ap).filter(q=>q.wr!=null).map(q=>q.mat),25,26,27],l0:c?c.l0:0,l1:c?c.l1:3,k:k&&k.cpu,hole:holes(ap),hair:hairOf(ap),cover:coverOf(ap)}};0`;
 
 /* every kind of body the character screen can make: the average ones, and the ends of height and build. t: how tall, as
    the slider's place (-1 shortest, 4'9" .. 1 tallest, 6'9"); without it the size is the rig's own (h: 1) */

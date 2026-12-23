@@ -34,7 +34,7 @@ const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').spli
 /* the short round: [look, body] pairs, and the poses that asked the most of the clothes */
 const spread = process.argv.some(a => /^spread(=|$)/.test(a)), shift = +arg('spread') || 0;
 const short = !process.argv.includes('full') && !process.argv.includes('seat') && !spread && !only.length && !bodyOnly.length && !poseOnly.length;
-const SHORT = {man: ['poncho+scarf', 'hat5'], woman: ['shell+scarf', 'coat'], heavyman: ['plain', 'cloak', 'face9'], heavywoman: ['coat+scarf', 'ghillie-hood'], tallheavyman: ['poncho', 'vest', 'hood+gasmask'], shortheavywoman: ['hunting', 'scarf', 'face3'],
+const SHORT = {man: ['poncho+scarf', 'hat5', 'face1'], woman: ['shell+scarf', 'coat', 'face4'], heavyman: ['plain', 'cloak', 'face9'], heavywoman: ['coat+scarf', 'ghillie-hood'], tallheavyman: ['poncho', 'vest', 'hood+gasmask'], shortheavywoman: ['hunting', 'scarf', 'face3'],
   thinman: ['coat', 'hat2'], thinwoman: ['plain', 'cloak', 'hood+mask'], tallthinwoman: ['poncho', 'vest+scarf'], shortthinman: ['hunting+scarf', 'face2']};
 /* seat: only the measuring of the hips, every garment on every body in every pose of SEAT (a few minutes) */
 const seatOnly = process.argv.includes('seat');
@@ -60,7 +60,6 @@ function moved(L) {
   for (let i = 0; i < nv; i++) {
     const o = i * 44, a = (c) => bi[o + c] * U, u = c => HU.u8[o + c] / 255;
     let d = h0 * sm(-.003, .012, a(31)) + h1 * sm(-.002, .008, a(32)) * (1 - u(36)) + h2 * u(38);
-    d += L.cover[0] * .0045 * sm(-.004, .004, a(34)) + L.cover[1] * .0028 * (bf[i * 11 + 1] >= HU.NECK ? 1 : 0) * sm(0, -.006, a(35));
     T[i] = (L.c ? L.c.V[i * 4] / 255 * HU.T : 0) - d;
   }
   return T;
@@ -143,7 +142,7 @@ function judge(L, l, S, save, turn = 0) {
   const {b, o, k} = S, [i0, ni] = L.c ? L.lods[l] : HU.lods[l], bix = L.bix || (L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni), bad = {skin: 0, edge: 0, layer: 0, hole: 0, gap: 0}; let worst = 0, at = NONE;
   const back = i => L.c ? L.c.V[i * 4 + 1] / 255 : 0, tk = i => L.c ? L.c.V[i * 4] / 255 * HU.T : 0;
   const mid = [0, 1, 2].map(a => { let lo = 1e9, hi = -1e9; for (let i = a; i < b.P.length; i += 3) { lo = Math.min(lo, b.P[i]); hi = Math.max(hi, b.P[i]) } return (lo + hi) / 2 });
-  const gone = L.c && L.inner && L.inner[l] && L.inner[l][1] ? L.c.ix.subarray(L.inner[l][0], L.inner[l][0] + L.inner[l][1]) : null, faceIn = i => HU.u8[i * 44 + 16] != 0;
+  const gone = L.c && L.inner && L.inner[l] && L.inner[l][1] ? L.c.ix.subarray(L.inner[l][0], L.inner[l][0] + L.inner[l][1]) : null, faceIn = i => HU.u8[i * 44 + 16] != 0 || HU.u8[i * 44 + 17] > 60 && (L.cover[0] || L.cover[1]);   // (an ear is pressed flat under a balaclava)
   for (const D of DIRS) {
     if (spread && (DIRS.indexOf(D) + turn) % 2) continue;
     const C = camera(D, mid, W, W, PX), F = frame(W, W);
@@ -234,7 +233,7 @@ const OL = ['', 'poncho', 'ghillie', 'hunting', 'shell', 'coat', 'cloak', 'vest'
 for (let ol = 1; ol <= 7; ol++) looks.push([OL[ol], {ol, sc: 0, hat: 1}], [OL[ol] + '+scarf', {ol, sc: 1, hat: 0, beard: 2}]);
 looks.push(['ghillie-hood', {ol: 2, hat: 0}], ['scarf', {sc: 1}]);
 /* hats, hoods and masks (over a coat's collar where they reach it) */
-for (let f = 2; f <= 9; f++) looks.push(['face' + f, {f, hat: 0, ol: f % 2 ? 5 : 0}]);
+for (let f = 1; f <= 9; f++) looks.push(['face' + f, {f, hat: 0, ol: f % 2 ? 5 : 0}]);
 looks.push(['plain', {}]);
 for (let hat = 1; hat <= 8; hat++) looks.push(['hat' + hat, {hat, f: 0, hair: 3, ol: hat == 3 ? 3 : 0}]);
 looks.push(['hood+mask', {hat: 3, f: 2, ol: 4, sc: 1}], ['hood+gasmask', {hat: 3, f: 3, ol: 1}], ['sack+hat', {hat: 4, f: 9, ol: 6, sc: 1}]);

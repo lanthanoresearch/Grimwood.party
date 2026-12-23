@@ -14,7 +14,7 @@ uniform int uKind;
 layout(location=15)in vec4 cF;/* near people (16b-face): where on the face's skin map, and how much of it is there */
 uniform vec4 uMorph,uHair,uCover,uEx;uniform float uFace,uBr;
 uniform float uBlink,uTime,uTorn;uniform vec4 uSway;
-out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out vec4 vF;out float vAO,vHd;
+out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out vec4 vF;out float vAO,vHd;flat out float vMt;/* the material, not mixed across a triangle whose corners are of two kinds (a hat and its band made a line of stray colours) */
 ${hangGLSL()}
 void main(){
  /* body shape: feminine, heavy or thin, muscular; and the blink. A near person's shape is all in m0, and the others are
@@ -36,7 +36,6 @@ void main(){
   /* hair, beards and coverings sit on the skin: push the surface out where they are */
   float FU=${HUMF.toFixed(4)};
   float d=uHair.x*smoothstep(-.003,.012,cA.w*FU)+uHair.y*smoothstep(-.002,.008,cB.x*FU)*(1.-cC.x)+uHair.z*cC.z;
-  d+=uCover.x*.0045*smoothstep(-.004,.004,cB.z*FU)+uCover.y*.0028*step(${HUMNECK.toFixed(3)},cP.y)*smoothstep(.0,-.006,cB.w*FU);
   p+=n*d;
  }
  p-=n*cV.x*${COV_T.toFixed(3)};
@@ -56,13 +55,15 @@ void main(){
  if(uKind==1&&cM.y>0.){float t=cM.y*cM.y,ph=dot(cP,vec3(31.,17.,23.));int Mk=int(cM.x*255.+.5);vec3 od=normalize(mat3(m)*(Mk==22?vec3(0.,-.2,1.):n));
   P.xyz+=od*t*(.003+.03*uSway.w)*(.7+.3*sin(uTime*(7.+3.*uSway.w)+ph))-uSway.xyz*t*.004+vec3(sin(uTime*2.1+ph),0.,cos(uTime*1.7+ph*1.3))*t*.003;}
  vec3 tr_=uKind==0?(cB.x>cA.w?normalize(vec3(sign(cP.x)*.3,-1.,.2)):normalize(cP-vec3(0.,${(HUMLAND.top-.03).toFixed(3)},${HUMLAND.zc.toFixed(3)}))):normalize(vec3(0.,-1.,-.3));if(uKind==0&&cM.x*255.>1.5&&cM.x*255.<3.5)tr_=vec3(0.,0.,1.);/* (in the mouth: which way the face looks) */vT=mat3(m)*tr_;vNr=n;
- vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;
+ vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vMt=cM.x;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;
  /* depth only: a covered part of the body counts as a little further away than it is, and the scarf a little nearer,
     so where two layers meet while someone moves, the outer one is always the one seen */
  float back=cV.y*${COV_B.toFixed(3)};if(uKind==1&&cM.x*255.>21.5&&cM.x*255.<23.5)back=-.032*(1.-.9*cC.w);
+ /* cloth over the face counts as nearer than the scarf below it, where the two overlap (14g) */
+ if(uKind==1&&uCover.z>.5&&cM.x*255.>24.5&&cM.x*255.<27.5)back=-.036*smoothstep(1.542,1.560,cP.y)*smoothstep(1.67,1.65,cP.y);
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
-const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
+const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;flat in float vMt;out vec4 o;
 uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
@@ -75,6 +76,7 @@ float px=0.;
 #define FD(f) smoothstep(.42,.16,px*(f)*.1592)
 vec3 nz3(vec3 p){return vec3(v3(p),v3(p+3.1),v3(p+7.7))-.5;}
 const float FU=${HUMF.toFixed(4)};
+${faceClothGLSL()}
 /* how much eyebrow is at a point: an arch over the eye from just off the nose to past its outer corner, tallest at the
    inner end (the grown brows, 19p, have the same shape) */
 float browShape(vec3 p,float fBr){float x=abs(p.x),t=clamp((x-.011)/(${(+HUMEYE.L.c.split(',')[0]).toFixed(4)}+.03-.011),0.,1.);
@@ -98,19 +100,22 @@ void main(){
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
  /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */
- if(uKind==1){int Mk=int(vM.x*255.+.5);
+ if(uKind==1){int Mk=int(vMt*255.+.5);
   if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}
+  /* the openings of a balaclava and a sack (14g): cut out of the cloth; the sack's by hand, frayed */
+  if(Mk==26&&vM.z<.5&&p.z>${FC.z.toFixed(3)}&&fcSlot(p)<0.)discard;
+  if(Mk==27&&vM.z<.5&&p.z>${FC.z.toFixed(3)}){float th=v3(vec3(p.xy*vec2(900.,260.),3.));if(fcHoles(p)<.22*(fb(vec3(p.xy*230.,1.))-.5)-.12*smoothstep(.66,.74,th))discard;}
   if(Mk==23){float k=fract(vD.x*11.);if(k>.62||vD.y>.62+.38*v3(vec3(floor(vD.x*11.)*3.7,2.,1.)))discard;}}
  /* the near hands (15h) take the place of the body's own from the cuff down */
- if(uHnd>.5&&uKind==0&&vM.x*255.<.5&&vA.x*FU+(fb(p*70.)-.5)*.002<=0.&&${handsGLSL()})discard;
+ if(uHnd>.5&&uKind==0&&vMt*255.<.5&&vA.x*FU+(fb(p*70.)-.5)*.002<=0.&&${handsGLSL()})discard;
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
 #else
  px=length(fwidth(vR))*.8;
- vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;int M=int(vM.x*255.+.5);
+ vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;int M=int(vMt*255.+.5);
  /* clothing is cloth on both sides: its back is never the inside of a wound */
- if(uKind==1&&M>=16){gore=false;if(!gl_FrontFacing)Ng=-Ng;}
+ if(uKind==1){/* (hats and masks too: where two parts meet, a back showed as a thin line of raw flesh) */gore=false;if(!gl_FrontFacing)Ng=-Ng;}
  /* looking in at a hem or a cuff past the end of the covered body (14d-cover): dark lining, not a wound */
  bool lin=uKind==0&&uCov>.5&&gore;
  /* (an arm's far side is never looked at from within: held back under a cape, its near side can lie behind it, and one would
@@ -135,6 +140,7 @@ void main(){
    A=mix(scl,iri,smoothstep(IR+.02,IR-.02,an));A=mix(A,vec3(.004),smoothstep(PR+.02,PR-.01,an));
    /* the lids and the lashes over it keep the top and the corners of the eye in shade; a wet line lies along the lower lid */
    float up=smoothstep(.0015,.0085,p.y-ec.y)*(1.-.45*uEx.x);ao=mix(.35,1.,vAO)*(1.-.66*up);A*=1.-.55*up;A*=1.-.35*smoothstep(-.003,-.0075,p.y-ec.y);
+   if(uCover.y>1.5){A*=.45;ao*=.5;}/* (looking out of a sack) */
    R=.06;sp=mix(.35,1.,smoothstep(IR+.12,IR-.05,an));}
   else if(M==2||M==3){/* the inside of the mouth. What light gets in comes from in front, past the lips: it is turned that way (from the
        side it lit one half of the teeth blue and the other yellow), and there is as much of it as the mouth is open */
@@ -184,8 +190,9 @@ void main(){
       from shoulder to shoulder in a zigzag and left the collarbones bare) */
    float fz=smoothstep(-.005,.035,p.z),n1=length(vec2(p.x,(p.z-.008)*.92))-.0745-1.1*fz*max(0.,p.y-1.468)*smoothstep(.085,.045,abs(p.x)),n2=(mix(1.503,1.43,fz)-p.y)*.9,nk=.5*(n1+n2+sqrt((n1-n2)*(n1-n2)+.0002))-.003;bool top_=p.y>1.36&&p.y<1.55&&abs(p.x)<.2&&nk>0.;
    if(fB+ns>0.)surf=3;else if(top_||fJ+ns*.5>0.&&!(p.y>1.42&&abs(p.x)<.1))surf=1;else if(fP>0.)surf=2;
-   else if(uCover.y>.5&&p.y>${HUMNECK.toFixed(3)}&&fE+ns*.5<0.)surf=7;
-   else if(uCover.x>.5&&fC+ns>0.)surf=6;
+   /* under cloth (14g-face-cloth) the skin is of its colour, well inside its edges: whatever of it a far, coarse head might show is more cloth */
+   else if(uCover.y>.5&&p.y>1.485&&(uCover.y>1.5?fcHoles(p)>.35:fcSlot(p)>.12||p.z<${FC.z.toFixed(3)}))surf=7;
+   else if(uCover.x>.5&&p.y<fcTop(p)-.004&&p.y>fcHem(p)+.008)surf=6;
    else if(uHair.w>.5&&fS+(fb(p*vec3(160.,40.,160.))-.5)*.006>0.)surf=4;
    /* a beard thins out hair by hair at its edge (no hard painted outline), and runs up into sideburns to the hairline */
    else if(uHair.y>0.&&(lips<.5||length(vec2(p.x/.0262,(p.y-${HUMLAND.mouthY.toFixed(4)})/(p.y>${HUMLAND.mouthY.toFixed(4)}?.0060:.0074)))>1.)&&fBe+(fb(p*90.)-.5)*.003>(uHair.y<.001?-.002:-.0065))surf=5;
@@ -211,7 +218,7 @@ void main(){
     A=mix(A,mix(A,vec3(.62,.5,.46),.45),nail);
     if(und>0){/* the hair lying on the skin, in its own colour, so a gap shows more hair, never a hole */
      float st=v3(vec3(p.x*1500.,p.y*260.+p.z*160.,p.z*700.))*.65+v3(vec3(p.x*3150.,p.y*546.+p.z*336.,p.z*1470.)+3.)*.35;
-     undR=und==4?smoothstep(-.004,.006,fS):smoothstep(-.003,.006,fBe)*smoothstep(${(HUMLAND.zc+.012).toFixed(3)},${(HUMLAND.zc+.04).toFixed(3)},p.z+p.y-${HUMLAND.chinY.toFixed(3)})*.9;undR*=step(.35,undR+st*.6);A=mix(A,uPal[6]*(.78+.5*st),undR);ao*=1.-.12*undR;}
+     undR=und==4?smoothstep(-.004,.006,fS):.80*smoothstep(.0,.015,fBe+(fb(p*90.)-.5)*.008)*(.75+.35*st)*smoothstep(${(HUMLAND.zc+.012).toFixed(3)},${(HUMLAND.zc+.04).toFixed(3)},p.z+p.y-${HUMLAND.chinY.toFixed(3)})*.9;if(und==4)undR*=step(.35,undR+st*.6);/* (a beard's is a soft shade: its edge is single hairs) */A=mix(A,uPal[6]*(.78+.5*st),undR);ao*=1.-.12*undR;}
     if(uHair.w<.5&&fS>0.){/* shaved: stubble on the scalp *//* (points of hair, each its own; too far off to tell them apart, the grey they make together: a grid of them beat against the pixels) */
      vec3 sq=vec3(p.x*.80-p.z*.60,p.y*.86+p.x*.36+p.z*.36,p.z*.75+p.x*.56-p.y*.35);float fd=FD(9000.),st=mix(.42,smoothstep(.46,.74,v3(sq*2100.)*.7+v3(sq*3700.)*.3),fd)*smoothstep(-.004,.012,fS+(fb(p*120.)-.5)*.006);A=mix(A,mix(A*.42,uPal[6]*.55,.6),st*.62);}
     if(uFem<.5&&uHair.y==0.&&fBe>-.004&&lips<.5){float st=smoothstep(-.004,.006,fBe)*smoothstep(${(HUMLAND.zc+.012).toFixed(3)},${(HUMLAND.zc+.05).toFixed(3)},p.z+p.y-${HUMLAND.chinY.toFixed(3)})*(.5+.5*smoothstep(.45,.7,v3(p*1100.)));A=mix(A,A*mix(vec3(.62,.6,.62),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.45);}
@@ -224,6 +231,7 @@ void main(){
      float bw=clamp(bz*2.-1.,0.,1.),cv=smoothstep(uBrw.x,uBrw.x+.85,bw);A=mix(A,min(uPal[6]*.42+.003,A*.42),cv*uBrw.y);R=mix(R,.7,cv);}
     float bsh=fm>.5?0.:browShape(p,fBr);if(bsh>.01){/* eyebrows: fine hairs angled out from the nose */float bx=abs(p.x);vec3 q2=vec3(bx*1400.+p.y*900.,p.y*1800.-bx*500.,p.z*1200.);
      float cv=bsh*(.25+.75*smoothstep(.42,.66,v3(q2)*.6+v3(q2*2.3)*.4));A=mix(A,uPal[6]*.72+.003,cv*.75);g+=vec3(0.,cv*.25,0.);}
+    {float fs=fcShade(p);ao*=fs;A*=mix(1.,fs,.65);}
     oil=fm*(smoothstep(.030,.012,abs(p.x))*smoothstep(${(HUMLAND.mouthY+.012).toFixed(3)},${HUMLAND.noseY.toFixed(3)},p.y)+.35*smoothstep(.055,.02,abs(p.x))*smoothstep(${(HUMLAND.eyeY+.03).toFixed(3)},${(HUMLAND.eyeY+.045).toFixed(3)},p.y));
     R=mix(.56,.50,face*smoothstep(.4,.7,fb(p*30.)))-.09*oil*fb(p*50.)*1.6-lips*.05;sp=(.042+lips*.018+nail*.15+oil*.012)*(1.-mouth);tr=.5+.25*ear;
     g=nz3(p*900.)*.16*FD(5000.)+nz3(p*260.)*.12;g*=(1.-nail)*(1.-.35*fm);
@@ -264,9 +272,9 @@ void main(){
    else if(surf==3){/* boots: leather, laces up the front, a rubber sole */A=uPal[3];float lth=fb(p*90.);A*=.6+.7*f;A*=.85+.3*lth;g=nz3(p*400.)*.25;R=.42;sp=.14;
     vec3 nb=normalize(vNr);float dz=p.z-${HUMLAND.ankZ.toFixed(3)};float fr=step(.025,dz)*step(dz,.115)*step(p.y,${(HUMLAND.boot - .008).toFixed(3)})*step(.07,p.y)*step(.35,nb.y+nb.z);float lc=abs(abs(p.x)-${HUMLAND.ankX.toFixed(3)}-dz*.12);float lace=step(lc,.017)*fr*smoothstep(.35,.0,abs(fract(p.y*95.)-.5)-abs(lc*30.-.25));A=mix(A,vec3(.05,.045,.035),lace*.8);
     float so=smoothstep(.024,.018,p.y);A=mix(A,uPal[9]*.6+.008,so);R=mix(R,.75,so);sp=mix(sp,.03,so);float sc=smoothstep(.6,.75,fb(p*30.+2.));A=mix(A,A*1.6+.02,sc*.4*(1.-so));}
-   else if(surf==6){/* bandana: printed cotton */A=abs(uPal[7]);A*=.7+.4*f;vec2 q=vec2(atan(p.x,p.z-${HUMLAND.zc.toFixed(3)})*.09,p.y)*62.;vec2 c=fract(q+vec2(step(1.,mod(q.y,2.))*.5,0.))-.5;A=mix(A,vec3(.5,.47,.42),smoothstep(.2,.14,length(c))*.75);g=nz3(p*vec3(38.,70.,38.))*.8;R=.9;tr=.15;}
+   else if(surf==6){A=abs(uPal[7])*(.7+.4*f);R=.9;tr=.15;}
    else if(surf==8){/* underclothes: plain grey cotton */A=vec3(.17,.175,.18)*(.85+.3*f);float w=sin(p.x*1100.)*sin(p.y*1100.);A*=.95+.05*w;g=nz3(p*vec3(26.,17.,26.))*.6;R=.92;sp=.02;tr=.1;}
-   else if(surf==7){/* balaclava: knit */A=uPal[5];float kn=sin(p.x*420.+sin(p.y*500.))*.5+.5;A*=(.6+.5*kn)*(.8+.4*f);g=vec3(kn-.5)*.3;R=.95;tr=.1;}
+   else if(surf==7){A=(uCover.y>1.5?uPal[14]:uPal[5])*(.6+.4*f);R=.95;tr=.1;}
   }
  }
  else if(uKind==1){/* kit: hats, masks, glasses, hair pieces, scarf */
@@ -310,7 +318,8 @@ void main(){
    else{float cr=fb(p*60.);A=vec3(.15,.15,.16)*(.7+.4*cr);g=nz3(p*140.)*1.5;R=.12;sp=.8;}}
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kf=FD(1500.),kn=sin(vD.x*43.98+sin(vD.y*420.)*.9*kf)*.5*FD(420.)+.5,rw=mix(.5,smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.)),kf);
-   if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}}
+   if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}
+${faceClothFS()}}
  if(lin){A=vec3(.012);R=.95;sp=.01;g=vec3(0);skin=false;tr=0.;xs=vec3(0);}
  if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){/* fresh blood is bright and wet; it dries from its thin edges in, dark brown, dull and cracked */
