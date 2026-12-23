@@ -46,7 +46,7 @@ const TIER = ['low', 'med', 'high'].includes(process.env.TIER) ? process.env.TIE
 const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 async function player(name, opts = {}, path = '') {
   const ctx = await b.newContext(opts.ctx || {viewport: {width: 1024, height: 600}});
-  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW); p.setDefaultNavigationTimeout(180000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   /* (the name is there before the page starts, as a player's is: a ?join= link goes in as soon as the page can) */

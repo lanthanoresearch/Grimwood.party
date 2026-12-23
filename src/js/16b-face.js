@@ -5,12 +5,12 @@
    screen and in every picture. For people near the eye the body's shape (13-charshader's morphs) and the face are added
    up here once, with proper normals, into one small buffer per person; the four morph slots that frees carry the
    expressions. Far off, the shared body does. */
-const FACES = {uv: null, w: null, T: null, tx: null, no: null, eb: null, made: new Map(), n: 0, job: null};
+const FACES = {uv: null, w: null, T: null, tx: null, no: null, eb: null, made: new Map(), last: new Map(), n: 0, job: null};
 const FACETU = 9;                          // the texture unit of the skin map
 const faceT = () => T(FACES.tx || FACES.no || (FACES.no = tex2(1, 1, gl.RGBA8)), FACETU);
 
 async function facesLoad(low) {
-  Object.assign(FACES, {T: null, tx: null, no: null, eb: null, job: null}); FACES.made.clear();
+  Object.assign(FACES, {T: null, tx: null, no: null, eb: null, job: null}); FACES.made.clear(); FACES.last.clear();
   const v = location.protocol == 'file:' ? '' : '?v=' + HUMVER;
   try {
     const [bin, pic] = await Promise.all([loadBin('assets/models/faces.bin' + v), loadBin('assets/models/face.webp' + v)]);
@@ -97,6 +97,8 @@ function personShape(A) {
   j.used = frameNo; let r; do r = j.g.next(); while (!r.done && now);
   if (!r.done) return null; FACES.job = null; return r.value;
 }
+/* the same face at another build is kept on until this one is ready: dragging the build never shows the plain face */
+const personNow = A => { const p = personShape(A); if (p) return p; const o = FACES.made.get(FACES.last.get(shapeSoft(shapeKey(A)))); if (o) o.used = frameNo; return o || null };
 function* personGen(A, k) {
   const B = headShape(A); yield;
   const nv = HUM.nv, P = B.P, src = HUM.cpu.vtx, f = new Float32Array(src.buffer, src.byteOffset, nv * HUMV / 4), W = HUMV / 4, N = new Float32Array(nv * 3), I = HUM.cpu.idx, L = HUM.lods[0];
@@ -114,7 +116,7 @@ function* personGen(A, k) {
   }
   yield;
   const RC = faceRecipe(A), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
-  const r = {b, id: ++FACES.n, used: frameNo, old: RC.old, brow: RC.brow}; FACES.made.set(k, r);
+  const r = {b, id: ++FACES.n, used: frameNo, old: RC.old, brow: RC.brow}; FACES.made.set(k, r); FACES.last.set(shapeSoft(k), k); if (FACES.last.size > 64) FACES.last.delete(FACES.last.keys().next().value);
   if (FACES.made.size > 24) { let x = null, u = Infinity; for (const [q, o] of FACES.made) if (q != k && o.used < u) { u = o.used; x = q } gl.deleteBuffer(FACES.made.get(x).b); FACES.made.delete(x) }
   return r;
 }

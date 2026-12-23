@@ -96,17 +96,21 @@ function hairLook(A) {
 }
 /* the hair of a look, or null while it is being built (a few milliseconds a frame: hairPump, from kitPump). Kept by
    look and shape, so several people share one. {cards, fur: short hair's own skin, land, eyes} */
-const HAIRC_ = {done: new Map(), jobs: new Map()};
+const HAIRC_ = {done: new Map(), jobs: new Map(), last: new Map()};
 function hairFor(A) {
   const L = hairLook(A); let h = HAIRC_.done.get(L.key);
   if (h) { h.used = KITQ.fr; return h }
-  if (!HAIRC_.jobs.has(L.key)) HAIRC_.jobs.set(L.key, hairGen({...A, _f: A._f}, L));
+  let j = HAIRC_.jobs.get(L.key); if (!j) HAIRC_.jobs.set(L.key, j = {L, g: hairGen({...A, _f: A._f}, L), soft: shapeSoft(L.key)});
+  j.used = KITQ.fr;
   if (KITQ.now || window.__T && !window.__KITLAZY) { hairPump(Infinity); return HAIRC_.done.get(L.key) || null }
   return null;
 }
+/* the same hair on the same head, whatever the build: while the build is being changed, the hair made for it a moment
+   ago stays on until the new one is ready (it used to turn into painted hair at every step of the slider) */
+const hairNow = A => { const h = hairFor(A); if (h) return h; const o = HAIRC_.done.get(HAIRC_.last.get(shapeSoft(hairLook(A).key))); if (o) o.used = KITQ.fr; return o || null };
 function* hairGen(A, L) {
   const B = headShape(A); yield;
-  const fur = furSkin(B); yield;
+  const fur = L.fur = furSkin(B); yield;
   const cards = yield* buildHair(A, B, L.hs, L.bd, L.key);
   /* where this face's lips are: the beard grows right up to them */
   let dx = 0, dy = 0, nx = 0, ny = 0; const V = HUM.cpu.vtx, f = new Float32Array(V.buffer, V.byteOffset, HUM.nv * HUMV / 4), W = HUMV / 4;
@@ -119,17 +123,20 @@ function* hairGen(A, L) {
 function hairPump(ms) {
   if (!HUM || !HAIRC_.jobs.size) return;
   const t0 = performance.now();
-  for (const [k, g] of HAIRC_.jobs) {
-    let r; do r = g.next(); while (!r.done && performance.now() - t0 < ms);
+  /* what is asked for now goes first; what nobody has asked for in a while (a look that was only passed through) is dropped */
+  const Q_ = [...HAIRC_.jobs].sort((a, b) => b[1].used - a[1].used);
+  for (const [k, j] of Q_) {
+    if (KITQ.fr - j.used > 60) { HAIRC_.jobs.delete(k); if (j.L.fur) furFree(j.L.fur); continue }
+    const g = j.g; let r; do r = g.next(); while (!r.done && performance.now() - t0 < ms);
     if (r.done) {
-      HAIRC_.jobs.delete(k); HAIRC_.done.set(k, r.value);
+      HAIRC_.jobs.delete(k); HAIRC_.done.set(k, r.value); HAIRC_.last.set(j.soft, k); if (HAIRC_.last.size > 64) HAIRC_.last.delete(HAIRC_.last.keys().next().value);
       if (HAIRC_.done.size > 32) { let f = null, u = Infinity; for (const [q, o] of HAIRC_.done) if (q != k && o.used < u) { u = o.used; f = q } hairFree(HAIRC_.done.get(f)); HAIRC_.done.delete(f) }
     }
     if (performance.now() - t0 >= ms) return;
   }
 }
-const hairFree = h => { h.cards.free(); gl.deleteVertexArray(h.fur.va); gl.deleteBuffer(h.fur.vb); gl.deleteBuffer(h.fur.ib) };
-function hairReset() { for (const h of HAIRC_.done.values()) hairFree(h); HAIRC_.done.clear(); HAIRC_.jobs.clear() }
+const furFree = f => { gl.deleteVertexArray(f.va); gl.deleteBuffer(f.vb); gl.deleteBuffer(f.ib) }, hairFree = h => { h.cards.free(); furFree(h.fur) };
+function hairReset() { for (const h of HAIRC_.done.values()) hairFree(h); for (const j of HAIRC_.jobs.values()) if (j.L.fur) furFree(j.L.fur); HAIRC_.done.clear(); HAIRC_.jobs.clear(); HAIRC_.last.clear() }
 /* the skin short hair grows on, in this look's shape. Vertex: 0 position | 12 normal + AO | 16 mat | 20 weights |
    24 bones | 28 lips, moustache (loc 5) | 32 scalp, beard, brow fields (loc 9) */
 function furSkin(B) {

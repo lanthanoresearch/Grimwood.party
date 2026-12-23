@@ -31,6 +31,8 @@ function lipRow() {
 }
 /* the shape part of a look's key: people of the same shape share what is grown on them */
 const shapeKey = A => [A.sx ? 1 : 0, round(shapeOf(A) * 24)/* (a millimetre of belly: the clothes are cut to the very shape) */, faceWorn(A) ? 1 : 0, A.str ?? 2, (A.ol | 0) || A.sc ? 1 : 0, faceKey(A)].join('_');
+/* a shape's key (or one that ends in it) without how heavy they are */
+const shapeSoft = k => { const a = k.split('_'); a[1] = ''; return a.join('_') };
 /* the head and body of a look: {P positions, D dressed positions (hair falls over the clothes), N, J joints, eyes, land} */
 function headShape(A) {
   const H = headFacts(), nv = H.nv, dv = new DataView(HUM.cpu.mor.buffer, HUM.cpu.mor.byteOffset), f = new Float32Array(HUM.cpu.vtx.buffer, HUM.cpu.vtx.byteOffset, nv * HUMV / 4), W = HUMV / 4;

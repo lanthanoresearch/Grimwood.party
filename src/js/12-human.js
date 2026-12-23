@@ -178,7 +178,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
        skin's own painted ones */
     faceOf(e, A);
-    const HL = hairLook(A), grown = P !== PR.chH && d < (main ? (hq ? 32 : Q === QUAL.low ? 14 : 22) : 14) ? hairFor(A) : null;
+    const HL = hairLook(A), grown = P !== PR.chH && d < (main ? (hq ? 32 : Q === QUAL.low ? 14 : 22) : 14) ? hairNow(A) : null;
     setU(P, {uKind: 0, uMorph: morphOf(A), uBlink: r.blink || 0, uHair: grown ? grownOf(HL) : hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     /* phones: the coarser body, but a face at talking distance keeps its lids and lips */
@@ -189,7 +189,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (wn && wn.b) lod = clamp(lod, wn.b.l0, wn.b.l1);
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
     /* their own face, near enough to know them by it (16b-face) */
-    const ps = d < (hq ? 12 : Q === QUAL.low ? 6 : 8) && P !== PR.chH ? personShape(A) : null, X = r.ex || [0, 0, 0];
+    const ps = d < (hq ? 12 : Q === QUAL.low ? 6 : 8) && P !== PR.chH ? personNow(A) : null, X = r.ex || [0, 0, 0];
     setU(P, {uBr: r.bre || 0, uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0, 0, 1]});
     const bodyVA = va => { gl.bindVertexArray(va); shapeBind(va, ps); setU(P, {uFace: ps ? 1 : 0}) };
     const nh = P === PR.ch && nearHands(e, d);

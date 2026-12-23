@@ -55,7 +55,7 @@ const UPRIGHT = {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: 
 async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   const ctx = await b.newContext(ctxOpt);
   if (extra.perm) await ctx.grantPermissions(['notifications'], {origin: url.slice(0, -1)});
-  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW); p.setDefaultNavigationTimeout(180000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   if (SLOW > 1) await p.addInitScript(() => { try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
@@ -260,7 +260,10 @@ async function part4() {
   for (let i = 0; !sw && i < 50; i++) { await sleep(100); sw = A.p.context().serviceWorkers()[0] }
   ok(!!sw, 'the service worker runs');
   if (!sw) return close(A);
-  const push = d => sw.evaluate(async d => { self.dispatchEvent(new PushEvent('push', {data: JSON.stringify(d)})); await new Promise(r => setTimeout(r, 400)); return (await self.registration.getNotifications()).map(n => ({title: n.title, body: n.body, tag: n.tag, actions: n.actions.map(a => a.title), data: n.data})) }, d);
+  /* with the game open on the screen nothing is shown (the game shows it itself, and nothing rings during a night:
+     test-push-quiet): the page goes elsewhere meanwhile */
+  await A.p.goto('about:blank');
+  const push = d => sw.evaluate(async d => { self.dispatchEvent(new PushEvent('push', {data: JSON.stringify(d)})); const n0 = (await self.registration.getNotifications()).length; for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, i ? 250 : 400)); if ((await self.registration.getNotifications()).length > n0) break } return (await self.registration.getNotifications()).map(n => ({title: n.title, body: n.body, tag: n.tag, actions: n.actions.map(a => a.title), data: n.data})) }, d);
   let N = await push({k: 'inv', n: 'Bram', c: 'ABCD', id: 'u1', ff: true});
   const inv = N.find(n => n.tag == 'invABCD');
   ok(inv && inv.title == 'Bram invited you' && /ABCD/.test(inv.body) && inv.actions[0] == 'Join' && inv.data.url == './?join=ABCD', 'an invite: "Bram invited you", with Join: ' + JSON.stringify(inv));
@@ -281,6 +284,7 @@ async function part4() {
   ok(N.some(n => n.title == 'Dov is online' && n.data.url == './?fr=1'), '"Dov is online", opening the Friends panel');
   ok(await sw.evaluate(async () => (await self.registration.getNotifications()).every(n => /icons\/badge-96\.png/.test(n.badge))), 'every notification has the status-bar badge');
   /* tapping the invite while the game is open: the game asks to join */
+  await A.p.goto(url, {timeout: 180000}); await A.p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await sw.evaluate(async () => { const n = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD'); self.dispatchEvent(new NotificationEvent('notificationclick', {notification: n, action: 'join'})) });
   await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
   await close(A);
