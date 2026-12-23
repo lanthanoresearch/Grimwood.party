@@ -8,5 +8,5 @@ export function wildLib() {
   const math = pick(core, /const TAU[\s\S]*?function basis[^\n]*\n/);
   return new Function(`const {sin,cos,tan,abs,min,max,sqrt,floor,ceil,round,pow,exp,log,atan2,hypot,acos,asin,PI,sign,random}=Math;
     ${math}\n${pick(core, /const h3=[^\n]*|function h3[^\n]*/)}\n${nets}\n${rd('34b-wildlife-rig.js')}
-    return {nets, sdAll, sdN, WILD_SP, WBN, WildRig, WOFF, M4: typeof M4 == 'undefined' ? null : M4, h3, norm, sub, add, mul, dot, cross, len, mix3, basis, m3v, smooth, clamp, lerp, dist};`)();
+    return {nets, sdAll, sdN, WILD_SP, WBN, WildRig, wildKind, WOFF, m3t, M4: typeof M4 == 'undefined' ? null : M4, h3, norm, sub, add, mul, dot, cross, len, mix3, basis, m3v, smooth, clamp, lerp, dist};`)();
 }

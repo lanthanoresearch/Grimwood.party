@@ -36,8 +36,9 @@ const WILD_SP = {
     tl: [[0, .365, -.265], [0, .315, -.38], [0, .255, -.49], [0, .20, -.605]],
     f: [[.034, .378, .115], [.046, .27, .178], [.044, .222, .105], [.04, .105, .118], [.04, .032, .115], [.04, 0, .155]],
     h: [[.036, .322, -.19], [.052, .222, -.105], [.042, .125, -.232], [.042, .032, -.205], [.042, 0, -.165]],
-    walk: [.32, .42, .62, .035], trot: [.42, .235, .44, .05], run: [.85, .17, .22, .07], v1: 1.1, v2: 4.2,
+    walk: [.32, .42, .62, .035], trot: [.42, .235, .44, .05], run: [.85, .17, .22, .058], tuck: .55, hipX: .80, v1: 1.1, v2: 4.2,
     leap: [.62, .16], leapEvery: 0, foldF: 1.0, duck: .025,
+    bind: {f: [28, -42, 24, -20, 12], h: [36, -66, 14, 20], sp: [.20, .22]},
     neck: {go: [.35, .45, -.30], alert: [.95, 1.0, -.22], run: [.18, .22, -.15], feed: [-.75, -.95, -1.0]},
   },
   rabbit: {
@@ -46,8 +47,9 @@ const WILD_SP = {
     tl: [[0, .115, -.125], [0, .125, -.14], [0, .135, -.152], [0, .145, -.16]],
     f: [[.018, .135, .05], [.026, .09, .078], [.025, .072, .05], [.022, .035, .062], [.022, .012, .06], [.022, 0, .08]],
     h: [[.022, .115, -.07], [.042, .075, -.012], [.034, .03, -.098], [.034, .012, -.03], [.034, 0, .002]],
-    walk: [.18, .20, .5, .02], trot: [.2, .2, .42, .02], run: [.42, .17, .26, .05], v1: 0, v2: .02,
+    walk: [.18, .20, .5, .02], trot: [.2, .2, .42, .02], run: [.42, .17, .26, .022], tuck: .35, hipX: .95, v1: 0, v2: .02,
     leap: [.44, .2], leapEvery: 2, foldF: .8, duck: .012,
+    bind: {f: [26, -46, 30, -28, 6], h: [38, -76, 4, 8], sp: [.22, .30]},
     neck: {go: [.55, .70, -.25], alert: [1.05, 1.15, -.05], run: [.35, .5, -.15], feed: [-.3, -.35, -.75]},
   },
   coon: {
@@ -56,8 +58,9 @@ const WILD_SP = {
     tl: [[0, .225, -.225], [0, .165, -.305], [0, .115, -.385], [0, .09, -.47]],
     f: [[.04, .25, .10], [.055, .17, .148], [.054, .135, .09], [.05, .062, .105], [.05, .02, .104], [.05, 0, .145]],
     h: [[.046, .215, -.15], [.066, .135, -.085], [.055, .05, -.175], [.055, .02, -.115], [.055, 0, -.07]],
-    walk: [.26, .36, .66, .03], trot: [.34, .24, .5, .035], run: [.55, .17, .26, .045], v1: 1.0, v2: 2.4,
+    walk: [.26, .36, .66, .03], trot: [.34, .24, .5, .035], run: [.55, .17, .26, .034], tuck: .5, hipX: .65, v1: 1.0, v2: 2.4,
     leap: [.5, .2], leapEvery: 0, foldF: .7, duck: .015,
+    bind: {f: [28, -42, 26, -24, 8], h: [34, -50, 24, 18], sp: [.18, .22]},
     neck: {go: [.05, .12, -.42], alert: [.55, .65, -.25], run: [.1, .15, -.3], feed: [-.45, -.55, -.95]},
   },
 };
@@ -86,13 +89,27 @@ function wildKind(name) {
     for (let i = 0; i < 5; i++) bone((s ? WBN.fR : WBN.fL) + i, f[i], f[i + 1], [0, 0, 1]);
     for (let i = 0; i < 4; i++) bone((s ? WBN.hR : WBN.hL) + i, h[i], h[i + 1], [0, 0, 1]);
   }
+  /* The small animals fold and stretch their legs so far that skin made round the standing pose would tear. Theirs is made
+     round a pose half way between (bind: each bone's angle from straight down, forward positive, the leg held a little out
+     from the body). The rig still stands, walks and runs from the joints above; only the skin knows about this pose.
+     bindT: how a bone gets from the standing pose to this one (scripts/wildlife/bake.mjs shapes the legs with it) */
+  const bindT = {};
+  if (S.bind) for (const s of [0, 1]) for (const [b0, J, A, sp] of [[s ? WBN.fR : WBN.fL, S.f, S.bind.f, S.bind.sp[0]], [s ? WBN.hR : WBN.hL, S.h, S.bind.h, S.bind.sp[1]]]) {
+    let at = s ? m(J[0]) : J[0]; const sg = s ? -1 : 1, X = [1, 0, 0];
+    A.forEach((deg, i) => {
+      const b = b0 + i, r = D[b], a = deg * PI / 180, l = dist(J[i], J[i + 1]), h = hypot(r[1], r[2]), c = cos(sp * sg), q = sin(sp * sg), d0 = [r[0], -h * cos(a), h * sin(a)];
+      const d = [d0[0] * c - d0[1] * q, d0[0] * q + d0[1] * c, d0[2]];
+      bindT[b] = {p: P[b], R: m3m(basis(d, cross(d, X)), m3t(basis(r, cross(r, X)))), q: at};
+      P[b] = at; D[b] = d; H[b] = cross(d, X); at = add(at, mul(d, l));
+    });
+  }
   const Ri = D.map((d, i) => m3t(basis(d, H[i])));
   /* the hind leg: femur and metatarsus keep the angle between them, so together they act as one bone of length X */
   const yz = (a, b) => [0, b[1] - a[1], b[2] - a[2]], F = yz(S.h[0], S.h[1]), M = yz(S.h[2], S.h[3]), X = add(F, M);
   const ang = v => atan2(v[2], -v[1]);   // from straight down, forward positive
   const L = (a, b) => dist(a, b);
   const root = mix3(S.s[1], S.s[2], .55);
-  return WILDK[name] = {name, S, P, D, H, Ri, root, hX: len(X), hF: ang(F) - ang(X), hM: ang(M) - ang(X),
+  return WILDK[name] = {name, S, P, D, H, Ri, bindT, root, hX: len(X), hF: ang(F) - ang(X), hM: ang(M) - ang(X),
     lF: L(S.h[0], S.h[1]), lT: L(S.h[1], S.h[2]), lM: L(S.h[2], S.h[3]), lH: L(S.f[1], S.f[2]), lR: L(S.f[2], S.f[3]), lC: L(S.f[3], S.f[4]),
     fg: (() => { const d = sub(S.f[4], S.f[1]), h = sub(S.f[2], S.f[1]); return acos(clamp(dot(norm(d), norm(h)), -1, 1)) })(),
     nkL: [L(S.nk[0], S.nk[1]), L(S.nk[1], S.nk[2]), L(S.nk[2], S.no)], tlL: [0, 1, 2].map(i => L(S.tl[i], S.tl[i + 1])),
@@ -177,6 +194,7 @@ class WildRig {
     this.roll = damp(this.roll || 0, moving ? (1 - R) * .035 * sin(q * TAU + .6) - clamp((I.yr || 0) * v * .035, -.22, .22) : 0, 9, dt);
     this.bend = damp(this.bend || 0, clamp((I.yr || 0) * .22, -.4, .4), 6, dt);
     const sway = moving ? (1 - R) * .035 * sin(q * TAU) : 0;
+    this.sx = [cy, 0, -sy];
     const root = [I.x, y, I.z], Rp = rotYXZ(yaw - this.bend * .5 + sway, this.pit - flex, this.roll), Rc = rotYXZ(yaw + this.bend * .5 - sway, this.pit + flex, this.roll * .6), Rl = rotYXZ(yaw, this.pit, this.roll);
     root[0] += sy * K.root[2] * sc; root[2] += cy * K.root[2] * sc;
     const at = (o, Rm, p, b) => add(o, m3v(Rm, mul(sub(p, b), sc)));
@@ -193,12 +211,12 @@ class WildRig {
         /* over the ground: leaves going back, comes down going back (the leg reaches past its spot and draws in) */
         const U = u * u, V = U * u, h0 = 2 * V - 3 * U + 1, h1 = V - 2 * U + u, h2 = 3 * U - 2 * V, h3 = V - U;
         let lx = lerp(a[0], b[0], smooth(0, 1, u)), lz = h0 * a[2] - h1 * far + h2 * b[1] - h3 * far;
-        const lift = f.own ? .05 * sc * K.k : lerp(mixG(3), S.run[3] * (fore ? 1.5 : .62), R) * sc;
+        const lift = f.own ? .05 * sc * K.k : lerp(mixG(3), S.run[3] * (fore ? 1.5 : .62), R) * sc, tuck = S.tuck ?? 1;
         let ly = lift * pow(sin(PI * pow(u, fore ? .8 : .72)), 1.2);
         if (R > .02 && !f.own) {
           /* in the air: forelegs tucked under the chest, then reaching; hind legs trail, then swing through */
           const bz = legs[k][0][0][2] * sc;
-          if (fore) { const tk = smooth(0, .35, u) * smooth(.92, .5, u); ly += R * tk * .13 * sc * K.k; lz = lerp(lz, bz + .02 * sc, R * tk * .55) }
+          if (fore) { const tk = smooth(0, .35, u) * smooth(.92, .5, u); ly += R * tk * .13 * sc * K.k * tuck; lz = lerp(lz, bz + .02 * sc * K.k, R * tk * .55 * tuck) }
           else { const tr = smooth(.0, .25, u) * smooth(.75, .35, u); lz -= R * tr * .13 * sc * K.k; ly += R * tr * .07 * sc * K.k; ly += R * smooth(.35, .7, u) * smooth(1, .75, u) * .05 * sc * K.k }
         }
         const wx = I.x + cy * lx + sy * lz, wz = I.z - sy * lx + cy * lz, g = gy(wx, wz);
@@ -235,7 +253,7 @@ class WildRig {
   loc(f, I, sy, cy) { const x = f.x - I.x, z = f.z - I.z; return [x * cy - z * sy, 0, x * sy + z * cy] }
   land(f, I, sy, cy, lx, lz, gy) { f.sw = 0; f.x = I.x + cy * lx + sy * lz; f.z = I.z - sy * lx + cy * lz; f.y = gy(f.x, f.z); f.hit = this.t }
   /* a leg bone from p along d */
-  bone(b, p, d, hint) { const R = m3m(basis(d, hint), this.K.Ri[b]); this.setR(b, p, R) }
+  bone(b, p, d, hint) { const R = m3m(basis(d, hint || this.perp(d)), this.K.Ri[b]); this.setR(b, p, R) }
   setR(b, p, R) {
     const o = b * 12, B = this.B, q = this.K.P[b], g = this.big[b]; let M = R, sc = this.sc;
     if (g) { const Q = this.K.Ri[b]; M = m3m(R, m3m(m3t(Q), m3m([g[0], 0, 0, 0, g[1], 0, 0, 0, g[2]], Q))) }
@@ -255,32 +273,43 @@ class WildRig {
     let fe, D, d;
     for (let i = 0; i < 9; i++) { fe = this.pastern(tip, J, 4, beta, fd); D = sub(fe, sh); d = len(D); if (d < (LL + a) * .985 || beta > 1.35) break; beta += .17 }   // too far behind: up on its toe
     if (d > (LL + a) * .998) { fe = wilTo(sh, D, (LL + a) * .998 / d); D = sub(fe, sh); d = len(D) }
-    const u = mul(D, 1 / d), n = this.perp(u, fd);
+    { const q = this.apart(sh, fe, D, d, (LL + a) * .40); if (q !== fe) { tip = add(tip, sub(q, fe)); fe = q; D = sub(fe, sh); d = len(D) } }
+    const u = mul(D, 1 / d), n = this.perp(u);
     /* straight from elbow to fetlock while it carries; in the swing the upper arm comes forward and the knee folds */
     const cs = acos(clamp((a * a + d * d - LL * LL) / (2 * a * d), -1, 1)), g = lerp(cs, min(cs, K.fg * lerp(1, .55, w)), w);
-    const hd = add(mul(u, cos(g)), mul(n, -sin(g))), el = wilTo(sh, hd, a), E = sub(fe, el), e = len(E), lr = K.lR * sc * this.leg, lc = K.lC * sc * this.leg;
+    const hd = this.within(add(mul(u, cos(g)), mul(n, -sin(g))), mul([Rc[3], Rc[4], Rc[5]], -1), -1.85, .55), el = wilTo(sh, hd, a), lr = K.lR * sc * this.leg, lc = K.lC * sc * this.leg;
+    let E = sub(fe, el), e = len(E); { const e1 = clamp(e, .52 * (lr + lc), lr + lc); if (abs(e1 - e) > 1e-5) { const q = wilTo(el, E, e1 / max(e, 1e-4)); tip = add(tip, sub(q, fe)); fe = q; E = sub(fe, el); e = e1 } }
     let kn;
-    if (e >= (lr + lc) * .9995) kn = wilTo(el, E, lr / (lr + lc)); else { const uu = mul(E, 1 / e), nn = this.perp(uu, fd), c = acos(clamp((lr * lr + e * e - lc * lc) / (2 * lr * e), -1, 1)); kn = wilTo(el, add(mul(uu, cos(c)), mul(nn, sin(c))), lr) }
-    this.bone(b0, top, norm(sub(sh, top)), fd); this.bone(b0 + 1, sh, hd, fd); this.bone(b0 + 2, el, norm(sub(kn, el)), fd); this.bone(b0 + 3, kn, norm(sub(fe, kn)), fd);
-    const pd = norm(sub(tip, fe)); this.bone(b0 + 4, fe, pd, fd);
+    if (e >= (lr + lc) * .9995) kn = wilTo(el, E, lr / (lr + lc)); else { const uu = mul(E, 1 / e), nn = this.perp(uu), c = acos(clamp((lr * lr + e * e - lc * lc) / (2 * lr * e), -1, 1)); kn = wilTo(el, add(mul(uu, cos(c)), mul(nn, sin(c))), lr) }
+    this.bone(b0, top, norm(sub(sh, top))); this.bone(b0 + 1, sh, hd); this.bone(b0 + 2, el, norm(sub(kn, el))); this.bone(b0 + 3, kn, norm(sub(fe, kn)));
+    this.bone(b0 + 4, fe, this.within(norm(sub(tip, fe)), norm(sub(fe, kn)), -1.25, 1.3));
   }
   hind(k, J, beta, tip, fd, inP, Rp, m) {
     const K = this.K, sc = this.sc, b0 = k == 3 ? WBN.hR : WBN.hL, hip = inP(m(J[0])), X = K.hX * sc * this.leg, b = K.lT * sc * this.leg;
     let fe, D, d;
     for (let i = 0; i < 9; i++) { fe = this.pastern(tip, J, 3, beta, fd); D = sub(fe, hip); d = len(D); if (d < (X + b) * .985 || beta > 1.35) break; beta += .17 }
     d = len(D); if (d > (X + b) * .998) { fe = wilTo(hip, D, (X + b) * .998 / d); D = sub(fe, hip); d = len(D) }
-    const u = mul(D, 1 / d), n = this.perp(u, fd), g = acos(clamp((X * X + d * d - b * b) / (2 * X * d), -1, 1));
-    const dn = mul([Rp[3], Rp[4], Rp[5]], -1), fw = this.perp(dn, fd), lf = K.lF * sc * this.leg, lm = K.lM * sc * this.leg, dir = a => add(mul(u, cos(a)), mul(n, sin(a)));
+    { const q = this.apart(hip, fe, D, d, (X + b) * (K.S.hipX ? .43 : .36)); if (q !== fe) { tip = add(tip, sub(q, fe)); fe = q; D = sub(fe, hip); d = len(D) } }
+    const u = mul(D, 1 / d), n = this.perp(u), g = acos(clamp((X * X + d * d - b * b) / (2 * X * d), -1, 1));
+    const dn = mul([Rp[3], Rp[4], Rp[5]], -1), fw = this.perp(dn), lf = K.lF * sc * this.leg, lm = K.lM * sc * this.leg, dir = a => add(mul(u, cos(a)), mul(n, sin(a)));
     /* the thigh as those tendons would have it, but only as far as a hip turns; then the hock closes the rest of the way */
-    const F0 = dir(g + K.hF), fa = clamp(atan2(dot(F0, fw), dot(F0, dn)), -.30, 1.5), si = F0[0] * Rp[0] + F0[1] * Rp[1] + F0[2] * Rp[2], F = norm(add(add(mul(dn, cos(fa)), mul(fw, sin(fa))), mul([Rp[0], Rp[1], Rp[2]], si)));
+    const F0 = dir(g + K.hF), fa = clamp(atan2(dot(F0, fw), dot(F0, dn)), -(K.S.hipX || .30), 1.45), si = F0[0] * Rp[0] + F0[1] * Rp[1] + F0[2] * Rp[2], F = norm(add(add(mul(dn, cos(fa)), mul(fw, sin(fa))), mul([Rp[0], Rp[1], Rp[2]], si)));
     const st = wilTo(hip, F, lf); let E = sub(fe, st), e = len(E), e1 = clamp(e, abs(b - lm) + .5 * b, (b + lm) * .999);
     if (abs(e1 - e) > 1e-5) { fe = wilTo(st, E, e1 / e); tip = add(tip, sub(fe, add(st, E))); E = sub(fe, st); e = e1 }
-    const U = mul(E, 1 / e), Nn = this.perp(U, fd), c = acos(clamp((b * b + e * e - lm * lm) / (2 * b * e), -1, 1)), hk = wilTo(st, add(mul(U, cos(c)), mul(Nn, -sin(c))), b);
-    this.bone(b0, hip, F, fd); this.bone(b0 + 1, st, norm(sub(hk, st)), fd); this.bone(b0 + 2, hk, norm(sub(fe, hk)), fd);
-    const pd = norm(sub(tip, fe)); this.bone(b0 + 3, fe, pd, fd);
+    const U = mul(E, 1 / e), Nn = this.perp(U), c = acos(clamp((b * b + e * e - lm * lm) / (2 * b * e), -1, 1)), hk = wilTo(st, add(mul(U, cos(c)), mul(Nn, -sin(c))), b);
+    this.bone(b0, hip, F); this.bone(b0 + 1, st, norm(sub(hk, st))); this.bone(b0 + 2, hk, norm(sub(fe, hk)));
+    this.bone(b0 + 3, fe, this.within(norm(sub(tip, fe)), norm(sub(fe, hk)), -1.15, 1.1));
   }
-  /* the part of f square to u */
-  perp(u, f) { const c = dot(u, f), n = [f[0] - u[0] * c, f[1] - u[1] * c, f[2] - u[2] * c], l = len(n); return l > 1e-4 ? mul(n, 1 / l) : [0, 1, 0] }
+  /* the front of a leg bone that points along u: forward while it hangs down, up when it reaches forward, down when it trails
+     behind. Turned from u about the animal's side axis, so it never flips over, however far the leg swings */
+  perp(u) { const X = this.sx, n = cross(u, X), l = len(n); return l > 1e-4 ? mul(n, 1 / l) : [0, 1, 0] }
+  /* a foot no nearer to its shoulder or hip than the joints can fold: r of the leg's length */
+  apart(top, fe, D, d, r) { return d < r ? wilTo(top, D, r / max(d, 1e-4)) : fe }
+  /* v turned back to within lo..hi of the bone c it hangs on (radians, forward positive): no joint opens further than it can */
+  within(v, c, lo, hi) {
+    const n = this.perp(c), a = atan2(dot(v, n), dot(v, c)), b = clamp(a, lo, hi); if (a == b) return v;
+    const X = this.sx, si = dot(v, X); return norm(add(add(mul(c, cos(b)), mul(n, sin(b))), mul(X, si)));
+  }
   head(I, dt, inC, yaw, v) {
     const K = this.K, S = K.S, N = S.neck, sc = this.sc, R = this.run, W = this.w;
     const al = this.alert = damp(this.alert, I.alert || 0, 7, dt), fe = this.feed = damp(this.feed, I.feed || 0, I.feed > this.feed ? 2.6 : 3.6, dt);

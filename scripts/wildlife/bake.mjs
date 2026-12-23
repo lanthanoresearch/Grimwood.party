@@ -141,14 +141,14 @@ function small(name, o) {
   const fr = r.fore, hr = r.hind;
   B.two(...legF(0), mix3(f[0], f[1], .15), f[1], fr[0], fr[1], { s: [.75, 1, 1], k: r.k * 1.6, h: r.h * 1.6 });
   B.two(...legF(1), f[1], f[2], fr[1], fr[2], { s: [.85, 1, 1], k: r.k * 1.4, h: r.h * 1.4 }); B.two(...legF(2), f[2], f[3], fr[2], fr[3], { k: r.k }); B.two(...legF(3), f[3], f[4], fr[3], fr[4], { k: r.k });
-  B.two(...legH(0), h[0], h[1], hr[0], hr[1], { s: [.72, 1, 1], k: r.k * 1.6, h: r.h * 1.8 }); B.two(...legH(0), [h[0][0], h[0][1] - hr[0] * .2, h[0][2] - hr[0] * .55], [h[1][0], lerp(h[1][1], h[2][1], .25), lerp(h[1][2], h[2][2], .45)], hr[0] * .7, hr[1] * .75, { s: [.72, 1, 1], k: r.k * 1.8, h: r.h * 1.8 });
-  B.two(...legH(1), h[1], h[2], hr[1], hr[2], { s: [.85, 1, 1], k: r.k * 1.3, h: r.h * 1.2 }); B.two(...legH(2), h[2], h[3], hr[2], hr[3], { k: r.k });
+  B.two(...legH(0), h[0], h[1], hr[0], hr[1], { s: [.72, 1, 1], k: r.k * 1.6, h: r.h * 1.8 }); B.two(...legH(0), [h[0][0], h[0][1] - hr[0] * .2, h[0][2] - hr[0] * .55], [h[1][0], lerp(h[1][1], h[2][1], .12), lerp(h[1][2], h[2][2], .26)], hr[0] * .74, hr[1] * .7, { s: [.72, 1, 1], k: r.k * 1.8, h: r.h * 1.8 });
+  B.two(...legH(1), h[1], h[2], hr[1] * .9, hr[2], { s: [.85, 1, 1], k: r.k * 1.3, h: r.h * 1.2 }); B.two(...legH(2), h[2], h[3], hr[2], hr[3], { k: r.k });
   for (const [J, i, t, R] of [[f, 4, legF(4), r.paw[0]], [h, 3, legH(3), r.paw[1]]]) { const a = J[i], b = J[i + 1]; B.two(...t, [a[0], max(a[1], R * .9), a[2]], [b[0], R * .72, b[2] - R * .7], R, R * .92, { s: [r.pw || 1, 1, 1], k: r.k }) ; if (o.toes) for (const s of [-1.5, -.5, .5, 1.5]) B.two(...t, [b[0] + s * R * .42, R * .5, b[2] - R * .9], [b[0] + s * R * .62, R * .32, b[2] + R * (abs(s) > 1 ? .55 : .95)], R * .36, R * .22, { k: r.k * .3 }) }
   r.tail.forEach((q, i) => B.add(WBN.tl1 + i, S.tl[i], S.tl[i + 1], q[0], q[1], { k: r.k * 1.5, h: r.h }));
   return { name, B, ...o };
 }
 const fox = () => small('fox', {
-  r: { k: .015, h: .007, neck: [[0, .345, .165], .062, .050, .040], fore: [.044, .038, .021, .0125, .0105], hind: [.066, .040, .0150, .0115], paw: [.0165, .0165], pw: .92, tail: [[.026, .046], [.050, .058], [.058, .030]] },
+  r: { k: .015, h: .007, neck: [[0, .345, .165], .062, .050, .040], fore: [.044, .038, .021, .0125, .0105], hind: [.066, .031, .0150, .0115], paw: [.0165, .0165], pw: .92, tail: [[.026, .046], [.050, .058], [.058, .030]] },
   trunk(B, T) { B.add(T, [0, .325, .11], [0, .335, -.05], .078, .075, { s: [.80, 1, 1], k: .03 }); B.add(T, [0, .335, -.05], [0, .345, -.20], .074, .064, { s: [.82, 1, 1], k: .03 }); B.add(T, [0, .30, .15], null, .055, .055, { k: .03 }) },
   head(B, t) { const o = { k: .010, h: .006 }; B.add(t, [0, .447, .285], [0, .440, .315], .037, .030, { s: [1.08, 1, 1], ...o }); B.add(t, [0, .427, .325], [0, .402, .405], .0215, .0100, { s: [.88, 1, 1], ...o }); B.two(t, t, [.026, .427, .285], [.016, .418, .325], .024, .014, o); B.add(WBN.jaw, [0, .407, .312], [0, .390, .395], .0135, .0062, { ...o, k: .006 }); B.add(t, [0, .399, .417], null, .0078, .0078, { k: .004 }); B.two(t, t, [.017, .453, .318], null, .0105, .0105, o) },
   col(p, n, t) {
@@ -161,10 +161,10 @@ const fox = () => small('fox', {
     return [c.map(v => v * lerp(.88, 1.1, fbm(p, 70, 9))), fur];
   },
   ears(hi) { const S = WILD_SP.fox, c = { out: C(.05, .024, .014), in: C(.30, .24, .19), rim: C(.02, .015, .012), tip: C(.010, .008, .008) }; return [1, -1].map(s => ear(s > 0 ? WBN.earL : WBN.earR, [S.ear[0][0] * s * .9, .452, .288], [S.ear[1][0] * s, S.ear[1][1], S.ear[1][2]], [.35 * s, .1, 1], .031, .5, c, hi, { tip: .55, curl: .4, th: .7 })) },
-  eye: { r: .0072, c: C(.05, .028, .006) }, res: .0042, tris: [3200, 1000, 340], imp: p => p[2] > .27 ? 6 : p[1] < .06 ? 2 : 1, ground: 1,
+  eye: { r: .0072, c: C(.05, .028, .006) }, res: .0042, tris: [2000, 640, 220], legs: [[330, 110, 40], [380, 130, 44]], imp: p => p[2] > .27 ? 6 : p[1] < .06 ? 2 : 1, ground: 1,
 });
 const rabbit = () => small('rabbit', {
-  r: { k: .010, h: .005, neck: [[0, .125, .055], .038, .032, .026], fore: [.022, .019, .0115, .0085, .0080], hind: [.046, .032, .0125, .0105], paw: [.0092, .0110], tail: [[.013, .017], [.018, .018], [.016, .010]] },
+  r: { k: .010, h: .005, neck: [[0, .125, .055], .038, .032, .026], fore: [.022, .019, .0115, .0085, .0080], hind: [.046, .0245, .0125, .0105], paw: [.0092, .0110], tail: [[.013, .017], [.018, .018], [.016, .010]] },
   trunk(B, T) { B.add(T, [0, .112, .045], [0, .118, -.02], .045, .055, { s: [.86, 1, 1], k: .02 }); B.add(T, [0, .118, -.02], [0, .115, -.085], .060, .052, { s: [.88, 1, 1], k: .02 }) },
   head(B, t) { const o = { k: .007, h: .005 }; B.add(t, [0, .165, .112], [0, .160, .135], .0275, .0245, { s: [.90, 1, 1], ...o }); B.add(t, [0, .154, .143], [0, .146, .163], .0185, .0110, { s: [.88, 1, 1], ...o }); B.two(t, t, [.010, .147, .125], [.007, .143, .155], .0165, .0085, o); B.add(WBN.jaw, [0, .138, .128], [0, .134, .156], .0105, .0055, { ...o, k: .005 }) },
   col(p, n, t) { const W = C(.46, .43, .38), m = fbm(p, 60, 3), z = p[2]; let c = mix3(C(.105, .075, .050), C(.225, .168, .115), m), fur = 1; c = mix3(c, C(.05, .037, .027), smooth(.6, 1, n[1]) * .35);
@@ -172,10 +172,10 @@ const rabbit = () => small('rabbit', {
     if (t == WBN.head) { const e = hypot(abs(p[0]) - .0205, p[1] - .168, z - .137); c = mix3(c, W, smooth(.014, .011, e) * .6); c = mix3(c, C(.02, .015, .01), smooth(.0088, .0075, e)); const no = smooth(.006, .004, hypot(p[0], p[1] - .148, z - .174)); c = mix3(c, C(.06, .03, .025), no); fur = 1 - no * .7 }
     return [c, fur] },
   ears(hi) { const S = WILD_SP.rabbit, c = { out: C(.12, .085, .058), in: C(.30, .20, .155), rim: C(.10, .072, .05), tip: C(.03, .022, .017) }; return [1, -1].map(s => ear(s > 0 ? WBN.earL : WBN.earR, [S.ear[0][0] * s, .180, .110], [S.ear[1][0] * s, S.ear[1][1], S.ear[1][2]], [.55 * s, .2, 1], .0135, .7, c, hi, { tip: .85, curl: .5, th: .5 })) },
-  eye: { r: .0068, c: C(.012, .007, .004) }, res: .0026, tris: [2000, 640, 240], imp: p => p[2] > .10 ? 3 : 1, ground: 1,
+  eye: { r: .0068, c: C(.012, .007, .004) }, res: .0026, tris: [1300, 420, 150], legs: [[230, 80, 30], [280, 96, 34]], imp: p => p[2] > .10 ? 3 : 1, ground: 1,
 });
 const coon = () => small('coon', {
-  r: { k: .014, h: .007, neck: [[0, .205, .12], .066, .058, .048], fore: [.042, .036, .024, .0150, .0130], hind: [.074, .050, .0190, .0150], paw: [.0135, .0150], tail: [[.034, .040], [.041, .040], [.040, .022]] },
+  r: { k: .014, h: .007, neck: [[0, .205, .12], .066, .058, .048], fore: [.042, .036, .024, .0150, .0130], hind: [.074, .037, .0190, .0150], paw: [.0135, .0150], tail: [[.034, .040], [.041, .040], [.040, .022]] },
   toes: 1,
   trunk(B, T) { B.add(T, [0, .205, .09], [0, .215, -.05], .078, .092, { s: [.92, 1, 1], k: .04 }); B.add(T, [0, .215, -.05], [0, .205, -.15], .096, .080, { s: [.94, 1, 1], k: .04 }) },
   head(B, t) { const o = { k: .010, h: .006 }; B.add(t, [0, .224, .222], [0, .213, .255], .044, .036, { s: [1.12, 1, 1], ...o }); B.add(t, [0, .200, .268], [0, .176, .318], .0225, .0110, { ...o }); B.two(t, t, [.028, .208, .225], [.016, .194, .262], .029, .016, o); B.add(WBN.jaw, [0, .182, .252], [0, .165, .308], .0145, .0066, { ...o, k: .006 }); B.add(t, [0, .173, .328], null, .0088, .0088, { k: .004 }); B.two(t, t, [.018, .224, .266], null, .0115, .0115, o) },
@@ -189,7 +189,7 @@ const coon = () => small('coon', {
       const no = smooth(.013, .0095, hypot(p[0], y - .174, z - .331)); c = mix3(c, C(.007, .006, .006), no); fur = 1 - no * .94 }
     return [c, fur] },
   ears(hi) { const S = WILD_SP.coon, c = { out: C(.05, .042, .036), in: C(.16, .13, .11), rim: C(.42, .39, .34) }; return [1, -1].map(s => ear(s > 0 ? WBN.earL : WBN.earR, [S.ear[0][0] * s * .95, .245, .232], [S.ear[1][0] * s, S.ear[1][1], S.ear[1][2]], [.4 * s, .1, 1], .024, .5, c, hi, { tip: .95, curl: .3, th: .8 })) },
-  eye: { r: .0076, c: C(.008, .006, .004) }, res: .0040, tris: [3000, 900, 320], imp: p => p[2] > .21 ? 5 : p[1] < .03 ? 2 : 1, ground: 1,
+  eye: { r: .0076, c: C(.008, .006, .004) }, res: .0040, tris: [1900, 580, 210], legs: [[330, 110, 40], [380, 130, 44]], imp: p => p[2] > .21 ? 5 : p[1] < .03 ? 2 : 1, ground: 1,
 });
 
 /* the owl on its perch (a barred owl, half a metre): only two bones, the body and the head that turns on it (34d) */
@@ -246,6 +246,18 @@ function reduce(V, T, F, imp, targets) {
   }
   return out;
 }
+/* The small animals' legs are skins of their own, closed and reaching into the body, like the leg of a real coat of loose fur:
+   nothing of a leg hangs on the belly or on the other leg, so nothing tears however far it swings. They are shaped in the
+   half-folded pose (bind, 34b) from the parts laid along the standing one, one side meshed and the other mirrored. */
+const isLeg = t => typeof t == 'number' && t >= WBN.fL, isLeft = t => t < WBN.fR || t >= WBN.hL && t < WBN.hR, other = b => b >= WBN.hL ? b + 4 : b + 5;
+function legs(A) {
+  const T = L.wildKind(A.name).bindT, go = (t, p) => add(T[t].q, L.m3v(T[t].R, sub(p, T[t].p)));
+  return [t => t < WBN.fR, t => t >= WBN.hL].map(is => {
+    const own = A.B.p.filter(q => isLeg(q.t) && isLeft(q.t) && is(q.t)), pr = own.map(q => ({ ...q, a: go(q.t, q.a), b: go(q.t, q.b) }));
+    return { ...A, B: { p: pr }, body: A.B.p.filter(q => !isLeg(q.t)), T, back: (t, p) => add(T[t].p, L.m3v(L.m3t(T[t].R), sub(p, T[t].q))), ground: 0 };
+  });
+}
+const mirrored = m => ({ V: m.V.map(v => ({ ...v, p: mir(v.p), n: mir(v.n), b: v.b.map(([b, w]) => [other(b), w]) })), I: m.I.flatMap((_, i) => i % 3 ? [] : [m.I[i], m.I[i + 2], m.I[i + 1]]) });
 /* what each vertex of a body gets: the exact surface, its normal, bones, colour, and how much sky it sees */
 function dress(A, [P, I]) {
   const F = wrap(A), S = WILD_SP[A.name], pr = A.B.p.filter(q => !q.sub), zs = S.s.map(q => q[2]);
@@ -259,6 +271,14 @@ function dress(A, [P, I]) {
       if (q.t == 'spine') { const L1 = (zs[1] - zs[0]), a = smooth(zs[1] + L1 * .35, zs[1] - L1 * .45, p[2]), c = smooth(zs[2] - (zs[2] - zs[1]) * .55, zs[2] + (zs[3] - zs[2]) * .25, p[2]); put(0, e * a); put(2, e * c); put(1, e * max(0, 1 - a - c)) } else put(q.t, e);
     }
     let b = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4); const s = b.reduce((x, y) => x + y[1], 0); b = b.map(([i, v]) => [i, v / s]);
+    if (A.back) {
+      /* a leg: its colour is that of the same spot on the standing animal; where it comes out of the body it takes the body's
+         own curve, so no crease shows */
+      const P0 = [0, 0, 0], N0 = [0, 0, 0]; for (const [i, v] of b) { const q = A.back(i, p), m = L.m3v(L.m3t(A.T[i].R), n); for (let k = 0; k < 3; k++) { P0[k] += q[k] * v; N0[k] += m[k] * v } }
+      const nr = norm(N0), D = L.sdAll(A.body, ...P0), bg = [0, 1, 2].map(k => { const a = [...P0], c = [...P0]; a[k] += .002; c[k] -= .002; return L.sdAll(A.body, ...a) - L.sdAll(A.body, ...c) }), t = smooth(.075, -.02, D / A.k) * .9;
+      const nn = norm(L.m3v(A.T[b[0][0]].R, norm(mix3(nr, norm(bg), t)))), [c, f] = A.col(P0, nr, bt);
+      return { p, n: nn, c, f, b, ao: lerp(1, .8, smooth(.45, .1, P0[1] / A.k)) };
+    }
     let oc = 0; for (const h of [.02, .05, .10]) oc += max(0, h * A.k - F.d(add(p, mul(n, h * A.k)))) / (h * A.k) * .45;
     const [c, f] = A.col(p, n, bt); return { p, n, c, f, b, ao: clamp(1 - oc, .4) };
   });
@@ -279,8 +299,10 @@ const only = process.argv[2] && process.argv[2].split(','), parts = [], head = {
 for (const A of [deer(), fox(), rabbit(), coon(), owl()]) {
   if (only && !only.includes(A.name)) continue;
   const t0 = Date.now(); A.k = WILD_SP[A.name].nk[0][1] / .8;
-  const [V, T] = nets(A.B.p.map(q => ({ ...q })), A.res), n0 = T.length / 3, lods = reduce(V.map(v => [...v]), T, wrap(A), A.imp, A.tris);
-  head[A.name] = { lod: lods.map((m, i) => { const q = turn(join([dress(A, m), ...A.ears(i < 1), eyes(A, i < 1)])); parts.push(q); return parts.length - 1 }) };
+  const LG = A.legs ? legs(A) : [], trunk = A.legs ? { ...A, B: { p: A.B.p.filter(q => !isLeg(q.t)) } } : A;
+  const mesh = (B, res, tris, imp) => { const [V, T] = nets(B.p.map(q => ({ ...q })), res); return [reduce(V.map(v => [...v]), T, null, imp, tris), T.length / 3] };
+  const [lods, n0] = mesh(trunk.B, A.res, A.tris, A.imp), lm = LG.map((g, j) => mesh(g.B, A.res * .72, A.legs[j], p => p[1] < g.T[(j ? WBN.hL + 3 : WBN.fL + 4)].q[1] ? 2.5 : 1)[0]);
+  head[A.name] = { lod: lods.map((m, i) => { const l = LG.map((g, j) => turn(dress(g, lm[j][i]))), q = turn(join([dress(trunk, m), ...l, ...l.map(mirrored), ...A.ears(i < 1), eyes(A, i < 1)])); parts.push(q); return parts.length - 1 }) };
   if (A.ant) head[A.name].ant = [1, 0].map(h => { parts.push(turn(join(A.ant(h)))); return parts.length - 1 });
   console.log(A.name, 'from', n0, 'triangles to', lods.map(m => m[1].length / 3).join(' '), (Date.now() - t0) / 1000 + ' s');
 }
