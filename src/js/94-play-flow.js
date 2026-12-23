@@ -346,6 +346,9 @@ function placeCode() {
   const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
   if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
   else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
+  /* and Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
+  const b = $('sideBt'), l = $('hostOnly');
+  for (const id of ['bAdv', 'bPre']) if (side != ($(id).parentNode == b)) (side ? b : l).append($(id));
 }
 /* and under Open games, Create one instead goes up beside Refresh: the list gets the room, and a line of news at the bottom
    covers nothing to tap */
