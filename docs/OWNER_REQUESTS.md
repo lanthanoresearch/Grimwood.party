@@ -418,6 +418,10 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **130.** Okay, well, I'm not seeing the guy pick up the phone whenever I open the phone. And there should also be an option to make it where you don't hold the mic to talk. You can tap to start it and tap to stop it. And it also shouldn't show on your screen the little U with a mic if it's not going to show that for anybody else, because it doesn't show that anymore. So it should just be consistent. The button shows that you're talking.
 
+**131.** make sure that when he takes the phone out, it's just like it used to be and the monster can see it and stuff like that. Same thing for third person, like you should always take out the phone. It's just whether or not in first person you're actually staring at the phone, and in third person the phone still shows up on your screen just without that third hand holding it. It just floats there, but you can still see your character holding the phone.
+
+**132.** And don't bother showing when someone's dead in chat. It should be realistic. They're just text messages, and you can find them dead if you actually find them dead. And make sure nobody's allowed to chat once they die.
+
 
 ## Appendix: owner messages recorded elsewhere
 
