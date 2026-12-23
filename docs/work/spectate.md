@@ -1,5 +1,7 @@
 # Stream: spectate (names when close, spectating)
 
+**Names: see docs/work/names.md (message 122); it replaces item 1 and the decision on names below.**
+
 ## Owner's words (verbatim)
 "Make sure that if you're close to your friends or close to the players, you can see their name above their head, but you have
 to be like close proximity. It's not going to be like in the middle of a fight while everyone's running. You can see the name,

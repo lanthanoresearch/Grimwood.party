@@ -370,6 +370,39 @@ If there is a way to hurry up the process, go ahead and do so, but I don't want 
 
 **107.** go ahead and finish or continue, and make sure you do everything just the way you were. Make sure it's all really good. I know we got interrupted, but you can do it.
 
+**108.** I'd rather the moving your height and weight and stuff not show people exactly like what it does, but let them see what it changes in their stats in real time. And that for like pretty much everything. Don't let the no weapon thing say. Don't let a lot of the objects say what it does. Just let people see.
+
+**109.** Add some wildlife too. Like, not something you can like interact with, but like, or you can interact them, worst case scenario if you get to them, but mainly stuff like deer you see in the trees, or animals that make noises, or birds and fish and stuff. You shouldn't be able to get too close, but fun stuff to make it more natural.
+
+**110.** It's looking amazing. The only issue is things the UI seems needlessly complicated. This is designed for a player. They don't need to know how it works. They don't need to know logistics. They just need to know what something is, like a label, maybe a subtext explaining what it does when necessary. Try to keep it simple, like a good AAA game. And when you enter the game, it's almost like it's announcing something. It looks like a game title instead of what it does. So when you say like the game is playing also, it's like it's not announcing correctly. It should say mainly the main text should be what the game is. Subtext should be by who is the monster or whatever information is relevant. Try to make the game better, rounded, a lot nicer, stuff like that.
+
+**111.** and slightly the main screen. Like the share button should be a big button at the bottom of the screen. Everything else could be in the 4 grid or whatever, or a 3 grid with friends being a big button or something, but it can be slightly laid out where what's important is better, and shares at the bottom and stuff like that. And just overall, like, give everything a good polish and make sure everything's official and good.
+
+**112.** if you can go ahead and just make sure that there's more like symbols and stuff used, there's some way to make the UI easier for the player to navigate at a glance and stuff, but still detailed enough that a new player can learn what everything does. And keep like the common settings out where anybody can access them, and then if you want more detailed stuff, you can go inside. Like I'd count the monster's health as a detailed or an advanced setting and stuff like that. Go ahead and do some things to just make the game a better experience.
+
+**113.** Also make sure that like you can set which monster is being played, which monster you're playing as or whatever in advanced settings, and make sure that there's a even like more advanced, like not more advanced, but like in advanced settings you can set which monster you're playing with or both. And then you can like set out of the two monsters which monster is which and stuff. Like you have full control over what monsters are playing. Maybe create a third monster that can fly, but I'm not really positive on that one or how exactly it works. I'm just thinking of monsters with different things, and each one should have like an ability. Like the main monster, his ability is see frickin' heat vision or whatever, like the standard monster. The other monster is more of a it can see sound, it can do that. It's a little bit faster than the normal monster, but its eyesight is a whole lot worse normally. And then you can make like a monster that can fly or something that can also walk. I don't know. Make sure that it's not like a flight, like a plane where you're always moving when you're in the air or something. Like you should have really good control over it. The disadvantage is you can't really see anybody from the ground. The advantage of that one should pretty much be like outlined night vision, where when you look with your ability, you don't really see heat, but you see everything outlined really clearly.
+
+**114.** Second monster also kinda sees life but gets his vision messed up when he moves or makes noise.
+
+**115.** Make sure that animals mess with stuff too. They are heat, life and noise.
+
+**116.** Chats text shouldnt show in game, it ahould show a notification bubble on your chat button. So you open the phone to see the messages. 
+And the forest should still sometimes go calm and erie. And also, add weather, rain, clouds, wind, etc.
+
+**117.** Add an option for it to automatically show the message. And make sure it doesn't conflict with the thing(s) your carrying. 
+Also make sure that the things you store and carry show up on the person, unless they go in pockets. And make sure anything on the person outside pockets can be violently ripped off if the monster hits you and attacks
+
+**118.** Allow to chose right or left hand dominant. And also make hands and faces and everything as realistic as possible
+
+**119.** I don't know if you already do. But just the phone should float up in third person. No hand
+
+**120.** Make sure that bridges and stuff actually work the way they should work. Make sure some bridges are broken. Make sure different things, like maybe a log fell across, and that's one way you can cross, but there's a higher chance you'll trip and fall. Just different natural elements. Make sure the hands are realistic. Right now, from the pictures, they look disturbing, to say the least.
+
+**121.** and then kind of reevaluate the icons for the touchscreen controls or whatever. They need to reflect like the more classic approach, like the modern approach to how those symbols would be portrayed. Also, try to minimize how much pops up on your screen. Like whenever someone's chatting, voice chatting or whatever, you shouldn't see a pop-up. If you can't hear it, you can't hear it. As for like different pop-ups, like at the beginning of the game, at the end of the game, certain things are just on by default and can't be turned off, and that's going to be the game notifications. One thing that you have turned on by default but can turn off is the pop-up that prompts you to pick up stuff when you can. That's really useful. It's going to be needed. There should be a realistic toggle you can turn on, and that will show bare minimum pop-ups and anything on screen or stuff. Like maybe even like move the phone to a control button or something and completely hide it. Well, whatever. You just know what I mean. I'm saying pretty much just to make it a really good immersive experience.
+
+**122.** Make sure that people's names just appear above their head, whether you're looking at them directly or not. By default, there should be a setting to have it where it only pops up over their head when you look at them, or not at all. Another option is to add a tag, and this should just be a default. Everybody should get a little name tag on their vest or on their clothing or whatever. So if you look at their chest, you can see the tag. And a necklace around their neck, so you can pick up a corpse body or whatever and see a tag. That's the way it should work. Names should be off by default. As for prompts to like make them follow you or whatever, there should be a pop-up underneath the name with whatever information, like hold X to have them follow you or whatever you need.
+
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

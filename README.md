@@ -37,6 +37,8 @@ node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default femal
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
 node scripts/shots-chat-phone.mjs # screenshots: the age question, the chat panel and the mic on a phone
 node scripts/shots-chat-night.mjs # a night (desktop, phone sideways and upright): chat lines, the mic button, voice through leaving and coming back, the pause screen, a failed voice connection, a minor's People tab
+node scripts/shots-phone-hand.mjs # the phone in your hand in a night (desktop, TV, phone sideways and upright): typing, bubbles, walking with it up, its motion, a line coming in, the controller's texts, the monster without one
+node scripts/shots-mon-who.mjs  # who plays the monster: the lobby line, the sunset card, a late joiner, the pause screen, the results
 node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, memory, event-loop delay, bandwidth)
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)

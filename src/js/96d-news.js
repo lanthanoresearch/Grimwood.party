@@ -6,6 +6,18 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22d', date: '2026-12-22', title: 'A clearer start', items: [
+    'The night now opens with what you have to do, and who the monster is right under it.',
+    'The lobby, pause screen and results say who the monster is in a word or two.'
+  ]},
+  {id: '2026-12-22c', date: '2026-12-22', title: 'An old phone in your hand', items: [
+    'Text chat in a night is now a worn old phone your character holds up. Walk with it, run with it: the game never stops, and it shakes when you do.',
+    'A new message lifts the phone into view for a moment. On a phone or tablet it stays clear of your buttons.',
+    'Careful: its screen is a small light, and the monster can see it. Your friends can see you holding it too.',
+    'Messages from friends come in on the same phone during a night.',
+    'The monster never chats or talks, and it cannot read or hear the hunters. It roars, and that is all.',
+    'Everyone is told who the monster is.'
+  ]},
   {id: '2026-12-22b', date: '2026-12-22', title: 'Talk in the woods, and no more freezes', items: [
     'Voice chat that sounds like the woods: people fade with distance, sound muffled through walls and echo inside. Keep your own voice, or use a default male or female one.',
     'Text chat in every game, gone when the game ends. Message your friends privately; only the two of you can read it.',
