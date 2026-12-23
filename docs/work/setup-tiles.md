@@ -29,3 +29,7 @@ The rules behind the choices (stream/mode-rules), settings, the main menu and ot
 there afterwards, so make the tiles a small set of classes others can use, and write in this file how), the character screen
 (stream/char-simple), the power items row (stream/gear-rules).
 Put styles in a new file src/css/setup4-tiles.css and drawings in a new file src/js/94g-setup-art.js where that makes sense.
+
+
+Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
+Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.

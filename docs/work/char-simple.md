@@ -43,3 +43,7 @@ the same as everybody else." So the ready-made people (and their data, words, pi
 completely, the Quick build pop-up included. Quick build has two ways: **Build a simple one** and **Random**. Two people who give
 the same answers must still not come out as the same person: everything the answers do not decide (face, hair, exact height,
 clothes, colours) is drawn at random each time. People who already use a ready-made one keep what they have.
+
+
+Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
+Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.
