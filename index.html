@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="4b54481cf3b3">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="002f85aa6d31">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1578,6 +1578,11 @@ html.calm #chT.new svg{animation:none}
 #chT[hidden]+.vb{right:calc(14px + var(--sr) + 56px)}
 .vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
 .vb.muted{color:var(--dim);border-style:dashed}
+/* the microphone is on (a small light by the icon, nothing is sent until you talk), or still starting */
+.vb.live::before,.vm.live::before{content:'';position:absolute;left:7px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--em2);box-shadow:0 0 6px rgba(232,105,43,.9)}
+.vb.wait,.vm.wait{border-color:rgba(232,105,43,.6)}.vb.wait svg,.vm.wait svg{animation:micW .7s ease-in-out infinite alternate}
+@keyframes micW{from{opacity:.35}to{opacity:1}}
+html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .vb.kb,#chT[hidden]+.vb.kb{right:calc(16px + var(--sr));top:calc(56px + var(--st));height:38px;pointer-events:none}.vb[hidden]{display:none}
 /* who is talking */
 .vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
@@ -7562,6 +7567,9 @@ class WildRig {
    Three levels of detail; nothing is posed or drawn past WILD_FAR. */
 const WILM_ = {buf: null, kinds: null, parts: [], P: null, D: null, H: null};
 const WILD_FAR = () => Q === QUAL.low ? 95 : 150;
+/* how many frames apart an animal is posed: d metres off, seen or not. Posing is what animals cost (a phone's processor
+   most of all), and nobody can tell for one 30 m off or behind your back. */
+const wilStride = (d, seen) => Q === QUAL.low ? (d > 45 || !seen ? 3 : d > 16 ? 2 : 1) : d > 90 || !seen && d > 12 ? 3 : d > 40 ? 2 : 1;
 const WILD_BIG = {
   m: {[WBN.nk1]: [1.38, 1, 1.20], [WBN.nk2]: [1.30, 1, 1.16]},
   fawn: {[WBN.nk1]: [.9, .86, .9], [WBN.nk2]: [.95, .84, .95], [WBN.head]: [1.16, 1.06, 1.16], [WBN.earL]: [1.1, 1.1, 1.1], [WBN.earR]: [1.1, 1.1, 1.1]},
@@ -7622,15 +7630,16 @@ function wilBuild() {
 
 /* poses the animals near the camera: what the mind says (34-wildlife) into what the body does */
 function wilRigs(dt) {
-  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = G.t;
+  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = G.t, D = CAMV.D || [0, 0, 0], cx = D[0], cz = D[2];   // D: the way the camera looks
   for (const g of WIL.g) {
     if (!g) continue; const stare = g.awake && g.D > 0 && t > g.tf && t < g.tf + g.D;
     for (const q of g.an) {
       const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (d > far + 15) { q.rig = null; continue }
       const K = WILD_SP[q.c.k]; let first = 0;
       if (!q.rig) { q.rig = new WildRig(q.c.k, {sc: q.c.sc, big: {...(WILD_BIG[q.c.sex] || {})}, leg: q.c.sex == 'fawn' ? 1.1 : 1, seed: g.i * 7 + q.a}); q.vy = o.yaw; first = 1; q.sk = 0 }
-      /* far ones at half the rate */
-      q.sk += dt; if (!first && d > 55 && (frameNo + q.a) % 2) continue; const h = min(q.sk || dt, .1); q.sk = 0;
+      /* far ones, and those behind the camera, less often; never more than a tenth of a second at once */
+      q.sk += dt; const sees = d < 6 || (o.x - cam[0]) * cx + (o.z - cam[2]) * cz > -2;
+      if (!first && q.sk + dt < .1 && (frameNo + q.a) % wilStride(d, sees)) continue; const h = min(q.sk || dt, .1); q.sk = 0;
       const flee = o.act == 'flee' && o.v > .3, dy = wrapA(o.yaw - q.vy), mx = (flee ? 7.5 : o.v > .05 ? 2.4 : 1.2) * h, oy = q.vy; q.vy += clamp(dy * (1 - exp(-(flee ? 12 : 5) * h)), -mx, mx);
       const late = h3(q.a, g.tf * 4 | 0, 3) * .6, up = stare && t > g.tf + late, R = q.rig, I = q.I = q.I || {gy: (x, z) => terrainH(x, z)};
       I.x = o.x; I.z = o.z; I.yaw = q.vy; I.v = o.v; I.flee = o.act == 'flee' && o.leg && o.leg.t1 - g.c > .8; I.yr = clamp((q.vy - oy) / max(h, .001), -4, 4);
@@ -14643,9 +14652,23 @@ function askHud() {
   const P = who && who.rig && who.rig.w && who.rig.w.hea ? add(who.rig.w.hea, [0, .32, 0]) : who ? add(who.pos, [0, 2, 0]) : null;
   const sc = P && CAMV.rt ? askProject(P) : null;
   if (!sc || !s) { if (el.style.opacity != '0') el.style.opacity = '0'; return }
-  if (el._s != s) { el._s = s; el.innerHTML = s }
+  if (el._s != s || el._w != innerWidth) { el._s = s; el._w = innerWidth; el.innerHTML = s; el._sz = [el.offsetWidth, el.offsetHeight] }
+  const at = askPlace(sc, el._sz);
   el.style.opacity = '1';
-  el.style.left = sc[0] + 'px'; el.style.top = sc[1] + 'px';
+  el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
+}
+/* keep the line on the screen, and clear of the names of who is talking at the left edge (96f): beside them if it fits
+   there, else under them. at: the middle of its bottom edge */
+function askPlace([x, y], [w, h]) {
+  const E = 8, lo = E + w / 2, hi = innerWidth - E - w / 2, fit = v => lo > hi ? innerWidth / 2 : clamp(v, lo, hi);
+  x = fit(x); y = max(y, h + E);
+  const T = $('vT'), n = T ? T.childElementCount : 0; if (!n) return [x, y];
+  /* (measured only when the list or the screen changed) */
+  const key = T.textContent + innerWidth + 'x' + innerHeight;
+  if (askPlace.k != key) { askPlace.k = key; askPlace.r = T.getBoundingClientRect() }
+  const r = askPlace.r; if (!r.width || x - w / 2 > r.right + 10 || y < r.top - 4 || y - h > r.bottom + 4) return [x, y];
+  const bx = r.right + 12 + w / 2;
+  return bx <= hi ? [bx, y] : [x, r.bottom + 8 + h];
 }
 function askProject(p) {
   const v = sub(p, CAMV.pos), z = dot(v, CAMV.D);
@@ -22900,6 +22923,12 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23c', date: '2026-12-23', title: 'Faster voice chat', items: [
+    'Voices arrive sooner, close to a phone call. No more long wait after somebody speaks.',
+    'Your microphone is only on when you talk, and for a few seconds after.',
+    'Changed voices work from your very first word.',
+    'Wild animals are easier on phones.'
+  ]},
   {id: '2026-12-23b', date: '2026-12-23', title: 'The woods are alive', items: [
     'Wild animals: deer, foxes, rabbits, a raccoon, an owl, birds, bats, fish, frogs and fireflies.',
     'They hear you coming and run. If you see animals bolt, something scared them.',
@@ -22991,182 +23020,319 @@ const NEWS = [
 /* ===== Voice masking (owner msg 87): no change, a default male voice, or a default female voice =====
    Runs in an AudioWorklet on your own microphone before anything is sent, so the others only ever hear the mask.
    How it works (a phase vocoder with the spectral envelope kept apart):
-   - Every 512 samples a 2048-sample window of the voice is analysed (FFT; 256 and 1024 below 32 kHz). The true frequency of each bin comes
-     from how its phase moved since the last window.
+   - Every few milliseconds a window of the voice is analysed (FFT). The true frequency of each bin comes from how its
+     phase moved since the last window.
    - The spectral envelope (the shape the mouth and throat give the voice: its formants) is found by smoothing the
      log spectrum in the cepstrum, and divided out, leaving the fine structure (the pitch and its harmonics).
-   - The pitch the speaker usually talks at is followed (autocorrelation, a running median over the last few
-     seconds of voiced sound). The fine structure is moved so that this pitch lands on the target voice: about
+   - The pitch the speaker usually talks at is followed (autocorrelation over 43 ms, a running median over the last
+     few seconds of voiced sound). The fine structure is moved so that this pitch lands on the target voice: about
      110 Hz for the male voice, 205 Hz for the female one. Intonation stays: only the register moves.
    - The envelope is moved too, but less (formants differ by ~15-20% between typical male and female voices, not by
      the pitch ratio), then multiplied back: the result sounds like another person, not like a chipmunk or a slowed
-     tape. Overlap-add with a Hann window puts it back together.
-   Latency: one window (43 ms at 48 kHz). Cost: three 2048-point FFTs every 10.7 ms, light enough for phones.
-   voiceMaskSrc() is the worklet's source; scripts/test-voice-mask.mjs runs the same code in Node. */
+     tape. Overlap-add puts it back together.
+   Latency (owner msg 100: voice as live as it goes). A plain 2048-sample window held the voice back 43 ms. Now:
+   - "Default male" analyses 1024 samples (21 ms at 48 kHz, hop 256): moving a voice down keeps its harmonics apart
+     at that size, and it sounds as clean as before.
+   - "Default female" keeps the 2048-sample detail that a low voice needs to be moved up cleanly, in a low-delay
+     shape: the analysis window rises slowly over the past and falls over only the newest 512 samples, and the sound
+     is put back together from the newest 1024 samples of each window alone (a short synthesis window). It adds about
+     28 ms, not 43.
+   Cost: two to three FFTs every 5.3 ms, light enough for phones. voiceMaskSrc() is the worklet's source;
+   scripts/test-voice-mask.mjs runs the same code in Node (and checks the delay). */
 function voiceMaskWorklet() {
-  /* a 43 ms window at 44.1 or 48 kHz (fine enough to keep low voices' harmonics apart), hop a quarter of it */
-  const SR0 = typeof sampleRate != 'undefined' ? sampleRate : 48000, N = SR0 > 32000 ? 2048 : 1024, H = N / 4, M = N / 2, TAU = 2 * Math.PI;
-  /* FFTs of real signals, done as half-size complex FFTs (twice as fast) */
-  const REV = new Uint16Array(M); for (let i = 0, j = 0; i < M; i++) { REV[i] = j; let b = M >> 1; while (j & b) { j ^= b; b >>= 1 } j |= b }
-  const CM = new Float32Array(M / 2), SM = new Float32Array(M / 2); for (let i = 0; i < M / 2; i++) { CM[i] = Math.cos(TAU * i / M); SM[i] = Math.sin(TAU * i / M) }
-  const CN = new Float32Array(M + 1), SN = new Float32Array(M + 1); for (let i = 0; i <= M; i++) { CN[i] = Math.cos(TAU * i / N); SN[i] = Math.sin(TAU * i / N) }
-  const zr = new Float32Array(M), zi = new Float32Array(M);
-  function cfft(inv) {
-    for (let i = 0; i < M; i++) { const j = REV[i]; if (j > i) { let t = zr[i]; zr[i] = zr[j]; zr[j] = t; t = zi[i]; zi[i] = zi[j]; zi[j] = t } }
-    const sg = inv ? 1 : -1;
-    for (let size = 2; size <= M; size <<= 1) {
-      const h = size >> 1, step = M / size;
-      for (let k = 0; k < h; k++) {
-        const c = CM[k * step], sn = sg * SM[k * step];
-        for (let a = k; a < M; a += size) {
-          const b = a + h, tr = zr[b] * c - zi[b] * sn, ti = zr[b] * sn + zi[b] * c;
-          zr[b] = zr[a] - tr; zi[b] = zi[a] - ti; zr[a] += tr; zi[a] += ti;
+  const SR0 = typeof sampleRate != 'undefined' ? sampleRate : 48000, TAU = 2 * Math.PI, BIG = SR0 > 32000 ? 2048 : 1024;
+  /* FFTs of N real samples, done as half-size complex FFTs (twice as fast) */
+  function fftOf(N) {
+    const M = N / 2;
+    const REV = new Uint16Array(M); for (let i = 0, j = 0; i < M; i++) { REV[i] = j; let b = M >> 1; while (j & b) { j ^= b; b >>= 1 } j |= b }
+    const CM = new Float32Array(M / 2), SM = new Float32Array(M / 2); for (let i = 0; i < M / 2; i++) { CM[i] = Math.cos(TAU * i / M); SM[i] = Math.sin(TAU * i / M) }
+    const CN = new Float32Array(M + 1), SN = new Float32Array(M + 1); for (let i = 0; i <= M; i++) { CN[i] = Math.cos(TAU * i / N); SN[i] = Math.sin(TAU * i / N) }
+    const zr = new Float32Array(M), zi = new Float32Array(M);
+    function cfft(inv) {
+      for (let i = 0; i < M; i++) { const j = REV[i]; if (j > i) { let t = zr[i]; zr[i] = zr[j]; zr[j] = t; t = zi[i]; zi[i] = zi[j]; zi[j] = t } }
+      const sg = inv ? 1 : -1;
+      for (let size = 2; size <= M; size <<= 1) {
+        const h = size >> 1, step = M / size;
+        for (let k = 0; k < h; k++) {
+          const c = CM[k * step], sn = sg * SM[k * step];
+          for (let a = k; a < M; a += size) {
+            const b = a + h, tr = zr[b] * c - zi[b] * sn, ti = zr[b] * sn + zi[b] * c;
+            zr[b] = zr[a] - tr; zi[b] = zi[a] - ti; zr[a] += tr; zi[a] += ti;
+          }
         }
       }
     }
+    return {
+      /* x (N real samples) -> bins 0..M of its spectrum */
+      rfft(x, Xr, Xi) {
+        for (let n = 0; n < M; n++) { zr[n] = x[2 * n]; zi[n] = x[2 * n + 1] }
+        cfft(false);
+        for (let k = 0; k <= M; k++) {
+          const k1 = k % M, k2 = (M - k) % M;
+          const Er = (zr[k1] + zr[k2]) * .5, Ei = (zi[k1] - zi[k2]) * .5, Or = (zi[k1] + zi[k2]) * .5, Oi = (zr[k2] - zr[k1]) * .5;
+          const wc = CN[k], ws = SN[k];
+          Xr[k] = Er + wc * Or + ws * Oi; Xi[k] = Ei + wc * Oi - ws * Or;
+        }
+      },
+      /* bins 0..M -> N real samples (scaled by 1/N, the inverse of rfft) */
+      irfft(Xr, Xi, x) {
+        for (let k = 0; k < M; k++) {
+          const j = M - k;
+          const Er = (Xr[k] + Xr[j]) * .5, Ei = (Xi[k] - Xi[j]) * .5, Dr = (Xr[k] - Xr[j]) * .5, Di = (Xi[k] + Xi[j]) * .5;
+          const wc = CN[k], ws = SN[k], Or = Dr * wc - Di * ws, Oi = Dr * ws + Di * wc;
+          zr[k] = Er - Oi; zi[k] = Ei + Or;
+        }
+        cfft(true);
+        for (let n = 0; n < M; n++) { x[2 * n] = zr[n] / M; x[2 * n + 1] = zi[n] / M }
+      }};
   }
-  /* x (N real samples) -> bins 0..M of its spectrum */
-  function rfft(x, Xr, Xi) {
-    for (let n = 0; n < M; n++) { zr[n] = x[2 * n]; zi[n] = x[2 * n + 1] }
-    cfft(false);
-    for (let k = 0; k <= M; k++) {
-      const k1 = k % M, k2 = (M - k) % M;
-      const Er = (zr[k1] + zr[k2]) * .5, Ei = (zi[k1] - zi[k2]) * .5, Or = (zi[k1] + zi[k2]) * .5, Oi = (zr[k2] - zr[k1]) * .5;
-      const wc = CN[k], ws = SN[k];
-      Xr[k] = Er + wc * Or + ws * Oi; Xi[k] = Ei + wc * Oi - ws * Or;
-    }
-  }
-  /* bins 0..M -> N real samples (scaled by 1/N, the inverse of rfft) */
-  function irfft(Xr, Xi, x) {
-    for (let k = 0; k < M; k++) {
-      const j = M - k;
-      const Er = (Xr[k] + Xr[j]) * .5, Ei = (Xi[k] - Xi[j]) * .5, Dr = (Xr[k] - Xr[j]) * .5, Di = (Xi[k] + Xi[j]) * .5;
-      const wc = CN[k], ws = SN[k], Or = Dr * wc - Di * ws, Oi = Dr * ws + Di * wc;
-      zr[k] = Er - Oi; zi[k] = Ei + Or;
-    }
-    cfft(true);
-    for (let n = 0; n < M; n++) { x[2 * n] = zr[n] / M; x[2 * n + 1] = zi[n] / M }
-  }
-  const WIN = new Float32Array(N); for (let i = 0; i < N; i++) WIN[i] = .5 - .5 * Math.cos(TAU * i / N);
-  /* overlap-add of Hann analysis and synthesis windows at hop N/4 sums to 1.5 */
-  const OLA = 1 / 1.5;
+  const hann = N => { const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(TAU * i / N); return w };
+  const FFTS = {}, fft = N => FFTS[N] || (FFTS[N] = fftOf(N));
+  /* the pitch is always found over BIG samples (a Hann window), whatever window the voice itself is moved with */
+  const PN = BIG, PM = PN / 2, PW = hann(PN), PF = fft(PN);
   const TARGET = {m: 110, f: 205};
+  /* an engine: windows of N samples, put back together from the newest LS (LS == N: plain Hann windows) */
+  function engine(N, LS) {
+    const M = N / 2, H = LS / 4, F = fft(N), R0 = N - LS;
+    let WA, WS, OLA;
+    if (LS == N) { WA = WS = hann(N); OLA = 1 / 1.5 }   // Hann analysis and synthesis at hop N/4 sum to 1.5
+    else {
+      /* half a Hann rising over N - LS/2 samples, half a Hann falling over the last LS/2; synthesis over the newest LS:
+         a Hann of length LS divided by the analysis window there, so analysis times synthesis is that short Hann,
+         which sums to 2 at hop LS/4 (an unchanged voice comes back exactly) */
+      WA = new Float32Array(N); WS = new Float32Array(N); OLA = 1 / 2;
+      const PK = N - LS / 2;
+      for (let i = 0; i < N; i++) WA[i] = i < PK ? .5 - .5 * Math.cos(Math.PI * i / PK) : .5 + .5 * Math.cos(Math.PI * (i - PK) / (LS / 2));
+      for (let i = R0; i < N; i++) WS[i] = (.5 - .5 * Math.cos(TAU * (i - R0) / LS)) / Math.max(WA[i], 1e-4);
+    }
+    return class Core {
+      constructor(mode, was) {
+        this.sr = SR0; this.mode = mode;
+        this.hist = new Float32Array(Math.max(N, PN)); this.out = new Float32Array(N + H); this.cur = 0;
+        this.buf = new Float32Array(Math.max(N, PN)); this.re = new Float32Array(M + 1); this.im = new Float32Array(M + 1);
+        this.cr = new Float32Array(Math.max(M, PM) + 1); this.ci = new Float32Array(Math.max(M, PM) + 1);
+        this.lastPh = new Float64Array(M + 1); this.sumPh = new Float64Array(M + 1);
+        this.mag = new Float32Array(M + 1); this.frq = new Float32Array(M + 1); this.env = new Float32Array(M + 1).fill(1);
+        this.sMag = new Float32Array(M + 1); this.sFrq = new Float32Array(M + 1);
+        /* the speaker's pitch carries over from the other voice setting */
+        this.f0s = was ? was.f0s : []; this.f0 = was ? was.f0 : 0; this.ratio = 1; this.fr = 1; this.hop = 0;
+        /* the samples ready to be played */
+        this.q = new Float32Array(H); this.qn = 0; this.qp = 0;
+      }
+      /* the speaker's pitch over the last PN samples: autocorrelation (from the power spectrum), 70-400 Hz */
+      pitch() {
+        const h = this.hist, x = this.buf, cr = this.cr, ci = this.ci, o = h.length - PN;
+        for (let i = 0; i < PN; i++) x[i] = h[o + i] * PW[i];
+        PF.rfft(x, cr, ci);
+        for (let k = 0; k <= PM; k++) { cr[k] = cr[k] * cr[k] + ci[k] * ci[k]; ci[k] = 0 }
+        const a = x; PF.irfft(cr, ci, a);
+        const r0 = a[0]; if (r0 <= 1e-12) return 0;
+        const lo = Math.floor(this.sr / 400), hi = Math.min(PM - 2, Math.floor(this.sr / 70));
+        /* the Hann window tapers the autocorrelation: undo that so long lags are not penalised */
+        const norm = l => { const u = l / PN; return r0 * ((1 - u) * (2 / 3 + Math.cos(TAU * u) / 3) + Math.sin(TAU * u) / (2 * Math.PI)) };
+        let best = 0, bl = 0;
+        for (let l = lo; l <= hi; l++) { const v = a[l] / norm(l); if (v > best) { best = v; bl = l } }
+        if (best < .45 || !bl) return 0;
+        /* prefer the true period over twice or three times it */
+        for (const k of [3, 2]) { const l = Math.round(bl / k); if (l >= lo && a[l] / norm(l) > best * .85) { bl = l; break } }
+        /* parabolic peak for a finer lag */
+        const p = a[bl - 1], q = a[bl], r = a[bl + 1], den = p - 2 * q + r, off = den ? .5 * (p - r) / den : 0;
+        return this.sr / (bl + Math.max(-.5, Math.min(.5, off)));
+      }
+      /* the spectral envelope: the log spectrum smoothed by keeping the low quefrencies of its cepstrum. The cut sits
+         below the speaker's pitch period, so the formants are kept and the harmonics are not. */
+      envelope() {
+        const mag = this.mag, cr = this.cr, ci = this.ci, c = this.buf, env = this.env;
+        for (let k = 0; k <= M; k++) { cr[k] = Math.log(mag[k] + 1e-7); ci[k] = 0 }
+        F.irfft(cr, ci, c);
+        const L = Math.max(24, Math.min(Math.round(170 * N / 2048), Math.round(.6 * this.sr / (this.f0 || 160))));
+        for (let i = L; i <= N - L; i++) c[i] = 0;
+        for (let i = 1; i < L; i++) { const w = .5 + .5 * Math.cos(Math.PI * i / L); c[i] *= w; c[N - i] *= w }
+        F.rfft(c, cr, ci);
+        for (let k = 0; k <= M; k++) env[k] = Math.exp(cr[k]);
+      }
+      frame() {
+        const re = this.re, im = this.im, expct = TAU * H / N, mag = this.mag, frq = this.frq, lastPh = this.lastPh, env = this.env, x = this.buf, h = this.hist, o0 = h.length - N;
+        for (let i = 0; i < N; i++) x[i] = h[o0 + i] * WA[i];
+        F.rfft(x, re, im);
+        let energy = 0;
+        for (let k = 0; k <= M; k++) {
+          const a = re[k], b = im[k], m = Math.sqrt(a * a + b * b), ph = Math.atan2(b, a);
+          let d = ph - lastPh[k] - k * expct; lastPh[k] = ph;
+          d -= TAU * Math.round(d / TAU);
+          mag[k] = m; frq[k] = k + d / expct;    // in bins
+          energy += m * m;
+        }
+        /* the pitch once every PN/2 samples (kept as a running median of voiced windows, about 6 s); the envelope on
+           every other window */
+        const hop = this.hop++;
+        if (hop % Math.max(1, PM / H) == 0) {
+          if (energy > 1e-3 * (N / 2048) * (N / 2048)) { const f = this.pitch(); if (f) { this.f0s.push(f); if (this.f0s.length > 280) this.f0s.shift(); const s = Float32Array.from(this.f0s).sort(); this.f0 = s[s.length >> 1] } }
+          if (!(hop & 1)) this.envelope();
+        } else if (hop & 1 || this.hop < 3) this.envelope();
+        const tgt = TARGET[this.mode];
+        let want = 1, wantF = 1;
+        if (tgt && this.f0 && this.f0s.length > 6) { want = Math.max(.45, Math.min(2.2, tgt / this.f0)); wantF = Math.max(.82, Math.min(1.22, Math.pow(want, .28))) }
+        else if (tgt) { want = tgt == 110 ? .8 : 1.35; wantF = tgt == 110 ? .92 : 1.1 }   // before the first estimate: a gentle guess
+        /* glide, never jump (the same speed whatever the hop); but start there: every press begins with a new engine, and
+           sliding over from your own pitch would let your real voice out at the start of each */
+        const gl = hop ? .16 * H / BIG : 1; this.ratio += (want - this.ratio) * gl; this.fr += (wantF - this.fr) * gl;
+        const ratio = this.ratio, fr = this.fr;
+        /* move the fine structure (the spectrum over its envelope) by the pitch ratio */
+        const sM = this.sMag, sF = this.sFrq; sM.fill(0); sF.fill(0);
+        for (let k = 0; k <= M; k++) {
+          const j = Math.round(k * ratio); if (j > M) break;
+          const fine = mag[k] / (env[k] + 1e-9);
+          if (fine > sM[j]) sF[j] = frq[k] * ratio;   // the strongest source wins the bin's frequency
+          sM[j] += fine;
+        }
+        /* the envelope, moved by the formant factor, back on; the phases run on */
+        const sum = this.sumPh;
+        for (let k = 0; k <= M; k++) {
+          const xk = k / fr, i0 = Math.floor(xk), t = xk - i0, e = i0 >= M ? env[M] * .3 : env[i0] * (1 - t) + env[i0 + 1] * t;
+          const m = sM[k] * e;
+          let p = sum[k] + (sF[k] || k) * expct; p -= TAU * Math.floor(p / TAU); sum[k] = p;
+          re[k] = m * Math.cos(p); im[k] = m * Math.sin(p);
+        }
+        im[0] = 0; im[M] = 0;
+        F.irfft(re, im, x);
+        const o = this.out;
+        for (let i = R0; i < N; i++) o[i] += x[i] * WS[i] * OLA;
+      }
+      run(inp, out) {
+        /* collect H new samples, then analyse and synthesise one window, and play out H samples */
+        let n = 0; const h = this.hist, L = h.length;
+        while (n < inp.length) {
+          const take = Math.min(inp.length - n, H - this.cur);
+          h.copyWithin(0, take); h.set(inp.subarray(n, n + take), L - take);
+          n += take; this.cur += take;
+          if (this.cur == H) {
+            this.cur = 0; this.frame();
+            /* the oldest H samples of the synthesis part are finished (no later window reaches them) */
+            this.q.set(this.out.subarray(R0, R0 + H)); this.qn = H; this.qp = 0;
+            this.out.copyWithin(0, H); this.out.fill(0, N);
+          }
+        }
+        /* play what is ready (one render quantum of 128 at a time; H is a whole number of quanta) */
+        for (let i = 0; i < out.length; i++) out[i] = this.qp < this.qn ? this.q[this.qp++] : 0;
+      }
+    };
+  }
+  const CORE = {m: engine(BIG / 2, BIG / 2), f: engine(BIG, BIG / 2)};
   class GWMask extends (typeof AudioWorkletProcessor != 'undefined' ? AudioWorkletProcessor : class {}) {
     constructor(o) {
       super(o);
-      this.sr = SR0;
-      this.mode = (o && o.processorOptions && o.processorOptions.mode) || 'off';
-      this.inp = new Float32Array(N); this.out = new Float32Array(N + H); this.cur = 0;
-      this.buf = new Float32Array(N); this.re = new Float32Array(M + 1); this.im = new Float32Array(M + 1); this.cr = new Float32Array(M + 1); this.ci = new Float32Array(M + 1);
-      this.lastPh = new Float64Array(M + 1); this.sumPh = new Float64Array(M + 1);
-      this.mag = new Float32Array(M + 1); this.frq = new Float32Array(M + 1); this.env = new Float32Array(M + 1).fill(1);
-      this.sMag = new Float32Array(M + 1); this.sFrq = new Float32Array(M + 1);
-      this.f0s = []; this.f0 = 0; this.ratio = 1; this.fr = 1; this.hop = 0;
-      /* the samples still to be played: H behind the input */
-      this.q = new Float32Array(H); this.qn = 0; this.qp = 0;
-      if (this.port) this.port.onmessage = e => { const d = e.data || {}; if (d.mode) this.mode = d.mode };
-    }
-    /* the speaker's pitch in this window: autocorrelation (from the power spectrum), 70-400 Hz */
-    pitch() {
-      const re = this.re, im = this.im, cr = this.cr, ci = this.ci, a = this.buf;
-      for (let k = 0; k <= M; k++) { cr[k] = re[k] * re[k] + im[k] * im[k]; ci[k] = 0 }
-      irfft(cr, ci, a);
-      const r0 = a[0]; if (r0 <= 1e-12) return 0;
-      const lo = Math.floor(this.sr / 400), hi = Math.min(M - 2, Math.floor(this.sr / 70));
-      /* the Hann window tapers the autocorrelation: undo that so long lags are not penalised */
-      const norm = l => { const u = l / N; return r0 * ((1 - u) * (2 / 3 + Math.cos(TAU * u) / 3) + Math.sin(TAU * u) / (2 * Math.PI)) * 1.0 };
-      let best = 0, bl = 0;
-      for (let l = lo; l <= hi; l++) { const v = a[l] / norm(l); if (v > best) { best = v; bl = l } }
-      if (best < .45 || !bl) return 0;
-      /* prefer the true period over twice or three times it */
-      for (const k of [3, 2]) { const l = Math.round(bl / k); if (l >= lo && a[l] / norm(l) > best * .85) { bl = l; break } }
-      /* parabolic peak for a finer lag */
-      const p = a[bl - 1], q = a[bl], r = a[bl + 1], den = p - 2 * q + r, off = den ? .5 * (p - r) / den : 0;
-      return this.sr / (bl + Math.max(-.5, Math.min(.5, off)));
-    }
-    /* the spectral envelope: the log spectrum smoothed by keeping the low quefrencies of its cepstrum. The cut sits
-       below the speaker's pitch period, so the formants are kept and the harmonics are not. */
-    envelope() {
-      const mag = this.mag, cr = this.cr, ci = this.ci, c = this.buf, env = this.env;
-      for (let k = 0; k <= M; k++) { cr[k] = Math.log(mag[k] + 1e-7); ci[k] = 0 }
-      irfft(cr, ci, c);
-      const L = Math.max(24, Math.min(Math.round(170 * N / 2048), Math.round(.6 * this.sr / (this.f0 || 160))));
-      for (let i = L; i <= N - L; i++) c[i] = 0;
-      for (let i = 1; i < L; i++) { const w = .5 + .5 * Math.cos(Math.PI * i / L); c[i] *= w; c[N - i] *= w }
-      rfft(c, cr, ci);
-      for (let k = 0; k <= M; k++) env[k] = Math.exp(cr[k]);
-    }
-    frame() {
-      const re = this.re, im = this.im, expct = TAU * H / N, inp = this.inp, mag = this.mag, frq = this.frq, lastPh = this.lastPh, env = this.env, x = this.buf;
-      for (let i = 0; i < N; i++) x[i] = inp[i] * WIN[i];
-      rfft(x, re, im);
-      let energy = 0;
-      for (let k = 0; k <= M; k++) {
-        const a = re[k], b = im[k], m = Math.sqrt(a * a + b * b), ph = Math.atan2(b, a);
-        let d = ph - lastPh[k] - k * expct; lastPh[k] = ph;
-        d -= TAU * Math.round(d / TAU);
-        mag[k] = m; frq[k] = k + d / expct;    // in bins
-        energy += m * m;
-      }
-      /* pitch every other window (kept as a running median of voiced windows, about 6 s), the envelope on the others */
-      if ((this.hop++ & 1) == 0) {
-        if (energy > 1e-3) { const f = this.pitch(); if (f) { this.f0s.push(f); if (this.f0s.length > 280) this.f0s.shift(); const s = Float32Array.from(this.f0s).sort(); this.f0 = s[s.length >> 1] } }
-      } else this.envelope();
-      const tgt = TARGET[this.mode];
-      let want = 1, wantF = 1;
-      if (tgt && this.f0 && this.f0s.length > 6) { want = Math.max(.45, Math.min(2.2, tgt / this.f0)); wantF = Math.max(.82, Math.min(1.22, Math.pow(want, .28))) }
-      else if (tgt) { want = tgt == 110 ? .8 : 1.35; wantF = tgt == 110 ? .92 : 1.1 }   // before the first estimate: a gentle guess
-      /* glide, never jump */
-      this.ratio += (want - this.ratio) * .04; this.fr += (wantF - this.fr) * .04;
-      const ratio = this.ratio, fr = this.fr;
-      /* move the fine structure (the spectrum over its envelope) by the pitch ratio */
-      const sM = this.sMag, sF = this.sFrq; sM.fill(0); sF.fill(0);
-      for (let k = 0; k <= M; k++) {
-        const j = Math.round(k * ratio); if (j > M) break;
-        const fine = mag[k] / (env[k] + 1e-9);
-        if (fine > sM[j]) sF[j] = frq[k] * ratio;   // the strongest source wins the bin's frequency
-        sM[j] += fine;
-      }
-      /* the envelope, moved by the formant factor, back on; the phases run on */
-      const sum = this.sumPh;
-      for (let k = 0; k <= M; k++) {
-        const xk = k / fr, i0 = Math.floor(xk), t = xk - i0, e = i0 >= M ? env[M] * .3 : env[i0] * (1 - t) + env[i0 + 1] * t;
-        const m = sM[k] * e;
-        let p = sum[k] + (sF[k] || k) * expct; p -= TAU * Math.floor(p / TAU); sum[k] = p;
-        re[k] = m * Math.cos(p); im[k] = m * Math.sin(p);
-      }
-      im[0] = 0; im[M] = 0;
-      irfft(re, im, x);
-      const o = this.out;
-      for (let i = 0; i < N; i++) o[i] += x[i] * WIN[i] * OLA;
+      this.mode = (o && o.processorOptions && o.processorOptions.mode) || 'off'; this.core = null;
+      /* {mode}: change the voice; {q}: say how it is going (the speaker's pitch, how far it is moved; for tests) */
+      if (this.port) this.port.onmessage = e => { const d = e.data || {}, c = this.core; if (d.mode) this.mode = d.mode; if (d.q) this.port.postMessage({mode: this.mode, f0: c ? c.f0 : 0, n: c ? c.f0s.length : 0, ratio: c ? c.ratio : 1, blocks: this.blocks, cores: this.cores}) };
+      this.blocks = 0; this.cores = 0;
     }
     process(inputs, outputs) {
       const inp = inputs[0] && inputs[0][0], out = outputs[0] && outputs[0][0];
       if (!out) return true;
-      if (!inp) { out.fill(0); return true }
-      if (this.mode != 'm' && this.mode != 'f') { out.set(inp); this.out.fill(0); this.qn = 0; return true }
-      /* collect H new samples, then analyse and synthesise one window, and play out H samples */
-      let n = 0;
-      while (n < inp.length) {
-        const take = Math.min(inp.length - n, H - this.cur);
-        this.inp.copyWithin(0, take); this.inp.set(inp.subarray(n, n + take), N - take);
-        n += take; this.cur += take;
-        if (this.cur == H) {
-          this.cur = 0; this.frame();
-          /* the first H samples of the output buffer are finished */
-          this.q.set(this.out.subarray(0, H)); this.qn = H; this.qp = 0;
-          this.out.copyWithin(0, H); this.out.fill(0, N);
-        }
-      }
-      /* play what is ready (one render quantum of 128 at a time; H is several quanta) */
-      for (let i = 0; i < out.length; i++) out[i] = this.qp < this.qn ? this.q[this.qp++] : 0;
+      this.blocks++;
+      /* no microphone: silence, and the next one starts clean (the speaker's pitch is remembered) */
+      if (!inp) { out.fill(0); this.gone = true; return true }
+      if (!CORE[this.mode]) { out.set(inp); if (this.core) this.core = null; return true }
+      if (!this.core || this.gone || this.core.mode != this.mode) { this.core = new CORE[this.mode](this.mode, this.core); this.cores++; this.gone = false }
+      this.core.run(inp, out);
       return true;
     }
   }
   if (typeof registerProcessor == 'function') registerProcessor('gw-mask', GWMask);
   return GWMask;
 }
-const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();';
+/* ===== The microphone gate (owner msg 100: voice goes out live, the first syllable included) =====
+   Decides, sample by sample on the audio thread, whether your voice goes out: push to talk held, or an open mic
+   hearing you speak. Nothing is buffered or held back: the sound passes straight through and only its volume is set.
+   - Input 0 is what is sent (after the mask), input 1 is the raw microphone the decision listens to. With a mask the
+     raw voice is heard one mask window before the masked one arrives, so the gate is already open for its first sound.
+   - Open mic: a 6 ms power follower against the room's own noise level (it drops at once, creeps up slowly, so
+     talking on and on never mutes you). The gate opens within 1.5 ms of the first loud sample. A short sound (a key click, a
+     bump: loud for less than 70 ms, the follower's tail included) keeps it open only 80 ms; speech keeps it open 450 ms
+     past its last loud sound.
+   - Push to talk: the main thread posts {ptt}; it takes effect at the next 128 samples (under 3 ms).
+   - The echo watch ({ew}): input 2 is what is being played (everyone's voices). If the microphone keeps rising and
+     falling with it, your speakers are being heard and the page is told ({echo}, 96e turns the echo-cancel loop on).
+     It is here, not in the page, so that a computer too busy to keep the page's timers going (when it is needed most)
+     still measures every sound.
+   The main thread is told when talking starts and stops, and the level about 20 times a second. It outlives the
+   microphone: with none plugged in it only costs a comparison. */
+function voiceGateWorklet() {
+  class GWGate extends (typeof AudioWorkletProcessor != 'undefined' ? AudioWorkletProcessor : class {}) {
+    constructor(o) {
+      super(o);
+      const p = (o && o.processorOptions) || {}, sr = this.sr = typeof sampleRate != 'undefined' ? sampleRate : 48000;
+      this.mode = p.mode || 'ptt'; this.ptt = !!p.ptt; this.en = !!p.en; this.sens = p.sens == null ? .5 : p.sens;
+      this.pw = 0; this.floor = .004; this.hold = 0; this.loud = 0; this.g = 0; this.talk = false; this.n = 0; this.peak = 0;
+      this.aPw = 1 - Math.exp(-1 / (.006 * sr));        // the power follower: 6 ms
+      this.up = 1 / (.0015 * sr);                        // opens in 1.5 ms (a ramp, so no click)
+      this.down = Math.exp(-1 / (.06 * sr));             // closes softly (60 ms)
+      if (this.port) this.port.onmessage = e => { const d = e.data || {}; for (const k of ['mode', 'ptt', 'en', 'sens', 'ew']) if (k in d) this[k] = d[k] };
+      /* the echo watch: the loudness (log) of both sides in steps of 24 ms over the last 6 s, looked at every 2 s */
+      this.ew = !!p.ew; this.eB = Math.max(1, Math.round(.024 * sr / 128)); this.eN = Math.round(6 * sr / 128 / this.eB); this.eD = Math.round(.4 * sr / 128 / this.eB);
+      this.eo = new Float32Array(this.eN); this.em = new Float32Array(this.eN); this.eReset();
+    }
+    eReset() { this.ec = 0; this.eAt = 0; this.eb = 0; this.eso = 0; this.esm = 0; this.hits = 0 }
+    /* how alike the two run (0..1): the best correlation of the loudness, the microphone up to 0.4 s behind. 0 when
+       either side was too quiet, too seldom heard or too even to mean anything. */
+    eMatch() {
+      const N = this.eN, o = new Float32Array(N), m = new Float32Array(N), LO = Math.log(.018), LM = Math.log(.009);
+      let loud = 0, heard = 0, best = 0;
+      for (let i = 0; i < N; i++) { const k = (this.eAt + i) % N; o[i] = this.eo[k]; m[i] = this.em[k]; if (o[i] > LO) loud++; if (m[i] > LM) heard++ }
+      if (loud < N * .2 || heard < N * .13) return 0;
+      for (let d = 0; d <= this.eD; d++) {
+        let so = 0, sm = 0, oo = 0, mm = 0, om = 0; const n = N - d;
+        for (let i = 0; i < n; i++) { const a = o[i], b = m[i + d]; so += a; sm += b; oo += a * a; mm += b * b; om += a * b }
+        const vo = oo / n - (so / n) ** 2, vm = mm / n - (sm / n) ** 2;
+        if (vo > .15 && vm > .1) best = Math.max(best, (om / n - so * sm / n / n) / Math.sqrt(vo * vm));
+      }
+      return best;
+    }
+    eWatch(det, pl, n) {
+      let a = 0, b = 0; if (pl) for (let i = 0; i < n; i++) a += pl[i] * pl[i]; for (let i = 0; i < n; i++) b += det[i] * det[i];
+      this.eso += a / n; this.esm += b / n;
+      if (++this.eb < this.eB) return;
+      const i = this.eAt; this.eo[i] = Math.log(Math.sqrt(this.eso / this.eb) + .003); this.em[i] = Math.log(Math.sqrt(this.esm / this.eb) + .003);
+      this.eAt = (i + 1) % this.eN; this.eb = 0; this.eso = 0; this.esm = 0;
+      if (++this.ec < this.eN) return;
+      this.ec -= Math.round(this.eN / 3);
+      const v = this.eScore = this.eMatch(); this.hits = v > .7 ? this.hits + 1 : 0;
+      if (this.hits >= 2) { this.eReset(); this.ew = false; if (this.port) this.port.postMessage({echo: v}) }
+    }
+    process(inputs, outputs) {
+      const out = outputs[0] && outputs[0][0]; if (!out) return true;
+      const a = inputs[0] && inputs[0][0], det = (inputs[1] && inputs[1][0]) || a, n = out.length, sr = this.sr;
+      /* no microphone plugged in and nothing fading out: silence */
+      if (!det && !a && !this.g) { out.fill(0); this.pw = 0; this.hold = 0; if (this.talk) { this.talk = false; if (this.port) this.port.postMessage({talk: false}) } return true }
+      /* (between presses the microphone is closed: the watch waits and goes on with the next one) */
+      if (!this.ew) { if (this.ec || this.eb) this.eReset() } else if (this.en && det) this.eWatch(det, inputs[2] && inputs[2][0], n);
+      const open = this.mode == 'open', thr = Math.max(this.floor * 2.6, .025 - .022 * this.sens), thr2 = thr * thr;
+      const HOLD = .45 * sr, SHORT = .08 * sr, SPEECH = .07 * sr;
+      let pw = this.pw, hold = this.hold, loud = this.loud, g = this.g;
+      for (let i = 0; i < n; i++) {
+        const x = det ? det[i] : 0; pw += (x * x - pw) * this.aPw;
+        if (open && pw > thr2) { loud++; hold = Math.max(hold, loud > SPEECH ? HOLD : SHORT) } else if (hold > 0) hold--; else loud = 0;
+        const want = this.en && (open ? hold > 0 : this.ptt);
+        g = want ? Math.min(1, g + this.up) : g < 1e-4 ? 0 : g * this.down;
+        out[i] = a ? a[i] * g : 0;
+      }
+      this.pw = pw; this.hold = hold; this.loud = loud; this.g = g;
+      /* the room's own noise (as the 50 ms check did before, scaled to this block) */
+      const lv = Math.sqrt(pw), k = n / (.05 * sr);
+      this.floor = lv < this.floor ? this.floor + (lv - this.floor) * (1 - Math.pow(.85, k)) : Math.min(.03, this.floor * Math.pow(1.0012, k));
+      this.peak = Math.max(this.peak, lv);
+      const talk = g > 0 && this.en && (open ? hold > 0 : this.ptt);
+      if (this.port && talk != this.talk) { this.talk = talk; this.port.postMessage({talk}) }
+      if (this.port && (this.n += n) > .05 * sr) { this.port.postMessage({lv: this.peak}); this.n = 0; this.peak = 0 }
+      return true;
+    }
+  }
+  if (typeof registerProcessor == 'function') registerProcessor('gw-gate', GWGate);
+  return GWGate;
+}
+/* one module for both (scripts/test-voice-mask.mjs runs the same code in Node) */
+const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();(' + voiceGateWorklet + ')();';
 /* ===== What's new: the menu's tile, the page, and the note after an update (the words are in 96d-news.js) =====
    - The main menu shows the latest update's title in a small tile (an ember dot while it is unread); it opens the page.
    - The page lists every update, newest first. Back, Esc, the controller's B and the browser's Back close it (98-back).
@@ -23318,8 +23484,23 @@ if (!window.__T) setTimeout(newsWatch, 1500);
    - Hold to talk (default; B, or the mic button on a phone), tap to start and tap to stop (owner msg 130), or an open
      mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
-   - What you would not be heard by is not even sent (the track is taken off that connection). */
-const VC = {live: false, peers: new Map(), mic: null, micAsk: null, track: null, talk: false, ptt: false, open: false, selfMute: false, level: 0, floor: .004,
+   - What you would not be heard by is not even sent (that connection carries silence).
+   - Live, not recorded then sent (owner msg 100): the connection and the track stay up the whole game and only the
+     gate (an AudioWorklet, 96d) turns your voice up and down, sample by sample. Each connection carries one track
+     for its whole life (its own gain decides whether your voice goes into it): a track that appeared or changed
+     mid-call (the old way, on the first press of push to talk) made the listener's jitter buffer jump to 1.5 s and
+     hold the voice back a second or more for a long time after (and so did any pause in the packets: a silent
+     source keeps them coming; a listener that still sees its jitter buffer swollen after a pause from the other side,
+     a hidden page say, makes the connection again, vJb). Opus goes out in 10 ms packets while you talk and
+     skips silence (about 5 tiny packets a second then, so a full game of quiet players costs next to nothing);
+     the listener asks for the smallest jitter buffer; push to talk acts within 3 ms.
+   - The microphone is open only while you talk (vMicWant, vMicTick): from the press to letting go (or to the second
+     tap), or all the time with an open mic that is not muted. Never by itself, never when dead, away or out of the
+     game. An open microphone shows the recording light, and on a phone (or a Bluetooth headset) it turns all sound
+     into call sound.
+     The echo-cancel loop (vOut), which costs the listener 65-100 ms, runs only where and while it is needed.
+     scripts/test-voice-latency.mjs measures it end to end. */
+const VC = {live: false, peers: new Map(), mic: null, micAsk: null, micGen: 0, usedAt: 0, chain: null, talk: false, ptt: false, selfMute: false, level: 0, floor: .004,
   ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
 const VOICE_R = 40;                       // metres: beyond this you hear nobody
 const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.own == id) || null : null);
@@ -23347,6 +23528,27 @@ function voiceWhy() {
 }
 const pttKey = () => vcs('key') || ['KeyB', 'KeyZ', 'CapsLock', 'Backquote'].find(k => !Object.values(S.keys).includes(k)) || 'KeyB';
 
+/* ---------- Opus as live as it goes (applied to the other side's description: it sets how we encode) ----------
+   10 ms packets (ptime; half the default's wait per packet and a shorter encoder look-ahead), in-band FEC for lost
+   packets. DTX (usedtx): while the gate is shut the encoder sends only a sign of life now and then (2.6 kb/s where
+   the full rate was 50). The clock of the packets runs on, so the listener's jitter buffer stays small, and the first
+   sound after silence goes out at once: measured as fast as without it. Voices are mono at 32 kb/s; the echo-cancel
+   loop keeps stereo (the directions) at a high rate and runs without DTX (it never leaves the device, and the echo
+   canceller likes an even stream). */
+function vOpus(sdp, loop) {
+  const m = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp); if (!m) return sdp;
+  const pt = m[1], want = {minptime: 10, useinbandfec: 1, usedtx: loop ? 0 : 1, stereo: loop ? 1 : 0, 'sprop-stereo': loop ? 1 : 0, maxaveragebitrate: loop ? 192000 : 32000};
+  const fm = new RegExp('a=fmtp:' + pt + ' ([^\\r\\n]*)');
+  const set = cur => { const o = {}; for (const kv of cur.split(';')) { const [k, v] = kv.split('='); if (k && k.trim()) o[k.trim()] = v } Object.assign(o, want); return Object.entries(o).map(([k, v]) => k + '=' + v).join(';') };
+  sdp = fm.test(sdp) ? sdp.replace(fm, (a, cur) => 'a=fmtp:' + pt + ' ' + set(cur)) : sdp.replace(m[0], m[0] + '\r\na=fmtp:' + pt + ' ' + set(''));
+  /* the packet length for the audio section (a media-level line) */
+  sdp = sdp.replace(/a=ptime:\d+\r?\n/g, '').replace('a=fmtp:' + pt + ' ', 'a=ptime:10\r\na=fmtp:' + pt + ' ');
+  return sdp;
+}
+const vSdp = (d, loop) => d && d.sdp ? {type: d.type, sdp: vOpus(d.sdp, loop)} : d;
+/* the listener's side: the smallest jitter buffer the network allows (the browser still grows it on a bad line) */
+function vFast(r) { if (!r) return; try { if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0; else if ('playoutDelayHint' in r) r.playoutDelayHint = 0 } catch (e) {} }
+
 /* ---------- sound out: a bus with the echo of the place ---------- */
 /* an impulse response: early reflections, then a decaying, darkening tail */
 function vIR(c, sec, early, damp, bright) {
@@ -23362,6 +23564,11 @@ function vBus() {
   if (VC.bus || !AU.ctx) return VC.bus;
   const c = VC.ctx = AU.ctx;
   VC.bus = c.createGain(); VC.bus.gain.value = vcs('vol');
+  /* your voice on its way out (the gate feeds it; every connection takes it through its own gain, vSendOne) */
+  VC.sendBus = c.createGain();
+  /* a source that never stops, so the connections keep running (on silence) while no microphone is open: a pause
+     in the sound itself makes the listener's jitter buffer jump to 1.5 s when they start again */
+  try { VC.keep = c.createConstantSource(); VC.keep.offset.value = 0; VC.keep.connect(VC.sendBus); VC.keep.start() } catch (e) {}
   VC.wetIn = c.createGain();
   /* forest: trunks scattered around (sparse echoes), a long soft tail; a cabin or barn: close walls, short and bright; a cave: stone, long and dense */
   const R = (n, a, b, g) => Array.from({length: n}, () => [a + Math.random() * (b - a), g * (.4 + Math.random() * .6)]);
@@ -23370,27 +23577,83 @@ function vBus() {
     room: [vIR(c, .5, R(18, .002, .022, .6), 5, .8), 0],
     cave: [vIR(c, 2.9, R(22, .01, .08, .5), 1.2, .4), 0]};
   for (const k in VC.conv) { const cv = c.createConvolver(); cv.buffer = VC.conv[k][0]; const g = c.createGain(); g.gain.value = 0; VC.wetIn.connect(g); g.connect(cv); cv.connect(VC.bus); VC.conv[k] = {cv, g} }
+  /* the way out: straight to the speakers unless the echo-cancel loop takes over (vRoute) */
+  VC.direct = c.createGain(); VC.bus.connect(VC.direct); VC.direct.connect(c.destination);
   vOut();
   return VC.bus;
 }
-/* where the voices come out: straight to the speakers, or (with an open mic) through a local WebRTC loop so the
-   browser's echo cancelling hears them and keeps them out of your microphone (it ignores plain Web Audio output) */
+/* where the voices come out: straight to the speakers, or through a local WebRTC loop so the browser's echo cancelling
+   hears them and keeps them out of your microphone. The loop costs time (65-85 ms: a second encode and jitter buffer),
+   so it is used only where, and only while, it is needed (vLoopNeed, vRoute):
+   - not where the browser's echo cancelling already covers everything it plays: Chrome on a computer (VC.ecAll;
+     scripts/test-voice-echo.mjs: plain Web Audio comes back 46 dB quieter, as good as through the loop). Should the
+     others' voices be heard in the microphone all the same, the loop comes on (the echo watch, voiceGateWorklet);
+   - not with headphones (VC.hp: nothing from the speakers reaches the microphone);
+   - with push to talk only while you hold the key: until then nothing of your microphone goes out. The loop stays
+     connected for a while after you last talked and is switched into, so the next press loses nothing (the echo
+     canceller has it within 0.3 s). */
+const LOOP_WARM = 30e3;
+const vLoopNeed = () => !!(vcs('ec') && VC.live && (VC.mic || Date.now() - VC.usedAt < LOOP_WARM) && window.RTCPeerConnection && (VC.echo || !(VC.ecAll || VC.hp)));
 function vOut() {
   const c = VC.ctx; if (!c || !VC.bus) return;
-  const loop = !!(vcs('ec') && VC.mic && window.RTCPeerConnection);
-  if (loop == !!VC.loop) return;
-  try { VC.bus.disconnect() } catch (e) {}
-  if (!loop) { VC.bus.connect(c.destination); if (VC.loop) { VC.loop.a.close(); VC.loop.b.close(); VC.loop.el.srcObject = null; VC.loop = null } return }
-  const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: c.createMediaStreamDestination(), el: new Audio()};
-  L.el.autoplay = true; VC.bus.connect(L.dst);
+  const need = vLoopNeed();
+  if (need == !!VC.loop) { vRoute(); return }
+  if (!need) { vLoopOff(); return }
+  const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: c.createMediaStreamDestination(), inn: c.createGain(), el: new Audio(), on: false};
+  L.el.autoplay = true; L.inn.gain.value = 0; VC.bus.connect(L.inn); L.inn.connect(L.dst); if (VC.keep) VC.keep.connect(L.dst);
   L.a.onicecandidate = e => e.candidate && L.b.addIceCandidate(e.candidate).catch(() => {});
   L.b.onicecandidate = e => e.candidate && L.a.addIceCandidate(e.candidate).catch(() => {});
-  L.b.ontrack = e => { L.el.srcObject = e.streams[0] || new MediaStream([e.track]); L.el.play().catch(() => {}) };
+  L.a.onconnectionstatechange = () => { if (VC.loop === L) { if (L.a.connectionState == 'failed') { L.dead = true; vRoute(true) } else vRoute() } };
+  L.b.ontrack = e => { vFast(e.receiver); L.el.srcObject = e.streams[0] || new MediaStream([e.track]); L.el.play().catch(() => {}) };
   L.a.addTrack(L.dst.stream.getAudioTracks()[0], L.dst.stream);
-  /* keep it stereo (the direction of voices) and clear */
-  const st = s => s.replace(/(a=fmtp:\d+ .*useinbandfec=1)/g, '$1;stereo=1;sprop-stereo=1;maxaveragebitrate=192000');
-  (async () => { try { const o = await L.a.createOffer(); await L.a.setLocalDescription(o); await L.b.setRemoteDescription({type: 'offer', sdp: st(o.sdp)}); const a = await L.b.createAnswer(); await L.b.setLocalDescription(a); await L.a.setRemoteDescription({type: 'answer', sdp: st(a.sdp)}) } catch (e) { try { VC.bus.disconnect() } catch (x) {} VC.bus.connect(c.destination); VC.loop = null } })();
+  /* keep it stereo (the direction of voices) and clear, in 10 ms packets */
+  const st = s => vOpus(s, true);
+  (async () => { try { const o = await L.a.createOffer(); await L.a.setLocalDescription(o); await L.b.setRemoteDescription({type: 'offer', sdp: st(o.sdp)}); const a = await L.b.createAnswer(); await L.b.setLocalDescription(a); await L.a.setRemoteDescription({type: 'answer', sdp: st(a.sdp)}) } catch (e) { L.dead = true; if (VC.loop === L) vRoute(true) } })();
 }
+function vLoopOff() {
+  const L = VC.loop; if (!L) return;
+  VC.loop = null; VC.direct.gain.setTargetAtTime(1, VC.ctx.currentTime, .004);
+  try { VC.bus.disconnect(L.inn); if (VC.keep) VC.keep.disconnect(L.dst) } catch (e) {}
+  L.a.close(); L.b.close(); L.el.srcObject = null;
+}
+/* straight out, or through the loop, right now. Into the loop at once (what was said up to now has been heard, the
+   rest follows through the loop); back out of it when nobody is heard, so no word is heard twice. */
+function vRoute(now) {
+  const L = VC.loop; if (!L || !VC.direct) return;
+  const want = !L.dead && L.a.connectionState == 'connected' && vMicWant();
+  if (want == L.on) { L.offAt = 0; return }
+  if (!want && !now && !L.dead) {
+    L.offAt = L.offAt || Date.now();
+    if (Date.now() - L.offAt < 4000 && [...VC.peers.values()].some(P => P.talk)) return;
+  }
+  L.on = want; L.offAt = 0;
+  const t = VC.ctx.currentTime; L.inn.gain.setTargetAtTime(want ? 1 : 0, t, .004); VC.direct.gain.setTargetAtTime(want ? 0 : 1, t, .004);
+}
+/* Chrome on a computer cancels the echo of everything it plays, not only of calls (it says which kinds it knows since
+   the version that lets a page ask, which is newer than that). Phones do not say, so they keep the loop. */
+function vEcWide(kinds) {
+  if (!Array.isArray(kinds)) return false;
+  const u = navigator.userAgentData;
+  return kinds.includes('remote-only') && !!u && !u.mobile && /^(Windows|macOS|Linux)$/.test(u.platform || '');
+}
+/* the safety net while the voices go straight out: does the microphone hear them? The gate worklet compares what is
+   played with what the microphone hears (96d, the echo watch), on the audio thread; if it is an echo, the loop is used
+   from then on. (People talking over each other do not match.) */
+const vEchoWatch = () => !!(vcs('ec') && !VC.echo && !(VC.loop && VC.loop.on));
+
+/* headphones or a headset in use (by the names of the default output and of the microphone; only names that cannot
+   be a loudspeaker: a phone's "Speakerphone" and "Headset earpiece" are not taken as headphones) */
+const vHpRe = /head ?phones?|head ?set|ear ?phones?|ear ?buds?|airpods|earpods|in-ear|\bbuds|arctis|kraken|hyperx cloud|astro a\d/i;
+const vIsHp = l => !!l && vHpRe.test(l) && !/speaker|earpiece/i.test(l);
+async function vPhones() {
+  try {
+    const ds = await navigator.mediaDevices.enumerateDevices(), outs = ds.filter(d => d.kind == 'audiooutput');
+    const out = outs.find(d => d.deviceId == 'default') || (outs.length == 1 ? outs[0] : null), mic = VC.mic && VC.mic.st.getAudioTracks()[0];
+    const hp = vIsHp(out && out.label) || vIsHp(mic && mic.label);
+    if (hp != !!VC.hp) { VC.hp = hp; vOut() }
+  } catch (e) {}
+}
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (VC.mic) vPhones() });
 
 /* ---------- the microphone ---------- */
 /* the audio clock may have been stopped (the page was hidden, 97-life): run it again while the page is seen.
@@ -23399,45 +23662,120 @@ function vWake() {
   const c = VC.ctx || (typeof AU != 'undefined' && AU.ctx);
   if (c && c.state == 'suspended' && !document.hidden) try { c.resume().catch(() => {}) } catch (e) {}
 }
+/* the voice chain: the mask, then the gate. Made once and kept; a microphone is plugged into it and out again, so
+   opening one costs no more than the device itself needs. */
+function vWorklet(c) { return VC.worklet = VC.worklet || c.audioWorklet.addModule(URL.createObjectURL(new Blob([voiceMaskSrc()], {type: 'text/javascript'}))) }
+function vChain() { return VC.chain = VC.chain || vChainMake() }
+async function vChainMake() {
+  const c = AU.ctx, C = {mask: null, gate: null, an: null, gw: false}; vBus();
+  const node = (name, ins, o) => new AudioWorkletNode(c, name, {numberOfInputs: ins, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: o});
+  const high = () => { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 85; return f };
+  C.hp = high(); C.hpD = high();
+  try {
+    await vWorklet(c);
+    /* masking runs on your own voice before anything is sent */
+    C.mask = node('gw-mask', 1, {mode: vcs('mask')}); C.mask.connect(C.hp);
+    /* the gate: on the audio thread, listening to the raw microphone (ahead of the mask), and to what is played */
+    C.gate = node('gw-gate', 3, vGateSet()); C.hp.connect(C.gate, 0, 0); C.hpD.connect(C.gate, 0, 1); VC.bus.connect(C.gate, 0, 2);
+    C.gate.port.onmessage = e => vGateMsg(e.data); C.gw = true;
+  } catch (e) {   // no AudioWorklet: no mask, and the old way (a check every 50 ms)
+    if (C.mask) try { C.mask.disconnect() } catch (_) {}
+    C.mask = null; C.gate = c.createGain(); C.gate.gain.value = 0; C.hp.connect(C.gate); C.an = c.createAnalyser(); C.an.fftSize = 1024; C.hp.connect(C.an);
+  }
+  C.head = C.mask || C.hp; VC.maskNode = C.mask;
+  C.gate.connect(VC.sendBus);
+  return C;
+}
 async function vMic() {
   vWake();
   if (VC.mic) return true;
+  if (!VC.live || !vMicWant()) return false;   // nobody is about to talk: it stays closed
   if (VC.micAsk) return VC.micAsk;
-  VC.micAsk = (async () => {
-    audioInit(); const c = AU.ctx; if (!c) { VC.err = 'No sound on this device.'; return false }
-    let st;
-    try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}) }
-    catch (e) { VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
-    const src = c.createMediaStreamSource(st), hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
-    let head = src;
-    /* masking runs on your own voice before anything is sent */
-    try { if (!VC.worklet) { const u = URL.createObjectURL(new Blob([voiceMaskSrc()], {type: 'text/javascript'})); VC.worklet = c.audioWorklet.addModule(u) } await VC.worklet; const m = new AudioWorkletNode(c, 'gw-mask', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: {mode: vcs('mask')}}); src.connect(m); head = m; VC.maskNode = m } catch (e) { VC.maskNode = null }
-    head.connect(hp);
-    const an = c.createAnalyser(); an.fftSize = 1024; hp.connect(an);
-    const gate = c.createGain(); gate.gain.value = 0; hp.connect(gate);
-    const dst = c.createMediaStreamDestination(); gate.connect(dst);
-    VC.mic = {st, src, an, gate, dst, buf: new Float32Array(1024)}; VC.track = dst.stream.getAudioTracks()[0]; VC.err = '';
-    vOut(); vSendAll();
-    return true;
-  })();
-  const r = await VC.micAsk; VC.micAsk = null; return r;
+  const ask = VC.micAsk = vMicOpen(VC.micGen).catch(() => false);
+  vMeUI();
+  const r = await ask;
+  if (VC.micAsk === ask) { VC.micAsk = null; vMeUI() }
+  return r;
 }
+/* gen: opening can take long (the browser asks first, a slow phone). If voice was switched off or the game left in
+   the meantime (vMicStop counts VC.micGen up), or the key let go of, the microphone is let go of the moment it comes. */
+async function vMicOpen(gen) {
+  audioInit(); const c = AU.ctx; if (!c) { VC.err = 'No sound on this device.'; return false }
+  const chain = vChain(), off = () => gen != VC.micGen || !VC.live, gone = () => off() || !vMicWant();
+  let st;
+  try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}) }
+  catch (e) { if (off()) return false; VC.micNo = true; VC.ptt = false; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
+  const drop = () => { for (const t of st.getTracks()) t.stop(); return false };
+  if (gone()) return drop();
+  let C, src;
+  try { C = await chain; if (gone()) return drop(); src = c.createMediaStreamSource(st); src.connect(C.head); src.connect(C.hpD) }
+  catch (e) { if (!C) VC.chain = null; VC.micNo = true; VC.ptt = false; VC.err = 'The microphone could not be started.'; return drop() }
+  /* unplugged, or taken by a phone call: let go of it (the next use opens the one there is then) */
+  const tr = st.getAudioTracks()[0]; tr.onended = () => { if (VC.mic && VC.mic.st === st) vMicStop() };
+  /* echo cancelling that covers every sound the browser or the device plays makes the loop (vOut) unnecessary. Asking
+     for it takes a moment, so your voice is not held up for it. */
+  VC.ecAll = false; let all = false;
+  try { const ec = tr.getCapabilities && tr.getCapabilities().echoCancellation; all = Array.isArray(ec) && ec.includes('all'); VC.ecAll = all || vEcWide(ec) } catch (e) {}
+  if (all) tr.applyConstraints({echoCancellation: 'all', noiseSuppression: true, autoGainControl: true}).then(() => tr.getSettings().echoCancellation == 'all', () => false)
+    .then(ok => { if (!ok && VC.mic && VC.mic.st === st) { VC.ecAll = vEcWide(['remote-only']); vOut() } });
+  VC.mic = {st, src, an: C.an, gate: C.gate, gw: C.gw, hp: C.hp, hpD: C.hpD, head: C.head, at: Date.now(), buf: new Float32Array(1024), sent: ''};
+  VC.err = ''; VC.usedAt = Date.now();
+  vTalkTick(); vOut(); vSendAll(); vPhones(); vMeUI();
+  return true;
+}
+/* the microphone off: the track is stopped (the recording light goes out), and one still being opened is not taken */
 function vMicStop() {
+  VC.micGen++; VC.micAsk = null;
   const m = VC.mic; if (!m) return;
-  VC.mic = null; VC.track = null; VC.talk = false;
+  const said = VC.talk; VC.mic = null; VC.talk = false; VC.level = 0; if (said) vSay(true);
   for (const t of m.st.getTracks()) t.stop();
-  try { m.src.disconnect(); m.gate.disconnect() } catch (e) {} if (VC.maskNode) { try { VC.maskNode.disconnect() } catch (e) {} VC.maskNode = null }
-  vOut(); vSendAll();
+  try { m.src.disconnect() } catch (e) {}
+  if (m.gw) m.gate.port.postMessage(vGateSet()); else m.gate.gain.setTargetAtTime(0, m.gate.context.currentTime, .02);
+  vOut(); vSendAll(); vMeUI();
 }
+/* may the microphone be on right now: while you talk (the key or the button held, or tapped on), or with an open mic
+   that is not muted. Never on a page nobody sees, nor for the dead (owner msg 132). */
+const vMicWant = () => !document.hidden && !chatDead() && (vcs('mode') == 'open' ? !VC.selfMute : VC.ptt);
+/* every tick: an open mic opens by itself (a refused one waits for a tap on the mic button); push to talk opens it on
+   the press (vPttDown; here only if it was unplugged while you talk). It stays ready for some seconds after you let go, with nothing
+   sent, so an answer never waits for the device to start again (on a phone or a Bluetooth headset that can swallow a
+   first word). When you may not be heard at all (dead, muted, another window) it closes as soon as the gate has faded
+   your last word out. */
+let MIC_TAIL = 12000;
+const vMicTail = () => VC.selfMute || chatDead() || !document.hasFocus() || vcs('mode') == 'open' ? 250 : MIC_TAIL;
+function vMicTick() {
+  if (VC.ptt && chatDead()) vPttEnd();   // dying ends it (tapped on, it would go on by itself when the night is over)
+  if (VC.askOut && VC.mic && Date.now() - VC.mic.at > 1000) { if (!document.hasFocus()) vPttEnd(); VC.askOut = false }   // it was another window after all
+  const want = vMicWant(), now = Date.now();
+  if (want) VC.usedAt = now;
+  if (VC.mic && !want && now - VC.usedAt > vMicTail()) vMicStop();
+  else if (want && !VC.mic && !VC.micAsk && !VC.micNo) vMic();
+  if (VC.loop && !VC.mic) vOut();        // the echo-cancel loop goes a while after it
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { vPttEnd(); if (VC.mic || VC.micAsk) vMicStop() } });
 function vMaskSet(v) { vcSet('mask', v); if (VC.maskNode) VC.maskNode.port.postMessage({mode: v}) }
-/* talking: push to talk held, or an open mic hearing your voice */
+/* talking: push to talk held, or an open mic hearing your voice. The gate worklet decides (96d); this tells it the
+   mode and whether you may be heard at all, and hears back when you start and stop. */
+function vGateSet() { return {mode: vcs('mode') == 'open' ? 'open' : 'ptt', ptt: !!VC.ptt, en: !!(VC.live && VC.mic && !VC.selfMute && !document.hidden && !chatDead()), sens: +vcs('sens'), ew: vEchoWatch()} }
+function vGateMsg(d) {
+  if ('lv' in d) VC.level = VC.mic ? d.lv : 0;
+  if (d.echo && vEchoWatch()) { VC.echo = true; vOut() }
+  if (d.talk && !VC.mic) return;   // said just before the microphone was closed
+  if ('talk' in d && d.talk != VC.talk) { VC.talk = d.talk; vSay(true); vMeUI() }
+}
 function vLevel() {
-  const m = VC.mic; if (!m) return 0;
+  const m = VC.mic; if (!m || !m.an) return VC.level || 0;
   m.an.getFloatTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += v * v; return Math.sqrt(s / m.buf.length);
 }
 let vHold = 0;
 function vTalkTick() {
   const m = VC.mic; let talk = false;
+  if (m && m.gw) {
+    /* only what changed goes to the audio thread */
+    const o = vGateSet(), k = JSON.stringify(o);
+    if (k != m.sent) { m.sent = k; m.gate.port.postMessage(o) }
+    return;
+  }
   if (m && VC.live && !VC.selfMute && !document.hidden && !chatDead()) {
     const lv = VC.level = vLevel();
     if (vcs('mode') == 'open') {
@@ -23449,6 +23787,25 @@ function vTalkTick() {
   }
   if (m) m.gate.gain.setTargetAtTime(talk ? 1 : 0, m.gate.context.currentTime, talk ? .005 : .06);
   if (talk != VC.talk) { VC.talk = talk; vSay(true); vMeUI() }
+}
+
+/* a stream on its way into Web Audio waits in a small queue. What piles up in it while the page is busy (loading, a
+   voice just connecting) stays: the voice is late by that much from then on (measured: 10-40 ms). A new source node
+   starts with an empty queue, so one is made once a connection has settled, and again after the audio clock was held
+   up (vStall: a hiccup, a page that was hidden), in a quiet moment so nobody hears it. */
+function vSrcIn(P) { const n = VC.ctx.createMediaStreamSource(P.st), old = P.src; n.connect(P.lp); P.src = n; if (old) try { old.disconnect() } catch (e) {} }
+function vMicSrc() {
+  const m = VC.mic, n = m.gate.context.createMediaStreamSource(m.st), old = m.src;
+  n.connect(m.head || m.hp); n.connect(m.hpD); m.src = n; try { old.disconnect() } catch (e) {}
+}
+const vLag = {min: 1e12, was: 1e12, n: 0, at: 0, stalls: 1};
+function vStall() {
+  /* how far the audio clock is behind the real one: the least in 2 seconds, against the 2 seconds before */
+  const L = vLag; L.min = Math.min(L.min, performance.now() - VC.ctx.currentTime * 1000);
+  if (++L.n >= 40) { if (L.min > L.was + 8) { L.stalls++; L.at = Date.now() } L.was = L.min; L.min = 1e12; L.n = 0 }
+  const m = VC.mic;
+  if (Date.now() - L.at < 3000) return;
+  if (m && m.gw && !VC.talk && m.stalls != L.stalls && Date.now() - m.at > 3000) { m.stalls = L.stalls; vMicSrc() }
 }
 
 /* ---------- connections, one per person (perfect negotiation: the one with the larger id gives way) ---------- */
@@ -23467,22 +23824,25 @@ function vPeer(id, asked) {
   P.spat = c.createGain(); P.spat.gain.value = 0; P.flat = c.createGain(); P.flat.gain.value = 0; P.wet = c.createGain(); P.wet.gain.value = 0;
   P.lp.connect(P.vol); P.vol.connect(P.pan); P.pan.connect(P.spat); P.spat.connect(VC.bus); P.vol.connect(P.flat); P.flat.connect(VC.bus); P.vol.connect(P.wet); P.wet.connect(VC.wetIn);
   P.an = c.createAnalyser(); P.an.fftSize = 512; P.vol.connect(P.an); P.buf = new Float32Array(512);
+  /* sound out: this connection's own track for its whole life, your voice through its gain (0: they get silence) */
+  P.sg = c.createGain(); P.sg.gain.value = 0; P.sd = c.createMediaStreamDestination(); VC.sendBus.connect(P.sg); P.sg.connect(P.sd);
+  P.trk = P.sd.stream.getAudioTracks()[0];
   pc.ontrack = e => {
+    vFast(e.receiver);
     const st = e.streams[0] || new MediaStream([e.track]);
     /* Chrome only lets a remote stream into Web Audio while a media element plays it (muted) */
     P.el = P.el || new Audio(); P.el.muted = true; P.el.srcObject = st; P.el.play().catch(() => {});
-    if (P.src) try { P.src.disconnect() } catch (x) {}
-    P.src = c.createMediaStreamSource(st); P.src.connect(P.lp);
+    P.st = st; vSrcIn(P);
   };
   pc.onicecandidate = e => vSig(P, {c: e.candidate ? e.candidate.toJSON() : null});
-  pc.onnegotiationneeded = async () => { try { P.making = true; await pc.setLocalDescription(); vSig(P, {sdp: pc.localDescription.toJSON()}) } catch (e) {} finally { P.making = false } };
+  pc.onnegotiationneeded = async () => { try { P.making = true; VC.negs = (VC.negs || 0) + 1; await pc.setLocalDescription(); vSig(P, {sdp: pc.localDescription.toJSON()}) } catch (e) {} finally { P.making = false } };
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
     if (s == 'connected') { P.up = Date.now(); if (VC.fail[id]) { delete VC.fail[id]; vListUI() } }
     if (s == 'failed') { try { pc.restartIce() } catch (e) { vDrop(id, 'failed') } }
   };
   /* the impolite side starts: one two-way audio line */
-  if (!P.polite) { P.tr = pc.addTransceiver('audio', {direction: 'sendrecv'}); P.send = P.tr.sender }
+  if (!P.polite) { P.tr = pc.addTransceiver(P.trk, {direction: 'sendrecv', streams: [P.sd.stream]}); P.send = P.tr.sender }
   else if (!asked) vSig(P, {hi: 1});     // the polite side asks for an offer (and replaces a stale connection over there)
   vSendOne(P);
   return P;
@@ -23498,14 +23858,16 @@ async function vSignal(m) {
   const offer = !!(d.sdp && d.sdp.type == 'offer');
   if (!P && !offer && !d.hi) return;
   P = P || vPeer(m.from, offer); if (!P) return;
-  if (d.s && !P.rsid) P.rsid = d.s;
+  /* (which connection of theirs this is, told by an offer, an answer or a request; a late network address of their old
+     one must not be taken for it: the answer that follows would then be refused) */
+  if (!P.rsid) { if (d.s && (d.sdp || d.hi)) P.rsid = d.s; else if (d.s) return }
   if (d.hi) return;            // a fresh connection on their side: ours (made just now if needed) offers
   const pc = P.pc;
   try {
     if (d.sdp) {
       const clash = offer && (P.making || pc.signalingState != 'stable');
       P.ignore = !P.polite && clash; if (P.ignore) return;
-      await pc.setRemoteDescription(d.sdp);
+      await pc.setRemoteDescription(vSdp(d.sdp));
       if (offer) {
         /* the polite side answers with its own voice on the same line */
         if (!P.send) { const tr = pc.getTransceivers().find(t => t.receiver.track && t.receiver.track.kind == 'audio'); if (tr) { tr.direction = 'sendrecv'; P.tr = tr; P.send = tr.sender; vSendOne(P) } }
@@ -23520,9 +23882,43 @@ function vDrop(id, why) {
   /* the last few hang-ups and why, for looking into a voice that would not stay up */
   (VC.drops = VC.drops || []).push([id, why || '', Math.round((Date.now() - P.at) / 1e3)]); if (VC.drops.length > 12) VC.drops.shift();
   try { P.pc.close() } catch (e) {}
-  for (const n of [P.src, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an]) if (n) try { n.disconnect() } catch (e) {}
+  for (const n of [P.src, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an, P.sg]) if (n) try { n.disconnect() } catch (e) {}
+  try { VC.sendBus.disconnect(P.sg); P.trk.stop() } catch (e) {}
   if (P.el) { P.el.srcObject = null; P.el = null }
   vListUI();
+}
+/* a swollen jitter buffer. After a pause in someone's sound (their page was hidden or too busy: the night loading, a
+   phone doing something else) the browser decides it needs a jitter buffer of 1.5 s, and keeps thinking so for up to
+   a minute of calm: their voice then comes later and later, up to a second and more. It says so at once, as its
+   target, long before the voice is late. So once a second (vTick) each connection is looked at: a target over half a
+   second twice in a row, on a line that is itself steady (or after a pause we saw), makes the connection again. That
+   takes a second or two, so it is done while they are not talking; if they talk on and on, once their voice really is
+   late. Not more than once a minute per person: a bad line is not hung up on again and again. */
+async function vJb(P) {
+  if (P.jbBusy || P.pc.connectionState != 'connected') return;
+  P.jbBusy = 1;
+  try {
+    const st = await P.pc.getStats(); let x = null;
+    st.forEach(r => { if (r.type == 'inbound-rtp' && r.kind == 'audio') x = r });
+    if (!x || VC.peers.get(P.id) !== P) return;
+    const now = Date.now(), L = P.jb;
+    P.jb = {pk: x.packetsReceived, em: x.jitterBufferEmittedCount || 0, d: x.jitterBufferDelay || 0, tg: x.jitterBufferTargetDelay, cs: x.concealedSamples || 0, ts: x.totalSamplesReceived || 0, at: now};
+    if (!L) return;
+    /* a pause we saw: no packet for a second (in silence there are still a few), or more than 150 ms of this second
+       made up by the decoder. It counts for the next 20 seconds. */
+    const dts = P.jb.ts - L.ts;
+    if (x.packetsReceived == L.pk || dts > 0 && P.jb.cs - L.cs > .15 * dts * 1000 / Math.max(1, now - L.at)) P.gapAt = now;
+    const de = P.jb.em - L.em; if (de <= 0) return;
+    /* how late they are, and how late the browser means to have them (not every browser says) */
+    const ms = P.jbMs = 1000 * (P.jb.d - L.d) / de, aim = P.jb.tg == null ? ms : 1000 * (P.jb.tg - L.tg) / de;
+    const steady = x.jitter != null && x.jitter < .06 && P.jb.tg != null;
+    P.jbHigh = aim > 500 && (steady || now - (P.gapAt || 0) < 20e3) ? (P.jbHigh || 0) + 1 : 0;
+    VC.resyncAt = VC.resyncAt || {};
+    if (P.jbHigh >= 2 && (!P.talk || ms > 400) && now - (VC.resyncAt[P.id] || 0) > 60e3) {
+      VC.resyncAt[P.id] = now; vDrop(P.id, 'resync');
+      const N = vPeer(P.id); if (N && !N.polite) vSay(true);
+    }
+  } catch (e) {} finally { P.jbBusy = 0 }
 }
 /* a connection that would not come up: say why, once per person (the Voice tab keeps saying it while it lasts) */
 const vRelay = () => !!(VC.ice && VC.ice.some(s => s.username));
@@ -23537,14 +23933,15 @@ function vFail(P) {
   VC.fail[P.id] = {n: (was ? was.n : 0) + 1, at: Date.now(), lost: !!P.up};
   if (!was && chatGame()) toast(vFailWhy(P.id), 6);
 }
-/* send my voice on a connection only if that person may hear me now (and is not too far to) */
+/* send my voice on a connection only if that person may hear me now (and is not too far to); otherwise silence on
+   the same track (never a change of track: see the top) */
 function vSendOne(P) {
-  if (!P.send) return;
+  if (!P.send || !P.trk) return;
+  if (P.send.track !== P.trk) P.send.replaceTrack(P.trk).catch(() => {});
   const r = vRule(Net.id, P.id);
-  let ok = !!(VC.track && r && !pplGet(P.id, 'mv'));
+  let ok = !!(r && !pplGet(P.id, 'mv'));
   if (ok && r == 'near') { const a = vEnt(Net.id), b = vEnt(P.id); if (a && b && dist(a.pos, b.pos) > VOICE_R + 15) ok = false }
-  const want = ok ? VC.track : null;
-  if (P.send.track !== want) P.send.replaceTrack(want).catch(() => {});
+  if (ok != !!P.sending) { P.sending = ok; P.sg.gain.setTargetAtTime(ok ? 1 : 0, P.sg.context.currentTime, .01) }
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 Net.on.rtc = m => {
@@ -23572,9 +23969,12 @@ function voiceStart() {
   if (VC.live) return;
   audioInit(); if (!AU.ctx) return;
   VC.live = true; vBus();
+  /* someone who has talked here before (the site may use the microphone): have the voice chain ready, so the first
+     press waits for nothing but the microphone itself (which stays off until then) */
+  if (!VC.permQ && navigator.permissions && navigator.permissions.query) { VC.permQ = 1; navigator.permissions.query({name: 'microphone'}).then(s => { if (s.state == 'granted') vChain() }).catch(() => {}) }
   if (!VC.ice || Date.now() - VC.iceAt > 3 * 3600e3) Net.send('ice');
   vSay(true);
-  if (vcs('mode') == 'open' && !VC.selfMute) vMic();
+  vMic();   // (an open mic; with push to talk it waits for the press)
   vMeUI();
 }
 function voiceStop() {
@@ -23582,20 +23982,26 @@ function voiceStop() {
   VC.live = false;
   if (Net.kind == 'online' && chatGame()) Net.send('vs', {on: 0});
   for (const id of [...VC.peers.keys()]) vDrop(id);
-  VC.vs = {}; VC.fail = {}; vMicStop(); VC.ptt = false; VC.talk = false; vMeUI(); vListUI();
+  VC.vs = {}; VC.fail = {}; VC.ptt = false; vMicStop(); VC.talk = false; vOut(); vMeUI(); vListUI();
 }
 /* the key or the mic button: held to talk; tapped to start and tapped to stop (mode 'tap'); with an open mic the button mutes you */
 async function vPttDown() {
   if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
   if (chatDead()) { toast(CHAT_OUT, 4); return }
   VC.micNo = false;
+  /* the usual case first, with nothing in between: the microphone is open, tell the gate now */
+  if (VC.live && VC.mic && vcs('mode') != 'open') { VC.ptt = true; vTalkTick(); vRoute(); vWake(); return }
   if (!VC.live) { const w = voiceWhy(); if (w) { toast(w, 4); return } voiceStart() }
   if (vcs('mode') == 'open') { VC.selfMute = !VC.selfMute; if (!VC.selfMute) await vMic(); vMeUI(); return }
-  if (!await vMic()) return;
-  VC.ptt = true; vTalkTick();
+  /* held from now: letting go while the microphone is still opening counts (it must not stay on by itself) */
+  VC.ptt = true; VC.askOut = false; const press = VC.press = {}; vRoute();   // (the echo-cancel loop has the time the device takes)
+  if (!await vMic()) { if (VC.press === press) { VC.ptt = false; vMeUI() } return }
+  vTalkTick(); vRoute();
+  /* on a phone a short buzz says it is live now (the button shows it too) */
+  if (VC.ptt && DEV == 'touch') try { navigator.vibrate && navigator.vibrate(15) } catch (e) {}
 }
 function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
-function vPttEnd() { VC.ptt = false; vTalkTick(); vMeUI() }
+function vPttEnd() { if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute(); vMeUI() }
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
@@ -23604,7 +24010,10 @@ addEventListener('keydown', e => {
   vPttDown();
 }, true);
 addEventListener('keyup', e => { if (e.code == pttKey()) vPttUp() }, true);
-addEventListener('blur', () => { if (VC.ptt) vPttEnd() });   // away from the game: never left talking
+/* away from the game: never left talking. But the browser's own question about the microphone takes the focus too: a tap
+   waits for its answer, and goes on only if the page has the focus back then (vMicTick) */
+addEventListener('blur', () => { if (!VC.ptt) return; if (vcs('mode') == 'tap' && VC.micAsk) VC.askOut = true; else vPttEnd() });
+addEventListener('focus', () => { VC.askOut = false });
 
 /* ---------- every 50 ms: who may hear whom, from where, through what ---------- */
 /* walls between two points: the barn and cabin walls they cross (each structure's wall segments, in its own frame) */
@@ -23652,9 +24061,7 @@ function vTick() {
   const why = voiceWhy();
   if (!why && !VC.live) voiceStart(); else if (why && VC.live) voiceStop();
   if (!VC.live) return;
-  /* an open mic starts by itself (once allowed); a refused microphone waits for a tap on the mic button */
-  if (vcs('mode') == 'open' && !VC.selfMute && !VC.mic && !VC.micAsk && !VC.micNo) vMic();
-  vTalkTick(); vSay(false);
+  vMicTick(); vTalkTick(); vSay(false); vRoute(); vStall();
   const c = VC.ctx, now = c.currentTime, ear = vEar(), night = chatNight();
   if (VC.bus) VC.bus.gain.setTargetAtTime(vcs('vol'), now, .1);
   /* the echo of the place */
@@ -23701,10 +24108,12 @@ function vTick() {
     P.spat.gain.setTargetAtTime(sp, now, .05); P.flat.gain.setTargetAtTime(sp ? 0 : 1, now, .05);
     P.wet.gain.setTargetAtTime(sp ? wet : 0, now, .1);
     vSendOne(P);
+    if (VC.ticks % 20 == 0) vJb(P);
     /* talking light: what actually comes through */
     P.an.getFloatTimeDomainData(P.buf); let s = 0; for (let i = 0; i < P.buf.length; i += 4) s += P.buf[i] * P.buf[i];
     const lv = Math.sqrt(s / (P.buf.length / 4)), talk = lv > .006 && P.g > .03;
     if (talk) P.talkAt = Date.now();
+    if (lv < .002 && P.src && P.stalls != vLag.stalls && P.up && Date.now() - Math.max(P.up, vLag.at) > 3000) { P.stalls = vLag.stalls; vSrcIn(P) }
     const t2 = Date.now() - (P.talkAt || 0) < 350;
     if (t2 != P.talk) { P.talk = t2; vListUI() }
   }
@@ -23910,7 +24319,8 @@ function chpVoice(B) {
       me.append(row('Talk', seg('Talk', VMODES, vcs('mode'), v => { vModeSet(v); if (v == 'open' && VC.live) vMic() })));
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (vcs('mode') == 'tap' ? 'Tap' : 'Hold') + ' the mic button' : (vcs('mode') == 'tap' ? 'Press ' : 'Hold ') + keyName(pttKey())) + ' to talk' + (vcs('mode') == 'tap' ? ', and again to stop.' : '.');
+      const tap = vcs('mode') == 'tap';
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (tap ? 'Tap' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey())) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -24015,21 +24425,28 @@ function chatButtons() {
   const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
   N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', tn ? 'Chat, ' + tn + ' new' : 'Chat');
   /* the mic button: phones during a night; everyone in the lobby and on the results */
-  /* ... and with a keyboard or a controller while you are talking: the button is what says so (owner msg 130) */
-  V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk;
+  /* ... and with a keyboard or a controller while you are talking (or the microphone is starting for it): the button is what says so (owner msg 130) */
+  V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits());
   V.classList.toggle('kb', DEV != 'touch');
   V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
 }
 const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
 function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }
+/* the microphone is on its way: a press (or an open mic) waits for the device */
+const vWaits = () => VC.live && !VC.mic && !!VC.micAsk && vMicWant();
 function vMeUI() {
   const V = $('vB'), M = $('vM'); if (!V) return;
   const open = vcs('mode') == 'open', muted = open && VC.selfMute;
-  const tap = vcs('mode') == 'tap', say = open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
+  const tap = vcs('mode') == 'tap';
   const lab = open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : tap ? VC.ptt ? 'Stop talking' : 'Start talking' : 'Hold to talk';
   V.classList.toggle('on', VC.talk); V.classList.toggle('muted', muted);
   M.classList.toggle('on', VC.talk); M.classList.toggle('muted', muted);
+  /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
+     is the microphone being on */
+  const wait = vWaits(), on = !!VC.mic && !muted && vMicWant();   // kept ready between presses (MIC_TAIL) is not on
+  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
+  for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
   M.setAttribute('aria-label', lab);
   V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + say + '</span>';
@@ -24081,7 +24498,7 @@ function drawVoiceSet(p) {
   else {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
-      p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'Hold: you are heard while you hold the key or the mic button. Tap: once to start, once more to stop. Open mic: whenever you speak.'));
+      p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'Hold: you are heard while you hold the key or the mic button. Tap: once to start, once more to stop. The microphone is off in between. Open mic: it stays on, and you are heard whenever you speak.'));
       p.append(setRow('Talk key', keyCapBtn('key', pttKey), 'On a phone, use the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
@@ -24108,7 +24525,7 @@ async function vTest() {
   VC.test = true; drawSet();
   const src = c.createMediaStreamSource(st), dst = c.createMediaStreamDestination();
   let m = null;
-  try { if (!VC.worklet) { const u = URL.createObjectURL(new Blob([voiceMaskSrc()], {type: 'text/javascript'})); VC.worklet = c.audioWorklet.addModule(u) } await VC.worklet; m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m); m.connect(dst) } catch (e) { src.connect(dst) }
+  try { await vWorklet(c); m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m); m.connect(dst) } catch (e) { src.connect(dst) }
   const rec = new MediaRecorder(dst.stream), parts = [];
   rec.ondataavailable = e => parts.push(e.data);
   rec.onstop = () => {
