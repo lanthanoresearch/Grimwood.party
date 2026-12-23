@@ -11,6 +11,7 @@ const LOOK_FALLBACK = [
   {k: 'h', name: 'Height', group: 'body', type: 'slider', min: .92, max: 1.08, step: .01, cam: 'body'},
   {k: 'b', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body'},
   {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
+  {k: 'lh', name: 'Best hand', group: 'body', type: 'hand', opts: ['Right', 'Left'], cam: 'hands'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
   {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
   {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face'},
@@ -90,6 +91,12 @@ function setAp(next, keys) {
   }
   $('bUndo').disabled = !CUST.undo.length;
   custValues(); statsUI();
+  if (ME.ap.lh && !old.lh && keys == 'lh') handOffer();
+}
+/* the first time someone picks Left on a touch screen: the left-handed buttons, with one tap (Settings has them too) */
+function handOffer() {
+  if (DEV != 'touch' || S.lho || S.tly == 'left') return; S.lho = 1; saveAll();
+  dlgOpen({title: 'Left-handed buttons too?', buttons: [['No', 'txt'], ['Yes', 'big', () => { S.tly = 'left'; Object.assign(S, JSON.parse(JSON.stringify(TLY.left[1]))); saveAll(); buildTouch() }]], cls: 'ask'});
 }
 function custUndo() {
   const a = CUST.undo.pop(); if (!a) return;
@@ -207,6 +214,7 @@ const UPD = [];
 function custValues() { for (const u of UPD) u() }
 /* a field that has nothing to change right now (a hat colour with no hat on) keeps its place, dimmed, and says why */
 const OFF_WHY = {tc: 'No hat on', oc: 'Nothing to colour', beard: 'Not with this body'};
+const HAND_IC = left => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (left ? ' style="transform:scaleX(-1)"' : '') + '><path d="M8.2 12.6V5.4a1.25 1.25 0 0 1 2.5 0v5.2V3.7a1.25 1.25 0 0 1 2.5 0v6.9-5.7a1.25 1.25 0 0 1 2.5 0v6.3-3.6a1.2 1.2 0 0 1 2.4 0v7.2c0 3.9-2.3 6.2-5.6 6.2-2.6 0-4-1.1-5.3-3.2l-3-4.9c-.9-1.5.9-2.7 2-1.6z"/></svg>';
 function fieldUI(f) {
   const r = el('div', 'cf'); r.dataset.k = f.k;
   const head = el('div', 'cfh'), lab = el('span', 'cfl', f.name), val = el('span', 'cfv');
@@ -231,6 +239,11 @@ function fieldUI(f) {
     if (f.none != null) { const b = el('button', 'none', ''); b.setAttribute('aria-label', f.none); b.title = f.none; b.onclick = () => set(-1); w.prepend(b); B.unshift(b); B.none = 1 }
     r.append(w);
     UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => b.setAttribute('aria-checked', (B.none ? i - 1 : i) == v)); val.textContent = v < 0 && f.none ? f.none : f.names ? f.names[v] || '' : '' });
+  } else if (f.type == 'hand') {
+    /* two hands to tap, the mirror image of each other, as you see your own (the backs of them) */
+    const w = el('div', 'hands'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
+    const B = [1, 0].map(i => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', f.opts[i]); b.innerHTML = HAND_IC(i); b.onclick = () => setAp({...ME.ap, [f.k]: i}, 'lh'); w.append(b); b.v = i; return b });
+    r.append(w); UPD.push(() => { const v = ME.ap[f.k] | 0; B.forEach(b => b.setAttribute('aria-checked', b.v == v)); val.textContent = f.opts[v] });
   } else {
     const opts = f.opts || [], w = el('div', 'chips'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = opts.map((n, i) => { const b = el('button', null, n); b.setAttribute('role', 'radio'); b.onclick = () => set(i); w.append(b); return b });

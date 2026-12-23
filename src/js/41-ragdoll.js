@@ -187,7 +187,7 @@ Rig.prototype.lieInfo = function () {
   const Z = norm([ax[0], 0, ax[2]]), X = [Z[2], 0, -Z[0]];
   const Fc = ragFrames(p).C.z, a = atan2(dot(Fc, X), -Fc[1]);
   const k = this.k || 1;
-  return {a, yaw: atan2(Z[0], Z[2]), pel: mul(p.pel, k), still: r.still};
+  return {a: mirX(this, a), yaw: mirX(this, atan2(Z[0], Z[2])), pel: mirV(this, mul(p.pel, k)), still: r.still};
 };
 
 /* the campfires near a point: [x, y, z] of the middle of each ring of stones (the campsites' and the small ones in the woods) */
@@ -360,7 +360,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
   const WT = this.ragWaterPrep(e);
   /* a creature's foot on the body: the body is pushed out from under it (46c ragPushers), so a sole never sinks through */
-  const PU = typeof ragPushers == 'function' ? ragPushers(e).map(([A, B, R]) => [mul(A, 1 / k), mul(B, 1 / k), R / k]) : [];
+  const PU = typeof ragPushers == 'function' ? ragPushers(e).map(([A, B, R]) => [mul(mirV(this, A), 1 / k), mul(mirV(this, B), 1 / k), R / k]) : [];
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
   if (WT || PU.length) r.sleep = 0;
   /* resting: nothing left to simulate, the body stays exactly as it lies */
@@ -453,11 +453,11 @@ Rig.prototype.ragStep = function (e, dt, G) {
     if (r.calm > .25 || r.dT > 9 || ebb == 1) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
-  if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
+  if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; if (this.mir) a[0] = -a[0]; clearOf(a, r.rad[q], k); if (this.mir) a[0] = -a[0]; if (a[0] != x0 || a[2] != z0) { o[q][0] = a[0] - (a[0] - x0) * .1; o[q][2] = a[2] - (a[2] - z0) * .1 } }
   /* a dead body does not lie in a campfire: it slides off the ring of stones to the side it is nearer (at a body's own pace,
      never thrown out in a frame) */
   if (dead) {
-    if (!r.fires || (r.fT = (r.fT || 0) - dt) < 0) { r.fires = firesBy(mul(p.pel, k), M ? 6 : 3.5).map(f => mul(f, 1 / k)); r.fT = .3 }
+    if (!r.fires || (r.fT = (r.fT || 0) - dt) < 0) { r.fires = firesBy(mirV(this, mul(p.pel, k)), M ? 6 : 3.5).map(f => mul(mirV(this, f), 1 / k)); r.fT = .3 }
     for (const f of r.fires) for (const q of RAGK) {
       const a = p[q], x = a[0] - f[0], z = a[2] - f[2], d = hypot(x, z) || 1e-4, R = FIRE_R / k + r.rad[q];
       if (d >= R || a[1] > f[1] + .9 / k) continue;

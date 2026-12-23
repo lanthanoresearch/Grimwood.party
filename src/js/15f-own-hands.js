@@ -9,7 +9,7 @@ const OWNH = {                         // x out to the side, y, z; wide screen |
 };
 /* the frame of your own view in the rig's space: from a place in the picture to a point. Kept once a frame */
 Rig.prototype.ownView = function (e, lk) {
-  const k = this.k || 1, o = CAMV.eo || [0, 1.6, 0], pt = e.pitch || 0, p = pt > 0 ? pt * .92 : pt * lerp(.8, .5, smooth(.1, .9, -pt));
+  const k = this.k || 1, o = mirV(this, CAMV.eo || [0, 1.6, 0]), pt = e.pitch || 0, p = pt > 0 ? pt * .92 : pt * lerp(.8, .5, smooth(.1, .9, -pt));
   const eye = madd(e.pos, o, 1 / k) /* (while a rig is worked out its person stands in the rig's own scale) */, F = [sin(lk) * cos(p), sin(p), cos(lk) * cos(p)], R = [-cos(lk), 0, sin(lk)], U = cross(R, F);
   const a = canvas.clientWidth / max(1, canvas.clientHeight), tall = a < 1, hy = tall ? .87 : .74, hx = hy * a;
   return {tall, hx, F, R, U, at: (x, y, z) => madd(madd(madd(eye, R, x * hx * z / k), U, y * hy * z / k), F, z / k)};

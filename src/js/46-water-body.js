@@ -393,7 +393,7 @@ function wDrift(e) {
 Rig.prototype.ragWaterPrep = function (e) {
   const r = this.rag, k = this.k || 1, p = r.p;
   let any = 0;
-  for (const q of ['pel', 'hea', 'anL', 'anR', 'haL', 'haR']) if (wQ(p[q][0] * k, p[q][2] * k)) { any = 1; break }
+  for (const q of ['pel', 'hea', 'anL', 'anR', 'haL', 'haR']) if (wQ(mirX(this, p[q][0] * k), p[q][2] * k)) { any = 1; break }
   if (!any) return null;
   const W = this.wt || (this.wt = {L: {}, vx: {}, vz: {}, f: {}, sp: 0, tb: 0, dead: 0});
   const dead = W.dead = e.state == 'dead' ? 1 : 0;
@@ -401,9 +401,9 @@ Rig.prototype.ragWaterPrep = function (e) {
   /* someone fighting the water: their scramble and strokes add to the way it carries them (waterDown) */
   W.sx = !dead && e.wsc ? e.wsc[0] / k : 0; W.sz = !dead && e.wsc ? e.wsc[1] / k : 0;
   for (const q of RAGK) {
-    const o = wQ(p[q][0] * k, p[q][2] * k);
+    const o = wQ(mirX(this, p[q][0] * k), p[q][2] * k);   // (a left-handed body is worked out in the mirror: 11c-hands)
     if (!o) { W.L[q] = null; W.f[q] = 1; continue }
-    W.L[q] = o.L / k; W.vx[q] = o.vx / k; W.vz[q] = o.vz / k; W.sp = max(W.sp, o.spd); W.tb = max(W.tb, o.turb);
+    W.L[q] = o.L / k; W.vx[q] = mirX(this, o.vx) / k; W.vz[q] = o.vz / k; W.sp = max(W.sp, o.spd); W.tb = max(W.tb, o.turb);
     /* under water, bodies slide over the bed in fast water instead of gripping it */
     const s = clamp((W.L[q] - p[q][1] + r.rad[q]) / (2 * r.rad[q]));
     W.f[q] = 1 - .8 * s * smooth(.3, 1.6, o.spd);

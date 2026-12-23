@@ -145,7 +145,7 @@ function gearAside(e) {
 /* (11-rig) the hand holding the tool is free meanwhile */
 const gearFree = (e, i) => { const W = e._wg; if (!W || !(W.as < .5) || W.asOn !== true) return false; const h = (e.hold || [])[i]; return !!h && h.r != 'light' };
 /* (11-rig) a hand on its way to a thing's place: {p: there, k: how much}, in the rig's own scale */
-function gearReach(e, i) { const r = e._wg && e._wg.rch; return r && r.i == i && r.k > .01 ? r : null }
+function gearReach(e, i) { const r = e._wg && e._wg.rch; if (!r || r.i != (e.mir ? 1 - i : i) || !(r.k > .01)) return null; return e.mir ? {...r, p: [-r.p[0], r.p[1], r.p[2]]} : r }
 /* once a frame, before anything of it is drawn */
 function gearStepView(e) {
   const W = gearSt(e); if (W.t === T0 && !W.first) return W; const dt = clamp(T0 - W.t, 0, .1), first = W.first || T0 - W.t > 1.5; W.t = T0; W.first = 0;
@@ -175,6 +175,8 @@ function gearStepView(e) {
   return W;
 }
 const bell = u => smooth(0, .42, u) * smooth(1, .5, u);
+/* the hand for the tool, the one for the light, and whether the best arm is lost or broken (the other is clumsier) */
+const offHand = e => { const m = mainSide(e) > 0 ? 1 : 0; return okL(e, 1 - m) ? 1 - m : m }, wrongHand = e => !e.mon && !okL(e, mainSide(e) > 0 ? 1 : 0);
 const mainHand = e => { const m = mainSide(e) > 0 ? 1 : 0; return okL(e, m) ? m : 1 - m };
 const gearCount = e => { const p = e.pk || {}; return (e.back ? 2 : 0) + min(2, p.med | 0) + min(2, p.tq | 0) * .5 + ((p.rv | 0) + (p.sg | 0) * 2 > 4 ? 1 : 0) };
 const gearSpec = k => k == 'back' ? GEAR.back : k == 'nvg' || k == 'helm' ? GEAR[k] : k == 'am' ? GEAR.ammo : k.startsWith('med') ? GEAR.med[+k[3]] : GEAR.tq[+k[2]];

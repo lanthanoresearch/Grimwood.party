@@ -158,7 +158,7 @@ Rig.prototype.dread = function (e, dt) {
   this.drT = (this.drT ?? random() * .5) - dt;
   if (this.drT <= 0) {
     this.drT = .4; let v = 0;
-    if (G.phase == 'play') for (const m of G.ents) if (m.mon && m.state != 'dead') v = max(v, smooth(26, 6, dist(m.pos, e.pos)));
+    if (G.phase == 'play') for (const m of G.ents) if (m.mon && m.state != 'dead') v = max(v, smooth(26, 6, dist(m.pos, mirV(this, e.pos))));
     if ((e.life ?? 100) < 35) v = max(v, .35);
     this.dr = v;
   }
@@ -167,12 +167,12 @@ Rig.prototype.dread = function (e, dt) {
 /* what the eyes are on: the monster when it is near, else whoever is close and in front. The turn of the eye from
    straight ahead [right-left, up-down] in the head's own frame, or null (they look where the head looks) */
 Rig.prototype.gaze = function (e, dt) {
-  const W = this.w, Rh = this.P.Rh; if (!W || !W.hea || !Rh || e.state == 'dead' || this.rag) return null;
+  const W = this.w, Rh = this.P.Rh && (this.mir ? mirM(this.P.Rh) : this.P.Rh); if (!W || !W.hea || !Rh || e.state == 'dead' || this.rag) return null;
   this.gzT = (this.gzT ?? random() * .4) - dt;
   if (this.gzT <= 0) {
     this.gzT = .3 + random() * .5; let v = .12; this.gz = null;   // (now and then nobody is worth a look)
     for (const m of G.ents) {
-      if (m === e || !m.rig || !m.rig.w || !m.rig.w.hea) continue; const d = dist(m.pos, e.pos); if (d > (m.mon ? 30 : 9)) continue;
+      if (m.id === e.id || !m.rig || !m.rig.w || !m.rig.w.hea) continue; const d = dist(m.pos, mirV(this, e.pos)); if (d > (m.mon ? 30 : 9)) continue;
       const s = m.mon ? 3 - d / 15 : (1 - d / 9) * (.5 + random()); if (s > v) { v = s; this.gz = m }
     }
   }

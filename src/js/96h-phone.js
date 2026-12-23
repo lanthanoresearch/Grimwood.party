@@ -306,7 +306,7 @@ function phSide() { PH.fp = !!S.fp; PH.hand = G.me ? phHand(G.me) : 1; PH.lsd = 
 /* your own hand i has the phone in it, seen through your own eyes: nothing else is held there (11-rig, 85 heldProps) */
 /* is this you? By id: the rig poses anyone not of average height through a scaled copy (11-rig update), never G.me itself */
 const phIsMe = e => !!G.me && e.id === G.me.id;
-const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.st != 'down' && PH.hand == i;
+const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.st != 'down' && PH.hand == (e.mir ? 1 - i : i);   // (mir: worked out in the mirror, 11c-hands)
 function phWake() {
   const R = $('ph');
   if (R.hidden) phSide();
@@ -413,7 +413,7 @@ function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
    thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
 function phHand(e) {
-  const h = e.hold || [], has = r => [1, 0].find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
+  const h = e.hold || [], has = r => (mainSide(e) > 0 ? [1, 0] : [0, 1]).find(i => okL(e, i) && (h[i] ? h[i].r : '') == r);
   return has('') ?? has('off') ?? has('tool') ?? -1;
 }
 /* the phone itself in that hand, for everyone to see (85 heldProps): a small dark handset, its screen to the face */

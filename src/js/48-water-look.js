@@ -9,9 +9,9 @@
    divided by the rig scale k like everything else in the rig. */
 Rig.prototype.water = function (e, dt) {
   const k = this.k || 1, M = this.mon, J = this.J;
-  const q = wQ(e.pos[0] * k, e.pos[2] * k);
+  const q = wQ(mirX(this, e.pos[0] * k), e.pos[2] * k);
   const S = this.ws || (this.ws = Object.assign(Object.create(WPOSE), {sw: 0, wd: 0, ph: 0, ph0: 0, mv: 0, st: 0, Lr: 0, p: 0, cx: 0, cz: 0, bob: 0, lift: 0, hp: 0, cpT: 0}));
-  if (q) { S.Lr = q.L / k; S.cx = q.vx; S.cz = q.vz }
+  if (q) { S.Lr = q.L / k; S.cx = mirX(this, q.vx); S.cz = q.vz }
   const hip = J.pel[1], im = q ? (S.Lr - e.pos[1]) / hip : 0;
   const swim = e.wsw && !e.wclb ? 1 : 0;
   S.sw = damp(S.sw, swim, swim ? 3.2 : 5, dt);
@@ -26,7 +26,7 @@ Rig.prototype.water = function (e, dt) {
   S.st = damp(S.st, e.drown ? 1 : e.tired || (e.under || 0) > .4 ? .7 : 0, 3, dt);
   const fq = M ? .75 + .45 * S.mv : lerp(.42, rel > 1.3 ? 1.15 : .78, S.mv) * (1 - .25 * S.st) + 1.1 * S.st * S.st;
   S.ph = frac(S.ph + dt * fq);
-  if (S.ph < S.ph0) { /* one stroke: a sound for it */ if (S.sw > .5) { const p = e.pos; wEv({t: 'swim', x: p[0] * k, y: S.Lr * k, z: p[2] * k, s: (M ? 1 : .5) * (.5 + .5 * S.mv)}) } }
+  if (S.ph < S.ph0) { /* one stroke: a sound for it */ if (S.sw > .5) { const p = e.pos; wEv({t: 'swim', x: mirX(this, p[0] * k), y: S.Lr * k, z: p[2] * k, s: (M ? 1 : .5) * (.5 + .5 * S.mv)}) } }
   S.ph0 = S.ph;
   /* wading: high steps up to the knee, pushing through beyond it */
   const r = S.wd;

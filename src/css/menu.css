@@ -54,6 +54,7 @@ button:disabled{cursor:default}
 .steady{display:grid}.steady>*{grid-area:1/1;font-style:normal;min-width:0}.steady>i{visibility:hidden}
 .cfv{min-width:4ch;text-align:right}.cfv::before{content:'\200b'}/* an empty value still holds its line */
 .cf.off>:not(.cfh),.cf.off .cfl{opacity:.32}.cf.off .cfv{color:var(--dim)}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:260px}.hands button{height:58px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);display:grid;place-items:center;transition:background .15s,border-color .15s}.hands svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.hands button:hover{border-color:rgba(232,105,43,.7)}.hands button[aria-checked=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:15px;transition:background .15s,border-color .15s,color .15s}
 .chips button:hover{border-color:rgba(232,105,43,.7)}.chips button[aria-checked=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}

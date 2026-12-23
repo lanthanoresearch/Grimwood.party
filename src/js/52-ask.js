@@ -93,7 +93,7 @@ function askGive(h, r, sl) {
   cancelAct(h); cancelAct(r); h.use = r.use = null;
   const mid = mix3(chestOf(h), chestOf(r), .5);
   h.act = {k: 'give', t: 0, len: .9, p: mid, w: handOfSlot(h, sl), sl, to: r.id};
-  r.act = {k: 'recv', t: 0, len: .9, p: mid, w: sl == 'lt' ? (okL(r, 0) ? 0 : 1) : (okL(r, 1) ? 1 : 0)};
+  r.act = {k: 'recv', t: 0, len: .9, p: mid, w: sl == 'lt' ? offHand(r) : mainHand(r)};
   emit('snd', {n: 'cloth', p: h.pos, id: h.id});
 }
 
