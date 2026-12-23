@@ -29,7 +29,7 @@ for (const [r, [ln, bn]] of rows.entries()) {
   const t0 = Date.now(), L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${has('far') ? 0 : 1})`), P = await posesOf(g, bn, B, arg('posedir')), mw = morphW(B), n = HU.n, lod = has('far') ? 1 : 0;
   const tuck = new Float32Array(n), bias = new Float32Array(n); if (L.c) for (let i = 0; i < n; i++) { tuck[i] = L.c.V[i * 4] / 255 * HU.T; bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B }
   const lods = L.c ? L.lods : HU.lods, bix = (L.c ? L.c.ix : HU.idx).subarray(lods[lod][0], lods[lod][0] + lods[lod][1]);
-  const obias = L.o && Float32Array.from({length: L.o.u8.length / 44}, (_, i) => { const m = L.o.u8[i * 44 + 16]; return m == 22 || m == 23 ? -.022 * (1 - .9 * L.o.u8[i * 44 + 39] / 255) : 0 });
+  const obias = L.o && Float32Array.from({length: L.o.u8.length / 44}, (_, i) => { const m = L.o.u8[i * 44 + 16]; return m == 22 || m == 23 ? -.032 * (1 - .9 * L.o.u8[i * 44 + 39] / 255) : 0 });
   for (const [c, [pn, vn]] of cols.entries()) {
     const ps = P.find(p => p.n == pn); if (!ps) { if (!r) console.log('no pose', pn, P.map(p => p.n).join(' ')); continue }
     const sk = (m, t, h) => skin({...m, n: m.u8.length / 44}, ps.B, mw, t, h), S = {b: sk(HU, tuck)}; S.o = L.o && sk(L.o, null, hangOf(HG, groundUnder(pn, S.b.P))); S.k = L.k && sk(L.k);

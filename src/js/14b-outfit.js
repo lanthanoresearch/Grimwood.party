@@ -620,7 +620,9 @@ function* outfitGen(A, fine) {
   const torso = i => F.hand[i] < .05 && F.head[i] < .5;
   const sleeve = (i, to) => F.arm[i] < .5 || F.aT[i] < to;
   /* the jacket painted on the body, and all of the neck's foot (its own open collar left holes at the collarbones) */
-  const jac = i => F.fJ[i] > -.004 || F.P[i * 3 + 1] > 1.36 && F.P[i * 3 + 1] < (hypot(F.P[i * 3], F.P[i * 3 + 2] - .01) > .08 ? 1.56 : 1.5);
+  /* (under a scarf the nape is the scarf's: the jacket's edge came out above it) */
+  const nape = i => A.sc && F.P[i * 3 + 1] > 1.515 && F.P[i * 3 + 2] < -.015 && abs(F.P[i * 3]) < .075;
+  const jac = i => !nape(i) && (F.fJ[i] > -.004 || F.P[i * 3 + 1] > 1.36 && F.P[i * 3 + 1] < (hypot(F.P[i * 3], F.P[i * 3 + 2] - .01) > .08 ? 1.56 : 1.5));
   const y = i => F.P[i * 3 + 1], nz = i => F.N[i * 3 + 2];
   const bottom = (yy) => i => y(i) < yy && F.arm[i] < .3;
   /* (with a scarf on there is no collar or bound neckline: the scarf lies there, and in a bent neck they came up through it) */
