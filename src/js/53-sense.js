@@ -22,13 +22,16 @@ function senseSky(p) {
 }
 /* how far an eye makes someone out in that much light: a few metres in the dark, ~35 m under a clear moon, far by a lamp;
    what night-vision goggles make of the light; and the creature's eyes, a little better than a person's */
-const seeReach = L => 3 + 88 * min(1.3, L), nvgLight = (L, moon) => max(L * 2, .45 + .4 * moon), MON_EYES = 1.25;
+/* Pitch black (31-weather darkLevel 3): there is no light of the sky at all, and an eye without a light makes out what it
+   could nearly touch. Lights, goggles and lightning count as on any other night */
+const pitchNow = () => (G.phase == 'play' || G.phase == 'over') && typeof darkLevel == 'function' && darkLevel() == 3, PIT_MON = 4.5/* the creature's plain eyes, metres */;
+const seeReach = L => (pitchNow() ? 1.5 : 3) + 88 * min(1.3, L), nvgLight = (L, moon) => max(L * 2, .45 + .4 * moon), MON_EYES = 1.25;
 /* what a light of their own adds to the light on someone, and how far off it can be seen when it points your way */
 const OWN_LIGHT = {torch: 1.2, flash: .45}, LIGHT_FAR = 115, SEE_MAX = 130, BEAM_R = 32;
 /* for the stats (39d-kit-stats), out in the open on an ordinary dark night: how far off you make a person out (a
    flashlight shows them as far as its beam goes), and how far off the creature makes out somebody standing up who
    holds this light, lit (from any side, not only down its beam): the light gives them away, whatever they wear */
-const openDark = () => .06 + .42 * SENSE.moon;
+const openDark = () => pitchNow() ? .003 : .06 + .42 * SENSE.moon;
 const nightReach = (nvg, light, eyes = 1) => max(seeReach(nvg ? nvgLight(openDark(), SENSE.moon) : openDark()) * eyes, light == 'flash' ? min(BEAM_R, seeReach(openDark() + .25) * eyes) : 0);
 const clothSeen = see => clamp(see, .4, 1.4);
 function lightSeen(light) {
@@ -41,7 +44,7 @@ function senseLight(h) {
   const c = SENSE.L.get(h.id);
   if (c && c.t > G.t - .4 && dist2(c.p, h.pos) < 1) return c.v;
   const p = h.pos, dawn = smooth(.955, 1, clamp(G.t / (G.len || 900)));
-  let L = .06 + .42 * senseMoon(p) * senseSky(p) + dawn;
+  let L = (pitchNow() ? .003 : .06 + .42 * senseMoon(p) * senseSky(p)) + dawn;
   /* their own light */
   if (h.mon) { if (h.tool && h.tool.k == 'torch' && h.tool.lit) L += 1.2 }
   else if (h.lt && h.lt.lit) L += OWN_LIGHT[h.lt.k] || OWN_LIGHT.flash;
@@ -115,7 +118,7 @@ function senseSee(v, h) {
   const look = v.mon ? v.look : v.look ?? v.yaw, f = [sin(look), 0, cos(look)];
   const w = sub(h.pos, v.pos), fc = d < .1 ? 1 : (w[0] * f[0] + w[2] * f[2]) / max(.1, hypot(w[0], w[2]));
   const mv = hypot(h.vel[0], h.vel[2]);
-  if (d < 2.2 || d < 4.5 && (fc > 0 || mv > 1)) return 1.2;
+  if (d < 2.2 || d < 4.5 && (mv > 1 || fc > 0 && !(pitchNow() && senseLight(h) < .1 && !v.nvg && !v.mon && wxAt().fl < .1))) return 1.2;
   /* nobody sees behind them; out of the corner of the eye only what moves */
   const fov = fc > .7 ? 1 : fc > .25 ? .55 : fc > -.15 ? (mv > .4 ? .2 : .05) : 0;
   if (!fov) return 0;
@@ -127,6 +130,7 @@ function senseSee(v, h) {
   const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
   let R = seeReach(Le) * (v.mon ? MON_EYES : statOf(v, 'sight')) * far;
+  if (v.mon && pitchNow()) R = max(R, PIT_MON);
   /* a light pointed your way can be seen from very far */
   if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR * far);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */

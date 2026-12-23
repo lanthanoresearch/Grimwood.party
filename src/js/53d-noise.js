@@ -86,7 +86,7 @@ function noiseHeard(e, n) {
 const noiseAbout = n => { const er = n.d * .12; return [n.p[0] + (r01() - .5) * er, n.p[1], n.p[2] + (r01() - .5) * er] };
 /* a real look at an animal: near enough for what light there is (its heat sight sees further), before its eyes, nothing between */
 function wildSeen(m, q) {
-  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? 30 : 13 + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
+  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? 30 : (pitchNow() ? 3 : 13) + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
   const f = dirOf(m.look), fc = ((o.x - m.pos[0]) * f[0] + (o.z - m.pos[2]) * f[2]) / max(.1, d); if (fc < .3 && d > 4) return 0;
   const l = lifeOf(q); return l && los(add(m.pos, [0, m.crouch ? 2 : 2.6, 0]), l.p) ? 1 : 0;
 }

@@ -48,6 +48,18 @@ console.log('     the creature notices a still, unlit person in the open to (m):
 check(see.over1 < see.clear1, 'overcast it sees less far than under a clear moon', `${see.over1} < ${see.clear1}`);
 check(see.over1 <= 30, 'overcast on a default night it has to come close (the little bubble)', see.over1);
 check(see.over3 <= see.over1 && see.over0 >= see.over1, 'the AI follows the darkness setting', `${see.over0} >= ${see.over1} >= ${see.over3}`);
+/* Pitch black (docs/work/clear-screen.md): the AI, person or monster, makes out as little as a player does without a
+   light; a light, goggles, lightning and the monster's own sight reach as far as on any other night */
+const pit = J(`(()=>{const m=monsters()[0],H=hunters(),h=H.find(x=>x!==G.me)||G.me,v=H.find(x=>x!==h)||null;const o=[__open[0],0,__open[1]],out={};
+  const far=(a,b)=>{let far=0;for(let d=1;d<=90;d+=d<8?.5:2){a.pos=[o[0]-d,0,o[2]];a.pos[1]=terrainH(a.pos[0],a.pos[2]);b.pos=[o[0],terrainH(o[0],o[2]),o[2]];a.look=a.yaw=Math.atan2(1,0);b.look=b.yaw=Math.atan2(-1,0);a.vel=[0,0,0];b.vel=[0,0,0];SENSE.L.clear();if(senseSee(a,b)>0)far=d}return far};
+  for(const e of G.ents){e.crouch=false;e.lt=null;if(!e.mon)e.tool=null}h.state='ok';if(v){v.state='ok';v.nvg=null;v.pos=[o[0]+300,0,o[2]]}m.pow=0;WX.force=0;DARK.force=3;WXN.force={r:0,w:.2,f:0,s:0,calm:0,shut:0,wet:0,hush:0,fl:0};
+  out.mon=far(m,h);m.pow=1;out.monSight=far(m,h);m.pow=0;h.lt={k:'torch',lit:1,fuel:99};out.monTorch=far(m,h);h.lt=null;WXN.force.fl=1;out.monFlash=far(m,h);WXN.force.fl=0;
+  m.pos=[o[0]+300,0,o[2]];if(v){m.eye=0;out.man=far(v,h);v.nvg={k:'nvg'};out.manNvg=far(v,h);v.nvg=null}out.stat=+nightReach(0).toFixed(1);out.statNvg=+nightReach(1).toFixed(1);out.fl=DARK.force=1;out.stat1=+nightReach(0).toFixed(1);
+  DARK.force=null;WX.force=null;WXN.force=null;return out})()`);
+console.log('     pitch black, how far (m):', JSON.stringify(pit));
+check(pit.mon <= 5 && (pit.man ?? 0) <= 2.5, 'Pitch black: an AI, monster or person, makes out a still, unlit person only right in front of them', `${pit.mon}, ${pit.man}`);
+check(pit.monSight >= 15 && pit.monTorch >= 40 && pit.monFlash >= 15 && (pit.manNvg ?? 99) >= 10, "Pitch black: the monster's sight, a burning torch, lightning and goggles work", [pit.monSight, pit.monTorch, pit.monFlash, pit.manNvg].join(', '));
+check(pit.stat < 3 && pit.statNvg > 10 && pit.stat1 > 5, 'Pitch black: the numbers for what you wear say the same', [pit.stat, pit.statNvg, pit.stat1].join(', '));
 
 /* ---- the opening: every torch already burning in the first frame ---- */
 E(`hunters().forEach(h=>{h.lt={id:G.nid++,k:'torch',fuel:TORCH_T,lit:0}});cutStart(G.setup);0`);

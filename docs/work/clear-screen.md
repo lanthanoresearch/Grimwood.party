@@ -31,3 +31,16 @@ Owner message 133 (verbatim in docs/OWNER_REQUESTS.md; read it whole). This spec
 - "How dark the night is" at Pitch black: without a light you can hardly see 5 feet in front of you. Beyond that it is black.
   Fires, torches, flashlights, lightning, goggles and a monster's eyes work as they should, and matter. Measure it.
   AI people and the AI monster see as little (openDark / seeReach in 53-sense follow it). Look at it on a phone sized screen.
+
+## How it is built (stream/clear-screen)
+- `89-screen.js` + `screen.css`: every box on the night's screen has a home and is placed there clear of the touch buttons, the
+  corner buttons, the phone, everything placed before it and the middle of the view, in order of importance (PLC_L). What finds
+  no room waits (it is not drawn over something else); when the big words, a prompt or the ground's panel find none, the task's longer note
+  and then the list of what you carry step aside. A new box on this screen: give it a line in PLC_L.
+- One fact stands in one place: distances and countdowns are on the task's line only, not in the notes as well.
+- What you carry: nothing, unless Settings, Game, "Show what you carry" is on (`S.carry`, `86c-carry.js`).
+- Dead: `96i-dead-chat.js`, a window at the right side, to read only; it opens by itself 1.8 s after you die. X, the chat key
+  or View on a controller put it away and bring it back.
+- Brightness and Pitch black: end of darkness.md.
+- Tests: `test-clear-screen.mjs` (every pair of visible boxes: 8 modes and roles, up to 16 states, 6 sizes, 3 levels of
+  settings, touch and not), `test-dead-chat.mjs`, `test-bright.mjs`, `test-pitch-black.mjs`, `test-darkness.mjs`.

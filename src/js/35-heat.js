@@ -216,9 +216,10 @@ function irBeams(LC, parts, cam) {
     MSI.ir++;
     LC.push({p, c: [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
     /* the illuminator itself, a small bright point when it faces you */
-    /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up) */
+    /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up). Not your own through
+       your own eyes: looking straight down it, the haze piled up into a white disc over whatever you looked at */
     const bd = norm(add(f, [0, -.16, 0]));
-    for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
+    if (e !== CAMV.hide) for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
     if (e !== CAMV.hide) { const fa = smooth(.1, .95, dot(norm(sub(cam, p)), f)) * k; if (fa > .01) parts.push({p, s: .02 + d * .0022, t: 0, c: [3.5 * fa, 3.5 * fa, 3.5 * fa, 1]}) }
   }
 }

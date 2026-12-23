@@ -151,7 +151,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Dark and creepy, but never impossibly dark. Without a light you can still make out the ground, tree trunks, paths, props and people
   as moonlit shapes. Lights make things clearer and warmer, not visible at all. Tune exposure, moonlight, sky ambient and a subtle
   dark-adaptation (eyes slowly adjust over ~20 s away from bright lights). Check by eye in screenshots on a normal monitor and a phone.
-  There's a Brightness setting, with a calibration screen on first launch ("adjust until the symbol is barely visible").
+  A Brightness setting makes the finished picture as a whole brighter or darker and shows nothing more in the dark (message 133).
+  The one night that is black without a light is Pitch black, chosen in the setup: about 5 feet, then nothing (message 133).
 
 ### Monster quality
 - The monster's HUD map is small, and the circles around hunters are big (hints, not reveals).

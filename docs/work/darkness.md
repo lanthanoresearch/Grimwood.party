@@ -120,7 +120,7 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   | a cloud bank leaving the moon (10 frames over 36 s, meadow) | 7.5 to 12.6 | | |
 
   The AI's side, from `test-darkness.mjs`: the creature (heat sight off) notices a still, unlit person in the open from
-  about 48 m under a clear moon and about 10 m overcast (30 m on Moonlit, 8 m on Pitch black). A default night has the
+  about 48 m under a clear moon and about 10 m overcast (30 m on Moonlit; on Pitch black 4.5 m). A default night has the
   moon out about 29% of the time (Very dark 14%, Pitch black never).
 
   Under a clear moon a dark figure still shows as a silhouette against the moonlit ground, so there the face (skin)
@@ -189,3 +189,24 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   on the rim: nothing of it shows from 12, 15 and 30 m inland.
 - Rain in a thick wood without a light was darker than a dry night (10 against 14): soaked ground is dark ground. `WX.nb` makes up for it by how
   wet the night is: 11 in third person, 14 in first person now (low quality, 844x390).
+
+## Pitch black and Brightness (stream/clear-screen, owner message 133)
+- Pitch black (level 3, `pit` in DARK_LV): without a light you make out the one in front of you as a shade at a metre,
+  hardly at 5 feet (1.5 m), and beyond about 2.5 m there is nothing: no trees against the sky either (the sky's and the
+  air's glow are all but out). It is measured from the person's eyes, not from the camera behind them (30-render
+  darkEye). It closes in over the first seconds after the opening. Lights are not weakened: with so little sky, anything a
+  light falls on counts as lit (WX.lt), so torches, flashlights and fires show what they show on a very dark night;
+  goggles and the creature's sight keep a reach of their own (Rn, WX.fd2n), and a flash of lightning opens the whole wood.
+- Measured (test-pitch-black, 844x390, how far somebody without a light stands out, in levels of 255): at 1 m 3.8, 1.5 m
+  2.8, 2.5 m 1.8, 4 m and beyond under 1 (the grain); the whole picture 2.2 on average. With a torch 40 at 4 m and 15 at 8 m,
+  a flashlight 25 at 14 m, somebody by a fire 54 at 16 m, lightning 16 at 14 m, goggles 45 at 10 m.
+- Goggles through your own eyes: their own infrared beam piled up into a white disc that hid whatever you looked at, on every
+  night. The haze of your own beam is gone and the tube holds back where it is bright all round (30-render uOwn, ng; 35-heat).
+- The AI sees as little (53-sense pitchNow: seeReach, senseLight, openDark; 31-weather nightLight; 53d wildSeen): a still, unlit
+  person at arm's length only (the creature with its night sight off: 4.5 m, on the screen too). Its hearing and smell are what they always were. The numbers for what you wear follow.
+- `test-pitch-black.mjs` measures it in the browser on a phone sized screen (`shots=dir` for pictures), `test-darkness.mjs` the AI's side.
+- Brightness (Settings) is no longer part of the exposure. The final pass puts the finished picture through one
+  curve (30-render liftOf): brighter, black rises up to a fifth of the way to white; darker, all goes up to two fifths down.
+  It is nowhere steeper than 1, in levels or in lightness as the eye has it (CIE L*), so nothing stands out more than it
+  did, and black becomes a lighter flat black. `test-bright.mjs` checks the
+  whole tone curve and a trunk against the ground beside it, for every graphics and accessibility option too.
