@@ -62,3 +62,11 @@ half of a night), never a reason or an apology. Think of the menus of a finished
 6. **Proof.** A check (scripts/test-words.mjs) that walks every screen and fails on a sub-line over the limit, two sentences in a label
    block, or a banned word (server, bots, device, restart, relay, AI makes way...), with a short written list of allowed exceptions. The UI
    fit check still passes. Before and after pictures of every screen at three sizes, looked at one by one.
+
+## Now, not last (owner message 141, 23 December: "I'd like the UI edits and stuff faster if possible")
+- The saved work (daea5d5, it holds stream/ui-fit too) is old: merge the live version first, by hand, keeping what the live version gained (hosting 95d and
+  94c, weather and body in setup and Customize, notifications, phone).
+- Ship in pieces, each one complete, tested and better than what is there: 1) main screen, 2) words and symbols on menus, settings, friends, results,
+  3) announcements in a night, 4) setup and lobby.
+- Others at work on the same files: stream/mode-rules rebuilds what setup offers, stream/clear-screen what is on screen in a night, stream/char-simple the
+  Customize body page. Read their branches (git show, git diff), use their result for those parts and leave 4) until mode-rules is in.

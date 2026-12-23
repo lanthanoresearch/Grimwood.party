@@ -6,6 +6,24 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23j', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
+    'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
+    'Hair and beards grow strand by strand, and the monster has real fur.',
+    'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
+    'When the night is over, a map shows where everyone ended up.',
+    'Tap a name to fly down there, look around, and see how it went for them.',
+    'You can do that with your past nights too, from your history.',
+    'Look down and you see your own body, not the inside of your collar.'
+  ]},
+  {id: '2026-12-23i', date: '2026-12-23', title: 'Setting up a game sideways', items: [
+    'On a phone held sideways, every choice for your game is in reach. Nothing covers anything.',
+    'Start, Advanced options and Saved setups stay in view while you scroll through the choices.',
+    'Short people reach the rope over the rapids, and the view stays steady when you fall off a log.'
+  ]},
+  {id: '2026-12-23h', date: '2026-12-23', title: 'If it looks open, it is open', items: [
+    'Walk through the holes in the barn walls. The monster is too big for them, so they are a good way out.',
+    'Doorways no longer catch you at the sides. You can use the whole doorway of a cabin or a barn.'
+  ]},
   {id: '2026-12-23g', date: '2026-12-23', title: 'Bridges, logs and ways across', items: [
     'Bridges fit their river and hold you. Some are old or broken, and you can see it before you step on.',
     'Cross a river on a fallen log. Walk and you keep your balance. Run and you may fall in.',
@@ -14,14 +32,6 @@ const NEWS = [
     'If the host leaves, the game goes on with a new host, and you always see who hosts.',
     'At a campfire you can fill your torch even when a friend stands closer to it.',
     'Teammates no longer get held up at things on the ground, fires and river banks.'
-  {id: '2026-12-23f', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
-    'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
-    'Hair and beards grow strand by strand, and the monster has real fur.',
-    'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
-    'When the night is over, a map shows where everyone ended up.',
-    'Tap a name to fly down there, look around, and see how it went for them.',
-    'You can do that with your past nights too, from your history.',
-    'Look down and you see your own body, not the inside of your collar.'
   ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',

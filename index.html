@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="64289eeebe66">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="6f25e7f20bc2">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2493,11 +2493,15 @@ function box(m,c,h,R,layer,o={}){/* oriented box, half extents h, R=mat3 */const
   s>0?m.i.push(k,k+1,k+2,k,k+2,k+3):m.i.push(k,k+2,k+1,k,k+3,k+2)}}
 const I3=[1,0,0,0,1,0,0,0,1];
 const BARN={w:4.6,l:6.6,h:3.3,top:6.2,door:1.6};
-function barnMesh(){const r=rng(71),m=new Mesh(),B=BARN,P=L.PLANK;
- const plank=(x,z,y0,y1,ry,w)=>{if(y1-y0<.2)return;box(m,[x,(y0+y1)/2,z],[w,(y1-y0)/2,.02],rotYXZ(ry+(r()-.5)*.02,(r()-.5)*.02,(r()-.5)*.025),P,{ou:r(),us:.9,ao:.9})};
+/* holes in the side walls where boards have come off, wide enough for a person (not for the creature): [side, from z, to z]. Drawn
+   (barnMesh), walked through (20-world SEG), and open to a blow and to voices, all from this one list */
+const BARN_HOLES=[[-1,-5.28,-4.37],[1,1.29,2.21]],inHole=(s,z)=>BARN_HOLES.some(h=>h[0]==s&&z>h[1]&&z<h[2]);
+function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLANK;
+ const plank=(x,z,y0,y1,ry,w,none)=>{if(y1-y0<.2)return;box(none?gone:m,[x,(y0+y1)/2,z],[w,(y1-y0)/2,.02],rotYXZ(ry+(r()-.5)*.02,(r()-.5)*.02,(r()-.5)*.025),P,{ou:r(),us:.9,ao:.9})};
  const gy=x=>B.h+(B.top-B.h)*(1-abs(x)/B.w);
  for(const s of[-1,1]){for(let x=-B.w;x<=B.w;x+=.235){if(s>0&&abs(x)<B.door){plank(x,s*B.l,2.75+r()*.1,gy(x)-.05,0,.11);continue}if(r()<.07)continue;plank(x,s*B.l,-.3+(r()<.12?r()*1.2:0),gy(x)-.04-(r()<.08?r()*1.5:0),0,.112)}
-  for(let z=-B.l;z<=B.l;z+=.235){if(r()<.08||(s<0&&z>1&&z<2.4))continue;plank(s*B.w,z,-.3+(r()<.15?r()*.9:0),B.h-(r()<.1?r()*1.3:0),PI/2,.112)}}
+  for(let z=-B.l;z<=B.l;z+=.235){if(r()<.08||(s<0&&z>1&&z<2.4))continue;plank(s*B.w,z,-.3+(r()<.15?r()*.9:0),B.h-(r()<.1?r()*1.3:0),PI/2,.112,inHole(s,z))}}
+ box(m,[B.w,1.45,2.33],[.112,1.75,.02],rotYXZ(PI/2+.01,0,.012),P,{ou:.37,us:.9,ao:.9});/* the board that ends the hole on this side */
  for(const x of[-B.w+.12,0,B.w-.12])for(let z=-B.l+.15;z<=B.l;z+=B.l-.15){if(x==0&&z>1)continue;box(m,[x,(x?B.h:B.top)/2-.2,z],[.1,(x?B.h:B.top)/2+.2,.1],I3,P,{us:.7})}
  for(let z=-B.l+.15;z<=B.l;z+=(B.l-.15)/2){box(m,[0,B.h-.05,z],[B.w,.09,.08],I3,P);for(const s of[-1,1]){const a=atan2(B.top-B.h,B.w),R=rotYXZ(0,0,-s*a);box(m,[s*B.w/2,(B.h+B.top)/2-.08,z],[hypot(B.w,B.top-B.h)/2+.25,.07,.05],R,P)}}
  const sl=hypot(B.w,B.top-B.h),a=atan2(B.top-B.h,B.w);
@@ -5285,7 +5289,9 @@ function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const
   if(s.t=='camp'&&abs(u)<1.15&&abs(w)<1.25){const t=s.h+1.45-abs(u)*1.2;if(t>h){h=t}}}
  h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
  surf.kind=kind;return h}
-const segOf=(B,gap)=>[[-B.w,-B.l,B.w,-B.l],...(gap?[[-B.w,-B.l,-B.w,gap[0]],[-B.w,gap[1],-B.w,B.l]]:[[-B.w,-B.l,-B.w,B.l]]),[B.w,-B.l,B.w,B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];const barnSeg=segOf(BARN,[1,2.4]),cabinSeg=segOf(CABIN),SEG={barn:barnSeg,cabin:cabinSeg};
+/* the walls as lines in the building's own frame; holes: [side, from z, to z] in the side walls. What is open to the eye is open to walk through (test-gaps) */
+const segOf=(B,holes=[])=>{const S=[[-B.w,-B.l,B.w,-B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];for(const s of[-1,1]){let z=-B.l;for(const h of holes.filter(h=>h[0]==s).sort((a,b)=>a[1]-b[1])){S.push([s*B.w,z,s*B.w,h[1]]);z=h[2]}S.push([s*B.w,z,s*B.w,B.l])}return S};
+const barnSeg=segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),cabinSeg=segOf(CABIN),SEG={barn:barnSeg,cabin:cabinSeg};
 /* horizontal collision: slide around trunks, walls, posts */
 /* young trees in the undergrowth are small, but they are still in the way */
 function sapsNear(x,z,f){const a=floor(x/TL),b=floor(z/TL);for(const i of x-a*TL<.7?[a,a-1]:a*TL+TL-x<.7?[a,a+1]:[a])for(const j of z-b*TL<.7?[b,b-1]:b*TL+TL-z<.7?[b,b+1]:[b]){const t=tile(i,j);if(!t.sap)t.sap=t.o.filter(o=>o[0]==5||o[0]==8);for(const o of t.sap)f(o)}}
@@ -5294,7 +5300,7 @@ const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['lamp',1.65,.2,.24,.85,.85],['camp',
 /* (only a real push is written back: p*k/k is not always p to the last bit, and a ragdoll reads any change as a collision that eats its speed) */
 const clearOf=(p,r,k)=>{const w=collide([p[0]*k,p[1]*k,p[2]*k],r*k),x=w[0]/k,z=w[2]/k;if(abs(x-p[0])>1e-7||abs(z-p[2])>1e-7){p[0]=x;p[2]=z}return p};
 function collide(p,rad){collide.n=null;if(rad<.5&&rad>.2)sapsNear(p[0],p[2],o=>{const dx=p[0]-o[1],dz=p[2]-o[3],d=hypot(dx,dz),R=.05+o[4]*.2+rad*.6;if(d<R&&d>1e-4&&p[1]<o[2]+2){p[0]=o[1]+dx/d*R;p[2]=o[3]+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=1}});treesNear(p[0],p[2],t=>{if(p[1]>t.y+t.H*.6)return;const dx=p[0]-t.x,dz=p[2]-t.z,d=hypot(dx,dz),R=t.r*1.05+rad;if(d<R&&d>1e-4){p[0]=t.x+dx/d*R;p[2]=t.z+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=t.r<.13}});
- const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),R=rad+(s.t=='cabin'?.15:.06);if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
+ const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),th=s.t=='cabin'?.15:.06,R=th+(t>0&&t<1||abs(a+X*t)>HOUSE[s.t].w-.01&&abs(b+Z*t)>HOUSE[s.t].l-.01?rad:/* the edge of a doorway or a hole: shoulders turn, and only the body itself has to clear it (a door more than a metre wide let you through in its middle third) */rad>.35?rad*.78:min(rad,.2));if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
   if(s.t=='lamp'){const D=hypot(u,w),R=rad+.12;if(D<R&&D>1e-4){u*=R/D;w*=R/D;ch=1}}/* solid boxes: you stop at their sides unless you are already up on them */for(const[t,x,z,X,Z,top]of BOXES)if(t==s.t&&p[1]<s.h+top-.3){const a=u-x,b=w-z,r=min(rad,.45),px=X+r-abs(a),pz=Z+r-abs(b);if(px>0&&pz>0){if(px<pz)u+=(a<0?-1:1)*px;else w+=(b<0?-1:1)*pz;ch=1}}if(ch){const q=toW(s,u,w),x=q[0]-p[0],z=q[1]-p[2],d=hypot(x,z);if(d>1e-4){collide.n=[x/d,z/d];collide.thin=0}p[0]=q[0];p[2]=q[1]}}
  propCollide(p,rad,collide);
  /* past the rim there is only the drop; this bound is far out over the chasm */const D_=hypot(p[0],p[2]),M_=WORLD_R+90;if(D_>M_){p[0]*=M_/D_;p[2]*=M_/D_}return p}
@@ -27022,6 +27028,10 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23h', date: '2026-12-23', title: 'If it looks open, it is open', items: [
+    'Walk through the holes in the barn walls. The monster is too big for them, so they are a good way out.',
+    'Doorways no longer catch you at the sides. You can use the whole doorway of a cabin or a barn.'
+  ]},
   {id: '2026-12-23g', date: '2026-12-23', title: 'Bridges, logs and ways across', items: [
     'Bridges fit their river and hold you. Some are old or broken, and you can see it before you step on.',
     'Cross a river on a fallen log. Walk and you keep your balance. Run and you may fall in.',

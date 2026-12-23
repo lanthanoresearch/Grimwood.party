@@ -1,0 +1,43 @@
+/* ===== Setting up a game on a phone held sideways (owner message 142) =====
+   Two columns whoever you play with: on the left what must always be in reach (who is here, Advanced options, Saved
+   setups, Start), on the right every choice in one list that scrolls by itself. Nothing lies on top of the list: the
+   last row can be scrolled clear of the soft edge that says there is more. (94-play-flow placeCode moves the buttons.) */
+#sideBt{display:none}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby .card.wl,#lobby.solo .card.wl{width:min(1000px,100%);max-height:100%}
+ #lobby .lcols,#lobby.solo .lcols{display:grid;grid-template-columns:clamp(176px,29%,260px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;height:100%;min-height:0;align-content:stretch;align-items:stretch}
+ #lobby .lside,#lobby.solo .lside{order:0;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;height:100%;overflow:hidden auto;scrollbar-width:none}
+ #lobby #hostOnly,#lobby.solo #hostOnly{order:1;min-height:0;height:100%;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:0 8px 26px 0;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+ #lobby #bGo,#lobby.solo #bGo{position:static;flex:none;width:100%;margin-top:0;min-height:48px;box-shadow:none;padding:0 8px;font-size:21px}
+ #sideBt{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;flex:none;margin-top:auto}
+ #sideBt .advb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:start;gap:2px 8px;width:auto;min-width:0;min-height:44px;margin:0;padding:4px 10px;text-align:left;font-size:var(--fs-s);line-height:1.15}
+ #sideBt .advb svg{width:18px;height:18px;margin:0}
+ #sideBt .advb small{display:none}
+ /* with friends the people need the room: the two side by side, a picture over one short word */
+ #lobby:not(.solo) #sideBt .advb{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:3px;min-height:46px;padding:4px 2px;text-align:center}
+ #lobby:not(.solo) #sideBt .advb>span{font-size:0;line-height:0}
+ #lobby:not(.solo) #sideBt .advb>span::before{font-size:13px;line-height:1}
+ #lobby:not(.solo) #sideBt #bAdv>span::before{content:'Advanced'}
+ #lobby:not(.solo) #sideBt #bPre>span::before{content:'Saved'}
+ /* alone there is room to say what the advanced options are set to */
+ #lobby.solo #sideBt{grid-template-columns:minmax(0,1fr)}
+ #lobby.solo #sideBt .advb{min-height:50px}
+ #lobby.solo #sideBt .advb small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;grid-column:2;margin:0;text-align:left;white-space:normal;font-size:12px;line-height:1.25}
+ /* every row: what it is on the left, a choice that is easy to hit on the right, and room between the two */
+ #lobby #hostOnly .f:not([hidden]),#lobby #hostOnly .tog:not([hidden]){min-height:44px}
+ #lobby #hostOnly .seg.step .sa,#lobby #hostOnly .seg.step>button[data-v]{min-height:40px}
+ #lobby #hostOnly .seg.step .sa{min-width:44px}
+ #lobby #hostOnly .mapd{margin:0;padding:0 0 4px;font-size:12.5px;line-height:1.25}
+ #advO .f:not([hidden]),#advO .tog:not([hidden]){min-height:42px}
+ #advO>section>h3{padding:8px 0 4px}
+ #advO{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:20px}
+}
+@media (max-height:360px) and (min-aspect-ratio:4/5){
+ #lobby .lside #lnote{display:none}
+ #lobby.solo #sideBt .advb small{-webkit-line-clamp:1}
+}
+@media (max-height:310px) and (min-aspect-ratio:4/5){
+ #lobby .lside{gap:6px}#lobby .lside #roleRow>span{display:none}#lobby .lside #pbox{min-height:0}
+}

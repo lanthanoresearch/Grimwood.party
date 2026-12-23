@@ -111,11 +111,15 @@ function box(m,c,h,R,layer,o={}){/* oriented box, half extents h, R=mat3 */const
   s>0?m.i.push(k,k+1,k+2,k,k+2,k+3):m.i.push(k,k+2,k+1,k,k+3,k+2)}}
 const I3=[1,0,0,0,1,0,0,0,1];
 const BARN={w:4.6,l:6.6,h:3.3,top:6.2,door:1.6};
-function barnMesh(){const r=rng(71),m=new Mesh(),B=BARN,P=L.PLANK;
- const plank=(x,z,y0,y1,ry,w)=>{if(y1-y0<.2)return;box(m,[x,(y0+y1)/2,z],[w,(y1-y0)/2,.02],rotYXZ(ry+(r()-.5)*.02,(r()-.5)*.02,(r()-.5)*.025),P,{ou:r(),us:.9,ao:.9})};
+/* holes in the side walls where boards have come off, wide enough for a person (not for the creature): [side, from z, to z]. Drawn
+   (barnMesh), walked through (20-world SEG), and open to a blow and to voices, all from this one list */
+const BARN_HOLES=[[-1,-5.28,-4.37],[1,1.29,2.21]],inHole=(s,z)=>BARN_HOLES.some(h=>h[0]==s&&z>h[1]&&z<h[2]);
+function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLANK;
+ const plank=(x,z,y0,y1,ry,w,none)=>{if(y1-y0<.2)return;box(none?gone:m,[x,(y0+y1)/2,z],[w,(y1-y0)/2,.02],rotYXZ(ry+(r()-.5)*.02,(r()-.5)*.02,(r()-.5)*.025),P,{ou:r(),us:.9,ao:.9})};
  const gy=x=>B.h+(B.top-B.h)*(1-abs(x)/B.w);
  for(const s of[-1,1]){for(let x=-B.w;x<=B.w;x+=.235){if(s>0&&abs(x)<B.door){plank(x,s*B.l,2.75+r()*.1,gy(x)-.05,0,.11);continue}if(r()<.07)continue;plank(x,s*B.l,-.3+(r()<.12?r()*1.2:0),gy(x)-.04-(r()<.08?r()*1.5:0),0,.112)}
-  for(let z=-B.l;z<=B.l;z+=.235){if(r()<.08||(s<0&&z>1&&z<2.4))continue;plank(s*B.w,z,-.3+(r()<.15?r()*.9:0),B.h-(r()<.1?r()*1.3:0),PI/2,.112)}}
+  for(let z=-B.l;z<=B.l;z+=.235){if(r()<.08||(s<0&&z>1&&z<2.4))continue;plank(s*B.w,z,-.3+(r()<.15?r()*.9:0),B.h-(r()<.1?r()*1.3:0),PI/2,.112,inHole(s,z))}}
+ box(m,[B.w,1.45,2.33],[.112,1.75,.02],rotYXZ(PI/2+.01,0,.012),P,{ou:.37,us:.9,ao:.9});/* the board that ends the hole on this side */
  for(const x of[-B.w+.12,0,B.w-.12])for(let z=-B.l+.15;z<=B.l;z+=B.l-.15){if(x==0&&z>1)continue;box(m,[x,(x?B.h:B.top)/2-.2,z],[.1,(x?B.h:B.top)/2+.2,.1],I3,P,{us:.7})}
  for(let z=-B.l+.15;z<=B.l;z+=(B.l-.15)/2){box(m,[0,B.h-.05,z],[B.w,.09,.08],I3,P);for(const s of[-1,1]){const a=atan2(B.top-B.h,B.w),R=rotYXZ(0,0,-s*a);box(m,[s*B.w/2,(B.h+B.top)/2-.08,z],[hypot(B.w,B.top-B.h)/2+.25,.07,.05],R,P)}}
  const sl=hypot(B.w,B.top-B.h),a=atan2(B.top-B.h,B.w);

@@ -435,6 +435,14 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **138.** I wasn't sure, but if I saw ice on a river or whatever, if you do have ice, then make sure, like, you have weather, and it can be, like you can change the season. If it's summer, your options for weather are rain, fog, all of what you got right now. If you set it to winter, your options are rain, snow, fog, whatever. But all the trees have to look dead, and there can be snow drifts and snow to leave footprints in, stuff like that. But you got to make sure that it's consistent, and you have to have the season switch. So there's even leaves and stuff. You can't have, like, snow in a great green forest and ice and stuff. So just make it consistent and great. And overall, just make the whole game really, really good. I'd like things to get pumped out quick, but at the same time, like, I understand quality, and I do want quality.
 
+**139.** Go ahead and fix the really annoying glitch where it's like there's gaps in a building or something that you should be able to walk through, but it doesn't let you.
+
+**140.** Do you have my audio upgrades?
+
+**141.** make sure that whenever you're editing your character and stuff, like randomization or just pre-built BODs and mods are behind like a pop-up or a setting or a gear icon or a more button or something like that, and that mostly you just have the sliders and options and all that. And then also have it where when you open that up or whatever, there's like the pre-builts, the randoms, and then there's an option to do it by like build a simple one, and then it should just pretty much walk you through the steps like simply. Like just assign you a height, or you answer like, do you want it fast, do you want it slow, yada yada yada. I'd like the UI edits and stuff faster if possible, but at the same time, like this particular update can be whatever, but the updates for the UI I'd appreciate to be a little faster.
+
+**142.** big issue, and this one needs to be a pretty soon update, is the sideways phone. I can't see all the options and I can't edit things when I'm setting up a game. The UI and stuff for sideways doesn't fit. It doesn't work. The overlap, they make sure they don't work correctly. And also, you need to fix the issue where with changing the mode you're playing, it's not always just the time limit for it. Some of them, it's just set to unlimited, and you're going to be changing a different variable for that game or something. So you need to get those pushed probably next, or put them pretty next up in line.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
