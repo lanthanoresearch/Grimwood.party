@@ -32,7 +32,7 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 const errs = [];
 const DESK = {viewport: {width: 1280, height: 720}}, PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 /* the logic runs by hand (no frame loop under __T); bells are counted (modeTone) */
-const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase=='rise'){capHide();resScene(G.R,false)}else if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
+const DRIVE = `(function drive(){const t=performance.now();if(!window.__away)PB.used=t;try{if(G.phase=='rise'){capHide();resScene(G.R,false)}else if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
 const SPY = `window.__tones=[];{const t0=modeTone;modeTone=(k,v)=>{__tones.push(k);t0(k,v)}}{const t0=toast;toast=(t,...a)=>{(window.__toasts=window.__toasts||[]).push(String(t));return t0(t,...a)}}`;
 async function player(name, ctxOpt = DESK) {
   const ctx = await b.newContext(ctxOpt), p = await ctx.newPage();
@@ -172,10 +172,14 @@ async function part2() {
   ok(await D.E('G.setup.mode') != await D.E(`pubGame(${g0}).mode`), 'another mode: ' + await D.E(`pubTxt(pubGame(G.setup.pub.n))`));
   /* the host leaves: it goes on, and stays the public game */
   await D.E(`leaveGame()`); await E_.until(`LB.host||hunters().some(h=>h.name=='Dov'&&h.left)`, 'Dov leaves, the others play on', 30000);
-  await sleep(3000); const X = await E_.E('LB.host') ? E_ : H; await X.until(`LB.host&&LB.pub&&LB.pn==G.setup.pub.n`, X.name + ' hosts it now', 30000);
+  await sleep(3000); const X = await E_.E('LB.host') ? E_ : H, Y = X == E_ ? H : E_; await X.until(`LB.host&&LB.pub&&LB.pn==G.setup.pub.n`, X.name + ' hosts it now', 30000);
   ok(await D.E(`!LB.pub&&SET.name!='The public game'`), "Dov has his own setup back");
+  /* one that missed the start of the next one comes after it by itself */
+  await Y.E(`LB.cfg={...LB.cfg,pn:G.setup.pub.n};G.setup.pub.n--;PB.lag=1;1`); await Y.until(`G.phase=='menu'||LB.joining`, Y.name + ' missed the start: it goes in again', 30000); await Y.until(`G.phase=='play'&&!!G.me&&!!G.setup.pub`, '  and is there', SLOW);
+  /* one of them alone in the menus as the host of it (the others left while it waited): it begins */
+  ok(await D.E(`(()=>{const s0=startNight;let n=0;startNight=()=>{n++};Object.assign(LB,{host:true,solo:false,code:'ZZZZ',in:1,pubGo:0});pubOn(5);for(let i=0;i<5;i++)pubTick();startNight=s0;LB.code='';LB.host=false;pubOff();return n==1})()`), 'left alone with it in the menus, it begins');
   /* nobody at the page any more: no next one is started */
-  await X.E(`PB.used=-1e9;G.t=pubEndT()-.5`); const Y = X == E_ ? H : E_; await Y.E('PB.used=-1e9');
+  for (const P of [X, Y]) await P.E(`window.__away=1;PB.used=-1e9`); await (await X.E('LB.host') ? X : Y).E(`G.t=pubEndT()-.5`);
   await X.until(`G.phase=='menu'`, 'nobody at the page: at the end it leaves the game instead of starting another', SLOW);
   await close(D, E_, H);
 }

@@ -4,7 +4,7 @@
    - Whoever goes in first starts it; when it is over everyone sees the results for a moment and the next one starts by
      itself. Somebody who comes too near the end waits on the way in, sees the time, and is in the next one.
    - Nobody really there any more (the page hidden, or nothing touched for a long while): no next one is started. */
-const PB = {on: 0, off: 0, at: 0, wait: null, used: performance.now()};
+const PB = {idle: 0, again: 0, lag: 0, on: 0, off: 0, at: 0, wait: null, used: performance.now()};
 /* the server's clock in seconds (the page's own when it has not said) */
 const pubTime = () => (Date.now() + (PB.off || 0)) / 1000;
 /* the game's name and land in a few words */
@@ -67,7 +67,7 @@ const pubHere = () => !LB.solo && !!LB.code && !LB.gone && !!(LB.host ? LB.pub :
 /* is somebody really at this page? */
 for (const e of ['pointerdown', 'keydown', 'touchstart', 'pointermove', 'wheel']) addEventListener(e, () => { PB.used = performance.now() }, {passive: true, capture: true});
 const pubPad = () => { try { return [...navigator.getGamepads()].some(p => p && (p.buttons.some(b => b.pressed) || p.axes.some(a => abs(a) > .4))) } catch (e) { return false } };
-const pubIdle = () => document.hidden || performance.now() - PB.used > 6 * 60e3;
+const pubIdle = () => document.hidden || performance.now() - PB.used > 10 * 60e3;
 function pubNext() {
   const c = pubStartAt(pubTime(), LB.pn || 0);
   pubOn(c.n); PB.at = 0; playAgain();
@@ -79,7 +79,16 @@ function pubTick() {
     const s = max(0, ceil((PB.wait.at - performance.now()) / 1000));
     joinMsg(s > 2 ? 'Begins in ' + clk(s) : 'Beginning now...', 'wait'); $('goM').textContent = pubTxt(pubGame(PB.wait.n));
   }
+  /* waiting for the next one when the others left: this page has it now, so it begins (it is never left standing in
+     the menus) */
+  if (LB.host && LB.pub && !LB.solo && LB.code && !LB.pubGo && G.phase == 'menu') { if (++PB.idle > 3) { PB.idle = 0; pubOn(pubStartAt(pubTime(), LB.pn || 0).n); startNight() } return }
+  PB.idle = 0;
   if (!pubHere() || G.phase == 'menu') { PB.at = 0; pubEndUI(); return }
+  /* the next one is on and this page is still in the last one (its line was down as it began): in after them */
+  if (!LB.host && G.setup && G.setup.pub && LB.cfg && +LB.cfg.pn > +G.setup.pub.n && G.phase != 'cut' && !RS.hist) {
+    PB.lag = PB.lag || performance.now();
+    if (performance.now() - PB.lag > 8000) { const c = LB.code; PB.lag = PB.at = 0; pubEndUI(); LB.code = ''; menuScene(); joinCode(c); GOV.title = 'The public game'; goHead(); return }
+  } else PB.lag = 0;
   const end = G.winner || G.phase == 'rise' || G.phase == 'res';
   if (!end) { PB.at = 0; pubEndUI(); return }
   if (!PB.at) PB.at = performance.now() + PUB_REST * 1000;
@@ -110,6 +119,13 @@ function pubEndUI(s) {
   if (m.left == null || m.pn == null) { PB.wait = null; return }
   LB.jt0 = Date.now(); PB.wait = {n: pubStartAt(pubTime() + (+m.left || 0), +m.pn || 0).n, at: performance.now() + clamp(+m.left || 0, 0, 3600) * 1000}; pubTick();
 } }
+/* the one we were on the way to closed or filled up just now: the server knows where to go instead */
+{ const n0 = Net.on.no; Net.on.no = m => {
+  const pub = GOV.title == 'The public game' && LB.joining && pView == 'go' && G.phase == 'menu' && (m.why == 'none' || m.why == 'full') && PB.again < 3;
+  if (!pub) { n0(m); return }
+  PB.again++; joinStop(); LB.code = ''; Net.room = null; setTimeout(() => { if (pView == 'go' && !LB.code && !LB.joining && G.phase == 'menu') pubFind() }, 1200);
+} }
+{ const p0 = $('cPub').onclick; $('cPub').onclick = PBL.onclick = () => { PB.again = 0; p0() } }
 { const s0 = joinStop; joinStop = (...a) => { PB.wait = null; return s0(...a) } }
 /* the way in says which game it is */
 { const g0 = goHead; goHead = bad => {
