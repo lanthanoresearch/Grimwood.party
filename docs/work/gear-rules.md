@@ -1,7 +1,31 @@
 # Stream: gear-rules (what you wear and carry works as you would expect)
 
-Owner message 133 (verbatim in docs/OWNER_REQUESTS.md; read it whole). This spec has its gear and character screen parts.
+Owner messages 133 and 134 (verbatim in docs/OWNER_REQUESTS.md; read them whole). This spec has their gear and character screen parts.
 mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the HUD, chat when dead, brightness, pitch black.
+
+## The character screen: one place for one kind of thing (message 134; this shapes everything below)
+- One list per kind of thing. Looking for a hat, you go to Head and every hat is there. No second menu elsewhere with other
+  hats. Kinds, as few as make sense: Body, Face and hair, Head, Mask, Top, Over it, Hands, Legs, Feet, In your hands, Belt.
+- Each list has the ordinary things, then a marked section "Power items": the ones that do a lot (Head: helmet, night
+  vision goggles, heat vision goggles; clothing: ghillie suit, thermal cloak...; In your hands: the guns, heat decoy; Belt:
+  first-aid kit...). You pick BOTH: an ordinary one and, if you like, a power one. Both picks are plainly marked, and it is
+  plain which one you wear in a game with power items and which one without.
+- A game that allows power items uses the power pick, otherwise the ordinary one: with guns not allowed you still have your
+  second choice. Clothing, power clothing too, is allowed practically always. The host's choice: power items allowed or
+  not, in the setup screen (this stream owns that row: it takes over the "start kit" choice, sKit / opt.kit, which old
+  setups still carry: anything = allowed, no guns = guns not allowed, basics and torch only = not allowed). What is found in
+  the woods is a separate matter (the amounts, mode-rules.md).
+- The helmet and hat rule below is this same rule: hat picked, helmet picked as power item: in a game you wear the helmet
+  and no hat; without power items the hat. The hat is kept in the character screen and shown greyed while the helmet is on.
+- Simple to use with a thumb: few taps, no scrolling sideways through a dozen tabs, no explaining sentences. The person in the
+  picture always wears what you are looking at.
+- "None" is always a choice and always gives something: bare hands, bare head, barefoot.
+  Barefoot: the quietest and the best footing of all, and the least protection. Gloves (new: a few kinds): protect the hands,
+  cost some feel (hands work slower, less grip). Everything worn protects by its own amount against what makes sense for
+  it (claws, cold, thorns and rocks underfoot, falls) and costs something (heat, noise, speed, being seen). Show it by the
+  stats, balance it with scripts/test-builds.mjs so there is no single best outfit. Real bare feet and gloved hands, modelled
+  to the same bar as everything else (stream/looks works on hands: keep yours in its own file).
+- Saved people from before load with the same look and kit.
 
 ## Goggles
 - Night vision goggles switch on and off while worn (a key, a touch button that is there only while you wear them, a line in
@@ -41,7 +65,8 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   here) and THE THING YOU HAVE PICKED (its own name, picture and its own plain numbers: a gun shows range, damage, rounds it
   holds, how fast it fires; a light how far and how long; a helmet what it stops; and so on). The second part has no up/down
   amounts and must never read as a bonus to the person: a gun found in the woods is exactly as good as this one.
-  It changes when another thing is picked or tapped. No explaining sentences (message 108 still holds).
+  It changes completely when another thing is picked or tapped: only the numbers that thing has, never a gun's numbers at
+  zero or empty while no gun is picked. Remove gun, light and decoy rows from YOU. No explaining sentences (message 108 still holds).
 
 ## A woman's body
 - Choosing it makes a significant difference: clearly slower, less strong, less agile (speed, strength, footing, and what
