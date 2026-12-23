@@ -1,7 +1,7 @@
 // The character screen as a new player meets it (docs/work/show-stats.md): on an upright phone all three body sliders are in
 // sight when it opens and a real finger moves the stats; no achievement card covers the stats on a phone, it comes when you
-// are done; a mark fades as it is (a lost piece of a bar never lights up as if it had come back); an empty gun's own
-// blow is what "Hit" says. Saves pictures. Usage: node scripts/test-stats-feel.mjs [outDir] [only=phone-390-t1|computer...]
+// are done; a mark fades as it is (a lost piece of a bar never lights up as if it had come back); what you
+// hold moves nothing here. Saves pictures. Usage: node scripts/test-stats-feel.mjs [outDir] [only=phone-390-t1|computer...]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -50,21 +50,19 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
 if ('computer'.includes(only)) {
   const {b, c, p, E, draw} = await open(1280, 720, false);
   await E(`ME.ap=cleanAp({st:0});openCust('kit');0`); await p.waitForTimeout(900); await draw();
-  await E(`setAp({...ME.ap,st:1});clearTimeout(STP.settle);0`); await p.waitForTimeout(900);
+  await E(`setAp({...ME.ap,ol:5});clearTimeout(STP.settle);0`); await p.waitForTimeout(900);
   /* the moment the marks go: what each bar shows as solid, frame by frame */
   const solid = `JSON.stringify([...document.querySelectorAll('.st')].filter(r=>{const q=r.querySelector('.sb1'),cs=getComputedStyle(q);return parseFloat(cs.opacity)>.02&&q.getBoundingClientRect().width>2&&!q.classList.contains('gone')&&!r.matches('.good')}).map(r=>r.dataset.k))`;
   await p.locator('#spanel').screenshot({path: `${out}/fade-0-marked.png`});
-  await E(`STP.base=STP.now;statsUI();clearTimeout(STP.tidy);0`);
+  await E(`setAp({...ME.ap,ol:0});clearTimeout(STP.tidy);0`);
   for (const ms of [40, 120, 200]) {
     await E(`for(const a of document.getAnimations())if(a instanceof CSSTransition){a.pause();a.currentTime=${ms}};0`);
     const L = JSON.parse(await E(solid)); ok(!L.length, `${ms} ms into the fade no lost piece is solid` + (L.length ? ': ' + L : '')); await p.locator('#spanel').screenshot({path: `${out}/fade-${ms}.png`});
   }
   await E(`for(const a of document.getAnimations())if(a instanceof CSSTransition)a.finish();0`); ok(!+await E(`[...document.querySelectorAll('.sb1,.std')].filter(e=>getComputedStyle(e).opacity>0).length`), 'nothing of the marks is left after it');
   await E(`statsTidy();0`); await p.locator('#spanel').screenshot({path: `${out}/fade-end.png`});
-  for (const [st, k] of [[5, 'revolver'], [6, 'shotgun']]) {
-    await E(`setAp({...ME.ap,st:${st}});0`); const s = JSON.parse(await E(shown));
-    ok(+s.hit == +await E(`MON_MELEE.${k}`) && +s.shot == +await E(`MON_GUN.${k}`), `${k}: Hit ${s.hit} is the empty gun's blow, Gun hit ${s.shot} the loaded one's`);
-  }
+  /* what you hold has no numbers here (owner message 149) */
+  { const a = await E(shown); await E(`setAp({...ME.ap,st:6,so:2});0`); ok(await E(shown) == a && !/"(hit|shot|mag|glow|lure|ties)"/.test(a), 'a gun and a first-aid kit move none of your stats, and have no lines') }
   await p.waitForTimeout(400); await p.screenshot({path: `${out}/desk-shotgun.png`});
   await p.keyboard.press('Tab'); await E(`document.querySelector('#ctabs [aria-selected=true]').focus();0`); await p.waitForTimeout(200); await p.locator('.ctabs').screenshot({path: `${out}/tab-focus.png`});
   await b.close();

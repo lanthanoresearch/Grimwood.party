@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23l', date: '2026-12-23', title: 'Your phone and your computer, each their own way', items: [
+    'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
+    'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',
+    'Your stats always count from an average person, so you can see at a glance which choice is better.',
+    'Only your own stats are shown, without numbers for guns, lights and bandages.'
+  ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',
     'The monster has its own part of game setup: who plays it, how strong it is, when it wakes and if it sees heat.',
