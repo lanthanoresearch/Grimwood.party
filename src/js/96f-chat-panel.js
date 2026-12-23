@@ -35,7 +35,7 @@ const chpOpen = (tab, id, open) => {
   B.onclick = () => chpShow(chatGame() ? 'game' : 'friends');
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
-  const T = mk('button', 'chT', 'ic cht', svg('chat') + '<i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
+  const T = mk('button', 'chT', 'ic cht', svg('chat') + '<kbd id="chTk" hidden></kbd><i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
   T.onclick = () => { if (chatNight() && typeof phOpen == 'function') { if (PH.st == 'type' || PH.st == 'up') phClose(); else phOpen('type') } else chpShow('game') };
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
   for (const X of [V, M]) {
@@ -116,11 +116,11 @@ function chpGame(B) {
   if (!CHAT.L.length) log.append(el('p', 'chempty', !chatGame() ? 'Join a game with other people to chat with them.' : why ? '' : 'Nothing said yet. Say hello to the others in this game.'));
   let last = '';
   for (const l of CHAT.L) {
-    const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
+    const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
     if (l.id != last) {
       const h = el('div', 'chmh');
       /* a name opens that person's menu (add friend, block, report) */
-      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } if (l.k == 'dead') h.append(el('span', 'chtag', 'dead')); h.append(el('time', null, chTime(l.at))); r.append(h) }
+      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
     if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
@@ -136,9 +136,9 @@ function chpGame(B) {
     else if (chatGame()) B.append(chpNote(why, btn));
     return;
   } else {
-    B.append(chpComposer('g', chatDead() ? 'Say something to the dead' : 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
+    B.append(chpComposer('g', 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
   }
-  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked. Tap a name to block or report.' + (chatNight() ? ' The dead only talk to the dead.' : '')));
+  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked. Tap a name to block or report.'));
 }
 const dmLast = id => { const T = dmThread(id); return T[T.length - 1] };
 function chpFriends(B) {
@@ -195,10 +195,11 @@ function chpVoice(B) {
     const row = (label, c) => { const r = el('div', 'chvr'); r.append(el('span', null, label), c); return r };
     me.append(row('Voice chat', seg('Voice chat', [[1, 'On'], [0, 'Off']], vcs('voice') ? 1 : 0, v => vcSet('voice', v))));
     if (vcs('voice')) {
-      me.append(row('Talk', seg('Talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false; if (v == 'open' && VC.live) vMic() })));
+      me.append(row('Talk', seg('Talk', VMODES, vcs('mode'), v => { vModeSet(v); if (v == 'open' && VC.live) vMic() })));
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : 'Hold ' + (DEV == 'touch' ? 'the mic button' : keyName(pttKey())) + ' to talk. ' + (VC.mic ? 'Your microphone is on, but nothing is sent until you do.' : 'Your microphone is off.');
+      const tap = vcs('mode') == 'tap';
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (tap ? 'Tap' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey())) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -214,7 +215,7 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players, encrypted.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
@@ -293,38 +294,51 @@ function chatButtons() {
   }
   $('chBn').textContent = n; $('chBn').hidden = !n;
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
-  const play = typeof playing == 'function' && playing() && !paused && $('pause').hidden;
-  T.hidden = panel || !play || !game || DEV != 'touch' || !!chatWhy();
-  $('chTn').textContent = CHAT.unread; $('chTn').hidden = !CHAT.unread;
+  const play = !chatDead() && typeof playing == 'function' && playing() && !paused && $('pause').hidden;
+  /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
+     with the key that takes the phone out. Never the words themselves (owner msg 116) */
+  const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey());
+  T.hidden = panel || !play || !game || !!chatWhy() || DEV != 'touch' && !tn;
+  if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
+  T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
+  const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
+  N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', tn ? 'Chat, ' + tn + ' new' : 'Chat');
   /* the mic button: phones during a night; everyone in the lobby and on the results */
-  V.hidden = !VC.live || panel || busy || !(play && DEV == 'touch');
+  /* ... and with a keyboard or a controller while you are talking (or the microphone is starting for it): the button is what says so (owner msg 130) */
+  V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits());
+  V.classList.toggle('kb', DEV != 'touch');
   V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
 }
+const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
+function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }
+/* the microphone is on its way: a press (or an open mic) waits for the device */
+const vWaits = () => VC.live && !VC.mic && !!VC.micAsk && vMicWant();
 function vMeUI() {
   const V = $('vB'), M = $('vM'); if (!V) return;
   const open = vcs('mode') == 'open', muted = open && VC.selfMute;
+  const tap = vcs('mode') == 'tap';
+  const lab = open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : tap ? VC.ptt ? 'Stop talking' : 'Start talking' : 'Hold to talk';
   V.classList.toggle('on', VC.talk); V.classList.toggle('muted', muted);
   M.classList.toggle('on', VC.talk); M.classList.toggle('muted', muted);
-  /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. Between presses a small
-     light on the icon shows the microphone is on (it goes off with it, a while after the last use) */
-  const wait = !VC.mic && !!VC.micAsk && (open || VC.ptt), on = !!VC.mic && !muted;
-  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey());
+  /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
+     is the microphone being on */
+  const wait = vWaits(), on = !!VC.mic && !muted;
+  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
   for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
-  M.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
+  M.setAttribute('aria-label', lab);
   V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + say + '</span>';
-  V.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
+  V.setAttribute('aria-label', lab);
   vListUI(); chatButtons();
 }
-/* names of the people whose voice reaches you while they talk (and you) */
+/* names of the people whose voice reaches you while they talk */
 function vListUI() {
   const T = $('vT'); if (!T) return;
-  const rows = [];
-  if (VC.live && VC.talk) rows.push(['You', 'me']);
-  /* (a night on a computer has no mic button to say it) */
-  else if (VC.live && VC.ptt && !VC.mic && VC.micAsk && DEV != 'touch') rows.push(['Mic starting', 'me']);
-  for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, P.rule == 'flat' && chatNight() ? 'dead' : '']);
+  const rows = [], night = chatNight();
+  /* never during a night (owner msg 121): you hear people or you do not. Your own talking shows on the mic button, for
+     you and nowhere else (owner msg 130) */
+  if (!night) for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, '']);
   T.textContent = '';
   for (const [n, c] of rows) { const r = el('p', c); r.innerHTML = svg('mic'); r.append(el('span', null, n)); T.append(r) }
   if (!$('chP').hidden && CHP.tab == 'voice') { clearTimeout(vListUI.t); vListUI.t = setTimeout(() => chpDraw(), 120) }
@@ -354,16 +368,17 @@ function drawVoiceSet(p) {
   p.append(setHead('Text chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Game chat is for players 18 and over.' : 'Game chat waits for the age question.'));
   else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
-    togCtl('Show new messages during a night', !!vcs('feed'), sv('feed'), 'The phone in your hand lifts into view for a moment when someone writes. Off: it only beeps.'),
-    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out the phone in your hand during a night, to text the others. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
+    togCtl('Show new messages during a night', !!vcs('pop'), sv('pop')),
+    togCtl('Show new messages in the lobby', !!vcs('feed'), sv('feed')),
+    setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out your phone during a night. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
   p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
   else {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
-      p.append(segCtl('How you talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false }, 'Push to talk sends only while you hold the key or the mic button; the microphone turns on with the first press and off again when you have not talked for a while. An open mic stays on and sends whenever you speak.'));
-      p.append(setRow('Push to talk key', keyCapBtn('key', pttKey), 'Hold it to talk. On a phone, hold the mic button.'));
+      p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'Hold: you are heard while you hold the key or the mic button. Tap: once to start, once more to stop. The microphone is off in between. Open mic: it stays on, and you are heard whenever you speak.'));
+      p.append(setRow('Talk key', keyCapBtn('key', pttKey), 'On a phone, use the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
         btnCtl('Hear how you sound', VC.test ? 'Listening...' : 'Test', () => vTest(), 'Speak for three seconds, then hear yourself as the others will.', svg('mic')),

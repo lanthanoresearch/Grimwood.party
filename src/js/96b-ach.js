@@ -326,9 +326,12 @@ function achEnd(N, me, R) {
   if (N.late) achGet('so_late');
   if (s.open) achGet('so_open');
   const dawn = R.w == 'dawn';
+  /* a night that ended because players left it or lost their connection is nobody's win, and someone leaving the game is
+     nobody's kill (94c-leave) */
+  if (R.w == 'mleft' || R.w == 'away') return;
   if (m) {
     achCount('monn');
-    const won = R.w == 'monster';
+    const won = R.w == 'monster' && P.some(x => !x.ok && x.how != 'left');
     if (won) { achGet('m_sweep'); if (R.t < (R.len || G.len || 1e9) / 2) achGet('m_fast'); if (M.length >= 2) achGet('m_pack') }
     if (dawn && m.ok) {
       if (!m.k) achGet('x_veg');
@@ -342,7 +345,8 @@ function achEnd(N, me, R) {
   /* you saw the morning */
   achGet('s_1'); achCount('surv');
   const others = P.filter(x => x !== p);
-  if (P.length >= 3 && others.every(x => !x.ok)) achGet('s_last');
+  const L = others.filter(x => x.how != 'left');
+  if (L.length >= 2 && L.every(x => !x.ok)) achGet('s_last');
   if (P.length >= 3 && P.every(x => x.ok)) achGet('s_all');
   if (!N.lit) achGet('s_dark');
   if (!N.held) achGet('x_empty');

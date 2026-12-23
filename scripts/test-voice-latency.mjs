@@ -15,8 +15,9 @@
 //   open-first   open mic, a first word after 1.2 s of silence (the gate has to open)
 //   open-cont    open mic, syllables in running speech (the gate stays open)
 //   ptt-press    push to talk pressed while already speaking (press -> heard)
-//   ptt-cold     the first press of a game, or one after a long silence: the microphone opens on it (here that takes no
-//                time of its own; a real one adds what the device needs to start)
+//   ptt-cold     the first press of a game
+//                (every press opens the microphone and letting go closes it; here that takes no time of its own, a real
+//                one adds what the device needs to start)
 //   ptt-speak    push to talk held, then a word starts
 // Prints milliseconds (median, min-max) per stage, and the receive side's jitter buffer from getStats.
 // The machine running this is often very busy: compare runs made on the same machine; the in-graph numbers (in ->
@@ -133,8 +134,7 @@ if (await A.E(`typeof vIsHp=='function'`)) {
 }
 /* both open mic (Hollis's generator stays silent, so her gate never opens; her microphone being open is what puts the
    echo-cancel loop in) */
-/* (nor does the microphone close for want of use while this measures) */
-for (const P of [A, B]) await P.E(`{const k=vMicKeep;vMicKeep=l=>{k(l);VC.keepMs=1e9}}vcSet('mode','open');vcSet('mask','off');vcSet('ec',${process.env.LOOP === '0' ? 0 : 1});0`);
+for (const P of [A, B]) await P.E(`vcSet('mode','open');vcSet('mask','off');vcSet('ec',${process.env.LOOP === '0' ? 0 : 1});0`);
 await A.until(`VC.live&&!!VC.mic&&!!window.__gen`, 'voice on with the generator microphone (Wren)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on (Hollis)');
 await B.until(`(VC.peers.get(${JSON.stringify(idA)})||{pc:{}}).pc.connectionState=='connected'&&!!VC.peers.get(${JSON.stringify(idA)}).src`, 'Hollis connected to Wren', 90000);
@@ -231,7 +231,7 @@ for (const mask of MASKS) {
     }
     return presses;
   }))});
-  /* push to talk, the first press after the microphone was closed (a new night, a new game) */
+  /* push to talk, a first press after a longer rest */
   if (mask == MASKS[0]) rows.push({mask, ...(await measure('ptt-cold', async () => {
     const presses = [];
     for (let k = 0; k < Math.min(REPS, 4); k++) {
@@ -240,7 +240,6 @@ for (const mask of MASKS) {
       presses.push(await A.E(PRESS));
       await sleep(700); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
     }
-    await A.until(`!!VC.mic`, 'the microphone open again'); await A.E(PROBES_A);
     return presses;
   }))});
   /* push to talk held, then a word (also shows whether the jitter buffer is still swollen from the cases above) */

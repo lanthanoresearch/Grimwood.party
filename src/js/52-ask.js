@@ -26,7 +26,7 @@ function askFor(e) {
   const f = dirOf(e.look);
   let best = null, bd = ASK_R;
   for (const h of hunters()) {
-    if (h === e || !alive(h) || h.state != 'ok' || h.ask) continue;
+    if (h === e || !alive(h) || h.state != 'ok' || h.ask || h.away /* disconnected: nobody there to answer (94c-leave) */) continue;
     const v = sub(h.pos, e.pos), d = hypot(v[0], v[2]);
     if (d > bd || abs(v[1]) > 1.6 || (d > .7 && (v[0] * f[0] + v[2] * f[2]) / d < .35)) continue;
     const a = askable(e, h);
@@ -36,10 +36,16 @@ function askFor(e) {
 }
 
 function askStart(e, h, sl) {
-  if (!h || h.ask || !h[sl] || !alive(h)) return;
+  if (!h || h.ask || h.away || !h[sl] || !alive(h)) return;
   h.ask = {by: e.id, sl, k: h[sl].k, t: 0, dec: h.ai ? .8 + random() * 1.1 : 0};
   e.asking = h.id;
   emit('ask', {a: e.id, b: h.id, k: h[sl].k});
+}
+
+/* asked or asking, and disconnected: it is dropped without an answer (nobody 'keeps the axe') */
+function askDrop(e) {
+  if (e.ask) { const r = entById(e.ask.by); if (r) r.asking = null; e.ask = null }
+  if (e.asking != null) { const h = entById(e.asking); if (h && h.ask && h.ask.by == e.id) h.ask = null; e.asking = null }
 }
 
 function askEnd(h, ok) {

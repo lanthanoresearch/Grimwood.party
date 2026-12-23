@@ -10,7 +10,7 @@
 //     "Default female" ~29 ms; a plain 2048 window was 40), and stays clean (as periodic as the voice that went in).
 //   - The microphone gate (the same file): opens within 2 ms of the first sound, holds through the gaps between
 //     words, closes after them, lets a key click through only briefly, and push to talk acts within one block.
-//   - Its echo watch: the others' voices coming back into the microphone are noticed within 10 s of talk; people
+//   - Its echo watch: the others' voices coming back into the microphone are noticed within 10 s of talk (short presses add up); people
 //     talking over each other, or taking turns, for 20 minutes are not taken for an echo.
 // Writes before/after WAV files to .shots-voice/ to listen to.
 // Usage: node scripts/test-voice-mask.mjs
@@ -187,15 +187,19 @@ const lastAbove = (y, v) => { for (let i = y.length - 1; i >= 0; i--) if (Math.a
      here: only the loudness counts) */
   const talker = g => { let left = 0, lv = 0, k = 0, e = 0; return () => { if (left-- <= 0) { k++; const on = k % 2; lv = on ? .25 + rnd() * .75 : 0; left = SR * (on ? .08 + rnd() * .2 : rnd() < .2 ? .3 + rnd() * 1.2 : .03 + rnd() * .1) } e += (lv - e) * .002; return e * (rnd() - .5) * g } };
   /* seconds of (microphone, played) made by f; when the watch says echo */
-  const watch = (sec, f) => {
+  const watch = (sec, f, held) => {
     const g = new Gate({processorOptions: {mode: 'open', en: true, sens: .5, ew: true}}), out = [new Float32Array(128)]; let at = 0;
     g.port = {postMessage: d => { if (d.echo && !at) at = i * 128 / SR }}; let i = 0;
-    for (; i < sec * SR / 128 && !at; i++) { const m = new Float32Array(128), p = new Float32Array(128); for (let k = 0; k < 128; k++) f(m, p, k, i * 128 / SR); g.process([[m], [m], [p]], [out]) }
+    for (; i < sec * SR / 128 && !at; i++) { const m = new Float32Array(128), p = new Float32Array(128); for (let k = 0; k < 128; k++) f(m, p, k, i * 128 / SR); if (held) { g.en = held(i * 128 / SR); if (!g.en) m.fill(0) } g.process([[m], [m], [p]], [out]) }
     return at;
   };
   const D = Math.round(.12 * SR), ring = new Float32Array(D); let w = 0, o = talker(.8);
   const t = watch(40, (m, p, k) => { p[k] = o(); m[k] = ring[w] * .4 + (rnd() - .5) * .002; ring[w] = p[k]; w = (w + 1) % D });
   ok(t > 0 && t <= 10.1, 'the others heard by the microphone are noticed after ' + t.toFixed(1) + ' s of talk');
+  /* the microphone is closed between presses: short presses add up */
+  o = talker(.8); ring.fill(0);
+  const t2 = watch(60, (m, p, k) => { p[k] = o(); m[k] = ring[w] * .4 + (rnd() - .5) * .002; ring[w] = p[k]; w = (w + 1) % D }, s => s % 5 < 3);
+  ok(t2 > 0 && t2 <= 25, 'also over presses of 3 s with the microphone closed in between (' + t2.toFixed(1) + ' s)');
   o = talker(.8); let u = talker(.6);
   ok(!watch(600, (m, p, k) => { p[k] = o(); m[k] = u() + (rnd() - .5) * .002 }), 'talking over each other for 10 minutes is not taken for an echo');
   o = talker(.8); u = talker(.6);

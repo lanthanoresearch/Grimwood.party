@@ -1,9 +1,9 @@
 // Voice when nobody (or not everybody) is talking: what it costs and when the microphone is on.
 // Three real pages in one headless Chromium through server/server.js, each with a generator for a microphone (a buzzy
 // voice, silent until the test says so); every microphone the game opens is counted and watched.
-//   - the microphone stays closed until it is used: not on joining, only on the first press of push to talk; it stays
-//     open between presses, closes after a while unused, on mute, on a hidden page and on leaving, and the button
-//     shows whether it is on
+//   - the microphone is open only while you talk: not on joining, only from a press to letting go (hold) or to the
+//     second tap (tap); it closes on mute, on a hidden page and on leaving, a tap or press does not outlive any of
+//     them, and the button shows whether it is on
 //   - voice switched off, or the game left, while the microphone is still opening (the browser's question, a slow
 //     phone): it is let go of the moment it comes; switched on again meanwhile, one microphone and no more
 //   - a silent connection is cheap (a few packets a second), before anyone has talked, between words, after the
@@ -53,8 +53,7 @@ async function player(name) {
   await p.waitForFunction(() => window.__E, null, {timeout: 300000}); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
-  /* (the microphone's rest is shortened to 6 s, so the test need not wait two minutes) */
-  await E(`ME.name=${JSON.stringify(name)};S.tut=1;audioInit();AU.ctx.resume();window.__AU=AU;window.__keep0=0;{const k=vMicKeep;vMicKeep=l=>{k(l);window.__keep0=VC.keepMs;VC.keepMs=6000}}0`);
+  await E(`ME.name=${JSON.stringify(name)};S.tut=1;audioInit();AU.ctx.resume();window.__AU=AU;0`);
   const until = async (x, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(100) } ok(false, name + ': ' + what); log('  ', name, await E(DUMP)); return false };
   const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:pttKey()}));0`);
   return {name, p, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`), mics: () => p.evaluate(() => window.__mics())};
@@ -102,17 +101,31 @@ try {
   ok(await A.E(`$('vM').classList.contains('live')&&/Talking/.test($('vM').textContent)`), 'the button says so');
   r = await rate(A, 5000); ok(r.pps > 85, 'talking: ' + show(r));
   const l = await rate(B, 3000); ok(l.jb < SWOLLEN, `the listener's jitter buffer stays small after a first press (${l.jb.toFixed(0)} ms)`);
-  await A.up(); await A.until('!VC.talk', 'the key is up'); await sleep(600);
-  ok(await A.E(`!!VC.mic&&$('vM').classList.contains('live')&&!/Talking/.test($('vM').textContent)`), 'between presses the microphone stays on, and the button shows it');
+  await A.up(); await A.until('!VC.mic', 'letting go closes the microphone', 5000);
   r = await rate(A, 3000); ok(cheap(r), 'the key is up (still speaking): ' + show(r)); ok(!(await hears(B, A)), 'and nothing of it is heard');
-  await A.until('!VC.mic', 'the microphone closes when it has not been used for a while', 30000);
-  let m = await A.mics(); ok(m[0] == 1 && m[1] == 0, 'unused, it is off again (opened ' + m[0] + ', on ' + m[1] + ')');
+  let m = await A.mics(); ok(m[0] == 1 && m[1] == 0, 'let go, it is off again (opened ' + m[0] + ', on ' + m[1] + ')');
   ok(!(await A.E(`$('vM').classList.contains('live')`)), 'and so is its light on the button');
-  ok(await A.E('__keep0>=25000'), 'in a real game it stays ready for ' + (await A.E('__keep0')) / 1000 + ' s (this kind of device)');
-  r = await rate(A, 5000); ok(cheap(r), 'after that: ' + show(r));
   await A.down(); ok(await hear(B, A), 'the next press opens it again and is heard');
   const l2 = await rate(B, 4000); ok(l2.jb < SWOLLEN, `with the jitter buffer still small (${l2.jb.toFixed(0)} ms)`);
   ok(await A.E('VC.negs||0') == negs && await B.E(`[...VC.peers.values()].map(P=>P.sid).join()`) == ids, 'no connection was made again or renegotiated for any of it');
+  await A.up(); await A.until('!VC.mic', 'and it closes it', 5000);
+
+  /* ---------- tap to start, tap to stop ---------- */
+  const tap = async () => { await A.down(); await A.up() };
+  await A.E(`vModeSet('tap');0`); await sleep(500); ok((await A.mics())[1] == 0, 'tap: no microphone before the first tap');
+  await tap(); ok(await hear(B, A), 'one tap, and you are heard without holding anything'); await sleep(1500);
+  ok(await A.E(`VC.talk&&!!VC.mic&&/Talking/.test($('vM').textContent)`), 'and go on being heard; the button says so');
+  ok(await A.E(`![...$('vT').children].some(p=>/You|Mic/.test(p.textContent))`), 'nothing but the button says you talk');
+  await tap(); await A.until('!VC.mic&&!VC.talk', 'the second tap closes the microphone', 5000); ok((await A.mics())[1] == 0, 'tapped off: no microphone');
+  await tap(); await A.until('VC.talk', 'tapped on again'); await A.E(`dispatchEvent(new Event('blur'));0`); await A.until('!VC.mic&&!VC.ptt', 'another window: tapped off', 5000);
+  await tap(); await A.until('VC.talk', 'tapped on again'); await A.E(`voiceStop();voiceStart();0`); await sleep(1500);
+  ok((await A.mics())[1] == 0 && !(await A.E('VC.ptt||VC.talk||!!VC.micAsk')), 'voice off and on: a tap does not outlive it');
+  /* the microphone comes after the second tap: not taken */
+  await A.E(`window.__umDelay=1500;0`); await tap(); await sleep(200); ok(await A.E(`/Mic starting/.test($('vM').textContent)`), 'tapped, and the button says the microphone is starting');
+  await tap(); await sleep(2500); ok((await A.mics())[1] == 0 && !(await A.E('!!VC.mic||VC.talk')), 'tapped off before it came: it is let go of');
+  await A.E(`window.__umDelay=0;vModeSet('ptt');0`);
+  await A.E(`vMic();0`); await sleep(800); ok((await A.mics())[1] == 0, 'and nothing else in the game can open it');
+  await A.down(); ok(await hear(B, A), 'back to holding the key');
 
   /* ---------- someone who should not hear me costs nothing ---------- */
   await A.E(`for(const P of VC.peers.values())pplSet(P.id,'mv',1);vSendAll();0`); await sleep(1200);
@@ -148,14 +161,14 @@ try {
   await sleep(1500); r = await rate(A, 6000); ok(cheap(r), 'open mics in a quiet moment: ' + show(r));
 
   /* ---------- mute, a hidden page ---------- */
-  await C.E(`VC.selfMute=true;0`); await C.until('!VC.mic', 'muted, the microphone goes off after a while', 30000); ok((await C.mics())[1] == 0, 'muted: off');
+  await C.E(`VC.selfMute=true;0`); await C.until('!VC.mic', 'muted, the microphone goes off', 5000); ok((await C.mics())[1] == 0, 'muted: off');
   await B.E(`Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`); await sleep(300);
   ok((await B.mics())[1] == 0, 'a hidden page keeps no microphone');
   await B.E(`Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`);
   await B.until('!!VC.mic', 'and an open mic is back with the page');
 
   /* ---------- switched off or left while the microphone is still opening ---------- */
-  await A.E(`vcSet('mode','ptt');vMicStop();window.__umDelay=2500;0`); await sleep(500);
+  await A.E(`vModeSet('ptt');window.__umDelay=2500;0`); await A.until('!VC.mic', 'from an open mic to holding the key: off', 5000);
   let n0 = (await A.mics())[0];
   await A.down(); await sleep(300); ok(await A.E(`$('vM').classList.contains('wait')`), 'while it is still opening the button says so');
   await A.up(); await A.E(`vcSet('voice',0);0`); await A.until('!VC.live', 'voice is off'); await sleep(4000);

@@ -171,7 +171,9 @@ where he can tell where things are or stuff a little bit better."
 - A heat decoy dropped by a hunter can fool the creature's heat sight and its AI (gear.md).
 - The scarf gives a hunter a tiny extra chance not to have the neck ripped out. Built (46c scarfSave, MC.scarf): when the creature
   finishes someone at the head or the throat, a worn scarf gives a 9% chance the teeth catch in it: they are dropped
-  alive (18 life), once a night. Test: test-monster-stomps.mjs.
+  alive (18 life), once a night. Test: test-monster-stomps.mjs. The chance is SCARF_SAVE (39b-gear); the Protection stat and
+  the character screen show exactly what is rolled (39b biteGuard: the scarf, or a hard hat or mask at the head if better;
+  test-gear.mjs checks the two agree).
 
 ## Added later (owner message 93)
 - Done in 40-sim.js/90-menu-ui.js/94-play-flow.js: Normal monster life 700 (Weak 400, Tough 1100, Ridiculous 2500: "Monster

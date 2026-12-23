@@ -285,7 +285,8 @@ function voiceGateWorklet() {
       const a = inputs[0] && inputs[0][0], det = (inputs[1] && inputs[1][0]) || a, n = out.length, sr = this.sr;
       /* no microphone plugged in and nothing fading out: silence */
       if (!det && !a && !this.g) { out.fill(0); this.pw = 0; this.hold = 0; if (this.talk) { this.talk = false; if (this.port) this.port.postMessage({talk: false}) } return true }
-      if (this.ew && det) this.eWatch(det, inputs[2] && inputs[2][0], n); else if (this.ec || this.eb) this.eReset();
+      /* (between presses the microphone is closed: the watch waits and goes on with the next one) */
+      if (!this.ew) { if (this.ec || this.eb) this.eReset() } else if (this.en && det) this.eWatch(det, inputs[2] && inputs[2][0], n);
       const open = this.mode == 'open', thr = Math.max(this.floor * 2.6, .025 - .022 * this.sens), thr2 = thr * thr;
       const HOLD = .45 * sr, SHORT = .08 * sr, SPEECH = .07 * sr;
       let pw = this.pw, hold = this.hold, loud = this.loud, g = this.g;

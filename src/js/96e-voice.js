@@ -8,9 +8,10 @@
    - Who hears whom in a night: the living hunters are heard by the other people near them; a monster (any kind,
      alive or dead) is not a voice participant at all (owner msg 94: "they roar and that's it"): its voice is off for
      the night, it does not hear the hunters, and every page hangs up on it until the results (the server also
-     refuses voice signalling to and from it); the dead talk among the dead and still hear the living from where
-     they watch.
-   - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
+     refuses voice signalling to and from it); the dead say nothing until the night is over (owner msg 132) and still
+     hear the living from where they watch.
+   - Hold to talk (default; B, or the mic button on a phone), tap to start and tap to stop (owner msg 130), or an open
+     mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
    - What you would not be heard by is not even sent (that connection carries silence).
    - Live, not recorded then sent (owner msg 100): the connection and the track stay up the whole game and only the
@@ -22,21 +23,22 @@
      a hidden page say, makes the connection again, vJb). Opus goes out in 10 ms packets while you talk and
      skips silence (about 5 tiny packets a second then, so a full game of quiet players costs next to nothing);
      the listener asks for the smallest jitter buffer; push to talk acts within 3 ms.
-   - The microphone is open only while voice is being used (vMicTick): from the first press of push to talk, or with
-     an open mic, until some time after the last use. An open microphone shows the recording light, and on a phone
-     (or a Bluetooth headset) it turns all sound into call sound.
+   - The microphone is open only while you talk (vMicWant, vMicTick): from the press to letting go (or to the second
+     tap), or all the time with an open mic that is not muted. Never by itself, never when dead, away or out of the
+     game. An open microphone shows the recording light, and on a phone (or a Bluetooth headset) it turns all sound
+     into call sound.
      The echo-cancel loop (vOut), which costs the listener 65-100 ms, runs only where and while it is needed.
      scripts/test-voice-latency.mjs measures it end to end. */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, micGen: 0, usedAt: 0, chain: null, talk: false, ptt: false, selfMute: false, level: 0, floor: .004,
   ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
 const VOICE_R = 40;                       // metres: beyond this you hear nobody
 const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.own == id) || null : null);
-/* may speaker s be heard by listener l right now: 'flat' (lobby, the dead), 'near' (in the woods) or '' */
+/* may speaker s be heard by listener l right now: 'flat' (lobby, results), 'near' (in the woods) or '' */
 function vRule(s, l) {
   if (!chatNight()) return vcs('lobby') ? 'flat' : '';
-  const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es), lDead = !et || !alive(et);
+  const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es);
   if (es && es.mon || et && et.mon) return '';   // monsters neither talk nor hear (owner msg 94)
-  if (sDead) return lDead ? 'flat' : '';
+  if (sDead) return '';
   return 'near';
 }
 const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.state == 'down' ? .5 : 1.55), e.pos[2]];
@@ -117,8 +119,10 @@ function vBus() {
      others' voices be heard in the microphone all the same, the loop comes on (the echo watch, voiceGateWorklet);
    - not with headphones (VC.hp: nothing from the speakers reaches the microphone);
    - with push to talk only while you hold the key: until then nothing of your microphone goes out. The loop stays
-     connected and is switched into, so the press loses nothing (the echo canceller has it within 0.3 s). */
-const vLoopNeed = () => !!(vcs('ec') && VC.mic && window.RTCPeerConnection && (VC.echo || !(VC.ecAll || VC.hp)));
+     connected for a while after you last talked and is switched into, so the next press loses nothing (the echo
+     canceller has it within 0.3 s). */
+const LOOP_WARM = 30e3;
+const vLoopNeed = () => !!(vcs('ec') && VC.live && (VC.mic || Date.now() - VC.usedAt < LOOP_WARM) && window.RTCPeerConnection && (VC.echo || !(VC.ecAll || VC.hp)));
 function vOut() {
   const c = VC.ctx; if (!c || !VC.bus) return;
   const need = vLoopNeed();
@@ -145,7 +149,7 @@ function vLoopOff() {
    rest follows through the loop); back out of it when nobody is heard, so no word is heard twice. */
 function vRoute(now) {
   const L = VC.loop; if (!L || !VC.direct) return;
-  const want = !L.dead && L.a.connectionState == 'connected' && (vcs('mode') == 'open' || VC.ptt);
+  const want = !L.dead && L.a.connectionState == 'connected' && vMicWant();
   if (want == L.on) { L.offAt = 0; return }
   if (!want && !now && !L.dead) {
     L.offAt = L.offAt || Date.now();
@@ -164,7 +168,7 @@ function vEcWide(kinds) {
 /* the safety net while the voices go straight out: does the microphone hear them? The gate worklet compares what is
    played with what the microphone hears (96d, the echo watch), on the audio thread; if it is an echo, the loop is used
    from then on. (People talking over each other do not match.) */
-const vEchoWatch = () => !!(vcs('ec') && VC.mic && !VC.echo && !(VC.loop && VC.loop.on));
+const vEchoWatch = () => !!(vcs('ec') && !VC.echo && !(VC.loop && VC.loop.on));
 
 /* headphones or a headset in use (by the names of the default output and of the microphone; only names that cannot
    be a loudspeaker: a phone's "Speakerphone" and "Headset earpiece" are not taken as headphones) */
@@ -214,6 +218,7 @@ async function vChainMake() {
 async function vMic() {
   vWake();
   if (VC.mic) return true;
+  if (!VC.live || !vMicWant()) return false;   // nobody is about to talk: it stays closed
   if (VC.micAsk) return VC.micAsk;
   const ask = VC.micAsk = vMicOpen(VC.micGen).catch(() => false);
   vMeUI();
@@ -222,13 +227,13 @@ async function vMic() {
   return r;
 }
 /* gen: opening can take long (the browser asks first, a slow phone). If voice was switched off or the game left in
-   the meantime (vMicStop counts VC.micGen up), the microphone is let go of the moment it comes. */
+   the meantime (vMicStop counts VC.micGen up), or the key let go of, the microphone is let go of the moment it comes. */
 async function vMicOpen(gen) {
   audioInit(); const c = AU.ctx; if (!c) { VC.err = 'No sound on this device.'; return false }
-  const chain = vChain(), gone = () => gen != VC.micGen || !VC.live;
+  const chain = vChain(), off = () => gen != VC.micGen || !VC.live, gone = () => off() || !vMicWant();
   let st;
   try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}}) }
-  catch (e) { if (gone()) return false; VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
+  catch (e) { if (off()) return false; VC.micNo = true; VC.err = e && e.name == 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser, then try again.' : 'No microphone found.'; toast(VC.err, 5); return false }
   const drop = () => { for (const t of st.getTracks()) t.stop(); return false };
   if (gone()) return drop();
   let C, src;
@@ -243,7 +248,7 @@ async function vMicOpen(gen) {
   if (all) tr.applyConstraints({echoCancellation: 'all', noiseSuppression: true, autoGainControl: true}).then(() => tr.getSettings().echoCancellation == 'all', () => false)
     .then(ok => { if (!ok && VC.mic && VC.mic.st === st) { VC.ecAll = vEcWide(['remote-only']); vOut() } });
   VC.mic = {st, src, an: C.an, gate: C.gate, gw: C.gw, hp: C.hp, hpD: C.hpD, head: C.head, at: Date.now(), buf: new Float32Array(1024), sent: ''};
-  VC.err = ''; VC.usedAt = Date.now(); vMicKeep(tr.label);
+  VC.err = ''; VC.usedAt = Date.now();
   vTalkTick(); vOut(); vSendAll(); vPhones(); vMeUI();
   return true;
 }
@@ -251,33 +256,32 @@ async function vMicOpen(gen) {
 function vMicStop() {
   VC.micGen++; VC.micAsk = null;
   const m = VC.mic; if (!m) return;
-  VC.mic = null; VC.talk = false; VC.level = 0;
+  const said = VC.talk; VC.mic = null; VC.talk = false; VC.level = 0; if (said) vSay(true);
   for (const t of m.st.getTracks()) t.stop();
   try { m.src.disconnect() } catch (e) {}
   if (m.gw) m.gate.port.postMessage(vGateSet()); else m.gate.gain.setTargetAtTime(0, m.gate.context.currentTime, .02);
   vOut(); vSendAll(); vMeUI();
 }
-/* how long the microphone stays open after its last use, so a conversation is live from its first sound: shortly on a
-   phone or with a Bluetooth headset (while it is open their sound is call sound), longer on a computer */
-const vBtRe = /bluetooth|hands-?free|airpods|\bbuds|\bbt\b/i;
-function vMicKeep(label) {
-  const ua = navigator.userAgentData, phone = ua ? ua.mobile : /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '');
-  VC.keepMs = phone || vBtRe.test(label || '') ? 25e3 : 120e3;
-}
+/* may the microphone be on right now: while you talk (the key or the button held, or tapped on), or with an open mic
+   that is not muted. Never on a page nobody sees, nor for the dead (owner msg 132). */
+const vMicWant = () => !document.hidden && !chatDead() && (vcs('mode') == 'open' ? !VC.selfMute : VC.ptt);
 /* every tick: an open mic opens by itself (a refused one waits for a tap on the mic button); push to talk opens it on
-   the press (vPttDown; here only if it was unplugged while you talk); not used for a while, it is closed again. A
-   page nobody sees keeps no microphone. */
+   the press (vPttDown; here only if it was unplugged while you talk). It closes when the gate has faded your last word
+   out, a quarter of a second after you let go. */
+const MIC_TAIL = 250;
 function vMicTick() {
-  const want = !document.hidden && (vcs('mode') == 'open' ? !VC.selfMute : VC.ptt), now = Date.now();
-  if (want || VC.talk) VC.usedAt = now;
-  if (VC.mic && (document.hidden || now - VC.usedAt > VC.keepMs)) vMicStop();
+  if (VC.ptt && chatDead()) vPttEnd();   // dying ends it (tapped on, it would go on by itself when the night is over)
+  const want = vMicWant(), now = Date.now();
+  if (want) VC.usedAt = now;
+  if (VC.mic && !want && now - VC.usedAt > MIC_TAIL) vMicStop();
   else if (want && !VC.mic && !VC.micAsk && !VC.micNo) vMic();
+  if (VC.loop && !VC.mic) vOut();        // the echo-cancel loop goes a while after it
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && VC.mic) vMicStop() });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { vPttEnd(); if (VC.mic || VC.micAsk) vMicStop() } });
 function vMaskSet(v) { vcSet('mask', v); if (VC.maskNode) VC.maskNode.port.postMessage({mode: v}) }
 /* talking: push to talk held, or an open mic hearing your voice. The gate worklet decides (96d); this tells it the
    mode and whether you may be heard at all, and hears back when you start and stop. */
-function vGateSet() { return {mode: vcs('mode') == 'open' ? 'open' : 'ptt', ptt: !!VC.ptt, en: !!(VC.live && VC.mic && !VC.selfMute && !document.hidden), sens: +vcs('sens'), ew: vEchoWatch()} }
+function vGateSet() { return {mode: vcs('mode') == 'open' ? 'open' : 'ptt', ptt: !!VC.ptt, en: !!(VC.live && VC.mic && !VC.selfMute && !document.hidden && !chatDead()), sens: +vcs('sens'), ew: vEchoWatch()} }
 function vGateMsg(d) {
   if ('lv' in d) VC.level = VC.mic ? d.lv : 0;
   if (d.echo && vEchoWatch()) { VC.echo = true; vOut() }
@@ -297,7 +301,7 @@ function vTalkTick() {
     if (k != m.sent) { m.sent = k; m.gate.port.postMessage(o) }
     return;
   }
-  if (m && VC.live && !VC.selfMute && !document.hidden) {
+  if (m && VC.live && !VC.selfMute && !document.hidden && !chatDead()) {
     const lv = VC.level = vLevel();
     if (vcs('mode') == 'open') {
       VC.floor = lv < VC.floor ? VC.floor * .85 + lv * .15 : Math.min(.03, VC.floor * 1.0012);   // the room's own noise: drops at once, creeps up (so talking on and on never mutes you)
@@ -495,7 +499,7 @@ function voiceStart() {
   if (!VC.permQ && navigator.permissions && navigator.permissions.query) { VC.permQ = 1; navigator.permissions.query({name: 'microphone'}).then(s => { if (s.state == 'granted') vChain() }).catch(() => {}) }
   if (!VC.ice || Date.now() - VC.iceAt > 3 * 3600e3) Net.send('ice');
   vSay(true);
-  if (vcs('mode') == 'open' && !VC.selfMute) vMic();
+  vMic();   // (an open mic; with push to talk it waits for the press)
   vMeUI();
 }
 function voiceStop() {
@@ -503,10 +507,12 @@ function voiceStop() {
   VC.live = false;
   if (Net.kind == 'online' && chatGame()) Net.send('vs', {on: 0});
   for (const id of [...VC.peers.keys()]) vDrop(id);
-  VC.vs = {}; VC.fail = {}; vMicStop(); VC.ptt = false; VC.talk = false; vMeUI(); vListUI();
+  VC.vs = {}; VC.fail = {}; VC.ptt = false; vMicStop(); VC.talk = false; vOut(); vMeUI(); vListUI();
 }
-/* push to talk: the key (held), the phone's mic button (held), or in open-mic mode the button mutes you */
+/* the key or the mic button: held to talk; tapped to start and tapped to stop (mode 'tap'); with an open mic the button mutes you */
 async function vPttDown() {
+  if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
+  if (chatDead()) { toast(CHAT_OUT, 4); return }
   VC.micNo = false;
   /* the usual case first, with nothing in between: the microphone is open, tell the gate now */
   if (VC.live && VC.mic && vcs('mode') != 'open') { VC.ptt = true; vTalkTick(); vRoute(); vWake(); return }
@@ -519,7 +525,8 @@ async function vPttDown() {
   /* on a phone a short buzz says it is live now (the button shows it too) */
   if (VC.ptt && DEV == 'touch') try { navigator.vibrate && navigator.vibrate(15) } catch (e) {}
 }
-function vPttUp() { if (vcs('mode') != 'open' && VC.ptt) { VC.ptt = false; vTalkTick(); vRoute(); vMeUI() } }
+function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
+function vPttEnd() { if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute(); vMeUI() }
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
@@ -528,7 +535,7 @@ addEventListener('keydown', e => {
   vPttDown();
 }, true);
 addEventListener('keyup', e => { if (e.code == pttKey()) vPttUp() }, true);
-addEventListener('blur', () => { if (VC.ptt) vPttUp() });
+addEventListener('blur', () => { if (VC.ptt) vPttEnd() });   // away from the game: never left talking
 
 /* ---------- every 50 ms: who may hear whom, from where, through what ---------- */
 /* walls between two points: the barn and cabin walls they cross (each structure's wall segments, in its own frame) */

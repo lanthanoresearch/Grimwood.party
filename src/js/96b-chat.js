@@ -6,13 +6,15 @@
    - Personal details (phone numbers, emails, addresses, links, handles on other apps) are stopped before sending
      (piiFind, 71-filter) and again by the server. Other people's lines show through the family-friendly filter.
    - Mute and block per person (96f-chat-panel); muted lines never show.
-   - During a night the dead talk among themselves: their lines reach only the dead (and everyone on the results).
+   - Once you die you neither write nor talk until the night is over (or you are back on your feet, in modes where you
+     come back), and nothing in the chat says who is dead: you find that out in the woods (owner msg 132). The server
+     holds to it too (the host's 'lob' lists the dead).
    - During a night the monsters never chat (owner msg 94): no chat, no quick line, no voice, and they do not read or
      hear the hunters; their roar is their only voice. The server enforces it too (the host's 'lob' lists them).
    - In a night the chat is a worn old phone in your hand (96h-phone); in the menus of a game, the panel (96f).
    - On screen: a few faint lines at the lower left that fade away (no box over the game), the chat panel (96f)
      for the whole conversation, and on a keyboard Enter for a quick line without stopping. */
-const VC0 = {chat: 1, feed: 1, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
+const VC0 = {chat: 1, feed: 1, pop: 0, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
 const vcs = k => (S.vc && typeof S.vc == 'object' && k in S.vc ? S.vc : VC0)[k];
 function vcSet(k, v) { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), [k]: v}; saveAll() }
 const CHAT = {code: '', L: [], unread: 0, seq: 0, quick: false, err: ''};
@@ -33,14 +35,13 @@ function pplSet(id, k, v) {
   const keys = Object.keys(PPL.m); if (keys.length > 300) for (const x of keys.sort((a, b) => (PPL.m[a].at || 0) - (PPL.m[b].at || 0)).slice(0, keys.length - 300)) delete PPL.m[x];
   store.set('ppl', PPL.m);
 }
-/* in a night and dead (watching): your lines go to the dead only */
+/* in a night and dead, or only watching: no chat, no voice, no phone (owner msg 132) */
 const chatNight = () => typeof G != 'undefined' && !!G.setup && G.phase != 'menu' && !G.winner && (G.phase == 'play' || G.phase == 'cut');
-const chatDead = () => chatNight() && !!G.me && !alive(G.me);
+const chatDead = () => chatNight() && (!G.me || !alive(G.me));
 /* I play a monster in this night: no game chat, no voice, no phone (owner msg 94) */
 const chatMon = () => chatNight() && !!G.me && !!G.me.mon;
-const chatCanSee = k => k != 'dead' || !chatNight() || !G.me || !alive(G.me);
-/* the host tells the server who is dead or watching in a night ('lob'), so the server itself keeps the dead's lines
-   from the living (a changed page cannot read them): everyone in the game without a living person */
+/* the host tells the server who is dead or watching in a night ('lob'), so the server itself refuses their lines
+   (a changed page cannot send them): everyone in the game without a living person */
 function chatDeadIds() {
   if (!chatNight() || !G.ents) return [];
   return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return !e || !alive(e) }).map(p => p.id);
@@ -56,6 +57,7 @@ setInterval(() => {
   const k = chatDeadIds().join() + '|' + chatMonIds().join();
   if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
 }, 400);
+const CHAT_OUT = 'You can talk again when the night is over.';
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
@@ -64,6 +66,7 @@ function chatWhy() {
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
   if (!vcs('chat')) return 'Game chat is off in Settings.';
+  if (chatDead()) return CHAT_OUT;
   return '';
 }
 function chatAdd(o) {
@@ -78,14 +81,14 @@ function chatSend(text) {
   const x = limitText(text, CHAT_MAX); if (!x) return '';
   const p = piiFind(x);
   if (p) return 'Not sent: that looks like ' + p.why + '. Personal details stay out of chat, to keep everyone safe.';
-  const n = 'c' + (++CHAT.seq).toString(36) + rid(3), k = chatDead() ? 'dead' : 'all';
-  chatAdd({me: 1, id: Net.id, name: cleanName(ME.name) || 'You', x, k, n, st: 'send'});
-  Net.send('chat', {x, k, n});
+  const n = 'c' + (++CHAT.seq).toString(36) + rid(3);
+  chatAdd({me: 1, id: Net.id, name: cleanName(ME.name) || 'You', x, k: 'all', n, st: 'send'});
+  Net.send('chat', {x, k: 'all', n});
   setTimeout(() => { const l = CHAT.L.find(l => l.n == n); if (l && l.st == 'send') { l.st = 'err'; l.err = 'Not sent: no answer from the server.'; chatChanged() } }, 8000);
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  fast: 'Slow down a little.', dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
@@ -93,9 +96,9 @@ Net.on.chat = m => {
     chatChanged(); return;
   }
   if (m.code != chatGame() || ageState() != 'a' || !vcs('chat') || chatMon()) return;
-  if (pplGet(m.from, 'mc') || !chatCanSee(m.k)) return;
+  if (pplGet(m.from, 'mc')) return;
   const w = chatWho(m.from);
-  chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: m.k == 'dead' ? 'dead' : 'all', at: Date.now()});
+  chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: 'all', at: Date.now()});
   if (!chpOpen('game') && !(typeof phNight == 'function' && phNight()) && typeof sfx == 'function' && AU.ctx) sfx('click', null, .25);   // in a night the phone beeps (96h)
 };
 /* a new game, or none: the old game's chat is gone */
@@ -122,11 +125,11 @@ const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
   q.append(el('b', 'chqk', 'Say'), i, hint); document.body.append(q);
 }
 function chatFeed(l) {
-  if (typeof phLine == 'function' && phLine(l)) return;   // in a night the phone in your hand shows it (96h)
+  /* never over the game (owner msg 116): in a night the phone has it (96h), behind the chat button's number (96f) */
+  if (chatNight()) { if (typeof phLine == 'function') phLine(l); return }
   const f = $('chF'); if (!f || !vcs('feed') || chpOpen()) return;
-  const p = el('p', 'chl' + (l.k == 'dead' ? ' dead' : '') + (l.me ? ' me' : ''));
+  const p = el('p', 'chl' + (l.me ? ' me' : ''));
   p.append(el('b', null, l.name), document.createTextNode(' ' + chatText(l)));
-  if (l.k == 'dead') p.prepend(el('i', null, 'dead '));
   f.append(p); while (f.children.length > 6) f.firstChild.remove();
   setTimeout(() => p.classList.add('old'), 9000); setTimeout(() => p.remove(), 11000);
 }
@@ -135,8 +138,7 @@ function chatQuick(on) {
   const q = $('chQ'), i = $('chQi');
   if (on) {
     const why = chatWhy(); if (why) { toast(why, 4); return }
-    CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = chatDead() ? 'Only the dead hear you' : 'Enter to send, Esc to cancel';
-    q.classList.toggle('dead', chatDead());
+    CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = 'Enter to send, Esc to cancel';
     if (typeof IN != 'undefined') IN.d = {};
     setTimeout(() => i.focus({preventScroll: true}), 0);
   } else { CHAT.quick = false; q.hidden = true; i.blur(); $('chQh').textContent = '' }

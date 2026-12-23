@@ -26,7 +26,7 @@ const MC = {
   stompR: 3.4, stompD: 56, stompAt: .42, /* it steps in to stomp someone lying up to this far in front */
   grabReach: 2.35, holdWalk: 2.1, holdRun: 4.2,
   slamD: 42, throwV: 13, throwD: 16,
-  scarf: .09,                       /* the chance a scarf saves someone from the teeth at the neck (scarfSave) */
+  scarf: SCARF_SAVE,                /* the chance a scarf saves someone from the teeth at the head or neck (scarfSave; 39b-gear, shown in the Protection stat) */
   catchCos: .5,                     /* a leap catches a trunk it meets within 60 degrees of head-on */
   /* life refills all the way, but only after half a minute with no new wound, and slowly (a whole life in 4 minutes,
      1.5x faster while it feeds or with nobody within 30 m): wounds from a fight carry over to the next one, so a team
@@ -626,11 +626,19 @@ function monFinish(m, v) {
 }
 
 /* the scarf (gear.md, owner message 84): going for the neck or the head, the teeth can catch in thick wool and tear it
-   away instead; a small chance, once per person per night. They are dropped, hurt, and run. */
+   away instead; a small chance, once per person per night. They are dropped, hurt, and run. Only for someone wearing
+   a scarf (ap.sc, 39b-gear); going for the head, a helmet, a hard hat or a mask can turn the teeth
+   too (39b-gear biteGuard: the same number the stats show); the helmet comes off as it does. */
 function scarfSave(m, v) {
-  if (m.kv != 0 && m.kv != 2 || !v.ap || v.ap.scarfOff || v.scarfT || random() >= MC.scarf) return false;
-  v.scarfT = 1; v.life = max(1, v.life - 18);
-  emit('snd', {n: 'tear', p: v.pos}); emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('burst', {p: add(v.pos, [0, 1.5, 0]), n: .3});
+  if (m.kv != 0 && m.kv != 2 || !v.ap) return false;
+  /* once a night for what you wear; a helmet on your head works each time, and is knocked off by it */
+  const helm = m.kv == 0 && v.helm, used = v.scarfT;
+  if (used && !helm) return false;
+  const p = used ? HELM_GUARD : biteGuard(v.ap, v.helm, m.kv), hat = used || p > biteGuard(v.ap, v.helm, 2);
+  if (!(p > 0) || random() >= p) return false;
+  if (helm) { const d = dirOf(m.yaw); dropItem(v, 'helm', [d[0] * 3 + rnd(-1, 1), 3.2, d[2] * 3 + rnd(-1, 1)]) } else v.scarfT = 1;
+  v.life = max(1, v.life - 18);
+  emit('snd', {n: hat ? 'clang' : 'tear', p: v.pos}); emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('burst', {p: add(v.pos, [0, 1.5, 0]), n: .3});
   releaseVictim(m, v); m.stag = max(m.stag || 0, .3);
   return true;
 }

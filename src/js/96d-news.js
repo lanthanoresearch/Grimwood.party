@@ -6,6 +6,29 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23', date: '2026-12-23', title: 'New ways to play, and gear that matters', items: [
+    'Game modes: Classic, Survive the night, Hunt, Escape and Objectives. Open woods is always on, so you can drop in any time.',
+    'What you wear counts. Coats, ponchos, cloaks, vests, scarves and helmets change how warm, quiet, safe and easy to spot you are.',
+    'Things to find and carry: first-aid kits, tourniquets, ammunition and a decoy that gives off heat like a person.',
+    'Watch your numbers change as you change your person. Nothing on the Customize page jumps around any more.',
+    'New clothes: real boots, coats that hang and scarves that wrap.',
+    'AI hunters cross rivers, logs and footbridges without getting stuck.'
+  ]},
+  {id: '2026-12-22f', date: '2026-12-22', title: 'Tap to talk', items: [
+    'You can now tap once to start talking and tap again to stop. Choose Hold, Tap or Open mic in Settings, Voice and chat.',
+    'The mic button shows when you are talking. Nothing else pops up on your screen.',
+    'Open your phone and you see your character take it out, in third person too. With both hands full, your axe hangs at your belt meanwhile.',
+    'The dead do not chat, and the chat never says who is dead. You find that out in the woods.'
+  ]},
+  {id: '2026-12-22e', date: '2026-12-22', title: 'Messages wait on your phone', items: [
+    'A new message shows as a number on your chat button. Open the phone to read it.',
+    'Want to see messages as they come in? Turn on "Show new messages during a night" in Settings, Voice and chat.',
+    'The phone goes to your free hand, so what you carry stays put.',
+    'You now see when something can be picked up. You can turn it off in Settings.',
+    'No more names popping up when people talk at night. If you can hear them, you can hear them.',
+    'The night is live: nothing pauses it, not even the menu or playing alone.',
+    'The back button asks before you leave.'
+  ]},
   {id: '2026-12-22d', date: '2026-12-22', title: 'A clearer start', items: [
     'The night now opens with what you have to do, and who the monster is right under it.',
     'The lobby, pause screen and results say who the monster is in a word or two.'
@@ -26,7 +49,8 @@ const NEWS = [
     'No more random freezes: a hiccup in one part of the game can no longer stop the whole screen, and the end of the night never gets stuck.',
     'The monster heals slowly now, so a team that keeps up the pressure can finish it. Dodge sideways at the right moment and its claw only grazes you.',
     'Keys, mouse and controller no longer go dead after typing a game code or leaving the pause screen.',
-    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.'
+    'If the host\'s phone locks, someone else takes over the night instead of everyone freezing.',
+    'Lose your connection and your character simply stands still until you are back: no AI plays for you. Leave the game and it drops where it stands.'
   ]},
   {id: '2026-12-22', date: '2026-12-22', title: 'Achievements, and a monster you can bring down', items: [
     'Achievements: more than 150 of them, from the strangest ways to die to the far edge of the world. Find them on the main menu or in the pause screen. A small card tells you the moment you unlock one.',

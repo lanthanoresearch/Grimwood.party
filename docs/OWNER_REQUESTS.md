@@ -412,6 +412,16 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **127.** I guess I'd reorganize it a little bit. The main thing being like models, the visuals you're going to see, the world you're going to be in. So that'd be weather, people, tags, lighting, stuff like that. You can definitely delay the flying monster. You can delay the second monster. I'd put wildlife in there. And then I'd focus on, after that, like, game updates, stuff like that. But the main thing would be, like, modes, gear, medical items, better, monsters fighting, clothes fixed, life stats, stuff like that. But then have, like, UI fixes come last, which is, like, updating UI, stuff like that. Control editor, touch symbols, stuff. And if there's simpler ways to get the same result, do that if it's faster. I just want the fastest way to get to the good result.
 
+**128.** Continue. Organize things by what makes sense, and push things out when they're finished. Don't leave anything out of the whole chat. Keep everything up to date with what I've required. And make sure the final product is a flawless piece of work. Ship pieces as they are ready, but make sure that the pieces you ship don't conflict with each other, and anything that needs updated gets updated.
+
+**129.** And make sure that the edge of the world is a cliff all the way around, and that if anybody makes it to the end of the world, they get a nice reward. They get to see a beautiful, colorful sky and stars and stuff below the horizon. Make sure you can't ever really see it unless you're at the actual edge. But just something fun.
+
+**130.** Okay, well, I'm not seeing the guy pick up the phone whenever I open the phone. And there should also be an option to make it where you don't hold the mic to talk. You can tap to start it and tap to stop it. And it also shouldn't show on your screen the little U with a mic if it's not going to show that for anybody else, because it doesn't show that anymore. So it should just be consistent. The button shows that you're talking.
+
+**131.** make sure that when he takes the phone out, it's just like it used to be and the monster can see it and stuff like that. Same thing for third person, like you should always take out the phone. It's just whether or not in first person you're actually staring at the phone, and in third person the phone still shows up on your screen just without that third hand holding it. It just floats there, but you can still see your character holding the phone.
+
+**132.** And don't bother showing when someone's dead in chat. It should be realistic. They're just text messages, and you can find them dead if you actually find them dead. And make sure nobody's allowed to chat once they die.
+
 
 ## Appendix: owner messages recorded elsewhere
 

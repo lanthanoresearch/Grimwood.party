@@ -77,7 +77,7 @@ await B.until(`LB.host&&G.host&&G.phase=='play'`, 'the server hands the game to 
 log('   hosting after', ((Date.now() - tf) / 1000).toFixed(1), 's');
 ok(await runs(B, 'the night runs on from Bram\'s page'), 'the night runs on from Bram\'s page');
 ok(await B.E(`$('stall').hidden`), 'the notice is gone');
-ok(await B.E(`(()=>{const e=G.ents.find(e=>e.id==${aid});return !!e&&!!e.ai})()`), 'an AI plays Ada\'s person while she is gone');
+ok(await B.E(`(()=>{const e=G.ents.find(e=>e.id==${aid});return !!e&&!e.ai&&e.away&&e.state!='dead'})()`), 'Ada\'s person stands frozen while she is gone (no AI)');
 log('   Ada on Bram\'s page', await B.E(`(()=>{const e=G.ents.find(e=>e.id==${aid});return JSON.stringify({own:e.own,ai:!!e.ai,away:e.away,ada:${JSON.stringify(aid0)},toasts:__toasts})})()`));
 await shot(B, '2-hosting-now');
 
@@ -87,7 +87,7 @@ await A.cdp.send('Debugger.resume'); await A.cdp.send('Debugger.disable');
 await A.until(`!G.host&&!LB.host&&G.phase=='play'&&!waiting&&!!G.me&&G.me.id==${aid}`, 'Ada is back in as a player, as the same person', 40000);
 ok(await runs(A, 'Ada follows Bram\'s night'), 'Ada follows Bram\'s night');
 ok(await B.E(`LB.host&&G.host`), 'Bram is still the only host');
-ok(await B.E(`(()=>{const e=G.ents.find(e=>e.id==${aid});return !!e&&!e.ai&&e.own==${JSON.stringify(await A.E('Net.id'))}})()`), 'Ada plays her own person again (no AI)');
+ok(await B.E(`(()=>{const e=G.ents.find(e=>e.id==${aid});return !!e&&!e.ai&&!e.away&&e.own==${JSON.stringify(await A.E('Net.id'))}})()`), 'Ada plays her own person again');
 ok(await B.E(`G.ents.length`) == await A.E(`G.ents.length`), 'both pages have the same people');
 await shot(A, '3-ada-back');
 

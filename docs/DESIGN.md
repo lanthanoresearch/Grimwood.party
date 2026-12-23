@@ -43,8 +43,8 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Parties: once someone joins your game they stay with you. When a night ends everyone goes back with the host to the same
   screen (results, lobby, game setup); when the host sets up a new game the party is automatically in it. The party only ends
   when the host leaves to the main menu (members can leave on their own at any time).
-- Leaving the app (switching apps, locking the phone, hiding the tab) mutes all sound at once and pauses: solo games truly pause,
-  online games open the pause screen (the world goes on for others). Sound comes back when you return and resume.
+- The night is live. Nothing pauses it: not the menu, not a question, not leaving the app, not playing alone (owner msg 124).
+  Leaving the app mutes all sound at once; you stand still, and come back straight into the game with its sound.
 - Measurements are shown in feet and inches by default (height 5'10"); a Units setting switches to metric.
 - Customize: changing height never sinks the character into the ground or makes it sit and pop back; feet stay planted on the
   ground through every change. Reset and Randomize ask for confirmation (or live in a small menu you have to open first) and Undo works.

@@ -198,7 +198,7 @@ static void shade(V p, int m, V v, float *base, float *skin) {
   } else { base[0] = dif.x * alb.x + sp.x; base[1] = dif.y * alb.y + sp.y; base[2] = dif.z * alb.z + sp.z; skin[0] = skin[1] = skin[2] = 0; }
 }
 int main(int c, char **a) {
-  float S = atof(a[1]); int spp = atoi(a[2]), y0 = atoi(a[3]), y1 = atoi(a[4]); FILE *f = fopen(a[5], "rb"); if (fscanf(f, "%d %d %d", &PW, &PH_, &PS) != 3) return 1; fgetc(f); prt = malloc(PW * PH_); if (fread(prt, 1, PW * PH_, f) != (size_t)(PW * PH_)) return 1; fclose(f);
+  noHand = getenv("HAND") == 0; float S = atof(a[1]); int spp = atoi(a[2]), y0 = atoi(a[3]), y1 = atoi(a[4]); FILE *f = fopen(a[5], "rb"); if (fscanf(f, "%d %d %d", &PW, &PH_, &PS) != 3) return 1; fgetc(f); prt = malloc(PW * PH_); if (fread(prt, 1, PW * PH_, f) != (size_t)(PW * PH_)) return 1; fclose(f);
   int W = roundf(488 * S), H = roundf(568 * S)   /* the picture: x -84..404, y -24..544 (.phv in social3-phone.css) */; if (y1 > H) y1 = H; float *o = calloc((size_t)W * (y1 - y0) * 7, 4); V eye = v3(116, 230, 1500); int g = ceilf(sqrtf(spp));
   for (int y = y0; y < y1; y++) for (int x = 0; x < W; x++) { float *q = o + ((size_t)(y - y0) * W + x) * 7; rs = (unsigned)(x * 7919 + y * 104729 + 13) | 1; for (int k = 0; k < 6; k++) rnd();
     for (int s = 0; s < spp; s++) { float px = (x + ((s % g) + rnd()) / g) / S - 84, py = (y + ((s / g) + rnd()) / ((spp + g - 1) / g)) / S - 24; V d = norm(sub(v3(px, py, 0), eye)), h; int m; if (!trace(eye, d, &h, &m)) continue; float b[3], k[3]; shade(h, m, mul(d, -1), b, k); for (int j = 0; j < 3; j++) { q[j] += mn(b[j], 1.5f); q[4 + j] += k[j]; } q[3] += 1; }

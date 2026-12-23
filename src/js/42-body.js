@@ -207,6 +207,8 @@ function downStep(e, I, dt) {
     return;
   }
   if (e.gwait > 0) return;
+  /* disconnected: they stay lying there (half way up, they sink back down) until their player is back (94c-leave) */
+  if (e.away) { e.gp = max(0, e.gp - dt * .6); e.gmk = -1; return }
   const wl = hypot(I.mx || 0, I.mz || 0), push = e.ai || I.jumpHeld || I.jump || wl > .2 || e.st > 6 + (e.stun || 0);
   const inj = injuryOf(e), dz = min(1, e.dz || 0), help = e.helpBy && G.ents.find(x => x.id == e.helpBy && alive(x) && dist2(x.pos, e.pos) < 1.6);
   let vig = (1 - .5 * inj) * (1 - .42 * dz) * (push ? 1 : 0) * (help ? 1.5 : 1);
@@ -256,6 +258,7 @@ function monDownStep(m, dt) {
   }
   m.pos[0] = damp(m.pos[0], m.go[0], 4, dt); m.pos[2] = damp(m.pos[2], m.go[1], 4, dt);
   m.gwait -= dt; if (m.gwait > 0) return;
+  if (m.away) { m.gp = max(0, m.gp - dt * .6); return }   // disconnected: it stays down (94c-leave)
   const left = max(m.flopT > G.t ? .55 : .7, (m.downT || 2.8) - m.st + .4);
   m.gp = min(1, m.gp + dt / left);
   if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
