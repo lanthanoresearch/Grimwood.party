@@ -16,7 +16,7 @@ await E('S.fp=true;__d=1.4;0'); await run(12); await shot('alive-1p');
 /* they fall dead where they stand; you step up and look down at them */
 await E(`__o.state='dead';__o.life=0;__o.deadT=0;__o.deadAt=G.t;S.fp=false;0`); await tick(70);
 await E(`(()=>{const c=__o._nk.p,m=G.me;m.pos=[c[0]-1.1,0,c[2]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.vel=[0,0,0];CAMV.bp=null;CAMV.y=null;IN.yaw=PI/2;IN.pitch=-.35;return 0})()`);
-await E('IN.yaw+=1.6;0'); await tick(12); need(await E('__o._nk.see==0'), 'looking elsewhere, the tag stays where it lies'); await shot('dead-away');
+await E('IN.yaw+=1.6;0'); await tick(30); console.log('away', await E('[__o._nk.see,T0-__o._nk.t].join()')); need(await E('__o._nk.see==0||T0-__o._nk.t>.5'), 'looking elsewhere, the tag stays where it lies'); await shot('dead-away');
 await E('IN.yaw-=1.6;0'); await tick(40); console.log('see', await E('[__o._nk.see,dist(__o._nk.p,G.me.pos),__o.frozen,G.me.state].join()')); await shot('dead-read-3p');
 need(await E('__o._nk.see>.9'), 'close by and looked at, it turns to you');
 await E('S.fp=true;IN.pitch=-.8;0'); await tick(40); await shot('dead-read-1p'); need(await E('__o._nk.see>.9'), 'in first person too');

@@ -133,6 +133,7 @@ function neckDraw(e, cam, d) {
   /* the two ends' lengths of chain: enough to reach the tag's place with a little to spare */
   if (!K || K.F !== F) { const p = at0(); K = e._nk = {F, p, o: [...p], t: T0, la: dist(a, p) / k + .003, lb: dist(b, p) / k + .003, n: null, see: 0, hit: 1} }
   if (dist(K.p, a) > .6 * k) { K.p = at0(); K.o = [...K.p]; K.n = null }
+  if (T0 - K.t > .5) K.see = 0;   // (out of sight for a while: let go of)
   let dt = clamp(T0 - K.t, 0, .1); K.t = T0; const g0 = r.gnd ? r.gnd(K.p[0], K.p[2], K.p[1] + .5) + .006 : -1e9;
   /* the first moments of someone new: let it come to rest unseen */
   if (!K.n) for (let i = 0; i < 50; i++) neckStep(K, F, B, k, a, b, br, 1 / 40, g0);

@@ -53,6 +53,10 @@ node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
 node scripts/test-gear.mjs       # Node: clothing vs the monster's eyes and heat sight, speed, empty guns and ammunition, first-aid kits, rest, belt and back (AI hunters too), heat decoys
+node scripts/test-worn-gear.mjs  # Node: what is stored shows (the dead too), what each blow tears off, where it lands, taking it from a body
+node scripts/test-hands.mjs      # Node: a left-handed person is the exact mirror image in every motion, tools change hands
+node scripts/test-tags.mjs       # the name tags people wear, by torch light, and the dead person's tag that turns to you
+node scripts/shots-worn.mjs      # screenshots: own gear first and third person, both hands; the creature tearing it off, frame by frame
 node scripts/shots-gear.mjs      # screenshots: every outer layer and the scarf from several sides, the things to find, belt and back (only=items poses=ground,belt)
 node scripts/test-show-stats.mjs # Node: plays every option of the character screen and fails when one changes the woods and no stat shows it
 node scripts/shots-show-stats.mjs # screenshots: your stats on every tab at six sizes; fails when a stat is cut off or out of sight

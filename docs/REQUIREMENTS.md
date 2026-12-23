@@ -196,7 +196,11 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [ ] (friends) Every device gets an account automatically, and it can be used on another device (later)
 
 ## Spectating and names
-- [ ] (spectate) Other players' names show above their heads only up close, never mid-fight or while running (msg 61). ~~msg 14: name tag on the chest, "not above their head"~~. The chest tag on stream/characters2 may stay as a detail; spectate decides
+- [x] People wear their names: a tag sewn on the chest and a steel tag on a chain; the dead person's tag turns to you when you look at it (msg 122) [15t-name-tags.js, 15s-worn-fit.js, scripts/test-tags.mjs]. Nothing floats above heads. ~~msg 61: names above heads up close~~
+- [ ] (simple-ui) Names above heads as a choice, off by default, and prompts under the name (msg 122) → docs/work/names.md sections 2 and 3
+- [x] Everything stored shows on the body, in every pose and on the dead (msg 117) [15u-worn-gear.js, scripts/test-worn-gear.mjs]
+- [x] The monster tears off what hangs on you by where it hits; it can be picked up, and taken from the dead (msg 117) [39d-worn-loss.js]
+- [x] Right- or left-handed, chosen with the body, in every motion (msg 118) [11c-hands.js, scripts/test-hands.mjs]
 - [x] Family-friendly mode is on by default and hides slurs and hate terms (msg 14) [71-filter.js cleanText]
 - [x] Typing is never blocked; viewers see offending words as dashes (msg 14) [71-filter.js]
 - [x] The filter catches words inside other text and through tricks (msg 14) [71-filter.js, test-filter]
