@@ -6,7 +6,8 @@
 
 /* --- the mode and the length: main options, across the top like the map --- */
 /* every row says what it is: beside the choice where there is room, above it on narrower screens */
-@media (min-width:900px) and (min-height:501px){#mapsec .f:not([hidden]){grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}#mapsec .mapd{margin-left:116px}}
+@media (min-width:900px) and (min-height:501px){#mapsec .f:not([hidden]){grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}#mapsec .mapd{margin-left:116px}
+ .seg.maps button[data-v]{flex-direction:column;gap:3px;padding:5px 2px}}
 #mapsec .mapd{margin-top:-4px}
 .seg.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg.modes button[data-v]{min-height:50px;padding:4px 8px;line-height:1.1}
