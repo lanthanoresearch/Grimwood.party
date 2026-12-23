@@ -46,7 +46,7 @@ Rig.prototype.fingers = function (e, dt) {
     this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
     const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
     /* a hand that lets go or takes hold changes pose over a moment, never in one frame */
-    const want = handPose(C, GR ? GR.r : null, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
+    const want = handPose(C, GR, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
     const live = this.rag ? 0 : 1, fear = (this.ex ? this.ex[0] : 0) * (GR ? .006 : .02), tr = GR || !live ? 0 : .012;
     for (let q = 0; q < 15; q++) P[q] += (want[q] - P[q]) * kq;
     for (let f = 0; f < 5; f++) {
@@ -102,6 +102,10 @@ Rig.prototype.mouth0 = function (e, c) {
   /* a scream (46d-screams noteLoud): wide open, the jaw shaking with it */
   if (e.scrT != null && G.t - e.scrT < 1.6 && G.t >= e.scrT) return .78 + .14 * sin(c * 17) * smooth(1.6, 1.1, G.t - e.scrT);
   if (e.state == 'down') return .25 + .1 * sin(c * 3);
+  /* hurt: the breath held behind the teeth, then let go; afraid: the mouth a little open, the breath quick */
+  const X = this.ex || [0, 0], hurt = e.hurtT != null && G.t >= e.hurtT ? smooth(1.9, .3, G.t - e.hurtT) : 0;
+  if (hurt > .05) return .20 * hurt + .10 * hurt * max(0, sin((G.t - e.hurtT) * 5));
+  if (X[0] > .3 && !e.tired) return .012 + (X[0] - .3) * (.14 + .06 * sin(c * 7.3)) + .12 * smooth(3, 6, this.sp || 0);
   const tired = e.tired || (e.en ?? 100) < 30;
   return (tired ? .22 + .12 * abs(sin(c * 4.2)) : .006 * (.5 + .5 * sin(c * .9))) + .12 * smooth(3, 6, this.sp || 0);
 };

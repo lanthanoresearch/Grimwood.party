@@ -245,7 +245,11 @@ function gearMeshes() {
     du.tube([[sx * .19, 1.41, 0], [sx * .235, 1.15, .015], [sx * .22, .9, .04]], [.05, .042, .035], 10, 26, {cap: 26, flare: foil(1, 19)});
     du.tube([[sx * .075, .8, 0], [sx * .09, .55, .01], [sx * .1, .3, 0]], [.065, .052, .042], 10, 26, {cap: 26, flare: foil(1, 17)});
   }
-  return {rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
+  /* a tourniquet as it is carried: the strap folded back and forth into a flat bundle, its rod along it and the buckle
+     round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
+  const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
+  tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
 }
 
 /* what you carry, small in a corner while playing: the gun's load, the rounds or shells in your pouch, first-aid kits */

@@ -1,25 +1,28 @@
 /* ===== What a hand holds, and how the fingers close on it =====
    GRIPS: for each thing, where the hand takes it: c the middle of the fist in the thing's own space (z along it, y up),
    a the direction of the part held there, r how thick it is (metres). `off` is the same for the other hand of a
-   two-handed thing, z how far along from the first. A hand is placed so the held part lies against the palm (thick
+   two-handed thing, z how far along from the first. ball: it is round, not a rod (r its radius); more: what else is in the
+   way of the fingers besides the rod, seen along it ([sideways, away from the palm, radius]: the barrels over a shotgun's
+   wood); s: the size it is drawn at in the hand. A hand is placed so the held part lies against the palm (thick
    things sit further out), and each finger bends joint by joint until its pads meet the surface: no gap, nothing
    through. The bends are worked out once per thickness and kept. */
 const GRIPS = {
   torch: {r: .0185}, flash: {r: .0235}, stick: {r: .019, c: [.006, 0, 0]}, bar: {r: .013}, fork: {r: .0165, c: [0, .004, 0]}, axe: {r: .0165, c: [0, .006, 0]},
   revolver: {r: .0148, c: [0, -.034, -.050], a: [0, .92, .39], fwd: 1, trig: 1},
   shotgun: {r: .021, c: [0, -.016, -.095], a: [0, .2, .98]},
-  rock: {r: .056}, tq: {r: .02}, phone: {r: .012},
+  rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012},
 };
-const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .021, z: .31}};
+const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0225, z: .25, more: [[0, .030, .023]]}};
 const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;
 /* how far the middle of a held rod of this thickness is out from where the hand joint is, along the palm's normal.
    (PALMD: from the hand joint back to the skin of the palm) */
 const PALMD = .0118;
-const gripOut = r => clamp(r - PALMD, -.006, .052);
+const gripOut = r => clamp(r - PALMD, -.006, .07);
 /* and how far towards the fingers: a fist closes round the roots of the fingers, not the middle of the palm */
 const GRIPFWD = .004;
 /* from the wrist to the middle of what is held (rest pose) */
-const gripAt = (rh, i, r) => madd(madd(rh, palmN(i), gripOut(r)), handDir(i), GRIPFWD);
+/* (a round thing lies in the hollow of the hand, further towards the fingers) */
+const gripAt = (rh, i, G) => madd(madd(rh, palmN(i), gripOut(G.r)), handDir(i), G.ball ? .012 : GRIPFWD);
 const handDir = i => { const d = HUMHAND.dir; return i ? [-d[0], d[1], d[2]] : d };
 /* the palm's normal in the rest pose (left; the right is its mirror) */
 const palmN = i => { const p = HUMHAND.pn; return i ? [-p[0], p[1], p[2]] : p };
@@ -50,11 +53,12 @@ function fingerAt(F, th) {
   return out;
 }
 const GRIPFIT = new Map();
-/* the bends that close a hand on a rod of radius r: [thumb .. little finger] x [3 joints] */
-function gripFit(r) {
-  const key = round(r * 2000); let v = GRIPFIT.get(key); if (v) return v;
-  const F = HFING.L, ax = norm(HGRIP.L), A = gripAt(HJ.haL, 0, r), soft = .0012;
-  const off = p => { const q = sub(p, A); return len(madd(q, ax, -dot(q, ax))) };                       // from the rod's middle line
+/* the bends that close a hand on G, a rod or a ball of radius r (GRIPS): [thumb .. little finger] x [3 joints] */
+function gripFit(G) {
+  const r = G.r, key = [round(r * 2000), G.ball | 0, ...(G.more || []).flat()].join(); let v = GRIPFIT.get(key); if (v) return v;
+  const F = HFING.L, ax = norm(HGRIP.L), A = gripAt(HJ.haL, 0, G), soft = .0012, up = palmN(0), sd = norm(cross(ax, up));
+  /* how far p is from the thing's middle, counted so that r is its surface wherever that is */
+  const off = p => { const q = sub(p, A); if (G.ball) return len(q); const w = madd(q, ax, -dot(q, ax)); let d = len(w); for (const [x, y, s] of G.more || []) d = min(d, len(madd(madd(w, sd, -x), up, -y)) - s + r); return d };
   const near = (a, b, t0) => min(off(mix3(a, b, t0)), off(mix3(a, b, (t0 + 1) / 2)), off(b));
   const LIM = [1.5, 1.85, 1.15]; v = [];
   for (let n = 1; n < 5; n++) {
@@ -81,7 +85,7 @@ function gripFit(r) {
     for (const X of [idx, mid]) for (const s of [p, J[3], q]) for (let k = 0; k < 3; k++) { const d = seg(s, X[k], X[k + 1]) - .0172; if (d < 0) e += -d * 14 }
     /* it lies along the rod towards the index finger's side, not across the little finger */
     e += .006 * max(0, a) + .02 * abs(c - .6) + .012 * abs(b - .4) + 6 * abs(off(J[3]) - r - .007)
-      + .09 * max(0, dot(norm(sub(J[3], J[1])), ax) - .1);   // round it, not up along it
+      + (G.ball ? 0 : .09) * max(0, dot(norm(sub(J[3], J[1])), ax) - .1);   // round it, not up along it
     if (e < best) { best = e; v[0] = [a, b, c] }
   }
   GRIPFIT.set(key, v); return v;
@@ -92,13 +96,13 @@ const HANDPOSE = {
   rest: [[-.30, .16, .22], [.26, .42, .22], [.36, .50, .26], [.42, .56, .28], [.46, .58, .30]],
   fist: [[.85, .55, .80], [1.30, 1.62, .95], [1.36, 1.66, .98], [1.38, 1.62, .98], [1.40, 1.55, .95]],
 };
-/* the bends for how closed a hand is (0 open, .3 at rest, 1 a fist), or closed on something of radius r */
-function handPose(C, r, out, trig) {
-  const P = HANDPOSE, A = r != null ? P.open : C < .3 ? P.open : P.rest, B = r != null ? gripFit(r) : C < .3 ? P.rest : P.fist;
-  const u = r != null ? smooth(0, .9, C) : C < .3 ? C / .3 : (C - .3) / .7;
+/* the bends for how closed a hand is (0 open, .3 at rest, 1 a fist), or closed on G (GRIPS) */
+function handPose(C, G, out, trig) {
+  const P = HANDPOSE, A = G ? P.open : C < .3 ? P.open : P.rest, B = G ? gripFit(G) : C < .3 ? P.rest : P.fist;
+  const u = G ? smooth(0, .9, C) : C < .3 ? C / .3 : (C - .3) / .7;
   for (let f = 0; f < 5; f++) for (let k = 0; k < 3; k++) out[f * 3 + k] = lerp(A[f][k], B[f][k], u);
   /* the first finger lies along the trigger guard */
-  if (trig && r != null) { out[3] = lerp(out[3], .42, u); out[4] = lerp(out[4], .80, u); out[5] = lerp(out[5], .45, u) }
+  if (trig && G) { out[3] = lerp(out[3], .42, u); out[4] = lerp(out[4], .80, u); out[5] = lerp(out[5], .45, u) }
   return out;
 }
 /* a forearm turns with its hand (the two bones in it roll over each other): more than half of the hand's twist is
