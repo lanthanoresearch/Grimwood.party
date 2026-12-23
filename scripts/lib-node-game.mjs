@@ -32,14 +32,14 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
   ctx.localStorage = mkStore(); ctx.sessionStorage = mkStore();
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.__T = 1;
   ctx.window.__seed = n => { a = n >>> 0 };
-  const bin = readFileSync(process.env.HUMAN_BIN || join(root, 'assets/models/human.bin'));
-  ctx.__humanBin = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
+  /* the model file the game asks for (human.bin, wild.bin); HUMAN_BIN: another bake of the people */
+  ctx.__bin = url => { const u = url.split('?')[0], b = readFileSync(/human\.bin$/.test(u) && process.env.HUMAN_BIN || join(root, u)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) };
   vm.createContext(ctx);
   vm.runInContext('{' + js + '\n;globalThis.__E=s=>eval(s)}', ctx, {filename: 'game.js'});
   const ev = s => ctx.__E(s);
   /* bare: only people and what they wear, no world and no night (pictures of clothes start in a moment) */
-  if (bare) { ev(`Q=QUAL['${quality}'];initGL(document);CHNB=BN;parseHuman(__humanBin);0`); return {E: async s => ev(s), ev, errs, close: async () => {}} }
-  ev(`loadBin=async()=>__humanBin;Q=QUAL['${quality}'];initGL(document);0`);
+  if (bare) { ev(`Q=QUAL['${quality}'];initGL(document);CHNB=BN;parseHuman(__bin('assets/models/human.bin'));0`); return {E: async s => ev(s), ev, errs, close: async () => {}} }
+  ev(`loadBin=async u=>__bin(u);Q=QUAL['${quality}'];initGL(document);0`);
   await ev(`(async()=>{reseed(7);await buildAssets(()=>Promise.resolve());return 0})()`);
   ev(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
   /* nothing here ever un-pauses (no page to see the game) */
