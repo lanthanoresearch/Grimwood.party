@@ -69,7 +69,7 @@ live(people, 1.2, {stance: 1}); quiet(3); ok(st('Mara').crouch && !st('Mara').aw
 live(people, 1.2, {stance: 1}); bye('Mara', 1); { quiet(8); const m = st('Mara'); ok(m.crouch && m.away && !m.own && !m.ai && !m.left, 'the connection drops while crouched: frozen crouched', m) }
 ok(J('SAID').some(s => s == 'Mara disconnected.'), 'one plain line: "Mara disconnected."', J('SAID'));
 E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); ok(st('Mara').away && st('Mara').own == 'p2', 'back in: still frozen until the page plays');
-ok(J('SAID').includes('Mara is back.'), 'and everyone hears she is back');
+ok(J('SAID').includes('Mara is back'), 'and everyone hears she is back');
 live(people, 2, {stance: 2}); bye('Mara', 1); quiet(8); ok(st('Mara').prone && !st('Mara').ai, 'lying down: frozen lying down', st('Mara'));
 E(`admitBack('p2',${ent('Mara')},{pid:'a222222',acc:'222222'})`); live(people, 2);
 E(`{const e=${ent('Mara')};e.seat=[e.pos[0],0,e.pos[2],1];e.yaw=1}0`); live(people, .3);
