@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="8fc007b23066">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="4b54481cf3b3">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -5990,7 +5990,7 @@ function branchesNear(pos, r) {
   solids(pos[0], pos[2], r + 3, c => {
     for (const b of c.br) {
       const d = dist(b.grab, pos);
-      if (d < r) out.push({ id: b.id, tree: b.tree, pos: [...b.grab], dir: [...b.dir], len: b.len, h: b.h, base: [...b.base], thick: b.th, kind: 'branch', d });
+      if (d < r) out.push({ id: b.id, tree: b.tree, pos: [...b.grab], dir: [...b.dir], len: b.len, h: b.h, base: [...b.base], thick: b.th, kind: 'branch', d, of: b });
     }
     for (const b of c.limbs) {
       const g = [(b.x + b.ex) / 2, b.y, (b.z + b.ez) / 2], d = dist(g, pos);
@@ -5999,6 +5999,13 @@ function branchesNear(pos, r) {
   });
   return out.sort((a, b) => a.d - b.d);
 }
+
+/* the upper side of a branch as it is drawn (it sags or lifts, and is thinner further out), t of the way along it */
+function branchTop(b, t) {
+  const o = b.of, f = BRLINE[o.kind], n = f ? f.length - 1 : 1, i = min(n - 1, floor(t * n)), c = f ? mix3(f[i], f[i + 1], t * n - i) : [t - .04, (o.kind == BR_KIND.CON ? -.09 : .05) * t * t, 0];
+  const v = mul(c, o.len), u = o.q.slice(0, 3), p = add(add(o.base, v), mul(cross(u, add(cross(u, v), mul(v, o.q[3]))), 2)); p[1] += (.034 * (1 - t * .82) + .003) * o.len; return p;
+}
+const BRLINE = [];   // the centre line of each kind's mesh (branchMesh)
 
 /* Break a branch off its tree. On the host this also tells every client (the same 'rk' event rocks use).
    Returns the branch as branchesNear describes it, or null if it is already gone. */
@@ -6030,6 +6037,7 @@ function branchMesh(kind, lod) {
     main.push([t - .04, (kind == BR_KIND.CON ? -.09 : .05) * t * t + (i && i < n ? (r() - .5) * .025 : 0), (i && i < n ? (r() - .5) * .03 : 0)]);
     rad.push(.034 * (1 - t * .82) + .003);
   }
+  if (!lod) BRLINE[kind] = main;
   m.tube(main, rad, lod ? 4 : 7, bark, { ur: 1, vs: 1.4, cap: L.RINGS });
   const at = t => { const f = t * n, i = min(n - 1, floor(f)), u = f - i; return mix3(main[i], main[i + 1], u) };
   if (kind == BR_KIND.CON) {
@@ -6231,7 +6239,7 @@ async function buildAssets(tick){
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];
  MS.barn=barnMesh().build();MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
  MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();
- await buildCharacters(tick);
+ await buildCharacters(tick);fenced('wild animals',wilBuild);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);
  instB=gl.createBuffer();
@@ -6299,14 +6307,15 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  const chars=(P,vp,f,LU)=>{try{drawChars(P,vp,f,LU,cam,S.ents)}catch(x){oops('people draw',x)}};
  /* shadows */
  gl.disable(gl.CULL_FACE);const sunDir=env.lightD,sunOn=env.lightI>.001;
- if(sunOn){const d2=hypot(S.focus[0]-sunC[0],S.focus[2]-sunC[2]);if(frameNo%(Q===QUAL.high?2:3)==1||d2>4||S.warm){sunC=S.focus;sunFoc=S.focus;const ext=34,tx_=ext*2/Q.sh;const V=M4.look(add(S.focus,mul(sunDir,70)),S.focus,[0,1,.01]);const P_=M4.ortho(ext,ext,1,150);V[12]=round(V[12]/tx_)*tx_;V[13]=round(V[13]/tx_)*tx_;sunVP=M4.mul(P_,V);gl.bindFramebuffer(gl.FRAMEBUFFER,SH.sunF);gl.viewport(0,0,Q.sh,Q.sh);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PR.stD.p);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);setU(PR.stD,{uVP:sunVP,uTime:S.time,uFR:0,uTreeS:0,uBend:0,uA:tA});for(const b of B)if(b.sh)drawI(b.m,b.o,b.n);chars(PR.chD,sunVP,e=>dist2(e.pos,S.focus)<30);gl.disable(gl.POLYGON_OFFSET_FILL)}}
- let uTM=sunVP||new Float32Array(16),tl_=-1,ts_=0;if(S.tLight){const L_=S.tLight;tl_=L_.i;gl.bindFramebuffer(gl.FRAMEBUFFER,SH.torF);gl.viewport(0,0,Q.tsh,Q.tsh);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);const H=Q.tsh/2;const pass=(vp,f)=>{const pf_=M4.planes(vp);gl.useProgram(PR.stD.p);setU(PR.stD,{uVP:vp,uTime:S.time,uFR:0,uTreeS:0,uBend:0,uA:tA});for(const b of B)if(b.ts)drawI(b.m,b.o,b.n);chars(PR.chD,vp,e=>dist(e.pos,L_.p)<24&&!(L_.d&&e===S.me)&&inFr(pf_,e.pos[0],e.pos[1]+1,e.pos[2],1.8))};
+ if(sunOn){const d2=hypot(S.focus[0]-sunC[0],S.focus[2]-sunC[2]);if(frameNo%(Q===QUAL.high?2:3)==1||d2>4||S.warm){sunC=S.focus;sunFoc=S.focus;const ext=34,tx_=ext*2/Q.sh;const V=M4.look(add(S.focus,mul(sunDir,70)),S.focus,[0,1,.01]);const P_=M4.ortho(ext,ext,1,150);V[12]=round(V[12]/tx_)*tx_;V[13]=round(V[13]/tx_)*tx_;sunVP=M4.mul(P_,V);gl.bindFramebuffer(gl.FRAMEBUFFER,SH.sunF);gl.viewport(0,0,Q.sh,Q.sh);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PR.stD.p);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);setU(PR.stD,{uVP:sunVP,uTime:S.time,uFR:0,uTreeS:0,uBend:0,uA:tA});for(const b of B)if(b.sh)drawI(b.m,b.o,b.n);chars(PR.chD,sunVP,e=>dist2(e.pos,S.focus)<30);/* wild animals (34c) */fenced('wild shadows',()=>wilDraw(WILM_.D,sunVP,null,()=>1,S.focus,32));gl.disable(gl.POLYGON_OFFSET_FILL)}}
+ let uTM=sunVP||new Float32Array(16),tl_=-1,ts_=0;if(S.tLight){const L_=S.tLight;tl_=L_.i;gl.bindFramebuffer(gl.FRAMEBUFFER,SH.torF);gl.viewport(0,0,Q.tsh,Q.tsh);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);const H=Q.tsh/2;const pass=(vp,f)=>{const pf_=M4.planes(vp);gl.useProgram(PR.stD.p);setU(PR.stD,{uVP:vp,uTime:S.time,uFR:0,uTreeS:0,uBend:0,uA:tA});for(const b of B)if(b.ts)drawI(b.m,b.o,b.n);chars(PR.chD,vp,e=>dist(e.pos,L_.p)<24&&!(L_.d&&e===S.me)&&inFr(pf_,e.pos[0],e.pos[1]+1,e.pos[2],1.8));fenced('wild shadows',()=>wilDraw(WILM_.D,vp,null,(x,y,z,r)=>inFr(pf_,x,y,z,r),L_.p,26))};
   if(L_.d){ts_=1;const u=abs(L_.d[1])>.95?[1,0,0]:[0,1,0];uTM=M4.mul(M4.persp(.62,.62,.35,60),M4.look(L_.p,add(L_.p,L_.d),u));pass(uTM)}
   else for(let f=0;f<4;f++){const D=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]][f],o=[[0,0],[1,0],[0,1],[1,1]][f];gl.viewport(o[0]*H,o[1]*H,H,H);pass(M4.mul(M4.persp(1.03,2.4,.2,34),M4.look(L_.p,add(L_.p,D),[0,1,0])))}gl.disable(gl.POLYGON_OFFSET_FILL)}
  /* main */
  const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick};
  gl.bindFramebuffer(gl.FRAMEBUFFER,Q.ms?R.m:R.f);gl.viewport(0,0,R.w,R.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  chars(PR.ch,VP,e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),LU);
+ fenced('wild animals',()=>wilDraw(WILM_.P,VP,LU,(x,y,z,r)=>inFr(fr,x,y,z,r),cam,WILD_FAR()));fenced('wild small',wilSmallDraw,VP,LU);
  const use=P=>{gl.useProgram(P.p);setU(P,LU)};
  use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);
@@ -6714,6 +6723,378 @@ function skyHemiFS() {
   if (!SKF2.includes(a)) return null;
   return SKF2.replace(a, 'vec2 hq=v*2.-1.;float hr=dot(hq,hq);vec3 d=normalize(vec3(2.*hq.x,1.-hr,2.*hq.y));');
 }
+/* ===== Wild animals: minds and paths =====
+   Deer in ones and twos to fours, a fox, rabbits, a raccoon: seen between the trees, never reached.
+   Everyone sees the same animals in the same places for very little traffic. Each group has one short record (WIL.g[i]):
+   where its animals stood at a moment, and what they did then (roam, run off, walk in from out of sight). From that record
+   and the seed alone every machine works out the same walks, pauses and flights, step after step (wilNext), so nothing is
+   sent while they graze. Only the host decides what startles them or makes them look up; it then sends the group's new
+   record (event 'wl'). The full state holds the records, so a late join, a reload or a change of host continue unchanged.
+   A stare stops the group's clock (dl, tf, D below) instead of changing its plans.
+   Planning costs time (a long way round trunks), so it is done in small slices, a little ahead (wilPlan), never all in the
+   frame they bolt: a flight starts a fifth of a second after the word for it, and until then the old walk goes on (prev).
+   They are heat, noise and life to everyone's senses, the AI's included: 34c wilHeat, 53d-noise.
+   They touch nobody: no collision, no damage. Somebody who does get to one sees it kick out and spring away.
+   Bodies and gaits: 34b; drawing, heat, eyes: 34c; birds, bats, fish, frogs: 34d. */
+const WIL = {s: null, g: [], tk: 0, arr: [], ev: 0, cells: new Map(), gone: 0,
+  ms: 1.2, rush: 3,        // milliseconds a frame for planning: usually, and while a flight is waiting for its way
+  ahead: 3, wait: .2};     // seconds planned ahead; how long after the word a flight starts
+/* the slots: two groups of deer, then single animals that come and go */
+const WILS = [
+  {k: 'deer', n: s => 2 + (s * 3 | 0)}, {k: 'deer', n: s => 1 + (s * 3 | 0), buck: 1},
+  {k: 'fox'}, {k: 'rabbit'}, {k: 'coon'}, {k: 'rabbit'},
+];
+/* how each kind moves (m/s, m/s^2, seconds, metres) and how easily it is scared: near = always runs from someone this close,
+   nerve = how much of a sudden noise's reach (wilHear) makes it run */
+const WILM = {
+  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, nerve: 1, ear: .60, eye: 1, mon: 42},
+  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 12, nerve: 1, ear: .5, eye: .8, mon: 34},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 7.5, nerve: .6, ear: .16, eye: .28, mon: 16},
+  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10.5, nerve: .8, ear: .38, eye: .6, mon: 30},
+};
+const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
+const wilQ = v => round(v * 16) / 16;
+/* the members of a group, from the seed: sex, size, colour */
+function wilCast(i) {
+  const S = WILS[i], q = k => h3(i * 19 + k, 5, WIL.seed & 8191), n = S.n ? S.n(q(0)) : 1, out = [];
+  for (let a = 0; a < n; a++) {
+    const o = {k: S.k, sc: lerp(.94, 1.05, q(10 + a)), tone: lerp(.86, 1.12, q(20 + a)), sex: 'f'};
+    if (S.k == 'deer') {
+      if (S.buck && !a) { o.sex = 'm'; o.sc *= 1.09 } else if (a == n - 1 && n > 2 && q(3) < .7) { o.sex = 'fawn'; o.sc *= .66 }
+    }
+    out.push(o);
+  }
+  return out;
+}
+
+/* --- the ground they may use --- */
+/* everything that stands in or within WILR of a square of 8 m: x, z, radius, one after the other. Made once a night, then
+   only looked up; a rock or branch taken away makes them new, so every machine plans with the same woods. A generator: it
+   pauses after each piece of ground that may have to be made first */
+const WILC = 8, WILR = 1.2;
+function* wilCellMake(i, k) {
+  const key = i * 8192 + k, c = [], X = i * WILC, Z = k * WILC, x1 = X + WILC, z1 = Z + WILC;
+  const put = (x, z, r) => { const m = r + WILR; if (x > X - m && x < x1 + m && z > Z - m && z < z1 + m) c.push(x, z, r) };
+  for (let b = floor((Z - 2) / CH); b <= floor((z1 + 2) / CH); b++) for (let a = floor((X - 2) / CH); a <= floor((x1 + 2) / CH); a++) { chunk(a, b); yield }
+  for (let b = floor((Z - 2) / TS) - 1; b <= floor((z1 + 2) / TS) + 1; b++) for (let a = floor((X - 2) / TS) - 1; a <= floor((x1 + 2) / TS) + 1; a++) { const cx = floor(a / TC), cz = floor(b / TC), t = chunk(cx, cz).tc[(b - cz * TC) * TC + a - cx * TC]; if (t) put(t.x, t.z, t.r * 1.05) }
+  yield;
+  for (let b = floor((Z - .8) / TL); b <= floor((z1 + .8) / TL); b++) for (let a = floor((X - .8) / TL); a <= floor((x1 + .8) / TL); a++) { const t = tile(a, b); if (!t.sap) t.sap = t.o.filter(o => o[0] == 5 || o[0] == 8); for (const o of t.sap) put(o[1], o[3], .05 + o[4] * .12); yield }
+  solids(X + WILC / 2, Z + WILC / 2, WILC / 2 + 12, q => {
+    for (const r of q.rocks) { const m = max(r.k[0], r.k[2]); if (m > .22) put(r.x, r.z, m) }
+    for (const l of q.logs) { const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], n = ceil(hypot(dx, dz) / .4); for (let j = 0; j <= n; j++) put(l.a[0] + dx * j / n, l.a[2] + dz * j / n, l.r) }
+    for (const p of q.props) put(p.x, p.z, PT[p.k].r);
+  });
+  if (WIL.cells.size > 6000) WIL.cells.clear();
+  WIL.cells.set(key, c); return c;
+}
+const wilCellAt = (x, z) => WIL.cells.get(floor(x / WILC) * 8192 + floor(z / WILC));
+function wilCell(x, z) { let c = wilCellAt(x, z); if (!c) { const G_ = wilCellMake(floor(x / WILC), floor(z / WILC)); let r; while (!(r = G_.next()).done); c = r.value } return c }
+/* the ground they might run over, made ready little by little while they graze: from where they are outwards */
+function* wilWarm(X, Z, R) {
+  const a = floor(X / WILC), b = floor(Z / WILC), n = ceil(R / WILC);
+  for (let r = 0; r <= n; r++) for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k += abs(i) == r ? 1 : 2 * r || 1) if (hypot(i, k) <= n && !WIL.cells.has((a + i) * 8192 + b + k)) { yield* wilCellMake(a + i, b + k); yield }
+}
+/* what stands within reach of (x, z), at most WILR away: f(x, z, radius) */
+function wilSolids(x, z, R, f) { const c = wilCell(x, z); for (let i = 0; i < c.length; i += 3) f(c[i], c[i + 1], c[i + 2]) }
+function wilWet(x, z) { const w = waterInfo(x, z); return w ? w.d : 0 }
+/* may an animal of radius r be here? (wet: how deep it may wade) */
+function wilOk(x, z, r, wet = .06) {
+  if (worldAvoid(x, z)) return false;
+  if (structNear(x, z, 9) || wilWet(x, z) > wet) return false;
+  let ok = true; wilSolids(x, z, r + 1.2, (X, Z, q) => { if (hypot(X - x, Z - z) < q + r * .8) ok = false });
+  if (!ok) return false;
+  const h = terrainH(x, z); return abs(terrainH(x + 1, z) - h) < .85 && abs(terrainH(x, z + 1) - h) < .85;
+}
+/* a way from a to b (points about 1.2 m apart) round the trunks, or null when there is none worth taking. A generator, so a
+   long one can be spread over several frames; what comes out does not depend on where it paused */
+function* wilPath(x0, z0, x1, z1, r, wet) {
+  const D = hypot(x1 - x0, z1 - z0), n = clamp(ceil(D / 1.2), 2, 120), X = [], Z = [];
+  for (let i = 0; i <= n; i++) { X.push(lerp(x0, x1, i / n)); Z.push(lerp(z0, z1, i / n)) }
+  /* the straight line runs through a house, a lake or off the land: not that way at all */
+  for (let i = min(4, n); i <= n; i += min(4, max(1, n - i))) { if (worldAvoid(X[i], Z[i]) || structNear(X[i], Z[i], 6) || wilWet(X[i], Z[i]) > wet + .3) return null; if (i == n) break }
+  yield;
+  const cell = function* (x, z) { return wilCellAt(x, z) || (yield* wilCellMake(floor(x / WILC), floor(z / WILC))) };
+  for (let k = 0; k < 5; k++) {
+    for (let i = 1; i <= n; i++) {
+      const c = r + (i < n ? .22 : 0), L = wilCellAt(X[i], Z[i]) || (yield* cell(X[i], Z[i]));
+      for (let j = 0; j < L.length; j += 3) {
+        let dx = X[i] - L[j], dz = Z[i] - L[j + 1]; const q = L[j + 2] + c; if (dx > q || dx < -q || dz > q || dz < -q) continue;
+        let d = hypot(dx, dz); const m = q - d; if (m <= 0) continue;
+        if (d < .05) { dx = z1 - z0; dz = x0 - x1; d = hypot(dx, dz) || 1 } X[i] += dx / d * m; Z[i] += dz / d * m;
+      }
+    }
+    if (k < 4) for (let i = 1; i < n; i++) { X[i] = X[i] * .5 + (X[i - 1] + X[i + 1]) * .25; Z[i] = Z[i] * .5 + (Z[i - 1] + Z[i + 1]) * .25 }
+    yield;
+  }
+  const S = [0]; let py = terrainH(x0, z0);
+  for (let i = 1; i <= n; i++) {
+    const ax = X[i - 1], az = Z[i - 1], bx = X[i] - ax, bz = Z[i] - az, d = hypot(bx, bz), L2 = bx * bx + bz * bz || 1, L = wilCellAt(X[i], Z[i]) || (yield* cell(X[i], Z[i]));
+    S.push(S[i - 1] + d);
+    for (let j = 0; j < L.length; j += 3) { const x = L[j], z = L[j + 1], u = clamp(((x - ax) * bx + (z - az) * bz) / L2), e = hypot(ax + bx * u - x, az + bz * u - z); if (e < L[j + 2] + r * .75 && (i > 1 || e < hypot(ax - x, az - z) - .04)) return null }   // (standing against a trunk it may only step away from it)
+    const y = terrainH(X[i], Z[i]); if (abs(y - py) > .35 + d * .95) return null; py = y;          // too steep
+    if (worldAvoid(X[i], Z[i]) || (i > 2 && wilWet(X[i], Z[i]) > wet) || structNear(X[i], Z[i], 7.5)) return null;
+    if (i % 12 == 0) yield;
+  }
+  if (S[n] > D * 1.7 + 4) return null;
+  return {X, Z, S, L: S[n]};
+}
+/* a point s metres along it, and the way it points there */
+function wilAlong(P, s, o) {
+  const at = s => { s = clamp(s, 0, P.L); let a = 0, b = P.S.length - 1; while (b - a > 1) { const m = a + b >> 1; P.S[m] <= s ? a = m : b = m } const u = (s - P.S[a]) / (P.S[b] - P.S[a] || 1); return [lerp(P.X[a], P.X[b], u), lerp(P.Z[a], P.Z[b], u)] };
+  const c = at(s), p = at(s - .9), q = at(s + .9), m = at(s - .35), n = at(s + .35);
+  o.x = (c[0] * 2 + m[0] + n[0]) / 4; o.z = (c[1] * 2 + m[1] + n[1]) / 4; o.yaw = atan2(q[0] - p[0], q[1] - p[1]);
+}
+
+/* --- plans --- */
+/* a group's record. x: decimetres, m: 0 roam, 1 run off, 2 come in from there; d: the way (hundredths of a radian);
+   dl, tf, D: seconds its clock has already stood still, when and for how long it stands still now; w: who it looks at
+   (an id, or a spot [x, z] in decimetres where something made a noise); k: 1 when somebody was right on top of it */
+function wilSet(i, r) {
+  const o = WIL.g[i], C = o && o.C || wilCast(i);
+  if (o && o.n == r.n && o.t == r.t) { Object.assign(o, r); return o }                       // only its clock changed
+  const near = o && o.an && o.an[0] && o.an[0].ok && hypot(o.an[0].o.x - r.x[0] / 10, o.an[0].o.z - r.x[1] / 10) < 6;
+  if (o) o.prev = null;
+  const g = WIL.g[i] = {...r, i, C, A: null, an: null, al: 0, prev: near ? o : null, gen: null, gq: null, cal: o ? o.cal : null};
+  g.an = C.map((c, a) => { const x = r.x[a * 2], z = r.x[a * 2 + 1], keep = o && o.an && o.an[a];
+    return {c, a, i, n: 0, leg: null, L: [], life: wilLifeOf, x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, x0: (x ?? r.x[0]) / 10, z0: (z ?? r.x[1]) / 10, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null} });
+  return g;
+}
+/* the group's clock: it stops while they stare */
+function wilClock(g, t) {
+  if (!g.D || t <= g.tf) return t - g.dl;
+  const u = t - g.tf, r = .4, D = g.D, b = g.tf - g.dl;
+  if (u < r) return b + u - u * u / (2 * r);
+  if (u < D - r) return b + r / 2;
+  if (u < D) { const q = u - D + r; return b + r / 2 + q * q / (2 * r) }
+  return b + u - D + r;
+}
+/* where the group is headed over time: stops near which its animals feed */
+function wilStop(g, t) {
+  const M = WILM[WILS[g.i].k];
+  if (!g.A) { const w = g.m == 1 ? lerp(M.far[0], M.far[1], wilR(g, 0, 0, 90)) : g.m == 2 ? 34 : 0, d = g.d / 100; let x = wilQ(g.x[0] / 10 + sin(d) * w), z = wilQ(g.x[1] / 10 + cos(d) * w); g.A = [{x, z, t: g.t + (w ? 12 : 0) + lerp(M.stay[0], M.stay[1], wilR(g, 9, 0, 91)), d}] }
+  let A = g.A[g.A.length - 1];
+  while (t > A.t) {
+    const n = g.A.length; let best = null;
+    for (let k = 0; k < 8 && !best; k++) { const a = A.d + (wilR(g, 9, n, k) - .5) * (1.6 + k * .7), l = lerp(M.roam[0], M.roam[1], wilR(g, 9, n, 20 + k)), x = wilQ(A.x + sin(a) * l), z = wilQ(A.z + cos(a) * l); if (wilOk(x, z, .8) && rimDist(x, z) < -30) best = {x, z, d: a} }
+    A = best ? {...best, t: A.t + lerp(M.stay[0], M.stay[1], wilR(g, 9, n, 40))} : {...A, d: A.d + 2, t: A.t + M.stay[0]}; g.A.push(A);
+    if (g.A.length > 400) break;
+  }
+  let k = g.A.length - 1; while (k > 0 && g.A[k - 1].t > t) k--; return g.A[k];
+}
+/* the next thing one animal does, from where the last one ended */
+function* wilNext(g, q) {
+  const M = WILM[q.c.k], n = q.n++, L0 = q.leg, t = L0 ? L0.t1 : g.t, x = q.x, z = q.z, R = k => wilR(g, q.a, n, k), fawn = q.c.sex == 'fawn';
+  const still = (s, act, o) => q.leg = {t0: t, t1: t + s, act, x, z, yaw: q.yaw, ...o};
+  const go = (P, v, acc, act) => {
+    const T1 = v / acc, dec = act == 'flee' ? 3.2 : acc, T2 = v / dec, d = P.L; let V = v; if (V * V / 2 * (1 / acc + 1 / dec) > d) V = sqrt(2 * d / (1 / acc + 1 / dec));
+    const a = V / acc, b = V / dec, c = (d - V * a / 2 - V * b / 2) / V; q.leg = {t0: t, t1: t + a + b + c, act, P, V, a, b, c, acc, dec}; const o = {}; wilAlong(P, d, o); q.x = wilQ(o.x); q.z = wilQ(o.z); q.yaw = o.yaw;
+    P.X[P.X.length - 1] = q.x; P.Z[P.Z.length - 1] = q.z; return q.leg };
+  /* a flight that was blocked, or cut short, goes on */
+  const off = g.m == 1 && (n == 0 || n < 4 && L0 && (L0.P ? L0.act == 'flee' && L0.P.L < M.far[0] * .5 : L0.act == 'look')), wet = g.m == 1 && n < 4 ? .45 : .10;
+  if (off) {
+    /* run: each a little apart from the others, the way the host chose; if it is blocked, nearly that way */
+    const acc = M.acc * (g.k ? 2.2 : 1), d = g.d / 100, S = wilStop(g, t), px = cos(d), pz = -sin(d), side = ((q.a % 2 ? 1 : -1) * ((q.a + 1) >> 1)) * 3.2 + (R(1) - .5) * 2;
+    for (let k = 0; k < 14; k++) {
+      const a = (k + 1 >> 1) * (k & 1 ? .17 : -.17), l = hypot(S.x - x, S.z - z) * (1 - max(0, k - 7) * .09) + (R(2) - .5) * 8, e = atan2(S.x + px * side - x, S.z + pz * side - z) + a;
+      const P = yield* wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r, wet);
+      if (P) return go(P, M.flee * lerp(.92, 1.06, R(3)) * (fawn ? .9 : 1), acc, 'flee');
+    }
+    /* hemmed in: any gap that leads away, a shorter one if need be, brushing past the trunks */
+    for (const l of [30, 14, 7]) for (let k = 0; k < 11; k++) { const e = d + (k + 1 >> 1) * (k & 1 ? .3 : -.3), P = yield* wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r * .5, .8); if (P) return go(P, M.flee, acc, 'flee') }
+    return still(n < 3 ? .3 : 1, 'look');
+  }
+  if (g.m == 1 && L0 && L0.act == 'flee') return still(lerp(6, 14, R(1)), 'back');                                // stopped, looking back
+  const S = wilStop(g, t), an = q.a * 2.4 + S.x, rr = g.an.length > 1 ? lerp(2.2, 6.5, R(4)) + q.a * .7 : 0, far = hypot(S.x - x, S.z - z) > 11;
+  const walked = L0 && L0.P;
+  if (!far && (walked || n < 1 || R(5) < .35)) {
+    const r = R(6), T = lerp(M.still[0], M.still[1], R(7));
+    if (q.c.k == 'deer') return still(r < .72 ? T : T * .45, r < .72 ? 'graze' : r < .90 ? 'look' : 'chew');
+    return still(T, r < .6 ? 'graze' : 'look');
+  }
+  /* a few steps to the next mouthful, or on with the others */
+  for (let k = 0; k < 9; k++) {
+    let X, Z;
+    if (far) { const a = an + (R(8 + k) - .5) * 1.2, l = max(1.5, rr); X = S.x + sin(a) * l; Z = S.z + cos(a) * l; const D = hypot(X - x, Z - z); if (D > 60) { X = x + (X - x) * 60 / D; Z = z + (Z - z) * 60 / D } if (k > 2) { const b = atan2(X - x, Z - z) + (k & 1 ? .5 : -.5) * (k - 1) * .5, m = min(D, 14); X = x + sin(b) * m; Z = z + cos(b) * m } }
+    else { const h = k < 5 ? q.yaw + (R(8 + k) - .5) * 1.8 : R(8 + k) * TAU, l = lerp(1.6, 5, R(20 + k)) * (M.r + .5); X = x + sin(h) * l; Z = z + cos(h) * l; if (hypot(X - S.x, Z - S.z) > 10) { const b = atan2(S.x - x, S.z - z) + (R(30 + k) - .5); X = x + sin(b) * l; Z = z + cos(b) * l } }
+    if (g.an.some(p => p !== q && !p.gone && hypot(p.x - X, p.z - Z) < 1.7)) continue;         // not on top of another
+    const P = yield* wilPath(x, z, X, Z, M.r, wet); if (P) return go(P, (far ? M.walk : M.amble) * lerp(.9, 1.1, R(3)), far ? 1.2 : .7, 'go');
+  }
+  return still(lerp(4, 9, R(7)), R(6) < .7 ? 'graze' : 'look');
+}
+/* plan the group a little past its time t, for as long as the frame can spare (B.end). Always the animal whose step ends
+   first: they keep clear of each other's places, so somebody who joins late must plan in the same order */
+function wilPlan(g, t, B) {
+  for (;;) {
+    if (!g.gen) {
+      let q = null, b = t + WIL.ahead; for (const p of g.an) { if (p.gone) continue; const e = p.leg ? p.leg.t1 : -1e9; if (e < b) { b = e; q = p } }
+      if (!q) return; g.gq = q; g.gen = wilNext(g, q);
+    }
+    while (!g.gen.next().done) if (performance.now() > B.end) return;
+    const q = g.gq; g.gen = g.gq = null; if (q.leg.t1 - q.leg.t0 < .05) q.leg.t1 = q.leg.t0 + .5; q.L.push(q.leg);
+    if (performance.now() > B.end) return;
+  }
+}
+/* one animal at the group's time t, into o */
+function wilAt(q, t, o = q.o) {
+  while (q.L.length > 1 && q.L[0].t1 < t - 1) q.L.shift();
+  const L = q.L.find(l => t <= l.t1); if (!L) return null;
+  const u = max(0, t - L.t0); o.act = L.act; o.leg = L;
+  if (!L.P) { o.x = L.x; o.z = L.z; o.yaw = L.yaw; o.v = 0; return o }
+  let s, v; if (u < L.a) { v = L.acc * u; s = v * u / 2 } else if (u < L.a + L.c) { v = L.V; s = L.V * (L.a / 2 + u - L.a) } else { const r = max(0, L.t1 - t); v = L.dec * r; s = L.P.L - v * r / 2 }
+  wilAlong(L.P, s, o); o.v = v; return o;
+}
+/* its new record has not begun yet, or its way is not worked out yet: it goes on with what it was doing, then waits there */
+function wilHold(g, q, T, c) {
+  const p = g.prev && g.prev.an[q.a], late = c >= g.t;
+  if (p && !p.gone && wilAt(p, wilClock(g.prev, min(T, g.t)), q.o)) { if (late) q.o.v = 0; return true }
+  if (late && c - g.t > 1.2) return false;                                                 // somebody who has just come in: seen once it is known where
+  Object.assign(q.o, {x: q.x0, z: q.z0, yaw: q.yaw, v: 0, act: 'look', leg: q.leg0 || (q.leg0 = {t0: 0, t1: 0})}); return true;
+}
+
+/* --- the night --- */
+function wilOn() { return G.setup && (G.phase == 'play' || G.phase == 'cut' || G.phase == 'over' || G.phase == 'rise') }
+/* a new night: the deer start out feeding somewhere the first walk can pass */
+function wilFresh() {
+  if (WIL.s === G.setup) return; for (const g of WIL.g) g && g.an.forEach(q => q.rig = null);
+  WIL.s = G.setup; WIL.seed = codeSeed(String(G.setup.seed ?? G.setup.mid ?? 1) + 'wild') >>> 0; WIL.g = []; WIL.arr = WILS.map((S, i) => 25 + 40 * h3(i, 3, WIL.seed & 4095)); WIL.ev = 0;
+  WIL.cells.clear(); WIL.q = []; wilLifeReset();
+  for (let i = 0; i < 2; i++) {
+    const C = wilCast(i), base = h3(i, 1, WIL.seed & 4095) * TAU;
+    for (let k = 0; k < 40; k++) {
+      const a = base + k * 2.4 + i * 2.5, r = 62 + i * 45 + (k % 7) * 9, x = wilQ(sin(a) * r), z = wilQ(cos(a) * r); if (!wilOk(x, z, .8)) continue;
+      const X = []; C.forEach((c, b) => { for (let m = 0; m < 12; m++) { const e = b * 2.4 + m * .9, l = b ? 3 + m * .4 : 0, u = x + sin(e) * l, v = z + cos(e) * l; if (wilOk(u, v, .5) && !X.some((p, j) => !(j & 1) && hypot(p / 10 - u, X[j + 1] / 10 - v) < 2)) { X.push(round(u * 10), round(v * 10)); return } } });
+      wilSet(i, {n: 0, t: 0, x: X, d: round(h3(i, 2, WIL.seed & 4095) * 628), m: 0, dl: 0, tf: 0, D: 0, w: -1}); break;
+    }
+  }
+}
+/* the host tells everyone (and itself, through fxHook) */
+const wilSay = (i, r) => emit('wl', {i, r});
+function wilEvent(e) { wilFresh(); if (e.i >= 20) return wilSmallEvent(e); if (!WILS[e.i]) return; const o = WIL.g[e.i]; wilSet(e.i, e.r); wilCue(e.i, e.r, o) }
+const wilRec = g => ({n: g.n, t: g.t, x: g.x, d: g.d, m: g.m, dl: r2(g.dl), tf: r2(g.tf), D: g.D, w: g.w, ...(g.k ? {k: 1} : null)});
+const wilState = () => (wilFresh(), {g: WIL.g.map(g => g ? wilRec(g) : 0), b: wilLifeState()});
+function wilApply(s) { wilFresh(); if (!s || !Array.isArray(s.g)) return; WILS.forEach((_, i) => { if (s.g[i]) wilSet(i, s.g[i]) }); if (s.b) wilLifeApply(s.b) }
+
+/* where everyone is now. Groups far from the camera (and, on the host, from every player) are not worked out at all */
+function wilTick(dt) {
+  if (!wilOn()) return; wilFresh();
+  if (WIL.gone != GONE.size) { WIL.gone = GONE.size; WIL.cells.clear() }
+  const cam = CAMV.pos || [0, 0, 0], t = G.t, L = WIL.g.filter(g => g);
+  for (const g of L) {
+    const c = g.c = wilClock(g, t), S = wilStop(g, c); g.near = min(dist2([S.x, 0, S.z], cam), dist2([g.x[0] / 10, 0, g.x[1] / 10], cam)); let d = g.near;
+    if (G.host) for (const h of G.ents) if (alive(h)) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z), hypot(h.pos[0] - g.x[0] / 10, h.pos[2] - g.x[1] / 10));
+    g.awake = d < 210; g.rush = g.awake && c < g.t + 2 && g.an.some(q => !q.gone && !q.leg);
+  }
+  /* who is about to run first */
+  const rush = L.some(g => g.rush && g.m == 1), at0 = performance.now(), B = {end: at0 + (rush ? WIL.rush : WIL.ms)};
+  for (const w of [1, 0]) for (const g of L) if (g.awake && !!g.rush == !!w && (w || performance.now() < B.end)) wilPlan(g, g.c, B);
+  /* (one piece of new ground can take longer than a frame's share: then it waits until that is paid back) */
+  if (!rush && !(WIL.debt > 0) && (Q !== QUAL.low || frameNo % 3 == 0)) for (const g of L) {
+    if (!g.awake || g.m == 1 && g.c < g.t + 6 || performance.now() >= B.end) continue; const S = wilStop(g, g.c);
+    if (!g.warm || hypot(g.wx - S.x, g.wz - S.z) > 24 || g.wg != WIL.gone) { g.warm = wilWarm(g.wx = S.x, g.wz = S.z, WILM[WILS[g.i].k].far[1] + 8); g.wg = WIL.gone }
+    while (performance.now() < B.end && !g.warm.next().done);
+  }
+  WIL.debt = clamp((WIL.debt || 0) + performance.now() - at0 - WIL.ms, 0, 20);
+  for (const g of L) {
+    if (!g.awake) { for (const q of g.an) q.ok = false; continue }
+    let wait = g.c < g.t;
+    for (const q of g.an) if (!q.gone) { q.wt = !(g.c >= g.t && wilAt(q, g.c)); q.ok = !q.wt || wilHold(g, q, t, g.c); if (q.wt) wait = true }
+    if (!wait) g.prev = null;
+  }
+  wildNoise();
+  if (G.host && G.phase == 'play') { WIL.tk -= dt; if (WIL.tk <= 0) { WIL.tk = .15; wilHost(.15) } }
+}
+
+/* --- the host's part: what startles them --- */
+/* how far away e scares this kind (seen: with a clear view of it) */
+function wilFear(M, e, noise, light) {
+  if (e.mon) return M.mon;
+  const v = hypot(e.vel[0], e.vel[2]), low = e.prone || e.state == 'crawl' ? .5 : e.crouch ? .66 : 1;
+  return max(noise * M.ear, lerp(12, 36, clamp(light)) * low * (v > .4 ? 1 : .6) * M.eye, M.near);
+}
+function wilHost(dt) {
+  const T = G.t, E = G.ents.filter(e => e.mon ? e.state != 'dead' : alive(e) || e.state == 'crawl');
+  /* sudden noises: a shot, a crash, a scream or a roar scare everything around */
+  const loud = WIL.q; WIL.q = [];
+  for (const g of WIL.g) {
+    if (!g || !g.awake || g.an.some(q => !q.ok && !q.gone)) continue;
+    const k = WILS[g.i].k, M = WILM[k], an = g.an.filter(q => !q.gone); if (!an.length) continue;
+    /* (a flight whose way is still being worked out is a flight too: nothing may stop it to stare) */
+    const running = g.m == 1 && T < g.t + 1.5 || an.some(q => q.o.act == 'flee' || g.m == 1 && q.wt); if (T < g.t || running && T - g.t < 5) continue;
+    let al = -dt * .25, who = null, wd = 1e9, flee = 0, from = [0, 0], look = null, hark = null, hot = null;
+    for (const e of E) {
+      let d = 1e9, n = null; for (const q of an) { const u = hypot(q.o.x - e.pos[0], q.o.z - e.pos[2]); if (u < d) { d = u; n = q } }
+      if (d > 75) continue;
+      const nz = noiseOf(e), li = e.mon ? 0 : senseLight(e); let R = wilFear(M, e, nz, li);
+      /* behind trunks or a hill it goes by ear and nose only */
+      if (d < R * 1.8 && d > 4 && !los([e.pos[0], e.pos[1] + 1.4, e.pos[2]], [n.o.x, terrainH(n.o.x, n.o.z) + (k == 'deer' ? 1 : .3), n.o.z])) R = max(nz * M.ear, e.mon ? R * .8 : M.near * .7);
+      /* a beam held on them */
+      if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'flash' && e.ld && d < 55) { const D = norm([n.o.x - e.pos[0], 0, n.o.z - e.pos[2]]); if (D[0] * e.ld[0] + D[2] * e.ld[2] > .97) R = max(R, 30 * M.eye) }
+      const w = 1 / max(d * d, 4); if (d < R * 1.6) { from[0] += (n.o.x - e.pos[0]) * w; from[1] += (n.o.z - e.pos[2]) * w }
+      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near * .8) flee = 1; if (d < .7 + M.r) hot = e }
+      if (d < R * 1.7 && d / R < wd) { wd = d / R; look = e }
+    }
+    /* a noise close by sends them off; one a little further away only makes them look there */
+    for (const q of loud) {
+      let d = 1e9, n = an[0]; for (const a of an) { const u = hypot(q.p[0] - a.o.x, q.p[2] - a.o.z); if (u < d) { d = u; n = a } }
+      if (d < q.r * M.nerve) { flee = 1; const w = 4 / max(d * d, 4); from[0] += (n.o.x - q.p[0]) * w; from[1] += (n.o.z - q.p[2]) * w } else if (d < q.r * M.nerve * 2.4) hark = q;
+    }
+    g.al = clamp(g.al + al, 0, 2);
+    if (g.al > .55 || flee) { wilRun(g, an, from, hot || look, hot); continue }
+    if (hark && !look && !running && T > g.tf + g.D + 1.5) {
+      wilSay(g.i, {...wilRec(g), dl: r2(g.dl + (g.D ? g.D - .4 : 0)), tf: r2(T), D: r2(lerp(2, 4.5, h3(T * 7 | 0, g.i, 1))), w: [round(hark.p[0] * 10), round(hark.p[2] * 10)]}); continue;
+    }
+    /* heads up: they stop and stare at it */
+    if (look && k != 'rabbit' && !running && T > g.tf + g.D + 1.5) {
+      const dl = g.dl + (g.D ? g.D - .4 : 0), D = lerp(2.5, 6, h3(T * 7 | 0, g.i, 1));
+      wilSay(g.i, {...wilRec(g), dl: r2(dl), tf: r2(T), D: r2(D), w: look.id});
+    /* and go on staring; not once their clock has begun to move again (its last .4 s), that would set it back */
+    } else if (look && g.D && T < g.tf + g.D - .42 && g.w == look.id && T > g.tf + g.D - .9 && g.D < 28) wilSay(g.i, {...wilRec(g), D: r2(g.D + 3)});
+  }
+  wilArrive(E, dt); wilLifeHost(E, loud);
+}
+/* off they go: away from what scared them, where there is room to run */
+function wilRun(g, an, from, w, hot) {
+  const M = WILM[WILS[g.i].k], a0 = from[0] || from[1] ? atan2(from[0], from[1]) : an[0].o.yaw, x = an[0].o.x, z = an[0].o.z, len = M.far[0] * .8; let best = a0, bs = -1e9;
+  for (let k = 0; k < 13; k++) {
+    const a = a0 + (k + 1 >> 1) * (k & 1 ? .24 : -.24); let s = -abs(a - a0) * 14, run = 0;
+    for (let d = 6; d <= len; d += 6) { const X = x + sin(a) * d, Z = z + cos(a) * d; if (worldAvoid(X, Z) || wilWet(X, Z) > .5 || structNear(X, Z, 9)) break; run = d; for (const e of G.ents) if (alive(e) && e !== w && hypot(e.pos[0] - X, e.pos[2] - Z) < 13) s -= 6 }
+    s += run * .9; if (s > bs) { bs = s; best = a }
+  }
+  /* it starts a moment from now (at once when somebody is on top of it), from where each will be by then */
+  const close = w && g.an.some(q => !q.gone && hypot(q.o.x - w.pos[0], q.o.z - w.pos[2]) < 9), t = r2(G.t + (hot ? .05 : close ? .1 : WIL.wait)), X = [], o = {};
+  for (const q of g.an) if (q.gone) X.push(null, null); else { const p = wilAt(q, wilClock(g, t), o) || q.o; X.push(round(p.x * 10), round(p.z * 10)) }
+  wilSay(g.i, {n: g.n + 1, t, x: X, d: round(wrapA(best) * 100), m: 1, dl: 0, tf: 0, D: 0, w: w ? w.id : -1, ...(hot ? {k: 1} : null)});
+}
+/* when nobody has seen a kind for a while it wanders in again, out of sight, near where people are */
+function wilArrive(E, dt) {
+  const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
+  const i = WIL.ev++ % WILS.length, k = WILS[i].k, g = WIL.g[i]; if (T < WIL.arr[i]) return;
+  if (g) { let d = 1e9; const S = wilStop(g, wilClock(g, T)); for (const h of H) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z)); if (d < (k == 'deer' ? 150 : 90) || T - g.t < 30) return }
+  const h = H[floor(random() * H.length)], v = hypot(h.vel[0], h.vel[2]), a0 = v > .5 ? atan2(h.vel[0], h.vel[2]) : random() * TAU, C = wilCast(i);
+  const [r0, r1, keep] = k == 'deer' ? [78, 118, 66] : k == 'fox' ? [42, 60, 38] : k == 'rabbit' ? [20, 38, 17] : [26, 70, 25];
+  WIL.arr[i] = T + 3;
+  for (let q = 0; q < 6; q++) {
+    let x, z;
+    if (k == 'coon') { let b = null, bd = 1e9; for (const r of REGL) if (r.S || r.t == 'camp') { const d = hypot(r.x - h.pos[0], r.z - h.pos[2]); if (d < bd) { bd = d; b = r } } if (!b || bd > 130) return; const a = random() * TAU, l = 10 + random() * 5; x = b.x + sin(a) * l; z = b.z + cos(a) * l }
+    else { const a = a0 + (random() - .5) * (v > .5 ? 2.2 : 6.2), l = lerp(r0, r1, random()); x = h.pos[0] + sin(a) * l; z = h.pos[2] + cos(a) * l }
+    x = wilQ(x); z = wilQ(z);
+    if (!wilOk(x, z, .7) || rimDist(x, z) > -40) continue;
+    let ok = true; const y = terrainH(x, z) + .6;
+    for (const e of E) { const d = hypot(e.pos[0] - x, e.pos[2] - z); if (d < (e.mon ? 60 : keep) || (!e.mon && k != 'rabbit' && d < 100 && los([e.pos[0], e.pos[1] + 1.6, e.pos[2]], [x, y, z]))) { ok = false; break } }
+    if (!ok) continue;
+    const X = []; C.forEach((c, b) => { for (let m = 0; m < 14; m++) { const e = b * 2.4 + m * .9, l = b ? 2.6 + m * .35 : 0, u = x + sin(e) * l, w = z + cos(e) * l; if (wilOk(u, w, .5) && !X.some((p, j) => !(j & 1) && hypot(p / 10 - u, X[j + 1] / 10 - w) < 1.9)) { X.push(round(u * 10), round(w * 10)); return } } });
+    /* the fox crosses in front of them; deer drift past, not straight at them */
+    const to = atan2(h.pos[0] - x, h.pos[2] - z), d = to + (k == 'fox' ? .62 : k == 'deer' ? .75 : 1.2) * (random() < .5 ? 1 : -1);
+    WIL.arr[i] = T + (k == 'deer' ? 80 + random() * 80 : k == 'fox' ? 110 + random() * 120 : k == 'rabbit' ? 45 + random() * 70 : 60 + random() * 60);
+    return wilSay(i, {n: (g ? g.n : 0) + 1, t: r2(T), x: X, d: round(wrapA(d) * 100), m: k == 'deer' || k == 'fox' ? 2 : 0, dl: 0, tf: 0, D: 0, w: -1});
+  }
+}
+/* noises the host's events make: from fxHook, for the next look round (wilHost). How far each one makes a deer run, metres */
+const WIL_LOUD = {roar: 110, scream: 48, land: 40, leap: 40, shout: 30, clang: 26, snap: 20, crunch: 18, knock: 17, thud: 15, fall: 15, splash: 12, bump: 7};
+function wilHear(e) {
+  if (!G.host || !WIL.s) return; const r = e.type == 'shot' ? 120 : e.type == 'smash' ? 45 : e.type == 'snd' ? (WIL_LOUD[e.n] || 0) * (e.n == 'thud' ? .6 + .4 * min(1, e.v ?? 1) : 1) : 0;
+  if (r) { const p = e.p || e.a || e.o; if (p && p.length > 2) WIL.q.push({p: [...p], r}) }
+}
 /* ===== Drawing the layout: props and branches go into the frame's instance batches ===== */
 function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   const pp = {}, pt = {}, ps = {}, brs = [[], [], [], [], [], []], brT = [[], [], []], brS = [[], [], []];
@@ -6753,6 +7134,826 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
 function mistC() {
   const f = env.fogC, k = env.dk;
   return [f[0] * 1.5 + .004 * k, f[1] * 1.5 + .006 * k, f[2] * 1.5 + .01 * k];
+}
+/* ===== Wild animals: bodies and gaits =====
+   One four-legged skeleton (30 bones) for the deer, the fox, the rabbit and the raccoon; only the rest joints differ.
+   Everything the legs do is worked out here every frame, nothing is played back:
+   - footfalls follow the real gaits (a walk's hind, fore, hind, fore on one side after the other; a trot's diagonal
+     pairs; a gallop with a high bound every few strides), driven by how far the animal has gone;
+   - a foot on the ground is fixed to its spot in the world until it lifts, so nothing slides, on slopes too;
+   - the legs are solved from the joints of the real animal: the hind leg's stifle and hock open and close together
+     (as their tendons make them), the foreleg is straight while it carries and folds at the knee when it swings;
+   - in the gallop the body flies: height comes from the time it is in the air, the back arches and stretches.
+   The minds are in 34-wildlife.js, the drawing in 34c-wildlife-draw.js, the meshes in assets/models/wild.bin
+   (scripts/wildlife/bake.mjs, made from the joints below). */
+
+/* bones, in the order the meshes use */
+const WBN = {pel: 0, loin: 1, chest: 2, nk1: 3, nk2: 4, head: 5, jaw: 6, earL: 7, earR: 8, tl1: 9, tl2: 10, tl3: 11,
+  fL: 12, fR: 17, hL: 22, hR: 26, N: 30};   // a foreleg is scapula, humerus, radius, cannon, pastern; a hind leg femur, tibia, metatarsus, pastern
+
+/* Rest joints in metres for a grown female, facing +z, the left side (x > 0); measured off photographs and skeletons.
+   s: the spine from the hips over the loins to the root of the neck; nk: neck root, middle, poll; no: nose tip;
+   f: top of the shoulder blade, point of the shoulder, elbow, knee, fetlock, toe; h: hip, stifle, hock, fetlock, toe. */
+const WILD_SP = {
+  deer: {
+    s: [[0, .845, -.42], [0, .86, -.15], [0, .845, .08], [0, .80, .33]], nk: [[0, .80, .33], [0, 1.03, .485], [0, 1.255, .60]],
+    no: [0, 1.105, .872], jaw: [0, 1.185, .655], eye: [.0505, 1.227, .706], ear: [[.05, 1.285, .60], [.150, 1.405, .555]],
+    tl: [[0, .895, -.535], [0, .80, -.585], [0, .72, -.60], [0, .635, -.60]],
+    f: [[.062, .905, .205], [.088, .665, .335], [.084, .565, .195], [.078, .325, .222], [.078, .108, .212], [.078, 0, .262]],
+    h: [[.075, .795, -.365], [.098, .60, -.225], [.078, .388, -.478], [.078, .108, -.437], [.078, 0, -.387]],
+    /* gaits: stride length (m) = a + b * speed; the share of the stride a foot is down; how high it lifts */
+    walk: [.58, .52, .64, .085], trot: [.95, .33, .42, .16], run: [2.7, .27, .19, .16], v1: 1.75, v2: 5.2,
+    leap: [1.44, .095], T: 1.42, leapOff: [.745, .69, 0, .035], leapEvery: 2, leapFirst: 3, foldF: 1.15, duck: .05,
+    /* neck and head carriage, radians above level: walking, alert, running, feeding */
+    neck: {go: [.70, .92, -.42], alert: [1.12, 1.24, -.22], run: [.80, .86, -.20], feed: [-.72, -1.02, -1.25]},
+  },
+  fox: {
+    s: [[0, .345, -.225], [0, .355, -.07], [0, .345, .06], [0, .345, .185]], nk: [[0, .345, .185], [0, .395, .235], [0, .44, .275]],
+    no: [0, .395, .425], jaw: [0, .405, .31], eye: [.0245, .447, .328], ear: [[.036, .47, .285], [.056, .555, .275]],
+    tl: [[0, .365, -.265], [0, .315, -.38], [0, .255, -.49], [0, .20, -.605]],
+    f: [[.034, .378, .115], [.046, .27, .178], [.044, .222, .105], [.04, .105, .118], [.04, .032, .115], [.04, 0, .155]],
+    h: [[.036, .322, -.19], [.052, .222, -.105], [.042, .125, -.232], [.042, .032, -.205], [.042, 0, -.165]],
+    walk: [.32, .42, .62, .035], trot: [.42, .235, .44, .05], run: [.85, .17, .22, .058], tuck: .55, hipX: .80, T: .42, v1: 1.1, v2: 4.2,
+    grip: .42, rf: .15, air: [[-.205, -.185, -.35], [-.03, -.165, .15], [.085, -.19, .55]],
+    leap: [.62, .16], leapEvery: 0, foldF: 1.0, duck: .025,
+    bind: {f: [28, -42, 24, -20, 12], h: [36, -66, 14, 20], sp: [.20, .22]},
+    neck: {go: [.35, .45, -.30], alert: [.95, 1.0, -.22], run: [.18, .22, -.15], feed: [-.75, -.95, -1.0]},
+  },
+  rabbit: {
+    s: [[0, .125, -.085], [0, .145, -.03], [0, .125, .025], [0, .12, .075]], nk: [[0, .12, .075], [0, .14, .095], [0, .162, .108]],
+    no: [0, .142, .172], jaw: [0, .143, .125], eye: [.0205, .168, .137], ear: [[.012, .185, .108], [.022, .262, .078]],
+    tl: [[0, .115, -.125], [0, .125, -.14], [0, .135, -.152], [0, .145, -.16]],
+    f: [[.018, .135, .05], [.026, .09, .078], [.025, .072, .05], [.022, .035, .062], [.022, .012, .06], [.022, 0, .08]],
+    h: [[.022, .115, -.07], [.042, .075, -.012], [.034, .03, -.098], [.034, .012, -.03], [.034, 0, .002]],
+    walk: [.18, .20, .5, .02], trot: [.2, .2, .42, .02], run: [.42, .17, .26, .022], tuck: .35, hipX: .95, T: .36, v1: 0, v2: .02,
+    grip: .27, rf: .065, air: [[-.195, -.052, -.15], [-.005, -.070, -.05], [.100, -.066, -.05]],
+    leap: [.44, .2], leapEvery: 2, foldF: .8, duck: .012,
+    bind: {f: [26, -46, 30, -28, 6], h: [38, -76, 4, 8], sp: [.22, .30]},
+    neck: {go: [.55, .70, -.25], alert: [1.05, 1.15, -.05], run: [.35, .5, -.15], feed: [-.3, -.35, -.75]},
+  },
+  coon: {
+    s: [[0, .235, -.18], [0, .265, -.06], [0, .235, .06], [0, .205, .15]], nk: [[0, .205, .15], [0, .215, .185], [0, .225, .215]],
+    no: [0, .165, .335], jaw: [0, .185, .245], eye: [.027, .218, .278], ear: [[.043, .262, .228], [.058, .298, .222]],
+    tl: [[0, .225, -.225], [0, .165, -.305], [0, .115, -.385], [0, .09, -.47]],
+    f: [[.04, .25, .10], [.055, .17, .148], [.054, .135, .09], [.05, .062, .105], [.05, .02, .104], [.05, 0, .145]],
+    h: [[.046, .215, -.15], [.066, .135, -.085], [.055, .05, -.175], [.055, .02, -.115], [.055, 0, -.07]],
+    walk: [.26, .36, .66, .03], trot: [.34, .24, .5, .035], run: [.55, .17, .26, .034], tuck: .5, hipX: .65, T: .42, v1: 1.0, v2: 2.4,
+    grip: .34, rf: .11, air: [[-.165, -.125, -.35], [-.005, -.125, .0], [.085, -.140, .10]],
+    leap: [.5, .2], leapEvery: 0, foldF: .7, duck: .015,
+    bind: {f: [28, -42, 26, -24, 8], h: [34, -50, 24, 18], sp: [.18, .22]},
+    neck: {go: [.05, .12, -.42], alert: [.55, .65, -.25], run: [.1, .15, -.3], feed: [-.45, -.55, -.95]},
+  },
+};
+/* The small ones' extra numbers: grip: how much ground a foot can cover while it is down; rf: how far ahead of its standing
+   place a hind foot may come down; air: the hind fetlock's way through the air in a gallop, seen from the hip
+   (forward, up, the paw's angle against the foot): stretched out behind, drawn up under the belly, reaching */
+/* where each foot comes down in the stride: left fore, right fore, left hind, right hind */
+const WOFF = {walk: [.21, .71, 0, .5], trot: [.53, 1.03, 0, .5], run: [.575, .5, 0, .07], leap: [.735, .67, 0, .045]};
+const wilTo = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
+/* a direction from a heading and an angle above level, and the "up" that belongs to it */
+const wilDir = (y, e) => [sin(y) * cos(e), sin(e), cos(y) * cos(e)], wilUp = (y, e) => [-sin(y) * sin(e), cos(e), -cos(y) * sin(e)];
+/* a turn by a about the side axis: toward +z for something hanging down */
+const wilTilt = (v, a) => { const c = cos(a), s = sin(a); return [v[0], v[1] * c + v[2] * s, -v[1] * s + v[2] * c] };
+
+/* what never changes about a kind of animal: bone lengths, rest frames (done once) */
+const WILDK = {};
+function wildKind(name) {
+  if (WILDK[name]) return WILDK[name];
+  const S = WILD_SP[name], m = q => [-q[0], q[1], q[2]], P = [], D = [], H = [];
+  /* bone b: its joint, its direction and its forward hint in the rest pose */
+  const bone = (b, a, c, h) => { P[b] = a; D[b] = norm(sub(c, a)); H[b] = h };
+  for (let i = 0; i < 3; i++) bone(i, S.s[i], S.s[i + 1], [0, 1, 0]);
+  bone(WBN.nk1, S.nk[0], S.nk[1], [0, 1, -1]); bone(WBN.nk2, S.nk[1], S.nk[2], [0, 1, -1]); bone(WBN.head, S.nk[2], S.no, [0, 1, 0]);
+  bone(WBN.jaw, S.jaw, add(S.jaw, sub(S.no, S.nk[2])), [0, 1, 0]);
+  bone(WBN.earL, S.ear[0], S.ear[1], [.35, 0, 1]); bone(WBN.earR, m(S.ear[0]), m(S.ear[1]), [-.35, 0, 1]);
+  for (let i = 0; i < 3; i++) bone(WBN.tl1 + i, S.tl[i], S.tl[i + 1], [0, 0, 1]);
+  for (const s of [0, 1]) {
+    const q = s ? m : v => v, f = S.f.map(q), h = S.h.map(q);
+    for (let i = 0; i < 5; i++) bone((s ? WBN.fR : WBN.fL) + i, f[i], f[i + 1], [0, 0, 1]);
+    for (let i = 0; i < 4; i++) bone((s ? WBN.hR : WBN.hL) + i, h[i], h[i + 1], [0, 0, 1]);
+  }
+  /* The small animals fold and stretch their legs so far that skin made round the standing pose would tear. Theirs is made
+     round a pose half way between (bind: each bone's angle from straight down, forward positive, the leg held a little out
+     from the body). The rig still stands, walks and runs from the joints above; only the skin knows about this pose.
+     bindT: how a bone gets from the standing pose to this one (scripts/wildlife/bake.mjs shapes the legs with it) */
+  const bindT = {};
+  if (S.bind) for (const s of [0, 1]) for (const [b0, J, A, sp] of [[s ? WBN.fR : WBN.fL, S.f, S.bind.f, S.bind.sp[0]], [s ? WBN.hR : WBN.hL, S.h, S.bind.h, S.bind.sp[1]]]) {
+    let at = s ? m(J[0]) : J[0]; const sg = s ? -1 : 1, X = [1, 0, 0];
+    A.forEach((deg, i) => {
+      const b = b0 + i, r = D[b], a = deg * PI / 180, l = dist(J[i], J[i + 1]), h = hypot(r[1], r[2]), c = cos(sp * sg), q = sin(sp * sg), d0 = [r[0], -h * cos(a), h * sin(a)];
+      const d = [d0[0] * c - d0[1] * q, d0[0] * q + d0[1] * c, d0[2]];
+      bindT[b] = {p: P[b], R: m3m(basis(d, cross(d, X)), m3t(basis(r, cross(r, X)))), q: at};
+      P[b] = at; D[b] = d; H[b] = cross(d, X); at = add(at, mul(d, l));
+    });
+  }
+  const Ri = D.map((d, i) => m3t(basis(d, H[i])));
+  /* the hind leg: femur and metatarsus keep the angle between them, so together they act as one bone of length X */
+  const yz = (a, b) => [0, b[1] - a[1], b[2] - a[2]], F = yz(S.h[0], S.h[1]), M = yz(S.h[2], S.h[3]), X = add(F, M);
+  const ang = v => atan2(v[2], -v[1]);   // from straight down, forward positive
+  const L = (a, b) => dist(a, b);
+  const root = mix3(S.s[1], S.s[2], .55);
+  return WILDK[name] = {name, S, P, D, H, Ri, bindT, root, hX: len(X), hF: ang(F) - ang(X), hM: ang(M) - ang(X),
+    lF: L(S.h[0], S.h[1]), lT: L(S.h[1], S.h[2]), lM: L(S.h[2], S.h[3]), lH: L(S.f[1], S.f[2]), lR: L(S.f[2], S.f[3]), lC: L(S.f[3], S.f[4]),
+    fg: (() => { const d = sub(S.f[4], S.f[1]), h = sub(S.f[2], S.f[1]); return acos(clamp(dot(norm(d), norm(h)), -1, 1)) })(),
+    nkL: [L(S.nk[0], S.nk[1]), L(S.nk[1], S.nk[2]), L(S.nk[2], S.no)], tlL: [0, 1, 2].map(i => L(S.tl[i], S.tl[i + 1])),
+    k: S.nk[0][1] / .8};   // k: size against the deer
+}
+
+/* one animal's body. o: sc size, big {bone: [x, along, z]} for the shape of a buck's neck or a fawn's head */
+class WildRig {
+  constructor(kind, o = {}) {
+    this.K = wildKind(kind); this.sc = o.sc || 1; this.big = o.big || {}; this.leg = o.leg || 1;
+    this.B = new Float32Array(WBN.N * 12);      // what the shader gets: a 3x4 matrix a bone
+    this.ph = .3; this.off = [...WOFF.walk]; this.feet = null; this.t = 0; this.g = 0; this.run = 0; this.trot = 0;
+    this.n = 0; this.T = 1; this.leap = 0; this.seed = o.seed || 0;
+    this.feed = 0; this.alert = 0; this.tail = 0; this.lk = [0, 0]; this.nk = [...this.K.S.neck.go]; this.nv = [0, 0, 0];
+    this.ear = [[0, 0], [0, 0]]; this.br = 0; this.pit = 0; this.y = null; this.w = {};
+  }
+  /* I: x, z, yaw, v (speed along its path), yr (turning rate), feed / alert 0..1, look [x, y, z] or null, flag 0..1 (white
+     tail up), chew 0..1, gy(x, z) the ground */
+  update(I, dt) {
+    const K = this.K, S = K.S, sc = this.sc, gy = I.gy, yaw = I.yaw, sy = sin(yaw), cy = cos(yaw), v = I.v, vs = v / sqrt(sc);
+    this.t += dt;
+    /* ground under the fore and hind feet; the body rides on it smoothly */
+    const zF = S.f[5][2] * sc, zH = S.h[4][2] * sc, gF = gy(I.x + sy * zF, I.z + cy * zF), gH = gy(I.x + sy * zH, I.z + cy * zH);
+    if (!this.feet || hypot(I.x - this.px, I.z - this.pz) > 3) this.plant(I, gF, gH);
+    this.px = I.x; this.pz = I.z;
+    this.gF = damp(this.gF, gF, 16, dt); this.gH = damp(this.gH, gH, 16, dt);
+    /* which gait: 0 walk, 1 trot, 2 gallop, by speed, eased */
+    const moving = v > .05, wantR = vs > S.v2 || I.flee && v > .05 ? 1 : 0, wantT = vs > S.v1 ? 1 : 0;
+    this.run = damp(this.run, wantR, this.allDown ? 40 : 7, dt); this.trot = damp(this.trot, wantT, 5, dt);
+    const R = this.run, Tt = this.trot, mixG = i => lerp(lerp(S.walk[i], S.trot[i], Tt), S.run[i], R);
+    const legs = [[S.f, 1], [S.f, -1], [S.h, 1], [S.h, -1]];
+    /* the stride: a new one starts when the left hind comes down; every few strides of a gallop is a high bound */
+    let stride = (mixG(0) + mixG(1) * vs) * sc, duty = mixG(2);
+    const LP = this.leap * R; stride = lerp(stride, max(stride * 1.25, S.leap[0] * sqrt(sc) * v), LP); duty = lerp(duty, S.leap[1], LP); if (S.grip) duty = lerp(duty, min(duty, S.grip * sc / stride), R);
+    if (moving) {
+      this.T = stride / max(v, .25); if (R > .5) this.T = min(this.T, S.T);   // off from a standstill it does not wait for its full speed to jump
+      this.ph += dt / this.T;
+      if (this.ph >= 1) { this.ph -= 1; this.n++; this.leap = R > .5 && S.leapEvery && (this.n < (S.leapFirst || 0) || (this.n + this.seed) % S.leapEvery == 0) ? 1 : 0 }
+      const O = this.off;
+      for (let k = 0; k < 4; k++) {
+        const to = lerp(lerp(WOFF.walk[k], WOFF.trot[k], Tt), LP > .5 ? (S.leapOff || WOFF.leap)[k] : WOFF.run[k], R > .5 ? 1 : 0);
+        O[k] = this.allDown ? to : O[k] + clamp(to - O[k], -dt * 2.2 / this.T, dt * 2.2 / this.T);
+      }
+    }
+    if (moving && !this.was && wantR) { this.ph = .075; this.run = 1; this.n = 0; this.leap = S.leapEvery ? 1 : 0; this.off = [...(this.leap ? S.leapOff || WOFF.leap : WOFF.run)] }   // from standing: both hind legs drive it off
+    else if (moving && !this.was) this.ph = frac(this.off[1] + duty + .01);                                  // the right fore goes first
+    this.was = moving;
+    /* --- feet --- */
+    let down = 0, air = 0;
+    const Ts = duty * this.T, half = v * Ts / 2;
+    for (let k = 0; k < 4; k++) {
+      const f = this.feet[k], [J, sd] = legs[k], fore = k < 2, tip = J[J.length - 1];
+      const reach = fore || !S.rf || R < .5 ? min(half, .78 * K.k * sc) : min(half * .55, S.rf * sc);
+      const hx = tip[0] * sd * sc * lerp(1, .62, max(R, moving ? .35 : 0)), hz = tip[2] * sc + (fore ? 1 : -1) * (I.feed || 0) * .03 * sc * K.k * (sd > 0 ? 1 : -.4) * (fore ? 2 : 0);
+      if (moving) {
+        const p = frac(this.ph - this.off[k]);
+        if (p < duty) { if (f.sw) this.land(f, I, sy, cy, hx, hz + reach, gy); f.p = p / duty }
+        else {
+          const u = (p - duty) / (1 - duty);
+          if (!f.sw) { f.sw = 1; f.u0 = min(u, .9); f.l = this.loc(f, I, sy, cy); f.own = 0 }
+          f.u = clamp((u - f.u0) / (1 - f.u0)); f.t = [hx, hz + reach];
+        }
+      } else {
+        if (f.sw) { f.own = 1; f.t = [hx, hz]; f.u += dt / .34; if (f.u >= 1) this.land(f, I, sy, cy, hx, hz, gy) }
+        else { const l = this.loc(f, I, sy, cy), e = hypot(l[0] - hx, l[2] - hz); f.p = .5; if (e > .10 * sc * K.k && !this.feet.some(q => q.sw)) { f.sw = 1; f.own = 1; f.u = 0; f.l = l; f.t = [hx, hz] } }
+      }
+      f.sw ? air++ : down++;
+    }
+    this.allDown = down == 4;
+    /* --- the body --- */
+    const h = 9.81 * this.T * this.T / 8, fl = this.flight(duty, h), q = this.ph, wk = 1 - max(R, 0);
+    const bob = moving ? wk * sc * lerp(.013 * cos(q * TAU * 2 + 1.1), .030 * cos(q * TAU * 2 - .9), Tt) * smooth(0, .8, vs) : 0;
+    const lowF = this.feed * .085 * sc * K.k;   // to feed the chest sinks between the forelegs
+    this.duck = damp(this.duck || 0, S.duck * sc * (R + .35 * Tt), 6, dt);
+    this.yb = moving ? fl.y * R + bob : damp(this.yb || 0, 0, 9, dt);
+    this.br += dt * (1.6 + 5 * R); const breath = .0035 * sc * sin(this.br * 2.2);
+    const G0 = (this.gF * -zH + this.gH * zF) / (zF - zH);
+    const y = G0 + K.root[1] * sc + (this.leg - 1) * .66 * K.k * sc - this.duck + this.yb - lowF * .5;
+    const slope = -atan2(this.gF - this.gH, zF - zH);
+    const gp = R * (this.leap ? .30 : .17), want = (moving ? -gp * cos(TAU * (q - (this.leap ? .33 : .30))) : 0) + slope + lowF / (.42 * sc * K.k) * .5;
+    this.pit = damp(this.pit, want + (I.kick || 0) * .42, moving || I.kick ? 26 : 8, dt);   // (down on the forehand as it kicks)
+    const flex = moving ? R * .20 * cos(TAU * (q - .93)) : 0;                             // back arched (gathered) and stretched
+    this.roll = damp(this.roll || 0, moving ? (1 - R) * .035 * sin(q * TAU + .6) - clamp((I.yr || 0) * v * .035, -.22, .22) : 0, 9, dt);
+    this.bend = damp(this.bend || 0, clamp((I.yr || 0) * .22, -.4, .4), 6, dt);
+    const sway = moving ? (1 - R) * .035 * sin(q * TAU) : 0;
+    this.sx = [cy, 0, -sy];
+    const root = [I.x, y, I.z], Rp = rotYXZ(yaw - this.bend * .5 + sway, this.pit - flex, this.roll), Rc = rotYXZ(yaw + this.bend * .5 - sway, this.pit + flex, this.roll * .6), Rl = rotYXZ(yaw, this.pit, this.roll);
+    root[0] += sy * K.root[2] * sc; root[2] += cy * K.root[2] * sc;
+    const at = (o, Rm, p, b) => add(o, m3v(Rm, mul(sub(p, b), sc)));
+    const W = this.w, loinP = at(root, Rl, K.P[1], K.root), chestP = at(root, Rl, K.P[2], K.root), pelP = at(loinP, Rp, K.P[0], K.P[1]);
+    this.setR(0, pelP, Rp); this.setR(1, loinP, Rl); this.setR(2, chestP, Rc);
+    const inC = p => at(chestP, Rc, p, K.P[2]), inP = p => at(pelP, Rp, p, K.P[0]);
+    /* --- legs --- */
+    const fd = [sy, 0, cy];
+    for (let k = 0; k < 4; k++) {
+      const f = this.feet[k], fore = k < 2, sd = legs[k][1], J = legs[k][0], m = p => [p[0] * sd, p[1], p[2]];
+      let tip, beta, w = 0;
+      const kc = !fore && I.kick > .02 ? I.kick : 0;
+      if (f.sw) {
+        const u = f.u, a = f.l, b = f.t, far = f.own ? 0 : min(v * this.T * (1 - duty) * .55, .30 * sc * K.k * (1 + R));
+        /* over the ground: leaves going back, comes down going back (the leg reaches past its spot and draws in) */
+        const U = u * u, V = U * u, h0 = 2 * V - 3 * U + 1, h1 = V - 2 * U + u, h2 = 3 * U - 2 * V, h3 = V - U;
+        let lx = lerp(a[0], b[0], smooth(0, 1, u)), lz = h0 * a[2] - h1 * far + h2 * b[1] - h3 * far;
+        const lift = f.own ? .05 * sc * K.k : lerp(mixG(3), S.run[3] * (fore ? 1.5 : .62), R) * sc, tuck = S.tuck ?? 1;
+        let ly = lift * pow(sin(PI * pow(u, fore ? .8 : .72)), 1.2);
+        if (R > .02 && !f.own) {
+          /* in the air: forelegs tucked under the chest, then reaching; hind legs trail, then swing through */
+          const bz = legs[k][0][0][2] * sc;
+          if (fore) { const tk = smooth(0, .35, u) * smooth(.92, .5, u); ly += R * tk * .13 * sc * K.k * tuck; lz = lerp(lz, bz + .02 * sc * K.k, R * tk * .55 * tuck) }
+          else { const tr = smooth(.0, .25, u) * smooth(.75, .35, u); lz -= R * tr * .13 * sc * K.k; ly += R * tr * .07 * sc * K.k; ly += R * smooth(.35, .7, u) * smooth(1, .75, u) * .05 * sc * K.k }
+        }
+        const wx = I.x + cy * lx + sy * lz, wz = I.z - sy * lx + cy * lz, g = gy(wx, wz);
+        tip = [wx, max(g, lerp(f.y, g, smooth(0, 1, u))) + ly + max(0, this.yb) * R * smooth(0, .3, u) * smooth(1, .72, u), wz];
+        beta = (fore ? 1.25 : 1.0) * smooth(-.25, .22, u) * smooth(.92, .5, u) * (f.own ? .5 : 1);
+        w = smooth(0, .22, u) * smooth(1, .72, u);
+      } else {
+        tip = [f.x, f.y, f.z];
+        beta = moving ? .55 * smooth(.62, 1, f.p) : 0;
+      }
+      if (kc) {/* a kick: both hind feet thrown back and up */ const z = (J[0][2] - .62 * K.k) * sc, x = J[J.length - 1][0] * sd * sc, y = .78 * K.k * sc * (sd > 0 ? 1 : .9), Q = [I.x + cy * x + sy * z, 0, I.z - sy * x + cy * z]; Q[1] = gy(Q[0], Q[2]) + y; tip = mix3(tip, Q, kc); beta = lerp(beta, -.3, kc) }
+      const solve = fore ? (j, b0) => this.fore(k, j, b0, w, tip, fd, inC, Rc, m) : (j, b0) => S.hipX ? this.paws(k, j, b0, tip, fd, inP, Rp, m, f.sw && !f.own ? f.u : -1) : this.hind(k, j, b0, tip, fd, inP, Rp, m);
+      solve(J, beta);
+    }
+    /* --- neck, head, ears, tail --- */
+    this.head(I, dt, inC, yaw, v);
+    this.tailPose(I, dt, inP, yaw, v);
+  }
+  /* height over the ground in a gallop: free flight between the feet, sinking and driving off while they carry */
+  flight(duty, h) {
+    const O = this.off, a1 = O[3] + duty, b1 = min(O[0], O[1]), a2 = max(O[0], O[1]) + duty, b2 = 1, q = this.ph, d1 = max(.02, b1 - a1), d2 = max(.02, b2 - a2);
+    const h1 = h * d1 * d1, h2 = h * d2 * d2, m1 = 4 * h1 / d1, m2 = 4 * h2 / d2;
+    const arc = (u, H) => 4 * H * u * (1 - u), her = (u, L, s0, s1) => { const U = u * u, V = U * u; return (V - 2 * U + u) * L * s0 + (V - U) * L * s1 };
+    let y;
+    if (q < a1) y = her(q / a1, a1, -m2, m1); else if (q < b1) y = arc((q - a1) / d1, h1);
+    else if (q < a2) y = her((q - b1) / (a2 - b1), a2 - b1, -m1, m2); else y = arc((q - a2) / d2, h2);
+    return {y: max(y, -.09 * this.sc * this.K.k)};
+  }
+  /* all four feet on the ground, at home */
+  plant(I, gF, gH) {
+    const S = this.K.S, sc = this.sc, sy = sin(I.yaw), cy = cos(I.yaw); this.gF = gF; this.gH = gH;
+    this.feet = [[S.f, 1], [S.f, -1], [S.h, 1], [S.h, -1]].map(([J, sd]) => { const t = J[J.length - 1], f = {sw: 0, u: 0, p: .5, y: 0}; this.land(f, I, sy, cy, t[0] * sd * sc, t[2] * sc, I.gy); return f });
+    this.allDown = true;
+  }
+  loc(f, I, sy, cy) { const x = f.x - I.x, z = f.z - I.z; return [x * cy - z * sy, 0, x * sy + z * cy] }
+  land(f, I, sy, cy, lx, lz, gy) { f.sw = 0; f.x = I.x + cy * lx + sy * lz; f.z = I.z - sy * lx + cy * lz; f.y = gy(f.x, f.z); f.hit = this.t }
+  /* a leg bone from p along d */
+  bone(b, p, d, hint) { const R = m3m(basis(d, hint || this.perp(d)), this.K.Ri[b]); this.setR(b, p, R) }
+  setR(b, p, R) {
+    const o = b * 12, B = this.B, q = this.K.P[b], g = this.big[b]; let M = R, sc = this.sc;
+    if (g) { const Q = this.K.Ri[b]; M = m3m(R, m3m(m3t(Q), m3m([g[0], 0, 0, 0, g[1], 0, 0, 0, g[2]], Q))) }
+    /* rows of the 3x4 matrix */
+    for (let r = 0; r < 3; r++) { const a = M[r] * sc, b_ = M[3 + r] * sc, c = M[6 + r] * sc; B[o + r * 4] = a; B[o + r * 4 + 1] = b_; B[o + r * 4 + 2] = c; B[o + r * 4 + 3] = p[r] - a * q[0] - b_ * q[1] - c * q[2] }
+  }
+  /* the fetlock over the toe: b tips it forward over the toe as the leg leaves the ground and folds it in the swing */
+  pastern(tip, J, i, b, fd) {
+    const v = sub(J[i + 1], J[i]), t = wilTilt([0, v[1], v[2]], -b);   // fetlock to toe, turned back
+    return [tip[0] - fd[0] * t[2] * this.sc, tip[1] - t[1] * this.sc, tip[2] - fd[2] * t[2] * this.sc];
+  }
+  fore(k, J, beta, w, tip, fd, inC, Rc, m) {
+    const K = this.K, sc = this.sc, b0 = k ? WBN.fR : WBN.fL, top = inC(m(J[0])), LL = (K.lR + K.lC) * sc * this.leg, a = K.lH * sc;
+    /* the shoulder blade swings with the leg */
+    const rel = sub(tip, top), fz = rel[0] * fd[0] + rel[2] * fd[2], r0 = sub(J[5], J[0]), an = clamp((atan2(fz, -rel[1]) - atan2(r0[2], -r0[1])) * .42, -.38, .42);
+    const sh = add(top, m3v(Rc, mul(wilTilt(sub(m(J[1]), m(J[0])), an), sc)));
+    let fe, D, d;
+    for (let i = 0; i < 9; i++) { fe = this.pastern(tip, J, 4, beta, fd); D = sub(fe, sh); d = len(D); if (d < (LL + a) * .985 || beta > 1.35) break; beta += .17 }   // too far behind: up on its toe
+    if (d > (LL + a) * .998) { fe = wilTo(sh, D, (LL + a) * .998 / d); D = sub(fe, sh); d = len(D) }
+    { const q = this.apart(sh, fe, D, d, (LL + a) * .40, fd); if (q !== fe) { tip = add(tip, sub(q, fe)); fe = q; D = sub(fe, sh); d = len(D) } }
+    const u = mul(D, 1 / d), n = this.perp(u);
+    /* straight from elbow to fetlock while it carries; in the swing the upper arm comes forward and the knee folds */
+    const cs = acos(clamp((a * a + d * d - LL * LL) / (2 * a * d), -1, 1)), g = lerp(cs, min(cs, K.fg * lerp(1, .55, w)), w);
+    const hd = this.within(add(mul(u, cos(g)), mul(n, -sin(g))), mul([Rc[3], Rc[4], Rc[5]], -1), -1.85, .55), el = wilTo(sh, hd, a), lr = K.lR * sc * this.leg, lc = K.lC * sc * this.leg;
+    let E = sub(fe, el), e = len(E); { const e1 = clamp(e, .52 * (lr + lc), lr + lc); if (abs(e1 - e) > 1e-5) { const q = e1 > e ? this.apart(el, fe, E, e, e1, fd) : wilTo(el, E, e1 / max(e, 1e-4)); tip = add(tip, sub(q, fe)); fe = q; E = sub(fe, el); e = e1 } }
+    let kn;
+    if (e >= (lr + lc) * .9995) kn = wilTo(el, E, lr / (lr + lc)); else { const uu = mul(E, 1 / e), nn = this.perp(uu), c = acos(clamp((lr * lr + e * e - lc * lc) / (2 * lr * e), -1, 1)); kn = wilTo(el, add(mul(uu, cos(c)), mul(nn, sin(c))), lr) }
+    this.bone(b0, top, norm(sub(sh, top))); this.bone(b0 + 1, sh, hd); this.bone(b0 + 2, el, norm(sub(kn, el))); this.bone(b0 + 3, kn, norm(sub(fe, kn)));
+    this.bone(b0 + 4, fe, this.within(norm(sub(tip, fe)), norm(sub(fe, kn)), -1.25, 1.3));
+  }
+  hind(k, J, beta, tip, fd, inP, Rp, m) {
+    const K = this.K, sc = this.sc, b0 = k == 3 ? WBN.hR : WBN.hL, hip = inP(m(J[0])), X = K.hX * sc * this.leg, b = K.lT * sc * this.leg;
+    let fe, D, d;
+    for (let i = 0; i < 9; i++) { fe = this.pastern(tip, J, 3, beta, fd); D = sub(fe, hip); d = len(D); if (d < (X + b) * .985 || beta > 1.35) break; beta += .17 }
+    d = len(D); if (d > (X + b) * .998) { fe = wilTo(hip, D, (X + b) * .998 / d); D = sub(fe, hip); d = len(D) }
+    { const q = this.apart(hip, fe, D, d, (X + b) * (K.S.hipX ? .43 : .36), fd); if (q !== fe) { tip = add(tip, sub(q, fe)); fe = q; D = sub(fe, hip); d = len(D) } }
+    const u = mul(D, 1 / d), n = this.perp(u), g = acos(clamp((X * X + d * d - b * b) / (2 * X * d), -1, 1));
+    const dn = mul([Rp[3], Rp[4], Rp[5]], -1), fw = this.perp(dn), lf = K.lF * sc * this.leg, lm = K.lM * sc * this.leg, dir = a => add(mul(u, cos(a)), mul(n, sin(a)));
+    /* the thigh as those tendons would have it, but only as far as a hip turns; then the hock closes the rest of the way */
+    const F0 = dir(g + K.hF), fa = clamp(atan2(dot(F0, fw), dot(F0, dn)), -(K.S.hipX || .30), 1.45), si = F0[0] * Rp[0] + F0[1] * Rp[1] + F0[2] * Rp[2], F = norm(add(add(mul(dn, cos(fa)), mul(fw, sin(fa))), mul([Rp[0], Rp[1], Rp[2]], si)));
+    const st = wilTo(hip, F, lf); let E = sub(fe, st), e = len(E), e1 = clamp(e, abs(b - lm) + .5 * b, (b + lm) * .999);
+    if (abs(e1 - e) > 1e-5) { fe = e1 > e ? this.apart(st, fe, E, e, e1, fd) : wilTo(st, E, e1 / e); tip = add(tip, sub(fe, add(st, E))); E = sub(fe, st); e = e1 }
+    const U = mul(E, 1 / e), Nn = this.perp(U), c = acos(clamp((b * b + e * e - lm * lm) / (2 * b * e), -1, 1)); let hk = wilTo(st, add(mul(U, cos(c)), mul(Nn, -sin(c))), b);
+    /* the heel comes down on the ground, not through it: the long foot of a rabbit lies flat */
+    const fl = min(tip[1], fe[1]) + .012 * sc * K.k * (K.S.hipX ? 4 : 1), up = st[1] - fl;
+    if (hk[1] < fl && up < b) { const l = sqrt(b * b - up * up) * ((hk[0] - st[0]) * fd[0] + (hk[2] - st[2]) * fd[2] > 0 ? 1 : -1), q = [st[0] + fd[0] * l, fl, st[2] + fd[2] * l], v = sub(fe, q), f2 = wilTo(q, v, lm / max(len(v), 1e-4)); tip = add(tip, sub(f2, fe)); fe = f2; hk = q }
+    this.bone(b0, hip, F); this.bone(b0 + 1, st, norm(sub(hk, st))); this.bone(b0 + 2, hk, norm(sub(fe, hk)));
+    this.bone(b0 + 3, fe, this.within(norm(sub(tip, fe)), norm(sub(fe, hk)), -1.15, 1.1));
+  }
+  /* the hind leg of a small animal. Its thigh swings far, so its angle is chosen first, by where the foot is: forward with the
+     foot, back with it. Then stifle and hock close the rest, the hock always behind. u: how far through its swing, or -1 */
+  paws(k, J, beta, tip, fd, inP, Rp, m, u) {
+    const K = this.K, S = K.S, z = this.sc * this.leg, b0 = k == 3 ? WBN.hR : WBN.hL, hip = inP(m(J[0])), lf = K.lF * z, b = K.lT * z, lm = K.lM * z, lp = dist(J[3], J[4]) * z;
+    const dn = mul([Rp[3], Rp[4], Rp[5]], -1), fw = this.perp(dn), X = [Rp[0], Rp[1], Rp[2]], R = this.run, ang = v => atan2(dot(v, fw), dot(v, dn));
+    const from = (p, a, l, s = 0) => add(p, add(mul(dn, cos(a) * l), add(mul(fw, sin(a) * l), mul(X, s))));
+    let fe = this.pastern(tip, J, 3, beta, fd), pw = norm(sub(tip, fe)), w = 0, pa = 0;
+    if (u >= 0 && R > .02) {
+      /* through the air: from where it left the ground, past the three places, to where it comes down */
+      const A = S.air, U = [.24, .60, .84], i = u < U[0] ? 0 : u > U[2] ? 2 : u < U[1] ? 0 : 1, q = i > 1 || u < U[0] ? 0 : smooth(0, 1, (u - U[i]) / (U[i + 1] - U[i])), a = A[i], c = A[min(i + 1, 2)], g = j => lerp(a[j], c[j], q);
+      w = R * smooth(0, U[0], u) * smooth(1, U[2], u); pa = g(2);
+      const t = add(hip, add(mul(fw, g(0) * this.sc), add(mul(dn, -g(1) * this.sc), mul(X, dot(sub(fe, hip), X))))); fe = mix3(fe, t, w);
+    }
+    let D = sub(fe, hip), d = len(D); const all = lf + b + lm, L1 = (b + lm) * .985, L0 = abs(b - lm) + .32 * b;
+    if (d > all * .985) { fe = wilTo(hip, D, all * .985 / d); D = sub(fe, hip); d = all * .985 }
+    /* the thigh: as it stands, plus a share of how far the foot has gone; but always so that the rest of the leg can reach */
+    const r3 = sub(J[3], J[0]), n0 = (r3[2]) / (K.lF + K.lT + K.lM), n = dot(D, fw) / all, F0 = atan2(J[1][2] - J[0][2], J[0][1] - J[1][1]);
+    const ph = ang(D), lim = L => acos(clamp((lf * lf + d * d - L * L) / (2 * lf * max(d, 1e-4)), -1, 1));
+    let fa = F0 + (n - n0) * (n > n0 ? 1.0 : 1.75) + .25 * w * smooth(.75, .45, d / all); fa = clamp(ph + clamp(fa - ph, lim(L0), lim(L1)), -.75, 1.5);
+    const out = dot(D, X) * lf / max(d, lf), st = from(hip, fa, sqrt(max(lf * lf - out * out, lf * lf * .5)), out);
+    let E = sub(fe, st), e = len(E); { const e1 = clamp(e, L0, L1 / .985 * .999); if (abs(e1 - e) > 1e-5) { fe = wilTo(st, E, e1 / max(e, 1e-4)); E = sub(fe, st); e = e1 } }
+    const V = mul(E, 1 / e), N = this.perp(V), c = acos(clamp((b * b + e * e - lm * lm) / (2 * b * e), -1, 1)); let hk = wilTo(st, add(mul(V, cos(c)), mul(N, -sin(c))), b);
+    /* the shin never swings past straight down: in the air the foot follows it, on the ground the heel may lift */
+    if (u >= 0) { const s = sub(hk, st), a = ang(s), a1 = min(a, .12); if (a1 < a) { const o = dot(s, X); hk = from(st, a1, sqrt(max(b * b - o * o, 0)), o); fe = wilTo(hk, sub(fe, hk), lm / max(dist(fe, hk), 1e-4)) } }
+    /* the heel comes down on the ground, not through it: the long foot of a rabbit lies flat */
+    const fl = min(tip[1], fe[1]) + .010 * this.sc * K.k * 4, up = st[1] - fl;
+    if (u < 0 && hk[1] < fl && up < b) { const l = -sqrt(b * b - up * up), q = [st[0] + fd[0] * l, fl, st[2] + fd[2] * l], v = sub(fe, q); fe = wilTo(q, v, lm / max(len(v), 1e-4)); hk = q }
+    /* the paw: down on its spot, or hanging on behind the foot */
+    const M = norm(sub(fe, hk)); if (u < 0) pw = norm(sub(tip, fe)); if (w) { const n1 = this.perp(M); pw = norm(mix3(pw, add(mul(M, cos(pa)), mul(n1, sin(pa))), w)) }
+    this.bone(b0, hip, norm(sub(st, hip))); this.bone(b0 + 1, st, norm(sub(hk, st))); this.bone(b0 + 2, hk, M); this.bone(b0 + 3, fe, this.within(pw, M, -1.15, 1.1));
+  }
+  /* the front of a leg bone that points along u: forward while it hangs down, up when it reaches forward, down when it trails
+     behind. Turned from u about the animal's side axis, so it never flips over, however far the leg swings */
+  perp(u) { const X = this.sx, n = cross(u, X), l = len(n); return l > 1e-4 ? mul(n, 1 / l) : [0, 1, 0] }
+  /* a foot (D, at a distance d) no nearer than r to the joint above it, which is as far as the leg can fold. It gives way
+     along the ground, the way it already lies, never down into it */
+  apart(top, fe, D, d, r, fd) {
+    if (d >= r) return fe;
+    const f = D[0] * fd[0] + D[2] * fd[2], q = r * r - (d * d - f * f); if (q <= 0) return wilTo(top, D, r / max(d, 1e-4));
+    const m = (f > 0 ? 1 : -1) * sqrt(q) - f; return [fe[0] + fd[0] * m, fe[1], fe[2] + fd[2] * m];
+  }
+  /* v turned back to within lo..hi of the bone c it hangs on (radians, forward positive): no joint opens further than it can */
+  within(v, c, lo, hi) {
+    const n = this.perp(c), a = atan2(dot(v, n), dot(v, c)), b = clamp(a, lo, hi); if (a == b) return v;
+    const X = this.sx, si = dot(v, X); return norm(add(add(mul(c, cos(b)), mul(n, sin(b))), mul(X, si)));
+  }
+  head(I, dt, inC, yaw, v) {
+    const K = this.K, S = K.S, N = S.neck, sc = this.sc, R = this.run, W = this.w;
+    const al = this.alert = damp(this.alert, I.alert || 0, 7, dt), fe = this.feed = damp(this.feed, I.feed || 0, I.feed > this.feed ? 2.6 : 3.6, dt);
+    const base = inC(S.nk[0]), Ln = K.nkL.map((l, i) => l * sc * (this.big[WBN.nk1 + i] ? this.big[WBN.nk1 + i][1] : 1)), sl = this.pit;
+    /* where it looks: heading and height from the head, within what a neck can do */
+    let ly = 0, lp = null;
+    if (I.look) { const d = sub(I.look, this.hp || base); ly = clamp(wrapA(atan2(d[0], d[2]) - yaw), -2.3, 2.3); lp = clamp(atan2(d[1], hypot(d[0], d[2])), -.7, .6) }
+    else if (I.gz) ly = I.gz;
+    ly *= 1 - .8 * R;
+    this.lk[0] = damp(this.lk[0], ly, al > .5 ? 8 : 4.5, dt); this.lk[1] = damp(this.lk[1], lp ?? 0, 6, dt);
+    /* the neck's own carriage, eased like something with weight */
+    const nod = v > .05 && R < .5 ? sin(this.ph * TAU * 2 + 2.2) * .045 * smooth(.2, 1, v) : 0;
+    const T = [0, 1, 2].map(i => lerp(lerp(lerp(N.go[i], N.run[i], R), N.alert[i], al), N.feed[i], fe));
+    for (let i = 0; i < 3; i++) { const k = 90, c = 17; /* (solved ahead, so a long frame cannot set it swinging) */ this.nv[i] = (this.nv[i] + (T[i] - this.nk[i]) * k * dt) / (1 + c * dt + k * dt * dt); this.nk[i] += this.nv[i] * dt }
+    let e1 = this.nk[0] - sl * .5 + nod, e2 = this.nk[1] - sl * .35 + nod * .6, eh = this.nk[2] - nod * 1.2 + this.lk[1] * al + R * .10 * sin(this.ph * TAU + .5);
+    const Y = this.lk[0] * (1 - fe * .85), y1 = yaw + this.bend * .8 + Y * .28 + fe * (I.gz || 0) * .3, y2 = yaw + this.bend + Y * .62 + fe * (I.gz || 0) * .5, yh = yaw + this.bend + Y + fe * (I.gz || 0) * .5;
+    const head = () => { const p1 = wilTo(base, wilDir(y1, e1), Ln[0]), p2 = wilTo(p1, wilDir(y2, e2), Ln[1]); return [p1, p2, wilTo(p2, wilDir(yh, eh), Ln[2])] };
+    let P = head();
+    /* feeding: the mouth just touches the ground; and the muzzle never goes into it */
+    const g = I.gy(P[2][0], P[2][2]) + .012 * sc + .016 * sc * (1 - fe);
+    for (let i = 0; i < 4; i++) { const e = P[2][1] - g; if (fe > .5 ? abs(e) < .004 : e > 0) break; const k = -e * (fe > .5 ? smooth(.5, .98, fe) : 1) / ((Ln[0] * cos(e1) + Ln[1] * cos(e2)) + .02 * sc); e1 += clamp(k, -.25, .25); e2 += clamp(k, -.25, .25); e1 = max(e1, -1.25); e2 = max(e2, -1.35); P = head() }
+    this.bone(WBN.nk1, base, wilDir(y1, e1), wilUp(y1, e1)); this.bone(WBN.nk2, P[0], wilDir(y2, e2), wilUp(y2, e2));
+    const tilt = I.tilt || 0, hd = wilDir(yh, eh), up = wilUp(yh, eh), sdv = cross(up, hd), hu = add(mul(up, cos(tilt)), mul(sdv, sin(tilt)));
+    this.bone(WBN.head, P[1], hd, hu);
+    const Rh = m3m(basis(hd, hu), K.Ri[WBN.head]); this.Rh = Rh; this.hp = P[1]; this.nose = P[2];
+    const hb = this.big[WBN.head] || [1, 1, 1], inH = p => add(P[1], m3v(Rh, mul(sub(p, S.nk[2]), sc * hb[1])));
+    W.eyes = [inH(S.eye), inH([-S.eye[0], S.eye[1], S.eye[2]])]; W.fw = m3v(Rh, [0, 0, 1]);
+    const ch = (I.chew || 0) * (.5 + .5 * sin(this.t * 9.5)) * .16; this.setR(WBN.jaw, inH(S.jaw), m3m(Rh, rotYXZ((I.chew || 0) * .10 * sin(this.t * 4.75), ch, 0)));
+    /* ears: forward when it listens, loose at the sides, laid back at a run; each turns by itself now and then */
+    for (let s = 0; s < 2; s++) {
+      const e = this.ear[s], q = this.t * .37 + s * 1.7 + this.seed * .61, c = floor(q), f = q - c, r = h3(c, s, this.seed + 3), tw = r > .45 ? smooth(0, .12, f) * smooth(.75, .5, f) * (h3(c, s, 9) < .5 ? 1 : -1) : 0;
+      const flick = h3(floor(this.t * 1.3), s, this.seed + 7) > .86 ? sin(this.t * 40) * smooth(0, .1, frac(this.t * 1.3)) * smooth(.35, .2, frac(this.t * 1.3)) * .35 : 0;
+      const back = max(R * .9, 0), t0 = lerp(lerp(.25 + tw * .8, -.32 + tw * .35, al), 1.0, back), t1 = lerp(lerp(.22, -.12, al), .30, back) + fe * .15;
+      e[0] = damp(e[0], t0, 11, dt); e[1] = damp(e[1], t1, 9, dt);
+      const sg = s ? -1 : 1, b = WBN.earL + s;
+      /* turned about its own length (which way the cup faces), then swept back and out */
+      const E = K.D[b], c0 = cos(e[0] * sg), s0 = sin(e[0] * sg), rot = this.axis(E, c0, s0);
+      this.setR(b, inH(sg > 0 ? S.ear[0] : [-S.ear[0][0], S.ear[0][1], S.ear[0][2]]), m3m(Rh, m3m(rotYXZ(0, -e[0] * .42 + flick * .5, -sg * e[1] + flick), rot)));
+    }
+  }
+  axis(u, c, s) { const t = 1 - c, [x, y, z] = u; return [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c] }
+  tailPose(I, dt, inP, yaw, v) {
+    const K = this.K, S = K.S, sc = this.sc, fox = K.name == 'fox', R = this.run;
+    this.tail = damp(this.tail, I.flag || 0, 9, dt);
+    const f = this.tail, wide = 1 + 3.1 * f, wag = K.name == 'deer' ? sin(this.t * 13) * .28 * f + (h3(floor(this.t * .5), 4, this.seed) > .72 ? sin(this.t * 22) * .30 * smooth(.45, .2, frac(this.t * .5)) : 0) * (1 - f) : sin(this.ph * TAU + .8) * .10 * smooth(.1, 1, v) + sin(this.t * .7 + this.seed) * .05;
+    if (K.name == 'deer') this.big[WBN.tl1] = this.big[WBN.tl2] = [wide, 1 + .30 * f, 1], this.big[WBN.tl3] = [wide * (1 + .15 * f), 1 + .5 * f, 1];   // the hair of a raised tail stands out
+    let p = inP(S.tl[0]);
+    for (let i = 0; i < 3; i++) {
+      const r = sub(S.tl[i + 1], S.tl[i]), a0 = atan2(r[1], -r[2]);          // rest: angle above level, pointing back
+      const up = K.name == 'deer' ? [1.05, 1.35, 1.45][i] : a0;
+      let e = lerp(a0, up, f); if (fox) e = lerp(e, [-.08, -.05, .06][i], max(R, smooth(1.4, 2.6, v) * .75));
+      e += this.pit * .8 + (fox || K.name == 'coon' ? .06 * sin(this.ph * TAU * 2 + i * .9) * smooth(.3, 1.5, v) : 0);
+      const y = yaw - this.bend * (1 + i * .5) + wag * (1 + i * .5) + PI, d = wilDir(y, e);
+      /* its flat side keeps facing the way it did at rest */
+      const D0 = K.D[WBN.tl1 + i], n0 = norm([0, -D0[2], D0[1]]), n1 = wilUp(y, e);
+      this.setR(WBN.tl1 + i, p, m3m(basis(d, n1), m3t(basis(D0, n0))));
+      p = wilTo(p, d, K.tlL[i] * sc * (this.big[WBN.tl1 + i] ? this.big[WBN.tl1 + i][1] : 1));
+    }
+  }
+}
+/* ===== Wild animals: drawing =====
+   Loads assets/models/wild.bin (scripts/wildlife/bake.mjs), poses the animals near enough to see (34b) and draws them with
+   one small skinned shader: lit like everything else, a coat of short hair up close, plain far away. They cast shadows,
+   glow in the creature's heat sight, and their eyes give a light back to whoever holds it (wilEyes).
+   Three levels of detail; nothing is posed or drawn past WILD_FAR. */
+const WILM_ = {buf: null, kinds: null, parts: [], P: null, D: null, H: null};
+const WILD_FAR = () => Q === QUAL.low ? 95 : 150;
+const WILD_BIG = {
+  m: {[WBN.nk1]: [1.38, 1, 1.20], [WBN.nk2]: [1.30, 1, 1.16]},
+  fawn: {[WBN.nk1]: [.9, .86, .9], [WBN.nk2]: [.95, .84, .95], [WBN.head]: [1.16, 1.06, 1.16], [WBN.earL]: [1.1, 1.1, 1.1], [WBN.earR]: [1.1, 1.1, 1.1]},
+};
+const wildVS = () => `layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=3)in vec4 aE;layout(location=7)in vec4 aW;layout(location=8)in uvec4 aI;
+uniform mat4 uVP;uniform vec4 uB[${WBN.N * 3}];out vec3 vP,vN,vR,vT;out vec4 vC;out float vAO;
+void main(){vec4 a=vec4(0),b=vec4(0),c=vec4(0);for(int k=0;k<4;k++){float w=aW[k];if(w<=0.)continue;int i=int(aI[k])*3;a+=uB[i]*w;b+=uB[i+1]*w;c+=uB[i+2]*w;}
+ vec4 p=vec4(aP,1.);vP=vec3(dot(a,p),dot(b,p),dot(c,p));vN=vec3(dot(a.xyz,aN.xyz),dot(b.xyz,aN.xyz),dot(c.xyz,aN.xyz));
+ vec3 t=normalize(vec3(0.,-.55,-1.));t-=aN.xyz*dot(t,aN.xyz);vT=vec3(dot(a.xyz,t),dot(b.xyz,t),dot(c.xyz,t));vR=aP;vC=aE;vAO=aN.w;gl_Position=uVP*vec4(vP,1.);}`;
+const wildFS = () => `in vec3 vP,vN,vR,vT;in vec4 vC;in float vAO;out vec4 o;uniform float uTone,uSz,uSpot,uKeep;
+${LIT}
+float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
+void main(){
+#ifndef DEPTH
+ vec3 N=normalize(vN),gN=N,V=normalize(uCam-vP);float d=distance(uCam,vP)*uSz,fur=vC.w,nv=dot(N,V),near=smoothstep(26.,7.,d)*step(.5,fur);
+ vec3 A=vC.rgb*vC.rgb*uTone;float R=mix(.12,.82,fur),sp=mix(.5,.035,fur),h=.5;
+#ifndef LOWQ
+ if(near>0.){/* hair: fine streaks that lie back and down along the body, lighter tips over a darker underside */
+  vec3 q=vR*uSz,T=normalize(vec3(0.,-.55,-1.));vec3 s=(q-T*dot(q,T)*.90);h=v3(s*620.)*.55+v3(s*260.+7.)*.45;float cl=v3((q-T*dot(q,T)*.6)*55.),ln=smoothstep(.45,.9,length(vT)*uSz);h=mix(v3(q*430.),h,ln);/* where the coat points straight at you there are only the tips */
+  A*=mix(1.,(.72+.56*h)*(.80+.40*cl),near);N=normalize(N+cross(N,vT/max(length(vT),1e-4))*(h-.5)*.40*near*ln);
+  }
+#endif
+ if(uSpot>0.&&fur>.5){vec3 q=vR*vec3(0.,17.,15.);q.y+=floor(q.z)*.5;vec2 c=fract(q.yz)-.5;A=mix(A,vec3(.45,.40,.33),uSpot*smoothstep(.24,.14,length(c+(v3(floor(q)*3.1)-.5)*.3))*smoothstep(.60,.68,vR.y)*smoothstep(.27,.18,vR.z)*step(vR.y,.92));}
+ /* a coat is darkest along the back and pale underneath, and the light under a body is thin: it reads as round even in flat light */
+ A*=mix(1.,mix(1.14,.66,smoothstep(-.05,.95,gN.y)),step(.5,fur));float ao=mix(.35,1.,vAO)*mix(.55,1.,smoothstep(-.9,.5,gN.y));
+ vec3 c=lit(vP,N,gN,A,R,ao,.22*fur,sp);
+ /* soft edge: the outermost hairs catch the sky and any lamp behind */
+ float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
+ o=vec4(c,1.);
+#endif
+}`;
+const wildHS = () => `in vec3 vP,vN,vR,vT;in vec4 vC;in float vAO;out vec4 o;uniform float uHot;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
+void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;
+ float leg=smoothstep(.5,.15,vR.y*uHot),h=mix(.52,.33,leg);if(vC.w<.5)h=.85;/* a thick coat keeps the warmth in: the face and eyes are the hottest, the legs cool */
+ vec3 N=normalize(vN),V=normalize(uCam-vP);o=vec4(vec3(h*(.78+.22*abs(dot(N,V)))),1.);}`;
+
+/* called while the game loads its meshes, and again after a lost graphics context */
+function wilBuild() {
+  const low = Q === QUAL.low ? 'LOWQ' : '';
+  WILM_.P = prog(wildVS(), wildFS(), low); WILM_.D = prog(wildVS(), wildFS(), 'DEPTH'); WILM_.H = prog(wildVS(), wildHS()); WILM_.parts = []; WILM_.kinds = null;
+  const up = b => {
+    WILM_.buf = b; const n = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), D0 = 4 + n;
+    WILM_.parts = J.parts.map(([vo, vn, io, cnt]) => {
+      const va = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(va);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(b, D0 + vo, vn * 28), gl.STATIC_DRAW);
+      for (const [l, s, t, nz, o] of [[0, 3, gl.FLOAT, false, 0], [1, 4, gl.BYTE, true, 12], [3, 4, gl.UNSIGNED_BYTE, true, 16], [7, 4, gl.UNSIGNED_BYTE, true, 24]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, t, nz, 28, o) }
+      gl.enableVertexAttribArray(8); gl.vertexAttribIPointer(8, 4, gl.UNSIGNED_BYTE, 28, 20);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(b, D0 + io, cnt * 2), gl.STATIC_DRAW); gl.bindVertexArray(null);
+      return {va, n: cnt};
+    });
+    WILM_.kinds = J.kinds;
+  };
+  if (WILM_.buf) up(WILM_.buf);
+  else loadBin('assets/models/wild.bin' + (location.protocol == 'file:' ? '' : '?v=2')).then(b => fenced('wild meshes', up, b)).catch(e => oops('wild meshes', e));   // no meshes: no animals to see, nothing else changes
+  wilLifeBuild();
+}
+
+/* poses the animals near the camera: what the mind says (34-wildlife) into what the body does */
+function wilRigs(dt) {
+  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = G.t;
+  for (const g of WIL.g) {
+    if (!g) continue; const stare = g.awake && g.D > 0 && t > g.tf && t < g.tf + g.D;
+    for (const q of g.an) {
+      const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (d > far + 15) { q.rig = null; continue }
+      const K = WILD_SP[q.c.k]; let first = 0;
+      if (!q.rig) { q.rig = new WildRig(q.c.k, {sc: q.c.sc, big: {...(WILD_BIG[q.c.sex] || {})}, leg: q.c.sex == 'fawn' ? 1.1 : 1, seed: g.i * 7 + q.a}); q.vy = o.yaw; first = 1; q.sk = 0 }
+      /* far ones at half the rate */
+      q.sk += dt; if (!first && d > 55 && (frameNo + q.a) % 2) continue; const h = min(q.sk || dt, .1); q.sk = 0;
+      const flee = o.act == 'flee' && o.v > .3, dy = wrapA(o.yaw - q.vy), mx = (flee ? 7.5 : o.v > .05 ? 2.4 : 1.2) * h, oy = q.vy; q.vy += clamp(dy * (1 - exp(-(flee ? 12 : 5) * h)), -mx, mx);
+      const late = h3(q.a, g.tf * 4 | 0, 3) * .6, up = stare && t > g.tf + late, R = q.rig, I = q.I = q.I || {gy: (x, z) => terrainH(x, z)};
+      I.x = o.x; I.z = o.z; I.yaw = q.vy; I.v = o.v; I.flee = o.act == 'flee' && o.leg && o.leg.t1 - g.c > .8; I.yr = clamp((q.vy - oy) / max(h, .001), -4, 4);
+      I.alert = up || o.act == 'back' ? 1 : flee ? .6 : o.act == 'look' ? .75 : 0; I.feed = up || o.v > .15 ? 0 : o.act == 'graze' ? 1 : 0;
+      I.chew = up ? 0 : o.act == 'graze' ? .8 : o.act == 'chew' ? 1 : 0; I.flag = q.c.k == 'deer' ? (flee ? 1 : up ? .12 : o.act == 'back' && t - g.t < 24 ? .35 * smooth(.6, .9, sin(t * 1.3 + q.a)) : 0) : 0;
+      I.look = null; I.gz = 0;
+      if (up && g.w.length) I.look = [g.w[0] / 10, terrainH(g.w[0] / 10, g.w[1] / 10) + .6, g.w[1] / 10];      // where the noise came from
+      else if (up) { const e = G.ents.find(e => e.id == g.w); if (e) I.look = [e.pos[0], e.pos[1] + (e.mon ? 2.6 : 1.5), e.pos[2]] }
+      else if (o.act == 'back') I.look = [g.x[0] / 10, terrainH(g.x[0] / 10, g.x[1] / 10) + 1.2, g.x[1] / 10];
+      else if (o.act == 'look') I.gz = 1.3 * sin(t * .23 + q.a * 2 + g.i) * smooth(.1, .6, abs(sin(t * .31 + q.a)));
+      else if (o.act == 'graze') I.gz = .7 * sin(t * .35 + q.a * 2.1);
+      /* somebody had a hand on it: it lashes out behind and is off */
+      const kt = g.k && o.act == 'flee' ? g.c - g.t : 9; if (kt < .05) q.kd = 0; if (kt < .5 && !q.kd) { const e = G.ents.find(e => e.id == g.w); q.kd = e && cos(atan2(e.pos[0] - o.x, e.pos[2] - o.z) - q.vy) > .35 ? .35 : 1 } I.kick = kt < .5 ? q.kd * sin(PI * clamp(kt / .42)) : 0;
+      R.update(I, h);
+      if (d < 60) wilSteps(q, R, d, flee);
+    }
+  }
+}
+/* one pass. vp: the view; see(x, y, z, r): is it in it; far: metres from c */
+function wilDraw(P, vp, LU, see, c, far, heat) {
+  if (!WILM_.kinds || !wilOn()) return; let on = 0;
+  const main = P === WILM_.P, low = Q === QUAL.low;
+  for (const g of WIL.g) if (g && g.awake) for (const q of g.an) {
+    if (!q.rig || !q.ok || !q.rig.feet) continue; const o = q.o, y = terrainH(o.x, o.z), k = WILD_SP[q.c.k].nk[0][1] / .8 * q.c.sc, d = dist([o.x, y, o.z], c);
+    if (d > far || !see(o.x, y + .8 * k + max(0, q.rig.yb || 0), o.z, 1.5 * k)) continue;
+    if (!on) { gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp}); on = 1 }
+    const K = WILM_.kinds[q.c.k], z = d / k, lod = main && !low ? (z < 16 ? 0 : z < 48 ? 1 : 2) : main ? (z < 7 ? 0 : z < 26 ? 1 : 2) : z < 30 ? 1 : 2;
+    setU(P, {uB: q.rig.B, uTone: q.c.tone * (q.c.k == 'fox' ? .58 : 1), uSz: 1 / max(k, .3), uSpot: q.c.sex == 'fawn' ? .35 : 0, uHot: 1 / k});
+    const part = i => { const m = WILM_.parts[i]; gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
+    part(K.lod[lod]); if (q.c.sex == 'm' && K.ant) part(K.ant[lod < 1 ? 0 : 1]);
+  }
+  /* the owl on its perch (34d) */
+  const O = WLF.sit; if (O && WILM_.kinds.owl) {
+    const d = dist(O.p, c), z = d / .5; if (d < min(far, 90) && see(O.p[0], O.p[1] + .25, O.p[2], .5)) {
+      if (!on) { gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp}); on = 1 }
+      setU(P, {uB: O.B, uTone: 1, uSz: 2, uSpot: 0, uHot: 2}); const m = WILM_.parts[WILM_.kinds.owl.lod[main ? (z < (low ? 8 : 20) ? 0 : z < 60 ? 1 : 2) : 1]]; gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3;
+    }
+  }
+  if (on) gl.bindVertexArray(null);
+}
+/* a night animal's eyes send light straight back: bright only for the one who holds it, and for a moment as the head turns */
+function wilEyes(cam, src, parts) {
+  if (!wilOn()) return;
+  for (const g of WIL.g) if (g && g.awake) for (const q of g.an) {
+    const R = q.rig; if (!R || !R.w.eyes || q.d > 90) continue;
+    const c = q.c.k == 'fox' ? [.75, 1, .55] : q.c.k == 'rabbit' ? [1, .42, .3] : q.c.k == 'coon' ? [1, .9, .45] : [.85, 1, .72];
+    for (let i = 0; i < 2; i++) {
+      const p = R.w.eyes[i], fw = R.w.fw, to = norm(sub(cam, p)), s = i ? -1 : 1, X = cross([0, 1, 0], fw), ax = norm(add(mul(fw, .72), mul(X, s * .69))), f = dot(to, ax); if (f < .25) continue;   // eyes look half sideways
+      let v = 0; for (const l of src) { const L = sub(p, l.p), n = len(L) || 1, on = l.d ? smooth(.90, .985, dot(mul(L, 1 / n), l.d)) : n < 14 ? .5 : 0; v = max(v, on * l.w * smooth(85, 12, n)) }
+      v *= smooth(.25, .75, f) * (frac(T0 * .13 + q.a * .37 + g.i * .21) < .025 ? 0 : 1); if (v < .02) continue;
+      const d = dist(p, cam); parts.push({p: madd(p, to, .02), s: (.010 + d * .0015) * (q.c.k == 'deer' ? 1.15 : .8), t: 0, c: [4.4 * v * c[0], 4.4 * v * c[1], 4.4 * v * c[2], 1]});
+    }
+  }
+}
+/* the creature's heat sight: a warm patch each, so they read at any distance (bodies near by: wilDraw with the heat program) */
+function wilHeat(glow, cam) {
+  if (!wilOn()) return;
+  for (const g of WIL.g) if (g && g.awake) for (const q of g.an) {
+    if (!q.ok) continue; const k = WILD_SP[q.c.k].nk[0][1] / .8 * q.c.sc, p = [q.o.x, terrainH(q.o.x, q.o.z) + .75 * k + max(0, q.rig && q.rig.yb || 0), q.o.z], d = dist(p, cam), w = smooth(14, 30, d); if (w <= 0) continue;
+    glow(p, .42 * k * max(1, d / 40), .40 * w, 1.05);
+  }
+}
+/* ===== Wild life: the small things =====
+   An owl on a dead limb that turns its head after you and glides off without a sound; birds that burst out of a tree when
+   somebody runs under it or a gun goes off; crows over the trees at sunset and dawn; bats over the clearings and ponds;
+   fish holding in the current of clear water, darting from feet and light, one that jumps; frogs at the ponds that go
+   quiet as you come near and plop in; fireflies by the water and moths round the lamps.
+   What matters to more than one player comes from the host as a short 'wl' event (the owl's next perch, a burst of birds);
+   the rest is worked out from the seed, the night's clock and where the people are, the same on every machine.
+   All of it is drawn in one small instanced shader: a body, wings that beat and bend, a head that turns, a tail that sways. */
+const WLF = {owl: null, burst: [], fish: [], fc: 0, frogs: null, on: {}, used: [], tk: 0, N: 0, A: new Float32Array(120 * 12), P: null, m: {}, snd: {}, calls: null, crows: null, calm: null, ci: 0};
+function wilLifeReset() { WLF.owl = null; WLF.burst = []; WLF.fish = []; WLF.fc = 0; WLF.frogs = null; WLF.used = []; WLF.snd = {}; WLF.oT = 20 + 30 * h3(7, 1, WIL.seed & 4095); WLF.near = 0; WLF.jump = {}; WLF.calls = WLF.crows = WLF.calm = null }
+/* the owl is the only one with a lasting place: [time, from xyz, to xyz] in decimetres */
+const wilLifeState = () => WLF.owl ? WLF.owl.r : 0;
+function wilLifeApply(r) { wilOwl(r) }
+function wilOwl(r) { const v = i => [r[i] / 10, r[i + 1] / 10, r[i + 2] / 10]; WLF.owl = {r, t: r[0], a: v(1), b: v(4), T: max(1.2, dist(v(1), v(4)) / 7.5), yw: WLF.owl ? WLF.owl.yw : 0, y: r[7] / 100} }
+
+/* --- meshes: position, normal, (across the wing -1..1, part), colour; 12 floats a corner. Parts: 0 body, 1 wing, 2 head, 3 tail of a fish --- */
+function wlfMesh() {
+  const v = [], o = {
+    tri(a, b, c, n, u, p, col) { const N = n || norm(cross(sub(b, a), sub(c, a))); [a, b, c].forEach((q, i) => v.push(...q, ...N, Array.isArray(u) ? u[i] : u, p, ...(Array.isArray(col[0]) ? col[i] : col), 1)) },
+    /* an egg: centre, half sizes, colour by direction */
+    egg(c, r, p, col, S = 9, R = 6, tp = 0) {
+      const at = (i, j) => { const a = i / R * PI, b = j / S * TAU, d = [sin(a) * cos(b), cos(a), sin(a) * sin(b)], k = 1 - tp * (d[2] * .5 + .5); return {p: [c[0] + d[0] * r[0] * k, c[1] + d[1] * r[1] * k, c[2] + d[2] * r[2]], n: norm([d[0] / r[0], d[1] / r[1], d[2] / r[2]]), c: col(d)} };
+      for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const t of [[0, 2, 1], [0, 3, 2]]) if (!(i == 0 && t[1] == 3) && !(i == R - 1 && t[1] == 2)) t.forEach(k => v.push(...q[k].p, ...q[k].n, 0, p, ...q[k].c, 1)) }
+      return o;
+    },
+    /* a smooth body along z from oval rings [z, half width, half height, y], front to back */
+    loft(G, p, col, S = 9) {
+      const at = (i, j) => { const [z, w, h, y] = G[i], b = j / S * TAU, a = [sin(b), cos(b)], q = G[min(G.length - 1, i + 1)], o = G[max(0, i - 1)], sl = ((q[1] + q[2]) - (o[1] + o[2])) / 2 / (q[0] - o[0] || 1); return {p: [a[0] * w, y + a[1] * h, z], n: norm([a[0] / max(w, .004), a[1] / max(h, .004), -sl / max((w + h) / 2, .004)]), c: col(a[1], z, a[0])} };
+      for (let i = 0; i < G.length - 1; i++) for (let j = 0; j < S; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const k of [0, 1, 2, 0, 2, 3]) v.push(...q[k].p, ...q[k].n, 0, p, ...q[k].c, 1) }
+      return o;
+    },
+    /* a flat feathered sheet from two edges of points (front, back), on both sides of the body */
+    wing(F, B, p, col, span) { for (const s of [1, -1]) for (let i = 0; i < F.length - 1; i++) { const m = q => [q[0] * s, q[1], q[2]], u = k => s * F[k][0] / span, c = k => col(F[k][0] / span, 0), d = k => col(F[k][0] / span, 1); o.tri(m(F[i]), m(B[i]), m(F[i + 1]), [0, 1, 0], [u(i), u(i), u(i + 1)], p, [c(i), d(i), c(i + 1)]); o.tri(m(F[i + 1]), m(B[i]), m(B[i + 1]), [0, 1, 0], [u(i + 1), u(i), u(i + 1)], p, [c(i + 1), d(i), d(i + 1)]) } return o },
+    build() { const va = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      for (const [l, s, f] of [[0, 3, 0], [1, 3, 3], [2, 2, 6], [3, 4, 8]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 48, f * 4) }
+      gl.bindBuffer(gl.ARRAY_BUFFER, WLF.ib); for (let k = 4; k < 7; k++) { gl.enableVertexAttribArray(k); gl.vertexAttribDivisor(k, 1) } gl.bindVertexArray(null); return {va, n: v.length / 12} },
+  };
+  return o;
+}
+function wilLifeBuild() {
+  WLF.P = prog(`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 aE;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;
+uniform mat4 uVP;out vec3 vP,vN,vC,vR;out float vK;vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+void main(){vec3 p=aP,n=aN;/* iS: the wing's angle, how far it is folded, the head's turn or the tail's sway, brightness */
+ if(aU.y>.5&&aU.y<1.5){float s=sign(aU.x),u=abs(aU.x),a=iS.x*(.75+.5*u),f=iS.y;p.x*=1.-.72*f*u;p.z-=f*u*abs(aP.x)*.6;float r=p.x*s;p.x=s*r*cos(a);p.y+=r*sin(a)-.10*r*u*(1.-f);n=vec3(-s*sin(a),cos(a),0.);}
+ else if(aU.y>1.5&&aU.y<2.5){float c=cos(iS.z),s=sin(iS.z);p.xz=vec2(c*p.x+s*p.z,-s*p.x+c*p.z);n.xz=vec2(c*n.x+s*n.z,-s*n.x+c*n.z);}
+ else if(aU.y>2.5){float k=max(0.,.35-aP.z);p.x+=sin(iS.z-aP.z*5.)*k*k*.30;}
+ vR=aU.y>2.5?aP+7.:aP;vP=iP.xyz+qr(iQ,p*iP.w);vN=qr(iQ,n);vC=aE.rgb;vK=iS.w;gl_Position=uVP*vec4(vP,1.);}`,
+  `in vec3 vP,vN,vC,vR;in float vK;out vec4 o;${LIT}
+float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
+void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float g=v3(vR*vec3(60.,44.,48.));vec3 A=vC*vC*vK*(.75+.5*g);float th=.25;
+ if(vR.x>3.){th=0.;A*=mix(.35,1.,smoothstep(.34,.42,v3(vR*vec3(38.,38.,30.))));}/* a fish: spots, and no light through it as through a feather */
+ o=vec4(lit(vP,N,N,A,.7,.9,th,.05),1.);}`, Q === QUAL.low ? 'LOWQ' : '');
+  WLF.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, WLF.ib); gl.bufferData(gl.ARRAY_BUFFER, WLF.A.byteLength, gl.DYNAMIC_DRAW);
+  const s3 = (a, b, t) => mix3(a, b, clamp(t)), M = WLF.m = {};
+  /* the owl (a barred owl, 50 cm): brown and streaked, a pale face with dark rings and black eyes, no neck to speak of */
+  const br = [.40, .31, .23], pl = [.74, .67, .57], dk = [.22, .165, .12], streak = d => { const k = sin(atan2(d[0], d[2]) * 11) * .5 + .5; return d[2] > .1 ? s3(pl, br, smooth(.55, .8, k) * smooth(.75, .2, d[1])) : s3(br, dk, .5 + .5 * sin(d[1] * 14)) };
+  const face = d => { const f = d[2], e = min(hypot(d[0] - .38, d[1] - .08), hypot(d[0] + .38, d[1] - .08)); return f > .42 ? (e < .13 ? [.03, .02, .02] : s3(s3(pl, br, .35 + .35 * sin(e * 34)), dk, smooth(.75, .95, hypot(d[0], d[1] * 1.05)))) : s3(br, dk, .5 + .5 * sin(d[1] * 16)) };
+  const owlHead = (m, y, z) => { m.egg([0, y, z], [.098, .088, .085], 2, face, 14, 10); m.egg([0, y - .018, z + .084], [.012, .022, .014], 2, () => [.62, .50, .22], 5, 4) };
+  let m;
+  const feather = (a, b) => (u, e) => s3(a, b, e * .75 + (.5 + .5 * sin(u * 26)) * .3);
+  m = wlfMesh(); m.egg([0, 0, 0], [.085, .080, .19], 0, streak, 10, 7); owlHead(m, .03, .17); m.wing([[.05, .02, .10], [.22, .02, .13], [.42, .015, .10], [.58, .01, .01]], [[.05, .02, -.13], [.22, .02, -.15], [.42, .015, -.14], [.56, .01, -.10]], 1, feather(br, dk), .58); m.wing([[0, .01, -.15], [.07, .01, -.15]], [[0, .01, -.33], [.10, .01, -.31]], 0, feather(br, dk), .2); M.owlf = m.build();
+  /* a small dark bird: a thrush from below, a crow four times as heavy */
+  const bk = [.20, .17, .15], cr = [.085, .085, .10];
+  const bird = c => { const m = wlfMesh(); m.egg([0, 0, 0], [.036, .036, .085], 0, d => s3(c, [.42, .37, .31], c === bk ? smooth(-.1, -.7, d[1]) : 0), 7, 6); m.egg([0, .016, .085], [.027, .027, .032], 0, () => c, 6, 5); m.tri([.007, .015, .108], [-.007, .015, .108], [0, .012, .137], [0, 1, 0], 0, 0, [.12, .1, .08]); m.wing([[.02, .008, .05], [.085, .008, .068], [.19, .008, .015]], [[.02, .008, -.045], [.085, .008, -.042], [.175, .008, -.03]], 1, feather(c, c), .19); m.wing([[0, .004, -.06], [.018, .004, -.06]], [[0, .004, -.155], [.032, .004, -.15]], 0, feather(c, c), .2); return m.build() };
+  M.bird = bird(bk); M.crow = bird(cr);
+  /* a bat: skin stretched over long fingers, scalloped behind */
+  m = wlfMesh(); const bt = [.17, .125, .10]; m.egg([0, 0, 0], [.018, .018, .038], 0, () => bt, 6, 5); m.egg([0, .006, .038], [.013, .013, .015], 0, () => bt, 5, 4); for (const s of [1, -1]) m.tri([s * .004, .015, .036], [s * .014, .013, .034], [s * .012, .034, .032], [0, 0, 1], 0, 0, bt);
+  m.wing([[.012, .004, .024], [.055, .004, .046], [.10, .004, .030], [.150, .004, -.012]], [[.012, .004, -.034], [.050, .004, -.018], [.092, .004, -.034], [.148, .004, -.020]], 1, feather(bt, [.10, .07, .06]), .15); M.bat = m.build();
+  /* a trout, 1 long: blunt head, deep shoulders, a thin wrist before the tail; nearly black from above, brown sides with dark
+     spots, pale only underneath, where nobody on the bank sees it */
+  m = wlfMesh(); m.loft([[.50, .004, .004, -.008], [.485, .026, .026, -.006], [.44, .046, .052, 0], [.36, .062, .082, .002], [.24, .072, .104, .002], [.08, .070, .108, 0], [-.08, .056, .092, 0], [-.22, .036, .062, .002], [-.33, .018, .036, .002], [-.38, .011, .034, .002]], 3, (u, z) => s3(s3([.235, .20, .15], [.105, .095, .075], smooth(-.05, .6, u)), [.60, .55, .46], smooth(-.45, -.9, u)), 10);
+  const fin = [.15, .125, .095]; for (const [a, b, c] of [[[0, .03, -.36], [0, .11, -.52], [0, .0, -.46]], [[0, -.03, -.36], [0, 0, -.46], [0, -.11, -.52]], [[0, .03, -.36], [0, 0, -.46], [0, -.03, -.36]], [[0, .10, .10], [0, .165, -.01], [0, .085, -.09]], [[0, -.075, -.14], [0, -.13, -.24], [0, -.055, -.24]]]) m.tri(a, b, c, [1, 0, 0], 0, 3, fin); for (const s of [1, -1]) { m.tri([s * .055, -.05, .28], [s * .15, -.075, .17], [s * .055, -.055, .20], [0, 1, 0], 0, 3, fin); m.tri([s * .04, -.08, -.02], [s * .095, -.10, -.10], [s * .035, -.075, -.08], [0, 1, 0], 0, 3, fin) } M.fish = m.build();
+  /* a frog, sitting: 1 = 8 cm */
+  m = wlfMesh(); const fg = d => s3([.235, .225, .125], [.50, .47, .35], smooth(-.2, -.7, d[1])), th = d => s3([.17, .16, .09], [.29, .275, .16], .5 + .5 * sin(d[2] * 9)); m.egg([0, .36, .02], [.30, .24, .46], 0, fg, 9, 7); m.egg([0, .46, .38], [.23, .16, .22], 0, fg, 8, 6); for (const s of [1, -1]) { m.egg([s * .30, .22, -.20], [.13, .17, .32], 0, th, 7, 5); m.egg([s * .36, .06, .02], [.09, .05, .27], 0, th, 6, 4); m.egg([s * .23, .17, .34], [.06, .19, .07], 0, th, 6, 4); m.egg([s * .15, .60, .40], [.075, .08, .08], 0, d => d[2] > .3 && d[1] > -.3 ? [.04, .035, .02] : [.34, .34, .18], 6, 5) } M.frog = m.build();
+}
+
+/* --- where they are: gathered every frame into WLF.list --- */
+const wlfQ = (y, p, r = 0) => m3q(rotYXZ(y, -p, r));   // nose up by p
+function wlfPut(k, p, s, q, a = 0, b = 0, c = 0, d = 1) { (WLF.list[k] || (WLF.list[k] = [])).push(p[0], p[1], p[2], s, q[0], q[1], q[2], q[3], a, b, c, d); WLF.N++ }
+/* how close the creature is to a spot (1 right there, 0 far): the forest holds its breath around it */
+function wilHush(p) { let h = 0; if (G.phase == 'play') for (const m of monsters()) if (alive(m)) h = max(h, smooth(52, 34, dist2(m.pos, p))); return h }
+const wlfNear = (x, z, r) => G.ents.some(e => e.state != 'dead' && hypot(e.pos[0] - x, e.pos[2] - z) < r * (e.mon ? 2.2 : e.crouch || e.prone ? .6 : 1));
+
+function wilLife(dt) {
+  WLF.list = {}; WLF.N = 0; WLF.sit = null; if (!wilOn() || !WIL.s) return;
+  const cam = CAMV.pos || [0, 0, 0], t = G.t, T = T0, low = Q === QUAL.low, dawn = clamp((t / (G.len || 900) - .93) / .07);
+  /* --- the owl --- */
+  const O = WLF.owl;
+  if (O) {
+    const u = (t - O.t) / O.T, mid = mix3(O.a, O.b, .5);
+    if (dist(mid, cam) < 120 && u > 0) {
+      if (u < 1) {/* lets itself drop, glides, swings up to the next perch: three slow beats at the start, no sound at all */
+        const w = smooth(0, 1, u) * .35 + u * .65, sag = min(2.6, dist(O.a, O.b) * .10), at = w => { const p = mix3(O.a, O.b, w); p[1] -= sag * sin(PI * pow(w, .8)); p[1] = max(p[1], terrainH(p[0], p[2]) + 1.2); return p };
+        const p = at(w), d = sub(at(min(1, w + .02)), at(max(0, w - .02))), y = atan2(d[0], d[2]); O.yw = y;
+        wlfPut('owlf', p, 1, wlfQ(y, atan2(d[1], hypot(d[0], d[2])) + smooth(.88, 1, u) * .7), u < .3 ? .55 * sin(u * O.T * 13) : u > .86 ? .5 * sin(u * O.T * 14) : .10 + .03 * sin(T * 3), 0, 0, 1);
+      } else {
+        /* it watches whoever is nearest, turning only its head; otherwise it looks about in sudden turns */
+        let e = null, b = 26; for (const q of G.ents) if (q.state != 'dead') { const d = dist(q.pos, O.b); if (d < b) { b = d; e = q } }
+        const k = floor(t * .31), want = e ? wrapA(atan2(e.pos[0] - O.b[0], e.pos[2] - O.b[2]) - O.y) : (h3(k, 5, WIL.seed & 4095) - .5) * 4.4; O.h = damp(O.h || 0, clamp(want, -2.6, 2.6), 7, dt); WLF.sit = {p: O.b, y: O.y, h: O.h, B: wlfSit(O)};
+      }
+    }
+  }
+  /* --- birds bursting from a roost: each its own way, up and out, gone in a few seconds --- */
+  for (const B of WLF.burst) {
+    const u = t - B.t; if (u < 0 || u > 7 || dist(B.p, cam) > 160) continue; const n = low ? B.n >> 1 : B.n;
+    for (let i = 0; i < n; i++) {
+      const r = k => h3(i, k, B.s), w = u - r(1) * .9; if (w < 0) continue; const a = B.a + (r(2) - .5) * 3.6, v = 7.5 + r(3) * 4, s = v * (w - .35 * (1 - exp(-w * 2.6))), x = B.p[0] + (r(4) - .5) * 2.4 + sin(a) * s + sin(w * 3 + i) * .3, z = B.p[2] + (r(5) - .5) * 2.4 + cos(a) * s, y = B.p[1] + (r(6) - .5) * 2 + w * (2.2 + r(7) * 2.4) + .35 * sin(w * 5 + i * 2);
+      wlfPut(B.c ? 'crow' : 'bird', [x, y, z], B.c ? 2.1 : 1.05 + r(8) * .3, wlfQ(a, .35, sin(w * 2 + i) * .3), (B.c ? .75 : .95) * sin(w * TAU * (B.c ? 4.6 : 9 + r(9) * 3)), .1, 0, 1);
+    }
+  }
+  WLF.burst = WLF.burst.filter(B => t - B.t < 8);
+  /* --- crows on their way over: soon after sunset and at first light --- */
+  if (wlfStale()) wlfCalls();
+  for (const F of WLF.crows) {
+    const u = t - F.t; if (u < 0 || u > 26) continue; const a = F.a, c = F.c || (F.c = F.k ? [round(cam[0] / 40) * 40, 0, round(cam[2] / 40) * 40] : [0, 0, 0]);
+    for (let i = 0; i < F.n; i++) {
+      const r = q => h3(i, q, 40 + F.k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = c[0] + sin(a) * s + cos(a) * l, z = c[2] + cos(a) * s - sin(a) * l, y = terrainH(c[0], c[2]) + 27 + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1);
+      /* one or another of them caws */
+      const j = floor(u / 2.2); if (i == floor(F.q[j % 12] * F.n) && F.j != j && u % 2.2 > F.q[(j + 5) % 12] * 1.6) { F.j = j; if (F.q[(j + 3) % 12] < .6 && !wilHush([x, y, z])) sfx('caw', [x, y, z], 1) }
+    }
+  }
+  /* --- bats over the open places, once it is dark --- */
+  if (env.dk > .45 && dawn < .5) {
+    let n = low ? 2 : 5; for (const r of WLF.air || (WLF.air = [])) { if (n <= 0) break; const d = hypot(r.x - cam[0], r.z - cam[2]); if (d > 85) continue;
+      for (let i = 0; i < 2 && n > 0; i++, n--) { const q = k => h3(r.i, i * 7 + k, WIL.seed & 4095), w = t * .62 + q(1) * 50, R_ = min(r.R, 14), at = w => [r.x + R_ * (sin(w * 1.1 + q(2) * 6) * .7 + .4 * sin(w * 2.7 + q(3) * 6)), 0, r.z + R_ * (cos(w * .9 + q(4) * 6) * .7 + .4 * sin(w * 3.1 + q(5) * 6))]; const p = at(w), a = at(w + .05), h = terrainH(r.x, r.z) + 5 + 2.2 * sin(w * 1.9 + i) + .7 * sin(w * 7.1); p[1] = h; wlfPut('bat', p, 1.15, wlfQ(atan2(a[0] - p[0], a[2] - p[2]), .1 + .3 * cos(w * 1.9), .5 * sin(w * 3.3)), 1.0 * sin(t * TAU * 8.5 + i * 2) + .15, .12, 0, 1) } }
+  }
+  wlfWater(dt, cam, t, low);
+  wlfVoices(dt, cam, t, dawn);
+}
+/* the open places of this night, for the bats; the ponds' shores, for the frogs (once a night, a little a frame) */
+function wlfPlaces() {
+  WLF.air = REGL.filter(r => RT[r.t].clr > 14 && h3(r.i, r.j, WIL.seed & 1023) < .5).map((r, k) => ({x: r.x, z: r.z, R: RT[r.t].clr * .6, i: k})); PONDS.forEach((P, k) => WLF.air.push({x: P.x, z: P.z, R: P.R, i: 90 + k}));
+  WLF.frogs = [];
+  PONDS.forEach((P, k) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + h3(k, i, 5) * .8; let r = P.R * .3, x, z, ok = 0; for (; r < P.R * 1.8; r += .25) { x = P.x + sin(a) * r; z = P.z + cos(a) * r; if (!waterInfo(x, z)) { ok = 1; break } } if (!ok || structNear(x, z, 8)) continue; WLF.frogs.push({x: x + sin(a) * .25, z: z + cos(a) * .25, y: 0, a: a + PI, wx: x - sin(a) * .8, wz: z - cos(a) * .8, i, k, gone: 0, q: 0}) } });
+  for (const f of WLF.frogs) f.y = terrainH(f.x, f.z);
+}
+/* fish in the clear shallows, frogs on the bank */
+function wlfWater(dt, cam, t, low) {
+  if (!WLF.frogs) wlfPlaces();
+  const me = G.me, lights = []; for (const h of hunters()) if (h.lt && h.lt.lit && h.lp && dist(h.lp, cam) < 45) lights.push(h);
+  if ((WLF.fc -= dt) <= 0) {/* which fish are near enough to matter: one place looked at per cell of 7 m */
+    WLF.fc = .7; const C = 7, R = low ? 2 : 3, cx = floor(cam[0] / C), cz = floor(cam[2] / C), keep = new Map(WLF.fish.map(f => [f.id, f])), out = [];
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .26 + .20 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: 0, yw: null}))}) }
+    WLF.fish = out;
+  }
+  for (const S of WLF.fish) for (const f of S.F) {
+    /* it holds its place, nose to the current; feet or a bright light send it off, and it comes back when all is still */
+    const hx = S.x + (f.k - 1) * .55 + .10 * sin(t * .7 + f.k * 3), hz = S.z + (f.k % 2) * .5 + .12 * sin(t * .53 + f.k), x = hx + f.ox, z = hz + f.oz; let fx = 0, fz = 0;
+    for (const e of G.ents) { const d = hypot(e.pos[0] - x, e.pos[2] - z); if (d < 3.2 && abs(e.pos[1] - S.L) < 2.5) { fx += (x - e.pos[0]) / (d + .1); fz += (z - e.pos[2]) / (d + .1) } }
+    for (const h of lights) { if (h.lt.k != 'flash' || !h.ld || h.ld[1] > -.05) continue; const k = (h.lp[1] - S.L) / -h.ld[1], bx = h.lp[0] + h.ld[0] * k, bz = h.lp[2] + h.ld[2] * k, d = hypot(bx - x, bz - z); if (k < 16 && d < 1.3) { fx += (x - bx) / (d + .1); fz += (z - bz) / (d + .1) } }
+    if ((fx || fz) && t - f.fr > .5) { const l = hypot(fx, fz) || 1, a = atan2(fx / l, fz / l) + (h3(t * 9 | 0, f.k, 2) - .5) * 1.6; for (const D of [3.4, 2, 1]) { const X = x + sin(a) * D, Z = z + cos(a) * D, w = waterInfo(X, Z); if (w && w.d > .2) { f.tx = X - hx; f.tz = Z - hz; break } } f.fr = t; waterDisturb(x, z, .22, .16) }
+    if (t - f.fr > 7 + f.k * 2) f.tx = f.tz = 0;
+    const q = t - f.fr < 1.5 ? 7 : .7, ox = f.ox, oz = f.oz; f.ox = damp(f.ox, f.tx, q, dt); f.oz = damp(f.oz, f.tz, q, dt); const vx = f.ox - ox, vz = f.oz - oz, v = hypot(vx, vz) / max(dt, .001), w = waterInfo(x, z); if (!w || w.d < .12) continue;
+    const yaw = v > .15 ? atan2(vx, vz) : S.yaw + .15 * sin(t * .4 + f.k); f.yw = f.yw == null ? yaw : f.yw + wrapA(yaw - f.yw) * (1 - exp(-8 * dt)); f.ph += dt * (5 + S.sp * 5 + v * 8);
+    wlfPut('fish', [x, w.L - clamp(w.d - .14, .12, .7), z], f.s, wlfQ(f.yw, 0), 0, 0, f.ph, 1);
+  }
+  /* now and then one jumps: every pond has its own rhythm */
+  PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 75) return; const sd = WIL.seed & 1023, n = 38 + 40 * h3(k, 3, 77 + sd), c = floor(t / n), u = t - c * n - h3(c, k, 78 + sd) * (n - 3), a = h3(c, k, 79 + sd) * TAU, r = P.R * .45 * h3(c, k, 80 + sd), x = P.x + sin(a) * r, z = P.z + cos(a) * r, w = waterInfo(x, z); if (u < 0 || u > .9 || !w || w.d < .3 || wlfNear(x, z, 7)) return; const J = WLF.jump || (WLF.jump = {}), T = .62, L = w.L, h = 4 * .5 * (u / T) * (1 - u / T), l = (u / T - .5) * .9, px = x + sin(a * 3) * l, pz = z + cos(a * 3) * l;
+    if (J[k] != c) { J[k] = c; waterSplash(px, L, pz, .28); sfx('plop', [px, L, pz], .7); noiseMade([px, L, pz], 18, 'splash', {g: 'fish'}) } if (u < T) wlfPut('fish', [px, L + h - .05, pz], .34, wlfQ(a * 3, atan2(1 - 2 * u / T, .55), .5), 0, 0, t * 26, 1.2); else if (J[k + 'e'] != c) { J[k + 'e'] = c; waterSplash(px, L, pz, .5); sfx('plop', [px, L, pz], 1) } });
+  /* frogs */
+  for (const f of WLF.frogs) {
+    const d = hypot(f.x - cam[0], f.z - cam[2]); if (d > 60) continue;
+    if (wlfNear(f.x, f.z, 13)) f.q = t; const scare = wlfNear(f.x, f.z, 3.4);
+    if (scare && t > f.gone) { if (!f.j) f.j = t }
+    if (f.j) {/* one long jump into the water */const u = (t - f.j) / .42; if (u < 0) f.j = 0; else if (u >= 1) { f.gone = t + 45; f.j = 0; const L = waterAt(f.wx, f.wz); if (L != null && d < 40) { waterSplash(f.wx, L, f.wz, .3); sfx('plop', [f.wx, L, f.wz], .8); noiseMade([f.wx, L, f.wz], 12, 'splash', {g: 'frog' + f.k}) } } else if (d < 26) wlfPut('frog', [lerp(f.x, f.wx, u), f.y + .5 * u * (1 - u) * 2.2, lerp(f.z, f.wz, u)], .085, wlfQ(f.a, .5 - u), 0, 0, 0, 1); continue }
+    if (t < f.gone) continue; if (d < 26) wlfPut('frog', [f.x, f.y, f.z], .075 + .02 * h3(f.i, f.k, 4), wlfQ(f.a, .12), 0, 0, 0, 1);
+    const n = 2.6 + 2.4 * h3(f.i, f.k, 6), c = floor((t + f.i) / n); if (f.c != c) { f.c = c; if (t - f.q > 9 && !wilHush([f.x, 0, f.z]) && wilCalm(cam) < .3 && h3(floor(t / 23), f.k, 9 + (WIL.seed & 1023)) < .5 && h3(c, f.i, 10 + (WIL.seed & 1023)) < .5) sfx(f.i % 3 ? 'frog' : 'frogb', [f.x, f.y, f.z], .8) }
+  }
+}
+/* far voices. The whole night's calls are drawn up at its start from the seed: other hours every night, the same for everyone
+   in it, and long stretches with nothing at all. The owl hoots a few times and is then quiet for minutes */
+/* (a game without an end, like the open woods, is drawn up twenty minutes at a time, each stretch from the seed and its number) */
+const WLF_SPAN = 1200, wlfStale = () => !WLF.calls || G.inf && floor(G.t / WLF_SPAN) != WLF.cn;
+function wlfCalls() {
+  const cn = WLF.cn = G.inf ? floor(G.t / WLF_SPAN) : 0, r = rng((WIL.seed ^ 0x5bd1e995 ^ cn * 7919) >>> 0), len = G.inf ? WLF_SPAN : G.len || 900, L = [], u = (a, b) => a + (b - a) * r();
+  for (let t = u(70, 260); t < len; t += u(190, 480)) L.push({t, k: 'coyote', a: r() * TAU, n: u(140, 190)});
+  for (let t = u(60, 300); t < len; t += u(180, 460)) L.push({t, k: 'fox', a: r() * TAU, n: u(100, 140)});
+  for (let t = u(35, 170); t < len; t += u(110, 290)) for (let i = 0, n = 1 + floor(r() * 2.6), w = 0; i < n; i++, w += u(9, 17)) L.push({t: t + w, k: 'owl'});
+  /* crows cross over soon after sunset and in the first light */
+  WLF.crows = [[0, u(7, 26)], [1, len * u(.935, .957)], [2, len * u(.962, .983)]].map(([k, t]) => ({k, t, a: r() * TAU, n: 4 + floor(r() * 6), q: Array.from({length: 12}, () => r()), c: null}));
+  /* the woods hold their breath: a few spells in which nothing calls, not even the insects */
+  WLF.calm = []; for (let t = u(90, 240); t < len * .93; t += u(170, 330)) { const d = u(35, 95); WLF.calm.push([t, t + d]); t += d }
+  if (G.inf) { WLF.crows = WLF.crows.slice(0, cn ? 0 : 1); const o = cn * WLF_SPAN; for (const c of L) c.t += o; for (const c of WLF.calm) { c[0] += o; c[1] += o } }
+  WLF.calls = L.sort((a, b) => a.t - b.t); WLF.ci = 0;
+}
+/* how silent the animals are at a moment, 0..1. With weather (31-weather) its calm spells are theirs too */
+function wilCalm(p) {
+  if (typeof wxHush == 'function') return wxHush(p); let c = 0; for (const [a, b] of WLF.calm || []) c = max(c, smooth(a, a + 5, G.t) * smooth(b + 9, b, G.t)); return c;
+}
+/* silent as well while the creature is close */
+function wlfVoices(dt, cam, t, dawn) {
+  if (wlfStale()) wlfCalls(); const hush = max(wilHush(cam), wilCalm(cam));
+  while (WLF.ci < WLF.calls.length && WLF.calls[WLF.ci].t <= t) {
+    const c = WLF.calls[WLF.ci++]; if (G.phase != 'play' || t - c.t > 1.5 || hush > .3) continue;
+    if (c.k == 'owl') { const O = WLF.owl; if (O && t > O.t + O.T && !wilHush(O.b) && !wlfNear(O.b[0], O.b[2], 12)) { sfx('owl', O.b, 1.15); noiseMade(O.b, 60, 'call', {g: 'owl'}) } continue }
+    const g = WIL.g[2], q = c.k == 'fox' && g && g.awake && g.an[0].ok ? g.an[0].o : null, p = q ? [q.x, terrainH(q.x, q.z), q.z] : [cam[0] + sin(c.a) * c.n, cam[1] + 6, cam[2] + cos(c.a) * c.n]; sfx(c.k, p, 1); if (q) noiseMade(p, 70, 'call', {g: 2});
+  }
+  const song = G.phase == 'cut' ? 1 - smooth(2, 9, G.ct || 0) : G.phase == 'over' ? 0 : dawn; if (song > .1 && hush < .3 && random() < dt * .52 * song) sfx('song', [cam[0] + (random() - .5) * 60, cam[1] + 8 + random() * 6, cam[2] + (random() - .5) * 60], .5 + .5 * song);
+}
+/* fireflies over the wet grass by ponds, moths that circle a lit lamp: points of light, nothing else (called with the frame's lights) */
+function wilSparks(cam, parts, LC) {
+  if (!wilOn() || !WIL.s || env.dk < .4) return; const t = G.t, n = Q === QUAL.low ? 5 : 12;
+  PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 60 + P.R) return; for (let i = 0; i < n; i++) { const r = q => h3(i, q, 60 + k), a = r(1) * TAU, R = P.R * (.95 + r(2) * .9), x = P.x + sin(a + sin(t * .05 + i) * .25) * R + sin(t * .4 + i * 2) * 1.2, z = P.z + cos(a + sin(t * .05 + i) * .25) * R + cos(t * .33 + i) * 1.2, u = frac(t * (.16 + r(3) * .08) + r(4)), g = smooth(0, .06, u) * smooth(.24, .10, u); if (g < .02) continue; const p = [x, max(terrainH(x, z), P.L || -99) + .5 + r(5) * 1.4 + u * 1.2, z], d = dist(p, cam); parts.push({p, s: .035 + d * .0032, t: 0, c: [.75 * g, 1.15 * g, .16 * g, 1]}) } });
+  let m = Q === QUAL.low ? 3 : 8; for (const L of LC) { if (m <= 0) break; if (L.d || L.c[0] < 12 || L.r < 30 || dist(L.p, cam) > 26) continue; for (let i = 0; i < 4 && m > 0; i++, m--) { const w = T0 * (2.1 + i * .37) + i * 9, R = .28 + .22 * sin(w * .37 + i), p = add(L.p, [sin(w) * R + .1 * sin(w * 3.7), .1 + .25 * sin(w * 1.31 + i), cos(w * 1.13) * R]); parts.push({p, s: .016 + .006 * sin(T0 * 60 + i), t: 2, c: [.8, .62, .4, .9]}) } }
+}
+
+/* --- drawing --- */
+function wilSmallDraw(VP, LU) {
+  if (!WLF.P || !WLF.N || !WLF.list) return;
+  let A = WLF.A, n = 0; const at = []; if (WLF.N * 12 > A.length) A = WLF.A = new Float32Array(WLF.N * 18);
+  for (const k in WLF.list) { const l = WLF.list[k]; at.push([k, n, l.length / 12]); A.set(l, n * 12); n += l.length / 12 }
+  gl.bindBuffer(gl.ARRAY_BUFFER, WLF.ib); gl.bufferData(gl.ARRAY_BUFFER, A.subarray(0, n * 12), gl.DYNAMIC_DRAW);
+  gl.useProgram(WLF.P.p); setU(WLF.P, LU); setU(WLF.P, {uVP: VP});
+  for (const [k, o, c] of at) { const m = WLF.m[k]; if (!m) continue; gl.bindVertexArray(m.va); for (let j = 0; j < 3; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 48, o * 48 + j * 16); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, c); ST.dc++; ST.tri += m.n / 3 * c }
+  gl.bindVertexArray(null);
+}
+/* warm birds in the creature's heat sight */
+function wilSmallHeat(glow) { const l = WLF.list || {}; if (WLF.sit) glow(add(WLF.sit.p, [0, .24, 0]), .24, .5); for (const k of ['owlf', 'bird', 'crow', 'bat']) if (l[k]) for (let i = 0; i < l[k].length; i += 12) glow([l[k][i], l[k][i + 1], l[k][i + 2]], k == 'bat' || k == 'bird' ? .10 : .16, .5) }
+
+/* --- the host's part --- */
+function wilLifeHost(E, loud) {
+  const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
+  /* birds: somebody runs under a roost, or a gun goes off near one. A tree in twenty is one, each only once a night */
+  const roost = (x, z, R) => { let b = null, bd = R; for (const [a, c] of R > 12 ? [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]] : [[0, 0]]) treesNear(x + a, z + c, t => { if (t.H < 8 || TREES[t.sp].dead || hsh(t.i, t.j, 401) > .05) return; const d = hypot(t.x - x, t.z - z), id = t.i + '_' + t.j; if (d < bd && !WLF.used.includes(id)) { bd = d; b = t } }); return b };
+  const go = (t, x, z, e) => { WLF.used.push(t.i + '_' + t.j); WLF.bT = T + 14; const crow = hsh(t.i, t.j, 402) < .25; emit('wl', {i: 21, r: [r2(T), round(t.x * 10), round((t.y + min(t.H * .62, 11)) * 10), round(t.z * 10), round(atan2(t.x - x, t.z - z) * 100), crow ? 5 : 9 + floor(hsh(t.i, t.j, 403) * 8), crow ? 1 : 0, e ? e.id : -1]}) };
+  if (T > (WLF.bT || 0)) { for (const e of E) { const v = hypot(e.vel[0], e.vel[2]); if (v < (e.mon ? 3 : 3.6)) continue; const t = roost(e.pos[0], e.pos[2], e.mon ? 6 : 4.5); if (t) { go(t, e.pos[0], e.pos[2], e); break } } for (const q of loud) if (q.r > 60 && T > (WLF.bT || 0)) { const t = roost(q.p[0], q.p[2], 26); if (t) go(t, q.p[0], q.p[2]) } }
+  /* the owl: leaves when somebody comes close, and turns up again near people later */
+  const O = WLF.owl; let scared = 0, far = 1; if (O) { if (T < O.t + O.T) return; for (const e of E) { const d = dist(e.pos, O.b), v = hypot(e.vel[0], e.vel[2]); if (d < (e.mon ? 24 : v > 3 ? 15 : e.crouch ? 6 : 8.5)) scared = e; if (d < 70) far = 0 } for (const q of loud) if (dist(q.p, O.b) < q.r * .6) scared = scared || {pos: q.p} }
+  if (!scared && !(far && T > WLF.oT)) return; WLF.oT = T + 25 + random() * 40;
+  const c = scared ? O.b : H[floor(random() * H.length)].pos, P = wlfPerch(c, scared ? 24 : 14, scared ? 70 : 42, E); if (!P) return;
+  const a = scared ? O.b : add(P.p, [(random() - .5) * 50, 9, (random() - .5) * 50]), k = v => round(v * 10); emit('wl', {i: 20, r: [r2(T), ...a.map(k), ...P.p.map(k), round(P.y * 100)]});
+}
+/* a dead limb or the broken top of a snag r0..r1 metres away, not next to anybody */
+function wlfPerch(c, r0, r1, E) {
+  for (let k = 0; k < 14; k++) {
+    const a = random() * TAU, r = lerp(r0, r1, random()), x = c[0] + sin(a) * r, z = c[2] + cos(a) * r; let p = null, y = 0;
+    treesNear(x, z, t => { if (!p && TREES[t.sp].dead == 2 && t.H > 2.2 && t.H < 9) { const K = trunkOf(t), n = K.p.length - 1; p = add(K.p[n], [0, -.03, 0]) } });
+    if (!p) { const b = branchesNear([x, terrainH(x, z) + 2, z], 7).filter(b => b.kind == 'branch' && b.dir[1] < .35 && b.len > 1).sort((a, b) => b.pos[1] - a.pos[1])[0]; if (b) p = branchTop(b, .42) }
+    if (!p || E.some(e => dist(e.pos, p) < 13)) continue; const e = E[0]; y = atan2(e.pos[0] - p[0], e.pos[2] - p[2]) + (random() - .5) * 1.4; return {p, y};
+  }
+  return null;
+}
+/* the perched owl's two bones (its mesh is with the big animals' in wild.bin, drawn by wilDraw): the head turns on the neck */
+function wlfSit(O) {
+  const B = WLF.sb || (WLF.sb = new Float32Array(WBN.N * 12)), put = (b, y, c) => { const s = sin(y), k = cos(y), q = b * 12, r = WLF.bob || 0; B.set([k, 0, s, O.b[0] - k * c[0] - s * c[2] + c[3], 0, 1, 0, O.b[1] + r * c[4], -s, 0, k, O.b[2] + s * c[0] - k * c[2] + c[5]], q) };
+  WLF.bob = .012 * smooth(.8, 1, sin(T0 * .9)); const n = .012; put(0, O.y, [0, 0, 0, 0, 0, 0]); put(WBN.head, O.y + O.h, [0, 0, n, sin(O.y) * n, 1, cos(O.y) * n]); return B;
+}
+/* what the host said about them (from wilEvent) */
+function wilSmallEvent(e) {
+  const r = e.r; if (e.i == 20) { const O = WLF.owl; wilOwl(r); if (O) WLF.owl.h = O.h; return }
+  if (e.i == 21) { const B = {t: r[0], p: [r[1] / 10, r[2] / 10, r[3] / 10], a: r[4] / 100, n: r[5], c: r[6], s: (r[1] & 255) + (r[3] & 255)}; WLF.burst.push(B); sfx('burstb', B.p, B.c ? 1.1 : .9); if (B.c) sfx('caw', B.p, 1); noiseMade(B.p, 75, 'fright', {g: 'birds' + r[1], by: r[7]}) }
+}
+/* sounds of the group's news: the deer's blow as it bolts, a fox's bark */
+function wilCue(i, r, o) {
+  if (r.m != 1 || o && o.n == r.n) return; const k = WILS[i].k, p = [r.x[0] / 10, 0, r.x[1] / 10]; p[1] = terrainH(p[0], p[2]); noiseMade(p, WILD_LOUD[k][2], 'fright', {g: i, by: r.w >= 0 || r.w < -1 ? r.w : null});
+  if (r.k) sfx('thud', p, .8); if (k == 'deer') sfx('blow', p, 1); else if (k == 'fox' && h3(r.n, 3, 9) < .4) sfx('fox', p, .7); else if (k == 'coon') sfx('chitter', p, .8);
+}
+/* hooves and paws as they land */
+function wilSteps(q, R, d, flee) {
+  const deer = q.c.k == 'deer'; if (!deer && (d > 16 || !flee)) return;
+  for (let k = 0; k < 4; k++) { const f = R.feet[k]; if (f.hit !== R.t || f.sw || f.hs === f.hit) continue; f.hs = f.hit; if (deer && flee) sfx('hoof', [f.x, f.y, f.z], .9); else if (deer && d < 24 && q.o.v > .2) sfx('rustle', [f.x, f.y, f.z], .16); else if (!deer && k % 2) sfx('rustle', [f.x, f.y, f.z], .3) }
 }
 /* ===== The creature's heat vision =====
    When its sight is on, the world is a dim, cool thermal picture and warm things glow by their real heat.
@@ -6858,6 +8059,7 @@ function heatSprites(S, push) {
     if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .04, 0]), (b.r || .4) * 1.5, .62 * exp(-age / 90));
   }
+  fenced('wild heat', wilHeat, glow, cam); fenced('wild heat', wilSmallHeat, glow);   // wild animals (34c)
   for (const s of HEATS.spots) glow(s.p, .55, .34 * exp(-(T0 - s.t) / 25));
   /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
   for (const it of G.items) {
@@ -6894,6 +8096,7 @@ function heatPass(S, R, VP, hsO, hsN) {
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
     setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
+  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }
 /* ===== Rivers: one or two long rivers per match =====
@@ -12684,7 +13887,7 @@ function viaRound(r,p,T){const F=footOf(r),W=F[2]+.45,L=F[3]+.45,o=q=>{const l=t
  if(!best)return T;const w=toW(r,best[0]+F[0],best[1]+F[1]);return[w[0],T[1],w[1]]}
 const lookAt=(e,p,h=1.4)=>{const o=add(e.pos,[0,e.mon?3:1.55,0]),d=sub(add(p,[0,h,0]),o);return[atan2(d[0],d[2]),atan2(d[1],hypot(d[0],d[2]))]};
 function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0)-dt;A.tk=(A.tk||0)-dt;A.clk=(A.clk||0)+dt;A.I=A.I||{...IDLE,yaw:e.look};const I=A.I;I.dodge=null;I.stance=undefined;/* (jumpHeld too: a hold left over from a leap or a hop between trees made the creature grab any trunk it passed in the air and kept a leap charged on the ground) */for(const k of['atk','jump','jumpHeld','thr','f','g','x','h','n','q','roar','use','crouch','run','aim','grab','ah'])I[k]=0;I.mx=I.mz=0;I.fw=I.sd=0;A.wy=A.wy??e.look;A.wp=A.wp??0;
- if(e.mon)monAI(e,A,I,dt);else{humAI(e,A,I,dt);if((I.atk||I.thr)&&e.state!='held'&&e.state!='pinned'&&ffOn()&&inWay(e)){I.atk=I.thr=0}}
+ if(e.mon){monAI(e,A,I,dt);wilGlance(e,A)}else{humAI(e,A,I,dt);if((I.atk||I.thr)&&e.state!='held'&&e.state!='pinned'&&ffOn()&&inWay(e)){I.atk=I.thr=0}}
  /* heads turn like necks, not turrets */const k=(e.mon?7:[4,5.5,7.5][compOf()])*(A.snap?2:1);const dy=wrapA(A.wy-I.yaw);I.yaw=I.yaw+clamp(dy*(1-exp(-k*dt)),-7*dt,7*dt);I.pitch=lerp(I.pitch,A.wp,1-exp(-k*dt));if(e.mon)I.ao=null,I.ad=A.aim||null;return I}
 /* ------------------------------------------------ people */
 /* nobody sane shoots through a friend */
@@ -12797,7 +14000,7 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
   /* watched: become part of the dark. Unwatched: closer */const obs=H.find(o=>{const v=sub(m.pos,o.pos),q=hypot(v[0],v[2]);return q<46&&dot(norm([v[0],0,v[2]]),dirOf(o.look))>.93&&(q<26||lightOf(o)&&o.lt.k=='flash'||m.eye>.3)&&los(add(o.pos,[0,1.6,0]),add(m.pos,[0,2,0]))});if(obs){A.ob=(A.ob||0)+dt}else A.ob=max(0,(A.ob||0)-dt*2);if(obs&&d>11&&A.ob<2.4+A.nerve*2){A.why='watched';I.crouch=1;face(obs.pos,1.5);if(A.ob>1.2&&dist(obs.pos,m.pos)<16&&A.nerve>.8&&bold)set('strike',{pl:G.t});break}if(obs&&A.ob>0){A.pn=0}if(!obs&&!H.some(o=>dist(o.pos,m.pos)<40&&dot(norm([m.pos[0]-o.pos[0],0,m.pos[2]-o.pos[2]]),dirOf(o.look))>.2))keep*=.55;
   /* moves when they move, stops when they stop to listen */if(!vague&&!mv&&d<50&&d>keep*.8&&sin(A.clk*.35+A.idx)>-.35&&A.mt>1&&!bold){A.why='stalk';I.crouch=1;face(tp,1.4);A.still=(A.still||0)+dt;if(A.still<6)break}else A.still=0;
   if(d<60&&!(A.tr>G.t)){A.tr=G.t+14+r01()*26;const dead=hunters().filter(o=>!alive(o));const r=r01();if(dead.length&&r<.4)emit('snd',{n:'mimic',p:m.pos,id:pick(dead).id});else if(r<.75){/* a knock on wood from somewhere it is not */const a=r01()*TAU;emit('snd',{n:r01()<.5?'knock':'snap',p:[tp[0]+sin(a)*19,tp[1]+1,tp[2]+cos(a)*19]})}}
-/* rested and hungry: it goes looking; resting after a kill or a beating, it lurks round the edge of where they might be */if(vague&&bold)monSearch(m,A,I,h,K,press);else if(d>70)go(m,I,tp,d>110,40);else{if(!A.pt||A.mt>A.pn||A.nogo>G.t-.1){A.pn=A.mt+3+r01()*4;if(r01()<.25)A.dir*=-1;const base=atan2(m.pos[0]-tp[0],m.pos[2]-tp[2])+A.dir*(.45+r01()*.5)+(monsters().length>1&&A.idx?.9:0);const R=keep+r01()*12;A.pt=[tp[0]+sin(base)*R,m.pos[1],tp[2]+cos(base)*R]}const st=go(m,I,A.pt,d<keep*.6,2);if(st){A.pn=min(A.pn,A.mt+1.5+r01()*2);A.why='stalk'}if(d<60)face(tp,1.4);else{A.wy=atan2(I.mx,I.mz);A.wp=0}I.crouch=st&&d<35?1:0}
+/* rested and hungry: it goes looking; resting after a kill or a beating, it lurks round the edge of where they might be */if(vague&&wildCurio(m,A,I,K,face));/* an animal's noise, or a warm shape far off, is worth a look (53d-noise) */else if(vague&&bold)monSearch(m,A,I,h,K,press);else if(d>70)go(m,I,tp,d>110,40);else{if(!A.pt||A.mt>A.pn||A.nogo>G.t-.1){A.pn=A.mt+3+r01()*4;if(r01()<.25)A.dir*=-1;const base=atan2(m.pos[0]-tp[0],m.pos[2]-tp[2])+A.dir*(.45+r01()*.5)+(monsters().length>1&&A.idx?.9:0);const R=keep+r01()*12;A.pt=[tp[0]+sin(base)*R,m.pos[1],tp[2]+cos(base)*R]}const st=go(m,I,A.pt,d<keep*.6,2);if(st){A.pn=min(A.pn,A.mt+1.5+r01()*2);A.why='stalk'}if(d<60)face(tp,1.4);else{A.wy=atan2(I.mx,I.mz);A.wp=0}I.crouch=st&&d<35?1:0}
   if(d>24&&d<90&&!(A.lu>G.t)){A.lu=G.t+12+r01()*10;/* no lure: the creature carries no lights (46-monster-play.js) */}
   const K0=K.q>0&&d<46;const lone=guard<=1||!al.length;if(bold&&K0){const r=r01();if(h.state=='crawl'&&al.length&&guard>0&&r<.35&&!A.baited){set('bait',{baited:1})}else if(guard>=2&&r<.45&&!(A.nt>G.t)){set('fetch')}else if(r<.42+.1*A.idx&&d>12)set('climb');else if(guard>=1&&r01()<.3)set('bluff');else if(lone||press>.35||r01()<.5)set('strike',{pl:G.t});else A.rest=3+r01()*4}
   else if(K0&&A.mt>9&&r01()<dt*.035){/* play with them */{const q=r01();q<.25?(I.roar=1):q<.6&&d>15?set('bluff'):set('climb')}}break}
@@ -13655,6 +14858,166 @@ function monSearch(m, A, I, h, K, press) {
     S.i++; S.w0 = null; A.sy = null;
   }
 }
+/* ===== Life: is it alive, where is its chest, how fast does its heart beat =====
+   lifeOf(x) is the one place that says so, for people, monsters and animals alike:
+   {p: [x, y, z], bpm, k: how strong 0..1} or null. LIFE_SRC lists where living things are found: people and monsters here;
+   animals add themselves with LIFE_SRC.push(() => list) (53d-noise), each with its own .life() giving the same three things.
+   (stream/three-monsters has this same file with the Pale One's part added below it: when they meet, take that one whole.) */
+const LIFE_SRC = [() => G.ents || []];
+const HEARTS = {h: new WeakMap(), R: 35};                     // R: how far a heart carries, in metres
+/* how stirred up someone is, 0 (still and calm) to 1: running, wounds, fear. It comes on fast and takes a while to go:
+   someone who ran and dropped into the grass is still easy to feel for half a minute */
+function lifeStir(e) {
+  let s = HEARTS.h.get(e); if (!s) HEARTS.h.set(e, s = {v: 0, t: G.t, n: 0});
+  const dt = clamp(G.t - s.t, 0, 2); if (dt < .1 && s.n) return s.v;
+  const v = hypot(e.vel[0], e.vel[2]), en = clamp((e.en ?? 100) / 100), hp = e.mon ? clamp(e.life / (e.maxLife || e.life || 1)) : clamp((e.life ?? 100) / 100);
+  let w = v > 3.2 ? .8 : v > 1 ? .3 : 0;
+  w = max(w, (1 - en) * .75);
+  w += (1 - hp) * .55 + (!e.mon && e.wound && bleeding(e) ? .25 : 0) + (e.ai && e.ai.fear || 0) * .3;
+  if (!e.mon) { let d = 1e9; for (const m of monsters()) if (alive(m)) d = min(d, dist(m.pos, e.pos)); w += .12 * smooth(16, 5, d); if (e.state == 'held' || e.state == 'pinned') w = 1 }
+  w = clamp(w);
+  s.v = s.n++ ? w > s.v ? damp(s.v, w, 1.6, dt) : damp(s.v, w, .075, dt) : w; s.t = G.t;
+  return s.v;
+}
+function lifeOf(x) {
+  if (x.life && typeof x.life == 'function') return x.life();
+  if (!x.pos || !alive(x)) return null;
+  const s = lifeStir(x), w = x.rig && x.rig.w && x.rig.w.che;
+  const low = x.prone || x.state == 'crawl' || x.state == 'down';
+  const p = w && dist2(w, x.pos) < 3 ? [w[0], w[1] - .06, w[2]] : [x.pos[0], x.pos[1] + (x.mon ? x.crouch ? 1.4 : 2.1 : low ? .25 : x.seat ? .8 : x.crouch ? .8 : 1.25), x.pos[2]];
+  return x.mon ? {p, bpm: 38 + 50 * s, k: .55 + .45 * s} : {p, bpm: 54 + 100 * s, k: .3 + .7 * s};
+}
+/* every living thing but v itself, within r of it: f(thing, its life, how far) */
+function lifeNear(v, r, f) {
+  for (const S of LIFE_SRC) for (const x of S()) { if (x === v) continue; const l = lifeOf(x); if (!l) continue; const d = dist(l.p, v.pos); if (d < r) f(x, l, d) }
+}
+/* ===== Noise: what is heard in the woods, and who made it =====
+   Owner message 115: animals "are heat, life and noise", so no sign is certain. An animal's steps, wing beats, calls and
+   splashes are noises like anybody's: noiseMade(p, R, k, o) says that something at p could be heard R metres away.
+   Every machine works out the same animals (34-wildlife), so every machine makes the same noises; only the host's AI
+   acts on them. Who hears:
+   - a creature a person plays: rings on its map, the same ones people's steps make from as far as the AI would hear them;
+   - the AI creature: with nobody in sight it may go and look (wildCurio). A real look tells it what it is, and then it
+     leaves that group alone for a good while. Where animals took fright it searches: somebody may have scared them;
+   - AI hunters: a crack in the brush or birds going up make them look, and a little more afraid;
+   - the Pale One, once it is here: waves in its sound sight (echoAdd, 87c) and rings on its map (MMAP, 86c). */
+const NOISE = {rings: [], T: 2.2, by: null, h: {}};
+/* k: 'steps', 'fright' (animals off in a panic), 'call', 'splash'. o: g the group (0-5) or a name, by the id of who scared them */
+function noiseMade(p, R, k, o = {}) {
+  R *= typeof wxEar == 'function' ? wxEar(p) : 1; if (!(R > 0)) return;
+  if (typeof echoAdd == 'function') echoAdd(p, min(R * .5, 60), k == 'steps' ? .6 : 1, k == 'splash' ? 3 : 0);
+  const me = G.me; if (me && me.mon && alive(me)) { const d = dist2(p, me.pos); if (d < R) noiseRing(p, d) }
+  if (G.host && G.phase == 'play' && k != 'call') for (const e of G.ents) if (e.ai && alive(e)) { const d = dist2(p, e.pos); if (d < R && d > 1) noiseHeard(e, {p, k, d, ...o}) }
+}
+/* heard is not seen: a ring lands a little beside the truth, more so further off */
+function noiseRing(p, d) {
+  const a = random() * TAU, j = random() * d * .12, q = [p[0] + sin(a) * j, p[2] + cos(a) * j];
+  if (typeof MMAP == 'object') { MMAP.pings.push({p: q, t: G.t, k: 0}); if (MMAP.pings.length > 24) MMAP.pings.shift(); return }
+  NOISE.rings.push({p: q, t: G.t}); if (NOISE.rings.length > 24) NOISE.rings.shift();
+}
+/* on the creature's map (86-hud-touch): P turns a place into a point on it, k is pixels a metre */
+function noiseMap(c, P, k) {
+  NOISE.rings = NOISE.rings.filter(q => G.t >= q.t && G.t - q.t < NOISE.T);
+  for (const q of NOISE.rings) { const a = (G.t - q.t) / NOISE.T, [x, y] = P([q.p[0], 0, q.p[1]]); c.strokeStyle = `rgba(214,205,176,${.8 * (1 - a)})`; c.lineWidth = 2.2; c.beginPath(); c.arc(x, y, 4 + a * 16 * k / .7, 0, TAU); c.stroke() }
+}
+/* people's steps on the map of a creature a person plays: heard from as far as the AI creature hears them (noiseOf) */
+function noiseSteps() {
+  const me = G.me; if (!me || !me.mon || !alive(me) || typeof MMAP == 'object') return;
+  for (const h of hunters()) {
+    const v = hypot(h.vel[0], h.vel[2]); if (!alive(h) || v < .4) continue;
+    const n = floor(G.t / (v > 3.2 ? .42 : .75) + h.id * .37); if (NOISE.h[h.id] == n) continue; NOISE.h[h.id] = n;
+    const d = dist2(h.pos, me.pos); if (d < noiseOf(h)) noiseRing(h.pos, d);
+  }
+}
+
+/* --- animals --- */
+/* how far each kind is heard, metres: running off, walking about, and as it takes fright (a deer's blow, a bark) */
+const WILD_LOUD = {deer: [45, 13, 62], fox: [14, 5, 34], rabbit: [9, 3, 12], coon: [16, 7, 26]};
+/* the steps of the groups that are awake: one noise about every half second for a group on the run, from each in turn
+   (called every frame by wilTick, after everyone's place is known) */
+function wildNoise() {
+  if (G.phase != 'play') return; noiseSteps();
+  for (const g of WIL.g) {
+    if (!g || !g.awake) continue;
+    const run = g.an.filter(q => q.ok && !q.gone && q.o.v > 3), go = run.length ? run : g.an.filter(q => q.ok && !q.gone && q.o.v > .3); if (!go.length) continue;
+    const n = floor(G.t / (run.length ? .45 : 1.3)); if (g.nz == n) continue; g.nz = n;
+    const q = go[n % go.length], wet = wilWet(q.o.x, q.o.z) > .08, L = WILD_LOUD[WILS[g.i].k];
+    noiseMade([q.o.x, terrainH(q.o.x, q.o.z), q.o.z], wet ? max(L[0], 30) : L[run.length ? 0 : 1], wet ? 'splash' : 'steps', {g: g.i});
+  }
+}
+/* their hearts: small ones fainter and faster, and faster still when they run or have just seen something */
+const WILD_HEART = {deer: [66, 190, .55], fox: [100, 240, .34], rabbit: [190, 310, .18], coon: [110, 230, .30]};
+function wilLifeOf() {
+  if (!this.ok || this.gone) return null;
+  const o = this.o, H = WILD_HEART[this.c.k], g = WIL.g[this.i], w = o.act == 'flee' ? 1 : o.act == 'back' || g && g.D && G.t > g.tf && G.t < g.tf + g.D ? .55 : o.v > .3 ? .15 : 0;
+  const dt = clamp(G.t - (this.ht ?? -9), 0, 9); this.ht = G.t; this.hb = this.hb == null ? w : damp(this.hb, w, w > this.hb ? 2 : .06, dt);
+  return {p: [o.x, terrainH(o.x, o.z) + .75 * WILD_SP[this.c.k].nk[0][1] / .8 * this.c.sc, o.z], bpm: lerp(H[0], H[1], this.hb), k: H[2] * (.55 + .45 * this.hb) * (this.c.sex == 'fawn' ? .6 : 1)};
+}
+const WILD_OWL = {owl: 1, life: () => { const O = WLF.owl; return O && G.t > O.t + O.T ? {p: add(O.b, [0, .24, 0]), bpm: 210, k: .1} : null }};
+LIFE_SRC.push(() => { const L = []; for (const g of WIL.g) if (g && g.awake) for (const q of g.an) if (q.ok && !q.gone) L.push(q); if (WLF.owl) L.push(WILD_OWL); return L });
+
+/* --- the AI --- */
+/* what a creature makes of the animals. known: a group -> until when it does not fall for it; dice: when it next wonders about
+   it; go: the noise it is on its way to; gl: what it turns its head to; see, sp: it is looking at one right now */
+const wildMind = A => A.wild && A.wild.known instanceof Map ? A.wild : (A.wild = {known: new Map(), dice: new Map(), go: null, gl: null, see: 0, n: 0});
+/* one of the AI's people or creatures hears it */
+function noiseHeard(e, n) {
+  const A = e.ai, T = G.t;
+  if (!e.mon) {
+    if (A.gz || A.nzT > T || A.threat && T - A.threat.t < 5) return;
+    A.nzT = T + 5 + r01() * 6; if (n.k != 'fright' && r01() < .55) return;
+    A.gz = {p: [n.p[0], n.p[1] + .6, n.p[2]], t: 1.1 + r01() * .9}; if (n.k == 'fright') A.fear = min(1, A.fear + .07 * (1.4 - A.brave)); return;
+  }
+  const W = wildMind(A), k = n.g;
+  if (W.known.get(k) > T) return;                                                         // it knows those: only animals
+  const scared = n.k == 'fright' && n.by != null && !(ent(n.by) && ent(n.by).mon);         // not when it was a creature that scared them
+  W.gl = {p: n.p, t: T};
+  if (W.go) { if (W.go.g === k && !W.go.fr && T - W.go.t0 < 8) W.go.p = noiseAbout(n); return }
+  if (W.dice.get(k) > T) return; W.dice.set(k, T + 25);
+  if (r01() < [.85, .7, .55, .4][hardOf()] + (scared ? .2 : 0)) W.go = {g: k, p: noiseAbout(n), t0: T, until: T + 24, fr: scared ? 1 : 0};
+}
+const noiseAbout = n => { const er = n.d * .12; return [n.p[0] + (r01() - .5) * er, n.p[1], n.p[2] + (r01() - .5) * er] };
+/* a real look at an animal: near enough for what light there is (its heat sight sees further), before its eyes, nothing between */
+function wildSeen(m, q) {
+  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? 30 : 13 + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
+  const f = dirOf(m.look), fc = ((o.x - m.pos[0]) * f[0] + (o.z - m.pos[2]) * f[2]) / max(.1, d); if (fc < .3 && d > 4) return 0;
+  const l = lifeOf(q); return l && los(add(m.pos, [0, m.crouch ? 2 : 2.6, 0]), l.p) ? 1 : 0;
+}
+/* it knows what they are now. Each time it was fooled by the same ones it falls for them later */
+function wildKnow(W, g) { W.known.set(g, G.t + 150 * (1 + W.n * .5)); W.n++; if (W.go && W.go.g === g) W.go = null }
+/* the AI creature prowls with no idea where anybody is: is there something out there worth a look? true: it is busy with it.
+   K: what it knows of the one it is after (50-ai) */
+function wildCurio(m, A, I, K, face) {
+  const W = wildMind(A), T = G.t;
+  if (!(W.tk > T)) {
+    W.tk = T + .35;
+    for (const g of WIL.g) {
+      if (!g || !g.awake || W.known.get(g.i) > T) continue;
+      const q = g.an.find(q => q.ok && !q.gone && wildSeen(m, q));
+      if (q) { const go = W.go; wildKnow(W, g.i); W.see = T + .9; W.sp = lifeOf(q).p; if (go && go.g === g.i && go.fr) wildHint(K, go.p); break }
+      /* a warm shape between the trees, too far off to say what it is */
+      if (m.pow > 0 && !W.go && WILS[g.i].k == 'deer' && !(W.dice.get(g.i) > T)) {
+        const p = g.an.find(q => { if (!q.ok || q.gone) return false; const l = lifeOf(q), v = sub(l.p, m.pos), d = hypot(v[0], v[2]); return d < 60 && dot(norm([v[0], 0, v[2]]), dirOf(m.look)) > .7 && los(add(m.pos, [0, 2.6, 0]), l.p) });
+        if (p) { W.dice.set(g.i, T + 25); if (r01() < [.7, .5, .35, .2][hardOf()]) W.go = {g: g.i, p: [p.o.x, terrainH(p.o.x, p.o.z), p.o.z], t0: T, until: T + 20, fr: 0} }
+      }
+    }
+  }
+  if (W.see > T) { A.why = 'animal'; I.mx = I.mz = 0; face(W.sp, 0); return true }           // so that is what it was
+  const g = W.go; if (!g) return false;
+  const D = dist2(g.p, m.pos);
+  if (D > 3 && !(A.nogo > T - .1) && T < g.until) { A.why = 'noise'; go(m, I, g.p, D > 32, 2); I.crouch = D < 22 ? 1 : 0; g.w = null; A.wy = atan2(I.mx, I.mz) + sin(A.mt * .9 + A.idx) * .5; A.wp = -.05; return true }
+  /* there: stand, listen and look round. Nobody: prints and droppings tell it the rest */
+  if (g.w == null) { g.w = T; g.y = m.look } A.why = 'noise'; I.mx = I.mz = 0; I.crouch = 1; A.wy = g.y + sin((T - g.w) * 1.7) * 1.4; A.wp = -.1;
+  if (T - g.w > 2.4) { wildKnow(W, g.g); if (g.fr) wildHint(K, g.p) }
+  return true;
+}
+/* something frightened them right here: its search (53-sense monSearch) starts from this place, as from a sound */
+function wildHint(K, p) { if (K.q > 0 || K.lt != null && G.t - K.lt < 20) return; K.lp = [...p]; K.lt = G.t }
+/* it turns its head after hooves and wings for a moment, wherever it is lurking */
+function wilGlance(e, A) {
+  const W = A.wild, g = W && W.gl; if (!g || G.t - g.t > 1.4 || A.mode != 'prowl' && A.mode != 'ambush' || A.why == 'noise' || A.why == 'watched' || W.see > G.t) return;
+  if (dist2(g.p, e.pos) > 55) return; A.wy = atan2(g.p[0] - e.pos[0], g.p[2] - e.pos[2]); A.wp = -.05;
+}
 /* ===== Lighting a cold campfire with a burning torch (docs/work/ai.md: AI hunters keep fires lit) =====
    Some campsites start the night cold (campLit in 40-sim). Anyone holding a burning torch can crouch at the fire ring
    and hold Use to light it: a new place of light for the night, for players and AI alike (AI crews make for a cold camp
@@ -14475,6 +15838,17 @@ function soundLab(){
  job('owl',i=>{const o=buf(2.4),f=[338,372][i];for(const[t,l,g]of[[0,.2,.5],[.36,.14,.5],[.6,.62,1],[1.5,.55,.8]]){const n=l*SR|0,s=t*SR|0;let ph=0;for(let k=0;k<n;k++){const u=k/n;ph+=TAU*f*(1+.05*Math.sin(Math.PI*u)-.03*u)/SR;o[s+k]+=g*Math.pow(Math.sin(Math.PI*u),.7)*(Math.sin(ph)+.08*Math.sin(2*ph)+.05*Math.sin(3*ph)+(rnd()*2-1)*.03)}}return fade(norm(o,.7),.01,.1)},2);
  job('cricket',()=>{const o=buf(1.5),f=rr(4100,4900),n=2+(rnd()*3|0);for(let c=0;c<n;c++)for(let p=0;p<4;p++){const s=(c*.36+p*.022)*SR|0,N=.015*SR|0;for(let k=0;k<N;k++)o[s+k]+=Math.sin(TAU*f*k/SR*(1-.02*k/N))*Math.pow(Math.sin(Math.PI*k/N),1.5)}return norm(o,.6)},4);
  job('fox',i=>{const x=vox({dur:1.1,len:22,f0:[[0,520],[.15,980],[.6,900],[1.1,480]],shape:[[0,'e'],[.2,'A'],[1.1,'a']],amp:[[0,0],[.05,1],[.7,.8],[1.1,0]],tense:.95,breath:.4,rough:.85,jit:.05,wob:.2});return fade(norm(biq(drive(x,1.3),'lp',5200,.6),.8),.005,.2)},2);
+ /* wild animals (34-wildlife): each a few short pieces, played from where the animal is */
+ job('hoof',()=>{const o=buf(.34),f=rr(84,112);let ph=0;for(let k=0;k<.13*SR;k++){const u=k/(.13*SR);ph+=TAU*f*(1-.5*u)/SR;o[k+60]+=.9*Math.sin(ph)*Math.exp(-u*5)*Math.min(1,k/40)}modes(o,.003,[[rr(260,330),.012,.7],[rr(620,760),.006,.4]],.5,.5);for(let i=0;i<34;i++)crack(o,.004-Math.log(1-rnd()*.96)*.028,rr(1200,6800),rr(.0006,.0028),.34*Math.pow(rnd(),2));return fade(norm(drive(o,1.2),.85))},5);
+ job('blow',i=>{/* the alarm of a deer: breath forced through the nose, a hiss with a hoarse whistle in it, sometimes twice */const n=1+i%2,o=buf(.62*n+.25);for(let j=0;j<n;j++){const d=rr(.36,.46),x=noise(d);const y=layer([[biq(x.slice(),'bp',1500,1.1),0,1],[biq(x.slice(),'bp',2700,3.2),0,.75],[biq(x.slice(),'bp',4600,1.2),0,.35]],d);envl(y,[[0,0],[.012,1],[.07,.62],[.16,.85],[d*.7,.4],[d,0]]);let a=0;for(let k=0;k<y.length;k++){a+=TAU*(2350+rr(-60,60)-900*k/y.length)/SR;y[k]=y[k]*(1+.35*Math.sin(k/SR*TAU*62))+.10*Math.sin(a)*Math.abs(y[k])*2}mix(o,y,j*.58,j?.8:1)}return fade(norm(drive(o,1.3),.85),.002,.06)},4);
+ job('burstb',()=>{/* many wings at once: every beat a soft slap of air, crowded at first, then thinning out */const d=2.6,o=buf(d);for(let b=0;b<12;b++){let t=rr(0,.5);const f=rr(9,13),g0=rr(.4,1);while(t<d-.12){const n=.05*SR|0,s=t*SR|0;let lp=0,l2=0;const fc=rr(.10,.24),g=g0*Math.exp(-t*1.35)*(rnd()*.4+.8);for(let k=0;k<n;k++){const u=k/n;lp+=((rnd()*2-1)-lp)*fc;l2+=(lp-l2)*.5;o[s+k]+=g*l2*Math.sin(Math.PI*Math.pow(u,.6))}t+=1/f*rr(.9,1.1)}}for(let i=0;i<90;i++)crack(o,Math.pow(rnd(),2)*1.1,rr(1800,7200),rr(.0005,.002),.10*rnd());return fade(norm(o,.85),.004,.4)},3);
+ job('caw',i=>{const n=2+i%2,o=buf(.42*n+.3);for(let j=0;j<n;j++){const x=vox({dur:.34,len:9,f0:[[0,430],[.06,560+40*i],[.24,500],[.34,380]],shape:[[0,'A'],[.12,'A'],[.34,'a']],amp:[[0,0],[.02,1],[.22,.8],[.34,0]],tense:.95,breath:.3,rough:.55,jit:.05});mix(o,x,j*.44+rr(0,.05),1-.12*j)}return fade(norm(biq(biq(drive(o,1.6),'hp',620,.7),'lp',5200,.7),.8),.004,.12)},4);
+ job('frog',i=>{/* a croak: a string of pulses in a throat pouch */const o=buf(.62),f=[230,262,204][i%3],r=[34,40,30][i%3];for(let p=0;p<14;p++){const s=(p/r+.01)*SR|0,g=Math.sin(Math.PI*Math.min(1,(p+1)/15));for(const[m,a]of[[1,1],[2.05,.6],[5.4,.28],[8.1,.12]]){const n=.032*SR|0;for(let k=0;k<n&&s+k<o.length;k++)o[s+k]+=g*a*Math.sin(TAU*f*m*k/SR)*Math.exp(-k/(n*.22))}}return fade(norm(o,.75),.003,.05)},3);
+ job('frogb',()=>{const o=buf(.8);let ph=0,p2=0;for(let k=0;k<.55*SR;k++){const u=k/(.55*SR);p2+=(96+8*u)/SR;p2-=p2|0;ph+=TAU*(150+30*Math.sin(Math.PI*u))/SR;const g=Math.pow(Math.sin(Math.PI*u),.8);o[k]+=g*(Math.exp(-p2*7)*2-.4)*(Math.sin(ph)+.45*Math.sin(2.02*ph)+.2*Math.sin(4.9*ph))}return fade(norm(biq(o,'lp',1500,.7),.8),.02,.1)},2);
+ job('plop',()=>{const o=buf(.55);let ph=0;for(let k=0;k<.09*SR;k++){const u=k/(.09*SR);ph+=TAU*(330+620*u*u)/SR;o[(.03*SR|0)+k]+=Math.sin(ph)*Math.exp(-u*3.2)*Math.min(1,k/60)}splat(o,.0,.35);return fade(norm(o,.8),.001,.1)},3);
+ job('coyote',i=>{/* a family far off: one long rising howl, then yips over each other */const d=6.4,o=buf(d);const how=(t,f,l,g)=>{const x=vox({dur:l,len:15,f0:[[0,f*.55],[l*.22,f],[l*.6,f*1.05],[l*.85,f*.95],[l,f*.6]],shape:[[0,'u'],[l*.3,'o'],[l,'u']],amp:[[0,0],[l*.12,.7],[l*.6,1],[l,0]],tense:.55,breath:.18,rough:.12,jit:.015,wob:.05});mix(o,norm(x,1),t,g)};how(.05,620+60*i,1.9,1);how(1.5,790,1.7,.7);for(let k=0;k<13;k++){const f=rr(700,1150),l=rr(.14,.34);how(2.6+k*.22+rr(0,.15),f,l,rr(.35,.75))}how(4.5,700+80*i,1.6,.6);return fade(norm(biq(o,'lp',3000,.6),.8),.02,.4)},2);
+ job('song',i=>{/* a thrush: a few clear bent notes */const o=buf(1.5);let t=.02;const n=4+i%3;for(let j=0;j<n;j++){const l=rr(.06,.17),f=rr(2300,4300),b=rr(-.22,.28),tr=rnd()<.35?rr(28,42):0;let ph=0;const s=t*SR|0,N=l*SR|0;for(let k=0;k<N;k++){const u=k/N;ph+=TAU*f*(1+b*u+(tr?.05*Math.sin(TAU*tr*k/SR):0))/SR;o[s+k]+=Math.pow(Math.sin(Math.PI*u),.8)*(Math.sin(ph)+.12*Math.sin(2*ph))*rr(.97,1)}t+=l+rr(.03,.11)}return fade(norm(o,.55),.004,.2)},6);
+ job('chitter',()=>{const o=buf(.9);for(let j=0;j<8;j++){const x=vox({dur:.085,len:9,f0:[[0,520+30*j],[.04,760],[.085,480]],shape:[[0,'e'],[.085,'a']],amp:[[0,0],[.012,1],[.085,0]],tense:.9,breath:.35,rough:.8,jit:.05});mix(o,norm(x,1),.02+j*.093+rr(0,.02),rr(.5,1))}return fade(norm(biq(o,'lp',5200,.7),.7),.004,.1)},2);
  job('branchfall',()=>{const o=buf(1.8);mix(o,norm(step('wood',1.4),1),.0,.6);for(let i=0;i<130;i++)crack(o,Math.pow(rnd(),1.1)*1.1,rr(900,6500),rr(.0008,.004),.4*Math.pow(rnd(),2));mix(o,step('earth',1.6),1.05,.9);return fade(norm(o,.85),.001,.2)},2);
  /* a bowed steel bowl with water moving in it */
  job('wph',i=>{const d=6,o=buf(d),B=[[311,447,683,941,1259,1741],[277,401,619,907,1187,1607],[233,369,571,823,1103,1511],[349,521,767,1051,1399,1873]][i];for(const f of B){const a=rr(.3,1)/Math.sqrt(f/300),t0=rr(0,.25),dc=rr(1.1,2.6),be=rr(.015,.06)*(rnd()<.5?-1:1),bw=rr(.3,.9);let ph=rnd()*6;for(let k=0;k<d*SR;k++){const t=k/SR-t0;if(t<0)continue;const e=(1-Math.exp(-t/(.02+.5*(i%2))))*Math.exp(-t/dc);ph+=TAU*f*(1+be*Math.sin(t*bw*TAU+f)*(1-Math.exp(-t*.8))*.6)/SR;o[k]+=a*e*Math.sin(ph)*(1+.25*Math.sin(t*TAU*(5.2+i)))}}const w=biq(noise(d),'bp',B[2],6);envl(w,[[0,0],[.3,.4],[1.6,.1],[d,0]]);mix(o,w,0,.3);return fade(norm(o,.75),.02,1.2)},4);
@@ -14497,7 +15871,7 @@ function audioInit(){if(AU.ctx){if(AU.ctx.state!='running')AU.ctx.resume();retur
 function loops(){const c=AU.ctx;if(!AU.rv&&AU.b.ir&&AU.b.ir.length>1){const k=32000/c.sampleRate,ir=c.createBuffer(2,floor(AU.b.ir[0].length/k)-2,c.sampleRate);for(let i=0;i<2;i++){const a=AU.b.ir[i].getChannelData(0),o=ir.getChannelData(i);for(let j=0;j<o.length;j++){const x=j*k,q=floor(x);o[j]=a[q]+(a[q+1]-a[q])*(x-q)}}AU.rv=c.createConvolver();AU.rv.buffer=ir;const g=c.createGain();g.gain.value=.9;AU.rv.connect(g);g.connect(AU.m)}
  AU.L=AU.L||{};for(const[n,i,pan]of[['L_wind',0,-.6],['L_wind',1,.6],['L_leaves',0,-.8],['L_leaves',1,.8],['L_fire',0,0],['L_drone',0,0]]){const k=n+i;if(AU.L[k]||!AU.b[n]||!AU.b[n][i])continue;const s=c.createBufferSource();s.buffer=AU.b[n][i];s.loop=true;const g=c.createGain();g.gain.value=0;s.connect(g);if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(AU.m)}else g.connect(AU.m);s.start(0,random()*5);AU.L[k]=g}}
 /* name: [buffer, volume, distance at full volume, rolloff, how much goes to the echo] */
-const SND={step:[0,.5,2,1.25],mstep:[0,1,3.2,1.15],land:['land',1.5,5,1.1],latch:['latch',1.1,5,1.1],leap:['leap',.9,4,1.1],whoosh:['whoosh',.4,2.4,1.3],mswing:['lunge',1.2,5,1.1],growl:['growl',1.5,7,1],roar:['roar',2.4,16,.95],sense:['sniff',.8,5,1.15],mdown:['mhurt',1.8,10,1],scream:['scream',1.5,10,1],shout:['shout',.85,6,1.1],hurt:['hurt',.95,6,1.1],gasp:['gasp',.5,4,1.2],pant:['pant',.42,3,1.3],sob:['sob',.55,5,1.15],grunt:['grunt',.55,4,1.2],rip:['rip',1.3,5,1.1],tear:['rip',1.5,5,1.1],crunch:['crunch',1.4,5,1.1],stab:['stab',1,4,1.15],thud:['thud',.7,4,1.15],knock:['knock',.9,7,1],clang:['clang',.7,5,1.1],snap:['snap',1,8,1],creak:['creak',.45,3,1.2],pick:['pick',.35,2,1.4],cloth:['cloth',.35,2,1.4],click:['click',.35,2,1.4],load:['click',.28,1.8,1.55],hiss:['snuff',.6,3,1.05],ignite:['ignite',.7,3,1.2],snuff:['snuff',.5,3,1.2],fall:['fall',.9,4,1.15],jump:['cloth',.3,2,1.4],shot:['shot',2.6,18,.85],mimic:['mimic',.85,9,1],owl:['owl',.34,22,.8],twig:['snap',.5,10,1],cricket:['cricket',.05,9,.9],fox:['fox',.5,30,.8],treecreak:['treecreak',.55,12,.95],branchfall:['branchfall',.7,14,.95],mbreath:['mbreath',.75,4.5,1.25],clicks:['clicks',.85,7,1.05],sniff:['sniff',.8,5,1.15],bump:['thud',.35,2.5,1.3],rustle:['step_soft',.7,2.5,1.3]};
+const SND={hoof:['hoof',.62,5,1.05],blow:['blow',1.0,10,1],burstb:['burstb',.95,8,1],caw:['caw',.5,22,.85],frog:['frog',.16,6,1.05],frogb:['frogb',.24,8,1],plop:['plop',.34,5,1.1],coyote:['coyote',.34,60,.7],song:['song',.10,14,.9],chitter:['chitter',.4,6,1.1],step:[0,.5,2,1.25],mstep:[0,1,3.2,1.15],land:['land',1.5,5,1.1],latch:['latch',1.1,5,1.1],leap:['leap',.9,4,1.1],whoosh:['whoosh',.4,2.4,1.3],mswing:['lunge',1.2,5,1.1],growl:['growl',1.5,7,1],roar:['roar',2.4,16,.95],sense:['sniff',.8,5,1.15],mdown:['mhurt',1.8,10,1],scream:['scream',1.5,10,1],shout:['shout',.85,6,1.1],hurt:['hurt',.95,6,1.1],gasp:['gasp',.5,4,1.2],pant:['pant',.42,3,1.3],sob:['sob',.55,5,1.15],grunt:['grunt',.55,4,1.2],rip:['rip',1.3,5,1.1],tear:['rip',1.5,5,1.1],crunch:['crunch',1.4,5,1.1],stab:['stab',1,4,1.15],thud:['thud',.7,4,1.15],knock:['knock',.9,7,1],clang:['clang',.7,5,1.1],snap:['snap',1,8,1],creak:['creak',.45,3,1.2],pick:['pick',.35,2,1.4],cloth:['cloth',.35,2,1.4],click:['click',.35,2,1.4],load:['click',.28,1.8,1.55],hiss:['snuff',.6,3,1.05],ignite:['ignite',.7,3,1.2],snuff:['snuff',.5,3,1.2],fall:['fall',.9,4,1.15],jump:['cloth',.3,2,1.4],shot:['shot',2.6,18,.85],mimic:['mimic',.85,9,1],owl:['owl',.34,22,.8],twig:['snap',.5,10,1],cricket:['cricket',.05,9,.9],fox:['fox',.5,30,.8],treecreak:['treecreak',.55,12,.95],branchfall:['branchfall',.7,14,.95],mbreath:['mbreath',.75,4.5,1.25],clicks:['clicks',.85,7,1.05],sniff:['sniff',.8,5,1.15],bump:['thud',.35,2.5,1.3],rustle:['step_soft',.7,2.5,1.3]};
 const VOC={scream:1,shout:1,hurt:1,gasp:1,pant:1,sob:1,grunt:1};
 /* A sound that has ended gives its 3D (HRTF) filters back at once: about 100 KB a sound, which the browser's garbage collector
    does not see, so with ten sounds a second they used to pile up until its next full collection.
@@ -14515,7 +15889,7 @@ function audioTick(dt,S_){const c=AU.ctx;if(!c)return;loops();const l=c.listener
  set('L_wind0',.20+(.10+.34*b)*gs,1.6);set('L_wind1',.20+(.08+.32*b)*smooth(-.2,1,sin(T*.6+2)),1.6);set('L_leaves0',.03+.34*b*gs,2.4);set('L_leaves1',.03+.30*b*gs,1.7);set('L_fire0',S_.torch*.22,3);set('L_drone0',.05+S_.dread*.42,.6);
  /* the creature breathes, and you hear it before you see it */AU.mb=(AU.mb||0)-dt;if(S_.mons&&AU.mb<=0){AU.mb=2.9+random()*1.6;for(const m of S_.mons){const d=dist(m.pos,p);if(d<26&&!m.mine)sfx(d<20&&random()<.22?'clicks':random()<.15?'sniff':'mbreath',m.pos,m.ai&&m.ai.mode=='prowl'?.55:1)}}
  if(S_.dread>.45&&!(AU.st>T)){AU.st=T+38;sfx('sting',null,1)}AU.wp=(AU.wp??20)-dt;if(AU.wp<=0&&S_.live){AU.wp=lerp(75,16,S_.dread)*(.6+.8*random());const a=AU.b.wph;if(a&&a.length){const s=c.createBufferSource();s.buffer=a[floor(random()*a.length)];s.playbackRate.value=.7+random()*.5;const g=c.createGain();g.gain.value=.05+.13*S_.dread;s.connect(g);g.connect(AU.rv||AU.m);g.connect(AU.m);s.start()}}
- if(S_.live){const A=(r,h=0)=>{const a=random()*TAU;return[p[0]+cos(a)*r,p[1]+h,p[2]+sin(a)*r]};if(random()<dt*.75*(1-S_.dread))sfx('cricket',A(8+random()*30));if(random()<dt*.011)sfx('owl',A(50+random()*70,12));if(random()<dt*.022)sfx('twig',A(18+random()*40));if(random()<dt*(.012+.05*b*gs))sfx('treecreak',A(8+random()*26,7));if(random()<dt*.006)sfx('branchfall',A(25+random()*45));if(random()<dt*.0035)sfx('fox',A(90+random()*90))}}
+ if(S_.live){const A=(r,h=0)=>{const a=random()*TAU;return[p[0]+cos(a)*r,p[1]+h,p[2]+sin(a)*r]};/* the insects stop when the creature is about: somebody who listens can tell (34d wilHush). Owl, fox and coyotes call from where they are (34d) */const qt=max(wilHush(p),wilCalm(p));if(random()<dt*.75*(1-S_.dread)*(1-qt))sfx('cricket',A(8+random()*30));if(random()<dt*.022)sfx('twig',A(18+random()*40));if(random()<dt*(.012+.05*b*gs))sfx('treecreak',A(8+random()*26,7));if(random()<dt*.006)sfx('branchfall',A(25+random()*45));}}
 SND.sting=['sting',.5,1,1];
 
 /* ===== Networking =====
@@ -14550,9 +15924,9 @@ const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,y:a.y&
 function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,bs:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir)]:0});return o}
 function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:o.ca=='boulder',tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,pk:o.pk,back:o.bs,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
-const fullState=()=>({t:r2(G.t),E:G.ents.map(packEnt),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-40).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),M:typeof modeWire=='function'?modeWire():null});
+const fullState=()=>({t:r2(G.t),E:G.ents.map(packEnt),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-40).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),W:wilState(),M:typeof modeWire=='function'?modeWire():null});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(v)}
-function applyFull(f){G.t=f.t;f.E.forEach(o=>unpack(o,1));for(const[i,v]of f.D){putItem(i,v);G.chg.set(i,v)}for(const k of f.R){const[x,z]=k.split('_').map(v=>v/20);takeRock(x,z)}G.blood=f.B.map(b=>({p:[b[0],b[1],b[2]],r:b[3],k:1}));campsApply(f.C);modeApply(f.M);for(const e of G.ents){e.rig=new Rig(e.mon);if(e.state=='dead')e.deadT=9}}
+function applyFull(f){G.t=f.t;f.E.forEach(o=>unpack(o,1));for(const[i,v]of f.D){putItem(i,v);G.chg.set(i,v)}for(const k of f.R){const[x,z]=k.split('_').map(v=>v/20);takeRock(x,z)}G.blood=f.B.map(b=>({p:[b[0],b[1],b[2]],r:b[3],k:1}));campsApply(f.C);wilApply(f.W);modeApply(f.M);for(const e of G.ents){e.rig=new Rig(e.mon);if(e.state=='dead')e.deadT=9}}
 
 /* ===== Text limits and the family-friendly display filter =====
    limitText(s, n): what any typed text is cut down to before it is sent, shown or stored: no control or
@@ -15397,7 +16771,7 @@ function pool(p,r){if(waterBlood(p,r))return;const q=G.blood.find(b=>dist2(b.p,p
 function addGib(ev){const e=G.ents.find(x=>x.id==ev.id);if(!e||!e.rig.w.pel)return;const P=e.rig.w,k=ev.part;const c=k=='head'?add(P.hea,[0,.1,0]):mix3(...(k==0?[P.elL,P.wrL]:k==1?[P.elR,P.wrR]:k==2?[P.knL,P.anL]:[P.knR,P.anR]),.3);const a=random()*TAU,A0=k=='head'?m3v(P.Rh,[0,1,0]):norm(sub(...(k==0?[P.elL,P.wrL]:k==1?[P.elR,P.wrR]:k==2?[P.knL,P.anL]:[P.knR,P.anR])));const v=ev.d||[cos(a)*2.6,2.7,sin(a)*2.6];G.gibs.push({rig:{B:new Float32Array(e.rig.B)},B0:new Float32Array(e.rig.B),c0:c,pos:[...c],a0:A0,it:{k:k=='head'?'_head':k<2?'_arm':'_leg',p:[...c],v:[...v],d:[...A0],w:3+random()*3,fly:1},ap:e.ap,only:k=='head'?-1:k,gib:k=='head'?'head':'limb',gore:.8,state:'dead',mon:false});if(G.gibs.length>48)G.gibs.shift();bloodFx(c,.9)}
 function gibStep(g,dt){const it=g.it;if(g.rest)return;const w=it.v[1];if(bodyStep(it,dt)||!it.fly)g.rest=1;if(w<-1.5&&it.v[1]>-.5&&!(g.pl>2)){g.pl=(g.pl||0)+1;pool(it.p,.16)}if(g.rest)pool(it.p,.28);g.pos=it.p;
  /* shortest turn from how it left the body to how it lies now */const a=g.a0,d=it.d,x=cross(a,d),c=dot(a,d),u=1/(1+max(-.999,c)),R=[c+x[0]*x[0]*u,x[0]*x[1]*u+x[2],x[0]*x[2]*u-x[1],x[0]*x[1]*u-x[2],c+x[1]*x[1]*u,x[1]*x[2]*u+x[0],x[0]*x[2]*u+x[1],x[1]*x[2]*u-x[0],c+x[2]*x[2]*u];for(let b=0;b<BN;b++){const o=b*16;for(let k=0;k<3;k++){const v=m3v(R,[g.B0[o+k*4],g.B0[o+k*4+1],g.B0[o+k*4+2]]);g.rig.B[o+k*4]=v[0];g.rig.B[o+k*4+1]=v[1];g.rig.B[o+k*4+2]=v[2]}const t=m3v(R,[g.B0[o+12]-g.c0[0],g.B0[o+13]-g.c0[1],g.B0[o+14]-g.c0[2]]);for(let k=0;k<3;k++)g.rig.B[o+12+k]=t[k]+g.pos[k]}}
-fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */noteLoud(e);switch(e.type){case'ask':case'askr':askFx(e);break;case'team':teamFx(e);break;case'camp':campFx(e);break;case'mode':modeFx(e);break;
+fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */noteLoud(e);/* what the wild animals hear, and what the host says they do (34-wildlife) */wilHear(e);switch(e.type){case'wl':wilEvent(e);break;case'ask':case'askr':askFx(e);break;case'team':teamFx(e);break;case'camp':campFx(e);break;case'mode':modeFx(e);break;
  case'snd':{const m=G.me;sfx(e.n,e.p,e.v??1,{s:e.s,id:e.id,mine:m&&e.id===m.id&&(e.n=='step'||e.n=='mstep'||e.n=='jump'||e.n=='pant')});if(m&&(e.n=='land'||e.n=='mstep'&&e.v>.5)&&e.id!=m.id)FX.shake=max(FX.shake,.30*(e.n=='land'?1.4:.5)*exp(-dist(e.p,m.pos)/9));if(e.n=='roar'&&m)FX.shake=max(FX.shake,.5*exp(-dist(e.p,m.pos)/25));break}
  case'mhit':{/* a blow from the creature landing on someone (46c monHitH) */bloodFx(e.p,.45+.5*e.n,e.d);const m=G.me;if(m&&(m.id==e.id||m.id==e.h)){FX.shake=max(FX.shake,(m.id==e.h?.55:.22)+.2*e.n);rumble(min(1,.4+.4*e.n),m.id==e.h?260:140)}break}
  case'smash':{dustFx(e.p,e.r,e.n);sfx('land',e.p,1);const m=G.me;if(m)FX.shake=max(FX.shake,(.35+.35*e.n)*exp(-dist(e.p,m.pos)/8));break}
@@ -15412,7 +16786,7 @@ fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */
 const dirQ=(g,up=[0,1,0])=>{let x=cross(up,g);x=len(x)<.05?[1,0,0]:norm(x);return m3q([...x,...cross(g,x),...g])};
 const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.085};
 /* a light held near your own eyes comes straight back out of theirs. Dark lenses stop it */
-function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const h of hunters())if(h.lt&&h.lt.lit&&h.lp){const d=dist(h.lp,cam);if(d<4.5)src.push({p:h.lp,d:h.lt.k=='flash'?h.ld:null,w:(h.lt.k=='flash'?1:.10)*smooth(4.5,1,d)})}const own=me&&me.mon&&alive(me)&&me.eye>.1;
+function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const h of hunters())if(h.lt&&h.lt.lit&&h.lp){const d=dist(h.lp,cam);if(d<4.5)src.push({p:h.lp,d:h.lt.k=='flash'?h.ld:null,w:(h.lt.k=='flash'?1:.10)*smooth(4.5,1,d)})}fenced('wild eyes',()=>wilEyes(cam,src,parts));const own=me&&me.mon&&alive(me)&&me.eye>.1;
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
   if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||e.nvg)continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=e.ap?e.ap.h:1;for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):ISZ[e.tool.k]||1;const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:IM[e.tool.k]||e.tool.k,p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
@@ -15478,6 +16852,7 @@ function logic(dt){
   else{/* everyone else between snapshots, your own person predicted, then your input to the host (72-netsync) */fenced('net frame',nsFrame,dt,I);fenced('net input',nsSendIn,dt,I);for(const it of G.items)if(it.fly&&it.v)fenced('item',bodyStep,it,dt);/* events this page made itself (a thrown thing landing) have been heard already (fxHook) and only the host sends events: dropped, as the host drops its own, so they cannot pile up all night */G.ev.length=0}
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;/* it runs once: if the sunrise cannot start, straight to the results, never left on the faded night for good (logged, 00-core) */try{showEnd()}catch(x){oops('end of night',x);fenced('results',resScene,G.R||result(G.winner),false)}}}
  fenced('grips',grips);for(const e of G.ents){if(e.state=='dead'&&e.frozen||e.away&&lvStill(e,dt)/* disconnected: a still figure (94c-leave) */)continue;try{if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}catch(x){oops(e.mon?'monster pose':'person pose',x)}}
+ fenced('wildlife',wilTick,dt);fenced('wild bodies',wilRigs,dt);fenced('wild small',wilLife,dt);/* wild animals (34-wildlife) */
  fenced('water fx',waterFx,dt);/* ripples, splashes, bubbles (48-water-look) */
  for(const g of G.gibs)fenced('gib',gibStep,g,dt);for(const b of G.blood)b.k=min(1,b.k+dt*.5);
  FX.parts=FX.parts.filter(p=>{p.age+=dt;if(p.age>p.life)return false;p.v[1]-=p.g*dt;p.p=madd(p.p,p.v,dt);p.s+=p.gr*dt;/* a drop that lands is a spot on the ground */if(p.land&&p.v[1]<0&&p.p[1]<terrainH(p.p[0],p.p[2])+.01){if(p.land>0)pool(p.p,p.land);return false}return true});dripFx(dt);FX.lights=FX.lights.filter(l=>(l.t-=dt)>0);FX.shake=max(0,FX.shake-dt*.9)}
@@ -15514,6 +16889,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
   if(r.t=='wreck'&&frac(T0*.7+r.yaw)<.45){for(const s of[-1,1]){const[x,z]=toW(r,s*.72,2.28);if(s>0)LC.push({p:[x,r.h+.6,z],c:[2.6,1.15,.12],r:13});parts.push({p:[x,r.h+.55,z],s:.22+d*.012,t:0,c:[1.3,.55,.05,1]})}}}}catch(x){oops('camp and lamp lights',x)}
  fenced('world lights',()=>worldLights(cam,LC,parts,T0));
  fenced('stage lights',stageLights,LC,parts);/* 92-cutscenes.js */fenced('mode lights',()=>modeLights(cam,LC,parts,dt,props));/* 55-modes */
+ fenced('wild sparks',()=>wilSparks(cam,parts,LC));/* fireflies, moths (34d) */
  for(const l of FX.lights)LC.push({...l,f:1});
  const near=LC.map(l=>{const d=dist(l.p,cam);return[(l.c[0]+l.c[1])/(1+d*d*.004)*(l.f?9:1)*(me&&l.own===me?6:1),l]}).filter(a=>dist(a[1].p,cam)<a[1].r+75).sort((a,b)=>b[0]-a[0]).slice(0,Q.nl).map(a=>a[1]);const LP=new Float32Array(32).fill(0),Lc=new Float32Array(24),LD=new Float32Array(32);near.forEach((l,i)=>{LP.set([...l.p,l.r],i*4);Lc.set(l.c,i*3);LD.set(l.d?[...l.d,.83]:[0,0,0,-2],i*4)});
  let tL=null,td=1e9;near.forEach((l,i)=>{if(l.f)return;const d=dist(l.p,fpos)-(me&&me.lp&&dist(l.p,me.lp)<.3?5:0)-(l.d&&l.own===me?9:0);if(d<td&&l.r>14&&d<34){td=d;tL={p:l.p,d:l.d,i}}});
@@ -15544,6 +16920,7 @@ let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=
 function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S,S);c.save();c.beginPath();c.arc(H,H,H-4,0,TAU);c.fillStyle='rgba(9,12,9,.78)';c.fill();c.clip();c.translate(H,H);c.rotate(PI+IN.yaw);const X=p=>-0+(p[0]-me.pos[0])*k,Z=p=>(p[2]-me.pos[2])*k;const P=(p)=>[(p[0]-me.pos[0])*k,(p[2]-me.pos[2])*k];
  c.scale(1,1);for(const r of REGL){const cl=RT[r.t].clr;if(!cl)continue;const[x,y]=P([r.x,0,r.z]);if(hypot(x,y)>H+60)continue;c.fillStyle='rgba(120,130,96,.16)';c.beginPath();c.arc(x,y,cl*k,0,TAU);c.fill();if(r.S){c.save();c.translate(x,y);c.rotate(-r.yaw);c.fillStyle=r.t=='lamp'||r.t=='camp'&&campLit(r)?'#d9a24c':'#8b8876';r.t=='barn'?c.fillRect(-6,-9,12,18):r.t=='wreck'?c.fillRect(-3,-6,6,12):(c.beginPath(),c.arc(0,0,5,0,TAU),c.fill());c.restore()}}
  c.strokeStyle='#cfc9b8';c.lineWidth=2;for(const i of G.items)if(/fork|axe|shotgun|revolver|nvg|helm/.test(i.k)){const[x,y]=P(i.p);if(hypot(x,y)<H){c.beginPath();c.moveTo(x-5,y-5);c.lineTo(x+5,y+5);c.moveTo(x+5,y-5);c.lineTo(x-5,y+5);c.stroke()}}
+ noiseMap(c,P,k);/* steps, wings, a crash in the brush: 53d-noise */
  for(const h of hunters())if(alive(h)&&!h.kst){const f=fuzz(h);h.mz=h.mz?[lerp(h.mz[0],f[0],.12),lerp(h.mz[1],f[1],.12)]:f;let[x,y]=P([h.mz[0],0,h.mz[1]]);const d=hypot(x,y),lim=H-22;if(d>lim){x*=lim/d;y*=lim/d}h.fv=lerp(h.fv||h.fr,h.fr,.15);/* a pinpoint for someone running, a circle that grows fainter the less it knows */const pin=smooth(5,2,h.fv),R=d>lim?clamp(h.fv*k*.6,8,20):max(9,h.fv*k),fa=lerp(.9,.45,smooth(15,60,h.fv));if(pin<1){c.globalAlpha=1-pin;c.fillStyle='rgba(205,48,28,.22)';c.strokeStyle='rgba(232,84,56,'+fa+')';c.lineWidth=2;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();c.stroke()}if(pin>0){c.globalAlpha=pin;c.fillStyle='#f0583a';c.beginPath();c.arc(x,y,11,0,TAU);c.fill();c.strokeStyle='rgba(13,9,7,.8)';c.lineWidth=2;c.stroke()}c.globalAlpha=1}
  fenced('mode map',()=>modeMap(c,P,H));c.restore();c.fillStyle='#f1ead9';c.beginPath();c.moveTo(H,H-11);c.lineTo(H+7,H+8);c.lineTo(H,H+4);c.lineTo(H-7,H+8);c.fill();c.strokeStyle=me.pow>0?'#e8692b':'rgba(236,229,214,.22)';c.lineWidth=me.pow>0?5:2;c.beginPath();c.arc(H,H,H-4,0,TAU);c.stroke()}
 /* --- input devices --- */
@@ -21523,6 +22900,12 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23b', date: '2026-12-23', title: 'The woods are alive', items: [
+    'Wild animals: deer, foxes, rabbits, a raccoon, an owl, birds, bats, fish, frogs and fireflies.',
+    'They hear you coming and run. If you see animals bolt, something scared them.',
+    'The monster can mistake an animal for a person. It sees their heat and hears them move.',
+    'The woods go quiet when the monster is close.'
+  ]},
   {id: '2026-12-23', date: '2026-12-23', title: 'New ways to play, and gear that matters', items: [
     'Game modes: Classic, Survive the night, Hunt, Escape and Objectives. Open woods is always on, so you can drop in any time.',
     'What you wear counts. Coats, ponchos, cloaks, vests, scarves and helmets change how warm, quiet, safe and easy to spot you are.',

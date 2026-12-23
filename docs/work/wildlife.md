@@ -50,3 +50,10 @@ sync 72-netsync.js, docs/PROTOCOL.md. The other branches with sounds: stream/aud
   hunters may start at a crack in the brush. Enough animals to make every sign doubtful, not so many that signs mean nothing.
 - The host decides the sounds and heat that matter to play, so everyone in a game has the same deer in the same place.
 - A Node test: an animal is in the heat list, its steps reach the AI's ears and the monster's map, and the AI lets it go again.
+
+## Merging
+- `53c-life.js` here is the first part of the same file in stream/three-monsters: take theirs whole. `53d-noise.js` adds the animals to its list
+  and, once `echoAdd` and `MMAP` exist, makes the Pale One's waves and map rings by itself (people's rings are then theirs).
+- `86-hud-touch.js` drawMap calls `noiseMap(c, P, k)`; three-monsters has its own drawMap (`86c`), which draws `MMAP.pings` instead.
+- With the weather of stream/sky, `wilCalm` follows `wxHush`, `noiseMade` uses `wxEar`, and `wildSeen` reads the moon through `senseMoon`.
+- `50-ai.js`: one line at the start of the prowl's search (`wildCurio`).
