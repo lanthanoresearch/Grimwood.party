@@ -23,8 +23,8 @@ const QB_Q = [
   {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['The cold', 'warm'], ['Danger', 'guard']]},
 ];
 /* What an answer promises: [question, answer, the stat it is about, how much better than an average person that is at the
-   least]. A share (protection: points); below 0: only not much worse. qbPerson keeps every one of them, whatever else was
-   answered, and the last screen names them first */
+   least]. A share (protection: points); below 0: only not much worse. qbPerson keeps every one of them (to a hair, for someone
+   small, fast and tough with a shotgun), whatever else was answered, and the last screen names them first */
 const QB_WANT = [
   ['pow', 0, 'speed', .03], ['pow', 2, 'strength', .08], ['grit', 0, 'noise', .045], ['grit', 2, 'health', .08], ['wits', 2, 'hearing', .12],
   ['dress', 0, 'seen', .06], ['dress', 0, 'hide', -.05], ['dress', 0, 'noise', -.03], ['dress', 1, 'heat', .12], ['dress', 2, 'guard', 20],
@@ -34,11 +34,11 @@ const qbWants = A => QB_WANT.filter(w => A[w[0]] === w[1]), qbAsked = A => qbWan
    average person has none, and yours is as good whether the clothes give it or the helmet you brought */
 const qbBetter = (p, z, k) => k == 'guard' ? p[k].total : (p[k].total - z[k].total) / z[k].total * (statLower(p[k]) ? -1 : 1);
 /* What is changed, a little at a time, for a promise that is not kept yet. s: t height and b build (the slider places), x:
-   points more, sh: light shoes, bare: no jacket that rustles. A tall or short person stays plainly tall or short */
-const qbThin = s => { s.b = max(-1, s.b - .1) }, qbLess = (s, up) => { if (s.t * up > .38) s.t *= .94 };
+   points more (strong arms are slowed less by a heavy gun), sh: light shoes, bare: no jacket that rustles (both from the start for someone quiet). A tall or short person stays plainly tall or short */
+const qbThin = s => { s.b = max(-1, s.b - .1) }, qbLess = (s, up) => { if (s.t * up > .33) s.t = up * max(.32, s.t * up * .94) };
 const qbMore = (s, k) => { if (s.x[k]++ > 2) { s.b = min(1, s.b + .1); qbLess(s, -1) } };   // points first, then a heavier body
 const QB_GIVE = {
-  speed: s => { if (!s.sh) { s.sh = 1; return } qbThin(s); qbLess(s, -1) }, noise: s => { if (!s.sh || !s.bare) { s.sh = s.bare = 1; return } qbThin(s); qbLess(s, 1) },
+  speed: s => { if (!s.sh) { s.sh = 1; return } if (s.n++ > 7 && s.x.str < 2) s.x.str++; qbThin(s); qbLess(s, -1) }, noise: s => { if (!s.sh || !s.bare) { s.sh = s.bare = 1; return } qbThin(s); qbLess(s, 1) },
   seen: s => { qbThin(s); qbLess(s, 1) }, hide: s => { qbThin(s); qbLess(s, 1) }, heat: s => { qbThin(s); qbLess(s, 1) },
   strength: s => qbMore(s, 'str'), health: s => qbMore(s, 'tg'),
 };
@@ -48,7 +48,7 @@ const QB_GIVE = {
    Always a person within their points (39-stats ptsOf), with every point spent. What was not asked stays: the kit */
 function qbPerson(A, seed, look, base) {
   const dice = n => rng(seed + n * 7919), off = (n, j) => (dice(n)() * 2 - 1) * j, lean = k => (A[k] ?? 1) - 1;
-  const pw = lean('pow'), gr = lean('grit'), s = {t: lean('tall') * .56 + off(2, .12), b: pw * .42 + gr * .38 + off(3, .08), x: {str: 0, tg: 0}, sh: 0, bare: 0};
+  const pw = lean('pow'), gr = lean('grit'), s = {t: lean('tall') * .56 + off(2, .12), b: pw * .42 + gr * .38 + off(3, .08), x: {str: 0, tg: 0}, n: 0, sh: +(gr < 0), bare: +(gr < 0)};
   const sx = A.who == null ? (dice(1)() < .5 ? 1 : 0) : A.who == 0 ? 1 : 0, W = qbWants(A), kit = kitOfAp(base), Z = heroStats({...AP0, st: base.st, sg: base.sg, so: base.so}, kit).by;
   for (let n = 0; ; n++) {
     const o = qbMake(A, s, sx, dice, off, look, base), L = n < 24 ? (P => W.filter(w => qbBetter(P, Z, w[2]) < w[3]))(heroStats(o, kit).by) : [];
@@ -61,7 +61,7 @@ function qbMake(A, s, sx, dice, off, look, base) {
   o.h = hOfTall(1 + TALL_SPAN * s.t, o); o.b = clamp(s.b, -1, 1); o.wi = wi * .6 + off(4, .1);
   /* feats: from two in each, towards what was asked for and away from its opposite; the rest of the points fill the others */
   const f = Object.fromEntries(FEAT.map(q => [q[0], 2])), up = [], down = [], r = dice(5), more = () => r() < .5 ? 3 : 2;
-  if (pw < 0) { f.sp += 3; f.sta++; f.str = 0; up.push('sp'); down.push('str') }
+  if (pw < 0) { f.sp += 3; f.sta++; f.str = s.x.str; up.push('sp', ...(f.str ? ['str'] : [])); down.push('str') }
   if (pw > 0) { f.str += more() + s.x.str; f.sp = 0; up.push('str'); down.push('sp') }
   if (gr < 0) { f.ft++; f.ey++; f.tg = 0; down.push('tg') }
   if (gr > 0) { f.tg += more() + s.x.tg; f.ft--; up.push('tg') }
@@ -185,8 +185,9 @@ function qbOpen(way = '') {
   Object.assign(QB, {on: true, ap: null, base: ME.ap, way, step: 0, A: {}});
   qbSeeds();
   QB.box = el('div', 'qb');
-  /* a second tap that was meant for the screen before does not answer the one that has just come (Cancel always works) */
-  QB.box.addEventListener('click', e => { if (performance.now() - QB.t < 300 && !e.target.closest('.qbx')) { e.preventDefault(); e.stopPropagation() } }, true);
+  /* a second tap that was meant for the screen before does not answer the one that has just come (Cancel always works).
+     By when it was tapped, not when the page got round to it: a slow phone may be late with it */
+  QB.box.addEventListener('click', e => { if (e.timeStamp - QB.t < 300 && !e.target.closest('.qbx')) { e.preventDefault(); e.stopPropagation() } }, true);
   /* the page under it is out of reach but still there; the numbers beside the person mark changes with arrows */
   const w = $('dlg'); w.classList.add('qbw'); qbPlace(); document.querySelector('#cust .cpanel').inert = true; $('spanel').classList.add('qb');
   MENU.spinT = 0; qbDraw(true);
