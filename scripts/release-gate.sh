@@ -42,7 +42,7 @@ for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.
 pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
   test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-ai-rivers test-ai-logs test-outfit-fit \
-  test-leave-server test-leave-node test-leave-lie test-death-lie &
+  test-leave-server test-leave-node test-leave-lie test-death-lie test-edge test-edge-fall test-edge-ai &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes; voice: the microphone only while you talk, silence is cheap
 pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-leave-ui test-stats-feel &
