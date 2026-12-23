@@ -70,3 +70,12 @@ half of a night), never a reason or an apology. Think of the menus of a finished
   3) announcements in a night, 4) setup and lobby.
 - Others at work on the same files: stream/mode-rules rebuilds what setup offers, stream/clear-screen what is on screen in a night, stream/char-simple the
   Customize body page. Read their branches (git show, git diff), use their result for those parts and leave 4) until mode-rules is in.
+
+
+## Owner message 143: better, not different; simple first, tons of customization behind it
+- He loves the look and the mood of the game as it is. Keep fonts, colours, materials, names of places and where things are. Better
+  means: it fits, lines up, reads at a glance, answers at once, and nothing is hidden or covered. No new style, no reshuffling.
+- A lot of customization for setting up the game, the controls and the layout, one clear step behind a simple first view. It is
+  not a developer panel: real choices in plain words, each with a sensible value already set, and a way back to the defaults.
+- A phone held sideways is a first-class screen (message 142): every choice can be reached and hit at 844x340, 740x300, 667x331
+  and 568x270 too, alone and with friends. Setup's sideways layout is src/css/setup3-side.css (and placeCode in 94-play-flow).

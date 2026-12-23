@@ -443,6 +443,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **142.** big issue, and this one needs to be a pretty soon update, is the sideways phone. I can't see all the options and I can't edit things when I'm setting up a game. The UI and stuff for sideways doesn't fit. It doesn't work. The overlap, they make sure they don't work correctly. And also, you need to fix the issue where with changing the mode you're playing, it's not always just the time limit for it. Some of them, it's just set to unlimited, and you're going to be changing a different variable for that game or something. So you need to get those pushed probably next, or put them pretty next up in line.
 
+**143.** I want the game UI and layout and the gameplay and the controls and everything. I want like tons of customization, not like dev tools for players, but like a lot of customization for gameplay setup and stuff like that. So at the same time, it can be simple for those who want it simple. I don't like any of the pre-built players because I don't want everybody running around with the option to have a person who's the same as everybody else. But I want the UI to be really good. I love the aesthetic and the vibes of the game right now. And I know it's pretty vague, but I want it to be better. Not different, but like a better setup, better everything. But I don't want everything like changed up and completely different. I know it's vague.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
