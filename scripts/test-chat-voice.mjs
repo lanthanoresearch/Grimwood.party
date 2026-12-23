@@ -219,6 +219,8 @@ await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is heard talking', 80
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
    draws the night with the chat lines, and the mic button instead.) */
 /* its words wait on the phone: a number on the button, and taking the phone out (even to write) shows them first */
+/* (no frame loop here, so B's page is still in the opening scene, where the phone stays away: on into the night) */
+await B.E(`if(G.phase=='cut')G.phase='play';0`);
 ok(await B.E(`CHAT.unread>0&&$('ph').hidden`), 'a line in a night waits on the phone, unread');
 await B.E(`phOpen('type');0`);
 ok(await B.E(`PH.st=='up'&&!CHAT.unread&&[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'taking the phone out shows the line (96h-phone)');
