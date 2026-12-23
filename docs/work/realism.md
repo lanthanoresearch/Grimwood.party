@@ -43,6 +43,9 @@ resolution, or a CC0 scan), never from tubes.
 - Close to flames (30-render lAt, lKn): people and held things level off instead of burning out, one torch or several.
 - Skin over a night (15k-skin-state): wet from the water up to where it reached, drying in about 100 s; blood dries dark and dull in about 80 s.
 - Both hands really close round a branch being broken off. (People do not hold on to ledges or climb trees in this build; if they come to, use gripAt in 15g-grip.)
+- Cost, before (1830046) and after, scripts/perf.mjs on a loaded machine without a graphics card, so only processor time and only roughly: high 16.3 -> 17.3 ms a frame on
+  average (worst frame 62-70 -> 43 ms); low with a phone's slow processor 136-147 -> 140-142 ms, the slowest frames alike. Downloads: 1.5 MB more (faces and hands).
+  Real frame rate on a graphics card and on a phone, and memory in use, are not measured yet.
 - Still open: the phone in a real hand; right- or left-handed (docs/work/worn-gear.md); guns are the weapons stream's; hats and glasses made for the plain head on the
   most unusual faces; a cloak's edge beside a raised arm hangs a little stiff; wounds that differ in place from hand to hand.
 - In a real night: `node scripts/shots-realism-night.mjs [out=] [q=] [w=] [h=]` (own hands with each thing held, others at 1.2 and 3 m).
