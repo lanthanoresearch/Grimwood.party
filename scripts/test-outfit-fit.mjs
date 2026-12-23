@@ -42,7 +42,7 @@ if (shots) mkdirSync(shots, {recursive: true});
 const g = await bootNode({role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
 let fails = 0;
-const FEW = 10;   // pixels of all twelve views of one pose together that may be wrong (about a square centimetre, in a body bent double): written out, but no failure
+const FEW = 10;   // what lies beneath showing through cloth fails at one pixel; a seam between two layers, an edge or a gap at up to this many (all twelve views of one pose together, about a square centimetre, in a body bent double) is written out only
 
 await g.E(POSES_JS);
 
@@ -267,7 +267,7 @@ if (part != '2') {
           if (!spread && (isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
           if (poseOnly.length && !poseOnly.includes(ps.n)) continue;
           const S = posed(ps);
-          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`, pi + l / 2 + li), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; if (n > FEW) over_++; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
+          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`, pi + l / 2 + li), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; if (r.skin || n > FEW) over_++; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
         }
         console.log(`  ${over_ ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
         if (tot) { if (over_) fails++; for (const b of verbose ? bad : bad.slice(0, 4)) console.log('         ' + b) }
