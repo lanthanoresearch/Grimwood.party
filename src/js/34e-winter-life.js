@@ -73,7 +73,7 @@ const WXF = {p: null, o: [0, 0, 0], U: {uRv: [0, -1, 0, 0], uRo: [0, 0, 0, 0], u
   const sn = WXN.force || G.phase == 'play' || G.phase == 'over' || G.phase == 'cut' ? wxAt().sn : 0; if (sn < .02 || WCAM.under > 0) return;
   const low = Q === QUAL.low, hi = Q === QUAL.high, P = WXF.p || (WXF.p = prog(WXN_VS(), WXN_FS)), U = WXF.U; U.uK = 1 - .5 * (S.post.sense || 0); wxFill(U.uRo, WXF.o, 2 * CAMV.hy / R.h);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(P.p); setU(P, LU); setU(P, {uVP: VP, uD: T(R.d, 4), uRes: [R.w, R.h], uNF: [CAMN, CAMF]}); setU(P, U); gl.bindVertexArray(emptyVAO);
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 3200 : hi ? 18000 : 10000) * min(1.6, .06 + sn * .5 + .55 * sn * sn + .5 * U.uSf[1] * sn) * lerp(.6, 1, WXD.open) | 0); ST.dc++;
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 4800 : hi ? 18000 : 10000) * min(1.6, .06 + sn * .5 + .55 * sn * sn + .5 * U.uSf[1] * sn) * lerp(.6, 1, WXD.open) | 0); ST.dc++;
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
 } }
 

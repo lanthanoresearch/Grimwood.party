@@ -4,7 +4,7 @@
    lying on everything that looks at the sky. Made in small pieces between frames once winter is chosen (winWant), finished
    at once if a winter night starts before that. seaUse swaps the season's things into PR and MS; a player who never meets
    winter never builds any of it. */
-const WIN = {A: '', want: 0, L: null, i: 0, M: {}, P: {}, S: null, cur: SUMMER, imp: SUMMER, cap: null, rim: [null, null], hol: new Float32Array(32), pend: null, t0: 0};
+const WIN = {A: '', want: 0, L: null, i: 0, M: {}, P: {}, S: null, cur: SUMMER, imp: SUMMER, q: null, g: null, car: null, rim: [null, null], hol: new Float32Array(32), pend: null, t0: 0};
 
 /* ---------- trees ---------- */
 /* a pine or a fir in winter: whorls of bare, dead boughs lower down the trunk than its green ever reached, twigs at their
@@ -85,12 +85,16 @@ function snowCoat(m, th) { for (let i = 0; i < m.n; i++) { const o = i * 12, k =
    above in cells of `cell` metres; each piece of open surface gets a rounded sheet of snow up to `th` thick, thinner at its
    edges, that breaks where the surface does. It goes into the same mesh (layer 33), so it costs no draw call. Nothing
    under a roof gets any: only what is topmost counts. ice: icicles where a sheet ends high above the ground */
-function snowCap(m, th, cell, ice) {
+const snowCap = (m, ...o) => { const g = snowCapG(m, ...o); while (!g.next().done); return m };
+/* the same in small steps: it stops for breath at every yield (winTick) */
+function* snowCapG(m, th, cell, ice) {
+  if (Q === QUAL.low) cell *= 1.4;   // half the triangles on a phone
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const v = m.v, I = m.i;
   for (let i = 0; i < m.n; i++) { const o = i * 12; x0 = min(x0, v[o]); x1 = max(x1, v[o]); z0 = min(z0, v[o + 2]); z1 = max(z1, v[o + 2]) }
   const W = min(120, ceil((x1 - x0) / cell) + 2), D = min(120, ceil((z1 - z0) / cell) + 2), X = i => x0 + (i - .5) * cell, Z = j => z0 + (j - .5) * cell;
   const Y = new Float32Array(W * D).fill(-1e9), U = new Uint8Array(W * D);
   for (let t = 0; t < I.length; t += 3) {
+    if (t % 1500 == 0) yield;
     const a = I[t] * 12, b = I[t + 1] * 12, c = I[t + 2] * 12, l = v[a + 10]; if (l > 5.5 && l < 10.5 || l == 15 || l == 21 || l == 27) continue;
     const ax = v[a], az = v[a + 2], bx = v[b], bz = v[b + 2], cx = v[c], cz = v[c + 2], det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (abs(det) < 1e-9) continue;
     const ny = abs(det) / (hypot((v[b + 1] - v[a + 1]) * (cz - az) - (bz - az) * (v[c + 1] - v[a + 1]), det, (bx - ax) * (v[c + 1] - v[a + 1]) - (v[b + 1] - v[a + 1]) * (cx - ax)) + 1e-12);
@@ -100,7 +104,7 @@ function snowCap(m, th, cell, ice) {
       const y = u * v[a + 1] + w * v[b + 1] + (1 - u - w) * v[c + 1], q = j * W + i; if (y > Y[q]) { Y[q] = y; U[q] = ny > .55 ? 1 : 0 }
     }
   }
-  /* how far each cell is from the edge of its sheet, in cells */
+  yield; /* how far each cell is from the edge of its sheet, in cells */
   const step = max(.05, cell * .75), join = (p, q) => U[p] && U[q] && abs(Y[p] - Y[q]) < step, E = new Float32Array(W * D);
   for (let q = 0; q < W * D; q++) if (U[q]) { const i = q % W; E[q] = i > 0 && i < W - 1 && q >= W && q < W * D - W && join(q, q - 1) && join(q, q + 1) && join(q, q - W) && join(q, q + W) ? 9 : .5 }
   for (let k = 0; k < 3; k++) for (let q = W; q < W * D - W; q++) if (E[q] > .5) E[q] = min(E[q], 1 + min(E[q - 1], E[q + 1], E[q - W], E[q + W]));
@@ -108,13 +112,13 @@ function snowCap(m, th, cell, ice) {
   const V = q => { if (id[q] >= 0) return id[q]; const y = top(q), hx = (join(q, q - 1) ? top(q - 1) : y - .02) - (join(q, q + 1) ? top(q + 1) : y - .02), hz = (join(q, q - W) ? top(q - W) : y - .02) - (join(q, q + W) ? top(q + W) : y - .02); return id[q] = m.vt([X(q % W), y, Z(q / W | 0)], norm([hx, 2 * cell, hz]), 0, 0, 1, 0, 33) };
   let n = 0; const edge = (p, q, nx, nz) => { const a = V(p), b = V(q), k = m.n; for (const s of [p, q]) { const x = X(s % W), z = Z(s / W | 0); m.vt([x, top(s), z], [nx, .3, nz], 0, 0, .9, 0, 33); m.vt([x + nx * cell * .3, Y[s] - .012, z + nz * cell * .3], [nx, 0, nz], 0, 0, .7, 0, 33) } m.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); n++ };
   const r = rng(m.n + W);
-  for (let j = 0; j < D - 1; j++) for (let i = 0; i < W - 1; i++) {
+  for (let j = 0; j < D - 1; j++) { if (j % 6 == 0) yield; for (let i = 0; i < W - 1; i++) {
     const a = j * W + i, b = a + 1, c = a + W, d = c + 1, ab = join(a, b), cd = join(c, d), ac = join(a, c), bd = join(b, d), full = ab && cd && ac && bd;
     if (full) { const A = V(a), B = V(b), C = V(c), E_ = V(d); m.i.push(A, C, B, B, C, E_) }
-  }
+  } }
   /* its cut edge, and the ice that hangs from it */
   const cellOK = (i, j) => i >= 0 && j >= 0 && i < W - 1 && j < D - 1 && join(j * W + i, j * W + i + 1) && join(j * W + W + i, j * W + W + i + 1) && join(j * W + i, j * W + W + i) && join(j * W + i + 1, j * W + W + i + 1);
-  for (let j = 0; j < D - 1; j++) for (let i = 0; i < W - 1; i++) if (cellOK(i, j)) {
+  for (let j = 0; j < D - 1; j++) { if (j % 6 == 0) yield; for (let i = 0; i < W - 1; i++) if (cellOK(i, j)) {
     const a = j * W + i;
     for (const [di, dj, p, q] of [[-1, 0, a, a + W], [1, 0, a + 1, a + W + 1], [0, -1, a, a + 1], [0, 1, a + W, a + W + 1]]) if (!cellOK(i + di, j + dj)) {
       edge(p, q, di, dj);
@@ -122,7 +126,7 @@ function snowCap(m, th, cell, ice) {
       const u = r(), x = lerp(X(p % W), X(q % W), u) + di * cell * .45, z = lerp(Z(p / W | 0), Z(q / W | 0), u) + dj * cell * .45, y = lerp(Y[p], Y[q], u) - .015, l = .07 + .34 * r() ** 2.2, w = .008 + .03 * l;
       m.tube([[x, y, z], [x + .003, y - l * .5, z], [x, y - l, z]], [w, w * .6, .001], 4, 34, {ur: 1});
     }
-  }
+  } }
   return m;
 }
 /* how thick it lies on what (metres; the size of a cell): the rest get only the shader's thin cover */
@@ -132,41 +136,35 @@ const WIN_CAP = {cabin: [.2, .14, .5], barn: [.22, .22, .45], wreck: [.13, .1], 
 /* ---------- the work, in pieces ---------- */
 /* what has to be made: each a small job on its own. MS is swapped for winter's set while one runs */
 function winJobs() {
-  const J = [], M = WIN.M, two = (k, f) => J.push(() => { M[k] = [f(0).build(), f(1).build()] });
-  M.tree = []; TREES.forEach((o, i) => { for (const q of [0, 1]) J.push(() => { (M.tree[i] || (M.tree[i] = []))[q] = (o.f || conifer)(o.seed, q, {...o, win: 1}).build() }) });
-  M.ug = MS.ug.slice(); const ug = (i, f) => { M.ug[i] = [null, null]; for (const q of [0, 1]) J.push(() => { M.ug[i][q] = f(q).build() }) };
+  const J = [], M = WIN.M, mk = (f, put, coat) => J.push(function* () { const m = f(); yield; if (coat) { snowCoat(m, coat); yield } put(m.build()) });
+  M.tree = []; TREES.forEach((o, i) => { M.tree[i] = []; for (const q of [0, 1]) mk(() => (o.f || conifer)(o.seed, q, {...o, win: 1}), m => M.tree[i][q] = m) });
+  M.ug = MS.ug.slice(); const ug = (i, f) => { M.ug[i] = [null, null]; for (const q of [0, 1]) mk(() => f(q), m => M.ug[i][q] = m) };
   ug(0, winterFern); ug(1, winterGrass); ug(2, winterBush); ug(6, winterStalks); ug(7, winterBramble); ug(5, q => conifer(SAPS[0].seed, q, {...SAPS[0], win: 1, keep: .5})); ug(8, q => conifer(SAPS[1].seed, q, {...SAPS[1], win: 1, keep: .5}));
-  M.rock = [[], [], [], []]; for (let i = 0; i < 3; i++) for (const q of [0, 1]) J.push(() => { M.rock[i][q] = snowCoat(rockMesh(i * 7 + 3, q ? 2 : Q === QUAL.high ? 4 : 3), .1).build() });
-  J.push(() => { const s = snowCap(stumpMesh(), .16, .11).build(); M.rock[3] = [s, s] }); two('log', q => snowCoat(logMesh(3, q), .24));
-  const cap = (k, f) => J.push(() => { const c = WIN_CAP[k]; M[k] = (c ? snowCap(f(), ...c) : f()).build() });
-  cap('cabin', cabinMesh); cap('barn', barnMesh); cap('wreck', () => carMesh(Q === QUAL.low)); cap('lamp', lampMesh); cap('camp', campMesh);
-  for (const k in PT) if (WIN_CAP['p_' + k]) cap('p_' + k, PT[k].mesh || (() => carMesh(Q === QUAL.low)));
-  J.push(() => { M.br = [0, 1, 2].map(k => [0, 1].map(q => { WIN.bare = 1; try { return branchMesh(k, q).build() } finally { WIN.bare = 0 } })) });
-  J.push(() => winMs(M));
+  M.rock = [[], [], [], []]; for (let i = 0; i < 3; i++) for (const q of [0, 1]) mk(() => rockMesh(i * 7 + 3, q ? 2 : Q === QUAL.high ? 4 : 3), m => M.rock[i][q] = m, .1);
+  J.push(() => { const s = snowCap(stumpMesh(), .16, .11).build(); M.rock[3] = [s, s] }); M.log = []; for (const q of [0, 1]) mk(() => logMesh(3, q), m => M.log[q] = m, .24);
+  const cap = (k, f) => J.push(function* () { const m = f(); yield; yield* snowCapG(m, ...WIN_CAP[k]); yield; M[k] = m.build() });
+  cap('cabin', cabinMesh); cap('barn', barnMesh); cap('wreck', winCar); cap('lamp', lampMesh); cap('camp', campMesh);
+  for (const k in PT) if (WIN_CAP['p_' + k]) cap('p_' + k, PT[k].mesh || winCar);
+  M.br = [[], [], []]; for (const k of [0, 1, 2]) for (const q of [0, 1]) mk(() => { WIN.bare = 1; try { return branchMesh(k, q) } finally { WIN.bare = 0 } }, m => M.br[k][q] = m);
+  /* the bridges' boards and the logs across the water, with snow on them (22b and 22c make them; here they only hand over how) */
+  WIN.q = []; try { spanMeshes(); natMeshes() } finally { for (const [k, f] of WIN.q) { const b = /^sp_[brcsw]\d?$/.test(k); if (b || /^nt_l/.test(k)) J.push(function* () { const m = new Mesh(); f(m); yield; if (b) yield* snowCapG(m, .05, k[3] == 'w' ? .1 : .066); else snowCoat(m, .2); yield; M[k] = m.build() }) } WIN.q = null }
   return J;
 }
-/* the bridges' boards and the logs across the water, made again with snow on them (22b, 22c build them; winDress sees each one) */
-function winMs(M) {
-  const keep = MS; MS = {...keep}; WIN.cap = 1; const W = MS;
-  try { spanMeshes(); natMeshes() } finally { MS = keep; WIN.cap = 0 }
-  for (const k in W) if (W[k] !== keep[k]) M[k] = W[k];
-}
-function winDress(k, m) {
-  if (!WIN.cap) return m;
-  if (/^sp_[brcsw]\d?$/.test(k)) return snowCap(m, .05, k[3] == 'w' ? .1 : .066);
-  if (/^nt_l/.test(k)) return snowCoat(m, .2);
-  return m;
-}
+/* the car takes most of a second to carve: winter dresses the one made at the start (30 buildAssets hands it over) */
+function winKeep(m) { WIN.car = {v: new Float32Array(m.v), i: new Uint32Array(m.i), n: m.n}; return m }
+function winCar() { const m = new Mesh(), c = WIN.car; m.v = Array.from(c.v); m.i = Array.from(c.i); m.n = c.n; return m }
 /* the programs: handed over all at once, taken when the driver is done with them */
 const WIN_PROGS = () => ({st: [SVS, SFS, WIN.A + ',WINTER'], stB: [SVS, SFS, 'BAKE,WINTER'], te: [TVS, TFS, 'WINTER'], wf: [WVS_FAR, WFS, 'WINTER'], wn: [WVS_NEAR, WFS, 'WINTER'], fall: [WFALLV, WFALLF, 'WINTER']});
 /* winter is chosen somewhere (the setup, a lobby, a game about to start): begin */
 function winWant() { if (!gl || !MS.tree || WIN.want) return; WIN.want = 1; winSounds(); WIN.L = winJobs(); WIN.i = 0 }
 const winSounds = () => { if (!WIN.snd) { WIN.snd = 1; labStart(1) } };   // (footsteps in snow: 60-audio)
+/* one small piece of the work; false when there is none left */
+function winStep1() { if (WIN.g) { if (WIN.g.next().done) WIN.g = null; return true } if (WIN.i >= WIN.L.length) return false; const r = WIN.L[WIN.i++](); if (r && r.next) WIN.g = r; return true }
 /* once a frame, about 5 ms of it, until it is all there */
 function winTick() {
   if (!WIN.want || WIN.want > 1) return; const t0 = performance.now();
   if (!WIN.pend) { WIN.pend = {}; WIN.t0 = t0; WIN.ext = gl.getExtension('KHR_parallel_shader_compile'); const P = WIN_PROGS(); for (const k in P) WIN.pend[k] = progStart(...P[k]); return }
-  while (WIN.i < WIN.L.length) { WIN.L[WIN.i++](); if (performance.now() - t0 > 4) return }
+  while (winStep1()) if (performance.now() - t0 > 4) return;
   for (const k in WIN.pend) { const p = WIN.pend[k]; if (WIN.ext ? !gl.getProgramParameter(p, WIN.ext.COMPLETION_STATUS_KHR) : t0 - WIN.t0 < 4000) return; WIN.P[k] = progDone(p); delete WIN.pend[k]; return }
   WIN.want = 2;
 }
@@ -174,7 +172,7 @@ function winTick() {
 function winNow() {
   winWant(); if (WIN.want > 1) return;
   if (!WIN.pend) { WIN.pend = {}; const P = WIN_PROGS(); for (const k in P) WIN.pend[k] = progStart(...P[k]) }
-  while (WIN.i < WIN.L.length) WIN.L[WIN.i++]();
+  while (winStep1());
   for (const k in WIN.pend) { WIN.P[k] = progDone(WIN.pend[k]); delete WIN.pend[k] } WIN.want = 2;
 }
 /* the season of the world about to be made (loadWorld): its meshes and shaders in place of the other's */
