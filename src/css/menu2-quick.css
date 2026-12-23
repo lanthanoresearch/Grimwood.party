@@ -67,6 +67,6 @@
 @media(min-width:1600px) and (min-height:860px){.dlg.quick{--qm:600px}}
 /* an upright phone: a sheet over a sheet, down to the edge */
 @media(max-aspect-ratio:4/5){.dlg.quick{border-radius:14px}}
-@media(max-aspect-ratio:4/5) and (max-height:700px){.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
+@media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
  .qbt{height:calc(5*20px);grid-auto-rows:18px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}
