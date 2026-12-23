@@ -441,6 +441,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **141.** make sure that whenever you're editing your character and stuff, like randomization or just pre-built BODs and mods are behind like a pop-up or a setting or a gear icon or a more button or something like that, and that mostly you just have the sliders and options and all that. And then also have it where when you open that up or whatever, there's like the pre-builts, the randoms, and then there's an option to do it by like build a simple one, and then it should just pretty much walk you through the steps like simply. Like just assign you a height, or you answer like, do you want it fast, do you want it slow, yada yada yada. I'd like the UI edits and stuff faster if possible, but at the same time, like this particular update can be whatever, but the updates for the UI I'd appreciate to be a little faster.
 
+**142.** big issue, and this one needs to be a pretty soon update, is the sideways phone. I can't see all the options and I can't edit things when I'm setting up a game. The UI and stuff for sideways doesn't fit. It doesn't work. The overlap, they make sure they don't work correctly. And also, you need to fix the issue where with changing the mode you're playing, it's not always just the time limit for it. Some of them, it's just set to unlimited, and you're going to be changing a different variable for that game or something. So you need to get those pushed probably next, or put them pretty next up in line.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
