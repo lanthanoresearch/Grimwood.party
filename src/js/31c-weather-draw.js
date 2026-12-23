@@ -7,26 +7,26 @@
 /* GLSL for anything that can be wet (LIT in 30-render has it): uWf = how wet, how hard it rains, lightning, low quality */
 function wxWetGLSL() {
   return `
-uniform vec4 uWf,uRfA[4],uRfB[4];uniform int uRfN;
+uniform vec3 uCam;uniform vec4 uWf,uRfA[4],uRfB[4];uniform int uRfN;
 /* 1 under a roof (31b wxUnder is the same test); pad: how far past the walls */
 float wxRoof(vec3 P,float pad){for(int i=0;i<uRfN;i++){vec2 d=P.xz-uRfA[i].xy,a=abs(vec2(d.x*uRfA[i].z-d.y*uRfA[i].w,d.x*uRfA[i].w+d.y*uRfA[i].z));vec4 b=uRfB[i];if(a.x<b.x+pad&&a.y<b.y+pad&&P.y<mix(b.w,b.z,a.x/b.x)-.03)return 1.;}return 0.;}
 /* rings where drops land on standing water: the slope they give the surface */
 vec2 wxRings(vec2 p,float t,float k){vec2 s=vec2(0);for(int i=0;i<2;i++){if(i==1&&uWf.w>.5)break;vec2 q=p*(i==0?2.3:3.7)+float(i)*17.3,c=floor(q),f=q-c-.5;int x=int(c.x),y=int(c.y);
   float h=wxHs(x+i*97,y),T=t*(1.1+.7*h)+h*9.,n=floor(T),u=T-n;int m=int(n);if(wxHs(x+m*7,y+m*3+i*31)>k)continue;
   vec2 d=f-(vec2(wxHs(x-m,y+11),wxHs(x+5,y+m))-.5)*.36;float r=length(d)+1e-4,w=(r-u*.4)*30.;s+=d/r*sin(w)*exp(-w*w*.22)*(1.-u)*(1.-u)*smoothstep(.5,.36,max(abs(f.x),abs(f.y)));}return s;}
-/* wet: darker, and it shines. up: how much the surface looks at the sky; soak: how much it drinks (1 bark, cloth; .4 leaves) */
-void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float sp){float k=W*(.5+.5*up);bool earth=soak>.9;A*=1.-.45*k*soak;
- /* wet earth and stone shine; a wet leaf only glints, it is no mirror */
- R=mix(R,earth?R*.42+.08:max(R*.5+.1,soak<.5?.55:.2),k);sp=mix(sp,max(sp*1.4,earth?.085:.1),k);}
+/* wet: darker, and it shines. up: how much the surface looks at the sky; soak: how much it drinks (1 earth, .9 wood) */
+void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float sp){float k=W*(.55+.45*up);A*=1.-.56*k*soak;R=mix(R,R*.34+.07,k);sp=mix(sp,max(sp*1.6,.115),k);}
+/* what a wet surface throws back of the sky, most of it where you look along it */
+vec3 wxSheen(float W,vec3 N,vec3 P){vec3 V=normalize(uCam-P);float f=1.-max(dot(N,V),0.);f*=f;f*=f;return uAmU*W*(.012+.42*f)*(.4+.6*max(N.y,0.));}
 `;
 }
 /* the uniforms all of it reads: with the clouds' own in wxU() */
 const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 ? WXN.rn : 0, uWd: WXN.uW, uWl: WXN.uL});
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air --- */
-const WXD_LIGHT = `uniform vec3 uCam,uAmU,uSunC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
+const WXD_LIGHT = `${LFALL}uniform vec3 uCam,uAmU,uSunC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
 vec3 airLight(vec3 P,float fwd){vec3 V=normalize(P-uCam),c=uAmU*1.1+uSunC*(.10+.5*uWf.z);
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float a=pow(1.-d2/(r*r),2.)/(d2+1.5);vec3 l=L/sqrt(d2);
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float a=lfall(d2,uLD[i],r);vec3 l=L/sqrt(d2);
   if(uLD[i].w>-1.)a*=smoothstep(uLD[i].w,uLD[i].w+.06,dot(-l,uLD[i].xyz));
   c+=uLC[i]*a*(.35+fwd*pow(max(dot(V,l),0.),6.));}return c;}
 float h1(int i,int k){return wxHs(i*7+k*131,i*3+k*17+5);}

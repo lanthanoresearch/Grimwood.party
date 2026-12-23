@@ -114,7 +114,7 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  /* --- light at the surface --- */
  float sh=shSun(vP,vec3(0,1,0));
  vec3 Li=uAmU*1.3+uSunC*max(uSunD.y,0.)*.6*sh;
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;Li+=uLC[i]/(d2+1.5)*pow(1.-d2/(r*r),2.)*.35;}
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;Li+=uLC[i]*lfall(d2,uLD[i],r)*.35;}
  /* --- what is under the surface --- */
  vec2 suv=gl_FragCoord.xy/uRes;float nv=max(dot(N,V),.001);
  /* forest water: tannin-stained, olive-brown in depth, a faint in-scatter (it must stay darker than the land at night) */
