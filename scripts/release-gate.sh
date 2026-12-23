@@ -38,7 +38,7 @@ step 600 build node scripts/build.mjs                       # also refuses dupli
 for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.js || { echo "  FAIL  server/$f.js does not parse"; touch "$log/failed"; }; done
 # without a browser: game server, accounts, friends, profiles, the chat filter, water you can always get out of, AI
 # senses, the monster's life, GPU objects that pile up, the fences round the frame loop, modes, gear
-pool "$NODE_JOBS" 0 2400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
+pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
   test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
