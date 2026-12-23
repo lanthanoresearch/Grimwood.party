@@ -71,7 +71,9 @@ person is a name and, when picked, the stats move. Anything a slider changes mus
   one: another leg ratio would need its own skeleton.
 
 ## Measured
+- After the stats panel and the modes were merged: 18 nights again, worth of all six .93 (Ghost) to 1.03 (Scout, Hunter) (scripts/test-builds.mjs).
 - Page: scripts/test-cust-still.mjs, no row, card or line moves on any tab (computer, phones upright and sideways, both text sizes).
+  Every stat keeps its line on the smallest phone too: lines that came and went with what you carry moved the whole panel there.
 - scripts/test-body-sim.mjs, crouched in tall grass 9 m from the creature: its eyes notice short / average / tall at 0 / .10 / .14 a
   second, its heat sight at .11 / .23 / .30. Five seconds of running: 22.2 / 26.1 / 26.9 m. Six rounds loaded: 3.5 s unwary, 2.8 average,
   2.2 sharp. Heat .62 small and thin, 1.37 big and heavy.

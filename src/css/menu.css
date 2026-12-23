@@ -236,12 +236,13 @@ button:disabled{cursor:default}
  .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
  .cbody{--cpt:4px}.cf.sl{padding:2px 0}.cf.sl input{height:34px}.pbar{padding:6px 18px 5px}.ready{padding:8px 0 3px}.ready button{min-height:36px}
  @media(max-width:380px){.ready button{font-size:13px;gap:4px}.ready svg{width:15px;height:15px}.std svg{display:none}}
- /* a short phone: only the stats this person has (what they do not carry comes back when it changes), a taller list, and
-    the ready-made people in one row that slides, so the three sliders and the person all fit */
- @media(max-height:700px){.cpanel{height:51dvh}.chead{padding-bottom:4px}.ctabs button{min-height:42px}.spanel{--rmax:17px}:root.tx2 .spanel{--rmax:18px;--sf:13px}
-  #stats{display:block;columns:2;column-gap:8px}.st{height:var(--rh);break-inside:avoid}.st.nil:not(.on){display:none}
-  .ready{display:flex;flex:none;min-height:46px;gap:6px;margin:0 -18px;padding:6px 18px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.ready::-webkit-scrollbar{display:none}.ready button{flex:none;padding:0 11px}
-  .cf.sl input{height:32px}}
+ /* a short phone: closer lines in your stats (all of them, always: lines that come and go would move the panel), a taller
+    list, and the ready-made people in one row that slides, so the three sliders and the person all fit */
+ @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}#nm,.chead .ic{height:40px}.ctabs button{min-height:40px}
+  .spanel{--rmax:clamp(12.5px,2.35dvh,15px)}:root.tx2 .spanel{--rmax:clamp(13.5px,2.5dvh,16px);--sf:12.6px}
+  .st{font-size:min(var(--sf),calc(var(--rh)*.82))}
+  .ready{display:flex;flex:none;min-height:42px;gap:6px;margin:0 -18px;padding:4px 18px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.ready::-webkit-scrollbar{display:none}.ready button{flex:none;padding:0 11px}
+  .cf.sl input{height:32px}.cf.sl{padding:0}.pbar{padding:3px 18px 2px}}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
  .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}
