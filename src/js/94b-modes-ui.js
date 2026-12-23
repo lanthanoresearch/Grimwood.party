@@ -20,7 +20,7 @@ $('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUG
 /* ---------- the mode, the length, the wake-up ---------- */
 function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
-  pressed('sMode', id); pressed('sWake', c.wake || 0);
+  pressed('sMode', id); wakeUI(c);
   $('modeD').textContent = M.d;
   /* the one choice that belongs to this mode, always in the same place (Escape has none) */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
@@ -34,6 +34,12 @@ function modesUI(c, al) {
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
+}
+/* It wakes: only waits up to half of the night's length are there (55b-mode-rules); says so when some are left out */
+function wakeUI(c) {
+  const L = wakesIn(setLen(c) * 60), g = $('sWake');
+  for (const b of g.querySelectorAll('button[data-v]')) b.hidden = !L.includes(+b.dataset.v);
+  $('wakeH').hidden = L.length == WAKES.length; pressed('sWake', setWake(c));
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
