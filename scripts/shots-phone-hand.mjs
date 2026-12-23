@@ -156,7 +156,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await E(`phOpen('up');0`); await until(`PH.slide<.2`, 20000);
   await E(`G.me.state='dead';G.me.life=0;0`); ok(await until(`$('ph').hidden`, 20000), tag + ': dying puts the phone away');
   await E(`phOpen('type');chatAdd({id:'p2',name:'Hollis',x:'it got me too',k:'dead'});0`); await p.waitForTimeout(300);
-  ok(await E(`$('ph').hidden&&PH.st=='down'&&chatSend('hello')==CHAT_OUT&&(dlogTick(),chatButtons(),$('chT').hidden||$('chT').disabled)`), tag + ': the dead take out no phone and send nothing');
+  ok(await E(`$('ph').hidden&&PH.st=='down'&&chatSend('hello')==chatOut()&&(dlogTick(),chatButtons(),$('chT').hidden||$('chT').disabled)`), tag + ': the dead take out no phone and send nothing');
   await E(`G.me.state='ok';G.me.life=G.me.maxLife||100;phClose();0`); await until(`$('ph').hidden`);
   /* the controller */
   await E(`setDev('pad',1);phOpen('up');0`); await until(`PH.slide<.2`, 20000);

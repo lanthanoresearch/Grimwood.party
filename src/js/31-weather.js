@@ -17,7 +17,7 @@ const WX = {
   seed: null, ev: [], thick: .94, kind: 'normal', wd: [1, 0], v: 5.5,
   mv: 1, mvA: 1, vis: 0, on: 0, adapt: 1,
   U: new Float32Array(64), C: [1, 0, 0, 0], M: [0, 0, 700, .94], O: [0, 0, 0, 0],
-  near: 0, nearB: 0, nb: 0, nf: 0, lt: [.04, .6], sk: 1,   // light by the camera, and what the eyes make of it (wxApply)
+  near: 0, nearB: 0, nb: 0, nf: 0, lt: [.04, .6], pit: [0, 0, 1, 0], sk: 1,   // light by the camera, and what the eyes make of it (wxApply)
 };
 const WX_H = 700, WX_STEP = 4, WX_J = 22;   // cloud layer height (m), schedule sample step (s), edge raggedness (s)
 
@@ -174,7 +174,11 @@ function wxApply(cam, dt, post) {
   const W = wxAt();
   const k = night ? smooth(.6, 1, env.dk) : 0;
   WX.k = k;
-  if (!k) { WX.pR = 0; WX.dim = WX.fd2 = WX.fd2n = WX.fk = WX.gf = WX.gc = WX.nb = WX.nf = 0; WX.adapt = WX.sk = 1; WX.vis = 0; return }
+  /* the view went somewhere else at once (watching another one, coming back): the eyes are set for the new place right
+     away. For the first frame, before its lights are known, as if by a light */
+  const cut = WX.cam && dist(cam, WX.cam) > 8 ? 2 : max(0, (WX.cut || 0) - 1); WX.cut = cut; WX.cam = [...cam];
+  if (post && post.dead) env.ex *= 1 + 1.1 * post.dead * (cut == 2 ? 0 : 1 - smooth(.3, 3, WX.near || 0));
+  if (!k) { WX.pR = 0; WX.pit = [0, 0, 1, 0]; WX.dim = WX.fd2 = WX.fd2n = WX.fk = WX.gf = WX.gc = WX.nb = WX.nf = 0; WX.adapt = WX.sk = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k), lv = darkLv(), ak = lerp(1, lv.amb, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
@@ -211,7 +215,7 @@ function wxApply(cam, dt, post) {
   /* (it is the shade you stand in that counts: under thick trees the moon above the leaves does not close your eyes to it) */
   const fl = smooth(.3, 3, WX.near || 0), bm = smooth(.3, 3, WX.nearB || 0), dark = lerp(WX_AD[0], WX_AD[1], m * lerp(.3, 1, open)) * lv.ad;
   const tgt = lerp(1, lerp(lerp(dark, min(dark, 2.9), bm), lerp(1.9, 1.3, smooth(6, 20, WX.near || 0)), fl), k), T_ = window.__T && WX.settle;
-  WX.adapt = T_ ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
+  WX.adapt = T_ ? tgt : cut == 2 ? min(WX.adapt || 1, 1.9) : cut ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
   /* the dark ground round you and the shapes past it, next to what the light in your hand falls on: the eye sees both, so
      they are lifted by what the eyes gave up for the light (30-render composite: dim things only). Without a light it
      is a little help for what is within a few steps */
@@ -220,9 +224,13 @@ function wxApply(cam, dt, post) {
   WX.nf = k * clamp(up * .55 - 1, 0, 3) * lit;
   /* what counts as lit by a lamp or a beam, and so shows from far: less under clouds than under the moon */
   WX.lt[0] = lerp(.006, .04, m); WX.lt[1] = lerp(.09, .6, m);
-  /* (with next to no sky at pitch black, anything a shade brighter than the dark has a light on it, and by
-     a light your eyes are set for it: there even dark cloth is) */
-  if (lv.pit) { WX.lt[0] = lerp(.003, .0004, lit); WX.lt[1] = lerp(.016, .005, lit) }
+  /* pitch black: with next to no sky, anything a shade brighter than the dark has a light on it (by a light your eyes are
+     set for it: there even dark cloth is). That fades with distance as on a very dark night, a little sooner, never later:
+     a light does not show more in a darker night (30-render uPit) */
+  if (lv.pit) {
+    const v = DARK_LV[2].R, r = lerp(v[0], v[1], m) * .9 * (1 - .4 * W.f);
+    WX.pit = [WX.fd2 && k / (r * r) * (1 - .85 * min(1, W.fl > .002 ? wxFl() * k : 0)), lerp(.003, .0004, lit), lerp(.016, .005, lit), 700 * smooth(8, 3, R)];
+  } else WX.pit = [0, 0, 1, 0];
   /* the sky keeps to itself: when clouds shut the moon off it goes darker, however far the eyes open for the ground */
   WX.sk = lerp(1, WX_AD[1] * lerp(.9, 1, m) * lerp(1, .75, lit) / WX.adapt, k) * skK;
   /* without contact shadows (a graphics option) nothing is shaded where things meet: the picture goes down by as much, or

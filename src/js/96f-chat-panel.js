@@ -54,6 +54,8 @@ const chpOpen = (tab, id, open) => {
 function chpShow(tab, id) {
   /* a monster has no chat and no phone in a night (owner msg 94) */
   if (chatMon()) { toast('Monsters do not talk. Your roar is your only voice tonight.', 3); return }
+  /* dead: neither the game's chat nor voice, only friends who are not in this game (from the Friends screen or a card) */
+  if (chatDead() && !/^(friends|dm)$/.test(tab || CHP.tab)) { toast(chatOut(), 3); return }
   audioInit && audioInit();
   const p = $('chP');
   CHP.tab = tab == 'dm' ? 'friends' : tab || CHP.tab; CHP.thread = tab == 'dm' ? id : tab == 'friends' ? null : CHP.thread;
@@ -70,7 +72,7 @@ function chpTabs() {
   const T = $('chPT'); T.textContent = '';
   const n = {game: CHAT.unread, friends: dmUnreadN(), voice: 0};
   /* out of a game there is only Friends (and the game tab while its last lines are still there) */
-  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', ...chpPplTab()]] : [['friends', 'Friends', 'friends']];
+  const tabs = !chatDead() && (chatGame() || CHAT.L.length) ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', ...chpPplTab()]] : [['friends', 'Friends', 'friends']];
   if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
   for (const [v, t, ic] of tabs) {
     const b = el('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', CHP.tab == v); b.innerHTML = svg(ic); b.append(el('span', null, t));
@@ -292,7 +294,10 @@ function chatButtons() {
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }
-  $('chBn').textContent = n; $('chBn').hidden = !n;
+  { const k = chatDead() ? 0 : n; $('chBn').textContent = k; $('chBn').hidden = !k }
+  /* dead: both are there and off, wherever they stand (owner msg 133: 'the chat button is disabled and there is no way to use it') */
+  const out = chatDead(); for (const X of [B, M]) if (X.disabled != out) X.disabled = out;
+  if (out && panel && CHP.tab != 'friends') { chpClose(); return }
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
   const play = !chatDead() && typeof playing == 'function' && playing() && !paused && $('pause').hidden;
   /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
@@ -326,7 +331,7 @@ function vMeUI() {
   /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
      is the microphone being on */
   const wait = vWaits(), on = !!VC.mic && !muted && vMicWant();   // kept ready between presses (MIC_TAIL) is not on
-  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
+  const say = chatDead() && !open ? 'Hold to talk' : wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
   for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
   M.setAttribute('aria-label', lab);

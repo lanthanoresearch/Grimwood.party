@@ -13,7 +13,8 @@ body.scr1 .scrs{font-size:var(--fs-s)!important;max-width:min(300px,46vw)!import
 body.scr1 #msg.scrs{font-size:var(--fs-l)!important}body.scr1 #gnd.scrs i{display:none}body.scr1 #mwC.scrs p{font-size:var(--fs-m)}
 body.scrt #mobj p,body.scrt2 #kitr{display:none}body.scrt2 #msg.scrs{font-size:var(--fs-s)!important}
 /* as wide as the words, up to a width that leaves room beside them */
-body.scr1 #msg{width:max-content;max-width:min(620px,84vw);padding-bottom:.15em}
+/* (--mw: the room there is on both sides of the middle, when that is less: the words break into two lines there) */
+body.scr1 #msg{width:max-content;max-width:min(620px,84vw,var(--mw,999px));padding-bottom:.15em}
 body.scr1 #pr{width:max-content;max-width:min(560px,80vw);padding:0;line-height:1.35}
 @media (orientation:landscape){body.scr1.tc #pr{max-width:max(180px,calc(100vw - 460px))}}
 @media (orientation:portrait){body.scr1 #mlb{width:min(300px,40vw)}}
@@ -51,7 +52,7 @@ html.calm #kitr .ld{animation:none}
 #dlog kbd,.dlogt kbd{font:600 var(--fs-xs)/1 var(--sans);color:var(--ink);border:1px solid rgba(255,255,255,.35);border-radius:3px;padding:3px 7px;margin-right:5px}
 #dlogX{width:34px;height:34px;display:grid;place-content:center;border-radius:6px;color:var(--dim)}#dlogX:hover{color:var(--ink)}#dlogX svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #dlogL{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:9px 13px;display:flex;flex-direction:column;gap:6px;line-height:1.35;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.25) transparent}
-#dlogL>:first-child{margin-top:auto}#dlogL p{overflow-wrap:anywhere}#dlogL b{font-weight:600;color:var(--em2)}#dlogL .me b,#dlogL .dle{color:var(--dim)}
+#dlogL>:first-child{margin-top:auto}#dlogL p{overflow-wrap:anywhere}#dlogL .dlw{font-weight:600;color:var(--em2);font-size:inherit;line-height:inherit;padding:4px 0;margin:-4px 0}#dlogL .me b,#dlogL .dle{color:var(--dim)}
 #dlogF{flex:none;padding:6px 13px 8px;border-top:1px solid var(--line2);font-size:var(--fs-xs);color:var(--dim)}
 .dlogt{z-index:3;display:flex;align-items:center;gap:9px;min-height:var(--hit);padding:0 13px;border-radius:8px;border:1px solid var(--line);background:rgba(7,9,8,.7);font-size:var(--fs-s);white-space:nowrap}.dlogt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dlogt kbd{margin:0}
 .dlogt .badge{position:static}
@@ -59,4 +60,4 @@ html.calm #kitr .ld{animation:none}
 @media (orientation:portrait){#dlog{width:min(330px,82vw);height:34vh}}
 @media (max-height:500px) and (orientation:landscape){#dlog{height:calc(100vh - var(--hit) - 40px - var(--st) - var(--sb));width:max(210px,31vw)}}
 /* the corner buttons stand on one line on a small screen too */
-@media (max-height:500px),(max-width:500px){#chT:not(.kb),.vb:not(.kb){top:calc(8px + var(--st))}#chT:not(.kb){right:calc(18px + var(--sr) + var(--hit))}.vb:not(.kb){right:calc(26px + var(--sr) + 2*var(--hit))}#chT[hidden]+.vb:not(.kb){right:calc(18px + var(--sr) + var(--hit))}}
+@media (max-height:500px),(max-width:500px){#pz{right:calc(10px + var(--sr))}#pz,#chT:not(.kb),.vb:not(.kb){top:calc(8px + var(--st))}#chT:not(.kb){right:calc(18px + var(--sr) + var(--hit))}.vb:not(.kb){right:calc(26px + var(--sr) + 2*var(--hit))}#chT[hidden]+.vb:not(.kb){right:calc(18px + var(--sr) + var(--hit))}}

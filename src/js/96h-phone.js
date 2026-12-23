@@ -157,7 +157,8 @@ function phDraw() {
   $('phC').classList.toggle('on', typing);
   $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
   $('phN').textContent = typing ? Array.from(v).length + '/' + CHAT_MAX : '';
-  if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
+  /* (its width too: measured while the phone was still coming up, the words stood one under the other and the box stayed four lines high) */
+  const fk = v + '|' + typing + '|' + $('phI').clientWidth; if (PH.fitV != fk) { PH.fitV = fk; phFit() }
   const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
   $('phK1').textContent = pn(1) + (th ? 'Back' : 'Close');
   $('phK2').textContent = pad ? pn(0) + 'Send' : typing ? 'Send' : 'Write';
@@ -206,6 +207,7 @@ $('phI').addEventListener('input', e => {
 /* the box grows with what you write, up to four lines, then scrolls */
 function phFit() {
   const i = $('phI'); if (!i) return;
+  if (!i.value) { i.style.height = ''; return }   // nothing written: one line (CSS)
   i.style.height = 'auto';
   const lh = parseFloat(getComputedStyle(i).lineHeight) || 16;
   i.style.height = Math.min(i.scrollHeight, lh * 4 + 2) + 'px';

@@ -57,7 +57,9 @@ setInterval(() => {
   const k = chatDeadIds().join() + '|' + chatMonIds().join();
   if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
 }, 400);
-const CHAT_OUT = 'You can talk again when the night is over.';
+/* dead, and this night brings you back in a moment (Hunt, the open woods: 55-modes M.re) */
+const chatBack = () => chatDead() && !!G.me && !G.me.left && !!modeOf().re;
+const chatOut = () => chatBack() ? 'You can talk again when you are back.' : 'You can talk again when the night is over.';
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
@@ -66,7 +68,7 @@ function chatWhy() {
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
   if (!vcs('chat')) return 'Game chat is off in Settings.';
-  if (chatDead()) return CHAT_OUT;
+  if (chatDead()) return chatOut();
   return '';
 }
 function chatAdd(o) {
@@ -88,7 +90,7 @@ function chatSend(text) {
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  fast: 'Slow down a little.', get dead() { return chatOut() }, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;

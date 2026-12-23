@@ -516,7 +516,7 @@ function voiceStop() {
 /* the key or the mic button: held to talk; tapped to start and tapped to stop (mode 'tap'); with an open mic the button mutes you */
 async function vPttDown() {
   if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
-  if (chatDead()) { toast(CHAT_OUT, 4); return }
+  if (chatDead()) { toast(chatOut(), 4); return }
   VC.micNo = false;
   /* the usual case first, with nothing in between: the microphone is open, tell the gate now */
   if (VC.live && VC.mic && vcs('mode') != 'open') { VC.ptt = true; vTalkTick(); vRoute(); vWake(); return }

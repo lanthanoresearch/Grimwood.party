@@ -2,7 +2,8 @@
 // person and as the monster, in every state worth a word on the screen (a task's note, a howl, a prompt, on the ground,
 // the phone out, bleeding, dead, out of the woods, asleep), on six screens, touch and not, both text sizes, with every
 // setting that shows something turned on. Every pair of visible boxes is measured, and every box against the screen's
-// edge; nothing runs out of its own box; and what you carry is nowhere unless it was asked for. No picture is drawn.
+// edge; nothing runs out of its own box; the big words stand in the middle and a prompt stays low; and what you carry is
+// nowhere unless it was asked for, in the words of the real prompts too (WORDS). No picture is drawn.
 // Usage: node scripts/build.mjs && node scripts/test-clear-screen.mjs [dev=touch|kb] [mode=hunt,...] [shots=1]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -25,7 +26,7 @@ const PLAIN = `$('toast').hidden=true;$('achT').hidden=true;ACHP.q=[];$('stall')
   Object.assign(G.me,{state:'ok',life:80,deadT:0,out:0,use:null,act:null,tool:__tool,pk:{rv:18,sg:7,med:2,tq:1},back:{k:'shotgun',ammo:2},rl:1});G.winner=null;G.phase='play';`;
 const LONG = `say('Everyone still in it is disconnected. The night ends in 12 minutes unless they come back.',99);`;
 const NOTE = `modeNote('The radio needs three fuses. Search the places with a lantern burning: some are empty.',99);`;
-const PR = `interact=()=>({a:'treat',s:'Hold to treat your wounds with the first-aid kit'});`;
+const PR = `interact=()=>({a:'ask',s:'Hollis the Unlucky — flashlight · Hold to ask for it · Tap: follow me'});`;   // the longest there is
 const H = {
   plain: ``,
   task: NOTE + PR,
@@ -67,7 +68,40 @@ const MEASURE = `(()=>{const vis=e=>{if(!e||e.hidden||!e.getClientRects().length
     for(let j=i+1;j<B.length;j++){const c=B[j];if(a[1]<c[3]-.5&&a[3]>c[1]+.5&&a[2]<c[4]-.5&&a[4]>c[2]+.5)bad.push(a[0]+' and '+c[0]+' '+a.slice(1).map(Math.round)+' / '+c.slice(1).map(Math.round))}}
   /* the ring that shows where sounds come from, against every box (it is round) */
   if(S.hear){const R=$('hud').style.getPropertyValue('--ring'),q=parseFloat(R)/2*.88,X=innerWidth/2,Y=innerHeight/2;for(const a of B){const d=Math.hypot(Math.max(a[1]-X,X-a[3],0),Math.max(a[2]-Y,Y-a[4],0));if(d<q-1&&a[0]!='rot'&&a[0]!='phone')bad.push(a[0]+' is over the ring of sounds')}}
-  return JSON.stringify({bad,wait,ids:B.map(x=>x[0]),off:$('chT').disabled&&!$('chT').hidden,kit:$('kitr')&&!$('kitr').hidden?$('kitr').textContent:'',all:document.body.innerText.slice(0,0)})})()`;
+  return JSON.stringify({bad,wait,ids:B.map(x=>x[0]),off:$('chT').disabled&&!$('chT').hidden,msg:(B.find(b=>b[0]=='msg')||[]).slice(1),pr:(B.find(b=>b[0]=='pr')||[]).slice(1),kit:$('kitr')&&!$('kitr').hidden?$('kitr').textContent:'',all:document.body.innerText.slice(0,0)})})()`;
+
+/* the words of the real prompts, with nothing stubbed: they say what you can do and what lies there, never what is in your
+   hands, on your belt or on your back (owner, message 133) */
+const CARRIED = /belt|sleeve|\bback\b|pouch|pocket|your (light|torch|flashlight|gun)|first-aid|tourniquet|decoy|shotgun|revolver|\baxe\b/i;
+async function words(E, dev, p) {
+  await p.setViewportSize({width: 844, height: 390}); await E(START('hunt', 'h'));
+  await E(`{const me=G.me;let done=0;for(let k=20;k<900&&!done;k++){const a=k*2.4,x=cos(a)*k*.5,z=sin(a)*k*.5;if(!spotOK(x,z,0,4)||REGL.some(r=>hypot(r.x-x,r.z-z)<25))continue;let c=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const r of chunk(floor(x/CH)+i,floor(z/CH)+j).rocks||[])if(hypot(r.x-x,r.z-z)<3.5)c=false;if(c){me.pos=[x,terrainH(x,z),z];done=1}}
+    window.__clean=()=>{const me=G.me;G.items=G.items.filter(i=>dist2(i.p,me.pos)>7);for(const h of hunters())if(h!==me){h.ai=null;h.pos=[me.pos[0]+90,0,me.pos[2]+30];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.wound=h.wound.map(()=>0)}ASKUI.msg=null;modeNote.n=null;Object.assign(me,{state:'ok',life:80,use:null,act:null,tool:null,lt:null,back:null,belt:0,sleeve:0,pk:{rv:0,sg:0,med:0,tq:0},wound:me.wound.map(()=>0)});return me};
+    window.__mate=()=>{const me=G.me,h=hunters().find(x=>x!==me),f=dirOf(me.look);h.pos=[me.pos[0]+f[0]*1.1,0,me.pos[2]+f[2]*1.1];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.belt=h.sleeve=0;h.wound[0]=.8};
+    window.__say=()=>{refreshHold(G.me);S.pick=true;S.carry=false;hud(.1);return $('prt').textContent}}0`);
+  const T = `me.lt={id:9001,k:'torch',fuel:TORCH_T,lit:1};`;
+  for (const [name, js, want] of [
+    ['a shotgun on the back, an axe and a torch, nothing in reach', T + `me.tool={id:9002,k:'axe'};me.back={k:'shotgun',ammo:2};`, ''],
+    ['a heat decoy in hand', `me.tool={id:9002,k:'decoy'};`, ''],
+    ['bleeding, a first-aid kit', `me.pk.med=1;me.back={k:'shotgun',ammo:2};me.wound[1]=.8;`, 'treat'],
+    ['bleeding, a tourniquet on the belt', `me.pk.tq=1;me.wound[1]=.8;`, 'treat'],
+    ['bleeding, a tourniquet in hand', `me.tool={id:9002,k:'tq'};me.wound[1]=.8;`, 'treat'],
+    ['bleeding, a belt', `me.belt=1;me.wound[1]=.8;`, 'treat'],
+    ['somebody bleeding, a first-aid kit', `me.pk.med=1;__mate();`, 'treat'],
+    ['somebody bleeding, a tourniquet on the belt', `me.pk.tq=1;__mate();`, 'treat'],
+    ['somebody bleeding, a tourniquet in hand', `me.tool={id:9002,k:'tq'};__mate();`, 'treat'],
+    ['somebody bleeding, your sleeve', `me.sleeve=1;__mate();`, 'treat'],
+    ['a low torch by a fire', `me.lt={id:9001,k:'torch',fuel:5,lit:0};{const q=[me.pos[0]+.8,0,me.pos[2]+.8];q[1]=terrainH(q[0],q[2]);G.items.push({id:9003,k:'torch',p:q,lit:1,fuel:TORCH_T,y:0})}`, 'flame'],
+    ['a two-handed thing on the ground, a torch in hand', T + `{const f=dirOf(me.look),q=[me.pos[0]+f[0],0,me.pos[2]+f[2]];q[1]=terrainH(q[0],q[2]);G.items.push({id:9003,k:'fork',p:q,y:0})}`, 'both hands'],
+  ]) {
+    const s = await E(`(()=>{const me=__clean();${js}return __say()})()`);
+    ok(!CARRIED.test(s) && (want ? s.includes(want) : !s), `${dev} words, ${name}: ${JSON.stringify(s)}`);
+  }
+  /* no words for it, but the action is there: held, the gun comes off your back; and nothing on the button says so */
+  const r = JSON.parse(await E(`(()=>{const me=__clean();me.tool={id:9002,k:'axe'};me.back={k:'shotgun',ammo:2};__say();const hot=!!(TOUCH&&TB.act&&TB.act.classList.contains('hot'));actDown(1);IN.at-=600;for(let i=0;i<14;i++){T0+=.05;logic(.05)}actUp();return JSON.stringify({tool:G.me.tool&&G.me.tool.k,back:!!G.me.back,hot})})()`));
+  ok(r.tool == 'shotgun' && !r.back && !r.hot, `${dev} words: held with nothing in reach, the gun is in your hands ${JSON.stringify(r)}`);
+  console.log(dev, 'words read,', fails, 'wrong so far');
+}
 
 for (const dev of devs) {
   const mob = dev == 'touch';
@@ -99,6 +133,8 @@ for (const dev of devs) {
         const q = JSON.parse(r);
         ok(!q.bad.length, tag + ': ' + q.bad.slice(0, 6).join(' | '));
         ok(all && !/dead|out/.test(st) && role == 'h' ? /Revolver.*4 \/ 6/.test(q.kit) : !q.kit, tag + ': the list of what you carry: ' + JSON.stringify(q.kit));
+        if (q.msg.length && h > 380) ok(Math.abs((q.msg[0] + q.msg[2]) / 2 - w / 2) < 14 || all == 2, tag + ': the big words stand in the middle ' + q.msg.map(Math.round));
+        if (q.pr.length && (w > h || st != 'phone')) ok(q.pr[1] > h * .4, tag + ': the prompt stays low ' + q.pr.map(Math.round));
         if (role == 'h') ok(q.ids.includes('dlog') == (st == 'dead') && q.ids.includes('dlogT') == (st == 'dead-away') && (dev != 'touch' || !/dead/.test(st) || q.off), tag + ': the chat to read is there for the dead, and the chat button is off');
         if (role == 'h' && !/dead/.test(st) && mode != 'classic') ok(q.ids.includes('mobj'), tag + ': the task is there');
         if (role == 'm' && st != 'dead') ok(q.ids.includes('map') && q.ids.includes('mst'), tag + ': the monster\'s map and life are there');
@@ -109,6 +145,7 @@ for (const dev of devs) {
     }
     console.log(dev, mode, role, 'measured,', fails, 'wrong so far');
   }
+  if (!only.length || only.includes('words')) await words(E, dev, p);
   ok(!errs.length, dev + ' errors: ' + errs.slice(0, 5).join(' | '));
   await ctx.close();
 }

@@ -1,14 +1,14 @@
 /* ===== Dead: the chat, to read (docs/work/clear-screen.md) =====
-   You cannot write or talk any more tonight (chatWhy here, and server/chat.js refuses it too), and the chat button is
-   off. What the others write opens by itself as a window at the right side of the screen and is followed as it comes.
-   It says who wrote, never who is dead. It can be put away, to watch without it, and brought back: its small tab, the
+   You cannot write or talk until the night is over, or you are back in the modes that bring you back (chatWhy here, and
+   server/chat.js refuses it too), and the chat and mic buttons are off, on the pause screen too (96f chatButtons). What the others write opens by itself as a window at the right side of the screen and is followed as it comes.
+   It says who wrote (a tap on the name: block, report), never who is dead. It can be put away, to watch without it, and brought back: its small tab, the
    chat key, View on a controller. Where it stands: 89-screen. */
 const DLOG = {open: true, dead: false, n: 0, key: '', since: 0};
 /* am I dead (or only watching) in a game whose chat I can read? */
 const dlogOn = () => chatDead() && G.phase == 'play' && !!chatGame() && ageState() == 'a' && !!vcs('chat') && !(G.me && G.me.mon);
 {
   const W = el('section', 'dlog'); W.id = 'dlog'; W.hidden = true; W.setAttribute('role', 'log'); W.setAttribute('aria-label', 'Chat, to read'); W.setAttribute('aria-live', 'polite');
-  W.innerHTML = '<header><b>Chat</b><kbd id="dlogK" hidden></kbd><button type="button" id="dlogX" aria-label="Put the chat away">' + svg('x') + '</button></header><div id="dlogL"></div><p id="dlogF">To read only, until the night is over.</p>';
+  W.innerHTML = '<header><b>Chat</b><kbd id="dlogK" hidden></kbd><button type="button" id="dlogX" aria-label="Put the chat away">' + svg('x') + '</button></header><div id="dlogL"></div><p id="dlogF"></p>';
   const T = el('button', 'dlogt'); T.id = 'dlogT'; T.type = 'button'; T.hidden = true; T.innerHTML = svg('chat') + '<span>Read the chat</span><kbd id="dlogTk" hidden></kbd><i class="badge" id="dlogN" hidden></i>';
   $('touch').after(W, T);
   /* a tap here is not a tap on the woods (that watches someone else) */
@@ -23,7 +23,7 @@ function dlogDraw() {
   const end = box.scrollHeight - box.scrollTop - box.clientHeight < 30;   // reading further up: it stays there
   box.textContent = '';
   if (!L.length) box.append(el('p', 'dle', 'Nobody has written anything yet.'));
-  for (const l of L) { const p = el('p', l.me ? 'me' : null); p.append(el('b', null, l.name), document.createTextNode(' ' + chatText(l))); box.append(p) }
+  for (const l of L) { const p = el('p', l.me ? 'me' : null), n = el(l.me ? 'b' : 'button', 'dlw', l.name); if (!l.me) { n.type = 'button'; n.title = 'Block or report ' + l.name; n.onclick = () => chpPerson(l.id) } p.append(n, document.createTextNode(' ' + chatText(l))); box.append(p) }
   if (end) box.scrollTop = 1e6;
 }
 function dlogTick() {
@@ -35,7 +35,10 @@ function dlogTick() {
   const w = !(see && DLOG.open), t = !(see && !DLOG.open);
   if (W.hidden != w) { W.hidden = w; if (!w) DLOG.key = '' }
   if (T.hidden != t) T.hidden = t;
-  if (!w) { dlogDraw(); CHAT.unread = 0 }
+  if (!w) {
+    dlogDraw(); CHAT.unread = 0;
+    const f = chatBack() ? 'To read only, until you are back.' : 'To read only, until the night is over.', F = $('dlogF'); if (F.textContent != f) F.textContent = f;
+  }
   if (see) {
     const key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey()), n = DLOG.open ? 0 : CHAT.unread;
     for (const id of ['dlogK', 'dlogTk']) { const e = $(id); if (e.textContent != key) e.textContent = key; e.hidden = !key }

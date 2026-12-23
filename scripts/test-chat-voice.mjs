@@ -215,7 +215,7 @@ await put(X0 + 3, Z0, X0, Z0); await sleep(500);
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await settle();
 const Ld = await B.E(`__lvl(1000)`);
 ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
-ok(await B.E(`(()=>{const w=G.me.state;G.me.state='dead';const r=vRule(${JSON.stringify(ids.A)},Net.id),c=chatSend('x');G.me.state=w;return r===''&&c==CHAT_OUT})()`), 'nor do the dead hear each other, and they send no messages');
+ok(await B.E(`(()=>{const w=G.me.state;G.me.state='dead';const r=vRule(${JSON.stringify(ids.A)},Net.id),c=chatSend('x');G.me.state=w;return r===''&&c==chatOut()})()`), 'nor do the dead hear each other, and they send no messages');
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='idle';0`);
 /* and A (on its own page, alive) does not send to someone it may not reach: the creature-only rule */
 ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunter is heard from where they stand');

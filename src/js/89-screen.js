@@ -9,7 +9,8 @@
 const PLC = {on: false, dirty: true, R: new Map(), obs: [], seen: new WeakSet(), ring: 0, key: ''};
 const PLC_GAP = 6;
 /* id, home(w, h, V) = where its top left corner would like to be, kx/ky: what a pixel away from there costs, across
-   and down (a big kx keeps it in its column); mid: may stand in the middle of the view; out: how long it fades (ms) */
+   and down (a big kx keeps it in its column); up: how much dearer higher than its home is than lower (a prompt stays low); ctr: its words
+   stand in the middle, on two lines if need be; mid: may stand in the middle of the view; out: how long it fades (ms) */
 const PLC_L = [
   {id: 'map', home: (w, h, V) => [V.l, V.t], kx: 4, ky: 1},
   {id: 'mst', home: (w, h, V) => [V.l, scrUnder('map', V.t)], kx: 4, ky: 1},
@@ -21,9 +22,9 @@ const PLC_L = [
   {id: 'kitr', home: (w, h, V) => V.port ? [V.r - w, scrUnder('mlb', scrUnder('pz', V.t))] : [V.l, TOUCH ? V.t + V.h * .47 : V.b - h], kx: 4, ky: 1},
   {id: 'gup', home: (w, h, V) => [V.cx - w / 2, V.t + V.h * .76 - h], kx: 1.2, ky: 1},
   {id: 'gnd', home: (w, h, V) => [V.cx - w / 2, V.t + V.h * .74 - h], kx: 1.6, ky: 1},
-  {id: 'pr', home: (w, h, V) => [V.cx - w / 2, V.t + V.h * (TOUCH ? .7 : .8) - h], kx: 1.6, ky: 1},
+  {id: 'pr', home: (w, h, V) => [V.cx - w / 2, V.t + V.h * (TOUCH ? .7 : .8) - h], kx: 1.2, ky: 1, up: 4},
   {id: 'stall', home: (w, h, V) => [V.cx - w / 2, V.t], kx: 2, ky: 1},
-  {id: 'msg', home: (w, h, V) => [V.cx - w / 2, V.t + V.h * .2], kx: 2, ky: 1, out: 950, shown: e => +e.style.opacity > 0},
+  {id: 'msg', home: (w, h, V) => [V.cx - w / 2, V.t + V.h * .2], kx: 2, ky: 1, ctr: 1, out: 950, shown: e => +e.style.opacity > 0},
   {id: 'tip', home: (w, h, V) => [V.cx - w / 2, V.t], kx: 2, ky: 1},
   {id: 'phP', home: (w, h, V) => [V.r - w, scrUnder('chT', V.t)], kx: 3, ky: 1},
   {id: 'vT', home: (w, h, V) => [V.l, V.t + V.h * .34], kx: 4, ky: 1},
@@ -52,7 +53,7 @@ function scrView() {
 const scrRect = (e, g = 0) => { const r = e.getBoundingClientRect(); return r.width && r.height ? [r.left - g, r.top - g, r.right + g, r.bottom + g] : null };
 const scrHit = (a, L) => { for (const b of L) if (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) return true; return false };
 /* the free spot nearest to (x, y) for a box of w by h: right there, or against the edge of something */
-function scrSpot(V, L, w, h, x, y, kx, ky) {
+function scrSpot(V, L, w, h, x, y, kx, ky, up = 1) {
   const X1 = V.r - w, Y1 = V.b - h; if (X1 < V.l - 1 || Y1 < V.t - 1) return null;
   x = clamp(x, V.l, max(V.l, X1)); y = clamp(y, V.t, max(V.t, Y1));
   if (!scrHit([x, y, x + w, y + h], L)) return [x, y];
@@ -61,7 +62,7 @@ function scrSpot(V, L, w, h, x, y, kx, ky) {
   let best = null, bc = 1e9;
   for (const px of xs) {
     if (px < V.l - .5 || px > X1 + .5) continue; const c = kx * abs(px - x); if (c >= bc) continue;
-    for (const py of ys) { if (py < V.t - .5 || py > Y1 + .5) continue; const q = c + ky * abs(py - y); if (q < bc && !scrHit([px, py, px + w, py + h], L)) { bc = q; best = [px, py] } }
+    for (const py of ys) { if (py < V.t - .5 || py > Y1 + .5) continue; const q = c + ky * (py < y ? up : 1) * abs(py - y); if (q < bc && !scrHit([px, py, px + w, py + h], L)) { bc = q; best = [px, py] } }
   }
   return best;
 }
@@ -106,9 +107,15 @@ function scrPlace(tight) {
     /* clear of the middle; with no such room, the same words smaller; then clear of the point you aim at. (While the
        ring of sounds is on nothing lies over it: it draws in for as long as the room is needed) */
     let w, h, p;
-    const fit = O => { w = Math.ceil(e.offsetWidth); h = Math.ceil(e.offsetHeight); const [x, y] = it.home(w, h, V); return scrSpot(V, O, w, h, x, y, it.kx, it.ky) };
-    e.classList.remove('scrs');
+    const fit = O => { w = Math.ceil(e.offsetWidth); h = Math.ceil(e.offsetHeight); const [x, y] = it.home(w, h, V); return scrSpot(V, O, w, h, x, y, it.kx, it.ky, it.up) };
+    e.classList.remove('scrs'); if (it.ctr) e.style.removeProperty('--mw');
     p = fit(it.mid ? L : [...L, mid]);
+    /* pushed to one side by the task or the corner buttons: broken into lines that fit between them, in the middle */
+    if (p && it.ctr && abs(p[0] + w / 2 - V.cx) > 12) {
+      const y0 = it.home(w, h, V)[1]; let half = V.w / 2;
+      for (const b of L) if (b[1] < y0 + h * 2 && b[3] > y0) half = min(half, b[0] > V.cx ? b[0] - V.cx : b[2] < V.cx ? V.cx - b[2] : half);
+      if (half > 90) { const p0 = p, w0 = w, h0 = h; e.style.setProperty('--mw', floor(half - PLC_GAP) * 2 + 'px'); p = fit([...L, mid]); if (!p || abs(p[0] + w / 2 - V.cx) > 12 || h > V.h * .4) { e.style.removeProperty('--mw'); p = p0; w = w0; h = h0 } }
+    }
     if (!p) { e.classList.add('scrs'); p = fit([...L, mid]) }
     if (!p && !S.hear) p = fit([...L, core]);
     if (!p && S.hear) for (const k of [.75, .5]) if (!p && (p = fit([...L, sq(q * k)]))) mid = sq(q *= k);

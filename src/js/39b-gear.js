@@ -254,14 +254,14 @@ function gearMeshes() {
 /* ---------- the belt's tourniquet and the shotgun slung on your back ----------
    A tourniquet picked up while your hands are full goes on the belt (two at most) and is used from there. A shotgun
    in your hands goes over your back when you pick up something else (instead of being dropped), and with nothing
-   else to do, Use swaps it back into your hands. Both show on the body (85 heldProps). */
+   else to do, holding the action button swaps it back into your hands (How to play says so; no prompt does). Both show on the body (85 heldProps). */
 const pkTq = e => e.pk ? e.pk.tq | 0 : 0;
 function stowTq(e, it) { if (it.k != 'tq' || !e.tool || e.tool.k == 'tq') return false; const p = pkOf(e); if ((p.tq | 0) >= PK_MAX.tq) return false; p.tq = (p.tq | 0) + 1; return true }
 function sling(e) { if (!e.tool || e.tool.k != 'shotgun' || e.back) return false; e.back = e.tool; e.tool = null; return true }
 function slingFor(e) {
   if (!e.back || arms(e) < 2 || e.state != 'ok') return null;
-  const t = e.tool, lt = e.lt;
-  return {a: 'sling', t: .5, s: 'Hold to take the shotgun off your back' + (t && t.k != 'shotgun' ? ' and drop the ' + NAMES[t.k] : '') + (lt ? ' and drop your light' : '')};
+  if (bleeding(e) && (e.belt || e.sleeve || e.tool && e.tool.k == 'tq' || medN(e) || pkTq(e))) return null;   // the same button sees to your wound first (86 hud says that one)
+  return {a: 'sling', t: .5, s: ''};   // no words for it: that would tell you what is on your back
 }
 function slingSwap(e) {
   const g = e.back; if (!g) return;

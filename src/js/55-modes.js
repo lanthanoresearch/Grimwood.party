@@ -107,7 +107,7 @@ function modePlan(s) {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
       const R = P.find(r => r.t == 'cabin') || take(1)[0] || L[0]; if (P.includes(R)) P.splice(P.indexOf(R), 1);
-      S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
+      S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'Those are all the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
       S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
       S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
       S.push(flares(200, 'They are landing. Get to the flares: whoever is there gets out.', 1, [R.x, R.z]));
@@ -118,7 +118,7 @@ function modePlan(s) {
       const car = !R || R.t == 'wreck', V = car ? 'the old car' : 'the truck at ' + PLACE_NM[R.t], veh = car ? 'car' : 'truck', cap_ = t => t[0].toUpperCase() + t.slice(1);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(2, L.length), say: cap_(V) + ' could still run. It needs fuel and a battery. Search the places with a lantern burning.', what: 'part'});
       if (R) {
-        S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the ' + veh})], need: 1, say: 'You have what it needs. Fix ' + V + '.'});
+        S.push({k: 'fix', T: [placeTk('fix', R, {t: 9, w: 'fix the ' + veh})], need: 1, say: 'That is everything it needs. Fix ' + V + '.'});
         S.push({k: 'call', T: [placeTk('call', R, {t: 4, w: 'start the engine', loud: 1, eng: 1})], need: 1, say: 'Start the engine. It will hear it.'});
         S.push({k: 'board', T: [placeTk('board', R, {})], w: 30, veh, say: 'The engine is running. Everyone to the ' + veh + '.'});
       }
@@ -433,7 +433,8 @@ function modeFx(ev) {
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;
       if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
-      if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled.', 6);
+      /* one monster: the task's line says it already, and from where (modeHud 'Its howl, just now'). With more, which one */
+      if (alive(me) && monsters().length > 1 && m) modeNote((cleanTitle(m.name) || 'One of them') + ' howled.', 6);
       break;
     }
     case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) { modeNote.n = null; modeHud.t = 1 } break;

@@ -43,7 +43,7 @@ for (const [dev, w, h] of [['touch', 844, 390], ['kb', 1280, 720], ['pad', 1280,
   if (mob) ok(await E(`!$('chT').hidden&&$('chT').disabled&&getComputedStyle($('chT')).pointerEvents=='none'`), dev + ': the chat button is there and off');
   else ok(await E(`$('chT').hidden`), dev + ': no sign of a chat key');
   await E(`$('chT').click();phOpen('type');vPttDown();0`); await p.waitForTimeout(150);
-  ok(await E(`$('ph').hidden&&PH.st=='down'&&$('chP').hidden&&$('chQ').hidden&&$('vB').hidden&&!VC.ptt&&chatSend('hello')==CHAT_OUT&&!__sent.includes('chat')&&!$('dlog').querySelector('input,textarea')`), dev + ': nothing to write or talk with, and nothing is sent');
+  ok(await E(`$('ph').hidden&&PH.st=='down'&&$('chP').hidden&&$('chQ').hidden&&$('vB').hidden&&!VC.ptt&&chatSend('hello')==chatOut()&&!__sent.includes('chat')&&!$('dlog').querySelector('input,textarea')`), dev + ': nothing to write or talk with, and nothing is sent');
   ok(!/dead|died|killed/i.test(await E(`$('dlog').textContent`)), dev + ': it never says who is dead');
   ok(!/dead/i.test(await E(`$('prt').textContent`)), dev + ': nor does the line about whom you watch');
   /* away and back */
@@ -54,9 +54,21 @@ for (const [dev, w, h] of [['touch', 844, 390], ['kb', 1280, 720], ['pad', 1280,
   await key(); ok(await E(`!$('dlog').hidden&&$('dlogT').hidden&&/are you there/.test($('dlogL').lastChild.textContent)`), dev + ': and brought back');
   ok(await E(`CAMV.who`) == who, dev + ': that is not a click on the woods');
   /* the pause screen: not over it; alive again: gone */
-  await E(`togglePause(true);dlogTick();0`); ok(await E(`$('dlog').hidden`), dev + ': not over the pause screen'); await E(`togglePause(false);0`);
+  await E(`togglePause(true);dlogTick();0`); ok(await E(`$('dlog').hidden`), dev + ': not over the pause screen');
+  /* the pause screen's own Chat and talk buttons are off too, and nothing opens the panel on the game's chat or voice */
+  await E(`__sent=[];chatButtons();vMeUI();0`); await p.waitForTimeout(60);
+  ok(await E(`$('chB').disabled&&$('vM').disabled&&!$('chDock').hidden&&$('chBn').hidden`), dev + ': the Chat and talk buttons on the pause screen are off');
+  await p.click('#chB', {force: true}).catch(() => {}); await E(`$('chB').click();$('vM').dispatchEvent(new PointerEvent('pointerdown',{pointerId:1}));chpShow('game');chpShow('voice');chpShow();0`);
+  ok(await E(`$('chP').hidden&&!VC.ptt&&!__sent.length`), dev + ': no panel, no voice from there');
+  if (dir) await p.screenshot({path: join(dir, 'dead-pause-' + dev + '.png'), timeout: 120000});
+  await E(`chpShow('friends');0`); ok(await E(`!$('chP').hidden&&$('chPT').children.length==1&&CHP.tab=='friends'`), dev + ': friends outside the game can still be written to, and only them');
+  await E(`chpClose();togglePause(false);0`);
+  /* what it says about when: until the night is over, or until you are back where the night brings you back */
+  const mode0 = await E(`G.setup.mode`), foot = m => E(`(()=>{G.setup.mode='${m}';dlogTick();return $('dlogF').textContent+' / '+chatOut()})()`);
+  for (const [m, re] of [['classic', /night is over.*night is over/], ['night', /night is over.*night is over/], ['hunt', /until you are back.*when you are back/], ['roam', /until you are back.*when you are back/]]) { const t = await foot(m); ok(re.test(t), dev + ', ' + m + ': ' + t) }
+  await E(`G.setup.mode=${JSON.stringify(mode0)};dlogTick();0`);
   await E(`Object.assign(G.me,{state:'ok',life:100,deadT:0});0`); await F();
-  ok(await E(`$('dlog').hidden&&$('dlogT').hidden&&!$('chT').disabled`), dev + ': alive again it is gone and the chat button works');
+  ok(await E(`$('dlog').hidden&&$('dlogT').hidden&&!$('chT').disabled&&!$('chB').disabled&&!$('vM').disabled`), dev + ': alive again it is gone and the chat button works');
   /* a monster reads none of it, nor does someone with the chat off */
   await E(`Object.assign(G.me,{state:'dead',deadT:5,mon:true});dlogTick();0`); ok(await E(`$('dlog').hidden&&$('dlogT').hidden`), dev + ': a dead monster reads nothing'); await E(`G.me.mon=false;0`);
   await E(`vcSet('chat',false);dlogTick();0`); ok(await E(`$('dlog').hidden`), dev + ': with game chat off it stays away'); await E(`vcSet('chat',true);0`);
