@@ -406,6 +406,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **124.** No pause should ever interrupt gameplay. The games are live. They do not pause anything.
 
+**125.** you still have the update to where at the end of the game it doesn't like line up all the bodies. It lets you like see where they are on the map, and when you click it like zooms into that map and shows you their corpse and lets you zoom around and move around them, or not move around them, but like pan around and look at them like you do when you're spectating a player.
+
 
 ## Appendix: owner messages recorded elsewhere
 
