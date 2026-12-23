@@ -36,7 +36,7 @@ vec4 mcell(vec2 u){vec2 i=floor(u),f=fract(u);float d1=9.,id=0.;vec2 o=vec2(0.);
 /* the coat's sheen: matted dark fur gives back a dull glint tinted by the hair along its strands, never the white
    sheet of a person's clean hair (a torch held at the eye lit every strand of the old coat into tan paint) */
 vec3 mSheen(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao){vec3 V=normalize(uCam-P),o=vec3(0.);
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=1./(d2+1.5)*pow(1.-d2/(r*r),2.);
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lAt(i,d2,r);
   if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
   float tl=dot(T,L),tv=dot(T,V),sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv)),c=-tl*tv+sl*sv;
   o+=uLC[i]*at*(A*pow(max(0.,c*.9+.1),40.)*.9+vec3(pow(max(0.,c),120.)*.003))*max(0.,dot(Nn,L))*ao;}
