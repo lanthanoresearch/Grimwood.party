@@ -158,6 +158,7 @@ function heatSprites(S, push) {
     if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
     const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .05, 0]), (b.r || .4) * 1.4, .62 * exp(-age / 90) * (1 - (b.ws || 0)), .3);
   }
+  fenced('wild heat', wilHeat, glow, cam); fenced('wild heat', wilSmallHeat, glow);   // wild animals (34c)
   for (const s of HEATS.spots) glow(add(s.p, [0, .05, 0]), .6, .34 * exp(-(T0 - s.t) / 25), .4);
   /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
   for (const it of G.items) {
@@ -195,6 +196,7 @@ function heatPass(S, R, VP, hsO, hsN) {
     const hv = heatVec(e); hv[3] *= heatCover(e);
     setU(P, {uHeat: hv}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
+  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }
 

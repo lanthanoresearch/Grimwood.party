@@ -6,6 +6,26 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23b', date: '2026-12-23', title: 'The woods are alive', items: [
+    'Wild animals: deer, foxes, rabbits, a raccoon, an owl, birds, bats, fish, frogs and fireflies.',
+    'They hear you coming and run. If you see animals bolt, something scared them.',
+    'The monster can mistake an animal for a person. It sees their heat and hears them move.',
+    'The woods go quiet when the monster is close.'
+  ]},
+  {id: '2026-12-23', date: '2026-12-23', title: 'New ways to play, and gear that matters', items: [
+    'Game modes: Classic, Survive the night, Hunt, Escape and Objectives. Open woods is always on, so you can drop in any time.',
+    'What you wear counts. Coats, ponchos, cloaks, vests, scarves and helmets change how warm, quiet, safe and easy to spot you are.',
+    'Things to find and carry: first-aid kits, tourniquets, ammunition and a decoy that gives off heat like a person.',
+    'Watch your numbers change as you change your person. Nothing on the Customize page jumps around any more.',
+    'New clothes: real boots, coats that hang and scarves that wrap.',
+    'AI hunters cross rivers, logs and footbridges without getting stuck.'
+  ]},
+  {id: '2026-12-22f', date: '2026-12-22', title: 'Tap to talk', items: [
+    'You can now tap once to start talking and tap again to stop. Choose Hold, Tap or Open mic in Settings, Voice and chat.',
+    'The mic button shows when you are talking. Nothing else pops up on your screen.',
+    'Open your phone and you see your character take it out, in third person too. With both hands full, your axe hangs at your belt meanwhile.',
+    'The dead do not chat, and the chat never says who is dead. You find that out in the woods.'
+  ]},
   {id: '2026-12-22e', date: '2026-12-22', title: 'Messages wait on your phone', items: [
     'A new message shows as a number on your chat button. Open the phone to read it.',
     'Want to see messages as they come in? Turn on "Show new messages during a night" in Settings, Voice and chat.',

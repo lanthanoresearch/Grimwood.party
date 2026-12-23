@@ -19,6 +19,9 @@ const p = await b.newPage({viewport: {width: 640, height: 360}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
 p.setDefaultTimeout(240000);
+/* headless Chromium runs away under pointer lock: even an empty page takes gigabytes in a minute or two and is killed.
+   The night never needs the real lock here, so it is not taken; everything else is as players have it. */
+await p.addInitScript(() => { Element.prototype.requestPointerLock = async () => {} });
 /* the lowest quality: this proves that a night draws and plays, on a machine without a graphics card */
 await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify('low')) } catch (e) {} });
 await p.goto(url);

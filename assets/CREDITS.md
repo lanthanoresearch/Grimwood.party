@@ -1,5 +1,8 @@
 # Asset credits
 
+## assets/models/wild.bin
+The wild animals. Made for this game by `scripts/wildlife/bake.mjs` (distance fields along our own skeletons); no outside assets.
+
 ## assets/models/human.bin
 
 Baked by `scripts/human/bake_human.py` from these sources (fetched by `scripts/human/fetch-makehuman.sh`):
