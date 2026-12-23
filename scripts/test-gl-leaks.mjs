@@ -33,12 +33,15 @@ if (gw.length) bad('new worlds leave GPU objects behind: ' + gw.join(', '));
 /* 2: looks */
 /* 10 faces x 9 hats: every i below 90 is a look of its own */
 const look = i => E(`{const A=randAp(rng(${i * 7919 + 13}));A.f=${i % 10};A.hat=${Math.floor(i / 10) % 9};kitLo(A);kitOf(A)}0`);
+/* what the caches do not hold: a look with a bare head has fewer buffers than one with a hat, so the plain totals go up
+   and down with which looks happen to be kept */
+const loose = () => { const l = live(), [v, b] = E('(()=>{let v=0,b=0;for(const C of [kitCache,kitCacheC])for(const m of C.values())if(m.va){v++;b+=(VAOBUF.get(m.va)||[]).length}return v+","+b})()').split(',').map(Number); return {...l, VertexArray: l.VertexArray - v, Buffer: l.Buffer - b} };
 let i = 0;
 for (; i < 30; i++) look(i);
-const k1 = live(), n1 = E('kitCache.size+","+kitCacheC.size');
+const k1 = loose(), n1 = E('kitCache.size+","+kitCacheC.size');
 for (; i < 54; i++) look(i);
-const k2 = live(), n2 = E('kitCache.size+","+kitCacheC.size');
-console.log(`after 30 looks (caches ${n1})`, JSON.stringify(k1), `after 54 (caches ${n2})`, JSON.stringify(k2));
+const k2 = loose(), n2 = E('kitCache.size+","+kitCacheC.size');
+console.log(`besides the caches, after 30 looks (${n1})`, JSON.stringify(k1), `after 54 (${n2})`, JSON.stringify(k2));
 if (n2 != '24,24') bad('the kit caches are not full (' + n2 + '): the test does not reach eviction');
 const gk = grew(k1, k2);
 if (gk.length) bad('dropped kits leave GPU objects behind: ' + gk.join(', '));
