@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="a9567390d30b">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="15c8f6b2cbea">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1382,13 +1382,13 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 #chF.menus{bottom:calc(20px + var(--sb))}
 .chl{margin:0;font:var(--fs-s)/1.35 var(--sans);color:var(--ink);text-shadow:0 1px 2px #000,0 0 12px rgba(0,0,0,.95),0 0 3px #000;animation:chIn .25s ease both;transition:opacity 1.6s ease;overflow-wrap:anywhere}
 .chl b{color:var(--em2);font-weight:600;margin-right:2px}.chl.me b{color:var(--dim)}.chl i{font-style:normal;font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:#8fa5b8;margin-right:4px}
-.chl.dead{color:#c8d3dc}.chl.dead b{color:#9fb6c9}
+
 .chl.old{opacity:0}
 @keyframes chIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 /* the quick line (Enter during a night) */
 #chQ{position:fixed;left:calc(14px + var(--sl));bottom:calc(52px + var(--sb));width:min(520px,calc(100vw - 28px));z-index:6;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:8px;background:rgba(6,8,7,.72);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:chIn .15s ease both;flex-wrap:wrap}
-#chQ.dead{border-color:rgba(143,165,184,.5)}#chQ.bad{border-color:var(--em);animation:shake .3s}
+#chQ.bad{border-color:var(--em);animation:shake .3s}
 .chqk{font:600 var(--fs-xs)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
 #chQi{flex:1;min-width:160px;height:36px;border:0;background:none;outline:0;font:var(--fs-m) var(--sans);color:var(--ink)}
 .chqh{flex-basis:100%;font-size:var(--fs-xs);color:var(--dim);padding:0 0 2px}.chqh:empty{display:none}
@@ -1423,11 +1423,11 @@ html.calm #chT.new svg{animation:none}
 #chT[hidden]+.vb{right:calc(14px + var(--sr) + 56px)}
 .vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
 .vb.muted{color:var(--dim);border-style:dashed}
+.vb.kb,#chT[hidden]+.vb.kb{right:calc(16px + var(--sr));top:calc(56px + var(--st));height:38px;pointer-events:none}.vb[hidden]{display:none}
 /* who is talking */
 .vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
 .vt p{display:flex;align-items:center;gap:7px;margin:0;font:600 var(--fs-s)/1 var(--sans);color:var(--ink);text-shadow:0 1px 3px #000,0 0 10px #000;animation:chIn .15s ease both}
 .vt svg{width:15px;height:15px;fill:none;stroke:var(--em2);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(232,105,43,.8))}
-.vt p.me{color:var(--dim)}
 /* the panel */
 .chp{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:12;display:grid;grid-template-rows:auto minmax(0,1fr);background:linear-gradient(180deg,#0f100d,#080a08);border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) 16px;animation:chpIn .24s cubic-bezier(.2,.7,.2,1) both;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 @keyframes chpIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
@@ -1448,7 +1448,7 @@ html.calm #chT.new svg{animation:none}
 .chwho{padding:0;min-height:0;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;text-align:left}.chwho:hover,.chwho:focus-visible{text-decoration:underline;text-underline-offset:3px}.chm.me .chmh b{color:var(--dim)}
 .chmh time{margin-left:auto;font-size:var(--fs-xs);color:var(--dim);opacity:.7}
 .chtag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb6c9}
-.chm.dead p{color:#c8d3dc}.chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
+.chm.wait p{opacity:.55}.chm small,.chb small{display:block;font-size:var(--fs-xs);color:var(--em2)}.chm.bad p{text-decoration:line-through;text-decoration-color:rgba(232,105,43,.6);opacity:.7}
 .chcw{display:grid;gap:4px}
 .chcomp{display:flex;gap:8px}
 .chin{flex:1;height:var(--hit);padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.45);outline:0;font:var(--fs-m) var(--sans)}
@@ -1555,7 +1555,6 @@ html.calm #mwC{transition:opacity .4s}
 .phbat::after{content:'';position:absolute;right:-.24em;top:25%;height:50%;width:.16em;background:#2a1505}
 .phbat b{width:.32em;background:#2a1505}
 .phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.18em .55em;line-height:1.1}
-.phh.dead{background:#4a3a2c;color:#e9d9b8}
 .phh.dm{background:#3a2410}
 /* a private message waiting, while the game's are shown: a line to open it */
 .phw{all:unset;cursor:pointer;display:block;font:700 .74em/1.2 var(--mono);padding:.22em .55em;background:rgba(42,21,5,.16);border-bottom:.1em dashed rgba(42,21,5,.5);color:#2a1505;animation:phIn .18s steps(3) both}
@@ -1567,7 +1566,6 @@ html.calm #mwC{transition:opacity .4s}
 .phm1{align-self:flex-start;max-width:90%;border:.1em solid #2a1505;border-radius:.6em .6em .6em .15em;padding:.14em .42em .18em;background:rgba(255,236,186,.28);overflow-wrap:anywhere;animation:phIn .18s steps(3) both}
 .phm1 b{display:block;font-size:.76em;letter-spacing:.02em;opacity:.8;margin-bottom:.06em}
 .phm1.me{align-self:flex-end;background:#2a1505;color:#f6d690;border-radius:.6em .6em .15em .6em}
-.phm1.dead{border-style:dashed;background:rgba(255,236,186,.12)}
 .phm1.wait{opacity:.62}
 .phm1.bad{border-color:#7a1d06}.phm1 small{display:block;font-size:.72em;color:#f3a37a}.phm1:not(.me) small{color:#7a1d06}
 @keyframes phIn{from{opacity:0;transform:translateY(.4em)}}
@@ -12379,7 +12377,7 @@ function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
   if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||e.nvg)continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=e.ap?e.ap.h:1;for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):ISZ[e.tool.k]||1;const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:IM[e.tool.k]||e.tool.k,p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
- const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held is put away meanwhile */if(phU&&h.r=='tool'&&i==phHand(e)||typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;
+ const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e)){phBelt(e,i,P,props);continue}if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
   else props.push({m:IM[it.k]||it.k,p:H,q:dirQ(g),s:ISZ[it.k]?[.085,.07,.08]:undefined,ts:1})}
  if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
@@ -17181,7 +17179,9 @@ setTimeout(() => { for (const k of Object.keys(ACHS.c)) achCheck(k); achCheck('a
    - Personal details (phone numbers, emails, addresses, links, handles on other apps) are stopped before sending
      (piiFind, 71-filter) and again by the server. Other people's lines show through the family-friendly filter.
    - Mute and block per person (96f-chat-panel); muted lines never show.
-   - During a night the dead talk among themselves: their lines reach only the dead (and everyone on the results).
+   - Once you die you neither write nor talk until the night is over (or you are back on your feet, in modes where you
+     come back), and nothing in the chat says who is dead: you find that out in the woods (owner msg 132). The server
+     holds to it too (the host's 'lob' lists the dead).
    - During a night the monsters never chat (owner msg 94): no chat, no quick line, no voice, and they do not read or
      hear the hunters; their roar is their only voice. The server enforces it too (the host's 'lob' lists them).
    - In a night the chat is a worn old phone in your hand (96h-phone); in the menus of a game, the panel (96f).
@@ -17208,14 +17208,13 @@ function pplSet(id, k, v) {
   const keys = Object.keys(PPL.m); if (keys.length > 300) for (const x of keys.sort((a, b) => (PPL.m[a].at || 0) - (PPL.m[b].at || 0)).slice(0, keys.length - 300)) delete PPL.m[x];
   store.set('ppl', PPL.m);
 }
-/* in a night and dead (watching): your lines go to the dead only */
+/* in a night and dead, or only watching: no chat, no voice, no phone (owner msg 132) */
 const chatNight = () => typeof G != 'undefined' && !!G.setup && G.phase != 'menu' && !G.winner && (G.phase == 'play' || G.phase == 'cut');
-const chatDead = () => chatNight() && !!G.me && !alive(G.me);
+const chatDead = () => chatNight() && (!G.me || !alive(G.me));
 /* I play a monster in this night: no game chat, no voice, no phone (owner msg 94) */
 const chatMon = () => chatNight() && !!G.me && !!G.me.mon;
-const chatCanSee = k => k != 'dead' || !chatNight() || !G.me || !alive(G.me);
-/* the host tells the server who is dead or watching in a night ('lob'), so the server itself keeps the dead's lines
-   from the living (a changed page cannot read them): everyone in the game without a living person */
+/* the host tells the server who is dead or watching in a night ('lob'), so the server itself refuses their lines
+   (a changed page cannot send them): everyone in the game without a living person */
 function chatDeadIds() {
   if (!chatNight() || !G.ents) return [];
   return LB.players.filter(p => { const e = p.id == Net.id ? G.me : G.ents.find(e => e.own == p.id); return !e || !alive(e) }).map(p => p.id);
@@ -17231,6 +17230,7 @@ setInterval(() => {
   const k = chatDeadIds().join() + '|' + chatMonIds().join();
   if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
 }, 400);
+const CHAT_OUT = 'You can talk again when the night is over.';
 /* can I chat in this game right now, and if not, why */
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
@@ -17239,6 +17239,7 @@ function chatWhy() {
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
   if (!vcs('chat')) return 'Game chat is off in Settings.';
+  if (chatDead()) return CHAT_OUT;
   return '';
 }
 function chatAdd(o) {
@@ -17253,14 +17254,14 @@ function chatSend(text) {
   const x = limitText(text, CHAT_MAX); if (!x) return '';
   const p = piiFind(x);
   if (p) return 'Not sent: that looks like ' + p.why + '. Personal details stay out of chat, to keep everyone safe.';
-  const n = 'c' + (++CHAT.seq).toString(36) + rid(3), k = chatDead() ? 'dead' : 'all';
-  chatAdd({me: 1, id: Net.id, name: cleanName(ME.name) || 'You', x, k, n, st: 'send'});
-  Net.send('chat', {x, k, n});
+  const n = 'c' + (++CHAT.seq).toString(36) + rid(3);
+  chatAdd({me: 1, id: Net.id, name: cleanName(ME.name) || 'You', x, k: 'all', n, st: 'send'});
+  Net.send('chat', {x, k: 'all', n});
   setTimeout(() => { const l = CHAT.L.find(l => l.n == n); if (l && l.st == 'send') { l.st = 'err'; l.err = 'Not sent: no answer from the server.'; chatChanged() } }, 8000);
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  fast: 'Slow down a little.', dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
@@ -17268,9 +17269,9 @@ Net.on.chat = m => {
     chatChanged(); return;
   }
   if (m.code != chatGame() || ageState() != 'a' || !vcs('chat') || chatMon()) return;
-  if (pplGet(m.from, 'mc') || !chatCanSee(m.k)) return;
+  if (pplGet(m.from, 'mc')) return;
   const w = chatWho(m.from);
-  chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: m.k == 'dead' ? 'dead' : 'all', at: Date.now()});
+  chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: 'all', at: Date.now()});
   if (!chpOpen('game') && !(typeof phNight == 'function' && phNight()) && typeof sfx == 'function' && AU.ctx) sfx('click', null, .25);   // in a night the phone beeps (96h)
 };
 /* a new game, or none: the old game's chat is gone */
@@ -17300,9 +17301,8 @@ function chatFeed(l) {
   /* never over the game (owner msg 116): in a night the phone has it (96h), behind the chat button's number (96f) */
   if (chatNight()) { if (typeof phLine == 'function') phLine(l); return }
   const f = $('chF'); if (!f || !vcs('feed') || chpOpen()) return;
-  const p = el('p', 'chl' + (l.k == 'dead' ? ' dead' : '') + (l.me ? ' me' : ''));
+  const p = el('p', 'chl' + (l.me ? ' me' : ''));
   p.append(el('b', null, l.name), document.createTextNode(' ' + chatText(l)));
-  if (l.k == 'dead') p.prepend(el('i', null, 'dead '));
   f.append(p); while (f.children.length > 6) f.firstChild.remove();
   setTimeout(() => p.classList.add('old'), 9000); setTimeout(() => p.remove(), 11000);
 }
@@ -17311,8 +17311,7 @@ function chatQuick(on) {
   const q = $('chQ'), i = $('chQi');
   if (on) {
     const why = chatWhy(); if (why) { toast(why, 4); return }
-    CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = chatDead() ? 'Only the dead hear you' : 'Enter to send, Esc to cancel';
-    q.classList.toggle('dead', chatDead());
+    CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = 'Enter to send, Esc to cancel';
     if (typeof IN != 'undefined') IN.d = {};
     setTimeout(() => i.focus({preventScroll: true}), 0);
   } else { CHAT.quick = false; q.hidden = true; i.blur(); $('chQh').textContent = '' }
@@ -17668,6 +17667,8 @@ function dmWhy(f) {
   if (Net.kind != 'online' || !ACCT.ready) return 'Messages need the game server. Waiting for it...';
   if (!vcs('dm')) return 'Messages with friends are off in Settings.';
   if (!dmCan()) return 'This browser cannot encrypt messages.';
+  /* dead in the night they are still in: no telling them from beyond (owner msg 132) */
+  if (chatDead() && f.fc && LB.players.some(p => p.fc == f.fc && p.id != Net.id)) return CHAT_OUT;
   return '';
 }
 async function dmSend(id, text) {
@@ -17733,6 +17734,12 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22f', date: '2026-12-22', title: 'Tap to talk', items: [
+    'You can now tap once to start talking and tap again to stop. Choose Hold, Tap or Open mic in Settings, Voice and chat.',
+    'The mic button shows when you are talking. Nothing else pops up on your screen.',
+    'Open your phone and you see your character take it out, in third person too. With both hands full, your axe hangs at your belt meanwhile.',
+    'The dead do not chat, and the chat never says who is dead. You find that out in the woods.'
+  ]},
   {id: '2026-12-22e', date: '2026-12-22', title: 'Messages wait on your phone', items: [
     'A new message shows as a number on your chat button. Open the phone to read it.',
     'Want to see messages as they come in? Turn on "Show new messages during a night" in Settings, Voice and chat.',
@@ -18125,21 +18132,22 @@ if (!window.__T) setTimeout(newsWatch, 1500);
    - Who hears whom in a night: the living hunters are heard by the other people near them; a monster (any kind,
      alive or dead) is not a voice participant at all (owner msg 94: "they roar and that's it"): its voice is off for
      the night, it does not hear the hunters, and every page hangs up on it until the results (the server also
-     refuses voice signalling to and from it); the dead talk among the dead and still hear the living from where
-     they watch.
-   - Push to talk (default; B, or the mic button on a phone) or an open mic that sends while you speak. Mute yourself,
+     refuses voice signalling to and from it); the dead say nothing until the night is over (owner msg 132) and still
+     hear the living from where they watch.
+   - Hold to talk (default; B, or the mic button on a phone), tap to start and tap to stop (owner msg 130), or an open
+     mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
    - What you would not be heard by is not even sent (the track is taken off that connection). */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, track: null, talk: false, ptt: false, open: false, selfMute: false, level: 0, floor: .004,
   ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
 const VOICE_R = 40;                       // metres: beyond this you hear nobody
 const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.own == id) || null : null);
-/* may speaker s be heard by listener l right now: 'flat' (lobby, the dead), 'near' (in the woods) or '' */
+/* may speaker s be heard by listener l right now: 'flat' (lobby, results), 'near' (in the woods) or '' */
 function vRule(s, l) {
   if (!chatNight()) return vcs('lobby') ? 'flat' : '';
-  const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es), lDead = !et || !alive(et);
+  const es = vEnt(s), et = vEnt(l), sDead = !es || !alive(es);
   if (es && es.mon || et && et.mon) return '';   // monsters neither talk nor hear (owner msg 94)
-  if (sDead) return lDead ? 'flat' : '';
+  if (sDead) return '';
   return 'near';
 }
 const vHead = e => [e.pos[0], e.pos[1] + (e.mon ? 2.0 : e.state == 'crawl' || e.state == 'down' ? .5 : 1.55), e.pos[2]];
@@ -18249,7 +18257,7 @@ function vLevel() {
 let vHold = 0;
 function vTalkTick() {
   const m = VC.mic; let talk = false;
-  if (m && VC.live && !VC.selfMute && !document.hidden) {
+  if (m && VC.live && !VC.selfMute && !document.hidden && !chatDead()) {
     const lv = VC.level = vLevel();
     if (vcs('mode') == 'open') {
       VC.floor = lv < VC.floor ? VC.floor * .85 + lv * .15 : Math.min(.03, VC.floor * 1.0012);   // the room's own noise: drops at once, creeps up (so talking on and on never mutes you)
@@ -18395,15 +18403,18 @@ function voiceStop() {
   for (const id of [...VC.peers.keys()]) vDrop(id);
   VC.vs = {}; VC.fail = {}; vMicStop(); VC.ptt = false; VC.talk = false; vMeUI(); vListUI();
 }
-/* push to talk: the key (held), the phone's mic button (held), or in open-mic mode the button mutes you */
+/* the key or the mic button: held to talk; tapped to start and tapped to stop (mode 'tap'); with an open mic the button mutes you */
 async function vPttDown() {
+  if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
+  if (chatDead()) { toast(CHAT_OUT, 4); return }
   VC.micNo = false;
   if (!VC.live) { const w = voiceWhy(); if (w) { toast(w, 4); return } voiceStart() }
   if (vcs('mode') == 'open') { VC.selfMute = !VC.selfMute; if (!VC.selfMute) await vMic(); vMeUI(); return }
   if (!await vMic()) return;
   VC.ptt = true; vTalkTick();
 }
-function vPttUp() { if (vcs('mode') != 'open') { VC.ptt = false; vTalkTick() } }
+function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
+function vPttEnd() { VC.ptt = false; vTalkTick(); vMeUI() }
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
@@ -18412,7 +18423,7 @@ addEventListener('keydown', e => {
   vPttDown();
 }, true);
 addEventListener('keyup', e => { if (e.code == pttKey()) vPttUp() }, true);
-addEventListener('blur', () => { if (VC.ptt) vPttUp() });
+addEventListener('blur', () => { if (VC.ptt) vPttEnd() });   // away from the game: never left talking
 
 /* ---------- every 50 ms: who may hear whom, from where, through what ---------- */
 /* walls between two points: the barn and cabin walls they cross (each structure's wall segments, in its own frame) */
@@ -18636,11 +18647,11 @@ function chpGame(B) {
   if (!CHAT.L.length) log.append(el('p', 'chempty', !chatGame() ? 'Join a game with other people to chat with them.' : why ? '' : 'Nothing said yet. Say hello to the others in this game.'));
   let last = '';
   for (const l of CHAT.L) {
-    const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
+    const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
     if (l.id != last) {
       const h = el('div', 'chmh');
       /* a name opens that person's menu (add friend, block, report) */
-      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } if (l.k == 'dead') h.append(el('span', 'chtag', 'dead')); h.append(el('time', null, chTime(l.at))); r.append(h) }
+      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
     if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
@@ -18656,9 +18667,9 @@ function chpGame(B) {
     else if (chatGame()) B.append(chpNote(why, btn));
     return;
   } else {
-    B.append(chpComposer('g', chatDead() ? 'Say something to the dead' : 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
+    B.append(chpComposer('g', 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
   }
-  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked. Tap a name to block or report.' + (chatNight() ? ' The dead only talk to the dead.' : '')));
+  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked. Tap a name to block or report.'));
 }
 const dmLast = id => { const T = dmThread(id); return T[T.length - 1] };
 function chpFriends(B) {
@@ -18715,10 +18726,10 @@ function chpVoice(B) {
     const row = (label, c) => { const r = el('div', 'chvr'); r.append(el('span', null, label), c); return r };
     me.append(row('Voice chat', seg('Voice chat', [[1, 'On'], [0, 'Off']], vcs('voice') ? 1 : 0, v => vcSet('voice', v))));
     if (vcs('voice')) {
-      me.append(row('Talk', seg('Talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false; if (v == 'open' && VC.live) vMic() })));
+      me.append(row('Talk', seg('Talk', VMODES, vcs('mode'), v => { vModeSet(v); if (v == 'open' && VC.live) vMic() })));
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : 'Hold ' + (DEV == 'touch' ? 'the mic button' : keyName(pttKey())) + ' to talk.';
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'Your microphone is muted.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (vcs('mode') == 'tap' ? 'Tap' : 'Hold') + ' the mic button' : (vcs('mode') == 'tap' ? 'Press ' : 'Hold ') + keyName(pttKey())) + ' to talk' + (vcs('mode') == 'tap' ? ', and again to stop.' : '.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -18734,7 +18745,7 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and the dead only talk to the dead. Voice goes straight between players, encrypted.'));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players, encrypted.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
@@ -18813,7 +18824,7 @@ function chatButtons() {
   }
   $('chBn').textContent = n; $('chBn').hidden = !n;
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
-  const play = typeof playing == 'function' && playing() && !paused && $('pause').hidden;
+  const play = !chatDead() && typeof playing == 'function' && playing() && !paused && $('pause').hidden;
   /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
      with the key that takes the phone out. Never the words themselves (owner msg 116) */
   const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey());
@@ -18823,27 +18834,33 @@ function chatButtons() {
   const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
   N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', tn ? 'Chat, ' + tn + ' new' : 'Chat');
   /* the mic button: phones during a night; everyone in the lobby and on the results */
-  V.hidden = !VC.live || panel || busy || !(play && DEV == 'touch');
+  /* ... and with a keyboard or a controller while you are talking: the button is what says so (owner msg 130) */
+  V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk;
+  V.classList.toggle('kb', DEV != 'touch');
   V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
 }
+const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
+function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }
 function vMeUI() {
   const V = $('vB'), M = $('vM'); if (!V) return;
   const open = vcs('mode') == 'open', muted = open && VC.selfMute;
+  const tap = vcs('mode') == 'tap', say = open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
+  const lab = open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : tap ? VC.ptt ? 'Stop talking' : 'Start talking' : 'Hold to talk';
   V.classList.toggle('on', VC.talk); V.classList.toggle('muted', muted);
   M.classList.toggle('on', VC.talk); M.classList.toggle('muted', muted);
-  M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + (open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey())) + '</span>';
-  M.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
-  V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + (open ? muted ? 'Muted' : VC.talk ? 'Talking' : 'Mic on' : VC.talk ? 'Talking' : DEV == 'touch' ? 'Hold to talk' : 'Hold ' + keyName(pttKey())) + '</span>';
-  V.setAttribute('aria-label', open ? muted ? 'Unmute your microphone' : 'Mute your microphone' : 'Hold to talk');
+  M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
+  M.setAttribute('aria-label', lab);
+  V.innerHTML = svg(muted ? 'micx' : 'mic') + '<span id="vBt">' + say + '</span>';
+  V.setAttribute('aria-label', lab);
   vListUI(); chatButtons();
 }
-/* names of the people whose voice reaches you while they talk (and you) */
+/* names of the people whose voice reaches you while they talk */
 function vListUI() {
   const T = $('vT'); if (!T) return;
   const rows = [], night = chatNight();
-  /* never during a night (owner msg 121): you hear people or you do not. Only your own open microphone shows */
-  if (VC.live && VC.talk) rows.push(['You', 'me']);
+  /* never during a night (owner msg 121): you hear people or you do not. Your own talking shows on the mic button, for
+     you and nowhere else (owner msg 130) */
   if (!night) for (const P of VC.peers.values()) if (P.talk) rows.push([chatWho(P.id).name, '']);
   T.textContent = '';
   for (const [n, c] of rows) { const r = el('p', c); r.innerHTML = svg('mic'); r.append(el('span', null, n)); T.append(r) }
@@ -18883,8 +18900,8 @@ function drawVoiceSet(p) {
   else {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
-      p.append(segCtl('How you talk', [['ptt', 'Push to talk'], ['open', 'Open mic']], vcs('mode'), v => { vcSet('mode', v); VC.selfMute = false }, 'Push to talk sends only while you hold the key or the mic button. An open mic sends whenever you speak.'));
-      p.append(setRow('Push to talk key', keyCapBtn('key', pttKey), 'Hold it to talk. On a phone, hold the mic button.'));
+      p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'Hold: you are heard while you hold the key or the mic button. Tap: once to start, once more to stop. Open mic: whenever you speak.'));
+      p.append(setRow('Talk key', keyCapBtn('key', pttKey), 'On a phone, use the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
         btnCtl('Hear how you sound', VC.test ? 'Listening...' : 'Test', () => vTest(), 'Speak for three seconds, then hear yourself as the others will.', svg('mic')),
@@ -19145,8 +19162,8 @@ function phTo(id) {
 }
 /* a line came in (or went out). In a night its words show on the phone alone, and only while it is in your hand */
 function phLine(l) {
-  if (!phNight() || chatMon()) return;
-  if (!l.me) { phNew(!PH.thread); phPop(l.name + (l.k == 'dead' ? ' (dead)' : ''), chatText(l)) }
+  if (!phNight() || chatMon() || chatDead()) return;
+  if (!l.me) { phNew(!PH.thread); phPop(l.name, chatText(l)) }
   if (PH.st != 'down' && !PH.thread) CHAT.unread = 0;
   phDraw();
 }
@@ -19179,10 +19196,8 @@ function phDraw() {
   const L = $('phL'); if (!L || $('ph').hidden && PH.st == 'down') return;
   /* the game's messages, or a friend's private (end to end encrypted) messages that came in during the night (96c) */
   const th = PH.thread, f = th && typeof frById == 'function' && frById(th), fn = th ? cleanName(f && f.name) || 'A friend' : '';
-  const dead = !th && chatDead();
   const lines = th ? dmThread(th).slice(-24).map(l => ({...l, id: l.me ? 'me' : th, name: fn, k: 'dm'})) : CHAT.L.slice(-24);
-  $('phH').textContent = th ? fn + ' (private)' : dead ? 'The dead only' : 'Messages';
-  $('phH').classList.toggle('dead', dead);
+  $('phH').textContent = th ? fn + ' (private)' : 'Messages';
   $('phH').classList.toggle('dm', !!th);
   /* a private message waiting while you read the game's shows as a line that opens it; the same line leads back */
   const wait = !th && phWaiting(), nm = id => { const w = frById(id); return cleanName(w && w.name) || 'a friend' };
@@ -19195,8 +19210,8 @@ function phDraw() {
     if (!lines.length) L.append(el('p', 'phe', th ? 'Write to ' + fn + '. Only they can read it.' : 'No messages yet.'));
     let last = '';
     for (const l of lines) {
-      const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-      if (!l.me && l.id != last) b.append(el('b', null, l.name + (l.k == 'dead' ? ' (dead)' : '')));
+      const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
+      if (!l.me && l.id != last) b.append(el('b', null, l.name));
       last = l.id;
       b.append(el('span', null, chatText(l)));
       if (l.st == 'err') b.append(el('small', null, l.err || 'Not sent.'));
@@ -19216,7 +19231,7 @@ function phDraw() {
   $('phC').hidden = pad;
   const typing = PH.st == 'type', v = $('phI').value;
   $('phC').classList.toggle('on', typing);
-  $('phI').placeholder = typing ? (dead ? 'To the dead...' : 'Write a message') : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
+  $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
   $('phN').textContent = typing ? Array.from(v).length + '/' + CHAT_MAX : '';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
@@ -19468,8 +19483,9 @@ Net.on.phl = m => {
 /* who has a lit phone now (a lit one not heard of for 5 s is put away) */
 function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
 /* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp). Others
-   see you do it; your own figure keeps what it carries, only the big handset floats up (owner msgs 117, 119) */
-function phUpOn(e) { return !phIsMe(e) && phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
+   see you do it, and in third person so do you: your figure takes it out while the big handset floats up beside it with
+   no hand of its own (owner msgs 117, 119, 130) */
+function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
    thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
 function phHand(e) {
@@ -19487,6 +19503,14 @@ function phProp(e, props, P) {
   const x = cross(g, z), p = madd(madd(H, g, .035), z, .018);
   props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
   e.phP = p;   // where its glow is (below)
+}
+/* both hands were full: the tool the phone took the place of hangs at the belt on that side, its head up at the hip and
+   the handle down the thigh; a handgun points down as in a holster; a rock goes in the pocket */
+function phBelt(e, i, P, props) {
+  const t = e.tool; if (!t || !P.pel || e.state != 'ok' || /rock|boulder/.test(t.k)) return;
+  const f = norm([P.fw[0], 0, P.fw[2]]), sd = i ? 1 : -1, r = [-f[2] * sd, 0, f[0] * sd], gun = t.k == 'revolver', w = (e.ap && e.ap.h || 1) * .19;
+  const g = norm(gun ? [f[0] * .12, -1, f[2] * .12] : add([0, 1, 0], add(mul(f, .22), mul(r, .1))));
+  props.push({m: t.k, p: add(P.pel, add(mul(r, w), gun ? mul(f, .02) : mul(g, -.5))), q: dirQ(g), ts: 1});
 }
 function phMesh() {
   const m = new Mesh();
