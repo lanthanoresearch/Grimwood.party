@@ -83,3 +83,4 @@
   and were too noisy to compare. Measure again on a quiet machine, and on a real phone, before calling rain and storm within 10%.
 - Soaked ground: the glint of a lamp on it is that of a film of water (`wxWetten` sp .04). It was three times that, and a torch turned the ground at
   your feet to pale sand. Puddles draw lamps once, as a mirror.
+- The morning after (sunrise, results, history) follows from the weather at the end of the night: 31b `wxMorning`; see end-of-night.md.

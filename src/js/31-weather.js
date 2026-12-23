@@ -169,7 +169,9 @@ function wxApply(cam, dt) {
   const W = wxAt();
   const k = night ? smooth(.6, 1, env.dk) : 0;
   WX.k = k;
-  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = WX.gc = WX.nb = WX.nf = 0; WX.adapt = WX.sk = 1; WX.vis = 0; return }
+  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = WX.gc = WX.nb = WX.nf = 0; WX.adapt = WX.sk = 1; WX.vis = 0;
+    if ((ph == 'rise' || ph == 'res') && !window.DAY) { WX.gf = .020 * smooth(.1, .9, W.f); WX.gc = .5 * smooth(.25, 1, W.f) }/* mist in the hollows, the morning after rain or fog (31b wxMorning) */
+    return }
   const a = WX.mvA, m = lerp(1, a, k), lv = darkLv(), ak = lerp(1, lv.amb, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,

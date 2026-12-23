@@ -40,3 +40,25 @@ you can kind of hover around them and view them and stuff like that, and it's re
 ## Proof
 - Node: rest poses at the end of a night equal those shown, on the host, a client and from the history, for 20 nights (with rivers, buildings, torn bodies, two monsters).
 - LOOK: frame sequences of the dive, three bodies each from eight sides (woods, building, river), 16 people, everyone alive, everyone dead, at 844x390, 390x844, 1280x720.
+
+## Built (how it works)
+- `src/js/92c-night-kept.js`: the night kept. The host writes down how everything lies once it has stopped moving (`keptPack`) and sends it once (`rest`, docs/PROTOCOL.md);
+  every page lays its bodies by that record (`keptApply`, a few a frame while the map covers them). About 0.7 KB a body. The latest 14 nights keep their record and paths on
+  the device (`kn_<when>`); older ones, and nights saved before this, open as the map only.
+- `src/js/92b-night-map.js`: the map (paths, places, marks that fan out). `src/js/92d-orbit.js`: the one orbit camera (`OC`), also for watching the others after you die.
+- `src/js/92e-end-screen.js`: the screen (`EN.mode`: map, fly, look), the flight between map and woods, what is made ready behind the map, the morning light, mist and birds.
+- The map's land (92b `nmLand`): the ground is the terrain shader's own colour drawn from above (30-render TFS `uFlat`, read back without waiting), lit by the slopes, water by its
+  true depth; each tree is a picture of its own model from above (`nmCrown`, once per kind). The 300 m round whoever is flown to are drawn again finer (`endNear`). In the air
+  real trees stand at least 80 m out on every quality (`enTrees`), so the drawing gives way above the treetops.
+- Seeing them: `src/js/92f-end-light.js` measures how light it is round whoever is looked at and sets the exposure from it, with a soft light over them; 92d `orbSee` says what
+  fades (30-render `uSee`, `seePlant`): plants between the lens and them, a post, and in flight the roof and walls of their house. Morning water is clear (33-water `uClr`).
+- The heading's height is measured (`endHead`), also unseen during the sunrise, and the map keeps out of it; the date takes the longest form that fits its line.
+- Torn in half: 41-ragdoll `ragPart` slides the lower half out from under the chest; the two halves are drawn apart (13-charshader `uTorn`).
+- Tests: `scripts/test-end-night.mjs` (Node, 20 nights), `scripts/test-end-ui.mjs` (mouse, keys, touch, controller, calm), pictures: `scripts/shots-end-night.mjs`.
+
+## With the edge of the world and the weather
+- Over the edge there is no body to look at. The list says "Fell off the world"; the mark lies on the map where they went over, and the flight comes down on the land there,
+  behind the lip, looking out where they fell (92d `orbLip`, `orbSubject.lip`). Nobody's body is drawn or recorded below `KEPT_DEEP` (92c `keptGone`). What lies under the edge
+  (the sky below, its sound) is for those who stand there while a night runs: the morning shows mist, never that.
+- The morning follows from the weather the night ended in (31b `wxMorning`, `wxMorn`), the same for everyone and in the history: rain dies away within the sunrise and leaves the
+  ground, clothes and leaves wet with drips and puddles, fog and rain leave mist, a closed sky a softer sun. Rain has washed blood that lay in it thinner (`keptPack`).

@@ -1,0 +1,97 @@
+/* ===== The end of the night (92e-end-screen): the map fills the screen, the list beside it, then each of them ===== */
+#end{display:block;padding:0;overflow:hidden;background:#161b14;pointer-events:auto;animation:none;touch-action:none}
+#end.look,#end.fly{background:none}
+#enM,.enz{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#enK{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+#end.fly #enK,#end.look #enK{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+/* a mark: their colour, an X, a figure or claws, with a dark edge so it reads on snow, earth and water alike */
+.enm{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:auto;color:var(--c);transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
+.enm svg,.eng svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.enm .o,.eng .o{stroke:rgba(8,8,6,.92);stroke-width:7}
+.enm.live svg{stroke-width:2.6}.enm.live .o{stroke-width:6}
+.enm.mon svg{width:32px;height:32px}
+.enm.live:not(.mon)::before{content:'';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,170,.38),rgba(255,226,170,0) 70%)}
+.enm span{position:absolute;font:600 13px/18px var(--sans);color:#f6efe0;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 8px rgba(0,0,0,.9);pointer-events:none;visibility:hidden}
+.enm[data-s=r] span{left:36px;top:11px}.enm[data-s=l] span{right:36px;top:11px}.enm[data-s=b] span{top:35px;left:50%;transform:translateX(-50%)}.enm[data-s=t] span{bottom:35px;left:50%;transform:translateX(-50%)}
+.enm[data-s=r] span,.enm[data-s=l] span,.enm[data-s=b] span,.enm[data-s=t] span{visibility:visible}
+#enK.one .enm:not(.on){opacity:.42}
+.enm.on{z-index:3;transform:scale(1.3)}.enm.on span{visibility:visible;font-size:12px}.enm.on:not([data-s=l],[data-s=b],[data-s=t]) span{left:36px;top:11px}
+.enm:focus-visible{outline-offset:-3px}
+/* the panel: who won, everybody, and the way on */
+#end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start;background:linear-gradient(90deg,rgba(9,11,8,0),rgba(9,11,8,.8) 26px,rgba(9,11,8,.93) 90px)}
+#end .rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+#end h1{font-size:clamp(38px,4.4vw,62px)}#es{font-size:17px}
+#tbl{max-height:none}
+#tbl .rw{padding-left:44px;position:relative;border-left:0}
+.eng{position:absolute;left:10px;top:9px;width:24px;height:24px;color:var(--c)}.eng svg{width:24px;height:24px}.eng .o{stroke-width:6}
+.rw.mon .eng svg{width:26px;height:26px}
+#tbl .rw[aria-pressed=true]{background:rgba(236,229,214,.13);box-shadow:inset 2px 0 0 var(--c)}
+/* chat and voice: icons in the corner (in the row of buttons they would push the way on off a phone) */
+#end .chdock{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr));z-index:4;margin:0;gap:6px}
+#end .chdock .sm{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#end .chdock .sm span{display:none}
+#end .rp:has(.chdock:not([hidden])) :is(#ek,h1){padding-right:96px}
+/* people's rows: an AI's profile button is its badge, a person's an icon; Add friend keeps its words, under how it went for them */
+#end .rwf.ai .rwfa{top:0;bottom:0}#end .rwf.has.ai>.rw{padding-right:58px}#end .rwf.has.ai>.rw .rs{padding-right:0}#end .rwf.ai .rwfa .rwp>span:not(.aibadge){display:none}#end .rwf.ai .rwfa .rwp{padding:0 10px;min-width:38px;justify-content:center}
+#end .rwf.has:not(.ai)>.rw{padding-bottom:18px}
+#end .rwf:not(.ai) .rwp{padding:0 10px}#end .rwf:not(.ai) .rwp>span{display:none}#end .rwf.has:not(.ai)>.rw .rs{padding-right:164px}
+/* with one of them: only their line, the way back to the map, the next and the one before, and the way on */
+#end.look::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(30%,150px);background:linear-gradient(0deg,rgba(5,7,5,.66),rgba(5,7,5,0));pointer-events:none;z-index:0;animation:fade .5s both}
+#end.look .rp{top:auto;left:auto;width:auto;background:none;padding:0 calc(20px + var(--sr)) calc(18px + var(--sb)) 0;display:block;z-index:2}
+#end.look .rp>:not(.row){display:none}
+#end.look .row{animation:fade .5s both;justify-content:flex-end;flex-wrap:nowrap;margin:0}
+#end.look .row .big{font-size:18px;min-height:42px;padding:0 18px}
+#enL{position:absolute;left:calc(24px + var(--sl));bottom:calc(18px + var(--sb));max-width:min(620px,54vw);z-index:2;pointer-events:none;animation:fade .5s both;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8)}
+.enw{pointer-events:auto;font:400 34px/1.1 var(--serif);color:var(--ink);text-align:left;padding:4px 0;border-bottom:2px solid transparent;text-shadow:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.enw:not(:disabled){border-bottom-color:var(--c)}.enw:disabled{cursor:default}
+#enT{font-size:16px;line-height:1.35;margin-top:4px;color:#e6dfcf}
+#enB{position:absolute;left:calc(16px + var(--sl));top:calc(14px + var(--st));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;background:rgba(10,12,9,.66);animation:fade .4s both}
+#enB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+/* the sides of the screen: the one before, the next one (here, and while watching the others after you die) */
+.edgeb{position:absolute;top:22%;height:50%;width:84px;z-index:2;display:grid;place-items:center;color:var(--ink);opacity:.62;transition:opacity .15s;animation:none}
+#spP,#spN{position:fixed;z-index:6}
+.edgeb{-webkit-mask-image:linear-gradient(180deg,transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(180deg,transparent,#000 35%,#000 65%,transparent)}
+.edgeb svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
+#enP,#spP{left:var(--sl);background:linear-gradient(90deg,rgba(6,8,6,.5),rgba(6,8,6,0))}#enN,#spN{right:var(--sr);background:linear-gradient(270deg,rgba(6,8,6,.5),rgba(6,8,6,0))}
+.edgeb:hover,.edgeb:active,.edgeb:focus-visible{opacity:1}
+@media (max-height:500px),(max-width:620px){#end .rwf.has:not(.ai)>.rw{padding-bottom:22px}#end .rwf.has:not(.ai)>.rw .rs{padding-right:146px}}
+/* a phone held sideways */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #end .rp{padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) 26px;gap:5px;height:auto;align-content:start}
+ #end h1{font-size:clamp(24px,8.4vh,38px)}#es{font-size:13px;line-height:1.25}
+ #tbl .rw{padding:6px 8px 6px 38px}.eng{left:7px;top:6px}.eng svg,.eng{width:21px;height:21px}
+ .enm span{font-size:12px}
+ #end:not(.look) .row{flex-wrap:nowrap;gap:8px}#end .row .big{font-size:18px;min-height:40px;padding:0 14px;white-space:nowrap}#end .row .sm{min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}#end .row .txt{font-size:14px;min-height:40px;white-space:nowrap}
+ #ek{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.1em}
+ #end.look .rp{padding:0 calc(12px + var(--sr)) calc(10px + var(--sb)) 0}#end.look .row{gap:6px}#end.look .row .big{font-size:16px;min-height:40px;padding:0 14px}
+ #enL{left:calc(18px + var(--sl));bottom:calc(8px + var(--sb));max-width:48vw}.enw{font-size:25px}#enT{font-size:13px;margin-top:1px}
+ .edgeb{width:72px}
+}
+/* a phone held upright (and any screen taller than it is wide): the heading, the map, the list under it */
+@media (max-aspect-ratio:4/5){
+ #end{background:#161b14}#end.look,#end.fly{background:none}
+ #end .rp,#end .rp:has(>#ewho:not([hidden])){left:0;width:auto;height:auto;display:flex;flex-direction:column;gap:3px;pointer-events:none;padding:calc(12px + var(--st)) 14px calc(12px + var(--sb));background:linear-gradient(180deg,rgba(9,11,8,.92),rgba(9,11,8,.72) calc(var(--enh,120px) - 34px),rgba(9,11,8,0) var(--enh,120px),rgba(9,11,8,0) calc(100% - var(--enb,300px) - 8px),rgba(9,11,8,.93) calc(100% - var(--enb,300px) + 22px))}
+ #end .rp>.row,#tbl{pointer-events:auto}
+ #end h1{font-size:clamp(30px,9.4vw,60px)}#es{font-size:14px;line-height:1.3}#ek{font-size:10px;margin:0}
+ #tbl{margin-top:auto;height:calc(var(--enb,300px) - 92px);flex:none;touch-action:pan-y}#end .row{margin-top:8px}
+ #tbl .rw{padding:8px 10px 8px 42px}
+ #end:not(.look) .row,#end.look .row{flex-wrap:nowrap;gap:8px;justify-content:center}#end .row .big{font-size:20px;min-height:46px;padding:0 18px;white-space:nowrap}#end .row .sm{min-height:46px;font-size:15px;padding:0 12px;white-space:nowrap}#end .row .txt{font-size:15px;white-space:nowrap}
+ #end.look .rp{display:block;padding:0 14px calc(12px + var(--sb));background:none}
+ #enL{left:14px;right:14px;bottom:calc(72px + var(--sb));max-width:none;text-align:center}.enw{font-size:30px;margin:0 auto}#enT{font-size:14px}
+ #end.look::after{height:190px}
+ .edgeb{top:26%;height:40%;width:60px}
+}
+@media (min-width:900px) and (max-aspect-ratio:4/5){#tbl .rw{padding:12px 14px 12px 50px}}
+/* the smallest phones, sideways */
+@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}}
+/* how it ended: a death in the red of the night, someone who lived in green, a monster without either */
+#tbl .rw.ok:not(.mon,.aw) .ra span{color:#b4cf8f}#tbl .rw.mon:not(.aw) .ra span{color:#cdbfa9}
+#ek{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* short messages ("Mara disconnected.") and the card of an achievement: at the lower edge of the map, never over the heading,
+   the list or the buttons; with one of them in view, the card at the top and the message over their name */
+body:has(#end:not([hidden])) #toast{bottom:calc(76px + var(--sb))}
+body:has(#end:not([hidden],.look,.fly)) #achT{top:auto;width:max-content;max-width:calc(100vw - 40px);bottom:calc(var(--enb,300px) + var(--sb) + 10px)}
+body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + var(--sb) + 10px)}
+@media (min-aspect-ratio:4/5){
+ body:has(#end:not([hidden],.look,.fly)) :is(#toast,#achT){left:calc(50vw - var(--enp,440px)/2);max-width:min(380px,calc(100vw - var(--enp,440px) - 40px));bottom:calc(12px + var(--sb))}
+ body:has(#end:not([hidden],.look,.fly)):has(#achT:not([hidden])) #toast{bottom:calc(74px + var(--sb))}
+}

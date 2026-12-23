@@ -78,7 +78,7 @@ const wxFill = (o, a, px) => { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; o[3] = px 
 const wxFl = () => wxAt().fl * min(1, 2.2 / (WX.adapt || 1));
 /* once a frame (wxTick): the numbers the shaders read */
 function wxDrawTick(cam, dt, on) {
-  const W = wxAt(), k = on || WXN.force ? 1 : 0, d = WX.wd;
+  const W = wxAt(), k = on || WXN.force || !window.DAY && (G.phase == 'rise' || G.phase == 'res')/* the morning after a wet night (31b) */ ? 1 : 0, d = WX.wd;
   WXN.uW[0] = d[0]; WXN.uW[1] = d[1]; WXN.uW[2] = W.w; WXN.uW[3] = W.ph;
   WXN.uF[0] = W.wet * k; WXN.uF[1] = W.r * k; WXN.uF[2] = wxFl() * k; WXN.uF[3] = Q.ms ? 0 : 1;
   WXN.uL[0] = cos(W.fa || 0) * .97; WXN.uL[1] = .22; WXN.uL[2] = sin(W.fa || 0) * .97; WXN.uL[3] = WXN.uF[2];

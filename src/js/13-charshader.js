@@ -34,7 +34,9 @@ void main(){
  /* limbs (for cuts and severed parts) and how much of this is head */
  vec4 L=vec4(0);float hd=0.;mat4 m=mat4(0);
  for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];
-  if(uTorn>.5){if(cP.y<${HUMSPLIT.toFixed(3)}){if(b==1u||b==2u)b=0u;}else if(b==0u)b=1u;}
+  /* torn in two: each half is drawn with its own bones only, right up to the tear (a triangle across it, cloth above all,
+     would be stretched from one half to the other) */
+  if(uTorn>.5){if(b==0u||(b>=11u&&b<=16u))b=1u;}else if(uTorn<-.5){if(b>0u&&(b<11u||b>16u))b=0u;}
   if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
   if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   m+=uB[b]*w;}

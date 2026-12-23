@@ -200,6 +200,7 @@ function achToastNext() {
 /* top centre, below anything already there: the friend notification cards (#nc) and the context prompt (#tip) */
 function achToastPlace(now) {
   const T = $('achT'); if (T.hidden) return;
+  if (G.phase == 'res' && EN.mode == 'map') { T.style.top = ''; return }   // (over the edge of the map, off the heading: social6-end.css)
   const w = T.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;
   let y = 0;
   const avoid = r => { if (r.height > 0 && r.right > x0 - 8 && r.left < x1 + 8) y = max(y, r.bottom + 8) };

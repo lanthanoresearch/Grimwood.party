@@ -62,7 +62,7 @@ function aiProf(id, g) {
     p.tiles = [[k, k == 1 ? 'kill' : 'kills'], [e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered'], p.ok ? [round(100 * lf / max(1, ml)) + '%', 'life left'] : ['Dead', '']];
   } else {
     const lf = round(max(0, e.life)), ml = round(maxLife(e)) || 100;
-    p.fate = !p.ok ? dieTxt(e) : e.kst || e.state == 'held' ? 'In the monster\'s grip' : legs(e) < 2 ? 'Crawling, a leg gone' : lf > ml * .85 ? 'Alive, unhurt' : lf > ml * .4 ? 'Alive, hurt' : 'Alive, badly hurt';
+    p.fate = !p.ok ? e.how == 'fell' && rimOver(e.pos) ? 'Fell off the world' : dieTxt(e) : e.kst || e.state == 'held' ? 'In the monster\'s grip' : legs(e) < 2 ? 'Crawling, a leg gone' : lf > ml * .85 ? 'Alive, unhurt' : lf > ml * .4 ? 'Alive, hurt' : 'Alive, badly hurt';
     p.tiles = [[round(e.sd || 0), 'damage dealt'], [e.sh || 0, e.sh == 1 ? 'hit landed' : 'hits landed'], [km_(e.wl), 'on foot'], p.ok ? [lf, 'life left'] : [ck(e.deadAt || T), 'lasted']];
     const tl = e.tool && CARRY[e.tool.k]; if (p.ok && tl) p.hold = tl.name;
   }
