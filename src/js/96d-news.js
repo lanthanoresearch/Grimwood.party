@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22f', date: '2026-12-22', title: 'Tap to talk', items: [
+    'You can now tap once to start talking and tap again to stop. Choose Hold, Tap or Open mic in Settings, Voice and chat.',
+    'The mic button shows when you are talking. Nothing else pops up on your screen.',
+    'Open your phone and you see your character take it out, in third person too. With both hands full, your axe hangs at your belt meanwhile.',
+    'The dead do not chat, and the chat never says who is dead. You find that out in the woods.'
+  ]},
   {id: '2026-12-22e', date: '2026-12-22', title: 'Messages wait on your phone', items: [
     'A new message shows as a number on your chat button. Open the phone to read it.',
     'Want to see messages as they come in? Turn on "Show new messages during a night" in Settings, Voice and chat.',
