@@ -33,12 +33,13 @@ function rimLine() {
   const bow = F();
   for (const R of RIVERS) {
     const n = R.n - 1, x = R.X[n], z = R.Z[n]; if (!R.WL || rimDist(x, z) < -8) continue;
-    const W = max(R.WL[n], R.WR[n], 1), i0 = round(atan2(z, x) / TAU * N), m = ceil((W + 14) * 4);
+    /* (many meet the rim at a slant: their mouth is wider than they are) */
+    const W = max(R.WL[n], R.WR[n], 1) / max(.35, (R.TX[n] * x + R.TZ[n] * z) / hypot(x, z)), i0 = round(atan2(z, x) / TAU * N), m = ceil((W + 14) * 4);
     for (let k = -m; k <= m; k++) { const i = (i0 + k + 2 * N) % N, d = abs(k) / 4; riv[i] = min(riv[i], smooth(W + 1, W + 12, d)); bow[i] = -.7 * (1 - smooth(W, W + 5, d)) }
   }
   for (let i = 0; i < N; i++) {
     const a = i / N * TAU, x = cos(a) * WORLD_R, z = sin(a) * WORLD_R, k = riv[i];
-    out[i] = max(RIM_IN + .3, bow[i] - k * (3 * n2(x / 10, z / 10 + 3) + .5 * n2(x / 3.3, z / 3.3)) + blk[i] * (.5 + .5 * k));
+    out[i] = max(RIM_IN + .3, bow[i] - k * (3 * n2(x / 10, z / 10 + 3) + .5 * n2(x / 3.3, z / 3.3)) + max(blk[i], lerp(-.9, -9, k)) * (.28 + .72 * k));
   }
   /* the line the ground's own mesh ends at: a smoother one, inside every notch */
   const inn = Float32Array.from(out); near(inn, 6, min); blur(inn, 5); for (let i = 0; i < N; i++) inn[i] -= .25;
@@ -132,6 +133,17 @@ function rimFallCam(e, dt) {
   }
   F.yaw = IN.yaw; F.pitch = IN.pitch;
   const cp = cos(IN.pitch); return [[...F.p], norm([sin(IN.yaw) * cp, sin(IN.pitch), cos(IN.yaw) * cp])];
+}
+
+/* the line as a picture for the shaders that need it exactly (the water's surface ends on it): how far past WORLD_R, a sample
+   every 70 cm round the world */
+const RIM_LINE_GL = `uniform highp sampler2D uRimL;float rimPast(vec2 p){return length(p)-${WORLD_R}.-textureLod(uRimL,vec2(atan(p.y,p.x)/6.2831853,.5),0.).r;}`;
+const RIMT = { t: null, w: null };
+function rimLineTex() {
+  const L = rimLine(); if (RIMT.w === L) return RIMT.t;
+  const N = 4096, D = new Float32Array(N); for (let i = 0; i < N; i++) { const a = (i + .5) / N * TAU, x = cos(a) * WORLD_R, z = sin(a) * WORLD_R; D[i] = rimR(x, z) - WORLD_R + rimAt(L.out, a) }
+  if (!RIMT.t) { RIMT.t = tex2(N, 1, gl.R16F); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT) }
+  gl.bindTexture(gl.TEXTURE_2D, RIMT.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, 1, gl.RED, gl.FLOAT, D); RIMT.w = L; return RIMT.t;
 }
 
 /* ---- the ground's mesh, where the land ends ----

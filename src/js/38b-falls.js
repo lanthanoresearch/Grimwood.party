@@ -14,11 +14,19 @@ function buildFalls() {
   for (const Rv of RIVERS) {
     const n = Rv.n - 1;
     if (rimDist(Rv.X[n], Rv.Z[n]) < -8) continue;
-    const dx = Rv.TX[n], dz = Rv.TZ[n], nx = -dz, nz = dx, L = Rv.L[n], W = Rv.WL[n] + Rv.WR[n], c0 = (Rv.WL[n] - Rv.WR[n]) / 2, D = max(.5, Rv.D[n]);
-    /* each column of the sheet leaves the land where the broken lip (21c) really is under it */
-    const lip = u => { const l = c0 + (u - .5) * W; let s = -9; for (; s < 12; s += .2) if (rimJ(Rv.X[n] + dx * s + nx * l, Rv.Z[n] + dz * s + nz * l) > .05) break; return s };
-    const s0 = []; for (let j = 0; j <= NU; j++) s0.push(lip(j / NU));
-    const sm = s0.map((q, j) => (s0[max(0, j - 1)] + q * 2 + s0[min(NU, j + 1)]) / 4), mid = sm[NU >> 1];
+    const L = Rv.L[n], D = max(.5, Rv.D[n]), a0 = atan2(Rv.Z[n], Rv.X[n]), Ln = rimLine().out, da = .3 / WORLD_R;
+    const lip = a => { const c = cos(a), s = sin(a), r = rimR(c * WORLD_R, s * WORLD_R) + rimAt(Ln, a); return [c * r, s * r] };
+    /* its mouth: the stretch of the broken lip (21c) that has water standing at it, whichever way the river comes to it */
+    const wet = a => { const [x, z] = lip(a), k = 1 - .8 / hypot(x, z), l = waterAt(x * k, z * k); return l != null && l > hFeat(x * k, z * k, 1) - .02 };
+    let am = null; for (let q = 0; q < 80 && am == null; q++) for (const g of [1, -1]) if (am == null && wet(a0 + g * q * da)) am = a0 + g * q * da;
+    if (am == null) continue;
+    let aA = am, aB = am; while (aA > am - 200 * da && wet(aA - da)) aA -= da; while (aB < am + 200 * da && wet(aB + da)) aB += da;
+    aA -= da * .7; aB += da * .7;
+    const P0 = lip((aA + aB) / 2), rl = hypot(P0[0], P0[1]), ux = P0[0] / rl, uz = P0[1] / rl, W = (aB - aA) * rl, tx = -uz, tz = ux;
+    /* it leaves the way it was flowing, turned toward the drop */
+    const [dx, , dz] = norm([Rv.TX[n] + ux * 1.1, 0, Rv.TZ[n] + uz * 1.1]);
+    const lp = [], NC = NU; for (let j = 0; j <= NC; j++) lp.push(lip(lerp(aA, aB, j / NC)));
+    const sm = lp.map((q, j) => { const A = lp[max(0, j - 1)], B = lp[min(NC, j + 1)]; return [(A[0] + 2 * q[0] + B[0]) / 4, (A[1] + 2 * q[1] + B[1]) / 4] }), mid = sm[NC >> 1];
     const v0 = clamp(Rv.V[n], 2.4, 4.2), T = 5.6, xs = [], ys = [], zs = [], i0 = ix.length;
     /* a river is as thick as it is deep: the top of the water flies furthest, what ran along the bed drops almost at once.
        Three sheets one behind the other, so from the side it is a body of water and not a sheet of glass */
@@ -28,8 +36,8 @@ function buildFalls() {
       for (const t of R) {
         const k = max(0, t) / T, tt = max(0, t), wt = W * (1 + .16 * tt), out = vs * t + .16 * tt * tt;
         for (let j = 0; j <= NU; j++) {
-          const u = j / NU, lat = c0 + (u - .5) * wt;
-          let x = Rv.X[n] + dx * (sm[j] + out) + nx * lat, z = Rv.Z[n] + dz * (sm[j] + out) + nz * lat;
+          const u = j / NU, lat = (u - .5) * (wt - W);
+          let x = sm[j][0] + dx * out + tx * lat, z = sm[j][1] + dz * out + tz * lat;
           /* (the surface already sinks a little where it feels the edge) */
           const y = y0 + (t < 0 ? .035 : .035 - .1 * min(1, tt * 6)) - 4.905 * tt * tt, p = [x, y, z];
           if (tt > .1) { rimClear(p, .25 + .1 * (2 - sh)); x = p[0]; z = p[2] }
@@ -41,7 +49,7 @@ function buildFalls() {
     let cx = 0, cy = 0, cz = 0; for (let k = 0; k < xs.length; k++) { cx += xs[k]; cy += ys[k]; cz += zs[k] } cx /= xs.length; cy /= xs.length; cz /= xs.length;
     let r = 0; for (let k = 0; k < xs.length; k++) r = max(r, hypot(xs[k] - cx, ys[k] - cy, zs[k] - cz));
     /* the spray hangs round the upper fall: at the lip, some way down, and far below */
-    const at = t => [Rv.X[n] + dx * (mid + v0 * t) + nx * c0, L - 4.905 * t * t, Rv.Z[n] + dz * (mid + v0 * t) + nz * c0];
+    const at = t => [mid[0] + dx * v0 * t, L - 4.905 * t * t, mid[1] + dz * v0 * t];
     parts.push({ o: i0, n: ix.length - i0, x: cx, y: cy, z: cz, r: r + 4, lip: at(0), dir: [dx, dz], W, T, D, v0, mist: [[...at(.55), .34, W], [...at(1.5), .7, W * 1.15], [...at(2.9), 1.3, W * 1.4]] });
   }
   if (!ix.length) return;
@@ -54,8 +62,8 @@ function buildFalls() {
   FALLS = { va, vb, ib, parts };
 }
 
-const WFALLV = `layout(location=0)in vec3 aP;layout(location=1)in vec4 aU;layout(location=2)in float aH;uniform mat4 uVP;out vec3 vP;out vec4 vU;out float vH;
-void main(){vP=aP;vU=aU;vH=aH;gl_Position=uVP*vec4(aP,1.);}`;
+const WFALLV = `layout(location=0)in vec3 aP;layout(location=1)in vec4 aU;layout(location=2)in float aH;uniform mat4 uVP;uniform vec3 uCam;out vec3 vP;out vec4 vU;out float vH;
+void main(){vP=aP;vU=aU;vH=aH;gl_Position=uVP*vec4(aP,1.);/* it runs over the last of the river's own surface, waves and all: never cut by them */vec4 q=uVP*vec4(mix(aP,uCam,min(.05,.35/max(distance(aP,uCam),.1))*step(aU.y,.12)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}`;
 const WFALLF = `in vec3 vP;in vec4 vU;in float vH;out vec4 o;uniform sampler2D uWN,uSky;uniform vec2 uFD;uniform float uW,uV0;${LIT}
 float hz(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 /* smooth 1D noise: a random value every unit, eased between */
@@ -80,7 +88,7 @@ void main(){float u=vU.x,t=vU.y,wt=vU.z,k=vU.w,sh=vH;
  /* the sheet tears into strands as it falls: it stays whole over the upper part of the drop (a real curtain does not
     open holes just below its lip), then the threshold rises, faster at the edges, whose position itself wanders
     (strands peel off the sides), so the outline is never a straight line */
- float ed=min(u,1.-u)*wt,ew=.6+t*.9,edj=(vn(y*1.1,floor(u*1.99)*13.+7.)-.5)*ew*1.4+(s2-.5)*ew;
+ float ed=min(u,1.-u)*wt,ew=.6+max(t,0.)*.9,edj=(vn(y*1.1,floor(u*1.99)*13.+7.)-.5)*ew*1.4+(s2-.5)*ew;
  float side=1.-smoothstep(0.,ew,ed+edj);
  float thr=mix(-.3,.6,smoothstep(.3,.95,k)*smoothstep(.4,2.2,t))+side*.75;
  float al=smoothstep(thr-.1,thr+.18,m);
@@ -113,7 +121,8 @@ void main(){float i=float(gl_InstanceID),P=2.6+2.6*hm(i)+uSz,ph=fract(uTime/P+hm
  vU=aP;vA=sin(3.1416*ph)*smoothstep(0.,.15,ph)*smoothstep(1.2,4.5,distance(uCam,C));vW=C;gl_Position=uVP*vec4(C+(r*aP.x+u*aP.y)*sz,1.);}`;
 const WMISTF = `in vec2 vU;in float vA;in vec3 vW;out vec4 o;uniform sampler2D uWN;uniform vec3 uAmU,uSunC,uSunD,uEdA,uEdB;uniform vec2 uEdg;uniform float uTime;
 void main(){float r=length(vU);if(r>1.)discard;float n=texture(uWN,vU*.35+vW.xz*.02+vec2(0.,uTime*.02)).b;
- float a=smoothstep(1.,.2,r)*(.55+.9*(n-.5))*vA*.20;vec3 L=uAmU*1.6+uSunC*max(uSunD.y,0.)*.35+mix(uEdA,uEdB,.5+.5*vU.x)*uEdg.y*.16;o=vec4(L*vec3(.8,.84,.86)*a,a);}`;
+ /* (faint until the sky below is in sight: no pale ball over the bank from inland) */float r2=mix(.3,1.,uEdg.y);
+ float a=smoothstep(1.,.2,r)*r2*(.55+.9*(n-.5))*vA*.20;vec3 L=uAmU*1.6+uSunC*max(uSunD.y,0.)*.35+mix(uEdA,uEdB,.5+.5*vU.x)*uEdg.y*.16;o=vec4(L*vec3(.8,.84,.86)*a,a);}`;
 function fallsPass(VP, LU, cam, fr) {
   if (!FALLS) return;
   const vis = FALLS.parts.filter(p => hypot(p.x - cam[0], p.z - cam[2]) < Q.R + 600 + p.r && inFr(fr, p.x, p.y, p.z, p.r));

@@ -85,7 +85,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
  /* deeper darks, richer lights */
  c*=mix(.95,1.75,smoothstep(.008,.085,dot(c,vec3(.33,.45,.22))));
  o=vec4(c,tr);}`;
-const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP;uniform vec3 uPa[5];${RSK_GL}
+const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP,uLp;uniform vec3 uPa[5];${RSK_GL}${RIM_LINE_GL}
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 vec3 tint(float t){return t<.22?vec3(1.,.66,.46):t<.45?vec3(1.,.88,.72):t<.78?vec3(.80,.89,1.):vec3(.60,.72,1.);}
 /* stars at no distance: one to a cell of a grid round your eyes */
@@ -102,9 +102,9 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  /* how much of this pixel is empty: from the depth, softened over the edge of the rock */
  float dc=texture(uD,v).r,em=0.;
  em=(step(1.,texture(uD,v+vec2(uPx.x,0.)*.75).r)+step(1.,texture(uD,v-vec2(uPx.x,0.)*.75).r)+step(1.,texture(uD,v+vec2(0.,uPx.y)*.75).r)+step(1.,texture(uD,v-vec2(0.,uPx.y)*.75).r))*.125+step(1.,dc)*.5;
- if(dc<1.){vec4 a=uIV*vec4(v*2.-1.,dc*2.-1.,1.);vec3 P=a.xyz/a.w;float dp=uLip-P.y,rr=length(P.xz);
+ if(dc<1.){vec4 a=uIV*vec4(v*2.-1.,dc*2.-1.,1.);vec3 P=a.xyz/a.w;float dp=uLp-P.y,rr=rimPast(P.xz);
   /* the face of the cliff, going down into it; and far along the rim, into the haze */
-  if(rr>1116.){float L=distance(P,uCam);float f=max(smoothstep(14.,120.,dp),smoothstep(110.,330.,L)*smoothstep(3.,26.,dp));em=max(em,f*smoothstep(1116.,1126.,rr));}}
+  if(rr>-.1){float L=distance(P,uCam);float f=max(smoothstep(14.,120.,dp),smoothstep(110.,330.,L)*smoothstep(3.,26.,dp));em=max(em,f*smoothstep(-.1,1.,rr));}}
  if(em<=.003)discard;
  /* a small blur: the half-size picture is dithered */vec2 so=.8/vec2(textureSize(uS,0));vec4 s=(texture(uS,v+so)+texture(uS,v-so)+texture(uS,v+vec2(so.x,-so.y))+texture(uS,v+vec2(-so.x,so.y)))*.18+(texture(uS,v+vec2(so.x*2.2,0.))+texture(uS,v-vec2(so.x*2.2,0.))+texture(uS,v+vec2(0.,so.y*2.2))+texture(uS,v-vec2(0.,so.y*2.2)))*.07;vec2 q=flatD(d);
  /* the fine grain of the clouds, too small for the half-size picture */vec2 qw=q+(texture(uNo,q*1.3+uSd.zw).rg-.5)*.22;float n1=texture(uNo,qw*2.6+uSd.xy).g,n2=texture(uNo,qw*6.7+uSd.yz).r,n3=texture(uNo,qw*17.+uSd.zw).g;
@@ -187,7 +187,7 @@ function rimSkyPass(S, R, SU, cam) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, U);
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  fsq(RSK.p2, { ...U, uS: T(b.x, 5), uD: T(R.d, 4), ...rimSkyStar(cam) });
+  fsq(RSK.p2, { ...U, uLp: rimBy(cam[0], cam[2]).y, uRimL: T(rimLineTex(), 15), uS: T(b.x, 5), uD: T(R.d, 4), ...rimSkyStar(cam) });
   gl.disable(gl.BLEND);
   /* water pouring over the rim leaves no depth, so the sky has just covered it: it is drawn once more, in front */
   if (FALLS && FALLS.parts.some(p => hypot(p.lip[0] - cam[0], p.lip[2] - cam[2]) < 200)) {

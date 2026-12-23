@@ -19,7 +19,7 @@ float shTor(vec3 P,vec3 N,vec3 LP){P+=N*.05;if(uTS==1){vec4 q=uTM*vec4(P,1.);if(
 uniform vec2 uEdg;uniform vec3 uEdA,uEdB;
 vec3 edgeLit(vec3 P,vec3 N,vec3 V,vec3 A,float ao,float tr){vec2 h=normalize(P.xz);float e=smoothstep(-13.,-.5,length(P.xz)-uEdg.x)*uEdg.y;if(e<=0.)return vec3(0);
  float s=dot(N.xz,vec2(-h.y,h.x)),f=dot(N,normalize(vec3(h.x,-.45,h.y))),w=max((f+.38+tr*.3)/1.38,0.);vec3 C=mix(uEdA,uEdB,smoothstep(-1.1,1.1,s*.75+.7*sin(dot(P.xz,vec2(.071,.057))+P.y*.09)));
- float nv=clamp(dot(N,V),0.,1.),r=pow(1.-nv,2.4)*smoothstep(.15,.7,length(N.xz))*smoothstep(-.55,.35,dot(N.xz,h))*smoothstep(.2,-.75,dot(V.xz,h));return e*C*(A*w*w*ao*1.15+r*(.10+A*1.1)*ao);}
+ float nv=clamp(dot(N,V),0.,1.),r=pow(1.-nv,2.4)*smoothstep(.15,.7,length(N.xz))*smoothstep(-.55,.35,dot(N.xz,h))*smoothstep(.2,-.75,dot(V.xz,h));return e*C*(A*w*sqrt(w)*ao*1.15+r*(.26+A*1.3)*ao);}
 vec3 lit(vec3 P,vec3 N,vec3 gN,vec3 A,float R,float ao,float tr,float sp){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,N.y*.5+.5)*ao;float nv=max(dot(N,V),.05);float a2=max(R*R*R*R,.002);
  {float nl=dot(N,uSunD);float d=max(nl,0.)*(1.-tr*.4)+tr*.45*max(0.,.55-nl*.45);if(d>0.){float s=shSun(P,gN);vec3 H=normalize(V+uSunD);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=a2/(3.14*q*q);o+=uSunC*s*(A*d+sp*D*max(nl,0.)*.22*mix(.35,1.,ao));}}
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=1./(d2+1.5)*pow(1.-d2/(r*r),2.);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
