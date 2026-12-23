@@ -187,3 +187,5 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - The sky under the world has its own fixed colours: `rimGain()` (31e) takes out what eyes open to the dark would add. The mist down there
   (`mistC`) is as dark as the sky above it (`WX.sk`). Looked at in clear moonlight, overcast, rain, fog, storm and lightning, at two places
   on the rim: nothing of it shows from 12, 15 and 30 m inland.
+- Rain in a thick wood without a light was darker than a dry night (10 against 14): soaked ground is dark ground. `WX.nb` makes up for it by how
+  wet the night is: 11 in third person, 14 in first person now (low quality, 844x390).
