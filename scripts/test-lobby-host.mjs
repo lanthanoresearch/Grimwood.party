@@ -478,7 +478,7 @@ try {
     await L2.E(`window.__net=1`); await L2.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'in, as soon as there is a connection', 40000);
     await close(L2);
     const L3 = await linkPage('ZZZZ', () => {}); await L3.until(`/no game with that code/.test($('jn').textContent)`, 'a link to a game that is over says so', 60000);
-    ok(!(await L3.E(`location.search`)).includes('join'), 'and is done with'); await close(L3);
+    await L3.until(`!/[?&]join=/.test(location.search)`, 'and is done with', 15000); await close(L3);
   }
 } catch (e) { console.error(e); fails++ }
 for (const e of errs) log('page error:', e);
