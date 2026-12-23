@@ -21,7 +21,7 @@ const WX_KINDS = {
   /* winter's own (19-season): the sixth number is the snow. There is no thunder in the snow */
   flurry:  [.26, 0, .12, 0, 1, .3],
   snow:    [.34, 0, .24, 0, 1, .7],
-  blizzard:[1, 0, .42, 0, 1, 1],
+  blizzard:[1, 0, .52, 0, 1, 1],
   sleet:   [.55, .5, .2, 0, 1, .3],
 };
 const WX_NAMES = ['Changing', 'Clear', 'Rain', 'Storm', 'Fog', 'Snow', 'Blizzard'];   // the setup's Weather choice, G.setup.opt.wx (which season has which: 19-season)
@@ -192,15 +192,15 @@ function wxRoofs(cam) {
 /* how far a sound carries, times its usual reach: rain and wind drown it, a calm carries it, thunder covers all */
 function wxEar(p) {
   const W = wxAt(), in_ = p && wxUnder(p) ? .55 : 1;
-  let k = (1 - .5 * smooth(.05, .9, W.r) * in_) * (1 - .3 * smooth(.45, 1, W.w) * in_) * (1 + .4 * W.calm);
+  let k = (1 - .5 * smooth(.05, .9, W.r) * in_) * (1 - .3 * smooth(.45, 1, W.w) * in_) * (1 + .4 * W.calm) * (1 - .3 * W.sn * in_)/* snow in the air swallows it */;
   return k * (1 - .5 * wxThunder());
 }
 /* thunder rolling over right now (0..1) */
 function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const q = t - b.t - b.d / 340; if (q > 0 && q < 5) v = max(v, b.k * smooth(0, .15, q) * (1 - smooth(1.5, 5, q))) } return v }
 /* how far an eye reaches, times its usual reach: fog, and a little in heavy rain */
-function wxSee() { const W = wxAt(); return (1 - .55 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
+function wxSee() { const W = wxAt(); return (1 - .55 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) * (1 - .34 * W.sn) }
 /* how well heat shows: rain cools and hides it a little, fog too */
-function wxHeat() { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) }
+function wxHeat() { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) * (1 - .2 * W.sn) }
 /* insects and frogs near a listener: silent in a hush, in rain, and round a monster (0 singing .. 1 silent) */
 function wxHush(p) {
   const W = wxAt(); let h = max(W.hush, .7 * smooth(.6, .95, W.w));

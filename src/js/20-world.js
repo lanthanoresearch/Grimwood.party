@@ -100,7 +100,7 @@ function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const
  const s=structAt(x,z);if(s){const[u,w]=toLoc(s,x,z);if(s.t=='wreck'&&abs(u)<CAR.w&&abs(w)<CAR.l){const t=s.h+(abs(w+.28)<.95?1.4:.92);if(t>h){h=t;kind='metal'}}
   const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}if(u>1.02&&w<-1.25&&w>-3.2&&y>s.h+.15&&s.h+.52>h)h=s.h+.52;if(u<-1.25&&u>-2.35&&w<-.35&&w>-2.05&&y>s.h+.4&&s.h+.75>h)h=s.h+.75}else if(u>2.1&&u<3.7&&w<-2&&w>-5.2&&y>s.h+.2){h=max(h,s.h+.5)}}
   if(s.t=='camp'&&abs(u)<1.15&&abs(w)<1.25){const t=s.h+1.45-abs(u)*1.2;if(t>h){h=t}}}
- h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
+ h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h){kind='water';/* a frozen pond, for whoever is on top of it (20e) */if(SEA.n&&y>wl-.4&&iceHolds(x,z,WAo)){h=wl+.02;kind='ice'}}}
  surf.kind=kind;return h}
 const segOf=(B,gap)=>[[-B.w,-B.l,B.w,-B.l],...(gap?[[-B.w,-B.l,-B.w,gap[0]],[-B.w,gap[1],-B.w,B.l]]:[[-B.w,-B.l,-B.w,B.l]]),[B.w,-B.l,B.w,B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];const barnSeg=segOf(BARN,[1,2.4]),cabinSeg=segOf(CABIN),SEG={barn:barnSeg,cabin:cabinSeg};
 /* horizontal collision: slide around trunks, walls, posts */
@@ -126,17 +126,18 @@ function sweep(a,b,rad){const D=dist(a,b);if(D<.02)return 1;const n=max(2,ceil(D
 const GI={};function gridIndex(n){if(GI[n])return GI[n];const a=[],w=n+3;for(let z=0;z<n+2;z++)for(let x=0;x<n+2;x++){const i=z*w+x;a.push(i,i+w,i+1,i+1,i+w,i+w+1)}const b=gl.createBuffer();gl.bindVertexArray(null);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(a),gl.STATIC_DRAW);return GI[n]={b,n:a.length}}
 function terrainMesh(c,n){const w=n+3,st=CH/n,W=w+2,ox=c.cx*CH,oz=c.cz*CH,H=new Float32Array(W*W);
  for(let j=0;j<W;j++)for(let i=0;i<W;i++)H[j*W+i]=terrainH(ox+(i-2)*st,oz+(j-2)*st);const rm=c.rim?rimGround(ox,oz,st,W,H):null;/* where the land ends (21c) */
+ const SN=SEA.n==WINTER?snowGrid(ox,oz,st,W,H):null;/* the snow lies on top (20c) */
  /* vertex: position, normal, baked ambient occlusion (trees, rocks and props darken the ground around them) */
- const B=new ArrayBuffer(w*w*16),f=new Float32Array(B),b=new Int8Array(B),ub=new Uint8Array(B);let lo=1e9,hi=-1e9;
+ const B=new ArrayBuffer(w*w*(SN?17:16)),f=new Float32Array(B,0,w*w*4),b=new Int8Array(B),ub=new Uint8Array(B);let lo=1e9,hi=-1e9;
  const near=[];solids(ox+32,oz+32,40,q=>{for(const t of q.trees)near.push([t.x,t.z,t.r,t.H,TREES[t.sp].dead?.45:1]);for(const r of q.rocks)if(r.k[0]>.5)near.push([r.x,r.z,max(r.k[0],r.k[2])*.9,-r.k[1],1])});
  for(const p of c.props){const T=PT[p.k];near.push([p.x,p.z,T.r*.75,-T.r*.6,1])}
  const grid=new Map();for(const q of near){const gk=floor(q[0]/8)*4096+floor(q[1]/8);let a=grid.get(gk);if(!a)grid.set(gk,a=[]);a.push(q)}
  const aoAt=(x,z)=>{let o=0;const gx=floor(x/8),gz=floor(z/8);for(let J=gz-1;J<=gz+1;J++)for(let I=gx-1;I<=gx+1;I++){const a=grid.get(I*4096+J);if(!a)continue;for(const[tx,tz,r,H,k]of a){const d=hypot(x-tx,z-tz);if(H>0){/* a tree: dark at the foot, a soft pool under the crown */o+=.55*exp(-max(0,d-r)*2.2)+.32*k*exp(-d*d/(H*H*.022+1))}else o+=.6*exp(-max(0,d-r)*1.6)*min(1,-H)}}return clamp(1-o,.3,1)};
  for(let j=0;j<w;j++)for(let i=0;i<w;i++){const k=j*w+i,sk=i==0||j==0||i==w-1||j==w-1;const ci=clamp(i,1,w-2),cj=clamp(j,1,w-2),Q=(cj+1)*W+ci+1;let y=H[Q],x=ox+(ci-1)*st,z=oz+(cj-1)*st;if(rm){const v=rm(ci+1,cj+1,x,z,y);if(v)[x,y,z]=v}
   f[k*4]=x;f[k*4+1]=sk?y-st*1.2-(c.rim?14:.5):y;f[k*4+2]=z;lo=min(lo,y);hi=max(hi,y);
-  const N=norm([H[Q-1]-H[Q+1],2*st,H[Q-W]-H[Q+W]]);b[k*16+12]=N[0]*127;b[k*16+13]=N[1]*127;b[k*16+14]=N[2]*127;ub[k*16+15]=aoAt(x,z)*255}
+  const N=norm([H[Q-1]-H[Q+1],2*st,H[Q-W]-H[Q+W]]);b[k*16+12]=N[0]*127;b[k*16+13]=N[1]*127;b[k*16+14]=N[2]*127;ub[k*16+15]=aoAt(x,z)*255;if(SN)ub[w*w*16+k]=min(255,SN[Q]*400)}
  if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}const va=gl.createVertexArray(),vb=gl.createBuffer(),ix=gridIndex(n);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.UNSIGNED_BYTE,true,16,15);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.UNSIGNED_BYTE,true,16,15);if(SN){gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.UNSIGNED_BYTE,true,1,w*w*16)}
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix.b);gl.bindVertexArray(null);c.gl={va,vb,n:ix.n};c.lod=n;c.lo=lo;c.hi=hi}
 /* undergrowth tiles */
 const tiles=new Map(),TL=16;

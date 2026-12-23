@@ -239,6 +239,7 @@ void main(){
   A*=1.-(skin?.16:.58)*k;R=mix(R,skin?.24:min(R,.46),k);sp=mix(sp,max(sp,skin?.13:.17),k);
   /* threads of water running down it, and drops standing on it */
   float bd=smoothstep(.72,.82,v3(p*170.))*k;dr=max(dr*.8,bd);R=mix(R,.17,dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
+ if(uRw<-.004&&!(uKind==0&&M==1)){/* snow lying on hat, hair and shoulders (34e snowOn) */float k=smoothstep(.62,.86,N.y*.62+fb(p*7.+3.)*.5+(-uRw-.5)*.42)*smoothstep(0.,.25,-uRw)*(skin?.35:1.);A=mix(A,vec3(.24,.26,.29),k);R=mix(R,.8,k);sp=mix(sp,.05,k);tr*=1.-k;xs*=1.-k;ao=mix(ao,max(ao,.8),k);skin=skin&&k<.3;}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)

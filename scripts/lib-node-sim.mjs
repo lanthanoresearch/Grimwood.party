@@ -4,7 +4,7 @@
 // run reliably on a crowded machine where headless browsers get killed for memory.
 // Usage: const S = nodeSim({seed:'ESC1', land:1, ai:0}); S.ev('G.me.pos'); S.step(30, {mz:1});
 import {nodeWorld} from './lib-node-world.mjs';
-export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1, rand, wx = 0} = {}) {
+export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1, rand, wx = 0, sea = 0} = {}) {
   /* rand: a number makes Math.random repeatable (S.rand(n) starts it again) */
   const W = nodeWorld({seed: rand});
   const ev = W.ev;
@@ -12,7 +12,7 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
   const ents = [{id: 1, own: 'me', name: 'Me', ap: {}}];
   for (let i = 1; i < hunters; i++) ents.push({id: 1 + i, ai: 1, name: 'H' + i, ap: {}});
   for (let i = 0; i < monsters; i++) ents.push({id: 50 + i, mon: 1, ai: 1, name: 'M' + i});
-  ev(`Net.id='me';LB.host=true;startMatch({seed:${JSON.stringify(seed)},opt:{land:${land}},solo:1,len:900,a:0,humans:1,ents:${JSON.stringify(ents)}});
+  ev(`Net.id='me';LB.host=true;startMatch({seed:${JSON.stringify(seed)},opt:{land:${land},sea:${sea}},solo:1,len:900,a:0,humans:1,ents:${JSON.stringify(ents)}});
     G.phase='play';G.host=1;window.__I={};0`);
   /* a plain, dry night with some moon, so that tests of clothes, sight and hearing do not hang on the seed's weather
      (wx: 1 for the night's own: test-weather, test-darkness) */

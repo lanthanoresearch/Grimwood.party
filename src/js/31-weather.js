@@ -247,10 +247,10 @@ function nightLights() {
 }
 /* how much of the open sky a point under the trees still gets (1 in the open, about .25 in a thick wood) */
 function canopyAt(x, z) {
-  let c = 0; const cx = floor(x / CH), cz = floor(z / CH);
+  let c = 0; const cx = floor(x / CH), F_ = SEA.n ? .32 : .5/* (bare crowns let more of the sky through: 19-season) */, cz = floor(z / CH);
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
     const k = chunk(cx + i, cz + j); if (!k) continue;
-    for (const t of k.trees) { const d = hypot(t.x - x, t.z - z); if (d < 6) c += (TREES[t.sp] && TREES[t.sp].dead ? .12 : .5) * (1 - d / 6) }
+    for (const t of k.trees) { const d = hypot(t.x - x, t.z - z); if (d < 6) c += (TREES[t.sp] && TREES[t.sp].dead ? .12 : F_) * (1 - d / 6) }
   }
   return clamp(1 - c, .22, 1);
 }

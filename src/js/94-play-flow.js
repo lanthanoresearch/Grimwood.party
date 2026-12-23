@@ -391,8 +391,9 @@ for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp
 /* the season, and the weathers it has: each season shows its own list, under its own names (19-season) */
 $('sSea').onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = seaPick(SET.opt, +v); svL() } };
 function seaUI(sea) {
+  if (sea == WINTER) winWant();   // the winter wood is made while people are still choosing (30b)
   const L = SEA.wx[sea];
-  const A = [...$('sWx').querySelectorAll('button[data-v]')], end = A[A.length - 1].nextSibling, at = b => { const i = L.indexOf(+b.dataset.v); return i < 0 ? 99 : i };
+  const A = [...$('sWx').querySelectorAll('button[data-v]')], end = A.length ? A[A.length - 1].nextSibling : null, at = b => { const i = L.indexOf(+b.dataset.v); return i < 0 ? 99 : i };
   /* in the season's own order, between the arrows a small screen puts at both ends */
   if (A.some((b, k) => k && at(A[k - 1]) > at(b))) for (const b of A.sort((a, b) => at(a) - at(b))) $('sWx').insertBefore(b, end);
   for (const b of A) { const v = +b.dataset.v, i = L.indexOf(v); b.hidden = i < 0; b.style.borderRightWidth = i == L.length - 1 ? '0' : ''; const n = seaWxName(sea, v); b.querySelector('span').textContent = n; b.className = (n.length > 9 ? 'long ' : '') + (i % 3 == 2 ? 'r3 ' : '') + (i < 3 ? 'b1' : '') }
@@ -656,7 +657,7 @@ function lateJoin(p, rm = 0) {
   Net.send('add', {d, o: packEnt(e), rm, ml});
   /* the newcomer: in you come (so they stop waiting at the door), then the whole night as it is */
   Net.send('ok', {to: p.id, late: 1});
-  Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: id, late: 1});
+  Net.send('resume', {to: p.id, setup: G.setup, full: {...fullState(), K: trkPack()}, eid: id, late: 1});
   pushLobby(); toast(cleanName(p.name) + ' joined'); modeTone('join');
 }
 /* a monster's life grows a little with more hunters (2.5% for each beyond the first, at most 15%), so a big group does
@@ -703,7 +704,7 @@ function admitBack(from, e, m) {
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
   if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', fc: d && d.fc || undefined});   // (with their friend code: Add friend, their profile)
-  Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id, back: 1});
+  Net.send('resume', {to: from, setup: G.setup, full: {...fullState(), K: trkPack()}, eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
   if (was || old != from) { const t = backTxt(e); toast(t); Net.send('bk', {id: e.id, own: from}) }

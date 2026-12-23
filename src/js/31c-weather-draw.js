@@ -21,7 +21,7 @@ void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float
 `;
 }
 /* the uniforms all of it reads: with the clouds' own in wxU() */
-const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 ? WXN.rn : 0, uWd: WXN.uW, uWl: WXN.uL});
+const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 || SEA.n == WINTER ? WXN.rn : 0, uSnD: SNOW.wd, uSnK: SNOW.k, uWd: WXN.uW, uWl: WXN.uL});
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air --- */
 const WXD_LIGHT = `${LFALL}uniform vec3 uCam,uAmU,uSunC,uMoC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
@@ -82,7 +82,7 @@ function wxDrawTick(cam, dt, on) {
   WXN.uW[0] = d[0]; WXN.uW[1] = d[1]; WXN.uW[2] = W.w; WXN.uW[3] = W.ph;
   WXN.uF[0] = W.wet * k; WXN.uF[1] = W.r * k; WXN.uF[2] = wxFl() * k; WXN.uF[3] = Q.ms ? 0 : 1;
   WXN.uL[0] = cos(W.fa || 0) * .97; WXN.uL[1] = .22; WXN.uL[2] = sin(W.fa || 0) * .97; WXN.uL[3] = WXN.uF[2];
-  if (W.wet > .004 || W.r > .004 || W.w > .5) wxRoofs(cam);
+  if (W.wet > .004 || W.r > .004 || W.w > .5 || SEA.n == WINTER) wxRoofs(cam);
   /* how far the drops and leaves have travelled: they lean with the gust where you are */
   const g = min(1.6, wxGust(cam[0], cam[2])); WXD.g = damp(WXD.g ?? g, g, .8, dt);
   WXD.v = WXD.v || [0, 0, 0, 0]; WXD.v[0] = d[0] * WXD.g * 3.4; WXD.v[1] = -8.6; WXD.v[2] = d[1] * WXD.g * 3.4; WXD.v[3] = .03;

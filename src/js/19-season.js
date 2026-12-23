@@ -18,4 +18,4 @@ const seaWxName = (sea, wx) => SEA.wxn[sea][wx] || WX_NAMES[wx] || WX_NAMES[0];
 /* the setup with this season in it: the weather follows, so nobody plans a thunderstorm in the snow */
 const seaPick = (o, sea) => ({...o, sea, wx: seaWx(sea, o.wx | 0)});
 /* the season of the world about to be made */
-function seaSet(sea) { SEA.n = sea === WINTER ? WINTER : SUMMER }
+function seaSet(sea) { SEA.n = sea === WINTER ? WINTER : SUMMER; ICE.on = SEA.n; iceReset(); WILS[4].k = SEA.n ? 'fox' : 'coon'/* raccoons sleep through it (34) */ }

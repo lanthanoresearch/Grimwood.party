@@ -111,7 +111,7 @@ function waterSample(x, z, o, bed) {
 const WI = { L: 0, b: 0, d: 0, vx: 0, vz: 0, spd: 0, turb: 0, kind: '', k: 0, out: 0, fetch: 0 };
 function waterInfo(x, z) {
   const o = waterSample(x, z, WI, 1);
-  return !o || o.out > 0 || o.d <= .005 ? null : o;
+  return !o || o.out > 0 || o.d <= .005 || SEA.n && !WICE.mon && iceHolds(x, z, o) ? null : o;   // (ice that bears: 20e)
 }
 const WAo = { L: 0, out: 0 };
 /* surface height at (x,z) or null: within the waterline plus a small margin (ponds a little more) */

@@ -23,7 +23,7 @@ const menuAt = (x, z) => { const [X, Z] = toW(menuR, x, z); return [X, terrainH(
 
 function menuScene() {
   RS.T = null; G.phase = 'menu'; G.me = null; G.setup = null; G.humans = 0; G.winner = null;
-  loadWorld('DUSK7');
+  loadWorld('DUSK7', {sea: seaOf(SET.opt)});   // (in the season this player last chose)
   menuR = REGL.filter(r => r.t == 'lamp').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z))[0];
   const c = mkHunter({id: 98, ap: ME.ap, name: ''});
   c.pos = menuAt(-1.0, 3.0); menuYaw0 = menuR.yaw + .12; c.yaw = c.look = menuYaw0;
@@ -218,7 +218,7 @@ function menuCam(dt) {
   const T = add(c.pos, [0, Fy, 0]);
   let cam = madd(T, f, Fd);
   cam[1] += sin(T0 * .45) * .01;
-  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .25);
+  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .25);
   const D0 = norm(sub(T, cam)), R0 = norm(cross(D0, [0, 1, 0])), U0 = cross(R0, D0);
   let fhx = F.fov * asp, fhy = F.fov; if (asp < 1) { fhy = F.fov * 1.18; fhx = fhy * asp }
   const aim = sub(T, add(mul(R0, F.cx * fhx * Fd), mul(U0, F.cy * fhy * Fd)));

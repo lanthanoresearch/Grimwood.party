@@ -22,6 +22,7 @@ const trunkR=(h,H,r0)=>r0*pow(max(0,1-h/H),.75)*(1+.0)+.015;
 function conifer(seed,lod,o){const r=rng(seed),m=new Mesh(),H=o.H,r0=o.r;const bx=(r()-.5)*.6,bz=(r()-.5)*.6,ph=r()*9,cx=h=>[bx*sin(h/H*2.4),h,bz*sin(h/H*2.1)];
  const N=lod?6:16,pts=[],rad=[];for(let i=0;i<=N;i++){const t=pow(i/N,1.5),h=-.6+t*(H+.6);pts.push(cx(h));rad.push(trunkR(max(0,h),H,r0))}
  m.tube(pts,rad,lod?6:14,L.PINE,{ur:3,vs:.42,flare:(t,a,p)=>1+exp(-max(0,p[1])*1.7)*(.55+.5*max(0,sin(a*5+ph))*1.2)+(lod?0:.05*sin(a*3+p[1]*.7)),ao:t=>1});
+ if(o.win){winterBoughs(m,r,lod,o,cx);return m}
  let h=H*o.lo,k=0;const step=(lod?o.s1||1.15:.60)*o.st;
  while(h<H*.975){const t=(h/H-o.lo)/(1-o.lo),n=lod?o.n1||5:6+(r()*3|0),L0=o.w*pow(1-t,.75)*(t<.12?.6+t*3.2:1)+.35;const a0=r()*TAU;
   for(let i=0;i<n;i++){const a=a0+i/n*TAU+(r()-.5)*.6,l=L0*(.75+.45*r()),up=lerp(o.a0,.75,t*t)+(r()-.5)*.2,d=norm([cos(a),up,sin(a)]),p=cx(h+(r()-.5)*step*.6),side=norm([-sin(a),0,cos(a)]);
@@ -45,7 +46,7 @@ function bareTree(seed,lod,o){const r=rng(seed),m=new Mesh(),ph=r()*9;
 function leafTree(seed,lod,o){const r=rng(seed),m=new Mesh(),ph=r()*9,B=o.bark,LV=o.leaf;const br=(p,d,l,rd,dep)=>{const n=lod?2:dep==0?8:4,pts=[p],rad=[rd],kids=[];let e=d,c=p;for(let i=1;i<=n;i++){const w=dep?.26:o.bend||.07;e=norm([e[0]+(r()-.5)*w*2,e[1]+(r()-.5)*w+(dep?.06:.04),e[2]+(r()-.5)*w*2]);c=madd(c,e,l/n);pts.push(c);const t=i/n;rad.push(rd*(1-t*(dep==0?.6:.75)));if(dep<(lod?1:2)&&(dep?t>.2:t>o.lo))kids.push([c,e,rad[i],t])}
   m.tube(pts,rad,lod?(dep?3:6):[12,6,4][dep],B,{ur:dep==0?2:1,vs:o.vs||.4,flare:dep?null:(t,a,q)=>1+exp(-max(0,q[1])*1.8)*(.35+.4*max(0,sin(a*4+ph)))});
   for(const[k,q,kr]of kids){const nn=dep==0?(lod?2:3):2;for(let j=0;j<nn;j++){const a=r()*TAU,s=norm(cross(q,[cos(a),.2,sin(a)])),dd=norm(add(mul(q,o.up||.5),mul(s,.85+.3*r())));br(k,dd,l*(.42+.2*r())*(dep==0?.8:1),kr*.55,dep+1)}}
-  if(dep>=(lod?1:1)){const q=lod?6:dep==2?7:5;for(let j=0;j<q;j++){const a=r()*TAU,dd=norm([e[0]+cos(a)*.9,e[1]+(r()-.25)*.8,e[2]+sin(a)*.9]),L_=(o.ls||1.5)*(lod?1.75:1)*(.75+.5*r()),at=pts[lod?n:min(n,1+floor(r()*n))];m.card(at,dd,norm(cross(dd,[r()-.5,1,r()-.5])),L_,L_*.48,LV,{seg:lod?1:2,g:.35,sw:.9,sw0:.35,ao:.28+.3*r(),nb:[dd[0]*.6,.7,dd[2]*.6]})}}};
+  if(o.win){if(dep>=1)winterTwigs(m,r,lod,o,pts,e,dep)}else if(dep>=(lod?1:1)){const q=lod?6:dep==2?7:5;for(let j=0;j<q;j++){const a=r()*TAU,dd=norm([e[0]+cos(a)*.9,e[1]+(r()-.25)*.8,e[2]+sin(a)*.9]),L_=(o.ls||1.5)*(lod?1.75:1)*(.75+.5*r()),at=pts[lod?n:min(n,1+floor(r()*n))];m.card(at,dd,norm(cross(dd,[r()-.5,1,r()-.5])),L_,L_*.48,LV,{seg:lod?1:2,g:.35,sw:.9,sw0:.35,ao:.28+.3*r(),nb:[dd[0]*.6,.7,dd[2]*.6]})}}};
  br([0,-.5,0],norm([o.ln||0,1,0]),o.H*.74,o.r,0);return m}
 /* a trunk snapped off by a storm, splinters and a few dead limbs */
 function snag(seed,lod,o){const r=rng(seed),m=new Mesh(),n=lod?4:11,pts=[],rad=[];let x=0,z=0;for(let i=0;i<=n;i++){const t=i/n;pts.push([x,-.6+t*(o.H+.6),z]);x+=(r()-.5)*.14;z+=(r()-.5)*.14;rad.push(o.r*(1-.42*t))}m.tube(pts,rad,lod?6:14,o.bark??L.OAK,{ur:3,vs:.4,cap:L.RINGS,flare:(t,a,p)=>1+exp(-max(0,p[1])*1.5)*(.6+.6*max(0,sin(a*5)))+(lod?0:.08*sin(a*3+p[1]*1.3))});const T_=pts[n];

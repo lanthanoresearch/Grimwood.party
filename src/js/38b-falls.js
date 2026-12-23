@@ -108,6 +108,14 @@ void main(){float u=vU.x,t=vU.y,wt=vU.z,k=vU.w,sh=vH;
  float a_=clamp(al*mix(.35+.6*F,.96,aer),0.,1.);
  float am=mist*(1.-a_);
  a_*=smoothstep(1.,.88,k);am*=smoothstep(1.,.7,k);
+
+#ifdef WINTER
+ /* the sides of it have frozen to the rock: columns of ice that reach in unevenly, the water runs between them */
+ float iw=.35+1.5*vn(vP.y*.31,floor(u*1.99)+3.)+.5*vn(a0*1.7,8.),fz=smoothstep(.12,-.1,ed-iw)*smoothstep(-.15,.1,t)*smoothstep(1.,.7,k);
+ if(fz>.01){float c1=vn(a0*2.7,3.)*.6+vn(a0*7.3+.2*sin(vP.y*2.),5.)*.4,c2=vn(a0*2.7+.12,3.)*.6+vn(a0*7.3+.8+.2*sin(vP.y*2.),5.)*.4;
+  vec3 Ni=normalize(vec3(uFD.x,.1,uFD.y)+vec3(-uFD.y,0.,uFD.x)*(c1-c2)*4.);if(dot(Ni,V)<0.)Ni=-Ni;
+  vec3 ci=lit(vP,Ni,Ni,mix(vec3(.10,.13,.155),vec3(.25,.27,.295),smoothstep(.3,.75,c1)),.28,1.,.35,.35);c=mix(c,ci,fz);a_=max(a_,fz*.96);am*=1.-fz;}
+#endif
  o=vec4(c*a_+mc*am,a_+am);}`;
 
 /* the spray that hangs round it: soft camera-facing puffs carried out and down with the water, swelling and thinning,
@@ -127,7 +135,7 @@ function fallsPass(VP, LU, cam, fr) {
   if (!FALLS) return;
   const vis = FALLS.parts.filter(p => hypot(p.x - cam[0], p.z - cam[2]) < Q.R + 600 + p.r && inFr(fr, p.x, p.y, p.z, p.r));
   if (!vis.length) return;
-  const P = WW.pfall || (WW.pfall = prog(WFALLV, WFALLF));
+  const P = SEA.n && WIN.P.fall || WW.pfall || (WW.pfall = prog(WFALLV, WFALLF));
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.disable(gl.CULL_FACE);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.useProgram(P.p); setU(P, LU);

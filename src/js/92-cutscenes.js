@@ -129,7 +129,7 @@ function riseCam(dt) {
   const dir = norm(sub(c0, C)), side = norm(cross(dir, [0, 1, 0]));
   const k = smooth(0, RISEL, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
-  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
+  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .45);
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
@@ -281,7 +281,7 @@ function resCam(dt) {
   const aim = add(RS.T, add(mul(sd, ox), [0, RS.h + oy, 0]));
   const up = RS.f >= 0 && G.ents[RS.f].state != 'ok' ? 1.1 : .35; RS.u = lerp(RS.u ?? up, up, k);
   const drift = sin(T0 * .11) * .25;
-  const cam = add(aim, add(mul(f, RS.ds), add(mul(sd, drift), [0, RS.u, 0]))); cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .3);
+  const cam = add(aim, add(mul(f, RS.ds), add(mul(sd, drift), [0, RS.u, 0]))); cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .3);
   return [cam, norm(sub(aim, cam)), fo];
 }
 function resStage(dt) {

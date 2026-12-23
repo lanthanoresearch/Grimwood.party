@@ -278,7 +278,7 @@ function spBoard(m, L, w, t, layer, seed, o = {}) {
 const L_RAW = 16;
 /* a split trunk is the forest's own log mesh; the rest are here, one unit each, scaled into place */
 function spanMeshes() {
-  const M = (k, f) => { const m = new Mesh(); f(m); MS[k] = m.build() };
+  const M = (k, f) => { const m = new Mesh(); f(m); MS[k] = winDress(k, m).build() };
   for (let i = 0; i < 4; i++) M('sp_b' + i, m => spBoard(m, 1.6, .2, .046, i == 3 ? L.DEAD : L.PLANK, 300 + i));
   for (let i = 0; i < 2; i++) M('sp_r' + i, m => { spBoard(m, 1.6, .185, .04, L.DEAD, 320 + i, { bare: 1 }); const R = rng(330 + i);
     /* what grows on a board nobody has walked on for years, and what has crumbled off it */

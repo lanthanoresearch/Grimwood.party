@@ -239,6 +239,8 @@ const RIMC_V = `layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout
 /* textured from above on the top and from the side on the face; worn joints, bands of darker and lighter rock, wet streaks,
    and dark torn earth just under the edge. RIM_ROCK (21b) is the stone the ground turns to: the two meet on the top */
 const RIMC_F = () => `in vec3 vP,vN;in vec2 vS;in float vO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo;${LIT}${RIM_ROCK}
+#define NOWOOD
+${SNOW_GLSL}
 void main(){vec3 G=normalize(vN),F=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(F,uCam-vP)<0.)F=-F;G=normalize(mix(G,F,.6*step(0.,dot(F,G))));
  float dn=vS.y,up=max(smoothstep(.45,.75,G.y)*smoothstep(3.,.4,dn),smoothstep(.12,.0,dn)*smoothstep(.0,.3,G.y));vec3 A,N=G;float R,ao=vO;
  vec3 ot=normalize(vec3(vP.x,0.,vP.z)),tg=vec3(-ot.z,0.,ot.x);
@@ -250,6 +252,9 @@ void main(){vec3 G=normalize(vN),F=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(F,
   vec2 t=(n.xy*2.-1.)*1.0+(n2.xy*2.-1.)*.7;N=normalize(G+tg*t.x+vec3(0.,-t.y,0.));ao*=n.a*n2.a;}
  /* the top */
  if(up>.01){vec3 M;float ab=vO;vec3 q=rimRock(vP.xz,G,ab,M);A=mix(A,q,up);N=normalize(mix(N,M,up));ao=mix(ao,ab,up);R=mix(R,.88,up);}
+#ifdef WINTER
+ {float q=texture(uNo,vP.xz*.13+vP.y*.09).r,q2=texture(uNo,vP.xz*.7+vP.y*.5).g,k=smoothstep(.42,.7,G.y+(q-.5)*.6+(q2-.5)*.3);A=mix(A,snowC(vP),k);N=normalize(mix(N,G,k*.6));R=mix(R,.75,k);ao=mix(ao,max(ao,.7),k);}
+#endif
  o=vec4(lit(vP,N,G,A,R,ao,0.,.05),1.);}`;
 /* draw what is in view; one new piece a frame (all of them at once at the start of a night). Called from renderScene */
 function rimCliffDraw(LU, cam, fr, warm) {
@@ -264,7 +269,7 @@ function rimCliffDraw(LU, cam, fr, warm) {
   }
   if (frameNo % 200 == 0) for (const [k, p] of RIMS) if (frameNo - p.use > 900) { gl.deleteVertexArray(p.va); gl.deleteBuffer(p.vb); RIMS.delete(k) }
   if (!P.length) return;
-  const G = RIMP || (RIMP = prog(RIMC_V, RIMC_F())); gl.useProgram(G.p); setU(G, LU);
+  const G = RIMP || (RIMP = prog(RIMC_V, RIMC_F(), SEA.n == WINTER ? 'WINTER' : '')); gl.useProgram(G.p); setU(G, LU);
   for (const p of P) { gl.bindVertexArray(p.va); gl.drawElements(gl.TRIANGLES, RIMIB.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += RIMIB.n / 3 }
   gl.bindVertexArray(null);
 }
