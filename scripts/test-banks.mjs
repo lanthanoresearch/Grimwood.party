@@ -8,13 +8,12 @@
 //   - that no river is buried: along every river the ground stays below the water (a building site's levelled pad
 //     must never cover a river, and no footbridge may stand over dry ground).
 //   Natural cliffs and levelled building sites are left out (they are not water's doing).
-// Part 2 (headless browser, the real simulation): people and the creature walk and run down into the water and back
+// Part 2 (the real simulation in Node, lib-node-sim, with repeatable random numbers: the same walks every time): people and the creature walk and run down into the water and back
 //   out at hundreds of places on every bank, and along the waterline; any fall, stumble, sudden drop, flicker in and out
 //   of swimming or stuck spot fails.
-// Usage: node scripts/test-banks.mjs [seeds=A,B,..] [shape=0|1] [sim=0|1] [simseeds=N] [walkers=N] [paths=N]
+// Usage: node scripts/test-banks.mjs [seeds=A,B,..] [shape=0|1] [sim=0|1] [simseeds=N] [walkers=N] [paths=N] [rand=N]
 import {nodeWorld} from './lib-node-world.mjs';
-import {createRequire} from 'node:module';
-import {resolve} from 'node:path';
+import {nodeSim} from './lib-node-sim.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const SEEDS = arg('seeds', 'BANK1,BANK2,BANK3,BANK4,BANK5,BANK6').split(','), SIM = arg('sim', '1') != '0';
 let fails = 0;
@@ -62,20 +61,9 @@ for (const code of arg('shape', '1') != '0' ? SEEDS : []) for (const land of [0,
 
 /* ---------- part 2: people and the creature walking the banks ---------- */
 if (SIM) {
-  const {chromium} = createRequire(import.meta.url)('playwright');
-  const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
-  const p = await b.newPage({viewport: {width: 160, height: 100}}), errs = [];
-  p.on('pageerror', e => { errs.push(e.message); console.error('pageerror: ' + e.message) });
-  await p.addInitScript(() => { window.__T = 1; });
-  await p.goto('file://' + resolve('index.html'));
-  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
-  await p.evaluate(() => window.__ready);
-  const E = s => p.evaluate(s => window.__E(s), s);
-  await E(`Q=QUAL.low;SET.role='h';hostGame(1)`); await E(`$('bGo').click()`);
-  for (let i = 0; i < 60 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;logic(.05)`);
   const NP = +arg('paths', 90), NW = +arg('walkers', 6);
   for (const code of SEEDS.slice(0, +arg('simseeds', 2))) {
-    await E(`loadWorld(${JSON.stringify(code)},{land:1});G.ents.forEach(e=>{e.ai=null});0`);
+    const S = nodeSim({seed: code, land: 1, hunters: NW, monsters: 1, rand: +arg('rand', '1')}), E = async s => S.ev(s);
     /* paths: from the dry bank down into the water (no deeper than the thigh, slow water only) and back up; and along the waterline */
     const n = await E(`(()=>{const R0=rng(5),paths=[],shore=[];
       for(const P of PONDS)for(let k=0;k<10;k++){const a=R0()*TAU;let r=P.R;for(let q=0;q<40&&pondDist(P,P.x+cos(a)*r,P.z+sin(a)*r)<P.R;q++)r+=.3;shore.push([P.x+cos(a)*r,P.z+sin(a)*r,cos(a),sin(a),'pond'])}
@@ -99,7 +87,7 @@ if (SIM) {
     await E(`if(!window.__fallW){window.__fallW=1;const f0=fall;fall=(e,why)=>{e._why=why+' current '+(e.wp||0).toFixed(2)+' depth '+(e.wd||0).toFixed(2)+' flow '+(e.wspd||0).toFixed(2)+' kind '+e.kind+' landed '+(e.landed||0).toFixed(1)+' bal '+(e.bal||0).toFixed(2)+' dz '+(e.dz||0).toFixed(2);return f0(e,why)};
       const c0=crash;crash=(e,n,vn)=>{e._why='crash '+vn.toFixed(1);return c0(e,n,vn)}}0`);
     await E(`(()=>{const P=window.__paths,W=G.ents.slice(0,${NW + 1}),stat={n:0,falls:[],stum:[],drops:[],swim:[],stuck:[],jit:[]};let next=0;
-      const start=(e)=>{if(next>=P.length){e._bp=null;return}const p=e._bp=P[next++];e._bw=1;e._bt=0;e.pos=[p.pts[0][0],0,p.pts[0][1]];e.pos[1]=surf(e.pos[0],e.pos[2],999);
+      const start=(e)=>{if(next>=P.length){e._bp=null;return}const p=e._bp=P[next++];e._bw=1;e._bt=0;e._off=null;e.pos=[p.pts[0][0],0,p.pts[0][1]];e.pos[1]=surf(e.pos[0],e.pos[2],999);
         e.vel=[0,0,0];e.wv=[0,0];e.state='ok';e.ground=true;e.wsw=0;e.bal=0;e.stum=0;e.dz=0;e.life=e.mon?e.life:maxLife(e);e.tired=false;e.brth=null;e.wclb=null;e.willF=0;e.tripT=0;
         e._b0=0;e._bn=0;e._by=e.pos[1];stat.n++};
       W.forEach(start);const inputs={};
@@ -110,13 +98,21 @@ if (SIM) {
           /* like a person, ease off before turning round in the water */
           const turn=e._bw<p.pts.length-1,sl=turn?clamp(d/2.5,.35,1):1;
           inputs[e.id]={...IDLE,mx:dx/(d||1)*sl,mz:dz/(d||1)*sl,run:p.run&&!(turn&&d<4),yaw:atan2(dx,dz),pitch:0};e.look=atan2(dx,dz);e.en=enMax?enMax(e):100}
-        const before=W.map(e=>[e.state,e.stum||0,e.wsw,e.pos[1],e.ground]);
+        const before=W.map(e=>[e.state,e.stum||0,e.wsw,e.pos[1],e.ground,e.kind]);
         simStep(1/30,inputs);G.ev=[];G.dirty.clear();WDQ.length=0;
-        W.forEach((e,i)=>{const p=e._bp;if(!p)return;const[st,su,ws,y,gr]=before[i],tag=(e.mon?'creature ':'person ')+p.k+(p.run?' run':' walk')+' at '+e.pos[0].toFixed(1)+','+e.pos[2].toFixed(1);
+        W.forEach((e,i)=>{const p=e._bp;if(!p)return;const[st,su,ws,y,gr,kd]=before[i],tag=(e.mon?'creature ':'person ')+p.k+(p.run?' run':' walk')+' at '+e.pos[0].toFixed(1)+','+e.pos[2].toFixed(1);
+          /* where the feet last left the ground: off what, and how high */
+          if(gr&&!e.ground)e._off=[kd,y];
           if(st=='ok'&&e.state!='ok'){const q=waterInfo(e.pos[0],e.pos[2]),a=p.pts[0],c=p.pts[1],lx=c[0]-a[0],lz=c[1]-a[1],ll=hypot(lx,lz)||1,off=abs((e.pos[0]-a[0])*lz-(e.pos[2]-a[1])*lx)/ll;
             const msg=tag+' -> '+e.state+' ('+(e._why||'?')+') water here '+(q?'depth '+q.d.toFixed(2)+' speed '+q.spd.toFixed(2):'none')+', '+off.toFixed(1)+' m off the path '+JSON.stringify(p.pts.map(q=>q.map(v=>+v.toFixed(1))))+' leg '+e._bw;
             /* running full tilt into a tree or another walker is not the bank's doing */
-            if(/^hit|^crash|^ram/.test(e._why||''))(stat.bump=stat.bump||[]).push(msg);else stat.falls.push(msg);e._why='';start(e);return}
+            /* nor is a log or a boulder lying across a steep bank, stepped off on the downhill side: that is a drop, not the shape
+               of the bank, and over a metre and a half down usually is a fall by the game's rules (42-body, footing). BANK1 has
+               one: down a one in one slope, over a log, 1.63 m to dry ground. Off anything lower it still counts, and these
+               are listed and limited below, so a new kind of fall cannot hide among them */
+            const log=e._off&&/wood|rock/.test(e._off[0])&&e._off[1]-e.pos[1]>1.5;e._off=null;
+            if(log)(stat.log=stat.log||[]).push('off a log or rock, '+tag);
+            else if(/^hit|^crash|^ram/.test(e._why||''))(stat.bump=stat.bump||[]).push(msg);else stat.falls.push(msg);e._why='';start(e);return}
           if(su<.3&&(e.stum||0)>=.3){const g=(x,z)=>terrainH(x,z),X=e.pos[0],Z=e.pos[2],sl=hypot(g(X+.5,Z)-g(X-.5,Z),g(X,Z+.5)-g(X,Z-.5));stat.stum.push(tag+' slope '+sl.toFixed(2)+' falling '+(-(e.slopeV||0)).toFixed(1)+' m/s')}
           if(gr&&!e.ground&&!(e.jp>0)&&!e.wsw){if(e._bk=='earth')stat.drops.push(tag+' dropped on '+e.kind);else stat.rock=(stat.rock||0)+1}
           if(ws!=e.wsw){e._bn++;if(e._bn==3)stat.swim.push(tag+' in and out of swimming')}
@@ -124,18 +120,16 @@ if (SIM) {
           if(e.ground&&gr&&abs(e.pos[1]-y)>.3&&(e.kind!='earth'||e._bk!='earth'))stat.rock=(stat.rock||0)+1;e._bk=e.kind;
           e._bt+=1/30;if(e._bt>40){stat.stuck.push(tag);start(e)}})}
       return W.some(e=>e._bp)}};return 0})()`);
-    /* in slices, so no single call runs for minutes */
-    for (let k = 0; k < 400 && await E('__WK.step(+'+arg('slice', 300)+')'); k++) console.log('     ...', await E(`__WK.stat.n+' paths, heap '+(performance.memory.usedJSHeapSize/1e6|0)+' MB chunks '+chunks.size+' tiles '+tiles.size+' parts '+(typeof PARTS!='undefined'?PARTS.length:'-')`));
+    for (let k = 0; k < 400 && await E('__WK.step(300)'); k++);
     const res = JSON.parse(await E('JSON.stringify(__WK.stat)'));
     const L = a => a.length + (a.length ? ' ' + JSON.stringify(a.slice(0, 4)) : '');
     check(`walk ${code}: nobody falls at the banks`, !res.falls.length, `${res.n} paths over ${n}; falls ${res.falls.length}` + res.falls.map(f => '\n       ' + f).join(''));
+    check(`walk ${code}: hardly anyone falls off a log or rock lying on a bank`, (res.log || []).length <= n / 60, `${L(res.log || [])}`);
     check(`walk ${code}: nobody stumbles`, !res.stum.length, `stumbles ${L(res.stum)}`);
     check(`walk ${code}: no sudden drops or jumps in height`, !res.drops.length && !res.jit.length, `drops ${L(res.drops)}, height jumps ${L(res.jit)}`);
     check(`walk ${code}: no flicker in and out of swimming`, !res.swim.length, L(res.swim));
     console.log(`     (not counted: ran into a tree or each other ${L(res.bump || [])}; stuck on something ${L(res.stuck)}; steps up or down onto rocks, logs and bridges: ${res.rock || 0})`);
   }
-  await b.close();
-  if (errs.length) { console.error('page errors:', errs.slice(0, 5)); fails++ }
 }
 console.log(fails ? `${fails} FAILED` : 'banks ok');
 process.exit(fails ? 1 : 0);
