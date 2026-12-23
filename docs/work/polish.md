@@ -210,3 +210,7 @@ hidden behind a screen edge or the notch (safe areas). Checked at 1920x1080, 128
 "WWWWWWWW", accents and emoji), and at the browser's larger text size. An automated check (scripts/test-ui-fit.mjs) opens every
 screen and pop-up and fails if any text box's content is wider or taller than the box (scrollWidth/scrollHeight beyond
 clientWidth/clientHeight without a scroller, or a rect outside its parent card or the viewport); it is part of the release gate.
+
+## AI leftovers from the release checks (Dec 23)
+- test-ai-stuck hunt-12-2mon seed 4: hunter h2 stood 11.5 s in hold(wait) at 258 s. Waiting is fine, standing like a post is not: look round, shift, crouch.
+- test-ai-teammates "runaway": two followers kept up with a player running off for 104 s (20 to 90 s is meant). They should tire and give up a little sooner.
