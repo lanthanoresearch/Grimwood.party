@@ -66,4 +66,13 @@ ev(`window.__o=G.ents.find(e=>!e.mon&&e!==__h);kit(__o);__o.state='dead';__o.lif
 const got = []; for (let i = 0; i < 12; i++) { const x = ev(`(()=>{const x=interact(__h);if(!x||x.a!='loot')return x?x.a:'';doUse(__h,x);return x.l.k})()`); got.push(x); if (!x) break }
 console.log('  taken from the body:', got.join(' ')); need(got.includes('shotgun') && got.includes('helm') && got.filter(x => x == 'med').length == 2 && got.includes('rounds') && ev(`!__o.back&&!__o.helm&&!__o.pk.med&&__h.pk.med==2&&__h.tool.k=='shotgun'&&!!__h.helm`), 'everything on a dead person can be taken');
 if (g.errs.length) { console.log(g.errs.slice(0, 4)); bad.push('errors') }
+/* in the water, held up by the monster and hanging on a trunk: a whole skeleton, and everything still at its place on the body */
+{ ev(`G.phase='play';__m.ai=null;window.gearFar=e=>{const P=[];wornGear(e,P);const W=e.rig.w;let far=0,ok=[...e.rig.B].every(isFinite)&&P.length>=6;for(const p of P){const d=min(dist(p.p,W.pel),dist(p.p,W.che),dist(p.p,W.hea));if(!isFinite(d))ok=0;else far=max(far,d)}return[ok?1:0,+far.toFixed(2),P.length]};
+  window.wet=(()=>{let b=null;for(let x=-300;x<300;x+=4)for(let z=-300;z<300;z+=4){const L=waterAt(x,z);if(L==null)continue;const d=L-terrainH(x,z);if(!b||d>b[3])b=[x,L,z,d]}return b})();0`);
+  for (const lh of [0, 1]) for (const st of ['swimming', 'held', 'hanging']) {
+    const r = JSON.parse(ev(`(()=>{const e=__h;e.ap={...e.ap,lh:${lh}};kit(e);e.tool={id:G.nid++,k:'revolver',ammo:5};e.life=100;e.state='ok';e.wsw=0;e.ground=true;e.vel=[0,0,0];refreshHold(e);const st='${st}';
+      if(st=='swimming'){e.pos=[wet[0],wet[1]-wet[3],wet[2]];e.ground=true}else{e.pos=[40,terrainH(40,12)+(st=='held'?1.6:3),12];e.ground=false}
+      let o=[1,0,0],sw=0;for(let i=0;i<120;i++){T0+=1/30;if(st=='swimming'){waterStep(e,1/30);if(e.wsw)swimFloat(e,1/30)}else{e.state=st=='held'?'held':'tree';e.st=(e.st||0)+1/30}sw=max(sw,e.wsw?1:0);e.rig.update(e,1/30,(x,z)=>surf(x,z,e.pos[1]+.4));gearStepView(e);const q=gearFar(e);o=[min(o[0],q[0]),max(o[1],i>30?q[1]:0),q[2]]}e.state='ok';return JSON.stringify([...o,sw])})()`));
+    need(r[0] && r[1] < .75 && (st != 'swimming' || r[3]), `${st}, ${lh ? 'left' : 'right'} handed: whole, and nothing further than ${r[1]} m from the body (${r[2]} things)`);
+  } }
 if (bad.length) { console.error('FAILED: ' + bad.join('; ')); process.exit(1) } console.log('worn gear ok'); process.exit(0);
