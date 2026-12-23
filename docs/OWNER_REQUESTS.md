@@ -431,6 +431,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **136.** And then at some point, I need you to make a dev thing where an account signs into the dev controls, that they get full dev access. And that pretty much means they should be able to set what wits give you, what everything does, pretty much every setting in the game. The dev should be able to change and edit and stuff like that. So just make sure that you let me know what I need to do to set up a secret code or whatever, make it secure, and then the dev changes should pretty much just say like, hey, dev is changing everything. And it should also like allow the dev to change like how fast the monsters, how much life each difficulty is, like everything, like how much players get, everything.
 
+**137.** Is it a bad idea to test but release first and then like re-release if you find an issue? If it is, then don't do it, but I'll leave that up to you. (Asked while waiting; before it: "what's closest to finished and what's going to take the longest." and "Also, have you still got the instructions for like how I want the map finish to be and how I want torches to start lit every night?")
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
