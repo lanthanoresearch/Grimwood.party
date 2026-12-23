@@ -447,6 +447,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **144.** I really liked whatever you had for Windows at one point, where it's like more images or icons for the buttons and stuff, and the toggles and switches and stuff. I'd prefer more of the buttons layout instead of like switches side to side and left and right, all kinds of stuff. Like, just make sure it's really cool. It's not like bland and boring, but also really good.
 
+**145.** Correction to something I stated way earlier. I think the night vision goggles would be along with the face objects and stuff. Helmet would go with hats and stuff as better, like a power item or whatever. So just make sure that whatever way you lay out the menus and stuff, and it all makes sense, and you keep the theme and the fonts and all that. Like, I really like the way it's laid out, especially with like the icons for images and not just text, because the text can get repetitive and you can't get things at a glance and stuff like that. So just make it like AAA professionalism game. Yeah.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

@@ -89,3 +89,7 @@ half of a night), never a reason or an apology. Think of the menus of a finished
 - It must look great: the game's own drawn style, a clear chosen state, a small answer to the tap. Not bland. Same mood as now.
 - Setup itself is done in stream setup-tiles (src/css/setup4-tiles.css); settings, controls and the rest of the screens follow
   the same pattern here in simple-ui.
+
+
+Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
+Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.
