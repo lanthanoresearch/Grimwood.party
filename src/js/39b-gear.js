@@ -214,9 +214,12 @@ function gearMeshes() {
   /* shotgun shells: a bigger carton with a pale label and a row of brass ends showing at the open top */
   const sh = M(); box(sh, [0, .024, 0], [.052, .024, .034], I3, 30); box(sh, [0, .03, .0345], [.04, .01, .001], I3, 25);
   for (let i = 0; i < 4; i++) sh.tube([[-.03 + i * .02, .046, -.012], [-.03 + i * .02, .052, -.012]], [.0085, .0085], 8, 26, {cap: 26});
-  /* first-aid kit: a dark red case with a white cross and a handle */
-  const md = M(); box(md, [0, .035, 0], [.085, .035, .055], I3, 30); box(md, [0, .0705, 0], [.012, .001, .034], I3, 25); box(md, [0, .0705, 0], [.034, .001, .012], I3, 25);
-  md.tube([[-.03, .07, 0], [-.025, .085, 0], [.025, .085, 0], [.03, .07, 0]], [.006, .006, .006, .006], 6, 21);
+  /* first-aid kit: a red tin with a lid, a white cross on top and on both long sides (it hangs on edge at a belt), two
+     clasps and a handle */
+  const md = M(), RED = 39; box(md, [0, .0215, 0], [.085, .0215, .055], I3, RED); box(md, [0, .0445, 0], [.083, .0025, .053], I3, 21); box(md, [0, .0575, 0], [.086, .0115, .056], I3, RED);
+  box(md, [0, .0695, 0], [.012, .001, .034], I3, 25); box(md, [0, .0695, 0], [.034, .001, .012], I3, 25);
+  for (const z of [-1, 1]) { box(md, [0, .034, z * .0562], [.0085, .025, .001], I3, 25); box(md, [0, .034, z * .0562], [.025, .0085, .001], I3, 25); for (const x of [-.06, .06]) box(md, [x, .046, z * .0565], [.007, .01, .002], I3, 20) }
+  md.tube([[-.03, .069, 0], [-.025, .084, 0], [.025, .084, 0], [.03, .069, 0]], [.0055, .0055, .0055, .0055], 8, 21);
   return {rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes()};
 }
 

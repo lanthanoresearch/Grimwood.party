@@ -22,7 +22,7 @@ await E(`(()=>{
  const FR={hair:'hat',beard:'f',top:'top'};
  /* (an own colour for each shirt: four of one colour could not be told apart) */
  const COL={top0:{c1:3},top1:{c1:0},top2:{c1:8},top3:{c1:4},hat2:{tc:2},hat3:{tc:4},hat4:{tc:6},hat7:{tc:1},hat8:{tc:2},hat1:{tc:0},hat5:{tc:9},f1:{bc:0},f8:{bc:0}};
- PORT_CLOSE.pcap={y:.93,h:.24,yaw:.62,tilt:.12};PORT_CLOSE.pface={y:.915,h:.2,yaw:.5,tilt:.03};PORT_CLOSE.pneck={y:.83,h:.27,yaw:.3,tilt:.06};PORT_CLOSE.ptop={y:.69,h:.46,yaw:.3,tilt:.05};PORT_CLOSE.pover={y:.645,h:.66,yaw:.4,tilt:.05};PORT_CLOSE.peyes={y:.935,h:.135,yaw:.45,tilt:.02};PORT_CLOSE.pfeet={y:.06,h:.27,yaw:.85,tilt:.4};PORT_CLOSE.plens={y:.925,h:.1,yaw:.42,tilt:.04};PORT_CLOSE.phand={...PORT_CLOSE.gl,h:.155,far:.055};
+ PORT_CLOSE.pcap={y:.93,h:.24,yaw:.62,tilt:.12};PORT_CLOSE.pface={y:.915,h:.2,yaw:.5,tilt:.03};PORT_CLOSE.pneck={y:.83,h:.27,yaw:.3,tilt:.06};PORT_CLOSE.ptop={y:.69,h:.46,yaw:.3,tilt:.05};PORT_CLOSE.pover={y:.645,h:.66,yaw:.4,tilt:.05};PORT_CLOSE.peyes={y:.935,h:.135,yaw:.45,tilt:.02};PORT_CLOSE.pfeet={y:.06,h:.27,yaw:.85,tilt:.4};PORT_CLOSE.plens={y:.925,h:.1,yaw:.42,tilt:.04};PORT_CLOSE.phand={...PORT_CLOSE.gl,h:.125,far:.055};
  const CAM={hat:'pcap',hair:'pcap',beard:'pface',f:'pface',sc:'pneck',top:'ptop',ol:'pover',sh:'pfeet',gl:'phand'};
  const THINGS={helm:['sg',2,'pcap'],nvg:['fg',1,'peyes'],thg:['fg',2,'peyes']};
  const px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height);

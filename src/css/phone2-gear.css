@@ -88,7 +88,7 @@
 }
 
 /* ---------- a picture for every choice, one short word under it (93d-thing-pics; owner messages 144 and 145) ---------- */
-.gear .kitg{--pw:78px;grid-template-columns:repeat(auto-fill,minmax(var(--pw),1fr));gap:7px}
+.gear .kitg{--pw:66px;grid-template-columns:repeat(auto-fill,minmax(var(--pw),1fr));gap:7px}
 .gear .kc.pk{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-content:center;gap:1px;min-height:0;padding:4px 2px 5px;text-align:center}
 .pic{display:block;width:min(100%,74px);aspect-ratio:4/3;background:var(--things) no-repeat;filter:brightness(1.08)}
 .pic.non{display:grid;place-items:center;background:none}.pic.non svg{width:46%;height:auto;stroke-width:1.2;color:var(--dim);opacity:.7}
@@ -96,6 +96,8 @@
 .gear .kc.pk[aria-checked=true] b{color:var(--ink)}.gear .kc.pk[aria-checked=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px var(--em)}
 .gear.idle .kc.pk[aria-checked=true]{box-shadow:none}
 .gear .kc.pk b.lg{letter-spacing:-.025em;font-size:13px}
+/* (above the list's edge, where it fades out) */
+.gear .kc.pk{scroll-margin-block:24px}
 /* greyed: the choice steps back, what it does not go with stands in its corner */
 .gear .kc.no{opacity:1}.gear .kc.no .pic{opacity:.5}.gear .kc.no b{opacity:.55}.gear .kc.no .pic{filter:grayscale(1)}
 .bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
@@ -107,4 +109,9 @@
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.pic{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.bar{width:23px}
  .kit .cfh{min-height:16px}
 }
-@media(max-aspect-ratio:4/5){.gear .kitg{--pw:62px;gap:6px}.pic{width:min(100%,60px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:26px}}
+/* (a narrow one: still four in a row) */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
+@media(max-aspect-ratio:4/5){
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.pic{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
+ .gear.cf{gap:5px;padding:6px 0}.gear.pow{padding:6px 10px 8px}
+}

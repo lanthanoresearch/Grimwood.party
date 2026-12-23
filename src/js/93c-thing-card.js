@@ -78,11 +78,12 @@ function thingUI() {
     const d = $('thR'); d.textContent = '';
     for (const [k, n, t] of T.rows) { const r = el('div'); r.dataset.k = k; r.append(el('dt', null, n), el('dd', null, t)); d.append(r) }
   }
-  /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges */
-  const cl = !T.m && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || T.m;
+  /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges.
+     Gloves look the same on everybody and are lost beside a pair of trousers: they have the picture of their own button */
+  const own = T.f == 'gl' && picKeyOf('gl', T.i), cl = !T.m && !own && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || T.m;
   if (THG.pic != pk) {
     THG.pic = pk; const p = $('thPic'), c = make && THPICS.get(pk); p.textContent = ''; p.classList.toggle('worn', !!cl);
-    if (c) p.append(c); else p.innerHTML = '<svg viewBox="0 0 24 24">' + (T.ic || '') + '</svg>';
+    if (own) p.append(picEl(own)); else if (c) p.append(c); else p.innerHTML = '<svg viewBox="0 0 24 24">' + (T.ic || '') + '</svg>';
     /* its picture is made once the page has answered the tap; until then its line picture stands there */
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }

@@ -4,7 +4,7 @@
    Metres. The grip is the origin, z points where it shoots, x to its left, y up (as the other guns, 02-meshes).
    lmg: the whole gun, for the ground and for its picture; in the hands it is drawn in parts, because the bolt and the
    belt move: lmgB (without them), lmgK (the bolt with its handle), mgBelt (one round in its link). */
-const BRASS = 33, WALNUT = 34;               // layers of their own in the prop shader (30-render)
+const BRASS = 36, WALNUT = 37;               // layers of their own in the prop shader (30-render)
 const MGBELT = 9;                            // rounds that show between the drum and the feed
 
 /* a solid through sections along z: [z, middle x, middle y, half width, half height, squareness 0 round .. 1 square] */

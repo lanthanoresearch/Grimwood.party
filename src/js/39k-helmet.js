@@ -1,6 +1,6 @@
 /* ===== The helmet: an old steel one (docs/work/gear-rules.md) =====
    A pressed steel shell, higher over the brow than over the neck so a mask or goggles have room under it, with a lip
-   that flares out all round, a rolled edge, a dark lining, and a few dents. Its paint (texture layer 35 in 30-render) is worn
+   that flares out all round, a rolled edge, a dark lining, and a few dents. Its paint (texture layer 38 in 30-render) is worn
    to bare steel along the edge and on the dents. Lengths are metres from the shell's middle, which sits at HELM.at from
    the head joint (39f headProps); scripts/test-worn-pairs.mjs measures the same numbers against heads, hair and masks. */
 const HELM = {at: [0, .142, -.016], r: [.104, .1135, .1243], lip: [[.0025, -.002], [.0065, -.0042], [.0115, -.0055]]};
@@ -34,7 +34,7 @@ function helmMesh() {
     }
     for (let k = 0; k < R - 1; k++) for (let i = 0; i < N; i++) { const q = b + k * (N + 1) + i; flip ? m.i.push(q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1) : m.i.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2) }
   };
-  skin(G, 35, false);
+  skin(G, 38, false);
   /* the inside: a dark lining a little under the steel */
   G.length = 0; for (let k = 0; k <= 7; k++) row(a => shell(a, k / 7, .972)); row(a => sub(helmLip(a), [0, .0016, 0])); skin(G, 24, true);
   /* a rivet on each side holds the lining and the strap */

@@ -115,9 +115,10 @@ function gunCrates(R, spot, sites, free, slope) {
 /* it stands on the highest ground under it, so that no grass comes up through its floor; its lowest boards reach down
    into the slope (40c) */
 const crateY = p => { let y = -1e9; for (const x of [-.3, 0, .3]) for (const z of [-.66, -.33, 0, .33, .66]) { const q = pW(p, x, z); y = max(y, terrainH(q[0], q[1])) } return y - .012 };
-/* is this a night with the gun? By the world's own number, so everybody's page says the same */
+/* is this a night with the gun? By the world's own number, so everybody's page says the same. Never by luck in a game
+   without guns or without ammunition; the host who picks Always has it all the same */
 function mgLuck(o) {
-  const leg = o.leg ?? 1, its = o.items || {}, noGuns = its.shotgun === false && its.revolver === false;
+  const leg = o.leg ?? 1, its = o.items || {}, noGuns = its.shotgun === false && its.revolver === false || o.guns === false || !ammoOf(o);
   return leg == 2 || leg == 1 && !noGuns && hsh(SEED & 4095, (SEED >> 12) & 4095, 77) < MG.chance;
 }
 /* what lies in them this night: once in a great while the gun (o.leg: 0 never, 1 rare, 2 always), else something small */

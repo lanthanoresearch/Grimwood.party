@@ -350,7 +350,8 @@ function gearField(f) {
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
   const B = (f.list || f.opts.map((_, i) => i)).map(i => {
     const b = picBtn(f.k, i, f.opts[i]); b.setAttribute('role', 'radio');
-    b.onclick = () => setAp({...ME.ap, [f.k]: i}, [f.k]);
+    /* (one that was half under the edge of the list comes up into sight) */
+    b.onclick = () => { setAp({...ME.ap, [f.k]: i}, [f.k]); b.scrollIntoView({block: 'nearest', behavior: S.calm ? 'auto' : 'smooth'}) };
     b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
     g.append(b); return [b, i];
   });
