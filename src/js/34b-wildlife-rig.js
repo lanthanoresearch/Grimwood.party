@@ -26,7 +26,7 @@ const WILD_SP = {
     h: [[.075, .795, -.365], [.098, .60, -.225], [.078, .388, -.478], [.078, .108, -.437], [.078, 0, -.387]],
     /* gaits: stride length (m) = a + b * speed; the share of the stride a foot is down; how high it lifts */
     walk: [.58, .52, .64, .085], trot: [.95, .33, .42, .16], run: [2.7, .27, .19, .16], v1: 1.75, v2: 5.2,
-    leap: [1.34, .10], T: 1.28, leapOff: [.735, .68, 0, .045], leapEvery: 2, foldF: 1.15, duck: .05,
+    leap: [1.44, .095], T: 1.42, leapOff: [.745, .69, 0, .035], leapEvery: 2, leapFirst: 3, foldF: 1.15, duck: .05,
     /* neck and head carriage, radians above level: walking, alert, running, feeding */
     neck: {go: [.70, .92, -.42], alert: [1.12, 1.24, -.22], run: [.80, .86, -.20], feed: [-.72, -1.02, -1.25]},
   },
@@ -37,6 +37,7 @@ const WILD_SP = {
     f: [[.034, .378, .115], [.046, .27, .178], [.044, .222, .105], [.04, .105, .118], [.04, .032, .115], [.04, 0, .155]],
     h: [[.036, .322, -.19], [.052, .222, -.105], [.042, .125, -.232], [.042, .032, -.205], [.042, 0, -.165]],
     walk: [.32, .42, .62, .035], trot: [.42, .235, .44, .05], run: [.85, .17, .22, .058], tuck: .55, hipX: .80, T: .42, v1: 1.1, v2: 4.2,
+    grip: .42, rf: .15, air: [[-.205, -.185, -.35], [-.03, -.165, .15], [.085, -.19, .55]],
     leap: [.62, .16], leapEvery: 0, foldF: 1.0, duck: .025,
     bind: {f: [28, -42, 24, -20, 12], h: [36, -66, 14, 20], sp: [.20, .22]},
     neck: {go: [.35, .45, -.30], alert: [.95, 1.0, -.22], run: [.18, .22, -.15], feed: [-.75, -.95, -1.0]},
@@ -48,6 +49,7 @@ const WILD_SP = {
     f: [[.018, .135, .05], [.026, .09, .078], [.025, .072, .05], [.022, .035, .062], [.022, .012, .06], [.022, 0, .08]],
     h: [[.022, .115, -.07], [.042, .075, -.012], [.034, .03, -.098], [.034, .012, -.03], [.034, 0, .002]],
     walk: [.18, .20, .5, .02], trot: [.2, .2, .42, .02], run: [.42, .17, .26, .022], tuck: .35, hipX: .95, T: .36, v1: 0, v2: .02,
+    grip: .27, rf: .065, air: [[-.195, -.052, -.15], [-.005, -.070, -.05], [.100, -.066, -.05]],
     leap: [.44, .2], leapEvery: 2, foldF: .8, duck: .012,
     bind: {f: [26, -46, 30, -28, 6], h: [38, -76, 4, 8], sp: [.22, .30]},
     neck: {go: [.55, .70, -.25], alert: [1.05, 1.15, -.05], run: [.35, .5, -.15], feed: [-.3, -.35, -.75]},
@@ -59,11 +61,15 @@ const WILD_SP = {
     f: [[.04, .25, .10], [.055, .17, .148], [.054, .135, .09], [.05, .062, .105], [.05, .02, .104], [.05, 0, .145]],
     h: [[.046, .215, -.15], [.066, .135, -.085], [.055, .05, -.175], [.055, .02, -.115], [.055, 0, -.07]],
     walk: [.26, .36, .66, .03], trot: [.34, .24, .5, .035], run: [.55, .17, .26, .034], tuck: .5, hipX: .65, T: .42, v1: 1.0, v2: 2.4,
+    grip: .34, rf: .11, air: [[-.165, -.125, -.35], [-.005, -.125, .0], [.085, -.140, .10]],
     leap: [.5, .2], leapEvery: 0, foldF: .7, duck: .015,
     bind: {f: [28, -42, 26, -24, 8], h: [34, -50, 24, 18], sp: [.18, .22]},
     neck: {go: [.05, .12, -.42], alert: [.55, .65, -.25], run: [.1, .15, -.3], feed: [-.45, -.55, -.95]},
   },
 };
+/* The small ones' extra numbers: grip: how much ground a foot can cover while it is down; rf: how far ahead of its standing
+   place a hind foot may come down; air: the hind fetlock's way through the air in a gallop, seen from the hip
+   (forward, up, the paw's angle against the foot): stretched out behind, drawn up under the belly, reaching */
 /* where each foot comes down in the stride: left fore, right fore, left hind, right hind */
 const WOFF = {walk: [.21, .71, 0, .5], trot: [.53, 1.03, 0, .5], run: [.575, .5, 0, .07], leap: [.735, .67, 0, .045]};
 const wilTo = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
@@ -143,11 +149,11 @@ class WildRig {
     const legs = [[S.f, 1], [S.f, -1], [S.h, 1], [S.h, -1]];
     /* the stride: a new one starts when the left hind comes down; every few strides of a gallop is a high bound */
     let stride = (mixG(0) + mixG(1) * vs) * sc, duty = mixG(2);
-    const LP = this.leap * R; stride = lerp(stride, max(stride * 1.25, S.leap[0] * sqrt(sc) * v), LP); duty = lerp(duty, S.leap[1], LP);
+    const LP = this.leap * R; stride = lerp(stride, max(stride * 1.25, S.leap[0] * sqrt(sc) * v), LP); duty = lerp(duty, S.leap[1], LP); if (S.grip) duty = lerp(duty, min(duty, S.grip * sc / stride), R);
     if (moving) {
       this.T = stride / max(v, .25); if (R > .5) this.T = min(this.T, S.T);   // off from a standstill it does not wait for its full speed to jump
       this.ph += dt / this.T;
-      if (this.ph >= 1) { this.ph -= 1; this.n++; this.leap = R > .5 && S.leapEvery && (this.n + this.seed) % S.leapEvery == 0 ? 1 : 0 }
+      if (this.ph >= 1) { this.ph -= 1; this.n++; this.leap = R > .5 && S.leapEvery && (this.n < (S.leapFirst || 0) || (this.n + this.seed) % S.leapEvery == 0) ? 1 : 0 }
       const O = this.off;
       for (let k = 0; k < 4; k++) {
         const to = lerp(lerp(WOFF.walk[k], WOFF.trot[k], Tt), LP > .5 ? (S.leapOff || WOFF.leap)[k] : WOFF.run[k], R > .5 ? 1 : 0);
@@ -162,14 +168,15 @@ class WildRig {
     const Ts = duty * this.T, half = v * Ts / 2;
     for (let k = 0; k < 4; k++) {
       const f = this.feet[k], [J, sd] = legs[k], fore = k < 2, tip = J[J.length - 1];
+      const reach = fore || !S.rf || R < .5 ? min(half, .78 * K.k * sc) : min(half * .55, S.rf * sc);
       const hx = tip[0] * sd * sc * lerp(1, .62, max(R, moving ? .35 : 0)), hz = tip[2] * sc + (fore ? 1 : -1) * (I.feed || 0) * .03 * sc * K.k * (sd > 0 ? 1 : -.4) * (fore ? 2 : 0);
       if (moving) {
         const p = frac(this.ph - this.off[k]);
-        if (p < duty) { if (f.sw) this.land(f, I, sy, cy, hx, hz + min(half, .78 * sc * K.k), gy); f.p = p / duty }
+        if (p < duty) { if (f.sw) this.land(f, I, sy, cy, hx, hz + reach, gy); f.p = p / duty }
         else {
           const u = (p - duty) / (1 - duty);
           if (!f.sw) { f.sw = 1; f.u0 = min(u, .9); f.l = this.loc(f, I, sy, cy); f.own = 0 }
-          f.u = clamp((u - f.u0) / (1 - f.u0)); f.t = [hx, hz + min(half, .78 * sc * K.k)];
+          f.u = clamp((u - f.u0) / (1 - f.u0)); f.t = [hx, hz + reach];
         }
       } else {
         if (f.sw) { f.own = 1; f.t = [hx, hz]; f.u += dt / .34; if (f.u >= 1) this.land(f, I, sy, cy, hx, hz, gy) }
@@ -227,7 +234,7 @@ class WildRig {
         tip = [f.x, f.y, f.z];
         beta = moving ? .55 * smooth(.62, 1, f.p) : 0;
       }
-      const solve = fore ? (j, b0) => this.fore(k, j, b0, w, tip, fd, inC, Rc, m) : (j, b0) => this.hind(k, j, b0, tip, fd, inP, Rp, m);
+      const solve = fore ? (j, b0) => this.fore(k, j, b0, w, tip, fd, inC, Rc, m) : (j, b0) => S.hipX ? this.paws(k, j, b0, tip, fd, inP, Rp, m, f.sw && !f.own ? f.u : -1) : this.hind(k, j, b0, tip, fd, inP, Rp, m);
       solve(J, beta);
     }
     /* --- neck, head, ears, tail --- */
@@ -303,6 +310,37 @@ class WildRig {
     this.bone(b0, hip, F); this.bone(b0 + 1, st, norm(sub(hk, st))); this.bone(b0 + 2, hk, norm(sub(fe, hk)));
     this.bone(b0 + 3, fe, this.within(norm(sub(tip, fe)), norm(sub(fe, hk)), -1.15, 1.1));
   }
+  /* the hind leg of a small animal. Its thigh swings far, so its angle is chosen first, by where the foot is: forward with the
+     foot, back with it. Then stifle and hock close the rest, the hock always behind. u: how far through its swing, or -1 */
+  paws(k, J, beta, tip, fd, inP, Rp, m, u) {
+    const K = this.K, S = K.S, z = this.sc * this.leg, b0 = k == 3 ? WBN.hR : WBN.hL, hip = inP(m(J[0])), lf = K.lF * z, b = K.lT * z, lm = K.lM * z, lp = dist(J[3], J[4]) * z;
+    const dn = mul([Rp[3], Rp[4], Rp[5]], -1), fw = this.perp(dn), X = [Rp[0], Rp[1], Rp[2]], R = this.run, ang = v => atan2(dot(v, fw), dot(v, dn));
+    const from = (p, a, l, s = 0) => add(p, add(mul(dn, cos(a) * l), add(mul(fw, sin(a) * l), mul(X, s))));
+    let fe = this.pastern(tip, J, 3, beta, fd), pw = norm(sub(tip, fe)), w = 0, pa = 0;
+    if (u >= 0 && R > .02) {
+      /* through the air: from where it left the ground, past the three places, to where it comes down */
+      const A = S.air, U = [.24, .60, .84], i = u < U[0] ? 0 : u > U[2] ? 2 : u < U[1] ? 0 : 1, q = i > 1 || u < U[0] ? 0 : smooth(0, 1, (u - U[i]) / (U[i + 1] - U[i])), a = A[i], c = A[min(i + 1, 2)], g = j => lerp(a[j], c[j], q);
+      w = R * smooth(0, U[0], u) * smooth(1, U[2], u); pa = g(2);
+      const t = add(hip, add(mul(fw, g(0) * this.sc), add(mul(dn, -g(1) * this.sc), mul(X, dot(sub(fe, hip), X))))); fe = mix3(fe, t, w);
+    }
+    let D = sub(fe, hip), d = len(D); const all = lf + b + lm, L1 = (b + lm) * .985, L0 = abs(b - lm) + .32 * b;
+    if (d > all * .985) { fe = wilTo(hip, D, all * .985 / d); D = sub(fe, hip); d = all * .985 }
+    /* the thigh: as it stands, plus a share of how far the foot has gone; but always so that the rest of the leg can reach */
+    const r3 = sub(J[3], J[0]), n0 = (r3[2]) / (K.lF + K.lT + K.lM), n = dot(D, fw) / all, F0 = atan2(J[1][2] - J[0][2], J[0][1] - J[1][1]);
+    const ph = ang(D), lim = L => acos(clamp((lf * lf + d * d - L * L) / (2 * lf * max(d, 1e-4)), -1, 1));
+    let fa = F0 + (n - n0) * (n > n0 ? 1.0 : 1.75) + .25 * w * smooth(.75, .45, d / all); fa = clamp(ph + clamp(fa - ph, lim(L0), lim(L1)), -.75, 1.5);
+    const out = dot(D, X) * lf / max(d, lf), st = from(hip, fa, sqrt(max(lf * lf - out * out, lf * lf * .5)), out);
+    let E = sub(fe, st), e = len(E); { const e1 = clamp(e, L0, L1 / .985 * .999); if (abs(e1 - e) > 1e-5) { fe = wilTo(st, E, e1 / max(e, 1e-4)); E = sub(fe, st); e = e1 } }
+    const V = mul(E, 1 / e), N = this.perp(V), c = acos(clamp((b * b + e * e - lm * lm) / (2 * b * e), -1, 1)); let hk = wilTo(st, add(mul(V, cos(c)), mul(N, -sin(c))), b);
+    /* the shin never swings past straight down: in the air the foot follows it, on the ground the heel may lift */
+    if (u >= 0) { const s = sub(hk, st), a = ang(s), a1 = min(a, .12); if (a1 < a) { const o = dot(s, X); hk = from(st, a1, sqrt(max(b * b - o * o, 0)), o); fe = wilTo(hk, sub(fe, hk), lm / max(dist(fe, hk), 1e-4)) } }
+    /* the heel comes down on the ground, not through it: the long foot of a rabbit lies flat */
+    const fl = min(tip[1], fe[1]) + .010 * this.sc * K.k * 4, up = st[1] - fl;
+    if (u < 0 && hk[1] < fl && up < b) { const l = -sqrt(b * b - up * up), q = [st[0] + fd[0] * l, fl, st[2] + fd[2] * l], v = sub(fe, q); fe = wilTo(q, v, lm / max(len(v), 1e-4)); hk = q }
+    /* the paw: down on its spot, or hanging on behind the foot */
+    const M = norm(sub(fe, hk)); if (u < 0) pw = norm(sub(tip, fe)); if (w) { const n1 = this.perp(M); pw = norm(mix3(pw, add(mul(M, cos(pa)), mul(n1, sin(pa))), w)) }
+    this.bone(b0, hip, norm(sub(st, hip))); this.bone(b0 + 1, st, norm(sub(hk, st))); this.bone(b0 + 2, hk, M); this.bone(b0 + 3, fe, this.within(pw, M, -1.15, 1.1));
+  }
   /* the front of a leg bone that points along u: forward while it hangs down, up when it reaches forward, down when it trails
      behind. Turned from u about the animal's side axis, so it never flips over, however far the leg swings */
   perp(u) { const X = this.sx, n = cross(u, X), l = len(n); return l > 1e-4 ? mul(n, 1 / l) : [0, 1, 0] }
@@ -362,8 +400,8 @@ class WildRig {
   tailPose(I, dt, inP, yaw, v) {
     const K = this.K, S = K.S, sc = this.sc, fox = K.name == 'fox', R = this.run;
     this.tail = damp(this.tail, I.flag || 0, 9, dt);
-    const f = this.tail, wide = 1 + 1.9 * f, wag = K.name == 'deer' ? sin(this.t * 13) * .28 * f + (h3(floor(this.t * .5), 4, this.seed) > .72 ? sin(this.t * 22) * .30 * smooth(.45, .2, frac(this.t * .5)) : 0) * (1 - f) : sin(this.ph * TAU + .8) * .10 * smooth(.1, 1, v) + sin(this.t * .7 + this.seed) * .05;
-    if (K.name == 'deer') this.big[WBN.tl1] = this.big[WBN.tl2] = [wide, 1 + .12 * f, 1], this.big[WBN.tl3] = [wide * (1 + .25 * f), 1 + .2 * f, 1];   // the hair of a raised tail stands out
+    const f = this.tail, wide = 1 + 3.1 * f, wag = K.name == 'deer' ? sin(this.t * 13) * .28 * f + (h3(floor(this.t * .5), 4, this.seed) > .72 ? sin(this.t * 22) * .30 * smooth(.45, .2, frac(this.t * .5)) : 0) * (1 - f) : sin(this.ph * TAU + .8) * .10 * smooth(.1, 1, v) + sin(this.t * .7 + this.seed) * .05;
+    if (K.name == 'deer') this.big[WBN.tl1] = this.big[WBN.tl2] = [wide, 1 + .30 * f, 1], this.big[WBN.tl3] = [wide * (1 + .15 * f), 1 + .5 * f, 1];   // the hair of a raised tail stands out
     let p = inP(S.tl[0]);
     for (let i = 0; i < 3; i++) {
       const r = sub(S.tl[i + 1], S.tl[i]), a0 = atan2(r[1], -r[2]);          // rest: angle above level, pointing back

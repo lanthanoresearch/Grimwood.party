@@ -105,7 +105,7 @@ function deer() {
     if (t == 0 || low || t == WBN.hL || t == WBN.hR) c = mix3(c, W_, smooth(-.55, -.86, n[1] + (m - .5) * .3) * smooth(.23, .1, z) * smooth(.62, .56, y - (z < -.2 ? .1 : 0)));      // belly
     if (t >= WBN.fL) { const inn = -n[0] * Math.sign(p[0]); c = mix3(c, C(.215, .155, .100), smooth(.5, .25, y) * .6); c = mix3(c, W_, smooth(.25, .75, inn) * smooth(.30, .42, y) * smooth(.80, .60, y) * .5) }     // legs warmer, pale inside
     if (!head) c = mix3(c, W_, smooth(.055, .035, x) * smooth(-.51, -.535, z) * smooth(.93, .88, y) * (tail ? 0 : .9));      // under the tail
-    if (tail) { c = mix3(C(.125, .080, .048), W_, smooth(-.12, .30, n[2]) + smooth(.66, .635, y) * .7) }
+    if (tail) c = mix3(C(.125, .080, .048), C(.62, .60, .55), clamp(smooth(-.45, .05, n[2]) + smooth(.55, .85, abs(n[0])) + smooth(.66, .635, y) * .7));   // white below and all along its edge
     if (t == WBN.nk1 || t == WBN.nk2) { c = mix3(c, C(.165, .115, .075), .5); c = mix3(c, W_, smooth(-.35, -.75, n[1] * .75 - n[2] * .65) * 0 + smooth(1.02, 1.12, y - (z - .5) * .3) * smooth(.45, .85, n[2] - n[1] * .8) * .85) }   // the white bib under the chin
     if (head) {
       const u = clamp((z - .62) / .25);
@@ -280,7 +280,7 @@ function dress(A, [P, I]) {
       return { p, n: nn, c, f, b, ao: lerp(1, .8, smooth(.45, .1, P0[1] / A.k)) };
     }
     let oc = 0; for (const h of [.02, .05, .10]) oc += max(0, h * A.k - F.d(add(p, mul(n, h * A.k)))) / (h * A.k) * .45;
-    const [c, f] = A.col(p, n, bt); return { p, n, c, f, b, ao: clamp(1 - oc, .4) };
+    const [c, f] = A.col(p, n, bt); return { p, n, c, f, b, ao: A.name == 'deer' && bt >= WBN.tl1 && bt <= WBN.tl3 ? 1 : clamp(1 - oc, .4) };
   });
   return { V, I };
 }
