@@ -93,9 +93,8 @@ E_ = {'step_%s' % s: 'step_earth' for s in 'leaves needles dirt gravel grass mud
 TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
 FIX = {'L_crickets': [.3, .11, .9], 'L_katydid': [.1, .055, .9], 'mu_bed': [.2, .1, .9], 'mu_deep': [.12, .1, .9], 'mu_air': [.13, .06, .9], 'mu_note': [.2, .1, .9], 'mu_near': [.2, .12, .9], 'sting_big': [.26, .1, .9], 'gust': [.32, .15, .9], 'shot_far': [.157, .05, .9], 'br_in': [.24, .1, .8], 'br_out': [.24, .1, .8], 'br_hurt': [.2, .08, .8]}
 
-# by whole scenes (scripts/test-audio.mjs, against the game as it was): the storm's wind weighs more on the ear than the old hiss, a
-# real shot is so short that its loudest 60 ms say too little
-TRIM = {'L_wind': .55, 'L_canopy': 1.5, 'gust': .8, 'shot_rev': 1.5, 'shot_sg': 1.5}
+# by whole scenes (scripts/test-audio.mjs, against the game as it was): the storm's wind weighs more on the ear than the old hiss
+TRIM = {'L_wind': .55, 'L_canopy': 1.5, 'gust': .8}
 
 def voices():
     V = lambda x: fade(trim(flt(x, 75)), .003, .04)
@@ -220,8 +219,10 @@ def things():
             if o - st[-1] > SR: st.append(o)
         a = max(0, st[i] - int(.008 * SR)); return x[a:a + int(d * SR)].copy()
     S = lambda x, o=.8: fade(x, .0005, o)
-    put('things', 'shot_rev', [S(flt(shot(n, i, 2.0), 30, 11000)) for n, i in (('B_16P', 0), ('B_24P', 1))])
-    put('things', 'shot_sg', [S(flt(shot(n, i, 2.4), 28, 10000)) for n, i in (('N_26P', 1), ('K_22P', 1))])
+    # pressed, as every gun in a film is: the crack alone is over in a hundredth of a second, the weight is in what follows
+    P = lambda x: np.tanh(x / np.abs(x).max() * 4)
+    put('things', 'shot_rev', [S(flt(P(shot(n, i, 2.0)), 30, 9000)) for n, i in (('B_16P', 0), ('B_24P', 1))])
+    put('things', 'shot_sg', [S(flt(P(shot(n, i, 2.4)), 28, 8500)) for n, i in (('N_26P', 1), ('K_22P', 1))])
     put('things', 'shot_far', [S(flt(shot(n, i, 3.0), 50, 1100), 1.2) for n, i in (('K_17P', 1), ('I_17P', 0))])
     put('things', 'caw', [fade(trim(flt(rd(p), 300)), .005, .05) for p in ('oga10/crow-caw/*.wav', 'oga1/crow/*.ogg') if glob.glob(os.path.join(SRC, p))]); put('things', 'frog', [fade(trim(flt(rd('oga1/frog-croaks/%s.mp3' % n), 120)), .005, .05) for n in ('croak_01_0', 'croak_03', 'croak_04')])
 

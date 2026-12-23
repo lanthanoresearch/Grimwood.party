@@ -28,12 +28,13 @@ const CASES = [
   ['the water draw', `__o=waterPass;waterPass=()=>{throw Error('BOOM-water')}`, `waterPass=__o`],
   ['the people\'s draw', `__o=kitFor;kitFor=()=>{throw Error('BOOM-kit')}`, `kitFor=__o`],
   ['the heat sight', `__o=heatPass;heatPass=()=>{throw Error('BOOM-heat')}`, `heatPass=__o`],
-  ['the sound', `__o=loops;loops=()=>{throw Error('BOOM-sound')}`, `loops=__o`],
+  ['the sound', `AU.bus={};__o=auSettings;auSettings=()=>{throw Error('BOOM-sound')}`, `auSettings=__o;AU.bus=null`],
   ['the HUD', `__o=aimDot;aimDot=()=>{throw Error('BOOM-hud')}`, `aimDot=__o`],
 ];
 E(`window.__o=null;window.__vic=hunters().find(h=>h.ai).id;0`);
-/* audioTick returns at once without an AudioContext: give it one that does nothing, so the sound runs */
-E(`AU.ctx=AU.ctx||new Proxy({},{get:(t,k)=>k=='currentTime'?T0:k=='state'?'running':(()=>{const f=function(){return f};return new Proxy(f,{get:()=>f})})()});0`);
+/* audioTick returns at once without an AudioContext: give it one that does nothing (and, while it
+   is broken, an empty mixer), so the sound runs */
+E(`AU.ctx=new Proxy({},{get:(t,k)=>k=='currentTime'?T0:k=='state'?'running':(()=>{const f=function(){return f};return new Proxy(f,{get:()=>f})})()});0`);
 const N = 20;
 for (const [name, put, back] of CASES) {
   const tag = put.match(/BOOM-\w+/)[0];

@@ -122,9 +122,13 @@ function auOccTick(n) {
   }
 }
 /* the sliders of the parts; the master volume is set by its own slider and by 97-life */
-function auSettings() {
-  const t = AU.ctx.currentTime;
-  for (const k in AU_BUS) { const b = AU.bus[k], x = auVol(AU_BUS[k]); if (x !== b.v) { b.v = x; b.vol.gain.setTargetAtTime(x, t, .05); b.wvol.gain.setTargetAtTime(x, t, .05) } }
+function auSettings(dt = 1) {
+  for (const k in AU_BUS) {
+    const b = AU.bus[k], x = auVol(AU_BUS[k]); if (x === b.v) continue;
+    /* moved here, a little each frame, not left to the audio thread: browsers rest a part that is silent, and a glide
+       begun just before would stop half way and stay there */
+    b.v = abs(x - b.v) < .01 ? x : damp(b.v, x, 20, dt); b.vol.gain.value = b.wvol.gain.value = b.v;
+  }
 }
 function auListener(ear, fwd) {
   const l = AU.ctx.listener, t = AU.ctx.currentTime;
@@ -140,7 +144,7 @@ function audioTick(dt, S_) {
   if (!auLive() || !AU.bus) return;
   dt = min(dt, .1); AU.tick++;
   const cfg = auCfg(), ear = S_.ear, fwd = norm(S_.fwd || [0, 0, 1]); AU.rayLeft = cfg.rays * 2; AU.ear = [...ear];
-  auSettings(); auListener(ear, fwd);
+  auSettings(dt); auListener(ear, fwd);
   AU.probeT = (AU.probeT || 0) - dt; if (AU.probeT <= 0) { AU.probeT = .25; auProbe(ear) }
   auRooms(AUE.w, dt); auEcho(dt, ear, fwd); auOccTick(cfg.rays);
   auAmbience(dt, ear, S_.mons, S_); auMusic(dt, ear, fwd, S_);
