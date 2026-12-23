@@ -44,6 +44,10 @@ await E(`TOUCH=true;DEV='touch';endPick(3);0`); await run(60); const t0 = await 
 await send('pointerdown', 11, w * .45, h * .5); await send('pointerdown', 12, w * .55, h * .5); for (let i = 1; i < 6; i++) { await send('pointermove', 11, w * (.45 - i * .02), h * .5); await send('pointermove', 12, w * (.55 + i * .02), h * .5) } await send('pointerup', 11, 0, 0); await send('pointerup', 12, 0, 0); ok(await E('OC.dT') < t0, 'two fingers apart: nearer');
 /* less motion */
 await E(`S.calm=true;endPick(5);0`); await run(4); ok(await E('!!EN.cut&&!OC.fly'), 'calm: the picture goes dark first'); await run(20); ok(await mode() == 'look5' && await E('!OC.fly'), 'and there it is, no flight'); await E('endUp();0'); await run(20); ok(await mode() == 'map-1', 'and back');
+/* torn in half: two halves lying apart, both drawn by the camera's subject; the blood of the one in a house at its floor */
+const torn = JSON.parse(await E(`JSON.stringify(G.ents.filter(e=>e.torn&&e.rig&&e.rig.w).map(e=>[dist2(e.rig.w.pel,e.rig.w.che),e.rig.w.pel[1]-terrainH(e.rig.w.pel[0],e.rig.w.pel[2])]))`)); ok(torn.length && torn.every(q => q[0] > .5), 'torn in half: the halves lie apart ' + torn);
+/* the same night again, or another: its list from the top */
+await E(`$('tbl').scrollTop=9999;0`); const st = await E(`$('tbl').scrollTop`); await E(`resScene(G.R,false);0`); ok(st > 0 && await E(`$('tbl').scrollTop`) == 0, 'the list opens at its top');
 /* and on: the menu, with nothing left behind */
 await E(`S.calm=false;menuScene();0`); ok(await E(`EN.mode==''&&!NMAP.land&&$('enM').width==1&&!EN.near.length&&!document.querySelector('.enz')`), 'nothing of it stays in memory'); await g.tick(2);
 await g.close(); console.log(bad ? bad + ' failed' : 'end of the night by hand ok'); process.exit(bad || process.exitCode ? 1 : 0);

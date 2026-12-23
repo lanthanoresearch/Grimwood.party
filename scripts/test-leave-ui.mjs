@@ -26,7 +26,7 @@ const night = () => E(`paused=false;menuScene();LB.host=true;LB.solo=false;LB.ki
   SET.mon=2;SET.who='pick';SET.pick=['a333333'];SET.fill=true;SET.max=8;SET.mode='classic';SET.len=30;SET.wake=600;SET.late=true;SET.opt={...SET.opt,map:1};startNight();Net.room='TKAB';for(let i=0;i<80&&G.phase!='play';i++){G.ct=CUTL;logic(.05)}0`);
 /* the row of someone in the open Friends list: the line under the name, and whether Remove is there. Nothing here redraws it */
 const row = n => E(`(r=>r?{line:(r.querySelector('.frt span')||{}).textContent||'',kick:(r.querySelector('.kick')||{}).innerText||''}:null)([...document.querySelectorAll('#frL .frr')].find(r=>r.textContent.includes('${n}')))`);
-const wait = () => p.waitForTimeout(1500);   // (the list looks for changes twice a second)
+const wait = () => p.waitForTimeout(4000);   // (the list looks for changes twice a second; a busy machine drawing in software gets to it later)
 
 await night(); await run(1);
 await E(`frOpen();0`); await wait();
