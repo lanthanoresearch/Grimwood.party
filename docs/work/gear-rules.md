@@ -76,12 +76,16 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 - Built (39-stats FEM_B), against a man of the same height, build and points: speed 5.7 instead of 6.3 m/s (-9%), strength
   76 instead of 100, footing 86 instead of 100, body heat 50 instead of 100. Feat points add on top for both alike.
 - Measured (`node scripts/test-builds.mjs set=women heat=1|0`), standing in the open dark without a light: a creature with
-  its heat sight on notices a man from 39.6 m and a woman from 30.0 m, and at 20 m makes her out 42% slower (0.263 against
+  its heat sight on notices a man from 39.6 m and a woman from 30.0 m, and at 20 m makes her out 42% more slowly (0.263 against
   0.454 a second); with no heat sight it is 17.8 m and 0.101 a second for both, no difference at all.
 - Whole nights, three men and the same three as women together, 16 nights each: with heat sight 75% of both live to the
-  end, without it 81% of both; the women do 0.65 (heat) and 1.0 (none) times the men's harm and cover 15% less ground.
-  How long they live is within luck either way (about 0.05 of the average): what a night comes to is decided more by
+  end, without it 81% of both; the women do 0.65 (heat) and 1.0 (none) times the men's harm (few blows land, so mostly luck) and cover 15% less ground.
+  How long they live is within luck either way: what a night comes to is decided more by
   where people stand than by this.
+- One person alone in the dark, the same night once as a man and once as a woman (`set=alone`, 70 pairs for each kind of
+  creature): with heat sight the woman lives 3 to 4 s shorter of 120 (luck 5 to 10), without it 3 to 16 s longer (luck 6
+  to 7). So the heat shows clearly in how soon she is seen, but NOT in how long an AI person lives; nor does her lower
+  speed. If it should decide nights too, FEM_B.heat and the creature's use of heat sight are what to turn.
 
 ## The legendary gun
 - One automatic gun with a 100-round belt or drum, 10 rounds a second, no ammunition for it anywhere else. Super rare: never
