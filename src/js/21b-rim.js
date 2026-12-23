@@ -75,7 +75,8 @@ function rimBatches(vis, cam, fr, list) {
    rim's radius at a few angles round the camera (uRimR) and draws straight lines between them */
 const RIM_GLSL = `uniform float uRimR[17];uniform vec2 uRimA;
 float rimE(vec2 p){if(uRimA.y<=0.)return -1e3;float a=atan(p.y,p.x)-uRimA.x;a-=6.2831853*floor(a/6.2831853+.5);a=clamp(a/uRimA.y+8.,0.,15.999);int i=int(a);return length(p)-mix(uRimR[i],uRimR[i+1],fract(a));}
-float rimStone(vec2 p,float n){return uRimA.y<=0.?0.:smoothstep(-24.,-3.,rimE(p)+(n-.5)*26.);}`;
+/* how much of the ground is bare stone; all of it where the broken lip (21c) begins, so the two are one rock */
+float rimStone(vec2 p,float n){if(uRimA.y<=0.)return 0.;float e=rimE(p);return max(smoothstep(-24.,-3.,e+(n-.5)*26.),smoothstep(-15.,-8.,e));}`;
 /* the bare stone there, seen from above: rock at two scales turned against each other (one alone repeats), dark as the forest
    floor it comes out of, with gravel in its hollows and drifts of dirt. Needs uA, uN, uNo. G: the way the ground faces; ao is
    darkened, N gets the facing with its grain. Shared by the ground (30-render) and the rock of the lip (21c) */

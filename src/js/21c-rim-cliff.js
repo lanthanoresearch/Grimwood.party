@@ -169,12 +169,23 @@ const RIM_SEG = 85, RIM_ST = 28900 / 2;       // columns to a piece of cliff, an
 const RIM_ROWS = [0, .1, .28, .55, .9, 1.35, 1.9, 2.5, 3.2, 4, 5, 6.2, 7.6, 9.3, 11.4, 14, 17.3, 21.5, 27, 34, 43, 55, 71, 92, 120, 160];
 const RIMS = new Map();                       // pieces made so far: number -> { va, vb, n, x, y, z, r, use }
 let RIMP = null, RIMIB = null;
+/* metres along the broken line of the lip, in and out of every notch: the stone on the short faces that run inland is then
+   as fine as on the long ones, not one column of it drawn out into a plank */
+const RIMAL = { w: null, t: null };
+function rimAlong(i) {
+  const L = rimLine();
+  if (RIMAL.w !== L) {
+    const t = RIMAL.t = new Float32Array(RIM_ST + 1); let q = 0; RIMAL.w = L;
+    for (let n = 0; n <= RIM_ST; n++) { const a = n / RIM_ST * TAU, r = rimR(cos(a) * WORLD_R, sin(a) * WORLD_R) + rimAt(L.out, a); if (n) t[n] = t[n - 1] + hypot(.5, r - q); q = r }
+  }
+  const n = ((i % RIM_ST) + RIM_ST) % RIM_ST; return RIMAL.t[n] + (i - n) / RIM_ST * RIMAL.t[RIM_ST];
+}
 function rimPiece(k) {
   const C = RIM_SEG + 3, T_ = 5, Rn = RIM_ROWS.length + T_ - 1, P = new Float32Array(C * Rn * 3), SD = new Float32Array(C * Rn * 2), O = new Float32Array(C * Rn), L = rimLine();
   for (let i = 0; i < C; i++) {
     const a = (k * RIM_SEG + i - 1) / RIM_ST * TAU, c = cos(a), s = sin(a), R = rimR(c * WORLD_R, s * WORLD_R), rl = R + rimAt(L.out, a), ri = min(R + rimAt(L.inn, a), rl - .3), dry = rimAt(L.riv, a);
     const top = r => hFeat(c * r, s * r, 1), y = top(rl), up = dry * (.03 + .1 * clamp(rimAt(L.blk, a) + .5) + .05 * n2(c * WORLD_R / 1.3, s * WORLD_R / 1.3)) - (1 - dry) * .04;
-    const put = (j, r, h, dn, o) => { const q = j * C + i; P.set([c * r, h, s * r], q * 3); SD.set([k * RIM_SEG * .5 + i * .5, dn - (r < rl ? rl - r : 0)], q * 2); O[q] = o };
+    const put = (j, r, h, dn, o) => { const q = j * C + i; P.set([c * r, h, s * r], q * 3); SD.set([rimAlong(k * RIM_SEG + i - 1), dn - (r < rl ? rl - r : 0)], q * 2); O[q] = o };
     /* over the last metre of the top: out of the ground, up a hand's breadth, to the edge */
     put(0, ri - .9, top(ri - .9) - .3, 0, 0); put(1, ri - .25, top(ri - .25) - .02 + up * .3, 0, 0); put(2, lerp(ri - .25, rl, .5), top(lerp(ri - .25, rl, .5)) + up * .8 + .02, 0, 0); put(3, rl - .12, top(rl - .12) + up, 0, 0);
     RIM_ROWS.forEach((dn, j) => { const o = j ? rimFace(a, dn) : .06; put(j + T_ - 1, rl + o, y + up - dn, dn, o - .085 * dn) });

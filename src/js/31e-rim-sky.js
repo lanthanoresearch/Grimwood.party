@@ -30,8 +30,12 @@ vec2 flatD(vec3 d){return spin(d.xz)/(1.-min(d.y,.9));}
 float across(vec3 d,vec2 q){vec2 h=normalize(spin(d.xz)+1e-5);float w=texture(uNo,q*.37+uSd.zw).r-.5;
  return (d.y+.43+.10*h.x+.05*sin(h.y*2.+uSd.x*6.)+w*.34)/.15;}
 `;
-const RSK_SOFT = `in vec2 v;out vec4 o;uniform vec3 uPa[5];uniform float uN;${RSK_GL}
+const RSK_SOFT = `in vec2 v;out vec4 o;uniform vec3 uPa[5];uniform float uN;uniform sampler2D uD;${RSK_GL}${RIM_LINE_GL}
 void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
+ /* nothing to do where the land itself stands in front, and a little way round (RSK_OVER looks a few pixels about) */
+ float dc=texture(uD,v).r;if(dc<1.){vec2 e=3./vec2(textureSize(uD,0))*2.;
+  if(max(max(texture(uD,v+e).r,texture(uD,v-e).r),max(texture(uD,v+vec2(e.x,-e.y)).r,texture(uD,v+vec2(-e.x,e.y)).r))<1.){
+   vec4 a=uIV*vec4(v*2.-1.,dc*2.-1.,1.);if(rimPast(a.xz/a.w)<-1.){o=vec4(0.,0.,0.,1.);return;}}}
  vec2 q=flatD(d);float dn=max(-d.y,0.);
  float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  /* --- the far clouds of colour: noise folded through itself, so they billow and trail --- */
@@ -109,20 +113,21 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  /* a small blur: the half-size picture is dithered */vec2 so=.8/vec2(textureSize(uS,0));vec4 s=(texture(uS,v+so)+texture(uS,v-so)+texture(uS,v+vec2(so.x,-so.y))+texture(uS,v+vec2(-so.x,so.y)))*.18+(texture(uS,v+vec2(so.x*2.2,0.))+texture(uS,v-vec2(so.x*2.2,0.))+texture(uS,v+vec2(0.,so.y*2.2))+texture(uS,v-vec2(0.,so.y*2.2)))*.07;vec2 q=flatD(d);
  /* the fine grain of the clouds, too small for the half-size picture */vec2 qw=q+(texture(uNo,q*1.3+uSd.zw).rg-.5)*.22;float n1=texture(uNo,qw*2.6+uSd.xy).g,n2=texture(uNo,qw*6.7+uSd.yz).r,n3=texture(uNo,qw*17.+uSd.zw).g;
  float fi=n1*.5+n2*.32+n3*.18,ri=1.-abs(fi-.5)*7.;vec3 c=s.rgb*(1.+(smoothstep(.36,.64,fi)-.5)*.75+max(ri,0.)*.16);float g=across(d,q),bd=exp(-g*g*.8);
- float px=length(fwidth(d));vec3 st=far(d,60.,.04,px*1.3)*4.+far(d.zxy,170.,.10+.28*bd,px)*1.7+far(d.yzx,340.,(.14+.60*bd)*uHi,px)*1.5;
- st+=hung(d,70.,26.,.22)*.10+hung(d,170.,30.,.30)*.09;if(uHi>.5)st+=hung(d,360.,38.,.4)*.08;
+ float px=length(fwidth(d));vec3 st=vec3(0);if(d.y<0.){st=far(d,60.,.04,px*1.3)*4.+far(d.zxy,170.,.10+.28*bd,px)*1.7+far(d.yzx,340.,(.14+.60*bd)*uHi,px)*1.5;
+ st+=hung(d,70.,26.,.22)*.10+hung(d,170.,30.,.30)*.09;if(uHi>.5)st+=hung(d,360.,38.,.4)*.08;}
  c+=st*s.a*smoothstep(.0,.11,-d.y);
  /* a falling star: a bright head and the line it leaves, going down and away */
  if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
   float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-pow((x-hd)/(px*2.),2.));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
  /* there is no line where this sky meets the one above: it thins out upward, higher here and lower there, in wisps, with
     its brightest stars still showing through */
- vec2 hq=normalize(d.xz);float hw=texture(uNo,hq*.9+uSd.xy+uT*.0004).r*.62+texture(uNo,hq*3.7+uSd.zw+vec2(0.,d.y*1.6)).g*.38-.5;
- float up=d.y-hw*.17,ab=smoothstep(-.035,.045,up);vec3 gl=(uPa[1]*.8+uPa[2]*.45+uPa[4]*.18)*.085*exp(-max(up+.02,0.)*30.)*(1.+hw*3.);
+ float ab=0.;vec3 hz=vec3(0),hs_=vec3(0);
+ if(d.y>-.13){vec2 hq=normalize(d.xz);float hw=texture(uNo,hq*.9+uSd.xy+uT*.0004).r*.62+texture(uNo,hq*3.7+uSd.zw+vec2(0.,d.y*1.6)).g*.38-.5;
+ float up=d.y-hw*.17;ab=smoothstep(-.035,.045,up);vec3 gl=(uPa[1]*.8+uPa[2]*.45+uPa[4]*.18)*.085*exp(-max(up+.02,0.)*30.)*(1.+hw*3.);
  float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-pow((up-.02)*22.,2.));
- vec3 hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);
+ hz=gl+uPa[2]*wi*.10;hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);}
  float al=em*uK*smoothstep(.12,.085,d.y);
- o=vec4((mix(c,gl+uPa[2]*wi*.10,ab)+hs_)*al,al*(1.-ab));}`;
+ o=vec4((mix(c,hz,ab)+hs_)*al,al*(1.-ab));}`;
 
 
 /* ---- per frame ---- */
@@ -182,9 +187,9 @@ function rimSkyPass(S, R, SU, cam) {
   if (k <= .001) return;
   rimSkyWarm();
   const low = Q === QUAL.low, b = R.bl[low ? 1 : 0];
-  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: low ? 13 : Q === QUAL.med ? 20 : 26, uK: k, uHi: low ? 0 : 1, uPx: [1 / R.w, 1 / R.h] };
+  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: low ? 13 : Q === QUAL.med ? 17 : 26, uK: k, uHi: low ? 0 : 1, uPx: [1 / R.w, 1 / R.h] };
   gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, U);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, { ...U, uD: T(R.d, 4), uRimL: T(rimLineTex(), 15) });
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   fsq(RSK.p2, { ...U, uLp: rimBy(cam[0], cam[2]).y, uRimL: T(rimLineTex(), 15), uS: T(b.x, 5), uD: T(R.d, 4), ...rimSkyStar(cam) });
