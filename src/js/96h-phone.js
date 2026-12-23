@@ -251,6 +251,7 @@ addEventListener('keydown', e => {
 let phPadB = [];
 function phPad(B, was) {
   const P = i => B[i] && !was[i];
+  if (typeof dlogPad == 'function' && DLOG.dead) return dlogPad(P);   // dead: View shows or hides the chat to read (96i)
   if (P(padMap().phone)) { if (PH.st == 'down') phOpen('up'); else phClose(); return PH.st != 'down' }
   if (PH.st == 'down') return false;
   if (PH.st == 'up') {

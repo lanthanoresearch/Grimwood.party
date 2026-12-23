@@ -298,7 +298,9 @@ function chatButtons() {
   /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
      with the key that takes the phone out. Never the words themselves (owner msg 116) */
   const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey());
-  T.hidden = panel || !play || !game || !!chatWhy() || DEV != 'touch' && !tn;
+  /* dead: still there on a touch screen, but off (96i-dead-chat shows what the others write) */
+  const off = DEV == 'touch' && typeof dlogOn == 'function' && dlogOn() && !panel && !paused && $('pause').hidden && playing();
+  T.hidden = !off && (panel || !play || !game || !!chatWhy() || DEV != 'touch' && !tn);
   if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
   T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
   const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
