@@ -135,6 +135,14 @@ The host's page runs the night (`src/js/72-netsync.js`). About 20 times a second
   you (knocked down, held, swimming, climbing, a lunge) is the host's.
 - The host judges a player's shots, blows and grabs against where the others were at that player's `vt` (up to
   350 ms back): what you hit on your screen is what you hit.
+- Wild animals (`src/js/34-wildlife.js`) are not in the snapshots. Every page works out where they are from the seed and
+  a short record per group; the host sends a `wl` event only when something changes: `{type:'wl', i, r}`. For `i` 0-5
+  (deer, deer, fox, rabbit, raccoon, rabbit) `r` is the record: `n` serial, `t` when, `x` where each one stood
+  (decimetres), `d` the way they went, `m` 0 roam / 1 run off / 2 walk in from there, and `dl`, `tf`, `D`, `w` for a
+  stare (seconds already stood still, since when, for how long, at whom: an id, or `[x, z]` in decimetres where a noise was);
+  `k:1` when somebody had a hand on it. A flight's `t` lies 0.2 s ahead, so every page can work out the way first. `i` 20 is the owl's flight to its next perch,
+  `i` 21 birds bursting from a tree (the last number: the id of who set them off). About 100 bytes each, roughly 10 bytes a second. The full state carries the
+  records as `W`, so a late join, a reload or a change of host sees the same animals in the same places.
 Measured with `scripts/net-lag.mjs` (phone links through `scripts/lib-netem.mjs`); numbers in `docs/work/net.md`.
 
 ## Accounts and friends
@@ -207,7 +215,7 @@ Everything here needs a signed-in socket, and game chat and voice need an accoun
 
 | Message | What |
 |---|---|
-| `chat {x, k, n}` (in a game) | A line of game chat (`k` `all`, or `dead`: only to the dead during a night. The host's `lob` `dead` says who is dead; a dead player's line is always `dead` and reaches only the dead, whatever the page sends). Only from and to adults, never across a block; at most 160 characters; 6 per 8 s per socket, 40 a minute per account. Text with personal details (`piiFind` in `src/js/71-filter.js`: phone numbers, emails, addresses, links, handles on other apps) is refused. In a night the monsters (`lob` `mons`, or the night's `go`) neither send nor get it (`err:'mon'`). Others get `{t:'chat', from, code, x, k, n, at}`; the sender gets `{t:'chat', from:'server', ok, n, got}` (`got` how many received it) or `{err:'minor'/'age'/'banned'/'sign'/'fast'/'off'/'pii'/'mon', k?, n}` (`banned`: kept out of chat and voice by the owner after reports, `server/reports.mjs`). Never stored: the server forgets each line once passed on, and the game's chat ends with the game. |
+| `chat {x, k, n}` (in a game) | A line of game chat (`k` `all`; in a night the dead, whom the host's `lob` lists in `dead`, are refused: `err:'dead'`). Only from and to adults, never across a block; at most 160 characters; 6 per 8 s per socket, 40 a minute per account. Text with personal details (`piiFind` in `src/js/71-filter.js`: phone numbers, emails, addresses, links, handles on other apps) is refused. In a night the monsters (`lob` `mons`, or the night's `go`) neither send nor get it (`err:'mon'`). Others get `{t:'chat', from, code, x, k, n, at}`; the sender gets `{t:'chat', from:'server', ok, n, got}` (`got` how many received it) or `{err:'minor'/'age'/'banned'/'sign'/'fast'/'off'/'pii'/'mon'/'dead', k?, n}` (`banned`: kept out of chat and voice by the owner after reports, `server/reports.mjs`). Never stored: the server forgets each line once passed on, and the game's chat ends with the game. |
 | `rtc {to, d}` (in a game) | WebRTC signalling for voice, passed to one other socket in the same game (`d` is `{sdp}` or `{c}` (an ICE candidate), at most 16000 bytes). Only between adults who have not blocked each other, and never to or from a monster in a night; otherwise the sender gets `{t:'rtc', from:'server', err:'peer'/'minor'/'banned'/'mon', peer}`. |
 | `vs {on, t}` (in a game) | Voice state to everyone else in the game (adults; in a night not to or from a monster): voice on and talking. At most 400 bytes. |
 | `phl {e, on}` (in a game) | Relayed as it is: a hunter's phone is out and lit (`e` their entity) or put away. Pages show a faint glow at their hands, and the host's AI monster counts it as a very dim light (`src/js/96h-phone.js`). Sent on a change and every 3 s while lit; a lit phone not heard of for 5 s counts as put away. |

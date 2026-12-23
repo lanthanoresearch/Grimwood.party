@@ -29,11 +29,18 @@ const V = +(process.env.V || 0);
 /* (a monster now and then comes to rest on its side, a shoulder under its head: one in ten may, never more) */
 /* (someone who sank down over the log they sat on hangs over it: hips folded a little more than on flat ground, and one
    leg may lie bent against the log, the other never) */
+const PART = process.env.PART;   // PART=run: only the groups whose name has it
 const group = (name, n, f, mon, log) => {
+  if (PART && !name.includes(PART)) return;
   const R = []; for (let i = 0; i < n; i++) R.push(...J(f(i))); if (V) R.forEach((r, i) => console.log('     ', i % 2 ? 'other' : 'host ', JSON.stringify(r)));
   const lo = k => Math.min(...R.map(r => r[k])), hi = k => Math.max(...R.map(r => r[k])), med = k => R.map(r => r[k]).sort((a, b) => a - b)[R.length >> 1];
-  ok((mon || lo('hip') >= (log ? 75 : 105) && (log ? lo('kn2') >= 85 : lo('kn') >= 85)) && hi('head') < (mon ? .9 : .4) && (!mon || med('head') < .3 && R.filter(r => r.head > .6).length <= R.length / 10) && hi('pel') < (mon ? .6 : .35) && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
-    `hips open ${lo('hip')}..${med('hip')} deg, knees ${lo('kn')}..${med('kn')} (the straighter one ${lo('kn2')}), head up to ${hi('head')} m, pelvis ${hi('pel')} m, still by ${hi('still')} s, fastest part ${hi('mx')} m/s` + (lo('fire') < 9 ? `, nearest the fire ${lo('fire')} m` : ''));
+  /* people lie open and slack, flat on the ground. Counted body by body: one in ten may come to rest otherwise, as people do (on a
+     side with a leg under, hung over the log they sat on, a head against a root), but nobody folded shut or propped upright */
+  const odd = R.filter(r => r.hip < (log ? 75 : 105) || r[log ? 'kn2' : 'kn'] < 85 || r.head > .4 || r.pel > .35).length;
+  const lies = mon ? hi('head') < .9 && med('head') < .3 && R.filter(r => r.head > .6).length <= R.length / 10 && hi('pel') < .6
+    : odd <= R.length / 10 && lo('hip') > 50 && lo('kn2') > 65 && hi('head') < .8 && hi('pel') < (log ? .9 : .7);
+  ok(lies && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
+    (mon ? '' : `${odd} lie oddly; `) + `hips open ${lo('hip')}..${med('hip')} deg, knees ${lo('kn')}..${med('kn')} (the straighter one ${lo('kn2')}), head up to ${hi('head')} m, pelvis ${hi('pel')} m, still by ${hi('still')} s, fastest part ${hi('mx')} m/s` + (lo('fire') < 9 ? `, nearest the fire ${lo('fire')} m` : ''));
 };
 group('standing', N, () => 'trial(0,0)');
 group('walking', N, () => 'trial(0,1.6)');

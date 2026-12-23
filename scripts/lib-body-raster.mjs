@@ -32,6 +32,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
   const tr = (b, p) => { const o = b * 16; return [0, 1, 2].map(k => B[o + k] * p[0] + B[o + 4 + k] * p[1] + B[o + 8 + k] * p[2] + B[o + 12 + k]) };
   const k = len(B[0], B[1], B[2]), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz]), tr(2, [s * H.tx, H.ty[1], H.tz])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = r => r.map(v => (v + H.off) * k), Rk = rr(H.trunk), Rh = rr(H.thigh), mid = (a, b) => a.map((v, c) => (v + b[c]) / 2), am = [[tr(5, mid(J.elL, J.shL)), tr(5, J.elL)], [tr(8, mid(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)]], Ra = (H.arm + H.off) * k;
+  const wideTk = tk.map((s, i) => s.map((p, e) => p.map((v, c) => v + (v - tk[1 - i][e][c]) * .35)));
   const capsule = (x, a, b, ra, rb) => {
     const h = b.map((v, c) => v - a[c]), s = Math.min(1, Math.max(0, ((x[0] - a[0]) * h[0] + (x[1] - a[1]) * h[1] + (x[2] - a[2]) * h[2]) / Math.max(h[0] * h[0] + h[1] * h[1] + h[2] * h[2], 1e-6)));
     const c = a.map((v, j) => v + h[j] * s), e = x.map((v, j) => v - c[j]), l = len(...e), r = ra + (rb - ra) * s; return l < r ? c.map((v, j) => v + e[j] * r / Math.max(l, 1e-4)) : x;
@@ -40,29 +41,34 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
     const o = a.map((v, j) => (v + c[j]) / 2), h = b.map((v, j) => (v + d[j]) / 2 - o[j]), s = Math.min(1, Math.max(0, h.reduce((t, v, j) => t + v * (x[j] - o[j]), 0) / Math.max(h.reduce((t, v) => t + v * v, 0), 1e-6))), r = ra + (rb - ra) * s;
     return capsule(x, a.map((v, j) => v + (b[j] - v) * s), c.map((v, j) => v + (d[j] - v) * s), r, r);
   };
+  const inSlab = (x, [a, b], [c, d], [ra, rb]) => {
+    const o = a.map((v, j) => (v + c[j]) / 2), h = b.map((v, j) => (v + d[j]) / 2 - o[j]), dt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], cl = t => Math.min(1, Math.max(0, t)), s = cl(dt(h, x.map((v, j) => v - o[j])) / Math.max(dt(h, h), 1e-6));
+    const p = a.map((v, j) => v + (b[j] - v) * s), w = c.map((v, j) => v + (d[j] - v) * s - p[j]), t = cl(dt(x.map((v, j) => v - p[j]), w) / Math.max(dt(w, w), 1e-6)); const e = x.map((v, j) => v - p[j] - w[j] * t), al = dt(e, h) / Math.max(dt(h, h), 1e-6); return len(...e.map((v, j) => v - h[j] * al)) / (ra + (rb - ra) * s);
+  };
   const floor = (x, y, z, e) => gr && gr[1] > .5 ? Math.max(y, x * gr[0] + z * gr[2] + gr[3] + e) : y;
   for (let i = 0; i < n; i++) {
-    const q = i * 44, w = i8[q + 31]; if (!w) continue;
+    const q = i * 44, w = Math.abs(i8[q + 31]), ins = i8[q + 31] < 0 ? H.lining : 0; if (!w) continue;
     const h = [0, 1, 2].map(c => (i8[q + 28 + c] + u8[q + 36 + c] / 255) * H.unit), of = [0, 0, 0];
     for (let j = 0; j < 4; j++) { const f = u8[q + 20 + j] / 255; if (!f) continue; const o = u8[q + 24 + j] * 16; for (let c = 0; c < 3; c++) of[c] += f * (B[o + c] * h[0] + B[o + 4 + c] * h[1] + B[o + 8 + c] * h[2]) }
     const L = len(...of); if (L < 1e-4) continue; const d0 = of.map(v => v / L); let x = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; const R = x.map((v, c) => v - of[c]), nn = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
     if (u8[q + 16] == 17) {
-      let d = [0, -1, 0]; const s = Math.min(0, -nn[1] + .12); d = d.map((v, c) => v - nn[c] * s + d0[c] * .3); const l = len(...d); x = R.map((v, c) => v + d[c] / l * L); x[1] = floor(...x, H.lift * .5);
+      let d = [0, -1, 0]; const s = Math.min(0, -nn[1] + .12); d = d.map((v, c) => v - nn[c] * s + d0[c] * .3); const l0 = len(...d), b = .55 * (w / 127) ** 2 * (1 - sm(.88, .99, nn[1])); d = d.map((v, c) => v / l0 * (1 - b) - (c == 1 ? b : 0)); const l = len(...d); x = R.map((v, c) => v + d[c] / l * L); x[1] = floor(...x, H.lift * .5);
       P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2]; continue;
     }
     const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
+    const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.85, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.85, inSlab(R, th[0], th[1], Rh))), lay = H.lift - ins + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
     for (let it = 0; it < H.steps; it++) {
-      const o = x; x = x.map((v, c) => v + dn[c] * ll);
+      const g = Math.min(1, (it + 1) * ll / (k * H.full)), sc = (R, q) => R.map(v => (v - ins) * (q + (q1 - q) * g)), rk = sc(Rk, qt), rh = sc(Rh, qh), o = x; x = x.map((v, c) => v + dn[c] * ll);
       for (let j = 0; j < 2; j++) {
-        x = slab(x, tk[0], tk[1], Rk); x = slab(x, th[0], th[1], Rh); for (const [a, b] of th) x = capsule(x, a, b, ...Rh);
-        if (cape) for (const [a, b] of am) x = capsule(x, a, b, Ra, Ra);
-        x[1] = floor(...x, H.lift);
+        x = slab(x, tK[0], tK[1], rk); x = slab(x, th[0], th[1], rh); for (const [a, b] of th) x = capsule(x, a, b, ...rh);
+        if (cape) for (const [a, b] of am) x = capsule(x, a, b, Ra - ins, Ra - ins);
+        x[1] = floor(...x, lay);
         if (!j) { const e = x.map((v, c) => v - o[c]), r = len(...e) || 1e-6; x = o.map((v, c) => v + e[c] / r * ll) }
       }
     }
     if (u8[q + 16] >= 22 && u8[q + 16] < 24) {
       const [a, b] = [0, 1].map(t => [0, 1, 2].map(c => (tk[0][t][c] + tk[1][t][c]) / 2)), h = b.map((v, c) => v - a[c]), P0 = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], s = Math.min(1, Math.max(0, h.reduce((t, v, c) => t + v * (P0[c] - a[c]), 0) / h.reduce((t, v) => t + v * v, 0)));
-      let e = P0.map((v, c) => v - a[c] - h[c] * s); const l = len(...e) || 1; e = e.map(v => v / l); const t = Math.min(0, e.reduce((t, v, c) => t + v * (x[c] - P0[c]), 0)); x = x.map((v, c) => v - e[c] * t); x[1] = floor(...x, H.lift);
+      let e = P0.map((v, c) => v - a[c] - h[c] * s); const l = len(...e) || 1; e = e.map(v => v / l); const t = Math.min(0, e.reduce((t, v, c) => t + v * (x[c] - P0[c]), 0)); x = x.map((v, c) => v - e[c] * t); x[1] = floor(...x, lay);
     }
     const e = x.map((v, c) => v - R[c]), l = len(...e) || 1e-6, d1 = e.map(v => v / l), v = [d0[1] * d1[2] - d0[2] * d1[1], d0[2] * d1[0] - d0[0] * d1[2], d0[0] * d1[1] - d0[1] * d1[0]], c = d0[0] * d1[0] + d0[1] * d1[1] + d0[2] * d1[2];
     if (c > -.95) { const vn = v[0] * nn[0] + v[1] * nn[1] + v[2] * nn[2], cr = [v[1] * nn[2] - v[2] * nn[1], v[2] * nn[0] - v[0] * nn[2], v[0] * nn[1] - v[1] * nn[0]], r = nn.map((a, j) => a * c + cr[j] + v[j] * vn / (1 + c)), rl = len(...r) || 1; for (let j = 0; j < 3; j++) N[i * 3 + j] = r[j] / rl }
