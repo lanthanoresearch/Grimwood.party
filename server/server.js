@@ -162,8 +162,11 @@ function migrate(r, old, live) {
   r.host = next; r.key = null; r.closed = 0; r.since = Date.now();   // (the new host's page gets HOST_SILENT from now to speak)
   // the shown host changes at once (the new host's own 'lob' follows and says the same)
   if (r.meta) { r.meta.host = (r.names && r.names.get(next.id)) || r.meta.host; r.meta.hfc = SOC ? SOC.fcOf(next) : undefined; }
-  const msg = JSON.stringify({t: 'mig', from: 'server', code: r.code, host: next.id, old: old ? old.id : r.oldHost || ''});
-  for (const c of r.socks) send(c, msg);
+  // the new host also hears who everyone is (as their own 'join' told the first host): it must know them again after a
+  // lost connection or a reload, by account or device and not by this connection
+  const mig = {t: 'mig', from: 'server', code: r.code, host: next.id, old: old ? old.id : r.oldHost || ''}, who = {}, msg = JSON.stringify(mig);
+  for (const c of r.socks) { const k = c.acc ? 'a' + c.acc : c.pid; if (c.id && k) who[c.id] = k; }
+  for (const c of r.socks) send(c, c === next ? JSON.stringify({...mig, who}) : msg);
   log('game', r.code, 'host moved to', next.id, '(' + r.socks.size + ' left)');
   return true;
 }

@@ -17,8 +17,10 @@
 //      and the others read one line with both facts; someone whose connection drops freezes and is never dead or an
 //      AI's after the hand-over; someone removed drops dead, reads why (also when they were disconnected at the time),
 //      is offered no way back in, and comes in again when the host invites them.
+//  10. The host leaves in the lobby, and the next one knows everyone as well as the first did: someone they remove and ask
+//      back gets in, and in their night a lost connection or a reload brings people back as themselves.
 //   8. A share link on a slow or broken connection still goes in; a dropped connection does not close a lobby.
-// Usage: node scripts/test-lobby-host.mjs [outDir] [parts=1,2,3,4,5,6,7,8,9]
+// Usage: node scripts/test-lobby-host.mjs [outDir] [parts=1,2,3,4,5,6,7,8,9,10]
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -29,7 +31,7 @@ const require = createRequire(import.meta.url);
 const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-lobby-host'); mkdirSync(out, {recursive: true});
-const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8,9').replace('parts=', '').split(',').map(Number);
+const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8,9,10').replace('parts=', '').split(',').map(Number);
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
@@ -422,6 +424,29 @@ try {
     await R.E(`frJoin('${code}','${H2.name}')`); await R.until(`G.phase=='play'&&LB.code=='${code}'`, R.name + ' is in the night again', 90000);
     await sleep(2000); const all = await who(H2, R.name); ok(all.length == 2 && all.filter(e => e.s != 'dead').length == 1, 'a new person; the old body stays: ' + JSON.stringify(all));
     await shot(R, '40-back-after-removal');
+    await freeAll(A, B, C, D);
+  }
+  if (PARTS.includes(10)) {
+    log('--- part 10: the host left in the lobby: the next one knows who everyone is');
+    await freeAll(A, B, C, D);
+    const code = await hostAndJoin(A, [B, C]);
+    await A.E(`lobbyLeave()`); await B.until(`LB.players.length==2&&!LB.players.some(p=>p.name=='Ada')`, 'Ada is off the list');
+    const H = await B.E('LB.host') ? B : C, O = H == B ? C : B; log('   hosting now:', H.name);
+    if (!(await H.E(`FR.fr.some(f=>f.name=='${O.name}')`))) await befriend(H, O);
+    /* removed by the new host, and asked back */
+    await H.E(`kickDo(LB.players.find(p=>p.name=='${O.name}'))`); await O.until(`$('lobby').hidden&&wasRemoved('${code}')`, O.name + ' is removed');
+    await H.E(`frInvite(FR.fr.find(f=>f.name=='${O.name}'))`); await O.until(`FR.inv.some(i=>i.code=='${code}')`, 'and asked back');
+    await O.E(`frJoin('${code}','${H.name}')`); ok(await O.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'the invite lets ' + O.name + ' in', 15000), 'the invite lets ' + O.name + ' in');
+    /* the same hand-over again, straight into a night: a lost connection, then a reload */
+    await freeAll(H, O); const code2 = await hostAndJoin(A, [B, C]);
+    await A.E(`lobbyLeave()`); await B.until(`LB.players.length==2&&!LB.players.some(p=>p.name=='Ada')`, 'Ada is off the list again');
+    const N = await B.E('LB.host') ? B : C, P = N == B ? C : B;
+    await N.E(`$('bGo').click()`); for (const x of [B, C]) await x.until(`G.phase=='play'`, x.name + ' night'); await sleep(2000);
+    const mine = async () => JSON.parse(await N.E(`JSON.stringify(G.ents.filter(e=>e.name=='${P.name}').map(e=>({id:e.id,s:e.state,away:!!e.away,left:!!e.left,ai:!!e.ai})))`)), id = (await mine())[0].id;
+    await P.E(`Net.sock.close()`); await N.until(`G.ents.find(e=>e.id==${id}).away`, P.name + ' freezes'); await P.until(`Net.kind=='online'&&G.phase=='play'&&!waiting`, P.name + ' is back', 60000); await sleep(3000);
+    let L = await mine(); ok(L.length == 1 && L[0].id == id && !L[0].away && !L[0].ai && await P.E(`G.me.id==${id}`), 'after a lost connection: the same person, theirs again: ' + JSON.stringify(L));
+    await again(P); await P.until(`G.phase=='play'&&LB.code=='${code2}'`, P.name + ' reloads and is back in the night', 90000); await sleep(3000);
+    L = await mine(); ok(L.length == 1 && L[0].id == id && !L[0].away && !L[0].ai && await P.E(`G.me.id==${id}`), 'after a reload too: ' + JSON.stringify(L));
     await freeAll(A, B, C, D);
   }
   if (PARTS.includes(8)) {

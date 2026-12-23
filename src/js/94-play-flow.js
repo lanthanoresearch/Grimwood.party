@@ -332,6 +332,7 @@ function lobbyUI() {
   /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
   const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
   $('pcount').textContent = picking ? 'Tap who is the monster' : al ? '' : n == 1 ? 'Just you · room for ' + room : n + ' of ' + room + ' people here';
+  if (n > 1 && !al && !picking) $('pcount').replaceChildren(n + ' of ' + room, el('span', null, ' people'), ' here');   // (the smallest phones leave the word out: social5-hosts.css)
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
@@ -584,7 +585,7 @@ Object.assign(Net.on, {
   mig(m) {
     if (m.from != 'server' || !LB.code || m.code != LB.code) return;
     LB.hostId = m.host;
-    if (m.host == Net.id) { becomeHost(String(m.old || '')); return }
+    if (m.host == Net.id) { becomeHost(String(m.old || ''), m.who); return }
     /* still knocking: the old host may never have seen it, so ask the new one */
     if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
     /* we were the host, and someone else hosts now: this page stopped running for a while (a locked phone, a frozen
@@ -770,7 +771,7 @@ function askLeave(then = leaveGame) {
 /* the host left and the server picked us: we run the game from here on, from what we already have.
    The night goes on from our copy of it (every person, items, rocks, blood, the time). Bots get their AI back; people
    who are not here any more stand frozen until they are (94c-leave). The code stays the same. */
-function becomeHost(old) {
+function becomeHost(old, who) {
   LB.migFrom = old; LB.migAt = Date.now();   // their 'bye' comes next (see bye)
   LB.migName = (LB.players.find(p => p.id == old) || {}).name || '';
   LB.host = true; LB.solo = false; LB.in = 1; LB.joining = null; LB.hold = null; LB.key = rid(16);
@@ -782,7 +783,10 @@ function becomeHost(old) {
   setKeep(); LB.pub = c.pub ? 1 : 0;   // the open woods stay the open woods (94b-modes-ui)
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...(c.opt || {})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
-  const pidOf = id => { const e = G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || id };
+  /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
+     Known only by their connection, someone who lost it in our night could never have come back to their person */
+  who = who && typeof who == 'object' ? who : {};
+  const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
   saveSet();
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {

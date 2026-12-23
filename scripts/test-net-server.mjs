@@ -93,7 +93,10 @@ try {
   await sleep(100); v.send('peek', {code: cA}); let pv = await v.wait('peek');
   ok(pv && pv.meta.host == 'Mara' && pv.meta.name == 'Night owls', 'a peek shows the name and who hosts it, from the host\'s own row');
   /* the host leaves: Bram hosts, and the list says so before Bram's page has said anything */
-  h1.send('bye', {code: cA, host: 1}); await m1.wait('mig');
+  const m2 = await client('memB'); m2.send('join', {code: cA, name: 'Cleo', pid: 'dMEMB22'}); await h1.wait('join', m => m.from == 'memB');   // (no account)
+  h1.send('bye', {code: cA, host: 1}); const mg = await m1.wait('mig'), mg2 = await m2.wait('mig');
+  ok(mg && mg.who && /^a[a-z0-9]{6,}$/i.test(mg.who.memA || '') && mg.who.memB == 'dMEMB22', 'the new host hears who everyone is, by account or device: ' + JSON.stringify(mg && mg.who));
+  ok(mg2 && mg2.host == 'memA' && !mg2.who, 'and nobody else does');
   const lf = await h1.wait('left');
   ok(lf && lf.code == cA && lf.host == 'Bram' && lf.hfc, 'the host that left hears who hosts now: ' + (lf && lf.host));
   v.send('peek', {code: cA}); pv = await v.wait('peek');

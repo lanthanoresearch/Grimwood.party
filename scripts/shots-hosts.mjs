@@ -55,6 +55,7 @@ try {
     const over = JSON.parse(await E(`JSON.stringify([...$('plist').children].flatMap(li=>{const k=[...li.children].filter(e=>e.getBoundingClientRect().width).map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=e.getBoundingClientRect(),t=e.classList.contains('dim')?g.getBoundingClientRect():r;return [e.className,t.left,t.right]});return k.slice(1).filter((x,i)=>x[1]<k[i][2]-1).map(x=>li.textContent+' at '+x[0])}))`));
     ok(!over.length, n + ' lobby: nothing in a row runs into the next thing ' + over.join(' | '));
     ok(await E(`(()=>{const t=$('toast').getBoundingClientRect(),g=$('bGo').getBoundingClientRect();return t.bottom<=g.top||t.top>=g.bottom||t.left>=g.right||t.right<=g.left})()`), n + ' lobby: the line of news is not over Start');
+    ok(await E(`(h=>h.scrollWidth<=h.clientWidth+1)($('pcount'))`), n + ' lobby: how many are here, whole');
     /* a private game: its code, with Copy and Share */
     await E(`$('toast').hidden=true;SET.open=false;lobbyUI();0`); await snap('lobby-private');
     const cb = JSON.parse(await E(`JSON.stringify(['bCopy','bShareG'].map(i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}))`)), one = Math.abs(cb[0][0] - cb[1][0]) > 5;
