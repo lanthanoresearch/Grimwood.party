@@ -78,11 +78,13 @@ const backFit = (A, sd) => wornFit(A, 'back' + sd, S => {
   const on = t => { let q = H[0]; for (const h of H) if (abs(h.t - t) < abs(q.t - t)) q = h; return {...q, p: [BACKC[0] + g[0] * q.t, BACKC[1] + g[1] * q.t, b.o + b.k * q.t], n: [0, 0, -1]} };
   /* the strap: in the slanted plane through that line and the body's depth, from over the shoulder round the front to the hip */
   const e1 = [g[0], g[1], 0], c = [BACKC[0], BACKC[1], 0], Q = [];
-  for (let i = 0; i <= 22; i++) { const f = -.42 + i / 22 * (PI + .75), d = add(mul(e1, cos(f)), [0, 0, sin(f)]), q = wornRay(S, madd(c, d, .55), mul(d, -1), .54); if (q) { const v = sub(q.p, c); q.v = [dot(v, e1), v[2]]; q.d = d; Q.push(q) } }
-  if (Q.length < 10) return {A: on(.24), B: on(-.26), H, Q: null, g};
+  for (let i = 0; i <= 44; i++) { const f = -.42 + i / 44 * (PI + .75), d = add(mul(e1, cos(f)), [0, 0, sin(f)]), q = wornRay(S, madd(c, d, .55), mul(d, -1), .54); if (q) { const v = sub(q.p, c); q.v = [dot(v, e1), v[2]]; q.d = d; Q.push(q) } }
+  if (Q.length < 20) return {A: on(.24), B: on(-.26), H, Q: null, g};
   const R = tautLoop(Q.map(q => q.v), false);
   for (let i = 0; i < Q.length; i++) { const a = R[max(0, i - 1)], z = R[min(R.length - 1, i + 1)], q = Q[i]; q.p = add(c, [e1[0] * R[i][0], e1[1] * R[i][0], R[i][1]]); let m = [z[1] - a[1], a[0] - z[0]], l = len2(m) || 1; if (m[0] * R[i][0] + m[1] * R[i][1] < 0) l = -l; q.n = [e1[0] * m[0] / l, e1[1] * m[0] / l, m[1] / l] }
-  return {A: on(.24), B: on(-.26), H, Q, g};
+  /* (where it runs straight a few points do) */
+  const K = Q.filter((q, i) => i < 2 || i > Q.length - 3 || i % 5 == 0 || dot(Q[i - 1].n, Q[i + 1].n) < .992);
+  return {A: on(.24), B: on(-.26), H, Q: K, g};
 });
 
 /* ---------- where each thing is now ---------- */
@@ -219,13 +221,16 @@ function gearLaces(e, cam, d) {
   const W = e._wg; if (!W || !gearOn(e)) return; const B = e.rig.B, br = e.rig.bre || 0, A = e.ap, sd = mainSide(e), step = d > 9 ? 2 : 1;
   if (W.belt || e.gt & 2) { const F = beltFit(A); if (F && F.tent) for (const Z of F.Z) laceStrap(Z.map(q => wornAt(B, q, q.cloth ? .004 : .002, br)), Z.map(q => wornDir(B, q, q.n)), .017, .003, 2); else if (F) { const P = [], N = []; for (let i = 0; i <= F.Q.length; i += step) { const q = gearQ(e, F.Q[i % F.Q.length], 0); P.push(wornAt(B, q, q.cloth ? .004 : .002, br)); N.push(wornDir(B, q, q.d)) } laceStrap(P, N, .019, .0035, 2) } }
   const F = W.bk || e.gt & 1 ? backFit(A, sd) : null; if (F && F.Q && !e.torn) {
-    const n = F.Q.length, pt = i => { const q = F.Q[i]; return [wornAt(B, q, (q.cloth ? .004 : .002) + .03 * smooth(.05, .5, q.hang), br), wornDir(B, q, q.n)] };
+    const n = F.Q.length, pt = i => { const q = F.Q[i]; return [wornAt(B, q, (q.cloth ? .0075 : .004) + .03 * smooth(.05, .5, q.hang), br), wornDir(B, q, q.n)] };
     if (W.bk && W.bk.T && !(W.mv.back && W.mv.back.u > .35)) {
-      const L = LONG[W.bk.k] || LONG.shotgun, T = W.bk.T, at = z => add(T.p, qRot(T.q, [0, -.02, z])), P = [], N = [], lie = W.lie || 0, i0 = lie > .5 ? 3 : 0, i1 = lie > .5 ? n - 4 : n;
+      const L = LONG[W.bk.k] || LONG.shotgun, T = W.bk.T, at = z => add(T.p, qRot(T.q, [0, z > 0 ? .034 : -.02, z])), P = [], N = [], lie = W.lie || 0;
+      /* it leaves the gun straight for the shoulder and comes back to it from the hip: what lies beyond its two ends on the back is not used */
+      const nr = (q, a, b) => { let k = a, bd = 9; for (let i = a; i < b; i++) { const d = dist(pt(i)[0], q); if (d < bd) { bd = d; k = i } } return k }, h = n >> 1, i0 = min(h - 2, nr(at(L.s[1]), 0, h) + 1), i1 = max(h + 2, nr(at(L.s[0]), h, n));
       P.push(at(L.s[1])); N.push(pt(i0)[1]); for (let i = i0; i < i1; i += step) { const [q, m] = pt(i); P.push(q); N.push(m) } P.push(at(L.s[0])); N.push(pt(i1 - 1)[1]);
       laceStrap(P, N, .017, .003, 2);
     } else if (e.gt & 1) { /* torn: what is left hangs from the shoulder, front and back */
-      for (const [a, b, l, s] of [[7, 3, .24, 0], [1, 3, .17, 2.1]]) { const P = [], N = []; const dir = a < b ? 1 : -1; for (let i = b; i != a; i -= dir) { const [q, m] = pt(i); P.push(q); N.push(m) } tornEnd(e, P, N, l, s) }
+      let c = 0; for (let i = 1; i < n; i++) if (F.Q[i].p[1] > F.Q[c].p[1]) c = i;
+      for (const [dir, run, l, s] of [[1, .15, .21, 0], [-1, .07, .19, 2.1]]) { const P = [], N = []; let L = 0; for (let i = clamp(c - dir, 0, n - 1); i >= 0 && i < n && L < run + .06; i += dir) { const [q, m] = pt(i); if (P.length) L += dist(q, P[P.length - 1]); P.push(q); N.push(m) } tornEnd(e, P, N, l, s) }
     }
   }
   if (e.gt & 12) { const F2 = beltFit(A); if (F2) for (const [bit, a, l] of [[4, 100, .13], [8, -100, .15]]) if (e.gt & bit) { const q = gearQ(e, beltSpot(F2, -a * sd), 0), P = [wornAt(B, q, .004, br)], N = [wornDir(B, q, q.n)]; tornEnd(e, P, N, l, a) } }
