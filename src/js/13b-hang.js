@@ -37,7 +37,7 @@ const hangGLSL = () => {
  /* P: where the bones put it; m: its bones; n: which way it faces */
  vec3 hangs(vec3 P,mat4 m,vec4 hg,bool strip,bool sc,bool cape,inout vec3 n){
   vec3 of=mat3(m)*hg.xyz,R=P-of;float L=length(of);if(L<1e-4)return P;vec3 d0=of/L,x=P;
-  if(strip){vec3 d=vec3(0.,-1.,0.);d-=n*min(0.,dot(d,n)+.12);x=R+normalize(d+d0*.3)*L;if(uGr.y>.5)x.y=max(x.y,x.x*uGr.x+x.z*uGr.z+uGr.w+${f(H.lift)}*.5);return x;}
+  if(strip){vec3 d=vec3(0.,-1.,0.);d-=n*min(0.,dot(d,n)+.12);/* (over an edge it bends down, more toward its tip: it is burlap, not a bristle) */d=normalize(d+d0*.3);d=mix(d,vec3(0.,-1.,0.),.55*hg.w*hg.w*(1.-smoothstep(.88,.99,n.y)));x=R+normalize(d)*L;if(uGr.y>.5)x.y=max(x.y,x.x*uGr.x+x.z*uGr.z+uGr.w+${f(H.lift)}*.5);return x;}
   float k=length(uB[0][0].xyz),l=L/${f(H.steps)},in_=hg.w<0.?${f(H.lining)}:0.;
   vec3 hl=(uB[11]*vec4(${v3(add(HJ.hiL, [0, 0, H.hz]))},1.)).xyz,kl=(uB[11]*vec4(${v3(HJ.knL)},1.)).xyz,hr=(uB[14]*vec4(${v3(add(HJ.hiR, [0, 0, H.hz]))},1.)).xyz,kr=(uB[14]*vec4(${v3(HJ.knR)},1.)).xyz;
   vec3 al=(uB[0]*vec4(${v3([H.tx, H.ty[0], H.tz])},1.)).xyz,bl=(uB[2]*vec4(${v3([H.tx, H.ty[1], H.tz])},1.)).xyz,ar=(uB[0]*vec4(${v3([-H.tx, H.ty[0], H.tz])},1.)).xyz,br=(uB[2]*vec4(${v3([-H.tx, H.ty[1], H.tz])},1.)).xyz;

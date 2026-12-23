@@ -52,7 +52,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
     for (let j = 0; j < 4; j++) { const f = u8[q + 20 + j] / 255; if (!f) continue; const o = u8[q + 24 + j] * 16; for (let c = 0; c < 3; c++) of[c] += f * (B[o + c] * h[0] + B[o + 4 + c] * h[1] + B[o + 8 + c] * h[2]) }
     const L = len(...of); if (L < 1e-4) continue; const d0 = of.map(v => v / L); let x = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; const R = x.map((v, c) => v - of[c]), nn = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
     if (u8[q + 16] == 17) {
-      let d = [0, -1, 0]; const s = Math.min(0, -nn[1] + .12); d = d.map((v, c) => v - nn[c] * s + d0[c] * .3); const l = len(...d); x = R.map((v, c) => v + d[c] / l * L); x[1] = floor(...x, H.lift * .5);
+      let d = [0, -1, 0]; const s = Math.min(0, -nn[1] + .12); d = d.map((v, c) => v - nn[c] * s + d0[c] * .3); const l0 = len(...d), b = .55 * (w / 127) ** 2 * (1 - sm(.88, .99, nn[1])); d = d.map((v, c) => v / l0 * (1 - b) - (c == 1 ? b : 0)); const l = len(...d); x = R.map((v, c) => v + d[c] / l * L); x[1] = floor(...x, H.lift * .5);
       P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2]; continue;
     }
     const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;

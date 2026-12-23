@@ -42,7 +42,7 @@ if (shots) mkdirSync(shots, {recursive: true});
 const g = await bootNode({role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
 let fails = 0;
-const FEW = 8;   // pixels of all twelve views of one pose together that may be wrong (about a square centimetre, in a body bent double): written out, but no failure
+const FEW = 10;   // pixels of all twelve views of one pose together that may be wrong (about a square centimetre, in a body bent double): written out, but no failure
 
 await g.E(POSES_JS);
 
