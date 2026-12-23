@@ -109,7 +109,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v}),null,'Everything you hear: the woods, footsteps, the monster.'),
   togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),'Both ears hear everything. For one earbud, or hearing on one side.'),
   btnCtl('Test the sound','Play',()=>accTestSound(),'A knock on wood, to set the volume.',svg('snd')),
-  setNote('The game goes quiet and pauses when you switch to another app or lock your phone. Sound comes back when you carry on.'))}
+  setNote('The game goes quiet when you switch to another app or lock your phone.'))}
  if(setTab=='access'){p.append(
   sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
   togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */,

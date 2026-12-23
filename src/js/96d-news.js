@@ -12,7 +12,8 @@ const NEWS = [
     'The phone goes to your free hand, so what you carry stays put.',
     'You now see when something can be picked up. You can turn it off in Settings.',
     'No more names popping up when people talk at night. If you can hear them, you can hear them.',
-    'The back button pauses the night and asks before you leave.'
+    'The night is live: nothing pauses it, not even the menu or playing alone.',
+    'The back button asks before you leave.'
   ]},
   {id: '2026-12-22d', date: '2026-12-22', title: 'A clearer start', items: [
     'The night now opens with what you have to do, and who the monster is right under it.',
