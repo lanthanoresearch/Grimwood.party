@@ -249,7 +249,7 @@ if (part != '2') {
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
         const L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${fine})`);
         L.out1 = (m, t) => !m.out || m.out[m.idx[t]] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]]; L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
-        if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.022 : 0 } }
+        if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.022 * (1 - .9 * L.o.u8[i * 44 + 39] / 255) : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), mw = morphW(B);
         let tot = 0, worst = 0; const bad = [];

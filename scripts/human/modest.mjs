@@ -289,6 +289,13 @@ for (let i = 0; i < nv; i++) {
   let left = 255; for (let j = 3; j >= 0; j--) { const w = j ? round(R[j][0] / t * 255) : left; left -= w; u8[o + 20 + j] = w; u8[o + 24 + j] = w || !j ? R[j][1] : 0 }
   if (y < 1.05) { i8[o + 28] = clamp(round((y - TAIL) / .002), -127, 127); if (y > .7) i8[o + 29] = 127 }
 }
+/* where the seat goes over into the legs, and between them, the light must find nothing to draw: the normals there are
+   evened out over a hand's breadth, so trousers show no dark hollow in the middle and no arch under either side of the seat */
+{
+  const g = new Float32Array(nv), L = []; for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .1 && !boot_[i] && AD[i].length) { const y = f32[i * 11 + 1], x = abs(out[i * 3]); g[i] = .85 * smooth(.68, .76, y) * (1 - smooth(.86, .96, y)) * (1 - .6 * smooth(.09, .17, x)); if (g[i] > .001) L.push(i) }
+  for (let i = 0; i < nv; i++) { const l = hypot(NN[i * 3], NN[i * 3 + 1], NN[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) NN[i * 3 + k] /= l }
+  for (let it = 0; it < 40; it++) { const B = Float32Array.from(NN); for (const i of L) { let q = [0, 0, 0]; for (const j of AD[i]) for (let k = 0; k < 3; k++) q[k] += B[j * 3 + k]; q = q.map((v, k) => lerp(B[i * 3 + k], v / AD[i].length, g[i])); const l = hypot(...q) || 1; for (let k = 0; k < 3; k++) NN[i * 3 + k] = q[k] / l } }
+}
 let moved = 0;
 for (let i = 0; i < nv; i++) {
   if (!(kS[i] || kT[i] || kL[i])) continue;
