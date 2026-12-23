@@ -25,7 +25,7 @@ key and the same code and gets its game back.
   the time), gives the bots their AI again (never a person: someone who is gone stands frozen, or lies where they
   left), makes a new key and sends `lob` with it (`pids` from the
   last `lob` let it hand people their person back after a reload). The code stays the same; everyone sees
-  "<name> is now hosting".
+  "<name> is hosting now".
 - The old host coming back with its old key is answered `{t:'no', why:'nothost'}` and comes back in as a player.
 - The game closes when nobody is left: at once after the last `bye`, or 2 minutes after the last socket vanished
   (so a lone host can reload). The open-games list drops it as soon as it has no live host.

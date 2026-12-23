@@ -53,7 +53,7 @@ will close the entire game. Do you want to leave? They can say yes, and absolute
   the entire game." Yes leaves; No stays (and restores the history entry so the next Back asks again).
 - Games stay alive while any real player is in them: when the host leaves (or disconnects), host duties migrate to another
   player (the code stays the same; state is handed over or reconstructed from the new host's snapshot; everyone sees a brief
-  "<name> is now hosting" note); the game closes only when no real players are left; the open-games list drops it then.
+  "<name> is hosting now" note); the game closes only when no real players are left; the open-games list drops it then.
 - Tests: Playwright history navigation through every screen (desktop + Android emulation), the leave dialog in both cases,
   host migration with three browser contexts mid-night.
 
