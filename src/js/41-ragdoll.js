@@ -267,9 +267,15 @@ Rig.prototype.ragStep = function (e, dt, G) {
        limbs ease straight on the way down and go slack a moment later than after a killing blow */
     const gone = e.how == 'left' && !r.lyD;
     if (gone && !r.lay) { const D = (a, b) => dist(this.J[a], this.J[b]); r.lay = [['che', 'knL'], ['che', 'knR'], ['hiL', 'anL'], ['hiR', 'anR'], ['hea', 'pel']].map(([a, b]) => [a, b, D(a, b)]) }
-    const sk = r.lyD ? 1 : gone ? smooth(.18, .5, r.dT) : smooth(.35, 1.1, r.dT), A = PS.slumpRel, B = PS.restRel;
+    /* killed, and out of the creature's hands: they fall any which way, but once down the weight of the limbs opens the body
+       again (a dead body has nothing to hold it folded shut, face on the shins). How far differs from one to the next */
+    if (!gone && !M && !AN && !e.torn && !r.open) {
+      const D = (a, b) => dist(this.J[a], this.J[b]), v = i => { const x = sin((e.id || 1) * 12.99 + i * 78.23) * 43758.5; return x - floor(x) };
+      r.open = [['che', 'knL', .84 + .1 * v(1)], ['che', 'knR', .84 + .1 * v(2)], ['hiL', 'anL', .7 + .26 * v(3)], ['hiR', 'anR', .7 + .26 * v(4)], ['hea', 'pel', .9]].map(([a, b, f]) => [a, b, D(a, b) * f / .92]);
+    }
+    const sk = r.lyD ? 1 : gone ? smooth(.18, .5, r.dT) : smooth(.22, .6, r.dT), A = PS.slumpRel, B = PS.restRel;
     REL = {}; for (const q in A) REL[q] = mix3(A[q], B[q], sk);
-    tone = (/^bled/.test(e.how) ? .016 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
+    tone = (/^bled/.test(e.how) ? .024 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
     /* once it is down on the ground what is left of the muscle lets go: a dead body pulled toward a pose
        while it lies there levers its hips and knees about (the 'breathing' corpse) */
     if (gone) tone = .034 * smooth(2.2, .9, r.dT) * (1 - smooth(.9, 1.5, r.hit)); else tone *= 1 - smooth(.25, .9, r.hit);
@@ -364,7 +370,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   const loose = r.lay ? smooth(M ? 3 : 2.6, M ? 2.2 : 1.8, r.dT) : 0;
   /* and a little later the very last of the motion is let out of it, also when it ended up hung over a log or against a tree,
      where the solver would keep a limb trembling: from then on it is as still as the ground */
-  const ebb = r.lay && !WT && !PU.length ? smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT) * smooth(.8, 1.5, r.hit) : 0, P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
+  const ebb = (r.lay || r.open && !AN) && !WT && !PU.length ? smooth(M ? 3.2 : 2.5, M ? 4 : 3.3, r.dT) * smooth(.8, 1.5, r.hit) : 0, P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate (keeping where each joint was, so the drawn body moves evenly between substeps) */
@@ -396,9 +402,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
     }
     /* someone who left the game, once down: what holds them folded lets go and the body lies out along the ground (the
        knees and hips open to a loose bend, never past it), so nobody ends on their knees with their face in the dirt */
-    if (r.lay) {
+    const LY = r.lay || (AN || WT || PU.length || e.torn ? null : r.open);
+    if (LY) {
       const u = smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit) * (e.torn ? 0 : 1), v = smooth(M ? 3 : 2.5, M ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
-      if (u * v > 0) for (const [a, b, L] of r.lay) {
+      if (u * v > 0) for (const [a, b, L] of LY) {
         const A = p[a], B = p[b], d = sub(B, A), l = len(d) || 1e-4, g = L * .92 * u - l; if (g <= 0) continue;
         const s = min(g * .12, M ? .013 : .008) * v / l / (w[a] + w[b]);
         for (let i = 0; i < 3; i++) { const q = d[i] * s; A[i] -= q * w[a]; o[a][i] -= q * w[a] * .9; B[i] += q * w[b]; o[b][i] += q * w[b] * .9 }

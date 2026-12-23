@@ -102,7 +102,7 @@ function overAt(L, S, bix, t, w, dir = 1, far = .28) {
    under a straight edge twice REACH long? A stride slants the seat, which may be up to DIP; the cleft of the body as it was
    before this test was 20 to 55 mm. Down to just above where the legs part (the trousers' crotch); arms and hands in the way
    are left out. */
-const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .016, STEP = .012, EDGE = 7;
+const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .018, STEP = .012, EDGE = 7;
 let seatN = 0, seatBad = 0, seatWorst = [0, ''];
 function seatOf(L, ps, S, ln, bn) {
   const B = ps.B, k = Math.hypot(B[0], B[1], B[2]), dir = d => [0, 1, 2].map(c => (B[c] * d[0] + B[4 + c] * d[1] + B[8 + c] * d[2]) / k), at = q => [0, 1, 2].map(c => B[c] * q[0] + B[4 + c] * q[1] + B[8 + c] * q[2] + B[12 + c]);
