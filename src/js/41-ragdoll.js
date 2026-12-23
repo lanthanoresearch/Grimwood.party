@@ -254,6 +254,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
     REL = grab && e.state == 'held' ? PS.restRel : air ? PS.braceRel : PS.curlRel;
     tone = air ? .05 : (r.t < 1.2 ? .045 : .028) * (1 - .55 * dz) * (1 - .3 * hurt);
     if (grab) tone *= .35;
+    /* falling off something: arms wheel, legs kick, a hand catches at it (42c-tumble) */
+    else { REL = this.ragFlail(e, REL, dt); tone = lerp(tone, .13, r.fk || 0); this.ragClutch(e, dt) }
     r.tl = tone;
   } else if (GT) {
     REL = PS.curlRel; tone = .03 * (1 - gw);
@@ -356,7 +358,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
      settles into the ground), so it is lying still by ~1.5 s instead of creeping for another second */
   const rest = dead && r.hit > .2 ? smooth(.6, 1.2, r.dT) * smooth(.3, .9, r.hit) : 0;
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
-  const damp_ = r.fly && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
+  const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? .99 : lerp(.995, .93, settle) * (1 - .4 * rest);
   /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
   const WT = this.ragWaterPrep(e);
   /* a creature's foot on the body: the body is pushed out from under it (46c ragPushers), so a sole never sinks through */

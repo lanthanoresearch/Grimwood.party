@@ -180,11 +180,13 @@ function downSettle(e) {
   e.gtr = tr ? [tr.x, tr.z, tr.r] : 0;
   const inj = injuryOf(e);
   /* getting your breath back: a moment when nothing is wrong, longer dazed or hurt (the HUD shows it, 86b-ground-hud) */
-  e.gwait = e.gw0 = e.mon ? .2 : .8 + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
+  e.gwait = e.gw0 = e.mon ? .2 : (e.wL != null && e.wd > .3 ? .3 : .8)/* (the cold gets you moving) */ + (e.stun || 0) + min(1, e.dz || 0) * 1.6 + inj * 1.3;
 }
 
 /* people on the ground: wait for the head to clear, then push up, maybe fail and go back down */
 function downStep(e, I, dt) {
+  /* still in the air: the person goes where the body falls (42c-tumble) */
+  if (bodyFalls(e, dt)) return;
   moveBody(e, 0, 0, 0, 1, dt);
   /* in water the current may have the body, or it comes up swimming (46-water-body) */
   if (waterDown(e, I, dt)) return;
@@ -246,6 +248,7 @@ function standUp(e) {
 
 /* the creature drops, finds its feet and comes up fast */
 function monDownStep(m, dt) {
+  if (bodyFalls(m, dt)) return;
   moveBody(m, 0, 0, 0, 6, dt);
   if (waterDown(m, null, dt)) return;
   const R = m.rig && m.rig.rag;

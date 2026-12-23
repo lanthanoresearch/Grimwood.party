@@ -18,7 +18,9 @@ function groundEnter(e) {
   if (e.mon || !e.lt || !GROUND_NOHOLD[e.lt.k]) return;
   /* laid down rather than thrown: a little way out to the side, with almost no speed */
   const s = random() < .5 ? 1 : -1, side = [cos(e.yaw) * s, 0, -sin(e.yaw) * s];
-  dropItem(e, 'lt', [side[0] * .9 + e.vel[0] * .3, .6, side[2] * .9 + e.vel[2] * .3]);
+  const it = dropItem(e, 'lt', [side[0] * .9 + e.vel[0] * .3, .6, side[2] * .9 + e.vel[2] * .3]);
+  /* knocked off something: it flies out of the hand, turning over */
+  if (it && e.tb) { it.v = [side[0] * (.7 + random()) + e.vel[0] * .8, 1.6 + random() * 1.2, side[2] * (.7 + random()) + e.vel[2] * .8]; it.w = 7 + 5 * random() }
 }
 
 /* a try to stand while you cannot: you push up on your arms, the leg will not take it, and you go back down */
