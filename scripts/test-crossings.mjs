@@ -10,6 +10,8 @@
 //   dry    gullies: people get down and up the sides of one on foot, and the AI crosses them, by what lies across when it is near
 //   rope   across the rapid: with a hand on the rope you wade it, without one the water takes you
 //   ice    the ice-cold shallows: thin ice breaks underfoot, the cold gets into you and leaves you again
+//   heavy  the creature on logs: a thin one breaks under it, a thick one holds, and a page that joins later has the same pieces;
+//          an AI person comes and helps someone who is pushing a dead tree
 //   break  an old bridge under the creature comes down; everyone on it and what lay on it falls; a page that joins later
 //          (spansPack / spansUnpack) has the same bridge
 // Usage: node scripts/test-crossings.mjs [fit] [seeds=40]
@@ -122,9 +124,9 @@ if (on('dry')) {
     const r = JSON.parse(E(`(()=>{const o={n:GULLIES.length,w:GULLIES.filter(g=>g.ways.length).length,foot:[],ai:[]},me=G.me,h=hunters().find(h=>h!==me);h.ai=mkHumAI(1);let T=null;aiThink=(e,dt)=>{const A=e.ai,I=A.I=A.I||{...IDLE,yaw:e.look};A.stT=(A.stT||0)-dt;A.unst=max(0,(A.unst||0)-dt);A.tk=(A.tk||0)-dt;Object.assign(I,{...IDLE,yaw:I.yaw});if(T){go(e,I,T,0);I.yaw=A.wy??I.yaw}return I};
       for(const m of G.ents)if(m.mon){m.pos=[0,terrainH(0,0),0];m.ai=null}
       const at=(e,p,T)=>{__on(SPANS[0],1);setState(e,'ok');e.life=e.en=100;e.pos=[p[0],surf(p[0],p[1],1e4),p[1]];e.vel=[0,0,0];e.wv=[0,0];e.ground=true;e.bal=e.wb=e.wbv=0;e.yaw=e.look=atan2(T[0]-p[0],T[2]-p[1]);e.rig=new Rig(0)};
-      for(const g of GULLIES.slice(0,6)){const i=g.mid,a=g.pts[i-1],b=g.pts[i+1],p=g.pts[i],y=atan2(b[0]-a[0],b[1]-a[1])+PI/2,s=sin(y),c=cos(y);
+      for(const g of GULLIES.slice(0,9)){const i=g.mid,a=g.pts[i-1],b=g.pts[i+1],p=g.pts[i],y=atan2(b[0]-a[0],b[1]-a[1])+PI/2,s=sin(y),c=cos(y);
         for(const d of[1,-1]){const A=[p[0]-s*d*13,p[1]-c*d*13],B=[p[0]+s*d*13,0,p[1]+c*d*13];
-          { at(me,A,B);let t=0,lo=0;const y0=me.pos[1];for(;t<30*40;t++){const x=B[0]-me.pos[0],z=B[2]-me.pos[2],l=hypot(x,z);if(l<1.5)break;__frame(1/30,{mx:x/l,mz:z/l});lo=min(lo,me.pos[1]-y0)}o.foot.push([t<1200?1:0,t/30])}
+          { at(me,A,B);let t=0,lo=0,q0=null,sd=0,sg=1;const y0=me.pos[1];for(;t<30*40;t++){const x=B[0]-me.pos[0],z=B[2]-me.pos[2],l=hypot(x,z);if(l<1.5)break;/* (something in the way, a log, a post: a step to the side, like anyone) */if(t%20==0){if(q0&&hypot(me.pos[0]-q0[0],me.pos[2]-q0[1])<.15&&!(sd>t)){sd=t+45;sg=-sg}q0=[me.pos[0],me.pos[2]]}const k=sd>t?sg:0,n=hypot(1,k*2)*l;__frame(1/30,{mx:(x+z*k*2)/n,mz:(z-x*k*2)/n});lo=min(lo,me.pos[1]-y0)}o.foot.push([t<1200?1:0,t/30])}
           { at(h,A,B);h.ai=mkHumAI(1);T=B;let t=0,on=0,f=0;for(;t<30*60;t++){if(dist2(h.pos,B)<1.6)break;__frame(1/30,{});if(h.kind=='wood')on=1;if(h.state=='down')f=1}o.ai.push([t<1800?1:0,on,f,t/30,g.ways.length,h.pos.map(v=>+v.toFixed(1)),B.map(v=>+v.toFixed(1))]);T=null;h.pos=[0,terrainH(0,3),3] }}}
       return JSON.stringify(o)})()`));
     n += r.n; ways += r.w; for (const f of r.foot) { foot[1]++; foot[0] += f[0] } for (const a of r.ai) { ai[2]++; ai[0] += a[0]; ai[1] += a[1]; sec += a[3]; if (!a[0]) late.push(seed + JSON.stringify(a)) }
@@ -133,12 +135,35 @@ if (on('dry')) {
   check('the AI gets over them', ai[0] >= ai[2] * .97, `${ai[0]} of ${ai[2]}, ${(sec / ai[2]).toFixed(1)} s each ${late.slice(0, 3).join(' ')}`); check('  often by what lies across', ai[1] > ai[2] * .4, `${ai[1]} of ${ai[2]}`);
 }
 if (on('rope')) {
-  const o = [0, 0, 0, 0]; let n = 0; for (const seed of ['R1', 'R2', 'R3', 'R5']) {
+  const o = [0, 0, 0, 0]; let n = 0; for (const seed of ['R1', 'R2', 'R3', 'R5', 'T7']) {
     const S = nodeSim({seed, land: 1, ai: 0, hunters: 2, rand: 9}), E = S.ev; E(DECK);
     const r = JSON.parse(E(`(()=>{const o=[0,0,0,0,0],me=G.me;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i;if(wPress(ROPEB,Rv.D[i],Rv.V[i])<1)continue;o[4]++;for(const off of[.45,-.45,3.5])for(const rev of[0,1]){const A=rev?N.b:N.a,B=rev?N.a:N.b,ux=(B[0]-A[0])/N.ln,uz=(B[2]-A[2])/N.ln;__on(SPANS[0],1);me.pos=[A[0]-ux+Rv.TX[i]*off,0,A[2]-uz+Rv.TZ[i]*off];me.pos[1]=surf(me.pos[0],me.pos[2],1e4);me.wL=null;me.yaw=me.look=atan2(ux,uz);let ok=0;
       const q=[...me.pos];for(let j=0;j<900;j++){__frame(1/30,{mx:ux,mz:uz});if(me.state!='ok'||me.wsw)break;if((me.pos[0]-q[0])*ux+(me.pos[2]-q[2])*uz>N.ln+1){ok=1;break}}const w=off>1?2:0;o[w]+=ok;o[w+1]++}}return JSON.stringify(o)})()`));
     for (let i = 0; i < 4; i++) o[i] += r[i]; n += r[4];
   }
   check('ropes over water too fast to stand in', n > 1, `${n}`); check('with a hand on it you get over', o[0] >= o[1] * .9, `${o[0]} of ${o[1]}`); check('  and without it the river takes you', o[2] <= o[3] * .35, `over ${o[2]} of ${o[3]}`);
+}
+if (on('ice')) {
+  const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK);
+  const r = JSON.parse(E(`(()=>{const o={n:0,at:[0,0]},me=G.me,ice=NATS.filter(n=>n.k=='ice');o.n=ice.length;o.pl=ice.map(n=>n.pl.length);const N=ice[0];
+    /* over a plate by the bank, then standing in the shallows */
+    const p=N.pl.find(p=>{const d=waterAt(p[0],p[1])-terrainH(p[0],p[1]);return d>.15&&d<.6})||N.pl[0];__on(SPANS[0],1);me.pos=[p[0],surf(p[0],p[1],1e4),p[1]];me.vel=[0,0,0];me.ground=true;me.chl=0;me.en=100;
+    let t=0;for(;t<30*20;t++){me.pos[0]=p[0];me.pos[2]=p[1];me.state='ok';__frame(1/30,{})}o.broke=p[4];o.chl=me.chl;o.wire=(packEnt(me).xr||[])[10];o.en=me.en;
+    /* a page that joins now */ const X=JSON.parse(JSON.stringify(spansPack())),was=N.pl.map(q=>q[4]).join('');for(const q of N.pl)q[4]=0;spansUnpack(X);o.same=N.pl.map(q=>q[4]).join('')==was;
+    /* out of it, away from any fire */ __on(SPANS[0],1);const S0=SPANS[0],q=spW(S0,0,S0.hl+5);me.pos=[q[0],surf(q[0],q[1],1e4),q[1]];let c=0;for(;c<30*90&&me.chl>0;c++)__frame(1/30,{});o.dry=c/30;return JSON.stringify(o)})()`));
+  check('every wood has cold shallows with ice', r.n > 0 && r.pl.every(n => n > 6), `${r.n}: ${r.pl} plates`); check('ice breaks underfoot', r.broke == 1); check('the cold comes in while you stand in it', r.chl > .2 && r.wire > .2, `${r.chl.toFixed(2)} after 20 s, stamina ${r.en.toFixed(0)}`); check('  and leaves you again', r.dry < 89, `${r.dry.toFixed(0)} s`); check('someone who joins later has the same ice', r.same);
+}
+if (on('heavy')) {
+  const S = nodeSim({seed: 'T1', land: 1, ai: 0, hunters: 3, rand: 9}), E = S.ev; E(DECK);
+  const r = JSON.parse(E(`(()=>{const o={thin:[0,0],thick:[0,0]},m=G.ents.find(e=>e.mon);m.ai={};let I=null;const mm=monMinds,at=aiThink;monMinds=(m,I)=>I;aiThink=(e,dt)=>e.mon?{...IDLE,yaw:e.look,...I}:at(e,dt);
+    for(const l of LOGID.slice(0,16)){if(l.half||l.l<7||l.r>=LOG_THIN&&l.r<LOG_SOFT)continue;const k=l.r<LOG_THIN?'thin':'thick';setState(m,'ok');m.anim=null;m.life=900;const ux=sin(l.yaw),uz=cos(l.yaw);l.st_=0;m.pos=[l.a[0]-ux*.5,0,l.a[2]-uz*.5];m.pos[1]=surf(m.pos[0],m.pos[2],1e4);m.vel=[0,0,0];m.ground=true;m.yaw=m.look=l.yaw;m.rig=new Rig(1);
+      for(let j=0;j<360&&!l.brk;j++){const w=(m.pos[0]-l.a[0])*ux+(m.pos[2]-l.a[2])*uz,u=(m.pos[0]-l.a[0])*uz-(m.pos[2]-l.a[2])*ux;if(w>l.l)break;const c=clamp(-u*1.2,-.5,.5);I={mx:ux+uz*c,mz:uz-ux*c};__frame(1/30,{})}o[k][1]++;o[k][0]+=l.brk?1:0}
+    const X=JSON.stringify(spansPack());o.n=JSON.parse(X)[2].length;monMinds=mm;aiThink=at;
+    /* the push: me at the tree, an AI person 14 m off with nothing on their mind; the creature far away */
+    m.ai=null;const me=G.me,h=hunters().find(h=>h!==me),N=NATS.filter(n=>n.k=='snag'&&!n.st)[1],s=sin(N.yaw),c=cos(N.yaw);m.pos=[N.x+300,0,N.z];for(const [e,b] of [[me,.9],[h,14]]){setState(e,'ok');e.life=e.en=100;e.pos=[N.x-s*(N.r+b),0,N.z-c*(N.r+b)];e.pos[1]=surf(e.pos[0],e.pos[2],1e4);e.vel=[0,0,0];e.wv=[0,0];e.ground=true;e.yaw=e.look=N.yaw}h.ai=mkHumAI(1);
+    let t=0;for(;t<30*40&&N.st!=2;t++){m.pos=[N.x+300,0,N.z];__frame(1/30,{mx:s,mz:c})}o.push=[N.st,t/30,h.psh?1:0];o.X=X;return JSON.stringify(o)})()`));
+  const J = nodeSim({seed: 'T1', land: 1, ai: 0, hunters: 3, rand: 9}), same = J.ev(`(()=>{const X=${r.X};spansUnpack(X);return JSON.stringify(spansPack()[2])==JSON.stringify(X[2])&&X[2].every(q=>!RLOGS.includes(LOGID[q[0]])&&NLOGS.filter(l=>l.half).length>=2)})()`);
+  check('a thin log breaks under the creature', r.thin[1] > 1 && r.thin[0] >= r.thin[1] * .8, `${r.thin[0]} of ${r.thin[1]}`); check('  a thick one holds', r.thick[1] > 0 && r.thick[0] == 0, `${r.thick[0]} of ${r.thick[1]} broke`);
+  check('someone who joins later has the same broken logs', same && r.n > 0, `${r.n}`); check('an AI person comes and helps push a dead tree', r.push[0] == 2, `${r.push[1].toFixed(0)} s`);
 }
 console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);
