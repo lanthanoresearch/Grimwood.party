@@ -57,7 +57,7 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-mod
  if(e.state=='down'){if(e.st>1.5)I.mx=.2;return}
  /* in the water and going nowhere: out where it can be walked out of (49-water-ai) */wTrap(e,A);
  if(wSwimAI(e,A,I))return;
- /* standing in a current that is pushing hard (not running for it): out to where the water is calm */if(e.state=='ok'&&(e.wp||0)>.7&&!e.wsw&&G.t-(A.fl??-99)>1.5){if(!A.wsh||G.t>A.wsh.t||dist2(A.wsh.p,e.pos)<1.2)A.wsh={p:shallowNear(e.pos,e),t:G.t+4};A.why='water';A.wok=G.t+.5;go(e,I,A.wsh.p,0,.6);face(A.wsh.p,.2);return}
+ /* standing in a current that is pushing hard (not running for it): out to where the water is calm */if(e.state=='ok'&&(e.wp||0)>.7&&!e.wsw&&!(e.rp&&A.wx&&A.wx.rope)&&G.t-(A.fl??-99)>1.5){if(!A.wsh||G.t>A.wsh.t||dist2(A.wsh.p,e.pos)<1.2)A.wsh={p:shallowNear(e.pos,e),t:G.t+4};A.why='water';A.wok=G.t+.5;go(e,I,A.wsh.p,0,.6);face(A.wsh.p,.2);return}
  /* asked for something, a torch being lit off mine, someone down: teammates help (52-ask) */if(coopAI(e,A,I,H,td,face)){A.why=A.why||'help';return}
  /* someone going under in the water (49-water-ai) */if((!th||age>3||td>18)&&wHelpAI(e,A,I,H,face))return;
  /* half-finished bandage: the loyal ones finish it before they run */if(e.use&&e.use.k=='treat'&&e.use.t/e.use.len>lerp(.85,.35,A.loyal)&&td>8){const o=H.find(h=>h.id==e.use.h);if(o){A.why='treat';face(o.pos,.3);I.use=1;return}}
