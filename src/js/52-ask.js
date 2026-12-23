@@ -182,9 +182,23 @@ function askHud() {
   const P = who && who.rig && who.rig.w && who.rig.w.hea ? add(who.rig.w.hea, [0, .32, 0]) : who ? add(who.pos, [0, 2, 0]) : null;
   const sc = P && CAMV.rt ? askProject(P) : null;
   if (!sc || !s) { if (el.style.opacity != '0') el.style.opacity = '0'; return }
-  if (el._s != s) { el._s = s; el.innerHTML = s }
+  if (el._s != s || el._w != innerWidth) { el._s = s; el._w = innerWidth; el.innerHTML = s; el._sz = [el.offsetWidth, el.offsetHeight] }
+  const at = askPlace(sc, el._sz);
   el.style.opacity = '1';
-  el.style.left = sc[0] + 'px'; el.style.top = sc[1] + 'px';
+  el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
+}
+/* keep the line on the screen, and clear of the names of who is talking at the left edge (96f): beside them if it fits
+   there, else under them. at: the middle of its bottom edge */
+function askPlace([x, y], [w, h]) {
+  const E = 8, lo = E + w / 2, hi = innerWidth - E - w / 2, fit = v => lo > hi ? innerWidth / 2 : clamp(v, lo, hi);
+  x = fit(x); y = max(y, h + E);
+  const T = $('vT'), n = T ? T.childElementCount : 0; if (!n) return [x, y];
+  /* (measured only when the list or the screen changed) */
+  const key = T.textContent + innerWidth + 'x' + innerHeight;
+  if (askPlace.k != key) { askPlace.k = key; askPlace.r = T.getBoundingClientRect() }
+  const r = askPlace.r; if (!r.width || x - w / 2 > r.right + 10 || y < r.top - 4 || y - h > r.bottom + 4) return [x, y];
+  const bx = r.right + 12 + w / 2;
+  return bx <= hi ? [bx, y] : [x, r.bottom + 8 + h];
 }
 function askProject(p) {
   const v = sub(p, CAMV.pos), z = dot(v, CAMV.D);

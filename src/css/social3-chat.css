@@ -51,6 +51,11 @@ html.calm #chT.new svg{animation:none}
 #chT[hidden]+.vb{right:calc(14px + var(--sr) + 56px)}
 .vb.on{background:rgba(232,105,43,.28);border-color:var(--em);box-shadow:0 0 0 4px rgba(232,105,43,.18),0 0 26px rgba(232,105,43,.45)}.vb.on span{color:var(--ink)}
 .vb.muted{color:var(--dim);border-style:dashed}
+/* the microphone is on (a small light by the icon, nothing is sent until you talk), or still starting */
+.vb.live::before,.vm.live::before{content:'';position:absolute;left:7px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--em2);box-shadow:0 0 6px rgba(232,105,43,.9)}
+.vb.wait,.vm.wait{border-color:rgba(232,105,43,.6)}.vb.wait svg,.vm.wait svg{animation:micW .7s ease-in-out infinite alternate}
+@keyframes micW{from{opacity:.35}to{opacity:1}}
+html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .vb.kb,#chT[hidden]+.vb.kb{right:calc(16px + var(--sr));top:calc(56px + var(--st));height:38px;pointer-events:none}.vb[hidden]{display:none}
 /* who is talking */
 .vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
