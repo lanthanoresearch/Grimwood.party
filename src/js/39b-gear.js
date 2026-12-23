@@ -227,7 +227,7 @@ function gearMeshes() {
   const sh = M(); box(sh, [0, .024, 0], [.052, .024, .034], I3, 30); box(sh, [0, .03, .0345], [.04, .01, .001], I3, 25);
   for (let i = 0; i < 4; i++) sh.tube([[-.03 + i * .02, .046, -.012], [-.03 + i * .02, .052, -.012]], [.0085, .0085], 8, 26, {cap: 26});
   /* first-aid kit: a dark red case with a white cross and a handle */
-  const md = M(); box(md, [0, .035, 0], [.085, .035, .055], I3, 30); box(md, [0, .0705, 0], [.012, .001, .034], I3, 25); box(md, [0, .0705, 0], [.034, .001, .012], I3, 25);
+  const md = M(); box(md, [0, .035, 0], [.085, .035, .055], I3, 33); box(md, [0, .0705, 0], [.012, .001, .034], I3, 25); box(md, [0, .0705, 0], [.034, .001, .012], I3, 25);
   md.tube([[-.03, .07, 0], [-.025, .085, 0], [.025, .085, 0], [.03, .07, 0]], [.006, .006, .006, .006], 6, 21);
   /* the heat decoy, folded: a foil canister with dark end caps and a red band (along z, as it is held) */
   const dc = M(); dc.tube([[0, 0, -.11], [0, 0, .11]], [.04, .04], 14, 26, {cap: 21, flare: (t, a) => 1 + .05 * sin(a * 9 + t * 40)}); dc.tube([[0, 0, .02], [0, 0, .05]], [.0415, .0415], 14, 30);

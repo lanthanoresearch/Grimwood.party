@@ -31,7 +31,7 @@ const wornBody = (u8, i) => { let w = 0; for (let k = 0; k < 4; k++) { const b =
 const wornCloth = (u8, i) => { const m = u8[i * HUMV + 16]; if (m == 22 || m == 23) return false; if (m == 17 && u8[i * HUMV + 41] > 0) return false; return m == 21 || m == 24 ? true : wornArm(u8, i) < 170 };
 const wornArm = (u8, i) => { let w = 0; for (let k = 0; k < 4; k++) { const b = u8[i * HUMV + 24 + k]; if (b >= 5 && b <= 10 || b >= 18) w += u8[i * HUMV + 20 + k] } return w };
 /* from o along d (unit): the first surface met. {p: there, in the wearer's shape; r: the same at rest without it (what
-   the character shader calls vR); n, w, b: normal, weights, bones; cloth: on the outfit, not the body} */
+   the character shader calls vR); n, w, b: normal, weights, bones; cloth: on the outfit, not the body; hang} */
 function wornRay(S, o, d, far = .6) {
   let best = far, hit = null;
   const y0 = min(o[1], o[1] + d[1] * far), y1 = max(o[1], o[1] + d[1] * far), j0 = clamp(floor((y0 - WY0) / WBIN), 0, WYN - 1), j1 = clamp(floor((y1 - WY0) / WBIN), 0, WYN - 1);
@@ -51,7 +51,7 @@ function wornRay(S, o, d, far = .6) {
   const [M, a, b, c, u, v] = hit, W = HUMV / 4, u8 = M.src.u8, i8 = new Int8Array(u8.buffer, u8.byteOffset), g = [1 - u - v, u, v], L = [a, b, c], mixv = f => [0, 1, 2].map(k => g[0] * f(a, k) + g[1] * f(b, k) + g[2] * f(c, k));
   let n = norm(mixv((i, k) => i8[i * HUMV + 12 + k])); if (dot(n, d) > 0) n = mul(n, -1);
   const [w, bo] = wbMix(L.map((i, j) => [g[j], [0, 1, 2, 3].map(k => u8[i * HUMV + 20 + k]), [0, 1, 2, 3].map(k => u8[i * HUMV + 24 + k])]));
-  return {p: madd(o, d, best), r: mixv((i, k) => M.f[i * W + k]), n, w: w.map(x => x / 255), b: bo.map(x => x < BN && CHNB < BN && x >= 18 ? (x < 33 ? 7 : 10) : x), cloth: M.cloth};
+  return {p: madd(o, d, best), r: mixv((i, k) => M.f[i * W + k]), n, w: w.map(x => x / 255), b: bo.map(x => x < BN && CHNB < BN && x >= 18 ? (x < 33 ? 7 : 10) : x), cloth: M.cloth, hang: M.cloth ? max(...L.map(i => abs(i8[i * HUMV + 31]))) / 127 : 0};   // (hang: how much of it the shader lets fall, 13b-hang)
 }
 /* the surface of a look, or null while its outfit is still being built (14b-outfit builds the coarse ones first) */
 function wornSurf(A) {
@@ -142,7 +142,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP),T=normalize(vA);vec3 A;flo
   float fv=fwidth(vU.y),far_=smoothstep(.35,.8,fv);vec2 q=vec2(vU.x,(fract(vU.y)-.5)*2.);float r=length(q);
   if(far_<.5&&r>1.&&abs(vU.x)>.32)discard;vec2 w=r<1.?q:vec2(q.x/.32*.7,0.);w=mix(w,vec2(vU.x*.8,0.),far_);
   N=normalize(X*w.x+T*w.y+V*sqrt(max(.02,1.-dot(w,w))));A=vec3(.16,.155,.145)*mix(1.,.55,smoothstep(.55,1.,r)*(1.-far_));R=.32;sp=1.1*mix(1.,.45,far_);}
- else if(vK==1){/* the tag: steel, worn at the rim, the name struck into it */
+ else if(vK==1){float rd=max(0.,vM.y-1.);/* (rd: held up to be read: enough of the night's light on it for the name) *//* the tag: steel, worn at the rim, the name struck into it */
   vec2 q=vU;float slot=vM.x;const vec2 hs=vec2(${TAGN.w.toFixed(4)},${TAGN.h.toFixed(4)});vec2 b=abs(q)-(hs-.006);float sd=length(max(b,0.))+min(max(b.x,b.y),0.)-.006;if(sd>0.)discard;
   if(length(q-vec2(0.,hs.y-.0042))<.0016)discard;/* the hole the ring goes through */
   float px=length(fwidth(q))*.7;A=vec3(.062,.060,.057);R=.30;sp=1.2;vec2 g=vec2(0.);
@@ -152,7 +152,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP),T=normalize(vA);vec3 A;flo
    /* struck in: dark at the bottom, lit on the edge that faces the light */
    ink_=smoothstep(.15,.7,tx);A=mix(A,vec3(.006,.005,.004),ink_);sp*=1.-.9*ink_;R=mix(R,.7,ink_);g+=vec2(tx-txr,tx-txu)*1.6*smoothstep(.0009,.0003,px);}
   N=normalize(N+X*g.x-T*g.y);
-  /* steel shows what is round it: the sky above, the dark ground below */vec3 rf=reflect(-V,N);env_=mix(uAmD,uAmU,smoothstep(-.35,.6,rf.y))*.9*(1.-.95*ink_)*(.4+.9*texture(uNo,q*vec2(3.,40.)).r);}
+  /* steel shows what is round it: the sky above, the dark ground below */vec3 rf=reflect(-V,N);env_=mix(uAmD,uAmU,smoothstep(-.35,.6,rf.y))*.9*(1.-.95*ink_)*(.4+.9*texture(uNo,q*vec2(3.,40.)).r);env_+=rd*(1.-ink_)*vec3(.030,.031,.033);}
  else{/* webbing, leather */float w=vM.x,x=vU.x*w,s=vU.y,px=max(fwidth(s),fwidth(x));
   if(vK==4&&vM.y<.12+.10*h1_(vec2(floor(x*900.),3.)))discard;
   if(vK==3){float g_=texture(uNo,vec2(x,s)*7.).r;A=vec3(.060,.034,.019)*(.6+.75*g_);R=.5;sp=.09;float st=smoothstep(.0011,.0005,abs(abs(x)-w+.0035))*step(.42,fract(s*170.))*smoothstep(.0016,.0006,px);A=mix(A,vec3(.15,.12,.08),st*.8);}
@@ -176,7 +176,7 @@ function laceDraw(LU, vp, cam, ents, f) {
 /* the thin things one person wears */
 function wornLaces(e, cam) {
   const r = e.rig; if (e.mon || e.gib || !e.ap || !r || !r.W || !r.W.che) return;
-  const d = dist(r.W.che, cam); if (d > 16) return;
-  neckDraw(e, cam, d);   // 15t-name-tags
+  const d = dist(r.W.che, cam); if (d > 34) return;
+  if (d < 16) neckDraw(e, cam, d);   // 15t-name-tags
   if (typeof gearLaces == 'function') gearLaces(e, cam, d);
 }

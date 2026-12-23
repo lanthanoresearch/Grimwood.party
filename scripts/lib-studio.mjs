@@ -26,7 +26,7 @@ window.__ready=(async()=>{
   const tryM=(k,f)=>{try{MS[k]=f()}catch(e){console.warn('no mesh',k,e.message)}};
   tryM('fork',()=>forkMesh().build());tryM('torch',()=>torchMesh().build());tryM('flash',()=>flashMesh().build());tryM('bar',()=>barMesh().build());tryM('stick',()=>clubMesh().build());
   tryM('revolver',()=>revolverMesh().build());tryM('shotgun',()=>shotgunMesh().build());tryM('axe',()=>axeMesh().build());tryM('tq',()=>tqMesh().build());tryM('nvg',()=>nvgMesh().build());tryM('helm',()=>helmMesh().build());
-  try{Object.assign(MS,gearMeshes())}catch(e){}
+  try{Object.assign(MS,gearMeshes(),wornGearMeshes())}catch(e){console.warn('gear meshes',e.stack)}
   MS.rock1=MS.rock[1][1];
   instB=gl.createBuffer();
   try{sbInit()}catch(e){}
@@ -81,9 +81,9 @@ window.__SHOT=o=>{
   const bg=o.bg||(o.light=='day'?[.35,.4,.45,1]:[.012,.014,.02,1]);gl.clearColor(...bg);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   ST.tri=0;const td=performance.now();
+  /* what the hands hold and what is worn (before the bodies: their straps are drawn with them) */
+  const props=[];if(!o.nohold)try{if(e.state!='dead')heldProps(e,props);else wornGear(e,props)}catch(x){console.warn('held',x.message)}
   if(!o.keep&&o.settle!==0)e._nk=null;drawChars(PR.ch,VP,null,LU,cam,[e]);gl.finish();const tdr=performance.now()-td;
-  /* what the hands hold */
-  const props=[];if(!o.nohold)try{heldProps(e,props)}catch(x){console.warn('held',x.message)}
   if(props.length){gl.useProgram(PR.st.p);setU(PR.st,{...LU,uFR:0,uTreeS:0,uBend:0,uMoss:0});
     for(const p of props){const m=MS[p.m];if(!m){console.warn('no mesh '+p.m);continue}iN=0;push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4);gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,IF),gl.DYNAMIC_DRAW);drawI(m,0,1)}}
   if(F.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,F.read);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST)}

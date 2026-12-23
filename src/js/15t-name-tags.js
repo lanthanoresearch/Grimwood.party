@@ -57,7 +57,7 @@ const mainSide = e => e && e.ap && e.ap.lh ? -1 : 1;
    wearer's own shape, so the tag is the same size on everyone. */
 const TAG_AT = {x: .087, y: 1.357};
 const chestTag = (A, sd) => wornFit(A, 'chest' + sd, S => {
-  const at = (x, y) => wornRay(S, [x, y, .45], [0, 0, -1]), c = A.sc ? [-.104, sd > 0 ? 1.302 : TAG_AT.y] : [sd * TAG_AT.x, TAG_AT.y], m = at(...c); if (!m) return null;
+  const at = (x, y) => wornRay(S, [x, y, .45], [0, 0, -1]), c = A.sc ? [-.128, sd > 0 ? 1.285 : TAG_AT.y] : [sd * TAG_AT.x, TAG_AT.y], m = at(...c); if (!m) return null;
   const e = .034, f = .012, a = at(c[0] - e, c[1]), b = at(c[0] + e, c[1]), u = at(c[0], c[1] + f), v = at(c[0], c[1] - f); if (!a || !b || !u || !v) return null;
   /* one metre of tag to the reader's right (the wearer's left) and up, as steps in rest coordinates */
   const X = mul(sub(b.r, a.r), 1 / dist(b.p, a.p)), Y = mul(sub(u.r, v.r), 1 / dist(u.p, v.p)), xx = dot(X, X), xy = dot(X, Y), yy = dot(Y, Y), D = xx * yy - xy * xy;
@@ -90,11 +90,11 @@ const NECK = {drop: .135, off: .0028};
 const neckFit = A => wornFit(A, 'neck', (S, A) => {
   /* it rests where the neck widens into the shoulders (outside a collar): going down from the jaw, the first place that
      wide, all round, evened out */
-  const cz = -.012, N = 27, rr = S.length > 1 && A.ol ? .104 : .089, Y = [], ring = [], dirs = [], at = (d, y) => wornRay(S, [d[0] * .4, y, cz + d[2] * .4], [-d[0], 0, -d[2]], .39);
+  const cz = -.012, N = 27, rr = S.length > 1 && A.ol && A.ol != 2 ? .104 : .089, Y = [], ring = [], dirs = [], at = (d, y) => wornRay(S, [d[0] * .4, y, cz + d[2] * .4], [-d[0], 0, -d[2]], .39);
   for (let i = 0; i < N; i++) {
     const a = .44 + (TAU - .88) * i / (N - 1), d = [sin(a), 0, cos(a)], w = rr * (1 - .10 * abs(d[0])); let y = 1.44; dirs.push(d);
     for (let v = 1.575; v > 1.43; v -= .0065) { const h = at(d, v); if (h && hypot(h.p[0], h.p[2] - cz) >= w) { y = v; break } }
-    Y.push(clamp(y, 1.445, A.ol ? 1.56 : 1.458 + .035 * (1 - d[2])));   // (low in front: over the collarbones, not up the throat)
+    Y.push(clamp(y, 1.445, A.ol ? 1.56 : 1.476 + .084 * smooth(.92, .25, d[2])));   // (low in front: over the collarbones, not up the throat)
   }
   for (let n = 0; n < 3; n++) for (let i = 1, p = Y[0]; i < N - 1; i++) { const q = Y[i]; Y[i] = (p + 2 * q + Y[i + 1]) / 4; p = q }
   for (let i = 0; i < N; i++) { const h = at(dirs[i], Y[i]); if (h) { h.back = [1, 3, 4, 5, 6].includes(A.ol | 0) && dirs[i][2] < .86 ? 1 : 0; ring.push(h) } }   // (back: under the collar or the hood)
@@ -158,15 +158,15 @@ function neckDraw(e, cam, d) {
   /* the tag: two faces and the edge between them */
   if (!laceRoom(24, 36)) return;
   const th = .0009 * sc, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (const s of [1, -1]) { const n = mul(N, s), v = C.map(([x, y]) => laceV(madd(madd(madd(c, rt, x * w), up, y * h), N, th * s), n, up, x * TAGN.w * s, y * TAGN.h, 1, slot, 1)); laceT(v[0], v[1], v[2]); laceT(v[0], v[2], v[3]) }
+  for (const s of [1, -1]) { const n = mul(N, s), v = C.map(([x, y]) => laceV(madd(madd(madd(c, rt, x * w), up, y * h), N, th * s), n, up, x * TAGN.w * s, y * TAGN.h, 1, slot, 1 + slack)); laceT(v[0], v[1], v[2]); laceT(v[0], v[2], v[3]) }
 }
 /* ---------- reading a dead person's tag ----------
    You learn who it was by looking at them from close by, standing still: the tag comes up and turns to you. */
 let tagAsking = null;
 function tagAsk(e) {
   const me = G.me; if (!me || me.mon || me === e || e.state != 'dead' || !alive(me) || G.phase != 'play') { if (tagAsking === e) tagAsking = null; return false }
-  const c = e._nk.p, D = CAMV.D, d = hypot(c[0] - me.pos[0], c[2] - me.pos[2]), v = sub(c, CAMV.pos), a = D ? dot(v, D) / (len(v) || 1) : 0, on = tagAsking === e;
-  const ok = d < (on ? 2.1 : 1.7) && abs(c[1] - me.pos[1]) < 1.7 && a > (on ? .80 : .88) && hypot(me.vel[0], me.vel[2]) < (on ? 2 : .8) && me.state == 'ok' && !monNear(me);
+  const c = e._nk.p, D = CAMV.D, d = hypot(c[0] - me.pos[0], c[2] - me.pos[2]), v = sub(c, CAMV.pos), a = D ? dot(v, D) / (len(v) || 1) : 0, on = tagAsking === e, hz = D ? ((c[0] - me.pos[0]) * D[0] + (c[2] - me.pos[2]) * D[2]) / max(.25, d * hypot(D[0], D[2])) : 0;   // (in third person the camera is behind you: they must be in front of you, too)
+  const ok = d < (on ? 2.1 : 1.7) && abs(c[1] - me.pos[1]) < 1.7 && a > (on ? .80 : .88) && (hz > (on ? .35 : .5) || d < .3) && hypot(me.vel[0], me.vel[2]) < (on ? 2 : .8) && me.state == 'ok' && !monNear(me);
   if (ok && !on && tagAsking && tagAsking.state == 'dead' && tagAsking._nk && dist(tagAsking._nk.p, me.pos) < d) return false;   // the nearer one
   if (ok) tagAsking = e; else if (on) tagAsking = null; return ok;
 }
