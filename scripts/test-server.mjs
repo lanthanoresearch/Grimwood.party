@@ -52,7 +52,8 @@ try {
   z.send('list'); const zl = await z.wait('list');
   ok(zl && !zl.rooms.some(r => r.code == 'ZZQQ' || r.code == 'ZZZZ'), 'and neither code became a game');
   z.send('unline'); z.ws.close(); await sleep(50);
-  const who = await a.wait('who', () => true, 5000);
+  /* sent now and then: the first ones may be from before everybody was in line */
+  const who = await a.wait('who', m => m.act == 3 && m.line == 3, 8000);
   ok(who && who.act == 3 && who.cap == 3 && who.line == 3, 'everyone hears the site is full (act 3 of 3, 3 waiting)');
   /* f leaves the line; c leaves the game: d's turn (e and f keep waiting) */
   f.send('unline'); await sleep(100);

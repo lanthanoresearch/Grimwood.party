@@ -1,8 +1,8 @@
 // The first night's "how to play" dialog and the mouse; leaving the app.
 // Desktop (keyboard and mouse): the controls dialog must not show during the sunset, must come up after it with a
 // free cursor (no pointer lock requested while it is open), be usable with arrows + Enter and Esc, and only then
-// ask for the mouse. Pause, settings and dialogs never grab the mouse. Hiding the page mutes at once and pauses;
-// coming back keeps the night paused and quiet until Resume.
+// ask for the mouse. Pause, settings and dialogs never grab the mouse. Hiding the page mutes at once and
+// never pauses (owner msg 124); coming back is straight into the game, with its sound.
 // Usage: node scripts/test-dialogs.mjs [outDir]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -67,20 +67,18 @@ await E(`dlgOpen({title:'A question',text:'Yes or no?',buttons:[['No','txt'],['Y
 ok(await E(`__pl.el==null`), 'a dialog over the night frees the mouse');
 ok(await E(`!$('pause').hidden||paused==false`), 'and that is not taken for leaving the game');
 await E(`dlgClose();0`);
-/* leaving the app: mute at once and pause; coming back stays paused and quiet until Resume */
+/* leaving the app: mute at once, the night goes on; coming back is straight into the game */
 await E(`window.__hid=false;Object.defineProperty(document,'hidden',{get:()=>__hid,configurable:true});0`);
 const gain = () => E(`AU&&AU.m?AU.m.gain.value:-1`);
 await E(`__hid=true;document.dispatchEvent(new Event('visibilitychange'));0`);
 await p.waitForTimeout(120);
-ok(await E(`LIFE.muted==1&&paused&&!$('pause').hidden`), 'hiding the page mutes and pauses (alone: a real pause)');
+ok(await E(`LIFE.muted==1&&!paused&&$('pause').hidden`), 'hiding the page mutes, and does not pause');
 const st = await E(`AU.ctx?AU.ctx.state:'none'`);
 ok(st != 'running' || await gain() <= 0.01, 'the sound is off within a few hundredths of a second (audio ' + st + ', gain ' + (await gain()).toFixed(3) + ')');
 await E(`__hid=false;document.dispatchEvent(new Event('visibilitychange'));0`);
 await p.waitForTimeout(80);
-ok(await E(`LIFE.muted==1&&paused&&!$('pause').hidden`), 'coming back keeps the night paused and quiet');
-await p.click('#bRes', {timeout: 120000});
 await p.waitForTimeout(350);
-ok(await E(`LIFE.muted==0&&!paused`), 'Resume brings the sound back');
+ok(await E(`LIFE.muted==0&&!paused&&$('pause').hidden`), 'coming back is straight into the game, with its sound');
 /* in the menus the sound comes straight back */
 await E(`toMenu();0`);
 await E(`__hid=true;document.dispatchEvent(new Event('visibilitychange'));0`);

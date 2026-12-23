@@ -12,7 +12,7 @@
    - In a night the chat is a worn old phone in your hand (96h-phone); in the menus of a game, the panel (96f).
    - On screen: a few faint lines at the lower left that fade away (no box over the game), the chat panel (96f)
      for the whole conversation, and on a keyboard Enter for a quick line without stopping. */
-const VC0 = {chat: 1, feed: 1, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
+const VC0 = {chat: 1, feed: 1, pop: 0, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
 const vcs = k => (S.vc && typeof S.vc == 'object' && k in S.vc ? S.vc : VC0)[k];
 function vcSet(k, v) { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), [k]: v}; saveAll() }
 const CHAT = {code: '', L: [], unread: 0, seq: 0, quick: false, err: ''};
@@ -122,7 +122,8 @@ const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
   q.append(el('b', 'chqk', 'Say'), i, hint); document.body.append(q);
 }
 function chatFeed(l) {
-  if (typeof phLine == 'function' && phLine(l)) return;   // in a night the phone in your hand shows it (96h)
+  /* never over the game (owner msg 116): in a night the phone has it (96h), behind the chat button's number (96f) */
+  if (chatNight()) { if (typeof phLine == 'function') phLine(l); return }
   const f = $('chF'); if (!f || !vcs('feed') || chpOpen()) return;
   const p = el('p', 'chl' + (l.k == 'dead' ? ' dead' : '') + (l.me ? ' me' : ''));
   p.append(el('b', null, l.name), document.createTextNode(' ' + chatText(l)));
