@@ -111,9 +111,6 @@
    </section>
    <section class="osec" id="psec"><h3>Who plays</h3>
     <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
-    <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <div class="f mkf" id="mkRow"><span id="mkL">Which monster</span><div class="seg mk" id="sMk1"><button data-v="b">Beast<small>Strong, heat sight</small></button><button data-v="p">Pale One<small>Fast, blind, hears all</small></button><button data-v="r">Random<small>Either one</small></button></div></div>
-    <div class="f mkf" id="mkRow2" hidden><span>Second monster</span><div class="seg mk" id="sMk2"><button data-v="b">Beast<small>Strong, heat sight</small></button><button data-v="p">Pale One<small>Fast, blind, hears all</small></button><button data-v="r">Random<small>Either one</small></button></div></div>
     <div class="f"><span id="whoL">Who is the monster</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>Bots take places: a game full of bots cannot be joined</small></span><i></i></button>
    </section>
@@ -151,6 +148,10 @@
 <section id="adv" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="advH"><div class="card w advc">
  <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button></header>
  <div id="advO" class="lopts">
+   <!-- how many, what each one is and who plays it: 94d-monsters-setup fills in the rows -->
+   <section class="osec" id="monsec"><h3>Monsters</h3>
+    <div class="f"><span>How many</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
+   </section>
    <section class="osec"><h3>The night</h3>
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>

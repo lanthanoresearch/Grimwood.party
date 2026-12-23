@@ -42,7 +42,10 @@ E(`window.__see=(ol,pow)=>{const m=monsters()[0],h=G.me;h.ap=cleanAp({...h.ap,ol
 E(`(()=>{const h=G.me,b=add(h.pos,[0,1.2,0]);let best=0,ba=0;for(let k=0;k<72;k++){const a=k/72*TAU;let c=0;for(let d=4;d<=120;d+=4){const p=[h.pos[0]+sin(a)*d,0,h.pos[2]+cos(a)*d];p[1]=terrainH(p[0],p[2])+2.4;if(!los(p,b))break;c=d}if(c>best){best=c;ba=a}}window.__ray=ba;window.__clear=best;return 0})()`);
 console.log('  clear line of sight for the test:', J('__clear'), 'm');
 E(`G.t=G.len*.5;0`);
-const eye = J(`[0,2,7].map(ol=>__see(ol,0))`), heat = J(`[0,6].map(ol=>__see(ol,1))`);
+const eye = J(`[0,2,7].map(ol=>__see(ol,0))`);
+/* heat on an overcast night (this night's own sky is drawn at random: under a clear moon the eye alone reaches as far) */
+E(`wxMoonAt=()=>.1;SENSE.L.clear();0`);
+const heat = J(`[0,6].map(ol=>__see(ol,1))`);
 console.log(`  noticed by eye from: shirt ${eye[0]} m, ghillie ${eye[1]} m, hi-vis ${eye[2]} m;  by heat: shirt ${heat[0]} m, thermal cloak ${heat[1]} m`);
 check(eye[1] < eye[0], 'the monster notices a ghillie suit closer than a shirt');
 check(eye[2] > eye[0], 'the monster notices a hi-vis vest from further');

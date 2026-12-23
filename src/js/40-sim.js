@@ -1,7 +1,7 @@
 /* outfits: skin jacket pants boots glove hat hair collar eye belt lips tooth dark; collar.x<0 → plaid */
 const PALM=[new Float32Array([.135,.112,.098,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.24,.2,.15,.10,.02,.018,...Array(9).fill(0)]),new Float32Array([.075,.068,.07,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.14,.12,.1,.09,.02,.02,...Array(9).fill(0)])];
 /* the Pale One's palettes (39b-monsters): bluish-white hide, yellowed needle teeth, raw gums; the last entry is the shader's pale flag */
-const PALM_PALE=[new Float32Array([.68,.71,.74,...Array(21).fill(.2),.62,.64,.6,0,0,0,0,0,0,.6,.6,.57,.16,.035,.04,0,0,0,0,0,0,1,0,0]),new Float32Array([.62,.65,.69,...Array(21).fill(.2),.62,.64,.6,0,0,0,0,0,0,.56,.56,.53,.14,.03,.035,0,0,0,0,0,0,1,0,0])];
+const PALM_PALE=[new Float32Array([.68,.71,.74,...Array(21).fill(.2),.62,.64,.6,0,0,0,0,0,0,.6,.6,.57,.16,.035,.04,0,0,0,0,0,0,1,0,0]),new Float32Array([.42,.45,.51,...Array(21).fill(.2),.62,.64,.6,0,0,0,0,0,0,.40,.41,.42,.13,.03,.035,0,0,0,0,0,0,1,0,0])];
 const monPal=e=>isPale(e)?PALM_PALE[(e.skin||0)&1]:PALM[e.skin||0];
 function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?monPal(e):palOf(e.ap||AP0),uTop:e.mon?0:(e.ap||AP0).top,uBlood:e.gore||0,uEye:e.mon?(e.eye||0):0});
  const full=[1,-9,0,0];if(e.mon){const MM=monMeshes(e);part(MM.b,full);if(!e.noHead)part(MM.h,full);

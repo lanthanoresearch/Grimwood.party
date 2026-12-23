@@ -1,6 +1,6 @@
 /* ===== Who plays the monster tonight (owner msg 94) =====
-   Everyone in a game is told who plays each monster, as a short label: "Monster: Mara", "Monster: AI"; with two
-   monsters both are named.
+   Everyone in a game is told who plays each monster, as a short label, with what it is and its symbol:
+   "Beast: Mara", "Pale One: AI"; with two monsters both are named.
    - The lobby roster says it as soon as it is decided (the host, picked people or the AI; Random is drawn when the
      night starts): mwLobbyLine(), called once at the end of lobbyUI (94-play-flow).
    - The sunset: a card while the sun goes down: what the game is, big, and who the monster is under it (msg 110). Someone who joins mid-night gets the same card.
@@ -27,45 +27,37 @@ function mwEnt(e) {
   if (e.own) return {k: 'stranger', n: cleanName(e.name) || 'Someone'};
   return {k: 'ai'};
 }
-/* tonight's monsters, from the night itself */
-const mwNight = () => G.ents ? G.ents.filter(e => e.mon).map(mwEnt) : [];
-/* the lobby: null while it is still to be drawn (Random), else who it will be */
+/* tonight's monsters, from the night itself: mt what each one is ('b', 'p'), or 'r' to the hunted when it was drawn (they find out) */
+const mwKind = e => { const d = G.setup && G.setup.ents.find(d => d.id == e.id), me = G.me; return d && d.rk && !G.winner && (G.phase == 'cut' || G.phase == 'play') && !(me && me.mon) ? 'r' : MK_KEY[mtypeOf(e)] };
+const mwNight = () => G.ents ? G.ents.filter(e => e.mon).map(e => ({...mwEnt(e), mt: mwKind(e), sk: e.skin || 0})) : [];
+/* the lobby: who each one will be (k 'rand': drawn when the night starts, 'pick': the host is still picking) */
 function mwLobby() {
-  const c = LB.host ? SET : LB.cfg || {}, nm = clamp(+c.mon || 1, 1, typeof MON_MAX != 'undefined' ? MON_MAX : 2);
-  if (LB.solo) { const w = SET.soloWho; return w == 'me' ? [{k: 'you', n: myName()}] : w == 'ai' ? Array.from({length: nm}, () => ({k: 'ai'})) : null }
-  const who = c.who || 'rand';
-  if (who == 'rand') return null;
-  const L = who == 'ai' ? [] : LB.players.filter(p => monWill(p)).map(mwPlayer);
-  if (who == 'pick' && !L.length) return 'pick';
-  /* the places left go to the AI, as castNight does, while there is room in the night */
-  const cap = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  const ai = who == 'ai' ? nm : max(0, min(nm - L.length, cap - LB.players.length));
-  for (let i = 0; i < ai; i++) L.push({k: 'ai'});
-  return L;
+  const V = mwView(), some = V.some(v => v.w == 'i');
+  return V.map((v, i) => {
+    const p = v.w == 'i' && LB.players.find(p => p.id == v.id);
+    return {...(p ? mwPlayer(p) : {k: v.w == 'pick' ? some || i ? 'ai' : 'pick' : v.w == 'rand' ? 'rand' : 'ai'}), mt: v.mk, sk: i};
+  });
 }
-/* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note (owner msg 110: say what it
-   is, never how it works): "Monster: Mara", "Monster: AI", "Monsters: you and Mara", "You are the monster" */
+/* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note, ['s', kind, which] a symbol (owner
+   msg 110: say what it is, never how it works): "Beast: Mara", "Pale One: AI", "You are the Beast"; two of them: one after the other */
 function mwParts(L) {
-  const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && (LB.host ? SET : LB.cfg || {}).mon > 1);
-  const H = ['', one ? 'Monster: ' : 'Monsters: '];
-  if (L == 'pick') return [H, ['b', 'the host picks']];
-  if (!L || !L.length) return [H, ['b', 'random']];
-  if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
-  if (!two && L[0].k == 'you') return [['', 'You are the monster']];
-  const P = [H];
+  L = Array.isArray(L) && L.length ? L : [{k: 'rand', mt: 'r'}];
+  const nm = x => !x.mt || x.mt == 'r' ? 'Monster' : MK_NAME[x.mt], P = [];
   L.forEach((x, i) => {
-    if (i) P.push(['', ' and ']);
-    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.n]);
+    if (i) P.push(['', ', ']);
+    P.push(['s', x.mt || 'r', x.sk || 0]);
+    if (L.length < 2 && x.k == 'you') { P.push(['', 'You are the ' + (nm(x) == 'Monster' ? 'monster' : nm(x))]); return }
+    P.push(['', nm(x) + ': '], ['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.k == 'rand' ? 'random' : x.k == 'pick' ? 'the host picks' : x.n]);
     if (x.away) P.push(['i', ' (away)']);
   });
   return P;
 }
-const mwText = L => mwParts(L).map(p => p[1]).join('');
+const mwText = L => mwParts(L).filter(p => p[0] != 's').map(p => p[1]).join('');
 /* write the sentence into an element (only when it changed) */
 function mwWrite(E, L) {
   const P = mwParts(L), k = JSON.stringify(P);
   if (E.dataset.k == k) return; E.dataset.k = k; E.textContent = '';
-  for (const [t, x] of P) E.append(t ? el(t, null, x) : document.createTextNode(x));
+  for (const [t, x, n] of P) E.append(t == 's' ? monSym(x, n) : t ? el(t, null, x) : document.createTextNode(x));
 }
 
 /* ---------- the lobby roster: one line under the people ---------- */

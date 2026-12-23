@@ -1,13 +1,13 @@
 /* ===== The two monsters (docs/work/monsters.md, owner message 88) =====
    0 The Beast: the heavy, strong, hairy one, with heat sight (a game setup option, on by default).
-   1 The Pale One: white and skinny, much faster and frailer, nearly blind. It "sees" sound: footsteps, shots,
+   1 The Pale One: white and skinny, a little faster (about 1.2 times) and frailer, nearly blind. It "sees" sound: footsteps, shots,
      voices, things dropped, doors and splashes ripple out as visible waves in its view (87c-echo), and it hears
      far better and more precisely where a sound came from. A quiet, slow, still person is almost invisible to it.
    A night can have any mix of the two (game setup: which monster, per monster). m.mtype holds the kind
    (m.kind is already the ground under a body's feet). */
 const MTYPES = [
-  {k: 'b', name: 'The Beast', short: 'Beast', life: 1, run: 1, walk: 1, leap: 1, hear: 1, blurb: 'Heavy and strong, with heat sight'},
-  {k: 'p', name: 'The Pale One', short: 'Pale One', life: .82, run: 1.34, walk: 1.28, leap: 1.18, hear: 2.6, blurb: 'Much faster, nearly blind, sees by sound'}
+  {k: 'b', name: 'The Beast', short: 'Beast', life: 1, run: 1, walk: 1, leap: 1, hear: 1, blurb: 'Sees heat'},
+  {k: 'p', name: 'The Pale One', short: 'Pale One', life: .82, run: 1.2, walk: 1.18, leap: 1.18, hear: 2.6, blurb: 'Sees sound and life'}
 ];
 const mtypeOf = m => m && m.mtype === 1 ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
 const isPale = m => !!(m && m.mon && m.mtype === 1);

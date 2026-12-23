@@ -6,7 +6,7 @@ import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-export function nodeWorld({seed} = {}) {
+export function nodeWorld({seed, keep} = {}) {
   /* seed: a number makes Math.random repeatable (the AI tests replay a night exactly) */
   let M = Math;
   if (seed != null) { let a = seed >>> 0; M = Object.create(Math); M.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -23,6 +23,8 @@ export function nodeWorld({seed} = {}) {
     parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent, atob: s => Buffer.from(s, 'base64').toString('binary'), btoa: s => Buffer.from(s, 'binary').toString('base64'),
     TextEncoder, TextDecoder, URL, URLSearchParams};
   for (const k of ['document', 'navigator', 'localStorage', 'sessionStorage', 'location', 'history', 'screen', 'AudioContext', 'webkitAudioContext', 'WebSocket', 'Image', 'fetch', 'matchMedia', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'Event', 'CustomEvent', 'indexedDB', 'caches', 'visualViewport', 'devicePixelRatio', 'innerWidth', 'innerHeight', 'getComputedStyle', 'ResizeObserver', 'MutationObserver', 'OffscreenCanvas', 'crypto']) ctx[k] = stub;
+  /* keep: what this device remembers, by its real key: {'gw_lobby': {...}} (else nothing is remembered) */
+  if (keep) { const m = new Map(Object.entries(keep).map(([k, v]) => [k, typeof v == 'string' ? v : JSON.stringify(v)])); ctx.localStorage = {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)) }, removeItem: k => { m.delete(k) }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size }} }
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
   /* expose an eval inside the script's block scope */

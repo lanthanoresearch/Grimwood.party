@@ -106,20 +106,20 @@ Net.on.kicked = m => {
 /* ---------- presets: name a setup, keep it, load it later ---------- */
 const PRESET_KEYS = ['mode', 'len', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
-function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
+function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); if (s.mw) s.mw = s.mw.map(w => w.slice(0, 2) == 'p:' ? 'pick' : w); return s }   // (a setup keeps no names of people)
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
-  const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
-  return [M.n, lenTxt(s.len), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', K = monSum(s).toLowerCase().replace('beast', 'Beast').replace('pale one', 'Pale One'), mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
+  return [M.n, lenTxt(s.len), map, tg ? mn.replace('monster', tg + ' monster') : K ? '' : mn, K, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {};
+  if (!Array.isArray(s.mk)) SET.mk = [...SET_DEF.mk];   // (saved before there was a choice: the Beast)
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   if (!LENS.includes(+SET.len)) SET.len = 20; if (!WAKES.includes(+SET.wake)) SET.wake = 0;
-  SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon || 1), 1, MON_MAX); SET.pick = [];
-  if (LB.solo && SET.who == 'pick') SET.who = 'rand';
+  SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon) || 1, 1, MON_MAX); monFix(); SET.pick = [];
   SET.opt = {...SET_DEF.opt, ...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})};
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');
 }
@@ -157,7 +157,7 @@ function openPresets() {
 $('bPre').onclick = openPresets;
 
 /* ---------- the always-on public game ---------- */
-const PUB_SET = {mode: 'roam', len: 0, wake: 0, max: 8, mon: 1, who: 'ai', fill: true, open: true, late: true, name: 'The open woods', pick: [], opt: {amt: 2, map: 3, obj: 2, hard: 1, comp: 2, tough: 1}};
+const PUB_SET = {mode: 'roam', len: 0, wake: 0, max: 8, mon: 1, who: 'ai', fill: true, open: true, late: true, name: 'The open woods', pick: [], mk: ['r', 'b'], opt: {amt: 2, map: 3, obj: 2, hard: 1, comp: 2, tough: 1}};
 function pubOn() {
   if (!LB.pub) LB.pubSave = JSON.parse(JSON.stringify(SET));
   LB.pub = 1; Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {opt: {...SET_DEF.opt, ...PUB_SET.opt}, role: SET.role});

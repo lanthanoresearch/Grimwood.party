@@ -22,12 +22,12 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); 
 }
 /* 1b. game setup options round the monsters: toughness (owner message 93), Reset to defaults, the Beast without heat sight */
 {
-  const N = nodeNight({role: 'm', pre: `SET.max=3;SET.mon=1;SET.who='me';SET.mk=['b','b'];SET.opt={...SET.opt,heat:false,tough:3}`, seed: 3});
+  const N = nodeNight({role: 'm', pre: `SET.max=3;SET.mon=1;SET.who='me';SET.mk=['b','b'];SET.opt={...SET.opt,mnv:false,tough:3}`, seed: 3});
   const o = JSON.parse(N.E(`JSON.stringify({life:G.me.maxLife,tb:tBtns(true),how:howM().map(a=>a[0]),coach:(coach.start(),coach.L.map(a=>a[0]))})`));
   console.log('  heat off, Ridiculous:', JSON.stringify(o));
   check(o.life >= 2500, 'Ridiculous toughness gives the monster about 2500 life');
   check(!o.tb.includes('sight') && !o.how.includes('sight') && !o.coach.includes('sight'), 'without heat sight: no sight button, no How to play line, no tip waiting for it');
-  const r = JSON.parse(N.E(`(()=>{LB.host=1;const a=sameOpts(SET,SET_DEF);advReset();return JSON.stringify({before:a,after:sameOpts(SET,SET_DEF),tough:SET.opt.tough,heat:SET.opt.heat})})()`));
+  const r = JSON.parse(N.E(`(()=>{LB.host=1;const a=sameOpts(SET,SET_DEF);advReset();return JSON.stringify({before:a,after:sameOpts(SET,SET_DEF),tough:SET.opt.tough,heat:SET.opt.mnv})})()`));
   check(!r.before && r.after && r.tough == 1 && r.heat === undefined, 'Reset to defaults sees the toughness and puts it back to Normal');
   const L = [0, 1, 2, 3].map(t => nodeNight({role: 'm', pre: `SET.max=2;SET.mon=1;SET.who='me';SET.mk=['b','b'];SET.opt={...SET.opt,tough:${t}}`, seed: 4}).E('G.me.maxLife'));
   console.log('  Beast life by toughness (1 hunter):', L.join(' / '));
@@ -46,7 +46,7 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); 
   };
   const b = run('b'), p = run('p');
   console.log(`  run speed: Beast ${b.toFixed(1)} m/s, Pale One ${p.toFixed(1)} m/s`);
-  check(p > b * 1.2, 'the Pale One is way faster');
+  check(p > b * 1.12 && p < b * 1.3, 'the Pale One is a little faster (about 1.2 times)');
 }
 /* 3. the Pale One's AI senses */
 {

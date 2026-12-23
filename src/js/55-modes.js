@@ -306,10 +306,10 @@ function respawnM(m) {
   let q = null;
   for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
-  const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: m.maxLife, maxLife: m.maxLife});
+  const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, mtype: m.mtype, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: m.maxLife, maxLife: m.maxLife});
   e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (m.ai) e.ai = mkMonAI(m.skin || 0);
   replaceEnt(m, e);
-  modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin}, o: packEnt(e)});
+  modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin, mt: m.mtype}, o: packEnt(e)});
   emit('snd', {n: 'roar', p: e.pos, id: e.id});
 }
 
@@ -435,7 +435,7 @@ function modeFx(ev) {
     case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) replaceEnt(old, e); else G.ents.push(e); unpack(ev.o, 1) }
       { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
-    case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, own: ev.d.own, name: ev.d.name, skin: ev.d.skin, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
+    case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, own: ev.d.own, name: ev.d.name, skin: ev.d.skin, mtype: ev.d.mt === 1 || ev.d.mt == null && old && old.mtype === 1 ? 1 : 0, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
       if (me) say(me.mon ? 'You are back. Hunt.' : modeId() == 'night' ? 'It is not dead. It is out there again.' : 'It came back.', 4); break;
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;

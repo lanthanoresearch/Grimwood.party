@@ -171,6 +171,15 @@ function monSearch(m, A, I, h, K, press) {
   const P = S.L[S.i];
   A.why = 'search';
   const D = dist2(P, m.pos);
+  /* the Pale One feels nobody while it moves (53c-life): on the way it stops now and then, waits until it is quiet inside, and listens */
+  if (isPale(m) && m.ground && D > 6 && !(A.nogo > G.t - .1)) {
+    if (A.lsn == null || G.t - A.lsn > 60) A.lsn = G.t + 3 + r01() * 3;
+    if (G.t > A.lsn) {
+      A.why = 'listen'; I.mx = I.mz = 0; I.crouch = 1; A.wy = (A.sy ??= m.look) + sin((G.t - A.lsn) * 1.1) * .5; A.wp = -.05;
+      if (G.t - A.lsn > lerp(3.2, 2.5, press)) { A.lsn = G.t + lerp(7, 4.5, press) + r01() * 3; A.sy = null }
+      return;
+    }
+  }
   if (D > 2.5 && !(A.nogo > G.t - .1)) {
     go(m, I, P, D > 30 || press > .6 && D > 12, 2);
     I.crouch = D < 20 ? 1 : 0;
@@ -183,8 +192,8 @@ function monSearch(m, A, I, h, K, press) {
   if (S.w0 == null) S.w0 = G.t;
   I.mx = I.mz = 0; I.crouch = 1;
   A.wy = (A.sy ??= m.look) + sin((G.t - S.w0) * 1.6) * 1.3; A.wp = -.1;
-  if (G.t - S.w0 > lerp(2.6, 1.1, press) || A.nogo > G.t - .1) {
+  if (G.t - S.w0 > (isPale(m) ? lerp(3.6, 2.6, press) : lerp(2.6, 1.1, press)) || A.nogo > G.t - .1) {
     (A.looked ||= []).push([...m.pos]); if (A.looked.length > 40) A.looked.shift();
-    S.i++; S.w0 = null; A.sy = null;
+    S.i++; S.w0 = null; A.sy = null; if (A.lsn != null) A.lsn = G.t + 5 + r01() * 3;
   }
 }

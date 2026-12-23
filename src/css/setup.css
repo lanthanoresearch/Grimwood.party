@@ -161,7 +161,7 @@
  #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
  #plist.many li{padding:2px 0;font-size:13px;line-height:19px;min-width:0}
  #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
- #plist.many li>.pm{font-size:0;flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+ #plist.many li>.mtag:not(.pk) .msym{color:inherit}#plist.many li>.mtag{font-size:0;gap:0}#plist.many li>.mtag .msym{width:18px;height:18px}
  #plist.many .prow{min-height:31px;padding:0}
  #plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
  #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
@@ -171,7 +171,7 @@
  #plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
  #plist.lots li{min-width:0;padding:7px 0}
  #plist.lots li>.dim,#plist.lots .pk{display:none}
- #plist.lots li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.lots li>.mtag{font-size:0;gap:0}#plist.lots li>.mtag .msym{width:18px;height:18px}
  #plist.lots .prow{min-height:40px;padding:0}
  #plist.lots .prow[aria-pressed=true] .pn{color:var(--em)}
  #plist.lots .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
