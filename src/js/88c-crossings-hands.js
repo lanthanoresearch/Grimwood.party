@@ -19,13 +19,14 @@ function pushTree(e, m = 0) {
   return null;
 }
 /* where to stand for it: two abreast behind the trunk */
-function pushSpot(N, e) { const s = sin(N.yaw), c = cos(N.yaw), b = N.r + (e.mon ? 1.5 : .74), o = e.mon ? 0 : (e.psd || 1) * .27; return [N.x - s * b + c * o, N.z - c * b - s * o] }
+function pushSpot(N, e) { const s = sin(N.yaw), c = cos(N.yaw), b = N.r + (e.mon ? 1.9 : .74), o = e.mon ? 0 : (e.psd || 1) * .27; return [N.x - s * b + c * o, N.z - c * b - s * o] }
 /* before a step (host): starts, keeps and lets go of the push; returns the input that is left */
 function pushStep(e, I, dt) {
   const il = hypot(I.mx || 0, I.mz || 0); let N = e.psh ? NATS[e.psh - 1] : null;
   if (N) {
     const on = il > .25 && (I.mx * sin(N.yaw) + I.mz * cos(N.yaw)) / il > .2 || I.use; e.pso = on ? 0 : (e.pso || 0) + dt;
-    if (N.st || e.pso > .25 || e.state != 'ok' || !e.ground || I.jump || I.atk || e.anim || !pushTree(e, .5)) { e.psh = 0; return { ...I, jump: 0 } }
+    /* (the hands go with it as it starts to go, and let go when it is well over) */
+    if ((N.st ? N.st > 1 || G.t - N.t0 > N.T * .58 : !pushTree(e, .5)) || e.pso > .25 || e.state != 'ok' || !e.ground || I.jump || I.atk || e.anim) { e.psh = 0; return { ...I, jump: 0 } }
   } else {
     if (!(il > .3 || I.use) || !e.ground || e.anim || e.act || e.use || !e.mon && !arms(e) || !(N = pushTree(e))) return I;
     const dx = N.x - e.pos[0], dz = N.z - e.pos[2], l = hypot(dx, dz) || 1, a = interact(e);
@@ -107,4 +108,5 @@ function pushHelp(e, A, I) {
   }
   return false;
 }
-{ const f = aiThink; aiThink = (e, dt) => { const I = f(e, dt); if (!e.mon && e.ai) pushHelp(e, e.ai, I); return I } }
+/* (among the things teammates do for each other, 52-ask: before errands of their own, so only one of them steers) */
+{ const f = coopAI; coopAI = (e, A, I, H, td, face) => f(e, A, I, H, td, face) || pushHelp(e, A, I) }

@@ -40,7 +40,7 @@ function crossArm(rg, e, i, sg, sh, t, pole, grip, role, CR, fw, lf, c, dt) {
   const bl = rg.blK = i ? rg.blK || 0 : damp(rg.blK || 0, e.onl && !e.strd && e.state == 'ok' ? 1 : 0, 5, dt);
   if (bl > .02) {
     const b = rg.bls || 0, w = smooth(.18, .8, hypot(b, rg.blf || 0)), up = clamp(-b * sg * 1.6, -1, 1), q = c * (5 + 5 * w) + i * PI;
-    const T = CR([sg * (.56 - .12 * abs(up) * w), .1 + .035 * sin(c * 1.9 + i * 2) + .42 * up + w * .2 * sin(q), .12 + w * (.12 + .24 * cos(q))]);
+    const T = CR([sg * (.62 - .12 * abs(up) * w), .24 + .035 * sin(c * 1.9 + i * 2) + .42 * up + w * .2 * sin(q), .12 + w * (.12 + .24 * cos(q))]);
     const m = bl * (role == 'off' ? 0 : role == 'light' ? .62 : role == 'tool' ? .72 : 1); t = mix3(t, T, m); pole = mix3(pole, add(mul(lf, sg * .3), [0, -1, 0]).map((v, j) => v - fw[j] * .3), m);
   }
   /* hands flat on the trunk, one above the other a little, arms nearly straight at the end of each shove */

@@ -19,7 +19,7 @@ function logBreak(l, t, quiet) {
   const at = (t, r) => { const p = mix3(l.a, l.b, t), w = waterAt(p[0], p[2]), g = terrainH(p[0], p[2]); return [p[0], min(p[1] - .3, max(g + r * .6, (w ?? -99) - .25)), p[2]] };
   for (const s of [0, 1]) {
     const a = s ? l.b : l.a, b = at(clamp(t + (s ? .02 : -.02), .15, .85), l.r), L = hypot(b[0] - a[0], b[2] - a[2]), r = l.r * (s ? .78 : 1);
-    const h = { ...l, a: [...a], b, x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, l: L, r, yaw: atan2(b[0] - a[0], b[2] - a[2]), lid: -1, half: s + 1, br: null, sh: 0, _ps: null, R: null }; natTrim(h, q, l.wet || .2); h.st = h.st.slice(0, 2); NLOGS.push(h); natSolid(h, 1);
+    const h = { ...l, a: [...a], b, x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, l: L, r, yaw: atan2(b[0] - a[0], b[2] - a[2]), lid: -1, half: s + 1, br: null, sh: 0, _ps: null, R: null }; natTrim(h, q, l.wet || .2); h.v = l.v; h.sd = l.sd; h.st = h.st.slice(0, 2); NLOGS.push(h); natSolid(h, 1);
   }
   if (l.R) { l.R._nar = null; if (l.R._wx) l.R._wx.clear() } for (const g of GULLIES) if (g.ways.includes(l)) g.ways = g.ways.filter(w => w !== l);
   for (const p of [l.a, [l.x, 0, l.z], l.b]) bakeDirty(p[0], p[2]);

@@ -80,10 +80,10 @@ function natBuild() {
   /* a rope from bank to bank where the water is too fast to stand in without one (a rapid shallow enough to wade), and at a
      ford a trail goes through if the current there is worth holding on for; never beside stepping stones or another way over */
   const pull = (Rv, i) => wPress(ROPEB, Rv.D[i], Rv.V[i]);
-  const ropeAt = (Rv, i, o) => { const u = [-1, 1].map(s => across(Rv, i, s * ((s > 0 ? Rv.WL[i] : Rv.WR[i]) + .7), o)); if (!u.every(p => natClear(...p, .4)) || abs(terrainH(...u[0]) - terrainH(...u[1])) > .9) return 0; add({ k: 'rope', R: Rv, i, x: Rv.X[i], z: Rv.Z[i], ln: hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]), a: [u[0][0], terrainH(...u[0]) + 1, u[0][1]], b: [u[1][0], terrainH(...u[1]) + 1, u[1][1]] }); return 1 };
+  const ropeAt = (Rv, i, o) => { const u = [-1, 1].map(s => across(Rv, i, s * ((s > 0 ? Rv.WL[i] : Rv.WR[i]) + .7), o)); if (!u.every(p => natClear(...p, .4)) || abs(terrainH(...u[0]) - terrainH(...u[1])) > 1.2) return 0; add({ k: 'rope', R: Rv, i, x: Rv.X[i], z: Rv.Z[i], ln: hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]), a: [u[0][0], terrainH(...u[0]) + 1, u[0][1]], b: [u[1][0], terrainH(...u[1]) + 1, u[1][1]] }); return 1 };
   for (const c of RCROSS) if (c.t == 'ford') { const i = min(c.R.n - 3, max(2, round(c.s / RSTEP))); if (pull(c.R, i) > .4) ropeAt(c.R, i, 1) }
-  for (const Rv of RIVERS) for (let k = 0, m = 0; k < 8 && m < 2; k++) {
-    const i = seek_(Rv, i => { const p = pull(Rv, i); return p > 1 && p < 3.6 && Rv.D[i] < .82 && max(Rv.WL[i], Rv.WR[i]) < 6.6 && !busy(Rv, i, 30) ? Rv.V[i] - max(Rv.WL[i], Rv.WR[i]) * .3 : null });
+  for (const Rv of RIVERS) for (let k = 0, m = 0; k < 14 && m < 2; k++) {
+    const i = seek_(Rv, i => { const p = pull(Rv, i); return p > 1 && p < 3.6 && Rv.D[i] < .82 && max(Rv.WL[i], Rv.WR[i]) < 7.4 && !busy(Rv, i, 22) ? Rv.V[i] - max(Rv.WL[i], Rv.WR[i]) * .3 : null });
     if (i == null) break; m += ropeAt(Rv, i, (q() - .5) * 2);
   }
   /* the creeks: a fallen log here and there, and one that could be */
@@ -135,7 +135,7 @@ function natSurf(x, z, h) { natSurf.kind = null; const d = natDamAt(x, z); if (d
 /* a standing dead tree is a trunk like any other; so is a rope's post */
 function natCollide(p, rad, n) {
   let hit = 0;
-  for (const N of NATS) if (N.k == 'snag' && !N.st) { const dx = p[0] - N.x, dz = p[2] - N.z, R = N.r * 1.1 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < N.y + 6) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) n.n = [dx / d, dz / d]; hit = 1 } }
+  for (const N of NATS) if (N.k == 'snag' && N.st < 2) { const dx = p[0] - N.x, dz = p[2] - N.z, R = N.r * 1.1 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < N.y + 6) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) n.n = [dx / d, dz / d]; hit = 1 } }
     else if (N.k == 'rope') for (const e of [N.a, N.b]) { const dx = p[0] - e[0], dz = p[2] - e[2], R = .09 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < e[1] + .2) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) n.n = [dx / d, dz / d]; hit = 1 } }
   return hit;
 }
