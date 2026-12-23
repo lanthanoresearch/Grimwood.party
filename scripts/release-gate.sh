@@ -54,10 +54,11 @@ wait
 # live sound between three browsers, by itself: with everything else running at once the sound comes late and it is the
 # machine that is measured (RT: the browsers' sound threads go first, as on a real computer; root only, else ignored)
 RT=1 pool 1 0 3000 test-voice-idle
-# AI must not be worse than what is live (informational: these are statistical)
-info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
-if [ ! -f "$log/failed" ]; then info test-ai-stuck & info test-ai-teammates & wait; fi
+# the verdict, before the long measures below: they decide nothing, and a time limit on this script must not hide it
 git checkout -q -- index.html sw.js version.json manifest.webmanifest favicon.ico 2>/dev/null
 echo "logs in $log"
 if [ -f "$log/failed" ]; then echo "GATE FAILED"; exit 1; fi
 echo "GATE PASSED${1:+ (only: $*)}"
+# AI must not be worse than what is live (informational: these are statistical)
+info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
+info test-ai-stuck & info test-ai-teammates & wait
