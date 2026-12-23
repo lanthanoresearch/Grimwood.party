@@ -61,7 +61,14 @@ function wRoute(e, A, T) {
   else if (X && X.none) return T;
   else if (X && X.bank) {
     /* along this bank until the way to T is clear of the river */
-    if (G.t > (X.ck || 0)) { X.ck = G.t + .5; X.p = wLineHit(e, T, lim) < 0 ? null : rvBankWay(e, X) }
+    if (G.t > (X.ck || 0)) {
+      X.ck = G.t + .5; X.p = wLineHit(e, T, lim) < 0 ? null : rvBankWay(e, X);
+      /* whoever they follow has gone over meanwhile: a way across, planned afresh */
+      if (X.p) { const q = rvNearest(T[0], T[2], X.R); if (q.d > 2 && rvSide(X.R, q.i, T[0], T[2]) != X.s) { A.wx = null; A.wck = 0; return T } }
+      /* as far along the bank as it goes and a bend of the river is still between: straight on from here, round the water
+         as the steering does it (they stood at the end of the bank until the plan ran out, half a minute) */
+      if (X.p && dist2(X.p, e.pos) < 2.2) { X.at ??= G.t; if (G.t - X.at > 1) { A.wx = {none: 1, t: G.t + 12, T: [...T]}; return T } } else X.at = undefined;
+    }
     if (!X.p) { A.wx = null; return T }
     return X.p;
   }
