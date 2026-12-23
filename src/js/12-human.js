@@ -85,6 +85,7 @@ function parseHuman(buf) {
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
   if (!H.femFixed) femFix(vtx, mor, nv);
   buildShape(vtx, mor, nv);   // what thin and heavy look like (12b-build-shape)
+  gloveBake(vtx, nv);         // which of its points lie under gloves (14h)
   fold18(vtx, nv);
   /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
   HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
@@ -142,7 +143,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uGlv: A.gl | 0, uOut: OUTC[A.oc | 0] || OUTC[0]});
     setU(P, {uKind: 0, uMorph: morphOf(A), uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
