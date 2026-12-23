@@ -94,9 +94,12 @@ try {
   ok(far(pos1, pos2) < .1 && await A.E(`${ent('Bram')}.state=='ok'`), 'he stands where he stopped (' + far(pos1, pos2).toFixed(2) + ' m in 8 s)');
   await noAI(A, 'phone locked');
   await hidden(B, false); await B.E(`window.__stop=0`);
-  await B.until(`paused`, 'Bram comes back to his pause screen');
-  await A.until(`!${ent('Bram')}.away`, 'on his pause screen: there again (standing still)', 60000);
-  await B.E(`togglePause(false)`); await B.until(`!G.me.afk&&!G.me.away`, 'Bram plays', 60000);
+  /* (nothing pauses a night, leaving the app neither: he is straight back in it, with no pause screen) */
+  await A.until(`!${ent('Bram')}.away`, 'the host: Bram is there again', 60000);
+  await B.until(`G.phase=='play'&&!paused&&$('pause').hidden&&!G.me.afk&&!G.me.away`, 'Bram plays, no pause screen', 60000);
+  await B.E(`togglePause(true)`); await sleep(7000);
+  ok(!await A.E(`${ent('Bram')}.away`), 'on his pause screen he is there, not disconnected');
+  await B.E(`togglePause(false)`); await B.until(`!G.me.afk&&!G.me.away`, 'Bram plays on', 60000);
 
   log('--- 2. Bram\'s page freezes');
   await B.E(`window.__stop=1`); await B.E(`window.__aw=Net.send;Net.send=(t,...a)=>t=='aw'||t=='in'?0:window.__aw.call(Net,t,...a)`);
