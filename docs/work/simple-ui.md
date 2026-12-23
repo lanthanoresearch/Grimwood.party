@@ -93,3 +93,16 @@ half of a night), never a reason or an apology. Think of the menus of a finished
 
 Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
 Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.
+
+
+## Where it stands (stream/simple-ui, 23 December)
+Done: main screen; words and symbols on the menus, Settings, Friends, profiles, achievements, news, results, pause, dialogs, chat;
+announcements in a night (85b-announce, `scripts/test-announce.mjs` plays every mode and reads what is said). Settings on phones: a
+choice of three or more is a row of buttons under its name, all in sight (`.sr.many`, message 144); a choice may carry a symbol
+(`segCtl(name, [[value, words, symbol], ...])`).
+Left as on live, on purpose:
+- Setup and lobby. Streams mode-rules and setup-tiles change them. When they are in: call `whatPage(root)` (97-symbols) on the new
+  rows (the one line per name is ready in `WHAT`), and take create, solo, adv and lobby out of `LATER` in `scripts/test-words.mjs`.
+- The character screen (stream/char-simple).
+From notify-tags.md taken: "From" in Settings > Notifications with a bell per friend, the crown for the host and the crossed bell for
+someone muted. Not taken: quiet hours (needs the server), symbols for how you know someone, one shared order for every list of players.

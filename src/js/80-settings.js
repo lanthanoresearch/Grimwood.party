@@ -44,9 +44,10 @@ let setTab='game',capt=null;const el=(t,c,x)=>{const e=document.createElement(t)
    and the same hairline under it, so every tab reads as one tidy list. What it does is behind its "?" (WHAT in
    97-symbols, by the row's name; tip only for a row whose name is not fixed). A tab opens with what people really
    change; the rest is in one fold under it (setFold), which stays as you left it.
-   Choices are a segmented control on big screens; more than two become a stepper (< value >) on phones (stepify in 94-play-flow). */
+   Choices are a segmented control on big screens; on phones more than two are buttons of their own under the name, every one in
+   sight and one tap away (owner msg 144; zz-simple.css). A choice may have a symbol: [value, words, symbol]. */
 function setRow(label,ctl,tip,cls){const r=el('div','sr'+(cls?' '+cls:'')),l=el('span','srl',label);r.append(l,ctl);return whatRow(r,l,label,tip)}
-function segCtl(label,opts,val,on){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};s.append(b)}if(opts.length>2)stepify(s);return setRow(label,s,'','sg')}
+function segCtl(label,opts,val,on){const s=el('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',label);for(const[v,t,ic]of opts){const b=el('button',null,t);b.dataset.v=String(v);b.setAttribute('aria-pressed',v===val);b.onclick=()=>{if(v!==val)on(v);drawSet()};if(ic)symBtn(b,ic);s.append(b)}return setRow(label,s,'','sg'+(opts.length>2?' many':opts[0][2]?' pics':''))}
 function togCtl(label,val,on){const b=el('button','tog sr'),l=el('span','srl',label);b.append(l,el('i'));b.setAttribute('aria-pressed',!!val);b.onclick=()=>{on(!val);drawSet()};return whatRow(b,l,label)}
 function sldCtl(label,lo,hi,st,val,on,fmt){const c=el('div','srs'),v=el('b');const show=x=>v.textContent=fmt?fmt(x):round((x-lo)/(hi-lo)*100)+'%';const i=el('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=val;i.setAttribute('aria-label',label);i.oninput=()=>{on(+i.value);show(+i.value)};show(val);c.append(i,v);return setRow(label,c,'','sl')}
 function btnCtl(label,text,fn,ic){const b=el('button','sm'+(ic?' ico':''));if(ic)b.innerHTML=ic;b.append(el('span',null,text));b.onclick=fn;return setRow(label,b,'','sb')}
@@ -102,7 +103,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
  p.textContent='';p.dataset.tab=setTab;p.removeAttribute('data-two');const sv=f=>v=>{f(v);saveAll()};
  if(setTab=='game'){p.append(
   btnCtl('How to play','Show',()=>openHow(0)),
-  segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v)),
+  segCtl('View',[[false,'Third person','stand'],[true,'First person','eye']],!!S.fp,sv(v=>S.fp=v)),
   togCtl('Pickup hints',S.pick,sv(v=>S.pick=v)));
   setFold(p,'game',()=>[
    segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()})),
@@ -135,7 +136,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
    setFold(p,'gen',()=>[
     togCtl('Tap to crouch',S.crouchToggle??!!TOUCH0,sv(v=>S.crouchToggle=v)),
     togCtl('Hold to aim',!S.aimToggle,sv(v=>S.aimToggle=!v)),
-    segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}))])}
+    segCtl('Play with',[['auto','Auto','swap'],['touch','Touch','tap'],['kb','Keyboard','kbd'],['pad','Controller','pad']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}))])}
   else if(c=='touch'){const x=(k,n)=>togCtl(n,S.x[k],sv(v=>{S.x[k]=v;buildTouch()}));
    p.append(segCtl('Layout',Object.entries(TLY).map(([k,v])=>[k,v[0]]),S.tly,sv(v=>{S.tly=v;Object.assign(S,JSON.parse(JSON.stringify(TLY[v][1])));buildTouch()})),
     btnCtl('Move buttons','Open',()=>openEdit(),svg('move')));

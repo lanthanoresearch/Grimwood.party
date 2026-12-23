@@ -2,6 +2,7 @@
    Loaded last. */
 
 /* --- a symbol beside a name: one size, one line weight --- */
+.seg button[data-v]>.sy{width:18px;height:18px;margin-right:7px}
 .sy{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;margin-right:10px;vertical-align:-5px;color:var(--em)}
 .sy svg,.fact svg,.sfold svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button[aria-pressed=true]>.sy{color:inherit}

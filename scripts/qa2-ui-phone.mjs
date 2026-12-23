@@ -66,9 +66,9 @@ if (part == 'all' || part == 'gfx') {
   const {p, E, ctx} = await page(844, 390, true);
   await E(`openSet('graphics');0`);
   await p.screenshot({path: `${out}/gfx-0.png`});
-  /* Quality stepper: press the right arrow until Battery saver or High */
+  /* Quality: tap each of the buttons in turn */
   const steps = [];
-  for (let i = 0; i < 6; i++) { await p.tap('#pane button.sa[aria-label=Next] >> nth=0').catch(() => {}); steps.push(await E(`gfxPre()`)); }
+  for (let i = 0; i < 5; i++) { await p.tap(`#pane .sr.many .seg button[data-v] >> nth=${i}`).catch(() => {}); steps.push(await E(`gfxPre()`)); }
   console.log('quality steps', steps.join(' '));
   await E(`gfxSet('battery');drawSet();0`);
   await p.screenshot({path: `${out}/gfx-battery.png`});

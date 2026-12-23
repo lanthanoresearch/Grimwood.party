@@ -75,26 +75,30 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  #pane>.sg{grid-column:auto}
  .sr{min-height:44px;padding:2px 0;gap:var(--s3)}
  .srl{font-size:var(--fs-s)}
- .srs{width:min(150px,18vw);gap:8px}.srs b{min-width:38px;font-size:13px}
+ .srs{width:min(138px,17vw);gap:8px}.srs b{min-width:38px;font-size:13px}
  .sr.sb>.sm{min-height:36px;padding:0 12px}
  .key{min-width:96px;min-height:34px}
  .stabs{padding-bottom:4px}.stabs button{min-height:34px;padding:0 12px}
  .sh{margin-top:var(--s2)}
 }
-/* sideways phones: choices as steppers in the settings list too */
+/* phones: a choice of three or more is a row of buttons under its name, all of them in sight */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #pane .seg.step{border:0;background:none;border-radius:0;min-width:150px}
- #pane .seg.step>button[data-v][aria-pressed=true]{min-height:36px;font-size:var(--fs-s);padding:0 6px}
- /* two choices stay side by side */
- #pane .seg:not(.step) button[data-v]{padding:0 10px;min-height:36px}
- #pane .seg.step .sa{width:34px;min-height:34px}
+ #pane .seg button[data-v]{padding:0 10px;min-height:38px}
+ #pane .sr.many{grid-template-columns:minmax(0,1fr);gap:7px;padding:8px 0 9px}
+ #pane .sr.many .seg{flex-wrap:wrap;gap:6px;border:0;border-radius:0;background:none;overflow:visible}
+ #pane .sr.many .seg button[data-v]{flex:1 1 auto;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);min-height:40px}
+ #pane .sr.many .seg button[data-v][aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+}
+/* held sideways these take the width of both columns; single rows close up around them */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #pane:not(:has(>.sh)){grid-auto-flow:row dense}   /* (never past a heading) */
+ #pane>.many,#pane>.pics{grid-column:1/-1}
 }
 /* the narrowest sideways phones: the category rail as icons over their names */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){
  .sbody{grid-template-columns:76px minmax(0,1fr);gap:var(--s3)}
  #tabs{gap:0;padding:2px}
  #tabs button{flex-direction:column;justify-content:center;gap:2px;min-height:40px;padding:2px;font-size:10.5px;line-height:1.1;text-align:center}#tabs svg{width:18px;height:18px}
- #pane .seg.step{min-width:132px}
 }
 
 /* ---------- phones held upright ---------- */

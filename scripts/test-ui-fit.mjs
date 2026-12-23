@@ -76,7 +76,7 @@ const PRT = t => `hud(.1);$('prt').textContent=${J(t)};$('use').hidden=false`;
 /* the card over the sunset, with Skip */
 const SUNSET = `$('hud').hidden=true;$('touch').hidden=true;$('pz').hidden=true;$('mwC').hidden=false;$('mwC').classList.add('on');skipBtn(1,()=>{})`;
 /* a teammate's line, over someone at the top right corner of the screen */
-const ASKAT = `q._w=q.offsetWidth/2;q._h=q.offsetHeight;askPut(q,innerWidth,0);window.onresize=()=>{q._w=q.offsetWidth/2;q._h=q.offsetHeight;askPut(q,innerWidth,0)}`;
+const ASKAT = `const put=()=>{const z=[q.offsetWidth,q.offsetHeight];let at=askPlace([innerWidth,0],z);if(TOUCH)at=puClear(at[0],at[1],z[0]/2,z[1]);q.style.left=at[0]+'px';q.style.top=at[1]+'px'};put();window.onresize=put`;
 /* the longest name of an achievement, and its text */
 const ACHL = `ACH.slice().sort((a,b)=>(b.name+b.d).length-(a.name+a.d).length)[0]`;
 
@@ -349,7 +349,8 @@ function FIT() {
       let inScroll = false, boxDone = false, found = false;
       for (let a = p; a && a != document.body; a = a.parentElement) {
         const s = cs(a), r = a.getBoundingClientRect();
-        const sx = scrolls(s.overflowX), sy = scrolls(s.overflowY);
+        /* (the phone in the hand is held at a slant: what its lists scroll away leaves them sideways too; the ready texts scroll as you pick) */
+        const ph = a.id == 'phL' || a.id == 'phQ', sx = ph || scrolls(s.overflowX), sy = ph || scrolls(s.overflowY);
         const outX = u.left < r.left - 1 || u.right > r.right + 1, tY = Math.max(1, fs * .1), outY = u.top < r.top - tY || u.bottom > r.bottom + tY;   // letters leave a little room in their em box
         if (!found && !boxDone && boxy(a) && r.width > 0) {
           boxDone = true;
@@ -377,6 +378,7 @@ function FIT() {
     const coverAt = (p, x, y) => {
       for (const h of document.elementsFromPoint(x, y)) {
         if (h == p || h.contains(p) || p.contains(h)) return null;
+        if (p.closest('#phL') && h.closest('#ph') && !h.closest('#phL')) return null;   // (rows of one slanted screen lie one under the other: this is what the list scrolled away)
         if (h.closest('.phx,.phgl,.phv,.phled,#c') || h.closest(passing) || +getComputedStyle(h).opacity < .05) continue;
         { const m = h.closest('.cmenu'); if (m && !m.contains(p)) return null }   // a menu that drops down is meant to cover: its words too
         for (let b = h; b && !b.contains(p); b = b.parentElement) if (getComputedStyle(b).position == 'sticky') return null;   // (its words too: the list scrolls under it)

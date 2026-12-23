@@ -310,7 +310,7 @@ function chatButtons() {
   V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
 }
-const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
+const VMODES = [['ptt', 'Hold', 'grab'], ['tap', 'Tap', 'tap'], ['open', 'Open mic', 'mic']];
 function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }
 /* the microphone is on its way: a press (or an open mic) waits for the device */
 const vWaits = () => VC.live && !VC.mic && !!VC.micAsk && vMicWant();
