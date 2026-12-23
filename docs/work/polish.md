@@ -214,3 +214,9 @@ clientWidth/clientHeight without a scroller, or a rect outside its parent card o
 ## AI leftovers from the release checks (Dec 23)
 - test-ai-stuck hunt-12-2mon seed 4: hunter h2 stood 11.5 s in hold(wait) at 258 s. Waiting is fine, standing like a post is not: look round, shift, crouch.
 - test-ai-teammates "runaway": two followers kept up with a player running off for 104 s (20 to 90 s is meant). They should tire and give up a little sooner.
+
+## Bodies against rocks (found while checking the body work)
+On rough spots a runner who leaves or dies comes to rest propped on a rock, head 0.4-0.8 m up or knees folded, in about four
+falls of ten (elsewhere under 2 in 100). Same with and without the body work. Spots in the test world (seed 7, map 1), start
+and heading, running at 5 m/s: (33.30, 51.27, -15.69) 5.625; (34.49, 51.11, -4.30) 3.933; (-44.21, 38.68, 38.90) 3.218.
+A slack body should slide off or drape over the rock. `scripts/test-leave-lie.mjs` lets one of them per group pass until then.

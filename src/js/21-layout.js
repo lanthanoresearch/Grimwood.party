@@ -22,13 +22,21 @@ function rimDist(x, z) { return hypot(x, z) - rimR(x, z) }
    or is simply far out over the chasm. 40-sim kills whoever this returns true for. */
 function worldEdgeKill(p) {
   const e = rimDist(p[0], p[2]);
-  if (e < 1) return false;
+  if (e < -7) return false;
   if (e > 60) return true;
-  return p[1] < rimH(p[0], p[2]) - 14;
+  /* measured from the last of the ground (a river's own bed, where one goes over): nobody lives on in the face */
+  const j = rimJ(p[0], p[2], e); if (j < 0) return false;
+  const d = hypot(p[0], p[2]), k = (d - j - 1) / d;
+  return p[1] < terrainH(p[0] * k, p[2] * k) - 9;
 }
 /* called once per sim step from 40-sim: whoever fell into the chasm dies */
 function worldFall() {
-  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) { if (e.mon) hurtMon(e, 1e4, null, 'fell'); else killH(e, 'fell') }
+  for (const e of G.ents) if (alive(e)) rimClear(e.pos, e.mon ? .9 : .35);   // in the air beside the face, never inside the rock (21c)
+  for (const e of G.ents) if (alive(e) && worldEdgeKill(e.pos)) {
+    const v = [...e.vel];
+    if (e.mon) { hurtMon(e, 1e4, null, 'fell'); e.blood = 0 } else killH(e, 'fell');
+    e.fallK = v; e.overV = max(9, -v[1]);   // the fall goes on: the body keeps all of its speed
+  }
 }
 /* height of the land at the rim nearest to (x,z) */
 function rimH(x, z) {
@@ -37,7 +45,8 @@ function rimH(x, z) {
 }
 /* AI helper: is (x,z) a bad place to step (near the rim, or a sheer drop from height y)? */
 function worldAvoid(x, z, y) {
-  if (rimDist(x, z) > -6) return true;
+  const e = rimDist(x, z);
+  if (e > -6 || e > -13 && rimJ(x, z, e) > -4) return true;
   return y != null && terrainH(x, z) < y - 3.2;
 }
 
@@ -79,17 +88,21 @@ function hPre(x, z) {
 }
 const fgk = (x, z) => floor(x / FG) * 65536 + floor(z / FG);
 
-/* Final shape of the land: features, water and the rim. Used by baseH. */
-function hFeat(x, z) {
+/* how far past the broken line of the lip (0: the last of the ground). The line itself is drawn in 21c-rim-cliff */
+function rimJ(x, z, e = rimDist(x, z)) { return e - rimAt(rimLine().out, atan2(z, x)) }
+/* Final shape of the land: features, water and the rim. Used by baseH. top: the ground as if it went on past the lip */
+function hFeat(x, z, top) {
   const e = rimDist(x, z);
   let h = rimShape(hPre(x, z), e);
   const c = FGRID.get(fgk(x, z));
   if (c && (c.po.length || c.cr.length || c.rv.length)) h = waterCarve(c, x, z, h);
   /* the rim: a sheer drop into the chasm (rivers pour over it) */
-  if (e > -3) {
-    const j = e + 3.2 * n2(x / 7, z / 7 + 3) + 1.5 * n2(x / 2.3, z / 2.3);
-    h -= RIM_DROP * .78 * smooth(-1, 16, j) + RIM_DROP * .22 * smooth(16, 180, e);
-    h -= 9 * smooth(2, 6, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);  // ledges
+  if (e > RIM_IN && !top) {
+    const j = rimJ(x, z, e);
+    if (j <= 0) return h;
+    h -= 46 * smooth(0, 1.7, j);                                             // straight down: nowhere to climb, no slope to slide
+    h -= RIM_DROP * .68 * smooth(1.2, 15, j) + RIM_DROP * .22 * smooth(16, 180, e);
+    h -= 9 * smooth(2, 5, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);   // ribs and hollows in the face
   }
   return h;
 }
@@ -206,7 +219,7 @@ function polyDist(P, x, z) {
 /* ---- generation ---- */
 function buildLayout(land) {
   const R = rng((SEED * 2654435761 >>> 0) ^ 0x5eed);
-  CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
+  RIML = null; CLIFFS = []; PONDS = []; CREEKS = []; TRAILS = []; ROAD = null; FGRID = new Map();
   const sites = REGL.filter(r => r.S);
   const farFromSites = (x, z, m) => sites.every(r => hypot(x - r.x, z - r.z) > (r.R || 8) + m);
   const inDisc = (x, z, m) => hypot(x, z) < WORLD_R - m;
@@ -295,7 +308,7 @@ function buildLayout(land) {
     }
   }
 
-  riverProfiles(R);
+  riverProfiles(R); RIML = null;   /* (the lip runs differently where they pour over it) */
 
   /* the creek runs downhill from a spring until it finds a pond, a hollow or the rim */
   for (let n = 0, tries = 0; n < (land == 2 ? 1 : 2) && tries < 40; tries++) {

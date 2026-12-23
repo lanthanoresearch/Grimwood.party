@@ -24,6 +24,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       for (const b of c.br) if (hypot(b.base[0] - sunFoc[0], b.base[2] - sunFoc[2]) < 40) brS[b.kind].push(b);
     }
   }
+  rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
   const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) };
   const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
