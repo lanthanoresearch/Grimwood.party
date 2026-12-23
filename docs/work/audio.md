@@ -57,3 +57,15 @@ Not something that's going to take the distraction or anything, but something th
 ## Added later by the owner (message 72): involuntary screams
 Screams happen involuntarily (when hurt, grabbed, startled, or when the monster roars nearby: monster-combat.md). They must be
 real-sounding, varied per person (voice type, pitch), with distance and occlusion, and they are loud enough to carry.
+
+## Status and scope now (owner message 140: "Do you have my audio upgrades?"; 23 December)
+The owner is waiting for this. stream/audio holds three commits of 17 December (sound lab, spatial engine, ambience, body, music), never
+finished or merged; the live game has moved a long way since (weather with rain, wind and calm spells 31*, wildlife sounds, crossings and
+water, voice chat 96e, gear, crossings' own sounds in 60-audio.js, notifications). Merge the live version first and keep every sound and every hook it
+has gained; one wind (the weather's), one hush (wxHush), one ear (wxEar: what the creature and AI hear must not change).
+- Owner, message 51: "it's still a little bit raspy, like it's generated"; message 66: more ambient noise, real voices for screams and yells
+  ("They have to be legit"), "an eerie background play track", not distracting; message 72: involuntary screams.
+- Real recordings where they beat synthesis (CC0 or similarly free, from GitHub-hosted packs or npm/PyPI packages; source and license in assets/CREDITS.md), loaded
+  only when needed, small in all (under 6 MB), with the synthesized sound until they are there; nothing may freeze the game or start late.
+- Audio settings: master, effects, ambience, music (default low, on/off), voices.
+- iPhone and Android: starts at the first touch, survives being sent to the background, silent when the app is left (97-life), works with voice chat.
