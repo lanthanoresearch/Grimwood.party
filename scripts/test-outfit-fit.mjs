@@ -101,7 +101,7 @@ function overAt(L, S, bix, t, w, dir = 1, far = .28) {
    under a straight edge twice REACH long? A stride slants the seat, which may be up to DIP; the cleft of the body as it was
    before this test was 20 to 55 mm. Down to just above where the legs part (the trousers' crotch); arms and hands in the way
    are left out. */
-const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .0125, STEP = .012, EDGE = 7;
+const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .015, STEP = .012, EDGE = 7;
 let seatN = 0, seatBad = 0, seatWorst = [0, ''];
 function seatOf(L, ps, S, ln, bn) {
   const B = ps.B, k = Math.hypot(B[0], B[1], B[2]), dir = d => [0, 1, 2].map(c => (B[c] * d[0] + B[4 + c] * d[1] + B[8 + c] * d[2]) / k), at = q => [0, 1, 2].map(c => B[c] * q[0] + B[4 + c] * q[1] + B[8 + c] * q[2] + B[12 + c]);
@@ -120,7 +120,7 @@ function seatOf(L, ps, S, ln, bn) {
       const X = []; let my = 0; for (let x = 0; x < w; x++) {
         const q = y * w + x; if (F.id[q] != id || Math.abs(x - w / 2) > .115 * px * k) continue;
         const u = q - EDGE * w, v = q + EDGE * w; if (u < 0 || v >= w * h || F.id[u] != id || F.id[v] != id || Math.abs(F.z[u] - F.z[v]) > (id ? .05 : .12)) continue;   // not the hem, nor what is seen up under it
-        const z = F.z[q] - (id ? 0 : (L.bias[bix[F.tri[q]]] + L.bias[bix[F.tri[q] + 1]] + L.bias[bix[F.tri[q] + 2]]) / 3), P = [0, 1, 2].map(c => C.C[c] + D[c] * z - U[c] * (y - h / 2) / px + R[c] * (x - w / 2) / px), hy = lo(P, 4);
+        const z = F.z[q] - (id ? 0 : L.bias[bix[F.tri[q]]] * F.u[q] + L.bias[bix[F.tri[q] + 1]] * F.v[q] + L.bias[bix[F.tri[q] + 2]] * (1 - F.u[q] - F.v[q])), P = [0, 1, 2].map(c => C.C[c] + D[c] * z - U[c] * (y - h / 2) / px + R[c] * (x - w / 2) / px), hy = lo(P, 4);
         if (hy < y0 || hy > 1.02 || lo(P, 8) * d[2] > .02) continue; X.push([x, z]); my += hy }
       if (X.length < 40 || X[0][0] - w / 2 > -.05 * px || X[X.length - 1][0] - w / 2 < .05 * px) continue;
       my /= X.length;

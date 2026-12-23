@@ -326,10 +326,18 @@ function* bodyLayer(o, F, tris, sel, opt) {
       }
       /* over the seat a coat is one piece of cloth: a leg swung back takes all of it along, not its own half */
       for (let j = 0; j < M; j++) {
-        const v = map[own[j]], k = .75 * EK[j] * smooth(1.08, .98, X[j * 3 + 1]) * smooth(.05, -.05, X[j * 3 + 2]); if (k <= 0) continue;
-        const W = [], B = []; let l = 0, r = 0; for (let t = 0; t < 4; t++) { const w = o.w[v * 4 + t], b = o.b[v * 4 + t]; if (b == 11) l += w; else if (b == 14) r += w; else if (w > 0) { W.push(w); B.push(b) } }
-        if (l + r <= 0) continue; const m = (l + r) / 2, t4 = (l + r + W.reduce((a, x) => a + x, 0) - (W[2] || 0)) / 255; W.unshift(lerp(l, m, k), lerp(r, m, k)); B.unshift(11, 14);
-        for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = (W[t] || 0) / t4; o.b[v * 4 + t] = B[t] || 0 }
+        if ((j & 255) == 0 && outLate()) yield;
+        const v = map[own[j]], k = EK[j] * smooth(1.08, .98, X[j * 3 + 1]) * smooth(.05, -.05, X[j * 3 + 2]); if (k <= 0) continue;
+        /* the bones and the shape changes of all the seat under it, from hip to hip: on a rounder body or in a crouch the
+           cloth goes out as a whole, not less in the middle, where the body itself does */
+        const L = []; for (const dx of [-.07, -.035, 0, .035, .07]) for (const [, b] of garNear(GR, [X[j * 3] + dx, X[j * 3 + 1], X[j * 3 + 2]], 3)) L.push(b);
+        const W0 = [0, 1, 2, 3].map(t => o.w[v * 4 + t] / 255), B0 = [0, 1, 2, 3].map(t => o.b[v * 4 + t]), mix = [[1 - k, W0, B0]];
+        for (const b of L) { const [w, bb] = bodyWB(F, b); mix.push([k / L.length, w.map(x => x / 255), bb]) }
+        if (k > .2) o.mB.set(v, L);
+        const [w, b] = wbMix(mix), l = w.reduce((a, x, t) => a + (b[t] == 11 ? x : 0), 0), r = w.reduce((a, x, t) => a + (b[t] == 14 ? x : 0), 0);
+        let W = w, B = b; if (l + r > 0) {/* and a leg swung back takes all of it along, not its own half */
+          const m = (l + r) / 2, o2 = [0, 1, 2, 3].filter(t => b[t] != 11 && b[t] != 14 && w[t] > 0).slice(0, 2); W = [lerp(l, m, .75 * k), lerp(r, m, .75 * k), ...o2.map(t => w[t])]; B = [11, 14, ...o2.map(t => b[t])] }
+        const s = W.reduce((a, x) => a + x, 0) / 255; for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = (W[t] || 0) / s; o.b[v * 4 + t] = B[t] || 0 }
       }
       if (outLate()) yield;
     }
@@ -364,6 +372,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
         if (r0 < r) q = [sin(a0) * r, q[1], cz + cos(a0) * r];
         rp = max(r, r0);
       }
+      { const mb = o.mB && o.mB.get(map[i]); if (mb) o.mB.set(o.mat.length, mb) }   // the shape changes of the edge it is sewn to, all the way down
       /* it goes with the edge it is sewn to, and falls from there over the thighs, as one piece of cloth (13b-hang) */
       o.hg.set(o.mat.length, [...sub(q, p), f]);
       c.push(obV(o, q, norm([h[0], hem.flare * .7, h[2]]), w, b, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f)); if (j < R) o.cv.add(c[c.length - 1]);

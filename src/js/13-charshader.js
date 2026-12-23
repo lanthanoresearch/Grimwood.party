@@ -37,7 +37,7 @@ void main(){
  vec4 P=m*vec4(p,1.);vN=normalize(mat3(m)*n);
  if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;P.xyz+=vN*l*uSh*1.1+vec3(sin(uTime*1.7+cP.y*5.)*.006,-l*.75*uSh*uSh*(1.-.6*hd),0.);}
  /* cloth that hangs falls from where it is held (13b-hang) */
- if(uKind==1&&cA.w>0.){int Mk=int(cM.x*255.+.5);P.xyz=hangs(P.xyz,m,vec4((cA.xyz+cC.xyz)*${HANG.unit.toFixed(4)},cA.w/127.),Mk==17,Mk==22||Mk==23,Mk==${HANG.capes[0]}||Mk==${HANG.capes[1]},vN);}
+ if(uKind==1&&cA.w!=0.){int Mk=int(cM.x*255.+.5);P.xyz=hangs(P.xyz,m,vec4((cA.xyz+cC.xyz)*${HANG.unit.toFixed(4)},cA.w/127.),Mk==17,Mk==22||Mk==23,Mk==${HANG.capes[0]}||Mk==${HANG.capes[1]},vN);}
  /* loose cloth (14b-outfit: ghillie strips, scarf ends, hems; cM.y = how loose) lifts and flutters with movement */
  if(uKind==1&&cM.y>0.){float t=cM.y*cM.y,ph=dot(cP,vec3(31.,17.,23.));int Mk=int(cM.x*255.+.5);vec3 od=normalize(mat3(m)*(Mk==22?vec3(0.,-.2,1.):n));
   P.xyz+=od*t*(.003+.03*uSway.w)*(.7+.3*sin(uTime*(7.+3.*uSway.w)+ph))-uSway.xyz*t*.004+vec3(sin(uTime*2.1+ph),0.,cos(uTime*1.7+ph*1.3))*t*.003;}

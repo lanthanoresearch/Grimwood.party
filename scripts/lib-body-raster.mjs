@@ -47,7 +47,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
   };
   const floor = (x, y, z, e) => gr && gr[1] > .5 ? Math.max(y, x * gr[0] + z * gr[2] + gr[3] + e) : y;
   for (let i = 0; i < n; i++) {
-    const q = i * 44, w = i8[q + 31]; if (!w) continue;
+    const q = i * 44, w = Math.abs(i8[q + 31]), ins = i8[q + 31] < 0 ? H.lining : 0; if (!w) continue;
     const h = [0, 1, 2].map(c => (i8[q + 28 + c] + u8[q + 36 + c] / 255) * H.unit), of = [0, 0, 0];
     for (let j = 0; j < 4; j++) { const f = u8[q + 20 + j] / 255; if (!f) continue; const o = u8[q + 24 + j] * 16; for (let c = 0; c < 3; c++) of[c] += f * (B[o + c] * h[0] + B[o + 4 + c] * h[1] + B[o + 8 + c] * h[2]) }
     const L = len(...of); if (L < 1e-4) continue; const d0 = of.map(v => v / L); let x = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; const R = x.map((v, c) => v - of[c]), nn = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
@@ -56,12 +56,12 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
       P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2]; continue;
     }
     const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
-    const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.85, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.85, inSlab(R, th[0], th[1], Rh))), lay = H.lift + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
+    const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.85, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.85, inSlab(R, th[0], th[1], Rh))), lay = H.lift - ins + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
     for (let it = 0; it < H.steps; it++) {
-      const g = (it + 1) / H.steps, sc = (R, q) => R.map(v => v * (q + (q1 - q) * g)), rk = sc(Rk, qt), rh = sc(Rh, qh), o = x; x = x.map((v, c) => v + dn[c] * ll);
+      const g = Math.min(1, (it + 1) * ll / (k * H.full)), sc = (R, q) => R.map(v => (v - ins) * (q + (q1 - q) * g)), rk = sc(Rk, qt), rh = sc(Rh, qh), o = x; x = x.map((v, c) => v + dn[c] * ll);
       for (let j = 0; j < 2; j++) {
         x = slab(x, tK[0], tK[1], rk); x = slab(x, th[0], th[1], rh); for (const [a, b] of th) x = capsule(x, a, b, ...rh);
-        if (cape) for (const [a, b] of am) x = capsule(x, a, b, Ra, Ra);
+        if (cape) for (const [a, b] of am) x = capsule(x, a, b, Ra - ins, Ra - ins);
         x[1] = floor(...x, lay);
         if (!j) { const e = x.map((v, c) => v - o[c]), r = len(...e) || 1e-6; x = o.map((v, c) => v + e[c] / r * ll) }
       }
