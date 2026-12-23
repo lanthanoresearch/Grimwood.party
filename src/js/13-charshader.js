@@ -40,7 +40,7 @@ void main(){
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -200,6 +200,8 @@ void main(){
  if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);skin=skin&&bl<.5;}
  g-=N*dot(g,N);N=normalize(N+g*.6);
+ /* soaked by the rain (31c wxBody): cloth goes dark and clings, skin and hair shine */
+ if(uRw>.004&&!(uKind==0&&M==1)){float k=uRw*(.6+.4*N.y);A*=1.-(skin?.12:.42)*k;R=mix(R,skin?.24:.42,k);sp=mix(sp,max(sp,skin?.11:.09),k);}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)

@@ -2,7 +2,7 @@
    Stars that twinkle (more near the horizon), the band of the galaxy with dark dust lanes, thin clouds
    that the moon silvers, a faint glow along the horizon, and a detailed moon (maria, craters, a slight
    gibbous phase) inside a soft halo and a faint 22-degree ring. The dusk sky of the opening is kept. */
-const SKF2 = `in vec2 v;out vec4 o;uniform mat4 uIV;uniform float uTime,uSunR;uniform sampler2D uNo;uniform vec3 uCam;${GLN}${SKY}${wxGLSL()}
+const SKF2 = `in vec2 v;out vec4 o;uniform vec4 uWl;/* lightning behind the deck: where, how bright (31b) */uniform mat4 uIV;uniform float uTime,uSunR;uniform sampler2D uNo;uniform vec3 uCam;${GLN}${SKY}${wxGLSL()}
 float hs3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 /* one layer of stars: a jittered point per cell of a cube grid around the viewer */
 vec3 stars(vec3 d,float sc,float dens,float px){vec3 q=d*sc,c=floor(q);float h=hs3(c);if(h>dens)return vec3(0);
@@ -52,7 +52,8 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
    vec3 cc=vec3(.0015,.0021,.0031)*(.25+1.5*f)*(.6+.4*uWm.w)
     +vec3(.008,.0095,.012)*pow(mm,5.)*(.3+th*1.5)*(.4+1.2*f)
     +vec3(.04,.045,.055)*pow(mm,36.)*(.06+th*1.8)
-    +vec3(.07,.075,.085)*pow(mm,8.)*den*(1.-den)*4.*smoothstep(.97,.4,cv);/* silver edges only where the deck breaks */
+    +vec3(.07,.075,.085)*pow(mm,8.)*den*(1.-den)*4.*smoothstep(.97,.4,cv)/* silver edges only where the deck breaks */
+    +vec3(.10,.12,.17)*uWl.w*(.12+f*f*1.7)*(.22+2.4*pow(max(dot(d,uWl.xyz),0.),7.));
    /* the deck only once the dusk has gone (the same ramp as the night's light levels, WX.k): the sunset of the
       opening keeps its own sky, with no half-dark deck banding over it */
    float wk=smoothstep(.6,1.,uDk);

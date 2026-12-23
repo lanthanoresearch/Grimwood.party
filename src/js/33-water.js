@@ -9,12 +9,12 @@
 
 /* shared: world flow map, wave map, wind waves */
 const WCOM = `
-uniform sampler2D uWF,uWN,uSim;uniform vec4 uWFp,uSP;uniform vec2 uWind;uniform float uWQ;
+uniform sampler2D uWF,uWN,uSim;uniform vec4 uWFp,uSP;uniform vec2 uWind;uniform float uWQ,uWs/* the wind's strength, 1 = an ordinary night: a mirror in a calm */;
 vec4 wf(vec2 p){vec4 w=texture(uWF,p*uWFp.y+.5);return vec4((w.rg-.5)*8.,w.b,w.a);}
 float wh1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 /* wind waves on open water: six trochoids around the wind with deep-water dispersion. A forest pond at night is
    sheltered: mostly glassy (a mirror), with gusts sweeping across it as patches of ruffled water (cat's paws) */
-float gustW(vec2 p){vec2 q=p*.03-uWind*uTime*.05;return .08+1.1*smoothstep(.42,.85,texture(uWN,q*.11).b*.6+texture(uWN,q*.37+.5).b*.4);}
+float gustW(vec2 p){vec2 q=p*.03-uWind*uTime*.05;return (.08+1.1*smoothstep(.42,.85,texture(uWN,q*.11).b*.6+texture(uWN,q*.37+.5).b*.4))*uWs;}
 vec3 windW(vec2 p,float amp){vec3 s=vec3(0);if(amp<.001)return s;
  for(int i=0;i<6;i++){float fi=float(i),a=(fi-2.5)*.3+(mod(fi,2.)-.5)*.25;vec2 d=vec2(uWind.x*cos(a)-uWind.y*sin(a),uWind.x*sin(a)+uWind.y*cos(a));
   float lam=2.4*pow(.66,fi),k=6.2832/lam,w=sqrt(9.81*k),A=amp*lam*.03,ph=k*dot(d,p)-w*uTime+fi*1.7;s+=vec3(d*(A*k*cos(ph)),A*sin(ph));}
@@ -92,7 +92,9 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  float sf=0.;vec2 gs=vec2(0);{vec2 u=(p-uSP.xy)/uSP.z;if(u.x>.01&&u.y>.01&&u.x<.99&&u.y<.99){float e=uSP.w/uSP.z;vec4 c=texture(uSim,u);
   vec2 g=vec2(texture(uSim,u+vec2(e,0)).r-texture(uSim,u-vec2(e,0)).r,texture(uSim,u+vec2(0,e)).r-texture(uSim,u-vec2(0,e)).r)/(2.*uSP.w);
   float k=smoothstep(.01,.06,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));gs=g*k;sl+=gs*1.5;sf=c.b*k;}}
- float rough=.012+.05*smoothstep(10.,160.,dist)+tu*.05;
+ /* rain on it: rings, and a haze of small ones farther off */
+ if(uWf.y>.01){float rk=uWf.y*(1.-wxRoof(vP,.3)),rl=smoothstep(24.,9.,dist);if(rl>0.)sl+=wxRings(p,uTime,uWf.y)*.42*rl*rk;sl+=(texture(uWN,p*1.9+uTime*vec2(.9,-.7)).rg*2.-1.)*.05*rk*smoothstep(60.,8.,dist);}
+ float rough=.012+.05*uWf.y+.05*smoothstep(10.,160.,dist)+tu*.05;
  vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
  /* --- foam: churned water, rocks, splashes, slack water at the banks --- */
  float dep=vF.w;

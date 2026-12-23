@@ -110,6 +110,7 @@ function heatVec(e) {
     else if (Array.isArray(r)) [hd, to, li] = [r[0] ?? 1, r[1] ?? r[0] ?? 1, r[2] ?? r[1] ?? 1];
     else if (r) { hd = r.head ?? 1; to = r.torso ?? 1; li = r.limbs ?? 1 }
   }
+  if (e.mon || e.state != 'dead') w *= wxHeat();/* rain and fog hide some of it (31b) */
   const c = x => clamp(+x || 0, 0, 1.2);
   return [c(hd), c(to), c(li), w];
 }
@@ -155,7 +156,7 @@ function heatSprites(S, push) {
   }
   for (const b of G.blood) {/* blood is body-warm when it is spilt and cools */
     if (!HEATS.blood.has(b)) HEATS.blood.set(b, T0);
-    const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .05, 0]), (b.r || .4) * 1.4, .62 * exp(-age / 90), .3);
+    const age = T0 - HEATS.blood.get(b); glow(add(b.p, [0, .05, 0]), (b.r || .4) * 1.4, .62 * exp(-age / 90) * (1 - (b.ws || 0)), .3);
   }
   for (const s of HEATS.spots) glow(add(s.p, [0, .05, 0]), .6, .34 * exp(-(T0 - s.t) / 25), .4);
   /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */

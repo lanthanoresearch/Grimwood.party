@@ -44,11 +44,12 @@ const darkLv = () => DARK_LV[darkLevel()];
 
 /* the night's schedule from its seed: when the moon breaks through and for how long */
 function wxInit(seed, len) {
+  len = min(len || 900, WX_MAX);/* endless modes go round the same two hours */
   const r = rng(codeSeed(String(seed) + 'clouds'));
   const R = (a, b) => a + (b - a) * r();
   const k = r();
   /* some nights are darker, a rare one mostly clear; most are mostly overcast with a few breaks */
-  WX.kind = k < .12 ? 'clear' : k < .4 ? 'dark' : 'normal';
+  WX.kind = wxChoice() == 1 || k < .12 ? 'clear' : k < .4 ? 'dark' : 'normal';
   const P = {clear: [70, 160, 40, 100, .9], dark: [25, 60, 170, 320, .965], normal: [30, 110, 95, 230, .94]}[WX.kind];
   WX.thick = P[4] + R(-.015, .015);
   const a = R(0, TAU); WX.wd = [cos(a), sin(a)]; WX.v = R(4.5, 7.5);
@@ -71,6 +72,7 @@ function wxCov(tau) {
   if (typeof f == 'number') return clamp(1 - f);       /* tests: any amount of clear sky in between */
   if (f === 'mid') return smooth(-10, 10, tau - (G.t || 0) - (WX.mid || 0));  /* a cloud edge right on the moon where you are */
   if (tau < 0) return 1;
+  if (WXN.per && tau > WXN.per) tau %= WXN.per;
   const op = darkLv().op; if (!op) return 1;/* pitch black: the moon never comes out */
   let open = 0, dip = 0;
   for (const e of WX.ev) {
@@ -78,6 +80,7 @@ function wxCov(tau) {
     if (tau < e.a - e.r || tau > e.b + e.r) continue;
     open = max(open, e.k * smooth(e.a - e.r * .5, e.a + e.r * .5, tau) * (1 - smooth(e.b - e.r * .5, e.b + e.r * .5, tau)));
   }
+  open *= 1 - wxCh(5, tau);/* rain and fog come out of a closed sky (31b) */
   return clamp(1 - open * op + dip * open * op);
 }
 /* integer-hashed value noise: the same bits here and in the shaders */
@@ -103,10 +106,11 @@ function wxMoonAt(p, t = G.t) {
   return 1 - wxCov(t + wxOff(X, Z, t)) * wxThick();
 }
 /* once a frame: the schedule window for the shaders, and the light levels where the camera is */
-function wxTick(cam, on) {
-  const s = G.setup; if (s && WX.seed !== (s.seed ?? s.mid)) wxInit(s.seed ?? s.mid, G.len);
+function wxTick(cam, on, dt = 0) {
+  const s = G.setup, sd = s && (s.seed ?? s.mid);
+  if (s && (WX.seed !== sd || !WXN.T || WXN.key !== sd + '/' + wxChoice() + '/' + G.len)) { WXN.key = sd + '/' + wxChoice() + '/' + G.len; wxInit(sd, G.len); wxNight(sd, G.len, wxChoice()) }
   const t = G.t || 0, m = env.moonD;
-  WX.on = on ? 1 : 0;
+  WX.on = on ? 1 : 0; wxDrawTick(cam, dt, on);
   /* the schedule window is centred on where the camera's moonlight crosses the cloud layer */
   { const h = (WX_H - cam[1]) / m[1]; WX.mid = -((cam[0] + m[0] * h) * WX.wd[0] + (cam[2] + m[2] * h) * WX.wd[1]) / WX.v }
   for (let i = 0; i < 64; i++) WX.U[i] = wxCov(t + WX.mid + (i - 32) * WX_STEP);
@@ -123,7 +127,7 @@ function wxTick(cam, on) {
   return WX;
 }
 /* uniforms for programs that use wxGLSL() */
-const wxU = () => ({uWx: WX.U, uWc: WX.C, uWm: WX.M, uWo: WX.O});
+const wxU = () => ({uWx: WX.U, uWc: WX.C, uWm: WX.M, uWo: WX.O, ...wxWetU()});
 
 /* GLSL: the cloud field (a function so it can be read before this file has run) */
 function wxGLSL() {
@@ -136,7 +140,7 @@ float wxS(float f){f=clamp(f,0.,62.999);int i=int(f);int j=i+1;return mix(uWx[i>
 float wxCovAt(vec2 X){vec2 o=X-uWo.xy;float j=uWc.w>1.5?.5:wxN(o/170.)*.65+wxN(o/74.+vec2(7.1,3.7))*.35;return wxS(32.-dot(X,uWc.xy)*uWc.z+(j-.5)*5.5/* WX_J/WX_STEP: read before the constants exist */-uWo.z);}
 /* the moon's light reaching P through the clouds: 1 = all of it */
 float wxMoon(vec3 P){if(uWc.w<.5)return 1.;vec2 X=P.xz+uWm.xy*(uWm.z-P.y);return 1.-wxCovAt(X)*uWm.w;}
-`;
+${wxWetGLSL()}`;
 }
 
 /* how bright the lights right around the camera are (last frame's): bright light near you stops your eyes adjusting */
@@ -148,10 +152,11 @@ function wxLightNear(LC, cam) {
 /* once a frame after setEnv: the night's light levels follow the clouds where you are */
 function wxApply(cam, dt) {
   const ph = G.phase, night = (ph == 'play' || ph == 'over' || ph == 'cut') && env.lightD === env.moonD && !window.DAY;
-  wxTick(cam, night);
+  wxTick(cam, night, dt);
+  const W = wxAt();
   const k = night ? smooth(.6, 1, env.dk) : 0;
   WX.k = k;
-  if (!k) { WX.dim = WX.fd2 = WX.fk = 0; WX.adapt = 1; WX.vis = 0; return }
+  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = 0; WX.adapt = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k), lv = darkLv(), ak = lerp(1, lv.amb, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
@@ -162,11 +167,18 @@ function wxApply(cam, dt) {
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
-  const R = lerp(lv.R[0], lv.R[1], m);
+  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .4 * W.f);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
+  /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
+     little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
+  WX.gf = k * (.05 * W.f + .006 * W.r); env.fd *= 1 + k * (1.1 * W.f + .45 * W.r);
+  env.fogC = env.fogC.map(v => v * (1 + k * 1.1 * W.f));
+  /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
+     shadows are the moon's) */
+  if (W.fl > .002) { const f = W.fl * k, U = [.030, .038, .055]; env.amU = env.amU.map((v, i) => v + f * U[i]); env.amD = env.amD.map((v, i) => v + f * U[i] * .3); env.fogC = env.fogC.map((v, i) => v + f * U[i] * .45); WX.dim *= 1 - .7 * f; WX.fd2 *= 1 - .85 * f }
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
   /* (with a torch or a lamp right by you the eyes stay set for its light, whatever the clouds do: the bubble it lights
      is what you see, and the dark past it stays dark) */
@@ -222,7 +234,7 @@ function nightLight(p, skipOwn) {
   const q = clamp(G.t / G.len), dawn = smooth(.955, 1, q);
   const open = canopyAt(p[0], p[2]), sky = WX.seed == null && WX.force == null ? 1 : wxMoonAt(p);
   /* the moon through the clouds and the leaves, plus the sky's glow (which falls with the cloud too) */
-  let L = (sky * open + (.07 + .05 * sky) * (.5 + .5 * open) * darkLv().amb) * (1 + 6 * dawn);
+  let L = (sky * open + (.07 + .05 * sky) + wxAt().fl * (.5 + .5 * open) * darkLv().amb) * (1 + 6 * dawn);
   for (const l of nightLights()) {
     if (skipOwn && dist(l.p, skipOwn) < 1.5) continue;
     const v = sub(p, l.p), d2 = dot(v, v); if (d2 > l.r * l.r) continue;
