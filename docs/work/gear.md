@@ -82,3 +82,11 @@ Shirts, coats and trousers follow the body so closely at the back that the creas
 person, by day and at night; stream/chat-phone's shots-phone-body and shots-phone-hand pictures). That counts as modelling nudity. Cloth
 bridges from hip to hip: no crease at the back, no navel, no nipples, no crotch shape, in any garment, body, height or build, standing,
 running, crouching and crawling. Look at every garment from behind and from below.
+
+### How it is built (for whoever changes clothes, bodies or bones next)
+- Cloth that hangs (coat skirts, hems, capes, scarf ends, ghillie strips) falls in the vertex shader from the point it is sewn to:
+  `src/js/13b-hang.js`. `scripts/lib-body-raster.mjs` does the same sums for the tests: change both together.
+- The seat is one piece from hip to hip: the baked body (`scripts/human/modest.mjs`, run on the base body before it: whenever the base
+  body changes, run it again) and every jacket and coat (`bodyLayer` in `src/js/14b-outfit.js`).
+- `node scripts/test-outfit-fit.mjs` (short), `seat` (the hips, every garment, body and pose), `full`; `node scripts/shots-cloth.mjs out.png
+  looks=coat+scarf bodies=man poses=dead59 views=top,low` draws any of it without a graphics card, to look at.

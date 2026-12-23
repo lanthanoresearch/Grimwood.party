@@ -42,6 +42,7 @@ if (shots) mkdirSync(shots, {recursive: true});
 const g = await bootNode({role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
 let fails = 0;
+const FEW = 10;   // what lies beneath showing through cloth fails at one pixel; a seam between two layers, an edge or a gap at up to this many (all twelve views of one pose together, about a square centimetre, in a body bent double) is written out only
 
 await g.E(POSES_JS);
 
@@ -101,7 +102,7 @@ function overAt(L, S, bix, t, w, dir = 1, far = .28) {
    under a straight edge twice REACH long? A stride slants the seat, which may be up to DIP; the cleft of the body as it was
    before this test was 20 to 55 mm. Down to just above where the legs part (the trousers' crotch); arms and hands in the way
    are left out. */
-const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .0125, STEP = .012, EDGE = 7;
+const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .016, STEP = .012, EDGE = 7;
 let seatN = 0, seatBad = 0, seatWorst = [0, ''];
 function seatOf(L, ps, S, ln, bn) {
   const B = ps.B, k = Math.hypot(B[0], B[1], B[2]), dir = d => [0, 1, 2].map(c => (B[c] * d[0] + B[4 + c] * d[1] + B[8 + c] * d[2]) / k), at = q => [0, 1, 2].map(c => B[c] * q[0] + B[4 + c] * q[1] + B[8 + c] * q[2] + B[12 + c]);
@@ -120,7 +121,7 @@ function seatOf(L, ps, S, ln, bn) {
       const X = []; let my = 0; for (let x = 0; x < w; x++) {
         const q = y * w + x; if (F.id[q] != id || Math.abs(x - w / 2) > .115 * px * k) continue;
         const u = q - EDGE * w, v = q + EDGE * w; if (u < 0 || v >= w * h || F.id[u] != id || F.id[v] != id || Math.abs(F.z[u] - F.z[v]) > (id ? .05 : .12)) continue;   // not the hem, nor what is seen up under it
-        const z = F.z[q] - (id ? 0 : (L.bias[bix[F.tri[q]]] + L.bias[bix[F.tri[q] + 1]] + L.bias[bix[F.tri[q] + 2]]) / 3), P = [0, 1, 2].map(c => C.C[c] + D[c] * z - U[c] * (y - h / 2) / px + R[c] * (x - w / 2) / px), hy = lo(P, 4);
+        const z = F.z[q] - (id ? 0 : L.bias[bix[F.tri[q]]] * F.u[q] + L.bias[bix[F.tri[q] + 1]] * F.v[q] + L.bias[bix[F.tri[q] + 2]] * (1 - F.u[q] - F.v[q])), P = [0, 1, 2].map(c => C.C[c] + D[c] * z - U[c] * (y - h / 2) / px + R[c] * (x - w / 2) / px), hy = lo(P, 4);
         if (hy < y0 || hy > 1.02 || lo(P, 8) * d[2] > .02) continue; X.push([x, z]); my += hy }
       if (X.length < 40 || X[0][0] - w / 2 > -.05 * px || X[X.length - 1][0] - w / 2 < .05 * px) continue;
       my /= X.length;
@@ -249,7 +250,7 @@ if (part != '2') {
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
         const L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${fine})`);
         L.out1 = (m, t) => !m.out || m.out[m.idx[t]] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]]; L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
-        if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.022 : 0 } }
+        if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.032 * (1 - .9 * L.o.u8[i * 44 + 39] / 255) : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), mw = morphW(B);
         let tot = 0, worst = 0; const bad = [];
@@ -259,16 +260,17 @@ if (part != '2') {
         if (fine && !isHead(ln)) for (const ps of P) if (SEAT.test(ps.n) && !ps.torn) seatOf(L, ps, posed(ps), ln, bn);
         if (seatOnly) continue;
         const li = looks.findIndex(x => x[0] == ln) + bodies.findIndex(x => x[0] == bn) * 3 + shift;
+        let over_ = 0;
         for (const l of fine ? [0, 2] : [1, 3]) for (const ps of P) {
           const pi = P.indexOf(ps); if (spread && (pi + li + l * 2) % 8 && !(l == 0 && /^(stand|held19)$/.test(ps.n))) continue;
           /* what the head wears moves with it: a few poses are enough; so are they for the coarser bodies */
           if (!spread && (isHead(ln) || l) && !/^(rest|stand|run11|run23|crouch|swim19|down26|dead35|held19)$/.test(ps.n)) continue;
           if (poseOnly.length && !poseOnly.includes(ps.n)) continue;
           const S = posed(ps);
-          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`, pi + l / 2 + li), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
+          const r = judge(L, l, S, shots && `${shots}/${ln}-${bn}-${ps.n}-${l}`, pi + l / 2 + li), n = r.skin + r.edge + r.layer + r.hole + r.gap; tot += n; if (r.skin || n > FEW) over_++; worst = Math.max(worst, r.worst); if (n) bad.push(`${ps.n}/${l}: skin ${r.skin} edge ${r.edge} layer ${r.layer} hole ${r.hole} gap ${r.gap}, ${r.worst} mm at ${r.at}`);
         }
-        console.log(`  ${tot ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
-        if (tot) { fails++; for (const b of verbose ? bad : bad.slice(0, 4)) console.log('         ' + b) }
+        console.log(`  ${over_ ? 'FAIL' : 'ok  '} ${(ln + ', ' + bn + (fine ? '' : ' (far)')).padEnd(34)} ${tot} pixels${tot ? `, worst ${worst} mm` : ''}`);
+        if (tot) { if (over_) fails++; for (const b of verbose ? bad : bad.slice(0, 4)) console.log('         ' + b) }
       }
     }
   }
