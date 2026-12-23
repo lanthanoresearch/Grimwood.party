@@ -439,6 +439,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **140.** Do you have my audio upgrades?
 
+**141.** make sure that whenever you're editing your character and stuff, like randomization or just pre-built BODs and mods are behind like a pop-up or a setting or a gear icon or a more button or something like that, and that mostly you just have the sliders and options and all that. And then also have it where when you open that up or whatever, there's like the pre-builts, the randoms, and then there's an option to do it by like build a simple one, and then it should just pretty much walk you through the steps like simply. Like just assign you a height, or you answer like, do you want it fast, do you want it slow, yada yada yada. I'd like the UI edits and stuff faster if possible, but at the same time, like this particular update can be whatever, but the updates for the UI I'd appreciate to be a little faster.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
