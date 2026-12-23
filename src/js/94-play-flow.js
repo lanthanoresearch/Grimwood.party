@@ -45,12 +45,12 @@ const svL = () => { store.set('lobby', SET); pushLobby(); lobbyUI() };
 let pView = 'choose';
 function playView(v) {
   pView = v;
-  for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open']]) $(id).hidden = k != v;
+  for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open'], ['pGo', 'go']]) $(id).hidden = k != v;   // ('go': on the way in, 94d-join-go)
   clearInterval(playView.t);
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
+  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -108,12 +108,12 @@ $('codeIn').oninput = () => {
   else joinMsg('');
 };
 $('codeIn').onkeydown = e => { if (e.key == 'Enter') $('bJoin').click() };
-function joinCode(c) {
-  audioInit();
+/* typed: from the code screen, which stays. Every other way in (the list, a friend, a link) never shows it */
+function joinCode(c, typed) {
+  audioInit(); if (!typed) goView();
   if (!netOK()) { joinMsg('You are offline, so there is no one to join.', 'bad'); return }
   c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (c.length != 4) { joinMsg('Codes have four letters or numbers.', 'bad'); return }
-  if (pView != 'join') playView('join');
   $('codeIn').value = c;
   if (LB.joining && LB.joining != c) joinStop();
   LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c; LB.jt0 = Date.now();
@@ -135,7 +135,7 @@ function joinAsk(c) {
     joinMsg(on ? WHY.slow : WHY.none, 'bad'); joinStop();
   }, on ? 7000 : 2200);
 }
-$('bJoin').onclick = () => joinCode($('codeIn').value);
+$('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
 function listAsk() { if (Net.kind == 'online') { Net.send('list', {pid: myPid()}); if (!LB.list) openList(null) } else openList(null) }
@@ -158,7 +158,7 @@ function openList(rooms) {
     const mine = !!r.back, full = !!r.full && !mine, m = el('div', 'ogm');
     m.append(el('span', null, gameMeta(r)), el('i', full ? 'full' : mine ? 'mine' : null, full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join for the next night' : 'Join now') : 'Join'));
     b.append(a, m); b.classList.toggle('isfull', full); b.setAttribute('aria-disabled', full);
-    b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } joinCode(r.code) };
+    b.onclick = () => { if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } LB.peek = {code: r.code, meta: r}; joinCode(r.code) };
     L.append(b); if (fc == r.code) b.focus({preventScroll: true});
   }
 }
@@ -818,10 +818,10 @@ const JOIN_LINK = (() => { try { const c = new URLSearchParams(location.search).
 if (JOIN_LINK) {
   const t0 = Date.now(), iv = setInterval(() => {
     if (!$('load').hidden || $('menu').hidden || G.phase != 'menu') { if (Date.now() - t0 > 120e3) clearInterval(iv); return }
-    if (NET_SERVER && Net.kind != 'online' && !Net.tried && Date.now() - t0 < 12e3) return;
+    if (NET_SERVER && Net.kind != 'online' && Date.now() - t0 < 60e3) return;   // (a slow phone or link: loading alone can take 12 s)
     clearInterval(iv);
     try { const u = new URL(location.href); u.searchParams.delete('join'); u.searchParams.delete('n'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch (e) {}
-    openPlay(); playView('join'); $('codeIn').value = JOIN_LINK; joinCode(JOIN_LINK);
+    openPlay(); joinCode(JOIN_LINK);
   }, 250);
 }
 

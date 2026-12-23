@@ -167,12 +167,12 @@ function pubOff() {
   if (LB.pubSave) { for (const k in SET) if (!(k in LB.pubSave)) delete SET[k]; Object.assign(SET, LB.pubSave); store.set('lobby', SET) }
   LB.pub = 0; LB.pubSave = null; clearTimeout(pubFind.t);
 }
-/* Play > The open woods (and the main menu's Quick play): the server says where to go */
+/* Play > The open woods: the server says where to go */
 function pubFind() {
   audioInit();
   if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('The open woods need the game server, and it cannot be reached right now.', 4); return }
   if ($('play').hidden) openPlay();
-  playView('join'); $('codeIn').value = ''; joinMsg('Finding the open woods...', 'wait');
+  goView('The open woods'); joinMsg('Finding the open woods...', 'wait');
   pubFind.at = pubFind.at || Date.now();
   Net.send('pub', {pid: myPid()});
   clearTimeout(pubFind.t); pubFind.t = setTimeout(() => { if (G.phase == 'menu' && !LB.code && !LB.joining) { joinMsg(WHY.slow, 'bad'); pubFind.at = 0 } }, 8000);
@@ -188,6 +188,7 @@ Net.on.pub = m => {
 /* nobody is in the open woods: this page opens them, and the night starts as soon as the server gives a code */
 function pubHost() {
   hostGame(0); pubOn(); LB.pubGo = 1; lobbyUI();
+  show('play'); goView('The open woods'); joinMsg('Opening the woods...', 'wait');   // (never the setup screen on the way in)
   if (LB.code) pubStart();
 }
 function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phase != 'menu') return; LB.pubGo = 0; startNight() }
@@ -205,16 +206,13 @@ function botToFade() {
   return L.length ? L[0].id : 0;
 }
 
-/* ---------- the play screen and the main menu: one tap into the open woods ---------- */
+/* ---------- the play screen: one tap into the open woods ---------- */
 $('cPub').onclick = pubFind;
-$('bQuick').onclick = () => { openPlay(); pubFind() };
 /* how many people are out there (the server says, every few seconds) */
 function pubUI() {
   const w = Net.who, on = Net.kind == 'online', n = w && w.pub || 0;
   $('cPub').disabled = !(on || Net.kind == 'tabs');
   $('cPubS').textContent = !on ? (Net.kind == 'tabs' ? 'Opens the public game in this browser.' : 'Needs the game server.') : n ? (n == 1 ? 'One person is in there now. Jump in.' : n + ' people are in there now. Jump in.') : 'Always open. Tasks, AI and whoever turns up.';
-  $('bQuick').hidden = !(on || Net.kind == 'tabs');
-  $('bQuickS').textContent = on && n ? n + ' in the woods' : 'The open woods';
 }
 { const w0 = Net.on.who; Net.on.who = m => { w0(m); if (Net.who) Net.who.pub = +m.pub || 0; pubUI() } }
 { const n0 = netUI; netUI = () => { n0(); pubUI() } }

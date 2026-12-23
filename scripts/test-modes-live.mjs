@@ -2,8 +2,8 @@
 //   1. Lobby: invite a friend, take the invite back (the card goes), invite again and Join; the host hears a bell,
 //      sees a toast and the new row lit; a player already in hears the next one come too; the host removes someone
 //      (they are told, everyone sees them go, and they cannot come back); someone leaving is heard as well.
-//   2. The open woods: Quick play from the menu with nobody there opens them (a night full of AI, no setup); a second
-//      person's Quick play takes them into that same night at once, and one AI makes way (as many people as before).
+//   2. The open woods: Play > The open woods with nobody there opens them (a night full of AI, no setup); a second
+//      person's tap takes them into that same night at once, and one AI makes way (as many people as before).
 //   3. Joining rules: an Escape night lets nobody in once it is on (they wait, with the reason), a Hunt night does.
 // Usage: node scripts/test-modes-live.mjs [outDir] [parts=1,2,3]   (after node scripts/build.mjs; cd server && npm install)
 import {createRequire} from 'node:module';
@@ -135,15 +135,16 @@ async function part1() {
 async function part2() {
   log('--- part 2: the open woods');
   const D = await player('Dov'), E_ = await player('Eve', PHONE);
-  await D.until(`!$('bQuick').hidden`, 'Quick play is on the menu');
-  await shot(D, '06-menu-quick-play');
-  await D.E(`$('bQuick').click()`);
+  ok(await D.E(`!$('bQuick')&&!/open woods|public/i.test($('menu').textContent)`), 'nothing on the main menu jumps into a public game');
+  await D.E(`$('bPlay').click()`); await D.until(`!$('cPub').disabled`, 'the open woods are on Play');
+  await shot(D, '06-play');
+  await D.E(`$('cPub').click()`);
   await D.until(`G.phase=='play'&&G.setup&&G.setup.mode=='roam'`, 'Dov is in the open woods, the night already on', 60000);
   const ai0 = await D.E(`hunters().filter(h=>h.ai&&!h.own).length`), n0 = await D.E(`hunters().length`);
   ok(ai0 >= 3, 'the open woods are full of AI: ' + ai0 + ' of ' + n0);
   await D.until(`Net.who&&Net.who.pub>=1`, 'the server counts Dov in the open woods', 15000);
-  await E_.until(`Net.who&&Net.who.pub>=1&&/1 in the woods|in the woods/.test($('bQuickS').textContent)`, 'Eve\'s menu says someone is in the woods', 15000);
-  await E_.E(`$('bQuick').click()`);
+  await E_.E(`$('bPlay').click()`); await E_.until(`Net.who&&Net.who.pub>=1&&/One person/.test($('cPubS').textContent)`, 'Eve sees that someone is in the woods', 15000);
+  await E_.E(`$('cPub').click()`);
   await E_.until(`G.phase=='play'&&G.setup&&G.setup.mode=='roam'&&!!G.me`, 'Eve is in the same night, at once', 60000);
   ok(await E_.E('LB.code') == await D.E('LB.code'), 'the same game: ' + await D.E('LB.code'));
   await D.until(`hunters().some(h=>h.name=='Eve')`, 'Dov has Eve in his night');

@@ -9,7 +9,6 @@
   <p class="byline">A game by LanTHANZero</p>
   <nav class="mnav" aria-label="Main menu">
    <button class="big" id="bPlay">Play</button>
-   <button class="sm qp" id="bQuick" hidden><span>Quick play</span><small id="bQuickS">The open woods</small></button>
    <div class="mrow">
     <button class="sm ico" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
     <button class="sm ico" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share game</span></button>
@@ -72,6 +71,11 @@
   <input type="text" id="codeIn" maxlength="4" placeholder="----" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
   <div id="jn" class="jn" role="status" aria-live="polite"></div>
   <button class="big" id="bJoin">Join</button>
+ </div>
+ <!-- on the way into a game picked from a list, a friend or a link: which game, and how it is going (94d-join-go) -->
+ <div id="pGo" class="pv" hidden>
+  <header class="vh"><button class="back" id="bGoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button></header>
+  <div class="gobox"><h2 id="goT"></h2><p class="dim" id="goM"></p><div class="gobar" aria-hidden="true"><i></i></div><div id="goJn"></div><button class="sm" id="bGoL">Open games</button></div>
  </div>
  <div id="pOpen" class="pv" hidden>
   <header class="vh"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Open games</h2><button class="sm ico" id="bRef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></svg><span>Refresh</span></button></header>
