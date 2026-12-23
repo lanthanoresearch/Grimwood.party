@@ -445,6 +445,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **143.** I want the game UI and layout and the gameplay and the controls and everything. I want like tons of customization, not like dev tools for players, but like a lot of customization for gameplay setup and stuff like that. So at the same time, it can be simple for those who want it simple. I don't like any of the pre-built players because I don't want everybody running around with the option to have a person who's the same as everybody else. But I want the UI to be really good. I love the aesthetic and the vibes of the game right now. And I know it's pretty vague, but I want it to be better. Not different, but like a better setup, better everything. But I don't want everything like changed up and completely different. I know it's vague.
 
+**144.** I really liked whatever you had for Windows at one point, where it's like more images or icons for the buttons and stuff, and the toggles and switches and stuff. I'd prefer more of the buttons layout instead of like switches side to side and left and right, all kinds of stuff. Like, just make sure it's really cool. It's not like bland and boring, but also really good.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

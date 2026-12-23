@@ -79,3 +79,13 @@ half of a night), never a reason or an apology. Think of the menus of a finished
   not a developer panel: real choices in plain words, each with a sensible value already set, and a way back to the defaults.
 - A phone held sideways is a first-class screen (message 142): every choice can be reached and hit at 844x340, 740x300, 667x331
   and 568x270 too, alone and with friends. Setup's sideways layout is src/css/setup3-side.css (and placeCode in 94-play-flow).
+
+
+## Owner message 144: buttons with pictures, not left and right arrows
+- He liked the computer version of setup: every choice laid out as buttons, with pictures or symbols on them, and real switches.
+  Phones (both ways up) turn those into "<  Classic  >" steppers: take that away. Choices are laid out as buttons to tap, with a
+  picture or symbol wherever it says something (modes, lands, weather, darkness, who is the monster, how strong it is, amounts);
+  short values (minutes, people) are plain chips in a row. On/off stays a switch, with a symbol. All values visible at once, one tap.
+- It must look great: the game's own drawn style, a clear chosen state, a small answer to the tap. Not bland. Same mood as now.
+- Setup itself is done in stream setup-tiles (src/css/setup4-tiles.css); settings, controls and the rest of the screens follow
+  the same pattern here in simple-ui.
