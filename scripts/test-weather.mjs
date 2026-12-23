@@ -7,16 +7,19 @@ let fails = 0;
 const check = (ok, what, got) => { console.log((ok ? 'ok   ' : 'FAIL ') + what + (got !== undefined ? '   (' + got + ')' : '')); if (!ok) fails++ };
 const S = nodeSim({seed: 'WX1', ai: 0, hunters: 2}), J = S.json, E = S.ev;
 
-check(J(`(()=>{const a=wxAt();return a.r==0&&a.f==0&&wxEar()==1&&wxSee()==1&&wxHeat()==1})()`), 'before a night has weather everything is neutral');
+check(J(`(()=>{const ph=G.phase;G.phase='menu';WXN.nowT=null;const a=wxAt(),v=a.r==0&&a.f==0&&wxEar()==1&&wxSee()==1&&wxHeat()==1;G.phase=ph;WXN.nowT=null;return v})()`), 'in the menu everything is neutral');
+/* two players: one there from the start, one who joins late and knows only the setup and the clock */
+check(J(`(()=>{const at=()=>[17,130.4,402.2,611,833].map(t=>{const w=wxAt(t);return[w.w,w.r,w.f,w.s,w.calm,w.wet,w.hush,w.fl,wxMoonAt([40,2,9],t)]});
+ const T=G.t;wxAt(0);const a=JSON.stringify(at());WX.seed=null;WX.ev=[];WXN.T=null;WXN.bolts=[];WXN.kS=null;WXN.nowT=null;const b=JSON.stringify(at());WXN.nowT=null;return a==b&&a.length>80})()`), 'someone who joins late has the same weather as everyone else, from the setup and the clock alone');
 /* 200 nights of 15 minutes */
 const N = J(`(()=>{const o={wet:0,storm:0,fog:0,calm:0,two:0,jump:0,calmRain:0,calmLen:[1e9,0],shutOK:1,wetLag:0,phOK:1};
  for(let k=0;k<200;k++){wxNight('n'+k,900,0);const T=WXN.T;let mr=0,ms=0,mf=0,mc=0;
   for(let i=0;i<WXN.n;i++){const q=i*WXK,t=i*WXT;if(t>900)break;mr=max(mr,T[q+1]);ms=max(ms,T[q+3]);mf=max(mf,T[q+2]);mc=max(mc,T[q+4]);
    if(i)for(const c of[0,1,2,3,4,5,6])o.jump=max(o.jump,abs(T[q+c]-T[q+c-WXK]));if(T[q+1]>.3&&T[q+5]<.8)o.shutOK=0;if(i&&T[q+7]<=T[q+7-WXK])o.phOK=0;if(T[q+4]>.95)o.calmRain=max(o.calmRain,T[q+1],T[q])}
-  if(mr>.15)o.wet++;if(ms>.5)o.storm++;if(mf>.6)o.fog++;if(mc>.9)o.calm++;if(WXN.calm.length>1)o.two++;for(const c of WXN.calm)o.calmLen=[min(o.calmLen[0],c.b-c.a),max(o.calmLen[1],c.b-c.a)]}
+  if(mr>.15||mf>.6)o.heavy=(o.heavy||0)+1;if(mr>.15)o.wet++;if(ms>.5)o.storm++;if(mf>.6)o.fog++;if(mc>.9)o.calm++;if(WXN.calm.length>1)o.two++;for(const c of WXN.calm)o.calmLen=[min(o.calmLen[0],c.b-c.a),max(o.calmLen[1],c.b-c.a)]}
  return o})()`);
 console.log('     of 200 nights: rain', N.wet, ' storm', N.storm, ' thick fog', N.fog, ' a calm spell', N.calm, ' two', N.two, ' biggest step in 2 s', N.jump.toFixed(2));
-check(N.wet + N.fog >= 70 && N.wet + N.fog <= 135, 'about half the nights have heavy weather', N.wet + N.fog);
+check(N.heavy >= 75 && N.heavy <= 125, 'about half the nights have heavy weather', N.heavy);
 check(N.storm >= 4 && N.storm <= 40, 'a storm is rare', N.storm);
 check(N.calm >= 160, 'calm spells come in most nights', N.calm);
 check(N.calmLen[0] >= 39 && N.calmLen[1] <= 121, 'a calm lasts 40 to 120 s', N.calmLen.map(Math.round).join('-'));
@@ -48,5 +51,8 @@ const tor = J(`(()=>{const h=hunters()[0],go=(k,p,r)=>{WXN.force={r,w:.6,f:0,cal
 console.log('     a lit light lasts (s, 400 = stays lit):', JSON.stringify(tor));
 check(tor.storm > 45 && tor.storm < 110 && tor.rain > tor.storm && tor.drizzle >= 400, 'heavy rain puts a carried torch out slowly; a drizzle does not');
 check(tor.roof >= 400 && tor.flash >= 400, 'never under a roof, never a flashlight');
+/* the AI: what it hears and sees follows the same numbers */
+const ai = J(`(()=>{const h=hunters()[0],m=monsters()[0],o={};h.lt=null;h.vel=[0,0,0];m.look=0;m.pos=[...h.pos];m.pos[2]-=8;for(const[n,f]of[['dry',{r:0,w:.4,f:0,calm:0,fl:0}],['fog',{r:0,w:.1,f:1,calm:0,fl:0}],['flash',{r:0,w:.4,f:0,calm:0,fl:1}]]){WXN.force=f;WXN.nowT=null;SENSE.L.clear();o[n]=senseWhy(m,h)}return o})()`);
+check(ai.fog.see < ai.dry.see && ai.flash.see > ai.dry.see, 'the creature sees less in fog, and more in a flash of lightning', [ai.dry.see, ai.fog.see, ai.flash.see].join(' '));
 console.log(fails ? fails + ' FAILED' : 'weather ok');
 process.exit(fails ? 1 : 0);

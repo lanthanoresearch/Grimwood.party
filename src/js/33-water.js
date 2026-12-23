@@ -93,7 +93,8 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
   vec2 g=vec2(texture(uSim,u+vec2(e,0)).r-texture(uSim,u-vec2(e,0)).r,texture(uSim,u+vec2(0,e)).r-texture(uSim,u-vec2(0,e)).r)/(2.*uSP.w);
   float k=smoothstep(.01,.06,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));gs=g*k;sl+=gs*1.5;sf=c.b*k;}}
  /* rain on it: rings, and a haze of small ones farther off */
- if(uWf.y>.01){float rk=uWf.y*(1.-wxRoof(vP,.3)),rl=smoothstep(24.,9.,dist);if(rl>0.)sl+=wxRings(p,uTime,uWf.y)*.42*rl*rk;sl+=(texture(uWN,p*1.9+uTime*vec2(.9,-.7)).rg*2.-1.)*.05*rk*smoothstep(60.,8.,dist);}
+ float rn=0.;/* ring crests and the spray over them, lit like froth */
+ if(uWf.y>.01){float rk=uWf.y*(1.-wxRoof(vP,.3)),rl=smoothstep(24.,9.,dist);if(rl>0.){vec2 g=wxRings(p,uTime,uWf.y);sl+=g*.42*rl*rk;rn=smoothstep(.12,.8,length(g))*rl*rk;}sl+=(texture(uWN,p*1.9+uTime*vec2(.9,-.7)).rg*2.-1.)*.05*rk*smoothstep(60.,8.,dist);}
  float rough=.012+.05*uWf.y+.05*smoothstep(10.,160.,dist)+tu*.05;
  vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
  /* --- foam: churned water, rocks, splashes, slack water at the banks --- */
@@ -108,7 +109,7 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  /* the froth is revealed from its densest clumps down as af grows, with soft edges: thin foam is a translucent lace of
     bubbles the dark water shows through, only thick churned water turns opaque */
  float thr=mix(.9,.1,af),fm=smoothstep(thr-.26,thr+.14,fpt);
- foam=fm*(.25+.7*af)*(.8+.2*lod1); if(uDbg==3.)foam=0.;
+ foam=fm*(.25+.7*af)*(.8+.2*lod1); foam=max(foam,rn*.34+uWf.y*.035*(1.-wxRoof(vP,.3)));if(uDbg==3.)foam=0.;
  vec3 Nf=normalize(N+vec3(fpt-.5,0.,fp-.5)*.6);
  /* --- light at the surface --- */
  float sh=shSun(vP,vec3(0,1,0));

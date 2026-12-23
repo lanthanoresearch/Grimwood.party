@@ -228,7 +228,7 @@ void main(){
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);skin=skin&&bl<.5;}
  g-=N*dot(g,N);N=normalize(N+g*.6);
  /* soaked by the rain (31c wxBody): cloth goes dark and clings, skin and hair shine */
- if(uRw>.004&&!(uKind==0&&M==1)){float k=uRw*(.6+.4*N.y);A*=1.-(skin?.12:.42)*k;R=mix(R,skin?.24:.42,k);sp=mix(sp,max(sp,skin?.11:.09),k);}
+ if(uRw>.004&&!(uKind==0&&M==1)){float k=uRw*(.6+.4*N.y);A*=1.-(skin?.12:.42)*k;R=mix(R,skin?.26:min(R,.58),k);sp=mix(sp,max(sp,skin?.10:.06),k);}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)

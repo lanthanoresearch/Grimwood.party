@@ -93,17 +93,20 @@ void main(){
  vec3 A=l0.rgb*l0.rgb*w.x+l1.rgb*l1.rgb*w.y+l2.rgb*l2.rgb*w.z+l3.rgb*l3.rgb*w.w;vec4 n=n0*w.x+n1*w.y+n2*w.z+n3*w.w;A*=(.5+.75*a.b)*mix(1.,.5,smoothstep(.7,.4,G.y));{float gr=dot(A,vec3(.35,.45,.2));A=mix(vec3(gr),A,.68)*.8;}vec3 t=vec3(n.xy*2.-1.,0.)*mix(1.25,.5,smoothstep(8.,60.,D));vec3 N=normalize(G+vec3(t.x,0.,t.y)*.95);float R=.88,sp=.045;float ao=n.a;
  float wet=smoothstep(.58,.7,a.b*.7+b.r*.35);R=mix(R,.5,wet*.6);A*=mix(1.,.72,wet);
  /* trails, the road and creek banks from the world mask */
+ float low=0.;/* trodden ground: water stands there */
  {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
   vec4 dg=texture(uA,vec3(u*1.1,5.)),gv=texture(uA,vec3(u*.9,17.)),gn=texture(uN,vec3(u*.9,17.));
-  A=mix(A,dg.rgb*dg.rgb*vec3(1.25,1.15,1.05)*(.8+.4*b.r),tr*.85);A=mix(A,gv.rgb*gv.rgb*.85,rd);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)*.8),rd));R=mix(R,.8,max(tr,rd));ao=mix(ao,gn.a,rd);
+  low=max(tr,rd);A=mix(A,dg.rgb*dg.rgb*vec3(1.25,1.15,1.05)*(.8+.4*b.r),tr*.85);A=mix(A,gv.rgb*gv.rgb*.85,rd);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)*.8),rd));R=mix(R,.8,max(tr,rd));ao=mix(ao,gn.a,rd);
   /* river beds and gravel bars (mask G above .5: 35-rivers) */float gk=smoothstep(.15,.55,bd+(b.g-.5)*.45+(gn.b-.5)*.3)*(1.-wr);A=mix(A,gv.rgb*gv.rgb*vec3(.95,.9,.82)*(.75+.5*a.r),gk);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)),gk));ao=mix(ao,gn.a,gk);
   A*=mix(1.,.5,wt);R=mix(R,.22,wt);sp=mix(sp,.2,wt);}
  ao*=vAO;
  for(int i=0;i<8;i++){if(uBl[i].w<=0.)continue;vec3 d=vP-uBl[i].xyz;float q=length(d.xz)+(b.r-.5)*.9+(n.b-.5)*.5;float k=smoothstep(uBl[i].w,uBl[i].w*.6,q)*step(abs(d.y),2.);A=mix(A,vec3(.034,.0024,.0018)*(.5+n.b),k*.93);R=mix(R,.26,k);sp=mix(sp,.12,k);}
  /* rain (31c): the ground soaks dark, water stands in the low flat places and rings where drops fall */
- float pd=0.;if(uWf.x>.004){float W=uWf.x*(1.-wxRoof(vP,.02));pd=smoothstep(.56,.70,b.r*.45+a.g*.3+b.b*.25+(1.-n.a)*.12)*smoothstep(.93,.985,G.y)*smoothstep(.45,1.,W)*(1.-wr);
-  wxWetten(W,N.y,1.,A,R,sp);A*=1.-.45*pd;R=mix(R,.07,pd);sp=mix(sp,.34,pd);ao=mix(ao,1.,pd);vec3 Np=G;if(uWf.y>.02&&pd>.01&&D<16.){vec2 g=wxRings(vP.xz*1.6,uTime,uWf.y);Np=normalize(G-vec3(g.x,0.,g.y)*.35*smoothstep(16.,7.,D));}N=normalize(mix(N,Np,pd));}
- vec3 L_=lit(vP,N,G,A,R,ao,0.,sp);if(pd>.01){/* the sky in the puddles */float nv=max(dot(N,normalize(uCam-vP)),0.);L_+=pd*uAmU*(.04+.96*pow(1.-nv,5.))*1.3*(.6+.8*b.g);}
+ float pd=0.;if(uWf.x>.004){float W=uWf.x*(1.-wxRoof(vP,.02));pd=smoothstep(.60,.635,texture(uNo,p*.17).g*.55+b.r*.3+a.g*.15+(1.-n.a)*.1+low*.05)*smoothstep(.91,.965,G.y)*smoothstep(.45,1.,W)*(1.-wr);
+  wxWetten(W,N.y,1.,A,R,sp);A=mix(A,vec3(.016,.013,.010),pd*.88);R=mix(R,.16,pd);sp=mix(sp,.5,pd);ao=mix(ao,1.,pd);vec3 Np=G;if(uWf.y>.02&&pd>.01&&D<16.){vec2 g=wxRings(vP.xz*1.6,uTime,uWf.y);Np=normalize(G-vec3(g.x,0.,g.y)*.35*smoothstep(16.,7.,D));}N=normalize(mix(N,Np,pd));}
+ vec3 L_=lit(vP,N,G,A,R,ao,0.,sp);if(pd>.01){/* what a puddle mirrors: the sky, and every light near it drawn out long by the ripples */vec3 V=normalize(uCam-vP),q=reflect(-V,N),fl=vec3(1.,.5,1.);float fr=.08+.92*pow(1.-max(dot(N,V),0.),5.);vec3 m=uAmU*2.2*(.6+.8*b.g);q=normalize(q*fl);
+  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w*1.4;if(d2>r*r||uLD[i].w>-1.)continue;float c=max(dot(q,normalize(L*fl)),0.),e=1.-d2/(r*r);c*=c;c*=c;float c2=c*c;c2*=c2;m+=uLC[i]*e*e*(c*.05+c2*.12+c2*c2*c2*.5)/(1.+d2*.05);}
+  L_+=pd*fr*m;}
  o=vec4(L_,1.);
 #endif
 }`;
@@ -127,7 +130,7 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
   vec3 q=d*170.;vec3 ce=floor(q);float h=h1(ce.xy+ce.z*17.3);vec3 fr=fract(q)-.5;float st=step(.992,h)*smoothstep(.28,.0,length(fr))*(.4+2.5*fract(h*917.));st*=.75+.25*sin(uTime*3.+h*900.);c+=vec3(.75,.85,1.)*st*uDk*(1.-k)*smoothstep(.02,.25,d.y)*.28;
   float md=acos(min(dot(d,uMD),1.));float disc=smoothstep(.0235,.0222,md);vec2 mp=(d.xz-uMD.xz)*22.;vec3 mc=vec3(1.5,1.55,1.5)*(.55+.6*texture(uNo,mp*.35+.2).r)*(1.-.5*smoothstep(.5,.6,texture(uNo,mp*.2+.6).g));c=mix(c,mc,disc*uDk);c+=vec3(.05,.06,.075)*exp(-md*22.)*uDk;c=mix(c,mix(cd,cn,uDk),k*.88);}
  float sd=acos(clamp(dot(d,uSD),-1.,1.));float r=uSunR;c+=(vec3(11.,2.1,.22)*smoothstep(r,r*.95,sd)+vec3(1.5,.30,.04)*exp(-sd*18.)+vec3(.6,.13,.02)*exp(-sd*5.))*(1.-uDk);o=vec4(c,1.);}`;
-const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk;uniform vec4 uGf;/* ground fog: density, height, base, wind drift */uniform vec2 uGw;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;${SKY}
+const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk;uniform vec4 uGf;/* ground fog: density, height, base; w: how much better things right by you show in the dark */uniform vec2 uGw;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;${SKY}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){vec3 c=texture(uC,v).rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  if(uAO>0.&&d<1.){float z=lz(d);if(z<45.){float k=0.,R=min(.09,.42/z);for(int i=0;i<8;i++){float an=(float(i)+jit)*2.4,ra=(float(i)+.5+jit*.5)/8.5;vec2 q=vec2(cos(an)*uPx.x/uPx.y,sin(an))*ra*R;float e=z-lz(texture(uD,v+q).r);float rr=ra*.42;k+=smoothstep(.02+z*.004,.12+z*.004,e)*smoothstep(1.1,.3,e);}c*=1.-uAO*k/8.*smoothstep(45.,25.,z);}}
@@ -136,7 +139,7 @@ void main(){vec3 c=texture(uC,v).rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
     out against it as silhouettes */
- if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(.04,.6,lu));fc*=1.-uFk;}
+ if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(.04,.6,lu));/* the ground round your feet, always */c*=1.+uGf.w*exp(-F*F*.028)*smoothstep(.05,.0,lu);fc*=1.-uFk;}
  c=c*T+fc*(1.-T);
  /* ground fog: a low layer, thickest in the hollows and over water, in slow drifting banks */
  float gT=1.;if(uGf.x>0.){float hg=uGf.y,yg=uCam.y-uGf.z,q=clamp(yg/hg,-1.6,8.),e=clamp(min(F,140.)*ry/hg,-9.,9.),og=uGf.x*exp(-q)*(1.-exp(-e))/(ry/hg);if(ry<0.)og=min(og,uGf.x*min(F,140.)*4.);
@@ -148,7 +151,7 @@ void main(){vec3 c=texture(uC,v).rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2
   float a=smoothstep(.28,.72,n)*smoothstep(-8.,70.,rr)*(k==0?.55:.85)*(1.-exp(-t*.004))*smoothstep(.004,.06,-r.y);c=mix(c,uMC*(.45+.7*n),a);}}}}
  vec3 s=vec3(0);for(int i=0;i<uNL;i++){vec3 q=uCam-uLP[i].xyz;float b=dot(r,q);float m=dot(q,q)-b*b;float h=sqrt(max(m,.0)+.22);if(uLD[i].w>-1.){float tt=min(F,26.),ac=0.;for(int j=0;j<10;j++){float t=tt*(float(j)+jit)/10.;vec3 w=uCam+r*t-uLP[i].xyz;float dd=dot(w,w);float cs=dot(w,uLD[i].xyz)/sqrt(dd);ac+=smoothstep(uLD[i].w,1.,cs)/(dd+1.5);}s+=uLC[i]*ac*tt/10.*.35;}
   else{float I=(atan((F+b)/h)-atan(b/h))/h;s+=uLC[i]*I*exp(-h*.22)*mix(.38,1.,smoothstep(.5,2.6,length(q)))/* a torch in your own hand does not veil the whole view in orange haze */;}}
- vec3 sc=s*(.0011+.013*uFd+.055*uGf.x)*(.7+.6*no);c+=sc/(1.+14.*dot(sc,vec3(.4,.5,.1)));
+ vec3 sc=s*(.0011+.013*uFd+.030*uGf.x)*(.7+.6*no);c+=sc/(1.+14.*dot(sc,vec3(.4,.5,.1)));
  o=vec4(min(c,vec3(60.)),1.);}`;
 const PVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;uniform vec3 uCam,uRt,uUp;out vec2 vU;out vec4 vC;flat out float vT,vSd;out float vD;
 void main(){vec2 p=aP;float a=iS.z;p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;vec3 P=iP.xyz+(uRt*p.x*iP.w+uUp*p.y*iP.w*iS.y);vU=aP;vC=iQ;vT=iS.x;vSd=iS.w;gl_Position=uVP*vec4(P,1.);vD=gl_Position.w;}`;
@@ -276,7 +279,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:0,uCam:cam,...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */try{waterPass(S,R,LU,VP,cam,fr)}catch(x){oops('water draw',x)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uGf:[WX.gf||0,2.3,S.fogY,0],uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uGf:[WX.gf||0,2.3,S.fogY,(WX.nb||0)*(1-(S.post.sense||0))],uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
  if(paN){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
  fenced('rain',wxDraw,S,R,VP,LU);/* drops, splashes, leaves on the wind: 31c-weather-draw.js */
  fenced('depth of field',dofPass,R);/* menu depth of field: 95-dof.js */

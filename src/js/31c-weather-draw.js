@@ -15,7 +15,9 @@ vec2 wxRings(vec2 p,float t,float k){vec2 s=vec2(0);for(int i=0;i<2;i++){if(i==1
   float h=wxHs(x+i*97,y),T=t*(1.1+.7*h)+h*9.,n=floor(T),u=T-n;int m=int(n);if(wxHs(x+m*7,y+m*3+i*31)>k)continue;
   vec2 d=f-(vec2(wxHs(x-m,y+11),wxHs(x+5,y+m))-.5)*.36;float r=length(d)+1e-4,w=(r-u*.4)*30.;s+=d/r*sin(w)*exp(-w*w*.22)*(1.-u)*(1.-u)*smoothstep(.5,.36,max(abs(f.x),abs(f.y)));}return s;}
 /* wet: darker, and it shines. up: how much the surface looks at the sky; soak: how much it drinks (1 bark, cloth; .4 leaves) */
-void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float sp){float k=W*(.5+.5*up);A*=1.-.45*k*soak;R=mix(R,max(R*.5+.1,soak<.5?.55:.2)/* a wet leaf glints, it is no mirror */,k);sp=mix(sp,max(sp*1.4,.1),k);}
+void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float sp){float k=W*(.5+.5*up);bool earth=soak>.9;A*=1.-.45*k*soak;
+ /* wet earth and stone shine; a wet leaf only glints, it is no mirror */
+ R=mix(R,earth?R*.42+.08:max(R*.5+.1,soak<.5?.55:.2),k);sp=mix(sp,max(sp*1.4,earth?.085:.1),k);}
 `;
 }
 /* the uniforms all of it reads: with the clouds' own in wxU() */
@@ -23,7 +25,7 @@ const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfN: WXN.uF[0] 
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air --- */
 const WXD_LIGHT = `uniform vec3 uCam,uAmU,uSunC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
-vec3 airLight(vec3 P,float fwd){vec3 V=normalize(P-uCam),c=uAmU*2.2+uSunC*(.10+.5*uWf.z);
+vec3 airLight(vec3 P,float fwd){vec3 V=normalize(P-uCam),c=uAmU*1.1+uSunC*(.10+.5*uWf.z);
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float a=pow(1.-d2/(r*r),2.)/(d2+1.5);vec3 l=L/sqrt(d2);
   if(uLD[i].w>-1.)a*=smoothstep(uLD[i].w,uLD[i].w+.06,dot(-l,uLD[i].xyz));
   c+=uLC[i]*a*(.35+fwd*pow(max(dot(V,l),0.),6.));}return c;}
@@ -33,29 +35,29 @@ float h1(int i,int k){return wxHs(i*7+k*131,i*3+k*17+5);}
 const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx;uniform float uMd;out vec2 vU;out vec3 vC;out float vA,vD;
 uniform float uTime;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID==1||gl_VertexID==3||gl_VertexID==4,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5);
- float far=float(i%5>2),h=h1(i,4),fall=.86+.3*h;vec3 B=uBx*mix(1.,2.6,far);
+ float far=float(i%5>1),h=h1(i,4),fall=.86+.3*h;vec3 B=uBx*mix(1.,2.6,far);
  vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(1.,fall,1.);vec3 rel=mod(P-uCam+B*.5,B)-B*.5;P=uCam+rel;
  vec3 v=uRv.xyz*vec3(1.,fall,1.),b=P-v*uRv.w*mix(1.,1.5,far),m=mix(P,b,q.y);
- float d=length(m-uCam),px=uRo.w*d,w=max(uMd>.5?.003:.0011+.0006*far,px*.5);
- vA=min(1.,(uMd>.5?.003:.0011)/w+.16)*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*smoothstep(.35,1.1,d);
+ float d=length(m-uCam),px=uRo.w*d,w=max(uMd>.5?.003:.0009+.0004*far,px*.42);
+ vA=min(1.,(uMd>.5?.003:.0010)/w+.12)*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*smoothstep(.5,1.9,d);
  vec3 s=normalize(cross(v,m-uCam)+1e-5);P=m+s*(q.x*2.-1.)*w;
  /* no drop under a roof, nor through one: its lower end decides */
  if(wxRoof(uCam+rel,.32)>.5||wxRoof(b,.32)>.5)vA=0.;
- vC=vA>.003?airLight(m,3.2):vec3(0);vC/=1.+1.1*max(vC.r,vC.b);/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
+ vC=vA>.003?airLight(m,3.2):vec3(0);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.5)/* clear water, not sparks */;vC/=1.+1.9*max(vC.r,vC.b);/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
 const WXD_FS = `in vec2 vU;in vec3 vC;in float vA,vD;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));
  float a=vA*(1.-vU.x*vU.x)*smoothstep(0.,.25,vU.y)*smoothstep(1.,.45,vU.y)*step(vD,z);o=vec4(vC*a*uK,a*.05);}`;
 /* splashes: a crown of droplets and a spreading ring at each spot, over and over */
-const WXS_VS = () => `layout(location=4)in vec4 iP;uniform mat4 uVP;uniform vec3 uRt;uniform float uTime,uK;out vec2 vU;out vec3 vC;flat out float vS,vR;out float vD,vA;${wxGLSL()}${WXD_LIGHT}
+const WXS_VS = () => `layout(location=4)in vec4 iP;uniform mat4 uVP;uniform vec3 uRt;uniform float uTime,uK;out vec2 vU;out vec3 vC;flat out float vS,vR,vH;out float vD,vA;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;float T=uTime*(1.5+iP.w)+iP.w*37.,n=floor(T),u=(T-n)*2.6;int m=int(n);bool ring=gl_VertexID>5;int k=gl_VertexID%6;vec2 q=vec2(k==1||k==3||k==4,k==2||k==4||k==5);
- float d=distance(iP.xyz,uCam);bool off=u>1.||h1(i+m,9)>uK||iP.w<=0.||d>14.||(iP.y>uCam.y&&wxRoof(uCam,0.)>.5)/* on the roof over your head */;vU=ring?q*2.-1.:vec2(q.x*2.-1.,q.y);vS=u;vR=ring?1.:0.;
+ float d=distance(iP.xyz,uCam);bool off=u>1.||h1(i+m,9)>uK||iP.w<=0.||d>14.||(iP.y>uCam.y&&wxRoof(uCam,0.)>.5)/* on the roof over your head */;vU=ring?q*2.-1.:vec2(q.x*2.-1.,q.y);vS=u;vR=ring?1.:0.;vH=h1(i-m,10);
  vec3 P=iP.xyz+vec3(h1(i-m,6)-.5,0.,h1(i+m,7)-.5)*.22;float s=.7+.7*h1(i+m,8);
  if(ring){float r=(.018+.075*u)*s;P+=vec3(vU.x*r,.012,vU.y*r);}else P+=uRt*vU.x*.042*s+vec3(0.,vU.y*.06*s+.004,0.);
  vA=smoothstep(14.,8.,d)*smoothstep(.3,.7,d);vC=off?vec3(0):airLight(P,1.);vC/=1.+.8*max(vC.r,vC.b);gl_Position=off?vec4(2.,2.,2.,1.):uVP*vec4(P,1.);vD=gl_Position.w;}`;
-const WXS_FS = `in vec2 vU;in vec3 vC;flat in float vS,vR;in float vD,vA;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
+const WXS_FS = `in vec2 vU;in vec3 vC;flat in float vS,vR,vH;in float vD,vA;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));if(vD>z+.02)discard;float a=0.;
- if(vR>.5){float r=length(vU);a=smoothstep(.16,.0,abs(r-.82))*(1.-vS)*.14;}
- else{for(int j=0;j<4;j++){float f=float(j),x=(f-1.5)*.52*(.35+vS),y=(2.6-abs(f-1.5)*.7)*vS*(1.-vS);vec2 e=(vU-vec2(x,y))*vec2(1.,1.5);a+=smoothstep(.16,.02,length(e));}a+=smoothstep(.22,.0,abs(vU.x))*smoothstep(.5,.0,vU.y)*(1.-vS)*(1.-vS)*.8;a*=(1.-vS*vS);}
+ if(vR>.5){float r=length(vU);a=smoothstep(.16,.0,abs(r-.82))*(1.-vS)*.2;}
+ else{/* a few droplets thrown up at random, no two splashes alike, over a short thin column */for(int j=0;j<4;j++){float f=float(j),h=fract(vH*(7.3+f*3.1)),g=fract(vH*(13.7+f*5.3));float x=(h-.5)*1.7*(.25+vS),y=(1.3+1.6*g)*vS*(1.-vS*(.8+.3*h));vec2 e=(vU-vec2(x,y))*vec2(1.,1.4);a+=smoothstep(.13,.02,length(e))*(.35+.65*g);}a+=smoothstep(.2,.0,abs(vU.x))*smoothstep(.45,.0,vU.y)*(1.-vS)*(1.-vS)*.7;a*=(1.-vS*vS);}
  o=vec4(vC*a*vA*.9,a*vA*.12);}`;
 /* leaves torn loose by a strong wind: tumbling, lit like anything else in the air */
 const WXL_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform float uTime,uK;out vec2 vU;out vec3 vC;out float vD;${wxGLSL()}${WXD_LIGHT}
@@ -71,12 +73,14 @@ const WXD = {p: null, s: null, l: null, va: null, vb: null, S: null, n: 0, at: 0
 const WXD_U = {rain: {uRv: null, uRo: [0, 0, 0, 0], uBx: [9, 9, 9], uMd: 0, uK: 1}, drip: {uRv: [0, -7, 0, .02], uRo: [0, 0, 0, 0], uBx: [11, 11, 11], uMd: 1, uK: 1.2},
   leaf: {uRv: null, uRo: [0, 0, 0, 0], uBx: [26, 12, 26], uK: 1}, spl: {uRt: null, uK: 1}};
 const wxFill = (o, a, px) => { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; o[3] = px };
+/* the lightning as the eye takes it: eyes used to the dark are not blinded by it */
+const wxFl = () => wxAt().fl * min(1, 2.2 / (WX.adapt || 1));
 /* once a frame (wxTick): the numbers the shaders read */
 function wxDrawTick(cam, dt, on) {
   const W = wxAt(), k = on || WXN.force ? 1 : 0, d = WX.wd;
   WXN.uW[0] = d[0]; WXN.uW[1] = d[1]; WXN.uW[2] = W.w; WXN.uW[3] = W.ph;
-  WXN.uF[0] = W.wet * k; WXN.uF[1] = W.r * k; WXN.uF[2] = W.fl * k; WXN.uF[3] = Q.ms ? 0 : 1;
-  WXN.uL[0] = cos(W.fa || 0) * .97; WXN.uL[1] = .22; WXN.uL[2] = sin(W.fa || 0) * .97; WXN.uL[3] = W.fl * k;
+  WXN.uF[0] = W.wet * k; WXN.uF[1] = W.r * k; WXN.uF[2] = wxFl() * k; WXN.uF[3] = Q.ms ? 0 : 1;
+  WXN.uL[0] = cos(W.fa || 0) * .97; WXN.uL[1] = .22; WXN.uL[2] = sin(W.fa || 0) * .97; WXN.uL[3] = WXN.uF[2];
   if (W.wet > .004 || W.r > .004 || W.w > .5) wxRoofs(cam);
   /* how far the drops and leaves have travelled: they lean with the gust where you are */
   const g = min(1.6, wxGust(cam[0], cam[2])); WXD.g = damp(WXD.g ?? g, g, .8, dt);
@@ -112,8 +116,8 @@ function wxDraw(S, R, VP, LU) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   if (r >= .015 || drip >= .05) {
     const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); gl.bindVertexArray(emptyVAO);
-    if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; wxFill(u.uRo, WXD.o, px); setU(P, u);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, (low ? 1500 : hi ? 7600 : 4400) * min(1, .12 + r) * lerp(.55, 1, WXD.open) | 0); ST.dc++ }
+    if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; u.uK = 1 - .6 * (S.post.sense || 0)/* cold drops hardly show in the creature's red sight */; wxFill(u.uRo, WXD.o, px); setU(P, u);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, (low ? 2600 : hi ? 14000 : 8500) * min(1, .12 + r) * lerp(.55, 1, WXD.open) | 0); ST.dc++ }
     if (drip >= .05) { const u = WXD_U.drip; u.uRo[1] = WXD.o[1] * .8; u.uRo[3] = px; setU(P, u); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 70 * drip | 0); ST.dc++ }
   }
   if (r >= .015) {

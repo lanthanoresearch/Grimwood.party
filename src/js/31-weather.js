@@ -26,14 +26,15 @@ const WX_H = 700, WX_STEP = 4, WX_J = 22;   // cloud layer height (m), schedule 
    night), or DARK.force for tests. Each player's Brightness setting still comes on top (env.ex).
    Per level: cl, how much the cloud deck holds back the moon (times the night's own thickness); op, how far the breaks
    in the cloud open; amb, the sky's glow (what you see by without a light); R, how far an unlit shape still shows,
-   overcast and under a clear moon (metres); ad, how far the eyes adjust to the dark. The dusk and the dawn are the
+   overcast and under a clear moon (metres); ad, how far the eyes adjust to the dark; nb, how
+   much better things within a few steps of you show (the ground under your feet can always be made out). The dusk and the dawn are the
    same at every level; only the night changes. The AI's senses read the same light (wxMoonAt, nightLight). */
 const DARK = {force: null, names: ['Moonlit', 'Dark', 'Very dark', 'Pitch black']};
 const DARK_LV = [
-  {cl: .5, op: 1, amb: 1.3, R: [24, 78], ad: 1},
-  {cl: 1, op: 1, amb: 1, R: [12, 62], ad: 1},
-  {cl: 1.03, op: .55, amb: .7, R: [8, 42], ad: 1.08},
-  {cl: 1.2, op: 0, amb: .42, R: [5, 12], ad: 1.15},
+  {cl: .5, op: 1, amb: 1.3, R: [24, 78], ad: 1, nb: .6},
+  {cl: 1, op: 1, amb: 1, R: [12, 62], ad: 1, nb: 1.3},
+  {cl: 1.03, op: .55, amb: .7, R: [8, 42], ad: 1.08, nb: 1.1},
+  {cl: 1.2, op: 0, amb: .42, R: [5, 12], ad: 1.15, nb: .8},
 ];
 function darkLevel() {
   if (DARK.force != null) return clamp(DARK.force | 0, 0, 3);
@@ -105,10 +106,17 @@ function wxMoonAt(p, t = G.t) {
   const m = env.moonD, s = (WX_H - p[1]) / max(.2, m[1]), X = p[0] + m[0] * s, Z = p[2] + m[2] * s;
   return 1 - wxCov(t + wxOff(X, Z, t)) * wxThick();
 }
+/* tonight's schedule, worked out when a night begins (or its settings change). wxAt asks too, so a host that draws
+   nothing (its window is hidden) still plays the same weather as everyone else */
+function wxKeep() {
+  const s = G.setup, sd = s && (s.seed ?? s.mid);
+  if (!s) return; const c = wxChoice();
+  if (WX.seed === sd && WXN.T && WXN.kS === sd && WXN.kC === c && WXN.kL === G.len) return;
+  WXN.kS = sd; WXN.kC = c; WXN.kL = G.len; wxInit(sd, G.len); wxNight(sd, G.len, c);
+}
 /* once a frame: the schedule window for the shaders, and the light levels where the camera is */
 function wxTick(cam, on, dt = 0) {
-  const s = G.setup, sd = s && (s.seed ?? s.mid);
-  if (s && (WX.seed !== sd || !WXN.T || WXN.key !== sd + '/' + wxChoice() + '/' + G.len)) { WXN.key = sd + '/' + wxChoice() + '/' + G.len; wxInit(sd, G.len); wxNight(sd, G.len, wxChoice()) }
+  wxKeep();
   const t = G.t || 0, m = env.moonD;
   WX.on = on ? 1 : 0; wxDrawTick(cam, dt, on);
   /* the schedule window is centred on where the camera's moonlight crosses the cloud layer */
@@ -149,6 +157,9 @@ function wxLightNear(LC, cam) {
   for (const l of LC) { if (l.f) continue; const d = dist(l.p, cam); s += (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d) * (l.d ? .4 : 1) }
   WX.near = s;
 }
+/* how much eyes used to the dark brighten the picture, overcast and under a clear moon: enough that the ground, trunks
+   and bushes round your feet can always be made out, whatever the weather (scripts/shots-weather.mjs walk) */
+let WX_AD = [6, 2.5];
 /* once a frame after setEnv: the night's light levels follow the clouds where you are */
 function wxApply(cam, dt) {
   const ph = G.phase, night = (ph == 'play' || ph == 'over' || ph == 'cut') && env.lightD === env.moonD && !window.DAY;
@@ -156,14 +167,14 @@ function wxApply(cam, dt) {
   const W = wxAt();
   const k = night ? smooth(.6, 1, env.dk) : 0;
   WX.k = k;
-  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = 0; WX.adapt = 1; WX.vis = 0; return }
+  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = WX.nb = 0; WX.adapt = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k), lv = darkLv(), ak = lerp(1, lv.amb, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
      message 71: "your little bubble"), never pitch black */
   const amb = lerp(1.4, 1, m) * ak;
   env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * amb);
-  env.fogC = env.fogC.map(v => v * lerp(.42, 1, m) * ak);
+  env.fogC = env.fogC.map(v => v * lerp(.3, .8, m) * ak);
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
@@ -175,15 +186,16 @@ function wxApply(cam, dt) {
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
      little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
   WX.gf = k * (.05 * W.f + .006 * W.r); env.fd *= 1 + k * (1.1 * W.f + .45 * W.r);
-  env.fogC = env.fogC.map(v => v * (1 + k * 1.1 * W.f));
+  env.fogC = env.fogC.map(v => v * (1 + k * .5 * W.f));
   /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
      shadows are the moon's) */
-  if (W.fl > .002) { const f = W.fl * k, U = [.030, .038, .055]; env.amU = env.amU.map((v, i) => v + f * U[i]); env.amD = env.amD.map((v, i) => v + f * U[i] * .3); env.fogC = env.fogC.map((v, i) => v + f * U[i] * .45); WX.dim *= 1 - .7 * f; WX.fd2 *= 1 - .85 * f }
+  if (W.fl > .002) { const f = wxFl() * k, U = [.030, .038, .055]; env.amU = env.amU.map((v, i) => v + f * U[i]); env.amD = env.amD.map((v, i) => v + f * U[i] * .3); env.fogC = env.fogC.map((v, i) => v + f * U[i] * .45); WX.dim *= 1 - .7 * f; WX.fd2 *= 1 - .85 * f }
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
   /* (with a torch or a lamp right by you the eyes stay set for its light, whatever the clouds do: the bubble it lights
      is what you see, and the dark past it stays dark) */
-  const tgt = lerp(1, lerp(lerp(2.4, 1.2, m) * lv.ad, 1.05, smooth(.3, 3, WX.near || 0)), k);
+  const tgt = lerp(1, lerp(lerp(WX_AD[0], WX_AD[1], m) * lv.ad, 1.25, smooth(.3, 3, WX.near || 0)), k);
   WX.adapt = window.__T && WX.settle ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
+  WX.nb = k * lv.nb * (1 - .6 * smooth(.3, 3, WX.near || 0)) * smooth(.6, 3, WX.adapt * (m > .5 ? 1.6 : 1));/* only for eyes used to the dark */
   env.ex *= WX.adapt;
 }
 

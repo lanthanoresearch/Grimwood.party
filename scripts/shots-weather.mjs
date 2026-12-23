@@ -18,6 +18,7 @@ await p.goto('file://' + resolve('index.html'));
 await p.waitForFunction(() => window.__E, null, {timeout: 600000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
+if (process.env.JS) await E(process.env.JS + ';0');
 await E(`Q=QUAL['${process.env.Q || 'med'}'];WX.settle=1;0`);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 const night = async role => {
@@ -30,6 +31,8 @@ const FN = `(()=>{const g=(x,z,h=1.65)=>[x,terrainH(x,z)+h,z],near=f=>REGL.filte
  window.__pl=n=>{
   if(n=='forest'){const r=near(r=>['thicket','fir','pine'].includes(r.t)&&hypot(r.x,r.z)>150)[0];const[x,z]=free(r.x+7,r.z+3,2.6);return{c:g(x,z),a:g(x+30,z+22,.6)}}
   if(n=='meadow'){const r=near(r=>r.t=='field')[0],a=atan2(-r.x,-r.z);return{c:g(r.x-sin(a)*30,r.z-cos(a)*30),a:g(r.x+sin(a)*90,r.z+cos(a)*90,2)}}
+  if(n=='road'||n=='trail'){const P=n=='road'?ROAD.pts:TRAILS[0].pts,i=P.length*(n=='road'?.3:.5)|0,a=P[i],b=P[i+2];return{c:g(a[0],a[1],1.65),a:g(a[0]+(b[0]-a[0])*.6,a[1]+(b[1]-a[1])*.6,n=='road'?-.4:-.4)}}
+  if(n=='shore'){const Q=__pl('lake'),d=norm([Q.a[0]-Q.c[0],0,Q.a[2]-Q.c[2]]);let x=Q.c[0],z=Q.c[2];for(let k=0;k<90&&waterAt(x,z)==null;k++){x+=d[0]*.4;z+=d[2]*.4}const y=waterAt(x,z)??terrainH(x,z);return{c:[x,y+1.6,z],a:[x+d[0]*4,y,z+d[2]*4]}}
   if(n=='ground'){const r=near(r=>r.t=='field')[0];const[x,z]=free(r.x+20,r.z+8,3);return{c:g(x,z,1.6),a:g(x+3.2,z+1.5,0)}}
   const r=near(r=>r.S&&r.t=='cabin')[0]||near(r=>r.S&&r.t=='barn')[0],H=HOUSE[r.t];
   if(n=='inside'){const[x,z]=toW(r,.3,-.6),[a,b]=toW(r,-.1,9);return{c:[x,r.h+1.7,z],a:[a,r.h+1.2,b]}}
@@ -43,15 +46,15 @@ const FN = `(()=>{const g=(x,z,h=1.65)=>[x,terrainH(x,z)+h,z],near=f=>REGL.filte
   if(me.mon){me.pow=mode=='mon'?1:0;me.eye=me.pow}else{me.lt={id:7777,k:'torch',fuel:TORCH_T,lit:mode=='tp'||mode=='fp'?1:0};me.tool=null;refreshHold(me)}
   S.fp=mode=='fp';CAMV.force=mode=='eye'||mode=='mon'?[c,D,.62]:null;const n=WXN.now;Object.assign(n,WXN.force);WXD.g=null;WXD.S=null;WXD.open=canopyAt(c[0],c[2])};return 0})()`;
 let ready = '';
-async function view(n, role, pl, mode, wx, frames = 1) {
+async function view(n, role, pl, mode, wx, frames = 1, pit = null) {
   if (!want(n)) return; const t0 = Date.now();
   if (ready != role) { if (ready) { await E('toMenu()'); await p.waitForTimeout(800) } await night(role); await E(FN); ready = role }
-  await E(`__pose('${pl}','${mode}',${JSON.stringify(wx)},300);for(let i=0;i<3;i++){G.t=300;logic(1/30)}0`);
+  await E(`__pose('${pl}','${mode}',${JSON.stringify(wx)},300);if(${pit}!=null)IN.pitch=${pit};for(let i=0;i<3;i++){G.t=300;logic(1/30)}0`);
   for (let k = 0; k < frames; k++) {
     const u = await E(`(()=>{${k ? '' : 'draw(.4);'}for(const e of G.ents)if(e!==G.me)e.ai=null;logic(1/30);draw(1/30);return canvas.toDataURL('image/jpeg',.92)})()`);
     writeFileSync(`${out}/${n}${frames > 1 ? '-' + k : ''}.jpg`, Buffer.from(u.split(',')[1], 'base64'));
   }
-  console.log('shot', n, ((Date.now() - t0) / 1000).toFixed(0) + 's', await E(`JSON.stringify(__lm())`));
+  console.log("shot", n, ((Date.now() - t0) / 1000).toFixed(0) + "s", await E(`JSON.stringify(__lm())`), process.env.DBG ? await E(process.env.DBG) : "");
 }
 await E(`window.__lm=()=>{const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(canvas,0,0,160,90);const d=x.getImageData(0,0,160,90).data,L=[];for(let i=0;i<d.length;i+=4)L.push(d[i]*.21+d[i+1]*.72+d[i+2]*.07);L.sort((a,b)=>a-b);const q=f=>+L[L.length*f|0].toFixed(0);return{mean:+(L.reduce((a,b)=>a+b)/L.length).toFixed(1),p10:q(.1),p50:q(.5),p90:q(.9),p99:q(.99),dc:ST.dc}};0`);
 const rain = {r: .8, w: .55, wet: 1, f: .1}, storm = {r: 1, w: .95, wet: 1};
@@ -61,6 +64,19 @@ await view('moon-meadow-eye', 'h', 'meadow', 'eye', {moon: 1});
 await view('rain-forest-tp', 'h', 'forest', 'tp', rain);
 await view('rain-forest-fp', 'h', 'forest', 'fp', rain);
 await view('rain-forest-eye', 'h', 'forest', 'eye', rain);
+await view('walk-forest', 'h', 'forest', 'eye', {});
+await view('walk-road', 'h', 'road', 'eye', {});
+await view('walk-trail-rain', 'h', 'trail', 'eye', rain);
+await view('walk-meadow-storm', 'h', 'meadow', 'eye', storm);
+await view('walk-trail-fog', 'h', 'trail', 'eye', {f: 1, w: .07});
+await view('walk-meadow', 'h', 'meadow', 'eye', {});
+await view('rain-road-fp', 'h', 'road', 'fp', rain);
+await view('rain-road-tp', 'h', 'road', 'tp', rain);
+await view('rain-trail-tp', 'h', 'trail', 'tp', rain);
+await view('rain-down-fp', 'h', 'trail', 'fp', rain, 1, -.55);
+await view('rain-down2-fp', 'h', 'road', 'fp', rain, 1, -.6);
+await view('rain-shore-fp', 'h', 'shore', 'fp', rain);
+await view('rain-shore-eye', 'h', 'shore', 'eye', {...rain, moon: .6});
 await view('rain-ground-fp', 'h', 'ground', 'fp', rain);
 await view('rain-inside-fp', 'h', 'inside', 'fp', rain);
 await view('rain-house-tp', 'h', 'house', 'tp', rain);

@@ -120,7 +120,7 @@ function wxFlash(t, soft) {
 /* the weather at match time t (default: now). The same object every call: read it, do not keep it */
 function wxAt(t = G.t || 0) {
   const N = WXN.now; if (WXN.nowT === t && !WXN.force) return N;
-  const live = WXN.T && (G.phase == 'play' || G.phase == 'over' || G.phase == 'cut');
+  const on = G.phase == 'play' || G.phase == 'over' || G.phase == 'cut'; if (on) wxKeep(); const live = on && WXN.T;
   if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = 0; N.ph = T0 * .66; WXN.nowT = null }
   else { N.w = wxCh(0, t); N.r = wxCh(1, t); N.f = wxCh(2, t); N.s = wxCh(3, t); N.calm = wxCh(4, t); N.shut = wxCh(5, t); N.wet = wxCh(6, t); N.ph = wxCh(7, t); N.hush = wxCh(8, t); N.fl = wxFlash(t, S.calm); N.fa = wxFlash.a; WXN.nowT = t }
   if (WXN.force) Object.assign(N, WXN.force);
