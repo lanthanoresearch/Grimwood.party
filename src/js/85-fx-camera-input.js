@@ -41,7 +41,7 @@ function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
 function setEnv(dk,el,east){env.dk=dk;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:[.085*ml,.112*ml,.165*ml];env.lightI=useSun?sv:ml;
- env.amU=mix3([.115,.095,.125],[.0105,.0145,.0235],dk);env.amD=mix3([.04,.028,.028],[.0034,.0040,.0054],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.42,dk)*(S.bright||1)}/* the game's 'How dark the night is' comes on top each frame: 31-weather wxApply, darkLevel() */
+ env.amU=mix3([.115,.095,.125],[.0105,.0145,.0235],dk);env.amD=mix3([.04,.028,.028],[.0034,.0040,.0054],dk);env.fogC=mix3([.24,.095,.075],[.0034,.0052,.0088],dk);env.fd=lerp(.0028,.0085,dk);env.ex=lerp(1.0,1.42,dk)/* (the Brightness setting is not in here: it lifts the finished picture, 30-render liftOf) */}/* the game's 'How dark the night is' comes on top each frame: 31-weather wxApply, darkLevel() */
 /* --- camera --- */
 const CAMV={pos:[0,60,0],yaw:0,pitch:0,roll:0,fov:.62,hide:null,dst:3,spec:0};
 const IN={e:{},yaw:0,pitch:0,mx:0,my:0,lock:false,d:{}};
@@ -102,7 +102,7 @@ function specList(){const me=G.me,sm=G.setup&&(G.setup.solo||G.setup.opt.specM!=
 /* remembers who, not which number, so a death does not throw you onto someone else */
 function specOf(){const L=specList();let e=L.find(x=>x.id==CAMV.who);if(!e){e=L[0];CAMV.who=e&&e.id}return e||G.me}
 function specGo(n){const L=specList(),i=L.findIndex(x=>x.id==CAMV.who);const e=L[((i<0?0:i)+n+L.length)%L.length];if(!e)return;CAMV.who=e.id;CAMV.bp=null;CAMV.y=null;CAMV.h=null;CAMV.nmT=T0+2.5}
-function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me;const post={mon:0,blood:0,sense:0,hurt:0,dz:0,nv:0,fade:1};
+function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me;const post={mon:0,blood:0,sense:0,hurt:0,dz:0,nv:0,fade:1,lift:liftOf(S.bright)};
  /* the camera: if working it out throws, last frame's camera (never no frame at all) */try{
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);

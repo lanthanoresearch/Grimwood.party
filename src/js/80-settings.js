@@ -106,7 +106,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   if(gfxPending()){const r=btnCtl('Some changes need a restart','Restart now',gfxRestart,'Detail, shadow detail and smooth edges are built when the game loads. A night in progress carries on after the restart.');r.classList.add('warn');p.append(r)}
   for(const[k,n,h,opts]of GFXO)p.append(opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v),h):segCtl(n,opts,o[k],v=>gfxOpt(k,v),h))}
  if(setTab=='display'){p.append(
-  sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','The night should be dark, but you should still make out the ground and the trees without a light.'),
+  sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','Makes the whole picture brighter or darker. It does not show more in the dark: the night is as dark for everyone.'),
   togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},'Menus stay the way you hold your device. Full screen only takes over while you play, and goes back afterwards.'),
   ...(TOUCH0?[togCtl('Turn sideways when playing',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()},'A phone turns sideways when a night starts, and is free again in the menus.')]:[]))}
  if(setTab=='sound'){p.append(

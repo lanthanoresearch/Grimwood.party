@@ -206,7 +206,7 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r;float z=2.*uNF.x*uNF.y/(u
  else if(vT<2.5){float a=smoothstep(1.,.2,r);o=vec4(vC.rgb*a*vC.a,0.)*so;}
  else if(vT<3.5){float n=texture(uNo,vU*.22+vSd+uTime*.004).r;float a=smoothstep(1.,.1,r)*smoothstep(.3,.75,n)*vC.a*so;o=vec4(vC.rgb*a,a);}
  else{float a=smoothstep(1.,.5,r+.5*(texture(uNo,vU*.3+vSd).r-.5))*vC.a*so;o=vec4(vC.rgb*a,a);}}`;
-const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir,uTm;uniform vec2 uRes;
+const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uLf,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir,uTm;uniform vec2 uRes;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}${heatGLSL()}
 void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.006+.03*uBld+.01*uHurt);if(uBld>0.){u+=.004*uBld*vec2(sin(v.y*14.+uTime*3.),cos(v.x*12.+uTime*2.6));}
  vec3 c=vec3(texture(uC,u+ca).r,texture(uC,u).g,texture(uC,u-ca).b);if(uDz>0.){vec2 w=vec2(sin(uTime*1.3),cos(uTime*1.7))*.022*uDz;c=c*.4+texture(uC,u+w).rgb*.32+texture(uC,u-w*1.3).rgb*.28;c=mix(c,texture(uB,u).rgb,.30*uDz);}c=mix(c,texture(uB,u).rgb,.075+.05*uBld);c*=uEx;
@@ -215,7 +215,13 @@ void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.
  /* firelight keeps its colour: a hot red channel does not run out into yellow */if(uTm>0.){float m=max(max(c.r,c.g),max(c.b,1e-5)),t=aces(vec3(m)).r;c=mix(aces(c),c*(t/m),.7*uTm);}else c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv>0.)c*=1.-uNv*smoothstep(.36,.47,r);
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
  if(uBld>0.||uHurt>0.){float b=max(uBld,uHurt*.75);float n=texture(uNo,v*vec2(1.5,1.)+vec2(0,uTime*.012)).r,n2=texture(uNo,v*4.+.3).g;float k=smoothstep(1.02-b*.75,1.3-b*.55,r*1.15+n*.62+n2*.16);c=mix(c,vec3(.30,.008,.006)*(.4+n2),clamp(k,0.,1.)*.94);c=mix(c,c*vec3(1.3,.5,.45),b*.6);}
+ /* Settings, Brightness: the finished picture as a whole, brighter or darker (liftOf). Black turns into a lighter, flat
+    black and nothing stands out more than it did: two things are never further apart than before, in levels or to the
+    eye (which tells dim greys apart more easily than blacks: hence the squares) */
+ c=clamp(c,0.,1.);if(uLf>0.)c=sqrt(c*c*(1.-uLf*uLf)+uLf*uLf);else c*=1.+uLf;
  o=vec4(c*uFade,1.);}`;
+/* how much for a setting of b (.6 to 1.8, 1 is the picture as it is made): at most a fifth of the way to white, or two fifths darker */
+const liftOf = b => (b = clamp(+b || 1, .6, 1.8), b > 1 ? (b - 1) * .25 : b - 1);
 const BDF=`in vec2 v;out vec4 o;uniform sampler2D uC;uniform vec2 uPx;uniform float uK;void main(){vec3 s=vec3(0);s+=texture(uC,v+uPx*vec2(-1,-1)).rgb+texture(uC,v+uPx*vec2(1,-1)).rgb+texture(uC,v+uPx*vec2(-1,1)).rgb+texture(uC,v+uPx*vec2(1,1)).rgb;s+=4.*texture(uC,v).rgb+texture(uC,v+uPx*vec2(2,0)).rgb+texture(uC,v-uPx*vec2(2,0)).rgb+texture(uC,v+uPx*vec2(0,2)).rgb+texture(uC,v-uPx*vec2(0,2)).rgb;o=vec4(min(s/12.,vec3(30.))*uK,1.);}`;
 
 const QUAL={low:{tex:512,ms:0,sh:1024,tsh:1024,l0:18,l1:46,R:256,ug:38,far:1,ao:.6,nl:6,res:.0225,sc:.75,tgrid:32},med:{tex:512,ms:2,sh:1536,tsh:1024,l0:28,l1:72,R:256,ug:38,far:1,ao:.75,nl:7,res:.018,sc:.85,tgrid:64},high:{tex:1024,ms:4,sh:2048,tsh:2048,l0:46,l1:110,R:256,ug:38,far:1,ao:.8,nl:8,res:.0155,sc:1,tgrid:64}};
@@ -329,7 +335,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);
  try{heatPass(S,R,VP,hsO,hsN)}catch(x){oops('heat sight',x)}/* the creature's heat vision: 35-heat.js */
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uTm:(WX.k||0)*(1-clamp(S.post.sense||0))*(S.post.nv?0:1),uDk:env.dk,uRes:[R.w,R.h]});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uLf:S.post.lift||0,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uTm:(WX.k||0)*(1-clamp(S.post.sense||0))*(S.post.nv?0:1),uDk:env.dk,uRes:[R.w,R.h]});
  /* the depth and bloom the final pass read must not stay bound while the next frame renders into them */for(const u of[6,7]){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,null)}
  gl.activeTexture(gl.TEXTURE0);}
 let SKYP=null,sunFoc=[0,0,0];

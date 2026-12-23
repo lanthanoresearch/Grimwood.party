@@ -24,7 +24,7 @@ const WX_H = 700, WX_STEP = 4, WX_J = 22;   // cloud layer height (m), schedule 
 /* ---- how dark the night is: the one knob the game setup drives ----
    darkLevel() is 0 Moonlit, 1 Dark (the default), 2 Very dark, 3 Pitch black. It reads the night's own setup option
    G.setup.opt.dark (the setup screen's "How dark the night is" sets it, so every player in a match has the same
-   night), or DARK.force for tests. Each player's Brightness setting still comes on top (env.ex).
+   night), or DARK.force for tests. A player's Brightness setting shows nothing more of it (30-render liftOf).
    Per level: cl, how much the cloud deck holds back the moon (times the night's own thickness); op, how far the breaks
    in the cloud open; amb, the sky's glow (what you see by without a light); R, how far an unlit shape still shows,
    overcast and under a clear moon (metres); ad, how far the eyes adjust to the dark; nb, how
@@ -210,7 +210,9 @@ function wxApply(cam, dt) {
   WX.lt[0] = lerp(.006, .04, m); WX.lt[1] = lerp(.09, .6, m);
   /* the sky keeps to itself: when clouds shut the moon off it goes darker, however far the eyes open for the ground */
   WX.sk = lerp(1, WX_AD[1] * lerp(.9, 1, m) * lerp(1, .75, lit) / WX.adapt, k);
-  env.ex *= WX.adapt;
+  /* without contact shadows (a graphics option) nothing is shaded where things meet: the picture goes down by as much, or
+     switching them off would be a way to see more at night */
+  env.ex *= WX.adapt * (Q.ao ? 1 : lerp(1, .87, k));
 }
 
 /* ---- the same light on the CPU, for the AI's senses (docs/work/ai.md, owner message 71) ----
