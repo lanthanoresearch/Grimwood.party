@@ -23,7 +23,7 @@ const POSES = {
   short: {t: -.9, ap: {hair: 1}, yaw: .3}, middle: {t: 0, ap: {}, yaw: .3}, tall: {t: .9, ap: {}, yaw: .3},
   fast: {t: .1, ap: {b: -.4}, run: 5.5, yaw: 1.05}, both: {ap: {}, yaw: .7, run: 1.7}, strong: {ap: {b: .85}, tool: 'axe', yaw: .4},
   quiet: {ap: {b: -.4, hat: 1}, cr: 1, run: .8, yaw: .9}, tough: {ap: {b: .75, hair: 0, beard: 2}, yaw: .05},
-  dark: {ap: {ol: 3, hat: 3, f: 4}, cr: 1, yaw: .6}, warm: {ap: {ol: 5, oc: 2, hat: 5, sc: 1, bc: 8, hair: 3}, yaw: .3}, guard: {ap: {hat: 6, f: 2, top: 0, sh: 2, b: .2}, yaw: .25},
+  dark: {ap: {ol: 3, hat: 3, f: 4}, cr: 1, yaw: .6}, warm: {ap: {ol: 5, oc: 2, hat: 5, sc: 1, bc: 8, hair: 3}, yaw: .3}, guard: {ap: {hat: 6, f: 3, top: 0, sh: 2, b: .2}, yaw: .25},
   b0: {b: 0, yaw: .35}, b1: {b: 1, yaw: .6, lt: 'flash', run: 1.4}, b2: {b: 2, ap: {hair: 0, beard: 2}, yaw: .1}, b3: {b: 3, run: 5.8, yaw: 1.05}, b4: {b: 4, cr: 1, run: .8, yaw: .8, ap: {hat: 3}}, b5: {b: 5, yaw: .85, tool: 'shotgun', aim: 1, ap: {hat: 4}},
 };
 await E(`window.__plain=${JSON.stringify(plain)};window.__pose=null;

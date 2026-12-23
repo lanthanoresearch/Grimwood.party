@@ -1,5 +1,5 @@
 // The body page: what matters is in reach, and nobody's feats are ever lost (docs/work/body-build.md).
-// At six screens and both text sizes: the ready-made people, the dice and all three body sliders are in sight as Customize
+// At six screens and both text sizes: the Quick build button and all three body sliders are in sight as Customize
 // opens; nothing shows above the points line while the list scrolls under it; the page opens at the top every time.
 // Then the feats: a body with fewer points takes some back and gives them back, after a reload too; a look that comes from
 // outside (signing in, a newer one from the server) keeps its own feats through every later change, and Undo cannot bring
@@ -25,9 +25,8 @@ await E(`window.__fin=()=>{for(const x of document.getAnimations())try{x.finish(
 for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
   const at = `${n} text ${txt}`; await p.setViewportSize({width: w, height: h});
   await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({ol:1,sx:${txt - 1}});menuScene();openCust('body');__fin();0`);
-  const hid = await J(`(()=>{const c=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('.pbar,.ready button,.cf.sl')];return L.filter(e=>{const r=e.getBoundingClientRect();return r.top<c.top-.5||r.bottom>c.bottom+.5||e.scrollWidth>e.clientWidth+1||r.right>c.right&&!(e.closest('.ready')&&$('cbody').querySelector('.ready').scrollWidth>c.width+20)}).map(e=>(e.dataset.k||e.textContent).slice(0,20))})()`);
-  ok(!hid.length, at + ': the people to start from and all three sliders are in sight' + (hid.length ? ', except ' + hid.join(', ') : ''));
-  ok(await E(`{const r=document.querySelector('.ready');r.clientHeight>=r.firstElementChild.offsetHeight}`), at + ': the row of people is not squeezed');
+  const hid = await J(`(()=>{const c=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('.pbar,.qbb,.cf.sl')];return L.filter(e=>{const r=e.getBoundingClientRect();return r.top<c.top-.5||r.bottom>c.bottom+.5||e.scrollWidth>e.clientWidth+1||r.right>c.right}).map(e=>(e.dataset.k||e.textContent).slice(0,20))})()`);
+  ok(!hid.length, at + ': Quick build and all three sliders are in sight' + (hid.length ? ', except ' + hid.join(', ') : ''));
   if (pics) { await E(`setAp(apOfBuild(BUILDS[2],ME.ap));MENU.F=null;for(let i=0;i<4;i++)tick(.1);__fin();0`); await p.screenshot({path: `${out}/${n}-t${txt}.png`}) }
   /* scrolled to every place: whatever is at the top edge of the list is the points line */
   for (const t of ['body', 'feats']) {
