@@ -25,6 +25,19 @@ signal, or it's on your phone ... it should be like a separate button."
 - The flares themselves can be seen: a faint red glow on the low clouds or the treetops, from far on a clear night, less in fog.
 - AI people follow the same signal rules (they wander a bit when it is poor).
 
+### Changed by message 158: several flares, found by looking and by telling each other
+"there's flares around the map, like multiple different places, and you don't get told where they are, and you just have to wander around. And maybe you use
+teamwork ... Maybe it gets messages from AI bots ... if you're friends with somebody, they tell you, but like make sure that it isn't just like a pop-up ... Or maybe
+keep the pop-up ... it works good for missions and stuff and what you're supposed to do. Just make it consistent."
+- Escape has several flare places (about three on a small land, more on a big one, far apart, all reachable), any of them is a way out. The host picks how far.
+- Where they are is not told. The corner line keeps saying WHAT to do, the same way in every mode ("Find a way out: red flares burn somewhere"), with no arrow and no
+  distance until somebody really knows a place.
+- You know a place when you see its red glow yourself, or someone who saw it tells you: an AI person who finds one writes it on the phone chat in plain words
+  ("Flares past the barn, north") and a person can send "I found flares" with one press; then, for those who got it, it stands on the paper map and in the finder. The
+  words come over the phone, never as a pop-up. AI people act on what they were told, too. Someone with chat off still gets the mark on the map.
+- The signal finder stays as the help for Easy and Normal (weak, points to the nearest one); on the harder levels only eyes, ears and each other. Missions in Objectives keep their corner
+  line and their arrow as they are on Easy and Normal. One rule for all modes: the corner line says what; how well you are told where depends on the level.
+
 ## 3. Reaching the flares
 "Make sure that the game doesn't end when somebody reaches the flares, but everybody has to reach the flares, or you have to reach the flares to be safe. And then
 once you make it there, you win."
