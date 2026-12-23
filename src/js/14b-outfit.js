@@ -569,7 +569,7 @@ function* outfitGen(A, fine) {
     if (ol == 4) neckBand(o, F, {yAt: a => 1.47 + .025 * (1 - cos(a)) * .5, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
   } else if (ol == 6) {/* thermal cloak: a cape over the shoulders and arms, open down the front, long at the back */
     const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: a => 1.47 + .012 * (1 - cos(a)) / 2, hem: a => .60 + .2 * (1 + cos(a)) / 2,
-      ease: f => .014 + .03 * f, op: yy => .2 + .45 * smooth(1.42, .75, yy), fold: .02, th: .006, loose: .5});
+      ease: f => .017 + .03 * f, op: yy => .2 + .45 * smooth(1.42, .75, yy), fold: .02, th: .006, loose: .5});
     void T; yield;
     col(21, .04, .05, .03, .01);
   } else if (ol == 7) {/* hi-vis vest: straps over the shoulders, deep arm holes, a V neck, hanging loose off the chest */

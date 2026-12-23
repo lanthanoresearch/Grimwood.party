@@ -4,7 +4,7 @@
 // Then the feats: a body with fewer points takes some back and gives them back, after a reload too; a look that comes from
 // outside (signing in, a newer one from the server) keeps its own feats through every later change, and Undo cannot bring
 // the last account's look into this one. Saves a picture of each screen.
-// Usage: node scripts/test-cust-points.mjs [outDir] [only=<part of a screen's name>] [pics=0]
+// Usage: node scripts/test-cust-points.mjs [outDir] [only=<part of a screen's name>, or feats] [pics=0]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -27,6 +27,7 @@ for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
   await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({ol:1,sx:${txt - 1}});menuScene();openCust('body');__fin();0`);
   const hid = await J(`(()=>{const c=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('.pbar,.ready button,.cf.sl')];return L.filter(e=>{const r=e.getBoundingClientRect();return r.top<c.top-.5||r.bottom>c.bottom+.5||e.scrollWidth>e.clientWidth+1||r.right>c.right}).map(e=>(e.dataset.k||e.textContent).slice(0,20))})()`);
   ok(!hid.length, at + ': the people to start from and all three sliders are in sight' + (hid.length ? ', except ' + hid.join(', ') : ''));
+  ok(await E(`{const r=document.querySelector('.ready');r.clientHeight>=r.firstElementChild.offsetHeight}`), at + ': the row of people is not squeezed');
   if (pics) { await E(`setAp(apOfBuild(BUILDS[2],ME.ap));MENU.F=null;for(let i=0;i<4;i++)tick(.1);__fin();0`); await p.screenshot({path: `${out}/${n}-t${txt}.png`}) }
   /* scrolled to every place: whatever is at the top edge of the list is the points line */
   for (const t of ['body', 'feats']) {
@@ -37,7 +38,7 @@ for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
   await E(`document.querySelector('#ctabs [data-v=body]').click();$('cbody').scrollTop=400;closeCust();openCust();0`);
   ok(await E(`$('cbody').scrollTop`) == 0, at + ': opens at the top again'); await E(`closeCust();0`);
 }
-if (!only) {
+if (!only || only == 'feats') {
   const F = 'featsOf(ME.ap)', say = `document.querySelector('.pbl').textContent`, eq = (a, o) => Object.keys(o).every(k => a[k] == o[k]);
   await E(`S.txt=1;accApply();ME.ap=cleanAp({sp:5,str:5,ey:2,tg:0,sta:0,ft:0});menuSync();openCust('body');0`);
   const slide = v => E(`{const i=document.querySelector('.cf[data-k=h] input');i.value=${v};i.dispatchEvent(new Event('input',{bubbles:true}))}0`);

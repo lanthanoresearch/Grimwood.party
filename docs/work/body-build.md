@@ -57,10 +57,18 @@ person is a name and, when picked, the stats move. Anything a slider changes mus
 - True height is `tallOf(ap)` (1 = 1.76 m). `ap.h` for a woman is stored against a woman's smaller frame, so old looks stay as they were.
 - A look without `wi` was saved before wits: `cleanAp` gives it average wits and the build that draws the same shape (the ends of
   the Build slider are now drawn further out, `shapeB`).
-- Wits for a player: a soft arc on the side a noise of the creature came from (88-hear-cue.js), further off, narrower and truer the
-  sharper they are; plus nerve (aim, trembling, screams) and careful work. The woods have no footprints or tracks to notice yet.
+- Wits for a player: sharp ears hear steps, breath and rustling louder, clearer and from further off (`earFor`, used by `sfx`), and
+  nothing is drawn. The arc on the side a noise came from is a setting (Accessibility, "See where sounds come from", `S.hear`), off
+  until someone turns it on. Plus nerve (aim, trembling, screams) and careful work. The woods have no footprints or tracks to notice yet.
 - Hiding: 53-sense (cover against the size of the body, times the hiding stat). Lying under the cabin's table hides small people.
-- Page: the points, the reason, what was taken back and the person in words stay in reserved lines (93-customize `personBar`).
+- Page: names and numbers only (message 108). One line for the points ("11 feat points", "2 left"), then the six ready-made people and
+  the dice, then Height, Build and Wits, one line each: all in sight at once on every screen (scripts/test-cust-points.mjs). What the
+  choices do is in "Your stats" (93b-stats-panel). Feats belong to the look they were chosen for (`wantFeats`): signing in, a newer
+  look from the server or Undo can never bring back or overwrite feats of another look.
+- Thin and heavy: 12b-build-shape.js adds what weight really does to the body model's two shapes when it loads (belly, seat, chest,
+  shoulders, limbs, neck, cheeks); clothes share those shapes. Tall people are lean for their height and short ones sturdier, with
+  heads nearer one size (`shapeOf`, `headScale`). Heavy arms hang outside the hips (11-rig). Leg and trunk lengths still scale as
+  one: another leg ratio would need its own skeleton.
 
 ## Measured
 - Page: scripts/test-cust-still.mjs, no row, card or line moves on any tab (computer, phones upright and sideways, both text sizes).

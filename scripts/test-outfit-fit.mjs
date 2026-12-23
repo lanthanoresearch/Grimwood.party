@@ -4,7 +4,7 @@
 // the body and the outfit exactly as the vertex shader does (bone matrices from the game's own rig, body-shape
 // morphs) and measures skin that comes out through the cloth: for each body vertex under a covering surface, how far
 // it lies outside that surface. Runs in Node (lib-node-game: the whole game, no browser).
-// Usage: node scripts/test-outfit-fit.mjs [only=1,2,sc] [verbose]
+// Usage: node scripts/test-outfit-fit.mjs [only=1,2,sc] [body='heavy man,woman'] [verbose]
 import {bootNode} from './lib-node-game.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
 const only = arg('only').split(',').filter(Boolean), verbose = process.argv.includes('verbose');
@@ -69,7 +69,7 @@ const OL = ['', 'poncho', 'ghillie', 'hunting jacket', 'rain shell', 'wool coat'
 const looks = [];
 for (let ol = 1; ol <= 7; ol++) looks.push({k: String(ol), name: OL[ol], ap: {ol, sc: 0, hat: 1}});
 looks.push({k: 'sc', name: 'scarf', ap: {ol: 0, sc: 1}}, {k: 'sc5', name: 'scarf over a wool coat', ap: {ol: 5, sc: 1, hat: 1}}, {k: 'sc1', name: 'scarf over a poncho', ap: {ol: 1, sc: 1, hat: 1}});
-const bodies = [{name: 'man', sx: 0, b: 0}, {name: 'woman', sx: 1, b: 0}, {name: 'heavy man', sx: 0, b: 1}, {name: 'thin woman', sx: 1, b: -1}].filter(b => !arg('body') || arg('body').split(',').includes(b.name.split(' ').pop()) && (arg('body') != 'man' || b.name == 'man'));
+const bodies = [{name: 'man', sx: 0, b: 0}, {name: 'woman', sx: 1, b: 0}, {name: 'heavy man', sx: 0, b: 1}, {name: 'thin woman', sx: 1, b: -1}].filter(b => !arg('body') || arg('body').split(',').includes(b.name));
 let fails = 0;
 for (const L of looks) {
   if (only.length && !only.includes(L.k)) continue;

@@ -11,7 +11,7 @@ const SHAPE_END = 1.7;
 /* heavy: [belly forward, sides at the waist, seat and hips, chest, shoulders out, upper arm, forearm, thigh, calf, neck, cheeks]
    (metres for the first five, a share of the girth for the rest) */
 const BUILD_SHAPE = {
-  heavy: {belly: .088, waist: .056, seat: .030, chest: .026, sh: .008, arm: .17, fore: .17, thigh: .14, calf: .15, neck: .22, face: .12},
+  heavy: {belly: .088, waist: .056, seat: .030, chest: .026, sh: .008, arm: .135, fore: .09, thigh: .14, calf: .15, neck: .22, face: .12},
   thin: {belly: -.012, waist: -.004, seat: -.012, chest: -.018, sh: -.026, arm: -.17, fore: -.13, thigh: -.10, calf: -.13, neck: -.13, face: -.07},
 };
 /* where the belly is, and how high it reaches (the vertex shader tips the light on it the same way) */
