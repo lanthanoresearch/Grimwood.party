@@ -137,7 +137,9 @@ function scrStick(V, L) {
 function scrFollow(x, y, w, h) {
   if (!PLC.on) return [x, y];
   const V = PLC.V, p = scrSpot({...V, l: 8, t: 8, r: V.W - 8, b: V.H - 8}, PLC.obs, w, h, x - w / 2, y - h, 1, 1);
-  return p && hypot(p[0] + w / 2 - x, p[1] + h - y) < V.W * .3 ? [p[0] + w / 2, p[1] + h] : null;
+  /* how far it had to go from where it belongs on the screen: too far, and nobody could tell who said it */
+  const x0 = clamp(x - w / 2, 8, max(8, V.W - 8 - w)), y0 = max(8, y - h);
+  return p && hypot(p[0] - x0, p[1] - y0) < max(V.W * .3, 160) ? [p[0] + w / 2, p[1] + h] : null;
 }
 /* when to place again: a box came, went or changed its size; one of the fading ones was turned on or off; the screen
    turned; the night began or ended (scrTick, once a frame, a comparison) */

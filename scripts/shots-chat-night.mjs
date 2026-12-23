@@ -52,7 +52,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   ok(await E(`!$('vT').children.length`), tag + ': in a night nobody\'s name pops up when they talk, nor your own');
   /* a character near the left edge says something. In a night no names show (96f); once it is decided they do again:
      the line goes beside or under them, and stays on the screen */
-  await E(`G.winner='h';VC.peers.set('p3',{id:'p3',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();window.__ap=askProject;0`);
+  await E(`G.winner='h';VC.peers.set('p3',{id:'p3',talk:true,rule:'near',g:1,pc:{connectionState:'connected'}});vListUI();scrPlace();window.__ap=askProject;0`);
   const T = await E(`(()=>{const r=$('vT').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()`);
   let bad = 0; const line = 'Might be something useful in the old car.';
   for (const [x, y] of [[30, T[1] + 12], [T[0] + 60, T[3]], [T[2] + 40, T[1] + 30], [T[0] + 20, T[3] + 14], [vp.width - 20, 200]]) {
