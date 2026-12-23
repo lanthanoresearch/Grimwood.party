@@ -18,6 +18,7 @@ const SCREENS = [
   ['mode-hunt', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='hunt';SET.len=30;lobbyUI()`],
   ['mode-obj', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='obj';SET.goals=5;SET.who='me';lobbyUI()`],
   ['mode-reach', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='reach';lobbyUI()`],
+  ['mix', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';SET.opt={...SET.opt,nw:0,na:4};lobbyUI();$('amtRow').scrollIntoView({block:'center'})`],
   ['mon', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';lobbyUI();if($('monMore').hidden)$('bMon').click();$('monsec').scrollIntoView()`],
   ['play', `Net.kind='online';Net.who={n:14,g:3,open:4,pub:3};openPlay()`],
   ['create-pick', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.who='pick';SET.mon=2;SET.pick=['pb1'];SET.opt={...SET.opt,map:4};lobbyUI()`],

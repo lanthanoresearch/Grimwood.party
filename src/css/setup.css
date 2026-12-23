@@ -64,16 +64,17 @@
  #advO>section:nth-child(4){grid-column:2;grid-row:1}
  #advO>section{align-self:stretch;align-content:start}
 }
-/* held sideways: the left column takes Rules too, so Things to find has the right column to itself */
+/* held sideways: The night and Rules on the left, How much and Things to find on the right */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  /* a definite row, so the card is exactly the screen's height and only the options scroll, not the whole page */
  #adv{grid-template-rows:minmax(0,1fr)}
  #advO{grid-template-rows:auto auto 1fr}
- #advO>section:nth-child(3){grid-column:1;grid-row:3}
- #advO>section:nth-child(4){grid-column:2;grid-row:1/span 3}
+ #advO>section:nth-child(3){grid-column:1;grid-row:2/span 2}
+ #advO>section:nth-child(2){grid-column:2;grid-row:1/span 2}
+ #advO>section:nth-child(4){grid-column:2;grid-row:3}
  #advO>section:nth-child(-n+3){align-self:start}
 }
-/* a phone held sideways, short screens: tighter rows and no subtitles, so the left column (The night, Places, Rules)
+/* a phone held sideways, short screens: tighter rows and no subtitles, so the left column (The night, Rules)
    fits without scrolling */
 @media (max-height:420px) and (min-aspect-ratio:4/5){
  #advO .osd{display:none}
@@ -82,11 +83,8 @@
  #advO .seg.step .sa{min-height:30px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:30px}
  .advc .vh{min-height:36px}
 }
-/* the shortest phones (360 px tall): Places loses its heading and its one row says what it is instead */
+/* the shortest phones (360 px tall) */
 @media (max-height:380px) and (min-aspect-ratio:4/5){
- #advO>section:nth-child(2)>h3{display:none}
- #advO>section:nth-child(2) .f>span{font-size:0}
- #advO>section:nth-child(2) .f>span::before{content:"Places in the woods";font-size:var(--fs-s)}
  #advO #opts{gap:7px}#advO #opts h4{margin-bottom:5px}
  #advO #gName{height:30px;min-height:30px;padding-top:0;padding-bottom:0}.advc{gap:4px}
  #advO .tog,#advO .f{min-height:30px}
@@ -97,15 +95,14 @@
  .advc .vh{gap:8px}.advc .vh h2{white-space:nowrap;font-size:var(--fs-l)}
  .advc .vh #bAdvR .rx{display:none}
 }
-#advO #sObj{margin-top:2px}
 #advO #gName{width:100%;min-width:0}
 /* wide screens: three columns, so the whole sheet fits without scrolling (The night | Places and Rules | Things to find) */
 @media (min-width:1100px) and (min-height:501px){
  .card.advc{width:min(1120px,100%)}
  #advO{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr}
- #advO>section:nth-child(1){grid-column:1;grid-row:1/span 2}
- #advO>section:nth-child(2){grid-column:2;grid-row:1}
- #advO>section:nth-child(3){grid-column:2;grid-row:2}
+ #advO>section:nth-child(1){grid-column:1;grid-row:1}
+ #advO>section:nth-child(2){grid-column:2;grid-row:1/span 2}
+ #advO>section:nth-child(3){grid-column:1;grid-row:2}
  #advO>section:nth-child(4){grid-column:3;grid-row:1/span 2}
 }
 /* the things to find: a chip for each, in groups */

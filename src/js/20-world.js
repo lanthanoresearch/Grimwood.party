@@ -21,21 +21,33 @@ const MAP_KIND=[
  {n:'Mixed',bag:w=>[...w,...Array(5).fill('scrub'),...Array(7).fill('meadow'),'field','field','field'],td:1,gl:.55},
  {n:'Farmland',bag:w=>[...w,...Array(13).fill('field'),'barn','barn','barn','scrub','scrub','scrub','meadow','meadow'],td:.92,gl:.6}];
 const PLACE_SHARE=[.07,.12,.22,.34];
+/* the same lands as they are now (setups with 39c amounts; a setup from before makes the woods it always made). Measured
+   with scripts/survey-lands.mjs: Woodland has real clearings, Meadows are open, Farmland is fields. ck: how much wider the
+   open ones are; pd: how thick the trees stand round the places and at the start, against a wood's (you start in the open on
+   Meadows and Farmland, not in the same forest on every land); w: what the strips with nothing built are made of */
+const MAP_KIND2=[MAP_KIND[0],
+ {n:'Woodland',bag:w=>[...w,...w,'field','field','field','field','meadow','meadow','meadow','scrub','scrub'],td:.95,gl:.54,ck:1.1},
+ {n:'Meadows',bag:w=>[...w.slice(0,3),...Array(7).fill('scrub'),...Array(22).fill('meadow'),'field','field'],td:.66,gl:.4,ck:1.36,pd:.12,w:'scrub'},
+ {n:'Mixed',bag:w=>[...w,...Array(5).fill('scrub'),...Array(11).fill('meadow'),'field','field','field','field'],td:1,gl:.53,ck:1.2,pd:.6},
+ {n:'Farmland',bag:w=>[...w.slice(0,9),...Array(17).fill('field'),'scrub','scrub','meadow','meadow'],td:.92,gl:.58,ck:1.4,pd:.3,w:'scrub'}];
 let MAPK=MAP_KIND[1];
+/* the radius a region keeps clear of trees */
+const clrOf=r=>RT[r.t].clr*(r.S?1:MAPK.ck||1);
 let regs=new Map(),REGL=[],ITEMS=[];
 /* the land: hills and the overlook (hRaw), cliffs, water and the rim (hFeat in 21-layout) */
 function baseH(x,z){return hFeat(x,z)}
 function reg(i,j){return regs.get(i*1000+j)}
-function buildRegions(land=1,map=1,obj=land){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
+function buildRegions(land=1,map=1,obj=land,nb=null){regs=new Map();REGL=[];const n=ceil((WR+250)/REG);
  /* wild woods far outnumber places: you can walk a long way before you find anything */
  const wild=['pine','pine','fir','old','old','dead','dead','thicket','birch','mixed','mixed','fir','birch','pine','old','rocks','dead','mixed'],plc=['barn','wreck','lamp','camp','cabin'];
- MAPK=MAP_KIND[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=PLACE_SHARE[clamp(obj|0,0,3)],np=max(1,round(sh*base.length/(1-sh)));
- const bag=[...base];for(let k=0;k<np;k++)bag.push(plc[k%plc.length]);
+ const v2=nb!=null,pls=v2?nb?NB_KIND[map]||NB_KIND[1]:['camp']:plc;
+ MAPK=(v2?MAP_KIND2:MAP_KIND)[map]||MAP_KIND[1];const base=MAPK.bag(wild),sh=v2?NB_SHARE[nb]:PLACE_SHARE[clamp(obj|0,0,3)],np=max(1,round(sh*base.length/(1-sh)));
+ const bag=[...base];for(let k=0;k<np;k++)bag.push(pls[k%pls.length]);
  const ring=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){let t=bag[floor(hsh(i,j,11)*bag.length)];const r={i,j,t,x:(i+(hsh(i,j,12)-.5)*.5)*REG,z:(j+(hsh(i,j,13)-.5)*.5)*REG,yaw:hsh(i,j,14)*TAU};if(!i&&!j){r.t='over';r.x=r.z=0}regs.set(i*1000+j,r);REGL.push(r);if(max(abs(i),abs(j))==1)ring.push(r)}
  /* the first ring always has loot worth walking to; west stays wild for the sunset view */
- const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);reg(-1,0).t='pine';
+ const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(v2?NB_RING[nb]:land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);const wt=MAPK.w||'pine';reg(-1,0).t=wt;
  /* two rings out there is nothing built: the first walk is through the woods */
- for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=hsh(r.i,r.j,17)<.5?'dead':'pine';if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t='pine';r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
+ for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=MAPK.w||(hsh(r.i,r.j,17)<.5?'dead':'pine');if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t=wt;r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
  buildLayout(land);for(const r of REGL)if(r.S)r.h=hFeat(r.x,r.z);
  ITEMS=[];let id=0;const loc=(r,x,z,y)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.h+y,r.z-x*s+z*c]};const it=(k,p,o={})=>ITEMS.push({id:id++,k,p,yaw:hsh(id,3,5)*TAU,...o});
  const nv=REGL.filter(r=>r.S&&r.t!='lamp'&&hypot(r.x,r.z)>200&&hypot(r.x,r.z)<620).sort((a,b)=>hsh(a.i,a.j,90)-hsh(b.i,b.j,90))[0];if(nv)it('nvg',nv.t=='barn'?loc(nv,-2.4,-5.2,.65):nv.t=='wreck'?loc(nv,.1,-.8,.78):loc(nv,.3,-.4,.08));
@@ -56,7 +68,7 @@ function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.
  const e=rimDist(x,z),ln=rimLean(i,j,x,z,e);/* a few dead ones lean out over the drop (21b) */if(e>-12&&!ln)return null;/* nothing tall blocks the sky at the rim */
  if(x<0&&x>-92&&abs(z)<-x*.5+7)return null;/* sunset window */
  if(maskAt(x,z,3)>.45||waterAt(x,z)!=null)return null;/* trails, the road, water and props stay open */if(ln){const s=ln[0],T_=TREES[ln[1]];return{x,z,y:terrainH(x,z)-.1,s,sp:ln[1],a:ln[2],tl:ln[3],tm:0,r:T_.r*s,H:T_.H*s,i,j}}
- const[r]=regionAt(x,z),R=RT[r.t];let den=(R.d+.2*n2(x/38+4,z/38))*MAPK.td;if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16);if(d<R.clr)return null;if(r.t=='field'&&d<R.clr+16)den=.3}
+ const[r]=regionAt(x,z),R=RT[r.t];let den=(R.d+.2*n2(x/38+4,z/38))*MAPK.td*(r.S||r.t=='over'?MAPK.pd??1:1);if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16),cl=clrOf(r);if(d<cl)return null;if(r.t=='field'&&d<cl+16)den=.3}
  if(e>-70)den*=.35+.65*smooth(-40,-70,e);
  if(n2(x/55+80,z/55)>MAPK.gl)return null;/* glades */if(n2(x/23+9,z/23+40)>.7)return null;if(hsh(i,j,3)>den)return null;
  let sp=R.s[floor(hsh(i,j,4)*R.s.length)];if(e>-70&&TREES[sp].H>14)sp=hsh(i,j,10)<.5?9:12;/* only low snags near the edge */

@@ -21,7 +21,7 @@ function pubGame(n) {
   const r = rng(codeSeed('pubgame' + n)), pick = (...a) => a[floor(r() * a.length)];
   const [m, c] = pubDeck(n), mode = PUB_MODES[m], map = pubLandOf(m, c);
   return {n, mode, map, seed: 'PUB' + n, last: pick(1, 2, 3), goals: pick(2, 3, 3, 4), mon: r() < .2 ? 2 : 1,
-    wx: pick(0, 0, 0, 1, 2, 3, 4), dark: pick(0, 1, 1, 1, 2), tough: pick(0, 1, 1, 2), hard: pick(0, 1, 1, 2), wake: pick(0, 30, 30, 60)};
+    wx: pick(0, 0, 0, 1, 2, 3, 4), dark: pick(0, 1, 1, 1, 2), tough: pick(0, 1, 1, 2), hard: pick(0, 1, 1, 2), wake: pick(0, 30, 30, 60), amt: pick(2, 3, 3)};
 }
 /* where the clock is (t: seconds, the server's time): the game that is on and the seconds until the next one begins */
 const pubClock = t => { const n = floor(t / PUB_SLOT); return {n, left: PUB_SLOT * (n + 1) - t} };

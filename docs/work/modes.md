@@ -86,3 +86,21 @@ Built:
   its second half and says why it holds you; bots make way for joiners in Hunt and Objectives too. Monster toughness
   shows the life of each choice. Screenshots: `scripts/shots-modes-play.mjs`.
 Not done here: the end-of-night map with where everyone died (results stream), monster types (monster stream).
+
+## Changed by stream/mode-rules (owner message 133; docs/work/mode-rules.md)
+This is how it is now; where the lines above differ, these count.
+- Names: Classic is **Last man standing**, Hunt is **Hunt the monster**. Every mode has its own choice and only that
+  (`MODES[..].own`, `src/js/55b-mode-rules.js`): how many are left when it ends (1, 2 or 3), a length (Survive the night
+  and Hunt the monster always have one), how many objectives (1 to 8), nothing for Escape. No "No limit" any more.
+- A Hunt whose night is up has failed and says so. Escape and Objectives end a minute after the last real person is out
+  or dead. Late joining follows: never into a win that is already made.
+- The monster has its own section in setup: who plays it, how many, strength and life, when it wakes, how well the AI
+  plays it, and its power on or off (`src/js/55c-monster-power.js`: heat vision; a new monster adds its own there).
+- The public game (`55d-public.js`, `94e-public.js`) is a real game that moves on: every quarter of an hour a mode, land,
+  weather and monster worked out from the clock. The first one in starts it with the time it has left; after its results
+  the next begins by itself; near the end you wait and see when the next begins. Not on the main menu.
+- Going in: straight in with a plain screen; the code screen only for a game that needs its code (`94d-join-go.js`).
+- How much of everything: six amounts from none to a lot, as numbers of things in the whole woods (`39c-amounts.js`), one
+  row for all beside the map and each its own under Advanced. The lands were measured and set right (`MAP_KIND2`).
+- Tests: `test-mode-rules`, `test-public-clock`, `test-amounts` (Node), `test-join-ways`, `test-modes-live` part 2 (real
+  browsers); `scripts/survey-lands.mjs` measures the lands.

@@ -119,7 +119,7 @@ function presetLoad(p) {
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon || 1), 1, MON_MAX); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
-  SET.opt = {...SET_DEF.opt, ...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})};
+  SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})};
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');
 }
 function presetSave(name) {
@@ -161,7 +161,7 @@ const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, 
 function pubOn(n) {
   if (!LB.pub) LB.pubSave = JSON.parse(JSON.stringify(SET));
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
 }
 /* back to this player's own setup (and never keep the public game's as theirs) */
 function pubOff() {
