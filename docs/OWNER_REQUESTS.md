@@ -472,6 +472,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **156.** make sure that when you run, you use up your energy. And like you use up your energy, jumping uses up your energy as well. And you can't jump if you're too exhausted. It seems a little ridiculous whenever you're like panting, but then you can still jump full height. Make sure that his head doesn't glitch through slanted trees and that you can't just run through them without bunking your head or whatever. You would wipe out. Make sure the rain doesn't look two-dimensional on your screen and it more has some like visual effect, or not visual effect, but still hits you, or still it has some kind of effect. Make sure that if you look up into the rain or whatever, you sometimes get water in your eyes. It's not going to be an effect like you get on a camera, but your vision gets blurry or something and you have to like have it cleared. Or maybe don't do that, I don't know.
 
+**157.** and make sure that, like, through dense rain, you're not seeing super far. It's not a cloak or something in front of you that you see through. It's like a whole thing, like it gets foggy, kinda, but it's rain.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

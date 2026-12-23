@@ -21,6 +21,10 @@ bar shows it, and that swimming, climbing, a swing and a throw when spent make t
   world already (31c-weather-draw.js), but reads as flat lines on the screen. Make it deep: near drops few, large and fast, far ones many, fine and
   soft, sheets drifting with the wind, lit by your light; drops that pass by the camera at the right angle when you turn or look up (looking up they come at you from a
   point), none through a roof or a thick crown. No glass-of-the-camera effect: never drops or streaks on the screen.
+- **Dense rain hides what is far** (message 157: "through dense rain, you're not seeing super far. It's not a cloak or something in front of you that you see
+  through. It's like a whole thing, like it gets foggy, kinda, but it's rain."): the air itself fills with rain with distance, in the world: near things clear, farther ones
+  greyer and softer until they are gone, by how hard it rains; lights glow in it and reach less far; uneven, in drifting sheets. It takes the place of the flat layer. What people, AI
+  people and the creature can see gets shorter by the same number (53-sense), so nobody is seen through rain nobody can see through. The same on every quality setting: no advantage on Low.
 - It hits people: small splashes on shoulders, head, arms and the thing you hold, cloth and hair darken and shine (e.wet exists), water runs off a hat's brim, a torch hisses; the sound of it on a hood or hat when
   you are close or in first person.
 - Water in the eyes: he is not sure he wants it. Small and rare: only looking up steeply into heavy rain with a bare face, the sight goes a little soft for a moment and a blink clears it; never in a fight, nothing to press;
