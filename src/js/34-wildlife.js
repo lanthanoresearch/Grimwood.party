@@ -24,7 +24,7 @@ const WILS = [
 const WILM = {
   deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, nerve: 1, ear: .60, eye: 1, mon: 42},
   fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 12, nerve: 1, ear: .5, eye: .8, mon: 34},
-  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 6.5, nerve: .6, ear: .16, eye: .28, mon: 16},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 7.5, nerve: .6, ear: .16, eye: .28, mon: 16},
   coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10.5, nerve: .8, ear: .38, eye: .6, mon: 30},
 };
 const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
@@ -164,8 +164,9 @@ function* wilNext(g, q) {
     const T1 = v / acc, dec = act == 'flee' ? 3.2 : acc, T2 = v / dec, d = P.L; let V = v; if (V * V / 2 * (1 / acc + 1 / dec) > d) V = sqrt(2 * d / (1 / acc + 1 / dec));
     const a = V / acc, b = V / dec, c = (d - V * a / 2 - V * b / 2) / V; q.leg = {t0: t, t1: t + a + b + c, act, P, V, a, b, c, acc, dec}; const o = {}; wilAlong(P, d, o); q.x = wilQ(o.x); q.z = wilQ(o.z); q.yaw = o.yaw;
     P.X[P.X.length - 1] = q.x; P.Z[P.Z.length - 1] = q.z; return q.leg };
-  const wet = g.m == 1 && n < 2 ? .45 : .10;
-  if (g.m == 1 && n == 0) {
+  /* a flight that was blocked, or cut short, goes on */
+  const off = g.m == 1 && (n == 0 || n < 4 && L0 && (L0.P ? L0.act == 'flee' && L0.P.L < M.far[0] * .5 : L0.act == 'look')), wet = g.m == 1 && n < 4 ? .45 : .10;
+  if (off) {
     /* run: each a little apart from the others, the way the host chose; if it is blocked, nearly that way */
     const acc = M.acc * (g.k ? 2.2 : 1), d = g.d / 100, S = wilStop(g, t), px = cos(d), pz = -sin(d), side = ((q.a % 2 ? 1 : -1) * ((q.a + 1) >> 1)) * 3.2 + (R(1) - .5) * 2;
     for (let k = 0; k < 14; k++) {
@@ -173,10 +174,11 @@ function* wilNext(g, q) {
       const P = yield* wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r, wet);
       if (P) return go(P, M.flee * lerp(.92, 1.06, R(3)) * (fawn ? .9 : 1), acc, 'flee');
     }
-    const P = yield* wilPath(x, z, x + sin(d) * 22, z + cos(d) * 22, M.r * .5, 3); if (P) return go(P, M.flee, acc, 'flee');
-    return still(1, 'look');
+    /* hemmed in: any gap that leads away, a shorter one if need be, brushing past the trunks */
+    for (const l of [30, 14, 7]) for (let k = 0; k < 11; k++) { const e = d + (k + 1 >> 1) * (k & 1 ? .3 : -.3), P = yield* wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r * .5, .8); if (P) return go(P, M.flee, acc, 'flee') }
+    return still(n < 3 ? .3 : 1, 'look');
   }
-  if (g.m == 1 && n == 1) return still(lerp(6, 14, R(1)), 'back');                                // stopped, looking back
+  if (g.m == 1 && L0 && L0.act == 'flee') return still(lerp(6, 14, R(1)), 'back');                                // stopped, looking back
   const S = wilStop(g, t), an = q.a * 2.4 + S.x, rr = g.an.length > 1 ? lerp(2.2, 6.5, R(4)) + q.a * .7 : 0, far = hypot(S.x - x, S.z - z) > 11;
   const walked = L0 && L0.P;
   if (!far && (walked || n < 1 || R(5) < .35)) {
@@ -258,13 +260,15 @@ function wilTick(dt) {
     g.awake = d < 210; g.rush = g.awake && c < g.t + 2 && g.an.some(q => !q.gone && !q.leg);
   }
   /* who is about to run first */
-  const rush = L.some(g => g.rush && g.m == 1), B = {end: performance.now() + (rush ? WIL.rush : WIL.ms)};
+  const rush = L.some(g => g.rush && g.m == 1), at0 = performance.now(), B = {end: at0 + (rush ? WIL.rush : WIL.ms)};
   for (const w of [1, 0]) for (const g of L) if (g.awake && !!g.rush == !!w && (w || performance.now() < B.end)) wilPlan(g, g.c, B);
-  if (!rush && (Q !== QUAL.low || frameNo % 3 == 0)) for (const g of L) {
+  /* (one piece of new ground can take longer than a frame's share: then it waits until that is paid back) */
+  if (!rush && !(WIL.debt > 0) && (Q !== QUAL.low || frameNo % 3 == 0)) for (const g of L) {
     if (!g.awake || g.m == 1 && g.c < g.t + 6 || performance.now() >= B.end) continue; const S = wilStop(g, g.c);
     if (!g.warm || hypot(g.wx - S.x, g.wz - S.z) > 24 || g.wg != WIL.gone) { g.warm = wilWarm(g.wx = S.x, g.wz = S.z, WILM[WILS[g.i].k].far[1] + 8); g.wg = WIL.gone }
     while (performance.now() < B.end && !g.warm.next().done);
   }
+  WIL.debt = clamp((WIL.debt || 0) + performance.now() - at0 - WIL.ms, 0, 20);
   for (const g of L) {
     if (!g.awake) { for (const q of g.an) q.ok = false; continue }
     let wait = g.c < g.t;
@@ -330,7 +334,7 @@ function wilRun(g, an, from, w, hot) {
     s += run * .9; if (s > bs) { bs = s; best = a }
   }
   /* it starts a moment from now (at once when somebody is on top of it), from where each will be by then */
-  const t = r2(G.t + (hot ? .05 : WIL.wait)), X = [], o = {};
+  const close = w && g.an.some(q => !q.gone && hypot(q.o.x - w.pos[0], q.o.z - w.pos[2]) < 9), t = r2(G.t + (hot ? .05 : close ? .1 : WIL.wait)), X = [], o = {};
   for (const q of g.an) if (q.gone) X.push(null, null); else { const p = wilAt(q, wilClock(g, t), o) || q.o; X.push(round(p.x * 10), round(p.z * 10)) }
   wilSay(g.i, {n: g.n + 1, t, x: X, d: round(wrapA(best) * 100), m: 1, dl: 0, tf: 0, D: 0, w: w ? w.id : -1, ...(hot ? {k: 1} : null)});
 }

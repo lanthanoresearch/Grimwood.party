@@ -28,7 +28,9 @@ void main(){
   }
 #endif
  if(uSpot>0.&&fur>.5){vec3 q=vR*vec3(0.,17.,15.);q.y+=floor(q.z)*.5;vec2 c=fract(q.yz)-.5;A=mix(A,vec3(.45,.40,.33),uSpot*smoothstep(.24,.14,length(c+(v3(floor(q)*3.1)-.5)*.3))*smoothstep(.60,.68,vR.y)*smoothstep(.27,.18,vR.z)*step(vR.y,.92));}
- vec3 c=lit(vP,N,gN,A,R,mix(.35,1.,vAO),.22*fur,sp);
+ /* a coat is darkest along the back and pale underneath, and the light under a body is thin: it reads as round even in flat light */
+ A*=mix(1.,mix(1.14,.66,smoothstep(-.05,.95,gN.y)),step(.5,fur));float ao=mix(.35,1.,vAO)*mix(.55,1.,smoothstep(-.9,.5,gN.y));
+ vec3 c=lit(vP,N,gN,A,R,ao,.22*fur,sp);
  /* soft edge: the outermost hairs catch the sky and any lamp behind */
  float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
  o=vec4(c,1.);
@@ -99,7 +101,7 @@ function wilDraw(P, vp, LU, see, c, far, heat) {
     if (d > far || !see(o.x, y + .8 * k + max(0, q.rig.yb || 0), o.z, 1.5 * k)) continue;
     if (!on) { gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp}); on = 1 }
     const K = WILM_.kinds[q.c.k], z = d / k, lod = main && !low ? (z < 16 ? 0 : z < 48 ? 1 : 2) : main ? (z < 7 ? 0 : z < 26 ? 1 : 2) : z < 30 ? 1 : 2;
-    setU(P, {uB: q.rig.B, uTone: q.c.tone * (q.c.k == 'fox' ? .74 : 1), uSz: 1 / max(k, .3), uSpot: q.c.sex == 'fawn' ? .35 : 0, uHot: 1 / k});
+    setU(P, {uB: q.rig.B, uTone: q.c.tone * (q.c.k == 'fox' ? .58 : 1), uSz: 1 / max(k, .3), uSpot: q.c.sex == 'fawn' ? .35 : 0, uHot: 1 / k});
     const part = i => { const m = WILM_.parts[i]; gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
     part(K.lod[lod]); if (q.c.sex == 'm' && K.ant) part(K.ant[lod < 1 ? 0 : 1]);
   }

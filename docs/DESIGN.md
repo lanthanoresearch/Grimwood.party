@@ -267,6 +267,14 @@ dark, slow person gets closer) and are gone before anyone is within about ten me
 block, push and harm nobody. Near the monster they flee or fall silent: that is a clue for players who listen.
 Everyone sees the same animals (34-wildlife.js has how). Legs are solved, not animated (34b): feet never slide. The
 bodies come from `scripts/wildlife/bake.mjs`; `scripts/wildlife/view.mjs` draws any animal in any gait without a browser.
+Animals are heat, life and noise (message 115), so no sign is certain. **Noise** (`53d-noise.js`): steps, wings, calls and splashes
+are heard like anybody's. On the monster's map they are rings, the same rings the steps of a person make when they are near enough to be
+heard (`noiseOf`); a ring lands a little beside the truth, more so further off. The AI monster, with nobody in sight, may go and look; a
+real look tells it, and it leaves those animals alone for two and a half minutes or more. Where a person scared animals (never where it
+did itself) it starts its search. AI hunters look at a crack in the brush, and birds going up make them more afraid. **Life**
+(`53c-life.js`, `lifeOf`): one function for people, monsters and animals: alive, where the chest is, how fast the heart beats, how strong.
+A stone that lands near animals, a shout or a shot sends them off; further away they only look at the spot. Somebody with a hand on a deer
+sees it kick out and spring away; nothing happens to either. Every night has its own calls, and spells in which nothing calls at all.
 
 ### Audio
 - Engulfing, realistic soundscape: layered ambience (wind in canopy, distant animals, creaks), convolution reverb that changes with

@@ -23,6 +23,12 @@ function wlfMesh() {
       for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const t of [[0, 2, 1], [0, 3, 2]]) if (!(i == 0 && t[1] == 3) && !(i == R - 1 && t[1] == 2)) t.forEach(k => v.push(...q[k].p, ...q[k].n, 0, p, ...q[k].c, 1)) }
       return o;
     },
+    /* a smooth body along z from oval rings [z, half width, half height, y], front to back */
+    loft(G, p, col, S = 9) {
+      const at = (i, j) => { const [z, w, h, y] = G[i], b = j / S * TAU, a = [sin(b), cos(b)], q = G[min(G.length - 1, i + 1)], o = G[max(0, i - 1)], sl = ((q[1] + q[2]) - (o[1] + o[2])) / 2 / (q[0] - o[0] || 1); return {p: [a[0] * w, y + a[1] * h, z], n: norm([a[0] / max(w, .004), a[1] / max(h, .004), -sl / max((w + h) / 2, .004)]), c: col(a[1], z, a[0])} };
+      for (let i = 0; i < G.length - 1; i++) for (let j = 0; j < S; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const k of [0, 1, 2, 0, 2, 3]) v.push(...q[k].p, ...q[k].n, 0, p, ...q[k].c, 1) }
+      return o;
+    },
     /* a flat feathered sheet from two edges of points (front, back), on both sides of the body */
     wing(F, B, p, col, span) { for (const s of [1, -1]) for (let i = 0; i < F.length - 1; i++) { const m = q => [q[0] * s, q[1], q[2]], u = k => s * F[k][0] / span, c = k => col(F[k][0] / span, 0), d = k => col(F[k][0] / span, 1); o.tri(m(F[i]), m(B[i]), m(F[i + 1]), [0, 1, 0], [u(i), u(i), u(i + 1)], p, [c(i), d(i), c(i + 1)]); o.tri(m(F[i + 1]), m(B[i]), m(B[i + 1]), [0, 1, 0], [u(i + 1), u(i), u(i + 1)], p, [c(i + 1), d(i), d(i + 1)]) } return o },
     build() { const va = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
@@ -38,11 +44,12 @@ void main(){vec3 p=aP,n=aN;/* iS: the wing's angle, how far it is folded, the he
  if(aU.y>.5&&aU.y<1.5){float s=sign(aU.x),u=abs(aU.x),a=iS.x*(.75+.5*u),f=iS.y;p.x*=1.-.72*f*u;p.z-=f*u*abs(aP.x)*.6;float r=p.x*s;p.x=s*r*cos(a);p.y+=r*sin(a)-.10*r*u*(1.-f);n=vec3(-s*sin(a),cos(a),0.);}
  else if(aU.y>1.5&&aU.y<2.5){float c=cos(iS.z),s=sin(iS.z);p.xz=vec2(c*p.x+s*p.z,-s*p.x+c*p.z);n.xz=vec2(c*n.x+s*n.z,-s*n.x+c*n.z);}
  else if(aU.y>2.5){float k=max(0.,.35-aP.z);p.x+=sin(iS.z-aP.z*5.)*k*k*.30;}
- vR=aP;vP=iP.xyz+qr(iQ,p*iP.w);vN=qr(iQ,n);vC=aE.rgb;vK=iS.w;gl_Position=uVP*vec4(vP,1.);}`,
+ vR=aU.y>2.5?aP+7.:aP;vP=iP.xyz+qr(iQ,p*iP.w);vN=qr(iQ,n);vC=aE.rgb;vK=iS.w;gl_Position=uVP*vec4(vP,1.);}`,
   `in vec3 vP,vN,vC,vR;in float vK;out vec4 o;${LIT}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
-void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float g=v3(vR*vec3(60.,44.,48.));vec3 A=vC*vC*vK*(.75+.5*g);
- o=vec4(lit(vP,N,N,A,.7,.9,.25,.05),1.);}`, Q === QUAL.low ? 'LOWQ' : '');
+void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float g=v3(vR*vec3(60.,44.,48.));vec3 A=vC*vC*vK*(.75+.5*g);float th=.25;
+ if(vR.x>3.){th=0.;A*=mix(.35,1.,smoothstep(.34,.42,v3(vR*vec3(38.,38.,30.))));}/* a fish: spots, and no light through it as through a feather */
+ o=vec4(lit(vP,N,N,A,.7,.9,th,.05),1.);}`, Q === QUAL.low ? 'LOWQ' : '');
   WLF.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, WLF.ib); gl.bufferData(gl.ARRAY_BUFFER, WLF.A.byteLength, gl.DYNAMIC_DRAW);
   const s3 = (a, b, t) => mix3(a, b, clamp(t)), M = WLF.m = {};
   /* the owl (a barred owl, 50 cm): brown and streaked, a pale face with dark rings and black eyes, no neck to speak of */
@@ -59,9 +66,10 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float 
   /* a bat: skin stretched over long fingers, scalloped behind */
   m = wlfMesh(); const bt = [.17, .125, .10]; m.egg([0, 0, 0], [.018, .018, .038], 0, () => bt, 6, 5); m.egg([0, .006, .038], [.013, .013, .015], 0, () => bt, 5, 4); for (const s of [1, -1]) m.tri([s * .004, .015, .036], [s * .014, .013, .034], [s * .012, .034, .032], [0, 0, 1], 0, 0, bt);
   m.wing([[.012, .004, .024], [.055, .004, .046], [.10, .004, .030], [.150, .004, -.012]], [[.012, .004, -.034], [.050, .004, -.018], [.092, .004, -.034], [.148, .004, -.020]], 1, feather(bt, [.10, .07, .06]), .15); M.bat = m.build();
-  /* a trout, 1 long: dark back, spotted sides, pale belly */
-  m = wlfMesh(); m.egg([0, 0, .06], [.065, .11, .42], 3, d => s3(s3([.27, .29, .20], [.14, .16, .11], smooth(.1, .8, d[1])), [.62, .58, .46], smooth(-.35, -.8, d[1])), 9, 9, 0);
-  const fin = [.20, .20, .14]; for (const [a, b, c] of [[[0, 0, -.33], [0, .11, -.50], [0, .0, -.44]], [[0, 0, -.33], [0, 0, -.44], [0, -.11, -.50]], [[0, .09, .10], [0, .175, -.02], [0, .09, -.10]], [[0, -.09, -.12], [0, -.15, -.22], [0, -.07, -.22]]]) m.tri(a, b, c, [1, 0, 0], 0, 3, fin); for (const s of [1, -1]) m.tri([s * .05, -.05, .26], [s * .14, -.085, .16], [s * .05, -.06, .18], [0, 1, 0], 0, 3, fin); M.fish = m.build();
+  /* a trout, 1 long: blunt head, deep shoulders, a thin wrist before the tail; nearly black from above, brown sides with dark
+     spots, pale only underneath, where nobody on the bank sees it */
+  m = wlfMesh(); m.loft([[.50, .004, .004, -.008], [.485, .026, .026, -.006], [.44, .046, .052, 0], [.36, .062, .082, .002], [.24, .072, .104, .002], [.08, .070, .108, 0], [-.08, .056, .092, 0], [-.22, .036, .062, .002], [-.33, .018, .036, .002], [-.38, .011, .034, .002]], 3, (u, z) => s3(s3([.235, .20, .15], [.105, .095, .075], smooth(-.05, .6, u)), [.60, .55, .46], smooth(-.45, -.9, u)), 10);
+  const fin = [.15, .125, .095]; for (const [a, b, c] of [[[0, .03, -.36], [0, .11, -.52], [0, .0, -.46]], [[0, -.03, -.36], [0, 0, -.46], [0, -.11, -.52]], [[0, .03, -.36], [0, 0, -.46], [0, -.03, -.36]], [[0, .10, .10], [0, .165, -.01], [0, .085, -.09]], [[0, -.075, -.14], [0, -.13, -.24], [0, -.055, -.24]]]) m.tri(a, b, c, [1, 0, 0], 0, 3, fin); for (const s of [1, -1]) { m.tri([s * .055, -.05, .28], [s * .15, -.075, .17], [s * .055, -.055, .20], [0, 1, 0], 0, 3, fin); m.tri([s * .04, -.08, -.02], [s * .095, -.10, -.10], [s * .035, -.075, -.08], [0, 1, 0], 0, 3, fin) } M.fish = m.build();
   /* a frog, sitting: 1 = 8 cm */
   m = wlfMesh(); const fg = d => s3([.235, .225, .125], [.50, .47, .35], smooth(-.2, -.7, d[1])), th = d => s3([.17, .16, .09], [.29, .275, .16], .5 + .5 * sin(d[2] * 9)); m.egg([0, .36, .02], [.30, .24, .46], 0, fg, 9, 7); m.egg([0, .46, .38], [.23, .16, .22], 0, fg, 8, 6); for (const s of [1, -1]) { m.egg([s * .30, .22, -.20], [.13, .17, .32], 0, th, 7, 5); m.egg([s * .36, .06, .02], [.09, .05, .27], 0, th, 6, 4); m.egg([s * .23, .17, .34], [.06, .19, .07], 0, th, 6, 4); m.egg([s * .15, .60, .40], [.075, .08, .08], 0, d => d[2] > .3 && d[1] > -.3 ? [.04, .035, .02] : [.34, .34, .18], 6, 5) } M.frog = m.build();
 }
@@ -132,7 +140,7 @@ function wlfWater(dt, cam, t, low) {
   const me = G.me, lights = []; for (const h of hunters()) if (h.lt && h.lt.lit && h.lp && dist(h.lp, cam) < 45) lights.push(h);
   if ((WLF.fc -= dt) <= 0) {/* which fish are near enough to matter: one place looked at per cell of 7 m */
     WLF.fc = .7; const C = 7, R = low ? 2 : 3, cx = floor(cam[0] / C), cz = floor(cam[2] / C), keep = new Map(WLF.fish.map(f => [f.id, f])), out = [];
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .20 + .16 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: 0, yw: null}))}) }
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .26 + .20 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: 0, yw: null}))}) }
     WLF.fish = out;
   }
   for (const S of WLF.fish) for (const f of S.F) {
@@ -144,7 +152,7 @@ function wlfWater(dt, cam, t, low) {
     if (t - f.fr > 7 + f.k * 2) f.tx = f.tz = 0;
     const q = t - f.fr < 1.5 ? 7 : .7, ox = f.ox, oz = f.oz; f.ox = damp(f.ox, f.tx, q, dt); f.oz = damp(f.oz, f.tz, q, dt); const vx = f.ox - ox, vz = f.oz - oz, v = hypot(vx, vz) / max(dt, .001), w = waterInfo(x, z); if (!w || w.d < .12) continue;
     const yaw = v > .15 ? atan2(vx, vz) : S.yaw + .15 * sin(t * .4 + f.k); f.yw = f.yw == null ? yaw : f.yw + wrapA(yaw - f.yw) * (1 - exp(-8 * dt)); f.ph += dt * (5 + S.sp * 5 + v * 8);
-    wlfPut('fish', [x, w.L - min(w.d * .62, .5), z], f.s, wlfQ(f.yw, 0), 0, 0, f.ph, 1);
+    wlfPut('fish', [x, w.L - clamp(w.d - .14, .12, .7), z], f.s, wlfQ(f.yw, 0), 0, 0, f.ph, 1);
   }
   /* now and then one jumps: every pond has its own rhythm */
   PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 75) return; const sd = WIL.seed & 1023, n = 38 + 40 * h3(k, 3, 77 + sd), c = floor(t / n), u = t - c * n - h3(c, k, 78 + sd) * (n - 3), a = h3(c, k, 79 + sd) * TAU, r = P.R * .45 * h3(c, k, 80 + sd), x = P.x + sin(a) * r, z = P.z + cos(a) * r, w = waterInfo(x, z); if (u < 0 || u > .9 || !w || w.d < .3 || wlfNear(x, z, 7)) return; const J = WLF.jump || (WLF.jump = {}), T = .62, L = w.L, h = 4 * .5 * (u / T) * (1 - u / T), l = (u / T - .5) * .9, px = x + sin(a * 3) * l, pz = z + cos(a * 3) * l;

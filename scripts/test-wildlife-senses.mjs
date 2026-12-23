@@ -36,8 +36,8 @@ const HELP = `window.__put=(i,p,r,m=0,d=0)=>{for(let k=0;k<4000;k++){const a=k*2
   let heard = 0, went = 0, knew = 0, left = 0, near = [], t = [];
   for (let n = 0; n < N; n++) {
     const S = nodeSim({ seed: 'SENS' + n, ai: 1, monsters: 1, hunters: 1 }); S.ev(HELP + `;wilFresh();__quiet();0`);
-    /* me far away and still; the creature in the woods with a deer about 42 m off. (Every second night the deer do not mind it) */
-    S.ev(`{const m=G.ents.find(e=>e.mon),h=G.me;h.pos=[m.pos[0]+190,0,m.pos[2]];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.crouch=true;m.ai.rest=1e9;m.ai.sel=1e9;m.ai.tg=h.id;window.__m=m;WILM.deer.mon=${n % 2 ? 9 : 42};__put(1,m.pos,40);window.__log={h:0,w:0,k:0,near:99,t:0,again:0,run:0}}0`);
+    /* me 60 m off, hidden and still; the creature in the woods with a deer about 42 m off. (Every second night the deer do not mind it) */
+    S.ev(`{const m=G.ents.find(e=>e.mon),h=G.me;h.pos=[m.pos[0]+62,0,m.pos[2]];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.crouch=true;m.ai.rest=1e9;m.ai.sel=1e9;m.ai.tg=h.id;window.__m=m;WILM.deer.mon=${n % 2 ? 9 : 42};__put(1,m.pos,40);for(let k=0;k<20;k++){WIL.tk=9;G.t+=1/30;wilTick(1/30)};window.__log={h:0,w:0,k:0,near:99,t:0,again:0,run:0}}0`);
     S.ev(`window.__one=()=>{h_=G.me;h_.life=100;h_.state='ok';__frame(1/30,{stance:1,crouch:1});CAMV.pos=[..._m().pos];wilTick(1/30);const A=__m.ai,W=A.wild,L=__log;if(!W)return;if(W.gl&&!L.h)L.h=G.t;if(A.why=='noise'){L.w=L.w||G.t;L.run++;if(L.k&&G.t>L.k+1)L.again++}const g=WIL.g[1];if(g)for(const q of g.an)if(q.ok)L.near=min(L.near,hypot(q.o.x-__m.pos[0],q.o.z-__m.pos[2]));if(W.known.has(1)&&!L.k)L.k=G.t};window._m=()=>__m;window.h_=null;0`);
     /* they make a noise now and then */
     S.ev(`for(let k=0;k<30*45;k++){if(k%240==0&&!__log.k&&WIL.g[1]){const g=WIL.g[1];if(!g.an.some(q=>q.o.act=='flee'))noiseMade([g.an[0].o.x,terrainH(g.an[0].o.x,g.an[0].o.z),g.an[0].o.z],55,'steps',{g:1})}__one()}0`);
@@ -51,7 +51,7 @@ const HELP = `window.__put=(i,p,r,m=0,d=0)=>{for(let k=0;k<4000;k++){const a=k*2
   let hint = 0, own = 0;
   for (let n = 0; n < N; n++) {
     const S = nodeSim({ seed: 'SENT' + n, ai: 1, monsters: 1, hunters: 1 }); S.ev(HELP + `;wilFresh();__quiet();0`);
-    const r = S.json(`(()=>{const m=G.ents.find(e=>e.mon),A=m.ai,K={q:0,t:-9,p:[0,0,0],v:[0,0,0]},p=[m.pos[0]+40,m.pos[1],m.pos[2]],face=()=>{},I={};const run=by=>{A.wild=null;K.lt=null;K.lp=null;for(let k=0;k<9&&!(A.wild&&A.wild.go);k++){A.wild&&A.wild.dice.clear();noiseMade(p,62,'fright',{g:1,by})}m.pos=[p[0]+1,p[1],p[2]];for(let k=0;k<120;k++){G.t+=1/30;m.look=0;wildCurio(m,A,I,K,face)}m.pos=[p[0]-40,p[1],p[2]];return K.lp?dist2(K.lp,p):-1};return[run(G.me.id),run(m.id)]})()`);
+    const r = S.json(`(()=>{const m=G.ents.find(e=>e.mon),A=m.ai,K={q:0,t:-9,p:[0,0,0],v:[0,0,0]},p=[m.pos[0]+40,m.pos[1],m.pos[2]],face=()=>{},I={};const run=by=>{A.wild=null;K.lt=null;K.lp=null;for(let k=0;k<9&&!(A.wild&&A.wild.go);k++){A.wild&&A.wild.dice.clear();noiseMade(p,62,'fright',{g:1,by})}m.pos=A.wild&&A.wild.go?[...A.wild.go.p]:[p[0]+1,p[1],p[2]];for(let k=0;k<120;k++){G.t+=1/30;m.look=0;wildCurio(m,A,I,K,face)}m.pos=[p[0]-40,p[1],p[2]];return K.lp?dist2(K.lp,p):-1};return[run(G.me.id),run(m.id)]})()`);
     hint += r[0] >= 0 && r[0] < 5; own += r[1] < 0;
   }
   check(hint == N && own == N, `where a person scared them it starts to search (${hint}/${N}); what it scared itself tells it nothing (${own}/${N})`);
