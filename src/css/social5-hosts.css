@@ -29,11 +29,12 @@
 #plist li:not(:has(.prow))>:first-child{margin-right:auto}
 #plist li>.dim,#plist li>.pm{flex:0 0 auto;max-width:9em;text-align:right;line-height:1.25}
 /* a phone held sideways: Create one instead sits in the header (94-play-flow placeCreate), and in a lobby the line of
-   news shows over the people's column, above Start, never over the options */
+   news shows over the people's column, above Start, never over the options; on the results it is in the free left
+   corner above Chat, not over Play again */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #pOpen .oft{display:none}#pOpen .vh .txt{font-size:var(--fs-s);white-space:nowrap;padding:0 12px}
  #olist{max-height:calc(100dvh - 84px - var(--st) - var(--sb))}
- #lobby:not([hidden])~#toast{left:calc(12px + var(--sl));right:auto;bottom:calc(62px + var(--sb));transform:none;width:max-content;max-width:min(300px,34vw);animation-name:toastSide;font-size:var(--fs-s)}
+ #lobby:not([hidden])~#toast,#end:not([hidden])~#toast{left:calc(12px + var(--sl));right:auto;bottom:calc(62px + var(--sb));transform:none;width:max-content;max-width:min(300px,34vw);animation-name:toastSide;font-size:var(--fs-s)}
 }
 /* upright, Start is pinned to the bottom edge: the line of news shows above it */
 @media (max-width:600px) and (max-aspect-ratio:4/5){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }

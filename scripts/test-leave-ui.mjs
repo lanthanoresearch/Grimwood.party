@@ -79,6 +79,13 @@ for (const [W, H] of [[844, 390], [740, 360], [640, 360]]) for (const h of [true
   const q = await E(`(()=>{const r=$('chB').getBoundingClientRect();return{dock:!$('chDock').hidden,tap:r.width>=40&&r.height>=40&&$('chB').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),list:$('tbl').clientHeight,all:$('tbl').scrollHeight}})()`);
   ok(q.dock && q.tap && (q.list > 150 || q.list >= q.all - 2), `online results, ${h ? 'host' : 'guest'}, ${W}x${H}: Chat can be tapped and the list keeps its height`, q);
 }
+/* the line about who left or hosts now, on that screen: over no button */
+for (const [W, H] of [[844, 390], [740, 360], [640, 360]]) {
+  await p.setViewportSize({width: W, height: H}); await E(`LB.host=true;endButtons(false);chatButtons();toast('Rook left the game. You are hosting now.',30);0`); await p.waitForTimeout(700);
+  const c = await E(`(()=>{const t=$('toast').getBoundingClientRect();return[...$('end').querySelectorAll('.row button'),$('chB')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top}).map(b=>b.textContent)})()`);
+  ok(!c.length, `online results, ${W}x${H}: the line of news covers no button`, c);
+}
+await shot('results-news-small'); await E(`$('toast').hidden=true;0`);
 await E(`Net.kind='none';0`);
 await b.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); fails++ }

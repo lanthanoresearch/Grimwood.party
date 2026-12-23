@@ -153,6 +153,10 @@ and the game server (two or three pages; one leaves in each way) plus Node tests
   hosting now." when the connection was lost, and then Ada stands frozen until she is back as a player). Someone removed
   while disconnected is told so when they are back, and is kept out of that game only, until its host invites them.
   `scripts/test-lobby-host.mjs` part 9 plays this with four pages.
+- A second look: whoever took a game over in the lobby knew the others only by their connection, so in the night they then
+  started a lost connection or a reload was for good ("That night is over", the person frozen until dawn), and someone they
+  removed could not be asked back. The server now tells the new host who everyone is (`mig` `who`, docs/PROTOCOL.md); part 10
+  plays it. On a phone held sideways the line of news on the results is in the free left corner, not over Play again.
 
 
 ## Added later by the owner (message 101; verbatim in docs/OWNER_REQUESTS.md): REPLACES the AI takeover of message 97
