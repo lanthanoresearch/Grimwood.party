@@ -11,7 +11,7 @@ It runs in the browser on WebGL 2 with a hand-written engine. It can be installe
 | `src/html/` | Page head and the menu/HUD markup |
 | `src/css/` | Styles (`fonts.css` holds the embedded font) |
 | `src/js/` | Game code, joined in file-name order into one script. `00-core` math, `01-gl-textures`, `02-meshes` props, `10-characters` models and rig, `20-world` terrain/world gen, `22b-spans` bridges, `22c-natural-ways` logs, dams, jams and ropes, `21b-gullies` dry ditches, `88-crossings` (with `88b`–`88d`) what happens on them, `30-render` shaders/renderer, `40-sim` gameplay, `50-ai`, `60-audio`, `70-net`, `80-settings`, `85-fx-camera-input`, `86-hud-touch`, `90-menu-ui`, `99-boot` |
-| `assets/` | Files loaded at runtime (models, textures, sounds) |
+| `assets/` | Files loaded at runtime (models, textures, sounds). `assets/audio/*.mp3` and `src/js/64a-audio-recdata.js` are made by `scripts/audio/fetch.sh` + `bake.py` from public domain recordings |
 | `server/` | Node server: serves the game, relays multiplayer, keeps the open-games list, accounts and friends; `chat.js` game chat, friend messages (end to end encrypted), voice signalling, reports; `reports.mjs` reads reports and bans from chat and voice |
 | `deploy/` | Caddy, systemd and update scripts for the server; `TURN.md` the voice relay (coturn, set up by install.sh) |
 | `docs/` | Setup guides and design notes |
@@ -45,6 +45,8 @@ node scripts/test-chat-server.mjs # server tests for game chat (adults only, not
 node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
 node scripts/test-voice-latency.mjs # how long after you speak the others hear it, per mode and voice setting (RT=1 as root on a busy machine)
 node scripts/test-voice-idle.mjs  # voice when nobody talks: the microphone is on only while you hold, tap or have an open mic, silent connections cost next to nothing, three adults hear each other
+node scripts/test-audio.mjs        # whole scenes through the sound engine: how loud, how harsh, clipping (--with <other build> compares)
+node scripts/test-audio-live.mjs   # recordings, sliders, leaving and coming back, cost of a frame of sound
 node scripts/test-voice-echo.mjs # voices from the speakers stay out of the microphone, and the echo-cancel loop runs only while needed (needs a PulseAudio null sink, see its top)
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
 node scripts/shots-chat-phone.mjs # screenshots: the age question, the chat panel and the mic on a phone

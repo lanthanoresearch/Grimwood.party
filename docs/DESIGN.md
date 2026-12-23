@@ -307,6 +307,13 @@ sees it kick out and spring away; nothing happens to either. Every night has its
 ### Audio
 - Engulfing, realistic soundscape: layered ambience (wind in canopy, distant animals, creaks), convolution reverb that changes with
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
+- Built (`60`..`69-audio-*`): a mixer with four parts (effects, voices, the woods, music), each with its slider; real recordings of people,
+  a creature made from real throats, steps, wood, fire, wind, rain and guns (`assets/audio`, about 4 MB, public domain, `assets/CREDITS.md`),
+  fetched after sound starts, one group after another; until they are there, or on a connection that saves data, the synthesized sounds of
+  the lab play. One person keeps one voice. A tree, a hill or a wall in between dulls a sound; how far it is *heard by the game* (AI, the
+  creature) is `noiseOf` and `wxEar` as before, the engine changes nothing there. Wind, gusts, rain and hush are the weather's (`31b`).
+- The music: single bowed and plucked notes of one cello, picked and spaced by chance, so there is no tune and no loop. Quiet by default,
+  with its own switch and slider. It follows how near the creature is by the same measure as the darkening of the picture, so it gives nothing away.
 
 ### Controls, pause and settings
 - Everything adapts cleanly to every screen size, aspect ratio and pixel density (ultrawide to 4:3 monitors, all phone shapes
