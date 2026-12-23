@@ -1,43 +1,105 @@
-/* ===== Setting up a game on a phone held sideways (owner message 142) =====
-   Two columns whoever you play with: on the left what must always be in reach (who is here, Advanced options, Saved
-   setups, Start), on the right every choice in one list that scrolls by itself. Nothing lies on top of the list: the
-   last row can be scrolled clear of the soft edge that says there is more. (94-play-flow placeCode moves the buttons.) */
-#sideBt{display:none}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- #lobby .card.wl,#lobby.solo .card.wl{width:min(1000px,100%);max-height:100%}
- #lobby .lcols,#lobby.solo .lcols{display:grid;grid-template-columns:clamp(176px,29%,260px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;height:100%;min-height:0;align-content:stretch;align-items:stretch}
- #lobby .lside,#lobby.solo .lside{order:0;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;height:100%;overflow:hidden auto;scrollbar-width:none}
- #lobby #hostOnly,#lobby.solo #hostOnly{order:1;min-height:0;height:100%;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
-  padding:0 8px 26px 0;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
+/* ===== Setting up a game: how the screen is laid out (owner messages 142 to 144) =====
+   Two columns on a phone held sideways and on every wide screen, whoever you play with: on the left what must always be
+   in reach (who is here, tonight in one picture, Advanced options, Saved setups, Start), on the right every choice in one
+   list that scrolls by itself. One column on an upright phone or tablet, with Start pinned to the bottom edge.
+   Nothing lies on top of the list: the last row can be scrolled clear of the soft edge that says there is more.
+   (94-play-flow placeCode moves the buttons; its two media queries are the two here.) */
+#sideBt,.tonite{display:none}
+.lopts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.lopts>section{min-width:0;display:grid;gap:12px;align-content:start;padding:14px 16px 16px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
+.lopts h3{font:400 22px/1 var(--serif)}
+.advb{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:var(--hit);padding:0 14px}
+.advb>span{flex:none}.advb small{flex:1 1 auto;min-width:0;margin-left:auto;padding-left:12px;text-align:right;color:var(--dim);font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- two columns ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(min-width:900px) and (min-height:501px){
+ #lobby{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+ #lobby .card.wl{max-height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+ .lcols{display:grid;grid-template-columns:clamp(260px,28%,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;min-height:0}
+ .lside{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:none}
+ .lside>*{flex:none}
+ #hostOnly{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px 26px 0;
+  scroll-padding:6px 0 30px;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
   -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
- #lobby #bGo,#lobby.solo #bGo{position:static;flex:none;width:100%;margin-top:0;min-height:48px;box-shadow:none;padding:0 8px;font-size:21px}
- #sideBt{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;flex:none;margin-top:auto}
- #sideBt .advb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:start;gap:2px 8px;width:auto;min-width:0;min-height:44px;margin:0;padding:4px 10px;text-align:left;font-size:var(--fs-s);line-height:1.15}
- #sideBt .advb svg{width:18px;height:18px;margin:0}
- #sideBt .advb small{display:none}
+ #sideBt{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:auto}
+ #sideBt .advb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;min-height:50px;padding:5px 12px;text-align:left;line-height:1.15}
+ #sideBt .advb svg{grid-row:1/span 2;width:20px;height:20px}
+ #sideBt .advb>span{align-self:end}#sideBt .advb>span:last-of-type:has(+small:empty){grid-row:1/span 2;align-self:center}
+ #sideBt .advb small{grid-column:2;align-self:start;margin:0;padding:0;text-align:left;font-size:12px;line-height:1.25}
+ #bGo{width:100%;min-height:58px;padding:0 8px}
+ .tonite{display:block}
+}
+/* a computer, or a tablet lying down */
+@media (min-width:900px) and (min-height:501px){
+ #lobby .card.wl{width:min(1160px,100%);gap:18px}
+ .lhead{padding-bottom:12px}
+ #lobby:not(.solo) .lside #pbox{flex:0 1 auto;min-height:96px;overflow:auto;scrollbar-width:thin}
+}
+@media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
+ #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr}
+ #hostOnly>.rohint,#hostOnly>#mapsec,#hostOnly>.advb{grid-column:1/-1}
+ #hostOnly>#psec{grid-column:1}#hostOnly>#gsec{grid-column:1}#hostOnly>#monsec{grid-column:2;grid-row:3/span 2}
+ #hostOnly>#mapsec{grid-row:2}#hostOnly>#psec{grid-row:3}#hostOnly>#gsec{grid-row:4;align-self:start}
+}
+/* a computer with a low window: with people here the picture of tonight gives them its room */
+@media (min-width:900px) and (min-height:501px) and (max-height:860px){#lobby:not(.solo) .tonite{display:none}}
+
+/* a phone held sideways: tighter, and the choices are one flat list without cards */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby .card.wl{width:min(1000px,100%)}
+ .lcols{grid-template-columns:clamp(176px,29%,260px) minmax(0,1fr);gap:16px;height:100%}
+ .lside{gap:8px;height:100%}
+ #hostOnly{height:100%;gap:10px}
+ #lobby:not(.solo) .lside #pbox{flex:1 1 auto}
+ #bGo{min-height:48px;font-size:21px}
+ #sideBt .advb{min-height:44px;padding:4px 10px;font-size:var(--fs-s)}#sideBt .advb svg{width:18px;height:18px}
+ #lobby:not(.solo) .tonite{display:none}
+ .tonite{flex:1 1 0;min-height:0}
  /* with friends the people need the room: the two side by side, a picture over one short word */
+ #lobby:not(.solo) #sideBt{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
  #lobby:not(.solo) #sideBt .advb{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:3px;min-height:46px;padding:4px 2px;text-align:center}
+ #lobby:not(.solo) #sideBt .advb small{display:none}
+ #lobby:not(.solo) #sideBt .advb svg,#lobby:not(.solo) #sideBt .advb>span{grid-row:auto;align-self:auto}
  #lobby:not(.solo) #sideBt .advb>span{font-size:0;line-height:0}
  #lobby:not(.solo) #sideBt .advb>span::before{font-size:13px;line-height:1}
  #lobby:not(.solo) #sideBt #bAdv>span::before{content:'Advanced'}
  #lobby:not(.solo) #sideBt #bPre>span::before{content:'Saved'}
- /* alone there is room to say what the advanced options are set to */
- #lobby.solo #sideBt{grid-template-columns:minmax(0,1fr)}
- #lobby.solo #sideBt .advb{min-height:50px}
- #lobby.solo #sideBt .advb small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;grid-column:2;margin:0;text-align:left;white-space:normal;font-size:12px;line-height:1.25}
- /* every row: what it is on the left, a choice that is easy to hit on the right, and room between the two */
- #lobby #hostOnly .f:not([hidden]),#lobby #hostOnly .tog:not([hidden]){min-height:44px}
- #lobby #hostOnly .seg.step .sa,#lobby #hostOnly .seg.step>button[data-v]{min-height:40px}
- #lobby #hostOnly .seg.step .sa{min-width:44px}
- #lobby #hostOnly .mapd{margin:0;padding:0 0 4px;font-size:12.5px;line-height:1.25}
- #advO .f:not([hidden]),#advO .tog:not([hidden]){min-height:42px}
- #advO>section>h3{padding:8px 0 4px}
- #advO{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:20px}
 }
 @media (max-height:360px) and (min-aspect-ratio:4/5){
  #lobby .lside #lnote{display:none}
- #lobby.solo #sideBt .advb small{-webkit-line-clamp:1}
 }
-@media (max-height:310px) and (min-aspect-ratio:4/5){
- #lobby .lside{gap:6px}#lobby .lside #roleRow>span{display:none}#lobby .lside #pbox{min-height:0}
+/* the lowest: alone, the picture gives way to the buttons */
+@media (max-height:350px) and (min-aspect-ratio:4/5){
+ #lobby .lside{gap:6px}#lobby .lside #pbox{min-height:0}
+ #sideBt{gap:6px}
+}
+
+/* ---------- one column: everything in order, Start pinned to the bottom edge over the list, lifted off it by a shadow ---------- */
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ .lcols{display:flex;flex-direction:column;gap:12px}.lside{display:contents}
+ #codeRow{order:1}#roleRow{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}
+ #bGo{order:6;position:sticky;bottom:calc(6px + var(--sb));z-index:2;min-height:54px;box-shadow:0 -12px 18px 8px rgba(5,7,6,.92)}
+ #lobby{scroll-padding:10px 0 96px}
+}
+/* phones, both ways: no cards round the choices, the width is theirs */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
+ #hostOnly>section{background:none;border:0;padding:0;gap:9px}
+ #hostOnly>section>h3{display:none}
+ #hostOnly>#monsec>h3{display:block;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);padding:8px 0 0}
+ .lopts h3{font-size:19px}.lopts>section{padding:10px 12px 12px;gap:10px}
+}
+
+/* ---------- Advanced options: Done and Reset stay, the options scroll under them ---------- */
+#adv{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.card.advc{width:min(1160px,100%);height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);container:adv/inline-size}
+#advO{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 6px 26px 0;scroll-padding:6px 0 30px;
+ scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
+ -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+@container adv (min-width:720px){
+ #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a" "r f"}
+ #advNight{grid-area:n}#amtsec{grid-area:a}#advRules{grid-area:r;align-self:start}#advFind{grid-area:f}
+}
+@container adv (min-width:1000px){
+ #advO{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"n a f" "r a f"}
+ #amtsec,#advFind{align-self:start}
 }

@@ -24,6 +24,7 @@ function modesUI(c, al) {
   $('modeD').textContent = M.d;
   /* the one choice that belongs to this mode, always in the same place (Escape has none) */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
+  { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);

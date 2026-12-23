@@ -1,0 +1,146 @@
+/* ===== Choices as buttons with pictures (docs/work/setup-tiles.md; owner messages 142 to 145) =====
+   For any screen. A row of choices is a .tl with a button[data-v] for each; the chosen one has aria-pressed=true.
+     .tl.sym   a symbol over one or two words            .tl.pic   a small drawn scene with its name under it
+     .tl.num   plain chips (numbers, short words)        .tl.find  things that are each on or off
+     .tog      a switch, with a symbol (.tm) in front    .mown     what belongs to the choice above it
+   In a button: the drawing (svg.ti, svg.land), the name (span.tn), a small line (small). 94g-setup-art.js draws them and
+   turns a plain row into tiles. How many stand beside each other goes by the room the row has (its section, .osec, is a
+   container), never by the screen: --n of them, or all in one row when --n is not set. */
+.osec{container:osec/inline-size}
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;min-width:0}
+.tl>button{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;min-height:44px;padding:7px 3px;
+ border:1px solid rgba(236,229,214,.16);border-radius:8px;background:linear-gradient(180deg,rgba(255,248,235,.065),rgba(255,248,235,.02));color:var(--ink);
+ font-size:14px;line-height:1.12;text-align:center;transition:border-color .15s,background .15s,color .15s,transform .15s var(--ease)}
+.tl .tn{max-width:100%;text-wrap:balance}
+.tl small{display:block;font-size:12px;line-height:1.1;color:var(--dim)}
+.ti,.tm{display:block;flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ti.wide{width:42px}.ti.mode{width:62px;height:40px}
+.ti .f{fill:currentColor}.ti .e,.ti .ef,.tm .e{stroke:var(--em)}.ti .ef,.land .ef{fill:var(--em)}
+.ti .gh{opacity:.42}
+.ti .f path,.ti .f circle,.ti .ef path,.ti .ef circle{stroke-width:.6}
+.tl>button:hover:not(:disabled){border-color:rgba(232,105,43,.75);background:linear-gradient(180deg,rgba(232,105,43,.12),rgba(255,248,235,.02))}
+.tl>button:active:not(:disabled){transform:scale(.965)}
+.tl>button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;z-index:1}
+/* the chosen one: an ember frame and light, and a tick in its corner */
+.tl:not(.find)>button[aria-pressed=true]{border-color:var(--em);color:#fff;background:radial-gradient(120% 100% at 50% 0%,rgba(232,105,43,.36),rgba(232,105,43,.1) 75%);box-shadow:inset 0 0 0 1px var(--em),0 4px 18px rgba(232,105,43,.16)}
+.tl:not(.find)>button[aria-pressed=true] small{color:#e9c9b4}
+.tl.sym>button[aria-pressed=true]::after,.tl.pic>button[aria-pressed=true]::after{content:"";position:absolute;right:-1px;top:-1px;width:19px;height:19px;border-radius:0 8px 0 9px;
+ background:var(--em) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23160802' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.500 4 4 8-8.500'/%3E%3C/svg%3E") center/13px no-repeat}
+/* plain chips: the chosen one is filled */
+.tl.num>button{font-size:15px;padding:4px 2px;white-space:nowrap}
+.tl.num:not(.find)>button[aria-pressed=true]{background:var(--em);color:#160802;font-weight:600;box-shadow:0 4px 18px rgba(232,105,43,.2)}
+.tl.num:not(.find)>button[aria-pressed=true]:focus-visible,.tl>button[aria-pressed=true]:focus-visible{outline-color:var(--ink)}
+
+/* pictures: the scene fills the button, the name stands on the dark at its foot */
+.tl.pic>button{align-content:stretch;grid-template-rows:auto auto;gap:0;padding:0 0 6px;overflow:hidden;background:#0b110f}
+.land{display:block;width:100%;height:auto;aspect-ratio:120/66;background:linear-gradient(#182b31,#2c4242 78%);border-radius:7px 7px 0 0;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tl.pic .tn{padding:5px 3px 0}
+.land .l1{fill:#24393a}.land .l2{fill:#142422}.land .l3{fill:#080f0d}.land .l3s{stroke:#080f0d;stroke-width:1.5}
+.land .l4{stroke:#a8a38f;stroke-width:1.1;opacity:.75}.land .riv{fill:#7f979a;opacity:.75}.land .mist{fill:#b9c9c4;opacity:.13}
+.tl.pic>button:not([aria-pressed=true]) .land{filter:saturate(.7) brightness(.86)}
+.tl.pic>button:hover:not(:disabled) .land{filter:none}
+
+/* things to find: lit when they are out there, crossed out and dark when they are not */
+.tl.find{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+.tl.find>button{font-size:12.5px;min-height:70px;padding:8px 3px 7px;align-content:start}
+.tl.find .ti{width:30px;height:30px}
+.tl.find>button[aria-pressed=true]{border-color:rgba(236,229,214,.34);background:radial-gradient(110% 90% at 50% 12%,rgba(236,229,214,.17),rgba(236,229,214,.04) 80%)}
+.tl.find>button[aria-pressed=true]::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 7px var(--em)}
+.tl.find>button[aria-pressed=false]{border-style:dashed;background:none;color:var(--dim)}
+.tl.find>button[aria-pressed=false] .ti{opacity:.4}
+.tl.find>button[aria-pressed=false] .tn{text-decoration:line-through;text-decoration-color:rgba(236,229,214,.45)}
+.tl.find>button[aria-pressed=false]::after{content:"";position:absolute;left:50%;top:22px;width:38px;height:2px;border-radius:1px;background:var(--dim);transform:translateX(-50%) rotate(-38deg)}
+#opts{display:grid;gap:11px}#opts .igrp{display:grid;gap:6px}
+#opts h4{font:600 12px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin:0}
+
+/* ---------- a row: what it is, then its choices; beside each other where there is room ---------- */
+.lopts .f,#roleRow{gap:6px}
+.lopts .f>span,#roleRow>span{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:14px;line-height:1.15}
+.tm{width:18px;height:18px;opacity:.85}
+.lopts .tog{gap:11px;min-height:50px;padding:5px 0;border-bottom:0;font-size:15px}.lopts .tog>span{flex:1;min-width:0}
+.lopts .tog .tm{width:23px;height:23px;opacity:1}.lopts .tog[aria-pressed=false] .tm{color:var(--dim);opacity:.7}
+.lopts .tog small,.fhint,#lateWhy{font-size:12.5px;line-height:1.3;color:var(--dim);margin:1px 0 0}
+.tog.na{opacity:.5}
+.mapd{font-size:14px;line-height:1.3;color:var(--dim);margin:0}
+/* the chosen mode in a line, and the one choice that belongs to it, tied to the modes by an ember edge */
+.mown{display:grid;gap:8px;padding:9px 12px 10px;border-left:3px solid var(--em);border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(232,105,43,.13),rgba(232,105,43,.03))}
+.mown .mapd{color:var(--ink)}
+.mown.new{animation:mownIn .9s var(--ease)}
+@keyframes mownIn{0%{background-color:rgba(232,105,43,.42)}100%{background-color:transparent}}
+.mown.new>.f{animation:mownRow .35s var(--ease) both}@keyframes mownRow{from{opacity:0;transform:translateY(-6px)}}
+
+/* how many beside each other. The five modes and lands on narrow screens: three, then two wider ones */
+#sMode,#sMap{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}
+#sMode>button,#sMap>button{grid-column:span 2}#sMode>button:nth-child(n+4),#sMap>button:nth-child(n+4){grid-column:span 3}
+#sMap>button:nth-child(n+4) .land{aspect-ratio:120/43;object-fit:cover}
+#sMode small{display:none}
+.tl[style*="--n"],#sLen,#sMax,#sGoals{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#sLen{--n:5}#sMax{--n:6}#sGoals{--n:4}
+@container osec (min-width:330px){#sGoals{--n:8}}
+@container osec (min-width:430px){
+ #sMode,#sMap{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #sMode>button:nth-child(n),#sMap>button:nth-child(n){grid-column:auto}#sMap>button:nth-child(n) .land{aspect-ratio:120/62}
+ #sMax{--n:11}
+}
+@container osec (min-width:600px){
+ #sMode small{display:block}#sMode>button{padding:10px 4px 9px}
+ #mapsec>.f:not([hidden]),.mown>.f:not([hidden]){grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
+ #mapsec>.mapd{margin:-5px 0 0 108px}
+ .mown{margin-left:108px}.mown>.f:not([hidden]){grid-template-columns:86px minmax(0,1fr)}
+ #sLen{--n:10}
+}
+@container osec (min-width:600px) and (max-width:680px){#sLen>button{font-size:13.5px}}
+/* how much of everything: the name with its symbol, then five small piles */
+#amts{display:grid;gap:9px}
+#amts .tl{gap:5px}#amts .tl>button{gap:2px;font-size:12.5px;padding:3px 1px 4px;min-height:46px}#amts .ti{width:22px;height:22px}
+#amts .f>span{color:var(--ink)}
+@container osec (min-width:330px){#amts .f{grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}}
+#gName{width:100%;min-width:0}
+/* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
+.solo .fr,#lobby:not(.solo) .al{display:none}
+.solo #sWho [data-v=ai]{order:-2}.solo #sWho [data-v=me]{order:-1}
+/* the monster's strength and the rest, folded in: one line that says what they are */
+.mmb{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:6px 12px;text-align:left;font-size:14px;line-height:1.2;color:var(--dim)}
+.mmb svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.mmb[aria-expanded=true] svg{transform:rotate(180deg)}
+#monMore:not([hidden]){display:grid;gap:11px}
+#sTough small{white-space:nowrap}
+
+/* ---------- somebody who only looks: the same screen, plainly the host's ---------- */
+.rohint{padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:14px;line-height:1.25}
+.vh .rohint{padding:6px 12px}
+.ro button{cursor:default}
+.ro .tl:not(.find)>button:not([aria-pressed=true]){opacity:.38;background:none}
+.ro .tl:not(.find)>button[aria-pressed=true],.ro .tl.num:not(.find)>button[aria-pressed=true]{border-color:rgba(236,229,214,.5);background:rgba(236,229,214,.13);color:var(--ink);box-shadow:none}
+.ro .tl>button[aria-pressed=true]::after{filter:grayscale(1) brightness(1.5)}
+.ro .tog>i{opacity:.55}
+
+/* ---------- tonight in one picture ---------- */
+.tonite{position:relative;overflow:hidden;border-radius:8px;border:1px solid rgba(236,229,214,.16);background:#0b110f}
+.tnp{position:relative}.tnp .land{border-radius:0;aspect-ratio:120/64;transition:filter .4s}
+.tnp::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#0b110f)}
+.tnt{position:relative;display:grid;gap:2px;padding:0 14px 12px;margin-top:-12px;z-index:1}
+.tnt b{font:400 23px/1.1 var(--serif);color:#fff;text-shadow:0 1px 6px #000}.tnt span{font-size:14px;line-height:1.3;color:var(--dim)}
+.tonite[data-d="0"] .land{filter:brightness(1.35)}.tonite[data-d="2"] .land{filter:brightness(.66)}.tonite[data-d="3"] .land{filter:brightness(.36)}
+.tnp i{position:absolute;inset:0}
+.tonite[data-w="2"] .tnp i,.tonite[data-w="3"] .tnp i{background:repeating-linear-gradient(104deg,transparent 0 7px,rgba(200,220,226,.2) 7px 8px,transparent 8px 13px)}
+.tonite[data-w="4"] .tnp i{background:linear-gradient(transparent 20%,rgba(190,205,202,.42) 62%,rgba(190,205,202,.2))}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .tonite{display:grid}.tnp,.tnp .land{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.tnp::after{inset:0;background:linear-gradient(transparent 10%,rgba(8,13,11,.93) 70%)}
+ .tnt{align-self:end;margin:0;padding:0 11px 8px;gap:1px}.tnt b{font-size:19px}.tnt span{font-size:12.5px;line-height:1.25;color:#c4bdac}
+}
+
+/* ---------- phones: a little smaller, never under 12px and 40px ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
+ .tl{gap:6px}.tl>button{font-size:13px;gap:4px;padding:6px 2px}
+ .ti{width:25px;height:25px}.ti.wide{width:38px}.ti.mode{width:54px;height:35px}
+ .tl.num>button{min-height:42px;font-size:14.5px}
+ .lopts .f>span,#roleRow>span{font-size:13px}.tm{width:16px;height:16px}
+ .mapd,.mmb,.rohint{font-size:13px}.mown{padding:7px 10px 9px;gap:7px}
+ .lopts .tog{min-height:46px;font-size:14px}
+ .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
+ #amts .tl>button{font-size:12px;min-height:44px}
+}
+/* your wish beside the people here: low, the column is theirs */
+@media (max-height:500px) and (min-aspect-ratio:4/5){#roleRow{gap:4px}#roleRow .tl{gap:5px}#roleRow .tl>button{min-height:44px;gap:1px;padding:3px 1px;font-size:12px}#roleRow .ti{width:20px;height:20px}#roleRow>span{font-size:12px}}
+@media (max-height:350px) and (min-aspect-ratio:4/5){#roleRow>span{display:none}}
+@media (prefers-reduced-motion:reduce){.tl>button{transition:none}.mown.new,.mown.new>.f{animation:none}}

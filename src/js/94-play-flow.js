@@ -9,7 +9,7 @@
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
 const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars']]],
   ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches']]],
-  ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Utility', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['decoy', 'Heat decoys']]]];
+  ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Power items', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['decoy', 'Heat decoys']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
@@ -256,7 +256,7 @@ function askCode() {
   askCode.t = setTimeout(mine, 4000);
 }
 function useCode(c) { LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
-/* Players: 2 to 12, shown as the number with arrows either side */
+/* Players: 2 to 12 */
 for (let i = 2; i <= GAME_MAX; i++) { const b = el('button', null, i); b.dataset.v = i; b.setAttribute('aria-label', i + ' players'); $('sMax').append(b) }
 const tog = (id, v) => $(id).setAttribute('aria-pressed', !!v);
 const pressed = (id, v) => $(id).querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
@@ -268,6 +268,7 @@ function monWill(p) {
   return false;
 }
 function lobbyUI() {
+  setupArt();   // (the pictures: 94g-setup-art)
   const al = LB.host && LB.solo, c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
@@ -277,7 +278,7 @@ function lobbyUI() {
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al);
   $('whoL').textContent = al ? 'You play as' : 'Who plays it';
-  for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) $('sWho').querySelector(`[data-v=${v}]`).firstChild.textContent = al ? a : b;
+  for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   $('roleRow').hidden = al || who != 'rand';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
   /* an open game shares a link and shows no code; a private one keeps its code (Copy) and a link (Share) */
@@ -297,15 +298,15 @@ function lobbyUI() {
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
     const d = el('div', 'igrp'); d.append(el('h4', null, g));
-    const w = el('div', 'chips');
-    for (const [k, n] of L) { const b = el('button', 'ichip', n); b.dataset.k = k; b.onclick = () => { if (!LB.host) return; const it = {...SET.opt.items}; it[k] = it[k] === false; SET.opt = {...SET.opt, items: it}; svL() }; w.append(b) }
+    const w = el('div', 'tl find');
+    for (const [k, n] of L) { const b = el('button', 'ichip'); b.type = 'button'; b.dataset.k = k; b.innerHTML = itemArt(k); b.append(el('span', 'tn', n)); b.onclick = () => { if (!LB.host) return; const it = {...SET.opt.items}; it[k] = it[k] === false; SET.opt = {...SET.opt, items: it}; svL() }; w.append(b) }
     d.append(w); op.append(d);
   }
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host);
   document.querySelectorAll('#hostOnly section button:not(#bMon),#advO section button').forEach(b => b.disabled = !LB.host);
-  $('bAdvR').hidden = !LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
-  advSum(c, o);
+  $('bAdvR').hidden = !LB.host; $('roHint').hidden = $('roHint2').hidden = !!LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
+  advSum(c, o); toniteUI(c, o, max, who);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && (!LB.code || lost); $('bGo').textContent = lost ? 'Reconnecting...' : 'Start the night';
   /* the people here; with "Pick", the host taps who is the monster */
   lobWatch();   // who came or went since the last time (94b-modes-ui)
@@ -345,14 +346,14 @@ function lobbyUI() {
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
-const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)');
+const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)');   // (the same two in setup3-side.css)
 function placeCode() {
   const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
   if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
   else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
-  /* and Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
-  const b = $('sideBt'), l = $('hostOnly');
-  for (const id of ['bAdv', 'bPre']) if (side != ($(id).parentNode == b)) (side ? b : l).append($(id));
+  /* and in two columns Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
+  const b = $('sideBt'), l = $('hostOnly'), two = side || LOB_WIDE.matches;
+  for (const id of ['bAdv', 'bPre']) if (two != ($(id).parentNode == b)) (two ? b : l).append($(id));
 }
 /* and under Open games, Create one instead goes up beside Refresh: the list gets the room, and a line of news at the bottom
    covers nothing to tap */
@@ -361,7 +362,7 @@ function placeCreate() {
   if (side && b.parentNode != h) h.insertBefore(b, $('bRef')); else if (!side && b.parentNode == h) f.append(b);
 }
 const placeSide = () => { placeCode(); placeCreate() };
-LOB_SIDE.addEventListener?.('change', placeSide); placeSide();
+for (const q of [LOB_SIDE, LOB_WIDE]) q.addEventListener?.('change', placeSide); placeSide();
 /* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
    on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
    carries G.pids, so whoever hosts next can give people back their person. */
@@ -983,8 +984,8 @@ if (PARTY0 && !JOIN_LINK) {
 }
 
 /* ---------- compact option rows ----------
-   On a phone held sideways the game's options become one row each: the name, then the chosen value with arrows
-   either side (tap the value or an arrow to change it). The CSS decides when (.step); on bigger screens every choice shows. */
+   Settings on a small screen: a choice becomes one row, the name, then the chosen value with arrows either side (tap the
+   value or an arrow to change it). The CSS decides when (.step). (Game setup shows every choice: 94g-setup-art.) */
 function stepify(sg) {
   if (sg.dataset.st) return; sg.dataset.st = 1; sg.classList.add('step');
   /* numbers (.num) stop at the ends; the rest go round */
@@ -993,7 +994,6 @@ function stepify(sg) {
   sg.prepend(mk(-1)); sg.append(mk(1));
   sg.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.getAttribute('aria-pressed') == 'true' && getComputedStyle(sg.firstChild).display != 'none') { e.stopPropagation(); go(1) } }, true);
 }
-document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 
 /* ---------- advanced options ----------
    Create a game shows only the main options; the rest open over it in their own screen (#adv; Esc or Done closes it).
@@ -1001,7 +1001,7 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 /* the amounts that are not the usual ones, in words: '' when everything is normal or the row beside the map says it */
 const amtSum = o => { const a = amtUp({...o}); return amtAll(a) != 'x' ? '' : AMTS.filter(([k]) => a[k] != 2).map(([k, n]) => (a[k] == 4 ? 'a lot of' : a[k] ? AMT_N[a[k]].toLowerCase() : 'no') + ' ' + n.toLowerCase()).slice(0, 2).join(', ').replace(/^./, c => c.toUpperCase()) };
 function advSum(c, o) {
-  const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
+  const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what the toughness means: its life (40-sim MON_TOUGH) in shots and blows (MON_GUN, MON_MELEE), and that it holds for
      a monster played by a person too, unlike the AI monster row above it */

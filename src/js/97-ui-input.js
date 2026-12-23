@@ -23,7 +23,7 @@ function freePtr() {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && uiBlocked()) freePtr() });
 
 /* arrow keys inside dialogs and small screens: the same spatial focus moves as the controller's D-pad (padNav) */
-const NAV_ROOTS = ['dlg', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line'];
+const NAV_ROOTS = ['dlg', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line', 'adv', 'lobby'];
 addEventListener('keydown', e => {
   if (!/^Arrow/.test(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target;
