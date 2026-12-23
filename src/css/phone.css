@@ -67,7 +67,7 @@
  .choices{gap:10px}
  .choice{min-height:0;padding:12px 14px 14px;gap:4px}.choice svg{width:24px;height:24px;margin-bottom:2px}
  .choice b{font-size:20px}.choice span{font-size:13px;line-height:1.3}
- .solo{gap:12px}.solo .sm{min-height:44px;font-size:18px;padding:0 18px}.solo span{font-size:13px}
+ div.solo{gap:12px}div.solo .sm{min-height:44px;font-size:18px;padding:0 18px}div.solo span{font-size:13px}
  #nst{font-size:13px}
  #pJoin{justify-items:center}#pJoin>.vh{justify-self:stretch}
  #codeIn{height:62px;font-size:42px;max-width:300px}.jn{font-size:14px;min-height:20px;gap:6px}
@@ -80,11 +80,11 @@
  #lobby{padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));place-items:stretch;overflow:hidden}
  #lobby .card.wl{width:min(1080px,100%);height:100%;margin:0 auto;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
  .lhead{align-items:center;padding-bottom:6px;gap:12px}
- .ltit{display:flex;align-items:baseline;gap:10px;min-width:0}.ltit .eyebrow{margin:0;font-size:10px;white-space:nowrap}
+ .ltit{display:flex;align-items:baseline;gap:10px;min-width:0}.ltit .eyebrow{margin:0;font-size:12px;letter-spacing:.1em;white-space:nowrap}
  .lhead h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .codecard{padding:6px 8px 6px 12px;gap:8px}.codecard .dim{font-size:11px}#code{font-size:30px;letter-spacing:.12em}
  .codecard .sm{min-height:36px;padding:0 12px;font-size:14px}
- #pbox{flex:1 1 auto;min-height:34px;overflow:auto}#pbox h3{margin-bottom:2px;font-size:10px}#plist li{padding:4px 0;font-size:14px}.pn small{font-size:10px}
+ #pbox{flex:1 1 auto;min-height:34px;overflow:auto}#pbox h3{margin-bottom:2px;font-size:12px;letter-spacing:.1em}#plist li{padding:4px 0;font-size:14px}.pn small{font-size:12px}
  #lnote{font-size:12px;line-height:1.3}
  /* advanced options: the header stays, the options scroll */
  #adv{padding:calc(8px + var(--st)) calc(14px + var(--sr)) calc(8px + var(--sb)) calc(14px + var(--sl));align-items:start;grid-template-rows:minmax(0,1fr)}

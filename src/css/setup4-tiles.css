@@ -16,7 +16,7 @@
 .ti,.tm{display:block;flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ti.wide{width:42px}.ti.mode{width:62px;height:40px}
 .ti .f{fill:currentColor}.ti .e,.ti .ef,.tm .e{stroke:var(--em)}.ti .ef,.land .ef{fill:var(--em)}
-.ti .gh{opacity:.42}
+.ti .gh{opacity:.42}.ti .dm{opacity:.5}
 .ti .f path,.ti .f circle,.ti .ef path,.ti .ef circle{stroke-width:.6}
 .tl>button:hover:not(:disabled){border-color:rgba(232,105,43,.75);background:linear-gradient(180deg,rgba(232,105,43,.12),rgba(255,248,235,.02))}
 .tl>button:active:not(:disabled){transform:scale(.965)}
@@ -41,23 +41,31 @@
 .tl.pic>button:hover:not(:disabled) .land{filter:none}
 
 /* things to find: lit when they are out there, crossed out and dark when they are not */
-.tl.find{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+.tl.find{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
 .tl.find>button{font-size:12.5px;min-height:70px;padding:8px 3px 7px;align-content:start}
-.tl.find .ti{width:30px;height:30px}
+.tl.find .tn{text-wrap:wrap}.tl.find .ti{width:30px;height:30px}
 .tl.find>button[aria-pressed=true]{border-color:rgba(236,229,214,.34);background:radial-gradient(110% 90% at 50% 12%,rgba(236,229,214,.17),rgba(236,229,214,.04) 80%)}
 .tl.find>button[aria-pressed=true]::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 7px var(--em)}
 .tl.find>button[aria-pressed=false]{border-style:dashed;background:none;color:var(--dim)}
 .tl.find>button[aria-pressed=false] .ti{opacity:.4}
 .tl.find>button[aria-pressed=false] .tn{text-decoration:line-through;text-decoration-color:rgba(236,229,214,.45)}
 .tl.find>button[aria-pressed=false]::after{content:"";position:absolute;left:50%;top:22px;width:38px;height:2px;border-radius:1px;background:var(--dim);transform:translateX(-50%) rotate(-38deg)}
-#opts{display:grid;gap:11px}#opts .igrp{display:grid;gap:6px}
+/* the groups stand beside each other where they fit: the weapons first, then two pairs of groups */
+#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 7px}#opts .igrp{display:grid;gap:6px;align-content:start;grid-column:1/-1}
+#opts .igrp .find{grid-template-columns:repeat(4,minmax(0,1fr))}
+#opts .igrp:nth-child(2),#opts .igrp:nth-child(3){grid-column:span 2}#opts .igrp:nth-child(2) .find,#opts .igrp:nth-child(3) .find{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container osec (min-width:350px){
+ #opts{grid-template-columns:repeat(5,minmax(0,1fr))}#opts .igrp .find{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #opts .igrp:nth-child(2n){grid-column:span 2}#opts .igrp:nth-child(2n) .find{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #opts .igrp:nth-child(2n+3){grid-column:span 3}#opts .igrp:nth-child(2n+3) .find{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 #opts h4{font:600 12px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin:0}
 
 /* ---------- a row: what it is, then its choices; beside each other where there is room ---------- */
 .lopts .f,#roleRow{gap:6px}
 .lopts .f>span,#roleRow>span{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:14px;line-height:1.15}
 .tm{width:18px;height:18px;opacity:.85}
-.lopts .tog{gap:11px;min-height:50px;padding:5px 0;border-bottom:0;font-size:15px}.lopts .tog>span{flex:1;min-width:0}
+.lopts .tog{gap:11px;min-height:50px;padding:5px 0;border-bottom:0;font-size:15px}.lopts .tog>span{flex:1;min-width:0}.lopts .tog+.tog{margin-top:-8px}
 .lopts .tog .tm{width:23px;height:23px;opacity:1}.lopts .tog[aria-pressed=false] .tm{color:var(--dim);opacity:.7}
 .lopts .tog small,.fhint,#lateWhy{font-size:12.5px;line-height:1.3;color:var(--dim);margin:1px 0 0}
 .tog.na{opacity:.5}
@@ -76,25 +84,30 @@
 #sMode small{display:none}
 .tl[style*="--n"],#sLen,#sMax,#sGoals{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 #sLen{--n:5}#sMax{--n:6}#sGoals{--n:4}
-@container osec (min-width:330px){#sGoals{--n:8}}
+@container osec (min-width:400px){#sGoals{--n:8}}
 @container osec (min-width:430px){
  #sMode,#sMap{grid-template-columns:repeat(5,minmax(0,1fr))}
  #sMode>button:nth-child(n),#sMap>button:nth-child(n){grid-column:auto}#sMap>button:nth-child(n) .land{aspect-ratio:120/62}
- #sMax{--n:11}
+ .mown>.f:not([hidden]){grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px}
 }
+@container osec (min-width:510px){#sMax{--n:11}}
+@container osec (min-width:430px) and (max-width:489px){#sGoals{--n:4}}
 @container osec (min-width:600px){
  #sMode small{display:block}#sMode>button{padding:10px 4px 9px}
- #mapsec>.f:not([hidden]),.mown>.f:not([hidden]){grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
+ #mapsec>.f:not([hidden]){grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
  #mapsec>.mapd{margin:-5px 0 0 108px}
- .mown{margin-left:108px}.mown>.f:not([hidden]){grid-template-columns:86px minmax(0,1fr)}
- #sLen{--n:10}
+ .mown{margin-left:108px}.mown>.f>span{min-width:76px;white-space:nowrap}
 }
-@container osec (min-width:600px) and (max-width:680px){#sLen>button{font-size:13.5px}}
+@container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
+@container osec (max-width:375px){#sWx{gap:5px}#sWx>button{font-size:12.5px;padding-inline:0}}
+#lateWhy{margin:-9px 0 2px 34px}
 /* how much of everything: the name with its symbol, then five small piles */
 #amts{display:grid;gap:9px}
-#amts .tl{gap:5px}#amts .tl>button{gap:2px;font-size:12.5px;padding:3px 1px 4px;min-height:46px}#amts .ti{width:22px;height:22px}
+#amts .tl{gap:4px}#amts .tl>button{gap:2px;font-size:12.5px;padding:3px 1px 4px;min-height:46px}#amts .ti{width:22px;height:22px}
 #amts .f>span{color:var(--ink)}
-@container osec (min-width:330px){#amts .f{grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}}
+@container osec (min-width:320px){#amts .f{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#amts .f>span{font-size:13px;gap:5px}}
+@container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}
+#amts .tl>button::after{width:14px;height:14px;background-size:10px}
 #gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
 .solo .fr,#lobby:not(.solo) .al{display:none}
@@ -109,7 +122,7 @@
 .rohint{padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:14px;line-height:1.25}
 .vh .rohint{padding:6px 12px}
 .ro button{cursor:default}
-.ro .tl:not(.find)>button:not([aria-pressed=true]){opacity:.38;background:none}
+.ro .tl:not(.find)>button:not([aria-pressed=true]){opacity:.5;background:none}
 .ro .tl:not(.find)>button[aria-pressed=true],.ro .tl.num:not(.find)>button[aria-pressed=true]{border-color:rgba(236,229,214,.5);background:rgba(236,229,214,.13);color:var(--ink);box-shadow:none}
 .ro .tl>button[aria-pressed=true]::after{filter:grayscale(1) brightness(1.5)}
 .ro .tog>i{opacity:.55}
@@ -142,5 +155,5 @@
 }
 /* your wish beside the people here: low, the column is theirs */
 @media (max-height:500px) and (min-aspect-ratio:4/5){#roleRow{gap:4px}#roleRow .tl{gap:5px}#roleRow .tl>button{min-height:44px;gap:1px;padding:3px 1px;font-size:12px}#roleRow .ti{width:20px;height:20px}#roleRow>span{font-size:12px}}
-@media (max-height:350px) and (min-aspect-ratio:4/5){#roleRow>span{display:none}}
+@media (max-height:350px) and (min-aspect-ratio:4/5){#roleRow>span{display:none}#roleRow .tl>button{min-height:40px;padding:1px}#roleRow .ti{width:18px;height:18px}}
 @media (prefers-reduced-motion:reduce){.tl>button{transition:none}.mown.new,.mown.new>.f{animation:none}}

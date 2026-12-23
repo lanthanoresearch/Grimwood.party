@@ -1,7 +1,7 @@
 /* ===== Setting up a game: every choice is a button with a picture (docs/work/setup-tiles.md, owner messages 142 to 145) =====
    One place for the drawings. The markup keeps its plain rows (<div class="seg" id="sWx"> with a <button data-v> each);
    setupArt() turns every row of the setup and of Advanced options into tiles: the picture first, then the name (.tn).
-   A row that has no drawings here becomes plain chips, so a new row needs one line in SETUP_ART and nothing else.
+   A row that has no drawings here becomes plain chips, so a new row needs one line in setupArtList() and nothing else.
    How the tiles look: src/css/setup4-tiles.css. Lines take the button's colour, .e is ember, .f is filled, .ef both. */
 const artSvg = (d, w = 24, h = 24, c = 'ti') => `<svg class="${c}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${d}</svg>`;
 
@@ -11,18 +11,18 @@ const artFir = (x, b, h) => { const r = n => n.toFixed(1), w = h * .21; return `
 const artFirs = (b, L) => L.map(([x, h]) => artFir(x, b, h)).join('');
 /* somebody standing, feet at (x, y) */
 const artMan = (x, y, s, c = 'f') => `<g class="${c}" transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-15" r="3"/><path d="M-2.200 0-3-5.500l-1.500-.3V-10q0-1.700 1.700-1.700h5.600Q4.500-11.700 4.500-10v4.200L3-5.500 2.200 0z"/></g>`;
-/* the thing in the trees: a hunched shape and two lit eyes */
-const artMon = (x = 0, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M2.500 21c.2-4.700 1.500-7.400 4.300-8.700C6 9.600 6.200 6.800 7.300 3.500l2 2.300a6.500 6.500 0 0 1 5.400 0l2-2.300c1.100 3.300 1.300 6.100.5 8.800 2.800 1.300 4.100 4 4.300 8.700"/><path class="ef" d="m8.500 9 2.600 1.300-2 .8zM15.500 9l-2.600 1.300 2 .8z"/></g>`;
+/* the thing in the trees: long arms, high shoulders, two lit eyes */
+const artMon = (x = 0, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="f" stroke-width="0" d="M12 1.800c2.100 0 3.400 1.600 3.300 3.800-.1 1.300-.5 2.300-1.100 3.100 3.300.4 5.500 1.500 6.300 4.400.7 2.800.4 5.500 1.200 8.700l-1.500-1.500-.3 2-1.200-2-1 1.500c.1-3.400-.2-5.600-1-7.400-.3 2.500-.7 5-.4 8h-2.500l-.7-4.500h-2.200l-.7 4.500H7.700c.3-3-.1-5.500-.4-8-.8 1.800-1.100 4-1 7.400l-1-1.500-1.200 2-.3-2-1.500 1.500c.8-3.200.5-5.900 1.200-8.700.8-2.900 3-4 6.300-4.400-.6-.8-1-1.800-1.100-3.100C8.600 3.400 9.900 1.800 12 1.800z"/><path class="e" stroke="#e8692b" stroke-width="1.700" d="m9.900 4.700 1.200.9M14.100 4.700l-1.200.9"/></g>`;
 /* a pile of crates: how much there is, at a glance (none, 1, 3, 6, 10) */
 const artPile = n => { if (!n) return '<path stroke-dasharray="2.200 2.600" d="M8 13.500h8v7H8z"/>';
-  const k = [0, 4.6, 4.6, 4.6, 4.6][n], h = 4.4; let d = ''; for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) d += `M${(12 - (n - r) * k / 2 + i * k + .4).toFixed(1)} ${(20.5 - r * h - h + .4).toFixed(1)}h${k - .8}v${h - .8}h${-(k - .8)}z`; return `<path class="f" stroke-width="0" d="${d}"/>` };
+  const k = [0, 7, 6.4, 5.8, 5.6][n], h = [0, 7, 6.2, 5.6, 4.9][n]; let d = ''; for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) d += `M${(12 - (n - r) * k / 2 + i * k + .4).toFixed(1)} ${(20.5 - r * h - h + .4).toFixed(1)}h${k - .8}v${h - .8}h${-(k - .8)}z`; return `<path class="f" stroke-width="0" d="${d}"/>` };
 
 /* ---------- the five modes ---------- */
 const MODE_ART = {
   classic: `<path d="M5 33h46" opacity=".5"/><g class="gh">${artMan(8, 33, .95, '')}${artMan(18, 33, .95, '')}${artMan(38, 33, .95, '')}${artMan(48, 33, .95, '')}</g>${artMan(28, 33, 1.5, 'ef')}`,
-  night: `<g class="e"><path class="ef" d="M18 30a10 10 0 0 1 20 0z"/><path d="M28 15.500V9M17.500 19.500l-4.300-4.600M38.500 19.500l4.300-4.600"/></g><path class="f" stroke-width="0" d="${artFirs(33, [[5, 17], [11, 23], [16, 14], [41, 15], [46, 24], [52, 16]])}"/><path d="M3 33h50"/>`,
-  hunt: `${artMon(12, 5, 1.32)}<g class="e"><circle cx="28" cy="18" r="15"/><path d="M28 0v7M28 29v7M10 18h7M39 18h7"/></g>`,
-  reach: `<path class="f" stroke-width="0" d="${artFirs(33, [[5, 26], [12, 31], [18, 20], [38, 20], [44, 31], [51, 26]])}"/><path opacity=".7" d="M19 34c3.500-4 5.700-7 7-11M37 34c-3.500-4-5.700-7-7-11"/><g class="e"><path class="ef" d="M28 10.500c.5 2.300 3 3.500 3 6.300a3 3 0 0 1-6 0c0-1.500 1.200-2.400 1.700-3.500z"/><path d="M28 6V3M21.500 9l-2-2.200M34.500 9l2-2.200"/></g>`,
+  night: `<g class="e"><path class="ef" d="M18 30a10 10 0 0 1 20 0z"/><path d="M28 15.500V9M17.500 19.500l-4.300-4.600M38.500 19.500l4.300-4.600"/></g><path class="f dm" stroke-width="0" d="${artFirs(33, [[5, 17], [11, 23], [16, 14], [41, 15], [46, 24], [52, 16]])}"/><path d="M3 33h50"/>`,
+  hunt: `${artMon(14.300, 6, 1.14)}<g class="e"><circle cx="28" cy="18" r="16"/><path d="M28 0v6M28 32v4M10 18h6M40 18h6"/></g>`,
+  reach: `<path class="f dm" stroke-width="0" d="${artFirs(33, [[5, 26], [12, 31], [18, 20], [38, 20], [44, 31], [51, 26]])}"/><path opacity=".7" d="M19 34c3.500-4 5.700-7 7-11M37 34c-3.500-4-5.700-7-7-11"/><g class="e"><path class="ef" d="M28 10.500c.5 2.300 3 3.500 3 6.300a3 3 0 0 1-6 0c0-1.500 1.200-2.400 1.700-3.500z"/><path d="M28 6V3M21.500 9l-2-2.200M34.500 9l2-2.200"/></g>`,
   obj: `<path d="M16 6h24v28H16zM23 6V3h10v3"/><g class="e" stroke-width="2.200"><path d="m20 13 2 2 3.500-4M20 21l2 2 3.500-4"/></g><path d="M29.500 13.500H36M29.500 21.500H36M29.500 29H36M20.500 27.500h3.500v3h-3.500z"/>`,
 };
 
@@ -37,7 +37,7 @@ const LAND_ART = [
   `${LAND_SKY(34, 16, 7.500)}<path class="l1" d="M0 44q24-9 52-3t68-5v30H0z${artFirs(42, [[100, 11], [106, 14], [112, 10]])}"/><path class="l2" d="M0 53q34-7 66-2t54-4v19H0z"/><path class="l2" d="M85.500 53c.8-6 .5-9 .5-12h2.500c0 4 .2 7 1 12z"/><path class="l2" d="M87 24c7 0 11 4 11 9s-5 9-11 9-11-4-11-9 4-9 11-9z"/><path class="l4" d="${artGrass(2, 120, 66, 17, 4.200)}"/><path class="l3s" d="${artGrass(0, 120, 66, 12, 2.900)}"/>`,
   `${LAND_SKY(74, 14)}<path class="l1" d="${artFirs(48, artRow(8, -2, 56, 18, 28, 2))}M0 46q60-6 120 0v20H0z"/><path class="l2" d="M0 54q70-6 120-1v13H0z"/><path class="riv" d="M70 49c-8 3 5 5-4 8s-8 4-16 9h26c0-5 4-6 6-9s-8-4-8-8z"/><path class="l3" d="${artFirs(67, [[3, 56], [16, 48], [29, 56], [42, 36]])}"/><path class="l4" d="${artGrass(86, 120, 66, 15, 4)}"/>${artHouse(104, 53, .62)}`,
   `${LAND_SKY(26, 14)}<path class="l1" d="M0 46q60-7 120-1v21H0z${artFirs(46, [[4, 13], [10, 17], [16, 12], [112, 15], [118, 12]])}"/><g transform="translate(82 49)"><path class="l3" d="M-17 0v-14l6-9H11l6 9V0z"/><path class="l4" d="M-19-13.500l7-11H12l7 11M-6 0v-11H6V0M-6-11 6 0M6-11-6 0"/><path class="ef" stroke-width="0" d="M-2.500-19h5v4h-5z"/></g><path class="l2" d="M0 52q60-5 120-1v15H0z"/><path class="l4" d="M44 66 56 51M58 66l4-15M72 66l-3-15M86 66 76 51M100 66 83 51M114 66 90 51"/><path class="l4" d="M0 52h42M0 57h40M5 48v14M17 48v14M29 48v14M40 48v13"/>`,
-].map(d => artSvg(d, 120, 66, 'land'));
+].map(d => artSvg(d, 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"'));
 const landArt = i => LAND_ART[i] || LAND_ART[1];
 
 /* ---------- symbols (the achievements' and the hands' own drawings where there is one already) ---------- */
@@ -58,10 +58,10 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sWho: {rand: S(A.dice), me: S(A.person).replace('"ti"', '"ti fr"') + S(artMon()).replace('"ti"', '"ti al"'), pick: S('<path d="M9 12.500V5a1.600 1.600 0 0 1 3.200 0v6M12.200 11V9.500a1.500 1.500 0 0 1 3 0v2M15.200 11.500v-1a1.500 1.500 0 0 1 3 0V15c0 3.700-2 6-5.400 6-2.700 0-4-1.200-5.300-3.500l-2.400-4a1.400 1.400 0 0 1 2.300-1.500L9 14"/>'), ai: S('<rect x="6" y="6" width="12" height="12" rx="2.500"/><path d="M9.500 6V3M14.500 6V3M9.500 21v-3M14.500 21v-3M6 9.500H3M6 14.500H3M21 9.500h-3M21 14.500h-3"/><path class="ef" d="M9.200 11h1.300M13.500 11h1.300" stroke-width="2.200"/>').replace('"ti"', '"ti fr"') + S(run).replace('"ti"', '"ti al"')},
     sMon: [, S(artMon()), wide(artMon(0, 2.500, .88) + artMon(15.500, 2.500, .88))],
     sTough: [claws(1), claws(2), claws(3), S(A.skull)],
-    sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S(A.jaw)],
+    sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S('<path class="ef" d="M3 7.500l7.800 5.300-5.300 2.700zM21 7.500l-7.800 5.300 5.300 2.700z"/>')],
     sVis: {1: S(A.people), 0: S(A.lock)},
     /* less and less moon */
-    sDark: [S('<circle class="f" cx="12" cy="12" r="5"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>'), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path d="M12 4.500a7.500 7.500 0 1 0 7.500 7.500A8.500 8.500 0 0 1 12 4.500z" opacity="0"/><path class="f" d="M15.500 18.500a7.500 7.500 0 1 1 0-13 7.600 7.600 0 1 0 0 13z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
+    sDark: [S('<circle class="f" cx="12" cy="12" r="5"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>'), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
     sSea: [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')],
     sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],

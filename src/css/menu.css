@@ -135,7 +135,7 @@ button:disabled{cursor:default}
 .choice b{font:400 26px/1.05 var(--serif)}.choice span{color:var(--dim);font-size:15px;line-height:1.35}
 .choice:hover:not(:disabled),.choice:focus-visible{border-color:var(--em);transform:translateY(-2px);background:linear-gradient(180deg,rgba(232,105,43,.12),rgba(255,248,235,.02))}
 .choice:disabled>*{opacity:.42}.choice:disabled{border-style:dashed}
-.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.solo .sm{min-height:52px;font:400 20px/1 var(--serif);padding:0 22px}.solo span{font-size:15px}
+div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{min-height:52px;font:400 20px/1 var(--serif);padding:0 22px}div.solo span{font-size:15px}
 #nst{color:var(--dim);font-size:15px}
 #codeIn{font:400 64px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase;text-align:center;height:96px;padding:0 0 0 .3em;max-width:420px;justify-self:center}
 .jn{min-height:28px;display:grid;gap:10px;justify-items:center;text-align:center;font-size:16px}
@@ -161,7 +161,7 @@ button:disabled{cursor:default}
 #code{font:400 60px/1 var(--serif);letter-spacing:.14em;user-select:text;-webkit-user-select:text;color:#fff}
 #pbox h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 #plist{display:grid;margin:0;padding:0;list-style:none}#plist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(236,229,214,.1);animation:up .3s var(--ease) both}
-.pn small{margin-left:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
+.pn small{margin-left:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
 #bGo{min-height:62px;font-size:28px}
 .og{min-width:0}
 #adv{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605}

@@ -33,3 +33,23 @@ Put styles in a new file src/css/setup4-tiles.css and drawings in a new file src
 
 Owner message 145: keep the theme, the fonts and the layout he likes; pictures you understand at a glance instead of repeated text.
 Goggles are listed with the face things (glasses, masks), the helmet with the hats as the better one, marked as a power item.
+
+## How to use the tiles on another screen
+Classes: src/css/setup4-tiles.css (its first lines list them). Drawings: src/js/94g-setup-art.js.
+
+1. Write the row as a plain one; nothing about pictures goes in the page:
+   `<div class="f"><span>Season</span><div class="seg" id="sSea" role="group" aria-label="Season"><button data-v="0">Any</button>...</div></div>`
+   and give the section round it the class `osec` (rows count the room of their section, not of the screen).
+2. Give it drawings in `setupArtList()` under its id: `sSea: {0: artSvg(...), 1: ...}`, by the buttons' `data-v`.
+   It becomes `.tl.sym` (a symbol over a word); the lands are `.tl.pic` (a scene). A row without an entry becomes plain chips, `.tl.num`.
+   `setupArt()` turns every `.seg` in the setup and Advanced options into tiles; for another screen call `tileUp(row, {v: drawing})` once.
+   Season's drawings (`sSea`) are there already: adding the row is all it takes.
+3. Which one is chosen: `aria-pressed` as before (`pressed()` and `segV()` work on the ids). New words on a tile: `tileRename(b, words)`,
+   never `textContent`, or the drawing goes; its name: `tileName(b)`.
+4. How many beside each other: all in one row, or `style="--n:4"`; other numbers for more room with `@container osec (min-width:...)`.
+5. A drawing: `artSvg(paths, w, h, cls)`, 24 by 24, lines of 1.6 in the text's colour; class `f` filled, `e` a line in ember, `ef` filled in
+   ember, `gh` faint. One ember part in each says what it is about. Pieces to share: artFir, artMan, artMon, artHouse, artGrass, artPile.
+6. Things that are on or off: `.tl.find` with `aria-pressed`; `itemArt(k)` is the symbol of a thing to find. A switch: `.tog` with
+   `<svg class="tm">` in front of its words. What belongs to the choice above it: `.mown`.
+7. On a phone a tile is never under 40px and its words never under 12px: `scripts/test-side-setup.mjs` measures that on every screen
+   size for the setup; `scripts/shots-setup-tiles.mjs` makes the pictures.

@@ -22,7 +22,7 @@
 /* phones: the rows of people are a little lower */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
  #plist .pk{min-height:26px;padding:0 9px;font-size:12px}
- #plist .prow{min-height:36px}
+ #plist .prow{min-height:40px}
 }
 /* held sideways: the code is one line in the header, the note under the people goes (Who can join says the same), and
    with more than four people they sit two to a row */
@@ -30,19 +30,28 @@
  /* the code in the header (placeCode): one line, a small CODE in front of the letters */
  .lhead #codeRow{flex:none;margin-right:auto;margin-left:4px;padding:2px 4px 2px 10px;gap:10px}
  .lhead #codeRow>div{display:flex;align-items:baseline;gap:8px}
- .lhead #codeRow .dim{font:600 0/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}.lhead #codeRow .dim::before{content:'Code';font-size:10px}
+ .lhead #codeRow .dim{font:600 0/1 var(--sans);letter-spacing:.1em;text-transform:uppercase}.lhead #codeRow .dim::before{content:'Code';font-size:12px}
  .lhead #code{font-size:24px;letter-spacing:.1em}
- .lhead #bCopy{min-height:30px;padding:0 10px;font-size:13px}
+ .lhead #bCopy{min-height:40px;padding:0 10px;font-size:13px}
  .lhead .ltit{min-width:0;flex:0 1 auto}
  #plist.many li:has(.prow){padding:0}
  .lside:has(#bGo:not([hidden])) #lnote{display:none}
- #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+ #plist.many{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));column-gap:10px}
  #plist.many li{padding:2px 0;font-size:13px;line-height:19px;min-width:0}
  #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
  #plist.many li>.pm{font-size:0;flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
- #plist.many .prow{min-height:31px;padding:0}
+ #plist.many .prow{min-height:40px;padding:0}
  #plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
  #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+}
+/* an upright phone: the same two to a row from five people on */
+@media (max-width:620px) and (min-height:501px){
+ #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+ #plist.many li{min-width:0;font-size:14px}
+ #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
+ #plist.many li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.many .prow{min-height:40px;padding:0}#plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
+ #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
 }
 /* elsewhere the list goes two to a row from seven people on (the wishes and Make monster give way to a dot) */
 @media not all and (max-height:500px) and (min-aspect-ratio:4/5){
@@ -58,7 +67,7 @@
  .lhead{padding-bottom:4px}.lhead h2{font-size:20px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .advc .vh #bAdvR{min-height:36px;padding:0 10px;font-size:var(--fs-s)}
+ .advc .vh #bAdvR{min-height:40px;padding:0 10px;font-size:var(--fs-s)}
 }
 
 /* --- the woods are full: your place in line --- */
