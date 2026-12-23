@@ -488,6 +488,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **164.** And I could be wrong, like the monster's definitely killing people, but it seems like he always just kills them the same way. So just make sure AI, like hunters and different things, like they're not doing the game for you, they're not completing all the missions and stuff like that, and the monster isn't always killing the same way. Like everything should just be really good. Like obviously they're there for you, they're going to help you and stuff, but at the same time it is a game for you as well, and it matters what you're doing and stuff.
 
+**165.** Unlike Habit, where sometimes he just completely squeezes a person until he dies, or he like swipes their head off, or he pulls it off, or he squeezes them until it comes off, or he pulls them in half, or he just mauls them in half, or just make sure there's many, many different ways for people to die, and include things for friendly fire like you shoot someone in the head, or you hit them in the arm, or you accidentally decapitate them, and add more weapons like machetes, and make sure that you can cut one of your friends in half if you use it on them. Make sure you can start with all the weapons. So like if you want, you can start with a pitchfork or a stick or a machete or whatever. But any power weapons you start with will be empty.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

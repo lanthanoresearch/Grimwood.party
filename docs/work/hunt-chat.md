@@ -36,3 +36,7 @@ hear anybody's voices, turn them off. Make sure family friendly mode has another
 ## Proof
 A Node test for the start kits in every mode and rule, a browser test (one page, about a minute) for the switches, both in
 the must-pass list; pictures of the setup in Hunt, the character screen and the chat settings at 844x390 and 1280x720, looked at.
+
+## Changed by message 165
+"Make sure you can start with all the weapons ... a pitchfork or a stick or a machete or whatever. But any power weapons you start with will be empty." So in Hunt too everyone has their own weapon in hand from the start, but guns
+start EMPTY by default; plenty of rounds lie around the starting place (each gun's own, found within the first minute), and the host's row "Loaded guns" (off by default) fills them. Every weapon in the game is on the list to start with.
