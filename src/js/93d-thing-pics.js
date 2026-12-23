@@ -4,7 +4,7 @@
    and lie side by side in one small file, so a page of them is there at once and costs a frame nothing. What is worn is
    shown on a grey figure, so that only the thing itself stands out.
    THPIC: what is in the file, in order, row by row. */
-const THPIC = {v: '383811', w: 144, h: 108, cols: 8, of: [
+const THPIC = {v: 'f355af', w: 144, h: 108, cols: 8, of: [
   'hat0', 'hat1', 'hat2', 'hat3', 'hat4', 'hat5', 'hat6', 'hat7', 'hat8', 'helm',
   'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'nvg', 'thg', 'sc0', 'sc1',
   'top0', 'top1', 'top2', 'top3', 'ol0', 'ol1', 'ol2', 'ol3', 'ol4', 'ol5', 'ol6', 'ol7',
