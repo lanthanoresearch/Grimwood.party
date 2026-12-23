@@ -36,6 +36,6 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
 }
 /* colour of the mist banks in the chasm: lit by the moon at night, by the sunset at dusk */
 function mistC() {
-  const f = env.fogC, k = env.dk;
-  return [f[0] * 1.5 + .004 * k, f[1] * 1.5 + .006 * k, f[2] * 1.5 + .01 * k];
+  const f = env.fogC, k = env.dk, s = WX.sk;/* as dark as the sky it lies under (31-weather) */
+  return [(f[0] * 1.5 + .004 * k) * s, (f[1] * 1.5 + .006 * k) * s, (f[2] * 1.5 + .01 * k) * s];
 }

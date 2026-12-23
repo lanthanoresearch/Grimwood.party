@@ -136,6 +136,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     /* only your own first-person view hides your head, and only once the camera is inside it */
     const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
+    if (main) setU(P, {uRw: wxBody(e)});
     if (e.mon) { drawMonster(e, P, main, d); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
@@ -165,7 +166,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }
 /* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
-function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }
+function swayOf(e) { const v = e.vel || [0, 0, 0], p = e.pos || v, w = wxUnder(p) ? 0 : wxGust(p[0], p[2]), g = 2.2 * w/* loose cloth and fur stream in the wind too (31b) */, x = v[0] - WX.wd[0] * g, z = v[2] - WX.wd[1] * g; return [x, v[1], z, clamp(hypot(x, v[1], z) / 6)] }
 function drawMonster(e, P, main, d) {
   if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
   setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});

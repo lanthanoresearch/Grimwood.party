@@ -123,19 +123,21 @@ function senseSee(v, h) {
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
   if (v.nvg) Le = nvgLight(Le, senseMoon(h.pos));
+  Le += .8 * wxAt().fl;/* a flash of lightning shows them for a blink */
+  const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
-  let R = seeReach(Le) * (v.mon ? MON_EYES : statOf(v, 'sight'));
+  let R = seeReach(Le) * (v.mon ? MON_EYES : statOf(v, 'sight')) * far;
   /* a light pointed your way can be seen from very far */
-  if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR);
+  if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR * far);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
-  if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70) }
+  if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70 * far) }
   /* by eye: what they wear and their skin count (39b-gear seeOf: a ghillie suit is made out at half the distance,
      a hi-vis vest from further), unless their own light gives them away */
   const Rc = R * (own ? 1 : clothSeen(senseCloth(h)));
   let visE = d < Rc ? 1 - .8 * d / Rc : 0, visH = 0;
   /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out); how warm
      they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */
-  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
+  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
   if (visE <= 0 && visH <= 0) return 0;
   /* the same bush covers a small person far better than a big one (39-stats hide) */
   const cov = own ? 0 : h.mon ? senseCover(h.pos, S.ht) : max(nookCover(h, S.ht), min(1, senseCover(h.pos, S.ht / sizeOf(h)) * statOf(h, 'hide'))), heat = visH > 0;
@@ -151,7 +153,7 @@ function senseSee(v, h) {
 }
 /* how close the creature has to be to smell someone: a few metres, further as its hunger grows over the night, much
    further on someone bleeding. Smell gives a rough place, like a sound: it still has to find them */
-function senseSmell(m, h, press) { return 4 + 7 * press + (bleeding(h) ? 14 : 0) }
+function senseSmell(m, h, press) { return (4 + 7 * press + (bleeding(h) ? 14 : 0)) * (1 - .55 * wxAt().r)/* rain beats a smell down */ }
 /* tests: what senseSee is made of, for a viewer and someone it looks at */
 function senseWhy(v, h) { const S = senseShape(h); return {d: +dist(v.pos, h.pos).toFixed(1), L: +senseLight(h).toFixed(2), cov: +senseCover(h.pos, S.ht).toFixed(2), sky: +senseSky(h.pos).toFixed(2), see: +senseSee(v, h).toFixed(2)} }
 
@@ -171,7 +173,7 @@ function monSearch(m, A, I, h, K, press) {
     const r = clue ? clamp(7 + age * .45, 7, max(10, h.fr)) : max(10, h.fr * .8);
     const L = [];
     if (clue && (!S || S.id !== h.id || K.lt > S.t0)) L.push([...c]);
-    for (const b of G.blood) if (dist2(b.p, c) < r && b.r > .2) L.push([...b.p]);
+    for (const b of G.blood) if (dist2(b.p, c) < r && b.r > .2 && !(b.ws > .6)/* washed away by the rain */) L.push([...b.p]);
     for (const q of LAMPS()) if (hypot(q.x - c[0], q.z - c[2]) < r + 12) { const [x, z] = toW(q, 0, 4); L.push([x, q.h, z]) }
     for (const q of PLIGHTS) if (hypot(q.x - c[0], q.z - c[2]) < r + 12) { const a = r01() * TAU; L.push([q.x + sin(a) * 4, q.y, q.z + cos(a) * 4]) }
     /* hiding places: the most cover among a handful of spots round the centre */

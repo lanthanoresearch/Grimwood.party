@@ -40,3 +40,46 @@
   lake, in heat sight and in the monster's sight. No streaks through roofs or the camera, no popping, no seams.
 - Phones: rain costs under 1 ms of GPU at low and allocates nothing per frame. Node test: the same seed gives the same weather, sound and sight follow it, calm
   spells come in most nights, nothing is wet under a roof.
+
+## How it is built (stream/sky)
+- `31b-weather-night.js`: the plan of a night (segments and calm spells) baked from the seed into one small table; `wxAt(t)` reads wind, rain, fog, storm, calm,
+  wetness, hush and lightning. `wxGust` (the same wave the trees use), `wxUnder` (roofs), and what the weather does: `wxEar`, `wxSee`, `wxHeat`, `wxHush`, `wxTorch`.
+  Everything else asks these. A new kind of weather is a new row in `WX_KINDS`.
+- `31c-weather-draw.js`: rain, drips, splashes and leaves are drawn from vertex ids (no buffers, nothing allocated per frame), wet ground, rings.
+- `31d-fog-mirror.js`: mist and what puddles mirror. `fogMap()` bakes, once a night, how high the ground or water stands and how much
+  mist gathers there (hollows, creeks, ponds); the composite walks each line of sight through that layer in 5, 8 or 10 steps
+  (low, medium, high), in drifting banks with clear lanes, so trunks go pale one behind the other. `mirror()` looks the mirrored ray
+  up in the finished picture for every pixel the ground marks as standing water (scene alpha 1 + how much), else the sky.
+- Roofs with holes: `CABIN_ROOF` (02-meshes) says which boards of a cabin's roof are missing; the mesh leaves out just those, and both
+  `wxUnder` (sound, torches, how wet people get) and the shader's `wxRoof` let rain in there, slanted by the wind. A torch carried
+  under the hole goes out like one in the open. Barns are whole.
+- What wet things look like: ground and boards darken and shine in patches, water runs down roofs in threads; leaves only darken a
+  little and carry drops (never a sheen over the whole card: that turned them into pale squares); people darken from the
+  shoulders down, their clothes cling and shine, drops run down skin and cloth (13-charshader `uRw`).
+- `31-weather.js` still owns clouds and moonlight; it takes how closed the sky is from the table.
+- Merge note for stream/wildlife: animals go quiet with `wxHush(p)`; keep both that and `wilHush` in `60-audio.js` audioTick.
+- Pictures under one kind of weather: set `WXN.force={r,w,f,wet,calm,fl}` (scripts/shots-weather.mjs).
+- Rain in the picture: many thin, half-clear streaks (31c WXD_VS), fewer in the creature's red sight. Wet ground shines and is darker;
+  puddles stand on flat, trodden ground with a dark muddy rim (30-render TFS `pd`) and mirror trunks, cabins, people, the sky and
+  every lamp and torch near them; rings on
+  puddles and lakes. Leaves torn loose in a strong wind; flames, smoke, cloth, waves and fog lean with the same gusts.
+- `wxKeep()` works the night's weather out from the setup's seed, length and Weather choice wherever the game runs (also in a
+  host's hidden window), so late joiners and a new host have it from the first moment (test-weather.mjs checks this).
+- Walking without a light, in every weather: see darkness.md, "Never too dark to walk".
+- Node tests of other things (lib-node-sim) run in a plain dry night with some moon; pass `wx: 1` for the night's own weather.
+- Reviewed in pictures: `node scripts/shots-weather.mjs out walk-,rain-,fog-,storm-,mon-` (Q=low W=844 H=390 for a phone;
+  PERF=1 prints frame times dry and in each weather).
+- A carried torch lasts about 95 s in a storm in the open, about three minutes in steady rain, for ever in a drizzle or under a roof (test-weather.mjs);
+  it can be lit again at any fire.
+- Does a storm tip the game? No clear sign of it. The same six seeds played by the AI for 8 minutes (seven hunters, one creature), all Clear and
+  all Storm. Clear: 21 of 42 hunters left, one night won by the creature, one by the people, four to dawn. Storm: 19 of 42 left, one
+  won by the creature, five to dawn. First death after 115 s on average in Clear, 158 s in Storm; a light in hand 71% and 60% of the time.
+  Six nights each cannot show a small lean, so the storm's numbers were left alone. (An earlier look, 12 minutes, three seeds each: 4 and 7 of 18 left.)
+- Cost on low quality (844x390, the page's own processor time a frame, software renderer) against next4, which has no weather, in a thick wood:
+  dry about 5% more, fog 8%, rain 16%, storm 20%; in a meadow dry 5% less, fog 3% more, rain and storm 12% more (medians of 4 runs, each good to about 10%).
+  After that rain was made cheaper: drops behind you or beside the picture are dropped before any light is worked out and are drawn from
+  four corners, not six; one look at the noise in place of two or three; drops on leaves only within 12 m; thin mist walked in 3 steps, not 6.
+  What that saved is NOT known: later runs, on a machine with 60 jobs waiting, still showed rain, fog and storm 14 to 28% over a dry night
+  and were too noisy to compare. Measure again on a quiet machine, and on a real phone, before calling rain and storm within 10%.
+- Soaked ground: the glint of a lamp on it is that of a film of water (`wxWetten` sp .04). It was three times that, and a torch turned the ground at
+  your feet to pale sand. Puddles draw lamps once, as a mirror.

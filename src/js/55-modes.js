@@ -683,17 +683,6 @@ function modeEnd() {
   return true;
 }
 
-/* ---------- how dark the night is (the game's option; each player's Brightness comes on top) ----------
-   Moonlit lets you see the shapes of the trees a long way off; Pitch black is a moonless night: your light is all there is.
-   Only the night is changed: the sunset and the dawn look the same. */
-const DARK_K = [1.75, 1, .58, .3];
-function nightDark(dk) {
-  const o = G.phase != 'menu' && G.setup && G.setup.opt, k = DARK_K[o && o.dark != null ? o.dark : 1] ?? 1; if (k == 1) return;
-  const f = lerp(1, k, smooth(.45, 1, dk));
-  if (env.lightI != null && env.lightC[0] < .2) env.lightC = env.lightC.map(v => v * f);
-  env.amU = env.amU.map(v => v * f); env.amD = env.amD.map(v => v * f); env.fogC = env.fogC.map(v => v * (f < 1 ? lerp(1, f, .7) : f));
-}
-
 /* ---------- sounds made here (no files): a low bell for a task, a soft knock for news ---------- */
 function modeTone(k, v) {
   const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;

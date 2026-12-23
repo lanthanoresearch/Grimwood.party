@@ -2,7 +2,7 @@
    Stars that twinkle (more near the horizon), the band of the galaxy with dark dust lanes, thin clouds
    that the moon silvers, a faint glow along the horizon, and a detailed moon (maria, craters, a slight
    gibbous phase) inside a soft halo and a faint 22-degree ring. The dusk sky of the opening is kept. */
-const SKF2 = `in vec2 v;out vec4 o;uniform mat4 uIV;uniform float uTime,uSunR;uniform sampler2D uNo;${GLN}${SKY}
+const SKF2 = `in vec2 v;out vec4 o;uniform vec4 uWl;/* lightning behind the deck: where, how bright (31b) */uniform mat4 uIV;uniform float uTime,uSunR;uniform sampler2D uNo;uniform vec3 uCam;${GLN}${SKY}${wxGLSL()}
 float hs3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 /* one layer of stars: a jittered point per cell of a cube grid around the viewer */
 vec3 stars(vec3 d,float sc,float dens,float px){vec3 q=d*sc,c=floor(q);float h=hs3(c);if(h>dens)return vec3(0);
@@ -40,6 +40,24 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
    vec3 mc=vec3(.66,.65,.62)*(alb+ray)*lit_+vec3(.004,.005,.007);
    n=mix(n,mc,smoothstep(1.,.985,mr));k*=smoothstep(.9,1.2,mr)*.6+.4;}
   n+=vec3(.05,.058,.07)*exp(-md*20.)+vec3(.009,.011,.015)*exp(-md*4.5)+vec3(.0016,.0018,.0022)*smoothstep(.03,.0,abs(md-.384));
+  /* the night's weather (31-weather): the same cloud field that shades the land. Overcast is a thick, mottled
+     deck with the moon a faint smudge behind it; in a break the moon and stars show through a hole whose edges
+     the moon silvers. Near the horizon the deck flattens into an even haze. */
+  if(uWc.w>.5){float dy=max(d.y,.035);vec2 X=uCam.xz+d.xz*(uWm.z-uCam.y)/dy,o=X-uWo.xy;
+   /* billows drifting with the wind; they also break the edge of the deck up into ragged pieces */
+   float f=texture(uNo,o*.00085+vec2(.13,.71)).r*.55+texture(uNo,o*.0021+vec2(.4,.2)+uTime*.00025).g*.3+texture(uNo,o*.0062-uTime*.0006).b*.15;f=mix(.5,f,smoothstep(.015,.09,d.y));/* flat into the haze: drawn out along the horizon it stood there as columns, seen when lightning lit it */
+   float cv0=wxCovAt(X)*uWm.w,cv=wxCovAt(X+(vec2(texture(uNo,o*.0013+.3).g,texture(uNo,o*.0013+.6).b)-.5)*160.)*uWm.w;
+   float base=max(cv,.17),den=clamp((f-(1.-base)*.6-.17)*2.4,0.,1.);den=mix(cv,den,smoothstep(.04,.2,d.y));
+   float th=(1.-den)*(1.-cv*.85);/* how thin the cloud is here: a deck that covers the moon stays thick */
+   vec3 cc=vec3(.0015,.0021,.0031)*(.25+1.5*f)*(.6+.4*uWm.w)
+    +vec3(.008,.0095,.012)*pow(mm,5.)*(.3+th*1.5)*(.4+1.2*f)
+    +vec3(.04,.045,.055)*pow(mm,36.)*(.06+th*1.8)
+    +vec3(.07,.075,.085)*pow(mm,8.)*den*(1.-den)*4.*smoothstep(.97,.4,cv)/* silver edges only where the deck breaks */
+    +vec3(.10,.12,.17)*uWl.w*(.12+f*f*1.7)*(.22+2.4*pow(max(dot(d,uWl.xyz),0.),7.));
+   /* the deck only once the dusk has gone (the same ramp as the night's light levels, WX.k): the sunset of the
+      opening keeps its own sky, with no half-dark deck banding over it */
+   float wk=smoothstep(.6,1.,uDk);
+   cn=mix(cn,cc-c*.6,wk);k=mix(k,max(den,min(1.,cv0*1.04))/* the moon itself goes by the same cover as its light on the land */*smoothstep(-.05,.02,d.y),wk);}
   n=mix(n,cn,k);
  }
  /* airglow and a faint pale band along the horizon */
@@ -49,4 +67,4 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
  if(uDk<1.&&d.y>0.){vec2 p=d.xz/(d.y+.10);float f=texture(uNo,p*.028+uTime*.0005).r*.6+texture(uNo,p*.083-uTime*.0008).g*.28+texture(uNo,p*.31).b*.14;float k=smoothstep(.5,.72,f)*smoothstep(.0,.16,d.y);
   float s=max(dot(d,uSD),0.);vec3 cd=mix(vec3(.11,.075,.10),vec3(1.5,.42,.13),pow(s,6.)*.9+.12);cd*=.45+smoothstep(.75,.5,f)*1.1;c=mix(c,cd,k*.88*(1.-uDk));}
  float sd=acos(clamp(dot(d,uSD),-1.,1.));float r=uSunR;c+=(vec3(11.,2.1,.22)*smoothstep(r,r*.95,sd)+vec3(1.5,.30,.04)*exp(-sd*18.)+vec3(.6,.13,.02)*exp(-sd*5.))*(1.-uDk);
- o=vec4(c,1.);}`;
+ o=vec4(c*uSkM,1.);}`;

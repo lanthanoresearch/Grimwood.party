@@ -9,12 +9,12 @@
 
 /* shared: world flow map, wave map, wind waves */
 const WCOM = `
-uniform sampler2D uWF,uWN,uSim;uniform vec4 uWFp,uSP;uniform vec2 uWind;uniform float uWQ;
+uniform sampler2D uWF,uWN,uSim;uniform vec4 uWFp,uSP;uniform vec2 uWind;uniform float uWQ,uWs/* the wind's strength, 1 = an ordinary night: a mirror in a calm */;
 vec4 wf(vec2 p){vec4 w=texture(uWF,p*uWFp.y+.5);return vec4((w.rg-.5)*8.,w.b,w.a);}
 float wh1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 /* wind waves on open water: six trochoids around the wind with deep-water dispersion. A forest pond at night is
    sheltered: mostly glassy (a mirror), with gusts sweeping across it as patches of ruffled water (cat's paws) */
-float gustW(vec2 p){vec2 q=p*.03-uWind*uTime*.05;return .08+1.1*smoothstep(.42,.85,texture(uWN,q*.11).b*.6+texture(uWN,q*.37+.5).b*.4);}
+float gustW(vec2 p){vec2 q=p*.03-uWind*uTime*.05;return (.08+1.1*smoothstep(.42,.85,texture(uWN,q*.11).b*.6+texture(uWN,q*.37+.5).b*.4))*uWs;}
 vec3 windW(vec2 p,float amp){vec3 s=vec3(0);if(amp<.001)return s;
  for(int i=0;i<6;i++){float fi=float(i),a=(fi-2.5)*.3+(mod(fi,2.)-.5)*.25;vec2 d=vec2(uWind.x*cos(a)-uWind.y*sin(a),uWind.x*sin(a)+uWind.y*cos(a));
   float lam=2.4*pow(.66,fi),k=6.2832/lam,w=sqrt(9.81*k),A=amp*lam*.03,ph=k*dot(d,p)-w*uTime+fi*1.7;s+=vec3(d*(A*k*cos(ph)),A*sin(ph));}
@@ -92,7 +92,10 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  float sf=0.;vec2 gs=vec2(0);{vec2 u=(p-uSP.xy)/uSP.z;if(u.x>.01&&u.y>.01&&u.x<.99&&u.y<.99){float e=uSP.w/uSP.z;vec4 c=texture(uSim,u);
   vec2 g=vec2(texture(uSim,u+vec2(e,0)).r-texture(uSim,u-vec2(e,0)).r,texture(uSim,u+vec2(0,e)).r-texture(uSim,u-vec2(0,e)).r)/(2.*uSP.w);
   float k=smoothstep(.01,.06,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));gs=g*k;sl+=gs*1.5;sf=c.b*k;}}
- float rough=.012+.05*smoothstep(10.,160.,dist)+tu*.05;
+ /* rain on it: rings, and a haze of small ones farther off */
+ float rn=0.;/* ring crests and the spray over them, lit like froth */
+ if(uWf.y>.01){float rk=uWf.y*(1.-wxRoof(vP,.3)),rl=smoothstep(24.,9.,dist);if(rl>0.){vec2 g=wxRings(p,uTime,uWf.y);sl+=g*.42*rl*rk;rn=smoothstep(.12,.8,length(g))*rl*rk;}sl+=(texture(uWN,p*1.9+uTime*vec2(.9,-.7)).rg*2.-1.)*.05*rk*smoothstep(60.,8.,dist);}
+ float rough=.012+.05*uWf.y+.05*smoothstep(10.,160.,dist)+tu*.05;
  vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
  /* --- foam: churned water, rocks, splashes, slack water at the banks --- */
  float dep=vF.w;
@@ -106,12 +109,12 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  /* the froth is revealed from its densest clumps down as af grows, with soft edges: thin foam is a translucent lace of
     bubbles the dark water shows through, only thick churned water turns opaque */
  float thr=mix(.9,.1,af),fm=smoothstep(thr-.26,thr+.14,fpt);
- foam=fm*(.25+.7*af)*(.8+.2*lod1); if(uDbg==3.)foam=0.;
+ foam=fm*(.25+.7*af)*(.8+.2*lod1); foam=max(foam,rn*.34+uWf.y*.035*(1.-wxRoof(vP,.3)));if(uDbg==3.)foam=0.;
  vec3 Nf=normalize(N+vec3(fpt-.5,0.,fp-.5)*.6);
  /* --- light at the surface --- */
  float sh=shSun(vP,vec3(0,1,0));
  vec3 Li=uAmU*1.3+uSunC*max(uSunD.y,0.)*.6*sh;
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;Li+=uLC[i]/(d2+1.5)*pow(1.-d2/(r*r),2.)*.35;}
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;Li+=uLC[i]*lfall(d2,uLD[i],r)*.35;}
  /* --- what is under the surface --- */
  vec2 suv=gl_FragCoord.xy/uRes;float nv=max(dot(N,V),.001);
  /* forest water: tannin-stained, olive-brown in depth, a faint in-scatter (it must stay darker than the land at night) */

@@ -2,6 +2,7 @@
 // monster, plays a few seconds each (stepped by hand), and fails on any page error, a black picture, a clock that
 // stands still or a person who cannot walk.
 // Usage: node scripts/smoke.mjs [outDir]   (screenshots go to outDir, default ./.smoke)
+// ONE_PROCESS=1: the graphics run inside the browser process (less memory, for a crowded machine)
 import {createRequire} from 'node:module';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -12,9 +13,10 @@ const out = resolve(process.argv[2] || '.smoke'); mkdirSync(out, {recursive: tru
 const [VW, VH] = (process.env.QA_SIZE || '640x360').split('x').map(Number);
 const url = 'file://' + resolve('index.html');
 let errs = [], bad = [], b = null;
-async function run() {
+/* one role in a browser of its own: a night each, so that neither has to hold two in memory */
+async function run(role) {
 errs = []; bad = [];
-b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
+b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', ...(process.env.ONE_PROCESS ? ['--in-process-gpu'] : []), ...(process.env.QA_EXTRA ? process.env.QA_EXTRA.split(' ') : [])]});
 const p = await b.newPage({viewport: {width: VW, height: VH}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
@@ -40,7 +42,7 @@ const look = async n => {
   const q = JSON.parse(await E(`(()=>{tick(.016);draw(.016);const c=document.createElement('canvas');c.width=480;c.height=270;const x=c.getContext('2d');x.drawImage(canvas,0,0,480,270);const d=x.getImageData(0,0,480,270).data;let s=0,v=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s+=l;v+=l*l}return JSON.stringify({mean:s/n,dev:Math.sqrt(Math.max(0,v/n-(s/n)**2)),url:canvas.toDataURL('image/jpeg',.9)})})()`));
   writeFileSync(`${out}/${n}.jpg`, Buffer.from(q.url.split(',')[1], 'base64')); console.log('shot', n, 'light', q.mean.toFixed(1), 'detail', q.dev.toFixed(1)); return q;
 };
-for (const role of process.env.QA_ROLE || 'hm') {
+{
   const who = role == 'h' ? 'hunter' : 'monster';
   await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`); await p.waitForTimeout(500);
   await E(`$('bGo').click()`);
@@ -60,13 +62,14 @@ for (const role of process.env.QA_ROLE || 'hm') {
 }
 await b.close();
 }
-/* a browser that dies (a machine out of memory) is started again, twice at most; a failure of the game is not tried again */
-for (let n = 1; ; n++) try { await run(); break } catch (e) {
+/* a browser that dies (a machine out of memory) is started again, three times at most; a failure of the game is not tried again */
+const allErrs = [], allBad = [];
+for (const role of process.env.QA_ROLE || 'hm') for (let n = 1; ; n++) try { await run(role); allErrs.push(...errs); allBad.push(...bad); break } catch (e) {
   await b?.close().catch(() => {});
-  if (n > 2 || !/crashed|has been closed/.test(e.message)) throw e;
+  if (n > 3 || !/crashed|has been closed/.test(e.message)) throw e;
   console.log('the browser died (' + e.message.split('\n')[0] + '), once more');
 }
-if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].join('\n')); process.exit(1); }
-if (bad.length) { console.error('NOT RIGHT:\n' + bad.join('\n')); process.exit(1); }
+if (allErrs.length) { console.error('ERRORS:\n' + [...new Set(allErrs)].join('\n')); process.exit(1); }
+if (allBad.length) { console.error('NOT RIGHT:\n' + allBad.join('\n')); process.exit(1); }
 console.log('smoke ok');
 process.exit(0);
