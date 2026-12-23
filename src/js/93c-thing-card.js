@@ -44,7 +44,7 @@ function wearRows(w) {
 /* which thing the card is about, for a worn look on a tab: {f: its field, i: the choice, n: its name, m: its mesh or
    null, ic: its line picture, rows: [[key, label, text, value]...]} */
 function thingOf(A, tab, last) {
-  const pickf = {head: A.sg && last != 'hat' && last != 'tc' ? 'sg' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc || !A.f && A.sc ? 'sc' : 'f', top: 'top', over: 'ol', legs: 'pc', feet: 'sh', hands: 'gl', belt: 'so'}[tab] || 'st';
+  const pickf = {head: A.sg && last != 'hat' && last != 'tc' ? 'sg' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg && last != 'f' ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: 'top', over: 'ol', legs: 'pc', feet: 'sh', hands: 'gl', belt: 'so'}[tab] || 'st';
   const i = A[pickf] | 0, F = lookFields().find(f => f.k == pickf), T = {f: pickf, i, ic: TAB_IC[tab] || TAB_IC.held, m: null, o: {}};
   T.n = ((APN[pickf] || [])[i] || '').replace(/ \(empty\)$/, '');
   if (pickf == 'st') {
@@ -52,8 +52,8 @@ function thingOf(A, tab, last) {
   } else if (pickf == 'so') {
     const k = BELT_KIT[i]; T.m = k; if (!k) T.n = 'Your belt and a sleeve';
     T.o = {ties: k ? TIES[k] : TIES.own, tie: TIE_T[k || 'own'], ...(k ? {mass: CARRY[k].mass} : {})};
-  } else if (pickf == 'sg') {
-    const k = POWER.sg.keys[i]; T.m = k; T.o = {...(k == 'helm' ? {bite: HELM_GUARD} : k == 'thg' ? {warm: THG_R} : {see: nightReach(1)}), mass: CARRY[k].mass};
+  } else if (pickf == 'sg' || pickf == 'fg') {
+    const k = POWER[pickf].keys[i]; T.m = k; T.o = {...(k == 'helm' ? {bite: HELM_GUARD} : k == 'thg' ? {warm: THG_R} : {see: nightReach(1)}), mass: CARRY[k].mass};
   } else if (pickf == 'pc') { T.n = 'Trousers'; T.o = wearRows({see: clamp(.86 + lumOf(TROU[i] || TROU[0]) * 1.6, .86, 1.12)}) }
   else if (pickf == 'top') T.o = wearRows({see: (i == 3 ? .82 : 1) * clamp(.84 + lumOf(CLOTH[A.c1] || CLOTH[0]) * 1.4, .84, 1.2)});
   else {
@@ -78,10 +78,10 @@ function thingUI() {
     const d = $('thR'); d.textContent = '';
     for (const [k, n, t] of T.rows) { const r = el('div'); r.dataset.k = k; r.append(el('dt', null, n), el('dd', null, t)); d.append(r) }
   }
-  /* a carried thing by itself; clothes as they are on you, close up, with nothing over them */
+  /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges */
   const cl = !T.m && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || T.m;
   if (THG.pic != pk) {
-    THG.pic = pk; const p = $('thPic'), c = make && THPICS.get(pk); p.textContent = '';
+    THG.pic = pk; const p = $('thPic'), c = make && THPICS.get(pk); p.textContent = ''; p.classList.toggle('worn', !!cl);
     if (c) p.append(c); else p.innerHTML = '<svg viewBox="0 0 24 24">' + (T.ic || '') + '</svg>';
     /* its picture is made once the page has answered the tap; until then its line picture stands there */
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
@@ -103,7 +103,7 @@ function thingSoon(pk, make, n = 0) {
   }, n ? 16 : 60);
 }
 /* your look with only this thing of all that could hide it */
-const HIDES = {hat: ['sg'], f: ['hat', 'sg', 'sc'], sc: ['hat', 'sg', 'f', 'ol'], top: ['ol', 'sc'], pc: ['ol'], sh: ['ol'], gl: ['ol'], ol: []};
+const HIDES = {hat: ['sg', 'fg'], f: ['hat', 'sg', 'fg', 'sc'], sc: ['hat', 'sg', 'fg', 'f', 'ol'], top: ['ol', 'sc'], pc: ['ol'], sh: ['ol'], gl: ['ol'], ol: []};
 function wornOnly(f) {
   const a = {...ME.ap, ...lookAp()}; for (const k of HIDES[f]) a[k] = 0;
   for (const k in POWER) a[k] = 0; a.st = 1; a.so = 0;
@@ -113,9 +113,10 @@ function clothPic(f, ap) {
   if (!kitHas(wornAp(ap))) { kitPump(6); return null }
   return portDraw(ap, {close: f, w: 88, h: 66, ex: 2.4});
 }
-function thingDraw(k) {
+/* o: w, h, dpr: another size (scripts/bake-thing-pics.mjs) */
+function thingDraw(k, o = {}) {
   const M = k == 'rock' ? MS.rock[0][0] : MS[k]; if (!M) return null;
-  const dpr = min(2, devicePixelRatio || 1), W = round(88 * dpr), Hh = round(66 * dpr), F = portTarget(W, Hh), [ya, pi] = THVIEW[k] || [.6, -.2];
+  const dpr = min(2, o.dpr || devicePixelRatio || 1), W = round((o.w || 88) * dpr), Hh = round((o.h || 66) * dpr), F = portTarget(W, Hh), [ya, pi] = THVIEW[k] || [.6, -.2];
   const q = m3q(m3m(rotYXZ(0, pi, 0), rotYXZ(ya, 0, 0))), B = M.bb || {lo: [-.3, -.3, -.3], hi: [.3, .3, .3]}, mid = mul(add(B.lo, B.hi), .5);
   const R3 = m3m(rotYXZ(0, pi, 0), rotYXZ(ya, 0, 0)), at = m3v(R3, mid);
   /* how much of the picture it takes, both ways, once turned */

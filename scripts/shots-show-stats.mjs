@@ -61,7 +61,7 @@ for (const [name, w, h] of SCREENS) for (const txt of arg('txt', '') ? [+arg('tx
     {
       const at = `${name}-t${txt}-${t}`;
       o = note(at, await E(`setAp(cleanAp({}));__look()`));
-      for (const u of ['met', 'imp']) { note(at + ' every mark ' + u, await E(`S.units='${u}';setAp(cleanAp({}));setAp(__full());__look()`)); note(at + ' every mark back ' + u, await E(`setAp(cleanAp({st:5,sg:1}));setAp(cleanAp({}));__look()`)) }
+      for (const u of ['met', 'imp']) { note(at + ' every mark ' + u, await E(`S.units='${u}';setAp(cleanAp({}));setAp(__full());__look()`)); note(at + ' every mark back ' + u, await E(`setAp(cleanAp({st:5,fg:1}));setAp(cleanAp({}));__look()`)) }
       if (PICS) { await wait(300); if (t == 'body') await E(`G.ents=__me;0`); await E(`setAp(cleanAp({}));setAp(${t == 'held' ? `cleanAp({hp:1})` : t == 'over' ? `cleanAp({op:1})` : t == 'head' ? `cleanAp({hat:5})` : t == 'feet' ? `cleanAp({sh:1})` : `cleanAp({b:.6})`});0`); await wait(350); t == 'body' ? await draw(at) : await p.screenshot({path: `${out}/${at}.png`}); await E(`G.ents=[];0`) }
     }
   }

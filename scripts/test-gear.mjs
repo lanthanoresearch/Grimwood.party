@@ -69,6 +69,19 @@ check(both[0] == 'shotgun,,true,0,2,1,0', 'All: the shotgun, the helmet with no 
 check(both[1] == ',flash,true,0,2,1,0', 'No guns: the second choice for the hands, the rest as picked');
 check(both[2] == ',flash,false,2,2,0,1', 'Clothes only: the cap is back on, the ghillie suit stays, the tourniquet is on the belt');
 check(both[3] == ',flash,false,2,5,0,1', 'None: all the ordinary picks, the wool coat too');
+/* goggles are a face thing, a helmet a head thing (owner message 145): both can be worn at once, each with what does not go
+   with it left at home, and what is found on the way puts what was there in a pocket until it is gone again */
+const hf = J(`(()=>{const h=G.me,o={},w=()=>{const a=apOn(h);return [!!h.helm,h.nvg&&h.nvg.k,a.hat,a.f].join()};
+  h.ap=cleanAp({...AP0,hat:1,f:3,sg:2,fg:2});giveStartKit(h,{});o.both=w();o.ids=h.helm.id!=h.nvg.id;
+  h.ap=cleanAp({...AP0,hat:1,f:3,fg:1});giveStartKit(h,{});o.gog=w();
+  h.ap=cleanAp({...AP0,hat:4,f:2});giveStartKit(h,{});o.plain=w();h.nvg={id:9e5+7,k:'thg'};o.found=w();h.nvg=null;o.lost=w();
+  const old=cleanAp({...AP0,sg:3,hat:1}),old1=cleanAp({...AP0,sg:1});o.old=[old.sg,old.fg,old1.sg,old1.fg].join();
+  h.ap=cleanAp({...AP0});giveStartKit(h,{});return o})()`);
+console.log('  helmet, goggles, hat, face:', JSON.stringify(hf));
+check(hf.both == 'true,thg,0,0' && hf.ids, 'a helmet and heat goggles go together: no hat under the one, no mask under the other');
+check(hf.gog == 'false,nvg,1,0', 'goggles go with a beanie, and take the mask off');
+check(hf.plain == 'false,,4,2' && hf.found == 'false,thg,0,0' && hf.lost == 'false,,4,2', 'goggles found in the woods go on instead of the mask and the wide brim, which come back when they are gone');
+check(hf.old == '0,2,0,1', 'a saved person who had goggles on the head has them on the face now');
 /* saves from before: one list for everything */
 const old = J(`[5,6,7].map(st=>cleanAp({...AP0,st})).concat([2,6].map(ol=>cleanAp({...AP0,ol})),[cleanAp({...AP0,so:2})]).map(a=>[a.st,a.hp,a.ol,a.op,a.so,a.bp].join())`);
 check(old.join('|') == '0,1,0,0,0,0|0,2,0,0,0,0|0,3,0,0,0,0|0,0,0,1,0,0|0,0,0,2,0,0|0,0,0,0,0,1', 'a person saved before has the same things, in the new lists: ' + old.join(' | '));

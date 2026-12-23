@@ -21,3 +21,8 @@ from the same base body mesh, weights and shape targets: MakeHuman, CC0 1.0.
 The game uses no textures from these sources: skin, eyes, hair and clothing are drawn procedurally
 in the character shader from the baked region fields. Everything else in the game (monster, kit,
 world) is generated in code.
+
+## assets/ui/things.webp
+
+The pictures on the character screen (`src/js/93d-thing-pics.js`). Drawn by the game itself with
+`scripts/bake-thing-pics.mjs`; no outside assets.

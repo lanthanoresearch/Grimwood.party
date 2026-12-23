@@ -14,15 +14,16 @@ const LOOK_FALLBACK = [
   {k: 'wi', name: 'Wits', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body', mid: 0, fmt: v => wordOf(v, ['Very unwary', 'Unwary', 'Carefree', 'Average', 'Alert', 'Sharp', 'Very sharp'])},
   {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
-  {k: 'hair', name: 'Hair', group: 'face', type: 'choice', opts: APN.hair, cam: 'face'},
+  {k: 'hair', name: 'Hair', group: 'face', type: 'gear', opts: APN.hair, cam: 'face'},
   {k: 'hc', name: 'Hair colour', group: 'face', type: 'colour', opts: HAIRC, cam: 'face'},
-  {k: 'beard', name: 'Facial hair', group: 'face', type: 'choice', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
+  {k: 'beard', name: 'Facial hair', group: 'face', type: 'gear', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
   /* what is worn and carried, a list per kind. list: the choices shown, in order (the others are power items and have a
      list of their own, marked pow, after the ordinary things) */
   {k: 'hat', name: 'Hats', group: 'head', type: 'gear', opts: APN.hat, cam: 'face'},
-  {k: 'sg', name: 'Power items', group: 'head', type: 'gear', pow: 1, opts: APN.sg, cam: 'face'},
+  {k: 'sg', name: 'Power items', group: 'head', type: 'gear', pow: 1, opts: APN.sg, list: [0, 2], cam: 'face'},
   {k: 'tc', name: 'Hat colour', group: 'head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.hat > 0},
-  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, cam: 'face'},
+  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8, 2, 3, 4, 9], cam: 'face'},
+  {k: 'fg', name: 'Power items: goggles', group: 'mask', type: 'gear', pow: 1, opts: APN.fg, cam: 'face'},
   {k: 'sc', name: 'Round your neck', group: 'mask', type: 'gear', opts: APN.sc, cam: 'face'},
   {k: 'bc', name: 'Scarf and bandana colour', group: 'mask', type: 'colour', opts: CLOTH, cam: 'face'},
   {k: 'top', name: 'Shirt', group: 'top', type: 'gear', opts: APN.top, cam: 'body'},
@@ -33,14 +34,14 @@ const LOOK_FALLBACK = [
   {k: 'pc', name: 'Trousers', group: 'legs', type: 'colour', opts: TROU, cam: 'feet'},
   {k: 'gl', name: 'Gloves', group: 'hands', type: 'gear', opts: APN.gl},
   {k: 'sh', name: 'Shoes', group: 'feet', type: 'gear', opts: APN.sh, list: [3, 0, 1, 2], cam: 'feet'},
-  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3], ic: i => START_KIT[i], cam: 'hands'},
-  {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, ic: i => POWER.hp.keys[i] || 'none', cam: 'hands'},
+  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3], cam: 'hands'},
+  {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, cam: 'hands'},
   {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1], cam: 'belt'},
   {k: 'bp', name: 'Power items', group: 'belt', type: 'gear', pow: 1, opts: APN.bp, cam: 'belt'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
-const CTABS = [['body', 'Body', 'body and feats'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask'], ['top', 'Top', 'shirt'], ['over', 'Over it', 'coat'],
+const CTABS = [['body', 'Body', 'body and feats'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Top', 'shirt'], ['over', 'Over it', 'coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 const TAB_CAM = {body: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', over: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
@@ -58,7 +59,7 @@ const TAB_IC = {
 };
 const BOLT = '<svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/></svg>';
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
-/* peek: the power field left off for the moment, because the ordinary things it stands in for are being looked at */
+/* peek: the power fields left off for the moment, because the ordinary things they stand in for are being looked at */
 const CUST = {peek: null, last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', undo: [], pushT: 0, more: false};
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
@@ -106,20 +107,24 @@ function menuSync() {
    looking at the ordinary things of a kind, with that kind's power item left off */
 function lookAp() {
   const L = CUST.lk; if (L && L.of === ME.ap && L.peek === CUST.peek) return L.ap;
-  const ap = wornAp(CUST.peek ? {...ME.ap, [CUST.peek]: 0} : ME.ap);
+  const a = CUST.peek ? {...ME.ap} : ME.ap; for (const f of CUST.peek || []) a[f] = 0; const ap = wornAp(a);
   CUST.lk = {of: ME.ap, peek: CUST.peek, ap}; return ap;
 }
 /* what hides the things on a page: your person takes it off while you are on it, so that a shirt under a ghillie suit or
    hair under a hat is always in the picture. Only in the picture: your numbers are still those of all you wear */
 const LONG_OVER = [1, 2, 5, 6];
 const PEEL = {
-  face: a => ({hat: 0, sg: 0, f: 0, sc: 0}),
+  /* (a ghillie suit has a hood of its own that covers the hair) */
+  face: a => ({hat: 0, sg: 0, f: 0, fg: 0, sc: 0, ...(a.ol == 2 ? {ol: 0} : {})}),
   top: a => ({ol: 0}),
   legs: a => LONG_OVER.includes(a.ol) ? {ol: 0} : null,
+  feet: a => LONG_OVER.includes(a.ol) ? {ol: 0} : null,
+  /* (the hands empty: a gun held low hangs across the belt) */
+  belt: a => ({ol: 0, st: 1}),
 };
 function seenAp() {
   const w = lookAp(), off = PEEL[CUST.tab] && !$('cust').hidden && PEEL[CUST.tab](w), L = CUST.sk;
-  if (!off || Object.keys(off).every(k => !w[k])) return w;
+  if (!off || Object.keys(off).every(k => (w[k] | 0) == off[k])) return w;
   if (L && L.w === w && L.tab == CUST.tab) return L.ap;
   const ap = {...w, ...off}; Object.defineProperty(ap, '_p', {value: ap});
   CUST.sk = {w, tab: CUST.tab, ap}; return ap;
@@ -136,11 +141,12 @@ function showAp(now) {
 function custSee(k) {
   const f = lookFields().find(f => f.k == k); if (!f || f.group != CUST.tab) return;
   CUST.last = k;
-  const of = POWER_OF[k] || k == 'tc' && 'sg' || k == 'oc' && 'op';
-  CUST.peek = f.pow ? null : of && ME.ap[of] && standsIn(of) ? of : null;
+  if (f.pow) { CUST.peek = null; return }
+  /* its own power item, and whatever else would keep it off (goggles, for a hat with a brim) */
+  const o = k == 'tc' ? 'hat' : k == 'oc' ? 'ol' : k, off = new Set(NOT_WITH.filter(r => r.off == o && clash(r, ME.ap)).map(r => r.by));
+  if (POWER_OF[o] && ME.ap[POWER_OF[o]]) off.add(POWER_OF[o]);
+  CUST.peek = off.size ? [...off] : null;
 }
-/* this power pick is worn instead of the ordinary one (goggles go with a hat, a helmet does not) */
-const standsIn = f => !!ME.ap[f] && (!!POWER[f].as || !!takenOff(ME.ap, POWER[f].of) || f == 'sg' && ME.ap.sg == 2);
 const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? 2), 0, 5)]));
 /* The feats as you chose them. A body that gets fewer points takes some back (39-stats trimFeats); they are remembered
    here, and in the store, so sliding back returns them. They belong to one look only: when the look is replaced from
@@ -333,19 +339,17 @@ function readyUI() {
   UPD.push(() => B.forEach(({b, c}) => { const a = apOfBuild(b, ME.ap); c.setAttribute('aria-pressed', FEATK.every(k => a[k] == ME.ap[k]) && abs(tallOf(a) - tallOf(ME.ap)) < .004 && abs(a.b - ME.ap.b) < .01 && abs(a.wi - (ME.ap.wi || 0)) < .01) }));
   return g;
 }
-/* what you wear and carry: a card per choice with its name (and a picture for what is held). Where a kind has power
+/* what you wear and carry: a card per choice with its picture and a word (93d-thing-pics). Where a kind has power
    items, the line under each heading says when that pick is the one in use, and the pick that is not in the picture
    steps back; it can be tapped all the same, and then your person puts it on */
 function gearField(f) {
   const r = el('div', 'cf kit gear' + (f.pow ? ' pow' : '')); r.dataset.k = f.k;
   const pf = f.pow ? f.k : POWER_OF[f.k], h = el('div', 'cfh'), when = el('span', 'cfw');
   if (f.pow) h.innerHTML = BOLT;
-  h.append(el('span', 'cfl', f.name)); if (pf || f.k == 'f') h.append(when); r.append(h);
+  h.append(el('span', 'cfl', f.name)); if (pf || f.when) h.append(when); r.append(h);
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
   const B = (f.list || f.opts.map((_, i) => i)).map(i => {
-    const ic = f.ic && KIT_IC[f.ic(i)], b = el('button', 'kc' + (ic ? '' : ' wc')); b.setAttribute('role', 'radio');
-    if (ic) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>';
-    b.append(el('b', null, f.opts[i]));
+    const b = picBtn(f.k, i, f.opts[i]); b.setAttribute('role', 'radio');
     b.onclick = () => setAp({...ME.ap, [f.k]: i}, [f.k]);
     b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
     g.append(b); return [b, i];
@@ -355,17 +359,20 @@ function gearField(f) {
     /* What is marked is what your person has on in the picture. Something that does not go with the rest is greyed, each
        one by itself; picking it is allowed all the same: it is what you wear on nights without the other, so it keeps a
        dashed edge while the other is worn, and while you look at it your person has the other one off */
-    const own = ME.ap[f.k] | 0, peek = pf && CUST.peek == pf, off = !f.pow && !peek ? takenOff(ME.ap, f.k) : '', on = off ? 0 : own;
+    const own = ME.ap[f.k] | 0, peek = !!CUST.peek && (CUST.peek.includes(pf) || CUST.last == f.k), off = !f.pow && !peek ? takenOff(ME.ap, f.k) : '', on = off ? 0 : own; let why = '';
     for (const [b, i] of B) {
       b.setAttribute('aria-checked', i == on); b.classList.toggle('kept', i == own && i != on);
-      b.classList.toggle('no', !f.pow && !peek && i != on && !!whyNot(ME.ap, f.k, i));
+      /* greyed, with a small picture of what it does not go with in its corner, and the words on the line above */
+      const r = !f.pow && !peek && i != on && notWith(ME.ap, f.k, i); if (r) why = why || r.why;
+      b.classList.toggle('no', !!r); picBar(b, r ? POWER[r.by].keys[ME.ap[r.by]] : '');
+      const t = r ? f.opts[i] + ' (' + r.why.toLowerCase() + ')' : f.opts[i]; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
     }
     /* a power item worn instead of the whole list (a gun for what is in your hands): the list steps back */
-    const inst = pf && standsIn(pf), all = inst && (f.pow ? peek : !!POWER[pf].as && !peek);
+    const inst = pf && !!ME.ap[pf], all = inst && (f.pow ? peek : !!POWER[pf].as && !peek);
     r.classList.toggle('idle', !!all);
-    const without = pf && POWER[pf].cloth ? 'Without power clothes' : 'Without power items';
-    const t = !pf ? off : f.pow ? own ? POWER[pf].cloth ? 'Worn' : 'With power items' : '' : off || (inst ? without : '');
+    const t = off || why || (!pf ? '' : f.pow ? own ? 'With power items' : '' : inst ? 'Without power items' : '');
     if (when.textContent != t) when.textContent = t;
+    if (f.when) { const no = !visible(f); r.classList.toggle('off', no); r.inert = no; if (no) when.textContent = OFF_WHY[f.k] || '' }
   });
   return r;
 }

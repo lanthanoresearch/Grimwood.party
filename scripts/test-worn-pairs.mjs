@@ -19,7 +19,7 @@ window.__gog=(ap,up,helm)=>{const A=ap,h=HJ.hea,pr=kitPrims(helm?{...A,hat:0}:A)
   let worst=0,at='',n=0;const look=(p,part)=>{const q=kitUnwarp(p[0]+h[0],p[1]+h[1],p[2]+h[2]),k=pr.length?-sdAll(pr,q[0],q[1],q[2]):0,s=__deep(B,p),d=Math.max(k,s);if(d>.001)n++;if(d>worst){worst=d;at=part+(k>s?' in the kit':' in the head')+' at '+p.map(v=>(v*100).toFixed(1))}};
   /* the band: its outer face only (the inner one is pressed on the head) */
   const V=band.v;for(let i=0;i<band.n;i++){const p=[V[i*12],V[i*12+1],V[i*12+2]],m=[V[i*12+3],V[i*12+4],V[i*12+5]];if(dot(m,sub(p,[0,.12,-.045]))/len(sub(p,[0,.12,-.045]))>.6)look(p,'band')}
-  const b=gogBody(A.sg==3?'thg':'nvg'),[o,R]=gogPose(S,up?1:0);/* (turned up, the bracket's arms slide back into the mount) */for(let i=0;i<b.n;i+=2)if(!up||b.v[i*12+1]<.034)look(add(o,m3v(R,[b.v[i*12],b.v[i*12+1],b.v[i*12+2]])),'goggles');
+  const b=gogBody(A.fg==2?'thg':'nvg'),[o,R]=gogPose(S,up?1:0);/* (turned up, the bracket's arms slide back into the mount) */for(let i=0;i<b.n;i+=2)if(!up||b.v[i*12+1]<.034)look(add(o,m3v(R,[b.v[i*12],b.v[i*12+1],b.v[i*12+2]])),'goggles');
   return{sink:worst*1000,at,n}};
 /* a helmet (39k-helmet on 39f headProps): how far the mask, the hair or the head comes out through its shell, down to
    the edge, and up through the lip that flares out over the brow */
@@ -45,17 +45,17 @@ add('ghillie hood', {ol: 2}); add('ghillie hood + hockey mask', {ol: 2, f: 2}); 
 const HD = table ? HEADS : HEADS.slice(0, 3);
 for (const [hn, hd] of HD) for (const [what, o] of looks) {
   if (only && !what.includes(only)) continue;
-  const a = JSON.stringify({...o, ...hd}), no = J(`(()=>{const A=cleanAp(${a});return [1,2,3].map(sg=>{const b={...A,sg};return sg==2?whyNot(b,'f',b.f|0):whyNot(b,'hat',b.hat|0)||whyNot(b,'f',b.f|0)})})()`);
+  const a = JSON.stringify({...o, ...hd}), no = J(`(()=>{const A=cleanAp(${a});const g={...A,fg:1},h={...A,sg:2};return [whyNot(g,'hat',g.hat|0)||whyNot(g,'f',g.f|0),whyNot(h,'f',h.f|0)]})()`);
   if (hn != 'man' && !table && o.hat && o.f && o.f != 4) continue;
-  for (const up of [0, 1]) { const r = J(`__gog(cleanAp({...${a},sg:1}),${up},false)`), w = up ? 'up' : 'down'; if (table) console.log(`${hn} ${what} goggles ${w}: ${r.sink.toFixed(1)} mm ${r.n} ${no[0] ? '(' + no[0] + ')' : ''} ${r.sink > 1 ? r.at : ''}`); if (!no[0]) { ok(r.sink <= LIMIT.band, `${hn}, ${what}, goggles ${w}: ${r.sink.toFixed(1)} mm inside, ${r.n} points, ${r.at}`); worst[w] = Math.max(worst[w] || 0, r.sink) } }
+  for (const up of [0, 1]) { const r = J(`__gog(cleanAp({...${a},fg:1}),${up},false)`), w = up ? 'up' : 'down'; if (table) console.log(`${hn} ${what} goggles ${w}: ${r.sink.toFixed(1)} mm ${r.n} ${no[0] ? '(' + no[0] + ')' : ''} ${r.sink > 1 ? r.at : ''}`); if (!no[0]) { ok(r.sink <= LIMIT.band, `${hn}, ${what}, goggles ${w}: ${r.sink.toFixed(1)} mm inside, ${r.n} points, ${r.at}`); worst[w] = Math.max(worst[w] || 0, r.sink) } }
   if (!no[1]) { const r = J(`__helm(cleanAp({...${a},sg:2,hat:0}))`); if (table) console.log(`${hn} ${what} helmet: ${r.sink.toFixed(1)} mm ${r.at}`); ok(r.sink <= LIMIT.helm, `${hn}, ${what}, helmet: ${r.at} comes ${r.sink.toFixed(1)} mm out through it`); worst.helmet = Math.max(worst.helmet || 0, r.sink) }
 }
 /* the check sees what it is there for: a helmet pulled down over a gas mask's eyepieces must be noticed */
 { const r = J(`(()=>{HELM.at[1]-=.014;try{return __helm(cleanAp({...${JSON.stringify(base)},f:3,sg:2}))}finally{HELM.at[1]+=.014}})()`); ok(r.sink > 2, `a helmet pulled down over a gas mask is not noticed (${r.sink.toFixed(1)} mm)`) }
 /* the rule itself, wherever a look comes from: nothing that cannot be worn together gets into the woods */
 for (let i = 0; i < 400; i++) {
-  const r = J(`(()=>{const a=randAp(Math.random,1),w=wornAp(a),bad=NOT_WITH.some(r=>clash(r,w)),c=wornAp(cleanAp({...a,sg:2,hat:3}));return{bad,hat:c.hat,kept:picksOf(c).hat}})()`);
-  if (r.bad || r.hat || r.kept != 3) { ok(false, 'a random look wears what cannot go together'); break }
+  const r = J(`(()=>{const a=randAp(Math.random,1),w=wornAp(a),bad=NOT_WITH.some(r=>clash(r,w)),c=wornAp(cleanAp({...a,sg:2,hat:3})),d=wornAp(cleanAp({...a,sg:2,fg:1,hat:4,f:3}));return{bad,hat:c.hat,kept:picksOf(c).hat,two:[d.sg,d.fg,d.f,d.hat].join()}})()`);
+  if (r.bad || r.hat || r.kept != 3 || r.two != '2,1,0,0') { ok(false, 'a random look wears what cannot go together'); break }
 }
 ok(true, '');
 console.log(`  ${n} pairs measured; deepest: ${Object.entries(worst).map(([k, v]) => k + ' ' + v.toFixed(1) + ' mm').join(', ')}`);

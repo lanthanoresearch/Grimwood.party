@@ -131,7 +131,7 @@ function giveStartKit(e, opt) {
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
-  const hk = POWER.sg.keys[A.sg | 0]; if (hk) e[HEADK[hk]] = {id: id + 2, k: hk};
+  headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk});
   const so = BELT_KIT[A.so | 0]; if (so && !off(so)) e.pk[so] = 1;
   refreshHold(e);
 }

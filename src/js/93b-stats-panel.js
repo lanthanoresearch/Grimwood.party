@@ -9,7 +9,7 @@
    with it and never blink; a pick is measured against what was there before it.
    Nothing here changes its height or its place (scripts/test-cust-still.mjs), and every line is always in sight
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
-const headKit = ap => POWER.sg.keys[ap.sg | 0] ? [POWER.sg.keys[ap.sg | 0]] : [];
+const headKit = ap => headPicks(ap);
 const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...headKit(ap), ...(BELT_KIT[ap.so | 0] ? [BELT_KIT[ap.so | 0]] : [])];
 /* the person themselves: with what they wear on their head, and nothing in their hands to change the numbers */
 const kitOfYou = ap => ['you', ...headKit(ap)];

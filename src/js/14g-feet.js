@@ -62,7 +62,7 @@ const footWB = y => { const k = smooth(.055, .165, y); return [[k * 255, (1 - k)
    depth of the tread's notches, bulge]; laces: rows [from ring, to ring, count] */
 const SHOES = [
   /* a work boot: a big round toe under a stitched cap, thick hide, a square heel, a low heavy tread */
-  {top: 27, thick: .0085, toe: .017, toeH: .058, wide: 1.05, box: 2.25, col: .002, sole: [.03, .019, .0042, .003, 0], heel: .088, lift: .006, lace: [6, 24, 7], m: FMAT.hide, v: 0, cap: 1},
+  {top: 27, thick: .008, toe: .02, toeH: .051, wide: 1, box: 2.35, col: .002, sole: [.031, .02, .0044, .003, 0], heel: .088, lift: .007, lace: [5, 16.5, 5], m: FMAT.hide, v: 0, cap: 1},
   /* a trail runner: low, a pointed light toe, soft foam that flares out under it, small sharp lugs */
   {top: 22.6, thick: .0045, toe: .012, toeH: .044, wide: 1, box: 2.1, col: .0045, sole: [.032, .024, .0012, .002, .0055], heel: 0, lift: .015, lace: [6, 18, 6], m: FMAT.mesh, v: 0, low: 1},
   /* a hiking boot: high, padded round the ankle, a rubber rand all round, deep lugs, bright laces through hooks */
@@ -156,11 +156,12 @@ function shoeInto(o, S, fine) {
   if (!S.cap) /* (a work boot's would come out through the trousers that fall over it) */ { const p = at(ring(F1 - 1.2), PI, .003), q = at(ring(F1 - .7), PI, .005); cord([p, [q[0] - .009, q[1], (p[2] + q[2]) / 2], [q[0] - .005, q[1], q[2] + .006], q], .003, FMAT.cord, S.v ? .9 : S.low ? .5 : .1) }
 }
 /* ---------- the trouser leg below the knee, as this footwear leaves it ----------
-   cut: how far above the plain boot's top the body's own leg ends; then rings [height, out from the leg, folds]. Its cloth is
+   cut: how far above the plain boot's top the body's own leg ends (the first rings lie inside it, so no hole shows where
+   its triangles end); then rings [height, out from the leg, folds]. Its cloth is
    the body's own (its shape changes with the body it hangs on) */
 const CUFFS = [
-  {cut: 0, L: [[.238, -.004], [.222, .0005], [.206, .004], [.19, .0085], [.174, .006], [.157, .0105], [.14, .0085], [.122, .012], [.104, .011], [.1, .0095], [.104, .005]], tilt: .016, f: 1},
-  {cut: 0, L: [[.238, -.004], [.222, .0005], [.2, .001], [.18, .0005], [.16, .0025], [.142, .001], [.13, .0025], [.126, .001], [.131, -.004]], tilt: .008, f: .5},
+  {cut: .012, L: [[.27, -.005], [.252, -.0018], [.238, .0018], [.222, .003], [.206, .005], [.19, .0085], [.174, .006], [.157, .0105], [.14, .0085], [.122, .012], [.104, .011], [.1, .0095], [.104, .005]], tilt: .016, f: 1},
+  {cut: .012, L: [[.27, -.005], [.252, -.0018], [.238, .0014], [.222, .0016], [.2, .0014], [.18, .0005], [.16, .0025], [.142, .001], [.13, .0025], [.126, .001], [.131, -.004]], tilt: .008, f: .5},
   {cut: .052, L: [[.292, -.004], [.274, .001], [.262, .006], [.252, .0095], [.243, .0085], [.237, .002], [.234, -.008]], tilt: 0, f: .8},
   {cut: .05, L: [[.29, -.004], [.272, .0005], [.268, .005], [.266, .0085], [.256, .0115], [.242, .012], [.235, .0105], [.233, .006], [.236, -.002]], tilt: 0, f: .35},
 ];
@@ -221,8 +222,11 @@ function legTwin(F, i) {
 const obFeet = () => Object.assign(obNew(), {tr: new Set(), nail: new Map()});
 /* a mesh drawn the way the body is: skin where it is foot, trouser cloth where it is trouser */
 function obBodyPack(o) {
-  const {u8, mor} = obBytes(o), i8 = new Int8Array(u8.buffer);
-  for (let i = 0; i < o.mat.length; i++) { const q = i * HUMV; for (let k = 28; k < 36; k++) i8[q + k] = -100; if (o.tr.has(i)) i8[q + 29] = 60; u8[q + 17] = u8[q + 18] = 0; u8[q + 36] = u8[q + 37] = u8[q + 38] = 0; u8[q + 39] = o.nail.get(i) || 0; u8[q + 40] = u8[q + 41] = 0; if (!o.tr.has(i)) mor.fill(0, i * 30, i * 30 + 30) }
+  const {u8, mor} = obBytes(o), i8 = new Int8Array(u8.buffer), M = new Int16Array(mor.buffer, mor.byteOffset, mor.length >> 1);
+  for (let i = 0; i < o.mat.length; i++) { const q = i * HUMV; for (let k = 28; k < 36; k++) i8[q + k] = -100; if (o.tr.has(i)) i8[q + 29] = 60; u8[q + 17] = u8[q + 18] = 0; u8[q + 36] = u8[q + 37] = u8[q + 38] = 0; u8[q + 39] = o.nail.get(i) || 0; u8[q + 40] = u8[q + 41] = 0; 
+    /* bare skin and shoes keep their shape on every body. So does the end of the trouser leg that hangs round a boot: above
+       it follows the calf, thin or heavy; narrowed to a thin ankle it had the boot sticking out through it */
+    const f = o.tr.has(i) ? smooth(.172, .226, o.p[i * 3 + 1]) : 0; if (f < 1) for (let k = 0; k < 15; k++) M[i * 15 + k] *= f }
   return {va: charVAO(u8, new Uint16Array(o.ix), mor), n: o.ix.length, t: gl.UNSIGNED_SHORT};
 }
 /* what to draw at the end of these legs: {skin, shoe, cut} */

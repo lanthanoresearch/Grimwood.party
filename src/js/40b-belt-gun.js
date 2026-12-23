@@ -176,12 +176,14 @@ function mgGlow(e, L, F, on, dt) {
   if (!L.gl || !FX.lights.includes(L.gl)) FX.lights.push(L.gl = {r: 46});
   Object.assign(L.gl, {p, c: [74 * k, 45 * k, 19 * k], t: .05});
 }
-/* how it is held. Fired from the hip, out at the side of the body, so that whoever carries it sees the gun, the belt and
-   the fire and not only their own back; lying down its butt is in the shoulder. Through your own eyes it is up in the
-   lower corner of the view (nearer the middle on a narrow screen), always in sight. o: from 11-rig, the chest P.che and
-   how it turns CR, the way they aim D and face fw, left lf, the side sg, what the walk does sw, bob, run */
+/* how it is held: in both hands, always. The right one has the grip beside the hip, the left one the wood under the
+   barrel, and the body stands turned a little away from it (mgBlade), so that the far arm reaches. Carried, it points
+   ahead and a little down across the front; fired from the hip it points where you look; lying down its butt is in the
+   shoulder. Through your own eyes it is up in the lower corner of the view (nearer the middle on a narrow screen), always
+   in sight. o: from 11-rig, the chest P.che, the way they aim D and face fw, left lf, the side sg, what the walk does sw,
+   bob, run */
 function mgHold(e, o) {
-  const {P, D, fw, lf, sg, CR, gun, fpv, sw, bob, run} = o, j = .16 * mgJolt(e), rt = mul(lf, sg), low = e.prone || e.state == 'crawl';
+  const {P, D, fw, lf, sg, gun, fpv, sw, bob, run} = o, j = .16 * mgJolt(e), rt = mul(lf, sg), low = e.prone || e.state == 'crawl';
   if (fpv && !low) {
     const as = clamp(canvas.clientWidth / max(1, canvas.clientHeight) / 1.6, .6, 1), up = norm(cross(cross(D, [0, 1, 0]), D)), E = add(P.hea, [0, .115 * sizeOf(e), 0]);
     const at = (f, r, u) => add(E, add(mul(D, f), add(mul(rt, r * as), mul(up, u))));
@@ -189,11 +191,15 @@ function mgHold(e, o) {
       : {t: add(at(.42 + sw * .02, .165, -.205), [0, bob * .3, 0]), grip: norm(add(D, add(mul(rt, -.34 * as), mul(up, -.10 + .04 * run * sw)))), pole: add(mul(rt, .9), [0, -.7, 0])};
   }
   if (gun && low) return {t: add(P.che, add(mul(D, .305 - .09 * j), add(mul(rt, .115), [0, .045, 0]))), grip: norm(add(D, [0, j * .5, 0])), pole: add(mul(rt, .8), [0, -.7, 0])};
-  const fat = .04 * (e.fat || 0);
-  if (gun) return {t: add(add(P.che, mul(D, .33 - .09 * j)), add(mul(rt, .315 + fat), [0, -.115, 0])), grip: norm(add(D, [0, j * .5, 0])), pole: add(add(mul(rt, .12), [0, -1, 0]), mul(fw, -.35))};
-  const t = CR([sg * (.305 + fat), -.2 + .02 * run, .27 + sw * .03]); t[1] += bob * .4;
-  return {t, grip: norm(add(fw, add([0, -.2 + .05 * sw * run, 0], mul(rt, -.05)))), pole: add(add(mul(rt, .2), [0, -1, 0]), mul(fw, -.4))};
+  const fat = .04 * (e.fat || 0), out = add(add(mul(rt, .25), [0, -1, 0]), mul(fw, -.55));
+  if (gun) return {t: add(add(P.che, mul(fw, .15 - .09 * j)), add(mul(rt, .23 + fat), [0, -.09, 0])), grip: norm(add(add(D, mul(rt, -.06)), [0, j * .5, 0])), pole: out};
+  return {t: add(add(P.che, mul(fw, .16 + sw * .02)), add(mul(rt, .255 + fat), [0, -.105 + .02 * run + bob * .4, 0])), grip: norm(add(fw, add([0, -.14 + .05 * sw * run, 0], mul(rt, -.46)))), pole: out};
 }
+/* how far the body is turned away from it, radians: more while it fires */
+const mgBlade = e => mgHeld(e) && e.state == 'ok' && !e.prone && !e.fpv && !e.use && !e.act ? e.aim ? .86 : .72 : 0;
+/* where the wrist of the other hand goes on it, from the one that has the grip: under the wood, a little to its own side */
+const mgOther = (wr, g, lf) => { const y = norm(cross(g, norm(cross([0, 1, 0], g)))); return add(madd(wr, g, MGOFF[2]), add(mul(lf, MGOFF[0]), mul(y, MGOFF[1]))) };
+const MGOFF = [.02, -.06, .245];
 /* one round on this page */
 function mgRound(e, L, F) {
   L.n++; mgFlow.set(e.id, G.t);

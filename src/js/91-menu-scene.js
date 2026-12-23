@@ -147,7 +147,7 @@ const FRAMES = {
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
   gloves: {y: .8, fit: .5, yaw: .8, pitch: .12, dof: 1, at: 'haL'},   // close on the free hand, wherever it hangs
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
-  belt: {y: .98, fit: 1.15, yaw: .75, pitch: .06, dof: 1},
+  belt: {y: .93, fit: .95, yaw: -1.95, pitch: .12, dof: 1},   // from behind the hip it hangs at (85 heldProps)
 };
 /* the free part of the screen (not under a panel), in CSS pixels */
 /* where a panel will be once its slide-in has finished: its box without the animated translation, so the camera

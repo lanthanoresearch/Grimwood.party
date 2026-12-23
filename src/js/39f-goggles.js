@@ -1,5 +1,5 @@
 /* ===== Goggles: night vision and heat vision, on and off (docs/work/gear-rules.md, owner message 134) =====
-   One pair sits on the head, in the slot e.nvg: {k: 'nvg' night vision | 'thg' heat vision, up: 1 when pushed up on the
+   One pair sits before the face, in the slot e.nvg: {k: 'nvg' night vision | 'thg' heat vision, up: 1 when pushed up on the
    forehead}. Down, you look through them; up, you see as anyone does. The same switch for both (Q, the d-pad, a button
    that is there while you wear a pair), with a small click each way.
    Night vision makes the dark bright (30-render, 53-sense nvgLight). Heat vision shows what is warm, near or far, and
@@ -40,9 +40,11 @@ function headProps(e, props) {
   }
   if (e.helm) props.push({m: 'helm', p: at(HELM.at), q: m3q(P.Rh), s, ts: 1});
 }
+/* the power items of a worn look that are things on the head: a helmet, goggles */
+const headPicks = A => ['sg', 'fg'].map(f => POWER[f].keys[A[f] | 0]).filter(k => k);
 /* a look's own head gear, put on (the menu's person, portraits) */
 function headGearOf(e, A = e.ap || AP0) {
-  const k = POWER.sg.keys[A.sg | 0]; e.nvg = k && k != 'helm' ? {id: 9003, k} : null; e.helm = k == 'helm' ? {id: 9004, k} : null;
+  e.nvg = e.helm = null; headPicks(A).forEach((k, i) => e[HEADK[k]] = {id: 9003 + i, k});
 }
 /* what the eyes see through heat vision: the picture is made of warmth alone. Cold things are told apart only faintly,
    by how they stand to the open sky (it takes their heat) and by where one ends and another begins; warm ones stand out

@@ -12,11 +12,12 @@ const PORT_FRAME = {
   full: {y: .53, h: .58, d: 4.2, tilt: .03},   // head to toe
 };
 /* close pictures of one thing someone wears (93c-thing-card): where it is on them (a share of their height, or a joint
-   of the rig), half the height of the picture in metres, and from which side */
+   of the rig), half the height of the picture in metres, and from which side; far: nothing further behind it than this is
+   drawn (a hand by itself, without the hip it hangs beside) */
 const PORT_CLOSE = {
-  hat: {y: .945, h: .165, yaw: .55, tilt: .1}, f: {y: .915, h: .15, yaw: .4, tilt: .02}, sc: {y: .845, h: .16, yaw: .3, tilt: .05},
+  hat: {y: .945, h: .165, yaw: .55, tilt: .1}, f: {y: .915, h: .15, yaw: .4, tilt: .02}, sc: {y: .8, h: .27, yaw: .3, tilt: .05},
   top: {y: .69, h: .33, yaw: .3, tilt: .05}, ol: {y: .6, h: .62, yaw: .35, tilt: .06}, pc: {y: .27, h: .5, yaw: .35, tilt: .06},
-  gl: {at: 'haL', off: .035, h: .13, yaw: .1, tilt: .05}, sh: {y: .055, h: .2, yaw: .8, tilt: .35},
+  gl: {at: 'haL', off: 0, h: .125, yaw: 1.25, tilt: .05, far: .045}, sh: {y: .055, h: .2, yaw: .8, tilt: .35},
 };
 /* the tone pass: un-premultiplies the resolved colour, ACES and gamma like the game's frame, flipped so row 0 is the top */
 const PORT_TM = `in vec2 v;uniform sampler2D uC;uniform float uEx;out vec4 o;
@@ -133,7 +134,7 @@ function portDraw(ap, o = {}) {
     at = cl.at && e.rig.w && e.rig.w[cl.at] ? add(e.rig.w[cl.at], [cl.off || 0, 0, 0]) : [0, cl.y * k, 0];
     cam = add(at, mul(norm([sin(cl.yaw), cl.tilt, cos(cl.yaw)]), 2)); half = cl.h / 2 * 1.02;
   }
-  const view = M4.look(cam, at, [0, 1, 0]), proj = M4.persp(half * asp, half, .1, 30), VP = M4.mul(proj, view);
+  const view = M4.look(cam, at, [0, 1, 0]), proj = M4.persp(half * asp, half, .1, cl && cl.far ? 2 + cl.far : 30), VP = M4.mul(proj, view);
   const LU = portLight(cam, VP, k / 1.76, e.mon ? max(1, k / HUMAN_H) : 0);
   const F = portTarget(W, Hh);
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.read); gl.viewport(0, 0, W, Hh);

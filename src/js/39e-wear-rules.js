@@ -2,7 +2,8 @@
    For every kind of thing (head, over your shirt, in your hands, belt) a person picks an ordinary one and, if they like,
    a power item: one that does a lot (a gun, a helmet, a ghillie suit). Both are kept in their look (ap):
      kind          ordinary   power item
-     head          hat        sg   night vision goggles, heat vision goggles, helmet
+     head          hat        sg   helmet
+     face          f          fg   night vision goggles, heat vision goggles (owner message 145: they are face things)
      over          ol         op   ghillie suit, thermal cloak
      in your hands st         hp   revolver, shotgun, heat decoy
      belt          so         bp   first-aid kit
@@ -15,7 +16,9 @@
 
 /* by field: which ordinary field it stands in for, what each choice is there (0: no power item), and the CARRY names */
 const POWER = {
-  sg: {of: 'hat', keys: [null, 'nvg', 'helm', 'thg']},
+  /* (1 and 3 were the goggles before they had a field of their own: splitPicks moves them) */
+  sg: {of: 'hat', keys: [null, null, 'helm', null]},
+  fg: {of: 'f', keys: [null, 'nvg', 'thg']},
   op: {of: 'ol', as: [0, 2, 6], keys: [null, 'ghillie', 'cloak'], cloth: 1},
   hp: {of: 'st', as: [0, 5, 6, 7], keys: [null, 'revolver', 'shotgun', 'decoy']},
   bp: {of: 'so', as: [0, 2], keys: [null, 'med']},
@@ -29,27 +32,30 @@ function powerOk(f, i, opt) {
   if (!k || its[k] === false) return false;
   return rule == 0 || (rule == 1 ? !GUNS[k] : rule == 2 && !!POWER[f].cloth);
 }
-/* what cannot be worn together: on: the thing that stays, off: the field it takes off, of: which of its choices (all
-   when left out), why: a few words for the screen. Everything else goes together: scripts/test-worn-pairs.mjs measures
+/* what cannot be worn together: by: the field of the thing that stays, on: whether it is worn, off: the field it takes
+   off, of: which of its choices (all when left out), why: a few words for the screen. One thing on the head and one on the
+   face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together: scripts/test-worn-pairs.mjs measures
    every pair of head things on several heads */
-const gogOnAp = a => a.sg == 1 || a.sg == 3;
+const gogOnAp = a => a.fg > 0;
 const NOT_WITH = [
-  {on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
+  {by: 'sg', on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
   /* the sack's knot stands up through any helmet */
-  {on: a => a.sg == 2, off: 'f', of: [9], why: 'Not under a helmet'},
-  /* a brim is in the way of the hinge, a second pair of goggles in the way of the first */
-  {on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
-  {on: gogOnAp, off: 'f', of: [7], why: 'Not with these goggles'},
+  {by: 'sg', on: a => a.sg == 2, off: 'f', of: [9], why: 'Not under a helmet'},
+  /* one thing on the face; a brim is in the way of the goggles' hinge */
+  {by: 'fg', on: gogOnAp, off: 'f', why: 'Not with goggles'},
+  {by: 'fg', on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
 ];
 const clash = (r, a) => a[r.off] > 0 && (!r.of || r.of.includes(a[r.off])) && r.on(a);
 /* why choice i of this field cannot be worn with the rest of the look, or '' */
-const whyNot = (a, k, i) => { const b = {...a, [k]: i}, r = NOT_WITH.find(r => r.off == k && clash(r, b)); return r ? r.why : '' };
+const notWith = (a, k, i) => { const b = {...a, [k]: i}; return NOT_WITH.find(r => r.off == k && clash(r, b)) };
+const whyNot = (a, k, i) => { const r = notWith(a, k, i); return r ? r.why : '' };
 /* why this field is taken off by something else that is worn, or '' */
 const takenOff = (a, k) => whyNot(a, k, a[k] | 0);
 
 /* a look with the power picks an old save kept among the ordinary ones moved to their own fields (a gun was a choice
    of st, the ghillie suit one of ol): the same person with the same kit as before. Changes o */
 function splitPicks(o) {
+  if (o.sg == 1 || o.sg == 3) { if (!o.fg) o.fg = o.sg == 1 ? 1 : 2; o.sg = 0 }
   for (const f in POWER) { const p = POWER[f]; if (!p.as) continue; const i = p.as.indexOf(o[p.of]); if (i > 0) { if (!o[f]) o[f] = i; o[p.of] = 0 } }
   return o;
 }
@@ -69,7 +75,7 @@ function wornAp(ap, opt) {
   return c[key] = a;
 }
 /* what someone in the woods has on their head now: a helmet found there goes on instead of the hat, goggles instead of
-   a hat with a brim (it goes in a pocket, and back on when they are gone). One look per person and head gear, so nothing
+   what was on the face and of a hat with a brim (it goes in a pocket, and back on when they are gone). One look per person and head gear, so nothing
    drawn from it is built twice */
 const BAREC = new WeakMap();
 function apOn(e) {
@@ -78,7 +84,8 @@ function apOn(e) {
   let m = BAREC.get(a); if (!m) BAREC.set(a, m = {});
   if (m[k]) return m[k];
   const b = {...a}; Object.defineProperty(b, '_p', {value: picksOf(a)});
-  for (const sg of [e.helm && 2, e.nvg && 1]) if (sg) for (const r of NOT_WITH) if (clash(r, {...b, sg})) b[r.off] = 0;
+  const on = {sg: e.helm ? 2 : 0, fg: e.nvg ? 1 : 0};
+  for (const r of NOT_WITH) if (clash(r, {...b, ...on})) b[r.off] = 0;
   /* a helmet flattens hair that stands up, keeps a hood down and hides the top of a mask (14-kit) */
   if (e.helm) { b.helm = 1; if (b.hair == 5) b.hair = 2 }
   /* nothing came off: it is the look itself */
