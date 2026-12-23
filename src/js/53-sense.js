@@ -63,7 +63,7 @@ function senseLight(h) {
   return L;
 }
 /* tall grass, ferns, bushes and brambles round a person of height ht: 0 in the open, 1 hidden in it */
-const UG_H = {0: [.8, .6], 1: [.62, .4], 2: [.95, .85], 7: [.6, .8]};
+const UG_H = {0: [.8, .6], 1: [.62, .4], 2: [.95, .85], 7: [.6, .8], 9: [2, .55], 10: [.95, .5]};   // (9 corn, 10 uncut grain: 20b)
 function senseCover(p, ht) {
   const k = round(p[0] * 2) + ',' + round(p[2] * 2) + ',' + ht.toFixed(1), c = SENSE.ug.get(k);
   if (c != null) return c;

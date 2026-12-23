@@ -270,8 +270,9 @@ function frJoin(code, who) {
     frClose(true); ncDrop('inv' + code);
     joinStop(); if (LB.line) lineLeave(() => {});
     if (G.phase != 'menu' || Net.room) { store.del('match'); toMenu() }
-    openPlay(); joinCode(code);
+    openPlay(); if (askFor) codeView(code, who); else joinCode(code);
   };
+  const askFor = needsCode(code);   // a private game nobody asked us into: its code first (94d-join-go)
   const busy = G.phase != 'menu' && G.setup || !$('lobby').hidden && (LB.code || LB.solo);
   if (busy) dlgOpen({title: 'Join ' + (cleanName(who) || 'them') + '?', text: G.phase != 'menu' && G.setup && G.setup.solo ? 'Your night alone ends here.' : 'You leave the game you are in.' + (othersHere() ? ' It goes on for the others.' : ''), buttons: [['Stay', 'txt'], ['Join', 'big', go]], cls: 'ask', focus: 0});
   else go();

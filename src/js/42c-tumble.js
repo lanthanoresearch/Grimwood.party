@@ -13,10 +13,17 @@ function bodyLow(e) {
 }
 /* what is under the hips at height y: the top of a log they are lower than is not (41-ragdoll logsOver) */
 function under(x, z, y) { surf.und = -.1; const h = surf(x, z, y + .1); surf.und = null; return h }
+/* a body metres away from its person (whoever held them was moved in one go): the body comes to the person, never the
+   person to it. Step by step the two are never more than a hand apart */
+function bodyBack(e, B) {
+  const d = [e.pos[0] - B.x, e.pos[1] - B.lo, e.pos[2] - B.z].map(v => v / B.k), R = B.R;
+  for (const q of RAGK) for (const s of [R.p, R.pp, R.o]) s[q] = add(s[q], d);
+  return bodyLow(e);
+}
 /* one step of a body in the air (downStep, monDownStep, 42-body): true while it is still falling */
 function bodyFalls(e, dt) {
   if (e.ground) { e.tb = 0; e.tbY = null; return false }
-  const B = bodyLow(e); e.tbY ??= max(e.pos[1], e.fallY != null && e.fallY - e.pos[1] < 1 ? e.fallY : -1e9);
+  let B = bodyLow(e); if (B && hypot(B.x - e.pos[0], B.z - e.pos[2]) > 5) B = bodyBack(e, B); e.tbY ??= max(e.pos[1], e.fallY != null && e.fallY - e.pos[1] < 1 ? e.fallY : -1e9);
   if (!B) {
     /* the first step: the ragdoll starts at the next pose (11-rig pose0), so it is only thrown through the air here */
     if (e.st > .3) { e.tb = 0; return false }

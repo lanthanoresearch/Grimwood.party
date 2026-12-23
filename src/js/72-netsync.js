@@ -497,4 +497,5 @@ function nsFlush() {
   const t = NSY.lastGt || G.t; nsReset(); G.t = t;
 }
 /* a new host (mig): its clock is not the old one's */
-function nsNewHost() { if (LB.host) return; nsPlay(1e9); NSY.off = null; NSY.hr = []; NSY.lastGt = 0; NSY.seq = -1; NSY.smp.clear() }
+/* (in a lobby there is no night: what is left over from the last one is dropped, not played) */
+function nsNewHost() { if (LB.host) return; if (G.setup) nsPlay(1e9); else NSY.buf = []; NSY.off = null; NSY.hr = []; NSY.lastGt = 0; NSY.seq = -1; NSY.smp.clear() }

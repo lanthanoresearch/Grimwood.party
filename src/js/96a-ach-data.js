@@ -121,10 +121,10 @@ const ACH = [];
   A('d_n10', 'death', 'Frequent Victim', 'Die 10 times.', 'skull', {c: 'deaths', n: 10});
 
   /* --- Survival --- */
-  A('s_1', 'surv', 'First Light', 'Survive until dawn.', 'sun');
+  A('s_1', 'surv', 'First Light', 'Survive a night.', 'sun');
   A('s_10', 'surv', 'Old Hand', 'Survive 10 nights.', 'sun', {c: 'surv', n: 10});
-  A('s_last', 'surv', 'Last One Standing', 'Be the only one left alive at dawn, out of three or more.', 'person');
-  A('s_all', 'surv', 'Nobody Left Behind', 'See dawn with everyone still alive, three or more of you.', 'crowd');
+  A('s_last', 'surv', 'Last One Standing', 'Be the only one left alive, out of three or more.', 'person');
+  A('s_all', 'surv', 'Nobody Left Behind', 'End a night with everyone still alive, three or more of you.', 'crowd');
   A('s_dark', 'surv', 'Nyctophile', 'Survive a night without ever holding a burning light.', 'moon');
   A('s_thread', 'surv', 'By a Thread', 'Survive a night badly hurt.', 'heart');
   A('s_limb', 'surv', 'Just a Scratch', 'Survive a night after losing a limb.', 'bandage');
@@ -144,7 +144,7 @@ const ACH = [];
   A('m_double', 'mon', 'Two for One', 'Kill two people within twenty seconds.', 'jaw');
   A('m_five', 'mon', 'Insatiable', 'Kill five people in one night.', 'skull');
   A('m_sweep', 'mon', 'Clean Sweep', 'Win a night as the monster with nobody left alive.', 'moon');
-  A('m_fast', 'mon', 'Quick Work', 'Win as the monster before half the night is gone.', 'bolt');
+  A('m_fast', 'mon', 'Quick Work', 'Win as the monster in under ten minutes, or half the night.', 'bolt');
   A('m_head', 'mon', 'Headhunter', 'Bite someone\'s head off.', 'jaw');
   A('m_half', 'mon', 'Pull Apart', 'Tear someone in half.', 'bone');
   A('m_stomp', 'mon', 'Stomp', 'Crush someone\'s head underfoot.', 'foot');
