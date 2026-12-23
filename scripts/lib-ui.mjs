@@ -6,7 +6,7 @@ import {readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {resolve, dirname, join} from 'node:path';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
-export async function openUI({page = 'index.html', w = 1280, h = 720} = {}) {
+export async function openUI({page = 'index.html', w = 1280, h = 720, init} = {}) {   // init: js that runs before the page's own
   const b = await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files']});
   const ctx = await b.newContext({viewport: {width: w, height: h}, deviceScaleFactor: 1}), p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(600000);
@@ -21,6 +21,7 @@ export async function openUI({page = 'index.html', w = 1280, h = 720} = {}) {
     const g0 = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? this._g || (this._g = gl(this)) : g0.call(this, k, ...a) };
   });
+  if (init) await p.addInitScript(init);
   /* the page without the pictures it bakes at the start */
   const src = readFileSync(resolve(page), 'utf8').replace('await buildAssets(tick);', ''), tmp = join(dirname(resolve(page)), `.ui-${process.pid}.html`);
   writeFileSync(tmp, src);

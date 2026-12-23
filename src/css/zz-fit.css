@@ -127,3 +127,6 @@ body.tc #nc.night .ncard:nth-child(n+2){display:none}
 input:placeholder-shown{text-overflow:ellipsis}
 /* a friend request always shows the friend code (two lines when the row is short) */
 .frr.pr:has(.fra>.go+.sm) .frtw span{white-space:normal}
+
+/* Customize, Body, held sideways: the four ready-made names fit their buttons */
+@media (max-height:500px) and (min-aspect-ratio:4/5){ .ready button{font-size:11.5px;letter-spacing:-.01em;padding:0 1px;gap:3px}.ready svg{width:13px;height:13px} }

@@ -165,7 +165,7 @@ function modeIntro() {
   if (me.mon) {
     /* (asleep: the countdown says it, modeTick) */
     if (!s && id == 'hunt') say('Keep moving', 4, 'Your howls give you away');
-    else if (!s && (id == 'reach' || id == 'obj')) say('Let nobody out', 4);
+    /* (Let nobody out: the card said it) */
   } else if (id == 'night') say('Stay near fire', 4, w || 'The cold kills too');
   else if (id == 'hunt') say('Listen for its howl', 4, w);
   else if (w) say(w, 4);
@@ -174,7 +174,7 @@ function modeIntro() {
 /* a task begins: say what it is (where it is stays in the corner, modeHud) */
 function modeTell() {
   const S = curStage(), me = G.me; if (!S || !me || !S.say || G.winner || G.phase != 'play') return;
-  if (me.mon) { if (S.k != 'wait') say(S.k == 'reach' ? 'They are at the flares' : S.k == 'board' ? 'They are leaving' : 'They are ' + ({search: 'searching', fix: 'fixing something', call: 'calling for help', fire: 'lighting fires'}[S.k] || 'up to something'), 4, 'See your map'); return }
+  if (me.mon) { if (S.k != 'wait') say(S.k == 'reach' ? 'They run for the flares' : S.k == 'board' ? 'They are leaving' : 'They are ' + ({search: 'searching', fix: 'fixing something', call: 'calling for help', fire: 'lighting fires'}[S.k] || 'up to something'), 4, 'See your map'); return }
   if (alive(me)) say(S.say, 5, S.sub, 'task');
 }
 const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
@@ -651,7 +651,7 @@ function endLine(R) {
   if (R.w == 'esc') return o + ' of ' + n + ' got out';
   if (id == 'hunt') return dn + (dn == 1 ? ' death' : ' deaths');
   if (R.w == 'monster' || R.w == 'people') return 'After ' + clk(R.t);
-  return ok + ' of ' + n + ' made it';
+  return ok + ' of ' + n + (id == 'reach' || id == 'obj' ? ' still alive' : ' made it');
 }
 /* added to the night's result (40-sim) */
 function modeResult(out) {

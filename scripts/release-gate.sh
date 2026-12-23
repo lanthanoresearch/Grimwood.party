@@ -57,7 +57,7 @@ pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles t
 # microphone only while you talk, silence is cheap; no text
 # runs outside its box or under another control on any screen or pop-up
 pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-stats-feel test-push-quiet \
-  shots-hosts test-lobby-host test-ui-fit test-words &
+  shots-hosts test-lobby-host test-ui-fit test-words test-announce &
 wait
 # live sound between three browsers, by itself: with everything else running at once the sound comes late and it is the
 # machine that is measured (RT: the browsers' sound threads go first, as on a real computer; root only, else ignored)
