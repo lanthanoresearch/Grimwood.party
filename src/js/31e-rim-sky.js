@@ -80,7 +80,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
   c=mix(c,mc,al);tr*=1.-al*.85;}
  /* towards the horizon it sinks into the same night as the one above, with a thin line of far light along it */
  vec3 hz=mix(uPa[1],uPa[2],smoothstep(.40,.60,a))*.06+vec3(.0034,.0052,.0088);
- float hk=exp(-dn*dn*90.-dn*3.5);c=mix(c,hz,hk*.94);tr*=1.-hk*.8;
+ float hk=exp(-dn*dn*90.-dn*3.5);c=mix(c,hz,hk*.6);tr*=1.-hk*.55;
  c+=(uPa[1]*.035+uPa[4]*.022)*exp(-abs(d.y)*34.);
  /* deeper darks, richer lights */
  c*=mix(.95,1.75,smoothstep(.008,.085,dot(c,vec3(.33,.45,.22))));
@@ -115,8 +115,14 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  /* a falling star: a bright head and the line it leaves, going down and away */
  if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
   float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-pow((x-hd)/(px*2.),2.));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
- float al=em*uK;/* above the horizon only the last of that far light, laid over the night that is there */
- float ab=smoothstep(-.012,.012,d.y);o=vec4(mix(c,(uPa[1]*.035+uPa[4]*.022)*exp(-abs(d.y)*34.),ab)*al,al*(1.-ab));}`;
+ /* there is no line where this sky meets the one above: it thins out upward, higher here and lower there, in wisps, with
+    its brightest stars still showing through */
+ vec2 hq=normalize(d.xz);float hw=texture(uNo,hq*.9+uSd.xy+uT*.0004).r*.62+texture(uNo,hq*3.7+uSd.zw+vec2(0.,d.y*1.6)).g*.38-.5;
+ float up=d.y-hw*.17,ab=smoothstep(-.035,.045,up);vec3 gl=(uPa[1]*.8+uPa[2]*.45+uPa[4]*.18)*.085*exp(-max(up+.02,0.)*30.)*(1.+hw*3.);
+ float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-pow((up-.02)*22.,2.));
+ vec3 hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);
+ float al=em*uK*smoothstep(.12,.085,d.y);
+ o=vec4((mix(c,gl+uPa[2]*wi*.10,ab)+hs_)*al,al*(1.-ab));}`;
 
 
 /* ---- per frame ---- */
@@ -150,22 +156,17 @@ function rimSkyNight() {
 function rimSkyWarm() {
   if (!RSK.p1) { RSK.p1 = prog(FSV, RSK_SOFT); RSK.p2 = prog(FSV, RSK_OVER) }
 }
-/* its light on the people and the rock at the edge: two weak lamps out over the drop, just below the lip, for the
-   surfaces only (nothing glows in the air), and only in the eyes of someone who stands there. LU: the frame's uniforms */
+/* its light on the people and the rock at the edge (LIT, 30-render: edgeLit): two of the night's colours, breathing slowly.
+   Off (0) everywhere else, so nothing gives the edge away from the woods */
 function rimSkyLight(LU, S) {
-  const cam = LU.uCam, k = rimSkySee(S, cam); rimUniforms(LU, cam); RSK.LU = LU;
+  const cam = LU.uCam, k = rimSkySee(S, cam); rimUniforms(LU, cam); RSK.LU = LU; LU.uEdg = [0, 0];
   if (S.warm) rimSkyWarm();
   if (k <= 0) return;
   rimSkyNight();
-  const f = S.me.pos, a = atan2(f[2], f[0]), P = RSK.pal, L = S.L, n = min(L.n, 6), t = S.time;
-  const p = new Float32Array(L.p), c = new Float32Array(L.c), d = new Float32Array(L.d), y = rimH(f[0], f[2]);
-  for (let i = 0; i < 2; i++) {
-    const b = a + (i ? 1 : -1) * 8 / WORLD_R, R = rimR(cos(b) * WORLD_R, sin(b) * WORLD_R) + 5.5, q = .82 + .18 * sin(t * (.31 + i * .11) + i * 2), C = i ? P[3] : P[1], D = i ? P[2] : P[2];
-    p.set([cos(b) * R, y - 1.5, sin(b) * R, 24], (n + i) * 4);
-    c.set([0, 1, 2].map(j => (C[j] * 17 + D[j] * 9) * k * q), (n + i) * 3);
-    d.set([0, 0, 0, -2], (n + i) * 4);
-  }
-  LU.uNL = n + 2; LU.uLP = p; LU.uLC = c; LU.uLD = d;
+  const P = RSK.pal, t = S.time, f = S.me.pos;
+  /* each colour brought to the same strength: some nights are of darker colours than others */
+  const C = (a, b, q) => { const c = a.map((v, i) => v + b[i] * .6), m = max(...c, 1e-3); return c.map(v => (.12 + .88 * v / m) * .62 * q) };
+  LU.uEdg = [rimR(f[0], f[2]), k]; LU.uEdA = C(P[1], P[2], .84 + .16 * sin(t * .31)); LU.uEdB = C(P[3], P[4], .84 + .16 * sin(t * .42 + 2));
 }
 /* a falling star every ten to twenty seconds of the night, away below you: the same one for everybody on that side */
 function rimSkyStar(cam) {

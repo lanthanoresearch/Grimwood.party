@@ -48,7 +48,7 @@ try {
     await E(`(()=>{const v=${JSON.stringify(v)};G.t=G.len*.5;G.inAt=0;let a=v.a;
       if(v.rv){const R=RIVERS.find(q=>rimDist(q.X[q.n-1],q.Z[q.n-1])>-8)||RIVERS[0];a=atan2(R.Z[R.n-1],R.X[R.n-1])+(v.off??12)/WORLD_R}
       const R0=rimR(cos(a)*WORLD_R,sin(a)*WORLD_R);let R=R0-8;while(R<R0+12&&terrainH(cos(a)*R,sin(a)*R)-terrainH(cos(a)*(R+.5),sin(a)*(R+.5))<.8)R+=.25;
-      const x=cos(a)*(R+v.e),z=sin(a)*(R+v.e),b=a+v.t,d=[cos(b)*cos(v.p),sin(v.p),sin(b)*cos(v.p)],y=terrainH(x,z);
+      const x=cos(a)*(R+v.e),z=sin(a)*(R+v.e),b=a+v.t,d=[cos(b)*cos(v.p),sin(v.p),sin(b)*cos(v.p)],y=v.abs?hFeat(cos(a)*(R-1),sin(a)*(R-1),1):terrainH(x,z);
       const me=G.me;me.pos=[x,y,z];me.vel=[0,0,0];me.yaw=atan2(d[0],d[2]);IN.yaw=me.yaw;IN.pitch=v.p;me.rig.first=1;
       if(v.tp||v.fp){camFor=__cf;S.fp=!!v.fp;if(typeof CAMV!='undefined')CAMV.force=null}else{me.pos=[cos(a)*(R-40),0,sin(a)*(R-40)];me.pos[1]=terrainH(me.pos[0],me.pos[2]);window.__cam=[x,y+v.y,z];window.__dir=d;camFor=()=>[__cam,__dir]}
       return 0})()`);

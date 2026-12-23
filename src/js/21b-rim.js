@@ -3,34 +3,12 @@
    and not like a map that stops: slabs of rock that jut out over the drop, boulders wedged in the face below, roots
    that hang from the torn earth, and a dead tree here and there leaning out. Everything comes from the match seed. */
 
-/* where the ground gives way, on the ray at angle a: [distance from the middle, height of the last ground] */
-function rimLip(a) {
-  const c = cos(a), s = sin(a), R = rimR(c * WORLD_R, s * WORLD_R);
-  let r = R - 6, h = terrainH(c * r, s * r);
-  for (; r < R + 7; r += .3) { const n = terrainH(c * (r + .3), s * (r + .3)); if (h - n > .7) break; h = n }
-  return [r, h];
-}
 /* does this chunk touch the rim (and the first of the drop)? */
 function rimNear(cx, cz) {
   const x = (cx + .5) * CH, z = (cz + .5) * CH; return abs(hypot(x, z) - WORLD_R) < CH * .71 + 34;
 }
-/* a sheer edge needs a finer mesh than rolling ground, on every quality, or its lip looks folded from paper */
+/* the ground needs a finer mesh there than rolling land does, on every quality: the rock of the lip (21c) lies on it */
 const rimGrid = d => d < 105 ? 64 : 32;
-/* the ground's mesh is a square grid, and a sheer drop cut out of one is a staircase: of each row of points that crosses
-   the lip, the nearest is moved onto it (terrainMesh, 20-world). null: this one stays where it is */
-function rimSnap(x, z, st) {
-  const e = rimDist(x, z); if (e < -8 || e > 8) return null;
-  let j = rimJ(x, z, e) - .05; if (abs(j) > st * 1.6) return null;
-  let X = x, Z = z;
-  for (let i = 0; i < 2; i++) {
-    const gx = (rimJ(X + .2, Z) - rimJ(X - .2, Z)) / .4, gz = (rimJ(X, Z + .2) - rimJ(X, Z - .2)) / .4, g = gx * gx + gz * gz;
-    if (!i && abs(j) > .5 * st * max(abs(gx), abs(gz))) return null;
-    X -= j * gx / g; Z -= j * gz / g; j = rimJ(X, Z) - .05;
-  }
-  return hypot(X - x, Z - z) < st * .72 ? [X, Z] : null;
-}
-/* which way the ground faces there: as the land just behind it does, so the edge is crisp */
-function rimN(x, z) { const r = hypot(x, z), X = x - x / r * 1.6, Z = z - z / r * 1.6; return norm([terrainH(X - .6, Z) - terrainH(X + .6, Z), 1.2, terrainH(X, Z - .6) - terrainH(X, Z + .6)]) }
 /* called once for each chunk as it is made (20-world chunk()): the slabs are rocks like any other (you can stand on
    them, they cast shadows); what sits further down is only drawn (c.rim, drawn by rimBatches) */
 function rimChunk(c) {
@@ -42,24 +20,24 @@ function rimChunk(c) {
     if (h(1) > .62 && h(2) > .6 && h(3) > .4) continue;
     const mx = ca * WORLD_R, mz = sa * WORLD_R;
     if (mx < ox - 40 || mz < oz - 40 || mx > ox + CH + 40 || mz > oz + CH + 40) continue;
-    const [r, y] = rimLip(a), at = e => [ca * (r + e), sa * (r + e)];
+    const Rl = rimR(ca * WORLD_R, sa * WORLD_R), li = Rl + rimAt(rimLine().inn, a), r = Rl + rimAt(rimLine().out, a), y = hFeat(ca * r, sa * r, 1), at = (e, R = r) => [ca * (R + e), sa * (R + e)];
     const wet = waterAt(...at(-1)) != null || waterAt(...at(-5)) != null, road = maskAt(...at(-3), 2) > .3;
-    /* the lip: flat broken slabs, half in the ground and half over nothing (not where the rim runs steeply down: a ladder of shelves) */
-    const hs_ = d => terrainH(cos(a + d / WORLD_R) * (r - 1.5), sin(a + d / WORLD_R) * (r - 1.5)), steep = abs(hs_(2.5) - hs_(-2.5)) / 5;
-    if (h(1) < .62 && !wet && steep < .22 + .2 * h(12)) {
-      const s = .7 + 1.5 * h(4) * h(4), [x, z] = at(-.25 + .5 * h(5)), K = [s * (.9 + .6 * h(6)), (.14 + s * (.2 + .2 * h(7))) * (road ? .5 : 1), s * (.8 + .5 * h(8))], yw = h(9) * TAU;
-      if (inC(x, z)) { const p = { x, z, y: y - K[1] * (.42 + .2 * h(10)), k: K, yaw: yw, v: floor(h(11) * 3), c: cos(yw), s: sin(yw), big: 1 }; c.rocks.push(p); c.ymax = max(c.ymax, p.y + K[1]) }
+    const hs_ = d => hFeat(cos(a + d / WORLD_R) * (r - 1), sin(a + d / WORLD_R) * (r - 1), 1), steep = abs(hs_(2.5) - hs_(-2.5)) / 5;
+    /* the lip: flat broken slabs, bedded in the ground, their front half over nothing (not where the rim runs steeply down: a
+       ladder of shelves; and on the whole ground behind a notch in the edge, never perched on what is left between two) */
+    if (h(1) < .42 && !wet && steep < .16 + .12 * h(12) && r - li < 1.7) {
+      const s = .7 + 1.4 * h(4) * h(4), [x, z] = at(-.55 + .5 * h(5), li), K = [s * (.9 + .6 * h(6)), (.16 + s * (.2 + .2 * h(7))) * (road ? .5 : 1), s * (.8 + .5 * h(8))], yw = h(9) * TAU, y0 = hFeat(x, z, 1);
+      if (inC(x, z)) { const p = { x, z, y: y0 - K[1] * (.5 + .2 * h(10)), k: K, yaw: yw, v: floor(h(11) * 3), c: cos(yw), s: sin(yw), big: 1 }; c.rocks.push(p); c.ymax = max(c.ymax, p.y + K[1]) }
     }
-    /* the face: boulders and ribs of rock wedged in it, down to where the dark takes over */
-    for (let i = 0; i < 2; i++) if (h(20 + i) < .8) {
-      const dn = i ? 9 + 22 * h(22) : 1.6 + 6 * h(23); let e = 0; while (e < 6 && y - terrainH(...at(e)) < dn) e += .3;
-      const s = (i ? 1.5 : .8) + 1.7 * h(24 + i), [x, z] = at(e - s * .35);
-      if (inC(x, z)) D.rocks.push({ x, z, y: y - dn, k: [s * (.8 + .5 * h(26 + i)), s * (.9 + .9 * h(28 + i)), s * (.8 + .4 * h(30 + i))], yaw: h(32 + i) * TAU, v: floor(h(34 + i) * 3) });
+    /* the face: here and there a boulder still wedged in it, more than half sunk in the rock */
+    if (h(20) < .3 && !wet) {
+      const dn = 2.2 + 20 * h(23) * h(23), s = .6 + 1.1 * h(24), [x, z] = at(rimFace(a, dn) - s * (.6 + .25 * h(25)));
+      if (inC(x, z)) D.rocks.push({ x, z, y: y - dn, k: [s * (.8 + .6 * h(26)), s * (.7 + .8 * h(28)), s * (.8 + .4 * h(30))], yaw: h(32) * TAU, v: floor(h(34) * 3) });
     }
-    /* roots, out of the broken edge and down */
+    /* roots, out of the torn earth under the edge and down */
     if (h(40) < .3 && !wet && !road) for (let i = 0; i < 3; i++) {
-      const b = a + (h(41 + i) - .5) * 1.5, dn = .35 + 1.1 * h(44 + i), X = norm([cos(b), -dn, sin(b)]), Z = norm(cross(X, [0, 1, 0])), Y = cross(Z, X), [x, z] = at(-.5 + .3 * h(47 + i));
-      if (inC(x, z)) D.roots.push({ x, z, y: y - .22 - .3 * h(50 + i), q: m3q([...X, ...Y, ...Z]), len: 1.1 + 1.6 * h(53 + i), sd: h(59 + i) });
+      const b = a + (h(41 + i) - .5) * 1.5, dn = .35 + 1.1 * h(44 + i), X = norm([cos(b), -dn, sin(b)]), Z = norm(cross(X, [0, 1, 0])), Y = cross(Z, X), d0 = .2 + .35 * h(50 + i), [x, z] = at(rimFace(a, d0) - .3 * h(47 + i) - .05);
+      if (inC(x, z)) D.roots.push({ x, z, y: y - d0, q: m3q([...X, ...Y, ...Z]), len: 1.1 + 1.6 * h(53 + i), sd: h(59 + i) });
     }
   }
 }
@@ -98,6 +76,16 @@ function rimBatches(vis, cam, fr, list) {
 const RIM_GLSL = `uniform float uRimR[17];uniform vec2 uRimA;
 float rimE(vec2 p){if(uRimA.y<=0.)return -1e3;float a=atan(p.y,p.x)-uRimA.x;a-=6.2831853*floor(a/6.2831853+.5);a=clamp(a/uRimA.y+8.,0.,15.999);int i=int(a);return length(p)-mix(uRimR[i],uRimR[i+1],fract(a));}
 float rimStone(vec2 p,float n){return uRimA.y<=0.?0.:smoothstep(-24.,-3.,rimE(p)+(n-.5)*26.);}`;
+/* the bare stone there, seen from above: rock at two scales turned against each other (one alone repeats), dark as the forest
+   floor it comes out of, with gravel in its hollows and drifts of dirt. Needs uA, uN, uNo. G: the way the ground faces; ao is
+   darkened, N gets the facing with its grain. Shared by the ground (30-render) and the rock of the lip (21c) */
+const RIM_ROCK = `vec3 rimRock(vec2 p,vec3 G,inout float ao,out vec3 N){
+ float v=texture(uNo,p*.017+.3).r,w=texture(uNo,p*.071).g,z=texture(uNo,p*.23+.6).b;vec2 a=mat2(.86,.51,-.51,.86)*p*.105,b=mat2(.34,-.94,.94,.34)*p*.47,g=p*.62;
+ vec4 A1=texture(uA,vec3(a*1.5,20.)),N1=texture(uN,vec3(a*1.5,20.)),A2=texture(uA,vec3(b*.9,20.)),N2=texture(uN,vec3(b*.9,20.)),A3=texture(uA,vec3(g,17.)),N3=texture(uN,vec3(g,17.)),A4=texture(uA,vec3(g*1.2,5.));
+ vec3 c=mix(A1.rgb*A1.rgb,A2.rgb*A2.rgb,.55)*(.30+.55*smoothstep(.34,.68,v))*(.65+.7*w);vec2 t=(N1.xy*2.-1.)*.75+mat2(.34,.94,-.94,.34)*(N2.xy*2.-1.)*.6;float o=N1.a*mix(1.,N2.a,.6);
+ float kg=smoothstep(.50,.66,w*.55+z*.35+(N3.b-.5)*.35+(.5-N1.b)*.3),kd=smoothstep(.50,.63,v*.45+z*.3+w*.25+(.5-N2.b)*.25);
+ c=mix(c,A4.rgb*A4.rgb*vec3(.95,.9,.85)*(.6+.7*z),kd);c=mix(c,A3.rgb*A3.rgb*(.35+.35*v),kg);t=mix(t*(1.-.6*kd),N3.xy*2.-1.,kg*.8);o=mix(o,N3.a,kg*.8);
+ ao*=o;N=normalize(G+vec3(t.x,0.,t.y)*.9);return c*.82;}`;
 function rimUniforms(LU, cam) {
   const d = hypot(cam[0], cam[2]);
   if (d < WORLD_R - 330) { LU.uRimA = [0, 0]; return }

@@ -23,7 +23,7 @@ function treeBranches(c) {
   for (const t of c.trees) {
     if (t.r < .12) continue;
     const [n, kind] = brPlan(t.sp, hsh(t.i, t.j, 81));
-    const Rt = rotYXZ(t.a, t.tl, t.tm);
+    const TK = trunkOf(t);
     for (let k = 0; k < n; k++) {
       const q = (u) => hsh(t.i, t.j, 82 + k * 7 + u);
       const phi = q(0) * TAU, len = (kind == BR_KIND.CON ? 1.0 : .9) + q(1) * (kind == BR_KIND.LEAF ? .7 : 1.1);
@@ -34,9 +34,8 @@ function treeBranches(c) {
       const ground = terrainH(gx0, gz0);
       let hb = ground + gh - d[1] * len * .45 - t.y;      // base height on the trunk, above the tree's foot
       hb = clamp(hb, .9, 2.8);
-      const ax = m3v(Rt, [0, hb, 0]);                     // the trunk leans: follow it
-      const rr = TREES[t.sp].r * t.s * pow(max(0, 1 - hb / t.H), .75) + .015 * t.s;
-      const base = [t.x + ax[0] + d[0] * rr * .85, t.y + ax[1], t.z + ax[2] + d[2] * rr * .85];
+      const tq = trunkAt(TK, trunkAtY(TK, t.y + hb));     // the trunk leans and bends: on it, where it really is (45-climb)
+      const base = [tq.c[0] + d[0] * tq.r * .85, t.y + hb, tq.c[2] + d[2] * tq.r * .85];
       const grab = madd(base, d, len * .45);
       const h = grab[1] - terrainH(grab[0], grab[2]);
       if (h < 1.2 || h > 2.3) continue;

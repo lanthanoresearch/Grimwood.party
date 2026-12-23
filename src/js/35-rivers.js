@@ -298,6 +298,8 @@ function riverProfile(R, Rv) {
     const kk = K[i], bar = smooth(.006, .03, abs(kk)) * (r.t == 'chute' ? .3 : 1), sg = kk > 0 ? 1 : -1;
     const th = -sg * min(.5, abs(kk) * 22) * hw * smooth(.002, .012, abs(kk));
     const p = mx(T.p, T2.p), pin = lerp(p, 1.35, bar), pout = lerp(p, 7, bar);
+    /* the last twenty metres before it pours off the world (38b): it feels the edge, and breaks up white */
+    if (rimDist(Rv.X[n - 1], Rv.Z[n - 1]) > -8) tu = max(tu, .92 * smooth(24, 5, S[n - 1] - S[i]));
     Rv.HC[i] = hw; Rv.D[i] = D; Rv.TH[i] = th; Rv.V[i] = v; Rv.TU[i] = tu; Rv.GR[i] = mx(T.gr, T2.gr) * lerp(1, .6, bar * .5);
     Rv.WL[i] = hw; Rv.WR[i] = hw;
     Rv.PL[i] = sg > 0 ? pin : pout; Rv.PR[i] = sg > 0 ? pout : pin;

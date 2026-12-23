@@ -59,7 +59,7 @@ vec4 flowT(vec2 p,float C,float sc,float rate){vec2 g=p/C-.5,i0=floor(g),f=fract
   vec2 u0=vec2((lq.x-dr*(t0-.5))/st,lq.y)/sc+vec2(wh1(c+floor(tt)),wh1(c.yx+floor(tt)*1.3)),u1=vec2((lq.x-dr*(t1-.5))/st,lq.y)/sc+vec2(wh1(c+floor(tt+.5)+7.),wh1(c.yx+floor(tt+.5)*1.3+3.));
   vec4 n=texture(uWN,u0)*b0+texture(uWN,u1)*(1.-b0);vec2 d=(n.rg*2.-1.)*vec2(1./st,1.);acc+=w*vec4(fd*d.x+fp*d.y,n.b,n.a);}
  return acc;}
-void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (38b) */if(rimE(p)>.45)discard;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w)discard;
+void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (38b) */if(rimE(p)>-.45)discard;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w)discard;
  vec3 Vv=uCam-vP;float dist=length(Vv);vec3 V=Vv/dist;bool below=uCam.y<vP.y-.02;
  vec2 fl=vF.xy;float spd=length(fl),tu=vF.z,fetch=vE.x,shore=vE.y;
  float lod1=smoothstep(140.,20.,dist),lod2=smoothstep(45.,6.,dist);
