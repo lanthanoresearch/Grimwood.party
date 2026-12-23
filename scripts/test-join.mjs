@@ -249,7 +249,8 @@ async function part3() {
   if (H2) {
     ok(await H2.E('LB.code') == code && await H2.E('Net.room') == code, 'the new host keeps the code');
     const others = live.filter(P => P !== H2);
-    const t1 = await others[0].E('G.t'); await sleep(2500); const t2 = await others[0].E('G.t');
+    /* (a busy machine plays it slower than the clock: what counts is that it does not stand still) */
+    const t1 = await others[0].E('G.t'); let t2 = t1; for (let k = 0; k < 10 * SLOW && t2 <= t1 + 1; k++) { await sleep(1000); t2 = await others[0].E('G.t') }
     ok(t2 > t1 + 1, 'the night goes on under the new host (time ' + t1.toFixed(1) + ' -> ' + t2.toFixed(1) + ')');
     ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&!e.ai&&!e.own&&(e.how=='left'||e.away))})()`), 'the old host\'s person dropped dead as they left, no AI (at the new host)');
     if (!early) {
