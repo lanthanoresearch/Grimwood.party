@@ -34,8 +34,8 @@ const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
     if (f && f < 12) bad.push('"' + s + '" is ' + f + 'px'); if (!f) continue;
     const box = e.closest('.tl>button,.tog,.advb,.f,.mown,.mmb,.big,.sm,.osec'); if (!box || getComputedStyle(e).textOverflow == 'ellipsis' || getComputedStyle(e).webkitLineClamp != 'none') continue;
     D.selectNodeContents(t); const r = D.getBoundingClientRect(), q = box.getBoundingClientRect(); if (r.left < q.left - .5 || r.right > q.right + .5 || r.top < q.top - 2 || r.bottom > q.bottom + 2) bad.push('"' + s + '" runs out of its box by ' + Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom).toFixed(1));
-    /* (and clear of the frame of the chosen one, 2px wide) */
-    else if (box.matches('.tl>button') && parseFloat(getComputedStyle(e).opacity) && Math.min(r.left - q.left, q.right - r.right) < (box.closest('.find') ? 2.4 : 3.4)) bad.push('"' + s + '" is ' + Math.min(r.left - q.left, q.right - r.right).toFixed(1) + 'px from the edge of its button') }
+    /* (and clear of the frame of the chosen one, 2px wide: not cramped against it) */
+    else if (box.matches('.tl>button') && parseFloat(getComputedStyle(e).opacity) && Math.min(r.left - q.left, q.right - r.right) < (box.closest('.sym,.pic') && !box.closest('#roleRow') ? 5 : 3.4)) bad.push('"' + s + '" is ' + Math.min(r.left - q.left, q.right - r.right).toFixed(1) + 'px from the edge of its button') }
   /* all the values of a choice at once */
   if (R.querySelector('.seg,.sa')) bad.push('a stepper is back');
   for (const g of R.querySelectorAll('.tl[id]')) if (see(g)) for (const x of g.querySelectorAll('button[data-v]:not([hidden])')) if (!see(x)) bad.push(g.id + ' hides ' + x.textContent);

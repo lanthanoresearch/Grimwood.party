@@ -12,6 +12,8 @@
  border:1px solid rgba(236,229,214,.16);border-radius:8px;background:linear-gradient(180deg,rgba(255,248,235,.065),rgba(255,248,235,.02));color:var(--ink);
  font-size:14px;line-height:1.12;text-align:center;transition:border-color .15s,background .15s,color .15s,transform .15s var(--ease)}
 .tl .tn{max-width:100%;text-wrap:balance}
+/* (words keep clear of the frame of the chosen one: two words go under each other before they touch it) */
+.tl.sym .tn{padding-inline:2px}.tl.find .tn{padding-inline:1px}
 .tl small{display:block;font-size:12px;line-height:1.1;color:var(--dim)}
 .ti,.tm{display:block;flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ti.wide{width:42px}.ti.mode{width:62px;height:40px}
@@ -34,7 +36,7 @@
 /* pictures: the scene fills the button, the name stands on the dark at its foot */
 .tl.pic>button{align-content:stretch;grid-template-rows:auto auto;gap:0;padding:0 0 6px;overflow:hidden;background:#0b110f}
 .land{display:block;width:100%;height:auto;aspect-ratio:120/66;background:linear-gradient(#182b31,#2c4242 78%);border-radius:7px 7px 0 0;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tl.pic .tn{padding:5px 3px 0}
+.tl.pic .tn{padding:5px 4px 0}
 .land .l1{fill:#24393a}.land .l2{fill:#142422}.land .l3{fill:#080f0d}.land .l3s{stroke:#080f0d;stroke-width:1.5}
 .land .l4{stroke:#a8a38f;stroke-width:1.1;opacity:.75}.land .riv{fill:#7f979a;opacity:.75}.land .mist{fill:#b9c9c4;opacity:.13}
 .tl.pic>button:not([aria-pressed=true]) .land{filter:saturate(.7) brightness(.86)}
@@ -167,6 +169,8 @@
  .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
  .amtw{font-size:12px}
 }
+/* (held sideways, five modes in a row: a touch smaller, so each keeps to one line and the lands stay in view) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){@container osec (min-width:540px) and (max-width:640px){#sMode>button{font-size:12.4px}#sMode .tn{padding-inline:0}}}
 /* your wish beside the people here: low, the column is theirs */
 @media (max-height:500px) and (min-aspect-ratio:4/5){#roleRow{gap:4px}#roleRow .tl{gap:5px}#roleRow .tl>button{min-height:44px;gap:1px;padding:3px 1px;font-size:12px}#roleRow .ti{width:20px;height:20px}#roleRow>span{font-size:12px}}
 @media (max-height:350px) and (min-aspect-ratio:4/5){#roleRow>span{display:none}#roleRow .tl>button{min-height:40px;padding:1px}#roleRow .ti{width:18px;height:18px}}

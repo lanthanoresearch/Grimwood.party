@@ -314,7 +314,7 @@ function lobbyUI() {
      the whole list would flash (and a joiner's list could sit at its first, invisible frame) */
   const ul = $('plist'), was = new Set([...ul.children].map(li => li.dataset.id)); ul.textContent = '';
   /* the wish shows only when it counts (Random); with Pick, the host taps a row to make that person the monster */
-  const ROLE = {h: 'Hunted', e: 'Either', m: 'Wants to be the monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
+  const ROLE = {h: 'Hunted', e: 'Either', m: 'Monster'}, picking = LB.host && !al && SET.who == 'pick', wish = who == 'rand';
   LB.players.forEach((p, i) => {
     const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
     const n = el('span', 'pn'); n.append(el('span', 'pnm', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')));
@@ -330,6 +330,7 @@ function lobbyUI() {
     if (!al && p.id != Net.id) { const a = frAddBtn(p.fc, p.name, 1); if (a) li.append(a) }
     /* the host can remove someone (94b-modes-ui); everyone sees who just came in */
     if (LB.host && !al && p.id != Net.id && !LB.pub) li.append(kickBtn(p));
+    if (wish && !mon && p.role == 'm') li.title = 'Wants to be the monster';
     if (lobFresh(p.id)) li.classList.add('fresh');
     ul.append(li);
   });

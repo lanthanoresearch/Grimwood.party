@@ -51,7 +51,7 @@ Classes: src/css/setup4-tiles.css (its first lines list them). Drawings: src/js/
    ember, `gh` faint. One ember part in each says what it is about. Pieces to share: artFir, artMan, artMon, artHouse, artGrass, artPile.
 6. Things that are on or off: `.tl.find` with `aria-pressed`; `itemArt(k)` is the symbol of a thing to find. A switch: `.tog` with
    `<svg class="tm">` in front of its words. What belongs to the choice above it: `.mown`.
-7. On a phone a tile is never under 40px and its words never under 12px: `scripts/test-side-setup.mjs` measures that on every screen
+7. On a phone a tile is never under 40px and its words never under 12px, nor closer than 5px to the edge of a tile with a symbol (the frame takes 2): `scripts/test-side-setup.mjs` measures that on every screen
    size for the setup; `scripts/shots-setup-tiles.mjs` makes the pictures.
 8. A table of the same few values (How much of everything): the words once over the columns (`.amtw`), pictures alone in the rows;
    each button still holds its word (`.tn`) for a screen reader. Do the same wherever a word would stand in every row.

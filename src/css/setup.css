@@ -19,7 +19,7 @@
 #plist .prow[aria-pressed=true] .pk{background:var(--em);border-color:var(--em);color:#160802}
 
 /* --- advanced options: the header (its columns: setup4-tiles.css) --- */
-.advc .vh #bAdvR{margin-left:auto}
+.advc .vh #bAdvR{margin-left:auto}.advc .vh h2{margin-left:6px}   /* (clear of the frame round Done) */
 .advc .vh #bAdvR svg{width:18px;height:18px}
 /* an upright phone: the header keeps to one line ("Reset", and the title does not wrap) */
 @media (max-width:480px) and (orientation:portrait){
