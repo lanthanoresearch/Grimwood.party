@@ -38,9 +38,17 @@ Owner message 133 (verbatim in docs/OWNER_REQUESTS.md; read it whole). This spec
   no room waits (it is not drawn over something else); when the big words, a prompt or the ground's panel find none, the task's longer note
   and then the list of what you carry step aside. A new box on this screen: give it a line in PLC_L.
 - One fact stands in one place: distances and countdowns are on the task's line only, not in the notes as well.
-- What you carry: nothing, unless Settings, Game, "Show what you carry" is on (`S.carry`, `86c-carry.js`).
+- The big words stand in the middle (`ctr`: broken into more lines between the task and the corner buttons rather than pushed to
+  one side) and a prompt stays low (`up`: smaller and narrower before it goes above the middle of the view).
+- What you carry: nothing, unless Settings, Game, "Show what you carry" is on (`S.carry`, `86c-carry.js`). The prompts do not say it
+  either: they name what you can do and what lies there ("Hold to treat your wound", "Hold to take a flame from the fire", "Take pitchfork
+  · needs both hands"), never what is in your hands, on your belt or on your back. Taking the shotgun off your back has no
+  prompt; How to play tells of it. A new prompt must keep to this (`test-clear-screen`, WORDS).
 - Dead: `96i-dead-chat.js`, a window at the right side, to read only; it opens by itself 1.8 s after you die. X, the chat key
-  or View on a controller put it away and bring it back.
+  or View on a controller put it away and bring it back. The Chat and talk buttons are off on the pause screen too, and nothing opens
+  the panel on the game's chat or voice (friends outside the game can be written to from the Friends screen). A tap on a name blocks or
+  reports. In the modes that bring you back (Hunt, the open woods) it says "until you are back", else "until the night is over"
+  (`chatBack`, 96b).
 - Brightness and Pitch black: end of darkness.md.
 - Tests: `test-clear-screen.mjs` (every pair of visible boxes: 8 modes and roles, up to 16 states, 6 sizes, 3 levels of
   settings, touch and not), `test-dead-chat.mjs`, `test-bright.mjs`, `test-pitch-black.mjs`, `test-darkness.mjs`.

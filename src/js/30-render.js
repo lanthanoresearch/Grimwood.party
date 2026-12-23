@@ -181,7 +181,7 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
     out against it as silhouettes */
  if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));vec3 Ev=P-uEye;if(uPit.x>0.)Ev.y*=.6;/* (somebody seen from behind is as dark from head to foot) */float Fe=length(Ev),fw=.7+.6*no,k2=exp(-Fe*Fe*uFd2*fw);
   /* pitch black: what has a light on it, however faint, shows as it does on a very dark night and no further; what has none is all but gone, a white shirt too */
-  if(uPit.x>0.){float on=smoothstep(uPit.y,uPit.z,lu);k2=mix(k2/(1.+lu*uPit.w),exp(-Fe*Fe*uPit.x*fw),on);}
+  if(uPit.x>0.){float on=smoothstep(uPit.y,uPit.z,lu);k2=mix(k2*(1.+uPit.w*2.5e-4)/(1.+lu*uPit.w),exp(-Fe*Fe*uPit.x*fw),on);}
   c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=1.-uFk;
   /* the eye does not set itself for the whole picture at once: with a light in your hand the dark ground round it still
      shows (31-weather WX.nb). Dim things are lifted, bright ones hardly, and never past each other */

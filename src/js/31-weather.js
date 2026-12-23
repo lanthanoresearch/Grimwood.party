@@ -228,8 +228,8 @@ function wxApply(cam, dt, post) {
      set for it: there even dark cloth is). That fades with distance as on a very dark night, a little sooner, never later:
      a light does not show more in a darker night (30-render uPit) */
   if (lv.pit) {
-    const v = DARK_LV[2].R, r = lerp(v[0], v[1], m) * .9 * (1 - .4 * W.f);
-    WX.pit = [WX.fd2 && k / (r * r) * (1 - .85 * min(1, W.fl > .002 ? wxFl() * k : 0)), lerp(.003, .0004, lit), lerp(.016, .005, lit), 700 * smooth(8, 3, R)];
+    const v = DARK_LV[2].R, r = lerp(v[0], v[1], m) * lerp(.9, 1.1, bm)/* a beam reaches as far as it does there */ * (1 - .4 * W.f);
+    WX.pit = [WX.fd2 && k / (r * r) * (1 - .85 * min(1, W.fl > .002 ? wxFl() * k : 0)), lerp(.003, .00008, lit), lerp(.016, .001, lit), 2000 * smooth(8, 3, R)];
   } else WX.pit = [0, 0, 1, 0];
   /* the sky keeps to itself: when clouds shut the moon off it goes darker, however far the eyes open for the ground */
   WX.sk = lerp(1, WX_AD[1] * lerp(.9, 1, m) * lerp(1, .75, lit) / WX.adapt, k) * skK;

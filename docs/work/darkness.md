@@ -194,8 +194,10 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - Pitch black (level 3, `pit` in DARK_LV): without a light you make out the one in front of you as a shade at a metre,
   hardly at 5 feet (1.5 m), and beyond about 2.5 m there is nothing: no trees against the sky either (the sky's and the
   air's glow are all but out). It is measured from the person's eyes, not from the camera behind them (30-render
-  darkEye). It closes in over the first seconds after the opening. Lights are not weakened: with so little sky, anything a
-  light falls on counts as lit (WX.lt), so torches, flashlights and fires show what they show on a very dark night;
+  darkEye). It closes in over the first seconds after the opening. With so little sky, anything a
+  light falls on, however faintly, counts as lit (`WX.pit`, 30-render uPit); it fades with distance as on a very dark night, a
+  tenth sooner, so a torch, a flashlight or a fire never shows more on Pitch black than on Very dark (measured patch by patch). What has
+  no light on it is held back by how pale it is too, or a white shirt would hang in the black by itself;
   goggles and the creature's sight keep a reach of their own (Rn, WX.fd2n), and a flash of lightning opens the whole wood.
 - Measured (test-pitch-black, 844x390, how far somebody without a light stands out, in levels of 255): at 1 m 3.8, 1.5 m
   2.8, 2.5 m 1.8, 4 m and beyond under 1 (the grain); the whole picture 2.2 on average. With a torch 40 at 4 m and 15 at 8 m,
@@ -206,7 +208,8 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   person at arm's length only (the creature with its night sight off: 4.5 m, on the screen too). Its hearing and smell are what they always were. The numbers for what you wear follow.
 - `test-pitch-black.mjs` measures it in the browser on a phone sized screen (`shots=dir` for pictures), `test-darkness.mjs` the AI's side.
 - Brightness (Settings) is no longer part of the exposure. The final pass puts the finished picture through one
-  curve (30-render liftOf): brighter, black rises up to a fifth of the way to white; darker, all goes up to two fifths down.
+  curve (30-render liftOf): brighter, everything goes up by nearly as much, lit things too (at the top setting black 0 to 51, 128 to
+  158, 200 to 217 of 255), a little less right next to black and next to white; darker, all goes up to two fifths down.
   It is nowhere steeper than 1, in levels or in lightness as the eye has it (CIE L*), so nothing stands out more than it
   did, and black becomes a lighter flat black. `test-bright.mjs` checks the
   whole tone curve and a trunk against the ground beside it, for every graphics and accessibility option too.

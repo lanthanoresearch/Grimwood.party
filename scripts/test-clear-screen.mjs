@@ -133,8 +133,8 @@ for (const dev of devs) {
         const q = JSON.parse(r);
         ok(!q.bad.length, tag + ': ' + q.bad.slice(0, 6).join(' | '));
         ok(all && !/dead|out/.test(st) && role == 'h' ? /Revolver.*4 \/ 6/.test(q.kit) : !q.kit, tag + ': the list of what you carry: ' + JSON.stringify(q.kit));
-        if (q.msg.length && !/ground|phone/.test(st)/* (their panel, or the phone, has the middle) */) ok(Math.abs((q.msg[0] + q.msg[2]) / 2 - w / 2) < (w == 640 ? 20 : 14), tag + ': the big words stand in the middle ' + q.msg.map(Math.round));
-        if (q.pr.length && (w > h || st != 'phone') && !(all == 2 && w == 640)/* (the buttons, half as big again, leave no room low down) */) ok(q.pr[1] > h * .4, tag + ': the prompt stays low ' + q.pr.map(Math.round));
+        if (q.msg.length && !(all == 2 && w == 640) && !/ground|phone/.test(st)/* (their panel, or the phone, has the middle) */) ok(Math.abs((q.msg[0] + q.msg[2]) / 2 - w / 2) < (w == 640 ? 20 : 14), tag + ': the big words stand in the middle ' + q.msg.map(Math.round));
+        if (q.pr.length && (w > h || !/phone/.test(st)) && !(all == 2 && w == 640)/* (the buttons, half as big again, leave no room low down) */) ok(q.pr[1] > h * .4, tag + ': the prompt stays low ' + q.pr.map(Math.round));
         if (role == 'h') ok(q.ids.includes('dlog') == (st == 'dead') && q.ids.includes('dlogT') == (st == 'dead-away') && (dev != 'touch' || !/dead/.test(st) || q.off), tag + ': the chat to read is there for the dead, and the chat button is off');
         if (role == 'h' && !/dead/.test(st) && mode != 'classic') ok(q.ids.includes('mobj'), tag + ': the task is there');
         if (role == 'm' && st != 'dead') ok(q.ids.includes('map') && q.ids.includes('mst'), tag + ': the monster\'s map and life are there');

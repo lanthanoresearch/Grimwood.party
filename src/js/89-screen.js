@@ -120,7 +120,7 @@ function scrPlace(tight) {
     let wide = 0, one = null; ways(0, 1, 1); wide = w;
     if (!good() && (it.ctr || it.up)) {
       /* the first good one of these; with none, the one nearest the middle */
-      const T = it.ctr ? [[0, .8, 1], [0, .64, 1], [0, .5, 1], [0, .4, 1], [1, 1, 1], [1, .64, 1], [1, .5, 1], [1, .4, 1], [1, .36, 1], [0, 1, 1, 9], [1, 1, 1, 9]] : [[1, 1, 1], [1, .7, 1], [1, 1, .75], [1, .7, .75], [1, 1, .5], [1, .7, .5], [1, .5, .5]];
+      const T = it.ctr ? [[0, .8, 1], [0, .64, 1], [0, .5, 1], [0, .4, 1], [1, 1, 1], [1, .64, 1], [1, .5, 1], [1, .4, 1], [1, .36, 1], [0, 1, 1, 9], [1, .95, 1, 9]] : [[1, 1, 1], [1, .7, 1], [1, 1, .75], [1, .7, .75], [1, 1, .5], [1, .7, .5], [1, .5, .5]];
       let bad = 1e9; const off = () => abs(p[0] + w / 2 - V.cx) + 2 * max(0, h - V.h * .25);
       if (p) { one = [0, 1, 1]; bad = off() }
       for (const t of T) { if (t[1] * wide < 130) continue; ways(...t); if (good()) { one = t; break } if (p && off() < bad - 8) { one = t; bad = off() } }

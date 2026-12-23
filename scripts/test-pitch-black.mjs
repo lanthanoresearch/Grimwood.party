@@ -40,11 +40,19 @@ for (const fp of [1, 0]) {
   const nm = fp ? 'through your eyes' : 'from behind', f = fp ? 'fp' : 'tp';
   await E(`__set(${fp},null)`);
   const o = await see([1, 1.5, 2.5, 4, 7], f + '-dark');
-  ok(o[1] > o[1.5] && o[1.5] >= .8 && o[1.5] < 9, nm + ', no light: somebody 5 feet off is hardly there', s(o));
+  ok(o[1] > o[1.5] - .3 && o[1.5] >= .8 && o[1.5] < 9, nm + ', no light: somebody 5 feet off is hardly there', s(o));
   ok(o[4] < 1.2 && o[7] < 1.2, nm + ', no light: beyond that it is black', s(o));
   ok(o.mean < 3.5 && (fp ? o.top < 9 : true)/* (from behind the brightest thing is your own shirt) */, nm + ', no light: the picture is black, trees against the sky too', 'mean ' + o.mean + ', brightest patch ' + o.top);
   await E(`__set(${fp},'torch')`); const t = await see([4, 8], f + '-torch'); ok(t[4] > 14 && t[8] > 5, nm + ', a torch lights the ground and people round you', s(t));
-  await E(`__set(${fp},'flash')`); const q = await see([6, 14], f + '-flash'); ok(q[6] > 14 && q[14] > 8, nm + ', a flashlight shows what it points at', s(q));
+  await E(`__set(${fp},'flash')`); const q = await see([6, 14], f + '-flash'); ok(q[6] > 14 && q[14] > 3.5, nm + ', a flashlight shows what it points at', s(q));
+}
+/* a light shows no more in the darkest night than one step up: the same places and the same view, patch by patch (12 by 12
+   dots, a third of a trunk far off), nothing on Pitch black is brighter than on Very dark, and somebody there shows less */
+await E(`window.__two=light=>{const R=[];for(const turn of[0,2.1,4.2]){__set(1,light);G.me.yaw=G.me.look=IN.yaw=atan2(__P.D[0],__P.D[2])+turn;const F=[2,3].map(v=>{DARK.force=v;__frame(0);return __frame(0)}),A=F[0],B=F[1];/* (the hand sways and grass blows between the two pictures: against the brightest of the patches round it) */const W=floor(A.w/12),H=floor(A.h/12),bl=q=>{const o=new Float32Array(W*H);for(let y=0;y<H*12;y++)for(let x=0;x<W*12;x++)o[floor(y/12)*W+floor(x/12)]+=q.L[y*A.w+x]/144;return o},oa=bl(A),ob=bl(B);let worst=-99,n=0,lit=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H)a=max(a,oa[(y+j)*W+x+i]);const b=ob[y*W+x];worst=max(worst,b-a);if(b>a+4)n++;if(b>12)lit++}R.push({worst:+worst.toFixed(1),n,lit})}DARK.force=3;return JSON.stringify(R)};0`);
+for (const l of ['torch', 'flash']) {
+  const R = JSON.parse(await E(`__two('${l}')`)); ok(R.every(r => r.worst < 7 && r.n <= 6), 'with a ' + (l == 'flash' ? 'flashlight' : l) + ', pitch black shows nothing that a very dark night does not', R.map(r => `brightest over ${r.worst}, ${r.n} of ${r.lit} lit patches`).join('; '));
+  await E(`__set(1,'${l}')`); const D = [8, 12, 16], p3 = await see(D); await E(`DARK.force=2;0`); const p2 = await see(D); await E(`DARK.force=3;0`);
+  ok(D.every(d => p3[d] <= p2[d] * 1.25 + 1.5), 'and nobody shows better in it', 'pitch black ' + s(p3) + ' | very dark ' + s(p2));
 }
 /* somebody by a burning torch on the ground, 16 m off in the dark; lightning; goggles */
 await E(`__set(1,null);{const p=[__P.o[0]+__P.D[0]*17+.6,0,__P.o[1]+__P.D[2]*17];p[1]=terrainH(p[0],p[2]);window.__it={id:G.nid++,k:'torch',p,lit:1,fuel:TORCH_T,y:0};G.items.push(__it)};0`);

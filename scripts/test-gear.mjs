@@ -90,7 +90,7 @@ const car = J(`(()=>{const h=G.me;h.pk={med:0,rv:0,sg:0,tq:0};h.back=null;h.lt=n
 check(car.a1[0] == 'axe' && car.a1[1] == 'shotgun', 'picking up an axe puts the shotgun over your back');
 check(car.a2[0] == 'axe' && car.a2[1] == 1, 'a tourniquet picked up with full hands goes on the belt');
 check(car.a3[0] == 0 && car.a3[1] == 0, 'the belt tourniquet is used to stop the bleeding');
-check(car.sw && car.a4[0] == 'shotgun' && car.a4[1] == null, 'Use swaps the shotgun from your back into your hands');
+check(car.sw === '' /* no words for it: they would tell what is on your back */ && car.a4[0] == 'shotgun' && car.a4[1] == null, 'Use swaps the shotgun from your back into your hands');
 
 /* --- 7. the heat decoy pulls the AI monster in --- */
 const dc = J(`(()=>{const h=G.me,m=monsters()[0];h.tool={id:9e5+2,k:'decoy'};refreshHold(h);h.yaw=0;plantDecoy(h);const it=G.items.find(i=>i.id==9e5+2);
