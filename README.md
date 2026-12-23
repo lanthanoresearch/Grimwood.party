@@ -49,6 +49,10 @@ node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, res
 node scripts/test-gear.mjs       # Node: clothing vs the monster's eyes and heat sight, speed, empty guns and ammunition, first-aid kits, rest, belt and back (AI hunters too), heat decoys
 node scripts/shots-gear.mjs      # screenshots: every outer layer and the scarf from several sides, the things to find, belt and back (only=items poses=ground,belt)
 node scripts/shots-gear-ui.mjs   # screenshots on a phone: clothing cards with what each piece does, the Kit tab, Advanced options' things to find by category
+node scripts/shots-dark.mjs      # screenshots + measured luminance: clear moon, cloud edge, overcast, a cloud crossing the moon, the opening
+node scripts/shots-monster-sight.mjs # the creature's red night and heat sight, glare, goggle beams, its eyes at 2-60 m
+node scripts/measure-dark.mjs    # how far a person can be made out per light (looks=1: skin tone and clothes; dark=0..3)
+node scripts/test-darkness.mjs   # no browser: the night's clouds, the darkness setting, AI sight in that light, torches lit, night sight on
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 
