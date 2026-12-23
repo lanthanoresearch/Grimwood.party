@@ -452,6 +452,8 @@ Also make sure that the things you store and carry show up on the person, unless
 **146.** And eventually add heat vision goggles for players. And legendary things that players can't start with (eg. Gattling gun, heat/night vision combo, full body armor, etc.)
 And make sure everything works well. Those appear on the actual map, you can't start with them.
 
+**147.** And everything you have when you die is usable and up for grabs if someone finds you. And ammo or usage is tracked so it doesn't refill anything or reset to full. Same for ais.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
