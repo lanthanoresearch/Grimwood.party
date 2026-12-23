@@ -3,7 +3,10 @@ uniform vec3 uCam,uSunD,uSunC,uAmU,uAmD;uniform float uNR;uniform int uNL,uTL,uT
 /* light falling off from a lamp. People, what they hold and what lies about (uKn > 0) are seen by eyes that get used to a
    flame at arm's length: close to a lamp the light levels off instead of growing until skin and steel are one flat glare.
    uKn: how much, by the lamp's own strength; from some three metres on it changes nothing. */
-uniform float uKn;float lAt(int i,float d2,float r){float k=uKn>0.?uKn*max(uLC[i].r,uLC[i].g)*exp(-d2*.3):0.;return 1./(d2+1.5+k)*pow(1.-d2/(r*r),2.);}
+uniform float uKn;float gKn=1.;float lA0(int i,float d2,float r){float k=uKn>0.?uKn*max(uLC[i].r,uLC[i].g)*exp(-d2*.3):0.;return 1./(d2+1.5+k)*pow(1.-d2/(r*r),2.);}
+float lAt(int i,float d2,float r){return lA0(i,d2,r)*gKn;}
+/* and several flames together (friends with torches round you) level off as one does: call it before adding lamps up at P */
+void lKn(vec3 P){gKn=1.;if(uKn<=0.)return;float s=0.;for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r||uLD[i].w>-1.&&dot(-L,uLD[i].xyz)<uLD[i].w*sqrt(d2))continue;s+=max(uLC[i].r,uLC[i].g)*lA0(i,d2,r);}s/=1.3;s*=s;gKn=inversesqrt(sqrt(1.+s*s));}
 uniform highp sampler2DShadow uSB;uniform vec2 uSlot[36];uniform vec4 uSBp;uniform float uBk;
 /* baked moon shadow of everything static (see 32-bake): 1 = lit */
 float shStat(vec3 P,vec3 N){P+=N*.08+vec3(0,.03,0);vec2 uv=vec2(P.x-uSBp.x*P.y,P.z-uSBp.y*P.y);float T=uSBp.z;vec2 a=floor(uv/T);vec2 sl=mod(a,6.);int i=int(sl.y)*6+int(sl.x);
@@ -18,7 +21,7 @@ float smp(vec3 c){float e=1./float(textureSize(uToT,0).x);float a=fract(52.98*fr
 float shTor(vec3 P,vec3 N,vec3 LP){P+=N*.05;if(uTS==1){vec4 q=uTM*vec4(P,1.);if(q.w<.1)return 1.;vec3 c=q.xyz/q.w*.5+.5;if(any(lessThan(c.xy,vec2(0.)))||any(greaterThan(c.xy,vec2(1.))))return 1.;return smp(vec3(c.xy,c.z-.0004));}
  vec3 d=P-LP;vec2 a=abs(d.xz);float z;float u;vec2 o;if(a.x>a.y){z=a.x;u=d.x>0.?d.z:-d.z;o=d.x>0.?vec2(0,0):vec2(1,0);}else{z=a.y;u=d.z>0.?-d.x:d.x;o=d.z>0.?vec2(0,1):vec2(1,1);}
  vec2 p=vec2(u/z/1.03,d.y/z/2.4);if(abs(p.y)>.98||z<.2)return 1.;const float n=.2,f=34.;float dz=(f+n)/(f-n)-2.*f*n/((f-n)*z);return smp(vec3((p*.5+.5+o)*.5,dz*.5+.5-.0006-.0012/z));}
-vec3 lit(vec3 P,vec3 N,vec3 gN,vec3 A,float R,float ao,float tr,float sp){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,N.y*.5+.5)*ao;float nv=max(dot(N,V),.05);float a2=max(R*R*R*R,.002);
+vec3 lit(vec3 P,vec3 N,vec3 gN,vec3 A,float R,float ao,float tr,float sp){lKn(P);vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,N.y*.5+.5)*ao;float nv=max(dot(N,V),.05);float a2=max(R*R*R*R,.002);
  {float nl=dot(N,uSunD);float d=max(nl,0.)*(1.-tr*.4)+tr*.45*max(0.,.55-nl*.45);if(d>0.){float s=shSun(P,gN);vec3 H=normalize(V+uSunD);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=a2/(3.14*q*q);o+=uSunC*s*(A*d+sp*D*max(nl,0.)*.22*mix(.35,1.,ao));}}
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lAt(i,d2,r);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
   float nl=dot(N,L);float d=max(nl,0.)*(1.-tr*.35)+tr*.5*max(0.,.5-nl*.5);float s=i==uTL?shTor(P,gN,uLP[i].xyz):1.;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=min(a2/(3.14*q*q),40.);o+=uLC[i]*at*(s*(A*d+sp*D*max(nl,0.)*.25)+A*ao*.055);}
@@ -70,6 +73,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;}
   else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;}
   N=pn3(N,vP,u,vec3(n.xy*2.-1.,1.)*vec3(fo?.5:1.1,fo?.5:1.1,1.));
+  if(uKn>0.&&l==2.)alb*=vec3(.44,.42,.38);/* a stone to hold: earth on it, not washed white by the rain */
   if(uMoss>0.&&!fo&&(l<2.5||l==14.||l==16.)){float q=texture(uNo,vP.xz*.11+vP.y*.07).r;float m=smoothstep(.15,.75,N.y*.75+(q-.5)*1.5+(l<1.5?max(0.,1.-vA.y*.8)*.55:.1)+(n.b-.5)*.3);m*=uMoss;vec4 ma=texture(uA,vec3(vP.xz*.55+vP.y*.3,4.));alb=mix(alb,ma.rgb*ma.rgb*1.15,m);R=mix(R,.95,m);}
  }
  #ifdef BAKE

@@ -104,11 +104,11 @@ function overAt(L, S, bix, t, w, dir = 1, far = .28) {
    are left out. */
 const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .018, STEP = .012, EDGE = 7;
 let seatN = 0, seatBad = 0, seatWorst = [0, ''];
+/* an arm, or something from below the knees? */
+const armOf = (u8, v) => { let w = 0; for (let j = 0; j < 4; j++) { const b = u8[v * 44 + 24 + j]; if (b >= 5 && b <= 10 || b >= 18 || b == 12 || b == 13 || b == 15 || b == 16) w += u8[v * 44 + 20 + j] } return w > 100 };
 function seatOf(L, ps, S, ln, bn) {
   const B = ps.B, k = Math.hypot(B[0], B[1], B[2]), dir = d => [0, 1, 2].map(c => (B[c] * d[0] + B[4 + c] * d[1] + B[8 + c] * d[2]) / k), at = q => [0, 1, 2].map(c => B[c] * q[0] + B[4 + c] * q[1] + B[8 + c] * q[2] + B[12 + c]);
   const bix = (L.c ? L.c.ix : HU.idx).subarray((L.c ? L.lods : HU.lods)[0][0], (L.c ? L.lods : HU.lods)[0][0] + (L.c ? L.lods : HU.lods)[0][1]);
-  /* no arms and nothing from below the knees */
-  const armOf = (u8, v) => { let w = 0; for (let j = 0; j < 4; j++) { const b = u8[v * 44 + 24 + j]; if (b >= 5 && b <= 10 || b >= 18 || b == 12 || b == 13 || b == 15 || b == 16) w += u8[v * 44 + 20 + j] } return w > 100 };
   for (const [vn, d, y0] of SEATV) {
     if (d[2] < 0 && !/stand|torch/.test(ps.n)) continue;   // in front, a thigh swung forward is a thigh
     const w = 150, h = 130, px = 500, D = dir(d), R = dir([-Math.sign(d[2]), 0, 0]), U = [R[1] * D[2] - R[2] * D[1], R[2] * D[0] - R[0] * D[2], R[0] * D[1] - R[1] * D[0]], C = {D, C: at([0, .94, 0]), R, U, w, h, px}, F = frame(w, h);

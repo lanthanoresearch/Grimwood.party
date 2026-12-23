@@ -66,7 +66,7 @@ vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd/* the white glint's
   float s1=pow(max(0.,c),60.)*.035*lit_*shd,s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),14.)*.12*lit_;
   float tt=pow(max(0.,-dot(V,L)),6.)*.6;float sh=mix(1.,Ss[i],smoothstep(-.15,.35,nl));
   o+=Cs[i]*sh*(A*d*.9+mix(vec3(s1),A*s1*8.,.4)+A*s2*2.2+A*tt)*ao;}
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lAt(i,d2,r);
+ lKn(P);for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lAt(i,d2,r);
   if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
   float s=i==uTL?shTor(P,Nn,uLP[i].xyz):1.;float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
   float c=-tl*tv+sl*sv;float d=mix(.8,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float sp=pow(max(0.,c),80.)*.06*shd;float s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),18.)*.16;

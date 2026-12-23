@@ -14,7 +14,7 @@ for (const [scr, w, h] of [['wide', 1280, 720], ['phone', 844, 390], ['upright',
     S.ev(`{const e=G.me;e.pitch=0;e.vel=[0,0,0];e.tool=${tool ? `{id:71,k:'${tool}',ammo:2}` : 'null'};e.lt=${lt ? `{id:72,k:'${lt}',fuel:300,lit:1}` : 'null'};refreshHold(e)}0`);
     run(60); const a = at(), low = n == 'nothing' ? -.98 : -.86;
     console.log(scr, n, 'L', f(a.L), 'R', f(a.R), a.F ? 'flame ' + f(a.F) : '');
-    for (const k of ['L', 'R']) need(Math.abs(a[k][0]) < .97 && a[k][1] > low && a[k][1] < -.3 && a[k][2] > .25, `${scr}, ${n}: the ${k == 'L' ? 'left' : 'right'} hand is in the picture (${f(a[k])})`);
+    for (const k of ['L', 'R']) need(Math.abs(a[k][0]) < .97 && a[k][1] > low && a[k][1] < (n == 'shotgun' && k == 'L' ? -.2 : -.3) && a[k][2] > .25, `${scr}, ${n}: the ${k == 'L' ? 'left' : 'right'} hand is in the picture (${f(a[k])})`);
     if (lt == 'torch') need(Math.abs(a.F[0]) > 1.02 || a.F[1] > 1.1, `${scr}, ${n}: the flame is out of it (${f(a.F)})`);
   }
 }

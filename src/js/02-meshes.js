@@ -159,7 +159,7 @@ function carMesh(lo){const m=new Mesh(),B=(a,h,ra,o={})=>({a,box:h.map(v=>v-ra),
  box(m,[0,.62,-.75],[.55,.1,.25],I3,24);box(m,[0,.85,-.98],[.55,.2,.07],rotYXZ(0,-.2,0),24);box(m,[-.28,.64,.05],[.24,.08,.24],I3,24);box(m,[.28,.64,.05],[.24,.08,.24],I3,24);
  /* driver door hanging open */box(m,[1.28,.63,.62],[.03,.25,.4],rotYXZ(1.05,0,-.06),L.RUST,{us:.4});
  return m}
-function flashMesh(){const m=new Mesh();m.tube([[0,0,-.1],[0,0,.06],[0,0,.075],[0,0,.12]],[.016,.016,.024,.027],12,20,{ur:1,cap:25});return m}
+function flashMesh(){const m=new Mesh();m.tube([[0,0,-.1],[0,0,.06],[0,0,.075],[0,0,.12]],[.016,.016,.024,.027],12,20,{ur:1,cap:20});/* the lens is at its front only: the disc at its back looked like the beam came out of the wrong end */m.tube([[0,0,.11],[0,0,.1204]],[.0245,.0245],12,20,{ur:1,cap:25});return m}
 function barMesh(){const m=new Mesh();m.tube([[0,0,-.22],[0,0,.36],[0,.012,.42],[0,.045,.455],[0,.075,.44]],[.0105,.0105,.0105,.010,.006],8,20,{ur:1,cap:20});m.tube([[0,0,-.22],[0,-.004,-.26],[0,-.02,-.30]],[.0105,.010,.005],8,20,{ur:1,cap:20});return m}
 function clubMesh(){const r=rng(3),m=new Mesh();m.tube([[0,0,-.22],[.012,0,.1],[-.01,.012,.45],[.02,0,.8],[.01,-.01,.95]],[.019,.021,.026,.033,.026],8,L.OAK,{ur:1,vs:1.2,cap:L.RINGS});m.tube([[0,.01,.5],[.07,.04,.6]],[.015,.007],5,L.OAK,{ur:1});m.tube([[0,0,.72],[-.06,.04,.79]],[.015,.006],5,L.OAK,{ur:1});return m}
 function revolverMesh(){/* a six-shot revolver: a long barrel with an ejector rod under it and a front sight, a fat fluted cylinder, the

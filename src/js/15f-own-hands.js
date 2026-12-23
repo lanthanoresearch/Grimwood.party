@@ -4,8 +4,8 @@
    the picture itself (x and y from -1 to 1, z metres from the eye), so they are right on a wide screen and on an upright
    phone alike. The hands go up and down with the eyes, down only part of the way: looking down, you look at your own arms. */
 const OWNH = {                         // x out to the side, y, z; wide screen | upright phone
-  tool: [[.45, -.56, .45], [.66, -.56, .45]], big: [[.42, -.62, .42], [.44, -.62, .42]], rock: [[.45, -.56, .45], [.72, -.58, .45]],
-  torch: [[.64, -.60, .47], [.88, -.62, .47]], flash: [[.55, -.56, .46], [.95, -.60, .46]], none: [[.55, -.82, .44], [.80, -.82, .44]],
+  tool: [[.45, -.56, .45], [.66, -.56, .45]], big: [[.42, -.62, .42], [.44, -.62, .42]], two: [[.14, -.76, .31], [.20, -.76, .31]], rock: [[.45, -.56, .45], [.72, -.58, .45]],
+  torch: [[.64, -.60, .47], [.88, -.62, .47]], flash: [[.55, -.56, .46], [.95, -.60, .46]], none: [[.50, -.80, .42], [.76, -.80, .42]],
 };
 /* the frame of your own view in the rig's space: from a place in the picture to a point. Kept once a frame */
 Rig.prototype.ownView = function (e, lk) {
@@ -29,5 +29,5 @@ Rig.prototype.ownLean = function (V, t, sg) {
 /* the way an empty hand points: ahead and a little in, the back of the hand up and out */
 Rig.prototype.ownPoint = function (e, sg, lk) {
   const V = this.ownView(e, lk);
-  return {d: norm(add(add(mul(V.F, 1), mul(V.R, sg * .38)), mul(V.U, .28))), b: norm(add(mul(V.U, 1), mul(V.R, -sg * .55)))};
+  return {d: norm(add(add(mul(V.F, 1), mul(V.R, sg * .22)), mul(V.U, .04))), b: norm(add(mul(V.U, .55), mul(V.R, sg * .85))) /* (the thumb's side: in and a little up) */};
 };
