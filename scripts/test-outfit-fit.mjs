@@ -98,9 +98,10 @@ function overAt(L, S, bix, t, w, dir = 1, far = .28) {
 /* No crease at the seat, no shape of the crotch (owner message 104: cloth bridges from hip to hip in any garment, body and
    pose). What is drawn there, whatever it is (shirt, trousers, coat), is measured in the frame of the hips, looking at them
    from straight behind, from behind and below, and from in front: along each line across, how far does the surface dip in
-   under a straight edge laid over it from hip to hip? A stride slants the seat; that is no dip. Down to just above where the
-   legs part (the trousers' crotch); arms and hands in the way are left out. */
-const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .86], ['behind and below', [0, .5, .866], .875], ['in front', [0, 0, -1], .87]], DIP = .0065;
+   under a straight edge twice REACH long? A stride slants the seat, which may be up to DIP; the cleft of the body as it was
+   before this test was 20 to 55 mm. Down to just above where the legs part (the trousers' crotch); arms and hands in the way
+   are left out. */
+const SEAT = /^(stand|walk23|run11|run23|crouch|crouchwalk15|crawl19|torch|prone)$/, SEATV = [['behind', [0, 0, 1], .885], ['behind and below', [0, .5, .866], .885], ['in front', [0, 0, -1], .9]], REACH = .055, DIP = .0125, STEP = .012, EDGE = 7;
 let seatN = 0, seatBad = 0, seatWorst = [0, ''];
 function seatOf(L, ps, S, ln, bn) {
   const B = ps.B, k = Math.hypot(B[0], B[1], B[2]), dir = d => [0, 1, 2].map(c => (B[c] * d[0] + B[4 + c] * d[1] + B[8 + c] * d[2]) / k), at = q => [0, 1, 2].map(c => B[c] * q[0] + B[4 + c] * q[1] + B[8 + c] * q[2] + B[12 + c]);
@@ -108,17 +109,25 @@ function seatOf(L, ps, S, ln, bn) {
   /* no arms and nothing from below the knees */
   const armOf = (u8, v) => { let w = 0; for (let j = 0; j < 4; j++) { const b = u8[v * 44 + 24 + j]; if (b >= 5 && b <= 10 || b >= 18 || b == 12 || b == 13 || b == 15 || b == 16) w += u8[v * 44 + 20 + j] } return w > 100 };
   for (const [vn, d, y0] of SEATV) {
+    if (d[2] < 0 && !/stand|torch/.test(ps.n)) continue;   // in front, a thigh swung forward is a thigh
     const w = 150, h = 130, px = 500, D = dir(d), R = dir([-Math.sign(d[2]), 0, 0]), U = [R[1] * D[2] - R[2] * D[1], R[2] * D[0] - R[0] * D[2], R[0] * D[1] - R[1] * D[0]], C = {D, C: at([0, .94, 0]), R, U, w, h, px}, F = frame(w, h);
     draw(F, C, S.b.P, bix, 0, {bias: L.bias, keep: (f, t) => f && !armOf(HU.u8, bix[t])}); if (S.o) draw(F, C, S.o.P, L.o.idx, 1, {keep: (f, t) => !armOf(L.o.u8, L.o.idx[t]) && L.o.u8[L.o.idx[t] * 44 + 16] != 17});
     let worst = 0, wy = 0, wx = 0;
-    /* rows from the waist down to the crotch: the height a row looks at, in the hips' own frame, comes from what is seen in it */
-    for (let y = 0; y < h; y++) {
-      const X = []; for (let x = 0; x < w; x++) { const q = y * w + x; if (F.id[q] >= 0 && Math.abs(x - w / 2) < .115 * px * k) X.push([x, F.z[q] - (F.id[q] == 0 ? (L.bias[bix[F.tri[q]]] + L.bias[bix[F.tri[q] + 1]] + L.bias[bix[F.tri[q] + 2]]) / 3 : 0)]) }
-      if (X.length < 60) continue;
-      const mid = X[X.length >> 1], P = [0, 1, 2].map(c => C.C[c] + D[c] * mid[1] - U[c] * (y - h / 2) / px), hy = [4, 5, 6].reduce((s, o, c) => s + B[o] * (P[c] - B[12 + c]), 0) / k / k; if (hy < y0 || hy > 1.02) continue;
-      /* the straight edge: the near side of the hull of the line */
-      const H = []; for (const p of X) { while (H.length > 1 && (H[H.length - 1][1] - H[H.length - 2][1]) * (p[0] - H[H.length - 2][0]) >= (p[1] - H[H.length - 2][1]) * (H[H.length - 1][0] - H[H.length - 2][0])) H.pop(); H.push(p) }
-      let j = 0; for (const [x, z] of X) { while (j < H.length - 2 && H[j + 1][0] < x) j++; const [a, b] = [H[j], H[j + 1]], dip = z - (a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1)); if (dip > worst) { worst = dip; wy = hy; wx = (x - w / 2) / px } }
+    /* rows of pixels, from the waist down to the crotch. Each layer by itself (a poncho's edge on the shirt is a step, not
+       a dip), and only what is on this side of the hips, by its place in their own frame (not a skirt seen through the legs) */
+    const lo = (P, o) => (B[o] * (P[0] - B[12]) + B[o + 1] * (P[1] - B[13]) + B[o + 2] * (P[2] - B[14])) / k / k;
+    for (let y = 0; y < h; y++) for (const id of S.o ? [0, 1] : [0]) {
+      const X = []; let my = 0; for (let x = 0; x < w; x++) {
+        const q = y * w + x; if (F.id[q] != id || Math.abs(x - w / 2) > .115 * px * k) continue;
+        const u = q - EDGE * w, v = q + EDGE * w; if (u < 0 || v >= w * h || F.id[u] != id || F.id[v] != id || Math.abs(F.z[u] - F.z[v]) > (id ? .05 : .12)) continue;   // not the hem, nor what is seen up under it
+        const z = F.z[q] - (id ? 0 : (L.bias[bix[F.tri[q]]] + L.bias[bix[F.tri[q] + 1]] + L.bias[bix[F.tri[q] + 2]]) / 3), P = [0, 1, 2].map(c => C.C[c] + D[c] * z - U[c] * (y - h / 2) / px + R[c] * (x - w / 2) / px), hy = lo(P, 4);
+        if (hy < y0 || hy > 1.02 || lo(P, 8) * d[2] > .02) continue; X.push([x, z]); my += hy }
+      if (X.length < 40 || X[0][0] - w / 2 > -.05 * px || X[X.length - 1][0] - w / 2 < .05 * px) continue;
+      my /= X.length;
+      /* the straight edge, REACH long each way: how far below it is the cloth in its middle? */
+      const Z = new Float32Array(w).fill(NaN); for (const [x, z] of X) Z[x] = z;
+      const J = new Int16Array(w); for (let x = 1; x < w; x++) J[x] = J[x - 1] + !(Math.abs(Z[x] - Z[x - 1]) < STEP);   // where one piece ends in front of another
+      const r = Math.round(REACH * px); for (const [x, z] of X) for (let e = r; e > r * .55; e -= 3) { if (J[x + e] != J[x - e]) continue; const dip = z - (Z[x - e] + Z[x + e]) / 2; if (dip > worst) { worst = dip; wy = my; wx = (x - w / 2) / px } }
     }
     seatN++; if (worst > seatWorst[0]) seatWorst = [worst, `${ln}, ${bn}, ${ps.n}, ${vn}`];
     if (worst > DIP * k) { seatBad++; if (verbose || seatBad < 12) console.log(`  FAIL seat: ${ln}, ${bn}, ${ps.n}, from ${vn}: a dip of ${(worst * 1000).toFixed(1)} mm, ${wy.toFixed(2)} m up, ${(wx * 100).toFixed(0)} cm to the side`) }

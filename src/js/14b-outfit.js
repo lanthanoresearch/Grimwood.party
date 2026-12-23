@@ -322,6 +322,13 @@ function* bodyLayer(o, F, tris, sel, opt) {
         for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = W[t]; o.b[v * 4 + t] = B[t] }
         if (k > .5) o.mB.set(v, L.map(x => x[1]));
       }
+      /* over the seat a coat is one piece of cloth: a leg swung back takes all of it along, not its own half */
+      for (let j = 0; j < M; j++) {
+        const v = map[own[j]], k = .75 * EK[j] * smooth(1.08, .98, X[j * 3 + 1]) * smooth(.05, -.05, X[j * 3 + 2]); if (k <= 0) continue;
+        const W = [], B = []; let l = 0, r = 0; for (let t = 0; t < 4; t++) { const w = o.w[v * 4 + t], b = o.b[v * 4 + t]; if (b == 11) l += w; else if (b == 14) r += w; else if (w > 0) { W.push(w); B.push(b) } }
+        if (l + r <= 0) continue; const m = (l + r) / 2, t4 = (l + r + W.reduce((a, x) => a + x, 0) - (W[2] || 0)) / 255; W.unshift(lerp(l, m, k), lerp(r, m, k)); B.unshift(11, 14);
+        for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = (W[t] || 0) / t4; o.b[v * 4 + t] = B[t] || 0 }
+      }
       if ((outLate())) yield;
     }
   }
@@ -341,7 +348,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
   const hem = opt.hem, cols = new Map(), sk = [];
   const col = i => {
     let c = cols.get(i); if (c) return c;
-    const R = hem.rows || 4, p = [o.p[map[i] * 3], o.p[map[i] * 3 + 1], o.p[map[i] * 3 + 2]], n = bodyN(F, i), h = norm([n[0], 0, n[2]]), [w, b] = bodyWB(F, i);
+    const R = hem.rows || 4, p = [o.p[map[i] * 3], o.p[map[i] * 3 + 1], o.p[map[i] * 3 + 2]], n = bodyN(F, i), h = norm([n[0], 0, n[2]]), m = map[i] * 4, w = [0, 1, 2, 3].map(k => o.w[m + k]), b = [0, 1, 2, 3].map(k => o.b[m + k]);
     c = [map[i]];
     const E = opt.env, a0 = E ? atan2(p[0], p[2] - envCz(E, p[1])) : 0;
     let rp = E ? hypot(p[0], p[2] - envCz(E, p[1])) : 0;
@@ -356,11 +363,9 @@ function* bodyLayer(o, F, tris, sel, opt) {
         if (r0 < r) q = [sin(a0) * r, q[1], cz + cos(a0) * r];
         rp = max(r, r0);
       }
-      /* lower down, it goes a little with the thighs: from one to the other over the whole width of the hips, as one
-         piece of cloth, never split down the middle */
-      const sd = smooth(-.14, .14, q[0]), tk = (hem.thigh ?? .4) * smooth(0, .6, f), [W2, B2] = tk > .01 ? wbMix([[1 - tk, w, b], [tk * sd, [255, 0, 0, 0], [11, 0, 0, 0]], [tk * (1 - sd), [255, 0, 0, 0], [14, 0, 0, 0]]]) : [w, b];
-      o.hg.set(o.mat.length, [...sub(q, p), f]);   // and falls from the edge it is sewn to (13b-hang)
-      c.push(obV(o, q, norm([h[0], hem.flare * .7, h[2]]), W2, B2, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f)); if (j < R) o.cv.add(c[c.length - 1]);
+      /* it goes with the edge it is sewn to, and falls from there over the thighs, as one piece of cloth (13b-hang) */
+      o.hg.set(o.mat.length, [...sub(q, p), f]);
+      c.push(obV(o, q, norm([h[0], hem.flare * .7, h[2]]), w, b, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f)); if (j < R) o.cv.add(c[c.length - 1]);
     }
     cols.set(i, c); return c;
   };
@@ -629,7 +634,7 @@ function* outfitGen(A, fine) {
     const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
     yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && torso(i) && sleeve(i, .95) ? t + .003 * F.arm[i] : 0,
       {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
-        hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 6 : 2, loose: ol == 5 ? .3 : .08, ease: t + .002, thigh: ol == 5 ? .7 : .55}});
+        hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 6 : 2, loose: ol == 5 ? .3 : .08, ease: t + .002}});
     yield;
     if (!A.sc) col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
     if (ol == 4 && !A.sc) neckBand(o, F, {E: ER, yAt: a => min(topC(a), 1.5) - .005, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
@@ -642,7 +647,7 @@ function* outfitGen(A, fine) {
     const zz = i => F.P[i * 3 + 2], ax = i => abs(F.P[i * 3]), vneck = i => zz(i) > .0 ? y(i) > 1.3 + ax(i) * 2.3 : y(i) > 1.455 && ax(i) < .075;
     yield* bodyLayer(o, F, tris, i => (F.arm[i] < .26 || y(i) > 1.28 && ax(i) < .165 && F.arm[i] < .8) && F.hand[i] < .01 && F.head[i] < .3 && F.neck[i] < .5 && y(i) > .945 && !vneck(i) ? .01 : 0,
       {mat: 20, smooth: 8, rim: .4, open: 1, env: boxOf(F, ER), envK: i => smooth(1.46, 1.36, y(i)) * (1 - smooth(.12, .26, F.arm[i])) * smooth(.175, .15, ax(i) - (y(i) < 1.28 ? 9 : 0)), envT: 1.3,
-        hem: {test: bottom(1.0), y: .95, len: .03, flare: .02, rows: 1, loose: .06, ease: .015, thigh: .1}});
+        hem: {test: bottom(1.0), y: .95, len: .03, flare: .02, rows: 1, loose: .06, ease: .015}});
   }
   yield;
   if (A.sc) {

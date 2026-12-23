@@ -12,7 +12,7 @@ const HANG = {
   unit: .004,                          // metres per step of the coarse byte of o.hg (13-charshader cA; cC adds the fraction)
   steps: 6, stiff: .35,                // links, and how much each keeps of the way it was cut (its flare)
   arm: .06, capes: [21, 24],           // the arms' radius, for the garments worn over the arms (their materials)
-  thigh: [.103, .082], hz: .022, trunk: [.118, .112],    // the thighs' radius at the hip and the knee, and how far in front of the hip joint their middle is; the trunk's front to back, at the hips and the chest
+  thigh: [.11, .088], hz: .022, trunk: [.118, .112],    // the thighs' radius at the hip and the knee, and how far in front of the hip joint their middle is; the trunk's front to back, at the hips and the chest
   tx: .07, ty: [.95, 1.34], tz: .027, off: .012, lift: .012,   // the trunk's two axes; the cloth's distance from all of it, and from the ground
 };
 /* bytes for o.hg in the character layout: [coarse xyz, along] into the region bytes 28-31, [fine xyz] into 36-38 */
