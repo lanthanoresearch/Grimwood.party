@@ -1,0 +1,42 @@
+# Stream: end of the night (no line-up: the map, and everyone where they really fell)
+
+## Owner's words (message 125, verbatim; message 70 asked for it first; both in docs/OWNER_REQUESTS.md)
+"you still have the update to where at the end of the game it doesn't like line up all the bodies. It lets you like see where they are on the map, and when you click it like zooms into that map and shows you their corpse and lets you zoom around and move around them, or not move around them, but like pan around and look at them like you do when you're spectating a player."
+Message 70: "make sure at the end of the game where all the bodies are everywhere, you can scroll through the list and you see players where they actually were, and
+you can kind of hover around them and view them and stuff like that, and it's realistically like where they were placed, like in the game."
+
+## What exists
+- 92-cutscenes.js: resScene throws the night away and poses everyone again in a row in a field; resCam looks at the row or at one of them. **This goes.**
+- 92b-night-map.js (stream/monsters, being merged by stream/three-monsters): a map of the night from above, with paths, starts and an X for each death, behind a small
+  button. It becomes the first thing you see. Start this stream from the branch that has it.
+- Spectating (85-fx-camera-input spec*, docs/work/spectate.md): the orbit camera. One orbit camera for both; build it here if spectate has not.
+
+## 1. The night is kept as it ended
+- At the end the world stays loaded with everything in it: bodies in the exact pose and place they came to rest, blood, torn-off parts, dropped things, broken doors, the
+  fires still burning, the monster where it fell or stood, the living where they were. Nothing is posed, moved or cleaned up. A body in water is where the
+  current left it; one inside a building is inside.
+- The same for everyone online: the host's final state is sent once, small (rest poses rounded, about 1-2 KB a body), so a late joiner and the history show the
+  same. Past nights in the history: world from the seed, bodies, blood and parts from the record; a night saved before this has only the map.
+- Morning light on it all, still, mist, birds; a survivor breathes and looks round.
+
+## 2. The map first
+- After the sunrise: the heading (who won, one line), and the map of the night, big, with a mark for each person (their colour, an X where they died, a figure where
+  they lived) and for each monster. The list of people beside it (below it upright). The two are one: pick a mark or a row and both light up.
+- Marks close together fan out, so every one can be hit with a thumb. Everything works by touch, mouse, keys and controller.
+
+## 3. Pick someone: fly down to them
+- The camera leaves the map and dives, in one unbroken move of about 1.5 s, down through the trees to that body: the drawn map becomes the real woods from above,
+  then you are there. Picking the next one lifts over the trees and comes down again. Back lifts to the map. Calm motion setting: a short fade instead.
+- There: look round them as when watching a player: drag, mouse or right stick turns round them, wheel, pinch or triggers go nearer and further, a little up and down,
+  always aimed at them, smooth, with weight. The camera never enters ground, trunks, walls or the body; indoors it stays in the room; things in the way fade.
+- Name, how they died and their few numbers in one quiet line; left and right (screen edges, arrows, bumpers) go to the next person. Tap the name for their profile,
+  Add friend, report, as today. Their name tag and necklace can be read (names.md).
+- The blood and gore settings hold here too. No nudity, whatever has been torn.
+
+## 4. Speed and safety
+- Not one frame over 50 ms on a phone when the results open or the camera lands: what is near a body is made ready while the map shows. Memory no higher than in play.
+- Play again, the lobby and Leave are always there; the lobby can start the next night meanwhile, and that ends this cleanly.
+
+## Proof
+- Node: rest poses at the end of a night equal those shown, on the host, a client and from the history, for 20 nights (with rivers, buildings, torn bodies, two monsters).
+- LOOK: frame sequences of the dive, three bodies each from eight sides (woods, building, river), 16 people, everyone alive, everyone dead, at 844x390, 390x844, 1280x720.
