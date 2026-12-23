@@ -73,19 +73,16 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   follows from them), and far less body heat. It is shown in YOU like every other body choice. No extra points make up
   for the speed. The heat difference must be big enough to matter against a monster that sees heat, and to do nothing
   against one that does not. Measure both with scripts/test-builds.mjs and write the numbers here. AI people follow it too.
-- Built (39-stats FEM_B), against a man of the same height, build and points: speed 5.7 instead of 6.3 m/s (-9%), strength
-  76 instead of 100, footing 86 instead of 100, body heat 50 instead of 100. Feat points add on top for both alike.
-- Measured (`node scripts/test-builds.mjs set=women heat=1|0`), standing in the open dark without a light: a creature with
-  its heat sight on notices a man from 39.6 m and a woman from 30.0 m, and at 20 m makes her out 42% more slowly (0.263 against
-  0.454 a second); with no heat sight it is 17.8 m and 0.101 a second for both, no difference at all.
-- Whole nights, three men and the same three as women together, 16 nights each: with heat sight 75% of both live to the
-  end, without it 81% of both; the women do 0.65 (heat) and 1.0 (none) times the men's harm (few blows land, so mostly luck) and cover 15% less ground.
-  How long they live is within luck either way: what a night comes to is decided more by
-  where people stand than by this.
-- One person alone in the dark, the same night once as a man and once as a woman (`set=alone`, 70 pairs for each kind of
-  creature): with heat sight the woman lives 3 to 4 s shorter of 120 (luck 5 to 10), without it 3 to 16 s longer (luck 6
-  to 7). So the heat shows clearly in how soon she is seen, but NOT in how long an AI person lives; nor does her lower
-  speed. If it should decide nights too, FEM_B.heat and the creature's use of heat sight are what to turn.
+- Built (39-stats FEM_B), against a man of the same height, build and points: speed 5.3 instead of 6.3 m/s (-16%), strength
+  72 instead of 100, footing 80 instead of 100, body heat 32 instead of 100. Feat points add on top for both alike.
+- How far off the creature's heat sight finds someone goes with their body heat (53-sense: a tenth of its reach plus nine
+  tenths times the heat), so a thermal cloak, coats and mud count for more too.
+- Measured (`node scripts/test-builds.mjs set=alone heat=1|0`), standing in the open dark without a light: a creature with
+  its heat sight on notices a man from 39.6 m and a woman from 21.1 m, and at 20 m makes her out 60% more slowly (0.184
+  against 0.454 a second); with no heat sight it is 17.8 m and 0.101 a second for both, no difference at all.
+- One AI person alone in the dark for 150 s, the same night once as a man and once as a woman, 36 pairs each: with heat
+  sight she lives 5 s longer (luck 7), better in 16 and worse in 11; without it 2 s longer (luck 6), better in 14 and
+  worse in 18. So over a whole night the heat about makes up for the lost speed and no more; it does not decide nights.
 
 ## The legendary gun
 - One automatic gun with a 100-round belt or drum, 10 rounds a second, no ammunition for it anywhere else. Super rare: never
@@ -109,3 +106,21 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 - Everything new is in What's new only when it is released; the legendary gun is NOT mentioned there (a surprise).
 - Worn gear that the monster tears off, helmets and goggles on the body, hands and faces are also worked on in stream/looks
   (docs/work/worn-gear.md): keep mesh changes in separate functions or files so the two merge.
+
+## How it was built (second round)
+- Gloves (14h-gloves): their own shapes over the hand (thick hide, fat knit, cut fingers) with cuffs over the sleeve's end;
+  the hand inside is never drawn as skin. scripts/test-gloves.mjs paints the skin magenta and counts it.
+- Boots (14g-feet): closed round toes, the sole follows the upper, a tongue and laces of their own per kind.
+- Helmet (39k-helmet): a pressed steel shell in worn olive paint, higher over the brow than the neck so a gas mask's
+  eyepieces have room under it, a flared lip, a dark lining. scripts/test-worn-pairs.mjs measures masks against the lip as
+  well as the shell, and first proves it would notice a helmet pulled down 14 mm.
+- Goggles pushed up (39g gogPose, gogSeat): the bracket turns and slides back, so they lean on the forehead, the beanie or
+  the helmet, measured for each head.
+- Heat decoy (39i, 35-heat): in heat sight it is a solid warm body, not a glow. It is set up before you and to the right,
+  the side the camera looks over; the camera comes up a little while you kneel at it.
+- The legendary gun (40b mgHold, mgGlow): held at the hip beside you in third person, up in the corner of your own view in
+  first person (narrower screens bring it in), its flash carries over from round to round instead of blinking.
+- The character screen (93-customize seenAp): your person takes off what hides the page you are on (a coat on Top, a long
+  one on Legs, hats and masks on Face and hair); the numbers stay those of all you wear. A choice is marked when it is on
+  the person in the picture; a pick kept for other nights has a dashed edge. The thing card shows clothes as a close
+  picture of you wearing them (95a PORT_CLOSE), made between frames.

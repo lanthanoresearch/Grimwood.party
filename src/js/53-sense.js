@@ -141,7 +141,7 @@ function senseSee(v, h) {
   /* (and a person's heat vision goggles: the same, but they see nothing by light; only a flame is hot enough to give
      itself away, 39f) */
   if (th && !(own && (h.mon ? h.tool.k : h.lt.k) == 'torch')) visE = 0;
-  if ((v.mon ? v.pow > 0 && !h.mon : th) && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = h.mon ? .95 : heatAllOf(h), hr = (th ? THG_R : HEAT_R) * (.3 + .7 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
+  if ((v.mon ? v.pow > 0 && !h.mon : th) && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = h.mon ? .95 : heatAllOf(h), hr = (th ? THG_R : HEAT_R) * (.1 + .9 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.2 + .8 * hk) }
   if (visE <= 0 && visH <= 0) return 0;
   /* the same bush covers a small person far better than a big one (39-stats hide) */
   const cov = own ? 0 : h.mon ? senseCover(h.pos, S.ht) : max(nookCover(h, S.ht), min(1, senseCover(h.pos, S.ht / sizeOf(h)) * statOf(h, 'hide'))), heat = visH > 0;
