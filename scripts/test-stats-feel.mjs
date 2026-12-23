@@ -1,29 +1,31 @@
 // The character screen as a new player meets it (docs/work/show-stats.md): on an upright phone both body sliders are in
 // sight when it opens and a real finger moves the stats; no achievement card covers the stats on a phone, it comes when you
 // are done; a mark fades as it is (a lost piece of a bar never lights up as if it had come back); an empty gun's own
-// blow is what "Hit" says. Saves pictures. Usage: node scripts/test-stats-feel.mjs [outDir]
+// blow is what "Hit" says. Saves pictures. Usage: node scripts/test-stats-feel.mjs [outDir] [only=phone-390-t1|computer...]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 const {chromium} = createRequire(import.meta.url)('playwright');
-const out = resolve(process.argv[2] || '.shots-stats-feel'); mkdirSync(out, {recursive: true});
+const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-stats-feel'); mkdirSync(out, {recursive: true});
 let fails = 0; const ok = (v, what) => { console.log(v ? '  ok  ' : '  FAIL', what); if (!v) fails++ };
-const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
+/* a browser of its own for each screen: on a small machine one that has drawn several of them runs out of memory */
+const only = (process.argv.find(a => a.startsWith('only=')) || '').slice(5), launch = () => chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 async function open(w, h, touch) {
-  const c = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1}), p = await c.newPage(); p.setDefaultTimeout(0);
+  const b = await launch(), c = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1}), p = await c.newPage(); p.setDefaultTimeout(0);
   p.on('pageerror', e => ok(false, 'page error: ' + e.message));
   await p.addInitScript(() => { window.__T = 1 });
   await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   await E(`Q=QUAL.low;resize();0`); if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   const draw = () => E(`resize();for(let i=0;i<90;i++){T0+=.05;menuCam(.05)}tick(.05);0`);
-  return {c, p, E, draw};
+  return {b, c, p, E, draw};
 }
 const shown = `JSON.stringify(Object.fromEntries([...$('stats').children].map(r=>[r.dataset.k,r.querySelector('.stv').textContent])))`;
 const inSight = `JSON.stringify(['h','b'].map(k=>{const i=document.querySelector('.cf[data-k='+k+'] input').getBoundingClientRect(),c=$('cbody').getBoundingClientRect(),s=$('spanel').getBoundingClientRect();return i.top>=c.top&&i.bottom<=c.bottom&&i.bottom<=innerHeight&&s.bottom<=c.top&&i.width>90}))`;
 
 for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
-  const {c, p, E, draw} = await open(w, h, true), at = `${w}x${h} text ${txt}`;
+  if (!`phone-${w}-t${txt}`.includes(only)) continue;
+  const {b, c, p, E, draw} = await open(w, h, true), at = `${w}x${h} text ${txt}`;
   await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
   ok(JSON.parse(await E(inSight)).every(Boolean), at + ': Height and Build are both in sight with every stat as the screen opens');
   if (txt == 1) {
@@ -43,10 +45,10 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
     ok(await E(`(()=>{const c=$('cbody').getBoundingClientRect(),i=[...document.querySelectorAll('#cbody input[type=range]')].map(i=>i.getBoundingClientRect()),s=$('spanel').getBoundingClientRect();return c.bottom>innerHeight*.9&&i.every(r=>r.top>=c.top&&r.bottom<=c.bottom)&&s.bottom<=innerHeight&&s.left>=c.right})()`), at + ': turned sideways, both sliders and every stat are in sight');
     await draw(); await p.screenshot({path: `${out}/side-${h}.png`});
   }
-  await c.close();
+  await b.close();
 }
-{
-  const {c, p, E, draw} = await open(1280, 720, false);
+if ('computer'.includes(only)) {
+  const {b, c, p, E, draw} = await open(1280, 720, false);
   await E(`ME.ap=cleanAp({st:0});openCust('kit');0`); await p.waitForTimeout(900); await draw();
   await E(`setAp({...ME.ap,st:1});clearTimeout(STP.settle);0`); await p.waitForTimeout(900);
   /* the moment the marks go: what each bar shows as solid, frame by frame */
@@ -65,6 +67,6 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
   }
   await p.waitForTimeout(400); await p.screenshot({path: `${out}/desk-shotgun.png`});
   await p.keyboard.press('Tab'); await E(`document.querySelector('#ctabs [aria-selected=true]').focus();0`); await p.waitForTimeout(200); await p.locator('.ctabs').screenshot({path: `${out}/tab-focus.png`});
-  await c.close();
+  await b.close();
 }
-await b.close(); console.log(fails ? fails + ' faults' : 'all ok'); process.exit(fails ? 1 : 0);
+console.log(fails ? fails + ' faults' : 'all ok'); process.exit(fails ? 1 : 0);
