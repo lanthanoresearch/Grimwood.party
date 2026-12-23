@@ -57,6 +57,15 @@ async function view(n, role, pl, mode, wx, frames = 1, pit = null) {
   console.log("shot", n, ((Date.now() - t0) / 1000).toFixed(0) + "s", await E(`JSON.stringify(__lm())`), process.env.DBG ? await E(process.env.DBG) : "");
 }
 await E(`window.__lm=()=>{const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(canvas,0,0,160,90);const d=x.getImageData(0,0,160,90).data,L=[];for(let i=0;i<d.length;i+=4)L.push(d[i]*.21+d[i+1]*.72+d[i+2]*.07);L.sort((a,b)=>a-b);const q=f=>+L[L.length*f|0].toFixed(0);return{mean:+(L.reduce((a,b)=>a+b)/L.length).toFixed(1),p10:q(.1),p50:q(.5),p90:q(.9),p99:q(.99),dc:ST.dc}};0`);
+/* PERF=1: what a frame costs with and without the rain, drawn by the software renderer (only the difference counts) */
+if (process.env.PERF) {
+  await night('h'); await E(FN);
+  for (const [n, w] of [['dry', {}], ['rain', {r: .8, w: .55, wet: 1, f: .1}], ['storm', {r: 1, w: .95, wet: 1}], ['fog', {f: 1, w: .07}], ['dry again', {}]]) {
+    await E(`__pose('forest','eye',${JSON.stringify(w)},300);for(let i=0;i<3;i++){logic(1/30);draw(1/30)}0`);
+    console.log(n, await E(`(()=>{const px=new Uint8Array(4),L=[];for(let i=0;i<7;i++){const t=performance.now();draw(1/30);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);L.push(performance.now()-t)}L.sort((a,b)=>a-b);return L[0].toFixed(0)+' ms best, '+L[3].toFixed(0)+' ms middle'})()`));
+  }
+  await b.close(); process.exit(0);
+}
 const rain = {r: .8, w: .55, wet: 1, f: .1}, storm = {r: 1, w: .95, wet: 1};
 await view('dry-forest-eye', 'h', 'forest', 'eye', {});
 await view('dry-forest-tp', 'h', 'forest', 'tp', {});

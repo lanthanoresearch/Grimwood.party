@@ -63,7 +63,7 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+u
 const WXL_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform float uTime,uK;out vec2 vU;out vec3 vC;out float vD;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID==1||gl_VertexID==3||gl_VertexID==4,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5)*2.-1.;float h=h1(i,4),t=uTime*(1.6+2.*h)+h*40.;
  vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*uBx+uRo.xyz*vec3(.75+.5*h,.12+.2*h,.75+.5*h);P+=vec3(sin(t*.9),sin(t*1.3)*.8,cos(t*.7))*.7;vec3 rel=mod(P-uCam+uBx*.5,uBx)-uBx*.5;P=uCam+rel;
- vec3 a=normalize(vec3(cos(t*2.1),sin(t*1.7)*.8,sin(t*2.1))),b=normalize(cross(a,vec3(sin(t),.6,cos(t*1.4))));float s=(.018+.022*h1(i,5))*(1.-smoothstep(.38,.5,max(max(abs(rel.x)/uBx.x,abs(rel.z)/uBx.z),abs(rel.y)/uBx.y)))*step(h1(i,8),uK)*step(wxRoof(P,.3),.5)*smoothstep(.5,1.2,length(rel));
+ vec3 a=normalize(vec3(cos(t*2.1),sin(t*1.7)*.8,sin(t*2.1))),b=normalize(cross(a,vec3(sin(t),.6,cos(t*1.4))));float s=(.024+.03*h1(i,5))*(1.-smoothstep(.38,.5,max(max(abs(rel.x)/uBx.x,abs(rel.z)/uBx.z),abs(rel.y)/uBx.y)))*step(h1(i,8),uK)*step(wxRoof(P,.3),.5)*smoothstep(.5,1.2,length(rel));
  P+=a*q.x*s*.62+b*q.y*s;vec3 al=mix(vec3(.10,.075,.03),vec3(.05,.06,.02),h1(i,6));vC=al*airLight(P,.6)*1.5;vU=q;gl_Position=s>.001?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
 const WXL_FS = `in vec2 vU;in vec3 vC;in float vD;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));if(vD>z||abs(vU.x)>1.-vU.y*vU.y)discard;o=vec4(vC*(abs(vU.x)<.08?.6:1.),1.);}`;
@@ -127,7 +127,7 @@ function wxDraw(S, R, VP, LU) {
   }
   if (wind >= .02) {
     const P = WXD.l || (WXD.l = prog(WXL_VS(), WXL_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); WXD_U.leaf.uRv = WXD.v; wxFill(WXD_U.leaf.uRo, WXD.lo, px); WXD_U.leaf.uK = wind; setU(P, WXD_U.leaf); gl.bindVertexArray(emptyVAO);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, low ? 60 : 130); ST.dc++;
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, low ? 80 : 220); ST.dc++;
   }
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
 }

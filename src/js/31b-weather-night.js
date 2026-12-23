@@ -134,7 +134,6 @@ function wxGust(x, z) {
   const a = sin(q * .05 - p * 1.29 + sin(s * .034 + p * .32) * 1.6), b = .5 + .5 * sin(p * .21 + 1) * sin(p * .108);
   return W.w * (.67 + (.48 + 2.26 * b) * smooth(-.2, 1, a));
 }
-const wxWindV = () => { const w = wxAt().w; return [WX.wd[0] * w * 7, 0, WX.wd[1] * w * 7] };   // metres a second
 
 /* ---- roofs: nothing is wet, and no rain falls, under one ---- */
 /* a roof is a ridge: [structure, half width, half length, height at the walls, height at the ridge] */

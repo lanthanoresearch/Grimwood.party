@@ -104,7 +104,7 @@ void main(){
  /* rain (31c): the ground soaks dark, water stands in the low flat places and rings where drops fall */
  float pd=0.;if(uWf.x>.004){float W=uWf.x*(1.-wxRoof(vP,.02));pd=smoothstep(.60,.635,texture(uNo,p*.17).g*.55+b.r*.3+a.g*.15+(1.-n.a)*.1+low*.05)*smoothstep(.91,.965,G.y)*smoothstep(.45,1.,W)*(1.-wr);
   wxWetten(W,N.y,1.,A,R,sp);A=mix(A,vec3(.016,.013,.010),pd*.88);R=mix(R,.16,pd);sp=mix(sp,.5,pd);ao=mix(ao,1.,pd);vec3 Np=G;if(uWf.y>.02&&pd>.01&&D<16.){vec2 g=wxRings(vP.xz*1.6,uTime,uWf.y);Np=normalize(G-vec3(g.x,0.,g.y)*.35*smoothstep(16.,7.,D));}N=normalize(mix(N,Np,pd));}
- vec3 L_=lit(vP,N,G,A,R,ao,0.,sp);if(pd>.01){/* what a puddle mirrors: the sky, and every light near it drawn out long by the ripples */vec3 V=normalize(uCam-vP),q=reflect(-V,N),fl=vec3(1.,.5,1.);float fr=.08+.92*pow(1.-max(dot(N,V),0.),5.);vec3 m=uAmU*2.2*(.6+.8*b.g);q=normalize(q*fl);
+ vec3 L_=lit(vP,N,G,A,R,ao,0.,sp);if(pd>.01){/* what a puddle mirrors: the sky, and every light near it drawn out long by the ripples */vec3 V=normalize(uCam-vP),q=reflect(-V,N),fl=vec3(1.,.5,1.);float fr=.08+.92*pow(1.-max(dot(N,V),0.),5.);vec3 m=uAmU*1.3*(.6+.8*b.g);q=normalize(q*fl);
   for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w*1.4;if(d2>r*r||uLD[i].w>-1.)continue;float c=max(dot(q,normalize(L*fl)),0.),e=1.-d2/(r*r);c*=c;c*=c;float c2=c*c;c2*=c2;m+=uLC[i]*e*e*(c*.05+c2*.12+c2*c2*c2*.5)/(1.+d2*.05);}
   L_+=pd*fr*m;}
  o=vec4(L_,1.);
