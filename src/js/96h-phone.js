@@ -406,8 +406,9 @@ Net.on.phl = m => {
 };
 /* who has a lit phone now (a lit one not heard of for 5 s is put away) */
 function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
-/* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp) */
-function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
+/* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp). Others
+   see you do it; your own figure keeps what it carries, only the big handset floats up (owner msgs 117, 119) */
+function phUpOn(e) { return e !== G.me && phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
    thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
 function phHand(e) {

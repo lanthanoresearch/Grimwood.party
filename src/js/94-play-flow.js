@@ -648,8 +648,11 @@ function askLeave(then = leaveGame) {
   const text = alone ? (night ? 'This night ends here.' : 'You go back to the main menu.')
     : n ? 'The game keeps going for the others.' + (LB.host ? ' Someone else will host it.' : '')
     : 'This will close the entire game.';
+  /* the night is paused while it asks (owner msg 123), and goes on when you stay. A pause you had made yourself stays */
+  const held = night && playing() && !paused; if (held) togglePause(true);
+  const stay = () => { dlgClose(true); if (held && paused) togglePause(false) };
   /* keys and controllers start on Stay: a reflex press of Enter or A must not quit the game */
-  dlgOpen({title: 'Leave the game?', text, buttons: [['Stay', 'txt'], ['Leave', 'big', () => { then() }]], cls: 'ask leave', focus: 0});
+  dlgOpen({title: 'Leave the game?', text, buttons: [['Stay', 'txt', stay], ['Leave', 'big', () => { then() }]], cancel: stay, cls: 'ask leave', focus: 0});
 }
 
 /* the host left and the server picked us: we run the game from here on, from what we already have.

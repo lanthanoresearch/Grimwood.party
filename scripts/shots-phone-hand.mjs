@@ -222,12 +222,12 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   ok(await E(`PH.thread`) == null && /Messages|dead/.test(await E(`$('phH').textContent`)), tag + ': Back goes to the game\'s messages');
   await E(`phClose();0`); await until(`$('ph').hidden`);
 
-  /* ---- third person: your body holds the phone up and looks at it; the others see it too ---- */
+  /* ---- third person: your figure keeps what it carries, only the handset floats up; the others see you hold a phone ---- */
   if (!mob) {
     await E(`S.fp=false;phOpen('up');0`); await until(`PH.slide<.3`, 20000);
     for (let i = 0; i < 14; i++) await E(`PH.idleT=0;logic(.05);0`);
     const tp = JSON.parse(await E(`(()=>{const a=[];heldProps(G.me,a);return JSON.stringify({k:+G.me.rig.phK.toFixed(2),phone:a.some(q=>q.m=='phone'),hand:phHand(G.me)})})()`));
-    ok(tp.k > .8 && tp.phone, tag + ': in third person you hold the phone up to your face ' + JSON.stringify(tp));
+    ok(tp.k < .05 && !tp.phone, tag + ': in third person only the big phone floats up, none in your figure\'s hand ' + JSON.stringify(tp));
     await shot('9-third-person');
     const H = await E(`(()=>{const h=G.ents.find(e=>!e.mon&&e!==G.me&&e.own=='p2');window.__ph2=()=>Net.on.phl({from:'p2',e:h.id,on:2});__ph2();return h.id})()`);
     for (let i = 0; i < 14; i++) await E(`__ph2();logic(.05);0`);
