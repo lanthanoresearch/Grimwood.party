@@ -81,6 +81,10 @@ person is a name and, when picked, the stats move. Anything a slider changes mus
   Scout 1.03, Tank 1.01, Runner 1.00, Ghost 1.01, Hunter .97 (staying alive .93 to 1.09, usefulness .94 to 1.07; luck about .06).
 - AI people: 86% near average height, very short 1.1%, very tall 2.6%.
 
+- Pictures from the woods (scripts/shots-body-night.mjs): in grass by night only the head and shoulders of a crouched short person
+  show and most of a tall one; on a log, a bench, in the creature's grip and in water every size sits right; in 1.4 m of water the
+  short are in to the neck, the tall to the waist. The creature's hands close at the chest at every height (checked in numbers too).
+
 ## What clothes still need (for the garments work)
 - The drawn build now goes up to 1.7 times the model's heavy or thin shape (`shapeB`, passed as uMorph.y): check garments on
   b = 1 and b = -1 again (scripts/test-outfit-fit.mjs uses it). Poncho and ghillie suit measured the same as before.

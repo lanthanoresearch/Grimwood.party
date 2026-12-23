@@ -35,7 +35,8 @@ const look = async n => {
   const q = JSON.parse(await E(`(()=>{tick(.016);draw(.016);const c=document.createElement('canvas');c.width=480;c.height=270;const x=c.getContext('2d');x.drawImage(canvas,0,0,480,270);const d=x.getImageData(0,0,480,270).data;let s=0,v=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;s+=l;v+=l*l}return JSON.stringify({mean:s/n,dev:Math.sqrt(Math.max(0,v/n-(s/n)**2)),url:canvas.toDataURL('image/jpeg',.9)})})()`));
   writeFileSync(`${out}/${n}.jpg`, Buffer.from(q.url.split(',')[1], 'base64')); console.log('shot', n, 'light', q.mean.toFixed(1), 'detail', q.dev.toFixed(1)); return q;
 };
-for (const role of ['h', 'm']) {
+/* QA_ROLE=h or m: only that one, in a browser of its own (a machine short of memory) */
+for (const role of process.env.QA_ROLE || 'hm') {
   const who = role == 'h' ? 'hunter' : 'monster';
   await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';hostGame(1)`); await p.waitForTimeout(500);
   await E(`$('bGo').click()`);
