@@ -65,3 +65,7 @@ snow in a great green forest and ice and stuff."
   them as dents. Falling snow fills them, by the weather table. Late joiners get the newest 2500.
 - `88f-winter-play` slower and louder in deep snow, the cold, AI that warms itself, follows tracks and stays off pond ice.
 - The open woods (public game) change season every two hours.
+- **Making winter** (`winJobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
+  step holds up a frame. `WIN.q` lets 22b and 22c hand over how a bridge or log is made instead of making it. The car is not carved again.
+- **Measured** (busy machine, software renderer): low quality 844x390, winter frame against summer 5 to 12 % more processor time over four
+  places; ten AI nights in each season: 40 % of people lost in both, the first after 169 s in summer and 163 s in winter.

@@ -69,3 +69,5 @@ echo "GATE PASSED${1:+ (only: $*)}$([ "$skip" != " " ] && echo " (the rest)")"
 # AI must not be worse than what is live (informational: these are statistical)
 info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
 info test-ai-stuck & info test-ai-teammates & wait
+# winter must stay as fair as summer (whole nights in both)
+info test-winter-nights
