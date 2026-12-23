@@ -71,3 +71,8 @@
   PERF=1 prints frame times dry and in each weather).
 - A carried torch lasts about 95 s in a storm in the open, about three minutes in steady rain, for ever in a drizzle or under a roof (test-weather.mjs);
   it can be lit again at any fire.
+- Does a storm tip the game? Only a first look: the same three seeds played by the AI for 12 minutes (six hunters, one creature), all Clear and all Storm.
+  Clear: 4 of 18 hunters left and no night lost; Storm: 7 of 18 left and one night lost, a light in hand 36% of the time against 49%. No sign that a
+  storm favours either side, but three nights each prove nothing: run more before changing `wxTorch` or `wxSee` for balance.
+- Cost against the version before mist, mirrors and roof gaps (processor time a frame, software renderer, 640x360): rain about 10 to 20% more, fog
+  up to 7% more, dry nights no clear change. Not measured on a real phone or laptop.
