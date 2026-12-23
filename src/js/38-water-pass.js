@@ -164,7 +164,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
     uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0, uDbg: WW.dbg || 0 };
   if (under) {
     gl.disable(gl.DEPTH_TEST);
-    fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uSkM: WX.sk, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
+    fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uMoC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uSkM: WX.sk, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
   } else {
     /* the rocks nearest the camera shape the flow around them */
     /* (phones shade only the 8 nearest: the loop runs for every water pixel; arrays kept between frames) */
@@ -206,7 +206,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
     const a = WW.spa.subarray(0, SPRAY.length * 8);
     SPRAY.forEach((d, i) => { const o = i * 8; a[o] = d.p[0]; a[o + 1] = d.p[1]; a[o + 2] = d.p[2]; a[o + 3] = d.s * smooth(d.life, d.life * .6, d.age); a[o + 4] = d.v[0]; a[o + 5] = d.v[1]; a[o + 6] = d.v[2]; a[o + 7] = 0 });
     gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(WW.psp.p); setU(WW.psp, { uVP: VP, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
+    gl.useProgram(WW.psp.p); setU(WW.psp, { uVP: VP, uCam: cam, uAmU: env.amU, uSunC: LU.uMoC, uSunD: LU.uSunD, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
     gl.bindVertexArray(WW.spva); gl.bindBuffer(gl.ARRAY_BUFFER, WW.spb); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, SPRAY.length); ST.dc++;
   }

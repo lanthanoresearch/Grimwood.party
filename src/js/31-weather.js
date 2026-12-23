@@ -154,10 +154,10 @@ ${wxWetGLSL()}`;
 
 /* how bright the lights right around the camera are (last frame's): bright light near you stops your eyes adjusting */
 function wxLightNear(LC, cam) {
-  let s = 0, b = 0;
+  let s = 0, b = 0; const in_ = wxUnder(cam) ? 4 : 1;/* in a room the lit walls fill the view: the eyes close much further */
   for (const l of LC) { if (l.f) continue; const own = l.tor && G.me && G.me.lp && dist(l.p, G.me.lp) < .3, d = max(dist(l.p, cam), own ? 3.5 : 0)/* you hold your own torch out of your eyes */, q = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d); if (l.d) b += q; else s += q }
   WX.nearB = b;/* flashlights: a beam lights what it points at, it does not shine into the eyes of who holds it */
-  WX.near = s;
+  WX.near = s * in_;
 }
 /* how much eyes used to the dark brighten the picture, overcast and under a clear moon: enough that the ground, trunks
    and bushes round your feet can always be made out, whatever the weather (scripts/shots-weather.mjs walk) */

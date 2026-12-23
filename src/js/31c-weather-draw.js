@@ -24,8 +24,8 @@ void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float
 const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 ? WXN.rn : 0, uWd: WXN.uW, uWl: WXN.uL});
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air --- */
-const WXD_LIGHT = `${LFALL}uniform vec3 uCam,uAmU,uSunC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
-vec3 airLight(vec3 P,float fwd){vec3 V=normalize(P-uCam),c=uAmU*1.1+uSunC*(.10+.5*uWf.z);
+const WXD_LIGHT = `${LFALL}uniform vec3 uCam,uAmU,uSunC,uMoC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
+vec3 airLight(vec3 P,float fwd){vec3 V=normalize(P-uCam),c=uAmU*1.1+uMoC*.10+uSunC*.5*uWf.z;
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float a=lfall(d2,uLD[i],r);vec3 l=L/sqrt(d2);
   if(uLD[i].w>-1.)a*=smoothstep(uLD[i].w,uLD[i].w+.06,dot(-l,uLD[i].xyz));
   c+=uLC[i]*a*(.35+fwd*pow(max(dot(V,l),0.),6.));}return c;}

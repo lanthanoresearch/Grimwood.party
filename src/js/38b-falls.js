@@ -146,7 +146,7 @@ function fallsPass(VP, LU, cam, fr) {
   const M = WW.pmist; gl.useProgram(M.p); gl.bindVertexArray(WW.mva);
   for (const p of vis) {
     for (const [x, y, z, s, w] of p.mist) {
-      setU(M, { uVP: VP, uCam: cam, uB: [x, y, z], uFD: p.dir, uBW: w, uSz: s, uTime: LU.uTime ?? 0, uWN: T(WW.wn, 13), uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uEdg: LU.uEdg || [0, 0], uEdA: LU.uEdA || [0, 0, 0], uEdB: LU.uEdB || [0, 0, 0] });
+      setU(M, { uVP: VP, uCam: cam, uB: [x, y, z], uFD: p.dir, uBW: w, uSz: s, uTime: LU.uTime ?? 0, uWN: T(WW.wn, 13), uAmU: env.amU, uSunC: LU.uMoC || LU.uSunC, uSunD: LU.uSunD, uEdg: LU.uEdg || [0, 0], uEdA: LU.uEdA || [0, 0, 0], uEdB: LU.uEdB || [0, 0, 0] });
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Q === QUAL.low ? 9 : 16); ST.dc++;
     }
   }

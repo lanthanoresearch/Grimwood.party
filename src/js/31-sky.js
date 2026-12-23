@@ -45,7 +45,7 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
      the moon silvers. Near the horizon the deck flattens into an even haze. */
   if(uWc.w>.5){float dy=max(d.y,.035);vec2 X=uCam.xz+d.xz*(uWm.z-uCam.y)/dy,o=X-uWo.xy;
    /* billows drifting with the wind; they also break the edge of the deck up into ragged pieces */
-   float f=texture(uNo,o*.00085+vec2(.13,.71)).r*.55+texture(uNo,o*.0021+vec2(.4,.2)+uTime*.00025).g*.3+texture(uNo,o*.0062-uTime*.0006).b*.15;
+   float f=texture(uNo,o*.00085+vec2(.13,.71)).r*.55+texture(uNo,o*.0021+vec2(.4,.2)+uTime*.00025).g*.3+texture(uNo,o*.0062-uTime*.0006).b*.15;f=mix(.5,f,smoothstep(.015,.09,d.y));/* flat into the haze: drawn out along the horizon it stood there as columns, seen when lightning lit it */
    float cv0=wxCovAt(X)*uWm.w,cv=wxCovAt(X+(vec2(texture(uNo,o*.0013+.3).g,texture(uNo,o*.0013+.6).b)-.5)*160.)*uWm.w;
    float base=max(cv,.17),den=clamp((f-(1.-base)*.6-.17)*2.4,0.,1.);den=mix(cv,den,smoothstep(.04,.2,d.y));
    float th=(1.-den)*(1.-cv*.85);/* how thin the cloud is here: a deck that covers the moon stays thick */
