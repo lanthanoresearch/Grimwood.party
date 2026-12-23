@@ -30,7 +30,7 @@ function hDry(x, z) { return rimShape(hPre(x, z), rimDist(x, z)) }
 
 /* ---------- courses ---------- */
 function riverPaths(R, land, sites) {
-  RIVERS = []; RROCKS = []; RLOGS = []; RCROSS = []; RCHUNK = new Map(); WGRID = new Map(); RBRK = floor(R() * 3);
+  RIVERS = []; RROCKS = []; RLOGS = []; RCROSS = []; RCHUNK = new Map(); WGRID = new Map(); RBRK = SEED % 3;
   const want = land == 2 ? 1 : 2;
   /* what a course should avoid: the overlook, buildings (their ground is levelled), cliffs, the sunset view, the other river */
   const pen = (x, z) => {
@@ -230,7 +230,7 @@ function riverProfile(R, Rv) {
     if (c.s < 60 || c.s > S_ - 90) { c.t = 'none'; continue }
     /* (the road keeps its bridge or, one in four, drives through a ford; every third footbridge is broken, and has
        another way over close by: riverDress, 22b-spans) */
-    c.t = c.k == 'road' ? (R() < .25 ? 'ford' : 'bridge') : (nb++ % 3 != 1 ? 'bridge' : 'stones');
+    c.t = c.k == 'road' ? (hsh(floor(c.x), floor(c.z), 91) < .25/* (not R: the same seed keeps its same land) */ ? 'ford' : 'bridge') : (nb++ % 3 != 1 ? 'bridge' : 'stones');
     if (c.t == 'bridge' && c.k != 'road' && (RBRK++ % 3) == 1) c.brk = 1;
     RCROSS.push(c);
   }

@@ -151,7 +151,7 @@ function spansBuild(R, sites, taken) {
     let k = c.k == 'road' ? 'road' : W > 6 ? 'rope' : home(c.x, c.z) && W < 4.6 && !c.brk ? 'stone' : ['plank', 'rope', 'log'][nk++ % 3];
     if (k == 'log' && W > 5) k = 'plank';
     const o = { cr: c, R: Rv, ri: i }, mv = c.k == 'road' ? 0 : 1;
-    let S = spanBest(k, c.x, c.z, yaw, L, W2, o, mv); if (S && S.bad > .12 && k != 'road' && k != 'plank') { const q = spanBest('plank', c.x, c.z, yaw, L, W2, o, mv); if (q && q.bad < S.bad) S = q }
+    let S = spanBest(k, c.x, c.z, yaw, L, W2, o, mv); if (S && S.bad > .06 && k != 'road' && k != 'plank') { const q = spanBest('plank', c.x, c.z, yaw, L, W2, o, mv); if (q && q.bad < S.bad) S = q }
     if (!S) { c.t = 'none'; continue }
     if (c.brk) {
       let h = HOW[hk++ % 5]; if (S.k == 'log' && (h == 'gaps' || h == 'posts')) h = 'washed'; if (S.k == 'rope' && h == 'lean') h = 'gaps'; if (S.k == 'rope' && h == 'norail') h = 'posts';
@@ -168,7 +168,9 @@ function spansBuild(R, sites, taken) {
     const na = atan2(B[0] - A[0], B[1] - A[1]) + PI / 2, W = lerp(sg.wa, sg.wb, t), L = lerp(sg.la, sg.lb, t), dir = atan2(b[0] - a[0], b[1] - a[1]);
     const yaw = turn(na, dir), nr = nc++;
     let k = T.road ? 'road' : home(x, z) && nr % 2 ? 'stone' : nr % 2 ? 'log' : 'plank';
-    const S = spanBest(k, x, z, yaw, L, W / cos(wrapA(yaw - na)), { creek: 1, small: 1 }, T.road ? 0 : 1); if (!S || S.bad > .13 || spWet(S)) continue;   /* (banks no deck lies well on: the way goes through the water, which is shallow) */
+    const lay = k => spanBest(k, x, z, yaw, L, W / cos(wrapA(yaw - na)), { creek: 1, small: 1 }, T.road ? 0 : 1); let S = lay(k);
+    if (S && S.bad > .06 && !T.road && k != 'plank') { const q = lay('plank'); if (q && q.bad < S.bad) { S = q; k = 'plank' } }
+    if (!S || S.bad > (T.road ? .13 : .065) || spWet(S)) continue;   /* (banks no deck lies well on: the way goes through the water, which is shallow) */
     if (!T.road && nr % 3 == 1) { let h = HOW[hk++ % 5]; if (k == 'log' && (h == 'gaps' || h == 'posts')) h = 'norail'; if (k == 'stone') h = 'norail'; spanBreak(S, h, q) } else S.rot = k == 'stone' || k == 'road' ? 0 : q() * .7;
     put(S);
   }

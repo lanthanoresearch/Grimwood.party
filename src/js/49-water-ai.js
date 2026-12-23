@@ -247,7 +247,7 @@ function wRiverCross(e, T, hx, hz) {
   let best = null, bc = 1e18;
   for (const c of cand) {
     if (c.c >= bc) break;
-    const L = rvLineBad(e, Rv, c.key, c.a[0], c.a[2], c.b[0], c.b[2]); if (L.w > WX_LIM || L.sw > 25) continue;
+    const L = c.S ? {w: 0, sw: 0}/* (a hole in a deck is stepped or jumped over: 88) */ : rvLineBad(e, Rv, c.key, c.a[0], c.a[2], c.b[0], c.b[2]); if (L.w > WX_LIM || L.sw > 25) continue;
     const tc = c.c + (L.w > .3 ? 250 : 0) + L.sw * 40; if (tc < bc) { bc = tc; best = c; best.sw = L.sw }
   }
   return best && {a: best.a, b: best.b, rv: 1, R: Rv, s: sMe, ci: best.i, sw: best.sw, nar: best.nar, y: best.y, key: best.key, S: best.S};
@@ -255,8 +255,8 @@ function wRiverCross(e, T, hx, hz) {
 /* metres of detour worth making to keep off this way over */
 function wRisk(e, c, chased) {
   if (c.nar == null) return 0;
-  if (c.S) return c.jump ? (chased && e.en > 35 && legs(e) == 2 ? 8 : 900) : c.S.gv > 0 ? 900 : chased ? 0 : c.S.brk ? 45 + 60 * injuryOf(e) : c.S.rot > .6 ? 10 : 0;
-  return (chased ? 6 : 70) * (1 + injuryOf(e) + wetNow() + (c.nar < .3 ? .4 : 0));
+  if (c.S) return c.jump ? (chased && e.en > 35 && legs(e) == 2 ? 8 : 900) : c.S.gv > 0 ? 900 : chased ? 0 : c.S.brk == 'gaps' ? 14 + 40 * injuryOf(e) : c.S.brk ? 5 : c.S.rot > .6 ? 10 : 0;
+  return (chased ? 6 : 40) * (1 + injuryOf(e) + wetNow() + (c.nar < .3 ? .4 : 0));
 }
 /* look along the bank, nearest first, for a line across with nothing worse than lim on it */
 function wCrossing(e, ux, uz, hit, lim) {

@@ -33,7 +33,7 @@ if (on('fit')) {
     r.gap.forEach(g => { if (g > far[0]) far = [g, 'CX' + s] }); if (r.only > 125) only.push(`CX${s} ${r.only | 0} m`);
   }
   console.log(`     ${n} bridges in ${N} woods`, JSON.stringify(kinds), 'broken', JSON.stringify(brk));
-  check('both ends rest on the banks (step under 8 cm, nearly all under 5)', step[0] < .08, `worst ${(step[0] * 100).toFixed(1)} cm (${step[1]})`);
+  check('both ends rest on the banks (step under 6.5 cm, nearly all under 5)', step[0] < .065, `worst ${(step[0] * 100).toFixed(1)} cm (${step[1]})`);
   check('no ground through the boards (over 2.5 cm)', poke[0] < .025, `worst ${(poke[0] * 100).toFixed(1)} cm (${poke[1]})`);
   check('the deck stands clear of the water', wet[0] > .2, `lowest ${(wet[0] * 100).toFixed(0)} cm above it (${wet[1]})`);
   check('nothing grows or lies in the way', !inWay.length, inWay.slice(0, 5).join(', '));
