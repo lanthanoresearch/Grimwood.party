@@ -260,6 +260,22 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Moving things (people, the monster, items) cast dynamic shadows.
 - All textures and lighting are high quality and realistic.
 
+### Wildlife (owner's message 109)
+Deer in small groups (does, a buck, now and then a fawn), a fox, rabbits, a raccoon, an owl, birds that burst from a tree,
+crows, bats, fish, frogs, fireflies. To be seen and heard, never reached: they notice people the way animals do (a quiet,
+dark, slow person gets closer) and are gone before anyone is within about ten metres. Nobody can hurt them and they
+block, push and harm nobody. Near the monster they flee or fall silent: that is a clue for players who listen.
+Everyone sees the same animals (34-wildlife.js has how). Legs are solved, not animated (34b): feet never slide. The
+bodies come from `scripts/wildlife/bake.mjs`; `scripts/wildlife/view.mjs` draws any animal in any gait without a browser.
+Animals are heat, life and noise (message 115), so no sign is certain. **Noise** (`53d-noise.js`): steps, wings, calls and splashes
+are heard like anybody's. On the monster's map they are rings, the same rings the steps of a person make when they are near enough to be
+heard (`noiseOf`); a ring lands a little beside the truth, more so further off. The AI monster, with nobody in sight, may go and look; a
+real look tells it, and it leaves those animals alone for two and a half minutes or more. Where a person scared animals (never where it
+did itself) it starts its search. AI hunters look at a crack in the brush, and birds going up make them more afraid. **Life**
+(`53c-life.js`, `lifeOf`): one function for people, monsters and animals: alive, where the chest is, how fast the heart beats, how strong.
+A stone that lands near animals, a shout or a shot sends them off; further away they only look at the spot. Somebody with a hand on a deer
+sees it kick out and spring away; nothing happens to either. Every night has its own calls, and spells in which nothing calls at all.
+
 ### Audio
 - Engulfing, realistic soundscape: layered ambience (wind in canopy, distant animals, creaks), convolution reverb that changes with
   surroundings, HRTF 3D sound, footsteps per surface, breath and heartbeat when scared, monster vocals that carry through the woods.
