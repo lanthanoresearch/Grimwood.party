@@ -148,11 +148,12 @@ void main(){
    /* a beard thins out hair by hair at its edge (no hard painted outline), and runs up into sideburns to the hairline */
    else if(uHair.y>0.&&lips<.5&&fBe+(fb(p*90.)-.5)*.003>(uHair.y<.001?-.002:-.0065))surf=5;
    else if(uHair.z>.001&&mous>.5)surf=5;
+   float f=fb(p*14.);bool grown_=surf==4?uHair.x<=0.:surf==5&&uHair.y+uHair.z<.001;
+   int und=0;if(grown_){und=surf;surf=0;}   /* skin with hair grown on it (17-hair): the skin first, then what lies flat on it
+      (before the rule below, so that nothing can turn cloth back into skin after it) */
    /* the body itself always wears plain, opaque underclothes (a fitted shirt and shorts): between the neck and the knees,
       out to the elbows, nothing is ever drawn as skin, whatever is or is not worn over it */
    if(surf==0&&p.y<${(HUMNECK - .02).toFixed(3)}&&p.y>.5&&abs(p.x)<.38)surf=8;
-   float f=fb(p*14.);bool grown_=surf==4?uHair.x<=0.:surf==5&&uHair.y+uHair.z<.001;
-   int und=0;if(grown_){und=surf;surf=0;}   /* skin with hair grown on it (17-hair): the skin first, then what lies flat on it */
    if(surf==0){/* skin */skin=true;A=uPal[0];
     A*=.88+.24*fb(p*38.);A*=.95+.1*v3(p*240.);
     float fm=vF.z,oil=0.;vec3 h=vec3(.5),k=vec3(1.);

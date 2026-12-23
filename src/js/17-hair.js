@@ -245,6 +245,8 @@ function* buildHair(A, B, hs, bd, key) {
       L *= .55 + .45 * edge;
       const seg = S.seg;
       const pts = grow(R.p, n, dir, L, seg, lift, S.vol * (.35 + .65 * rnd()) * (.4 + .6 * edge), o);
+      /* gathered back, a lock from the sideburn would run out over the ear and stand there like a horn: left out */
+      if ((S.flow == 'tie' || S.flow == 'bun') && pts.some(q => q[1] < J.hea[1] + .135 && abs(q[0]) > abs(p[0]) + .011)) continue;
       if (hs == 8) { /* the bob's ends curl under */ const e = pts.length - 1; pts[e] = madd(pts[e], norm([-pts[e][0], .4, -(pts[e][2] - J.hea[2])]), .012) }
       strands.push({pts, n, w: S.w / few ** .7 * (.75 + .5 * rnd()) * (.55 + .45 * edge), col: S.col, ao: (S.flow == 'tie' || S.flow == 'bun' || S.flow == 'back' ? .68 + .32 * rnd() : .85 + .15 * rnd()), skin: o.fall ? 1 : 0});
     }
@@ -280,6 +282,16 @@ function* buildHair(A, B, hs, bd, key) {
       const pts = grow(R.p, R.n, norm(add(dir, [0, -.8, 0])), min(.07, (S.len || .1) * .35) * (.5 + .7 * rnd()), 3, .35, S.vol + .004, {ph: rnd() * 6, curl: hs == 7 ? .6 : .2, fall: 1});
       strands.push({pts, n: R.n, w: .01, col: 3, ao: 1, skin: 0});
     }
+  }
+  /* a lock that stands alone, away from all the rest (pushed out by an ear or a shoulder), reads as a stray plank: left out */
+  if (S && hs != 7) {
+    const C = .014, G = new Map(), k_ = (x, y, z) => (x + 64) * 65536 + (y + 64) * 256 + z + 64, c = v => floor(v / C), yy = v => c(v - H.top) & 127;
+    strands.forEach((s, i) => { for (const p of s.pts) { const k = k_(c(p[0]), yy(p[1]), c(p[2])); let q = G.get(k); if (!q) G.set(k, q = new Set()); q.add(i) } });
+    yield;
+    const lone = p => { let n = 0; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) { const q = G.get(k_(c(p[0]) + x, yy(p[1]) + y, c(p[2]) + z)); if (q) n += q.size } return n < 5 };
+    const keep = []; for (const s of strands) { if ((++lap & 31) == 0) yield; if (s.pts.filter(lone).length < 2) keep.push(s) }
+    strands.length = 0; for (const s of keep) strands.push(s);
+    yield;
   }
   /* facial hair */
   if (bd == 3 && !bandana) {

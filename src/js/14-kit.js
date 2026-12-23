@@ -113,9 +113,10 @@ const kitWait = A => KITQ.lo.size > 0 && KITQ.lo.has(kitKey(A));
 /* the fine kit is ready (or there is none for this look); if not, it is asked for (a portrait waits for it) */
 function kitHas(A) {
   const k = kitKey(A);
-  if (!hairFor(A)) return false;
-  if (kitCache.has(k)) return true;
-  if (window.__T && !window.__KITLAZY) { kitOf(A); return true }
+  /* (hair and kit are made side by side; without the body's model there is no head to grow hair on, so none to wait for) */
+  const hair = !HUM || !!hairFor(A);
+  if (kitCache.has(k)) return hair;
+  if (window.__T && !window.__KITLAZY) { kitOf(A); return hair }
   if (!KITQ.jobs.has(k)) KITQ.jobs.set(k, {A: {...A}});
   return false;
 }

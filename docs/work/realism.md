@@ -40,3 +40,4 @@ resolution, or a CC0 scan), never from tubes.
 - Pictures and checks: `node scripts/shots-realism.mjs [faces|feel|hands|check|all] [dir] [q=high|med|low]` (a minute).
 - Still open: wet skin and blood that dries on hands; the phone in a real hand; ledges and trees looked at up close; right- or left-handed (docs/work/worn-gear.md);
   hats and glasses made for the plain head on the most unusual faces; hair styles cut in steps at the fringe.
+- In a real night: `node scripts/shots-realism-night.mjs [out=] [q=] [w=] [h=]` (own hands with each thing held, others at 1.2 and 3 m).
