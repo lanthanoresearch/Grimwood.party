@@ -416,6 +416,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **129.** And make sure that the edge of the world is a cliff all the way around, and that if anybody makes it to the end of the world, they get a nice reward. They get to see a beautiful, colorful sky and stars and stuff below the horizon. Make sure you can't ever really see it unless you're at the actual edge. But just something fun.
 
+**130.** Okay, well, I'm not seeing the guy pick up the phone whenever I open the phone. And there should also be an option to make it where you don't hold the mic to talk. You can tap to start it and tap to stop it. And it also shouldn't show on your screen the little U with a mic if it's not going to show that for anybody else, because it doesn't show that anymore. So it should just be consistent. The button shows that you're talking.
+
 
 ## Appendix: owner messages recorded elsewhere
 
