@@ -61,7 +61,7 @@ that are in at least one game, lobbies and nights alike. Playing alone with AI n
 | `{t:'fr', op, ...}` | `{t:'fr', op, ...}`: friends, presence, invites, notifications, see below |
 | (every 4 s) | `{t:'who', n: people online, g: nights in progress, open: open games, act: players in games, cap: the site-wide cap, line: people waiting, pub: people in the open woods}` |
 | (a member's socket closes without `bye`) | `{t:'bye', from: <their id>, drop:1}` passed to the rest of the game, so the host can let an AI take over until they are back |
-| (the host left) | `{t:'mig', code, host, old}` to everyone in the game; the host that left with `bye` gets `{t:'left', code, host, hfc}`: the name and friend code of whoever hosts now ("You left. Mara is hosting now.") |
+| (the host left) | `{t:'mig', code, host, old}` to everyone in the game; whoever left with `bye` gets `{t:'left', code, host, hfc}`: the name and friend code of whoever hosts now ("You left. Mara is hosting now.") |
 
 A game can be joined at any time: there is no `why:'started'`. With `cfg.late` false ("Let people join mid-game" off) a joiner during a night is held with `hold {why:'next'}` and let into the party on the results (`ok {res:1, nx:1}`), so the next night starts with them.
 

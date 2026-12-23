@@ -98,6 +98,10 @@ try {
   ok(lf && lf.code == cA && lf.host == 'Bram' && lf.hfc, 'the host that left hears who hosts now: ' + (lf && lf.host));
   v.send('peek', {code: cA}); pv = await v.wait('peek');
   ok(pv && pv.meta.host == 'Bram' && pv.meta.hfc && pv.meta.hfc != ra.hfc, 'after a hand-over the shown host is the new one at once: ' + (pv && pv.meta.host));
+  /* someone who was passed over while their page stood still, and leaves now, is not the host any more: still told */
+  h1.send('join', {code: cA, name: 'Mara'}); await sleep(150); h1.send('bye', {code: cA});
+  const lf2 = await h1.wait('left');
+  ok(lf2 && lf2.code == cA && lf2.host == 'Bram', 'whoever leaves hears who hosts: ' + (lf2 && lf2.host));
 } catch (err) { fails++; console.error(err) }
 srv.kill();
 console.log(fails ? fails + ' failed' : 'net server ok');
