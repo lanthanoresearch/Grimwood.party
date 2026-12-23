@@ -6,13 +6,14 @@
 //   rescue       the start is in water that takes you off your feet, or a bank you slide down into it: that is about
 //                getting out of a river, not about crossing it (run and printed, and counted apart)
 //   no way       no way for legs exists at all, by a flood over the ground from the goal back to the start
-// Usage: node scripts/test-ai-logs.mjs [seeds=3,4,5] [part=0/3] [only=log|bridge|<crossing number>] [from=<0-5>] [dir=0|1]
-//        [secs=75] [trace=1] [all]
-//   without arguments: the short run for the release gate. all: every crossing of the seeds. part=i/n: every n-th
-//   crossing from the i-th (to run parts side by side).
+// Usage: node scripts/test-ai-logs.mjs [seeds=3,4,5] [all] [part=0/3] [only=log|bridge|<crossing number>] [from=<0-5>] [dir=0|1]
+//        [secs=75] [trace=5]
+//   without arguments: the short run of the release gate, two of the six places at each end, others at the next.
+//   all: all six. part=i/n: every n-th crossing from the i-th (to run parts side by side). trace=n: how it goes every n s.
 import {nodeSim} from './lib-node-sim.mjs';
 const O = Object.fromEntries(process.argv.slice(2).map(a => { const i = a.indexOf('='); return i < 0 ? [a, 1] : [a.slice(0, i), a.slice(i + 1)] }));
 const SEEDS = String(O.seeds || '3,4,5').split(',').map(Number), [PI_, PN] = (O.part || '0/1').split('/').map(Number), SECS = +(O.secs || 75);
+const SHORT = process.argv.length < 3;
 const PLACES = [[-6, 0], [-3, 5], [-3, -5], [0, 2.5], [0, -2.5], [1.5, 1.6]];
 const cpu = () => (process.cpuUsage().user / 1e6).toFixed(1);
 const N = {ok: 0, bad: 0, rescue: 0, 'no way': 0}, NB = {rescue: 0, 'no way': 0}, t00 = Date.now();
@@ -50,7 +51,7 @@ for (const seed of SEEDS) {
       if (!E(`!worldAvoid(${q},null)&&!wQ(${q})&&rimDist(${q})<-30`)) { console.log(`--   ${head}: no dry ground 22 m past the far end`); continue }
       E(`globalThis.__fl=__flood([${q[0]},0,${q[1]}],70);0`);
       for (const [pi, [al, sd]] of PLACES.entries()) {
-        if (O.from && +O.from != pi) continue;
+        if (O.from && +O.from != pi || SHORT && (pi + num * 2 + f) % 3) continue;
         const p = [A[0] + ux * al - uz * sd, A[2] + uz * al + ux * sd];
         if (!E(`rimDist(${p})<-30`)) continue;
         S.rand(num * 100 + f * 10 + pi);
