@@ -21,6 +21,10 @@ void main(){
     what the face feels: fear, strain, lips forward */
  vec4 mw_=uFace>.5?vec4(1.,uEx.xyz):vec4(uMorph.x,max(uMorph.y,0.),max(-uMorph.y,0.),uMorph.w);
  vec3 p=cP+(m0*mw_.x+m1*mw_.y+m2*mw_.z+m3*mw_.w+m4*uBlink)*1e-4;vF=cF;
+ /* lids drawn together press the eye back a little (its bulge came through the lower one), and the upper lashes of a closed
+    lid lie on the skin under it instead of in it */
+ if(uKind==0){float Me=cM.x*255.;if(Me>.5&&Me<1.5)p.z-=.0022*smoothstep(.15,.8,max(uBlink*.8,uFace>.5?uEx.y:0.));
+  else if(Me>3.5&&Me<4.5)p.z+=(.0006+.0055*clamp(cF.y,0.,1.))*smoothstep(.55,1.,uBlink);}
  /* a breath: the ribs widen and rise, under everything worn alike (16c-breath) */
  if(uBr>0.){float bw=smoothstep(1.02,1.2,cP.y)*smoothstep(1.46,1.33,cP.y)*smoothstep(.23,.16,abs(cP.x))*uBr;p+=vec3(cP.x*5.,.3,.25+.75*smoothstep(-.03,.09,cP.z))*bw;}
  vec3 n=cN.xyz;
@@ -53,7 +57,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uAged,uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -146,7 +150,10 @@ void main(){
   else if(M==4){bool far_=false;/* lashes: vF.x along the lid (a tenth of a metre), vF.y root to tip; single hairs, drawn together in little points */
    if(vF.y+vF.x<=0.)discard;float q=vF.x*(uFem>.5?290.:230.),id=floor(q),h1=v3(vec3(id*3.71,1.5,.5)),h2=v3(vec3(id*5.13,7.5,.5)),y=vF.y;
    bool low=p.y<${HUMEYE.L.c.split(',')[1]}-.001;/* (further off than single hairs can be told apart they are one soft dark line along the lid, or they broke up into dots) */
-   {float fq=fwidth(q);if(fq>.55){if(low&&fq>.9||y>max((low?.05:uFem>.5?.30:.20)*(.75+.5*v3(vec3(q*.12,3.,1.))),fwidth(y)*.8))discard;A=uPal[6]*.25+vec3(.008);R=.7;sp=.01;ao=.8;far_=true;}}
+   {float fq=fwidth(q),cl=smoothstep(.6,.95,uBlink);
+    /* a closed lid: its lashes point down at the cheek and are seen from their ends, a thin soft line that thins out at the corners */
+    if(cl>.5){if(low||y>max(.16+.05*v3(vec3(q*.35,3.,1.)),fwidth(y)*.7))discard;A=mix(uPal[6]*.3,uPal[0]*.34,.6);R=.7;sp=.01;ao=.8;far_=true;}
+    else if(fq>.55){if(low&&fq>.9||y>max((low?.05:uFem>.5?.30:.20)*(.75+.5*v3(vec3(q*.12,3.,1.))),fwidth(y)*.8))discard;A=uPal[6]*.25+vec3(.008);R=.7;sp=.01;ao=.8;far_=true;}}
    if(!far_){float c=.5+(h1-.5)*.5+(h2-.5)*.9*y,w=(.24-.22*y)*(.6+.6*h2);w=max(w,fwidth(q)*.22*(1.-y));
    if(abs(fract(q)-c)>w||low&&h2<.35||y>(low?.18:uFem>.5?.55:.34)+.3*h1)discard;A=uPal[6]*.2+vec3(.006);R=.55;sp=.02;ao=.8;}}
   else if(M==5){/* a hand from close by (15h-near-hands): vC holds where it is on the skin map, two bytes a coordinate */
