@@ -166,3 +166,26 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   | forest, third person | 15 (18)  | 21 (19)    | 76 (98) |
 
   (Default seed, medium, 640x360. Third person with a flashlight: the lower part of the picture is behind the person, out of the beam.)
+
+## After the merge with the body shapes and the edge of the world (fix/check-next6)
+- Firelight keeps its texture: `lknee` (30-render LIT, used by `lit()` and the hair) holds each light back smoothly where it would be
+  far brighter than the eyes can take (`uKn` = .45 x the eyes' exposure). The final picture keeps a bright colour's hue at night
+  (FNF `uTm`) instead of bleaching it to pale yellow. The air round a flame glows less. In a room lit by a flame (`wxUnder`) the
+  eyes close further: lit walls fill the view. A local tone map from the blurred picture was tried: it drew dark rings round flames.
+- Clipped pixels (250 and up) by torch: .07 to .5%, the flame. By torch, first person, the ground ahead is still far brighter
+  than without. Overcast, medium, 640x360, whole picture (ground in front), default seed, measured from the pictures as they end up:
+
+  | view                 | no light | flashlight | torch   |
+  |----------------------|---------:|-----------:|--------:|
+  | trail, first person  | 15 (23)  | 21 (28)    | 32 (58) |
+  | forest, first person | 14 (14)  | 33 (32)    | 60 (85) |
+  | trail, third person  | 16 (26)  | 18 (24)    | 51 (85) |
+
+- Pale hair glowed because its sheen took the whole moon, clouds and trees or not (`hairSpec`). It takes only what gets through now, and hair
+  holds most of the sky's light among its strands. White hair on the overcast trail: 168,186,208 before, 73,82,99 now; birch bark
+  beside it 51,59,70. Rain, spray, fur edges and waterfalls take the moon through the clouds too (`uMoC` or `wxMoon`).
+- The sky under the world has its own fixed colours: `rimGain()` (31e) takes out what eyes open to the dark would add. The mist down there
+  (`mistC`) is as dark as the sky above it (`WX.sk`). Looked at in clear moonlight, overcast, rain, fog, storm and lightning, at two places
+  on the rim: nothing of it shows from 12, 15 and 30 m inland.
+- Rain in a thick wood without a light was darker than a dry night (10 against 14): soaked ground is dark ground. `WX.nb` makes up for it by how
+  wet the night is: 11 in third person, 14 in first person now (low quality, 844x390).

@@ -195,6 +195,16 @@ try {
   ok(msg && msg.k == 'play' && msg.n == 'Cleo' && msg.c == code2, 'Dave gets "Cleo is playing" when she opens a lobby');
   c.send('lob', {code: code2, key: 'keyC-123456', ph: 'night', P: [{id: 'c1', name: 'Cleo'}], cfg: {ppl: 4, cap: 4, mon: 1, open: true}});
   ok(!(await waitPush('dave', 800)), 'and not again when her night starts (at most once per half hour)');
+  /* in a game: nothing rings, on any device, even with that page in the background (owner msg 135) */
+  for (const where of ['alone with AI', 'with others']) {
+    const g = await device('dg' + where.length, 'Dave', d.tok); await sleep(20500); pushed.length = 0;
+    if (where == 'alone with AI') g.fr('here', {st: 'solo'});
+    else { g.send('host', {key: 'keyD-123456'}); const cd = (await g.wait('code')).code; g.send('lob', {code: cd, key: 'keyD-123456', ph: 'night', P: [{id: 'dg', name: 'Dave'}], cfg: {ppl: 4, cap: 4, mon: 1}}) }
+    g.send('fr', {op: 'here', vis: 0, ...(where == 'alone with AI' ? {st: 'solo'} : {})}); await sleep(200);
+    a.clear(); a.fr('inv', {id: d.me.id, code}); const r = await a.wait('fr', m => m.op == 'inv' && (m.ok || m.err));
+    ok(r && r.ok && !(await waitPush('dave', 1500)), 'playing ' + where + ': an invite does not ring his phone ' + JSON.stringify(r));
+    g.ws.close(); await sleep(400);
+  }
   /* turned off */
   const d4 = await device('d4', 'Dave', d.tok); d4.fr('np', {np: {inv: 0}}); await d4.wait('fr', m => m.op == 'np'); d4.ws.close(); await sleep(300);
   await sleep(20500);   // past the "not twice in a row" limit

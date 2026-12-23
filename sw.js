@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '002f85aa6d31', CACHE = 'grimwood-' + VERSION;
+const VERSION = 'ecb9efa70170', CACHE = 'grimwood-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=a271196e', 'icons/icon-512.png?v=a271196e', 'icons/favicon-32.png?v=a271196e', 'icons/badge-96.png?v=a271196e', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
@@ -216,7 +216,12 @@ self.addEventListener('push', e => {
   else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }
   else if (d.k == 'test') { title = 'Notifications are on'; body = 'Your friends can reach you here, even with the game closed.'; url = './?fr=1'; tag = 'test' }
   else return;
-  e.waitUntil(self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png?v=a271196e', badge: 'icons/badge-96.png?v=a271196e', data: {url, id: d.id || '', k: d.k, n}, actions}));
+  const say = () => self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png?v=a271196e', badge: 'icons/badge-96.png?v=a271196e', data: {url, id: d.id || '', k: d.k, n}, actions});
+  /* the game is open and on the screen: it shows such things itself, and nothing may ring during a night. (A message sent
+     while the phone was off arrives late, just as they start to play.) */
+  e.waitUntil(d.k == 'test' ? say() : self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(L => {
+    if (!L.some(c => c.visibilityState == 'visible' && c.url.startsWith(self.registration.scope))) return say();
+  }));
 });
 self.addEventListener('notificationclick', e => {
   const N = e.notification, d = N.data || {}; N.close();

@@ -128,6 +128,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   const okEndpoint = u => { try { const x = new URL(u); return x.protocol == 'https:' || (process.env.GW_PUSH_TEST && x.protocol == 'http:' && ['127.0.0.1', 'localhost'].includes(x.hostname)); } catch (e) { return false; } };
   async function pushTo(a, kind, data) {
     if (!wp || !a.subs.length || a.np[kind] === 0) return 0;
+    /* nothing rings while they are in a game, on this device or another (owner msg 135): what they missed waits in Friends */
+    if (kind != 'test' && inGame(a)) return 0;
     if (!allow('push:' + a.id, 12, 3600e3)) return 0;                    // nobody gets more than 12 an hour
     const body = JSON.stringify({k: kind, ff: a.np.ff !== 0, ...data});
     let n = 0;
@@ -178,6 +180,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_
   }
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
   const isOn = a => !!(socks.get(a.id) && socks.get(a.id).size);
+  // in the woods right now, alone or with others (also with the page in the background: they are still in that night)
+  const inGame = a => ['night', 'solo'].includes(presence(a).st);
   // someone is "there" when a socket of theirs is open and its page is showing (a hidden tab gets a push instead)
   const isLooking = a => [...(socks.get(a.id) || [])].some(ws => ws.vis !== 0);
 
