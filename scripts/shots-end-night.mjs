@@ -1,0 +1,42 @@
+// The end of the night, to be looked at: the map with its marks and the list, the flight down to a body as a strip of
+// frames, bodies from eight sides, the next one, back up to the map, and the history (docs/work/end-of-night.md).
+// Usage: node scripts/shots-end-night.mjs [size=1280x720] [ppl=9] [mon=1] [dead=N] [mdead=0] [seed=3] [do=map,fly,look,next,back,hist] [who=0,1,2] [quality=low] [js=code||code] [calm=0] [out=.shots-gp/end]
+import {boot} from './lib-gp.mjs';
+import {END_SCENE} from './lib-end-night.mjs';
+const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
+const [w, h] = arg('size', '1280x720').split('x').map(Number), ppl = +arg('ppl', 9), mon = +arg('mon', 1), dead = arg('dead', ''), DO = arg('do', 'map,fly,look').split(','), WHO = arg('who', '0,1,2').split(',').map(Number), touch = Math.min(w, h) < 500, tag = arg('tag', `${w}x${h}`);
+const g = await boot({out: arg('out', '.shots-gp/end'), role: 'h', w, h, day: false, quality: arg('quality', 'low'), seed: +arg('seed', 3), pre: `SET.max=${ppl};SET.mon=${mon}`});
+const {E, p} = g, wait = ms => new Promise(r => setTimeout(r, ms));
+await E(END_SCENE); if (touch) await E(`TOUCH=true;DEV='touch';document.body.classList.add('touch');0`); if (arg('calm', '')) await E('S.calm=true;0');
+console.log(await E(`__end.make({${dead ? 'dead:' + dead + ',' : ''}mdead:${arg('mdead', 0)}})`));
+await E(`__end.over(${arg('w', "'dawn'")})`);
+/* the sunrise, not drawn; its slices of work run in between, as they do between frames */
+const t0 = Date.now(); for (let i = 0; i < 60 && await E(`G.phase`) == 'rise'; i++) { await E(`__end.rise(8);0`); await wait(30) }
+for (let i = 0; i < 400 && !await E(`!!NMAP.land`); i++) await wait(50);
+console.log('phase', await E('G.phase'), 'land ready', await E('!!NMAP.land'), 'after', Date.now() - t0, 'ms');
+/* the frames behind the map: how long each takes (in software here: only the logic part counts) */
+const warm = await E(`(()=>{const L=[];for(let i=0;i<260&&(EN.warm||i<4);i++){const t=performance.now();T0+=1/30;stageCam(1/30);L.push(+(performance.now()-t).toFixed(1));if(EN.peek&&i%6==0)tick(.001)}return JSON.stringify([L.length,Math.max(...L),EN.done.size])})()`); console.log('making ready [frames, longest ms, bodies]', warm);
+const name = i => E(`EN.L[${i}].name+' '+EN.L[${i}].kind`);
+if (DO.includes('map')) { await wait(900); await g.tick(1); await g.shot(tag + '-map'); await E(`endHi(${WHO[0]});0`); await wait(120); await g.shot(tag + '-map-lit'); await E('endHi(-1);0') }
+let first = 1;
+for (const i of WHO) {
+  if (!DO.some(d => /fly|look|next|js|zoom|at/.test(d))) break;
+  if (!first && !DO.includes('next')) { await E('endUp();0'); for (let k = 0; k < 60 && await E('EN.mode') != 'map'; k++) await g.tick(1) }
+  await E(`endPick(${i});0`); console.log('to', await name(i), await E('EN.mode'));
+  if (DO.includes('fly') && first || DO.includes('next') && !first) { let n = 0; for (let k = 0; k < 90 && await E('EN.mode') == 'fly'; k++) { await g.tick(1, 1 / 15); if (k % 2 == 0) await g.shot(`${tag}-${first ? 'fly' : 'next' + i}-${String(n++).padStart(2, '0')}`) } }
+  else for (let k = 0; k < 6 && (k < 3 || await E('EN.mode') == 'fly'); k++) await E(`for(let i=0;i<20;i++){T0+=1/30;stageCam(1/30)}0`);
+  first = 0;
+  for (let k = 0; k < 10; k++) await E('T0+=.05;stageCam(.05);0');
+  await g.tick(2); await wait(700); await g.shot(`${tag}-at${i}`);
+  if (DO.includes('look')) for (let k = 1; k < 8; k++) { await E(`orbTurn(Math.PI/4,0);for(let i=0;i<30;i++){T0+=1/30;stageCam(1/30)}0`); await g.tick(1); await g.shot(`${tag}-at${i}-${k}`) }
+  /* js=code||code: tries on this view, one picture each */
+  if (DO.includes('js')) for (const [k, c] of arg('js', '').split('||').entries()) { console.log(k, await E(c)); await g.tick(1); await g.shot(`${tag}-at${i}-js${k}`) }
+  if (DO.includes('zoom')) { for (const [n, z] of [['near', .2], ['far', 9]]) { await E(`orbZoom(${z});for(let i=0;i<40;i++){T0+=1/30;stageCam(1/30)}0`); await g.tick(1); await g.shot(`${tag}-at${i}-${n}`) } }
+}
+if (DO.includes('back')) { await E('endUp();0'); for (let k = 0; k < 40 && await E('EN.mode') != 'map'; k++) { await g.tick(1, 1 / 15); if (k % 3 == 0) await g.shot(`${tag}-back-${k}`) } await wait(400); await g.shot(tag + '-back-map') }
+if (DO.includes('hist')) {
+  await E(`menuScene();openHist&&0;resScene(store.get('hist',[])[0],true);0`); for (let i = 0; i < 400 && !await E(`!!NMAP.land`); i++) await wait(50); await wait(600);
+  for (let i = 0; i < 200; i++) await E('T0+=.03;stageCam(.03);0'); await g.tick(1); await g.shot(tag + '-hist-map');
+  await E(`endPick(${WHO[0]});0`); for (let k = 0; k < 6; k++) await E(`for(let i=0;i<20;i++){T0+=1/30;stageCam(1/30)}0`); await g.tick(2); await wait(600); await g.shot(tag + '-hist-at');
+}
+await g.close();
