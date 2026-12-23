@@ -3,18 +3,21 @@
 ## Owner's words (message 123, verbatim; also in docs/OWNER_REQUESTS.md)
 "Make sure back button on browser and mobile works like you'd expect. Like it should verify and pause the game if you go to leave with the back button or whatever. Be like, are you sure? But otherwise it should act like an exit button and stuff. By default, the way settings should work is whatever orientation you have, that's the way it goes into the game. The game's control layouts should be separate for upright and sideways. And then you should also have it where if you enter the game upright and you just play it in upright, it'll stay in upright. If you play it in sideways, it'll automatically start and then rotate sideways when you enter the app and stuff like that. It should be pretty special. And then in the settings, you should have an option if you want to dictate which orientation you want. Otherwise, it should just kind of automatically choose. And then you should also have settings for whether you want special, like switch to this when in the menus and this in gameplay."
 
+Message 124, later the same day: "No pause should ever interrupt gameplay. The games are live. They do not pause anything." This overrides "pause the game" above and message
+49 ("automatically pause if I leave the app"): **nothing pauses a night**, not a question, a menu, a help card, leaving the app or playing alone. (Done on fix/leave-pause.)
+
 Goes with controls (message 103: a layout editor, separate layouts for upright and sideways; stream/controls2) and immersion.md.
 
 ## What exists
-- 98-back.js: back goes up one screen everywhere, asks in a game, leaves from the bare main menu. Since fix/leave-pause the night is paused while it asks and Stay
-  goes on with it. test-back.mjs covers it on a desktop and an Android phone.
+- 98-back.js: back goes up one screen everywhere, asks in a game, leaves from the bare main menu. Since fix/leave-pause the night goes on while it
+  asks, for everyone. test-back.mjs covers it on a desktop and an Android phone.
 - 80-settings.js: S.land ("Turn sideways when playing", on): a phone is always turned sideways for a night, and let go in the menus. That is what this replaces.
 
 ## 1. Back and leaving
 - Keep what exists. Also: closing or reloading the tab in a night asks with the browser's own question (only in a night, only when something would be lost; it must not
   break returning to a night after a reload); the installed app and gesture navigation behave the same; back closes the phone, the keyboard and the layout editor first.
 - In full screen, the phone's back gesture leaves full screen first in some browsers: the game must notice and ask at once, never leave without asking or need two tries.
-- With others in the night it cannot stop the world: say so in two words, and the body stands still or crouches.
+- The world never stops: the question is small, off the middle of the view, quick to answer, and the body stands still or crouches meanwhile.
 
 ## 2. Which way up: automatic by default
 - **Automatic** (default): the way you hold the phone is the way the night starts. Start upright: it stays upright, no turning, no prompt. Start sideways: sideways.

@@ -404,6 +404,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **123.** Make sure back button on browser and mobile works like you'd expect. Like it should verify and pause the game if you go to leave with the back button or whatever. Be like, are you sure? But otherwise it should act like an exit button and stuff. By default, the way settings should work is whatever orientation you have, that's the way it goes into the game. The game's control layouts should be separate for upright and sideways. And then you should also have it where if you enter the game upright and you just play it in upright, it'll stay in upright. If you play it in sideways, it'll automatically start and then rotate sideways when you enter the app and stuff like that. It should be pretty special. And then in the settings, you should have an option if you want to dictate which orientation you want. Otherwise, it should just kind of automatically choose. And then you should also have settings for whether you want special, like switch to this when in the menus and this in gameplay.
 
+**124.** No pause should ever interrupt gameplay. The games are live. They do not pause anything.
+
 
 ## Appendix: owner messages recorded elsewhere
 
