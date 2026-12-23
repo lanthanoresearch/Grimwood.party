@@ -12,14 +12,20 @@
 .seg.maps button[aria-pressed=true] svg{opacity:1}
 .mapd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;min-height:1.3em}
 /* the options as rows on wider screens too: the name on the left, the choice on the right */
-#psec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
-#psec .seg{min-width:0}
-#psec,#gsec{gap:10px;align-content:start}
-#psec .seg:not(.num) button{min-height:44px}#psec .tog{min-height:44px}
+#psec .f,#monsec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+#psec .seg,#monsec .seg{min-width:0}
+#psec,#gsec,#monsec{gap:10px;align-content:start}
+/* the monster's own section stands beside Who plays and Your game */
+#hostOnly>#psec{grid-column:1;grid-row:2}#hostOnly>#gsec{grid-column:1;grid-row:3}#hostOnly>#monsec{grid-column:2;grid-row:2/span 2}
+#monMore:not([hidden]){display:grid;gap:10px}
+.mmb{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 12px;text-align:left;font-size:var(--fs-s);color:var(--dim)}.mmb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmb svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.mmb[aria-expanded=true] svg{transform:rotate(180deg)}
+#monMore .seg>button[data-v]{padding:0 7px;font-size:14px;white-space:nowrap}
+@media (min-width:621px) and (min-height:501px){#monMore .f{grid-template-columns:auto auto;justify-content:space-between;gap:8px}#monMore .seg>button[data-v]{flex:1 0 auto}}
+#toughH{margin:-6px 0 0;text-align:right;font-size:var(--fs-s);color:var(--dim)}
+#psec .seg:not(.num) button,#monsec .seg button{min-height:44px;padding:0 10px}#monsec .seg button small{display:none}#psec .tog,#monsec .tog{min-height:44px}
 #sWho button{flex:0 0 auto;padding:0 12px}
-#hostOnly{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-/* someone who joined sees the host's choices, without Your game: Who plays takes the whole width */
-#hostOnly:has(#gsec[hidden]) #psec{grid-column:1/-1}
+#hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
 .seg.maps button[data-v] span{white-space:nowrap}
 /* Players: the number with arrows either side, on every screen (they stop at 2 and 12) */
 .seg.num{border:0;background:none;border-radius:0;align-items:center;gap:6px;min-width:150px}
@@ -126,8 +132,13 @@
  #hostOnly .seg.step,#hostOnly .seg.num{width:184px;min-width:0;flex:none}
  #hostOnly .seg.step>button[data-v][aria-pressed=true]{padding:0 8px;overflow:hidden;text-overflow:ellipsis}
  .mapd{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
- #psec .f,#gsec .f{gap:10px}
- #psec,#gsec{gap:0}
+ #psec .f,#gsec .f,#monsec .f{gap:10px}
+ #psec,#gsec,#monsec,#monMore:not([hidden]){gap:0}
+ .mmb{min-height:38px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;padding:0}
+ #hostOnly>#psec,#hostOnly>#gsec,#hostOnly>#monsec{grid-column:1;grid-row:auto}
+ #toughH{margin:0 0 4px;font-size:12px}
+ /* (the one title in the flat list: "How many" and "Strength" are the monster's) */
+ #hostOnly>#monsec>h3{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);padding:12px 0 4px}
  .seg.num>button[data-v][aria-pressed=true]{font-size:22px;min-height:40px}
  .seg.num .sa{width:40px;min-height:40px}
  #sWho.step>button[data-v]{flex:1}

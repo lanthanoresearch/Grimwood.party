@@ -204,7 +204,7 @@ function lobbyUI() {
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al);
-  $('whoL').textContent = al ? 'You play as' : 'Who is the monster';
+  $('whoL').textContent = al ? 'You play as' : 'Who plays it';
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) $('sWho').querySelector(`[data-v=${v}]`).firstChild.textContent = al ? a : b;
   $('roleRow').hidden = al || who != 'rand';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
@@ -219,7 +219,7 @@ function lobbyUI() {
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); tog('tFF', o.ff !== false); tog('tLate', c.late !== false);
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tLate', c.late !== false);
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -230,7 +230,7 @@ function lobbyUI() {
   }
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host);
-  document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
+  document.querySelectorAll('#hostOnly section button:not(#bMon),#advO section button').forEach(b => b.disabled = !LB.host);
   $('bAdvR').hidden = !LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
   advSum(c, o);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && !LB.code;
@@ -888,22 +888,27 @@ function advSum(c, o) {
   /* what the toughness means: its life (40-sim MON_TOUGH) in shots and blows (MON_GUN, MON_MELEE), and that it holds for
      a monster played by a person too, unlike the AI monster row above it */
   const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
-  $('toughH').textContent = `${L} life: about ${ceil(L / MON_GUN.revolver)} revolver shots or ${ceil(L / MON_MELEE.axe)} axe blows, whoever plays it. AI monster sets only how well the AI plays.`;
-  $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.mnv === false ? 'no heat sight' : ''].filter(Boolean).join(' · ');
+  $('toughH').textContent = `${L} life · about ${ceil(L / MON_GUN.revolver)} revolver shots`;
+  $('monSum').textContent = [pick('sTough', o.tough ?? 1) + ' strength', c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Awake at once', powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') || 'No power'].join(' · ');
+  /* how well the AI plays it counts only when it can be the AI */
+  $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && (+c.mon || 1) < 2;
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = ['amt', 'obj', 'hard', 'comp', 'dark', 'wx', 'tough', 'ammo', 'kit'];
+const ADV_KEYS = ['amt', 'obj', 'comp', 'dark', 'wx', 'ammo', 'kit'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return (a.wake || 0) == (d.wake || 0) && ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && o.mnv !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && !Object.values(items).includes(false);
 }
 /* back to the defaults: only what is under Advanced (the main options stay as they are) */
 function advReset() {
   if (!LB.host) return;
-  SET.wake = SET_DEF.wake; const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  delete o.ff; delete o.specM; delete o.mnv; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
+  const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
+  delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
 function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
+/* the rest about the monster folds out in its own section */
+$('bMon').onclick = () => { const v = $('monMore').hidden; $('monMore').hidden = !v; $('bMon').setAttribute('aria-expanded', v) };
 $('bAdv').onclick = openAdv;
 $('bInv').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;

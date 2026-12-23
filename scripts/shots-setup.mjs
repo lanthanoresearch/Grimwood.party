@@ -15,10 +15,16 @@ const PEOPLE = `LB.players.push({id:'b1',pid:'pb1',name:'Mara',role:'m'},{id:'b2
 const MANY = `for(const [i,n] of ['Mara','Tobin','Ines','Callum Fitzgerald','Ruth','Dale','Noor','Silas','June','Hale','Petra'].entries())LB.players.push({id:'x'+i,pid:'p'+i,name:n,role:'hem'[i%3]});`;
 const SCREENS = [
   ['create', `Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI()`],
+  ['mode-hunt', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='hunt';SET.len=30;lobbyUI()`],
+  ['mode-obj', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='obj';SET.goals=5;SET.who='me';lobbyUI()`],
+  ['mode-reach', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='reach';lobbyUI()`],
+  ['mon', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';lobbyUI();if($('monMore').hidden)$('bMon').click();$('monsec').scrollIntoView()`],
+  ['play', `Net.kind='online';Net.who={n:14,g:3,open:4,pub:3};openPlay()`],
   ['create-pick', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.who='pick';SET.mon=2;SET.pick=['pb1'];SET.opt={...SET.opt,map:4};lobbyUI()`],
   ['create-many', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.who='pick';SET.mon=2;SET.pick=['p3','p7'];lobbyUI()`],
   ['create-rand', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.who='rand';lobbyUI()`],
   ['solo', `hostGame(1)`],
+  ['presets', `Net.kind='online';hostGame(0);LB.code='WXYZ';store.set('presets',[]);SET.mode='obj';SET.goals=3;presetSave('Three jobs');SET.mode='hunt';SET.len=45;presetSave('Long hunt');openPresets()`],
   ['adv', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.opt={...SET.opt,items:{revolver:false,nvg:false}};lobbyUI();openAdv()`],
   ['joined', `Net.kind='online';LB.host=false;LB.solo=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:8,max:8,fill:true,mon:2,who:'pick',pickIds:['x'],len:30,opt:{map:2,amt:2,obj:1},open:true,name:'Late night run'};show('lobby');lobbyUI()`],
   ['line', `Net.kind='online';LB.line={pos:3,n:7,est:150,want:{t:'join',code:'ABCD'}};showLine()`],
@@ -52,7 +58,7 @@ for (const mobile of [1, 0]) {
     await p.setViewportSize({width: w, height: h});
     for (const [sn, js] of SCREENS) {
       if (only.length && !only.includes(sn)) continue;
-      const res = await E(`try{if(DLG.on)dlgClose(true);$('adv').hidden=true;LB.line=null;if(G.phase!='menu'){paused=false;menuScene()}LB.host=false;LB.players=[];SET.who='rand';SET.mon=1;SET.pick=[];show('menu');${js.replace('GAME', GAME).replace('END', END)};for(let i=0;i<3;i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
+      const res = await E(`try{if(DLG.on)dlgClose(true);$('adv').hidden=true;LB.line=null;if(G.phase!='menu'){paused=false;menuScene()}LB.host=false;LB.players=[];if(!$('monMore').hidden)$('bMon').click();document.querySelectorAll('.scr,.lopts').forEach(e=>e.scrollTop=0);SET.who='rand';SET.mon=1;SET.pick=[];show('menu');${js.replace('GAME', GAME).replace('END', END)};for(let i=0;i<3;i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
       if (res != 'ok') { console.log(vn, sn, res); bad.push(vn + ' ' + sn + ' ' + res); continue }
       await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) a.finish(); r() }))));
       await p.waitForTimeout(80);

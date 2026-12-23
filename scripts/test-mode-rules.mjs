@@ -59,6 +59,15 @@ night({mode: 'obj', goals: 3, seed: 'late'}); E('G.md.st=G.mp.S.length-1'); ok(!
 /* ---------- Escape, no length: over when everyone real is done ---------- */
 night({mode: 'reach'}); ok(E('G.inf'), 'escape has no length'); E(`escape(G.me)`); ok(run(30) == '', 'you are out, bots still in the woods: it goes on for a while'); E(`for(const h of hunters())h.life=100`); run(40); ok(E('G.winner') == 'esc', '  and is over a minute later (' + E('G.winner') + ')');
 
+/* ---------- the monster's power, on and off ---------- */
+for (const on of [true, false]) {
+  E(`castNight=window.__c0;G.phase='menu';SET.mode='classic';SET.opt={...SET.opt,mnv:${on}};hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
+  const lit = E(`(()=>{let n=0;for(let i=0;i<120*20&&!G.winner;i++){T0+=.05;for(const h of hunters())h.life=100;logic(.05);if(monsters().some(m=>m.pow>0))n++}return n})()`);
+  ok(on ? lit > 0 : lit == 0, `heat vision ${on ? 'on: the AI monster uses it' : 'off: the AI monster never does'} (${lit} steps of ${120 * 20})`);
+  ok(E(`tBtns(1).includes('sight')`) == on && E(`powerKey('sight')`) == on && E(`powerKey('roar')`), '  the button, How to play and the first lessons ' + (on ? 'have it' : 'leave it out'));
+  E(`SET.opt={...SET.opt};delete SET.opt.mnv;0`);
+}
+
 /* ---------- a host with the older game ---------- */
 E(`G.phase='menu';castNight=()=>{const r=window.__c0();delete r.setup.last;delete r.setup.goals;r.setup.mode='classic';r.setup.len=1200;return r};hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}for(const m of monsters())m.ai=null;0`);
 ok(E('!G.inf&&/until dawn/.test(modeClock())') && E('mwGame()') == 'Survive until dawn', 'a night from the older game keeps its dawn: ' + E('modeClock()')); E('G.t=G.len-.1'); ok(run(1) == 'dawn', '  and ends at dawn');
