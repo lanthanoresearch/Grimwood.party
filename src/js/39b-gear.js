@@ -151,7 +151,10 @@ function beltFull(e, it) { const k = it.k == 'med' ? 'med' : AMMO_FOR[it.k] ? PK
 function beltTake(e, it) {
   const p = pkOf(e);
   if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
-  if (AMMO_FOR[it.k]) { const k = PK_OF[it.k]; p[k] = min(PK_MAX[k], p[k] + (it.n ?? AMMO_N[it.k][2])); return true }
+  if (AMMO_FOR[it.k]) {/* what does not fit stays where it lies */
+    const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, max(0, PK_MAX[k] - p[k])); p[k] += t;
+    if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
+  }
   return false;
 }
 const medN = e => e.pk ? e.pk.med | 0 : 0;
