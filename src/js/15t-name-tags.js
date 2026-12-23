@@ -175,9 +175,12 @@ function tagAsk(e) {
 }
 /* where it is held to be read: lifted off the chest on its chain and a little toward you, a bit larger than life. It stays
    at the body, in the body's light; it is your view that goes in to it (tagEye) */
-const TAGR = {s: 1.3, up: .30, to: .34, w: 66};   // (w: how wide a name is to be on the screen, of 720 lines)
+const TAGR = {s: 1.3, up: .30, to: .62, w: 86, wd: 150};   // (w, wd: how wide a name on a chest, on a steel tag is to be on the screen, of 720 lines)
 function tagView(cam, p) {
-  const up = add(p, [0, TAGR.up, 0]), v = sub(cam, up), d = len(v) || 1, q = madd(up, v, min(TAGR.to, max(0, d - .5)) / d), n = norm(sub(cam, q)), r = norm(cross(CAMV.up || [0, 1, 0], n));
+  let up = add(p, [0, TAGR.up, 0]), v = sub(cam, up), d = len(v) || 1, q = madd(up, v, min(S.fp ? TAGR.to : 1.5, max(0, d - (S.fp ? .46 : .95))) / d), D = CAMV.D, U = CAMV.up || [0, 1, 0], X = CAMV.rt || norm(cross(D, U)), w = sub(q, cam), z = dot(w, D);
+  /* to where you look, just under the middle of the picture, clear of the words below it; no further from the body than an arm reaches */
+  if (z > .2) { const x = dot(w, X) / z, y = dot(w, U) / z, o = add(mul(X, (clamp(x, -.10, .10) - x) * z), mul(U, (clamp(y, -.075, .04) - y) * z)); q = madd(q, o, min(1, .8 / (len(o) || 1))) }
+  const n = norm(sub(cam, q)), r = norm(cross(CAMV.up || [0, 1, 0], n));
   return {p: q, n: norm(add(n, mul(r, .12 * sin(T0 * .9)))), u: norm(cross(n, r))};
 }
 /* ---------- your eyes on a name ----------
@@ -185,21 +188,21 @@ function tagView(cam, p) {
    name needs and no further, and open again as soon as you do anything else. The same for a dead person's tag. */
 const TAGE = {k: 0, f: .6, t: 0, id: 0, los: 0, at: 0};
 function tagEye(e, own, fov, cam, dt) {
-  let q = null, w = TAGN.pw * 2, wait = .45; const D = CAMV.D;
+  let q = null, w = TAGN.pw * 2, wait = .45, W = TAGR.w; const D = CAMV.D;
   if (own && D && e.state == 'ok' && !e.aim && !e.use && !e.act && !e.anim && hypot(e.vel[0], e.vel[2]) < .5 && G.phase == 'play' && !monNear(e)) {
-    if (tagAsking && tagAsking._nk && tagAsking._nk.see > .3) { q = tagView(cam, tagAsking._nk.p).p; w = TAGN.w * 2 * TAGR.s; wait = 0 }
+    if (tagAsking && tagAsking._nk && tagAsking._nk.see > .3) { q = tagView(cam, tagAsking._nk.p).p; w = TAGN.w * 2 * TAGR.s; wait = 0; W = TAGR.wd }
     else {
-      let b = TAGE.k > .1 ? .990 : .9955;
+      let b = TAGE.k > .1 ? .990 : .9955; const A = AIMD.a && AIMD.a.p, D2 = A ? norm(sub(A, cam)) : D;   // (the middle of the view, or the aim dot, 87)
       for (const o of G.ents) {
         if (o === e || o.mon || o.state != 'ok' || o.prone || !o.name || !o.rig || !o.rig.W || !o.rig.W.che || dist(o.pos, e.pos) > 3.6) continue;
-        const p = boneTo(o.rig.B, 2, [mainSide(o) * TAG_AT.x, TAG_AT.y, .11]), v = sub(p, cam), d = len(v), a = dot(v, D) / d; if (a < b) continue;
+        const p = boneTo(o.rig.B, 2, [mainSide(o) * TAG_AT.x, TAG_AT.y, .11]), v = sub(p, cam), d = len(v), a = max(dot(v, D), dot(v, D2)) / d; if (a < b) continue;
         const f = norm(sub(boneTo(o.rig.B, 2, [0, 0, 1]), boneTo(o.rig.B, 2, [0, 0, 0]))); if (-dot(f, v) / d < .45) continue;
         b = a; q = p; if (TAGE.id != o.id) { TAGE.id = o.id; TAGE.t = 0 } TAGE.o = o;
       }
       if (q && T0 > TAGE.at) { TAGE.at = T0 + .25; TAGE.los = los(cam, q) } if (!TAGE.los) q = null;
     }
   }
-  TAGE.t = q ? TAGE.t + dt : 0; const on = q && TAGE.t >= wait; if (on) TAGE.f = clamp(w * 720 / (2 * TAGR.w * dist(q, cam)), .34, 1);
+  TAGE.t = q ? TAGE.t + dt : 0; const on = q && TAGE.t >= wait; if (on) TAGE.f = clamp(w * 720 / (2 * W * dist(q, cam)), .22, 1);
   TAGE.k = damp(TAGE.k, on ? 1 : 0, on ? 4 : 9, dt); if (TAGE.k < .002) TAGE.k = 0; CAMV.lean = damp(CAMV.lean || 0, q && !wait ? 1 : 0, 5, dt);
   return lerp(fov, min(fov, TAGE.f), smooth(0, 1, TAGE.k));
 }

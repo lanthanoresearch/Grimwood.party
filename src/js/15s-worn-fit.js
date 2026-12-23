@@ -152,7 +152,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP),T=normalize(vA);vec3 A;flo
    /* struck in: dark at the bottom, lit on the edge that faces the light */
    ink_=smoothstep(.15,.7,tx);A=mix(A,vec3(.006,.005,.004),ink_);sp*=1.-.9*ink_;R=mix(R,.7,ink_);g+=vec2(tx-txr,tx-txu)*1.6*smoothstep(.0009,.0003,px);}
   N=normalize(N+X*g.x-T*g.y);
-  /* steel shows what is round it: the sky above, the dark ground below */vec3 rf=reflect(-V,N);env_=mix(uAmD,uAmU,smoothstep(-.35,.6,rf.y))*.9*(1.-.95*ink_)*(.4+.9*texture(uNo,q*vec2(3.,40.)).r);env_+=rd*(1.-ink_)*vec3(.030,.031,.033);}
+  /* steel shows what is round it: the sky above, the dark ground below */vec3 rf=reflect(-V,N);env_=mix(uAmD,uAmU,smoothstep(-.35,.6,rf.y))*.9*(1.-.95*ink_)*(.4+.9*texture(uNo,q*vec2(3.,40.)).r);R=mix(R,.46,rd*(1.-ink_));sp*=1.-.6*rd;env_=env_*(1.-.4*rd)+rd*(1.-ink_)*vec3(.018,.0185,.019);}
  else{/* webbing, leather */float w=vM.x,x=vU.x*w,s=vU.y,px=max(fwidth(s),fwidth(x));
   if(vK==4&&vM.y<.12+.10*h1_(vec2(floor(x*900.),3.)))discard;
   if(vK==3){float g_=texture(uNo,vec2(x,s)*7.).r;A=vec3(.060,.034,.019)*(.6+.75*g_);R=.5;sp=.09;float st=smoothstep(.0011,.0005,abs(abs(x)-w+.0035))*step(.42,fract(s*170.))*smoothstep(.0016,.0006,px);A=mix(A,vec3(.15,.12,.08),st*.8);}

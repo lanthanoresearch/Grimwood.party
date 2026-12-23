@@ -20,7 +20,7 @@ const GEAR = {
 /* how many loose rounds and shells go in the pockets; more than that are in a pouch on the belt (it hangs flatter half empty) */
 const POCKET = {rv: 6, sg: 4};
 /* long things on the back: from z0 to z1 along them, how thick half of it is, where the sling's two ends are */
-const LONG = {shotgun: {z0: -.36, z1: .72, th: .026, s: [-.30, .50]}, fork: {z0: -.75, z1: 1.0, th: .022, s: [-.45, .55]}, axe: {z0: -.3, z1: .62, th: .030, s: [-.10, .50], dn: .17}};
+const LONG = {shotgun: {z0: -.36, z1: .72, th: .026, s: [-.30, .50]}, fork: {z0: -.75, z1: 1.0, th: .022, s: [-.45, .55]}, axe: {z0: -.3, z1: .62, th: .030, s: [-.10, .50], dn: .17, flip: 1}};
 const BELTY = [.985, 1.05, 1.12, 1.19, 1.255];
 
 /* ---------- turning ---------- */
@@ -134,7 +134,7 @@ function backAt(e, k, spec) {
     const h = z => { const q = madd(c1, g1, z); return gearGnd(e, q[0], q[2], q[1]) + L.th + .006 }, h0 = h(-.35), h1 = h(.35); c1[1] = (h0 + h1) / 2; g1 = norm([g1[0], (h1 - h0) / .7, g1[2]]);
     c = mix3(c, c1, f); g = norm(mix3(g, g1, f)); n = norm(mix3(n, [0, 1, 0], f)); n = norm(madd(n, g, -dot(n, g)));
   } else if (e.state != 'ok' || e.prone || e.rig.sit > .2) { const z = [-.4, .4].map(t => { const q = madd(c, g, t); return gearGnd(e, q[0], q[2], q[1]) + L.th - q[1] }), u = max(0, z[0], z[1]); if (u > 0) c = g[1] > .55 ? madd(c, g, u / g[1]) : add(c, [0, u, 0]) }   // (sitting: it is pushed up through the sling)
-  const x = mul(n, -sd), M = spec && spec.flat ? [...cross(n, g), ...n, ...g] : [...x, ...cross(g, x), ...g], mid = (L.z0 + L.z1) / 2;
+  const x = mul(n, L.flip ? sd : -sd), M = spec && spec.flat ? [...cross(n, g), ...n, ...g] : [...x, ...cross(g, x), ...g], mid = (L.z0 + L.z1) / 2;
   return {p: madd(c, g, -mid + .02 - (L.dn || 0)), q: m3q(M), n, g, c};
 }
 const headAt = (e, spec) => { const h = e.rig.k || 1, B = e.rig.B, p = wornAt(B, {p: add(HJ.hea, spec.o), w: [1, 0, 0, 0], b: [4, 0, 0, 0]}), d = v => wornDir(B, {w: [1, 0, 0, 0], b: [4, 0, 0, 0]}, v), y = d([0, 1, 0]), z = d([0, 0, 1]); return {p, q: m3q([...cross(y, z), ...y, ...z]), s: [h, h, h]} };

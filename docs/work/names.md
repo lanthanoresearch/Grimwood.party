@@ -16,6 +16,11 @@ This replaces what docs/work/spectate.md and characters2.md say about names (mes
 - Names go through cleanText; long ones shrink, then are cut with a dot; every script the name field allows is drawn. AI people wear theirs too. The monsters wear none.
 - One small texture atlas for all names in the game, filled when people join, kept through context loss; no draw call per person.
 
+- **As built**: the chest tag is 12 x 4.3 cm, light bold letters on dark tape (a real 9 x 3 cm one cannot be read from 2.5 m on a 720-line screen). Look at one from
+  within 3.6 m and stand still, and after half a moment your view narrows on it, only as far as the name needs, and opens again as soon as you do anything
+  (15t tagEye). The tag of the dead comes up on its chain at the body, in the light that is there, to just under the middle of the picture, clear of the
+  prompt; it goes down when you move off or start to search. In first person you see your own two tags when you look down.
+
 ## 2. Names above heads (Settings: "Names above heads": Off / When you look / Always)
 - **Off** is the default. **When you look**: fades in over the person you look at, within 12 m, and out again. **Always**: over everyone within 40 m, looked at or not.
 - Only the living and only people you can really see: not through walls, trunks, thick brush, in the pitch dark or in fog. It never gives away someone hiding.

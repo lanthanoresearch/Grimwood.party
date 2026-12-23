@@ -25,6 +25,11 @@ stream/weapons adds a rifle, better grips and first-person holding; stream/show-
   a wound, climbing) the thing goes to its place on the body or under the arm, never into thin air, and comes back after.
 - The dead keep what they had: it can be seen and taken from the body.
 
+- **As built**: in first person a long thing goes to your back and comes from it past the lower corner of the picture, never across the eyes (15u gearBetween,
+  gearReach); kneeling, the eyes stay in the head. The first-aid case stands on the ground at your knee while you work from it. An arm hangs clear of a
+  case on that hip and of a gun's stock (gearClear). A cloak hangs over the arm: the sling goes in through a bound slit in front and comes out behind.
+  An axe hangs low, its blade away from the neck. Picking the other best hand in Customize passes what they hold across (91-menu-scene menuHands).
+
 ## 2. The monster tears it off
 - Every hit, grab, throw and bite of a monster can rip off what hangs where it hits: a swipe across the back takes the slung gun, a grab at the waist
   the pouches, a blow to the head the helmet or goggles, a raking claw a strap and all with it. Chance and number grow with the force; a light hit

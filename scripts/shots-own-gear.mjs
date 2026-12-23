@@ -4,7 +4,7 @@
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const only = arg('only', 'down,loot,treat,stow,read').split(','), lh = +arg('lh', '0');
-const g = await boot({out: arg('out', '.shots-own-gear'), role: 'h', w: +arg('w', 640), h: +arg('h', 360), day: !!+arg('day', '1'), quality: arg('q', 'med'), seed: 31}), {E, tick, shot} = g, bad = [], need = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad.push(t) };
+const g = await boot({out: arg('out', '.shots-own-gear'), role: 'h', w: +arg('w', 640), h: +arg('h', 360), day: !!+arg('day', '1'), quality: arg('q', 'med'), seed: 31}), {E, logic, shot} = g, tick = async n => { for (let i = 0; i < n; i += 3) { if (n - i > 1) await logic(min(2, n - i - 1)); await g.tick(1) } }, min = Math.min, bad = [], need = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad.push(t) };
 await E(`CAMV.force=null;S.tut=1;S.fp=true;S.ctxHints=false;G.t=G.len*.3;window.__o=G.ents.find(e=>!e.mon&&e!==G.me);for(const e of G.ents)if(e!==G.me){e.ai=null;if(e!==__o){e.pos=[e.pos[0]+140,0,e.pos[2]+90];e.pos[1]=terrainH(e.pos[0],e.pos[2])}}
  G.me.ap=cleanAp({...G.me.ap,lh:${lh},ol:0,hat:0,f:0,sc:0});G.me.name='LanTHANZero';__o.ap=cleanAp({...__o.ap,ol:3,sc:0,hat:0,f:0,lh:0});__o.name='Bartholomew J';
  window.__kit=(h,o)=>{Object.assign(h,{pk:{med:2,tq:2,rv:20,sg:7},back:{id:G.nid++,k:'shotgun',ammo:2},helm:null,nvg:null,tool:null,lt:null,gt:0,use:null,act:null},o||{});refreshHold(h)};
