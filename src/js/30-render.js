@@ -10,6 +10,11 @@ ${LFALL}
 /* eyes open for the dark would see everything close to a flame as one pale, burnt patch; they set themselves to each part of
    the view, so close light counts for less the stronger it is (uKn: how far they are open, 31-weather) and keeps its grain */
 uniform float uKn;float lknee(float at,vec3 C){float e=at*uKn*dot(C,vec3(.3,.5,.2));return at*inversesqrt(1.+e*e/(1.+.35*e));}
+/* people, what they hold and what lies about to be picked up (uKp > 0: how far the eyes are open) level off as a whole: one
+   flame at arm's length or friends with torches all round, skin and steel never become one flat glare. It works on what
+   lknee has left, so nothing is held back twice. lKn(P) before adding lamps up at P, then lAt for each */
+uniform float uKp;float gKn=1.;float lAt(int i,float d2,float r){return lknee(lfall(d2,uLD[i],r),uLC[i])*gKn;}
+void lKn(vec3 P){gKn=1.;if(uKp<=0.)return;float s=0.;for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r||uLD[i].w>-1.&&dot(-L,uLD[i].xyz)<uLD[i].w*sqrt(d2))continue;s+=dot(uLC[i],vec3(.3,.5,.2))*lknee(lfall(d2,uLD[i],r),uLC[i]);}s*=uKp;s*=s;gKn=inversesqrt(sqrt(1.+s*s));}
 /* what a wet surface throws back of the sky, most of it where you look along it */
 /* (b: noise, so that it lies in glossy patches and never as an even film) */
 vec3 wxSheen(float W,vec3 N,vec3 P,float b){vec3 V=normalize(uCam-P);float f=1.-max(dot(N,V),0.);f*=f;f*=f;return uAmU*W*(.006+.24*f)*smoothstep(.3,.75,b)*(.4+.6*max(N.y,0.));}
@@ -35,9 +40,9 @@ uniform vec2 uEdg;uniform vec3 uEdA,uEdB;
 vec3 edgeLit(vec3 P,vec3 N,vec3 V,vec3 A,float ao,float tr){vec2 h=normalize(P.xz);float e=smoothstep(-13.,-.5,length(P.xz)-uEdg.x)*uEdg.y;if(e<=0.)return vec3(0);
  float s=dot(N.xz,vec2(-h.y,h.x)),f=dot(N,normalize(vec3(h.x,-.45,h.y))),w=max((f+.38+tr*.3)/1.38,0.);vec3 C=mix(uEdA,uEdB,smoothstep(-1.1,1.1,s*.75+.7*sin(dot(P.xz,vec2(.071,.057))+P.y*.09)));
  float nv=clamp(dot(N,V),0.,1.),r=pow(1.-max(nv,.26),2.)*smoothstep(-.12,.16,dot(N,V))/* (broad and soft: a sharp one breaks up into dots) */*smoothstep(.15,.7,length(N.xz))*smoothstep(-.55,.35,dot(N.xz,h))*smoothstep(.2,-.75,dot(V.xz,h));return e*EDGE_K*C*(A*w*sqrt(w)*ao*1.15+r*(.26/EDGE_K+A*1.5)*ao);}
-vec3 lit(vec3 P,vec3 N,vec3 gN,vec3 A,float R,float ao,float tr,float sp){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,N.y*.5+.5)*ao;float nv=max(dot(N,V),.05);float a2=max(R*R*R*R,.002);
+vec3 lit(vec3 P,vec3 N,vec3 gN,vec3 A,float R,float ao,float tr,float sp){lKn(P);vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,N.y*.5+.5)*ao;float nv=max(dot(N,V),.05);float a2=max(R*R*R*R,.002);
  {float nl=dot(N,uSunD);float d=max(nl,0.)*(1.-tr*.4)+tr*.45*max(0.,.55-nl*.45);if(d>0.){float s=shSun(P,gN)*(wxMoon(P)+4.5*uWf.z/* lightning */);vec3 H=normalize(V+uSunD);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=a2/(3.14*q*q);o+=uSunC*s*(A*d+sp*D*max(nl,0.)*.22*mix(.35,1.,ao));}}
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lknee(lfall(d2,uLD[i],r),uLC[i]);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.12*smoothstep(-.1,w,c);/* the lens spills a dim, wide light round the beam: the ground in front of your feet */at*=h;if(h<=0.)continue;}
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lAt(i,d2,r);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.12*smoothstep(-.1,w,c);/* the lens spills a dim, wide light round the beam: the ground in front of your feet */at*=h;if(h<=0.)continue;}
   float nl=dot(N,L);float d=(uLD[i].w>-1.?max(nl,0.):max((nl+.18)/1.18,0.)/* a flame is wide and flickers: it reaches along the ground */)*(1.-tr*.35)+tr*.5*max(0.,.5-nl*.5);float s=i==uTL?shTor(P,gN,uLP[i].xyz):1.;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=min(a2/(3.14*q*q),40.);o+=uLC[i]*at*(s*(A*d+sp*D*max(nl,0.)*.25)+A*ao*.055);}
  if(uEdg.y>0.)o+=edgeLit(P,N,V,A,ao,tr);
  return o;}`;
@@ -97,6 +102,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;}
   else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;}
   N=pn3(N,vP,u,vec3(n.xy*2.-1.,1.)*vec3(fo?.5:1.1,fo?.5:1.1,1.));
+  if(uKp>0.&&l==2.)alb*=vec3(.44,.42,.38);/* a stone to hold: earth on it, not washed white by the rain */
   if(uMoss>0.&&!fo&&(l<2.5||l==14.||l==16.)){float q=texture(uNo,vP.xz*.11+vP.y*.07).r;float m=smoothstep(.15,.75,N.y*.75+(q-.5)*1.5+(l<1.5?max(0.,1.-vA.y*.8)*.55:.1)+(n.b-.5)*.3);m*=uMoss*(1.-.9*rimStone(vP.xz,.7));vec4 ma=texture(uA,vec3(vP.xz*.55+vP.y*.3,4.));alb=mix(alb,ma.rgb*ma.rgb*1.15,m);R=mix(R,.95,m);}
  }
  #ifndef BAKE
@@ -269,6 +275,7 @@ function resize(){const dpr=min(window.devicePixelRatio||1,2),s=Q.sc*dynScale,mx
  let a=w,b=h;for(let i=0;i<5;i++){a=max(2,a>>1);b=max(2,b>>1);const x=t(a,b,gl.RGBA16F);R.bl.push({x,f:fb([x]),w:a,h:b})}R.mk=t(w>>1,h>>1,gl.RGBA8);R.mkf=fb([R.mk]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 const qY=a=>[0,sin(a/2),0,cos(a/2)];
 const qTree=t=>{const a=sin(t.a/2),b=cos(t.a/2);const x=t.tl/2,z=t.tm/2;return t.q||(t.q=m3q(rotYXZ(t.a,t.tl,t.tm)))};
+const KNEE=.5;/* LIT's uKp for people and things, by the exposure */
 let frameNo=0,sunVP=null,sunC=[0,-1e9,0];
 /* ---- one frame ---- */
 /* the ground round the camera: chunks made (one new one a frame) and meshed, nearest first; returns [in view, near].
@@ -300,7 +307,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  const lb=[],lbT=[];for(const c of vis)if(c.d<130)for(const b of c.limbs)if(hypot(b.x-cam[0],b.z-cam[2])<75)lb.push(b);if(tp)for(const c of near)for(const b of c.limbs)if(hypot(b.x-tp[0],b.z-tp[2])<14)lbT.push(b);const pb=a=>()=>{for(const b of a)push(b.x,b.y,b.z,1,qY(b.a-PI/2),b.l,2.1,b.l,frac(b.x))};list(MS.limb,pb(lb));list(MS.limb,pb(lbT),{ts:1});
  /* structures & items */
  for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{ts:1})}
- for(const p of S.props){if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4));if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{ts:1})}}
+ for(const p of S.props){if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{it:1/* no moss grows on what is carried, and it is lit as people are (uKp) */});if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{ts:1})}}
  try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */
  const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1)||S.see&&S.see.lie&&seePlant(S.see.lie,o)==0)continue;const k=o[0]*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
@@ -320,12 +327,12 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
  fenced('edge light',rimSkyLight,LU,S);/* 31e */
  gl.bindFramebuffer(gl.FRAMEBUFFER,Q.ms?R.m:R.f);gl.viewport(0,0,R.w,R.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- chars(PR.ch,VP,e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),LU);
+ chars(PR.ch,VP,e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),{...LU,uKp:KNEE*env.ex});
  fenced('wild animals',()=>wilDraw(WILM_.P,VP,LU,(x,y,z,r)=>inFr(fr,x,y,z,r),cam,WILD_FAR()));fenced('wild small',wilSmallDraw,VP,LU);
  const use=P=>{gl.useProgram(P.p);setU(P,LU)};
  use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);fenced('cliff',()=>rimCliffDraw(LU,cam,fr,S.warm));/* 21c */
- use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.ug?.3:1,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uBend:b.ug?1:0});drawI(b.m,b.o,b.n)}
+ use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it?0:b.ug?.3:1,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uBend:b.ug?1:0});drawI(b.m,b.o,b.n)}
  use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:env.morn||0,uCam:cam,...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}

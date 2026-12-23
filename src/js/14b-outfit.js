@@ -670,13 +670,13 @@ function* outfitGen(A, fine) {
     /* (by place and not only by which way it faces, or bits of hood lined the nostrils and the corners of the eyes) */
     const face = i => y(i) > 1.54 && y(i) < 1.745 && abs(F.P[i * 3]) < .066 && (nz(i) > .2 || F.P[i * 3 + 2] > .03);
     const crown = i => !(A.hat | 0) && (F.head[i] > .5 || F.neck[i] > .3) && y(i) > 1.5 && !face(i) && F.hand[i] < .1;
-    const cov = i => (jac(i) || (A.hat | 0) && y(i) > 1.4 && y(i) < 1.535 || F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < .1 && (F.head[i] < .3 || y(i) < 1.535) && F.fB[i] < .004;
+    const cov = i => (jac(i) || (A.hat | 0) && y(i) > 1.4 && y(i) < 1.535 || F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < (F.fJ[i] > -.004 ? .6 : .1) && (F.head[i] < .3 || y(i) < 1.535) && F.fB[i] < .004;
     yield* bodyLayer(o, F, tris, i => cov(i) ? .008 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
     yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137,
       !A.sc ? null : p => { const a = atan2(p[0], p[2]); return p[1] > 1.41 && p[1] < 1.64 && hypot(p[0], p[2]) < .23 || p[1] > 1.06 && p[1] < 1.5 && (abs(a - .46) < .33 || abs(a + PI - .46) < .33) });
   } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat: sleeves, the body hanging off the envelope, down over the seat */
     const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
-    yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && torso(i) && sleeve(i, .95) ? t + .003 * F.arm[i] : 0,
+    yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && F.hand[i] < .6 && F.head[i] < .5 ? t + .003 * F.arm[i] : 0,
       {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
         hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 6 : 2, loose: ol == 5 ? .3 : .08, ease: t + .002}});
     yield;

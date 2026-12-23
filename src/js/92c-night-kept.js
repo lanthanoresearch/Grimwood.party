@@ -153,13 +153,13 @@ function keptThings(K) {
   if (!Array.isArray(K.P)) return;
   G.gibs = K.P.slice(0, 48).map(a => {
     const k = a[1], L = KEPT_GIB[k], own = G.ents.find(e => e.id == a[0]); if (!L || !own || a.length != 5 + 7 * L.length || !a.slice(2).every(isFinite)) return null;
-    const pos = a.slice(2, 5), rig = new Rig(false), B = rig.B; rig.P = {};
-    L.forEach((b, j) => { const q = a.slice(5 + j * 7, 9 + j * 7), l = hypot(...q) || 1, R = keptQM(q.map(v => v / l)), o = b * 16; for (let c = 0; c < 3; c++) { B[o + c * 4] = R[c * 3] * keptK(own); B[o + c * 4 + 1] = R[c * 3 + 1] * keptK(own); B[o + c * 4 + 2] = R[c * 3 + 2] * keptK(own); B[o + 12 + c] = pos[c] + a[9 + j * 7 + c] / 1e3 } B[o + 15] = 1 });
+    const pos = a.slice(2, 5), rig = new Rig(false), B = rig.B, bk = keptK(own) * (k == 'head' ? own.rig.hs || 1 : 1) /* (heads have a size of their own, 39c) */; rig.P = {};
+    L.forEach((b, j) => { const q = a.slice(5 + j * 7, 9 + j * 7), l = hypot(...q) || 1, R = keptQM(q.map(v => v / l)), o = b * 16; for (let c = 0; c < 3; c++) { B[o + c * 4] = R[c * 3] * bk; B[o + c * 4 + 1] = R[c * 3 + 1] * bk; B[o + c * 4 + 2] = R[c * 3 + 2] * bk; B[o + 12 + c] = pos[c] + a[9 + j * 7 + c] / 1e3 } B[o + 15] = 1 });
     /* every other bone goes with the nearest of these: the skin at the cut hangs on them a little */
     for (let b = 0; b < 18; b++) if (!L.includes(b)) B.copyWithin(b * 16, L[0] * 16, L[0] * 16 + 16);
     for (let b = 18; b < BN; b++) B.copyWithin(b * 16, L[1] * 16, L[1] * 16 + 16);
     if (k == 0 || k == 1) { rig.rag = {}; for (let n = 0; n < 12; n++) rig.fingers({state: 'dead', hold: []}, .1); rig.rag = null }
-    return {rig: {B}, pos, ap: own.ap, only: k == 'head' ? -1 : k, gib: k == 'head' ? 'head' : 'limb', gore: .8, state: 'dead', mon: false, rest: 1, it: {k: k == 'head' ? '_head' : k < 2 ? '_arm' : '_leg', p: [...pos], v: [0, 0, 0], d: [0, 1, 0]}};
+    return {name: own.name, rig: {B}, pos, ap: own.ap, only: k == 'head' ? -1 : k, gib: k == 'head' ? 'head' : 'limb', gore: .8, state: 'dead', mon: false, rest: 1, it: {k: k == 'head' ? '_head' : k < 2 ? '_arm' : '_leg', p: [...pos], v: [0, 0, 0], d: [0, 1, 0]}};
   }).filter(Boolean);
 }
 const keptK = e => e.rig.k || 1;

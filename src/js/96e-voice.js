@@ -315,6 +315,7 @@ function vTalkTick() {
     } else talk = VC.ptt;
   }
   if (m) m.gate.gain.setTargetAtTime(talk ? 1 : 0, m.gate.context.currentTime, talk ? .005 : .06);
+  if (G.me && G.me.rig) G.me.rig.vo = talk && m ? VC.level || .04 : 0;
   if (talk != VC.talk) { VC.talk = talk; vSay(true); vMeUI() }
 }
 
@@ -645,6 +646,7 @@ function vTick() {
     if (lv < .002 && P.src && P.stalls != vLag.stalls && P.up && Date.now() - Math.max(P.up, vLag.at) > 3000) { P.stalls = vLag.stalls; vSrcIn(P) }
     const t2 = Date.now() - (P.talkAt || 0) < 350;
     if (t2 != P.talk) { P.talk = t2; vListUI() }
+    if (night) { const e = vEnt(P.id); if (e && e.rig) e.rig.vo = t2 ? lv : 0 }   // their mouth moves with it (15-hands-face mouth)
   }
 }
 setInterval(() => { try { vTick() } catch (e) { console.warn('voice tick', e) } }, 50);

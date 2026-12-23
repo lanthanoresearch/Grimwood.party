@@ -7,26 +7,7 @@ for(const J of[HJ,MJ])for(const k of Object.keys(J))if(k.endsWith('L'))J[k.slice
 /* bones: 0 pel 1 spi 2 che 3 nec 4 hea | 5 uaL 6 faL 7 haL | 8 9 10 R | 11 thL 12 shL 13 ftL | 14 15 16 R | 17 jaw */
 function prims(){const p=[],c=(a,b,ra,rb,bone,mat,k=.03,o={})=>{p.push({a,b,ra,rb,bone,mat,k,...o})},m=(a,b,ra,rb,bone,mat,k,o)=>{c(a,b,ra,rb,bone,mat,k,o);const f=v=>[-v[0],v[1],v[2]];c(f(a),f(b),ra,rb,bone>=11&&bone<17||bone>=5&&bone<11?bone+3:bone,mat,k,o)};return{p,c,m}}
 /* mats: 0 skin 1 jacket 2 pants 3 boots 4 glove 5 hat 6 hair 7 shirt 8 eye 9 belt 10 lips 11 tooth/claw 12 dark flesh */
-function monsterBody(){const{p,c,m}=prims(),J=MJ;
- c([0,1.06,0],[0,1.16,-.02],.19,.19,0,0,.08,{s:[1.2,1,.95]});c([0,1.2,.01],[0,1.42,.02],.205,.225,1,0,.09,{s:[1.1,1,.95]});c([0,1.5,-.02],[0,1.76,-.05],.27,.30,2,0,.1,{s:[1.2,1,.92]});
- for(let i=0;i<3;i++)m([.05,1.2+i*.1,.205+i*.012],[.11,1.21+i*.1,.19+i*.012],.05,.045,1,0,.02);
- m([.11,1.66,.21],[.31,1.76,.13],.125,.11,2,0,.04);m([.2,1.36,-.1],[.36,1.68,-.1],.10,.15,2,0,.08);m([.08,1.95,-.06],[.34,1.9,-.06],.14,.15,2,0,.08);m([.1,1.8,-.2],[.28,1.6,-.2],.1,.1,2,0,.07);
- for(let i=0;i<9;i++){const y=1.15+i*.095,z=-.19-.11*sin(min(1,i/6)*PI*.5)+(i>6?(i-6)*.05:0);c([0,y,z],[0,y+.01,z-.035],.04,.018,i<2?1:2,0,.03)}
- m(J.shL,[.46,1.80,-.03],.185,.18,5,0,.07);m([.45,1.78,-.03],[.60,1.42,-.06],.15,.135,5,0,.06);m([.52,1.62,.04],[.60,1.42,.0],.095,.09,5,0,.05);m([.53,1.62,-.12],[.63,1.36,-.15],.10,.08,5,0,.05);m([.60,1.42,-.06],J.elL,.125,.11,5,0,.05);m([.70,1.24,-.16],[.70,1.24,-.16],.05,.05,6,0,.04);
- m(J.elL,[.735,1.02,-.04],.125,.155,6,0,.05);m([.74,1.06,.04],[.78,.84,.03],.10,.08,6,0,.05);m([.735,1.02,-.04],J.wrL,.15,.088,6,0,.05);for(let i=0;i<3;i++)m([.70+i*.035,1.08,.07-i*.09],[.80,.68,.05-i*.045],.028,.018,6,0,.03);
- m(J.wrL,J.haL,.092,.10,7,0,.04,{});m([.87,.43,-.02],[.88,.41,.14],.06,.058,7,0,.03);for(let i=0;i<4;i++){const z=-.045+i*.066,f=i==0?.85:1,a=[.885,.41,z],b=[.925,.29*1,z+(i-1.5)*.012+.02],d=[.905,.19+(i==0?.03:0),z+(i-1.5)*.02+.05],e=[.875,.09+(i==0?.03:0),z+(i-1.5)*.022+.085];m(a,b,.039*f,.034*f,7,0,.015);m(b,d,.035*f,.028*f,7,0,.008);m(d,e,.026*f,.0016,7,11,.004)}m([.84,.50,.10],[.82,.37,.19],.042,.033,7,0,.02);m([.82,.37,.19],[.80,.26,.235],.028,.0016,7,11,.004);
- m(J.hiL,[.225,.82,.07],.165,.135,11,0,.08);m([.21,.9,-.08],[.23,.75,-.02],.10,.08,11,0,.06);m([.225,.82,.07],J.knL,.135,.085,11,0,.05);m([.25,.61,.2],[.25,.59,.2],.045,.045,11,0,.03);m(J.knL,[.255,.43,-.02],.085,.095,12,0,.03);m([.255,.43,-.02],J.anL,.09,.052,12,0,.04);
- m([.25,.24,-.15],[.25,.2,-.13],.05,.05,13,0,.03);m(J.anL,[.26,.08,.06],.055,.062,13,0,.03);for(let i=0;i<4;i++){const x=.2+i*.04,q=(i-1.5)*.024;m([x,.06,.08],[x+q,.04,.19],.036,.026,13,0,.018);m([x+q,.04,.19],[x+q*1.3,.012,.26],.021,.002,13,11,.004)}
- c([0,1.82,-.04],J.hea,.17,.125,2,0,.08);return p}
-function monsterHead(){const{p,c,m}=prims(),H=4,W=17;
- c([0,2.0,-.02],[0,2.17,.03],.11,.085,3,0,.04);m([.04,2.33,.05],[.09,2.28,.02],.03,.035,H,0,.04);
- c([0,2.29,.05],[0,2.27,.13],.098,.085,H,0,.05,{s:[.84,1,1.1]});c([0,2.235,.17],[0,2.2,.29],.062,.042,H,0,.05,{s:[.95,.9,1]});m([.03,2.292,.19],[.082,2.275,.12],.03,.028,H,0,.025);m([.062,2.22,.14],[.06,2.2,.07],.02,.024,H,0,.03);
- m([.045,2.252,.222],[.047,2.252,.215],.024,.026,H,12,.012,{sub:1});m([.044,2.251,.192],[.044,2.251,.192],.0145,.0145,H,8,.001);m([.012,2.222,.325],[.014,2.215,.315],.008,.009,H,12,.006,{sub:1});
- c([0,2.165,.19],[0,2.15,.27],.034,.028,H,12,.02,{sub:1});
- m([.05,2.175,.09],[.043,2.09,.15],.02,.018,W,0,.02);m([.043,2.09,.15],[.018,2.06,.285],.018,.014,W,0,.02);c([0,2.062,.285],[0,2.065,.28],.018,.018,W,0,.015);c([0,2.085,.15],[0,2.07,.25],.026,.018,W,12,.015);
- for(let i=0;i<7;i++){const t=i/6,x=.009+.038*t,z=.318-.15*t,l=(i%2?.032:.05)*(1-t*.45);m([x,2.178+.004*t,z],[x*.95,2.178-l,z+.004],.0052,.0007,H,11,.003);const z2=.288-.13*t,l2=(i%2?.04:.027)*(1-t*.4);m([.006+.034*t,2.075+.016*t,z2],[.006+.033*t,2.075+.016*t+l2,z2+.004],.0048,.0007,W,11,.003)}
- 
- m([.08,2.27,.04],[.125,2.31,-.04],.018,.004,H,0,.01,{s:[.5,1,1]});const h=MJ.hea,f=1.24,t=v=>[(v[0])*f+h[0],(v[1]-2.2)*f+h[1],(v[2]-.09)*f+h[2]];const zz=v=>v[2]>.165?[v[0]*(1+min(.22,(v[2]-.165)*1.6)),v[1],.165+(v[2]-.165)*.6]:v;for(const q of p){q.a=zz(q.a);q.b=zz(q.b);if(q.mat==11)q.ra*=1.35;q.a=t(q.a);q.b=t(q.b);q.ra*=f;q.rb*=f;q.k*=f}return p}
+/* the monster is sculpted in 19s-monster-sculpt.js */
 /* what a person looks like. Every field is a small number so it travels well */
 const SKINC=[[.46,.31,.23],[.42,.27,.19],[.36,.22,.145],[.30,.175,.11],[.22,.125,.075],[.155,.085,.05],[.10,.055,.034],[.065,.038,.025]];
 const HAIRC=[[.012,.01,.009],[.045,.028,.018],[.09,.05,.026],[.2,.13,.06],[.12,.045,.018],[.16,.15,.145],[.36,.34,.32],[.03,.07,.09]];
@@ -38,7 +19,7 @@ const FEAT=[['sp','Speed'],['str','Strength'],['ey','Eyesight'],['tg','Toughness
    b build, h height, wi wits (what they do and how far they go: 39-stats BODY_K)
    ol outer layer, oc its colour (OUTC), sc scarf, sh shoes, sg head gear you start with (sg/st: 39b-gear.js) */
 const AP0={sx:0,so:0,sp:2,str:2,ey:2,tg:2,sta:2,ft:2,st:0,b:0,h:1,wi:0,sk:1,hair:2,hc:1,beard:0,f:0,hat:0,tc:5,top:1,c1:0,pc:0,bc:0,ol:0,oc:0,sc:0,sh:0,sg:0};
-const APN={st:['Torch','Nothing','Stick','Rock','Flashlight','Revolver (empty)','Shotgun (empty)','Heat decoy'],so:['Nothing','Tourniquet','First-aid kit'],ol:['Nothing','Rain poncho','Ghillie suit','Hunting jacket','Rain shell','Wool coat','Thermal cloak','Hi-vis vest'],sc:['No scarf','Scarf'],sh:['Work boots','Trail runners','Hiking boots'],sg:['Nothing','Night vision goggles','Helmet'],hair:['Shaved','Buzz cut','Short','Long','Ponytail','Messy'],beard:['None','Moustache','Beard','Long beard'],f:['Bare','Bandana','Hockey mask','Gas mask','Balaclava','Glasses','Sunglasses','Goggles','Bandana and shades','Sack'],hat:['None','Beanie','Cap','Hood','Wide brim','Trapper hat','Hard hat','Bucket hat','Cap, backwards'],top:['Work jacket','Flannel','Sweater','Camouflage']};
+const APN={st:['Torch','Nothing','Stick','Rock','Flashlight','Revolver (empty)','Shotgun (empty)','Heat decoy'],so:['Nothing','Tourniquet','First-aid kit'],ol:['Nothing','Rain poncho','Ghillie suit','Hunting jacket','Rain shell','Wool coat','Thermal cloak','Hi-vis vest'],sc:['No scarf','Scarf'],sh:['Work boots','Trail runners','Hiking boots'],sg:['Nothing','Night vision goggles','Helmet'],hair:['Shaved','Buzz cut','Short','Long','Ponytail','Messy','Bun','Curly','Bob','Swept back'],beard:['None','Moustache','Beard','Long beard'],f:['Bare','Bandana','Hockey mask','Gas mask','Balaclava','Glasses','Sunglasses','Goggles','Bandana and shades','Sack'],hat:['None','Beanie','Cap','Hood','Wide brim','Trapper hat','Hard hat','Bucket hat','Cap, backwards'],top:['Work jacket','Flannel','Sweater','Camouflage']};
 const APM={sk:8,hc:8,tc:12,c1:12,pc:8,bc:12,oc:9};
 /* whatever comes in (an old save, another player) becomes a legal person: every value in range, missing ones average,
    no more feat points than this body gets (39-stats ptsOf, trimFeats). sx: 0 a man's body .. 1 a woman's (the body's
@@ -53,7 +34,7 @@ function randBody(r=random,wide=0,sx=0){
  const o={sx,h:hOfTall(1+TALL_SPAN*clamp(t,-1,1),{sx}),b:clamp(bell()*(wide?1.25:.95),-1,1),wi:clamp(bell()*(wide?1.25:.9),-1,1)};
  for(const f of FEAT)o[f[0]]=0;
  for(let n=ptsOf(o);n>0;){const k=FEAT[floor(r()*6)][0];if(o[k]<5){o[k]++;n--}}return o}
-function randAp(r=random,wide=0){const i=n=>floor(r()*n),pk=a=>a[i(a.length)],sx=r()<.4?1:0;return cleanAp({...randBody(r,wide,sx),st:pk([0,0,0,0,2,1]),sk:i(8),hair:i(6),hc:i(7),beard:pk([0,0,1,2,2,3]),f:pk([0,0,0,1,1,2,3,4,5,6,7,8,9]),hat:pk([0,0,0,1,1,2,3,4,5,6,7,8]),tc:i(12),top:i(4),c1:i(12),pc:i(8),bc:i(12),ol:pk([0,0,0,0,1,1,2,3,3,4,5,5,6,7]),oc:pk([0,0,1,2,3,4,5,8,6]),sc:r()<.3?1:0,sh:pk([0,0,1,2]),sg:0})}
+function randAp(r=random,wide=0){const i=n=>floor(r()*n),pk=a=>a[i(a.length)],sx=r()<.4?1:0;return cleanAp({...randBody(r,wide,sx),st:pk([0,0,0,0,2,1]),sk:i(8),hair:i(10),hc:i(7),beard:pk([0,0,1,2,2,3]),f:pk([0,0,0,1,1,2,3,4,5,6,7,8,9]),hat:pk([0,0,0,1,1,2,3,4,5,6,7,8]),tc:i(12),top:i(4),c1:i(12),pc:i(8),bc:i(12),ol:pk([0,0,0,0,1,1,2,3,3,4,5,5,6,7]),oc:pk([0,0,1,2,3,4,5,8,6]),sc:r()<.3?1:0,sh:pk([0,0,1,2]),sg:0})}
 const palCache=new Map();function palOf(A){const k=JSON.stringify(A);let p=palCache.get(k);if(p)return p;const t=mul(CLOTH[A.tc],.8);p=new Float32Array([...SKINC[A.sk],...CLOTH[A.c1],...TROU[A.pc],.05,.033,.022,.04,.034,.028,...t,...HAIRC[A.hc],...CLOTH[A.bc].map(v=>v*.75),.6,.6,.6,.03,.024,.02,.30,.11,.09,.5,.45,.35,.02,.01,.01,.42,.40,.36,...(A.f==9?[.17,.13,.08]:[.024,.026,.023]),...(A.hat==6?[.42,.27,.03]:[.12,.125,.11])]);/* one entry per look ever drawn (a slider dragged in the character screen makes dozens): kept to a few hundred */if(palCache.size>=256)palCache.clear();palCache.set(k,p);return p}
 /* warms the kit (hats, masks, hair pieces) for a look; see 14-kit.js */
 /* a person's worn things, ready before they are first drawn (the coarse kit: 14-kit.js) */const headOf=A=>kitLo(A);

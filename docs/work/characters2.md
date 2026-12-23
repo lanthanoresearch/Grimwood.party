@@ -29,3 +29,102 @@ Round 1 left these quality problems; fix them all and push quality much further 
 - Chest NAME TAGS: when another person is within ~6 m and in view, their name appears as a stitched patch on their chest, part of the model, lit by the scene, fading with distance; text passes through cleanText(name) when defined (typeof check; the menu stream provides it). Render via a small per-person name texture (canvas -> texture atlas) sampled in the character shader in a chest patch region. Never above the head. Not on yourself in first person.
 - Performance: keep LODs; morph application cached per appearance; low quality path.
 Report the final appearance fields and LOOK_FIELDS precisely.
+## Status (people stream)
+- Done: knitted two-turn scarf with fringe, fitted hood (hat 3) and a hoodie's hood lying down on the
+  back with drawstrings, hockey mask shell with vents and straps round the head, bandana, glasses and
+  shades, draping thermal poncho with foil lining, hair fixes, chest tags, monster face detail.
+- Head coverings (16x-headwear.js) are cloth or rubber meshes shaped on a spherical field of each
+  head, never paint: rib-knit balaclava with one eye slot, burlap sack with a rope, rubber gas mask
+  with one canister, goggles, and every hat (beanie, cap and backwards cap with panels and bill, wide
+  brim, trapper with fur flaps, hard hat, bucket hat). Long hair is pressed under hat rims and under
+  the straps of the hockey mask and goggles, and falls below them.
+- Test: `node scripts/test-wear.mjs [only=scarf] [body=f] [frames=run] [v=1]` skins body and item on
+  the CPU (dual quaternions, as the shader, with the ragdoll's bone remap) in stand, look, talk,
+  scream, blink, run, run2, fall, heap, up and climb for five bodies and every item, AP0 included.
+  `node scripts/probe-people.mjs <out> <cases.json>` takes close-ups of any look. Known: the poncho
+  is still crossed by the forearms (about 0.5% standing, 2% running); the balaclava has one small
+  spot at the base of the neck; ragdoll frames (fall, heap) fold the head and limbs through worn
+  things (reported only: there is no cloth simulation).
+- Round 3 (people): tops are no longer shaded as a dark vest (an inverted side-seam mask), hems are
+  straight, trouser legs hang as tubes from the hip (drapeLegs: convex slices, a top-down envelope,
+  joggers' cuffs), creases are a few sharp folds at elbows, knees and the trouser stack, and fabric
+  detail fades to its mean before it can shimmer. Mouth: dark wet interior, an upper row of teeth that
+  shows as the jaw opens, a low tongue. Skin has a broad sheen broken by pores; beard, brows and short
+  hair are strands in the shells, stubble a shadow in the skin. Hair is lit as one volume (no
+  shingles), the ponytail lies on the nape, the bun sits up on the crown. The sack is a flat burlap bag,
+  the hood sits on the neck, the trapper has a fur roll. New: a scarf can be worn over the face
+  (sf 2, 'Scarf, over the face'); the ghillie has a veil of strips over the face and camouflage cream
+  under it; the poncho has deep folds and, on a body lying face up or down, its sides fall onto the
+  ground instead of standing on edge. Wading soaks clothes and lying at the water's edge muds them
+  (wetTick: e._wet / e._mud, read with e.wet / e.mud by heatOf and by the shader as uWet / uMud).
+- Performance: every person's body, hair and worn things are built on a match's first frame
+  (warmPeople, on G.warm), so nothing is built in play. A single head covering still takes 50-200 ms
+  to build on a laptop (more on a phone): fine at load, but a look that first appears mid-match (a
+  late joiner) is still one hitch per item. `node scripts/test-people-perf.mjs [q=low] [n=8]`
+  prints build times per item and checks that the warm frame leaves nothing to build.
+- Not yet: hair styles 6 and 9 still read as smooth caps from behind, the bob shows some banding,
+  long-beard cards are flat; boots have a rounded toe and gloves no seams; builds are not yet
+  incremental (see above); monster forearms and snout (next stage).
+- Monster look (stream monster-look): a new creature, not an ape. 19s-monster-sculpt.js sculpts it from
+  ~300 distance-field parts on the unchanged 18-bone rig and joints (MJ, so animations, climbing and hit
+  boxes are untouched): a narrow ribcage with ribs and fingers of muscle standing out under bare hide, a
+  sunken belly, the spine's knobs and the shoulder blades through the coat, a hunched back, a long cord-
+  necked neck; thin arms with a horn spur at each elbow, tendons down the forearms, long flat hands with
+  knuckled fingers; furred thighs over thin bony shins, a raised hock with a spur, long clawed toes; a long
+  low skull with heavy brows over deep sockets (small eyes far back, raw wet red lids), a narrow muzzle
+  whose nose has rotted to a dark hole and whose lips have shrunk off dark gums, so long uneven fangs show
+  the whole way back; cheek strings across the gape that stretch as the jaw drops; long torn ears laid
+  back; raked gashes across the shoulder and back, one across the ribs and one on the thigh, a scar down
+  the muzzle. monMesh meshes the parts on a grid (normals, occlusion and weights from the grid) and stores
+  per vertex the coat (cM.y) and a skin tag (cM.z: sinew, bone, wet, wound, scar, claw); teeth, claws and
+  spurs are meshed on their own fine grids (MS.monK, MS.monKH) so each is sharp.
+  19m-monster-shader.js (hooked into 13-charshader.js as ${MON_*}): the coat is a short matted underlayer
+  of shell strands in combed clumps that end at ragged lengths, only where the sculpt says the coat is
+  thick; the hide is cold grey-brown, blotched, inflamed in patches, grimy in creases, pored and wrinkled,
+  paler and tighter over bone, veined where bare, never glossy (wet only on the gums, the lips' edge, the
+  lids, wounds and drool); wounds are raw meat with crusts; the eyes shine dimly toward a light and glow red
+  with the lids lit round them while night sight is on (e.eye); the player's own monster gets a little
+  more moonlit rim (uMonSelf). Breathing, a snarl twitch on one side of the muzzle and an ear flick in the
+  vertex shader. 19f-monster-fur.js grows ~3000 hair cards from the coarse sculpt (a long mane from the
+  crown, neck and shoulders, a crest down the spine, fringes off the arms and thighs, tufts over the coat)
+  that sway with motion and stir in the wind (uKind 3, material 30); far off and into shadows only the long
+  hair is drawn.
+  Fix round 1 (monster-look): the hide is dark, cold and leathery with real relief (a bump from screen-space
+  derivatives of a crease net, folds, wrinkles, pores, veins; dirt in every crease; a dull sheen broken by the creases),
+  never a smooth latex cast; the coat covers most of the body (bare: the face, hands, feet, patches on the flanks) and
+  runs in long matted streaks shaded per clump, with only a dull hair-tinted sheen (mSheen: a white Kajiya glint lit
+  every clump tan under a torch held at the eye); the locks (cards) taper to points or straggle as loose hairs and are
+  lit the same way. Eyes are small and sunk under the brows: dark with a faint yellow-green eyeshine, red embers with a
+  black slit only while night sight is on (the glow sprites in 85-fx are smaller and gold-green when they are only
+  eyeshine). Material ids on the monster are hide 0, gum 1, eye 2 (MON_GUM/MON_EYE): interpolated ids passed through
+  'tooth' and 'eye' at every lip, the white line along the gums. Wounds are dark crusted gashes, not raw red. Cost
+  (`node scripts/qa-monster-cost.mjs`, triangles for one monster): high 344k at 5 m / 122k at 30 m (was 1.04M / 337k),
+  low 99k / 56k (was 232k / 148k): the shells draw a coarse mesh of the furred surface only (MS.monS/monSH), fewer
+  layers with distance; claws and teeth are coarser and drawn within 18 m; fewer cards; the head's cards are a range
+  of their own, hidden with the head. Probes: `node scripts/qa-monster-menu.mjs <out> [only=torch,idle,far,fp] [q=low]`
+  (torch-lit phone views). Known: from straight in front the shoulders are still broad (the rig's shoulder joints are
+  fixed); under a hunter's torch at 1 m the monster is lit bright orange like anything else; claws and teeth cast no
+  shadow.
+  Fix round 2 (monster-look): the eyes glow red far off again while night sight is on (two glows at the front of the
+  sockets in 85-fx, as big as before round 1; the eyes in the sculpt a little bigger and further forward; off: no red at
+  all, the lids dark and wet). The coat is strands, not locks: a line per cell along the hair, each strand its own
+  length, offset and shade, the strands leaning in to their lock's middle toward the tips, darker toward the roots; no
+  lock has an edge, facet or shade of its own (shaded one by one they read as wood shavings under a torch). Locks (cards)
+  are as dark as the coat, lit half toward the eye (turned from a torch they went black), no long locks down the throat.
+  The hide's relief comes from object-space differences of a height function one pixel apart (mRelief: no 2x2 slats),
+  soft creases with less dirt in them, fine terms only on medium and up (uMonQ); hide darker and more blotched, teeth
+  stained and shaded further back, gums darker. The sculpt has lumps and knots in its field (monLumpBody/monLumpHead,
+  value noise near the surface: no clean capsules), leaner haunches and hips, a waist that runs down into them, a coat
+  over the chest (bare ribs read as pale hands), a furrow between the brows, smaller cheek bars, the elbow and hock spurs
+  raked up the limb (end-on they read as holes), a long heel bone. Claws, spurs and teeth are drawn to 60 m (a coarse
+  copy past 14 m, MS.monKc/monKHc) and into shadows within 14 m; shell layers fall off one at a time with distance.
+  Cost (high/med/low, triangles at 5/12/30 m): 410k/315k/144k, 237k/181k/83k, 106k/79k/57k. People: beard and moustache
+  shells pass a dull glint to hairLit (its last argument is now the white glint's strength): no band of the moon's colour.
+  Probe: `node scripts/qa3-monster.mjs <out> v=face-34,body-back,eyes-12,climb,... [q=low] [w=] [h=] [count=1]` (the
+  monster frozen facing +z in a clearing; torch, moonlight, day and night-sight views, red pixel counts, a climb up a real
+  trunk from behind); `scripts/qa2-monster-look.mjs` is the critic's probe (eyes 2-35 m, torch close-ups).
+  Shots: `node scripts/shots-monster.mjs [out] [day] [only=turn-0..7,head-*,face-*,hand,foot,torso,walk,run,
+  eyes,heat,climb,view]` (menu scene; day = a flat key light to judge the sculpt; heat = its own night-sight view via the test-only window.POSTF hook) and
+  `node scripts/shots-monster-play.mjs` (in play: third person, heat vision, torch-lit close-ups, a hunter's
+  view, climbing; on a loaded machine headless Chromium crashes after a couple of drawn frames of the game
+  world, before and after this work, so each group boots its own page).
