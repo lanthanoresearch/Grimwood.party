@@ -40,6 +40,8 @@ function buildShape(vtx, mor, nv) {
       d[0] += wa * side * B.waist * bell(y, 1.03, .12);
       d[2] += wa * min(0, fb) * B.waist * .5 * bell(y, 1.06, .12);
       const st = bell(y, .905, .10); d[0] += wa * side * B.seat * .75 * st; d[2] += wa * (fb < 0 ? fb * B.seat : fb * B.seat * .35) * st;
+      /* between slender thighs the trousers keep their seat: the cloth goes across, a little lower and further back */
+      if (m) { const br = wa * bell(y, .875, .045) * smooth(.085, .02, abs(p[0])); d[1] -= .016 * br; d[2] -= .014 * br * smooth(.05, -.05, p[2]) }
       const ch = bell(y, 1.30, .13) * (W[2] + W[1]); d[0] += side * B.chest * .8 * ch; d[2] += fb * B.chest * ch;
       /* the round of the shoulder, on the arm and the chest alike */
       const so = smooth(.12, .23, abs(p[0])) * smooth(1.27, 1.40, y); d[0] += sg * B.sh * so * (W[2] + W[5] + W[8]); d[1] += B.sh * .25 * so * W[2] * smooth(1.40, 1.48, y);
@@ -59,3 +61,8 @@ const HEIGHT_LEAN = .4;
 const shapeOf = ap => clamp(shapeB(ap) - HEIGHT_LEAN * bodyOf(ap).t, -SHAPE_END, SHAPE_END);
 /* worn over the face or tied under the chin: the face under it stays the size it was made for (14-kit fits it to the head) */
 const faceWorn = A => [1, 2, 3, 4, 8, 9].includes(A.f | 0) || [3, 5].includes(A.hat | 0) || ghHood(A);
+/* uMorph for a look: a woman's shape, heavy (above 0) or thin, is something worn on the face, muscles. The clothes tests
+   take it from here too (scripts/lib-cloth.mjs morphW), so they see the body that is drawn */
+const morphOf = A => [A.sx ? 1 : 0, shapeOf(A), faceWorn(A) ? 1 : 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7];
+/* how the light on the belly turns with it, for uMorph.y = 1 (13-charshader) */
+const BELLY_TIP = BUILD_SHAPE.heavy.belly / SHAPE_END * 2 / BELLY.s;

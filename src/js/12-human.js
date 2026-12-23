@@ -141,7 +141,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
     if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
-    setU(P, {uKind: 0, uMorph: [fem, shapeOf(A), faceWorn(A) ? 1 : 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7], uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
+    setU(P, {uKind: 0, uMorph: morphOf(A), uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
     /* what is worn, and the body without the parts it covers (14d-cover): always together, so skin is never drawn under
