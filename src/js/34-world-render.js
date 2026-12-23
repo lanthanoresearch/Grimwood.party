@@ -24,6 +24,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       for (const b of c.br) if (hypot(b.base[0] - sunFoc[0], b.base[2] - sunFoc[2]) < 40) brS[b.kind].push(b);
     }
   }
+  rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
   const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) };
   const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
@@ -35,6 +36,6 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
 }
 /* colour of the mist banks in the chasm: lit by the moon at night, by the sunset at dusk */
 function mistC() {
-  const f = env.fogC, k = env.dk;
-  return [f[0] * 1.5 + .004 * k, f[1] * 1.5 + .006 * k, f[2] * 1.5 + .01 * k];
+  const f = env.fogC, k = env.dk, s = WX.sk;/* as dark as the sky it lies under (31-weather) */
+  return [(f[0] * 1.5 + .004 * k) * s, (f[1] * 1.5 + .006 * k) * s, (f[2] * 1.5 + .01 * k) * s];
 }

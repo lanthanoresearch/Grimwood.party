@@ -130,7 +130,7 @@ function slopeMove(e, wx, wz, spd, dt) {
     { const ax = e.pos[0] + wx / wl * .7, az = e.pos[2] + wz / wl * .7, [hx, hz] = slopeAt(ax, az), u2 = (hx * wx + hz * wz) / wl; if (u2 > up) { up = u2; ux = hx; uz = hz } }
     if (up > 0) {
       /* uphill: each step lifts you, so you go slower; past the scramble you are on hands and feet */
-      const k = clamp(1 - up * L.slow - smooth(L.scram, L.climb, up) * .35, .12, 1);
+      const k = clamp(1 - up * L.slow / (e.mon ? 1 : footingOf(e)) - smooth(L.scram, L.climb, up) * .35, .12, 1);
       spd *= k;
       /* too steep to climb: the part of the push that goes up the slope gets nowhere */
       const no = smooth(L.climb - .08, L.climb + .1, up);
@@ -148,7 +148,7 @@ function slopeMove(e, wx, wz, spd, dt) {
     sv[0] += ux * a * dt; sv[1] += uz * a * dt;
     e.slid = (e.slid || 0) + dt * sl;
     /* people lose their footing on it (a slither, maybe a fall); the creature digs in */
-    if (!e.mon && e.state == 'ok' && random() < dt * 2.5 * sl) {
+    if (!e.mon && e.state == 'ok' && random() < dt * 2.5 * sl / footingOf(e)) {
       const s = .06 + .12 * sl, x = sin(e.balA ?? 0) * (e.bal || 0) + ux * s, z = cos(e.balA ?? 0) * (e.bal || 0) + uz * s;
       e.bal = hypot(x, z); e.balA = atan2(x, z);
     }

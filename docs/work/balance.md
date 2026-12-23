@@ -15,6 +15,7 @@ all the way back up."
    - Taller: longer stride so a little faster, sees over tall grass (maps.md), a little less sure-footed (balance recovery,
      stumble chance on rough ground; motion.md), a little less strength than the same build shorter.
    - Shorter/lighter: hides better in tall grass, quieter, nimbler turns, less strength.
+   - (Since messages 105/106 the ends go further and there is a third slider, Wits: see body-build.md and 39-stats BODY_K.)
    - Effects are modest (about +/-8% at the slider extremes, none at the middle) so no shape is a trap. Show them in customize
      next to the sliders, the same way feats and kit show their stat deltas, in the chosen units. Bots and random characters
      get them too. Feats stay the main way to spend points; "Build from scratch" starts with no feat points spent.

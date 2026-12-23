@@ -41,7 +41,7 @@ vec3 mSheen(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao){vec3 V=normalize(uCam-P),o=ve
   float tl=dot(T,L),tv=dot(T,V),sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv)),c=-tl*tv+sl*sv;
   o+=uLC[i]*at*(A*pow(max(0.,c*.9+.1),40.)*.9+vec3(pow(max(0.,c),120.)*.003))*max(0.,dot(Nn,L))*ao;}
  {vec3 L=uSunD;float tl=dot(T,L),tv=dot(T,V),sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv)),c=-tl*tv+sl*sv,nl=dot(Nn,L);
-  if(nl>0.&&uSunS>0.)o+=uSunC*A*pow(max(0.,c*.9+.1),40.)*.6*nl*ao*shSun(P,Nn);}
+  if(nl>0.&&uSunS>0.)o+=uSunC*A*pow(max(0.,c*.9+.1),40.)*.6*nl*ao*shSun(P,Nn)*wxMoon(P);}
  return o;}
 /* the hide's relief height at a rest-space point: long folds and a leathery net of creases, fine wrinkles and pores.
    kf: how much of the fine detail this pixel can resolve (0 far .. 1 close); fu: the coat here (no wrinkles under it) */

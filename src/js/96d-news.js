@@ -6,6 +6,29 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
+    'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
+    'Rain stays outside. Get under a roof to keep dry, but some old roofs leak.',
+    'Use it. Rain and wind cover your steps, fog hides you, and a storm slowly puts out a torch.',
+    'Nights are darker. A torch or flashlight is your little circle of safety, until the moon breaks through.',
+    'Sometimes the whole forest goes still. Every sound carries further then.',
+    'The monster sees the night in red, and warm things glow in it. Bright lights blind it.',
+    'Pick the weather in the Advanced options when you set up a game.'
+  ]},
+  {id: '2026-12-23d', date: '2026-12-23', title: 'Make a person who is really yours', items: [
+    'Height now runs over two feet, from very short to very tall. Tall people see over the grass, short people hide in it.',
+    'New: Build and Wits. Together with height they change how strong, fast, quiet and sharp your person is.',
+    'Points keep it fair: being great at one thing costs you something else.',
+    'Ready-made people to start from, or roll the dice.',
+    'Clothes fit every body, from the thinnest to the heaviest.',
+    'No notifications while you play. Invites wait until you pause or the night ends.'
+  ]},
+  {id: '2026-12-23c', date: '2026-12-23', title: 'Faster voice chat', items: [
+    'Voices arrive sooner, close to a phone call. No more long wait after somebody speaks.',
+    'Your microphone is only on when you talk, and for a few seconds after.',
+    'Changed voices work from your very first word.',
+    'Wild animals are easier on phones.'
+  ]},
   {id: '2026-12-23b', date: '2026-12-23', title: 'The woods are alive', items: [
     'Wild animals: deer, foxes, rabbits, a raccoon, an owl, birds, bats, fish, frogs and fireflies.',
     'They hear you coming and run. If you see animals bolt, something scared them.',

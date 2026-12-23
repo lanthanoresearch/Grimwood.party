@@ -77,7 +77,7 @@ function portDraw(ap, o = {}) {
   const fr = PORT_FRAME[o.frame] || PORT_FRAME.bust, dpr = min(2, o.dpr || devicePixelRatio || 1);
   const W = max(16, round(o.w * dpr)), Hh = max(16, round(o.h * dpr));
   const e = portPerson(ap, o.yaw || 0), asp = W / Hh;
-  let k = (e.ap && e.ap.h || 1) * HUMAN_H, ty = fr.y * k;
+  let k = sizeOf(e) * HUMAN_H, ty = fr.y * k;
   if (e.mon) {
     /* a monster: the whole of it in the frame, as wide as it is (a tall narrow box backs the camera off) */
     const m = portMonSize(e), full = fr == PORT_FRAME.full, fit = full ? 1.02 * m.r / (fr.h * 1.2 * asp) : 0;

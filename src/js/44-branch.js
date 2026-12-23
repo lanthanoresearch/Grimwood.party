@@ -15,7 +15,7 @@ function branchFor(e) {
   const L = branchesNear(add(e.pos, [0, 1.5, 0]), BRK_REACH);
   for (const b of L) {
     const dy = b.pos[1] - e.pos[1];
-    if (dy > .95 && dy < 2.05 && b.h < 2.4) return b;   // (what two raised hands reach)
+    if (dy > .95 * sizeOf(e) && dy < 2.05 * sizeOf(e) && b.h < 2.4 * sizeOf(e)) return b;   // (what two raised hands reach)
   }
   return null;
 }

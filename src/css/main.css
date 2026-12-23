@@ -115,5 +115,7 @@ body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
 .gup.on{background:#f58043;transform:translateX(-50%) translateY(1px)}.gup.off{background:rgba(40,34,28,.72);color:#e9dccb;border-color:rgba(236,229,214,.35)}
 
 /* what you carry (39b-gear gearHud): quiet, bottom left */
+/* where a noise came from (88-hear-cue) */
+#hear{position:absolute;left:50%;top:50%;width:min(62vmin,560px);height:min(62vmin,560px);transform:translate(-50%,-50%);overflow:visible;filter:blur(1.1px) drop-shadow(0 0 5px rgba(0,0,0,.7))}#hear path{fill:none;stroke:rgba(236,226,204,.75);stroke-linecap:round;opacity:0}
 #kitr{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:var(--fs-s);letter-spacing:.02em;color:rgba(226,214,190,.62);text-shadow:0 1px 3px #000;white-space:pre;pointer-events:none}
 body.tc #kitr{bottom:auto;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}

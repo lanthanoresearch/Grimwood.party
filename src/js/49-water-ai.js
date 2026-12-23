@@ -325,7 +325,57 @@ function wTrap(e, A) {
 /* 50-ai go(), when the way is getting nowhere: out of the water first if that is where we are stuck, else a detour */
 function aiUnstick(e, T) {
   if (e.wL != null && !e.mon) { const p = wExit(e, T); if (p) return {p, T: [...T], t: G.t + 14} }
+  /* stuck again soon after the last time: a few steps to the side were not enough (the foot of a ridge), so look for
+     a whole way round; meanwhile, try the ways close by as before */
+  if (!e.mon && e.ai.nogo1 > G.t - 40 && !e.ai.way && !(e.ai.wayT > G.t)) e.ai.way = {T: [...T], s: aiWay(e, T)};
   return aiDetour(e, T);
+}
+/* a way on foot from e towards T over ground that can be walked: a search over a 3 m grid, gentle ground first. Not all
+   the way if T is far or cannot be reached: then to the best place found nearer to it. The points to walk by, or null.
+   The whole search can take tens of milliseconds, so it is done a little a step (aiWayStep), never in one go. */
+let WAYT = -1;
+function aiWayStep(e, Tg) {
+  const A = e.ai, W = A.way;
+  if (!W || WAYT === G.t) return;   /* one person's search a step, whoever else is looking */
+  WAYT = G.t;
+  if (dist2(W.T, Tg) > 6 || e.state != 'ok') { A.way = null; return }
+  const r = W.s.next(); if (!r.done) return;
+  A.way = null; A.wayT = G.t + 5;
+  const q = r.value; if (!q) return;
+  /* they have moved about since it began: join it at the point nearest to them */
+  let k = 0; for (let i = 1; i < q.length; i++) if (dist2(q[i], e.pos) < dist2(q[k], e.pos)) k = i;
+  if (dist2(q[k], e.pos) > 14) return;
+  q.splice(0, k); A.dto = {p: q.shift(), q, T: [...W.T], t: G.t + 20};
+}
+function* aiWay(e, T) {
+  const C = 3, ox = e.pos[0], oz = e.pos[2], key = (i, j) => (i + 512) * 1024 + j + 512, H = (i, j) => hypot(ox + i * C - T[0], oz + j * C - T[2]);
+  const seen = new Map(), open = [], h0 = H(0, 0);
+  const push = n => { let i = open.push(n) - 1; while (i) { const u = (i - 1) >> 1; if (open[u].f <= n.f) break; open[i] = open[u]; i = u } open[i] = n };
+  const pop = () => { const r = open[0], n = open.pop(); if (open.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= open.length) break; if (c + 1 < open.length && open[c + 1].f < open[c].f) c++; if (open[c].f >= n.f) break; open[i] = open[c]; i = c } open[i] = n } return r };
+  const s0 = {i: 0, j: 0, y: terrainH(ox, oz), g: 0, f: h0, up: null}; seen.set(key(0, 0), s0); push(s0);
+  let best = null, bh = h0 - 6, end = null;
+  for (let n = 0; open.length && n < 2600; n++) {
+    if (n % 8 == 7) yield;
+    const c = pop(); if (c.done) { n--; continue } c.done = 1;
+    const h = H(c.i, c.j); if (h < C) { end = c; break }
+    if (h < bh) { bh = h; best = c }
+    for (let k = 0; k < 8; k++) {
+      const di = [1, 1, 0, -1, -1, -1, 0, 1][k], dj = [0, 1, 1, 1, 0, -1, -1, -1][k], i = c.i + di, j = c.j + dj;
+      if (abs(i) > 100 || abs(j) > 100) continue;
+      const q = seen.get(key(i, j)); if (q && q.done) continue;
+      const x = ox + i * C, z = oz + j * C, xm = x - di * C / 2, zm = z - dj * C / 2, L = C * (k & 1 ? Math.SQRT2 : 1);
+      const y = terrainH(x, z), ym = terrainH(xm, zm), up = max(ym - c.y, y - ym) / (L / 2), dn = max(c.y - ym, ym - y) / (L / 2);
+      if (up > .8 || dn > 1.3) continue;
+      const g = c.g + L * (1 + 5 * max(0, up - .35) + 12 * max(0, up - .6) + 2 * max(0, dn - .7));
+      if (q && q.g <= g) continue;
+      if (worldAvoid(x, z) || wAvoid(e, x, z) || worldAvoid(xm, zm) || wAvoid(e, xm, zm)) continue;
+      const m = {i, j, y, g, f: g + H(i, j), up: c}; seen.set(key(i, j), m); push(m);
+    }
+  }
+  let c = end || best; if (!c) return null;
+  const out = []; for (; c.up; c = c.up) out.unshift([ox + c.i * C, c.y, oz + c.j * C]);
+  /* every other point is plenty: steer() goes round the trees between them */
+  return out.length ? out.filter((p, k) => k % 2 || k == out.length - 1) : null;
 }
 /* swimming AI: tired, or swimming for no reason any more: make for the nearest place to stand */
 function wSwimAI(e, A, I) {

@@ -40,7 +40,8 @@ void main(){
 
 const furFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vA,vL,vU;in vec2 vE;out vec4 o;
 uniform vec3 uPal[16];uniform int uKind;uniform vec4 uShL,uCut,uPart,uLand,uSee[3];uniform vec2 uMth;/* the lips' height and half their width */
-uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX;uniform sampler2D uHairT;
+uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX,uRw/* how rain-soaked */;uniform sampler2D uHairT;
+#define EDGE_K 2.6
 ${LIT}${GLN}
  const float PI=3.14159265;
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
@@ -58,7 +59,7 @@ ${MON_FS_FN}
 /* (the diffuse term leans only a little on the strand's direction: hair cards running different ways must not
    light as a patchwork of light and dark cards) */
 vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd/* the white glint's strength */){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,.5+.5*Nn.y)*ao*.9;
- vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS;Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn):0.;
+ vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS;Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn)*wxMoon(P):0.;
  for(int i=0;i<1;i++){vec3 L=Ls[i];float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
   /* the light falls off round the head of hair to almost nothing at the side away from it, so where the head's own
      shadow begins there is no line (it cut each head into a lit half and a dark half); highlights only on the lit side */
@@ -71,6 +72,7 @@ vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd/* the white glint's
   float s=i==uTL?shTor(P,Nn,uLP[i].xyz):1.;float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
   float c=-tl*tv+sl*sv;float d=mix(.8,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float sp=pow(max(0.,c),80.)*.06*shd;float s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),18.)*.16;
   o+=uLC[i]*at*s*(A*d+vec3(sp)+A*s2*2.5)*ao;}
+ if(uEdg.y>0.)o+=edgeLit(P,Nn,V,A,ao,.35);
  return o;}
 void main(){
  vec3 p=vR;float ao=mix(.3,1.,vE.x),hd=vE.y;
@@ -113,6 +115,7 @@ void main(){
       polished band right round the head */
    if(M!=30)T=normalize(T+Nn*((rid-.5)*.62+(t.r-.6)*.5));}/* (each card's own run shaded it as a block of its own: the stair-steps on a bob or a ponytail) */
   /* (the monster's matted locks: a dull sheen tinted by the hair, 19m-monster-shader.js; a clean head of hair's white glint lit them into tan shavings under a torch) */
+  A*=1.-.45*uRw;/* rain-soaked hair is dark */
   vec3 c=M==30?lit(vP,normalize(Nn+normalize(uCam-vP)*.7),Nn,A,.75,occ,.3,.02)+mSheen(vP,T,Nn,A,occ):hairLit(vP,T,Nn,A,occ,M==21?.12:.62);/* (locks lit half toward the eye: thin hair lets light through, a lock turned from a torch went black as a hole) */
   o=vec4(c,hairA);
 #elif defined(MASK)
@@ -151,7 +154,7 @@ void main(){
   /* every hair a little its own way: one shared direction lit a whole half moustache in one flat band of a lamp's colour */
   T=normalize(T+qrot(vQ,(vec3(v3(a*.5),v3(a*.5+4.),v3(a*.5+9.))-.5)*.9*smoothstep(.0013,.0004,px)));
   /* under a head of hair cards the scalp's short hair is in their shade (a parting or whorl never shows pale) */
-  float sc=!brw&&!bea&&uUnder>.5?.6:1.;
+  float sc=(!brw&&!bea&&uUnder>.5?.6:1.)*(1.-.45*uRw);
   o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.85:.4,1.,h)*sc,bea?.12:.6),hA);/* (coarse beard hair is dull: its white glint in the moon's or a lamp's colour lay across half a moustache as one band) */
 #if defined(MASK)
   o=vec4(1);
@@ -171,6 +174,7 @@ ${MON_FS}
  if(gore){N=-Ng;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);R=.2;sp=.15;dn=vec3(f-.5);tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.3,bl);sp=mix(sp,.08,bl);
  /* rest-space detail normal, carried into the world by the bone rotation */
+ A*=1.-.4*uRw;R=mix(R,min(R,.4),uRw*.8);sp=mix(sp,max(sp,.12),uRw);/* soaked by the rain: the coat dark and slick */
  if(!gore){vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}
  o=vec4(lit(vP,N,gN,A,R,ao,tr,sp)+xs+em,1.);
 #endif

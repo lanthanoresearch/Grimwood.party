@@ -7,9 +7,10 @@
 
 /* until the appearance data ships its own LOOK_FIELDS, the same description built from APN/APM */
 const LOOK_FALLBACK = [
-  /* the two sliders first: on an upright phone they are in sight with the stats they move, without scrolling */
-  {k: 'h', name: 'Height', group: 'body', type: 'slider', min: .92, max: 1.08, step: .01, cam: 'body'},
-  {k: 'b', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body'},
+  /* the three that shape what you can do (39-stats BODY_K). get/put: the slider shows the true height whatever the body */
+  {k: 'h', name: 'Height', group: 'body', type: 'slider', min: 1 - TALL_SPAN, max: 1 + TALL_SPAN, step: .001, cam: 'body', get: tallOf, put: hOfTall, mid: 1, fmt: v => fmtHeight(HUMAN_H * v)},
+  {k: 'b', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body', mid: 0, fmt: v => wordOf(v, ['Very thin', 'Thin', 'Slim', 'Average', 'Solid', 'Heavy', 'Very heavy'])},
+  {k: 'wi', name: 'Wits', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body', mid: 0, fmt: v => wordOf(v, ['Very unwary', 'Unwary', 'Carefree', 'Average', 'Alert', 'Sharp', 'Very sharp'])},
   {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
   {k: 'lh', name: 'Best hand', group: 'body', type: 'hand', opts: ['Right', 'Left'], cam: 'hands'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
@@ -35,9 +36,12 @@ const LOOK_FALLBACK = [
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 const CTABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothing', 'Clothing'], ['kit', 'Kit'], ['feats', 'Feats']];
 const TAB_CAM = {body: 'body', face: 'face', hair: 'face', clothing: 'body', kit: 'hands', feats: 'body'};
-const CUST = {tab: 'body', undo: [], pushT: 0, built: '', more: false};
+/* want: the feats as you chose them, for the look in mine (see wantFeats) */
+const CUST = {want: null, mine: null, tab: 'body', undo: [], pushT: 0, built: '', more: false};
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
+/* a slider's place in words: seven of them, the middle one only right at the middle */
+const wordOf = (v, W) => W[abs(v) < .06 ? 3 : v < 0 ? v < -.7 ? 0 : v < -.32 ? 1 : 2 : v > .7 ? 6 : v > .32 ? 5 : 4];
 const css = c => typeof c == 'string' ? c : 'rgb(' + c.map(v => round(255 * pow(min(1, v * 1.25), 1 / 2.2))).join() + ')';
 const fieldsOf = g => lookFields().filter(f => f.group == g);
 const visible = f => !f.when || f.when(ME.ap);
@@ -50,7 +54,7 @@ function openCust(tab) {
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
   $('menu').classList.add('cz'); gearSync();
-  custUI(); statsReset(); statsUI();
+  custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 function closeCust() {
@@ -67,6 +71,7 @@ $('nm').onfocus = () => { MENU.view = 'face' };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
+  wantFeats();   // a look from outside: its own feats, not the ones chosen for the last one
   if ($('nm').value != ME.name && document.activeElement != $('nm')) $('nm').value = ME.name;
   const c = menuChar();
   if (c && c.ap !== ME.ap) { const st = c.ap.st; c.ap = ME.ap; if (st != ME.ap.st) menuEquip(c, ME.ap.st, true) }
@@ -75,11 +80,32 @@ function menuSync() {
 
 /* ---------- changing the look ---------- */
 const WIPE_GROUPS = ['clothing', 'hair', 'face'];
+const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? 2), 0, 5)]));
+/* The feats as you chose them. A body that gets fewer points takes some back (39-stats trimFeats); they are remembered
+   here, and in the store, so sliding back returns them. They belong to one look only: when the look is replaced from
+   outside this page (signing in, a newer one from the server), what was chosen for the old one is forgotten, with its Undo */
+function wantFeats() {
+  if (CUST.mine === ME.ap) return CUST.want;
+  const first = !CUST.mine, w = first && store.get('apw', null), f = featsOf(ME.ap);
+  CUST.mine = ME.ap; CUST.want = f; CUST.undo = [];
+  /* the page has just loaded: the remembered feats count if they are what this look was cut down from */
+  if (w && typeof w == 'object') { const full = featsOf(w), cut = trimFeats({...ME.ap, ...full}); if (FEATK.every(k => cut[k] == f[k])) CUST.want = full }
+  if (!first) store.set('apw', null);
+  return CUST.want;
+}
+/* a look made on this page, with the feats chosen for it */
+function ownAp(ap, want) { ME.ap = cleanAp(ap); CUST.want = want; CUST.mine = ME.ap; store.set('apw', want); saveAll() }
 function setAp(next, keys) {
-  const old = ME.ap;
-  if (performance.now() - CUST.pushT > 650) { CUST.undo.push(old); if (CUST.undo.length > 60) CUST.undo.shift() }
+  const old = ME.ap, was = {...old, want: {...wantFeats()}};
+  next = {...next};
+  /* another body with the same height: ap.h is the rig's own scale, which differs (39-stats tallOf) */
+  if ((next.sx > .5) != (old.sx > .5) && next.h === old.h) next.h = hOfTall(tallOf(old), next);
+  /* the body changed and the feats did not: start again from the feats you chose, and take back only what this body does not get */
+  let want = wantFeats();
+  if (FEATK.some(k => next[k] !== old[k])) want = featsOf(next); else Object.assign(next, want);
+  if (performance.now() - CUST.pushT > 650) { CUST.undo.push(was); if (CUST.undo.length > 60) CUST.undo.shift() }
   CUST.pushT = performance.now();
-  ME.ap = cleanAp(next); saveAll();
+  ownAp(next, want);
   const c = menuChar();
   if (c) {
     const ch = Object.keys(ME.ap).filter(k => ME.ap[k] !== old[k]);
@@ -100,28 +126,29 @@ function handOffer() {
 }
 function custUndo() {
   const a = CUST.undo.pop(); if (!a) return;
-  CUST.pushT = performance.now(); const old = ME.ap; ME.ap = cleanAp(a); saveAll();
+  CUST.pushT = performance.now(); const old = ME.ap; ownAp(a, a.want);
   const c = menuChar(); if (c) { if (old.st != ME.ap.st) menuSwapKit(ME.ap.st); c.ap = ME.ap; menuHeadGear(c) }
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
 const tabKeys = t => t == 'feats' ? FEAT.map(f => f[0]) : fieldsOf(t).map(f => f.k);
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
+const bodyTab = () => CUST.tab == 'body' || CUST.tab == 'feats';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', 'look'])[1].toLowerCase();
 function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
-  const r = randAp(), o = {...ME.ap};
-  if (CUST.tab == 'feats') for (const [k] of FEAT) o[k] = r[k];
+  const r = randAp(random, 1), o = {...ME.ap};
+  if (CUST.tab == 'feats' || CUST.tab == 'body') Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
   if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
-function custRandAll() { CUST.pushT = 0; setAp(randAp()); custUI(); if (typeof achGet == 'function') achGet('l_rand') }
+function custRandAll() { CUST.pushT = 0; setAp(randAp(random, 1)); custUI(); if (typeof achGet == 'function') achGet('l_rand') }
 function custMore(v) {
   v = v ?? !CUST.more; CUST.more = !!v;
   const m = $('cMore'); m.hidden = !v; $('bMore').setAttribute('aria-expanded', !!v);
   if (v) {
     $('bUndo').disabled = !CUST.undo.length;
-    $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+    custHead();
     if (DEV != 'touch') setTimeout(() => (m.querySelector('button:not(:disabled)') || m).focus({preventScroll: true}), 20);
   }
 }
@@ -130,9 +157,9 @@ function custAsk(k) {
   custMore(false);
   const t = tabName(), feats = CUST.tab == 'feats';
   const Q = {
-    rand: ['Randomize ' + (feats ? 'your feats' : 'your ' + t) + '?', 'Everything under ' + t + ' gets a new random pick. You can undo it.', 'Randomize', custRand],
+    rand: bodyTab() ? ['Randomize body and feats?', 'A new height, build, wits and feats. Your looks and clothes stay. You can undo it.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'Everything under ' + t + ' gets a new random pick. You can undo it.', 'Randomize', custRand],
     reset: ['Reset ' + (feats ? 'your feats' : 'your ' + t) + '?', 'Everything under ' + t + ' goes back to the start. You can undo it.', 'Reset', custReset],
-    all: ['Randomize your look?', 'Your whole look and your feats get new random picks. You can undo it.', 'Randomize', custRandAll],
+    all: ['Randomize the whole person?', 'Looks, clothes, body and feats all get new random picks. You can undo it.', 'Randomize', custRandAll],
   }[k];
   if (!Q) return;
   /* only ever on a yes: if the question cannot be shown, nothing changes */
@@ -145,19 +172,9 @@ $('bDice').onclick = () => custAsk('all');
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 
-/* ---------- nothing moves (owner message 105) ----------
-   Changing anything on this page only changes what its text and bars say: never the height of a row, of the page,
-   or where it is scrolled to. So a line whose words change is given the room of its longest wording from the start:
-   the longest versions sit in the same grid cell, unseen, and the shown one lies over them. The browser lays them
-   out like any text, so it holds at every width and text size. scripts/test-cust-still.mjs drags every slider and
-   presses every choice, and fails on any movement. */
-function steadyText(cls, longest) {
-  const box = el('div', 'steady ' + cls), show = el('span');
-  for (const t of new Set(longest)) { const g = el('i', null, t); g.setAttribute('aria-hidden', 'true'); box.append(g) }
-  box.append(show); box.show = show; return box;
-}
-/* the few longest of many wordings (the one with the most letters is not always the widest) */
-const longestOf = (L, n = 3) => [...new Set(L)].sort((a, b) => b.length - a.length).slice(0, n);
+/* Nothing moves (owner message 105): changing anything on this page only changes what its numbers and bars say, never the
+   height of a row or of the page, or where it is scrolled to. So a line whose words change is one line whatever it says.
+   scripts/test-cust-still.mjs drags every slider and presses every choice, and fails on any movement. */
 
 /* ---------- building the panel ---------- */
 function custUI() {
@@ -174,6 +191,8 @@ function custUI() {
   }
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
+  if (bodyTab()) d.append(ptsBar());
+  if (CUST.tab == 'body') d.append(readyUI());
   if (CUST.tab == 'feats') featsUI(d);
   else {
     /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,
@@ -202,7 +221,7 @@ function custUI() {
   custValues(); custMoreBelow();
 }
 function custHead() {
-  $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+  $('bRandT').textContent = 'Randomize ' + (bodyTab() ? 'body and feats' : tabName()); $('bResetT').textContent = 'Reset ' + tabName();
   $('bUndo').disabled = !CUST.undo.length;
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
@@ -225,11 +244,15 @@ function fieldUI(f) {
   if (f.type == 'slider') {
     r.classList.add('sl');
     const i = el('input'); i.type = 'range'; i.min = f.min; i.max = f.max; i.step = f.step || .01; i.setAttribute('aria-label', f.name);
-    const fmt = v => f.k == 'h' ? fmtHeight(HUMAN_H * v) : f.fmt ? f.fmt(v) : (v > 0 ? '+' : v < 0 ? '−' : '') + abs(v).toFixed(abs(f.max - f.min) > 3 ? 0 : 2).replace(/\.?0+$/, '') ;
-    i.oninput = () => { set(+i.value); val.textContent = fmt(+i.value) };
-    i.ondblclick = () => { set(AP0[f.k] ?? (f.min + f.max) / 2); custValues() };
+    const get = f.get || (ap => +(ap[f.k] ?? 0)), put = f.put || (v => v);
+    const fmt = f.fmt || (v => (v > 0 ? '+' : v < 0 ? '−' : '') + abs(v).toFixed(abs(f.max - f.min) > 3 ? 0 : 2).replace(/\.?0+$/, ''));
+    const show = v => { val.textContent = fmt(v); i.setAttribute('aria-valuetext', fmt(v)) };
+    /* the middle of a body slider is easy to hit: it catches the last little way */
+    const snap = v => f.mid != null && abs(v - f.mid) < (f.max - f.min) * .018 ? f.mid : v;
+    i.oninput = () => { const v = snap(+i.value); set(put(v, ME.ap)); show(v) };
+    i.ondblclick = () => { set(put(f.mid ?? AP0[f.k] ?? (f.min + f.max) / 2, ME.ap)); custValues() };
     r.append(i);
-    UPD.push(() => { const v = +(ME.ap[f.k] ?? 0); if (+i.value != v) i.value = v; val.textContent = fmt(v) });
+    UPD.push(() => { const v = get(ME.ap); if (snap(+i.value) != v && abs(+i.value - v) > 1e-9) i.value = v; show(v) });
   } else if (f.type == 'colour') {
     const w = el('div', 'sw'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = (f.opts || []).map((c, i) => {
@@ -252,6 +275,37 @@ function fieldUI(f) {
   }
   if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });
   return r;
+}
+/* ---------- the points, and people to start from ----------
+   The points this body gets to spend on feats (39-stats bodyPts) and how many are left, on one line that stays at the top
+   of Body and Feats. When a body gets fewer than you had spent, it says how many were taken back; the feats show which
+   ones (the hollow marks), and a body that gets them again brings them back */
+function ptsBar() {
+  const box = el('div', 'pbar'), n = el('b', 'pbn'), left = el('span', 'pbl');
+  left.setAttribute('role', 'status'); box.append(n, left);
+  UPD.push(() => {
+    const max = ptsOf(ME.ap), L = max - ptsUsed(ME.ap), want = wantFeats(), back = FEATK.reduce((s, k) => s + max0(want[k] - ME.ap[k]), 0);
+    const t = back ? back + ' taken back' : L > 0 ? L + ' left' : 'None left';
+    n.textContent = max + ' feat points'; if (left.textContent != t) left.textContent = t;
+    left.className = 'pbl' + (back || L > 0 ? ' some' : '');
+  });
+  return box;
+}
+const max0 = v => max(0, v);
+const DICE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>';
+/* ready-made people (39-stats BUILDS) and the dice: the first thing on Body, the quickest way to be someone */
+function readyUI() {
+  const g = el('div', 'ready'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Ready-made people');
+  const B = BUILDS.map(b => {
+    const c = el('button', null, b.n);
+    c.onclick = () => { CUST.pushT = 0; setAp(apOfBuild(b, ME.ap)) };
+    g.append(c); return {b, c};
+  });
+  const dice = (t, k) => { const b = el('button', 'dice'); b.innerHTML = DICE_IC; b.append(el('span', null, t)); b.setAttribute('aria-label', 'Random ' + t.toLowerCase()); b.onclick = () => custAsk(k); g.append(b) };
+  dice('Body', 'rand'); dice('Person', 'all');
+  /* the one you are right now, if you are one of them */
+  UPD.push(() => B.forEach(({b, c}) => { const a = apOfBuild(b, ME.ap); c.setAttribute('aria-pressed', FEATK.every(k => a[k] == ME.ap[k]) && abs(tallOf(a) - tallOf(ME.ap)) < .004 && abs(a.b - ME.ap.b) < .01 && abs(a.wi - (ME.ap.wi || 0)) < .01) }));
+  return g;
 }
 /* the start kit: a card per choice, its picture and its name */
 function kitField(f) {
@@ -296,7 +350,6 @@ const KIT_IC = {
 };
 /* feats: points added on top of the base, five at most in one thing */
 function featsUI(d) {
-  const full = 'No points left', left = steadyText('fleft', [full, FPTS + ' points left']); d.append(left);
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
     const t = el('div', 'fn'); t.append(el('b', null, n));
@@ -307,19 +360,16 @@ function featsUI(d) {
     r.append(t, minus, pts, v, plus); d.append(r);
     return {k, pts, v, minus, plus};
   });
-  const used = () => FEAT.reduce((s, f) => s + ME.ap[f[0]], 0);
   function bump(k, s) {
-    const u = used(), x = ME.ap[k] + s;
-    if (x < 0 || x > 5 || s > 0 && u >= FPTS) return;
+    const x = ME.ap[k] + s;
+    if (x < 0 || x > 5 || s > 0 && ptsUsed(ME.ap) >= ptsOf(ME.ap)) return;
     CUST.pushT = 0; setAp({...ME.ap, [k]: x});
   }
   UPD.push(() => {
-    const u = used(), L = FPTS - u;
-    left.show.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left' : full;
-    left.classList.toggle('done', L == 0);
+    const L = ptsOf(ME.ap) - ptsUsed(ME.ap), want = wantFeats();
     for (const r of rows) {
-      const v = ME.ap[r.k]; r.v.textContent = '+' + v;
-      [...r.pts.children].forEach((p, i) => p.className = i < v ? 'on' : '');
+      const v = ME.ap[r.k]; r.v.textContent = '+' + v; r.v.classList.toggle('was', v < want[r.k]);
+      [...r.pts.children].forEach((p, i) => p.className = i < v ? 'on' : i < want[r.k] ? 'was' : '');
       r.minus.disabled = v <= 0; r.plus.disabled = v >= 5 || L <= 0;
     }
   });

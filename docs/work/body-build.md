@@ -49,3 +49,44 @@ The page does not explain in words what height, build, wits, feats, ready-made p
 while the finger or mouse is still moving. See docs/work/show-stats.md. For this stream that means: no line of effects under a slider,
 no "taller: ...", no "good at / weak at" sentences, no reasons beside the points. The number of points simply changes. A ready-made
 person is a name and, when picked, the stats move. Anything a slider changes must be visible in a stat; if it is not, add the stat.
+
+## Built (how it works now)
+- Numbers: 39-stats.js only (`BODY_K` what each end of a slider does, `FEAT_K` what a feat point does, `PTS_K` points, `BUILDS` the
+  ready-made people, `TALL_SPAN` the height range). Everything else asks `statOf`, `sizeOf`, `eyeY`, `reachOf`, `handsOf`,
+  `scareK` (39c-body-sim.js).
+- True height is `tallOf(ap)` (1 = 1.76 m). `ap.h` for a woman is stored against a woman's smaller frame, so old looks stay as they were.
+- A look without `wi` was saved before wits: `cleanAp` gives it average wits and the build that draws the same shape (the ends of
+  the Build slider are now drawn further out, `shapeB`).
+- Wits for a player: sharp ears hear steps, breath and rustling louder, clearer and from further off (`earFor`, used by `sfx`), and
+  nothing is drawn. The arc on the side a noise came from is a setting (Accessibility, "See where sounds come from", `S.hear`), off
+  until someone turns it on. Plus nerve (aim, trembling, screams) and careful work. The woods have no footprints or tracks to notice yet.
+- Hiding: 53-sense (cover against the size of the body, times the hiding stat). Lying under the cabin's table hides small people.
+- Page: names and numbers only (message 108). One line for the points ("11 feat points", "2 left"), then the six ready-made people and
+  the dice, then Height, Build and Wits, one line each: all in sight at once on every screen (scripts/test-cust-points.mjs). What the
+  choices do is in "Your stats" (93b-stats-panel). Feats belong to the look they were chosen for (`wantFeats`): signing in, a newer
+  look from the server or Undo can never bring back or overwrite feats of another look.
+- Thin and heavy: 12b-build-shape.js adds what weight really does to the body model's two shapes when it loads (belly, seat, chest,
+  shoulders, limbs, neck, cheeks); clothes share those shapes. Tall people are lean for their height and short ones sturdier, with
+  heads nearer one size (`shapeOf`, `headScale`). Heavy arms hang outside the hips (11-rig). Leg and trunk lengths still scale as
+  one: another leg ratio would need its own skeleton.
+
+## Measured
+- After the stats panel and the modes were merged: 18 nights again, worth of all six .93 (Ghost) to 1.03 (Scout, Hunter) (scripts/test-builds.mjs).
+- Page: scripts/test-cust-still.mjs, no row, card or line moves on any tab (computer, phones upright and sideways, both text sizes).
+  Every stat keeps its line on the smallest phone too: lines that came and went with what you carry moved the whole panel there.
+- scripts/test-body-sim.mjs, crouched in tall grass 9 m from the creature: its eyes notice short / average / tall at 0 / .10 / .14 a
+  second, its heat sight at .11 / .23 / .30. Five seconds of running: 22.2 / 26.1 / 26.9 m. Six rounds loaded: 3.5 s unwary, 2.8 average,
+  2.2 sharp. Heat .62 small and thin, 1.37 big and heavy.
+- scripts/test-builds.mjs, 42 nights with all six ready-made people in each (1 = the average of the six): worth of All-rounder .99,
+  Scout 1.03, Tank 1.01, Runner 1.00, Ghost 1.01, Hunter .97 (staying alive .93 to 1.09, usefulness .94 to 1.07; luck about .06).
+- AI people: 86% near average height, very short 1.1%, very tall 2.6%.
+
+- Pictures from the woods (scripts/shots-body-night.mjs): in grass by night only the head and shoulders of a crouched short person
+  show and most of a tall one; on a log, a bench, in the creature's grip and in water every size sits right; in 1.4 m of water the
+  short are in to the neck, the tall to the waist. The creature's hands close at the chest at every height (checked in numbers too).
+
+## Clothes on every build
+- Done: every garment follows the drawn build to both of its ends (1.7 times the model's heavy or thin shape) and at every height; how is
+  in `docs/work/gear.md`, "How it is built". `scripts/test-outfit-fit.mjs` tests the ends: whoever moves SHAPE_END, the lean of tall people or
+  the height range runs `seat` and `spread` again.
+- The head bone is drawn up to 5% larger or smaller than the body's scale (`headScale`): mind collars and hoods that follow both chest and head.

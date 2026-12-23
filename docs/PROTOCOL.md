@@ -124,7 +124,7 @@ The host's page runs the night (`src/js/72-netsync.js`). About 20 times a second
   state (`st`) is sent only when the state changes and an animation (`a`) only when one starts or changes: pages run
   them on. A field that went away is sent as `null`. A player's own person also carries `iq` (the number of their
   newest input the host had) and `ia` (ms since it came).
-  What someone carries is all in their entry, and pages draw it on the body from that: `pk` (belt and pockets), `bs` (on the
+  What someone carries is all in their entry, and pages draw it on the body from that: `pk` (belt and pockets), `sh` (on the
   back), `nv` and `hm` (on the head), `gt` (torn straps, bits: 1 the sling, 4 and 8 the belt loops).
 - `k:1` marks a keyframe (everyone, every field): every 2 s, the first of a night or a new host, and after a `kf`.
 - Pages keep the snapshots in a jitter buffer and play them out a little behind the host: the delay is a snapshot
@@ -149,7 +149,9 @@ Measured with `scripts/net-lag.mjs` (phone links through `scripts/lib-netem.mjs`
 
 ## Accounts and friends
 Accounts are automatic (`server/social.js`): no sign-up, no email, no password. Every device gets one the first time it
-connects, and keeps its token in local storage. The account holds the name, look (`ap`), settings, a few totals, the
+connects, and keeps its token in local storage. (In a look, `h` height, `b` build, `wi` wits and the six feats decide what
+a person can do: the server clamps them to their ranges, `apIn` in social.js, and the host of a night cuts the feats down to
+the points that body gets, `cleanAp`. A look without `wi` means average wits.) The account holds the name, look (`ap`), settings, a few totals, the
 friends and the push subscriptions; `at` (when they last changed) decides which side is newer after signing in.
 
 | `acct` op | What |

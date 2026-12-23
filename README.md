@@ -43,6 +43,9 @@ node scripts/test-leave-live.mjs # the same with the server and three browsers: 
 node scripts/shots-leave.mjs # screenshots: the collapse of someone who leaves, frame by frame, and people frozen standing, crouched, lying and swimming
 node scripts/test-chat-server.mjs # server tests for game chat (adults only, nothing stored, personal details refused, the dead's chat kept among the dead), voice signalling, TURN credentials, friend messages, reports and bans
 node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
+node scripts/test-voice-latency.mjs # how long after you speak the others hear it, per mode and voice setting (RT=1 as root on a busy machine)
+node scripts/test-voice-idle.mjs  # voice when nobody talks: the microphone is on only while you hold, tap or have an open mic, silent connections cost next to nothing, three adults hear each other
+node scripts/test-voice-echo.mjs # voices from the speakers stay out of the microphone, and the echo-cancel loop runs only while needed (needs a PulseAudio null sink, see its top)
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
 node scripts/shots-chat-phone.mjs # screenshots: the age question, the chat panel and the mic on a phone
 node scripts/shots-chat-night.mjs # a night (desktop, phone sideways and upright): chat lines, the mic button, voice through leaving and coming back, the pause screen, a failed voice connection, a minor's People tab
@@ -58,6 +61,13 @@ node scripts/test-hands.mjs      # Node: a left-handed person is the exact mirro
 node scripts/test-tags.mjs       # the name tags people wear, by torch light, and the dead person's tag that turns to you
 node scripts/shots-worn.mjs      # screenshots: own gear first and third person, both hands; the creature tearing it off, frame by frame
 node scripts/shots-gear.mjs      # screenshots: every outer layer and the scarf from several sides, the things to find, belt and back (only=items poses=ground,belt)
+node scripts/shots-dark.mjs      # screenshots + measured luminance: clear moon, cloud edge, overcast, a cloud crossing the moon, the opening
+node scripts/shots-monster-sight.mjs # the creature's red night and heat sight, glare, goggle beams, its eyes at 2-60 m
+node scripts/measure-dark.mjs    # how far a person can be made out per light (looks=1: skin tone and clothes; dark=0..3)
+node scripts/test-darkness.mjs   # no browser: the night's clouds, the darkness setting, AI sight in that light, torches lit, night sight on
+node scripts/test-weather.mjs    # no browser: 200 nights of weather from their seeds, calm spells, roofs keep dry, hearing/sight/heat/torches follow it
+node scripts/shots-weather.mjs   # pictures of rain, storm, fog, wind and calm in the woods, indoors, on a roof, at a lake and in the creature's sight
+node scripts/test-shaders-node.mjs # no browser: the big shaders compile (needs glslangValidator)
 node scripts/test-show-stats.mjs # Node: plays every option of the character screen and fails when one changes the woods and no stat shows it
 node scripts/shots-show-stats.mjs # screenshots: your stats on every tab at six sizes; fails when a stat is cut off or out of sight
 node scripts/test-stats-feel.mjs # the character screen as a new player on a phone: a finger on a slider moves the stats, nothing covers them, marks fade as they are

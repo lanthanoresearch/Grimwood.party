@@ -420,7 +420,7 @@ function monWallHold(m) {
 /* the person in its hands is where its hands are: chest between them, feet hanging */
 function holdPlace(m, v) {
   monWallHold(m);
-  const c = holdPoint(m), h = (v.ap && v.ap.h) || 1;
+  const c = holdPoint(m), h = sizeOf(v);
   v.pos = [c[0], c[1] - 1.22 * h, c[2]]; v.yaw = m.yaw + PI; v.vel = [m.vel[0], m.vel[1], m.vel[2]]; v.ground = false;
 }
 function monHoldStep(m, I, dt) {

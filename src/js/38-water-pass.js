@@ -20,7 +20,7 @@ function buildWater() {
   if (WATER) { gl.deleteVertexArray(WATER.va); gl.deleteBuffer(WATER.vb); gl.deleteBuffer(WATER.ib); WATER = null }
   waterFlowMap();
   buildFalls();
-  WW.wind = (() => { const a = hsh(3, 7, 99) * TAU; return [cos(a), sin(a)] })();
+  WW.wind = WX.wd;/* the night's one wind (31-weather) */
   const v = [], ix = [], parts = [], o = {};
   const vert = (x, z, L) => {
     const w = waterSample(x, z, o, 1);
@@ -120,12 +120,12 @@ void main(){float r=length(vU);if(r>1.)discard;vec3 L=uAmU*2.+uSunC*.5;for(int i
  float a=smoothstep(1.,.3,r)*.55;o=vec4(L*a*vec3(.85,.9,.95),a*.4);}`;
 
 /* ---- the underwater view ---- */
-const WUND = `in vec2 v;out vec4 o;uniform sampler2D uSC,uSD,uSky,uSim;uniform mat4 uIVP;uniform vec3 uCam,uAmU,uSunC,uSunD;uniform float uL,uTime;uniform vec4 uSP;uniform int uNL;uniform vec4 uLP[8];uniform vec3 uLC[8];
+const WUND = `in vec2 v;out vec4 o;uniform sampler2D uSC,uSD,uSky,uSim;uniform mat4 uIVP;uniform vec3 uCam,uAmU,uSunC,uSunD;uniform float uL,uTime,uSkM;uniform vec4 uSP;uniform int uNL;uniform vec4 uLP[8];uniform vec3 uLC[8];
 vec3 skyR(vec3 r){r.y=max(r.y,0.);return textureLod(uSky,r.xz/(1.+r.y)*.5+.5,1.).rgb;}
 void main(){vec2 wob=vec2(sin(v.y*31.+uTime*1.9)+sin(v.y*13.-uTime*1.3),cos(v.x*27.+uTime*1.6))*.0025;vec2 uv=v+wob;float d=texture(uSD,uv).r;
  vec4 a=uIVP*vec4(uv*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w,r=P-uCam;float ts=d>=1.?1e4:length(r);r=normalize(r);
  vec3 Li=uAmU*1.4+uSunC*max(uSunD.y,0.)*.5;for(int i=0;i<uNL;i++){vec3 q=uLP[i].xyz-uCam;Li+=uLC[i]/(dot(q,q)+2.)*.3;}
- vec3 murk=vec3(.07,.13,.11)*Li*(.55+.45*smoothstep(-3.,0.,uCam.y-uL));
+ vec3 murk=vec3(.07,.13,.11)*Li*(.55+.45*smoothstep(-3.,0.,uCam.y-uL))*uSkM*uSkM;/* black water stays black however far the eyes have opened for the clouded night (31-weather WX.sk) */
  float tw=r.y>1e-4?(uL-uCam.y)/r.y:1e9;vec3 col;float path;
  if(tw<ts){vec3 H=uCam+r*tw;vec2 u=(H.xz-uSP.xy)/uSP.z;vec2 g=vec2(0);if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){float e=uSP.w/uSP.z;g=vec2(texture(uSim,u+vec2(e,0)).r-texture(uSim,u-vec2(e,0)).r,texture(uSim,u+vec2(0,e)).r-texture(uSim,u-vec2(0,e)).r)/(2.*uSP.w);}
   g+=vec2(sin(H.x*3.1+uTime*1.7),cos(H.z*2.7-uTime*1.4))*.03;vec3 N=normalize(vec3(-g.x,1.,-g.y));vec3 t=refract(r,-N,1.333);
@@ -158,13 +158,13 @@ function waterPass(S, R, LU, VP, cam, fr) {
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f); gl.viewport(0, 0, R.w, R.h);
   const IVP = M4.inv(VP), M = WW.M, ds = WW.ds;
-  const U = { uSky: T(WW.sky, 9), uSC: T(copy ? WW.cc : WW.sky, 10), uSD: T(copy ? WW.cd : WW.sky, 11), uSim: T(WW.sA, 12), uWN: T(WW.wn, 13), uWF: T(WW.wfm, 14),
-    uE1: T(WW.t1, 5), uE2: T(WW.t2, 6), uNo: T(TNoise, 2), uWFp: [WW.wfmW, 1 / WW.wfmW, 0, 0], uSP: [WW.K0 * ds, WW.L0 * ds, M * ds, ds], uWind: WW.wind, uWQ: q.wq,
+  const U = { uSky: T(WW.sky, 9), uRimL: T(rimLineTex(), 15), uSC: T(copy ? WW.cc : WW.sky, 10), uSD: T(copy ? WW.cd : WW.sky, 11), uSim: T(WW.sA, 12), uWN: T(WW.wn, 13), uWF: T(WW.wfm, 14),
+    uE1: T(WW.t1, 5), uE2: T(WW.t2, 6), uNo: T(TNoise, 2), uWFp: [WW.wfmW, 1 / WW.wfmW, 0, 0], uSP: [WW.K0 * ds, WW.L0 * ds, M * ds, ds], uWind: WX.wd, uWs: .1 + WXN.uW[2] * 2.2, uWQ: q.wq,
     uIVP: IVP, uRes: [R.w, R.h], uNF: [CAMN, CAMF], uHasC: copy ? 1 : 0, uSSR: q.ssr, uSSRn: q.ssr > .75 ? 32 : 24, uCau: q.cau, uEN: WW.N, uEdx: WW.dx,
     uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0, uDbg: WW.dbg || 0 };
   if (under) {
     gl.disable(gl.DEPTH_TEST);
-    fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
+    fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uMoC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uSkM: WX.sk, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
   } else {
     /* the rocks nearest the camera shape the flow around them */
     /* (phones shade only the 8 nearest: the loop runs for every water pixel; arrays kept between frames) */
@@ -206,7 +206,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
     const a = WW.spa.subarray(0, SPRAY.length * 8);
     SPRAY.forEach((d, i) => { const o = i * 8; a[o] = d.p[0]; a[o + 1] = d.p[1]; a[o + 2] = d.p[2]; a[o + 3] = d.s * smooth(d.life, d.life * .6, d.age); a[o + 4] = d.v[0]; a[o + 5] = d.v[1]; a[o + 6] = d.v[2]; a[o + 7] = 0 });
     gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(WW.psp.p); setU(WW.psp, { uVP: VP, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
+    gl.useProgram(WW.psp.p); setU(WW.psp, { uVP: VP, uCam: cam, uAmU: env.amU, uSunC: LU.uMoC, uSunD: LU.uSunD, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
     gl.bindVertexArray(WW.spva); gl.bindBuffer(gl.ARRAY_BUFFER, WW.spb); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, SPRAY.length); ST.dc++;
   }

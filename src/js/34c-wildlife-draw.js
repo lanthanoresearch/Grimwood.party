@@ -5,6 +5,9 @@
    Three levels of detail; nothing is posed or drawn past WILD_FAR. */
 const WILM_ = {buf: null, kinds: null, parts: [], P: null, D: null, H: null};
 const WILD_FAR = () => Q === QUAL.low ? 95 : 150;
+/* how many frames apart an animal is posed: d metres off, seen or not. Posing is what animals cost (a phone's processor
+   most of all), and nobody can tell for one 30 m off or behind your back. */
+const wilStride = (d, seen) => Q === QUAL.low ? (d > 45 || !seen ? 3 : d > 16 ? 2 : 1) : d > 90 || !seen && d > 12 ? 3 : d > 40 ? 2 : 1;
 const WILD_BIG = {
   m: {[WBN.nk1]: [1.38, 1, 1.20], [WBN.nk2]: [1.30, 1, 1.16]},
   fawn: {[WBN.nk1]: [.9, .86, .9], [WBN.nk2]: [.95, .84, .95], [WBN.head]: [1.16, 1.06, 1.16], [WBN.earL]: [1.1, 1.1, 1.1], [WBN.earR]: [1.1, 1.1, 1.1]},
@@ -32,7 +35,7 @@ void main(){
  A*=mix(1.,mix(1.14,.66,smoothstep(-.05,.95,gN.y)),step(.5,fur));float ao=mix(.35,1.,vAO)*mix(.55,1.,smoothstep(-.9,.5,gN.y));
  vec3 c=lit(vP,N,gN,A,R,ao,.22*fur,sp);
  /* soft edge: the outermost hairs catch the sky and any lamp behind */
- float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
+ float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*wxMoon(vP)*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
  o=vec4(c,1.);
 #endif
 }`;
@@ -65,15 +68,16 @@ function wilBuild() {
 
 /* poses the animals near the camera: what the mind says (34-wildlife) into what the body does */
 function wilRigs(dt) {
-  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = G.t;
+  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = G.t, D = CAMV.D || [0, 0, 0], cx = D[0], cz = D[2];   // D: the way the camera looks
   for (const g of WIL.g) {
     if (!g) continue; const stare = g.awake && g.D > 0 && t > g.tf && t < g.tf + g.D;
     for (const q of g.an) {
       const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (d > far + 15) { q.rig = null; continue }
       const K = WILD_SP[q.c.k]; let first = 0;
       if (!q.rig) { q.rig = new WildRig(q.c.k, {sc: q.c.sc, big: {...(WILD_BIG[q.c.sex] || {})}, leg: q.c.sex == 'fawn' ? 1.1 : 1, seed: g.i * 7 + q.a}); q.vy = o.yaw; first = 1; q.sk = 0 }
-      /* far ones at half the rate */
-      q.sk += dt; if (!first && d > 55 && (frameNo + q.a) % 2) continue; const h = min(q.sk || dt, .1); q.sk = 0;
+      /* far ones, and those behind the camera, less often; never more than a tenth of a second at once */
+      q.sk += dt; const sees = d < 6 || (o.x - cam[0]) * cx + (o.z - cam[2]) * cz > -2;
+      if (!first && q.sk + dt < .1 && (frameNo + q.a) % wilStride(d, sees)) continue; const h = min(q.sk || dt, .1); q.sk = 0;
       const flee = o.act == 'flee' && o.v > .3, dy = wrapA(o.yaw - q.vy), mx = (flee ? 7.5 : o.v > .05 ? 2.4 : 1.2) * h, oy = q.vy; q.vy += clamp(dy * (1 - exp(-(flee ? 12 : 5) * h)), -mx, mx);
       const late = h3(q.a, g.tf * 4 | 0, 3) * .6, up = stare && t > g.tf + late, R = q.rig, I = q.I = q.I || {gy: (x, z) => terrainH(x, z)};
       I.x = o.x; I.z = o.z; I.yaw = q.vy; I.v = o.v; I.flee = o.act == 'flee' && o.leg && o.leg.t1 - g.c > .8; I.yr = clamp((q.vy - oy) / max(h, .001), -4, 4);

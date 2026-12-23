@@ -25,17 +25,19 @@ const TIE_T = {own: 8.5, tq: 4.5, med: 5.5}, TIES = {own: 2, tq: 1, med: 4};
 /* what a swing with this (or with nothing) does to the creature, before strength; and how far a gun's shot counts */
 const hitMon = k => MON_MELEE[k] ?? WPN[k].d;
 const GUN_R = {revolver: 70, shotgun: 26};
-/* adds them to a person's stats (39-stats heroStats). kit: CARRY keys; str: strength as a share, 1 is average */
-function kitStats(out, ap, kit, str) {
+/* adds them to a person's stats (39-stats heroStats). kit: CARRY keys. The body counts here too: eyesight in how far you
+   make someone out, strength in the blow, the length of the arms in how far it gets, careful hands in how long a bandage takes */
+function kitStats(out, ap, kit) {
+  const st = k => out[k].total / 100, eyes = st('sight'), str = st('strength'), arms = st('reach'), hands = st('hands');
   const put = (k, base, total) => { out[k] = {...KIT_STATS.find(d => d.k == k), base, feat: 0, body: 0, kit: total - base, total} };
   const has = k => kit.includes(k), sim = kit.map(k => CARRY_TO[k] || k);
   /* what the Attack button swings: a decoy is set down instead, so with one in hand it is still your fists */
   const w = sim.find(k => WPN[k] && k != 'decoy' && k != 'tq') || 'none', gun = GUNS[w], light = sim.find(k => LIGHTK[k]);
-  put('night', nightReach(0), nightReach(has('nvg'), light));
+  put('night', nightReach(0), nightReach(has('nvg'), light, eyes));
   /* the blow: with a gun too, because you set out with it empty and swing it until you find something to load it with.
      What it does once it is loaded stands on lines of its own */
   put('hit', hitMon('none'), hitMon(w) * str);
-  put('far', WPN.none.r, WPN[w].r);
+  put('far', WPN.none.r, WPN[w].r * arms);
   put('shot', 0, gun ? MON_GUN[w] : 0);
   put('range', 0, gun ? GUN_R[w] : 0);
   put('mag', 0, gun ? gun.cap : 0);
@@ -43,5 +45,5 @@ function kitStats(out, ap, kit, str) {
   put('glow', 0, (light == 'torch' ? TORCH_T : light ? FLASH_T : 0) / 60);
   put('lure', 0, has('decoy') ? DECOY_T / 60 : 0);
   put('ties', TIES.own, TIES.own + (has('tq') ? TIES.tq : 0) + (has('med') ? TIES.med : 0));
-  put('tie', TIE_T.own, has('med') ? TIE_T.med : has('tq') ? TIE_T.tq : TIE_T.own);
+  put('tie', TIE_T.own, (has('med') ? TIE_T.med : has('tq') ? TIE_T.tq : TIE_T.own) / hands);
 }

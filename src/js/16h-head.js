@@ -29,17 +29,16 @@ function lipRow() {
   U.sort((a, b) => a[0] - b[0]); L.sort((a, b) => b[0] - a[0]);
   return {jaw, up: U.slice(0, 6).map(q => q[1]), lo: L.slice(0, 6).map(q => q[1])};
 }
-/* the weights of the shape morphs for a look, as the shader gets them (12-human drawChars) */
-const morphOf = A => [A.sx ? 1 : 0, A.b || 0, 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7];
 /* the shape part of a look's key: people of the same shape share what is grown on them */
-const shapeKey = A => [A.sx ? 1 : 0, round((A.b || 0) * 6), A.str ?? 2, (A.ol | 0) || A.sc ? 1 : 0, faceKey(A)].join('_');
+const shapeKey = A => [A.sx ? 1 : 0, round(shapeOf(A) * 6), faceWorn(A) ? 1 : 0, A.str ?? 2, (A.ol | 0) || A.sc ? 1 : 0, faceKey(A)].join('_');
 /* the head and body of a look: {P positions, D dressed positions (hair falls over the clothes), N, J joints, eyes, land} */
 function headShape(A) {
   const H = headFacts(), nv = H.nv, dv = new DataView(HUM.cpu.mor.buffer, HUM.cpu.mor.byteOffset), f = new Float32Array(HUM.cpu.vtx.buffer, HUM.cpu.vtx.byteOffset, nv * HUMV / 4), W = HUMV / 4;
-  const [w0, b, , w3] = morphOf(A), w1 = max(b, 0), w2 = max(-b, 0), P = new Float32Array(nv * 3), D = new Float32Array(nv * 3), thick = (A.ol | 0) || A.sc ? .03 : .01, neck = HJ.nec[1];
+  const [w0, B, worn, w3] = morphOf(A), P = new Float32Array(nv * 3), D = new Float32Array(nv * 3), thick = (A.ol | 0) || A.sc ? .03 : .01, neck = HJ.nec[1];
   const ed = {L: [0, 0, 0, 0], R: [0, 0, 0, 0]}, fd = faceDelta(A);   // (16b-face)
   for (let i = 0; i < nv; i++) {
     const body = smooth(neck + .04, neck - .04, f[i * W + 1]) * thick;
+    const b = B * (1 - worn * smooth(1.535, 1.56, f[i * W + 1])), w1 = max(b, 0), w2 = max(-b, 0);   // (a face under something worn keeps its own size: 12b, as in the shader)
     for (let k = 0; k < 3; k++) {
       const o = i * 30 + k * 2, d = (dv.getInt16(o, true) * w0 + dv.getInt16(o + 6, true) * w1 + dv.getInt16(o + 12, true) * w2 + dv.getInt16(o + 18, true) * w3) * 1e-4 + (fd ? fd[i * 3 + k] : 0);
       const x = P[i * 3 + k] = f[i * W + k] + d; D[i * 3 + k] = x + H.N[i * 3 + k] * body;

@@ -24,7 +24,7 @@ const MIR_AP = new WeakMap();
 function mirPerson(e) {
   const v = Object.create(e), A = a => a == null ? a : -a; let ap = MIR_AP.get(e.ap); if (!ap) MIR_AP.set(e.ap, ap = {...e.ap, lh: 0});
   v.mir = 1; v.ap = ap; v.pos = mirP(e.pos); v.vel = mirP(e.vel); v.yaw = -e.yaw; v.look = A(e.look); v.gy = A(e.gy); v.lie = A(e.lie); v.balA = A(e.balA); v.bms = A(e.bms);
-  v.fallK = mirP(e.fallK); v.kp = mirP(e.kp); v.hd2 = mirP(e.hd2); v.useP = mirP(e.useP); v.go = mirP(e.go); v.gtr = mirP(e.gtr); v.sv = mirP(e.sv); v.seat = Array.isArray(e.seat) ? mirP(e.seat) : e.seat;
+  v.fallK = mirP(e.fallK); v.kp = mirP(e.kp); v.hd2 = mirP(e.hd2); v.useP = mirP(e.useP); v.go = mirP(e.go); v.gtr = mirP(e.gtr); v.sv = mirP(e.sv); v.seat = Array.isArray(e.seat) ? [-e.seat[0], e.seat[1], e.seat[2], A(e.seat[3])] : e.seat;
   v.wsc = mirP(e.wsc); v.hold = mir2(e.hold); v.brk = mir2(e.brk); v.limb = mir2(e.limb); v.wound = mir2(e.wound); v.cut = mir2(e.cut);
   if (e.an) { v.an = {}; for (const k in e.an) v.an[k] = Array.isArray(e.an[k]) ? mirP(e.an[k]) : e.an[k] }
   if (e.brb && e.brb.g) v.brb = {...e.brb, g: mirP(e.brb.g), dir: mirP(e.brb.dir)};

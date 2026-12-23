@@ -1,5 +1,6 @@
 // What is stored shows, tears off and is found again (docs/work/worn-gear.md), in the real simulation without a browser.
 // node scripts/test-worn-gear.mjs
+import {readFileSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
 const g = await bootNode({role: 'h', seed: 5}), {ev} = g, bad = [];
 const need = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad.push(t) };
@@ -42,6 +43,23 @@ ev(`for(let s=0;s<300;s++)itemsStep(1/30);takeItem(__h,G.items.find(i=>i.k=='sho
 /* what everyone else gets: a whole state and a delta carry it, and someone who joins late sees the same */
 ev(`kit(__h);__h.gt=5;window.__w=JSON.parse(JSON.stringify(packEnt(__h)));__h.pk=null;__h.back=__h.helm=null;__h.gt=0;unpack(__w,1);0`);
 need(ev(`__h.pk.med==2&&__h.pk.tq==2&&__h.back.k=='shotgun'&&__h.helm.k=='helm'&&__h.gt==5`), 'saved, sent and read back whole');
+
+/* and it poses there: every kind of gear, sent through the wire to another page's person with a rig of its own, right and left
+   handed, alive and dead. No joint may ever be anything but a number, and nothing in the entry may be written twice */
+const src = readFileSync(new URL('../src/js/70-net.js', import.meta.url), 'utf8').split('\n').find(l => l.startsWith('function packEnt'));
+{ const keys = t => { const o = []; let d = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if ('{[('.includes(c)) d++; else if ('}])'.includes(c)) d--; else if (d == 0 && (i == 0 || t[i - 1] == ',')) { const m = /^(\w+):/.exec(t.slice(i)); if (m) o.push(m[1]) } } return o };
+  const lit = at => { const i = src.indexOf('{', at); let d = 0, j = i; for (; j < src.length; j++) { if ('{[('.includes(src[j])) d++; else if ('}])'.includes(src[j]) && !--d) break } return keys(src.slice(i + 1, j).replace(/\/\*.*?\*\//g, '')) };
+  const base = lit(src.indexOf('const o=')), mon = lit(src.indexOf('Object.assign(o,')), hun = lit(src.lastIndexOf('Object.assign(o,'));
+  const twice = [mon, hun].flatMap(q => { const l = [...base, ...q]; return l.filter((k, i) => l.indexOf(k) != i) });
+  need(base.length > 20 && mon.length > 15 && hun.length > 30 && !twice.length, 'no field of a person is written twice: ' + (twice.join(' ') || base.length + mon.length + hun.length + ' fields')) }
+ev(`window.o2=G.ents.find(e=>!e.mon&&e!==__h);window.twin=(lh,set,dead)=>{const o=o2;o.state='ok';o.life=maxLife(o);o.ap=cleanAp({...o.ap,lh});o.lt=o.tool=o.back=o.helm=o.nvg=null;o.pk={med:0,tq:0,rv:0,sg:0};o.gt=0;o.bmp=.4;o.bms=1;eval(set);refreshHold(o);
+ const c=mkHunter0({id:o.id,ap:o.ap,name:o.name});c.rig=new Rig(false);const i=G.ents.indexOf(o),get=()=>{const w=JSON.parse(JSON.stringify(packEnt(o)));G.ents[i]=c;unpack(w,1);G.ents[i]=o};
+ for(let n=0;n<40;n++){if(n==20&&dead){o.state='dead';o.life=0;o.fallK=[0,.3,1]}get();T0+=.05;c.rig.update(c,.05,(x,z)=>terrainH(x,z));wornGear(c,[]);const W=c.rig.w;for(const k in W)if(Array.isArray(W[k])&&W[k].some(v=>typeof v!='number'||v!==v))return k+' at step '+n;for(const v of c.rig.B)if(v!==v)return 'bones at step '+n}
+ return (!!o.back==!!(c.back&&c.back.k==o.back.k)&&c.bms===1?'':'not the same')};0`);
+const LOADS = {nothing: '', torch: "o.lt={id:1,k:'torch',fuel:99,lit:1}", flashlight: "o.lt={id:1,k:'flash',fuel:99,lit:1}", ...Object.fromEntries(['stick', 'rock', 'bar', 'axe', 'fork', 'revolver', 'shotgun', 'decoy', 'tq'].map(k => [k + ' in hand', `o.tool={id:2,k:'${k}',ammo:2}`])),
+  'belt full': 'o.pk={med:2,tq:2,rv:20,sg:7}', 'gun slung': "o.back={id:3,k:'shotgun',ammo:2}", helmet: "o.helm={id:4,k:'helm'}", goggles: "o.nvg={id:5,k:'nvg'}", 'torn straps': 'o.gt=13', 'all of it': "o.pk={med:2,tq:2,rv:20,sg:7};o.back={id:3,k:'shotgun',ammo:2};o.helm={id:4,k:'helm'};o.tool={id:2,k:'axe'};o.gt=8"};
+const broken = []; for (const n in LOADS) for (const lh of [0, 1]) for (const dead of [0, 1]) { const r = ev(`twin(${lh},${JSON.stringify(LOADS[n])},${dead})`); if (r) broken.push(`${n}${lh ? ', left' : ''}${dead ? ', dead' : ''}: ${r}`) }
+need(!broken.length, 'every load, sent to another page, poses there with a whole skeleton' + (broken.length ? ': ' + broken.join('; ') : ' (' + Object.keys(LOADS).length + ' loads, both hands, alive and dead)'));
 
 /* taken from a body, one at a time */
 ev(`window.__o=G.ents.find(e=>!e.mon&&e!==__h);kit(__o);__o.state='dead';__o.life=0;__o.pos=[__h.pos[0]+.9,__h.pos[1],__h.pos[2]];__o.yaw=0;__o.fallK=[0,.3,1];up(__o,60);__h.pk={med:0,tq:0,rv:0,sg:0};__h.back=__h.helm=__h.tool=__h.lt=null;__h.yaw=__h.look=PI/2;__h.state='ok';refreshHold(__h);G.items.length=0;0`);

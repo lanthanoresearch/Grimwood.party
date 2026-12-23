@@ -39,7 +39,7 @@ button:disabled{cursor:default}
 /* the strip scrolls, so it clips: the focus ring is drawn inside the tab */
 .ctabs button:focus-visible{outline-offset:-3px;border-radius:5px}
 .ctabs button[aria-selected=true]{color:var(--ink);border-color:var(--em)}.ctabs button:hover{color:var(--ink)}
-.cbody{flex:1;overflow-y:auto;padding:8px 18px 18px;display:grid;align-content:start;gap:4px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
+.cbody{flex:1;overflow-y:auto;padding:var(--cpt,8px) 18px 18px;display:grid;align-content:start;gap:4px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
 /* more below: the list fades out at the foot of the panel */
 .cpanel::after{content:"";position:absolute;left:var(--fadeL,0px);right:0;bottom:0;height:calc(46px + var(--sb));background:linear-gradient(rgba(6,8,7,0),rgba(6,8,7,.94) 80%);pointer-events:none;opacity:0;transition:opacity .2s}.cpanel.below::after{opacity:1}
 .cbody>*{animation:up .3s var(--ease) both}.cbody>*:nth-child(2){animation-delay:.03s}.cbody>*:nth-child(3){animation-delay:.06s}.cbody>*:nth-child(4){animation-delay:.09s}.cbody>*:nth-child(n+5){animation-delay:.12s}
@@ -50,9 +50,18 @@ button:disabled{cursor:default}
 .csub{margin:14px 0 2px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
 .cf{display:grid;gap:9px;padding:12px 0;border-bottom:1px solid rgba(236,229,214,.08)}
 .cfh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--dim);font-size:15px}.cfv{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
-/* text that changes while you drag: its longest wordings hold the room (93-customize steadyText), so nothing moves */
-.steady{display:grid}.steady>*{grid-area:1/1;font-style:normal;min-width:0}.steady>i{visibility:hidden}
 .cfv{min-width:4ch;text-align:right}.cfv::before{content:'\200b'}/* an empty value still holds its line */
+/* the points (93-customize ptsBar): one line at the top of Body and Feats that stays while the list scrolls under it. Its top
+   sits on the very edge of the list (--cpt is the list's own padding), so nothing ever shows above it */
+.pbar{position:sticky;top:calc(-1*var(--cpt,8px));z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:calc(-1*var(--cpt,8px)) -18px 0;padding:11px 18px 9px;background:#090b0a;border-bottom:1px solid rgba(236,229,214,.14);white-space:nowrap;line-height:1.25}
+.pbn{font:400 19px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}.pbl{flex:1;text-align:right;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}.pbl.some{color:var(--amber)}
+/* ready-made people and the dice (readyUI): two short rows of names */
+.ready{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 0 6px}
+.ready button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 4px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:14.5px;line-height:1.1;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.ready button:hover{border-color:rgba(232,105,43,.7)}.ready button[aria-pressed=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
+.ready .dice{border-style:dashed}.ready svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--em);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* a slider is one line: its name, itself, its value. The three that shape a body are in sight together */
+.cf.sl{grid-template-columns:3.4em minmax(0,1fr) 5.4em;align-items:center;gap:12px;padding:7px 0;font-size:15px}.cf.sl .cfh{display:contents}.cf.sl .cfl{color:var(--dim)}.cf.sl input{grid-area:1/2;height:36px;margin:0;min-width:0}.cf.sl .cfv{grid-area:1/3;font-size:1em;white-space:nowrap}
 .cf.off>:not(.cfh),.cf.off .cfl{opacity:.32}.cf.off .cfv{color:var(--dim)}
 .hands{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:260px}.hands button{height:58px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);display:grid;place-items:center;transition:background .15s,border-color .15s}.hands svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.hands button:hover{border-color:rgba(232,105,43,.7)}.hands button[aria-checked=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -73,11 +82,10 @@ button:disabled{cursor:default}
 .kc svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--dim)}
 .kc b{font:400 18px/1.15 var(--serif)}
 .kc:hover{border-color:rgba(232,105,43,.6)}.kc[aria-checked=true]{border-color:var(--em);background:rgba(232,105,43,.12)}.kc[aria-checked=true] svg{color:var(--em)}
-.fleft{padding:12px 14px;margin:8px 0 4px;border-radius:6px;background:rgba(232,105,43,.12);color:#ffd9b8;font-size:15px}.fleft.done{background:var(--card);color:var(--dim)}
 .feat{display:grid;grid-template-columns:1fr 38px auto 34px 38px;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid rgba(236,229,214,.08)}
 .fn b{font:400 18px/1.1 var(--serif)}
 .fb{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);font-size:22px;line-height:1;background:rgba(0,0,0,.3)}.fb:hover:not(:disabled){border-color:var(--em);color:var(--em)}.fb:disabled{opacity:.3}
-.pips{display:flex;gap:3px}.pips i{width:9px;height:16px;border-radius:2px;background:rgba(236,229,214,.14);transition:background .2s}.pips i.on{background:var(--em)}
+.pips{display:flex;gap:3px}.pips i{width:9px;height:16px;border-radius:2px;background:rgba(236,229,214,.14);transition:background .2s}.pips i.on{background:var(--em)}/* a point the body took back */.pips i.was{background:none;box-shadow:inset 0 0 0 1.5px var(--amber)}
 .fv{font:400 20px/1 var(--serif);color:var(--em);text-align:center;font-variant-numeric:tabular-nums}
 .cfoot{display:flex;gap:8px;padding:10px 18px 0;border-top:1px solid var(--line)}
 .cfoot .sm{flex:1;min-height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;white-space:nowrap}
@@ -88,9 +96,9 @@ button:disabled{cursor:default}
 .spanel{--rmax:28px;--sf:14px;--room:calc(100dvh - 76px - var(--st) - var(--sb));position:absolute;right:calc(18px + var(--sr));top:50%;transform:translateY(-50%);width:min(290px,26vw);overflow:hidden;pointer-events:auto;padding:14px 16px 12px;border-radius:10px;background:var(--pan2);border:1px solid rgba(236,229,214,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:slideR .5s .08s var(--ease) both}
 :root.tx2 .spanel{--rmax:31px;--sf:16px;width:min(310px,27vw)}
 .spanel h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin-bottom:8px}
-#stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,21)));display:grid;grid-auto-rows:var(--rh)}
+#stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,23)));display:grid;grid-auto-rows:var(--rh)}
 /* whole pixels, so every line sits the same */
-@supports(width:round(down,1.5px,1px)){#stats{--rh:min(var(--rmax),round(down,calc(var(--room)/var(--n,21)),1px))}}
+@supports(width:round(down,1.5px,1px)){#stats{--rh:min(var(--rmax),round(down,calc(var(--room)/var(--n,23)),1px))}}
 .st{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:minmax(0,1fr) auto;column-gap:7px;align-items:center;padding:0 6px calc(var(--rh)*.14);margin:0 -6px;border-radius:5px;white-space:nowrap;line-height:1;font-size:min(var(--sf),calc(var(--rh)*.66));transition:background .25s}
 .stv{font:400 1.1em/1 var(--serif);font-variant-numeric:tabular-nums;text-align:right;transition:color .25s}
 /* what a change did (.on): a tick or a cross and the amount, then it fades as it is; .good and .bad are only its colour */
@@ -227,12 +235,16 @@ button:disabled{cursor:default}
  .cpanel{top:auto;width:100%;height:47dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:19px;--sf:13.5px}
- .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,11),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
- /* a short phone: a little more of the screen for the person */
- @media(max-height:700px){.cpanel{height:42dvh}.spanel{--rmax:17px}:root.tx2 .spanel{--rmax:18px;--sf:12.6px}#stats{column-gap:6px}.st{column-gap:4px}}
- /* a slider is one line (its name, itself, its value), so Height and Build are both in sight as the sheet opens */
- .cf.sl{grid-template-columns:3.6em minmax(0,1fr) 3.6em;align-items:center;gap:12px;padding:5px 0;font-size:15px}.cf.sl .cfh{display:contents}.cf.sl input{grid-area:1/2;height:38px;margin:0}.cf.sl .cfv{grid-area:1/3}
- .cbody[data-tab=body]{padding-top:4px}
+ .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
+ .cbody{--cpt:4px}.cf.sl{padding:2px 0}.cf.sl input{height:34px}.pbar{padding:6px 18px 5px}.ready{padding:8px 0 3px}.ready button{min-height:36px}
+ @media(max-width:380px){.ready button{font-size:13px;gap:4px}.ready svg{width:15px;height:15px}.std svg{display:none}}
+ /* a short phone: closer lines in your stats (all of them, always: lines that come and go would move the panel), a taller
+    list, and the ready-made people in one row that slides, so the three sliders and the person all fit */
+ @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}#nm,.chead .ic{height:40px}.ctabs button{min-height:40px}
+  .spanel{--rmax:clamp(12.5px,2.35dvh,15px)}:root.tx2 .spanel{--rmax:clamp(13.5px,2.5dvh,16px);--sf:12.6px}
+  .st{font-size:min(var(--sf),calc(var(--rh)*.82))}
+  .ready{display:flex;flex:none;min-height:42px;gap:6px;margin:0 -18px;padding:4px 18px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.ready::-webkit-scrollbar{display:none}.ready button{flex:none;padding:0 11px}
+  .cf.sl input{height:32px}.cf.sl{padding:0}.pbar{padding:3px 18px 2px}}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
  .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}

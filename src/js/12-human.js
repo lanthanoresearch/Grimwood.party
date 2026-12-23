@@ -112,6 +112,7 @@ function parseHuman(buf) {
   if (!H.femFixed) femFix(vtx, mor, nv);
   jawFix(vtx, mor, nv);
   mouthFix(vtx, nv);
+  buildShape(vtx, mor, nv);   // what thin and heavy look like (12b-build-shape)
   fold18(vtx, nv);
   /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
   HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
@@ -169,7 +170,8 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
-    if (e.mon) { withFur(P, K, e, F => drawMonster(e, F, main, d)); continue }
+    const wx = main ? wxBody(e) : 0; if (main) setU(P, {uRw: wx});
+    if (e.mon) { withFur(P, K, e, F => { if (main) setU(F, {uRw: wx}); drawMonster(e, F, main, d) }); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
@@ -204,7 +206,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
     /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
     const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e), uGr: hangGround(r)}); if (named) setU(P, tagUni(e, A, 1)); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; if (named) setU(P, TAG_OFF); setU(P, {uKind: 0}) };
-    const hair = part => { if (grown && !hide) withFur(P, K, e, F => drawHair(e, A, grown, F, main, d, HL.hs, HL.bd, HL.brows), part) };
+    const hair = part => { if (grown && !hide) withFur(P, K, e, F => { if (main) setU(F, {uRw: wx}); drawHair(e, A, grown, F, main, d, HL.hs, HL.bd, HL.brows) }, part) };
     if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); hair([2, 0, 0, 0]); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
@@ -214,4 +216,4 @@ function drawChars(P, vp, f, LU, cam, ents) {
   if (lace) fenced('laces', () => laceDraw(LU, vp, cam, ents, f));   // necklaces, slings and belts of everyone (15s-worn-fit)
 }
 /* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
-function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }
+function swayOf(e) { const v = e.vel || [0, 0, 0], p = e.pos || v, w = wxUnder(p) ? 0 : wxGust(p[0], p[2]), g = 2.2 * w/* loose cloth and fur stream in the wind too (31b) */, x = v[0] - WX.wd[0] * g, z = v[2] - WX.wd[1] * g; return [x, v[1], z, clamp(hypot(x, v[1], z) / 6)] }
