@@ -59,7 +59,7 @@ function snowCore(x, z, ny) {
   }
   sh = min(1, sh);
   d = (d * (1 - .55 * sh) + dr * (1 - .3 * sh)) * (1 - .72 * smooth(.15, .6, tr)) * (1 - .62 * smooth(.2, .7, rd)) * (1 - wet) * smooth(.6, .84, ny) * cut;
-  if (abs(x) + abs(z) > WORLD_R - 60) d *= smooth(-3, -10, rimDist(x, z));   // the last steps before the drop are swept bare
+  if (abs(x) + abs(z) > WORLD_R - 60) d *= .25 + .75 * smooth(-1, -7, rimDist(x, z));   // the last steps before the drop are swept thin
   return d < .004 ? 0 : d;
 }
 /* how deep the snow lies on the ground at a place (0 in summer) */

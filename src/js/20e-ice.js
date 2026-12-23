@@ -44,7 +44,7 @@ const ICE_LOOK = `
   float air=smoothstep(.62,.8,texture(uNo,p*1.7).r)*.3*far;
   vec3 gN_=vec3(0,1,0),t_=texture(uNo,p*.7).rgb-.5,Ni=normalize(vec3(t_.x*.5*sn+t_.z*.03,1.,t_.y*.5*sn-t_.x*.03));
   vec3 A_=mix(vec3(.105,.135,.15)+.22*cr+.1*air,snowC(vP),max(sn,.7*lip));
-  vec3 ci=lit(vP,Ni,gN_,A_,mix(.22,.8,sn),1.,0.,mix(.35,.05,sn));
+  vec3 ci=lit(vP,Ni,gN_,A_,mix(.22,.8,sn),1.,0.,mix(.35,.05,sn));ci=snowSees(ci,sn);
   float body=clamp(max(max(sn,.75*lip),.2+.5*cr+.4*air),0.,1.);
   col=mix(col,mix(col*.8,ci,body),ic);alpha=max(alpha,ic*max(body,.75));}
 #endif

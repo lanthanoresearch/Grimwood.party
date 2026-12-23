@@ -253,7 +253,7 @@ void main(){vec3 G=normalize(vN),F=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(F,
  /* the top */
  if(up>.01){vec3 M;float ab=vO;vec3 q=rimRock(vP.xz,G,ab,M);A=mix(A,q,up);N=normalize(mix(N,M,up));ao=mix(ao,ab,up);R=mix(R,.88,up);}
 #ifdef WINTER
- {float q=texture(uNo,vP.xz*.13+vP.y*.09).r,q2=texture(uNo,vP.xz*.7+vP.y*.5).g,k=smoothstep(.42,.7,G.y+(q-.5)*.6+(q2-.5)*.3);A=mix(A,snowC(vP),k);N=normalize(mix(N,G,k*.6));R=mix(R,.75,k);ao=mix(ao,max(ao,.7),k);}
+ {float q=texture(uNo,vP.xz*.13+vP.y*.09).r,q2=texture(uNo,vP.xz*.7+vP.y*.5).g,k=smoothstep(.42,.7,G.y+(q-.5)*.6+(q2-.5)*.3);/* blown thin on the lip */k*=mix(1.,smoothstep(.40,.62,q2*.6+q*.4),.75*smoothstep(.80,.95,G.y));A=mix(A,snowC(vP),k);N=normalize(mix(N,G,k*.6));R=mix(R,.75,k);ao=mix(ao,max(ao,.7),k);}
 #endif
  o=vec4(lit(vP,N,G,A,R,ao,0.,.05),1.);}`;
 /* draw what is in view; one new piece a frame (all of them at once at the start of a night). Called from renderScene */

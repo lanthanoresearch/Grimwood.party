@@ -33,7 +33,8 @@ const FN = `(()=>{const g=(x,z,h=1.65)=>[x,terrainH(x,z)+h,z],near=f=>REGL.filte
   camp:()=>st('camp',6,4.5,.6),wreck:()=>st('wreck',4.5,4,.6),lamp:()=>st('lamp',5,5,1.4),cabin:()=>st('cabin',6,8.5,1.8),barn:()=>st('barn',10,13,2.6),
   inside:()=>{const r=near(r=>r.S&&r.t=='cabin')[0]||near(r=>r.S&&r.t=='barn')[0],[x,z]=toW(r,.3,-.6),[a,b]=toW(r,-.1,9);return{c:[x,r.h+1.7,z],a:[a,r.h+1.2,b]}},
   river:()=>reach((R,i)=>R.V[i]<1.1&&max(R.WL[i],R.WR[i])<7,1.6,1.7,9),rapids:()=>reach((R,i)=>R.V[i]>2.6,1.8,1.7,5),
-  pond:()=>{for(let k=0;k<9e3;k++){const a=k*2.4,d=20+k*.045,x=cos(a)*d,z=sin(a)*d;if(waterAt(x,z)==null)continue;let n=0;for(let q=0;q<12;q++)if(waterAt(x+cos(q*.52)*7,z+sin(q*.52)*7)!=null)n++;if(n==12)for(let q=0;q<12;q++)for(let e=8;e<30;e++){const X=x+cos(q*.52)*e,Z=z+sin(q*.52)*e;if(waterAt(X,Z)==null&&tn(X,Z)>2)return{c:g(X,Z,1.7),a:[x,waterAt(x,z),z]}}}},
+  pond:()=>{for(const Q of PONDS.slice().sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z)))for(let q=0;q<40;q++){const e=Q.R+2+q*.15,X=Q.x+cos(q*2.4)*e,Z=Q.z+sin(q*2.4)*e;if(waterAt(X,Z)==null&&tn(X,Z)>1.5&&terrainH(X,Z)-Q.L<2.5)return{c:g(X,Z,1.7),a:[Q.x,Q.L,Q.z]}}return null},
+  walked:()=>P.tracks(),
   bridge:()=>{const S=SPANS.slice().sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0],d=S.hl+4.5,x=S.x-S.s*d+S.c*2.2,z=S.z-S.c*d-S.s*2.2;return{c:g(x,z,1.7),a:[S.x,S.y0,S.z]}},
   log:()=>{const l=NLOGS.concat(RLOGS).sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0],d=[l.b[0]-l.a[0],l.b[2]-l.a[2]],L=hypot(...d),x=l.a[0]-d[0]/L*2.5+d[1]/L*1.6,z=l.a[2]-d[1]/L*2.5-d[0]/L*1.6;return{c:g(x,z,1.7),a:[l.x,l.a[1],l.z]}},
   cliff:()=>{const C=CLIFFS[0]||null;if(!C)return null;for(let k=0;k<60;k++){const a=k*.7,x=C.x+cos(a)*(C.R+14),z=C.z+sin(a)*(C.R+14);if(abs(terrainH(x,z)-terrainH(C.x+cos(a)*(C.R-6),C.z+sin(a)*(C.R-6)))>5&&tn(x,z)>1.5)return{c:g(x,z),a:g(C.x+cos(a)*(C.R-2),C.z+sin(a)*(C.R-2),0)}}return{c:g(C.x+C.R+12,C.z),a:g(C.x,C.z)}},
@@ -44,18 +45,21 @@ const FN = `(()=>{const g=(x,z,h=1.65)=>[x,terrainH(x,z)+h,z],near=f=>REGL.filte
   forestfloor:()=>{const r=near(r=>['fir','pine'].includes(r.t)&&hypot(r.x,r.z)>120)[0],[x,z]=free(r.x+7,r.z+3,1.2);return{c:g(x,z,1.6),a:g(x+3.4,z+1.8,0)}}};
  window.__at=n=>{try{return P[n]()}catch(e){return String(e.stack)}};
  window.__pose=(pl,wx,lt,mode)=>{const P=__at(pl);if(!P||typeof P=='string')return'no '+pl+' '+P;const me=G.me,c=P.c,D=norm(sub(P.a,c));if(terrainH(c[0],c[2])+snowAt(c[0],c[2])>c[1]-.5)c[1]=terrainH(c[0],c[2])+1.6;G.t=300;G.warm=1;WX.force=wx.moon??.12;WXN.force={r:0,w:.4,f:0,s:0,calm:0,wet:0,fl:0,fa:1,hush:0,sn:0,...wx};WXN.nowT=null;WXN.rt=-1;
-  for(const e of G.ents){e.ai=null;if(e!==me&&dist(e.pos,c)<80){e.pos=[c[0]+300,0,c[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2])}}
+  for(const e of G.ents){e.ai=null;if(e!==me&&!(pl=='walked'&&e===hunters().filter(h=>h!==me)[0])&&dist(e.pos,c)<80){e.pos=[c[0]+300,0,c[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2])}}
   FX.parts=[];if(window.__trk){trkReset();window.__trk=0}
   if(pl=='tracks'){window.__trk=1;const f=[D[0],D[2]],s=[D[2],-D[0]],Y=atan2(f[0],f[1]),A=(u,v,y,k,sd,z,b=0)=>{const x=c[0]+f[0]*u+s[0]*v,Z=c[2]+f[1]*u+s[1]*v;trkAdd(x,Z,Y+y,k,sd,z,snowAt(x,Z)*(k==4||k==5?.75:.88),b,0)};WXN.force.sn=wx.sn||0;const fl=TRK.fl0||0;
    for(let i=0;i<26;i++)A(1.2+i*.72,-1.1+(i&1?.1:-.1)+i*.02,i&1?.1:-.1,0,i&1?1:-1,1,i>14?.5:0);
    for(let i=0;i<14;i++){A(1.3+i*1.5,.6+(i&1?.24:-.24),0,2,i&1?1:-1,1);A(1.9+i*1.5,.6+(i&1?-.3:.3),0,3,i&1?-1:1,1)}
    for(let i=0;i<20;i++)A(2+i*.42,2.0,.1,6,i&1?1:-1,1);for(let i=0;i<22;i++)A(2+i*.26,2.6,.1,7,i&1?1:-1,1);for(let i=0;i<12;i++)A(1.4+i*.62,-2+(i&1?.09:-.09),0,1,i&1?1:-1,1);
    A(3.6,-2.9,1.3,5,1,1,.5);for(let i=0;i<14;i++)A(4.2+i*.42,-2.9-i*.05,-.1,4,i&1?1:-1,1,.4)}
+  if(pl=='walked'){window.__trk=1;const s=[D[2],-D[0]],W=(e,u,v,U,V,sp,q)=>{if(!e)return;const o=[...e.pos];let x=c[0]+D[0]*u+s[0]*v,z=c[2]+D[2]*u+s[1]*v;const X=c[0]+D[0]*U+s[0]*V-x,Z=c[2]+D[2]*U+s[1]*V-z,l=hypot(X,Z);setState(e,'ok');e.crouch=false;e.vel=[X/l*sp,0,Z/l*sp];e.yaw=e.look=atan2(X,Z);e.ground=true;e.pos=[x,surf(x,z,1e4),z];e.rig=new Rig(e.mon);
+    for(let i=0;i<l/sp*30;i++){e.pos[0]+=e.vel[0]/30;e.pos[2]+=e.vel[2]/30;e.pos[1]=surf(e.pos[0],e.pos[2],1e4);e.rig.update(e,1/30,surf);trkStep(1/30)}if(q){e.vel=[0,0,0];for(let i=0;i<9;i++)e.rig.update(e,1/30,surf)}else e.pos=o},O=hunters().filter(h=>h!==me);
+    W(O[0],1.5,-2.2,11,1.5,1.8,1);W(O[1],16,-6,2.2,2.6,4.6,0);W(monsters()[0],1.2,3.4,15,-5,7,0)}
   const b=mode=='tp'?-2.4:.2,sx=mode=='tp'?.5:0;let x=c[0]-D[0]*b+D[2]*sx,z=c[2]-D[2]*b-D[0]*sx;me.pos=[x,surf(x,z,c[1]),z];me.vel=[0,0,0];IN.yaw=atan2(D[0],D[2]);IN.pitch=asin(D[1]);me.yaw=me.look=IN.yaw;me.lt=lt?{id:7777,k:lt,fuel:9999,lit:1}:null;me.tool=null;refreshHold(me);S.fp=mode!='tp';CAMV.force=[c,D,.62];CAMV.hide=mode=='tp'?null:me;Object.assign(WXN.now,WXN.force);WXD.g=null;WXD.S=null;WXD.open=canopyAt(c[0],c[2]);return 0}})();0`;
 const SKY = {moon: {moon: 1}, dark: {}, snow: {sn: .8, w: .4, moon: 0}, blizzard: {sn: 1, w: 1, f: .52, moon: 0}, fog: {f: 1, w: .07, moon: 0}, sleet: {r: .5, sn: .3, wet: .8, moon: 0, w: .55}};
 const VIEWS = ['forest-moon', 'forest-torch', 'forest-dark', 'thicket-moon', 'birch-moon', 'field-moon', 'field-dark', 'field-torch', 'trail-moon', 'trail-torch', 'road-moon', 'camp-dark', 'cabin-moon', 'cabin-torch', 'inside-torch', 'barn-moon', 'barn-torch', 'wreck-torch', 'wreck-moon', 'lamp-dark',
   'river-moon', 'river-torch', 'rapids-moon', 'pond-moon', 'pond-torch', 'bridge-moon', 'bridge-torch', 'log-moon', 'log-torch', 'cliff-moon', 'rim-moon', 'far-moon', 'ground-torch', 'ground-moon', 'forestfloor-torch', 'forestfloor-flash', 'forest-flash',
-  'forest-snow', 'forest-snow-torch', 'field-snow', 'field-snow-torch', 'field-blizzard', 'forest-blizzard-torch', 'forest-fog', 'trail-fog-torch', 'trail-sleet-torch', 'forest-torch-tp', 'field-snow-torch-tp', 'trail-moon-tp', 'tracks-moon', 'tracks-torch', 'tracks-flash'];
+  'forest-snow', 'forest-snow-torch', 'field-snow', 'field-snow-torch', 'field-blizzard', 'forest-blizzard-torch', 'forest-fog', 'trail-fog-torch', 'trail-sleet-torch', 'forest-torch-tp', 'field-snow-torch-tp', 'trail-moon-tp', 'tracks-moon', 'tracks-torch', 'tracks-flash', 'walked-moon', 'walked-torch', 'walked-snow-torch'];
 for (const sea of (process.env.SEA ?? '1')) {
   await E(`SET.role='h';SET.soloWho='ai';SET.opt={...seaPick(SET.opt,${sea}),map:${process.env.MAP ?? 1}};hostGame(1)`); await p.waitForTimeout(300); await E(`$('bGo').click()`);
   for (let i = 0; i < 80 && await E('G.phase') != 'play'; i++) { if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); await E(`if(G.phase=='cut')G.ct=CUTL;logic(.05);0`); await p.waitForTimeout(150) }

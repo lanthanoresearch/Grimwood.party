@@ -52,6 +52,8 @@ function trkStep(dt) {
       if (e.mon && R.quad > .5) { const H = R.hd[i], hn = H.s < 0; if (hn && !S.h[i] && (H.p[0] || H.p[2]) && hypot(H.p[0] - p[0], H.p[2] - p[2]) < 3) { const q = snowQ(H.p[0], H.p[2]); if (q > .018) trkAdd(H.p[0], H.p[2], e.yaw, TK.hand, i ? 1 : -1, 1, q * .9, clamp((e.gore || 0) * .3)) } S.h[i] = hn ? 1 : 0 }
     }
   }
+  /* a thing thrown or dropped sinks in where it lands */
+  for (const i of G.items) if (i.fly) i.trf = 1; else if (i.trf) { i.trf = 0; const q = i.p && i.p[1] - terrainH(i.p[0], i.p[2]) < .4 ? snowQ(i.p[0], i.p[2]) : 0; if (q > .03) trkAdd(i.p[0], i.p[2], i.y || 0, TK.knee, 1, .8, q * .6, 0) }
   /* the animals near you (34c): a line of hoof or paw prints, one side and then the other */
   for (const g of WIL.g) if (g && g.awake) for (const q of g.an) {
     if (!q.ok || !q.o || q.d > 70) continue; const o = q.o, d = q.tx == null ? 9 : hypot(o.x - q.tx, o.z - q.tz), hoof = q.c.k == 'deer', st = q.c.k == 'rabbit' ? .3 : hoof ? .42 : .26;
