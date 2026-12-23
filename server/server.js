@@ -111,7 +111,8 @@ const GAME_MAX = 12;                         // people in one game (of whom up t
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
 const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
                                              // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
-const HOST_SILENT = 10e3;                    // a host whose night stops for this long (a locked phone, a frozen background tab: its
+const HOST_SILENT = Math.max(10e3, +process.env.GW_HOST_SILENT || 0);   // (longer only for tests on a busy machine, where every page stands still now and then)
+                                             // a host whose night stops for this long (a locked phone, a frozen background tab: its
                                              // socket stays open and the browser still answers pings) hands the game over
 const KEEP_EMPTY = 2 * 60e3;                 // a game whose last player vanished (no 'bye') keeps its code this long, for a reload
 const rooms = new Map();                     // code -> {code, socks:Set (in joining order), host, key, meta, playing, at, empty, graceT}

@@ -34,7 +34,8 @@ await night(); await run(1);
 await E(`frOpen();0`); await wait();
 let r = await row('Mara'); ok(r && r.line == '' && r.kick == 'Remove', 'Friends, in a night: Mara, here, with Remove', r);
 await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); r = await rowTill('Mara', r => r.line == 'Disconnected'); ok(r && r.line == 'Disconnected' && r.kick == 'Remove', 'she disconnects while the list is open: it says so', r);
-await E(`admitBack('p2',${V('Mara')},{pid:'a222222'});0`); await run(.3); r = await rowTill('Mara', r => r.line == ''); ok(r && r.line == '', 'she is back: the list follows', r);
+await E(`admitBack('p2',${V('Mara')},{pid:'a222222',fc:'MARA22'});0`); await run(.3); r = await rowTill('Mara', r => r.line == ''); ok(r && r.line == '', 'she is back: the list follows', r);
+ok(await E(`(LB.players.find(p=>p.name=='Mara')||{}).fc`) == 'MARA22', 'and her friend code came back with her');
 await E(`Net.on.bye({from:'p4',code:'TKAB'});0`); r = await rowTill('Wilhelmina', r => r.line == 'Left the game'); ok(r && r.line == 'Left the game' && !r.kick, 'Wilhelmina leaves: "Left the game", nothing to remove', r);
 await E(`Net.on.bye({from:'p2',code:'TKAB',drop:1});0`); await wait();
 for (const [n, w, h] of SIZES) {
@@ -67,6 +68,14 @@ for (const w of ['mleft', 'away']) {
     ok(q.every(x => x[1] >= 0 && x[2] <= H - 8) && q[4][3] > 80, `results (${w}), ${W}x${H}: everything on the screen, with a margin`, q);
   }
 }
+/* the same screen in an online game: Chat is there, can be tapped, and takes no height from the list on a phone held sideways */
+await night(); await run(.4); await E(`G.R=result('dawn');G.R.me=G.me.id;G.winner='dawn';resScene(G.R,false);Net.kind='online';Net.room=LB.code='TKAB';LB.in=1;LB.solo=false;0`);
+for (const [W, H] of [[844, 390], [740, 360], [640, 360]]) for (const h of [true, false]) {
+  await p.setViewportSize({width: W, height: H}); await E(`LB.host=${h};endButtons(false);chatButtons();0`); await p.waitForTimeout(300);
+  const q = await E(`(()=>{const r=$('chB').getBoundingClientRect();return{dock:!$('chDock').hidden,tap:r.width>=40&&r.height>=40&&$('chB').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),list:$('tbl').clientHeight,all:$('tbl').scrollHeight}})()`);
+  ok(q.dock && q.tap && (q.list > 150 || q.list >= q.all - 2), `online results, ${h ? 'host' : 'guest'}, ${W}x${H}: Chat can be tapped and the list keeps its height`, q);
+}
+await E(`Net.kind='none';0`);
 await b.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); fails++ }
 console.log(fails ? fails + ' failed' : 'leave ui ok'); process.exit(fails ? 1 : 0);
