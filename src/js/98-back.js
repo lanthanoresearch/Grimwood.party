@@ -27,6 +27,7 @@ function navStep() {
   if (!$('adv').hidden) { closeAdv(); return }
   if (!$('cust').hidden) { if (CUST.more) custMore(false); else closeCust(); return }
   if (!$('line').hidden) { lineLeave(); return }
+  if (endBack()) return;   // from a body back up to the map (92e)
   if (G.phase == 'res' && RS.hist) { $('bMenu').click(); return }   // a past night: back to the list
   if (!$('how').hidden && G.phase == 'menu') { $('how').hidden = true; return }
   if (G.phase != 'menu') { askLeave(); return }                    // a night, its sunset, the sunrise, the results

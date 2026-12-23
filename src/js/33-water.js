@@ -48,7 +48,7 @@ void main(){vec2 I=iP.xy+aP;ivec2 st=ivec2(mod(I,uEN));vec4 e1=texelFetch(uE1,st
  vec3 P=vec3(p.x,e2.r+h*fd,p.y);vP=P;vF=vec4(e1.gb,e1.a,e1.r);vE=vec4(e2.b,e2.a,1.,h*fd);gl_Position=uVP*vec4(P,1.);vZ=gl_Position.w;}`;
 
 const WFS = `in vec3 vP;in vec4 vF,vE;in float vZ;out vec4 o;
-uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}
+uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uClr;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 vec3 skyR(vec3 r,float lod){r.y=max(r.y,0.);return textureLod(uSky,r.xz/(1.+r.y)*.5+.5,lod).rgb;}
 /* the wave map carried downstream: four cells each read the current at their centre, two phases per cell hide the resets */
@@ -115,7 +115,7 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  /* --- what is under the surface --- */
  vec2 suv=gl_FragCoord.xy/uRes;float nv=max(dot(N,V),.001);
  /* forest water: tannin-stained, olive-brown in depth, a faint in-scatter (it must stay darker than the land at night) */
- vec3 sig=vec3(.75,.55,.6),scol=vec3(.007,.011,.009),under;float path,alpha=1.;
+ vec3 sig=vec3(.75,.55,.6)*(1.-uClr),scol=vec3(.007,.011,.009),under;float path,alpha=1.;
  if(uHasC>.5){float zs=lz(texture(uSD,suv).r);float k=clamp((zs-vZ)*.6,0.,1.);vec2 ruv=suv+vec2(N.x,N.z)*.06*k/(1.+vZ*.04);
   float zr=lz(texture(uSD,ruv).r);if(zr<vZ)ruv=suv,zr=zs;path=max(0.,(zr-vZ)*dist/vZ);
   under=texture(uSC,ruv).rgb;

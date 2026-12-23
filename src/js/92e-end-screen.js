@@ -1,0 +1,286 @@
+/* ===== The end of the night: the map first, then each of them where they are (docs/work/end-of-night.md) =====
+   After the sunrise the results open on the map of the night (92b) with a mark for everyone: their colour, an X where
+   they died, a figure where they lived, claws for a monster. Beside it (below it on an upright phone) is the list.
+   Pick a mark or a row and the camera leaves the map: the drawn woods become the real ones from above, and in one
+   move it comes down through the trees to them, where and how they really lie (92c). There you can turn round them
+   (92d, the same camera as spectating), go to the next one, or back up to the map.
+   EN.mode: 'map', 'fly' (up, down or across) or 'look'. EN.at is who it is at or on the way to, EN.hi who is lit up. */
+const EN = {mode: '', L: [], hi: -1, at: -1, V: null, key: '', cover: 0, peek: 0, warm: null, cut: null, drag: null, R: null, near: [], from: -1};
+const EN_FOV = .5;
+const enUp = () => innerWidth / innerHeight < .8, enHy = () => EN_FOV * (innerWidth < innerHeight ? 1.18 : 1);
+/* how far above the ground the drawn map gives way to the real woods: where this quality still draws real trees */
+const enHand = () => [Q.l1 * .5, Q.l1 * .92];
+
+/* ---------- opening and closing ---------- */
+function endOpen(R, hist) {
+  EN.R = R; EN.hi = EN.at = EN.from = -1; EN.near.forEach(endFar); EN.near = []; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
+  EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, col: NM_COL[i % NM_COL.length], name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
+    ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, col: nmMonCol(i), name: cleanName(p.n) || monName(p.sk ?? i, R.M.length), kind: p.ok ? 'live' : 'dead'}))];
+  endPlaces();
+  const rows = $('tbl').querySelectorAll('.rw');
+  EN.L.forEach((q, i) => {
+    const b = rows[i]; if (!b) return; q.row = b; b.style.setProperty('--c', q.col); b.insertAdjacentHTML('afterbegin', '<i class="eng">' + enGlyph(q) + '</i>');
+    endLight(b, i); b.onclick = () => endPick(i);
+  });
+  const K = $('enK'); K.textContent = '';
+  for (const q of EN.L) {
+    if (!q.at) { q.mk = null; continue }
+    const b = q.mk = el('button', 'enm ' + q.kind + (q.mon ? ' mon' : '')); b.type = 'button'; b.style.setProperty('--c', q.col); b.innerHTML = enGlyph(q); b.append(el('span', null, q.name));
+    b.setAttribute('aria-label', q.name + ', ' + (q.mon ? monFate(q.p) : fate(q.p, R)).toLowerCase()); endLight(b, q.i); b.onclick = () => endPick(q.i); K.append(b);
+  }
+  $('end').classList.remove('look', 'fly'); $('enL').hidden = true;
+  endLayout(1);
+}
+/* a mark: an X, a person standing, a claw mark; someone who got out of the woods: a way out */
+function enGlyph(q) {
+  const s = p => '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="' + p + '"/><path d="' + p + '"/></svg>', X = 'M6 6l12 12M18 6L6 18';
+  if (q.mon) return s(q.kind == 'dead' ? 'M5 4c1 5 1 9-1 15M10.500 3c1 6 1 11-1 17M16 3c1 6 1 11-1 17M3 6l17 12' : 'M7 3c1.500 6 1 11-2 17M12.500 3c1.500 6 1 11-2 18M18 3c1.500 6 1 11-2 17');
+  return s(q.kind == 'dead' ? X : q.kind == 'out' ? 'M5 12h13M12.500 6l6 6-6 6' : 'M12 4.200a2.300 2.300 0 1 0 .01 0M12 9.500v6M7.500 12l4.500-2.500 4.500 2.500M9 21l3-5.500 3 5.500');
+}
+/* where each of them is: the body itself if it is in the woods now, else what the night's map says */
+function endPlaces() {
+  for (const q of EN.L) {
+    const e = q.e = q.kind == 'out' ? null : G.ents.find(e => e.id == q.p.id && !!e.mon == !!q.mon && !e.out) || null, t = q.p.tr;
+    q.at = e ? [e.pos[0], e.pos[2]] : q.p.dp || (t && t.length > 1 ? t.slice(-2) : null);
+  }
+}
+/* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
+function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
+/* the results are gone: nothing of the map stays in memory */
+function endShut() { if (!EN.R) return; EN.R = null; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+
+/* ---------- laying out the map ---------- */
+/* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
+function endFree() {
+  const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
+  const st = $('end').style, short = H < 500;
+  if (enUp()) { const top = round(clamp(H * .16, 104, 150)), bot = round(H * .4); st.setProperty('--enh', top + 'px'); st.setProperty('--enb', bot + 'px'); return {x: 10, y: top + t, w: W - 20, h: H - top - t - bot - b - 8} }
+  const p = round(short ? min(400, W * .44) : clamp(W * .36, 380, 500)); st.setProperty('--enp', p + 'px');
+  return {x: 14 + l, y: 14 + t, w: W - p - 28 - l - r, h: H - 28 - t - b};
+}
+/* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
+function endLand(R) {
+  const W = innerWidth, H = innerHeight, F = endFree(), key = [R.at, W, H, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
+  EN.key = key; NMAP.land = null; const V = EN.V = nmView(R, F, W, H), lo = Q === QUAL.low;
+  const q = min(lo ? 1 : min(devicePixelRatio || 1, 1.5), sqrt((lo ? 1e6 : 2.4e6) / (W * H * (1 + 2 * NM_OVER) ** 2))), sw = round(W * (1 + 2 * NM_OVER) * q), sh = round(H * (1 + 2 * NM_OVER) * q);
+  EN.sw = sw; EN.sh = sh; nmLand(V, lo ? 300 : 440, sw, sh, cv => { if (EN.key != key) return; NMAP.land = cv; NMAP.at = T0; if (EN.R) { endDraw(); $('enM').classList.add('in') } });
+}
+function endLayout(first) {
+  const R = EN.R; if (!R) return; endLand(R);
+  const V = EN.V, F = V.F, up = enUp(), C = $('enM'), L = EN.L.filter(q => q.mk && q.at);
+  if (C.width != EN.sw || C.height != EN.sh) { C.width = EN.sw; C.height = EN.sh } C.style.width = V.W * (1 + 2 * NM_OVER) + 'px'; C.style.height = V.H * (1 + 2 * NM_OVER) + 'px'; C.classList.toggle('in', !!NMAP.land);
+  for (const q of L) { q.sx = clamp(V.X(q.at[0]), F.x, F.x + F.w); q.sy = clamp(V.Y(q.at[1]), F.y, F.y + F.h) }
+  const d = min(V.W, V.H) < 500 ? 38 : 40; nmFan(L, d, F);
+  for (const q of L) { q.mk.style.left = q.mx + 'px'; q.mk.style.top = q.my + 'px' }
+  /* names where there is room for them, each on the side where it covers nothing */
+  const box = []; for (const q of L) box.push([q.mx - 15, q.my - 15, q.mx + 15, q.my + 15]);
+  const wd = n => n.length * (up ? 6.6 : 7.6) + 6, hit = b => box.some(a => b[0] < a[2] && b[2] > a[0] && b[1] < a[3] && b[3] > a[1]) || b[0] < F.x - 4 || b[2] > F.x + F.w + 4 || b[1] < F.y - 6 || b[3] > F.y + F.h + 6;
+  for (const q of L) {
+    const w = min(150, wd(q.name)); q.mk.dataset.s = '';
+    for (const [s, b] of [['r', [q.mx + 16, q.my - 9, q.mx + 16 + w, q.my + 9]], ['l', [q.mx - 16 - w, q.my - 9, q.mx - 16, q.my + 9]], ['b', [q.mx - w / 2, q.my + 16, q.mx + w / 2, q.my + 33]], ['t', [q.mx - w / 2, q.my - 33, q.mx + w / 2, q.my - 16]]]) if (!hit(b)) { q.mk.dataset.s = s; box.push(b); break }
+  }
+  endDraw(); if (EN.mode == 'map' || first) enMapAt(1, null);
+}
+function endDraw() { if (EN.R && EN.V) nmDraw($('enM'), EN.V, EN.R, EN.hi, EN.L.filter(q => q.mk)) }
+/* a mark and its row light up together, whichever of them the pointer, a finger or the keys are on */
+function endLight(b, i) { b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch') endHi(i) }); b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && EN.hi == i) endHi(-1) }); b.addEventListener('focus', () => endHi(i)) }
+function endHi(i) {
+  if (EN.mode != 'map' || EN.hi == i) return; EN.hi = i;
+  for (const q of EN.L) { q.mk && q.mk.classList.toggle('on', q.i == i); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
+  $('enK').classList.toggle('one', i >= 0); cancelAnimationFrame(EN.raf); EN.raf = requestAnimationFrame(endDraw);
+}
+
+/* ---------- going there ---------- */
+const enCan = q => !!(q && q.e && q.e.rig && q.e.rig.w && q.e.rig.w.pel);
+function endPick(i) {
+  const q = EN.L[i]; if (!q || EN.cut) return;
+  if (!enCan(q)) { const same = EN.hi == i; if (EN.mode == 'map') { endHi(-1); if (!same || DEV != 'touch') endHi(i) } return }   // nothing there to see but their way: that is lit
+  if (EN.mode == 'fly' && EN.at == i) return;
+  endHi(i); EN.from = EN.at; EN.at = RS.f = i; endWho(q); endNear(q);
+  const go = () => {
+    const S = orbSubject(q.e), d = S.d * (enUp() ? 1.3 : 1); S.face = S.lying ? null : q.e.yaw; OC.pp = 0;
+    const from = EN.mode == 'map' ? PI : OC.y, y = orbBest(S, S.lying ? from : q.e.yaw + PI + .5, d, S.p, 1), to = {a: S.a, y, p: S.p, d: min(d, max(S.near, orbRoom(S.a, orbDir(y, S.p), d)))};
+    EN.want = d;
+    if (S_calm()) { OC.high = 0; orbSet(S.a, y, S.p, to.d); OC.dT = d; endThere(); return }
+    const [h0, h1] = enHand(); FLY_ALT[0] = h0 * .32; FLY_ALT[1] = h0 * .95;
+    if (EN.mode == 'map') { const h = enMapH(); Object.assign(OC, {aim: [EN.V.wx, S.a[1], EN.V.wz], y: PI, p: -1.553, d: h, c: h, on: 1}); orbFly(to, 1.55, 0, endThere) }
+    else {
+      const L = dist2(OC.aim, S.a), top = L < 4 ? 0 : L < h0 * 1.1 ? clamp(L * .95, 7, h0 * .9) : clamp(L * 1.15, h1 * 1.2, max(h1 * 1.25, enMapH() * .7));
+      orbFly(to, L < 4 ? .8 : 1.45 + min(.75, L / 500), top, endThere);
+    }
+    endMode('fly');
+  };
+  if (S_calm()) endBlink(go); else go();
+}
+/* a map's worth of height: from up there the woods fill the screen as the drawing does */
+const enMapH = () => EN.V.H / 2 / EN.V.k / enHy();
+function endThere() { endMode('look'); OC.dT = EN.want || OC.dT; OC.turned = 0 }
+/* back up to the map */
+function endUp() {
+  if (EN.mode != 'look' && EN.mode != 'fly' || EN.cut || EN.mode == 'fly' && EN.at < 0) return;
+  const back = EN.at; EN.from = back; EN.at = RS.f = -1;
+  const land = () => { endMode('map'); EN.hi = -1; endHi(back); if (DEV != 'touch' && EN.L[back] && EN.L[back].row) EN.L[back].row.focus({preventScroll: false}) };
+  if (S_calm()) { endBlink(land); return }
+  const [h0] = enHand(); FLY_ALT[0] = h0 * .32; FLY_ALT[1] = h0 * .95;
+  endMode('fly'); orbFly({a: [EN.V.wx, OC.aim[1], EN.V.wz], y: PI, p: -1.553, d: enMapH()}, 1.2, 0, land);
+}
+/* the next one, or the one before: in the order of the list, whoever can be looked at */
+function endStep(n) {
+  const L = EN.L.filter(enCan); if (!L.length) return;
+  const i = L.findIndex(q => q.i == EN.at), q = L[((i < 0 ? n > 0 ? -1 : 0 : i) + n + L.length) % L.length]; if (q.i != EN.at) endPick(q.i);
+}
+function endMode(m) {
+  EN.mode = m; const E = $('end').classList; E.toggle('fly', m == 'fly'); E.toggle('look', m == 'look' || m == 'fly' && EN.at >= 0); $('enL').hidden = !(m == 'look' || m == 'fly' && EN.at >= 0);
+  const many = EN.L.filter(enCan).length > 1; $('enP').hidden = $('enN').hidden = !(many && (m == 'look' || m == 'fly' && EN.at >= 0)); $('enB').hidden = $('enL').hidden;
+  if (m != 'map' && document.activeElement && $('end').contains(document.activeElement) && !$('enL').contains(document.activeElement) && !document.activeElement.closest('.row')) document.activeElement.blur();
+}
+/* who it is, how it went for them and a few numbers, in one quiet line. Their name opens their profile (95-friends' buttons on the row) */
+function endWho(q) {
+  const N = $('enW'), P = q.row && q.row.closest('.rwf'), pb = P && P.querySelector('.rwp'), R = EN.R, f = q.mon ? monFate(q.p) : fate(q.p, R);
+  N.textContent = q.name + (q.p.id == R.me ? ' (you)' : ''); N.style.setProperty('--c', q.col); N.disabled = !pb; N.onclick = () => { const b = q.row && q.row.closest('.rwf'), x = b && b.querySelector('.rwp'); x && x.click() };
+  $('enT').textContent = [f, ...(q.mon ? monStats(q.p) : resStats(q.p)).filter(s => s[1]).slice(0, enUp() ? 2 : 3).map(s => s[0] + ' ' + s[1])].join('  ·  ');
+}
+/* less motion: a short fade instead of the flight */
+function endBlink(f) { EN.cut = {t: 0, f} }
+
+/* ---------- the ground close to somebody, drawn finer ----------
+   The map of a whole night is a few metres to a pixel: coming down (or crossing from one to the other) it would be a blur
+   before the real woods take over. So the 170 m round whoever is flown to are drawn again, sharp, and laid over it. */
+const EN_NEAR = 170;
+function endNear(q) {
+  if (!q || !q.at || S_calm() || q.near) return;
+  const n = q.near = {off: 0, x: q.at[0] - EN_NEAR / 2, z: q.at[1] - EN_NEAR / 2}, px = Q === QUAL.low ? 560 : 900, V = {x0: n.x, z0: n.z, w: EN_NEAR, h: EN_NEAR};
+  EN.near.push(q); while (EN.near.length > 4) { const o = EN.near.find(o => o !== q && o.i != EN.at && o.i != EN.from) || EN.near[0]; EN.near.splice(EN.near.indexOf(o), 1); endFar(o) }
+  nmLand(V, 90, px, px, cv => {
+    const c = cv.getContext('2d'), g = c.createRadialGradient(px / 2, px / 2, px * .3, px / 2, px / 2, px * .5); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, px, px);
+    n.cv = cv; cv.className = 'enz'; cv.style.width = cv.style.height = px + 'px'; cv.style.visibility = 'hidden'; $('enM').after(cv);
+  }, n);
+}
+function endFar(q) { const n = q.near; if (!n) return; n.off = 1; if (n.cv) { n.cv.remove(); n.cv.width = 1 } q.near = null }
+
+/* ---------- every frame ---------- */
+/* the drawing under the flying camera: turned, moved and scaled as the woods below it would be */
+function enMapAt(op, cam) {
+  const C = $('enM'), V = EN.V; if (!V) return; EN.cover = op >= .999 ? 1 : 0;
+  C.style.opacity = op; C.style.visibility = op > .002 ? '' : 'hidden'; if (op <= .002) { for (const q of EN.near) if (q.near && q.near.cv) q.near.cv.style.visibility = 'hidden'; return }
+  let k = V.k, ax = V.wx, az = V.wz, y = PI; if (cam) { k = V.H / 2 / (OC.c * enHy()); ax = OC.aim[0]; az = OC.aim[2]; y = OC.y }
+  const rx = -cos(y), rz = sin(y), ux = sin(y), uz = cos(y), f = v => v.toFixed(4);
+  const lay = (el, s, x0, z0) => { const dx = x0 - ax, dz = z0 - az; el.style.transform = `matrix(${f(s * rx)},${f(-s * ux)},${f(s * rz)},${f(-s * uz)},${f(V.W / 2 + k * (dx * rx + dz * rz))},${f(V.H / 2 - k * (dx * ux + dz * uz))})` };
+  lay(C, k / V.k, V.x0, V.z0);
+  for (const q of EN.near) { const n = q.near; if (!n || !n.cv) continue; const o = op * smooth(1.6, 3.2, k / V.k); n.cv.style.opacity = o; n.cv.style.visibility = o > .002 ? '' : 'hidden'; if (o > .002) lay(n.cv, k * EN_NEAR / n.cv.width, n.x, n.z) }
+}
+function endStage(dt) {
+  if (EN.V && (EN.V.W != innerWidth || EN.V.H != innerHeight)) endLayout();
+  let fade = 1; const X = EN.cut;
+  if (X) { X.t += dt; if (X.t >= .2 && X.f) { X.f(); X.f = null; endWarmNow() } fade = X.t < .2 ? 1 - X.t / .2 : smooth(.24, .5, X.t); if (X.t > .5) EN.cut = null }
+  const q = EN.L[EN.at]; let cam, D;
+  EN.peek = 0;
+  if (EN.mode == 'map') { enMapAt(X ? fade : 1, null); [cam, D] = endWarm(dt) }
+  else {
+    const S = q && q.e ? orbSubject(q.e) : {a: OC.aim, near: 1, far: 9};
+    [cam, D] = orbStep(dt, S);
+    const [h0, h1] = enHand(), hi = OC.fly || EN.mode == 'fly' || EN.mode == 'map' ? smooth(h0, h1, OC.c) : 0; enMapAt(EN.mode == 'map' ? 1 : hi, 1);
+    if (EN.cover && q && q.e) endReady(q, 9);   // still behind the drawing: whatever is missing down there comes now
+  }
+  return {cam, D, fov: EN_FOV, foc: q && q.e || (EN.warm && EN.warm.q.e) || G.ents[0], fade};
+}
+/* (nothing is drawn under the map: it covers the whole screen) */
+const endHidden = () => G.phase == 'res' && EN.cover && !EN.peek && !EN.cut;
+
+/* ---------- ready before you get there ----------
+   While the map shows, the woods round the bodies are made a few milliseconds a frame: the one that is lit first, then
+   the first few of the list. Then a few frames are drawn from where the camera will land (nobody sees them, the map is
+   over them), so the clothes, wounds and water there are built and on the graphics card before the flight. */
+const EN_AHEAD = 3;
+function endReady(q, ms) {
+  const t0 = performance.now(), [x, , z] = q.e.pos, late = () => performance.now() - t0 > ms, C = [];
+  const n = ceil(110 / CH), cx = floor(x / CH), cz = floor(z / CH);
+  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = hypot((cx + i + .5) * CH - x, (cz + j + .5) * CH - z); if (d < 110) C.push([d, cx + i, cz + j]) }
+  C.sort((a, b) => a[0] - b[0]);
+  for (const [d, a, b] of C) { const c = chunk(a, b); if (!c.gl || d < 60 && c.lod < Q.tgrid) terrainMesh(c, d < 105 ? Q.tgrid : Q.tgrid / 2); if (late()) return false }
+  const u = ceil(Q.ug / TL), tx = floor(x / TL), tz = floor(z / TL); for (let j = -u; j <= u; j++) for (let i = -u; i <= u; i++) if (hypot((tx + i + .5) * TL - x, (tz + j + .5) * TL - z) < Q.ug + 8) { tile(tx + i, tz + j); if (late()) return false }
+  return true;
+}
+function endWarm() {
+  let W = EN.warm; const lit = EN.L[EN.hi];
+  if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0}; endNear(lit) }
+  if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null; if (q && NMAP.land) endNear(q) }
+  if (!W || !NMAP.land) return [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D] }
+  EN.peek = W.n % 3 == 0 ? 1 : 0;
+  if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
+  return W.cam;
+}
+function endWarmNow() { const q = EN.L[EN.at]; if (q && q.e) endReady(q, 40) }
+
+/* ---------- hands on it ---------- */
+{ const E = $('end'), bg = t => t === E || t === $('enM') || t === $('enK') || t === $('enG') || t === $('enL');
+  E.addEventListener('pointerdown', e => {
+    if (!bg(e.target)) return; orbPinch.down(e); if (EN.mode == 'map') { endHi(-1); return }
+    if (EN.mode != 'look' || EN.drag) return; EN.drag = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now()}; OC.hold = 1; try { E.setPointerCapture(e.pointerId) } catch (_) {}
+  });
+  E.addEventListener('pointermove', e => {
+    const two = orbPinch.move(e), d = EN.drag; if (!d || e.pointerId != d.id) return; const n = performance.now(), dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
+    if (two || EN.mode != 'look') return; const s = .0058 * S.sens; orbTurn(-dx * s, -dy * s * (S.inv ? -1 : 1), max(.008, (n - d.t) / 1000)); d.t = n;
+  });
+  const up = e => { orbPinch.up(e); if (EN.drag && e.pointerId == EN.drag.id) { if (performance.now() - EN.drag.t > 90) OC.vy = OC.vp = 0; EN.drag = null; OC.hold = 0 } };
+  E.addEventListener('pointerup', up); E.addEventListener('pointercancel', up);
+  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+  $('enP').onclick = () => endStep(-1); $('enN').onclick = () => endStep(1); $('enB').onclick = () => endUp();
+  $('enB').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>Map</span>'; }
+const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'look' || EN.mode == 'fly') && EN.at >= 0;
+/* (something of the menus over the results takes the keys itself: a profile, a question, the chat) */
+const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
+addEventListener('keydown', e => {
+  if (!endLooking() || !endFree_() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const c = e.code, n = c == 'ArrowRight' || c == S.keys.right ? 1 : c == 'ArrowLeft' || c == S.keys.left ? -1 : 0, z = c == 'ArrowUp' || c == S.keys.fwd ? .86 : c == 'ArrowDown' || c == S.keys.back ? 1.16 : 0;
+  if (n) { if (!e.repeat) endStep(n) } else if (z) orbZoom(z); else if (c == 'Escape' || c == 'Backspace' || c == 'KeyM') endUp(); else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+/* the Back button (98-back): from a body to the map first */
+function endBack() { if (!endLooking() || !endFree_()) return false; endUp(); return true }
+/* the controller: while looking at someone the sticks and the shoulders are the camera's (86 padPoll) */
+function endPad(B, was, g, a, b, dt) {
+  if (!endLooking() || !endFree_()) return false;
+  const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, c = v => v * (.35 + .65 * abs(v));
+  if (b[0] || b[1]) orbTurn(-c(b[0]) * 3 * dt * S.sens, -c(b[1]) * 2.1 * dt * S.sens * (S.inv ? -1 : 1), dt);
+  const z = T(7) - T(6); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
+  if (P(5) || P(15)) endStep(1); else if (P(4) || P(14)) endStep(-1); else if (P(1)) endUp(); else if (P(3) && !$('enW').disabled) $('enW').click();
+  return true;
+}
+
+/* ---------- let back in while the others are on the results ----------
+   Whoever comes back to the game then (their page reloaded), or joins it, gets the night as it ended: the results, and
+   the record of how everything lay (94-play-flow 'join'). */
+function endShare(to, me) { if (!LB.host || G.phase == 'menu') return; const R = G.R || RS.R; if (!KEPT.K || !R || KEPT.K.at != R.at) { (KEPT.wait || (KEPT.wait = [])).push([to, me]); return } Net.send('rest', {to, me: me || 0, K: KEPT.K, R, setup: G.setup}) }
+function endGuest(m) {
+  if (LB.host || G.phase != 'menu' || !LB.in || !LB.code || !m.setup || !Array.isArray(m.setup.ents)) return;
+  const R = m.R; if (!R || !Array.isArray(R.P) || !Array.isArray(R.M) || R.P.length > 40 || R.M.length > 8) return;
+  $('play').hidden = true; LB.joining = null; G.setup = m.setup; G.host = false; R.me = m.me || 0; G.R = R; KEPT.guest = m.K;
+  try { resScene(R, false) } finally { KEPT.guest = null }
+}
+
+/* ---------- a still morning ---------- */
+/* half an hour after the sunrise: soft light from the whole sky under the trees, the low sun gold where it gets through */
+function endLight_() {
+  setEnv(.06, HZ + .3, true); env.sunD = norm([cos(.3), sin(HZ + .3), .5]); env.lightD = env.sunD;
+  env.lightC = [2.3, 1.5, .84]; env.amU = [.50, .53, .57]; env.amD = [.23, .21, .18]; env.fogC = [.47, .44, .40]; env.amW = [.13, .14, .15]; env.fd = .0024; env.ex = 1.12 * (S.bright || 1);
+}
+/* thin mist on the ground round whoever is looked at, and birds */
+function endMist(parts) {
+  if (EN.cover) return; const c = OC.aim; for (let i = 0; i < 12; i++) { const a = h3(i, 5, 3) * TAU, r = 5 + h3(i, 6, 1) * 16, x = round(c[0] / 9) * 9 + cos(a + T0 * .008) * r, z = round(c[2] / 9) * 9 + sin(a + T0 * .008) * r, d = hypot(x - CAMV.pos[0], z - CAMV.pos[2]); if (waterAt(x, z) == null) parts.push({p: [x, terrainH(x, z) + .35, z], s: 3.5 + h3(i, 2, 8) * 3, r: .22, a: 0, t: 3, c: [env.fogC[0] * 1.5 + .02, env.fogC[1] * 1.45 + .018, env.fogC[2] * 1.4 + .014, .11 * smooth(2.5, 7, d)], sd: h3(i, 9, 4)}) }
+}
+/* a few birds, made here once (a small whistled phrase each): the first light has them, the night has not (60-audio) */
+SND.bird = ['bird', .16, 6, .8];
+function endBirds(dt) {
+  const c = AU.ctx; if (!c || !AU.b || c.state != 'running') return;
+  if (!AU.b.bird) AU.b.bird = [];
+  if (AU.b.bird.length < 5) {
+    const i = AU.b.bird.length, r = rng(911 + i * 77), sr = c.sampleRate, n = 3 + floor(r() * 5), f0 = 2300 + r() * 1900, B = c.createBuffer(1, sr * 1.5 | 0, sr), d = B.getChannelData(0); let t = .02;
+    for (let k = 0; k < n && t < 1.3; k++) { const l = .05 + r() * .11, a = f0 * (.86 + r() * .34), b = a * (.8 + r() * .5), m = r() < .3 ? 28 : 0, s = t * sr | 0, N = l * sr | 0; let ph = 0; for (let j = 0; j < N && s + j < d.length; j++) { const u = j / N; ph += TAU * (lerp(a, b, u) + m * 9 * sin(TAU * m * j / sr)) / sr; d[s + j] = sin(PI * u) ** 1.4 * (sin(ph) + .12 * sin(2 * ph)) * .6 } t += l + .03 + r() * .09 }
+    AU.b.bird.push(B); return;
+  }
+  EN.bird = (EN.bird ?? 1.5) - dt; if (EN.bird > 0) return; EN.bird = .7 + random() * 3.2;
+  const p = CAMV.pos, a = random() * TAU, d = 14 + random() * 45; sfx('bird', [p[0] + cos(a) * d, terrainH(p[0], p[2]) + 7 + random() * 9, p[2] + sin(a) * d], .5 + random() * .5);
+}
