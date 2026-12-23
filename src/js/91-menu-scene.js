@@ -31,7 +31,7 @@ function menuScene() {
   const m = mkMonster({id: 99, pos: menuAt(-9, -16), yaw: menuR.yaw});
   m.eye = 0;
   G.ents = [m, c]; G.gibs = [];
-  MENU.swap = MENU.wipe = MENU.ghost = null; MENU.F = null; MENU.spin = MENU.spinT = 0; IN.spin = 0;
+  MENU.swap = MENU.hands = MENU.wipe = MENU.ghost = null; MENU.F = null; MENU.spin = MENU.spinT = 0; IN.spin = 0;
   if (MENU.mode == 'cust') { MENU.mode = 'home'; MENU.view = 'home'; $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz') }
   MENU.mon = {st: 'walk', t: 0, from: menuAt(-9, -16), to: menuAt(8, -15), eyes: 0, wait: 0, n: 0};
   menuSync();
@@ -78,6 +78,18 @@ function swapTick(c, dt) {
     s.stage++; s.t = 0; s.mid = 0;
     if (s.stage > 1 || handOf(c, s.to) < 0) { MENU.swap = null; c.act = null; c.useP = null }
   }
+}
+
+/* the other hand is the best one now: what they hold is passed across in front of the chest (nothing held: that hand comes up) */
+function menuHands(c) {
+  const lh = ME.ap.lh ? 1 : 0; MENU.hands = {t: 0, lh, mid: 0}; c.ap = {...ME.ap, lh: 1 - lh}; refreshHold(c);
+}
+function handsTick(c, dt) {
+  const s = MENU.hands; if (!s) return; if (MENU.swap) { MENU.hands = null; c.ap = ME.ap; refreshHold(c); return }
+  const L = .95, held = () => { const h = c.hold || [], i = h[0] && h[0].r != 'off' ? 0 : h[1] && h[1].r != 'off' ? 1 : -1; return i < 0 ? s.lh ? 0 : 1 : i };
+  s.t += dt; if (s.t > L * .5 && !s.mid) { s.mid = 1; c.ap = ME.ap; refreshHold(c); if (c.lt || c.tool) sfx('pick', c.pos, .4) }
+  if (s.t >= L) { MENU.hands = null; c.act = null; return }
+  const h = sizeOf(c), fw = [sin(c.yaw), 0, cos(c.yaw)]; c.act = {k: 'give', t: s.t, len: L, w: held(), p: add(c.pos, add(mul(fw, .36 * h), [0, 1.16 * h, 0]))};
 }
 
 /* ---------- clothes change with a wipe: the new look is revealed from the head down ---------- */
@@ -226,7 +238,7 @@ function menuCam(dt) {
   MENU.camInfo = {cam, D, hx: fhx, hy: fhy};
   DOF.focus = dist(cam, T); DOF.amt = GFX.dof ? F.dof * (TOUCH && Q === QUAL.low ? .6 : 1) : 0; DOF.on = 1;
   monTick(m, cam, dt);
-  swapTick(c, dt);
+  swapTick(c, dt); handsTick(c, dt);
   wipeTick(c, dt);
   hotTick();
   custPadTick(dt);

@@ -114,6 +114,7 @@ function setAp(next, keys) {
     if (wipe && !MENU.wipe) menuWipe(c.ap);
     c.ap = ME.ap;
     if (ch.includes('sg')) menuHeadGear(c);
+    if (ch.includes('lh')) menuHands(c);
   }
   $('bUndo').disabled = !CUST.undo.length;
   custValues(); statsUI();
@@ -127,7 +128,7 @@ function handOffer() {
 function custUndo() {
   const a = CUST.undo.pop(); if (!a) return;
   CUST.pushT = performance.now(); const old = ME.ap; ownAp(a, a.want);
-  const c = menuChar(); if (c) { if (old.st != ME.ap.st) menuSwapKit(ME.ap.st); c.ap = ME.ap; menuHeadGear(c) }
+  const c = menuChar(); if (c) { if (old.st != ME.ap.st) menuSwapKit(ME.ap.st); c.ap = ME.ap; menuHeadGear(c); if (old.lh != ME.ap.lh) menuHands(c) }
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
 const tabKeys = t => t == 'feats' ? FEAT.map(f => f[0]) : fieldsOf(t).map(f => f.k);

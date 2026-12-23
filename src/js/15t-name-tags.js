@@ -7,7 +7,7 @@
 const TAGN = {
   tx: null, slots: [], map: new Map(), dirty: 0, cols: 4, rows: 8, sw: 256, sh: 72, unit: 11,   // (texture unit)
   w: .0250, h: .0152,                  // half the steel tag, metres
-  pw: .050, ph: .0165,                 // half the chest tag
+  pw: .060, ph: .0215,                 // half the chest tag
   /* reads the name in a slot at q (-1..1 over the text's own box): tx here, txr and txu a hair to the right and up.
      lod: from how much of the box one pixel covers */
   glsl: (q, slot, px) => `
@@ -30,7 +30,7 @@ function tagPaint(i, name) {
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   /* it fills the tag: as tall as it can be, and no narrower than it must (letters may close up a little, then shrink) */
   let t = name, L = [...name], fs = 72, sx = 1; const wide = W - 10;
-  for (;;) { fs = 72; font(fs); const m = g.measureText(t), h = (m.actualBoundingBoxAscent || fs * .72) + (m.actualBoundingBoxDescent || 0); fs *= min(1.12, (H - 10) / h); font(fs); let w = g.measureText(t).width; if (w > wide) { sx = max(.74, wide / w); fs *= min(1, wide / (w * sx)); font(fs) } else sx = 1; if (fs >= 27 || L.length < 4) break; L.pop(); t = L.join('').trimEnd() + '.' }
+  for (;;) { fs = 72; font(fs); const m = g.measureText(t), h = (m.actualBoundingBoxAscent || fs * .72) + (m.actualBoundingBoxDescent || 0); fs *= min(1.12, (H - 10) / h); font(fs); let w = g.measureText(t).width; if (w > wide) { sx = max(.74, wide / w); fs *= min(1, wide / (w * sx)); font(fs) } else sx = 1; if (fs >= 36 || L.length < 4) break; L.pop(); t = L.join('').trimEnd() + '.' }
   const m = g.measureText(t), a = m.actualBoundingBoxAscent || fs * .72, d = m.actualBoundingBoxDescent || 0;
   g.save(); g.translate(W / 2, H / 2 + (a - d) / 2); g.scale(sx, 1); g.fillText(t, 0, 0); g.restore();
   const px = g.getImageData(0, 0, W, H).data, r = new Uint8Array(W * H); for (let k = 0; k < r.length; k++) r[k] = px[k * 4];
@@ -55,7 +55,7 @@ const mainSide = e => e && e.ap && e.ap.lh ? -1 : 1;
    Above the breast pocket on the left of the chest (on the right of a left-handed person: the side the sling leaves
    free; a scarf's end hangs over the left: then it is on the right, lower than the sling). Its place is kept in the character shader's own rest coordinates; the way its two edges run is measured on the
    wearer's own shape, so the tag is the same size on everyone. */
-const TAG_AT = {x: .087, y: 1.357};
+const TAG_AT = {x: .095, y: 1.357};
 const chestTag = (A, sd) => wornFit(A, 'chest' + sd, S => {
   const at = (x, y) => wornRay(S, [x, y, .45], [0, 0, -1]), c = A.sc ? [-.128, sd > 0 ? 1.285 : TAG_AT.y] : [sd * TAG_AT.x, TAG_AT.y], m = at(...c); if (!m) return null;
   const e = .034, f = .012, a = at(c[0] - e, c[1]), b = at(c[0] + e, c[1]), u = at(c[0], c[1] + f), v = at(c[0], c[1] - f); if (!a || !b || !u || !v) return null;
@@ -73,11 +73,11 @@ function tagUni(e, A, cloth) {
 /* in the character shader, on cloth, before blood and wet: a woven tape sewn on, its name embroidered, a bound edge */
 const TAG_FS = () => `
  if(uTag.x>-.5&&!gore&&!skin&&p.z>0.&&!(uKind==1&&(M==22||M==23))){vec3 d_=p-uTagC;vec2 q=vec2(dot(d_,uTagU),dot(d_,uTagV));const vec2 hs=vec2(${TAGN.pw.toFixed(4)},${TAGN.ph.toFixed(4)});
-  if(abs(q.x)<hs.x+.004&&abs(q.y)<hs.y+.004&&dot(d_,d_)<.007){vec2 b_=abs(q)-(hs-.003);float sd=length(max(b_,0.))+min(max(b_.x,b_.y),0.)-.003;
+  if(abs(q.x)<hs.x+.004&&abs(q.y)<hs.y+.004&&dot(d_,d_)<.011){vec2 b_=abs(q)-(hs-.003);float sd=length(max(b_,0.))+min(max(b_.x,b_.y),0.)-.003;
    A*=1.-.45*smoothstep(.0030,.0,sd)*step(0.,sd);
-   if(sd<0.){${TAGN.glsl('q/(hs-vec2(.0045,.0040))', 'uTag.x', 'px/.0455')}
+   if(sd<0.){${TAGN.glsl('q/(hs-vec2(.0045,.0040))', 'uTag.x', 'px/.0555')}
     float bd_=smoothstep(-.0030,-.0024,sd),tw_=sin((q.x+q.y)*3100.)*FD(4400.),st_=sin((q.y*1.1+q.x*.35)*5200.)*FD(5400.),pr_=sin((abs(b_.x)>abs(b_.y)?q.y:q.x)*2900.+sd*900.)*FD(2900.);
-    vec3 tape=vec3(.030,.033,.028)*(1.+.22*tw_)*(.82+.3*fb(p*55.)),thr=vec3(.60,.555,.44)*(1.+.13*st_);
+    vec3 tape=vec3(.017,.019,.016)*(1.+.22*tw_)*(.82+.3*fb(p*55.)),thr=vec3(.80,.76,.64)*(1.+.13*st_);
     A=mix(mix(tape,vec3(.105,.105,.082)*(1.+.3*pr_),bd_),thr,smoothstep(.25,.75,tx)*(1.-bd_));A*=.86+.2*fb(p*31.+7.);
     /* the relief: the tape stands a little off the cloth, thread stands off the tape */
     vec2 gr_=vec2(tx-txr,tx-txu)*1.5*FD(2000.);gr_+=normalize(q/hs+1e-4)*(smoothstep(-.0012,0.,sd)-.6*smoothstep(-.0034,-.0026,sd)*(1.-smoothstep(-.0026,-.0020,sd)))*.8;
@@ -126,7 +126,9 @@ function neckStep(K, F, B, k, a, b, br, dt, gy) {
   K.p = p; if (hit) K.o = mix3(K.o, K.p, min(1, 14 * dt)); K.hit = damp(K.hit || 0, hit, 12, dt); void L;
 }
 function neckDraw(e, cam, d) {
-  const r = e.rig, B = r.B, A = e.ap; if (e === CAMV.hide || e.headless && e.gib || d > 14) return;
+  const r = e.rig, B = r.B, A = e.ap; const own = e === CAMV.hide; if (e.headless && e.gib || d > 14) return;
+  /* your own: seen when you look down at yourself, standing; never in front of your eyes else */
+  if (own && !(e.fpv && (e.pitch || 0) < -.55 && e.state == 'ok' && !e.prone && !e.wsw)) return;
   const F = neckFit(A); if (!F) return;
   const k = r.k || 1, br = r.bre || 0, R_ = F.ring, P = R_.map(q => wornAt(B, q, F.off, br)), a = P[0], b = P[P.length - 1];
   let K = e._nk; const at0 = () => { const m = boneIn(B, 2, mix3(a, b, .5)); m[1] -= NECK.drop; m[2] = chestZ(F, m[0], m[1]) + .006; return boneTo(B, 2, m) };
@@ -143,8 +145,8 @@ function neckDraw(e, cam, d) {
   let up = norm(sub(top, K.p)); const n0 = K.n || nb, tn = nb; K.n = norm(mix3(n0, tn, dt > 0 && K.n ? 1 - exp(-(6 + 14 * K.hit) * dt) : K.n ? 0 : 1));
   let N = K.n, c = K.p, sc = k, slack = 0;
   /* the dead: looked at from close by, the tag comes up on its chain and turns to the one who looks */
-  K.see = damp(K.see, tagAsk(e, dt) ? 1 : 0, tagAsking === e ? 5 : 9, dt); if (K.see < .002) K.see = 0;
-  if (K.see > 0) { const s = smooth(0, 1, K.see), V = tagView(cam, K.p); c = add(mix3(c, V.p, s), mul(V.u, .05 * sin(PI * s))); N = norm(mix3(N, V.n, s)); up = norm(mix3(up, V.u, s)); sc = lerp(sc, 1, s); slack = s }
+  K.see = damp(K.see, tagAsk(e) ? 1 : 0, tagAsking === e ? 4 : G.me && G.me.use ? 16 : 9, dt); if (K.see < .002) K.see = 0;
+  if (K.see > 0) { const s = smooth(0, 1, K.see), V = tagView(cam, K.p); c = mix3(c, V.p, s); N = norm(mix3(N, V.n, s)); up = norm(mix3(up, V.u, s)); sc = lerp(sc, TAGR.s, s); slack = s }
   N = norm(madd(N, up, -dot(N, up)));
   const rt = cross(up, N), w = TAGN.w * sc, h = TAGN.h * sc;
   /* stiff as it is, it lies on what stands out furthest under it (never with a corner in the cloth) */
@@ -165,11 +167,39 @@ function neckDraw(e, cam, d) {
    You learn who it was by looking at them from close by, standing still: the tag comes up and turns to you. */
 let tagAsking = null;
 function tagAsk(e) {
-  const me = G.me; if (!me || me.mon || me === e || e.state != 'dead' || !alive(me) || G.phase != 'play') { if (tagAsking === e) tagAsking = null; return false }
+  const me = G.me; if (!me || me.mon || me === e || me.use || me.act || e.state != 'dead' || !alive(me) || G.phase != 'play') { if (tagAsking === e) tagAsking = null; return false }
   const c = e._nk.p, D = CAMV.D, d = hypot(c[0] - me.pos[0], c[2] - me.pos[2]), v = sub(c, CAMV.pos), a = D ? dot(v, D) / (len(v) || 1) : 0, on = tagAsking === e, hz = D ? ((c[0] - me.pos[0]) * D[0] + (c[2] - me.pos[2]) * D[2]) / max(.25, d * hypot(D[0], D[2])) : 0;   // (in third person the camera is behind you: they must be in front of you, too)
   const ok = d < (on ? 2.1 : 1.7) && abs(c[1] - me.pos[1]) < 1.7 && a > (on ? .80 : .88) && (hz > (on ? .35 : .5) || d < .3) && hypot(me.vel[0], me.vel[2]) < (on ? 2 : .8) && me.state == 'ok' && !monNear(me);
   if (ok && !on && tagAsking && tagAsking.state == 'dead' && tagAsking._nk && dist(tagAsking._nk.p, me.pos) < d) return false;   // the nearer one
   if (ok) tagAsking = e; else if (on) tagAsking = null; return ok;
 }
-/* where it is held to be read: in front of the eyes, a little low, whatever the camera is */
-function tagView(cam) { const D = CAMV.D, U = CAMV.up || [0, 1, 0], hy = max(.3, CAMV.hy || .6), z = .15 / hy * min(1, (CAMV.hx || 1) / .55); return {p: madd(madd(cam, D, z), U, -.36 * hy * z), n: norm(add(mul(D, -1), mul(U, .10))), u: U} }
+/* where it is held to be read: lifted off the chest on its chain and a little toward you, a bit larger than life. It stays
+   at the body, in the body's light; it is your view that goes in to it (tagEye) */
+const TAGR = {s: 1.3, up: .30, to: .34, w: 66};   // (w: how wide a name is to be on the screen, of 720 lines)
+function tagView(cam, p) {
+  const up = add(p, [0, TAGR.up, 0]), v = sub(cam, up), d = len(v) || 1, q = madd(up, v, min(TAGR.to, max(0, d - .5)) / d), n = norm(sub(cam, q)), r = norm(cross(CAMV.up || [0, 1, 0], n));
+  return {p: q, n: norm(add(n, mul(r, .12 * sin(T0 * .9)))), u: norm(cross(n, r))};
+}
+/* ---------- your eyes on a name ----------
+   Look at the tag on someone's chest from nearby and stand still: after a moment your eyes narrow on it, as far as the
+   name needs and no further, and open again as soon as you do anything else. The same for a dead person's tag. */
+const TAGE = {k: 0, f: .6, t: 0, id: 0, los: 0, at: 0};
+function tagEye(e, own, fov, cam, dt) {
+  let q = null, w = TAGN.pw * 2, wait = .45; const D = CAMV.D;
+  if (own && D && e.state == 'ok' && !e.aim && !e.use && !e.act && !e.anim && hypot(e.vel[0], e.vel[2]) < .5 && G.phase == 'play' && !monNear(e)) {
+    if (tagAsking && tagAsking._nk && tagAsking._nk.see > .3) { q = tagView(cam, tagAsking._nk.p).p; w = TAGN.w * 2 * TAGR.s; wait = 0 }
+    else {
+      let b = TAGE.k > .1 ? .990 : .9955;
+      for (const o of G.ents) {
+        if (o === e || o.mon || o.state != 'ok' || o.prone || !o.name || !o.rig || !o.rig.W || !o.rig.W.che || dist(o.pos, e.pos) > 3.6) continue;
+        const p = boneTo(o.rig.B, 2, [mainSide(o) * TAG_AT.x, TAG_AT.y, .11]), v = sub(p, cam), d = len(v), a = dot(v, D) / d; if (a < b) continue;
+        const f = norm(sub(boneTo(o.rig.B, 2, [0, 0, 1]), boneTo(o.rig.B, 2, [0, 0, 0]))); if (-dot(f, v) / d < .45) continue;
+        b = a; q = p; if (TAGE.id != o.id) { TAGE.id = o.id; TAGE.t = 0 } TAGE.o = o;
+      }
+      if (q && T0 > TAGE.at) { TAGE.at = T0 + .25; TAGE.los = los(cam, q) } if (!TAGE.los) q = null;
+    }
+  }
+  TAGE.t = q ? TAGE.t + dt : 0; const on = q && TAGE.t >= wait; if (on) TAGE.f = clamp(w * 720 / (2 * TAGR.w * dist(q, cam)), .34, 1);
+  TAGE.k = damp(TAGE.k, on ? 1 : 0, on ? 4 : 9, dt); if (TAGE.k < .002) TAGE.k = 0; CAMV.lean = damp(CAMV.lean || 0, q && !wait ? 1 : 0, 5, dt);
+  return lerp(fov, min(fov, TAGE.f), smooth(0, 1, TAGE.k));
+}

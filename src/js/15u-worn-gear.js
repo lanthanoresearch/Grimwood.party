@@ -20,7 +20,7 @@ const GEAR = {
 /* how many loose rounds and shells go in the pockets; more than that are in a pouch on the belt (it hangs flatter half empty) */
 const POCKET = {rv: 6, sg: 4};
 /* long things on the back: from z0 to z1 along them, how thick half of it is, where the sling's two ends are */
-const LONG = {shotgun: {z0: -.36, z1: .72, th: .026, s: [-.30, .50]}, fork: {z0: -.75, z1: 1.0, th: .022, s: [-.45, .55]}, axe: {z0: -.3, z1: .62, th: .024, s: [-.22, .42]}};
+const LONG = {shotgun: {z0: -.36, z1: .72, th: .026, s: [-.30, .50]}, fork: {z0: -.75, z1: 1.0, th: .022, s: [-.45, .55]}, axe: {z0: -.3, z1: .62, th: .030, s: [-.10, .50], dn: .17}};
 const BELTY = [.985, 1.05, 1.12, 1.19, 1.255];
 
 /* ---------- turning ---------- */
@@ -43,14 +43,14 @@ const beltFit = A => wornFit(A, 'belt', S => {
   const N = 32, C = [0, 0, -.005]; let best = null;
   for (const y of BELTY) {
     const Q = []; let hang = 0;
-    for (let i = 0; i < N; i++) { const a = i / N * TAU, d = [sin(a), 0, cos(a)], q = wornRay(S, [C[0] + d[0] * .55, y, C[2] + d[2] * .55], [-d[0], 0, -d[2]], .54); if (q) { q.d = d; hang = max(hang, q.hang); Q.push(q) } }
+    for (let i = 0; i < N; i++) { const a = i / N * TAU, d = [sin(a), 0, cos(a)], at = v => wornRay(S, [C[0] + d[0] * .55, v, C[2] + d[2] * .55], [-d[0], 0, -d[2]], .54), q = at(y); if (q) { /* (as far out as the cloth is at the belt's two edges, too) */ for (const v of [y - .017, y + .017]) { const o = at(v); if (o && hypot(o.p[0], o.p[2] - C[2]) > hypot(q.p[0], q.p[2] - C[2])) { q.p = [o.p[0], y, o.p[2]]; q.cloth |= o.cloth } } q.d = d; hang = max(hang, q.hang); Q.push(q) } }
     if (Q.length < N * .8) continue; if (!best || hang < best.hang - .05) best = {y, Q, hang}; if (hang < .06) break;
   }
   if (!best) return null;
   /* a poncho or a cloak falls from the shoulders over arms and hips: nothing can be belted round it. There the pouches hang
      on two shoulder straps, front and back, where the cloth lies on the body */
   if (best.hang > .1) {
-    const H = [], Z = [1, -1].map(s => { const L = []; for (let i = 0; i <= 18; i++) { const f = -.32 + i / 18 * (PI + .64), d = [0, sin(f), cos(f)], c = [s * .160, 1.25, -.02], q = wornRay(S, madd(c, d, .42), mul(d, -1), .41); if (q) { q.d = d; q.v = [q.p[2] - c[2], q.p[1] - c[1]]; L.push(q) } } if (L.length < 8) return null;
+    const H = [], Z = [1, -1].map(s => { const L = []; for (let i = 0; i <= 18; i++) { const f = -.32 + i / 18 * (PI + .64), d = [0, sin(f), cos(f)], c = [s * .176, 1.25, -.02], q = wornRay(S, madd(c, d, .42), mul(d, -1), .41); if (q) { q.d = d; q.v = [q.p[2] - c[2], q.p[1] - c[1]]; L.push(q) } } if (L.length < 8) return null;
       const R = tautLoop(L.map(q => q.v), false); L.forEach((q, i) => { q.p = [q.p[0], R[i][1] + 1.25, R[i][0] - .02]; q.n = q.d }); return L });
     const spot = (a, sd) => { const s = a * sd > 0 ? 1 : -1, f = abs(a) < 95, x = s * (abs(a) == 62 ? .104 : abs(a) == 38 ? .158 : f ? .145 : .118), q = wornRay(S, [x, f ? 1.215 : 1.245, f ? .5 : -.5], [0, 0, f ? -1 : 1], .6); return q && {...q, d: [0, 0, f ? 1 : -1], n: norm([q.n[0] * .6, 0, q.n[2]])} };
     if (Z[0] && Z[1]) return {tent: 1, Z, y: 1.22, sp: new Map([146, -84, 38, 62, -40, 92, 80].flatMap(a => [a, -a]).map(a => [a, spot(a == 84 || a == -84 ? a * 1.6 : a, 1)]))};
@@ -77,14 +77,21 @@ const backFit = (A, sd) => wornFit(A, 'back' + sd, S => {
   let b = null; for (let k = -.3; k <= .301; k += .05) { let o = 9; for (const q of H) o = min(o, q.p[2] - k * q.t); let s = 0; for (const q of H) s += q.p[2] - k * q.t - o; if (!b || s < b.s) b = {k, o, s} }
   const on = t => { let q = H[0]; for (const h of H) if (abs(h.t - t) < abs(q.t - t)) q = h; return {...q, p: [BACKC[0] + g[0] * q.t, BACKC[1] + g[1] * q.t, b.o + b.k * q.t], n: [0, 0, -1]} };
   /* the strap: in the slanted plane through that line and the body's depth, from over the shoulder round the front to the hip */
-  const e1 = [g[0], g[1], 0], c = [BACKC[0], BACKC[1], 0], Q = [];
-  for (let i = 0; i <= 44; i++) { const f = -.42 + i / 44 * (PI + .75), d = add(mul(e1, cos(f)), [0, 0, sin(f)]), q = wornRay(S, madd(c, d, .55), mul(d, -1), .54); if (q) { const v = sub(q.p, c); q.v = [dot(v, e1), v[2]]; q.d = d; Q.push(q) } }
+  const e1 = [g[0], g[1], 0], c = [BACKC[0], BACKC[1], 0], Q = [], F_ = beltFit(A), low = [g[0] * 1.31, g[1] * .81, 0];
+  /* (round a wide cloak it goes past the hip higher up, over the cloth: not down past its hem) */
+  const ex = f => F_ && F_.tent ? mix3(e1, low, smooth(.1, -.7, cos(f))) : e1;
+  for (let i = 0; i <= 44; i++) { const f = -.42 + i / 44 * (PI + .75), E = ex(f), d = add(mul(E, cos(f)), [0, 0, sin(f)]), q = wornRay(S, madd(c, d, .55), mul(d, -1), .54); if (q) { const v = sub(q.p, c); q.v = [dot(v, E), v[2]]; q.d = d; q.e = E; Q.push(q) } }
+  /* seen through a gap in a coat or a cloak the body lies further in: the strap goes over the gap on the cloth, and moves with it */
+  for (let i = 1; i < Q.length - 1; i++) if (!Q[i].cloth) { let a = i - 1, b = i + 1; while (a >= 0 && !Q[a].cloth) a--; while (b < Q.length && !Q[b].cloth) b++; if (a >= 0 && b < Q.length && b - a < 9 && max(Q[a].hang, Q[b].hang) > .1) Q[i].on = i - a < b - i ? a : b }
+  for (const q of Q) if (q.on != null) { const c = Q[q.on]; Object.assign(q, {w: c.w, b: c.b, hang: c.hang, cloth: 1}) }
   if (Q.length < 20) return {A: on(.24), B: on(-.26), H, Q: null, g};
   const R = tautLoop(Q.map(q => q.v), false);
-  for (let i = 0; i < Q.length; i++) { const a = R[max(0, i - 1)], z = R[min(R.length - 1, i + 1)], q = Q[i]; q.p = add(c, [e1[0] * R[i][0], e1[1] * R[i][0], R[i][1]]); let m = [z[1] - a[1], a[0] - z[0]], l = len2(m) || 1; if (m[0] * R[i][0] + m[1] * R[i][1] < 0) l = -l; q.n = [e1[0] * m[0] / l, e1[1] * m[0] / l, m[1] / l] }
+  for (let i = 0; i < Q.length; i++) { const a = R[max(0, i - 1)], z = R[min(R.length - 1, i + 1)], q = Q[i]; const e1 = q.e; q.p = add(c, [e1[0] * R[i][0], e1[1] * R[i][0], R[i][1]]); let m = [z[1] - a[1], a[0] - z[0]], l = len2(m) || 1; if (m[0] * R[i][0] + m[1] * R[i][1] < 0) l = -l; q.n = [e1[0] * m[0] / l, e1[1] * m[0] / l, m[1] / l] }
   /* (where it runs straight a few points do) */
   const K = Q.filter((q, i) => i < 2 || i > Q.length - 3 || i % 5 == 0 || dot(Q[i - 1].n, Q[i + 1].n) < .992);
-  return {A: on(.24), B: on(-.26), H, Q: K, g};
+  /* a cloak hangs over the arm: no strap goes round it there. It goes in through a bound slit in front of the arm and comes out behind */
+  let slit = null; if (A.ol == 6) { let a = 0, b = K.length - 1; for (let i = K.length >> 1; i < K.length; i++) if (K[i].d[2] > .62) a = i; while (b > a + 1 && K[b - 1].d[2] < -.05) b--; if (a > 3 && b > a) slit = [a, b] }
+  return {A: on(.24), B: on(-.26), H, Q: K, g, slit};
 });
 
 /* ---------- where each thing is now ---------- */
@@ -100,6 +107,12 @@ function beltAt(e, spec, lift = 0) {
   const F = beltFit(e.ap); if (!F) return null; const sd = mainSide(e), q = gearQ(e, beltSpot(F, -spec.a * sd), 0), B = e.rig.B, br = e.rig.bre || 0;
   const y0 = wornDir(B, q, [0, 1, 0]); let z = wornDir(B, q, q.n); z = norm(madd(z, y0, -dot(z, y0))); let p = wornAt(B, q, lift, br);
   p = gearFloor(e, p, .03); return {p, q: m3q([...cross(y0, z), ...y0, ...z]), y: y0, z, x: cross(y0, z)};
+}
+/* (11-rig) an arm that hangs beside what is on the belt or under the stock of a slung gun hangs clear of it: {x: further out,
+   z: how far back it may still swing} for hand i, or null */
+function gearClear(e, i) {
+  const s = (e.mir ? 1 - i : i) ? 1 : -1; if (e.mon || s == mainSide(e) || !e.ap) return null; const kit = e.pk && e.pk.med > 1 && !(e._wg && e._wg.tent), g = e.back;
+  return kit || g ? {x: kit ? .11 + .045 * max(0, e.fat || 0) : .035, z: kit ? .02 : .06} : null;
 }
 /* a rod or a handgun through a loop at the hip: its head up and the shaft down the thigh; a handgun muzzle down */
 function rodAt(e, it, spec) {
@@ -122,7 +135,7 @@ function backAt(e, k, spec) {
     c = mix3(c, c1, f); g = norm(mix3(g, g1, f)); n = norm(mix3(n, [0, 1, 0], f)); n = norm(madd(n, g, -dot(n, g)));
   } else if (e.state != 'ok' || e.prone || e.rig.sit > .2) { const z = [-.4, .4].map(t => { const q = madd(c, g, t); return gearGnd(e, q[0], q[2], q[1]) + L.th - q[1] }), u = max(0, z[0], z[1]); if (u > 0) c = g[1] > .55 ? madd(c, g, u / g[1]) : add(c, [0, u, 0]) }   // (sitting: it is pushed up through the sling)
   const x = mul(n, -sd), M = spec && spec.flat ? [...cross(n, g), ...n, ...g] : [...x, ...cross(g, x), ...g], mid = (L.z0 + L.z1) / 2;
-  return {p: madd(c, g, -mid + .02), q: m3q(M), n, g, c};
+  return {p: madd(c, g, -mid + .02 - (L.dn || 0)), q: m3q(M), n, g, c};
 }
 const headAt = (e, spec) => { const h = e.rig.k || 1, B = e.rig.B, p = wornAt(B, {p: add(HJ.hea, spec.o), w: [1, 0, 0, 0], b: [4, 0, 0, 0]}), d = v => wornDir(B, {w: [1, 0, 0, 0], b: [4, 0, 0, 0]}, v), y = d([0, 1, 0]), z = d([0, 0, 1]); return {p, q: m3q([...cross(y, z), ...y, ...z]), s: [h, h, h]} };
 function placeOf(e, it, spec) {
@@ -147,7 +160,11 @@ function gearAside(e) {
 /* (11-rig) the hand holding the tool is free meanwhile */
 const gearFree = (e, i) => { const W = e._wg; if (!W || !(W.as < .5) || W.asOn !== true) return false; const h = (e.hold || [])[i]; return !!h && h.r != 'light' };
 /* (11-rig) a hand on its way to a thing's place: {p: there, k: how much}, in the rig's own scale */
-function gearReach(e, i) { const r = e._wg && e._wg.rch; if (!r || r.i != (e.mir ? 1 - i : i) || !(r.k > .01)) return null; return e.mir ? {...r, p: [-r.p[0], r.p[1], r.p[2]]} : r }
+function gearReach(e, i, lk) {
+  const r = e._wg && e._wg.rch; if (!r || r.i != (e.mir ? 1 - i : i) || !(r.k > .01)) return null;
+  /* in your own view a hand goes for your back past the lower corner of the picture, not through your eyes */
+  if (r.bk && e.fpv && lk != null) return {...r, p: e.rig.ownView(e, lk).at((i ? 1 : -1) * .92, -1.55, .36), low: 1};
+  return e.mir ? {...r, p: [-r.p[0], r.p[1], r.p[2]]} : r }
 /* once a frame, before anything of it is drawn */
 function gearStepView(e) {
   const W = gearSt(e); if (W.t === T0 && !W.first) return W; const dt = clamp(T0 - W.t, 0, .1), first = W.first || T0 - W.t > 1.5; W.t = T0; W.first = 0;
@@ -168,12 +185,12 @@ function gearStepView(e) {
   const as = gearAside(e), it = e.tool, sp_ = it && (GEAR[it.k] || GEAR.rock); W.asOn = as; if (it && !first) { const v = dt / (GMT[sp_.at] || .4), a0 = W.as; W.as = as ? max(0, W.as - v) : min(1, W.as + v); if (W.as != a0 && W.as > 0 && W.as < 1) { const h = e.hold || []; r = {k: bell(W.as), key: 'tool', i: h[0] && h[0].r == 'tool' ? 0 : 1} } } else if (!it) W.as = 1;
   W.rch = null; if (r && gearOn(e)) {
     const T = r.key == 'tool' ? placeOf(e, it, sp_) : gearPlace(e, r.key);
-    if (T) { let q = T.p; if (T.n && T.g) { /* over the shoulder for what is on the back: the hand goes up behind the neck */ q = add(T.p, add(mul(T.g, (LONG.shotgun.z1 - .12)), mul(T.n, .02))) } W.rch = {i: r.i, k: r.k, p: mul(q, 1 / (e.rig.k || 1)), w: q} }
+    if (T) { let q = T.p; if (T.n && T.g) { /* over the shoulder for what is on the back: the hand goes up behind the neck */ q = add(T.p, add(mul(T.g, (LONG.shotgun.z1 - .12)), mul(T.n, .02))) } W.rch = {i: r.i, k: r.k, p: mul(q, 1 / (e.rig.k || 1)), w: q, bk: T.n && T.g ? 1 : 0} }
   }
   /* swinging and bumping at a run, by the steps; heard on each step */
   const A = smooth(2, 5.6, sp) * (e.ground === false ? .4 : 1), ph = (e.rig.ph || 0) * TAU * 2, n = gearCount(e); if (n && e.state == 'ok') { const s0 = W.sw || (W.sw = [0, 0]); s0[0] = damp(s0[0], A * .055 * sin(ph * .5 + .6), 14, dt); s0[1] = damp(s0[1], A * .014 * abs(sin(ph * .5)), 18, dt); const b = floor((e.rig.ph || 0) * 2); if (W.b != null && b != W.b && A > .25 && G.phase == 'play') sfx('gear', e.pos, A * (.35 + .13 * min(5, n)), {id: e.id}); W.b = b } else W.sw = null;
   /* on their back */
-  if (e.back || it && as) { let k = 0; if (e.state != 'ok' && gearOn(e)) { const b = wornDir(e.rig.B, {w: [1, 0, 0, 0], b: [2, 0, 0, 0]}, [0, 0, -1]); c = e.rig.W.che; k = smooth(-.35, -.8, b[1]) * smooth(.62, .42, c[1] - gearGnd(e, c[0], c[2], c[1])) /* (held up in the air it stays on the back) */ } W.lie = first ? k : damp(W.lie, k, 7, dt) }
+  if (e.back || it && as) { let k = 0; if (e.state != 'ok' && gearOn(e)) { const b = wornDir(e.rig.B, {w: [1, 0, 0, 0], b: [2, 0, 0, 0]}, [0, 0, -1]); const c = e.rig.W.che; k = smooth(-.35, -.8, b[1]) * smooth(.62, .42, c[1] - gearGnd(e, c[0], c[2], c[1])) /* (held up in the air it stays on the back) */ } W.lie = first ? k : damp(W.lie, k, 7, dt) }
   return W;
 }
 const bell = u => smooth(0, .42, u) * smooth(1, .5, u);
@@ -185,6 +202,8 @@ const gearSpec = k => k == 'back' ? GEAR.back : k == 'nvg' || k == 'helm' ? GEAR
 const gearPlace = (e, k) => placeOf(e, k == 'back' ? e.back || {k: 'shotgun'} : {k}, gearSpec(k));
 /* between its place T and the hand H ({p, q}) at u; a thing for the back goes over the shoulder, not through the chest */
 function gearBetween(e, T, H, u) {
+  /* your own view: it comes up from below the picture beside you, muzzle ahead, and goes the same way: never past your eyes */
+  if (T && T.g && e.fpv) { const f = smooth(.44, .95, u); if (u < .44) return T; const D = CAMV.D, U = CAMV.up || [0, 1, 0], g = qRot(H.q, [0, 0, 1]), g1 = norm(add(mul(D, 1), mul(U, -.55))), q1 = dirQ(g1); void g; return {p: add(H.p, add(mul(U, -.42 * (1 - f)), mul(D, -.10 * (1 - f)))), q: qSl(q1, H.q, f), s: T.s} }
   const f = smooth(.30, .62, u); if (f <= 0) return T; if (f >= 1 || !T) return H; let p = mix3(T.p, H.p, f);
   if (T.g) { const s = mainHand(e) ? 'R' : 'L', sh = e.rig.W['sh' + s], lf = e.rig.W.lf; if (sh && lf) { const c = add(sh, add(mul(lf, (s == 'R' ? -1 : 1) * .22), [0, .16, 0])), k = 4 * f * (1 - f); p = mix3(p, sub(c, mul(qRot(qSl(T.q, H.q, f), [0, 0, 1]), .12)), k * .7) } }
   return {p, q: qSl(T.q, H.q, f), s: T.s};
@@ -195,12 +214,17 @@ function gearHeld(e, i, it, H) {
   if (T.gone) { const f = smooth(.35, .6, W.as); if (f <= 0) return null; const s = H.s || [1, 1, 1]; return {...H, p: mix3(T.p, H.p, f), s: s.map(x => x * (.4 + .6 * f))} }
   return {...H, ...gearBetween(e, T, H, W.as), s: H.s};
 }
+/* the first-aid case you work from stands on the ground at your knee, where both hands get at it */
+function kitDown(e) {
+  const f = [sin(e.yaw), 0, cos(e.yaw)], k = sizeOf(e), p = add(e.pos, mul(add(mul(f, .50), mul([-f[2], 0, f[0]], .34 * mainSide(e))), k)), z = norm(add(mul(f, -1), mul([-f[2], 0, f[0]], -.35 * mainSide(e))));
+  p[1] = gearGnd(e, p[0], p[2], p[1]) + .097; return {p, q: m3q([...cross([0, 1, 0], z), 0, 1, 0, ...z])};
+}
 /* everything stored, for the prop list; every frame for everyone, the dead too */
 const wornL = (m, T, s, ts = 1) => ({m, p: T.p, q: T.q, s: s || T.s, ts});
 function wornGear(e, props) {
   if (!gearOn(e)) return; const W = gearStepView(e), P = e.rig.W, p = e.pk || {}, me = e === CAMV.hide; W.L = [];
   const put = (k, m, T, s, off) => {
-    if (!T) return null; const mv = W.mv[k]; if (mv) { const h = mainHand(e) ? 'R' : 'L', ha = P['ha' + h], g = P['gr' + h] || [0, 1, 0]; if (ha) { const b = e.use && mv.use && P.haL && P.haR ? mix3(P.haL, P.haR, .5) : ha; T = {...T, ...gearBetween(e, T, {p: b, q: dirQ(norm(g))}, mv.u)} } }
+    if (!T) return null; const mv = W.mv[k]; if (mv) { const h = mainHand(e) ? 'R' : 'L', ha = P['ha' + h], g = P['gr' + h] || [0, 1, 0]; if (ha) { const H_ = mv.use && k.startsWith('med') ? kitDown(e) : {p: ha, q: dirQ(norm(g))}; T = {...T, ...gearBetween(e, T, H_, mv.u)} } }
     const q = off ? {...T, p: add(T.p, qRot(T.q, off))} : T; props.push(wornL(m, q, s)); W.L.push(k); return T;
   };
   /* on the belt: the first-aid case in its cradle, white cross outward; the tourniquet in its elastic loop; the pouch */
@@ -210,7 +234,7 @@ function wornGear(e, props) {
   const rv = max(0, (p.rv | 0) - POCKET.rv), sg = max(0, (p.sg | 0) - POCKET.sg); if (rv || sg) { const T = beltAt(e, GEAR.ammo, .004), f = clamp(rv / 18 + sg / 8, .12, 1); if (T) { put('am', 'gpouch', T, [1, 1, .55 + .5 * f]); belt = 1 } }
   /* a revolver has its holster at the hip, full or empty */
   if (e.tool && e.tool.k == 'revolver') { const T = beltAt(e, GEAR.revolver, .004); if (T) { props.push(wornL('gholster', T, [mainSide(e), 1, 1])); belt = 1 } }
-  W.belt = belt;
+  W.belt = belt; { const F = belt && beltFit(e.ap); W.tent = F && F.tent ? 1 : 0 }
   if (e.back) { const T = backAt(e, e.back.k, GEAR.back); if (T) { const t = put('back', IM[e.back.k] || e.back.k, T); W.bk = {T: t, k: e.back.k} } else W.bk = null } else if (e.tool && W.as < .3 && LONG[e.tool.k]) { const T = backAt(e, e.tool.k, GEAR[e.tool.k]); W.bk = T ? {T, k: e.tool.k} : null } else W.bk = null;
   if (!e.headless && !me) for (const k of ['nvg', 'helm']) if (e[k]) put(k, k, headAt(e, GEAR[k]));
 }
@@ -219,14 +243,15 @@ function wornGear(e, props) {
 /* the belt, the sling, and the ends of what was torn off (15s wornLaces) */
 function gearLaces(e, cam, d) {
   const W = e._wg; if (!W || !gearOn(e)) return; const B = e.rig.B, br = e.rig.bre || 0, A = e.ap, sd = mainSide(e), step = d > 9 ? 2 : 1;
-  if (W.belt || e.gt & 2) { const F = beltFit(A); if (F && F.tent) for (const Z of F.Z) laceStrap(Z.map(q => wornAt(B, q, q.cloth ? .004 : .002, br)), Z.map(q => wornDir(B, q, q.n)), .017, .003, 2); else if (F) { const P = [], N = []; for (let i = 0; i <= F.Q.length; i += step) { const q = gearQ(e, F.Q[i % F.Q.length], 0); P.push(wornAt(B, q, q.cloth ? .004 : .002, br)); N.push(wornDir(B, q, q.d)) } laceStrap(P, N, .019, .0035, 2) } }
+  if (W.belt || e.gt & 14) { const F = beltFit(A); if (F && F.tent) for (const Z of F.Z) laceStrap(Z.map(q => wornAt(B, q, q.cloth ? .004 : .002, br)), Z.map(q => wornDir(B, q, q.n)), .017, .003, 2); else if (F) { const P = [], N = []; for (let i = 0; i <= F.Q.length; i += step) { const q = gearQ(e, F.Q[i % F.Q.length], 0); P.push(wornAt(B, q, A.ol == 7 ? .009 : q.cloth ? .004 : .002, br)); N.push(wornDir(B, q, q.d)) } laceStrap(P, N, .019, .0035, 2) } }
   const F = W.bk || e.gt & 1 ? backFit(A, sd) : null; if (F && F.Q && !e.torn) {
     const n = F.Q.length, pt = i => { const q = F.Q[i]; return [wornAt(B, q, (q.cloth ? .0075 : .004) + .03 * smooth(.05, .5, q.hang), br), wornDir(B, q, q.n)] };
     if (W.bk && W.bk.T && !(W.mv.back && W.mv.back.u > .35)) {
       const L = LONG[W.bk.k] || LONG.shotgun, T = W.bk.T, at = z => add(T.p, qRot(T.q, [0, z > 0 ? .034 : -.02, z])), P = [], N = [], lie = W.lie || 0;
       /* it leaves the gun straight for the shoulder and comes back to it from the hip: what lies beyond its two ends on the back is not used */
-      const nr = (q, a, b) => { let k = a, bd = 9; for (let i = a; i < b; i++) { const d = dist(pt(i)[0], q); if (d < bd) { bd = d; k = i } } return k }, h = n >> 1, i0 = min(h - 2, nr(at(L.s[1]), 0, h) + 1), i1 = max(h + 2, nr(at(L.s[0]), h, n));
-      P.push(at(L.s[1])); N.push(pt(i0)[1]); for (let i = i0; i < i1; i += step) { const [q, m] = pt(i); P.push(q); N.push(m) } P.push(at(L.s[0])); N.push(pt(i1 - 1)[1]);
+      const nr = (q, a, b) => { let k = a, bd = 9; for (let i = a; i < b; i++) { const d = dist(pt(i)[0], q); if (d < bd) { bd = d; k = i } } return k }, h = n >> 1 ; let i0 = min(h - 2, nr(at(L.s[1]), 0, h) + 1), i1 = max(h + 2, nr(at(L.s[0]), h, n));
+      const S_ = F.slit; if (S_) { i0 = min(i0, S_[0] - 1); i1 = max(i1, S_[1] + 1) }
+      P.push(at(L.s[1])); N.push(pt(i0)[1]); for (let i = i0; i < i1; i += S_ ? 1 : step) { const [q, m] = pt(i); if (S_ && i > S_[0] && i < S_[1]) continue; if (S_ && i == S_[1]) { slitEnd(P, N); laceStrap(P, N, .017, .003, 2); P.length = N.length = 0 } P.push(q); N.push(m); if (S_ && i == S_[1] && i1 - i > 1) slitEnd([pt(i + 1)[0], q], [m, m]) } P.push(at(L.s[0])); N.push(pt(i1 - 1)[1]);
       laceStrap(P, N, .017, .003, 2);
     } else if (e.gt & 1) { /* torn: what is left hangs from the shoulder, front and back */
       let c = 0; for (let i = 1; i < n; i++) if (F.Q[i].p[1] > F.Q[c].p[1]) c = i;
@@ -235,6 +260,8 @@ function gearLaces(e, cam, d) {
   }
   if (e.gt & 12) { const F2 = beltFit(A); if (F2) for (const [bit, a, l] of [[4, 100, .13], [8, -100, .15]]) if (e.gt & bit) { const q = gearQ(e, beltSpot(F2, -a * sd), 0), P = [wornAt(B, q, .004, br)], N = [wornDir(B, q, q.n)]; tornEnd(e, P, N, l, a) } }
 }
+/* the bound slit a strap goes into, across its last point */
+function slitEnd(P, N) { const q = P[P.length - 1], n = N[N.length - 1], t = norm(sub(q, P[P.length - 2])), x = norm(cross(n, t)), c = madd(q, n, .0015); laceStrap([-1, 0, 1].map(k => madd(c, x, k * .029)), [n, n, n], .0085, .0036, 3) }
 /* the loose end of a torn strap: hangs straight down from where it still holds, swinging, and lies on the ground */
 function tornEnd(e, P, N, l, s) {
   let p = P[P.length - 1]; const n0 = N[N.length - 1], n = 6, v = e.vel || [0, 0, 0], sw = sin(T0 * 5.1 + s + (e.seed || 0)) * (.05 + .05 * min(5, e.rig.sp || 0));
