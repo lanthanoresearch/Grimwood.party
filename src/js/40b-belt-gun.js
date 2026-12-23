@@ -152,6 +152,7 @@ function mgFx(dt) {
     if (e.mon) continue; let L = MGL.get(e.id);
     if (!mgHeld(e) && !L) continue; if (!L) MGL.set(e.id, L = {on: 0, t: 0, n: 0, h: 0, air: 9, w: 0, k: [0, 0]});
     const on = mgFiring(e, L, dt), F = (on || L.air < 3) && mgFrame(e);
+    if (on || L.fl) mgGlow(e, L, F, on, dt);
     L.h = clamp(L.h + (on ? dt * .5 : -dt * .35)); if (e === G.me && !G.host) e.mgH = L.h;
     if (!on) {
       if (L.on && F) sfx('mgend', F.at([0, 0, .8]), .35 + .65 * min(1, L.n / 12), {mine: e === G.me});
@@ -166,14 +167,41 @@ function mgFx(dt) {
   }
   mgBrassStep(dt);
 }
+/* the light of the burst on the woods round it. It carries over from round to round: it leaps with each one and sinks
+   to half before the next, never to nothing, or the whole picture would flip between night and day ten times a second */
+function mgGlow(e, L, F, on, dt) {
+  const calm = S.calm, lo = calm ? .8 : .52;
+  L.fl = max(on && L.n ? lo : 0, (L.fl || 0) * exp(-dt * (on ? 9 : 16))); if (L.fl < .03 || !F) { L.fl = 0; return }
+  const k = L.fl * (calm ? .45 : .85), p = F.at([0, .035, 1.12]);
+  if (!L.gl || !FX.lights.includes(L.gl)) FX.lights.push(L.gl = {r: 46});
+  Object.assign(L.gl, {p, c: [74 * k, 45 * k, 19 * k], t: .05});
+}
+/* how it is held. Fired from the hip, out at the side of the body, so that whoever carries it sees the gun, the belt and
+   the fire and not only their own back; lying down its butt is in the shoulder. Through your own eyes it is up in the
+   lower corner of the view (nearer the middle on a narrow screen), always in sight. o: from 11-rig, the chest P.che and
+   how it turns CR, the way they aim D and face fw, left lf, the side sg, what the walk does sw, bob, run */
+function mgHold(e, o) {
+  const {P, D, fw, lf, sg, CR, gun, fpv, sw, bob, run} = o, j = .16 * mgJolt(e), rt = mul(lf, sg), low = e.prone || e.state == 'crawl';
+  if (fpv && !low) {
+    const as = clamp(canvas.clientWidth / max(1, canvas.clientHeight) / 1.6, .6, 1), up = norm(cross(cross(D, [0, 1, 0]), D)), E = add(P.hea, [0, .115 * sizeOf(e), 0]);
+    const at = (f, r, u) => add(E, add(mul(D, f), add(mul(rt, r * as), mul(up, u))));
+    return gun ? {t: at(.43 - .07 * j, .165, -.185 + .012 * j), grip: norm(add(add(D, mul(up, j * .35)), mul(rt, -.05 * as))), pole: add(mul(rt, .9), [0, -.6, 0])}
+      : {t: add(at(.42 + sw * .02, .165, -.205), [0, bob * .3, 0]), grip: norm(add(D, add(mul(rt, -.34 * as), mul(up, -.10 + .04 * run * sw)))), pole: add(mul(rt, .9), [0, -.7, 0])};
+  }
+  if (gun && low) return {t: add(P.che, add(mul(D, .305 - .09 * j), add(mul(rt, .115), [0, .045, 0]))), grip: norm(add(D, [0, j * .5, 0])), pole: add(mul(rt, .8), [0, -.7, 0])};
+  const fat = .04 * (e.fat || 0);
+  if (gun) return {t: add(add(P.che, mul(D, .33 - .09 * j)), add(mul(rt, .315 + fat), [0, -.115, 0])), grip: norm(add(D, [0, j * .5, 0])), pole: add(add(mul(rt, .12), [0, -1, 0]), mul(fw, -.35))};
+  const t = CR([sg * (.305 + fat), -.2 + .02 * run, .27 + sw * .03]); t[1] += bob * .4;
+  return {t, grip: norm(add(fw, add([0, -.2 + .05 * sw * run, 0], mul(rt, -.05)))), pole: add(add(mul(rt, .2), [0, -1, 0]), mul(fw, -.4))};
+}
 /* one round on this page */
 function mgRound(e, L, F) {
   L.n++; mgFlow.set(e.id, G.t);
-  const mine = e === G.me, mz = F.at([0, .035, .87]), cam = CAMV.pos || mz, D = dist(mz, cam), calm = S.calm ? .45 : 1;
+  const mine = e === G.me, mz = F.at([0, .035, .87]), cam = CAMV.pos || mz, D = dist(mz, cam);
   sfx('mg', mz, 1, {mine});
   if (D > 220) return;
   /* the flash: a star out of the brake's slots, and for a moment the woods round it */
-  FX.lights.push({p: madd(mz, F.z, .25), c: [74 * calm, 45 * calm, 19 * calm], r: 46, t: S.calm ? .1 : .05});
+  L.fl = 1;   // (the light itself: mgGlow)
   const lit = (q, s, h) => part({p: q, v: mul(F.z, .8), life: .05, s, t: 0, c: [34 * h, 17 * h, 5 * h, .9]});
   lit(mz, .06, 1); const far_ = .14 + .16 * random(), tilt = random() * TAU;
   for (let i = 1; i <= 6; i++) lit(madd(mz, F.z, far_ * i / 6), .088 * (1 - i / 8.5), 1 - i * .13);
