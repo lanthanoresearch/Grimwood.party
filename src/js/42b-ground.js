@@ -116,6 +116,8 @@ function slopeAt(x, z) {
    slide where it is too steep to stand */
 function slopeMove(e, wx, wz, spd, dt) {
   if (!e.ground || e.wsw || e.state == 'tree' || e.seat || e.state == 'dead') { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); return [wx, wz, spd] }
+  /* up on a log or a deck, the ground far below has no say (a bank under it slid people off a log they walked along) */
+  if (e.pos[1] - terrainH(e.pos[0], e.pos[2]) > .3) { e.slope = 0; e.scram = damp(e.scram || 0, 0, 6, dt); e.slid = 0; if (e.sv) e.sv = [0, 0]; return [wx, wz, spd] }
   const L = e.mon ? SLOPE.m : SLOPE.h, [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz);
   let ux = gx, uz = gz;
   e.slope = g;

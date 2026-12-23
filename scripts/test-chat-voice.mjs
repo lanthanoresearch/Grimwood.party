@@ -218,10 +218,17 @@ await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is heard talking', 80
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
    draws the night with the chat lines, and the mic button instead.) */
-ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
+/* its words wait on the phone: a number on the button, and taking the phone out (even to write) shows them first */
+/* (no frame loop here, so B's page is still in the opening scene, where the phone stays away: on into the night) */
+await B.E(`if(G.phase=='cut')G.phase='play';0`);
+ok(await B.E(`CHAT.unread>0&&$('ph').hidden`), 'a line in a night waits on the phone, unread');
+await B.E(`phOpen('type');0`);
+ok(await B.E(`PH.st=='up'&&!CHAT.unread&&[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'taking the phone out shows the line (96h-phone)');
+await B.E(`phClose();0`);
 await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is still heard talking', 8000);
 ok(!await B.E(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`), 'no name pops up in a night when someone talks');
-ok(await B.E(`(()=>{const w=G.phase;G.phase='lobby';vListUI();const r=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase=w;vListUI();return r})()`), 'outside a night the talking light names who is talking');
+/* (the voice has pauses: one peer is held talking for the look) */
+ok(await B.E(`(()=>{const w=G.phase,P=VC.peers.get(${JSON.stringify(ids.A)}),k=P.talk;P.talk=true;vListUI();const n=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase='lobby';vListUI();const r=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase=w;P.talk=k;vListUI();return r&&!n})()`), 'outside a night the talking light names who is talking');
 await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
 

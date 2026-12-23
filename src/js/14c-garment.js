@@ -133,15 +133,32 @@ function garNear(G, p, n) {
   best.sort((a, b) => a[0] - b[0]); return best.slice(0, n);
 }
 
+/* the cloth of a tent falls over the shoulders and upper arms; forearms and hands come out from under it */
+const garUnder = (F, i) => F.head[i] < .4 && F.hand[i] < .3 && !(F.arm[i] > .5 && F.aT[i] > .62);
+/* the envelope of the body as it stands, arms down (tents hang over it): cached */
+function* envDown(F) { if (F.envD) return F.envD; const L = HUM.lods[0], T = HUM.cpu.idx.subarray(L[0], L[0] + L[1]); return F.envD = yield* envBuild(F, armsDown(F), T, i => garUnder(F, i), .45, 1.6, .004, .22) }
+/* the neckline: for each angle, the height at which the body, going down from the jaw, is first ro wide. Cloth that
+   starts there lies on the shoulders and round the neck, instead of standing open at the width of the shoulders */
+function neckTop(E, ro) {
+  const N = 96, H = new Float32Array(N), T = new Float32Array(N);
+  for (let q = 0; q < N; q++) { let y = 1.56; while (y > 1.4 && envAt(E, y, q / N * TAU) < ro) y -= .002; H[q] = y }
+  for (let n = 0; n < 6; n++) { for (let q = 0; q < N; q++) T[q] = (H[(q + N - 1) % N] + 2 * H[q] + H[(q + 1) % N]) / 4; H.set(T) }
+  return a => { const f = (((a / TAU) % 1) + 1) % 1 * N, q = floor(f) % N; return max(lerp(H[q], H[(q + 1) % N], f - floor(f)), 1.478 + .013 * (1 - cos(a))) };   // never dipping in a V, front or back
+}
+
 /* ---------- a tent of cloth over the arms-down body ----------
    opt: mat; top(a), hem(a): heights of the collar and the hem; ease(f, a): how far off the envelope (f: 0 collar ..
    1 hem); op(y): half-angle of an opening down the front (none: closed all round); fold: depth of the hanging folds;
    th: thickness; loose: how much the hem sways; NA columns, NR rows. */
 function* tentMesh(o, F, opt) {
   const Pd = armsDown(F), L0 = HUM.lods[0], tris = HUM.cpu.idx.subarray(L0[0], L0[0] + L0[1]);
-  /* the cloth falls over the shoulders and upper arms; forearms and hands come out from under it */
-  const under = i => F.head[i] < .4 && F.hand[i] < .3 && !(F.arm[i] > .5 && F.aT[i] > .62);
-  const E = F.envD || (F.envD = yield* envBuild(F, Pd, tris, under, .45, 1.6, .004, .22));
+  const under = i => garUnder(F, i), E = yield* envDown(F);
+  /* it covers the body under it, as it stands, from the collar to the hem, all round but for an opening */
+  for (let i = 0; i < F.nv; i++) {
+    if (!under(i) || F.head[i] > .1 || F.neck[i] > .6) continue;
+    const y = Pd[i * 3 + 1], a = atan2(Pd[i * 3], Pd[i * 3 + 2] - envCz(E, y));
+    if (y < opt.top(a) && y > opt.hem(a) && !(opt.op && abs(a) < opt.op(y) + .04)) o.under[i] = 2;
+  }
   const NA = opt.NA, NR = opt.NR, open = !!opt.op, C = open ? NA + 1 : NA, N = C * NR, v0 = o.mat.length, i0 = o.ix.length;
   const G = new Float32Array(N * 3), Ff = new Float32Array(N), Aa = new Float32Array(N);
   /* 1. each column: a line from the collar down to the hem over the envelope, resampled evenly along its length */
@@ -202,11 +219,13 @@ function* tentMesh(o, F, opt) {
   }
   /* 4. back to the rest pose, outside and inside of the cloth */
   const Mb = []; for (let b = 0; b < BN; b++) Mb[b] = garBone(b);
-  const th = opt.th || .005, out = new Int32Array(N), inn = new Int32Array(N);
+  const th = opt.th || .005, out = new Int32Array(N), inn = new Int32Array(N); let root = null;
   o.mB = o.mB || new Map();
   for (let v = 0; v < N; v++) {
     if ((v & 255) == 0 && outLate()) yield;
-    const s = []; for (let b = 0; b < BN; b++) if (Wd[v * BN + b] > .001) s.push([b, Wd[v * BN + b]]);
+    /* from below the shoulders it hangs (13b-hang): it goes with the bones of the point it hangs from, and the limbs under
+       it only push it */
+    const rw = v % NR, r0 = round(NR * .3), u = rw > r0 ? v - rw + r0 : v, s = []; for (let b = 0; b < BN; b++) if (Wd[u * BN + b] > .001) s.push([b, Wd[u * BN + b]]);
     s.sort((a, b) => b[1] - a[1]); const top = s.slice(0, 4), tw = top.reduce((a, x) => a + x[1], 0) || 1, W = [0, 0, 0, 0], B = [0, 0, 0, 0];
     let Rm = [0, 0, 0, 0, 0, 0, 0, 0, 0], tm = [0, 0, 0];
     top.forEach(([b, w], j) => { W[j] = w / tw * 255; B[j] = b; const m = Mb[b] || [[1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]]; for (let k = 0; k < 9; k++) Rm[k] += m[0][k] * w / tw; for (let k = 0; k < 3; k++) tm[k] += m[1][k] * w / tw });
@@ -215,6 +234,7 @@ function* tentMesh(o, F, opt) {
     out[v] = obV(o, back(q), nr, W, B, mb[v][0] ?? -1, opt.mat, tip, vr, Aa[v] / TAU, f, 1);
     inn[v] = obV(o, back(madd(q, n, -th)), mul(nr, -1), W, B, mb[v][0] ?? -1, opt.mat, tip, 1, Aa[v] / TAU, f, .55);   // vr 1: the inside (the cloak's foil)
     o.mB.set(out[v], mb[v]); o.mB.set(inn[v], mb[v]);
+    if (rw <= r0) root = back(q); else { const h = [...sub(back(q), root), (rw - r0) / (NR - 1 - r0)]; o.hg.set(out[v], h); o.hg.set(inn[v], h) }
     { const c = floor(v / NR), r = v % NR; if (r > 0 && r < NR - 1 && (!open || c > 0 && c < C - 1)) o.cv.add(out[v]) }   // the covering surface, not its edges
   }
   /* 5. the cloth, its inside, and the edges that join them (hem, neckline, the opening's sides) */
@@ -260,6 +280,7 @@ function hoodBack(o, F, E, base, mat) {
   for (let j = 0; j < NV; j++) for (const [i, s] of [[0, 1], [NU, -1]]) { const a = id(i, j), b = id(i, j + 1), D = [s, 0, 0]; triFace(o, O[a], O[b], I[a], D); triFace(o, I[a], O[b], I[b], D) }
   obNormals(o, v0, i0);
   blendRange(o, F, v0);
+  return O.map((v, k) => [v, 2, [o.p[I[k] * 3], o.p[I[k] * 3 + 1], o.p[I[k] * 3 + 2]]]);   // outside and inside together, for rideOn
 }
 /* a triangle facing dir (its winding picked from where its corners are) */
 function triFace(o, a, b, c, dir) {
