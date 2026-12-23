@@ -161,6 +161,6 @@ function wskyUpdate(time) {
   if (abs(env.dk - WW.skyDk) < .002 && WW.skyT < 24) return;
   WW.skyT = 0; WW.skyDk = env.dk;
   gl.bindFramebuffer(gl.FRAMEBUFFER, WW.skyF); gl.viewport(0, 0, WW.skyN, WW.skyN); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-  fsq(PR.wsky, { uIV: M4.inv(M4.persp(1, 1, 1, 10)), uSD: env.sunD, uMD: env.moonD, uDk: env.dk, uSunR: env.sunR, uTime: time, uNo: T(TNoise, 2), uDawn: 0 });
+  fsq(PR.wsky, { uIV: M4.inv(M4.persp(1, 1, 1, 10)), uSD: env.sunD, uMD: env.moonD, uDk: env.dk, uSunR: env.sunR, uTime: time, uNo: T(TNoise, 2), uDawn: 0, uCam: CAMV.pos, ...wxU(), uWxDim: WX.dim || 0 });
   gl.bindTexture(gl.TEXTURE_2D, WW.sky); gl.generateMipmap(gl.TEXTURE_2D);
 }

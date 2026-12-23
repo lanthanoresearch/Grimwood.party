@@ -7,6 +7,9 @@ uniform vec3 uCam,uSunD,uSunC,uAmU,uAmD;uniform float uNR;uniform int uNL,uTL,uT
 uniform highp sampler2DShadow uSB;uniform vec2 uSlot[36];uniform vec4 uSBp;uniform float uBk;
 ${wxGLSL()}/* clouds over the moon: 31-weather.js */
 ${LFALL}
+/* what a wet surface throws back of the sky, most of it where you look along it */
+/* (b: noise, so that it lies in glossy patches and never as an even film) */
+vec3 wxSheen(float W,vec3 N,vec3 P,float b){vec3 V=normalize(uCam-P);float f=1.-max(dot(N,V),0.);f*=f;f*=f;return uAmU*W*(.006+.24*f)*smoothstep(.3,.75,b)*(.4+.6*max(N.y,0.));}
 /* baked moon shadow of everything static (see 32-bake): 1 = lit */
 float shStat(vec3 P,vec3 N){P+=N*.08+vec3(0,.03,0);vec2 uv=vec2(P.x-uSBp.x*P.y,P.z-uSBp.y*P.y);float T=uSBp.z;vec2 a=floor(uv/T);vec2 sl=mod(a,6.);int i=int(sl.y)*6+int(sl.x);
  if(uSlot[i]!=a)return 1.;float m=2.*T/uSBp.w;vec2 f=(uv-(a*T-m))/(T+2.*m);float d=-P.y/700.*.5+.5-.00005;
@@ -22,8 +25,8 @@ float shTor(vec3 P,vec3 N,vec3 LP){P+=N*.05;if(uTS==1){vec4 q=uTM*vec4(P,1.);if(
  vec2 p=vec2(u/z/1.03,d.y/z/2.4);if(abs(p.y)>.98||z<.2)return 1.;float ed=smoothstep(.72,.96,abs(p.y));/* right under the flame the shadow map ends: the shadow thins out there, never a square cut */const float n=.2,f=34.;float dz=(f+n)/(f-n)-2.*f*n/((f-n)*z);return mix(smp(vec3((p*.5+.5+o)*.5,dz*.5+.5-.0006-.0012/z)),1.,ed);}
 vec3 lit(vec3 P,vec3 N,vec3 gN,vec3 A,float R,float ao,float tr,float sp){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,N.y*.5+.5)*ao;float nv=max(dot(N,V),.05);float a2=max(R*R*R*R,.002);
  {float nl=dot(N,uSunD);float d=max(nl,0.)*(1.-tr*.4)+tr*.45*max(0.,.55-nl*.45);if(d>0.){float s=shSun(P,gN)*(wxMoon(P)+4.5*uWf.z/* lightning */);vec3 H=normalize(V+uSunD);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=a2/(3.14*q*q);o+=uSunC*s*(A*d+sp*D*max(nl,0.)*.22*mix(.35,1.,ao));}}
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lfall(d2,uLD[i],r);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
-  float nl=dot(N,L);float d=max(nl,0.)*(1.-tr*.35)+tr*.5*max(0.,.5-nl*.5);float s=i==uTL?shTor(P,gN,uLP[i].xyz):1.;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=min(a2/(3.14*q*q),40.);o+=uLC[i]*at*(s*(A*d+sp*D*max(nl,0.)*.25)+A*ao*.055);}
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L);float r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lfall(d2,uLD[i],r);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.12*smoothstep(-.1,w,c);/* the lens spills a dim, wide light round the beam: the ground in front of your feet */at*=h;if(h<=0.)continue;}
+  float nl=dot(N,L);float d=(uLD[i].w>-1.?max(nl,0.):max((nl+.18)/1.18,0.)/* a flame is wide and flickers: it reaches along the ground */)*(1.-tr*.35)+tr*.5*max(0.,.5-nl*.5);float s=i==uTL?shTor(P,gN,uLP[i].xyz):1.;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),q=nh*nh*(a2-1.)+1.;float D=min(a2/(3.14*q*q),40.);o+=uLC[i]*at*(s*(A*d+sp*D*max(nl,0.)*.25)+A*ao*.055);}
  return o;}`;
 const TBN=`vec3 pn3(vec3 N,vec3 P,vec2 u,vec3 t){vec3 a=dFdx(P),b=dFdy(P);vec2 c=dFdx(u),d=dFdy(u);vec3 p=cross(b,N),q=cross(N,a);vec3 T=p*c.x+q*d.x,B=p*c.y+q*d.y;float m=inversesqrt(max(dot(T,T),dot(B,B))+1e-12);return normalize(T*m*t.x+B*m*t.y+N*t.z);}`;
 /* the wind (31b-weather-night.js wxGust is the same formula): uWd = direction, strength, how far the gusts have come.
@@ -80,12 +83,12 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
  if(uWf.x>.004){/* the rain (31c): under a roof everything stays dry; water runs down what stands upright */float W=uWf.x*(1.-wxRoof(vP+(texture(uNo,vP.xz*.6).rgb-.5)*.3,.02));if(W>0.){if(!fo&&abs(N.y)<.6)W*=.55+.7*texture(uNo,vec2((vP.x+vP.z)*.9,vP.y*.22+uTime*.05*uWf.y)).r;W=min(W,1.);
    if(fo){/* a wet leaf is a little darker and carries drops that catch the light; the leaf itself never turns into a mirror */alb*=1.-.22*W;float dr=smoothstep(.66,.8,texture(uNo,vU*4.7+vS*3.).b)*W;sp=mix(sp*(1.-.5*W),.42,dr);R=mix(.7,.3,dr);}
    else{wxWetten(W,N.y,.9,alb,R,sp);sh_=W;float hl=length(gN.xz);if(uWf.y>.02&&hl>.25&&gN.y>.3){/* rain runs down a roof in threads */vec2 dn=gN.xz/hl;float ac=dot(vP.xz,vec2(-dn.y,dn.x)),al=dot(vP.xz,dn),f=texture(uNo,vec2(ac*1.7,al*.16-uTime*.32)).r*.6+texture(uNo,vec2(ac*3.9,al*.31-uTime*.55)).g*.4,k=smoothstep(.46,.62,f)*W*min(1.,uWf.y*1.6);
-    R=mix(R,.16,k);sp=mix(sp,.34,k);N=normalize(N+vec3(-dn.y,0.,dn.x)*(f-.54)*2.2*k);alb*=1.-.25*k;}}}}
+    R=mix(R,.16,k);sp=mix(sp,.34,k);N=normalize(N+vec3(-dn.y,0.,dn.x)*(f-.54)*2.2*k);alb*=1.-.42*k;}}}}
  #endif
  #ifdef BAKE
  o=vec4(sqrt(alb*mix(.55,1.,ao)),1.);o1=vec4(normalize(vN)*.5+.5,1.);
  #else
- vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:0.,sp);if(sh_>0.)L_+=wxSheen(sh_,N,vP)*ao;o=vec4(L_,al);
+ vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:0.,sp);if(sh_>0.)L_+=wxSheen(sh_,N,vP,texture(uNo,vP.xz*.9+vP.y*.4).r*.6+texture(uNo,vP.xz*2.7+vP.y).g*.4)*ao;o=vec4(L_,al);
  #endif
 #endif
 }`;
@@ -110,14 +113,14 @@ void main(){
  ao*=vAO;
  for(int i=0;i<8;i++){if(uBl[i].w<=0.)continue;vec3 d=vP-uBl[i].xyz;float q=length(d.xz)+(b.r-.5)*.9+(n.b-.5)*.5;float k=smoothstep(uBl[i].w,uBl[i].w*.6,q)*step(abs(d.y),2.);A=mix(A,vec3(.034,.0024,.0018)*(.5+n.b),k*.93);R=mix(R,.26,k);sp=mix(sp,.12,k);}
  /* rain (31c): the ground soaks dark, water stands in the low flat places and rings where drops fall */
- float pd=0.,sh_=0.;if(uWf.x>.004){float W=uWf.x*(1.-wxRoof(vP,.02));float pq=texture(uNo,p*.17).g*.55+b.r*.3+a.g*.15+(1.-n.a)*.05+low*.05,pw=smoothstep(.91,.965,G.y)*smoothstep(.45,1.,W)*(1.-wr);pd=smoothstep(.592,.64,pq)*pw;float mud=smoothstep(.53,.6,pq)*pw;/* mud round it, soaked black */
-  wxWetten(W,N.y,1.,A,R,sp);A*=1.-.45*mud;R=mix(R,.3,mud*.8);sp=mix(sp,.13,mud*.8);A=mix(A,vec3(.010,.008,.006),pd*.95);R=mix(R,.16,pd);sp=mix(sp,.5,pd);ao=mix(ao,1.,pd);sh_=W*(1.-pd);
+ float pd=0.,sh_=0.;if(uWf.x>.004){float W=uWf.x*(1.-wxRoof(vP,.02));float pq=texture(uNo,p*.17).g*.55+b.r*.3+a.g*.15+(1.-n.a)*.05+low*.05,pw=smoothstep(.91,.965,G.y)*smoothstep(.45,1.,W)*(1.-wr);pd=smoothstep(.567,.612,pq)*pw;float mud=smoothstep(.505,.575,pq)*pw;/* mud round it, soaked black */
+  wxWetten(W,N.y,1.,A,R,sp);A*=1.-.45*mud;R=mix(R,.3,mud*.8);sp=mix(sp,.13,mud*.8);A=mix(A,vec3(.010,.008,.006),pd*.95);R=mix(R,.16,pd);sp=mix(sp,.26,pd);ao=mix(ao,1.,pd);sh_=W*(1.-pd);
   /* the ground jumps under heavy rain: every drop a tiny white spray for a moment */
   if(uWf.y>.05&&D<13.){vec2 q=p*7.5,c=floor(q),f=fract(q)-.5;int x=int(c.x),y=int(c.y);float hh=wxHs(x,y),T=uTime*(2.2+hh)+hh*17.,n_=floor(T),u_=(T-n_)*3.;int m_=int(n_);if(u_<1.&&wxHs(x+m_*5,y-m_*3)<uWf.y*.85){vec2 d=f-(vec2(wxHs(x-m_,y+3),wxHs(x+9,y+m_))-.5)*.6;float r=length(d),s_=(1.-u_)*(smoothstep(.13+.16*u_,.0,abs(r-.22*u_))*.75+smoothstep(.12,.0,r))*smoothstep(13.,6.,D)*(1.-pd*.7);A=mix(A,vec3(.42,.44,.46),min(s_,1.)*.5);}}vec3 Np=G;if(uWf.y>.02&&pd>.01&&D<16.){vec2 g=wxRings(vP.xz*1.6,uTime,uWf.y);Np=normalize(G-vec3(g.x,0.,g.y)*.35*smoothstep(16.,7.,D));}N=normalize(mix(N,Np,pd));}
  vec3 L_=lit(vP,N,G,A,R,ao,0.,sp);if(pd>.01){/* what a puddle mirrors: the sky, and every light near it drawn out long by the ripples */vec3 V=normalize(uCam-vP),q=reflect(-V,N),fl=vec3(1.,.5,1.);float fr=.05+.95*pow(1.-max(dot(N,V),0.),5.);vec3 m=vec3(0);/* the sky, the trees, the cabin: 31d mirror(), in the composite */q=normalize(q*fl);
   for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w*1.4;if(d2>r*r||uLD[i].w>-1.)continue;float c=max(dot(q,normalize(L*fl)),0.),e=1.-d2/(r*r);c*=c;c*=c;float c2=c*c;c2*=c2;m+=uLC[i]*e*e*(c*.05+c2*.12+c2*c2*c2*.5)/(1.+d2*.05);}
   L_+=pd*fr*m;}
- if(sh_>0.)L_+=wxSheen(sh_,N,vP)*ao;
+ if(sh_>0.)L_+=wxSheen(sh_,N,vP,texture(uNo,vP.xz*.9+vP.y*.4).r*.6+texture(uNo,vP.xz*2.7+vP.y).g*.4)*ao;
  o=vec4(L_,1.+pd);
 #endif
 }`;
@@ -134,7 +137,7 @@ void main(){vec2 sz=vec2(textureSize(uIA,0)),gx=dFdx(vU),gy=dFdy(vU),dx=gx*sz,dy
  if(al<.4)discard;al=1.;
 #endif
  vec3 n=textureGrad(uIN,uv,gx,gy).xyz*2.-1.;vec3 N=normalize(vR*n.x+vec3(0,n.y,0)+vF*n.z);o=vec4(lit(vP,N,N,A.rgb*A.rgb/max(A.a*A.a,.1)*vH*(1.-.3*uWf.x),.9,1.,.6,.0),al);}`;
-const SKY=`uniform vec3 uSD,uMD;uniform float uDk,uDawn,uWxDim;vec3 skyG(vec3 d){float y=max(d.y,-.04),c=max(dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(uSD.x,0,uSD.z))),0.);float h=exp(-max(y,0.)*7.);vec3 day=mix(vec3(.055,.075,.15),vec3(.20,.115,.125),h);day+=vec3(1.15,.33,.065)*pow(c,5.)*exp(-max(y,0.)*9.)+vec3(.5,.11,.035)*pow(c,1.5)*exp(-max(y,0.)*15.);vec3 ni=mix(vec3(.0022,.0036,.008),vec3(.0042,.0065,.0115),exp(-max(y,0.)*4.));ni+=vec3(.009,.013,.02)*pow(max(dot(d,uMD),0.),10.);ni*=1.-uWxDim;/* a clouded night sky is darker (31-weather) */return mix(day,ni,uDk);}`;
+const SKY=`uniform vec3 uSD,uMD;uniform float uDk,uDawn,uWxDim,uSkM;/* against the eyes' setting: 31-weather WX.sk */vec3 skyG(vec3 d){float y=max(d.y,-.04),c=max(dot(normalize(vec3(d.x,0.,d.z)+1e-4),normalize(vec3(uSD.x,0,uSD.z))),0.);float h=exp(-max(y,0.)*7.);vec3 day=mix(vec3(.055,.075,.15),vec3(.20,.115,.125),h);day+=vec3(1.15,.33,.065)*pow(c,5.)*exp(-max(y,0.)*9.)+vec3(.5,.11,.035)*pow(c,1.5)*exp(-max(y,0.)*15.);vec3 ni=mix(vec3(.0022,.0036,.008),vec3(.0042,.0065,.0115),exp(-max(y,0.)*4.));ni+=vec3(.009,.013,.02)*pow(max(dot(d,uMD),0.),10.);ni*=1.-uWxDim;/* a clouded night sky is darker (31-weather) */return mix(day,ni,uDk);}`;
 const SKF=`in vec2 v;out vec4 o;uniform mat4 uIV;uniform float uTime,uSunR;uniform sampler2D uNo;${GLN}${SKY}
 void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=skyG(d);
  if(d.y>.0){vec2 p=d.xz/(d.y+.10);float f=texture(uNo,p*.028+uTime*.0005).r*.6+texture(uNo,p*.083-uTime*.0008).g*.28+texture(uNo,p*.31).b*.14;float k=smoothstep(.5,.72,f)*smoothstep(.0,.16,d.y);float s=max(dot(d,uSD),0.);vec3 cd=mix(vec3(.11,.075,.10),vec3(1.5,.42,.13),pow(s,6.)*.9+.12);cd*=.45+smoothstep(.75,.5,f)*1.1;float m=max(dot(d,uMD),0.);vec3 cn=vec3(.006,.009,.014)+vec3(.06,.07,.085)*pow(m,24.)+vec3(.014,.018,.025)*pow(m,3.);
@@ -144,13 +147,13 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
 const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform float uPud;uniform vec2 uGz;/* the moon through the clouds */uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk;uniform vec4 uGf;/* mist (31d): density, how much of the land it covers; z, w: how much better far and near things show in the dark than the eyes' setting says */uniform vec2 uGw,uLt;/* what counts as lit by a light: from, to */uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;${SKY}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 ${fogGLSL()}${mirrorGLSL()}/* mist holds what light the sky has, more toward the moon */
-vec3 fogCol(vec3 r){float mm=max(dot(r,uMD),0.);return uFC*(1.25+.5*max(r.y,0.)+uGz.x*(2.2*pow(mm,5.)+5.*pow(mm,40.)));}
+vec3 fogCol(vec3 r){float mm=max(dot(r,uMD),0.);return uFC*(1.+uGf.z*.9+uGf.w*.3)*(1.25+.5*max(r.y,0.)+uGz.x*(2.2*pow(mm,5.)+5.*pow(mm,40.)));}
 void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  if(uAO>0.&&d<1.){float z=lz(d);if(z<45.){float k=0.,R=min(.09,.42/z);for(int i=0;i<8;i++){float an=(float(i)+jit)*2.4,ra=(float(i)+.5+jit*.5)/8.5;vec2 q=vec2(cos(an)*uPx.x/uPx.y,sin(an))*ra*R;float e=z-lz(texture(uD,v+q).r);float rr=ra*.42;k+=smoothstep(.02+z*.004,.12+z*.004,e)*smoothstep(1.1,.3,e);}c*=1.-uAO*k/8.*smoothstep(45.,25.,z);}}
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
  if(cA.a>1.02&&!sky){float pd=min(cA.a-1.,1.);vec2 w=(texture(uNo,P.xz*.9+uTime*vec2(.07,.05)).rg-texture(uNo,P.xz*.9+.37-uTime*vec2(.05,.08)).rg)*(.02+.10*uPud);vec3 q=reflect(r,normalize(vec3(w.x,1.,w.y)));q.y=abs(q.y)+.004;
-  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*mix(.22,1.35,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=.16;
+  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=.16;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
@@ -171,7 +174,7 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
  vec3 s=vec3(0);float clr=.0011+.013*uFd;for(int i=0;i<uNL;i++){vec3 q=uCam-uLP[i].xyz;float b=dot(r,q),m=dot(q,q)-b*b,h=sqrt(max(m,.0)+.22),qa=atan(b/h),qb=atan((F+b)/h),own=smoothstep(.6,2.4,length(q)),I=0.;
   float fg=uGf.x>0.?uGf.x*.030*(.12+1.3*fogD(uCam+r*clamp(-b,min(1.5,F),F))):0.;
   if(uLD[i].w>-1.){/* steps evenly spread in angle round the lens: no grain, no dots */for(int j=0;j<7;j++){float th=mix(qa,qb,(float(j)+.35+.3*jit)/7.);vec3 w=q+r*(h*tan(th)-b);float cs=dot(w,uLD[i].xyz)/max(length(w),.05);cs=smoothstep(uLD[i].w-.01,1.,cs);I+=cs*cs*(.35+.65*cs);}I*=(qb-qa)/h/7.*exp(-h*.05);s+=uLC[i]*I*(clr*mix(.25,1.,own)+fg*mix(.45,1.,own));}
-  else{I=(qb-qa)/h;s+=uLC[i]*I*(clr*exp(-h*.42)*mix(.03,1.,own)+fg*exp(-h*.2)*mix(.16,1.,own));}}
+  else{I=(qb-qa)/h;s+=uLC[i]*I*(clr*exp(-h*.42)*mix(.03,1.,own)+fg*exp(-h*.2)*mix(.3,1.,own));}}
  vec3 sc=s*(.7+.6*no);c+=sc/(1.+14.*dot(sc,vec3(.4,.5,.1)));
  o=vec4(min(c,vec3(60.)),1.);}`;
 const PVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;uniform vec3 uCam,uRt,uUp;out vec2 vU;out vec4 vC;flat out float vT,vSd;out float vD;
@@ -301,7 +304,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:0,uCam:cam,...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */try{waterPass(S,R,LU,VP,cam,fr)}catch(x){oops('water draw',x)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uGf:[(WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?5:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uSkM:WX.sk,uGf:[(WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?5:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
  if(paN){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
  fenced('rain',wxDraw,S,R,VP,LU);/* drops, splashes, leaves on the wind: 31c-weather-draw.js */
  fenced('depth of field',dofPass,R);/* menu depth of field: 95-dof.js */

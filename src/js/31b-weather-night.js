@@ -25,7 +25,8 @@ const WXN = {
   force: null,                         // tests: {w, r, f, s, calm, wet, fl, ...} over the schedule
   now: {w: .42, r: 0, f: 0, s: 0, calm: 0, shut: 0, wet: 0, ph: 0, hush: 0, fl: 0, fa: 0}, nowT: null,
   /* uniforms: wind direction, strength, gust phase; wet, rain, flash, low quality; the flash's place in the sky; the roofs near you */
-  uW: [1, 0, .42, 0], uF: [0, 0, 0, 0], uL: [0, 1, 0, 0], uG: [0, 0], RA: new Float32Array(16), RB: new Float32Array(16), rn: 0, rt: -1,
+  uW: [1, 0, .42, 0], uF: [0, 0, 0, 0], uL: [0, 1, 0, 0], uG: [0, 0], uR: [0, 0, 0], RA: new Float32Array(16), RB: new Float32Array(16), RC: new Float32Array(16), rn: 0, rt: -1,
+  lean: 0,                             // how far a drop drifts down the wind for each metre it falls (31c sets it)
 };
 const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
 
@@ -138,17 +139,24 @@ function wxGust(x, z) {
 /* ---- roofs: nothing is wet, and no rain falls, under one ---- */
 /* a roof is a ridge: [structure, half width, half length, height at the walls, height at the ridge] */
 function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
-/* is p under a roof? pad widens it to the eaves */
+const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : null;
+/* is p under a roof? pad widens it to the eaves. Rain leans with the wind, so it is the spot of the roof the drop would have
+   come through that counts: a gap in the boards lets it in (and the wind blows it in under the eaves, but not through a wall) */
 function wxUnder(p, pad = .1) {
   const s = structAt(p[0], p[2]); if (!s) return 0; const f = wxRoofOf(s); if (!f) return 0;
-  const [u, w] = toLoc(s, p[0], p[2]);
-  return abs(u) < f[0] + pad && abs(w) < f[1] + pad && p[1] < lerp(f[3], f[2], abs(u) / f[0]) - .05 ? 1 : 0;
+  const [u0, w0] = toLoc(s, p[0], p[2]), in0 = abs(u0) < f[0] && abs(w0) < f[1];
+  if (abs(u0) >= f[0] + pad || abs(w0) >= f[1] + pad) return 0;
+  const y = lerp(f[3], f[2], abs(u0) / f[0]); if (p[1] >= y - .05) return 0;
+  const H = wxGapsOf(s); if (!H) return 1;
+  const k = (y - p[1]) * WXN.lean, [u, w] = toLoc(s, p[0] - WX.wd[0] * k, p[2] - WX.wd[1] * k);
+  if (abs(u) >= f[0] || abs(w) >= f[1]) return in0 ? 1 : abs(u) < f[0] + pad && abs(w) < f[1] + pad ? 1 : 0;
+  const i = floor((w - H.z0) / H.dz); return i >= 0 && i < H.n && H.gaps[u > 0 ? 1 : 0] >> i & 1 ? 0 : 1;
 }
 function wxRoofs(cam) {
   if (WXN.rt > T0 - .5 && WXN.rt <= T0) return; WXN.rt = T0;
   const L = []; for (const r of REGL) { if (!r.S) continue; const d = hypot(r.x - cam[0], r.z - cam[2]); if (d < 70) { const f = wxRoofOf(r); if (f) L.push([d, r, f]) } }
   L.sort((a, b) => a[0] - b[0]); WXN.rn = min(4, L.length);
-  for (let i = 0; i < WXN.rn; i++) { const [, r, f] = L[i]; WXN.RA.set([r.x, r.z, cos(r.yaw), sin(r.yaw)], i * 4); WXN.RB.set(f, i * 4) }
+  for (let i = 0; i < WXN.rn; i++) { const [, r, f] = L[i]; WXN.RA.set([r.x, r.z, cos(r.yaw), sin(r.yaw)], i * 4); WXN.RB.set(f, i * 4); const H = wxGapsOf(r); WXN.RC.set(H ? [H.gaps[0], H.gaps[1], H.z0, H.dz] : [0, 0, 0, 0], i * 4) }
 }
 
 /* ---- what the weather does to the senses (players hear it in their speakers, AI in these numbers) ---- */

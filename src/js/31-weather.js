@@ -17,6 +17,7 @@ const WX = {
   seed: null, ev: [], thick: .94, kind: 'normal', wd: [1, 0], v: 5.5,
   mv: 1, mvA: 1, vis: 0, on: 0, adapt: 1,
   U: new Float32Array(64), C: [1, 0, 0, 0], M: [0, 0, 700, .94], O: [0, 0, 0, 0],
+  near: 0, nearB: 0, nb: 0, nf: 0, lt: [.04, .6], sk: 1,   // light by the camera, and what the eyes make of it (wxApply)
 };
 const WX_H = 700, WX_STEP = 4, WX_J = 22;   // cloud layer height (m), schedule sample step (s), edge raggedness (s)
 
@@ -135,7 +136,7 @@ function wxTick(cam, on, dt = 0) {
   return WX;
 }
 /* uniforms for programs that use wxGLSL() */
-const wxU = () => ({uWx: WX.U, uWc: WX.C, uWm: WX.M, uWo: WX.O, ...wxWetU()});
+const wxU = () => ({uWx: WX.U, uWc: WX.C, uWm: WX.M, uWo: WX.O, uSkM: WX.sk, ...wxWetU()});
 
 /* GLSL: the cloud field (a function so it can be read before this file has run) */
 function wxGLSL() {
@@ -153,8 +154,9 @@ ${wxWetGLSL()}`;
 
 /* how bright the lights right around the camera are (last frame's): bright light near you stops your eyes adjusting */
 function wxLightNear(LC, cam) {
-  let s = 0;
-  for (const l of LC) { if (l.f) continue; const d = dist(l.p, cam); s += (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d) * (l.d ? .4 : 1) }
+  let s = 0, b = 0;
+  for (const l of LC) { if (l.f) continue; const own = l.tor && G.me && G.me.lp && dist(l.p, G.me.lp) < .3, d = max(dist(l.p, cam), own ? 2.8 : 0)/* you hold your own torch out of your eyes */, q = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d); if (l.d) b += q; else s += q }
+  WX.nearB = b;/* flashlights: a beam lights what it points at, it does not shine into the eyes of who holds it */
   WX.near = s;
 }
 /* how much eyes used to the dark brighten the picture, overcast and under a clear moon: enough that the ground, trunks
@@ -167,12 +169,13 @@ function wxApply(cam, dt) {
   const W = wxAt();
   const k = night ? smooth(.6, 1, env.dk) : 0;
   WX.k = k;
-  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = WX.nb = 0; WX.adapt = 1; WX.vis = 0; return }
+  if (!k) { WX.dim = WX.fd2 = WX.fk = WX.gf = WX.gc = WX.nb = WX.nf = 0; WX.adapt = WX.sk = 1; WX.vis = 0; return }
   const a = WX.mvA, m = lerp(1, a, k), lv = darkLv(), ak = lerp(1, lv.amb, k);
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
      message 71: "your little bubble"), never pitch black */
-  const amb = lerp(1.4, 1, m) * ak;
+  /* under thick trees the moonlight comes down softly, thrown about by the leaves: more of it than in the open's shade */
+  const open = clamp(((WXD.oc ?? 1) - .22) / .78), amb = lerp(1.4, lerp(1.75, 1, open), m) * ak;
   env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * amb);
   env.fogC = env.fogC.map(v => v * lerp(.3, .8, m) * ak);
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
@@ -185,17 +188,28 @@ function wxApply(cam, dt) {
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
      little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
-  WX.gf = k * (.05 * W.f + .006 * W.r); env.fd *= 1 + k * (1.1 * W.f + .45 * W.r);
-  env.fogC = env.fogC.map(v => v * (1 + k * .5 * W.f));
+  WX.gf = k * (.062 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd *= 1 + k * (.55 * W.f + .45 * W.r);/* the banks: 31d */
+  env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
   /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
      shadows are the moon's) */
   if (W.fl > .002) { const f = wxFl() * k, U = [.030, .038, .055]; env.amU = env.amU.map((v, i) => v + f * U[i]); env.amD = env.amD.map((v, i) => v + f * U[i] * .3); env.fogC = env.fogC.map((v, i) => v + f * U[i] * .45); WX.dim *= 1 - .7 * f; WX.fd2 *= 1 - .85 * f }
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
   /* (with a torch or a lamp right by you the eyes stay set for its light, whatever the clouds do: the bubble it lights
      is what you see, and the dark past it stays dark) */
-  const tgt = lerp(1, lerp(lerp(WX_AD[0], WX_AD[1], m) * lv.ad, 1.25, smooth(.3, 3, WX.near || 0)), k);
-  WX.adapt = window.__T && WX.settle ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
-  WX.nb = k * lv.nb * (1 - .6 * smooth(.3, 3, WX.near || 0)) * smooth(.6, 3, WX.adapt * (m > .5 ? 1.6 : 1));/* only for eyes used to the dark */
+  /* (it is the shade you stand in that counts: under thick trees the moon above the leaves does not close your eyes to it) */
+  const fl = smooth(.3, 3, WX.near || 0), bm = smooth(.3, 3, WX.nearB || 0), dark = lerp(WX_AD[0], WX_AD[1], m * lerp(.3, 1, open)) * lv.ad;
+  const tgt = lerp(1, lerp(lerp(dark, min(dark, 2.9), bm), lerp(1.9, 1.3, smooth(6, 20, WX.near || 0)), fl), k), T_ = window.__T && WX.settle;
+  WX.adapt = T_ ? tgt : damp(WX.adapt || 1, tgt, tgt < WX.adapt ? 1.6 : .11, dt || 0);/* tests: settled eyes */
+  /* the dark ground round you and the shapes past it, next to what the light in your hand falls on: the eye sees both, so
+     they are lifted by what the eyes gave up for the light (30-render composite: dim things only). Without a light it
+     is a little help for what is within a few steps */
+  const lit = max(fl, bm), up = dark / max(1, WX.adapt);
+  WX.nb = k * clamp((1 + lv.nb * .5) * up * lerp(lerp(1, 1.25, bm), .8, fl) - 1 + lv.nb * .5 * (1 - lit), 0, 9);
+  WX.nf = k * clamp(up * .55 - 1, 0, 3) * lit;
+  /* what counts as lit by a lamp or a beam, and so shows from far: less under clouds than under the moon */
+  WX.lt[0] = lerp(.006, .04, m); WX.lt[1] = lerp(.09, .6, m);
+  /* the sky keeps to itself: when clouds shut the moon off it goes darker, however far the eyes open for the ground */
+  WX.sk = lerp(1, WX_AD[1] * lerp(.9, 1, m) * lerp(1, .75, lit) / WX.adapt, k);
   env.ex *= WX.adapt;
 }
 
@@ -217,7 +231,7 @@ function nightLights() {
     const t = e.mon ? e.tool : e.lt;
     if (!t || !t.lit) continue;
     if (t.k == 'torch') L.push({p: held(e), I: 26, r: 29});
-    else if (t.k == 'flash') L.push({p: held(e), I: 93, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
+    else if (t.k == 'flash') L.push({p: held(e), I: 60, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
   }
   for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});
   for (const r of REGL) {
@@ -240,6 +254,8 @@ function canopyAt(x, z) {
   }
   return clamp(1 - c, .22, 1);
 }
+/* the renderer's fall-off (30-render LFALL) */
+const lightFall = (d2, r, beam) => (1 - d2 / (r * r)) ** 2 / (beam ? 6 + .22 * d2 : 2.4 + .6 * d2);
 function nightLight(p, skipOwn) {
   const night = G.phase == 'play' || G.phase == 'over';
   if (!night) return 4;
@@ -250,7 +266,7 @@ function nightLight(p, skipOwn) {
   for (const l of nightLights()) {
     if (skipOwn && dist(l.p, skipOwn) < 1.5) continue;
     const v = sub(p, l.p), d2 = dot(v, v); if (d2 > l.r * l.r) continue;
-    let a = l.I / (d2 + 1.5) * (1 - d2 / (l.r * l.r)) ** 2 / .25;
+    let a = l.I * lightFall(d2, l.r, l.d) / .25;
     if (l.d) a *= dot(norm(v), l.d) > .83 ? 1 : .03;
     if (a > .03 && rayTree(l.p, add(p, [0, .5, 0]))) a *= .08;
     L += a;

@@ -228,7 +228,11 @@ void main(){
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);skin=skin&&bl<.5;}
  g-=N*dot(g,N);N=normalize(N+g*.6);
  /* soaked by the rain (31c wxBody): cloth goes dark and clings, skin and hair shine */
- if(uRw>.004&&!(uKind==0&&M==1)){float k=uRw*(.6+.4*N.y);A*=1.-(skin?.12:.42)*k;R=mix(R,skin?.26:min(R,.58),k);sp=mix(sp,max(sp,skin?.10:.06),k);}
+ if(uRw>.004&&!(uKind==0&&M==1)){/* it comes from above: shoulders and hat first, then it creeps down in patches until everything clings */
+  float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*52.,p.y*6.+uTime*.35*uWf.y,p.z*52.)),dr=smoothstep(.56,.68,wv)*k;
+  A*=1.-(skin?.16:.58)*k;R=mix(R,skin?.24:min(R,.46),k);sp=mix(sp,max(sp,skin?.13:.17),k);
+  /* threads of water running down it, and drops standing on it */
+  float bd=smoothstep(.72,.82,v3(p*170.))*k;dr=max(dr*.8,bd);R=mix(R,.17,dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)
