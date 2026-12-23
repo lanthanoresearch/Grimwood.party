@@ -474,6 +474,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **157.** and make sure that, like, through dense rain, you're not seeing super far. It's not a cloak or something in front of you that you see through. It's like a whole thing, like it gets foggy, kinda, but it's rain.
 
+**158.** Maybe make it where flares, it's more of like there's flares around the map, like multiple different places, and you don't get told where they are, and you just have to wander around. And maybe you use teamwork, who knows? Maybe it gets messages from AI bots and stuff. Maybe if you're friends with somebody, they tell you, but like make sure that it isn't just like a pop-up on your thing. Or maybe keep the pop-up. I don't know. I like it, and it works good for missions and stuff and what you're supposed to do. Just make it consistent. And also, the monster seems to have glitched out, playing escape. Just make sure that everything works really well. And that the camera doesn't glitch through the monster at the end of the game.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
