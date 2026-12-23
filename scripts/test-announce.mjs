@@ -47,8 +47,8 @@ for (const mode of ['classic', 'night', 'hunt', 'reach', 'obj', 'roam']) for (co
     await E(`paused=false;0`); two.push(...await run(12));
     /* one of them dies */
     await E(`{const h=hunters().find(h=>h!==G.me&&alive(h));h&&killH(h,'claw')}0`); two.push(...await run(5));
-    /* the end: dawn, or everyone dead */
-    await E(role == 'm' ? `for(const h of hunters())if(alive(h))killH(h,'claw');0` : `if(!G.inf)G.t=Math.max(G.t,G.len-1);0`); two.push(...await run(mode == 'roam' ? 4 : 26));
+    /* the end: dawn; without one, the last one standing, or everyone dead */
+    await E(role == 'm' ? `for(const h of hunters())if(alive(h))killH(h,'claw');0` : mode == 'roam' ? '0' : `if(!G.inf)G.t=Math.max(G.t,G.len-1);else for(const h of hunters())if(alive(h)&&('${mode}'!='classic'||h!==G.me))killH(h,'claw');0`); two.push(...await run(mode == 'roam' ? 4 : 26));
     const L = await E(`window.__L`), end = await E(`G.phase`);
     if (list) for (const o of L) console.log(`${name.padEnd(20)} ${(o.b - o.a).toFixed(1).padStart(5)} s  ${o.w.padEnd(4)} ${o.w == 'end' ? o.x.slice(0, 60) : o.x}`);
     for (const t of new Set(two)) bad.push(`${name}: two at once: ${t}`);
