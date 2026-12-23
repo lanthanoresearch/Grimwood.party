@@ -85,9 +85,8 @@ person is a name and, when picked, the stats move. Anything a slider changes mus
   show and most of a tall one; on a log, a bench, in the creature's grip and in water every size sits right; in 1.4 m of water the
   short are in to the neck, the tall to the waist. The creature's hands close at the chest at every height (checked in numbers too).
 
-## What clothes still need (for the garments work)
-- The drawn build now goes up to 1.7 times the model's heavy or thin shape (`shapeB`, passed as uMorph.y): check garments on
-  b = 1 and b = -1 again (scripts/test-outfit-fit.mjs uses it). Poncho and ghillie suit measured the same as before.
-- Seen in pictures (scripts/shots-body.mjs only=people set=clothes): the shirt shows through the shoulders of the thermal cloak on a
-  tall heavy man and a little at the collar of the poncho on a short person. Hats, hoods, scarf and ghillie suit sit right at every height.
-- The head bone is drawn up to 5% larger or smaller than the body's scale (`headScale`): collars and hoods that follow both chest and head.
+## Clothes on every build
+- Done: every garment follows the drawn build to both of its ends (1.7 times the model's heavy or thin shape) and at every height; how is
+  in `docs/work/gear.md`, "How it is built". `scripts/test-outfit-fit.mjs` tests the ends: whoever moves SHAPE_END, the lean of tall people or
+  the height range runs `seat` and `spread` again.
+- The head bone is drawn up to 5% larger or smaller than the body's scale (`headScale`): mind collars and hoods that follow both chest and head.
