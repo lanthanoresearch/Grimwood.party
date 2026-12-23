@@ -410,6 +410,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **126.** Make sure for notifications you can turn on notifications for your specific friends, so you can only see stuff from the friends you want to be notified for, and then you can also set quiet hours. Also, whenever you're showing a player who joined your game or a player somewhere, like, make sure like the game tag for what they're going to be, like a monster or whatever, is separate from whether you're a friend or not, or if they've been invited or all that. Make sure it's organized, it's well ordered, and you can understand things at a glance.
 
+**127.** I guess I'd reorganize it a little bit. The main thing being like models, the visuals you're going to see, the world you're going to be in. So that'd be weather, people, tags, lighting, stuff like that. You can definitely delay the flying monster. You can delay the second monster. I'd put wildlife in there. And then I'd focus on, after that, like, game updates, stuff like that. But the main thing would be, like, modes, gear, medical items, better, monsters fighting, clothes fixed, life stats, stuff like that. But then have, like, UI fixes come last, which is, like, updating UI, stuff like that. Control editor, touch symbols, stuff. And if there's simpler ways to get the same result, do that if it's faster. I just want the fastest way to get to the good result.
+
 
 ## Appendix: owner messages recorded elsewhere
 
