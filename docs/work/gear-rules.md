@@ -1,0 +1,91 @@
+# Stream: gear-rules (what you wear and carry works as you would expect)
+
+Owner messages 133 and 134 (verbatim in docs/OWNER_REQUESTS.md; read them whole). This spec has their gear and character screen parts.
+mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the HUD, chat when dead, brightness, pitch black.
+
+## The character screen: one place for one kind of thing (message 134; this shapes everything below)
+- One list per kind of thing. Looking for a hat, you go to Head and every hat is there. No second menu elsewhere with other
+  hats. Kinds, as few as make sense: Body, Face and hair, Head, Mask, Top, Over it, Hands, Legs, Feet, In your hands, Belt.
+- Each list has the ordinary things, then a marked section "Power items": the ones that do a lot (Head: helmet, night
+  vision goggles, heat vision goggles; clothing: ghillie suit, thermal cloak...; In your hands: the guns, heat decoy; Belt:
+  first-aid kit...). You pick BOTH: an ordinary one and, if you like, a power one. Both picks are plainly marked, and it is
+  plain which one you wear in a game with power items and which one without.
+- A game that allows power items uses the power pick, otherwise the ordinary one: with guns not allowed you still have your
+  second choice. Clothing, power clothing too, is allowed practically always. The host's choice: power items allowed or
+  not, in the setup screen (this stream owns that row: it takes over the "start kit" choice, sKit / opt.kit, which old
+  setups still carry: anything = allowed, no guns = guns not allowed, basics and torch only = not allowed). What is found in
+  the woods is a separate matter (the amounts, mode-rules.md).
+- The helmet and hat rule below is this same rule: hat picked, helmet picked as power item: in a game you wear the helmet
+  and no hat; without power items the hat. The hat is kept in the character screen and shown greyed while the helmet is on.
+- Simple to use with a thumb: few taps, no scrolling sideways through a dozen tabs, no explaining sentences. The person in the
+  picture always wears what you are looking at.
+- "None" is always a choice and always gives something: bare hands, bare head, barefoot.
+  Barefoot: the quietest and the best footing of all, and the least protection. Gloves (new: a few kinds): protect the hands,
+  cost some feel (hands work slower, less grip). Everything worn protects by its own amount against what makes sense for
+  it (claws, cold, thorns and rocks underfoot, falls) and costs something (heat, noise, speed, being seen). Show it by the
+  stats, balance it with scripts/test-builds.mjs so there is no single best outfit. Real bare feet and gloved hands, modelled
+  to the same bar as everything else (stream/looks works on hands: keep yours in its own file).
+- Saved people from before load with the same look and kit.
+
+## Goggles
+- Night vision goggles switch on and off while worn (a key, a touch button that is there only while you wear them, a line in
+  Controls, reassignable like the others). Off: they sit up on the forehead and you see normally. A small click each way.
+- Heat vision goggles for people: same slot and same switch, chosen as starting gear AND found in the woods, with their own
+  look (not the night vision mesh recoloured) and their own picture (people's, monster's, animals' warmth, fires, warm decoys;
+  not through walls or trunks; plain terrain is hard to read: that is the price). Reuse the monster's heat pass (35-heat).
+  AI people use and pick up both sensibly. Host's item choice lists them. In the network state and the balance tests.
+
+## What can be worn together
+- One rule table in one place, used by the character screen, the start kit, AI people, random people and cleanAp (an old
+  save or another player's page can never bring in an impossible set).
+- Helmet and hat: never both. Choosing the helmet shows the hat as None and greys the hat choice out, saying why in a few
+  words. The hat you had is remembered: take the helmet off in the character screen and it is back. In a game you join
+  with the helmet only: if it comes off there is no hat under it.
+- Masks: one at a time (hockey mask, gas mask, ... are one choice already; keep it so). Goggles go OVER a face mask and must
+  look right on every one of them; helmet over masks without anything poking through. What cannot be made to fit cleanly is
+  not allowed together, and the choice is greyed out with the reason. Hood of an outer layer with hats and helmets: same.
+- Test every pair of head things (hat, helmet, goggles up and down, face, hair, hood) by picture on several heads, and by a
+  script that measures one mesh through another. Look at every picture.
+
+## Boots
+- Work boots, trail runners and hiking boots have clearly different shapes, soles, laces, heights and materials, seen at
+  character screen and at play distance. Nothing of the foot or trousers pokes through.
+
+## Heat decoy
+- Setting it up takes at least 5 seconds of holding Use, crouched over it, with the person's hands working on it and it
+  unfolding in stages; letting go keeps how far you got or folds it again (choose what feels right). It never pops up.
+- Then it warms up, runs for its time (the number the stats show), cools and dies away over some seconds. After that it
+  stays standing there, cold: a creepy still figure in the dark for the rest of the night. AI and monster rules follow.
+
+## The character screen
+- The numbers and the up/down amounts never touch or cover a stat's name, at any text size setting and any screen size
+  (the owner sees them clash on the left at larger text). Test by measuring boxes at every text size on 640x360, 844x390,
+  360x740, 1280x720, 1920x1080.
+- Two clearly separate parts: YOU (what the body, points, clothes and shoes do to your person: up and down amounts are right
+  here) and THE THING YOU HAVE PICKED (its own name, picture and its own plain numbers: a gun shows range, damage, rounds it
+  holds, how fast it fires; a light how far and how long; a helmet what it stops; and so on). The second part has no up/down
+  amounts and must never read as a bonus to the person: a gun found in the woods is exactly as good as this one.
+  It changes completely when another thing is picked or tapped: only the numbers that thing has, never a gun's numbers at
+  zero or empty while no gun is picked. Remove gun, light and decoy rows from YOU. No explaining sentences (message 108 still holds).
+
+## A woman's body
+- Choosing it makes a significant difference: clearly slower, less strong, less agile (speed, strength, footing, and what
+  follows from them), and far less body heat. It is shown in YOU like every other body choice. No extra points make up
+  for the speed. The heat difference must be big enough to matter against a monster that sees heat, and to do nothing
+  against one that does not. Measure both with scripts/test-builds.mjs and write the numbers here. AI people follow it too.
+
+## The legendary gun
+- One automatic gun with a 100-round belt or drum, 10 rounds a second, no ammunition for it anywhere else. Super rare: never
+  more than one a game, in most games none; the host can choose Never, Rare (normal) or Always. It lies somewhere worth
+  finding (a wreck, a crate, a forgotten camp), different every night, never next to the start.
+- A full one, fired by someone who manages to keep most of it on target, kills a normal monster (life 600-800) and little
+  more. It is a beast: strong climb and wander while firing, slower to carry and to turn, both hands, very loud, a muzzle
+  flash that lights the woods and gives you away. Belt, bolt, shells flying out, smoke, sound that fits: a real gun design,
+  no brand. It feels great on a phone too. Hits on trees, ground and water show. Friendly fire follows the setting.
+- 10 shots a second must not cost frames or flood the network: measure both.
+- Older branch stream/weapons (db062c5) adds a rifle to GUNS: keep GUNS open to more guns. Put new gun code in its own file.
+
+## Rules
+- Everything new is in What's new only when it is released; the legendary gun is NOT mentioned there (a surprise).
+- Worn gear that the monster tears off, helmets and goggles on the body, hands and faces are also worked on in stream/looks
+  (docs/work/worn-gear.md): keep mesh changes in separate functions or files so the two merge.
