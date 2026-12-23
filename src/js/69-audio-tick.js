@@ -86,7 +86,7 @@ function auWeapon(p) {
 /* a footstep: what it lands on, how fast; clothes move with it. v: how loud in all, v0: how hard they step */
 function auStep(D, p, v, v0, d, o) {
   const s = auSurface(p, o.s), mine = !!o.mine, crouch = v0 < .3, run = v0 > .75;
-  const vol = D[1] * v * (crouch ? 1.8 : 1) * (AU_STEPV[s] || 1) * (mine ? .42 : 1), rate = (crouch ? .93 : 1) * (.93 + .14 * random()), pos = mine || !p ? null : [p[0], p[1] + .05, p[2]];
+  const vol = D[1] * v * (crouch ? 1.8 : 1) * (AU_STEPV[s] || 1) * (mine ? .38 : 1), rate = (crouch ? .93 : 1) * (.93 + .14 * random()), pos = mine || !p ? null : [p[0], p[1] + .05, p[2]];
   const O = { pos, vol, rate, ref: D[2], roll: D[3], send: mine ? .1 : .3, pri: mine ? 3 : 1, lp: crouch ? 3600 : 0 }, r = auPlay(auPick('step_' + s), O);
   if (d < 14 && !crouch) {
     if (run && !/splash|wade|plank|metal/.test(s)) auPlay(auPick('scuff'), { ...O, vol: vol * .22, delay: .06 + .03 * random(), send: 0, pri: 0 });

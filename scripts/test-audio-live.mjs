@@ -27,7 +27,8 @@ for (const q of ['low', 'high']) {
   /* listening to a part: each slider at 0 silences its own and only its own */
   const loud = async bus => { await E(`{const a=window.__an=AU.ctx.createAnalyser();a.fftSize=8192;AU.bus['${bus}'].duck.connect(a)}0`); let v = 0; for (let i = 0; i < 12; i++) { await p.waitForTimeout(80); v = Math.max(v, await E(`(()=>{const x=new Float32Array(8192);__an.getFloatTimeDomainData(x);let v=0;for(const y of x)v=Math.max(v,Math.abs(y));return v})()`)) } return v };
   for (const [bus, key, snd] of [['sfx', 'volSfx', 'snap'], ['voice', 'volVoice', 'scream'], ['amb', 'volAmb', 'owl'], ['music', 'volMusic', 'sting']]) {
-    const play = v => E(`S.${key}=${v};auSettings();0`).then(() => p.waitForTimeout(400)).then(() => E(`sfx('${snd}',null,1,{id:3});0`)).then(() => loud(bus));
+    /* (by the clock of the sound itself, which falls behind on a busy machine) */
+    const play = v => E(`S.${key}=${v};auSettings();window.__t0=AU.ctx.currentTime;0`).then(() => till('AU.ctx.currentTime>__t0+.6?1:0')).then(() => E(`sfx('${snd}',null,1,{id:3});0`)).then(() => loud(bus));
     const on = await play(1), off = await play(0); await E(`S.${key}=AU_VOL0.${key};auSettings();0`);
     need(on > .01 && off < on * .02, `${q}: ${key} (${on.toFixed(3)} -> ${off.toFixed(4)})`);
   }

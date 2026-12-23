@@ -93,6 +93,10 @@ E_ = {'step_%s' % s: 'step_earth' for s in 'leaves needles dirt gravel grass mud
 TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
 FIX = {'L_crickets': [.3, .11, .9], 'L_katydid': [.1, .055, .9], 'mu_bed': [.2, .1, .9], 'mu_deep': [.12, .1, .9], 'mu_air': [.13, .06, .9], 'mu_note': [.2, .1, .9], 'mu_near': [.2, .12, .9], 'sting_big': [.26, .1, .9], 'gust': [.32, .15, .9], 'shot_far': [.157, .05, .9], 'br_in': [.24, .1, .8], 'br_out': [.24, .1, .8], 'br_hurt': [.2, .08, .8]}
 
+# by whole scenes (scripts/test-audio.mjs, against the game as it was): the storm's wind weighs more on the ear than the old hiss, a
+# real shot is so short that its loudest 60 ms say too little
+TRIM = {'L_wind': .55, 'L_canopy': 1.5, 'gust': .8, 'shot_rev': 1.5, 'shot_sg': 1.5}
+
 def voices():
     V = lambda x: fade(trim(flt(x, 75)), .003, .04)
     Y = 'oga11/male-gruntyelling-sounds/**/%s.wav'; y = lambda *n: [V(rd(Y % k)) for k in n]
@@ -272,7 +276,7 @@ def pack():
         for bank, x, who, lp in L:
             x = np.nan_to_num(x - x.mean()); T = FIX.get(bank) or FIX.get('_'.join(bank.split('_')[:2])) or LV.get(TWIN.get(bank, bank)); s, l = loud(x); pk = np.abs(x).max()
             k = T[1] / l if lp else T[0] / s
-            k = min(k, 1.2 * T[2] / pk); y = x / pk * .8; k *= pk / .8
+            k = min(k, 1.2 * T[2] / pk); y = x / pk * .8; k *= pk / .8 * TRIM.get(bank, 1)
             if lp: y = np.r_[y[-PAD:], y, y[:PAD]]
             a = pos + (PAD if lp else 0); o += [y, np.zeros(GAP)]; pos += len(y) + GAP
             B.setdefault(bank, []).append([round(a / SR, 4), round(len(x) / SR, 4), round(float(k), 3)] + ([who] if who is not None else []))

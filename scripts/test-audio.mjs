@@ -2,11 +2,12 @@
 // can listen here, so this says in numbers what an ear would complain about: clipping, silence, too loud, too much hiss.
 // It works on any build of the game (the engine is given an OfflineAudioContext for its AudioContext), so two builds can be compared.
 // Usage: node scripts/test-audio.mjs [--with <folder of another build>] [--out <folder for WAVs>] [--lab] [scene names...]
+//   --part <amb | sfx | voice | music>: that part of the mixer alone
 //   --lab: with the synthesized sounds only, as when the recordings do not come
 import {createRequire} from 'node:module'; import {mkdirSync, writeFileSync} from 'node:fs'; import {dirname, join, resolve} from 'node:path'; import {fileURLToPath} from 'node:url';
 import {fft} from './audio-lab-node.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright'), root = join(dirname(fileURLToPath(import.meta.url)), '..'), SR = 48000;
-const arg = [], opt = {}; for (let a = process.argv.slice(2), i = 0; i < a.length; i++) a[i] == '--with' ? opt.with = resolve(a[++i]) : a[i] == '--out' ? opt.out = resolve(a[++i]) : a[i] == '--lab' ? opt.lab = 1 : arg.push(a[i]);
+const arg = [], opt = {}; for (let a = process.argv.slice(2), i = 0; i < a.length; i++) a[i] == '--with' ? opt.with = resolve(a[++i]) : a[i] == '--part' ? opt.part = a[++i] : a[i] == '--out' ? opt.out = resolve(a[++i]) : a[i] == '--lab' ? opt.lab = 1 : arg.push(a[i]);
 
 /* the scenes. set: once, before; step: 40 times a second with t. me: you, m: the creature, at(d): d metres ahead of you */
 const WALK = `me.vel=[0,0,-SP];if((st.n=(st.n||0)+dt*SP/(SP>3?1.45:.8))>=1){st.n=0;sfx('step',me.pos,SP>3?1:.5,{s:'leaves',id:me.id,mine:1})}`;
@@ -50,6 +51,7 @@ async function build(dir) {
   const E = s => p.evaluate(s => window.__E(s), s), till = s => p.waitForFunction(s => window.__E(s), s, {polling: 500});
   await E('audioInit();0'); await till('AU.done?1:0'); if (!opt.lab) await till(`typeof AU_REC=='undefined'||Object.keys(AU_REC).every(g=>AU.recOn&&AU.recOn[g])?1:0`);
   await E(`try{AU.ctx.close()}catch(e){};` + RUNNER);
+  if (opt.part) await E(`for(const k in AU_BUS)if(k!='${opt.part}')S[AU_BUS[k]]=0;0`);
   let night = 0;
   return {errs, close: () => b.close(), async scene(n) {
     const q = SCENES[n];
@@ -93,8 +95,8 @@ for (const [w, dir] of dirs) {
     console.log(`${w.padEnd(5)} ${n.padEnd(10)} loudness ${f1(r.lufs).padStart(6)} LUFS (quiet ${f1(r.lo)}, loud ${f1(r.hi)})  peak ${r.pk.toFixed(2)}  above 4 kHz ${pc(r.hf4)}, 8 kHz ${pc(r.hf8)}  flatness ${r.flatness.toFixed(3)}`);
     if (w != 'this') continue;
     if (r.bad) fails.push(n + ': broken samples'); if (r.pk > .995) fails.push(n + ': peak ' + r.pk.toFixed(3)); if (r.lufs < -62) fails.push(n + ': silent');
-    /* the night itself is a whisper; only a fight is loud */
-    const top = {menu: -26, still: -26, calm: -28, walk: -24, windy: -20, rain: -18}[n] ?? -9; if (r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
+    /* never louder than the game was before this engine (23 December, the same scenes) */
+    const top = {menu: -21, still: -26.5, windy: -18, rain: -18.5, calm: -36, walk: -26, run: -23, chase: -11, attack: -7, guns: -14}[n] ?? 0; if (!opt.part && r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
   }
   if (g.errs.length && w == 'this') fails.push(...g.errs); await g.close();
 }
