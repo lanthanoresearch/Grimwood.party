@@ -39,5 +39,7 @@ hiding from a monster is actually realistic, but you're not going to be able to 
 - One direction at a time over a log. Someone up on one without a plan goes on along it.
 - The ground had to be right too: the bank under a log no longer slides you off it (42b slopeMove), a log is solid in every
   chunk it reaches into (35-rivers), the end of a footbridge is a step and not a wall (22-props).
-- Open: cliffs. A target above a cliff band is made for in a straight line with short detours, so an AI can shuffle along the
-  foot of it (test-ai-rivers seed 7 with 6 trips, -307,536 to -291,466: a way up exists, it is not found).
+- Cliffs and ridges: someone stuck twice within 40 s searches for a whole way round on foot (aiWay in 49-water-ai: a 3 m grid,
+  gentle ground first), 8 cells a step so no frame waits for it, and walks it point by point (A.dto.q). Solved: seed 7 with
+  6 trips, -307,536 to -291,466, and seed 4's ridge at -955,-280. Seed 7's 215,417 to 205,337 is not stuck: it walks 900 m
+  round by a ford, longer than the test allows.
