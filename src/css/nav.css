@@ -20,4 +20,4 @@
 .oskg .set{color:var(--em2)}.oskg .ok{color:var(--ink)}.oskg .on{background:var(--em);color:#160802;box-shadow:0 0 0 2px var(--em2),0 0 14px rgba(232,105,43,.5)}
 #osk.no{animation:oskno .2s}@keyframes oskno{25%{translate:-5px}75%{translate:5px}}
 /* a list to pick from, as buttons */
-.navpick .nplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;overflow:auto;max-height:min(380px,60vh);padding:6px}.navpick .nplist [aria-checked=true]{background:var(--ink);color:#0b0d0b}
+.navpick .nplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;overflow:auto;max-height:min(380px,60vh);padding:6px}.navpick .nplist button{padding-inline:4px;justify-content:center;text-align:center}.navpick .nplist [aria-checked=true]{background:var(--ink);color:#0b0d0b}
