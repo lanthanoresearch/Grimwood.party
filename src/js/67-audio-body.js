@@ -39,7 +39,8 @@ function auBody(dt, me, fear, firstPerson) {
   AU.pre.gain.setTargetAtTime(under ? .6 : 1 - .25 * dz, now, .1);
   if (!ok || under) { AUB.next = max(AUB.next, now + .3); AUB.hnext = max(AUB.hnext, now); return }
 
-  /* ---- breathing ---- */
+  /* ---- breathing (not while you cry out) ---- */
+  if (auTalks(me.id)) AUB.next = max(AUB.next, AU.thr.get(me.id).end + .1);
   const sx = auSex(me), hide = me.crouch && AUB.fear > .45 && AUB.ex < .4;
   const I = max(AUB.ex, AUB.fear * .75, AUB.hurt * .55, dz * .5);
   /* at rest you do not hear yourself, unless everything else is silent */

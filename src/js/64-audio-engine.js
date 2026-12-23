@@ -4,7 +4,7 @@
                             \-> send (falls off slower than the direct sound) -> bus.wet
      bus (sfx, voice, amb, music): in -> volume (Settings, Audio) -> duck -> pre        wet -> volume -> env
      env: the reverbs of the places around you, crossfaded, + a slap echo off cliffs -> pre
-     pre -> muffle (dazed, under water) -> AU.m (S.vol; 97-life mutes here) -> tone -> compressor -> soft clip -> speakers
+     pre -> muffle (dazed, under water) -> AU.m (S.vol; 97-life mutes here) -> tone -> compressor -> limiter -> soft edge -> speakers
    Everything else that makes sound (38c water, 55 modes, 96h phone ...) plugs into a bus or into AU.m.
    Other files: 64b-audio-rec (recordings), 65-audio-env (where you are, what is in the way, surfaces), 66-audio-amb
    (the night), 67-audio-body (breath, heart, daze), 68-audio-music, 69-audio-tick (sfx() and audioTick()). */
@@ -30,20 +30,30 @@ function audioInit() {
   try { auBuild(new C()); if (AU.ctx.resume) AU.ctx.resume().catch(() => { }) } catch (e) { AU.ctx = null; return }
   auRecStart();
 }
+/* the end of the mixer. at: where the limiter starts (dB); back: undoes its fixed make-up gain, (full-scale level after
+   it) ^ .6 by the Web Audio specification; knee and span: see auBuild */
+const AU_LIM = { at: -2, back: pow(10, -2 * .95 / 20) ** .6, knee: .85, span: 6 };
+const auEdge = x => { const a = abs(x), k = AU_LIM.knee, w = .13; return a <= k ? x : Math.sign(x) * (k + w * (a - k) / (a - k + w)) };
 /* the whole graph on a context (the tests build it on an OfflineAudioContext) */
 function auBuild(c) {
-  AU.ctx = c; AU.vs = []; AU.em = new Map(); AU.mov = []; AU.slots = {}; AU.kept = []; AU.tick = 0; AU.rayLeft = 0;
+  AU.ctx = c; AU.vs = []; AU.em = new Map(); AU.mov = []; AU.slots = {}; AU.kept = []; AU.thr = new Map(); AU.tick = 0; AU.rayLeft = 0;
   const node = (k, o = {}) => { const n = c['create' + k](); for (const p in o) { if (n[p] && n[p].value !== undefined) n[p].value = o[p]; else n[p] = o[p] } return n };
   AU.node = node;
   const pre = AU.pre = node('Gain'), muff = AU.muff = node('BiquadFilter', { type: 'lowpass', frequency: 20000, Q: .4 }), m = AU.m = node('Gain', { gain: S.vol });
   /* a little off the very top: small speakers and earbuds turn it into hiss */
   const tone = node('BiquadFilter', { type: 'highshelf', frequency: 7000, gain: -2.5 });
   const k = AU.comp = node('DynamicsCompressor', { threshold: -14, ratio: 4, attack: .004, release: .22 });
-  /* whatever still gets past the compressor's attack bends softly instead of breaking off */
-  const clip = node('WaveShaper'), K = 2049, cv = new Float32Array(K);
-  for (let i = 0; i < K; i++) { const x = i / (K - 1) * 2 - 1, a = abs(x); cv[i] = a < .7 ? x : Math.sign(x) * (.7 + .28 * Math.tanh((a - .7) / .28)) }
-  clip.curve = cv;
-  pre.connect(muff); muff.connect(m); m.connect(tone); tone.connect(k); k.connect(clip); clip.connect(c.destination);
+  /* a limiter: what the compressor lets through at the start of a roar or a shot is turned down before it reaches the
+     ceiling, never cut off (cut-off tops are what makes loud sounds rasp). Browsers raise a compressor's output by a fixed
+     amount that follows from its settings; AU_LIM.back takes that away again, so quiet sounds pass unchanged */
+  const lim = AU.lim = node('DynamicsCompressor', { threshold: AU_LIM.at, knee: 0, ratio: 20, attack: .001, release: .12 }), back = node('Gain', { gain: AU_LIM.back / AU_LIM.span });
+  /* the last few thousandths of a second bend softly. A shaper reads its input from -1 to 1 and cuts off the rest, so the
+     signal is made AU_LIM.span times smaller in front of it and the curve covers all of that range: straight up to
+     AU_LIM.knee, then flatter and flatter, but nowhere flat */
+  const edge = AU.edge = node('WaveShaper'), K = 8193, cv = new Float32Array(K);
+  for (let i = 0; i < K; i++) cv[i] = auEdge((i / (K - 1) * 2 - 1) * AU_LIM.span);
+  edge.curve = cv;
+  pre.connect(muff); muff.connect(m); m.connect(tone); tone.connect(k); k.connect(lim); lim.connect(back); back.connect(edge); edge.connect(c.destination);
   /* the places: reverbs (auRooms) and the slap echo of a cliff. AU.rv: where other files send what should echo */
   const env = AU.env = AU.rv = node('Gain'), envOut = AU.envOut = node('Gain');
   envOut.connect(pre);
@@ -106,6 +116,9 @@ const auAir = d => clamp(15000 * exp(-d / 52), 420, 15000);
 const auSetPos = (pn, p, t, tc) => { if (pn.positionX) { if (tc) { pn.positionX.setTargetAtTime(p[0], t, tc); pn.positionY.setTargetAtTime(p[1], t, tc); pn.positionZ.setTargetAtTime(p[2], t, tc) } else { pn.positionX.value = p[0]; pn.positionY.value = p[1]; pn.positionZ.value = p[2] } } else pn.setPosition(p[0], p[1], p[2]) };
 /* how much is left of a sound at distance d (what the panner does with it) */
 const auFall = (d, ref, roll) => pow(max(d, ref) / ref, -roll);
+/* what is loud right beside you is pressed, as a film does it: a third of what goes over full scale. How far a sound carries
+   does not change by it, only how hard it hits the ceiling when it is next to your ear */
+const auNear = est => est > 1 ? pow(est, -.33) : 1;
 /* one of a bank's sounds, not the same one twice in a row: the recordings when they are there, else the lab's.
    A recording is a piece of a longer buffer: {b, off, dur, k: level, w: whose voice}. who: only that person's */
 const AU_LAST = {};
@@ -132,13 +145,13 @@ function auPlay(clip, o) {
   const t = c.currentTime + (o.delay || 0), s = c.createBufferSource(), g = c.createGain();
   s.buffer = buf; s.playbackRate.value = rate;
   if (o.loop) { s.loop = true; if (clip.dur) { s.loopStart = off0; s.loopEnd = off0 + dur } }
-  g.gain.value = vol; s.connect(g);
-  const v = { s, g, o, est, vol, end: o.loop ? 1e9 : t + dur / rate, pos: o.pos ? [...o.pos] : null, occ: 1, olp: 20000 }, bus = AU.bus[o.bus || 'sfx'];
+  g.gain.value = vol * (o.loop ? 1 : auNear(est)); s.connect(g);
+  const v = { s, g, o, est, vol, t0: t, end: o.loop ? 1e9 : t + dur / rate, pos: o.pos ? [...o.pos] : null, occ: 1, olp: 20000 }, bus = AU.bus[o.bus || 'sfx'];
   let out = g;
   if (o.pos) {
     const lp = v.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .3;
     const oc = auOccOf(o.pos, d); v.occ = oc.g; v.olp = oc.lp;
-    lp.frequency.value = min(auAir(d), oc.lp, o.lp || 20000); g.gain.value = vol * oc.g;
+    lp.frequency.value = min(auAir(d), oc.lp, o.lp || 20000); g.gain.value = vol * oc.g * (o.loop ? 1 : auNear(est));
     const pn = v.pn = c.createPanner(), hr = o.hrtf !== false && d < 60 && AU.vs.reduce((n, x) => n + (x.hr ? 1 : 0), 0) < cfg.hrtf;
     pn.panningModel = hr ? 'HRTF' : 'equalpower'; v.hr = hr;
     pn.distanceModel = 'exponential'; pn.refDistance = ref; pn.rolloffFactor = roll; pn.maxDistance = 1e4;
@@ -171,11 +184,24 @@ function sfxKeep(s, pn) {
 }
 /* move a sound (what walks, or is carried, while it sounds) */
 function auMove(v, p) { if (!v || !v.pn) return; v.pos = [...p]; auSetPos(v.pn, p, AU.ctx.currentTime, .04) }
+/* a voice goes with whoever makes it: a roar lasts three seconds, and the creature is twenty metres on by then. It starts
+   where the event said and settles on the body (the host's place for it and the one drawn here can differ a little) */
+function auFollow(v, e, h) { v.fol = { id: e.id, h, d: dist(v.pos, e.pos) < 6 ? sub(v.pos, e.pos) : [0, h, 0] } }
+function auFollows(dt) {
+  for (const v of AU.vs) {
+    const f = v.fol; if (!f || v.dying) continue;
+    const e = auEnt(f.id); if (!e) { v.fol = null; continue }
+    f.d = [damp(f.d[0], 0, 5, dt), damp(f.d[1], f.h, 5, dt), damp(f.d[2], 0, 5, dt)];
+    const p = add(e.pos, f.d), m = dist(p, v.pos);
+    if (m > 20) v.fol = null; else if (m > .02) auMove(v, p);     // (put somewhere else altogether: the sound stays)
+    if ((AU.tick + f.id) % 4 == 0) auRefresh(v, .08);
+  }
+}
 /* a sound's level, low-pass and send for where it is now and what is in the way */
 function auRefresh(v, tc = .08) {
   if (!v.pn || v.dying) return; const t = AU.ctx.currentTime, d = dist(v.pos, AU.ear);
   v.lp.frequency.setTargetAtTime(min(auAir(d), v.olp, v.o.lp || 20000), t, tc);
-  if (!v.o.loop) v.g.gain.setTargetAtTime(v.vol * v.occ, t, tc);
+  if (!v.o.loop) { v.est = v.vol * auFall(d, v.o.ref || 2, v.o.roll ?? 1); v.g.gain.setTargetAtTime(v.vol * v.occ * auNear(v.est), t, tc) }
   if (v.sg) v.sg.gain.setTargetAtTime(v.wet * sqrt(auFall(d, v.o.ref || 2, v.o.roll ?? 1)), t, tc);
 }
 

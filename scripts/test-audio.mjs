@@ -46,6 +46,8 @@ async function build(dir) {
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
   const p = await b.newPage({viewport: {width: 320, height: 180}}), errs = [];
   p.setDefaultTimeout(600000); p.on('pageerror', e => errs.push(e.message)); p.on('crash', () => { console.log('Target crashed'); process.exit(1) });
+  /* the same night every time: the seed of the woods, the people and the spot come from these dice */
+  await p.addInitScript(() => { let s = 11; const R = () => (s = s * 16807 % 2147483647) / 2147483647; Math.random = R; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = R() * 4294967296; return a }; crypto.randomUUID = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (R() * 16 | 0).toString(16)) });
   await p.addInitScript(l => { window.__T = 1; if (l) window.__noRec = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} }, opt.lab);
   await p.goto('file://' + dir + '/index.html'); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s), till = s => p.waitForFunction(s => window.__E(s), s, {polling: 500});
@@ -66,20 +68,24 @@ async function build(dir) {
   }};
 }
 
+/* above this the end of the mixer bends the wave (64-audio-engine AU_LIM.knee) */
+const KNEE = .85;
 /* loudness as an ear weighs it (K-weighting, ITU BS.1770, at 48 kHz) */
 function kweight(x) {
   const bi = (x, b0, b1, b2, a1, a2) => { const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v } return y };
   return bi(bi(x, 1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, .73248077421585), 1, -2, 1, -1.99004745483398, .99007225036621);
 }
 function measure(L, R) {
-  const n = L.length, a = kweight(L), b = kweight(R), W = SR * .4, win = []; let pk = 0, bad = 0, flat = 0;
-  for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (!(v < 1e3)) bad++; else { if (v > pk) pk = v; if (v >= .999) flat++ } }
+  const n = L.length, a = kweight(L), b = kweight(R), W = SR * .4, win = []; let pk = 0, bad = 0, flat = 0, bent = 0;
+  for (let i = 0; i < n; i++) { const v = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (!(v < 1e3)) bad++; else { if (v > pk) pk = v; if (v > KNEE) bent++ } }
+  /* tops cut off flat: three samples in a row at exactly the same loud level never happen in sound that was left whole */
+  for (const x of [L, R]) for (let i = 2; i < n; i++) if (Math.abs(x[i]) > .25 && Math.abs(x[i] - x[i - 1]) < 2e-6 && Math.abs(x[i] - x[i - 2]) < 2e-6) flat++;
   for (let o = SR / 2; o + W <= n; o += W / 4) { let e = 0; for (let i = o; i < o + W; i++) e += a[i] * a[i] + b[i] * b[i]; win.push(-.691 + 10 * Math.log10(e / W + 1e-12)) }
   const s = [...win].sort((x, y) => x - y), mean = 10 * Math.log10(win.reduce((t, v) => t + 10 ** (v / 10), 0) / win.length);
   /* the spectrum, averaged over the scene: share above 8 kHz and above 4, how flat (1: white noise) from 200 Hz to 10 kHz */
   const N = 4096, P = new Float64Array(N / 2); for (let o = SR / 2; o + N <= n; o += N * 2) { const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) re[i] = (L[o + i] + R[o + i]) * .5 * (.5 - .5 * Math.cos(2 * Math.PI * i / N)); fft(re, im); for (let k = 1; k < N / 2; k++) P[k] += re[k] ** 2 + im[k] ** 2 }
   const sum = (f0, f1) => { let t = 0; for (let k = Math.ceil(f0 * N / SR); k < Math.min(N / 2, f1 * N / SR); k++) t += P[k]; return t }, all = sum(20, 24000); let lg = 0, m = 0; for (let k = Math.ceil(200 * N / SR); k < 10000 * N / SR; k++) { lg += Math.log(P[k] + 1e-30); m++ }
-  return {L, R, pk, bad, flat, lufs: mean, lo: s[Math.floor(s.length * .1)], hi: s[Math.floor(s.length * .95)], hf4: sum(4000, 24000) / all, hf8: sum(8000, 24000) / all, flatness: Math.exp(lg / m) / (sum(200, 10000) / m)};
+  return {L, R, pk, bad, flat, bent: bent / n, lufs: mean, lo: s[Math.floor(s.length * .1)], hi: s[Math.floor(s.length * .95)], hf4: sum(4000, 24000) / all, hf8: sum(8000, 24000) / all, flatness: Math.exp(lg / m) / (sum(200, 10000) / m)};
 }
 function wav(path, {L, R}) {
   const n = L.length, b = Buffer.alloc(44 + n * 4); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40);
@@ -92,9 +98,9 @@ for (const [w, dir] of dirs) {
   const g = await build(dir);
   for (const n of names) {
     const r = await g.scene(n); (res[n] = res[n] || {})[w] = r; if (opt.out) { mkdirSync(opt.out, {recursive: true}); wav(join(opt.out, n + '-' + w + '.wav'), r) }
-    console.log(`${w.padEnd(5)} ${n.padEnd(10)} loudness ${f1(r.lufs).padStart(6)} LUFS (quiet ${f1(r.lo)}, loud ${f1(r.hi)})  peak ${r.pk.toFixed(2)}  above 4 kHz ${pc(r.hf4)}, 8 kHz ${pc(r.hf8)}  flatness ${r.flatness.toFixed(3)}`);
+    console.log(`${w.padEnd(5)} ${n.padEnd(10)} loudness ${f1(r.lufs).padStart(6)} LUFS (quiet ${f1(r.lo)}, loud ${f1(r.hi)})  peak ${r.pk.toFixed(2)}, cut off ${r.flat}, bent ${(r.bent * 100).toFixed(3)}%  above 4 kHz ${pc(r.hf4)}, 8 kHz ${pc(r.hf8)}  flatness ${r.flatness.toFixed(3)}`);
     if (w != 'this') continue;
-    if (r.bad) fails.push(n + ': broken samples'); if (r.pk > .995) fails.push(n + ': peak ' + r.pk.toFixed(3)); if (r.lufs < -62) fails.push(n + ': silent');
+    if (r.bad) fails.push(n + ': broken samples'); if (r.pk > .98) fails.push(n + ': peak ' + r.pk.toFixed(3)); if (r.flat) fails.push(`${n}: ${r.flat} samples cut off flat`); if (r.bent > (n == 'everything' ? .02 : .002)) fails.push(`${n}: ${(r.bent * 100).toFixed(2)}% of it is bent at the ceiling`); if (r.lufs < -62) fails.push(n + ': silent');
     /* never louder than the game was before this engine (23 December, the same scenes) */
     const top = {menu: -21, still: -26.5, windy: -18, rain: -18.5, calm: -36, walk: -26, run: -23, chase: -11, attack: -7, guns: -14}[n] ?? 0; if (!opt.part && r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
   }

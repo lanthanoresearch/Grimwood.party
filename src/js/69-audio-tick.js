@@ -71,12 +71,29 @@ function sfx(n, p, v = 1, o = {}) {
   if (X.vo) { who = o.id || 0; bank += '_' + auSex(auEnt(o.id) || { id: who }); rate = .95 + ((who * 37) % 10) * .011 + random() * .04 }
   else if (n == 'snap' && v >= 1) bank = 'snap_big';
   else if (n == 'stab' || n == 'thud') bank = auWeapon(p) || bank;
-  const pos = p && !mine ? [p[0], p[1] + (X.h ?? 1.2), p[2]] : null;
+  const h = X.h ?? 1.2, pos = p && !mine ? [p[0], p[1] + h, p[2]] : null;
+  /* whose throat it is (an event that does not say: the creature right there) */
+  const own = X.vo ? auEnt(o.id) : X.bus == 'voice' && p ? n != 'mimic' && auEnt(o.id) || G.ents.find(e => e.mon && dist2(e.pos, p) < 5) : null;
+  if (own && !auThroat(n, own.id)) return null;
   const s = auPlay(auPick(bank, who), { bus: X.bus || (X.vo ? 'voice' : 'sfx'), pos, vol, rate, ref: D[2], roll: D[3], send: X.send ?? .35, pri: X.pri ?? 2 });
+  if (s && own) { s.rank = AU_RANK[n] ?? 4; AU.thr.set(own.id, s); if (pos) auFollow(s, own, h) }
   if (s && X.duck) auDuck(X.duck * min(1, D[2] * 2.5 / max(D[2], d)), X.dh || .8);
   if (s && X.echo && pos) auEchoes(bank, pos, vol, { bus: 'voice', ref: D[2], rate, who });
   return s;
 }
+/* one throat each. Rank: breathing 0, a grunt or a gasp 1, a cry or a call 2, a scream 3. What matters more cuts off what
+   is going on; breath waits for silence, so ten 'pant' events are one person panting, not five. The creature's roars and
+   growls never cut each other off (they tell where it is); only its breath and its sniffing wait. True: say it */
+const AU_RANK = { pant: 0, sob: 0, mbreath: 0, sniff: 1, sense: 1, clicks: 1, grunt: 1, gasp: 1, hurt: 2, shout: 2, scream: 3 };
+function auThroat(n, id) {
+  const T = AU.thr.get(id), now = AU.ctx.currentTime, k = AU_RANK[n] ?? 4; if (!auTalks(id, .25)) return true;
+  if (k == 0 || k == 1 && T.rank > 1) return false;
+  if (k == 4) return true;
+  if (k > T.rank || now - T.t0 > (k == T.rank ? .35 : .9)) { auStop(T, .09); return true }
+  return false;
+}
+/* still making a sound for more than s seconds */
+const auTalks = (id, s = .1) => { const T = AU.thr.get(id); return !!T && !T.dying && T.end - AU.ctx.currentTime > s };
 /* what hit the creature: the nearest person's weapon decides the sound */
 function auWeapon(p) {
   if (!p) return null; let b = null, bd = 4.5;
@@ -150,7 +167,7 @@ function audioTick(dt, S_) {
   auAmbience(dt, ear, S_.mons, S_); auMusic(dt, ear, fwd, S_);
   auBody(dt, G.me, S_.dread, S.fp); auMonsterSelf(dt, G.me);
   if (G.phase == 'menu') auMenuThing(dt, ear); else auCreature(dt, ear, S_.mons);
-  auEmitEnd(); auMovers(dt);
+  auEmitEnd(); auMovers(dt); auFollows(dt);
 }
 /* sound can only start after a touch, click or key: the first one anywhere starts it (the menu has its night too).
    Leaving the app and coming back is 97-life's */
