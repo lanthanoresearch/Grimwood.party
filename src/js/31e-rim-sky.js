@@ -89,7 +89,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
  /* deeper darks, richer lights */
  c*=mix(.95,1.75,smoothstep(.008,.085,dot(c,vec3(.33,.45,.22))));
  o=vec4(c,tr);}`;
-const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP,uLp;uniform vec3 uPa[5];${RSK_GL}${RIM_LINE_GL}
+const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uD;uniform float uK,uHi,uGn;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP,uLp;uniform vec3 uPa[5];${RSK_GL}${RIM_LINE_GL}
 float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 vec3 tint(float t){return t<.22?vec3(1.,.66,.46):t<.45?vec3(1.,.88,.72):t<.78?vec3(.80,.89,1.):vec3(.60,.72,1.);}
 /* stars at no distance: one to a cell of a grid round your eyes */
@@ -127,7 +127,7 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-pow((up-.02)*22.,2.));
  hz=gl+uPa[2]*wi*.10;hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);}
  float al=em*uK*smoothstep(.12,.085,d.y);
- o=vec4((mix(c,hz,ab)+hs_)*al,al*(1.-ab));}`;
+ o=vec4((mix(c,hz,ab)+hs_)*al*uGn,al*(1.-ab));}`;
 
 
 /* ---- per frame ---- */
@@ -157,6 +157,9 @@ function rimSkyNight() {
   RSK.sd = SEED; RSK.pal = P.map((c, i) => c.map((v, j) => lerp(v, Pb[i][j], m)));
   return RSK.U = { uSd: [r(), r(), r(), r()], uTurn: r() * TAU, uPa: new Float32Array(RSK.pal.flat()) };
 }
+/* its colours are set for ordinary night eyes: eyes open wide for a dark, clouded or stormy night (31-weather) would
+   burn it out into neon, so it gives back what they add */
+const rimGain = () => 1.15 / max(1.15, WX.adapt || 1);
 /* both programs are made at the start of a night, behind the loading, never as you walk up to the edge */
 function rimSkyWarm() {
   if (!RSK.p1) { RSK.p1 = prog(FSV, RSK_SOFT); RSK.p2 = prog(FSV, RSK_OVER) }
@@ -170,7 +173,7 @@ function rimSkyLight(LU, S) {
   rimSkyNight();
   const P = RSK.pal, t = S.time, f = S.me.pos;
   /* each colour brought to the same strength: some nights are of darker colours than others */
-  const C = (a, b, q) => { const c = a.map((v, i) => v + b[i] * .6), m = max(...c, 1e-3); return c.map(v => (.12 + .88 * v / m) * .62 * q) };
+  const C = (a, b, q) => { const c = a.map((v, i) => v + b[i] * .6), m = max(...c, 1e-3); return c.map(v => (.12 + .88 * v / m) * .62 * q * rimGain()) };
   LU.uEdg = [rimR(f[0], f[2]), k]; LU.uEdA = C(P[1], P[2], .84 + .16 * sin(t * .31)); LU.uEdB = C(P[3], P[4], .84 + .16 * sin(t * .42 + 2));
 }
 /* a falling star every ten to twenty seconds of the night, away below you: the same one for everybody on that side */
@@ -187,7 +190,7 @@ function rimSkyPass(S, R, SU, cam) {
   if (k <= .001) return;
   rimSkyWarm();
   const low = Q === QUAL.low, b = R.bl[low ? 1 : 0];
-  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: low ? 13 : Q === QUAL.med ? 17 : 26, uK: k, uHi: low ? 0 : 1, uPx: [1 / R.w, 1 / R.h] };
+  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: low ? 13 : Q === QUAL.med ? 17 : 26, uK: k, uHi: low ? 0 : 1, uGn: rimGain(), uPx: [1 / R.w, 1 / R.h] };
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, { ...U, uD: T(R.d, 4), uRimL: T(rimLineTex(), 15) });
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h);

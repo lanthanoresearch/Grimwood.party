@@ -35,7 +35,7 @@ void main(){
  A*=mix(1.,mix(1.14,.66,smoothstep(-.05,.95,gN.y)),step(.5,fur));float ao=mix(.35,1.,vAO)*mix(.55,1.,smoothstep(-.9,.5,gN.y));
  vec3 c=lit(vP,N,gN,A,R,ao,.22*fur,sp);
  /* soft edge: the outermost hairs catch the sky and any lamp behind */
- float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
+ float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*wxMoon(vP)*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
  o=vec4(c,1.);
 #endif
 }`;
