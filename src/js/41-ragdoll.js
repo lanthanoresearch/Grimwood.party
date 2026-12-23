@@ -205,6 +205,19 @@ const RAG_GRIP = .6;
 /* hands, wrists and feet hold their pose a little more loosely */
 const RAG_SOFT = {haL: 1, haR: 1, wrL: 1, wrR: 1, baL: 1, baR: 1};
 
+/* logs with room under them (over a river, a gully): a part of the body lower than the log's middle is under it or against
+   its side, never on it. (Taken for the ground, its top snatched up whoever the water carried under a log, and the bones
+   then flung the whole body into the air.) [end, end, thickness], in the body's own scale; ragStep holds the rest out of them */
+function logsOver(p, k) {
+  const L = [], x = p[0] * k, z = p[2] * k, S = new Set();
+  solids(x, z, 4, c => { for (const l of c.clogs || c.logs) {
+    if (S.has(l)) continue; S.add(l);
+    const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], t = clamp(((x - l.a[0]) * dx + (z - l.a[2]) * dz) / (l.l * l.l)), X = l.a[0] + dx * t, Z = l.a[2] + dz * t, Y = lerp(l.a[1], l.b[1], t);
+    if (hypot(X - x, Z - z) < 2.2 * k + l.r && Y > p[1] * k - 2.2 * k && logGap(l, X, Z, Y - l.r * (1 - .25 * t))) L.push([mul(l.a, 1 / k), mul(l.b, 1 / k), l.r / k]);
+  } });
+  return L;
+}
+
 Rig.prototype.ragStep = function (e, dt, G) {
   const r = this.rag, M = this.mon, k = this.k || 1, h = 1 / 90, PS = this.ragPoses;
   r.acc = min(r.acc + dt, .06); r.t += dt;
@@ -345,6 +358,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* ground under each particle, found once a frame (a plane is plenty for the substeps). Past the edge of the world there
      is none: a body that goes over falls, scrapes down the face at most, and is gone (21c rimClear) */
   const slack = dead && !AN, slope = slack ? {} : null;
+  const LO = logsOver(p.pel, k), lo = {};
   const gnd = {}, rim = rimDist(p.pel[0] * k, p.pel[2] * k) > -12;
   let gone = 0;
   for (const q of RAGK) {
@@ -353,7 +367,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const v = mul(a, k), dn = rimClear(v, r.rad[q] * k);
       if (dn) { const b = o[q], x = v[0] / k - a[0], z = v[2] / k - a[2]; a[0] += x; a[2] += z; if (x || z) { b[0] = a[0] - (a[0] - b[0] - x) * .8 - x * .25; b[2] = a[2] - (a[2] - b[2] - z) * .8 - z * .25; b[1] += (a[1] - b[1]) * .04 } gnd[q] = -1e9; gone = max(gone, dn); continue }
     }
+    if (LO.length) surf.und = -.35 * k;
     let g = G(a[0], a[2], a[1] + .35);
+    surf.und = null;
+    if (LO.length) for (const l of LO) { const [A, B] = l, x = B[0] - A[0], z = B[2] - A[2], t = clamp(((a[0] - A[0]) * x + (a[2] - A[2]) * z) / (x * x + z * z)); if (a[1] < lerp(A[1], B[1], t)) (lo[q] || (lo[q] = [])).push(l) }
     /* someone who left the game and sinks down by a log or a stone: a foot or a head that slides against its side stops
        there. (Taken for the ground under it, the top would snatch it up onto the log in one frame, then let it go again) */
     if (r.lay) {
@@ -386,7 +403,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
      settles into the ground), so it is lying still by ~1.5 s instead of creeping for another second */
   const rest = dead && r.hit > .2 ? smooth(.6, 1.2, r.dT) * smooth(.3, .9, r.hit) : 0;
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
-  const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? .99 : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
+  const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? (AN || WT || (e.gp || 0) > 0 ? .99 : lerp(.99, .9, smooth(.7, 1.6, r.hit)))/* (winded, they lie still: a limb that was held off by another one kept swinging till they got up) */ : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
   if (WT || PU.length) r.sleep = 0;
   /* lost to sight, far below: let go of it */
@@ -462,6 +479,11 @@ Rig.prototype.ragStep = function (e, dt, G) {
         if (L < mn && L > 1e-5) { const f = (mn - L) / L, b = o[q]; for (let i = 0; i < 3; i++) { a[i] += d[i] * f; b[i] += d[i] * f * .7 } }
       }
     }
+    /* the underside and the sides of a log overhead: out of it the short way, and what speed went into it is gone */
+    for (const q in lo) for (const [A, B, R] of lo[q]) {
+      const a = p[q], b = o[q], ab = sub(B, A), t = clamp(dot(sub(a, A), ab) / max(1e-6, dot(ab, ab))), d = sub(a, madd(A, ab, t)), L = len(d), mn = R * (1 - .25 * t) + r.rad[q];
+      if (L < mn && L > 1e-5) { const f = min(mn - L, .02) / L; for (let i = 0; i < 3; i++) { a[i] += d[i] * f; b[i] += d[i] * f * .95 } }
+    }
     /* ground: no sinking, a little bounce, friction */
     let mv = 0, hits = 0;
     for (const q of RAGK) {
@@ -471,6 +493,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
         const vy = a[1] - b[1]; let fr = (GT ? .5 : dead ? .4 + .4 * settle * (1 - prop) : .4) * (WT ? WT.f[q] * (1 - .8 * prop) : 1), sl = slope && slope[q]; if (sl) fr = min(fr, .12); if (a[1] < g) a[1] = g; b[1] = a[1] - (vy < -.02 && !dead ? -vy * .1 : 0); b[0] += (a[0] - b[0]) * fr; b[2] += (a[2] - b[2]) * fr; hits++;
         if (sl) { const u = 9.8 / k * h * h * (sl[2] - RAG_GRIP) / (1 + sl[2] * sl[2]); b[0] -= sl[0] * u; b[2] -= sl[1] * u } }
       if (q == 'pel' || q == 'che' || q == 'hea') mv = max(mv, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]));
+    }
+    /* someone alive who lies on the ground may turn and curl up, but no knee or elbow is thrown about by its own joints: where
+       the hinge of a knee, the belly in front of a thigh and the pose they curl into disagree, a leg used to whip round at
+       10 to 18 m/s (test-settle 'down') */
+    if (live && !AN && !WT && r.hit > .35) {
+      const u = p.pel, v = o.pel, mx = max(2.2, 1.4 * hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]) / h * k + 1.2) * h / k;
+      for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
     if (hits > 2) { r.hit += h; r.fly = 0 }
     r.still = mv < .002 ? r.still + h : 0;

@@ -10,7 +10,8 @@
    (spansPack, 70-net fullState). The functions it changes are wrapped at the end of the file. */
 
 const LOGB = { K: 6, C: 1.9, stand: .1, walk: .46, run: 1.3, crouch: .16, vw: .82, vr: .74, ast: .55, hop: .2, hopV: .18 };   /* the wobble: spring, damping, how hard it is stirred; speeds */
-const wetNow = () => typeof WXN != 'undefined' && WXN && WXN.now ? WXN.now.wet || 0 : 0;
+/* how wet the wood is tonight, 0 to 1: the weather's own number (31b), the one that also darkens the bark and fills the puddles */
+const wetNow = () => WXN.now.wet || 0;
 
 /* ---------- the log someone is on ----------
    {ax, az: along it, off: how far right of its middle line, r, top, h: how far down it is beside it, L, t} or null */
@@ -31,7 +32,7 @@ function logUnder(e) {
 }
 /* how much harder this body, on this log, tonight, is to keep up there */
 function logHard(e, b) {
-  const wet = max(wetNow(), e.wet || 0) * .55 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
+  const wet = wetNow() * .55 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
   return (1 + wet) * (b.r < .3 ? 1.12 : b.r > .45 ? .88 : 1) * (1 + .7 * injuryOf(e)) * (e.tired ? 1.25 : 1 + .12 * smooth(40, 10, e.en)) * (e.tool && TWO[e.tool.k] ? 1.15 : 1) * (1 + .5 * min(1, e.dz || 0)) / (footingOf(e) ** .7);
 }
 /* once a step for whoever is up on one (host) */
@@ -83,6 +84,10 @@ function logSteer(e, wx, wz, spd) {
   const sg = al < 0 ? -1 : 1, lat = clamp(-b.off * 2.6, -.45, .45) + (e.wb || 0) * .2; let x = b.ax * sg + b.az * lat, z = b.az * sg - b.ax * lat; const h = hypot(x, z); x = x / h * l; z = z / h * l;
   return [lerp(wx, x, k), lerp(wz, z, k), spd];
 }
+
+/* the dust and mould shaken out of old wood: lit by nothing of its own (85 dustFx has the same; it used to be added light,
+   which eyes open to a dark night saw as glowing smoke) */
+const DUST = [.022, .02, .017, .32];
 
 /* ---------- on a deck (host) ---------- */
 /* something about a bridge changes: here, and on every page. k: 'b' a board's state | 'r' a rail | 'c' the middle comes down */
@@ -185,7 +190,7 @@ function natLand(N, quiet) {
   if (quiet) return;
   if (G.host) for (const e of G.ents) if (!e.out && e.state != 'dead' && spSeg(l, e.pos[0], e.pos[2]) < l.r + .3) { const t = clamp(hypot(e.pos[0] - l.a[0], e.pos[2] - l.a[2]) / l.l), y = lerp(l.a[1], l.b[1], t); if (t < .08 || e.pos[1] > y + .1 || e.pos[1] < y - 2.2) continue; if (e.mon) e.stag = max(e.stag || 0, .9); else { if (e.state == 'ok') fall(e, 'stagger'); e.life -= 24; e.lastHow = 'fell'; e.hurtT = G.t } emit('snd', { n: 'hurt', p: e.pos, id: e.id }) }
   if (typeof sfx == 'function') { const p = [l.x, l.a[1], l.z]; sfx('fall', p, 1.8); sfx('crackb', l.b, 1.3); const m = G.me; if (m) FX.shake = max(FX.shake, .7 * exp(-dist(p, m.pos) / 10));
-    for (let i = 1; i < 8; i++) { const t = i / 8, x = lerp(l.a[0], l.b[0], t), z = lerp(l.a[2], l.b[2], t), w = waterAt(x, z); if (w != null && lerp(l.a[1], l.b[1], t) - w < .5) waterSplash(x, w, z, .35, 0, 0); part({ p: [x, max(w ?? -1e9, terrainH(x, z)) + .2, z], v: [(random() - .5) * 2, random() * 1.2, (random() - .5) * 2], g: 1, life: 1.6, s: .5, gr: .9, t: 2, c: [.09, .08, .065, .3] }) } }
+    for (let i = 1; i < 8; i++) { const t = i / 8, x = lerp(l.a[0], l.b[0], t), z = lerp(l.a[2], l.b[2], t), w = waterAt(x, z); if (w != null && lerp(l.a[1], l.b[1], t) - w < .5) waterSplash(x, w, z, .35, 0, 0); part({ p: [x, max(w ?? -1e9, terrainH(x, z)) + .2, z], v: [(random() - .5) * 2, random() * 1.2, (random() - .5) * 2], g: .3, life: 1.6, s: .3, gr: .7, t: 3, c: DUST }) } }
 }
 function natEv(e) {
   const N = NATS[e.i]; if (!N) return;
@@ -251,7 +256,7 @@ function spanBits(S, k, v) {
   const h = S.k == 'rope' ? S.n : round((S.k == 'road' ? 1.7 : 1.25) / S.p), a = max(3, v.n - h), b = min(S.n - 4, v.n + h), w0 = -S.hl + a * S.p, w1 = -S.hl + (b + 1) * S.p;
   let n = 0; for (const p of S.pc || spanPieces(S)) { if (p.wr || p.bm || p.w < w0 || p.w > w1 || n > 46) continue; if (p.i == null && !p.r) continue; n++; bit(p.m, [p.x, p.y, p.z], p.q, [p.sx, p.sy, p.sz], [rr(1.2), -.2 - R() * 1.2, rr(1.2)], [rr(4), rr(2), rr(5)], 55) }
   if (S.k != 'rope') for (const u of S.k == 'road' ? [-1.7, -.6, .6, 1.7] : [-SP_BEAM, SP_BEAM]) for (const s of [-1, 1]) { const q = spW(S, u, (w0 + w1) / 2 + s * (w1 - w0) / 4), r = S.k == 'plank' ? .11 : .17; bit('log', [q[0], S.y[v.n] - .25, q[1]], spDirQ(S, [rr(.1), s * -.25, 1]), [r, r, (w1 - w0) / 2], [rr(.5), -.5, rr(.5)], [s * .9, rr(.6), rr(1)], 70) }
-  const c = spMid(S, (w0 + w1) / 2); for (let i = 0; i < 16; i++) part({ p: [c[0] + rr(2.4), c[1] + rr(.4), c[2] + rr(2.4)], v: [rr(1.4), R() * .8, rr(1.4)], g: .5, life: 1.4 + R(), s: .25 + R() * .3, gr: .7, t: 2, c: [.09, .08, .065, .35] });
+  const c = spMid(S, (w0 + w1) / 2); for (let i = 0; i < 16; i++) part({ p: [c[0] + rr(2.4), c[1] + rr(.4), c[2] + rr(2.4)], v: [rr(1.4), R() * .8, rr(1.4)], g: .2, life: 1.4 + R(), s: .25 + R() * .3, gr: .7, t: 3, c: DUST });
 }
 /* turn a quaternion by a small spin */
 function qSpin(q, w, dt) { const [x, y, z, s] = q, a = w[0] * dt / 2, b = w[1] * dt / 2, c = w[2] * dt / 2, o = [x + a * s + b * z - c * y, y + b * s + c * x - a * z, z + c * s + a * y - b * x, s - a * x - b * y - c * z], l = hypot(...o) || 1; return o.map(v => v / l) }
@@ -307,7 +312,9 @@ function aiCross(e, I) {
   const X = e.ai.wx, S = e.sp_; if (e.state != 'ok') return;
   const thr = e.ai.threat && G.t - e.ai.threat.t < 4 ? dist2(e.ai.threat.p || e.pos, e.pos) : 99, il = hypot(I.mx || 0, I.mz || 0);
   /* one at a time: someone just ahead on it, going the same way, is let go on */
-  if ((e.onl || S && S.hw < .7) && il > .1) for (const o of G.ents) if (o !== e && !o.mon && !o.out && o.state == 'ok' && (o.onl || o.sp_ === S && S)) { const dx = o.pos[0] - e.pos[0], dz = o.pos[2] - e.pos[2], d = hypot(dx, dz); if (d < 1.5 && (dx * I.mx + dz * I.mz) / d / il > .7 && o.vel[0] * I.mx + o.vel[2] * I.mz > -.1 * il) { I.mx *= .15; I.mz *= .15; I.run = 0 } }
+  if ((e.onl || S && S.hw < .7) && il > .1) for (const o of G.ents) if (o !== e && !o.mon && !o.out && o.state == 'ok' && (o.onl || o.sp_ === S && S)) { const dx = o.pos[0] - e.pos[0], dz = o.pos[2] - e.pos[2], d = hypot(dx, dz); if (d < 1.5 && (dx * I.mx + dz * I.mz) / d / il > .7 && o.vel[0] * I.mx + o.vel[2] * I.mz > -.1 * il) { I.mx *= .15; I.mz *= .15; I.run = 0;
+    /* (waiting is not being stuck: without this 50-ai go() took the wait for a wall and looked for a way round, off the side of the log) */
+    const A = e.ai; if (G.t - (A.cwc ?? -9) > 1) A.cw0 = G.t; A.cwc = G.t; if (G.t - A.cw0 < 10) A.wdg = null } }
   if (e.onl) { /* slow down when it wobbles, get low when it is bad; run only with the creature right behind */
     const w = abs(e.wb || 0); e.lowt = w > .5 ? G.t + 1.2 : e.lowt || 0; if (e.lowt > G.t) { I.run = 0; I.stance = 1; I.crouch = 1 } else if (thr < 11 && w < .3 && il) I.run = 1; else { I.run = 0; const k = w > .3 ? .6 : 1; I.mx *= k; I.mz *= k }
   }
@@ -316,7 +323,7 @@ function aiCross(e, I) {
 }
 
 /* ---------- into the rest of the game ---------- */
-{ const f = slopeMove; slopeMove = (e, wx, wz, spd, dt) => { spBody = e.mon ? 2.3 : e.prone || e.state == 'crawl' || e.state == 'down' ? .5 : e.crouch ? 1.1 : 1.72; [wx, wz, spd] = f(e, wx, wz, spd, dt); return e.kind == 'wood' && !e.mon ? logSteer(e, wx, wz, spd) : [wx, wz, spd] } }
+{ const f = slopeMove; slopeMove = (e, wx, wz, spd, dt) => { spBody = e.mon ? 2.3 : (e.prone || e.state == 'crawl' || e.state == 'down' ? .5 : e.crouch ? 1.1 : 1.72) * sizeOf(e); [wx, wz, spd] = f(e, wx, wz, spd, dt); return e.kind == 'wood' && !e.mon ? logSteer(e, wx, wz, spd) : [wx, wz, spd] } }
 { const f = wadeMul; wadeMul = (e, run) => f(e, run) * (e.onl && !e.mon ? e.strd ? LOGB.ast / (e.prone ? .8 : 2) : run ? LOGB.vr : LOGB.vw : 1) * (e.mon || e.kind != 'wood' || !e.ground || !natDamAt(e.pos[0], e.pos[2]) ? 1 : .62/* over a beaver dam */) }
 { const f = hunterStep; hunterStep = (e, I, dt) => {
   e.pmx = I.mx; e.pmz = I.mz;

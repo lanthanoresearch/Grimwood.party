@@ -27,7 +27,7 @@ function logBreak(l, t, quiet) {
   if (quiet) return; const m = mix3(l.a, l.b, t);
   if (G.host) for (const e of G.ents) if (!e.out && e.state == 'ok' && spSeg(l, e.pos[0], e.pos[2]) < l.r + .3 && abs(e.pos[1] - m[1] - l.r) < .8) { e.ground = false; if (e.mon) monTrip(e, [random() - .5, 0, random() - .5], .6); else { e.fallY = e.tbY = e.pos[1]; fall(e, 'stagger') } }
   if (typeof sfx == 'function') { sfx('crackb', m, 1.7); sfx('spfall', m, 1); if (G.me) FX.shake = max(FX.shake, .45 * exp(-dist(m, G.me.pos) / 12)); const w = waterAt(m[0], m[2]); if (w != null) waterSplash(m[0], w, m[2], .7, 0, 0);
-    for (let i = 0; i < 12; i++) part({ p: [m[0] + (random() - .5), m[1], m[2] + (random() - .5)], v: [(random() - .5) * 3, random() * 2.4, (random() - .5) * 3], g: 6, life: .8, s: .03 + .04 * random(), gr: 0, t: 2, c: [.2, .15, .09, .9] }) }
+    for (let i = 0; i < 12; i++) part({ p: [m[0] + (random() - .5), m[1], m[2] + (random() - .5)], v: [(random() - .5) * 3, random() * 2.4, (random() - .5) * 3], g: 6, life: .8, s: .015 + .025 * random(), gr: 0, t: 4, c: [.035, .025, .015, .95] }) }
 }
 /* the creature's step on one (host) */
 function monOnLog(m, I, dt) {

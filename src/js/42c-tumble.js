@@ -11,6 +11,8 @@ function bodyLow(e) {
   for (const q of RAGK) lo = min(lo, (p[q][1] - R.rad[q]) * k);
   return { lo, x: p.pel[0] * k, y: p.pel[1] * k, z: p.pel[2] * k, R, k };
 }
+/* what is under the hips at height y: the top of a log they are lower than is not (41-ragdoll logsOver) */
+function under(x, z, y) { surf.und = -.1; const h = surf(x, z, y + .1); surf.und = null; return h }
 /* one step of a body in the air (downStep, monDownStep, 42-body): true while it is still falling */
 function bodyFalls(e, dt) {
   if (e.ground) { e.tb = 0; e.tbY = null; return false }
@@ -21,7 +23,7 @@ function bodyFalls(e, dt) {
     e.tb = 1; e.vel[1] -= 9.8 * dt; for (let i = 0; i < 3; i++) e.pos[i] += e.vel[i] * dt;
     e.pos[1] = max(e.pos[1], surf(e.pos[0], e.pos[2], e.pos[1] + .5)); return true;
   }
-  const { R, k, lo } = B, q = wQ(B.x, B.z), g = surf(B.x, B.z, B.y + .1), wet = q && q.L - g > .2, u = R.p.pel, uo = R.o.pel;
+  const { R, k, lo } = B, q = wQ(B.x, B.z), g = under(B.x, B.z, B.y), wet = q && q.L - g > .2, u = R.p.pel, uo = R.o.pel;
   e.tbY = max(e.tbY, lo);
   /* down: the hips near what is under them, in the water, or hung up on something */
   const hung = R.still > .3, down = B.y - g < (e.mon ? .5 : .42) * k || wet && B.y < q.L + .04 || R.t > 5;

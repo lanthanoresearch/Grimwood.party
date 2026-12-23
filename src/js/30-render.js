@@ -65,15 +65,15 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
  if(fo){if(texture(uA,vec3(u,l)).a<.4)discard;}
 #else
  vec3 N=normalize(vN),gN=N;float R=.8,ao=vA.x,sp=.04,sh_=0.;/* how wet it shines */vec3 alb;float al=1.;
- if(l>19.5&&l<27.9||l>28.5&&l<30.5){sp=.5;R=.42;alb=l>28.5?(l<29.5?vec3(.42,.38,.31):vec3(.20,.09,.045)):l<20.5?vec3(.16,.155,.15):l<21.5?vec3(.022,.018,.016):l<22.5?vec3(.02):l<23.5?vec3(.26,.2,.12):l<24.5?vec3(.018):l<25.5?vec3(.5,.5,.46):l<26.5?vec3(.05,.05,.055):vec3(.9,.8,.6);float n=texture(uNo,vU*.7+vP.xz*.3).r;if(l<20.5)alb=mix(alb,vec3(.14,.06,.03),smoothstep(.45,.6,n));if(l>20.5&&l<24.5){R=.9;sp=.04;}if(l>22.5&&l<23.5)alb*=.5+.5*sin(vU.y*60.+vU.x*20.);if(l>28.5){R=.5;sp=.06;}if(l>25.5&&l<26.5){R=.28;sp=.9;}if(l>26.5&&l<28.){o=vec4(vec3(7.,4.6,2.1)*uFl,1.);
+ if(l>19.5&&l<27.9||l>28.5&&l<30.5){sp=.5;R=.42;alb=l>28.5?(l<29.5?vec3(.42,.38,.31):vec3(.20,.09,.045)):l<20.5?vec3(.16,.155,.15):l<21.5?vec3(.022,.018,.016):l<22.5?vec3(.02):l<23.5?vec3(.26,.2,.12):l<24.5?vec3(.018):l<25.5?vec3(.5,.5,.46):l<26.5?vec3(.05,.05,.055):vec3(.9,.8,.6);float n=texture(uNo,vU*.7+vP.xz*.3).r;if(l<20.5)alb=mix(alb,vec3(.14,.06,.03),smoothstep(.45,.6,n));if(l>20.5&&l<24.5){R=.9;sp=.04;}if(l>22.5&&l<23.5)alb*=uMs>0.?.74+.2*sin(vU.y*47.+vU.x*20.)/* (a bracket fungus: soft bands, not a target) */:.5+.5*sin(vU.y*60.+vU.x*20.);if(l>28.5){R=.5;sp=.06;}if(l>25.5&&l<26.5){R=.28;sp=.9;}if(l>26.5&&l<28.){o=vec4(vec3(7.,4.6,2.1)*uFl,1.);
  #ifdef BAKE
  o1=vec4(0);
  #endif
  return;}}
  else if(l>31.5){/* thin ice on still water (88d): ragged at the edge, white where it is thick or cracked, dark as the water where it is clear */
   float n=texture(uNo,vP.xz*.13+vS).r,m=texture(uNo,vP.xz*.47).r,e=1.-length(vU)+(m-.5)*.7+(n-.5)*.4;if(e<.03)discard;
-  float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.16+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.55*c+.45*smoothstep(.12,.03,e),0.,1.);
-  alb=mix(vec3(.022,.034,.036),vec3(.36,.42,.45),k*k*.55+k*.35);R=.16;sp=.5;N=normalize(N+vec3(m-.5,0.,n-.5)*.12);}
+  float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.12+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.42*c+.3*smoothstep(.12,.03,e),0.,1.);
+  alb=mix(vec3(.022,.034,.036),vec3(.17,.2,.215),k*k*.6+k*.2);R=.34;sp=.16;/* (for eyes open to the night: at .4 and a mirror's shine it was the brightest thing in the wood, a hole of white under the moon) */N=normalize(N+vec3(m-.5,0.,n-.5)*.12);}
  else{float ly=l;vec3 tint=vec3(1);if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else{ly=3.;tint=vec3(2.6,2.1,1.1);}}
   if(ly==2.&&rimStone(vP.xz,.7)>.3)ly=20.;/* broken off the same rock as the rim, and as dark (21b) */
   A=texture(uA,vec3(u,ly));vec4 n=texture(uN,vec3(u,ly));alb=A.rgb*A.rgb*tint;
@@ -95,7 +95,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;}
   else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;}
   N=pn3(N,vP,u,vec3(n.xy*2.-1.,1.)*vec3(fo?.5:1.1,fo?.5:1.1,1.));
-  if(uMs>0.&&l==16.)alb*=.56;/* (old boards and barkless trunks by the water: grey and damp, not bleached) */
+  if(uMs>0.)alb*=l==16.?.56:l==13.?.76:1.;/* (old boards and barkless trunks by the water: grey and damp, not bleached; sawn ones a little: by a torch they were the palest thing in the picture) */
   if(uMoss>0.&&!fo&&(l<2.5||l==14.||l==16.)){float q=texture(uNo,vP.xz*.11+vP.y*.07).r;float m=smoothstep(.15,.75,N.y*.75-uMs+(q-.5)*(1.5+uMs*2.)+(l<1.5?max(0.,1.-vA.y*.8)*.55:.1)+(n.b-.5)*.3);m*=uMoss*(1.-.9*rimStone(vP.xz,.7));vec4 ma=texture(uA,vec3(vP.xz*.55+vP.y*.3,4.));alb=mix(alb,ma.rgb*ma.rgb*1.15,m);R=mix(R,.95,m);}
  }
  #ifndef BAKE

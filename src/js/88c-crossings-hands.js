@@ -19,7 +19,7 @@ function pushTree(e, m = 0) {
   return null;
 }
 /* where to stand for it: two abreast behind the trunk */
-function pushSpot(N, e) { const s = sin(N.yaw), c = cos(N.yaw), b = N.r + (e.mon ? 1.9 : .74), o = e.mon ? 0 : (e.psd || 1) * .27; return [N.x - s * b + c * o, N.z - c * b - s * o] }
+function pushSpot(N, e) { const s = sin(N.yaw), c = cos(N.yaw), b = N.r + (e.mon ? 1.9 : .52 * sizeOf(e)), o = e.mon ? 0 : (e.psd || 1) * .27; return [N.x - s * b + c * o, N.z - c * b - s * o] }
 /* before a step (host): starts, keeps and lets go of the push; returns the input that is left */
 function pushStep(e, I, dt) {
   const il = hypot(I.mx || 0, I.mz || 0); let N = e.psh ? NATS[e.psh - 1] : null;
@@ -57,7 +57,7 @@ function ropePt(N, t) {
 }
 const ropeT = (N, x, z) => { const dx = N.b[0] - N.a[0], dz = N.b[2] - N.a[2]; return clamp(((x - N.a[0]) * dx + (z - N.a[2]) * dz) / (dx * dx + dz * dz)) };
 /* which side of this body it is on: + left */
-const ropeSide = (N, e, lf) => { const k = e.real ? 1 : 1, t = ropeT(N, e.pos[0] * k, e.pos[2] * k), q = mix3(N.a, N.b, t); return (q[0] - e.pos[0]) * lf[0] + (q[2] - e.pos[2]) * lf[2] };
+const ropeSide = (N, e, lf) => { const t = ropeT(N, e.pos[0], e.pos[2]), q = mix3(N.a, N.b, t); return (q[0] - e.pos[0]) * lf[0] + (q[2] - e.pos[2]) * lf[2] };
 /* where a hand takes it, near (x, z): {p, d: the way it runs, turned to the way the body faces} */
 function ropeGrab(N, x, z, on, fw) { const l = hypot(N.b[0] - N.a[0], N.b[2] - N.a[2]) || 1, d = [(N.b[0] - N.a[0]) / l, 0, (N.b[2] - N.a[2]) / l], s = d[0] * fw[0] + d[2] * fw[2] < 0 ? -1 : 1, t = clamp(ropeT(N, x, z) + s * (.16 + on) / l, .02, .98); return { p: ropePt(N, t), d: mul(d, s) } }
 /* hand over hand along it: the push of the legs goes the way the rope runs, half a metre beside it */

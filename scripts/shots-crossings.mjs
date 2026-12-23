@@ -1,5 +1,7 @@
 // Pictures of every kind of bridge, whole and broken, of logs and of what happens on them (docs/work/crossings.md).
 // Usage: node scripts/shots-crossings.mjs [outDir] [only=name,name] [t=.04]     env W,H,Q as in shots-world
+//        night=1: every view at night | light=torch|flash|none in the person's hand (night views: a torch) | wx={"r":1,"wet":1}: that
+//        weather (31b WXN) | moon=0..1: how clear the sky is (31 WX) | tall=.83..1.17: how tall the person is
 // Each view builds the kind asked for in place of a bridge of the wood that is there, so all are seen on real banks.
 import {createRequire} from 'node:module';
 import {mkdirSync, readFileSync} from 'node:fs';
@@ -9,6 +11,8 @@ const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').split('='
 const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-crossings'); mkdirSync(out, {recursive: true});
 const only = (arg('only') || '').split(',').filter(Boolean), dusk = +(arg('t') || .04), errs = [];
 /* [name, kind, how broken, camera (u, h, w), look at (u, h, w), night?, js] : u across, w along, h above the deck's ends */
+const allNight = +(arg('night') || 0), wx = arg('wx'), moon = arg('moon'), tall = arg('tall');
+const HAND = n => { const l = arg('light') || (n ? 'torch' : ''); return !l ? '' : l == 'none' ? 'e.lt=null;refreshHold(e);' : `e.lt={id:G.nid++,k:'${l}',lit:1,fuel:300,ba:300};refreshHold(e);` };
 const side = [[9, 1.6, -7], [0, .2, 0]], along = [[.1, 1.55, 'e-1.6'], [0, .5, 4]], low = [[5.5, -.4, -3], [0, 0, 1]];
 const V = [
   ['plank', 'plank', 0, ...side], ['plank-on', 'plank', 0, ...along], ['plank-low', 'plank', 0, ...low],
@@ -57,7 +61,7 @@ await E(`{const f=startMatch;startMatch=(s,x)=>f({...s,seed:'${arg('seed') || 'T
 console.log('loaded'); await E(`SET.role='h';SET.soloWho='ai';SET.max=3;hostGame(1)`); await E(`$('bGo').click()`);
 for (let i = 0; i < 30 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;tick(.05)`);
 if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
-console.log('playing'); await E(`window.__cam=[0,60,0];window.__dir=[1,0,0];window.__cf=camFor;camFor=(e,dt)=>{if(window.__own)return window.__cf(e,dt);CAMV.hide=null;for(const q of G.ents)q.fpv=0;return[window.__cam,window.__dir]};S.fp=false;$('hud').hidden=true;
+console.log('playing'); await E(`WX.settle=1;${moon != null ? `WX.force=${moon};` : ''}${wx ? `WXN.force={r:0,w:.4,f:0,s:0,calm:0,wet:0,fl:0,fa:1,hush:0,...${wx}};` : ''}${tall ? `G.me.ap.h=hOfTall(${tall},G.me.ap);G.me.rig=new Rig(0);` : ''}0`); await E(`window.__cam=[0,60,0];window.__dir=[1,0,0];window.__cf=camFor;camFor=(e,dt)=>{if(window.__own)return window.__cf(e,dt);CAMV.hide=null;for(const q of G.ents)q.fpv=0;return[window.__cam,window.__dir]};S.fp=false;$('hud').hidden=true;
  window.__sp=(k,brk)=>{const W=S=>S.L!=null&&S.R?max(S.R.WL[S.ri],S.R.WR[S.ri]):99,fit=SPANS.filter(S=>!S.creek&&S.cr&&(k=='road')==(S.cr.k=='road')).sort((a,b)=>k=='rope'?W(b)-W(a):W(a)-W(b));let i=0,S0=window['__s_'+(k=='road')+(k=='rope')]||fit[0]||SPANS[0];
   let S=spanBest(k,S0.x,S0.z,S0.yaw,S0.L,W(S0)<90?W(S0):3.2,{cr:S0.cr,R:S0.R,ri:S0.ri},1);S.id=S0.id;if(brk)spanBreak(S,brk,rng(5));spGaps(S);S.f=0;S.y00=S.y.slice();S.b0=S.b.slice();S.r0=S.ra.map(q=>q.slice());SPANS[SPANS.indexOf(S0)]=S;for(const a of SGRID.values()){const j=a.indexOf(S0);if(j>=0)a[j]=S}window['__s_'+(k=='road')+(k=='rope')]=S;window.__S=S;bakeDirty(S.x,S.z);return S};
  window.__nan=e=>{const o=[],see=new Set(),go=(v,p,d)=>{if(typeof v=='number'){if(!isFinite(v)&&o.length<12)o.push(p)}else if(v&&typeof v=='object'&&d<6&&!see.has(v)){see.add(v);if(ArrayBuffer.isView(v)){for(let i=0;i<v.length;i++)if(!isFinite(v[i])){o.push(p+'['+i+']');break}}else for(const k in v)if(!['ai','R','pr'].includes(k))go(v[k],p+'.'+k,d+1)}};go({pos:e.pos,vel:e.vel,fallK:e.fallK,bal:e.balA,lp:e.lp,wb:e.wb,wa:e.wa,rig:e.rig},'e',0);return o.join(' ')};
@@ -85,14 +89,14 @@ console.log('playing'); await E(`window.__cam=[0,60,0];window.__dir=[1,0,0];wind
     if (brk != 'log' && !await E(`'${brk}'=='gully'?NLOGS.some(l=>l.gully):NATS.some(n=>n.k=='${brk}'&&(n.k!='snag'||n.R))`)) { console.log('no', brk, 'in this wood'); todo.shift(); continue }
     const t0 = Date.now();
     await E(`{const e=G.me,k='${brk}',T=k=='log'?RLOGS.find(l=>l.l<14)||RLOGS[0]:k=='gully'?NLOGS.find(l=>l.gully):NATS.find(n=>n.k==k&&(k!='snag'||n.R)),N=k=='jam'?T.ls[3]:k=='ramp'||k=='snag'?T.l:T,yaw=k=='rope'?atan2(T.b[0]-T.a[0],T.b[2]-T.a[2]):N.yaw,s=sin(yaw),c=cos(yaw),X=N.x,Z=N.z,Y=N.a?(N.a[1]+N.b[1])/2:N.L;
-      const a=N.l?-N.l/2:0,b=-a,P=q=>[X+c*q[0]+s*q[2],Y+q[1],Z-s*q[0]+c*q[2]],cm=P([${cam}]);cm[1]=max(cm[1],terrainH(cm[0],cm[2])+.4,(waterAt(cm[0],cm[2])??-99)+.3);window.__cam=cm;window.__dir=norm(sub(P([${at}]),cm));G.t=G.len*${night ? .5 : dusk};G.warm=0;
-      const wob=v=>{e.onl=1;e.wb=v;e.wa=atan2(c,-s)};e.ai=null;e.strd=e.onl=e.wb=e.lgt=0;e.state='ok';e.pos=k=='snag'?[T.x-s*.9,terrainH(T.x-s*.9,T.z-c*.9),T.z-c*.9]:[X,surf(X,Z,1e4),Z];e.yaw=e.look=yaw;e.vel=[0,0,0];e.ground=true;${night ? "e.lt={id:G.nid++,k:'torch',lit:1,fuel:300};refreshHold(e);" : ''}${js || ''}}0`);
+      const a=N.l?-N.l/2:0,b=-a,P=q=>[X+c*q[0]+s*q[2],Y+q[1],Z-s*q[0]+c*q[2]],cm=P([${cam}]);cm[1]=max(cm[1],terrainH(cm[0],cm[2])+.4,(waterAt(cm[0],cm[2])??-99)+.3);window.__cam=cm;window.__dir=norm(sub(P([${at}]),cm));G.t=G.len*${night || allNight ? .5 : dusk};G.warm=0;
+      const wob=v=>{e.onl=1;e.wb=v;e.wa=atan2(c,-s)};e.ai=null;e.strd=e.onl=e.wb=e.lgt=0;e.state='ok';e.pos=k=='snag'?[T.x-s*.9,terrainH(T.x-s*.9,T.z-c*.9),T.z-c*.9]:[X,surf(X,Z,1e4),Z];e.yaw=e.look=yaw;e.vel=[0,0,0];e.ground=true;${HAND(night || allNight)}${js || ''}}0`);
     for (let i = 0; i < 12; i++) await E(`G.ents.forEach(e=>e.ai=null);${js && js.includes('wob') ? 'G.me.onl=1;' : ''}{const e=G.me;if(${i}<1)e.rig.first=1;e.rig.update(e,.05,surf)}${LAMP}draw(.05)`);
     await p.screenshot({path: `${out}/${n}.png`}); console.log('shot', n, Date.now() - t0, 'ms', await E(`JSON.stringify({tri:ST.tri,dc:ST.dc})`)); todo.shift(); continue;
   }
   const t0 = Date.now();
-  await E(`{const S=__sp('${k}',${JSON.stringify(brk)});const c=__at([${num(cam)}]),a=__at([${num(at)}]);window.__cam=c;window.__cam[1]=max(c[1],terrainH(c[0],c[2])+.4);window.__dir=norm(sub(a,window.__cam));G.t=G.len*${night ? .5 : dusk};G.warm=0;
-    const e=G.me;e.ai=null;const q=spW(S,.15,${night ? '-S.hl+1.2' : '-.6'}),y=spanSurf(q[0],q[1],1e4,-1e9);e.pos=[q[0],y>-1e8?y:S.y0,q[1]];e.yaw=e.look=S.yaw;e.vel=[0,0,0];e.ground=true;${night ? "e.lt={id:G.nid++,k:'torch',lit:1,fuel:300};refreshHold(e);" : ''}${js || ''}}0`);
+  await E(`{const S=__sp('${k}',${JSON.stringify(brk)});const c=__at([${num(cam)}]),a=__at([${num(at)}]);window.__cam=c;window.__cam[1]=max(c[1],terrainH(c[0],c[2])+.4);window.__dir=norm(sub(a,window.__cam));G.t=G.len*${night || allNight ? .5 : dusk};G.warm=0;
+    const e=G.me;e.ai=null;const q=spW(S,.15,${night ? '-S.hl+1.2' : '-.6'}),y=spanSurf(q[0],q[1],1e4,-1e9);e.pos=[q[0],y>-1e8?y:S.y0,q[1]];e.yaw=e.look=S.yaw;e.vel=[0,0,0];e.ground=true;${HAND(night || allNight)}${js || ''}}0`);
   for (let i = 0; i < 14; i++) await E(`G.ents.forEach(e=>e.ai=null);{const e=G.me;if(${i}<1)e.rig.first=1;e.rig.update(e,.03,surf)}${LAMP}draw(.03)`);
   await p.screenshot({path: `${out}/${n}.png`}); console.log('shot', n, Date.now() - t0, 'ms', await E(`JSON.stringify({tri:ST.tri,dc:ST.dc})`)); todo.shift();
 }

@@ -187,7 +187,7 @@ function downSettle(e) {
 function downStep(e, I, dt) {
   /* still in the air: the person goes where the body falls (42c-tumble) */
   if (bodyFalls(e, dt)) return;
-  moveBody(e, 0, 0, 0, 1, dt);
+  surf.und = .3; moveBody(e, 0, 0, 0, 1, dt); surf.und = null;   // (under a log they are under it: 41-ragdoll logsOver)
   /* in water the current may have the body, or it comes up swimming (46-water-body) */
   if (waterDown(e, I, dt)) return;
   /* hard landings on the body, a try to get up too early (42b-ground) */
@@ -200,6 +200,9 @@ function downStep(e, I, dt) {
     return;
   }
   if (!canStand(e) || arms(e) == 0) { if (e.st > 1.5) { setState(e, 'crawl'); downReset(e) } return }
+  /* lying in a stream that is shallow enough to stand in, the body still drifts: they get up where it is now, not where it first
+     lay (it was dragged back metres in a third of a second) */
+  if (R && G.host && !(e.gp > 0) && !(e.gf > 0)) { const p = e.rig.lieInfo().pel; if (dist2(p, [e.go[0], 0, e.go[1]]) > .45) { const w = [e.gwait, e.gw0]; downSettle(e); [e.gwait, e.gw0] = w } }
   /* where the struggle happens */
   e.pos[0] = damp(e.pos[0], e.go[0], 4, dt); e.pos[2] = damp(e.pos[2], e.go[1], 4, dt);
   e.gwait -= dt;

@@ -52,7 +52,7 @@ for (let ti = 0; ti < trees.length; ti++) {
       for (const k of ['fL', 'fR']) { if (fr > 8) worst.foot = Math.max(worst.foot, Math.abs(m[k] - .15)); if (m[k] < -.08 || m[k] > .55) bad.push(k + '=' + m[k]) }
       if (fr > 8) worst.pel = Math.max(worst.pel, Math.abs(m.pel - .75)); if (m.pel < .3 || m.pel > 1.25) bad.push('pel=' + m.pel);
       /* the leap-on: the hips never go into the bark, nor swing away from it */
-      if (fr <= 12) { if (m.pel < .25) bad.push('leap: hips in the bark ' + m.pel); if (fr > 1) { worst.out = Math.max(worst.out, (m.pel - lastPel) * 30); if (m.pel > lastPel + .03) bad.push('leap: hips moving away ' + m.pel) } }
+      if (fr <= 12) { if (m.pel < .25) bad.push('leap: hips in the bark ' + m.pel); if (fr > 1) { worst.out = Math.max(worst.out, (m.pel - lastPel) * 30); if (m.pel > lastPel + .034 /* 1 m/s: a settling back, not a jump */) bad.push('leap: hips moving away ' + m.pel) } }
       /* and hands and feet go round the trunk, never through it. (A fast leap can carry a hand into the wood in the air: it
          comes out at once, never deeper than it was, and is out by the fourth frame) */
       if (fr == 1) first = m;

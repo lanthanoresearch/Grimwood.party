@@ -318,7 +318,7 @@ function wOutDir(e, I) {
 function waterDown(e, I, dt) {
   const q = wQ(e.pos[0], e.pos[2]);
   if (!q) { e.wcar = 0; e.wtum = 0; e.wsc = null; return false }
-  const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1] + .5), depth = q.L - bed;
+  surf.und = -.2; const B = wBody(e), bed = surf(e.pos[0], e.pos[2], e.pos[1] + .5), depth = q.L - bed; surf.und = null;
   e.wsc = null;
   if (depth < .2) { e.wcar = 0; e.wtum = 0; return false }
   const hp = e.wHelp && G.t - e.wHelp.t < .4 && G.ents.find(x => x.id == e.wHelp.by);
