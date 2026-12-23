@@ -17,7 +17,7 @@ const src = f => readFileSync(new URL('../src/js/' + f, import.meta.url), 'utf8'
 const ch = src('10-characters.js'), look = ch.slice(ch.indexOf('const SKINC='), ch.indexOf('const palCache='));
 const fem = src('12-human.js').match(/const FEM_K = [\d.]+;/)[0];
 const gear = src('39b-gear.js'), wear = gear.slice(0, gear.indexOf('/* ---------- the start kit'));
-const code = src('00-core.js') + '\n' + look + '\n' + fem + '\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,BUILDS,apOfBuild,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};';
+const code = src('00-core.js') + '\n' + look + '\n' + fem + '\nfunction kitStats(){}\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,BUILDS,apOfBuild,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};';
 const ctx = {console, Math, performance: {now: () => 0}};
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const X = ctx.__x, {AP0, cleanAp, tallOf, hOfTall, bodyMul, ptsOf, ptsUsed, heroStats, heroStatsOf} = X;

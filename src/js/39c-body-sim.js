@@ -6,7 +6,7 @@
 const statOf=(e,k)=>e.mon?1:heroStatsOf(e)[k].total/100;
 /* heads vary far less than heights do: a short grown-up's is large for the body, a tall one's small. Without this a very
    short person would look like a photograph of an average one held further away (11-rig scales the head bone) */
-const headScale=e=>e.mon||!e.ap?1:clamp(pow(e.ap.h||1,-.3),.94,1.07);
+const headScale=e=>e.mon||!e.ap?1:clamp(pow(e.ap.h||1,-.4),.93,1.085);
 /* where a person's eyes and gun are above their feet; the camera, the aim dot and the shot itself must agree */
 const eyeY=(e,y=1.6)=>y*sizeOf(e);
 /* how far their hands and what they hold get, compared with an average person */

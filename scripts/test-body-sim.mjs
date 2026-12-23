@@ -35,7 +35,10 @@ const run = (t, b, o = '{}') => J(`const e=__mk(${t},${b},0,${o});let q=null;for
 /* loading a revolver */
 { const L = [-1, 0, 1].map(w => J(`const e=__mk(0,0,${w});e.tool={k:'revolver',ammo:0};e.pk={med:0,rv:6,sg:0,tq:0};e.shotT=-99;let t=0;while(e.tool.ammo<6&&t<20){t+=1/60;gearStep(e,1/60)}return t`));
   console.log(`     six rounds loaded in: unwary ${n2(L[0])} s, average ${n2(L[1])} s, sharp ${n2(L[2])} s`); ok(L[2] < L[1] * .85 && L[0] > L[1] * 1.15, 'sharp people load faster') }
-/* the player's own hearing: the same steps, how far they are heard and how exactly */
+/* the player's own ears: how much louder (and nearer) than average the same steps are; nothing is drawn unless it is turned on */
+{ const L = [-1, 0, 1].map(w => J(`const e=__mk(0,0,${w});const g0=G.me,p0=G.phase;G.me=e;G.phase='play';S.hear=false;HEAR.L=[];hearNote({type:'snd',n:'mstep',v:1,p:[e.pos[0]+8,e.pos[1],e.pos[2]],id:1});const r=[earFor('mstep'),earFor('shot'),HEAR.L.length];G.me=g0;G.phase=p0;S.hear=true;return r`));
+  ok(L[0][0] < .8 && L[1][0] == 1 && L[2][0] > 1.3 && L.every(x => x[1] == 1 && !x[2]), `steps out there reach the ears of the unwary, average and sharp at ${L.map(x => n2(x[0])).join(', ')}, and nothing shows on screen by default`) }
+/* with 'See where sounds come from' on: the same steps, how far they are heard and how exactly */
 { const L = [-1, 0, 1].map(w => J(`const e=__mk(0,0,${w});__put(e,0,0);const g0=G.me,p0=G.phase;G.me=e;G.phase='play';let far=0,wd=0,er=0,n=0;for(let d=6;d<90;d+=2){HEAR.L=[];hearNote({type:'snd',n:'mstep',v:1,p:[d,e.pos[1],0],id:1});if(HEAR.L.length)far=d}
     for(let i=0;i<200;i++){HEAR.L=[];hearNote({type:'snd',n:'mstep',v:1,p:[16,e.pos[1],0],id:1});const o=HEAR.L[0];if(o){wd=o.w;er+=Math.abs(o.off);n++}}G.me=g0;G.phase=p0;return[far,wd*2*57.3,er/n*57.3]`));
   console.log('     its running steps are heard at: ' + ['unwary', 'average', 'sharp'].map((n, i) => `${n} ${L[i][0]} m, an arc of ${L[i][1].toFixed(0)}°, off by ${L[i][2].toFixed(0)}°`).join('; '));

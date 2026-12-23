@@ -2,28 +2,28 @@
    The simulation (40-sim) and the character screen (90-menu-ui) both read from here, so what the
    menu shows is exactly what happens in the woods.
    Feats are points you ADD on top of a base: ap[k] is 0..5, 2 is "average", so the bonus is ap[k]-2.
-   Each stat: {k, name, unit, base, feat, kit, total} so the UI can show base + your points + your kit. */
+   Each stat: {k, name, unit, base, feat, kit, total}. The ones that come from things you carry are in 39d-kit-stats. */
 const STAT_DEF=[
- /* sh: its name where there is little room (phones) */
- {k:'speed',sh:'Speed',name:'Run speed',unit:'m/s',feat:'sp',fmt:1},
- {k:'stamina',sh:'Stamina',name:'Stamina',unit:'%',feat:'sta',fmt:0},
- {k:'health',sh:'Tough',name:'Toughness',unit:'%',feat:'tg',fmt:0},
- {k:'strength',sh:'Strength',name:'Strength',unit:'%',feat:'str',fmt:0},
- {k:'sight',sh:'Sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0},
- {k:'footing',sh:'Footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
- /* the head (the Wits slider): how soon and how exactly you hear things, how steady you stay when scared, how quick
-    your hands are at careful work (bandaging, reloading, lighting, repairs) */
- {k:'hearing',sh:'Hearing',name:'Hearing',unit:'%',feat:null,fmt:0},
- {k:'calm',sh:'Nerve',name:'Nerve',unit:'%',feat:null,fmt:0},
- {k:'hands',sh:'Hands',name:'Careful work',unit:'%',feat:null,fmt:0},
- /* how far your arms get, and how well bushes, grass, logs and rocks cover you (the size of your body) */
- {k:'reach',sh:'Reach',name:'Reach',unit:'%',feat:null,fmt:0},
- {k:'hide',sh:'Hiding',name:'Hiding in cover',unit:'%',feat:null,fmt:0},
- {k:'noise',sh:'Noise',name:'Noise',unit:'%',feat:null,fmt:0},
- /* what you wear (39b-gear): how easy you are to see, how bright in heat sight, and the chance a bite is turned aside */
- {k:'seen',sh:'Seen',name:'Easy to see',unit:'%',feat:null,fmt:0},
- {k:'heat',sh:'Heat',name:'Heat you give off',unit:'%',feat:null,fmt:0},
- {k:'guard',sh:'Guard',name:'Protection',unit:'%',feat:null,fmt:0},
+ /* the body and the head. in: a number the woods use that is not on the panel, because another line shows what comes of
+    it in a unit people know (39d-kit-stats): eyesight in Night sight, the arms in Reach, the hands in Bandage time */
+ {k:'speed',name:'Run speed',unit:'m/s',feat:'sp',fmt:1},
+ {k:'stamina',name:'Stamina',unit:'%',feat:'sta',fmt:0},
+ {k:'health',name:'Toughness',unit:'%',feat:'tg',fmt:0},
+ {k:'strength',name:'Strength',unit:'%',feat:'str',fmt:0},
+ {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0,in:'night'},
+ {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
+ /* Wits: how far off you hear the creature, how steady you stay when scared, how quick your hands are at careful work */
+ {k:'hearing',name:'Hearing',unit:'%',feat:null,fmt:0},
+ {k:'calm',name:'Nerve',unit:'%',feat:null,fmt:0},
+ {k:'hands',name:'Careful work',unit:'%',feat:null,fmt:0,in:'tie'},
+ {k:'reach',name:'Arms',unit:'%',feat:null,fmt:0,in:'far'},
+ /* how well bushes, grass, logs and rocks cover a body of your size */
+ {k:'hide',name:'Hiding',unit:'%',feat:null,fmt:0},
+ {k:'noise',name:'Noise',unit:'%',feat:null,fmt:0},
+ /* the body and what you wear (39b-gear): how easy you are to see, how bright in heat sight, and the chance a bite to the head is turned aside */
+ {k:'seen',name:'Easy to see',unit:'%',feat:null,fmt:0},
+ {k:'heat',name:'Body heat',unit:'%',feat:null,fmt:0},
+ {k:'guard',name:'Protection',unit:'%',feat:null,fmt:0},
 ];
 const DEF=Object.fromEntries(STAT_DEF.map(d=>[d.k,d]));
 /* what one feat point is worth (2 is average, so a feat runs from two below to three above) */
@@ -89,7 +89,7 @@ const sizeOf=e=>e.mon?1:tallOf(e.ap);
 /* how much of the body model's heavy (above 0) or thin (below) shape is drawn for a build: past half way the slider goes
    beyond the model's own ends (which are only a few centimetres round the waist), so a heavy person is plainly heavy.
    A look saved before wits existed was drawn with the slider's value as it is: oldB finds the build that looks the same */
-const SHAPE_B=.7,shapeB=ap=>{const b=clamp((ap&&ap.b)||0,-1,1);return b*(1+SHAPE_B*abs(b))};
+const SHAPE_B=.7,/* (12b-build-shape SHAPE_END is 1 + this) */shapeB=ap=>{const b=clamp((ap&&ap.b)||0,-1,1);return b*(1+SHAPE_B*abs(b))};
 const oldB=v=>(v<0?-1:1)*(sqrt(1+4*SHAPE_B*abs(v))-1)/(2*SHAPE_B);
 const bodyOf=ap=>{ap=ap||AP0;return{t:clamp((tallOf(ap)-1)/TALL_SPAN,-1,1),b:clamp(ap.b??0,-1,1),w:clamp(ap.wi??0,-1,1)}};
 /* multipliers per stat (1 = no change), kept per look because the simulation asks many times a frame */
@@ -101,29 +101,27 @@ function bodyMul(ap){ap=ap||AP0;let c=BODYC.get(ap);if(c&&c.h===ap.h&&c.b===ap.b
 /* ---------- feat points ----------
    Twelve for an average person. A body that makes the night harder gets one or two more, one that makes it easier
    has one or two fewer. PTS_K: how hard each end of each slider is; the sum is rounded and stays within two. */
-const PTS_K={short:2.3,tall:-1.3,thin:.6,thick:-.8,slow:.8,quick:-.9},PTS_N={short:'short',tall:'tall',thin:'thin',thick:'heavy',slow:'unwary',quick:'sharp'};
-function bodyPts(ap){const{t,b,w}=bodyOf(ap),L=[[t<0?'short':'tall',abs(t)],[b<0?'thin':'thick',abs(b)],[w<0?'slow':'quick',abs(w)]].map(([k,v])=>[k,PTS_K[k]*v]),s=L.reduce((a,x)=>a+x[1],0),n=clamp(round(s),-2,2)||0;
- /* the reason: what pulled it that way, the strongest first */
- return{n,why:n?L.filter(x=>x[1]*n>0&&abs(x[1])>.3).sort((a,b)=>abs(b[1])-abs(a[1])).map(x=>PTS_N[x[0]]):[]}}
-const ptsOf=ap=>FPTS+bodyPts(ap).n,ptsUsed=ap=>FEAT.reduce((s,f)=>s+(ap[f[0]]??2),0);
+const PTS_K={short:2.3,tall:-1.3,thin:.6,thick:-.8,slow:.8,quick:-.9};
+function bodyPts(ap){const{t,b,w}=bodyOf(ap);return clamp(round((t<0?-t*PTS_K.short:t*PTS_K.tall)+(b<0?-b*PTS_K.thin:b*PTS_K.thick)+(w<0?-w*PTS_K.slow:w*PTS_K.quick)),-2,2)||0}
+const ptsOf=ap=>FPTS+bodyPts(ap),ptsUsed=ap=>FEAT.reduce((s,f)=>s+(ap[f[0]]??2),0);
 /* more points spent than this body gets: they are taken back one at a time from the highest feat (the last of equals).
    The host does this to whatever it is sent, and the character screen shows it with the same rule. Changes ap itself. */
 function trimFeats(ap,max=ptsOf(ap)){for(let n=ptsUsed(ap);n>max;n--){let k=FEAT[0][0];for(const f of FEAT)if(ap[f[0]]>=ap[k])k=f[0];ap[k]--}return ap}
 /* ready-made people to start from (the character screen), and what the balance test sends into the woods
    (scripts/test-builds.mjs): size as the slider place (-1 shortest .. 1 tallest), build, wits, and every point spent */
 const BUILDS=[
- {n:'All-rounder',txt:'Good enough at everything.',t:0,b:0,wi:0,f:{sp:2,str:2,ey:2,tg:2,sta:2,ft:2}},
- {n:'Scout',txt:'Sees and hears it first.',t:-.15,b:-.45,wi:.45,f:{sp:2,str:0,ey:4,tg:1,sta:3,ft:2}},
- {n:'Tank',txt:'Takes the blows and gives them back.',t:.35,b:.9,wi:-.4,f:{sp:1,str:4,ey:1,tg:4,sta:0,ft:1}},
- {n:'Runner',txt:'Outruns the others, and tires last.',t:.5,b:-.5,wi:0,f:{sp:4,str:0,ey:1,tg:1,sta:4,ft:2}},
- {n:'Ghost',txt:'Small, quiet, hard to find.',t:-.7,b:-.4,wi:.2,f:{sp:3,str:1,ey:3,tg:1,sta:3,ft:3}},
- {n:'Hunter',txt:'Steady hands and a strong arm.',t:.15,b:.35,wi:.25,f:{sp:1,str:3,ey:4,tg:1,sta:1,ft:1}},
+ {n:'All-rounder',t:0,b:0,wi:0,f:{sp:2,str:2,ey:2,tg:2,sta:2,ft:2}},
+ {n:'Scout',t:-.15,b:-.45,wi:.45,f:{sp:2,str:0,ey:4,tg:1,sta:3,ft:2}},
+ {n:'Tank',t:.35,b:.9,wi:-.4,f:{sp:1,str:4,ey:1,tg:4,sta:0,ft:1}},
+ {n:'Runner',t:.5,b:-.5,wi:0,f:{sp:4,str:0,ey:1,tg:1,sta:4,ft:2}},
+ {n:'Ghost',t:-.7,b:-.4,wi:.2,f:{sp:3,str:1,ey:3,tg:1,sta:3,ft:3}},
+ {n:'Hunter',t:.15,b:.35,wi:.25,f:{sp:1,str:3,ey:4,tg:1,sta:1,ft:1}},
 ];
 /* the same person with another body: looks, clothes and kit stay */
 const apOfBuild=(B,ap)=>cleanAp({...(ap||AP0),h:hOfTall(1+TALL_SPAN*B.t,ap),b:B.b,wi:B.wi,...B.f});
 /* kit: array of CARRY keys being carried (hands + belt). Returns {list:[stat...], by:{k:stat}}.
    Each stat: base (an average person), feat (what the feats add), body (what height and build add), kit (what is carried and worn), total */
-function heroStats(ap,kit=[],bare){
+function heroStats(ap,kit=[]){
  const ks=kit.length?kit:['none'],held=ks.filter(k=>k!='none'),c=[...(!held.length||ks.includes('none')?[CARRY.none]:[]),...held.map(k=>CARRY[k]||CARRY.stick)];
  const staK=c.reduce((m,x)=>m*x.sta,1),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={},B=bodyMul(ap);
@@ -131,19 +129,21 @@ function heroStats(ap,kit=[],bare){
  const strK=B.strength*(1+f('str')*FEAT_K.str),load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1);
  /* K: what the kit and the clothes make of the number with feats and body */
  const mk=(d,base,withFeat,K)=>{const withBody=withFeat*(B[d.k]??1),total=K(withBody);return{...d,base,feat:withFeat-base,body:withBody-withFeat,kit:total-withBody,total}};
- /* clothes and shoes (39b-gear wearOf); bare: as if in the base shirt and trousers (the character screen splits kit from clothes) */
- const W=bare?{spd:1,foot:1,noise:0,see:1,heatAll:1,head:0,neck:0}:wearOf(ap||AP0),hk=kit.includes('helm')?.6:0;
+ /* clothes and shoes (39b-gear wearOf) */
+ const W=wearOf(ap||AP0);
  const run0=5.5;out.speed=mk(DEF.speed,run0,run0*(1+f('sp')*FEAT_K.sp),x=>x*load*W.spd);
  const en0=100;out.stamina=mk(DEF.stamina,en0,en0*(1+f('sta')*FEAT_K.sta),x=>x*staK);
  out.health=mk(DEF.health,100,100*(1+f('tg')*FEAT_K.tg),x=>x);
  out.strength=mk(DEF.strength,100,100*(1+f('str')*FEAT_K.str),x=>x);
- out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x);
+ out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x*W.lens);
  out.footing=mk(DEF.footing,100,100*(1+f('ft')*FEAT_K.ft),x=>x*W.foot);
  for(const k of['hearing','calm','hands','reach','hide'])out[k]=mk(DEF[k],100,100,x=>x);
  out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise));
- out.seen=mk(DEF.seen,100,100,x=>x*W.see*(c.some(q=>q.light)?1.05:1));
+ out.seen=mk(DEF.seen,100,100,x=>x*W.see);
  out.heat=mk(DEF.heat,100,100,x=>x*W.heatAll);
- out.guard=mk(DEF.guard,0,0,()=>100*min(1,W.head+W.neck+hk));
+ out.guard=mk(DEF.guard,0,0,()=>100*biteGuard(ap,kit.includes('helm'),0));
+ /* what the things in your hands, on your head and on your belt do, with this body (39d-kit-stats) */
+ kitStats(out,ap,kit);
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */

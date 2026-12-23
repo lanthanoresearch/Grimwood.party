@@ -23,9 +23,9 @@ const E = s => p.evaluate(s => window.__E(s), s);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* runs in the page: where everything is, and what changed since */
 await E(`window.__still = {
-  /* the parts whose job is to move: the filled bars, the small "+3%" that pops up (it lies over the line), the slider's own knob, a card's
-     tags (they lie in the room .wtags.room keeps for them) */
-  skip: '.sbar *, .std, .steady > span, .steady > span *, .wtags:not(.room), .wtags:not(.room) *, #cMore, #cMore *',
+  /* the parts whose job is to move: the filled bars, the mark of what a change did (between the name and the number,
+     within the line), the slider's own knob */
+  skip: '.sbar *, .std, .std *, #cMore, #cMore *',
   /* text may change its width inside its line; places and heights may not */
   snap() {
     const M = new Map();
@@ -56,7 +56,7 @@ await E(`window.__still = {
       const lab = i.getAttribute('aria-label'), lo = +i.min, hi = +i.max;
       for (let q = 0; q <= 40; q++) { i.value = lo + (hi - lo) * (q <= 20 ? q / 20 : (40 - q) / 20); i.dispatchEvent(new Event('input', {bubbles: true})); check('drag ' + lab + ' to ' + i.value) }
     }
-    const B = [...c.querySelectorAll('.cf button, .feat button, .cq')];
+    const B = [...c.querySelectorAll('.ready button[aria-pressed], .cf button, .feat button')];
     for (const x of B) { if (x.disabled || x.closest('[inert]')) continue; x.click(); check('press ' + (x.getAttribute('aria-label') || x.textContent).slice(0, 30)) }
     /* the whole look at random, and back */
     for (let k = 0; k < 12; k++) { setAp(randAp()); custUI(); check('randomize') }
