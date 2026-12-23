@@ -98,12 +98,16 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 
   | look                     | clear moon | overcast |
   |--------------------------|-----------:|---------:|
-  | pale skin, pale clothes  |    ~33 m   |   ~11 m  |
-  | pale skin, dark clothes  |    ~33 m   |    ~5 m  |
-  | dark skin, pale clothes  |    ~20 m   |   ~11 m  |
-  | dark skin, dark clothes  |    ~20 m   |  under 5 m |
+  | pale skin, pale clothes  |    ~33 m   |   ~8 m   |
+  | pale skin, dark clothes  |    ~52 m   |   ~8 m   |
+  | dark skin, pale clothes  |    ~52 m   |   ~8 m   |
+  | dark skin, dark clothes  |    ~52 m   |   ~8 m   |
 
-  Frame luminance on a default night (mean sRGB luma of 255, `shots-dark.mjs`, eyes settled; the overcast column is
+  (Measured again after the brighter eyes of stream/sky, along one line of open ground. At 8 m overcast the contrast is
+  5.4 for pale skin and 4.1 for dark skin; clothes make no measurable difference there.)
+
+  Frame luminance on a default night (mean sRGB luma of 255, `shots-dark.mjs`, eyes settled; these are
+  from BEFORE stream/sky brightened the eyes, newer figures are at the end of this file; the overcast column is
   the final tuning, the others are from just before it, when the eyes near a torch were set a little brighter):
 
   | view                                   | clear moon | cloud edge | overcast |
@@ -120,7 +124,7 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   moon out about 29% of the time (Very dark 14%, Pitch black never).
 
   Under a clear moon a dark figure still shows as a silhouette against the moonlit ground, so there the face (skin)
-  matters most; overcast, pale clothes are what gives you away.
+  matters most.
 - Its eyes: up close two small red eyes with a soft glow (within about 10 m); farther off a red pin prick that dims with
   distance; hidden by anything in front of them (soft particles against the scene's depth).
 - Glare: a torch held up 4 m in its face blinds the creature's sight (glare about .6; .4 after 0.3 s looking away, .13
@@ -136,5 +140,9 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   (`WX_AD` in 31-weather: 6 overcast, 2.5 under a clear moon, 1.25 with a light of your own), and what is within about 6 m of you
   shows a little better still (`WX.nb`, per level `nb` in DARK_LV). How far things show (`R`) is unchanged, so the
   forest past your bubble stays black, and the AI's numbers did not change.
-- Frame luminance with no light at all (mean of 255, shots-weather.mjs, medium quality): thick wood overcast 13 (was 6),
-  meadow overcast 24, storm 21, a trail in rain 16, in fog 21, meadow under a clear moon 34 (was 15); with a torch 45-70.
+- Mean frame luminance now (of 255). `shots-weather.mjs walk-`, no light of your own, medium quality: thick wood 13, meadow 24,
+  meadow in a storm 21, a lit trail in rain 18, the same in fog 22, a road under lamps 32. `measure-dark.mjs`, no light / with a torch:
+  open ground 31 / 33 under a clear moon, 16 / 24 overcast; forest 16 / 39 under a clear moon, 16 / 34 overcast.
+- How far a standing person is made out, no light / with a torch in your own hand (one line of ground each, `measure-dark.mjs`):
+  open, clear moon ~52 / ~33 m; open, half cloud ~26 / ~8 m; open, overcast ~5 / ~5 m; forest 3 to 5 m in every light. Your own
+  torch costs you the distance, as it should.
