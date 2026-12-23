@@ -138,8 +138,12 @@ pair('er', lr('ears/%s-ear-scale-incr') + lr('ears/%s-ear-wing-incr') * .7, lr('
 # expressions: worry and fear; strain, pain and anger; lips drawn forward (speech)
 EX = lambda n: carry(tgt('expression/units/caucasian/' + n))  # noqa: E731
 two = lambda n: EX(n % 'left') + EX(n % 'right')  # noqa: E731
-E = [two('eyebrows-%s-inner-up') * .9 + two('eyebrows-%s-up') * .45 + two('eye-%s-opened-up') * .75 + EX('mouth-retraction') * .28 + two('nose-%s-dilatation') * .5,
-     two('eyebrows-%s-down') * .9 + two('eye-%s-slit') * .55 + EX('nose-compression') * .5 + two('nose-%s-elevation') * .5 + EX('mouth-depression-retraction') * .4 + T['ma-'] * 1.1,
+# (fear: the inner ends of the brows up and together, the lids wide, the lips drawn sideways over the teeth and a little
+# apart; pain: brows down over eyes squeezed nearly shut, the cheeks up, the lips stretched off the teeth, never a sneer)
+E = [two('eyebrows-%s-inner-up') * 1.5 + two('eyebrows-%s-up') * .35 + two('eyebrows-%s-down') * .15 + two('eye-%s-opened-up') * 1.0 + EX('mouth-retraction') * .30
+     + EX('mouth-depression-retraction') * .30 + T['ma-'] * .55 + two('nose-%s-dilatation') * .8,
+     two('eyebrows-%s-down') * .85 + two('eyebrows-%s-inner-up') * .55 + two('eye-%s-slit') * .8 + EX('nose-compression') * .40 + two('nose-%s-elevation') * .35
+     + EX('mouth-retraction') * .30 + EX('mouth-upward-retraction') * .12 + EX('mouth-depression-retraction') * .30 + T['ma-'] * .95,
      EX('mouth-protusion') * .6 + EX('mouth-pursing') * .55]
 for e in E:
     for s in 'LR':
@@ -228,6 +232,7 @@ def mask_at(name, blur=1.5):
 
 
 lips, lids, ears = mask_at('lips', 2.5), mask_at('eyelids', 3), mask_at('ears', 3)
+soft = lambda m, s_: ndimage.gaussian_filter(m.reshape(RES, RES), s_).ravel()  # noqa: E731
 rng = np.random.default_rng(11)
 vol = rng.random((64, 64, 64))
 noise = lambda f, o=0: ndimage.map_coordinates(vol, ((p * f + o) % 64).T, order=1, mode='grid-wrap')  # noqa: E731
@@ -245,15 +250,21 @@ def tint(m, r, g, b):
 front = sstep(.03, .06, z - land['zc'])
 EX_ = eyeC['L'][0]
 # pores: small pits, plainest on the nose and the cheeks beside it
-pts = rng.uniform([-.085, chinY - .02], [.085, eyeY + .075], (17000, 2))
-pores = np.zeros(len(p))
 face_i = np.nonzero(front > .1)[0]
-d, _ = cKDTree(pts).query(p[face_i][:, :2], distance_upper_bound=.0012)
-pores[face_i] = np.exp(-(np.minimum(d, .0012) / .00042) ** 2)
-oily = np.clip(blob(0, noseY + .004, .016, .022) + blob(.026, noseY + .006, .016, .018) * .9 + blob(0, eyeY + .05, .035, .02) * .45 + blob(0, chinY + .012, .018, .012) * .6, 0, 1)
+pick = rng.choice(face_i, 26000, replace=False)   # by place on the skin itself, so they are round on the cheeks too
+deep = rng.uniform(.25, 1, len(pick))
+pores = np.zeros(len(p))
+d, near = cKDTree(p[pick]).query(p[face_i], distance_upper_bound=.0010)
+ok_ = np.isfinite(d)
+pores[face_i[ok_]] = np.exp(-(d[ok_] / .00030) ** 2) * deep[near[ok_]]
+# (and finer ones everywhere else on the face)
+fine = .55 * front * (1 - .6 * np.exp(-((ax - EX_) / .02) ** 2 - ((y - eyeY + .004) / .014) ** 2))
+oily = np.clip(fine + blob(0, noseY + .004, .016, .022) + blob(.026, noseY + .006, .016, .018) * .9 + blob(0, eyeY + .05, .035, .02) * .45 + blob(0, chinY + .012, .018, .012) * .6, 0, 1)
 bare = (1 - sstep(.2, .6, lips)) * (1 - sstep(.3, .8, lids))
-H -= .085 * pores * oily * bare
-H += ((fbm(620, 3) - .5) * .11 + (fbm(300, 23) - .5) * .10) * bare
+H -= .13 * pores * oily * bare
+# the net of fine furrows between the pores, and the soft unevenness under it
+net = np.minimum(np.abs(noise(760, 3) - .5), np.abs(noise(700, 31) - .5)) * 2
+H += ((fbm(620, 3) - .5) * .13 + (fbm(300, 23) - .5) * .14 + (fbm(130, 27) - .5) * .16 - .07 * (1 - net) ** 6) * bare
 # lines that are always a little there and deepen with age and feeling
 warp = (fbm(55, 30) - .5) * .008
 wr = np.zeros(len(p))
@@ -261,8 +272,8 @@ for k, (yy, rx, amp) in enumerate([(.044, .036, .7), (.053, .042, 1), (.062, .04
     c = y - eyeY - yy - warp * .8 - .004 * np.cos(x / rx * 1.2) + .002 * np.sin(x * 160 + k)
     wr = np.maximum(wr, np.exp(-(c / .00075) ** 2) * amp * sstep(1.15, .55, ax / rx) * sstep(.25, .5, fbm(90, 60 + k)))
 for sx, amp in ((.0075, .9), (.0125, .4)):     # between the brows
-    c = ax - sx - (y - eyeY - .02) * .12 - warp * .4
-    wr = np.maximum(wr, np.exp(-(c / .0007) ** 2) * amp * sstep(.006, .014, y - eyeY) * sstep(.038, .026, y - eyeY))
+    c = ax - sx - (y - eyeY - .02) * .16 - warp * .9
+    wr = np.maximum(wr, np.exp(-(c / .0011) ** 2) * amp * .7 * sstep(.010, .019, y - eyeY) * sstep(.036, .024, y - eyeY) * sstep(.3, .6, fbm(80, 52)))
 ox, oy = ax - (EX_ + .0175), y - eyeY + .001   # crow's feet
 rad, ang = np.hypot(ox, oy), np.arctan2(oy, ox)
 for a0, amp in ((.62, .7), (.25, 1), (-.12, .9), (-.5, .7)):
@@ -277,13 +288,18 @@ for a, b in zip(nl[:-1], nl[1:]):
     q = np.stack([ax, y], 1) - a
     t = np.clip(q @ ab / (ab @ ab), 0, 1)
     dn = np.minimum(dn, np.linalg.norm(q - t[:, None] * ab, axis=1))
-wr = np.maximum(wr, np.exp(-(dn / .0017) ** 2) * .6) * bare * front
-H -= .07 * wr + .09 * np.exp(-(dn / .003) ** 2) * front
+wr = np.maximum(wr, np.exp(-(dn / .0030) ** 2) * .15 * sstep(.2, .6, fbm(70, 44))) * bare * front
+H -= .07 * wr + .16 * np.exp(-(dn / .0055) ** 2) * front
 # lips: fine upright grooves, a soft edge, a darker line where they meet
 lp = sstep(.25, .7, lips)
 gro = np.abs(noise(1, 0) * 0 + ndimage.map_coordinates(vol, (np.stack([x * 1050 + (fbm(120, 5) - .5) * 3, y * 90, z * 90]) % 64), order=1, mode='grid-wrap') - .5) * 2
 H -= .13 * (1 - gro) ** 2 * lp
-tint(lp, .90, .60, .58)
+# the red of the lips has no outline: it fades into the skin over a few millimetres, unevenly, is deepest towards where
+# they meet and palest in the middle of the lower one
+lc = np.clip(sstep(.12, .95, soft(lips, 9) + (fbm(210, 41) - .5) * .30), 0, 1)
+tint(lc * (.76 + .4 * np.exp(-((y - mouthY) / .0055) ** 2)), .90, .63, .62)
+tint(lc * np.exp(-(ax / .014) ** 2 - ((y - mouthY + .0065) / .0038) ** 2) * .5, 1.08, 1.12, 1.10)
+tint(lc * (1 - gro) * .55, .88, .82, .84)
 tint(lp * (fbm(260, 8) - .35), .86, .80, .82)
 # colour: redder cheeks, nose, chin and ears; brown-violet round the eyes; a yellower brow
 mott = fbm(75, 4)
@@ -291,13 +307,19 @@ tint(blob(.044, noseY + .006, .020, .017) * (.45 + .75 * mott) * front, 1.05, .8
 tint(blob(0, noseY + .001, .014, .011) * .85 * front, 1.05, .78, .74)
 tint(blob(.0145, noseY - .002, .005, .007) * .7 * front, 1.0, .74, .70)
 tint(blob(0, chinY + .013, .017, .010) * .4 * front, 1.04, .84, .82)
-tint(sstep(.2, .7, ears) * .75, 1.06, .74, .70)
+tint(sstep(.1, 1., soft(ears, 14)) * (.25 + .5 * fbm(60, 71)), 1.05, .78, .74)
 tint(np.exp(-((ax - EX_) / .019) ** 2 - ((y - eyeY + .010) / .0085) ** 2) * .55 * front, .84, .76, .82)
-tint(sstep(.2, .8, lids) * .55, .92, .74, .72)
+tint(sstep(.1, 1., soft(lids, 7)) * (.2 + .4 * fbm(150, 72)), .93, .77, .75)
 tint(blob(0, eyeY + .055, .05, .022) * .35 * front, 1.0, 1.0, .92)
 Cc *= 1 + (fbm(60, 9) - .5)[:, None] * np.array([[.10, .26, .28]])
-Cc *= 1 + (fbm(420, 19) - .5)[:, None] * np.array([[.10, .14, .15]])
-Cc *= 1 - .16 * (pores * oily * bare)[:, None]
+Cc *= 1 + (fbm(420, 19) - .5)[:, None] * np.array([[.14, .20, .22]])
+Cc *= 1 + (fbm(26, 47) - .5)[:, None] * np.array([[.10, .20, .24]])
+# small broken veins beside the nose and on the cheeks; faint freckles across the cheeks and the nose
+vein = sstep(.045, .0, np.abs(fbm(150, 81) - .5)) * sstep(.45, .7, fbm(48, 83))
+tint(vein * np.clip(blob(.022, noseY + .002, .016, .014) + blob(0, noseY, .012, .010) + .5 * blob(.045, noseY + .004, .018, .014), 0, 1) * .55 * front, 1.0, .72, .70)
+fr = sstep(.70, .80, noise(330, 85)) * sstep(.35, .6, fbm(40, 87))
+tint(fr * np.clip(blob(.03, noseY + .012, .030, .014) + blob(0, noseY + .012, .014, .012), 0, 1) * .42 * front, .80, .68, .60)
+Cc *= 1 - (pores * oily * bare)[:, None] * np.array([[.15, .22, .23]])
 tint(wr * .3, .88, .76, .72)
 # a few moles and old marks, no two alike in size
 for k in range(16):
@@ -310,17 +332,17 @@ sel = np.nonzero((front > .3) & (np.abs(y - eyeY - .02) < .03) & (ax < .075))[0]
 to_uv = LinearNDInterpolator(p[sel][:, :2], np.stack([gxx.ravel()[sel], gyy.ravel()[sel]], 1))
 SS = 2
 brow = np.zeros((RES * SS, RES * SS))
-x_in, x_out = .0105, EX_ + .028
+x_in, x_out = .0112, EX_ + .0225
 
 
 def centre(t):
-    return eyeY + .0168 + .0050 * np.sin(np.pi * np.minimum(1, t * 1.2)) - .0050 * sstep(.68, 1, t)
+    return eyeY + .0164 + .0034 * np.sin(np.pi * np.minimum(1, t * 1.05)) - .0026 * sstep(.70, 1, t)
 
 
 for s in (1, -1):
-    for k in range(300):
-        t = rng.beta(1.05, 1.25)
-        th = np.interp(t, [0, .12, .5, 1], [.0032, .0043, .0033, .0010])
+    for k in range(390):
+        t = rng.beta(1.05, 1.3)
+        th = np.interp(t, [0, .12, .5, 1], [.0034, .0049, .0042, .0021])
         o = np.clip(rng.normal(0, .5), -1, 1)
         x0 = x_in + (x_out - x_in) * t
         y0 = centre(t) + o * th
@@ -337,7 +359,7 @@ for s in (1, -1):
         uv = to_uv(q) * SS
         if np.isnan(uv).any():
             continue
-        dens = rng.uniform(.4, .95) * (1 if abs(o) < .7 else .6) * np.interp(t, [0, .14], [.45, 1])
+        dens = rng.uniform(.35, .95) * (1 if abs(o) < .7 else .55) * np.interp(t, [0, .16, .72, 1], [.40, 1, .95, .42])
         for i in range(n_ * 5):
             f = i / (n_ * 5 - 1) * n_
             j = min(n_ - 1, int(f))
@@ -358,7 +380,7 @@ st = lambda g: np.clip(127.5 + g / KS * 127.5, 0, 255)  # noqa: E731
 wm = wr.reshape(RES, RES)
 blue = np.where(brow > .02, 127.5 + 127.5 * np.clip(brow * 1.15, 0, 1), 127.5 - 127.5 * np.clip(wm, 0, 1))
 img = np.concatenate([np.stack([st(gu), st(gv), blue], 2), np.clip(Cc.reshape(RES, RES, 3) * 127.5, 0, 255)], 0)
-Image.fromarray(np.round(img).astype(np.uint8)).save(os.path.join(OUT, 'face.webp'), quality=95, method=6)
+Image.fromarray(np.round(img).astype(np.uint8)).save(os.path.join(OUT, 'face.webp'), quality=88, method=6)
 
 # ---------------------------------------------------------------- the file
 blob_, table, off = [], [], 0

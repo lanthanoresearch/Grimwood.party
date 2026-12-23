@@ -82,6 +82,18 @@ function jawFix(vtx, mor, nv) {
   const d = [0, 1, 2].map(a => up[a] / up[3] - lo[a] / lo[3]);
   for (let i = 0; i < nv; i++) if (W[i] > 0) for (let a = 0; a < 3; a++) { const o = i * 30 + a * 2; dv.setInt16(o, clamp(round(dv.getInt16(o, true) + d[a] * W[i]), -32767, 32767), true) }
 }
+/* the mouth's inside as the base mesh has it: the upper teeth end where the lips meet, so an open mouth showed none, and
+   the tongue is a block that stands higher than the lower teeth. The upper row comes down a few millimetres (its edge
+   lies behind the lower lip while the mouth is closed), the tongue lies flat between the lower teeth, its tip behind
+   them. Byte 17 says which row a tooth is in, for its shape (13-charshader material 2). */
+function mouthFix(vtx, nv) {
+  const W = HUMV / 4, f = new Float32Array(vtx.buffer, vtx.byteOffset, nv * W);
+  for (let i = 0; i < nv; i++) {
+    const m = vtx[i * HUMV + 16], q = i * W;
+    if (m == 2) { let j = 0; for (let k = 0; k < 4; k++) if (vtx[i * HUMV + 24 + k] == 17) j += vtx[i * HUMV + 20 + k]; const up = j < 128; vtx[i * HUMV + 17] = up ? 255 : 0; if (up) { f[q + 1] -= .0036; f[q + 2] += .0006 } else f[q + 1] -= .0012 }
+    else if (m == 3) { const z = clamp((f[q + 2] - .0693) / .0714), y = f[q + 1] - 1.5819; f[q] *= .84 - .14 * z * z; f[q + 1] = 1.5795 + y * (.66 - .16 * z); f[q + 2] = .0693 + (f[q + 2] - .0693) * .90 }
+  }
+}
 function parseHuman(buf) {
   const dv = new DataView(buf);
   if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) != 'GWH1') throw Error('human.bin: bad file');
@@ -99,6 +111,7 @@ function parseHuman(buf) {
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
   if (!H.femFixed) femFix(vtx, mor, nv);
   jawFix(vtx, mor, nv);
+  mouthFix(vtx, nv);
   fold18(vtx, nv);
   /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
   HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
@@ -159,7 +172,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
     /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
        skin's own painted ones */
     faceOf(e, A);
@@ -175,7 +188,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
     /* their own face, near enough to know them by it (16b-face) */
     const ps = d < (hq ? 12 : Q === QUAL.low ? 6 : 8) && P !== PR.chH ? personShape(A) : null, X = r.ex || [0, 0, 0];
-    setU(P, {uBr: r.bre || 0, uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0]});
+    setU(P, {uBr: r.bre || 0, uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0, 0, 1]});
     const bodyVA = va => { gl.bindVertexArray(va); shapeBind(va, ps); setU(P, {uFace: ps ? 1 : 0}) };
     const nh = P === PR.ch && nearHands(e, d);
     const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0, uFace: 0}); drawHands() };

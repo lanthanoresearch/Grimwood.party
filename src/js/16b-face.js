@@ -56,7 +56,7 @@ const faceTight = A => { const f = A.f | 0; return f && f != 5 && f != 6 ? 1 : 0
 /* how much of each target makes this face: [[name, weight]] and how old it is */
 function faceRecipe(A) {
   const f = A._f | 0, w = A.sx > .5, s = w ? 'f' : 'm', r = rng32(f * 7919 + (w ? 13 : 0) + 5), R = [], put = (k, v) => { if (abs(v) > .02) R.push([k, v]) };
-  if (!f) return {R, old: .12, brow: w ? [.08, .76] : [.03, .82]};
+  if (!f) return {R, old: .12, brow: w ? [.10, .74, .1, .85] : [.02, .82, -.2, 1.05]};
   const g = () => { let q = 0; for (let i = 0; i < 4; i++) q += r(); return (q - 2) * .87 };   // about -1..1, mostly small
   /* where the family comes from goes with the skin, loosely */
   const sk = A.sk | 0, u = r(); let c = 0, a = 0, af = 0;
@@ -70,8 +70,8 @@ function faceRecipe(A) {
   pr('es', .4, -.5, .4); pr('et', .7); pr('ef', .5, -.6, .7); pr('eb', .5, -.6, .8); pr('br', w ? .2 : .3, -.6, w ? .1 : .3); pr('ba', .3, -.35, .4);
   pr('hf', .35, -.6, .4); pr('hs', .3, -.4, .4); pr('ht', .25, -.6, .3); pr('er', .5, -.6, .5);
   if (faceTight(A)) for (const q of R) q[1] *= .3;
-  /* brows: how much of them grows, and how dark they stand */
-  return {R, old, brow: [clamp((w ? .09 : .01) + .12 * g(), -.02, .3), clamp((w ? .76 : .84) + .1 * g(), .45, .92)]};
+  /* brows: how much of them grows, how dark they stand, how arched they are, how thick */
+  return {R, old, brow: [clamp((w ? .11 : .0) + .13 * g(), -.03, .32), clamp((w ? .74 : .84) + .12 * g(), .42, .92), clamp((w ? .25 : -.35) + .8 * g(), -1.2, 1.2), clamp((w ? .84 : 1.08) + .3 * g(), .58, 1.45)]};
 }
 /* what this face adds to every vertex (metres), or null for the plain one */
 function faceDelta(A) {
@@ -132,10 +132,10 @@ Rig.prototype.mood = function (e, dt) {
   else if (st == 'held' || st == 'pinned') { w[0] = .55 + .35 * sin(c * 2.3); w[1] = .75 - .5 * sin(c * 2.3) }
   else {
     const near = this.dread(e, dt);
-    w[0] = near * .95;
+    w[0] = near;
     const pain = max(e.hurtT != null ? smooth(2.2, .2, G.t - e.hurtT) : 0, st == 'down' ? .45 + .2 * sin(c * 1.3) : 0, st == 'crawl' ? .5 : 0);
     const effort = max(smooth(3.6, 5.6, this.sp || 0) * .35, e.anim && !e.mon ? .55 : 0, e.aim ? .4 : 0);
-    w[1] = max(pain * .9, effort); w[0] = max(w[0] * (1 - .5 * w[1]), pain * .35);
+    w[1] = max(pain, effort); w[0] = max(w[0] * (1 - .6 * w[1]), pain * .25);
     if (e.scrT != null && G.t - e.scrT < 1.6 && G.t >= e.scrT) { w[0] = 1; w[1] = .25 }
     /* small things cross a calm face too */
     w[0] = max(w[0], .10 * max(0, sin(c * .31 + (e.seed || 0) * 9))); w[1] = max(w[1], .12 * max(0, sin(c * .23 + (e.seed || 0) * 5) - .3));
