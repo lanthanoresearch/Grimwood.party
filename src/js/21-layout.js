@@ -24,7 +24,9 @@ function worldEdgeKill(p) {
   const e = rimDist(p[0], p[2]);
   if (e < 1) return false;
   if (e > 60) return true;
-  return p[1] < rimH(p[0], p[2]) - 14;
+  /* measured from the ground a few metres back from the lip (a river's own bed, where one goes over): nobody lives on in the face */
+  const d = hypot(p[0], p[2]), k = (rimR(p[0], p[2]) - 7) / d;
+  return p[1] < terrainH(p[0] * k, p[2] * k) - 9;
 }
 /* called once per sim step from 40-sim: whoever fell into the chasm dies */
 function worldFall() {
@@ -86,10 +88,11 @@ function hFeat(x, z) {
   const c = FGRID.get(fgk(x, z));
   if (c && (c.po.length || c.cr.length || c.rv.length)) h = waterCarve(c, x, z, h);
   /* the rim: a sheer drop into the chasm (rivers pour over it) */
-  if (e > -3) {
-    const j = e + 3.2 * n2(x / 7, z / 7 + 3) + 1.5 * n2(x / 2.3, z / 2.3);
-    h -= RIM_DROP * .78 * smooth(-1, 16, j) + RIM_DROP * .22 * smooth(16, 180, e);
-    h -= 9 * smooth(2, 6, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);  // ledges
+  if (e > -5) {
+    const j = e + 3.2 * n2(x / 10, z / 10 + 3) + .6 * n2(x / 3, z / 3);
+    h -= 46 * smooth(0, 1.7, j);                                             // straight down: nowhere to climb, no slope to slide
+    h -= RIM_DROP * .68 * smooth(1.2, 15, j) + RIM_DROP * .22 * smooth(16, 180, e);
+    h -= 9 * smooth(2, 5, j) * (1 - smooth(6, 12, j)) * (n2(x / 5, z / 5) * .5 + .5);   // ribs and hollows in the face
   }
   return h;
 }

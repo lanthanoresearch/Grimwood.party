@@ -1,0 +1,221 @@
+/* ===== The sky below the end of the world =====
+   Past the rim there is only darkness and mist, until you stand at the very edge: then the mist parts, and below the
+   horizon lies another sky, with no bottom. (Owner message 129. A surprise: nothing else in the game speaks of it.)
+
+   How it is made. Two passes, both skipped entirely while RSK.k (0..1, how much of it your eyes have taken in) is 0:
+   1. the soft part at a half or a quarter of the size, into the first bloom buffer (which is not in use yet at that
+      point of the frame): far clouds of colour, a galaxy that runs all the way round under the world, curtains of light
+      standing in the deep at real distances (so they move against the rock when you walk), and what is left of the mist;
+   2. over the finished scene, at full size: that, plus the stars and a falling star now and then. It goes where there is
+      nothing (depth is far) below the horizon, and where the cliff falls away, so the rock itself is lost in it.
+   What it looks like is drawn from the seed: another sky every night, the same one for everybody in that night. */
+
+const RSK = { k: 0, q: 0, seen: 0, t: null, sd: null, U: null, au: null, force: 0 };
+
+/* five colours and their places for each night: deep, two cool, one warm, one gold; [r,g,b] in the scene's own light */
+const RSK_PAL = [
+  [[.010, .020, .075], [.012, .105, .115], [.075, .030, .150], [.170, .040, .085], [.215, .110, .055]],
+  [[.014, .014, .070], [.018, .070, .150], [.110, .028, .140], [.190, .055, .060], [.195, .118, .066]],
+  [[.006, .026, .066], [.014, .120, .085], [.040, .046, .165], [.150, .034, .115], [.205, .098, .060]],
+  [[.018, .012, .064], [.022, .088, .140], [.095, .026, .165], [.185, .035, .100], [.215, .118, .074]],
+];
+
+/* shared by both passes: the ray of this pixel, and where the galaxy's middle runs (it wanders a little up and down) */
+const RSK_GL = `uniform mat4 uIV;uniform vec3 uCam;uniform float uT,uLip,uTurn;uniform sampler2D uNo;uniform vec4 uSd;
+vec3 rayOf(vec2 p){vec4 a=uIV*vec4(p*2.-1.,1.,1.);return normalize(a.xyz/a.w-uCam);}
+vec2 spin(vec2 p){float c=cos(uTurn),s=sin(uTurn);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+/* the whole lower half of the sky laid flat: 0 straight down, 1 at the horizon; no seam anywhere */
+vec2 flatD(vec3 d){return spin(d.xz)/(1.-min(d.y,.9));}
+/* across the galaxy: 0 along its middle */
+float across(vec3 d,vec2 q){vec2 h=normalize(spin(d.xz)+1e-5);float w=texture(uNo,q*.37+uSd.zw).r-.5;
+ return (d.y+.43+.10*h.x+.05*sin(h.y*2.+uSd.x*6.)+w*.34)/.15;}
+`;
+const RSK_SOFT = `in vec2 v;out vec4 o;uniform vec3 uPa[5];uniform float uN;${RSK_GL}
+void main(){vec3 d=rayOf(v);if(d.y>.12){o=vec4(0.,0.,0.,1.);return;}
+ vec2 q=flatD(d);float dn=max(-d.y,0.);
+ float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+ /* --- the far clouds of colour: noise folded through itself, so they billow and trail --- */
+ vec2 dr=vec2(uT*.00035,-uT*.00022);
+ vec2 w=vec2(texture(uNo,q*.21+uSd.xy+dr).r,texture(uNo,q*.21+uSd.zw-dr).r)-.5;
+ float a=texture(uNo,q*.34+w*.55+uSd.yx).r,b=texture(uNo,q*.27-w*.6+uSd.wz).r;
+ float n1=texture(uNo,q*.62+w*.95+dr+uSd.xz).r,n2=texture(uNo,q*1.55+w*1.7+uSd.yw).r,n3=texture(uNo,q*4.1+w*2.4).g;
+ float cl=n1*.58+n2*.28+n3*.14;
+ float dens=smoothstep(.43,.70,cl);dens*=.55+.75*smoothstep(.36,.62,texture(uNo,q*2.7-w*3.1+uSd.xw).r);
+ float fil=pow(1.-min(abs(n2+n3*.35-.68)*4.2,1.),3.);
+ vec3 cool=mix(uPa[1],uPa[2],smoothstep(.42,.60,a)),warm=mix(uPa[3],uPa[4],smoothstep(.50,.64,n2)*.8);
+ float hot=smoothstep(.50,.66,b);
+ vec3 c=uPa[0]*(.10+.30*smoothstep(.36,.66,a));
+ c+=mix(cool,warm,hot)*dens*(.12+.46*dens);
+ c+=mix(cool,warm,smoothstep(.40,.56,b))*fil*dens*.42;
+ /* --- the galaxy --- */
+ float g=across(d,q),bd=exp(-g*g*.9),co=exp(-g*g*5.);
+ vec2 h=normalize(spin(d.xz)+1e-5);float bul=pow(max(dot(h,vec2(.8,.6)),0.),10.)+.7*pow(max(dot(h,vec2(-.96,.28)),0.),14.)+.55*pow(max(dot(h,vec2(.1,-.99)),0.),9.);
+ float kn=texture(uNo,q*2.3+w).r*.6+n3*.4;
+ float lane=smoothstep(.47,.62,texture(uNo,q*1.25+w*.8+.3).b*.55+n2*.3+n3*.15)*exp(-g*g*2.6);
+ kn=smoothstep(.30,.72,kn);vec3 mw=mix(uPa[2],vec3(.045,.06,.115),.6)*bd*(.08+.28*kn)+mix(vec3(.105,.078,.066),uPa[3]*.6,.22)*co*(.08+.62*kn*kn)*(.42+1.15*bul)+mix(uPa[4],uPa[3],.3)*bul*exp(-g*g*2.2)*.30;
+ c=c*(1.-.45*bd)+mw*(1.-.9*lane);c*=1.-.6*lane;
+ /* --- curtains of light, standing in the deep --- */
+ vec3 cu=vec3(0);float den=0.;
+ if(d.y<-.012){float L=120.,H=1700.,lr=log(H/L);
+  for(float i=0.;i<uN;i++){float t=L*exp(lr*(i+j)/uN);vec3 P=uCam+d*t;float dp=uLip-P.y,rr=length(P.xz)-1150.;
+   float pr=smoothstep(50.,130.,dp)*smoothstep(430.,150.,dp)*smoothstep(25.,120.,rr)*smoothstep(120.,420.,t);if(pr<.004)continue;
+   vec2 x=spin(P.xz)*.00072;float lod=max(log2(t*.0011),0.);
+   vec2 e=textureLod(uNo,x*.55+uSd.xy+vec2(uT*.0009,0.),lod).rg-.5;
+   float f=textureLod(uNo,x+e*.62+uSd.zw+vec2(0.,uT*.0012),lod).r-.5;
+   float wide=(.010+t*.000035)*(.4+13./uN);float ln=exp(-f*f/(wide*wide))*smoothstep(.44,.60,textureLod(uNo,x*.31-uSd.xw,lod).g);
+   if(ln<.01)continue;
+   /* the long rays inside a curtain: the same all the way down, flickering slowly along it */
+   float ry=textureLod(uNo,x*9.+vec2(uT*.004,-uT*.0025),max(log2(t*.004),0.)).r;ry=.35+1.5*smoothstep(.36,.68,ry);
+   float u=clamp((dp-50.)/360.,0.,1.);
+   t=max(t,1.);vec3 k=mix(uPa[2]*1.5+uPa[3]*.35,uPa[1]*1.75,smoothstep(.06,.34,u));k=mix(k,uPa[0]*1.6+uPa[1]*.5,smoothstep(.45,1.,u));
+   cu+=k*ln*ry*pr*exp(-t*.00042);}
+  cu*=16./uN*.7;}
+ c+=cu*.34;
+ /* --- what is left of the mist: torn banks far down, lit from beneath by all this; thick against the foot of the rock --- */
+ float tr=1.;
+ for(int i=1;i>=0;i--){float y=uLip-(i==0?88.:210.),t=(y-uCam.y)/min(d.y,-1e-3);if(d.y>-.004||t<0.)continue;vec3 P=uCam+d*t;float rr=length(P.xz)-1150.;if(rr<-6.)continue;
+  vec2 x=P.xz*(i==0?.0024:.0013);float m=textureLod(uNo,x+vec2(uT*.0011,uT*.0006)+float(i)*.37,max(log2(t*.0016),0.)).r*.62+textureLod(uNo,x*3.3-uT*.0014,max(log2(t*.005),0.)).g*.38;
+  float al=smoothstep(.50,.70,m+.20*exp(-max(rr,0.)/55.))*smoothstep(-6.,30.,rr)*smoothstep(3600.,500.,t)*(i==0?.62:.7)*smoothstep(.015,.10,dn);
+  vec3 mc=c*.40+uPa[0]*.10+vec3(.0025,.0038,.0065)+(uPa[1]+uPa[2])*.045*smoothstep(.72,.52,m);
+  c=mix(c,mc,al);tr*=1.-al*.85;}
+ /* towards the horizon it sinks into the same night as the one above, with a thin line of far light along it */
+ vec3 hz=mix(uPa[1],uPa[2],smoothstep(.40,.60,a))*.06+vec3(.0034,.0052,.0088);
+ float hk=exp(-dn*dn*90.-dn*3.5);c=mix(c,hz,hk*.94);tr*=1.-hk*.8;
+ c+=(uPa[1]*.035+uPa[4]*.022)*exp(-abs(d.y)*34.);
+ /* deeper darks, richer lights */
+ c*=mix(.95,1.75,smoothstep(.008,.085,dot(c,vec3(.33,.45,.22))));
+ o=vec4(c,tr);}`;
+const RSK_OVER = `in vec2 v;out vec4 o;uniform sampler2D uS,uC,uD;uniform float uK,uHi;uniform vec2 uPx;uniform vec3 uShA,uShB;uniform float uShP;uniform vec3 uPa[5];${RSK_GL}
+float hs(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+vec3 tint(float t){return t<.22?vec3(1.,.66,.46):t<.45?vec3(1.,.88,.72):t<.78?vec3(.80,.89,1.):vec3(.60,.72,1.);}
+/* stars at no distance: one to a cell of a grid round your eyes */
+vec3 far(vec3 d,float sc,float dn,float px){vec3 q=d*sc,c=floor(q);float h=hs(c);if(h>dn)return vec3(0);
+ vec3 j=vec3(hs(c+7.1),hs(c+3.3),hs(c+9.7))*.7+.15;float r=length(fract(q)-j),s=max(px*sc,.03),b=pow(hs(c+1.9),6.)*8.+.22;
+ b*=.8+.2*sin(uT*(.7+2.*hs(c+4.4))+h*80.);return tint(hs(c+5.5))*b*exp(-r*r/(s*s))*(.03*.03)/(s*s);}
+/* stars that hang at a depth of their own, below: they slide past each other and past the rock as you move */
+vec3 hung(vec3 d,float dp,float cell,float dn){if(d.y>-.05)return vec3(0);float t=(uLip-dp-uCam.y)/d.y;if(t<0.)return vec3(0);vec3 P=uCam+d*t;if(length(P.xz)<1172.)return vec3(0);
+ vec2 q=(P.xz+vec2(uT*.35,-uT*.2))/cell,c=floor(q);float h=hs(vec3(c,dp));if(h>dn)return vec3(0);vec2 j=vec2(hs(vec3(c,3.3)),hs(vec3(c,8.1)))*.6+.2;
+ vec2 e=(fract(q)-j)*cell;/* measured across the line of sight, so they stay round */vec2 l=normalize(d.xz);float al=dot(e,l)*-d.y,ac=dot(e,vec2(-l.y,l.x));float r=length(vec2(al,ac))/t,s=uPx.y*1.15;
+ float b=pow(hs(vec3(c,5.7)),4.)*2.6+.25;b*=.65+.35*sin(uT*(.5+1.5*h/dn)+h*90.);
+ return tint(hs(vec3(c,1.3)))*b*(exp(-r*r/(s*s))+.035*exp(-r/(s*3.2)))*smoothstep(.05,.2,-d.y)*smoothstep(1500.,300.,t);}
+void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
+ /* how much of this pixel is empty: from the depth, softened over the edge of the rock */
+ float dc=texture(uD,v).r,em=0.;
+ em=(step(1.,texture(uD,v+vec2(uPx.x,0.)*.75).r)+step(1.,texture(uD,v-vec2(uPx.x,0.)*.75).r)+step(1.,texture(uD,v+vec2(0.,uPx.y)*.75).r)+step(1.,texture(uD,v-vec2(0.,uPx.y)*.75).r))*.125+step(1.,dc)*.5;
+ if(dc<1.){vec4 a=uIV*vec4(v*2.-1.,dc*2.-1.,1.);vec3 P=a.xyz/a.w;float dp=uLip-P.y,rr=length(P.xz);
+  /* the face of the cliff, going down into it; and far along the rim, into the haze */
+  if(rr>1116.){float L=distance(P,uCam);float f=max(smoothstep(14.,120.,dp),smoothstep(110.,330.,L)*smoothstep(3.,26.,dp));em=max(em,f*smoothstep(1116.,1126.,rr));}}
+ if(em<=.003)discard;
+ /* a small blur: the half-size picture is dithered */vec2 so=.8/vec2(textureSize(uS,0));vec4 s=(texture(uS,v+so)+texture(uS,v-so)+texture(uS,v+vec2(so.x,-so.y))+texture(uS,v+vec2(-so.x,so.y)))*.18+(texture(uS,v+vec2(so.x*2.2,0.))+texture(uS,v-vec2(so.x*2.2,0.))+texture(uS,v+vec2(0.,so.y*2.2))+texture(uS,v-vec2(0.,so.y*2.2)))*.07;vec2 q=flatD(d);
+ /* the fine grain of the clouds, too small for the half-size picture */float dt=texture(uNo,q*7.3+uSd.xy).g*.6+texture(uNo,q*17.+uSd.zw).r*.4;vec3 c=s.rgb*(.93+.14*smoothstep(.34,.66,dt));float g=across(d,q),bd=exp(-g*g*.8);
+ float px=length(fwidth(d));vec3 st=far(d,60.,.04,px*1.3)*4.+far(d.zxy,170.,.10+.28*bd,px)*1.7+far(d.yzx,340.,(.14+.60*bd)*uHi,px)*1.5;
+ st+=hung(d,70.,26.,.22)*.10+hung(d,170.,30.,.30)*.09;if(uHi>.5)st+=hung(d,360.,38.,.4)*.08;
+ c+=st*s.a*smoothstep(.0,.11,-d.y);
+ /* a falling star: a bright head and the line it leaves, going down and away */
+ if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
+  float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-pow((x-hd)/(px*2.),2.));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
+ /* falling water and spray in front of it (they leave no depth) stay in front of it */
+ float wl=dc<1.?0.:smoothstep(.012,.05,dot(texture(uC,v).rgb,vec3(.33,.45,.22)));
+ float al=em*uK*(1.-.8*wl);/* above the horizon only the last of that far light, laid over the night that is there */
+ float ab=smoothstep(-.012,.012,d.y);o=vec4(mix(c,(uPa[1]*.035+uPa[4]*.022)*exp(-abs(d.y)*34.),ab)*al,al*(1.-ab));}`;
+
+
+/* ---- per frame ---- */
+/* how much of it your eyes have taken in. It needs YOUR view at the very edge (or that of whoever you are watching):
+   nothing at 10 m from it, all of it from 6 m on; then it comes over about three seconds, as eyes do */
+function rimSkySee(S, cam) {
+  const dt = RSK.t == null ? 0 : clamp(S.time - RSK.t, 0, .1); RSK.t = S.time;
+  let g = 0;
+  if (G.phase == 'play' && S.me && S.me.pos) {
+    const ec = rimDist(cam[0], cam[2]);
+    /* a camera over the shoulder stands a few metres behind (the creature's further): then it is where they stand that counts */
+    if (ec > -20) g = smooth(-10, -6, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
+    g *= smooth(.45, .9, env.dk);                        /* it goes out with the dawn */
+    g *= 1 - clamp(S.post.sense || 0);                   /* heat, life and echo sight see what they always saw */
+    if (S.post.nv) g *= .35;                             /* night glasses would only glare */
+  }
+  RSK.q = clamp(RSK.q + (g > .01 ? dt / 3 : -dt / .8));
+  if (RSK.force) RSK.q = g > 0 ? 1 : 0;                  /* tests: do not wait for the eyes */
+  RSK.k = g * smooth(0, 1, RSK.q);
+  RSK.seen = RSK.k > .75 ? RSK.seen + dt : RSK.k > 0 ? RSK.seen : 0;
+  return RSK.k;
+}
+/* tonight's: drawn from the seed */
+function rimSkyNight() {
+  if (RSK.sd === SEED && RSK.U) return RSK.U;
+  const r = rng((SEED ^ 0x51d3b) >>> 0), P = RSK_PAL[floor(r() * RSK_PAL.length)], Pb = RSK_PAL[floor(r() * RSK_PAL.length)], m = r() * .5;
+  RSK.sd = SEED; RSK.pal = P.map((c, i) => c.map((v, j) => lerp(v, Pb[i][j], m)));
+  return RSK.U = { uSd: [r(), r(), r(), r()], uTurn: r() * TAU, uPa: new Float32Array(RSK.pal.flat()) };
+}
+/* both programs are made at the start of a night, behind the loading, never as you walk up to the edge */
+function rimSkyWarm() {
+  if (!RSK.p1) { RSK.p1 = prog(FSV, RSK_SOFT); RSK.p2 = prog(FSV, RSK_OVER) }
+}
+/* its light on the people and the rock at the edge: two weak lamps out over the drop, just below the lip, for the
+   surfaces only (nothing glows in the air), and only in the eyes of someone who stands there. LU: the frame's uniforms */
+function rimSkyLight(LU, S) {
+  const cam = LU.uCam, k = rimSkySee(S, cam); rimUniforms(LU, cam);
+  if (S.warm) rimSkyWarm();
+  if (k <= 0) return;
+  rimSkyNight();
+  const f = S.me.pos, a = atan2(f[2], f[0]), P = RSK.pal, L = S.L, n = min(L.n, 6), t = S.time;
+  const p = new Float32Array(L.p), c = new Float32Array(L.c), d = new Float32Array(L.d), y = rimH(f[0], f[2]);
+  for (let i = 0; i < 2; i++) {
+    const b = a + (i ? 1 : -1) * 8 / WORLD_R, R = rimR(cos(b) * WORLD_R, sin(b) * WORLD_R) + 5.5, q = .82 + .18 * sin(t * (.31 + i * .11) + i * 2), C = i ? P[3] : P[1], D = i ? P[2] : P[2];
+    p.set([cos(b) * R, y - 1.5, sin(b) * R, 24], (n + i) * 4);
+    c.set([0, 1, 2].map(j => (C[j] * 17 + D[j] * 9) * k * q), (n + i) * 3);
+    d.set([0, 0, 0, -2], (n + i) * 4);
+  }
+  LU.uNL = n + 2; LU.uLP = p; LU.uLC = c; LU.uLD = d;
+}
+/* a falling star every ten to twenty seconds of the night, away below you: the same one for everybody on that side */
+function rimSkyStar(cam) {
+  const P = 13, n = floor(G.t / P), h = q => hsh(n, 77, q), u = (G.t - n * P - h(1) * (P - 1.6)) / 1.5;
+  if (u <= 0 || u >= 1 || h(2) < .2) return { uShP: 0 };
+  const a = round(atan2(cam[2], cam[0]) * 6 / PI) * PI / 6 + (h(3) - .5) * 1.1, e = -.16 - .22 * h(4), s = h(5) < .5 ? 1 : -1;
+  const at = (a, e) => [cos(a) * cos(e), sin(e), sin(a) * cos(e)];
+  return { uShP: u, uShA: at(a, e), uShB: at(a + s * (.16 + .3 * h(6)), e - .22 - .2 * h(7)) };
+}
+/* the passes: after the scene is put together (30-render), into its picture R.f2. Skipped entirely at 0 */
+function rimSkyPass(S, R, SU, cam) {
+  const k = RSK.k; rimSkySound(k, S.time);
+  if (k <= .001) return;
+  rimSkyWarm();
+  const low = Q === QUAL.low, b = R.bl[low ? 1 : 0];
+  const U = { ...rimSkyNight(), uIV: SU.uIV, uCam: cam, uT: G.t, uLip: rimH(cam[0], cam[2]), uNo: SU.uNo, uN: low ? 13 : Q === QUAL.med ? 20 : 26, uK: k, uHi: low ? 0 : 1, uPx: [1 / R.w, 1 / R.h] };
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.viewport(0, 0, b.w, b.h); fsq(RSK.p1, U);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, R.f2); gl.viewport(0, 0, R.w, R.h);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  fsq(RSK.p2, { ...U, uS: T(b.x, 5), uC: T(R.c, 3), uD: T(R.d, 4), ...rimSkyStar(cam) });
+  gl.disable(gl.BLEND);
+}
+/* Its sound: the forest falls away, a soft wind comes up from below, and one low, warm, airy chord swells once and sinks
+   to almost nothing. Made when it is first needed and let go again when you have left */
+function rimSkySound(k, time) {
+  const c = AU.ctx, dt = clamp(time - (RSK.at ?? time), 0, .1); RSK.at = time;
+  if (k <= 0 && !RSK.au || !c || c.state != 'running') return;
+  /* leaves, the wind in the trees and the low drone draw back (60-audio brings them home by itself) */
+  if (k > 0 && AU.L) for (const [n, q] of [['L_leaves0', 7], ['L_leaves1', 7], ['L_wind0', 2.5], ['L_wind1', 2.5]]) if (AU.L[n]) AU.L[n].gain.value *= exp(-dt * q * k);
+  let A = RSK.au;
+  if (!A && k > .05) {
+    A = RSK.au = { t: 0, e: 0, n: [] };
+    A.g = c.createGain(); A.g.gain.value = 0; const lp = A.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = .3;
+    lp.connect(A.g); A.g.connect(AU.m); if (AU.rv) A.g.connect(AU.rv);
+    /* D, A, D, E, A, C sharp, F sharp: open and warm; every note a pair a hair apart, one to each side */
+    for (const [f, v] of [[73.42, 1], [110, .7], [146.83, .6], [164.81, .34], [220, .34], [277.18, .2], [369.99, .15]]) for (const s of [-1, 1]) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = s * (3 + random() * 3); g.gain.value = v * .5; o.connect(g);
+      if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = s * .55; g.connect(p); p.connect(lp) } else g.connect(lp);
+      o.start(); A.n.push(o);
+    }
+    const w = AU.b.L_wind && AU.b.L_wind[0];
+    if (w) { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = w; s.loop = true; s.playbackRate.value = .62; f.type = 'lowpass'; f.frequency.value = 520; A.w = c.createGain(); A.w.gain.value = 0; s.connect(f); f.connect(A.w); A.w.connect(AU.m); s.start(0, random() * 8); A.n.push(s) }
+  }
+  if (!A) return;
+  A.t += dt; A.e = damp(A.e, k, k > A.e ? 1.2 : 1.6, dt);
+  /* one swell: up over six seconds, held for a breath, then down to a trace of itself */
+  const sw = smooth(0, 6, A.t) * lerp(1, .16, smooth(9, 24, A.t)), br = .85 + .15 * sin(time * .37);
+  A.g.gain.value = A.e * sw * br * .085; A.lp.frequency.value = 220 + 900 * sw * A.e;
+  if (A.w) A.w.gain.value = A.e * (.20 + .08 * sin(time * .23) * sin(time * .11 + 1));
+  if (k <= 0 && A.e < .004) { for (const n of A.n) try { n.stop(); n.disconnect() } catch (e) {} try { A.g.disconnect(); A.w && A.w.disconnect() } catch (e) {} RSK.au = null }
+}

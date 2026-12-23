@@ -54,6 +54,8 @@ for (const role of ['h', 'm']) {
     await E(`emit('askr',{a:hunters().find(h=>h!==G.me).id,b:G.me.id,ok:1,k:'torch'});0`); ok(await has('t_give'), 'giving something that was asked for');
     /* where you are: the rim, a long way from the start */
     await E(`const a=.3,R=rimR(Math.cos(a)*1000,Math.sin(a)*1000)-4;G.me.pos=[Math.cos(a)*R,G.me.pos[1],Math.sin(a)*R];achTick(.3);0`);
+    ok(!await has('e_rim'), 'at the rim: the look first, the word of it later');
+    await E(`for(let i=0;i<90;i++)achTick(.3);0`);
     ok(await has('e_rim') && await has('e_far'), 'reaching the rim: The End of the World, Far From Home');
     ok(await E(`achVal('rims')`) == 1, 'one side of the rim counted');
     /* walking counts on foot (not a teleport) */

@@ -145,7 +145,9 @@ function achLook(N, me, t) {
   if (me.wclb) N.climbOut = 1;
   /* the rim, and how far from where the night began */
   const rd = rimDist(P[0], P[2]);
-  if (rd > -12) { achGet('e_rim'); achMark('rims', ((round(atan2(P[2], P[0]) / (PI / 2)) % 4) + 4) % 4) }
+  /* the word of it waits until you have had your look (31e-rim-sky), or have turned back */
+  if (rd > -12) N.rimQ = ((round(atan2(P[2], P[0]) / (PI / 2)) % 4) + 4) % 4;
+  if (N.rimQ != null && ((N.rimT = (N.rimT || 0) + t) > 25 || RSK.seen > 9 || rd < -20)) achRim(N);
   if (achD2(P, N.pos0) > 800) achGet('e_far');
   if (me.mon) { achMonLook(N, me); return }
   /* what they carry */
@@ -268,9 +270,11 @@ function achDead(N, me, e) {
   }
   if (mine) achKill(N, me, v, how, p);
 }
+function achRim(N) { achGet('e_rim'); achMark('rims', N.rimQ); N.rimQ = null; N.rimT = 0 }
 function achDie(N, me, how, p) {
   let id = ACH_DIE[how];
   if (/^bled/.test(how)) achGet('d_bled');
+  if (N.rimQ != null) achRim(N);
   if (how == 'fell') id = rimDist(p[0], p[2]) > -3 || me.offEdge ? 'd_rim' : 'd_fell';
   if (/^t_/.test(how) && how != 't_boulder' && how != 't_torch') {
     const k = me.killer != null && G.ents.find(x => x.id === me.killer);

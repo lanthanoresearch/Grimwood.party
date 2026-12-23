@@ -53,9 +53,9 @@ function terrainH(x,z){let h=baseH(x,z);const i=round(x/REG),j=round(z/REG);for(
 function regionAt(x,z){const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);const i=round(wx/REG),j=round(wz/REG);let b=null,D=1e9;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const r=reg(p,q);if(!r)continue;const d=hypot(wx-r.x,wz-r.z);if(d<D){D=d;b=r}}return[b||reg(0,0),D]}
 const SP=TREES;
 function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.5)*.82)*TS;const d0=hypot(x,z);if(d0<17)return null;
- const e=rimDist(x,z);if(e>-12)return null;/* nothing tall blocks the sky at the rim */
+ const e=rimDist(x,z),ln=rimLean(i,j,x,z,e);/* a few dead ones lean out over the drop (21b) */if(e>-12&&!ln)return null;/* nothing tall blocks the sky at the rim */
  if(x<0&&x>-92&&abs(z)<-x*.5+7)return null;/* sunset window */
- if(maskAt(x,z,3)>.45||waterAt(x,z)!=null)return null;/* trails, the road, water and props stay open */
+ if(maskAt(x,z,3)>.45||waterAt(x,z)!=null)return null;/* trails, the road, water and props stay open */if(ln){const s=ln[0],T_=TREES[ln[1]];return{x,z,y:terrainH(x,z)-.1,s,sp:ln[1],a:ln[2],tl:ln[3],tm:0,r:T_.r*s,H:T_.H*s,i,j}}
  const[r]=regionAt(x,z),R=RT[r.t];let den=(R.d+.2*n2(x/38+4,z/38))*MAPK.td;if(R.clr){const d=hypot(x-r.x,z-r.z)+6*n2(x/16,z/16);if(d<R.clr)return null;if(r.t=='field'&&d<R.clr+16)den=.3}
  if(e>-70)den*=.35+.65*smooth(-40,-70,e);
  if(n2(x/55+80,z/55)>MAPK.gl)return null;/* glades */if(n2(x/23+9,z/23+40)>.7)return null;if(hsh(i,j,3)>den)return null;
@@ -76,6 +76,7 @@ function chunk(cx,cz){const k=cx*4096+cz;let c=chunks.get(k);if(c){c.use=chunkCl
  const ns=r()*3|0;for(let i=0;i<ns;i++){const x=ox+r()*CH,z=oz+r()*CH,s=.5+r()*.55,h=.5+r()*.6;if(ok(x,z,1)&&RT[rg.t].d>.1)c.rocks.push({x,z,y:terrainH(x,z),k:[s,h,s],yaw:r()*6,v:3,c:1,s:0,st:1})}
  /* some trees keep a thick branch at head height: duck, or it will put you on your back */c.limbs=[];for(const t of c.trees){if(t.r<.22||t.sp==1||t.sp==5||t.sp==12||hsh(t.i,t.j,61)>.13)continue;const a=hsh(t.i,t.j,62)*TAU,l=1.5+hsh(t.i,t.j,63)*1.5,x=t.x+sin(a)*t.r*.7,z=t.z+cos(a)*t.r*.7,ex=x+sin(a)*l,ez=z+cos(a)*l,h=1.42+hsh(t.i,t.j,64)*.35;const y=max(terrainH(x,z),terrainH(ex,ez))+h;if(y-min(terrainH(x,z),terrainH(ex,ez))>2.3)continue;const b={x,y,z,a,l,ex,ez,tree:t};b.id=rkey({x:(x+ex)/2,z:(z+ez)/2});if(!GONE.has(b.id))c.limbs.push(b)}
  /* rocks, logs and stepping stones in the rivers (35-rivers) */{const w=riverChunk(cx,cz);if(w){for(const q of w.rocks){c.rocks.push(q);c.ymax=max(c.ymax,q.y+q.k[1]);c.ymin=min(c.ymin,q.y)}for(const l of w.logs)c.logs.push(l);if(w.ends.length)c.clogs=[...c.logs,...w.ends]}}
+ rimChunk(c);/* the broken lip of the cliff at the end of the world (21b-rim) */
  c.br=treeBranches(c);
  c.rocks=c.rocks.filter(q=>!GONE.has(rkey(q)));chunks.set(k,c);return c}
 const GONE=new Set(),rkey=r=>round(r.x*20)+'_'+round(r.z*20);
@@ -139,6 +140,6 @@ function terrainMesh(c,n){const w=n+3,st=CH/n,W=w+2,ox=c.cx*CH,oz=c.cz*CH,H=new 
 const tiles=new Map(),TL=16;
 function tile(tx,tz){const k=tx*8192+tz;let t=tiles.get(k);if(t){t.use=chunkClock;return t}const r=rng((hsh(tx,tz,60)*4e9)>>>0),o=[];const n=15,c=TL/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx*TL+(i+r())*c,z=tz*TL+(j+r())*c,a=r(),b=r(),yw=r()*TAU,d=n2(x/13+7,z/13),e=n2(x/22,z/22+30);let ty=-1,s=1;const[g]=a<.9?regionAt(x,z):[reg(0,0)];const st=structAt(x,z);if(st){const[u,w]=toLoc(st,x,z);if(HOUSE[st.t]&&abs(u)<HOUSE[st.t].w+.4&&abs(w)<HOUSE[st.t].l+.4||st.t=='wreck'&&abs(u)<1.1&&abs(w)<2.4||st.t=='camp'&&hypot(u-1,w)<3)continue}
   const open=RT[g.t].clr>30;if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=.7+b*.8}else if(a>.945){ty=4;s=.06+b*.16}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
-  if(ty<0)continue;if(rimDist(x,z)>-2||waterAt(x,z)!=null)continue;{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?.0:.02),z,s,q,b])}
+  if(ty<0)continue;const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-34,-7,re)*.93){if(b>.4)continue;ty=4;s=.05+b*.75}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?.0:.02),z,s,q,b])}
  t={o,use:chunkClock};tiles.set(k,t);return t}
 
