@@ -460,6 +460,10 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **150.** and knock these out in whatever fashion is the most efficient, preferably the ones that are most important to gameplay and interaction stuff, get those out first. The ones that are going to take longer, kind of push to the back burner, or even pause if they're not going to be possibly done today or tomorrow.
 
+**151.** And then also make sure that you can completely go in settings and turn off chats completely. Like if you don't want to see anybody's chats or hear anybody's voices, turn them off. Make sure family friendly mode has another setting with it that'll censor the chat. Just try to make things really good.
+
+**152.** And also make sure for Hunt the Monster, when you're setting that game up, you get to decide what people start with, and everyone should start with whatever power weapon they selected. Everybody should be set to a power weapon by default, so nobody's getting in there with no guns or whatever. Make sure your character, if you haven't set him up, starts with everything randomly assigned, and then all you can do is reassign him different things so that he's always prepped for whatever game mode.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
