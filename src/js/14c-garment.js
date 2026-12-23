@@ -234,7 +234,7 @@ function* tentMesh(o, F, opt) {
     out[v] = obV(o, back(q), nr, W, B, mb[v][0] ?? -1, opt.mat, tip, vr, Aa[v] / TAU, f, 1);
     inn[v] = obV(o, back(madd(q, n, -th)), mul(nr, -1), W, B, mb[v][0] ?? -1, opt.mat, tip, 1, Aa[v] / TAU, f, .55);   // vr 1: the inside (the cloak's foil)
     o.mB.set(out[v], mb[v]); o.mB.set(inn[v], mb[v]);
-    if (rw <= r0) root = back(q); else { const h = [...sub(back(q), root), (rw - r0) / (NR - 1 - r0)]; o.hg.set(out[v], h); o.hg.set(inn[v], h) }
+    if (rw <= r0) root = back(q); else { const h = [...sub(back(q), root), (rw - r0) / (NR - 1 - r0)]; o.hg.set(out[v], h); o.hg.set(inn[v], [h[0], h[1], h[2], -max(h[3], .01)]) }
     { const c = floor(v / NR), r = v % NR; if (r > 0 && r < NR - 1 && (!open || c > 0 && c < C - 1)) o.cv.add(out[v]) }   // the covering surface, not its edges
   }
   /* 5. the cloth, its inside, and the edges that join them (hem, neckline, the opening's sides) */

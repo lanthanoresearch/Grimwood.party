@@ -130,8 +130,9 @@ function drapeAt(F, i) {
 const bodyP = (F, i) => [F.P[i * 3], F.P[i * 3 + 1], F.P[i * 3 + 2]], bodyN = (F, i) => [F.N[i * 3], F.N[i * 3 + 1], F.N[i * 3 + 2]];
 
 /* ---------- a small mesh in the character vertex layout ---------- */
-function obNew() { return {p: [], n: [], w: [], b: [], m: [], mat: [], tip: [], vr: [], d: [], ao: [], ix: [], hg: new Map(), cv: new Set(), under: new Uint8Array(HUM.nv)} }
+function obNew() { return {p: [], n: [], w: [], b: [], m: [], mat: [], tip: [], vr: [], d: [], ao: [], ix: [], hg: new Map(), br: new Map(), cv: new Set(), under: new Uint8Array(HUM.nv)} }
 /* hg: vertex -> [the way from the point it hangs from to it, at rest (x, y, z), how far down the piece it is (0..1)] (13b-hang) */
+/* br: vertices of a scarf that are not to be held in front of what is behind them (0..1: how much of that is taken back; charVS `back`) */
 /* under: which of the body's vertices lie under the cloth, and what kind of cloth (14d-cover COV_M: 1 close-fitting: the body is cut away there) */
 /* cv: the vertices of surfaces that cover the body (their normals face away from it): the fit test (scripts/test-outfit-fit.mjs) checks no skin comes out through them */
 /* w, b: four weights (0..255) and bones; ms: the body vertex whose shape morphs it shares (-1 none) */
@@ -172,6 +173,7 @@ function obBytes(o) {
     u8[q + 20 + top] += 255 - s;   // what rounding left over, to the biggest (a zero would wrap round to 255 and fling the vertex away)
     u8[q + 40] = clamp(o.d[i * 2]) * 255; u8[q + 41] = clamp(o.d[i * 2 + 1]) * 255;
     const hg = o.hg.get(i); if (hg) hangBytes(i8, u8, q, hg);
+    if (o.br.has(i)) u8[q + 39] = clamp(o.br.get(i)) * 255;
     const mb = o.mB && o.mB.get(i);
     if (mb) { for (let k = 0; k < 15; k++) { let t = 0; for (const j of mb) t += s16[j * 15 + k]; m16[i * 15 + k] = round(t / mb.length) } }   // a blend of several body vertices' shapes (five int16 xyz morphs)
     else if (o.m[i] >= 0) mor.set(src.subarray(o.m[i] * 30, o.m[i] * 30 + 30), i * 30);
@@ -215,7 +217,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
   /* what it covers: the body it is made on, and what its hanging hem hangs over */
   const hm = opt.hem; let y0 = 9; if (hm) for (let i = 0; i < nv; i++) if (T[i] > 0 && hm.test(i)) y0 = min(y0, FP[i * 3 + 1]);
   for (let i = 0; i < nv; i++) {
-    if (T[i] > 0) o.under[i] = max(o.under[i], opt.open || hm && FP[i * 3 + 1] < y0 + .5 ? 3 : 1);
+    if (T[i] > 0) o.under[i] = max(o.under[i], opt.kind && opt.kind(i) || (opt.open || hm && FP[i * 3 + 1] < y0 + .5 ? 3 : 1));
     else if (hm && FP[i * 3 + 1] < y0 + .02 && FP[i * 3 + 1] > y0 - hm.len && F.arm[i] < .1 && F.hand[i] < .02) {
       o.under[i] = 3;
     }
@@ -324,10 +326,18 @@ function* bodyLayer(o, F, tris, sel, opt) {
       }
       /* over the seat a coat is one piece of cloth: a leg swung back takes all of it along, not its own half */
       for (let j = 0; j < M; j++) {
-        const v = map[own[j]], k = .75 * EK[j] * smooth(1.08, .98, X[j * 3 + 1]) * smooth(.05, -.05, X[j * 3 + 2]); if (k <= 0) continue;
-        const W = [], B = []; let l = 0, r = 0; for (let t = 0; t < 4; t++) { const w = o.w[v * 4 + t], b = o.b[v * 4 + t]; if (b == 11) l += w; else if (b == 14) r += w; else if (w > 0) { W.push(w); B.push(b) } }
-        if (l + r <= 0) continue; const m = (l + r) / 2, t4 = (l + r + W.reduce((a, x) => a + x, 0) - (W[2] || 0)) / 255; W.unshift(lerp(l, m, k), lerp(r, m, k)); B.unshift(11, 14);
-        for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = (W[t] || 0) / t4; o.b[v * 4 + t] = B[t] || 0 }
+        if ((j & 255) == 0 && outLate()) yield;
+        const v = map[own[j]], k = EK[j] * smooth(1.08, .98, X[j * 3 + 1]) * smooth(.05, -.05, X[j * 3 + 2]); if (k <= 0) continue;
+        /* the bones and the shape changes of all the seat under it, from hip to hip: on a rounder body or in a crouch the
+           cloth goes out as a whole, not less in the middle, where the body itself does */
+        const L = []; for (const dx of [-.07, -.035, 0, .035, .07]) for (const [, b] of garNear(GR, [X[j * 3] + dx, X[j * 3 + 1], X[j * 3 + 2]], 3)) L.push(b);
+        const W0 = [0, 1, 2, 3].map(t => o.w[v * 4 + t] / 255), B0 = [0, 1, 2, 3].map(t => o.b[v * 4 + t]), mix = [[1 - k, W0, B0]];
+        for (const b of L) { const [w, bb] = bodyWB(F, b); mix.push([k / L.length, w.map(x => x / 255), bb]) }
+        if (k > .2) o.mB.set(v, L);
+        const [w, b] = wbMix(mix), l = w.reduce((a, x, t) => a + (b[t] == 11 ? x : 0), 0), r = w.reduce((a, x, t) => a + (b[t] == 14 ? x : 0), 0);
+        let W = w, B = b; if (l + r > 0) {/* and a leg swung back takes all of it along, not its own half */
+          const m = (l + r) / 2, o2 = [0, 1, 2, 3].filter(t => b[t] != 11 && b[t] != 14 && w[t] > 0).slice(0, 2); W = [lerp(l, m, .75 * k), lerp(r, m, .75 * k), ...o2.map(t => w[t])]; B = [11, 14, ...o2.map(t => b[t])] }
+        const s = W.reduce((a, x) => a + x, 0) / 255; for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = (W[t] || 0) / s; o.b[v * 4 + t] = B[t] || 0 }
       }
       if (outLate()) yield;
     }
@@ -362,6 +372,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
         if (r0 < r) q = [sin(a0) * r, q[1], cz + cos(a0) * r];
         rp = max(r, r0);
       }
+      { const mb = o.mB && o.mB.get(map[i]); if (mb) o.mB.set(o.mat.length, mb) }   // the shape changes of the edge it is sewn to, all the way down
       /* it goes with the edge it is sewn to, and falls from there over the thighs, as one piece of cloth (13b-hang) */
       o.hg.set(o.mat.length, [...sub(q, p), f]);
       c.push(obV(o, q, norm([h[0], hem.flare * .7, h[2]]), w, b, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f)); if (j < R) o.cv.add(c[c.length - 1]);
@@ -497,13 +508,23 @@ function scarfMesh(o, F, E, out) {
   const at = (k, r) => v0_ + (k % SEG) * ROWS + r;
   for (let k = 0; k < SEG; k++) for (let r = 0; r < ROWS - 1; r++) { const A = at(k, r), B = at(k + 1, r), C = at(k, r + 1), D = at(k + 1, r + 1); o.ix.push(A, B, D, A, D, C) }
   obNormals(o, v0_, i0_);
-  /* skinned like the skin under it, a patch at a time; of the head it takes only a part, so a turned face slides in it */
+  /* skinned like the skin under it, a patch at a time; of the head it takes only a part, so a turned face slides in it.
+     Both the bones and the shape changes are evened out round the neck: taken point by point from under the jaw, where a
+     finger's width lies between the throat and the chin, single points of the upper edge came up through the skin */
+  const near = [], WD = [];
   for (let k = 0; k < SEG; k++) for (let r = 0; r < ROWS; r++) {
-    const v = at(k, r), a = k / SEG * TAU - PI, y = o.p[v * 3 + 1], q = [sin(a) * nk[k], y, envCz(EN, y) + cos(a) * nk[k]], L = nearMs(F, q, 14); if (!L.length) continue;
-    const [W, B] = wbMix(L.map(i => { const [w, b] = bodyWB(F, i); return [1 / L.length, w, b.map(x => x == 17 ? 4 : x == 5 || x == 8 ? 2 : x)] })), hd = B.indexOf(4);
-    if (hd >= 0) { const w = W[hd] * .55; W[hd] -= w; let nn = B.indexOf(3); if (nn < 0) { nn = W.indexOf(min(...W)); if (nn == hd) nn = (hd + 1) % 4; const z = B.indexOf(2); if (z >= 0 && z != nn) W[z] += W[nn]; W[nn] = 0; B[nn] = 3 } W[nn] += w }
-    const t = W.reduce((s, x) => s + x, 0) || 1; for (let j = 0; j < 4; j++) { o.w[v * 4 + j] = W[j] / t * 255; o.b[v * 4 + j] = B[j] }
-    (o.mB = o.mB || new Map()).set(v, L);
+    const v = at(k, r), a = k / SEG * TAU - PI, y = o.p[v * 3 + 1], q = [sin(a) * nk[k], y, envCz(EN, y) + cos(a) * nk[k]], L = nearMs(F, q, 14), D = new Float32Array(5); near.push(L); WD.push(D);   // D: chest, neck, head, back, the rest (to the chest)
+    for (const i of L) { const [w, b] = bodyWB(F, i); for (let j = 0; j < 4; j++) if (w[j]) D[b[j] == 3 ? 1 : b[j] == 4 || b[j] == 17 ? 2 : b[j] == 1 ? 3 : b[j] == 2 ? 0 : 4] += w[j] / 255 / L.length }
+    D[0] += D[4]; D[4] = 0; const h = D[2] * .55; D[2] -= h; D[1] += h;
+    if (!L.length) D[1] = 1;
+  }
+  for (let k = 0; k < SEG; k++) for (let r = 0; r < ROWS; r++) {
+    const v = at(k, r), D = [0, 0, 0, 0], L = []; let t = 0;
+    for (let dk = -4; dk <= 4; dk++) for (let dr = -2; dr <= 2; dr++) { const rr = r + dr; if (rr < 0 || rr >= ROWS) continue; const q = ((k + dk + SEG) % SEG) * ROWS + rr, w = (5 - abs(dk)) * (3 - abs(dr)); t += w; for (let j = 0; j < 4; j++) D[j] += WD[q][j] * w; if (!dr && !(dk % 2)) L.push(...near[q]) }
+    const s = D[0] + D[1] + D[2] + D[3] || 1; [2, 3, 4, 1].forEach((b, j) => { o.w[v * 4 + j] = D[j] / s * 255; o.b[v * 4 + j] = b });
+    if (L.length) (o.mB = o.mB || new Map()).set(v, L);
+    /* its upper edge lies in the hollow under the jaw: held in front of the clothes, not of the throat */
+    o.br.set(v, smooth(.7, .95, r / (ROWS - 1)) * smooth(.3, .6, front(k / SEG * TAU - PI)));
   }
   const at_ = a => lo[round((a + PI) / TAU * SEG) % SEG];
   /* the ends: wide flat knit lying on the chest or the back, hanging from under the lower roll */
@@ -599,7 +620,9 @@ function* outfitGen(A, fine) {
   const torso = i => F.hand[i] < .05 && F.head[i] < .5;
   const sleeve = (i, to) => F.arm[i] < .5 || F.aT[i] < to;
   /* the jacket painted on the body, and all of the neck's foot (its own open collar left holes at the collarbones) */
-  const jac = i => F.fJ[i] > -.004 || F.P[i * 3 + 1] > 1.36 && F.P[i * 3 + 1] < (hypot(F.P[i * 3], F.P[i * 3 + 2] - .01) > .08 ? 1.56 : 1.5);
+  /* (under a scarf the nape is the scarf's: the jacket's edge came out above it) */
+  const nape = i => A.sc && F.P[i * 3 + 1] > 1.515 && F.P[i * 3 + 2] < -.015 && abs(F.P[i * 3]) < .075;
+  const jac = i => !nape(i) && (F.fJ[i] > -.004 || F.P[i * 3 + 1] > 1.36 && F.P[i * 3 + 1] < (hypot(F.P[i * 3], F.P[i * 3 + 2] - .01) > .08 ? 1.56 : 1.5));
   const y = i => F.P[i * 3 + 1], nz = i => F.N[i * 3 + 2];
   const bottom = (yy) => i => y(i) < yy && F.arm[i] < .3;
   /* (with a scarf on there is no collar or bound neckline: the scarf lies there, and in a bent neck they came up through it) */
@@ -643,9 +666,9 @@ function* outfitGen(A, fine) {
     void T; yield;
     const cl = [...o.cv]; if (!A.sc) yield* rideOn(o, col(21, .04, .05, .03, .01), cl);
   } else if (ol == 7) {/* hi-vis vest: straps over the shoulders, deep arm holes, a V neck, hanging loose off the chest */
-    const zz = i => F.P[i * 3 + 2], ax = i => abs(F.P[i * 3]), vneck = i => zz(i) > .0 ? y(i) > 1.3 + ax(i) * 2.3 : y(i) > 1.455 && ax(i) < .075;
+    const zz = i => F.P[i * 3 + 2], ax = i => abs(F.P[i * 3]), vneck = i => zz(i) > .0 ? y(i) > 1.335 + ax(i) * 2 : y(i) > 1.455 && ax(i) < .075;
     yield* bodyLayer(o, F, tris, i => (F.arm[i] < .26 || y(i) > 1.28 && ax(i) < .165 && F.arm[i] < .8) && F.hand[i] < .01 && F.head[i] < .3 && F.neck[i] < .5 && y(i) > .945 && !vneck(i) ? .01 : 0,
-      {mat: 20, smooth: 8, rim: .4, open: 1, env: boxOf(F, ER), envK: i => smooth(1.46, 1.36, y(i)) * (1 - smooth(.12, .26, F.arm[i])) * smooth(.175, .15, ax(i) - (y(i) < 1.28 ? 9 : 0)), envT: 1.3,
+      {mat: 20, smooth: 8, rim: .4, open: 1, kind: i => y(i) > 1.4 ? 5 : 0, env: boxOf(F, ER), envK: i => smooth(1.46, 1.36, y(i)) * (1 - smooth(.12, .26, F.arm[i])) * smooth(.175, .15, ax(i) - (y(i) < 1.28 ? 9 : 0)), envT: 1.3,
         hem: {test: bottom(1.0), y: .95, len: .03, flare: .02, rows: 1, loose: .06, ease: .015}});
   }
   yield;

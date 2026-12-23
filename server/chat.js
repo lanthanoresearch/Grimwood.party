@@ -2,7 +2,7 @@
 //
 // What the server does, and what it never does:
 // - Game chat ({t:'chat'}) is passed from one player to the others in the same game and forgotten at once: nothing
-//   is written down, so when the game goes away its chat is gone. In a night the dead talk only to the dead (the
+//   is written down, so when the game goes away its chat is gone. In a night the dead say nothing (the
 //   host's 'lob' says who is dead), and the monsters neither chat nor read the hunters (owner msg 94: their roar is
 //   their only voice; 'go' and the host's 'lob' say who plays a monster). Only adults take part (the account's age, set by
 //   the age question; see social.js), blocked people never reach each other, and personal details (phone numbers,
@@ -95,14 +95,12 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (!piiFind) return err('off');
     const p = piiFind(x);
     if (p) return err('pii', {k: p.k});
-    let k = m.k === 'dead' ? 'dead' : m.k === 'team' ? 'team' : 'all';
-    // in a night the host says who is dead (r.dead, from 'lob'): what the dead say reaches only the dead, whatever
-    // their page claims, so a changed page cannot let the living read it
-    const dead = r.meta && r.meta.ph === 'night' && r.dead ? r.dead : null;
-    if (dead && dead.has(ws.id)) k = 'dead';
+    // in a night the host says who is dead (r.dead, from 'lob'): they say nothing until it is over, whatever their page claims
+    if (r.meta && r.meta.ph === 'night' && r.dead && r.dead.has(ws.id)) return err('dead');
+    const k = m.k === 'team' ? 'team' : 'all';
     const out = JSON.stringify({t: 'chat', from: ws.id, code: r.code, x, k, n: m.n, at: Date.now()});
     let got = 0;
-    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c) && !(k === 'dead' && dead && !dead.has(c.id))) { send(c, out); got++; }
+    for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c)) { send(c, out); got++; }
     if (!recent.has(r.code)) recent.set(r.code, new Map());
     recent.get(r.code).set(ws.id, ws.acc);
     send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got});

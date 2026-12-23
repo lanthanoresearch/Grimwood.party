@@ -36,8 +36,8 @@ Built and tested; see each file's header for the details.
 - Age: `src/js/96a-age.js` (asked once after the warning; minors keep only the month they turn 18 (stored as the 1st of
   the month after it, so never the birthday or its day); the account keeps the
   stricter answer; `acct` op `age` in `server/social.js`). Settings > Voice and chat shows it; a minor cannot change it.
-- Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, the dead talk to
-  the dead), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
+- Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, nothing from the
+  dead until it is over: owner msg 132), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
 - Personal details: `piiFind` in `src/js/71-filter.js` (phone numbers incl. spelled-out digits, emails incl. "at/dot",
   street addresses, postcodes, links, handles on other apps); `scripts/test-filter.mjs`.
 - Friend messages, end to end encrypted: `src/js/96c-dm.js` (ECDH P-256 per device, AES-GCM, kept on the device;
@@ -46,7 +46,7 @@ Built and tested; see each file's header for the details.
   forest/room/cave echo, push to talk on B or the mic button, open mic with a noise-following gate, per-person volume
   and mute, the echo-cancel loopback). Rules: living hunters are heard from where they stand by the living hunters
   and the dead near them; the creature is not a voice participant (it neither hears the hunters nor is heard by
-  them; it talks only to another creature); the dead only by the dead; in the lobby and on the results everyone,
+  them; it talks only to another creature); the dead by nobody until it is over; in the lobby and on the results everyone,
   plainly. Voice keeps going while the page is only out of focus (alt-tab, the notification shade), stops when the
   page is hidden, and comes back with the page even on the pause screen (`src/js/97-life.js`). A connection that
   will not come up says why (a toast once, and the Voice tab while it lasts).
@@ -56,7 +56,7 @@ Built and tested; see each file's header for the details.
   night; Settings > Voice and chat).
 - TURN: `deploy/turnserver.conf`, `deploy/install-turn.sh` (run by `deploy/install.sh` every time, so the live server
   sets it up on its next installer update; `TURN=0` skips it), `deploy/TURN.md`.
-- Safety on the server: in a night the dead's chat reaches only the dead (the host's `lob` lists who is dead); reports
+- Safety on the server: in a night the dead are refused (the host's `lob` lists who is dead); reports
   are read with `node server/reports.mjs`, and `ban <account>` keeps someone out of game chat and voice. Block and
   Report sit in plain sight: tap a name in the chat, or the People tab (Voice for adults) with Block and Report on
   each row for anyone under 18.
