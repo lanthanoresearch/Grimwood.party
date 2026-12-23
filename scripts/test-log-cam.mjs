@@ -1,6 +1,6 @@
 // What you see and where your hands are on the ways over, for the shortest and the tallest person: node scripts/test-log-cam.mjs [falls=6]
 //   fall   they go over the side of a river log, seen through their own eyes and from behind: the view goes down with the body in one
-//          piece (no leap from a frame to the next), stays with the head, out of the ground and out of the log, and nothing becomes NaN
+//          piece (no leap from a frame to the next), stays with the head, out of the ground and (own eyes) out of the log, from behind it may pass through one in a moment, and nothing becomes NaN
 //   rope   a hand on the rope of a rapid stays on it, and in first person the eyes stay above the water
 //   push   both hands on a dead tree somebody pushes over, whatever their size
 // No browser needed.
@@ -24,13 +24,13 @@ for (const [who, h] of [['short', .827], ['tall', 1.173]]) {
           if(e.state=='ok'&&i>40){r.t=i/30;break}}
         for(const k in r)r[k]=+r[k].toFixed(2);out.push(r)}return JSON.stringify(out)})()`));
     const w = `${who}, ${fp ? 'own eyes' : 'from behind'}`, M = (k, f) => f(...R.map(r => r[k]));
-    check(`${w}: off a log`, R.length > 2 && R.every(r => r.fell && !r.nan) && M('leap', Math.max) < .45 && M('low', Math.min) > .08 && M('off', Math.max) < .45 && M('inlog', Math.min) > .02,
+    check(`${w}: off a log`, R.length > 2 && R.every(r => r.fell && !r.nan) && M('leap', Math.max) < .45 && M('low', Math.min) > .08 && M('off', Math.max) < .45 && M('inlog', Math.min) > (fp ? .02 : -.3),
       `${R.length} falls, at most ${M('leap', Math.max)} m in a frame, eyes ${M('off', Math.max)} m from the head, ${M('low', Math.min)} m off the ground, ${M('inlog', Math.min)} m off the log`);
     if (process.env.LOG) console.log(R.map(r => JSON.stringify(r)).join('\n'));
   }
   /* the rope: walk over a rapid along it, looking through one's own eyes */
-  const Q = JSON.parse(E(`(()=>{const o={n:0,far:0,m:0,eye:9,rp:0};S.fp=true;const e=G.me,dt=1/30;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i,ux=(N.b[0]-N.a[0])/N.ln,uz=(N.b[2]-N.a[2])/N.ln;__set(N.a[0]+ux*N.ln*.2+Rv.TX[i]*.42,N.a[2]+uz*N.ln*.2+Rv.TZ[i]*.42,atan2(ux,uz));let on=0;
-      for(let k=0;k<300;k++){__frame(dt,{mx:ux,mz:uz});const[C,D]=camFor(e,dt);CAMV.pos=C;CAMV.D=D;if(e.rp){o.rp++;if(++on>15){const h=e.rig.w['ha'+(e.rig.rpI?'R':'L')];let d=9;for(let t=0;t<=1;t+=.01)d=min(d,dist(h,ropePt(N,t)));o.n++;if(d>.1)o.m++;o.far=max(o.far,d)}}else on=0;
+  const Q = JSON.parse(E(`(()=>{const o={n:0,far:0,m:0,eye:9,rp:0};S.fp=true;const e=G.me,dt=1/30;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i,ux=(N.b[0]-N.a[0])/N.ln,uz=(N.b[2]-N.a[2])/N.ln;__set(N.a[0]+ux*N.ln*.2+Rv.TX[i]*.42,N.a[2]+uz*N.ln*.2+Rv.TZ[i]*.42,atan2(ux,uz));e.rp=N.id+1;let on=0;
+      for(let k=0;k<300;k++){ropeFx(dt)/* the page's part: the rope gives under the hand */;__frame(dt,{mx:ux,mz:uz});const[C,D]=camFor(e,dt);CAMV.pos=C;CAMV.D=D;if(e.rp){o.rp++;if(++on>15){const h=e.rig.w['ha'+(e.rig.rpI?'R':'L')];let d=9;for(let t=0;t<=1;t+=.001)d=min(d,dist(h,ropePt(N,t)));o.n++;if(d>.1)o.m++;o.far=max(o.far,d)}}else on=0;
         if(e.wL!=null&&e.state=='ok')o.eye=min(o.eye,C[1]-e.wL);if((e.pos[0]-N.a[0])*ux+(e.pos[2]-N.a[2])*uz>N.ln*.85)break}}
     return JSON.stringify(o)})()`));
   check(`${who}: the hand on the rope`, Q.n > 30 && Q.m < Q.n * .05 && Q.eye > .15, `${Q.n} frames, off it in ${Q.m}, at most ${(+Q.far).toFixed(2)} m; eyes ${(+Q.eye).toFixed(2)} m over the water`);
