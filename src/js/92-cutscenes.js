@@ -150,7 +150,7 @@ const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody le
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
-  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they went back into the trees.' : '. Then it went back into the trees.' : two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
   if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }

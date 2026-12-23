@@ -9,7 +9,6 @@
   <p class="byline">A game by LanTHANZero</p>
   <nav class="mnav" aria-label="Main menu">
    <button class="big" id="bPlay">Play</button>
-   <button class="sm qp" id="bQuick" hidden><span>Quick play</span><small id="bQuickS">The open woods</small></button>
    <div class="mrow">
     <button class="sm ico" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
     <button class="sm ico" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share game</span></button>
@@ -57,7 +56,8 @@
  <div id="pChoose" class="pv">
   <header class="vh"><button class="back" id="bPB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Play</h2><button class="txt" id="bHist">Past nights</button></header>
   <button class="big" id="bBack2" hidden>Go back to your night</button>
-  <button class="choice pub" id="cPub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 7 11h3l-4 6h5v4h2v-4h5l-4-6h3z"/></svg><b>The open woods</b><span id="cPubS">Always open. Tasks, AI and whoever turns up.</span><i class="go" aria-hidden="true">Jump in</i></button>
+  <!-- the public game: what is on, how long still, who is in, and what comes next (94e-public) -->
+  <button class="choice pub" id="cPub"></button>
   <div class="choices">
    <button class="choice" id="cCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Create a game</b><span>Pick the rules. Friends join with a code.</span></button>
    <button class="choice" id="cJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6"/></svg><b>Join with a code</b><span>Type the four letters a friend gives you.</span></button>
@@ -72,6 +72,11 @@
   <input type="text" id="codeIn" maxlength="4" placeholder="----" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
   <div id="jn" class="jn" role="status" aria-live="polite"></div>
   <button class="big" id="bJoin">Join</button>
+ </div>
+ <!-- on the way into a game picked from a list, a friend or a link: which game, and how it is going (94d-join-go) -->
+ <div id="pGo" class="pv" hidden>
+  <header class="vh"><button class="back" id="bGoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button></header>
+  <div class="gobox"><h2 id="goT"></h2><p class="dim" id="goM"></p><div class="gobar" aria-hidden="true"><i></i></div><div id="goJn"></div><button class="sm" id="bGoL">Open games</button></div>
  </div>
  <div id="pOpen" class="pv" hidden>
   <header class="vh"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Open games</h2><button class="sm ico" id="bRef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></svg><span>Refresh</span></button></header>
@@ -98,9 +103,11 @@
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <section class="osec" id="mapsec"><h3>The game</h3>
-    <div class="f" id="modeRow"><span>Mode</span><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Classic<small>Survive it</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
+    <div class="f" id="modeRow"><span>Mode</span><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
     <p class="mapd" id="modeD"></p>
-    <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button><button data-v="0">No limit</button></div></div>
+    <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
+    <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
+    <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
     <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map">
      <button data-v="0"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 27 10 9l5 18zM13 27l6-21 6 21zM22 27l5-17 5 17zM30 27l6-20 6 20zM39 27l4-13 4 13z"/></svg><span>Deep Forest</span></button>
      <button data-v="1"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 27 9 10l5 17zM12 27l5-15 5 15zM36 27l5-17 5 17z"/><path class="ln" d="M23 27v-6l4.5-4 4.5 4v6M2 27.5h44"/></svg><span>Woodland</span></button>
@@ -109,12 +116,25 @@
      <button data-v="4"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="ln" d="M2 27.5h44M3 22h21M3 17h21M6 14v13M14 14v13M22 14v13M29 27v-9l6.5-5 6.5 5v9M33 27v-5h5v5"/></svg><span>Farmland</span></button>
     </div></div>
     <p class="mapd" id="mapD"></p>
+    <!-- one amount for everything; each its own under Advanced options (then: Own mix) -->
+    <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x" hidden>Own mix</button></div></div>
    </section>
    <section class="osec" id="psec"><h3>Who plays</h3>
     <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
-    <div class="f"><span>Monsters</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <div class="f"><span id="whoL">Who is the monster</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>Bots take places: a game full of bots cannot be joined</small></span><i></i></button>
+   </section>
+   <!-- everything about the monster itself, and only here -->
+   <section class="osec" id="monsec"><h3>The monster</h3>
+    <div class="f"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
+    <div class="f"><span>How many</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
+    <button class="sm mmb" id="bMon" aria-expanded="false" aria-controls="monMore"><span id="monSum"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="monMore" hidden>
+    <div class="f"><span>Strength</span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
+    <p class="fhint" id="toughH"></p>
+    <div class="f"><span>It wakes</span><div class="seg" id="sWake"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
+    <div class="f" id="hardRow"><span>Played by AI</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
+    <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
+    </div>
    </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
@@ -154,24 +174,18 @@
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>
     <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/></svg>Changing</button><button data-v="1"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5zM17 4v3M15.500 5.500h3"/></svg>Clear</button><button data-v="2"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 14zM8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/></svg>Rain</button><button data-v="3"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13M12.500 11l-3 5h4l-2.500 5"/></svg>Storm</button><button data-v="4"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/></svg>Fog</button></div></div>
-    <div class="f"><span>The monster wakes</span><div class="seg" id="sWake"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
-    <div class="f"><span>AI monster</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
-    <div class="f"><span>Monster toughness</span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
-    <p class="fhint" id="toughH"></p>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
-   <section class="osec"><h3>Places in the woods</h3><p class="osd">Houses, barns, old cars, lamp posts and camps</p>
-    <div class="f"><span>How many</span><div class="seg" id="sObj"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Many</button><button data-v="3">Lots</button></div></div>
+   <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->
+   <section class="osec" id="amtsec"><h3>How much of everything</h3>
+    <div id="amts"></div>
    </section>
    <section class="osec"><h3>Rules</h3>
     <button class="tog" id="tFF">Friendly fire<i></i></button>
     <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
-    <button class="tog" id="tMnv">The monster can see heat<i></i></button>
     <div class="f"><span>What people start with</span><div class="seg" id="sKit"><button data-v="0">Anything</button><button data-v="1">No guns</button><button data-v="2">Basics</button><button data-v="3">Torch only</button></div></div>
    </section>
    <section class="osec"><h3>Things to find</h3>
-    <div class="f"><span>How many</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>
-    <div class="f"><span>Ammunition</span><div class="seg" id="sAmmo"><button data-v="0">None</button><button data-v="1">Scarce</button><button data-v="2">Normal</button><button data-v="3">Plenty</button></div></div>
     <div id="opts"></div>
    </section>
   </div>

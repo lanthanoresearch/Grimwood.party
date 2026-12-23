@@ -65,9 +65,9 @@ layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
 out vec4 o;
 #endif
 ${LIT}${TBN}
-void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:vS*3.7);vec4 A;
+void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 corn, 34 dry stalks (20b) */vec2 u=vU+(fo?0.:vS*3.7);vec4 A;
 #ifdef DEPTH
- if(fo){if(texture(uA,vec3(u,l)).a<.4)discard;}
+ if(fo){if(texture(uA,vec3(u,l>33.5?8.:l>32.5?21.:l)).a<.4)discard;}
 #else
  vec3 N=normalize(vN),gN=N;float R=.8,ao=vA.x,sp=.04,sh_=0.;/* how wet it shines */vec3 alb;float al=1.;
  #ifndef BAKE
@@ -81,11 +81,11 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
  o1=vec4(0);
  #endif
  return;}}
- else if(l>31.5){/* thin ice on still water (88d): ragged at the edge, white where it is thick or cracked, dark as the water where it is clear */
+ else if(l>31.5&&l<32.5){/* thin ice on still water (88d): ragged at the edge, white where it is thick or cracked, dark as the water where it is clear */
   float n=texture(uNo,vP.xz*.13+vS).r,m=texture(uNo,vP.xz*.47).r,e=1.-length(vU)+(m-.5)*.7+(n-.5)*.4;if(e<.03)discard;
   float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.12+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.42*c+.3*smoothstep(.12,.03,e),0.,1.);
   alb=mix(vec3(.022,.034,.036),vec3(.17,.2,.215),k*k*.6+k*.2);R=.34;sp=.16;/* (for eyes open to the night: at .4 and a mirror's shine it was the brightest thing in the wood, a hole of white under the moon) */N=normalize(N+vec3(m-.5,0.,n-.5)*.12);}
- else{float ly=l;vec3 tint=vec3(1);if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else{ly=3.;tint=vec3(2.6,2.1,1.1);}}
+ else{float ly=l;vec3 tint=vec3(1);if(l>32.5){ly=l>33.5?8.:21.;if(l>33.5)tint=vec3(2.05,1.6,1.05);}else if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else{ly=3.;tint=vec3(2.6,2.1,1.1);}}
   if(ly==2.&&rimStone(vP.xz,.7)>.3)ly=20.;/* broken off the same rock as the rim, and as dark (21b) */
   A=texture(uA,vec3(u,ly));vec4 n=texture(uN,vec3(u,ly));alb=A.rgb*A.rgb*tint;
   #ifndef BAKE
@@ -127,6 +127,9 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
 }`;
 const TVS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=3)in vec4 aE;uniform mat4 uVP;uniform vec3 uCam;uniform float uFar;out vec3 vP,vN;out float vAO;void main(){vec3 P=aP;vAO=uFar>0.?1.:aE.x;if(uFar>0.){float d=distance(P.xz,uCam.xz);P.y-=1.5+26.*(1.-smoothstep(uFar,uFar+60.,d));}vP=P;vN=aN;gl_Position=uVP*vec4(P,1.);}`;
 const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW,uFlat;uniform vec4 uBl[8];uniform vec4 uPth[12];${RIM_GLSL}${LIT}${RIM_ROCK}
+#ifndef DEPTH
+${FLD_GLSL}
+#endif
 void main(){
 #ifndef DEPTH
  vec3 G=normalize(vN);vec2 p=vP.xz;vec3 a=texture(uNo,p*.0137).rgb,b=texture(uNo,p*.061).rgb;float D=distance(vP,uCam);
@@ -137,6 +140,7 @@ void main(){
  vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;vec4 h=vec4(n0.b,n1.b,n2.b,n3.b)+w*1.4;float m=max(max(h.x,h.y),max(h.z,h.w))-.28;w=max(h-m,0.)*step(.01,w);w/=dot(w,vec4(1));
  vec3 A=l0.rgb*l0.rgb*w.x+l1.rgb*l1.rgb*w.y+l2.rgb*l2.rgb*w.z+l3.rgb*l3.rgb*w.w;vec4 n=n0*w.x+n1*w.y+n2*w.z+n3*w.w;A*=(.5+.75*a.b)*mix(1.,.5,smoothstep(.7,.4,G.y));{float gr=dot(A,vec3(.35,.45,.2));A=mix(vec3(gr),A,.68)*.8;}vec3 t=vec3(n.xy*2.-1.,0.)*mix(1.25,.5,smoothstep(8.,60.,D));vec3 N=normalize(G+vec3(t.x,0.,t.y)*.95);float R=.88,sp=.045;float ao=n.a;
  float wet=smoothstep(.58,.7,a.b*.7+b.r*.35);R=mix(R,.5,wet*.6);A*=mix(1.,.72,wet);
+ if(uFld.z>0.)fldPaint(p,G,b,l2.rgb*l2.rgb,l1.rgb*l1.rgb,l0.rgb*l0.rgb*vec3(2.3,1.9,1.05),wr,A,N,R);/* ploughed, sown, cut (20b) */
  /* trails, the road and creek banks from the world mask */
  float low=0.;/* trodden ground: water stands there */
  {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
@@ -252,7 +256,7 @@ async function buildAssets(tick){
  MS.tree=O.map((o,i)=>[0,1].map(q=>{const m=(o.f||conifer)(o.seed,q,o);if(!q)SPINE[i]=m.spine;return m.build()}));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
  await tick('Breaking rocks',.45);
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
- MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];
+ MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];fieldMeshes();
  MS.barn=barnMesh().build();MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
  MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();
  await buildCharacters(tick);fenced('wild animals',wilBuild);
@@ -335,7 +339,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  chars(PR.ch,VP,e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),{...LU,uKp:KNEE*env.ex});
  fenced('wild animals',()=>wilDraw(WILM_.P,VP,LU,(x,y,z,r)=>inFr(fr,x,y,z,r),cam,WILD_FAR()));fenced('wild small',wilSmallDraw,VP,LU);
  const use=P=>{gl.useProgram(P.p);setU(P,LU)};
- use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
+ use(PR.te);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);setU(PR.te,{uFar:0,uBl:S.blood,uPth:S.open,...fieldU()});for(const c of vis){gl.bindVertexArray(c.gl.va);gl.drawElements(gl.TRIANGLES,c.gl.n,gl.UNSIGNED_SHORT,0);ST.dc++}
  if(FARM){setU(PR.te,{uFar:Q.R-50});gl.bindVertexArray(FARM.va);gl.drawElements(gl.TRIANGLES,FARM.n,gl.UNSIGNED_SHORT,0)}gl.disable(gl.CULL_FACE);fenced('cliff',()=>rimCliffDraw(LU,cam,fr,S.warm));/* 21c */
  use(PR.st);const a2c=v=>Q.ms&&(v?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE));a2c(1);setU(PR.st,{uMoss:1,uCh:S.bend,uBl:S.blood,uSee:S.see?S.see.p:[0,0,0,0],uSeeK:S.see?S.see.k:[0,0,0]});const nBl=S.blood.findIndex((v,i)=>i%4==3&&!v),blN=nBl<0?8:nBl>>2;for(const b of B)if(!b.sh&&!b.ts){setU(PR.st,{uBlN:b.tree||b.ug?0:blN,uMoss:b.it?0:b.ug?.3:1,uMs:b.mo||0/* less moss: patches of it (22b, 22c) */,uKp:b.it?KNEE*env.ex:0,uFR:b.ug?Q.ug:0,uTreeS:b.tree?1:0,uBend:b.ug?1:0});drawI(b.m,b.o,b.n)}
  use(PR.im);setU(PR.im,{uIA:T(IMP.A,5),uIN:T(IMP.B,6),uIm:IMP.m,uFarT:0});drawI(MS.quad,imO,imN);if(FART&&env.dk<.97){const s=instB;instB=FART.b;setU(PR.im,{uFarT:Q.R-30});drawI(MS.quad,0,FART.n);instB=s}a2c(0);

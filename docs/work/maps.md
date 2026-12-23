@@ -19,6 +19,7 @@ you want? How much of that density do you need?"
    - Meadows: mostly open tall-grass clearings with scattered trees, copses and hedgerows.
    - Mixed: an even mix of the three.
    - Farmland: old fields, fences, orchards and tree lines, with woods between farms.
+     (real fields since stream/mode-rules: `src/js/20b-fields.js`, described in modes.md)
    In every type there are still houses, barns, sheds, broken-down cars, lamp posts, benches, campfires, wells and other places
    scattered everywhere, at a density set by an "Objects" option (Few / Normal / Many / Lots) in the game's advanced options.
    Every map must look great at night and keep the world's current quality; performance must hold on phones (see perf.md).

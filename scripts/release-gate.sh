@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
 MUST="test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
  test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-monster-life test-ach-node test-eyes
- smoke test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-push-quiet test-share test-cust-points test-voice-idle"
+ smoke test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-join-ways test-push-quiet test-share test-cust-points test-voice-idle"
 skip=" "; [ "$1" = must ] && set -- $MUST; [ "$1" = rest ] && { set --; skip=" $(echo $MUST) "; }
 log=$(mktemp -d); only=" $* "
 renice -n -10 -p $$ >/dev/null 2>&1   # ahead of other work on a shared machine, when allowed
@@ -51,12 +51,12 @@ pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles t
   test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs test-outfit-fit \
   test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked \
-  test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-own-hands test-crossings test-log-cam test-weather test-darkness test-end-night test-shaders-node &
+  test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-own-hands test-crossings test-log-cam test-weather test-darkness test-end-night test-shaders-node test-mode-rules test-public-clock test-amounts &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes; who hosts a game, leaving it, handing it over, share links; voice: the
 # microphone only while you talk, silence is cheap
 pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-side-setup test-end-ui test-stats-feel test-push-quiet \
-  shots-hosts test-lobby-host &
+  shots-hosts test-lobby-host test-join-ways &
 wait
 # live sound between three browsers, by itself: with everything else running at once the sound comes late and it is the
 # machine that is measured (RT: the browsers' sound threads go first, as on a real computer; root only, else ignored)

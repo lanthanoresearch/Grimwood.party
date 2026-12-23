@@ -6,7 +6,7 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-23j', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
+  {id: '2026-12-23k', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
     'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
     'Hair and beards grow strand by strand, and the monster has real fur.',
     'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
@@ -14,6 +14,15 @@ const NEWS = [
     'Tap a name to fly down there, look around, and see how it went for them.',
     'You can do that with your past nights too, from your history.',
     'Look down and you see your own body, not the inside of your collar.'
+  ]},
+  {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
+    'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',
+    'The monster has its own part of game setup: who plays it, how strong it is, when it wakes and if it sees heat.',
+    'Choose how many buildings, weapons, bullets, medical things and lights are in the woods.',
+    'The public game always goes on: a new mode, land and weather about every 15 minutes.',
+    'Tap an open game and you are straight in. The code screen only shows when a code is needed.',
+    'Farmland is real farmland, with corn, orchards, pasture and barns.',
+    'Ammo that does not fit in your pouch stays on the ground.'
   ]},
   {id: '2026-12-23i', date: '2026-12-23', title: 'Setting up a game sideways', items: [
     'On a phone held sideways, every choice for your game is in reach. Nothing covers anything.',
