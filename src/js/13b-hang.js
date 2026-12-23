@@ -12,6 +12,7 @@ const HANG = {
   unit: .004,                          // metres per step of the coarse byte of o.hg (13-charshader cA; cC adds the fraction)
   steps: 6, stiff: .35,                // links, and how much each keeps of the way it was cut (its flare)
   arm: .06, capes: [21, 24],           // the arms' radius, for the garments worn over the arms (their materials)
+  hand: .32,                           // how much further than the wrist a forearm reaches: the hand (it pushed out through a cloak)
   thigh: [.118, .106], hz: .022, trunk: [.118, .112],    // the thighs' radius at the hip and the knee, and how far in front of the hip joint their middle is; the trunk's front to back, at the hips and the chest
   tx: .07, ty: [.95, 1.34], tz: .027, off: .012, lift: .012,   // the trunk's two axes; the cloth's distance from all of it, and from the ground
   lining: .006,                        // a piece with an inside of its own (a cape): how far that keeps inside its outside (they lay in one place and showed through each other)
@@ -41,7 +42,7 @@ const hangGLSL = () => {
   float k=length(uB[0][0].xyz),l=L/${f(H.steps)},in_=hg.w<0.?${f(H.lining)}:0.;
   vec3 hl=(uB[11]*vec4(${v3(add(HJ.hiL, [0, 0, H.hz]))},1.)).xyz,kl=(uB[11]*vec4(${v3(HJ.knL)},1.)).xyz,hr=(uB[14]*vec4(${v3(add(HJ.hiR, [0, 0, H.hz]))},1.)).xyz,kr=(uB[14]*vec4(${v3(HJ.knR)},1.)).xyz;
   vec3 al=(uB[0]*vec4(${v3([H.tx, H.ty[0], H.tz])},1.)).xyz,bl=(uB[2]*vec4(${v3([H.tx, H.ty[1], H.tz])},1.)).xyz,ar=(uB[0]*vec4(${v3([-H.tx, H.ty[0], H.tz])},1.)).xyz,br=(uB[2]*vec4(${v3([-H.tx, H.ty[1], H.tz])},1.)).xyz;
-  vec3 ul=(uB[5]*vec4(${v3(mix3(HJ.elL, HJ.shL, .5))},1.)).xyz,ur=(uB[8]*vec4(${v3(mix3(HJ.elR, HJ.shR, .5))},1.)).xyz,el=(uB[5]*vec4(${v3(HJ.elL)},1.)).xyz,wl=(uB[6]*vec4(${v3(HJ.wrL)},1.)).xyz,er=(uB[8]*vec4(${v3(HJ.elR)},1.)).xyz,wr=(uB[9]*vec4(${v3(HJ.wrR)},1.)).xyz;
+  vec3 ul=(uB[5]*vec4(${v3(mix3(HJ.elL, HJ.shL, .5))},1.)).xyz,ur=(uB[8]*vec4(${v3(mix3(HJ.elR, HJ.shR, .5))},1.)).xyz,el=(uB[5]*vec4(${v3(HJ.elL)},1.)).xyz,wl=(uB[6]*vec4(${v3(madd(HJ.wrL, sub(HJ.wrL, HJ.elL), H.hand))},1.)).xyz,er=(uB[8]*vec4(${v3(HJ.elR)},1.)).xyz,wr=(uB[9]*vec4(${v3(madd(HJ.wrR, sub(HJ.wrR, HJ.elR), H.hand))},1.)).xyz;
   if(sc){/* (flat across the whole of a scarf's end: rounding off under one edge of it, it twisted that edge out) */vec3 w=(al-ar)*.35;al+=w;ar-=w;w=(bl-br)*.35;bl+=w;br-=w;}
   float ra=${f(H.thigh[0] + H.off)}*k,rb=${f(H.thigh[1] + H.off)}*k,rt=${f(H.trunk[0] + H.off)}*k,ru=${f(H.trunk[1] + H.off)}*k,rm=${f(H.arm + H.off)}*k;ra-=in_;rb-=in_;rt-=in_;ru-=in_;rm-=in_;
   vec3 dn=normalize(vec3(0.,-1.,0.)+d0*${f(H.stiff)}+vec3(0.,1e-3,0.));x=R;

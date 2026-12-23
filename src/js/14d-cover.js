@@ -54,8 +54,12 @@ function* coverGen(F, under, fine) {
   for (let i = 0; i < nv; i++) {
     const u = under[i]; if (!u) continue;
     const d = max(0, D[i] - s), /* arms are thin; and drawn in between the legs the body would turn inside out */
-      thin = (F.arm[i] > .5 ? .7 : 1) * smooth(.03, .13, hypot(F.P[i * 3], (F.P[i * 3 + 1] - .86) * .8));
-    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin / COV_T; bk[i] = 255 * smooth(0, .012, d) * COV_D[u][F.arm[i] > .5 ? 1 : 0] / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
+      thin = (F.arm[i] > .5 ? .7 : 1) * smooth(.03, .13, hypot(F.P[i * 3], (F.P[i * 3 + 1] - .86) * .8)) * (1 - smooth(.03, .25, F.hand[i])),   // (nor a wrist: the hand joins on there)
+      /* under a cape an arm comes out from under it as soon as it is raised, elbow first; the cloth is held off the arm
+         as it moves (13b-hang), so from a little below the shoulder down the sleeve stays whole and where it is: drawn
+         in and counted far back, it looked cut open at the elbow */
+      own = u == 2 && F.arm[i] > .5 ? smooth(.2, .42, F.aT[i]) : 0;
+    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin * (1 - own) / COV_T; bk[i] = 255 * smooth(0, .012, d) * lerp(COV_D[u][F.arm[i] > .5 ? 1 : 0], .012, own) / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
   }
   return {tk, bk, cut, ...(window.__FIT ? {under: under.slice()} : {})};
 }
