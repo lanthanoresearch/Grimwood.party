@@ -14,6 +14,14 @@ const NEWS = [
     'If the host leaves, the game goes on with a new host, and you always see who hosts.',
     'At a campfire you can fill your torch even when a friend stands closer to it.',
     'Teammates no longer get held up at things on the ground, fires and river banks.'
+  {id: '2026-12-23f', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
+    'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
+    'Hair and beards grow strand by strand, and the monster has real fur.',
+    'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
+    'When the night is over, a map shows where everyone ended up.',
+    'Tap a name to fly down there, look around, and see how it went for them.',
+    'You can do that with your past nights too, from your history.',
+    'Look down and you see your own body, not the inside of your collar.'
   ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
