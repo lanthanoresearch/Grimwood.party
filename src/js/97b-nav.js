@@ -205,7 +205,7 @@ addEventListener('mousemove', e => { if (NV.mode && abs(e.movementX) + abs(e.mov
 function navRing() {
   let R = NV.ring;
   if (!R) { if (!NV.mode) return; R = NV.ring = el('div'); R.id = 'navR'; R.setAttribute('aria-hidden', 'true'); R.hidden = true; document.body.append(R) }
-  const a = document.activeElement, on = NV.mode && NV.root && a && a != document.body && a.getClientRects().length && navUi() && !(typeof OSK != 'undefined' && OSK.on);
+  const a = document.activeElement, on = NV.mode && NV.root && a && a != document.body && a.getClientRects().length && navUi() && !(typeof OSK != 'undefined' && OSK.on && !OSK.ph);
   if (!on) { R.hidden = true; NV.raf = 0; return }
   const r = a.getBoundingClientRect(), o = 4, c = getComputedStyle(a), k = [r.left - o, r.top - o, r.width + o * 2, r.height + o * 2].map(v => round(v * 2) / 2);
   /* never past the edge of the page */
@@ -230,7 +230,7 @@ function navPress() {
 }
 /* one step back from whatever is on top. how: 'pad' or 'key' */
 function navBack(how) {
-  if (typeof OSK != 'undefined' && OSK.on) { oskClose(); return }
+  if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskClose(); return }
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
   const P = $('chP'); if (r == P) { if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
@@ -306,7 +306,7 @@ addEventListener('keyup', e => { if (/^Arrow(Left|Right)$/.test(e.code)) navSlid
 /* while a menu is up, padPoll (86) hands everything here: B now, was the frame before, g the controller */
 function navPad(B, was, g, dt) {
   const P = i => B[i] && !was[i], ax = i => g.axes[i] || 0;
-  if (typeof OSK != 'undefined' && OSK.on) { oskPad(B, was, g, dt); return }
+  if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskPad(B, was, g, dt); return }
   if (NV.held && !B[0]) { NV.held._hold[1](); NV.held = null }
   /* the pad and the left stick; held, it repeats after a pause */
   const sx = ax(0), sy = ax(1), s = max(abs(sx), abs(sy)) > .55, x = B[15] ? 1 : B[14] ? -1 : s && abs(sx) > abs(sy) ? Math.sign(sx) : 0, y = x ? 0 : B[13] ? 1 : B[12] ? -1 : s ? Math.sign(sy) : 0;

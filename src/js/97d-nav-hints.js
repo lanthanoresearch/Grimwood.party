@@ -12,7 +12,7 @@ function navGlyph(i) {
   return b;
 }
 function navHintList() {
-  if (OSK.on) return [[[0], 'Type'], [[2], 'Delete'], [[3], 'Space'], [[9], oskWord(OSK.on)], [[1], 'Close']];
+  if (OSK.on && !OSK.ph) return [[[0], 'Type'], [[2], 'Delete'], [[3], 'Space'], [[9], oskWord(OSK.on)], [[1], 'Close']];
   const T = navTop(), a = document.activeElement; if (!T || !T.list.length) return [];
   const H = [], N = navTabs(), deep = navDeep() || T.screen.id == 'pause' || T.root != T.screen;
   H.push([[0], navText(a) ? 'Write' : a && a.type == 'range' ? '' : 'Select']);
@@ -24,10 +24,10 @@ function navHintList() {
   return H.filter(h => h[1]);
 }
 function navHints() {
-  const on = NV.mode == 'pad' && (navUi() || OSK.on), L = on ? navHintList() : [];
+  const on = NV.mode == 'pad' && (navUi() || OSK.on && !OSK.ph), L = on ? navHintList() : [];
   let H = NH.box; if (!H) { if (!L.length) return; H = NH.box = el('div'); H.id = 'navH'; H.setAttribute('aria-hidden', 'true'); document.body.append(H) }
   const k = L.length ? JSON.stringify(L) + padName(0) : '';
   if (k != NH.k) { NH.k = k; H.textContent = ''; for (const [B, t] of L) { const s = el('span'); s.append(...B.map(navGlyph), t); H.append(s) } }
-  H.hidden = !k; document.documentElement.classList.toggle('hints', !!k); H.className = OSK.on ? 'mid' : '';
+  H.hidden = !k; document.documentElement.classList.toggle('hints', !!k); H.className = OSK.on && !OSK.ph ? 'mid' : '';
 }
 setInterval(() => { if (NV.mode == 'pad' || NH.box && !NH.box.hidden) navHints() }, 200);
