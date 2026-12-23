@@ -1,6 +1,5 @@
-"""Bakes the phone in your hand (scripts/bake-phone-hand.c) into src/js/96h-phone-art.js: one small WebP picture,
-the handset (with the light that does not depend on the skin) above the light on the skin; the page multiplies the
-second by your own skin colour. Needs gcc, Pillow and numpy; only to change the art.
+"""Bakes the old phone (scripts/bake-phone-hand.c) into src/js/96h-phone-art.js: one small WebP picture of the handset.
+The scene also has a hand (HAND=1 in a preview); it is left out of the game: it did not look real. Needs gcc, Pillow and numpy; only to change the art.
 Usage: python3 scripts/bake-phone-hand.py                 (the real thing, a few minutes)
        python3 scripts/bake-phone-hand.py preview out.png [scale] [samples] [skin 0-7]"""
 import base64, io, os, subprocess, sys, tempfile
@@ -41,8 +40,7 @@ else:
     a = np.load(sys.argv[2]) if len(sys.argv) > 2 else bake(2, 9)
     if len(sys.argv) <= 2: np.save(os.path.join(tempfile.gettempdir(), 'phone-hand.npy'), a)
     al = np.clip(a[..., 3:4], 1e-4, 1); vis = al > .002
-    top = srgb(np.where(vis, a[..., :3] / al, 0)); skin = srgb(np.where(vis, a[..., 4:7] / al, 0) / 1.6)   # the skin's light can pass 1: stored over 1.6
-    h = a.shape[0]; rgba = np.concatenate([np.concatenate([top, al], 2), np.concatenate([skin, np.ones_like(al)], 2)])
-    b = io.BytesIO(); Image.fromarray((np.clip(rgba, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(b, 'WEBP', quality=84, method=6, alpha_quality=90)
-    open(os.path.join(root, 'src/js/96h-phone-art.js'), 'w').write("/* Made by scripts/bake-phone-hand.py: the old phone and the hand that holds it, ray-marched once. The upper half is the\n   handset (and what shines); the lower half is the light on the skin, which 96h-phone.js multiplies by your skin colour. */\nconst PH_ART = 'data:image/webp;base64," + base64.b64encode(b.getvalue()).decode() + "';\n")
-    print('src/js/96h-phone-art.js', len(b.getvalue()), 'bytes of picture,', a.shape[1], 'x', h)
+    rgba = np.concatenate([srgb(np.where(vis, a[..., :3] / al, 0)), al], 2)
+    b = io.BytesIO(); Image.fromarray((np.clip(rgba, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(b, 'WEBP', quality=88, method=6, alpha_quality=92)
+    open(os.path.join(root, 'src/js/96h-phone-art.js'), 'w').write("/* Made by scripts/bake-phone-hand.py: the old handset, ray-marched once. No hand round it (owner msgs 119, 120: the\n   baked hand looked wrong); one comes back only when it looks real. */\nconst PH_ART = 'data:image/webp;base64," + base64.b64encode(b.getvalue()).decode() + "';\n")
+    print('src/js/96h-phone-art.js', len(b.getvalue()), 'bytes of picture')

@@ -63,8 +63,10 @@ body.tc .phsk button{padding:.55em .7em}
 .phb.pad .phl{flex:1 1 40%}
 html.calm .phm1{animation:none}
 .tb.phoff{opacity:0!important;pointer-events:none}
-/* a glance at a line that came in: under the touch buttons and the HUD, and never in the way of a thumb */
-body.phpk #ph{z-index:0}body.phpk .phs{pointer-events:none}
-
-/* ... held upright the glance is a whole small screen: just the messages */
-.phb.gl .phc,.phb.gl .phsk{display:none}
+/* what came in, shown by itself (off unless turned on in Settings): the phone's little screen under the chat button */
+.phpop{position:fixed;right:calc(14px + var(--sr));top:calc(20px + var(--hit) + var(--st));z-index:3;pointer-events:none;width:max-content;max-width:min(270px,62vw);max-height:34vh;overflow:hidden;display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:5px;
+ font:600 13px/1.24 var(--mono);color:#2a1505;background:radial-gradient(120% 90% at 45% 40%,#e6bd74,#c9964a 62%,#a06f30);box-shadow:0 0 0 4px #1b1d1e,0 0 0 5px #000,0 0 26px rgba(255,176,84,.22),inset 0 0 14px rgba(90,44,0,.42);animation:phPop .22s ease both}
+.phpop[hidden]{display:none}.phpop .phm1{max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+@keyframes phPop{from{opacity:0;transform:translateY(-10px)}}
+html.calm .phpop{animation:none}
+@media (max-height:420px){.phpop{font-size:12px;max-width:min(250px,36vw)}}
