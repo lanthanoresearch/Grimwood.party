@@ -39,7 +39,7 @@ void main(){
  gl_Position=uVP*vec4(P,1.);}`;
 
 const furFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vA,vL,vU;in vec2 vE;out vec4 o;
-uniform vec3 uPal[16];uniform int uKind;uniform vec4 uShL,uCut,uPart,uLand,uSee[3];
+uniform vec3 uPal[16];uniform int uKind;uniform vec4 uShL,uCut,uPart,uLand,uSee[3];uniform vec2 uMth;/* the lips' height and half their width */
 uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX;uniform sampler2D uHairT;
 ${LIT}${GLN}
  const float PI=3.14159265;
@@ -66,7 +66,7 @@ vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd/* the white glint's
   float s1=pow(max(0.,c),60.)*.035*lit_*shd,s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),14.)*.12*lit_;
   float tt=pow(max(0.,-dot(V,L)),6.)*.6;float sh=mix(1.,Ss[i],smoothstep(-.15,.35,nl));
   o+=Cs[i]*sh*(A*d*.9+mix(vec3(s1),A*s1*8.,.4)+A*s2*2.2+A*tt)*ao;}
- for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=1./(d2+1.5)*pow(1.-d2/(r*r),2.);
+ for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;float at=lAt(i,d2,r);
   if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz);float w=uLD[i].w;float h=smoothstep(w,w+.05,c);h=h*(.45+.55*smoothstep(w+.04,1.,c))+.02*smoothstep(0.,w,c);at*=h;if(h<=0.)continue;}
   float s=i==uTL?shTor(P,Nn,uLP[i].xyz):1.;float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
   float c=-tl*tv+sl*sv;float d=mix(.8,1.,sl)*max(0.,dot(Nn,L)*.5+.5);float sp=pow(max(0.,c),80.)*.06*shd;float s2=pow(max(0.,-tl*tv+sl*sv*.9+.1),18.)*.16;
@@ -103,14 +103,17 @@ void main(){
   vec3 T=normalize(qrot(vQ,vA.xyz)),Nn=normalize(vN);/* (hair carries the volume's normal: both faces of a card light alike) */
   float rid=t.g,root=vU.y;vec3 hc=uPal[6];
   if(M==30){${MON_CARD_FS}}
-  vec3 A=hc*(.55+.75*t.r)*(.85+.3*rid);A=mix(A,A*vec3(1.08,1.03,.95)+.004,smoothstep(.3,1.,root)*.35);A*=mix(.88,1.,smoothstep(0.,.25,root));
+  vec3 A=hc*(M==30?(.55+.75*t.r)*(.85+.3*rid):(.70+.42*t.r)*(.84+.32*fract(rid*5.7+vA.w*.7)));A=mix(A,A*vec3(1.08,1.03,.95)+.004,smoothstep(.3,1.,root)*.35);A*=mix(.88,1.,smoothstep(0.,.25,root));
   if(M!=30)A=mix(A,vec3(.33,.32,.31)*(.7+.5*t.r),step(1.-smoothstep(.35,1.,uAge)*.85,fract(rid*13.7))*.9);else A*=.8+.4*fract(rid*7.3);
   float occ=ao*(1.-t.b*.22)*mix(.92,1.,smoothstep(0.,.3,root));/* (cards lie over each other like shingles: a dark root on each would show as rows of dark dashes) */ /* (roots sit in the shade of the hair over them: no starburst of highlights at a parting) */
   /* highlights follow the head of hair's overall fall (down round its volume), not each card's own direction:
      cards that run a little differently must not each catch their own glint (a patchwork of light dashes) */
-  {vec3 tf=vec3(0.,-1.,0.)-Nn*(-Nn.y);if(dot(T,tf)<0.)T=-T;T=normalize(T*.15+tf);}/* (each card's own run shaded it as a block of its own: the stair-steps on a bob or a ponytail) */
+  {vec3 tf=vec3(0.,-1.,0.)-Nn*(-Nn.y);float td=dot(T,tf);if(td<0.)T=-T;T=normalize(T*(M==30?.15:.30*smoothstep(.05,.45,abs(td)))+tf);/* (hair running level is neither up nor down: its sign flipped from card to card) */
+   /* every hair catches the light a little higher or lower than the next: the shine is broken up along the strands, never one
+      polished band right round the head */
+   if(M!=30)T=normalize(T+Nn*((rid-.5)*.62+(t.r-.6)*.5));}/* (each card's own run shaded it as a block of its own: the stair-steps on a bob or a ponytail) */
   /* (the monster's matted locks: a dull sheen tinted by the hair, 19m-monster-shader.js; a clean head of hair's white glint lit them into tan shavings under a torch) */
-  vec3 c=M==30?lit(vP,normalize(Nn+normalize(uCam-vP)*.7),Nn,A,.75,occ,.3,.02)+mSheen(vP,T,Nn,A,occ):hairLit(vP,T,Nn,A,occ,1.);/* (locks lit half toward the eye: thin hair lets light through, a lock turned from a torch went black as a hole) */
+  vec3 c=M==30?lit(vP,normalize(Nn+normalize(uCam-vP)*.7),Nn,A,.75,occ,.3,.02)+mSheen(vP,T,Nn,A,occ):hairLit(vP,T,Nn,A,occ,M==21?.12:.62);/* (locks lit half toward the eye: thin hair lets light through, a lock turned from a torch went black as a hole) */
   o=vec4(c,hairA);
 #elif defined(MASK)
   o=vec4(1);
@@ -120,7 +123,7 @@ void main(){
   stretched along the way the hair grows, packed tight at the root and thinning toward their own tips, never smaller
   than a pixel (so they never break up into noise at a distance); the field's edge thins out instead of stopping */
   float FU_=${HUMF};float fBe=vA.y*127.*FU_,fS=vA.x*127.*FU_,fBr=vA.z*127.*FU_,mo=vU.y,lp=vU.x;
-  float cB=step(1e-4,uShL.x)*smoothstep(-.002,.010,fBe+(v3(p*300.)-.5)*.006)*(1.-smoothstep(.2,.5,lp))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)*smoothstep(.012,.04,p.z-uLand.w+p.y-uLand.y+.084)*smoothstep(1.36,1.12,atan(abs(p.x),p.z-uLand.w)+(v3(p*260.)-.5)*.2);
+  float cB=step(1e-4,uShL.x)*smoothstep(-.002,.010,fBe+(v3(p*300.)-.5)*.006)*max(1.-smoothstep(.5,.85,lp),smoothstep(.96,1.12,length(vec2(p.x/uMth.y,(p.y-uMth.x)/(p.y>uMth.x?.0082:.0108)))+(v3(p*900.)-.5)*.22))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)*smoothstep(.012,.04,p.z-uLand.w+p.y-uLand.y+.084)*smoothstep(1.36,1.12,atan(abs(p.x),p.z-uLand.w)+(v3(p*260.)-.5)*.2);
   if(uBeard>4.5)cB*=smoothstep(.034,.026,abs(p.x));
   float cS=step(1e-4,uShL.y)*smoothstep(-.003,.008,fS);
   float cR=step(1e-4,uShL.z)*smoothstep(-.0015+.004*smoothstep(.03,.068,abs(p.x)),.003+.004*smoothstep(.03,.068,abs(p.x)),fBr)*browShape(p,fBr,uLand.z,uEyeX);
@@ -136,7 +139,12 @@ void main(){
      falling the same way, not as grains of gravel */
   float cl=bea&&!stub?v3(a*.09+7.):.5;
   float h=uSh,thr=mix(stub?.42:bea?.2:.3,bea?.5:.6,h)+(1.-c)*.45;
-  if(n<thr||h>.4+.6*mix(ln,cl,bea?.65:0.))discard;
+  float hA=1.,tipH=.4+.6*mix(ln,cl,bea?.65:0.);
+#ifdef A2C
+  hA=clamp(min((n-thr)/(fwidth(n)*1.2+.02),(tipH-h)/.08)+.5,0.,1.);if(hA<.12)discard;/* (soft single hairs, not pixels) */
+#else
+  if(n<thr||h>tipH)discard;
+#endif
   vec3 hc=brw?uPal[6]*.8:uPal[6];vec3 A=hc*(bea?(.8+.2*n)*(.72+.56*cl):.5+.7*n)*mix(bea?.84:.45,1.05,h)*(.9+.2*v3(a*.13+3.));
   A=mix(A,vec3(.33,.32,.31)*(.6+.6*n),step(1.-smoothstep(.35,1.,uAge)*.85,fract(ln*31.)));
   vec3 Nn=normalize(vN);vec3 T=normalize(qrot(vQ,g));T=normalize(T-Nn*dot(T,Nn)*.6);
@@ -144,7 +152,7 @@ void main(){
   T=normalize(T+qrot(vQ,(vec3(v3(a*.5),v3(a*.5+4.),v3(a*.5+9.))-.5)*.9*smoothstep(.0013,.0004,px)));
   /* under a head of hair cards the scalp's short hair is in their shade (a parting or whorl never shows pale) */
   float sc=!brw&&!bea&&uUnder>.5?.6:1.;
-  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.85:.4,1.,h)*sc,bea?.2:1.),1.);/* (coarse beard hair is dull: its white glint in the moon's or a lamp's colour lay across half a moustache as one band) */
+  o=vec4(hairLit(vP,T,Nn,A*sc,ao*mix(bea?.85:.4,1.,h)*sc,bea?.12:.6),hA);/* (coarse beard hair is dull: its white glint in the moon's or a lamp's colour lay across half a moustache as one band) */
 #if defined(MASK)
   o=vec4(1);
 #endif

@@ -10,8 +10,8 @@
 const HAIRV = 36;
 /* styles: len (m), segments, card width, lift off the scalp, volume (root offset), atlas column, cards */
 const HAIRS = {
-  2: {len: .04, seg: 4, w: .0075, lift: .16, vol: .006, col: 0, n: 1900, flow: 'crown', off: .013},          // short
-  3: {len: .34, seg: 11, w: .016, lift: .15, vol: .007, col: 1, n: 900, flow: 'part', fall: 1, off: .02},  // long
+  2: {len: .042, seg: 4, w: .0078, lift: .16, vol: .006, col: 0, n: 2300, flow: 'crown', off: .013},          // short
+  3: {len: .34, seg: 11, w: .015, lift: .15, vol: .007, col: 1, n: 1150, flow: 'part', fall: 1, off: .02},  // long
   4: {len: .0, seg: 6, w: .013, lift: .05, vol: .004, col: 0, n: 760, flow: 'tie', tail: .26, off: .007},   // ponytail
   5: {len: .058, seg: 5, w: .008, lift: .45, vol: .009, col: 1, n: 1700, flow: 'messy', off: .026},            // messy
   6: {len: .0, seg: 7, w: .012, lift: .1, vol: .006, col: 1, n: 1000, flow: 'bun', off: .011},              // bun
@@ -106,7 +106,13 @@ function* hairGen(A, L) {
   const B = headShape(A); yield;
   const fur = furSkin(B); yield;
   const cards = yield* buildHair(A, B, L.hs, L.bd, L.key);
-  return {cards, fur, land: B.land, eyeX: abs(B.eyes.L[0]), used: KITQ.fr};
+  /* where this face's lips are: the beard grows right up to them */
+  let dx = 0, dy = 0, nx = 0, ny = 0; const V = HUM.cpu.vtx, f = new Float32Array(V.buffer, V.byteOffset, HUM.nv * HUMV / 4), W = HUMV / 4;
+  for (let i = 0; i < HUM.nv; i++) {
+    if (V[i * HUMV + 36] < 200 || V[i * HUMV + 16]) continue;
+    const x = f[i * W]; dy += B.P[i * 3 + 1] - f[i * W + 1]; ny++; if (abs(x) > .015) { dx += abs(B.P[i * 3]) - abs(x); nx++ }
+  }
+  return {cards, fur, mth: [HUMLAND.mouthY + dy / max(1, ny), .0262 + dx / max(1, nx)], land: B.land, eyeX: abs(B.eyes.L[0]), used: KITQ.fr};
 }
 function hairPump(ms) {
   if (!HUM || !HAIRC_.jobs.size) return;
@@ -186,7 +192,7 @@ function* buildHair(A, B, hs, bd, key) {
       if (o.jit) want = norm(add(want, [(rnd() - .5) * o.jit, (rnd() - .5) * o.jit * .5, (rnd() - .5) * o.jit]));
       d = norm(mix3(d, want, .55));
       p = madd(p, d, sl);
-      if (o.fwd) for (let it = 0; it < 3; it++) { const [dd, nn] = H.sdf(p), off = vol * .9 + .0015; if (dd < off) p[2] += (off - dd) / max(.35, nn[2]) }   // (a beard drapes forward over the neck, never parted round it)
+      if (o.fwd) for (let it = 0; it < 3; it++) { const [dd, nn] = H.sdf(p), off = vol * .9 + .0015; if (dd < off) p[2] = min(p[2] + (off - dd) / max(.35, nn[2]), max(p[2], o.zmax ?? 9)) }   // (a beard drapes forward over the neck, never parted round it)
       else H.pushOut(p, vol * (o.fall ? .9 : .7) + .0015);
       /* hair never falls across the face: it parts round it like a curtain (a beard grows there: it was the beard's bow tie) */
       if (!o.fwd && p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
@@ -215,7 +221,8 @@ function* buildHair(A, B, hs, bd, key) {
       let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28, maxOff: S.off};
       /* the flow along the scalp */
       const tang = v => { const t = sub(v, mul(n, dot(v, n))); return len(t) > 1e-4 ? norm(t) : [0, -1, 0] };
-      if (S.flow == 'crown' || S.flow == 'messy') dir = tang(sub(p, crown));
+      /* from the crown's whorl outwards; it winds round there, and its very middle is combed forward, so no bare spot is left */
+      if (S.flow == 'crown' || S.flow == 'messy') { const q = sub(p, crown), l = len(q), wh = smooth(.060, .015, l), h = norm(q), in_ = smooth(.016, .006, l); dir = tang(add(add(mul(h, 1 - .75 * wh), mul(cross(n, h), wh * (1 - in_))), mul([.45, .1, .9], in_))) }
       else if (S.flow == 'back') dir = tang(add([0, .35, -1], mul(sub(p, crown), 1.5)));
       else if (S.flow == 'part') {
         /* combed out to the sides from the parting on top; behind the crown it all falls down the back */
@@ -231,22 +238,30 @@ function* buildHair(A, B, hs, bd, key) {
       /* the front is short and swept to one side: no straight fringe */
       if (hs == 2 || hs == 5) { const fr = smooth(J.hea[2] + .045, J.hea[2] + .085, p[2]); if (fr > 0) { dir = tang(add(mul(dir, 1 - .75 * fr), mul([.95, .35, .25], fr))); L *= 1 - .3 * fr } }
       /* right at the crown's whorl the hair has no flow to follow: it lies flat instead of standing up in a tuft */
-      if (S.flow == 'crown' || S.flow == 'messy') lift *= .25 + .75 * smooth(.012, .05, dist(p, crown));
+      if (S.flow == 'crown' || S.flow == 'messy') { const wh = smooth(.012, .05, dist(p, crown)); lift *= .25 + .75 * wh; if (S.flow == 'crown') L *= 1.25 - .25 * wh }
       if (hs == 2 || hs == 9) L *= 1 - .4 * low - .2 * side * (1 - low) * (hs == 2 ? 1 : 0);
       if (hs == 7) { o.curl = .55; L *= 1 - .3 * low }
       /* short styles are tapered at the nape: nothing long hangs off the neck */
       if (!S.fall && !S.tail && S.flow != 'bun') L *= 1 - .7 * smooth(J.hea[1] + .05, J.hea[1] - .01, p[1]);
       if (S.fall) L *= .45 + .55 * (1 - edge * .0) ;
-      if (S.bangs && p[2] > J.hea[2] + .06 && abs(p[0]) < .05 && p[1] > J.hea[1] + .12) { dir = tang([p[0] * 2, -.4, 1]); L = (J.hea[1] + .19 - (J.hea[1] + .135)) + .05 * hl; o.fall = 0 }
       /* (gathered hair ends at the tie, where the tail takes over: nothing carries on past it in a plank) */
       if (S.flow == 'tie' || S.flow == 'bun') { const to = S.flow == 'tie' ? tie : bun; L = dist(p, to) * 1.04; o.to = to; o.fall = 0; lift = .02 }
       if (S.fall && !S.bangs) { o.fall = 1 }
       if (S.fall && hs == 8) L = max(.06, J.hea[1] + .04 - (p[1] - .0)) * 1.0 * hl + .02;   // the bob ends round the jaw
+      /* the fringe: from well behind the hairline over the forehead, lying on it, down to the brows, a little to one side */
+      const fr_ = S.bangs && p[2] > J.hea[2] + .035 && abs(p[0]) < .058 && p[1] > J.hea[1] + .11;
+      if (fr_) for (let q = 0; q < 3; q++) {
+        const x = p[0] + (rnd() - .5) * .012, r0 = madd([x, p[1], p[2]], n, .001), d0 = tang([x * 1.1 + .16 + (rnd() - .5) * .22, -.25, 1]), end = browY + .003 + .012 * smooth(.02, .055, abs(x)) - .006 * rnd();
+        const LF = max(.03, (p[1] - end) * 1.02 + max(0, H.front - p[2]) * .62) * (.9 + .14 * rnd()), pts = grow(r0, n, d0, LF, 8, .10, S.vol * (.5 + .7 * rnd()), {fall: .8, ph: 0, maxOff: S.off * .8});
+        strands.push({pts, n, w: .0085 / few ** .7 * (.75 + .5 * rnd()), col: 0, ao: .88 + .12 * rnd(), skin: 0});
+      }
+      if (fr_) continue;
       L *= .55 + .45 * edge;
       const seg = S.seg;
       const pts = grow(R.p, n, dir, L, seg, lift, S.vol * (.35 + .65 * rnd()) * (.4 + .6 * edge), o);
       /* gathered back, a lock from the sideburn would run out over the ear and stand there like a horn: left out */
-      if ((S.flow == 'tie' || S.flow == 'bun') && pts.some(q => q[1] < J.hea[1] + .135 && abs(q[0]) > abs(p[0]) + .011)) continue;
+      /* (nor may any short or swept-back hair lie out over an ear: pushed off it, it stood there in square tufts) */
+      if (!S.fall && hs != 7 && pts.some(q => q[1] < J.hea[1] + .135 && abs(q[0]) > abs(p[0]) + (hs == 5 ? .016 : hs == 2 ? .013 : .010))) continue;
       if (hs == 8) { /* the bob's ends curl under */ const e = pts.length - 1; pts[e] = madd(pts[e], norm([-pts[e][0], .4, -(pts[e][2] - J.hea[2])]), .012) }
       strands.push({pts, n, w: S.w / few ** .7 * (.75 + .5 * rnd()) * (.55 + .45 * edge), col: S.col, ao: (S.flow == 'tie' || S.flow == 'bun' || S.flow == 'back' ? .68 + .32 * rnd() : .85 + .15 * rnd()), skin: o.fall ? 1 : 0});
     }
@@ -295,19 +310,20 @@ function* buildHair(A, B, hs, bd, key) {
   }
   /* facial hair */
   if (bd == 3 && !bandana) {
-    const beardF = i => HF.beard[i];
+    const beardF = i => HF.beard[i], chinZ = (() => { let z = -9; for (let i = 0; i < H.P.length / 3; i++) if (abs(H.P[i * 3 + 1] - chinY - .008) < .008 && abs(H.P[i * 3]) < .02) z = max(z, H.P[i * 3 + 2]); return z })();
     
     {
       const long = true, roots = scatter(B, beardF, round(1800 * few), rnd, -.001);
       for (const R of roots) {
         if ((++lap & 15) == 0) yield;
-        const {p, n} = R, chin = p[1] < J.hea[1] + .02 && abs(p[0]) < .036 + .3 * max(0, J.hea[1] - .01 - p[1]);   // (not the angles of the jaw: from there the strands splayed out sideways)
+        const {p, n} = R, chin = p[1] < J.hea[1] + .022 - .026 * rnd() && abs(p[0]) < .036 + .3 * max(0, J.hea[1] - .01 - p[1]);   // (not the angles of the jaw: from there the strands splayed out sideways)
         if (long && !chin) continue;   // the short part of a long beard is shells
         const dp = sub([0, -1, .15], mul(n, dot([0, -1, .15], n))), dir = long ? norm([n[0] * .12, -1, .2]) : norm(dp);   // (a long beard falls straight from the chin: where the face turns down, its tangent sent strands off sideways)
         /* (many narrow cards, shorter toward the jaw, so the beard reads as strands falling from the shells, not one flat bib) */
         const lowness = smooth(J.hea[1] + .02, J.hea[1] - .03, p[1]);
-        let L = (long ? (.04 + (.06 + .04 * rnd()) * lowness) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
-        const pts = grow(p, n, dir, L, long ? 7 : 3, long ? .08 : .25, .0025, {fall: long ? 1 : 0, fwd: long, curl: long ? .12 : .3, ph: rnd() * 6});
+        const mid = smooth(.050, .010, abs(p[0]));   // longest in the middle: it comes to a soft point, not a straight-cut bib
+        let L = (long ? (.018 + (.022 + .052 * mid + .03 * rnd()) * lowness) * (.72 + .5 * rnd()) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
+        const pts = grow(p, n, dir, L, long ? 7 : 3, long ? .03 : .25, long ? .0015 + .0045 * rnd() : .0025, {to: long ? [p[0] * .42, p[1] - L * 1.15, min(p[2] - .006, chinZ - .012 * abs(p[0]) / .03)] : 0, fall: long ? 1 : 0, fwd: long, zmax: chinZ + .007, curl: long ? .12 : .3, ph: rnd() * 6});
         /* (a hanging beard's cards face forward: under the chin the skin faces down, and cards laid flat to it made a shelf) */
         strands.push({pts, n: long ? norm([n[0] * .9, 0, .6]) : n, w: (long ? .0062 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .8 + .2 * rnd(), skin: 0, c: 'beard'});
       }
@@ -349,12 +365,12 @@ function hairMesh(strands, key, J) {
       const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)]));
       let side = cross(d, s.n); if (len(side) < 1e-4) side = cross(d, [1, 0, 0]); side = norm(side);
       /* lit as part of the volume, with a little of the card's own facing for texture */
-      const vn = volN(s, P[k], k), cn = norm(cross(side, d)), nrm_ = norm(madd(mul(vn, .8), cn, dot(cn, vn) < 0 ? -.2 : .2)), w = s.w * (1 - .55 * t * t);
+      const vn = volN(s, P[k], k), cn = norm(cross(side, d)), nrm_ = norm(madd(mul(vn, .8), cn, dot(cn, vn) < 0 ? -.2 : .2)), w = s.w * (1 - (s.pts.length > 9 ? .3 : .55) * t * t);
       for (let e = 0; e < 2; e++) {
         const q = madd(P[k], side, (e - .5) * w), o = v * HAIRV;
         f[v * FW] = q[0]; f[v * FW + 1] = q[1]; f[v * FW + 2] = q[2];
         i8[o + 12] = nrm_[0] * 127; i8[o + 13] = nrm_[1] * 127; i8[o + 14] = nrm_[2] * 127; i8[o + 15] = clamp(s.ao2 ? s.ao2[k] : s.ao * (.55 + .45 * t), 0, 1) * 127;
-        u8[o + 16] = 20; u8[o + 19] = 255;
+        u8[o + 16] = s.c == 'beard' ? 21 : 20; u8[o + 19] = 255;
         /* weights: the head; hair lying on the back also follows the chest */
         const wc = s.skin ? clamp((neckY - q[1]) / .14, 0, .8) : 0, wh = 1 - wc;
         u8[o + 20] = round(wh * 255); u8[o + 21] = 255 - round(wh * 255); u8[o + 24] = 4; u8[o + 25] = 2;
@@ -404,8 +420,9 @@ function drawHair(e, A, h, F, main, d, hs, bd, brows) {
   const L = [bd >= 2 ? .009 : 0, hs == 1 ? .0045 : 0, brows && !FACES.tx ? .0016 : 0 /* (else they are on the skin map, hair by hair: 16b-face) */, bd >= 1 ? .008 : 0], far = Q === QUAL.low ? 5 : 9;
   if (!main || d > far || !L.some(x => x)) return;
   const n = (d < 1.5 ? 12 : d < 4 ? 8 : 5) * (Q === QUAL.high ? 1 : Q === QUAL.med ? .7 : .5) | 0;
-  setU(F, {uKind: 0, uShL: L, uLand: h.land, uEyeX: h.eyeX});
-  gl.bindVertexArray(h.fur.va);
+  setU(F, {uKind: 0, uShL: L, uLand: h.land, uEyeX: h.eyeX, uMth: h.mth});
+  gl.bindVertexArray(h.fur.va); const soft = main && Q.ms; if (soft) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for (let i = 1; i <= n; i++) { setU(F, {uSh: i / n}); gl.drawElements(gl.TRIANGLES, h.fur.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += h.fur.n / 3 }
+  if (soft) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   setU(F, {uSh: 0});
 }
