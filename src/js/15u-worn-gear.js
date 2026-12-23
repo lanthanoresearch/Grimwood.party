@@ -258,3 +258,13 @@ function wornGearMeshes() {
   const h = M(); h.tube([[0, .028, .022], [0, -.02, .023], [.004, -.10, .020], [.008, -.175, .018], [.010, -.190, .017]], [.035, .034, .026, .0185, .013], 14, 32, {ur: 1, cap: 21, flare: (k, r) => .62 + .38 * abs(cos(r))}); bx(h, [0, .022, -.0005], [.020, .040, .003], 32);
   return {gmed: a.build(), gtq: t.build(), gpouch: c.build(), gholster: h.build()};
 }
+
+/* ---------- a strap torn off (39d gearRip): what you hear, see and feel ---------- */
+function ripFx(ev) {
+  const e = G.ents.find(x => x.id == ev.id), m = G.me, own = m && m.id == ev.id, k = ev.k, d = ev.d || [0, 0, 0];
+  sfx('strap', ev.p, 1); if (k == 'am') sfx('spill', ev.p, 1); if (k == 'helm') sfx('clang', ev.p, .8); if (k == 'shotgun') sfx('knock', ev.p, .5);
+  /* threads and dust off the webbing; loose rounds glint as they scatter */
+  for (let i = 0; i < 9; i++) part({p: add(ev.p, [(random() - .5) * .16, (random() - .5) * .16, (random() - .5) * .16]), v: add(mul(d, 1.5 + random() * 2), [(random() - .5) * 2, random() * 1.6, (random() - .5) * 2]), g: 4, life: .5 + random() * .6, s: .008 + random() * .012, t: 3, c: [.05, .048, .036, .8]});
+  if (k == 'am') for (let i = 0; i < 12; i++) part({p: [...ev.p], v: add(mul(d, 1 + random() * 3), [(random() - .5) * 3, 1 + random() * 2.4, (random() - .5) * 3]), g: 9, life: .7 + random() * .5, s: .007, t: 2, c: [1.5, 1.05, .45, 1]});
+  if (own) { FX.shake = max(FX.shake, .5 + .2 * min(1.4, ev.n || 1)); rumble(.8, 160) } else if (m && dist(m.pos, ev.p) < 6) FX.shake = max(FX.shake, .16);
+}

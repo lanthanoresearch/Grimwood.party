@@ -115,6 +115,7 @@ function waterStep(e, dt) {
       if (p > .35 && random() < dt * (.4 + 1.6 * q.turb) * min(1, p)) { e.bal = (e.bal || 0) + .12 + .3 * random() * min(1.5, p); e.balA = ca + (random() - .5) * .8 }
       if (p > 1.15 && random() < dt * (p - 1) * 2.5) {
         fall(e, 'stagger'); const k = 1.2 + .3 * min(p, 6);
+        gearRip(e, 'water', min(1.1, .25 + .12 * p), [sin(ca), 0, cos(ca)]);   // the water tears at what hangs on you (39d)
         e.fallK = [sin(ca) * k, .1, cos(ca) * k]; e.vel[0] += q.vx * .4; e.vel[2] += q.vz * .4;
         emit('snd', {n: 'grunt', p: e.pos, id: e.id});
       }

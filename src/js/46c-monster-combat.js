@@ -229,7 +229,6 @@ function swipeStep(m, a) {
     const th = clamp(hb, -1.6, 1.6), tan = add(mul(fw, -sin(th) * sg), mul(lf, cos(th) * sg)), rad = add(mul(fw, cos(th)), mul(lf, sin(th)));
     const dir = norm(add(mul(tan, .8), mul(rad, .55)));
     const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, 1.25, 0]);
-    if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
     monHitH(m, H, dmg, dir, lerp(.5, a.v == 3 ? 1.35 : 1.0, (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
@@ -253,6 +252,8 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   H.life -= dmg; H.gore = min(1, (H.gore || 0) + dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, id: m.id, h: H.id});
   emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1});
+  /* and what hangs on them: torn off or loosened by where and how hard it lands (39d-worn-loss) */
+  gearRip(H, how, .55 * min(1.3, dmg / 34) + .5 * min(1.3, kn), dir);
   /* a hard blow tears a scream out of them; a lighter one a cry (46d-screams) */
   if (!((dmg > 26 || kn >= .95) && H.life > 0 && random() < .7 && scream(H))) emit('snd', {n: 'hurt', p: H.pos, id: H.id});
   if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5), .3, dir[2] * (1 + kn * 1.5)]; H.vel = add(mul(dir, 2 + kn * 2.5), [0, 1 + kn, 0]); killH(H, how); return }
@@ -382,6 +383,7 @@ function monSeize(m, H) {
   cancelAct(H); H.by = m.id; H.esc = 0; H.sc = .15; H.swc = .6; H.vel = [0, 0, 0]; H.anim = null; H.deadDir = -1; H.lastMon = m.id; H.seat = null; H.prone = false; H.crouch = false;
   setState(H, 'held'); H.grabP = [...H.pos]; m.vic = H.id; m.kv = null; m.fatal = false; m.ht = 0;
   setState(m, 'hold'); m.anim = {n: 'lift', t: 0, len: .5}; m.ate = G.t; m.vel[0] *= .3; m.vel[2] *= .3;
+  gearRip(H, 'grab', .85, norm([H.pos[0] - m.pos[0], 0, H.pos[2] - m.pos[2]]));   // the hands close on what is there
   H.scrN = 0; scream(H, 1); emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 /* someone a creature has lifted and is holding (state 'hold', not a kill): after the first half second of the lift
@@ -504,6 +506,7 @@ function thrownImpact(m, h, dt) {
   h.lastMon = m.id; h.hurtT = G.t; h.lastHow = what; h.life -= dmg; h.gore = min(1, (h.gore || 0) + dmg / 120);
   m.sd = (m.sd || 0) + dmg;
   emit('mhit', {p: at, d: norm(v), n: dmg / 35, id: m.id, h: h.id}); emit('snd', {n: dmg > 30 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'knock', p: at, v: 1});
+  gearRip(h, 'thrown', clamp(dmg / 45, .3, 1.4), mul(norm(v), -.5));
   if (h.life <= 0) { killH(h, what); return true }
   emit('snd', {n: 'hurt', p: h.pos, id: h.id}); h.dz = min(1.5, (h.dz || 0) + dmg / 40); h.stun = max(h.stun || 0, 1.5);
   if (dmg > 30 && random() < .5) breakLimb(h, floor(random() * 4));

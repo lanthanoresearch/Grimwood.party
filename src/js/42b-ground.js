@@ -85,6 +85,7 @@ function fallHurt(e, v, body) {
   if (h < h0) return false;
   const d = pow(h - (body ? 2 : 2.4), 1.35) * 9;
   e.life -= d; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null;
+  gearRip(e, 'fell', min(1.2, h / 7), [0, -1, 0]);   // a hard landing can shake something loose (39d)
   e.dz = max(e.dz || 0, min(1.4, .3 + (h - h0) * .14));
   emit('snd', {n: 'land', p: e.pos, v: 1}); emit('snd', {n: h > 4.5 ? 'scream' : 'hurt', p: e.pos, id: e.id, v: .9});
   /* landing on your feet from high up: a leg gives way */
