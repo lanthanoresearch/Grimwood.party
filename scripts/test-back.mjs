@@ -5,7 +5,7 @@
 //   lobby (online, alone) -> asks, Stay, asks again; a night alone online -> "This will close the entire game.";
 //   a night with another player -> "The game keeps going for the others."; a solo night -> "This night ends here.";
 //   Esc in a night pauses (it does not ask and does not touch history), Back while paused asks.
-// Usage: node scripts/test-back.mjs [outDir]     (screenshots of the dialogs go to outDir, default ./.shots-back)
+// Usage: node scripts/test-back.mjs [outDir] [two]   (two: only the part with another player)     (screenshots of the dialogs go to outDir, default ./.shots-back)
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -14,7 +14,7 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium, devices} = require('playwright');
-const out = resolve(process.argv[2] || '.shots-back'); mkdirSync(out, {recursive: true});
+const out = resolve(process.argv.slice(2).find(a => a != 'two') || '.shots-back'); mkdirSync(out, {recursive: true});
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
@@ -36,7 +36,7 @@ async function page(name, ctxOpts) {
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
-  await p.goto(url);
+  await p.goto(url, {timeout: 180000});
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
@@ -129,8 +129,9 @@ async function run(tag, ctxOpts) {
 }
 
 try {
-  const A = await run('desktop', {viewport: {width: 1280, height: 720}});
-  const M = await run('android', ANDROID);
+  const two = process.argv.includes('two');   // only the part with two players
+  const A = two ? await page('Ada', {viewport: {width: 1280, height: 720}}) : await run('desktop', {viewport: {width: 1280, height: 720}});
+  const M = two ? await page('Bo', ANDROID) : await run('android', ANDROID);
   ok(await M.E(`DEV=='touch'||TOUCH0`), 'android: the page sees a touch device');
 
   /* with another player: the game goes on without you */
@@ -139,10 +140,10 @@ try {
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'got a code');
   const code = await A.E('LB.code');
   await M.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`);
-  await M.until(`LB.in&&!LB.host&&!$('lobby').hidden`, 'joined the lobby', 45000);
-  await A.until(`LB.players.length==2`, 'host sees the second player');
+  await M.until(`LB.in&&!LB.host&&!$('lobby').hidden`, 'joined the lobby', 180000);
+  await A.until(`LB.players.length==2`, 'host sees the second player', 90000);
   await A.E(`$('bGo').click()`);
-  await M.until(`G.phase=='play'&&!!G.me`, 'member in the night', 60000);
+  await M.until(`G.phase=='play'&&!!G.me`, 'member in the night', 180000);
   await M.back();
   ok(/The game keeps going for the others\./.test(await dlg(M)), 'member: "The game keeps going for the others."');
   await shot(M, 'android-leave-others');

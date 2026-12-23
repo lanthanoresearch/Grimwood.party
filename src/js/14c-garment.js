@@ -219,11 +219,13 @@ function* tentMesh(o, F, opt) {
   }
   /* 4. back to the rest pose, outside and inside of the cloth */
   const Mb = []; for (let b = 0; b < BN; b++) Mb[b] = garBone(b);
-  const th = opt.th || .005, out = new Int32Array(N), inn = new Int32Array(N);
+  const th = opt.th || .005, out = new Int32Array(N), inn = new Int32Array(N); let root = null;
   o.mB = o.mB || new Map();
   for (let v = 0; v < N; v++) {
     if ((v & 255) == 0 && outLate()) yield;
-    const s = []; for (let b = 0; b < BN; b++) if (Wd[v * BN + b] > .001) s.push([b, Wd[v * BN + b]]);
+    /* from below the shoulders it hangs (13b-hang): it goes with the bones of the point it hangs from, and the limbs under
+       it only push it */
+    const rw = v % NR, r0 = round(NR * .3), u = rw > r0 ? v - rw + r0 : v, s = []; for (let b = 0; b < BN; b++) if (Wd[u * BN + b] > .001) s.push([b, Wd[u * BN + b]]);
     s.sort((a, b) => b[1] - a[1]); const top = s.slice(0, 4), tw = top.reduce((a, x) => a + x[1], 0) || 1, W = [0, 0, 0, 0], B = [0, 0, 0, 0];
     let Rm = [0, 0, 0, 0, 0, 0, 0, 0, 0], tm = [0, 0, 0];
     top.forEach(([b, w], j) => { W[j] = w / tw * 255; B[j] = b; const m = Mb[b] || [[1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]]; for (let k = 0; k < 9; k++) Rm[k] += m[0][k] * w / tw; for (let k = 0; k < 3; k++) tm[k] += m[1][k] * w / tw });
@@ -232,6 +234,7 @@ function* tentMesh(o, F, opt) {
     out[v] = obV(o, back(q), nr, W, B, mb[v][0] ?? -1, opt.mat, tip, vr, Aa[v] / TAU, f, 1);
     inn[v] = obV(o, back(madd(q, n, -th)), mul(nr, -1), W, B, mb[v][0] ?? -1, opt.mat, tip, 1, Aa[v] / TAU, f, .55);   // vr 1: the inside (the cloak's foil)
     o.mB.set(out[v], mb[v]); o.mB.set(inn[v], mb[v]);
+    if (rw <= r0) root = back(q); else { const h = [...sub(back(q), root), (rw - r0) / (NR - 1 - r0)]; o.hg.set(out[v], h); o.hg.set(inn[v], h) }
     { const c = floor(v / NR), r = v % NR; if (r > 0 && r < NR - 1 && (!open || c > 0 && c < C - 1)) o.cv.add(out[v]) }   // the covering surface, not its edges
   }
   /* 5. the cloth, its inside, and the edges that join them (hem, neckline, the opening's sides) */

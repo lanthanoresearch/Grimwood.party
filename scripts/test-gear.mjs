@@ -19,8 +19,8 @@ check(W[5].heat < W[0].heat, 'a wool coat hides some heat');
 check(W[2].spd < W[0].spd && W[5].spd < W[0].spd, 'heavy layers (ghillie, wool coat) slow you a little');
 const sh = J(`[0,1,2].map(sh=>heroStats(cleanAp({...AP0,sh}),["torch"]).by.speed.total)`);
 check(sh[1] > sh[0], 'trail runners are faster than work boots');
-const prot = J(`[wearOf(cleanAp({...AP0,sc:1})).neck,wearOf(cleanAp({...AP0,hat:6})).head,wearOf(AP0).neck+wearOf(AP0).head]`);
-check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0, 'a scarf gives a small chance against a bite at the throat, a hard hat against one at the head');
+const prot = J(`[biteGuard(cleanAp({...AP0,sc:1}),null,2),biteGuard(cleanAp({...AP0,hat:6}),null,0),biteGuard(AP0,null,0),biteGuard(AP0,1,0)]`);
+check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0 && prot[3] > prot[1], 'a scarf gives a small chance against a bite at the throat, a hard hat and more so a helmet against one at the head');
 /* the Protection stat shows exactly the chance the creature's finish rolls (owner: show players what really happens) */
 const pg = J(`(()=>{const sc=cleanAp({...AP0,sc:1,hat:0,f:0}),hh=cleanAp({...AP0,sc:1,hat:6,f:0});return [heroStats(sc).by.guard.total,MC.scarf*100,heroStats(hh).by.guard.total,Math.max(MC.scarf,wearOf(hh).head)*100,heroStats(cleanAp({...AP0,sc:0,hat:0,f:0})).by.guard.total]})()`);
 console.log('  Protection shown / rolled: scarf ' + pg[0].toFixed(1) + ' / ' + pg[1].toFixed(1) + ', scarf and hard hat ' + pg[2].toFixed(1) + ' / ' + pg[3].toFixed(1) + ', nothing ' + pg[4]);

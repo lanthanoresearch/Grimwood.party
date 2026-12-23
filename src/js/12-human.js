@@ -4,7 +4,7 @@
 let HUM = null;                      // {va, lods:[[offset,count]], nv, head}
 let HUMF = .002, HUMNECK = 1.45, HUMSPLIT = 1.05, HUMEYE = null, HUMLAND = null;
 const HUMV = 44;                     // bytes per vertex (see the bake for the layout)
-const HUMVER = 3;                    // bump whenever human.bin is re-baked (assets are cached for a day)
+const HUMVER = 4;                    // bump whenever human.bin is re-baked (assets are cached for a day)
 const HGRIP = {L: [0, 0, 1], R: [0, 0, 1]};  // rest-pose direction a held rod runs through each fist
 let HFING = null;                    // finger chains per hand, rest pose: [{j:[3 joints], a:[3 axes]}] x5
 let CHNB = BN;                       // bone matrices the shader gets (18 on GPUs with few vertex uniforms)
@@ -176,7 +176,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     };
     const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
     /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
-    const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
+    const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e), uGr: hangGround(r)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
     const hair = part => { if (grown && !hide) withFur(P, K, e, F => drawHair(e, A, grown, F, main, d, HL.hs, HL.bd, HL.brows), part) };
     if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); hair([2, 0, 0, 0]); continue }

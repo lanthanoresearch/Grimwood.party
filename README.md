@@ -48,7 +48,10 @@ node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
 node scripts/test-gear.mjs       # Node: clothing vs the monster's eyes and heat sight, speed, empty guns and ammunition, first-aid kits, rest, belt and back (AI hunters too), heat decoys
 node scripts/shots-gear.mjs      # screenshots: every outer layer and the scarf from several sides, the things to find, belt and back (only=items poses=ground,belt)
-node scripts/shots-gear-ui.mjs   # screenshots on a phone: clothing cards with what each piece does, the Kit tab, Advanced options' things to find by category
+node scripts/test-show-stats.mjs # Node: plays every option of the character screen and fails when one changes the woods and no stat shows it
+node scripts/shots-show-stats.mjs # screenshots: your stats on every tab at six sizes; fails when a stat is cut off or out of sight
+node scripts/test-stats-feel.mjs # the character screen as a new player on a phone: a finger on a slider moves the stats, nothing covers them, marks fade as they are
+node scripts/shots-gear-ui.mjs   # screenshots on a phone: clothing cards, the Kit tab, Advanced options' things to find by category
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 

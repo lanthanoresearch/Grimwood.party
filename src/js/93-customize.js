@@ -1,21 +1,22 @@
 /* ===== Character screen =====
    Built only from LOOK_FIELDS (every appearance field, described for the UI), FEAT (feats) and
-   START_KIT / CARRY / heroStats (kit and the numbers), so new fields appear here by themselves.
+   START_KIT (kit), so new fields appear here by themselves.
    Categories: Body, Face, Hair, Clothing, Kit, Feats. The camera frames what you are changing, you can
-   drag to turn your person, and the stats panel beside them shows what feats and kit do, with every
-   change highlighted. */
+   drag to turn your person. Every choice is a name and nothing more (owner message 108): what it does shows in
+   your stats beside them, as it changes (93b-stats-panel). */
 
 /* until the appearance data ships its own LOOK_FIELDS, the same description built from APN/APM */
 const LOOK_FALLBACK = [
-  {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
-  {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
+  /* the two sliders first: on an upright phone they are in sight with the stats they move, without scrolling */
   {k: 'h', name: 'Height', group: 'body', type: 'slider', min: .92, max: 1.08, step: .01, cam: 'body'},
   {k: 'b', name: 'Build', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body'},
+  {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
+  {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
   {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
   {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face'},
   {k: 'hc', name: 'Hair colour', group: 'hair', type: 'colour', opts: HAIRC, cam: 'face'},
   {k: 'beard', name: 'Facial hair', group: 'hair', type: 'choice', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
-  /* clothing: the shirt and trousers are the base; every other piece is optional and shows what it does (39b-gear) */
+  /* clothing: the shirt and trousers are the base; every other piece is optional (39b-gear) */
   {k: 'top', name: 'Shirt', group: 'clothing', type: 'choice', opts: APN.top, cam: 'body', sub: 'Body'},
   {k: 'c1', name: 'Shirt colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
   {k: 'ol', name: 'Over your shirt', group: 'clothing', type: 'gear', opts: APN.ol, cam: 'body', sub: 'Body'},
@@ -33,15 +34,7 @@ const LOOK_FALLBACK = [
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 const CTABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothing', 'Clothing'], ['kit', 'Kit'], ['feats', 'Feats']];
 const TAB_CAM = {body: 'body', face: 'face', hair: 'face', clothing: 'body', kit: 'hands', feats: 'body'};
-const FEAT_TXT = {sp: 'Faster on your feet', str: 'Hit harder, break free, carry more', ey: 'See further in the dark', tg: 'Take more before you go down', sta: 'Run longer before you run out of breath', ft: 'Trip and fall less'};
-const KIT_TXT = {torch: 'Light, and fire to light others. They see you coming.', none: 'Empty hands. You run faster.', stick: 'Something to swing.', rock: 'Something to throw.',
-  flashlight: 'A beam to search with. It shows where you look.', revolver: 'Six shots once you find rounds. Empty to start.', shotgun: 'Two shells, a ton of harm, once you find some. Empty to start.',
-  decoy: 'Set it down and it warms up like a person standing there. It fools heat sight for a while.'};
-/* head gear you can start with (APN.sg) */
-const SG_TXT = ['Nothing extra.', 'See in the dark. Its glow shows to the creature.', 'Turns one blow to the head. Heavy.'];
-/* on your belt or in a pouch (APN.so) */
-const SO_TXT = ['Nothing extra.', 'Ties off a bleeding arm or leg. Ready on your belt.', 'Treats your wounds and stops the bleeding. It does not give life back.'];
-const CUST = {tab: 'body', undo: [], prev: null, pushT: 0, built: '', more: false};
+const CUST = {tab: 'body', undo: [], pushT: 0, built: '', more: false};
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
 const css = c => typeof c == 'string' ? c : 'rgb(' + c.map(v => round(255 * pow(min(1, v * 1.25), 1 / 2.2))).join() + ')';
@@ -56,7 +49,7 @@ function openCust(tab) {
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
   $('menu').classList.add('cz'); gearSync();
-  CUST.prev = null; custUI(); statsUI();
+  custUI(); statsReset(); statsUI();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 function closeCust() {
@@ -199,17 +192,21 @@ function custUI() {
     }
   }
   CUST.page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
-  custValues();
+  custValues(); custMoreBelow();
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
   $('bUndo').disabled = !CUST.undo.length;
 }
+/* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
+function custMoreBelow() { const c = $('cbody'); c.parentElement.classList.toggle('below', c.scrollHeight - c.clientHeight - c.scrollTop > 6) }
+$('cbody').addEventListener('scroll', custMoreBelow, {passive: true});
+if (typeof ResizeObserver != 'undefined') new ResizeObserver(custMoreBelow).observe($('cbody'));
 /* every control knows how to show the current value */
 const UPD = [];
 function custValues() { for (const u of UPD) u() }
 /* a field that has nothing to change right now (a hat colour with no hat on) keeps its place, dimmed, and says why */
-const OFF_WHY = {tc: 'No hat on', oc: 'Nothing over your shirt', beard: 'Not with this body'};
+const OFF_WHY = {tc: 'No hat on', oc: 'Nothing to colour', beard: 'Not with this body'};
 function fieldUI(f) {
   const r = el('div', 'cf'); r.dataset.k = f.k;
   const head = el('div', 'cfh'), lab = el('span', 'cfl', f.name), val = el('span', 'cfv');
@@ -218,15 +215,13 @@ function fieldUI(f) {
   r.addEventListener('focusin', focus); r.addEventListener('pointerdown', focus);
   const set = v => setAp({...ME.ap, [f.k]: v});
   if (f.type == 'slider') {
+    r.classList.add('sl');
     const i = el('input'); i.type = 'range'; i.min = f.min; i.max = f.max; i.step = f.step || .01; i.setAttribute('aria-label', f.name);
     const fmt = v => f.k == 'h' ? fmtHeight(HUMAN_H * v) : f.fmt ? f.fmt(v) : (v > 0 ? '+' : v < 0 ? '−' : '') + abs(v).toFixed(abs(f.max - f.min) > 3 ? 0 : 2).replace(/\.?0+$/, '') ;
     i.oninput = () => { set(+i.value); val.textContent = fmt(+i.value) };
     i.ondblclick = () => { set(AP0[f.k] ?? (f.min + f.max) / 2); custValues() };
     r.append(i);
-    /* height and build change the stats a little (39-stats bodyMul): say how, right under the slider */
-    const nt = (f.k == 'h' || f.k == 'b') && typeof bodyMul == 'function' ? steadyText('cfn', longestOf(Array.from({length: 33}, (_, q) => bodyNote({...ME.ap, [f.k]: +f.min + (f.max - f.min) * q / 32}, f.k)))) : null;
-    if (nt) r.append(nt);
-    UPD.push(() => { const v = +(ME.ap[f.k] ?? 0); if (+i.value != v) i.value = v; val.textContent = fmt(v); if (nt) nt.show.textContent = bodyNote(ME.ap, f.k) });
+    UPD.push(() => { const v = +(ME.ap[f.k] ?? 0); if (+i.value != v) i.value = v; val.textContent = fmt(v) });
   } else if (f.type == 'colour') {
     const w = el('div', 'sw'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = (f.opts || []).map((c, i) => {
@@ -245,20 +240,14 @@ function fieldUI(f) {
   if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });
   return r;
 }
-/* what this slider alone does to the stats, e.g. "Run speed +3% · Footing −5% · Strength −3%" (nothing at the middle) */
-function bodyNote(ap, k) {
-  const solo = k == 'h' ? {...AP0, h: ap.h ?? 1, b: 0} : {...AP0, h: 1, b: ap.b ?? 0}, M = bodyMul(solo), N = {speed: 'Run speed', stamina: 'Stamina', health: 'Toughness', strength: 'Strength', sight: 'Eyesight', footing: 'Footing', noise: 'Noise'};
-  const L = Object.keys(N).map(q => [q, round((M[q] - 1) * 100)]).filter(x => x[1]).sort((x, y) => abs(y[1]) - abs(x[1]));
-  return L.length ? L.map(([q, v]) => N[q] + ' ' + (v > 0 ? '+' : '−') + abs(v) + '%').join(' · ') : 'Average: no change to your stats';
-}
-/* the start kit: cards with what each choice does to you */
+/* the start kit: a card per choice, its picture and its name */
 function kitField(f) {
   const r = el('div', 'cf kit'); r.append(el('div', 'cfh', f.name));
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup');
   const B = (f.opts || APN.st).map((n, i) => {
     const k = START_KIT[i] || 'none', b = el('button', 'kc'); b.setAttribute('role', 'radio');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (KIT_IC[k] || '') + '</svg>';
-    b.append(el('b', null, n), el('span', null, KIT_TXT[k] || ''));
+    b.append(el('b', null, n));
     b.onclick = () => setAp({...ME.ap, [f.k]: i});
     b.addEventListener('focusin', () => MENU.view = 'hands');
     g.append(b); return b;
@@ -267,53 +256,19 @@ function kitField(f) {
   UPD.push(() => B.forEach((b, i) => b.setAttribute('aria-checked', i == ME.ap[f.k])));
   return r;
 }
-/* clothing and head gear: a card per choice with a line about it and what it changes, measured against wearing
-   nothing there (39b-gear wearOf): easier or harder to see, heat, speed, noise, footing, protection */
-function wearTags(k, i, ap = ME.ap) {
-  const a = {...ap, [k]: i}, z = {...ap, [k]: 0}, W = wearOf(a), Z = wearOf(z), out = [];
-  const pct = (v, w) => round((v / w - 1) * 100), add_ = (t, good) => out.push([t, good]);
-  if (k == 'sg') { if (i == 1) add_('see in the dark', 1); if (i == 2) add_('turns a blow to the head', 1), add_('heavier', 0); return out }
-  if (k == 'so') { if (i == 1) add_('stops a limb bleeding', 1); if (i == 2) add_('treats wounds', 1), add_('no life back', 0); return out }
-  const sd = pct(W.see, Z.see); if (abs(sd) >= 2) add_(sd < 0 ? 'harder to see ' + abs(sd) + '%' : 'easier to see +' + sd + '%', sd < 0);
-  const hd = pct(W.heatAll, Z.heatAll); if (abs(hd) >= 2) add_('heat ' + (hd < 0 ? '−' + abs(hd) : '+' + hd) + '%', hd < 0);
-  const vd = pct(W.spd, Z.spd); if (abs(vd) >= 1) add_('speed ' + (vd < 0 ? '−' + abs(vd) : '+' + vd) + '%', vd > 0);
-  const nd = round((W.noise - Z.noise) * 100); if (abs(nd) >= 2) add_(nd > 0 ? 'louder +' + nd + '%' : 'quieter ' + abs(nd) + '%', nd < 0);
-  const fd = pct(W.foot, Z.foot); if (abs(fd) >= 1) add_('footing ' + (fd < 0 ? '−' + abs(fd) : '+' + fd) + '%', fd > 0);
-  const gd = round((max(W.head, W.neck) - max(Z.head, Z.neck)) * 100); if (gd >= 1) add_('protection +' + gd + '%', 1);   // (39b biteGuard: what the creature's finish actually rolls)
-  return out;
-}
-/* every tag a card could ever show, whatever else is worn, each at its longest: the card keeps room for all of them */
-const TAGS_ALL = {};
-function tagRoom(k, i) {
-  const id = k + i; if (TAGS_ALL[id]) return TAGS_ALL[id];
-  const M = new Map(), r = rng(7 + i);
-  for (let n = 0; n < 70; n++) for (const [t] of wearTags(k, i, n ? randAp(r) : ME.ap)) {
-    const kind = /see/.test(t) && k != 'sg' ? 'see' : /louder|quieter/.test(t) ? 'noise' : t.split(' ')[0], o = M.get(kind);
-    if (!o || t.length > o.length) M.set(kind, t);
-  }
-  return TAGS_ALL[id] = [...M.values()].map(t => t.replace(/\d+/, '88'));
-}
+/* clothing, head gear and the belt: a card per choice with its name */
 function gearField(f) {
   const r = el('div', 'cf kit gear'); r.dataset.k = f.k; r.append(el('div', 'cfh', f.name));
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
-  const txt = i => f.k == 'sg' ? SG_TXT[i] : f.k == 'so' ? SO_TXT[i] : ((WEAR[f.k] || [])[i] || {}).txt || '';
   const B = (f.opts || []).map((n, i) => {
     const b = el('button', 'kc wc'); b.setAttribute('role', 'radio');
-    const tg = el('span', 'wtags'), room = el('span', 'wtags room'), hold = el('span', 'wtagh');
-    room.setAttribute('aria-hidden', 'true'); for (const t of tagRoom(f.k, i)) room.append(el('i', null, t));
-    hold.append(room, tg);
-    b.append(el('b', null, n), el('span', null, txt(i)), hold);
+    b.append(el('b', null, n));
     b.onclick = () => setAp({...ME.ap, [f.k]: i});
     b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
-    g.append(b); return {b, tg, i};
+    g.append(b); return b;
   });
   r.append(g);
-  /* tags depend on the rest of the look (a coat's colour, the skin that shows), so they are redrawn with it */
-  UPD.push(() => B.forEach(({b, tg, i}) => {
-    b.setAttribute('aria-checked', i == (ME.ap[f.k] | 0));
-    const T = wearTags(f.k, i), sig = JSON.stringify(T);
-    if (tg.dataset.s != sig) { tg.dataset.s = sig; tg.textContent = ''; for (const [t, good] of T) tg.append(el('i', good ? 'good' : 'bad', t)) }
-  }));
+  UPD.push(() => B.forEach((b, i) => b.setAttribute('aria-checked', i == (ME.ap[f.k] | 0))));
   return r;
 }
 const KIT_IC = {
@@ -328,10 +283,10 @@ const KIT_IC = {
 };
 /* feats: points added on top of the base, five at most in one thing */
 function featsUI(d) {
-  const full = 'All ' + FPTS + ' points added. Take one away to move it.', left = steadyText('fleft', [full, FPTS + ' points left to add']); d.append(left);
+  const full = 'No points left', left = steadyText('fleft', [full, FPTS + ' points left']); d.append(left);
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
-    const t = el('div', 'fn'); t.append(el('b', null, n), el('span', null, FEAT_TXT[k] || ''));
+    const t = el('div', 'fn'); t.append(el('b', null, n));
     const pts = el('div', 'pips'); for (let i = 0; i < 5; i++) pts.append(el('i'));
     const v = el('span', 'fv');
     const mk = (s, lab) => { const b = el('button', 'fb', s); b.setAttribute('aria-label', lab + ' ' + n); b.onclick = () => bump(k, lab == 'More' ? 1 : -1); return b };
@@ -347,7 +302,7 @@ function featsUI(d) {
   }
   UPD.push(() => {
     const u = used(), L = FPTS - u;
-    left.show.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left to add' : full;
+    left.show.textContent = L > 0 ? L + (L == 1 ? ' point' : ' points') + ' left' : full;
     left.classList.toggle('done', L == 0);
     for (const r of rows) {
       const v = ME.ap[r.k]; r.v.textContent = '+' + v;
@@ -355,73 +310,6 @@ function featsUI(d) {
       r.minus.disabled = v <= 0; r.plus.disabled = v >= 5 || L <= 0;
     }
   });
-}
-
-/* ---------- the stats panel ---------- */
-const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
-const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
-/* the base is a person with no points in that feat; heroStats gives what kit adds on top */
-/* which feat moves a stat (heroStats overwrites 'feat' with the amount the feats add) */
-const featKey = k => { const d = typeof STAT_DEF != 'undefined' && STAT_DEF.find(d => d.k == k); return d && typeof d.feat == 'string' ? d.feat : null };
-function statParts(ap) {
-  const H = heroStats(ap, kitOfAp(ap)), out = {};
-  for (const s of H.list) {
-    const fk = featKey(s.k), z = fk ? heroStats({...ap, [fk]: 0}, kitOfAp(ap)).by[s.k] : s;
-    const base = z.base + z.feat, withPts = s.base + s.feat;
-    /* height and build (39-stats bodyMul) are shown with the kit as what changes you on top of your points */
-    out[s.k] = {s, base, pts: withPts - base, body: s.body || 0, kit: s.kit + (s.body || 0), kitOnly: s.kit, total: s.total};
-  }
-  return out;
-}
-/* a scale per stat: the most it can be with every point in it and the lightest kit */
-function statMax(k, ap) { if (k == 'seen' || k == 'heat') return 160; if (k == 'guard') return 100; const fk = featKey(k), m = heroStats(fk ? {...ap, [fk]: 5} : ap).by[k]; return k == 'noise' ? (m.base + m.feat) * 1.6 : (m.base + m.feat) * 1.2 }
-const fmtStat = (s, v) => s.fmt ? v.toFixed(s.fmt) : String(round(v));
-function statsUI() {
-  const box = $('stats'); if (!box || $('cust').hidden) return;
-  const P = statParts(ME.ap), prev = CUST.prev;
-  if (box.dataset.built != Object.keys(P).join()) {
-    box.textContent = ''; box.dataset.built = Object.keys(P).join();
-    for (const k in P) {
-      const s = P[k].s, r = el('div', 'st'); r.dataset.k = k;
-      const h = el('div', 'sth'); h.append(el('span', 'stn', s.name), el('b', 'stv'), el('i', 'std'));
-      const bar = el('div', 'sbar'); bar.append(el('i', 'sb0'), el('i', 'sb1'), el('i', 'sb2'));
-      const br = el('div', 'stb');
-      r.append(h, bar, br); box.append(r);
-    }
-  }
-  for (const k in P) {
-    const p = P[k], s = p.s, r = box.querySelector('[data-k="' + k + '"]'); if (!r) continue;
-    const M = statMax(k, ME.ap), [tv, u] = statVal(s, p.total), cv = v => statVal(s, v)[0];
-    r.querySelector('.stv').textContent = fmtStat(s, tv) + u;
-    const w = v => clamp(v / M * 100, 0, 100) + '%';
-    const b0 = r.querySelector('.sb0'), b1 = r.querySelector('.sb1'), b2 = r.querySelector('.sb2');
-    const kitUp = p.kit >= 0;
-    b0.style.width = w(p.base); b1.style.left = w(p.base); b1.style.width = w(max(0, p.pts));
-    const kb = p.base + max(0, p.pts);
-    b2.style.left = kitUp ? w(kb) : w(kb + p.kit); b2.style.width = w(abs(p.kit));
-    b2.className = 'sb2 ' + (kitUp == !STAT_LOWER_BETTER[k] ? 'good' : 'bad') + (abs(p.kit) < 1e-6 ? ' z' : '');
-    const parts = ['base ' + fmtStat(s, cv(p.base))], shown = x => +fmtStat(s, cv(abs(x))) != 0;   // a part that rounds to nothing is not shown
-    if (shown(p.pts)) parts.push((p.pts > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.pts))) + ' feats');
-    if (abs(p.body) > (s.fmt ? .004 : .4)) parts.push((p.body > 0 ? '+' : '−') + fmtStat(s, cv(abs(p.body))) + ' height and build');
-    /* what you carry and what you wear, each on its own (height and build are in p.body, 39-stats bodyMul) */
-    const bare = heroStats(ME.ap, kitOfAp(ME.ap), 1).by[k].total, kitPart = bare - (p.base + p.pts + p.body), wearPart = p.total - bare;
-    if (shown(kitPart)) parts.push((kitPart > 0 ? '+' : '−') + fmtStat(s, cv(abs(kitPart))) + ' ' + kitOfAp(ME.ap).map(x => (CARRY[x] || {name: 'kit'}).name.toLowerCase()).join(', '));
-    if (shown(wearPart)) parts.push((wearPart > 0 ? '+' : '−') + fmtStat(s, cv(abs(wearPart))) + ' clothes');
-    r.querySelector('.stb').textContent = parts.join('  ·  ');
-    /* what just changed, and which way */
-    if (prev && prev[k]) {
-      const dv = p.total - prev[k].total;
-      if (abs(dv) > (s.fmt ? .049 : .5)) {
-        const good = (dv > 0) == !STAT_LOWER_BETTER[k], d = r.querySelector('.std');
-        d.textContent = (dv > 0 ? '▲ +' : '▼ −') + fmtStat(s, cv(abs(dv))) + (s.unit == '%' ? '%' : '');
-        d.className = 'std show ' + (good ? 'good' : 'bad'); void d.offsetWidth; d.classList.add('go');
-        r.classList.remove('flash', 'good', 'bad'); void r.offsetWidth; r.classList.add('flash', good ? 'good' : 'bad');
-        clearTimeout(d.t); d.t = setTimeout(() => { d.className = 'std' }, 2600);
-      }
-    }
-  }
-  $('sNote').textContent = 'Kit: ' + (CARRY[kitOfAp(ME.ap)[0]] || CARRY.none).name + '. ' + (FPTS - FEAT.reduce((s, f) => s + ME.ap[f[0]], 0) || 'No') + ' feat points left.';
-  CUST.prev = P;
 }
 
 /* ---------- keyboard and controller ---------- */

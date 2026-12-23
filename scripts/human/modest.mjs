@@ -8,7 +8,9 @@
 //   - every body shape (woman, heavy, thin, strong) goes through the same treatment, so no mix brings anything back;
 //   - the boots are made whole: a boot's shape instead of a squashed bare foot;
 //   - normals are made again from the new shape and the baked shading (ambient occlusion, cavities) is evened out.
-// Heights never change (but for the few points between the legs), so the painted hems, collars and seams stay where they were. Running it twice is refused.
+// Heights hardly change but at the seat and between the legs (which come lower: trousers do), and the shirt keeps a level
+//     hem there. The seat is also weighted to the bones as cloth is: with the hips across its whole width, so a stride or a
+//     crouch slants it but never folds it in the middle. Running it twice is refused.
 // Usage: node scripts/human/modest.mjs [in.bin] [out.bin]
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -37,6 +39,10 @@ for (let i = 0; i < nv; i++) {
   for (const m of M) if (m[3] > 0) for (let a = 0; a < 3; a++) m[a] /= m[3];
   for (let i = 0; i < nv; i++) { const d = [0, 0, 0]; let ws = 0; for (let k = 0; k < 4; k++) { const w = u8[i * ST + 20 + k] / 255; if (!w) continue; const m = M[part(u8[i * ST + 24 + k])]; ws += w; for (let a = 0; a < 3; a++) d[a] += w * m[a] } if (ws) for (let a = 0; a < 3; a++) m16[i * 15 + a] = clamp(round(m16[i * 15 + a] - d[a] / ws), -32767, 32767) }
 }
+/* ---- trousers hang lower than a body ends: the seat goes on straight down from hip to hip for a hand's breadth before the
+   legs part. The middle of the body is drawn down there (most between the legs, nothing at the outside of the hips) ---- */
+const DROP = .055, CROTCH = .83;
+for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .1) { const y = Y[i], d = DROP * (1 - smooth(.03, .115, abs(f32[i * 11]))) * smooth(.66, .86, y) * (1 - smooth(.9, 1.04, y)); Y[i] = f32[i * 11 + 1] = y - d }
 /* ---- neighbours ---- */
 const adj = Array.from({length: nv}, () => new Set());
 for (let t = 0; t < tris.length; t += 3) for (let k = 0; k < 3; k++) { const a = tris[t + k], b = tris[t + (k + 1) % 3]; adj[a].add(b); adj[b].add(a) }
@@ -85,24 +91,24 @@ function outline(P, sel, hang, top) {
   const c = y => { const fy = clamp((y - Y0) / DY, 0, NY - 1.001), j = floor(fy); return [lerp(cx[j], cx[j + 1], fy - j), lerp(cz[j], cz[j + 1], fy - j)] };
   return {at, c};
 }
-const HEM = .86, TOPS = 1.45;
+const HEM = CROTCH, TOPS = 1.45;
 /* how much of each treatment a vertex gets */
 const kT = new Float32Array(nv), kL = new Float32Array(nv), kS = new Float32Array(nv);
 for (let i = 0; i < nv; i++) {
   if (!body[i]) continue;
   const y = Y[i], fr = smooth(-.03, .05, f32[i * 11 + 2]), na = 1 - smooth(.02, .25, arm[i]), nn = neck[i] + head[i] > .3 ? 0 : 1;
-  kT[i] = na * nn * smooth(HEM - .05, HEM + .02, y) * (1 - lerp(smooth(1.1, 1.4, y), smooth(1.31, 1.46, y), fr));
-  kL[i] = na * (1 - smooth(HEM - .05, HEM + .02, y)) * smooth(.5, .62, y);
+  kT[i] = na * nn * smooth(HEM - .11, HEM + .02, y) * (1 - lerp(smooth(1.1, 1.4, y), smooth(1.31, 1.46, y), fr));
+  kL[i] = na * (1 - smooth(HEM - .11, HEM + .02, y)) * smooth(.5, .62, y);
   /* smoothing: all of the shirt and the thighs, a little into the shoulders, never the neck above the collar */
   kS[i] = nn * smooth(.5, .6, y) * (1 - lerp(smooth(1.28, 1.38, y), smooth(1.43, 1.47, y), fr)) * (1 - smooth(.35, .7, arm[i]));
 }
 /* one body shape through the treatment: P in, new P out (heights kept) */
 function dress(P0, ANG) {
-  /* the seat stands out behind the shoulder blades by less than half of what it did: trousers and a loose shirt, not tights */
+  /* the seat stands out behind the shoulder blades by a third of what it did: trousers and a loose shirt, not tights */
   let zb = 0; for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .2 && Y[i] > 1.2 && Y[i] < 1.38) zb = min(zb, P0[i * 3 + 2]);
   P0 = Float32Array.from(P0); zb += .012;
-  for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .05) { const z = P0[i * 3 + 2], k = smooth(.6, .8, Y[i]) * (1 - smooth(1.02, 1.14, Y[i])); if (k && z < zb) P0[i * 3 + 2] = lerp(z, zb + (z - zb) * .4, k) }
-  const P = Float32Array.from(P0), torso = outline(P0, i => body[i] && arm[i] < .2 && head[i] + neck[i] < .5, a => cos(a) < 0 ? lerp(.3, .12, smooth(.3, .8, -cos(a))) : lerp(.3, .2, cos(a)), TOPS);
+  for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .05) { const z = P0[i * 3 + 2], k = smooth(.6, .8, Y[i]) * (1 - smooth(1.02, 1.14, Y[i])); if (k && z < zb) P0[i * 3 + 2] = lerp(z, zb + (z - zb) * .3, k) }
+  const P = Float32Array.from(P0), torso = outline(P0, i => body[i] && arm[i] < .2 && head[i] + neck[i] < .5, a => cos(a) < 0 ? lerp(.05, .08, smooth(.3, .8, -cos(a))) : lerp(.05, .12, cos(a)), TOPS);
   const legs = [1, -1].map(s => outline(P0, i => body[i] && arm[i] < .05 && P0[i * 3] * s > -.004 && Y[i] < 1.02, () => .22, 1.0));
   /* the crotch (the middle of the body, far inside its outline) and the insides of the thighs are not laid on it: smoothed only */
   const KT = Float32Array.from(kT), KL = Float32Array.from(kL);
@@ -152,7 +158,7 @@ const base = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let k =
 /* the woman's chest: what her shape adds forward there is mostly taken back (a soft single form remains) */
 for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .4) { const y = Y[i], k = smooth(1.12, 1.2, y) * (1 - smooth(1.4, 1.47, y)) * smooth(.0, .06, base[i * 3 + 2]); if (k > 0 && m16[i * 15 + 2] > 0) m16[i * 15 + 2] = round(m16[i * 15 + 2] * (1 - .45 * k)) }
 /* and her seat stands out less */
-for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .1) { const k = smooth(.62, .8, Y[i]) * (1 - smooth(1.0, 1.1, Y[i])) * smooth(.0, -.06, base[i * 3 + 2]); if (k > 0 && m16[i * 15 + 2] < 0) m16[i * 15 + 2] = round(m16[i * 15 + 2] * (1 - .6 * k)) }
+for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .1) { const k = smooth(.62, .8, Y[i]) * (1 - smooth(1.0, 1.1, Y[i])) * smooth(.0, -.06, base[i * 3 + 2]); if (k > 0 && m16[i * 15 + 2] < 0) m16[i * 15 + 2] = round(m16[i * 15 + 2] * (1 - .85 * k)) }
 const ANG = new Float32Array(nv), out = dress(base, ANG);
 for (let m = 0; m < 4; m++) {
   const S = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) S[i] = base[i] + m16[(i / 3 | 0) * 15 + m * 3 + i % 3] * 1e-4;
@@ -165,11 +171,17 @@ for (let m = 0; m < 4; m++) {
    is drawn taut like the gusset of trousers: every point at the mean of its neighbours, held at the patch's edge; that
    unfolds it. The same sums on the shapes' differences do it for every body ---- */
 {
-  const Z = []; for (let i = 0; i < nv; i++) if (body[i] && AD[i].length && abs(out[i * 3]) < .034 && Y[i] > .8525 && Y[i] < .894 && out[i * 3 + 2] > -.1 && out[i * 3 + 2] < .078) Z.push(i);
+  const Z = []; for (let i = 0; i < nv; i++) if (body[i] && AD[i].length && abs(out[i * 3]) < .034 && Y[i] > .8525 - DROP && Y[i] < .894 - DROP * .97 && out[i * 3 + 2] > -.1 && out[i * 3 + 2] < .078) Z.push(i);
   const taut = (V, st, o) => { const W = Float64Array.from(V); for (let it = 0; it < 1500; it++) for (const i of Z) for (let k = 0; k < 3; k++) { let s = 0; for (const j of AD[i]) s += W[j * st + o + k]; W[i * st + o + k] = s / AD[i].length } return W };
   out.set(taut(out, 3, 0)); for (let m = 0; m < 5; m++) { const W = taut(m16, 15, m * 3); for (const i of Z) for (let k = 0; k < 3; k++) m16[i * 15 + m * 3 + k] = round(W[i * 15 + m * 3 + k]) }
   for (const i of Z) f32[i * 11 + 1] = out[i * 3 + 1];
   console.log('drawn taut between the legs:', Z.length, 'points');
+  /* and the insides of the thighs run up into it without a fold: evened out, most in the middle, nothing at the outside
+     (in and out by turns, so the thighs keep their size) */
+  const r = new Float32Array(nv), S_ = []; for (let i = 0; i < nv; i++) if (body[i] && arm[i] < .1 && AD[i].length) { const y = out[i * 3 + 1]; r[i] = .6 * max((1 - smooth(.07, .13, abs(out[i * 3]))) * smooth(.46, .6, y) * (1 - smooth(.85, .9, y)), smooth(.7, .76, y) * (1 - smooth(.88, .94, y)));   /* and where the seat goes over into the legs, all round */ if (r[i] > .001) S_.push(i) }
+  const even = (V, st, o, n) => { let W = Float64Array.from(V); for (let it = 0; it < n; it++) { const X = Float64Array.from(W); for (const i of S_) for (let k = 0; k < 3; k++) { let s = 0; for (const j of AD[i]) s += W[j * st + o + k]; X[i * st + o + k] = lerp(W[i * st + o + k], s / AD[i].length, it % 2 ? -r[i] * .98 : r[i]) } W = X } return W };
+  out.set(even(out, 3, 0, 80)); for (let m = 0; m < 5; m++) { const W = even(m16, 15, m * 3, 80); for (const i of S_) for (let k = 0; k < 3; k++) m16[i * 15 + m * 3 + k] = round(W[i * 15 + m * 3 + k]) }
+  for (const i of S_) f32[i * 11 + 1] = out[i * 3 + 1];
 }
 /* ---- boots. The first step only squashed the bare foot: its toes lay folded into each other, stuck out of a chopped
    toe end, and their undersides showed red (the inside of a body) at the soles. Below the ankle everything is taken
@@ -258,6 +270,24 @@ for (const [off, sc] of [[15, 127], [19, 255]]) {
   for (let it = 0; it < 60; it++) { const B = Float32Array.from(A); for (let i = 0; i < nv; i++) { if (!kS[i] || boot_[i]) continue; let s = 0; for (const j of AD[i]) s += A[j]; if (AD[i].length) B[i] = lerp(A[i], s / AD[i].length, .7 * kS[i]) } A = B }
   /* the seat and the front of the body are open to the light; only the inside of the thighs and the armpits stay darker */
   for (let i = 0; i < nv; i++) if (kS[i] && !boot_[i]) { const lo = max(kT[i], .0) * .86; u8[i * ST + off] = round(clamp(max(A[i], lerp(A[i], lo, kS[i]))) * sc) }
+}
+/* ---- the seat moves as one piece of cloth. The base mesh hangs each buttock on its own thigh and the middle on the
+   pelvis, so a stride or a crouch opened a crease between them, however smooth the shape at rest. From the waist down
+   to the crotch every point is carried by how high it is (the pelvis above, the thighs below) and by how far to a side
+   (from one thigh to the other over the whole width of the seat), and by nothing else; below the crotch the two sides
+   part over the length of a hand. The shirt's tail is cut level round the hips, over the seat. ---- */
+const TAIL = .872;                     // the shirt's hem
+for (let i = 0; i < nv; i++) {
+  const x = out[i * 3], y = f32[i * 11 + 1], o = i * ST; if (!body[i] || arm[i] > .3 || y > 1.09 || y < .54) continue;
+  const W = new Float32Array(18); for (let k = 0; k < 4; k++) W[part(u8[o + 24 + k])] += u8[o + 20 + k] / 255;
+  const lw = 1 - smooth(.75, 1.06, y), side = smooth(-1, 1, x / lerp(.012, .135, smooth(.7, .845, y)));
+  let up = 0; for (let b = 0; b < 11; b++) up += W[b];
+  const N_ = new Float32Array(18), k = smooth(.54, .7, y);
+  for (let b = 0; b < 11; b++) N_[b] = up > .02 ? W[b] / up * (1 - lw) : b == 0 ? 1 - lw : 0;
+  N_[11] = lw * side; N_[14] = lw * (1 - side);
+  const R = [...N_].map((v, b) => [lerp(W[b], v, k), b]).sort((a, b) => b[0] - a[0]).slice(0, 4), t = R.reduce((s, r) => s + r[0], 0);
+  let left = 255; for (let j = 3; j >= 0; j--) { const w = j ? round(R[j][0] / t * 255) : left; left -= w; u8[o + 20 + j] = w; u8[o + 24 + j] = w || !j ? R[j][1] : 0 }
+  if (y < 1.05) { i8[o + 28] = clamp(round((y - TAIL) / .002), -127, 127); if (y > .7) i8[o + 29] = 127 }
 }
 let moved = 0;
 for (let i = 0; i < nv; i++) {

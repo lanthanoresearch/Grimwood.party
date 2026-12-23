@@ -306,7 +306,9 @@ function phGeo() {
    or a controller it comes up on that hand's side; in third person, and over the touch buttons, on the right */
 function phSide() { PH.fp = !!S.fp; PH.hand = G.me ? phHand(G.me) : 1; PH.lsd = PH.fp && PH.hand == 0 && DEV != 'touch' }
 /* your own hand i has the phone in it, seen through your own eyes: nothing else is held there (11-rig, 85 heldProps) */
-const phMine = (e, i) => e === G.me && !!e.fpv && PH.st != 'down' && PH.hand == i;
+/* is this you? By id: the rig poses anyone not of average height through a scaled copy (11-rig update), never G.me itself */
+const phIsMe = e => !!G.me && e.id === G.me.id;
+const phMine = (e, i) => phIsMe(e) && !!e.fpv && PH.st != 'down' && PH.hand == i;
 function phWake() {
   const R = $('ph');
   if (R.hidden) phSide();
@@ -408,7 +410,7 @@ Net.on.phl = m => {
 function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
 /* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp). Others
    see you do it; your own figure keeps what it carries, only the big handset floats up (owner msgs 117, 119) */
-function phUpOn(e) { return e !== G.me && phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
+function phUpOn(e) { return !phIsMe(e) && phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
    thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
 function phHand(e) {

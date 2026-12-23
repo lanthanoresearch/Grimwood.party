@@ -412,6 +412,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **127.** I guess I'd reorganize it a little bit. The main thing being like models, the visuals you're going to see, the world you're going to be in. So that'd be weather, people, tags, lighting, stuff like that. You can definitely delay the flying monster. You can delay the second monster. I'd put wildlife in there. And then I'd focus on, after that, like, game updates, stuff like that. But the main thing would be, like, modes, gear, medical items, better, monsters fighting, clothes fixed, life stats, stuff like that. But then have, like, UI fixes come last, which is, like, updating UI, stuff like that. Control editor, touch symbols, stuff. And if there's simpler ways to get the same result, do that if it's faster. I just want the fastest way to get to the good result.
 
+**128.** Continue. Organize things by what makes sense, and push things out when they're finished. Don't leave anything out of the whole chat. Keep everything up to date with what I've required. And make sure the final product is a flawless piece of work. Ship pieces as they are ready, but make sure that the pieces you ship don't conflict with each other, and anything that needs updated gets updated.
+
 
 ## Appendix: owner messages recorded elsewhere
 

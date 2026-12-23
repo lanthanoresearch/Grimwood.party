@@ -1,0 +1,47 @@
+/* ===== The stats of what you carry and wear (owner message 108: no card says what a thing does, the stats show it) =====
+   Everything a choice in the character screen changes in the woods has to move a number in "Your stats", or nobody
+   could find it out. 39-stats has the body's numbers; here are the ones that come from things: how hard and how far you
+   hit, what a gun does and holds, how long a light lasts and how far off it shows you, how you see in the dark, the heat decoy
+   and bandaging. Each is read from the very number the game uses (40-sim, 39b-gear, 46c, 53-sense), never a copy.
+   scripts/test-show-stats.mjs plays every option and fails when one that changes the game moves no stat. */
+/* lo: less of it is better; top: a full bar (metres, minutes, seconds... as the unit says) */
+const KIT_STATS = [
+  {k: 'night', name: 'Night sight', unit: 'm', fmt: 0, top: 60},
+  {k: 'hit', name: 'Hit', unit: '', fmt: 0, top: 60},
+  {k: 'far', name: 'Reach', unit: 'm', fmt: 1, top: 4},
+  {k: 'shot', name: 'Gun hit', unit: '', fmt: 0, top: 300},
+  {k: 'range', name: 'Gun reach', unit: 'm', fmt: 0, top: 100},
+  {k: 'mag', name: 'Gun holds', unit: '', fmt: 0, top: 6},
+  {k: 'from', name: 'Light shows', unit: 'm', fmt: 0, top: 130, lo: 1},
+  {k: 'glow', name: 'Light lasts', unit: 'min', fmt: 1, top: 6},
+  {k: 'lure', name: 'Decoy lasts', unit: 'min', fmt: 1, top: 2},
+  {k: 'ties', name: 'Bandages', unit: '', fmt: 0, top: 6},
+  {k: 'tie', name: 'Bandage time', unit: 's', fmt: 1, top: 10, lo: 1},
+];
+STAT_DEF.push(...KIT_STATS);
+/* how long tying off your own wound takes (40-sim useStep), and how many wounds each thing can dress: your belt and a
+   sleeve one each, a tourniquet one, a first-aid kit every wound you have */
+const TIE_T = {own: 8.5, tq: 4.5, med: 5.5}, TIES = {own: 2, tq: 1, med: 4};
+/* what a swing with this (or with nothing) does to the creature, before strength; and how far a gun's shot counts */
+const hitMon = k => MON_MELEE[k] ?? WPN[k].d;
+const GUN_R = {revolver: 70, shotgun: 26};
+/* adds them to a person's stats (39-stats heroStats). kit: CARRY keys; str: strength as a share, 1 is average */
+function kitStats(out, ap, kit, str) {
+  const put = (k, base, total) => { out[k] = {...KIT_STATS.find(d => d.k == k), base, feat: 0, body: 0, kit: total - base, total} };
+  const has = k => kit.includes(k), sim = kit.map(k => CARRY_TO[k] || k);
+  /* what the Attack button swings: a decoy is set down instead, so with one in hand it is still your fists */
+  const w = sim.find(k => WPN[k] && k != 'decoy' && k != 'tq') || 'none', gun = GUNS[w], light = sim.find(k => LIGHTK[k]);
+  put('night', nightReach(0), nightReach(has('nvg'), light));
+  /* the blow: with a gun too, because you set out with it empty and swing it until you find something to load it with.
+     What it does once it is loaded stands on lines of its own */
+  put('hit', hitMon('none'), hitMon(w) * str);
+  put('far', WPN.none.r, WPN[w].r);
+  put('shot', 0, gun ? MON_GUN[w] : 0);
+  put('range', 0, gun ? GUN_R[w] : 0);
+  put('mag', 0, gun ? gun.cap : 0);
+  put('from', 0, light ? lightSeen(light) : 0);
+  put('glow', 0, (light == 'torch' ? TORCH_T : light ? FLASH_T : 0) / 60);
+  put('lure', 0, has('decoy') ? DECOY_T / 60 : 0);
+  put('ties', TIES.own, TIES.own + (has('tq') ? TIES.tq : 0) + (has('med') ? TIES.med : 0));
+  put('tie', TIE_T.own, has('med') ? TIE_T.med : has('tq') ? TIE_T.tq : TIE_T.own);
+}
