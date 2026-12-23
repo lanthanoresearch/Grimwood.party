@@ -5,9 +5,9 @@
    cloud stays closed.
    Per row: wind 0..1, rain 0..1, fog 0..1, storm 0..1, calm 0..1 (an eerie spell), shut 0..1 (cloud deck closed),
    wet 0..1 (how wet things are: fills in the rain, dries slowly after), ph (how far the gusts have travelled, so a
-   change of wind never makes the trees jump), hush 0..1 (insects and frogs silent).
+   change of wind never makes the trees jump), hush 0..1 (insects and frogs silent), sn 0..1 (snow falling: winter only).
    Pictures: 31c-weather-draw.js. Who hears and sees what: wxEar, wxSee, wxHeat below, used for players and AI alike. */
-const WXK = 9, WXT = 2, WX_MAX = 7200;   // channels per row, seconds per row, longest night in the table (endless modes go round it)
+const WXK = 10, WXT = 2, WX_MAX = 7200;   // channels per row, seconds per row, longest night in the table (endless modes go round it)
 const WX_KINDS = {
   /*        wind   rain    fog    storm  shut */
   still:   [.14, 0, .2, 0, 0],
@@ -18,16 +18,21 @@ const WX_KINDS = {
   rain:    [.55, .8, .12, 0, 1],
   storm:   [.95, 1, .06, 1, 1],
   fog:     [.07, 0, 1, 0, .55],
+  /* winter's own (19-season): the sixth number is the snow. There is no thunder in the snow */
+  flurry:  [.26, 0, .12, 0, 1, .3],
+  snow:    [.34, 0, .24, 0, 1, .7],
+  blizzard:[1, 0, .42, 0, 1, 1],
+  sleet:   [.55, .5, .2, 0, 1, .3],
 };
-const WX_NAMES = ['Changing', 'Clear', 'Rain', 'Storm', 'Fog'];   // the setup's Weather choice, G.setup.opt.wx
+const WX_NAMES = ['Changing', 'Clear', 'Rain', 'Storm', 'Fog', 'Snow', 'Blizzard'];   // the setup's Weather choice, G.setup.opt.wx (which season has which: 19-season)
 const WXN = {
   T: null, n: 0, seg: [], calm: [], hush: [], bolts: [], choice: 0,
   force: null,                         // tests: {w, r, f, s, calm, wet, fl, ...} over the schedule
-  now: {w: .42, r: 0, f: 0, s: 0, calm: 0, shut: 0, wet: 0, ph: 0, hush: 0, fl: 0, fa: 0}, nowT: null,
+  now: {w: .42, r: 0, f: 0, s: 0, calm: 0, shut: 0, wet: 0, ph: 0, hush: 0, fl: 0, fa: 0, sn: 0}, nowT: null,
   /* uniforms: wind direction, strength, gust phase; wet, rain, flash, low quality; the flash's place in the sky; the roofs near you */
   uW: [1, 0, .42, 0], uF: [0, 0, 0, 0], uL: [0, 1, 0, 0], uG: [0, 0], uR: [0, 0, 0], RA: new Float32Array(16), RB: new Float32Array(16), RC: new Float32Array(16), rn: 0, rt: -1,
 };
-const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
+const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < WX_NAMES.length ? seaWx(season(), v | 0) : 0 };
 
 /* which weather comes when: [kind, seconds] in order */
 function wxPlan(r, choice, len) {
@@ -50,16 +55,38 @@ function wxPlan(r, choice, len) {
   }
   return out;
 }
+/* the same for a winter night. Snow is what usually falls; sleet and freezing fog are rarer, a blizzard is rare unless asked for */
+function wxPlanWinter(r, choice, len) {
+  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], k = clamp(len / 1200, .6, 1.5), out = [];
+  const quiet = () => [pick(['still', 'still', 'broken', 'broken', 'over', 'windy']), R(110, 230) * k];
+  const heavy = q => q == 'blizzard' ? [['flurry', R(30, 60)], ['snow', R(40, 80)], ['blizzard', R(130, 220) * k], ['snow', R(60, 120)]]
+    : q == 'fog' ? [['still', R(30, 60)], ['fog', R(200, 340) * k]]
+    : q == 'sleet' ? [['flurry', R(40, 80)], ['sleet', R(120, 220) * k], ['snow', R(60, 120)]]
+    : [['flurry', R(50, 110)], ['snow', R(150, 300) * k], ['flurry', R(40, 100)]];
+  let t = 0; const add_ = L => { for (const s of L) { out.push(s); t += s[1] } };
+  if (choice == 1) while (t < len + 300) add_([[pick(['still', 'broken', 'still']), R(120, 260)]]);
+  else if (choice == 5) { add_([['flurry', 14]]); while (t < len + 300) add_([['snow', R(180, 320)], ['flurry', R(40, 90)]]) }
+  else if (choice == 6) { add_([['snow', 14]]); while (t < len + 300) add_([['blizzard', R(170, 300)], ['snow', R(50, 90)]]) }
+  else if (choice == 2) { add_([['over', 14]]); while (t < len + 300) add_([['sleet', R(150, 280)], ['flurry', R(35, 75)]]) }
+  else if (choice == 4) while (t < len + 300) add_([['fog', R(220, 380)], ['still', R(40, 80)]]);
+  else {
+    const q = r(), H = q < .3 ? null : q < .72 ? 'snow' : q < .84 ? 'fog' : q < .92 ? 'sleet' : 'blizzard';
+    if (H && r() < .45) add_([[pick(['over', 'windy', 'broken']), R(45, 90)], ...heavy(H)]);
+    else { add_([quiet()]); if (H) add_(heavy(H)) }
+    while (t < len + 300) { add_([quiet()]); if (r() < .4) add_(heavy(r() < .85 ? 'snow' : 'fog')) }
+  }
+  return out;
+}
 /* the whole night's table */
 function wxNight(seed, len, choice) {
   const r = rng(codeSeed(String(seed) + 'weather')), R = (a, b) => a + (b - a) * r();
   const L = min(isFinite(len) && len > 0 ? len : 900, WX_MAX), n = WXN.n = ceil((L + 300) / WXT) + 1, T = WXN.T = new Float32Array(n * WXK);
   WXN.choice = choice; WXN.nowT = null; WXN.per = len > WX_MAX ? L : 0;
-  const P = wxPlan(r, choice, L), at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
+  const P = (season() == WINTER ? wxPlanWinter : wxPlan)(r, choice, L), at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
   WXN.seg = P.map((s, i) => ({k: s[0], a: at[i], b: at[i] + s[1]}));
   /* a kind's value at time t, blended over 2h seconds at each change, led by `lead` seconds: the wind picks up and the
      clouds thicken before the first drops */
-  const val = (c, t, lead, h) => { let v = WX_KINDS[P[0][0]][c]; for (let i = 1; i < P.length; i++) { const q = at[i] - lead; if (t < q - h) break; v = lerp(v, WX_KINDS[P[i][0]][c], smooth(q - h, q + h, t)) } return v };
+  const val = (c, t, lead, h) => { let v = WX_KINDS[P[0][0]][c] || 0; for (let i = 1; i < P.length; i++) { const q = at[i] - lead; if (t < q - h) break; v = lerp(v, WX_KINDS[P[i][0]][c] || 0, smooth(q - h, q + h, t)) } return v };
   const s1 = R(0, 99), dawn = t => WXN.per ? 0 : smooth(L * .925, L * .965, t);
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK, d = dawn(t), slow = noise1(t / 41 + s1), quick = noise1(t / 13 + s1 * 3);
@@ -68,6 +95,7 @@ function wxNight(seed, len, choice) {
     T[o + 2] = val(2, t, 0, 45) * (.85 + .15 * slow);
     T[o + 3] = val(3, t, 6, 14) * (1 - d);
     T[o + 5] = max(val(4, t, 46, 18), val(4, t, -26, 18));/* the deck closes before the first drops and opens after the last */
+    if (season() == WINTER) T[o + 9] = min(1, val(5, t, 0, 24) * (.85 + .25 * quick)) * (1 - .8 * d);
   }
   /* the calm spells: once or twice in most nights, 40-120 s, where it is not raining if there is such a place */
   WXN.calm = []; const k = r(), nc = k < .1 ? 0 : L > 540 && k > .5 ? 2 : 1;
@@ -88,7 +116,7 @@ function wxNight(seed, len, choice) {
     const t = i * WXT, o = i * WXK; let calm = 0, hush = 0;
     for (const c of WXN.calm) { calm = max(calm, smooth(c.a, c.a + 14, t) * (1 - smooth(c.b - 4, c.b + 12, t))); hush = max(hush, smooth(c.a - 12, c.a + 12, t) * (1 - smooth(c.b, c.b + 22, t))) }
     for (const c of WXN.hush) hush = max(hush, .97 * smooth(c.a, c.a + 5, t) * (1 - smooth(c.b, c.b + 9, t)));
-    T[o] *= 1 - .98 * calm; T[o + 1] *= 1 - calm; T[o + 3] *= 1 - calm; T[o + 2] = max(T[o + 2], .34 * calm);
+    T[o] *= 1 - .98 * calm; T[o + 1] *= 1 - calm; T[o + 3] *= 1 - calm; T[o + 9] *= 1 - .9 * calm/* a last few flakes hang in the air */; T[o + 2] = max(T[o + 2], .34 * calm);
     T[o + 4] = calm; T[o + 8] = max(hush, smooth(.12, .4, T[o + 1]));
     const tg = smooth(0, .55, T[o + 1]); wet = wet < tg ? min(tg, wet + .017 * WXT) : max(tg, wet - .0042 * (.6 + T[o]) * WXT);
     T[o + 6] = wet; T[o + 7] = ph; ph += (.3 + .85 * T[o]) * WXT;
@@ -121,8 +149,8 @@ function wxFlash(t, soft) {
 function wxAt(t = G.t || 0) {
   const N = WXN.now; if (WXN.nowT === t && !WXN.force) return N;
   const on = G.phase == 'play' || G.phase == 'over' || G.phase == 'cut'; if (on) wxKeep(); const live = on && WXN.T;
-  if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = 0; N.ph = T0 * .66; WXN.nowT = null }
-  else { N.w = wxCh(0, t); N.r = wxCh(1, t); N.f = wxCh(2, t); N.s = wxCh(3, t); N.calm = wxCh(4, t); N.shut = wxCh(5, t); N.wet = wxCh(6, t); N.ph = wxCh(7, t); N.hush = wxCh(8, t); N.fl = wxFlash(t, S.calm); N.fa = wxFlash.a; WXN.nowT = t }
+  if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = N.sn = 0; N.ph = T0 * .66; WXN.nowT = null }
+  else { N.w = wxCh(0, t); N.r = wxCh(1, t); N.f = wxCh(2, t); N.s = wxCh(3, t); N.calm = wxCh(4, t); N.shut = wxCh(5, t); N.wet = wxCh(6, t); N.ph = wxCh(7, t); N.hush = wxCh(8, t); N.sn = wxCh(9, t); N.fl = wxFlash(t, S.calm); N.fa = wxFlash.a; WXN.nowT = t }
   if (WXN.force) Object.assign(N, WXN.force);
   return N;
 }

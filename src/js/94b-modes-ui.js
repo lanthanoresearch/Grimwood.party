@@ -114,7 +114,7 @@ function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.par
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
   const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
-  return [M.n, lenTxt(s.len), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, lenTxt(s.len), map, seaOf(s.opt) ? SEA.names[seaOf(s.opt)] : '', tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 function presetLoad(p) {
   if (!LB.host) return;

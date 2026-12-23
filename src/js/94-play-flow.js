@@ -15,7 +15,7 @@ const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers bre
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
   ['Farmland', 'Old fields and lonely barns, with woods between the farms.']];
 const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, ammo: 2, kit: 0}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1, dark: 1, sea: 0, wx: 0, tough: 1, ammo: 2, kit: 0}};
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -144,7 +144,7 @@ function joinMsg(t, kind = '', meta) {
   if (t) j.append(el('p', null, t));
 }
 /* a night counts places (bots and AI monsters take them too); a lobby counts the people in it */
-const gameMeta = m => [MODES[m.mode] && !m.pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.pub ? 'join any time' : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
+const gameMeta = m => [MODES[m.mode] && !m.pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.sea ? SEA.names[seaOf(m)] : '', m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.pub ? 'join any time' : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -283,7 +283,8 @@ function lobbyUI() {
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sAmmo', ammoOf(o)], ['sKit', o.kit | 0], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sWx', o.wx | 0], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sAmmo', ammoOf(o)], ['sKit', o.kit | 0], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  seaUI(seaOf(o));
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
@@ -369,7 +370,7 @@ function placesNow() {
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: typedName(), cap: ROOM(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -387,6 +388,16 @@ const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
 for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ['sAmmo', 'ammo'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
+/* the season, and the weathers it has: each season shows its own list, under its own names (19-season) */
+$('sSea').onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = seaPick(SET.opt, +v); svL() } };
+function seaUI(sea) {
+  const L = SEA.wx[sea];
+  const A = [...$('sWx').querySelectorAll('button[data-v]')], end = A[A.length - 1].nextSibling, at = b => { const i = L.indexOf(+b.dataset.v); return i < 0 ? 99 : i };
+  /* in the season's own order, between the arrows a small screen puts at both ends */
+  if (A.some((b, k) => k && at(A[k - 1]) > at(b))) for (const b of A.sort((a, b) => at(a) - at(b))) $('sWx').insertBefore(b, end);
+  for (const b of A) { const v = +b.dataset.v, i = L.indexOf(v); b.hidden = i < 0; b.style.borderRightWidth = i == L.length - 1 ? '0' : ''; const n = seaWxName(sea, v); b.querySelector('span').textContent = n; b.className = (n.length > 9 ? 'long ' : '') + (i % 3 == 2 ? 'r3 ' : '') + (i < 3 ? 'b1' : '') }
+  $('sWx').classList.toggle('six', L.length > 5);
+}
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
@@ -993,10 +1004,10 @@ function advSum(c, o) {
      a monster played by a person too, unlike the AI monster row above it */
   const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
   $('toughH').textContent = `${L} life: about ${ceil(L / MON_GUN.revolver)} revolver shots or ${ceil(L / MON_MELEE.axe)} axe blows, whoever plays it. AI monster sets only how well the AI plays.`;
-  $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.mnv === false ? 'no heat sight' : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', seaOf(o) ? SEA.names[seaOf(o)] : '', o.wx | 0 ? 'Weather: ' + seaWxName(seaOf(o), seaWx(seaOf(o), o.wx | 0)).toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.mnv === false ? 'no heat sight' : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = ['amt', 'obj', 'hard', 'comp', 'dark', 'wx', 'tough', 'ammo', 'kit'];
+const ADV_KEYS = ['amt', 'obj', 'hard', 'comp', 'dark', 'sea', 'wx', 'tough', 'ammo', 'kit'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
   return (a.wake || 0) == (d.wake || 0) && ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && o.mnv !== false && !Object.values(items).includes(false);

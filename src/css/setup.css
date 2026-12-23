@@ -258,9 +258,12 @@
 #lnPos{font-family:var(--sans);font-weight:500}
 /* a line under an option saying what it means (Monster toughness: its life in shots and blows) */
 .fhint{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin:2px 0 6px}
-/* the Weather choice: a symbol over each word */
+/* the Season and Weather choices: a symbol over each word. Winter has six weathers with longer names: two rows of three */
 .seg .wxi{display:block;width:20px;height:20px;margin:3px auto 1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#sWx button[data-v]{padding:0 2px;font-size:14px}
+#sWx button[data-v],#sSea button[data-v]{padding:0 2px;font-size:14px}
+#sWx.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#sWx.six button[data-v]{padding:3px 2px 4px;white-space:nowrap}
+#sWx.six button.r3{border-right:0}#sWx.six button.b1{border-bottom:1px solid var(--line)}
 /* on a phone one choice shows at a time: one row, one line */
-@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){#sWx .wxi{display:inline-block;width:15px;height:15px;margin:0 5px 0 0;vertical-align:-3px}#sWx button[data-v]{min-width:0;padding:0;font-size:13.5px;white-space:nowrap}}
-@media (max-height:500px) and (min-aspect-ratio:4/5){#sWx .wxi{width:12px;height:12px;margin-right:3px;vertical-align:-2px}#sWx button[data-v]{font-size:12px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){#sWx.six{display:flex}#sWx.six button[data-v]{border:0}#sWx .wxi,#sSea .wxi{display:inline-block;width:15px;height:15px;margin:0 5px 0 0;vertical-align:-3px}#sWx button[data-v],#sSea button[data-v]{min-width:0;padding:0;font-size:13.5px;white-space:nowrap}#sWx.six .long .wxi{display:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#sWx .wxi,#sSea .wxi{width:12px;height:12px;margin-right:3px;vertical-align:-2px}#sWx button[data-v],#sSea button[data-v]{font-size:12px}}
