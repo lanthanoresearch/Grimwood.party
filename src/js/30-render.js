@@ -1,7 +1,7 @@
 /* how a light falls off with distance (D.w > -1: a flashlight, whose lens throws the light far instead of burning what is right
    in front of it). Softer than the bare inverse square, as eyes used to the dark see it: a torch lights a room of forest
    round you, not one bright patch at your feet. lightFall in 31-weather is the same on the CPU */
-const LFALL='float lfall(float d2,vec4 D,float r){float k=1.-d2/(r*r);return k*k/(D.w>-1.?6.+.22*d2:2.4+.6*d2);}';
+const LFALL='float lfall(float d2,vec4 D,float r){float k=1.-d2/(r*r);return k*k/(D.w>-1.?6.+.22*d2:3.2+.38*d2);}';
 const LIT=`
 uniform vec3 uCam,uSunD,uSunC,uAmU,uAmD;uniform float uNR;uniform int uNL,uTL,uTS;uniform vec4 uLP[8];uniform vec3 uLC[8];uniform vec4 uLD[8];uniform mat4 uSM,uTM;uniform sampler2DShadow uShT,uToT;uniform float uTime,uSunS;
 uniform highp sampler2DShadow uSB;uniform vec2 uSlot[36];uniform vec4 uSBp;uniform float uBk;
@@ -118,7 +118,7 @@ void main(){
   /* the ground jumps under heavy rain: every drop a tiny white spray for a moment */
   if(uWf.y>.05&&D<13.){vec2 q=p*7.5,c=floor(q),f=fract(q)-.5;int x=int(c.x),y=int(c.y);float hh=wxHs(x,y),T=uTime*(2.2+hh)+hh*17.,n_=floor(T),u_=(T-n_)*3.;int m_=int(n_);if(u_<1.&&wxHs(x+m_*5,y-m_*3)<uWf.y*.85){vec2 d=f-(vec2(wxHs(x-m_,y+3),wxHs(x+9,y+m_))-.5)*.6;float r=length(d),s_=(1.-u_)*(smoothstep(.13+.16*u_,.0,abs(r-.22*u_))*.75+smoothstep(.12,.0,r))*smoothstep(13.,6.,D)*(1.-pd*.7);A=mix(A,vec3(.42,.44,.46),min(s_,1.)*.5);}}vec3 Np=G;if(uWf.y>.02&&pd>.01&&D<16.){vec2 g=wxRings(vP.xz*1.6,uTime,uWf.y);Np=normalize(G-vec3(g.x,0.,g.y)*.35*smoothstep(16.,7.,D));}N=normalize(mix(N,Np,pd));}
  vec3 L_=lit(vP,N,G,A,R,ao,0.,sp);if(pd>.01){/* what a puddle mirrors: the sky, and every light near it drawn out long by the ripples */vec3 V=normalize(uCam-vP),q=reflect(-V,N),fl=vec3(1.,.5,1.);float fr=.05+.95*pow(1.-max(dot(N,V),0.),5.);vec3 m=vec3(0);/* the sky, the trees, the cabin: 31d mirror(), in the composite */q=normalize(q*fl);
-  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w*1.4;if(d2>r*r||uLD[i].w>-1.)continue;float c=max(dot(q,normalize(L*fl)),0.),e=1.-d2/(r*r);c*=c;c*=c;float c2=c*c;c2*=c2;m+=uLC[i]*e*e*(c*.05+c2*.12+c2*c2*c2*.5)/(1.+d2*.05);}
+  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w*1.4;if(d2>r*r||uLD[i].w>-1.)continue;float c=max(dot(q,normalize(L*fl)),0.),e=1.-d2/(r*r);c*=c;c*=c;float c2=c*c;c2*=c2;m+=uLC[i]*e*e*(c*.02+c2*.08+c2*c2*c2*.6)/(1.+d2*.05);}
   L_+=pd*fr*m;}
  if(sh_>0.)L_+=wxSheen(sh_,N,vP,texture(uNo,vP.xz*.9+vP.y*.4).r*.6+texture(uNo,vP.xz*2.7+vP.y).g*.4)*ao;
  o=vec4(L_,1.+pd);
@@ -304,7 +304,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  /* sky behind everything */const iv=M4.inv(VP);gl.depthFunc(gl.LEQUAL);const SU={uIV:iv,uSD:env.sunD,uMD:env.moonD,uDk:env.dk,uSunR:env.sunR,uTime:S.time,uNo:tNo,uDawn:0,uCam:cam,...wxU(),uWxDim:WX.dim||0};gl.depthMask(false);gl.enable(gl.DEPTH_TEST);SKYP=SKYP||prog(FSV.replace('0.,1.)','1.,1.)'),SKF2);fsq(SKYP,SU);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);
  if(Q.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* water (38-water-pass): drawn into the resolved scene with depth, before the composite fogs it */try{waterPass(S,R,LU,VP,cam,fr)}catch(x){oops('water draw',x)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uSkM:WX.sk,uGf:[(WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?5:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);fsq(PR.cm,{...SU,uC:T(R.c,3),uD:T(R.d,4),uNo:tNo,uCam:cam,uFC:env.fogC,uMC:mistC(),uRim:[WORLD_R-10,-34],uFd:env.fd,uFy:S.fogY,uFd2:(WX.fd2||0)*(1-.85*(S.post.sense||0))/* the creature's night sight sees past the dark */,uFk:WX.fk||0,uSkM:WX.sk,uGf:[(WCAM.under?0:WX.gf||0)*(1-.35*(S.post.sense||0)),WX.gc||0,(WX.nf||0)*(1-(S.post.sense||0)),(WX.nb||0)*(1-(S.post.sense||0))],uLt:WX.lt,uGz:[WX.mv*(WX.k||0),0],uFgN:Q===QUAL.low?5:Q===QUAL.high?10:8,...fogU(),uPud:WXN.uF[1],uMVP:VP,uMirN:Q===QUAL.low?9:20,uGw:WXN.uG,uAO:Q.ao,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uPx:[1/R.w*1,1/R.h],uNF:[CAMN,CAMF]});
  if(paN){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(PR.pa.p);setU(PR.pa,{uVP:VP,uCam:cam,uRt:S.right,uUp:S.up,uD:T(R.d,4),uNo:tNo,uRes:[R.w,R.h],uNF:[CAMN,CAMF],uTime:S.time});drawI(MS.bill,paO,paN);gl.disable(gl.BLEND)}
  fenced('rain',wxDraw,S,R,VP,LU);/* drops, splashes, leaves on the wind: 31c-weather-draw.js */
  fenced('depth of field',dofPass,R);/* menu depth of field: 95-dof.js */

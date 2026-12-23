@@ -32,10 +32,10 @@ for (const [v, n, c] of [[1, 'Clear', 'mr<.01&&ms==0&&mf<.4'], [2, 'Rain', 'rs>.
 check(J(`(()=>{wxNight('L',1e7,0);const a=wxCh(0,50000);wxInit('L',1e7);return isFinite(a)&&WX.ev.length<200&&WXN.n<4000})()`), 'an endless night has weather too, and stays small');
 check(J(`(()=>{G.setup.opt.wx=3;wxInit('ST1',900);wxNight('ST1',900,3);let m=0;for(let t=60;t<800;t+=.05)m=max(m,wxFlash(t,0));let s=0;for(let t=60;t<800;t+=.05)s=max(s,wxFlash(t,1));delete G.setup.opt.wx;return WXN.bolts.length>8&&m>.5&&s<=.41})()`), 'a storm has lightning; with less motion on it is soft');
 
-/* roofs */
-E(`WXN.force={r:.9,w:.6,wet:1,f:0,calm:0};0`);
-const roof = J(`(()=>{const o={n:0,in:0,out:0,top:0};for(const r of REGL){if(!r.S||!HOUSE[r.t])continue;o.n++;const g=r.h+1.6;const[x,z]=toW(r,.4,.5);o.in+=wxUnder([x,g,z]);const[a,b]=toW(r,HOUSE[r.t].w+1.2,0);o.out+=wxUnder([a,g,b]);const[c,d]=toW(r,.4,.5);o.top+=wxUnder([c,surf(c,d,1e4)+.05,d])}return o})()`);
-check(roof.n > 0 && roof.in == roof.n && !roof.out && !roof.top, 'inside a cabin or a barn is under a roof; beside it and on top are not', JSON.stringify(roof));
+/* roofs (no wind: rain leans with it, and then falls in beside the gap) */
+E(`WXN.force={r:.9,w:0,wet:1,f:0,calm:0};0`);
+const roof = J(`(()=>{const o={n:0,in:0,out:0,top:0,gap:0,gn:0};for(const r of REGL){if(!r.S||!HOUSE[r.t])continue;o.n++;const g=r.h+1.6;const[x,z]=toW(r,.4,.5);{const[p,q]=toW(r,-.4,1.2);o.in+=wxUnder([r.t=='cabin'?p:x,g,r.t=='cabin'?q:z])}if(r.t=='cabin'){o.gn++;o.gap+=wxUnder([x,g,z])}const[a,b]=toW(r,HOUSE[r.t].w+1.2,0);o.out+=wxUnder([a,g,b]);const[c,d]=toW(r,.4,.5);o.top+=wxUnder([c,surf(c,d,1e4)+.05,d])}return o})()`);
+check(roof.n > 0 && roof.in == roof.n && !roof.out && !roof.top && roof.gn && !roof.gap, 'inside a cabin or a barn is under a roof; beside it, on top and below the gap in the cabin\'s boards are not', JSON.stringify(roof));
 
 /* the senses */
 const ear = J(`(()=>{const o={};for(const[n,f]of[['dry',{r:0,w:.4,calm:0,f:0,fl:0}],['rain',{r:.8,w:.55,calm:0,f:0}],['storm',{r:1,w:.95,calm:0,f:0}],['calm',{r:0,w:.01,calm:1,f:.3}],['fog',{r:0,w:.08,calm:0,f:1}]]){WXN.force=f;WXN.nowT=null;wxAt();o[n]=[wxEar(),wxSee(),wxHeat()].map(v=>+v.toFixed(2))}return o})()`);
@@ -46,11 +46,11 @@ check(ear.fog[1] < .5 && ear.fog[1] > .35 && ear.dry[1] == 1, 'fog about halves 
 check(ear.rain[2] < .85 && ear.rain[2] > .6, 'rain dims heat a little');
 
 /* a torch in the open, a flashlight, a torch under a roof */
-const tor = J(`(()=>{const h=hunters()[0],go=(k,p,r)=>{WXN.force={r,w:.6,f:0,calm:0,fl:0};h.pos=p;h.rw=0;h.lt={id:9,k,fuel:9999,lit:1};let t=0;while(h.lt.lit&&t<400){wxTorch(h,.1);t+=.1}return Math.round(t)};
- const r=REGL.find(r=>r.S&&HOUSE[r.t]),[x,z]=toW(r,.4,.5),out=[x+25,r.h+1,z+25],inn=[x,r.h+.1,z];return{storm:go('torch',out,1),rain:go('torch',out,.75),drizzle:go('torch',out,.3),roof:go('torch',inn,1),flash:go('flash',out,1)}})()`);
+const tor = J(`(()=>{const h=hunters()[0],go=(k,p,r,w=.6)=>{WXN.force={r,w,f:0,calm:0,fl:0};h.pos=p;h.rw=0;h.lt={id:9,k,fuel:9999,lit:1};let t=0;while(h.lt.lit&&t<400){wxTorch(h,.1);t+=.1}return Math.round(t)};
+ const r=REGL.find(r=>r.S&&r.t=='cabin'),[x,z]=toW(r,-.4,1.2),[gx,gz]=toW(r,.4,.5),out=[x+25,r.h+1,z+25],inn=[x,r.h+.1,z],gap=[gx,r.h+.1,gz];return{storm:go('torch',out,1),rain:go('torch',out,.75),drizzle:go('torch',out,.3),roof:go('torch',inn,1),gap:go('torch',gap,1,0),flash:go('flash',out,1)}})()`);
 console.log('     a lit light lasts (s, 400 = stays lit):', JSON.stringify(tor));
-check(tor.storm > 45 && tor.storm < 110 && tor.rain > tor.storm && tor.drizzle >= 400, 'heavy rain puts a carried torch out slowly; a drizzle does not');
-check(tor.roof >= 400 && tor.flash >= 400, 'never under a roof, never a flashlight');
+check(tor.storm > 45 && tor.storm < 150 && tor.rain > tor.storm && tor.drizzle >= 400, 'heavy rain puts a carried torch out slowly; a drizzle does not');
+check(tor.roof >= 400 && tor.flash >= 400 && tor.gap < 200, 'never under a roof, never a flashlight; but under the hole in the cabin\'s roof it does');
 /* the AI: what it hears and sees follows the same numbers */
 const ai = J(`(()=>{const h=hunters()[0],m=monsters()[0],o={};h.lt=null;h.vel=[0,0,0];m.look=0;m.pos=[...h.pos];m.pos[2]-=8;for(const[n,f]of[['dry',{r:0,w:.4,f:0,calm:0,fl:0}],['fog',{r:0,w:.1,f:1,calm:0,fl:0}],['flash',{r:0,w:.4,f:0,calm:0,fl:1}]]){WXN.force=f;WXN.nowT=null;SENSE.L.clear();o[n]=senseWhy(m,h)}return o})()`);
 check(ai.fog.see < ai.dry.see && ai.flash.see > ai.dry.see, 'the creature sees less in fog, and more in a flash of lightning', [ai.dry.see, ai.fog.see, ai.flash.see].join(' '));

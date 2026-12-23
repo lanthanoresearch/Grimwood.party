@@ -146,3 +146,23 @@ is it's red vision. And living warm things and fire and heat stands out as like 
 - How far a standing person is made out, no light / with a torch in your own hand (one line of ground each, `measure-dark.mjs`):
   open, clear moon ~52 / ~33 m; open, half cloud ~26 / ~8 m; open, overcast ~5 / ~5 m; forest 3 to 5 m in every light. Your own
   torch costs you the distance, as it should.
+
+## A light always helps (stream/sky, second round)
+- Lights fall off as `LFALL` (30-render) everywhere: ground, things, people, water, rain. The AI's `nightLight` uses the same curve (`lightFall`).
+- The eyes tell two kinds of light apart (`wxLightNear`): a torch, lamp or fire shines into them (they settle at 1.9 to 1.3), a
+  flashlight's beam does not (2.9). What they give up is handed back to the dark ground near you and, more faintly, to the
+  shapes past it (`WX.nb`, `WX.nf`; the composite lifts dim things only). The flashlight spills a dim, wide light round its beam.
+- The sky keeps to itself (`WX.sk`): when a cloud shuts off the moon it goes darker, however far the eyes open for the ground. Under thick
+  trees it is the shade that sets the eyes, not the sky above the leaves, so moonlight coming out brightens a wood too. Lakes,
+  puddles and the water you dive in follow the same number.
+- Light in the air no longer veils the view of who carries the light (own torch, first person).
+- `shots-weather.mjs out lights` measures it. Overcast, brightness of 255, whole picture (ground in front):
+
+  | view                 | no light | flashlight | torch   |
+  |----------------------|---------:|-----------:|--------:|
+  | trail, first person  | 11 (11)  | 13 (18)    | 17 (30) |
+  | trail, third person  | 12 (17)  | 14 (19)    | 67 (105)|
+  | forest, first person | 14 (15)  | 32 (34)    | 40 (64) |
+  | forest, third person | 15 (18)  | 21 (19)    | 76 (98) |
+
+  (Default seed, medium, 640x360. Third person with a flashlight: the lower part of the picture is behind the person, out of the beam.)

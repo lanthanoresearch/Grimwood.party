@@ -26,7 +26,6 @@ const WXN = {
   now: {w: .42, r: 0, f: 0, s: 0, calm: 0, shut: 0, wet: 0, ph: 0, hush: 0, fl: 0, fa: 0}, nowT: null,
   /* uniforms: wind direction, strength, gust phase; wet, rain, flash, low quality; the flash's place in the sky; the roofs near you */
   uW: [1, 0, .42, 0], uF: [0, 0, 0, 0], uL: [0, 1, 0, 0], uG: [0, 0], uR: [0, 0, 0], RA: new Float32Array(16), RB: new Float32Array(16), RC: new Float32Array(16), rn: 0, rt: -1,
-  lean: 0,                             // how far a drop drifts down the wind for each metre it falls (31c sets it)
 };
 const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
 
@@ -139,6 +138,8 @@ function wxGust(x, z) {
 /* ---- roofs: nothing is wet, and no rain falls, under one ---- */
 /* a roof is a ridge: [structure, half width, half length, height at the walls, height at the ridge] */
 function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
+/* how far a drop drifts down the wind for each metre it falls (31c draws them so) */
+const wxLean = (x, z) => min(1.6, wxGust(x, z)) * 3.4 / 8.6;
 const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : null;
 /* is p under a roof? pad widens it to the eaves. Rain leans with the wind, so it is the spot of the roof the drop would have
    come through that counts: a gap in the boards lets it in (and the wind blows it in under the eaves, but not through a wall) */
@@ -148,7 +149,7 @@ function wxUnder(p, pad = .1) {
   if (abs(u0) >= f[0] + pad || abs(w0) >= f[1] + pad) return 0;
   const y = lerp(f[3], f[2], abs(u0) / f[0]); if (p[1] >= y - .05) return 0;
   const H = wxGapsOf(s); if (!H) return 1;
-  const k = (y - p[1]) * WXN.lean, [u, w] = toLoc(s, p[0] - WX.wd[0] * k, p[2] - WX.wd[1] * k);
+  const k = (y - p[1]) * wxLean(p[0], p[2]), [u, w] = toLoc(s, p[0] - WX.wd[0] * k, p[2] - WX.wd[1] * k);
   if (abs(u) >= f[0] || abs(w) >= f[1]) return in0 ? 1 : abs(u) < f[0] + pad && abs(w) < f[1] + pad ? 1 : 0;
   const i = floor((w - H.z0) / H.dz); return i >= 0 && i < H.n && H.gaps[u > 0 ? 1 : 0] >> i & 1 ? 0 : 1;
 }
@@ -180,11 +181,11 @@ function wxHush(p) {
 }
 
 /* ---- on the host: what rain does over time ---- */
-/* a torch carried in heavy rain hisses down and goes out after about a minute in the open (never a flashlight, a lamp
+/* a torch carried in heavy rain hisses down and goes out after a minute and a half in the open (never a flashlight, a lamp
    or a campfire); under a roof or once the rain eases it recovers */
 function wxTorch(e, dt) {
   const L = e.lt || e.tool; if (!L || L.k != 'torch' || !L.lit) { if (e.rw) e.rw = 0; return }
   const r = wxAt().r; if (r < .55 && !e.rw) return;
-  e.rw = r > .55 && !wxUnder(e.pos) ? (e.rw || 0) + dt * smooth(.5, 1, r) / 55 * (.6 + .4 * canopyAt(e.pos[0], e.pos[2])) : max(0, (e.rw || 0) - dt / 15);
+  e.rw = r > .55 && !wxUnder(e.pos) ? (e.rw || 0) + dt * smooth(.5, 1, r) / 80 * (.6 + .4 * canopyAt(e.pos[0], e.pos[2])) : max(0, (e.rw || 0) - dt / 15);
   if (e.rw >= 1) { e.rw = 0; L.lit = 0; emit('snd', {n: 'snuff', p: e.pos}) }
 }

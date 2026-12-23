@@ -85,7 +85,7 @@ function wxDrawTick(cam, dt, on) {
   /* how far the drops and leaves have travelled: they lean with the gust where you are */
   const g = min(1.6, wxGust(cam[0], cam[2])); WXD.g = damp(WXD.g ?? g, g, .8, dt);
   WXD.v = WXD.v || [0, 0, 0, 0]; WXD.v[0] = d[0] * WXD.g * 3.4; WXD.v[1] = -8.6; WXD.v[2] = d[1] * WXD.g * 3.4; WXD.v[3] = .03;
-  WXN.lean = hypot(WXD.v[0], WXD.v[2]) / 8.6; WXN.uR[0] = WXD.v[0] / 8.6; WXN.uR[2] = WXD.v[2] / 8.6;
+  WXN.uR[0] = WXD.v[0] / 8.6; WXN.uR[2] = WXD.v[2] / 8.6;
   for (let i = 0; i < 3; i++) WXD.o[i] += WXD.v[i] * dt;
   WXN.uG[0] += d[0] * (.12 + W.w * .8) * dt; WXN.uG[1] += d[1] * (.12 + W.w * .8) * dt;   // the fog's banks drift
   WXD.lo[0] += d[0] * WXD.g * 6 * dt; WXD.lo[1] -= 1.2 * dt; WXD.lo[2] += d[1] * WXD.g * 6 * dt;

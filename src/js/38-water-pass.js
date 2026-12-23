@@ -120,12 +120,12 @@ void main(){float r=length(vU);if(r>1.)discard;vec3 L=uAmU*2.+uSunC*.5;for(int i
  float a=smoothstep(1.,.3,r)*.55;o=vec4(L*a*vec3(.85,.9,.95),a*.4);}`;
 
 /* ---- the underwater view ---- */
-const WUND = `in vec2 v;out vec4 o;uniform sampler2D uSC,uSD,uSky,uSim;uniform mat4 uIVP;uniform vec3 uCam,uAmU,uSunC,uSunD;uniform float uL,uTime;uniform vec4 uSP;uniform int uNL;uniform vec4 uLP[8];uniform vec3 uLC[8];
+const WUND = `in vec2 v;out vec4 o;uniform sampler2D uSC,uSD,uSky,uSim;uniform mat4 uIVP;uniform vec3 uCam,uAmU,uSunC,uSunD;uniform float uL,uTime,uSkM;uniform vec4 uSP;uniform int uNL;uniform vec4 uLP[8];uniform vec3 uLC[8];
 vec3 skyR(vec3 r){r.y=max(r.y,0.);return textureLod(uSky,r.xz/(1.+r.y)*.5+.5,1.).rgb;}
 void main(){vec2 wob=vec2(sin(v.y*31.+uTime*1.9)+sin(v.y*13.-uTime*1.3),cos(v.x*27.+uTime*1.6))*.0025;vec2 uv=v+wob;float d=texture(uSD,uv).r;
  vec4 a=uIVP*vec4(uv*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w,r=P-uCam;float ts=d>=1.?1e4:length(r);r=normalize(r);
  vec3 Li=uAmU*1.4+uSunC*max(uSunD.y,0.)*.5;for(int i=0;i<uNL;i++){vec3 q=uLP[i].xyz-uCam;Li+=uLC[i]/(dot(q,q)+2.)*.3;}
- vec3 murk=vec3(.07,.13,.11)*Li*(.55+.45*smoothstep(-3.,0.,uCam.y-uL));
+ vec3 murk=vec3(.07,.13,.11)*Li*(.55+.45*smoothstep(-3.,0.,uCam.y-uL))*uSkM*uSkM;/* black water stays black however far the eyes have opened for the clouded night (31-weather WX.sk) */
  float tw=r.y>1e-4?(uL-uCam.y)/r.y:1e9;vec3 col;float path;
  if(tw<ts){vec3 H=uCam+r*tw;vec2 u=(H.xz-uSP.xy)/uSP.z;vec2 g=vec2(0);if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){float e=uSP.w/uSP.z;g=vec2(texture(uSim,u+vec2(e,0)).r-texture(uSim,u-vec2(e,0)).r,texture(uSim,u+vec2(0,e)).r-texture(uSim,u-vec2(0,e)).r)/(2.*uSP.w);}
   g+=vec2(sin(H.x*3.1+uTime*1.7),cos(H.z*2.7-uTime*1.4))*.03;vec3 N=normalize(vec3(-g.x,1.,-g.y));vec3 t=refract(r,-N,1.333);
@@ -164,7 +164,7 @@ function waterPass(S, R, LU, VP, cam, fr) {
     uWR: envOn && WW.near.length && WW.dbg != 1 ? WW.rect : [1e9, 1e9, -1e9, -1e9], uMD: env.moonD, uDk: env.dk, uDawn: 0, uDbg: WW.dbg || 0 };
   if (under) {
     gl.disable(gl.DEPTH_TEST);
-    fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
+    fsq(WW.pu || (WW.pu = prog(FSV, WUND)), { ...U, uCam: cam, uAmU: env.amU, uSunC: LU.uSunC, uSunD: LU.uSunD, uL: WCAM.L, uTime: t, uSkM: WX.sk, uNL: LU.uNL, uLP: LU.uLP, uLC: LU.uLC });
   } else {
     /* the rocks nearest the camera shape the flow around them */
     /* (phones shade only the 8 nearest: the loop runs for every water pixel; arrays kept between frames) */

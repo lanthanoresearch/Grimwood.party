@@ -1,7 +1,7 @@
 // Pictures of the night's weather (docs/work/weather.md): one solo night, posed views under a forced kind of weather.
 // Usage: node scripts/shots-weather.mjs [outDir] [filter,filter]   env: Q=low|med|high (med), W, H (640x360), SEED
 // Views: rain, storm (the blink of a flash), fog, calm, wind, wet (after the rain) in the woods, the open, by a torch in
-// first and third person, from inside a cabin, on its roof, at a lake, in the creature's sight. `seq` draws 6 frames in a row.
+// first and third person, `lights` (no light, flashlight, torch at the same spot), `person` (soaked and dry), from inside a cabin, on its roof, at a lake, in the creature's sight. `seq` draws 6 frames in a row.
 import {createRequire} from 'node:module';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -102,6 +102,26 @@ await view('wet-after-tp', 'h', 'ground', 'tp', {wet: .9, w: .3, moon: .7});
 await view('seq-rain-tp', 'h', 'forest', 'tp', rain, 5);
 await view('mon-rain', 'm', 'forest', 'mon', rain);
 await view('mon-fog', 'm', 'forest', 'mon', {f: 1, w: .07});
+await view('rain-inside-up-fp', 'h', 'inside', 'fp', rain, 1, .5);
+await view('mist-lake-eye', 'h', 'lake', 'eye', {f: .35, w: .1, moon: .8});
+/* the same spot with no light, a flashlight and a torch: `lights` prints the brightness of the picture and of the ground in
+   its lower quarter. A light must never leave the ground in front of you darker than none does (docs/work/darkness.md) */
+if (want('lights')) for (const pl of ['forest', 'trail']) for (const m of ['tp', 'fp']) {
+  await view(`lights-${pl}-${m}`, 'h', pl, m, {});
+  for (const k of ['', 'flash', 'torch']) {
+    const u = await E(`(()=>{G.me.lt=${k ? `{id:7778,k:'${k}',fuel:9999,lit:1}` : 'null'};refreshHold(G.me);IN.pitch=-.12;for(let i=0;i<10;i++){G.t=300;for(const e of G.ents)if(e!==G.me)e.ai=null;logic(1/30)}for(let i=0;i<4;i++)draw(.3);return canvas.toDataURL('image/png')})()`);
+    writeFileSync(`${out}/lights-${pl}-${m}-${k || 'none'}.png`, Buffer.from(u.split(',')[1], 'base64'));
+    console.log(pl, m, k || 'none', await E(`(()=>{const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(canvas,0,0,160,90);const m=(y,h)=>{const d=x.getImageData(0,y,160,h).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return+(s/d.length*4).toFixed(1)};return'picture '+m(0,90)+' ground '+m(67,23)})()`));
+  }
+}
+/* the same person soaked and dry, by the light of a torch */
+if (want('person')) {
+  await view('person', 'h', 'trail', 'tp', rain);
+  for (const wet of [1, 0]) {
+    const u = await E(`(()=>{const e=G.me,f=dirOf(e.look);CAMV.force=[add(e.pos,add(mul(f,1.9),[.4,1.5,0])),norm([-f[0]*1.9-.4,-.12,-f[2]*1.9]),.5];WXN.force={...WXN.force,r:${wet ? .8 : 0},wet:${wet}};e.wxw=${wet};for(let i=0;i<2;i++){G.t=300;logic(1/30)}draw(1/30);return canvas.toDataURL('image/png')})()`);
+    writeFileSync(`${out}/person-${wet ? 'wet' : 'dry'}.png`, Buffer.from(u.split(',')[1], 'base64'));
+  }
+}
 await b.close();
 if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 12).join('\n').slice(0, 3000)); process.exit(1) }
 console.log('shots ok');

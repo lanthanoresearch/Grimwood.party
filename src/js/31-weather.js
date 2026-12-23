@@ -155,7 +155,7 @@ ${wxWetGLSL()}`;
 /* how bright the lights right around the camera are (last frame's): bright light near you stops your eyes adjusting */
 function wxLightNear(LC, cam) {
   let s = 0, b = 0;
-  for (const l of LC) { if (l.f) continue; const own = l.tor && G.me && G.me.lp && dist(l.p, G.me.lp) < .3, d = max(dist(l.p, cam), own ? 2.8 : 0)/* you hold your own torch out of your eyes */, q = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d); if (l.d) b += q; else s += q }
+  for (const l of LC) { if (l.f) continue; const own = l.tor && G.me && G.me.lp && dist(l.p, G.me.lp) < .3, d = max(dist(l.p, cam), own ? 3.5 : 0)/* you hold your own torch out of your eyes */, q = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d); if (l.d) b += q; else s += q }
   WX.nearB = b;/* flashlights: a beam lights what it points at, it does not shine into the eyes of who holds it */
   WX.near = s;
 }
@@ -255,7 +255,7 @@ function canopyAt(x, z) {
   return clamp(1 - c, .22, 1);
 }
 /* the renderer's fall-off (30-render LFALL) */
-const lightFall = (d2, r, beam) => (1 - d2 / (r * r)) ** 2 / (beam ? 6 + .22 * d2 : 2.4 + .6 * d2);
+const lightFall = (d2, r, beam) => (1 - d2 / (r * r)) ** 2 / (beam ? 6 + .22 * d2 : 3.2 + .38 * d2);
 function nightLight(p, skipOwn) {
   const night = G.phase == 'play' || G.phase == 'over';
   if (!night) return 4;
