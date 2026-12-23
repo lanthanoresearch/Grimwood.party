@@ -164,6 +164,8 @@ $('bPre').onclick = openPresets;
 const PUB_SET = {mode: 'roam', len: 0, wake: 0, max: 8, mon: 1, who: 'ai', fill: true, open: true, late: true, name: 'The open woods', pick: [], opt: {amt: 2, map: 3, obj: 2, hard: 1, comp: 2, tough: 1}};
 function pubOn() {
   setKeep(); LB.pub = 1; Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {opt: {...SET_DEF.opt, ...PUB_SET.opt}, role: SET.role});
+  /* the open woods take turns: two hours of summer, two hours of winter (19-season), the same for everyone who opens them */
+  SET.opt = seaPick(SET.opt, floor(Date.now() / 72e5) % 2);
 }
 /* out of the open woods, or of a game taken over from someone who left: back to this player's own setup (94-play-flow) */
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
