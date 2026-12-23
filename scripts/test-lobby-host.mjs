@@ -31,6 +31,8 @@ const require = createRequire(import.meta.url);
 const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-lobby-host'); mkdirSync(out, {recursive: true});
+/* people's open games in the list: without the public game at the top and friends' private ones at the end */
+const GAMES = `[...$('olist').children].filter(b=>/^[A-Z0-9]{4}$/.test(b.dataset.code))`;
 const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8,9,10').replace('parts=', '').split(',').map(Number);
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
@@ -255,7 +257,7 @@ try {
     const cB = await hostAndJoin(B, [], 'Night owls'), cD = await hostAndJoin(D, [C], 'Night owls');
     await A.E(`openPlay();playView('open');LB.list=null;listAsk()`);
     await A.until(`['${cB}','${cD}'].every(c=>[...$('olist').children].some(b=>b.dataset.code==c))`, 'both games named "Night owls" listed');
-    const rows = JSON.parse(await A.E(`JSON.stringify([...$('olist').children].map(b=>({c:b.dataset.code,t:b.textContent,fr:!!b.querySelector('.hfr')})))`));
+    const rows = JSON.parse(await A.E(`JSON.stringify(${GAMES}.map(b=>({c:b.dataset.code,t:b.textContent,fr:!!b.querySelector('.hfr')})))`));
     const rb = rows.find(r => r.c == cB), rd = rows.find(r => r.c == cD);
     log('   rows:', rows.map(r => r.t).join(' || '));
     ok(rb && rd && /Night owls/.test(rb.t) && /Night owls/.test(rd.t) && /Hosted by Bram/.test(rb.t) && /Hosted by Dov/.test(rd.t), 'same name, told apart by who hosts them');
@@ -263,7 +265,7 @@ try {
     await shot(A, '04-open-games-hosts-desktop');
     ok(!rows.some(r => r.t.includes(r.c)), 'no code on the rows while the hosts tell them apart');
     /* two hosts with the same name as well: then the code tells them apart */
-    const two = JSON.parse(await A.E(`(()=>{const L=LB.list;openList(['QQ22','WW33'].map(code=>({code,name:'Night owls',host:'Sam',n:1,cap:8,ph:'lobby',mode:'classic',map:0,at:Date.now()})));const t=[...$('olist').children].map(b=>b.textContent);LB.list=null;listAsk();return JSON.stringify(t)})()`));
+    const two = JSON.parse(await A.E(`(()=>{const L=LB.list;openList(['QQ22','WW33'].map(code=>({code,name:'Night owls',host:'Sam',n:1,cap:8,ph:'lobby',mode:'classic',map:0,at:Date.now()})));const t=${GAMES}.map(b=>b.textContent);LB.list=null;listAsk();return JSON.stringify(t)})()`));
     ok(two.length == 2 && /QQ22/.test(two[0]) && /WW33/.test(two[1]), 'same name and the same host name: the code tells them apart: ' + two.join(' || '));
     await C.E(`frClose(true)`); await B.E(`frClose(true)`);
     /* the join-with-code preview */
@@ -331,7 +333,7 @@ try {
     await shot(A, '12-opened-a-game-card');
     await A.E(`NC.list.slice().forEach(n=>ncDrop(n.id));LB.list=null;listAsk()`);
     await A.until(`LB.list&&LB.list.length>0`, 'the list again'); await sleep(500);
-    const rows = JSON.parse(await A.E(`JSON.stringify([...$('olist').children].map(b=>b.textContent))`));
+    const rows = JSON.parse(await A.E(`JSON.stringify(${GAMES}.map(b=>b.textContent))`));
     ok(rows.length == 1 && rows[0].startsWith(O.name + "'s night"), 'one game listed, by its host: ' + rows.join(' || '));
     await shot(A, '13-list-after-default-names');
     await A.E(`frOpen()`); await A.until(`$('frL').querySelectorAll('.frr').length>=2`, 'the Friends panel'); await shot(A, '14-friends-panel-hosts');
