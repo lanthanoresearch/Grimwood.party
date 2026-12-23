@@ -155,8 +155,9 @@ function voiceMaskWorklet() {
         let want = 1, wantF = 1;
         if (tgt && this.f0 && this.f0s.length > 6) { want = Math.max(.45, Math.min(2.2, tgt / this.f0)); wantF = Math.max(.82, Math.min(1.22, Math.pow(want, .28))) }
         else if (tgt) { want = tgt == 110 ? .8 : 1.35; wantF = tgt == 110 ? .92 : 1.1 }   // before the first estimate: a gentle guess
-        /* glide, never jump (the same speed whatever the hop) */
-        const gl = .16 * H / BIG; this.ratio += (want - this.ratio) * gl; this.fr += (wantF - this.fr) * gl;
+        /* glide, never jump (the same speed whatever the hop); but start there: every press begins with a new engine, and
+           sliding over from your own pitch would let your real voice out at the start of each */
+        const gl = hop ? .16 * H / BIG : 1; this.ratio += (want - this.ratio) * gl; this.fr += (wantF - this.fr) * gl;
         const ratio = this.ratio, fr = this.fr;
         /* move the fine structure (the spectrum over its envelope) by the pitch ratio */
         const sM = this.sMag, sF = this.sFrq; sM.fill(0); sF.fill(0);
