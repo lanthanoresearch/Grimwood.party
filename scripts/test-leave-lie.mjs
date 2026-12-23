@@ -37,11 +37,8 @@ const group = (name, n, f, mon, log) => {
   /* people lie open and slack, flat on the ground. Counted body by body: one in ten may come to rest otherwise, as people do (on a
      side with a leg under, hung over the log they sat on, a head against a root), but nobody folded shut or propped upright */
   const odd = R.filter(r => r.hip < (log ? 75 : 105) || r[log ? 'kn2' : 'kn'] < 85 || r.head > .4 || r.pel > .35).length;
-  /* (at most one person of a group, seen on two pages: there are spots against a rock where four in ten end up leaning on it,
-     in every version so far; docs/work/polish.md) */
-  const shut = R.filter(r => r.hip < 50 || r.kn2 < 65 || r.head > .8).length;
   const lies = mon ? hi('head') < .9 && med('head') < .3 && R.filter(r => r.head > .6).length <= R.length / 10 && hi('pel') < .6
-    : odd <= R.length / 10 && shut <= 2 && lo('hip') > 45 && hi('head') < 1.1 && hi('pel') < (log ? .9 : .7);
+    : odd <= R.length / 10 && lo('hip') > 50 && lo('kn2') > 65 && hi('head') < .8 && hi('pel') < (log ? .9 : .7);
   ok(lies && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
     (mon ? '' : `${odd} lie oddly; `) + `hips open ${lo('hip')}..${med('hip')} deg, knees ${lo('kn')}..${med('kn')} (the straighter one ${lo('kn2')}), head up to ${hi('head')} m, pelvis ${hi('pel')} m, still by ${hi('still')} s, fastest part ${hi('mx')} m/s` + (lo('fire') < 9 ? `, nearest the fire ${lo('fire')} m` : ''));
 };

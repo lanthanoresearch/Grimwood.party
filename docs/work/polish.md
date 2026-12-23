@@ -215,8 +215,16 @@ clientWidth/clientHeight without a scroller, or a rect outside its parent card o
 - test-ai-stuck hunt-12-2mon seed 4: hunter h2 stood 11.5 s in hold(wait) at 258 s. Waiting is fine, standing like a post is not: look round, shift, crouch.
 - test-ai-teammates "runaway": two followers kept up with a player running off for 104 s (20 to 90 s is meant). They should tire and give up a little sooner.
 
-## Bodies against rocks (found while checking the body work)
-On rough spots a runner who leaves or dies comes to rest propped on a rock, head 0.4-0.8 m up or knees folded, in about four
-falls of ten (elsewhere under 2 in 100). Same with and without the body work. Spots in the test world (seed 7, map 1), start
-and heading, running at 5 m/s: (33.30, 51.27, -15.69) 5.625; (34.49, 51.11, -4.30) 3.933; (-44.21, 38.68, 38.90) 3.218.
-A slack body should slide off or drape over the rock. `scripts/test-leave-lie.mjs` lets one of them per group pass until then.
+## Bodies against rocks (mostly cured)
+A dead or leaving person slides off the steep side of a rock, or topples and drapes over it, instead of stopping where it touched
+(41-ragdoll: RAG_GRIP, `prop`). The spots in the test world (seed 7, map 1), start and heading, running at 5 m/s:
+(33.30, 51.27, -15.69) 5.625; (34.49, 51.11, -4.30) 3.933; (-44.21, 38.68, 38.90) 3.218. Before and after:
+- those three spots, 90 bodies: head more than 0.4 m up 21 -> 4; lying oddly by the strict rule of test-leave-lie 39 -> 34
+- dropped beside any rock standing, 120: odd 30 -> 12; walking: 20 -> 6
+`scripts/test-leave-lie.mjs` is strict again. Left: at the three spots about one in three still lies with a hip or a knee bent more
+than on flat ground (on the rock or along it, not propped up), and about 1 creature in 100 ends with its head on something, as before.
+
+## Bodies: what is left (found with test-settle and test-death-lie)
+- Someone who dies right on top of the creature's foot takes about 3 s to come to rest instead of 2 (`test-settle seed=3 only=shot,head,claw,bled`:
+  bled). Slid off it at once, they would lie still in time.
+- Someone crouching who just goes limp may keep a knee up that tips over late: 12 of 40 still moved after 2 s (18 before).
