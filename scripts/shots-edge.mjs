@@ -25,17 +25,21 @@ try {
   p.on('console', m => m.type() == 'error' && errs.push('console: ' + m.text()));
   p.setDefaultTimeout(240000);
   await p.addInitScript(q => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch {} }, process.env.Q || 'high');
+  /* what is sent to the GPU is waited for every few megabytes: keeps the browser small on a crowded machine */
+  await p.addInitScript(() => { let n = 0; const G = WebGL2RenderingContext.prototype;
+    for (const k of ['bufferData', 'texImage2D', 'texSubImage2D', 'texSubImage3D', 'texImage3D']) { const f = G[k]; G[k] = function (...a) { const r = f.apply(this, a); for (const x of a) if (x && x.byteLength) n += x.byteLength; if (n > 6e6) { n = 0; this.finish() } return r } } });
   await p.goto('file://' + resolve('index.html'));
   await p.waitForFunction(() => window.__E, null, {timeout: 240000});
   await p.evaluate(q => window.__E(`Q=QUAL['${q}'];0`), process.env.Q || 'high');
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
-  await E(`Q=QUAL['${process.env.Q || 'high'}'];SET.role='${process.env.ROLE || 'h'}';SET.soloWho=SET.role=='m'?'me':'ai';if(${process.env.MAP || -1}>=0)SET.map=${process.env.MAP || 0};hostGame(1)`);
+  await E(`Q=QUAL['${process.env.Q || 'high'}'];SET.role='${process.env.ROLE || 'h'}';SET.soloWho=SET.role=='m'?'me':'ai';if(${process.env.MAP || -1}>=0)SET.map=${process.env.MAP || 0};SET.max=${process.env.PEOPLE || 2};hostGame(1)`);
   await E(`$('bGo').click()`);
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
   if (await p.isVisible('#hwS')) await E(`$('hwS').click()`);
   console.log(new Date().toISOString().slice(11,19), 'phase', await E('G.phase'), 'seed', await E('SEED'), 'rivers over the rim', await E(`RIVERS.length`));
-  await E(`$('hud').hidden=true;window.__cf=camFor;window.__me=G.me;for(const e of G.ents){e.ai=null;if(e!==G.me&&!e.mon){e.pos=[0,terrainH(0,0),0]}}`);
+  await E(`$('hud').hidden=true;window.__cf=camFor;window.__me=G.me;G.ents=G.ents.filter(e=>{e.ai=null;return e===G.me});`);
+ const mem = async w => console.log(' ', w, new Date().toISOString().slice(14, 19), await E(`round(performance.memory.usedJSHeapSize/1e6)+' MB of script, '+round(performance.memory.totalJSHeapSize/1e6)`)); if (process.env.MEM) await mem('start');
   for (const [n, v] of Object.entries(V)) {
     if (only.length && !only.includes(n)) continue;
     const t0 = Date.now();
@@ -46,8 +50,9 @@ try {
       const me=G.me;me.pos=[x,y,z];me.vel=[0,0,0];me.yaw=atan2(d[0],d[2]);IN.yaw=me.yaw;IN.pitch=v.p;me.rig.first=1;
       if(v.tp||v.fp){camFor=__cf;S.fp=!!v.fp;if(typeof CAMV!='undefined')CAMV.force=null}else{me.pos=[cos(a)*(R-40),0,sin(a)*(R-40)];me.pos[1]=terrainH(me.pos[0],me.pos[2]);window.__cam=[x,y+v.y,z];window.__dir=d;camFor=()=>[__cam,__dir]}
       return 0})()`);
-    const N = v.tp || v.fp ? 14 : 4;
-    for (let i = 0; i < N; i++) await E(`${v.tp || v.fp ? 'tick(.016);' : ''}${i > 1 && !(v.tp || v.fp) ? 'T0+=3;' : ''}if(typeof RSK!='undefined')RSK.force=${process.env.OFF ? 0 : 1};draw(.05)`);
+    const N = +process.env.N || (v.tp || v.fp ? 5 : 4);
+    if (v.tp || v.fp) { console.log('  settling'); await E(`for(let i=0;i<30;i++){T0+=.033;logic(.033);__cf(G.me,.033)}0`) }
+    for (let i = 0; i < N; i++) await E(`${i > 1 && !(v.tp || v.fp) ? 'T0+=3;' : ''}if(typeof RSK!='undefined')RSK.force=${process.env.OFF ? 0 : 1};draw(.05)`), process.env.MEM && await mem('draw ' + i);
     const url = await E(`canvas.toDataURL('image/png')`); writeFileSync(`${out}/${n}.png`, Buffer.from(url.split(',')[1], 'base64'));
     console.log('shot', n, Date.now() - t0, 'ms', await E(`JSON.stringify({k:typeof RSK!='undefined'?RSK.k:0,e:rimDist(G.me.pos[0],G.me.pos[2]),st:G.me.state})`));
   }

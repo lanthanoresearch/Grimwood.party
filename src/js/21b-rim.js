@@ -14,6 +14,8 @@ function rimLip(a) {
 function rimNear(cx, cz) {
   const x = (cx + .5) * CH, z = (cz + .5) * CH; return abs(hypot(x, z) - WORLD_R) < CH * .71 + 34;
 }
+/* a sheer edge needs a finer mesh than rolling ground, on every quality, or its lip looks folded from paper */
+const rimGrid = d => d < 105 ? 64 : 32;
 /* called once for each chunk as it is made (20-world chunk()): the slabs are rocks like any other (you can stand on
    them, they cast shadows); what sits further down is only drawn (c.rim, drawn by rimBatches) */
 function rimChunk(c) {

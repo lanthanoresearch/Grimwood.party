@@ -107,7 +107,8 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
   if(rr>1116.){float L=distance(P,uCam);float f=max(smoothstep(14.,120.,dp),smoothstep(110.,330.,L)*smoothstep(3.,26.,dp));em=max(em,f*smoothstep(1116.,1126.,rr));}}
  if(em<=.003)discard;
  /* a small blur: the half-size picture is dithered */vec2 so=.8/vec2(textureSize(uS,0));vec4 s=(texture(uS,v+so)+texture(uS,v-so)+texture(uS,v+vec2(so.x,-so.y))+texture(uS,v+vec2(-so.x,so.y)))*.18+(texture(uS,v+vec2(so.x*2.2,0.))+texture(uS,v-vec2(so.x*2.2,0.))+texture(uS,v+vec2(0.,so.y*2.2))+texture(uS,v-vec2(0.,so.y*2.2)))*.07;vec2 q=flatD(d);
- /* the fine grain of the clouds, too small for the half-size picture */float dt=texture(uNo,q*7.3+uSd.xy).g*.6+texture(uNo,q*17.+uSd.zw).r*.4;vec3 c=s.rgb*(.93+.14*smoothstep(.34,.66,dt));float g=across(d,q),bd=exp(-g*g*.8);
+ /* the fine grain of the clouds, too small for the half-size picture */vec2 qw=q+(texture(uNo,q*1.3+uSd.zw).rg-.5)*.22;float n1=texture(uNo,qw*2.6+uSd.xy).g,n2=texture(uNo,qw*6.7+uSd.yz).r,n3=texture(uNo,qw*17.+uSd.zw).g;
+ float fi=n1*.5+n2*.32+n3*.18,ri=1.-abs(fi-.5)*7.;vec3 c=s.rgb*(1.+(smoothstep(.36,.64,fi)-.5)*.75+max(ri,0.)*.16);float g=across(d,q),bd=exp(-g*g*.8);
  float px=length(fwidth(d));vec3 st=far(d,60.,.04,px*1.3)*4.+far(d.zxy,170.,.10+.28*bd,px)*1.7+far(d.yzx,340.,(.14+.60*bd)*uHi,px)*1.5;
  st+=hung(d,70.,26.,.22)*.10+hung(d,170.,30.,.30)*.09;if(uHi>.5)st+=hung(d,360.,38.,.4)*.08;
  c+=st*s.a*smoothstep(.0,.11,-d.y);
