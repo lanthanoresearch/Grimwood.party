@@ -191,8 +191,10 @@ function askHud() {
 /* keep the line on the screen, and clear of the names of who is talking at the left edge (96f): beside them if it fits
    there, else under them. at: the middle of its bottom edge */
 function askPlace([x, y], [w, h]) {
-  const E = 8, lo = E + w / 2, hi = innerWidth - E - w / 2, fit = v => lo > hi ? innerWidth / 2 : clamp(v, lo, hi);
-  x = fit(x); y = max(y, h + E);
+  /* (the notch: read again only when the screen changed) */
+  const k0 = innerWidth + 'x' + innerHeight; if (askPlace.sk != k0) { askPlace.sk = k0; const c = getComputedStyle(document.documentElement); askPlace.s = ['--sl', '--st', '--sr'].map(v => parseFloat(c.getPropertyValue(v)) || 0) }
+  const E = 8, [sl, st, sr] = askPlace.s, lo = E + sl + w / 2, hi = innerWidth - E - sr - w / 2, fit = v => lo > hi ? innerWidth / 2 : clamp(v, lo, hi);
+  x = fit(x); y = max(y, h + E + st);
   const T = $('vT'), n = T ? T.childElementCount : 0; if (!n) return [x, y];
   /* (measured only when the list or the screen changed) */
   const key = T.textContent + innerWidth + 'x' + innerHeight;

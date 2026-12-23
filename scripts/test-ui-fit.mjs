@@ -76,7 +76,7 @@ const PRT = t => `hud(.1);$('prt').textContent=${J(t)};$('use').hidden=false`;
 /* the card over the sunset, with Skip */
 const SUNSET = `$('hud').hidden=true;$('touch').hidden=true;$('pz').hidden=true;$('mwC').hidden=false;$('mwC').classList.add('on');skipBtn(1,()=>{})`;
 /* a teammate's line, over someone at the top right corner of the screen */
-const ASKAT = `const put=()=>{const z=[q.offsetWidth,q.offsetHeight];let at=askPlace([innerWidth,0],z);if(TOUCH)at=puClear(at[0],at[1],z[0]/2,z[1]);q.style.left=at[0]+'px';q.style.top=at[1]+'px'};put();window.onresize=put`;
+const ASKAT = `const put=()=>{askPlace.sk='';const z=[q.offsetWidth,q.offsetHeight];let at=askPlace([innerWidth,0],z);if(TOUCH)at=puClear(at[0],at[1],z[0]/2,z[1]);q.style.left=at[0]+'px';q.style.top=at[1]+'px'};put();window.onresize=put`;
 /* the longest name of an achievement, and its text */
 const ACHL = `ACH.slice().sort((a,b)=>(b.name+b.d).length-(a.name+a.d).length)[0]`;
 
@@ -273,7 +273,7 @@ async function run() {
         await p.evaluate(([big, sa]) => { const r = document.documentElement; r.style.fontSize = big ? '125%' : ''; ['l', 't', 'r', 'b'].forEach((k, i) => sa ? r.style.setProperty('--s' + k, sa[i] + 'px') : r.style.removeProperty('--s' + k)) }, [big, sa || null]);
         await E(`S.txt=${big ? 2 : 1};accApply();0`);
         /* what small timers do every 200 ms, at once; no waiting for frames (a busy machine draws few of them) */
-        await E(`puTick();if(!$('ph').hidden){PH.geo=null;cancelAnimationFrame(PH.raf);PH.raf=0;PH.last=performance.now();phFrame(PH.last)}0`);
+        await E(`puTick();if(window.onresize)window.onresize();if(!$('ph').hidden){PH.geo=null;cancelAnimationFrame(PH.raf);PH.raf=0;PH.last=performance.now();phFrame(PH.last)}0`);
         const found = await p.evaluate(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) try { a.finish() } catch (e) {} return window.__fit() });
         total++; done.add(vn + ' ' + sn);
         for (const f of found) bad.push(`${vn} ${sn}: ${f}`);
