@@ -62,11 +62,11 @@ const footWB = y => { const k = smooth(.055, .165, y); return [[k * 255, (1 - k)
    depth of the tread's notches, bulge]; laces: rows [from ring, to ring, count] */
 const SHOES = [
   /* a work boot: a big round toe under a stitched cap, thick hide, a square heel, a low heavy tread */
-  {top: 27, thick: .0085, toe: .017, toeH: .062, wide: 1.1, box: 2.7, col: .002, sole: [.03, .019, .0042, .003, 0], heel: .088, lift: .006, lace: [6, 24, 7], m: FMAT.hide, v: 0, cap: 1},
+  {top: 27, thick: .0085, toe: .017, toeH: .058, wide: 1.05, box: 2.25, col: .002, sole: [.03, .019, .0042, .003, 0], heel: .088, lift: .006, lace: [6, 24, 7], m: FMAT.hide, v: 0, cap: 1},
   /* a trail runner: low, a pointed light toe, soft foam that flares out under it, small sharp lugs */
-  {top: 22.6, thick: .0045, toe: .012, toeH: .044, wide: 1, box: 2.15, col: .0045, sole: [.032, .024, .0012, .002, .0055], heel: 0, lift: .015, lace: [6, 18, 6], m: FMAT.mesh, v: 0, low: 1},
+  {top: 22.6, thick: .0045, toe: .012, toeH: .044, wide: 1, box: 2.1, col: .0045, sole: [.032, .024, .0012, .002, .0055], heel: 0, lift: .015, lace: [6, 18, 6], m: FMAT.mesh, v: 0, low: 1},
   /* a hiking boot: high, padded round the ankle, a rubber rand all round, deep lugs, bright laces through hooks */
-  {top: 31, thick: .0105, toe: .015, toeH: .056, wide: 1.07, box: 2.4, col: .008, sole: [.034, .026, .0045, .005, .001], heel: .075, lift: .011, lace: [6, 29, 9], m: FMAT.hide, v: 1, rand: 1},
+  {top: 31, thick: .0105, toe: .015, toeH: .055, wide: 1.03, box: 2.2, col: .008, sole: [.034, .026, .0045, .005, .001], heel: .075, lift: .011, lace: [6, 29, 9], m: FMAT.hide, v: 1, rand: 1},
 ];
 /* one left shoe into o, in the foot's own axes; fine: with laces, stitching and full detail */
 function shoeInto(o, S, fine) {
@@ -81,8 +81,8 @@ function shoeInto(o, S, fine) {
   const toeLen = tip - R[0].q[0];
   const ring = i => {
     if (i < 0) {
-      const f = min(1, -i / 7), g = R[0], a = R[0].q[0] + toeLen * sin(f * PI / 2), k = sqrt(max(0, 1 - (1 - cos(f * PI / 2)) ** 2)), fl = floorY(a), hb = (g.b1 - g.b0) / 2 * S.wide + S.thick, h = lerp(S.toeH, .03, f * f) * (.35 + .65 * k);
-      return {q: [a, g.q[1]], r: [0, -1], c: g.q[1] - fl - h / 2, h: h / 2 + .0005, m: (g.b0 + g.b1) / 2 - .006 * f, w: hb * (f >= 1 ? .1 : k * .96 + .04), e: S.box};
+      const f = min(1, -i / 7), g = R[0], a = R[0].q[0] + toeLen * sin(f * PI / 2), k = cos(f * PI / 2) ** .62/* a rounded toe, not a square one */, fl = floorY(a), hb = (g.b1 - g.b0) / 2 * S.wide + S.thick, h = lerp(S.toeH, .03, f * f) * (.35 + .65 * k);
+      return {q: [a, g.q[1]], r: [0, -1], c: g.q[1] - fl - h / 2, h: h / 2 + .0005, m: (g.b0 + g.b1) / 2 - .006 * f, w: hb * (f >= 1 ? .12 : max(.12, k)), e: S.box};
     }
     const a = min(R.length - 1, floor(i)), b = min(R.length - 1, a + 1), t = i - a, g = R[a], h = R[b], L = k => lerp(g[k], h[k], t), q = [lerp(g.q[0], h.q[0], t), lerp(g.q[1], h.q[1], t)], r = norm([lerp(g.r[0], h.r[0], t), lerp(g.r[1], h.r[1], t), 0]);
     let t0 = L('t0') - S.thick, t1 = L('t1') + S.thick * (i > 15 ? 1.25 : 1); const w = (L('b1') - L('b0')) / 2 * lerp(S.wide, 1, smooth(4, 20, i)) + S.thick, A = q[0], up = smooth(14, 27, i);
@@ -104,11 +104,16 @@ function shoeInto(o, S, fine) {
     e -= S.m == FMAT.hide ? .0012 * sin(i * 2.3 + fs * 2) * smooth(3, 6, i) * smooth(13, 9, i) * smooth(1.6, .8, abs(fs)) : 0;
     const p = at(g, f, e); put(p[0], p[1], max(.004, p[2] - dip(i, f)), m, S.v ? .9 : .1, clamp((i - F0) / (F1 - F0)), abs(fs) / PI, inside ? .12 : open(i, fs) ? .6 : 1) } };
   for (const i of rows) rowOf(i, 0, S.m);
+  /* the very front is closed: a gap there showed the pale lining as a hole in the toe */
+  const nose = () => { const g = ring(F0), p = at(g, 0), q = at(g, PI), N = o.mat.length;
+    /* (a middle for every slice, so the rand and the seams keep their place round it) */
+    for (let i = 0; i < NA; i++) { const f = i / NA * TAU; put((p[0] + q[0]) / 2 + .0015, g.m, (p[2] + q[2]) / 2, S.m, S.v ? .9 : .1, 0, (f > PI ? TAU - f : f) / PI) }
+    for (let i = 0; i < NA; i++) { const j = (i + 1) % NA; o.ix.push(v0 + i, v0 + j, N + i, v0 + j, N + j, N + i) } };
   rowOf(F1 + .15, -.0018, S.m); rowOf(F1 - .1, -.0052, FMAT.knit, 1); rowOf(F1 - 2.2, -.0075, FMAT.knit, 1);
-  quads(v0, NA, rows.length + 3, 1); norms(v0, i0);
+  quads(v0, NA, rows.length + 3, 1); nose(); norms(v0, i0);
   /* the sole: an outline round the foot's print, its wall in steps, the tread cut into its lower edge */
   const NO = fine ? 72 : 28, out = [];
-  { const V = []; for (const i of [-7, -6, -5, -4, -3, -2, -1, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 25]) { const g = ring(i); for (const f of [PI, PI * .75, PI * 1.25, PI * .62, PI * 1.38]) { const p = at(g, f); if (p[2] < .075) V.push([p[0], p[1]]) } }
+  { const V = []; for (const i of [-7, -6, -5, -4, -3, -2, -1, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 25, 26]) { const g = ring(i); for (const f of [PI, PI * .9, PI * 1.1, PI * .82, PI * 1.18, PI * .75, PI * 1.25, PI * .69, PI * 1.31]) { const p = at(g, f); if (p[2] < floorY(p[0]) + lerp(.05, .024, smooth(-.02, .06, p[0]))) V.push([p[0], p[1]]) } }
     const c = [.08, V.reduce((s, p) => s + p[1], 0) / V.length];
     for (let i = 0; i < NO; i++) { const f = i / NO * TAU, d = [cos(f) * 1.0, sin(f)]; let h = 0; for (const p of V) h = max(h, (p[0] - c[0]) * d[0] + (p[1] - c[1]) * d[1]); out.push([f, h]) }
     /* from how far it reaches in each direction to the outline itself (smooth, no corners) */
@@ -116,7 +121,8 @@ function shoeInto(o, S, fine) {
     for (let i = 0; i < n; i++) { const f = i / n * TAU, dh = (h[(i + 1) % n] - h[(i + n - 1) % n]) / (2 * TAU / n), a = c[0] + h[i] * cos(f) - dh * sin(f), b = c[1] + h[i] * sin(f) + dh * cos(f); out[i] = [a, b, cos(f), sin(f)] } }
   const [, , pro, notch, bul] = S.sole, v1 = o.mat.length, i1 = o.ix.length;
   /* [share of the height, out, notched, waist under the arch, variant] from the top of the wall down and under */
-  const W = [[1.12, -.006, 0], [1, pro * .75, 0], [.93, pro, 0], [.72, pro + bul * .7, 0], [.5, pro + bul, 0], [.4, pro + bul * .9, 0], [.36, pro + .0008, 1], [.02, pro - .0008, 1], [0, pro - .003, 1]];
+  /* (its top goes in under the upper, so there is no open gap between them) */
+  const W = [[1.02, -.026, 0], [1.05, -.006, 0], [1.02, pro * .55, 0], [.98, pro * .95, 0], [.93, pro, 0], [.72, pro + bul * .7, 0], [.5, pro + bul, 0], [.4, pro + bul * .9, 0], [.36, pro + .0008, 1], [.02, pro - .0008, 1], [0, pro - .003, 1]];
   const Lw = W.length + (fine ? 1 : 0);
   W.forEach(([t, ex, nt], j) => out.forEach(([a, b, na, nb], i) => {
     const H = floorY(a), sp = spring(a), y = sp + (H - sp) * t, arch = smooth(.03, .06, a) * smooth(.13, .1, a);
@@ -147,7 +153,7 @@ function shoeInto(o, S, fine) {
   }
   { const g = at(ring(l1), 0, .0075); for (const s of [-1, 1]) { cord([g, [g[0] + .006, g[1] + s * .012, g[2] + .006], [g[0] + .012, g[1] + s * .026, g[2]], [g[0] + .013, g[1] + s * .03, g[2] - .012], [g[0] + .009, g[1] + s * .02, g[2] - .012], g], .0017); cord([g, [g[0] + .01, g[1] + s * .01, g[2] - .01], [g[0] + .014, g[1] + s * .017, g[2] - .034]], .0016) } }
   /* a loop at the heel to pull them on by; a cap's or a rand's edge is stitched (13-charshader) */
-  { const p = at(ring(F1 - 1.2), PI, .003), q = at(ring(F1 - .7), PI, .005); cord([p, [q[0] - .009, q[1], (p[2] + q[2]) / 2], [q[0] - .005, q[1], q[2] + .006], q], .003, FMAT.cord, S.v ? .9 : S.low ? .5 : .1) }
+  if (!S.cap) /* (a work boot's would come out through the trousers that fall over it) */ { const p = at(ring(F1 - 1.2), PI, .003), q = at(ring(F1 - .7), PI, .005); cord([p, [q[0] - .009, q[1], (p[2] + q[2]) / 2], [q[0] - .005, q[1], q[2] + .006], q], .003, FMAT.cord, S.v ? .9 : S.low ? .5 : .1) }
 }
 /* ---------- the trouser leg below the knee, as this footwear leaves it ----------
    cut: how far above the plain boot's top the body's own leg ends; then rings [height, out from the leg, folds]. Its cloth is
@@ -243,7 +249,7 @@ const shoeGLSL = () => `else if(M==25||M==26){/* the upper. vD.x from the toe up
     A*=(.7+.5*f)*(.86+.28*gr);A=mix(A,A*1.7+.012,scf*(hk?.25:.45));g=nz3(p*420.)*(hk?.35:.22)+nz3(p*60.)*.22;R=hk?.72:.42;sp=hk?.03:.13;
     if(hk){float pn=smoothstep(.015,.03,abs(sd-.52)*.5-.07+.05*abs(s-.72))*0.+step(.5,s)*step(.24,sd)*step(sd,.62)*step(s,.9);if(pn>.5){float wv=sin(p.y*2400.)*sin((p.x+p.z)*2400.)*FD(2400.);A=vec3(.07,.073,.07)*(.8+.3*f)*(1.+.25*wv);R=.9;sp=.02;g=nz3(p*300.)*.4;}
      float ed=smoothstep(.012,.004,min(abs(sd-.24),abs(sd-.62)))*step(.5,s)*step(s,.9);A*=1.-.5*ed;
-     float rnd=step(s,.36)*smoothstep(.60,.615,sd);if(rnd>.5){A=vec3(.016,.016,.017)*(.8+.4*f);R=.7;sp=.05;g=nz3(p*700.)*.2;}}
+     float rnd=step(s,.36)*smoothstep(.60,.615,sd);if(rnd>.5){A=vec3(.05,.051,.05)*(.8+.4*f);R=.7;sp=.05;g=nz3(p*700.)*.2;}}
     /* seams: the cap's edge, the quarters, the collar's band, each a groove with a row of pale stitches */
     float q1=hk?.0:abs(s-.215),q2=abs(s-.43-.16*(sd-.2))+step(sd,.24)*.2,q3=abs(s-.955);float sm=min(min(hk?.5:q1,q2),q3);float gv=smoothstep(.006,.0015,sm);A*=1.-.55*gv;
     float stt=smoothstep(.004,.0015,abs(sm-.009))*step(.35,fract(sd*35.+s*46.));A=mix(A,hk?vec3(.12,.1,.07):vec3(.24,.18,.1),stt*.7*FD(300.));}

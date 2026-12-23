@@ -119,9 +119,9 @@ function heatVec(e) {
    dims what shows through the gaps, the same cover the AI's heat sight counts (53-sense senseCover). Never below half:
    foliage only slightly blocks heat; trunks, rocks and walls block it fully (depth). */
 function heatCover(e) {
-  if (e.mon || e.gib || typeof senseCover != 'function') return 1;
+  if (e.mon || e.gib || !e.p && !e.pos || typeof senseCover != 'function') return 1;
   const ht = e.prone || e.state == 'crawl' || e.state == 'down' || e.state == 'dead' ? .45 : e.crouch ? 1.1 : 1.75;
-  return 1 - .5 * senseCover(e.pos, ht);
+  return 1 - .5 * senseCover(e.pos || e.p, ht);
 }
 /* warm spots: where someone sat, lay or fell (cools in about a minute) */
 const HEATS = {spots: [], t: 0, blood: new WeakMap()};
@@ -163,7 +163,8 @@ function heatSprites(S, push) {
   /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
   for (const it of G.items) {
     if (it.k != 'decoy') continue; const h = decoyHeat(it); if (h < .02) continue;
-    if (it.up && !it.fly) { const px = max(1, dist(it.p, cam) / 34); glow(add(it.p, [0, 1.0, 0]), .42 * px, .62 * h, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * h) }
+    /* (close up its own body is what is warm, heatDecoys; like a person's, the glow only comes in with distance) */
+    if (it.up && !it.fly) { const d = dist(it.p, cam), px = max(1, d / 34), k = smooth(16, 30, d) * h; glow(add(it.p, [0, 1.05, 0]), .42 * px, .62 * k, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * k) }
     else glow(it.p, .3, .5 * h);
   }
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
@@ -177,6 +178,30 @@ function heatSprites(S, push) {
     glow(mid, (low ? .75 : .42) * px, .62 * k * hv[1], low ? .45 : 2.3);
     glow(hd, .2 * px, .8 * k * hv[0]);
   }
+}
+/* a heat decoy that is up, as a warm body: its own parts, each as hot as that part of a clothed person (the head like a
+   bare face, the arms and legs cooler), so in heat sight the two are the same thing until you are close enough to see it
+   never moves. Its instances have a buffer of their own: the frame's stream is still in use */
+const HDEC = {b: null, P: null, a: new Float32Array(12)}, HDEC_H = {dcHead: 1, dcBody: .76, dcArmL: .7, dcArmR: .7, dcShin: .4};
+const hdecVS = () => `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;out vec3 vP,vN;
+vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+void main(){vec3 P=iP.xyz+qr(iQ,(aP+aN*.018)*iS.xyz);vP=P;vN=qr(iQ,aN);gl_Position=uVP*vec4(P,1.);}`;/* (a little fuller than the foil: clothes and flesh, not a dummy) */
+const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
+void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
+function heatDecoys(VP, U, cam) {
+  const keep = instB;
+  for (const it of G.items) {
+    if (it.k != 'decoy' || !it.up || it.fly) continue; const h = decoyHeat(it) * wxHeat(); if (h < .02 || dist(it.p, cam) > 160) continue;
+    if (!HDEC.P) { HDEC.P = prog(hdecVS(), hdecFS()); HDEC.b = gl.createBuffer() }
+    const L = []; decoyProps({...it}, L); gl.useProgram(HDEC.P.p); setU(HDEC.P, U); instB = HDEC.b;
+    for (const p of L) {
+      const k = HDEC_H[p.m]; if (!k || !MS[p.m]) continue;
+      HDEC.a.set([p.p[0], p.p[1], p.p[2], 1, ...p.q, p.s[0], p.s[1] * (p.m == 'dcShin' ? 1.58 : 1)/* down to the ground, like a person's */, p.s[2], 0]); gl.bindBuffer(gl.ARRAY_BUFFER, HDEC.b); gl.bufferData(gl.ARRAY_BUFFER, HDEC.a, gl.DYNAMIC_DRAW);
+      setU(HDEC.P, {uH: k * h * heatCover(it)}); drawI(MS[p.m], 0, 1);
+    }
+  }
+  instB = keep;
 }
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
 function heatPass(S, R, VP, hsO, hsN) {
@@ -196,6 +221,7 @@ function heatPass(S, R, VP, hsO, hsN) {
     const hv = heatVec(e); hv[3] *= heatCover(e);
     setU(P, {uHeat: hv}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
+  fenced('decoy heat', () => heatDecoys(VP, {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, cam));
   fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }
