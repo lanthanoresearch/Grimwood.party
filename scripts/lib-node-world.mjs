@@ -19,7 +19,7 @@ export function nodeWorld({seed} = {}) {
   });
   const ctx = {console, Math: M, Date, JSON, Map, Set, WeakMap, Array, Object, Number, String, Boolean, Symbol, Error, Promise, RegExp, Proxy, Reflect,
     Float32Array, Float64Array, Uint8Array, Uint16Array, Uint32Array, Int8Array, Int16Array, Int32Array, Uint8ClampedArray, ArrayBuffer, DataView,
-    setTimeout: () => 0, clearTimeout: () => 0, setInterval: () => 0, clearInterval: () => 0, requestAnimationFrame: () => 0, performance: {now: () => Date.now()},
+    setTimeout: () => 0, clearTimeout: () => 0, setInterval: () => 0, clearInterval: () => 0, requestAnimationFrame: () => 0, performance: {now: () => performance.now()},
     parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent, atob: s => Buffer.from(s, 'base64').toString('binary'), btoa: s => Buffer.from(s, 'binary').toString('base64'),
     TextEncoder, TextDecoder, URL, URLSearchParams};
   for (const k of ['document', 'navigator', 'localStorage', 'sessionStorage', 'location', 'history', 'screen', 'AudioContext', 'webkitAudioContext', 'WebSocket', 'Image', 'fetch', 'matchMedia', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'Event', 'CustomEvent', 'indexedDB', 'caches', 'visualViewport', 'devicePixelRatio', 'innerWidth', 'innerHeight', 'getComputedStyle', 'ResizeObserver', 'MutationObserver', 'OffscreenCanvas', 'crypto']) ctx[k] = stub;

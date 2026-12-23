@@ -6,20 +6,26 @@
    sent while they graze. Only the host decides what startles them or makes them look up; it then sends the group's new
    record (event 'wl'). The full state holds the records, so a late join, a reload or a change of host continue unchanged.
    A stare stops the group's clock (dl, tf, D below) instead of changing its plans.
-   Animals touch nobody: no collision, no damage; people and the AI ignore them (the creature may glance, wilGlance).
+   Planning costs time (a long way round trunks), so it is done in small slices, a little ahead (wilPlan), never all in the
+   frame they bolt: a flight starts a fifth of a second after the word for it, and until then the old walk goes on (prev).
+   They are heat, noise and life to everyone's senses, the AI's included: 34c wilHeat, 53d-noise.
+   They touch nobody: no collision, no damage. Somebody who does get to one sees it kick out and spring away.
    Bodies and gaits: 34b; drawing, heat, eyes: 34c; birds, bats, fish, frogs: 34d. */
-const WIL = {s: null, g: [], tk: 0, arr: [], ev: 0};
+const WIL = {s: null, g: [], tk: 0, arr: [], ev: 0, cells: new Map(), gone: 0,
+  ms: 1.2, rush: 3,        // milliseconds a frame for planning: usually, and while a flight is waiting for its way
+  ahead: 3, wait: .2};     // seconds planned ahead; how long after the word a flight starts
 /* the slots: two groups of deer, then single animals that come and go */
 const WILS = [
   {k: 'deer', n: s => 2 + (s * 3 | 0)}, {k: 'deer', n: s => 1 + (s * 3 | 0), buck: 1},
   {k: 'fox'}, {k: 'rabbit'}, {k: 'coon'}, {k: 'rabbit'},
 ];
-/* how each kind moves (m/s, m/s^2, seconds, metres) and how easily it is scared: near = always runs from someone this close */
+/* how each kind moves (m/s, m/s^2, seconds, metres) and how easily it is scared: near = always runs from someone this close,
+   nerve = how much of a sudden noise's reach (wilHear) makes it run */
 const WILM = {
-  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, ear: .60, eye: 1, mon: 42},
-  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 12, ear: .5, eye: .8, mon: 34},
-  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 6.5, ear: .16, eye: .28, mon: 16},
-  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10.5, ear: .38, eye: .6, mon: 30},
+  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, nerve: 1, ear: .60, eye: 1, mon: 42},
+  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 12, nerve: 1, ear: .5, eye: .8, mon: 34},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 6.5, nerve: .6, ear: .16, eye: .28, mon: 16},
+  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10.5, nerve: .8, ear: .38, eye: .6, mon: 30},
 };
 const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
 const wilQ = v => round(v * 16) / 16;
@@ -37,16 +43,34 @@ function wilCast(i) {
 }
 
 /* --- the ground they may use --- */
-/* what stands within reach of (x, z): f(x, z, radius) for trunks, saplings, rocks, props; logs as their nearest point */
-function wilSolids(x, z, R, f) {
-  treesNear(x, z, t => f(t.x, t.z, t.r * 1.05));
-  sapsNear(x, z, o => f(o[1], o[3], .05 + o[4] * .12));
-  solids(x, z, R, c => {
-    for (const r of c.rocks) { const q = max(r.k[0], r.k[2]); if (q > .22 && abs(r.x - x) < R + q && abs(r.z - z) < R + q) f(r.x, r.z, q) }
-    for (const l of c.logs) { const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], u = clamp(((x - l.a[0]) * dx + (z - l.a[2]) * dz) / (dx * dx + dz * dz || 1)), X = l.a[0] + dx * u, Z = l.a[2] + dz * u; if (abs(X - x) < R + 1 && abs(Z - z) < R + 1) f(X, Z, l.r) }
+/* everything that stands in or within WILR of a square of 8 m: x, z, radius, one after the other. Made once a night, then
+   only looked up; a rock or branch taken away makes them new, so every machine plans with the same woods. A generator: it
+   pauses after each piece of ground that may have to be made first */
+const WILC = 8, WILR = 1.2;
+function* wilCellMake(i, k) {
+  const key = i * 8192 + k, c = [], X = i * WILC, Z = k * WILC, x1 = X + WILC, z1 = Z + WILC;
+  const put = (x, z, r) => { const m = r + WILR; if (x > X - m && x < x1 + m && z > Z - m && z < z1 + m) c.push(x, z, r) };
+  for (let b = floor((Z - 2) / CH); b <= floor((z1 + 2) / CH); b++) for (let a = floor((X - 2) / CH); a <= floor((x1 + 2) / CH); a++) { chunk(a, b); yield }
+  for (let b = floor((Z - 2) / TS) - 1; b <= floor((z1 + 2) / TS) + 1; b++) for (let a = floor((X - 2) / TS) - 1; a <= floor((x1 + 2) / TS) + 1; a++) { const cx = floor(a / TC), cz = floor(b / TC), t = chunk(cx, cz).tc[(b - cz * TC) * TC + a - cx * TC]; if (t) put(t.x, t.z, t.r * 1.05) }
+  yield;
+  for (let b = floor((Z - .8) / TL); b <= floor((z1 + .8) / TL); b++) for (let a = floor((X - .8) / TL); a <= floor((x1 + .8) / TL); a++) { const t = tile(a, b); if (!t.sap) t.sap = t.o.filter(o => o[0] == 5 || o[0] == 8); for (const o of t.sap) put(o[1], o[3], .05 + o[4] * .12); yield }
+  solids(X + WILC / 2, Z + WILC / 2, WILC / 2 + 12, q => {
+    for (const r of q.rocks) { const m = max(r.k[0], r.k[2]); if (m > .22) put(r.x, r.z, m) }
+    for (const l of q.logs) { const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], n = ceil(hypot(dx, dz) / .4); for (let j = 0; j <= n; j++) put(l.a[0] + dx * j / n, l.a[2] + dz * j / n, l.r) }
+    for (const p of q.props) put(p.x, p.z, PT[p.k].r);
   });
-  for (const p of propsAt(x, z)) f(p.x, p.z, PT[p.k].r);
+  if (WIL.cells.size > 6000) WIL.cells.clear();
+  WIL.cells.set(key, c); return c;
 }
+const wilCellAt = (x, z) => WIL.cells.get(floor(x / WILC) * 8192 + floor(z / WILC));
+function wilCell(x, z) { let c = wilCellAt(x, z); if (!c) { const G_ = wilCellMake(floor(x / WILC), floor(z / WILC)); let r; while (!(r = G_.next()).done); c = r.value } return c }
+/* the ground they might run over, made ready little by little while they graze: from where they are outwards */
+function* wilWarm(X, Z, R) {
+  const a = floor(X / WILC), b = floor(Z / WILC), n = ceil(R / WILC);
+  for (let r = 0; r <= n; r++) for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k += abs(i) == r ? 1 : 2 * r || 1) if (hypot(i, k) <= n && !WIL.cells.has((a + i) * 8192 + b + k)) { yield* wilCellMake(a + i, b + k); yield }
+}
+/* what stands within reach of (x, z), at most WILR away: f(x, z, radius) */
+function wilSolids(x, z, R, f) { const c = wilCell(x, z); for (let i = 0; i < c.length; i += 3) f(c[i], c[i + 1], c[i + 2]) }
 function wilWet(x, z) { const w = waterInfo(x, z); return w ? w.d : 0 }
 /* may an animal of radius r be here? (wet: how deep it may wade) */
 function wilOk(x, z, r, wet = .06) {
@@ -56,25 +80,35 @@ function wilOk(x, z, r, wet = .06) {
   if (!ok) return false;
   const h = terrainH(x, z); return abs(terrainH(x + 1, z) - h) < .85 && abs(terrainH(x, z + 1) - h) < .85;
 }
-/* a way from a to b (points about 1.2 m apart) round the trunks, or null when there is none worth taking */
-function wilPath(x0, z0, x1, z1, r, wet) {
+/* a way from a to b (points about 1.2 m apart) round the trunks, or null when there is none worth taking. A generator, so a
+   long one can be spread over several frames; what comes out does not depend on where it paused */
+function* wilPath(x0, z0, x1, z1, r, wet) {
   const D = hypot(x1 - x0, z1 - z0), n = clamp(ceil(D / 1.2), 2, 120), X = [], Z = [];
   for (let i = 0; i <= n; i++) { X.push(lerp(x0, x1, i / n)); Z.push(lerp(z0, z1, i / n)) }
+  /* the straight line runs through a house, a lake or off the land: not that way at all */
+  for (let i = min(4, n); i <= n; i += min(4, max(1, n - i))) { if (worldAvoid(X[i], Z[i]) || structNear(X[i], Z[i], 6) || wilWet(X[i], Z[i]) > wet + .3) return null; if (i == n) break }
+  yield;
+  const cell = function* (x, z) { return wilCellAt(x, z) || (yield* wilCellMake(floor(x / WILC), floor(z / WILC))) };
   for (let k = 0; k < 5; k++) {
     for (let i = 1; i <= n; i++) {
-      const c = r + (i < n ? .22 : 0);
-      wilSolids(X[i], Z[i], c + 1, (x, z, q) => { let dx = X[i] - x, dz = Z[i] - z, d = hypot(dx, dz); const m = q + c - d; if (m <= 0) return; if (d < .05) { dx = z1 - z0; dz = x0 - x1; d = hypot(dx, dz) || 1 } X[i] += dx / d * m; Z[i] += dz / d * m });
+      const c = r + (i < n ? .22 : 0), L = wilCellAt(X[i], Z[i]) || (yield* cell(X[i], Z[i]));
+      for (let j = 0; j < L.length; j += 3) {
+        let dx = X[i] - L[j], dz = Z[i] - L[j + 1]; const q = L[j + 2] + c; if (dx > q || dx < -q || dz > q || dz < -q) continue;
+        let d = hypot(dx, dz); const m = q - d; if (m <= 0) continue;
+        if (d < .05) { dx = z1 - z0; dz = x0 - x1; d = hypot(dx, dz) || 1 } X[i] += dx / d * m; Z[i] += dz / d * m;
+      }
     }
     if (k < 4) for (let i = 1; i < n; i++) { X[i] = X[i] * .5 + (X[i - 1] + X[i + 1]) * .25; Z[i] = Z[i] * .5 + (Z[i - 1] + Z[i + 1]) * .25 }
+    yield;
   }
   const S = [0]; let py = terrainH(x0, z0);
   for (let i = 1; i <= n; i++) {
-    const d = hypot(X[i] - X[i - 1], Z[i] - Z[i - 1]), y = terrainH(X[i], Z[i]);
+    const ax = X[i - 1], az = Z[i - 1], bx = X[i] - ax, bz = Z[i] - az, d = hypot(bx, bz), L2 = bx * bx + bz * bz || 1, L = wilCellAt(X[i], Z[i]) || (yield* cell(X[i], Z[i]));
     S.push(S[i - 1] + d);
-    if (abs(y - py) > .35 + d * .95) return null; py = y;                                   // too steep
+    for (let j = 0; j < L.length; j += 3) { const x = L[j], z = L[j + 1], u = clamp(((x - ax) * bx + (z - az) * bz) / L2), e = hypot(ax + bx * u - x, az + bz * u - z); if (e < L[j + 2] + r * .75 && (i > 1 || e < hypot(ax - x, az - z) - .04)) return null }   // (standing against a trunk it may only step away from it)
+    const y = terrainH(X[i], Z[i]); if (abs(y - py) > .35 + d * .95) return null; py = y;          // too steep
     if (worldAvoid(X[i], Z[i]) || (i > 2 && wilWet(X[i], Z[i]) > wet) || structNear(X[i], Z[i], 7.5)) return null;
-    let hit = 0; { const ax = X[i - 1], az = Z[i - 1], bx = X[i] - ax, bz = Z[i] - az, L2 = bx * bx + bz * bz || 1; wilSolids(X[i], Z[i], r + 1, (x, z, q) => { const u = clamp(((x - ax) * bx + (z - az) * bz) / L2); const e = hypot(ax + bx * u - x, az + bz * u - z); if (e < q + r * .75 && (i > 1 || e < hypot(ax - x, az - z) - .04)) hit = 1 }) }
-    if (hit) return null;                                                                   // (standing against a trunk it may only step away from it)
+    if (i % 12 == 0) yield;
   }
   if (S[n] > D * 1.7 + 4) return null;
   return {X, Z, S, L: S[n]};
@@ -88,13 +122,16 @@ function wilAlong(P, s, o) {
 
 /* --- plans --- */
 /* a group's record. x: decimetres, m: 0 roam, 1 run off, 2 come in from there; d: the way (hundredths of a radian);
-   dl, tf, D: seconds its clock has already stood still, when and for how long it stands still now; w: who it looks at */
+   dl, tf, D: seconds its clock has already stood still, when and for how long it stands still now; w: who it looks at
+   (an id, or a spot [x, z] in decimetres where something made a noise); k: 1 when somebody was right on top of it */
 function wilSet(i, r) {
   const o = WIL.g[i], C = o && o.C || wilCast(i);
   if (o && o.n == r.n && o.t == r.t) { Object.assign(o, r); return o }                       // only its clock changed
-  const g = WIL.g[i] = {...r, i, C, A: null, an: null, al: 0};
+  const near = o && o.an && o.an[0] && o.an[0].ok && hypot(o.an[0].o.x - r.x[0] / 10, o.an[0].o.z - r.x[1] / 10) < 6;
+  if (o) o.prev = null;
+  const g = WIL.g[i] = {...r, i, C, A: null, an: null, al: 0, prev: near ? o : null, gen: null, gq: null, cal: o ? o.cal : null};
   g.an = C.map((c, a) => { const x = r.x[a * 2], z = r.x[a * 2 + 1], keep = o && o.an && o.an[a];
-    return {c, a, n: 0, leg: null, x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null} });
+    return {c, a, i, n: 0, leg: null, L: [], life: wilLifeOf, x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, x0: (x ?? r.x[0]) / 10, z0: (z ?? r.x[1]) / 10, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null} });
   return g;
 }
 /* the group's clock: it stops while they stare */
@@ -120,7 +157,7 @@ function wilStop(g, t) {
   let k = g.A.length - 1; while (k > 0 && g.A[k - 1].t > t) k--; return g.A[k];
 }
 /* the next thing one animal does, from where the last one ended */
-function wilNext(g, q) {
+function* wilNext(g, q) {
   const M = WILM[q.c.k], n = q.n++, L0 = q.leg, t = L0 ? L0.t1 : g.t, x = q.x, z = q.z, R = k => wilR(g, q.a, n, k), fawn = q.c.sex == 'fawn';
   const still = (s, act, o) => q.leg = {t0: t, t1: t + s, act, x, z, yaw: q.yaw, ...o};
   const go = (P, v, acc, act) => {
@@ -130,13 +167,13 @@ function wilNext(g, q) {
   const wet = g.m == 1 && n < 2 ? .45 : .10;
   if (g.m == 1 && n == 0) {
     /* run: each a little apart from the others, the way the host chose; if it is blocked, nearly that way */
-    const d = g.d / 100, S = wilStop(g, t), px = cos(d), pz = -sin(d), side = ((q.a % 2 ? 1 : -1) * ((q.a + 1) >> 1)) * 3.2 + (R(1) - .5) * 2;
+    const acc = M.acc * (g.k ? 2.2 : 1), d = g.d / 100, S = wilStop(g, t), px = cos(d), pz = -sin(d), side = ((q.a % 2 ? 1 : -1) * ((q.a + 1) >> 1)) * 3.2 + (R(1) - .5) * 2;
     for (let k = 0; k < 14; k++) {
       const a = (k + 1 >> 1) * (k & 1 ? .17 : -.17), l = hypot(S.x - x, S.z - z) * (1 - max(0, k - 7) * .09) + (R(2) - .5) * 8, e = atan2(S.x + px * side - x, S.z + pz * side - z) + a;
-      const P = wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r, wet);
-      if (P) return go(P, M.flee * lerp(.92, 1.06, R(3)) * (fawn ? .9 : 1), M.acc, 'flee');
+      const P = yield* wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r, wet);
+      if (P) return go(P, M.flee * lerp(.92, 1.06, R(3)) * (fawn ? .9 : 1), acc, 'flee');
     }
-    const P = wilPath(x, z, x + sin(d) * 22, z + cos(d) * 22, M.r * .5, 3); if (P) return go(P, M.flee, M.acc, 'flee');
+    const P = yield* wilPath(x, z, x + sin(d) * 22, z + cos(d) * 22, M.r * .5, 3); if (P) return go(P, M.flee, acc, 'flee');
     return still(1, 'look');
   }
   if (g.m == 1 && n == 1) return still(lerp(6, 14, R(1)), 'back');                                // stopped, looking back
@@ -153,25 +190,38 @@ function wilNext(g, q) {
     if (far) { const a = an + (R(8 + k) - .5) * 1.2, l = max(1.5, rr); X = S.x + sin(a) * l; Z = S.z + cos(a) * l; const D = hypot(X - x, Z - z); if (D > 60) { X = x + (X - x) * 60 / D; Z = z + (Z - z) * 60 / D } if (k > 2) { const b = atan2(X - x, Z - z) + (k & 1 ? .5 : -.5) * (k - 1) * .5, m = min(D, 14); X = x + sin(b) * m; Z = z + cos(b) * m } }
     else { const h = k < 5 ? q.yaw + (R(8 + k) - .5) * 1.8 : R(8 + k) * TAU, l = lerp(1.6, 5, R(20 + k)) * (M.r + .5); X = x + sin(h) * l; Z = z + cos(h) * l; if (hypot(X - S.x, Z - S.z) > 10) { const b = atan2(S.x - x, S.z - z) + (R(30 + k) - .5); X = x + sin(b) * l; Z = z + cos(b) * l } }
     if (g.an.some(p => p !== q && !p.gone && hypot(p.x - X, p.z - Z) < 1.7)) continue;         // not on top of another
-    const P = wilPath(x, z, X, Z, M.r, wet); if (P) return go(P, (far ? M.walk : M.amble) * lerp(.9, 1.1, R(3)), far ? 1.2 : .7, 'go');
+    const P = yield* wilPath(x, z, X, Z, M.r, wet); if (P) return go(P, (far ? M.walk : M.amble) * lerp(.9, 1.1, R(3)), far ? 1.2 : .7, 'go');
   }
   return still(lerp(4, 9, R(7)), R(6) < .7 ? 'graze' : 'look');
 }
-/* plan the group up to its time t; budget: how many new steps may still be planned this frame. Always the animal whose
-   step ends first: they keep clear of each other's places, so somebody who joins late must plan in the same order */
+/* plan the group a little past its time t, for as long as the frame can spare (B.end). Always the animal whose step ends
+   first: they keep clear of each other's places, so somebody who joins late must plan in the same order */
 function wilPlan(g, t, B) {
   for (;;) {
-    let q = null, b = t; for (const p of g.an) { if (p.gone) continue; const e = p.leg ? p.leg.t1 : -1e9; if (e < b) { b = e; q = p } }
-    if (!q) return; if (B.n <= 0) return; B.n--; wilNext(g, q); if (q.leg.t1 - q.leg.t0 < .05) q.leg.t1 = q.leg.t0 + .5;
+    if (!g.gen) {
+      let q = null, b = t + WIL.ahead; for (const p of g.an) { if (p.gone) continue; const e = p.leg ? p.leg.t1 : -1e9; if (e < b) { b = e; q = p } }
+      if (!q) return; g.gq = q; g.gen = wilNext(g, q);
+    }
+    while (!g.gen.next().done) if (performance.now() > B.end) return;
+    const q = g.gq; g.gen = g.gq = null; if (q.leg.t1 - q.leg.t0 < .05) q.leg.t1 = q.leg.t0 + .5; q.L.push(q.leg);
+    if (performance.now() > B.end) return;
   }
 }
-/* one animal at the group's time t */
-function wilAt(g, q, t) {
-  if (!q.leg || t > q.leg.t1) return null;
-  const L = q.leg, o = q.o, u = max(0, t - L.t0); o.act = L.act; o.leg = L;
+/* one animal at the group's time t, into o */
+function wilAt(q, t, o = q.o) {
+  while (q.L.length > 1 && q.L[0].t1 < t - 1) q.L.shift();
+  const L = q.L.find(l => t <= l.t1); if (!L) return null;
+  const u = max(0, t - L.t0); o.act = L.act; o.leg = L;
   if (!L.P) { o.x = L.x; o.z = L.z; o.yaw = L.yaw; o.v = 0; return o }
   let s, v; if (u < L.a) { v = L.acc * u; s = v * u / 2 } else if (u < L.a + L.c) { v = L.V; s = L.V * (L.a / 2 + u - L.a) } else { const r = max(0, L.t1 - t); v = L.dec * r; s = L.P.L - v * r / 2 }
   wilAlong(L.P, s, o); o.v = v; return o;
+}
+/* its new record has not begun yet, or its way is not worked out yet: it goes on with what it was doing, then waits there */
+function wilHold(g, q, T, c) {
+  const p = g.prev && g.prev.an[q.a], late = c >= g.t;
+  if (p && !p.gone && wilAt(p, wilClock(g.prev, min(T, g.t)), q.o)) { if (late) q.o.v = 0; return true }
+  if (late && c - g.t > 1.2) return false;                                                 // somebody who has just come in: seen once it is known where
+  Object.assign(q.o, {x: q.x0, z: q.z0, yaw: q.yaw, v: 0, act: 'look', leg: q.leg0 || (q.leg0 = {t0: 0, t1: 0})}); return true;
 }
 
 /* --- the night --- */
@@ -180,7 +230,7 @@ function wilOn() { return G.setup && (G.phase == 'play' || G.phase == 'cut' || G
 function wilFresh() {
   if (WIL.s === G.setup) return; for (const g of WIL.g) g && g.an.forEach(q => q.rig = null);
   WIL.s = G.setup; WIL.seed = codeSeed(String(G.setup.seed ?? G.setup.mid ?? 1) + 'wild') >>> 0; WIL.g = []; WIL.arr = WILS.map((S, i) => 25 + 40 * h3(i, 3, WIL.seed & 4095)); WIL.ev = 0;
-  WIL.q = []; wilLifeReset();
+  WIL.cells.clear(); WIL.q = []; wilLifeReset();
   for (let i = 0; i < 2; i++) {
     const C = wilCast(i), base = h3(i, 1, WIL.seed & 4095) * TAU;
     for (let k = 0; k < 40; k++) {
@@ -193,21 +243,35 @@ function wilFresh() {
 /* the host tells everyone (and itself, through fxHook) */
 const wilSay = (i, r) => emit('wl', {i, r});
 function wilEvent(e) { wilFresh(); if (e.i >= 20) return wilSmallEvent(e); if (!WILS[e.i]) return; const o = WIL.g[e.i]; wilSet(e.i, e.r); wilCue(e.i, e.r, o) }
-const wilRec = g => ({n: g.n, t: g.t, x: g.x, d: g.d, m: g.m, dl: r2(g.dl), tf: r2(g.tf), D: g.D, w: g.w});
+const wilRec = g => ({n: g.n, t: g.t, x: g.x, d: g.d, m: g.m, dl: r2(g.dl), tf: r2(g.tf), D: g.D, w: g.w, ...(g.k ? {k: 1} : null)});
 const wilState = () => (wilFresh(), {g: WIL.g.map(g => g ? wilRec(g) : 0), b: wilLifeState()});
 function wilApply(s) { wilFresh(); if (!s || !Array.isArray(s.g)) return; WILS.forEach((_, i) => { if (s.g[i]) wilSet(i, s.g[i]) }); if (s.b) wilLifeApply(s.b) }
 
 /* where everyone is now. Groups far from the camera (and, on the host, from every player) are not worked out at all */
 function wilTick(dt) {
   if (!wilOn()) return; wilFresh();
-  const cam = CAMV.pos || [0, 0, 0], B = {n: 5}, t = G.t;
-  for (const g of WIL.g) {
-    if (!g) continue;
-    const c = wilClock(g, t), S = wilStop(g, c); g.near = min(dist2([S.x, 0, S.z], cam), dist2([g.x[0] / 10, 0, g.x[1] / 10], cam)); let d = g.near;
+  if (WIL.gone != GONE.size) { WIL.gone = GONE.size; WIL.cells.clear() }
+  const cam = CAMV.pos || [0, 0, 0], t = G.t, L = WIL.g.filter(g => g);
+  for (const g of L) {
+    const c = g.c = wilClock(g, t), S = wilStop(g, c); g.near = min(dist2([S.x, 0, S.z], cam), dist2([g.x[0] / 10, 0, g.x[1] / 10], cam)); let d = g.near;
     if (G.host) for (const h of G.ents) if (alive(h)) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z), hypot(h.pos[0] - g.x[0] / 10, h.pos[2] - g.x[1] / 10));
-    g.awake = d < 210; g.c = c; if (!g.awake) { for (const q of g.an) q.ok = false; continue }
-    wilPlan(g, c, B); for (const q of g.an) if (!q.gone) q.ok = !!wilAt(g, q, c);
+    g.awake = d < 210; g.rush = g.awake && c < g.t + 2 && g.an.some(q => !q.gone && !q.leg);
   }
+  /* who is about to run first */
+  const rush = L.some(g => g.rush && g.m == 1), B = {end: performance.now() + (rush ? WIL.rush : WIL.ms)};
+  for (const w of [1, 0]) for (const g of L) if (g.awake && !!g.rush == !!w && (w || performance.now() < B.end)) wilPlan(g, g.c, B);
+  if (!rush && (Q !== QUAL.low || frameNo % 3 == 0)) for (const g of L) {
+    if (!g.awake || g.m == 1 && g.c < g.t + 6 || performance.now() >= B.end) continue; const S = wilStop(g, g.c);
+    if (!g.warm || hypot(g.wx - S.x, g.wz - S.z) > 24 || g.wg != WIL.gone) { g.warm = wilWarm(g.wx = S.x, g.wz = S.z, WILM[WILS[g.i].k].far[1] + 8); g.wg = WIL.gone }
+    while (performance.now() < B.end && !g.warm.next().done);
+  }
+  for (const g of L) {
+    if (!g.awake) { for (const q of g.an) q.ok = false; continue }
+    let wait = g.c < g.t;
+    for (const q of g.an) if (!q.gone) { q.wt = !(g.c >= g.t && wilAt(q, g.c)); q.ok = !q.wt || wilHold(g, q, t, g.c); if (q.wt) wait = true }
+    if (!wait) g.prev = null;
+  }
+  wildNoise();
   if (G.host && G.phase == 'play') { WIL.tk -= dt; if (WIL.tk <= 0) { WIL.tk = .15; wilHost(.15) } }
 }
 
@@ -225,8 +289,8 @@ function wilHost(dt) {
   for (const g of WIL.g) {
     if (!g || !g.awake || g.an.some(q => !q.ok && !q.gone)) continue;
     const k = WILS[g.i].k, M = WILM[k], an = g.an.filter(q => !q.gone); if (!an.length) continue;
-    const running = an.some(q => q.o.act == 'flee'); if (running && T - g.t < 5) continue;
-    let al = -dt * .25, who = null, wd = 1e9, flee = 0, from = [0, 0], look = null;
+    const running = an.some(q => q.o.act == 'flee'); if (T < g.t || running && T - g.t < 5) continue;
+    let al = -dt * .25, who = null, wd = 1e9, flee = 0, from = [0, 0], look = null, hark = null, hot = null;
     for (const e of E) {
       let d = 1e9, n = null; for (const q of an) { const u = hypot(q.o.x - e.pos[0], q.o.z - e.pos[2]); if (u < d) { d = u; n = q } }
       if (d > 75) continue;
@@ -236,12 +300,19 @@ function wilHost(dt) {
       /* a beam held on them */
       if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'flash' && e.ld && d < 55) { const D = norm([n.o.x - e.pos[0], 0, n.o.z - e.pos[2]]); if (D[0] * e.ld[0] + D[2] * e.ld[2] > .97) R = max(R, 30 * M.eye) }
       const w = 1 / max(d * d, 4); if (d < R * 1.6) { from[0] += (n.o.x - e.pos[0]) * w; from[1] += (n.o.z - e.pos[2]) * w }
-      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near * .8) flee = 1 }
+      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near * .8) flee = 1; if (d < .7 + M.r) hot = e }
       if (d < R * 1.7 && d / R < wd) { wd = d / R; look = e }
     }
-    for (const q of loud) { const d = hypot(q.p[0] - an[0].o.x, q.p[2] - an[0].o.z); if (d < q.r) { flee = 1; const w = 4 / max(d * d, 4); from[0] += (an[0].o.x - q.p[0]) * w; from[1] += (an[0].o.z - q.p[2]) * w } }
+    /* a noise close by sends them off; one a little further away only makes them look there */
+    for (const q of loud) {
+      let d = 1e9, n = an[0]; for (const a of an) { const u = hypot(q.p[0] - a.o.x, q.p[2] - a.o.z); if (u < d) { d = u; n = a } }
+      if (d < q.r * M.nerve) { flee = 1; const w = 4 / max(d * d, 4); from[0] += (n.o.x - q.p[0]) * w; from[1] += (n.o.z - q.p[2]) * w } else if (d < q.r * M.nerve * 2.4) hark = q;
+    }
     g.al = clamp(g.al + al, 0, 2);
-    if (g.al > .55 || flee) { wilRun(g, an, from, look); continue }
+    if (g.al > .55 || flee) { wilRun(g, an, from, hot || look, hot); continue }
+    if (hark && !look && !running && T > g.tf + g.D + 1.5) {
+      wilSay(g.i, {...wilRec(g), dl: r2(g.dl + (g.D ? g.D - .4 : 0)), tf: r2(T), D: r2(lerp(2, 4.5, h3(T * 7 | 0, g.i, 1))), w: [round(hark.p[0] * 10), round(hark.p[2] * 10)]}); continue;
+    }
     /* heads up: they stop and stare at it */
     if (look && k != 'rabbit' && !running && T > g.tf + g.D + 1.5) {
       const dl = g.dl + (g.D ? g.D - .4 : 0), D = lerp(2.5, 6, h3(T * 7 | 0, g.i, 1));
@@ -251,15 +322,17 @@ function wilHost(dt) {
   wilArrive(E, dt); wilLifeHost(E, loud);
 }
 /* off they go: away from what scared them, where there is room to run */
-function wilRun(g, an, from, w) {
+function wilRun(g, an, from, w, hot) {
   const M = WILM[WILS[g.i].k], a0 = from[0] || from[1] ? atan2(from[0], from[1]) : an[0].o.yaw, x = an[0].o.x, z = an[0].o.z, len = M.far[0] * .8; let best = a0, bs = -1e9;
   for (let k = 0; k < 13; k++) {
     const a = a0 + (k + 1 >> 1) * (k & 1 ? .24 : -.24); let s = -abs(a - a0) * 14, run = 0;
     for (let d = 6; d <= len; d += 6) { const X = x + sin(a) * d, Z = z + cos(a) * d; if (worldAvoid(X, Z) || wilWet(X, Z) > .5 || structNear(X, Z, 9)) break; run = d; for (const e of G.ents) if (alive(e) && e !== w && hypot(e.pos[0] - X, e.pos[2] - Z) < 13) s -= 6 }
     s += run * .9; if (s > bs) { bs = s; best = a }
   }
-  const X = []; for (const q of g.an) X.push(...(q.gone ? [null, null] : [round(q.o.x * 10), round(q.o.z * 10)]));
-  wilSay(g.i, {n: g.n + 1, t: r2(G.t), x: X, d: round(wrapA(best) * 100), m: 1, dl: 0, tf: 0, D: 0, w: w ? w.id : -1});
+  /* it starts a moment from now (at once when somebody is on top of it), from where each will be by then */
+  const t = r2(G.t + (hot ? .05 : WIL.wait)), X = [], o = {};
+  for (const q of g.an) if (q.gone) X.push(null, null); else { const p = wilAt(q, wilClock(g, t), o) || q.o; X.push(round(p.x * 10), round(p.z * 10)) }
+  wilSay(g.i, {n: g.n + 1, t, x: X, d: round(wrapA(best) * 100), m: 1, dl: 0, tf: 0, D: 0, w: w ? w.id : -1, ...(hot ? {k: 1} : null)});
 }
 /* when nobody has seen a kind for a while it wanders in again, out of sight, near where people are */
 function wilArrive(E, dt) {
@@ -285,13 +358,9 @@ function wilArrive(E, dt) {
     return wilSay(i, {n: (g ? g.n : 0) + 1, t: r2(T), x: X, d: round(wrapA(d) * 100), m: k == 'deer' || k == 'fox' ? 2 : 0, dl: 0, tf: 0, D: 0, w: -1});
   }
 }
-/* noises the host's events make: from fxHook, for the next look round (wilHost) */
+/* noises the host's events make: from fxHook, for the next look round (wilHost). How far each one makes a deer run, metres */
+const WIL_LOUD = {roar: 110, scream: 48, land: 40, leap: 40, shout: 30, clang: 26, snap: 20, crunch: 18, knock: 17, thud: 15, fall: 15, splash: 12, bump: 7};
 function wilHear(e) {
-  if (!G.host || !WIL.s) return; const n = e.n, r = e.type == 'shot' ? 120 : e.type == 'smash' ? 45 : e.type != 'snd' ? 0 : n == 'roar' ? 110 : n == 'scream' ? 48 : n == 'snap' ? 20 : n == 'land' || n == 'leap' ? 40 : 0;
-  if (r) { const p = e.p || e.a || e.o; if (p && p.length > 2) WIL.q.push({p, r}) }
-}
-/* the creature hears hooves: an AI monster with nobody in sight turns its head after them for a moment, and no more */
-function wilGlance(e, A) {
-  const g = WIL.gl; if (!g || G.t - g.t > 1.6 || (A.mode != 'prowl' && A.mode != 'ambush') || e.pow > 0) return; const d = hypot(g.p[0] - e.pos[0], g.p[2] - e.pos[2]); if (d > 50 || d < 1) return;
-  A.wy = atan2(g.p[0] - e.pos[0], g.p[2] - e.pos[2]); A.wp = -.05;
+  if (!G.host || !WIL.s) return; const r = e.type == 'shot' ? 120 : e.type == 'smash' ? 45 : e.type == 'snd' ? (WIL_LOUD[e.n] || 0) * (e.n == 'thud' ? .6 + .4 * min(1, e.v ?? 1) : 1) : 0;
+  if (r) { const p = e.p || e.a || e.o; if (p && p.length > 2) WIL.q.push({p: [...p], r}) }
 }

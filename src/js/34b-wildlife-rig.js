@@ -196,7 +196,7 @@ class WildRig {
     const y = G0 + K.root[1] * sc + (this.leg - 1) * .66 * K.k * sc - this.duck + this.yb - lowF * .5;
     const slope = -atan2(this.gF - this.gH, zF - zH);
     const gp = R * (this.leap ? .30 : .17), want = (moving ? -gp * cos(TAU * (q - (this.leap ? .33 : .30))) : 0) + slope + lowF / (.42 * sc * K.k) * .5;
-    this.pit = damp(this.pit, want, moving ? 26 : 8, dt);
+    this.pit = damp(this.pit, want + (I.kick || 0) * .42, moving || I.kick ? 26 : 8, dt);   // (down on the forehand as it kicks)
     const flex = moving ? R * .20 * cos(TAU * (q - .93)) : 0;                             // back arched (gathered) and stretched
     this.roll = damp(this.roll || 0, moving ? (1 - R) * .035 * sin(q * TAU + .6) - clamp((I.yr || 0) * v * .035, -.22, .22) : 0, 9, dt);
     this.bend = damp(this.bend || 0, clamp((I.yr || 0) * .22, -.4, .4), 6, dt);
@@ -213,6 +213,7 @@ class WildRig {
     for (let k = 0; k < 4; k++) {
       const f = this.feet[k], fore = k < 2, sd = legs[k][1], J = legs[k][0], m = p => [p[0] * sd, p[1], p[2]];
       let tip, beta, w = 0;
+      const kc = !fore && I.kick > .02 ? I.kick : 0;
       if (f.sw) {
         const u = f.u, a = f.l, b = f.t, far = f.own ? 0 : min(v * this.T * (1 - duty) * .55, .30 * sc * K.k * (1 + R));
         /* over the ground: leaves going back, comes down going back (the leg reaches past its spot and draws in) */
@@ -234,6 +235,7 @@ class WildRig {
         tip = [f.x, f.y, f.z];
         beta = moving ? .55 * smooth(.62, 1, f.p) : 0;
       }
+      if (kc) {/* a kick: both hind feet thrown back and up */ const z = (J[0][2] - .62 * K.k) * sc, x = J[J.length - 1][0] * sd * sc, y = .78 * K.k * sc * (sd > 0 ? 1 : .9), Q = [I.x + cy * x + sy * z, 0, I.z - sy * x + cy * z]; Q[1] = gy(Q[0], Q[2]) + y; tip = mix3(tip, Q, kc); beta = lerp(beta, -.3, kc) }
       const solve = fore ? (j, b0) => this.fore(k, j, b0, w, tip, fd, inC, Rc, m) : (j, b0) => S.hipX ? this.paws(k, j, b0, tip, fd, inP, Rp, m, f.sw && !f.own ? f.u : -1) : this.hind(k, j, b0, tip, fd, inP, Rp, m);
       solve(J, beta);
     }

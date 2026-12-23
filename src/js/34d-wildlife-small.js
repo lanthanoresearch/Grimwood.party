@@ -6,8 +6,8 @@
    What matters to more than one player comes from the host as a short 'wl' event (the owl's next perch, a burst of birds);
    the rest is worked out from the seed, the night's clock and where the people are, the same on every machine.
    All of it is drawn in one small instanced shader: a body, wings that beat and bend, a head that turns, a tail that sways. */
-const WLF = {owl: null, burst: [], fish: [], fc: 0, frogs: null, on: {}, used: [], tk: 0, N: 0, A: new Float32Array(120 * 12), P: null, m: {}, snd: {}, cry: 0};
-function wilLifeReset() { WLF.owl = null; WLF.burst = []; WLF.fish = []; WLF.fc = 0; WLF.frogs = null; WLF.used = []; WLF.snd = {}; WLF.oT = 20 + 30 * h3(7, 1, WIL.seed & 4095); WLF.near = 0; WLF.jump = {} }
+const WLF = {owl: null, burst: [], fish: [], fc: 0, frogs: null, on: {}, used: [], tk: 0, N: 0, A: new Float32Array(120 * 12), P: null, m: {}, snd: {}, calls: null, crows: null, calm: null, ci: 0};
+function wilLifeReset() { WLF.owl = null; WLF.burst = []; WLF.fish = []; WLF.fc = 0; WLF.frogs = null; WLF.used = []; WLF.snd = {}; WLF.oT = 20 + 30 * h3(7, 1, WIL.seed & 4095); WLF.near = 0; WLF.jump = {}; WLF.calls = WLF.crows = WLF.calm = null }
 /* the owl is the only one with a lasting place: [time, from xyz, to xyz] in decimetres */
 const wilLifeState = () => WLF.owl ? WLF.owl.r : 0;
 function wilLifeApply(r) { wilOwl(r) }
@@ -89,7 +89,6 @@ function wilLife(dt) {
         /* it watches whoever is nearest, turning only its head; otherwise it looks about in sudden turns */
         let e = null, b = 26; for (const q of G.ents) if (q.state != 'dead') { const d = dist(q.pos, O.b); if (d < b) { b = d; e = q } }
         const k = floor(t * .31), want = e ? wrapA(atan2(e.pos[0] - O.b[0], e.pos[2] - O.b[2]) - O.y) : (h3(k, 5, WIL.seed & 4095) - .5) * 4.4; O.h = damp(O.h || 0, clamp(want, -2.6, 2.6), 7, dt); WLF.sit = {p: O.b, y: O.y, h: O.h, B: wlfSit(O)};
-        const c = floor(t / 19), at = c * 19 + 3 + 12 * h3(c, 2, WIL.seed & 4095); if (t > at && t < at + .5 && WLF.snd.owl != c) { WLF.snd.owl = c; if (h3(c, 3, WIL.seed & 4095) < .7 && !wilHush(O.b) && b > 14) sfx('owl', O.b, 1.15) }
       }
     }
   }
@@ -103,9 +102,14 @@ function wilLife(dt) {
   }
   WLF.burst = WLF.burst.filter(B => t - B.t < 8);
   /* --- crows on their way over: soon after sunset and at first light --- */
-  for (const [k, t0] of [[0, 14], [1, (G.len || 900) * .945], [2, (G.len || 900) * .972]]) {
-    const u = t - t0; if (u < 0 || u > 26) continue; const a = h3(k, 11, WIL.seed & 4095) * TAU, c = k ? [cam[0], 0, cam[2]] : [0, 0, 0], g = WLF.fly = WLF.fly && WLF.fly.k == k && WLF.fly.s == WIL.s ? WLF.fly : {k, s: WIL.s, c: [round(c[0] / 40) * 40, 0, round(c[2] / 40) * 40]};
-    for (let i = 0; i < 9; i++) { const r = q => h3(i, q, 40 + k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = g.c[0] + sin(a) * s + cos(a) * l, z = g.c[2] + cos(a) * s - sin(a) * l, y = terrainH(g.c[0], g.c[2]) + 27 + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1); if (i == 2 && WLF.snd['c' + k] != floor(u / 2.3)) { WLF.snd['c' + k] = floor(u / 2.3); if (h3(floor(u / 2.3), k, 8) < .7) sfx('caw', [x, y, z], 1) } }
+  if (!WLF.calls) wlfCalls();
+  for (const F of WLF.crows) {
+    const u = t - F.t; if (u < 0 || u > 26) continue; const a = F.a, c = F.c || (F.c = F.k ? [round(cam[0] / 40) * 40, 0, round(cam[2] / 40) * 40] : [0, 0, 0]);
+    for (let i = 0; i < F.n; i++) {
+      const r = q => h3(i, q, 40 + F.k), s = (u - 13) * 9.5 - i * 3.4 - r(1) * 3, l = (i % 2 ? 1 : -1) * i * 1.7 + r(2) * 2, x = c[0] + sin(a) * s + cos(a) * l, z = c[2] + cos(a) * s - sin(a) * l, y = terrainH(c[0], c[2]) + 27 + r(3) * 7 + sin(u * .7 + i) * .8; wlfPut('crow', [x, y, z], 2.3, wlfQ(a, .03, .1 * sin(u + i)), .55 * sin(u * TAU * (3 + r(4) * .5) + i), 0, 0, 1);
+      /* one or another of them caws */
+      const j = floor(u / 2.2); if (i == floor(F.q[j % 12] * F.n) && F.j != j && u % 2.2 > F.q[(j + 5) % 12] * 1.6) { F.j = j; if (F.q[(j + 3) % 12] < .6 && !wilHush([x, y, z])) sfx('caw', [x, y, z], 1) }
+    }
   }
   /* --- bats over the open places, once it is dark --- */
   if (env.dk > .45 && dawn < .5) {
@@ -143,24 +147,44 @@ function wlfWater(dt, cam, t, low) {
     wlfPut('fish', [x, w.L - min(w.d * .62, .5), z], f.s, wlfQ(f.yw, 0), 0, 0, f.ph, 1);
   }
   /* now and then one jumps: every pond has its own rhythm */
-  PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 75) return; const n = 38 + 30 * h3(k, 3, 77), c = floor(t / n), u = t - c * n - h3(c, k, 78) * (n - 3), a = h3(c, k, 79) * TAU, r = P.R * .45 * h3(c, k, 80), x = P.x + sin(a) * r, z = P.z + cos(a) * r, w = waterInfo(x, z); if (u < 0 || u > .9 || !w || w.d < .3 || wlfNear(x, z, 7)) return; const J = WLF.jump || (WLF.jump = {}), T = .62, L = w.L, h = 4 * .5 * (u / T) * (1 - u / T), l = (u / T - .5) * .9, px = x + sin(a * 3) * l, pz = z + cos(a * 3) * l;
-    if (J[k] != c) { J[k] = c; waterSplash(px, L, pz, .28); sfx('plop', [px, L, pz], .7) } if (u < T) wlfPut('fish', [px, L + h - .05, pz], .34, wlfQ(a * 3, atan2(1 - 2 * u / T, .55), .5), 0, 0, t * 26, 1.2); else if (J[k + 'e'] != c) { J[k + 'e'] = c; waterSplash(px, L, pz, .5); sfx('plop', [px, L, pz], 1) } });
+  PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 75) return; const sd = WIL.seed & 1023, n = 38 + 40 * h3(k, 3, 77 + sd), c = floor(t / n), u = t - c * n - h3(c, k, 78 + sd) * (n - 3), a = h3(c, k, 79 + sd) * TAU, r = P.R * .45 * h3(c, k, 80 + sd), x = P.x + sin(a) * r, z = P.z + cos(a) * r, w = waterInfo(x, z); if (u < 0 || u > .9 || !w || w.d < .3 || wlfNear(x, z, 7)) return; const J = WLF.jump || (WLF.jump = {}), T = .62, L = w.L, h = 4 * .5 * (u / T) * (1 - u / T), l = (u / T - .5) * .9, px = x + sin(a * 3) * l, pz = z + cos(a * 3) * l;
+    if (J[k] != c) { J[k] = c; waterSplash(px, L, pz, .28); sfx('plop', [px, L, pz], .7); noiseMade([px, L, pz], 18, 'splash', {g: 'fish'}) } if (u < T) wlfPut('fish', [px, L + h - .05, pz], .34, wlfQ(a * 3, atan2(1 - 2 * u / T, .55), .5), 0, 0, t * 26, 1.2); else if (J[k + 'e'] != c) { J[k + 'e'] = c; waterSplash(px, L, pz, .5); sfx('plop', [px, L, pz], 1) } });
   /* frogs */
   for (const f of WLF.frogs) {
     const d = hypot(f.x - cam[0], f.z - cam[2]); if (d > 60) continue;
     if (wlfNear(f.x, f.z, 13)) f.q = t; const scare = wlfNear(f.x, f.z, 3.4);
     if (scare && t > f.gone) { if (!f.j) f.j = t }
-    if (f.j) {/* one long jump into the water */const u = (t - f.j) / .42; if (u < 0) f.j = 0; else if (u >= 1) { f.gone = t + 45; f.j = 0; const L = waterAt(f.wx, f.wz); if (L != null && d < 40) { waterSplash(f.wx, L, f.wz, .3); sfx('plop', [f.wx, L, f.wz], .8) } } else if (d < 26) wlfPut('frog', [lerp(f.x, f.wx, u), f.y + .5 * u * (1 - u) * 2.2, lerp(f.z, f.wz, u)], .085, wlfQ(f.a, .5 - u), 0, 0, 0, 1); continue }
+    if (f.j) {/* one long jump into the water */const u = (t - f.j) / .42; if (u < 0) f.j = 0; else if (u >= 1) { f.gone = t + 45; f.j = 0; const L = waterAt(f.wx, f.wz); if (L != null && d < 40) { waterSplash(f.wx, L, f.wz, .3); sfx('plop', [f.wx, L, f.wz], .8); noiseMade([f.wx, L, f.wz], 12, 'splash', {g: 'frog' + f.k}) } } else if (d < 26) wlfPut('frog', [lerp(f.x, f.wx, u), f.y + .5 * u * (1 - u) * 2.2, lerp(f.z, f.wz, u)], .085, wlfQ(f.a, .5 - u), 0, 0, 0, 1); continue }
     if (t < f.gone) continue; if (d < 26) wlfPut('frog', [f.x, f.y, f.z], .075 + .02 * h3(f.i, f.k, 4), wlfQ(f.a, .12), 0, 0, 0, 1);
-    const n = 2.6 + 2.4 * h3(f.i, f.k, 6), c = floor((t + f.i) / n); if (f.c != c) { f.c = c; if (t - f.q > 9 && !wilHush([f.x, 0, f.z]) && h3(floor(t / 23), f.k, 9) < .62 && h3(c, f.i, 10) < .5) sfx(f.i % 3 ? 'frog' : 'frogb', [f.x, f.y, f.z], .8) }
+    const n = 2.6 + 2.4 * h3(f.i, f.k, 6), c = floor((t + f.i) / n); if (f.c != c) { f.c = c; if (t - f.q > 9 && !wilHush([f.x, 0, f.z]) && wilCalm(cam) < .3 && h3(floor(t / 23), f.k, 9 + (WIL.seed & 1023)) < .5 && h3(c, f.i, 10 + (WIL.seed & 1023)) < .5) sfx(f.i % 3 ? 'frog' : 'frogb', [f.x, f.y, f.z], .8) }
   }
 }
-/* far voices: coyotes beyond the hills, a fox somewhere, songbirds at the two ends of the night. Silent while the creature is close */
+/* far voices. The whole night's calls are drawn up at its start from the seed: other hours every night, the same for everyone
+   in it, and long stretches with nothing at all. The owl hoots a few times and is then quiet for minutes */
+function wlfCalls() {
+  const r = rng((WIL.seed ^ 0x5bd1e995) >>> 0), len = G.len || 900, L = [], u = (a, b) => a + (b - a) * r();
+  for (let t = u(70, 260); t < len; t += u(190, 480)) L.push({t, k: 'coyote', a: r() * TAU, n: u(140, 190)});
+  for (let t = u(60, 300); t < len; t += u(180, 460)) L.push({t, k: 'fox', a: r() * TAU, n: u(100, 140)});
+  for (let t = u(35, 170); t < len; t += u(110, 290)) for (let i = 0, n = 1 + floor(r() * 2.6), w = 0; i < n; i++, w += u(9, 17)) L.push({t: t + w, k: 'owl'});
+  /* crows cross over soon after sunset and in the first light */
+  WLF.crows = [[0, u(7, 26)], [1, len * u(.935, .957)], [2, len * u(.962, .983)]].map(([k, t]) => ({k, t, a: r() * TAU, n: 4 + floor(r() * 6), q: Array.from({length: 12}, () => r()), c: null}));
+  /* the woods hold their breath: a few spells in which nothing calls, not even the insects */
+  WLF.calm = []; for (let t = u(90, 240); t < len * .93; t += u(170, 330)) { const d = u(35, 95); WLF.calm.push([t, t + d]); t += d }
+  WLF.calls = L.sort((a, b) => a.t - b.t); WLF.ci = 0;
+}
+/* how silent the animals are at a moment, 0..1. With weather (31-weather) its calm spells are theirs too */
+function wilCalm(p) {
+  if (typeof wxHush == 'function') return wxHush(p); let c = 0; for (const [a, b] of WLF.calm || []) c = max(c, smooth(a, a + 5, G.t) * smooth(b + 9, b, G.t)); return c;
+}
+/* silent as well while the creature is close */
 function wlfVoices(dt, cam, t, dawn) {
-  if (G.phase == 'over' || WLF.cry > T0) return; WLF.cry = T0 + .5; const hush = wilHush(cam), at = (k, r) => { const a = h3(k, 1, WIL.seed & 4095) * TAU; return [cam[0] + sin(a) * r, cam[1] + 6, cam[2] + cos(a) * r] };
-  const c = floor(t / 95), once = (k, id, p, f) => { const key = k + id; if (WLF.snd[k] === key) return; if (t % 95 > 20 + 60 * h3(c, k.length, 31)) { WLF.snd[k] = key; if (h3(c, k.length, 32) < p) f() } };
-  if (!hush && G.phase == 'play' && t > 60) { once('coyote', c, .55, () => sfx('coyote', at(c, 170), 1)); once('foxy', c, .4, () => { const g = WIL.g[2]; sfx('fox', g && g.awake && g.an[0].ok ? [g.an[0].o.x, terrainH(g.an[0].o.x, g.an[0].o.z), g.an[0].o.z] : at(c + 50, 120), 1) }) }
-  const song = G.phase == 'cut' ? 1 - smooth(2, 9, G.ct || 0) : dawn; if (song > .1 && !hush && random() < .26 * song) sfx('song', [cam[0] + (random() - .5) * 60, cam[1] + 8 + random() * 6, cam[2] + (random() - .5) * 60], .5 + .5 * song);
+  if (!WLF.calls) wlfCalls(); const hush = max(wilHush(cam), wilCalm(cam));
+  while (WLF.ci < WLF.calls.length && WLF.calls[WLF.ci].t <= t) {
+    const c = WLF.calls[WLF.ci++]; if (G.phase != 'play' || t - c.t > 1.5 || hush > .3) continue;
+    if (c.k == 'owl') { const O = WLF.owl; if (O && t > O.t + O.T && !wilHush(O.b) && !wlfNear(O.b[0], O.b[2], 12)) { sfx('owl', O.b, 1.15); noiseMade(O.b, 60, 'call', {g: 'owl'}) } continue }
+    const g = WIL.g[2], q = c.k == 'fox' && g && g.awake && g.an[0].ok ? g.an[0].o : null, p = q ? [q.x, terrainH(q.x, q.z), q.z] : [cam[0] + sin(c.a) * c.n, cam[1] + 6, cam[2] + cos(c.a) * c.n]; sfx(c.k, p, 1); if (q) noiseMade(p, 70, 'call', {g: 2});
+  }
+  const song = G.phase == 'cut' ? 1 - smooth(2, 9, G.ct || 0) : G.phase == 'over' ? 0 : dawn; if (song > .1 && hush < .3 && random() < dt * .52 * song) sfx('song', [cam[0] + (random() - .5) * 60, cam[1] + 8 + random() * 6, cam[2] + (random() - .5) * 60], .5 + .5 * song);
 }
 /* fireflies over the wet grass by ponds, moths that circle a lit lamp: points of light, nothing else (called with the frame's lights) */
 function wilSparks(cam, parts, LC) {
@@ -187,8 +211,8 @@ function wilLifeHost(E, loud) {
   const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
   /* birds: somebody runs under a roost, or a gun goes off near one. A tree in twenty is one, each only once a night */
   const roost = (x, z, R) => { let b = null, bd = R; for (const [a, c] of R > 12 ? [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]] : [[0, 0]]) treesNear(x + a, z + c, t => { if (t.H < 8 || TREES[t.sp].dead || hsh(t.i, t.j, 401) > .05) return; const d = hypot(t.x - x, t.z - z), id = t.i + '_' + t.j; if (d < bd && !WLF.used.includes(id)) { bd = d; b = t } }); return b };
-  const go = (t, x, z) => { WLF.used.push(t.i + '_' + t.j); WLF.bT = T + 14; const crow = hsh(t.i, t.j, 402) < .25; emit('wl', {i: 21, r: [r2(T), round(t.x * 10), round((t.y + min(t.H * .62, 11)) * 10), round(t.z * 10), round(atan2(t.x - x, t.z - z) * 100), crow ? 5 : 9 + floor(hsh(t.i, t.j, 403) * 8), crow ? 1 : 0]}) };
-  if (T > (WLF.bT || 0)) { for (const e of E) { const v = hypot(e.vel[0], e.vel[2]); if (v < (e.mon ? 3 : 3.6)) continue; const t = roost(e.pos[0], e.pos[2], e.mon ? 6 : 4.5); if (t) { go(t, e.pos[0], e.pos[2]); break } } for (const q of loud) if (q.r > 60 && T > (WLF.bT || 0)) { const t = roost(q.p[0], q.p[2], 26); if (t) go(t, q.p[0], q.p[2]) } }
+  const go = (t, x, z, e) => { WLF.used.push(t.i + '_' + t.j); WLF.bT = T + 14; const crow = hsh(t.i, t.j, 402) < .25; emit('wl', {i: 21, r: [r2(T), round(t.x * 10), round((t.y + min(t.H * .62, 11)) * 10), round(t.z * 10), round(atan2(t.x - x, t.z - z) * 100), crow ? 5 : 9 + floor(hsh(t.i, t.j, 403) * 8), crow ? 1 : 0, e ? e.id : -1]}) };
+  if (T > (WLF.bT || 0)) { for (const e of E) { const v = hypot(e.vel[0], e.vel[2]); if (v < (e.mon ? 3 : 3.6)) continue; const t = roost(e.pos[0], e.pos[2], e.mon ? 6 : 4.5); if (t) { go(t, e.pos[0], e.pos[2], e); break } } for (const q of loud) if (q.r > 60 && T > (WLF.bT || 0)) { const t = roost(q.p[0], q.p[2], 26); if (t) go(t, q.p[0], q.p[2]) } }
   /* the owl: leaves when somebody comes close, and turns up again near people later */
   const O = WLF.owl; let scared = 0, far = 1; if (O) { if (T < O.t + O.T) return; for (const e of E) { const d = dist(e.pos, O.b), v = hypot(e.vel[0], e.vel[2]); if (d < (e.mon ? 24 : v > 3 ? 15 : e.crouch ? 6 : 8.5)) scared = e; if (d < 70) far = 0 } for (const q of loud) if (dist(q.p, O.b) < q.r * .6) scared = scared || {pos: q.p} }
   if (!scared && !(far && T > WLF.oT)) return; WLF.oT = T + 25 + random() * 40;
@@ -199,8 +223,8 @@ function wilLifeHost(E, loud) {
 function wlfPerch(c, r0, r1, E) {
   for (let k = 0; k < 14; k++) {
     const a = random() * TAU, r = lerp(r0, r1, random()), x = c[0] + sin(a) * r, z = c[2] + cos(a) * r; let p = null, y = 0;
-    treesNear(x, z, t => { if (!p && TREES[t.sp].dead == 2 && t.H > 2.2 && t.H < 9) p = [t.x, t.y + t.H * .97, t.z] });
-    if (!p) { const b = branchesNear([x, terrainH(x, z) + 2, z], 7).filter(b => b.dir[1] < .35 && b.len > 1).sort((a, b) => b.pos[1] - a.pos[1])[0]; if (b) { const q = madd(b.base, b.dir, b.len * .5); p = [q[0], q[1] + b.thick * .6, q[2]] } }
+    treesNear(x, z, t => { if (!p && TREES[t.sp].dead == 2 && t.H > 2.2 && t.H < 9) { const K = trunkOf(t), n = K.p.length - 1; p = add(K.p[n], [0, -.03, 0]) } });
+    if (!p) { const b = branchesNear([x, terrainH(x, z) + 2, z], 7).filter(b => b.kind == 'branch' && b.dir[1] < .35 && b.len > 1).sort((a, b) => b.pos[1] - a.pos[1])[0]; if (b) p = branchTop(b, .42) }
     if (!p || E.some(e => dist(e.pos, p) < 13)) continue; const e = E[0]; y = atan2(e.pos[0] - p[0], e.pos[2] - p[2]) + (random() - .5) * 1.4; return {p, y};
   }
   return null;
@@ -213,12 +237,12 @@ function wlfSit(O) {
 /* what the host said about them (from wilEvent) */
 function wilSmallEvent(e) {
   const r = e.r; if (e.i == 20) { const O = WLF.owl; wilOwl(r); if (O) WLF.owl.h = O.h; return }
-  if (e.i == 21) { const B = {t: r[0], p: [r[1] / 10, r[2] / 10, r[3] / 10], a: r[4] / 100, n: r[5], c: r[6], s: (r[1] & 255) + (r[3] & 255)}; WLF.burst.push(B); sfx('burstb', B.p, B.c ? 1.1 : .9); if (B.c) sfx('caw', B.p, 1) }
+  if (e.i == 21) { const B = {t: r[0], p: [r[1] / 10, r[2] / 10, r[3] / 10], a: r[4] / 100, n: r[5], c: r[6], s: (r[1] & 255) + (r[3] & 255)}; WLF.burst.push(B); sfx('burstb', B.p, B.c ? 1.1 : .9); if (B.c) sfx('caw', B.p, 1); noiseMade(B.p, 75, 'fright', {g: 'birds' + r[1], by: r[7]}) }
 }
 /* sounds of the group's news: the deer's blow as it bolts, a fox's bark */
 function wilCue(i, r, o) {
-  if (r.m != 1 || o && o.n == r.n) return; const k = WILS[i].k, p = [r.x[0] / 10, 0, r.x[1] / 10]; p[1] = terrainH(p[0], p[2]); WIL.gl = {t: G.t, p};
-  if (k == 'deer') sfx('blow', p, 1); else if (k == 'fox' && h3(r.n, 3, 9) < .4) sfx('fox', p, .7); else if (k == 'coon') sfx('chitter', p, .8);
+  if (r.m != 1 || o && o.n == r.n) return; const k = WILS[i].k, p = [r.x[0] / 10, 0, r.x[1] / 10]; p[1] = terrainH(p[0], p[2]); noiseMade(p, WILD_LOUD[k][2], 'fright', {g: i, by: r.w >= 0 || r.w < -1 ? r.w : null});
+  if (r.k) sfx('thud', p, .8); if (k == 'deer') sfx('blow', p, 1); else if (k == 'fox' && h3(r.n, 3, 9) < .4) sfx('fox', p, .7); else if (k == 'coon') sfx('chitter', p, .8);
 }
 /* hooves and paws as they land */
 function wilSteps(q, R, d, flee) {

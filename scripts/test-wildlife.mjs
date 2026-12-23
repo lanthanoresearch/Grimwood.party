@@ -9,7 +9,7 @@ const N = +(process.argv[2] || 3), SECS = +(process.argv[3] || 300); let bad = 0
 const check = (ok, s) => { console.log((ok ? 'ok   ' : 'FAIL ') + s); if (!ok) bad++ };
 for (let n = 0; n < N; n++) {
   const seed = 'WILD' + n, A = nodeSim({ seed }), B = nodeSim({ seed }), t0 = Date.now(); let C = null;
-  for (const S of [A, B]) S.ev(`window.__pos=()=>JSON.stringify(WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok?[q.o.x,q.o.z,q.o.act,+(!q.o.leg.P||q.o.leg.act!='flee')]:0):0));window.__evs=[];{const f=fxHook;fxHook=e=>{if(e.type=='wl')__evs.push(JSON.stringify(e));f(e)}}0`);
+  for (const S of [A, B]) S.ev(`window.__pos=()=>JSON.stringify(WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok&&!q.wt?[q.o.x,q.o.z,q.o.act,+(!q.o.leg.P||q.o.leg.act!='flee')]:0):0));window.__evs=[];{const f=fxHook;fxHook=e=>{if(e.type=='wl')__evs.push(JSON.stringify(e));f(e)}}0`);
   B.ev('G.host=0;0');
   A.ev(`window.__chk=()=>{const o=[];for(const g of WIL.g){if(!g||!g.awake)continue;g.an.forEach(q=>{if(!q.ok)return;const x=q.o.x,z=q.o.z,r=WILM[q.c.k].r;let w='';wilSolids(x,z,2,(X,Z,k)=>{if(hypot(X-x,Z-z)<k+r*.45)w='in something '+[X-x,Z-z,k].map(v=>v.toFixed(2))});if(structNear(x,z,6.5))w='in a building';const d=wilWet(x,z);if(d>(q.o.act=='flee'||g.m==1&&q.n<4?.6:.2))w='in water '+d.toFixed(2);if(rimDist(x,z)>0)w='off the land';if(w)o.push(WILS[g.i].k+' '+q.o.act+' '+w)})}return JSON.stringify(o)};0`);
   /* a person who walks about the woods all night, sometimes running, sometimes creeping up on the nearest animal */
@@ -26,7 +26,7 @@ for (let n = 0; n < N; n++) {
     last = P;
     const nn = JSON.parse(A.ev(`JSON.stringify(WIL.g.flatMap(g=>g&&g.awake?g.an.filter(q=>q.ok).map(q=>[WILS[g.i].k,hypot(q.o.x-G.me.pos[0],q.o.z-G.me.pos[2])]):[]))`)); for (const [kk, d] of nn) near[kk] = Math.min(near[kk] ?? 99, d);
     /* someone comes in, four times a night, with nothing but the full state */
-    if (k > 0 && k % (SECS * 2) == 0) { joined = 0; k0 = k; C = C || nodeSim({ seed }); C.ev(`G.host=0;WIL.s=null;window.__pos=()=>JSON.stringify(WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok?[q.o.x,q.o.z]:0):0));wilApply(${JSON.stringify(A.json('wilState()'))});0`) }
+    if (k > 0 && k % (SECS * 2) == 0) { joined = 0; k0 = k; C = C || nodeSim({ seed }); C.ev(`G.host=0;WIL.s=null;window.__pos=()=>JSON.stringify(WIL.g.map(g=>g&&g.awake?g.an.map(q=>q.ok&&!q.wt?[q.o.x,q.o.z]:0):0));wilApply(${JSON.stringify(A.json('wilState()'))});0`) }
     if (C && !joined) { C.ev(`G.t=${A.ev('G.t')};CAMV.pos=${A.ev('JSON.stringify(G.me.pos)')};for(const e of ${JSON.stringify(ev)})fxHook(JSON.parse(e));wilTick(.1);0`); const R = JSON.parse(C.ev('__pos()')); if (k > k0 + 60) { let c = 0; R.forEach((g, i) => g && g.forEach((q, a) => { if (q && P[i] && P[i][a]) { dl = Math.max(dl, Math.hypot(q[0] - P[i][a][0], q[1] - P[i][a][1])); c++ } })); if (k > k0 + 260) joined = 1 } }
   }
   console.log(`night ${n}: ${looks} looks, ${JSON.stringify(seen)}, nearest ${Object.entries(near).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' ')}, ${evs} words ${(bytes / Math.max(1, evs)).toFixed(0)} bytes each, ${((Date.now() - t0) / 1000).toFixed(0)} s`);

@@ -25,12 +25,12 @@ void main(){
  if(near>0.){/* hair: fine streaks that lie back and down along the body, lighter tips over a darker underside */
   vec3 q=vR*uSz,T=normalize(vec3(0.,-.55,-1.));vec3 s=(q-T*dot(q,T)*.90);h=v3(s*620.)*.55+v3(s*260.+7.)*.45;float cl=v3((q-T*dot(q,T)*.6)*55.),ln=smoothstep(.45,.9,length(vT)*uSz);h=mix(v3(q*430.),h,ln);/* where the coat points straight at you there are only the tips */
   A*=mix(1.,(.72+.56*h)*(.80+.40*cl),near);N=normalize(N+cross(N,vT/max(length(vT),1e-4))*(h-.5)*.40*near*ln);
-  if(abs(nv)<.30*near*h)discard;}
+  }
 #endif
  if(uSpot>0.&&fur>.5){vec3 q=vR*vec3(0.,17.,15.);q.y+=floor(q.z)*.5;vec2 c=fract(q.yz)-.5;A=mix(A,vec3(.45,.40,.33),uSpot*smoothstep(.24,.14,length(c+(v3(floor(q)*3.1)-.5)*.3))*smoothstep(.60,.68,vR.y)*smoothstep(.27,.18,vR.z)*step(vR.y,.92));}
  vec3 c=lit(vP,N,gN,A,R,mix(.35,1.,vAO),.22*fur,sp);
  /* soft edge: the outermost hairs catch the sky and any lamp behind */
- float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.5+uSunC*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*2.2*ri;
+ float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
  o=vec4(c,1.);
 #endif
 }`;
@@ -57,7 +57,7 @@ function wilBuild() {
     WILM_.kinds = J.kinds;
   };
   if (WILM_.buf) up(WILM_.buf);
-  else loadBin('assets/models/wild.bin' + (location.protocol == 'file:' ? '' : '?v=1')).then(b => fenced('wild meshes', up, b)).catch(e => oops('wild meshes', e));   // no meshes: no animals to see, nothing else changes
+  else loadBin('assets/models/wild.bin' + (location.protocol == 'file:' ? '' : '?v=2')).then(b => fenced('wild meshes', up, b)).catch(e => oops('wild meshes', e));   // no meshes: no animals to see, nothing else changes
   wilLifeBuild();
 }
 
@@ -78,10 +78,13 @@ function wilRigs(dt) {
       I.alert = up || o.act == 'back' ? 1 : flee ? .6 : o.act == 'look' ? .75 : 0; I.feed = up || o.v > .15 ? 0 : o.act == 'graze' ? 1 : 0;
       I.chew = up ? 0 : o.act == 'graze' ? .8 : o.act == 'chew' ? 1 : 0; I.flag = q.c.k == 'deer' ? (flee ? 1 : up ? .12 : o.act == 'back' && t - g.t < 24 ? .35 * smooth(.6, .9, sin(t * 1.3 + q.a)) : 0) : 0;
       I.look = null; I.gz = 0;
-      if (up) { const e = G.ents.find(e => e.id == g.w); if (e) I.look = [e.pos[0], e.pos[1] + (e.mon ? 2.6 : 1.5), e.pos[2]] }
+      if (up && g.w.length) I.look = [g.w[0] / 10, terrainH(g.w[0] / 10, g.w[1] / 10) + .6, g.w[1] / 10];      // where the noise came from
+      else if (up) { const e = G.ents.find(e => e.id == g.w); if (e) I.look = [e.pos[0], e.pos[1] + (e.mon ? 2.6 : 1.5), e.pos[2]] }
       else if (o.act == 'back') I.look = [g.x[0] / 10, terrainH(g.x[0] / 10, g.x[1] / 10) + 1.2, g.x[1] / 10];
       else if (o.act == 'look') I.gz = 1.3 * sin(t * .23 + q.a * 2 + g.i) * smooth(.1, .6, abs(sin(t * .31 + q.a)));
       else if (o.act == 'graze') I.gz = .7 * sin(t * .35 + q.a * 2.1);
+      /* somebody had a hand on it: it lashes out behind and is off */
+      const kt = g.k && o.act == 'flee' ? g.c - g.t : 9; if (kt < .05) q.kd = 0; if (kt < .5 && !q.kd) { const e = G.ents.find(e => e.id == g.w); q.kd = e && cos(atan2(e.pos[0] - o.x, e.pos[2] - o.z) - q.vy) > .35 ? .35 : 1 } I.kick = kt < .5 ? q.kd * sin(PI * clamp(kt / .42)) : 0;
       R.update(I, h);
       if (d < 60) wilSteps(q, R, d, flee);
     }
