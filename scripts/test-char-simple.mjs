@@ -74,7 +74,8 @@ if (want('ways')) {
   await p.locator('.qbx').click(); await same(S, 'Cancel at once (it never has to wait)'); ok(await E(`document.activeElement==QB.btn`), 'the focus is back on the button');
   /* the guided way, half way, then Cancel */
   await open(); await card(0); ok(await T() == 'Who?', 'Build a simple one asks who'); await card(1);
-  ok(await E(`!document.querySelector('#stats .st.on')&&!!QB.ap`), 'the first answer is somebody new: nothing is marked as won or lost'); await card(2); await card(0);
+  /* (BASE_AP: once the panel's marks always count from an average person, owner message 149, there is nothing to reset) */
+  ok(await E(`(typeof BASE_AP!='undefined'||!document.querySelector('#stats .st.on'))&&!!QB.ap`), 'the first answer is somebody new: nothing is marked as won or lost'); await card(2); await card(0);
   ok(await T() == 'Quiet or tough?' && await E(`QB.ap&&tallOf(QB.ap)>1.05&&menuChar().ap===QB.ap`), 'an answer goes on to the next, and the person in the scene is the one described');
   { const N = await J(snap); ok(N.slice(0, 6).join() == S.slice(0, 6).join(), 'while somebody is tried on nothing is yours or saved yet') }
   ok(await E(`document.querySelectorAll('#stats .st.on').length>0&&document.querySelectorAll('#stats .st.on .std svg').length>0`), 'the stats mark what the answer gave');
