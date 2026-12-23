@@ -408,6 +408,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **125.** you still have the update to where at the end of the game it doesn't like line up all the bodies. It lets you like see where they are on the map, and when you click it like zooms into that map and shows you their corpse and lets you zoom around and move around them, or not move around them, but like pan around and look at them like you do when you're spectating a player.
 
+**126.** Make sure for notifications you can turn on notifications for your specific friends, so you can only see stuff from the friends you want to be notified for, and then you can also set quiet hours. Also, whenever you're showing a player who joined your game or a player somewhere, like, make sure like the game tag for what they're going to be, like a monster or whatever, is separate from whether you're a friend or not, or if they've been invited or all that. Make sure it's organized, it's well ordered, and you can understand things at a glance.
+
 
 ## Appendix: owner messages recorded elsewhere
 
