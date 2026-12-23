@@ -15,6 +15,8 @@ const WX_KINDS = {
   over:    [.36, 0, .1, 0, 1],
   windy:   [.86, 0, 0, 0, .2],
   drizzle: [.32, .3, .2, 0, 1],
+  steady:  [.45, .62, .16, 0, 1],
+  haze:    [.12, 0, .84, 0, .55],
   rain:    [.55, .8, .12, 0, 1],
   storm:   [.95, 1, .06, 1, 1],
   fog:     [.07, 0, 1, 0, .55],
@@ -29,25 +31,25 @@ const WXN = {
 };
 const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
 
-/* which weather comes when: [kind, seconds] in order */
+/* which weather comes when: [kind, seconds] in order (owner msg 161). A weather that was chosen is there from the first second to
+   the last, only stronger and weaker. Changing: it starts as anything, and either stays or turns into something else about half
+   way or three quarters through; nine nights in ten bring rain, fog or a storm at some point. */
 function wxPlan(r, choice, len) {
-  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], k = clamp(len / 1200, .6, 1.5), out = [];
-  const quiet = () => [pick(['still', 'broken', 'broken', 'over', 'windy']), R(110, 230) * k];
-  const heavy = q => q == 'storm' ? [['over', 35], ['rain', R(45, 80)], ['storm', R(130, 240) * k], ['rain', R(50, 110)]]
-    : q == 'fog' ? [['still', R(30, 60)], ['fog', R(200, 340) * k]]
-    : [['drizzle', R(50, 100)], ['rain', R(130, 270) * k], ['drizzle', R(40, 90)]];
-  let t = 0; const add_ = L => { for (const s of L) { out.push(s); t += s[1] } };
-  if (choice == 1) while (t < len + 300) add_([[pick(['still', 'broken', 'still']), R(120, 260)]]);
-  else if (choice == 2) { add_([['over', 14]]); while (t < len + 300) add_([...heavy('rain'), [pick(['over', 'broken']), R(35, 75)]]) }
-  else if (choice == 3) { add_([['over', 12]]); while (t < len + 300) add_([['rain', R(30, 60)], ['storm', R(150, 280)], ['rain', R(60, 120)]]) }
-  else if (choice == 4) while (t < len + 300) add_([['fog', R(220, 380)], ['still', R(40, 80)]]);
-  else {
-    /* changing: about half the nights have no heavy weather at all; a storm is rare */
-    const q = r(), H = q < .5 ? null : q < .8 ? 'rain' : q < .92 ? 'fog' : 'storm';
-    if (H && r() < .35) add_([[pick(['over', 'windy', 'broken']), R(45, 90)], ...heavy(H)]);
-    else { add_([quiet()]); if (H) add_(heavy(H)) }
-    while (t < len + 300) { add_([quiet()]); if (H && r() < .3) add_(heavy(r() < .7 ? 'rain' : 'fog')) }
-  }
+  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], out = [], end = len + 300;
+  let t = 0; const add_ = (k, s) => { out.push([k, s]); t += s };
+  const fair = () => pick(['still', 'broken', 'broken', 'over', 'windy']);
+  if (choice) { const K = [0, ['still', 'broken'], ['rain', 'steady'], ['storm'], ['fog', 'haze']][choice]; let i = floor(r() * K.length); while (t < end) add_(K[i++ % K.length], R(110, 260)); return out }
+  /* what comes first, and what it turns into */
+  const heavy = no => { const q = r(), k = q < .55 ? 'rain' : q < .83 ? 'fog' : 'storm'; return k == no ? (k == 'rain' ? pick(['fog', 'storm']) : 'rain') : k };
+  const none = r() < .1, first = none || r() < .4 ? fair() : heavy(), dry = !/rain|fog|storm/.test(first);
+  const then = none ? fair() : dry ? heavy() : r() < .3 ? first : r() < .45 ? fair() : heavy(first);
+  /* (a turn takes about a minute: the wind and the clouds first, then drops, then rain) */
+  const turn = (a, b) => { if (b == 'storm') { if (a != 'rain') add_('rain', R(50, 80)) } else if (a == 'storm' && b != 'rain') add_('rain', 45); else if (b == 'rain' && a != 'storm' || a == 'rain' && b != 'storm') add_('drizzle', R(35, 60)) };
+  const at = len * pick([R(.42, .56), R(.66, .78)]);
+  if (then == first) { while (t < end) add_(first, 240); return out }
+  add_(first, at); turn(first, then);
+  if (WXN.per) { /* an endless night goes round: back to how it began before the table starts again */ add_(then, max(60, len - 110 - t)); turn(then, first); add_(first, end) }
+  else while (t < end) add_(then, 240);
   return out;
 }
 /* the whole night's table */
@@ -55,12 +57,12 @@ function wxNight(seed, len, choice) {
   const r = rng(codeSeed(String(seed) + 'weather')), R = (a, b) => a + (b - a) * r();
   const L = min(isFinite(len) && len > 0 ? len : 900, WX_MAX), n = WXN.n = ceil((L + 300) / WXT) + 1, T = WXN.T = new Float32Array(n * WXK);
   WXN.choice = choice; WXN.nowT = null; WXN.per = len > WX_MAX ? L : 0;
-  const P = wxPlan(r, choice, L), at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
+  const P = wxPlan(r, choice, L), wetK = choice == 2 || choice == 3, at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
   WXN.seg = P.map((s, i) => ({k: s[0], a: at[i], b: at[i] + s[1]}));
   /* a kind's value at time t, blended over 2h seconds at each change, led by `lead` seconds: the wind picks up and the
      clouds thicken before the first drops */
   const val = (c, t, lead, h) => { let v = WX_KINDS[P[0][0]][c]; for (let i = 1; i < P.length; i++) { const q = at[i] - lead; if (t < q - h) break; v = lerp(v, WX_KINDS[P[i][0]][c], smooth(q - h, q + h, t)) } return v };
-  const s1 = R(0, 99), dawn = t => WXN.per ? 0 : smooth(L * .925, L * .965, t);
+  const s1 = R(0, 99), dawn = t => WXN.per || wetK/* chosen rain rains to the very end */ ? 0 : smooth(L * .925, L * .965, t);
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK, d = dawn(t), slow = noise1(t / 41 + s1), quick = noise1(t / 13 + s1 * 3);
     T[o] = min(1, val(0, t, 28, 22) * (.8 + .4 * slow)) * (1 - .4 * d);
@@ -70,7 +72,7 @@ function wxNight(seed, len, choice) {
     T[o + 5] = max(val(4, t, 46, 18), val(4, t, -26, 18));/* the deck closes before the first drops and opens after the last */
   }
   /* the calm spells: once or twice in most nights, 40-120 s, where it is not raining if there is such a place */
-  WXN.calm = []; const k = r(), nc = k < .1 ? 0 : L > 540 && k > .5 ? 2 : 1;
+  WXN.calm = []; const k = r(), nc = k < .1 || wetK/* (a calm spell would stop it) */ ? 0 : L > 540 && k > .5 ? 2 : 1;
   for (let c = 0; c < nc; c++) {
     let best = null, bs = 1e9;
     for (let j = 0; j < 18; j++) {
@@ -83,7 +85,7 @@ function wxNight(seed, len, choice) {
   }
   /* and short silences for no reason at all, so nobody can be sure what a silence means */
   WXN.hush = []; for (let t = R(60, 200); t < L; t += R(140, 420)) WXN.hush.push({a: t, b: t + R(12, 28)});
-  let wet = 0, ph = 0;
+  let wet = smooth(0, .55, T[1])/* (rain that was there before you were) */, ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK; let calm = 0, hush = 0;
     for (const c of WXN.calm) { calm = max(calm, smooth(c.a, c.a + 14, t) * (1 - smooth(c.b - 4, c.b + 12, t))); hush = max(hush, smooth(c.a - 12, c.a + 12, t) * (1 - smooth(c.b, c.b + 22, t))) }
