@@ -1,0 +1,56 @@
+# Seasons (owner message 138, verbatim in docs/OWNER_REQUESTS.md)
+
+A switch for the season when a game is set up, and a world that is consistent with it in every detail. "You can't have, like,
+snow in a great green forest and ice and stuff."
+
+## The switch
+- **Season: Summer / Winter** (a first version with these two; Autumn after, on the same system, when the two are flawless) in the
+  game's setup, beside Weather. Default Summer: the woods as they are now. The public game takes turns between them once winter is good.
+- The weather choices belong to the season. Summer: what there is today (clear, rain, storm, fog, changing). Winter: clear and
+  cold, snow, blizzard, sleet or cold rain, freezing fog, changing. Switching the season swaps the list; a choice the other
+  season lacks falls back to Changing. Shown to everyone in the lobby and in the open games list, saved with the game's setup.
+- One place in the code says what season it is (a `season()` everything asks), set from the setup before the world is made. The
+  same for every player and for whoever joins late; nothing random per page.
+
+## Winter, everything together (one wrong green thing spoils it)
+- **Trees**: leafy trees, birches and thickets stand bare, dead-looking, twigs against the sky, snow along the branches. Pines and
+  firs: the owner says "all the trees have to look dead": most of them bare or brown and thinned out, dead lower
+  branches, snow on what is left; no fresh green anywhere. Far trees, the horizon, billboards and shadows match the near ones.
+- **Ground**: snow lies by place: deep in the open, thin under thick trees, none under roofs, along walls and inside; drifts
+  against walls, logs, rocks, fences and the lee of trees by the wind; trails trodden and dirty; bare rock on steep faces; frozen mud
+  and brown dead grass sticking through, ferns, flowers and moss gone or brown under it. Snow on roofs, rails, bridges, wrecks,
+  signs, fire rings, stumps. Icicles on eaves. Real colour: blue in moonlight, warm by fire, never flat white, never
+  glowing; snow light makes a winter night a little brighter, and it still follows darkness.md.
+- **Water**: ice on still water and along the banks (the thin ice in 88d, switched on with ICE.on), rapids open and dark, thick
+  ice on ponds that bears a person and not the creature, waterfalls with ice at the sides. Cold water is dangerous (e.chl).
+- **Snow in the air**: flakes with the wind and depth, thick in a blizzard, seen in the light of torch and moon; settles on
+  shoulders and hats and melts by a fire; none under a roof. Cheap (vertex ids, as the rain).
+- **Life**: breath in the cold air for people and animals, colder skin tones, no crickets, frogs or fireflies; winter animals only
+  (owls, foxes, deer, wolves far off); a muffled quiet, snow crunching under feet, wind, ice cracking. Clothes: warm ones matter.
+- No leaves blow in winter; the menu, the lobby, the opening, the morning at the end, the maps and the end-of-night map show
+  the season that is played.
+
+## Footprints
+- Everyone and everything leaves tracks in snow: people (boots, shoes, barefoot by what they wear), the creature (its own big feet,
+  handprints when on all fours), animals; dragged bodies, falls, crawling, blood on snow, dropped things. Deeper in deep
+  snow, filled in slowly by falling snow. Seen by hunters and creature alike: following tracks is part of the game, and so is
+  walking on the trail, on rocks or in the stream to leave none.
+- The same tracks for all players (made from the movement everyone already gets), a fixed budget (oldest far ones go first), a
+  dent with light and shade in the ground shader or decals, never a floating dark patch. Mud after rain in summer may use the same.
+
+## How it plays
+- Deep snow is slower and louder to run in, trails are quick; falling snow hides you and your sound; snow and cold hide some
+  heat, a warm body stands out more against a cold wood. Being cold tires you slowly; fires and cabins warm. Fair for both
+  sides: measured with AI nights in both seasons (win rates within the noise of today's). AI people and creatures
+  understand it: they follow tracks, keep warm, and do not trust thin ice.
+
+## Speed
+- Summer costs nothing extra. Winter within 10 % of a summer night a frame on low quality; no work in one frame over 8 ms; the
+  download grows by little (the same meshes, changed as they are built and in the shader; no second set of textures if it can be computed).
+
+## Proof
+- LOOK: the same twenty places in both seasons (forest, field, trail, camp, cabin in and out, barn, river, rapids, pond, bridge, log,
+  cliff, rim, wreck, near and far, torch, moonlight, fog, blizzard) at 1280x720 and 844x390, low and high. A list of every
+  mesh and texture with green in it, each checked in winter. A critic who hunts for one leftover green thing.
+- Tests: seasons and weather lists; same world and tracks on two pages and for a late joiner; ice only in winter
+  (test-crossings green and ice); budgets of tracks; shaders; all older tests in summer unchanged.

@@ -429,6 +429,18 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **135.** And then make sure that you are not getting notifications while you're in the game. So like those notifications you get for the app that you can turn on, make sure those aren't coming in if you're playing the game.
 
+**136.** And then at some point, I need you to make a dev thing where an account signs into the dev controls, that they get full dev access. And that pretty much means they should be able to set what wits give you, what everything does, pretty much every setting in the game. The dev should be able to change and edit and stuff like that. So just make sure that you let me know what I need to do to set up a secret code or whatever, make it secure, and then the dev changes should pretty much just say like, hey, dev is changing everything. And it should also like allow the dev to change like how fast the monsters, how much life each difficulty is, like everything, like how much players get, everything.
+
+**137.** Is it a bad idea to test but release first and then like re-release if you find an issue? If it is, then don't do it, but I'll leave that up to you. (Asked while waiting; before it: "what's closest to finished and what's going to take the longest." and "Also, have you still got the instructions for like how I want the map finish to be and how I want torches to start lit every night?")
+
+**138.** I wasn't sure, but if I saw ice on a river or whatever, if you do have ice, then make sure, like, you have weather, and it can be, like you can change the season. If it's summer, your options for weather are rain, fog, all of what you got right now. If you set it to winter, your options are rain, snow, fog, whatever. But all the trees have to look dead, and there can be snow drifts and snow to leave footprints in, stuff like that. But you got to make sure that it's consistent, and you have to have the season switch. So there's even leaves and stuff. You can't have, like, snow in a great green forest and ice and stuff. So just make it consistent and great. And overall, just make the whole game really, really good. I'd like things to get pumped out quick, but at the same time, like, I understand quality, and I do want quality.
+
+**139.** Go ahead and fix the really annoying glitch where it's like there's gaps in a building or something that you should be able to walk through, but it doesn't let you.
+
+**140.** Do you have my audio upgrades?
+
+**141.** make sure that whenever you're editing your character and stuff, like randomization or just pre-built BODs and mods are behind like a pop-up or a setting or a gear icon or a more button or something like that, and that mostly you just have the sliders and options and all that. And then also have it where when you open that up or whatever, there's like the pre-builts, the randoms, and then there's an option to do it by like build a simple one, and then it should just pretty much walk you through the steps like simply. Like just assign you a height, or you answer like, do you want it fast, do you want it slow, yada yada yada. I'd like the UI edits and stuff faster if possible, but at the same time, like this particular update can be whatever, but the updates for the UI I'd appreciate to be a little faster.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

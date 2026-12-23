@@ -3,8 +3,9 @@
 // match seed. With real=1 the same scenarios also run in this match's real rivers (waterInfo, 36-water-data): the
 // test finds a spot of the right kind (slow shallow water, a ford, a rapid or chute, a deep pool, a medium current)
 // and runs there: ra, rb, rc, rd, rh. real=only skips the fake river.
-// Usage: node scripts/test-water.mjs [only=a,b,...,ra,rb,...] [real=1|only] [world=CODE] [shots=1] [out=.shots-water]
-import {boot} from './lib-gp.mjs';
+// The numbers run in Node without a browser (lib-node-sim: the same sim, rigs and ragdolls), with repeatable random
+// numbers, so they are the same however busy the machine is; browser=1 runs them in the page, shots=1 also takes pictures.
+// Usage: node scripts/test-water.mjs [only=a,b,...,ra,rb,...] [real=1|only] [world=CODE] [rand=N] [browser=1] [shots=1] [out=.shots-water]
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -26,23 +27,23 @@ async function bootLogic() {
   for (let i = 0; i < 40 && await E('G.phase') != 'play'; i++) await E(`G.ct=CUTL;logic(.05)`);
   return {E, close: async () => { await b.close(); if (errs.length) process.exitCode = 1 }};
 }
-/* node=1: the numbers in Node without a browser (lib-node-sim: the same sim, rigs and ragdolls), for a crowded machine */
 async function bootNode() {
   const {nodeSim} = await import('./lib-node-sim.mjs');
-  const S = nodeSim({seed: arg('world', 'WTEST'), land: 1});
+  const S = nodeSim({seed: arg('world', 'WTEST'), land: 1, rand: +arg('rand', '1')});
   S.ev(`logic=dt=>__frame(dt,window.__I);0`);
   return {E: async s => S.ev(s), close: async () => {}};
 }
-const g = SHOTS ? await boot({out: arg('out', '.shots-water'), w: 480, h: 320}) : arg('node', '') == '1' ? await bootNode() : await bootLogic();
+const g = SHOTS ? await (await import('./lib-gp.mjs')).boot({out: arg('out', '.shots-water'), w: 480, h: 320}) : arg('browser', '') == '1' ? await bootLogic() : await bootNode();
 const E = g.E;
 let fails = 0;
 const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + '  ' + info); if (!ok) fails++ };
 const want = k => (!ONLY.length || ONLY.includes(k)) && (k[0] == 'r' && k.length == 2 ? REAL != '0' : REAL != 'only');
 
-/* everyone else out of the way and still; my input comes from window.__I */
+/* everyone else out of the way and without a brain (moved off alone, the creature walked back and killed the person whose face
+   was held under in "e" long before a minute was up); my input comes from window.__I */
 /* the first-match "how to play" card pauses the game: close it */
 await E(`if(typeof closeHow=='function'&&!$('how').hidden)closeHow(0);paused=false;0`);
-await E(`window.__NOPOST=1;G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);if(e.ai)e.ai.gone=1e9}});
+await E(`window.__NOPOST=1;G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=null}});
  window.__I={mx:0,mz:0,run:0,stance:0};readInput=e=>({...IDLE,...window.__I,yaw:e.look,pitch:0});0`);
 /* (place() puts the body back on its feet with nothing left over from the scenario before: a body that died or lay down
    in one keeps its lying and getting-up state otherwise, which put a held torch's hand under water in the next) */
@@ -97,12 +98,19 @@ if (want('e')) {  /* face under water: about a minute of breath, then drowning u
   check('e face under: breath ~60 s, then drowning damage, head up stops it', u > .5 && l1 == l0 && l2 < l1 - 3 && dr == 1 && l4 >= l3 - .01 && (await me('G.me.state')) != 'dead',
     `under ${u.toFixed(2)}, life ${l0.toFixed(0)} @59s ${l1.toFixed(0)} (breath ${b1.toFixed(1)}) @63s ${l2.toFixed(1)} drowning ${dr}, up: ${l3.toFixed(1)} -> ${l4.toFixed(1)}, under ${(await me('G.me.under')).toFixed(2)}`);
 }
-if (want('f')) {  /* the dead sink to the bottom */
-  await river(2.3, 0); await place(0, 0); await run(.5);
-  await E(`killH(G.me,'test');0`);
-  for (let i = 0; i < 5; i++) { await run(2); console.log('  f', await E(`JSON.stringify([G.me.state,!!G.me.rig.rag,G.me.frozen,G.me.rig.w.pel[1]-terrainH(G.me.pos[0],G.me.pos[2]),G.me.pos[1]-terrainH(G.me.pos[0],G.me.pos[2]),G.me.rig.wt&&G.me.rig.wt.dead])`)) }
-  const r = await me(`[G.me.rig.w.pel[1],G.me.rig.w.che[1],terrainH(G.me.rig.w.pel[0],G.me.rig.w.pel[2]),WB.fake(G.me.pos[0],G.me.pos[2]).L]`);
-  check('f dead body sinks to the bed', r[0] - r[2] < .4 && r[1] - r[2] < .45, `pelvis ${(r[0] - r[2]).toFixed(2)} m above bed, chest ${(r[1] - r[2]).toFixed(2)}, surface ${(r[3] - r[2]).toFixed(2)} above bed`);
+if (want('f')) {  /* the dead sink to the bottom and lie down there: eight deaths, each falls its own way */
+  await river(2.3, 0);
+  const R = [];
+  for (let n = 0; n < 8; n++) {
+    /* (from treading water, swimming off, or knocked about; people of every height) */
+    await place(0, 0, n * .8); await E(`G.me.ap={...G.me.ap,h:${(.88 + .24 * n / 7).toFixed(3)}};0`); await run(.5 + .2 * n, n % 2 ? {mx: Math.sin(n), mz: Math.cos(n)} : {});
+    await E(`G.me.fallK=[${n % 3 - 1},${n % 4 ? 0 : .5},${n % 3 ? .8 : 0}];killH(G.me,'test');0`);
+    const row = []; for (let i = 0; i < 5; i++) { await run(2); row.push(await me(`G.me.rig.w.pel[1]-terrainH(G.me.rig.w.pel[0],G.me.rig.w.pel[2])`)) }
+    const r = await me(`[G.me.rig.w.pel[1],G.me.rig.w.che[1],terrainH(G.me.rig.w.pel[0],G.me.rig.w.pel[2]),WB.fake(G.me.pos[0],G.me.pos[2]).L]`);
+    R.push([r[0] - r[2], r[1] - r[2], r[3] - r[2]]); console.log(`  f ${n}: pelvis above the bed every 2 s ${row.map(v => v.toFixed(2)).join(' ')} m, chest at the end ${(r[1] - r[2]).toFixed(2)} m`);
+  }
+  const hi = i => Math.max(...R.map(r => r[i]));
+  check('f dead body sinks to the bed', hi(0) < .4 && hi(1) < .45, `${R.length} deaths: pelvis at most ${hi(0).toFixed(2)} m above bed, chest ${hi(1).toFixed(2)}, surface ${hi(2).toFixed(2)} above bed`);
   if (SHOTS) { await g.camAt('add(G.me.rig.w.pel,[0,.4,0])', '2.2', 3.5, .5, -.5); await g.tick(1, .001); await g.shot('f-sunk') }
 }
 if (want('g')) {  /* torches go out in the water: thrown in, and held by someone who goes under */

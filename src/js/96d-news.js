@@ -6,6 +6,19 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23h', date: '2026-12-23', title: 'If it looks open, it is open', items: [
+    'Walk through the holes in the barn walls. The monster is too big for them, so they are a good way out.',
+    'Doorways no longer catch you at the sides. You can use the whole doorway of a cabin or a barn.'
+  ]},
+  {id: '2026-12-23g', date: '2026-12-23', title: 'Bridges, logs and ways across', items: [
+    'Bridges fit their river and hold you. Some are old or broken, and you can see it before you step on.',
+    'Cross a river on a fallen log. Walk and you keep your balance. Run and you may fall in.',
+    'Ropes over rapids, dry gullies, and dead trees two people can push over to make a bridge.',
+    'Heavy monsters break thin logs and old bridges.',
+    'If the host leaves, the game goes on with a new host, and you always see who hosts.',
+    'At a campfire you can fill your torch even when a friend stands closer to it.',
+    'Teammates no longer get held up at things on the ground, fires and river banks.'
+  ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
     'Rain stays outside. Get under a roof to keep dry, but some old roofs leak.',

@@ -44,3 +44,15 @@
   leg through the boards and the collapse.
 - Node: 40 seeds: every bridge rests on both banks (gap under 5 cm), every river and creek has at least one safe way over per 250 m, walking speed on a log
   falls under 5%, a run over 35%, crouched under 1%; AI crosses every kind; test-ai-logs and test-ai-rivers stay green.
+
+## Merging stream/crossings (36692d3) onto the release line
+- Goes onto next7 (weather) as next7b, together with fix/old-tests; next8 (end of the night, looks) takes next7b in after
+  that (41-ragdoll conflicts there). Conflicts against next7: 20-world, 30-render, 60-audio, 85-fx-camera-input.
+- 49-water-ai / 50-ai: the live game has aiWay (a way round for someone stuck). Keep both; test-ai-rivers 3 and 4, test-ai-logs and
+  test-crossings must pass.
+- Falling off a log or bridge against test-eyes, test-edge-cam and your own hands in first person (hand on the rope, hand grabbing
+  the log), at every body height.
+- One wetness: weather's e.wet with wet logs and the ice-cold shallows.
+- The end-of-night map shows bridges and fallen logs.
+- scripts/audio-rt.mjs, scripts/test-voice-*.mjs and favicon.ico survive.
+- Open: test-water 'face under: drowning' (fixed on fix/old-tests), a 20 s standstill in one AI scenario (seed 9).
