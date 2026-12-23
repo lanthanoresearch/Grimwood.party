@@ -62,10 +62,11 @@ function headProxy(B) {
 }
 
 /* where roots go: random points over triangles inside a field (fieldAt: vertex -> metres, + inside) */
-function scatter(B, fieldAt, n, rnd, minF = -.001) {
+function* scatter(B, fieldAt, n, rnd, minF = -.001) {
   const {tri, mat} = headFacts(), P = headProxy(B).P, N = B.N, list = [], area = [];
   let tot = 0;
   for (let t = 0; t < tri.length; t += 3) {
+    if (t % 6000 == 0) yield;
     const a = tri[t], b = tri[t + 1], c = tri[t + 2];
     if (mat[a] != 0) continue;
     const fa = fieldAt(a), fb_ = fieldAt(b), fc = fieldAt(c); if (max(fa, fb_, fc) < minF) continue;
@@ -74,6 +75,7 @@ function scatter(B, fieldAt, n, rnd, minF = -.001) {
   }
   const out = [];
   for (let i = 0; i < n * 3 && out.length < n; i++) {
+    if ((i & 127) == 0) yield;
     const r = rnd() * tot; let lo = 0, hi = area.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (area[m] < r) lo = m + 1; else hi = m }
     const t = list[lo], a = tri[t], b = tri[t + 1], c = tri[t + 2];
     let s1 = rnd(), s2 = rnd(); if (s1 + s2 > 1) { s1 = 1 - s1; s2 = 1 - s2 } const s0 = 1 - s1 - s2;
@@ -208,7 +210,7 @@ function* buildHair(A, B, hs, bd, key) {
   };
   if (S) {
     /* (nothing grows from inside the throat: the scalp field reaches a few hidden mouth and neck faces) */
-    const roots = scatter(B, i => HF.scalp[i], round(S.n * few), rnd, -.0015)
+    const roots = (yield* scatter(B, i => HF.scalp[i], round(S.n * few), rnd, -.0015))
       .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
     const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
     for (const R of roots) {
@@ -313,7 +315,7 @@ function* buildHair(A, B, hs, bd, key) {
     const beardF = i => HF.beard[i], chinZ = (() => { let z = -9; for (let i = 0; i < H.P.length / 3; i++) if (abs(H.P[i * 3 + 1] - chinY - .008) < .008 && abs(H.P[i * 3]) < .02) z = max(z, H.P[i * 3 + 2]); return z })();
     
     {
-      const long = true, roots = scatter(B, beardF, round(1800 * few), rnd, -.001);
+      const long = true, roots = yield* scatter(B, beardF, round(1800 * few), rnd, -.001);
       for (const R of roots) {
         if ((++lap & 15) == 0) yield;
         const {p, n} = R, chin = p[1] < J.hea[1] + .022 - .026 * rnd() && abs(p[0]) < .036 + .3 * max(0, J.hea[1] - .01 - p[1]);   // (not the angles of the jaw: from there the strands splayed out sideways)
@@ -333,12 +335,13 @@ function* buildHair(A, B, hs, bd, key) {
      and the centre the whole head of hair is lit round (one soft volume, not a pile of flat cards) */
   const thick = S ? max(.008, S.off || .01) : .01;
   /* (a soft range, so cards overlapping at different depths never show as light and dark blocks) */
-  for (const s of strands) s.ao2 = s.pts.map(p => { const d = H.sdf(p)[0]; return clamp(.8 + .2 * smooth(-.0005, thick + .006, d), 0, 1) * (.9 + .1 * s.ao) });
-  return hairMesh(strands, key, J);
+  for (const s of strands) { if ((++lap & 31) == 0) yield; s.ao2 = s.pts.map(p => { const d = H.sdf(p)[0]; return clamp(.8 + .2 * smooth(-.0005, thick + .006, d), 0, 1) * (.9 + .1 * s.ao) }) }
+  yield;
+  return yield* hairMesh(strands, key, J);
 }
 
 /* strands -> one card mesh, in random order so a prefix of it is an even thinning (distance levels) */
-function hairMesh(strands, key, J) {
+function* hairMesh(strands, key, J) {
   const hrnd = rng32(hashStr(key) ^ 77);
   for (let i = strands.length - 1; i > 0; i--) { const j = floor(hrnd() * (i + 1)); [strands[i], strands[j]] = [strands[j], strands[i]] }
   let nv = 0, ni = 0; for (const s of strands) { nv += s.pts.length * 2; ni += (s.pts.length - 1) * 6 }
@@ -359,7 +362,7 @@ function hairMesh(strands, key, J) {
   };
   let v = 0, ii = 0; const starts = [];
   for (const s of strands) {
-    starts.push(ii);
+    starts.push(ii); if ((starts.length & 63) == 0) yield;
     const P = s.pts, m = P.length, rid = floor(hrnd() * 250) - 125;
     for (let k = 0; k < m; k++) {
       const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)]));

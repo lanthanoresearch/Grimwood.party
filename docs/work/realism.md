@@ -38,6 +38,11 @@ resolution, or a CC0 scan), never from tubes.
   hairs; eyes that look at the monster or whoever is near, lids that follow; fear, strain, pain, scream, asleep, dead; the mouth moves with the voice chat.
   Bodies (16c-breath): shoulders that come down with the arms, breathing you can see, breath in the cold, hands that shake with fear.
 - Pictures and checks: `node scripts/shots-realism.mjs [faces|feel|hands|check|all] [dir] [q=high|med|low]` (a minute).
-- Still open: wet skin and blood that dries on hands; the phone in a real hand; ledges and trees looked at up close; right- or left-handed (docs/work/worn-gear.md);
-  hats and glasses made for the plain head on the most unusual faces; hair styles cut in steps at the fringe.
+- Your own hands in first person (15f-own-hands): placed in the picture itself, so they are in view on a wide screen, a phone on its side and upright, with
+  whatever is held and with nothing; both hands on two-handed things; looking down you see whole arms and sleeves. `node scripts/test-own-hands.mjs` (in the gate).
+- Close to flames (30-render lAt, lKn): people and held things level off instead of burning out, one torch or several.
+- Skin over a night (15k-skin-state): wet from the water up to where it reached, drying in about 100 s; blood dries dark and dull in about 80 s.
+- Both hands really close round a branch being broken off. (People do not hold on to ledges or climb trees in this build; if they come to, use gripAt in 15g-grip.)
+- Still open: the phone in a real hand; right- or left-handed (docs/work/worn-gear.md); guns are the weapons stream's; hats and glasses made for the plain head on the
+  most unusual faces; a cloak's edge beside a raised arm hangs a little stiff; wounds that differ in place from hand to hand.
 - In a real night: `node scripts/shots-realism-night.mjs [out=] [q=] [w=] [h=]` (own hands with each thing held, others at 1.2 and 3 m).

@@ -5,12 +5,12 @@
    screen and in every picture. For people near the eye the body's shape (13-charshader's morphs) and the face are added
    up here once, with proper normals, into one small buffer per person; the four morph slots that frees carry the
    expressions. Far off, the shared body does. */
-const FACES = {uv: null, w: null, T: null, tx: null, no: null, eb: null, made: new Map(), n: 0};
+const FACES = {uv: null, w: null, T: null, tx: null, no: null, eb: null, made: new Map(), n: 0, job: null};
 const FACETU = 9;                          // the texture unit of the skin map
 const faceT = () => T(FACES.tx || FACES.no || (FACES.no = tex2(1, 1, gl.RGBA8)), FACETU);
 
 async function facesLoad(low) {
-  Object.assign(FACES, {T: null, tx: null, no: null, eb: null}); FACES.made.clear();
+  Object.assign(FACES, {T: null, tx: null, no: null, eb: null, job: null}); FACES.made.clear();
   const v = location.protocol == 'file:' ? '' : '?v=' + HUMVER;
   try {
     const [bin, pic] = await Promise.all([loadBin('assets/models/faces.bin' + v), loadBin('assets/models/face.webp' + v)]);
@@ -89,20 +89,30 @@ const FACEV = 20;                          // bytes a vertex: 0 move (3 shorts, 
 function personShape(A) {
   if (!FACES.T || !FACES.tx) return null;
   const k = shapeKey(A), h = FACES.made.get(k); if (h) { h.used = frameNo; return h }
-  /* one new face a frame: a crowd walking in is spread over a few */
-  if (FACES.fr === frameNo && !KITQ.now) return null; FACES.fr = frameNo;
-  const nv = HUM.nv, B = headShape(A), P = B.P, src = HUM.cpu.vtx, f = new Float32Array(src.buffer, src.byteOffset, nv * HUMV / 4), W = HUMV / 4, N = new Float32Array(nv * 3), I = HUM.cpu.idx, L = HUM.lods[0];
+  /* a new face is worked out over a few frames, one step of one face a frame: a crowd walking in never stops the picture */
+  const now = KITQ.now || window.__T && !window.__KITLAZY; let j = FACES.job;
+  if (!now && (FACES.fr === frameNo || j && j.k != k && frameNo - j.used < 30)) return null;   // (one that nobody asks for any more makes way)
+  if (!j || j.k != k) j = FACES.job = {k, g: personGen({...A, _f: A._f}, k)};
+  FACES.fr = frameNo;
+  j.used = frameNo; let r; do r = j.g.next(); while (!r.done && now);
+  if (!r.done) return null; FACES.job = null; return r.value;
+}
+function* personGen(A, k) {
+  const B = headShape(A); yield;
+  const nv = HUM.nv, P = B.P, src = HUM.cpu.vtx, f = new Float32Array(src.buffer, src.byteOffset, nv * HUMV / 4), W = HUMV / 4, N = new Float32Array(nv * 3), I = HUM.cpu.idx, L = HUM.lods[0];
   for (let t = L[0]; t < L[0] + L[1]; t += 3) {
     const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
     const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
     N[a] += x; N[a + 1] += y; N[a + 2] += z; N[b] += x; N[b + 1] += y; N[b + 2] += z; N[c] += x; N[c + 1] += y; N[c + 2] += z;
   }
+  yield;
   const buf = new ArrayBuffer(nv * FACEV), i16 = new Int16Array(buf), u16 = new Uint16Array(buf), i8 = new Int8Array(buf);
   for (let i = 0; i < nv; i++) {
     const o = i * FACEV, q = i * 3, l = hypot(N[q], N[q + 1], N[q + 2]);
     for (let a = 0; a < 3; a++) { i16[o / 2 + a] = clamp(round((P[q + a] - f[i * W + a]) * 1e4), -32767, 32767); i8[o + 8 + a] = l > 1e-12 ? round(N[q + a] / l * 127) : src[i * HUMV + 12 + a] << 24 >> 24 }
     i8[o + 11] = src[i * HUMV + 15]; u16[o / 2 + 6] = FACES.uv[i * 2]; u16[o / 2 + 7] = FACES.uv[i * 2 + 1]; u16[o / 2 + 8] = FACES.w[i] * 257;
   }
+  yield;
   const RC = faceRecipe(A), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
   const r = {b, id: ++FACES.n, used: frameNo, old: RC.old, brow: RC.brow}; FACES.made.set(k, r);
   if (FACES.made.size > 24) { let x = null, u = Infinity; for (const [q, o] of FACES.made) if (q != k && o.used < u) { u = o.used; x = q } gl.deleteBuffer(FACES.made.get(x).b); FACES.made.delete(x) }
