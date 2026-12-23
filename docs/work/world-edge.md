@@ -33,3 +33,8 @@
 - LOOK: standing, crouching, first and third person, upright phone, sideways phone, desktop; looking straight out, down along the cliff, sideways along the rim;
   8, 15, 30 and 100 m from the edge (must show nothing from 15 m on); beside a waterfall going over; the creature there too; low and high quality.
 - Node: 20 seeds, every map type, 360 directions: a drop of at least 30 m within a few metres past the rim, no way to walk down it, no tree or prop hanging in the air.
+
+## Checks
+- `scripts/test-edge.mjs` (a cliff everywhere, nothing hangs in the air), `test-edge-fall.mjs` (the body only ever goes down), `test-edge-ai.mjs`
+  (nobody walks off by themselves), `test-edge-cam.mjs` (the falling view: no leap, never up again, never in the rock). Pictures: `scripts/shots-edge.mjs`.
+- The view of someone falling is `rimChase` / `rimEye` while they live and `rimFallCam` after (21c), from the same place on: whoever changes one runs `test-edge-cam`.

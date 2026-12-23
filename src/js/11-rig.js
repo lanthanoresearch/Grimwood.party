@@ -106,8 +106,8 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   let cgH=null,cgF=null;if(CF){const rs=!this.wasTree;cgH=this.climbGrips('h',CF.ap,.5,1.32,.14,dt,rs);cgF=this.climbGrips('f',CF.ap,-.98,-.34,.15,dt,rs)}this.wasTree=tree;
   if(held){pel=[x,y+J.pel[1],z];cp=-.25+.15*sin(c*17);pr=sin(c*14)*.16}
   const cp0=cp,pr0=pr,pel0=[...pel];
-  if(dw>0){const g=gy(x,z),H=M?.2:.135;const by=e.deadDir??1;const ly=g+H;pel[1]=held?pel[1]:lerp(pel[1],ly,pow(dw,e.state=='dead'?1.6:1));const hg=gy(x+fw[0]*by*(M?.9:.55),z+fw[2]*by*(M?.9:.55));const sl=atan2(hg-g,M?.9:.55);cp=lerp(cp,by*PI/2-sl*by-(crawl?.22:0),dw);pr=pr*(1-dw)+(crawl&&M?.16*sin(cw):0)}
-  /* getting down, lying and the crawl (11b-crawl) */const LB=!M&&(e.state=='ok'||e.state=='crawl')?this.lowBody(e,dt,v,x,z,fw,lf,gy,crawl):null;if(LB){const k=LB.kneel;pel=add([pel0[0],lerp(pel0[1],LB.hipY,k),pel0[2]],LB.d);cp=lerp(cp0,LB.pitch,k);pr=lerp(pr0,LB.roll,k)}
+  if(dw>0){/* (at an edge the body lies on what holds it up, not on the ground far below) */const lo=y-(M?.8:.35),g=max(gy(x,z),lo),H=M?.2:.135;const by=e.deadDir??1;const ly=g+H;pel[1]=held?pel[1]:lerp(pel[1],ly,pow(dw,e.state=='dead'?1.6:1));const hg=max(gy(x+fw[0]*by*(M?.9:.55),z+fw[2]*by*(M?.9:.55)),lo-(M?.6:.35));const sl=atan2(hg-g,M?.9:.55);cp=lerp(cp,by*PI/2-sl*by-(crawl?.22:0),dw);pr=pr*(1-dw)+(crawl&&M?.16*sin(cw):0)}
+  /* getting down, lying and the crawl (11b-crawl) */const LB=!M&&(e.state=='ok'||e.state=='crawl')?this.lowBody(e,dt,v,x,z,fw,lf,(a,b)=>max(gy(a,b),y-.35)/* over an edge the hips stay with the body, not with the ground far below */,crawl):null;if(LB){const k=LB.kneel;pel=add([pel0[0],lerp(pel0[1],LB.hipY,k),pel0[2]],LB.d);cp=lerp(cp0,LB.pitch,k);pr=lerp(pr0,LB.roll,k)}
   if(WA)({pel,cp,pr}=WA.body(this,e,pel,cp,pr,fw,lf,walk,dt));
   pel=add(pel,[0,br*(1-dw),0]);
   /* keep legs reachable: settle pelvis over planted feet on slopes */
