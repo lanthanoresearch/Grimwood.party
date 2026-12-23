@@ -123,7 +123,7 @@ void main(){
   stretched along the way the hair grows, packed tight at the root and thinning toward their own tips, never smaller
   than a pixel (so they never break up into noise at a distance); the field's edge thins out instead of stopping */
   float FU_=${HUMF};float fBe=vA.y*127.*FU_,fS=vA.x*127.*FU_,fBr=vA.z*127.*FU_,mo=vU.y,lp=vU.x;
-  float cB=step(1e-4,uShL.x)*smoothstep(-.002,.010,fBe+(v3(p*300.)-.5)*.006)*max(1.-smoothstep(.5,.85,lp),smoothstep(.96,1.12,length(vec2(p.x/uMth.y,(p.y-uMth.x)/(p.y>uMth.x?.0082:.0108)))+(v3(p*900.)-.5)*.22))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)*smoothstep(.012,.04,p.z-uLand.w+p.y-uLand.y+.084)*smoothstep(1.36,1.12,atan(abs(p.x),p.z-uLand.w)+(v3(p*260.)-.5)*.2);
+  float cB=step(1e-4,uShL.x)*smoothstep(-.002,.010,fBe+(v3(p*300.)-.5)*.006)*max(1.-smoothstep(.5,.85,lp),smoothstep(.96,1.12,length(vec2(p.x/(uMth.y-.0015),(p.y-uMth.x)/(p.y>uMth.x?.0060:.0074)))+(v3(p*900.)-.5)*.22))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)*smoothstep(.012,.04,p.z-uLand.w+p.y-uLand.y+.084)*smoothstep(1.36,1.12,atan(abs(p.x),p.z-uLand.w)+(v3(p*260.)-.5)*.2);
   if(uBeard>4.5)cB*=smoothstep(.034,.026,abs(p.x));
   float cS=step(1e-4,uShL.y)*smoothstep(-.003,.008,fS);
   float cR=step(1e-4,uShL.z)*smoothstep(-.0015+.004*smoothstep(.03,.068,abs(p.x)),.003+.004*smoothstep(.03,.068,abs(p.x)),fBr)*browShape(p,fBr,uLand.z,uEyeX);

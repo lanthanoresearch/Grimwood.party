@@ -321,9 +321,9 @@ function* buildHair(A, B, hs, bd, key) {
         const dp = sub([0, -1, .15], mul(n, dot([0, -1, .15], n))), dir = long ? norm([n[0] * .12, -1, .2]) : norm(dp);   // (a long beard falls straight from the chin: where the face turns down, its tangent sent strands off sideways)
         /* (many narrow cards, shorter toward the jaw, so the beard reads as strands falling from the shells, not one flat bib) */
         const lowness = smooth(J.hea[1] + .02, J.hea[1] - .03, p[1]);
-        const mid = smooth(.050, .010, abs(p[0]));   // longest in the middle: it comes to a soft point, not a straight-cut bib
-        let L = (long ? (.018 + (.022 + .052 * mid + .03 * rnd()) * lowness) * (.72 + .5 * rnd()) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
-        const pts = grow(p, n, dir, L, long ? 7 : 3, long ? .03 : .25, long ? .0015 + .0045 * rnd() : .0025, {to: long ? [p[0] * .42, p[1] - L * 1.15, min(p[2] - .006, chinZ - .012 * abs(p[0]) / .03)] : 0, fall: long ? 1 : 0, fwd: long, zmax: chinZ + .007, curl: long ? .12 : .3, ph: rnd() * 6});
+        const mid = smooth(.044, .004, abs(p[0]));   // longest in the middle: it comes to a soft point, not a straight-cut bib
+        let L = (long ? (.018 + (.010 + .064 * mid + .026 * rnd()) * lowness) * (.72 + .5 * rnd()) : .009 + .008 * rnd()) * (.5 + .5 * smooth(-.001, .008, R.f));
+        const pts = grow(p, n, dir, L, long ? 7 : 3, long ? .03 : .25, long ? .0015 + .0045 * rnd() : .0025, {to: long ? [p[0] * .10, p[1] - L * 1.15, min(p[2] - .006, chinZ - .012 * abs(p[0]) / .03)] : 0, fall: long ? 1 : 0, fwd: long, zmax: chinZ + .007, curl: long ? .12 : .3, ph: rnd() * 6});
         /* (a hanging beard's cards face forward: under the chin the skin faces down, and cards laid flat to it made a shelf) */
         strands.push({pts, n: long ? norm([n[0] * .9, 0, .6]) : n, w: (long ? .0062 : .006) * (.8 + .4 * rnd()), col: long ? 1 : 3, ao: .8 + .2 * rnd(), skin: 0, c: 'beard'});
       }

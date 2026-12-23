@@ -173,7 +173,7 @@ void main(){
    else if(uCover.x>.5&&fC+ns>0.)surf=6;
    else if(uHair.w>.5&&fS+(fb(p*vec3(160.,40.,160.))-.5)*.006>0.)surf=4;
    /* a beard thins out hair by hair at its edge (no hard painted outline), and runs up into sideburns to the hairline */
-   else if(uHair.y>0.&&(lips<.5||length(vec2(p.x/.0262,(p.y-${HUMLAND.mouthY.toFixed(4)})/(p.y>${HUMLAND.mouthY.toFixed(4)}?.0082:.0108)))>1.)&&fBe+(fb(p*90.)-.5)*.003>(uHair.y<.001?-.002:-.0065))surf=5;
+   else if(uHair.y>0.&&(lips<.5||length(vec2(p.x/.0262,(p.y-${HUMLAND.mouthY.toFixed(4)})/(p.y>${HUMLAND.mouthY.toFixed(4)}?.0060:.0074)))>1.)&&fBe+(fb(p*90.)-.5)*.003>(uHair.y<.001?-.002:-.0065))surf=5;
    else if(uHair.z>.001&&mous>.5)surf=5;
    float f=fb(p*14.);bool grown_=surf==4?uHair.x<=0.:surf==5&&uHair.y+uHair.z<.001;
    int und=0;if(grown_){und=surf;surf=0;}   /* skin with hair grown on it (17-hair): the skin first, then what lies flat on it
