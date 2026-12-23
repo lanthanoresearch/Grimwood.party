@@ -52,7 +52,7 @@ function crossArm(rg, e, i, sg, sh, t, pole, grip, role, CR, fw, lf, c, dt) {
   const rp = rg.rpK || 0; if (!i) rg.rpK = damp(rp, e.rp ? 1 : 0, 6, dt);
   if (rp > .02 && !rg.mon) {
     const N = NATS[e.rp - 1] || rg.rpN, k = rg.k || 1; if (N) { rg.rpN = N; const s = ropeSide(N, e, lf), want = s > 0 ? 0 : 1, use = okL(e, want) && (e.hold || [])[want] == null ? want : okL(e, 1 - want) && (e.hold || [])[1 - want] == null ? 1 - want : want;
-      if (i == use) { const h = ropeGrab(N, sh[0] * k, sh[2] * k, i == want ? .12 : 0, fw); t = mix3(t, mul(h.p, 1 / k), rp); grip = h.d; pole = mix3(pole, [lf[0] * sg * .7, -.8, lf[2] * sg * .7], rp) } }
+      if (i == use) { rg.rpI = i; const h = ropeGrab(N, sh[0] * k, sh[2] * k, i == want ? .12 : 0, fw); t = mix3(t, mul(h.p, 1 / k), rp); grip = h.d; pole = mix3(pole, [lf[0] * sg * .7, -.8, lf[2] * sg * .7], rp) } }
   }
   return [t, pole, grip];
 }

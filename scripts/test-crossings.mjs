@@ -135,13 +135,13 @@ if (on('dry')) {
   check('the AI gets over them', ai[0] >= ai[2] * .97, `${ai[0]} of ${ai[2]}, ${(sec / ai[2]).toFixed(1)} s each ${late.slice(0, 3).join(' ')}`); check('  often by what lies across', ai[1] > ai[2] * .4, `${ai[1]} of ${ai[2]}`);
 }
 if (on('rope')) {
-  const o = [0, 0, 0, 0]; let n = 0; for (const seed of ['R1', 'R2', 'R3', 'R5', 'T7']) {
+  const o = [0, 0, 0, 0]; let n = 0, hand = [0, 0]; for (const seed of ['R1', 'R2', 'R3', 'R5', 'T7']) {
     const S = nodeSim({seed, land: 1, ai: 0, hunters: 2, rand: 9}), E = S.ev; E(DECK);
-    const r = JSON.parse(E(`(()=>{const o=[0,0,0,0,0],me=G.me;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i;if(wPress(ROPEB,Rv.D[i],Rv.V[i])<1)continue;o[4]++;for(const off of[.45,-.45,3.5])for(const rev of[0,1]){const A=rev?N.b:N.a,B=rev?N.a:N.b,ux=(B[0]-A[0])/N.ln,uz=(B[2]-A[2])/N.ln;__on(SPANS[0],1);me.pos=[A[0]-ux+Rv.TX[i]*off,0,A[2]-uz+Rv.TZ[i]*off];me.pos[1]=surf(me.pos[0],me.pos[2],1e4);me.wL=null;me.yaw=me.look=atan2(ux,uz);let ok=0;
-      const q=[...me.pos];for(let j=0;j<900;j++){__frame(1/30,{mx:ux,mz:uz});if(me.state!='ok'||me.wsw)break;if((me.pos[0]-q[0])*ux+(me.pos[2]-q[2])*uz>N.ln+1){ok=1;break}}const w=off>1?2:0;o[w]+=ok;o[w+1]++}}return JSON.stringify(o)})()`));
-    for (let i = 0; i < 4; i++) o[i] += r[i]; n += r[4];
+    const r = JSON.parse(E(`(()=>{const o=[0,0,0,0,0,0,0],me=G.me;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i;if(wPress(ROPEB,Rv.D[i],Rv.V[i])<1)continue;o[4]++;for(const off of[.45,-.45,3.5])for(const rev of[0,1]){const A=rev?N.b:N.a,B=rev?N.a:N.b,ux=(B[0]-A[0])/N.ln,uz=(B[2]-A[2])/N.ln;__on(SPANS[0],1);me.pos=[A[0]-ux+Rv.TX[i]*off,0,A[2]-uz+Rv.TZ[i]*off];me.pos[1]=surf(me.pos[0],me.pos[2],1e4);me.wL=null;me.yaw=me.look=atan2(ux,uz);let ok=0;
+      const q=[...me.pos],off3=off>1;let n3=0;me.rig=new Rig(0);for(let j=0;j<900;j++){__frame(1/30,{mx:ux,mz:uz});if(!off3&&me.rp){me.rig.update(me,1/30,surf);if(++n3>15){const h=me.rig.w['ha'+(me.rig.rpI?'R':'L')];let d=9;for(let t=0;t<=1;t+=.01)d=min(d,dist(ropePt(N,t),h));if(d>.2)o[5]++;o[6]++}}if(me.state!='ok'||me.wsw)break;if((me.pos[0]-q[0])*ux+(me.pos[2]-q[2])*uz>N.ln+1){ok=1;break}}const w=off>1?2:0;o[w]+=ok;o[w+1]++}}return JSON.stringify(o)})()`));
+    for (let i = 0; i < 4; i++) o[i] += r[i]; n += r[4]; hand[0] += r[5]; hand[1] += r[6];
   }
-  check('ropes over water too fast to stand in', n > 1, `${n}`); check('with a hand on it you get over', o[0] >= o[1] * .9, `${o[0]} of ${o[1]}`); check('  and without it the river takes you', o[2] <= o[3] * .35, `over ${o[2]} of ${o[3]}`);
+  check('ropes over water too fast to stand in', n > 1, `${n}`); check('with a hand on it you get over', o[0] >= o[1] * .9, `${o[0]} of ${o[1]}`); check('  and the hand is on the rope', hand[0] < hand[1] * .05, `off it ${(100 * hand[0] / hand[1]).toFixed(1)}% of the time`); check('  and without it the river takes you', o[2] <= o[3] * .35, `over ${o[2]} of ${o[3]}`);
 }
 if (on('ice')) {
   const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK);

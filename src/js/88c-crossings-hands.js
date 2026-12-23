@@ -66,7 +66,9 @@ function ropeSteer(e, wx, wz) {
   /* the arm holds against the drift, standing or moving along; push away from the rope and you let go of it */
   const hold = l < .05 ? 1 : smooth(.3, .6, abs(wx * (N.b[0] - N.a[0]) + wz * (N.b[2] - N.a[2])) / N.ln / l); e.wdx = (e.wdx || 0) * (1 - .92 * hold); e.wdz = (e.wdz || 0) * (1 - .92 * hold);
   if (l < .05) return [wx, wz]; const L = N.ln, dx = (N.b[0] - N.a[0]) / L, dz = (N.b[2] - N.a[2]) / L, al = (wx * dx + wz * dz) / l, k = smooth(.4, .65, abs(al)); if (!k) return [wx, wz];
-  const off = (e.pos[0] - N.a[0]) * dz - (e.pos[2] - N.a[2]) * dx, want = off < 0 ? -.42 : .42, s = al < 0 ? -1 : 1, lat = clamp((want - off) * 2, -.6, .6); let x = dx * s + dz * lat, z = dz * s - dx * lat; const h = hypot(x, z);
+  const off = (e.pos[0] - N.a[0]) * dz - (e.pos[2] - N.a[2]) * dx, s = al < 0 ? -1 : 1,
+    /* (the hand on that side full, or gone: the other reaches across, so closer to it) */
+    near = ropeSide(N, e, [dz * s, 0, -dx * s]) > 0 ? 0 : 1, w = okL(e, near) && (e.hold || [])[near] == null ? .42 : .2, want = off < 0 ? -w : w, lat = clamp((want - off) * 2, -.6, .6); let x = dx * s + dz * lat, z = dz * s - dx * lat; const h = hypot(x, z);
   return [lerp(wx, x / h * l, k), lerp(wz, z / h * l, k)];
 }
 /* the give of each rope under the hands on it (every page) */
