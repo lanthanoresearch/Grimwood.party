@@ -115,7 +115,7 @@ function torchHold(R, e, sg, run, sw, c, fpv, dt) {
    an arm's length away, with the flame clear of the middle.
    eye: rig-space eye, D: view direction, grip: the shaft direction, side: the torch arm's outward direction,
    low: 0..1 how low the torch is held (or how far down you look); at a run it stays out of sight. */
-const TORCH_FP = {len: .47, out: 1.5, edge: .74, near: .7};
+const TORCH_FP = {len: .47, out: 1.24, edge: .74, near: .7};
 function torchFpClear(eye, D, t, grip, side, low) {
   const f = madd(t, grip, TORCH_FP.len), v = sub(f, eye);
   const R = norm(cross(D, [0, 1, 0])), U = cross(R, D), z = dot(v, D);
