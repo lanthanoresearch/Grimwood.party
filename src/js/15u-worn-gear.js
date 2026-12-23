@@ -111,7 +111,7 @@ function beltAt(e, spec, lift = 0) {
 /* (11-rig) an arm that hangs beside what is on the belt or under the stock of a slung gun hangs clear of it: {x: further out,
    z: how far back it may still swing} for hand i, or null */
 function gearClear(e, i) {
-  const s = (e.mir ? 1 - i : i) ? 1 : -1; if (e.mon || s == mainSide(e) || !e.ap) return null; const kit = e.pk && e.pk.med > 1 && !(e._wg && e._wg.tent), g = e.back;
+  const s = i ? 1 : -1; /* (a left-handed person comes here as their mirror image, right-handed: 11c-hands) */ if (e.mon || s == mainSide(e) || !e.ap) return null; const kit = e.pk && e.pk.med > 1 && !(e._wg && e._wg.tent), g = e.back;
   return kit || g ? {x: kit ? .11 + .045 * max(0, e.fat || 0) : .035, z: kit ? .02 : .06} : null;
 }
 /* a rod or a handgun through a loop at the hip: its head up and the shaft down the thigh; a handgun muzzle down */

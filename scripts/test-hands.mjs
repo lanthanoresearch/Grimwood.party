@@ -16,7 +16,9 @@ run('running, tall', 1.06, `v(e,s,5)`); run('crouched', .95, `e.crouch=true;v(e,
 for (const k of ['bar', 'fork', 'axe', 'rock', 'stick', 'revolver', 'shotgun']) { run('swinging the ' + k, 1.03, `e.tool={id:2,k:'${k}'};e.anim={n:'stab',t:0,len:.6,sl:1,w:mainHand(e)}`, 36); run('throwing the ' + k, 1, `e.tool={id:2,k:'${k}'};e.anim={n:'throw',t:0,len:.7,w:mainHand(e)}`, 40) }
 for (const k of ['revolver', 'shotgun']) run('aiming and firing the ' + k, 1, `e.tool={id:2,k:'${k}',ammo:1};e.aim=true`, 60, `if(i==30)e.anim={n:'shot',t:0,len:.5}`);
 run('crawling', 1, `e.prone=true;v(e,s,.7)`, 90); run('picking up', 1, `e.act={k:'take',t:0,len:.62,y:.1,w:mainHand(e),p:[e.pos[0]+s*.4,.1,e.pos[2]+.5]};e.useP=e.act.p`, 36);
-run('tying off a leg', 1, `e.use={k:'self',t:0,len:3,limb:s>0?2:3}`, 90); run('stowing the gun', 1, `e.tool={id:7,k:'shotgun',ammo:2}`, 50, `if(i==5){e.back=e.tool;e.tool=null;refreshHold(e)}gearStepView(e)`);
+run('tying off a leg', 1, `e.use={k:'self',t:0,len:3,limb:s>0?2:3}`, 90); run('walking with two kits and a gun on the back', 1, `e.pk={med:2,tq:1,rv:0,sg:0};e.back={id:7,k:'shotgun',ammo:2};v(e,s,1.6)`, 90, `gearStepView(e)`);
+run('own view, stowing the gun', 1, `e.fpv=1;e.tool={id:7,k:'shotgun',ammo:2}`, 50, `if(i==5){e.back=e.tool;e.tool=null;refreshHold(e)}gearStepView(e)`);
+run('stowing the gun', 1, `e.tool={id:7,k:'shotgun',ammo:2}`, 50, `if(i==5){e.back=e.tool;e.tool=null;refreshHold(e)}gearStepView(e)`);
 run('falling and dying', 1.05, `v(e,s,3)`, 240, `if(i==4){e.state='dead';e.life=0;e.deadT=0;e.fallK=[s*2,.4,1]}`);
 run('knocked down and up again', .94, `v(e,s,1)`, 200, `if(i==4){e.state='down';e.fallK=[s*1.5,.2,.6]}if(i==90){const L=e.rig.lieInfo();e.lie=L.a;e.gy=L.yaw;e.go=[L.pel[0],L.pel[2]]}if(i>90)e.gp=min(1,(i-90)/80);if(i==172){e.state='ok';e.yaw=e.look=e.gy;e.vel=[0,0,0]}`);
 /* in your own view: the eye turned round with the body, and what is stored does not pull a hand away */
