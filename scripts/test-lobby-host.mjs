@@ -135,7 +135,7 @@ b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '
 try {
   /* (part 8 alone needs only the host: fewer pages, so it says something on a busy computer too) */
   const lone = PARTS.every(n => n == 8), A = await player('Ada'), B = lone ? A : await player('Bram', PHONE), C = lone ? A : await player('Cleo', PHONE), D = lone ? A : await player('Dov', PHONE);
-  await befriend(A, B, C);
+  if (!lone) await befriend(A, B, C);
   if (PARTS.includes(1)) {
     log('--- part 1: the host leaves from the lobby');
     const code = await hostAndJoin(A, [B, C, D], 'Kestrel');
