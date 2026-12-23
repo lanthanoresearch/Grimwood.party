@@ -161,7 +161,7 @@ function wxApply(cam, dt) {
   /* sky light and the haze fall with the cloud; the moon's own light is shaded per pixel (LIT: wxMoon) */
   /* overcast, the sky still glows a little: enough to make out the ground and someone a few metres off (owner,
      message 71: "your little bubble"), never pitch black */
-  const amb = lerp(1.05, 1, m) * ak;
+  const amb = lerp(1.4, 1, m) * ak;
   env.amU = env.amU.map(v => v * amb); env.amD = env.amD.map(v => v * amb);
   env.fogC = env.fogC.map(v => v * lerp(.42, 1, m) * ak);
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */

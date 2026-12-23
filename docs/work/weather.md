@@ -40,3 +40,12 @@
   lake, in heat sight and in the monster's sight. No streaks through roofs or the camera, no popping, no seams.
 - Phones: rain costs under 1 ms of GPU at low and allocates nothing per frame. Node test: the same seed gives the same weather, sound and sight follow it, calm
   spells come in most nights, nothing is wet under a roof.
+
+## How it is built (stream/sky)
+- `31b-weather-night.js`: the plan of a night (segments and calm spells) baked from the seed into one small table; `wxAt(t)` reads wind, rain, fog, storm, calm,
+  wetness, hush and lightning. `wxGust` (the same wave the trees use), `wxUnder` (roofs), and what the weather does: `wxEar`, `wxSee`, `wxHeat`, `wxHush`, `wxTorch`.
+  Everything else asks these. A new kind of weather is a new row in `WX_KINDS`.
+- `31c-weather-draw.js`: rain, drips, splashes and leaves are drawn from vertex ids (no buffers, nothing allocated per frame), wet ground, rings.
+- `31-weather.js` still owns clouds and moonlight; it takes how closed the sky is from the table.
+- Merge note for stream/wildlife: animals go quiet with `wxHush(p)`; keep both that and `wilHush` in `60-audio.js` audioTick.
+- Pictures under one kind of weather: set `WXN.force={r,w,f,wet,calm,fl}` (scripts/shots-weather.mjs).

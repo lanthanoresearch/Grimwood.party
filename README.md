@@ -53,6 +53,9 @@ node scripts/shots-dark.mjs      # screenshots + measured luminance: clear moon,
 node scripts/shots-monster-sight.mjs # the creature's red night and heat sight, glare, goggle beams, its eyes at 2-60 m
 node scripts/measure-dark.mjs    # how far a person can be made out per light (looks=1: skin tone and clothes; dark=0..3)
 node scripts/test-darkness.mjs   # no browser: the night's clouds, the darkness setting, AI sight in that light, torches lit, night sight on
+node scripts/test-weather.mjs    # no browser: 200 nights of weather from their seeds, calm spells, roofs keep dry, hearing/sight/heat/torches follow it
+node scripts/shots-weather.mjs   # pictures of rain, storm, fog, wind and calm in the woods, indoors, on a roof, at a lake and in the creature's sight
+node scripts/test-shaders-node.mjs # no browser: the big shaders compile (needs glslangValidator)
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 
