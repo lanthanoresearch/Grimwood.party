@@ -31,10 +31,16 @@ just pretty much walk you through the steps like simply. Like just assign you a 
 - Speed: opening the pop-up and each answer under 100 ms on a phone; no picture that is built while you wait.
 
 ## Built
-- src/js/93d-quick-build.js (the pop-up, `qbPerson`: answers to a person), 93c-quick-art.js (its pictures, traced from the game's own people by
+- src/js/93d-quick-build.js (the pop-up), 93c-quick-art.js (its pictures: the game's own people, drawn in the portrait studio by
   scripts/bake-quick-art.mjs), src/css/menu2-quick.css. It is a dialog of 96-dialog, laid over the panel of sliders only.
 - The person is only tried on (`QB.ap`); `ME.ap`, what is saved and what is sent change at Done, Wear it or Change details, as one Undo step.
-- Another question: a row in `QB_Q` and what it does in `qbPerson`. Ready-made people are only `qbReady` and its card in `qbHome`.
+- Another question: a row in `QB_Q` and what it does in `qbMake`. What an answer promises (fast is faster than average, whatever else was
+  answered) is a row in `QB_WANT`: `qbPerson` changes the body, the points and the shoes until every promise is kept, and the last
+  screen names those first.
+- A tap within 0.3 s of a new screen is not for it (`QB.t`), so a double tap answers one question.
+- Ready-made people are still in (`qbReady`, `qbKind`, the card in `qbHome`, `b0` to `b5` of the pictures, `BUILDS` in 39-stats):
+  message 141 asks for them, message 143 for none. So that nobody is the same as somebody else, each pick is a little different in size,
+  build and wits, and keeps your own face, clothes and colours. Taking them out is those five places and their tests.
 
 ## Proof
 - scripts/test-char-simple.mjs: every way in and out (Done, Cancel, Back, Escape, controller, touch), Cancel restores the person byte for byte, all combinations of

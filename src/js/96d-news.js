@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23k', date: '2026-12-23', title: 'Quick build', items: [
+    'Customize shows your person and the sliders first. Everything that makes a whole person at once is behind one button, Quick build.',
+    'Build a simple one: six short questions with pictures, and there is your person. Fast is really fast, quiet is really quiet.',
+    'Ready-made people and the dice are in there too. No two people come out the same.'
+  ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',
     'The monster has its own part of game setup: who plays it, how strong it is, when it wakes and if it sees heat.',
@@ -31,8 +36,7 @@ const NEWS = [
     'Heavy monsters break thin logs and old bridges.',
     'If the host leaves, the game goes on with a new host, and you always see who hosts.',
     'At a campfire you can fill your torch even when a friend stands closer to it.',
-    'Teammates no longer get held up at things on the ground, fires and river banks.',
-    'Quick build: answer six short questions and get your person. Ready-made people and the dice are in there too.'
+    'Teammates no longer get held up at things on the ground, fires and river banks.'
   ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',

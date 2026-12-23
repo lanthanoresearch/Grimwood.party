@@ -1,96 +1,94 @@
-// Draws the pictures of Quick build (src/js/93c-quick-art.js) from the game's own people: each pose is rendered by the
-// portrait studio (95a), and its light is cut into three flat tones, traced and written down as small vector shapes.
-// So they are sharp at any size, there the moment the pop-up opens, and never out of proportion with the real bodies.
-// Run it again when the ready-made people (39-stats BUILDS), the body or the clothes change:
-//   node scripts/build.mjs && node scripts/bake-quick-art.mjs [previewDir] && node scripts/build.mjs
+// Draws the pictures of Quick build (src/js/93c-quick-art.js): the game's own people in the portrait studio (95a), each in
+// the clothes and in the middle of the thing the answer is about. They are kept as small pictures inside the page, so they
+// are there the moment the pop-up opens. Run it again when the bodies or the clothes change:
+//   node scripts/build.mjs && node scripts/bake-quick-art.mjs [previewDir] [only=fast,tough] && node scripts/build.mjs
 import {createRequire} from 'node:module';
-import {mkdirSync, writeFileSync, readFileSync} from 'node:fs';
+import {mkdirSync, writeFileSync, readFileSync, existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 const {chromium} = createRequire(import.meta.url)('playwright');
-const out = resolve(process.argv[2] || '.shots-quick-art'); mkdirSync(out, {recursive: true});
+const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-quick-art'); mkdirSync(out, {recursive: true});
+const FILE = resolve('src/js/93c-quick-art.js');
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--in-process-gpu']});
-const p = await b.newPage({viewport: {width: 500, height: 400}}); p.setDefaultTimeout(0);
+const p = await b.newPage({viewport: {width: 300, height: 200}}); p.setDefaultTimeout(0);
 p.on('pageerror', e => { console.error('page error', e.message); process.exit(1) });
-await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; localStorage.setItem('gw_q', '"low"') });
 /* the same dice every time, so that the same people come out */
-await p.addInitScript(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647 });
+await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; localStorage.setItem('gw_q', '"med"'); let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647 });
 await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 
-/* the poses. b: a ready-made body; ap: the look; run: metres a second; cr: crouched; lt, tool: in their hands; yaw: turned;
-   someone who moves is taken at the moment of their stride with the most room between the legs, no wider than a card */
-const plain = {sx: 0, hat: 0, f: 0, ol: 0, sc: 0, hair: 2, beard: 0, top: 2, c1: 3, pc: 4, sk: 1, tc: 11};
+/* The poses.
+   ap: the look; run: metres a second, at: how far into the stride; cr: crouched; yaw: turned; look, pitch: where the head goes;
+   arms: [left, right], each {t: the hand from the chest [out to its side, up, forward], p: which way the elbow points (the same
+   three), g: the hand's own direction}; fist: how closed the hands are, point: this hand's first finger is straight;
+   blink: how closed the eyes are; props: things they carry, at the middle of the hands
+   tilt: the whole picture leans this many degrees; crop: [lowest, highest] part of the person that shows, in their own heights (none: all of them); px: how tall the picture is */
+const both = a => [a, a];
 const POSES = {
-  woman: {ap: {sx: 1, hair: 3, hc: 2}, yaw: .5}, man: {ap: {}, yaw: .35},
-  short: {t: -.9, ap: {hair: 1}, yaw: .3}, middle: {t: 0, ap: {}, yaw: .3}, tall: {t: .9, ap: {}, yaw: .3},
-  fast: {t: .1, ap: {b: -.4}, run: 5.5, yaw: 1.05}, both: {ap: {}, yaw: .7, run: 1.7}, strong: {ap: {b: .85}, tool: 'axe', yaw: .4},
-  quiet: {ap: {b: -.4, hat: 1}, cr: 1, run: .8, yaw: .9}, tough: {ap: {b: .75, hair: 0, beard: 2}, yaw: .05},
-  dark: {ap: {ol: 3, hat: 3, f: 4}, cr: 1, yaw: .6}, warm: {ap: {ol: 5, oc: 2, hat: 5, sc: 1, bc: 8, hair: 3}, yaw: .3}, guard: {ap: {hat: 6, f: 0, top: 0, sh: 2, b: .2}, yaw: .3},
-  b0: {b: 0, yaw: .35}, b1: {b: 1, yaw: .6, lt: 'flash', run: 1.4}, b2: {b: 2, ap: {hair: 0, beard: 2}, yaw: .1}, b3: {b: 3, run: 5.2, yaw: 1.05}, b4: {b: 4, cr: 1, run: .8, yaw: .8, ap: {hat: 3}}, b5: {b: 5, yaw: .85, tool: 'shotgun', aim: 1, ap: {hat: 4}},
+  woman: {ap: {sx: 1, b: -.35, hair: 3, hc: 2, top: 1, c1: 0, pc: 1, sk: 2}, yaw: .42, look: -.3, crop: [.44, 1.04], px: 400},
+  man: {ap: {sx: 0, hair: 2, hc: 1, beard: 2, top: 0, c1: 6, pc: 5, sk: 2}, yaw: -.38, look: .3, crop: [.44, 1.04], px: 400},
+  stand: {ap: {top: 1, c1: 4, pc: 1, hair: 5, hc: 3, sk: 1}, yaw: .25, look: -.1},
+  fast: {ap: {b: -.45, sx: 1, hair: 4, hc: 2, top: 2, c1: 6, pc: 7, sh: 1, sk: 3}, run: 5.6, at: 21, yaw: .85, tilt: 9, arms: [{t: [.06, .12, .34], p: [.5, -1, -.3]}, {t: [.24, -.12, -.2], p: [.4, .3, -1]}], fist: .8},
+  strong: {ap: {b: .8, hair: 1, hc: 0, beard: 1, top: 1, c1: 0, pc: 6, sk: 4}, yaw: .2, pitch: .1, arms: both({t: [.24, .62, .12], p: [1, -.1, -.1]}), fist: .2, props: [{m: 'rock1', s: [.30, .22, .26], up: .2}]},
+  quiet: {ap: {b: -.3, hat: 1, tc: 3, top: 2, c1: 3, pc: 2, sk: 1, hc: 1}, cr: 1, yaw: .35, look: -.25, arms: [null, {t: [.05, .24, .26], p: [.1, -1, .5]}], fist: .95, point: 1},
+  tough: {ap: {b: .75, hair: 0, beard: 3, hc: 0, top: 0, c1: 5, pc: 7, sh: 2, sk: 2}, yaw: 0, arms: both({t: [.2, -.1, .08], p: [1, .1, -.6]}), fist: .9},
+  calm: {ap: {hair: 5, hc: 3, top: 1, c1: 2, pc: 1, sk: 1}, yaw: .15, pitch: .12, blink: .8, arms: both({t: [.09, .34, -.1], p: [.8, .8, .25]}), fist: .4, crop: [.56, 1.06], px: 330},
+  mind: {ap: {hair: 5, hc: 3, top: 1, c1: 2, pc: 1, sk: 1}, yaw: .15, crop: [.56, 1.06], px: 330},
+  alert: {ap: {hair: 5, hc: 3, top: 1, c1: 2, pc: 1, sk: 1}, yaw: .15, look: .7, arms: [null, {t: [.13, .41, .07], p: [.8, -1, -.1]}], fist: .15, crop: [.56, 1.06], px: 330},
+  dark: {ap: {ol: 3, hat: 3, tc: 11, f: 4, bc: 11, pc: 2, c1: 11, top: 3, sh: 1, sk: 2}, cr: 1, run: .8, at: 10, yaw: .6, look: 0},
+  warm: {ap: {ol: 5, oc: 2, hat: 5, tc: 6, sc: 1, bc: 0, hair: 2, beard: 2, hc: 2, pc: 1, sk: 1}, yaw: .25, arms: both({t: [.06, .02, .3], p: [1, -.5, 0]}), fist: .6},
+  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, b: .25}, yaw: .2, arms: both({t: [.2, -.1, .08], p: [1, .1, -.6]}), fist: .9},
+  thin: {ap: {b: -1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: .8, yaw: .25, px: 300}, thick: {ap: {b: 1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: -.6, yaw: -.25, px: 300},
+  b0: {b: 0, ap: {top: 1, c1: 2, pc: 1, hair: 2, hc: 2}, yaw: .3, px: 260},
+  b1: {b: 1, ap: {sx: 1, top: 3, c1: 1, pc: 5, hair: 4, hc: 1, hat: 2, tc: 4, sk: 3}, yaw: .45, run: 1.4, px: 260},
+  b2: {b: 2, ap: {hair: 0, beard: 2, hc: 0, top: 0, c1: 5, pc: 7, sk: 2}, yaw: 0, arms: both({t: [.2, -.1, .08], p: [1, .1, -.6]}), fist: .9, px: 260},
+  b3: {b: 3, ap: {sx: 1, top: 2, c1: 0, pc: 7, sh: 1, hair: 4, hc: 3, sk: 4}, run: 6.2, yaw: .8, px: 260},
+  b4: {b: 4, ap: {hat: 3, tc: 11, c1: 11, hc: 0, ol: 3, pc: 3, f: 4, bc: 11}, cr: 1, run: .8, yaw: .6, px: 260},
+  b5: {b: 5, ap: {hat: 4, tc: 6, ol: 3, pc: 1, beard: 2, hc: 1, sk: 1}, yaw: -.55, tool: 'shotgun', aim: 1, px: 260},
 };
-await E(`window.__plain=${JSON.stringify(plain)};window.__pose=null;
-portPerson=function(ap,yaw){const P=window.__pose,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});
-  e.lt=P.lt?{id:9001,k:P.lt,lit:0,fuel:9}:null;e.tool=P.tool?{id:9002,k:P.tool,ammo:0}:null;e.yaw=e.look=yaw;e.pitch=-.03;e.crouch=!!P.cr;e.aim=P.aim?1:0;refreshHold(e);window.__ent=e;
-  const n=60+(P.at||0),v=P.run||0;e.seed=1;e.vel=[sin(yaw)*v,0,cos(yaw)*v];
-  for(let i=n;i>=0;i--){e.pos=[-e.vel[0]*i/60,0,-e.vel[2]*i/60];e.rig.update(e,1/60,()=>0)}return e};
-/* one tone: the outline of everything over a level, as closed loops, simplified */
-window.__trace=(F,W,H,lv,minA,eps)=>{
-  const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:F[y*W+x],seg=new Map(),K=(x,y)=>x.toFixed(2)+','+y.toFixed(2);
-  const add=(a,b)=>{const k=K(...a);(seg.get(k)||seg.set(k,[]).get(k)).push([a,b])};
-  for(let y=-1;y<H;y++)for(let x=-1;x<W;x++){
-    const a=at(x,y),b=at(x+1,y),c=at(x+1,y+1),d=at(x,y+1),m=(a>lv?8:0)|(b>lv?4:0)|(c>lv?2:0)|(d>lv?1:0);if(!m||m==15)continue;
-    const f=(p,q)=>(lv-p)/(q-p||1e-6),T=[x+f(a,b),y],R=[x+1,y+f(b,c)],B=[x+f(d,c),y+1],L=[x,y+f(a,d)];
-    const S={1:[[B,L]],2:[[R,B]],3:[[R,L]],4:[[T,R]],5:[[T,L],[B,R]],6:[[T,B]],7:[[T,L]],8:[[L,T]],9:[[B,T]],10:[[L,B],[R,T]],11:[[R,T]],12:[[L,R]],13:[[B,R]],14:[[L,B]]}[m];
-    for(const s of S)add(...s)}
-  const loops=[];
-  for(const [k,L] of seg)while(L.length){let s=L.pop();const P=[s[0]];let g=0;while(g++<20000){P.push(s[1]);const N=seg.get(K(...s[1]));if(!N||!N.length)break;s=N.pop()}loops.push(P)}
-  const area=P=>{let s=0;for(let i=0;i<P.length-1;i++)s+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];return s/2};
-  const rdp=(P,i,j,keep)=>{const[a,b]=[P[i],P[j]],l=hypot(b[0]-a[0],b[1]-a[1]);let m=0,mi=0;for(let k=i+1;k<j;k++){const q=P[k],d=l<1e-6?hypot(q[0]-a[0],q[1]-a[1]):abs((b[0]-a[0])*(a[1]-q[1])-(a[0]-q[0])*(b[1]-a[1]))/l;if(d>m){m=d;mi=k}}if(m>eps){keep.add(mi);rdp(P,i,mi,keep);rdp(P,mi,j,keep)}};
-  return loops.filter(P=>abs(area(P))>minA).map(P=>{const keep=new Set([0,P.length-1]);const h=P.length>>1;keep.add(h);rdp(P,0,h,keep);rdp(P,h,P.length-1,keep);return[...keep].sort((a,b)=>a-b).slice(0,-1).map(i=>P[i])});
-};0`);
-const take = async (n, P) => {
-  return JSON.parse(await E(`(()=>{const P=window.__pose=${JSON.stringify(P)};let ap=cleanAp({...window.__plain,...(P.ap||{})});if(P.t!=null)ap=cleanAp({...ap,h:hOfTall(1+TALL_SPAN*P.t,ap)});if(P.b!=null)ap=apOfBuild(BUILDS[P.b],ap);
-    KITQ.now=1;const W=520,H=520,cv=portDraw(ap,{frame:'full',w:W,h:H,dpr:1,yaw:P.yaw||0,ex:1.6}),D=cv.getContext('2d').getImageData(0,0,W,H).data;
-    let A=new Float32Array(W*H),L=new Float32Array(W*H);for(let i=0;i<W*H;i++){A[i]=D[i*4+3]/255;L[i]=A[i]*(.35*D[i*4]+.5*D[i*4+1]+.15*D[i*4+2])/255}
-    const blur=(F,r)=>{for(let k=0;k<2;k++)for(const [dx,dy] of [[1,0],[0,W]]){const G=new Float32Array(F.length),s=dx||dy;for(let i=0;i<F.length;i++){let t=0,c=0;for(let j=-r;j<=r;j++){const v=F[i+j*s];if(v!=null){t+=v;c++}}G[i]=t/c}F=G}return F};
-    const A1=blur(A,1),L1=blur(L,2);
-    const v=[...L1].filter((x,i)=>A1[i]>.6).sort((a,b)=>a-b),q=t=>v[floor(v.length*t)];
-    const k=tallOf(ap)*HUMAN_H/(.58*1.2*.42*2)/1; // for scale
-    /* what they hold (the studio draws people only): flat shapes along the grip of the hand, seen by the same camera */
-    const held=[];if(P.tool){const w=__ent.rig.w,k=sizeOf(__ent)*HUMAN_H,ty=.53*k,hy=.58*1.2,cam=[0,ty+4.2*.03*4,4.2*k/1.76+.1],VP=M4.mul(M4.persp(hy*.42,hy*.42,.1,30),M4.look(cam,[0,ty,0],[0,1,0]));
-      const px=q=>{const v=[0,1,3].map(i=>VP[i]*q[0]+VP[4+i]*q[1]+VP[8+i]*q[2]+VP[12+i]);return[(v[0]/v[2]*.5+.5)*W,(.5-v[1]/v[2]*.5)*H]};
-      const h=w.haR,g=norm(w.grR),A=px(h),B=px(add(h,g)),l=hypot(B[0]-A[0],B[1]-A[1]),u=[(B[0]-A[0]),(B[1]-A[1])],n=[-u[1]/l,u[0]/l],q=(a,b)=>[A[0]+u[0]*a+n[0]*b,A[1]+u[1]*a+n[1]*b];
-      /* axe: a shaft and a head at its far end; gun: the stock at the shoulder, the barrel ahead */
-      held.push(...(P.tool=='axe'?[[1,[q(-.38,-3.2),q(.52,-3.2),q(.52,3.2),q(-.38,3.2)]],[2,[q(.38,-6),q(.36,-17),q(.40,-30),q(.55,-29),q(.55,-15),q(.53,8),q(.40,8)]]]:
-        [[1,[q(-.34,2),q(-.32,14),q(-.08,7),q(.05,6),q(.05,-1),q(-.1,-2)]],[2,[q(.02,-3),q(.62,-3),q(.62,3),q(.02,3)]],[1,[q(.12,3),q(.38,3),q(.38,7),q(.12,7)]]]))}
-    return JSON.stringify({held,k:tallOf(ap),w:W,h:H,url:cv.toDataURL(),tones:[__trace(A1,W,H,.5,60,.9),__trace(L1,W,H,q(.52),70,1),__trace(L1,W,H,q(.84),46,.9)]})})()`));
-};
-/* only=fast,b3: draw these again, keep the rest as they are */
+await E(`window.__P=null;
+const _arm=crossArm,_ch=drawChars,_fi=Rig.prototype.fingers,_fa=Rig.prototype.face;
+/* the hands where the pose wants them: from the chest, out to the hand's own side, up and forward */
+crossArm=(rg,e,i,sg,sh,t,pole,grip,role,CR,fw,lf,c,dt)=>{const A=__P&&__P.arms&&__P.arms[i],d=v=>add(add(mul(lf,sg*v[0]),[0,v[1],0]),mul(fw,v[2]));if(!A)return _arm(rg,e,i,sg,sh,t,pole,grip,role,CR,fw,lf,c,dt);return[add(rg.w.che,d(A.t)),d(A.p),A.g?norm(d(A.g)):grip]};
+Rig.prototype.face=function(e,dt){_fa.call(this,e,dt);if(__P){this.blink=__P.blink||0;this.look=[0,0,1,0]}};
+Rig.prototype.fingers=function(e,dt){const P=__P;if(!P||P.fist==null)return _fi.call(this,e,dt);
+  const put=v=>{this.fc=[v,v];this.fo=null;for(const s of[0,1])this.fcSet(s,v,9);_fi.call(this,e,dt)};
+  let keep=null;if(P.point!=null){put(.04);const o=(18+15*P.point+3)*16;keep=[o,this.B.slice(o,o+48)]}put(P.fist);if(keep)this.B.set(keep[1],keep[0])};
+/* people, and what they hold, in the same light */
+drawChars=(P,VP,f,LU,cam,ents)=>{_ch(P,VP,f,LU,cam,ents);if(!LU||!__P)return;const e=ents[0],W=e.rig.w,L=[];if(e.tool||e.lt)heldProps(e,L);
+  for(const q of __P.props||[])L.push({m:q.m,p:add(mix3(W.haL,W.haR,.5),[0,q.up||0,0]),q:[0,.38,0,.92],s:q.s});
+  if(!L.length)return;gl.useProgram(PR.st.p);setU(PR.st,LU);setU(PR.st,{uMoss:.25,uCh:[0,0,0,0],uMs:0,uFR:0,uTreeS:0,uBend:0});iN=0;for(const q of L)push(...q.p,1,q.q,...(q.s||[1,1,1]),.4);
+  gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);L.forEach((q,i)=>drawI(q.m=='rock1'?MS.rock[1][0]:MS[q.m],i,1))};
+portPerson=(ap,yaw)=>{const P=__P,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});e.lt=null;e.nvg=e.helm=null;e.tool=P.tool?{id:9002,k:P.tool,ammo:0}:null;
+  e.yaw=yaw;e.look=yaw+(P.look||0);e.pitch=P.pitch??-.02;e.crouch=!!P.cr;e.aim=P.aim?1:0;refreshHold(e);e.seed=1;e.rig.ph=0;
+  const v=P.run||0,n=80+(P.at||0);e.vel=[sin(yaw)*v,0,cos(yaw)*v];for(let i=n;i>=0;i--){e.pos=[-e.vel[0]*i/60,0,-e.vel[2]*i/60];e.rig.update(e,1/60,()=>0)}window.__ent=e;return e};0`);
+
+const take = async P => JSON.parse(await E(`(()=>{const P=window.__P=${JSON.stringify(P)};let ap=cleanAp({...AP0,...(P.ap||{})});if(P.t!=null)ap=cleanAp({...ap,h:hOfTall(1+TALL_SPAN*P.t,ap)});if(P.b!=null)ap=apOfBuild(BUILDS[P.b],ap);
+  const c0=P.crop?P.crop[0]:0,c1=P.crop?P.crop[1]:1.3,mid=(c0+c1)/2,h=(c1-c0)/2;PORT_FRAME.qb={y:P.crop?mid:.6,h:(P.crop?h:.72)/1.2,d:4.2,tilt:.02};
+  const W=1000,H=1000;let cv=portDraw(ap,{frame:'qb',w:W,h:H,dpr:1,yaw:P.yaw||0,ex:P.ex||1.65});
+  /* leaning into the run: the picture itself, about the feet */
+  if(P.tilt){const q=document.createElement('canvas');q.width=W;q.height=H;const g=q.getContext('2d');g.translate(W/2,H*.9);g.rotate(P.tilt*PI/180);g.drawImage(cv,-W/2,-H*.9);cv=q}
+  const D=cv.getContext('2d').getImageData(0,0,W,H).data;
+  let x0=W,x1=0,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(D[(y*W+x)*4+3]>90){x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y)}
+  /* a stride: how far apart the feet are */
+  const S=__ent.rig.w,gap=abs((S.anL[0]-S.anR[0])*cos(P.yaw)-(S.anL[2]-S.anR[2])*sin(P.yaw));
+  if(P.crop)y1=H-1;const w=x1-x0+1,hh=y1-y0+1,k=min(1,${P.px || 420}/(P.crop?hh:H*.72)),o=document.createElement('canvas');o.width=round(w*k);o.height=round(hh*k);
+  const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cv,x0,y0,w,hh,0,0,o.width,o.height);
+  /* metres of picture, so that a row of them is to one scale */
+  const m=2*h*0+(P.crop?(c1-c0):1.44)*tallOf(ap)*HUMAN_H*hh/H;return JSON.stringify({gap,w:o.width,h:o.height,m,url:o.toDataURL('image/webp',.72),png:o.toDataURL()})})()`));
 const only = (process.argv.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
-const ART = only.length ? Function(readFileSync(resolve('src/js/93c-quick-art.js'), 'utf8') + ';return QB_ART')() : {};
-/* a stride: the widest gap between two parts of the figure at shin and knee height, in the units of the picture */
-const stride = r => {
-  const L = r.tones[0], q = L.flat(), k = .5 * r.k, xs = q.map(v => v[0]), ys = q.map(v => v[1]), y1 = Math.max(...ys), h = y1 - Math.min(...ys); let g = 0;
-  if ((Math.max(...xs) - Math.min(...xs)) * k > 100) return -1;
-  for (const f of [.12, .18, .24, .3]) { const y = y1 - h * f + .013, X = []; for (const P of L) P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if (a[1] > y != b[1] > y) X.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) }); X.sort((a, b) => a - b); for (let i = 1; i + 1 < X.length; i += 2) g += Math.max(0, X[i + 1] - X[i]) * k }
-  return g;
-};
+const ART = existsSync(FILE) && only.length ? Function(readFileSync(FILE, 'utf8') + ';return QB_ART')() : {}, PNG = {};
 for (const [n, P] of Object.entries(POSES)) {
   if (only.length && !only.includes(n)) continue;
-  let r = null, best = -2;
-  for (let at = 0; at < (P.run ? 44 : 1); at += 4) { const q = await take(n, {...P, at}), v = stride(q); if (v > best) { r = q; best = v } }
-  /* metres to one scale for all: the picture is 1.0 person high whatever their height, so it is scaled by it. The feet stand on y = 0 */
-  for (const [i, P] of r.held) { r.tones[0].push(P); r.tones[i].push(P) }
-  const S = .5 * r.k, all = r.tones[0].flat(), y1 = Math.max(...all.map(q => q[1])), xs = all.map(q => q[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const path = L => L.map(P => { let s = '', px, py; for (const [x, y] of P) { const X = Math.round((x - cx) * S), Y = Math.round((y - y1) * S); if (!s) s = `M${X} ${Y}`; else if (X != px || Y != py) s += `l${X - px} ${Y - py}`; px = X; py = Y } return s.replace(/ -/g, '-') + 'z' }).join('');
-  const tones = r.tones.map(path), w = Math.round((Math.max(...xs) - Math.min(...xs)) * S), h = Math.round((y1 - Math.min(...all.map(q => q[1]))) * S);
-  ART[n] = [w, h, ...tones]; writeFileSync(`${out}/${n}.png`, Buffer.from(r.url.split(',')[1], 'base64'));
-  console.log(n, w, h, tones.map(t => t.length).join(' '));
+  /* someone who moves is taken at the widest moment of their stride */
+  let r = null; for (const at of P.run && P.at == null ? [0, 5, 10, 15, 20, 25, 30] : [P.at || 0]) { const q = await take({...P, at}); if (!r || q.gap > r.gap) r = q }
+  ART[n] = [r.w, r.h, +r.m.toFixed(3), r.url]; PNG[n] = r.png; console.log(n, r.w, r.h, r.m.toFixed(2) + ' m', (r.url.length / 1024).toFixed(1) + ' kB');
 }
-writeFileSync(resolve('src/js/93c-quick-art.js'), `/* ===== The pictures of Quick build: made by scripts/bake-quick-art.mjs, do not edit =====
-   The game's own people, traced. Each: [width, height, the whole figure, its lit side, its brightest edges], feet at y = 0,
-   the middle at x = 0, all to one scale (so a short person is a short picture). Drawn by qbArt (93d-quick-build). */
-const QB_ART = {\n${Object.entries(ART).map(([n, a]) => `  ${n}: ${JSON.stringify(a)},`).join('\n')}\n};\n`);
-const cell = ([w, h, a, m, l]) => `<svg viewBox="-70 -215 140 225" width="210" height="337" style="background:#0e110f"><path d="${a}" fill="#4a4338"/><path d="${m}" fill="#8f7c62" /><path d="${l}" fill="#f0c79a"/></svg>`;
-await p.close(); const v = await b.newPage({viewport: {width: 1300, height: 1060}}); await v.setContent('<body style="margin:6px;background:#060807">' + Object.values(ART).map(cell).join(''));
-await v.screenshot({path: out + '/sheet.png'}); await b.close();
+const keys = Object.keys(POSES).filter(k => ART[k]);
+writeFileSync(FILE, `/* ===== The pictures of Quick build: made by scripts/bake-quick-art.mjs, do not edit =====
+   The game's own people, drawn in the portrait studio. Each: [width, height, how many metres of person that height is, the
+   picture]. Shown by qbArt (93d-quick-build). */
+const QB_ART = {\n${keys.map(n => `  ${n}: ${JSON.stringify(ART[n])},`).join('\n')}\n};\n`);
+console.log('all', (keys.reduce((s, k) => s + ART[k][3].length, 0) / 1024).toFixed(0) + ' kB');
+await p.close(); const v = await b.newPage({viewport: {width: 1500, height: 1000}});
+await v.setContent('<body style="margin:6px;background:#11130f;color:#ccc;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:6px;align-items:end">' + keys.map(k => `<div>${k}<br><img src="${ART[k][3]}" style="height:${Math.min(300, ART[k][1])}px;background:#1d1a15"></div>`).join(''));
+await v.waitForTimeout(300); await v.screenshot({path: out + '/sheet.png'}); await b.close();
