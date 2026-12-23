@@ -102,7 +102,7 @@ if (SIM) {
         simStep(1/30,inputs);G.ev=[];G.dirty.clear();WDQ.length=0;
         W.forEach((e,i)=>{const p=e._bp;if(!p)return;const[st,su,ws,y,gr,kd]=before[i],tag=(e.mon?'creature ':'person ')+p.k+(p.run?' run':' walk')+' at '+e.pos[0].toFixed(1)+','+e.pos[2].toFixed(1);
           /* where the feet last left the ground: off what, and how high */
-          if(gr&&!e.ground)e._off=[kd,y];
+          if(gr&&!e.ground)e._off={k:kd,y,t:0};else if(e._off&&e.ground){/* where they came down, and for how long that landing can still be what trips them */if(!e._off.t)e._off.y1=e.pos[1];if((e._off.t+=1/30)>.7)e._off=null}
           if(st=='ok'&&e.state!='ok'){const q=waterInfo(e.pos[0],e.pos[2]),a=p.pts[0],c=p.pts[1],lx=c[0]-a[0],lz=c[1]-a[1],ll=hypot(lx,lz)||1,off=abs((e.pos[0]-a[0])*lz-(e.pos[2]-a[1])*lx)/ll;
             const msg=tag+' -> '+e.state+' ('+(e._why||'?')+') water here '+(q?'depth '+q.d.toFixed(2)+' speed '+q.spd.toFixed(2):'none')+', '+off.toFixed(1)+' m off the path '+JSON.stringify(p.pts.map(q=>q.map(v=>+v.toFixed(1))))+' leg '+e._bw;
             /* running full tilt into a tree or another walker is not the bank's doing */
@@ -110,8 +110,8 @@ if (SIM) {
                of the bank, and over a metre and a half down usually is a fall by the game's rules (42-body, footing). BANK1 has
                one: down a one in one slope, over a log, 1.63 m to dry ground. Off anything lower it still counts, and these
                are listed and limited below, so a new kind of fall cannot hide among them */
-            const log=e._off&&/wood|rock/.test(e._off[0])&&e._off[1]-e.pos[1]>1.5;e._off=null;
-            if(log)(stat.log=stat.log||[]).push('off a log or rock, '+tag);
+            const o=e._off,log=o&&/wood|rock/.test(o.k)&&o.y-(o.y1??e.pos[1])>1.5;e._off=null;
+            if(log)(stat.log=stat.log||[]).push('off a log or rock, '+(o.y-(o.y1??e.pos[1])).toFixed(2)+' m down, '+o.t.toFixed(2)+' s after landing, '+tag);
             else if(/^hit|^crash|^ram/.test(e._why||''))(stat.bump=stat.bump||[]).push(msg);else stat.falls.push(msg);e._why='';start(e);return}
           if(su<.3&&(e.stum||0)>=.3){const g=(x,z)=>terrainH(x,z),X=e.pos[0],Z=e.pos[2],sl=hypot(g(X+.5,Z)-g(X-.5,Z),g(X,Z+.5)-g(X,Z-.5));stat.stum.push(tag+' slope '+sl.toFixed(2)+' falling '+(-(e.slopeV||0)).toFixed(1)+' m/s')}
           if(gr&&!e.ground&&!(e.jp>0)&&!e.wsw){if(e._bk=='earth')stat.drops.push(tag+' dropped on '+e.kind);else stat.rock=(stat.rock||0)+1}
