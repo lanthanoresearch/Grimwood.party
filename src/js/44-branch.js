@@ -15,7 +15,7 @@ function branchFor(e) {
   const L = branchesNear(add(e.pos, [0, 1.5, 0]), BRK_REACH);
   for (const b of L) {
     const dy = b.pos[1] - e.pos[1];
-    if (dy > .95 && dy < 2.35 && b.h < 2.4) return b;
+    if (dy > .95 && dy < 2.05 && b.h < 2.4) return b;   // (what two raised hands reach)
   }
   return null;
 }
@@ -24,7 +24,7 @@ function branchFor(e) {
 function brkStandPoint(e, b) {
   const d = norm([b.dir[0], 0, b.dir[2]]), n = [-d[2], 0, d[0]];
   const side = (e.pos[0] - b.pos[0]) * n[0] + (e.pos[2] - b.pos[2]) * n[2] >= 0 ? 1 : -1;
-  const off = .5 + .1 * clamp(b.pos[1] - e.pos[1] - 1.5, 0, 1);
+  const off = .34;
   return [b.pos[0] + n[0] * side * off - d[0] * .08, b.pos[2] + n[2] * side * off - d[2] * .08];
 }
 

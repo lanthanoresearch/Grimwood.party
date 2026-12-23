@@ -13,6 +13,8 @@ const GRIPS = {
   rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012},
 };
 const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0225, z: .25, more: [[0, .030, .023]]}};
+/* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
+const brkGrip = (e, i) => e.brb && e.brb.ph > 0 && ((e.hold || [])[i] || 0).r != 'light' ? {r: clamp(e.brb.th || .02, .014, .034)} : null;
 const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;
 /* how far the middle of a held rod of this thickness is out from where the hand joint is, along the palm's normal.
    (PALMD: from the hand joint back to the skin of the palm) */
