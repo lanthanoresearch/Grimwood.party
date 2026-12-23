@@ -61,6 +61,7 @@
  #opts .igrp:nth-child(2n){grid-column:span 2}#opts .igrp:nth-child(2n) .find{grid-template-columns:repeat(2,minmax(0,1fr))}
  #opts .igrp:nth-child(2n+3){grid-column:span 3}#opts .igrp:nth-child(2n+3) .find{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+@container osec (min-width:350px) and (max-width:400px){#opts{column-gap:5px}#opts .igrp .find{gap:5px}}   /* (just wide enough for five: the longest names keep off the edge) */
 #opts h4{font:600 12px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin:0}
 
 /* ---------- a row: what it is, then its choices; beside each other where there is room ---------- */

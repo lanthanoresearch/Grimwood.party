@@ -80,7 +80,8 @@
  #plist.lots .prow[aria-pressed=true] .pnm,#plist.lots li.mon .pnm{color:var(--em)}
  #plist.lots .kick{margin-inline:-6px -10px}
 }
-#pbox{overflow-x:hidden;container:pbox/inline-size}
+/* (10px beside the list for the buttons that remove somebody, which stick out that far: without it the list slides sideways) */
+#pbox{overflow-x:hidden;container:pbox/inline-size;padding-right:10px;margin-right:-10px}
 #plist li.me .pnm{font-weight:600}
 /* two to a row in the narrow column of a phone held sideways the name needs the room: adding somebody as a friend is in
    their profile, which opens with a tap on the name (an answer to their asking stays) */

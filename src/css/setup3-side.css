@@ -16,7 +16,7 @@
  #lobby{overflow:hidden;grid-template-rows:minmax(0,1fr)}
  #lobby .card.wl{max-height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr)}
  .lcols{display:grid;grid-template-columns:clamp(260px,28%,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;min-height:0}
- .lside{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:none;padding:5px;margin:-5px}   /* (room for the frame of what has the focus) */
+ .lside{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:none;padding:5px 10px 5px 5px;margin:-5px -10px -5px -5px}   /* (room for the frame of what has the focus, and for #pbox) */
  .lside>*{flex:none}
  #hostOnly{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px 26px 0;
   scroll-padding:6px 0 30px;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
@@ -34,7 +34,8 @@
 @media (min-width:900px) and (min-height:501px){
  #lobby .card.wl{width:min(1240px,100%);gap:18px}
  .lhead{padding-bottom:12px}
- #lobby:not(.solo) .lside #pbox{flex:0 1 auto;min-height:96px;overflow:auto;scrollbar-width:thin}
+ #lobby:not(.solo) .lside #pbox{flex:0 1 auto;min-height:96px;overflow:hidden auto;scrollbar-width:thin}
+ #lobby:not(.solo):has(#plist.lots) .tonite .land{aspect-ratio:120/50}   /* (many people: the picture gives them some of its height) */
 }
 @media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
  #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr}
@@ -123,7 +124,7 @@
 @media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
  #lobby{overflow:hidden;grid-template-rows:minmax(0,1fr)}
  #lobby .card.wl{height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr)}
- .lcols{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none;scroll-padding:10px 0 84px}.lside{display:contents}.lcols>*,.lside>*{flex:none}
+ .lcols{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none;scroll-padding:10px 0 84px;padding-right:10px;margin-right:-10px}.lside{display:contents}.lcols>*,.lside>*{flex:none}
  /* the people two to a row: what you came for, the choices, starts higher */
  #plist{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));column-gap:24px}
  #codeRow{order:1}#roleRow{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}

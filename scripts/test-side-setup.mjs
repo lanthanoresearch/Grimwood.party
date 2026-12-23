@@ -40,6 +40,9 @@ const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
   if (R.querySelector('.seg,.sa')) bad.push('a stepper is back');
   for (const g of R.querySelectorAll('.tl[id]')) if (see(g)) for (const x of g.querySelectorAll('button[data-v]:not([hidden])')) if (!see(x)) bad.push(g.id + ' hides ' + x.textContent);
   if (document.documentElement.scrollWidth > innerWidth) bad.push('wider than the screen');
+  /* the list of people goes up and down, never sideways */
+  for (const i of ['pbox', 'hostOnly', 'advO']) if ($(i).scrollWidth > $(i).clientWidth + 1) bad.push(i + ' slides sideways by ' + ($(i).scrollWidth - $(i).clientWidth));
+  for (const e of document.querySelectorAll('.lside,.lcols')) if (getComputedStyle(e).display != 'contents' && e.scrollWidth > e.clientWidth + 1) bad.push(e.className + ' slides sideways');
   /* the way on and the way out stay in view wherever the list is */
   if ('${root}' == 'lobby') { const L = $('bGo').parentNode; if (getComputedStyle(L).display != 'contents' && L.scrollHeight > L.clientHeight + 1) bad.push('the left column is taller than its place: Start is cut off') }
   for (const i of '${root}' == 'lobby' ? ['bGo', 'bLeave'].concat(innerHeight <= 500 || innerWidth >= 900 ? ['bAdv'] : []) : ['bAdvX']) { const r = $(i).getBoundingClientRect(); if (r.width && (r.top < 0 || r.bottom > innerHeight + 1)) bad.push(i + ' out of view') }
