@@ -32,7 +32,8 @@ const wakeTxt = s => !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min l
 const monAsleep = () => !!(G.setup && G.setup.wake > 0 && G.t < G.setup.wake);
 /* may someone new come into the night that is on? (host; anyone coming back to their own person always may)
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
-function modeLateOK() { const M = modeOf(); if (!M.late) return false; return lateRuleOK() }
+function modeLateOK() { const M = modeOf(); if (!M.late && !pubEndT()) return false;   // (the public game always takes people in, 55d-public)
+  return lateRuleOK() }
 const PLACE_NM = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', lamp: 'the lamp post', camp: 'the campsite'};
 
 /* ---------- where things are ---------- */
@@ -511,8 +512,8 @@ function modeHud(dt) {
   /* Survive the night, getting cold: the arrow points to the nearest fire */
   if (st == 'play' && !x && M.cold && (me.cold || 0) > .3) { const r = nearFire(me.pos, 2000); if (r) x = {k: 'warm', p: fireP(r)} }
   o.querySelector('b').textContent = t;
-  /* Objectives: which one of how many */
-  { const gl = o.querySelector('small'), n_ = id == 'obj' && G.setup.goals && st == 'play' ? goalsOf() : 0, tx = n_ ? 'Objective ' + min(n_, goalsDone() + 1) + ' of ' + n_ : ''; if (gl.textContent != tx) gl.textContent = tx; gl.hidden = !tx }
+  /* Objectives: which one of how many. The public game without a dawn: how long it still goes on */
+  { const gl = o.querySelector('small'), n_ = id == 'obj' && G.setup.goals && st == 'play' ? goalsOf() : 0, tx = [n_ ? 'Objective ' + min(n_, goalsDone() + 1) + ' of ' + n_ : '', G.inf && pubEndT() && t ? clk(pubLeft()) + ' left' : ''].filter(Boolean).join(' · '); if (gl.textContent != tx) gl.textContent = tx; gl.hidden = !tx }
   const sp = o.querySelector('span'), ic = sp.firstChild; sp.hidden = !x && !sub; ic.hidden = !x;
   if (x) {
     const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look);
@@ -633,7 +634,7 @@ function modeClock() {
   if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the ' + (S.veh || 'truck') + ' leaves' : 'help comes');
   /* Hunt, the monster's own HUD: when it howls next (they will hear where it is) */
   const me = G.me, hn = id == 'hunt' && me && me.mon && G.md.hn && G.md.hn[me.id], hw = hn && hn > G.t ? 'Howl in ' + ceil(hn - G.t) + ' s · ' : '';
-  if (G.inf) return hw + (id == 'classic' ? lastLeft() + ' still standing' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : 'No time limit');
+  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? lastLeft() + ' still standing' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' ? ' · ' : '') + p }
   const t = max(0, G.len - G.t), h = floor(t / 3600);
   return hw + (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
@@ -651,7 +652,7 @@ function modeHead(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') return R.P.filter(p => p.ok).length > 1 ? 'Last ones standing' : 'Last one standing';
   if (id == 'classic') return null;
-  return ({esc: 'They got out', time: 'The hunt failed', lost: 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
+  return ({esc: 'They got out', time: 'The hunt failed', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
 }
 function modeLine(R) {
   const id = R.md && R.md.m; if (!id) return null;
@@ -661,7 +662,7 @@ function modeLine(R) {
   if (R.w == 'esc') return (id == 'obj' && R.md.gn > 1 ? (R.md.gn == 2 ? 'Both' : 'All ' + R.md.gn) + ' objectives done. ' : '') + o + ' of ' + n + (o == 1 ? ' made it out in ' : ' made it out in ') + clk(R.t) + '.';
   if (R.w == 'monster' && id == 'obj' && R.md.gn) return R.md.gd + ' of ' + R.md.gn + ' objectives done before it got them all.';
   if (R.w == 'time') return 'The night was over and it was still alive.' + (dn ? ' They died ' + dn + (dn == 1 ? ' time.' : ' times.') : '');
-  if (R.w == 'lost') return 'Dawn came and nobody had got out.';
+  if (R.w == 'lost') return id == 'night' ? 'Everyone who was really there was dead after ' + clk(R.t) + '.' : R.len ? 'Dawn came and nobody had got out.' : 'Time was up and nobody had got out.';
   if (R.w == 'people' && id == 'hunt') return 'It took ' + clk(R.t) + ' and ' + dn + (dn == 1 ? ' death.' : ' deaths.');
   if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived through the cold.' }
   return null;
@@ -678,16 +679,16 @@ function modeResult(out) {
 }
 /* the host decides whether the night is over (40-sim, after every step); false: the usual rules */
 function modeEnd() {
-  const id = modeId(), H = hunters(), M = monsters(), live = H.filter(h => alive(h) && !h.kst), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len;
+  const id = modeId(), H = hunters(), M = monsters(), live = H.filter(h => alive(h) && !h.kst), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len || pubUp(), over = pubDone(H);   // (over: the public game, everyone really there is done)
   /* Last man standing: no more than so many are left (55b lastN), and they have won */
-  if (id == 'classic') { const n = G.inf ? lastN(H) : 0; if (n && live.length && live.length <= n && M.some(alive)) { endGame('last'); return true } return false }
+  if (id == 'classic') { const n = G.inf ? lastN(H) : 0; if (live.length && M.some(alive) && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } return false }
   if (id == 'roam') return true;
-  if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); return true }
+  if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
   if (id == 'hunt') { if (!M.some(alive)) endGame('people'); else if (up) endGame('time'); return true }
   /* Escape and Objectives */
   const P = G.mp, done = P && G.md.st >= P.S.length && P.S.length;
   if (!M.some(alive)) endGame('people');
-  else if (!live.length || done && out || allDone(H)) endGame(out ? 'esc' : 'monster');
+  else if (!live.length || done && out || over || allDone(H)) endGame(out ? 'esc' : 'monster');
   else if (up) endGame(out ? 'esc' : 'lost');
   return true;
 }

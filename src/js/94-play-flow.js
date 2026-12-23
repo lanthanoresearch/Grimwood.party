@@ -100,7 +100,7 @@ function joinMsg(t, kind = '', meta) {
   if (t) j.append(el('p', null, t));
 }
 /* a night counts places (bots and AI monsters take them too); a lobby counts the people in it */
-const gameMeta = m => [MODES[m.mode] && !m.pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.pub ? 'join any time' : m.last && MODES[m.mode] ? ownTxt(m) : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
+const gameMeta = m => [MODES[m.mode] && !MODES[m.mode].pub ? MODES[m.mode].n : '', (MAP_TYPES[m.map] || [])[0], m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places + ' places taken' : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : '') + ((m.max || m.n) == 1 ? ' person' : ' people'), (m.mon || 1) == 1 ? 'one monster' : (m.mon) + ' monsters', m.pub ? 'join any time' : m.last && MODES[m.mode] ? ownTxt(m) : m.len ? lenTxt(m.len) : ''].filter(Boolean).join(' · ');
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -293,7 +293,7 @@ function placesNow() {
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: gameName(), cap: ROOM(), map: SET.opt.map ?? 1});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: SET.late !== false && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: gameName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -357,6 +357,7 @@ function castNight() {
   for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: +SET.wake || 0, ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   return {setup, pids};
 }
 function startNight() {
@@ -391,7 +392,8 @@ Object.assign(Net.on, {
     /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
-    const late = SET.late !== false && modeLateOK();
+    /* (the public game is never stopped by its results: whoever comes then is in for the next one) */
+    const late = SET.late !== false && modeLateOK() && !(LB.pub && (G.winner || G.phase == 'rise' || G.phase == 'res'));
     if (!late && !back) {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (G.winner || G.phase == 'rise' || G.phase == 'res') {
@@ -399,7 +401,7 @@ Object.assign(Net.on, {
         Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
         return;
       }
-      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode'}); return;
+      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
@@ -690,7 +692,7 @@ function becomeHost(old) {
   if (waiting) unwait();
   /* the game's settings become ours to change (not saved as our own until we change one) */
   const c = LB.cfg || {};
-  if (c.pub && !LB.pub) { LB.pubSave = JSON.parse(JSON.stringify(SET)); LB.pub = 1 }   // the open woods stay the open woods (94b-modes-ui)
+  if (c.pub && !LB.pub) { LB.pubSave = JSON.parse(JSON.stringify(SET)); LB.pub = 1 } if (c.pub) LB.pn = +c.pn || G.setup && G.setup.pub && +G.setup.pub.n || 0;   // the public game stays the public game (94e-public)
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...(c.opt || {})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   const pidOf = id => { const e = G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || id };

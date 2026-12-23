@@ -156,22 +156,24 @@ function openPresets() {
 $('bPre').onclick = openPresets;
 
 /* ---------- the always-on public game ---------- */
-const PUB_SET = {mode: 'roam', len: 0, wake: 0, max: 8, mon: 1, who: 'ai', fill: true, open: true, late: true, name: 'The open woods', pick: [], opt: {amt: 2, map: 3, obj: 2, hard: 1, comp: 2, tough: 1}};
-function pubOn() {
+/* game number n of the public game (55d-public) as this page's setup, with its AI and its places */
+const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: []};
+function pubOn(n) {
   if (!LB.pub) LB.pubSave = JSON.parse(JSON.stringify(SET));
-  LB.pub = 1; Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {opt: {...SET_DEF.opt, ...PUB_SET.opt}, role: SET.role});
+  const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
 }
 /* back to this player's own setup (and never keep the public game's as theirs) */
 function pubOff() {
   if (LB.pubSave) { for (const k in SET) if (!(k in LB.pubSave)) delete SET[k]; Object.assign(SET, LB.pubSave); store.set('lobby', SET) }
   LB.pub = 0; LB.pubSave = null; clearTimeout(pubFind.t);
 }
-/* Play > The open woods: the server says where to go */
+/* Play > The public game: the server says where to go */
 function pubFind() {
   audioInit();
-  if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('The open woods need the game server, and it cannot be reached right now.', 4); return }
+  if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('The public game needs the game server, and it cannot be reached right now.', 4); return }
   if ($('play').hidden) openPlay();
-  goView('The open woods'); joinMsg('Finding the open woods...', 'wait');
+  goView('The public game'); joinMsg('On the way...', 'wait');
   pubFind.at = pubFind.at || Date.now();
   Net.send('pub', {pid: myPid()});
   clearTimeout(pubFind.t); pubFind.t = setTimeout(() => { if (G.phase == 'menu' && !LB.code && !LB.joining) { joinMsg(WHY.slow, 'bad'); pubFind.at = 0 } }, 8000);
@@ -179,15 +181,15 @@ function pubFind() {
 Net.on.pub = m => {
   if (m.from != 'server' || G.phase != 'menu' || LB.code) return;
   clearTimeout(pubFind.t);
-  if (m.code && /^[A-Z0-9]{4}$/.test(String(m.code))) { pubFind.at = 0; joinCode(m.code); joinMsg('Going into the open woods...', 'wait'); return }
+  if (m.code && /^[A-Z0-9]{4}$/.test(String(m.code))) { pubFind.at = 0; joinCode(m.code); GOV.title = 'The public game'; goHead(); joinMsg('Going in...', 'wait'); return }
   if (m.host) { pubFind.at = 0; pubHost(); return }
   /* someone else is opening them right now: ask again in a moment */
   if (Date.now() - (pubFind.at || 0) < 20e3) pubFind.t = setTimeout(pubFind, 1500); else { joinMsg(WHY.slow, 'bad'); pubFind.at = 0 }
 };
 /* nobody is in the open woods: this page opens them, and the night starts as soon as the server gives a code */
 function pubHost() {
-  hostGame(0); pubOn(); LB.pubGo = 1; lobbyUI();
-  show('play'); goView('The open woods'); joinMsg('Opening the woods...', 'wait');   // (never the setup screen on the way in)
+  hostGame(0); pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
+  show('play'); goView('The public game'); joinMsg('On the way...', 'wait');   // (never the setup screen on the way in)
   if (LB.code) pubStart();
 }
 function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phase != 'menu') return; LB.pubGo = 0; startNight() }
@@ -204,14 +206,3 @@ function botToFade() {
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));
   return L.length ? L[0].id : 0;
 }
-
-/* ---------- the play screen: one tap into the open woods ---------- */
-$('cPub').onclick = pubFind;
-/* how many people are out there (the server says, every few seconds) */
-function pubUI() {
-  const w = Net.who, on = Net.kind == 'online', n = w && w.pub || 0;
-  $('cPub').disabled = !(on || Net.kind == 'tabs');
-  $('cPubS').textContent = !on ? (Net.kind == 'tabs' ? 'Opens the public game in this browser.' : 'Needs the game server.') : n ? (n == 1 ? 'One person is in there now. Jump in.' : n + ' people are in there now. Jump in.') : 'Always open. Tasks, AI and whoever turns up.';
-}
-{ const w0 = Net.on.who; Net.on.who = m => { w0(m); if (Net.who) Net.who.pub = +m.pub || 0; pubUI() } }
-{ const n0 = netUI; netUI = () => { n0(); pubUI() } }

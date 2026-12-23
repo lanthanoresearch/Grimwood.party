@@ -61,6 +61,7 @@ function goalJobs(n, rnd, P, S) {
    Never into a win that is already made: Last man standing until half of the hunted are gone, Objectives until the last
    one, Hunt the monster until the last moments. */
 function lateRuleOK() {
+  if (pubEndT() && pubLeft() < (modeId() == 'night' ? PUB_LATE_N : PUB_LATE)) return false;   // the public game: the next one is close (55d-public)
   const id = modeId(), H = hunters().filter(h => !h.left);
   if (id == 'classic') { const n = H.filter(h => alive(h) && !h.kst).length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || H.length < 2 && !H.some(h => !alive(h)) }
   if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1;

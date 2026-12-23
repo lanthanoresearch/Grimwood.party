@@ -37,13 +37,14 @@ try {
   b.send('pub', {pid: 'db'});
   const pb = await b.wait('pub'); ok(pb && pb.wait == 1, 'someone is opening them: the next one is told to wait a moment');
   a.send('host', {key: 'keyA-123456'}); const code = (await a.wait('code')).code;
-  lob(a, code, 'keyA-123456', ['a'], {ph: 'night', cfg: {ppl: 8, max: 8, cap: 8, mon: 1, len: 0, open: true, name: 'The open woods', pub: 1, late: true, full: false, taken: 1}});
+  lob(a, code, 'keyA-123456', ['a'], {ph: 'night', cfg: {ppl: 8, max: 8, cap: 8, mon: 1, len: 0, open: true, name: 'The public game', pub: 1, pn: 1964321, left: 500, late: true, full: false, taken: 1}});
   await sleep(100);
   b.send('pub', {pid: 'db'});
   const pb2 = await b.wait('pub'); ok(pb2 && pb2.code == code, 'once they are open, everyone is sent there: ' + (pb2 && pb2.code));
   b.send('join', {code, name: 'b', pid: 'db'}); ok(!!(await a.wait('join', m => m.from == 'b')), 'and gets to the host');
   b.send('list'); const L = await b.wait('list'); ok(L && L.rooms.some(r => r.code == code && r.pub), 'the open woods are listed as the public game');
   const who = await c.wait('who', () => true, 5000); ok(who && who.pub == 2, 'everyone hears how many are in the open woods: ' + (who && who.pub));
+  ok(who && who.pg && who.pg.n == 1964321 && who.pg.left > 490 && who.pg.left <= 500 && Math.abs(who.at - Date.now()) < 5000, 'which one is on, how long still, and the time: ' + JSON.stringify(who && who.pg));
   /* a second public game only when the first is full (of people) */
   lob(a, code, 'keyA-123456', ['a', 'b'], {ph: 'night', cfg: {ppl: 2, max: 2, cap: 2, mon: 1, len: 0, open: true, pub: 1, full: true, taken: 2}});
   await sleep(100);
