@@ -12,7 +12,7 @@
 cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
 MUST="test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
- test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-monster-life test-ach-node test-eyes
+ test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-monster-life test-ach-node test-eyes
  smoke test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-join-ways test-own-device test-push-quiet test-share test-cust-points test-voice-idle"
 skip=" "; [ "$1" = must ] && set -- $MUST; [ "$1" = rest ] && { set --; skip=" $(echo $MUST) "; }
 log=$(mktemp -d); only=" $* "
