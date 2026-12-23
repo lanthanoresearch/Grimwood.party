@@ -29,7 +29,7 @@ function rimChunk(c) {
     const wet = waterAt(...at(-1)) != null || waterAt(...at(-5)) != null, road = maskAt(...at(-3), 2) > .3;
     /* the lip: flat broken slabs, half in the ground and half over nothing */
     if (h(1) < .62 && !wet) {
-      const s = .7 + 1.5 * h(4) * h(4), [x, z] = at(-.25 + .5 * h(5)), K = [s * (.9 + .6 * h(6)), s * (.42 + .3 * h(7)) * (road ? .5 : 1), s * (.8 + .5 * h(8))], yw = h(9) * TAU;
+      const s = .7 + 1.5 * h(4) * h(4), [x, z] = at(-.25 + .5 * h(5)), K = [s * (.9 + .6 * h(6)), s * (.26 + .26 * h(7)) * (road ? .5 : 1), s * (.8 + .5 * h(8))], yw = h(9) * TAU;
       if (inC(x, z)) { const p = { x, z, y: y - K[1] * (.52 + .2 * h(10)), k: K, yaw: yw, v: floor(h(11) * 3), c: cos(yw), s: sin(yw), big: 1 }; c.rocks.push(p); c.ymax = max(c.ymax, p.y + K[1]) }
     }
     /* the face: boulders and ribs of rock wedged in it, down to where the dark takes over */
@@ -41,9 +41,24 @@ function rimChunk(c) {
     /* roots, out of the broken edge and down */
     if (h(40) < .3 && !wet && !road) for (let i = 0; i < 3; i++) {
       const b = a + (h(41 + i) - .5) * 1.5, dn = .35 + 1.1 * h(44 + i), X = norm([cos(b), -dn, sin(b)]), Z = norm(cross(X, [0, 1, 0])), Y = cross(Z, X), [x, z] = at(-.5 + .3 * h(47 + i));
-      if (inC(x, z)) D.roots.push({ x, z, y: y - .22 - .3 * h(50 + i), q: m3q([...X, ...Y, ...Z]), len: 1.1 + 1.6 * h(53 + i), kind: floor(h(56 + i) * 3), sd: h(59 + i) });
+      if (inC(x, z)) D.roots.push({ x, z, y: y - .22 - .3 * h(50 + i), q: m3q([...X, ...Y, ...Z]), len: 1.1 + 1.6 * h(53 + i), sd: h(59 + i) });
     }
   }
+}
+/* a bare root, a metre long along +X: it crooks and droops as it goes, thinner roots splitting off it */
+function rimRootMesh() {
+  const r = rng(733), m = new Mesh();
+  const root = (p, d, l, w, dep) => {
+    const P = [p], R = [w], n = dep ? 4 : 7;
+    for (let i = 1; i <= n; i++) {
+      d = norm([d[0] + (r() - .5) * .5, d[1] - .13 - .1 * r(), d[2] + (r() - .5) * .7]);
+      p = madd(p, d, l / n); P.push(p); R.push(w * (1 - i / n * .86));
+      if (dep < 2 && i > 1 && i < n && r() < .75) root(p, norm([d[0], d[1] + (r() - .6) * .8, d[2] + (r() < .5 ? -1 : 1) * (.5 + r() * .7)]), l * (.34 + .25 * r()), w * .5, dep + 1);
+    }
+    m.tube(P, R, dep ? 3 : 6, L.OAK, { ur: 1, vs: 1.4 });
+  };
+  root([-.12, .03, 0], [1, .1, 0], 1.15, .042, 0);
+  return m;
 }
 /* a dead tree near the lip, leaning out over the drop (treeAt, 20-world): [size, which tree, facing, lean], or null */
 function rimLean(i, j, x, z, e) {
@@ -52,13 +67,13 @@ function rimLean(i, j, x, z, e) {
 }
 /* the drawing: into the frame's instance batches (34-world-render) */
 function rimBatches(vis, cam, fr, list) {
-  const rk = [[], [], []], rt = [[], [], []];
+  const rk = [[], [], []], rt = [];
   for (const c of vis) if (c.rim && c.d < 190) {
     for (const r of c.rim.rocks) if (inFr(fr, r.x, r.y, r.z, 4) && hypot(r.x - cam[0], r.z - cam[2]) < 150) rk[r.v].push(r);
-    for (const r of c.rim.roots) if (inFr(fr, r.x, r.y, r.z, 3) && hypot(r.x - cam[0], r.z - cam[2]) < 60) rt[r.kind].push(r);
+    for (const r of c.rim.roots) if (inFr(fr, r.x, r.y, r.z, 3) && hypot(r.x - cam[0], r.z - cam[2]) < 70) rt.push(r);
   }
   rk.forEach((a, v) => a.length && list(MS.rock[v][1], () => { for (const r of a) push(r.x, r.y, r.z, 1, qY(r.yaw), r.k[0], r.k[1], r.k[2], frac(r.x)) }));
-  rt.forEach((a, k) => a.length && list(MS.br[k][1], () => { for (const r of a) push(r.x, r.y, r.z, 1, r.q, r.len, r.len, r.len, r.sd) }));
+  if (rt.length) list(MS.rimRoot || (MS.rimRoot = rimRootMesh().build()), () => { for (const r of rt) push(r.x, r.y, r.z, 1, r.q, r.len, r.len, r.len, r.sd) });
 }
 /* the ground turns to stone over the last twenty metres: the shader needs to know where the rim runs, so it gets the
    rim's radius at a few angles round the camera (uRimR) and draws straight lines between them */

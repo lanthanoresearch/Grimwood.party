@@ -15,7 +15,7 @@ const V = {
   side2: {a: 2.4, e: -1.5, y: 1.7, t: -1.2, p: -.28}, out2: {a: 2.4, e: -1.2, y: 1.7, t: .3, p: -.3}, crouch: {a: 2.4, e: -1.2, y: .9, t: -.3, p: -.2},
   fp: {a: .6, e: -1.4, t: .1, p: -.35, fp: 1}, tp: {a: .6, e: -1.4, t: .2, p: -.18, tp: 1}, tpdown: {a: 2.4, e: -1.4, t: -.3, p: -.5, tp: 1}, tpside: {a: 2.4, e: -1.6, t: 1.2, p: -.2, tp: 1},
   in8: {a: .6, e: -8, y: 1.7, t: 0, p: -.1}, in15: {a: .6, e: -15, y: 1.7, t: 0, p: -.1}, in30: {a: .6, e: -30, y: 1.7, t: 0, p: -.08}, in100: {a: .6, e: -100, y: 1.7, t: 0, p: -.05},
-  high30: {a: .6, e: -30, y: 14, t: 0, p: -.3}, fall: {rv: 1, e: -1.2, y: 1.7, t: .5, p: -.3}, falls2: {rv: 1, off: 26, e: -1.2, y: 1.7, t: -.8, p: -.25},
+  mon: {a: .6, e: -1.8, t: .3, p: -.22, tp: 1}, high30: {a: .6, e: -30, y: 14, t: 0, p: -.3}, fall: {rv: 1, e: -1.2, y: 1.7, t: .5, p: -.3}, falls2: {rv: 1, off: 26, e: -1.2, y: 1.7, t: -.8, p: -.25},
 };
 const errs = [];
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files', '--in-process-gpu']});
