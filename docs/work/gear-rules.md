@@ -93,6 +93,13 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   no brand. It feels great on a phone too. Hits on trees, ground and water show. Friendly fire follows the setting.
 - 10 shots a second must not cost frames or flood the network: measure both.
 - Older branch stream/weapons (db062c5) adds a rifle to GUNS: keep GUNS open to more guns. Put new gun code in its own file.
+- Built (40b-belt-gun rules, sight and sound; 40c-belt-gun-mesh shapes). Three old crates with iron bands stand in every
+  wood more than 230 m from the start, one near a building or wreck, two at burnt-out fires; one night in about 11 one of
+  them holds the gun, else small finds. Host choice under Advanced options, Things to find.
+- Measured (`node scripts/test-belt-gun.mjs`): 12 a hit; a person who holds it steadily from 12 m lands 63% of the belt and
+  kills a normal creature (700) with about 90 rounds, a tough one keeps 25%; badly held from 18 m it leaves a quarter.
+  Two people firing at once cost the page 0.12 ms a frame; firing adds about 770 bytes a second to what the host sends
+  (rounds are counted by each page itself, damage and noise are gathered up).
 
 ## Rules
 - Everything new is in What's new only when it is released; the legendary gun is NOT mentioned there (a surprise).

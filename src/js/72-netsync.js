@@ -424,8 +424,8 @@ function nsHunMove(e, I, dt) {
   e.getup = max(0, (e.getup || 0) - dt);
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
   if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
-  const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
-  const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
+  const want = wl > .1, gun = e.tool && GUNS[e.tool.k] && e.tool.ammo > 0;
+  const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
@@ -466,7 +466,7 @@ function nsMonMove(m, I, dt) {
 }
 /* the input to the host: at once when something changes (a key, the direction you move in), else every 30 ms.
    Your page started moving you on it this very frame, so the host should start at the same moment of your time. */
-const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah'];
+const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah', 'hf'];
 function nsSendIn(dt, I) {
   const me = G.me; if (!I || !me) return;
   const a = G.acc = G.acc || {}, L = NSY.lastIn;

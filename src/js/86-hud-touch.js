@@ -34,7 +34,7 @@ function lockFail(){if(G.phase=='play'&&!paused&&!TOUCH&&!uiBlocked()&&document.
    killed. Tests about the lock put their own requestPointerLock on the canvas.) */
 function lockPtr(){if(TOUCH||uiBlocked()||navigator.webdriver&&!Object.hasOwn(canvas,'requestPointerLock'))return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}
 document.addEventListener('pointerlockerror',lockFail);
-function look(dx,dy,s){if(G.phase!='play'||paused)return;const z=(CAMV.ai>.5?.6:1)*S.sens;IN.yaw=wrapA(IN.yaw-dx*s*z);IN.pitch=clamp(IN.pitch-dy*s*z*(S.inv?-1:1),-1.25,1.25)}
+function look(dx,dy,s){if(G.phase!='play'||paused)return;const z=(CAMV.ai>.5?.6:1)*S.sens*mgTurn(G.me)/* the belt gun is heavy to turn (40b) */;IN.yaw=wrapA(IN.yaw-dx*s*z);IN.pitch=clamp(IN.pitch-dy*s*z*(S.inv?-1:1),-1.25,1.25)}
 let drag=false;addEventListener('mousemove',e=>{if(document.pointerLockElement==canvas)look(e.movementX,e.movementY,.0021);else if(drag)look(e.movementX,e.movementY,.005)});
 $('c').addEventListener('mousedown',e=>{if(!playing()||paused||TOUCH)return;audioInit();const L_=document.pointerLockElement==canvas;if(!L_){lockPtr();drag=true}IN.touchUse=0;if(e.button==0)useDown();if(e.button==2){IN.rmb=1;throwAimDown()}});
 addEventListener('mouseup',e=>{drag=false;if(e.button==2){IN.rmb=0;throwAimUp()}if(e.button==0&&!TOUCH)useUp()});addEventListener('contextmenu',e=>e.preventDefault());

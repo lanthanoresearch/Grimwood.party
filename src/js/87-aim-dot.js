@@ -122,8 +122,8 @@ function aimPoint(e) {
   }
   const crawl = e.state == 'crawl';
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
-    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
-    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
+    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, d, GUN_R[k], e, sg ? .95 : .4);
+    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = k == 'lmg' ? (MG.spread + MG.hot * (e.mgH || 0)) * r.t : sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
   }
   if (t && (useKind(e) == 'throw' || throwAiming(e))) {
     const o = add(e.pos, [0, crawl ? .5 : eyeY(e), 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);

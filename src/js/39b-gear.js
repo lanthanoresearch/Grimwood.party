@@ -198,6 +198,8 @@ function gearItems(o) {
   const far = REGL.filter(r => r.S && r.t != 'lamp' && hypot(r.x, r.z) > 200 && hypot(r.x, r.z) < 640).sort((p, q) => hsh(p.i, p.j, 90) - hsh(q.i, q.j, 90));
   const r = far[far.length > 2 ? 1 + floor(hsh(far.length, SEED & 1023, 91) * (far.length - 1)) : 1];
   if (r) r.t == 'barn' ? put(r, 'thg', 2.7, -3.6, .54) : r.t == 'wreck' ? put(r, 'thg', -.05, -1.0, .78) : r.t == 'cabin' ? put(r, 'thg', 1.8, -1.2, .6) : put(r, 'thg', .9, -.7, .08);
+  /* and what lies in the old crates (40b) */
+  gunInCrate(o, (k, p, ex) => { if (its[k] !== false) ITEMS.push({id: id++, k, p, yaw: hsh(id, 3, 5) * TAU, ...ex}) });
 }
 
 /* ---------- how the new things look (meshes; built with the other item meshes in 30-render) ---------- */
