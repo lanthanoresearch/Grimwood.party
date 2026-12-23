@@ -78,22 +78,40 @@ function thingUI() {
     const d = $('thR'); d.textContent = '';
     for (const [k, n, t] of T.rows) { const r = el('div'); r.dataset.k = k; r.append(el('dt', null, n), el('dd', null, t)); d.append(r) }
   }
-  const pk = (T.m || '') + '|' + (T.m ? '' : T.f + T.i);
+  /* a carried thing by itself; clothes as they are on you, close up, with nothing over them */
+  const cl = !T.m && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || T.m;
   if (THG.pic != pk) {
-    THG.pic = pk; const p = $('thPic'), c = T.m && THPICS.get(T.m); p.textContent = '';
+    THG.pic = pk; const p = $('thPic'), c = make && THPICS.get(pk); p.textContent = '';
     if (c) p.append(c); else p.innerHTML = '<svg viewBox="0 0 24 24">' + (T.ic || '') + '</svg>';
     /* its picture is made once the page has answered the tap; until then its line picture stands there */
-    if (!c && T.m) setTimeout(() => { if (thingPic(T.m) && THG.pic == pk) { THG.pic = ''; thingUI() } }, 40);
+    if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }
 }
 /* a picture of a carried thing: its own mesh under the portraits' studio lights (95a-portrait), made once and kept */
 const THPICS = new Map();
 /* how each is held up to the camera: turned about the upright axis, then tipped; the camera frames its whole size */
 const THVIEW = {torch: [.5, -1.25], flash: [1.05, -.35], revolver: [1.5, -.06], shotgun: [1.32, -.5], lmg: [1.32, -.3], stick: [.6, -.9], rock: [.5, 0], nvg: [.6, -.1], thg: [.6, -.1], helm: [.6, -.12], decoy: [.9, -.5], med: [.5, .5], tq: [.4, .7]};
-function thingPic(k) {
-  if (THPICS.has(k)) return THPICS.get(k);
-  let c = null; try { if (portReady()) c = thingDraw(k) } catch (e) { console.warn('thing picture:', e && e.message) }
-  if (c) THPICS.set(k, c); return c;
+/* made between frames, once whatever it needs is there (clothes are built a few ms at a time, as for a portrait), unless
+   something else has been picked in the meantime */
+function thingSoon(pk, make, n = 0) {
+  setTimeout(() => {
+    if (THG.pic != pk || $('cust').hidden) { if (THG.pic == pk) THG.pic = ''; return }
+    let c = null; try { if (portReady()) c = make() } catch (e) { console.warn('thing picture:', e && e.message); return }
+    if (!c) { if (n < 400) thingSoon(pk, make, n + 1); return }
+    THPICS.set(pk, c); while (THPICS.size > 40) THPICS.delete(THPICS.keys().next().value);
+    THG.pic = ''; thingUI();
+  }, n ? 16 : 60);
+}
+/* your look with only this thing of all that could hide it */
+const HIDES = {hat: ['sg'], f: ['hat', 'sg', 'sc'], sc: ['hat', 'sg', 'f', 'ol'], top: ['ol', 'sc'], pc: ['ol'], sh: ['ol'], gl: ['ol'], ol: []};
+function wornOnly(f) {
+  const a = {...ME.ap, ...lookAp()}; for (const k of HIDES[f]) a[k] = 0;
+  for (const k in POWER) a[k] = 0; a.st = 1; a.so = 0;
+  return cleanAp(a);
+}
+function clothPic(f, ap) {
+  if (!kitHas(wornAp(ap))) { kitPump(6); return null }
+  return portDraw(ap, {close: f, w: 88, h: 66, ex: 2.4});
 }
 function thingDraw(k) {
   const M = k == 'rock' ? MS.rock[0][0] : MS[k]; if (!M) return null;
@@ -102,7 +120,7 @@ function thingDraw(k) {
   const R3 = m3m(rotYXZ(0, pi, 0), rotYXZ(ya, 0, 0)), at = m3v(R3, mid);
   /* how much of the picture it takes, both ways, once turned */
   let hx = 0, hy = 0; for (const x of [B.lo[0], B.hi[0]]) for (const y of [B.lo[1], B.hi[1]]) for (const z of [B.lo[2], B.hi[2]]) { const p = sub(m3v(R3, [x, y, z]), at); hx = max(hx, abs(p[0])); hy = max(hy, abs(p[1])) }
-  const s = .44 / max(hy, hx * Hh / W), cam = [0, 0, 3], VP = M4.mul(M4.persp(.5 / 3 * W / Hh, .5 / 3, .1, 30), M4.look(cam, [0, 0, 0], [0, 1, 0]));
+  const s = .48 / max(hy, hx * Hh / W), cam = [0, 0, 3], VP = M4.mul(M4.persp(.5 / 3 * W / Hh, .5 / 3, .1, 30), M4.look(cam, [0, 0, 0], [0, 1, 0]));
   iN = 0; push(-at[0] * s, -at[1] * s, -at[2] * s, 1, q, s, s, s, .4);
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.read); gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -110,5 +128,5 @@ function thingDraw(k) {
   gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW);
   gl.useProgram(PR.st.p); setU(PR.st, {...portLight(cam, VP, 1), ...wxU(), uMoss: 0, uFR: 0, uTreeS: 0, uBend: 0, uWd: WXN.uW});
   drawI(M, 0, 1);
-  return portOut(F, W, Hh, {ex: 2.2});
+  return portOut(F, W, Hh, {ex: k == 'nvg' || k == 'thg' ? 5 : 2.6});
 }

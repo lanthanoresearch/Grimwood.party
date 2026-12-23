@@ -14,8 +14,9 @@ function gogFlip(e) {
   if (g.up) delete g.up; else g.up = 1;
   emit('snd', {n: g.up ? 'gogup' : 'gogdn', p: e.pos, id: e.id});
 }
-/* how far the hinge turns them up (radians) */
-const GOG_UP = 1.95;
+/* how far they turn up (radians); the bracket slides them back at the same time, so they lie against the forehead or the
+   hat, clear of it by a hair (39g gogSeat measures where: S.uz) */
+const GOG_UP = 1.85;
 /* AI people use the same switch: night vision down in the dark, up where there is light enough; heat vision down to look
    round, up to run, because with it nobody sees where they put their feet */
 function aiGoggles(e, I) {
@@ -33,11 +34,11 @@ function headProps(e, props) {
   if (e.nvg) {
     /* it swings on its hinge to where it is switched: down before the eyes, or up over the forehead */
     const u = e.nvg.up ? 1 : 0; e.gu = abs((e.gu ?? u) - u) < .01 ? u : damp(e.gu ?? u, u, 16, 1 / 60);
-    const S = gogSeat(apOn(e) || AP0, e.helm), R = rotYXZ(0, -GOG_UP * e.gu, 0), H = GOG_HINGE;
+    const S = gogSeat(apOn(e) || AP0, e.helm), [o, R] = gogPose(S, e.gu);
     props.push({m: S.m, p: at([0, 0, 0]), q: m3q(P.Rh), s, ts: 1});
-    props.push({m: e.nvg.k + 'B', p: at(add([0, S.my, S.hz], m3v(R, mul(H, -1)))), q: m3q(m3m(P.Rh, R)), s, ts: 1});
+    props.push({m: e.nvg.k + 'B', p: at(o), q: m3q(m3m(P.Rh, R)), s, ts: 1});
   }
-  if (e.helm) props.push({m: 'helm', p: at([0, .142, -.016]), q: m3q(P.Rh), s, ts: 1});
+  if (e.helm) props.push({m: 'helm', p: at(HELM.at), q: m3q(P.Rh), s, ts: 1});
 }
 /* a look's own head gear, put on (the menu's person, portraits) */
 function headGearOf(e, A = e.ap || AP0) {

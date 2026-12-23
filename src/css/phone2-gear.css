@@ -23,8 +23,8 @@
 /* the pick that is not in the picture steps back; it is still there, and one tap brings it on */
 .idle .kc{opacity:.55}.idle .kc[aria-checked=true]{opacity:.8;background:none;border-style:dashed;border-color:rgba(236,229,214,.5)}.idle .kc[aria-checked=true] svg{color:var(--dim)}
 .gear .kitg{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
-/* does not go with the power item: greyed (the heading says why) */
-.gear .kc.no{opacity:.38}.gear .kc.no[aria-checked=true]{opacity:.7;background:none;border-style:dashed;border-color:rgba(236,229,214,.5)}.kc.no[aria-checked=true] svg{color:var(--dim)}
+/* does not go with what else is worn: greyed. Your pick for other nights keeps a dashed edge */
+.gear .kc.no{opacity:.4}.gear .kc.kept{opacity:.72;border-style:dashed;border-color:rgba(236,229,214,.5)}
 .kc,.kc.wc{min-height:46px;padding:6px 11px}.kc b{font-size:17px}.kc svg{width:26px;height:26px}
 
 /* ---------- you, and the thing you have picked ---------- */
@@ -45,6 +45,7 @@
 /* ---------- phones ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
  /* the bar is a line under its words: it never runs through a name or a number */
+ .sside .spanel h3{display:block;font-size:11px;margin:1px 5px 4px}
  .st{padding:0 6px 2px;background:rgba(236,229,214,.035)}.st:before{display:none}
  .sbar,.st:not(.x) .sbar{position:absolute;inset:auto 5px 0 5px;height:2px;z-index:0;border-radius:1px;background:rgba(236,229,214,.1)}
  .st .sb0{background:rgba(236,229,214,.6)}.st.good .sb1{color:var(--good)}.st.bad .sb1{color:var(--bad)}
@@ -59,11 +60,11 @@
  .cfw{font-size:11.5px}.pow{margin:0 -6px;padding:8px 6px 9px}.bolt{width:15px;height:15px}
  .kc,.kc.wc{min-height:42px;padding:5px 9px}.kc b{font-size:15px}.kc svg{width:21px;height:21px}
  .kc:not(.wc){grid-template-columns:auto 1fr;gap:6px;padding:5px 5px 5px 7px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
- .sside,:root.tx2 .sside{--card:96px;top:calc(8px + var(--st));transform:none;right:calc(8px + var(--sr));width:max(184px,23vw);gap:6px;animation:fade .5s both}
- .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 34px - var(--card) - var(--st) - var(--sb));width:auto}
+ .sside,:root.tx2 .sside{--card:104px;top:calc(8px + var(--st));transform:none;right:calc(8px + var(--sr));width:max(184px,23vw);gap:6px;animation:fade .5s both}
+ .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));width:auto}
  .st{font-size:min(var(--sf),calc(var(--rh)*.78),var(--fit,99px))}
- .tcard{grid-template-columns:44px minmax(0,1fr);gap:1px 8px;padding:5px 8px 5px;border-radius:8px}.tcard h3{grid-column:1/3;font-size:14.5px}
- .tpic{width:44px;height:36px}.tpic svg{width:32px;height:32px}
+ .tcard{grid-template-columns:56px minmax(0,1fr);gap:3px 8px;padding:7px 9px 7px;border-radius:8px}.tcard h3{grid-column:1/3;font-size:14.5px}
+ .tpic{width:56px;height:42px}.tpic svg{width:32px;height:32px}
  .tcard dl{gap:0}.tcard dl>div,:root.tx2 .tcard dl>div{font-size:11.5px;line-height:1.12}
 }
 @media(max-aspect-ratio:4/5){

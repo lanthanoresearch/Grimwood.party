@@ -17,7 +17,8 @@ function decoyFor(e) {
   if (arms(e)) for (const it of G.items) if (it.k == 'decoy' && it.set > 0 && !it.up && !it.cut && dist2(it.p, e.pos) < 1.5 && abs(it.p[1] - e.pos[1]) < 1.2) return say(it);
   return e.tool && e.tool.k == 'decoy' && e.ground && e.wL == null ? say(e.tool) : null;
 }
-function decoySpot(e) { const x = e.pos[0] + sin(e.yaw) * .72, z = e.pos[2] + cos(e.yaw) * .72; return [x, surf(x, z, e.pos[1] + .5) + .01, z] }
+/* where it goes: before you and to the right, the side the camera looks over, so your own back is never in front of it */
+function decoySpot(e) { const a = (e.look ?? e.yaw) - .62, x = e.pos[0] + sin(a) * .8, z = e.pos[2] + cos(a) * .8; return [x, surf(x, z, e.pos[1] + .5) + .01, z] }
 /* the first moment of holding Use: out of the hand and onto the ground (40-sim useStep) */
 function decoyBegin(e, it) {
   if (it === e.tool) {

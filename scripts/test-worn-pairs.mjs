@@ -4,7 +4,7 @@
 // comes out through a helmet. What cannot fit is not allowed at all (39e-wear-rules NOT_WITH), and is measured too, to
 // see that the rule is needed. Node only, about a minute. Usage: node scripts/test-worn-pairs.mjs [table]
 import {bootNode} from './lib-node-game.mjs';
-const G = await bootNode({bare: true}), J = s => JSON.parse(G.ev(`JSON.stringify(${s})`)), table = process.argv.includes('table');
+const G = await bootNode({bare: true}), J = s => JSON.parse(G.ev(`JSON.stringify(${s})`)), table = process.argv.includes('table'), only = (process.argv.find(a => a.startsWith('only=')) || '').slice(5);
 G.ev(`window.__raw={};{const b=Mesh.prototype.build;Mesh.prototype.build=function(){window.__last={v:this.v.slice(),n:this.n};const r=b.call(this)||{};return r}}
 /* the head of a look: its own points with everything that shapes it (sex, build, strength), as the shader moves them */
 window.__head=A=>{const C=HUM.cpu,f=new Float32Array(C.vtx.buffer,C.vtx.byteOffset,HUM.nv*11),i8=new Int8Array(C.vtx.buffer,C.vtx.byteOffset,HUM.nv*44),mo=new Int16Array(C.mor.buffer,C.mor.byteOffset),W=morphOf(A),hr=hairOf(A)[0],h=HJ.hea,L=[];
@@ -19,13 +19,18 @@ window.__gog=(ap,up,helm)=>{const A=ap,h=HJ.hea,pr=kitPrims(helm?{...A,hat:0}:A)
   let worst=0,at='',n=0;const look=(p,part)=>{const q=kitUnwarp(p[0]+h[0],p[1]+h[1],p[2]+h[2]),k=pr.length?-sdAll(pr,q[0],q[1],q[2]):0,s=__deep(B,p),d=Math.max(k,s);if(d>.001)n++;if(d>worst){worst=d;at=part+(k>s?' in the kit':' in the head')+' at '+p.map(v=>(v*100).toFixed(1))}};
   /* the band: its outer face only (the inner one is pressed on the head) */
   const V=band.v;for(let i=0;i<band.n;i++){const p=[V[i*12],V[i*12+1],V[i*12+2]],m=[V[i*12+3],V[i*12+4],V[i*12+5]];if(dot(m,sub(p,[0,.12,-.045]))/len(sub(p,[0,.12,-.045]))>.6)look(p,'band')}
-  const b=gogBody(A.sg==3?'thg':'nvg'),R=rotYXZ(0,up?-GOG_UP:0,0),H=GOG_HINGE,o=add([0,S.my,S.hz],m3v(R,mul(H,-1)));for(let i=0;i<b.n;i+=2)look(add(o,m3v(R,[b.v[i*12],b.v[i*12+1],b.v[i*12+2]])),'goggles');
+  const b=gogBody(A.sg==3?'thg':'nvg'),[o,R]=gogPose(S,up?1:0);/* (turned up, the bracket's arms slide back into the mount) */for(let i=0;i<b.n;i+=2)if(!up||b.v[i*12+1]<.034)look(add(o,m3v(R,[b.v[i*12],b.v[i*12+1],b.v[i*12+2]])),'goggles');
   return{sink:worst*1000,at,n}};
-/* a helmet (02-meshes helmMesh on 39f headProps): how far the mask, the hair or the head comes out through its shell */
-window.__helm=A0=>{const A=apOn({ap:A0,helm:{k:'helm'}}),h=HJ.hea,pr=kitPrims({...A,hat:0}),o=[0,.142,-.016],H=__head({...A,hat:0});let w=0,at='';
-  const shell=d=>1/Math.hypot(d[0]/.104,d[1]/.113,d[2]/.1243);
-  for(const p of H){const v=sub(p,o),r=len(v),d=mul(v,1/r);if(v[1]<-.006)continue;const e=r-shell(d);if(e>w){w=e;at='hair or skin '+p.map(x=>(x*100).toFixed(1))}}
-  if(pr.length)for(let i=0;i<40;i++)for(let j=-1;j<20;j++){const a=i/40*TAU,el=j/20*PI/2,d=[sin(a)*cos(el),sin(el),cos(a)*cos(el)],R=shell(d);for(let t=R+.03;t>R;t-=.001){const p=madd(o,d,t);if(p[1]-o[1]<-.006)break;const q=kitUnwarp(p[0]+h[0],p[1]+h[1],p[2]+h[2]);if(sdAll(pr,q[0],q[1],q[2])<0){if(t-R>w){w=t-R;at='mask '+p.map(x=>(x*100).toFixed(1))}break}}}
+/* a helmet (39k-helmet on 39f headProps): how far the mask, the hair or the head comes out through its shell, down to
+   the edge, and up through the lip that flares out over the brow */
+window.__helm=A0=>{const A=apOn({ap:A0,helm:{k:'helm'}}),h=HJ.hea,pr=kitPrims({...A,hat:0}),o=HELM.at,H=__head({...A,hat:0});let w=0,at='';
+  const shell=d=>1/Math.hypot(d[0]/HELM.r[0],d[1]/HELM.r[1],d[2]/HELM.r[2]),ins=p=>{const q=kitUnwarp(p[0]+h[0],p[1]+h[1],p[2]+h[2]);return sdAll(pr,q[0],q[1],q[2])<0};
+  const say=(e,t,p)=>{if(e>w){w=e;at=t+' '+p.map(x=>(x*100).toFixed(1))}};
+  for(const p of H){const v=sub(p,o),r=len(v),d=mul(v,1/r);if(v[1]<helmRim(Math.atan2(v[0],v[2]))+.001)continue;say(r-shell(d),'hair or skin',p)}
+  if(pr.length)for(let i=0;i<72;i++){const a=i/72*TAU,e0=Math.asin(helmRim(a)/HELM.r[1]);
+    for(let j=0;j<=20;j++){const el=e0+.01+j/20*(PI/2-e0-.01),d=[sin(a)*cos(el),sin(el),cos(a)*cos(el)],R=shell(d);for(let t=R+.03;t>R;t-=.001){const p=madd(o,d,t);if(ins(p)){say(t-R,'mask',p);break}}}
+    const L=[[sin(a)*HELM.r[0]*cos(e0),helmRim(a),cos(a)*HELM.r[2]*cos(e0)],...HELM.lip.map((_,j)=>helmLip(a,j))];
+    for(let j=0;j<6;j++){const t=j/5*(L.length-1),k=Math.min(L.length-2,Math.floor(t)),b=mix3(L[k],L[k+1],t-k);for(let y=.02;y>.0005;y-=.001){const p=add(o,add(b,[0,y,0]));if(ins(p)){say(y,'mask through the lip',p);break}}}}
   return{sink:w*1000,at}};0`);
 const N = J('({hat:APN.hat,f:APN.f,hair:APN.hair})');
 const HEADS = [['man', {sx: 0}], ['woman', {sx: 1}], ['heavy man', {sx: 0, b: 1, str: 5}], ['thin woman', {sx: 1, b: -1, str: 0}]];
@@ -39,11 +44,14 @@ for (let f = 1; f < N.f.length; f++) for (const hat of [0, 1, 8]) add(`${N.f[f]}
 add('ghillie hood', {ol: 2}); add('ghillie hood + hockey mask', {ol: 2, f: 2}); add('ghillie + beanie', {ol: 2, hat: 1});
 const HD = table ? HEADS : HEADS.slice(0, 3);
 for (const [hn, hd] of HD) for (const [what, o] of looks) {
+  if (only && !what.includes(only)) continue;
   const a = JSON.stringify({...o, ...hd}), no = J(`(()=>{const A=cleanAp(${a});return [1,2,3].map(sg=>{const b={...A,sg};return sg==2?whyNot(b,'f',b.f|0):whyNot(b,'hat',b.hat|0)||whyNot(b,'f',b.f|0)})})()`);
   if (hn != 'man' && !table && o.hat && o.f && o.f != 4) continue;
   for (const up of [0, 1]) { const r = J(`__gog(cleanAp({...${a},sg:1}),${up},false)`), w = up ? 'up' : 'down'; if (table) console.log(`${hn} ${what} goggles ${w}: ${r.sink.toFixed(1)} mm ${r.n} ${no[0] ? '(' + no[0] + ')' : ''} ${r.sink > 1 ? r.at : ''}`); if (!no[0]) { ok(r.sink <= LIMIT.band, `${hn}, ${what}, goggles ${w}: ${r.sink.toFixed(1)} mm inside, ${r.n} points, ${r.at}`); worst[w] = Math.max(worst[w] || 0, r.sink) } }
   if (!no[1]) { const r = J(`__helm(cleanAp({...${a},sg:2,hat:0}))`); if (table) console.log(`${hn} ${what} helmet: ${r.sink.toFixed(1)} mm ${r.at}`); ok(r.sink <= LIMIT.helm, `${hn}, ${what}, helmet: ${r.at} comes ${r.sink.toFixed(1)} mm out through it`); worst.helmet = Math.max(worst.helmet || 0, r.sink) }
 }
+/* the check sees what it is there for: a helmet pulled down over a gas mask's eyepieces must be noticed */
+{ const r = J(`(()=>{HELM.at[1]-=.014;try{return __helm(cleanAp({...${JSON.stringify(base)},f:3,sg:2}))}finally{HELM.at[1]+=.014}})()`); ok(r.sink > 2, `a helmet pulled down over a gas mask is not noticed (${r.sink.toFixed(1)} mm)`) }
 /* the rule itself, wherever a look comes from: nothing that cannot be worn together gets into the woods */
 for (let i = 0; i < 400; i++) {
   const r = J(`(()=>{const a=randAp(Math.random,1),w=wornAp(a),bad=NOT_WITH.some(r=>clash(r,w)),c=wornAp(cleanAp({...a,sg:2,hat:3}));return{bad,hat:c.hat,kept:picksOf(c).hat}})()`);

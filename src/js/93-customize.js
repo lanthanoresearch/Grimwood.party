@@ -42,7 +42,7 @@ const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
 const CTABS = [['body', 'Body', 'body and feats'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask'], ['top', 'Top', 'shirt'], ['over', 'Over it', 'coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
-const TAB_CAM = {body: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', over: 'body', hands: 'hands', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
+const TAB_CAM = {body: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', over: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
   body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
   face: '<path d="M6.500 11c0-4.500 2.300-7 5.500-7s5.500 2.500 5.500 7c0 5-2.700 9-5.500 9s-5.500-4-5.500-9z"/><path d="M6.500 10c3.500-.3 6-1.600 7.200-3.600.7 1.900 2 3.100 3.800 3.600M9.700 12.500h.01M14.300 12.500h.01M10.300 16c1.100.8 2.300.8 3.400 0"/>',
@@ -59,7 +59,7 @@ const TAB_IC = {
 const BOLT = '<svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/></svg>';
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
 /* peek: the power field left off for the moment, because the ordinary things it stands in for are being looked at */
-const CUST = {peek: null, last: null, lk: null, want: null, mine: null, tab: 'body', undo: [], pushT: 0, more: false};
+const CUST = {peek: null, last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', undo: [], pushT: 0, more: false};
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
 /* a slider's place in words: seven of them, the middle one only right at the middle */
@@ -77,13 +77,13 @@ function openCust(tab) {
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
   $('menu').classList.add('cz'); gearSync();
-  custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI();
+  showAp(); custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 function closeCust() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false);
-  CUST.peek = null; showAp();
-  $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
+  CUST.peek = null; $('cust').hidden = true; showAp();
+  $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
@@ -109,10 +109,25 @@ function lookAp() {
   const ap = wornAp(CUST.peek ? {...ME.ap, [CUST.peek]: 0} : ME.ap);
   CUST.lk = {of: ME.ap, peek: CUST.peek, ap}; return ap;
 }
+/* what hides the things on a page: your person takes it off while you are on it, so that a shirt under a ghillie suit or
+   hair under a hat is always in the picture. Only in the picture: your numbers are still those of all you wear */
+const LONG_OVER = [1, 2, 5, 6];
+const PEEL = {
+  face: a => ({hat: 0, sg: 0, f: 0, sc: 0}),
+  top: a => ({ol: 0}),
+  legs: a => LONG_OVER.includes(a.ol) ? {ol: 0} : null,
+};
+function seenAp() {
+  const w = lookAp(), off = PEEL[CUST.tab] && !$('cust').hidden && PEEL[CUST.tab](w), L = CUST.sk;
+  if (!off || Object.keys(off).every(k => !w[k])) return w;
+  if (L && L.w === w && L.tab == CUST.tab) return L.ap;
+  const ap = {...w, ...off}; Object.defineProperty(ap, '_p', {value: ap});
+  CUST.sk = {w, tab: CUST.tab, ap}; return ap;
+}
 /* the person in the picture takes on the look: clothes change with a wipe, things in the hands by the hands. now: at once */
 const WIPE_KEYS = ['gl', 'hat', 'tc', 'f', 'sc', 'bc', 'top', 'c1', 'ol', 'oc', 'pc', 'sh', 'hair', 'hc', 'beard'];
 function showAp(now) {
-  const c = menuChar(), a = lookAp(), old = c && c.ap; if (!c || old === a) return;
+  const c = menuChar(), a = seenAp(), old = c && c.ap; if (!c || old === a) return;
   if (old.st != a.st) now ? (c.ap = a, menuEquip(c, a.st, true)) : menuSwapKit(a.st);
   if (!now && !MENU.wipe && WIPE_KEYS.some(k => old[k] !== a[k])) menuWipe(old);
   c.ap = a; menuHeadGear(c);
@@ -337,13 +352,20 @@ function gearField(f) {
   });
   r.append(g);
   UPD.push(() => {
-    /* what does not go with the power item is greyed, one by one, and it can still be your pick for other nights */
-    for (const [b, i] of B) { b.setAttribute('aria-checked', i == (ME.ap[f.k] | 0)); b.classList.toggle('no', !f.pow && !!whyNot(ME.ap, f.k, i)) }
-    if (!pf) { const w = f.k == 'f' && NOT_WITH.find(r => r.off == f.k && r.on(ME.ap)); when.textContent = w ? w.why : ''; return }
-    const inst = standsIn(pf), why = !f.pow && !POWER[pf].as ? (NOT_WITH.find(r => r.off == f.k && r.on(ME.ap)) || {}).why : '';
-    const t = f.pow ? ME.ap[pf] ? POWER[pf].cloth ? 'Worn' : 'With power items' : '' : why ? why : inst ? (POWER[pf].cloth ? 'Without power clothes' : 'Without power items') : '';
+    /* What is marked is what your person has on in the picture. Something that does not go with the rest is greyed, each
+       one by itself; picking it is allowed all the same: it is what you wear on nights without the other, so it keeps a
+       dashed edge while the other is worn, and while you look at it your person has the other one off */
+    const own = ME.ap[f.k] | 0, peek = pf && CUST.peek == pf, off = !f.pow && !peek ? takenOff(ME.ap, f.k) : '', on = off ? 0 : own;
+    for (const [b, i] of B) {
+      b.setAttribute('aria-checked', i == on); b.classList.toggle('kept', i == own && i != on);
+      b.classList.toggle('no', !f.pow && !peek && i != on && !!whyNot(ME.ap, f.k, i));
+    }
+    /* a power item worn instead of the whole list (a gun for what is in your hands): the list steps back */
+    const inst = pf && standsIn(pf), all = inst && (f.pow ? peek : !!POWER[pf].as && !peek);
+    r.classList.toggle('idle', !!all);
+    const without = pf && POWER[pf].cloth ? 'Without power clothes' : 'Without power items';
+    const t = !pf ? off : f.pow ? own ? POWER[pf].cloth ? 'Worn' : 'With power items' : '' : off || (inst ? without : '');
     if (when.textContent != t) when.textContent = t;
-    r.classList.toggle('idle', inst && (f.pow ? CUST.peek == pf : CUST.peek != pf));
   });
   return r;
 }

@@ -113,7 +113,11 @@ function gogHeadPts(fem) {
   for (let i = 0; i < HUM.nv; i++) { const y = f[i * 11 + 1]; if (y > HUMLAND.eyeY - .06 && abs(f[i * 11]) < .12) L.push(f[i * 11] - h[0] + m(i, 0), y - h[1] + m(i, 1), f[i * 11 + 2] - h[2] + m(i, 2), smooth(-.003, .012, i8[i * 44 + 31] * HUMF)) }
   return gogHead[fem] = new Float32Array(L);
 }
-/* {fz: how far forward the forehead (or the helmet) comes at the mount, hz: the hinge, z: the plane of the goggles,
+/* the goggles on their seat, u of the way up (0 down, 1 up): [where their origin is, how they are turned] */
+function gogPose(S, u) { const R = rotYXZ(0, -GOG_UP * u, 0); return [add([0, S.my - .012 * u, lerp(S.hz, S.uz, u)], m3v(R, mul(GOG_HINGE, -1))), R] }
+/* the outline of a pair, turned up, from the side: [height, how far back] pairs from the hinge (both kinds, roughly) */
+const gogBack = (() => { let L; return () => { if (L) return L; const R = rotYXZ(0, -GOG_UP, 0), b = new Map(); for (const k of ['nvg', 'thg']) { const v = gogBody(k).v; for (let i = 0; i < v.length; i += 12) { if (v[i + 1] > .034) continue; const q = m3v(R, sub([v[i], v[i + 1], v[i + 2]], GOG_HINGE)), y = round(q[1] / .012); b.set(y, min(b.get(y) ?? 9, q[2])) } } return L = [...b].map(([y, z]) => [y * .012, z]) } })();
+/* {fz: how far forward the forehead (or the helmet) comes at the mount, hz: the hinge, z: the plane of the goggles, uz: the hinge when they are up,
    mesh: mount and band}. A few milliseconds once per kind of head, kept */
 function gogSeat(A, helm) {
   const k = gogKey(A, helm); let s = GOGS.get(k); if (s) return s;
@@ -126,7 +130,7 @@ function gogSeat(A, helm) {
     /* cloth wound round the head, a balaclava or a hood lies further out than the shapes it is made from (14b, 14e) */
     r += snug ? (wrapped ? .006 : hair ? .0012 : 0) : .0022 + (wrapped ? .0085 : hair ? .0014 : 0) + (!helm && A.f == 4 ? .003 : 0);
     if (pr.length) for (let t = top; t > r;) { const q = kitUnwarp(c[0] + d[0] * t + h[0], c[1] + d[1] * t + h[1], c[2] + d[2] * t + h[2]), e = sdAll(pr, q[0], q[1], q[2]); if (e < .001) { r = t + (snug ? .0012 : .0045 + (!helm && (A.hat == 3 || ghHood(A)) ? .003 : 0)); break } t -= max(.001, e * .6) }
-    if (helm) { /* the helmet: a ball a little longer than wide (02-meshes helmMesh), its rim a little out */ const o = [0, .142, -.016]; for (let t = top; t > r; t -= .002) { const p = sub(madd(c, d, t), o); if (p[1] > -.02 && hypot(p[0] / .106, p[1] / .115, p[2] / .127) < 1) { r = t; break } } }
+    if (helm) { /* the helmet: a ball a little longer than wide (39k), its rim a little out */ const o = [0, .142, -.016]; for (let t = top; t > r; t -= .002) { const p = sub(madd(c, d, t), o); if (p[1] > -.02 && hypot(p[0] / .106, p[1] / .115, p[2] / .127) < 1) { r = t; break } } }
     return r;
   };
   const my = helm ? .163 : ey + GOG_HINGE[1] - .004, F = (x, y) => reach([x, y, 0], [0, 0, 1], .008);
@@ -136,6 +140,10 @@ function gogSeat(A, helm) {
   for (const x of [-.045, -.03, -.015, 0, .015, .03, .045]) for (const y of [-.02, -.008, .008, .02]) s.eye = max(s.eye, F(x, ey + y));
   /* the goggles hang from the hinge, level with the eyes; both the face and the mount leave them room */
   s.y = my - GOG_HINGE[1]; s.z = max(s.eye + .004, s.fz + .0135 - GOG_HINGE[2]); s.hz = s.z + GOG_HINGE[2];
+  /* turned up they lean on whatever is above the mount: the forehead, a beanie, the helmet */
+  const lean = gogBack(), y0 = min(...lean.map(q => q[0])), y1 = max(...lean.map(q => q[0])), Y = [];
+  for (let i = 0; i <= 8; i++) { const y = my - .012 + lerp(y0, y1, i / 8); Y.push(max(...[-.045, -.015, .015, .045].map(x => F(x, y)))) }
+  s.uz = max(...lean.map(([y, z]) => { const t = (y - y0) / (y1 - y0) * 8, i = floor(t); return max(Y[i], Y[min(8, i + 1)]) - z })) + .002;
   const m = new Mesh();
   if (!helm) {
     const n = 48, r = [], yOf = a => my - .006 - .03 * (1 - cos(a)) / 2;

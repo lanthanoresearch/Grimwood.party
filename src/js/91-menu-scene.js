@@ -145,6 +145,7 @@ const FRAMES = {
   body: {y: 1.0, fit: 2.6, yaw: .16, pitch: .04, dof: 1},     // hat to feet with room above and below (scripts/test-framing.mjs)
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
+  gloves: {y: .8, fit: .5, yaw: .8, pitch: .12, dof: 1, at: 'haL'},   // close on the free hand, wherever it hangs
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
   belt: {y: .98, fit: 1.15, yaw: .75, pitch: .06, dof: 1},
 };
@@ -204,7 +205,7 @@ function menuCam(dt) {
   /* the eased framing is kept per unit of the person's height (y and d are multiplied by h below), so changing the
      height moves the camera with the body in the same frame: no lag that lets the hat or the feet leave the free
      part of the screen while the slider moves */
-  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof, hk};
+  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof, hk, at: fr.at ? 1 : 0};
   if (!MENU.F) { MENU.F = {...target}; MENU.V = {} }
   const F = MENU.F, w = MENU.mode == 'cust' ? 4.2 : 3.2;
   for (const k in target) spring(F, k, target[k], w, dt);
@@ -218,7 +219,10 @@ function menuCam(dt) {
   /* camera on its own orbit around the person */
   const a = menuYaw0 + F.yaw, f = [sin(a) * cos(F.pitch), sin(F.pitch), cos(a) * cos(F.pitch)];
   const hF = hOf(F.hk), Fy = F.y * hF, Fd = F.d * hF;
-  const T = add(c.pos, [0, Fy, 0]);
+  let T = add(c.pos, [0, Fy, 0]);
+  /* a close frame on a part that moves (a hand): the camera goes with it, softly */
+  const part = c.rig && c.rig.w && c.rig.w[FRAMES.gloves.at];
+  if (part && F.at > .002) { MENU.at = MENU.at ? MENU.at.map((v, i) => damp(v, part[i], 5, dt)) : [...part]; T = mix3(T, MENU.at, F.at) } else MENU.at = null;
   let cam = madd(T, f, Fd);
   cam[1] += sin(T0 * .45) * .01;
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .25);
