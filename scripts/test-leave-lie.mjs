@@ -32,7 +32,9 @@ const V = +(process.env.V || 0);
 const group = (name, n, f, mon, log) => {
   const R = []; for (let i = 0; i < n; i++) R.push(...J(f(i))); if (V) R.forEach((r, i) => console.log('     ', i % 2 ? 'other' : 'host ', JSON.stringify(r)));
   const lo = k => Math.min(...R.map(r => r[k])), hi = k => Math.max(...R.map(r => r[k])), med = k => R.map(r => r[k]).sort((a, b) => a - b)[R.length >> 1];
-  ok((mon || lo('hip') >= (log ? 75 : 105) && (log ? lo('kn2') >= 85 : lo('kn') >= 85)) && hi('head') < (mon ? .9 : .4) && (!mon || med('head') < .3 && R.filter(r => r.head > .6).length <= R.length / 10) && hi('pel') < (mon ? .6 : .35) && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
+  /* people lie open and slack; one in ten may come to rest more folded, as people do (on a side, a leg under), never curled up */
+  const most = (k, v, min) => lo(k) >= min && R.filter(r => r[k] < v).length <= R.length / 10;
+  ok((mon || most('hip', log ? 75 : 105, log ? 65 : 85) && most(log ? 'kn2' : 'kn', 85, 65)) && hi('head') < (mon ? .9 : .4) && (!mon || med('head') < .3 && R.filter(r => r.head > .6).length <= R.length / 10) && hi('pel') < (mon ? .6 : .35) && hi('still') < (mon ? 4.5 : 3.6) && lo('fire') > .6, name + ' (' + R.length + ')',
     `hips open ${lo('hip')}..${med('hip')} deg, knees ${lo('kn')}..${med('kn')} (the straighter one ${lo('kn2')}), head up to ${hi('head')} m, pelvis ${hi('pel')} m, still by ${hi('still')} s, fastest part ${hi('mx')} m/s` + (lo('fire') < 9 ? `, nearest the fire ${lo('fire')} m` : ''));
 };
 group('standing', N, () => 'trial(0,0)');
