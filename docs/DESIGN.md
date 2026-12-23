@@ -418,3 +418,8 @@ sees it kick out and spring away; nothing happens to either. Every night has its
   The service worker caches them. Keep them compact (GLB, KTX2/WebP, Ogg). Only use assets with a license that allows this (CC0 preferred),
   and record the source and license in `assets/CREDITS.md`.
 - Performance target: 60 fps on a mid-range laptop at the default quality, and playable on phones at low quality.
+
+## What looks open is open (owner message 139)
+Every opening a person can see and would fit through, they can walk through: doorways over their whole width, holes where boards are gone (BARN_HOLES in
+02-meshes: the drawing, the collision, blows and voices read one list). A gap too narrow for a person is drawn clearly too narrow. test-gaps measures the drawn
+walls and walks people through; new buildings must pass it.
