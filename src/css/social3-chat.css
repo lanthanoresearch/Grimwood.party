@@ -34,6 +34,12 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 #chB .badge,#chT .badge{top:-7px;right:-7px}
 #chT{position:fixed;right:calc(14px + var(--sr) + 56px);top:calc(12px + var(--st));z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #chT svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* with a keyboard or a controller: a small sign with its key, only while something new waits */
+#chT.kb{right:calc(16px + var(--sr));width:auto;height:38px;padding:0 12px;display:flex;align-items:center;gap:9px;pointer-events:none}#chT.kb[hidden]{display:none}
+#chT.kb kbd{font:600 var(--fs-xs)/1 var(--sans);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:3px;padding:3px 7px}
+#chT.new svg{animation:chRing .6s ease 2}
+@keyframes chRing{0%,100%{transform:none}20%{transform:rotate(-13deg)}45%{transform:rotate(11deg)}70%{transform:rotate(-6deg)}}
+html.calm #chT.new svg{animation:none}
 /* the mic: hold to talk (or tap to mute an open mic). In the top bar beside the chat button, away from the
    movement and action buttons on the right (a held button there was too easy to confuse with them) */
 .vb{position:fixed;right:calc(14px + var(--sr) + 66px + var(--hit));top:calc(12px + var(--st));z-index:3;display:flex;align-items:center;gap:6px;height:var(--hit);padding:0 14px 0 10px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none;transition:background .12s,border-color .12s,box-shadow .12s}
@@ -46,7 +52,7 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
 .vt p{display:flex;align-items:center;gap:7px;margin:0;font:600 var(--fs-s)/1 var(--sans);color:var(--ink);text-shadow:0 1px 3px #000,0 0 10px #000;animation:chIn .15s ease both}
 .vt svg{width:15px;height:15px;fill:none;stroke:var(--em2);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(232,105,43,.8))}
-.vt p.me{color:var(--dim)}.vt p.dead svg{stroke:#9fb6c9;filter:none}
+.vt p.me{color:var(--dim)}
 /* the panel */
 .chp{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:12;display:grid;grid-template-rows:auto minmax(0,1fr);background:linear-gradient(180deg,#0f100d,#080a08);border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) 16px;animation:chpIn .24s cubic-bezier(.2,.7,.2,1) both;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 @keyframes chpIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
