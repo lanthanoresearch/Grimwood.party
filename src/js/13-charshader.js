@@ -53,7 +53,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform vec2 uEnds;/* x 1: the body's own boots are left off, the leg ends y above them (14g-feet) */uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -79,6 +79,7 @@ void main(){
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
+ if(uKind==0&&uEnds.x>.5&&vA.z*FU>-uEnds.y&&vL.z+vL.w>.5)discard;
  /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */
  if(uKind==1){int Mk=int(vM.x*255.+.5);
   if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}
@@ -220,6 +221,7 @@ void main(){
       cross the outside by a hair: its back, seen from outside, is ripstop too, so no foil glints through */
    if(gl_FrontFacing==(vM.z<.9)){float rs=max(step(.93,fract(p.x*80.+p.z*80.)),step(.93,fract(p.y*80.)));A=vec3(.048,.054,.03)*(.75+.4*f)*(1.-.18*rs);R=.74;sp=.05;g=nz3(p*vec3(40.,15.,40.))*.6;}
    else{float cr=fb(p*60.);A=vec3(.15,.15,.16)*(.7+.4*cr);g=nz3(p*140.)*1.5;R=.12;sp=.8;}}
+  ${shoeGLSL()}${gloveGLSL()}
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kf=FD(1500.),kn=sin(vD.x*43.98+sin(vD.y*420.)*.9*kf)*.5*FD(420.)+.5,rw=mix(.5,smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.)),kf);
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}}

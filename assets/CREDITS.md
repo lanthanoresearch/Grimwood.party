@@ -15,6 +15,9 @@ Baked by `scripts/human/bake_human.py` from these sources (fetched by `scripts/h
 | High-poly eye proxy (`data/eyes/high-poly`) | same | CC0 1.0 |
 | UV region masks (lips, eyelids, ears, nails, face) used only to bake region fields | MPFB2, https://github.com/makehumancommunity/mpfb2 (`src/mpfb/data/textures`) | CC0 1.0 (LICENSE.ASSETS.md) |
 
+`assets/models/feet.bin` (bare feet, and the shoes' and gloves' region fields that follow them) is baked by the same script
+from the same base body mesh, weights and shape targets: MakeHuman, CC0 1.0.
+
 The game uses no textures from these sources: skin, eyes, hair and clothing are drawn procedurally
 in the character shader from the baked region fields. Everything else in the game (monster, kit,
 world) is generated in code.

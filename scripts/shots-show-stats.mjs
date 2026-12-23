@@ -50,7 +50,7 @@ await E(`window.__look = tab => {
   return JSON.stringify({bad, least, room: [round(w), round(h)]});
 };
 /* the biggest marks there can be: from a plain person to one with everything on, and back */
-window.__full = () => cleanAp({sp: 5, str: 5, ey: 1, tg: 0, sta: 0, ft: 1, b: 1, h: 1.08, ol: 2, sh: 1, hat: 6, f: 6, sc: 1, st: 6, sg: 2, so: 2});0`);
+window.__full = () => cleanAp({sp: 5, str: 5, ey: 1, tg: 0, sta: 0, ft: 1, b: 1, h: 1.08, ol: 2, sh: 1, hat: 6, f: 6, sc: 1, hp: 2, sg: 2, bp: 1});0`);
 let n = 0; const note = (at, r) => { n++; const o = JSON.parse(r); for (const x of new Set(o.bad)) { bad.push(at + ': ' + x); console.log('   ', at, x) } return o };
 for (const [name, w, h] of SCREENS) for (const txt of arg('txt', '') ? [+arg('txt')] : [1, 2]) {
   await p.setViewportSize({width: w, height: h});
@@ -58,13 +58,11 @@ for (const [name, w, h] of SCREENS) for (const txt of arg('txt', '') ? [+arg('tx
   let o;
   for (const t of JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`))) {
     await E(`document.querySelector('#ctabs [data-v=${t}]').click();0`);
-    const subs = +await E(`document.querySelectorAll('.csubs button').length`);
-    for (let s = 0; s < Math.max(1, subs); s++) {
-      if (subs) await E(`document.querySelectorAll('.csubs button')[${s}].click();0`);
-      const at = `${name}-t${txt}-${t}${s || ''}`;
+    {
+      const at = `${name}-t${txt}-${t}`;
       o = note(at, await E(`setAp(cleanAp({}));__look()`));
       for (const u of ['met', 'imp']) { note(at + ' every mark ' + u, await E(`S.units='${u}';setAp(cleanAp({}));setAp(__full());__look()`)); note(at + ' every mark back ' + u, await E(`setAp(cleanAp({st:5,sg:1}));setAp(cleanAp({}));__look()`)) }
-      if (PICS) { await wait(300); if (t == 'body') await E(`G.ents=__me;0`); await E(`setAp(cleanAp({}));setAp(${t == 'kit' ? `cleanAp({st:5})` : t == 'clothing' ? `cleanAp({ol:2,hat:${s == 1 ? 5 : 0},sh:1})` : t == 'feats' ? `cleanAp({sp:4,ey:0})` : `cleanAp({b:.6})`});0`); await wait(350); t == 'body' ? await draw(at) : await p.screenshot({path: `${out}/${at}.png`}); await E(`G.ents=[];0`) }
+      if (PICS) { await wait(300); if (t == 'body') await E(`G.ents=__me;0`); await E(`setAp(cleanAp({}));setAp(${t == 'held' ? `cleanAp({hp:1})` : t == 'over' ? `cleanAp({op:1})` : t == 'head' ? `cleanAp({hat:5})` : t == 'feet' ? `cleanAp({sh:1})` : `cleanAp({b:.6})`});0`); await wait(350); t == 'body' ? await draw(at) : await p.screenshot({path: `${out}/${at}.png`}); await E(`G.ents=[];0`) }
     }
   }
   console.log(`${name} (${w} x ${h}) text ${txt}: letters ${o.least.toFixed(1)} px, ${o.room.join(' x ')} left for the person`);

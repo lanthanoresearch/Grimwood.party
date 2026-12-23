@@ -62,7 +62,7 @@ function aiWillGive(h, r, sl) {
   const light = sl == 'lt';
   /* how much they need it, how much I do */
   const need = light ? (r.lt ? .2 : .9) : (r.tool ? .1 : .55);
-  const mine = light ? (h.nvg ? .25 : hunters().some(o => o !== h && o !== r && alive(o) && o.lt && dist(o.pos, h.pos) < 8) ? .45 : .75)
+  const mine = light ? (gogOn(h) ? .25 : hunters().some(o => o !== h && o !== r && alive(o) && o.lt && dist(o.pos, h.pos) < 8) ? .45 : .75)
                      : (h.tool && h.tool.ammo > 0 ? .8 : .5);
   const hurt = injuryOf(r) > injuryOf(h) + .25 ? .15 : 0;
   const p = clamp(.35 + .55 * need - .5 * mine + .3 * (A.loyal ?? .5) + hurt - .7 * danger, .03, .95);

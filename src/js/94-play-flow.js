@@ -9,7 +9,7 @@
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
 const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars']]],
   ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches']]],
-  ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Utility', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['decoy', 'Heat decoys']]]];
+  ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Utility', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['thg', 'Heat vision goggles'], ['decoy', 'Heat decoys']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
@@ -889,7 +889,7 @@ function advSum(c, o) {
      a monster played by a person too, unlike the AI monster row above it */
   const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
   $('toughH').textContent = `${L} life: about ${ceil(L / MON_GUN.revolver)} revolver shots or ${ceil(L / MON_MELEE.axe)} axe blows, whoever plays it. AI monster sets only how well the AI plays.`;
-  $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.mnv === false ? 'no heat sight' : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Power items: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.mnv === false ? 'no heat sight' : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
 const ADV_KEYS = ['amt', 'obj', 'hard', 'comp', 'dark', 'wx', 'tough', 'ammo', 'kit'];

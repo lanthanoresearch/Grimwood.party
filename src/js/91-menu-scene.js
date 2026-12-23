@@ -27,7 +27,7 @@ function menuScene() {
   menuR = REGL.filter(r => r.t == 'lamp').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z))[0];
   const c = mkHunter({id: 98, ap: ME.ap, name: ''});
   c.pos = menuAt(-1.0, 3.0); menuYaw0 = menuR.yaw + .12; c.yaw = c.look = menuYaw0;
-  menuEquip(c, ME.ap.st, true);
+  menuEquip(c, c.ap.st, true);
   const m = mkMonster({id: 99, pos: menuAt(-9, -16), yaw: menuR.yaw});
   m.eye = 0;
   G.ents = [m, c]; G.gibs = [];
@@ -47,7 +47,7 @@ function menuEquip(c, st, now) {
   menuHeadGear(c);
   refreshHold(c);
 }
-function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; c.nvg = g == 1 ? {id: 9003, k: 'nvg'} : null; c.helm = g == 2 ? {id: 9004, k: 'helm'} : null; /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0} }
+function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0} }
 const handOf = (c, k) => k == 'torch' || k == 'flashlight' ? 0 : k == 'none' ? -1 : 1;
 /* hand to the hip, let go, take the next thing, bring it up; a torch is lit once it is up */
 function menuSwapKit(st) {
@@ -146,6 +146,7 @@ const FRAMES = {
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
+  belt: {y: .98, fit: 1.15, yaw: .75, pitch: .06, dof: 1},
 };
 /* the free part of the screen (not under a panel), in CSS pixels */
 /* where a panel will be once its slide-in has finished: its box without the animated translation, so the camera
@@ -168,9 +169,11 @@ function menuFree() {
   }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
-  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel'));
+  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel')), t = restRect($('thing'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }
-  if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .5 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
+  if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .3 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
+  /* on an upright phone the card of the thing you picked stands at your person's side */
+  if (t.width && t.right < W * .5 && t.bottom <= y1 + 1) x0 = max(x0, t.right);
   MENU.free = {x0, x1, y0: y0 + 8, y1: y1 - 8}; MENU.freeT = T0 + .4;
   return MENU.free;
 }

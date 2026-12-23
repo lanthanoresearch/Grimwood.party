@@ -329,7 +329,7 @@ function nearFire(p, R, lit = 1) {
    by a fire it goes in under twenty seconds */
 const coldRate = (w, dt) => w == 2 ? -dt / 18 : dt / (w ? 900 : 360);
 function coldStep(h, dt) {
-  const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt), 0, 1.25);
+  const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt) * (w == 2 ? 1 : coldK(h)), 0, 1.25);
   if (h.cold >= 1 && h.state != 'dead') { h.life -= .45 * dt; h.hurtT = G.t; if (h.life <= 0) killH(h, 'cold') }
 }
 /* this page: the frost at the edges of the view, and a word now and then (from your own person, as the host keeps it,
@@ -337,7 +337,7 @@ function coldStep(h, dt) {
 function coldFx(dt) {
   const el_ = document.getElementById('frost'), me = G.me, on = modeOf().cold && me && !me.mon && alive(me) && G.phase == 'play' && !G.winner;
   if (!on) { if (el_) el_.style.opacity = 0; return }
-  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + coldRate(w, dt), 0, 1.25) }
+  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + coldRate(w, dt) * (w == 2 ? 1 : coldK(me)), 0, 1.25) }
   let f = el_; if (!f) { f = document.createElement('div'); f.id = 'frost'; document.body.append(f) }
   const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
   const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;

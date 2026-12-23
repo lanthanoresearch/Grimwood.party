@@ -159,7 +159,7 @@ function achLook(N, me, t) {
   if (lt && lt.lit) N.lit = 1;
   if (lt || tl) N.held = 1;
   for (const it of [lt, tl]) if (it && it.k) { achMark('items', it.k); if (it.k == 'shotgun') achGet('e_gun'); if (it.k == 'lamp') N.lamp = 1 }
-  if (me.nvg) { achMark('items', 'nvg'); achGet('e_nvg') }
+  if (me.nvg) { achMark('items', me.nvg.k); if (me.nvg.k == 'nvg') achGet('e_nvg') }
   if (me.helm) { achMark('items', 'helm'); achGet('e_helm') }
   if (me.brb) achGet('e_branch');
   /* places: once a second is enough */

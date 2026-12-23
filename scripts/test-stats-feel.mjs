@@ -49,8 +49,8 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
 }
 if ('computer'.includes(only)) {
   const {b, c, p, E, draw} = await open(1280, 720, false);
-  await E(`ME.ap=cleanAp({st:0});openCust('kit');0`); await p.waitForTimeout(900); await draw();
-  await E(`setAp({...ME.ap,st:1});clearTimeout(STP.settle);0`); await p.waitForTimeout(900);
+  await E(`ME.ap=cleanAp({});openCust('feet');0`); await p.waitForTimeout(900); await draw();
+  await E(`setAp({...ME.ap,sh:1});clearTimeout(STP.settle);0`); await p.waitForTimeout(900);
   /* the moment the marks go: what each bar shows as solid, frame by frame */
   const solid = `JSON.stringify([...document.querySelectorAll('.st')].filter(r=>{const q=r.querySelector('.sb1'),cs=getComputedStyle(q);return parseFloat(cs.opacity)>.02&&q.getBoundingClientRect().width>2&&!q.classList.contains('gone')&&!r.matches('.good')}).map(r=>r.dataset.k))`;
   await p.locator('#spanel').screenshot({path: `${out}/fade-0-marked.png`});
@@ -61,9 +61,10 @@ if ('computer'.includes(only)) {
   }
   await E(`for(const a of document.getAnimations())if(a instanceof CSSTransition)a.finish();0`); ok(!+await E(`[...document.querySelectorAll('.sb1,.std')].filter(e=>getComputedStyle(e).opacity>0).length`), 'nothing of the marks is left after it');
   await E(`statsTidy();0`); await p.locator('#spanel').screenshot({path: `${out}/fade-end.png`});
-  for (const [st, k] of [[5, 'revolver'], [6, 'shotgun']]) {
-    await E(`setAp({...ME.ap,st:${st}});0`); const s = JSON.parse(await E(shown));
-    ok(+s.hit == +await E(`MON_MELEE.${k}`) && +s.shot == +await E(`MON_GUN.${k}`), `${k}: Hit ${s.hit} is the empty gun's blow, Gun hit ${s.shot} the loaded one's`);
+  await E(`custGo('held');0`);
+  for (const [hp, k] of [[1, 'revolver'], [2, 'shotgun']]) {
+    await E(`setAp({...ME.ap,hp:${hp}});0`); const s = JSON.parse(await E(`JSON.stringify([$('thN').textContent,...[...$('thR').children].map(r=>r.dataset.k+' '+r.children[1].textContent)])`));
+    ok(s[0].toLowerCase() == k && s.includes('dmg ' + await E(`MON_GUN.${k}`)), `${k}: its card says ${s.join(', ')}`);
   }
   await p.waitForTimeout(400); await p.screenshot({path: `${out}/desk-shotgun.png`});
   await p.keyboard.press('Tab'); await E(`document.querySelector('#ctabs [aria-selected=true]').focus();0`); await p.waitForTimeout(200); await p.locator('.ctabs').screenshot({path: `${out}/tab-focus.png`});

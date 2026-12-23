@@ -97,6 +97,7 @@ async function buildCharacters(tick) {
   await tick('Waking people', .55);
   const buf = await loadBin('assets/models/human.bin' + (location.protocol == 'file:' ? '' : '?v=' + HUMVER), f => { $('lt').textContent = 'Waking people ' + round(f * 100) + '%' });
   parseHuman(buf);
+  parseFeet(await loadBin('assets/models/feet.bin' + (location.protocol == 'file:' ? '' : '?v=' + HUMVER)));   // (14g-feet)
   const low = Q === QUAL.low ? 'LOWQ' : '';
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
   kitReset();
@@ -138,7 +139,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     if (main) setU(P, {uRw: wxBody(e)});
     if (e.mon) { drawMonster(e, P, main, d); continue }
-    const A = e.ap || AP0, fem = A.sx ? 1 : 0;
+    const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
     if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
@@ -147,10 +148,21 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (main && Q === QUAL.low) lod = max(lod, 1);
     /* what is worn, and the body without the parts it covers (14d-cover): always together, so skin is never drawn under
        cloth. Someone with a lost limb, torn or in pieces also gets the inside of the covered parts (never their outside) */
+    const ends = main || d < 14 ? feetOf(A, main && d < (hq ? 7 : 3.5)) : null;   // the feet in what they wear (14g-feet)
     const near = d < (hq ? 9 : 6), hurt = e.only >= 0 || e.gib && e.gib != 'wipe' || e.headless || e.torn || (e.cut && e.cut.some(x => x)), wn = wornFor(e, A, near);
     if (wn && wn.b) lod = clamp(lod, wn.b.l0, wn.b.l1);
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
+    const glove = A.gl && (main || d < 9) ? gloveOf(A, lod) : null;
+    const mesh = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
+    const feet = () => {
+      if (glove && glove.n) { setU(P, {uKind: 1}); mesh(glove); setU(P, {uKind: 0}) }
+      if (!ends) return;
+      mesh(ends.skin); if (ends.shoe) { setU(P, {uKind: 1}); mesh(ends.shoe); setU(P, {uKind: 0}) } };
     const body = () => {
+      feet(); if (ends) setU(P, {uEnds: [1, ends.cut]});
+      bodyIn(); if (ends) setU(P, {uEnds: [0, 0]});
+    };
+    const bodyIn = () => {
       if (!wn || !wn.b) { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; return }
       const L = wn.b.lods[lod], I = wn.b.inner[lod]; gl.bindVertexArray(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;
       if (hurt && main && I[1]) { const c = gl.isEnabled(gl.CULL_FACE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, I[1], gl.UNSIGNED_SHORT, I[0] * 2); gl.cullFace(gl.BACK); if (!c) gl.disable(gl.CULL_FACE) }

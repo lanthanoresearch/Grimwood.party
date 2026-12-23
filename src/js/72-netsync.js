@@ -429,7 +429,7 @@ function nsHunMove(e, I, dt) {
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run) * soreK(e);
   const mvY = want ? atan2(wx, wz) : e.yaw, vv = hypot(e.vel[0], e.vel[2]), look = I.yaw ?? e.look;
   if (I.fp && !e.act) e.yaw = dampA(e.yaw, look, 11, dt);
   else if (want && !aim && !(e.anim && e.anim.n != 'shot') && !e.act) e.yaw = dampA(e.yaw, vv > .5 ? atan2(e.vel[0], e.vel[2]) : mvY, vv > .5 ? 6.5 : 3.6, dt);

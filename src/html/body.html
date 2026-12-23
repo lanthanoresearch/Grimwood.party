@@ -42,11 +42,15 @@
    <div class="ctabs" id="ctabs" role="tablist"></div>
    <div class="cbody" id="cbody"></div>
   </div>
+  <!-- two parts, never mixed: you, and the thing you have picked (93c-thing-card) -->
+  <div class="sside" id="sside">
   <aside class="spanel" id="spanel" aria-label="Your stats">
-   <h3>Your stats</h3>
+   <h3>You</h3>
    <div id="stats"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
+  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><h3 id="thN"></h3><dl id="thR"></dl></section>
+  </div>
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
 </main>
@@ -166,7 +170,7 @@
     <button class="tog" id="tFF">Friendly fire<i></i></button>
     <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
     <button class="tog" id="tMnv">The monster can see heat<i></i></button>
-    <div class="f"><span>What people start with</span><div class="seg" id="sKit"><button data-v="0">Anything</button><button data-v="1">No guns</button><button data-v="2">Basics</button><button data-v="3">Torch only</button></div></div>
+    <div class="f"><span>Power items people bring</span><div class="seg" id="sKit"><button data-v="0">All</button><button data-v="1">No guns</button><button data-v="2">Clothes only</button><button data-v="3">None</button></div></div>
    </section>
    <section class="osec"><h3>Things to find</h3>
     <div class="f"><span>How many</span><div class="seg" id="sAmt"><button data-v="0">Few</button><button data-v="1">Normal</button><button data-v="2">Plenty</button><button data-v="3">Loads</button></div></div>

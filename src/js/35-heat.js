@@ -87,7 +87,7 @@ void main(){
  float h;
  if(uKind==2)h=.5+.08*head;/* the creature: warm-blooded, not as hot as a person */
  else if(uKind==1){int Mk=int(vM.x*255.+.5);/* hats, masks, scarves: warm through; outfits (14b-outfit) hold heat in by kind */
-  h=Mk<16?.42:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
+  h=Mk<16?.42:Mk==26?.44:Mk==29?.5:Mk==31?.36:Mk==32?.4:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
  else{const float FU=${HUMF.toFixed(4)};float fJ=vA.x*FU,fP=vA.y*FU,fB=vA.z*FU,fS=vA.w*FU,fBe=vB.x*FU,fC=vB.z*FU;int M=int(vM.x*255.+.5);
   h=1.;/* bare skin */
   if(M==1)h=1.;else if(M>1)h=.6;
@@ -181,7 +181,7 @@ function heatSprites(S, push) {
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
 function heatPass(S, R, VP, hsO, hsN) {
   if (!PR.chH) PR.chH = prog(charVS(CHNB), heatFS());
-  if (!(S.post.sense > 0)) return;
+  if (!(S.post.sense > 0) && !(S.post.th > 0)) return;
   const W = R.w >> 1, H = R.h >> 1, cam = S.cam;
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.mkf); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
@@ -207,10 +207,10 @@ const MSI = {glare: 0, gain: 0, vis: new Map(), t: 0};
 function irBeams(LC, parts, cam) {
   MSI.ir = 0;
   const me = G.me; if (!me || (G.phase != 'play' && G.phase != 'over')) return;
-  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : me.nvg ? 1 : 0;
+  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : gogOn(me) == 'nvg' ? 1 : 0;
   if (k < .02) return;
   for (const e of hunters()) {
-    const W = e.rig && e.rig.w; if (!e.nvg || !alive(e) || e.headless || !W || !W.hea) continue;
+    const W = e.rig && e.rig.w; if (gogOn(e) != 'nvg' || !alive(e) || e.headless || !W || !W.hea) continue;
     const f = m3v(W.Rh, [0, 0, 1]), p = add(W.hea, m3v(W.Rh, [0, .118, .135])), d = dist(cam, p);
     if (d > 140) continue;
     MSI.ir++;

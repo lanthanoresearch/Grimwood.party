@@ -16,7 +16,7 @@ const OUTF = {near: new Map(), far: new Map(), jobs: new Map(), F: null, dl: Inf
 /* building in slices: a builder yields when its slice of the frame is used up (built all at once, dl is Infinity) */
 const outLate = () => performance.now() > OUTF.dl;
 /* what changes the shape of an outfit (colours do not: they are uniforms) */
-const outfitKey = A => [A.ol | 0, A.sc ? 1 : 0, (A.ol | 0) == 2 && !(A.hat | 0) ? 1 : 0].join();
+const outfitKey = A => [A.ol | 0, A.sc ? 1 : 0, ghHood(A) ? 1 : 0].join();
 const hasOutfit = A => !!((A.ol | 0) || A.sc);
 
 /* ---------- facts about each vertex of the body, worked out once ---------- */
@@ -669,8 +669,8 @@ function* outfitGen(A, fine) {
     /* without a hat, a hood over the whole head and the ears, open only round the face */
     /* (by place and not only by which way it faces, or bits of hood lined the nostrils and the corners of the eyes) */
     const face = i => y(i) > 1.54 && y(i) < 1.745 && abs(F.P[i * 3]) < .066 && (nz(i) > .2 || F.P[i * 3 + 2] > .03);
-    const crown = i => !(A.hat | 0) && (F.head[i] > .5 || F.neck[i] > .3) && y(i) > 1.5 && !face(i) && F.hand[i] < .1;
-    const cov = i => (jac(i) || (A.hat | 0) && y(i) > 1.4 && y(i) < 1.535 || F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < .1 && (F.head[i] < .3 || y(i) < 1.535) && F.fB[i] < .004;
+    const crown = i => ghHood(A) && (F.head[i] > .5 || F.neck[i] > .3) && y(i) > 1.5 && !face(i) && F.hand[i] < .1;
+    const cov = i => (jac(i) || !ghHood(A) && y(i) > 1.4 && y(i) < 1.535 || F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < .1 && (F.head[i] < .3 || y(i) < 1.535) && F.fB[i] < .004;
     yield* bodyLayer(o, F, tris, i => cov(i) ? .008 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
     yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137,
       !A.sc ? null : p => { const a = atan2(p[0], p[2]); return p[1] > 1.41 && p[1] < 1.64 && hypot(p[0], p[2]) < .23 || p[1] > 1.06 && p[1] < 1.5 && (abs(a - .46) < .33 || abs(a + PI - .46) < .33) });
