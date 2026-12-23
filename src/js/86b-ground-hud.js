@@ -20,16 +20,16 @@ function groundHudEls() {
 }
 
 function groundHud(me) {
-  const g = me && G.phase == 'play' ? groundInfo(me) : null;
+  const g = me && G.phase == 'play' && !me.tb/* (still falling: nothing to read yet) */ ? groundInfo(me) : null;
   if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
   if (IN.st) IN.st = 0; INM.prone = 0;
   const key = TOUCH ? '' : DEV == 'pad' ? padName(padMap().jump) : keyName(S.keys.jump);
   const how = TOUCH ? 'Tap Get up' : 'Press ' + key + ' to get up';
-  let t = 'On the ground', s = '', bar = -1, can = 1;
+  let t = me.wL != null && me.wd > .25 ? 'In the water' : 'On the ground', s = '', bar = -1, can = 1;
   switch (g.k) {
-    case 'fall': s = ''; can = 0; break;
+    case 'fall': s = me.wcar ? 'The current has you' : ''; can = 0; break;
     case 'wait': s = 'Getting your breath back'; bar = g.u; break;
     case 'early': s = 'Not yet. You are still winded'; can = 0; break;
     case 'ready': s = how; break;

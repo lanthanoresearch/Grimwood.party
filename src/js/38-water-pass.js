@@ -96,28 +96,31 @@ function buildWater() {
 
 /* ---- spray ---- */
 const SPRAY = [];
+/* water thrown up: a ring of fine drops, most of them small and slow, a few that go high, in clumps the way a crown breaks
+   up; and a breath of mist over it that is gone in half a second */
 function sprayBurst(x, y, z, s, vx = 0, vz = 0) {
-  const n = min(160 - SPRAY.length, round(14 + 70 * s)), L = y;
+  const lo = Q === QUAL.low, cap = lo ? 140 : 460, n = min(cap - SPRAY.length, round((lo ? .4 : 1) * (12 + 120 * s))), L = y, r = .05 + .12 * sqrt(s), k = 5 + floor(random() * 4), a0 = random() * TAU;
   for (let i = 0; i < n; i++) {
-    const a = random() * TAU, up = (1.2 + random() * 3.2) * sqrt(s), out = .4 + random() * 2.2 * sqrt(s);
-    SPRAY.push({ p: [x + cos(a) * .1, y + .02, z + sin(a) * .1], v: [cos(a) * out + vx * .45, up, sin(a) * out + vz * .45], s: .006 + random() * .02 * (.5 + s), age: 0, life: 1.6, L });
+    const a = a0 + (floor(random() * k) + (random() - .5) * random() * 1.4) / k * TAU, q = random() ** 2, up = (.7 + q * 3.4) * sqrt(s) + .25, out = (.25 + random() * 1.5) * sqrt(s) * (1.1 - .5 * q);
+    SPRAY.push({ p: [x + cos(a) * r, y + .01, z + sin(a) * r], v: [cos(a) * out + vx * .4, up, sin(a) * out + vz * .4], s: .0022 + .0065 * random() ** 3 * (.6 + .5 * s), age: 0, life: 1.6, L });
   }
+  if (!lo && s > .12 && typeof part == 'function') for (let i = 0; i < 1 + 3 * s; i++) { const a = random() * TAU, c = [0, 1, 2].map(j => (env.amU || [.02, .03, .04])[j] * .5 + .004); part({ p: [x + cos(a) * r, y + .05, z + sin(a) * r], v: [cos(a) * .5 * sqrt(s) + vx * .3, .5 + .9 * random() * sqrt(s), sin(a) * .5 * sqrt(s) + vz * .3], g: 1.8, life: .45 + .3 * random(), s: .07 + .13 * s, gr: .7, t: 3, c: [...c, .3] }) }
 }
 function sprayStep(dt) {
   for (let i = SPRAY.length - 1; i >= 0; i--) {
     const d = SPRAY[i];
     d.age += dt; d.v[1] -= 9.81 * dt; const k = 1 - .25 * dt; d.v[0] *= k; d.v[2] *= k;
     d.p[0] += d.v[0] * dt; d.p[1] += d.v[1] * dt; d.p[2] += d.v[2] * dt;
-    if (d.p[1] < d.L && d.v[1] < 0) { if (d.s > .012 || random() < .3) waterDisturb(d.p[0], d.p[2], .05 + d.s * 4, .1); SPRAY.splice(i, 1); continue }
+    if (d.p[1] < d.L && d.v[1] < 0) { if (d.s > .006 && random() < .5 || random() < .08) waterDisturb(d.p[0], d.p[2], .05 + d.s * 8, .1); SPRAY.splice(i, 1); continue }
     if (d.age > d.life) SPRAY.splice(i, 1);
   }
 }
 const WSPV = `layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iV;uniform mat4 uVP;uniform vec3 uCam;out vec2 vU;out vec3 vW;
 void main(){vec3 vel=iV.xyz;vec3 f=normalize(uCam-iP.xyz);vec3 ax=vel-f*dot(vel,f);float l=length(ax);ax=l>1e-4?ax/l:vec3(0,1,0);vec3 sd=normalize(cross(ax,f));
- float len=iP.w*1.2+l*.022;vec3 P=iP.xyz+ax*aP.y*len+sd*aP.x*iP.w;vU=aP;vW=iP.xyz;gl_Position=uVP*vec4(P,1.);}`;
+ float len=iP.w*1.3+l*.0065;vec3 P=iP.xyz+ax*aP.y*len+sd*aP.x*iP.w;vU=aP;vW=iP.xyz;gl_Position=uVP*vec4(P,1.);}`;
 const WSPF = `in vec2 vU;in vec3 vW;out vec4 o;uniform vec3 uCam,uAmU,uSunC,uSunD;uniform int uNL;uniform vec4 uLP[8];uniform vec3 uLC[8];
-void main(){float r=length(vU);if(r>1.)discard;vec3 L=uAmU*2.+uSunC*.5;for(int i=0;i<uNL;i++){vec3 d=uLP[i].xyz-vW;float d2=dot(d,d);L+=uLC[i]/(d2+1.)*.5;}
- float a=smoothstep(1.,.3,r)*.55;o=vec4(L*a*vec3(.85,.9,.95),a*.4);}`;
+void main(){float r=length(vU);if(r>1.)discard;vec3 L=uAmU*.9+uSunC*.4;for(int i=0;i<uNL;i++){vec3 d=uLP[i].xyz-vW;float d2=dot(d,d);L+=uLC[i]/(d2+1.5)*.3;}
+ float a=smoothstep(1.,.2,r)*.6;o=vec4(L*a*vec3(.85,.9,.95),a*.4);}`;
 
 /* ---- the underwater view ---- */
 const WUND = `in vec2 v;out vec4 o;uniform sampler2D uSC,uSD,uSky,uSim;uniform mat4 uIVP;uniform vec3 uCam,uAmU,uSunC,uSunD;uniform float uL,uTime,uSkM;uniform vec4 uSP;uniform int uNL;uniform vec4 uLP[8];uniform vec3 uLC[8];

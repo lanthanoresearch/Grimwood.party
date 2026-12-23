@@ -1,8 +1,8 @@
 // Disconnecting and leaving a night (owner message 101), live: starts server/server.js on a random port and plays one
 // night with three real browser pages (a context each): Ada hosts (desktop), Bram plays on a phone, Cleo is the monster
 // (a second monster is an AI). No AI ever plays any of them. One by one, each way of going:
-//   1. Bram's phone locks (the page hidden): he freezes where he is; everyone sees "Bram", "Disconnected"; back on his
-//      pause screen he is there again.
+//   1. Bram's phone locks (the page hidden): he freezes where he is; everyone sees "Bram", "Disconnected"; back in
+//      sight he is straight in the night again (nothing pauses it), and on his pause screen he counts as there too.
 //   2. Bram's page freezes (no word at all): his person freezes within seconds, and is his again when it wakes.
 //   3. Cleo closes her tab (the monster): it stands frozen, still named Cleo; the others are told she disconnected.
 //   4. Bram reloads his page: his person stands frozen until he is back in it, exactly as it was.
@@ -94,8 +94,10 @@ try {
   ok(far(pos1, pos2) < .1 && await A.E(`${ent('Bram')}.state=='ok'`), 'he stands where he stopped (' + far(pos1, pos2).toFixed(2) + ' m in 8 s)');
   await noAI(A, 'phone locked');
   await hidden(B, false); await B.E(`window.__stop=0`);
-  await B.until(`paused`, 'Bram comes back to his pause screen');
-  await A.until(`!${ent('Bram')}.away`, 'on his pause screen: there again (standing still)', 60000);
+  await A.until(`!${ent('Bram')}.away`, 'back in sight: there again', 60000);
+  ok(await B.E(`!paused&&$('pause').hidden&&G.phase=='play'`), 'Bram is straight back in the night, no pause screen in the way');
+  await B.E(`togglePause(true)`); await sleep(4000);
+  ok(await A.E(`!${ent('Bram')}.away&&${ent('Bram')}.state=='ok'`), 'on his pause screen: still there (standing still)');
   await B.E(`togglePause(false)`); await B.until(`!G.me.afk&&!G.me.away`, 'Bram plays', 60000);
 
   log('--- 2. Bram\'s page freezes');

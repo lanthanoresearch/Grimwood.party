@@ -26,6 +26,7 @@ import {resolve, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-friends'); mkdirSync(out, {recursive: true});
 const PARTS = (process.argv[3] || '1,2,3,4,5,6').split(',').map(Number);
@@ -54,26 +55,29 @@ const UPRIGHT = {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: 
 async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   const ctx = await b.newContext(ctxOpt);
   if (extra.perm) await ctx.grantPermissions(['notifications'], {origin: url.slice(0, -1)});
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
-  await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"med"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
+  if (SLOW > 1) await p.addInitScript(() => { try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
+  await p.addInitScript(n => { window.__T = 1; try { if (!localStorage.getItem('gw_q')) localStorage.setItem('gw_q', '"med"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
   await p.goto(url + path);
-  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`);
   /* drive the game logic by hand (no frame loop under __T) */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
-  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  if (SLOW > 1) await E(`{const c0=ncCard;ncCard=o=>c0(o.ttl<3?o:{...o,ttl:(o.ttl||8)*${SLOW * 4}})}`);   // a card waits for a busy machine's screenshots and taps
+  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
   return {p, E, until, name};
 }
-const shot = async (P, n) => { await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
+const shot = async (P, n) => { if (process.env.SHOTS == '0') return;   /* SHOTS=0: only the checks (a screenshot can hold a page up for a minute on a busy machine) */
+  await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
 /* a page reloads (or Android throws the tab away): the same helpers again */
 const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
-const reload = async P => { const t = Date.now(); await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE); log('   ' + P.name + '\'s page reloaded in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s') };
+const reload = async P => { const t = Date.now(); await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE); log('   ' + P.name + '\'s page reloaded in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s') };
 const close = async (...Ps) => { for (const P of Ps) try { await P.p.context().close() } catch (e) {} };
 const card = (P, id) => P.E(`!!NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}))`);
 const clickCard = (P, id, label) => P.E(`(()=>{const n=NC.list.find(n=>n.id.startsWith(${JSON.stringify(id)}));if(!n)return 0;const b=[...n.el.querySelectorAll('.nca button')].find(b=>b.textContent==${JSON.stringify(label)});b&&b.click();return !!b})()`);
@@ -118,7 +122,7 @@ async function part1() {
   await B.until(`FR.fr.some(f=>f.name=='Ada'&&f.st=='lobby'&&f.code==${JSON.stringify(code)})`, 'Bram sees Ada in a lobby, with the code (a code-only game: friends can still join)');
   await B.E(`frOpen()`); await sleep(400);
   await shot(B, '04-panel-presence-phone');
-  ok(await B.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Ada/.test(r.textContent)&&/In a lobby/.test(r.textContent)&&r.querySelector('.go'))`), 'Ada\'s row: In a lobby, with Join');
+  ok(await B.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Ada/.test(r.textContent)&&/In.a.lobby/.test(r.textContent)&&r.querySelector('.go'))`), 'Ada\'s row: In a lobby, with Join');
   await B.E(`frClose()`);
   /* an invite: Ada, in her lobby, invites Bram from the panel */
   await A.E(`$('bInv').click()`); await A.until(`!$('fr').hidden`, 'Invite friends opens the panel');
@@ -180,7 +184,7 @@ async function part2() {
   ok(await A.E(`LB.players.length`) == 3, 'the party is all there: 3 in the lobby');
   await shot(C, '09-back-in-lobby-phone');
   /* the page reloads (or Android throws the tab away): straight back into the party */
-  await C.p.reload(); await C.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await C.p.evaluate(() => window.__ready);
+  await C.p.reload(); await C.p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW}); await C.p.evaluate(() => window.__ready);
   await C.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in&&LB.code==${JSON.stringify(code)}`, 'Cleo reloads the page in the lobby: she is back in the party by herself', 40000);
   await A.until(`LB.players.length==3&&LB.players.some(p=>p.name=='Cleo')`, 'and the host lists her again');
   /* a member leaves on their own */
@@ -260,11 +264,19 @@ async function part4() {
   let N = await push({k: 'inv', n: 'Bram', c: 'ABCD', id: 'u1', ff: true});
   const inv = N.find(n => n.tag == 'invABCD');
   ok(inv && inv.title == 'Bram invited you' && /ABCD/.test(inv.body) && inv.actions[0] == 'Join' && inv.data.url == './?join=ABCD', 'an invite: "Bram invited you", with Join: ' + JSON.stringify(inv));
+  N = await push({k: 'inv', n: 'Bram', c: 'EFGH', id: 'u1', ff: true, gn: 'Night owls', h: 'Dov', o: 1});
+  const io = N.find(n => n.tag == 'invEFGH');
+  ok(io && /Night owls, hosted by Dov/.test(io.body) && !/EFGH/.test(io.body) && io.data.url == './?join=EFGH', 'an invite into an open game: its name and host, no code: ' + (io && io.body));
+  /* a friend's own game that nobody named: no name is repeated, nothing says "hosted by" twice */
+  N = await push({k: 'inv', n: 'Bram', c: 'JKLM', id: 'u1', ff: true, h: 'Bram', own: 1, o: 1});
+  const iu = N.find(n => n.tag == 'invJKLM'); ok(iu && iu.body == 'Tap to join their game.', 'an invite into their own unnamed game: ' + (iu && iu.body));
+  N = await push({k: 'play', n: 'Bram', c: 'NPQR', id: 'u1', g: 'lobby', h: 'Bram', own: 1});
+  const pu = N.find(n => n.tag == 'playNPQR'); ok(pu && pu.title == 'Bram opened a game' && pu.body == 'Join before the night starts.', 'a friend opening one: ' + (pu && pu.title + ' / ' + pu.body));
   N = await push({k: 'req', n: 'fuckface', id: 'u2', ff: true});
   const rq = N.find(n => n.tag == 'requ2');
   ok(rq && !/fuck/i.test(rq.title) && / wants to be friends$/.test(rq.title) && rq.actions[0] == 'Accept', 'a request from a rude name: the name is filtered: ' + (rq && rq.title));
   N = await push({k: 'play', n: 'Cleo', c: 'WXYZ', id: 'u3', g: 'lobby'});
-  ok(N.some(n => n.title == 'Cleo opened a lobby'), '"Cleo opened a lobby"');
+  ok(N.some(n => n.title == 'Cleo is in a lobby' && n.tag == 'playWXYZ'), '"Cleo is in a lobby" (one notification per game)');
   N = await push({k: 'on', n: 'Dov', id: 'u4'});
   ok(N.some(n => n.title == 'Dov is online' && n.data.url == './?fr=1'), '"Dov is online", opening the Friends panel');
   ok(await sw.evaluate(async () => (await self.registration.getNotifications()).every(n => /icons\/badge-96\.png/.test(n.badge))), 'every notification has the status-bar badge');
@@ -328,8 +340,8 @@ async function part6() {
   ok(await D.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Invited you/.test(r.textContent)&&r.querySelector('.go'))`), 'the panel has the invite with Join');
   await D.E(`frClose();togglePause(false)`);
   /* time: a card waits while the pointer is on it, and goes in calm mode too (no animations) */
-  await A.E(`document.documentElement.classList.add('calm');ncCard({id:'t1',k:'yes',title:'One',ttl:1.5});ncCard({id:'t2',k:'req',title:'Two',acts:[['Accept','big',()=>{}]],ttl:1.5})`);
-  await sleep(300); await A.p.hover('.ncard[data-id=t2]'); await sleep(2600);
+  await A.E(`document.documentElement.classList.add('calm');for(const n of [...NC.list])ncDrop(n.id);ncCard({id:'t1',k:'yes',title:'One',ttl:1.5});ncCard({id:'t2',k:'req',title:'Two',acts:[['Accept','big',()=>{}]],ttl:1.5})`);
+  await sleep(300); await A.p.hover('.ncard[data-id=t2]'); await sleep(2600); await A.until(`!NC.list.some(n=>n.id=='t1')`, 'the card nobody points at goes', 10000);
   ok(await A.E(`NC.list.length==1&&NC.list[0].id=='t2'`), 'calm mode: a card goes when its time is up; the one under the pointer waits');
   await A.p.mouse.move(5, 700);
   await A.until(`!NC.list.length`, 'and goes once the pointer leaves', 6000);

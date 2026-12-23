@@ -1,0 +1,45 @@
+/* Who hosts a game (95d-hosts): "Hosted by Dov [Friend]" under a game's name in the Open games list and the
+   join-with-code preview. One line that never runs out of its box. */
+.hby{display:inline;color:var(--dim)}
+.hby .hn{font:inherit;font-weight:600;color:var(--ink)}
+.hfr{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid rgba(143,196,106,.4);color:#bfe0a6;font-size:.78em;line-height:1.35;font-weight:600;font-style:normal;letter-spacing:.03em;vertical-align:1px}
+/* a row of the list: a long name takes a second line and then is cut, never over the rest of the row; the button
+   keeps its words whole. How long ago it started is the first thing to go on a phone. */
+.ogn{flex:1 1 auto;min-width:0}.ogm{flex:0 1 auto;min-width:0}
+.ogn b{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.ogm i{flex:none;white-space:nowrap}
+.ogn .ogh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .oga{display:none}
+ .og{display:grid;grid-template-columns:minmax(0,max-content) minmax(46%,1fr)}.ogm{justify-content:flex-end}.ogm span{white-space:normal;text-wrap:balance}
+}
+@media (max-width:560px) and (max-aspect-ratio:4/5){ .oga{display:none}.ogn .ogh{white-space:normal;overflow-wrap:anywhere} }
+.gcard .hby{font-size:14px}
+.gcard>*{min-width:0;overflow-wrap:anywhere}
+@media (max-height:500px) and (min-aspect-ratio:4/5){ .gcard .hby{font-size:13px} }
+/* a card's words take a second line before they are cut (a long game name, a long host name) */
+.nct span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.3}
+.nct b{overflow-wrap:anywhere}
+/* Friends: where someone is starts with who hosts ("Hosting Kestrel", "In Kestrel, hosted by Dov"), and wraps:
+   names have a longest length, so it is never cut */
+.frl .frr .frt span{display:block;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
+/* upright, a friend in a game has more to say than fits beside the buttons: they go under the words */
+@media (max-width:600px) and (max-aspect-ratio:4/5){.frr.pr:has(.fra .go){grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:8px}.frr.pr:has(.fra .go) .fra{padding-left:54px}}
+/* a row of the lobby: a long name gives way, never the words after it (they ran into Friend) */
+#plist li:not(:has(.prow))>:first-child{margin-right:auto}
+#plist li>.dim,#plist li>.pm{flex:0 0 auto;max-width:9em;text-align:right;line-height:1.25}
+/* a phone held sideways: Create one instead sits in the header (94-play-flow placeCreate), and in a lobby the line of
+   news shows over the people's column, above Start, never over the options; on the results it is in the free left
+   corner above Chat, not over Play again */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #pOpen .oft{display:none}#pOpen .vh .txt{font-size:var(--fs-s);white-space:nowrap;padding:0 12px}
+ #olist{max-height:calc(100dvh - 84px - var(--st) - var(--sb))}
+ #lobby:not([hidden])~#toast,#end:not([hidden])~#toast{left:calc(12px + var(--sl));right:auto;bottom:calc(62px + var(--sb));transform:none;width:max-content;max-width:min(300px,34vw);animation-name:toastSide;font-size:var(--fs-s)}
+}
+/* upright, Start is pinned to the bottom edge: the line of news shows above it */
+@media (max-width:600px) and (max-aspect-ratio:4/5){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }
+@keyframes toastSide{from{opacity:0;transform:translateY(8px)}}
+/* the smallest phones, sideways: the game's name gets the header's last bit of room to itself */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ .lhead:has(#codeRow) #lKind,#pcount span{display:none}
+ /* and a person's two buttons leave room for "Disconnected" in one piece */
+ .frl .frr.pr{gap:6px}.frl .fra{gap:6px}.frl .fra .sm{padding:0 9px} }

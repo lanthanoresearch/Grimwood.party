@@ -111,7 +111,8 @@ const GAME_MAX = 12;                         // people in one game (of whom up t
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
 const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
                                              // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
-const HOST_SILENT = 10e3;                    // a host whose night stops for this long (a locked phone, a frozen background tab: its
+const HOST_SILENT = Math.max(10e3, +process.env.GW_HOST_SILENT || 0);   // (longer only for tests on a busy machine, where every page stands still now and then)
+                                             // a host whose night stops for this long (a locked phone, a frozen background tab: its
                                              // socket stays open and the browser still answers pings) hands the game over
 const KEEP_EMPTY = 2 * 60e3;                 // a game whose last player vanished (no 'bye') keeps its code this long, for a reload
 const rooms = new Map();                     // code -> {code, socks:Set (in joining order), host, key, meta, playing, at, empty, graceT}
@@ -141,7 +142,7 @@ function leave(ws, code, quiet) {
   if (!ws.rooms.size) { active--; freed(); }
   if (r.host === ws) r.host = null;
   if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else { rooms.delete(code); if (CHAT) CHAT.roomGone(code); } }
-  if (SOC) SOC.moved(ws);
+  if (SOC) SOC.moved(ws, code);
   return r;
 }
 /* someone else hosts: the first of the players the host listed (else the longest connected). A page that is running
@@ -159,8 +160,13 @@ function migrate(r, old, live) {
   }
   if (!next) return false;
   r.host = next; r.key = null; r.closed = 0; r.since = Date.now();   // (the new host's page gets HOST_SILENT from now to speak)
-  const msg = JSON.stringify({t: 'mig', from: 'server', code: r.code, host: next.id, old: old ? old.id : r.oldHost || ''});
-  for (const c of r.socks) send(c, msg);
+  // the shown host changes at once (the new host's own 'lob' follows and says the same)
+  if (r.meta) { r.meta.host = (r.names && r.names.get(next.id)) || r.meta.host; r.meta.hfc = SOC ? SOC.fcOf(next) : undefined; }
+  // the new host also hears who everyone is (as their own 'join' told the first host): it must know them again after a
+  // lost connection or a reload, by account or device and not by this connection
+  const mig = {t: 'mig', from: 'server', code: r.code, host: next.id, old: old ? old.id : r.oldHost || ''}, who = {}, msg = JSON.stringify(mig);
+  for (const c of r.socks) { const k = c.acc ? 'a' + c.acc : c.pid; if (c.id && k) who[c.id] = k; }
+  for (const c of r.socks) send(c, c === next ? JSON.stringify({...mig, who}) : msg);
   log('game', r.code, 'host moved to', next.id, '(' + r.socks.size + ' left)');
   return true;
 }
@@ -175,7 +181,7 @@ function openList(ws, q = {}) {
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || !liveHost(r)) continue;
-    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
+    out.push({code: r.code, name: m.name, host: m.host, hfc: m.hfc, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined, out: ws && banned(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
@@ -209,8 +215,14 @@ function goneTell(r) { const L = r.gone; r.gone = null; for (const q of L) if (!
 /* the same page on another connection (a phone that changed networks: its old socket lingers for up to half a minute) */
 const twins = (r, ws) => [...r.socks].filter(c => c !== ws && c.id === ws.id && (c.acc || '') === (ws.acc || ''));
 
-/* someone the host removed from a game: by socket id, account, or the page's device id */
-const banned = (r, ws, m) => !!(r && r.ban && (r.ban.has('i' + ws.id) || ws.acc && r.ban.has('a' + ws.acc) || typeof m.pid === 'string' && r.ban.has('p' + m.pid)));
+/* someone the host removed from a game ({i, a, p} in r.ban): by socket id, account, or the page's device id. For this
+   game only (a new game is a new room), and until its host invites them back in (social.js asks unban) */
+const banned = (r, ws, m) => !!(r && r.ban && r.ban.some(b => b.i === ws.id || b.a && b.a === ws.acc || b.p && b.p === m.pid));
+const barred = (code, acc) => { const r = rooms.get(code); return !!(r && r.ban && r.ban.some(b => b.a === acc)); };
+function unban(code, by, acc) {
+  const r = rooms.get(code);
+  if (r && r.ban && r.host && r.host.acc === by) r.ban = r.ban.filter(b => b.a !== acc);
+}
 
 /* ---------------- the open woods: the public game that is always on ----------------
    {t:'pub'} -> {t:'pub', code} (go in: the fullest open woods with room, counting real people only; the AI there
@@ -356,7 +368,14 @@ wss.on('connection', (ws, req) => {
         for (const c of tw) { wasHost = wasHost || r.host === c; leave(c, code, true); }
         goneNote(r, ws, !wasHost && m.drop);
         // the host leaving hands the game on; the others hear it as an ordinary 'bye' after the 'mig'
-        if (wasHost && r.socks.size) { migrate(r, ws); relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code})); }
+        // the one leaving hears who really hosts now ("You left. Mara is hosting now."): only the server knows. Said to
+        // anyone who leaves: a host whose page stood still may have been passed over a moment before it pressed Leave
+        const left = () => send(ws, {t: 'left', from: 'server', to: ws.id, code, host: (r.meta && r.meta.host) || '', hfc: r.meta && r.meta.hfc});
+        if (!wasHost && liveHost(r)) left();
+        if (wasHost && r.socks.size) {
+          if (migrate(r, ws)) left();
+          relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code}));
+        }
         else relay(r, ws, m, raw);
       }
       return;
@@ -410,7 +429,10 @@ wss.on('connection', (ws, req) => {
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
       // full: every place in the night is taken (a bot's place counts as free in modes where bots make way)
-      r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
+      // who hosts it, as people see it (the open games list, a peek, friends' cards): the host's own row, else the first
+      r.names = new Map(P.filter(p => p && p.id).map(p => [String(p.id), p.name]));
+      const hp = P.find(p => p && p.id === ws.id) || P[0];
+      r.meta = {open: !!c.open, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0, mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
@@ -429,11 +451,11 @@ wss.on('connection', (ws, req) => {
     // the host removes someone: out of this game, and kept out of it (by socket id, account and device)
     if (m.t === 'kick') {
       if (r.host !== ws || typeof m.to !== 'string' || m.to === ws.id) return;
+      const ban = b => { (r.ban || (r.ban = [])).push(b); if (r.ban.length > 100) r.ban.shift(); };
       const k = [...r.socks].find(c => c.id === m.to);
       // someone disconnected: nobody to tell, but their account or device (as the host's pids name them) stays out
-      if (!k) { if (typeof m.pid === 'string' && /^[ad][\w-]{4,59}$/.test(m.pid)) { (r.ban || (r.ban = new Set())).add(m.pid[0] === 'a' ? m.pid : 'p' + m.pid); log('game', code, 'host removed someone disconnected'); } return; }
-      (r.ban || (r.ban = new Set())).add('i' + k.id); if (k.acc) r.ban.add('a' + k.acc); if (k.pid) r.ban.add('p' + k.pid);
-      if (r.ban.size > 200) r.ban = new Set([...r.ban].slice(-100));
+      if (!k) { if (typeof m.pid === 'string' && /^[ad][\w-]{4,59}$/.test(m.pid)) { ban(m.pid[0] === 'a' ? {a: m.pid.slice(1)} : {p: m.pid}); log('game', code, 'host removed someone disconnected'); } return; }
+      ban({i: k.id, a: k.acc || null, p: k.pid || null});
       leave(k, code, true);
       send(k, {t: 'kicked', from: 'server', to: k.id, code});
       relay(r, ws, {}, JSON.stringify({t: 'bye', from: k.id, code}));
@@ -511,9 +533,9 @@ function gameOf(code) {
   const m = r.meta || {};
   // a full night (bots in every empty place) shows as full to friends, and takes no invites
   const n = m.n || r.socks.size, cap = m.cap || GAME_MAX;
-  return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || ''};
+  return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
 }
-SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, NAME_MAX});
+SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, NAME_MAX});
 CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); SOC.flush().finally(() => process.exit(0)); });
