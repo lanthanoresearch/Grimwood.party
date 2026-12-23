@@ -58,7 +58,8 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
-  await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"med"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
+  if (SLOW > 1) await p.addInitScript(() => { try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
+  await p.addInitScript(n => { window.__T = 1; try { if (!localStorage.getItem('gw_q')) localStorage.setItem('gw_q', '"med"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
   await p.goto(url + path);
   await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
@@ -67,6 +68,7 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   await E(`S.tut=1`);
   /* drive the game logic by hand (no frame loop under __T) */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
+  if (SLOW > 1) await E(`{const c0=ncCard;ncCard=o=>c0({...o,ttl:(o.ttl||8)*${SLOW * 4}})}`);   // a card waits for a busy machine's screenshots and taps
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
   return {p, E, until, name};
