@@ -113,6 +113,7 @@ async function buildCharacters(tick) {
   parseHuman(buf);
   const low = Q === QUAL.low ? 'LOWQ' : '';
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
+  await handsLoad(low);   // 15h-near-hands.js
   furPrograms(low, Q.ms ? 'A2C' : '');   // 19p-fur-shader.js: the monster, hair and beards
   hairTexture();
   kitReset();
@@ -141,7 +142,7 @@ const irisOf = A => A.sk > 4 ? IRIS[1] : IRIS[(A.sk * 7 + A.hc * 3 + (A.c1 || 0)
 
 /* draws characters for one pass. P is PR.ch (lit) or PR.chD (depth only); LU are the lighting uniforms */
 function drawChars(P, vp, f, LU, cam, ents) {
-  gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0});
+  gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0, uHnd: 0, uHandT: handT()});
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
   const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
@@ -169,7 +170,9 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const near = d < (hq ? 9 : 6), hurt = e.only >= 0 || e.gib && e.gib != 'wipe' || e.headless || e.torn || (e.cut && e.cut.some(x => x)), wn = wornFor(e, A, near);
     if (wn && wn.b) lod = clamp(lod, wn.b.l0, wn.b.l1);
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
-    const body = () => {
+    const nh = P === PR.ch && nearHands(e, d);
+    const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0}); drawHands() };
+    const body1 = () => {
       if (!wn || !wn.b) { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; return }
       const L = wn.b.lods[lod], I = wn.b.inner[lod]; gl.bindVertexArray(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;
       if (hurt && main && I[1]) { const c = gl.isEnabled(gl.CULL_FACE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, I[1], gl.UNSIGNED_SHORT, I[0] * 2); gl.cullFace(gl.BACK); if (!c) gl.disable(gl.CULL_FACE) }

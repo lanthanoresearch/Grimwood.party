@@ -17,7 +17,7 @@ function m4mul(a, ao, b, out, oo) {
     out[oo + c * 4 + r] = s;
   }
 }
-const _fm = new Float32Array(16), _fc = new Float32Array(16);
+const _hp = new Float32Array(15), _fc = new Float32Array(16);
 
 Rig.prototype.fcSet = function (i, v, t) { (this.fo || (this.fo = [null, null]))[i] = {v, t} };
 
@@ -31,8 +31,8 @@ Rig.prototype.fingers = function (e, dt) {
   for (let s = 0; s < 2; s++) {
     const H = (e.hold || [])[s], role = H && H.r;
     let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
-    if (role == 'light' || role == 'tool') g = .92;
-    else if (role == 'off') g = .78;
+    const GR = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : null;   // (15g-grip)
+    if (GR) g = .95;
     if (e.state == 'tree') g = .72;
     if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
     if (this.rag) g = e.state == 'dead' ? .42 + .1 * s : .7;
@@ -45,10 +45,14 @@ Rig.prototype.fingers = function (e, dt) {
     const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }
     this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
     const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
+    /* a hand that lets go or takes hold changes pose over a moment, never in one frame */
+    const want = handPose(C, GR ? GR.r : null, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
+    const live = this.rag ? 0 : 1, tr = GR || !live ? 0 : .012;
+    for (let q = 0; q < 15; q++) P[q] += (want[q] - P[q]) * kq;
     for (let f = 0; f < 5; f++) {
       const F = ch[f];
-      /* knuckle, middle and end joint angles; the little finger closes a touch more */
-      const th = f == 0 ? [.25 + C * .5, C * .35, C * .55] : [C * 1.28 * (1 + .05 * (f - 1)), .12 + C * 1.45, .08 + C * .9];
+      /* fingers at rest are never quite still */
+      const w = tr * sin(c * (.9 + .13 * f) + f * 1.7 + s * 2), th = [P[f * 3] + w, P[f * 3 + 1] + w * 1.6, P[f * 3 + 2] + w];
       let T = null;
       for (let k = 0; k < 3; k++) {
         const R = m4rot(F.j[k], F.a[k], th[k]);

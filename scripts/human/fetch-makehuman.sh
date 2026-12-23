@@ -3,6 +3,7 @@
 # shape and face targets, eye proxy) with a sparse, blob-less clone. About 40 MB on disk.
 # Usage: sh scripts/human/fetch-makehuman.sh [dir]   (default: .cache/makehuman)
 # Then:  python3 scripts/human/bake_human.py [dir] && node scripts/human/modest.mjs
+#        python3 scripts/human/bake_hands.py [dir]   (the near hands, after the body)
 set -e
 D=${1:-.cache/makehuman}
 if [ ! -d "$D/.git" ]; then

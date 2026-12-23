@@ -19,7 +19,7 @@ void main(){
  /* body shape: feminine, heavy or thin, muscular; and the blink */
  vec3 p=cP+(m0*uMorph.x+m1*max(uMorph.y,0.)+m2*max(-uMorph.y,0.)+m3*uMorph.w+m4*uBlink)*1e-4;
  vec3 n=cN.xyz;
- if(uKind==0){
+ if(uKind==0&&cM.x*255.<4.5){
   /* hair, beards and coverings sit on the skin: push the surface out where they are */
   float FU=${HUMF.toFixed(4)};
   float d=uHair.x*smoothstep(-.003,.012,cA.w*FU)+uHair.y*smoothstep(-.002,.008,cB.x*FU)*(1.-cC.x)+uHair.z*cC.z;
@@ -48,7 +48,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo,uHandT;uniform float uHnd;
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
@@ -81,6 +81,8 @@ void main(){
  if(uKind==1){int Mk=int(vM.x*255.+.5);
   if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}
   if(Mk==23){float k=fract(vD.x*11.);if(k>.62||vD.y>.62+.38*v3(vec3(floor(vD.x*11.)*3.7,2.,1.)))discard;}}
+ /* the near hands (15h) take the place of the body's own from the cuff down */
+ if(uHnd>.5&&uKind==0&&vM.x*255.<.5&&vA.x*FU+(fb(p*70.)-.5)*.002<=0.&&${handsGLSL()})discard;
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
@@ -112,6 +114,20 @@ void main(){
   else if(M==2){A=vec3(.55,.5,.42)*(.8+.2*v3(p*400.));R=.3;sp=.3;}
   else if(M==3){A=vec3(.26,.05,.05)*(.7+.3*v3(p*300.));R=.3;sp=.35;}
   else if(M==4){A=uPal[6]*.35+vec3(.003);R=.6;sp=.02;}
+  else if(M==5){/* a hand from close by (15h-near-hands): vC holds where it is on the skin map, two bytes a coordinate */
+   skin=true;ao=vAO;vec2 u=(vC.xz*256.+vC.yw)*(255./65535.);float pal=vM.y,nl=vD.w;
+   vec3 h=texture(uHandT,vec2(u.x,u.y*.5)).xyz,k=texture(uHandT,vec2(u.x,u.y*.5+.5)).xyz*2.;
+   /* the inside of a hand is paler and pinker, most of all on dark skin; so are the nails */
+   vec3 b=uPal[0];float dk=1.-smoothstep(.05,.30,dot(b,vec3(.33)));
+   b=mix(b,mix(b,vec3(.40,.235,.165),.22+.42*dk),max(pal*.9,smoothstep(.4,.65,nl)*.8));k=mix(vec3(1.),k,mix(1.,.75,dk));
+   A=b*k*(.93+.14*fb(p*60.));
+   /* the slope of the skin, from texture space to the surface (exact however the map is stretched) */
+   vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 ux=dFdx(u),uy=dFdy(u);vec3 r1=cross(dy,Ng),r2=cross(Ng,dx);float dt=dot(dx,r1);
+   vec3 gu=(r1*ux.x+r2*uy.x)/dt,gv=(r1*ux.y+r2*uy.y)/dt;vec2 sl=(h.xy*2.-1.)*.256;
+   g=-(gu*sl.x+gv*sl.y)*(1.-.3*uFem);g*=min(1.,1.2/max(.001,length(g)))*(1./.6);
+   g+=nz3(p*1500.)*.10*(1.-nl)*FD(9000.);
+   ao*=smoothstep(-.1,.5,h.z);
+   R=mix(.52,.30,smoothstep(.45,.7,nl));sp=mix(.045,.12,smoothstep(.45,.7,nl));tr=.5;}
   else{
    float ns=(fb(p*70.)-.5)*.004;int surf=0;
    if(fB+ns>0.)surf=3;else if(fJ+ns*.5>0.)surf=1;else if(fP>0.)surf=2;
