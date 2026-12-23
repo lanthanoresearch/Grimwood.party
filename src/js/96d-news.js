@@ -9,7 +9,7 @@ const NEWS = [
   {id: '2026-12-23g', date: '2026-12-23', title: 'Bridges, logs and ways across', items: [
     'Bridges fit their river and hold you. Some are old or broken, and you can see it before you step on.',
     'Cross a river on a fallen log. Walk and you keep your balance. Run and you may fall in.',
-    'Ropes over rapids, thin ice, dry gullies, and dead trees two people can push over to make a bridge.',
+    'Ropes over rapids, dry gullies, and dead trees two people can push over to make a bridge.',
     'Heavy monsters break thin logs and old bridges.',
     'If the host leaves, the game goes on with a new host, and you always see who hosts.',
     'At a campfire you can fill your torch even when a friend stands closer to it.',

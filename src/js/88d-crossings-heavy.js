@@ -58,7 +58,10 @@ function logsAt(x, z) { const o = []; solids(x, z, 2, c => { for (const l of c.c
 
 /* ---------- the cold shallows ---------- */
 /* plates of ice along both banks of a slow reach (natBuild, 22c). N.pl: [x, z, r, turn, broken] */
+/* only in a winter wood (docs/work/seasons.md): never ice beside green trees (owner, message 138). No winter yet, so none */
+const ICE = { on: 0 };
 function iceBuild(add, seek_, busy, across, q) {
+  if (!ICE.on) return;
   for (const Rv of RIVERS) {
     const i = seek_(Rv, i => { let s = 0; for (let j = i - 5; j <= i + 5; j++) { const k = clamp(j, 0, Rv.n - 1); if (busy(Rv, k, 7) || Rv.V[k] > 1.4 || max(Rv.WL[k], Rv.WR[k]) > 7.5) return null; s -= Rv.V[k] + Rv.D[k] * .8 } return s }); if (i == null) continue;
     const N = add({ k: 'ice', R: Rv, i, x: Rv.X[i], z: Rv.Z[i], yaw: atan2(-Rv.TZ[i], Rv.TX[i]), L: Rv.L[i], i0: max(0, i - 5), i1: min(Rv.n - 1, i + 5), pl: [] });

@@ -219,7 +219,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   people, or the creature alone, can push across (press against the trunk, or hold the action button beside it; an AI person
   with nothing on their heels comes and helps). Those stay for the night.
 - A rope across a rapid is a way over that is none without it: with a hand on it you wade water that would take you.
-- Cold shallows: a still reach of each river has thin ice along its banks that breaks underfoot, and a cold that makes you
+- (Winter only, switched off until there are seasons: ICE in 88d, docs/work/seasons.md) Cold shallows: a still reach of each river has thin ice along its banks that breaks underfoot, and a cold that makes you
   shiver, tire and stand less surely until you are out of it (a minute; by a fire a few seconds).
 - Gullies: dry ditches two metres deep, about half of them across a trail. A scramble down and up on hands and feet, a walk
   round the end, or over on planks (some broken) or a fallen tree. Down in one you are out of sight.

@@ -158,7 +158,10 @@ if (on('rope')) {
   }
   check('the AI gets over by the rope', a.ok >= a.n * .95 && a.rope > a.n * .7 && a.off <= a.n * .1, `${a.ok} of ${a.n}, ${a.rope} by the rope, ${a.off} swept off`);
 }
-if (on('ice')) {
+if (on('green')) {   /* no ice in a green wood (owner, message 138) */
+  const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}); check('no ice in a green wood', S.ev(`NATS.length>0&&!NATS.some(n=>n.k=='ice')`));
+}
+if (want.includes('ice')) {   /* by name only, until there is a winter wood to run it in: set ICE.on before the world is made */
   const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK);
   const r = JSON.parse(E(`(()=>{const o={n:0,at:[0,0]},me=G.me,ice=NATS.filter(n=>n.k=='ice');o.n=ice.length;o.pl=ice.map(n=>n.pl.length);const N=ice[0];
     /* over a plate by the bank, then standing in the shallows */
