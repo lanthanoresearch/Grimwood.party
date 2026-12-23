@@ -24,7 +24,9 @@ if (!only || only == 'dist') {
       const c=senseCover(p,.45);if(want=='grass'?c<.8:c>.05)continue;if(senseSky(p)<.95)continue;
       /* a direction with a clear line out to 110 m */
       for(let j=0;j<16;j++){const b=j/16*TAU;let ok=1;for(let d=10;d<=110&&ok;d+=10){const q=[x+sin(b)*d,0,z+cos(b)*d];q[1]=terrainH(q[0],q[2]);if(waterAt(q[0],q[2])!=null||!los(add(q,[0,1.6,0]),add(p,[0,.35,0])))ok=0}if(ok)return{p,b}}}return null},
-    setup(){const H=hunters();this.t=H[0];this.v=H[1];this.m=monsters()[0];for(const e of G.ents){e.ai=null;e.vel=[0,0,0]}for(const h of H)if(h.lt){h.lt.lit=0}G.items=G.items.filter(i=>i.k!='torch'||!i.lit);this.lamp=null},
+    /* plain clothes: what someone happens to wear changes how warm and how visible they are (39b-gear), and this measures the senses */
+    plain:{ol:0,hat:0,f:0,sc:0,sh:0},dress(o){Object.assign(this.t.ap,this.plain,o||{});return heatAllOf(this.t)},
+    setup(){const H=hunters();this.t=H[0];this.dress();this.v=H[1];this.m=monsters()[0];for(const e of G.ents){e.ai=null;e.vel=[0,0,0]}for(const h of H)if(h.lt){h.lt.lit=0}G.items=G.items.filter(i=>i.k!='torch'||!i.lit);this.lamp=null},
     put(S,cond,post,who,d){const t=this.t,p=S.p;t.pos=[...p];t.crouch=post=='crouch';t.prone=post=='prone';t.state='ok';t.seat=null;t.vel=post=='walk'?[sin(S.b+1.5)*1.4,0,cos(S.b+1.5)*1.4]:[0,0,0];
       t.lt=cond=='torch'?{k:'torch',lit:1,fuel:200,id:9e5}:null;t.nvg=null;SENSE.moon=cond=='moon'?1:cond=='dark'?0:.3;
       PLIGHTS.length=this.np;if(cond=='lamp')PLIGHTS.push({x:p[0]+3,y:p[1],z:p[2]+3,k:'lamppost'});
@@ -63,6 +65,10 @@ if (!only || only == 'dist') {
     check(r('monster/open/moon/walk') >= r('monster/open/moon/stand'), 'moving is easier to see than keeping still');
     check(r('heat/open/dark/stand') >= 40, `its heat sight finds a warm body in the dark (${r('heat/open/dark/stand')} m)`);
     check(r('heat/grass/dark/prone') < r('heat/open/dark/prone'), 'cover still helps against heat sight');
+    /* warm clothes hide body heat: the same person in a wool coat is found from less far */
+    const reach = o => { E(`__S.dress(${JSON.stringify(o)})`); let far = 0; for (let d = 2; d <= 120; d += 2) if (E(`__S.put(${JSON.stringify(spots.open)},'dark','stand','heat',${d})`) >= .2) far = d; return far };
+    const plain = reach({}), coat = reach({ol: 5}); E('__S.dress();0');
+    check(coat < plain && coat > 10, `warm clothes hide some of your heat, not all (${plain} m plain, ${coat} m in a coat)`);
     check(r('nvg/open/dark/stand') > r('hunter/open/dark/stand') * 2, 'night-vision goggles see much further in the dark');
   }
 }

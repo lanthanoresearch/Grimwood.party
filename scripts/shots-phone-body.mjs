@@ -1,6 +1,6 @@
 // How a person looks holding the phone up, from outside (96h-phone phProp, 11-rig phK): front, side and close, by day
 // (to judge the pose) and at night (the glow), with a torch in the left hand, an axe, and nothing in the hands.
-// Usage: node scripts/build.mjs && node scripts/shots-phone-body.mjs   -> .shots-phone/body-*.png   (ONLY=torch,axe,none)
+// Usage: node scripts/build.mjs && node scripts/shots-phone-body.mjs   -> .shots-phone/body-*.png   (ONLY=torch,axe,none,both)
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 const root = resolve(new URL('..', import.meta.url).pathname), out = join(root, '.shots-phone'); mkdirSync(out, {recursive: true});
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
-const only = process.env.ONLY ? process.env.ONLY.split(',') : ['torch', 'axe', 'none'];
+const only = process.env.ONLY ? process.env.ONLY.split(',') : ['torch', 'axe', 'none', 'both'];
 const p = await b.newPage({viewport: {width: 620, height: 620}}); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_age', '{"v":"a"}') });
 await p.goto('file://' + join(root, 'index.html'));
@@ -23,7 +23,7 @@ await E(`document.querySelectorAll('#hud,#touch,#ph,#cap').forEach(x=>x.style.vi
   for(const m of G.ents.filter(e=>e.mon)){m.pos=[G.me.pos[0]+120,m.pos[1],G.me.pos[2]+60];m.ai=null}
   G.ents.filter(e=>!e.mon&&e!==G.me).forEach((e,i)=>{e.pos=[G.me.pos[0]-14-i*2,e.pos[1],G.me.pos[2]-20];e.ai=null});0`);
 for (const k of only) {
-  await E(`(()=>{const e=G.me;e.tool=null;e.lt=null;${k == 'torch' ? "e.lt={k:'torch',on:true,fuel:300,b:1}" : k == 'axe' ? "e.tool={k:'axe'}" : ''};refreshHold(e);e.vel=[0,0,0];return 0})()`);
+  await E(`(()=>{const e=G.me;e.tool=null;e.lt=null;${k == 'torch' ? "e.lt={k:'torch',on:true,fuel:300,b:1}" : k == 'axe' ? "e.tool={k:'axe'}" : k == 'both' ? "e.lt={k:'torch',on:true,fuel:300,b:1};e.tool={k:'axe'}" : ''};refreshHold(e);e.vel=[0,0,0];return 0})()`);
   for (const day of [1, 0]) {
     await E(`window.DAY=${day};0`);
     for (const [n, yaw, d, h] of [['front', .35, 2.6, 1.05], ['close', .75, 1.15, 1.35], ['behind', 2.75, 1.9, 1.3]]) {

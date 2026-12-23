@@ -2,6 +2,7 @@
 
     sh scripts/human/fetch-makehuman.sh            # once: sparse clone of the source data
     python3 scripts/human/bake_human.py [mhdir]    # writes assets/models/human.bin
+    node scripts/human/modest.mjs                  # always: lays the torso, hips and thighs as plain draped clothes
 
 What comes out (see the loader in src/js/12-human.js for the exact byte layout):
   * one skinned mesh (body, eyes, teeth, tongue, lashes) in the game's rest pose and units (metres,

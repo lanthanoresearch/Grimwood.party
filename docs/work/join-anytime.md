@@ -85,7 +85,9 @@ up to 2 monsters."
 - The create screen's old flat options (#sMon, #sLen, #sHard, #sPpl, #tFill, #sLand, #sAmt, #tFF, #tSpec, #sRole) move into the
   main/Advanced split described above. None are lost, and the Players option ranges up to 12 (default 8) with Monsters 1-2.
 
-## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md)
+## Added later by the owner (message 97; verbatim in docs/OWNER_REQUESTS.md): the AI takeover is REPLACED by message 101 below
+
+(Only "you see the player's profile" still holds. Nothing here about AI playing for someone does.)
 
 > and make sure that whenever a player leaves the game, AI can take over for them, but you see the player's profile and doesn't switch to, say, AI profile. Make sure all that works like it should be.
 
@@ -174,3 +176,34 @@ always shown as the player (their look, name and profile), never as an AI.
    as unable to finish the night for others.
 5. **Host.** If the host leaves or disconnects, the hand-over works as now; their own character then follows rule 1 or 2.
 6. AI bots that were bots from the start are unchanged (they still fill games and step aside for joiners).
+
+**Status (stream/leave):** done. `src/js/94c-leave.js` (was 94c-takeover) freezes and drops people; no code path gives a real
+person an AI any more (a leave, a drop, a silent or reloaded host, a hand-over, a respawn). How it plays:
+- Told apart by the server's `bye`: without `drop` it is Leave or Remove, with `drop:1` it is anything else (docs/PROTOCOL.md).
+  Neither is ever missed: the server tells the host again after its next snapshot (`gone`), for a host that was reloading or had
+  not taken over yet; a page whose Leave went nowhere (no signal as it was tapped) says it once it is online again; and an old
+  connection dying after the same page is back on a new one (a phone changing networks) is not a disconnect at all.
+- The host can remove someone during a night too (Friends, In this game), also someone disconnected who is not coming back:
+  they drop dead as if they had left, and their place comes free.
+- Frozen: the pose is held (standing, crouched, lying, sitting, up a tree); in the air they land, in water they float on the spot and
+  do not tire, knocked down they stay down; a monster opens its hands. A page on its pause screen is there, not disconnected.
+- Left: `how:'left'`, no killer, no gore, no kill sound; out of the creature's hands without a mark; leaving during the sunset, they
+  drop as the night begins. Someone already dead when they leave stays dead of what killed them.
+- How they fall: they sink down and lie out along the ground (never folded up on their knees, never through the air in slow
+  motion, still within about three seconds), on every page the same, monsters too. Never in a campfire: they sink away from one, and
+  no dead body rests inside a ring of stones (`firesBy`, 41-ragdoll). `scripts/test-leave-lie.mjs` measures it.
+  Not perfect yet: about one monster in 25 comes to rest on its side with its head 0.5 to 0.9 m up, and now and then a foot that starts
+  inside a log or a stone is pushed out of it in one frame (the test prints the fastest part, it does not fail on it).
+- Nobody treats a disconnected person as there: they cannot be asked for what they hold, and a question under way is dropped.
+- The results: "Disconnected, but alive" (never "walked out", and not counted among those who did), and one row a person: someone who
+  left and came back in is listed once, as who they were last, with what they did before added. In a night nobody walked out of
+  ("Nobody came back", "Nobody got out"), the living are "Unhurt, still in the woods".
+- The Friends list of a night follows what happens while it is open (someone drops, leaves, is removed, comes back); the host's
+  button says "Remove", and the row then says "Removed".
+- Their place: a disconnected person keeps it, someone who left frees it, and joins again as anyone new (the old body stays).
+- The end: the last monster's player leaving ends the night ("The monster left"). When nobody who is connected can play on and one
+  side is only frozen people, everyone is told and the night ends after 90 s (300 s with nobody connected): "Nobody came back".
+  In Hunt a disconnected person who dies comes back to life when their player is here again.
+- Open woods (no end of the night): a disconnected person keeps their place there too; when no place is left the server opens
+  another open woods for the next people.
+Tests: `scripts/test-leave-node.mjs`, `scripts/test-leave-lie.mjs`, `scripts/test-leave-ui.mjs`, `scripts/test-leave-server.mjs`, `scripts/test-leave-live.mjs`; pictures: `scripts/shots-leave.mjs`.

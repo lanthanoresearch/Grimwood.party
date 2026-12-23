@@ -189,9 +189,10 @@ function modeStep(dt) {
   const D = G.md, M = modeOf(); if (!D || G.phase != 'play' || G.winner) return;
   if (G.setup.wake > 0 && !D.wk && G.t >= G.setup.wake) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
   if (M.cold) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
-  /* the dead come back (Hunt, the public game), somewhere else */
-  if (M.re) for (const h of hunters()) if (h.state == 'dead' && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
-  if (M.monRe) for (const m of monsters()) if (m.state == 'dead') { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
+  /* the dead come back (Hunt, the public game), somewhere else: not those who left the game, and someone disconnected
+     when they are here again (94c-leave) */
+  if (M.re) for (const h of hunters()) if (h.state == 'dead' && !h.left && !h.away && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
+  if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
@@ -294,7 +295,7 @@ function replaceEnt(old, e) {
 function respawnH(h) {
   const S_ = respawnSpot(), d = {id: h.id, own: h.own, name: h.name, ap: h.ap};
   const e = mkLate(d, S_.p, S_.yaw); e.late = 0;
-  Object.assign(e, {away: h.away, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
+  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
   if (h.ai) e.ai = mkHumAI(e.id);
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
   replaceEnt(h, e);
@@ -306,7 +307,7 @@ function respawnM(m) {
   for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
   const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: m.maxLife, maxLife: m.maxLife});
-  e.look = e.yaw; e.away = m.away; if (m.ai) e.ai = mkMonAI(m.skin || 0);
+  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (m.ai) e.ai = mkMonAI(m.skin || 0);
   replaceEnt(m, e);
   modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin}, o: packEnt(e)});
   emit('snd', {n: 'roar', p: e.pos, id: e.id});
@@ -345,6 +346,26 @@ function coldFx(dt) {
 }
 
 /* ---------- AI hunters help (50-ai: after gear, before their crew) ---------- */
+/* the two who go for each of this stage's tasks: chosen once, nearest first, and kept until one can no longer go (dead,
+   gone, down for 20 s, following a friend), then the next nearest takes that place; each goes to the nearest task it
+   is one of the two for. (Chosen afresh each frame by straight-line distance, the pair changed hands whenever the two
+   had to walk away from it round a river to its bridge, and the new pair walked back the other way: Objectives
+   stalled for whole nights with everyone going back and forth.) */
+let MODE_CREW = null;
+function modeCrew(S, T, e) {
+  const able = h => h && h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok';
+  let C = MODE_CREW;
+  if (!C || C.md !== G.md || C.S !== S) C = MODE_CREW = {md: G.md, S, by: {}};
+  const H = hunters(), byId = new Map(H.map(h => [h.id, h]));
+  const keep = id => { const h = byId.get(id); if (able(h)) { h.ai.mcd = 0; return true } if (!h || !alive(h) || h.out || h.fw || !h.ai) return false; h.ai.mcd = h.ai.mcd || G.t; return G.t - h.ai.mcd < 20 };
+  let best = null, bd = 1e18;
+  for (const [x, i] of T) {
+    const ids = C.by[i] = (C.by[i] || []).filter(keep);
+    if (ids.length < 2) for (const h of H.filter(h => able(h) && !ids.includes(h.id)).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= 2) break; ids.push(h.id) }
+    if (ids.includes(e.id)) { const d = dist2(x.p, e.pos); if (d < bd) { bd = d; best = [x, i, d] } }
+  }
+  return best;
+}
 function modeAI(e, A, I, face, scan, dt) {
   const S = curStage(), M = modeOf(); if (!G.md || G.winner) return false;
   /* the cold: to a lit campfire in good time (a fire can be 400 m off: they set out at half cold), and stay until warm;
@@ -366,10 +387,9 @@ function modeAI(e, A, I, face, scan, dt) {
   const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
   /* who goes: everyone for a way out, the nearest two for anything else (a lone bot never does all of it while you wait) */
   const all = S.k == 'board' || S.k == 'reach' && S.esc;
-  const tgt = T.map(([x, i]) => [x, i, dist2(x.p, e.pos)]).sort((a, b) => a[2] - b[2])[0];
+  let tgt = T.map(([x, i]) => [x, i, dist2(x.p, e.pos)]).sort((a, b) => a[2] - b[2])[0];
   if (!all) {
-    const mine = hunters().filter(h => h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok').sort((a, b) => dist2(a.pos, tgt[0].p) - dist2(b.pos, tgt[0].p)).slice(0, 2);
-    if (!mine.includes(e)) return false;
+    if (!(tgt = modeCrew(S, T, e))) return false;
     if (S.k == 'fire' && !(e.lt && e.lt.k == 'torch' && e.lt.lit)) return false;   // 50-ai's own wants find them a flame first
   }
   const x = tgt[0]; A.why = 'task';
@@ -515,7 +535,7 @@ function monBar(dt, on) {
   if (o.childElementCount != M.length) o.innerHTML = M.map(() => '<div><span></span><i><s></s><u></u></i></div>').join('');
   M.forEach((m, k) => {
     const r = o.children[k], f = alive(m) ? clamp(m.life / (m.maxLife || 1)) : 0, q = r.querySelector('u'), lag = r.querySelector('s');
-    const nm = M.length > 1 ? (m.ai ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
+    const nm = M.length > 1 ? (aiIsBot(m.id) ? (k ? 'The second one' : 'The first one') : cleanTitle(m.name) || 'It') : 'It';
     r.firstChild.textContent = alive(m) ? nm : nm + ' · down';
     q.style.width = (f * 100).toFixed(1) + '%';
     /* the red part that was just lost drains after a moment */
@@ -651,7 +671,7 @@ function modeResult(out) {
 function modeEnd() {
   const id = modeId(), H = hunters(), M = monsters(), live = H.filter(h => alive(h) && !h.kst), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len;
   /* Classic with no time limit: the last one standing wins (when there was more than one) */
-  if (id == 'classic') { if (G.inf && H.length > 1 && live.length == 1 && M.some(alive)) { endGame('last'); return true } return false }
+  if (id == 'classic') { if (G.inf && H.filter(h => h.how != 'left').length > 1 /* someone leaving the game is nobody's win */ && live.length == 1 && M.some(alive)) { endGame('last'); return true } return false }
   if (id == 'roam') return true;
   if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); return true }
   if (id == 'hunt') { if (!M.some(alive)) endGame('people'); else if (up) endGame('time'); return true }

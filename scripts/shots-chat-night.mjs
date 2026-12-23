@@ -58,13 +58,13 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   console.log(tag, 'before', JSON.stringify(await st()));
   await E(`appLeave();0`); await p.waitForTimeout(300);
   let s = await st(); console.log(tag, 'out of focus', JSON.stringify(s));
-  ok(s.ctx == 'running' && s.paused && s.gain < .01, tag + ': out of focus the game goes quiet and pauses, but the audio clock keeps running for voice');
+  ok(s.ctx == 'running' && !s.paused && s.gain < .01, tag + ': out of focus the game goes quiet, but the audio clock keeps running for voice');
   await E(`Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`); await p.waitForTimeout(300);
   s = await st(); console.log(tag, 'hidden', JSON.stringify(s));
   ok(s.ctx == 'suspended', tag + ': hidden, everything stops (voice too)');
   await E(`Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0`); await p.waitForTimeout(500);
   s = await st(); console.log(tag, 'back', JSON.stringify(s));
-  ok(s.ctx == 'running' && s.pause && s.dock && s.mic && s.gain < .01, tag + ': back on the pause screen voice runs again, the game stays silent, and Chat and the mic are there');
+  ok(s.ctx == 'running' && !s.pause && s.gain > .01, tag + ': back in the game voice and sound run again');
   /* the mic button there wakes a stopped clock (a press is a user gesture) */
   await E(`AU.ctx.suspend();0`); await p.waitForTimeout(200);
   await E(`vWake();0`); await p.waitForTimeout(300);

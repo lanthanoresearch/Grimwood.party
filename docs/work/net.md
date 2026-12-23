@@ -18,8 +18,8 @@ robust."
    (host rewinds to what the shooter saw), and graceful handling of hitches (no rubber-banding, no warping). Record before/
    after numbers (bandwidth per player, input-to-screen latency, correction sizes) in this file.
 2. Rejoining (message 75): a player who leaves (on purpose, by reload, by crash or network drop) and comes back to the same game
-   is the same player: if they were dead they come back dead (spectating), if alive they take their character back from the AI
-   that held it. Identity by account (per-device account, main) plus the game's player id, robust to reconnects; nobody can
+   is the same player: if they were dead they come back dead (spectating), if alive they take their character back,
+   which stood frozen meanwhile (message 101; someone who leaves on purpose dies on the spot and joins again as anyone new). Identity by account (per-device account, main) plus the game's player id, robust to reconnects; nobody can
    rejoin as a second, new person to dodge death.
 3. Who can join (message 75): the host's Players number is the max. "Fill with bots" fills empty places with AI, and AI places
    COUNT AS FULL: a game full of AI accepts no new joiners (the open list shows it as full). To let people join, the host leaves

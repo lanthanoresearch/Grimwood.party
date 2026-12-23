@@ -220,7 +220,8 @@ function bridgeMesh() {
 }
 
 /* --- types: mesh, footprint and what it does ---
-   col: boxes [cx, cz, hx, hz, top, walk] and circles {c:[x,z], r, top}, in the prop's own frame.
+   col: boxes [cx, cz, hx, hz, top, walk, step: how high a step up onto it is taken in a stride (.35; a footbridge's end
+   stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
    clear: ground kept free of trees and brush. far: drawn from further away. */
 const PT = {
   bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1]], seats: [[0, .45, .08, PI]] },
@@ -242,7 +243,7 @@ const PT = {
   woodpile: { mesh: woodpileMesh, r: 1.5, clear: 2.2, col: [[0, 0, 1.2, .5, 1.25, 1]] },
   hay:      { mesh: hayMesh, r: 1, clear: 1.5, col: [{ c: [0, 0], r: .62, top: 1.24 }] },
   sign:     { mesh: signMesh, r: .9, clear: 1.2, col: [{ c: [0, 0], r: .07, top: 2.1 }] },
-  bridge:   { mesh: bridgeMesh, r: 4.4, clear: 0, col: [[0, 0, .9, 4.3, .23, 1]] },
+  bridge:   { mesh: bridgeMesh, r: 4.4, clear: 0, col: [[0, 0, .9, 4.3, .23, 1, .6]] },
 };
 function buildPropMeshes() {
   for (const k in PT) MS['p_' + k] = PT[k].mesh ? PT[k].mesh().build() : MS.wreck;
@@ -434,8 +435,8 @@ function propCollide(p, rad, n) {
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
     for (const q of T.col) {
       if (Array.isArray(q)) {
-        const [cx, cz, hx, hz, top, walk] = q;
-        if (walk && p[1] > P.y + top - .35) continue;          /* standing on it */
+        const [cx, cz, hx, hz, top, walk, step = .35] = q;
+        if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
         if (walk == 2 && p[1] < P.y + top - 2.2) continue;      /* under a raised platform */
         const a = u - cx, b = w - cz, r = min(rad, .45), px = hx + r - abs(a), pz = hz + r - abs(b);
         if (px > 0 && pz > 0) { if (px < pz) u += (a < 0 ? -1 : 1) * px; else w += (b < 0 ? -1 : 1) * pz; ch = 1 }
@@ -468,13 +469,15 @@ function propSurf(x, z, y, h) {
   return h;
 }
 /* does a ball of radius rad at p touch a prop? (camera sweeps, sight lines) */
-function propHit(p, rad) {
+/* (feet: where the feet of whoever asks are; a top that can be walked on and stepped up onto from there is no obstacle:
+   the AI took the end of a footbridge for a wall and walked round in circles beside it) */
+function propHit(p, rad, feet) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k], y = p[1] - P.y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
     for (const q of T.col) {
-      if (Array.isArray(q)) { if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
+      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }

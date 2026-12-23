@@ -69,27 +69,31 @@ function titleNote(t) {
 }
 
 /* ---------- the host removes someone ---------- */
-function kickBtn(p) {
-  const b = el('button', 'kick'); b.type = 'button';
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+/* words: the button says what it does (the Friends panel during a night, where it costs them their life); else a small x */
+function kickBtn(p, words) {
+  const b = el('button', 'kick' + (words ? ' say' : '')); b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'; if (words) b.append(el('span', null, words));
   b.setAttribute('aria-label', 'Remove ' + cleanName(p.name) + ' from the game'); b.title = 'Remove from the game';
   b.onclick = e => { e.stopPropagation(); kickAsk(p) };
   return b;
 }
 function kickAsk(p) {
   const n = cleanName(p.name) || 'them';
-  dlgOpen({title: 'Remove ' + n + '?', text: n + ' leaves this game and cannot come back into it.', buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
+  dlgOpen({title: 'Remove ' + n + '?', text: n + (G.phase == 'play' && !G.winner && G.ents.some(e => (p.eid != null ? e.id == p.eid : e.own == p.id) && alive(e)) ? ' dies where they are, and cannot come back into this game.' : ' leaves this game and cannot come back into it.'), buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
 }
 function kickDo(p) {
   if (!LB.host) return;
   /* kept out of this game only: the next one this host makes starts with nobody kept out */
   if (!LB.kicked || LB.kickedIn != LB.code) { LB.kicked = new Set(); LB.kickedIn = LB.code }
   LB.kicked.add(p.pid || p.id);
-  Net.send('kick', {to: p.id});
-  Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: an AI takes over their person in a night
+  { const e = G.ents && G.ents.find(e => p.eid != null ? e.id == p.eid : e.own && e.own == p.id); if (e) e.kicked = 1 }   // (94c lvTag)
+  Net.send('kick', {to: p.id, pid: p.pid});   // (pid: someone disconnected has no connection to go by)
+  if (p.id) Net.on.bye({from: p.id, code: LB.code, t: 'bye'});   // as if they left: in a night their person drops dead (94c-leave)
+  { const e = p.eid != null && G.phase == 'play' && !G.winner && G.ents.find(e => e.id == p.eid); if (e && !e.left) { lvDie(e); pushLobby() } }
   LOBW.ids && LOBW.ids.delete(p.id);
   toast(cleanName(p.name) + ' was removed');
   if (!$('lobby').hidden) lobbyUI();
+  if (!$('fr').hidden) frDraw();   // the list says so at once
 }
 /* offline (windows of one browser) there is no server to keep them out: the host does */
 { const j0 = Net.on.join; Net.on.join = m => { if (LB.host && LB.kicked && LB.kickedIn == LB.code && (LB.kicked.has(pidFrom(m)) || LB.kicked.has(m.from))) { Net.send('no', {to: m.from, why: 'kicked'}); return } j0(m) } }
@@ -192,10 +196,10 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
 { const l0 = lobbyLeave; lobbyLeave = () => { l0(); pubOff() } }
 { const c0 = useCode; useCode = c => { c0(c); pubStart() } }
 /* a person needs a place in a public night that is full of AI: one of them makes way, where nobody sees it go
-   (the furthest from every real person; a pure AI before someone who left and is played by AI) */
+   (the furthest from every real person; only a bot: someone disconnected keeps their place, 94c-leave) */
 function botToFade() {
   if (!(LB.pub || modeOf().late) || !G.ents) return 0;
-  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own);
+  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id));
   const far = h => real.reduce((d, r) => min(d, dist2(r.pos, h.pos)), 1e9);
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));
   return L.length ? L[0].id : 0;

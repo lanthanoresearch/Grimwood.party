@@ -62,10 +62,10 @@ else {
 
 /* 3b. the scarf: going for the neck or head, a small chance the teeth catch in it and they get away (gear.md) */
 const sc = JSON.parse(g.ev(`(()=>{const m=G.me,h=hunters()[0],out={};
-  const tries=(kv,off)=>{let n=0;for(let i=0;i<3000;i++){__reset();h.scarfT=0;h.ap={...h.ap,scarfOff:off};setState(m,'kill');m.vic=h.id;m.kv=kv;m.fatal=false;m.anim={n:'kill',t:2.4,len:3.7,sp:1};setState(h,'held');h.by=m.id;if(scarfSave(m,h))n++}return n/3000};
+  const tries=(kv,off)=>{let n=0;for(let i=0;i<3000;i++){__reset();h.scarfT=0;h.ap={...h.ap,sc:off?0:1,hat:0,f:0};setState(m,'kill');m.vic=h.id;m.kv=kv;m.fatal=false;m.anim={n:'kill',t:2.4,len:3.7,sp:1};setState(h,'held');h.by=m.id;if(scarfSave(m,h))n++}return n/3000};
   out.neck=tries(0,0);out.ground=tries(2,0);out.none=tries(0,1);out.half=tries(1,0);
   /* a real finish at the head with the chance forced: they are dropped alive, hurt, and it cannot happen twice */
-  __reset();const c0=MC.scarf;MC.scarf=1;h.scarfT=0;h.ap={...h.ap,scarfOff:0};h.pos=madd(m.pos,dirOf(m.yaw),1.8);h.pos[1]=terrainH(h.pos[0],h.pos[2]);__run(.4);IN.e.grab=1;__run(1.3);out.held=h.state=='held';
+  __reset();const c0=MC.scarf;MC.scarf=1;h.scarfT=0;h.ap={...h.ap,sc:1};h.pos=madd(m.pos,dirOf(m.yaw),1.8);h.pos[1]=terrainH(h.pos[0],h.pos[2]);__run(.4);IN.e.grab=1;__run(1.3);out.held=h.state=='held';
   m.kvWant=0;IN.e.grab=1;__run(.1);out.kill=m.state=='kill';__run(4);out.after=h.state;out.life=+h.life.toFixed(1);out.mon=m.state;
   out.twice=scarfSave(Object.assign({},m,{kv:0}),h);MC.scarf=c0;m.kvWant=null;return JSON.stringify(out)})()`));
 console.log(`scarf saves: at the head ${(sc.neck * 100).toFixed(1)}%, at the neck on the ground ${(sc.ground * 100).toFixed(1)}%, without a scarf ${sc.none}, tearing in half ${sc.half}; a forced save: held ${sc.held}, finishing ${sc.kill} -> ${sc.after}, life ${sc.life}, the creature ${sc.mon}`);

@@ -48,7 +48,7 @@ function monRoar(m) {
 /* each frame on the host: pending screams, and people startled by it coming out of the dark close by */
 function monFright(m, dt) {
   for (const h of hunters()) {
-    if (!alive(h)) { h.scrAt = h.gaspAt = null; continue }
+    if (!alive(h) || h.away) { h.scrAt = h.gaspAt = null; continue }   // (disconnected: nobody there to be frightened, 94c-leave)
     if (h.scrAt != null && G.t >= h.scrAt) { h.scrAt = null; scream(h, 1) }
     if (h.gaspAt != null && G.t >= h.gaspAt) { h.gaspAt = null; if ((h.scrN || 0) < G.t) emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .8}) }
     if (h.state == 'held' || m.state == 'dead') continue;

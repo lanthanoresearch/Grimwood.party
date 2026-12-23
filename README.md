@@ -32,6 +32,9 @@ node scripts/test-profiles.mjs  # server tests for Find players, profiles, priva
 node scripts/test-profiles-ui.mjs # several browsers: find by name and code, profiles (optional details hidden until turned on), block, join mid-game off
 node scripts/shots-profiles.mjs # screenshots: Friends, Find players, profiles and the lobby on a desktop, a phone sideways and upright
 node scripts/shots-ai-profiles.mjs # offline: AI people's profiles (pause > Friends, the results, gone after the game), Escape while renaming, arrow keys turn the portrait
+node scripts/test-leave-node.mjs # disconnecting (the person freezes) and leaving (they drop dead, no blood, no kill) in every state, how the night ends, coming back, in Node
+node scripts/test-leave-live.mjs # the same with the server and three browsers: a locked phone, a frozen page, a closed tab, a reload, Leave, joining again, the host leaving
+node scripts/shots-leave.mjs # screenshots: the collapse of someone who leaves, frame by frame, and people frozen standing, crouched, lying and swimming
 node scripts/test-chat-server.mjs # server tests for game chat (adults only, nothing stored, personal details refused, the dead's chat kept among the dead), voice signalling, TURN credentials, friend messages, reports and bans
 node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
@@ -43,6 +46,12 @@ node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, 
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results
+node scripts/test-gear.mjs       # Node: clothing vs the monster's eyes and heat sight, speed, empty guns and ammunition, first-aid kits, rest, belt and back (AI hunters too), heat decoys
+node scripts/shots-gear.mjs      # screenshots: every outer layer and the scarf from several sides, the things to find, belt and back (only=items poses=ground,belt)
+node scripts/test-show-stats.mjs # Node: plays every option of the character screen and fails when one changes the woods and no stat shows it
+node scripts/shots-show-stats.mjs # screenshots: your stats on every tab at six sizes; fails when a stat is cut off or out of sight
+node scripts/test-stats-feel.mjs # the character screen as a new player on a phone: a finger on a slider moves the stats, nothing covers them, marks fade as they are
+node scripts/shots-gear-ui.mjs   # screenshots on a phone: clothing cards, the Kit tab, Advanced options' things to find by category
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 

@@ -373,13 +373,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       return;
     }
     if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
-      const d = obj(m.d), st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
-      if (took) {
-        st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
-        st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
-        const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
-        if (!st.f) st.f = Date.now();
-      }
+      const took = statAdd(a, obj(m.d));
       achAdd(a, m.ach); save();
       return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
@@ -606,8 +600,22 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (n) save();
   }, 6 * 3600e3).unref();
 
+  /* one night into an account's totals (at most one a minute counts) */
+  function statAdd(a, d) {
+    const st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+    if (took) {
+      st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
+      st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
+      const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
+      if (!st.f) st.f = Date.now();
+    }
+    return took;
+  }
+
   return {
     account, friends, notify,
+    /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
+    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d)); if (t) save(); return t; },
     /* hooks from the relay */
     closed: ws => unbind(ws),
     moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)

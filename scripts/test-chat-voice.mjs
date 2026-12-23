@@ -205,6 +205,7 @@ await put(X0 + 3, Z0, X0, Z0); await sleep(500);
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='dead';0`); await settle();
 const Ld = await B.E(`__lvl(1000)`);
 ok(Ld < .002, 'the living do not hear the dead (' + Ld.toFixed(4) + ')');
+ok(await B.E(`(()=>{const w=G.me.state;G.me.state='dead';const r=vRule(${JSON.stringify(ids.A)},Net.id),c=chatSend('x');G.me.state=w;return r===''&&c==CHAT_OUT})()`), 'nor do the dead hear each other, and they send no messages');
 await B.E(`G.ents.find(e=>e.own==${JSON.stringify(ids.A)}).state='idle';0`);
 /* and A (on its own page, alive) does not send to someone it may not reach: the creature-only rule */
 ok(await B.E(`vRule(${JSON.stringify(ids.A)},Net.id)`) == 'near', 'a living hunter is heard from where they stand');
@@ -214,14 +215,36 @@ ok(await B.E(`(()=>{const m=G.me.mon;G.me.mon=true;const r=vRule(${JSON.stringif
 await put(X0 + 4, Z0, X0, Z0);
 await A.E(`chatSend('I hear something behind the cabin')`);
 await B.until(`CHAT.L.some(l=>/behind the cabin/.test(l.x))`, 'chat in a night');
-await B.until(`$('vT').children.length>0`, 'the talking light shows who is talking', 8000);
+await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is heard talking', 8000);
 /* (no picture of the night here: with three pages, a server and live voice in one browser a WebGL screenshot can
    take minutes on a busy machine, long enough for the page to drop out of the game. scripts/shots-chat-night.mjs
-   draws the night with the chat lines, the talking names and the mic button instead.) */
-ok(await B.E(`[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'the line shows on the phone in your hand (96h-phone)');
-await B.until(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`, 'the talking light names who is talking', 8000);
+   draws the night with the chat lines, and the mic button instead.) */
+/* its words wait on the phone: a number on the button, and taking the phone out (even to write) shows them first */
+/* (no frame loop here, so B's page is still in the opening scene, where the phone stays away: on into the night) */
+await B.E(`if(G.phase=='cut')G.phase='play';0`);
+ok(await B.E(`CHAT.unread>0&&$('ph').hidden`), 'a line in a night waits on the phone, unread');
+await B.E(`phOpen('type');0`);
+ok(await B.E(`PH.st=='up'&&!CHAT.unread&&[...$('phL').children].some(p=>/behind the cabin/.test(p.textContent))`), 'taking the phone out shows the line (96h-phone)');
+await B.E(`phClose();0`);
+await B.until(`[...VC.peers.values()].some(P=>P.talk)`, 'A is still heard talking', 8000);
+ok(!await B.E(`[...$('vT').children].some(p=>p.textContent.includes('Wren'))`), 'no name pops up in a night when someone talks');
+/* (the voice has pauses: one peer is held talking for the look) */
+ok(await B.E(`(()=>{const w=G.phase,P=VC.peers.get(${JSON.stringify(ids.A)}),k=P.talk;P.talk=true;vListUI();const n=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase='lobby';vListUI();const r=[...$('vT').children].some(p=>p.textContent.includes('Wren'));G.phase=w;P.talk=k;vListUI();return r&&!n})()`), 'outside a night the talking light names who is talking');
 await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
+
+/* ---------- tap to start, tap to stop (owner msg 130); the button says it, no "You" on the screen ---------- */
+await A.E(`vModeSet('tap');0`); await sleep(200);
+ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: silent until the first tap');
+await A.E(`vPttDown().then(()=>vPttUp());0`); await A.until(`VC.talk`, 'tap: one tap and let go, and you talk', 8000); await sleep(400);
+ok(await A.E(`VC.talk&&/Talking/.test($('vBt').textContent)&&$('vB').classList.contains('on')&&!$('vB').hidden`), 'tap: still talking after letting go, and the button says so');
+ok(await A.E(`!$('vT').children.length`), 'your own talking puts nothing else on your screen');
+await A.E(`vPttDown().then(()=>vPttUp());0`); await sleep(300);
+ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: the second tap stops it');
+await A.E(`vPttDown();0`); await A.until(`VC.talk`, 'tap: on again', 8000); await A.E(`dispatchEvent(new Event('blur'));0`); await sleep(150);
+ok(await A.E(`!VC.talk`), 'tap: leaving the window stops it');
+await A.E(`vModeSet('ptt');vPttDown();0`); await A.until(`VC.talk`, 'hold: talking while held', 8000); await A.E(`vPttUp();0`); await sleep(150);
+ok(await A.E(`!VC.talk&&$('vB').hidden`), 'hold: letting go stops it, and the button leaves a computer\'s screen');
 
 /* ---------- leaving: the game's chat is gone ---------- */
 await B.E(`leaveGame()`);
