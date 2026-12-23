@@ -32,7 +32,7 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
   ctx.localStorage = mkStore(); ctx.sessionStorage = mkStore();
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.__T = 1;
   ctx.window.__seed = n => { a = n >>> 0 };
-  const bin = readFileSync(join(root, 'assets/models/human.bin'));
+  const bin = readFileSync(process.env.HUMAN_BIN || join(root, 'assets/models/human.bin'));
   ctx.__humanBin = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
   vm.createContext(ctx);
   vm.runInContext('{' + js + '\n;globalThis.__E=s=>eval(s)}', ctx, {filename: 'game.js'});
