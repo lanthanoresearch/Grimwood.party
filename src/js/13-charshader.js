@@ -121,7 +121,7 @@ void main(){
    /* the lids and the lashes over it keep the top and the corners of the eye in shade; a wet line lies along the lower lid */
    float up=smoothstep(.0015,.0085,p.y-ec.y)*(1.-.45*uEx.x);ao=mix(.35,1.,vAO)*(1.-.62*up);A*=1.-.5*up;
    R=.06;sp=mix(.35,1.,smoothstep(IR+.12,IR-.05,an));}
-  else if(M==2){/* teeth and gums: as light as the mouth is open, darker to the back */float in_=mix(.03,.8,smoothstep(.02,.35,max(uEx.w,uEx.y*.4)))*smoothstep(.034,.012,abs(p.x));A=vec3(.42,.36,.27)*(.8+.2*v3(p*400.))*in_;ao*=in_;R=.35;sp=.25*in_;}
+  else if(M==2){/* teeth and gums: as light as the mouth is open, darker to the back */float in_=mix(.03,.8,smoothstep(.02,.35,max(uEx.w,uEx.y*.4)))*.5*smoothstep(.034,.012,abs(p.x));A=vec3(.42,.36,.27)*(.8+.2*v3(p*400.))*in_;ao*=in_;R=.4;sp=.12*in_;}
   else if(M==3){float in_=mix(.04,.42,smoothstep(.03,.4,uEx.w))*smoothstep(.026,.010,abs(p.x))*smoothstep(${(HUMLAND.zc+.03).toFixed(3)},${(HUMLAND.zc+.085).toFixed(3)},p.z);A=vec3(.17,.06,.055)*(.7+.3*v3(p*300.))*in_;ao*=in_;R=.4;sp=.2*in_;}
   else if(M==4){/* lashes: vF.x along the lid (a tenth of a metre), vF.y root to tip; single hairs, drawn together in little points */
    if(vF.y+vF.x<=0.)discard;float q=vF.x*(uFem>.5?290.:230.),id=floor(q),h1=v3(vec3(id*3.71,1.5,.5)),h2=v3(vec3(id*5.13,7.5,.5)),y=vF.y;
@@ -132,7 +132,7 @@ void main(){
    vec3 h=texture(uHandT,vec2(u.x,u.y*.5)).xyz,k=texture(uHandT,vec2(u.x,u.y*.5+.5)).xyz*2.;
    /* the inside of a hand is paler and pinker, most of all on dark skin; so are the nails */
    vec3 b=uPal[0];float dk=1.-smoothstep(.05,.30,dot(b,vec3(.33)));
-   b=mix(b,mix(b,vec3(.40,.235,.165),.22+.42*dk),max(pal*.9,smoothstep(.4,.65,nl)*.8));k=mix(vec3(1.),k,mix(1.,.75,dk));
+   b=mix(b,mix(b,vec3(.40,.235,.165),.22+.28*dk),max(pal*.9,smoothstep(.4,.65,nl)*.8));k=mix(vec3(1.),k,mix(1.,.75,dk));
    A=b*k*(.93+.14*fb(p*60.));
    /* the slope of the skin, from texture space to the surface (exact however the map is stretched) */
    g=mapG(u,(h.xy*2.-1.)*.256,Ng)*(1.-.3*uFem)*(1./.6);
@@ -170,7 +170,7 @@ void main(){
      float st=v3(vec3(p.x*1500.,p.y*260.+p.z*160.,p.z*700.))*.65+v3(vec3(p.x*3150.,p.y*546.+p.z*336.,p.z*1470.)+3.)*.35;
      undR=und==4?smoothstep(-.004,.006,fS):smoothstep(-.003,.006,fBe)*smoothstep(${(HUMLAND.zc+.012).toFixed(3)},${(HUMLAND.zc+.04).toFixed(3)},p.z+p.y-${HUMLAND.chinY.toFixed(3)})*.9;undR*=step(.35,undR+st*.6);A=mix(A,uPal[6]*(.6+.42*st),undR);ao*=1.-.12*undR;}
     if(uHair.w<.5&&fS>0.){/* shaved: stubble on the scalp */float st=smoothstep(.55,.75,v3(p*900.))*smoothstep(-.003,.01,fS);A=mix(A,uPal[6]*.6,st*.6);}
-    if(uFem<.5&&uHair.y==0.&&fBe>-.004&&lips<.5){float st=smoothstep(-.004,.006,fBe)*(.5+.5*smoothstep(.45,.7,v3(p*1100.)));A=mix(A,A*mix(vec3(.62,.6,.62),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.45);}
+    if(uFem<.5&&uHair.y==0.&&fBe>-.004&&lips<.5){float st=smoothstep(-.004,.006,fBe)*smoothstep(${(HUMLAND.zc+.012).toFixed(3)},${(HUMLAND.zc+.05).toFixed(3)},p.z+p.y-${HUMLAND.chinY.toFixed(3)})*(.5+.5*smoothstep(.45,.7,v3(p*1100.)));A=mix(A,A*mix(vec3(.62,.6,.62),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.45);}
     float ln=clamp(1.-h.z*2.,0.,1.)*fm;/* lines: deeper with age, on the brow with fear, between the brows with strain */
     float br_=clamp(p.y>${HUMLAND.eyeY.toFixed(3)}+.03?uEx.x:p.y>${HUMLAND.eyeY.toFixed(3)}+.004&&abs(p.x)<.018?uEx.y*1.2:uEx.y*.7+uEx.x*.3,0.,1.),dp=clamp(uAged*1.3+br_*.8-.1,0.,1.6);A*=1.-ln*.30*dp;
     if(fm>.5){float bw=clamp(h.z*2.-1.,0.,1.),cv=smoothstep(uBrw.x,uBrw.x+.6,bw);A=mix(A,min(uPal[6]*.42+.003,A*.42),cv*uBrw.y);R=mix(R,.7,cv);}

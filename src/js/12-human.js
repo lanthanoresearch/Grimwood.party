@@ -166,7 +166,8 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const HL = hairLook(A), grown = P !== PR.chH && d < (main ? (hq ? 32 : Q === QUAL.low ? 14 : 22) : 14) ? hairFor(A) : null;
     setU(P, {uKind: 0, uMorph: morphOf(A), uBlink: r.blink || 0, uHair: grown ? grownOf(HL) : hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
-    if (main && Q === QUAL.low) lod = max(lod, 1);
+    /* phones: the coarser body, but a face at talking distance keeps its lids and lips */
+    if (main && Q === QUAL.low && (d > 2 || hide)) lod = max(lod, 1);
     /* what is worn, and the body without the parts it covers (14d-cover): always together, so skin is never drawn under
        cloth. Someone with a lost limb, torn or in pieces also gets the inside of the covered parts (never their outside) */
     const near = d < (hq ? 9 : 6), hurt = e.only >= 0 || e.gib && e.gib != 'wipe' || e.headless || e.torn || (e.cut && e.cut.some(x => x)), wn = wornFor(e, A, near);
