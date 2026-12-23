@@ -16,6 +16,7 @@ import {resolve, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-join'); mkdirSync(out, {recursive: true});
 const root = resolve(new URL('..', import.meta.url).pathname);
@@ -45,12 +46,12 @@ const TIER = ['low', 'med', 'high'].includes(process.env.TIER) ? process.env.TIE
 const PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 async function player(name, opts = {}, path = '') {
   const ctx = await b.newContext(opts.ctx || {viewport: {width: 1024, height: 600}});
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(q => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, TIER);
   await p.goto(url + path);
-  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
@@ -62,7 +63,7 @@ async function player(name, opts = {}, path = '') {
   /* under __T the frame loop does not run: drive the game logic (not the drawing) by hand */
   /* a step every 50 ms, but never more than half the page's time, so a loaded machine still leaves it room to answer */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
-  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({now:(performance.now()/1000).toFixed(1),rx:__rx,toasts:__toasts,lc:!!lateCover.on,ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { if (await E(expr)) return true; await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({now:(performance.now()/1000).toFixed(1),rx:__rx,toasts:__toasts,lc:!!lateCover.on,ph:G.phase,host:LB.host,code:LB.code,room:Net.room,joining:LB.joining,hold:LB.hold,jn:$('jn').textContent,net:Net.kind,players:LB.players.length,screen:['menu','play','lobby','end','wait','line'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   return {p, E, until, name};
 }
 const SHOTS = process.env.SHOTS != '0';

@@ -22,6 +22,7 @@ import {resolve, join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-lobby-host'); mkdirSync(out, {recursive: true});
 const PARTS = (process.argv[3] || '1,2,3,4,5,6,7,8').replace('parts=', '').split(',').map(Number);
@@ -52,19 +53,19 @@ const SPY = `(()=>{if(window.__seen)return;window.__seen=[];const at=()=>Math.ro
   const d0=dlgOpen;dlgOpen=o=>{window.__seen.push({at:at(),k:'dialog',t:o.title+' | '+(o.text||'')});return d0(o)};})()`;
 async function player(name, ctxOpt = DESK) {
   const ctx = await b.newContext(ctxOpt);
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); if (!localStorage.getItem('gw_name')) localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
   log('   ' + name + ' loading');
-  await p.goto(url, {timeout: 240000});
-  await p.waitForFunction(() => window.__E, null, {timeout: 240000});
+  await p.goto(url, {timeout: 240000 * SLOW});
+  await p.waitForFunction(() => window.__E, null, {timeout: 240000 * SLOW});
   await p.evaluate(() => window.__ready);
   log('   ' + name + ' loaded');
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`); await E(DRIVE); await E(SPY);
-  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,toast:$('toast').hidden?'':$('toast').textContent,fr:FR.fr.map(f=>f.name+':'+f.st+':'+(f.code||'')),nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,toast:$('toast').hidden?'':$('toast').textContent,fr:FR.fr.map(f=>f.name+':'+f.st+':'+(f.code||'')),nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in', 90000);
   return {p, E, until, name};
 }
@@ -93,22 +94,22 @@ const freeAll = async (...Ps) => { for (const P of Ps) await P.E(`frClose(true);
 const joinAll = async (code, Ps) => { for (const P of Ps) { await P.E(`frClose(true);openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, P.name + ' in the lobby') } };
 /* the same player's page, loaded again */
 async function again(P) {
-  await P.p.reload({timeout: 240000}); await P.p.waitForFunction(() => window.__E, null, {timeout: 240000}); await P.p.evaluate(() => window.__ready);
+  await P.p.reload({timeout: 240000 * SLOW}); await P.p.waitForFunction(() => window.__E, null, {timeout: 240000 * SLOW}); await P.p.evaluate(() => window.__ready);
   await P.E(`S.tut=1`); await P.E(DRIVE); await P.E(SPY);
 }
 /* someone new opening a share link; init: what their connection is like */
 let linkN = 0;
 async function linkPage(code, init) {
-  const name = 'Link' + ++linkN, ctx = await b.newContext(PHONE), p = await ctx.newPage();
+  const name = 'Link' + ++linkN, ctx = await b.newContext(PHONE), p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   await p.addInitScript(n => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
   await p.addInitScript(init);
-  await p.goto(url + '?join=' + code, {timeout: 240000}); await p.waitForFunction(() => window.__E, null, {timeout: 240000}); await p.evaluate(() => window.__ready);
+  await p.goto(url + '?join=' + code, {timeout: 240000 * SLOW}); await p.waitForFunction(() => window.__E, null, {timeout: 240000 * SLOW}); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   await E(`{const j=joinMsg;window.__jn=[];joinMsg=(t,...a)=>{if(t)window.__jn.push(t);return j(t,...a)}}`);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`);
-  const until = async (expr, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) { ok(true, name + ': ' + what); return true } } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({net:Net.kind,want:WANT.code,joining:LB.joining,code:LB.code,in:LB.in,view:pView,jn:window.__jn,search:location.search,screens:['load','warn','menu','play','lobby'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) { ok(true, name + ': ' + what); return true } } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({net:Net.kind,want:WANT.code,joining:LB.joining,code:LB.code,in:LB.in,view:pView,jn:window.__jn,search:location.search,screens:['load','warn','menu','play','lobby'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   return {p, E, until, name};
 }
 /* what the leaver sees in the 12 seconds after leaving */
@@ -167,6 +168,7 @@ try {
     const said = (S.find(s => s.k == 'toast') || {t: ''}).t, next = [A, C, D].find(P => P != hostNow && said.includes(P.name));
     ok(next && await next.E('LB.host'), 'the line names the one who really hosts next: ' + said);
     ok(!S.some(s => s.k == 'card' && /Join/.test(s.t)), 'after a hand-over: no card invites the leaver back');
+    log('   the server on who hosts:\n' + srvLog.split('\n').filter(l => /host moved|gone quiet|silent|stopped/.test(l)).join('\n'));   // on a very slow machine it passes over a host whose night stands still for 10 s
     for (const P of [A, B, C, D]) await P.E(`if(G.phase!='menu'||LB.code)leaveGame()`);
   }
   if (PARTS.includes(5)) {
@@ -223,7 +225,7 @@ try {
     await sleep(4000);
     ok(!(await seen(A, t)).some(s => s.k == 'card'), 'a friend going (back) into the game Ada just left: no card');
     /* the same after a reload of her page: it still knows which game she just left */
-    await A.p.reload({timeout: 240000}); await A.p.waitForFunction(() => window.__E, null, {timeout: 240000}); await A.p.evaluate(() => window.__ready);
+    await A.p.reload({timeout: 240000 * SLOW}); await A.p.waitForFunction(() => window.__E, null, {timeout: 240000 * SLOW}); await A.p.evaluate(() => window.__ready);
     await A.E(`S.tut=1`); await A.E(DRIVE); await A.E(SPY);
     await A.until(`Net.kind=='online'&&ACCT.ready&&FR.fr.length>=2`, 'signed in again after a reload', 90000);
     await sleep(5000);

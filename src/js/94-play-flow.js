@@ -925,10 +925,11 @@ function partyHostBack(r) {
   toast('Back in your game');
 }
 if (PARTY0 && !JOIN_LINK) {
-  /* the minute for the game server counts from the end of loading (a slow phone can take longer than that to load) */
-  let t0 = Date.now(); const iv = setInterval(() => {
-    if (!$('load').hidden) t0 = Date.now();
-    if (Date.now() - t0 > 60e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
+  /* the minute for the game server counts from the end of loading (a slow phone can take longer than that to load), in
+     turns of this clock and not by the time of day: a page that stands still for a minute has not tried yet */
+  let n = 0; const iv = setInterval(() => {
+    n = $('load').hidden ? n + 1 : 0;
+    if (n > 240 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
     if (!$('load').hidden || $('menu').hidden || DLG.on) return;
     if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after a minute)
     clearInterval(iv);
