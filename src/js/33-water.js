@@ -106,7 +106,7 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  /* the froth is revealed from its densest clumps down as af grows, with soft edges: thin foam is a translucent lace of
     bubbles the dark water shows through, only thick churned water turns opaque */
  float thr=mix(.9,.1,af),fm=smoothstep(thr-.26,thr+.14,fpt);
- foam=fm*(.25+.7*af)*(.8+.2*lod1); if(uDbg==3.)foam=0.;
+ foam=fm*(.25+.7*af)*(.8+.2*lod1);if(uClr>0.)foam*=mix(.16,.75,smoothstep(.45,.9,af));/* (the morning after: the thin froth of quiet water is nearly gone, it would lie white in the sun over whoever is down there) */ if(uDbg==3.)foam=0.;
  vec3 Nf=normalize(N+vec3(fpt-.5,0.,fp-.5)*.6);
  /* --- light at the surface --- */
  float sh=shSun(vP,vec3(0,1,0));
@@ -159,10 +159,11 @@ void main(){vec2 p=vP.xz;if(uNear<.5&&p.x>uWR.x&&p.x<uWR.z&&p.y>uWR.y&&p.y<uWR.w
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w*1.6;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.);
   float al=max(rough*1.6,.0025)+.06/(d1+1.);al=min(al+.04/(dist*.1+1.)*0.,1.);float a2=al*al,q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q);float fl_=.02+.98*pow(1.-max(dot(H,V),0.),5.);
   float at=1./(d2*.25+1.)*pow(1.-d2/(r*r),2.);if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
+ if(uClr>0.)sp*=.1;
  vec3 col=mix(under,refl,F)+sp;
  /* ripple rings catch the sky: a facet tilted by a passing ring mirrors more of it than the flat water around
     (Fresnel rises steeply off the flat), so rings read as faint bright lines on dark water even on a moonless night */
- col+=skyR(vec3(0,1,0),4.)*min(length(gs)*3.,.8)*(1.-foam)*(below?0.:1.);
+ col+=skyR(vec3(0,1,0),4.)*min(length(gs)*3.,.8)*(1.-foam)*(uClr>0.?.05:1.)/* (that is for dark nights: under a bright sky every ring would be a white oval) */*(below?0.:1.);
  /* foam is lit like any rough white surface, with the shape of the water it rides on; the pits of the froth are
     darker, the clumps brighter. Under it the water is milky with bubbles (rapids read as white water as a whole,
     not white patches on dark glass) */

@@ -15,12 +15,22 @@ function orbSubject(e) {
   const W = e.rig && e.rig.w, k = e.mon ? 1.9 : 1, lying = e.state == 'dead' || e.kept || e.state == 'down' || e.state == 'pinned';
   let a = [e.pos[0], e.pos[1] + (e.mon ? 1.7 : e.state == 'crawl' || e.prone ? .3 : e.crouch ? .75 : 1.12), e.pos[2]];
   if (W && W.pel && W.che) {
-    if (lying || e.state == 'held' || e.state == 'tree') { a = mix3(W.pel, W.che, .55); if (lying) a[1] = max(a[1], terrainH(a[0], a[2]) + .22) }
+    if (lying || e.state == 'held' || e.state == 'tree') { a = mix3(W.pel, W.che, e.torn ? .4 : .55); if (lying) a[1] = max(a[1], terrainH(a[0], a[2]) + .22) }
     else a[1] = lerp(W.pel[1], W.che[1], .75);
   }
   /* under the water: from well above, so the surface shows them and not the sky */
   const w = lying && waterAt(a[0], a[2]); if (w != null && w !== false && w - a[1] > .15) return {e, a, lying, wet: 1, near: 1.6 * k, far: 7 * k, d: max(2.6 * k, w - a[1] + 1.5), p: -.98, up: -.62};
-  return {e, a, lying, near: 1.25 * k, far: 8.5 * k, d: (lying ? 2.5 : 3.1) * k, p: lying ? -.5 : -.14};
+  return {e, a, lying, near: 1.25 * k, far: 8.5 * k, d: (lying ? e.torn ? 3 : 2.5 : 3.1) * k, p: lying ? -.5 : -.14};
+}
+/* what fades so that they can be seen (30-render uSee, seePlant): plants in a lane from the lens to them, posts and tables in
+   a narrower one; ferns where they lie are pressed flat. While flying in (fly) the lane is wider, and if they are in a
+   house its roof and walls open for the camera instead of filling the screen */
+const ORB_BODY = ['hea', 'che', 'pel', 'knL', 'anL', 'knR', 'anR', 'haL', 'haR'];
+function orbSee(S, fly) {
+  const a = S.a, W = S.e && S.e.rig && S.e.rig.w, k = S.e && S.e.mon ? 1.8 : 1, inn = fly && enIn(a[0], a[2]), d = OC.c;
+  const lie = S.lying && W && W.pel ? ORB_BODY.map(q => W[q]).filter(Boolean) : null;
+  if (lie && S.e.mon) lie.push(mix3(W.pel, W.knL, .5), mix3(W.pel, W.knR, .5), mix3(W.che, W.haL, .5), mix3(W.che, W.haR, .5));
+  CAMV.see = {p: [a[0], a[1], a[2], (fly ? lerp(.95, 4.2, smooth(4, 34, d)) : .95) * k], k: [fly ? inn ? 2.6 : .7 : .4 * k, fly ? inn ? 2.4 : .9 : 0, terrainH(a[0], a[2]) + .3], lie, meter: 0};
 }
 /* is there room for the camera from a, looking along D, up to d away? How far it can stand */
 function orbRoom(a, D, d) {
@@ -41,7 +51,7 @@ function orbBest(S, y0, d, p, drop) {
     if (drop) sc += sweep(madd(S.a, D, -r * .9), madd(S.a, orbDir(y, -.95), -12), .25) * 1.1;
     /* nobody else standing in the way */
     for (const o of G.ents) if (o !== S.e && !o.out) { const x = o.pos[0] - S.a[0], z = o.pos[2] - S.a[2], l = hypot(D[0], D[2]) || 1, t = -(x * D[0] + z * D[2]) / l; if (t > .5 && t < d + 1 && abs(x * D[2] - z * D[0]) / l < (o.mon ? 1.6 : .75)) sc -= o.state == 'dead' ? .4 : 2 }
-    if (S.face != null) sc += .5 * cos(wrapA(y - S.face - PI));
+    if (S.face != null) sc += 2.4 * cos(wrapA(y - S.face - PI));   // (their face rather than a little more room)
     if (sc > bs) { bs = sc; best = y }
   }
   return best;
@@ -64,7 +74,7 @@ function orbStep(dt, S) {
   if (!OC.hold) { OC.yT += OC.vy * dt; OC.pT = clamp(OC.pT + OC.vp * dt, ORB_DN, OC.up); const q = exp(-4.5 * dt); OC.vy *= q; OC.vp *= q } else { const q = exp(-9 * dt); OC.vy *= q; OC.vp *= q }
   const f = 1 - exp(-13 * dt); OC.y += (OC.yT - OC.y) * f; OC.p += (OC.pT - OC.p) * f; OC.d *= pow(OC.dT / OC.d, 1 - exp(-9 * dt));
   OC.aim = mix3(OC.aim, S.a, 1 - exp(-10 * dt));
-  return orbPlace(dt, S.near);
+  const v = orbPlace(dt, S.near); if (S.e) orbSee(S); return v;
 }
 /* where it can really stand: pulled in by what is behind it, and over the top of it when there is no room at all */
 function orbPlace(dt, near) {

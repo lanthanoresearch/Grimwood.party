@@ -159,7 +159,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
-    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
+    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: -1, uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
     body(); outfit(); kit();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }

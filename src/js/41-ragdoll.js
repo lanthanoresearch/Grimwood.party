@@ -273,6 +273,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
       const D = (a, b) => dist(this.J[a], this.J[b]), v = i => { const x = sin((e.id || 1) * 12.99 + i * 78.23) * 43758.5; return x - floor(x) };
       r.open = [['che', 'knL', .84 + .1 * v(1)], ['che', 'knR', .84 + .1 * v(2)], ['hiL', 'anL', .7 + .26 * v(3)], ['hiR', 'anR', .7 + .26 * v(4)], ['hea', 'pel', .9]].map(([a, b, f]) => [a, b, D(a, b) * f / .92]);
     }
+    /* torn in two: each half opens out by itself, and the two lie apart (ragPart) */
+    if (!M && !AN && e.torn && !r.open) { const D = (a, b) => dist(this.J[a], this.J[b]); r.open = [['hiL', 'anL', .97], ['hiR', 'anR', .9], ['hea', 'spi', .9]].map(([a, b, f]) => [a, b, D(a, b) * f / .92]) }
     const sk = r.lyD ? 1 : gone ? smooth(.18, .5, r.dT) : smooth(.22, .6, r.dT), A = PS.slumpRel, B = PS.restRel;
     REL = {}; for (const q in A) REL[q] = mix3(A[q], B[q], sk);
     tone = (/^bled/.test(e.how) ? .024 : .03) * exp(-r.dT * 1.4) + .004 * smooth(2.6, 1.2, r.dT);
@@ -402,15 +404,16 @@ Rig.prototype.ragStep = function (e, dt, G) {
     }
     /* someone who left the game, once down: what holds them folded lets go and the body lies out along the ground (the
        knees and hips open to a loose bend, never past it), so nobody ends on their knees with their face in the dirt */
-    const LY = r.lay || (AN || WT || PU.length || e.torn ? null : r.open);
+    const LY = r.lay || (AN || WT || PU.length ? null : r.open);
     if (LY) {
-      const u = smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit) * (e.torn ? 0 : 1), v = smooth(M ? 3 : 2.5, M ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
+      const u = smooth(.35, 1.4, r.dT) * smooth(.05, .4, r.hit), v = smooth(M ? 3 : 2.5, M ? 2.3 : 1.8, r.dT);   // (v: then nothing moves it any more)
       if (u * v > 0) for (const [a, b, L] of LY) {
         const A = p[a], B = p[b], d = sub(B, A), l = len(d) || 1e-4, g = L * .92 * u - l; if (g <= 0) continue;
         const s = min(g * .12, M ? .013 : .008) * v / l / (w[a] + w[b]);
         for (let i = 0; i < 3; i++) { const q = d[i] * s; A[i] -= q * w[a]; o[a][i] -= q * w[a] * .9; B[i] += q * w[b]; o[b][i] += q * w[b] * .9 }
       }
     }
+    if (dead && e.torn && !AN && !M && r.dT < 2.6) this.ragPart(p, o, smooth(.05, .3, r.dT) * smooth(2.6, 1.9, r.dT));
     /* constraints, joint limits */
     for (let it = 0, nIt = Q === QUAL.low ? 5 : 7; it < nIt; it++) {
       for (const [a, b, L, s, lo, hi] of r.c) {
@@ -499,6 +502,20 @@ Rig.prototype.ragApart = function (p, w) {
     const k = smooth(y0, y0 + .06, y) * smooth(y1 + .12, y1, y) * smooth(.5, .35, abs(dot(d, f.x))); if (k <= 0) continue;
     const wl = (w[a + S] + w[b + S]) / 2, wt = (w[A] + w[B]) / 2, m = min(gap, .05) * k * .5 / (wl + wt);
     for (let i = 0; i < 3; i++) { const g = f.z[i] * m; P1[i] += g * wl * (a == b ? 1 : 2 * (1 - u)); if (a != b) P2[i] += g * wl * 2 * u; p[A][i] -= g * wt; p[B][i] -= g * wt }
+  }
+};
+
+/* somebody torn in two: nothing holds the halves together, but nothing kept them out of each other either, and they came
+   down as one heap in which no legs could be made out. The hips and legs slide out from under the chest, away from it over
+   the ground, the way they already lie to it, until there is open ground between the two cuts */
+const RAG_PARTS = {pel: .6, hiL: .62, hiR: .62, knL: 1, knR: 1, anL: 1.3, anR: 1.3, baL: 1.4, baR: 1.4};
+Rig.prototype.ragPart = function (p, o, f) {
+  const c = p.che, ax = sub(p.spi, p.nec), m = mix3(p.pel, mix3(p.knL, p.knR, .5), .4);
+  /* which way: where the legs are now, else on from the waist */
+  let dx = (m[0] - c[0]) * .8 + ax[0] * .7, dz = (m[2] - c[2]) * .8 + ax[2] * .7; const l = hypot(dx, dz); if (l < .02) { dx = 1; dz = 0 } else { dx /= l; dz /= l }
+  for (const q in RAG_PARTS) {
+    const a = p[q], b = o[q], g = RAG_PARTS[q] - ((a[0] - c[0]) * dx + (a[2] - c[2]) * dz); if (g <= 0) continue;
+    const s = min(g * .09, .014) * f; a[0] += dx * s; a[2] += dz * s; b[0] += dx * s * .9; b[2] += dz * s * .9;
   }
 };
 

@@ -184,8 +184,10 @@ function endStage(dt) {
     const S = q && q.e ? orbSubject(q.e) : {a: OC.aim, near: 1, far: 9};
     [cam, D] = orbStep(dt, S);
     const [h0, h1] = enHand(), hi = OC.fly || EN.mode == 'fly' || EN.mode == 'map' ? smooth(h0, h1, OC.c) : 0; enMapAt(EN.mode == 'map' ? 1 : hi, 1);
-    /* down through a roof (or up): a dark moment instead of the inside of its planks */
-    if (EN.mode == 'fly') { const h = cam[1] - terrainH(cam[0], cam[2]); if (h < 9 && enIn(cam[0], cam[2])) fade *= 1 - .96 * smooth(8.6, 6.6, h) * smooth(2.7, 3.6, h) }
+    /* in the air: the way down to them (or up from them) opens, roofs and walls too (92d orbSee) */
+    const o = EN.at < 0 && EN.from >= 0 && EN.L[EN.from], F = q || o;
+    if (EN.mode == 'fly' && F && F.e) orbSee(q ? S : orbSubject(F.e), 1);
+    if (F && F.e) endMeter(F, dt, 1 - hi);
     if (EN.cover && q && q.e) endReady(q, 9);   // still behind the drawing: whatever is missing down there comes now
     /* standing still at one of them: the woods round the next one, then the one before, are made meanwhile */
     if (EN.mode == 'look') { const L = EN.L.filter(enCan), i = L.indexOf(q), n = L.length; EN.idle = (EN.idle || 0) + dt; if (EN.idle > .6 && n > 1) for (const o of [L[(i + 1) % n], L[(i + n - 1) % n]]) if (o !== q && !EN.done.has(o.i)) { if (endReady(o, 3)) { EN.done.add(o.i); endNear(o) } break } } else EN.idle = 0;
@@ -214,7 +216,8 @@ function endWarm() {
   if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0}; endNear(lit) }
   if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null; if (q && NMAP.land) endNear(q) }
   if (!W || !NMAP.land) return [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
-  if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D] }
+  if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D]; W.S = S }
+  orbSee(W.S); CAMV.see.meter = W.q; MET.f = 1;   // (how light it is where they lie is measured now, 92f)
   EN.peek = W.n % 3 == 0 ? 1 : 0;
   if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
   return W.cam;
@@ -273,11 +276,13 @@ function endGuest(m) {
 /* half an hour after the sunrise: soft light from the whole sky under the trees, the low sun gold where it gets through */
 function endLight_() {
   setEnv(.06, HZ + .3, true); env.sunD = norm([cos(.3), sin(HZ + .3), .5]); env.lightD = env.sunD;
-  env.lightC = [2.3, 1.5, .84]; env.amU = [.60, .62, .65]; env.amD = [.29, .27, .235]; env.fogC = [.47, .44, .40]; env.morn = .85; env.amW = [.13, .14, .15]; env.fd = .0019; env.ex = 1.12 * (S.bright || 1);
+  env.lightC = [2.3, 1.5, .84]; env.amU = [.60, .62, .65]; env.amD = [.29, .27, .235]; env.fogC = [.47, .44, .40]; env.morn = .85; env.amW = [.13, .14, .15]; env.fd = .0019; env.ex = 1.12 * (S.bright || 1) * MET.k;
 }
+/* (in a house there is none: a sheet of it between the lens and them would only grey the picture) */
+const enIndoors = () => !!(EN.mode && OC.on && (enIn(CAMV.pos[0], CAMV.pos[2]) && CAMV.pos[1] < terrainH(CAMV.pos[0], CAMV.pos[2]) + 4 || EN.mode != 'map' && enIn(OC.aim[0], OC.aim[2])));
 /* thin mist on the ground round whoever is looked at, and birds */
 function endMist(parts) {
-  if (EN.cover) return; const c = OC.aim; for (let i = 0; i < 12; i++) { const a = h3(i, 5, 3) * TAU, r = 5 + h3(i, 6, 1) * 16, x = round(c[0] / 9) * 9 + cos(a + T0 * .008) * r, z = round(c[2] / 9) * 9 + sin(a + T0 * .008) * r, d = hypot(x - CAMV.pos[0], z - CAMV.pos[2]); if (waterAt(x, z) == null && !enIn(x, z)) parts.push({p: [x, terrainH(x, z) + .35, z], s: 3.5 + h3(i, 2, 8) * 3, r: .22, a: 0, t: 3, c: [env.fogC[0] * 1.5 + .02, env.fogC[1] * 1.45 + .018, env.fogC[2] * 1.4 + .014, .075 * smooth(2.5, 7, d)], sd: h3(i, 9, 4)}) }
+  if (EN.cover || enIndoors()) return; const c = OC.aim; for (let i = 0; i < 12; i++) { const a = h3(i, 5, 3) * TAU, r = 5 + h3(i, 6, 1) * 16, x = round(c[0] / 9) * 9 + cos(a + T0 * .008) * r, z = round(c[2] / 9) * 9 + sin(a + T0 * .008) * r, d = hypot(x - CAMV.pos[0], z - CAMV.pos[2]); if (waterAt(x, z) == null && !enIn(x, z)) parts.push({p: [x, terrainH(x, z) + .35, z], s: 3.5 + h3(i, 2, 8) * 3, r: .22, a: 0, t: 3, c: [env.fogC[0] * 1.5 + .02, env.fogC[1] * 1.45 + .018, env.fogC[2] * 1.4 + .014, .075 * smooth(2.5, 7, d)], sd: h3(i, 9, 4)}) }
 }
 /* a few birds, made here once (a small whistled phrase each): the first light has them, the night has not (60-audio) */
 SND.bird = ['bird', .16, 6, .8];

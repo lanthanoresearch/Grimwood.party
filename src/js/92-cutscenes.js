@@ -15,7 +15,7 @@ function stageCam(dt) {
 /* lights (and mist) the stages add to the scene */
 function stageLights(LC, parts) {
   if (G.phase == 'menu') menuLights(LC);
-  else if (G.phase == 'res') endMist(parts);
+  else if (G.phase == 'res') { endMist(parts); endFill(LC) }
   else if (G.phase == 'rise') riseMist(parts);
 }
 
