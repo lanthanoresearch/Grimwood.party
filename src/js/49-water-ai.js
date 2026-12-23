@@ -41,6 +41,7 @@ function wAvoid(e, x, z) {
 /* the way to T crosses water we should not walk into: go round by a ford, a bridge or a log */
 function wRoute(e, A, T) {
   if (!A || e.mon) return T;
+  if (A.gx || !A.wx || A.wx.none) { const g = gullyWay(e, A, T); if (A.gx) return g }   /* a dry gully on the way: 21b */
   let X = A.wx;
   /* on the way across: along the line to the far end, swimming or not, whatever else set A.wok, and wherever T has
      moved to meanwhile (it used to head for T for .6 s of every .6 s after the first step in, straight across the

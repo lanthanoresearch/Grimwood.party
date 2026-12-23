@@ -55,7 +55,7 @@ function spanFit(k, x, z, yaw, L, W, o = {}) {
     for (let d = W + .5; d < W + 11; d += .5) {
       const a = g(-U, sg * d), h = h1, b = g(U, sg * d); h1 = g(0, sg * (d + .5));
       const ro = clamp((b - a) / (2 * U), -.12, .12), cr = max(abs(a + U * ro - h), abs(b - U * ro - h)), sl = abs(h1 - h);
-      const sc = max(0, L + T.clr - h) * 3 + max(0, cr - .04) * 9 + max(0, sl - .22) * 3 + d * .1;
+      const sc = max(0, L + T.clr - h) * 3 + max(0, cr - .02) * 16 + max(0, sl - .22) * 3 + d * .1;
       if (sc < bs) { bs = sc; best = [d, h, cr, ro] }
     }
     return best;
@@ -75,7 +75,7 @@ function spanFit(k, x, z, yaw, L, W, o = {}) {
   for (let i = 0; i < n; i++) { const t = (i + .5) / n, w = -S.hl + (i + .5) * S.p; y[i] = max(lerp(ya, yb, t) + (S.rise - S.dip) * 4 * t * (1 - t) + .02, i && i < n - 1 ? top(w) + .045 : -99, i > 1 && i < n - 2 ? (waterAt(...spW(S, 0, w)) ?? -99) + .32 : -99) }
   /* no steps where the bank pokes up under it: the boards rise to it gently */
   const q = i => S.p * (i < 3 || i > n - 4 ? .7 : .34); for (let i = 1; i < n; i++) y[i] = max(y[i], y[i - 1] - q(i)); for (let i = n - 2; i >= 0; i--) y[i] = max(y[i], y[i + 1] - q(i));
-  y[0] = min(y[0], ya + .045); y[n - 1] = min(y[n - 1], yb + .045); S.y0 = min(y[0], y[n - 1]);
+  y[0] = min(y[0], ya + clamp(top(S.p / 2 - S.hl) - ya, .02, .045)); y[n - 1] = min(y[n - 1], yb + clamp(top(S.hl - S.p / 2) - yb, .02, .045)); S.y0 = min(y[0], y[n - 1]);
   S.b = new Uint8Array(n); S.gw = new Float32Array(n); S.bm = new Uint8Array(n).fill(k == 'plank' ? 1 : 0);
   S.nr = max(1, floor((2 * S.hl - 1) / S.rp)); S.rs = (2 * S.hl - 1) / S.nr;
   S.ra = [new Uint8Array(S.nr).fill(S.rh ? 1 : 0), new Uint8Array(S.nr).fill(S.rh ? 1 : 0)];
@@ -174,6 +174,7 @@ function spansBuild(R, sites, taken) {
     if (!T.road && nr % 3 == 1) { let h = HOW[hk++ % 5]; if (k == 'log' && (h == 'gaps' || h == 'posts')) h = 'norail'; if (k == 'stone') h = 'norail'; spanBreak(S, h, q) } else S.rot = k == 'stone' || k == 'road' ? 0 : q() * .7;
     put(S);
   }
+  gullyWays(put, HOW, q);   /* and over the dry gullies on its way (21b) */
   /* no boulder of the river's sticks up through a deck */
   for (const S of SPANS) { const hit = q => { const d = pL(S, q.x, q.z), r = max(q.k[0], q.k[2]) + .15; return abs(d[1]) < S.hl + r + .4 && abs(d[0]) < S.hw + r && q.y + q.k[1] > S.y0 - .45 };
     if (RROCKS.some(hit)) { RROCKS = RROCKS.filter(q => !hit(q)); for (const c of RCHUNK.values()) c.rocks = c.rocks.filter(q => !hit(q)); for (const c of WGRID.values()) c.rk = c.rk.filter(q => !hit(q)) } }

@@ -46,6 +46,10 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
  o1=vec4(0);
  #endif
  return;}}
+ else if(l>31.5){/* thin ice on still water (88d): ragged at the edge, white where it is thick or cracked, elsewhere you see through it */
+  float n=texture(uNo,vP.xz*.13+vS).r,m=texture(uNo,vP.xz*.47).r,e=1.-length(vU)+(m-.5)*.7+(n-.5)*.4;if(e<.03)discard;
+  float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.16+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.55*c+.45*smoothstep(.12,.03,e),0.,1.);
+  if(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>.3+.75*k)discard;alb=mix(vec3(.07,.10,.105),vec3(.52,.60,.64),k);R=.16;sp=.5;N=normalize(N+vec3(m-.5,0.,n-.5)*.12);}
  else{float ly=l;vec3 tint=vec3(1);if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else{ly=3.;tint=vec3(2.6,2.1,1.1);}}
   A=texture(uA,vec3(u,ly));vec4 n=texture(uN,vec3(u,ly));alb=A.rgb*A.rgb*tint;
   #ifndef BAKE

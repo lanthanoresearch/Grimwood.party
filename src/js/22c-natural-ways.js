@@ -7,6 +7,7 @@
      dam      a beaver dam: wide, uneven, slow going, but nothing to fall far from
      ramp     a dead tree leaning on a cliff: a steep way up or down
      rope     a rope across water too fast to stand in, from post to post: with a hand on it you can wade it (88c)
+     ice      a reach of still water with thin ice along its banks, and a cold that goes right through you (88d)
      snag     a dead tree that leans over the water: push it (the creature alone, or two people) and it falls across
               and stays there for the night
    All of it is made with the world (natBuild, from spansBuild), the same on every page. What it does to who is on it is
@@ -53,11 +54,15 @@ function natBuild() {
     if (j != null) {
       const N = add({ k: 'jam', R: Rv, i: j, x: Rv.X[j], z: Rv.Z[j], ls: [] }), w = W(j);
       for (let k = 0; k < 7; k++) {
-        const a = (k - 3) * .62 + (q() - .5) * .3, sk = (q() - .5) * 1.5, [ax, az] = across(Rv, j, -(w + .9 + q() * 1.5), a + sk), [bx, bz] = across(Rv, j, w + .9 + q() * 1.5, a - sk), fl = q() < .5;
+        const a = (k - 3) * .62 + (q() - .5) * .3, sk = (q() - .5) * (k % 2 ? 3.4 : 1.4), [ax, az] = across(Rv, j, -(w + .9 + q() * 1.5), a + sk), [bx, bz] = across(Rv, j, w + .9 + q() * 1.5, a - sk), fl = q() < .5;
         if (!natClear(ax, az, 1) || !natClear(bx, bz, 1)) continue; const r = .2 + q() * .2, l = fl ? natLog(bx, bz, ax, az, r, { jam: N, R: Rv }) : natLog(ax, az, bx, bz, r, { jam: N, R: Rv });
         if (abs(l.a[1] - l.b[1]) > 1.8) continue; const up = k % 2 ? .1 * q() : .18 + .12 * q(); l.a[1] += up - .08; l.b[1] += up - .08; const mid = (l.a[1] + l.b[1]) / 2, need = Rv.L[j] + .12 - mid; if (need > 0) { l.a[1] += need; l.b[1] += need }
         natTrim(l, q, .5 + q() * .5); NLOGS.push(l); N.ls.push(l);
       }
+      /* what the water piled up against it: drifts of sticks along the upstream side and between the trunks, tree tops that
+         stick out of it at all angles (looks only: below or beside the ways over) */
+      N.deb = []; for (let k = 0; k < 9; k++) { const u = (q() * 2 - 1) * w * .85, [x, z] = across(Rv, j, u, k < 6 ? -2.5 - q() * .8 : (q() - .5) * 2.6); N.deb.push(['nt_tw', x, Rv.L[j] + .1 - q() * .12, z, atan2(-Rv.TZ[j], Rv.TX[j]) + (q() - .5) * .9, 0, .9 + q() * .6]) }
+      for (let k = 0; k < 6; k++) { const [x, z] = across(Rv, j, (q() * 2 - 1) * w * .9, k < 4 ? -2.6 - q() : 2.4 + q() * .6); N.deb.push(['nt_br', x, Rv.L[j] - .1, z, q() * TAU, .5 + q() * .8, .6 + q() * .7]) }
     }
     /* a beaver dam where the water is slow */
     if (q() < .8) {
@@ -87,6 +92,7 @@ function natBuild() {
     const a = [x - nx * (sn ? s.wb + .8 : w), z - nz * (sn ? s.wb + .8 : w)], b = [x + nx * w, z + nz * w]; if (s.wb < .7 || !natClear(...a, 1.5) || !natClear(...b, 1.5) || TRAILS.some(T => T.pts.some(p => hypot(p[0] - x, p[1] - z) < 9)) || abs(terrainH(...a) - terrainH(...b)) > 1.2) continue;
     if (sn) natSnag(add({ k: 'snag', C }), a, b, .2 + q() * .06, q); else { const l = natLog(...a, ...b, .2 + q() * .16, { creek: 1 }); natTrim(l, q, q() * .5); NLOGS.push(l) }
   }
+  gullyLogs(q, add);   /* over the dry gullies: 21b */
   /* a tree leaning on a cliff: up it, or down it, on foot */
   for (const C of CLIFFS) for (let k = 0, got = 0; k < 80 && !got; k++) {
     const a = C.a + (q() < .5 ? 1 : -1) * C.hs * (.6 + q() * .65)/* where it runs out: lower there */, ca = cos(a), sa = sin(a); let lo = null, hi = null, h = null;
@@ -101,12 +107,14 @@ function natBuild() {
     if (!ok) continue;
     NLOGS.push(l); add({ k: 'ramp', x: l.x, z: l.z, l }); got = 1;
   }
+  iceBuild(add, seek_, busy, across, q);   /* the cold shallows: 88d */
   for (const l of NLOGS) natSolid(l);
+  logIds();
 }
 /* what hangs on and grows on a log: worked out once, drawn with it. wet: how much of the river it gets */
 function natTrim(l, q, wet) {
   l.wet = wet; l.hl = l.l / 2; l.nat = 1; l.v = floor(q() * 3); l.sd = q(); l.st = []; l.ms = []; l.fg = [];
-  for (let i = 0, n = 3 + floor(q() * 4); i < n; i++) l.st.push([.14 + q() * .8, (q() < .5 ? 1 : -1) * (1.05 + q() * 1.2), .35 + q() * q() * 1.3, (q() - .3) * .8]);
+  for (let i = 0, n = 3 + floor(q() * 4); i < n; i++) l.st.push([.14 + q() * .8, (q() < .5 ? 1 : -1) * (1.05 + q() * 1.2), .3 + q() * q() * .75, (q() - .3) * .8]);
   for (let i = 0, n = 1 + floor(q() * 3 + wet * 2.4); i < n; i++) l.ms.push([.1 + q() * .78, (q() - .5) * .8, .5 + q() * 1.1]);
   if (q() < .5) { const t = .3 + q() * .5, s = q() < .5 ? 1 : -1; for (let i = 0; i < 4; i++) l.fg.push([t + i * .035 + q() * .015, s * (1.25 + q() * .5), .07 + q() * .07]) }
   return l;
@@ -142,19 +150,9 @@ const natLines = () => [...NLOGS.map(l => [[l.a[0], l.a[2]], [l.b[0], l.b[2]]]),
 /* ---------- looks ---------- */
 function natMeshes() {
   const M = (k, f) => { const m = new Mesh(); f(m); MS[k] = m.build() };
-  /* the trunk: length 1 along z, radius 1 at the root end, .75 at the top, as it is solid (20-world) */
-  const trunk = (seed, layer, n, sides) => m => { const R = rng(seed), s = R() * 9, pts = [], rad = []; for (let i = 0; i <= n; i++) { const t = i / n; pts.push([.05 * sin(t * 6 + s), .04 * sin(t * 5 + s), (t - .5) * 14]); rad.push((1 - .25 * t) * (i == n ? .82 : 1)) }
-    m.tube(pts, rad, sides, layer, { ur: 3, vs: .16, cap: L.RINGS, flare: (t, a) => 1 + .3 * exp(-t * 16) * (.6 + .4 * sin(a * 4 + s)) + .05 * sin(a * 3 + s + t * 4) + .035 * sin(a * 7 + t * 19) }); for (let i = 0; i < m.n; i++) m.v[i * 12 + 2] /= 14 };
-  M('nt_l0', trunk(11, L.OAK, 14, 14)); M('nt_l1', trunk(12, L.DEAD, 14, 14)); M('nt_l2', trunk(13, L.PINE, 14, 14)); M('nt_lf', trunk(11, L.OAK, 4, 7));
-  /* the root plate it tore out of the ground: earth, and roots all round, low on the side people step up by */
-  M('nt_rt', m => { const R = rng(21), [v, f] = icosphere(2), b = m.n; v.forEach(p => { const k = 1 + .22 * (n3(p[0] * 2.2 + 5, p[1] * 2.2, p[2] * 2.2) - .5) * 2, y = p[1] * k * (p[1] > 0 ? 1.02 : 1.9), x = p[0] * k * 1.95; m.vt([x, y, p[2] * k * .55 - .25], p, x * .3, y * .3, p[1] < -.5 ? .55 : .85, 0, L.DIRT) }); f.forEach(t => m.i.push(t[0] + b, t[1] + b, t[2] + b));
-    for (let i = 0; i < 13; i++) { const a = PI * (.96 + 1.08 * i / 12) + (R() - .5) * .25, up = i % 4 == 0 ? .5 : 0, c = cos(a), s = sin(a) + up, l = 1.5 + R() * 1.7, z = -.3 - R() * .3, p0 = [c * .8, s * .6, z + .3], p1 = [c * (1 + l * .45), s * (1 + l * .4), z - .15 * R()], p2 = [c * (1 + l) + (R() - .5) * .7, s * (1 + l * .8) + (R() - .5) * .5, z - .5 * R()]; m.tube([p0, p1, p2, madd(p2, [c, s - .4, (R() - .5)], .5)], [.3, .19, .09, .015], 6, L.OAK, { ur: 1, vs: .3 }) } });
-  M('nt_st', m => { const p = [[0, -.1, 0], [.03, .4, .02], [.0, .8, .05], [.05, 1, .04]]; m.tube(p, [.15, .1, .07, .012], 7, L.OAK, { ur: 1, vs: .5, flare: t => 1 + .5 * exp(-t * 9) }); m.tube([p[1], add(p[1], [.12, .14, .05]), add(p[1], [.2, .3, .02])], [.045, .025, .004], 5, L.OAK, { ur: 1 }) });
+  logMeshes(M); iceMeshes(M);
   /* a dead limb, forked and bare, two metres long */
   M('nt_br', m => { const R = rng(51), limb = (p, d, l, r, g) => { const pts = [p], rad = [r]; let q = p, e = d; for (let i = 1; i <= 4; i++) { e = norm(add(e, [(R() - .5) * .5, (R() - .35) * .4, (R() - .5) * .5])); q = madd(q, e, l / 4); pts.push(q); rad.push(r * (1 - .23 * i)); if (g && i < 4 && (g > 1 || R() < .7)) limb(q, norm(add(e, [(R() - .5) * 1.7, (R() - .4) * .9, (R() - .5) * 1.7])), l * (.35 + .25 * R()), r * .5, g - 1) } m.tube(pts, rad, g ? 6 : 4, L.DEAD, { ur: 1, vs: .5 }) }; limb([0, -.05, 0], [0, 1, 0], 2, .075, 2) });
-  /* moss: a skin over the top of the trunk with a ragged edge */
-  M('nt_ms', m => { const n = 9, k = 10, b = m.n; for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const z = i / n - .5, e = sqrt(max(0, 1 - 4 * z * z)), A = (.55 + .5 * n2(i * .7 + 3, 1.5)) * (.35 + .65 * e) * 1.15, a = (j / k - .5) * 2 * A, edge = min(1 - abs(j / k - .5) * 2, 1 - abs(z) * 2), r = 1.0 + .1 * smooth(0, .3, edge) + .05 * n2(i * 1.7, j * 1.3) * smooth(0, .3, edge) - .03 * (edge <= .01 ? 1 : 0); m.vt([sin(a) * r, cos(a) * r, z + (j % 2 ? .02 : -.02)], [sin(a), cos(a), 0], sin(a) * .5, z * 1.4, .75 + .25 * smooth(0, .4, edge), 0, L.MOSS) }
-    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = b + i * (k + 1) + j, c = a + k + 1; m.i.push(a, c, a + 1, a + 1, c, c + 1) } });
   M('nt_fg', m => { const [v, f] = icosphere(1), b = m.n; v.forEach(p => m.vt([p[0], max(-.12, p[1] * .3), p[2] * .9], p, p[0] * .2 + .3, p[2] * .2, .9, 0, L.BIRCH)); f.forEach(t => m.i.push(t[0] + b, t[1] + b, t[2] + b)) });
   /* a tangle of gnawed sticks and mud */
   M('nt_tw', m => { const R = rng(41); for (let i = 0; i < 38; i++) { const a = R() * TAU, y = -.62 + R() * .74, w = 1.15 - .75 * (y + .62), l = .55 + R() * .6, x = (R() - .5) * 2 * w, z = (R() - .5) * .9, dx = sin(a) * l * .5, dz = cos(a) * l * .5, ty = (R() - .5) * .22, r = .014 + R() * .024, s = [x - dx, y - ty - abs(x) * .22, z - dz], e = [x + dx, y + ty - abs(x) * .22, z + dz]; m.tube([s, mix3(s, e, .5).map((q, k) => q + (R() - .5) * .06), e], [r, r * .95, r * .8], 5, i % 4 ? L.DEAD : L.OAK, { ur: 1, vs: .8, cap: L.RINGS }) }
@@ -171,7 +169,7 @@ function natBatch(list, keep, o, far) {
   const by = new Map(), P = (m, ...a) => { let q = by.get(m); if (!q) by.set(m, q = []); q.push(a) };
   const log = l => {
     const d = norm(sub(l.b, l.a)), x = norm(cross([0, 1, 0], abs(d[1]) > .98 ? [sin(l.yaw), 0, cos(l.yaw)] : d)), y = cross(d, x), f = far && far(l), sh = l.sh || 0, at = t => { const p = mix3(l.a, l.b, t); if (sh) p[1] += sh; return p }, R = t => l.r * (1 - .25 * t);
-    P(f ? 'nt_lf' : 'nt_l' + l.v, at(.5), _nq(x, y, d), [l.r, l.r, l.l], l.sd); P('nt_rt', at(0), _nq(x, y, d), [l.r, l.r, l.r], l.sd);
+    P(f ? 'nt_lf' : 'nt_l' + l.v, at(.5), _nq(x, y, d), [l.r, l.r, l.l], l.sd); P(f ? 'nt_rf' : 'nt_rt', at(0), _nq(x, y, d), [l.r, l.r, l.r], l.sd);
     for (const [t, a, h, tw] of l.st) { const n = add(mul(x, sin(a)), mul(y, cos(a))), u = norm(madd(n, d, tw)), s = norm(cross(u, d)); P('nt_st', madd(at(t), n, R(t) * .85), _nq(s, u, cross(s, u)), [h * .8 + .2, h, h * .8 + .2], frac(l.sd + t)) }
     if (l.br) for (const [t, a, h, tw] of l.br) { const n = add(mul(x, sin(a)), mul(y, cos(a))), u = norm(madd(n, d, tw)), s = norm(cross(u, d)); P('nt_br', madd(at(t), n, R(t) * .8), _nq(s, u, cross(s, u)), [h, h, h], frac(l.sd + t)) }
     if (o && o.ts || o && o.sh) return;
@@ -182,6 +180,8 @@ function natBatch(list, keep, o, far) {
   for (const l of NLOGS) if (keep({ x: l.x, z: l.z, y0: l.a[1], hl: l.hl })) log(l);
   for (const N of NATS) {
     if (N.k == 'snag') { if (N.st < 2 && keep({ x: N.x, z: N.z, y0: N.y + N.hl / 2, hl: N.hl })) log(natPose(N)); continue }
+    if (N.k == 'jam') { if (keep({ x: N.x, z: N.z, y0: N.R.L[N.i], hl: 8 })) for (const [m, x, y, z, a, tl, s] of N.deb) { const u = [sin(a) * sin(tl), cos(tl), cos(a) * sin(tl)], r = norm(cross(u, [cos(a), 0, -sin(a)])); P(m, [x, y, z], tl ? _nq(cross(u, r), u, r) : qY(a), [s, s, s], frac(a)) } continue }
+    if (N.k == 'ice') { if (!(o && (o.ts || o.sh)) && keep({ x: N.x, z: N.z, y0: N.R.L[N.i], hl: 22 })) iceDraw(N, P); continue }
     if (N.k == 'dam' && keep({ x: N.x, z: N.z, y0: N.L, hl: N.hl })) {
       for (const [u, w, a, s, sd] of N.pc) { const p = [N.x + N.c * u + N.s * w, damTop(N, u, w) - .1, N.z - N.s * u + N.c * w]; P('nt_tw', p, qY(N.yaw + (a - PI) * .12 + (a > PI ? PI : 0)), [s, s, s], sd) }
       for (const [u, w, l, r, t, y] of N.lg) { const d = norm([N.s + N.c * t, .02, N.c - N.s * t]), x = norm(cross([0, 1, 0], d)); P('nt_l1', [N.x + N.c * u + N.s * w, N.L + .34 + y, N.z - N.s * u + N.c * w], _nq(x, cross(d, x), d), [r, r, l], frac(l)) }

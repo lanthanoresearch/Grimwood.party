@@ -81,6 +81,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* off balance: the body leans the way it is going over and the hips chase it; a dazed head wanders */
   let flail=max(stu,oe);/* stepped off into nothing: arms go out, the body pitches to look for the ground */cp+=.22*oe;
   if(!M&&e.state=='ok'){
+    /* chilled through: a shiver in the shoulders, in bursts (88d) */if(e.chl>.12&&e.state=='ok'){const s=e.chl*(.35+.65*smooth(-.2,.7,sin(this.clk*1.3)))*.016,q=this.clk*62;pel=add(pel,[sin(q)*s*.4,abs(sin(q*.9))*s*.25,cos(q*1.1)*s*.4]);cp+=.1*e.chl+sin(q*1.07)*s*1.6}
     const WB=wobOf(e),b=this.spr('bal',smooth(.05,1,WB[0]),16,dt),ba=WB[1]??yaw,ra=wrapA(ba-yaw),dz=min(1,e.daze||0);
     this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
     cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);

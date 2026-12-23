@@ -299,8 +299,8 @@ function spansFx(dt) {
 /* the wobble, or losing your balance on the ground, whichever is worse: [how much, which way] (the rig, 11-rig) */
 function wobOf(e) { const w = abs(e.wb || 0) * .92 + (e.onl && !e.strd ? .1 : 0), b = e.bal || 0; return w > b ? [w, (e.wa || 0) + ((e.wb || 0) < 0 ? PI : 0)] : [b, e.balA] }
 /* over the wire (only while there is something to say) */
-const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.psh || e.rp ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, e.psh || 0, e.rp || 0, e.psd || 0] : 0;
-function unpackCross(e, q) { if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, e.psh, e.rp, e.psd] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.psh = e.rp = 0 }
+const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.psh || e.rp || e.chl ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, e.psh || 0, e.rp || 0, e.psd || 0, r2(e.chl || 0)] : 0;
+function unpackCross(e, q) { if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, e.psh, e.rp, e.psd, e.chl] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.psh = e.rp = e.chl = 0 }
 
 /* ---------- an AI on something narrow or broken ---------- */
 function aiCross(e, I) {
@@ -327,11 +327,11 @@ function aiCross(e, I) {
 } }
 /* an AI creature knows what holds it: it goes round a small old bridge through the water, unless somebody is on it */
 function monMinds(m, I) {
-  const il = hypot(I.mx || 0, I.mz || 0); if (il < .1 || m.sp_ || !m.ground) return I; const hx = I.mx / il, hz = I.mz / il;
+  const il = hypot(I.mx || 0, I.mz || 0); if (il < .1 || m.sp_ || m.onl || !m.ground) return I; const hx = I.mx / il, hz = I.mz / il;
   for (const d of [1, 3, 5]) { const x = m.pos[0] + hx * d, z = m.pos[2] + hz * d;
-    for (const S of spansAt(x, z)) {
+    for (const S of [...spansAt(x, z), ...logsAt(x, z)]) {
       if (!(S.k == 'plank' || S.k == 'rope') || !S.f && spOld(S) < .55) continue; const [u, w] = pL(S, x, z), [mu, mw] = pL(S, m.pos[0], m.pos[2]), al = hx * S.s + hz * S.c, W = S.hw + 1.5;
-      if (abs(w) > S.hl + 1 || abs(u) > W || abs(al) < .5 || abs(mu) > W && (mu > 0) == (hx * S.c - hz * S.s > -.2) || G.ents.some(e => !e.mon && e.sp_ === S && !e.out)) continue;
+      if (abs(w) > S.hl + 1 || abs(u) > W || abs(al) < .5 || abs(mu) > W && (mu > 0) == (hx * S.c - hz * S.s > -.2) || G.ents.some(e => !e.mon && !e.out && (S.log ? e.onl && spSeg(S.log, e.pos[0], e.pos[2]) < 1 : e.sp_ === S))) continue;
       const s = m.mnS === S ? m.mnd : (m.mnS = S, m.mnd = mu < 0 ? -1 : 1), k = abs(mu) > W ? 0 : abs(mw) < S.hl + 1.6 ? 1 : .75, a = sgn_(al) * (1 - k), n = hypot(k, a) || 1;
       return { ...I, mx: (S.c * s * k + S.s * a) / n * il, mz: (-S.s * s * k + S.c * a) / n * il };
     } }

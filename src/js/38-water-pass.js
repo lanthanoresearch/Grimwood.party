@@ -104,7 +104,7 @@ function sprayBurst(x, y, z, s, vx = 0, vz = 0) {
     const a = a0 + (floor(random() * k) + (random() - .5) * random() * 1.4) / k * TAU, q = random() ** 2, up = (.7 + q * 3.4) * sqrt(s) + .25, out = (.25 + random() * 1.5) * sqrt(s) * (1.1 - .5 * q);
     SPRAY.push({ p: [x + cos(a) * r, y + .01, z + sin(a) * r], v: [cos(a) * out + vx * .4, up, sin(a) * out + vz * .4], s: .0022 + .0065 * random() ** 3 * (.6 + .5 * s), age: 0, life: 1.6, L });
   }
-  if (!lo && s > .12 && typeof part == 'function') for (let i = 0; i < 1 + 3 * s; i++) { const a = random() * TAU, c = [0, 1, 2].map(j => env.amU[j] * .5 + .004); part({ p: [x + cos(a) * r, y + .05, z + sin(a) * r], v: [cos(a) * .5 * sqrt(s) + vx * .3, .5 + .9 * random() * sqrt(s), sin(a) * .5 * sqrt(s) + vz * .3], g: 1.8, life: .45 + .3 * random(), s: .07 + .13 * s, gr: .7, t: 3, c: [...c, .3] }) }
+  if (!lo && s > .12 && typeof part == 'function') for (let i = 0; i < 1 + 3 * s; i++) { const a = random() * TAU, c = [0, 1, 2].map(j => (env.amU || [.02, .03, .04])[j] * .5 + .004); part({ p: [x + cos(a) * r, y + .05, z + sin(a) * r], v: [cos(a) * .5 * sqrt(s) + vx * .3, .5 + .9 * random() * sqrt(s), sin(a) * .5 * sqrt(s) + vz * .3], g: 1.8, life: .45 + .3 * random(), s: .07 + .13 * s, gr: .7, t: 3, c: [...c, .3] }) }
 }
 function sprayStep(dt) {
   for (let i = SPRAY.length - 1; i >= 0; i--) {
