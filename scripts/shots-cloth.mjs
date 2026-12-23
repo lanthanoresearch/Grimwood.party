@@ -3,18 +3,21 @@
 // colours: shirt blue, garment green, scarf red, trousers brown). Quick enough to look at every garment from behind and
 // from below after each change (docs/work/gear.md, owner message 104).
 // Usage: node scripts/shots-cloth.mjs out.png looks=plain,vest,coat@heavywoman bodies=man,woman poses=stand,run11 views=back,low
-//   posedir=dir: the pose cache of test-outfit-fit (poses=dir), which must have been made; focus=hips|neck|all
+//   posedir=dir: the pose cache of test-outfit-fit (poses=dir), filled when empty; focus=hips|neck|all
 //   px=pixels per metre, cell=WxH, far (the coarse clothes), grid (lines every 5 cm on the cloth: stretching shows)
 import {bootNode} from './lib-node-game.mjs';
 import {skin, camera, frame, draw, png, hangOf, groundUnder} from './lib-body-raster.mjs';
-import {LOOK_JS, BODIES, morphW, posesOf} from './lib-cloth.mjs';
+import {existsSync} from 'node:fs';
+import {POSES_JS, LOOK_JS, BODIES, morphW, posesOf} from './lib-cloth.mjs';
 const arg = (k, d = '') => (process.argv.find(a => a.startsWith(k + '=')) || k + '=' + d).slice(k.length + 1), has = k => process.argv.includes(k);
 const OL = ['plain', 'poncho', 'ghillie', 'hunting', 'shell', 'coat', 'cloak', 'vest'], focus = arg('focus', 'all');
 const [cw, ch] = arg('cell', focus == 'all' ? '260x380' : '260x240').split('x').map(Number), px = +arg('px', focus == 'all' ? 190 : focus == 'neck' ? 520 : 420);
 const looks = arg('looks', 'plain').split(','), bodies = arg('bodies', 'man').split(','), poses = arg('poses', 'stand').split(','), views = arg('views', 'back').split(',');
 /* people face +z; each view is the way the camera looks */
 const V = {back: [0, -.05, 1], low: [.3, .45, .85], under: [.1, .9, .45], front: [.2, -.05, -1], side: [-1, -.05, .05], backq: [-.6, -.1, .8], frontq: [.7, -.1, -.8], top: [.2, -.9, .3], frontlow: [-.2, .5, -.85]};
-const g = await bootNode({bare: true}); await g.E('window.__FIT=1;0'); await g.E(LOOK_JS);
+/* the quick start (no night, no people) is enough once the poses are kept in posedir */
+const kept = bodies.concat(looks.map(l => l.split('@')[1]).filter(Boolean)).every(b => arg('posedir') && existsSync(`${arg('posedir')}/${b}.json`));
+const g = await bootNode(kept ? {bare: true} : {role: 'h', seed: 7}); await g.E('window.__FIT=1;0'); if (!kept) await g.E(POSES_JS); await g.E(LOOK_JS);
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,T:COV_T,B:COV_B,F:HUMF,NECK:HUMNECK})`), bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, HU.n * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset);
 const HG = await g.E('({H:HANG,J:HJ})');
 const surf = i => { const o = i * 44; return HU.u8[o + 16] ? 9 : bi[o + 30] > 0 ? 3 : bi[o + 28] > 0 ? 1 : bi[o + 29] > 0 ? 2 : bf[i * 11 + 1] < HU.NECK - .02 && bf[i * 11 + 1] > .5 && Math.abs(bf[i * 11]) < .38 ? 8 : 0 };
@@ -26,7 +29,7 @@ for (const [r, [ln, bn]] of rows.entries()) {
   const t0 = Date.now(), L = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify(ap)}}),${has('far') ? 0 : 1})`), P = await posesOf(g, bn, B, arg('posedir')), mw = morphW(B), n = HU.n, lod = has('far') ? 1 : 0;
   const tuck = new Float32Array(n), bias = new Float32Array(n); if (L.c) for (let i = 0; i < n; i++) { tuck[i] = L.c.V[i * 4] / 255 * HU.T; bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B }
   const lods = L.c ? L.lods : HU.lods, bix = (L.c ? L.c.ix : HU.idx).subarray(lods[lod][0], lods[lod][0] + lods[lod][1]);
-  const obias = L.o && Float32Array.from({length: L.o.u8.length / 44}, (_, i) => { const m = L.o.u8[i * 44 + 16]; return m == 22 || m == 23 ? -.022 : 0 });
+  const obias = L.o && Float32Array.from({length: L.o.u8.length / 44}, (_, i) => { const m = L.o.u8[i * 44 + 16]; return m == 22 || m == 23 ? -.032 * (1 - .9 * L.o.u8[i * 44 + 39] / 255) : 0 });
   for (const [c, [pn, vn]] of cols.entries()) {
     const ps = P.find(p => p.n == pn); if (!ps) { if (!r) console.log('no pose', pn, P.map(p => p.n).join(' ')); continue }
     const sk = (m, t, h) => skin({...m, n: m.u8.length / 44}, ps.B, mw, t, h), S = {b: sk(HU, tuck)}; S.o = L.o && sk(L.o, null, hangOf(HG, groundUnder(pn, S.b.P))); S.k = L.k && sk(L.k);
