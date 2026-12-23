@@ -1,16 +1,23 @@
 #!/bin/bash
 # Release gate: nothing goes live unless the game still builds, loads, starts a night and plays.
 # Owner (message 80): update the site in chunks over time, but it must always work and be playable.
-# Usage: scripts/release-gate.sh [test names...]   (run from anywhere in the branch to release; names: only those)
+# Usage: scripts/release-gate.sh [must | rest | test names...]   (run from anywhere in the branch to release)
+# must (about 25 min): what may never go live broken: it loads, both roles play, online, joining, leaving, saves, accounts, voice.
+# rest (well over an hour): everything else, right after the release; what it finds is fixed at once or the release taken back
+# (owner, message 137). Names: only those. Nothing: everything.
 # Exit 0 = safe to push (only a run without names covers everything). Every step is retried once: on a loaded machine
 # headless Chromium can be killed for memory ("Target crashed") and multi-client timings slip, which says nothing about
 # the game. The steps share nothing (own random ports, own temporary folders, the build is only read), so they run
 # side by side: NODE_JOBS tests without a browser, WEB_JOBS with one; a browser waits until there is memory for it.
 cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
+MUST="test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
+ test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-monster-life test-ach-node test-eyes
+ smoke test-resume test-back test-dialogs test-modes-live test-leave-ui test-push-quiet test-share test-cust-points test-voice-idle"
+skip=" "; [ "$1" = must ] && set -- $MUST; [ "$1" = rest ] && { set --; skip=" $(echo $MUST) "; }
 log=$(mktemp -d); only=" $* "
 renice -n -10 -p $$ >/dev/null 2>&1   # ahead of other work on a shared machine, when allowed
-want() { [ -z "${only// /}" ] || [[ "$only" == *" $1 "* ]]; }
+want() { [[ "$skip" == *" $1 "* ]] && return 1; [ -z "${only// /}" ] || [[ "$only" == *" $1 "* ]]; }
 mem() { awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo; }
 step() {   # step <seconds> <name> <cmd...>: run, retry once, record
   local s=$1 n=$2 t0=$SECONDS; shift 2
@@ -58,7 +65,7 @@ RT=1 pool 1 0 3000 test-voice-idle
 git checkout -q -- index.html sw.js version.json manifest.webmanifest favicon.ico 2>/dev/null
 echo "logs in $log"
 if [ -f "$log/failed" ]; then echo "GATE FAILED"; exit 1; fi
-echo "GATE PASSED${1:+ (only: $*)}"
+echo "GATE PASSED${1:+ (only: $*)}$([ "$skip" != " " ] && echo " (the rest)")"
 # AI must not be worse than what is live (informational: these are statistical)
 info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
 info test-ai-stuck & info test-ai-teammates & wait
