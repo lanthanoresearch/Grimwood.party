@@ -414,6 +414,8 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **128.** Continue. Organize things by what makes sense, and push things out when they're finished. Don't leave anything out of the whole chat. Keep everything up to date with what I've required. And make sure the final product is a flawless piece of work. Ship pieces as they are ready, but make sure that the pieces you ship don't conflict with each other, and anything that needs updated gets updated.
 
+**129.** And make sure that the edge of the world is a cliff all the way around, and that if anybody makes it to the end of the world, they get a nice reward. They get to see a beautiful, colorful sky and stars and stuff below the horizon. Make sure you can't ever really see it unless you're at the actual edge. But just something fun.
+
 
 ## Appendix: owner messages recorded elsewhere
 
