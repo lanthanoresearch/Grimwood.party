@@ -142,6 +142,18 @@ if (on('rope')) {
     for (let i = 0; i < 4; i++) o[i] += r[i]; n += r[4]; hand[0] += r[5]; hand[1] += r[6];
   }
   check('ropes over water too fast to stand in', n > 1, `${n}`); check('with a hand on it you get over', o[0] >= o[1] * .9, `${o[0]} of ${o[1]}`); check('  and the hand is on the rope', hand[0] < hand[1] * .05, `off it ${(100 * hand[0] / hand[1]).toFixed(1)}% of the time`); check('  and without it the river takes you', o[2] <= o[3] * .35, `over ${o[2]} of ${o[3]}`);
+  /* AI people coming at it from beside the post: they line up, take hold, and nobody is swept off */
+  const a = {n: 0, ok: 0, rope: 0, off: 0};
+  for (const seed of ['R1', 'R2', 'R3', 'R5', 'T7']) {
+    const E = nodeSim({seed, land: 1, ai: 1, monsters: 0, hunters: 2, rand: 3}).ev;
+    E(`{const me=G.me;me.pos=[0,-400,0];me.state='dead';me.out=1;G.items.length=0;globalThis.__GO=null;modeAI=(e,A,I)=>{if(!__GO)return false;A.why='task';go(e,I,__GO,0,1.1);return true}}0`);
+    const r = JSON.parse(E(`(()=>{const o=[],h=hunters().find(x=>x.ai);for(const N of NATS.filter(n=>n.k=='rope'))for(const rev of[0,1]){const A=rev?N.b:N.a,B=rev?N.a:N.b,ux=(B[0]-A[0])/N.ln,uz=(B[2]-A[2])/N.ln,Rv=N.R,i=N.i,
+        S=[A[0]-ux*7+Rv.TX[i]*5,A[2]-uz*7+Rv.TZ[i]*5],T=[B[0]+ux*9,0,B[2]+uz*9];if(wQ(...S)||wQ(T[0],T[2]))continue;
+      setState(h,'ok');h.life=h.en=100;h.pos=[S[0],surf(S[0],S[1],1e4),S[1]];h.vel=[0,0,0];h.wv=[0,0];h.wL=null;h.wsw=0;h.ground=true;for(const k of['wx','dto','goal','nogo','wdg','wtr','wsh','wno','gx'])h.ai[k]=null;h.ai.wok=h.ai.wsok=h.ai.unst=h.ai.wck=0;
+      __GO=T;let t=0,pl=0,off=0;for(;t<30*240;t++){__frame(1/30,{});if(h.ai.wx&&h.ai.wx.rope)pl=1;if(h.state!='ok'||h.wsw)off=1;if(dist2(h.pos,T)<2)break}o.push([t<7200?1:0,pl,off])}return JSON.stringify(o)})()`));
+    for (const q of r) { a.n++; a.ok += q[0]; a.rope += q[1]; a.off += q[2] }
+  }
+  check('the AI gets over by the rope', a.ok >= a.n * .95 && a.rope > a.n * .7 && a.off <= a.n * .1, `${a.ok} of ${a.n}, ${a.rope} by the rope, ${a.off} swept off`);
 }
 if (on('ice')) {
   const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK);
