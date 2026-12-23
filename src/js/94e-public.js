@@ -80,7 +80,7 @@ function pubTick() {
   /* waiting on the way in: how long still */
   if (PB.wait && LB.joining && LB.hold && pView == 'go' && G.phase == 'menu') {
     const s = max(0, ceil((PB.wait.at - performance.now()) / 1000));
-    joinMsg(PB.wait.shut && s > 60 ? 'This one is nearly over. You are in the next one, as soon as it ends.' : s > 2 ? (PB.wait.shut ? 'Begins at the latest in ' : 'Begins in ') + clk(s) : 'Beginning now...', 'wait'); $('goM').textContent = pubTxt(pubGame(PB.wait.n));
+    joinMsg(PB.wait.shut && s > 150 ? 'This one is nearly over. You are in the next one, as soon as it ends.' : s > 2 ? 'Begins in ' + clk(s) + (PB.wait.shut ? ', or sooner' : '') : 'Beginning now...', 'wait'); $('goM').textContent = pubTxt(pubGame(PB.wait.n));
   }
   /* waiting for the next one when the others left: this page has it now, so it begins (it is never left standing in
      the menus) */
