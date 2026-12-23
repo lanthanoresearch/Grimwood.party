@@ -179,7 +179,13 @@ try {
     g.fr('inv', {id: x.me.id, code: hc}); const gi = await g.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(gi && /removed Xena/.test(gi.err || ''), 'another player cannot invite her back in: ' + (gi && gi.err));
     h.fr('inv', {id: x.me.id, code: hc}); const hi = await h.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(hi && hi.ok, 'the host can');
     x.send('join', {code: hc, name: 'Xena', pid: 'dx1'}); ok(!!(await h.wait('join', m => m.from == 'x1')), 'and then she gets in again');
-    for (const p of [h, g, x]) p.ws.close(); await sleep(200) }
+    /* the same for someone removed while their connection was gone: the host names them by account */
+    h.fr('add', {fc: g.me.fc}); await h.wait('fr', m => m.op == 'add'); await sleep(100); g.fr('ok', {id: h.me.id}); await g.wait('fr', m => m.op == 'ok');
+    g.ws.terminate(); await h.wait('bye', m => m.from == 'g1' && m.drop == 1); h.send('kick', {code: hc, to: '', pid: 'a' + g.me.id}); await sleep(100);
+    const g2 = await device('g2', 'Gus', g.tok); g2.send('join', {code: hc, name: 'Gus', pid: 'a' + g.me.id}); const gn = await g2.wait('no'); ok(gn && gn.why == 'kicked', 'removed while disconnected: kept out when he is back');
+    h.fr('inv', {id: g.me.id, code: hc}); const hg = await h.wait('fr', m => m.op == 'inv' && m.id == g.me.id); ok(hg && hg.ok, 'the host asks him back in');
+    g2.send('join', {code: hc, name: 'Gus', pid: 'a' + g.me.id}); ok(!!(await h.wait('join', m => m.from == 'g2')), 'and he gets in again');
+    for (const p of [h, g2, x]) p.ws.close(); await sleep(200) }
 
   /* ---- push, when the app is closed ---- */
   a.fr('vapid'); const vk = await a.wait('fr', m => m.op == 'vapid');

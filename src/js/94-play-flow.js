@@ -224,7 +224,7 @@ function openList(rooms) {
        says "Go back in" too (no pop-up ever asks) */
     /* a game whose host removed us offers no way in either */
     const out = !!r.out || wasRemoved(r.code), full = !out && !!r.full && !r.back, mine = !out && (!!r.back || justLeft(r.code) && !r.full), m = el('div', 'ogm');
-    m.append(el('span', null, gameMeta(r)), el('i', full || out ? 'full' : mine ? 'mine' : null, out ? 'Removed' : full ? 'Full' : mine ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join next night' : 'Join now') : 'Join'));
+    m.append(el('span', null, gameMeta(r)), el('i', full || out ? 'full' : mine ? 'mine' : null, out ? 'Removed' : full ? 'Full' : mine && (r.back || r.ph != 'night' || r.late !== 0) ? 'Go back in' : r.ph == 'night' ? (r.late === 0 ? 'Join next night' : 'Join now') : 'Join'));
     b.append(a, m); b.classList.toggle('isfull', full || out); b.setAttribute('aria-disabled', full || out);
     b.onclick = () => { if (out) { toast(WHY.kicked); return } if (full) { toast('That game is full. Every place is taken, by people or bots.'); return } LB.peek = {code: r.code, meta: r}; joinCode(r.code) };   // "Joining..." shows the game and its host
     L.append(b); if (fc == r.code) b.focus({preventScroll: true});
@@ -529,7 +529,10 @@ Object.assign(Net.on, {
       if (m.from == 'server' && c == $('codeIn').value && !LB.joining) joinMsg(WHY[m.why] || WHY.none, 'bad');
       return;
     }
-    if (!$('wait').hidden) { if (m.why == 'none') return; store.del('match'); toMenu(1); toast('That night is over.') }
+    if (!$('wait').hidden) { if (m.why == 'none') return; store.del('match');
+      /* removed while our connection was gone: that is why, and nothing offers a way back in */
+      const out = m.why == 'kicked', c = m.code || Net.room; toMenu(1); if (out) { store.del('party'); if (m.from == 'server') gameRemoved(c) }
+      toast(out ? WHY.kicked : 'That night is over.', out ? 5 : 3) }
   },
   role(m) { const p = LB.players.find(p => p.id == m.from); if (LB.host && p && G.phase == 'menu') { p.role = rOK(m.role); pushLobby(); lobbyUI() } },
   bye(m) {
