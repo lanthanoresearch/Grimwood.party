@@ -490,6 +490,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **165.** Unlike Habit, where sometimes he just completely squeezes a person until he dies, or he like swipes their head off, or he pulls it off, or he squeezes them until it comes off, or he pulls them in half, or he just mauls them in half, or just make sure there's many, many different ways for people to die, and include things for friendly fire like you shoot someone in the head, or you hit them in the arm, or you accidentally decapitate them, and add more weapons like machetes, and make sure that you can cut one of your friends in half if you use it on them. Make sure you can start with all the weapons. So like if you want, you can start with a pitchfork or a stick or a machete or whatever. But any power weapons you start with will be empty.
 
+**166.** all your power weapons will be empty, except if you're playing Hunter, where you're hunting. Then it will be full. I don't know if you should have different loadouts. I almost recommend like you make a couple different loadouts that people can pick from when they're in the game lobby or whatever. Because if you let them build multiple loadouts, then it will prep them for different games. Like if you give everybody 2 loadouts, they can choose between Hunter and Hunted or whatever, but I don't know if that's really good or if you can get around that a different way.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

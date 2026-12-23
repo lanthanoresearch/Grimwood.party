@@ -20,8 +20,7 @@ seen now and then, none by habit.
   machete can take an arm or a leg, the neck, and (machete or axe, a full swing at someone badly hurt or lying) cut in two; a pitchfork pins and pierces, a stick bruises and breaks. The game has severed parts, torn bodies and
   wounds: use those. Each its own line on the death screen and in the results. Friendly fire on and off is the host's as now.
 - New: machete (one hand, quick, cuts brush and limbs; lies in barns, sheds, cabins). Look at stream/weapons (rifle and others) and take what is ready.
-- **Start with anything**: every weapon there is can be chosen to start with (character screen and the host's rows): stick, pitchfork, machete, axe, bar, knife, rock, guns. **Power weapons (guns) always start empty**, in every
-  mode: the first rounds have to be found. Hunt too (rounds lie near the start there, enough that nobody stands helpless for long); the host may switch "Loaded guns" on.
+- **Start with anything**: every weapon there is can be chosen to start with (character screen and the host's rows): stick, pitchfork, machete, axe, bar, knife, rock, guns. Guns: empty at the start except in Hunt, see hunt-chat.md (messages 165, 166: two kits, Hunted and Hunter).
 
 ## 2. Helpers
 "they're not doing the game for you, they're not completing all the missions ... they're going to help you and stuff, but ... it matters what you're doing."
