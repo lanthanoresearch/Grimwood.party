@@ -1,0 +1,94 @@
+/* ===== What each mode lets you choose, and its own rules (docs/work/mode-rules.md, owner message 133) =====
+   Every mode has the one choice that belongs to it, or none (MODES[..].own), and never one that makes no sense:
+   - 'last'   Last man standing: how many are still standing when it ends (setup.last: 1, 2 or 3). No length.
+   - 'len'    Survive the night, Hunt the monster: how long the night is (setup.len; it always has one).
+   - 'goals'  Objectives: how many there are (setup.goals). No length.
+   A night from before this (no setup.last or setup.goals) plays by its old rules, so a page can come into a night a
+   host with the older game started. */
+const LASTS = [1, 2, 3], GOALS = [1, 2, 3, 4, 5, 6, 7, 8];
+/* a setup (SET, a preset, a lobby's cfg) in minutes, as its mode really plays it: 0 is no length */
+const setLen = s => modeOf(s).own == 'len' ? +s.len > 0 && LENS.includes(+s.len) ? +s.len : 20 : 0;
+const setLast = s => LASTS.includes(+(s && s.last)) ? +s.last : 1;
+const setGoals = s => GOALS.includes(+(s && s.goals)) ? +s.goals : 4;
+/* the mode's own choice in a few words: '20 min', 'last 2 win', '4 objectives' ('' when it has none) */
+const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 ? 'last one wins' : 'last ' + setLast(s) + ' win', goals: () => setGoals(s) + (setGoals(s) == 1 ? ' objective' : ' objectives')}[modeOf(s).own] || (() => ''))();
+
+/* how far into the night things are, 0 to 1: an endless night grows as bold as a twenty-minute one, and stays so */
+const nightQ = () => clamp(G.t / (G.inf ? 1200 : G.len || 900));
+
+/* ---------- Last man standing ---------- */
+/* how many may be left for it to be over: as chosen, but always fewer than there are, so that it is won by outlasting
+   someone (two people with "3" play on until one is left). 0: one person alone, who has to kill it. Those who left the
+   game do not count: their leaving is nobody's win. */
+function lastN(H = hunters()) {
+  const n = H.filter(h => !h.left && h.how != 'left').length;
+  return clamp(setLast(G.setup), 0, max(0, n - 1));
+}
+const lastLeft = () => hunters().filter(h => alive(h) && !h.kst).length;
+
+/* ---------- Objectives: a night of as many as were chosen ----------
+   Single jobs all over the woods, then a longer one that ends with the way out (the radio, the car or truck, the signal
+   fires, or just the flares when there are few). Waiting for help is part of the job before it, not one of its own. */
+const isGoal = S => S.k != 'wait';
+const goalsOf = () => G.mp ? G.mp.S.filter(isGoal).length : 0, goalsDone = () => G.mp && G.md ? G.mp.S.slice(0, G.md.st).filter(isGoal).length : 0;
+/* which long one a night of n ends with (r: a random number) */
+function goalEnd(n, r, places, camps) {
+  const L = [['flares', 1, n < 3 ? 1 : .15]];
+  if (n >= 2 && camps >= 2) L.push(['fires', 2, n < 4 ? 2 : .8]);
+  if (n >= 4 && places >= 5) L.push(['truck', 4, 1.3]);
+  if (n >= 4 && places >= 7) L.push(['radio', 4, 1.3]);
+  let s = r * L.reduce((a, x) => a + x[2], 0); for (const x of L) if ((s -= x[2]) <= 0) return x;
+  return L[0];
+}
+/* n single jobs, no two alike in a row (P: the places, nearest across dry land first). Each is at places of its own; when
+   there are few buildings, or they are needed for the way out, a job is out in the woods instead, where a lantern burns */
+function goalJobs(n, rnd, P, S) {
+  /* [the thing found, what to do] and [what the prompt says, what to do, is it loud, where such a thing can be]; where it is
+     stands under it (the place, or: where a lantern burns) */
+  const LIT = 'Search the lantern-lit places', WOOD = 'A lantern burns there';
+  const take = m => P.splice(0, m), FIX = [['fix the generator', 'Fix the generator', 1, /./], ['mend the telephone line', 'Mend the telephone line', 0, /lamp|cabin|barn/], ['close the gas valve', 'Close the gas valve', 0, /cabin|barn/]];
+  const FIND = [['sup', 'Find the supplies'], ['pack', 'Find the lost pack'], ['keys', 'Find the gate keys']];
+  const WFIX = [['dig up the box', 'Dig up the buried box', 0], ['start the beacon', 'Start the beacon', 1], ['mend the telephone line', 'Mend the telephone line', 0]];
+  const out = (k, from, o) => { const p = openFar(rnd, 90, from); p[1] += .1; return tk(k, p, 'the clearing', o) };
+  let was = '', f = floor(rnd() * 3), g = floor(rnd() * 3), w_ = floor(rnd() * 3);
+  for (let i = 0; i < n; i++) {
+    const camp = P.find(r => r.t == 'camp'), left = n - 1 - i;
+    const K = ['search', 'fix', 'fire', 'reach'].filter(k => k != was && (k != 'fire' || camp)), W = {search: 1.2, fix: 1.2, fire: .8, reach: .45};   // (the flares are the plainest of them)
+    let q = rnd() * K.reduce((a, k) => a + W[k], 0), k = K[0]; for (const x of K) if ((q -= W[x]) <= 0) { k = x; break }
+    was = k;
+    if (k == 'search') {
+      const hi = floor(rnd() * 3), o = j => ({t: 3, has: j == hi ? 1 : 0});
+      if (P.length >= 3 + left) { const [what, say] = FIND[f++ % 3]; S.push({k, T: take(3).map((r, j) => placeTk('search', r, o(j))), need: 1, say, sub: LIT, what}) }
+      else { const [what, say] = FIND[f++ % 3], T = [out('search', null, o(0))]; for (let j = 1; j < 3; j++) T.push(out('search', [T[0].p[0], T[0].p[2]], o(j))); S.push({k, T, need: 1, say, sub: 'Search by the three lanterns', what}) }
+    }
+    else if (k == 'fix' && P.length) { const r = take(1)[0], L = FIX.filter(x => x[3].test(r.t)), [w, say, loud] = L[g++ % L.length]; S.push({k, T: [placeTk('fix', r, {t: 8, w, loud})], need: 1, say, sub: 'At ' + (PLACE_NM[r.t] || 'the house')}) }
+    else if (k == 'fix') { const [w, say, loud] = WFIX[w_++ % 3]; S.push({k, T: [out('fix', null, {t: 8, w, loud})], need: 1, say, sub: WOOD}) }
+    else if (k == 'fire') { camp.cold = 1; P.splice(P.indexOf(camp), 1); S.push({k, T: [tk('fire', fireP(camp), PLACE_NM.camp, {ri: [camp.i, camp.j]})], need: 1, say: 'Light the campfire', sub: 'Bring a burning torch'}) }
+    else S.push({k: 'reach', T: [tk('reach', openFar(rnd, 90), 'the flares')], need: 1, say: 'Check the flares', sub: 'Someone lit them'});
+  }
+  /* (the way out is never the same job again: its flares are the end of the night, and say so) */
+}
+
+/* ---------- who may still come in, once a night is on (host) ----------
+   Never into a win that is already made: Last man standing until half of the hunted are gone, Objectives until the last
+   one, Hunt the monster until the last moments. The public game is there to be jumped into, so it takes people in for
+   longer: in Last man standing somebody new takes over from a bot that is still up (lateBot: as many are left as
+   before), and in Objectives until somebody has got out. */
+const lateBot = () => pubEndT() > 0 && modeId() == 'classic' && 2 * lastLeft() <= hunters().filter(h => !h.left).length;
+function lateRuleOK() {
+  if (pubEndT() && pubLeft() < (modeId() == 'night' ? PUB_LATE_N : PUB_LATE)) return false;   // the public game: the next one is close (55d-public)
+  const id = modeId(), H = hunters().filter(h => !h.left);
+  if (id == 'classic') { const L = H.filter(h => alive(h) && !h.kst), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || H.length < 2 && !H.some(h => !alive(h)) }
+  if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1 || pubEndT() > 0 && !H.some(h => h.out);
+  if (id == 'hunt') return G.inf || G.len - G.t > min(120, G.len * .15);
+  return true;
+}
+
+/* ---------- a night whose people are all done ----------
+   Without a length, a night of Escape or Objectives could go on for ever with everyone who is really there out or dead
+   and a bot (or someone disconnected) still wandering about. A minute after the last person is done, it is over. */
+function allDone(H) {
+  const D = G.md, R = H.filter(h => h.own && !h.away);
+  if (!H.some(h => h.out) || !R.length && !H.some(h => h.own) || R.some(h => alive(h) && !h.out)) { D.over = 0; return false }
+  D.over = D.over || G.t; return G.t - D.over > 60;
+}

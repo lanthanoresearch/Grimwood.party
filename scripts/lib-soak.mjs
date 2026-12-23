@@ -151,7 +151,7 @@ function install(E, {me = 'ai', chaos = 1, draw = 0} = {}) {
     log: () => JSON.parse(E('JSON.stringify(__SK.log)')),
   };
 }
-export const preOf = ({map = 1, obj = 1, mon = 1, max = 6, hard = 1, comp = 1, len = 20}) => `SET.max=${max};SET.mon=${mon};SET.len=${len};SET.opt={...SET.opt,map:${map},obj:${obj},hard:${hard},comp:${comp}}`;
+export const preOf = ({map = 1, obj = 1, mon = 1, max = 6, hard = 1, comp = 1, len = 20}) => `SET.max=${max};SET.mon=${mon};SET.len=${len};SET.opt={...SET.opt,map:${map},nb:${obj + 1},hard:${hard},comp:${comp}}`;
 /* logic only: fast */
 export function soakNight(o = {}) {
   const N = nodeNight({role: o.role || 'h', seed: o.seed ?? 1, pre: preOf(o)});

@@ -8,9 +8,8 @@
 
 /* older saves, and anything a page could have stored: only what the lobby offers */
 if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-if (!LENS.includes(+SET.len)) SET.len = [10, 20, 30, 45, 60].includes(+SET.len) ? +SET.len : 20; else SET.len = +SET.len;
+SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET);
 if (!WAKES.includes(+SET.wake)) SET.wake = 0;
-if (!SET.len && !MODES[SET.mode].inf) SET.len = 20;
 HOLD.mode = HOLD.half = 'You join the next night';
 WHY.kicked = 'The host removed you';
 DIE.cold = 'Froze to death';
@@ -22,13 +21,13 @@ function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); pressed('sWake', c.wake || 0);
   $('modeD').textContent = M.d;
-  /* no time limit only where it makes sense (Survive the night needs a morning) */
-  $('sLen').querySelector('[data-v="0"]').disabled = !M.inf || !LB.host;
+  /* the one choice that belongs to this mode, always in the same place (Escape has none) */
+  $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
-  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : id == 'classic' ? 'In the first half of the night.' : '';
+  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : M.lateT || '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
@@ -36,7 +35,7 @@ function modesUI(c, al) {
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
-  SET.mode = v; if (!SET.len && !MODES[v].inf) SET.len = 20;   // Late join stays as set, for the modes that allow it
+  SET.mode = v;   // Late join stays as set, for the modes that allow it
   svL();
 };
 
@@ -107,22 +106,22 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-const PRESET_KEYS = ['mode', 'len', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
-  return [M.n, map, lenTxt(s.len), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, map, ownTxt(s), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {};
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-  if (!LENS.includes(+SET.len)) SET.len = 20; if (!WAKES.includes(+SET.wake)) SET.wake = 0;
+  SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon || 1), 1, MON_MAX); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
-  SET.opt = {...SET_DEF.opt, ...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})};
+  SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})};
   svL(); toast('Loaded ' + limitText(p.n, TITLE_MAX));
 }
 function presetSave(name) {
@@ -135,7 +134,7 @@ function openPresets() {
   if (!LB.host) return;
   const body = el('div', 'pre');
   const row = el('div', 'presave'), inp = el('input'); inp.type = 'text'; inp.maxLength = TITLE_MAX; inp.placeholder = 'Name'; inp.setAttribute('aria-label', 'Name'); inp.autocomplete = 'off'; inp.spellcheck = false;
-  inp.value = SET.name || MODES[SET.mode].n + ', ' + lenTxt(SET.len);
+  inp.value = SET.name || [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');
   const sv = el('button', 'sm', 'Save'); sv.type = 'button';
   const save = () => { if (presetSave(inp.value)) { dlgClose(true); openPresets() } else inp.focus() };
   sv.onclick = save; inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } };
@@ -159,18 +158,21 @@ function openPresets() {
 $('bPre').onclick = openPresets;
 
 /* ---------- the always-on public game ---------- */
-const PUB_SET = {mode: 'roam', len: 0, wake: 0, max: 8, mon: 1, who: 'ai', fill: true, open: true, late: true, name: 'The open woods', pick: [], opt: {amt: 2, map: 3, obj: 2, hard: 1, comp: 2, tough: 1}};
-function pubOn() {
-  setKeep(); LB.pub = 1; Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {opt: {...SET_DEF.opt, ...PUB_SET.opt}, role: SET.role});
+/* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
+   waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
+const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: []};
+function pubOn(n) {
+  setKeep();
+  const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
 }
-/* out of the open woods, or of a game taken over from someone who left: back to this player's own setup (94-play-flow) */
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
-/* Play > The open woods (and the main menu's Quick play): the server says where to go */
+/* Play > The public game: the server says where to go */
 function pubFind() {
   audioInit();
   if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('You are offline', 4); return }
   if ($('play').hidden) openPlay();
-  playView('join'); $('codeIn').value = ''; joinMsg('Finding the open woods', 'wait');
+  goView('The public game'); joinMsg('Finding it', 'wait');
   pubFind.at = pubFind.at || Date.now();
   Net.send('pub', {pid: myPid()});
   clearTimeout(pubFind.t); pubFind.t = setTimeout(() => { if (G.phase == 'menu' && !LB.code && !LB.joining) { joinMsg(WHY.slow, 'bad'); pubFind.at = 0 } }, 8000);
@@ -178,14 +180,15 @@ function pubFind() {
 Net.on.pub = m => {
   if (m.from != 'server' || G.phase != 'menu' || LB.code) return;
   clearTimeout(pubFind.t);
-  if (m.code && /^[A-Z0-9]{4}$/.test(String(m.code))) { pubFind.at = 0; joinCode(m.code); joinMsg('Going into the open woods', 'wait'); return }
+  if (m.code && /^[A-Z0-9]{4}$/.test(String(m.code))) { pubFind.at = 0; joinCode(m.code); GOV.title = 'The public game'; goHead(); joinMsg('Going in', 'wait'); return }
   if (m.host) { pubFind.at = 0; pubHost(); return }
   /* someone else is opening them right now: ask again in a moment */
   if (Date.now() - (pubFind.at || 0) < 20e3) pubFind.t = setTimeout(pubFind, 1500); else { joinMsg(WHY.slow, 'bad'); pubFind.at = 0 }
 };
 /* nobody is in the open woods: this page opens them, and the night starts as soon as the server gives a code */
 function pubHost() {
-  hostGame(0); pubOn(); LB.pubGo = 1; lobbyUI();
+  hostGame(0); pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
+  show('play'); goView('The public game'); joinMsg('On the way', 'wait');   // (never the setup screen on the way in)
   if (LB.code) pubStart();
 }
 function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phase != 'menu') return; LB.pubGo = 0; startNight() }
@@ -197,22 +200,8 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
    (the furthest from every real person; only a bot: someone disconnected keeps their place, 94c-leave) */
 function botToFade() {
   if (!(LB.pub || modeOf().late) || !G.ents) return 0;
-  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id));
+  const real = hunters().filter(h => h.own && !h.away && alive(h)), up = lateBot(), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id) && (!up || alive(h) && !h.kst));   // (up: Last man standing in the public game, so that the count of who is left stays honest)
   const far = h => real.reduce((d, r) => min(d, dist2(r.pos, h.pos)), 1e9);
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));
   return L.length ? L[0].id : 0;
 }
-
-/* ---------- the play screen and the main menu: one tap into the open woods ---------- */
-$('cPub').onclick = pubFind;
-$('bQuick').onclick = () => { openPlay(); pubFind() };
-/* how many people are out there (the server says, every few seconds) */
-function pubUI() {
-  const w = Net.who, on = Net.kind == 'online', n = w && w.pub || 0;
-  $('cPub').disabled = !(on || Net.kind == 'tabs');
-  $('cPubS').textContent = on && n ? n + ' in there now' : 'Tasks, all night long';
-  $('bQuick').hidden = !(on || Net.kind == 'tabs');
-  $('bQuickS').textContent = on && n ? n + ' in the woods' : 'Open woods';
-}
-{ const w0 = Net.on.who; Net.on.who = m => { w0(m); if (Net.who) Net.who.pub = +m.pub || 0; pubUI() } }
-{ const n0 = netUI; netUI = () => { n0(); pubUI() } }

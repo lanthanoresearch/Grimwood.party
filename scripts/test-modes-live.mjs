@@ -2,8 +2,8 @@
 //   1. Lobby: invite a friend, take the invite back (the card goes), invite again and Join; the host hears a bell,
 //      sees a toast and the new row lit; a player already in hears the next one come too; the host removes someone
 //      (they are told, everyone sees them go, and they cannot come back); someone leaving is heard as well.
-//   2. The open woods: Quick play from the menu with nobody there opens them (a night full of AI, no setup); a second
-//      person's Quick play takes them into that same night at once, and one AI makes way (as many people as before).
+//   2. The public game (its clock: test-public-clock): Play > The public game with nobody there starts it; a second
+//      person's tap takes them into that same night at once, and one AI makes way (as many people as before).
 //   3. Joining rules: an Escape night lets nobody in once it is on (they wait, with the reason), a Hunt night does.
 // Usage: node scripts/test-modes-live.mjs [outDir] [parts=1,2,3]   (after node scripts/build.mjs; cd server && npm install)
 import {createRequire} from 'node:module';
@@ -33,7 +33,7 @@ const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshad
 const errs = [];
 const DESK = {viewport: {width: 1280, height: 720}}, PHONE = {viewport: {width: 740, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
 /* the logic runs by hand (no frame loop under __T); bells are counted (modeTone) */
-const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
+const DRIVE = `(function drive(){const t=performance.now();if(!window.__away)PB.used=t;try{if(G.phase=='rise'){capHide();resScene(G.R,false)}else if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
 const SPY = `window.__tones=[];{const t0=modeTone;modeTone=(k,v)=>{__tones.push(k);t0(k,v)}}{const t0=toast;toast=(t,...a)=>{(window.__toasts=window.__toasts||[]).push(String(t));return t0(t,...a)}}`;
 async function player(name, ctxOpt = DESK) {
   const ctx = await b.newContext(ctxOpt), p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
@@ -132,28 +132,57 @@ async function part1() {
   await close(A, B, C);
 }
 
-/* 2. the open woods: one tap, AI make way */
+/* 2. the public game: what is on, one tap, AI make way, the next one by itself, waiting near the end */
 async function part2() {
-  log('--- part 2: the open woods');
-  const D = await player('Dov'), E_ = await player('Eve', PHONE);
-  await D.until(`!$('bQuick').hidden`, 'Quick play is on the menu');
-  await shot(D, '06-menu-quick-play');
-  await D.E(`$('bQuick').click()`);
-  await D.until(`G.phase=='play'&&G.setup&&G.setup.mode=='roam'`, 'Dov is in the open woods, the night already on', 60000);
-  const ai0 = await D.E(`hunters().filter(h=>h.ai&&!h.own).length`), n0 = await D.E(`hunters().length`);
-  ok(ai0 >= 3, 'the open woods are full of AI: ' + ai0 + ' of ' + n0);
-  await D.until(`Net.who&&Net.who.pub>=1`, 'the server counts Dov in the open woods', 15000);
-  await E_.until(`Net.who&&Net.who.pub>=1&&/1 in the woods|in the woods/.test($('bQuickS').textContent)`, 'Eve\'s menu says someone is in the woods', 15000);
-  await E_.E(`$('bQuick').click()`);
-  await E_.until(`G.phase=='play'&&G.setup&&G.setup.mode=='roam'&&!!G.me`, 'Eve is in the same night, at once', 60000);
+  log('--- part 2: the public game');
+  const D = await player('Dov'), E_ = await player('Eve', PHONE), SLOW = 90000;
+  ok(await D.E(`!$('bQuick')&&!/open woods|public/i.test($('menu').textContent)`), 'nothing on the main menu jumps into a public game');
+  await D.E(`$('bPlay').click()`); await D.until(`!$('cPub').disabled`, 'the public game is on Play');
+  ok(await D.E(`$('cPub').textContent.includes(pubTxt(pubGame(pubClock(pubTime()).n)))&&/Next: /.test($('cPub').textContent)`), 'it says what is on and what comes next: ' + await D.E(`$('cPub').innerText.replace(/\\n+/g,' / ')`));
+  await shot(D, '06-play');
+  await D.E(`playView('open')`); await D.until(`$('olist').firstChild==PBL`, 'and it stands at the top of the open list'); await shot(D, '06b-open-list'); await D.E(`playView('choose')`);
+  await D.E(`$('cPub').click()`); await shot(D, '06c-going-in');
+  await D.until(`G.phase=='play'&&!!G.setup.pub`, 'Dov is in it, the night already on', SLOW);
+  ok(await D.E(`(()=>{const g=pubGame(G.setup.pub.n);return g.mode==G.setup.mode&&g.map==G.setup.opt.map&&G.setup.seed==g.seed})()`), 'the game the clock says: ' + await D.E(`pubTxt(pubGame(G.setup.pub.n))+', '+modeClock()`));
+  const ai0 = await D.E(`hunters().filter(h=>h.ai&&!h.own).length`), n0 = await D.E(`hunters().length`), g0 = await D.E('G.setup.pub.n');
+  ok(ai0 >= 3, 'filled with AI: ' + ai0 + ' of ' + n0);
+  await E_.E(`$('bPlay').click()`); await E_.until(`Net.who&&Net.who.pub>=1&&Net.who.pg&&Net.who.pg.n==${g0}&&/1 playing/.test($('cPub').textContent)`, 'Eve sees which one is on and that someone is in it', 20000);
+  await shot(E_, '06d-play-phone');
+  await E_.E(`$('cPub').click()`);
+  await E_.until(`G.phase=='play'&&!!G.setup.pub&&!!G.me`, 'Eve is in the same night, at once', SLOW);
   ok(await E_.E('LB.code') == await D.E('LB.code'), 'the same game: ' + await D.E('LB.code'));
   await D.until(`hunters().some(h=>h.name=='Eve')`, 'Dov has Eve in his night');
-  ok(await D.E(`hunters().length`) == n0, 'as many hunters as before: an AI made way (' + await D.E(`hunters().length`) + ')');
+  ok(await D.E(`hunters().filter(h=>!h.left).length`) == n0, 'as many hunters as before: an AI made way (' + await D.E(`hunters().length`) + ')');
   ok(await D.E(`hunters().filter(h=>h.ai&&!h.own).length`) == ai0 - 1, 'one AI fewer');
   ok(await D.E(`__tones.includes('join')`), 'Dov hears Eve come into the woods');
   await E_.E(`paused=false;show(null);$('hud').hidden=false;for(let i=0;i<10;i++)tick(1/20)`);
-  await shot(E_, '07-eve-in-the-woods-phone');
-  await close(D, E_);
+  await shot(E_, '07-eve-in-the-woods-phone'); await E_.E(`$('hud').hidden=true`);
+  /* (a page that stood still for a while on a busy machine is not the host any more: whoever is) */
+  const host = async () => { for (const P of [D, E_]) if (await P.E('LB.host')) return P; return D };
+  /* near its end: a third one waits, and sees when the next begins */
+  await (await host()).E(`G.t=pubEndT()-60;for(const h of hunters())h.life=100;pushLobby()`);
+  const H = await player('Hana'); await H.E(`$('bPlay').click()`); await (await host()).E(`if(!G.winner)G.t=min(G.t,pubEndT()-70)`); await H.until(`!$('cPub').disabled&&Net.who.pg`, 'Hana sees it'); await H.E(`$('cPub').click()`);
+  await H.until(`LB.hold&&/Begins in \\d:\\d\\d|Beginning now/.test($('jn').textContent)||G.phase!='menu'||LB.in`, 'Hana is not thrown into the last moments: she is told when the next begins', 30000);
+  log('     ', await H.E(`$('jn').textContent+' | '+$('goM').textContent`)); await shot(H, '07b-waiting-for-the-next');
+  /* over: the results, and by itself the next one, with all three */
+  await (await host()).E(`if(!G.winner){for(const m of monsters()){m.life=0;m.state='dead'}}`);
+  await D.until(`G.phase=='res'`, 'over: Dov is on the results', SLOW);
+  await D.until(`!PBE.hidden&&/^Next: /.test(PBE.textContent)&&$('bAgain').hidden`, 'they say what comes next and when: '); log('     ', await D.E('PBE.textContent')); await shot(D, '07c-results-next');
+  await E_.until(`G.phase=='res'||G.phase!='menu'&&G.setup.pub.n>${g0}`, 'Eve too', SLOW); if (await E_.E(`G.phase=='res'`)) await shot(E_, '07d-results-next-phone');
+  for (const P of [D, E_, H]) await P.until(`G.phase=='play'&&G.setup.pub&&G.setup.pub.n>${g0}&&!!G.me`, P.name + ' is in the next one, without doing anything', 150000);
+  ok(await D.E('G.setup.mode') != await D.E(`pubGame(${g0}).mode`), 'another mode: ' + await D.E(`pubTxt(pubGame(G.setup.pub.n))`));
+  /* the host leaves: it goes on, and stays the public game */
+  await D.E(`leaveGame()`); await E_.until(`LB.host||hunters().some(h=>h.name=='Dov'&&h.left)`, 'Dov leaves, the others play on', 30000);
+  await sleep(3000); const X = await E_.E('LB.host') ? E_ : H, Y = X == E_ ? H : E_; await X.until(`LB.host&&LB.pub&&LB.pn==G.setup.pub.n`, X.name + ' hosts it now', 30000);
+  ok(await D.E(`!LB.pub&&SET.name!='The public game'`), "Dov has his own setup back");
+  /* one that missed the start of the next one comes after it by itself */
+  await Y.E(`LB.cfg={...LB.cfg,pn:G.setup.pub.n};G.setup.pub.n--;PB.lag=1;1`); await Y.until(`G.phase=='menu'||LB.joining`, Y.name + ' missed the start: it goes in again', 30000); await Y.until(`G.phase=='play'&&!!G.me&&!!G.setup.pub`, '  and is there', SLOW);
+  /* one of them alone in the menus as the host of it (the others left while it waited): it begins */
+  ok(await D.E(`(()=>{const s0=startNight;let n=0;startNight=()=>{n++};Object.assign(LB,{host:true,solo:false,code:'ZZZZ',in:1,pubGo:0});pubOn(5);for(let i=0;i<5;i++)pubTick();startNight=s0;LB.code='';LB.host=false;pubOff();return n==1})()`), 'left alone with it in the menus, it begins');
+  /* nobody at the page any more: no next one is started */
+  for (const P of [X, Y]) await P.E(`window.__away=1;PB.used=-1e9`); await (await X.E('LB.host') ? X : Y).E(`G.t=pubEndT()-.5`);
+  await X.until(`G.phase=='menu'`, 'nobody at the page: at the end it leaves the game instead of starting another', SLOW);
+  await close(D, E_, H);
 }
 
 /* 3. joining rules: Escape is closed once on, Hunt is open */

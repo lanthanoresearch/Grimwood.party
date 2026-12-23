@@ -13,9 +13,12 @@ const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolve
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
-  ['Farmland', 'Old fields and lonely barns, with woods between the farms.']];
+  ['Farmland', 'Corn, stubble and ploughed fields, lonely barns, and woods between the farms.']];
+/* how much of everything (39c-amounts): a row for each amount under Advanced options, one for all of them beside the map */
+for (const [k, n] of AMTS) { const f = el('div', 'f'), g = el('div', 'seg'); g.id = 's_' + k; g.setAttribute('role', 'group'); g.setAttribute('aria-label', n); AMT_N.forEach((t, v) => { const b = el('button', null, t); b.dataset.v = v; g.append(b) }); f.append(el('span', null, n), g); $('amts').append(f) }
+const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => amtLv(o, k) == v) ? v : 'x' };
 const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {amt: 1, map: 1, obj: 1, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, ammo: 2, kit: 0}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, kit: 0}};
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -23,8 +26,9 @@ const SET = (() => {
   s.max = clamp(round(s.max), 2, GAME_MAX); s.mon = clamp(round(s.mon || 1), 1, MON_MAX);
   if (!['rand', 'me', 'pick', 'ai'].includes(s.who)) s.who = 'rand';
   if (!['rand', 'me', 'ai'].includes(s.soloWho)) s.soloWho = 'ai';   // alone: Hunted (ai), Monster (me) or Either (rand)
-  s.opt = {...SET_DEF.opt, ...(s.opt && typeof s.opt == 'object' ? s.opt : {})};
+  s.opt = s.opt && typeof s.opt == 'object' ? s.opt : {};
   if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
+  s.opt = {...SET_DEF.opt, ...amtUp({...s.opt})};   // (the amounts as they were before 39c)
   for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = [];
@@ -46,7 +50,7 @@ const gameName = () => typedName() || nightOf(myName());
 const monName = (i, n) => n > 1 ? ['The first monster', 'The second monster'][i] || 'A monster' : 'The monster';
 const rOK = r => ['h', 'e', 'm'].includes(r) ? r : 'h', nOK = n => limitText(n, NAME_MAX) || 'Guest';
 /* SET is this player's own setup, except while they run a game that is not theirs (taken over from a host who left, or
-   the open woods): then LB.mine holds their own until they are out of it (setKeep, setMine). Only their own is ever
+   the public game): then LB.mine holds their own until they are out of it (setKeep, setMine). Only their own is ever
    saved as theirs; the game's is kept next to its code, so a reload in the middle of it goes on with the same game. */
 function setKeep() { if (!LB.mine) LB.mine = JSON.parse(JSON.stringify(SET)) }
 function setMine() {
@@ -58,12 +62,12 @@ function setMine() {
 function saveSet() {
   if (!LB.mine) { store.set('lobby', SET); return }
   store.set('lobby', {...LB.mine, role: SET.role});
-  if (LB.host && LB.code) store.set('hostset', {code: LB.code, pub: LB.pub ? 1 : 0, s: SET});
+  if (LB.host && LB.code) store.set('hostset', {code: LB.code, pub: LB.pub ? 1 : 0, pn: LB.pn, s: SET});
 }
 /* this page loaded again while it ran such a game: the game's setup, not our own */
 function setTake(code) {
   const h = store.get('hostset', null); if (!h || h.code != code || !h.s || typeof h.s != 'object') return;
-  setKeep(); Object.assign(SET, h.s); if (h.pub) LB.pub = 1;
+  setKeep(); Object.assign(SET, h.s); if (h.pub) { LB.pub = 1; LB.pn = +h.pn || 0 }
 }
 const svL = () => { saveSet(); pushLobby(); lobbyUI() };
 
@@ -71,12 +75,12 @@ const svL = () => { saveSet(); pushLobby(); lobbyUI() };
 let pView = 'choose';
 function playView(v) {
   pView = v;
-  for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open']]) $(id).hidden = k != v;
+  for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open'], ['pGo', 'go']]) $(id).hidden = k != v;   // ('go': on the way in, 94d-join-go)
   clearInterval(playView.t);
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
+  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -118,7 +122,7 @@ function netLost() {
   if (lob && netLost.was != on) lobbyUI();
   if (!$('play').hidden && netLost.was != on) {
     if (pView == 'open') { LB.list = null; on ? listAsk() : openList(null) }
-    if (pView == 'join' && LB.joining) joinMsg(on ? 'Joining' : 'Reconnecting', 'wait');
+    if ((pView == 'join' || pView == 'go') && LB.joining) joinMsg(on ? 'Joining' : 'Reconnecting', 'wait');
     else if (pView == 'join' && !WANT.code) joinMsg(on ? '' : 'Connecting', on ? '' : 'wait');
   }
   netLost.was = on;
@@ -143,9 +147,9 @@ function joinMsg(t, kind = '', meta) {
 /* what a game is, as facts with a symbol each (chipLine, 97-symbols): the mode, the map, who is in it (a night counts
    places, and AI takes them too), the monsters, the time */
 const gameFacts = m => [
-  MODES[m.mode] && !m.pub ? [MODE_IC[m.mode], MODES[m.mode].n] : null, MAP_TYPES[m.map] ? ['map', MAP_TYPES[m.map][0]] : null,
+  MODES[m.mode] && !MODES[m.mode].pub ? [MODE_IC[m.mode], MODES[m.mode].n] : null, MAP_TYPES[m.map] ? ['map', MAP_TYPES[m.map][0]] : null,
   ['friends', m.ph != 'lobby' && m.places ? min(m.taken || 0, m.places) + ' of ' + m.places : (m.n || 1) + (m.max ? ' of ' + max(m.max, m.n || 1) : ''), 'players'],
-  (m.mon || 1) > 1 ? ['claw', m.mon + ' monsters'] : null, !m.pub && m.len ? ['clock', lenTxt(m.len)] : null].filter(Boolean);
+  (m.mon || 1) > 1 ? ['claw', m.mon + ' monsters'] : null, m.pub ? null : m.last && MODES[m.mode] ? ownTxt(m) ? [{len: 'clock', last: 'one', goals: 'flag'}[MODES[m.mode].own], ownTxt(m)] : null : m.len ? ['clock', lenTxt(m.len)] : null].filter(Boolean);
 $('codeIn').oninput = () => {
   const i = $('codeIn'); i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   LB.peek = null;
@@ -153,13 +157,13 @@ $('codeIn').oninput = () => {
   else joinMsg('');
 };
 $('codeIn').onkeydown = e => { if (e.key == 'Enter') $('bJoin').click() };
-function joinCode(c) {
-  audioInit();
+/* typed: from the code screen, which stays. Every other way in (the list, a friend, a link) never shows it (94d-join-go) */
+function joinCode(c, typed) {
+  audioInit(); if (!typed) goView();
   c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (c.length != 4) { joinMsg('Type all four letters', 'bad'); return }
-  if (!netOK()) { if (NET_SERVER) wantJoin(c); else joinMsg('You are offline', 'bad'); return }
+  if (!netOK()) { if (NET_SERVER) wantJoin(c, typed); else joinMsg('You are offline', 'bad'); return }
   wantDrop();
-  if (pView != 'join') playView('join');
   $('codeIn').value = c;
   if (LB.joining && LB.joining != c) joinStop();
   LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c; LB.jt0 = Date.now();
@@ -172,15 +176,15 @@ function joinCode(c) {
 const WANT = {code: '', t: 0};
 const WANT_MS = 90e3;
 function wantDrop() { clearTimeout(WANT.t); WANT.code = '' }
-function wantJoin(c) {
+function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
   const left = Math.max(0, WANT.code == c ? WANT.until - Date.now() : WANT_MS);
   joinStop(); LB.host = false; LB.solo = false; LB.in = 0; LB.code = ''; Net.room = null;
-  if (pView != 'join') playView('join');
-  $('codeIn').value = c; WANT.code = c; WANT.until = Date.now() + left;
+  if (!typed) goView(); else if (pView != 'join') playView('join');
+  $('codeIn').value = c; WANT.code = c; WANT.typed = typed; WANT.until = Date.now() + left;
   joinMsg('Connecting', 'wait');
   WANT.t = setTimeout(() => { wantDrop(); joinMsg('Can\'t connect. Try again', 'bad') }, left);
 }
-{ const u0 = netUp; netUp = () => { u0(); const c = WANT.code; if (c) { wantDrop(); if (G.phase == 'menu' && !LB.code) joinCode(c) } } }
+{ const u0 = netUp; netUp = () => { u0(); const c = WANT.code; if (c) { wantDrop(); if (G.phase == 'menu' && !LB.code) joinCode(c, WANT.typed) } } }
 /* ask the host to let us in; while they hold us (a sunset or the results), ask again every few seconds.
    Online the server has already said the game is there (or answered 'none' at once), so a busy host (a phone
    in the middle of a night) gets a while: we ask again every 7 s, for up to 45 s, before giving up. Asking twice
@@ -198,7 +202,7 @@ function joinAsk(c) {
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
 const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
-$('bJoin').onclick = () => joinCode($('codeIn').value);
+$('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
 function listAsk() { if (Net.kind == 'online') { Net.send('list', {pid: myPid()}); if (!LB.list) openList(null) } else openList(null) }
@@ -210,7 +214,7 @@ function openList(rooms) {
   if (Net.kind != 'online') { E.hidden = false; E.textContent = 'You are offline'; return }
   if (!rooms) { E.hidden = false; E.textContent = 'Looking'; return }
   E.hidden = !!rooms.length;
-  E.textContent = 'No open games';
+  E.textContent = 'No other open games';
   const now = Date.now();
   /* the same name and the same host's name (two people called Sam): only then the code tells them apart */
   const same = r => rooms.some(x => x != r && gameTitle(x) == gameTitle(r) && hostOf(x).name == hostOf(r).name);
@@ -273,7 +277,7 @@ function lobbyUI() {
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al);
-  $('whoL').textContent = al ? 'You play as' : 'Who is the monster';
+  $('whoL').textContent = al ? 'You play as' : 'Who plays it';
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) $('sWho').querySelector(`[data-v=${v}]`).firstChild.textContent = al ? a : b;
   $('roleRow').hidden = al || who != 'rand';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
@@ -284,11 +288,12 @@ function lobbyUI() {
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', c.len], ['sAmt', o.amt ?? 1], ['sObj', o.obj ?? 1], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sAmmo', ammoOf(o)], ['sKit', o.kit | 0], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sWx', o.wx | 0], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sKit', o.kit | 0], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sWx', o.wx | 0], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); $('sAll').querySelector('[data-v=x]').hidden = v != 'x'; pressed('sAll', v) }
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); tog('tFF', o.ff !== false); tog('tLate', c.late !== false);
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tLate', c.late !== false);
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -299,7 +304,7 @@ function lobbyUI() {
   }
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host);
-  document.querySelectorAll('#hostOnly section button,#advO section button').forEach(b => b.disabled = !LB.host);
+  document.querySelectorAll('#hostOnly section button:not(#bMon),#advO section button').forEach(b => b.disabled = !LB.host);
   $('bAdvR').hidden = !LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
   advSum(c, o);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && (!LB.code || lost); $('bGo').textContent = lost ? 'Reconnecting...' : 'Start the night';
@@ -373,7 +378,7 @@ function placesNow() {
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: SET.len, mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, opt: SET.opt, open: !!SET.open, late: SET.late !== false && !!modeOf({mode: SET.mode}).late && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: SET.mon, who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), mode: SET.mode, wake: SET.wake || 0, pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: SET.late !== false && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -388,9 +393,10 @@ $('gName').oninput = () => { const i = $('gName'); if (Array.from(i.value).lengt
 $('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
-for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
+for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
-for (const [i, k] of [['sMap', 'map'], ['sAmt', 'amt'], ['sObj', 'obj'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ['sAmmo', 'ammo'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
+$('sAll').onclick = e => { const v = +segV(e); if (v && LB.host) { SET.opt = {...SET.opt}; for (const [k] of AMTS) SET.opt[k] = v; svL() } };
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
@@ -436,7 +442,8 @@ function castNight() {
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: randAp()});
   for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
-  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: (SET.len || (modeOf({mode: SET.mode}).inf ? 0 : 20)) * 60, mode: MODES[SET.mode] ? SET.mode : 'classic', wake: +SET.wake || 0, ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: +SET.wake || 0, ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   return {setup, pids};
 }
 function startNight() {
@@ -471,7 +478,8 @@ Object.assign(Net.on, {
     /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
-    const late = SET.late !== false && modeLateOK();
+    /* (the public game is never stopped by its results: whoever comes then is in for the next one) */
+    const late = SET.late !== false && modeLateOK() && !(LB.pub && (G.winner || G.phase == 'rise' || G.phase == 'res'));
     if (!late && !back) {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (G.winner || G.phase == 'rise' || G.phase == 'res') {
@@ -479,11 +487,11 @@ Object.assign(Net.on, {
         Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' joins the next night');
         return;
       }
-      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode'}); return;
+      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
-    const rm = back ? 0 : nightFull() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
+    const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
     if (!back && nightFull() && !rm) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
@@ -784,8 +792,9 @@ function becomeHost(old, who) {
   /* the game's settings are ours to change while we host it; our own setup waits, and is back when we are out of it
      (setMine), so the next game we create is ours again: our name on it, open or not as we had it */
   const c = LB.cfg || {};
-  setKeep(); LB.pub = c.pub ? 1 : 0;   // the open woods stay the open woods (94b-modes-ui)
-  if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...(c.opt || {})}});
+  setKeep(); LB.pub = c.pub ? 1 : 0;   // the public game stays the public game (94e-public)
+  if (c.pub) LB.pn = +c.pn || G.setup && G.setup.pub && +G.setup.pub.n || 0;
+  if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...amtUp({...(c.opt || {})})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
      Known only by their connection, someone who lost it in our night could never have come back to their person */
@@ -923,7 +932,7 @@ if (JOIN_LINK) {
       if (!$('load').hidden || !$('warn').hidden) return;                     // however long a slow phone takes to load
       if (G.phase == 'menu' && !LB.code && $('menu').hidden && $('play').hidden) return;   // looking at something else first
       asked = true;
-      if (G.phase == 'menu' && !LB.code) { openPlay(); playView('join'); joinCode(JOIN_LINK) }   // no connection yet: it waits for it (wantJoin)
+      if (G.phase == 'menu' && !LB.code) { openPlay(); joinCode(JOIN_LINK) }   // no connection yet: it waits for it (wantJoin)
       return;
     }
     if (WANT.code == JOIN_LINK || LB.joining == JOIN_LINK) return;
@@ -989,28 +998,35 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
 /* ---------- advanced options ----------
    Create a game shows only the main options; the rest open over it in their own screen (#adv; Esc or Done closes it).
    The button shows a short summary of what is set there. */
+/* the amounts that are not the usual ones, in words: '' when everything is normal or the row beside the map says it */
+const amtSum = o => { const a = amtUp({...o}); return amtAll(a) != 'x' ? '' : AMTS.filter(([k]) => a[k] != 2).map(([k, n]) => (a[k] == 4 ? 'a lot of' : a[k] ? AMT_N[a[k]].toLowerCase() : 'no') + ' ' + n.toLowerCase()).slice(0, 2).join(', ').replace(/^./, c => c.toUpperCase()) };
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what the toughness means: its life (40-sim MON_TOUGH) in shots and blows (MON_GUN, MON_MELEE), and that it holds for
      a monster played by a person too, unlike the AI monster row above it */
   const L = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1];
-  $('toughH').textContent = `${L} life: about ${ceil(L / MON_GUN.revolver)} revolver shots or ${ceil(L / MON_MELEE.axe)} axe blows, whoever plays it. AI monster sets only how well the AI plays.`;
-  $('advSum').textContent = [c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Wakes at once', pick('sHard', o.hard ?? 1) + ' monster', pick('sTough', o.tough ?? 1) + ' toughness', (o.dark ?? 1) != 1 ? pick('sDark', o.dark) + ' night' : '', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', pick('sAmt', o.amt ?? 1) + ' to find' + (off ? ', ' + off + ' off' : ''), ammoOf(o) != 2 ? pick('sAmmo', ammoOf(o)) + ' ammunition' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.mnv === false ? 'no heat sight' : ''].filter(Boolean).join(' · ');
+  $('toughH').textContent = `${L} life · about ${ceil(L / MON_GUN.revolver)} revolver shots`;
+  $('monSum').textContent = [pick('sTough', o.tough ?? 1) + ' strength', c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Awake at once', powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') || 'No power'].join(' · ');
+  /* how well the AI plays it counts only when it can be the AI */
+  $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && (+c.mon || 1) < 2;
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', amtSum(o), off ? off + ' off' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = ['amt', 'obj', 'hard', 'comp', 'dark', 'wx', 'tough', 'ammo', 'kit'];
+const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return (a.wake || 0) == (d.wake || 0) && ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && o.mnv !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && !Object.values(items).includes(false);
 }
 /* back to the defaults: only what is under Advanced (the main options stay as they are) */
 function advReset() {
   if (!LB.host) return;
-  SET.wake = SET_DEF.wake; const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  delete o.ff; delete o.specM; delete o.mnv; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
+  const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
+  delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
 function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
+/* the rest about the monster folds out in its own section */
+$('bMon').onclick = () => { const v = $('monMore').hidden; $('monMore').hidden = !v; $('bMon').setAttribute('aria-expanded', v) };
 $('bAdv').onclick = openAdv;
 $('bInv').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;

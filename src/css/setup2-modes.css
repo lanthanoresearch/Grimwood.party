@@ -5,29 +5,31 @@
  mix-blend-mode:screen}
 
 /* --- the mode and the length: main options, across the top like the map --- */
-#modeRow>span,#lenRow>span{display:none}
+/* every row says what it is: beside the choice where there is room, above it on narrower screens */
+@media (min-width:900px) and (min-height:501px){#mapsec .f:not([hidden]){grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}#mapsec .mapd{margin-left:116px}
+ .seg.maps button[data-v]{flex-direction:column;gap:3px;padding:5px 2px}}
 #mapsec .mapd{margin-top:-4px}
 .seg.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg.modes button[data-v]{min-height:50px;padding:4px 8px;line-height:1.1}
 .seg.modes button small{font-size:12px;margin-top:3px}
-.seg.lens{display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+.seg.lens{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
+/* the mode's own choice (one of these rows, or none) */
+.seg.own button[data-v]{min-height:40px;padding:0 6px;white-space:nowrap}
 .seg.lens button[data-v]{min-height:40px;padding:0 2px;font-size:14px;white-space:nowrap}
-.seg.lens button[data-v]:nth-last-child(2){border-right:0}
 .seg button[data-v]:disabled:not([aria-pressed=true]){opacity:.32;cursor:not-allowed}
-@media (max-width:1100px) and (min-width:621px) and (min-height:501px){.seg.lens{grid-template-columns:repeat(6,minmax(0,1fr))}.seg.lens button[data-v]{border-bottom:1px solid var(--line)}}
+@media (max-width:1100px) and (min-width:621px) and (min-height:501px){.seg.lens{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.lens button[data-v]{border-bottom:1px solid var(--line)}}
 /* joining mid-night: why it is off in this mode */
 #lateWhy{margin:2px 0 0;font-size:var(--fs-s);color:var(--dim);line-height:1.3}
 .tog.na{opacity:.5}
 /* phones: one row each, the value between arrows (stepify) */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #modeRow>span,#lenRow>span{display:block}
  .seg.modes.step,.seg.lens.step{display:flex}
  .seg.modes.step>button[data-v]:not([aria-pressed=true]),.seg.lens.step>button[data-v]:not([aria-pressed=true]){display:none}
  .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
  .seg.modes.step small{display:none}
  /* the longest mode name (Survive the night) fits between the arrows */
  #hostOnly #mapsec .seg.step{width:min(250px,62vw)}   /* (the three rows of The game line up) */
- #mapsec #modeRow,#mapsec #lenRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ #mapsec #modeRow,#mapsec #lenRow:not([hidden]),#mapsec #lastRow:not([hidden]),#mapsec #goalRow:not([hidden]),#mapsec #amtRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
  /* Mode and Map say in a line what is chosen: the line belongs to its row, so the divider is under both */
  #mapsec #modeRow,#mapsec #mapRow{border-bottom:0}
  #mapsec .mapd{font-size:12px;line-height:1.3;margin:1px 0 0;padding:0 0 7px;border-bottom:1px solid var(--line2)}
@@ -59,22 +61,29 @@
 #pcount.bump{animation:bump .6s var(--ease)}
 @keyframes bump{0%{transform:none}30%{transform:scale(1.08);color:var(--em)}100%{transform:none}}
 
-/* --- the open woods: one tap from the play screen and the menu --- */
-.choice.pub{width:100%;margin-bottom:14px;min-height:0;grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:18px 20px;
+/* --- the public game: its own place on Play and at the top of the open list --- */
+.choice.pub{width:100%;margin-bottom:14px;min-height:0;display:flex;column-gap:18px;align-items:center;padding:16px 20px;
  border-color:rgba(232,105,43,.42);background:radial-gradient(120% 160% at 0% 0%,rgba(232,105,43,.2),transparent 60%),linear-gradient(180deg,rgba(255,248,235,.06),rgba(255,248,235,.02))}
-.choice.pub svg{grid-row:span 2;margin:0;width:34px;height:34px}
-.choice.pub b{grid-column:2}.choice.pub span{grid-column:2}
-.choice.pub .go{grid-column:3;grid-row:1/span 2;font-style:normal;font:400 19px/1 var(--serif);padding:12px 18px;border-radius:999px;background:var(--em);color:#160802;white-space:nowrap;box-shadow:0 0 0 0 rgba(232,105,43,.5);animation:pubPulse 2.6s ease-in-out infinite}
+.pbi{flex:none;display:grid;place-items:center}.choice.pub .pbi svg{width:84px;height:auto;margin:0;fill:var(--em);stroke:none}.pbi svg .ln{fill:none;stroke:var(--em);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pbt{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
+.pbt b{grid-column:1/-1;color:var(--ink)}.pbt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbt .pb0{color:var(--ink);font-size:17px}.pbt .pb2{grid-column:1/-1;font-size:14px}
+.choice.pub .go{flex:none;font-style:normal;font:400 19px/1 var(--serif);padding:12px 18px;border-radius:999px;background:var(--em);color:#160802;white-space:nowrap;box-shadow:0 0 0 0 rgba(232,105,43,.5);animation:pubPulse 2.6s ease-in-out infinite}
+.choice.pub.inlist{margin-bottom:6px;animation:none}
 @keyframes pubPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,105,43,.4)}50%{box-shadow:0 0 0 8px rgba(232,105,43,0)}}
 .choice.pub:disabled .go{background:none;color:var(--dim);border:1px dashed var(--line);animation:none}
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
- .choice.pub{padding:12px 14px;margin-bottom:10px;column-gap:12px}.choice.pub svg{width:24px;height:24px}
+ .choice.pub{padding:10px 14px;margin-bottom:10px;column-gap:12px}.choice.pub .pbi svg{width:52px}
+ .pbt{gap:0 12px}.pbt .pb0{font-size:15px}.pbt .pb2{font-size:12.5px}
  .choice.pub .go{font-size:16px;padding:9px 13px}
 }
+@media (max-width:480px) and (min-aspect-ratio:1/3){.pbt{grid-template-columns:minmax(0,1fr)}.choice.pub .pbi{display:none}}
+/* the results of the public game: what comes next, and when */
+.pbnext:not([hidden]){display:grid;gap:2px;padding:4px 18px 4px 14px;border-left:3px solid var(--em)}.pbnext b{font:400 22px/1.1 var(--serif)}.pbnext span{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.choice.pub .go,#plist li.fresh,#pcount.bump{animation:none}}
 
 /* --- in a night: the task, top left (the hunted; the monster's map is there for the monster) --- */
 #mobj{position:absolute;left:calc(16px + var(--sl));top:calc(14px + var(--st));max-width:min(360px,46vw);display:grid;gap:4px;padding:9px 14px 10px 12px;border-left:2px solid var(--em);background:linear-gradient(90deg,rgba(6,8,7,.62),rgba(6,8,7,0));font-size:var(--fs-s);line-height:1.25}
+#mobj small{font:600 11px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--em)}
 #mobj b{font:400 var(--fs-m)/1.15 var(--serif);color:var(--ink)}
 #mobj span{display:flex;align-items:center;gap:7px;color:var(--dim)}
 #mobj i{display:grid;place-items:center;width:18px;height:18px;transition:transform .2s linear}
@@ -102,3 +111,20 @@
 body.gone #touch .tb,body.gone #stk{display:none!important}
 /* an open game's card in the phone header: only the small "OPEN GAME" word (the long sentence is for the side column) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){.lhead #codeRow.open .dim{font-size:0;white-space:nowrap}}
+/* on the way into a game: its name, a moving line and one sentence, in the middle of the screen */
+#pGo{min-height:min(420px,62dvh);grid-template-rows:auto 1fr}
+.gobox{display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;padding-bottom:44px}
+.gobox h2{font-size:clamp(32px,6vh,46px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}
+.gobar{position:relative;width:min(300px,64vw);height:3px;border-radius:2px;overflow:hidden;background:rgba(236,229,214,.12);margin:6px 0}
+.gobar i{position:absolute;inset:0;width:40%;background:var(--em);animation:joinBar 1.3s var(--ease) infinite}
+#goJn .jn.wait p::before{display:none}#goJn .jn{font-size:17px;max-width:46ch}
+/* it did not work: no moving line, and somewhere else to go */
+.gobox:has(.jn.bad) .gobar{visibility:hidden}
+.gobox:not(:has(.jn.bad)) #bGoL{visibility:hidden}
+@media (max-height:500px){#pGo{min-height:calc(100dvh - 70px)}.gobox{gap:8px;padding-bottom:30px}}
+@media (prefers-reduced-motion:reduce){.gobar i{animation-duration:3s}}
+.ogm i.full svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}
+
+/* --- how much of everything: six rows of the same shape --- */
+#amts{display:grid;gap:12px}
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){#amts{gap:0}#advO #opts{margin-top:6px}}

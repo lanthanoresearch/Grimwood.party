@@ -88,8 +88,7 @@ function mwLobbyLine() {
 function mwGame() {
   const m = G.setup && typeof MODES != 'undefined' && typeof modeId == 'function' ? modeId() : 'classic';
   if (G.me && G.me.mon && m != 'roam') return m == 'reach' || m == 'obj' ? 'Let nobody out' : 'Hunt them all down';
-  if (m != 'classic') return MODES[m].n;
-  return G.inf ? 'Last one standing' : 'Survive until dawn';
+  return m == 'classic' && !G.inf ? 'Survive until dawn' /* a host with the older game */ : MODES[m].n;
 }
 /* the card: what the game is, big; under it, who the monster is */
 function mwCardFill(L) {
