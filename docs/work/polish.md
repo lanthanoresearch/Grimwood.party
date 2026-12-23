@@ -232,3 +232,6 @@ than on flat ground (on the rock or along it, not propped up), and about 1 creat
 ## Climbing: what is left (found with test-climb-crooked n=8 world=CLIMB1,...,CLIMB6: 46 trees)
 - Two trees of CLIMB3 (species 10 and 9) are missed by the test's leap from every side it tries, so the catch is not measured there; one catch
   in CLIMB6 lets the hips swing out for a single frame. The gate's set (three worlds, five trees each) is clean.
+- Hands go round the trunk from the moment it catches it (45-climb `climbHands`; they went up to 0.39 m through the wood in the first quarter
+  of a second). Still open: in the air, just before the catch, a fast leap at a thick trunk can carry a hand up to about 0.45 m into it; after
+  the catch it comes out within four frames.

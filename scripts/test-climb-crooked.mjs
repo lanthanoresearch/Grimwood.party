@@ -14,7 +14,7 @@ const N = +arg('n', '5'), SHOTS = arg('shots', '') == '1', SEED = +arg('seed', '
 const g = SHOTS ? await (await import('./lib-gp.mjs')).boot({out: arg('out', '.shots-gp/climb-crooked'), role: 'm', w: 520, h: 520, seed: SEED}) : await bootNode({role: 'm', seed: SEED});
 /* (nobody else thinks: only its own body is measured) */
 await g.E(`window.__NOPOST=1;for(const e of G.ents)e.ai=null;0`);
-let worst = {hand: 0, foot: 0, pel: 0, out: 0}, fails = 0;
+let worst = {hand: 0, foot: 0, pel: 0, out: 0, wood: -9}, fails = 0;
 /* several worlds: which trees stand near the start is a matter of the world, and one of them shows only so many shapes */
 for (const world of arg('world', 'CLIMB1,CLIMB2,CLIMB3').split(',')) {
 await g.E(`loadWorld(${JSON.stringify(world)},{...G.setup.opt});G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);typeof __seed=='function'&&__seed(${SEED});0`);
@@ -34,7 +34,7 @@ for (let ti = 0; ti < trees.length; ti++) {
   const caught=m.state=='tree';if(!caught)latch(m,q);return [m.tax.toFixed(2),T.top.toFixed(2),caught?'caught after '+n+' frames':'NOT CAUGHT (latched by hand)']})()`);
   if (!/caught after/.test(r[2])) fails++;
   const plan = [[0, 0, .5], [1, 0, 2.6], [0, 1, 1.0], [0, -1, 1.6], [-1, 0, 1.4]];   // [up, round, seconds]
-  let fr = 0, sh = 0, lastPel = 9;
+  let fr = 0, sh = 0, lastPel = 9, first = null;
   for (const [up, rd, sec] of plan) {
     const n = Math.round(sec * 30);
     /* frames run in batches inside the page (one round trip per batch); 12 at a time when taking screenshots */
@@ -53,6 +53,10 @@ for (let ti = 0; ti < trees.length; ti++) {
       if (fr > 8) worst.pel = Math.max(worst.pel, Math.abs(m.pel - .75)); if (m.pel < .3 || m.pel > 1.25) bad.push('pel=' + m.pel);
       /* the leap-on: the hips never go into the bark, nor swing away from it */
       if (fr <= 12) { if (m.pel < .25) bad.push('leap: hips in the bark ' + m.pel); if (fr > 1) { worst.out = Math.max(worst.out, (m.pel - lastPel) * 30); if (m.pel > lastPel + .03) bad.push('leap: hips moving away ' + m.pel) } }
+      /* and hands and feet go round the trunk, never through it. (A fast leap can carry a hand into the wood in the air: it
+         comes out at once, never deeper than it was, and is out by the fourth frame) */
+      if (fr == 1) first = m;
+      if (fr <= 8) for (const k of ['hL', 'hR', 'fL', 'fR']) { worst.wood = Math.max(worst.wood, fr > 3 ? -m[k] : -9); if (m[k] < Math.min(-.08, fr > 3 ? 0 : first[k] - .02)) bad.push('leap: in the wood ' + k + '=' + m[k]) }
       lastPel = m.pel;
       if (bad.length && (fr > 8 || bad.some(b => b.startsWith('leap')))) { fails++; if (fails < 25) console.log('tree', ti, 'frame', fr, 'a', m.a, bad.join(' ')) }
       if (SHOTS && ((ti < 2 && [1, 3, 5, 8].includes(fr)) || fr % 24 == 12) && sh < 9) {
@@ -66,7 +70,7 @@ for (let ti = 0; ti < trees.length; ti++) {
   console.log('tree', ti, 'sp', t.sp, r[2], 'at', r[0], 'top', r[1], 'final', await g.E(`G.me.state+' a='+(G.me.tax||0).toFixed(2)`));
 }
 }
-console.log('worst deviation (m): hand', worst.hand.toFixed(3), 'foot', worst.foot.toFixed(3), 'hips', worst.pel.toFixed(3), '; hips settle out after the catch at up to', worst.out.toFixed(2), 'm/s; bad frames', fails);
+console.log('worst deviation (m): hand', worst.hand.toFixed(3), 'foot', worst.foot.toFixed(3), 'hips', worst.pel.toFixed(3), '; hips settle out after the catch at up to', worst.out.toFixed(2), 'm/s; deepest a hand or foot is in the wood from the fourth frame', worst.wood.toFixed(3), 'm; bad frames', fails);
 console.log(fails ? 'climb FAILED' : 'climb ok');
 await g.close();
 if (fails) process.exitCode = 1;
