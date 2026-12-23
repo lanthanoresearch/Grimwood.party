@@ -71,8 +71,15 @@
   PERF=1 prints frame times dry and in each weather).
 - A carried torch lasts about 95 s in a storm in the open, about three minutes in steady rain, for ever in a drizzle or under a roof (test-weather.mjs);
   it can be lit again at any fire.
-- Does a storm tip the game? Only a first look: the same three seeds played by the AI for 12 minutes (six hunters, one creature), all Clear and all Storm.
-  Clear: 4 of 18 hunters left and no night lost; Storm: 7 of 18 left and one night lost, a light in hand 36% of the time against 49%. No sign that a
-  storm favours either side, but three nights each prove nothing: run more before changing `wxTorch` or `wxSee` for balance.
-- Cost against the version before mist, mirrors and roof gaps (processor time a frame, software renderer, 640x360): rain about 10 to 20% more, fog
-  up to 7% more, dry nights no clear change. Not measured on a real phone or laptop.
+- Does a storm tip the game? No clear sign of it. The same six seeds played by the AI for 8 minutes (seven hunters, one creature), all Clear and
+  all Storm. Clear: 21 of 42 hunters left, one night won by the creature, one by the people, four to dawn. Storm: 19 of 42 left, one
+  won by the creature, five to dawn. First death after 115 s on average in Clear, 158 s in Storm; a light in hand 71% and 60% of the time.
+  Six nights each cannot show a small lean, so the storm's numbers were left alone. (An earlier look, 12 minutes, three seeds each: 4 and 7 of 18 left.)
+- Cost on low quality (844x390, the page's own processor time a frame, software renderer) against next4, which has no weather, in a thick wood:
+  dry about 5% more, fog 8%, rain 16%, storm 20%; in a meadow dry 5% less, fog 3% more, rain and storm 12% more (medians of 4 runs, each good to about 10%).
+  After that rain was made cheaper: drops behind you or beside the picture are dropped before any light is worked out and are drawn from
+  four corners, not six; one look at the noise in place of two or three; drops on leaves only within 12 m; thin mist walked in 3 steps, not 6.
+  What that saved is NOT known: later runs, on a machine with 60 jobs waiting, still showed rain, fog and storm 14 to 28% over a dry night
+  and were too noisy to compare. Measure again on a quiet machine, and on a real phone, before calling rain and storm within 10%.
+- Soaked ground: the glint of a lamp on it is that of a film of water (`wxWetten` sp .04). It was three times that, and a torch turned the ground at
+  your feet to pale sand. Puddles draw lamps once, as a mirror.
