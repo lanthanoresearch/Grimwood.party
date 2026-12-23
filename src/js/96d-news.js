@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23m', date: '2026-12-23', title: 'Weather you can count on', items: [
+    'Pick rain, a storm or fog and it is there from the first second to the last.',
+    'Changing weather starts as anything and may turn half way through. Most nights bring rain, fog or a storm.',
+    'Fog is real fog now: past a few trees there is nothing. The monster sees less in it too.',
+    'After you die you see your own body clearly, without the blur and the swaying.',
+    'You stand somewhere else in the line every night.',
+    'The same chat message again and again stays unsent.'
+  ]},
   {id: '2026-12-23l', date: '2026-12-23', title: 'Your phone and your computer, each their own way', items: [
     'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
     'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',

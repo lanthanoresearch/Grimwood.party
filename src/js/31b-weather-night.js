@@ -40,7 +40,7 @@ function wxPlan(r, choice, len) {
   const fair = () => pick(['still', 'broken', 'broken', 'over', 'windy']);
   if (choice) { const K = [0, ['still', 'broken'], ['rain', 'steady'], ['storm'], ['fog', 'haze']][choice]; let i = floor(r() * K.length); while (t < end) add_(K[i++ % K.length], R(110, 260)); return out }
   /* what comes first, and what it turns into */
-  const heavy = no => { const q = r(), k = q < .55 ? 'rain' : q < .83 ? 'fog' : 'storm'; return k == no ? (k == 'rain' ? pick(['fog', 'storm']) : 'rain') : k };
+  const heavy = no => { const q = r(), k = q < .56 ? 'rain' : q < .9 ? 'fog' : 'storm'; return k == no ? (k == 'rain' ? 'fog' : 'rain') : k };
   const none = r() < .1, first = none || r() < .4 ? fair() : heavy(), dry = !/rain|fog|storm/.test(first);
   const then = none ? fair() : dry ? heavy() : r() < .3 ? first : r() < .45 ? fair() : heavy(first);
   /* (a turn takes about a minute: the wind and the clouds first, then drops, then rain) */
@@ -172,7 +172,7 @@ function wxEar(p) {
 /* thunder rolling over right now (0..1) */
 function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const q = t - b.t - b.d / 340; if (q > 0 && q < 5) v = max(v, b.k * smooth(0, .15, q) * (1 - smooth(1.5, 5, q))) } return v }
 /* how far an eye reaches, times its usual reach: fog, and a little in heavy rain */
-function wxSee() { const W = wxAt(); return (1 - .55 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
+function wxSee() { const W = wxAt(); return (1 - .72 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
 /* how well heat shows: rain cools and hides it a little, fog too */
 function wxHeat() { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) }
 /* insects and frogs near a listener: silent in a hush, in rain, and round a monster (0 singing .. 1 silent) */
