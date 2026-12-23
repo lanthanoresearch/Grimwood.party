@@ -342,7 +342,7 @@ try {
     await H.E(`lobbyLeave()`); await sleep(500); await joinAll(code, [H]);
     await O.E(`$('sMap').querySelector('[data-v="3"]').click()`); await sleep(2500);
     await again(O); await O.until(`LB.host&&LB.code=='${code}'&&!$('lobby').hidden`, O.name + "'s page loaded again: back in the game", 90000);
-    ok(await O.E(`SET.opt.map==3&&SET.open&&store.get('lobby',{}).opt.map==1`), 'the same game as before the reload (its map, still listed), their own setup untouched');
+    ok(await O.E(`SET.opt.map==3&&SET.open&&store.get('lobby',{}).opt.map==1`), 'the same game as before the reload (its map, still listed), their own setup untouched: '+await O.E(`JSON.stringify([SET.opt.map,SET.open,store.get('lobby',{}).opt.map,store.get('hostset',{}).code])`));
     await O.E(`lobbyLeave()`); ok(await O.E(`SET.opt.map==1&&!SET.open`), 'out of it: their own setup');
     await freeAll(A, B, C, D);
   }
@@ -476,10 +476,10 @@ try {
     /* no connection while the page loads, then for some seconds after: the code is kept, and said */
     const L2 = await linkPage(code, () => { const W = WebSocket; window.WebSocket = class extends W { constructor(u, p) { super(window.__net ? u : u.replace(/\/ws$/, '/nowhere'), p) } } });
     await L2.until(`/Connecting to the game server/.test($('jn').textContent)`, 'no connection yet: it says it is connecting'); await shot(L2, '31-link-connecting');
-    await sleep(7000); ok(await L2.E(`!$('pJoin').hidden&&$('codeIn').value=='${code}'`) && (await L2.E('location.search')).includes('join=' + code), 'still there, with the code, seconds later');
+    await sleep(7000); ok(await L2.E(`!$('pGo').hidden&&$('pJoin').hidden&&/Connecting to the game server/.test($('jn').textContent)`) && (await L2.E('location.search')).includes('join=' + code), 'still on the way in, with the code in the address, seconds later');
     await L2.E(`window.__net=1`); await L2.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'in, as soon as there is a connection', 40000);
     await close(L2);
-    const L3 = await linkPage('ZZZZ', () => {}); await L3.until(`/no game with that code/.test($('jn').textContent)`, 'a link to a game that is over says so', 60000);
+    const L3 = await linkPage('ZZZZ', () => {}); await L3.until(`/That game is not there any more/.test($('jn').textContent)`, 'a link to a game that is over says so', 60000);
     ok(!(await L3.E(`location.search`)).includes('join'), 'and is done with'); await close(L3);
   }
 } catch (e) { console.error(e); fails++ }
