@@ -7,6 +7,7 @@
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 let fails = 0;
 const ONLY = (process.argv[2] || '').split(',').filter(Boolean), want = k => !ONLY.length || ONLY.includes(k);   // e.g. node scripts/test-modes.mjs reach,obj
@@ -17,12 +18,12 @@ const errs = [];
 /* a fresh page for each part (a page that builds many nights in a row runs out of memory under software GL) */
 async function fresh() {
   if (p) await p.close();
-  p = await b.newPage({viewport: {width: 1100, height: 700}});
+  p = await b.newPage({viewport: {width: 1100, height: 700}}); p.setDefaultTimeout(60000 * SLOW);
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/favicon|ERR_FILE_NOT_FOUND|WebSocket/.test(m.text()) && errs.push('console: ' + m.text()));
   await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', '"low"') });
   await p.goto('file://' + resolve('index.html'));
-  await p.waitForFunction(() => window.__E, null, {timeout: 180000});
+  await p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW});
   await p.evaluate(() => window.__ready);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`Net.send=()=>{};S.tut=1;0`);
