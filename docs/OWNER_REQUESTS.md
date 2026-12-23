@@ -449,6 +449,11 @@ Also make sure that the things you store and carry show up on the person, unless
 
 **145.** Correction to something I stated way earlier. I think the night vision goggles would be along with the face objects and stuff. Helmet would go with hats and stuff as better, like a power item or whatever. So just make sure that whatever way you lay out the menus and stuff, and it all makes sense, and you keep the theme and the fonts and all that. Like, I really like the way it's laid out, especially with like the icons for images and not just text, because the text can get repetitive and you can't get things at a glance and stuff like that. So just make it like AAA professionalism game. Yeah.
 
+**146.** And eventually add heat vision goggles for players. And legendary things that players can't start with (eg. Gattling gun, heat/night vision combo, full body armor, etc.)
+And make sure everything works well. Those appear on the actual map, you can't start with them.
+
+**147.** And everything you have when you die is usable and up for grabs if someone finds you. And ammo or usage is tracked so it doesn't refill anything or reset to full. Same for ais.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
