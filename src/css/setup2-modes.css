@@ -5,7 +5,8 @@
  mix-blend-mode:screen}
 
 /* --- the mode and the length: main options, across the top like the map --- */
-#modeRow>span,#lenRow>span{display:none}
+/* every row says what it is: beside the choice where there is room, above it on narrower screens */
+@media (min-width:900px) and (min-height:501px){#mapsec .f:not([hidden]){grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}#mapsec .mapd{margin-left:116px}}
 #mapsec .mapd{margin-top:-4px}
 .seg.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg.modes button[data-v]{min-height:50px;padding:4px 8px;line-height:1.1}
@@ -21,7 +22,6 @@
 .tog.na{opacity:.5}
 /* phones: one row each, the value between arrows (stepify) */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #modeRow>span,#lenRow>span{display:block}
  .seg.modes.step,.seg.lens.step{display:flex}
  .seg.modes.step>button[data-v]:not([aria-pressed=true]),.seg.lens.step>button[data-v]:not([aria-pressed=true]){display:none}
  .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
@@ -63,7 +63,7 @@
 /* --- the public game: its own place on Play and at the top of the open list --- */
 .choice.pub{width:100%;margin-bottom:14px;min-height:0;display:flex;column-gap:18px;align-items:center;padding:16px 20px;
  border-color:rgba(232,105,43,.42);background:radial-gradient(120% 160% at 0% 0%,rgba(232,105,43,.2),transparent 60%),linear-gradient(180deg,rgba(255,248,235,.06),rgba(255,248,235,.02))}
-.pbi{flex:none;display:grid;place-items:center}.choice.pub .pbi svg{width:84px;height:auto;margin:0;fill:var(--em);stroke:none}
+.pbi{flex:none;display:grid;place-items:center}.choice.pub .pbi svg{width:84px;height:auto;margin:0;fill:var(--em);stroke:none}.pbi svg .ln{fill:none;stroke:var(--em);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pbt{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
 .pbt b{grid-column:1/-1;color:var(--ink)}.pbt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbt .pb0{color:var(--ink);font-size:17px}.pbt .pb2{grid-column:1/-1;font-size:14px}
 .choice.pub .go{flex:none;font-style:normal;font:400 19px/1 var(--serif);padding:12px 18px;border-radius:999px;background:var(--em);color:#160802;white-space:nowrap;box-shadow:0 0 0 0 rgba(232,105,43,.5);animation:pubPulse 2.6s ease-in-out infinite}

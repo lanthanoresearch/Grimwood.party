@@ -202,7 +202,7 @@ function pubStart() { if (!LB.pubGo || !LB.pub || !LB.host || !LB.code || G.phas
    (the furthest from every real person; only a bot: someone disconnected keeps their place, 94c-leave) */
 function botToFade() {
   if (!(LB.pub || modeOf().late) || !G.ents) return 0;
-  const real = hunters().filter(h => h.own && !h.away && alive(h)), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id));
+  const real = hunters().filter(h => h.own && !h.away && alive(h)), up = lateBot(), fade = hunters().filter(h => h.ai && !h.own && aiIsBot(h.id) && (!up || alive(h) && !h.kst));   // (up: Last man standing in the public game, so that the count of who is left stays honest)
   const far = h => real.reduce((d, r) => min(d, dist2(r.pos, h.pos)), 1e9);
   const L = fade.sort((a, b) => (!!a.left - !!b.left) || far(b) - far(a));
   return L.length ? L[0].id : 0;

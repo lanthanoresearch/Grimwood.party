@@ -3,7 +3,6 @@
 
 /* --- create a game: the map across the top, then Who plays and Your game side by side --- */
 #mapsec{grid-column:1/-1;gap:10px}
-#mapRow>span{display:none}
 .seg.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg.maps button[data-v]{display:flex;justify-content:center;align-items:center;gap:8px;min-height:56px;padding:0 6px}
 .seg.maps button[data-v] svg{flex:none;width:36px;height:24px;fill:currentColor;opacity:.78}
@@ -122,7 +121,6 @@
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
  #hostOnly{grid-template-columns:minmax(0,1fr)}
  #mapsec{gap:0}
- #mapRow>span{display:block}
  .seg.maps.step{display:flex}
  .seg.maps.step>button[data-v][aria-pressed=true]{display:block}
  .seg.maps.step button[data-v] svg{display:none}

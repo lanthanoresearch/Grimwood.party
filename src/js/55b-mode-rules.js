@@ -40,31 +40,44 @@ function goalEnd(n, r, places, camps) {
   let s = r * L.reduce((a, x) => a + x[2], 0); for (const x of L) if ((s -= x[2]) <= 0) return x;
   return L[0];
 }
-/* n single jobs, no two alike in a row, each at places of its own (P: the places, nearest across dry land first) */
+/* n single jobs, no two alike in a row (P: the places, nearest across dry land first). Each is at places of its own; when
+   there are few buildings, or they are needed for the way out, a job is out in the woods instead, where a lantern burns */
 function goalJobs(n, rnd, P, S) {
   const take = m => P.splice(0, m), FIX = [['fix the generator', 'Get the generator at {p} going. It will hear it.', 1, /./], ['mend the telephone line', 'The telephone line at {p} is down. Mend it.', 0, /lamp|cabin|barn/], ['close the gas valve', 'Gas is leaking at {p}. Close the valve.', 0, /cabin|barn/]];
   const FIND = [['sup', 'Supplies were left at one of the places with a lantern burning. Find them.'], ['pack', 'A hiker went missing. Their pack is at one of the places with a lantern burning.'], ['keys', 'The gate keys are at one of the places with a lantern burning. Find them.']];
-  let was = '', f = floor(rnd() * 3), g = floor(rnd() * 3);
+  const WFIX = [['dig up the box', 'A box is buried out in the woods, where a lantern burns. Dig it up.', 0], ['start the beacon', 'There is a beacon out in the woods, where a lantern burns. Start it. It will hear it.', 1], ['mend the telephone line', 'The telephone line is down out in the woods, where a lantern burns. Mend it.', 0]];
+  const WFIND = [['pack', 'A hiker went missing. Three lanterns burn out in the woods: their pack is at one of them.'], ['sup', 'Supplies were dropped in the woods. Three lanterns burn out there: they are at one of them.'], ['keys', 'Someone lost the gate keys. Three lanterns burn out in the woods: they are at one of them.']];
+  const out = (k, from, o) => { const p = openFar(rnd, 90, from); p[1] += .1; return tk(k, p, 'the clearing', o) };
+  let was = '', f = floor(rnd() * 3), g = floor(rnd() * 3), w_ = floor(rnd() * 3);
   for (let i = 0; i < n; i++) {
-    const camp = P.find(r => r.t == 'camp');
-    let K = ['search', 'fix', 'reach', 'fire'].filter(k => k != was && !(k == 'search' && P.length < 4) && !(k == 'fix' && P.length < 2) && !(k == 'fire' && !camp));
-    if (!K.length) K = ['reach'];
-    const k = was = K[floor(rnd() * K.length)];
-    if (k == 'search') { const L = take(3), hi = floor(rnd() * L.length), [what, say] = FIND[f++ % 3]; S.push({k, T: L.map((r, j) => placeTk('search', r, {t: 3, has: j == hi ? 1 : 0})), need: 1, say, what}) }
-    else if (k == 'fix') { const r = take(1)[0], L = FIX.filter(x => x[3].test(r.t)), [w, say, loud] = L[g++ % L.length]; S.push({k, T: [placeTk('fix', r, {t: 8, w, loud})], need: 1, say: say.replace('{p}', PLACE_NM[r.t] || 'the house')}) }
+    const camp = P.find(r => r.t == 'camp'), left = n - 1 - i;
+    const K = ['search', 'fix', 'fire', 'reach'].filter(k => k != was && (k != 'fire' || camp)), W = {search: 1.2, fix: 1.2, fire: .8, reach: .45};   // (the flares are the plainest of them)
+    let q = rnd() * K.reduce((a, k) => a + W[k], 0), k = K[0]; for (const x of K) if ((q -= W[x]) <= 0) { k = x; break }
+    was = k;
+    if (k == 'search') {
+      const hi = floor(rnd() * 3), o = j => ({t: 3, has: j == hi ? 1 : 0});
+      if (P.length >= 3 + left) { const [what, say] = FIND[f++ % 3]; S.push({k, T: take(3).map((r, j) => placeTk('search', r, o(j))), need: 1, say, what}) }
+      else { const [what, say] = WFIND[f++ % 3], T = [out('search', null, o(0))]; for (let j = 1; j < 3; j++) T.push(out('search', [T[0].p[0], T[0].p[2]], o(j))); S.push({k, T, need: 1, say, what}) }
+    }
+    else if (k == 'fix' && P.length) { const r = take(1)[0], L = FIX.filter(x => x[3].test(r.t)), [w, say, loud] = L[g++ % L.length]; S.push({k, T: [placeTk('fix', r, {t: 8, w, loud})], need: 1, say: say.replace('{p}', PLACE_NM[r.t] || 'the house')}) }
+    else if (k == 'fix') { const [w, say, loud] = WFIX[w_++ % 3]; S.push({k, T: [out('fix', null, {t: 8, w, loud})], need: 1, say}) }
     else if (k == 'fire') { camp.cold = 1; P.splice(P.indexOf(camp), 1); S.push({k, T: [tk('fire', fireP(camp), PLACE_NM.camp, {ri: [camp.i, camp.j]})], need: 1, say: 'Light the cold campfire. You need a burning torch.'}) }
     else S.push({k: 'reach', T: [tk('reach', openFar(rnd, 90), 'the flares')], need: 1, say: 'Someone lit flares out in the woods. Check them.'});
   }
+  /* (the way out is never the same job again: its flares are the end of the night, and say so) */
 }
 
 /* ---------- who may still come in, once a night is on (host) ----------
    Never into a win that is already made: Last man standing until half of the hunted are gone, Objectives until the last
-   one, Hunt the monster until the last moments. */
+   one, Hunt the monster until the last moments. The public game is there to be jumped into, so it takes people in for
+   longer: in Last man standing somebody new takes over from a bot that is still up (lateBot: as many are left as
+   before), and in Objectives until somebody has got out. */
+const lateBot = () => pubEndT() > 0 && modeId() == 'classic' && 2 * lastLeft() <= hunters().filter(h => !h.left).length;
 function lateRuleOK() {
   if (pubEndT() && pubLeft() < (modeId() == 'night' ? PUB_LATE_N : PUB_LATE)) return false;   // the public game: the next one is close (55d-public)
   const id = modeId(), H = hunters().filter(h => !h.left);
-  if (id == 'classic') { const n = H.filter(h => alive(h) && !h.kst).length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || H.length < 2 && !H.some(h => !alive(h)) }
-  if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1;
+  if (id == 'classic') { const L = H.filter(h => alive(h) && !h.kst), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || H.length < 2 && !H.some(h => !alive(h)) }
+  if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1 || pubEndT() > 0 && !H.some(h => h.out);
   if (id == 'hunt') return G.inf || G.len - G.t > min(120, G.len * .15);
   return true;
 }

@@ -30,6 +30,11 @@ night({mode: 'classic', last: 1}, 1); E(`killH(G.me,'claw')`); ok(run(.5) == 'mo
 night({mode: 'classic', last: 2}); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people' && E(`G.R.P.every(p=>p.ok)`), 'killing the monster wins it for everyone alive');
 night({mode: 'classic', last: 1}, 3); E(`{const L=hunters().filter(h=>h!==G.me);for(const h of L){h.left=1;killH(h,'left');h.how='left'}}0`); ok(run(.5) != 'last', 'people who leave the game are nobody\'s win');
 night({mode: 'classic', last: 1}); ok(E('modeLateOK()'), 'joining: open at the start'); kill(4); ok(!E('modeLateOK()'), '  closed once half of them are gone (' + E('lastLeft()') + ' left)');
+/* the public game is there to be jumped into: late in it somebody new takes over from a bot that is still up */
+night({mode: 'classic', last: 1}); E(`G.setup.pub={n:1,end:800};G.setup.pubT=1`); kill(E('hunters().length') - 3);
+ok(E('modeLateOK()&&lateBot()') && E(`(()=>{const h=G.ents.find(e=>e.id==botToFade());return !!h&&alive(h)&&h.ai&&!h.own})()`), 'the public game, ' + E('lastLeft()') + ' left: open, and a bot that is up makes way');
+E(`for(const h of hunters())if(alive(h)&&h!==G.me){h.ai=null;h.own='x'+h.id}0`); ok(!E('modeLateOK()'), '  no bot left up: closed, until the next one');
+E(`for(const h of hunters())if(h!==G.me)h.ai={};endGame('monster')`); ok(!/first light|dawn/i.test(E('riseLine(G.R)')), 'the monster wins a night without a dawn: ' + E('riseLine(G.R)'));
 ok(E(`(()=>{G.t=1200;const a=nightQ();G.t=0;return a})()`) == 1, 'an endless night grows as bold as a twenty-minute one');
 
 /* ---------- Hunt the monster ---------- */
@@ -41,7 +46,7 @@ night({mode: 'hunt', len: 5}); E(`for(const m of monsters()){m.life=0;m.state='d
 const kinds = {};
 for (const n of [1, 2, 3, 4, 5, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od']) {
   night({mode: 'obj', goals: n, seed: seed + n, opt: {...E('({...SET.opt})'), map: n % 5}});
-  const tot = E('goalsOf()'), plan = E(`G.mp.S.map(s=>s.k).join('>')`), twice = E(`(()=>{const L=G.mp.S.filter(s=>s.T&&s.k=='search'||s.k=='fix'&&!s.x).flatMap(s=>s.T.map(t=>t.ri.join()));return L.length-new Set(L).size})()`);
+  const tot = E('goalsOf()'), plan = E(`G.mp.S.map(s=>s.k).join('>')`), twice = E(`(()=>{const L=G.mp.S.filter(s=>s.T&&s.k=='search'||s.k=='fix'&&!s.x).flatMap(s=>s.T.filter(t=>t.ri).map(t=>t.ri.join()));return L.length-new Set(L).size})()`);
   for (const k of plan.split('>')) kinds[k] = (kinds[k] || 0) + 1;
   let bad = '', c = 0; ok(!E('modeLateOK()') == (n > 1 ? false : false) || n > 1, `  (${n}: joiners ${E('modeLateOK()') ? 'may' : 'may not'} come in at the start)`);
   for (; c < 40 && !E('G.winner'); c++) {
@@ -54,6 +59,12 @@ for (const n of [1, 2, 3, 4, 5, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od
   ok(tot == n && !bad && E('G.winner') == 'esc' && twice <= 0, `objectives ${n} (${seed}): ${plan}: ${E('G.winner')}, ${E('G.R?modeLine(G.R):""')} ${bad}${twice > 0 ? ' a place used twice' : ''}`);
 }
 ok(['search', 'fix', 'fire', 'reach', 'call', 'board', 'wait'].every(k => kinds[k]), 'over all of them every kind of job came up: ' + JSON.stringify(kinds));
+/* few buildings or none: the jobs go out into the woods, and the same one never comes twice running */
+for (const [n, nb] of [[8, 0], [6, 1], [8, 2]]) {
+  night({mode: 'obj', goals: n, seed: 'few' + n + nb, opt: {...E('({...SET.opt})'), map: (n + nb) % 5, nb}});
+  const L = JSON.parse(E(`JSON.stringify(G.mp.S.filter(s=>s.k!='wait').map(s=>[s.k,s.say]))`)), same = L.filter((x, i) => i && x[1] == L[i - 1][1]).length, fl = L.filter(x => /Check them/.test(x[1])).length;
+  ok(L.length == n && !same && fl <= n / 2, `objectives ${n}, ${E('AMT_N')[nb].toLowerCase()} buildings: ${L.map(x => x[0]).join('>')}, never the same twice running (${fl} times the flares)`);
+}
 night({mode: 'obj', goals: 3, seed: 'late'}); E('G.md.st=G.mp.S.length-1'); ok(!E('modeLateOK()'), 'objectives: nobody comes in for the last one only');
 
 /* ---------- Escape, no length: over when everyone real is done ---------- */

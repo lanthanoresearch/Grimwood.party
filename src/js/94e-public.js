@@ -12,7 +12,7 @@ const pubName = g => MODES[g.mode].n, pubLand = g => (MAP_TYPES[g.map] || [''])[
 /* what is on: game n, seconds until the next, how many people */
 function pubNow() {
   const w = Net.who, c = pubClock(pubTime()), pg = w && w.pub && w.pg;
-  return pg ? {n: pg.n, left: max(0, pg.left - (performance.now() - PB.on) / 1000), ppl: w.pub} : {...c, ppl: w && w.pub || 0};
+  return pg ? {n: pg.n, left: max(0, pg.left - (performance.now() - PB.on) / 1000), ppl: w.pub, shut: pg.shut} : {...c, ppl: w && w.pub || 0};
 }
 const pubNextN = P => max(P.n + 1, pubClock(pubTime() + P.left + 1).n);
 const pubMin = s => s > 90 ? round(s / 60) + ' min left' : 'Nearly over';
@@ -20,12 +20,13 @@ const pubMin = s => s > 90 ? round(s / 60) + ' min left' : 'Nearly over';
 /* ---------- the card: on Play, and first in the open list ---------- */
 function pubCard(b) {
   const P = pubNow(), on = Net.kind == 'online', any = on || Net.kind == 'tabs', g = pubGame(P.n), x = pubGame(pubNextN(P));
-  const T = [any ? pubTxt(g) : 'Needs the game server', any ? pubMin(P.left) + (P.ppl ? ' · ' + P.ppl + ' playing' : '') : '', any ? 'Next: ' + pubTxt(x) : ''];
+  const T = [any ? pubTxt(g) : 'Needs the game server', any ? (P.shut ? 'Nearly over: you are in the next one' : pubMin(P.left)) + (P.ppl ? ' · ' + P.ppl + ' playing' : '') : '', any ? 'Next: ' + pubTxt(x) : ''];
   if (!b.querySelector('.pbt')) {
     b.textContent = ''; const ic = el('span', 'pbi'), t = el('span', 'pbt'); ic.setAttribute('aria-hidden', 'true');
     t.append(el('b', null, 'The public game'), el('span', 'pb0'), el('span', 'pb1'), el('span', 'pb2'));
     const go = el('i', 'go', 'Jump in'); go.setAttribute('aria-hidden', 'true'); b.append(ic, t, go);
   }
+  { const e = b.querySelector('.go'), s = P.shut ? 'Next one' : 'Jump in'; if (e.textContent != s) e.textContent = s }
   T.forEach((s, i) => { const e = b.querySelector('.pb' + i); if (e.textContent != s) e.textContent = s; e.hidden = !s });
   /* the land's picture, the same as in game setup */
   const ic = b.querySelector('.pbi'); if (ic.dataset.m != g.map) { ic.dataset.m = g.map; const s = $('sMap').querySelector(`button[data-v="${g.map}"] svg`); ic.textContent = ''; if (s) ic.append(s.cloneNode(true)) }
@@ -42,7 +43,7 @@ function pubUI() { if ($('play').hidden) return; if (pView == 'open') pubCard(PB
 { const w0 = Net.on.who; Net.on.who = m => {
   w0(m); if (!Net.who) return;
   PB.on = performance.now(); if (+m.at > 1e12) PB.off = +m.at - Date.now();
-  Net.who.pub = +m.pub || 0; const g = m.pg; Net.who.pg = g && +g.n >= 0 && +g.left >= 0 ? {n: +g.n, left: min(+g.left, 3600)} : null;
+  Net.who.pub = +m.pub || 0; const g = m.pg; Net.who.pg = g && +g.n >= 0 && +g.left >= 0 ? {n: +g.n, left: min(+g.left, 3600), shut: +g.shut || 0} : null;
   pubUI();
 } }
 { const n0 = netUI; netUI = () => { n0(); pubUI() } }
@@ -59,7 +60,9 @@ function pubCast(s) {
 function pubCfg() {
   if (!LB.pub) return {};
   const left = PB.at ? (PB.at - performance.now()) / 1000 : pubEndT() ? pubLeft() + PUB_REST : PUB_SLOT;
-  return {pn: LB.pn || 0, left: max(0, round(left))};
+  /* shut: it is nearly over and takes nobody in any more; the next one begins as soon as it is over (left: at the latest) */
+  const shut = !PB.at && G.phase == 'play' && pubEndT() && !modeLateOK() ? 1 : 0;
+  return {pn: LB.pn || 0, left: max(0, round(left)), ...(shut ? {shut} : {})};
 }
 
 /* ---------- from one game to the next ---------- */
@@ -77,7 +80,7 @@ function pubTick() {
   /* waiting on the way in: how long still */
   if (PB.wait && LB.joining && LB.hold && pView == 'go' && G.phase == 'menu') {
     const s = max(0, ceil((PB.wait.at - performance.now()) / 1000));
-    joinMsg(s > 2 ? 'Begins in ' + clk(s) : 'Beginning now...', 'wait'); $('goM').textContent = pubTxt(pubGame(PB.wait.n));
+    joinMsg(PB.wait.shut && s > 60 ? 'This one is nearly over. You are in the next one, as soon as it ends.' : s > 2 ? (PB.wait.shut ? 'Begins at the latest in ' : 'Begins in ') + clk(s) : 'Beginning now...', 'wait'); $('goM').textContent = pubTxt(pubGame(PB.wait.n));
   }
   /* waiting for the next one when the others left: this page has it now, so it begins (it is never left standing in
      the menus) */
@@ -117,7 +120,7 @@ function pubEndUI(s) {
 { const h0 = Net.on.hold; Net.on.hold = m => {
   h0(m); if (!LB.joining || !LB.hold) return;
   if (m.left == null || m.pn == null) { PB.wait = null; return }
-  LB.jt0 = Date.now(); PB.wait = {n: pubStartAt(pubTime() + (+m.left || 0), +m.pn || 0).n, at: performance.now() + clamp(+m.left || 0, 0, 3600) * 1000}; pubTick();
+  LB.jt0 = Date.now(); PB.wait = {n: pubStartAt(pubTime() + (+m.left || 0), +m.pn || 0).n, at: performance.now() + clamp(+m.left || 0, 0, 3600) * 1000, shut: +m.shut || 0}; pubTick();
 } }
 /* the one we were on the way to closed or filled up just now: the server knows where to go instead */
 { const n0 = Net.on.no; Net.on.no = m => {

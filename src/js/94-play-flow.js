@@ -13,7 +13,7 @@ const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolve
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
   ['Meadows', 'Wide open tall grass, with thin scrub and scattered trees between.'], ['Mixed', 'A bit of everything: deep woods, clearings and meadows.'],
-  ['Farmland', 'Old fields and lonely barns, with woods between the farms.']];
+  ['Farmland', 'Corn, stubble and ploughed fields, lonely barns, and woods between the farms.']];
 /* how much of everything (39c-amounts): a row for each amount under Advanced options, one for all of them beside the map */
 for (const [k, n] of AMTS) { const f = el('div', 'f'), g = el('div', 'seg'); g.id = 's_' + k; g.setAttribute('role', 'group'); g.setAttribute('aria-label', n); AMT_N.forEach((t, v) => { const b = el('button', null, t); b.dataset.v = v; g.append(b) }); f.append(el('span', null, n), g); $('amts').append(f) }
 const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => amtLv(o, k) == v) ? v : 'x' };
@@ -213,7 +213,7 @@ function openList(rooms) {
   if (Net.kind != 'online') { E.hidden = false; E.textContent = 'Open games need the game server, and it cannot be reached right now. You can still play alone with AI.'; return }
   if (!rooms) { E.hidden = false; E.textContent = 'Looking for open games...'; return }
   E.hidden = !!rooms.length;
-  E.textContent = 'No open games right now. Create one and choose "Anyone" so others can find it, or check back in a minute.';
+  E.textContent = 'No other open games right now. Create one and choose "Anyone" so others can find it, or check back in a minute.';
   const now = Date.now();
   /* the same name and the same host's name (two people called Sam): only then the code tells them apart */
   const same = r => rooms.some(x => x != r && gameTitle(x) == gameTitle(r) && hostOf(x).name == hostOf(r).name);
@@ -487,7 +487,7 @@ Object.assign(Net.on, {
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
-    const rm = back ? 0 : nightFull() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
+    const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
     if (!back && nightFull() && !rm) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
@@ -996,7 +996,7 @@ document.querySelectorAll('#hostOnly .seg,#advO .seg').forEach(stepify);
    Create a game shows only the main options; the rest open over it in their own screen (#adv; Esc or Done closes it).
    The button shows a short summary of what is set there. */
 /* the amounts that are not the usual ones, in words: '' when everything is normal or the row beside the map says it */
-const amtSum = o => { const a = amtUp({...o}); return amtAll(a) != 'x' ? '' : AMTS.filter(([k]) => a[k] != 2).map(([k, n]) => (a[k] ? AMT_N[a[k]] : 'No') + ' ' + n.toLowerCase()).slice(0, 2).join(', ') };
+const amtSum = o => { const a = amtUp({...o}); return amtAll(a) != 'x' ? '' : AMTS.filter(([k]) => a[k] != 2).map(([k, n]) => (a[k] == 4 ? 'a lot of' : a[k] ? AMT_N[a[k]].toLowerCase() : 'no') + ' ' + n.toLowerCase()).slice(0, 2).join(', ').replace(/^./, c => c.toUpperCase()) };
 function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return b ? b.firstChild.textContent : '' };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
