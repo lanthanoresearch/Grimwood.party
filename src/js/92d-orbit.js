@@ -19,8 +19,8 @@ function orbSubject(e) {
     else a[1] = lerp(W.pel[1], W.che[1], .75);
   }
   /* under the water: from well above, so the surface shows them and not the sky */
-  const w = lying && waterAt(a[0], a[2]); if (w != null && w !== false && w - a[1] > .15) return {a, lying, wet: 1, near: 1.6 * k, far: 7 * k, d: max(2.6 * k, w - a[1] + 1.5), p: -.98, up: -.62};
-  return {a, lying, near: 1.25 * k, far: 8.5 * k, d: (lying ? 2.5 : 3.1) * k, p: lying ? -.5 : -.14};
+  const w = lying && waterAt(a[0], a[2]); if (w != null && w !== false && w - a[1] > .15) return {e, a, lying, wet: 1, near: 1.6 * k, far: 7 * k, d: max(2.6 * k, w - a[1] + 1.5), p: -.98, up: -.62};
+  return {e, a, lying, near: 1.25 * k, far: 8.5 * k, d: (lying ? 2.5 : 3.1) * k, p: lying ? -.5 : -.14};
 }
 /* is there room for the camera from a, looking along D, up to d away? How far it can stand */
 function orbRoom(a, D, d) {
@@ -31,13 +31,16 @@ function orbRoom(a, D, d) {
 }
 /* a view of them with nothing in the way: the clearest side, theirs rather than the back of their head, close to yaw y0 */
 function orbBest(S, y0, d, p, drop) {
-  let best = y0, bs = -1e9; const n = 20;
+  let best = y0, bs = -1e9; const n = 16, Y = [], R = [];
+  for (let i = 0; i < n; i++) { Y[i] = y0 + i * TAU / n; R[i] = min(orbRoom(S.a, orbDir(Y[i], p), d), d) }
   for (let i = 0; i < n; i++) {
-    const y = y0 + (i % 2 ? -1 : 1) * ceil(i / 2) * TAU / n, D = orbDir(y, p), r = orbRoom(S.a, D, d);
-    let sc = min(r, d) / d * 4 - abs(wrapA(y - y0)) * .22;
+    const y = Y[i], D = orbDir(y, p), r = R[i];
+    let sc = r / d * 4 - abs(wrapA(y - y0)) * .22 + (R[(i + 1) % n] + R[(i + n - 1) % n]) / d * .5;
+    if (sc < bs - 1.6) continue;
     /* and room to come down through, for a camera arriving from above */
-    if (drop) sc += sweep(madd(S.a, D, -min(r, d) * .9), madd(S.a, orbDir(y, -.95), -14), .25) * 1.1;
-    for (const f of [-.3, .3]) sc += min(1, orbRoom(S.a, orbDir(y + f, p), d) / d) * .5;
+    if (drop) sc += sweep(madd(S.a, D, -r * .9), madd(S.a, orbDir(y, -.95), -12), .25) * 1.1;
+    /* nobody else standing in the way */
+    for (const o of G.ents) if (o !== S.e && !o.out) { const x = o.pos[0] - S.a[0], z = o.pos[2] - S.a[2], l = hypot(D[0], D[2]) || 1, t = -(x * D[0] + z * D[2]) / l; if (t > .5 && t < d + 1 && abs(x * D[2] - z * D[0]) / l < (o.mon ? 1.6 : .75)) sc -= o.state == 'dead' ? .4 : 2 }
     if (S.face != null) sc += .5 * cos(wrapA(y - S.face - PI));
     if (sc > bs) { bs = sc; best = y }
   }

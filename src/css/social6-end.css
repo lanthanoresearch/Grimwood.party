@@ -27,7 +27,7 @@
 .rw.mon .eng svg{width:26px;height:26px}
 #tbl .rw[aria-pressed=true]{background:rgba(236,229,214,.13);box-shadow:inset 2px 0 0 var(--c)}
 /* with one of them: only their line, the way back to the map, the next and the one before, and the way on */
-#end.look::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(34%,190px);background:linear-gradient(0deg,rgba(5,7,5,.78),rgba(5,7,5,0));pointer-events:none;z-index:0;animation:fade .5s both}
+#end.look::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(30%,150px);background:linear-gradient(0deg,rgba(5,7,5,.66),rgba(5,7,5,0));pointer-events:none;z-index:0;animation:fade .5s both}
 #end.look .rp{top:auto;left:auto;width:auto;background:none;padding:0 calc(20px + var(--sr)) calc(18px + var(--sb)) 0;display:block;z-index:2}
 #end.look .rp>:not(.row){display:none}
 #end.look .row{animation:fade .5s both;justify-content:flex-end;flex-wrap:nowrap;margin:0}
@@ -70,7 +70,7 @@
  #end:not(.look) .row,#end.look .row{flex-wrap:nowrap;gap:8px;justify-content:center}#end .row .big{font-size:20px;min-height:46px;padding:0 18px;white-space:nowrap}#end .row .sm{min-height:46px;font-size:15px;padding:0 12px;white-space:nowrap}#end .row .txt{font-size:15px;white-space:nowrap}
  #end.look .rp{display:block;padding:0 14px calc(12px + var(--sb));background:none}
  #enL{left:14px;right:14px;bottom:calc(72px + var(--sb));max-width:none;text-align:center}.enw{font-size:30px;margin:0 auto}#enT{font-size:14px}
- #end.look::after{height:230px}
+ #end.look::after{height:190px}
  .edgeb{top:26%;height:40%;width:60px}
 }
 @media (min-width:900px) and (max-aspect-ratio:4/5){#tbl .rw{padding:12px 14px 12px 50px}}

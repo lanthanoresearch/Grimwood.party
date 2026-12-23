@@ -121,15 +121,10 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   }));
 }
 
-/* ---- everything on top of the land ----
-   cv covers the view and NM_OVER round it; hi: the one picked (-1 none); Q: the marks (92e), for the lines to their places */
-function nmDraw(cv, V, R, hi, Q) {
-  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S * clamp(min(V.W, V.H) / 620, .72, 1.25), P = (x, z) => [(x - V.x0) * k, (z - V.z0) * k];
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
-  if (NMAP.land) c.drawImage(NMAP.land, 0, 0, cv.width, cv.height); else { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) }
-  /* places */
+/* the places: houses at their true size, lamps and camps with their light, wrecks (P: world to picture, k: its px per metre, u: the size of a symbol) */
+function nmPlaces(c, P, k, u) {
   for (const r of REGL) {
-    if (!r.S) continue; const [x, y] = P(r.x, r.z); if (x < -30 || y < -30 || x > cv.width + 30 || y > cv.height + 30) continue;
+    if (!r.S) continue; const [x, y] = P(r.x, r.z); if (x < -30 || y < -30 || x > c.canvas.width + 30 || y > c.canvas.height + 30) continue;
     const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);
     if (lit) { const g = c.createRadialGradient(x, y, 0, x, y, 20 * u); g.addColorStop(0, 'rgba(255,190,110,.5)'); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 20 * u, 0, TAU); c.fill() }
     c.save(); c.translate(x, y); c.rotate(-r.yaw); c.fillStyle = lit ? '#f0b866' : '#cfc6ae'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.6 * u;
@@ -139,6 +134,14 @@ function nmDraw(cv, V, R, hi, Q) {
     else { c.beginPath(); c.arc(0, 0, 3.4 * u, 0, TAU); c.stroke(); c.fill() }
     c.restore();
   }
+}
+/* ---- everything on top of the land ----
+   cv covers the view and NM_OVER round it; hi: the one picked (-1 none); Q: the marks (92e), for the lines to their places */
+function nmDraw(cv, V, R, hi, Q) {
+  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S * clamp(min(V.W, V.H) / 620, .72, 1.25), P = (x, z) => [(x - V.x0) * k, (z - V.z0) * k];
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+  if (NMAP.land) c.drawImage(NMAP.land, 0, 0, cv.width, cv.height); else { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) }
+  nmPlaces(c, P, k, u);
   /* the way everyone went: the monsters' dashed, under the people's */
   c.lineJoin = c.lineCap = 'round';
   const all = [...R.P.map((e, i) => ({e, i, mon: 0, col: NM_COL[i % NM_COL.length]})), ...R.M.map((e, i) => ({e, i: R.P.length + i, mon: 1, col: nmMonCol(i)}))];

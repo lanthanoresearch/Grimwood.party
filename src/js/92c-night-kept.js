@@ -120,7 +120,7 @@ function keptLay(e, o) {
   if (!g.rag) g.ragStart({pos: mul(e.pos, 1 / k), vel: [0, 0, 0]});
   const r = g.rag; let i = 0;
   for (const q of RAGK) { const a = [0, 1, 2].map(j => o.p[j] / k + o.b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
-  r.sleep = 1; r.still = 9; r.calm = 1; g.mix = 0; g.first = 0; g.clk = 0;
+  r.sleep = 1; r.still = 9; r.calm = 1; g.mix = 0; g.first = 0; g.clk = 0; g.ws = null;
   e.deadT = 20; e.frozen = 1; e.kept = 1;
   keptPose(e); for (let n = 0; n < 12; n++) keptPose(e, .1);   // (the fingers ease into their curl)
   /* its place is where it lies: what a camera, a light or a mark on the map goes by */

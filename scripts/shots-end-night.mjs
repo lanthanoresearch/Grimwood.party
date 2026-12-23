@@ -16,6 +16,7 @@ for (let i = 0; i < 400 && !await E(`!!NMAP.land`); i++) await wait(50);
 console.log('phase', await E('G.phase'), 'land ready', await E('!!NMAP.land'), 'after', Date.now() - t0, 'ms');
 /* the frames behind the map: how long each takes (in software here: only the logic part counts) */
 const warm = await E(`(()=>{const L=[];for(let i=0;i<260&&(EN.warm||i<4);i++){const t=performance.now();T0+=1/30;stageCam(1/30);L.push(+(performance.now()-t).toFixed(1));if(EN.peek&&i%6==0)tick(.001)}return JSON.stringify([L.length,Math.max(...L),EN.done.size])})()`); console.log('making ready [frames, longest ms, bodies]', warm);
+if (DO.includes('time')) console.log('ms', await E(`(()=>{const o={},q=EN.L[${WHO[0]}],T=(k,f)=>{const t=performance.now();const r=f();o[k]=+(performance.now()-t).toFixed(1);return r};const S=T('subject',()=>orbSubject(q.e));T('best view',()=>orbBest(S,1,S.d,S.p,1));T('one step',()=>{orbSet(S.a,1,S.p,S.d);orbStep(.016,S)});OC.on=0;const x=q.e.pos[0]+400,z=q.e.pos[2];const c=T('chunk',()=>chunk(floor(x/CH),floor(z/CH)));T('its ground',()=>terrainMesh(c,Q.tgrid));T('tile',()=>tile(floor(x/TL),floor(z/TL)));T('map marks',endDraw);T('layout',endLayout);return JSON.stringify(o)})()`));
 const name = i => E(`EN.L[${i}].name+' '+EN.L[${i}].kind`);
 if (DO.includes('map')) { await wait(900); await g.tick(1); await g.shot(tag + '-map'); await E(`endHi(${WHO[0]});0`); await wait(120); await g.shot(tag + '-map-lit'); await E('endHi(-1);0') }
 let first = 1;
