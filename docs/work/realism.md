@@ -31,3 +31,12 @@ resolution, or a CC0 scan), never from tubes.
   sexes, young and old, six lights; hands holding every item, first person, high and low quality. Anything that looks like a doll is not done.
 - Detail costs only near the eye: far people cost what they do now, phones keep their frame rate and memory (measure before and after).
 - CC0 sources only (GitHub, npm, PyPI reachable), recorded in assets/CREDITS.md. Never nude, never sexualised.
+
+## Status (looks stream)
+- Built, seen in pictures: hands (15h-near-hands, 15g-grip, scripts/human/bake_hands.py): real shape, skin map, a grip fitted to each thing held.
+  Faces (16b-face, scripts/human/bake_faces.py): each person's own from their name, skin tone and sex; skin map with pores, lines, lips and brows; lashes as
+  hairs; eyes that look at the monster or whoever is near, lids that follow; fear, strain, pain, scream, asleep, dead; the mouth moves with the voice chat.
+  Bodies (16c-breath): shoulders that come down with the arms, breathing you can see, breath in the cold, hands that shake with fear.
+- Pictures and checks: `node scripts/shots-realism.mjs [faces|feel|hands|check|all] [dir] [q=high|med|low]` (a minute).
+- Still open: wet skin and blood that dries on hands; the phone in a real hand; ledges and trees looked at up close; right- or left-handed (docs/work/worn-gear.md);
+  hats and glasses made for the plain head on the most unusual faces; hair styles cut in steps at the fringe.

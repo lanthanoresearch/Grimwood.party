@@ -45,7 +45,8 @@ function skinMap(img, div) {
 /* ---------- whose face ---------- */
 /* a look (e.ap) remembers its face: _f, out of sight of everything that stores or sends looks */
 function faceOf(e, A) {
-  const n = e.name || '';
+  /* (you in the menu and at the mirror wear no name, but your own face) */
+  const n = e.name || (A === ME.ap || e.id === 98 ? myName() : '');
   if (e._fn !== n || e._fa !== A) { e._fn = n; e._fa = A; if (A !== AP0) Object.defineProperty(A, '_f', {value: n ? 1 + (hashStr(n.toLowerCase()) >>> 0) % 997 : 0, writable: true, configurable: true, enumerable: false}) }
   return A._f | 0;
 }
