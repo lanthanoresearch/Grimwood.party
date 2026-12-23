@@ -28,3 +28,8 @@ that turns a person into numbers); src/css/menu.css. Pictures of today's page: r
 5. A screen reader hears the changed stats after a choice, briefly, and not on every step of a drag.
 6. Look at the pictures of every tab at every size yourself. It must look finished with the text gone: cards sized for a name, no
    empty holes.
+
+
+## Changed by owner message 149
+The marks always count from an average person with nothing special on (BASE_AP in 93b-stats-panel.js) and stay in sight. What you hold or carry
+has no numbers anywhere on the character screen (no thing cards with numbers either).

@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="cdc89add895e">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="97c8eb03b0fe">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -446,7 +446,7 @@ button:disabled{cursor:default}
  /* the narrowest: colour swatches in even rows of four rather than six and two */
  @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
- .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(178px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(186px,23vw)}
+ .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(198px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(208px,23vw)}
  .spanel h3,#dragHint{display:none}
  .pbar{margin-left:-12px;margin-right:-12px;padding:6px 12px 5px}.pbn{font-size:16px}.pbl{font-size:13px}
  .ready{gap:5px;padding:6px 0 3px}.ready button{min-height:36px;font-size:12.5px;gap:4px;padding:0 2px}.ready svg{width:14px;height:14px}
@@ -13244,6 +13244,8 @@ function emit(type,d){const e={type,...d};G.ev.push(e);fxHook(e)}
 const hunters=()=>G.ents.filter(e=>!e.mon),monsters=()=>G.ents.filter(e=>e.mon),alive=e=>e.state!='dead'&&!e.out;
 /* every number about a person comes from 39-stats */
 const maxLife=e=>e.mon?e.maxLife||MONSTER_STATS.life:heroStatsOf(e).health.total,enMax=e=>e.mon?MONSTER_STATS.stamina:heroStatsOf(e).stamina.total,strOf=e=>e.mon?MONSTER_STATS.strength:heroStatsOf(e).strength.total/100;
+/* what a jump costs, and how much of its speed is left in tired legs: all of it down to half your energy, about half the height when you have just enough */
+const JUMP_EN=16,jumpHv=e=>.7+.3*smooth(.1,.5,e.en/enMax(e));
 function mkHunter(o){const e=mkHunter0(o);e.life=maxLife(e);e.en=enMax(e);return e}
 function mkHunter0(o){return{mon:false,pos:[0,0,0],vel:[0,0,0],yaw:PI,look:PI,pitch:0,ground:true,state:'ok',st:0,anim:null,life:100,en:100,tool:null,lt:{id:G.nid++,k:'torch',fuel:TORCH_T,lit:0},nvg:null,helm:null,limb:[1,1,1,1],wound:[0,0,0,0],brk:[0,0,0,0],belt:1,sleeve:1,hold:[null,null],cut:[0,0,0,0],skin:0,seed:random()*9,crouch:false,gore:0,cd:0,tripT:0,dz:0,rig:new Rig(false),...o}}
 /* how much life the monster has: the host's Monster toughness in game setup (owner msg 93: Weak, Normal around 700, Tough, Ridiculous) */
@@ -13347,7 +13349,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  const fwdM=!I.fp||(wx*sin(e.look)+wz*cos(e.look))>.1;let run=I.run&&want&&fwdM&&!e.crouch&&!e.tired&&!e.use&&!e.aim&&!e.prone&&!(e.stum>.2)&&!(e.bal>.35);if(run){e.en-=dt*(9+(e.tool&&TWO[e.tool.k]?2.5:0)+9*smooth(.15,.75,e.wr||0));if(e.en<=0){e.en=0;e.tired=true;emit('snd',{n:'pant',p:e.pos,id:e.id})}}else e.en=min(enMax(e),e.en+dt*(e.seat?22:want?6:11)*restOf(e));if(e.en>28)e.tired=false;
  let sp=run?heroStatsOf(e).speed.total:(e.prone?.8:e.crouch?1.05:e.aim?1.2:e.tired?1.5:2.0)*paceOf(e);sp*=(e.getup>.35?0:e.getup>0?.5:1)*(e.gdn>0?.08:1)*(1-.6*clamp((e.land||0)-.3,0,1))*(1-.42*clamp(1-e.life/65))*(e.jp>0?.6:1)*wadeMul(e,run);
  const mvY=want?atan2(wx,wz):e.yaw;const vv=hypot(e.vel[0],e.vel[2]);if(I.fp&&!e.act)e.yaw=dampA(e.yaw,e.look,11,dt);else if(want&&!e.aim&&!(e.anim&&e.anim.n!='shot')&&!e.act)e.yaw=dampA(e.yaw,vv>.5?atan2(e.vel[0],e.vel[2]):mvY,vv>.5?6.5:3.6,dt);else if(e.aim||e.anim||abs(wrapA(e.look-e.yaw))>1.05||e.turn){e.turn=abs(wrapA(e.look-e.yaw))>.15;e.yaw=dampA(e.yaw,e.look,e.anim||e.aim?9:4,dt)}
- const pk=e.kind,py=e.pos[1];if(I.jump&&e.ground&&e.en>12&&!e.prone&&!e.seat&&!e.use&&!e.act&&!(e.jp>0)&&!(e.dis>0)&&!(e.getup>0))e.jp=.15;if(e.jp>0){e.jp-=dt;if(e.jp<=0&&e.ground){const hv=1-.25*clamp(1-e.life/60)-.12*max(0,e.fat||0);e.vel[1]=4.9*hv*(1+.35*(sizeOf(e)-1));e.jv=e.vel[1];e.ground=false;e.en-=12;emit('snd',{n:'jump',p:e.pos,id:e.id})}}
+ const pk=e.kind,py=e.pos[1];/* a jump takes energy, and someone panting has none in them: a puff and a dip of the knees (owner msg 156) */if(I.jump&&e.ground&&!e.prone&&!e.seat&&!e.use&&!e.act&&!(e.jp>0)&&!(e.dis>0)&&!(e.getup>0)){if(e.en>=JUMP_EN&&!e.tired)e.jp=.15;else if(!(e.nojT>G.t)){e.nojT=G.t+.9;e.land=max(e.land||0,.22);emit('snd',{n:'pant',p:e.pos,id:e.id})}}if(e.jp>0){e.jp-=dt;if(e.jp<=0&&e.ground){const hv=(1-.25*clamp(1-e.life/60)-.12*max(0,e.fat||0))*jumpHv(e);e.vel[1]=4.9*hv*(1+.35*(sizeOf(e)-1));e.jv=e.vel[1];e.ground=false;e.en=max(0,e.en-JUMP_EN);if(e.en<=0)e.tired=true;emit('snd',{n:'jump',p:e.pos,id:e.id})}}
  /* how quickly you get going (39c-body-sim) */moveBody(e,wx,wz,sp,startOf(e),dt);
  /* coming down: a dip, a catch step, a stumble or a fall, in proportion (42-body) */landShock(e,e.landed);e.landed=0;footingStep(e,pk,e.pos[1]-py,dt);
  /* tripping only ever happens at a run */e.tripT=max(0,e.tripT-dt);if(run&&e.ground&&hypot(e.vel[0],e.vel[2])>4&&e.wL==null/* wading slows you instead (46-water-body) */){const dn=-(e.slopeV||0)/5.5;let p=0;if(e.kind!=pk&&(e.kind=='wood'||e.kind=='rock')&&e.pos[1]-py>.07)p=.13;else if(dn>.42)p=dt*(dn-.36)*.5;if(e.tripT<=0&&random()<p/footingOf(e)){e.tripT=14;e.stum=1;emit('snd',{n:'rustle',p:e.pos,id:e.id});emit('snd',{n:'grunt',p:e.pos,id:e.id});/* a stumble: catch yourself, or not */e.bal=(e.bal||0)+(.5+random()*.62)/footingOf(e);e.balA=atan2(e.vel[0],e.vel[2])}else if(p>.05)e.tripT=max(e.tripT,1.2)}
@@ -13428,8 +13430,8 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  if(m.state=='hold'){monHoldStep(m,I,dt);monCombatStep(m,I,dt);return}
  let wx=I.mx,wz=I.mz;const wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}const want=wl>.1;
  if(m.state=='tree'){/* along the real trunk: 45-climb.js */climbStep(m,I,dt);
-  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.yaw=m.look;m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
- m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
+  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.twT=.4;/* its body twists round in the air (it was the other way round from one frame to the next) */m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
+ if(m.twT>0){m.twT-=dt;m.yaw=wrapA(m.yaw+clamp(wrapA(m.look-m.yaw)*(1-exp(-15*dt)),-13*dt,13*dt))}m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
  if(m.wsw){swimStep(m,I,dt,wx,wz);/* its arms still strike from the water (46c) */monSwimStrike(m,I,dt);return}
  const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run:MONSTER_STATS.walk)*MONSTER_STATS.speedMul*sl*wadeMul(m,run)*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*monAnimMul(m);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
  const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else monTurn(m,m.look,dt);
@@ -20362,6 +20364,9 @@ const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
 const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+/* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
+   see, how the camera turns) belongs to the device it was set on (owner msg 149) */
+const SET_ACC=['tut','warn','units','kbl','keys','ply','fp','torch','calm','hear'];
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 /* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
    character screen, never lost in silence (93-customize wantFeats) */
@@ -20468,11 +20473,11 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}
  /* the short tabs: one column, each option with what it does under its name */
  if(/^(game|display|sound|access|notify|account|voice)$/.test(setTab)){p.dataset.one=1;for(const r of p.querySelectorAll('.sr[data-hint]')){const l=r.querySelector('.srl');if(l&&!l.querySelector('small'))l.append(el('small',null,r.dataset.hint))}}
- if(setTab=='controls'){const dev=S.input=='auto'?DEV:S.input,c=ctlTab||dev;
+ if(setTab=='controls'){const dev=inputNow()=='auto'?DEV:S.input,c=ctlTab||dev;
   /* sub-tabs: what is common to every way of playing, then each one's own setup */
   const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of[['gen','General'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']]){const b=el('button',null,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;drawSet()};sb.append(b)}p.append(sb);
   if(c=='gen'){p.append(
-   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'Auto uses whatever you last touched. The dot in the tabs above shows what you are using now.'),
+   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'For this device only. Auto uses whatever you last touched, and so does any other choice while that thing is not connected.'),
    sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v),x=>x.toFixed(1)+'x','How fast the camera turns with a mouse, a finger or a stick.'),
    togCtl('Flip up and down',S.inv,sv(v=>S.inv=v),'Push up to look down, like a flight stick.'),
    togCtl('Hold to run',!S.runToggle,sv(v=>S.runToggle=!v),'On: run while you hold the run button. Off: tap it once to run, again to stop.'),
@@ -20499,9 +20504,13 @@ addEventListener('keydown',e=>{if(!capt)return;e.preventDefault();e.stopImmediat
 const padOf=()=>{try{return[...navigator.getGamepads()].find(g=>g&&g.connected&&g.buttons.length>9)||null}catch(e){return null}};
 const padMap=()=>({...PAD0,...(PLY[S.ply]||PLY.std)[1]});
 const padName=i=>{const g=padOf(),ps=g&&/054c|dualsense|dualshock|playstation/i.test(g.id);return(ps?['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3']:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Press left stick','Press right stick'])[i]||['D-pad up','D-pad down','D-pad left','D-pad right'][i-12]||'?'};
-function setDev(d,force){if(S.input!='auto'&&d!=S.input)return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
+/* 'Play with' can never lock anyone out (owner msg 149: an account set to Controller on the computer left the phone with
+   nothing that worked). The choice counts only while that thing is here, and a finger on the glass always works */
+const devHas=d=>d=='pad'?!!padOf():d=='touch'?TOUCH0||navigator.maxTouchPoints>0:true;
+const inputNow=()=>S.input!='auto'&&devHas(S.input)?S.input:'auto';
+function setDev(d,force){const c=inputNow();if(c!='auto'&&d!=c&&d!='touch')return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
 addEventListener('pointerdown',e=>setDev(e.pointerType=='touch'||e.pointerType=='pen'?'touch':'kb'),true);addEventListener('keydown',e=>{/* a phone's own on-screen keyboard is not a keyboard: Android reports its keys as 'Unidentified' (keyCode 229), and any key typed into a text field on a touch screen stays touch (96h-phone) */if(e.isComposing||e.keyCode==229||e.key=='Unidentified'||DEV=='touch'&&e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;setDev('kb')},true);addEventListener('mousemove',e=>{if(abs(e.movementX)+abs(e.movementY)>6&&!e.sourceCapabilities?.firesTouchEvents&&DEV=='pad')setDev('kb')},true);addEventListener('gamepadconnected',()=>{setDev('pad');toast('Controller connected')});addEventListener('gamepaddisconnected',()=>{if(!padOf())setDev(TOUCH0?'touch':'kb')});
-if(S.input!='auto')setTimeout(()=>setDev(S.input,1),0);
+if(S.input!='auto')setTimeout(()=>{if(inputNow()!='auto')setDev(S.input,1)},0);
 
 /* ===== Effects, camera, input, screens ===== */
 const FX={parts:[],lights:[],shake:0,flash:0};
@@ -22140,7 +22149,16 @@ function startRise() {
     if (rimDist(p[0], p[2]) > -12) sc -= 5;
     if (sc > bs) { bs = sc; best = p }
   }
-  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, live: live.length, shown: 0});
+  /* the way the monster goes off: out of the light, close past the camera and never through it (owner msgs 158, 159); the clearest of a few */
+  let go = null, gs = -1e9;
+  if (mon) {
+    const cy = atan2(best[0] - C[0], best[2] - C[2]);
+    for (const k of [-.5, .5, -.62, .62, -1.1, 1.1, -1.75, 1.75, -2.5, 2.5]) {
+      const f = [sin(cy + k), 0, cos(cy + k)], q = madd(C, f, 13), v = 13 * sweep(add(C, [0, 1.2, 0]), [q[0], terrainH(q[0], q[2]) + 1.2, q[2]], .8) - abs(k) * 1.5 - (rimDist(q[0], q[2]) > -4 ? 30 : 0);
+      if (v > gs) { gs = v; go = f }
+    }
+  }
+  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
   for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
@@ -22160,7 +22178,7 @@ function riseCam(dt) {
   for (const e of s.subj) {
     if (e.mon) {
       if (t > 3.2 && alive(e)) {
-        const away = norm([-1, 0, -.3]), sp = smooth(3.2, 5, t) * 1.6;
+        const away = s.go || norm([-1, 0, -.3]), sp = smooth(3.2, 5, t) * 1.6 * max(.12, cos(wrapA(e.yaw - atan2(away[0], away[2]))));/* (it turns first, then walks) */
         e.vel = mul(away, sp); e.pos = madd(e.pos, e.vel, dt); e.pos[1] = terrainH(e.pos[0], e.pos[2]);
         e.yaw = dampA(e.yaw, atan2(away[0], away[2]), 2, dt); e.look = e.yaw; e.eye = damp(e.eye || 0, 0, 2, dt);
       } else { e.look = dampA(e.look ?? e.yaw, atan2(1, .25), 1.2, dt); e.vel = [0, 0, 0] }
@@ -22177,6 +22195,8 @@ function riseCam(dt) {
   const k = smooth(0, RISEL, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
+  /* and nobody stands in the camera, whoever they are */
+  for (const e of G.ents) { if (!e.pos || e.out) continue; const r = e.mon ? 2.6 : .8, x = cam[0] - e.pos[0], z = cam[2] - e.pos[2], d = hypot(x, z); if (d < r && abs(cam[1] - e.pos[1]) < (e.mon ? 4 : 2.2)) { const q = d > .01 ? 1 / d : 0; cam[0] = e.pos[0] + (q ? x * q : dir[0]) * r; cam[2] = e.pos[2] + (q ? z * q : dir[2]) * r; cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45) } }
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
@@ -22191,7 +22211,7 @@ const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody le
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
-  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they went back into the trees.' : '. Then it went back into the trees.' : two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they were gone.' : '. Then it was gone.' : two ? '. At first light they left.' : '. At first light it left.');
   if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
@@ -22742,23 +22762,28 @@ function custPadTick(dt) {
    The panel beside your person on the character screen. Nothing on that screen says what a thing does (owner message
    108): you change it and watch the numbers here. They come from heroStats (39-stats, 39d-kit-stats), the function the
    game itself plays by, for the person as they are this moment, so they move while a slider moves.
-   What a change did is marked at the end of its line for a moment: a tick for better or a cross for worse, the amount
-   with its sign, and the piece of the bar it gained or lost. A mark always says exactly the difference between the two
-   numbers shown. While a slider is held the marks count from where it was picked up, so they grow and shrink calmly
-   with it and never blink; a pick is measured against what was there before it.
+   Every line that is not average is marked at its end, all the time: a tick for better or a cross for worse, the amount
+   with its sign, and the piece of the bar. The marks always count from the same person (BASE_AP: an average body, no
+   points moved, nothing special on), never from the choice before, so two choices can be told apart by looking (owner
+   message 149). What you hold or carry has no numbers here: they never change, and they are not yours.
    Nothing here changes its height or its place (scripts/test-cust-still.mjs), and every line is always in sight
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
+/* the person themselves: with what they wear on their head, and nothing in their hands */
+const kitOfYou = ap => ['none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : [])];
+/* what every mark counts from: a plain average person */
+const BASE_AP = cleanAp({});
+const NOT_YOU = {hit: 1, far: 1, shot: 1, range: 1, mag: 1, from: 1, glow: 1, lure: 1, ties: 1, tie: 1};
+const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in && !NOT_YOU[s.k]);
 const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
-/* the order on the panel: your body, your head, then how you are found, then your things. A stat not named here comes
-   last; one that is told by another line (39-stats 'in') is not shown */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard', 'hit', 'far', 'shot', 'range', 'mag', 'from', 'glow', 'lure', 'ties', 'tie'];
+/* the order on the panel: your body, your head, then how you are found. A stat not named here comes last; one that is
+   told by another line (39-stats 'in') is not shown */
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
 const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160, hide: 160};
 const statTop = s => s.top || STAT_TOP[s.k] || (s.k == 'guard' ? 60 : 140);
 const statLower = s => !!(s.lo || STAT_LOWER_BETTER[s.k]);
-/* a hit runs from a slap to an axe: its bar is drawn by the root, so the small ones differ too */
-const statShare = (s, v) => clamp(s.k == 'hit' ? sqrt(max(0, v) / statTop(s)) : v / statTop(s), 0, 1);
+const statShare = (s, v) => clamp(v / statTop(s), 0, 1);
 /* a stat as it is shown: the number, rounded as it is written, and its unit */
 function statShown(s, v) {
   const [x, u] = statVal(s, v), t = statNum(s, x);
@@ -22767,11 +22792,12 @@ function statShown(s, v) {
 /* with its decimals only where they tell something: 8.2 ft, but 230 ft; 5.5 min, but 5 min. A speed always keeps its
    one, so it does not jump about while a slider moves */
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
-/* now: what is shown; base: what the marks count from; held: a finger on a slider; slide: the slider being moved */
-const STP = {now: null, base: null, held: false, slide: null, settle: 0, fade: 0, tidy: 0, rows: null};
+/* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
+   held: a finger on a slider */
+const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
 const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 6 6M8 2 2 8"/>'};
 /* a fresh start, nothing marked (the screen opens) */
-function statsReset() { clearTimeout(STP.settle); clearTimeout(STP.fade); STP.now = STP.base = STP.slide = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
+function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
@@ -22805,13 +22831,13 @@ function statsTidy() {
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = heroStats(ME.ap, kitOfAp(ME.ap)).list.filter(s => !s.in), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = yourStats(ME.ap), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
   const prev = STP.now, changed = prev && L.some(s => prev[s.k] && statShown(s, s.total).t != statShown(s, prev[s.k].total).t);
-  /* a new choice counts from just before it; a slider from where it was picked up (statsSlide has set that) */
-  if (changed && !STP.slide) STP.base = prev;
+  if (!STP.base) { STP.base = {}; for (const s of yourStats(BASE_AP)) STP.base[s.k] = s }
+  if (changed && !STP.from) STP.from = prev;
   STP.now = P;
   for (const s of L) {
     const o = STP.rows[s.k], v = statShown(s, s.total), was = STP.base && STP.base[s.k] ? STP.base[s.k].total : s.total, w = statShown(s, was);
@@ -22825,35 +22851,30 @@ function statsUI() {
   }
   if (changed) statsLater();
 }
-/* once nothing has changed for a moment and no finger is on a slider: say it, and a little later clear the marks */
+/* once nothing has changed for a moment and no finger is on a slider: say what it did */
 function statsLater() {
-  clearTimeout(STP.settle); clearTimeout(STP.fade);
+  clearTimeout(STP.settle);
   if (STP.held) return;
-  STP.settle = setTimeout(() => {
-    statsSay(); STP.slide = null;
-    STP.fade = setTimeout(() => { STP.base = STP.now; statsUI() }, 2200);
-  }, 600);
+  STP.settle = setTimeout(() => { statsSay(); STP.from = null }, 600);
 }
 /* for a screen reader, once per change and never on every step of a drag: the few biggest changes, "Run speed 12.7 mph,
    up 0.4" */
 function statsSay() {
-  if (!STP.base || !STP.now) return;
+  if (!STP.from || !STP.now) return;
   const D = [];
   for (const k in STP.now) {
-    const s = STP.now[k], z = STP.base[k]; if (!z) continue;
+    const s = STP.now[k], z = STP.from[k]; if (!z) continue;
     const v = statShown(s, s.total), dv = +(v.n - statShown(s, z.total).n).toFixed(s.fmt);
     if (dv) D.push([abs(statShare(s, s.total) - statShare(s, z.total)), s.name + ' ' + v.t + v.u + ', ' + (dv > 0 ? 'up ' : 'down ') + statNum(s, abs(dv))]);
   }
   D.sort((a, b) => b[0] - a[0]);
   $('sSay').textContent = D.slice(0, 4).map(x => x[1]).join('. ') + (D.length > 4 ? '. And ' + (D.length - 4) + ' more.' : D.length ? '.' : '');
 }
-/* sliders: these run before the slider's own handler (capture), so the marks know where it was when it was picked up */
+/* while a finger is on a slider nothing is said */
 {
-  const body = $('cbody'), slider = e => e.target.matches && e.target.matches('input[type=range]') ? e.target : null;
-  const start = i => { STP.slide = i; STP.base = STP.now };
-  body.addEventListener('pointerdown', e => { const i = slider(e); if (i) { clearTimeout(STP.settle); clearTimeout(STP.fade); STP.held = true; start(i) } }, true);
-  body.addEventListener('input', e => { const i = slider(e); if (i && STP.slide != i) start(i) }, true);
-  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; statsLater() } });
+  const body = $('cbody');
+  body.addEventListener('pointerdown', e => { if (e.target.matches && e.target.matches('input[type=range]')) { clearTimeout(STP.settle); STP.held = true } }, true);
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; if (STP.from) statsLater() } });
 }
 /* ===== Play: create a game, join with a code, open games, or alone =====
    A game gets its four-character code from the server when it is created and keeps it for its whole
@@ -24757,7 +24778,7 @@ function meFrom(me) {
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
   if (me.ap) ME.ap = cleanAp(me.ap);
-  if (me.set && typeof me.set == 'object') { for (const k in SET0) if (k != 'q' && typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
+  if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
   store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);
@@ -24849,7 +24870,7 @@ function signedIn(m) {
   const nm = cleanName(m.me.name) || 'your account';
   const btns = [['Done', 'big']];
   if (prev && prev.id != m.me.id) btns.unshift(['Remove the other one', 'txt', () => { accForget(prev) }]);
-  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name, look and settings are on this device now.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
+  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name and person are on this device now. Screen, sound and controls are this device\'s own.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
   accRedraw();
 }
 /* switch to another account this device has used */
@@ -25468,7 +25489,7 @@ function linkRun() {
   const fc = String(o.friend || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (fc.length == 6) { if (fc == ME.fc) toast('That is your own friend link. Send it to a friend.', 4); else acct('look', {fc}) }
   const sc = String(o.signin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name, look and settings. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
+  if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name and person. Screen, sound and controls stay this device\'s own. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
   if (o.facc) { const r = FR.rin.find(r => r.id == o.facc); if (r) frAnswer(r, true); else frOpen() }
   else if (o.fr) frOpen();
 }
@@ -27918,6 +27939,14 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23l', date: '2026-12-23', title: 'Your phone and your computer, each their own way', items: [
+    'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
+    'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',
+    'Your stats always count from an average person, so you can see at a glance which choice is better.',
+    'Only your own stats are shown, without numbers for guns, lights and bandages.',
+    'Jumping takes energy. Tired legs jump low, and nobody jumps while panting.',
+    'At the end of a night the monster walks off past the camera, not through it.'
+  ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',
     'The monster has its own part of game setup: who plays it, how strong it is, when it wakes and if it sees heat.',
