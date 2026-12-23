@@ -15,7 +15,8 @@ async function handsLoad(low) {
     const [mesh, pic] = await Promise.all([loadBin('assets/models/hands.bin' + v), loadBin('assets/models/hands.webp' + v)]);
     handsMesh(mesh);
     const img = await createImageBitmap(new Blob([pic], {type: 'image/webp'}), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
-    handsMap(img, low ? 2 : 1); img.close && img.close();
+    HANDS.tx = skinMap(img, low ? 2 : 1);   // 16b-face.js
+    img.close && img.close();
   } catch (x) { HANDS.va = null; console.warn('Grimwood.Party: near hands not loaded, the plain ones are used:', x && x.message) }
 }
 
@@ -37,15 +38,6 @@ function handsMesh(buf) {
   fold18(V, nv * 2);
   HANDS.va = charVAO(V, X, M); HANDS.n = H.ni; HANDS.info = H;
   gripAxes(H);   // 15g-grip.js
-}
-/* the skin map: top half the slope of the skin, bottom half its colour. Phones keep it at half size */
-function handsMap(img, div) {
-  let w = img.width, h = img.height, src = img;
-  if (div > 1) { w /= div; h /= div; const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); src = c }
-  HANDS.tx = tex2(w, h, gl.RGBA8, {mips: 7});
-  gl.bindTexture(gl.TEXTURE_2D, HANDS.tx); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
-  const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
 }
 /* from how far this person's hands are the near ones; your own always, in first person */
 const nearHands = (e, d) => HANDS.va && HANDS.tx && !e.mon && (d < (Q === QUAL.high ? 7 : Q === QUAL.med ? 4 : 1.6) || e === CAMV.hide);

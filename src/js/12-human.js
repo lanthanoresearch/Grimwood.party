@@ -4,7 +4,7 @@
 let HUM = null;                      // {va, lods:[[offset,count]], nv, head}
 let HUMF = .002, HUMNECK = 1.45, HUMSPLIT = 1.05, HUMEYE = null, HUMLAND = null;
 const HUMV = 44;                     // bytes per vertex (see the bake for the layout)
-const HUMVER = 4;                    // bump whenever human.bin is re-baked (assets are cached for a day)
+const HUMVER = 5;                    // bump whenever human.bin is or hands.bin, faces.bin is re-baked (assets are cached for a day)
 const HGRIP = {L: [0, 0, 1], R: [0, 0, 1]};  // rest-pose direction a held rod runs through each fist
 let HFING = null;                    // finger chains per hand, rest pose: [{j:[3 joints], a:[3 axes]}] x5
 let CHNB = BN;                       // bone matrices the shader gets (18 on GPUs with few vertex uniforms)
@@ -113,7 +113,7 @@ async function buildCharacters(tick) {
   parseHuman(buf);
   const low = Q === QUAL.low ? 'LOWQ' : '';
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
-  await handsLoad(low);   // 15h-near-hands.js
+  await Promise.all([handsLoad(low), facesLoad(low)]);   // 15h-near-hands.js, 16b-face.js
   furPrograms(low, Q.ms ? 'A2C' : '');   // 19p-fur-shader.js: the monster, hair and beards
   hairTexture();
   kitReset();
@@ -136,14 +136,15 @@ function hairOf(A) {
 /* the same with hair grown on the head: the skin under it only takes its colour, thin (.0004: painted, not padded) */
 const grownOf = L => [0, L.bd >= 2 ? .0004 : 0, L.bd >= 1 ? .0004 : 0, L.hs > 1 ? 1 : 0];
 const coverOf = A => [A.f == 1 || A.f == 8 ? 1 : 0, A.f == 4 ? 1 : 0, 0, 0];
-const IRIS = [[.055, .028, .012], [.032, .016, .007], [.07, .05, .02], [.03, .05, .07], [.035, .055, .03], [.02, .012, .006]];
+const IRIS = [[.055, .028, .012], [.032, .016, .007], [.07, .05, .02], [.038, .05, .062], [.042, .05, .028], [.02, .012, .006]];
 /* eye colour is not a choice: it follows from the rest of the look, darker eyes with darker skin */
 const irisOf = A => A.sk > 4 ? IRIS[1] : IRIS[(A.sk * 7 + A.hc * 3 + (A.c1 || 0)) % 6];
 
 /* draws characters for one pass. P is PR.ch (lit) or PR.chD (depth only); LU are the lighting uniforms */
 function drawChars(P, vp, f, LU, cam, ents) {
-  gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0, uHnd: 0, uHandT: handT()});
+  gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0, uHnd: 0, uHandT: handT(), uFaceT: faceT(), uFace: 0});
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
+  gl.vertexAttrib4f(15, 0, 0, 0, 1);
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
   const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
   for (const e of ents) try {
@@ -161,6 +162,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
     /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
        skin's own painted ones */
+    faceOf(e, A);
     const HL = hairLook(A), grown = P !== PR.chH && d < (main ? (hq ? 32 : Q === QUAL.low ? 14 : 22) : 14) ? hairFor(A) : null;
     setU(P, {uKind: 0, uMorph: morphOf(A), uBlink: r.blink || 0, uHair: grown ? grownOf(HL) : hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
@@ -170,12 +172,17 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const near = d < (hq ? 9 : 6), hurt = e.only >= 0 || e.gib && e.gib != 'wipe' || e.headless || e.torn || (e.cut && e.cut.some(x => x)), wn = wornFor(e, A, near);
     if (wn && wn.b) lod = clamp(lod, wn.b.l0, wn.b.l1);
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
+    /* their own face, near enough to know them by it (16b-face) */
+    const ps = d < (hq ? 12 : Q === QUAL.low ? 6 : 8) && P !== PR.chH ? personShape(A) : null, X = r.ex || [0, 0, 0];
+    setU(P, {uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0]});
+    const bodyVA = va => { gl.bindVertexArray(va); shapeBind(va, ps); setU(P, {uFace: ps ? 1 : 0}) };
     const nh = P === PR.ch && nearHands(e, d);
-    const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0}); drawHands() };
+    const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0, uFace: 0}); drawHands() };
     const body1 = () => {
-      if (!wn || !wn.b) { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; return }
-      const L = wn.b.lods[lod], I = wn.b.inner[lod]; gl.bindVertexArray(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;
+      if (!wn || !wn.b) { const L = HUM.lods[lod]; bodyVA(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; setU(P, {uFace: 0}); return }
+      const L = wn.b.lods[lod], I = wn.b.inner[lod]; bodyVA(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;
       if (hurt && main && I[1]) { const c = gl.isEnabled(gl.CULL_FACE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, I[1], gl.UNSIGNED_SHORT, I[0] * 2); gl.cullFace(gl.BACK); if (!c) gl.disable(gl.CULL_FACE) }
+      setU(P, {uFace: 0});
     };
     const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
     /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */

@@ -71,25 +71,38 @@ Rig.prototype.face = function (e, dt) {
   if (this.bk < 0) { this.bk = (random() < .2 ? .3 : 2 + random() * 4) * (e.state == 'held' ? .4 : 1); this.bs = 0 }
   this.bs = (this.bs ?? 1) + dt / .16;
   let b = this.bs < 1 ? sin(this.bs * PI) : 0;
-  if (e.state == 'dead') b = .55; else if (this.rag) b = .85;
-  if (this.sleep) b = 1;
-  this.blink = b;
+  this.mood(e, dt);   // 16b-face.js
   /* small, quick eye movements between steady looks */
+  const L = this.look || (this.look = [0, 0, 1, 0]), dead = e.state == 'dead', fear = this.ex[0], g = this.gaze(e, dt);
   this.sk = (this.sk ?? 1) - dt;
-  if (this.sk < 0) { this.sk = .4 + random() * 2.2; this.lt = [(random() - .5) * .35, (random() - .5) * .2] }
-  const lt = this.lt || [0, 0], L = this.look || (this.look = [0, 0, 1, 0]);
-  L[0] = damp(L[0], lt[0], 30, dt); L[1] = damp(L[1], lt[1], 30, dt); L[2] = e.state == 'dead' ? 1.6 : 1 + .3 * sin(c * .3);
+  if (this.sk < 0) {
+    this.sk = (.25 + random() * 1.8) * (1 - .6 * fear); const w = g ? .07 : .30 + .25 * fear;   // on someone's face: from eye to eye to mouth
+    this.lt = [(random() - .5) * w, (random() - .55) * w * .6];
+  }
+  const lt = dead ? [.03, .09] : this.lt || [0, 0], q = g || [0, 0], x = clamp(q[0] + lt[0], -.5, .5), y = clamp(q[1] + lt[1] + .06, -.38, .3), k = dead ? 3 : 32;
+  L[0] = damp(L[0], x, k, dt); L[1] = damp(L[1], y, k, dt); L[2] = damp(L[2], dead ? 2.2 : .8 + .9 * fear + .2 * sin(c * .3), 3, dt);
+  /* the upper lid rests a little over the iris and goes down and up with the eye */
+  const rest = clamp(.10 - L[1] * .6 - fear * .22, 0, .5);
+  if (dead) b = .34; else if (this.rag) b = .8; else b = rest + (1 - rest) * b;
+  if (this.sleep) b = 1;
+  this.blink = dead ? damp(this.blink ?? b, b, 2.5, dt) : b;
 };
 
-/* how open the mouth is (0..1): panting, screaming when held, slack when dead */
+/* how open the mouth is (0..1): panting, screaming when held, slack when dead; talking on the voice chat moves it too */
 Rig.prototype.mouth = function (e, c) {
+  const s = this.vo > 0 ? clamp(this.vo * 9) ** .7 : 0; this.sa = lerp(this.sa || 0, s, .35);
+  /* syllables: what is said rises and falls faster than its loudness is measured, and rounds the lips now and then */
+  this.said = this.sa * (.25 + .75 * max(0, sin(c * 7.1 + sin(c * 2.3) * 2)));
+  return this.mo = max(this.mouth0(e, c), this.sa * (.16 + .34 * abs(sin(c * 11 + 1.7 * sin(c * 4.3)))));
+};
+Rig.prototype.mouth0 = function (e, c) {
   if (e.state == 'held' || e.state == 'pinned') return .55 + .3 * sin(c * 9);
   if (e.state == 'dead') return .3;
   /* a scream (46d-screams noteLoud): wide open, the jaw shaking with it */
   if (e.scrT != null && G.t - e.scrT < 1.6 && G.t >= e.scrT) return .78 + .14 * sin(c * 17) * smooth(1.6, 1.1, G.t - e.scrT);
   if (e.state == 'down') return .25 + .1 * sin(c * 3);
   const tired = e.tired || (e.en ?? 100) < 30;
-  return (tired ? .22 + .12 * abs(sin(c * 4.2)) : .03 * (.5 + .5 * sin(c * .9))) + .12 * smooth(3, 6, this.sp || 0);
+  return (tired ? .22 + .12 * abs(sin(c * 4.2)) : .006 * (.5 + .5 * sin(c * .9))) + .12 * smooth(3, 6, this.sp || 0);
 };
 
 /* Each person has their own skeleton (from their shape, 16-body.js): the rig takes it on here.

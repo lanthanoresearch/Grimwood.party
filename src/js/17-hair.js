@@ -98,7 +98,7 @@ const HAIRC_ = {done: new Map(), jobs: new Map()};
 function hairFor(A) {
   const L = hairLook(A); let h = HAIRC_.done.get(L.key);
   if (h) { h.used = KITQ.fr; return h }
-  if (!HAIRC_.jobs.has(L.key)) HAIRC_.jobs.set(L.key, hairGen({...A}, L));
+  if (!HAIRC_.jobs.has(L.key)) HAIRC_.jobs.set(L.key, hairGen({...A, _f: A._f}, L));
   if (KITQ.now || window.__T && !window.__KITLAZY) { hairPump(Infinity); return HAIRC_.done.get(L.key) || null }
   return null;
 }
@@ -389,7 +389,7 @@ function drawHair(e, A, h, F, main, d, hs, bd, brows) {
     if (a2c) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
   /* lengths (m) of beard, a buzzed scalp, brows and moustache; far off the skin's own painted ones do */
-  const L = [bd >= 2 ? .009 : 0, hs == 1 ? .0045 : 0, brows ? .0016 : 0, bd >= 1 ? .008 : 0], far = Q === QUAL.low ? 5 : 9;
+  const L = [bd >= 2 ? .009 : 0, hs == 1 ? .0045 : 0, brows && !FACES.tx ? .0016 : 0 /* (else they are on the skin map, hair by hair: 16b-face) */, bd >= 1 ? .008 : 0], far = Q === QUAL.low ? 5 : 9;
   if (!main || d > far || !L.some(x => x)) return;
   const n = (d < 1.5 ? 12 : d < 4 ? 8 : 5) * (Q === QUAL.high ? 1 : Q === QUAL.med ? .7 : .5) | 0;
   setU(F, {uKind: 0, uShL: L, uLand: h.land, uEyeX: h.eyeX});

@@ -4,6 +4,7 @@
 # Usage: sh scripts/human/fetch-makehuman.sh [dir]   (default: .cache/makehuman)
 # Then:  python3 scripts/human/bake_human.py [dir] && node scripts/human/modest.mjs
 #        python3 scripts/human/bake_hands.py [dir]   (the near hands, after the body)
+#        python3 scripts/human/bake_faces.py [dir]   (faces, expressions and the face's skin map)
 set -e
 D=${1:-.cache/makehuman}
 if [ ! -d "$D/.git" ]; then

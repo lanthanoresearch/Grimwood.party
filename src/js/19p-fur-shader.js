@@ -32,7 +32,7 @@ void main(){
   if(abs(cM.x*255.-30.)<.5){${MON_VS_CARD}}}
  if(uKind==0){/* how long the hair is here: uShL beard, scalp, brows, moustache; cA the fields of where each grows */
   float F_=127.*${HUMF.toFixed(4)},x_=abs(p.x),bw=.004*smoothstep(.03,.068,x_);
-  float l=uShL.x*smoothstep(-.001,.008,cA.y*F_)*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*F_)+uShL.z*smoothstep(-.0015+bw,.003+bw,cA.z*F_)+uShL.w*smoothstep(.5,.6,cU.y);
+  float l=uShL.x*smoothstep(-.001,.008,cA.y*F_)*mix(.25,1.,smoothstep(1.45,.95,atan(x_,p.z-uLand.w)))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*F_)+uShL.z*smoothstep(-.0015+bw,.003+bw,cA.z*F_)+uShL.w*smoothstep(.5,.6,cU.y)*mix(1.,.35,smoothstep(.010,.028,x_));
   P+=vN*l*uSh*uK;P.y-=l*uSh*uSh*.35*uK;}
  else if(uSh>0.){${MON_VS_SHELL}}
  vP=P;vR=p;vNr=n;vQ=qr;vM=cM;vA=cA;vL=L;vU=cU;vE=vec2(cN.w,hd);
@@ -120,11 +120,11 @@ void main(){
   stretched along the way the hair grows, packed tight at the root and thinning toward their own tips, never smaller
   than a pixel (so they never break up into noise at a distance); the field's edge thins out instead of stopping */
   float FU_=${HUMF};float fBe=vA.y*127.*FU_,fS=vA.x*127.*FU_,fBr=vA.z*127.*FU_,mo=vU.y,lp=vU.x;
-  float cB=step(1e-4,uShL.x)*smoothstep(-.002,.010,fBe+(v3(p*300.)-.5)*.006)*(1.-smoothstep(.2,.5,lp))*smoothstep(uLand.y-.115,uLand.y-.09,p.y);
+  float cB=step(1e-4,uShL.x)*smoothstep(-.002,.010,fBe+(v3(p*300.)-.5)*.006)*(1.-smoothstep(.2,.5,lp))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)*smoothstep(.012,.04,p.z-uLand.w+p.y-uLand.y+.084)*smoothstep(1.36,1.12,atan(abs(p.x),p.z-uLand.w)+(v3(p*260.)-.5)*.2);
   if(uBeard>4.5)cB*=smoothstep(.034,.026,abs(p.x));
   float cS=step(1e-4,uShL.y)*smoothstep(-.003,.008,fS);
   float cR=step(1e-4,uShL.z)*smoothstep(-.0015+.004*smoothstep(.03,.068,abs(p.x)),.003+.004*smoothstep(.03,.068,abs(p.x)),fBr)*browShape(p,fBr,uLand.z,uEyeX);
-  float cM=step(1e-4,uShL.w)*smoothstep(.5,.6,mo);
+  float cM=step(1e-4,uShL.w)*smoothstep(.5+.3*smoothstep(.012,.024,abs(p.x)),.64+.36*smoothstep(.004,.022,abs(p.x)),mo+(v3(p*420.)-.5)*.3);
   float c=max(max(cB,cS),max(cR,cM));if(c<.02)discard;
   bool brw=cR>=c*.95,bea=!brw&&(cB>=c||cM>=c),stub=bea&&uBeard>3.5&&uBeard<4.5;
   /* growth: brows sweep out from the nose, a moustache down and out from the middle, beards down the face */
