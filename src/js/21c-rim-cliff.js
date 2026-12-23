@@ -77,10 +77,10 @@ function rimClear(p, r) {
   return dn;
 }
 
-/* how far below the edge of the world this point hangs in the open air (0: not at all) */
-function rimOver(p) {
+/* how far below the edge of the world this point hangs in the open air (0: not at all; m: less than this does not count) */
+function rimOver(p, m = 1.5) {
   const e = rimDist(p[0], p[2]); if (e < RIM_IN || e > 80) return 0;
-  const q = rimBy(p[0], p[2]), dn = q.y - p[1]; return q.j > 0 && dn > 1.5 ? dn : 0;
+  const q = rimBy(p[0], p[2]), dn = q.y - p[1]; return q.j > 0 && dn > m ? dn : 0;
 }
 /* one of the dead who went over: they never come to rest on the slope the land's numbers have down there. They fall on out
    of sight (their body with them: 41-ragdoll), and stay where they were last seen. Returns false for anybody else */
@@ -93,14 +93,36 @@ function rimGoneOver(e, dt) {
   return true;
 }
 
-/* the camera behind someone who is falling (85): it comes over the lip after them, then down the outside of the rock, never
-   through it. o: where it would like to be (changed) */
-function rimChase(o, dt) {
-  const C = CAMV, q = rimBy(o[0], o[2]), y = q.y, a = q.a, j = q.j, on = T0 - (C.ovT || -9) < .3; C.ovT = T0;
-  const face = rimFace(a, max(0, y - o[1])) + .5 + .8 * smooth(1, 3, y - o[1]), need = o[1] < y + .4 ? max(0, face + .4 - j) : 0;
-  C.oj = on ? damp(C.oj, need, 10, dt) : 0;
-  const lo = j + C.oj < face ? y + .4 : -1e9, d = hypot(o[0], o[2]), k = (d + C.oj) / d;
-  C.oy = max(lo, on ? damp(C.oy, o[1], 16, dt) : o[1]); o[0] *= k; o[2] *= k; o[1] = C.oy; return o;
+/* the view of somebody who is falling (85). Both start from where the camera was a frame ago and let go of that place in a
+   moment, so nothing jumps as the ground is left; o is where it would like to be (changed), id who is falling.
+   What stands out of the face further down is given way to before it comes, never all at once */
+function rimViewStart(o, dt, id) {
+  const C = CAMV; if (!(T0 - (C.ovT ?? -9) < .3 && C.ovId === id)) { C.over = C.bow = C.oj = C.ojv = 0; C.od = C.pos && dist(C.pos, o) < 5 ? sub(C.pos, o) : [0, 0, 0] }
+  C.ovT = T0; C.ovId = id; C.od = mul(C.od, exp(-7 * dt)); for (let i = 0; i < 3; i++) o[i] += C.od[i];
+}
+function rimViewOut(o, dt, r, hard) {
+  const q = rimBy(o[0], o[2]), y = q.y, a = q.a, j = q.j, d = hypot(o[0], o[2]), f = h => rimFace(a, max(0, y - h)) + r;
+  let need = 0; for (let h = 0; h < 7; h += 1.5) need = max(need, f(o[1] - h));
+  const C = CAMV, w = 11, h = hard ? f(o[1]) - r + .25 - j : 0;
+  C.ojv += (w * w * (max(0, need + .3 - j) - C.oj) - 2 * w * C.ojv) * dt; C.oj = max(C.oj + C.ojv * dt, h, 0);
+  const k = (d + C.oj) / d; o[0] *= k; o[2] *= k; return j + C.oj - f(o[1]);
+}
+/* their own eyes */
+function rimEye(o, dt, id) { rimViewStart(o, dt, id); rimViewOut(o, dt, .5, 1); return o }
+/* from behind: it waits above the lip until it is clear of the rock, then goes down the outside after them. Once over, it
+   never comes up again */
+function rimChase(o, dt, id) {
+  const C = CAMV; rimViewStart(o, dt, id); if (C.over) o[1] = min(o[1], C.oy);
+  const y = rimBy(o[0], o[2]).y, want = o[1]; if (!C.over) o[1] = max(want, y + .4, rimBy(o[0], o[2]).j < 0 ? terrainH(o[0], o[2]) + .16 : -1e9);
+  if (!C.over && want < o[1]) { const w = [o[0], want, o[2]]; if (rimViewOut(w, dt, .5) > -.2) C.over = 1; o[0] = w[0]; o[2] = w[2] }
+  else rimViewOut(o, dt, .5, C.over);
+  C.oy = C.over && C.oy != null ? max(o[1], damp(C.oy, o[1], 12, dt)) : o[1]; o[1] = C.oy; return o;
+}
+
+/* the rock holds that view out over their head: it tips down after them (never round), or they would fall out of the picture */
+function rimBow(D, dt) {
+  const C = CAMV; C.bow = damp(C.bow, smooth(.2, 2, C.oj), 3.5, dt);
+  const h = hypot(D[0], D[2]) || 1, p = atan2(D[1], h), q = lerp(p, min(p, -1), .9 * C.bow), c = cos(q) / h; return [D[0] * c, sin(q), D[2] * c];
 }
 
 /* ---- the last view: over the edge ----
@@ -112,9 +134,10 @@ const RFC = { id: null, t: 0, p: null, v: null, yaw: 0, pitch: 0, hold: 0 };
 function rimFallCam(e, dt) {
   const a = atan2(e.pos[2], e.pos[0]), c = cos(a), s = sin(a), F = RFC, B = e.rig.w && e.rig.w.pel || e.pos;
   if (F.id !== e.id || F.st !== e.deadAt) {
-    /* your own eyes go on from where they were; anyone else's fall is watched from out in the open */
-    const own = e === G.me && (e.deadT || 0) < .5 && CAMV.pos && dist(CAMV.pos, e.pos) < 14, q = rimBy(e.pos[0], e.pos[2]), r = rimR(e.pos[0], e.pos[2]) + 13;
+    /* whoever was looking on goes on from where they were; a fall come upon later is watched from out in the open */
+    const own = (e === G.me ? (e.deadT || 0) < .5 : CAMV.ovId === e.id && T0 - (CAMV.ovT ?? -9) < .3) && CAMV.pos && dist(CAMV.pos, e.pos) < 14, q = rimBy(e.pos[0], e.pos[2]), r = rimR(e.pos[0], e.pos[2]) + 13;
     F.id = e.id; F.st = e.deadAt; F.t = own ? 0 : 6; F.p = own ? [...CAMV.pos] : [c * r, q.y - 26, s * r]; F.v = own ? [c * 3, clamp(e.fallK ? e.fallK[1] : -13, -17, -8), s * 3] : [0, 0, 0]; F.hold = 0; F.w = 0;
+    if (own && CAMV.D) { IN.yaw = atan2(CAMV.D[0], CAMV.D[2]); IN.pitch = asin(clamp(CAMV.D[1], -1, 1)) }
     F.yaw = IN.yaw; F.pitch = IN.pitch;
   }
   dt = min(dt, .05); F.t += dt;
