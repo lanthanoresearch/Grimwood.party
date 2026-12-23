@@ -44,8 +44,9 @@ pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles t
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-ai-rivers test-ai-logs test-outfit-fit \
   test-leave-server test-leave-node test-leave-lie test-death-lie &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
-# back button never strands you; sharing, dialogs, the modes
-pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-leave-ui test-stats-feel &
+# back button never strands you; sharing, dialogs, the modes; who hosts a game, leaving it, handing it over, share links
+pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-leave-ui test-stats-feel \
+  shots-hosts test-lobby-host &
 wait
 # AI must not be worse than what is live (informational: these are statistical)
 info() { local n=$1; want "$n" && [ -f scripts/$n.mjs ] || return; timeout -k 20 2400 node scripts/$n.mjs > "$log/$n.log" 2>&1; local x=$?; echo "  info  $n: $([ $x = 124 -o $x = 137 ] && echo 'ran out of time, last line: ')$(tail -n 1 "$log/$n.log")"; }
