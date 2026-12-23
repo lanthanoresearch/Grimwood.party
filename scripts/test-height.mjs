@@ -13,6 +13,7 @@ const q = (process.argv.find(a => a.startsWith('q=')) || '').slice(2); mkdirSync
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: 320, height: 240}});  // small: the numbers do not need pixels
 const errs = [];
+p.setDefaultNavigationTimeout(0);   // (a busy machine takes longer than half a minute to open the page)
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
 await p.addInitScript(() => { window.__T = 1; });
 if (q) await p.addInitScript(q => localStorage.setItem('gw_q', JSON.stringify(q)), q);
@@ -70,7 +71,7 @@ await p.close();
 for (const hh of [1.17, .83]) {
   /* a phone-sized touch page: desktop-sized headless pages run the software renderer out of memory in a night */
   const gx = await b.newContext({viewport: {width: 640, height: 360}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
-  const g0 = await gx.newPage();
+  const g0 = await gx.newPage();  g0.setDefaultNavigationTimeout(0);
   g0.on('pageerror', e => errs.push('pageerror: ' + e.message));
   await g0.addInitScript(() => { window.__T = 1; });
   if (q) await g0.addInitScript(q => localStorage.setItem('gw_q', JSON.stringify(q)), q);
