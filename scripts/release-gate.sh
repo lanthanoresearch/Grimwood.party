@@ -12,7 +12,7 @@
 cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
 MUST="test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
- test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-end-camera test-monster-life test-ach-node test-eyes
+ test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-end-camera test-mon-tree-leap test-weather-plan test-monster-life test-ach-node test-eyes
  smoke test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-join-ways test-own-device test-push-quiet test-share test-cust-points test-voice-idle"
 skip=" "; [ "$1" = must ] && set -- $MUST; [ "$1" = rest ] && { set --; skip=" $(echo $MUST) "; }
 log=$(mktemp -d); only=" $* "
@@ -43,20 +43,27 @@ step 600 build node scripts/build.mjs                       # also refuses dupli
 [ -f "$log/failed" ] && { echo "GATE FAILED"; exit 1; }
 [ -d server/node_modules ] || (cd server && npm ci -s >/dev/null 2>&1)
 for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.js || { echo "  FAIL  server/$f.js does not parse"; touch "$log/failed"; }; done
+NODE="test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
+  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs \
+  test-outfit-fit test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings \
+  test-log-cam test-weather test-darkness test-own-hands test-end-night test-shaders-node test-mode-rules test-public-clock test-amounts"
+WEB="smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-side-setup test-end-ui test-stats-feel test-push-quiet \
+  shots-hosts test-lobby-host test-join-ways"
+# a test asked for by name (or in MUST) that stands in neither list runs all the same: once it was left out without a word
+for n in $MUST "$@"; do
+  [[ " $NODE $WEB test-voice-idle test-ai-stuck test-ai-teammates build must rest " == *" $n "* ]] && continue
+  [ -f "scripts/$n.mjs" ] || { echo "  FAIL  $n: there is no such test"; touch "$log/failed"; continue; }
+  if grep -q playwright "scripts/$n.mjs"; then WEB="$WEB $n"; else NODE="$NODE $n"; fi
+done
 # without a browser: game server, accounts, friends, profiles, the chat filter, water you can always get out of, AI
 # senses, the monster's life, GPU objects that pile up, the fences round the frame loop, modes, gear, people always
 # dressed with no skin through their clothes, how bodies fall, settle and sink, river banks, climbing crooked trees, the
 # night's weather and darkness, and that the shaders compile
-pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight \
-  test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
-  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs test-outfit-fit \
-  test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked \
-  test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-own-hands test-crossings test-log-cam test-weather test-darkness test-end-night test-shaders-node test-mode-rules test-public-clock test-amounts &
+pool "$NODE_JOBS" 0 5400 $NODE &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes; who hosts a game, leaving it, handing it over, share links; voice: the
 # microphone only while you talk, silence is cheap
-pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-side-setup test-end-ui test-stats-feel test-push-quiet \
-  shots-hosts test-lobby-host test-join-ways &
+pool "$WEB_JOBS" "$WEB_MB" 3000 $WEB &
 wait
 # live sound between three browsers, by itself: with everything else running at once the sound comes late and it is the
 # machine that is measured (RT: the browsers' sound threads go first, as on a real computer; root only, else ignored)
