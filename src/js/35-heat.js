@@ -131,12 +131,12 @@ function heatPass(S, R, VP, hsO, hsN) {
   if (hsN) { gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(PR.pa.p);
     setU(PR.pa, {uVP: VP, uCam: cam, uRt: S.right, uUp: S.up, uD: T(R.d, 4), uNo: T(TNoise, 2), uRes: [W, H], uNF: [CAMN, CAMF], uTime: S.time}); drawI(MS.bill, hsO, hsN) }
   gl.blendEquation(gl.MAX);
-  const P = PR.chH; gl.useProgram(P.p); setU(P, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam});
+  const P = PR.chH; gl.useProgram(P.p); const HU = {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}; setU(P, HU);
   for (const e of S.ents) {
     /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
        you are looking for (it still shows, dim, as a cold shape like the trees) */
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
-    setU(P, {uHeat: heatVec(e)}); drawChars(P, VP, x => x === e, null, cam, S.ents);
+    HU.uHeat = heatVec(e); FURP.heat = HU; setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }

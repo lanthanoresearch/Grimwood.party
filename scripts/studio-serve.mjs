@@ -1,6 +1,7 @@
 // Keeps one studio page open while you work: POST a JSON {out, all, cols, shots, ev} to its port and it writes the sheet.
 // The page is loaded again by itself when index.html has changed. Stops after `idle` minutes without a request.
-// Usage: node scripts/studio-serve.mjs [root=dir] [q=high] [port=7391] [idle=8]    then: node scripts/studio-ask.mjs
+// Usage: node scripts/studio-serve.mjs [root=dir] [q=high] [port=7391] [idle=8] [mon=0: people only, quicker]
+//   curl -s 127.0.0.1:7391 -d '{"out":"/tmp/a.png","cols":4,"shots":[{"ap":"hair:4","d":0.8}]}'
 import http from 'node:http';
 import {statSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -18,7 +19,7 @@ http.createServer((rq, rs) => {
     try {
       const j = JSON.parse(b);
       if (j.quit) { rs.end('bye'); s && await s.close(); process.exit(0) }
-      if (!s || at != stamp()) { if (s) await s.close(); s = null; at = stamp(); s = await studio({root, q, base: j.base || ''}) }
+      if (!s || at != stamp()) { if (s) await s.close(); s = null; at = stamp(); s = await studio({root, q, base: j.base || '', mon: +arg('mon', 1)}) }
       if (j.ev) logs.push('ev ' + JSON.stringify(await s.E(j.ev)));
       if (j.shots) await s.shot(j.out, j.shots, {cols: j.cols || 4, all: j.all || {}});
     } catch (e) { logs.push('FAILED ' + (e.stack || e)); try { s && await s.close() } catch (x) {} s = null }

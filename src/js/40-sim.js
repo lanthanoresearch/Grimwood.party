@@ -1,13 +1,5 @@
 /* outfits: skin jacket pants boots glove hat hair collar eye belt lips tooth dark; collar.x<0 → plaid */
 const PALM=[new Float32Array([.135,.112,.098,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.24,.2,.15,.10,.02,.018,...Array(9).fill(0)]),new Float32Array([.075,.068,.07,...Array(21).fill(.2),.9,.8,.5,0,0,0,0,0,0,.14,.12,.1,.09,.02,.02,...Array(9).fill(0)])];
-function charParts(e,part,P,lit,cam){if(lit)setU(P,{uPal:e.mon?PALM[e.skin||0]:palOf(e.ap||AP0),uTop:e.mon?0:(e.ap||AP0).top,uBlood:e.gore||0,uEye:e.mon?(e.eye||0):0});
- const full=[1,-9,0,0];if(e.mon){part(MS.mon,full);if(!e.noHead)part(MS.monH,full);
-  if(lit&&!e.noHead){const d=dist(e.pos,cam),n=d<9?(Q===QUAL.high?14:Q===QUAL.med?9:6):d<24?6:d<50?3:0;for(let i=1;i<=n;i++){setU(P,{uSh:i/n});part(MS.mon,full);part(MS.monH,full)}setU(P,{uSh:0})}return}
- if(e.only>=0){part(MS.human,full);return}if(e.gib=='head'){part(headOf(e.ap||AP0),[1,1.555,.03,0]);return}
- if(e.torn){part(MS.human.cut,[1,1.06,.05,0]);part(headOf(e.ap||AP0),full);part(MS.human.cut,[-1,1.04,.05,0]);return}
- if(e.headless){part(MS.human,[-1,1.555,.03,0]);return}
- part(MS.human,full);if(!e.noHead)part(headOf(e.ap||AP0),full)}
-
 /* ===== Simulation. Host-authoritative: everything here can move to a server unchanged (no DOM, no GL) ===== */
 const TWO={fork:1,shotgun:1,axe:1},LIGHTK={torch:1,flash:1},HEADK={nvg:1,helm:1};/* rounds, shells and first-aid kits go to the belt pouches (39b-gear) */const BELTK={rounds:1,shells:1,med:1};
 const WPN={none:{d:6,r:1.9,t:.65},torch:{d:9,r:2.2,t:.6,fire:1},flash:{d:7,r:1.8,t:.6},stick:{d:16,r:2.5,t:.75,hp:7},bar:{d:25,r:2.3,t:.78},fork:{d:38,r:3.1,t:.85},axe:{d:52,r:2.5,t:1.15},rock:{d:15,r:1.8,t:.7},revolver:{d:15,r:1.9,t:.7},shotgun:{d:26,r:2.5,t:.95},tq:{d:4,r:1.6,t:.6},decoy:{d:5,r:1.7,t:.6}};

@@ -1,7 +1,7 @@
-/* Character shaders: skinned people (MakeHuman body + kit) and the monster.
+/* Character shaders: skinned people (MakeHuman body + kit). The monster, hair and beards: 19p-fur-shader.js.
    One vertex layout for everything (see HUMV in 12-human.js). uKind picks the surface rules:
    0 the human body (clothes, hair, beards and masks are drawn from per-vertex region fields),
-   1 human kit built from distance-field parts (hats, masks, hair pieces, scarf), 2 the monster.
+   1 human kit built from distance-field parts (hats, masks, scarf).
    They are functions because LIT/GLN (the shared lighting) are defined later in the script. */
 const charVS = nb => `
 layout(location=0)in vec3 cP;layout(location=1)in vec4 cN;layout(location=2)in vec4 cM;
@@ -12,7 +12,7 @@ layout(location=12)in vec2 cV;/* under clothes (14d-cover): x drawn in under the
 uniform mat4 uVP,uB[${nb}];
 uniform int uKind;
 uniform vec4 uMorph,uHair,uCover;
-uniform float uBlink,uSh,uTime,uTorn;uniform vec4 uSway;
+uniform float uBlink,uTime,uTorn;uniform vec4 uSway;
 out vec3 vP,vN,vR,vT,vNr;out vec4 vA,vB,vC,vD,vM,vL;out float vAO,vHd;
 void main(){
  /* body shape: feminine, heavy or thin, muscular; and the blink */
@@ -34,7 +34,6 @@ void main(){
   if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   m+=uB[b]*w;}
  vec4 P=m*vec4(p,1.);vN=normalize(mat3(m)*n);
- if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;P.xyz+=vN*l*uSh*1.1+vec3(sin(uTime*1.7+cP.y*5.)*.006,-l*.75*uSh*uSh*(1.-.6*hd),0.);}
  /* loose cloth (14b-outfit: ghillie strips, scarf ends, hems; cM.y = how loose) lifts and flutters with movement */
  if(uKind==1&&cM.y>0.){float t=cM.y*cM.y,ph=dot(cP,vec3(31.,17.,23.));int Mk=int(cM.x*255.+.5);vec3 od=normalize(mat3(m)*(Mk==22?vec3(0.,-.2,1.):n));
   P.xyz+=od*t*(.003+.03*uSway.w)*(.7+.3*sin(uTime*(7.+3.*uSway.w)+ph))-uSway.xyz*t*.004+vec3(sin(uTime*2.1+ph),0.,cos(uTime*1.7+ph*1.3))*t*.003;}
@@ -46,12 +45,17 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uBlood,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}
 vec3 nz3(vec3 p){return vec3(v3(p),v3(p+3.1),v3(p+7.7))-.5;}
 const float FU=${HUMF.toFixed(4)};
+/* how much eyebrow is at a point: an arch over the eye from just off the nose to past its outer corner, tallest at the
+   inner end (the grown brows, 19p, have the same shape) */
+float browShape(vec3 p,float fBr){float x=abs(p.x),t=clamp((x-.011)/(${(+HUMEYE.L.c.split(',')[0]).toFixed(4)}+.03-.011),0.,1.);
+ float yc=${HUMLAND.eyeY.toFixed(4)}+.019+.0055*sin(3.1416*min(1.,t*1.25))-.004*smoothstep(.75,1.,t),th=mix(.0040,.0010,smoothstep(.05,.95,t))*(1.35-.35*uFem);
+ return smoothstep(th,th*.55,abs(p.y-yc))*smoothstep(0.,.14,t)*smoothstep(1.,.8,t)*smoothstep(-.008,-.003,fBr);}
 /* anisotropic highlight for hair: strands run along T */
 vec3 hairSpec(vec3 P,vec3 T,vec3 A,float sh){vec3 V=normalize(uCam-P);vec3 o=vec3(0);
  {vec3 H=normalize(V+uSunD);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.10+pow(max(0.,sqrt(max(0.,1.-pow(dot(T,normalize(H+T*.25)),2.)))),24.)*.06*length(A)*4.;o+=uSunC*s*sh*uSunS;}
@@ -60,7 +64,7 @@ vec3 hairSpec(vec3 P,vec3 T,vec3 A,float sh){vec3 V=normalize(uCam-P);vec3 o=vec
 void main(){
  vec3 p=vR;
  /* cut and severed parts */
- if(uKind!=2){float j=(fb(p*45.)-.5)*.16;
+ {float j=(fb(p*45.)-.5)*.16;
   if(uOnly>-.5){if(vL[int(uOnly)]+j<.5)discard;}
   else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]+j>.5)discard;
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
@@ -70,9 +74,6 @@ void main(){
  if(uKind==1){int Mk=int(vM.x*255.+.5);
   if(Mk==17&&vD.y>0.){float e=abs(vD.x-.5)*2.;if(e>.86-.3*vD.y+.35*(v3(vec3(vD.y*24.,vM.z*60.,vD.x*3.))-.5))discard;}
   if(Mk==23){float k=fract(vD.x*11.);if(k>.62||vD.y>.62+.38*v3(vec3(floor(vD.x*11.)*3.7,2.,1.)))discard;}}
- if(uSh>0.&&int(vM.x*255.+.5)!=0)discard;
- /* your own creature, see-through where it would hide what you aim at (87-aim-dot seeThrough): dithered, soft edged */
- if(uKind==2)for(int i=0;i<3;i++){if(uSee[i].w<=0.)continue;float e=(1.-dot(normalize(vP-uCam),uSee[i].xyz))/uSee[i].w;if(e<1.){float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));if(n>mix(.2,1.,smoothstep(.3,1.,e)))discard;}}
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
@@ -110,12 +111,12 @@ void main(){
    else if(uCover.x>.5&&fC+ns>0.)surf=6;
    else if(uHair.w>.5&&fS+(fb(p*vec3(160.,40.,160.))-.5)*.006>0.)surf=4;
    /* a beard thins out hair by hair at its edge (no hard painted outline), and runs up into sideburns to the hairline */
-   else if(uHair.y>0.&&lips<.5&&fBe+(fb(p*90.)-.5)*.003>-.0065)surf=5;
-   else if(uHair.z>0.&&mous>.5)surf=5;
+   else if(uHair.y>0.&&lips<.5&&fBe+(fb(p*90.)-.5)*.003>(uHair.y<.001?-.002:-.0065))surf=5;
+   else if(uHair.z>.001&&mous>.5)surf=5;
    /* the body itself always wears plain, opaque underclothes (a fitted shirt and shorts): between the neck and the knees,
       out to the elbows, nothing is ever drawn as skin, whatever is or is not worn over it */
    if(surf==0&&p.y<${(HUMNECK - .02).toFixed(3)}&&p.y>.5&&abs(p.x)<.38)surf=8;
-   float f=fb(p*14.);
+   float f=fb(p*14.);bool grown_=surf==4?uHair.x<=0.:uHair.y+uHair.z<.001;
    if(surf==0){/* skin */skin=true;A=uPal[0];
     A*=.88+.24*fb(p*38.);A*=.95+.1*v3(p*240.);
     float red=clamp(face*.6*smoothstep(.5,.9,fb(p*20.+3.))+ear*.7+smoothstep(.02,0.,length(p-vec3(0.,${HUMLAND.noseY.toFixed(3)},.16)))*.6,0.,1.);
@@ -125,16 +126,21 @@ void main(){
     A=mix(A,mix(A,vec3(.62,.5,.46),.45),nail);
     if(uHair.w<.5&&fS>0.){/* shaved: stubble on the scalp */float st=smoothstep(.55,.75,v3(p*900.))*smoothstep(-.003,.01,fS);A=mix(A,uPal[6]*.6,st*.6);}
     if(uFem<.5&&uHair.y==0.&&fBe>-.004&&lips<.5){float st=smoothstep(-.004,.006,fBe)*(.5+.5*smoothstep(.45,.7,v3(p*1100.)));A=mix(A,A*mix(vec3(.62,.6,.62),uPal[6]/max(.02,length(uPal[6]))*.5,.3),st*.45);}
-    if(fBr>-.002){/* eyebrows: short strands angled out from the nose */float ax_=abs(p.x);vec3 q=vec3(ax_*700.+p.y*500.,p.y*900.-ax_*200.,p.z*600.);float cv=smoothstep(-.0015,.0025,fBr)*(.55+.45*smoothstep(.3,.65,v3(q)*.7+v3(q*2.3)*.3));A=mix(A,uPal[6]*.5+.004,cv*.85);g+=vec3(0.,cv*.25,0.);}
+    float bsh=browShape(p,fBr);if(bsh>.01){/* eyebrows: fine hairs angled out from the nose */float bx=abs(p.x);vec3 q2=vec3(bx*1400.+p.y*900.,p.y*1800.-bx*500.,p.z*1200.);
+     float cv=bsh*(.25+.75*smoothstep(.42,.66,v3(q2)*.6+v3(q2*2.3)*.4));A=mix(A,uPal[6]*.72+.003,cv*.75);g+=vec3(0.,cv*.25,0.);}
     R=mix(.56,.46,face*smoothstep(.4,.7,fb(p*30.)))-lips*.12;sp=.05+lips*.05+nail*.15;tr=.5;
     g=nz3(p*900.)*.16+nz3(p*260.)*.12;g*=1.-nail;}
    else if(surf==4||surf==5){/* hair: strands follow the scalp's flow from the crown */
     vec3 cr=vec3(0.,${(HUMLAND.top - .03).toFixed(3)},${HUMLAND.zc.toFixed(3)});vec3 Tr=surf==5?normalize(vec3(sign(p.x)*.3,-1.,.2)):normalize(p-cr);vec3 nr=normalize(vNr);Tr=normalize(Tr-nr*dot(Tr,nr));
     vec3 ttr=normalize(cross(nr,Tr));float u=dot(p,ttr)*1400.,v=dot(p,Tr)*90.;float s=v3(vec3(u,v,0.))*.6+v3(vec3(u*2.7,v*2.,5.))*.4;
     vec3 T=normalize(vT-Ng*dot(vT,Ng)),tt=cross(Ng,T);
-    A=uPal[6]*(.45+.95*s);A=mix(A,A*.5,smoothstep(.01,-.003,(surf==4?fS:fBe)));
+    if(grown_){/* under grown hair (17-hair): the hair lying on the skin, in its own colour, so a gap shows more hair, never a hole */
+     float st=v3(vec3(p.x*1500.,p.y*260.+p.z*160.,p.z*700.))*.65+v3(vec3(p.x*3150.,p.y*546.+p.z*336.,p.z*1470.)+3.)*.35;
+     float r_=surf==4?smoothstep(-.004,.006,fS):smoothstep(-.003,.006,fBe);r_*=step(.35,r_+st*.6);
+     A=mix(uPal[0]*(.88+.24*fb(p*38.)),uPal[6]*(.6+.42*st),surf==4?r_:r_*.9);ao*=1.-.12*r_;R=mix(.55,.85,r_);sp=.02;g=vec3(0);}
+    else{A=uPal[6]*(.45+.95*s);A=mix(A,A*.5,smoothstep(.01,-.003,(surf==4?fS:fBe)));
     /* a beard's edge: the hairs thin out over a few millimetres into the skin (strand by strand, never a cut-out edge) */
-    float bcv=1.;if(surf==5&&uHair.y>0.){bcv=clamp(smoothstep(-.0065,.004,fBe+(fb(p*90.)-.5)*.003)*(.55+.45*s)*1.25,0.,1.);A=mix(uPal[0]*(.88+.24*fb(p*38.)),A,bcv);}R=.5;sp=.02;g=tt*(s-.5)*.9;ao*=.75+.25*s;xs=hairSpec(vP,T,uPal[6]+.02,1.)*(.5+s);g*=bcv;xs*=bcv;}
+    float bcv=1.;if(surf==5&&uHair.y>0.){bcv=clamp(smoothstep(-.0065,.004,fBe+(fb(p*90.)-.5)*.003)*(.55+.45*s)*1.25,0.,1.);A=mix(uPal[0]*(.88+.24*fb(p*38.)),A,bcv);}R=.5;sp=.02;g=tt*(s-.5)*.9;ao*=.75+.25*s;xs=hairSpec(vP,T,uPal[6]+.02,1.)*(.5+s);g*=bcv;xs*=bcv;}}
    else if(surf==1){/* jacket, by style */vec3 q=vec3(abs(p.x),p.y,p.z);A=uPal[1];
     float w=sin(p.x*900.)*sin(p.y*900.);A*=.72+.5*f;A*=.94+.06*w;
     if(uTop==1){float pl=step(.5,fract(p.y*9.+.2))*.5+step(.5,fract((p.x+p.z*.6)*9.))*.5;A=mix(A,A*vec3(.22),pl*.8);float th=step(.5,fract(p.y*36.))*step(.5,fract(p.x*36.));A*=.92+.12*th;}
@@ -208,12 +214,6 @@ void main(){
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kn=sin(vD.x*43.98+sin(vD.y*420.)*.9)*.5+.5,rw=smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.));
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35;R=.98;sp=.01;tr=.2;}}
- else{/* the monster */int Mm=M;
-  if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
-  else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);
-   /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
-  else if(Mm==11){A=uPal[11]*(.6+.6*v3(p*50.));R=.3;sp=.2;}else if(Mm==12){A=vec3(.028,.008,.007)*(.5+v3(p*70.));R=.22;sp=.2;}else if(Mm==8){/* eyeshine: the light comes back toward whoever looks at it */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.018,.012,.008);em=vec3(1.,.62,.22)*uEye*7.*(.3+.7*fa*fa)+vec3(.9,.8,.5)*pow(fa,40.)*1.5;R=.08;sp=.5;}
-  {/* rim: fur edges catch the sky and lamps behind */vec3 V=normalize(uCam-vP);float ri=pow(1.-abs(dot(Ng,V)),3.);em+=vec3(.42,.46,.55)*uAmU*ri*(uSh>0.?.55*uSh:.25)*ao;}}
  if(lin){A=vec3(.012);R=.95;sp=.01;g=vec3(0);skin=false;tr=0.;xs=vec3(0);}
  if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);skin=skin&&bl<.5;}

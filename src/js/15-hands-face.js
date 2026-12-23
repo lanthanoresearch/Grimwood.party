@@ -44,7 +44,7 @@ Rig.prototype.fingers = function (e, dt) {
     if (a.n == 'claw' || (a.n == 'stab' && !role)) g = .95;
     const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }
     this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
-    const C = this.fc[s], ch = HFING[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
+    const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
     for (let f = 0; f < 5; f++) {
       const F = ch[f];
       /* knuckle, middle and end joint angles; the little finger closes a touch more */
@@ -86,4 +86,26 @@ Rig.prototype.mouth = function (e, c) {
   if (e.state == 'down') return .25 + .1 * sin(c * 3);
   const tired = e.tired || (e.en ?? 100) < 30;
   return (tired ? .22 + .12 * abs(sin(c * 4.2)) : .03 * (.5 + .5 * sin(c * .9))) + .12 * smooth(3, 6, this.sp || 0);
+};
+
+/* Each person has their own skeleton (from their shape, 16-body.js): the rig takes it on here.
+   Recomputes what the constructor derives from the joints; finger chains are carried with the hand. */
+Rig.prototype.setJ = function (J, B) {
+  if (this.mon || !J || this.J === J) return;
+  this.J = J; this.first = 1; this.drop = 0;   // feet re-plant for the new leg lengths
+  const l = (a, b) => dist(J[a], J[b]);
+  this.l = [l('shL', 'elL'), l('elL', 'wrL'), l('hiL', 'knL'), l('knL', 'anL')];
+  this.rb = {};
+  for (const k in LIMB) { const [a, b] = LIMB[k]; this.rb[k] = m3t(basis(sub(J[b], J[a]), k >= 13 && (k - 11) % 3 == 2 ? [0, 1, 0] : [0, 0, 1])) }
+  this.hb = m3t(basis(HGRIP.L, sub(J.haL, J.wrL))); this.hbR = m3t(basis(HGRIP.R, sub(J.haR, J.wrR)));
+  this.ah = sub(J.anL, J.baL);
+  /* fingers: the base chains, moved with the wrist and scaled with the hand */
+  if (HFING && BODY.J0) {
+    const J0 = BODY.J0, hf = {};
+    for (const s of ['L', 'R']) {
+      const w0 = J0['wr' + s], w = J['wr' + s], k = dist(J['ha' + s], w) / (dist(J0['ha' + s], w0) || 1);
+      hf[s] = HFING[s].map(F => ({j: F.j.map(p => madd(w, sub(p, w0), k)), a: F.a}));
+    }
+    this.hf = hf;
+  }
 };

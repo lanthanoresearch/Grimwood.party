@@ -55,7 +55,7 @@ function fold18(vtx, nv) { if (CHNB >= BN) return; for (let i = 0; i < nv; i++) 
    shape (breasts, waist, hips, a softer face, slimmer limbs), and a woman's rig is scaled down instead (FEM_K, 11-rig). */
 const FEM_K = .935;
 function femFix(vtx, mor, nv) {
-  const dv = new DataView(mor.buffer, mor.byteOffset, mor.byteLength), bn = b => b < 18 ? b : b < 33 ? 7 : 10;
+  const dv = new DataView(mor.buffer, mor.byteOffset, mor.byteLength), bn = b => b == 17 ? 4 : b < 18 ? b : b < 33 ? 7 : 10;   // (the jaw goes with the head: a shift of its own hung every woman's mouth open)
   const M = Array.from({length: 18}, () => [0, 0, 0, 0]);
   for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) {
     const w = vtx[i * HUMV + 20 + k] / 255; if (w < .5) continue; const m = M[bn(vtx[i * HUMV + 24 + k])];
@@ -67,6 +67,20 @@ function femFix(vtx, mor, nv) {
     for (let k = 0; k < 4; k++) { const w = vtx[i * HUMV + 20 + k] / 255; if (!w) continue; const m = M[bn(vtx[i * HUMV + 24 + k])]; ws += w; for (let a = 0; a < 3; a++) d[a] += w * m[a] }
     if (ws > 0) for (let a = 0; a < 3; a++) dv.setInt16(i * 30 + a * 2, clamp(round(dv.getInt16(i * 30 + a * 2, true) - d[a] / ws), -32767, 32767), true);
   }
+}
+/* the same bake moved the woman's jaw on its own, about a centimetre down from the rest of her face: her mouth hung open.
+   Her lower lip is brought back to meet the upper one (the jaw's vertices by how much the jaw carries them). */
+function jawFix(vtx, mor, nv) {
+  const dv = new DataView(mor.buffer, mor.byteOffset, mor.byteLength), f = new Float32Array(vtx.buffer, vtx.byteOffset, nv * HUMV / 4), up = [0, 0, 0, 0], lo = [0, 0, 0, 0];
+  const jaw = i => { let w = 0; for (let k = 0; k < 4; k++) if (vtx[i * HUMV + 24 + k] == 17) w += vtx[i * HUMV + 20 + k] / 255; return w };
+  const W = new Float32Array(nv); for (let i = 0; i < nv; i++) W[i] = jaw(i);
+  for (let i = 0; i < nv; i++) {
+    if (vtx[i * HUMV + 36] < 128 || abs(f[i * HUMV / 4]) > .012 || W[i] > .1 && W[i] < .8) continue;   // (the lips, near the middle)
+    const m = W[i] < .5 ? up : lo; for (let a = 0; a < 3; a++) m[a] += dv.getInt16(i * 30 + a * 2, true); m[3]++;
+  }
+  if (!up[3] || !lo[3]) return;
+  const d = [0, 1, 2].map(a => up[a] / up[3] - lo[a] / lo[3]);
+  for (let i = 0; i < nv; i++) if (W[i] > 0) for (let a = 0; a < 3; a++) { const o = i * 30 + a * 2; dv.setInt16(o, clamp(round(dv.getInt16(o, true) + d[a] * W[i]), -32767, 32767), true) }
 }
 function parseHuman(buf) {
   const dv = new DataView(buf);
@@ -84,6 +98,7 @@ function parseHuman(buf) {
   HUMF = H.fieldUnit; HUMNECK = H.joints.nec[1] - .06;
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
   if (!H.femFixed) femFix(vtx, mor, nv);
+  jawFix(vtx, mor, nv);
   fold18(vtx, nv);
   /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
   HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
@@ -98,25 +113,27 @@ async function buildCharacters(tick) {
   parseHuman(buf);
   const low = Q === QUAL.low ? 'LOWQ' : '';
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
+  furPrograms(low, Q.ms ? 'A2C' : '');   // 19p-fur-shader.js: the monster, hair and beards
+  hairTexture();
   kitReset();
   await tick('Waking something else', .85);
-  MS.mon = sdfMesh(monsterBody(), Q.res * 1.5); MS.monH = sdfMesh(monsterHead(), Q === QUAL.high ? .0085 : .0105);
-  /* a finer sculpt for close up (the coarse one carries the fur shells, shadows and distance) */
-  if (Q !== QUAL.low) { $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0)); MS.monD = sdfMesh(monsterBody(), Q.res * (Q === QUAL.high ? .95 : 1.1)); MS.monHD = sdfMesh(monsterHead(), Q === QUAL.high ? .0062 : .0075) }
-  else MS.monD = MS.monHD = null;
+  await monsterBuild();   // 19s-monster-sculpt.js
+  monsterExtras();
 }
 
 /* what an appearance asks of the body shader */
 function hairOf(A) {
   const ht = A.hat | 0, fc = A.f | 0, hr = A.hair | 0, bd = A.beard | 0;
   const covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), hat = ht > 0 && ht != 3;
-  let t = [0, .0028, .0085, .0095, .0065, .0105][hr];
+  let t = [0, .0028, .0085, .0095, .0065, .0105, .0065, .013, .0095, .0085][hr];
   if (hat) t = min(t, .0022);
   const masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
   const beard = masked ? 0 : bd >= 2 ? (bd == 3 ? .0075 : .0048) : 0;
   const mous = masked ? 0 : bd >= 1 ? .0038 : 0;
   return [covered ? 0 : t, beard, mous, covered || hr == 0 ? 0 : 1];
 }
+/* the same with hair grown on the head: the skin under it only takes its colour, thin (.0004: painted, not padded) */
+const grownOf = L => [0, L.bd >= 2 ? .0004 : 0, L.bd >= 1 ? .0004 : 0, L.hs > 1 ? 1 : 0];
 const coverOf = A => [A.f == 1 || A.f == 8 ? 1 : 0, A.f == 4 ? 1 : 0, 0, 0];
 const IRIS = [[.055, .028, .012], [.032, .016, .007], [.07, .05, .02], [.03, .05, .07], [.035, .055, .03], [.02, .012, .006]];
 /* eye colour is not a choice: it follows from the rest of the look, darker eyes with darker skin */
@@ -127,7 +144,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
   gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0});
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
-  const main = !!LU, hq = Q === QUAL.high;
+  const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
   for (const e of ents) try {
     if (f && !f(e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
@@ -135,12 +152,16 @@ function drawChars(P, vp, f, LU, cam, ents) {
     /* only your own first-person view hides your head, and only once the camera is inside it */
     const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
-    if (e.mon) { drawMonster(e, P, main, d); continue }
+    K.hide = hide;
+    if (e.mon) { withFur(P, K, e, F => drawMonster(e, F, main, d)); continue }
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
     if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
-    setU(P, {uKind: 0, uMorph: [fem, A.b || 0, 0, clamp(((A.str ?? 2) - 2) / 3, -.6, 1) * .7], uBlink: r.blink || 0, uHair: hairOf(A), uCover: coverOf(A)});
+    /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
+       skin's own painted ones */
+    const HL = hairLook(A), grown = P !== PR.chH && d < (main ? (hq ? 32 : Q === QUAL.low ? 14 : 22) : 14) ? hairFor(A) : null;
+    setU(P, {uKind: 0, uMorph: morphOf(A), uBlink: r.blink || 0, uHair: grown ? grownOf(HL) : hairOf(A), uCover: coverOf(A)});
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
     /* what is worn, and the body without the parts it covers (14d-cover): always together, so skin is never drawn under
@@ -156,23 +177,13 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (k.n) { setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) } };
     /* clothing layers and the scarf (14b-outfit): drawn with the body's cuts, morphs and bones, so they part and fall with it */
     const outfit = () => { const o = wn && wn.o; if (!o || !o.n) return; setU(P, {uKind: 1, uSway: swayOf(e)}); gl.bindVertexArray(o.va); gl.drawElements(gl.TRIANGLES, o.n, o.t, 0); ST.dc++; ST.tri += o.n / 3; setU(P, {uKind: 0}) };
+    const hair = part => { if (grown && !hide) withFur(P, K, e, F => drawHair(e, A, grown, F, main, d, HL.hs, HL.bd, HL.brows), part) };
     if (e.only >= 0) { body(); outfit(); continue }
-    if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); continue }
+    if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); hair([2, 0, 0, 0]); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
-    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); continue }
-    body(); outfit(); kit();
+    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); hair(); continue }
+    body(); outfit(); kit(); hair();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }
 /* loose cloth (ghillie strips, scarf ends, hems) swings with how fast someone moves: [velocity, speed 0..1] */
 function swayOf(e) { const v = e.vel || [0, 0, 0], s = clamp(hypot(v[0], v[1], v[2]) / 6); return [v[0], v[1], v[2], s] }
-function drawMonster(e, P, main, d) {
-  if (main) setU(P, {uPal: PALM[e.skin || 0], uTop: 0, uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e)});/* see-through where it hides your target (87-aim-dot) */
-  setU(P, {uKind: 2, uMorph: [0, 0, 0, 0], uBlink: 0, uHair: [0, 0, 0, 0], uCover: [0, 0, 0, 0]});
-  const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
-  if (main && d < 14 && MS.monD) { part(MS.monD); part(MS.monHD) } else { part(MS.mon); part(MS.monH) }
-  if (main) {
-    const n = d < 9 ? (Q === QUAL.high ? 14 : Q === QUAL.med ? 9 : 6) : d < 24 ? 6 : d < 50 ? 3 : 0;
-    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.mon); part(MS.monH) }
-    setU(P, {uSh: 0});
-  }
-}

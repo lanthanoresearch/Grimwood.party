@@ -32,6 +32,7 @@ window.__ready=(async()=>{
   try{sbInit()}catch(e){}
   if(!MASKTEX)MASKTEX=tex2(4,4,gl.RGBA8,{mips:1});
   SH.sun=tex2(256,256,gl.DEPTH_COMPONENT24,{cmp:1});SH.sunF=fbo([],SH.sun);SH.tor=tex2(512,512,gl.DEPTH_COMPONENT24,{cmp:1});SH.torF=fbo([],SH.tor);
+  if(window.__NOMON){monsterBuild=async()=>{};monsterExtras=()=>{}}/* people only: the sculpt is most of the wait */
   TL('meshes');await buildCharacters(tick);
   TL('chars');Object.assign(G,{t:10,ents:[],items:[],dirty:new Map(),nid:100,phase:'menu',setup:null});
   return 1;
@@ -97,7 +98,7 @@ window.__SHEET=(L,o)=>{const cs=L.map(s=>{const c=__SHOT({...o.all,...s});c._n=s
   return [cv.toDataURL('image/png'),cs.map(c=>c._n+' '+c._t.join('/')).join(', ')]};
 `;
 
-export async function studio({root = resolve(new URL('..', import.meta.url).pathname), q = 'high', res = 128, base = ''} = {}) {
+export async function studio({root = resolve(new URL('..', import.meta.url).pathname), q = 'high', res = 128, base = '', mon = 1} = {}) {
   const html = readFileSync(resolve(root, 'index.html'), 'utf8'), near = 1;
   const i = html.lastIndexOf('window.__ready=boot()'); if (i < 0) throw Error('no boot call in index.html');
   const page = resolve(root, `.studio-${process.pid}.html`);
@@ -107,10 +108,10 @@ export async function studio({root = resolve(new URL('..', import.meta.url).path
   const errs = [];
   p.on('pageerror', e => { errs.push(e.message); console.log('PAGEERROR', e.message) });
   p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text())) { console.log(m.type(), m.text().slice(0, 600)) } });
-  await p.addInitScript(([q, res, base]) => { window.__T = 1; window.__SQ = q; window.__STEX = res; window.__BASE = base }, [q, res, base]);
+  await p.addInitScript(([q, res, base, mon]) => { window.__T = 1; window.__SQ = q; window.__STEX = res; window.__BASE = base; window.__NOMON = !mon }, [q, res, base, mon]);
   const t0 = Date.now();
   await p.goto('file://' + page); rmSync(page);
-  await p.waitForFunction(() => window.__ready, null, {timeout: 600000});
+  for (let i = 0; !await p.evaluate(() => !!window.__ready); i++) { if (errs.length || i > 600) { await b.close(); throw Error('page did not start: ' + errs.join('; ')) } await new Promise(r => setTimeout(r, 1000)) }
   await p.evaluate(() => window.__ready);
   console.log('studio up in', ((Date.now() - t0) / 1000).toFixed(1), 's');
   return {
