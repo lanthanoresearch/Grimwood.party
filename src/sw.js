@@ -42,7 +42,12 @@ self.addEventListener('push', e => {
   else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }
   else if (d.k == 'test') { title = 'Notifications are on'; body = 'Your friends can reach you here, even with the game closed.'; url = './?fr=1'; tag = 'test' }
   else return;
-  e.waitUntil(self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: {url, id: d.id || '', k: d.k, n}, actions}));
+  const say = () => self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: {url, id: d.id || '', k: d.k, n}, actions});
+  /* the game is open and on the screen: it shows such things itself, and nothing may ring during a night. (A message sent
+     while the phone was off arrives late, just as they start to play.) */
+  e.waitUntil(d.k == 'test' ? say() : self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(L => {
+    if (!L.some(c => c.visibilityState == 'visible' && c.url.startsWith(self.registration.scope))) return say();
+  }));
 });
 self.addEventListener('notificationclick', e => {
   const N = e.notification, d = N.data || {}; N.close();

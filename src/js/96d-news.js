@@ -11,7 +11,8 @@ const NEWS = [
     'New: Build and Wits. Together with height they change how strong, fast, quiet and sharp your person is.',
     'Points keep it fair: being great at one thing costs you something else.',
     'Ready-made people to start from, or roll the dice.',
-    'Clothes fit every body, from the thinnest to the heaviest.'
+    'Clothes fit every body, from the thinnest to the heaviest.',
+    'No notifications while you play. Invites wait until you pause or the night ends.'
   ]},
   {id: '2026-12-23c', date: '2026-12-23', title: 'Faster voice chat', items: [
     'Voices arrive sooner, close to a phone call. No more long wait after somebody speaks.',

@@ -45,7 +45,7 @@ pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles t
   test-leave-server test-leave-node test-leave-lie test-death-lie test-edge test-edge-fall test-edge-ai &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes
-pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-stats-feel &
+pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-stats-feel test-push-quiet &
 wait
 # live sound between three browsers, by itself: with everything else running at once the sound comes late and it is the
 # machine that is measured (RT: the browsers' sound threads go first, as on a real computer; root only, else ignored)
