@@ -168,8 +168,8 @@ function obBytes(o) {
     const q = i * HUMV;
     for (let k = 0; k < 3; k++) { f[i * FW + k] = o.p[i * 3 + k]; i8[q + 12 + k] = clamp(o.n[i * 3 + k], -1, 1) * 127 }
     i8[q + 15] = clamp(o.ao[i]) * 127; u8[q + 16] = o.mat[i]; u8[q + 17] = clamp(o.tip[i]) * 255; u8[q + 18] = clamp(o.vr[i]) * 255; u8[q + 19] = 255;
-    let s = 0; for (let k = 0; k < 4; k++) { const w = round(o.w[i * 4 + k]); u8[q + 20 + k] = w; s += w; u8[q + 24 + k] = o.b[i * 4 + k] }
-    u8[q + 20] += 255 - s;
+    let s = 0, top = 0; for (let k = 0; k < 4; k++) { const w = round(o.w[i * 4 + k]); u8[q + 20 + k] = w; s += w; u8[q + 24 + k] = o.b[i * 4 + k]; if (w > u8[q + 20 + top]) top = k }
+    u8[q + 20 + top] += 255 - s;   // what rounding left over, to the biggest (a zero would wrap round to 255 and fling the vertex away)
     u8[q + 40] = clamp(o.d[i * 2]) * 255; u8[q + 41] = clamp(o.d[i * 2 + 1]) * 255;
     const hg = o.hg.get(i); if (hg) hangBytes(i8, u8, q, hg);
     const mb = o.mB && o.mB.get(i);
@@ -329,10 +329,9 @@ function* bodyLayer(o, F, tris, sel, opt) {
         if (l + r <= 0) continue; const m = (l + r) / 2, t4 = (l + r + W.reduce((a, x) => a + x, 0) - (W[2] || 0)) / 255; W.unshift(lerp(l, m, k), lerp(r, m, k)); B.unshift(11, 14);
         for (let t = 0; t < 4; t++) { o.w[v * 4 + t] = (W[t] || 0) / t4; o.b[v * 4 + t] = B[t] || 0 }
       }
-      if ((outLate())) yield;
+      if (outLate()) yield;
     }
   }
-  if (outLate()) yield;
   if (outLate()) yield;
   if (opt.smooth || fold) obNormalsOf(o, lt, own.map(i => map[i]));
   if (outLate()) yield;
