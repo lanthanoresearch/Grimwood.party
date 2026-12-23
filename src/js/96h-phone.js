@@ -86,8 +86,8 @@ function phTo(id) {
 }
 /* a line came in (or went out). In a night its words show on the phone alone, and only while it is in your hand */
 function phLine(l) {
-  if (!phNight() || chatMon()) return;
-  if (!l.me) { phNew(!PH.thread); phPop(l.name + (l.k == 'dead' ? ' (dead)' : ''), chatText(l)) }
+  if (!phNight() || chatMon() || chatDead()) return;
+  if (!l.me) { phNew(!PH.thread); phPop(l.name, chatText(l)) }
   if (PH.st != 'down' && !PH.thread) CHAT.unread = 0;
   phDraw();
 }
@@ -120,10 +120,8 @@ function phDraw() {
   const L = $('phL'); if (!L || $('ph').hidden && PH.st == 'down') return;
   /* the game's messages, or a friend's private (end to end encrypted) messages that came in during the night (96c) */
   const th = PH.thread, f = th && typeof frById == 'function' && frById(th), fn = th ? cleanName(f && f.name) || 'A friend' : '';
-  const dead = !th && chatDead();
   const lines = th ? dmThread(th).slice(-24).map(l => ({...l, id: l.me ? 'me' : th, name: fn, k: 'dm'})) : CHAT.L.slice(-24);
-  $('phH').textContent = th ? fn + ' (private)' : dead ? 'The dead only' : 'Messages';
-  $('phH').classList.toggle('dead', dead);
+  $('phH').textContent = th ? fn + ' (private)' : 'Messages';
   $('phH').classList.toggle('dm', !!th);
   /* a private message waiting while you read the game's shows as a line that opens it; the same line leads back */
   const wait = !th && phWaiting(), nm = id => { const w = frById(id); return cleanName(w && w.name) || 'a friend' };
@@ -136,8 +134,8 @@ function phDraw() {
     if (!lines.length) L.append(el('p', 'phe', th ? 'Write to ' + fn + '. Only they can read it.' : 'No messages yet.'));
     let last = '';
     for (const l of lines) {
-      const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.k == 'dead' ? ' dead' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-      if (!l.me && l.id != last) b.append(el('b', null, l.name + (l.k == 'dead' ? ' (dead)' : '')));
+      const b = el('div', 'phm1' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
+      if (!l.me && l.id != last) b.append(el('b', null, l.name));
       last = l.id;
       b.append(el('span', null, chatText(l)));
       if (l.st == 'err') b.append(el('small', null, l.err || 'Not sent.'));
@@ -157,7 +155,7 @@ function phDraw() {
   $('phC').hidden = pad;
   const typing = PH.st == 'type', v = $('phI').value;
   $('phC').classList.toggle('on', typing);
-  $('phI').placeholder = typing ? (dead ? 'To the dead...' : 'Write a message') : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
+  $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
   $('phN').textContent = typing ? Array.from(v).length + '/' + CHAT_MAX : '';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
@@ -409,8 +407,9 @@ Net.on.phl = m => {
 /* who has a lit phone now (a lit one not heard of for 5 s is put away) */
 function phLitOn(e) { const l = G.phLit && G.phLit[e.id]; return !!l && performance.now() - l.t < 5000 && alive(e) && !e.mon }
 /* ... and holds it up in front of them: the rig raises it (11-rig, rig.phK) and the hand holds a phone (phProp). Others
-   see you do it; your own figure keeps what it carries, only the big handset floats up (owner msgs 117, 119) */
-function phUpOn(e) { return !phIsMe(e) && phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
+   see you do it, and in third person so do you: your figure takes it out while the big handset floats up beside it with
+   no hand of its own (owner msgs 117, 119, 130) */
+function phUpOn(e) { return phLitOn(e) && !!G.phLit[e.id].up && phHand(e) >= 0 }
 /* the hand it is in: an empty one first (what you carry stays where it is), then the one that only steadies a long
    thing, then the one with the tool (put away meanwhile); never the one with the light. -1: no hand for it */
 function phHand(e) {
@@ -428,6 +427,14 @@ function phProp(e, props, P) {
   const x = cross(g, z), p = madd(madd(H, g, .035), z, .018);
   props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
   e.phP = p;   // where its glow is (below)
+}
+/* both hands were full: the tool the phone took the place of hangs at the belt on that side, its head up at the hip and
+   the handle down the thigh; a handgun points down as in a holster; a rock goes in the pocket */
+function phBelt(e, i, P, props) {
+  const t = e.tool; if (!t || !P.pel || e.state != 'ok' || /rock|boulder/.test(t.k)) return;
+  const f = norm([P.fw[0], 0, P.fw[2]]), sd = i ? 1 : -1, r = [-f[2] * sd, 0, f[0] * sd], gun = t.k == 'revolver', w = (e.ap && e.ap.h || 1) * .19;
+  const g = norm(gun ? [f[0] * .12, -1, f[2] * .12] : add([0, 1, 0], add(mul(f, .22), mul(r, .1))));
+  props.push({m: t.k, p: add(P.pel, add(mul(r, w), gun ? mul(f, .02) : mul(g, -.5))), q: dirQ(g), ts: 1});
 }
 function phMesh() {
   const m = new Mesh();

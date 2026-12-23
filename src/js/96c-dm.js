@@ -98,6 +98,8 @@ function dmWhy(f) {
   if (Net.kind != 'online' || !ACCT.ready) return 'Messages need the game server. Waiting for it...';
   if (!vcs('dm')) return 'Messages with friends are off in Settings.';
   if (!dmCan()) return 'This browser cannot encrypt messages.';
+  /* dead in the night they are still in: no telling them from beyond (owner msg 132) */
+  if (chatDead() && f.fc && LB.players.some(p => p.fc == f.fc && p.id != Net.id)) return CHAT_OUT;
   return '';
 }
 async function dmSend(id, text) {
