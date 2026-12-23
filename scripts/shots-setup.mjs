@@ -20,6 +20,13 @@ const SCREENS = [
   ['create-rand', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.who='rand';lobbyUI()`],
   ['solo', `hostGame(1)`],
   ['adv', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.opt={...SET.opt,items:{revolver:false,nvg:false}};lobbyUI();openAdv()`],
+  /* the monsters (94d-monsters-setup): two of a kind, one of each with people here, a full table, and as someone who joined sees it */
+  ['mon-two', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.mon=2;SET.mk=['b','p'];SET.mw=['p:pb1','ai'];lobbyUI();openAdv()`],
+  ['mon-alike', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.mon=2;SET.mk=['p','p'];SET.mw=['me','rand'];lobbyUI();openAdv()`],
+  ['mon-many', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.mon=2;SET.mk=['b','b'];SET.mw=['p:p3','pick'];lobbyUI();openAdv()`],
+  ['mon-solo', `hostGame(1);SET.mon=2;SET.mk=['r','p'];SET.mwA=['ai','me'];lobbyUI();openAdv()`],
+  ['mon-lobby', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.mon=2;SET.mk=['b','p'];SET.mw=['p:pb1','ai'];lobbyUI()`],
+  ['mon-joined', `Net.kind='online';LB.host=false;LB.solo=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:8,max:8,fill:true,mon:2,who:'pick',pickIds:['x'],mk:['p','r'],mw:['i:x','rand'],len:30,opt:{map:2},open:true,name:'Late night run'};show('lobby');lobbyUI();openAdv()`],
   ['joined', `Net.kind='online';LB.host=false;LB.solo=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:8,max:8,fill:true,mon:2,who:'pick',pickIds:['x'],len:30,opt:{map:2,amt:2,obj:1},open:true,name:'Late night run'};show('lobby');lobbyUI()`],
   ['line', `Net.kind='online';LB.line={pos:3,n:7,est:150,want:{t:'join',code:'ABCD'}};showLine()`],
   ['line-first', `Net.kind='online';LB.line={pos:1,n:1,est:1200,rough:true,want:{t:'host'}};showLine()`],
@@ -52,7 +59,7 @@ for (const mobile of [1, 0]) {
     await p.setViewportSize({width: w, height: h});
     for (const [sn, js] of SCREENS) {
       if (only.length && !only.includes(sn)) continue;
-      const res = await E(`try{if(DLG.on)dlgClose(true);$('adv').hidden=true;LB.line=null;if(G.phase!='menu'){paused=false;menuScene()}LB.host=false;LB.players=[];SET.who='rand';SET.mon=1;SET.pick=[];show('menu');${js.replace('GAME', GAME).replace('END', END)};for(let i=0;i<3;i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
+      const res = await E(`try{if(DLG.on)dlgClose(true);$('adv').hidden=true;LB.line=null;if(G.phase!='menu'){paused=false;menuScene()}LB.host=false;LB.players=[];SET.who='rand';SET.mon=1;SET.mk=['b','b'];SET.mwA=['ai','ai'];SET.pick=[];show('menu');${js.replace('GAME', GAME).replace('END', END)};for(let i=0;i<3;i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
       if (res != 'ok') { console.log(vn, sn, res); bad.push(vn + ' ' + sn + ' ' + res); continue }
       await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) a.finish(); r() }))));
       await p.waitForTimeout(80);

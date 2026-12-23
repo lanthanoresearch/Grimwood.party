@@ -118,14 +118,17 @@ void main(){vec4 a=uIV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec3 c=sk
   vec3 q=d*170.;vec3 ce=floor(q);float h=h1(ce.xy+ce.z*17.3);vec3 fr=fract(q)-.5;float st=step(.992,h)*smoothstep(.28,.0,length(fr))*(.4+2.5*fract(h*917.));st*=.75+.25*sin(uTime*3.+h*900.);c+=vec3(.75,.85,1.)*st*uDk*(1.-k)*smoothstep(.02,.25,d.y)*.28;
   float md=acos(min(dot(d,uMD),1.));float disc=smoothstep(.0235,.0222,md);vec2 mp=(d.xz-uMD.xz)*22.;vec3 mc=vec3(1.5,1.55,1.5)*(.55+.6*texture(uNo,mp*.35+.2).r)*(1.-.5*smoothstep(.5,.6,texture(uNo,mp*.2+.6).g));c=mix(c,mc,disc*uDk);c+=vec3(.05,.06,.075)*exp(-md*22.)*uDk;c=mix(c,mix(cd,cn,uDk),k*.88);}
  float sd=acos(clamp(dot(d,uSD),-1.,1.));float r=uSunR;c+=(vec3(11.,2.1,.22)*smoothstep(r,r*.95,sd)+vec3(1.5,.30,.04)*exp(-sd*18.)+vec3(.6,.13,.02)*exp(-sd*5.))*(1.-uDk);o=vec4(c,1.);}`;
-const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;uniform float uEcho;uniform int uEN,uEAN;uniform vec4 uER[16],uEI[16],uEA[6];uniform int uLN;uniform vec4 uLf[12],uLg[12],uMs;${SKY}
+const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform mat4 uIV;uniform vec3 uCam,uFC,uMC;uniform vec2 uRim;uniform float uTime,uFd,uFy,uAO,uFd2,uFk;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];uniform vec2 uPx;uniform vec2 uNF;uniform float uEcho;uniform int uEN,uEAN;uniform vec4 uER[16],uEI[16],uEA[6];uniform int uLN;uniform vec4 uLf[12],uLg[12],uMs;uniform vec3 uMe;${SKY}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){vec2 V=v;float mw=0.,mg=0.;
- if(uEcho>0.&&uMs.x>.004){/* its own steps shake what it sees: rings running out from under it, and everything breaking up into fine dust (53c-life paleMess) */
-  vec2 q=(v*2.-1.-vec2(0.,-.62))*vec2(uPx.y/uPx.x,1.);float l=length(q);mw=sin(l*21.-uMs.z*8.6+texture(uNo,q*.06+uMs.z*.02).r*5.)*.62+sin(l*9.-uMs.z*5.1+1.7)*.38;
-  mg=fract(sin(dot(floor(gl_FragCoord.xy)+floor(uMs.z*24.)*vec2(17.,59.),vec2(12.9898,78.233)))*43758.5453);
-  float n2=fract(mg*57.31);V+=q/max(l,.05)*mw*.0052*uMs.x*uMs.w*smoothstep(.12,.8,l)*vec2(uPx.x/uPx.y,1.);V+=(vec2(mg,n2)-.5)*vec2(uPx.x/uPx.y,1.)*.013*uMs.x*uMs.x;V=clamp(V,.001,.999);}
- vec3 c=texture(uC,V).rgb;float d=texture(uD,V).r;vec4 a=uIV*vec4(V*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+void main(){vec2 V=v;float mw=0.,mg=0.,hr=0.;
+ if(uEcho>0.&&uMs.x>.004){/* its own noise shakes what it sees (53c-life paleMess): rings run out over the ground and the trunks from its own feet, bending what they pass, and at a run the picture crumbles into dust */
+  vec4 a0=uIV*vec4(v*2.-1.,texture(uD,v).r*2.-1.,1.);vec3 P0=a0.xyz/a0.w;vec2 q=P0.xz-uMe.xz;float l=length(q);float nz=texture(uNo,P0.xz*.021).r+.5*texture(uNo,P0.xz*.006+P0.y*.02).g;
+  float ph=l*1.15-uMs.z*7.5+nz*9.;float fa=exp(-l*.125)*smoothstep(.8,3.,l)*1.35;mw=pow(.5+.5*sin(ph),2.6)*fa*smoothstep(.25,.7,nz);hr=smoothstep(.5,1.,uMs.x);
+  mg=texture(uNo,gl_FragCoord.xy*.0071+floor(uMs.z*18.)*vec2(.37,.71)).r*.55+fract(sin(dot(gl_FragCoord.xy+floor(uMs.z*18.)*vec2(17.,59.),vec2(12.9898,78.233)))*43758.5453)*.45;
+  V+=(v*2.-1.)*cos(ph)*fa*.0085*uMs.x*uMs.w+vec2(mg-.5,fract(mg*37.)-.5)*.007*hr*vec2(uPx.x/uPx.y,1.);V=clamp(V,.001,.999);}
+ vec3 c=texture(uC,V).rgb;float d=texture(uD,V).r;vec4 a=uIV*vec4(V*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;
+ if(uEcho>0.&&uMs.x>.004){vec2 R=vec2(uPx.x/uPx.y,1.)*.0085*uMs.x;c=c*.28+(texture(uC,V+R*vec2(.9,.4)).rgb+texture(uC,V+R*vec2(-.4,.9)).rgb+texture(uC,V-R*vec2(.9,.4)).rgb+texture(uC,V+R*vec2(.4,-.9)).rgb)*.18;}
+ vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  if(uAO>0.&&d<1.){float z=lz(d);if(z<45.){float k=0.,R=min(.09,.42/z);for(int i=0;i<8;i++){float an=(float(i)+jit)*2.4,ra=(float(i)+.5+jit*.5)/8.5;vec2 q=vec2(cos(an)*uPx.x/uPx.y,sin(an))*ra*R;float e=z-lz(texture(uD,V+q).r);float rr=ra*.42;k+=smoothstep(.02+z*.004,.12+z*.004,e)*smoothstep(1.1,.3,e);}c*=1.-uAO*k/8.*smoothstep(45.,25.,z);}}
  bool sky=d>=1.;float F=sky?500.:L;float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=.16;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
@@ -144,6 +147,7 @@ void main(){vec2 V=v;float mw=0.,mg=0.;
  if(uEcho>0.){/* the Pale One's sight (87c-echo): a dim grey shell round it, bright lights as smudges, and sound waves lighting what they pass over */
   vec3 nn=normalize(cross(dFdx(P),dFdy(P)));if(dot(nn,r)>0.)nn=-nn;float lum=dot(c,vec3(.3,.5,.2));
   vec3 b=vec3(.42,.47,.55)*(1.-exp(-lum*9.))*.6*smoothstep(12.,2.5,L)*(sky?0.:1.)+vec3(.75,.8,.88)*max(lum-.9,0.)*.12+vec3(.006,.008,.012);
+  if(!sky)b+=vec3(.026,.030,.037)*exp(-dot(P-uMe,P-uMe)*.022)*(.35+1.1*texture(uNo,P.xz*.23+P.y*.31).r)*(.75+.25*nn.y);/* the ground under it and what stands on it, a few steps round: it feels its way even in the blackest night */
   vec3 e=vec3(0);
   if(!sky)for(int i=0;i<16;i++){if(i>=uEN)break;vec4 q=uER[i],k=uEI[i];vec3 w=P-q.xyz;float d=length(w);float x=(d-q.w)/k.y;
    float ring=exp(-x*x)+.07*exp(-max(-x,0.)*.9)*step(d,q.w)/* a thin wake behind the front only: the woods it has passed go dark again */
@@ -153,14 +157,14 @@ void main(){vec2 V=v;float mw=0.,mg=0.;
    e+=col*ring*sh*fl*k.x*1.6;}
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.);vec2 sd=sq/max(length(sq),.001);
   for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];float m=pow(max(dot(sd,a.xy),0.),14.)*smoothstep(.62,1.,ed)*a.z;e+=(a.w<.5?vec3(.6,.8,1.):a.w<1.5?vec3(1.,.75,.5):vec3(.45,.85,.85))*m*.9;}
-  /* its own noise over the sounds of others, then the dust of it, in bands that run outward */
-  if(uMs.x>.004){e*=mix(1.,.38+.75*mg,uMs.x*.8);e+=vec3(.30,.36,.46)*(pow(mg,5.)*.34+.035)*(.45+.55*mw)*uMs.x*uMs.x*(.5+.5*uMs.w);}
+  /* its own noise over the sounds of others: the rings glimmer where they pass, and at a run the dust of it eats into everything */
+  if(uMs.x>.004){b*=1.-.35*hr;e*=1.-uMs.x*.35-hr*.55*smoothstep(.62,.38,mg);if(!sky)e+=vec3(.34,.43,.60)*mw*uMs.x*(.10+.16*hr)*(.6+.8*mg);e+=vec3(.36,.41,.50)*(pow(mg,4.)*.34+.012)*hr*(.55+.45*uMs.w);}
   /* a loud noise close by: a soft pale haze that closes over it all and thins out again */
   if(uMs.y>.004){vec2 q=(v*2.-1.)*vec2(uPx.y/uPx.x,1.);float n=texture(uNo,q*.11+uMs.z*.013).r*.6+texture(uNo,q*.27-uMs.z*.02).g*.4;float k=uMs.y*(.62+.5*n)*(1.-.22*exp(-dot(q,q)*2.));e*=1.-.75*min(uMs.y,1.);b=mix(b,vec3(.085,.098,.118)*(.55+1.1*n),clamp(k,0.,.94));}
   /* hearts: a soft beat at the chest, and a ring going out from each beat. Through a trunk only a hint of it */
-  for(int i=0;i<12;i++){if(i>=uLN)break;vec4 q=uLf[i],g=uLg[i];vec3 w=q.xyz-uCam;float t=dot(w,r);if(t<.3)continue;float h=length(w-r*t),s=max(g.x,t*.0105);if(h>s*9.)continue;
+  for(int i=0;i<12;i++){if(i>=uLN)break;vec4 q=uLf[i],g=uLg[i];vec3 w=q.xyz-uCam;float t=dot(w,r);if(t<.3)continue;float h=length(w-r*t),s=max(g.x,t*.015);if(h>s*9.)continue;
    float rr=(h-s*(.9+3.3*g.y))/(s*(.30+.5*g.y)),oc=sky?1.:mix(.3,1.,smoothstep(1.3,.5,t-L));
-   e+=mix(vec3(1.,.60,.47),vec3(.92,.34,.27),g.w)*(exp(-h*h/(s*s))*1.25+exp(-h/(s*1.7))*.26+exp(-rr*rr)*(1.-g.y)*(1.-g.y)*.34*g.z)*q.w*oc;}
+   e+=mix(vec3(1.,.56,.50),vec3(.95,.27,.22),g.w)*(exp(-h*h/(s*s*.36))*1.15+exp(-h*h/(s*s*2.2))*.28+exp(-h/(s*2.1))*.16+exp(-rr*rr)*(1.-g.y)*(1.-g.y)*.32*g.z)*q.w*oc;}
   c=mix(c,b+e,uEcho);}
  o=vec4(min(c,vec3(60.)),1.);}`;
 const PVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;uniform vec3 uCam,uRt,uUp;out vec2 vU;out vec4 vC;flat out float vT,vSd;out float vD;

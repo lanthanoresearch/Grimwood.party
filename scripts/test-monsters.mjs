@@ -53,15 +53,17 @@ const check = (ok, what) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); 
   const N = nodeNight({role: 'h', pre: `SET.max=2;SET.mon=1;SET.who='ai';SET.mk=['p','b']`, seed: 9});
   const r = JSON.parse(N.E(`(()=>{const m=monsters()[0],h=hunters()[0];const P=[...m.pos];const at=(d,v)=>{h.pos=[P[0],P[1],P[2]+d];h.vel=[0,0,v];m.look=0;return senseSee(m,h)};
     const o={still5:at(5,0),still2:at(1.5,0),walk8:at(8,1.5),run14:at(14,5),run30:at(30,5),creep6:(h.crouch=true,at(6,1))};h.crouch=false;
+    /* the same while it runs itself: its own noise buries a heart (53c-life; more in test-pale-life.mjs) */
+    {const pm=paleMess;paleMess=()=>1;o.still5r=at(5,0);h.crouch=true;o.creep6r=at(6,1);h.crouch=false;paleMess=pm}
     /* hearing: a shot 150 m off, a footstep 40 m off */
     h.pos=[P[0]+150,P[1],P[2]];PALE_EAR.length=0;paleEar({type:'shot',p:[...h.pos],id:h.id});o.shot150=paleHeard(m,h,150);
     h.pos=[P[0]+40,P[1],P[2]];h.vel=[5,0,0];o.hear40run=40<noiseOf(h)*mtOf(m).hear;h.vel=[0,0,0];o.hear40still=40<noiseOf(h)*mtOf(m).hear;
     const b={...m,mtype:0};o.beastRun40=40<noiseOf({...h,vel:[5,0,0]})*mtOf(b).hear;return JSON.stringify(o)})()`));
   console.log('  Pale One senses:', JSON.stringify(r));
-  check(r.still5 == 0, 'a still person 5 m away is invisible to it');
+  check(r.still5r == 0 && r.still5 > 0, 'a still person 5 m away: nothing while it runs, a heartbeat once it is still itself');
   check(r.still2 > 0, 'it feels someone right beside it');
   check(r.run14 > 0 && r.run30 == 0, 'a runner is felt to ~15 m, not at 30 m');
-  check(r.creep6 == 0, 'a slow crouched creep at 6 m goes unnoticed');
+  check(r.creep6r == 0, 'a slow crouched creep at 6 m goes unnoticed while it moves');
   check(r.shot150, 'it hears a gunshot 150 m away');
   check(r.hear40run && !r.hear40still, 'a runner is heard at 40 m, someone still is not');
 }

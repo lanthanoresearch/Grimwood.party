@@ -157,7 +157,7 @@ function monSum(s) {
 {
   const S_ = $('monsec'), seg = (id, lab, cls) => { const d = el('div', 'f'), s = el('div', 'seg ' + cls); s.id = id; s.setAttribute('role', 'group'); s.setAttribute('aria-label', lab); d.append(el('span', null, lab), s); return d };
   for (const i of [0, 1]) {
-    const R = el('div', 'mrow'); R.id = 'mRow' + i;
+    const R = el('div', 'mnr'); R.id = 'mRow' + i;
     const h = el('div', 'mrh'); h.append(el('span', 'mrs'), el('b'), el('small'));
     const a = seg('sMk' + (i + 1), 'What it is', 'mk'), b = seg('sMw' + (i + 1), 'Who plays it', 'mw');
     R.append(h, a, b); S_.append(R);

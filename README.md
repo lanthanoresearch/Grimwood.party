@@ -53,6 +53,10 @@ node scripts/shots-dark.mjs      # screenshots + measured luminance: clear moon,
 node scripts/shots-monster-sight.mjs # the creature's red night and heat sight, glare, goggle beams, its eyes at 2-60 m
 node scripts/measure-dark.mjs    # how far a person can be made out per light (looks=1: skin tone and clothes; dark=0..3)
 node scripts/test-darkness.mjs   # no browser: the night's clouds, the darkness setting, AI sight in that light, torches lit, night sight on
+node scripts/test-monsters.mjs   # no browser: the two monsters: setup, speed, senses, roar, toughness, the result
+node scripts/test-monster-setup.mjs # no browser: what each monster is and who plays it: every mix, change of host, late join, old and saved settings
+node scripts/test-pale-life.mjs  # no browser: the Pale One's sense of life: hearts, its own noise, loud sounds near, the AI by the same rule
+node scripts/shots-pale-life.mjs # screenshots, as rows of frames: the Pale One's sight still, walking, running, settling, after a shot, its click
 cd server && npm install && node server.js   # local server on http://127.0.0.1:8080
 ```
 

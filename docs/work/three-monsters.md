@@ -70,3 +70,17 @@ Merge stream/monsters with next2 first (its darkness parts: see the merge notes:
 part 2 (choice), which can go live with the Pale One by itself. Then the Shrike: flight feel first with a rough body, then the sight, then
 the body and animation, then the AI. The owner is not fully sure about this one: build it so it can be played and judged early, and keep
 "Shrike" out of Random until it is as good as the others.
+
+## Status (stream/three-monsters)
+Done: the merge of stream/monsters and stream/darkness with next2 (one darkness setting, opt.dark; one heat sight switch, opt.mnv), parts 1, 2
+and 2b. Not started: the Shrike (part 3). It takes a third letter in MTYPES, MK_NAME, MON_IC and the rows of 94d.
+- **The rows** (94d-monsters-setup.js, one call in lobbyUI): SET.mk (what each one is) and SET.mw (who plays it; SET.mwA alone with AI). SET.who,
+  SET.pick and SET.soloWho are now words read from and written into those rows, so older saves, setups, scripts and pages keep working. With
+  two monsters the row outside is called "First monster". castMons draws them; each keeps what it is whoever plays it. A person already
+  playing the other one changes places. Someone picked who left: the AI. A new host keeps the rows; the host who left is drawn again.
+- **In the lobby and the night** (96g-mon-who): symbol, name and who ("Pale One: Mara"). A monster drawn by Random is only "Monster" to the
+  hunted until they find out. The second of two alike is darker (brown and dark Beast, white and ashen Pale One), in the rows and in the woods.
+- **Life** (53c-life.js): lifeOf(x) is the one function (alive, chest, heart rate, strength). Animals: LIFE_SRC.push(() => list), each with
+  .life() giving {p, bpm, k}. paleMess(m) is the noise in its own head (own movement and noises, loud sounds near), settling in 1.5 s; the drawing
+  (87c-echo echoLife, the composite pass) and the AI (paleSee, paleEars, monSearch's stops) both read it.
+- Tests: scripts/test-monster-setup.mjs, scripts/test-pale-life.mjs (Node), scripts/shots-pale-life.mjs, scripts/shots-setup.mjs only=mon-two,...

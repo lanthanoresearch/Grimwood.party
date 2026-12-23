@@ -22,13 +22,13 @@ Owner message 88 (verbatim in docs/OWNER_REQUESTS.md).
   started, where the monster started, and where key things were (and paths if useful).
 
 ## Status (stream/monsters)
-- Choice: game setup "Which monster" (Beast, Pale One, Random) per monster (a second row with two monsters); Advanced
-  options "The Beast can use heat sight" (on by default). 39b-monsters (MTYPES, mtypeOf, isPale, monTitle).
+- Choice: Advanced options, Monsters: how many, what each one is and who plays it (94d-monsters-setup, see three-monsters.md);
+  "The monster can see heat" (opt.mnv, on by default). 39b-monsters (MTYPES, mtypeOf, isPale, monTitle).
 - The Pale One: its own body and head (10b-pale: starved, ribbed, rope-thin limbs, long claws, eyeless skull with dark
   pits, bat-like ear membranes, lipless needle grin), hide shader (13-charshader, pale flag), 82% of the Beast's life (about 580 at Normal toughness),
-  about 1.3x its speed (test: 11.5 vs 8.6 m/s), its own voice (60-audio: shriek, chitter, wheeze, hurt, tongue clicks),
+  about 1.2x its speed, its own voice (60-audio: shriek, chitter, wheeze, hurt, tongue clicks),
   a listening head that never rests and snaps toward sounds (paleTwitch in 11-rig pose2, steadied in first person).
-- Its senses: AI (53b-pale-sense, 50-ai) nearly blind (a still person is noticed only within ~3 m, a runner to ~15 m),
+- Its senses: AI (53b-pale-sense, 50-ai) nearly blind (a runner is felt to ~15 m, a still person by their heart, only close by and only while it is still and quiet itself: 53c-life),
   hears 2.6x further and loud sounds from far (a shot 220 m); it clicks while it searches. As a player: sound sight
   (87c-echo, composite pass): every step, shot, voice, fall, drop, splash sends a wave that lights what it passes,
   its click shows the woods round it for a moment, sounds out of view glow at the screen edge; sounds carry further for

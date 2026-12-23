@@ -12,7 +12,7 @@
    The waves are drawn in the composite pass (30-render CMF, uEcho): each one is a sphere in the world, the depth
    buffer gives the world point under every pixel, so a wave front is lit where it meets real geometry. */
 const ECHO = {r: [], amb: 0, U: new Float32Array(64), I: new Float32Array(64), A: new Float32Array(24),
-  Lf: new Float32Array(48), Lg: new Float32Array(48), M: new Float32Array(4), ph: new WeakMap(), zt: 0};
+  Lf: new Float32Array(48), Lg: new Float32Array(48), M: new Float32Array(4), ph: new WeakMap(), zt: 0, vl: 0};
 const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_LIFE = 12;
 /* the touch button for its click: a mouth with sound rings going out (86-hud-touch tIc) */
 IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.6a4.8 4.8 0 0 1 0 6.8M13.4 5.6a9 9 0 0 1 0 12.8M16.8 2.8a13 13 0 0 1 0 18.4"/>';
@@ -67,7 +67,8 @@ function echoLife(S, me, dt) {
   const M = ECHO.M, F = ECHO.Lf, C = ECHO.Lg, s = messStep(me), calm = S_calm(), q = lifeClear(me);
   /* (slow when still, so the haze drifts; the dust runs only while it moves. Less motion: slower, and less of it) */
   ECHO.zt = (ECHO.zt + dt * (calm ? .35 : 1)) % 600;
-  M[0] = clamp(s.own) * (calm ? .5 : 1); M[1] = smooth(0, 1, clamp(s.veil)) * (calm ? .7 : 1); M[2] = ECHO.zt; M[3] = calm ? .25 : 1;
+  M[0] = clamp(s.own) * (calm ? .5 : 1); ECHO.vl = s.veil > ECHO.vl ? damp(ECHO.vl, s.veil, 11, dt) : s.veil; M[1] = smooth(0, 1, clamp(ECHO.vl)) * (calm ? .7 : 1);   // (never a flash: it closes over in a fifth of a second)
+  M[2] = ECHO.zt; M[3] = calm ? .25 : 1;
   const L = []; if (q > .01) lifeNear(me, HEARTS.R, (x, l, d) => L.push([x, l, d]));
   L.sort((a, b) => a[2] - b[2]);
   let n = 0; const eye = [me.pos[0], me.pos[1] + 2, me.pos[2]];
@@ -79,9 +80,9 @@ function echoLife(S, me, dt) {
     h.v = damp(h.v, h.w, 6, dt);
     const b = x => x < 0 ? 0 : smooth(0, .045, x) * exp(-max(0, x - .045) * 8.5), beat = b(h.p) + .62 * b(h.p - .27) + b(h.p + 1);
     const I = pow(clamp(1 - d / HEARTS.R), 1.35) * l.k * q * h.v * (.2 + 1.15 * beat); if (I < .004) continue;
-    F.set([l.p[0], l.p[1], l.p[2], I], n * 4); C.set([(x.mon ? .30 : l.r || .15) * (1 + .12 * beat), clamp(h.p / .62), l.k, x.mon ? 1 : 0], n * 4); n++;
+    F.set([l.p[0], l.p[1], l.p[2], I], n * 4); C.set([(x.mon ? .42 : l.r || .24) * (1 + .12 * beat), clamp(h.p / .62), l.k, x.mon ? 1 : 0], n * 4); n++;
   }
-  return {uLN: n, uLf: F, uLg: C, uMs: M};
+  return {uLN: n, uLf: F, uLg: C, uMs: M, uMe: me.pos};
 }
 const S_calm = () => !!S.calm;
 /* the uniforms for the composite pass, from the waves alive now */
