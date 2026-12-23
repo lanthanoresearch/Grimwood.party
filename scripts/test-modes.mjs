@@ -1,7 +1,7 @@
 // Game modes in the page (no server): each mode played alone with AI, driven step by step. Checks the monster starts
 // far away and can be held asleep, Hunt brings the dead back somewhere else, Escape ends when someone reaches the
 // flares, Objectives goes through its stages, Survive the night has the cold and a monster that comes back, the open
-// woods never end and keep making tasks, Classic with no time limit ends with the last one standing, lengths, the
+// woods never end and keep making tasks, Last man standing ends with the last one standing, each mode's own choice, the
 // late-join rules, presets, and the lobby's new options.
 // Usage: node scripts/test-modes.mjs [classic,hunt,reach,obj,night,roam,lobby]   (after build.mjs)
 import {createRequire} from 'node:module';
@@ -44,13 +44,12 @@ try {
     const p0 = await E(`JSON.stringify(monsters()[0].pos)`); await run(10);
     ok(await E(`JSON.stringify(monsters()[0].pos)`) == p0 || await E(`(()=>{const a=JSON.parse('${p0}'),m=monsters()[0].pos;return Math.hypot(a[0]-m[0],a[2]-m[2])<.5})()`), 'asleep, it stays where it is');
     await run(22); ok(await E(`!monAsleep()&&G.md.wk==1`), 'it wakes after 30 s');
-    ok(await E(`G.len==1200&&!G.inf`), 'classic 20 min: G.len 1200 s');
-    ok(await E(`modeClock()`).then(t => /until dawn/.test(t)), 'the clock says until dawn: ' + await E(`modeClock()`));
-    /* no time limit: the last one standing */
+    ok(await E(`G.inf&&G.len>1e6`), 'last man standing: no dawn, whatever length was set before');
+    ok(await E(`modeClock()`).then(t => /still standing/.test(t)), 'the clock says how many are left: ' + await E(`modeClock()`));
+    /* the last one standing */
     await fresh(); await night('classic', 0);
-    ok(await E(`G.inf&&G.len>1e6`), 'classic, no limit: no dawn');
     await E(`(()=>{const H=hunters();for(const h of H.slice(1))killH(h,'claw');return H.length})()`);
-    const w0 = await run(1); ok(w0 == 'last', 'classic, no limit: the last one standing wins (' + w0 + ')');
+    const w0 = await run(1); ok(w0 == 'last', 'the last one standing wins (' + w0 + ')');
     ok(await E(`riseHead(G.R||result('last'))`) == 'Last one standing', 'the results say: Last one standing');
     ok(await E(`!monWon(result('last'))`), "and it is not the monster's win");
   }
@@ -154,9 +153,10 @@ try {
     await fresh();
     /* ---------- the lobby: lengths, wake, presets ---------- */
     await E(`(()=>{if(G.phase!='menu'){paused=false;menuScene()}Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI();return 1})()`);
-    ok(await E(`[...$('sLen').querySelectorAll('[data-v]')].map(b=>b.dataset.v).join()`) == '2,5,10,15,20,25,30,45,60,120,0', 'lengths: 2 min to 2 hours and no limit');
+    ok(await E(`[...$('sLen').querySelectorAll('[data-v]')].map(b=>b.dataset.v).join()`) == '2,5,10,15,20,25,30,45,60,120', 'lengths: 2 min to 2 hours');
     await E(`$('sMode').querySelector('[data-v=night]').click()`);
-    ok(await E(`SET.mode=='night'&&$('sLen').querySelector('[data-v="0"]').disabled&&$('tLate').disabled`), 'night chosen: no "No limit", late join off and explained: ' + await E(`$('lateWhy').textContent`));
+    for (const [m, row] of [['classic', 'lastRow'], ['hunt', 'lenRow'], ['reach', ''], ['obj', 'goalRow'], ['night', 'lenRow']]) { await E(`$('sMode').querySelector('[data-v=${m}]').click()`); ok(await E(`['lenRow','lastRow','goalRow'].filter(i=>!$(i).hidden).join()`) == row, m + ': shows ' + (row || 'no choice of its own')) }
+    ok(await E(`SET.mode=='night'&&$('tLate').disabled`), 'night chosen: late join off and explained: ' + await E(`$('lateWhy').textContent`));
     await E(`$('sMode').querySelector('[data-v=hunt]').click();$('sLen').querySelector('[data-v="45"]').click();$('sWake').querySelector('[data-v="60"]').click()`);
     ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60&&lobCfg().mode=='hunt'&&lobCfg().wake==60`), 'hunt, 45 min, wakes after 1 min: in the lobby the others see');
     ok(await E(`castNight().setup.len==2700&&castNight().setup.wake==60&&castNight().setup.mode=='hunt'`), 'and in the night that starts');

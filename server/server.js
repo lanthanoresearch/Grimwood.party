@@ -175,7 +175,7 @@ function openList(ws, q = {}) {
   for (const r of rooms.values()) {
     const m = r.meta;
     if (!m || !m.open || !liveHost(r)) continue;
-    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, back: ws && isBack(r, ws, q) ? 1 : undefined});
+    out.push({code: r.code, name: m.name, host: m.host, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, last: m.last, goals: m.goals, back: ws && isBack(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
@@ -412,6 +412,7 @@ wss.on('connection', (ws, req) => {
       // full: every place in the night is taken (a bot's place counts as free in modes where bots make way)
       r.meta = {open: !!c.open, name: c.name, host: (P[0] && P[0].name) || 'Someone', n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
+        mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined,   // (what is played, and that mode's own choice)
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
       // '-' in front: who that person was before they left the game for good (they have nobody to come back to)

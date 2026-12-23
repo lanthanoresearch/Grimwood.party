@@ -1,0 +1,66 @@
+// The rules of every mode (docs/work/mode-rules.md), the whole game run in Node without a browser: what each mode lets
+// you choose, Last man standing with 1, 2 and 3 left, with fewer people than chosen and with one alone, Hunt the
+// monster failing when the night is up, Objectives with 1 to 8 of them played through by hand over several seeds, who
+// may still come in, old setups, a night from a host with the older game.
+// Usage: node scripts/test-mode-rules.mjs
+import {bootNode} from './lib-node-game.mjs';
+let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
+const g = await bootNode({role: 'h', seed: 5}), E = g.ev;
+/* a fresh night with these settings; ents: how many of the hunted (the rest are taken away) */
+const night = (set, hunted = 0) => E(`(()=>{paused=false;G.phase='menu';LB.solo=false;SET.soloWho='ai';hostGame(1);Object.assign(SET,${JSON.stringify(set)});if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();${set.seed ? `r.setup.seed='${set.seed}';` : ''}${hunted ? `r.setup.ents=r.setup.ents.filter((e,i)=>e.mon||i<${hunted});` : ''}return r};startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}for(const m of monsters())m.ai=null;return G.phase})()`);
+const run = s => E(`(()=>{for(let i=0;i<${s}*10&&!G.winner;i++){T0+=.1;logic(.1)}return G.winner||''})()`);
+const kill = n => E(`(()=>{let k=${n};for(const h of hunters())if(k&&h!==G.me&&alive(h)){killH(h,'claw');k--}return hunters().filter(alive).length})()`);
+
+/* ---------- what can be chosen ---------- */
+ok(E(`MODE_LIST.map(m=>MODES[m].n+':'+(MODES[m].own||'-')).join()`) == 'Last man standing:last,Survive the night:len,Hunt the monster:len,Escape:-,Objectives:goals', 'each mode has its own choice: ' + E(`MODE_LIST.map(m=>MODES[m].n+' ('+(MODES[m].own||'none')+')').join(', ')`));
+for (const [m, len, want] of [['classic', 20, 0], ['classic', 0, 0], ['reach', 30, 0], ['obj', 20, 0], ['night', 0, 1200], ['night', 45, 2700], ['hunt', 0, 1200], ['hunt', 10, 600]]) ok(E(`SET.mode='${m}';SET.len=${len};castNight().setup.len`) == want, `${m} set to ${len || 'no limit'} (also from an old setup): the night is ${want ? want / 60 + ' min' : 'without a length'}`);
+ok(E(`ownTxt({mode:'classic',last:2})+'|'+ownTxt({mode:'obj',goals:5})+'|'+ownTxt({mode:'hunt',len:30})+'|'+ownTxt({mode:'reach'})`) == 'last 2 win|5 objectives|30 min|', 'in a few words: ' + E(`ownTxt({mode:'classic',last:2})+', '+ownTxt({mode:'obj',goals:5})+', '+ownTxt({mode:'hunt',len:30})`));
+
+/* ---------- Last man standing ---------- */
+for (const n of [1, 2, 3]) {
+  night({mode: 'classic', last: n, max: 8, mon: 1});
+  const H = E('hunters().length'); ok(E(`G.inf&&modeEnd()===false&&!G.winner`), `last ${n}: on with ${H} hunted`);
+  kill(H - n - 1); ok(run(.5) == '', `last ${n}: ${n + 1} left, still on (${E('modeClock()')})`);
+  kill(1); const w = run(.5); ok(w == 'last' && E(`G.R.P.filter(p=>p.ok).length`) == n, `last ${n}: ${n} left, they win: ${E('modeHead(G.R)')} / ${E('modeLine(G.R)')}`);
+  ok(!E(`monWon(G.R)`), '  and it is not the monster\'s night');
+}
+night({mode: 'classic', last: 3}, 2); ok(E('hunters().length') == 2 && run(1) == '', 'last 3 with two people: it does not end at once'); kill(1); ok(run(.5) == 'last', '  one of them outlasts the other');
+night({mode: 'classic', last: 1}, 1); ok(E('hunters().length') == 1 && run(30) == '', 'one alone: nothing to outlast, the night goes on'); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people', '  killing it wins');
+night({mode: 'classic', last: 1}, 1); E(`killH(G.me,'claw')`); ok(run(.5) == 'monster', '  and dying loses');
+night({mode: 'classic', last: 2}); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people' && E(`G.R.P.every(p=>p.ok)`), 'killing the monster wins it for everyone alive');
+night({mode: 'classic', last: 1}, 3); E(`{const L=hunters().filter(h=>h!==G.me);for(const h of L){h.left=1;killH(h,'left');h.how='left'}}0`); ok(run(.5) != 'last', 'people who leave the game are nobody\'s win');
+night({mode: 'classic', last: 1}); ok(E('modeLateOK()'), 'joining: open at the start'); kill(4); ok(!E('modeLateOK()'), '  closed once half of them are gone (' + E('lastLeft()') + ' left)');
+ok(E(`(()=>{G.t=1200;const a=nightQ();G.t=0;return a})()`) == 1, 'an endless night grows as bold as a twenty-minute one');
+
+/* ---------- Hunt the monster ---------- */
+night({mode: 'hunt', len: 5}); ok(E('!G.inf&&G.len') == 300 && E('modeLateOK()'), 'hunt: five minutes, open to joiners');
+E('G.t=G.len-20'); ok(!E('modeLateOK()'), '  not in its last moments'); E('G.t=G.len-.2'); ok(run(1) == 'time' && E('modeHead(G.R)') == 'The hunt failed' && E('monWon(G.R)'), '  the night is up: ' + E('modeHead(G.R)') + ' / ' + E('modeLine(G.R)'));
+night({mode: 'hunt', len: 5}); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people', '  killed before then: ' + E('modeHead(G.R)'));
+
+/* ---------- Objectives: as many as chosen, and every one can be done ---------- */
+const kinds = {};
+for (const n of [1, 2, 3, 4, 5, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od']) {
+  night({mode: 'obj', goals: n, seed: seed + n, opt: {...E('({...SET.opt})'), map: n % 5}});
+  const tot = E('goalsOf()'), plan = E(`G.mp.S.map(s=>s.k).join('>')`), twice = E(`(()=>{const L=G.mp.S.filter(s=>s.T&&s.k=='search'||s.k=='fix'&&!s.x).flatMap(s=>s.T.map(t=>t.ri.join()));return L.length-new Set(L).size})()`);
+  for (const k of plan.split('>')) kinds[k] = (kinds[k] || 0) + 1;
+  let bad = '', c = 0; ok(!E('modeLateOK()') == (n > 1 ? false : false) || n > 1, `  (${n}: joiners ${E('modeLateOK()') ? 'may' : 'may not'} come in at the start)`);
+  for (; c < 40 && !E('G.winner'); c++) {
+    const k = E(`curStage()?curStage().k:''`); if (!k) break;
+    const before = E('goalsDone()');
+    E(`(()=>{const S=curStage(),me=G.me;for(const h of hunters())h.life=100;if(S.k=='search'||S.k=='fix'||S.k=='call')S.T.forEach((x,i)=>{if(!G.md.d[i]&&curStage()===S)modeDo(me,{i})});else if(S.k=='fire')for(const x of S.T)reg(x.ri[0],x.ri[1]).lit=G.setup;else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}})()`);
+    run(.3); if (k == 'board' || E(`curStage()&&curStage().k=='wait'`)) { run(.2); E('G.t=G.md.wt+.01'); run(.2) }
+    if (E('!G.winner&&!!curStage()&&curStage().k') == k && E('goalsDone()') == before && k != 'wait' && k != 'board') bad += k + ' stuck ';
+  }
+  ok(tot == n && !bad && E('G.winner') == 'esc' && twice <= 0, `objectives ${n} (${seed}): ${plan}: ${E('G.winner')}, ${E('G.R?modeLine(G.R):""')} ${bad}${twice > 0 ? ' a place used twice' : ''}`);
+}
+ok(['search', 'fix', 'fire', 'reach', 'call', 'board', 'wait'].every(k => kinds[k]), 'over all of them every kind of job came up: ' + JSON.stringify(kinds));
+night({mode: 'obj', goals: 3, seed: 'late'}); E('G.md.st=G.mp.S.length-1'); ok(!E('modeLateOK()'), 'objectives: nobody comes in for the last one only');
+
+/* ---------- Escape, no length: over when everyone real is done ---------- */
+night({mode: 'reach'}); ok(E('G.inf'), 'escape has no length'); E(`escape(G.me)`); ok(run(30) == '', 'you are out, bots still in the woods: it goes on for a while'); E(`for(const h of hunters())h.life=100`); run(40); ok(E('G.winner') == 'esc', '  and is over a minute later (' + E('G.winner') + ')');
+
+/* ---------- a host with the older game ---------- */
+E(`G.phase='menu';castNight=()=>{const r=window.__c0();delete r.setup.last;delete r.setup.goals;r.setup.mode='classic';r.setup.len=1200;return r};hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}for(const m of monsters())m.ai=null;0`);
+ok(E('!G.inf&&/until dawn/.test(modeClock())') && E('mwGame()') == 'Survive until dawn', 'a night from the older game keeps its dawn: ' + E('modeClock()')); E('G.t=G.len-.1'); ok(run(1) == 'dawn', '  and ends at dawn');
+await g.close(); if (g.errs.length) fails++;
+console.log(fails ? fails + ' failed' : 'mode rules ok'); process.exit(fails ? 1 : 0);

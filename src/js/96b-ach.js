@@ -341,7 +341,7 @@ function achEnd(N, me, R) {
   if (m) {
     achCount('monn');
     const won = R.w == 'monster' && P.some(x => !x.ok && x.how != 'left');
-    if (won) { achGet('m_sweep'); if (R.t < (R.len || G.len || 1e9) / 2) achGet('m_fast'); if (M.length >= 2) achGet('m_pack') }
+    if (won) { achGet('m_sweep'); if (R.t < (R.len || 1200) / 2) achGet('m_fast'); if (M.length >= 2) achGet('m_pack') }
     if (dawn && m.ok) {
       if (!m.k) achGet('x_veg');
       if (me.state == 'tree') achGet('x_treedawn');
@@ -361,7 +361,7 @@ function achEnd(N, me, R) {
   if (!N.held) achGet('x_empty');
   if (N.low || p.lf < 30) achGet('s_thread');
   if (p.lb && p.lb.some(x => !x)) achGet('s_limb');
-  if ((R.len || G.len) >= 2700) achGet('s_long');
+  if ((R.len || R.t) >= 2700) achGet('s_long');
   if (M.length >= 2) achGet('s_two');
   if (opt.hard == 3 && M.some(x => !x.n)) achGet('s_brutal');
   if (N.close) achGet('s_close');

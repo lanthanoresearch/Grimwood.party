@@ -8,11 +8,10 @@
 
 /* older saves, and anything a page could have stored: only what the lobby offers */
 if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-if (!LENS.includes(+SET.len)) SET.len = [10, 20, 30, 45, 60].includes(+SET.len) ? +SET.len : 20; else SET.len = +SET.len;
+SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET);
 if (!WAKES.includes(+SET.wake)) SET.wake = 0;
-if (!SET.len && !MODES[SET.mode].inf) SET.len = 20;
 HOLD.mode = 'This game does not let anyone in once a night is on. You will be in for the next one.';
-HOLD.half = 'This game lets people in only in the first half of a night. You will be in for the next one.';
+HOLD.half = 'It is too late to come into this night. You will be in for the next one.';
 WHY.kicked = 'The host removed you from that game.';
 DIE.cold = 'Froze to death';
 /* Monster toughness says how much life each choice gives it (40-sim MON_TOUGH; a little more with a big group) */
@@ -23,13 +22,13 @@ function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); pressed('sWake', c.wake || 0);
   $('modeD').textContent = M.d;
-  /* no time limit only where it makes sense (Survive the night needs a morning) */
-  $('sLen').querySelector('[data-v="0"]').disabled = !M.inf || !LB.host;
+  /* the one choice that belongs to this mode, always in the same place (Escape has none) */
+  $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
-  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : id == 'classic' ? 'In the first half of the night.' : '';
+  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : M.lateT || '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
@@ -37,7 +36,7 @@ function modesUI(c, al) {
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
-  SET.mode = v; if (!SET.len && !MODES[v].inf) SET.len = 20;   // Late join stays as set, for the modes that allow it
+  SET.mode = v;   // Late join stays as set, for the modes that allow it
   svL();
 };
 
@@ -104,20 +103,20 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-const PRESET_KEYS = ['mode', 'len', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
   const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
-  return [M.n, lenTxt(s.len), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, ownTxt(s), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {};
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-  if (!LENS.includes(+SET.len)) SET.len = 20; if (!WAKES.includes(+SET.wake)) SET.wake = 0;
+  SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon || 1), 1, MON_MAX); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
   SET.opt = {...SET_DEF.opt, ...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})};
@@ -133,7 +132,7 @@ function openPresets() {
   if (!LB.host) return;
   const body = el('div', 'pre');
   const row = el('div', 'presave'), inp = el('input'); inp.type = 'text'; inp.maxLength = TITLE_MAX; inp.placeholder = 'Name this setup'; inp.setAttribute('aria-label', 'Name this setup'); inp.autocomplete = 'off'; inp.spellcheck = false;
-  inp.value = SET.name || MODES[SET.mode].n + ', ' + lenTxt(SET.len);
+  inp.value = SET.name || [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');
   const sv = el('button', 'sm', 'Save'); sv.type = 'button';
   const save = () => { if (presetSave(inp.value)) { dlgClose(true); openPresets() } else inp.focus() };
   sv.onclick = save; inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } };
