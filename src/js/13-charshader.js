@@ -53,7 +53,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook;uniform float uCov,uOnly,uSh,uBlood,uEye,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo;uniform vec4 uSee[3];
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -68,7 +68,7 @@ const float FU=${HUMF.toFixed(4)};
 /* anisotropic highlight for hair: strands run along T */
 vec3 hairSpec(vec3 P,vec3 T,vec3 A,float sh){vec3 V=normalize(uCam-P);vec3 o=vec3(0);
  {vec3 H=normalize(V+uSunD);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.10+pow(max(0.,sqrt(max(0.,1.-pow(dot(T,normalize(H+T*.25)),2.)))),24.)*.06*length(A)*4.;o+=uSunC*s*sh*uSunS;}
- for(int i=0;i<uNL;i++){if(i>3)break;vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;L=normalize(L);float at=1./(d2+1.5)*pow(1.-d2/(r*r),2.);vec3 H=normalize(V+L);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.10;o+=uLC[i]*at*s*max(0.,dot(normalize(vN),L)+.3);}
+ for(int i=0;i<uNL;i++){if(i>3)break;vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;L=normalize(L);float at=lfall(d2,uLD[i],r);vec3 H=normalize(V+L);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.10;o+=uLC[i]*at*s*max(0.,dot(normalize(vN),L)+.3);}
  return o;}
 void main(){
  vec3 p=vR;
@@ -227,12 +227,18 @@ void main(){
   if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
   else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
-  else if(Mm==11){A=uPal[11]*(.6+.6*v3(p*50.));R=.3;sp=.2;}else if(Mm==12){A=vec3(.028,.008,.007)*(.5+v3(p*70.));R=.22;sp=.2;}else if(Mm==8){/* eyeshine: the light comes back toward whoever looks at it */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.018,.012,.008);em=vec3(1.,.62,.22)*uEye*7.*(.3+.7*fa*fa)+vec3(.9,.8,.5)*pow(fa,40.)*1.5;R=.08;sp=.5;}
+  else if(Mm==11){A=uPal[11]*(.6+.6*v3(p*50.));R=.3;sp=.2;}else if(Mm==12){A=vec3(.028,.008,.007)*(.5+v3(p*70.));R=.22;sp=.2;}else if(Mm==8){/* eyeshine: the light comes back toward whoever looks at it */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.018,.012,.008);em=vec3(1.,.09,.035)*uEye*8.*(.3+.7*fa*fa)/* its eyes glow red while its sight is on */+vec3(.9,.8,.5)*pow(fa,40.)*1.5;R=.08;sp=.5;}
   {/* rim: fur edges catch the sky and lamps behind */vec3 V=normalize(uCam-vP);float ri=pow(1.-abs(dot(Ng,V)),3.);em+=vec3(.42,.46,.55)*uAmU*ri*(uSh>0.?.55*uSh:.25)*ao;}}
  if(lin){A=vec3(.012);R=.95;sp=.01;g=vec3(0);skin=false;tr=0.;xs=vec3(0);}
  if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);skin=skin&&bl<.5;}
  g-=N*dot(g,N);N=normalize(N+g*.6);
+ /* soaked by the rain (31c wxBody): cloth goes dark and clings, skin and hair shine */
+ if(uRw>.004&&!(uKind==0&&M==1)){/* it comes from above: shoulders and hat first, then it creeps down in patches until everything clings */
+  float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*52.,p.y*6.+uTime*.35*uWf.y,p.z*52.)),dr=smoothstep(.56,.68,wv)*k;
+  A*=1.-(skin?.16:.58)*k;R=mix(R,skin?.24:min(R,.46),k);sp=mix(sp,max(sp,skin?.13:.17),k);
+  /* threads of water running down it, and drops standing on it */
+  float bd=smoothstep(.72,.82,v3(p*170.))*k;dr=max(dr*.8,bd);R=mix(R,.17,dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)

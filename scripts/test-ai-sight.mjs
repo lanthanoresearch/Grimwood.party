@@ -28,7 +28,7 @@ if (!only || only == 'dist') {
     plain:{ol:0,hat:0,f:0,sc:0,sh:0},dress(o){Object.assign(this.t.ap,this.plain,o||{});return heatAllOf(this.t)},
     setup(){const H=hunters();this.t=H[0];this.dress();this.v=H[1];this.m=monsters()[0];for(const e of G.ents){e.ai=null;e.vel=[0,0,0]}for(const h of H)if(h.lt){h.lt.lit=0}G.items=G.items.filter(i=>i.k!='torch'||!i.lit);this.lamp=null},
     put(S,cond,post,who,d){const t=this.t,p=S.p;t.pos=[...p];t.crouch=post=='crouch';t.prone=post=='prone';t.state='ok';t.seat=null;t.vel=post=='walk'?[sin(S.b+1.5)*1.4,0,cos(S.b+1.5)*1.4]:[0,0,0];
-      t.lt=cond=='torch'?{k:'torch',lit:1,fuel:200,id:9e5}:null;t.nvg=null;SENSE.moon=cond=='moon'?1:cond=='dark'?0:.3;
+      t.lt=cond=='torch'?{k:'torch',lit:1,fuel:200,id:9e5}:null;t.nvg=null;WX.force=cond=='moon'?1:cond=='dark'?0:.3;/* clear, overcast, some moon: 31-weather */
       PLIGHTS.length=this.np;if(cond=='lamp')PLIGHTS.push({x:p[0]+3,y:p[1],z:p[2]+3,k:'lamppost'});
       SENSE.L.clear();
       const V=who=='hunter'||who=='nvg'?this.v:this.m;for(const e of [this.v,this.m])e.pos=[0,-500,0];
@@ -80,7 +80,7 @@ if (!only || only == 'hide') {
   for (let s = 0; s < seeds; s++) {
     const g = night({role: 'h', pre: 'SET.max=2;SET.mon=1;SET.opt.hard=1;SET.len=900', me: 'idle', seed: 100 + s});
     /* the hider: somewhere with cover 25-45 m from the creature; the creature has no idea where (its map only) */
-    const ok = g.E(`(()=>{const h=G.me,m=monsters()[0];h.ai=null;if(h.lt)h.lt.lit=0;h.lt=null;SENSE.moon=.3;
+    const ok = g.E(`(()=>{const h=G.me,m=monsters()[0];h.ai=null;if(h.lt)h.lt.lit=0;h.lt=null;WX.force=.3;
       for(let k=0;k<3000;k++){const a=random()*TAU,r=60+random()*(WORLD_R-200),x=cos(a)*r,z=sin(a)*r;if(worldAvoid(x,z)||waterAt(x,z)!=null||structNear(x,z,25))continue;const p=[x,terrainH(x,z),z];if(senseCover(p,.45)<.55)continue;
         h.pos=p;h.vel=[0,0,0];h.prone=1;h.crouch=0;const b=random()*TAU,d=25+random()*20;m.pos=[x+sin(b)*d,0,z+cos(b)*d];m.pos[1]=surf(m.pos[0],m.pos[2],500);
         m.ai=mkMonAI(0);m.ai.rest=0;return 1}return 0})()`);

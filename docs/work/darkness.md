@@ -54,7 +54,115 @@ is it's red vision. And living warm things and fire and heat stands out as like 
   per light condition, recorded in this file; the brightness slider still lets players adjust within sane limits.
 - The AI's senses must use the same light (ai.md has the AI side): what a person or the monster could really see.
 
+## Status (built on stream/darkness)
+- Weather, 31-weather.js: a night's cloud schedule from the match seed (most nights mostly overcast with breaks of about
+  30-120 s every few minutes; some nights darker; about one in eight mostly clear), one cloud field drifting with the wind
+  that shades the moonlight per pixel (LIT: wxMoon), draws the sky's cloud deck (31-sky) and sets the sky light, haze and
+  the dark past a few tens of metres (wxApply; composite uFd2/uFk). Same sky for every player: only G.t and the seed.
+  Dark adaptation: the exposure creeps up over about 20 s away from bright light and drops back near a fire or torch.
+- The creature's sight, 35-heat.js: its normal sight is plain night sight; its special sight is red night vision (auto gain,
+  local contrast, near outlines) with heat on top (warm living things, fire and heat orange to yellow to white), and bright
+  lights bloom and blind it (glare from the lights in view, hidden ones excluded, about a second to recover).
+  Goggles cast an infrared beam (irBeams) seen only through night-vision eyes; people's goggles gain follows the scene.
+- Eye glow (85 draw): red, small, shrinking to a pin dot with distance and dimming; the eye mesh glows red (13-charshader).
+- Opening scene: every torch is already burning from the first frame (92 cutStart).
+- Tests: scripts/shots-dark.mjs (places x clear / cloud edge / overcast, sky, a cloud crossing time-lapse, the opening,
+  dawn; prints luminance), scripts/shots-monster-sight.mjs (the creature's sight near/far/forest/goggles/glare, its
+  eyes at 2-60 m, a person's goggles view).
+
 ## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
 - The creature's night vision can be turned off in game setup (on by default; gear.md).
 - Foliage, bushes and trees slightly block night-vision/infrared and heat sight.
 - Clothing camouflage and heat stats and skin tone change how visible you are (gear.md).
+
+## Status of the later items (stream/darkness, second round)
+- How dark the night is: ONE knob, `darkLevel()` in 31-weather.js, reading the night's setup option `G.setup.opt.dark`
+  (0 Moonlit, 1 Dark = the default, 2 Very dark, 3 Pitch black; the same values the modes stream's setup control
+  `sDark` writes) or `DARK.force` for tests. It drives the cloud deck's thickness, how far the breaks open (none on
+  Pitch black: the moon never comes out), the sky's glow, how far unlit shapes still show and how far the eyes adjust
+  (table DARK_LV). Only the night changes; the sunset, the dawn and the menu are the same at every level. The AI's light
+  (53-sense senseLight via wxMoonAt, 31-weather nightLight) follows it, so AI sight matches what players see.
+  (55-modes' own nightDark() is gone: this is the only place that changes how dark a night is.)
+- The creature's night sight is on by default: a player's monster starts the night with it on (90 startMatch; Q turns
+  it off and on); the host can switch it off for the night in Advanced options (`opt.mnv === false`, built by the gear
+  stream: monSightOn, the tMnv toggle). Never through walls: heat is drawn per body with the scene's depth (trunks, rocks,
+  walls and hills hide it), the far-body heat sprites are soft particles hidden by what is in front of them, and the AI's
+  heat sight needs a clear line (53-sense los).
+- Foliage slightly blocks heat: leaves and grass in the depth buffer cut the body up, and bushes, ferns and tall grass
+  round someone dim their heat by up to half (35-heat heatCover, the same cover the AI's heat sight counts).
+- Skin tone and clothes: the renderer lights every surface by its own colour, so pale skin and pale clothes catch the
+  moon and the torches and show further than dark skin and dark clothes; measured by `measure-dark.mjs looks=1` (table
+  below). The AI's side is the gear stream's `seeOf` (39b-gear: what you wear and your skin) read by 53-sense senseCloth.
+  Measured on a default night (Dark), standing still in the open with no light of their own, seen by someone with no
+  light (contrast of at least 4/255 over the body and 6 px tall at 640x360; `measure-dark.mjs looks=1`):
+
+  | look                     | clear moon | overcast |
+  |--------------------------|-----------:|---------:|
+  | pale skin, pale clothes  |    ~33 m   |   ~8 m   |
+  | pale skin, dark clothes  |    ~52 m   |   ~8 m   |
+  | dark skin, pale clothes  |    ~52 m   |   ~8 m   |
+  | dark skin, dark clothes  |    ~52 m   |   ~8 m   |
+
+  (Measured again after the brighter eyes of stream/sky, along one line of open ground. At 8 m overcast the contrast is
+  5.4 for pale skin and 4.1 for dark skin; clothes make no measurable difference there.)
+
+  Frame luminance on a default night (mean sRGB luma of 255, `shots-dark.mjs`, eyes settled; these are
+  from BEFORE stream/sky brightened the eyes, newer figures are at the end of this file; the overcast column is
+  the final tuning, the others are from just before it, when the eyes near a torch were set a little brighter):
+
+  | view                                   | clear moon | cloud edge | overcast |
+  |----------------------------------------|-----------:|-----------:|---------:|
+  | open meadow, no light, looking across  |   12.9     |   12.2     |   9.1    |
+  | dense forest, no light                 |    9.1     |    7.0     |   6.1    |
+  | forest, third person with a torch      |   37.8     |   41.5     |  36.7    |
+  | forest, first person with a torch      |   27.0     |            |  29.7    |
+  | a campfire 10 m off, no light          |   17.6     |            |  17.5    |
+  | a cloud bank leaving the moon (10 frames over 36 s, meadow) | 7.5 to 12.6 | | |
+
+  The AI's side, from `test-darkness.mjs`: the creature (heat sight off) notices a still, unlit person in the open from
+  about 48 m under a clear moon and about 10 m overcast (30 m on Moonlit, 8 m on Pitch black). A default night has the
+  moon out about 29% of the time (Very dark 14%, Pitch black never).
+
+  Under a clear moon a dark figure still shows as a silhouette against the moonlit ground, so there the face (skin)
+  matters most.
+- Its eyes: up close two small red eyes with a soft glow (within about 10 m); farther off a red pin prick that dims with
+  distance; hidden by anything in front of them (soft particles against the scene's depth).
+- Glare: a torch held up 4 m in its face blinds the creature's sight (glare about .6; .4 after 0.3 s looking away, .13
+  after 1.2 s).
+- Open: with its sight on, a few small red-orange points also show at the creature's mouth and hands up close
+  (eyes-2m, eyes-10m in shots-monster-sight); they are not the eye glow (gone with the sight off) and their cause in the
+  creature's model or shader was not found in this round. For the monster-look stream.
+- Not measured this round: how far a person shows with a torch in the observer's hand (`measure-dark.mjs quick=1`
+  runs it; the machine was too loaded).
+
+## Never too dark to walk (stream/sky, after the merge with the weather)
+- Seen by eye the first overcast nights were black in a thick wood (mean 6 of 255). Eyes used to the dark now brighten the picture more
+  (`WX_AD` in 31-weather: 6 overcast, 2.5 under a clear moon, 1.25 with a light of your own), and what is within about 6 m of you
+  shows a little better still (`WX.nb`, per level `nb` in DARK_LV). How far things show (`R`) is unchanged, so the
+  forest past your bubble stays black, and the AI's numbers did not change.
+- Mean frame luminance now (of 255). `shots-weather.mjs walk-`, no light of your own, medium quality: thick wood 13, meadow 24,
+  meadow in a storm 21, a lit trail in rain 18, the same in fog 22, a road under lamps 32. `measure-dark.mjs`, no light / with a torch:
+  open ground 31 / 33 under a clear moon, 16 / 24 overcast; forest 16 / 39 under a clear moon, 16 / 34 overcast.
+- How far a standing person is made out, no light / with a torch in your own hand (one line of ground each, `measure-dark.mjs`):
+  open, clear moon ~52 / ~33 m; open, half cloud ~26 / ~8 m; open, overcast ~5 / ~5 m; forest 3 to 5 m in every light. Your own
+  torch costs you the distance, as it should.
+
+## A light always helps (stream/sky, second round)
+- Lights fall off as `LFALL` (30-render) everywhere: ground, things, people, water, rain. The AI's `nightLight` uses the same curve (`lightFall`).
+- The eyes tell two kinds of light apart (`wxLightNear`): a torch, lamp or fire shines into them (they settle at 1.9 to 1.3), a
+  flashlight's beam does not (2.9). What they give up is handed back to the dark ground near you and, more faintly, to the
+  shapes past it (`WX.nb`, `WX.nf`; the composite lifts dim things only). The flashlight spills a dim, wide light round its beam.
+- The sky keeps to itself (`WX.sk`): when a cloud shuts off the moon it goes darker, however far the eyes open for the ground. Under thick
+  trees it is the shade that sets the eyes, not the sky above the leaves, so moonlight coming out brightens a wood too. Lakes,
+  puddles and the water you dive in follow the same number.
+- Light in the air no longer veils the view of who carries the light (own torch, first person).
+- `shots-weather.mjs out lights` measures it. Overcast, brightness of 255, whole picture (ground in front):
+
+  | view                 | no light | flashlight | torch   |
+  |----------------------|---------:|-----------:|--------:|
+  | trail, first person  | 11 (11)  | 13 (18)    | 17 (30) |
+  | trail, third person  | 12 (17)  | 14 (19)    | 67 (105)|
+  | forest, first person | 14 (15)  | 32 (34)    | 40 (64) |
+  | forest, third person | 15 (18)  | 21 (19)    | 76 (98) |
+
+  (Default seed, medium, 640x360. Third person with a flashlight: the lower part of the picture is behind the person, out of the beam.)

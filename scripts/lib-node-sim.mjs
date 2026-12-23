@@ -4,7 +4,7 @@
 // run reliably on a crowded machine where headless browsers get killed for memory.
 // Usage: const S = nodeSim({seed:'ESC1', land:1, ai:0}); S.ev('G.me.pos'); S.step(30, {mz:1});
 import {nodeWorld} from './lib-node-world.mjs';
-export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1, rand} = {}) {
+export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters = 1, rand, wx = 0} = {}) {
   /* rand: a number makes Math.random repeatable (S.rand(n) starts it again) */
   const W = nodeWorld({seed: rand});
   const ev = W.ev;
@@ -14,6 +14,9 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
   for (let i = 0; i < monsters; i++) ents.push({id: 50 + i, mon: 1, ai: 1, name: 'M' + i});
   ev(`Net.id='me';LB.host=true;startMatch({seed:${JSON.stringify(seed)},opt:{land:${land}},solo:1,len:900,a:0,humans:1,ents:${JSON.stringify(ents)}});
     G.phase='play';G.host=1;window.__I={};0`);
+  /* a plain, dry night with some moon, so that tests of clothes, sight and hearing do not hang on the seed's weather
+     (wx: 1 for the night's own: test-weather, test-darkness) */
+  if (!wx) ev(`wxKeep();WX.force=1-.7/wxThick();/* SENSE.moon: .3 */WXN.force={r:0,w:.42,f:0,s:0,calm:0,shut:0,wet:0,hush:0,fl:0};0`);
   /* everyone else out of the way and idle unless asked for */
   if (!ai) ev(`G.ents.forEach(e=>{if(e!==G.me){e.pos=[e.pos[0]+300,0,e.pos[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=null}});0`);
   /* one host frame: input for me, the sim, then the rigs (as logic() does) */

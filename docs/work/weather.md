@@ -40,3 +40,39 @@
   lake, in heat sight and in the monster's sight. No streaks through roofs or the camera, no popping, no seams.
 - Phones: rain costs under 1 ms of GPU at low and allocates nothing per frame. Node test: the same seed gives the same weather, sound and sight follow it, calm
   spells come in most nights, nothing is wet under a roof.
+
+## How it is built (stream/sky)
+- `31b-weather-night.js`: the plan of a night (segments and calm spells) baked from the seed into one small table; `wxAt(t)` reads wind, rain, fog, storm, calm,
+  wetness, hush and lightning. `wxGust` (the same wave the trees use), `wxUnder` (roofs), and what the weather does: `wxEar`, `wxSee`, `wxHeat`, `wxHush`, `wxTorch`.
+  Everything else asks these. A new kind of weather is a new row in `WX_KINDS`.
+- `31c-weather-draw.js`: rain, drips, splashes and leaves are drawn from vertex ids (no buffers, nothing allocated per frame), wet ground, rings.
+- `31d-fog-mirror.js`: mist and what puddles mirror. `fogMap()` bakes, once a night, how high the ground or water stands and how much
+  mist gathers there (hollows, creeks, ponds); the composite walks each line of sight through that layer in 5, 8 or 10 steps
+  (low, medium, high), in drifting banks with clear lanes, so trunks go pale one behind the other. `mirror()` looks the mirrored ray
+  up in the finished picture for every pixel the ground marks as standing water (scene alpha 1 + how much), else the sky.
+- Roofs with holes: `CABIN_ROOF` (02-meshes) says which boards of a cabin's roof are missing; the mesh leaves out just those, and both
+  `wxUnder` (sound, torches, how wet people get) and the shader's `wxRoof` let rain in there, slanted by the wind. A torch carried
+  under the hole goes out like one in the open. Barns are whole.
+- What wet things look like: ground and boards darken and shine in patches, water runs down roofs in threads; leaves only darken a
+  little and carry drops (never a sheen over the whole card: that turned them into pale squares); people darken from the
+  shoulders down, their clothes cling and shine, drops run down skin and cloth (13-charshader `uRw`).
+- `31-weather.js` still owns clouds and moonlight; it takes how closed the sky is from the table.
+- Merge note for stream/wildlife: animals go quiet with `wxHush(p)`; keep both that and `wilHush` in `60-audio.js` audioTick.
+- Pictures under one kind of weather: set `WXN.force={r,w,f,wet,calm,fl}` (scripts/shots-weather.mjs).
+- Rain in the picture: many thin, half-clear streaks (31c WXD_VS), fewer in the creature's red sight. Wet ground shines and is darker;
+  puddles stand on flat, trodden ground with a dark muddy rim (30-render TFS `pd`) and mirror trunks, cabins, people, the sky and
+  every lamp and torch near them; rings on
+  puddles and lakes. Leaves torn loose in a strong wind; flames, smoke, cloth, waves and fog lean with the same gusts.
+- `wxKeep()` works the night's weather out from the setup's seed, length and Weather choice wherever the game runs (also in a
+  host's hidden window), so late joiners and a new host have it from the first moment (test-weather.mjs checks this).
+- Walking without a light, in every weather: see darkness.md, "Never too dark to walk".
+- Node tests of other things (lib-node-sim) run in a plain dry night with some moon; pass `wx: 1` for the night's own weather.
+- Reviewed in pictures: `node scripts/shots-weather.mjs out walk-,rain-,fog-,storm-,mon-` (Q=low W=844 H=390 for a phone;
+  PERF=1 prints frame times dry and in each weather).
+- A carried torch lasts about 95 s in a storm in the open, about three minutes in steady rain, for ever in a drizzle or under a roof (test-weather.mjs);
+  it can be lit again at any fire.
+- Does a storm tip the game? Only a first look: the same three seeds played by the AI for 12 minutes (six hunters, one creature), all Clear and all Storm.
+  Clear: 4 of 18 hunters left and no night lost; Storm: 7 of 18 left and one night lost, a light in hand 36% of the time against 49%. No sign that a
+  storm favours either side, but three nights each prove nothing: run more before changing `wxTorch` or `wxSee` for balance.
+- Cost against the version before mist, mirrors and roof gaps (processor time a frame, software renderer, 640x360): rain about 10 to 20% more, fog
+  up to 7% more, dry nights no clear change. Not measured on a real phone or laptop.
