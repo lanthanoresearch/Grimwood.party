@@ -172,12 +172,14 @@ function judge(L, l, S, save, turn = 0) {
     const ringed = q => [1, W, W + 1, W - 1].filter(d => look(q, d) && look(q, -d)).length > 1;
     /* is there cloth over the body at pixel q (body triangle t)? asked once per triangle */
     const over = (q, t) => { let r = seen.get(t); if (r == null) seen.set(t, r = overAt(L, S, bix, t, [F.u[q], F.v[q], 1 - F.u[q] - F.v[q]]) || faces(L, bix, t)); return r };
+    /* (an arm comes out from under a cape in its own sleeve, whole: along the cape's edge that sleeve is no body coming through) */
+    const sleeved = t => [0, 1, 2].every(n => armOf(HU.u8, bix[t + n]) && back(bix[t + n]) < .85);
     const kindOf = (q, e) => {
       const m = e.id == 2 ? L.kf : L.of, src = e.cloth ? L.of : bf;
       /* the outside of the cloth right behind it, and it is the cloth over that part (not a sleeve passing in front of a coat) */
       const same = e.nf < .09 && Math.hypot(m[e.v * 11] - src[e.i * 11], m[e.v * 11 + 1] - src[e.i * 11 + 1], m[e.v * 11 + 2] - src[e.i * 11 + 2]) < .12;
       /* (an inside seen first behind it means an opening is being looked into) */
-      return same && e.nf <= e.nb ? (e.cloth ? (e.nf < .03 && ringed(q) ? 'layer' : 0) : over(q, e.t) ? 0 : 'skin') : !e.cloth && e.deep && e.nf > .5 && e.nb > .5 && !over(q, e.t) ? 'edge' : 0;
+      return same && e.nf <= e.nb ? (e.cloth ? (e.nf < .03 && ringed(q) ? 'layer' : 0) : over(q, e.t) ? 0 : L.tent && sleeved(e.t) ? 'edge' : 'skin') : !e.cloth && e.deep && e.nf > .5 && e.nb > .5 && !over(q, e.t) ? 'edge' : 0;
     };
     for (const [q, e] of Q) {
       let kind = kindOf(q, e); const m = e.id == 2 ? L.kf : L.of, src = e.cloth ? L.of : bf;

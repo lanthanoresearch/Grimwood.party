@@ -100,7 +100,10 @@ void main(){
  /* clothing is cloth on both sides: its back is never the inside of a wound */
  if(uKind==1&&M>=16){gore=false;if(!gl_FrontFacing)Ng=-Ng;}
  /* looking in at a hem or a cuff past the end of the covered body (14d-cover): dark lining, not a wound */
- bool lin=uKind==0&&uCov>.5&&gore;if(lin){gore=false;Ng=-Ng;}
+ bool lin=uKind==0&&uCov>.5&&gore;
+ /* (an arm's far side is never looked at from within: held back under a cape, its near side can lie behind it, and one would
+    look into the sleeve as into a black pipe) */if(lin&&vL.x+vL.y>.5)discard;
+ if(lin){gore=false;Ng=-Ng;}
  /* a whole person has no open wound: an inside seen there (a tiny fold of the far, coarse body) is just more cloth */
  if(gore&&uKind==0&&uPart.x==0.&&uOnly<0.&&dot(uCut,vec4(1.))<.5){gore=false;Ng=-Ng;}
  vec3 N=Ng,gN=Ng;
