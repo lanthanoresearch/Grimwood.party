@@ -135,7 +135,7 @@ function presetCard(s, name) {
 }
 function presetLoad(p) {
   if (!LB.host) return;
-  const s = p.s || {};
+  const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;

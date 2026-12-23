@@ -17,6 +17,9 @@ const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers bre
 /* how much of everything (39c-amounts): a row for each amount under Advanced options, one for all of them beside the map */
 for (const [k, n] of AMTS) { const f = el('div', 'f'), g = el('div', 'seg'); g.id = 's_' + k; g.setAttribute('role', 'group'); g.setAttribute('aria-label', n); AMT_N.forEach((t, v) => { const b = el('button', null, t); b.dataset.v = v; g.append(b) }); f.append(el('span', null, n), g); $('amts').append(f) }
 const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => amtLv(o, k) == v) ? v : 'x' };
+/* a mix of the player's own (SET.mix) is kept while Few, Normal, Many or A lot is chosen, and Custom brings it back:
+   called before the amounts change */
+function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
 const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, kit: 0}};
 const SET = (() => {
@@ -289,7 +292,7 @@ function lobbyUI() {
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
   for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', c.mon || 1], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sKit', o.kit | 0], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sWx', o.wx | 0], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
-  { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); $('sAll').querySelector('[data-v=x]').hidden = v != 'x'; pressed('sAll', v) }
+  { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) }
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
@@ -399,8 +402,14 @@ $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET[k] = +v; if (k == 'mon') SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
-for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
-$('sAll').onclick = e => { const v = +segV(e); if (v && LB.host) { SET.opt = {...SET.opt}; for (const [k] of AMTS) SET.opt[k] = v; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { if (i.startsWith('s_')) mixKeep(); SET.opt = {...SET.opt, [k]: +v}; svL() } };
+$('sAll').onclick = e => {
+  const v = segV(e); if (!v || !LB.host) return;
+  const was = amtAll(amtUp({...SET.opt}));
+  /* Custom: the mix there was; with none yet, or on it already, the six amounts themselves */
+  if (v == 'x') { if (was != 'x' && SET.mix) { SET.opt = {...SET.opt, ...Object.fromEntries(AMTS.map(([k]) => [k, amtLv(SET.mix, k)]))}; svL() } else openAdv('amtsec'); return }
+  mixKeep(); SET.opt = {...SET.opt}; for (const [k] of AMTS) SET.opt[k] = +v; svL();
+};
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
@@ -1024,11 +1033,17 @@ function sameOpts(a, d) {
 function advReset() {
   if (!LB.host) return;
   const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
+  mixKeep(); delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
-function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
-function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }
+/* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
+function openAdv(at) {
+  const from = at && document.activeElement, s = at && $(at); $('adv').hidden = false; openAdv.from = from && $('hostOnly').contains(from) ? from : null;
+  $('advO').scrollTop = 0; for (const x of $('advO').querySelectorAll('.here')) x.classList.remove('here');
+  if (s) { s.scrollIntoView({block: 'start'}); s.classList.add('here') }
+  if (DEV != 'touch') setTimeout(() => (s && s.querySelector('button[aria-pressed=true],button') || $('bAdvX')).focus({preventScroll: true}), 30);
+}
+function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) (openAdv.from || $('bAdv')).focus({preventScroll: true}) }
 /* the rest about the monster folds out in its own section */
 $('bMon').onclick = () => { const v = $('monMore').hidden; $('monMore').hidden = !v; $('bMon').setAttribute('aria-expanded', v) };
-$('bAdv').onclick = openAdv;
+$('bAdv').onclick = () => openAdv();
 $('bInv').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;

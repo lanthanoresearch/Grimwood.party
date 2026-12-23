@@ -116,6 +116,8 @@
 @container osec (min-width:320px){#amts .f{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#amts .f>span{font-size:13px;gap:5px}.lopts .amth>span:empty{display:block}}
 @container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}@container osec (max-width:380px){.amtw{font-size:12px}}
 #amts .tl>button::after{width:14px;height:14px;background-size:10px}
+/* the part of Advanced options somebody came for (openAdv) */
+#advO>.here{animation:mownIn 1.4s var(--ease)}
 #gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
 .solo .fr,#lobby:not(.solo) .al{display:none}
