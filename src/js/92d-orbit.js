@@ -30,7 +30,7 @@ function orbSee(S, fly) {
   const a = S.a, W = S.e && S.e.rig && S.e.rig.w, k = S.e && S.e.mon ? 1.8 : 1, inn = fly && enIn(a[0], a[2]), d = OC.c;
   const lie = S.lying && W && W.pel ? ORB_BODY.map(q => W[q]).filter(Boolean) : null;
   if (lie && S.e.mon) lie.push(mix3(W.pel, W.knL, .5), mix3(W.pel, W.knR, .5), mix3(W.che, W.haL, .5), mix3(W.che, W.haR, .5));
-  CAMV.see = {p: [a[0], a[1], a[2], (fly ? lerp(.95, 4.2, smooth(4, 34, d)) : .95) * k], k: [fly ? inn ? 2.6 : .7 : .4 * k, fly ? inn ? 2.4 : .9 : 0, terrainH(a[0], a[2]) + .3], lie, meter: 0};
+  CAMV.see = {p: [a[0], a[1], a[2], (fly ? lerp(.95, 4.2, smooth(4, 34, d)) : .95) * k], k: [fly ? inn ? 2.6 : .7 : (S.e && S.e.torn ? .9 : .4) * k, fly ? inn ? 2.4 : .9 : 0, terrainH(a[0], a[2]) + .3], lie, meter: 0};
 }
 /* is there room for the camera from a, looking along D, up to d away? How far it can stand */
 function orbRoom(a, D, d) {
@@ -47,6 +47,8 @@ function orbBest(S, y0, d, p, drop) {
     const y = Y[i], D = orbDir(y, p), r = R[i];
     let sc = r / d * 4 - abs(wrapA(y - y0)) * .22 + (R[(i + 1) % n] + R[(i + n - 1) % n]) / d * .5;
     if (sc < bs - 1.6) continue;
+    /* their head and hips in sight, not only the middle of them: nothing (a post, a trunk) right before either */
+    const W = S.lying && S.e && S.e.rig && S.e.rig.w; if (W && W.pel) for (const b of [W.hea, W.pel]) if (b) { const q = [b[0], b[1] + .22, b[2]]; sc -= (1 - sweep(q, madd(S.a, D, -r), .07)) * 2.2 }
     /* and room to come down through, for a camera arriving from above */
     if (drop) sc += sweep(madd(S.a, D, -r * .9), madd(S.a, orbDir(y, -.95), -12), .25) * 1.1;
     /* nobody else standing in the way */

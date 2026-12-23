@@ -62,6 +62,10 @@ for (const w of ['mleft', 'away']) {
     const q = await E(`['bAgain','bLobby','bMenu','et','tbl'].map(i=>{const r=$(i).getBoundingClientRect();return[i,Math.round(r.top),Math.round(r.bottom),Math.round(r.height)]})`);
     const c = await E(`[...document.querySelectorAll('#tbl .rwf')].filter(w=>{const s=w.querySelector('.ra span'),a=w.querySelector('.rwfa');if(!s||!a)return false;const g=document.createRange();g.selectNodeContents(s);const t=g.getBoundingClientRect(),r=a.getBoundingClientRect();return t.right>r.left+1&&t.bottom>r.top+3}).map(w=>w.innerText)`);
     ok(!c.length, `results (${w}), ${W}x${H}: no button over how someone ended`, c);
+    /* the marks and their names stay off the heading, the list and the date's line is whole */
+    const m = await E(`(()=>{const R=e=>e.getBoundingClientRect(),T=['ek','et','es','ewho'].map(i=>$(i)).filter(e=>e&&!e.hidden).map(e=>{const g=document.createRange();g.selectNodeContents(e);return R(g)}).concat(R($('tbl'))),L=[];for(const b of document.querySelectorAll('.enm'))for(const e of [b.querySelector('svg'),b.querySelector('span')]){if(getComputedStyle(e).visibility=='hidden')continue;const q=R(e);if(T.some(t=>q.left<t.right-1&&q.right>t.left+1&&q.top<t.bottom-1&&q.bottom>t.top+1))L.push(b.innerText)}return L})()`);
+    ok(!m.length, `results (${w}), ${W}x${H}: no mark over the words or the list`, m);
+    ok(await E(`$('ek').scrollWidth<=$('ek').clientWidth+1`), `results (${w}), ${W}x${H}: the date fits on its line`);
     ok(q.every(x => x[1] >= 0 && x[2] <= H - 8) && q[4][3] > 80, `results (${w}), ${W}x${H}: everything on the screen, with a margin`, q);
   }
 }

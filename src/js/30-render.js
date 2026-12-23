@@ -86,7 +86,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5;vec2 u=vU+(fo?0.:
 #endif
 }`;
 const TVS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=3)in vec4 aE;uniform mat4 uVP;uniform vec3 uCam;uniform float uFar;out vec3 vP,vN;out float vAO;void main(){vec3 P=aP;vAO=uFar>0.?1.:aE.x;if(uFar>0.){float d=distance(P.xz,uCam.xz);P.y-=1.5+26.*(1.-smoothstep(uFar,uFar+60.,d));}vP=P;vN=aN;gl_Position=uVP*vec4(P,1.);}`;
-const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW;uniform vec4 uBl[8];uniform vec4 uPth[12];${LIT}
+const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW,uFlat;uniform vec4 uBl[8];uniform vec4 uPth[12];${LIT}
 void main(){
 #ifndef DEPTH
  vec3 G=normalize(vN);vec2 p=vP.xz;vec3 a=texture(uNo,p*.0137).rgb,b=texture(uNo,p*.061).rgb;float D=distance(vP,uCam);
@@ -102,6 +102,7 @@ void main(){
   A=mix(A,dg.rgb*dg.rgb*vec3(1.25,1.15,1.05)*(.8+.4*b.r),tr*.85);A=mix(A,gv.rgb*gv.rgb*.85,rd);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)*.8),rd));R=mix(R,.8,max(tr,rd));ao=mix(ao,gn.a,rd);
   /* river beds and gravel bars (mask G above .5: 35-rivers) */float gk=smoothstep(.15,.55,bd+(b.g-.5)*.45+(gn.b-.5)*.3)*(1.-wr);A=mix(A,gv.rgb*gv.rgb*vec3(.95,.9,.82)*(.75+.5*a.r),gk);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)),gk));ao=mix(ao,gn.a,gk);
   A*=mix(1.,.5,wt);R=mix(R,.22,wt);sp=mix(sp,.2,wt);}
+ if(uFlat>.5){o=vec4(sqrt(A),1.);return;}/* only its colour: the map of the night (92b) */
  ao*=vAO;
  for(int i=0;i<8;i++){if(uBl[i].w<=0.)continue;vec3 d=vP-uBl[i].xyz;float q=length(d.xz)+(b.r-.5)*.9+(n.b-.5)*.5;float k=smoothstep(uBl[i].w,uBl[i].w*.6,q)*step(abs(d.y),2.);A=mix(A,vec3(.034,.0024,.0018)*(.5+n.b),k*.93);R=mix(R,.26,k);sp=mix(sp,.12,k);}
  o=vec4(lit(vP,N,G,A,R,ao,0.,sp),1.);
@@ -227,7 +228,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  const bk=env.lightD===env.moonD;fenced('bake',bakeTick,cam,S.warm);
  /* batches */
  iN=0;const B=[];const list=(m,f,o={})=>{const a=iN;f();if(iN>a)B.push({m,o:a,n:iN-a,...o})};
- const N4=()=>SP.map(()=>[]),t0=N4(),t1=N4(),ts=N4(),im=[],l0=Q.l0*Q.l0,l1=Q.l1*Q.l1;const tp=S.tLight?S.tLight.p:null,tr=N4();
+ const N4=()=>SP.map(()=>[]),t0=N4(),t1=N4(),ts=N4(),im=[],l0=Q.l0*Q.l0,l1=(S.l1||Q.l1)**2;/* (S.l1: how far real trees stand when a flight looks down on them, 92e) */const tp=S.tLight?S.tLight.p:null,tr=N4();
  for(const c of vis)for(const t of c.trees){const dx=t.x-cam[0],dz=t.z-cam[2],d=dx*dx+dz*dz;if(d>l1)im.push(t);else{if(!inFr(fr,t.x,t.y+t.H*.5,t.z,t.H*.55+1))continue;(d<l0?t0:t1)[t.sp].push(t)}}
  for(const c of near)for(const t of c.trees){if(!bk&&hypot(t.x-sunFoc[0],t.z-sunFoc[2])<62)ts[t.sp].push(t);if(tp&&hypot(t.x-tp[0],t.z-tp[2])<(S.tLight.d?36:27))tr[t.sp].push(t)}
  const pt=a=>()=>{for(const t of a)push(t.x,t.y,t.z,1,qTree(t),t.s,t.s,t.s,frac(t.a*3.1))};

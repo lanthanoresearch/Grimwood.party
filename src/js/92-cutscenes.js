@@ -94,7 +94,7 @@ function startRise() {
     if (rimDist(p[0], p[2]) > -12) sc -= 5;
     if (sc > bs) { bs = sc; best = p }
   }
-  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, live: live.length, shown: 0});
+  Object.assign(RISE, {t: 0, hold: 0, subj, C, cam0: best, mon, live: live.length, shown: 0});
   for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
@@ -105,7 +105,7 @@ function startRise() {
 }
 function riseCam(dt) {
   const s = RISE; s.t += dt; const t = s.t;
-  if (t > 3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
+  if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
   fenced('birds', endBirds, t > 5 ? dt : 0);
   /* the sky warms and the sun climbs out of the trees */
   const u = smooth(0, 9, t);
@@ -138,6 +138,8 @@ function riseCam(dt) {
   if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
   if (t > RISEL - 1.6) capHide();
   skipBtn(t < RISEL - 1, () => { s.t = max(s.t, RISEL - 1) });
+  /* skipped before the map was drawn: a moment more in the dark, not an empty map */
+  if (t >= RISEL && !NMAP.land && (s.hold = (s.hold || 0) + dt) < 1.8) return {cam, D, fov: .42, foc: s.subj[0], fade: 0};
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false); return endStage(dt) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
@@ -188,22 +190,26 @@ function showEnd() { if (G.phase == 'rise' || G.phase == 'res') return; startRis
 /* The results: the night as it ended (92c-night-kept), seen from its map first (92e-end-screen). A night that has just
    ended is still all there and is not touched; one from the history (or one this page was not in, KEPT.guest) is made
    again from its seed and its record. */
+/* the heading: when it was, who won, one line. n: how short the date is said, 0 to 3 (92e takes what fits on one line) */
+function resWords(R, n = 0) {
+  const w = n ? 'short' : 'long', D = {day: 'numeric', month: w}; if (n < 2) D.weekday = w;
+  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, D) + ' · ' + clk(R.t) + (R.len && n < 3 ? ' of ' + clk(R.len) : '') + (R.md && R.md.m && MODES[R.md.m] ? ' · ' + MODES[R.md.m].n : '');
+  $('et').textContent = riseHead(R); $('es').textContent = riseLine(R);
+}
 function resScene(R, hist) {
   RS.R = R; RS.f = -1; RS.hist = hist; RS.T = null;
   G.phase = 'res'; G.me = null; G.winner = null;
   if (hist || KEPT.guest) {
     const K = KEPT.guest || keptLoad(R), code = R.seed || 'DUSK7';
     loadWorld(code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
+    WIL.g = []; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
     keptBuild(R, K); KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
   } else {
     if (G.R !== R || KEPT.at != R.at) { G.R = R; keptStart() }   // (straight here without a sunrise)
     for (const e of G.ents) if (!e.out && alive(e) && e.end) { e.pos = [...e.end.p]; keptStand(e, e.end.y) }
   }
   /* words */
-  const s = R.P.filter(p => p.ok).length;
-  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + clk(R.t) + (R.len ? ' of ' + clk(R.len) : '') + (R.md && R.md.m && MODES[R.md.m] ? ' · ' + MODES[R.md.m].n : '');
-  $('et').textContent = riseHead(R);
-  $('es').textContent = riseLine(R);
+  resWords(R);
   endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok, aw) => {
@@ -217,7 +223,7 @@ function resScene(R, hist) {
   R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), monFate(m), monStats(m), 1, m.id == R.me, m.ok, m.aw));
   if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
   $('end').dataset.w = R.w;
-  show('end'); endOpen(R, hist);
+  show('end'); t.scrollTop = 0; endOpen(R, hist);
 }
 function resStage(dt) {
   endLight_();   // full morning (92e): bright enough under the trees to see everyone

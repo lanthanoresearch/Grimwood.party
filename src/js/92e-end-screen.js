@@ -9,7 +9,10 @@ const EN = {mode: '', L: [], hi: -1, at: -1, V: null, key: '', cover: 0, peek: 0
 const EN_FOV = .5;
 const enUp = () => innerWidth / innerHeight < .8, enHy = () => EN_FOV * (innerWidth < innerHeight ? 1.18 : 1);
 /* how far above the ground the drawn map gives way to the real woods: where this quality still draws real trees */
-const enHand = () => [Q.l1 * .5, Q.l1 * .92];
+const enHand = () => { const l = max(Q.l1, EN_TREES); return [l * .5, l * .92] };
+/* (on low the woods are real for only a few steps: from the air, where few of them are in the picture, they are real as far
+   as this, or the drawing would have to be shown from below the treetops) */
+const EN_TREES = 80, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(Q.l1, EN_TREES) : 0;
 
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
@@ -47,26 +50,38 @@ function endPlaces() {
 /* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
 function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
 /* the results are gone: nothing of the map stays in memory */
-function endShut() { if (!EN.R) return; EN.R = null; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+function endShut() { if (!EN.R) return; EN.R = null; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
 function endFree() {
   const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
-  const st = $('end').style, short = H < 500;
-  if (enUp()) { const top = round(clamp(H * .16, 104, 150)), bot = round(H * .4); st.setProperty('--enh', top + 'px'); st.setProperty('--enb', bot + 'px'); return {x: 10, y: top + t, w: W - 20, h: H - top - t - bot - b - 8} }
+  const st = document.documentElement.style, short = H < 500;
+  if (enUp()) { const top = max(92, ceil(endHead(EN.R || G.R)) + 12 - t), bot = round(H * .4); st.setProperty('--enh', top + 'px'); st.setProperty('--enb', bot + 'px'); return {x: 10, y: top + t, w: W - 20, h: H - top - t - bot - b - 8} }
   const p = round(short ? clamp(W * .45, 322, 420) : clamp(W * .36, 380, 500)); st.setProperty('--enp', p + 'px');
   return {x: 14 + l, y: 14 + t, w: W - p - 28 - l - r, h: H - 28 - t - b};
 }
+/* where the heading ends, as it really is on this screen: how many lines it takes depends on the night, the words and the font.
+   While the sun still comes up the results are laid out unseen for it. The date takes the short form where the long one would
+   not fit on its line */
+function endHead(R) {
+  const E = $('end'), W = innerWidth, off = E.hidden, k = [R && R.at, W, innerHeight, off].join(); if (!R || off && EN.hk == k) return EN.hy || 0;
+  if (off) { E.style.visibility = 'hidden'; E.hidden = false; resWords(R) }
+  mwTick(); endDate(R); const b = $('ewho'), e = b && !b.hidden ? b : $('es'); EN.hk = k; EN.hy = e.offsetTop + e.offsetHeight;
+  if (off) { E.hidden = true; E.style.visibility = '' }
+  return EN.hy;
+}
+function endDate(R) { const e = $('ek'); for (let n = 0; n < 4; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
 /* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
 function endLand(R) {
   const W = innerWidth, H = innerHeight, F = endFree(), key = [R.at, W, H, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
-  EN.key = key; NMAP.land = null; const V = EN.V = nmView(R, F, W, H), lo = Q === QUAL.low;
+  EN.key = key; if (EN.at_ != R.at) { EN.at_ = R.at; NMAP.land = null }   // (another size of the same night: the old drawing stays until the new one is there)
+  const V = EN.V = nmView(R, F, W, H), lo = Q === QUAL.low;
   const q = min(lo ? 1 : min(devicePixelRatio || 1, 1.5), sqrt((lo ? 1e6 : 2.4e6) / (W * H * (1 + 2 * NM_OVER) ** 2))), sw = round(W * (1 + 2 * NM_OVER) * q), sh = round(H * (1 + 2 * NM_OVER) * q);
-  EN.sw = sw; EN.sh = sh; nmLand(V, lo ? 300 : 440, sw, sh, cv => { if (EN.key != key) return; NMAP.land = cv; NMAP.at = T0; if (EN.R) { endDraw(); $('enM').classList.add('in') } });
+  EN.sw = sw; EN.sh = sh; nmLand(V, lo ? 300 : 440, sw, sh, cv => { if (EN.key != key) return; NMAP.land = cv; NMAP.lv = V; NMAP.at = T0; if (EN.R) { endDraw(); $('enM').classList.add('in') } });
 }
 function endLayout(first) {
-  const R = EN.R; if (!R) return; endLand(R);
+  const R = EN.R; if (!R) return; endDate(R); endLand(R);
   const V = EN.V, F = V.F, up = enUp(), C = $('enM'), L = EN.L.filter(q => q.mk && q.at);
   if (C.width != EN.sw || C.height != EN.sh) { C.width = EN.sw; C.height = EN.sh } C.style.width = V.W * (1 + 2 * NM_OVER) + 'px'; C.style.height = V.H * (1 + 2 * NM_OVER) + 'px'; C.classList.toggle('in', !!NMAP.land);
   for (const q of L) { q.sx = clamp(V.X(q.at[0]), F.x, F.x + F.w); q.sy = clamp(V.Y(q.at[1]), F.y, F.y + F.h) }
@@ -134,26 +149,29 @@ function endStep(n) {
 function endMode(m) {
   EN.mode = m; const E = $('end').classList; E.toggle('fly', m == 'fly'); E.toggle('look', m == 'look' || m == 'fly' && EN.at >= 0); $('enL').hidden = !(m == 'look' || m == 'fly' && EN.at >= 0);
   const many = EN.L.filter(enCan).length > 1; $('enP').hidden = $('enN').hidden = !(many && (m == 'look' || m == 'fly' && EN.at >= 0)); $('enB').hidden = $('enL').hidden;
+  if (!$('enL').hidden) endFit();
   if (m != 'map' && document.activeElement && $('end').contains(document.activeElement) && !$('enL').contains(document.activeElement) && !document.activeElement.closest('.row')) document.activeElement.blur();
 }
 /* who it is, how it went for them and a few numbers, in one quiet line. Their name opens their profile (95-friends' buttons on the row) */
 function endWho(q) {
   const N = $('enW'), P = q.row && q.row.closest('.rwf'), pb = P && P.querySelector('.rwp'), R = EN.R, f = q.mon ? monFate(q.p) : fate(q.p, R);
   N.textContent = q.name + (q.p.id == R.me ? ' (you)' : ''); N.style.setProperty('--c', q.col); N.disabled = !pb; N.onclick = () => { const b = q.row && q.row.closest('.rwf'), x = b && b.querySelector('.rwp'); x && x.click() };
-  $('enT').textContent = [f, ...(q.mon ? monStats(q.p) : resStats(q.p)).filter(s => s[1]).slice(0, enUp() ? 2 : 3).map(s => s[0] + ' ' + s[1])].join('  ·  ');
+  EN.say = [f, ...(q.mon ? monStats(q.p) : resStats(q.p)).filter(s => s[1]).slice(0, enUp() ? 2 : 3).map(s => s[0] + ' ' + s[1])]; endFit();
 }
+/* (as many of the numbers as fit on the line) */
+function endFit() { const E = $('enT'), L = EN.say || []; for (let n = L.length; n > 0; n--) { E.textContent = L.slice(0, n).join('  ·  '); if (E.offsetHeight < 30) break } }
 /* less motion: a short fade instead of the flight */
 function endBlink(f) { EN.cut = {t: 0, f} }
 
 /* ---------- the ground close to somebody, drawn finer ----------
    The map of a whole night is a few metres to a pixel: coming down (or crossing from one to the other) it would be a blur
-   before the real woods take over. So the 170 m round whoever is flown to are drawn again, sharp, and laid over it. */
-const EN_NEAR = 170;
+   before the real woods take over. So the 300 m round whoever is flown to are drawn again, sharp, and laid over it. */
+const EN_NEAR = 300;
 function endNear(q) {
   if (!q || !q.at || S_calm() || q.near) return;
-  const n = q.near = {off: 0, x: q.at[0] - EN_NEAR / 2, z: q.at[1] - EN_NEAR / 2}, px = Q === QUAL.low ? 560 : 900, V = {x0: n.x, z0: n.z, w: EN_NEAR, h: EN_NEAR};
+  const n = q.near = {off: 0, x: q.at[0] - EN_NEAR / 2, z: q.at[1] - EN_NEAR / 2}, px = Q === QUAL.low ? 960 : 1400, V = {x0: n.x, z0: n.z, w: EN_NEAR, h: EN_NEAR};
   EN.near.push(q); while (EN.near.length > 4) { const o = EN.near.find(o => o !== q && o.i != EN.at && o.i != EN.from) || EN.near[0]; EN.near.splice(EN.near.indexOf(o), 1); endFar(o) }
-  nmLand(V, 90, px, px, cv => {
+  nmLand(V, 130, px, px, cv => {
     const c = cv.getContext('2d'), k = px / EN_NEAR; nmPlaces(c, (x, z) => [(x - n.x) * k, (z - n.z) * k], k, 1);
     const g = c.createRadialGradient(px / 2, px / 2, px * .3, px / 2, px / 2, px * .5); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, px, px);
@@ -226,6 +244,8 @@ function endWarmNow() { const q = EN.L[EN.at]; if (q && q.e) endReady(q, 40) }
 
 /* ---------- hands on it ---------- */
 addEventListener('resize', () => { if (EN.R && EN.V) endLayout() });
+/* the heading got another line (its font came late, the chat's buttons took their room): the map makes way for it */
+if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!EN.R || !EN.V || EN.mode != 'map' || $('end').hidden) return; endDate(EN.R); if (enUp() && abs(endHead(EN.R) + 12 - EN.V.F.y) > 5) endLayout() }); for (const i of ['ek', 'et', 'es']) o.observe($(i)) }
 { const E = $('end'), bg = t => t === E || t === $('enM') || t === $('enK') || t === $('enG') || t === $('enL');
   E.addEventListener('pointerdown', e => {
     if (!bg(e.target)) return; orbPinch.down(e); if (EN.mode == 'map') { endHi(-1); return }
