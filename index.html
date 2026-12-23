@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="8f041d698438">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="35d601349ac1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1512,14 +1512,10 @@ body:has(#pause:not([hidden])) #chF{display:none}
 #mwC{position:fixed;left:0;right:0;bottom:calc(6vh + var(--sb));z-index:4;pointer-events:none;text-align:center;opacity:0;transform:translateY(10px);transition:opacity 1.4s ease,transform 2.4s cubic-bezier(.2,.7,.2,1);text-shadow:0 2px 3px rgba(0,0,0,.8),0 0 40px rgba(0,0,0,.9)}
 #mwC.on{opacity:1;transform:none}
 #mwC::before{content:'';position:absolute;left:50%;top:50%;width:min(900px,96vw);height:240%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(3,4,4,.62),rgba(3,4,4,.3) 55%,transparent);z-index:-1}
-.mwe{margin:0 0 12px;font:600 clamp(12px,1.25vw,16px)/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:#f3a26c}
-.mwn{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,3vw,40px);flex-wrap:wrap;padding:0 20px}
-.mwp{display:grid;gap:6px}
-.mwp b{font:400 clamp(34px,5.4vw,68px)/1 var(--serif);color:var(--ink);letter-spacing:-.01em}
-.mwp small{font:italic 400 clamp(15px,1.7vw,20px)/1.2 var(--sans);color:var(--dim)}
-.mwp.friend small{color:#e9b98a}.mwp.ai b{color:#cfd6d2}
-.mwand{font:italic 400 clamp(18px,2.2vw,26px)/1 var(--serif);color:var(--dim);padding-bottom:clamp(26px,3.4vw,36px)}
-@media (max-height:500px){#mwC{bottom:calc(5vh + var(--sb))}.mwp b{font-size:clamp(26px,9vh,44px)}.mwe{margin-bottom:6px}.mwho{margin-top:6px;font-size:13px}}
+.mwt{margin:0;padding:0 20px;font:400 clamp(34px,5.4vw,68px)/1.05 var(--serif);color:var(--ink);letter-spacing:-.01em;text-wrap:balance}
+.mws{margin:14px 0 0;padding:0 20px;font:400 clamp(16px,1.8vw,22px)/1.3 var(--sans);color:var(--dim);text-wrap:balance}
+.mws b{font-weight:600;color:#f3a26c}.mws i{font-style:normal}
+@media (max-height:500px){#mwC{bottom:calc(5vh + var(--sb))}.mwt{font-size:clamp(26px,9vh,44px)}.mws{margin-top:6px}.mwho{margin-top:6px;font-size:13px}}
 html.calm #mwC{transition:opacity .4s}
 /* phones held sideways: the results panel is a grid of fixed rows (phone.css); the line gets a row of its own */
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}#ewho{margin:0}}
@@ -17723,13 +17719,17 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-22d', date: '2026-12-22', title: 'A clearer start', items: [
+    'The night now opens with what you have to do, and who the monster is right under it.',
+    'The lobby, pause screen and results say who the monster is in a word or two.'
+  ]},
   {id: '2026-12-22c', date: '2026-12-22', title: 'An old phone in your hand', items: [
     'Text chat in a night is now a worn old phone your character holds up. Walk with it, run with it: the game never stops, and it shakes when you do.',
     'A new message lifts the phone into view for a moment. On a phone or tablet it stays clear of your buttons.',
     'Careful: its screen is a small light, and the monster can see it. Your friends can see you holding it too.',
     'Messages from friends come in on the same phone during a night.',
     'The monster never chats or talks, and it cannot read or hear the hunters. It roars, and that is all.',
-    'Everyone is told who the monster is, a friend, a stranger or the AI: in the lobby, at sunset, on the pause screen and in the results.'
+    'Everyone is told who the monster is.'
   ]},
   {id: '2026-12-22b', date: '2026-12-22', title: 'Talk in the woods, and no more freezes', items: [
     'Voice chat that sounds like the woods: people fade with distance, sound muffled through walls and echo inside. Keep your own voice, or use a default male or female one.',
@@ -18892,11 +18892,11 @@ async function vTest() {
 }
 setInterval(chatButtons, 500);
 /* ===== Who plays the monster tonight (owner msg 94) =====
-   Everyone in a game is told who plays each monster: "The monster tonight: Mara (your friend)", "The monster tonight:
-   a stranger, Kestrel", "The monster tonight is played by the game (AI)"; with two monsters both are named.
+   Everyone in a game is told who plays each monster, as a short label: "Monster: Mara", "Monster: AI"; with two
+   monsters both are named.
    - The lobby roster says it as soon as it is decided (the host, picked people or the AI; Random is drawn when the
      night starts): mwLobbyLine(), called once at the end of lobbyUI (94-play-flow).
-   - The sunset: a title card while the sun goes down. Someone who joins mid-night gets the same card.
+   - The sunset: a card while the sun goes down: what the game is, big, and who the monster is under it (msg 110). Someone who joins mid-night gets the same card.
    - The pause screen and the results say it too.
    Every entity with e.mon counts as a monster (any kind). Friends come from the friends list (95-friends). */
 const MW = {mid: '', card: 0, cardAt: 0, last: null, pk: '', ek: ''};
@@ -18936,20 +18936,20 @@ function mwLobby() {
   for (let i = 0; i < ai; i++) L.push({k: 'ai'});
   return L;
 }
-/* the sentence, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note. Its text is the sentence. */
+/* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note (owner msg 110: say what it
+   is, never how it works): "Monster: Mara", "Monster: AI", "Monsters: you and Mara", "You are the monster" */
 function mwParts(L) {
-  const two = Array.isArray(L) && L.length > 1;
-  if (L == 'pick') return [['', 'The host picks who is the monster.']];
-  if (!L || !L.length) return [['', two || (LB.host ? SET : LB.cfg || {}).mon > 1 ? 'The monsters tonight are drawn at random when the night starts.' : 'The monster tonight is drawn at random when the night starts.']];
-  if (L.every(x => x.k == 'ai')) return [['', two ? 'The monsters tonight are both played by the game ' : 'The monster tonight is played by the game '], ['b', '(AI)'], ['', '.']];
-  if (!two && L[0].k == 'you') return [['', 'You are the monster tonight.']];
-  const P = [['', two ? 'The monsters tonight: ' : 'The monster tonight: ']];
+  const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && (LB.host ? SET : LB.cfg || {}).mon > 1);
+  const H = ['', one ? 'Monster: ' : 'Monsters: '];
+  if (L == 'pick') return [H, ['b', 'the host picks']];
+  if (!L || !L.length) return [H, ['b', 'random']];
+  if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
+  if (!two && L[0].k == 'you') return [['', 'You are the monster']];
+  const P = [H];
   L.forEach((x, i) => {
     if (i) P.push(['', ' and ']);
-    if (x.k == 'you') P.push(['b', 'you']);
-    else if (x.k == 'friend') P.push(['b', x.n], ['i', x.away ? ' (your friend, away)' : ' (your friend)']);
-    else if (x.k == 'stranger') P.push(['i', 'a stranger, '], ['b', x.n], ...(x.away ? [['i', ' (away)']] : []));
-    else P.push(['', 'the game '], ['b', '(AI)']);
+    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.n]);
+    if (x.away) P.push(['i', ' (away)']);
   });
   return P;
 }
@@ -18973,22 +18973,21 @@ function mwLobbyLine() {
 /* ---------- the sunset card (and the same for someone who joins mid-night) ---------- */
 {
   const C = el('div', 'mwc'); C.id = 'mwC'; C.hidden = true; C.setAttribute('role', 'status'); C.setAttribute('aria-live', 'polite');
-  C.innerHTML = '<p class="mwe" id="mwCE"></p><div class="mwn" id="mwCN"></div>';
+  C.innerHTML = '<p class="mwt" id="mwCE"></p><p class="mws" id="mwCN"></p>';
   document.body.append(C);
 }
-/* the card: the eyebrow, then each monster's name big with who they are to you underneath */
+/* what tonight's game is, in a few words: the big line of the card */
+function mwGame() {
+  const m = G.setup && typeof MODES != 'undefined' && typeof modeId == 'function' ? modeId() : 'classic';
+  if (m != 'classic') return MODES[m].n;
+  if (G.me && G.me.mon) return 'Hunt them all down';
+  return G.inf ? 'Last one standing' : 'Survive until dawn';
+}
+/* the card: what the game is, big; under it, who the monster is */
 function mwCardFill(L) {
-  const two = L.length > 1, N = $('mwCN');
-  $('mwCE').textContent = L.length == 1 && L[0].k == 'you' ? 'Tonight' : two ? 'The monsters tonight' : 'The monster tonight';
-  N.textContent = '';
-  L.forEach((x, i) => {
-    if (i) N.append(el('span', 'mwand', 'and'));
-    const d = el('div', 'mwp ' + x.k);
-    d.append(el('b', null, x.k == 'you' ? two ? 'You' : 'You are the monster' : x.k == 'ai' ? 'The game' : x.n),
-      el('small', null, x.k == 'you' ? two ? 'the monster' : 'hunt them down before dawn' : (x.k == 'friend' ? 'your friend' : x.k == 'stranger' ? 'a stranger' : 'played by the game (AI)') + (x.away ? ', away' : '')));
-    N.append(d);
-  });
-  $('mwC').setAttribute('aria-label', mwText(L));
+  $('mwCE').textContent = mwGame();
+  mwWrite($('mwCN'), L);
+  $('mwC').setAttribute('aria-label', mwGame() + '. ' + mwText(L));
 }
 function mwCard(on) {
   const C = $('mwC'); if (!C) return;
@@ -19009,7 +19008,7 @@ function mwTick() {
     if (L.length) MW.last = L;
     /* a new night: the card during the sunset; joined mid-night: the card for a few seconds once you are in */
     if (G.setup.mid != MW.mid) { MW.mid = G.setup.mid; MW.card = G.phase == 'cut' ? 1 : 2; MW.cardAt = performance.now() }
-    const k = JSON.stringify(L);
+    const k = JSON.stringify(L) + mwGame();
     if (k != MW.ck) { MW.ck = k; if (L.length) mwCardFill(L) }
     let show = false;
     if (MW.card == 1) show = G.phase == 'cut' && G.ct > 3 && G.ct < 10.2;
