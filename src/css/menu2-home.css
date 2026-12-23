@@ -50,6 +50,14 @@
 .mshare{grid-column:1/-1;grid-row:3;pointer-events:auto;justify-content:center;width:100%;min-height:clamp(50px,8.4vh,68px);font-size:clamp(21px,3.2vh,26px);animation:up .9s .24s var(--ease) both}
 @media (min-aspect-ratio:4/5){ #mHome{grid-template-columns:min(var(--mw),100%) minmax(0,1fr)} }
 
+/* ---------- big screens: the same, a size up ---------- */
+@media (min-width:1500px) and (min-height:960px){
+ #mHome{--mg:12px;--mw:440px}
+ .tagline{font-size:24px}.mby .byline{font-size:15px}.mstat{font-size:15px}
+ .mb{font-size:25px;min-height:66px;gap:17px;padding:0 24px}.mb small{font-size:16px}.mb svg,.mt svg{width:27px;height:27px}
+ .mb.big{min-height:92px;font-size:40px;padding:0 24px}.mb.big svg{width:29px;height:29px}
+ .mt{min-height:100px;font-size:21px}.mshare{min-height:74px;font-size:28px}
+}
 /* ---------- phones held sideways: the title and the two ways to play on the left, the rest on the right ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #mHome{--mg:8px;--mr:9px;--mp:clamp(14px,2.6vw,28px);grid-template-columns:minmax(0,30fr) minmax(0,20fr) minmax(0,30fr);grid-template-rows:auto minmax(0,1fr) auto;row-gap:8px;
@@ -69,9 +77,9 @@
 }
 /* ---------- phones held upright: everything under your character, the tiles in one row ---------- */
 @media (max-aspect-ratio:4/5){
- #mHome{--mw:100%;--mp:clamp(14px,4.6vw,36px);grid-template-columns:minmax(0,1fr);row-gap:var(--mg);background:linear-gradient(180deg,rgba(3,5,4,.72),transparent 27%,transparent 50%,rgba(3,5,4,.86) 76%);padding-top:calc(clamp(16px,3vh,26px) + var(--st));padding-bottom:calc(clamp(12px,2vh,22px) + var(--sb))}
+ #mHome{--mw:100%;--mp:clamp(14px,4.6vw,36px);grid-template-columns:minmax(0,1fr);row-gap:var(--mg);background:linear-gradient(180deg,rgba(3,5,4,.8),rgba(3,5,4,.62) 24%,transparent 34%,transparent 50%,rgba(3,5,4,.86) 76%);padding-top:calc(clamp(16px,3vh,26px) + var(--st));padding-bottom:calc(clamp(12px,2vh,22px) + var(--sb))}
  #mHome h1{font-size:clamp(50px,min(15.4vw,9.4vh),110px)}
- .mtit{padding-left:4px}
+ .mtit{padding-left:4px}.tagline,.mby{text-shadow:0 1px 3px #000,0 0 14px #000,0 0 14px #000}   /* (over the torch) */
  .mnav{align-self:end}
  .mtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
  .mb{min-height:clamp(46px,6.6vh,60px)}.mb.big{min-height:clamp(54px,8vh,74px);font-size:30px}

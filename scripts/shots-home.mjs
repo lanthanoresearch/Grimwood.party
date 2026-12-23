@@ -16,6 +16,7 @@ await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; localStorage
 await p.goto('file://' + resolve(arg('page', 'index.html')));
 await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
+if (await E(`/went wrong/.test($('load').textContent)&&!$('load').hidden`)) { console.error('the game did not load: ' + await E(`$('load').textContent`)); process.exit(1) }
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* a player who is online, with friends, an achievement or two and news waiting */
 await E(`dlgClose(true);AGE.v='a';ageSave();Net.send=()=>{};S.txt=${big ? 2 : 1};accApply();ME.ap=cleanAp({...ME.ap,st:0,hat:1,f:0});

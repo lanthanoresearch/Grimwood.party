@@ -72,6 +72,7 @@ button[aria-pressed=true]>.sy{color:inherit}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.cpanel{grid-template-columns:104px minmax(0,1fr)}.ctabs button{display:flex;align-items:center;white-space:nowrap}.ctabs .sy{margin-right:6px}}
 /* settings on a phone held sideways: all nine tabs are in sight */
 @media (max-height:500px) and (min-aspect-ratio:4/5){ #tabs{gap:0}#tabs button{min-height:clamp(33px,calc((100dvh - 72px - var(--st) - var(--sb))/9),44px)} }
+@media (max-aspect-ratio:4/5){ body:has(#menu:not([hidden]) #mHome:not([hidden])):not(:has(#fr:not([hidden]),#ach:not([hidden]),#news:not([hidden]))) #achT{top:27vh} }
 /* cards on the main menu keep off the title: at the top right, or under it on a phone held upright (95-friends ncPlace) */
 #nc.home{left:auto;right:calc(clamp(14px,2.6vw,84px) + var(--sr));transform:none;width:min(520px,calc(100vw - 330px))}
 @media (max-width:760px) and (min-aspect-ratio:4/5){#nc.home{width:min(400px,calc(100vw - 270px))}#nc.home .ncard:nth-child(n+2){display:none}}
