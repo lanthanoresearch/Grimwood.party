@@ -87,7 +87,7 @@ const BODY_K={
 /* a woman's body (docs/work/gear-rules.md): clearly slower, less strong and less sure-footed than a man's of the same
    height and build, and far less body heat to be seen by. No extra feat points make up for it. The heat helps
    against a creature that sees heat, and does nothing against one that cannot. Measured by scripts/test-builds.mjs set=women */
-const FEM_B={speed:.91,strength:.76,footing:.86,heat:.5};
+const FEM_B={speed:.84,strength:.72,footing:.8,heat:.42};
 /* the true height of a person, 1 = 1.76 m; and the ap.h that gives it to this body */
 const femOf=ap=>(ap&&ap.sx>.5?FEM_K:1);
 const tallOf=ap=>((ap||AP0).h??1)*femOf(ap),hOfTall=(k,ap)=>k/femOf(ap);

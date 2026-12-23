@@ -45,6 +45,8 @@ const kept = arg('poses') && BODIES.every(([n]) => (bodyOnly.length ? !bodyOnly.
 const g = await bootNode(kept ? {bare: true} : {role: 'h', seed: 7});
 await g.E(`window.__FIT=1;0`);
 let fails = 0;
+/* a garment that is asked for must be there: a test of somebody who is not wearing it says ok to anything */
+const worn = (ln, A, L) => { if ((A.ol || A.sc) && !(L.o && L.o.idx.length > 300)) { console.log(`  FAIL ${ln}: nobody is wearing it`); fails++; return false } return true };
 const FEW = 10;   // what lies beneath showing through cloth fails at one pixel; a seam between two layers, an edge or a gap at up to this many (all twelve views of one pose together, about a square centimetre, in a body bent double) is written out only
 
 if (!kept) await g.E(POSES_JS);
@@ -252,7 +254,8 @@ if (part != '2') {
       /* the fine clothes with the nearest body, and (with lod) the coarse ones with each body they are drawn on */
       for (const fine of process.argv.includes('lod') ? [1, 0] : [1]) {
         const L = await g.E(`__look(cleanAp(${JSON.stringify(ap)}),${fine})`);
-        L.out1 = (m, t) => !m.out || m.out[m.idx[t]] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]]; L.head = headW; L.scarf = ap.sc; L.tent = ap.ol == 1 || ap.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
+        if (!worn(ln, A, L)) continue;
+        L.out1 = (m, t) => !m.out || m.out[m.idx[t]] || m.out[m.idx[t + 1]] || m.out[m.idx[t + 2]]; L.head = headW; L.scarf = ap.sc; L.tent = A.ol == 1 || A.ol == 6; L.bias = new Float32Array(nv); if (L.c) for (let i = 0; i < nv; i++) L.bias[i] = L.c.V[i * 4 + 1] / 255 * HU.B;
         if (L.o) { L.o.out = new Uint8Array(L.o.u8.length / 44); for (const v of L.o.cv) L.o.out[v] = 1; L.of = new Float32Array(L.o.u8.buffer, L.o.u8.byteOffset, L.o.u8.length >> 2); L.obias = new Float32Array(L.o.u8.length / 44); for (let i = 0; i < L.obias.length; i++) { const m = L.o.u8[i * 44 + 16]; L.obias[i] = m == 22 || m == 23 ? -.032 * (1 - .9 * L.o.u8[i * 44 + 39] / 255) : 0 } }
         if (L.k) L.kf = new Float32Array(L.k.u8.buffer, L.k.u8.byteOffset, L.k.u8.length >> 2);
         const T = moved(L), mw = await morphW(g, ap);
@@ -304,7 +307,8 @@ if (part != '1') {
   /* everything in the shape it was made in */
   const still = new Float32Array(HU.BN * 16); for (let b = 0; b < HU.BN; b++) for (let k = 0; k < 4; k++) still[b * 16 + k * 5] = 1;
   for (const [ln, A] of looks) if (A.ol || A.sc) for (const fine of [1, 0]) {
-    const {o} = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify({hat: 0, f: 0, sc: 0, ...A})}}),${fine})`), H = clothHoles(o);
+    const {o} = await g.E(`__look(cleanAp({...AP0,...${JSON.stringify({hat: 0, f: 0, sc: 0, ...A})}}),${fine})`); if (!worn(ln, A, {o})) continue;
+    const H = clothHoles(o);
     if (H.length || fine) chk(`no holes in the cloth: ${ln}${fine ? '' : ' (far)'}`, !H.length, H.slice(0, 6).map(e => `${(e.l * 100).toFixed(1)} cm round at ${e.p.map(v => v.toFixed(2))}`).join('; '));
   }
   /* the body is whole: its inside (raw flesh, on a torn body) shows nowhere from outside, the boots

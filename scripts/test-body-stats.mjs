@@ -2,7 +2,8 @@
 // the stats, the appearance rules and the clothes are loaded into a sandbox. Checked:
 // - an average person (and one with nothing said about height, build or wits) is changed by nothing;
 // - every end of every slider goes the documented way, gives something and costs something;
-// - the same true height gives a man and a woman the same numbers, and runs from 4'9" to 6'9";
+// - the same true height, build and wits give a man and a woman the same numbers times FEM_B (docs/work/gear-rules.md: a
+//   woman is slower, weaker, less sure-footed and gives off far less heat; nothing else), and it runs from 4'9" to 6'9";
 // - points: 12 in the middle, 10 to 14 at the ends, hard bodies get more, and too many are taken back predictably;
 // - whatever is sent in comes out as a legal person (hostile values, old saves, missing values);
 // - random people are legal, use all their points, are mostly near average, and very short ones are rare;
@@ -15,9 +16,9 @@ import vm from 'node:vm';
 const src = f => readFileSync(new URL('../src/js/' + f, import.meta.url), 'utf8');
 /* 10-characters: only the appearance part (from SKINC to the palette), not the sculpting */
 const ch = src('10-characters.js'), look = ch.slice(ch.indexOf('const SKINC='), ch.indexOf('const palCache='));
-const fem = src('12-human.js').match(/const FEM_K = [\d.]+;/)[0];
+const femK = src('12-human.js').match(/const FEM_K = [\d.]+;/)[0];
 const gear = src('39b-gear.js'), wear = gear.slice(0, gear.indexOf('/* ---------- the start kit'));
-const code = src('00-core.js') + '\n' + look + '\n' + fem + '\nfunction kitStats(){}\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,BUILDS,apOfBuild,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};';
+const code = src('00-core.js') + '\n' + look + '\n' + femK + '\nfunction kitStats(){}\nconst MC={scarf:.09};\n' + src('39-stats.js') + '\n' + wear + '\n' + src('39e-wear-rules.js') + '\n' + src('39h-wear-guard.js') + '\nglobalThis.__x={FEM_B,bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,BUILDS,apOfBuild,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};';
 const ctx = {console, Math, performance: {now: () => 0}};
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const X = ctx.__x, {AP0, cleanAp, tallOf, hOfTall, bodyMul, ptsOf, ptsUsed, heroStats, heroStatsOf} = X;
@@ -28,8 +29,15 @@ const person = (t, b, wi, sx = 0) => cleanAp({sx, h: hOfTall(1 + X.TALL_SPAN * t
 const tot = ap => { const s = heroStats(ap).by, o = {}; for (const k in s) o[k] = s[k].total; return o };
 const mid = tot(AP0);
 
-/* average */
-for (const sx of [0, 1]) { const M = bodyMul(cleanAp({sx})); for (const k in M) ok(near(M[k], 1), `average (sx ${sx}) changes ${k}`) }
+/* average: a man's body is changed by nothing, a woman's by FEM_B and nothing else */
+const fem = k => X.FEM_B[k] ?? 1;
+for (const sx of [0, 1]) { const M = bodyMul(cleanAp({sx})); for (const k in M) ok(near(M[k], sx ? fem(k) : 1), `average (sx ${sx}): ${k} is ${M[k]}`) }
+{ /* what the owner asked for: clearly slower, weaker and less agile, and far less body heat; and no extra points for it */
+  const F = X.FEM_B, m = heroStats(cleanAp({})).by, w = heroStats(cleanAp({sx: 1})).by, r = k => w[k].total / m[k].total;
+  ok(Object.keys(F).sort().join() == 'footing,heat,speed,strength', 'a woman differs in ' + Object.keys(F));
+  ok(r('speed') <= .87 && r('speed') >= .8 && r('strength') <= .76 && r('footing') <= .82 && r('heat') <= .5, 'a woman: ' + ['speed', 'strength', 'footing', 'heat'].map(k => k + ' x' + r(k).toFixed(2)));
+  ok(heroStats(cleanAp({sx: 1, sh: 3})).by.footing.total < m.footing.total, 'bare feet give a woman back all of a man\'s footing');
+  ok(ptsOf(cleanAp({sx: 1})) == ptsOf(cleanAp({})), 'a woman gets other points') }
 /* an old look (no wits) keeps its height and build */
 { const a = cleanAp({h: 1.08, b: .6}), w = cleanAp({sx: 1, h: .92, b: -.4}); const s = b => b * (1 + .7 * Math.abs(b));
   ok(a.h == 1.08 && near(s(a.b), .6, 1e-6) && a.wi === 0 && w.h == .92 && near(s(w.b), -.4, 1e-6), 'an old look changed: ' + JSON.stringify([a, w])) }
@@ -43,7 +51,7 @@ for (const n in ends) {
   console.log(n.padEnd(10), keys.map(k => ((m[k] >= 1 ? '+' : '') + ((m[k] - 1) * 100).toFixed(0)).padStart(8)).join(' '), ' points', ptsOf(person(...ends[n])));
   const low = {noise: 1, seen: 1, heat: 1}, d = keys.map(k => (m[k] - 1) * (low[k] ? -1 : 1));
   ok(d.some(v => v > .02) && d.some(v => v < -.02), n + ' only gives or only costs');
-  const f = bodyMul(person(...ends[n], 1)); for (const k of keys) ok(near(f[k], m[k], 1e-6), `${n}: a woman of the same height differs in ${k}`);
+  const f = bodyMul(person(...ends[n], 1)); for (const k of keys) ok(near(f[k], m[k] * fem(k), 1e-6), `${n}: a woman of the same height differs in ${k} by something else than FEM_B`);
 }
 const sg = (n, k, s) => ok(Math.sign(R[n][k] - 1) == s, `${n}: ${k} should go ${s > 0 ? 'up' : 'down'}`);
 sg('heavy', 'strength', 1); sg('heavy', 'health', 1); sg('heavy', 'speed', -1); sg('heavy', 'stamina', -1); sg('heavy', 'noise', 1); sg('heavy', 'heat', 1); sg('thin', 'heat', -1); sg('thin', 'speed', 1);
