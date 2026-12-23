@@ -27,7 +27,9 @@ addEventListener('keyup',e=>{for(const a in S.keys)if(S.keys[a]==e.code){if(a=='
    frame without the permission): the view would not turn and nothing would say why. Holding a button down still turns
    it (drag), and the next click asks again */
 function lockFail(){if(G.phase=='play'&&!paused&&!TOUCH&&!uiBlocked()&&document.pointerLockElement!=canvas)say('Click to look around.',4)}
-function lockPtr(){if(TOUCH||uiBlocked())return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}
+/* (a test's browser is not given the real lock: headless Chromium eats gigabytes of memory under it, on any page, until it is
+   killed. Tests about the lock put their own requestPointerLock on the canvas.) */
+function lockPtr(){if(TOUCH||uiBlocked()||navigator.webdriver&&!Object.hasOwn(canvas,'requestPointerLock'))return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}
 document.addEventListener('pointerlockerror',lockFail);
 function look(dx,dy,s){if(G.phase!='play'||paused)return;const z=(CAMV.ai>.5?.6:1)*S.sens;IN.yaw=wrapA(IN.yaw-dx*s*z);IN.pitch=clamp(IN.pitch-dy*s*z*(S.inv?-1:1),-1.25,1.25)}
 let drag=false;addEventListener('mousemove',e=>{if(document.pointerLockElement==canvas)look(e.movementX,e.movementY,.0021);else if(drag)look(e.movementX,e.movementY,.005)});
