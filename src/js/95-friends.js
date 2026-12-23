@@ -252,6 +252,7 @@ function frAddBtn(fc, name, small) {
 const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
 function frInvite(f) {
   const c = myGameCode(); if (!c) return;
+  if (LB.kicked) { LB.kicked.delete('a' + f.id); LB.kicked.delete(f.id) }   // someone removed earlier, asked back in (the server lifts it too)
   FR.invSent[f.id] = Date.now(); FR.invTo[f.id] = {code: c, at: Date.now()}; Net.send('fr', {op: 'inv', id: f.id, code: c}); frChanged();
   if (typeof achGet == 'function') achGet('so_invite');   // achievements (96b-ach)
 }
@@ -281,39 +282,60 @@ function frShareMine() {
   shareText({title: 'Grimwood.Party', text: 'Add me as a friend on Grimwood.Party. My friend code is ' + fmtFc(ME.fc) + '.', url: shareUrl() + '?friend=' + ME.fc, copied: 'Link copied. Send it to a friend.', popTitle: 'Your friend link', popText: 'Send this to a friend. Your friend code is ' + fmtFc(ME.fc) + '.'});
 }
 
-/* where a friend is, in words */
+/* where a friend is, in words; who hosts comes first, so it is there however narrow the row is:
+   "Hosting Kestrel · In a lobby · 2 of 7", "In Kestrel, hosted by Dov · In the woods · 4 of 7", "In Dov's night · ..." */
 const PRES = {off: 'Offline', on: 'Online', solo: 'Playing alone', lobby: 'In a lobby', night: 'In the woods', res: 'Between nights'};
 function presTxt(f) {
   if (f.st == 'off') return f.seen ? 'Offline · seen ' + ago(Date.now() - f.seen) : 'Offline';
   if (f.st == 'on') return 'Online, in the menus';
   if (!f.g) return PRES[f.st] || 'Online';
-  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here';
-  return [PRES[f.st], cleanTitle(f.g.name) || '', f.g.full ? 'Full' : n].filter(Boolean).join(' · ');
+  const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
+  const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
+  const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
+  const keep = t => String(t).replace(/ /g, '\u00a0');   // a line breaks after a dot, never inside "2 of 7"
+  return [game, keep(PRES[f.st] || ''), f.g.full ? 'Full' : keep(n)].filter(Boolean).join('\u00a0· ');
 }
-const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full);
+const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full) && !wasRemoved(f.code);
 const RANKF = {night: 0, lobby: 0, res: 0, solo: 1, on: 2, off: 3};
 const frSorted = () => [...FR.fr].sort((a, b) => (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3) || cleanName(a.name).localeCompare(cleanName(b.name)));
 
-/* a friend changed: presence, name or mute. Cards: came online, started playing (only for real changes) */
+/* a friend changed: presence, name or mute. Cards: came online, went into a game (only for real changes). A game's
+   card is one for the game, whoever of your friends are in it, and never the game you are in or just left (95d-hosts) */
 function frUp(f) {
+  gameTrack();   // a game just left counts as left before its news arrives
   const i = FR.fr.findIndex(x => x.id == f.id), old = i >= 0 ? FR.fr[i] : null;
   if (i >= 0) FR.fr[i] = {...old, ...f}; else FR.fr.push(f);
+  const cur = FR.fr[i >= 0 ? i : FR.fr.length - 1];
+  if (!PLAYING.includes(cur.st)) cur.code = cur.g = undefined;   // out of the game: its code goes too (no stale Join)
+  const back = frSeenIn(cur);
   if (old && !f.mute && Date.now() - FR.t0 > 4000) {
-    const was = old.st, now = f.st, nm = cleanName(f.name) || 'A friend';
-    if ((now == 'lobby' || now == 'night') && !['lobby', 'night', 'res'].includes(was) && f.code != myGameCode() && np('play'))
-      ncCard({id: 'pl' + f.id, k: 'play', title: nm + (now == 'lobby' ? ' opened a lobby' : ' is playing'), text: presTxt(f), acts: joinable(f) ? [['Join', 'big', () => frJoin(f.code, f.name)], ['Not now', 'txt']] : [], ttl: 10});
-    else if (was == 'off' && now != 'off' && np('on')) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
+    const was = old.st, now = cur.st, nm = cleanName(cur.name) || 'A friend';
+    const went = (now == 'lobby' || now == 'night') && (!PLAYING.includes(was) || old.code != cur.code) && !back;
+    /* "is online" only after a real while away: a reload or a dropped link (back in seconds) is not news */
+    const offAt = FR.offAt || (FR.offAt = {});
+    if (was != 'off' && now == 'off') offAt[f.id] = Date.now();
+    if (went && cur.code) frGameCard(cur.code, true, cur.id);
+    else if (was == 'off' && now != 'off' && np('on') && Date.now() - (offAt[f.id] || 0) > 120e3) ncCard({id: 'on' + f.id, k: 'on', title: nm + ' is online', ttl: 5});
+    if (cur.code && !went) frGameCard(cur.code, false);                     // the game's card keeps up (size, host)
+    if (old.code && old.code != cur.code) frGameCard(old.code, false);       // and the one they left loses them
   }
   frChanged();
 }
+/* "invited you to Kestrel", "... to their game" (their own, with no name), "... to Dov's night" */
+const invTxt = i => { const g = i.g || {}; return 'invited you to ' + (cleanTitle(g.name) || (hostsIt(g, i.fc) ? 'their game' : gameTitle(g))) };
+/* the invites that still lead somewhere: ten minutes old at most, and whoever sent it is still in that game (not when they
+   are only offline for a moment: a phone that went to sleep) */
+const invLive = () => FR.inv.filter(i => { const f = frById(i.id); return Date.now() - i.at < 10 * 60e3 && (!f || f.st == 'off' || f.code == i.code) });
 /* an invite into a friend's game */
 function frInvIn(inv) {
   const f = frById(inv.id) || {name: inv.name};
-  ncDrop('pl' + inv.id);   // "is playing" from the same friend says less than the invite
+  gameRemoved(inv.code, 1);   // the host who removed me asks me back in
+  ncDrop('pl' + inv.code);   // "are in this game" says less than the invite into it
   FR.inv = [...FR.inv.filter(x => x.id != inv.id), {...inv, at: Date.now()}];
   if (f.mute || !np('inv')) { frChanged(); return }
   const nm = cleanName(inv.name) || 'A friend', g = inv.g || {};
-  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' invited you', text: [PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], cleanTitle(g.name) || '', g.cap ? (g.n || 1) + ' of ' + g.cap : ''].filter(Boolean).join(' · '),
+  ncCard({id: 'inv' + inv.code, k: 'inv', title: nm + ' ' + invTxt(inv),
+    text: [!cleanTitle(g.name) ? '' : hostsIt(g, inv.fc) ? 'Hosted by ' + nm : hostTxt(g), modeName(g), g.cap ? (g.n || 1) + ' of ' + g.cap : '', PHASE[g.ph] || PHASE.lobby].filter(Boolean).join(' · '),
     acts: [['Join', 'big', () => frJoin(inv.code, inv.name)], ['Not now', 'txt', () => { FR.inv = FR.inv.filter(x => x.code != inv.code); frChanged() }]], ttl: 14});
   sfxNote();
   frChanged();
@@ -329,7 +351,7 @@ function sfxNote() { try { if (G.phase == 'menu' && typeof accTestSound == 'func
 Net.on.fr = m => {
   if (m.from != 'server') return;
   const op = m.op;
-  if (op == 'list') { FR.fr = Array.isArray(m.fr) ? m.fr : []; FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
+  if (op == 'list') { const prev = FR.fr; FR.fr = Array.isArray(m.fr) ? m.fr : []; frListed(prev); FR.rin = Array.isArray(m.rin) ? m.rin : []; FR.rout = Array.isArray(m.rout) ? m.rout : []; FR.blk = Array.isArray(m.blk) ? m.blk : []; for (const k in FR.pend) if (!FR.rout.some(r => r.fc == k)) delete FR.pend[k]; FR.got = 1; frChanged(); if (LINK.facc) linkRun(); return }
   if (op == 'up' && m.f) { frUp(m.f); return }
   /* the player directory, profiles, privacy and blocks (95b-profiles) */
   if (op == 'dir') { dirGot(m); return }
@@ -366,14 +388,17 @@ Net.on.fr = m => {
    Whatever a card offered stays in the Friends panel, counted on the Friends buttons. In the menus the cards sit at
    the top centre, between a screen's back button and its title (the results: top left, over the logo); during a night
    at the top right. A small screen shows one or two at a time (the next waits its turn). Nothing shows while
-   the Friends panel is open (it already lists it). Over a night played with a mouse the pointer is locked, so a card
-   only tells, until the pause screen frees the pointer: then its buttons appear. */
-const NC = {list: []};
+   the Friends panel is open (it already lists it). Nothing comes up during a night: it waits for the pause screen or the night's end (NC.later). */
+const NC = {list: [], later: []};
+const ncBusy = () => playing() && !paused;
 const ncPassive = () => playing() && !paused && !TOUCH;
 const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check'};
 function ncCard(o) {
   const box = $('nc'); if (!box) return;
   if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already
+  /* nothing pops up while you play (owner msg 135). Who came online or began to play is old news later; an invite, a
+     request or a message waits for the pause screen or the end of the night */
+  if (ncBusy()) { NC.later = NC.later.filter(x => x.id != o.id); if (o.k != 'on' && o.k != 'play') { NC.later.push({...o, at: Date.now()}); if (NC.later.length > 3) NC.later.shift() } return }
   ncDrop(o.id);
   const c = el('div', 'ncard k-' + (o.k || 'x')); c.dataset.id = o.id;
   const n = {id: o.id, k: o.k, o, el: c, pas: null, ttl: (o.ttl || 8) * 1000, left: (o.ttl || 8) * 1000, hold: false};
@@ -400,12 +425,12 @@ function ncFill(n) {
     for (const [t, cls, fn] of o.acts) { const b = el('button', cls == 'big' ? 'sm go' : 'txt', t); b.onclick = () => { ncDrop(o.id); fn && fn() }; r.append(b) }
     parts.push(r);
   } else if (acts) tx.append(el('small', null, DEV == 'pad' ? 'To answer: menu, then Friends.' : 'To answer: Esc, then Friends.'));
-  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => ncDrop(o.id);
+  const x = el('button', 'ncx'); x.setAttribute('aria-label', 'Dismiss'); x.innerHTML = svg('x'); x.onclick = () => { ncDrop(o.id); o.no && o.no() };
   parts.push(x);
   c.prepend(...parts);
   c.classList.toggle('act', !!(acts && !pas));
 }
-function ncDrop(id) { const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
+function ncDrop(id) { NC.later = NC.later.filter(x => x.id != id); const i = NC.list.findIndex(n => n.id == id); if (i < 0) return; const n = NC.list[i]; NC.list.splice(i, 1); n.el.classList.add('out'); setTimeout(() => n.el.remove(), 200) }
 /* where the cards sit (a night or the menus), and their buttons once the pointer is free */
 function ncPlace() {
   const b = $('nc'); if (!b) return;
@@ -417,6 +442,7 @@ function ncPlace() {
    and not while the pointer is on it or a button in it has focus) */
 function ncTick() {
   const now = performance.now(), dt = min(1000, now - (ncTick.t || now)); ncTick.t = now;
+  if (NC.later.length && !ncBusy()) { const L = NC.later; NC.later = []; for (const o of L) if (o.k != 'inv' || Date.now() - o.at < 9e5) ncCard(o) }
   if (!NC.list.length) return;
   ncPlace();
   for (const n of [...NC.list]) {
@@ -488,10 +514,10 @@ function frDraw() {
   } else {
     const code = myGameCode();
     /* invites to answer */
-    const inv = FR.inv.filter(i => Date.now() - i.at < 10 * 60e3);
+    const inv = invLive();
     if (inv.length) {
       L.append(sec('Invites'));
-      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', 'Invited you · ' + [PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby'], cleanTitle(g.name)].filter(Boolean).join(' · '), 'inv',
+      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', [invTxt(i).replace(/^i/, 'I'), !cleanTitle(g.name) ? '' : hostsIt(g, i.fc) ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), 'inv',
         [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')], '', {id: i.id, fc: i.fc, name: i.name, ap: (frById(i.id) || {}).ap})) }
     }
     if (FR.rin.length) {
@@ -512,7 +538,7 @@ function frDraw() {
     if (!F.length) L.append(el('div', 'frempty', all.length ? 'All your friends are in this game.' : 'No friends yet. Add the people you play with, or send someone your friend code.'));
     for (const f of F) {
       const acts = [];
-      if (joinable(f)) { const b = frBtn('Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
+      if (joinable(f)) { const b = frBtn(justLeft(f.code) ? 'Go back in' : 'Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
       if (code) { const sent = invOut(f, code), b = sent ? frBtn('Cancel invite', 'sm', () => frUninvite(f), null, 'Take back the invite to ' + cleanName(f.name)) : frBtn('Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.dataset.k = (sent ? 'u' : 'i') + f.id; acts.push(b) }
       /* a conversation with them (96c-dm, 96f-chat-panel), with what is unread */
       if (typeof chpShow == 'function') { const u = DM.unread[f.id] || 0, mb = frBtn('', 'ic1' + (u ? ' unread' : ''), () => { frClose(true); chpShow('dm', f.id) }, 'chat', 'Message ' + cleanName(f.name) + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb) }
@@ -578,7 +604,7 @@ addEventListener('keydown', e => {
 
 /* the badge on the menu's Friends button: requests and invites waiting; and how many friends are on */
 function frChanged() {
-  const n = FR.rin.length + FR.inv.filter(i => Date.now() - i.at < 10 * 60e3).length, on = FR.fr.filter(f => f.st != 'off').length;
+  const n = FR.rin.length + invLive().length, on = FR.fr.filter(f => f.st != 'off').length;
   const b = $('frBadge'); b.textContent = n; b.hidden = !n;
   $('frOn').textContent = on ? on + ' online' : ''; $('frOn').hidden = !on;
   const pb = $('frBadgeP'); if (pb) { pb.textContent = n; pb.hidden = !n }

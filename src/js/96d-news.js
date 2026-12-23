@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23g', date: '2026-12-23', title: 'Bridges, logs and ways across', items: [
+    'Bridges fit their river and hold you. Some are old or broken, and you can see it before you step on.',
+    'Cross a river on a fallen log. Walk and you keep your balance. Run and you may fall in.',
+    'Ropes over rapids, dry gullies, and dead trees two people can push over to make a bridge.',
+    'Heavy monsters break thin logs and old bridges.',
+    'If the host leaves, the game goes on with a new host, and you always see who hosts.',
+    'At a campfire you can fill your torch even when a friend stands closer to it.',
+    'Teammates no longer get held up at things on the ground, fires and river banks.'
+  ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
     'Rain stays outside. Get under a roof to keep dry, but some old roofs leak.',
@@ -20,7 +29,8 @@ const NEWS = [
     'New: Build and Wits. Together with height they change how strong, fast, quiet and sharp your person is.',
     'Points keep it fair: being great at one thing costs you something else.',
     'Ready-made people to start from, or roll the dice.',
-    'Clothes fit every body, from the thinnest to the heaviest.'
+    'Clothes fit every body, from the thinnest to the heaviest.',
+    'No notifications while you play. Invites wait until you pause or the night ends.'
   ]},
   {id: '2026-12-23c', date: '2026-12-23', title: 'Faster voice chat', items: [
     'Voices arrive sooner, close to a phone call. No more long wait after somebody speaks.',

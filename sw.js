@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '002f85aa6d31', CACHE = 'grimwood-' + VERSION;
+const VERSION = '64289eeebe66', CACHE = 'grimwood-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=a271196e', 'icons/icon-512.png?v=a271196e', 'icons/favicon-32.png?v=a271196e', 'icons/badge-96.png?v=a271196e', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
@@ -209,14 +209,31 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {} } catch (x) {}
   const n = swName(d.n, d.ff), code = /^[A-Z0-9]{4}$/.test(String(d.c)) ? d.c : '';
   let title = 'Grimwood.Party', body = '', url = './', actions = [], tag = 'gw';
-  if (d.k == 'inv') { title = n + ' invited you'; body = 'Tap to join their game' + (code ? ' (' + code + ')' : '') + '.'; url = code ? './?join=' + code : './?fr=1'; tag = 'inv' + code; actions = [{action: 'join', title: 'Join'}] }
+  /* the game: the name somebody typed for it and who hosts it, else its host's night. own: the friend it is about hosts it */
+  const gTitle = () => String(d.gn || '').replace(/[<>]/g, '').slice(0, 24);
+  const gName = () => { const gn = gTitle(), h = d.h ? swName(d.h, d.ff) : ''; return gn ? gn + (h ? ', hosted by ' + h : '') : h ? h + "'s night" : '' };
+  /* an open game has no code to show (it is joined by link or from the list): d.o */
+  const cw = code && !d.o ? ' (' + code + ')' : '';
+  if (d.k == 'inv') { title = n + ' invited you'; body = d.own ? (d.gn ? gTitle() : 'Tap to join their game') + cw + (d.gn ? ', their game. Tap to join.' : '.') : gName() ? gName() + cw + '. Tap to join.' : 'Tap to join the game' + cw + '.'; url = code ? './?join=' + code : './?fr=1'; tag = 'inv' + code; actions = [{action: 'join', title: 'Join'}] }
   else if (d.k == 'req' && d.yes) { title = n + ' accepted your friend request'; body = 'You will see when they are online.'; url = './?fr=1'; tag = 'yes' + d.id }
   else if (d.k == 'req') { title = n + ' wants to be friends'; body = 'Tap to answer.'; url = './?fr=1'; tag = 'req' + d.id; actions = [{action: 'accept', title: 'Accept'}] }
-  else if (d.k == 'play') { title = n + (d.g == 'night' ? ' is playing' : ' opened a lobby'); body = d.g == 'night' ? 'Join them in the woods.' : 'Join them before the night starts.'; url = code ? './?join=' + code : './?fr=1'; tag = 'play' + d.id; actions = code ? [{action: 'join', title: 'Join'}] : [] }
+  /* one notification per game, however many friends are in it ("Bram and 2 others are in Dov's game"); a later friend
+     going in replaces it quietly (quiet: no second buzz) */
+  else if (d.k == 'play') {
+    const more = Math.max(0, Math.min(11, +d.more || 0)), who = more ? n + (more == 1 ? ' and 1 other' : ' and ' + more + ' others') : n;
+    title = d.own && !more ? who + (d.g == 'night' ? ' is hosting a game' : ' opened a game') : who + (more ? ' are' : ' is') + (d.g == 'night' ? ' in the woods' : ' in a lobby');
+    body = (d.own && !more ? (d.gn ? gTitle() + '. ' : '') : (gName() || 'A game') + '. ') + (d.g == 'night' ? 'Tap to join them.' : 'Join before the night starts.');
+    url = code ? './?join=' + code : './?fr=1'; tag = 'play' + (code || d.id); actions = code ? [{action: 'join', title: 'Join'}] : [];
+  }
   else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }
   else if (d.k == 'test') { title = 'Notifications are on'; body = 'Your friends can reach you here, even with the game closed.'; url = './?fr=1'; tag = 'test' }
   else return;
-  e.waitUntil(self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png?v=a271196e', badge: 'icons/badge-96.png?v=a271196e', data: {url, id: d.id || '', k: d.k, n}, actions}));
+  const say = () => self.registration.showNotification(title, {body, tag, renotify: !d.quiet, icon: 'icons/icon-192.png?v=a271196e', badge: 'icons/badge-96.png?v=a271196e', data: {url, id: d.id || '', k: d.k, n}, actions});
+  /* the game is open and on the screen: it shows such things itself, and nothing may ring during a night. (A message sent
+     while the phone was off arrives late, just as they start to play.) */
+  e.waitUntil(d.k == 'test' ? say() : self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(L => {
+    if (!L.some(c => c.visibilityState == 'visible' && c.url.startsWith(self.registration.scope))) return say();
+  }));
 });
 self.addEventListener('notificationclick', e => {
   const N = e.notification, d = N.data || {}; N.close();

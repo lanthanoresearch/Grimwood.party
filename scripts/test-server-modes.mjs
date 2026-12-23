@@ -64,6 +64,9 @@ try {
   const e2 = await client('e2'); e2.send('join', {code: code2, name: 'e', pid: 'de'}); const ne2 = await e2.wait('no');
   ok(ne2 && ne2.why == 'kicked', 'not even from a new connection with the same device');
   e2.send('peek', {code: code2, pid: 'de'}); ok(!!(await e2.wait('no', m => m.why == 'kicked')), 'peek says so too');
+  /* only that game: the next one the same host makes lets them in */
+  d.send('host', {key: 'keyD2-123456'}); const code3 = (await d.wait('code')).code; lob(d, code3, 'keyD2-123456', ['d']); await sleep(100);
+  e2.send('join', {code: code3, name: 'e', pid: 'de'}); ok(!!(await d.wait('join', m => m.from == e2.id && m.code == code3)), 'the host\'s next game lets them in');
   f.send('kick', {code: code2, to: 'd'}); ok(!(await d.wait('kicked', () => true, 300)), 'a player cannot remove the host');
 } catch (err) { fails++; console.error(err) }
 srv.kill();

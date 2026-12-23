@@ -101,7 +101,7 @@ function lvGone(e, drop, us) {
   if (e.own) e.ex = e.own;   // (94 bye: leaving before they were let in again)
   if (drop) { e.own = null; lvFreeze(e); toast(cleanName(e.name) + ' disconnected.' + us, us ? 5 : 3); modeTone('leave'); return }
   /* during the sunset nobody drops dead on the stage: they do as the night begins (lvHost) */
-  if (G.phase != 'play') { e.own = null; e.leaving = 1; if (us) toast('The host left.' + us, 5); return }
+  if (G.phase != 'play') { e.own = null; e.leaving = 1; if (us) toast((cleanName(e.name) || 'The host') + ' left.' + us, 5); return }
   LV.us = us; lvDie(e); LV.us = '';
 }
 
@@ -249,11 +249,14 @@ function lvClient() {
 } }
 
 /* ---------- every page ---------- */
+/* it was the host who went: who hosts now, in the same line (one toast would hide the other; 94-play-flow mig) */
+const lvNewHost = e => LB.newHost && e.own && e.own == LB.newHost.old && Date.now() - LB.newHost.at < 20e3 ? ' ' + LB.newHost.n + ' is hosting now.' : '';
 { const f0 = fxHook; fxHook = ev => {
   if (ev.type == 'left') {
     const e = G.ents.find(x => x.id == ev.id); if (!e) return;
+    const us = LV.us || (G.host ? '' : lvNewHost(e));
     if (!G.host) lvForget(e);
-    toast(cleanName(e.name) + ' left the game.' + (LV.us || ''), LV.us ? 5 : 3); modeTone('leave'); return;
+    toast(cleanName(e.name) + ' left the game.' + us, us ? 5 : 3); modeTone('leave'); return;
   }
   if (ev.type == 'lvw') { say('Everyone still in it is disconnected. The night ends in ' + (ev.s > 120 ? round(ev.s / 60) + ' minutes' : ev.s + ' seconds') + ' unless they come back.', 7); return }
   return f0(ev);
@@ -266,7 +269,7 @@ function lvWatch() {
   for (const e of G.ents) {
     const w = e.away ? e.afk ? 2 : 1 : 0, was = LV.seen.get(e.id); LV.seen.set(e.id, w);
     if (was == null || was == w || e === G.me || aiIsBot(e.id)) continue;
-    if (w == 1) { toast(cleanName(e.name) + ' disconnected.', 3); modeTone('leave') }
+    if (w == 1) { const us = lvNewHost(e); toast(cleanName(e.name) + ' disconnected.' + us, us ? 5 : 3); modeTone('leave') }
   }
 }
 /* the way back into this night (the play screen's Back button) is remembered from the last minute played, however long

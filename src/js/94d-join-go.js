@@ -15,8 +15,8 @@ function goView(title) {
 /* what is known about it: from the list, or the friend whose game it is */
 function goHead(bad) {
   const c = LB.joining, r = c && LB.peek && LB.peek.code == c ? LB.peek.meta : null, f = c && typeof FR != 'undefined' ? FR.fr.find(f => f.code == c) || FR.inv.find(i => i.code == c) : null;
-  $('goT').textContent = GOV.title || r && (cleanTitle(r.name) || cleanName(r.host) + "'s game") || f && (cleanTitle(f.g && f.g.name) || (cleanName(f.name) || 'A friend') + "'s game") || (bad ? 'No game' : 'Joining');
-  $('goM').textContent = r ? gameMeta(r) : '';
+  $('goT').textContent = GOV.title || r && gameTitle(r) || f && (f.g && (cleanTitle(f.g.name) || f.g.host) ? gameTitle(f.g) : (cleanName(f.name) || 'A friend') + "'s game") || (bad ? 'No game' : 'Joining');
+  $('goM').textContent = r ? [r.pub ? '' : hostTxt(r), gameMeta(r)].filter(Boolean).join(' · ') : '';
 }
 { const v0 = playView; playView = v => {
   const j = $('jn');
@@ -70,7 +70,7 @@ function codeView(code, who) {
   for (const f of FR.fr) {
     if (!joinable(f) || shown.has(f.code) || f.code == myGameCode() || f.g && f.g.open) continue;
     const b = el('button', 'og lock'), a = el('div', 'ogn'), m = el('div', 'ogm'); b.setAttribute('role', 'listitem'); b.dataset.code = 'f' + f.id; b.style.animation = 'none';
-    a.append(el('b', null, cleanTitle(f.g && f.g.name) || cleanName(f.name) + "'s game"), el('span', null, 'Your friend ' + cleanName(f.name) + ' is in it'));
+    a.append(el('b', null, f.g && (cleanTitle(f.g.name) || f.g.host) ? gameTitle(f.g) : cleanName(f.name) + "'s game"), el('span', null, 'Your friend ' + cleanName(f.name) + ' is in it'));
     const i = el('i', 'full'); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>'; i.append(needsCode(f.code) ? 'Code' : 'Join');
     m.append(i); b.append(a, m); b.onclick = () => frJoin(f.code, f.name);
     $('olist').append(b); $('oEmpty').hidden = true;
