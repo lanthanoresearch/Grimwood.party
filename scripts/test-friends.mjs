@@ -68,7 +68,7 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   await E(`S.tut=1`);
   /* drive the game logic by hand (no frame loop under __T) */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
-  if (SLOW > 1) await E(`{const c0=ncCard;ncCard=o=>c0({...o,ttl:(o.ttl||8)*${SLOW * 4}})}`);   // a card waits for a busy machine's screenshots and taps
+  if (SLOW > 1) await E(`{const c0=ncCard;ncCard=o=>c0(o.ttl<3?o:{...o,ttl:(o.ttl||8)*${SLOW * 4}})}`);   // a card waits for a busy machine's screenshots and taps
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
   return {p, E, until, name};
@@ -330,7 +330,7 @@ async function part6() {
   await A.E(`SET.open=false;SET.max=6;SET.who='ai';hostGame(0)`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'code');
   await A.E(`frInvite(FR.fr[0])`);
   await D.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'Dov gets the invite in the middle of his night');
-  ok(await D.E(`!$('nc').querySelector('.nca')&&/pause/i.test($('nc').textContent)`), 'with the pointer locked the card only tells (answer from the pause screen)');
+  ok(await D.E(`!$('nc').querySelector('.nca')&&/To answer: .*Friends/i.test($('nc').textContent)`), 'with the pointer locked the card only tells (answer from the pause screen): ' + await D.E(`JSON.stringify([$('nc').innerText,ncPassive(),playing(),paused,TOUCH,G.phase,G.winner||0,NC.list.map(n=>[n.id,n.pas])])`));
   await D.E(`togglePause(true)`);
   await D.until(`!!$('nc').querySelector('.nca .go')`, 'paused: the card has Join now');
   await shot(D, '23-pause-card-desktop');
@@ -339,8 +339,8 @@ async function part6() {
   ok(await D.E(`[...$('frL').querySelectorAll('.frr')].some(r=>/Invited you/.test(r.textContent)&&r.querySelector('.go'))`), 'the panel has the invite with Join');
   await D.E(`frClose();togglePause(false)`);
   /* time: a card waits while the pointer is on it, and goes in calm mode too (no animations) */
-  await A.E(`document.documentElement.classList.add('calm');ncCard({id:'t1',k:'yes',title:'One',ttl:1.5});ncCard({id:'t2',k:'req',title:'Two',acts:[['Accept','big',()=>{}]],ttl:1.5})`);
-  await sleep(300); await A.p.hover('.ncard[data-id=t2]'); await sleep(2600);
+  await A.E(`document.documentElement.classList.add('calm');for(const n of [...NC.list])ncDrop(n.id);ncCard({id:'t1',k:'yes',title:'One',ttl:1.5});ncCard({id:'t2',k:'req',title:'Two',acts:[['Accept','big',()=>{}]],ttl:1.5})`);
+  await sleep(300); await A.p.hover('.ncard[data-id=t2]'); await sleep(2600); await A.until(`!NC.list.some(n=>n.id=='t1')`, 'the card nobody points at goes', 10000);
   ok(await A.E(`NC.list.length==1&&NC.list[0].id=='t2'`), 'calm mode: a card goes when its time is up; the one under the pointer waits');
   await A.p.mouse.move(5, 700);
   await A.until(`!NC.list.length`, 'and goes once the pointer leaves', 6000);

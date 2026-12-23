@@ -253,12 +253,13 @@ async function part3() {
     ok(await H2.E(`(()=>{const e=G.ents.find(e=>e.name=='Ada');return !!(e&&!e.ai&&!e.own&&(e.how=='left'||e.away))})()`), 'the old host\'s person dropped dead as they left, no AI (at the new host)');
     if (!early) {
     /* (a page busy elsewhere may not have read its messages yet: give it a moment) */
-    for (let i = 0; i < 40 && !/is now hosting/.test(await others[0].E(`__toasts.join('|')`)); i++) await sleep(250);
+    for (let i = 0; i < 40 && !/is hosting now/.test(await others[0].E(`__toasts.join('|')`)); i++) await sleep(250);
     const ht = await H2.E(`__toasts.join('|')+' rx '+__rx.join(',')`), ot = await others[0].E(`__toasts.join('|')+' rx '+__rx.join(',')`);
     /* (a page on a loaded machine can stall so long that the server takes its leaving as a drop: then "Ada disconnected") */
     const hok = /Ada (left the game|disconnected)\b[^|]*You are hosting now/.test(ht);
     ok(hok, 'the new host is told in one toast that Ada left and they host now' + (hok ? '' : ' (saw: ' + ht + ')'));
-    ok(/is now hosting/.test(ot), 'the others are told who hosts now' + (/is now hosting/.test(ot) ? '' : ' (saw: ' + ot + ')'));
+    const ook = /Ada (left the game|disconnected)\. \w+ is hosting now/.test(ot);
+    ok(ook, 'the others are told in one line who left and who hosts now' + (ook ? '' : ' (saw: ' + ot + ')'));
     }
     await others[0].until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}')})()`, 'still listed under Open games after the handover', 12000);
     /* the new host vanishes (closes the tab): after a few seconds someone else hosts */
