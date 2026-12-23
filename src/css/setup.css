@@ -260,3 +260,6 @@
 .fhint{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin:2px 0 6px}
 /* the Weather choice: a symbol over each word */
 .seg .wxi{display:block;width:20px;height:20px;margin:3px auto 1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sWx button[data-v]{padding:0 2px;font-size:14px}
+/* on a phone one choice shows at a time: one row, one line */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){#sWx .wxi{display:inline-block;margin:0 7px 0 0;vertical-align:-4px}}
