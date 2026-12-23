@@ -85,12 +85,12 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
     cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);
     pel=add(pel,[sin(ba)*.09*b,-.07*b,cos(ba)*.09*b]);
-    flail=max(flail,smooth(.3,.95,WB[0]),e.onl&&!e.strd?.34:0);
+    /* (on a log the arms are crossArm's, 88b) */flail=max(flail,e.onl&&!e.strd?0:smooth(.3,.95,WB[0]));/* set against a dead tree: leaning into it, heaving (88b) */const PX=crossLean(this,e,dt);if(PX.k>.01){cp+=PX.k*(.34+.12*PX.h);pel=add(pel,[fw[0]*.13*PX.k,-(.1+.05*PX.h)*PX.k,fw[2]*.13*PX.k])}
   }
   /* the creature off balance (a drop it did not expect, a hard turn at speed, rough going): the bulk swings the
      way it is going over and sags onto its haunches, the long arms go out to catch it. A landing goes into its legs */
   if(M){const ok=e.state=='ok'&&!tree;const b=this.spr('mbal',ok?smooth(.03,.9,e.bal||0):0,12,dt),ba=e.balA??yaw,ra=wrapA(ba-yaw),ld=this.spr('mland',ok?e.land||0:0,15,dt);
-    this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);cp+=.32*this.blf+.16*ld;pr-=.3*this.bls;
+    this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);cp+=.32*this.blf+.16*ld;pr-=.3*this.bls;const PX=crossLean(this,e,dt);if(PX.k>.01){cp+=PX.k*(.1+.12*PX.h);pel=add(pel,[fw[0]*.2*PX.k,-.12*PX.k,fw[2]*.2*PX.k])}
     pel=add(pel,[sin(ba)*.12*b,-.1*b-.2*ld,cos(ba)*.12*b]);this.mbal=b}
   /* in the air the creature leans forward, more as it comes down: by its fall speed, smoothly (no flip at the top of the leap), and back off as it lands */if(M){if(air)this.aLn=damp(this.aLn??.35,lerp(.35,.75,smooth(.8,-2.5,e.vel[1])),9,dt);if(this.air>.002)cp=lerp(cp,this.aLn??.35,this.air)}/* the arms go out and come back in over a moment, they do not switch on and off */this.fla=damp(this.fla||0,flail,flail>(this.fla||0)?12:4,dt);flail=smooth(0,1,this.fla);
   /* onto and off a trunk the body moves across, it does not jump; on it, hands and feet climb hand over hand */
@@ -175,6 +175,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(a.n=='throw'){const q0=smooth(0,.2,at)*(1-smooth(.22,.34,at)),q=smooth(.22,.34,at)*(1-smooth(.5,.85,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.3,.95,-.25]),q0),CR([sg*.16,.1,1.0]),q)}
     if(a.n=='bash'){/* a club: up over the shoulder, then down and through */const L=a.len/.8,q0=smooth(0,.2*L,at)*(1-smooth(.22*L,.32*L,at)),q=smooth(.22*L,.32*L,at)*(1-smooth(.48*L,.78*L,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.34,1.0,-.3]),q0),CR([sg*.1,-.45,1.15]),q)}
     if(stg>0)t=mix3(t,CR([sg*.35,.3,.35]),stg);
+    if(e.state=='ok'&&(e.psh||this.psK>.02)){const q=crossArm(this,e,i,sg,sh,t,pole,null,null,CR,fw,lf,c,dt);t=q[0];pole=q[1]}
     if(this.mbal>.02)t=mix3(t,CR([sg*.88,-.5,.5+.18*sin(c*8+i*PI)]),smooth(0,.7,this.mbal)*.75);
     if(dw>0){const by=e.deadDir??1,g=[sh[0]+fw[0]*by*.45+lf[0]*sg*.5,0,sh[2]+fw[2]*by*.45+lf[2]*sg*.5];g[1]=gy(g[0],g[2])+.06+.05*max(0,sin(c*4+i*2))*(e.state=='dead'?0:1);t=mix3(t,g,dw)}
    }else{const H=typeof phMine=='function'&&phMine(e,i)?null:(e.hold||[])[i],role=H&&H.r,k=H&&H.k,fpv=e.fpv?1:0;const atk=a.n=='stab',sl_=a.sl||1,at2=at/sl_;const lk=yaw+clamp(wrapA((e.look??yaw)-yaw),-1.2,1.2),pt_=e.pitch||0,D=norm([sin(lk)*cos(pt_),sin(pt_)+.04,cos(lk)*cos(pt_)]);
@@ -191,6 +192,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
     if(bmp>.02&&!(H&&H.r=='tool'&&(k=='fork'||k=='shotgun'))&&role!='off')t=mix3(t,CR([sg*.3+bms*-.12,.12,.44]),bmp*(role?.3:.75));
     if(flail>.02){/* windmilling: wider and slower circles when the ground has gone from under you */const ow=oe||0,w=c*(11-3*ow)+i*PI,am=1+.9*ow;t=mix3(t,CR([sg*(.42+.12*am*sin(w)),.18+.1*ow+.2*am*cos(w),.30+.15*am*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
+    if(e.state=='ok'){const q=crossArm(this,e,i,sg,sh,t,pole,grip,role,CR,fw,lf,c,dt);t=q[0];pole=q[1];grip=q[2]}
     if(sk>.1&&!role){t=mix3(t,add(P['kn'+s]||sh,[0,.07,0]),sk);grip=null}
     if(hu>.25&&!role&&e.limb&&e.limb[i])t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
     if(e.act){const A=e.act,q=smooth(0,.45,A.t/A.len)*smooth(1,.6,A.t/A.len);if(A.k=='take'&&i==(A.w??1)&&e.useP){t=mix3(t,e.useP,q);grip=null}if((A.k=='give'||A.k=='recv')&&i==(A.w??1)&&A.p){t=mix3(t,mul(A.p,1/(this.k||1)),q);grip=A.k=='give'?grip:null}if(A.k=='snuff'&&i==(A.w??0)){t=mix3(t,[sh[0]+fw[0]*.42,gy(sh[0]+fw[0]*.42,sh[2]+fw[2]*.42)+.42,sh[2]+fw[2]*.42],q);grip=norm(mix3(grip||[0,1,0],add([0,-1,0],mul(fw,.3)),q))}if(A.k=='drop'&&i==(A.w??1))t=mix3(t,CR([sg*.34,-.42,.34]),q)}

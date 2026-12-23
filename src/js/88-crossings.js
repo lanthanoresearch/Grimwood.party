@@ -9,7 +9,7 @@
    Changes to a bridge are events {type:'span'} (docs/PROTOCOL.md); what has changed so far goes to whoever joins
    (spansPack, 70-net fullState). The functions it changes are wrapped at the end of the file. */
 
-const LOGB = { K: 6, C: 1.9, stand: .1, walk: .46, run: 1.3, crouch: .16, vw: .82, vr: .74, ast: .55 };   /* the wobble: spring, damping, how hard it is stirred; speeds */
+const LOGB = { K: 6, C: 1.9, stand: .1, walk: .46, run: 1.3, crouch: .16, vw: .82, vr: .74, ast: .55, hop: .2, hopV: .18 };   /* the wobble: spring, damping, how hard it is stirred; speeds */
 const wetNow = () => typeof WXN != 'undefined' && WXN && WXN.now ? WXN.now.wet || 0 : 0;
 
 /* ---------- the log someone is on ----------
@@ -36,6 +36,11 @@ function logHard(e, b) {
 }
 /* once a step for whoever is up on one (host) */
 function logStep(e, I, dt) {
+  /* in the air over it: nothing to push against, so whatever way you were going over you keep going, and coming down on a
+     round trunk is a blow to your balance: harder the faster you go, the longer you were up and the further off its middle
+     you land (hopping along was the safe way over: the wobble died away in every jump) */
+  if (e.onl && !e.ground && e.state == 'ok' && !e.wsw && (e.hopT = (e.hopT || 0) + dt) < 1.2) { e.hopV = max(e.hopV || 0, hypot(e.vel[0], e.vel[2])); e.wb = clamp((e.wb || 0) + (e.wbv || 0) * .5 * dt, -.97, .97); return }
+  const hop = e.ground && e.hopT > .1 ? e.hopT : 0, hopV = e.hopV || 0; e.hopT = e.hopV = 0;
   const b = e.ground && e.state == 'ok' && !e.wsw && !e.seat ? logUnder(e) : null;
   if (!b || b.h < .3) { e.onl = 0; e.strd = 0; if (e.wb) { e.wb = damp(e.wb, 0, 6, dt); if (abs(e.wb) < .03) e.wb = 0 } e.wbv = 0; return }
   e.onl = 1; e.wa = atan2(b.az, -b.ax);   /* + is to the right-hand side: the way off increases */
@@ -44,7 +49,9 @@ function logStep(e, I, dt) {
   /* pressing across it, or swinging round, is asking for it */
   const across = il > .2 ? abs((I.mx || 0) * b.az - (I.mz || 0) * b.ax) / il : 0, sp = v + abs(vs) * 1.5, H = logHard(e, b);
   const n = (sp < .25 ? LOGB.stand : e.crouch ? LOGB.crouch : lerp(LOGB.walk, LOGB.run, smooth(1.9, 3.4, sp))) * H * (1 + .5 * across), K = LOGB.K * (e.crouch ? 1.6 : sp < .25 ? 1.3 : 1), C = LOGB.C * (e.crouch ? 1.8 : sp < .25 ? 1.7 : 1);
-  let w = e.wb || 0, q = e.wbv || 0; const g = sqrt(-2 * Math.log(1 - random())) * Math.cos(TAU * random());
+  let w = e.wb || 0, q = e.wbv || 0;
+  if (hop) { q += ((w < 0 ? -1 : 1) * (random() < .8 ? 1 : -1) * (LOGB.hop + LOGB.hopV * hopV) * smooth(.1, .5, hop) + b.off / b.r * 1.4) * H * (.7 + .6 * random()); e.stum = max(e.stum || 0, .35); emit('snd', { n: 'creakb', p: e.pos, v: .5 }) }
+  const g = sqrt(-2 * Math.log(1 - random())) * Math.cos(TAU * random());
   q += (-K * w - C * q) * dt + n * 2 * g * sqrt(dt) + (e.crouch ? 0 : 1) * vs * .9 * dt;
   /* a knock up here is worse than one on the ground */
   if ((e.fl || 0) > .6 && !(e.wbk > G.t)) { e.wbk = G.t + .7; q += (random() < .5 ? -1 : 1) * 2.2 }
@@ -58,10 +65,12 @@ function logFall(e, b, s, sp) {
   const nx = b.az * s, nz = -b.ax * s; e.wb = e.wbv = 0; e.onl = 0;
   emit('snd', { n: 'grunt', p: e.pos, id: e.id });
   if (b.h < .75 && random() < .6) { /* a low one: off it with a stumble */ e.vel[0] += nx * 1.8; e.vel[2] += nz * 1.8; e.bal = .6 + random() * .3; e.balA = atan2(nx, nz); return }
-  if (random() < .3 && e.lt) dropItem(e, 'lt'); if (random() < .2 && e.tool) dropItem(e, 'tool');
+  e.ground = false; e.fallY = e.pos[1]; e.tbY = e.pos[1]; e.tb = 1;
+  if (random() < .2 && e.tool) dropItem(e, 'tool', [nx * 1.4 + e.vel[0] * .5, 1.8, nz * 1.4 + e.vel[2] * .5]);
   fall(e, 'stagger'); e.lastHow = 'fell';
-  e.fallK = [nx * 1.9 + b.ax * e.vel[0] * .2, .35, nz * 1.9 + b.az * e.vel[2] * .2];
-  e.vel = [nx * 2.3 + e.vel[0] * .5, 1.1, nz * 2.3 + e.vel[2] * .5]; e.wv = [e.vel[0], e.vel[2]]; e.ground = false; e.fallY = e.pos[1];
+  /* the feet go out from under, the head and shoulders go over (41-ragdoll: the kick grows up the body), and what was left
+     of the walk carries on along the log */
+  e.fallK = [nx * 1.75, .25, nz * 1.75]; e.vel = [e.vel[0] * .55 - nx * .1, .5, e.vel[2] * .55 - nz * .1]; e.wv = [0, 0];
   emit('snd', { n: 'gasp', p: e.pos, id: e.id });
 }
 /* the way the legs go on a log: along it, back to its middle; press right across and you step off (both the host and a
@@ -141,8 +150,9 @@ function monOnSpan(m, dt) {
 /* ---------- the natural ways (22c) ---------- */
 /* a step for whoever is near one (host) */
 function natStepE(e, I, dt) {
-  /* a hand on the rope across the ford (it takes one) */
-  e.rp = !e.mon && e.wL != null && !e.wsw && e.state == 'ok' && arms(e) && natRope(e.pos[0], e.pos[2]) ? 1 : 0;
+  /* a hand on the rope across the water (it takes one) */
+  let rN;
+  e.rp = !e.mon && e.wL != null && !e.wsw && e.state == 'ok' && arms(e) && (rN = natRope(e.pos[0], e.pos[2])) ? rN.id + 1 : 0;
   if (!e.ground || e.state != 'ok') { e.nsl = null; return }
   const v = hypot(e.vel[0], e.vel[2]), low = e.crouch || e.prone, wet = 1 + wetNow();
   let on = null; solids(e.pos[0], e.pos[2], 4, c => { if (e.kind == 'rock') { for (const r of c.rocks) if (r.stone && hypot(e.pos[0] - r.x, e.pos[2] - r.z) < max(r.k[0], r.k[2])) on = r } else if (e.kind == 'wood') for (const l of c.clogs || []) if (l.jam && spSeg(l, e.pos[0], e.pos[2]) < l.r) on = l });
@@ -157,17 +167,11 @@ function natStepE(e, I, dt) {
 /* the dead trees that lean over the water: who pushes, and when one goes (host) */
 function natStep(dt) {
   for (const N of NATS) if (N.k == 'snag' && !N.st) {
-    let f = 0; const d = [sin(N.yaw), cos(N.yaw)];
-    for (const e of G.ents) {
-      if (e.out || e.state != 'ok' || abs(e.pos[0] - N.x) > 3.4 || abs(e.pos[2] - N.z) > 3.4) continue;
-      const dx = N.x - e.pos[0], dz = N.z - e.pos[2], l = hypot(dx, dz) || 1, il = hypot(e.pmx || 0, e.pmz || 0);
-      /* pushing: right up against it, pressing toward it and the way it leans; or a blow of the creature's */
-      if (e.mon && e.anim && e.anim.hit && l < 3.3 && (sin(e.yaw) * dx + cos(e.yaw) * dz) / l > .5) f += 9;
-      if (l > N.r + (e.mon ? 1.35 : .62) || il < .3 || (e.pmx * dx + e.pmz * dz) / il / l < .75 || (dx * d[0] + dz * d[1]) / l < .25) continue;
-      f += e.mon ? 3 : arms(e) ? 1 : .3;
-    }
-    if (f && !(N.cr > G.t)) { N.cr = G.t + .8; emit('snag', { i: N.id, p: f > 1.5 ? 2 : 1 }) }
-    N.pu = f > 1.5 ? N.pu + dt * (f > 5 ? 4 : f > 2.5 ? 1.1 : .8) : max(0, N.pu - dt * .5);
+    /* (whoever is set against it: 88c), or a blow of the creature's */
+    let f = pushForce(N);
+    for (const e of G.ents) if (e.mon && !e.out && e.anim && e.anim.hit && abs(e.pos[0] - N.x) < 3.4 && abs(e.pos[2] - N.z) < 3.4) { const dx = N.x - e.pos[0], dz = N.z - e.pos[2], l = hypot(dx, dz) || 1; if (l < 3.3 && (sin(e.yaw) * dx + cos(e.yaw) * dz) / l > .5) f += 9 }
+    if (f && !(N.cr > G.t)) { N.cr = G.t + .8; emit('snag', { i: N.id, p: f > PUSH_NEED ? 2 : 1 }) }
+    N.pu = f > PUSH_NEED ? N.pu + dt * (f > 5 ? 4 : f > 2.5 ? 1.1 : .8) : max(0, N.pu - dt * .5);
     if (N.pu > 1) { emit('snag', { i: N.id }); natGo(N) }
   }
   natTick();
@@ -295,8 +299,8 @@ function spansFx(dt) {
 /* the wobble, or losing your balance on the ground, whichever is worse: [how much, which way] (the rig, 11-rig) */
 function wobOf(e) { const w = abs(e.wb || 0) * .92 + (e.onl && !e.strd ? .1 : 0), b = e.bal || 0; return w > b ? [w, (e.wa || 0) + ((e.wb || 0) < 0 ? PI : 0)] : [b, e.balA] }
 /* over the wire (only while there is something to say) */
-const packCross = e => e.wb || e.onl || e.lgt > 0 ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0] : 0;
-function unpackCross(e, q) { if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd] = q; else e.wb = e.lgt = e.onl = e.strd = 0 }
+const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.psh || e.rp ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, e.psh || 0, e.rp || 0, e.psd || 0] : 0;
+function unpackCross(e, q) { if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, e.psh, e.rp, e.psd] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.psh = e.rp = 0 }
 
 /* ---------- an AI on something narrow or broken ---------- */
 function aiCross(e, I) {

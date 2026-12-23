@@ -6,14 +6,14 @@
      jam      a heap of trunks wedged in fast water: many ways over it, and it shifts under you
      dam      a beaver dam: wide, uneven, slow going, but nothing to fall far from
      ramp     a dead tree leaning on a cliff: a steep way up or down
-     rope     a rope across fast shallow water, from post to post: hold it and the current does not take you
+     rope     a rope across water too fast to stand in, from post to post: with a hand on it you can wade it (88c)
      snag     a dead tree that leans over the water: push it (the creature alone, or two people) and it falls across
               and stays there for the night
    All of it is made with the world (natBuild, from spansBuild), the same on every page. What it does to who is on it is
    in 88-crossings (balance, pushing, the fall of a snag). Logs are solid through the chunks (clogs: surf and
    collide in 20-world); only this file draws them. */
 let NLOGS = [], NATS = [], NATF = [];      /* logs that are not RLOGS; everything else {k, x, z, ...}; what is moving now */
-const DAMW = 1.25;
+const DAMW = 1.25, ROPEB = { hip: .93, lw: .28, tw: .4, m: 72, V: .073 };   /* (an ordinary body, to judge a current by) */
 
 const natLog = (ax, az, bx, bz, r, o = {}) => {
   const l = hypot(bx - ax, bz - az), lift = min(.55 * r, .58 - r), ya = terrainH(ax, az) + lift, yb = terrainH(bx, bz) + lift * .9;
@@ -43,10 +43,11 @@ function natBuild() {
   for (const c of RCHUNK.values()) { for (const l of c.logs) if (!c.ends.includes(l)) c.ends.push(l); c.logs = [] }
   const busy = (Rv, i, m) => RCROSS.some(c => c.R === Rv && c.t != 'none' && abs(c.s / RSTEP - i) * RSTEP < m) || RLOGS.some(l => l.R === Rv && abs(l.i - i) * RSTEP < m) || NATS.some(o => o.R === Rv && abs(o.i - i) * RSTEP < m);
   const across = (Rv, i, u, a = 0) => { const nx = -Rv.TZ[i], nz = Rv.TX[i]; return [Rv.X[i] + nx * u + Rv.TX[i] * a, Rv.Z[i] + nz * u + Rv.TZ[i] * a] };
+  /* the best place along a river for something, of 60 tried: f(i) gives a score or null */
+  const seek_ = (Rv, f) => { let b = null, bs = -1e9; for (let k = 0; k < 60; k++) { const i = 16 + floor(q() * (Rv.n - 32)), s = f(i); if (s != null && s > bs) { bs = s; b = i } } return b };
   for (const Rv of RIVERS) {
     const n = Rv.n, ty = i => RTYPES[Rv.TY[i] | 0], W = i => max(Rv.WL[i], Rv.WR[i]);
-    /* the best place for something, of 60 tried: f(i) gives a score or null */
-    const seek = f => { let b = null, bs = -1e9; for (let k = 0; k < 60; k++) { const i = 16 + floor(q() * (n - 32)), s = f(i); if (s != null && s > bs) { bs = s; b = i } } return b };
+    const seek = f => seek_(Rv, f);
     /* a jam of trunks in the narrows */
     const j = seek(i => /chute|rapid/.test(ty(i)) && W(i) < 5.6 && !busy(Rv, i, 24) ? -W(i) : null);
     if (j != null) {
@@ -71,10 +72,15 @@ function natBuild() {
       natSnag(add({ k: 'snag', R: Rv, i }), a, b, .25 + q() * .1, q); m++;
     }
   }
-  /* a rope at every ford a road or a trail goes through where the water pulls, and along one long one of each river */
-  const ropeAt = (Rv, i, o) => { const u = [-1, 1].map(s => across(Rv, i, s * ((s > 0 ? Rv.WL[i] : Rv.WR[i]) + .7), o)); if (!u.every(p => natClear(...p, .4))) return 0; add({ k: 'rope', R: Rv, i, x: Rv.X[i], z: Rv.Z[i], a: [u[0][0], terrainH(...u[0]) + 1, u[0][1]], b: [u[1][0], terrainH(...u[1]) + 1, u[1][1]] }); return 1 };
-  for (const c of RCROSS) if (c.t == 'ford') { const i = min(c.R.n - 3, max(2, round(c.s / RSTEP))); ropeAt(c.R, i, 2.6) }
-  for (const Rv of RIVERS) { const F = Rv.reaches.filter(r => r.t == 'ford' && !r.cr && !NATS.some(o => o.k == 'rope' && o.R === Rv && abs(o.i * RSTEP - (r.s0 + r.s1) / 2) < 60)); if (F.length) { const r = F[floor(q() * F.length)]; ropeAt(Rv, round((r.s0 + r.s1) / 2 / RSTEP), 1.2) } }
+  /* a rope from bank to bank where the water is too fast to stand in without one (a rapid shallow enough to wade), and at a
+     ford a trail goes through if the current there is worth holding on for; never beside stepping stones or another way over */
+  const pull = (Rv, i) => wPress(ROPEB, Rv.D[i], Rv.V[i]);
+  const ropeAt = (Rv, i, o) => { const u = [-1, 1].map(s => across(Rv, i, s * ((s > 0 ? Rv.WL[i] : Rv.WR[i]) + .7), o)); if (!u.every(p => natClear(...p, .4)) || abs(terrainH(...u[0]) - terrainH(...u[1])) > .9) return 0; add({ k: 'rope', R: Rv, i, x: Rv.X[i], z: Rv.Z[i], ln: hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]), a: [u[0][0], terrainH(...u[0]) + 1, u[0][1]], b: [u[1][0], terrainH(...u[1]) + 1, u[1][1]] }); return 1 };
+  for (const c of RCROSS) if (c.t == 'ford') { const i = min(c.R.n - 3, max(2, round(c.s / RSTEP))); if (pull(c.R, i) > .4) ropeAt(c.R, i, 1) }
+  for (const Rv of RIVERS) for (let k = 0, m = 0; k < 8 && m < 2; k++) {
+    const i = seek_(Rv, i => { const p = pull(Rv, i); return p > 1 && p < 3.6 && Rv.D[i] < .82 && max(Rv.WL[i], Rv.WR[i]) < 6.6 && !busy(Rv, i, 30) ? Rv.V[i] - max(Rv.WL[i], Rv.WR[i]) * .3 : null });
+    if (i == null) break; m += ropeAt(Rv, i, (q() - .5) * 2);
+  }
   /* the creeks: a fallen log here and there, and one that could be */
   for (const C of CREEKS) for (let i = 6 + floor(q() * 5), k = 0; i < C.segs.length - 5; i += 11 + floor(q() * 6), k++) {
     const s = C.segs[i], dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L = hypot(dx, dz) || 1, an = (q() - .5) * .8, nx = (-dz * cos(an) + dx * sin(an)) / L, nz = (dx * cos(an) + dz * sin(an)) / L, w = s.wb + 1 + q() * .9, sn = k % 3 == 2, x = (s.a[0] + s.b[0]) / 2, z = (s.a[1] + s.b[1]) / 2;
@@ -121,15 +127,15 @@ function natSurf(x, z, h) { natSurf.kind = null; const d = natDamAt(x, z); if (d
 /* a standing dead tree is a trunk like any other; so is a rope's post */
 function natCollide(p, rad, n) {
   let hit = 0;
-  for (const N of NATS) if (N.k == 'snag' && !N.st) { const dx = p[0] - N.x, dz = p[2] - N.z, R = N.r * 1.1 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < N.y + 6) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) { n[0] = dx / d; n[2] = dz / d } hit = 1 } }
-    else if (N.k == 'rope') for (const e of [N.a, N.b]) { const dx = p[0] - e[0], dz = p[2] - e[2], R = .09 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < e[1] + .2) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) { n[0] = dx / d; n[2] = dz / d } hit = 1 } }
+  for (const N of NATS) if (N.k == 'snag' && !N.st) { const dx = p[0] - N.x, dz = p[2] - N.z, R = N.r * 1.1 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < N.y + 6) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) n.n = [dx / d, dz / d]; hit = 1 } }
+    else if (N.k == 'rope') for (const e of [N.a, N.b]) { const dx = p[0] - e[0], dz = p[2] - e[2], R = .09 + rad, d = hypot(dx, dz); if (d < R && d > 1e-4 && p[1] < e[1] + .2) { const k = (R - d) / d; p[0] += dx * k; p[2] += dz * k; if (n) n.n = [dx / d, dz / d]; hit = 1 } }
   return hit;
 }
 /* is (x, z) within m of one of these? (loose rocks keep off: 20-world) */
 const natNear = (x, z, m) => NATS.some(N => abs(N.x - x) < 16 && abs(N.z - z) < 16 && (N.k == 'dam' ? hypot(N.x - x, N.z - z) < N.hl + 1 + m : N.k == 'snag' ? spSeg(N.l, x, z) < 1 + m : N.k == 'rope' ? min(hypot(N.a[0] - x, N.a[2] - z), hypot(N.b[0] - x, N.b[2] - z)) < 1 + m : 0)) || NLOGS.some(l => spSeg(l, x, z) < 1 + m);
 const spSeg = (l, x, z) => { const dx = l.b[0] - l.a[0], dz = l.b[2] - l.a[2], t = clamp(((x - l.a[0]) * dx + (z - l.a[2]) * dz) / (l.l * l.l)); return hypot(x - l.a[0] - dx * t, z - l.a[2] - dz * t) };
 /* a rope within reach of (x, z)? */
-function natRope(x, z) { for (const N of NATS) if (N.k == 'rope' && spSeg({ a: N.a, b: N.b, l: N.ln || (N.ln = hypot(N.b[0] - N.a[0], N.b[2] - N.a[2])) }, x, z) < .95) return N; return null }
+function natRope(x, z) { for (const N of NATS) if (N.k == 'rope' && spSeg({ a: N.a, b: N.b, l: N.ln }, x, z) < .95) return N; return null }
 /* the ground cleared of trees along each (rasterMask, 21-layout) */
 const natLines = () => [...NLOGS.map(l => [[l.a[0], l.a[2]], [l.b[0], l.b[2]]]), ...NATS.filter(N => N.k == 'snag').map(N => [[N.l.a[0], N.l.a[2]], [N.l.b[0], N.l.b[2]]]), ...NATS.filter(N => N.k == 'dam').map(D => [[D.x - D.s * (D.hl + 2), D.z - D.c * (D.hl + 2)], [D.x + D.s * (D.hl + 2), D.z + D.c * (D.hl + 2)]])];
 
@@ -181,7 +187,7 @@ function natBatch(list, keep, o, far) {
       for (const [u, w, l, r, t, y] of N.lg) { const d = norm([N.s + N.c * t, .02, N.c - N.s * t]), x = norm(cross([0, 1, 0], d)); P('nt_l1', [N.x + N.c * u + N.s * w, N.L + .34 + y, N.z - N.s * u + N.c * w], _nq(x, cross(d, x), d), [r, r, l], frac(l)) }
     } else if (N.k == 'rope' && keep({ x: N.x, z: N.z, y0: N.a[1], hl: 9 })) {
       for (const e of [N.a, N.b]) P('sp_p', [e[0], e[1] - 1.45, e[2]], qY(e[0]), [1.25, 1.6, 1.25], frac(e[0]));
-      const n = 10, pt = i => { const t = i / n, p = mix3(N.a, N.b, t), h = N.hd ? .12 * exp(-(((p[0] - N.hd[0]) ** 2 + (p[2] - N.hd[1]) ** 2)) / 3) : 0; p[1] -= .34 * 4 * t * (1 - t) + h; return p }; let p = pt(0);
+      const n = 14, pt = i => ropePt(N, i / n); let p = pt(0);
       for (let i = 1; i <= n; i++) { const r = pt(i), d = norm(sub(r, p)), x = norm(cross([0, 1, 0], d)); P('sp_ro', mix3(p, r, .5), _nq(x, cross(d, x), d), [1, 1, dist(p, r) * 1.02], .5); p = r }
       for (const e of [N.a, N.b]) P('sp_kn', e, qY(0), [1.7, 2, 1.7], .5);
     }

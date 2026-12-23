@@ -13,7 +13,7 @@ function wBad(e, x, z) {
   if (!q) return 0;
   const L = q.L, spd = q.spd, top = surf(x, z, L + .6);
   if (top > L - .08) return 0;
-  const B = wBody(e), d = L - top, p = wPress(B, d, spd, e.mon ? 1.1 : 1);
+  const B = wBody(e), d = L - top, p = wPress(B, d, spd, e.mon ? 1.1 : natRope(x, z) ? 6.4 : 1);   // (with a rope to hold: 88c)
   /* (the current with a margin: walking and rough water push harder than standing still, up to 1.6x, and past 1.15 it
      takes people off their feet; AI teams kept falling and helping each other up in the same rapid) */
   if (e.mon) return smooth(1.4, 2.6, p);
@@ -234,6 +234,8 @@ function wRiverCross(e, T, hx, hz) {
   };
   for (let i = 2; i < Rv.n - 2; i += 2) across(i, 'i' + i);
   for (const c of RCROSS) if (c.R === Rv && c.t != 'bridge') across(min(Rv.n - 2, max(0, floor(c.s / RSTEP))), 'c' + round(c.s), c.x, c.z);
+  /* a rope over a rapid: along it, within arm's reach on its downstream side */
+  for (const N of NATS) if (N.k == 'rope' && N.R === Rv && arms(e)) { const i = N.i, o = .4; across(i, 'r' + N.id); const c = cand[cand.length - 1], s = dist2(N.a, c.a) < dist2(N.b, c.a), A = s ? N.a : N.b, B = s ? N.b : N.a, ux = (B[0] - A[0]) / N.ln, uz = (B[2] - A[2]) / N.ln, ox = Rv.TX[i] * o, oz = Rv.TZ[i] * o; c.a = [A[0] - ux * 1.6 + ox, e.pos[1], A[2] - uz * 1.6 + oz]; c.b = [B[0] + ux * 1.6 + ox, e.pos[1], B[2] + uz * 1.6 + oz]; c.rope = 1 }
   for (const n of rvNarrows(Rv)) cand.push(rvSide(Rv, n.i, n.a[0], n.a[2]) == sMe ? {...n} : narFlip(n));
   /* the shortest walk, counting wading deeper than anyone would choose to as 250 m more and every metre of a swim as
      40 more (a swim costs a lot of breath, more with a gun in your hands: a long one is not made at all) */
@@ -254,6 +256,7 @@ function wRiverCross(e, T, hx, hz) {
 }
 /* metres of detour worth making to keep off this way over */
 function wRisk(e, c, chased) {
+  if (c.rope) return chased ? 4 : 25;
   if (c.nar == null) return 0;
   if (c.S) return c.jump ? (chased && e.en > 35 && legs(e) == 2 ? 8 : 900) : c.S.gv > 0 ? 900 : chased ? 0 : c.S.brk == 'gaps' ? 14 + 40 * injuryOf(e) : c.S.brk ? 5 : c.S.rot > .6 ? 10 : 0;
   return (chased ? 6 : 40) * (1 + injuryOf(e) + wetNow() + (c.nar < .3 ? .4 : 0));
