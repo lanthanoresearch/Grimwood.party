@@ -25,7 +25,8 @@ const COUNT = `(()=>{let t=0,o=0;const R=600,st=TS;for(let z=-R;z<R;z+=st)for(le
 // a plan: trees as dots, open clearings green, places orange, water blue
 const PLAN = `(()=>{const S=600,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#6b7a4a';g.fillRect(0,0,S,S);const k=S/1200,P=(x,z)=>[(x+600)*k,(z+600)*k];
  for(let z=-600;z<600;z+=4)for(let x=-600;x<600;x+=4){if(waterAt(x,z)!=null){g.fillStyle='#24456a';const[a,b]=P(x,z);g.fillRect(a,b,2,2)}else if(maskAt(x,z,0)>.35){g.fillStyle='#5b5240';const[a,b]=P(x,z);g.fillRect(a,b,2,2)}}
- for(const r of REGL){const cl=clrOf(r);if(cl>30){const[a,b]=P(r.x,r.z);g.fillStyle='rgba(190,205,120,.45)';g.beginPath();g.arc(a,b,cl*k,0,7);g.fill()}}
+ if(FLD.on)for(let z=-600;z<600;z+=4)for(let x=-600;x<600;x+=4){const F=fieldAt(x,z);if(F.k&&waterAt(x,z)==null&&maskAt(x,z,0)<.35){g.fillStyle=F.e<2?'#566a3a':['','#c9a94a','#cdbb86','#8a6a4c','#d8c060','#8fae5a','#7f9a55'][F.k];const[a,b]=P(x,z);g.fillRect(a,b,2,2)}}
+ else for(const r of REGL){const cl=clrOf(r);if(cl>30){const[a,b]=P(r.x,r.z);g.fillStyle='rgba(190,205,120,.45)';g.beginPath();g.arc(a,b,cl*k,0,7);g.fill()}}
  g.fillStyle='#0d120a';for(let j=floor(-600/TS);j<600/TS;j++)for(let i=floor(-600/TS);i<600/TS;i++){const t=treeAt(i,j);if(t){const[a,b]=P(t.x,t.z);g.fillRect(a-.8,b-.8,1.7,1.7)}}
  for(const r of REGL)if(r.S){const[a,b]=P(r.x,r.z);g.fillStyle='#e8692b';g.fillRect(a-3,b-3,6,6)}
  g.strokeStyle='#fff';g.strokeRect(P(0,0)[0]-2,P(0,0)[1]-2,4,4);document.body.append(c);c.id='plan';c.style.cssText='position:fixed;left:0;top:0;z-index:99';return 'ok'})()`;

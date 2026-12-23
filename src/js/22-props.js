@@ -231,6 +231,7 @@ const PT = {
   cross:    { mesh: () => graveMesh(1), r: .6, clear: 1.2, col: [{ c: [0, 0], r: .06, top: 1.1 }] },
   woodpile: { mesh: woodpileMesh, r: 1.5, clear: 2.2, col: [[0, 0, 1.2, .5, 1.25, 1]] },
   hay:      { mesh: hayMesh, r: 1, clear: 1.5, col: [{ c: [0, 0], r: .62, top: 1.24 }] },
+  scare:    { mesh: scareMesh, r: .9, clear: 1, col: [{ c: [0, 0], r: .07, top: 2.4 }] },
   sign:     { mesh: signMesh, r: .9, clear: 1.2, col: [{ c: [0, 0], r: .07, top: 2.1 }] },
 };
 function buildPropMeshes() {
@@ -379,6 +380,7 @@ function buildProps(R, land, sites) {
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
   }
+  if (FLD.on) fieldProps(put, free);   /* bales, fences, scarecrows (20b) */
   /* heights, grids */
   for (const p of PROPS) {
     if (p.y == null) {

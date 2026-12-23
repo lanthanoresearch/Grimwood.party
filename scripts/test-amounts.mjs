@@ -40,6 +40,16 @@ ok(E(`JSON.stringify(amtUp({map:2,amt:3,obj:0,ammo:1,hard:2}))`) == '{"map":2,"h
 /* the lands are what they say: how much of the ground is open (12 m from any trunk), and what stands there */
 const open = m => { let n = 0, o = 0; for (let s = 0; s < NS; s++) { const r = E(`(()=>{loadWorld('LAND${s}',{map:${m},...${JSON.stringify(N(2))}});let o=0,n=0;for(let k=0;k<900;k++){const a=hsh(k,1,901)*TAU,r=sqrt(hsh(k,2,902))*900,x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null)continue;n++;let f=1;const i0=floor(x/TS),j0=floor(z/TS);for(let j=j0-3;j<=j0+3&&f;j++)for(let i=i0-3;i<=i0+3&&f;i++){const t=treeAt(i,j);if(t&&hypot(t.x-x,t.z-z)<12)f=0}o+=f}return o/n})()`); o += r; n++ } return o / n };
 const O = [0, 1, 2, 3, 4].map(open), P = O.map((v, i) => LAND[i] + ' ' + (v * 100).toFixed(0) + '%').join(', ');
-ok(O[0] < .03 && O[1] > .05 && O[1] < .16 && O[2] > .45 && O[3] > .16 && O[3] < .32 && O[4] > .28 && O[4] < .5, 'open ground: ' + P);
+ok(O[0] < .03 && O[1] > .05 && O[1] < .16 && O[2] > .45 && O[3] > .16 && O[3] < .32 && O[4] > .38 && O[4] < .75, 'open ground: ' + P);
 { let b = 0, t = 0; for (let s = 0; s < NS; s++) { const c = count('BARN' + s, {map: 4, ...N(3)}); b += c.k.barn || 0; t += c.nb } ok(b / t > .3, `Farmland: barns are what stands there (${b} of ${t} places)`) }
+/* Farmland is fields: most of the land is worked, every kind of field is there, you start in one with a barn close by and
+   corn beyond it, no crop stands in water or on a trail, and no tree in a field but those of its rows and orchards */
+for (let s = 0; s < NS; s++) {
+  const r = JSON.parse(E(`(()=>{loadWorld('FARM${s}',{map:4,...${JSON.stringify(N(2))}});const k={};let n=0,tr=0,bad=0,crop=0;for(let i=0;i<3000;i++){const a=hsh(i,1,903)*TAU,r=sqrt(hsh(i,2,904))*(WR-60),x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null)continue;n++;const f=fieldAt(x,z).k;k[f]=(k[f]||0)+1}
+   for(let j=-60;j<60;j++)for(let i=-60;i<60;i++){const t=treeAt(i,j);if(!t)continue;const F=fieldAt(t.x,t.z);if(F.k&&F.k!=6&&F.e>3)tr++}
+   for(let j=-5;j<5;j++)for(let i=-5;i<5;i++)for(const o of tile(i,j).o)if(o[0]>8){crop++;if(waterAt(o[1],o[3])!=null||maskAt(o[1],o[3],0)>.4||abs(o[2]-terrainH(o[1],o[3]))>.5)bad++}
+   const b=REGL.filter(r=>r.t=='barn').map(r=>hypot(r.x,r.z)).sort((a,b)=>a-b)[0];return JSON.stringify({k,n,tr,bad,crop,b,home:fieldAt(0,0).k,hay:PROPS.filter(p=>p.k=='hay').length,scare:PROPS.filter(p=>p.k=='scare').length})})()`));
+  const wood = (r.k[0] || 0) / r.n; ok(wood < .5 && [1, 2, 3, 4, 5].every(k => r.k[k] > 20) && r.home == 2 && r.b < 110 && !r.tr && !r.bad && r.crop > 2000 && r.hay > 40 && r.scare > 3, `Farmland FARM${s}: ${(100 - wood * 100).toFixed(0)}% fields (${JSON.stringify(r.k)}), a barn ${r.b.toFixed(0)} m from the start, ${r.crop} plants near it (${r.bad} badly placed), ${r.tr} stray trees, ${r.hay} bales`);
+}
+ok(E(`loadWorld('X',{map:3,...${JSON.stringify(N(2))}}),!FLD.on&&!fieldAt(5,5).k`), 'no fields on the other lands');
 console.log(fails ? fails + ' failed' : 'amounts ok'); process.exit(fails ? 1 : 0);
