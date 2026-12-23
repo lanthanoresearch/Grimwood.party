@@ -146,7 +146,9 @@ Rig.prototype.climbFrame = function (e) {
     const q = at(a), N = climbN(q.ax, ta), S = cross(N, q.ax), d = sub(mul(N, cos(ang)), mul(S, sin(ang) * sg));
     return {p: madd(q.c, d, q.r + out), d, U: q.ax};
   };
-  return {U, ap, grip, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
+  /* the other way round: where p is on the trunk {a, ang, out, and its radius r there} */
+  const on = (p, sg) => { const q = trunkNear(T, mul(p, k)), N = climbN(q.ax, ta), d = sub(p, mul(q.c, 1 / k)); return {a: q.a / k, ang: atan2(-dot(d, cross(N, q.ax)) * sg, dot(d, N)), out: len(d) - q.r / k, r: q.r / k} };
+  return {U, ap, grip, on, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
 };
 
 /* ===== The creature catching a trunk or letting go of it: a crossfade of the whole body =====
@@ -184,4 +186,28 @@ Rig.prototype.xfade = function (dt, started) {
     for (let r = 0; r < 3; r++) { const a = O[o + 12 + r] + d[r]; B[o + 12 + r] = a + (B[o + 12 + r] - a) * w }
   }
   for (const n in this.xfP) { const v = P[n]; if (Array.isArray(v) && v.length == 3) { const a = add(this.xfP[n], pel); P[n] = mix3(a, v, w) } }
+};
+/* a hand on its way round the trunk to its hold (blended in a straight line from where it was, or reaching past a bend) goes
+   round it, not through the wood: its place is taken as an angle round the trunk, which turns no faster than an arm can swing,
+   and a distance from the bark, never less than a palm. The arm bends to follow; its bones keep the lengths they have in the
+   blend, so nothing jumps on the frame a hand meets the wood */
+Rig.prototype.climbHands = function (dt) {
+  const P = this.P, B = this.B, CF = this.CF; if (!CF) { this.hG = null; return }
+  const G = this.hG || (this.hG = []);
+  /* bone b turned by R about the point a, which goes to c */
+  const turn = (b, R, a, c) => { const o = b * 16; for (let i = 0; i < 16; i += 4) { const v = i == 12 ? add(m3v(R, sub([B[o + 12], B[o + 13], B[o + 14]], a)), c) : m3v(R, [B[o + i], B[o + i + 1], B[o + i + 2]]); B[o + i] = v[0]; B[o + i + 1] = v[1]; B[o + i + 2] = v[2] } };
+  for (const [S, sg, b, f] of [['L', 1, 5, 18], ['R', -1, 8, 33]]) {
+    const sh = P['sh' + S], el = P['el' + S], wr = P['wr' + S], ha = P['ha' + S], q = CF.on(ha, sg);
+    /* in the wood it makes for its own side of the trunk, round the front; near the bark it swings no faster than an arm can
+       (and slows down as it arrives), and well clear of the trunk it is free. A hand that was in the wood when it took hold (a leap that carried it in) comes out over
+       a tenth of a second (lo: the least it may be out now) */
+    const H = G[S] || (G[S] = {g: q.ang, lo: min(q.out, .05)}), far = max(q.out, 0), cap = 4.5 / (q.r + far) * (1 + 12 * far) * dt;
+    H.g = wrapA(H.g + clamp((q.out < .05 ? (q.ang > 0 ? q.ang : .8) - H.g : wrapA(q.ang - H.g)) * (1 - exp(-25 * dt)), -cap, cap)); H.lo = min(.05, H.lo + 3.5 * dt);
+    if (abs(wrapA(H.g - q.ang)) < 1e-3 && q.out >= H.lo) continue;
+    const t = add(wr, sub(CF.grip(q.a, H.g, sg, max(q.out, H.lo)).p, ha));
+    const [e2, w2] = ik(sh, t, dist(sh, el), dist(el, wr), sub(el, mix3(sh, wr, .5))), d = sub(w2, wr);
+    turn(b, rotTo(norm(sub(el, sh)), norm(sub(e2, sh))), sh, sh); turn(b + 1, rotTo(norm(sub(wr, el)), norm(sub(w2, e2))), el, e2);
+    for (let q = -1; q < 15; q++) for (let i = 0, o = (q < 0 ? b + 2 : f + q) * 16 + 12; i < 3; i++) B[o + i] += d[i];   // the hand and its fingers go along
+    P['el' + S] = e2; P['wr' + S] = w2; P['ha' + S] = add(ha, d);
+  }
 };

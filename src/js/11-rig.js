@@ -17,7 +17,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
  headS(s,c){if(s==1||!c)return;const b=this.B;for(const n of[4,17]){const o=n*16;for(let q=0;q<12;q++)if(q%4!=3)b[o+q]*=s;for(let q=0;q<3;q++)b[o+12+q]=b[o+12+q]*s+c[q]*(1-s)}}
  rescale(r){const m=p=>p&&p.length==3?mul(p,r):p;if(this.hy!=null)this.hy*=r;/* the last ground height the body followed (pose: hyP) is in the same scale; left behind, the next frame took the whole change of scale for a drop or a climb and the feet came off the ground */if(this.hyP!=null)this.hyP*=r;if(this.lx!=null){this.lx*=r;this.lz*=r}for(const F of this.ft){F.p=m(F.p);F.f=m(F.f);F.v=m(F.v);F.ra=m(F.ra);if(F.tg)F.tg=[F.tg[0]*r,F.tg[1]*r];if(F.ty!=null)F.ty*=r;if(F.gs!=null)F.gs*=r}/* and what absorb remembers of each joint (else the change of scale reads as a jump and the feet and knees are flung off their place) */if(this.ab)for(const q in this.ab){const S=this.ab[q];S.p=m(S.p);S.pp=m(S.pp);S.off=m(S.off)}for(const H of this.hd){H.p=m(H.p);H.f=m(H.f)}}
  get w(){return this.W||this.P}
- pose(e,dt,G){/* the creature's big changes of pose (onto a trunk, off it) are crossfaded (45-climb xfade) */const xs=this.mon?this.xfSnap(e):0;this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt);if(this.xfB)this.xfade(dt,xs)}
+ pose(e,dt,G){/* the creature's big changes of pose (onto a trunk, off it) are crossfaded (45-climb xfade) */const xs=this.mon?this.xfSnap(e):0;this.CF=null;this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt);if(this.xfB)this.xfade(dt,xs);this.climbHands(dt)}
  pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=this.unscaled();/* the joint positions blend too (what hands hold, where the eyes are) */this.mixP={};for(const q in this.P){const v=this.P[q];if(Array.isArray(v)&&v.length==3)this.mixP[q]=[...v]}this.mix=1;/* out of a fall onto the feet the body is standing, not lying (only a crawl starts from the ground) */this.down=e.state=='crawl'||e.prone?1:0;this.lowU=this.down;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
   this.pose2(e,dt,G);if(this.mix>0){this.mix-=dt/.6;const k=smooth(0,1,max(0,this.mix)),A=this.mixB,B=this.B;for(let i=0;i<BN*16;i++)B[i]=lerp(B[i],A[i],k);const MP=this.mixP;if(MP)for(const q in MP){const v=this.P[q];if(v&&v.length==3)this.P[q]=mix3(v,MP[q],k)}}}
  pose2(e,dt,G){
@@ -101,7 +101,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* onto and off a trunk the body moves across, it does not jump; on it, hands and feet climb hand over hand */
   this.trK=damp(this.trK||0,tree?1:0,tree?9:6,dt);
   /* the trunk's real axis (45-climb.js): the spine lines up with it, grips are measured along it */
-  const CF=tree?this.climbFrame(e):null;if(CF)this.cfU=CF.U;const TU=CF?CF.U:this.cfU||[0,1,0];
+  const CF=tree?this.climbFrame(e):null;if(CF)this.cfU=CF.U;this.CF=CF;const TU=CF?CF.U:this.cfU||[0,1,0];
   if(tree||this.trK>.01){const k=smooth(0,1,this.trK);cp=lerp(cp,.12+(CF?CF.pit:0),k);if(CF)pr=lerp(pr,CF.rol,k);pel=mix3(pel,madd([x,y,z],TU,J.pel[1]*.55),k)}
   let cgH=null,cgF=null;if(CF){const rs=!this.wasTree;cgH=this.climbGrips('h',CF.ap,.5,1.32,.14,dt,rs);cgF=this.climbGrips('f',CF.ap,-.98,-.34,.15,dt,rs)}this.wasTree=tree;
   if(held){pel=[x,y+J.pel[1],z];cp=-.25+.15*sin(c*17);pr=sin(c*14)*.16}
