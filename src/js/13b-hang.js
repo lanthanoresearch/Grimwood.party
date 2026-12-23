@@ -44,7 +44,7 @@ const hangGLSL = () => {
   float ra=${f(H.thigh[0] + H.off)}*k,rb=${f(H.thigh[1] + H.off)}*k,rt=${f(H.trunk[0] + H.off)}*k,ru=${f(H.trunk[1] + H.off)}*k,rm=${f(H.arm + H.off)}*k;
   vec3 dn=normalize(vec3(0.,-1.,0.)+d0*${f(H.stiff)}+vec3(0.,1e-3,0.));x=R;
   /* where it hangs from a slimmer body it leaves that body smoothly, and reaches the full width further down: no shelf at the seam */
-  float qt=inSlab(R,al,bl,ar,br,rt,ru),qh=inSlab(R,hl,kl,hr,kr,ra,rb),q1=1.;/* a scarf lies as far out as it was cut to: on a shirt or on a coat */if(sc)qt=qh=q1=clamp(inSlab(P,al,bl,ar,br,rt,ru),.75,1.6);else{qt=clamp(qt,.6,1.);qh=clamp(qh,.6,1.);}
+  float qt=inSlab(R,al,bl,ar,br,rt,ru),qh=inSlab(R,hl,kl,hr,kr,ra,rb),q1=1.;/* a scarf lies as far out as it was cut to: on a shirt or on a coat */if(sc)qt=qh=q1=clamp(inSlab(P,al,bl,ar,br,rt,ru),.75,1.6);else{qt=clamp(qt,.85,1.);qh=clamp(qh,.85,1.);}
   float lay=${f(H.lift)}+${f(H.heap[0])}*(1.-hg.w)+${f(H.heap[1])}*(1.+sin(hg.x*${f(H.heap[2])}+hg.z*${f(H.heap[3])}));
   for(int i=0;i<${H.steps};i++){
    float g=float(i+1)/${f(H.steps)},gt=mix(qt,q1,g),gh=mix(qh,q1,g);vec3 o=x;x+=dn*l;

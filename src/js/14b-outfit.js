@@ -515,7 +515,7 @@ function scarfMesh(o, F, E, out) {
     const s = D[0] + D[1] + D[2] + D[3] || 1; [2, 3, 4, 1].forEach((b, j) => { o.w[v * 4 + j] = D[j] / s * 255; o.b[v * 4 + j] = b });
     if (L.length) (o.mB = o.mB || new Map()).set(v, L);
     /* its upper edge lies in the hollow under the jaw: held in front of the clothes, not of the throat */
-    o.br.set(v, smooth(.7, .95, r / (ROWS - 1)));
+    o.br.set(v, smooth(.7, .95, r / (ROWS - 1)) * smooth(.3, .6, front(k / SEG * TAU - PI)));
   }
   const at_ = a => lo[round((a + PI) / TAU * SEG) % SEG];
   /* the ends: wide flat knit lying on the chest or the back, hanging from under the lower roll */

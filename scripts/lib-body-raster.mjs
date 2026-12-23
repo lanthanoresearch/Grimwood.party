@@ -56,7 +56,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
       P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2]; continue;
     }
     const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
-    const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.6, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.6, inSlab(R, th[0], th[1], Rh))), lay = H.lift + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
+    const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.85, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.85, inSlab(R, th[0], th[1], Rh))), lay = H.lift + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
     for (let it = 0; it < H.steps; it++) {
       const g = (it + 1) / H.steps, sc = (R, q) => R.map(v => v * (q + (q1 - q) * g)), rk = sc(Rk, qt), rh = sc(Rh, qh), o = x; x = x.map((v, c) => v + dn[c] * ll);
       for (let j = 0; j < 2; j++) {

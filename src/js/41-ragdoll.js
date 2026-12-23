@@ -376,6 +376,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
         P1[0] += x * f * wa; P1[1] += y * f * wa; P1[2] += z * f * wa; P2[0] -= x * f * wb; P2[1] -= y * f * wb; P2[2] -= z * f * wb;
       }
       if (it == 3) this.ragLimits(p, !!e.torn);
+      if (it > 1 && !M && !AN && !e.torn) this.ragApart(p, w);   // (in a creature's hands the legs hang, and a push at them would swing the whole body round the hold)
       /* a plain positional pull (the speed is what the body really did over the step): moving the old
          position along with it, a hold the bones or the ground resist would pump speed in every pass */
       if (ANS) { const gk = smooth(0, .45, r.t); for (const q in ANS) { const a = p[q], t = ANS[q]; for (let i = 0; i < 3; i++) a[i] += (t[i] - a[i]) * (.10 + .55 * gk) } }
@@ -427,6 +428,21 @@ Rig.prototype.ragLimits = function (p, torn) {
     /* nor up past the chest (a leg never swings up over the head) */
     const upk = dot(th, F.y);
     if (!torn && upk > .5 * tl) { const m = upk - .5 * tl; for (let i = 0; i < 3; i++) { K[i] -= F.y[i] * m * .6; A[i] -= F.y[i] * m * .3 } }
+  }
+};
+
+/* the legs of a person fold up against the trunk, never into it: a body that sat down and tipped over its own knees came
+   to lie with a thigh through its belly and out of the back of the clothes. In the frame of the hips and in the frame of
+   the chest (a dead back bends and twists far) the middle of each thigh, the knee, the shin and the foot stay in front of
+   the trunk, over its whole width and beside it (nobody lifts a leg out sideways past the hip, and round to the back) */
+const RAG_LEGS = [['hi', 'kn', .55, .15], ['kn', 'kn', 0, .17], ['kn', 'an', .5, .155], ['an', 'an', 0, .15]];
+Rig.prototype.ragApart = function (p, w) {
+  const F = ragFrames(p);
+  for (const [f, A, B, y0, y1] of [[F.P, 'pel', 'spi', .03, .2], [F.C, 'che', 'nec', -.18, .2]]) for (const S of ['L', 'R']) for (const [a, b, u, R] of RAG_LEGS) {
+    const P1 = p[a + S], P2 = p[b + S], d = sub(mix3(P1, P2, u), f.o), y = dot(d, f.y), gap = R - dot(d, f.z); if (gap <= 0) continue;
+    const k = smooth(y0, y0 + .06, y) * smooth(y1 + .12, y1, y) * smooth(.5, .35, abs(dot(d, f.x))); if (k <= 0) continue;
+    const wl = (w[a + S] + w[b + S]) / 2, wt = (w[A] + w[B]) / 2, m = min(gap, .05) * k * .5 / (wl + wt);
+    for (let i = 0; i < 3; i++) { const g = f.z[i] * m; P1[i] += g * wl * (a == b ? 1 : 2 * (1 - u)); if (a != b) P2[i] += g * wl * 2 * u; p[A][i] -= g * wt; p[B][i] -= g * wt }
   }
 };
 
