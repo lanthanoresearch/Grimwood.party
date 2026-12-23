@@ -173,11 +173,11 @@
 @media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:146px}.rwf.has.ai>.rw .rs{padding-right:104px}.rwfa{bottom:3px}.rwf:not(.ai) .rwp>span{display:none}.rwp{padding:0 9px}}
 
 /* ---------- the lobby's code card (msg 64): a private game's code with Copy and Share; an open game, only Share ---------- */
-.codecard .cbt{display:flex;align-items:center;gap:8px;flex:none}
+.codecard .cbt{display:flex;gap:8px;flex:none}
 .codecard .cbt .sm.ico{gap:7px}.codecard .cbt svg{width:18px;height:18px}
 #codeRow.open>div:first-child{flex:1}
 #codeRow.open .dim{color:var(--ink);font-size:var(--fs-m);line-height:1.35}
-.lhead #bShareG{min-height:30px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
+.lhead #codeRow>.cbt{align-items:center}.lhead #bShareG{min-height:30px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
 .lhead #codeRow.open .dim::before{content:'Open game'}
 .lhead #codeRow.open .dim{color:var(--dim)}
 .pcc[hidden]+.pco{flex:1}
