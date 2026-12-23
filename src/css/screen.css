@@ -10,7 +10,7 @@ body.scr1 #achT.out{animation-name:scrOut}
 /* a crowded small screen: the same words, smaller and narrower */
 body.scr1 .scrs{font-size:var(--fs-s)!important;max-width:min(300px,46vw)!important}
 @media (max-height:500px) and (orientation:landscape){body.scr1 .scrs{max-width:36vw!important}}
-body.scr1 #msg.scrs{font-size:var(--fs-l)!important}body.scr1 #gnd.scrs i{display:none}body.scr1 #mwC.scrs p{font-size:var(--fs-m)}
+body.scr1 #msg.scrs{font-size:var(--fs-l)!important;max-width:min(46vw,var(--mw,999px))!important}body.scr1 #pr.scrs{max-width:min(300px,46vw,var(--mw,999px))!important}body.scr1 #gnd.scrs i{display:none}body.scr1 #mwC.scrs p{font-size:var(--fs-m)}
 body.scrt #mobj p,body.scrt2 #kitr{display:none}body.scrt2 #msg.scrs{font-size:var(--fs-s)!important}
 /* as wide as the words, up to a width that leaves room beside them */
 /* (--mw: the room there is on both sides of the middle, when that is less: the words break into two lines there) */

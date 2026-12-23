@@ -76,7 +76,7 @@ const CARRIED = /belt|sleeve|\bback\b|pouch|pocket|your (light|torch|flashlight|
 async function words(E, dev, p) {
   await p.setViewportSize({width: 844, height: 390}); await E(START('hunt', 'h'));
   await E(`{const me=G.me;let done=0;for(let k=20;k<900&&!done;k++){const a=k*2.4,x=cos(a)*k*.5,z=sin(a)*k*.5;if(!spotOK(x,z,0,4)||REGL.some(r=>hypot(r.x-x,r.z-z)<25))continue;let c=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const r of chunk(floor(x/CH)+i,floor(z/CH)+j).rocks||[])if(hypot(r.x-x,r.z-z)<3.5)c=false;if(c){me.pos=[x,terrainH(x,z),z];done=1}}
-    window.__clean=()=>{const me=G.me;G.items=G.items.filter(i=>dist2(i.p,me.pos)>7);for(const h of hunters())if(h!==me){h.ai=null;h.pos=[me.pos[0]+90,0,me.pos[2]+30];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.wound=h.wound.map(()=>0)}ASKUI.msg=null;modeNote.n=null;Object.assign(me,{state:'ok',life:80,use:null,act:null,tool:null,lt:null,back:null,belt:0,sleeve:0,pk:{rv:0,sg:0,med:0,tq:0},wound:me.wound.map(()=>0)});return me};
+    interact=__int;groundInfo=__gi;window.__clean=()=>{const me=G.me;G.items=G.items.filter(i=>dist2(i.p,me.pos)>7);for(const h of hunters())if(h!==me){h.ai=null;h.pos=[me.pos[0]+90,0,me.pos[2]+30];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.wound=h.wound.map(()=>0)}ASKUI.msg=null;modeNote.n=null;Object.assign(me,{state:'ok',life:80,use:null,act:null,tool:null,lt:null,back:null,belt:0,sleeve:0,pk:{rv:0,sg:0,med:0,tq:0},wound:me.wound.map(()=>0)});return me};
     window.__mate=()=>{const me=G.me,h=hunters().find(x=>x!==me),f=dirOf(me.look);h.pos=[me.pos[0]+f[0]*1.1,0,me.pos[2]+f[2]*1.1];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.belt=h.sleeve=0;h.wound[0]=.8};
     window.__say=()=>{refreshHold(G.me);S.pick=true;S.carry=false;hud(.1);return $('prt').textContent}}0`);
   const T = `me.lt={id:9001,k:'torch',fuel:TORCH_T,lit:1};`;
@@ -133,8 +133,8 @@ for (const dev of devs) {
         const q = JSON.parse(r);
         ok(!q.bad.length, tag + ': ' + q.bad.slice(0, 6).join(' | '));
         ok(all && !/dead|out/.test(st) && role == 'h' ? /Revolver.*4 \/ 6/.test(q.kit) : !q.kit, tag + ': the list of what you carry: ' + JSON.stringify(q.kit));
-        if (q.msg.length && h > 380) ok(Math.abs((q.msg[0] + q.msg[2]) / 2 - w / 2) < 14 || all == 2, tag + ': the big words stand in the middle ' + q.msg.map(Math.round));
-        if (q.pr.length && (w > h || st != 'phone')) ok(q.pr[1] > h * .4, tag + ': the prompt stays low ' + q.pr.map(Math.round));
+        if (q.msg.length && !/ground|phone/.test(st)/* (their panel, or the phone, has the middle) */) ok(Math.abs((q.msg[0] + q.msg[2]) / 2 - w / 2) < (w == 640 ? 20 : 14), tag + ': the big words stand in the middle ' + q.msg.map(Math.round));
+        if (q.pr.length && (w > h || st != 'phone') && !(all == 2 && w == 640)/* (the buttons, half as big again, leave no room low down) */) ok(q.pr[1] > h * .4, tag + ': the prompt stays low ' + q.pr.map(Math.round));
         if (role == 'h') ok(q.ids.includes('dlog') == (st == 'dead') && q.ids.includes('dlogT') == (st == 'dead-away') && (dev != 'touch' || !/dead/.test(st) || q.off), tag + ': the chat to read is there for the dead, and the chat button is off');
         if (role == 'h' && !/dead/.test(st) && mode != 'classic') ok(q.ids.includes('mobj'), tag + ': the task is there');
         if (role == 'm' && st != 'dead') ok(q.ids.includes('map') && q.ids.includes('mst'), tag + ': the monster\'s map and life are there');

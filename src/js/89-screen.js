@@ -107,17 +107,26 @@ function scrPlace(tight) {
     /* clear of the middle; with no such room, the same words smaller; then clear of the point you aim at. (While the
        ring of sounds is on nothing lies over it: it draws in for as long as the room is needed) */
     let w, h, p;
-    const fit = O => { w = Math.ceil(e.offsetWidth); h = Math.ceil(e.offsetHeight); const [x, y] = it.home(w, h, V); return scrSpot(V, O, w, h, x, y, it.kx, it.ky, it.up) };
-    e.classList.remove('scrs'); if (it.ctr) e.style.removeProperty('--mw');
-    p = fit(it.mid ? L : [...L, mid]);
-    /* pushed to one side by the task or the corner buttons: broken into lines that fit between them, in the middle */
-    if (p && it.ctr && abs(p[0] + w / 2 - V.cx) > 12) {
-      const y0 = it.home(w, h, V)[1]; let half = V.w / 2;
-      for (const b of L) if (b[1] < y0 + h * 2 && b[3] > y0) half = min(half, b[0] > V.cx ? b[0] - V.cx : b[2] < V.cx ? V.cx - b[2] : half);
-      if (half > 90) { const p0 = p, w0 = w, h0 = h; e.style.setProperty('--mw', floor(half - PLC_GAP) * 2 + 'px'); p = fit([...L, mid]); if (!p || abs(p[0] + w / 2 - V.cx) > 12 || h > V.h * .4) { e.style.removeProperty('--mw'); p = p0; w = w0; h = h0 } }
+    const fit = (O, kx = it.kx) => { w = Math.ceil(e.offsetWidth); h = Math.ceil(e.offsetHeight); const [x, y] = it.home(w, h, V); return scrSpot(V, O, w, h, x, y, kx, it.ky, it.up) };
+    /* is that a good place? The big words in the middle, a prompt low: a place that is not is only taken when nothing
+       else will do */
+    const good = () => p && (it.ctr ? abs(p[0] + w / 2 - V.cx) < 12 && h < V.h * .45 : it.up ? p[1] > V.cy - h / 2 : true);
+    /* one way to stand: sm: the same words smaller; k: broken into lines, at most this part of their width; m: how much of
+       the clear middle is left */
+    const ways = (sm, k, m, kx) => {
+      e.classList.toggle('scrs', !!sm); if (it.ctr || it.up) { if (k < 1) e.style.setProperty('--mw', round(k * wide) + 'px'); else e.style.removeProperty('--mw') }
+      return p = fit(it.mid ? L : [...L, m < 1 ? sq(q * m) : mid], kx);
+    };
+    let wide = 0, one = null; ways(0, 1, 1); wide = w;
+    if (!good() && (it.ctr || it.up)) {
+      /* the first good one of these; with none, the one nearest the middle */
+      const T = it.ctr ? [[0, .8, 1], [0, .64, 1], [0, .5, 1], [0, .4, 1], [1, 1, 1], [1, .64, 1], [1, .5, 1], [1, .4, 1], [1, .36, 1], [0, 1, 1, 9], [1, 1, 1, 9]] : [[1, 1, 1], [1, .7, 1], [1, 1, .75], [1, .7, .75], [1, 1, .5], [1, .7, .5], [1, .5, .5]];
+      let bad = 1e9; const off = () => abs(p[0] + w / 2 - V.cx) + 2 * max(0, h - V.h * .25);
+      if (p) { one = [0, 1, 1]; bad = off() }
+      for (const t of T) { if (t[1] * wide < 130) continue; ways(...t); if (good()) { one = t; break } if (p && off() < bad - 8) { one = t; bad = off() } }
+      if (one) { ways(...one); if (one[2] < 1) mid = sq(q *= one[2]) }
     }
-    if (!p) { e.classList.add('scrs'); p = fit([...L, mid]) }
-    if (!p && !S.hear) p = fit([...L, core]);
+    if (!p) { ways(1, 1, 1); if (!p && !S.hear) p = fit([...L, core]) }
     if (!p && S.hear) for (const k of [.75, .5]) if (!p && (p = fit([...L, sq(q * k)]))) mid = sq(q *= k);
     if (!p && tight < 2 && (it.id == 'msg' || it.id == 'gnd' || it.id == 'pr')) return scrPlace(tight + 1);
     if (e.classList.contains('scrw') == !!p) e.classList.toggle('scrw', !p);
