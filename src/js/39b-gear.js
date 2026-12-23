@@ -144,7 +144,8 @@ const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv
 const PK_MAX = {med: 2, rv: 24, sg: 12, tq: 2};
 const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
 const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
-const ammoOf = o => clamp((o && o.ammo) ?? 2, 0, 3);
+/* (39c amounts: None is none at all, also in the guns that lie about; otherwise a box is a normal one) */
+const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2, 0, 3);
 /* nothing more of it fits (the take is not offered) */
 function beltFull(e, it) { const k = it.k == 'med' ? 'med' : AMMO_FOR[it.k] ? PK_OF[it.k] : null; return !!k && pkOf(e)[k] >= PK_MAX[k] }
 function beltTake(e, it) {

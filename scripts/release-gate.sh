@@ -51,12 +51,12 @@ pool "$NODE_JOBS" 0 5400 test-server test-net-server test-social test-profiles t
   test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs test-outfit-fit \
   test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked \
-  test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings test-log-cam test-weather test-darkness test-shaders-node &
+  test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings test-log-cam test-weather test-darkness test-shaders-node test-mode-rules test-public-clock test-amounts &
 # with a browser: the page loads and both roles play without page errors; a night survives a reload and comes back; the
 # back button never strands you; sharing, dialogs, the modes; who hosts a game, leaving it, handing it over, share links; voice: the
 # microphone only while you talk, silence is cheap
 pool "$WEB_JOBS" "$WEB_MB" 3000 smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-side-setup test-stats-feel test-push-quiet \
-  shots-hosts test-lobby-host &
+  shots-hosts test-lobby-host test-join-ways &
 wait
 # live sound between three browsers, by itself: with everything else running at once the sound comes late and it is the
 # machine that is measured (RT: the browsers' sound threads go first, as on a real computer; root only, else ignored)

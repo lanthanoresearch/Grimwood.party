@@ -30,6 +30,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
   for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
   for (const k in ps) list(MS['p_' + k], P_(ps[k]), { sh: 1 });
+  fieldFarBatch(cam, fr, vis, S.warm, list);   /* corn too far off for its plants (20b) */
   /* bridges (22b-spans) */
   const far_ = S => hypot(S.x - cam[0], S.z - cam[2]) > S.hl + 22;
   spanBatch(list, S => hypot(S.x - cam[0], S.z - cam[2]) < 190 && inFr(fr, S.x, S.y0, S.z, S.hl + 3), {}, far_);

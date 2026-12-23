@@ -86,9 +86,8 @@ function mwLobbyLine() {
 /* what tonight's game is, in a few words: the big line of the card */
 function mwGame() {
   const m = G.setup && typeof MODES != 'undefined' && typeof modeId == 'function' ? modeId() : 'classic';
-  if (m != 'classic') return MODES[m].n;
-  if (G.me && G.me.mon) return 'Hunt them all down';
-  return G.inf ? 'Last one standing' : 'Survive until dawn';
+  if (m == 'classic' && G.me && G.me.mon) return 'Hunt them all down';
+  return m == 'classic' && !G.inf ? 'Survive until dawn' /* a host with the older game */ : MODES[m].n;
 }
 /* the card: what the game is, big; under it, who the monster is */
 function mwCardFill(L) {

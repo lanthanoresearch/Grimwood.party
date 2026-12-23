@@ -129,7 +129,7 @@ function wilLife(dt) {
 }
 /* the open places of this night, for the bats; the ponds' shores, for the frogs (once a night, a little a frame) */
 function wlfPlaces() {
-  WLF.air = REGL.filter(r => RT[r.t].clr > 14 && h3(r.i, r.j, WIL.seed & 1023) < .5).map((r, k) => ({x: r.x, z: r.z, R: RT[r.t].clr * .6, i: k})); PONDS.forEach((P, k) => WLF.air.push({x: P.x, z: P.z, R: P.R, i: 90 + k}));
+  WLF.air = REGL.filter(r => RT[r.t].clr > 14 && h3(r.i, r.j, WIL.seed & 1023) < .5).map((r, k) => ({x: r.x, z: r.z, R: clrOf(r) * .6, i: k})); PONDS.forEach((P, k) => WLF.air.push({x: P.x, z: P.z, R: P.R, i: 90 + k}));
   WLF.frogs = [];
   PONDS.forEach((P, k) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + h3(k, i, 5) * .8; let r = P.R * .3, x, z, ok = 0; for (; r < P.R * 1.8; r += .25) { x = P.x + sin(a) * r; z = P.z + cos(a) * r; if (!waterInfo(x, z)) { ok = 1; break } } if (!ok || structNear(x, z, 8)) continue; WLF.frogs.push({x: x + sin(a) * .25, z: z + cos(a) * .25, y: 0, a: a + PI, wx: x - sin(a) * .8, wz: z - cos(a) * .8, i, k, gone: 0, q: 0}) } });
   for (const f of WLF.frogs) f.y = terrainH(f.x, f.z);

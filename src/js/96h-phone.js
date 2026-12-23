@@ -113,7 +113,7 @@ function phPop(who, x) {
 /* ---------- the screen ---------- */
 const phClock = () => {
   /* 21:00 at nightfall, 05:30 at dawn */
-  const k = G.len ? clamp(G.t / G.len) : 0, m = Math.round(21 * 60 + k * 510) % 1440;
+  const k = G.inf ? .9 - .9 * exp(-G.t / 1500) /* a night without a dawn: it never gets to morning */ : G.len ? clamp(G.t / G.len) : 0, m = Math.round(21 * 60 + k * 510) % 1440;
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 };
 function phDraw() {
