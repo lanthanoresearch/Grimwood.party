@@ -42,10 +42,7 @@ self.addEventListener('push', e => {
   else if (d.k == 'on') { title = n + ' is online'; body = 'Open the game to play together.'; url = './?fr=1'; tag = 'on' + d.id }
   else if (d.k == 'test') { title = 'Notifications are on'; body = 'Your friends can reach you here, even with the game closed.'; url = './?fr=1'; tag = 'test' }
   else return;
-  /* never while the game is on the screen here: the server holds them back then too, but it cannot know when this page's
-     link dropped for a moment in the middle of a night (owner message 135) */
-  const seen = d.k == 'test' ? Promise.resolve(false) : self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(C => C.some(c => c.visibilityState == 'visible'), () => false);
-  e.waitUntil(seen.then(v => v ? null : self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: {url, id: d.id || '', k: d.k, n}, actions})));
+  e.waitUntil(self.registration.showNotification(title, {body, tag, renotify: true, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: {url, id: d.id || '', k: d.k, n}, actions}));
 });
 self.addEventListener('notificationclick', e => {
   const N = e.notification, d = N.data || {}; N.close();
