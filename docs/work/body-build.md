@@ -61,8 +61,8 @@ person is a name and, when picked, the stats move. Anything a slider changes mus
   nothing is drawn. The arc on the side a noise came from is a setting (Accessibility, "See where sounds come from", `S.hear`), off
   until someone turns it on. Plus nerve (aim, trembling, screams) and careful work. The woods have no footprints or tracks to notice yet.
 - Hiding: 53-sense (cover against the size of the body, times the hiding stat). Lying under the cabin's table hides small people.
-- Page: names and numbers only (message 108). One line for the points ("11 feat points", "2 left"), then the six ready-made people and
-  the dice, then Height, Build and Wits, one line each: all in sight at once on every screen (scripts/test-cust-points.mjs). What the
+- Page: names and numbers only (message 108). One line for the points ("11 feat points", "2 left"), then Quick build (ready-made
+  people, dice and a guided way: char-simple.md), then Height, Build and Wits, one line each: all in sight at once on every screen (scripts/test-cust-points.mjs). What the
   choices do is in "Your stats" (93b-stats-panel). Feats belong to the look they were chosen for (`wantFeats`): signing in, a newer
   look from the server or Undo can never bring back or overwrite feats of another look.
 - Thin and heavy: 12b-build-shape.js adds what weight really does to the body model's two shapes when it loads (belly, seat, chest,

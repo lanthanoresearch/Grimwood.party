@@ -30,6 +30,12 @@ just pretty much walk you through the steps like simply. Like just assign you a 
   to others. simple-ui.md's rule for words and symbols; its symbols where they exist.
 - Speed: opening the pop-up and each answer under 100 ms on a phone; no picture that is built while you wait.
 
+## Built
+- src/js/93d-quick-build.js (the pop-up, `qbPerson`: answers to a person), 93c-quick-art.js (its pictures, traced from the game's own people by
+  scripts/bake-quick-art.mjs), src/css/menu2-quick.css. It is a dialog of 96-dialog, laid over the panel of sliders only.
+- The person is only tried on (`QB.ap`); `ME.ap`, what is saved and what is sent change at Done, Wear it or Change details, as one Undo step.
+- Another question: a row in `QB_Q` and what it does in `qbPerson`. Ready-made people are only `qbReady` and its card in `qbHome`.
+
 ## Proof
 - scripts/test-char-simple.mjs: every way in and out (Done, Cancel, Back, Escape, controller, touch), Cancel restores the person byte for byte, all combinations of
   answers give an allowed person whose stats lean the way that was asked, no text outside its box at 1280x720, 844x390, 390x844, 360x640, at both text sizes.

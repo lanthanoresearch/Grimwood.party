@@ -27,7 +27,7 @@
 /* a choice: a figure on a bit of lit ground, and its name */
 .qbc{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:7px;min-height:0;padding:10px 6px;border-radius:8px;border:1px solid var(--line);background:radial-gradient(ellipse 85% 60% at 50% 74%,rgba(232,150,80,.15),transparent 72%),rgba(255,248,235,.03);overflow:hidden;transition:border-color .15s,background-color .15s}
 .qbc b{font:400 var(--fs-l)/1.1 var(--serif);text-align:center;white-space:nowrap}
-.qbc:hover,.qbc:focus-visible{border-color:rgba(232,105,43,.8);background-color:rgba(232,105,43,.09)}.qbc:active{background-color:rgba(232,105,43,.18)}.qbc:focus-visible{outline-offset:-3px}
+.qbc:hover{border-color:rgba(232,105,43,.8);background-color:rgba(232,105,43,.09)}.qbc:active{background-color:rgba(232,105,43,.18)}/* where keys and controller are is a white ring: ember means chosen */.qbc:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
 .qbc[aria-pressed=true]{border-color:var(--em);background-color:rgba(232,105,43,.15);box-shadow:inset 0 0 0 1px var(--em)}
 .qba{display:block;width:100%;height:100%;min-height:0}
 .qba .a0{fill:#4d4538}.qba .a1{fill:#93806a}.qba .a2{fill:#efc79c}.qba ellipse{fill:rgba(0,0,0,.45)}.qba .aw{fill:none;stroke:var(--em2);stroke-width:4;stroke-linecap:round}
@@ -58,12 +58,12 @@
  .qbb{min-height:40px;margin:6px 0 2px}
  .dlg.quick{--g:7px;padding:4px 10px 9px;gap:6px}.qbb1{width:40px}
  .qbm{gap:7px}.qbc{padding:6px 4px;gap:4px}.qbf{gap:8px}
- .qbs{height:16px;gap:5px}.qbs svg{width:16px;height:16px}
+ .qb[data-way=ready] .qbc b{font-size:var(--fs-m)}.qbs{height:16px;gap:5px}.qbs svg{width:16px;height:16px}
  .qbt{height:calc(5*22px);grid-auto-rows:minmax(18px,1fr)}.qbt>span{font-size:var(--fs-s)}.qbt span>svg{width:16px;height:16px}
  .qb[data-way=end] .qbm{gap:8px}.qb[data-way=end] .qbt{height:calc(5*30px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-m)}
 }
 /* an upright phone: a sheet over a sheet, down to the edge */
 @media(max-aspect-ratio:4/5){.dlg.quick{border-radius:14px}}
 @media(max-aspect-ratio:4/5) and (max-height:700px){.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
- .qb[data-way=ready] .qbc{padding:4px;gap:2px}
+ .qb[data-way=ready] .qbc{padding:4px;gap:2px}.qbt{height:calc(5*20px);grid-auto-rows:18px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}

@@ -35,7 +35,7 @@ function qbPerson(A, seed, look, base) {
   o.wi = wi * .6 + off(4, .1);
   /* feats: from two in each, towards what was asked for and away from its opposite; the rest of the points fill the others */
   const f = Object.fromEntries(FEAT.map(q => [q[0], 2])), up = [], down = [], r = dice(5), more = () => r() < .5 ? 3 : 2;
-  if (pw < 0) { f.sp += more(); f.sta++; f.str = 0; up.push('sp'); down.push('str') }
+  if (pw < 0) { f.sp += 3; f.sta++; f.str = 0; up.push('sp'); down.push('str') }
   if (pw > 0) { f.str += more(); f.sp = 0; up.push('str'); down.push('sp') }
   if (gr < 0) { f.ft++; f.ey++; f.tg = 0; down.push('tg') }
   if (gr > 0) { f.tg += more(); f.ft--; up.push('tg') }
@@ -56,9 +56,9 @@ function qbLook(sx, dress, look) {
   /* the same number of dice for every way of dressing, so another answer keeps the face */
   const q = [r(), r(), r(), r(), r(), r(), r(), r()], of = (n, a) => a[floor(q[n] * a.length)], any = n => [...Array(n).keys()];
   const col = {c1: of(0, any(CLOTH.length)), pc: of(1, any(TROU.length)), tc: of(2, any(CLOTH.length)), bc: of(3, any(CLOTH.length)), oc: of(4, [0, 1, 2, 3, 4, 5, 6])};
-  const wear = dress == 0 ? {c1: of(0, [1, 3, 11]), pc: of(1, [2, 4, 7]), tc: of(2, [1, 3, 11]), bc: of(3, [1, 3, 11]), top: of(4, [3, 3, 2]), ol: of(5, [3, 3, 0]), hat: of(6, [3, 3, 1]), f: of(7, [0, 1, 4]), sc: 0, sh: 1}
+  const wear = dress == 0 ? {c1: of(0, [1, 3, 11]), pc: of(1, [2, 4, 7]), tc: of(2, [1, 3, 11]), bc: of(3, [1, 3, 11]), top: 3, ol: of(5, [3, 3, 0]), hat: of(6, [3, 3, 1]), f: of(7, [0, 1, 4]), sc: 0, sh: 1}
     : dress == 1 ? {top: of(5, [1, 2]), ol: 5, hat: of(6, [5, 5, 1]), f: of(7, [0, 0, 1]), sc: 1, sh: of(5, [0, 2])}
-    : dress == 2 ? {top: 0, ol: of(5, [0, 0, 3]), hat: 6, f: 2, sc: 0, sh: 2}
+    : dress == 2 ? {top: 0, ol: of(5, [0, 0, 3]), hat: 6, f: of(6, [2, 2, 3]), sc: 0, sh: 2}
     : {top: of(5, any(APN.top.length)), ol: 0, hat: of(6, [0, 0, 0, 1, 2, 8]), f: of(7, [0, 0, 0, 5]), sc: 0, sh: of(5, [0, 2])};
   return {...o, ...col, ...wear};
 }
@@ -282,9 +282,9 @@ function qbOffer() {
   const n = QB.offer = el('div', 'qbn'), go = el('button', 'big', 'Start'), no = el('button', 'txt', 'Not now'); n.setAttribute('role', 'group'); n.setAttribute('aria-label', 'Quick build');
   go.onclick = () => qbOpen('simple'); no.onclick = () => { qbOfferOff(); if (DEV != 'touch') at.focus({preventScroll: true}) };
   n.append(el('p', null, 'Your person in six taps'), no, go); $('cust').append(n);
-  /* the panel may still be sliding in: where it will be, not where it is */
-  const P = document.querySelector('#cust .cpanel'), a = P.getBoundingClientRect(), z = restRect(P), r = at.getBoundingClientRect();
-  n.style.left = r.left - a.left + z.left + 'px'; n.style.top = r.bottom - a.top + z.top + 9 + 'px'; n.style.width = r.width + 'px'; QB.offerAt = innerWidth + 'x' + innerHeight;
+  /* the panel and the button may still be sliding in: where they will be, not where they are */
+  const P = document.querySelector('#cust .cpanel'), z = restRect(P);
+  n.style.left = z.left + at.offsetLeft + 'px'; n.style.top = z.top + at.offsetTop + at.offsetHeight + 9 + 'px'; n.style.width = at.offsetWidth + 'px'; QB.offerAt = innerWidth + 'x' + innerHeight;
 }
 /* resized: only when the screen really is another one than it was placed for */
 function qbOfferOff(resized) { if (!QB.offer || resized && QB.offerAt == innerWidth + 'x' + innerHeight && !$('cust').hidden) return; QB.offer.remove(); QB.offer = null }

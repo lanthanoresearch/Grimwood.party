@@ -13,7 +13,8 @@ const NEWS = [
     'Heavy monsters break thin logs and old bridges.',
     'If the host leaves, the game goes on with a new host, and you always see who hosts.',
     'At a campfire you can fill your torch even when a friend stands closer to it.',
-    'Teammates no longer get held up at things on the ground, fires and river banks.'
+    'Teammates no longer get held up at things on the ground, fires and river banks.',
+    'Quick build: answer six short questions and get your person. Ready-made people and the dice are in there too.'
   ]},
   {id: '2026-12-23e', date: '2026-12-23', title: 'Rain, storms and darker nights', items: [
     'The night has weather now: rain, storms, fog, wind and clouds that come and go. Everyone in a game has the same sky.',
