@@ -48,8 +48,9 @@ function trkStep(dt) {
     }
     S.dn = 0; S.x = p[0]; S.z = p[2]; if (!e.ground || !trkGrounded(e, p[0], p[1], p[2])) { S.f[0] = S.f[1] = S.h[0] = S.h[1] = 0; continue }
     for (let i = 0; i < 2; i++) {
-      const F = R.ft[i], on = F.s < 0 && !F.air; if (on && !S.f[i]) { const x = F.p[0], z = F.p[2], q = snowQ(x, z); if (q > .018) trkAdd(x, z, F.yaw || e.yaw, trkSole(e), i ? 1 : -1, k, q * (e.mon ? 1 : .86), bl * (i ? 1 : .5)) } S.f[i] = on ? 1 : 0;
-      if (e.mon && R.quad > .5) { const H = R.hd[i], hn = H.s < 0; if (hn && !S.h[i] && (H.p[0] || H.p[2]) && hypot(H.p[0] - p[0], H.p[2] - p[2]) < 3) { const q = snowQ(H.p[0], H.p[2]); if (q > .018) trkAdd(H.p[0], H.p[2], e.yaw, TK.hand, i ? 1 : -1, 1, q * .9, clamp((e.gore || 0) * .3)) } S.h[i] = hn ? 1 : 0 }
+      /* where the foot really is, from the drawn bones (the rig plans its steps in its own scale) */
+      const F = R.ft[i], on = F.s < 0 && !F.air, W = R.w, c = i ? 'R' : 'L', a = W['an' + c], b = W['ba' + c]; if (on && !S.f[i] && a && b) { const x = lerp(a[0], b[0], .5), z = lerp(a[2], b[2], .5), q = hypot(x - p[0], z - p[2]) < 2.5 ? snowQ(x, z) : 0; if (q > .018) trkAdd(x, z, atan2(b[0] - a[0], b[2] - a[2]), trkSole(e), i ? 1 : -1, k, q * (e.mon ? 1 : .86), bl * (i ? 1 : .5)) } S.f[i] = on ? 1 : 0;
+      if (e.mon && R.quad > .5) { const H = R.hd[i], hn = H.s < 0; if (hn && !S.h[i] && W['ha' + c]) { const h = W['ha' + c], q = hypot(h[0] - p[0], h[2] - p[2]) < 3 ? snowQ(h[0], h[2]) : 0; if (q > .018) trkAdd(h[0], h[2], e.yaw, TK.hand, i ? 1 : -1, 1, q * .9, clamp((e.gore || 0) * .3)) } S.h[i] = hn ? 1 : 0 }
     }
   }
   /* a thing thrown or dropped sinks in where it lands */

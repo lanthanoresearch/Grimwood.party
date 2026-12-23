@@ -64,7 +64,7 @@ float snowGround(vec2 p,vec3 G,float D,float wr,float low,vec3 a,vec3 b,inout ve
  S=mix(S,vec3(.135,.115,.095)*(.7+.6*b.g),low*.62*smoothstep(.62,.38,q));
  if(D<26.)S*=1.-.62*smoothstep(.66,.74,texture(uNo,p*4.3).b*.6+texture(uNo,p*1.3).r*.4)*smoothstep(1.,.45,vAO)*smoothstep(26.,12.,D);
  /* pressed snow: denser, bluer, darker down in the hole; blood soaks in and spreads pink */
- M=normalize(M+vec3(tg.x,0.,tg.y)*.85);S*=1.-.50*smoothstep(.0,.15,tk.y)-.10*tk.w;
+ M=normalize(M+vec3(tg.x,0.,tg.y)*.85);S*=(1.-.52*smoothstep(.01,.11,tk.y))*(1.-.16*tk.w);
  if(tk.z>.01){float z=tk.z*smoothstep(.22,.66,texture(uNo,p*1.9).g*.6+texture(uNo,p*.6).r*.4)*1.7;S=mix(S,mix(vec3(.17,.020,.018),vec3(.060,.004,.004),smoothstep(.25,.8,z)),.94*smoothstep(.03,.5,z));}
  float r=.8,s=.05;
  /* a crystal here and there catches a light */
