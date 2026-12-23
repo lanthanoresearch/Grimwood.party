@@ -4,7 +4,7 @@
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
 const out = process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-body-night', only = ((process.argv.find(a => a.startsWith('only=')) || '').slice(5)).split(',').filter(Boolean);
-const g = await boot({out, role: 'h', w: 480, h: 270, day: !process.argv.includes('dark'), quality: 'low', seed: 5}), want = k => !only.length || only.includes(k);
+const g = await boot({out, role: 'h', w: 800, h: 450, day: !process.argv.includes('dark'), quality: 'low', seed: 5}), want = k => !only.length || only.includes(k);
 console.log('in the night');
 await g.E(`document.querySelectorAll('#hud,#touch,#menu,#toast,#ach').forEach(x=>x.style.visibility='hidden');S.fp=false;S.tut=1;
  window.__trio=(X,Z,Y,gap,o={})=>{const m=G.ents.find(e=>e.mon),r=[Math.cos(Y),0,-Math.sin(Y)];const L=[-1,0,1].map((t,i)=>{const x=X+r[0]*gap*(i-1),z=Z+r[2]*gap*(i-1),

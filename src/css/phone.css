@@ -56,7 +56,7 @@
  @media (max-width:760px){.csubs{gap:4px}.csubs button{padding:0 9px}}
  @media (max-width:760px){.sw{gap:4px}.sw button{width:28px;height:28px}}
  /* the narrowest phones: the number says it, the pips make room for the name */
- @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}}
+ @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}/* and shows where the body took a point back */.fv.was{color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber);border-radius:4px;padding:4px 0}}
  /* the narrowest: colour swatches in even rows of four rather than six and two */
  @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}

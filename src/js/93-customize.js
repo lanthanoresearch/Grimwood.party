@@ -355,7 +355,7 @@ function featsUI(d) {
   UPD.push(() => {
     const L = ptsOf(ME.ap) - ptsUsed(ME.ap), want = wantFeats();
     for (const r of rows) {
-      const v = ME.ap[r.k]; r.v.textContent = '+' + v;
+      const v = ME.ap[r.k]; r.v.textContent = '+' + v; r.v.classList.toggle('was', v < want[r.k]);
       [...r.pts.children].forEach((p, i) => p.className = i < v ? 'on' : i < want[r.k] ? 'was' : '');
       r.minus.disabled = v <= 0; r.plus.disabled = v >= 5 || L <= 0;
     }
