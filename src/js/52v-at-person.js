@@ -6,7 +6,7 @@
    that is turned on (52u). It is part of 'Show what you can pick up' (S.pick).
    What they answer is not written anywhere: a murmur and a nod or a shake of the head (askFx, teamFx). Only with 'See where
    sounds come from' on (S.hear, Accessibility) is it written over them too. */
-const ATP = {el: null, x: null, rows: [], a: 0, p: null, who: null, s: ''};
+const ATP = {el: null, x: null, rows: [], a: 0, who: null, s: ''};
 /* what interact() offers that is done with a person */
 const AT_ACT = {treat: 1, ask: 1, team: 1, tag: 1, tell: 1, help: 1};
 const atDo = x => !!(x && AT_ACT[x.a]);
@@ -68,27 +68,30 @@ function atHud() {
     L.rows.forEach((r, i) => { const q = ATP.rows[i]; if (!q || !q.ring || abs(q.k - r.k) < .004) return; q.k = r.k; if (q.ring.tagName == 'EM') q.ring.firstChild.style.width = r.k * 100 + '%'; else q.ring.lastElementChild.style.strokeDasharray = r.k * AT_RING + ' 200'; q.ring.classList.toggle('go', r.k > 0) });
     ATP.who = L.who; ATP.at = L.at;
   }
-  /* where it stands: right under the place of the name; for somebody on the ground, over the middle of them */
+  /* where it stands: just over the head, right under the place of the name (52u lifts the name over it), so that it never
+     covers a face; for somebody on the ground, over the middle of them */
   let p = null; const w = ATP.who;
   if (w && (L || ATP.a > 0)) {
-    const q = ATP.at == 'body' ? add(tagBodyPos(w), [0, .34, 0]) : madd(headTop(w), [0, 1, 0], -.02), s = askProject(q), [W, H] = ATP.sz || [0, 0];
+    const q = ATP.at == 'body' ? add(tagBodyPos(w), [0, .34, 0]) : headTop(w), s = askProject(q), [W, H] = ATP.sz || [0, 0];
     if (s || L) {
       /* (looking straight down at somebody, or past them: it waits at the edge it left by, near enough to be read) */
-      const c = s || [innerWidth / 2, innerHeight * .62]; p = [clamp(c[0], W / 2 + 10, innerWidth - W / 2 - 10), clamp(ATP.at == 'body' ? c[1] - H : c[1], 10 + (headsMode() ? 20 : 0), innerHeight - H - 10 - (TOUCH ? innerHeight * .12 : 0))];
-      if (ATP.p && ATP.pw === w && ATP.a > .05) { const k = 1 - exp(-22 * dt); p = [lerp(ATP.p[0], p[0], k), lerp(ATP.p[1], p[1], k)] } ATP.p = p; ATP.pw = w;
+      const c = s || [innerWidth / 2, innerHeight * .62]; p = [clamp(c[0], W / 2 + 10, innerWidth - W / 2 - 10), clamp(c[1] - H, 10 + atName(w), innerHeight - H - 10 - (TOUCH ? innerHeight * .12 : 0))];
     }
   }
   ATP.a = clamp(ATP.a + (L && p ? dt / .14 : -dt / .12)); const o = ATP.a.toFixed(2); if (ATP.o != o) { ATP.o = o; ATP.el.style.opacity = o }
   if (p) ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
   capHud(on);
 }
+/* how much room the name over somebody takes, and how far what stands under it lifts it (px) */
+const atName = h => { const n = NAH.L.get(h.id); return n && n.a > .1 ? n.h + 3 : 0 };
+const atLift = h => ATP.who === h && ATP.a > .05 && ATP.at == 'head' && ATP.sz ? (ATP.sz[1] + 5) * smooth(0, 1, ATP.a) : 0;
 /* the words of somebody near, over them, clear of the list of who is talking: a name they found out, what they come out with
    themselves, or (S.hear) what they answer. ASKUI.msg {id, line, until} */
 function capHud(on) {
   const m = ASKUI.msg, h = on && m && m.until > T0 && m.line ? entById(m.id) : null, c = ATP.cap;
   const s = h && !h.mon && alive(h) ? askProject(headTop(h)) : null; if (!s) { if (ATP.co != 0) { ATP.co = 0; c.style.opacity = 0 } return }
   if (ATP.cs != m.line + innerWidth) { ATP.cs = m.line + innerWidth; c.textContent = '“' + m.line + '”'; ATP.cz = [c.offsetWidth, c.offsetHeight] }
-  const n = NAH.L.get(h.id), q = askPlace([s[0], s[1] - (n && n.a > .1 ? n.h + 2 : 0)], ATP.cz);
+  const q = askPlace([s[0], s[1] - atName(h) - atLift(h)], ATP.cz);
   c.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px) translate(-50%,-100%)'; if (ATP.co != 1) { ATP.co = 1; c.style.opacity = 1 }
 }
 

@@ -26,6 +26,13 @@ function nahClear(me, e, cam) {
   if (D > 3 && (g(q) > .6 || g(mix3(cam, h, 1 - 1.2 / D)) > .6)) return false;
   return true;
 }
+/* in third person: hidden behind my own back (the line to their head passes through my head, chest or hips) */
+function nahBehind(me, e, cam) {
+  const W = me.rig && me.rig.w; if (!W || !W.hea || !W.pel || dist(cam, W.hea) < .7) return false;
+  const h = headAt(e), D = sub(h, cam), L = len(D); if (L < 1) return false;
+  for (const [p, r] of [[W.hea, .2], [W.che || W.hea, .3], [W.pel, .28]]) { const v = sub(p, cam), t = dot(v, D) / L; if (t > .3 && t < L - .3 && dot(v, v) - t * t < r * r) return true }
+  return false;
+}
 const headAt = e => e.rig && e.rig.w && e.rig.w.hea ? e.rig.w.hea : add(e.pos, [0, 1.6, 0]);
 /* the point over someone's head their name stands on: it follows them, not every nod. Kept per person, once a frame */
 function headTop(e, dt) {
@@ -58,13 +65,13 @@ function namesHud() {
   for (const c of [...L].sort((a, b) => a.n.at - b.n.at)) { if (budget-- <= 0 || now - c.n.at < .12) break; c.n.at = now; const w = nahClear(me, c.e, cam) ? 1 : 0; if (w != c.n.want) { c.n.want = w; c.n.since = now } }
   const box = [], W = innerWidth, H = innerHeight;
   for (const [id, n] of [...NAH.L].sort((a, b) => a[1].d - b[1].d)) {
-    const live = keep.has(id) && n.want && now - n.since > (m == 1 ? .18 : .05); let show = live;
+    const live = keep.has(id) && n.want && !nahBehind(me, n.e, cam) && now - n.since > (m == 1 ? .18 : .05); let show = live;
     const p = n.e && G.ents.includes(n.e) ? askProject(headTop(n.e, dt)) : null;
     if (p) {
       const fr = LB && LB.players && n.e.own ? LB.players.find(q => q.id == n.e.own) : null, s = cleanName(n.e.name), f = fr && typeof frRel == 'function' && frRel(fr.fc) == 'friend';
-      const z = round(2 * clamp(15.5 * pow(5 / max(3, n.d), .3), 11, 16)) / 2;
+      const z = round(2 * clamp(14.5 * pow(5 / max(3, n.d), .3), 11, 15)) / 2;
       if (n.s != s + f + z) { n.s = s + f + z; n.el.textContent = s; n.el.classList.toggle('fr', !!f); n.el.style.fontSize = z + 'px'; n.w = n.el.offsetWidth; n.h = n.el.offsetHeight }
-      let x = clamp(p[0], n.w / 2 + 6, W - n.w / 2 - 6), y = max(p[1], n.h + 6);
+      let x = clamp(p[0], n.w / 2 + 6, W - n.w / 2 - 6), y = max(p[1] - atLift(n.e), n.h + 6);
       /* nobody's name over another's: the further one moves up, and is left out if there is no room */
       let up = 0; for (let i = 0; i < box.length && up < 99; i++) { const b = box[i]; if (abs(b[0] - x) < (b[2] + n.w) / 2 + 4 && y > b[1] - b[3] - 1 && y - n.h < b[1] + 1) { const q = b[1] - b[3] - 2; up += y - q; y = q; i = -1 } }
       if (up > n.h * 3.3 || y < n.h + 4 || abs(x - p[0]) > n.w) show = false; else if (live || n.a > .1) box.push([x, y, n.w, n.h]);

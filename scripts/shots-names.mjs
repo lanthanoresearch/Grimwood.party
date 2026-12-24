@@ -8,7 +8,7 @@ const g = await boot({out: arg('out', '.shots-names'), w: 1280, h: 720, day: fal
 g.logic = n => g.E(`for(let i=0;i<${n};i++){__aim();T0+=1/30;logic(1/30)}0`);
 const V = (w, h) => g.p.setViewportSize({width: w, height: h});
 /* everybody else and the monster far off; me with a flashlight; Bo a few steps ahead, facing me */
-await g.E(`(()=>{const me=G.me,A=hunters().filter(h=>h!==me);window.__bo=A[0];window.__sam=A[1];__bo.name='Bo Lindqvist';__sam.name='Samantha Q';me.name='Robin';
+await g.E(`(()=>{const me=G.me,A=hunters().filter(h=>h!==me);window.__bo=A[0];window.__sam=A[1];window.__boai=__bo.ai;__bo.name='Bo Lindqvist';__sam.name='Samantha Q';me.name='Robin';
   for(const m of monsters()){m.pos=[me.pos[0]+190,0,me.pos[2]+60];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.ai=null}
   A.forEach((h,i)=>{h.ai=null;h.ia=1;h.pos=[me.pos[0]-80-i*4,0,me.pos[2]-50];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0]});
   me.tool=null;me.lt={id:777,k:'flash',lit:1};refreshHold(me);G.items=G.items.filter(i=>dist2(i.p,me.pos)>5);
@@ -37,7 +37,7 @@ if (only.includes('look')) {
 const place = () => g.E(`(()=>{const q=$('atp'),r=q.getBoundingClientRect(),w=ATP.who&&askProject(headTop(ATP.who));return JSON.stringify({o:q.style.opacity,t:q.innerText.replace(/\\n/g,' '),r:[r.left,r.top,r.right,r.bottom].map(round),head:w&&w.map(round),low:$('prt').textContent,bar:!$('use').hidden,W:innerWidth,H:innerHeight})})()`);
 const see = async n => { await g.tick(1, .02); await new Promise(r => setTimeout(r, 200)); for (let i = 0; i < 4; i++) await g.E('ATP.t-=.09;atHud();0'); const q = JSON.parse(await place()); const ok = +q.o > .9 && q.r[0] >= 0 && q.r[1] >= 0 && q.r[2] <= q.W && q.r[3] <= q.H && !q.low && !q.bar; if (!ok) process.exitCode = 1; console.log(ok ? 'ok  ' : 'BAD ', n, JSON.stringify(q)); await g.shot(n) };
 if (only.includes('heads')) {
-  await g.E(`(()=>{S.heads='always';S.pick=false;S.fp=false;IN.pitch=-.05;const A=G.ents.filter(h=>!h.mon&&h!==G.me&&alive(h)&&!h.out);A.forEach((h,i)=>{__put(h,3.5+i*2.6,(i%2?1:-1)*(.5+i*.35));h.lt={id:950+i,k:i%2?'flash':'torch',lit:1,fuel:200};refreshHold(h);h.crouch=i==2});return 0})()`);
+  await g.E(`(()=>{S.heads='always';S.pick=false;S.fp=false;IN.pitch=-.05;const A=G.ents.filter(h=>!h.mon&&h!==G.me&&alive(h)&&!h.out);A.forEach((h,i)=>{__put(h,3.5+i*2.6,[.6,-1.6,2.6,-3.4,5,-6][i%6]*(1+i*.12));h.lt={id:950+i,k:i%2?'flash':'torch',lit:1,fuel:200};refreshHold(h);h.crouch=i==2});return 0})()`);
   await g.logic(3); await g.tick(2);
   for (let i = 0; i < 24; i++) await g.E(`NAH.t-=.08;for(const n of NAH.L.values()){n.at-=.2;n.since-=.2}namesHud();0`);
   await g.shot('heads-always'); console.log('names', await g.E(`JSON.stringify([...NAH.L.values()].map(n=>[n.el.textContent,n.o,n.el.style.fontSize]))`)); await g.E(`S.heads='off';S.pick=true;0`);
@@ -47,11 +47,12 @@ if (only.includes('prompt')) {
   const dev = d => g.E(`DEV='${d}';if(TOUCH!=${d == 'touch'}){TOUCH=${d == 'touch'};buildTouch()}0`);
   for (const [d, w, h] of [['kb', 1280, 720], ['pad', 1280, 720], ['touch', 844, 390], ['touch', 390, 844]]) {
     await V(w, h); await dev(d); const n = d + '-' + w;
-    await g.E(`S.fp=false;IN.d={};__bo.fw=null;__bo.state='ok';__bo.wound=[0,0,0,0];__bo.lt=null;refreshHold(__bo);__put(__bo,1.8,.25);0`); await g.logic(2); await see('prompt-follow-' + n);
-    await g.E(`__bo.tool={id:801,k:'axe'};refreshHold(__bo);__put(__bo,1.6,.2);0`); await g.logic(2); await see('prompt-ask-' + n);
-    if (d != 'pad') { await g.E(`IN.d.act=1;0`); await g.logic(12); await see('prompt-hold-' + n); await g.E('IN.d={};G.me.use=null;0'); await g.logic(8) }
-    await g.E(`__bo.tool=null;refreshHold(__bo);__put(__bo,1.6,.2);askStart(__bo,G.me,'lt');0`); await see('prompt-asked-' + n); await g.E('askEnd(G.me,0);G.items=G.items.filter(i=>dist2(i.p,G.me.pos)>4);0');
-    if (d == 'kb' || w == 844) { await g.E(`setState(__bo,'ok');fall(__bo,'');0`); await g.logic(24); await g.E(`{const p=tagBodyPos(__bo),f=dirOf(IN.yaw);G.me.pos=[p[0]-f[0]*1.2,0,p[2]-f[2]*1.2];G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);__bo.gwait=9}0`); await g.logic(2); await see('prompt-down-' + n) }
+    await g.E(`S.fp=false;IN.d={};__bo.fw=null;__bo.state='ok';__bo.wound=[0,0,0,0];__bo.lt=null;refreshHold(__bo);__put(__bo,1.7,.85);__bo.ai=__boai;0`); await g.logic(2); await see('prompt-follow-' + n);
+    if (d == 'kb') { await g.E(`S.heads='look';0`); for (let i = 0; i < 20; i++) await g.E(`NAH.t-=.08;for(const n of NAH.L.values()){n.at-=.2;n.since-=.2}namesHud();atHud();0`); await see('prompt-named-' + n); await g.E(`S.heads='off';0`) }
+    await g.E(`__put(__bo,1.6,.8);__bo.tool={id:801,k:'axe'};refreshHold(__bo);0`); await g.logic(2); await see('prompt-ask-' + n);
+    if (d != 'pad') { await g.E(`IN.d.act=1;0`); await g.logic(12); await see('prompt-hold-' + n); await g.E('IN.d={};__bo.ai=null;G.me.use=null;0'); await g.logic(8) }
+    await g.E(`__bo.tool=null;refreshHold(__bo);__put(__bo,1.6,.8);__bo.ai=null;askStart(__bo,G.me,'lt');0`); await see('prompt-asked-' + n); await g.E('askEnd(G.me,0);G.items=G.items.filter(i=>dist2(i.p,G.me.pos)>4);0');
+    if (d == 'kb' || w == 844) { await g.E(`__put(__bo,1.4,.5);setState(__bo,'ok');fall(__bo,'');0`); await g.logic(75); await g.E(`{const p=tagBodyPos(__bo),f=dirOf(IN.yaw);G.me.pos=[p[0]-f[0]*1.2,0,p[2]-f[2]*1.2];G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);__bo.gwait=9}0`); await g.logic(2); await see('prompt-down-' + n) }
   }
 }
 await g.close();
