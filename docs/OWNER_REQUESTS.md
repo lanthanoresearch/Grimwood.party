@@ -581,6 +581,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **207.** "Friendly fire is off"
 
+**208.** "If i hit with ff off. They go away and spectate black"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
