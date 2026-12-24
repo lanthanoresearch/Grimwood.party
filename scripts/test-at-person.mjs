@@ -40,6 +40,8 @@ await g.E('__put(1.5);IN.d.act=1;0'); await g.logic(8); let k = await g.E('__L()
 await g.E(`G.me.asking=null;__o.ask=null;G.me.use=null;__put(1.5);askStart(G.me,__o,'lt');__S.length=0;ASKUI.msg=null;askEnd(__o,0);0`); await g.logic(1);
 ok(await g.E(`__o.nod&&__o.nod.k=='no'&&__S.includes('no')`), 'a no: a shake of the head and a voice'); ok(await g.E('!ASKUI.msg||ASKUI.msg.id!==__o.id||ASKUI.msg.until<T0'), 'no words');
 await g.E(`S.hear=true;askStart(G.me,__o,'lt');askEnd(__o,0);0`); await g.logic(1); ok(await g.E(`ASKUI.msg&&ASKUI.msg.line=='I need that.'`), 'with the sounds shown: the words too'); await g.E('S.hear=false;ASKUI.msg=null;0');
+const own = h => g.E(`(()=>{S.hear=${h};ASKUI.msg=null;teamFx({type:'team',id:__o.id,to:0,k:'scout',n:1});const m=ASKUI.msg;S.hear=false;ASKUI.msg=null;return m&&m.line})()`);
+ok(await own(false) == null && await own(true) == "Let's keep moving.", 'what they say themselves: written only with the sounds shown');
 await g.E(`G.me.lt={id:778,k:'torch',lit:1,fuel:200};refreshHold(G.me);__o.lt=null;refreshHold(__o);__put(1.5);askStart(__o,G.me,'lt');0`); await lines('asked for your torch', ['E Give your torch', 'G Keep it']);
 await g.E('S.pick=false;0'); ok(await g.E('!!atLines(G.me,null)'), 'being asked shows with the prompts off'); await g.E('S.pick=true;askEnd(G.me,0);0'); await g.logic(1);
 await g.E(`__o.fw=null;__o.wound=[.8,0,0,0];__o.limb[0]=1;G.me.belt=1;__put(1.4);0`); await lines('bleeding, and you have a belt', ['Hold E Tie off the wound']);

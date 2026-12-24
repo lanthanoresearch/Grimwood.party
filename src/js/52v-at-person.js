@@ -81,8 +81,8 @@ function atHud() {
   }
   capHud(on);
 }
-/* the words of somebody near, over them, clear of the list of who is talking: a name they found out, what they come out with
-   themselves, or (S.hear) what they answer. ASKUI.msg {id, line, until} */
+/* the words of somebody near, over them, clear of the list of who is talking: whom they found dead, or (S.hear) what they
+   come out with themselves or answer. ASKUI.msg {id, line, until} */
 function capHud(on) {
   const m = ASKUI.msg, h = on && m && m.until > T0 && m.line ? entById(m.id) : null, c = ATP.cap;
   const s = h && !h.mon && alive(h) && askProject(headTop(h)) ? wordSpot(h) : null; if (!s) { if (ATP.co != 0) { ATP.co = 0; c.style.opacity = 0 } return }
