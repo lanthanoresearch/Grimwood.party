@@ -192,9 +192,10 @@ function wxApply(cam, dt) {
      little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
   WX.gf = k * (.15 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd = env.fd * (1 + k * (.55 * W.f + .45 * W.r)) + k * .062 * smooth(.45, 1, W.f);/* a foggy night: the air itself, from the ground past the treetops, trunks at a dozen steps are ghosts and past thirty there is nothing (owner msg 162) *//* the banks: 31d */
   env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
-  /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
-     shadows are the moon's) */
-  if (W.fl > .002) { const f = wxFl() * k, U = [.030, .038, .055]; env.amU = env.amU.map((v, i) => v + f * U[i]); env.amD = env.amD.map((v, i) => v + f * U[i] * .3); env.fogC = env.fogC.map((v, i) => v + f * U[i] * .45); WX.dim *= 1 - .7 * f; WX.fd2 *= 1 - .85 * f }
+  /* a storm's rain goes by in curtains: the far trees go pale and come back as each one passes */
+  if (W.s > .01) env.fd *= 1 + k * 1.1 * W.s * smooth(.55, 1.5, WXD.g || 0);
+  /* lightning: the whole wood stands there for a blink, lit from where it struck (30-render turns the shadow light round to it) */
+  if (W.fl > .002) { const f = wxFl() * k, U = [.024, .031, .046]; env.amU = env.amU.map((v, i) => v + f * U[i]); env.amD = env.amD.map((v, i) => v + f * U[i] * .3); env.fogC = env.fogC.map((v, i) => v + f * U[i] * .5); WX.dim *= 1 - .7 * f; WX.fd2 *= 1 - .85 * f }
   /* the eyes adjust: slowly brighter (about 20 s) away from bright light, quickly back near a fire or torch */
   /* (with a torch or a lamp right by you the eyes stay set for its light, whatever the clouds do: the bubble it lights
      is what you see, and the dark past it stays dark) */
@@ -264,7 +265,7 @@ function nightLight(p, skipOwn) {
   const q = clamp(G.t / G.len), dawn = smooth(.955, 1, q);
   const open = canopyAt(p[0], p[2]), sky = WX.seed == null && WX.force == null ? 1 : wxMoonAt(p);
   /* the moon through the clouds and the leaves, plus the sky's glow (which falls with the cloud too) */
-  let L = (sky * open + (.07 + .05 * sky) + wxAt().fl * (.5 + .5 * open) * darkLv().amb) * (1 + 6 * dawn);
+  let L = (sky * open + (.07 + .05 * sky) + wxAt().fg * (.5 + .5 * open) * darkLv().amb) * (1 + 6 * dawn);
   for (const l of nightLights()) {
     if (skipOwn && dist(l.p, skipOwn) < 1.5) continue;
     const v = sub(p, l.p), d2 = dot(v, v); if (d2 > l.r * l.r) continue;

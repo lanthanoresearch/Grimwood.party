@@ -143,7 +143,9 @@
 .tnt b{font:400 23px/1.1 var(--serif);color:#fff;text-shadow:0 1px 6px #000}.tnt span{font-size:14px;line-height:1.3;color:var(--dim)}
 .sky[data-d="0"] .land{filter:brightness(1.35)}.sky[data-d="2"] .land{filter:brightness(.72)}.sky[data-d="3"] .land{filter:brightness(.42)}
 .tnp i{position:absolute;inset:0}
-.sky[data-w="2"] .land+i,.sky[data-w="3"] .land+i{background:repeating-linear-gradient(104deg,transparent 0 7px,rgba(200,220,226,.2) 7px 8px,transparent 8px 13px)}
+/* rain falls straight and thin; a storm drives it sideways, under a dark sky with a stroke of lightning in it */
+.sky[data-w="2"] .land+i{background:repeating-linear-gradient(96deg,transparent 0 8px,rgba(200,220,226,.17) 8px 9px,transparent 9px 15px)}
+.sky[data-w="3"] .land+i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath d='M22 0 12 22l8 1-9 20 5 1-7 16 18-24-6-1 9-15-8-1L30 0z' fill='%23eaf2ff'/%3E%3Cpath d='m13 40-6 6-1 8' fill='none' stroke='%23eaf2ff' stroke-width='1.200'/%3E%3C/svg%3E") 22% 0/auto 58% no-repeat,radial-gradient(60% 70% at 26% 0,rgba(170,196,240,.42),transparent),repeating-linear-gradient(121deg,transparent 0 5px,rgba(210,226,236,.3) 5px 6.5px,transparent 6.5px 10px),linear-gradient(rgba(8,12,24,.45),rgba(8,12,24,.1))}
 .sky[data-w="4"] .land+i{background:linear-gradient(transparent 20%,rgba(190,205,202,.42) 62%,rgba(190,205,202,.2))}
 /* on a big screen also what is set under Advanced options, as symbols */
 .tnr{display:none}

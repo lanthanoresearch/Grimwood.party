@@ -12,7 +12,7 @@ const VEH = {
 };
 const CARROOF = {y: 1.41, w: -.35, hw: .85, hu: .75};
 const CAR_COLS = {}; function carCol(P) {
-  const T = PT[P.k]; if (!P.mk) return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
+  const T = PT[P.k]; if (!P.mk || P.k == 'silo') return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
   if (P.k == 'car') return CAR_COLS[k] = T.col.filter(c => !(g & 1 && c[0] > 1)).map(c => g & 4 && c[4] == 1.4 ? at(c, 1.02) : c);
   const L = [...T.col]; for (const b in VEH[P.k].parts) if (g & b) { const C = VEH[P.k].parts[b].col; for (const i in C) L[i] = C[i] ? at(L[i], C[i]) : null } return CAR_COLS[k] = L.filter(Boolean);
 }
@@ -25,6 +25,7 @@ function vehParts(k) {
   VEH_P.set(k, D = {M, P, gone, by}); return D;
 }
 function vehMeshOf(k, g) {
+  if (k == 'silo') return siloMesh(g);
   const D = vehParts(k), C = VEH[k].crush, o = new Mesh(), at = new Map(), F = g & 4 && C ? new Set() : null;
   D.P.forEach((p, i) => { if (g & D.gone[i]) return; for (const j of p.ix) { let n = at.get(j); if (n == null) { const v = D.M.v.slice(j * 12, j * 12 + 12); if (F && carCrush(v, C)) F.add(o.n); n = o.vt([v[0], v[1], v[2]], [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11]); at.set(j, n) } o.i.push(n) } });
   if (F) relight(o, F); return o;
@@ -43,13 +44,22 @@ function carUnpack(L) { for (const [k, g] of L || []) for (const b of [1, 2, 4, 
 function carDo(o, b, dx, dz, v, old) {
   if (!o) return false; smashList(); const M = carsOf(); let c = M.get(o); if (!c) M.set(o, c = {g: 0, dm: {}}); if (c.g & b) return false;
   c.g |= b; if (o.k) o.mk = o.k + '#' + c.g; const S = carSpot(o); bakeDirty(S.x, S.z);
-  if (b == 4) { if (!old) carGlass(S, o) } else { HEAPS.push({P: {...S, k: 'cardoor'}, W: {}, mk: () => VEH[o.k] ? vehPiece(o.k, b) : carDoorPiece(b), car: b, o: [S.x - dx * .5, 0, S.z - dz * .5], dx, dz, v, old, t: 0, b: null, m: null}) }
+  if (b == 4) { if (!old) carGlass(S, o) } else { HEAPS.push({P: {...S, k: 'cardoor'}, W: {}, mk: () => o.k == 'silo' ? siloPieces(b) : VEH[o.k] ? vehPiece(o.k, b) : carDoorPiece(b), car: b, o: [S.x - dx * .5, 0, S.z - dz * .5], dx, dz, v, old, t: 0, b: null, m: null}) }
   return true;
 }
 /* a part of a model on its own; seen from behind as well, sheet metal has two sides */
 function vehPiece(k, b) {
   const T = vehParts(k).by[b].flatMap(p => p.T); if (!T.length) return null; const p = partBox(T), c = [0, 1, 2].map(a => (p.lo[a] + p.hi[a]) / 2), m = new Mesh(); for (const t of T) m.i.push(...t.map(v => m.vt(sub(v, c), [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11])));
   const q = {m, c, h: [0, 1, 2].map(a => max(.03, (p.hi[a] - p.lo[a]) / 2))}; q.g = m.build(); return [q];
+}
+/* a stretch of a silo's stairs in its treads and irons */
+function siloPieces(b) { const L = snapParts(meshParts(siloStretch(SILOB.indexOf(b))), rng(b * 7), 3, {top: 14, cap: 29}); for (const p of L) p.g = p.m.build(); return L }
+/* a blow at the stairs from the ground: the stretch before it comes down, both fists take the next as well */
+function siloBlow(m, P, C, r, pow, dx, dz, v) {
+  const [u, w] = pL(P, C[0], C[2]), q = hypot(u, w); if (!G.host || q > SILO.R + r || q < SILO.r - 1 || m.pos[1] - P.y > 1.6) return 0; let a = siloA(u, w); if (a > PI * 1.5) a -= TAU;
+  const M = carsOf(); let c = M.get(P); if (!c) M.set(P, c = {g: 0, dm: {}}); const L = [0, 1, 2, 3].filter(i => !(c.g & SILOB[i])).map(i => [abs(a - (i + .5) * SILOD) * 3, i]).filter(x => x[0] < 1.3 + r * .4).sort((a, b) => a[0] - b[0]).slice(0, pow >= 3 ? 2 : 1); let n = 0; const at = [C[0], P.y + 1, C[2]];
+  for (const [, i] of L) { const b = SILOB[i]; c.dm[b] = (c.dm[b] || 0) + pow; emit('snd', {n: 'crackb', p: at, v: .9}); if (c.dm[b] < 2.8) continue; const l = hypot(dx, dz) || 1, s = [sin((i + .5) * SILOD), cos((i + .5) * SILOD)], o = pW(P, ...s), ex = dx / l * .5 + (o[0] - P.x) * .6, ez = dz / l * .5 + (o[1] - P.z) * .6, k = hypot(ex, ez) || 1; if (!carDo(P, b, ex / k, ez / k, v * .6)) continue; n++; emit('car', {k: P.id, b, d: [r2(ex / k), r2(ez / k)], v: r2(v * .6)}); emit('snd', {n: 'crunch', p: at, v: 1}); emit('snd', {n: 'clang', p: at, v: .8}) }
+  return n;
 }
 /* a door on its own, about its middle */
 function carDoorPiece(b) {
@@ -73,7 +83,7 @@ function carHurt(o, L, pow, dx, dz, v, down) {
 function vehNear(p, R) { const L = [...(carsNear(p, R) || [])]; for (const P of propsAt(p[0], p[2])) if (VEH[P.k]) L.push([q => { const [u, w] = pL(P, q[0], q[2]); return [u, q[1] - P.y, w] }, null, carG(P), P]); return L }
 /* everything within r of a point is struck (88g smashAt); both fists come from above */
 function carBlow(m, C, r, pow, dx, dz, v) {
-  let n = 0; const seen = new Set(); for (const [to, , , o] of [...vehNear(C, 5), ...vehNear(m.pos, 5)]) { if (seen.has(o)) continue; seen.add(o); const L = to([C[0], C[1] + .5, C[2]]), q = [clamp(L[0], -.92, .92), L[1], clamp(L[2], -2.2, 2.2)], up = pow >= 3; if (hypot(L[0] - q[0], L[2] - q[2]) > r) continue;
+  let n = 0; const seen = new Set(); for (const P of new Set([...propsAt(C[0], C[2]), ...propsAt(m.pos[0], m.pos[2])])) if (P.k == 'silo') n += siloBlow(m, P, C, r, pow, dx, dz, v); for (const [to, , , o] of [...vehNear(C, 5), ...vehNear(m.pos, 5)]) { if (seen.has(o)) continue; seen.add(o); const L = to([C[0], C[1] + .5, C[2]]), q = [clamp(L[0], -.92, .92), L[1], clamp(L[2], -2.2, 2.2)], up = pow >= 3; if (hypot(L[0] - q[0], L[2] - q[2]) > r) continue;
     /* struck from the side the creature stands on */
     const A = to(m.pos); if (abs(q[0]) < .9 && abs(A[0]) > .9 && !up) q[0] = Math.sign(A[0]) * .92; if (carHurt(o, up ? [q[0], 1.4, abs(q[2] + .3) < 1 + r * .5 ? -.3 : q[2]] : q, pow, dx, dz, v + 1, up)) n++ }
   return n;
@@ -95,3 +105,18 @@ function carPuff(H) {
   const S = H.P; if (carFar(S)) return; const p = H.b[0].p; for (let i = 0; i < 12; i++) part({p: [p[0] + (random() - .5), p[1] + (random() - .5) * .8, p[2] + (random() - .5)], v: [H.dx * random() * 2, random() * .8, H.dz * random() * 2], g: .2, life: .8 + random(), s: .12 + random() * .25, gr: .9, t: 3, c: DUST});
   if (MS.sp_s0) for (let i = 0; i < 10; i++) { const s = .02 + random() * .05; bit('sp_s' + (i & 1), [...p], qY(random() * TAU), [s, .15, .03 + random() * .05], [H.dx * (1 + random() * 4) + random() - .5, 1 + random() * 2.4, H.dz * (1 + random() * 4) + random() - .5], [random() * 20 - 10, random() * 12 - 6, random() * 20 - 10], 20) }
 }
+/* the lower stairs of a silo gone, the creature leaps for what is left of them, and its hands catch the edge: they haul it
+   up onto the tread and in against the wall (its own leap, a player's or the AI's; also in the step a player's page takes
+   ahead of the host, so both do the same) */
+function siloCatch(m, dt) {
+  if (m.ground || !(m.leapT > 0)) return;
+  for (const P of SILOS) {
+    const g = carG(P); if (!g || hypot(P.x - m.pos[0], P.z - m.pos[2]) > 7) continue;
+    const [u, w] = pL(P, m.pos[0], m.pos[2]), f = siloFoot(g), a0 = siloA(u, w); if (a0 < f - .5 || a0 > f + 1.1 || hypot(u, w) > SILO.R + 1.9) return;
+    const a = max(a0, f + .28), dy = siloStair(a, g) - (m.pos[1] - P.y); if (dy > 1.7 || dy < -2.6) return;
+    const [x, z] = pW(P, sin(a) * 3.1, cos(a) * 3.1), dx = x - m.pos[0], dz = z - m.pos[2], l = hypot(dx, dz) || 1, v = min(6, l * 5) * (dy > .55 ? .25 : 1);
+    m.vel[0] = damp(m.vel[0], dx / l * v, 14, dt); m.vel[2] = damp(m.vel[2], dz / l * v, 14, dt); if (dy > -.2) m.vel[1] = max(m.vel[1], 3.4);
+    return;
+  }
+}
+{ const f = monPounce; monPounce = (m, dt) => { const r = f(m, dt); siloCatch(m, dt); return r } }

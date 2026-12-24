@@ -32,7 +32,7 @@
 - AI uses the same numbers as players get. No weather makes a night unplayable, too dark to walk in, or unfair to one side.
 
 ## 4. The choice (simple-ui.md)
-- Under Advanced: Weather, with symbols: Changing (default), Clear, Rain, Storm, Fog. No explanations. Rain has its own row in graphics settings only if a
+- Under Advanced: Weather, with symbols: Changing (default), Clear, Rain, Storm, Fog, and one line under them that says what the chosen one is like (`WX_SAY`). Rain has its own row in graphics settings only if a
   slow phone needs it off; the drops themselves scale with quality on their own.
 
 ## Bar
@@ -69,7 +69,20 @@
 - Node tests of other things (lib-node-sim) run in a plain dry night with some moon; pass `wx: 1` for the night's own weather.
 - Reviewed in pictures: `node scripts/shots-weather.mjs out walk-,rain-,fog-,storm-,mon-` (Q=low W=844 H=390 for a phone;
   PERF=1 prints frame times dry and in each weather).
-- A carried torch lasts about 95 s in a storm in the open, about three minutes in steady rain, for ever in a drizzle or under a roof (test-weather.mjs);
+- **Rain and a storm are two things** (owner: "make sure theres a difference between storm and rain"). Before this they could not be told apart in
+  pictures. Rain: little wind, thin short streaks that fall nearly straight (12 cm aside for each metre), drips under the trees, a soft even
+  sound, no lightning. Storm: three times the wind, rain driven 70 cm aside for each metre, in curtains that cross the woods with the gusts (31c
+  `front`, and one drop in nine is a far strip of rain), squalls that let up and hit again (about every 17 s, in the table), more leaves,
+  flames that nearly go out in a gust, a howl over the wind, heavier rain sound. All of it hangs on the storm channel `wxAt().s`.
+- **Lightning**: `WXN.bolts` from the seed, so everyone sees the same stroke at the same moment. A third strike 320 to 1300 m off: brighter, a jagged
+  bolt in the sky (31c `wxBoltDraw`, only while lit) and a crack (`thundc`) before the boom; the rest light the clouds. Thunder comes
+  distance / 340 seconds later. While it is lit the shadow light turns round to where it struck (`WXN.fD`, 30-render `sunDir`), and the
+  air glows on that side (`boltAir`), so trunks stand black against it. One stroke, or two at least .38 s apart: never more than two flashes in
+  a second (test-weather.mjs looks at every hundredth of a second). Settings, Soft lightning or Less motion: one slow, dim swell, no flash.
+  The AI sees by `wxAt().fg`, which does not follow anybody's settings.
+- Needles and leaves of anything with a trunk (`uStf`, 30-render) are held to it: in the hardest gusts the young spruces' needles used to slide right off
+  their stems. Grass, ferns and bushes still go all the way over.
+- A carried torch goes out in a storm in the open after two to four minutes (95 s if it never let up); in plain rain it nearly always lasts the night, in a drizzle or under a roof for ever (test-weather.mjs);
   it can be lit again at any fire.
 - Does a storm tip the game? No clear sign of it. The same six seeds played by the AI for 8 minutes (seven hunters, one creature), all Clear and
   all Storm. Clear: 21 of 42 hunters left, one night won by the creature, one by the people, four to dawn. Storm: 19 of 42 left, one

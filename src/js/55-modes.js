@@ -5,7 +5,8 @@
    - night    Survive the night: only dawn ends it. Away from fire the cold gets into you, and the monster cannot be
               killed for good (it comes back a minute later, far away). Nobody can join once the night is on.
    - hunt     Hunt the monster: hunters come back every time they die, somewhere else in the woods. Dawn: they failed.
-   - reach    Escape: red flares burn far away; reach them and you are out. Nobody joins mid-night (it is a race).
+   - reach    Escape: red flares burn out in the woods, as far away as the host chose (setup.flares); reach them and you
+              are out. Nobody joins mid-night (it is a race).
    - obj      Objectives: as many as were chosen, different every night, the last ones a longer job (find the fuses, fix the radio, call for help, get
               to the landing site; or find fuel and a battery, fix the truck and be on it when it leaves; or light
               the signal fires and hold out).
@@ -18,7 +19,7 @@ const MODES = {
   classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
   night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1},
-  reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn far away. Reach them and you are out. Nobody joins once it starts.', late: 0},
+  reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
   obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
   roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, re: 10, monRe: 40, pub: 1},
 };
@@ -83,9 +84,9 @@ function taskAt(r) {
   const o = r.t == 'barn' ? [2.6, -3.4, .5] : r.t == 'house' ? [-2.95, 2.0, .98] : r.t == 'cabin' ? [-1.5, -1.2, .78] : r.t == 'wreck' ? [1.35, .3, .8] : r.t == 'lamp' ? [1.2, 1.4, .5] : [2.2, 1.2, .4];
   const [x, z] = toW(r, o[0], o[1]); return [x, r.h + o[2], z];
 }
-/* an open spot far out (a flare to reach), seeded */
-function openFar(rnd, minR, from = null) {
-  const maxR = clamp(WR * .5, 280, 560), f = from || [0, 0];
+/* an open spot far out (a flare to reach), seeded, minR to maxR from the middle */
+function openFar(rnd, minR, from = null, maxR = clamp(WR * .5, 280, 560)) {
+  const f = from || [0, 0];
   /* the first 150 tries also want a way there that crosses no river, from the start or from where the last task was
      (and, from a task, a walk of 120-380 m: far enough to be a run, not across the whole map) */
   for (let t = 0; t < 200; t++) {
@@ -100,8 +101,8 @@ const placeTk = (k, r, o) => tk(k, taskAt(r), PLACE_NM[r.t] || 'there', {ri: [r.
 function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
-  const flares = (minR, say, esc, from) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from), 'the flares')], need: esc ? 1e9 : 1, esc, say});
-  if (id == 'reach') S.push(flares(400, 'Red flares are burning far out in the woods. Reach them and you are out.', 1));
+  const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say});
+  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning ' + w + '. Reach them and you are out.', 1, null, r1)) }
   if (id == 'obj') {
     /* as many objectives as were chosen: single jobs first, then the longer one that ends with the way out */
     let end = null;

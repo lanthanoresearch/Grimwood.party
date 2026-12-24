@@ -41,6 +41,10 @@ const FN = `(()=>{const g=(x,z,h=1.65)=>[x,terrainH(x,z)+h,z],near=f=>REGL.filte
   if(n=='lake'){const L=window.__lk||(window.__lk=(()=>{for(let k=0;k<9e3;k++){const a=k*2.4,d=20+k*.045,x=cos(a)*d,z=sin(a)*d;if(waterAt(x,z)==null)continue;let n=0;for(let q=0;q<12;q++)if(waterAt(x+cos(q*.52)*7,z+sin(q*.52)*7)!=null)n++;if(n==12){for(let q=0;q<12;q++)for(let e=8;e<30;e+=1){const X=x+cos(q*.52)*e,Z=z+sin(q*.52)*e;if(waterAt(X,Z)==null&&tn(X,Z)>2)return[X,Z,x,z]}}}return null})());return{c:g(L[0],L[1],1.7),a:[L[2],waterAt(L[2],L[3]),L[3]]}}
   throw Error(n)};
  window.__pose=(pl,mode,wx,t)=>{const P=__pl(pl),me=G.me,c=P.c,D=norm(sub(P.a,c));G.t=t;G.warm=1;WX.force=wx.moon!=null?wx.moon:wx.r>.1||wx.f>.5?0:.12;WXN.force={r:0,w:.4,f:0,s:0,calm:0,wet:0,fl:0,fa:1,hush:0,...wx};WXN.nowT=null;WXN.rt=-1;
+  WX.wd=wx.wd??=[-D[2]*.92+D[0]*.39,D[0]*.92+D[2]*.39];/* the wind from the side, so that the slant shows */
+  /* gust: 1 a gust right here, 0 between two; bolt: [how far (m), how far beside where you look (rad), seconds since] */
+  if(wx.gust!=null){let b=null,bs=-1e9;for(let ph=60;ph<260;ph+=.2){WXN.force.ph=ph;const g=wxGust(c[0]+D[0]*6,c[2]+D[2]*6)*(wx.gust?1:-1);if(g>bs){bs=g;b=ph}}WXN.force.ph=b}
+  if(wx.bolt){delete WXN.force.fl;delete WXN.force.fa;WXN.bolts=[{t:t-(wx.bolt[2]??.0),d:wx.bolt[0],a:atan2(D[2],D[0])+wx.bolt[1],k:lerp(1.5,.3,pow(wx.bolt[0]/5200,.5)),n:1,g:.4,s:wx.bolt[3]??.37}]}
   for(const e of G.ents){e.ai=null;if(e!==me&&dist(e.pos,c)<60){e.pos=[c[0]+300,0,c[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2])}e.wxw=null}
   const b=mode=='tp'?0:mode=='mon'?3.5:mode=='fp'?0:2.6,fx=c[0]-D[0]*b,fz=c[2]-D[2]*b;me.pos=[fx,mode=='fp'||pl=='roof'||pl=='inside'?c[1]-1.65:surf(fx,fz,c[1]),fz];me.vel=[0,0,0];IN.yaw=atan2(D[0],D[2]);IN.pitch=asin(D[1]);me.yaw=me.look=IN.yaw;Object.assign(CAMV,{bp:null,y:null,h:null,ho:null,dst:3});
   if(me.mon){me.pow=mode=='mon'?1:0;me.eye=me.pow}else{me.lt={id:7777,k:'torch',fuel:TORCH_T,lit:mode=='tp'||mode=='fp'?1:0};me.tool=null;refreshHold(me)}
@@ -60,13 +64,15 @@ await E(`window.__lm=()=>{const c=document.createElement('canvas');c.width=160;c
 /* PERF=1: what a frame costs with and without the rain, drawn by the software renderer (only the difference counts) */
 if (process.env.PERF) {
   await night('h'); await E(FN);
-  for (const [n, w] of [['dry', {}], ['rain', {r: .8, w: .55, wet: 1, f: .1}], ['storm', {r: 1, w: .95, wet: 1}], ['fog', {f: 1, w: .07}], ['dry again', {}]]) {
+  for (const [n, w] of [['dry', {}], ['rain', {r: .64, w: .32, wet: 1, f: .1}], ['storm', {r: 1, w: .95, wet: 1, s: 1, gust: 1}], ['fog', {f: 1, w: .07}], ['dry again', {}]]) {
     await E(`__pose('forest','eye',${JSON.stringify(w)},300);for(let i=0;i<3;i++){logic(1/30);draw(1/30)}0`);
     console.log(n, await E(`(()=>{const px=new Uint8Array(4),L=[];for(let i=0;i<7;i++){const t=performance.now();draw(1/30);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);L.push(performance.now()-t)}L.sort((a,b)=>a-b);return L[0].toFixed(0)+' ms best, '+L[3].toFixed(0)+' ms middle'})()`));
   }
   await b.close(); process.exit(0);
 }
-const rain = {r: .8, w: .55, wet: 1, f: .1}, storm = {r: 1, w: .95, wet: 1};
+const rain = {r: .64, w: .32, wet: 1, f: .1, gust: 1}, storm = {r: 1, w: .95, wet: 1, s: 1, gust: 1}, strike = {...storm, bolt: [650, .25]};
+/* rain and a storm side by side: the same places, the same second (cmp) */
+for (const pl of ['meadow', 'forest']) for (const m of ['eye', 'tp']) for (const [n, w] of [['rain', rain], ['storm', storm], ['lull', {...storm, r: .6, w: .74, gust: 0}], ['flash', strike]]) await view(`cmp-${pl}-${m}-${n}`, 'h', pl, m, w);
 await view('dry-forest-eye', 'h', 'forest', 'eye', {});
 await view('dry-forest-tp', 'h', 'forest', 'tp', {});
 await view('moon-meadow-eye', 'h', 'meadow', 'eye', {moon: 1});
@@ -91,7 +97,15 @@ await view('rain-inside-fp', 'h', 'inside', 'fp', rain);
 await view('rain-house-tp', 'h', 'house', 'tp', rain);
 await view('rain-roof-fp', 'h', 'roof', 'fp', rain);
 await view('rain-lake-fp', 'h', 'lake', 'fp', rain);
-await view('storm-flash-eye', 'h', 'meadow', 'eye', {...storm, fl: .8});
+await view('storm-flash-eye', 'h', 'meadow', 'eye', strike);
+await view('storm-far-eye', 'h', 'meadow', 'eye', {...storm, bolt: [3600, .3]});
+await view('storm-flash-fp', 'h', 'trail', 'fp', strike);
+await view('storm-flash-road-tp', 'h', 'road', 'tp', strike);
+await view('storm-soft-road-tp', 'h', 'road', 'tp', {...storm, bolt: [650, .25, .7]});/* with JS='S.softl=true': the middle of the slow swell */
+await view('storm-flash-side-tp', 'h', 'trail', 'tp', {...storm, bolt: [500, 1.9]});
+await view('storm-flash-house-tp', 'h', 'house', 'tp', {...storm, bolt: [500, -1.3]});
+await view('storm-road-fp', 'h', 'road', 'fp', storm);
+await view('storm-seq-meadow-eye', 'h', 'meadow', 'eye', {...storm, bolt: [500, -.2]}, 8);
 await view('storm-dark-tp', 'h', 'meadow', 'tp', storm);
 await view('fog-meadow-tp', 'h', 'meadow', 'tp', {f: 1, w: .07});
 await view('fog-forest-eye', 'h', 'forest', 'eye', {f: 1, w: .07, moon: .5});

@@ -13,6 +13,8 @@
   outhouses, stands, lampposts; barn and farmhouse walls at a run, cabin logs after a beating; windows and a cabin's door frame too.
 - Cars (88i-cars, 02c carMeshOf): both doors come off, the roof caves in; one number per car, sent and kept for who joins late.
 - Pickup and tractor (88i VEH): tailgate, bumper, wings and cab; exhaust and mudguards.
-- Next: silo stairs, the creature throwing furniture; then caves, truer lands, more buildings.
+- Silo stairs (22e, 88i): the creature knocks the lower stretches down and leaps for what is left. scripts/test-silo-stairs.mjs.
+- Furniture in its hands (88k-hurl): picked up whole, a club or a missile, comes apart where it hits; the computer's creature uses it. scripts/test-hurl.mjs.
+- Next: caves, truer lands, more buildings.
 - Found on the way: the creature could not get through a cabin's or a barn's door at all (its head met the lintel, a cabin's door is
   narrower than it is), and pushed at the barn's middle post for ever. Fixed with the walls.

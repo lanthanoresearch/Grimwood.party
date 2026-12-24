@@ -112,6 +112,7 @@
     <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
     <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
+    <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
     </div>
     <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
@@ -173,6 +174,7 @@
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>
     <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button></div></div>
+    <p class="fhint" id="wxD"></p>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->

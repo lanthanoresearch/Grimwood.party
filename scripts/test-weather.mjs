@@ -30,7 +30,28 @@ check(J(`(()=>{const f=()=>{wxNight('SAME',900,0);let s='';for(let t=0;t<900;t+=
 for (const [v, n, c] of [[1, 'Clear', 'mr<.01&&ms==0&&mf<.4'], [2, 'Rain', 'rs>.45'], [3, 'Storm', 'ms>.7&&rs>.5'], [4, 'Fog', 'mf>.8&&mr<.01']])
   check(J(`(()=>{for(let k=0;k<12;k++){wxNight('c'+k,900,${v});let mr=0,ms=0,mf=0,rs=0,m=0;for(let t=0;t<830;t+=4){const r=wxCh(1,t);mr=max(mr,r);ms=max(ms,wxCh(3,t));mf=max(mf,wxCh(2,t));if(r>.15)rs++;m++}rs/=m;if(!(${c}))return 0}return 1})()`), 'the Weather choice ' + n + ' is that');
 check(J(`(()=>{wxNight('L',1e7,0);const a=wxCh(0,50000);wxInit('L',1e7);return isFinite(a)&&WX.ev.length<200&&WXN.n<4000})()`), 'an endless night has weather too, and stays small');
-check(J(`(()=>{G.setup.opt.wx=3;wxInit('ST1',900);wxNight('ST1',900,3);let m=0;for(let t=60;t<800;t+=.05)m=max(m,wxFlash(t,0));let s=0;for(let t=60;t<800;t+=.05)s=max(s,wxFlash(t,1));delete G.setup.opt.wx;return WXN.bolts.length>8&&m>.5&&s<=.41})()`), 'a storm has lightning; with less motion on it is soft');
+check(J(`(()=>{G.setup.opt.wx=3;wxInit('ST1',900);wxNight('ST1',900,3);let m=0;for(let t=60;t<800;t+=.05)m=max(m,wxFlash(t,0));let s=0;for(let t=60;t<800;t+=.05)s=max(s,wxFlash(t,1));delete G.setup.opt.wx;return WXN.bolts.length>8&&m>.5&&s<=.46})()`), 'a storm has lightning; with less motion on it is soft');
+
+/* rain and a storm are two different things (owner: "make sure theres a difference between storm and rain") */
+const D2 = J(`(()=>{const o={};for(const[n,v]of[['rain',2],['storm',3]]){let r=0,w=0,m=0,lean=0,lo=9,hi=0,bolts=0,near=0,out=0,k0=0;
+ for(let k=0;k<20;k++){wxNight('d'+k,900,v);bolts+=WXN.bolts.length;near+=WXN.bolts.filter(b=>b.d<1300).length;let rw=0;
+  for(let t=60;t<840;t+=2){const a=wxCh(0,t),b=wxCh(1,t),s=wxCh(3,t);rw+=2*smooth(.5,1,b)/80;if(b<.2||(v==3&&s<.8))continue;r+=b;w+=a;m++;lo=min(lo,b);hi=max(hi,b);WXN.force={r:b,w:a,s,ph:wxCh(7,t)};WXN.nowT=null;wxAt(t);lean+=wxLean(3,9)}
+  WXN.force=null;WXN.nowT=null;out+=rw>1}
+ o[n]={r:r/m,w:w/m,lean:lean/m,lo,hi,bolts:bolts/20,near:near/20,out}}return o})()`);
+console.log('     rain and storm:', JSON.stringify(D2, (k, v) => typeof v == 'number' ? +v.toFixed(2) : v));
+check(D2.storm.w > 2 * D2.rain.w && D2.storm.r > 1.2 * D2.rain.r, 'a storm blows more than twice as hard as rain, and rains harder');
+check(D2.storm.lean > 3 * D2.rain.lean && D2.rain.lean < .25, 'rain falls nearly straight; a storm drives it sideways', D2.rain.lean.toFixed(2) + ' / ' + D2.storm.lean.toFixed(2) + ' m for each m it falls');
+check(D2.storm.lo < .7 && D2.storm.hi > .95, 'a storm comes in squalls: it lets up and hits again');
+check(D2.rain.bolts == 0 && D2.storm.bolts > 25 && D2.storm.near > 6, 'no lightning in plain rain; in a storm a third of it strikes close by', D2.storm.bolts + ' a night, near ' + D2.storm.near);
+/* the flashing itself, looked at every hundredth of a second: never more than two flashes in any second, none of them a jump */
+const FL = J(`(()=>{const o={max:0,rise:9,soft:0,softStep:0,same:1};for(let k=0;k<8;k++){wxNight('f'+k,900,3);const up=[];let p=0,on=0,t0=0,sp=0;
+ for(let t=0;t<880;t+=.01){const v=wxFlash(t,0),s=wxFlash(t,1);if(v>p+1e-6){if(!on){on=1;t0=t;up.push(t)}}else if(on){on=0;if(p>.3)o.rise=min(o.rise,t-t0)}p=v;o.soft=max(o.soft,s);o.softStep=max(o.softStep,abs(s-sp));sp=s}
+ for(let i=0;i<up.length;i++)o.max=max(o.max,up.filter(t=>t>=up[i]&&t<up[i]+1).length)}return o})()`);
+check(FL.max <= 2 && FL.rise >= .035, 'lightning never flickers: at most two flashes in a second', JSON.stringify(FL));
+check(FL.soft < .46 && FL.softStep < .015, 'soft lightning is a slow, dim glow');
+check(J(`(()=>{S.softl=true;const a=wxSoft();S.softl=false;S.calm=true;const b=wxSoft();S.calm=false;return a&&b&&!wxSoft()})()`), 'the Soft lightning and the Less motion setting both make it soft');
+check(J(`(()=>{const F=WXN.force;WXN.force=null;G.setup.opt.wx=3;wxNight(WX.seed||'x',900,3);const b=WXN.bolts[3],g=()=>{WXN.nowT=null;const w=wxAt(b.t+.05);return[w.fl,w.fg]};const a=g();S.softl=true;const c=g();S.softl=false;delete G.setup.opt.wx;WXN.force=F;WXN.T=null;WXN.kS=null;WXN.nowT=null;return a[1]==c[1]&&c[0]<a[0]})()`), 'what the AI sees by does not follow a page\'s own setting');
+check(J(`WX_SAY.length==WX_NAMES.length&&/thunder/.test(WX_SAY[2])&&/[Ll]ightning/.test(WX_SAY[3])&&/torch/.test(WX_SAY[3])`), 'the setup says what each weather is like');
 
 /* roofs (no wind: rain leans with it, and then falls in beside the gap) */
 E(`WXN.force={r:.9,w:0,wet:1,f:0,calm:0};0`);
