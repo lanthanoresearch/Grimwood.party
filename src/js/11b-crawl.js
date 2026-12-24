@@ -33,7 +33,9 @@ Rig.prototype.lowBody = function (e, dt, v, x, z, fw, lf, gy, crawl) {
   const g = gy(x, z), kneel = smooth(0, .45, u), flat = smooth(.45, 1, u);
   const hipH = lerp(lerp(this.J.pel[1] * .98, .54, kneel), .14, flat);
   /* a body on its forearms: the chest is propped a little above the hips */
-  const pitch = lerp(lerp(0, .55, kneel), PI / 2 - .2, flat);
+  /* (under a bed or a table: pressed flat, the head down) */
+  { const K = this.k || 1 /* (the pose is reckoned in the person's own size) */, f = q => underAt((x + fw[0] * q) * K, e.pos[1] * K, (z + fw[2] * q) * K, .2); this.ndK = damp(this.ndK || 0, flat > .6 && (f(.95) || f(.5) || f(0)) ? 1 : 0, 6, dt) }
+  const pitch = lerp(lerp(0, .55, kneel), PI / 2 - lerp(.2, .04, this.ndK), flat);
   /* the pull: weight rolls onto the side whose arm is pulling, the hips shift toward the leg that pushes */
   const s = sin(ph * TAU), c = cos(ph * TAU);
   const roll = flat * m * .11 * s, sway = flat * m * .035 * s, surge = flat * m * .015 * c;

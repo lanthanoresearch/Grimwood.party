@@ -256,8 +256,8 @@ const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * 
 function buildProps(R, land, sites) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
   const taken = [];          /* circles already used by something */
-  const free = (x, z, r) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
-    taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
+  const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
+    taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => s === own || hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
     !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r);
   const slope = (x, z) => abs(hPre(x + 2, z) - hPre(x - 2, z)) + abs(hPre(x, z + 2) - hPre(x, z - 2));
   const put = (k, x, z, yaw, o) => { const p = addProp(k, x, z, yaw, o); taken.push([x, z, PT[k].r]); return p };
@@ -310,22 +310,22 @@ function buildProps(R, land, sites) {
       put(flip ? 'carFlip' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
     }
   }
-  /* around the buildings */
+  /* around the buildings (free's last word: what belongs to a building may stand by that one) */
   for (const r of sites) {
     const at = (x, z) => toW(r, x, z);
     if (r.t == 'barn') {
-      for (let i = 0; i < 3 + (R() * 4 | 0); i++) { const [x, z] = at(-6 - R() * 3, -4 + R() * 9); if (free(x, z, .7)) put('hay', x, z, R() * TAU) }
+      for (let i = 0; i < 3 + (R() * 4 | 0); i++) { const [x, z] = at(-6 - R() * 3, -4 + R() * 9); if (free(x, z, .7, r)) put('hay', x, z, R() * TAU) }
       /* a paddock fence off one side, some of it fallen */
       const ox = 8, oz = -6, w = 6 + (R() * 3 | 0), d = 4 + (R() * 2 | 0);
-      for (let i = 0; i < w; i++) for (const [x0, z0, yy] of [[ox + 1.5 + i * 3, oz, 0], [ox + 1.5 + i * 3, oz + d * 3, 0]]) { const [x, z] = at(x0, z0); if (R() < .9 && free(x, z, 1.2)) put(R() < .15 ? 'fenceB' : 'fence', x, z, r.yaw + yy) }
-      for (let i = 0; i < d; i++) { const [x, z] = at(ox + w * 3, oz + 1.5 + i * 3); if (free(x, z, 1.2)) put('fence', x, z, r.yaw + PI / 2) }
+      for (let i = 0; i < w; i++) for (const [x0, z0, yy] of [[ox + 1.5 + i * 3, oz, 0], [ox + 1.5 + i * 3, oz + d * 3, 0]]) { const [x, z] = at(x0, z0); if (R() < .9 && free(x, z, 1.2, r)) put(R() < .15 ? 'fenceB' : 'fence', x, z, r.yaw + yy) }
+      for (let i = 0; i < d; i++) { const [x, z] = at(ox + w * 3, oz + 1.5 + i * 3); if (free(x, z, 1.2, r)) put('fence', x, z, r.yaw + PI / 2) }
     }
     if (r.t == 'cabin') {
-      { const [x, z] = at(-4.4, -1); if (free(x, z, 1.2)) put('woodpile', x, z, r.yaw + PI / 2) }
-      { const [x, z] = at(5 + R() * 3, -6 - R() * 3); if (free(x, z, 1.2)) put('outhouse', x, z, r.yaw + PI * (R() < .5 ? .5 : 1)) }
-      if (R() < .5) { const [x, z] = at(-3 - R() * 3, 7); if (free(x, z, 1.4)) put('well', x, z, R() * TAU) }
+      { const [x, z] = at(-4.4, -1); if (free(x, z, 1.2, r)) put('woodpile', x, z, r.yaw + PI / 2) }
+      { const [x, z] = at(5 + R() * 3, -6 - R() * 3); if (free(x, z, 1.2, r) && slope(x, z) < 1.6) put('outhouse', x, z, r.yaw + PI * (R() < .5 ? .5 : 1)) }
+      if (R() < .5) { const [x, z] = at(-3 - R() * 3, 7); if (free(x, z, 1.4, r)) put('well', x, z, R() * TAU) }
     }
-    if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4)) put('picnic', x, z, r.yaw + .3) }
+    if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4, r)) put('picnic', x, z, r.yaw + .3) }
   }
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
@@ -417,7 +417,7 @@ function propCollide(p, rad, n) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
         if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
         if (walk == 2 && p[1] < P.y + top - 2.2) continue;      /* under a raised platform */
-        if (q[7] && p[1] + lowOf() < P.y + q[7]) continue;      /* under it (42d-lying) */
+        if (q[7] && p[1] + lowOf() < P.y + q[7] + (lowOf() < 1 ? .04 : 0)) continue;      /* under it (42d-lying) */
         const a = u - cx, b = w - cz, r = min(rad, .45), px = hx + r - abs(a), pz = hz + r - abs(b);
         if (px > 0 && pz > 0) { if (px < pz) u += (a < 0 ? -1 : 1) * px; else w += (b < 0 ? -1 : 1) * pz; ch = 1 }
       } else {
@@ -443,7 +443,7 @@ function propSurf(x, z, y, h) {
     if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
-      const [cx, cz, hx, hz, top] = q; if (q[7] && y + lowOf() < P.y + q[7] + .06) continue;   /* lying under it, not on it */
+      const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < P.y + top - .12 : y + lowOf() < P.y + q[7])) continue;   /* lying under it, not on it */
       if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }

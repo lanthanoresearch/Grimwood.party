@@ -42,7 +42,7 @@ await E(`window.__still = {
   diff(a, b) {
     const L = [];
     a.page.forEach((v, i) => { if (v != b.page[i]) L.push(['list scroll', 'list height', 'stats scroll', 'stats height'][i] + ' ' + v + ' -> ' + b.page[i]) });
-    for (const [e, r] of b.M) { const q = a.M.get(e); if (!q) { L.push('new: ' + this.name(e)); continue } if (r.some((v, i) => Math.abs(v - q[i]) > .6)) L.push(this.name(e) + ' [' + q.map(v => v.toFixed(1)) + '] -> [' + r.map(v => v.toFixed(1)) + ']') }
+    for (const [e, r] of b.M) { const q = a.M.get(e); if (!q) { L.push('new: ' + this.name(e)); continue } if (!(r[2] || r[3]) != !(q[2] || q[3])) continue; /* (a hair style that does not go with the other body: not there to pick, 93-customize) */ if (r.some((v, i) => Math.abs(v - q[i]) > .6)) L.push(this.name(e) + ' [' + q.map(v => v.toFixed(1)) + '] -> [' + r.map(v => v.toFixed(1)) + ']') }
     for (const e of a.M.keys()) if (!b.M.has(e)) L.push('gone: ' + this.name(e));
     return L;
   },

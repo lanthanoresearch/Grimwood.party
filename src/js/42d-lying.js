@@ -19,7 +19,8 @@ function lieFit(e, dt) {
     for (let k = 0; k < 5; k++) {
       m = 0; let X = 0, Z = 0;
       for (const [f, r] of LIEP) {
-        const a = [p[0] + s * f * ht, p[1], p[2] + c * f * ht], x0 = a[0], z0 = a[2]; collide(a, r); if (e.inT) tentKeep(e, a, r);
+        const a = [p[0] + s * f * ht, p[1], p[2] + c * f * ht], x0 = a[0], z0 = a[2]; a[1] = clamp(terrainH(x0, z0), p[1], p[1] + .4);   /* (uphill the room under a table runs out) */
+        collide(a, r); if (e.inT) tentKeep(e, a, r);
         const d = hypot(a[0] - x0, a[2] - z0); if (d > m) { m = d; X = a[0] - x0; Z = a[2] - z0 }
       }
       if (m < .012) break; p[0] += X; p[2] += Z;
@@ -49,7 +50,7 @@ function boxesNear(x, z, f) {
   for (const P of propsAt(x, z)) { const T = PT[P.k]; for (const c of T.col) if (Array.isArray(c) && c[5] != 2 && f(pL(P, x, z), P.y, [c[0], c[1], c[2], c[3], c[4], c[7]], (px, pz) => pL(P, px, pz))) return true }
   return false;
 }
-function underAt(x, y, z, r = 0) { return boxesNear(x, z, ([u, w], h, b) => b[5] && b[5] < 1.5 && y + .1 < h + b[5] && abs(u - b[0]) < b[2] + r && abs(w - b[1]) < b[3] + r) }
+function underAt(x, y, z, r = 0) { return boxesNear(x, z, ([u, w], h, b) => b[5] && b[5] < 1.5 && y < h + b[4] - .12 && abs(u - b[0]) < b[2] + r && abs(w - b[1]) < b[3] + r) }
 /* the walls of a barn or a cabin; its doorway and holes are open to the eye */
 function wallsBetween(r, a, b) {
   const S = SEG[r.t]; if (!S) return false;
