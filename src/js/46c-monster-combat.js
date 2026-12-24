@@ -90,7 +90,7 @@ function wallHit(a, b) {
     /* the roof: one end under it, the other over it (where it crosses: halved down to a few cm) */
     const inA = abs(au) < B.w + .3 && abs(aw) < B.l + .3, inB = abs(bu) < B.w + .3 && abs(bw) < B.l + .3;
     const under = t => lerp(ay, by, t) < roofY(lerp(au, bu, t));
-    if (inA && inB && under(0) != under(1)) { let lo = 0, hi = 1; for (let k = 0; k < 10; k++) { const md = (lo + hi) / 2; if (under(md) == under(0)) lo = md; else hi = md } take(lo, [0, 0, 0]) }
+    if (inA && inB && under(0) != under(1)) { let lo = 0, hi = 1; for (let k = 0; k < 10; k++) { const md = (lo + hi) / 2; if (under(md) == under(0)) lo = md; else hi = md } if (!roofOpen(s, lerp(au, bu, lo), lerp(aw, bw, lo))) take(lo, [0, 0, 0]) }
   }
   return best;
 }
@@ -168,7 +168,7 @@ function trunkStop(o, t, k, rad) {
 }
 /* can the creature's blow or hands reach H without going through a wall? (chest to chest, or to the body on the ground) */
 function monCanTouch(m, H, from) {
-  return !wallCut(from || add(m.pos, [0, 1.7, 0]), add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]));
+  return !wallCut(from || add(m.pos, [0, 1.7, 0]), alive(H) || H.mon ? add(H.pos, [0, lowBody(H) ? .35 : 1.1, 0]) : add(bodyMid(H), [0, .25, 0]));
 }
 
 /* ---------- choosing the blow ---------- */
@@ -181,12 +181,12 @@ function monAttack(m, I) {
   if (D) { monStomp(m, D); return }
   monSwipe(m);
 }
-const lowBody = h => h.state == 'down' || h.state == 'crawl' || !!h.prone;
+const lowBody = h => h.state == 'down' || h.state == 'dead' || h.state == 'crawl' || !!h.prone;
 /* someone on the ground at its feet, roughly where it looks, and nobody standing it is aiming at more directly */
 function stompTarget(m) {
   const f = dirOf(aimYaw(m)); let best = null, bs = 1e9, st = 1e9;
   for (const h of hunters()) {
-    if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.kst) continue;
+    if (!canStrike(m, h) || h.state == 'held' || h.state == 'pinned' || h.kst && alive(h)) continue;
     const P = h.rig && h.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
     const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > MC.stompR + (lowBody(h) ? 0 : .6) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
     if (!monCanTouch(m, h)) continue;
@@ -264,7 +264,8 @@ function swipeStep(m, a) {
 /* ---------- a blow landing on a person ---------- */
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
-  if (!alive(H)) return;
+  if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at) } return }
+  if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
@@ -294,8 +295,8 @@ function smashHit(m, a) {
   smashAt(m, C, R * .7, 3 + 2 * ch, f[0], f[2], 4 + 2 * ch);
   let n = 0;
   for (const H of hunters()) {
-    if (!alive(H) || H.kst || H.state == 'held' || H.state == 'pinned') continue;
-    const v = sub(H.pos, C), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 1.8) continue;
+    if (!canStrike(m, H) || H.kst && alive(H) || H.state == 'held' || H.state == 'pinned') continue;
+    const v = sub(alive(H) ? H.pos : bodyMid(H), C), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 1.8) continue;
     /* the fists come down on this side of a wall: nobody behind it is touched */
     if (!monCanTouch(m, H) || !monCanTouch(m, H, add(C, [0, .6, 0]))) continue;
     const k = 1 - .55 * clamp((r - .7) / (R - .7)), dir = r > .2 ? norm([v[0], 0, v[2]]) : f;
@@ -331,15 +332,15 @@ function bargeStep(m, a) {
 
 /* ---------- the stomp ---------- */
 function monStomp(m, H) {
-  const P = H.rig && H.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .45) : add(H.pos, [0, .2, 0]);
+  const P = H.rig && H.rig.w, body = !alive(H) && P && P.pel ? bodyAim(m, H) : null, c = body ? body.p : P && P.pel ? mix3(P.pel, P.che || P.pel, .45) : add(H.pos, [0, .2, 0]);
   const v = sub(c, m.pos), lf = dirOf(m.yaw + PI / 2);
-  m.anim = {n: 'stomp', t: 0, len: 1.0, vid: H.id, leg: v[0] * lf[0] + v[2] * lf[2] >= 0 ? 0 : 1, pt: c}; m.cd = .2;
+  m.anim = {n: 'stomp', t: 0, len: 1.0, vid: H.id, bod: body ? 1 : 0, leg: v[0] * lf[0] + v[2] * lf[2] >= 0 ? 0 : 1, pt: c}; m.cd = .2;
   emit('snd', {n: 'growl', p: m.pos, id: m.id, v: .7});
 }
 /* where it stands to bring that foot down: the body ~1 m in front of it, a little to that leg's side */
 function stompMove(m, a, dt) {
   const H = G.ents.find(x => x.id == a.vid);
-  if (H && a.t < MC.stompAt - .05) { const P = H.rig && H.rig.w; if (P && P.pel) a.pt = mix3(P.pel, P.che || P.pel, .45) }
+  if (H && !a.bod && a.t < MC.stompAt - .05) { const P = H.rig && H.rig.w; if (P && P.pel) a.pt = mix3(P.pel, P.che || P.pel, .45) }
   const want = atan2(a.pt[0] - m.pos[0], a.pt[2] - m.pos[2]);
   if (a.t < .34) m.yaw = dampA(m.yaw, want, 10, dt);
   if (a.t > .36) return [0, 0, 0];
@@ -358,7 +359,7 @@ function stompHit(m, a) {
   const f0 = dirOf(m.yaw), fr = (sp[0] - m.pos[0]) * f0[0] + (sp[2] - m.pos[2]) * f0[2];
   if (hypot(sp[0] - m.pos[0], sp[2] - m.pos[2]) > 2.05 || fr < .2) { const g = madd(m.pos, f0, 1.1); g[1] = surf(g[0], g[2], m.pos[1] + .5); emit('stomp', {id: -1, p: g, f: 1, m: m.id}); emit('snd', {n: 'land', p: g, v: .8}); return }
   emit('stomp', {id: H ? H.id : -1, p: sp, f: 1, m: m.id});
-  if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned' || !monCanTouch(m, H)) return;
+  if (!H || !canStrike(m, H) || H.state == 'held' || H.state == 'pinned' || !monCanTouch(m, H)) return;
   /* what is under the sole: the head, the trunk, a limb, or nothing (they rolled clear) */
   const P = H.rig && H.rig.w; let part = 'torso', bd = 9;
   if (P && P.hea) for (const [n, A, B] of PARTS) { if (typeof n == 'number' && !H.limb[n]) continue; for (let i = 0; i <= 3; i++) { const p = mix3(P[A], P[B], i / 3), d = hypot(p[0] - sp[0], p[2] - sp[2]); if (d < bd) { bd = d; part = n } } }
@@ -367,6 +368,7 @@ function stompHit(m, a) {
   if (!lowBody(H)) { /* they were getting up: the weight puts them back down */ }
   m.ate = G.t; m.hs = .08; a.hit = 1;
   const at = add(sp, [0, .1, 0]), f = dirOf(m.yaw);
+  if (!alive(H)) { bodyStruck(m, H, MC.stompD * rnd(.9, 1.1) * (part == 'head' ? 3 : 1), [f[0] * .3, -1, f[2] * .3], at); return }
   if (part == 'head' && bd < .3) { H.lastMon = m.id; H.life = 0; emit('mhit', {p: at, d: [0, -1, 0], n: 1.4, id: m.id, h: H.id}); emit('snd', {n: 'crunch', p: H.pos}); killH(H, 'stomp'); return }
   if (typeof part == 'number') { monHitH(m, H, MC.stompD * .45, [f[0] * .3, -1, f[2] * .3], .3, 'crush', at); if (alive(H)) breakLimb(H, part) }
   else monHitH(m, H, MC.stompD * rnd(.9, 1.1), [f[0] * .3, -1, f[2] * .3], .3, 'crush', at);
@@ -389,6 +391,8 @@ function grabStep(m, a) {
   const at = a.low ? .5 : .36;
   const H = a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
   /* never through a wall (its hands stop at it) */
+  /* a body: its hands get hold of a part, wrench it and let it drop (88o) */
+  if (H && !alive(H)) { if (a.t < at) return; a.hit = 1; const [q] = [bodyMid(H)]; if (canStrike(m, H) && dist2(q, m.pos) < MC.grabReach + .4 && monCanTouch(m, H)) bodyWrench(m, H); else emit('snd', {n: 'whoosh', p: m.pos, v: 1}); return }
   const near = H && alive(H) && H.state != 'held' && H.state != 'pinned' && !(H.grabT > G.t) && monCanTouch(m, H);
   if (!m.ground && a.t > .1 && near && dist(add(H.pos, [0, .9, 0]), add(m.pos, [0, 1.6, 0])) < MA.grabAir) { a.hit = 1; monSeize(m, H); return }
   if (a.t < at || !m.ground && a.t < .6) return;
@@ -660,7 +664,7 @@ function scarfSave(m, v) {
   /* once a night for what you wear; a helmet on your head works each time, and is knocked off by it */
   const helm = m.kv == 0 && v.helm, used = v.scarfT;
   if (used && !helm) return false;
-  const p = used ? HELM_GUARD : biteGuard(v.ap, v.helm, m.kv), hat = used || p > biteGuard(v.ap, v.helm, 2);
+  const p = used ? HELM_GUARD : biteGuard(apOn(v), v.helm, m.kv), hat = used || p > biteGuard(apOn(v), v.helm, 2);
   if (!(p > 0) || random() >= p) return false;
   if (helm) { const d = dirOf(m.yaw); dropItem(v, 'helm', [d[0] * 3 + rnd(-1, 1), 3.2, d[2] * 3 + rnd(-1, 1)]) } else v.scarfT = 1;
   v.life = max(1, v.life - 18);

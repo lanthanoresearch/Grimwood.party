@@ -41,11 +41,15 @@
    <div class="ctabs" id="ctabs" role="tablist"></div>
    <div class="cbody" id="cbody"></div>
   </div>
+  <!-- two parts, never mixed: you, and the thing you have picked (93c-thing-card) -->
+  <div class="sside" id="sside">
   <aside class="spanel" id="spanel" aria-label="Your stats">
-   <h3>Your stats</h3>
+   <h3>You</h3>
    <div id="stats"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
+  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><h3 id="thN"></h3></section>
+  </div>
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
 </main>
@@ -154,7 +158,7 @@
 <section id="pause" class="ui scr" hidden><div class="card pcard">
  <div class="pmain">
   <p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p>
-  <h2 id="pt"></h2><p class="dim" id="pinfo"></p>
+  <h2 id="pt"></h2><p id="pgoal"></p><p class="dim" id="pinfo"></p>
   <div class="pcbox" id="pcBox" hidden><span class="pcl">Game code</span><b class="pcc" id="pcCode"></b><span class="pco" id="pcOpen"></span><button class="sm ico" id="pcShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div>
  </div>
  <nav class="pnav" aria-label="Menu">
@@ -190,9 +194,15 @@
    <section class="osec" id="advRules"><h3>Rules</h3>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
     <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
-    <div class="f"><span>What people start with</span><div class="seg" id="sKit"><button data-v="0">Anything</button><button data-v="1">No guns</button><button data-v="2">Basics</button><button data-v="3">Torch only</button></div></div>
+    <button class="tog" id="tFG"><span>A flare gun and a flare for everybody</span><i></i></button>
+   </section>
+   <!-- all a game says about people's own things (owner message 168); what they wear is always theirs to choose -->
+   <section class="osec" id="advBring"><h3>People may start with</h3>
+    <button class="tog" id="tGun"><span>Guns</span><i></i></button>
+    <button class="tog" id="tPow"><span>Other power items</span><i></i></button>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
+    <div class="f"><span>Legendary gun</span><div class="seg" id="sLeg"><button data-v="0">Never</button><button data-v="1">Rare</button><button data-v="2">Always</button></div></div>
     <div id="opts"></div>
    </section>
   </div>

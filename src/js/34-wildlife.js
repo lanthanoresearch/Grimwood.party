@@ -368,6 +368,6 @@ function wilArrive(E, dt) {
 /* noises the host's events make: from fxHook, for the next look round (wilHost). How far each one makes a deer run, metres */
 const WIL_LOUD = {roar: 110, scream: 48, land: 40, leap: 40, shout: 30, clang: 26, snap: 20, crunch: 18, knock: 17, thud: 15, fall: 15, splash: 12, bump: 7};
 function wilHear(e) {
-  if (!G.host || !WIL.s) return; const r = e.type == 'shot' ? 120 : e.type == 'smash' ? 45 : e.type == 'snd' ? (WIL_LOUD[e.n] || 0) * (e.n == 'thud' ? .6 + .4 * min(1, e.v ?? 1) : 1) : 0;
+  if (!G.host || !WIL.s) return; const r = e.type == 'shot' ? 120 : e.type == 'fgun' ? 80 : e.type == 'smash' ? 45 : e.type == 'snd' ? (WIL_LOUD[e.n] || 0) * (e.n == 'thud' ? .6 + .4 * min(1, e.v ?? 1) : 1) : 0;
   if (r) { const p = e.p || e.a || e.o; if (p && p.length > 2) WIL.q.push({p: [...p], r}) }
 }

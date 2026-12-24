@@ -47,7 +47,7 @@ for (const [n, w, h] of SIZES) {
 }
 await p.setViewportSize({width: 844, height: 390});
 await E(`[...document.querySelectorAll('#frL .frr')].find(r=>r.textContent.includes('Mara')).querySelector('.kick').click();0`); await shot('remove-ask');
-ok(await E(`/dies where they are/.test($('dlg').innerText)`), 'Remove asks first, and says what it does');
+ok(await E(`/they die where they are/.test($('dlg').innerText)`), 'Remove asks first, and says what it does');
 await E(`[...$('dlg').querySelectorAll('button')].find(b=>b.textContent=='Remove').click();0`); await p.waitForTimeout(100);
 r = await row('Mara'); ok(r && r.line == 'Removed' && !r.kick && await E(`${V('Mara')}.state`) == 'dead', 'removed: the list says so at once, and there is nothing left to tap', r); await shot('removed');
 await E(`frClose(true);0`);

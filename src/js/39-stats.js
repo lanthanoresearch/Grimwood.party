@@ -5,7 +5,8 @@
    Each stat: {k, name, unit, base, feat, kit, total}. The ones that come from things you carry are in 39d-kit-stats. */
 const STAT_DEF=[
  /* the body and the head. in: a number the woods use that is not on the panel, because another line shows what comes of
-    it in a unit people know (39d-kit-stats): eyesight in Night sight, the arms in Reach, the hands in Bandage time */
+    it in a unit people know (39d-kit-stats): eyesight in Night sight; 'thing' is a number of what you hold or carry, which the
+    card of that thing shows and never you (93c-thing-card) */
  {k:'speed',name:'Run speed',unit:'m/s',feat:'sp',fmt:1},
  {k:'stamina',name:'Stamina',unit:'%',feat:'sta',fmt:0},
  {k:'health',name:'Toughness',unit:'%',feat:'tg',fmt:0},
@@ -15,12 +16,12 @@ const STAT_DEF=[
  /* Wits: how far off you hear the creature, how steady you stay when scared, how quick your hands are at careful work */
  {k:'hearing',name:'Hearing',unit:'%',feat:null,fmt:0},
  {k:'calm',name:'Nerve',unit:'%',feat:null,fmt:0},
- {k:'hands',name:'Careful work',unit:'%',feat:null,fmt:0,in:'tie'},
- {k:'reach',name:'Arms',unit:'%',feat:null,fmt:0,in:'far'},
+ {k:'hands',name:'Hand speed',unit:'%',feat:null,fmt:0},
+ {k:'reach',name:'Arm reach',unit:'%',feat:null,fmt:0},
  /* how well bushes, grass, logs and rocks cover a body of your size */
  {k:'hide',name:'Hiding',unit:'%',feat:null,fmt:0},
  {k:'noise',name:'Noise',unit:'%',feat:null,fmt:0},
- /* the body and what you wear (39b-gear): how easy you are to see, how bright in heat sight, and the chance a bite to the head is turned aside */
+ /* the body and what you wear (39b-gear): how easy you are to see, how bright in heat sight, and what it keeps from you: claws, sharp ground, a bite to the head */
  {k:'seen',name:'Easy to see',unit:'%',feat:null,fmt:0},
  {k:'heat',name:'Body heat',unit:'%',feat:null,fmt:0},
  {k:'guard',name:'Protection',unit:'%',feat:null,fmt:0},
@@ -33,6 +34,8 @@ const FEAT_K={sp:.022,tg:.075,str:.07,ey:.09,ft:.08};
 /* what carrying a thing does to you. mass in kg; spd/sta are multipliers; noise adds to how far you are heard */
 const CARRY={
  none:{name:'Nothing',mass:0,spd:1.14,sta:1,noise:0},
+ /* hands full of nothing in particular: what the character screen shows a person with, apart from the thing they hold */
+ you:{name:'',mass:0,spd:1,sta:1,noise:0},
  torch:{name:'Torch',mass:.9,spd:1,sta:1,noise:.05,light:1},
  stick:{name:'Stick',mass:.8,spd:1,sta:1,noise:0},
  rock:{name:'Rock',mass:1.6,spd:.98,sta:.97,noise:0},
@@ -49,12 +52,13 @@ const CARRY={
  med:{name:'First-aid kit',mass:.5,spd:1,sta:1,noise:0},
  decoy:{name:'Heat decoy',mass:.7,spd:1,sta:1,noise:0},
  nvg:{name:'Night vision goggles',mass:.6,spd:1,sta:1,noise:0},
+ thg:{name:'Heat vision goggles',mass:.8,spd:1,sta:1,noise:0},
  helm:{name:'Helmet',mass:1.1,spd:.995,sta:.99,noise:0},
 };
 /* item kinds in the simulation that go by another name here */
 const CARRY_OF={flash:'flashlight'};
 /* the start-kit choice in the character screen (APN.st order) */
-const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy'];
+const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe'];
 const featOf=(ap,k)=>((ap||AP0)[k]??2)-2;
 /* ---------- the body: height, build and wits (docs/work/body-build.md, owner messages 105-106) ----------
    ap.h  height as the rig's scale; what counts everywhere is the TRUE height, tallOf(ap): 1 is 1.76 m (5'9"), and it
@@ -82,6 +86,11 @@ const BODY_K={
  hide:    [-.22,  .45,   -.10,   .10,    0,     0  ],
  heat:    [ .12, -.20,    .25,  -.18,    0,     0  ],
 };
+/* a woman's body (docs/work/gear-rules.md): clearly slower, less strong and less sure-footed than a man's of the same
+   height and build, and far less body heat to be seen by. No extra feat points make up for it. The heat helps
+   against a creature that sees heat (it finds her at about half the distance), and does nothing against one that cannot.
+   Measured by scripts/test-builds.mjs set=alone and set=women */
+const FEM_B={speed:.84,strength:.72,footing:.8,heat:.32};
 /* the true height of a person, 1 = 1.76 m; and the ap.h that gives it to this body */
 const femOf=ap=>(ap&&ap.sx>.5?FEM_K:1);
 const tallOf=ap=>((ap||AP0).h??1)*femOf(ap),hOfTall=(k,ap)=>k/femOf(ap);
@@ -98,7 +107,7 @@ const bodyOf=ap=>{ap=ap||AP0;return{t:clamp((tallOf(ap)-1)/TALL_SPAN,-1,1),b:cla
 const BODYC=new WeakMap();
 function bodyMul(ap){ap=ap||AP0;let c=BODYC.get(ap);if(c&&c.h===ap.h&&c.b===ap.b&&c.w===ap.wi&&c.x===ap.sx)return c.m;
  const{t,b,w}=bodyOf(ap),m={};
- for(const k in BODY_K){const K=BODY_K[k];m[k]=1+(t>0?K[0]*t:-K[1]*t)+(b>0?K[2]*b:-K[3]*b)+(w>0?K[4]*w:-K[5]*w)}
+ for(const k in BODY_K){const K=BODY_K[k];m[k]=(1+(t>0?K[0]*t:-K[1]*t)+(b>0?K[2]*b:-K[3]*b)+(w>0?K[4]*w:-K[5]*w))*(ap.sx>.5?FEM_B[k]??1:1)}
  BODYC.set(ap,{h:ap.h,b:ap.b,w:ap.wi,x:ap.sx,m});return m}
 /* ---------- feat points ----------
    Twelve for an average person. A body that makes the night harder gets one or two more, one that makes it easier
@@ -127,11 +136,12 @@ function heroStats(ap,kit=[]){
  out.strength=mk(DEF.strength,100,100*(1+f('str')*FEAT_K.str),x=>x);
  out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x*W.lens);
  out.footing=mk(DEF.footing,100,100*(1+f('ft')*FEAT_K.ft),x=>x*W.foot);
- for(const k of['hearing','calm','hands','reach','hide'])out[k]=mk(DEF[k],100,100,x=>x);
+ out.hands=mk(DEF.hands,100,100,x=>x*W.hand);
+ for(const k of['hearing','calm','reach','hide'])out[k]=mk(DEF[k],100,100,x=>x);
  out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise));
  out.seen=mk(DEF.seen,100,100,x=>x*W.see);
  out.heat=mk(DEF.heat,100,100,x=>x*W.heatAll);
- out.guard=mk(DEF.guard,0,0,()=>100*biteGuard(ap,kit.includes('helm'),0));
+ /* claws, the feet and a bite to the head in one number (39h-wear-guard) */out.guard=mk(DEF.guard,0,0,()=>guardOf(W.claw,W.feet,biteGuard(ap,kit.includes('helm'),0)));
  /* what the things in your hands, on your head and on your belt do, with this body (39d-kit-stats) */
  kitStats(out,ap,kit);
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
@@ -139,6 +149,6 @@ function heroStats(ap,kit=[]){
 /* what a person in the woods is carrying, as CARRY keys */
 const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back'])if(e[s]&&e[s].k)k.push(CARRY_OF[e[s].k]||e[s].k);return k};
 /* the stats of a person as they are right now (cached until their feats or kit change) */
-function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(e.ap):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(e.ap,kit).by}return e._hs}
+function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(apOn(e)):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(apOn(e),kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
 const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:700,run:8.6,walk:2.35,strength:1.6,footing:1.1};

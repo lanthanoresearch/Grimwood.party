@@ -36,15 +36,16 @@ if (want('home')) {
 }
 if (want('cust')) {
   await E(`openCust('body')`); await tick(30, 1 / 15); await shot('10-cust-body');
-  for (const t of ['face', 'hair', 'clothing', 'kit', 'feats']) { await E(`CUST.tab='${t}';MENU.view=TAB_CAM['${t}'];custUI()`); await tick(25, 1 / 15); await shot('11-cust-' + t); }
+  for (const t of ['face', 'head', 'mask', 'top', 'over', 'legs', 'feet', 'held', 'belt']) { await E(`custGo('${t}')`); await tick(25, 1 / 15); await shot('11-cust-' + t); }
+  await E(`custGo('body')`);
   /* feats: add and remove points, see the stats move */
   await E(`setAp({...ME.ap,sp:4,sta:0})`); await tick(3); await shot('12-feats-delta');
   /* kit swap: torch to stick, several moments */
-  await E(`CUST.tab='kit';MENU.view='hands';custUI();setAp({...ME.ap,st:2})`);
+  await E(`custGo('held');setAp({...ME.ap,st:2})`);
   for (const [i, n] of [[0, 4], [1, 6], [2, 6], [3, 8], [4, 10]]) { await tick(n); await shot('13-swap-' + i); }
   await E(`setAp({...ME.ap,st:0})`); await tick(40); await shot('14-swap-torch');
   /* clothes wipe */
-  await E(`CUST.tab='clothing';MENU.view='body';custUI()`); await tick(20, 1 / 15);
+  await E(`custGo('top')`); await tick(20, 1 / 15);
   await E(`setAp({...ME.ap,c1:(ME.ap.c1+5)%12,top:(ME.ap.top+1)%4,hat:3})`);
   for (const [i, n] of [[0, 4], [1, 5], [2, 6]]) { await tick(n); await shot('15-wipe-' + i); }
   await E(`closeCust()`); await tick(30, 1 / 15); await shot('16-back-home');

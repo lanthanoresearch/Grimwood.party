@@ -70,13 +70,15 @@ function picnicMesh() {
   board(m, [-.62, .66, 0], [.62, .66, 0], .08, .05, P, [0, 0, 1]);
   return m;
 }
-function fenceMesh(broken) {
+/* g: how much the ground rises along it. The posts stay upright, the rails go with the land */
+function fenceMesh(broken, g = 0) {
   const m = new Mesh(), D = L.DEAD;
-  pole(m, [-1.5, -.3, 0], [-1.5, 1.15, 0], .065, D, 11);
-  pole(m, [1.5, -.3, 0], [1.5, 1.05, 0], .065, D, 12);
+  pole(m, [-1.5, -.65, 0], [-1.5, 1.15, 0], .065, D, 11);
+  pole(m, [1.5, -.65, 0], [1.5, 1.05, 0], .065, D, 12);
   pole(m, [-1.58, .95, .05], [1.58, .9, .05], .05, D, 13, { sag: .03, n: 5 });
   if (broken) pole(m, [-1.55, .48, .06], [1.2, .02, .4], .048, D, 14, { n: 5 });
   else pole(m, [-1.58, .5, .05], [1.58, .47, .05], .05, D, 14, { sag: .025, n: 5 });
+  if (g) for (let i = 0; i < m.n; i++) m.v[i * 12 + 1] += g * m.v[i * 12];
   return m;
 }
 /* an old wooden pole with an iron arm and a lantern hanging from it */
@@ -239,8 +241,28 @@ const PT = {
   scare:    { mesh: scareMesh, r: .9, clear: 1, col: [{ c: [0, 0], r: .07, top: 2.4 }] },
   sign:     { mesh: signMesh, r: .9, clear: 1.2, col: [{ c: [0, 0], r: .07, top: 2.1 }] },
 };
+/* what lies on the ground lies as the ground does; what stands upright (DEEP: how far its feet go down) stands on the higher side of its
+   ground, its feet long enough for the lower */
+const LAID = new Set(['car', 'carFlip', 'pickup', 'tractor', 'wagon', 'picnic', 'bench', 'hay', 'fire', 'fireCold', 'grave', 'cross']), DEEP = {stand: 1.5, tower: 3, well: 1.2, outhouse: .5};
+const propDeep = (k, m) => { const D = DEEP[k]; if (D) { let lo = 1e9; for (let i = 0; i < m.n; i++) lo = min(lo, m.v[i * 12 + 1]); for (let i = 0; i < m.n; i++) if (m.v[i * 12 + 1] < lo + .06) m.v[i * 12 + 1] -= D } return m };
+/* the height and lie of one thing on the land */
+function propLay(p) {
+  const T = PT[p.k], at = (u, w) => { const [x, z] = pW(p, u, w); return terrainH(x, z) };
+  if (p.k == 'fence' || p.k == 'fenceB') { const a = at(-1.5, 0), b = at(1.5, 0), g = (b - a) / 3; p.y = (a + b) / 2 - .02; if (abs(g) > .75) { p.off = 1; return } const k = round(g * 10); p.gu = k / 10; if (k) p.mk = p.k + '#' + k; return }
+  let lo = 1e9, hi = -1e9, hu = .3, hw = .3; const see = (u, w) => { const h = at(u, w); lo = min(lo, h); hi = max(hi, h); hu = max(hu, abs(u)); hw = max(hw, abs(w)) };
+  for (const [u, w] of T.foot || []) see(u, w);
+  for (const q of T.col) for (const [u, w] of Array.isArray(q) ? [[q[0] - q[2], q[1] - q[3]], [q[0] + q[2], q[1] - q[3]], [q[0] - q[2], q[1] + q[3]], [q[0] + q[2], q[1] + q[3]]] : p.k == 'well' ? [[.95, 0], [-.95, 0], [0, .95], [0, -.95]] : [q.c]) see(u, w);
+  const c = terrainH(p.x, p.z), up = p.k == 'carFlip' ? 1.42 : 0;
+  if (LAID.has(p.k)) {
+    const cap = VEH[p.k] || p.k == 'car' ? .22 : .38, u = hu * .8, w = hw * .8, a = at(u, 0), b = at(-u, 0), d = at(0, w), e = at(0, -w);
+    p.gu = clamp((a - b) / (2 * u), -cap, cap); p.gw = clamp((d - e) / (2 * w), -cap, cap); p.y = min(c, (a + b + d + e) / 4) - .02 + up; return;
+  }
+  if (DEEP[p.k]) { p.y = min(max(hi, c) - .03, min(lo, c) + (p.k == 'outhouse' ? .3 : DEEP[p.k] - .15)); return }
+  p.y = min(lo, c) - .02;
+}
+const qLean = (gu, gw) => { const l = hypot(gu, 1, gw), x = -gu / l, y = 1 / l, z = -gw / l, q = [z, 0, -x, 1 + y], n = hypot(...q); return q.map(v => v / n) };
 function buildPropMeshes() {
-  for (const k in PT) MS['p_' + k] = PT[k].mesh ? PT[k].mesh().build() : MS.wreck;
+  for (const k in PT) MS['p_' + k] = PT[k].mesh ? propDeep(k, PT[k].mesh()).build() : MS.wreck;
   spanMeshes(); natMeshes();
 }
 
@@ -251,6 +273,8 @@ function addProp(k, x, z, yaw, o = {}) {
   return p;
 }
 const pW = (p, x, z) => [p.x + x * p.c + z * p.s, p.z - x * p.s + z * p.c];      /* prop frame -> world */
+/* how high the ground line of a thing is at a spot in its own frame: what lies on a slope goes with the land (owner message 222) */
+const propY = (P, u, w) => P.y + (P.gu || 0) * u + (P.gw || 0) * w;
 const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * p.s, X * p.s + Z * p.c] };
 
 function buildProps(R, land, sites) {
@@ -388,16 +412,16 @@ function buildProps(R, land, sites) {
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
   }
+  /* old crates, a long walk from the start (40b) */
+  gunCrates(R, spot, sites, free, slope);
   if (FLD.on) fieldProps(put, free);   /* bales, fences, scarecrows (20b) */
   /* heights, grids */
   for (const p of PROPS) {
-    if (p.y == null) {
-      const T = PT[p.k];
-      let lo = 1e9; for (const [u, w] of T.foot || []) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) }
-      for (const q of T.col) { const pts = Array.isArray(q) ? [[q[0] - q[2], q[1] - q[3]], [q[0] + q[2], q[1] - q[3]], [q[0] - q[2], q[1] + q[3]], [q[0] + q[2], q[1] + q[3]]] : [q.c]; for (const [u, w] of pts) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) } }
-      p.y = min(lo, terrainH(p.x, p.z)) - (p.k == 'carFlip' ? -1.42 : .02);
-    }
+    if (p.y == null) propLay(p);
+    if (p.k == 'gcrate') p.y = crateY(p);
     p.q = p.k == 'carFlip' ? m3q(m3m(rotYXZ(p.yaw, 0, 0), rotYXZ(0, 0, PI))) : qY(p.yaw);
+    if (LAID.has(p.k) && (p.gu || p.gw)) p.q = p.k == 'carFlip' ? qMul(qMul(qY(p.yaw), qLean(p.gu, p.gw)), [0, 0, 1, 0]) : qMul(p.q, qLean(p.gu, p.gw));
+    if (p.off) continue;   /* (a panel across a drop: a gap in the fence) */
     const T = PT[p.k], rr = max(T.r, T.clear || 0) + 1.2;
     for (let i = floor((p.x - rr) / FG); i <= floor((p.x + rr) / FG); i++) for (let j = floor((p.z - rr) / FG); j <= floor((p.z + rr) / FG); j++) {
       const k = i * 65536 + j; let a = PGRID.get(k); if (!a) PGRID.set(k, a = []); a.push(p);
@@ -414,18 +438,18 @@ function propCollide(p, rad, n) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (carThing && P.k == 'car') continue;
     if (p[1] > P.y + T.r * 4 + 2) continue;
-    let [u, w] = pL(P, p[0], p[2]), ch = 0;
+    let [u, w] = pL(P, p[0], p[2]), ch = 0; const Y = propY(P, u, w);
     if (T.cf) { const q = T.cf(u, w, p[1] - P.y, rad, P); if (q) { [u, w] = q; ch = 1 } }   /* a shape of its own: 22e */
     for (const q of carCol(P)) {
       if (Array.isArray(q)) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
-        if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
-        if (walk == 2 && p[1] < P.y + top - 2.2) continue;      /* under a raised platform */
-        if (q[7] && p[1] + lowOf() < P.y + q[7] + (lowOf() < 1 ? .04 : 0)) continue;      /* under it (42d-lying) */
+        if (p[1] > Y + top - (walk ? step : 0)) continue;       /* standing on it, or over it: a leap over a fence */
+        if (walk == 2 && p[1] < Y + top - 2.2) continue;      /* under a raised platform */
+        if (q[7] && p[1] + lowOf() < Y + q[7] + (lowOf() < 1 ? .04 : 0)) continue;      /* under it (42d-lying) */
         const a = u - cx, b = w - cz, r = min(rad, .45), px = hx + r - abs(a), pz = hz + r - abs(b);
         if (px > 0 && pz > 0) { if (px < pz) u += (a < 0 ? -1 : 1) * px; else w += (b < 0 ? -1 : 1) * pz; ch = 1 }
       } else {
-        if (p[1] > P.y + q.top) continue;
+        if (p[1] > Y + q.top) continue;
         const a = u - q.c[0], b = w - q.c[1], D = hypot(a, b), R_ = q.r + rad;
         if (D < R_ && D > 1e-4) { u = q.c[0] + a / D * R_; w = q.c[1] + b / D * R_; ch = 1 }
       }
@@ -443,13 +467,13 @@ function propCollide(p, rad, n) {
 function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
-    const T = PT[P.k], [u, w] = pL(P, x, z);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55, carG(P)); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
+    const T = PT[P.k], [u, w] = pL(P, x, z), Y = propY(P, u, w);
+    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of carCol(P)) {
       if (!Array.isArray(q) || !q[5]) continue;
-      const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < P.y + top - .12 : y + lowOf() < P.y + q[7])) continue;   /* lying under it, not on it */
-      if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
+      const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < Y + top - .12 : y + lowOf() < Y + q[7])) continue;   /* lying under it, not on it */
+      if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = Y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
   h = spanSurf(x, z, y, h); if (spanSurf.kind) k = spanSurf.kind; h = natSurf(x, z, h); if (natSurf.kind) k = natSurf.kind;
@@ -462,13 +486,12 @@ function propSurf(x, z, y, h) {
 function propHit(p, rad, feet, thru) {
   for (const P of propsAt(p[0], p[2])) {
     if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */
-    const T = PT[P.k], y = p[1] - P.y;
+    const T = PT[P.k], [u, w] = pL(P, p[0], p[2]), Y = propY(P, u, w), y = p[1] - Y;
     if (y > T.r * 4 + 2 || y < -1) continue;
-    const [u, w] = pL(P, p[0], p[2]);
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad, carG(P)) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     if (T.hf && T.hf(u, w, y, rad, feet == null ? null : feet - P.y, P)) return true;
     for (const q of carCol(P)) {
-      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
+      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && Y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }
@@ -478,7 +501,7 @@ function propHit(p, rad, feet, thru) {
 function propSeats(p, R_, out) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (!T.seats) continue;
-    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, P.y + s[1], z, P.yaw + s[3], s[4] || 0]]) }
+    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, propY(P, s[0], s[2]) + s[1], z, P.yaw + s[3], s[4] || 0]]) }
   }
 }
 

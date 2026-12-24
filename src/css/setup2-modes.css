@@ -71,16 +71,6 @@
 @media (max-height:500px){#mobj{padding:6px 10px 7px;max-width:44vw}#mobj b{font-size:15px}#mobj p{font-size:12.5px;max-width:none}}
 /* the monster's life, for the hunters (Hunt, or just after you hit it): bottom middle (between the thumbs on a phone,
    clear of the toasts at the top), thin, the lost part red */
-#mlb{position:absolute;left:50%;bottom:calc(20px + var(--sb,0px));transform:translateX(-50%);width:min(320px,34vw);display:grid;gap:6px;pointer-events:none}
-#mlb div{display:grid;gap:3px}
-#mlb span{font:400 var(--fs-s)/1 var(--serif);color:var(--ink);text-align:center;letter-spacing:.06em;text-shadow:0 1px 3px #000;opacity:.9}
-#mlb i{position:relative;display:block;height:5px;border-radius:3px;background:rgba(10,8,7,.7);box-shadow:0 0 0 1px rgba(236,229,214,.16);overflow:hidden}
-#mlb s,#mlb u{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
-#mlb s{background:#c9361e}
-#mlb u{background:linear-gradient(#efe6d2,#b9ae97)}
-#mlb.hit i{box-shadow:0 0 0 1px rgba(255,170,120,.85),0 0 12px rgba(232,105,43,.7)}
-#mlb.hit u{background:#fff}
-@media (max-height:500px){#mlb{bottom:calc(12px + var(--sb,0px));width:min(240px,30vw)}#mlb i{height:4px}}
 /* dead or out of the woods: the play buttons go (a tap on the screen watches someone else) */
 body.gone #touch .tb,body.gone #stk{display:none!important}
 /* an open game's card in the phone header: only the small "OPEN GAME" word (the long sentence is for the side column) */

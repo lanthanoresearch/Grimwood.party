@@ -35,8 +35,8 @@ function monAimAt(e, O, D) { return madd(O, D, max(dist(O, add(e.pos, [0, 2.9, 0
 function monTarget(m, R = MA.range, cone = MA.cone, look = aimYaw(m)) {
   const f = dirOf(look), dotted = look === aimYaw(m) && m.at && m.aimO && m.aimD; let best = null, bs = 1e9;
   for (const h of hunters()) {
-    if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
-    const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
+    if (!canStrike(m, h)/* (88o: a body too) */ || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
+    const v = sub(alive(h) ? h.pos : bodyMid(h), m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
     /* nobody behind a wall (46c wallCut) */
     if (!monCanTouch(m, h)) continue;
@@ -48,7 +48,7 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = aimYaw(m)) {
 /* the target locked when the swing began, while it is still there to be hit */
 function monLocked(m, R) {
   const a = m.anim, H = a && a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
-  if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return null;
+  if (!H || !canStrike(m, H) || H.state == 'held' || H.state == 'pinned') return null;
   /* (still turning round to them: its heading, not yet its chest) */
   const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.at && a.hd != null ? a.hd : m.yaw);
   return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) && monCanTouch(m, H) ? H : null;
@@ -62,6 +62,7 @@ function monMagnet(o, d, H) {
 /* where H will be in t seconds if they keep going as they are (a predator leads a running target; at most 4.2 m, a
    sprinter over the longest charge: the claw's full blow lands only on the line it drives along, 46c swipeStep) */
 function monLead(H, t) {
+  if (!alive(H)) return bodyMid(H);
   const v = H.vel || [0, 0, 0], l = mul([v[0], 0, v[2]], t), n = len(l);
   return n > 4.2 ? madd(H.pos, l, 4.2 / n) : add(H.pos, l);
 }
@@ -117,7 +118,7 @@ function monKillSpeed(m, H) {
 }
 
 /* ---- a thing in its hands is a club or a missile, nothing else ---- */
-const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
+const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, spear: 38, machete: 34, bat: 32, knife: 20, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, thg: 12, helm: 20};
 function monBash(m) {
   const it = m.tool, big = bigCarry(it.k), H = monTarget(m, MA.range + .4);
   m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : aimYaw(m)}; m.cd = big ? 1.5 : 1.0;
@@ -138,7 +139,7 @@ function bashHit(m) {
   if (!V.length) { emit('snd', {n: 'whoosh', p: m.pos}); return }
   for (const o of V) {
     const v = sub(o.pos, m.pos), sd = v[0] * lf[0] + v[2] * lf[2], dir = norm(add(mul(f, .7), mul(lf, (sd >= 0 ? 1 : -1) * .5))), P = o.rig && o.rig.w;
-    emit('snd', {n: bigCarry(k) || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: o.pos});
+    emit('snd', {n: bigCarry(k) || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' || k == 'machete' ? 'clang' : 'thud', p: o.pos});
     monHitH(m, o, (BASHD[k] || 20) * (.85 + random() * .3) * (o === H ? 1 : .8), dir, k == 'boulder' ? 1.4 : o === H ? 1.05 : .9, 'mb_' + k, P && P.che ? [...P.che] : add(o.pos, [0, 1.2, 0]));
     if (alive(o) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(o, floor(random() * 4));
   }

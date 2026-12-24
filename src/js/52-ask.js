@@ -1,6 +1,6 @@
 /* ===== Asking a teammate for something, and teammates who help =====
-   Walk up to someone and you see what they carry ("Mara — flashlight · Hold E to ask"). Holding E asks.
-   A player gets a clear prompt (E to give, G to refuse, it lapses after a few seconds); an AI weighs it up:
+   Walk up to someone who carries what you have not got, and under the place of their name it says "Hold E  Ask for the
+   flashlight" (52v-at-person). A player gets a clear prompt (E to give, G to refuse, it lapses after a few seconds); an AI weighs it up:
    how much you need it, how much it needs it, how close the creature is. Nobody is ever forced.
    A yes passes the thing hand to hand (or drops it at your feet if your hands are full by then).
    Host-authoritative: the asker's E goes up as ordinary input; the answer is the target's input on the host.
@@ -62,7 +62,7 @@ function aiWillGive(h, r, sl) {
   const light = sl == 'lt';
   /* how much they need it, how much I do */
   const need = light ? (r.lt ? .2 : .9) : (r.tool ? .1 : .55);
-  const mine = light ? (h.nvg ? .25 : hunters().some(o => o !== h && o !== r && alive(o) && o.lt && dist(o.pos, h.pos) < 8) ? .45 : .75)
+  const mine = light ? (gogOn(h) ? .25 : hunters().some(o => o !== h && o !== r && alive(o) && o.lt && dist(o.pos, h.pos) < 8) ? .45 : .75)
                      : (h.tool && h.tool.ammo > 0 ? .8 : .5);
   const hurt = injuryOf(r) > injuryOf(h) + .25 ? .15 : 0;
   const p = clamp(.35 + .55 * need - .5 * mine + .3 * (A.loyal ?? .5) + hurt - .7 * danger, .03, .95);
@@ -138,55 +138,20 @@ function coopAI(e, A, I, H, td, face) {
     dn.helpBy = e.id; face(add(dn.pos, [0, .5, 0]), .3); I.mx = I.mz = 0; I.stance = 1;
     return true;
   }
-  return false;
+  /* somebody dead here: who was it? (52t-tag-look) */
+  return tagAI(e, A, I, td, face);
 }
 
 /* ---------- the small in-world hints (only for the local player) ---------- */
-const ASKUI = {el: null, msg: null};
+const ASKUI = {msg: null};
+/* asked, and answered: a nod or a shake of the head and a murmur; what can be done stands at them (52v-at-person) */
 function askFx(e) {
   const me = G.me; if (!me) return;
-  if (e.type == 'askr' && e.a === me.id) ASKUI.msg = {id: e.b, s: (e.ok ? ' hands you the ' : ' keeps the ') + NAMES[e.k], until: T0 + 2.4};
+  if (e.type == 'askr') atAnswer(entById(e.b), e.ok ? 'yes' : 'no', e.a === me.id ? e.ok ? 'Here, take it.' : 'I need that.' : '');
+  if (e.type == 'ask') atAnswer(entById(e.a), 'talk', e.b === me.id ? 'Can I have that?' : '');
   if (e.type == 'ask' && e.b === me.id) emit0snd(me);
 }
 const emit0snd = me => { if (typeof sfx == 'function') sfx('click', null, .5) };
-const keyLbl = a => TOUCH ? (a == 'act' ? 'Use' : 'Drop') : typeof keyName == 'function' ? keyName(S.keys[a]) : a;
-
-/* place a short line of text over someone's head, or hide it */
-function askHud() {
-  if (!ASKUI.el) {
-    const d = ASKUI.el = document.createElement('div');
-    d.id = 'askh';
-    d.style.cssText = 'position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;z-index:5;font:13px/1.3 GW,Georgia,serif;color:#eee8dc;text-shadow:0 1px 2px #000;background:rgba(10,10,8,.38);padding:3px 8px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .25s';
-    document.body.append(d);
-  }
-  const el = ASKUI.el, me = G.me;
-  let who = null, s = '';
-  /* never over the pause screen or a panel (the label would float on top of them) */
-  if (G.phase == 'play' && !paused && $('hud') && !$('hud').hidden && me && alive(me) && !me.mon) {
-    if (me.ask) {
-      const r = entById(me.ask.by), left = max(0, ceil(ASK_WAIT - me.ask.t));
-      if (r) { who = r; s = `${nameOf(r)} asks for your ${NAMES[me.ask.k]} · <b>${keyLbl('act')}</b> give · <b>${keyLbl('drop')}</b> no (${left})` }
-    } else if (ASKUI.msg && ASKUI.msg.until > T0) {
-      who = entById(ASKUI.msg.id); s = who ? nameOf(who) + ASKUI.msg.s : '';
-    } else if (me.asking) {
-      who = entById(me.asking); s = who ? 'Asking ' + nameOf(who) + '…' : '';
-    } else if (S.ctxHints !== false && !me.use && !me.act) {
-      const a = askFor(me), tf = teamFor(me), tap = TOUCH ? 'Tap' : 'Tap <b>' + keyLbl('act') + '</b>';
-      if (a) { who = a.h; s = `${nameOf(a.h)} — ${NAMES[a.k]} · Hold <b>${keyLbl('act')}</b> to ask` + (tf === a.h ? ` · ${tap}: ${teamVerb(me, tf).toLowerCase()}` : '') }
-      /* an AI teammate: Follow me / Go on your own (51-team) */
-      else if (tf) { who = tf; s = `${nameOf(tf)} · ${tap}: ${teamVerb(me, tf).toLowerCase()}` }
-    } else if (me.use && me.use.k == 'ask') {
-      const a = askFor(me); if (a) { who = a.h; s = 'Asking ' + nameOf(a.h) + '…' }
-    }
-  }
-  const P = who && who.rig && who.rig.w && who.rig.w.hea ? add(who.rig.w.hea, [0, .32, 0]) : who ? add(who.pos, [0, 2, 0]) : null;
-  const sc = P && CAMV.rt ? askProject(P) : null;
-  if (!sc || !s) { if (el.style.opacity != '0') el.style.opacity = '0'; return }
-  if (el._s != s || el._w != innerWidth) { el._s = s; el._w = innerWidth; el.innerHTML = s; el._sz = [el.offsetWidth, el.offsetHeight] }
-  const at = askPlace(sc, el._sz);
-  el.style.opacity = '1';
-  el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
-}
 /* keep the line on the screen, and clear of the names of who is talking at the left edge (96f): beside them if it fits
    there, else under them. at: the middle of its bottom edge */
 function askPlace([x, y], [w, h]) {

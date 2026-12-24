@@ -73,6 +73,16 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   follows from them), and far less body heat. It is shown in YOU like every other body choice. No extra points make up
   for the speed. The heat difference must be big enough to matter against a monster that sees heat, and to do nothing
   against one that does not. Measure both with scripts/test-builds.mjs and write the numbers here. AI people follow it too.
+- Built (39-stats FEM_B), against a man of the same height, build and points: speed 5.3 instead of 6.3 m/s (-16%), strength
+  72 instead of 100, footing 80 instead of 100, body heat 32 instead of 100. Feat points add on top for both alike.
+- How far off the creature's heat sight finds someone goes with their body heat (53-sense: a tenth of its reach plus nine
+  tenths times the heat), so a thermal cloak, coats and mud count for more too.
+- Measured (`node scripts/test-builds.mjs set=alone heat=1|0`), standing in the open dark without a light: a creature with
+  its heat sight on notices a man from 39.6 m and a woman from 21.1 m, and at 20 m makes her out 60% more slowly (0.184
+  against 0.454 a second); with no heat sight it is 17.8 m and 0.101 a second for both, no difference at all.
+- One AI person alone in the dark for 150 s, the same night once as a man and once as a woman, 36 pairs each: with heat
+  sight she lives 5 s longer (luck 7), better in 16 and worse in 11; without it 2 s longer (luck 6), better in 14 and
+  worse in 18. So over a whole night the heat about makes up for the lost speed and no more; it does not decide nights.
 
 ## The legendary gun
 - One automatic gun with a 100-round belt or drum, 10 rounds a second, no ammunition for it anywhere else. Super rare: never
@@ -84,12 +94,36 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   no brand. It feels great on a phone too. Hits on trees, ground and water show. Friendly fire follows the setting.
 - 10 shots a second must not cost frames or flood the network: measure both.
 - Older branch stream/weapons (db062c5) adds a rifle to GUNS: keep GUNS open to more guns. Put new gun code in its own file.
+- Built (40b-belt-gun rules, sight and sound; 40c-belt-gun-mesh shapes). Three old crates with iron bands stand in every
+  wood more than 230 m from the start, one near a building or wreck, two at burnt-out fires; one night in about 11 one of
+  them holds the gun, else small finds. Host choice under Advanced options, Things to find.
+- Measured (`node scripts/test-belt-gun.mjs`): 12 a hit; a person who holds it steadily from 12 m lands 63% of the belt and
+  kills a normal creature (700) with about 90 rounds, a tough one keeps 25%; badly held from 18 m it leaves a quarter.
+  Two people firing at once cost the page 0.12 ms a frame; firing adds about 770 bytes a second to what the host sends
+  (rounds are counted by each page itself, damage and noise are gathered up).
 
 ## Rules
 - Everything new is in What's new only when it is released; the legendary gun is NOT mentioned there (a surprise).
 - Worn gear that the monster tears off, helmets and goggles on the body, hands and faces are also worked on in stream/looks
   (docs/work/worn-gear.md): keep mesh changes in separate functions or files so the two merge.
 
+## How it was built (second round)
+- Gloves (14h-gloves): their own shapes over the hand (thick hide, fat knit, cut fingers) with cuffs over the sleeve's end;
+  the hand inside is never drawn as skin. scripts/test-gloves.mjs paints the skin magenta and counts it.
+- Boots (14g-feet): closed round toes, the sole follows the upper, a tongue and laces of their own per kind.
+- Helmet (39k-helmet): a pressed steel shell in worn olive paint, higher over the brow than the neck so a gas mask's
+  eyepieces have room under it, a flared lip, a dark lining. scripts/test-worn-pairs.mjs measures masks against the lip as
+  well as the shell, and first proves it would notice a helmet pulled down 14 mm.
+- Goggles pushed up (39g gogPose, gogSeat): the bracket turns and slides back, so they lean on the forehead, the beanie or
+  the helmet, measured for each head.
+- Heat decoy (39i, 35-heat): in heat sight it is a solid warm body, not a glow. It is set up before you and to the right,
+  the side the camera looks over; the camera comes up a little while you kneel at it.
+- The legendary gun (40b mgHold, mgGlow): held at the hip beside you in third person, up in the corner of your own view in
+  first person (narrower screens bring it in), its flash carries over from round to round instead of blinking.
+- The character screen (93-customize seenAp): your person takes off what hides the page you are on (a coat on Top, a long
+  one on Legs, hats and masks on Face and hair); the numbers stay those of all you wear. A choice is marked when it is on
+  the person in the picture; a pick kept for other nights has a dashed edge. The thing card shows clothes as a close
+  picture of you wearing them (95a PORT_CLOSE), made between frames.
 
 ## Correction by owner message 145 (newest wins)
 - **Night vision goggles (and heat goggles) belong with the face things**: glasses, sunglasses, masks. One on the face at a time.
@@ -104,3 +138,13 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 - **What the maker of a game decides about gear is short**: Guns (yes, no) and Other power things (yes, no). Never clothes, looks or bodies: "the maker should only really have control over ... guns. Other than that, they really don't
   need to have control over a ton of different things." Everything else a maker chooses is about the night itself (mode, land, weather, monsters, amounts).
 - Not greyed out: picking one takes the other off (face-wear.md, message 168, point 4).
+## How it was built (third round)
+- Goggles are a face pick (`fg`: 1 night vision, 2 heat), the helmet a head pick (`sg` 2); 39e-wear-rules says what cannot be
+  worn at once and the picture is crossed out with the reason above it. Older saved looks are carried over (splitPicks).
+- The legendary gun is held in both hands whenever it is out, walking, crouching or firing (40b mgHold, 11-rig).
+- Trouser legs (14g-feet CUFFS): the body's own hem is cut off straight at CUFF_Y and the leg goes on in a piece measured on
+  the body's own triangles, which changes shape with it. Hiking boots have the trousers inside them, the others outside.
+  `node scripts/test-cuffs.mjs` measures six bodies in all footwear and first proves it would notice cloth 12 mm tighter.
+- Pictures of things: `node scripts/bake-thing-pics.mjs` after any change to how a thing looks (assets/ui/things.webp).
+- Numbers of materials in 30-render: 33 corn, 34 dry stalks, 36 brass, 37 walnut, 38 army paint, 39 red enamel. A new one
+  takes the next free number; two things sharing one is not an error anybody reports.

@@ -8,7 +8,7 @@
 import {nodeSim} from './lib-node-sim.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const S = nodeSim({seed: 'LOOTT', rand: 5}), E = S.ev, NS = +(process.argv[2] || 2), J = s => JSON.parse(E(`JSON.stringify(${s})`)), f = (v, n = 1) => v.toFixed(n), avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-const LAND = J('MAP_TYPES.map(m=>m[0])'), N = (lv, o = {}) => ({nb: 2, nw: lv, na: lv, nm: lv, ng: lv, nl: lv, loot: 1, ...o});
+const LAND = J('MAP_TYPES.map(m=>m[0])'), N = (lv, o = {}) => ({nb: 2, nw: lv, na: lv, nm: lv, ng: lv, nl: lv, loot: 1, fg: true, ...o});
 E(`globalThis.__land=(code,o)=>{chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(o),mapOf(o),objOf(o),amtLv(o,'nb'));__base=ITEMS};
  globalThis.__fill=o=>{chunks.clear();tiles.clear();ITEMS=__base.map(i=>({...i}));itemsFor(o);G.items=ITEMS;return 0};
  globalThis.__mine=()=>ITEMS.filter(i=>i.id>LOOT_ID);
@@ -29,13 +29,13 @@ E(`globalThis.__land=(code,o)=>{chunks.clear();tiles.clear();GONE.clear();reseed
    for(const q of up){if(s){const[u,w]=toLoc(s,q[0],q[2]),Y=q[1]-s.h;if(SEG[s.t]&&Y<HOUSE[s.t].h)for(const[a,b,c,d]of segR(s)){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z));if(hypot(u-a-X*t,w-b-Z*t)<(s.t=='cabin'?.12:.03)){say(i,'in a wall');break}}
      for(const[t,a,b,X,Z,top,un]of boxR(s))if(t==s.t&&t!='wreck'&&t!='lamp'/* (its bench is one box with its back) */&&!(t=='cabin'&&top==.42/* (the stool is drawn lower) */)&&abs(u-a)<X&&abs(w-b)<Z&&Y<top-.05&&!(un&&Y<un)&&!(t=='house'&&top==2.7&&Y>1.45)){say(i,'in a box');break}
      if(s.t=='wreck'&&carIn(u,Y,w,0))say(i,'in the car body')}
-    for(const p of propsAt(q[0],q[2])){if(p.k=='shelf')continue;const[u,w]=pL(p,q[0],q[2]),Y=q[1]-p.y;if(p.k=='car'){if(carIn(u,Y,w,0))say(i,'in a car body');continue}for(const c of carCol(p))if(Array.isArray(c)?abs(u-c[0])<c[2]&&abs(w-c[1])<c[3]&&Y<c[4]-.05&&!(c[7]&&Y<c[7]-.02)&&!(c[5]==2):hypot(u-c.c[0],w-c.c[1])<c.r&&Y<c.top-.05){say(i,'in a '+p.k);break}}}
+    for(const p of propsAt(q[0],q[2])){if(p.k=='shelf')continue;const[u,w]=pL(p,q[0],q[2]),Y=q[1]-propY(p,u,w);if(p.k=='car'){if(carIn(u,Y,w,0))say(i,'in a car body');continue}for(const c of carCol(p))if(Array.isArray(c)?abs(u-c[0])<c[2]&&abs(w-c[1])<c[3]&&Y<c[4]-.05&&!(c[7]&&Y<c[7]-.02)&&!(c[5]==2):hypot(u-c.c[0],w-c.c[1])<c.r&&Y<c.top-.05){say(i,'in a '+p.k);break}}}
    /* what it lies on: the highest thing under it that holds */
    let g=surf(x,z,low+.12);const shelf=propsAt(x,z).find(p=>p.k=='shelf'&&abs(pL(p,x,z)[0])<.7&&abs(pL(p,x,z)[1])<.3),car=s&&s.t=='wreck'?s:propsAt(x,z).find(p=>p.k=='car'&&hypot(p.x-x,p.z-z)<2.5);
    if(shelf)g=[.69,1.30].map(v=>shelf.y+v).sort((a,b)=>abs(a-low)-abs(b-low))[0];if(s&&s.t=='house'&&toLoc(s,x,z)[0]>3.06&&low-s.h>1.4)g=s.h+1.49;
    /* the log and the crate at a camp, a lamp's bench, the stool: drawn, and nothing to stand on */
    if(s&&(s.t=='camp'&&toLoc(s,x,z)[0]>1||s.t=='lamp')&&low-s.h>.3||s&&s.t=='cabin'&&abs(low-s.h-.28)<.01)g=s.h+[.27,.395,.45].sort((a,b)=>abs(a-low+s.h)-abs(b-low+s.h))[0];
-   if(car){const[u,w]=s===car?toLoc(s,x,z):pL(car,x,z),c=carStand(u,w,1);if(c!=null)g=(s===car?s.h:car.y)+c}
+   if(car){const[u,w]=s===car?toLoc(s,x,z):pL(car,x,z),c=carStand(u,w,1);if(c!=null)g=(s===car?s.h:propY(car,u,w))+c}
    if(low<g-.09)say(i,'under what is there by '+(g-low).toFixed(2));if(low>g+(h&&!s?.16:.09))say(i,'in the air by '+(low-g).toFixed(2));
    if(!s){const c=cAt(x,z);for(const r of c.rocks)if(!r.st&&hypot(r.x-x,r.z-z)<min(r.k[0],r.k[2])*.9&&y<r.y+r.k[1])say(i,'in a rock');for(const l of c.logs){const X=l.b[0]-l.a[0],Z=l.b[2]-l.a[2],t=clamp(((x-l.a[0])*X+(z-l.a[2])*Z)/(X*X+Z*Z));if(hypot(x-l.a[0]-X*t,z-l.a[2]-Z*t)<l.r*(1-.25*t))say(i,'in a log')}}}
   return B};
@@ -43,7 +43,7 @@ E(`globalThis.__land=(code,o)=>{chunks.clear();tiles.clear();GONE.clear();reseed
  globalThis.__reach=(r,B)=>{const e=G.me,q=.25,n=ceil((r.R+4)/q),seen=new Set(),Q=[],out=[],T=__mine().filter(i=>hypot(i.p[0]-r.x,i.p[2]-r.z)<r.R+1.5);if(!T.length)return 0;
   const at=(i,j,y)=>{const x=r.x+i*q,z=r.z+j*q,p=collide([x,y,z],.3);if(hypot(p[0]-x,p[2]-z)>.14)return null;const h=surf(p[0],p[2],y+.45);return abs(h-y)<.5?[p[0],h,p[2]]:null};
   for(let i=-n;i<=n;i+=4)for(const j of[-n,n])Q.push([i,j,terrainH(r.x+i*q,r.z+j*q)]);for(const c of Q)seen.add(c[0]*999+c[1]);const left=new Set(T);const all=G.items;e.tool=e.lt=e.back=null;e.pk={med:0,rv:0,sg:0,tq:0};e.state='ok';e.act=e.use=null;e.seat=null;
-  for(let c=0;c<Q.length&&left.size;c++){const[i,j,y]=Q[c],p=at(i,j,y);if(!p)continue;e.pos=p;for(const t of left)if(hypot(t.p[0]-p[0],t.p[2]-p[2])<1.95){e.look=atan2(t.p[0]-p[0],t.p[2]-p[2]);G.items=[t];/* what loads a gun is offered to who has the gun */e.tool=AMMO_FOR[t.k]?{id:1,k:AMMO_FOR[t.k],ammo:0}:null;const x=interact(e);if(x&&x.it===t&&x.s)left.delete(t)}
+  for(let c=0;c<Q.length&&left.size;c++){const[i,j,y]=Q[c],p=at(i,j,y);if(!p)continue;e.pos=p;for(const t of left)if(hypot(t.p[0]-p[0],t.p[2]-p[2])<1.95){e.look=atan2(t.p[0]-p[0],t.p[2]-p[2]);G.items=[t];/* what loads a gun is offered to who has the gun */e.tool=AMMO_FOR[t.k]?{id:1,k:AMMO_FOR[t.k],ammo:0}:null;if(e.pk)e.pk.fg=0;const x=interact(e);if(x&&x.it===t&&x.s)left.delete(t)}
    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const I=i+a,K=j+b;if(abs(I)>n||abs(K)>n||seen.has(I*999+K))continue;seen.add(I*999+K);Q.push([I,K,p[1]])}}
   G.items=all;for(const t of left){const u=toLoc(r,t.p[0],t.p[2]);B.push(t.k+' in the '+r.t+' at '+u.map(v=>v.toFixed(2))+' y '+(t.p[1]-r.h).toFixed(2))}return T.length};0`);
 
@@ -71,7 +71,7 @@ ok(!noReach.length, `${tried} things at buildings, camps, wrecks and lamps: each
 E(`__land('OWN',{map:1,nb:2});__fill(${JSON.stringify(N(1, {map: 1, nm: 4}))})`);
 { const c = J('__count()'), h = J(`REGL.filter(r=>r.t=='house'&&rimDist(r.x,r.z)<-40).map(r=>ITEMS.filter(i=>LOOT_K.nm[i.k]&&hypot(i.p[0]-r.x,i.p[2]-r.z)<8).length)`); ok(h.every(v => v >= 2) && c.g.nm > 90 && c.g.nw < 6 && c.g.ng < 6, `weapons few and medical a lot: ${h.join(', ')} medical things in the farmhouses, ${c.g.nm} in all, ${c.g.nw} weapons`) }
 E(`__fill(${JSON.stringify(N(4, {map: 1, items: {helm: false, shotgun: false}}))})`); ok(E(`!ITEMS.some(i=>i.k=='helm'||i.k=='shotgun')&&ITEMS.some(i=>i.k=='revolver'&&i.ammo==6)`), 'kinds switched off stay off');
-E(`__fill(${JSON.stringify(N(4, {map: 1, na: 0}))})`); ok(E(`!ITEMS.some(i=>AMMO_FOR[i.k]||i.ammo)`), 'no ammunition: none lies about, none in the guns');
+E(`__fill(${JSON.stringify(N(4, {map: 1, na: 0}))})`); ok(E(`!ITEMS.some(i=>AMMO_FOR[i.k]||i.k=='fshell'||i.ammo)&&ITEMS.some(i=>i.k=='flare')`), 'no ammunition: none lies about, none in the guns');
 { const n = [1, 4].map(nb => { E(`__land('NB',{map:1,nb:${nb}});__fill(${JSON.stringify(N(3, {map: 1}))})`); return J('__count().all-__count().wild') }); ok(n[1] > n[0] * 2, `more buildings, more things: ${n.join(' and ')} at places`) }
 
 /* the same on every page, and a page of before is told */

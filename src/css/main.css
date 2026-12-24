@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 .eyebrow{font-size:var(--fs-xs);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin:0 0 4px;font-family:var(--sans);font-weight:600}
 /* ---------- pause ---------- */
 .pcard{width:min(760px,100%);grid-template-columns:minmax(0,1fr) minmax(240px,290px);gap:var(--s6);align-items:center}
-.pmain{display:grid;gap:var(--s3);align-content:center}.pmain .lsm{margin-bottom:var(--s2)}#pt{font-size:calc(var(--fs-h2) * 1.15)}#pinfo{font-size:var(--fs-m);line-height:1.4}
+.pmain{display:grid;gap:var(--s3);align-content:center}.pmain .lsm{margin-bottom:var(--s2)}#pt{font-size:calc(var(--fs-h2) * 1.15)}#pgoal{font-size:var(--fs-l,1.15em);line-height:1.35;margin:0}#pinfo{font-size:var(--fs-m);line-height:1.4}
 .pnav{display:grid;gap:var(--s2)}.pnav .sm{justify-content:flex-start;padding:0 16px;font-size:var(--fs-m)}.pnav .txt{justify-self:center}
 /* the game's code, kept for its whole life: a compact row with a Share button (filled in by the code stream) */
 .pcbox{display:flex;align-items:center;gap:var(--s3);padding:8px 8px 8px 14px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07);margin-top:var(--s1)}
@@ -118,7 +118,7 @@ body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
 
 /* what you carry (39b-gear gearHud): quiet, bottom left */
 /* where a noise came from (88-hear-cue) */
-#hear{position:absolute;left:50%;top:50%;width:min(62vmin,560px);height:min(62vmin,560px);transform:translate(-50%,-50%);overflow:visible;filter:blur(1.1px) drop-shadow(0 0 5px rgba(0,0,0,.7))}#hear path{fill:none;stroke:rgba(236,226,204,.75);stroke-linecap:round;opacity:0}
+#hear{position:absolute;left:50%;top:50%;width:min(62vmin,560px);height:min(62vmin,560px);transform:translate(-50%,-50%);overflow:visible;filter:blur(1.1px) drop-shadow(0 0 5px rgba(0,0,0,.7))}#hitf{position:absolute;left:50%;top:50%;width:min(56vmin,480px);height:min(56vmin,480px);transform:translate(-50%,-50%);overflow:visible;pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}#hitf path{fill:#e0452a;opacity:0}#hear path{fill:none;stroke:rgba(236,226,204,.75);stroke-linecap:round;opacity:0}
 #kitr{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:var(--fs-s);letter-spacing:.02em;color:rgba(226,214,190,.62);text-shadow:0 1px 3px #000;white-space:pre;pointer-events:none}
 body.tc #kitr{bottom:auto;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
 /* who you are watching */

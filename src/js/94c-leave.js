@@ -301,7 +301,7 @@ function lvStill(e, dt) {
   }
   return (e.lvT = (e.lvT || 0) + dt) > 1.4;
 }
-/* looking at someone frozen close by: who it is, and why they do not answer (86 hud's line) */
+/* looking at someone frozen close by: who it is (why they do not answer stands at them: 52v atLines) */
 function lvSee(me) {
   const f = dirOf(me.look); let b = null, bd = 6;
   for (const e of G.ents) {
@@ -309,7 +309,7 @@ function lvSee(me) {
     const x = e.pos[0] - me.pos[0], z = e.pos[2] - me.pos[2], d = hypot(x, z);
     if (d < bd && (x * f[0] + z * f[2]) / (d || 1) > .9 && abs(e.pos[1] - me.pos[1]) < 3) { bd = d; b = e }
   }
-  return b ? cleanName(b.name) + ', disconnected' : '';
+  return b;
 }
 
 /* ---------- lists: the people of this night stay themselves ---------- */

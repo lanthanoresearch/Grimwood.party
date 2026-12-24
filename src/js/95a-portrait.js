@@ -11,6 +11,14 @@ const PORT_FRAME = {
   bust: {y: .86, h: .25, d: 2.1, tilt: .02},   // head and shoulders, a touch from above
   full: {y: .53, h: .58, d: 4.2, tilt: .03},   // head to toe
 };
+/* close pictures of one thing someone wears (93c-thing-card): where it is on them (a share of their height, or a joint
+   of the rig), half the height of the picture in metres, and from which side; far: nothing further behind it than this is
+   drawn (a hand by itself, without the hip it hangs beside) */
+const PORT_CLOSE = {
+  hat: {y: .945, h: .165, yaw: .55, tilt: .1}, f: {y: .915, h: .15, yaw: .4, tilt: .02}, sc: {y: .8, h: .27, yaw: .3, tilt: .05},
+  top: {y: .69, h: .33, yaw: .3, tilt: .05}, ol: {y: .6, h: .62, yaw: .35, tilt: .06}, pc: {y: .27, h: .5, yaw: .35, tilt: .06},
+  gl: {at: 'haL', off: 0, h: .125, yaw: 1.25, tilt: .05, far: .045}, sh: {y: .055, h: .2, yaw: .8, tilt: .35},
+};
 /* the tone pass: un-premultiplies the resolved colour, ACES and gamma like the game's frame, flipped so row 0 is the top */
 const PORT_TM = `in vec2 v;uniform sampler2D uC;uniform float uEx;out vec4 o;
 vec3 aces(vec3 x){x*=uEx;return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
@@ -45,6 +53,15 @@ function portTarget(w, h) {
   PORT.fbs.set(id, F);
   return F;
 }
+/* the helmet or the goggles on their head: they are things, not clothes, and drawn like the things in the woods */
+function portProps(e, LU) {
+  const L = []; headProps(e, L); if (!L.length) return;
+  gl.useProgram(PR.st.p); setU(PR.st, {...LU, ...wxU(), uMoss: 0, uFR: 0, uTreeS: 0, uBend: 0, uWd: WXN.uW});
+  for (const p of L) {
+    iN = 0; push(p.p[0], p.p[1], p.p[2], 1, p.q, ...(p.s || [1, 1, 1]), .4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW); drawI(MS[p.m], 0, 1);
+  }
+}
 /* a person with this look, standing at rest, turned by yaw (0 faces the camera) */
 /* a look's key: a person's look, or a monster's ({mon: 1, sk: its skin}, for an AI monster's profile) */
 const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) : JSON.stringify(cleanAp(ap));
@@ -53,7 +70,7 @@ function portPerson(ap, yaw) {
   let e = PORT.ent;
   if (!e || PORT.key != key) {
     if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
-    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: ''}); e.lt = null; e.tool = null; e.nvg = null; e.helm = null; refreshHold(e) }
+    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: ''}); e.lt = null; e.tool = null; headGearOf(e); refreshHold(e) }
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
   e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = yaw; e.pitch = -.04;
@@ -71,6 +88,32 @@ function portMonSize(e) {
   for (const v of Object.values(e.rig.w || {})) if (v && typeof v == 'object' && v.length >= 3 && isFinite(v[0]) && isFinite(v[1]) && isFinite(v[2]) && v[1] > .02) { y = max(y, v[1]); r = max(r, hypot(v[0], v[2])) }
   return e.msz = {h: clamp(y + .3, 1.6, 4.5), r: clamp(r + .3, .6, 2.5)};
 }
+/* the studio: a warm lamp front left, a cool rim behind right, a dim warm fill front right, a low bounce. up: how tall what
+   stands in it is (1: a person of 1.76 m); mon: a monster's size (0: no monster) */
+function portLight(cam, VP, up, mon = 0) {
+  const LP = new Float32Array(32), LC = new Float32Array(24), LD = new Float32Array(32).fill(-2);
+  const L = [[[-1.5, 2.2 * up + .3, 2.3], 9, [15, 8.2, 3.6]], [[1.6, 2.0, -1.6], 8, [3.2, 4.4, 7.5]], [[1.9, 1.0, 1.8], 8, [1.7, 1.25, .9]], [[0, -.4, 1.2], 4, [.5, .32, .2]]];
+  /* a monster is bigger and the camera further back: the studio grows with it (same light on it as on a person) */
+  const ls = mon || 1;
+  L.forEach(([p, r, c], i) => { LP.set([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls, r * ls], i * 4); LC.set(c.map(v => v * (mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
+  return {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.05, .055, .07], uAmD: [.03, .024, .02], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
+    uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
+}
+/* the picture drawn in F, as a 2D canvas (o.into: that one) */
+function portOut(F, W, Hh, o = {}) {
+  if (F.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.read); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST) }
+  /* the game's own tone curve (ACES, then gamma), flipped upright, edges keeping their soft coverage: one pass on
+     the GPU into bytes, then a byte readback straight into the canvas (no per-pixel work in script) */
+  gl.bindFramebuffer(gl.FRAMEBUFFER, F.out); gl.viewport(0, 0, W, Hh); gl.disable(gl.DEPTH_TEST);
+  PORT.tm = PORT.tm || prog(FSV, PORT_TM);
+  fsq(PORT.tm, {uC: T(F.col, 0), uEx: o.ex || 1.6});
+  gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, F.px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const cv = o.into || document.createElement('canvas'); if (cv.width != W) cv.width = W; if (cv.height != Hh) cv.height = Hh;
+  const cx = cv.getContext('2d'), img = new ImageData(F.px, W, Hh);
+  cx.putImageData(img, 0, 0);
+  return cv;
+}
 /* draws the look into a canvas (w x h CSS pixels at the device's pixel ratio, up to 2) */
 function portDraw(ap, o = {}) {
   if (!portReady()) return null;
@@ -85,34 +128,21 @@ function portDraw(ap, o = {}) {
   }
   /* the camera, in front of the person (who faces +z at yaw 0), looking a little down */
   const hy = fr.h * 1.2, hx = hy * asp;
-  const cam = [0, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1];
-  const view = M4.look(cam, [0, ty, 0], [0, 1, 0]), proj = M4.persp(hx * .42, hy * .42, .1, 30), VP = M4.mul(proj, view);
-  /* the studio: a warm lamp front left, a cool rim behind right, a dim warm fill front right, a low bounce */
-  const LP = new Float32Array(32), LC = new Float32Array(24), LD = new Float32Array(32).fill(-2);
-  const L = [[[-1.5, 2.2 * k / 1.76 + .3, 2.3], 9, [15, 8.2, 3.6]], [[1.6, 2.0, -1.6], 8, [3.2, 4.4, 7.5]], [[1.9, 1.0, 1.8], 8, [1.7, 1.25, .9]], [[0, -.4, 1.2], 4, [.5, .32, .2]]];
-  /* a monster is bigger and the camera further back: the studio grows with it (same light on it as on a person) */
-  const ls = e.mon ? max(1, k / HUMAN_H) : 1;
-  L.forEach(([p, r, c], i) => { LP.set([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls, r * ls], i * 4); LC.set(c.map(v => v * (e.mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
-  const LU = {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.05, .055, .07], uAmD: [.03, .024, .02], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
-    uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
+  let cam = [0, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1], at = [0, ty, 0], half = hy * .42;
+  const cl = PORT_CLOSE[o.close];
+  if (cl) {
+    at = cl.at && e.rig.w && e.rig.w[cl.at] ? add(e.rig.w[cl.at], [cl.off || 0, 0, 0]) : [0, cl.y * k, 0];
+    cam = add(at, mul(norm([sin(cl.yaw), cl.tilt, cos(cl.yaw)]), 2)); half = cl.h / 2 * 1.02;
+  }
+  const view = M4.look(cam, at, [0, 1, 0]), proj = M4.persp(half * asp, half, .1, cl && cl.far ? 2 + cl.far : 30), VP = M4.mul(proj, view);
+  const LU = portLight(cam, VP, k / 1.76, e.mon ? max(1, k / HUMAN_H) : 0);
   const F = portTarget(W, Hh);
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.read); gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   const hide = CAMV.hide; CAMV.hide = null; KITQ.now = 1;   /* a picture that is kept: the fine kit, now */
-  try { drawChars(PR.ch, VP, null, LU, cam, [e]) } finally { CAMV.hide = hide; KITQ.now = 0 }
-  if (F.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.read); gl.blitFramebuffer(0, 0, W, Hh, 0, 0, W, Hh, gl.COLOR_BUFFER_BIT, gl.NEAREST) }
-  /* the game's own tone curve (ACES, then gamma), flipped upright, edges keeping their soft coverage: one pass on
-     the GPU into bytes, then a byte readback straight into the canvas (no per-pixel work in script) */
-  gl.bindFramebuffer(gl.FRAMEBUFFER, F.out); gl.viewport(0, 0, W, Hh); gl.disable(gl.DEPTH_TEST);
-  PORT.tm = PORT.tm || prog(FSV, PORT_TM);
-  fsq(PORT.tm, {uC: T(F.col, 0), uEx: o.ex || 1.6});
-  gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, F.px);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  const cv = o.into || document.createElement('canvas'); if (cv.width != W) cv.width = W; if (cv.height != Hh) cv.height = Hh;
-  const cx = cv.getContext('2d'), img = new ImageData(F.px, W, Hh);
-  cx.putImageData(img, 0, 0);
-  return cv;
+  try { drawChars(PR.ch, VP, null, LU, cam, [e]); if (!e.mon) portProps(e, LU) } finally { CAMV.hide = hide; KITQ.now = 0 }
+  return portOut(F, W, Hh, o);
 }
 /* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn) */
 function portrait(ap, o, cb) {
@@ -134,7 +164,7 @@ function portPump() {
       let c = PORT.cache.get(j.key);
       /* the fine worn things are built a few ms at a time first (made all at once, they held the page for a second
          or more on a phone, in the middle of a night if the list was opened from the pause menu) */
-      if (!c && j.ap && !j.ap.mon) { const A = cleanAp(j.ap); if (!kitHas(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!kitHas(A)) break } }
+      if (!c && j.ap && !j.ap.mon) { const A = wornAp(cleanAp(j.ap)); if (!kitHas(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!kitHas(A)) break } }
       PORT.queue.shift();
       if (!c) {
         try { c = portDraw(j.ap, j.o) } catch (e) { console.warn('portrait:', e && e.message); c = null }

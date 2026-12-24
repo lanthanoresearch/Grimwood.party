@@ -42,8 +42,8 @@ const POSES = {
   mind: {ap: MIND, yaw: .15, crop: [.3, 1.06], px: 400},
   alert: {ap: MIND, yaw: .15, look: .7, arms: [null, {t: [.13, .41, .07], p: [.8, -1, -.1]}], fist: .15, crop: [.3, 1.06], px: 400},
   dark: {ap: {ol: 3, hat: 3, tc: 11, f: 4, bc: 11, pc: 2, c1: 11, top: 3, sh: 1, sk: 2}, cr: 1, run: .8, at: 10, yaw: .6, look: 0},
-  warm: {ap: {ol: 5, oc: 2, hat: 5, tc: 6, sc: 1, bc: 0, hair: 2, beard: 2, hc: 2, pc: 1, sk: 1}, yaw: .25, arms: both({t: [.06, .02, .3], p: [1, -.5, 0]}), fist: .6},
-  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, b: .25}, yaw: .2, arms: HIPS, fist: .9},
+  warm: {ap: {ol: 5, oc: 2, hat: 5, tc: 6, sc: 1, bc: 0, hair: 2, beard: 2, hc: 2, pc: 1, sk: 1, gl: 2}, yaw: .25, arms: both({t: [.06, .02, .3], p: [1, -.5, 0]}), fist: .6},
+  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, gl: 1, b: .25}, yaw: .2, arms: HIPS, fist: .9},
   thin: {ap: {b: -1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: .8, yaw: .25, px: 300}, thick: {ap: {b: 1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: -.6, yaw: -.25, px: 300},
 };
 await E(`window.__P=null;
