@@ -512,6 +512,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **176.** And then also, like, majorly fix the monster. Like, it lost its fur, it looks skinny. I'm not sure if that's like the new monster or something. Something's going on there. And make sure nothing else broke too.
 
+**177.** make the other monster, the second monster, the one that can see sound, make it like that. Because that's creepy, and it deserves to be in this game. But the gorilla thing needs to be like it used to be.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
