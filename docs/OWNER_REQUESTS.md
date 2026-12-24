@@ -548,6 +548,8 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **192.** And a clarification, I'm pretty sure you already did this, but I'd like to make sure. The bullets, or whatever, whenever you find ammunition, it's not going to add that to your weapon. You don't have more bullets you're carrying, or whatever. Like, that's just going to refill your weapon. And that's it.
 
+**193.** When you're doing these things, just kind of double check that everything looks right, and not just from first person perspective, but like as a overview of the third person perspective.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

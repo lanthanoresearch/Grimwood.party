@@ -36,3 +36,6 @@ machine cannot reach; a copy elsewhere needs the owner's yes. Until then movemen
 - The carried thing has weight: it swings with the steps, lags behind a turn, dips on a landing, settles on a stop. The angle changes, nothing is static.
 - The elbow never goes through the gun, and the arms do not swing as if they were empty.
 - Same in your own view (first person) and for the AI. Check: scripts/test-carry.mjs.
+
+## How every step is checked (msg 193)
+Pictures of every change from outside (the whole body, frame by frame) as well as from your own eyes, before it goes live.
