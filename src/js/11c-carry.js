@@ -62,3 +62,19 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   T[1] += bob * .5;   // (the same in your own view, owner message 191: what hangs at your side is not held up for you to see)
   return {t: T, grip: G, pole: P};
 };
+
+/* how far each thing reaches behind and ahead of the hand that holds it */
+const SWLEN = {shotgun: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2]};
+/* a swing goes round your own head and chest: where the thing would come too near, that part of it is moved out (the
+   far end turns away, or the hand itself gives way when it is the part at the hand). k: how much (0 to 1).
+   -> [where the hand is, which way the thing points] */
+function swingClear(t, g, head, chest, kind, k) {
+  const L = SWLEN[kind]; if (!L || k <= 0) return [t, g];
+  for (let n = 0; n < 2; n++) for (const [c, r] of [[chest, .19], [head, .25]]) {
+    const s = clamp(dot(sub(c, t), g), -L[0], L[1]), q = madd(t, g, s), v = sub(q, c), d = len(v); if (d >= r || d < .001) continue;
+    const m = mul(v, (r - d) / d * k), h = clamp(abs(s) / .3);
+    t = madd(t, m, 1 - h);
+    if (h > 0) { const e = add(madd(t, g, s), mul(m, h)), w = mul(sub(e, t), s < 0 ? -1 : 1); if (len(w) > .02) g = norm(w) }
+  }
+  return [t, g];
+}

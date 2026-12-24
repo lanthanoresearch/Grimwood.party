@@ -39,7 +39,7 @@ function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0
  /* heads turn like necks, not turrets */const k=(e.mon?7:[4,5.5,7.5][compOf()])*(A.snap?2:1);const dy=wrapA(A.wy-I.yaw);I.yaw=I.yaw+clamp(dy*(1-exp(-k*dt)),-7*dt,7*dt);I.pitch=lerp(I.pitch,A.wp,1-exp(-k*dt));if(e.mon)I.ao=null,I.ad=A.aim||null;return I}
 /* ------------------------------------------------ people */
 /* nobody sane shoots through a friend */
-function inWay(e){const t=e.tool,g=t&&t.ammo>0,o=add(e.pos,[0,eyeY(e,1.4),0]),d=aimDir(e),M=monsters().filter(alive).reduce((b,m)=>min(b,dist(m.pos,e.pos)),99);return hunters().some(h=>{if(h===e||!alive(h)||h.kst||h.state=='held'||h.state=='pinned')return false;const D=dist(h.pos,e.pos);if(D>(g?M+2:2.4))return false;const[q,t]=raySeg(o,d,add(h.pos,[0,.2,0]),add(h.pos,[0,eyeY(h,1.75),0]));return q<.45&&t>0&&t<M+1})}
+function inWay(e){const t=e.tool,g=t&&t.ammo>0,o=add(e.pos,[0,eyeY(e,1.4),0]),d=aimDir(e),M=monsters().filter(alive).reduce((b,m)=>min(b,dist(m.pos,e.pos)),99);return hunters().some(h=>{if(h===e||madAt(e,h)||!alive(h)||h.kst||h.state=='held'||h.state=='pinned')return false;const D=dist(h.pos,e.pos);if(D>(g?M+2:2.4))return false;const[q,t]=raySeg(o,d,add(h.pos,[0,.2,0]),add(h.pos,[0,eyeY(h,1.75),0]));return q<.45&&t>0&&t<M+1})}
 function mkHumAI(i){const c=compOf(),q=v=>clamp(v+(c-1)*.28);return{brave:q(.25+r01()*.7),loyal:q(.3+r01()*.7),care:q(.3+r01()*.7),cur:.2+r01()*.8,off:i*2.4+r01(),fear:0,threat:null,goal:null,gt:0,seen:new Set()}}
 /* can hunter h make out the creature m at all right now (53-sense: light, cover, posture, facing, line of sight) */
 function canSee(h,m){return senseSee(h,m)>.05}
@@ -49,6 +49,7 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-mod
   for(const o of hunters())if(!alive(o)&&!A.seen.has(o.id)&&dist(o.pos,e.pos)<9){A.seen.add(o.id);A.fear=min(1,A.fear+.35*scareK(e));A.gz={p:[...o.pos],t:1.6};emit('snd',{n:'gasp',p:e.pos,id:e.id})}}
  A.fear=max(0,A.fear-dt*[.007,.012,.025][compOf()]);
  /* nerve: the less loyal ones sometimes break and run for themselves */if(!(A.nv>G.t)){A.nv=G.t+3;if(!HU&&A.fear>.45&&A.threat&&G.t-A.threat.t<4&&r01()<(A.fear-.3)*(1.05-A.loyal)*.55&&!(A.gone>G.t)){A.gone=G.t+14+r01()*26;A.ga=atan2(e.pos[0]-A.threat.p[0],e.pos[2]-A.threat.p[2])+(r01()-.5);emit('snd',{n:'shout',p:e.pos,id:e.id})}}
+ /* they have had enough of somebody (50b-grudge) */if(A.mad&&madAI(e,A,I,H,dt))return;
  if(A.gone>G.t&&e.state=='ok'&&!(A.hide>0)){A.fl=G.t;if(!(A.ga-A.ga===0))A.ga=e.yaw;A.ga+=(sin((A.clk||0)*.7))*dt*.3;go(e,I,madd(e.pos,[sin(A.ga),0,cos(A.ga)],12),e.en>4&&!(A.wd>G.t),.5);if(e.tired)A.wd=G.t+5;A.wy=atan2(I.mx,I.mz)+(sin(A.clk*1.9)>.75?1.6:0);A.wp=0;return}const th=A.threat,age=th?G.t-th.t:99;const mm=th&&M.find(m=>m.id==th.id);const tp=th?madd(th.p,th.v,min(age,.8)):null,td=tp?dist(tp,e.pos):99;const downM=mm&&mm.state=='down'&&age<2;
  /* a heat decoy in hand and the creature coming: set it down and get away from it (39b-gear) */if(e.tool&&e.tool.k=='decoy'&&mm&&age<2&&td<30&&td>4&&canUse(e)&&!e.act){I.atk=1}
  const armed=e.tool?(e.tool.ammo>0?1.2:WPN[e.tool.k].d/40):e.lt?.15:0;const ally=H.filter(o=>o!==e&&dist(o.pos,e.pos)<11);const bleed=bleeding(e);

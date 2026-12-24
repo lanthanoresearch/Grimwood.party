@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
+    'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
+    'Hitting with a gun is a real strike with the butt, both hands on it. Nothing you swing goes through your own head any more.',
+    'Click LanTHANZero on the main menu to see more games: Ballpit.Party and VisualSuffering.Party.'
+  ]},
   {id: '2026-12-24o', date: '2026-12-24', title: 'Hits land right', items: [
     'Fixed: a teammate you hit could freeze, warp around or vanish. Now they back off, away from you.',
     'Night vision has no bright spot at all: you see everything evenly, and your own lamp only shows to a monster that sees heat and light.',
