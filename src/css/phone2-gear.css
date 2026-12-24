@@ -107,8 +107,9 @@
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.pic{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.bar{width:23px}
  .kit .cfh{min-height:16px}
 }
-/* (a narrow one: still four in a row) */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
+/* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:10.5px;letter-spacing:-.03em}.gear .cfh{gap:4px}}
 @media(max-aspect-ratio:4/5){
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.pic{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}.gear.pow{padding:6px 10px 8px}
