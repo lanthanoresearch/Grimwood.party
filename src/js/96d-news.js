@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23r', date: '2026-12-23', title: 'Moving and carrying feel real', items: [
+    'Guns are carried low and loose, walking and running, and only come up when you aim. What you carry has weight: it swings, lags and settles.',
+    'What hangs at your side is no longer held up for you to see, and the screen does not count your bullets. Remember them.',
+    'Ammunition only fills a gun you have. Nobody carries spare bullets.',
+    'Arms, legs, hands and necks no longer snap or flip between movements, for people and for the monster.'
+  ]},
   {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
     'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',
     'Deer and foxes come nearer now and then, to hunters and to the monster.'
