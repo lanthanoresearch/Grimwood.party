@@ -32,7 +32,7 @@ function aiPeople() {
   }
   const M = G.ents.filter(e => e.mon);
   for (const e of G.ents) {
-    if (!aiIsBot(e.id) || e.gib) continue;
+    if (!aiIsBot(e.id)) continue;
     L.push(e.mon ? {ai: e.id, name: cleanTitle(e.name) /* 'The second monster': longer than a player's name may be */ || monName(M.indexOf(e), M.length), ap: {mon: 1, sk: e.skin || 0}, mon: 1}
       : {ai: e.id, name: cleanName(e.name) || 'AI', ap: e.ap, mon: 0});
   }
@@ -65,6 +65,8 @@ function aiProf(id, g) {
     p.fate = !p.ok ? e.how == 'fell' && rimOver(e.pos) ? 'Fell off the world' : dieTxt(e) : e.kst || e.state == 'held' ? 'In the monster\'s grip' : legs(e) < 2 ? 'Crawling, a leg gone' : lf > ml * .85 ? 'Alive, unhurt' : lf > ml * .4 ? 'Alive, hurt' : 'Alive, badly hurt';
     p.tiles = [[round(e.sd || 0), 'damage dealt'], [e.sh || 0, e.sh == 1 ? 'hit landed' : 'hits landed'], [km_(e.wl), 'on foot'], p.ok ? [lf, 'life left'] : [ck(e.deadAt || T), 'lasted']];
     const tl = e.tool && CARRY[e.tool.k]; if (p.ok && tl) p.hold = tl.name;
+    /* who died is found out in the woods, not here (52t-tag-look): for the living, no word on how anyone else is */
+    if (G.me && alive(G.me) && G.phase == 'play') { p.ok = true; p.fate = 'Somewhere out there'; p.tiles = []; delete p.hold }
   }
   p.t = T;
   return p;

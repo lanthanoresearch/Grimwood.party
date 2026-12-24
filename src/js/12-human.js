@@ -129,6 +129,7 @@ async function buildCharacters(tick) {
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
   await Promise.all([handsLoad(low), facesLoad(low)]);   // 15h-near-hands.js, 16b-face.js
   furPrograms(low, Q.ms ? 'A2C' : '');   // 19p-fur-shader.js: the monster, hair and beards
+  tagProg();   // 14t-tags.js: the name tags people wear
   hairTexture();
   kitReset();
   await tick('Waking something else', .85);

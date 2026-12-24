@@ -138,7 +138,8 @@ function coopAI(e, A, I, H, td, face) {
     dn.helpBy = e.id; face(add(dn.pos, [0, .5, 0]), .3); I.mx = I.mz = 0; I.stance = 1;
     return true;
   }
-  return false;
+  /* somebody dead here: who was it? (52t-tag-look) */
+  return tagAI(e, A, I, td, face);
 }
 
 /* ---------- the small in-world hints (only for the local player) ---------- */
@@ -167,7 +168,7 @@ function askHud() {
       const r = entById(me.ask.by), left = max(0, ceil(ASK_WAIT - me.ask.t));
       if (r) { who = r; s = `${nameOf(r)} asks for your ${NAMES[me.ask.k]} · <b>${keyLbl('act')}</b> give · <b>${keyLbl('drop')}</b> no (${left})` }
     } else if (ASKUI.msg && ASKUI.msg.until > T0) {
-      who = entById(ASKUI.msg.id); s = who ? nameOf(who) + ASKUI.msg.s : '';
+      who = entById(ASKUI.msg.id); s = !who ? '' : ASKUI.msg.line ? '“' + ASKUI.msg.line.replace(/[&<>]/g, '') + '”' : nameOf(who) + ASKUI.msg.s;
     } else if (me.asking) {
       who = entById(me.asking); s = who ? 'Asking ' + nameOf(who) + '…' : '';
     } else if (S.ctxHints !== false && !me.use && !me.act) {

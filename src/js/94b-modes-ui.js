@@ -78,7 +78,7 @@ function kickBtn(p, words) {
 }
 function kickAsk(p) {
   const n = cleanName(p.name) || 'them';
-  dlgOpen({title: 'Remove ' + n + '?', text: n + (G.phase == 'play' && !G.winner && G.ents.some(e => (p.eid != null ? e.id == p.eid : e.own == p.id) && alive(e)) ? ' dies where they are, and cannot come back into this game.' : ' leaves this game and cannot come back into it.'), buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
+  dlgOpen({title: 'Remove ' + n + '?', text: n + ' leaves this game and cannot come back into it.' + (G.phase == 'play' && !G.winner ? ' If they are alive, they die where they are.' : '')/* (never whether they are: 52t) */, buttons: [['Keep', 'txt'], ['Remove', 'big', () => kickDo(p)]], cls: 'ask', focus: 0});
 }
 function kickDo(p) {
   if (!LB.host) return;

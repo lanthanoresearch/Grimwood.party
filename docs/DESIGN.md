@@ -83,12 +83,13 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   Works the same in multiplayer.
 
 ### Names and family-friendly mode
-- Up close (about 4-5 m, in view, calm moments) other players' names appear above their heads; never during fights or sprints.
+- Everybody wears their name (owner msgs 122, 168): a woven tag on the chest of whatever is outermost, about 10 x 3 cm, read at 2-3 m by light,
+  and a steel tag on a chain round the neck, which stays with the body whatever is torn off it. Monsters wear none (`14t-tags`).
+- While the night goes on nothing says who died: no line, no list, no mark on the map. Close to a body, hold Use: the steel tag is lifted into the
+  light and the name can be read. Then one press tells the others ("I found Sam."): said to those near, on the phone of those further off. AI people
+  who come upon a body do the same (`52t-tag-look`).
 - Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
   keyboard, mouse and pad.
-- The owner changed this (msg 61 overrides msg 14): the name shown up close is the one **above the head** (rule above).
-  The embroidered chest name tag (part of the 3D model, lit by the scene, about 6 m) may stay as a physical detail, but the same
-  name never shows twice at once. The spectate stream decides and records the result here.
 - Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,
   no control or zero-width characters, collapsed whitespace. Lobby and game names: 24 characters.
 - **Family-friendly mode**, ON by default (Settings → Accessibility/Content). People can type anything; nothing is blocked from being sent.

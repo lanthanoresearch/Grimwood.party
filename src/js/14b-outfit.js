@@ -186,7 +186,7 @@ function obBytes(o) {
 function obPack(o) {
   if (!o.mat.length) return {n: 0};
   const {n, u8, mor} = obBytes(o), big = n > 65535, idx = big ? new Uint32Array(o.ix) : new Uint16Array(o.ix);
-  return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n, ...(window.__FIT ? {cpu: {u8, mor, idx, cv: [...o.cv]}} : {})};
+  return {va: charVAO(u8, idx, mor), n: o.ix.length, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, nv: n, chest: tagCloth(u8, mor, idx)/* where the name tag sits: 14t */, ...(window.__FIT ? {cpu: {u8, mor, idx, cv: [...o.cv]}} : {})};
 }
 /* smooth normals for just these vertices, from just these triangles */
 function obNormalsOf(o, tri, verts) {

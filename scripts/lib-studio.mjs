@@ -81,7 +81,7 @@ window.__SHOT=o=>{
   const bg=o.bg||(o.light=='day'?[.35,.4,.45,1]:[.012,.014,.02,1]);gl.clearColor(...bg);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   ST.tri=0;const td=performance.now();
-  drawChars(PR.ch,VP,null,LU,cam,[e]);gl.finish();const tdr=performance.now()-td;
+  drawChars(PR.ch,VP,null,LU,cam,[e]);if(typeof tagDraw=='function'&&!o.notag)tagDraw(VP,LU,cam,[e],null,1.6);gl.finish();const tdr=performance.now()-td;
   /* what the hands hold */
   const props=[];if(!o.nohold)try{heldProps(e,props)}catch(x){console.warn('held',x.message)}
   if(props.length){gl.useProgram(PR.st.p);setU(PR.st,{...LU,uFR:0,uTreeS:0,uBend:0,uMoss:0});
