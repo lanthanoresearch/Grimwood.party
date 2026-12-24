@@ -44,3 +44,7 @@ the must-pass list; pictures of the setup in Hunt, the character screen and the 
   the things ("Hunted | Hunter"); in the lobby your row shows the kit for this mode as small pictures and a press changes it there. The Hunted kit is what people have saved now; the Hunter kit starts as the power weapon they
   have or a random one. Both go with the account. The host's rules (what is allowed, everyone the same) still win.
 - Every weapon in the game can be chosen in either (stick, pitchfork, axe, bar, rock, guns; machete when it comes with kills-helpers.md).
+
+## At the merge: a fault found in Hunt
+huntAI (55-modes.js) kept its search in A.sw, which 51-team.js uses for a number while someone follows: the teammate then threw every step and stood still for good. Fixed on fix/view-weather (9b2670a: A.hw_; scripts/test-hunt-follow.mjs).
+Keep that side. New things an AI person remembers get a name nobody else uses: grep first.
