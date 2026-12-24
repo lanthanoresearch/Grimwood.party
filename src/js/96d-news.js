@@ -10,7 +10,12 @@ const NEWS = [
     'Guns are carried low and loose, walking and running, and only come up when you aim. What you carry has weight: it swings, lags and settles.',
     'What hangs at your side is no longer held up for you to see, and the screen does not count your bullets. Remember them.',
     'Ammunition only fills a gun you have. Nobody carries spare bullets.',
-    'Arms, legs, hands and necks no longer snap or flip between movements, for people and for the monster.'
+    'Arms, legs, hands and necks no longer snap or flip between movements, for people and for the monster.',
+    'Run into a tree and you hit your head: you reel, everything swims and blurs for a few seconds. Do it again while dizzy and you go down.',
+    'Run into a low branch and it puts you on your back. Duck, or walk.',
+    'A new shotgun, held the way one is held, with the butt in the shoulder when you aim.',
+    'The posts that hold up a barn, and beds, tables, stoves and hay are solid now.',
+    'Someone the monster throws goes where it looks.'
   ]},
   {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
     'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',

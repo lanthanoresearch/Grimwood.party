@@ -29,8 +29,8 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   if (two) {
     /* low across the body: the muzzle down on the other side, the butt up in front of the shoulder, the elbow under and outside it */
     const r = run;
-    t = [.16 + .05 * fat, lerp(-.10, -.05, r), lerp(.24, .26, r) + .08 * fat];
-    g = long ? [lerp(-.70, -.84, r), lerp(-.60, -.26, r), lerp(.24, .28, r)] : [lerp(-.76, -.84, r), lerp(-.42, .06, r), lerp(.28, .30, r)];
+    t = [.165 + .05 * fat, lerp(long ? -.075 : -.10, -.05, r), lerp(long ? .25 : .24, .26, r) + .08 * fat];
+    g = long ? [lerp(-.78, -.84, r), lerp(-.46, -.24, r), lerp(.24, .28, r)] : [lerp(-.76, -.84, r), lerp(-.42, .06, r), lerp(.28, .30, r)];
     /* at a walk it rocks a little with the hips, at a run it is thrown from side to side with the shoulders */
     const a = walk * lerp(.045, .085, r);
     t = [t[0] - sg * s1 * a * .45, t[1] + s2 * a * .32 + br * .004 * idle + sh_ * .012 + Y * .16, t[2] + s2 * a * .15 - Z * .10];

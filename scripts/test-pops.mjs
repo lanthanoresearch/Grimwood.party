@@ -20,6 +20,7 @@ const H = {
   jump: [[.3, ''], [1.2, 'IN.e.jump=1'], [.6, '', 'fwd run'], [1.2, 'IN.e.jump=1', 'fwd run'], [1, 'IN.e.jump=1', 'fwd']],
   trip: [[1, '', 'fwd run'], [1.2, `fall(G.me,'trip')`], [4, '', 'fwd'], [.6, '', 'fwd']],
   hurt: [[.4, ''], [1.2, `blowTo(G.me,14,null,'fall')`], [1, `blowTo(G.me,14,null,'fall')`, 'fwd run'], [.8, 'G.me.bal=.7;G.me.balA=1', 'fwd'], [1.2, '']],
+  bonk: [[.8, '', 'fwd run'], [1.4, `G.me.bkT=G.t;G.me.bkS=.9;G.me.dz=.8;G.me.vel=[0,0,-1.5];G.me.bal=.8;G.me.balA=3`], [2, '', 'fwd']],
   swings: [[.4, tool('stick')], [1, 'IN.e.atk=1'], [1, 'IN.e.atk=1', 'fwd run'], [.5, tool('axe')], [1.1, 'IN.e.atk=1'], [.5, tool('fork')], [1, 'IN.e.atk=1', 'fwd'], [.6, tool('')], [.9, 'IN.e.atk=1']],
   guns: [[.6, tool('revolver', ',ammo:6')], [.6, 'IN.rmb=1'], [.6, 'IN.e.atk=1'], [.6, 'IN.e.atk=1', 'fwd'], [.6, 'IN.rmb=0', 'fwd run'], [.6, tool('shotgun', ',ammo:2')], [.6, 'IN.rmb=1'], [.9, 'IN.e.atk=1'], [.8, 'IN.rmb=0', 'fwd run'], [.6, '']],
   carry: ['rock', 'stick', 'shotgun', 'axe', 'fork', 'revolver'].flatMap(k => [[.5, tool(k, /gun|rev/.test(k) ? ',ammo:2' : '')], [.7, '', 'fwd run'], [.4, 'IN.st=1', 'fwd'], [.4, 'IN.st=0']]),
