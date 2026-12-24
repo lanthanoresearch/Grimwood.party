@@ -21,6 +21,8 @@ play most, then new things.** Published in small batches; several jobs run side 
   attacking the dead, animals can be hunted; nowhere it cannot reach (climbs any wall, tents, cars, silo roof), houses
   that come down piece by piece; pots, kettles, vases as things to throw and hit with; sitting and lying on furniture,
   never before picking something up; ladders; how it walks, in the films too.
+- 227: a distinct, tight column of smoke (fix/hud, now); then drops.md: the helicopter over flares and drops, packages somebody has to
+  carry, and a safe place that opens with them as the end of the tasks.
 - After that: monster attacks and kills, looks and hands, clothes and gear, sounds, smarter helpers; caves (fix/caves, half
   built), more buildings, the second monster, rescue and endings, seasons, legendary finds.
 
