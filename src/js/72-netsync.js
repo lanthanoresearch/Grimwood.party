@@ -92,7 +92,21 @@ Net.on.kf = () => { if (LB.host) NSY.full = 1 };
    the time it was made on the player's page (c), and the host plays the inputs out at a steady delay after that:
    the shortest trip seen lately plus enough to cover most of the jitter (B, measured, changing slowly). */
 const NSI = new Map();   // person id -> {q: inputs waiting, h: [host time, trip] lately, base, B}
+/* what another page sends is only ever plain numbers and points: anything else (a number that is none, a word, half a
+   point) is left out here, or one bad page could put a person, and all who look at them, nowhere at all */
+function nsClean(I) {
+  for (const k in I) {
+    const v = I[k], t = typeof v;
+    if (Array.isArray(v)) { if (v.length > 4 || !v.every(x => typeof x == 'number' && isFinite(x) && abs(x) < 1e5)) delete I[k] }
+    else if (t == 'number' ? !isFinite(v) || abs(v) > 1e9 : t != 'boolean') delete I[k];
+  }
+  for (const k of ['mx', 'mz', 'yaw', 'pitch']) if (typeof I[k] != 'number') I[k] = 0;
+  I.mx = clamp(I.mx, -1, 1); I.mz = clamp(I.mz, -1, 1);
+  for (const k of ['at', 'ao', 'ad']) if (I[k] && I[k].length != 3) delete I[k];
+  if (I.ao && !I.ad) delete I.ao; return I;
+}
 function nsInput(e, m, I) {
+  nsClean(I);
   e.vt = isFinite(m.vt) ? clamp(+m.vt, G.t - NS_BACK, G.t) : null;
   const c = +m.c;
   if (!isFinite(c)) { nsUseIn(e, I, m.q); return }   // an older page: as it comes
@@ -354,7 +368,7 @@ function nsCanPredict(e) {
   return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.brb && !e.ask && !(e.bal > .35);
 }
 function nsOwn(me, I, dt) {
-  const w = NSY.W.get(me.id), P = NSY.pr;
+  const w = NSY.W.get(me.id), P = NSY.pr; if (I) me.at = I.at || null;
   const can = !!w && !!I && nsCanPredict(me) && !paused;
   if (!can) {
     if (P && P.on) P.on = false;
@@ -419,7 +433,7 @@ function nsHunMove(e, I, dt) {
   if (e.use || e.dis > 0) { wx = wz = 0; wl = 0 } if (e.act) { wx *= .35; wz *= .35 }
   if (e.state == 'crawl') {
     const A = arms(e), Lg = legs(e), sp = A == 0 && Lg == 0 ? .05 : A == 2 ? (Lg ? .95 : .5) : A == 1 ? (Lg ? .6 : .3) : (Lg ? .28 : .05);
-    moveBody(e, wx, wz, sp * wadeMul(e, 0), 1, dt); if (wl > .1) e.yaw = dampA(e.yaw, atan2(wx, wz), 2, dt); return;
+    moveBody(e, wx, wz, sp * wadeMul(e, 0), 1, dt); if (e.anim) turnTo(e, aimYaw(e), TURN.low, TURN.lowMax, dt); else if (wl > .1) e.yaw = dampA(e.yaw, atan2(wx, wz), 2, dt); return;
   }
   e.getup = max(0, (e.getup || 0) - dt);
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
@@ -427,13 +441,10 @@ function nsHunMove(e, I, dt) {
   const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
   const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
-  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35);
+  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
-  const mvY = want ? atan2(wx, wz) : e.yaw, vv = hypot(e.vel[0], e.vel[2]), look = I.yaw ?? e.look;
-  if (I.fp && !e.act) e.yaw = dampA(e.yaw, look, 11, dt);
-  else if (want && !aim && !(e.anim && e.anim.n != 'shot') && !e.act) e.yaw = dampA(e.yaw, vv > .5 ? atan2(e.vel[0], e.vel[2]) : mvY, vv > .5 ? 6.5 : 3.6, dt);
-  else if (aim || e.anim || abs(wrapA(look - e.yaw)) > 1.05 || e.turn) { e.turn = abs(wrapA(look - e.yaw)) > .15; e.yaw = dampA(e.yaw, look, e.anim || aim ? 9 : 4, dt) }
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
+  hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn, as the host
   if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
   moveBody(e, wx, wz, sp, startOf(e), dt);
@@ -445,18 +456,16 @@ function nsMonMove(m, I, dt) {
   const want = wl > .1, look = I.yaw ?? m.look;
   m.leapT = max(0, (m.leapT || 0) - dt); m.noLatch = max(0, (m.noLatch || 0) - dt);
   const sl = m.slow > 0 ? .8 : 1, run = I.run && want;
-  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? carrySlow(m.tool.k) : 1) * monAnimMul(m);
+  let sp = (run ? MONSTER_STATS.run : MONSTER_STATS.walk) * MONSTER_STATS.speedMul * sl * wadeMul(m, run) * (1 - .45 * clamp(m.stag)) * (m.tool ? carrySlow(m.tool.k) : 1) * monAnimMul(m) * (blowBack(m, wx, wz) ? .4 : 1);
   if (I.crouch) sp = min(sp, 1.5);
-  const mvv = hypot(m.vel[0], m.vel[2]);
-  if (want && !m.anim) m.yaw = dampA(m.yaw, mvv > 1 ? atan2(m.vel[0], m.vel[2]) : atan2(wx, wz), mvv > 1 ? 6 : 3, dt);
-  else monTurn(m, look, dt);
+  if (I.canc) m.charge = 0;   // a loaded leap called off (40b monCancel)
+  monYaw(m, want, wx, wz, look, dt); if (m.anim && m.anim.cx == null) monBlowTurn(m, m.anim, dt);
   if (m.ground) {
     if (I.jumpHeld) m.charge = min(1, (m.charge || 0) + dt * 1.7);
     else if (m.charge > 0) {
       NSY.lc = m.charge;   // the host makes the same leap (nsSendIn, nsUseIn)
-      const c = max(.35, m.charge) * (m.slow > 0 ? .6 : 1); m.charge = 0;
+      const c = max(.35, m.charge) * (m.slow > 0 ? .6 : 1), f = leapDir(m, want, wx, wz, look); m.charge = 0;
       const pitch = I.pitch ?? m.pitch, d = [sin(look) * cos(pitch), sin(pitch), cos(look) * cos(pitch)];
-      const f = want ? norm([wx, 0, wz]) : norm([d[0], 0, d[2]]);
       m.vel = [f[0] * (5 + 11 * c), 6.5 + 8.5 * c + max(0, d[1]) * 4, f[2] * (5 + 11 * c)]; m.ground = false; m.leapT = 2; m.noLatch = .25;
     }
   }

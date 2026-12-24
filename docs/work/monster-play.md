@@ -53,6 +53,15 @@ the extent. Or use them as a club. So even if he picks up a shotgun or a rock, h
   thrown things. Shots (40-sim fire) and the aim dot use solidRay (exact trunks, then the ground and props stepped up to
   the trunk); a creature behind a trunk is not hit through it. Thrown things (bodyStep) and the dot's predicted arc
   (aimArc) bounce off the real leaning trunk. Test: scripts/test-shot-trunks.mjs.
+- The dot in the middle (40b-aim-turn.js, 87-aim-dot.js; owner: "change the dot to where it's always pretty much the center
+  of the screen and walking toward the camera and attacking makes him turn around, attack where the dot is"). It leans at
+  most 5.5 % of the screen toward where a blow really lands, and goes faint when that is not what it covers (out of reach,
+  something in the way). The world point under it goes with the input (I.at, e.at); every blow, throw, shot and loaded leap
+  works out its own direction to that point, and the body turns to it at a limited speed while the blow's clock waits up to
+  .35 s (blowWait). AI has no e.at and acts along its look as before. A quick hop still goes the way it walks. What follows
+  about locks and arcs still holds. Tests: scripts/test-turn-attack.mjs, scripts/test-mon-facing.mjs.
+- Calling off a wind-up (85b-cancel.js): slide the thumb up from the button, the cancel key (Tab), or B. I.canc carries it
+  to the host. Same test.
 - Aim dot (87-aim-dot.js): a 6 px light dot with a dark outline, ember when the action would hit someone. Guns: where the
   shot stops; shotgun: a faint ring for the .95 m spread. Throws: aim and release (hold Aim, the dot follows the arc to
   the landing point, let go to throw); the touch Throw button aims the same way, but never raises a loaded gun (it
