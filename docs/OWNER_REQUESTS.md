@@ -701,6 +701,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **267.** "make sure that in building" / "What I meant to say was make sure that in buildings or whatever, the rain doesn't come through unless there's holes in the ceiling or whatever, and it comes through in the appropriate places and stuff like that."
 
+**268.** "make sure voices are louder when they're close and they fade off, and they can go for farther."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
