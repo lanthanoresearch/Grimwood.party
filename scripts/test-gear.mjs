@@ -119,7 +119,7 @@ const over = J(`(()=>{const h=G.me,p=pkOf(h),was=p.sg,I=G.items;p.sg=PK_MAX.sg-3
 check(over.got == 3 && over.left == 5 && over.sent && over.full && over.then == 10 && over.gone, 'a box of 8 shells with room for 3: take 3, the other 5 stay lying there ' + JSON.stringify(over));
 
 /* --- 9. the monster's heat sight can be switched off --- */
-const mnv = J(`(()=>{const m=monsters()[0];m.pow=0;m.ai=null;G.setup.opt={...G.setup.opt,mnv:false};const I={...IDLE,q:1};simStep(1/30,{[m.id]:I});const off=m.pow;G.setup.opt.mnv=true;m.pow=0;simStep(1/30,{[m.id]:{...IDLE,q:1}});return[off,m.pow]})()`);
+const mnv = J(`(()=>{const m=monsters()[0];m.pow=0;m.ai=null;setState(m,'ok');/* (it may have been knocked down in the tests before) */G.setup.opt={...G.setup.opt,mnv:false};const I={...IDLE,q:1};simStep(1/30,{[m.id]:I});const off=m.pow;G.setup.opt.mnv=true;m.pow=0;setState(m,'ok');simStep(1/30,{[m.id]:{...IDLE,q:1}});return[off,m.pow]})()`);
 check(mnv[0] == 0, 'with heat sight switched off the monster cannot turn it on');
 check(mnv[1] > 0, 'with it on (the default) it can');
 /* --- 9. an AI hunter bleeding, an axe in its hands and a tourniquet on its belt: it uses the belt one --- */
