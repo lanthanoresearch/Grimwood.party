@@ -15,6 +15,12 @@ play most, then new things.** Published in small batches; several jobs run side 
   blood stains only at the end (fix/inkmap); running along and down slopes (ankle, sliding, falling headlong, better footing
   helps); houses break only by force and when the monster is there; deep wells with water; everything sits on the slope;
   climbing over fences; endurance points that are felt; a monster that does not hang back. Causes are being looked for.
+- And from 224 to 226: nothing on the screen points the way: flares, blue smoke and beams in the world (fix/hud); names at the
+  person, prompts under them (fix/names); Custom amounts that stay (fix/create); fuller houses and woods (fix/loot). Then
+  226 in this order: bodies that fall with mass (fix/torn); the monster's radar never tells who is dead, and it can go on
+  attacking the dead, animals can be hunted; nowhere it cannot reach (climbs any wall, tents, cars, silo roof), houses
+  that come down piece by piece; pots, kettles, vases as things to throw and hit with; sitting and lying on furniture,
+  never before picking something up; ladders; how it walks, in the films too.
 - After that: monster attacks and kills, looks and hands, clothes and gear, sounds, smarter helpers; caves (fix/caves, half
   built), more buildings, the second monster, rescue and endings, seasons, legendary finds.
 
