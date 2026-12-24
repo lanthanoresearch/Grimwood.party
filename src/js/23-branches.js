@@ -19,7 +19,7 @@ function brPlan(sp, h) {
 
 /* the branches of every tree in a chunk (only those within reach of the ground) */
 function treeBranches(c) {
-  const out = [];
+  const out = []; c.stb = [];   // (stb: the stumps of those already broken off)
   for (const t of c.trees) {
     if (t.r < .12) continue;
     const [n, kind] = brPlan(t.sp, hsh(t.i, t.j, 81));
@@ -41,11 +41,10 @@ function treeBranches(c) {
       if (h < 1.2 || h > 2.3) continue;
       if (out.some(b => b.tree === t && abs(wrapA(b.phi - phi)) < .7)) continue;
       const id = rkey({ x: grab[0], z: grab[2] });
-      if (GONE.has(id)) continue;
       /* orientation: +X along the branch, a random roll so they do not all look alike */
       const X = d, Zh = norm(cross(X, [0, 1, 0])), Yh = cross(Zh, X), ro = (q(4) - .5) * 1.4;
       const Y = add(mul(Yh, cos(ro)), mul(Zh, sin(ro))), Z = cross(X, Y);
-      out.push({ id, tree: t, kind, base, grab, dir: d, len, h, phi, th: .03 * len + .01, q: m3q([...X, ...Y, ...Z]), sd: q(5) });
+      (GONE.has(id) ? c.stb : out).push({ id, tree: t, kind, base, grab, dir: d, len, h, phi, th: .03 * len + .01, q: m3q([...X, ...Y, ...Z]), sd: q(5) });
     }
   }
   return out;
@@ -76,6 +75,14 @@ function branchTop(b, t) {
 }
 const BRLINE = [];   // the centre line of each kind's mesh (branchMesh)
 
+/* a point on the middle line of a branch as branchesNear gives it, t of the way out, and how thick it is there */
+function branchPt(b, t) {
+  const o = b.of; if (!o) return madd(b.base, b.dir, b.len * t);
+  const f = BRLINE[o.kind], n = f.length - 1, i = min(n - 1, floor(t * n)), v = mul(mix3(f[i], f[i + 1], t * n - i), o.len), u = o.q.slice(0, 3);
+  return add(add(o.base, v), mul(cross(u, add(cross(u, v), mul(v, o.q[3]))), 2));
+}
+const branchR = (b, t) => (.034 * (1 - t * .82) + .003) * b.len;
+
 /* Break a branch off its tree. On the host this also tells every client (the same 'rk' event rocks use).
    Returns the branch as branchesNear describes it, or null if it is already gone. */
 function breakBranch(id) {
@@ -91,7 +98,7 @@ function dropBranch(k, x, z) {
   for (let i = floor((x - 4) / CH); i <= floor((x + 4) / CH); i++) for (let j = floor((z - 4) / CH); j <= floor((z + 4) / CH); j++) {
     const c = chunks.get(i * 4096 + j);
     if (!c) continue;
-    if (c.br) c.br = c.br.filter(b => b.id != k);
+    if (c.br) c.br = c.br.filter(b => { if (b.id != k) return true; (c.stb || (c.stb = [])).push(b); return false });
     if (c.limbs) c.limbs = c.limbs.filter(b => b.id != k);
   }
 }
@@ -132,4 +139,8 @@ function branchMesh(kind, lod) {
 }
 function buildBranchMeshes() {
   MS.br = [0, 1, 2].map(k => [branchMesh(k, 0).build(), branchMesh(k, 1).build()]);
+  /* what stays on the trunk: a hand's length of it with a torn, pale end */
+  MS.brs = [0, 1, 2].map(k => { const m = new Mesh(), r = rng(77 + k), f = BRLINE[k], a = f[0], b = mix3(f[0], f[1], .95), R = [.036, .033]; m.tube([a, mix3(a, b, .5), b], [R[0], .034, R[1]], 7, [L.DEAD, L.OAK, L.BIRCH][k], { ur: 1, vs: 1.4, cap: L.RINGS });
+    for (let i = 0; i < 7; i++) { const q = i / 7 * TAU, u = [0, cos(q) * .021, sin(q) * .021], l = .015 + r() * .055, p = add(b, u); m.tube([add(p, [-.01, 0, 0]), add(p, [l * .5, 0, 0]), add(add(b, mul(u, .75)), [l, 0, 0])], [.013, .008, .0012], 4, L.RINGS, { ur: 1 }) } return m.build() });
+  MS.brt0 = MS.br[0][0]; MS.brt1 = MS.br[1][0]; MS.brt2 = MS.br[2][0];   // (the outer end of it, falling: branchFalls)
 }
