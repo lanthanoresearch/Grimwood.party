@@ -166,8 +166,8 @@ function beltTake(e, it) {
 }
 const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
-const takeTxt = it => flareTxt(it) || AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
-  : it.k == 'med' ? 'Take first-aid kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null;
+const takeTxt = it => flareTxt(it) || (AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
+  : it.k == 'med' ? 'Take first-aid kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
 function gearStep(e, dt) {
   const t = e.tool;
   /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */
@@ -267,7 +267,6 @@ function gearHud(me, al) {
   let t = '';
   if (al && me && !me.mon) {
     const p = me.pk || {}, b = [];
-    flareHud(me, b);
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
     if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');

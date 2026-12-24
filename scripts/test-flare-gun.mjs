@@ -53,6 +53,9 @@ const give = (k, ex) => ev(`{const it={id:G.nid++,k:'${k}',p:add(me.pos,[0,.1,0]
 give('fshell', {n: 1}); ok('a shell fills it', J('me.pk.fg') == 1);
 give('fshell', {n: 2}); give('fshell', {n: 2}); ok('never past three', J('me.pk.fg') == 3 && ev('window.__r') == 'full');
 ev('me.pk.fg=2;0'); give('fshell', {n: 2}); ok('what does not fit stays there', J('me.pk.fg') == 3 && J('G.items.some(i=>i===window.__it&&i.n==1)'));
+/* how many are left is to be seen on the gun, never on the screen (owner message 238) */
+ok('the words at the things', J("['fshell','flare','shells','med','stick'].map(k=>takeTxt({k,fuel:9}))").join() == 'Load the flare gun,Take flare,Load the shotgun,Take first-aid kit,', J("takeTxt({k:'flare',lit:1,fuel:9})"));
+ok('no counter of shots or flares on the screen', !/fgN|hfN|flare/i.test(ev('gearHud.toString()')));
 ok('somebody without the gun is not offered any', J(`beltFull({pk:{},mon:false},{k:'fshell'})`) === true);
 
 /* ---- shot flat ---- */

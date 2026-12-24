@@ -243,7 +243,7 @@ function flareAI(e, A, I, dt) {
   G.flAI = T + 100; A.fgn = T + 300; A.fgo = {t: T, y: e.look, n: fgN(e)};
 }
 /* what the eyes of the AI make of it (53-sense): how much light falls on a place, and how bright it is all around (31) */
-const FL_E = .42;   // how bright the ground under one in the sky is, from any height
+const FL_E = 1.7;   // how bright the ground under one in the sky is, from any height
 function flareLit(p) {
   let L = 0;
   for (const f of skyFlares()) { const k = flareLum(f, G.t); if (k > .05) { const q = flareAt(f, G.t), s = f.S[f.S.length - 1][0] == 1, d = s ? dist2(q, p) : dist(q, p), R = s ? 170 : 22; if (d < R) L += .95 * k * (1 - d / R) } }
@@ -253,7 +253,7 @@ function flareLit(p) {
 }
 const flSkyC = h => FL_E * (3.2 + .38 * h * h);   // the lamp it takes to light the ground that much from h metres up
 function flareNight(L) {
-  for (const f of skyFlares()) { const k = flareLum(f, G.t); if (k < .05) continue; const p = flareAt(f, G.t), up = f.S[f.S.length - 1][0] == 1, h = max(4, p[1] - terrainH(p[0], p[2])); L.push(up ? {p, I: 1.6 * flSkyC(h) * k, r: FLG.r} : {p, I: 60 * k, r: 40}) }
+  for (const f of skyFlares()) { const k = flareLum(f, G.t); if (k < .05) continue; const p = flareAt(f, G.t), up = f.S[f.S.length - 1][0] == 1, h = max(4, p[1] - terrainH(p[0], p[2])); L.push(up ? {p, I: .4 * flSkyC(h) * k, r: FLG.r} : {p, I: 60 * k, r: 40}) }
   for (const i of G.items) if (i.k == 'flare' && i.lit) L.push({p: add(i.p, [0, .3, 0]), I: 40, r: HFL.r});
   for (const e of G.ents) if (e.fh && e.fh.lit && e.state != 'dead') L.push({p: e.flp && dist(e.flp, e.pos) < 2.5 ? e.flp : add(e.pos, [0, 1.3, 0]), I: 40, r: HFL.r});
 }
@@ -284,14 +284,14 @@ function flareLights(cam, LC, parts, dt, props) {
     if (lum > .01) {
       const h = max(4, p[1] - terrainH(p[0], p[2])), c = sky ? lerp(60, flSkyC(h), smooth(0, .25, t - s[1])) * lum : 95 * lum;
       LC.push({p: sky ? p : add(p, [0, .12, 0]), c: [1.08 * c, c, .88 * c], r: sky ? FLG.r : 46, sky: sky ? 1 : 0, i: f.u}); if (sky && c > best) { best = c; FLS.sky = f.u }
-      const q = lum * k, z = .06 + d * .0034; parts.push({p, s: z, t: 0, c: [30 * q, 28 * q, 24 * q, 1]}, {p, s: z * 4.5, t: 0, c: [2.6 * q, 2.4 * q, 2 * q, 1]}); if (sky) parts.push({p, s: 5 + d * .05, t: 0, c: [.17 * q, .165 * q, .15 * q, 1]});
+      const q = lum * k, z = .08 + d * .0048; parts.push({p, s: z, t: 0, c: [30 * q, 28 * q, 24 * q, 1]}, {p, s: z * 4.5, t: 0, c: [2.6 * q, 2.4 * q, 2 * q, 1]}); if (sky) parts.push({p, s: 7 + d * .10, t: 0, c: [.15 * q, .146 * q, .135 * q, 1]});
       if (d < 260 && random() < dt * (sky ? 40 : 60)) part({p: [...p], v: [(random() - .5) * 3, sky ? -1 - random() * 3 : random() * 2, (random() - .5) * 3], g: 5, life: .5 + random() * .9, s: .01 + d * .0009, t: 2, c: [10, 8, 5, 1]});
     }
     /* the smoke it leaves, each puff where the flare was then, lit by it and drifting off */
     const end = min(t, f.end || t), n1 = floor((end - f.t) / .12);
     for (let n = max(0, n1 - 78); n <= n1; n++) {
-      const tk = f.t + n * .12, a = t - tk; if (a < 0 || a > FLG.smoke) continue; const o = flareAt(f, tk), g = hsh(n, f.u, 97), v = hsh(n, f.u, 98), b = lum * clamp(1.4 - dist(o, p) / 45);
-      const low = tk - f.t < .5 ? .5 : 1; parts.push({p: [o[0] + f.w[0] * a + (g - .5) * .5 * a, o[1] + .35 * a, o[2] + f.w[1] * a + (v - .5) * .5 * a], s: .3 + .3 * a, t: 3, r: 1.25, a: g * 3, sd: v, c: [.03 + .5 * b, .03 + .48 * b, .032 + .44 * b, .5 * low * smooth(0, .15, a) * (1 - a / FLG.smoke) ** 1.4 * farClear(d, 1200, 200)]});
+      const tk = f.t + n * .12, a = t - tk; if (a < 0 || a > FLG.smoke) continue; const o = flareAt(f, tk), g = hsh(n, f.u, 97), v = hsh(n, f.u, 98), b = lum * clamp(1.4 - dist(o, p) / 80);
+      const low = tk - f.t < .5 ? .5 : 1; parts.push({p: [o[0] + f.w[0] * a + (g - .5) * .5 * a, o[1] + .35 * a, o[2] + f.w[1] * a + (v - .5) * .5 * a], s: .55 + .45 * a, t: 3, r: 1.25, a: g * 3, sd: v, c: [.05 + .8 * b, .05 + .78 * b, .054 + .73 * b, .62 * low * smooth(0, .15, a) * (1 - a / FLG.smoke) ** 1.4 * farClear(d, 1200, 200)]});
     }
   }
   flareDrop(); flareSound(cam);
@@ -314,13 +314,8 @@ function flareSound(cam) {
 function flareBelt(e, P, props) {
   if (e.mon || !e.pk || !P.pel || e === CAMV.hide) return;
   const f = norm([P.fw[0], 0, P.fw[2]]), r = norm(cross([0, 1, 0], f)), w = (e.ap && e.ap.h || 1) * .17;
-  if (fgHas(e) && !(e.fh && e.fh.k == 'flaregun')) { const g = norm([f[0] * .16, -1, f[2] * .16]); props.push({m: 'flaregun', p: add(P.pel, add(mul(r, -w - .015), add(mul(f, .035), [0, -.03, 0]))), q: dirQ(g, f), s: [.92, .92, .92], ts: 1}) }
-  for (let i = 0; i < min(3, hfN(e)); i++) props.push({m: 'flare', p: add(P.pel, add(mul(r, w * .8 - i * .036), add(mul(f, -.115 - .008 * i), [0, .03, 0]))), q: dirQ(norm([r[0] * .12, 1, r[2] * .12])), s: [.9, .9, .9], ts: 1});
-}
-/* what the corner of the screen says of them (39b gearHud) */
-function flareHud(me, b) {
-  if (fgHas(me)) { const n = fgN(me), hand = me.fh && me.fh.k == 'flaregun'; b.push(hand ? n ? 'Flare gun: ' + n + (n == 1 ? ' shot. Aim up' : ' shots. Aim up') : 'Flare gun: empty' : 'Flare gun: ' + n) }
-  if (hfN(me)) b.push(hfN(me) == 1 ? '1 flare' : hfN(me) + ' flares');
+  if (fgHas(e)) { const g = norm([f[0] * .10, -1, f[2] * .10]), p = add(P.pel, add(mul(r, -w - .012), add(mul(f, .03), [0, -.02, 0]))), q = dirQ(g, f), s = [.92, .92, .92]; props.push({m: 'fholster', p, q, s, ts: 1}); if (!(e.fh && e.fh.k == 'flaregun')) { props.push({m: 'flaregun', p, q, s, ts: 1}); if (fgN(e)) props.push({m: 'fgs' + min(3, fgN(e)), p, q, s, ts: 1}) } }
+  for (let i = 0; i < min(3, hfN(e)); i++) props.push({m: 'flare', p: add(P.pel, add(mul(r, w * .8 - i * .036), add(mul(f, -.092 - .006 * i), [0, .02, 0]))), q: dirQ(norm([r[0] * .12, 1, r[2] * .12])), s: [.9, .9, .9], ts: 1});
 }
 
 /* ---------- the models ----------
@@ -328,7 +323,7 @@ function flareHud(me, b) {
    worn steel frame with its latch and hammer, a trigger in its guard and a ribbed dark grip. The hand flare: a stick of red
    paper with a pale label, a striker cap at one end and the burning end at the other (+z). */
 function flareMeshes() {
-  const M = 26, OR = 31.25, RD = 31.4, D = 24, g = new Mesh();
+  const M = 26, OR = 44, RD = 45, D = 24, g = new Mesh();
   loft(g, [[.030, .040, .0195, .0200, 2.2], [.040, .040, .0215, .0220, 2.1], [.060, .040, .0208, .0212, 2], [.150, .040, .0200, .0204, 2], [.158, .040, .0222, .0226, 2], [.172, .040, .0222, .0226, 2]], OR, {n: 22, cap: D});
   g.tube([[0, .040, .1722], [0, .040, .1735]], [.0168, .0150], 18, D, {ur: 1, cap: D}); for (let i = 0; i < 4; i++) g.tube([[0, .040, .078 + i * .016], [0, .040, .082 + i * .016]], [.0212, .0212], 18, OR, {ur: 1});
   box(g, [0, .0645, .163], [.0018, .0035, .006], I3, D);                                                        /* the sight */
@@ -344,5 +339,12 @@ function flareMeshes() {
   f.tube([[0, 0, -.146], [0, 0, -.140], [0, 0, -.112]], [.0150, .0164, .0164], 14, D, {ur: 1, cap: D}); f.tube([[0, 0, .098], [0, 0, .110]], [.0120, .0098], 12, D, {ur: 1, cap: 25});
   /* two shells side by side: brass ends, orange cases */
   const s = new Mesh(); for (const x of [-1, 1]) { s.tube([[x * .017, .0145, -.030], [x * .017, .0145, .026]], [.0142, .0142], 12, OR, {ur: 1, cap: 25}); s.tube([[x * .017, .0145, -.038], [x * .017, .0145, -.034], [x * .017, .0145, -.026]], [.0160, .0160, .0148], 12, M, {ur: 1, cap: M}) }
-  return {flaregun: g.build(), flare: f.build(), fshell: s.build()};
+  /* Its shells ride in three loops on the left of the barrel, where whoever holds it sees them: that is the only place that
+     says how many shots are left (owner message 238: nothing on the screen for people). fgs1..3: so many are left */
+  const at = i => { const a = [.98, .16, -.66][i]; return [.0315 * cos(a), .040 + .0315 * sin(a)] }, S = {};
+  for (let i = 0; i < 3; i++) { const [x, y] = at(i); g.tube([[x, y, .086], [x, y, .102]], [.0112, .0112], 10, 21, {ur: 1}); g.tube([[x, y, .086], [x, y, .102]], [.0100, .0100], 10, 21, {ur: 1}) }
+  for (let n = 1; n <= 3; n++) { const c = new Mesh(); for (let i = 0; i < n; i++) { const [x, y] = at(i); c.tube([[x, y, .070], [x, y, .128]], [.0098, .0098], 12, RD, {ur: 1, cap: 25}); c.tube([[x, y, .0615], [x, y, .0645], [x, y, .0715]], [.0110, .0110, .0101], 12, 24, {ur: 1, cap: 24}) } S['fgs' + n] = c.build() }
+  /* the holster at the hip: a dark sleeve round the barrel, a strap to the belt */
+  const o = new Mesh(); loft(o, [[.185, .038, .0215, .0225, 2.4], [.180, .038, .0262, .0270, 2.4], [.100, .038, .0268, .0280, 2.6], [.030, .037, .0262, .0300, 2.8], [.018, .037, .0250, .0290, 2.8]], 21, {n: 18}); box(o, [-.0275, .044, -.010], [.0022, .016, .045], I3, 21); box(o, [0, .037, .060], [.0278, .0290, .0040], I3, 24);
+  return {flaregun: g.build(), flare: f.build(), fshell: s.build(), fholster: o.build(), ...S};
 }
