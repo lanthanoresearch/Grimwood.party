@@ -55,9 +55,16 @@ const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
    the nearest thing on that side */
 function navFind(cur, list, x, y) {
   const C = navBox(cur, cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
-  for (const e of list) {
+  let W = null, wd = 1e9; const ci = list.indexOf(cur);
+  for (const [i, e] of list.entries()) {
     if (e === cur || e.contains(cur) || cur.contains(e)) continue;
     const v = navBox(e, cur), q = v || navBox(e, e);
+    /* marks lying half over one another (people who stood together, on the map of the results): by their middles */
+    if (v && max(q.h, C.h) < 90 && max(q.w, C.w) < 260 && max(q.h, C.h) < min(q.h, C.h) * 1.7 && min(q.b, C.b) - max(q.t, C.t) > min(C.h, q.h) * .4 && min(q.r, C.r) - max(q.l, C.l) > min(C.w, q.w) * .3) {
+      const dx = q.x - C.x, dy = q.y - C.y, same = abs(dx) < 2 && abs(dy) < 2, al = same ? (i - ci) * (x + y) : x ? dx * x : dy * y, ac = same ? 0 : abs(x ? dy : dx);
+      if (al > 0 && al >= ac && al + ac < wd) { wd = al + ac; W = e }
+      continue;
+    }
     /* a button lying on a wide one (a row of the results and the profile on it): sideways, both ways */
     if (x && v && (navIn(q, C) || navIn(C, q))) { if ((q.x - C.x) * x > 0) Q.push({e, q, f: 0, side: 0}); continue }
     const tol = y ? min(C.h, q.h) * .4 : min(C.w, q.w) * .3, f = y ? (y > 0 ? q.t - C.b : C.t - q.b) : (x > 0 ? q.l - C.r : C.l - q.r);
@@ -66,6 +73,7 @@ function navFind(cur, list, x, y) {
     const o = min(q.b, C.b) - max(q.t, C.t);
     (v ? Q : Z).push({e, q, f: max(0, f), side: y || o > min(q.h, C.h) * .25 ? 0 : max(0, -o) + 1});
   }
+  if (W) return W;
   if (!Q.length && y) Q.push(...Z);
   for (let p = cur.parentElement; p; p = p.parentElement) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }

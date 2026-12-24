@@ -59,6 +59,8 @@ const SCREENS = [
   ['pause-friends', `${NIGHT};togglePause(true);${FRIENDS};frOpen()`],
   ['leave', `${NIGHT};togglePause(true);askLeave()`],
   ['end', `${NIGHT};resScene(result('people'),false)`],
+  /* everybody in one heap: their marks on the map lie over one another */
+  ['end-heap', `${NIGHT};const A=hunters();A.forEach((h,i)=>{h.pos=[A[0].pos[0]+(i%3)*1.5,A[0].pos[1],A[0].pos[2]+(i>>1)*2];if(i%3==1){h.state='dead';h.deadT=3}});resScene(result('people'),false)`],
 ];
 const RESET = `DLG.on&&dlgClose();document.querySelector('.navpick')?.remove();$('chP').hidden=true;custMore(false);waiting=0;paused=false;$('how').hidden=true;$('edit').hidden=true;$('pause').hidden=true;if(MENU.mode=='cust')closeCust();if(G.phase!='menu')toMenu(1);LB.in=false;LB.code='';LB.players=[];LB.host=false;LB.solo=false;Net.kind='off';show('menu');document.activeElement.blur();NV.hist=[];NV.last=null;NV.root=null;0`;
 /* on the page: the whole map of one screen, and what is wrong with it */
