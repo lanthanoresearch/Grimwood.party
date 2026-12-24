@@ -37,7 +37,7 @@ if (ONLY.includes('1')) for (const [name, v] of [['NaN', 'NaN'], ['Infinity', 'I
   ok(await E(`EN.V.w<9000&&EN.V.k>.02`), 'the map is of the world and no larger'); ok(await swipe(), 'the list scrolls'); await wait(500); await menu('Main menu leaves');
 }
 if (ONLY.includes('2')) {
-  await night(); await E(`window.__work=0;for(const n of ['terrainMesh','treeAt','kitPump','nmCrown','tile'])eval(n+'=(f=>(...a)=>{__work++;return f(...a)})('+n+')');0`);
+  await night(); await E(`window.__work=0;for(const n of ['terrainMesh','treeAt','kitPump','inkTree','tile'])eval(n+'=(f=>(...a)=>{__work++;return f(...a)})('+n+')');0`);
   const q = await mid('#tbl'); await T('touchStart', q); await wait(150); await E('__work=0;0'); for (let i = 0; i < 25; i++) { await T('touchMove', [q[0], q[1] - (i % 6) * 9]); await wait(40) }
   const n = await E('__work'); await T('touchEnd'); ok(n === 0, `nothing is built while a finger is on the page (${n} pieces)`);
   ok(await until(`__work>0`, 80), 'and it goes on when the finger is gone'); await wait(400); await menu('Main menu leaves');
@@ -48,7 +48,7 @@ if (ONLY.includes('3')) {
 }
 if (ONLY.includes('4')) {
   await night(); await wait(300); g.errs.length = 0;
-  await E(`window.__o=orbStep;orbStep=()=>{throw Error('BOOM-view')};endPick(1);0`); ok(await until(`EN.mode=='map'&&!$('end').classList.contains('look')`), 'the view of somebody throws: the map again'); ok(await swipe(), 'and its list scrolls');
+  await E(`window.__o=orbStep;orbStep=()=>{throw Error('BOOM-view')};endPick(1);0`); ok(await until(`EN.mode=='map'&&!$('end').classList.contains('look')`), 'the view of somebody throws: the map again ' + await E(`EN.mode+EN.at+' '+$('end').className+' '+EN.stuck+' '+!!OC.fly+' '+[...OOPS.values()].map(o=>o.k+':'+o.msg+' '+o.n)`)); ok(await swipe(), 'and its list scrolls');
   await E(`orbStep=__o;0`); await wait(500); await tap('#bAgain'); ok(await until(`G.phase=='cut'`, 250), 'Play again plays again ' + await E(`G.phase+' '+$('bAgain').hidden+' '+LB.host+LB.solo+LB.code`));
   await E(`G.ct=CUTL;0`); await until(`G.phase=='play'`); await E(`window.__o=[resStats,endOpen];resStats=()=>{throw Error('BOOM-line')};endOpen=()=>{throw Error('BOOM-open')};0`);
   ok(await night(), 'the list and the map throw: the results still come'); await wait(300); await menu('and Main menu leaves'); await E(`[resStats,endOpen]=__o;0`);

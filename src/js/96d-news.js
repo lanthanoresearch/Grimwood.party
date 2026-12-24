@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24q', date: '2026-12-24', title: 'The map', items: [
+    'The end of a night is a real map now: black ink on a worn old sheet, the woods, hills, water, roads and houses where they really are. An X and a blood stain where somebody died, and what happened jotted beside it.',
+    'Push the map about and bring it nearer with a drag, a pinch or the wheel. Double tap brings the night back. Tap somebody to see their way through it, tap again to go to them.'
+  ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
