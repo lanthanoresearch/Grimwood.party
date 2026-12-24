@@ -661,6 +661,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **247.** "make sure that players, it doesn't say tap or whatever. For like a controller, it should say hold this to make them follow you or unfollow you. For touch, it should just say follow or unfollow, and it should light up your button or whatever. Because tap, it's like I was tapping on the screen because that's what it looked like I need to do. So just make sure that's changed. The floors in houses, there's like a random board or something that you can't walk past or something, just laying on the ground or partly in and out. So fix that. Also, the floor seems a bit raised, but I still crawl below the floor so my knees disappear into the ground."
 
+**248.** "make sure the name tags or whatever that you see on people is big enough that you can actually like see it, and then make sure that whenever the person's dead or they're on the ground, you can look at their name tag if they are actually dead. And that way, if you can't see the name tag or whatever, and they were just a bloodied, mangled whatever, you can find the name tag, and maybe it's in the grass or something, different stuff. And make sure that they become physical objects, so like if you step over them, you actually step over them, and you're not just passing right through them. and make sure you hold and handle things naturally, and it's all very good. I know the update did a lot, and I'm not positive about what's changed yet."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
