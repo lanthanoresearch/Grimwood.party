@@ -707,6 +707,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **270.** "make another stat for your person, the warmness or whatever, so that they can go longer in the cold, or maybe not even need a fire at all, depending on what they're wearing or their body mass."
 
+**271.** "also a glitch where the person disappears when they pick up a shotgun, and whenever people ragdoll, they're still folding onto themselves and acting like there's no mass or whatever, and their legs can rest on their chest and in their head and weird stuff."
+
+**272.** "make sure that you can burn if you step into a fire."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

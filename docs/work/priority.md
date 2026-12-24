@@ -6,6 +6,7 @@
    monster is terrified of, heat goggles, gloves, boots, old helmet, better decoy (built, being merged); flare gun and hand
    flares; more things to find, by amount; machete, knife, spear, bat; start with any melee weapon.
    With it: **men and women have different stats** (msgs 134, 249): built (39-stats FEM_B), goes out in this release.
+2·. **Glitches of msg 271, first of all**: a person disappears when they pick up a shotgun; ragdolls fold onto themselves (legs on the chest, in the head), no weight in them.
 2a. ~~Quick fixes, before the weapons go out~~ (msg 247): LIVE Dec 24, 2:40 PM CT: Follow / Unfollow in plain words (touch: the button lights up and says it, no "tap"; controller: Hold …), the board lying in the way in houses, crawling with the knees in the floor.
 2c. **Tags and bodies** (msg 248): worn tags big enough to see; a dead person's tag can always be looked at, and lies in the grass when they were torn apart; bodies are solid: you step over them, never through (on fix/dead, with the blows of msg 226). Holding things naturally: with 3.
 2b. **More games pop-up like the other pop-ups; clothes on the menu and profile person as good as in the game** (msg 246).
@@ -25,6 +26,7 @@
    the roof it falls just there.
 2a''''. **Voices** (msg 268): louder close by, fading with distance, and heard from farther off.
 2a'''''. **Animals** (msg 269): no shimmer or glow on deer and the others; they let you come closer before they run.
+2b'. **Fire burns whoever steps into it** (msg 272; with the fires, S/fires).
 2b. **Months of the year and a real winter** (with a Warmth stat of its own, msg 270: from points, clothes and body mass; warm enough = no fire needed) (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
    The cold shows itself without words and without blood: frost creeping in, breath, shivering (msg 258). Summer has none of it, ever.
