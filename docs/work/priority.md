@@ -1,9 +1,10 @@
 # Priority list (owner message 245: every new wish gets its place here)
 
-1. **Clear screen, fences, roofs, names** (msgs 236, 238-240): built, in its release check.
+1. ~~Clear screen, fences, roofs, names~~ (msgs 236, 238-240): LIVE Dec 24, 1:28 PM CT.
 2. **Things and weapons** (msgs 133, 134, 146, 165, 169, 230, 243, 244): Gatling gun that is really overpowered and that the
    monster is terrified of, heat goggles, gloves, boots, old helmet, better decoy (built, being merged); flare gun and hand
    flares; more things to find, by amount; machete, knife, spear, bat; start with any melee weapon.
+2b. **More games pop-up like the other pop-ups; clothes on the menu and profile person as good as in the game** (msg 246).
 3. **Rifle through arms and body while walking** (msgs 171, 190, 245).
 4. **A monster that gets you anywhere** (msgs 222, 226, 244): silo, roofs, houses; does not hang back.
 5. **Bodies can be struck** (msg 226): built.

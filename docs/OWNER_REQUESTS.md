@@ -657,6 +657,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **245.** "make sure the walking animations do work, because the rifle seems to be cutting into his arms and his body and stuff like that. And whenever I give you stuff like this, you can slot it wherever you need to store it. It doesn't have to be done immediately. I want you to keep the priority list, or update the list with the priority needed."
 
+**246.** "The pop-up for the more games from that pop-up doesn't match like the other pop-ups. It looks wrong in multiple ways. So just kind of fix that. And also fix the way clothing and stuff looks on the guy. It looks great in game, but when it's on the menu or you're looking at the profile, it looks wrong and it clips through stuff and things like that."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
