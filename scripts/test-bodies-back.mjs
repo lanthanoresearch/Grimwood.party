@@ -39,6 +39,11 @@ ok(c.state == 'dead' && c.torn, 'still dead and still in two after coming back')
 ok(d(a.pel, c.pel) < .06, 'hips where they lay (moved ' + d(a.pel, c.pel).toFixed(3) + ' m)');
 ok(d(a.che, c.che) < .06, 'chest where it lay (moved ' + d(a.che, c.che).toFixed(3) + ' m)');
 ok(c.gibs == a.gibs, 'cut limbs still there (' + c.gibs + ')');
+/* dead and watching the others: nothing between the camera and them is cut away (owner message 180) */
+await E(`{const me=G.me;me.lastHow='claw';killH(me,'claw',1);me.deadT=3;CAMV.force=null}0`);
+for (let i = 0; i < 3; i++) await E(`{G.me.deadT=3;T0+=.05;draw(.05)}0`);
+const w = await E(`JSON.stringify({w:watching(),see:!!CAMV.see,near:CAMV.nearR,name:$('spName').textContent,who:CAMV.who!=G.me.id})`).then(JSON.parse);
+ok(w.w && !w.see && w.near < 1.2, 'watching another: nothing is cut away to show them ' + JSON.stringify(w));
 ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(bad ? 'bodies back: ' + bad + ' FAILED' : 'bodies back ok'); process.exit(bad ? 1 : 0);

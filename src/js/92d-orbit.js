@@ -85,7 +85,11 @@ function orbStep(dt, S) {
   if (!OC.hold) { OC.yT += OC.vy * dt; OC.pT = clamp(OC.pT + OC.vp * dt, ORB_DN, OC.up); const q = exp(-4.5 * dt); OC.vy *= q; OC.vp *= q } else { const q = exp(-9 * dt); OC.vy *= q; OC.vp *= q }
   const f = 1 - exp(-13 * dt); OC.y += (OC.yT - OC.y) * f; OC.p += (OC.pT - OC.p) * f; OC.d *= pow(OC.dT / OC.d, 1 - exp(-9 * dt));
   OC.aim = mix3(OC.aim, S.a, 1 - exp(-10 * dt));
-  const v = orbPlace(dt, S.near); if (S.e) orbSee(S); return v;
+  const v = orbPlace(dt, S.near);
+  /* nothing is cut away while the night is on: nobody sees through a tent, a wall or a bush, watching or dead (owner
+     message 180). Only the results, when it is over, clear the way to each body */
+  if (S.e && !(G.phase == 'play' && !G.winner)) orbSee(S);
+  return v;
 }
 /* where it can really stand: pulled in by what is behind it, and over the top of it when there is no room at all */
 function orbPlace(dt, near) {
@@ -100,7 +104,7 @@ function orbPlace(dt, near) {
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
   const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
-  CAMV.hide = null; CAMV.nearR = clamp(OC.c * .72, 1.15, 2.6);
+  CAMV.hide = null; CAMV.nearR = G.phase == 'play' && !G.winner ? 1.15 : clamp(OC.c * .72, 1.15, 2.6);   // (in the night, only leaves at the lens part, as in play)
   return [cam, norm(sub(OC.aim, cam))];
 }
 
