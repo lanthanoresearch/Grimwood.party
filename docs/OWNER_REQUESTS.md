@@ -761,6 +761,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **297.** "For certain public games, make sure it's not unlimited lives, but in general, you want the game to be pretty much no limits. You can just keep coming back and stuff like that. You don't want to ban someone from the public game, so either make it work or avoid games where you might need to keep people dead."
 
+**298.** "Make sure that if people have axes, they can cut down trees. And that includes if a monster's in it. Ooh,"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
