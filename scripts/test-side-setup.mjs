@@ -121,9 +121,10 @@ await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
 ok(await E(`document.activeElement.dataset.v`) == 'hunt', 'arrow keys move along a row', await E(`document.activeElement.outerHTML.slice(0,80)`));
 await p.keyboard.press('Enter'); ok(await E(`SET.mode`) == 'hunt', 'Enter chooses');
 await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sLen', 'down goes to the choice that belongs to the mode', await E(`document.activeElement.parentNode.id`));
+await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sLv', 'then to how hard it is', await E(`document.activeElement.parentNode.id`));
 await E(`padNav(1,0);0`); await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sMap', 'and on to the lands, with a controller too', await E(`document.activeElement.parentNode.id`));
 let seen = await J(`(()=>{const S=new Set();$('sMode').firstElementChild.focus();for(let i=0;i<40;i++){S.add(document.activeElement.parentNode.id);padNav(0,1)}return JSON.stringify([...S])})()`);
-ok(['sMode', 'sLen', 'sMap', 'sAll'].every(i => seen.includes(i)), 'down and down again reaches the rows one after another', seen);
+ok(['sMode', 'sLen', 'sLv', 'sMap', 'sAll'].every(i => seen.includes(i)), 'down and down again reaches the rows one after another', seen);
 /* quick: opening the setup and choosing never hold a frame up (the time in our own code and in laying the page out) */
 const ms = await J(`(()=>{const t=f=>{const a=performance.now();f();$('hostOnly').getBoundingClientRect();return performance.now()-a},L=[];for(let i=0;i<9;i++)L.push(t(()=>$('sMap').querySelector('[data-v="'+i%5+'"]').click()));return JSON.stringify(L.sort((a,b)=>a-b)[0])})()`);
 console.log(`info  a tap on a tile: ${ms.toFixed(1)} ms on this machine`); ok(ms < 40, 'a tap on a tile is quick', ms);

@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="cdc89add895e">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="01d070563dec">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -446,7 +446,7 @@ button:disabled{cursor:default}
  /* the narrowest: colour swatches in even rows of four rather than six and two */
  @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
- .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(178px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(186px,23vw)}
+ .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(198px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(208px,23vw)}
  .spanel h3,#dragHint{display:none}
  .pbar{margin-left:-12px;margin-right:-12px;padding:6px 12px 5px}.pbn{font-size:16px}.pbl{font-size:13px}
  .ready{gap:5px;padding:6px 0 3px}.ready button{min-height:36px;font-size:12.5px;gap:4px;padding:0 2px}.ready svg{width:14px;height:14px}
@@ -3564,7 +3564,7 @@ void main(){
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kf=FD(1500.),kn=sin(vD.x*43.98+sin(vD.y*420.)*.9*kf)*.5*FD(420.)+.5,rw=mix(.5,smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.)),kf);
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}}
- else{/* the monster */int Mm=M;
+ else{/* the monster */int Mm=M;if(Mm==8&&length(vec3(abs(vR.x)-.044,vR.y-2.251,vR.z-.192))>.032)Mm=11;/* only its eyes glow: between a claw or a fang (11) and the skin (0) the numbers run through the eyes' (8), which lit a red band on every one (owner msg 168) */
   if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
   else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
@@ -8177,12 +8177,12 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
  if(cA.a>1.02&&!sky){float pd=min(cA.a-1.,1.);vec2 w=(texture(uNo,P.xz*.9+uTime*vec2(.07,.05)).rg-texture(uNo,P.xz*.9+.37-uTime*vec2(.05,.08)).rg)*(.02+.10*uPud);vec3 q=reflect(r,normalize(vec3(w.x,1.,w.y)));q.y=abs(q.y)+.004;
-  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=.16;
+  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
     out against it as silhouettes */
- if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=1.-uFk;
+ if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=(1.-uFk*(1.-uGf.y*uGf.y))*(1.+1.1*uGf.y*uGf.y)/* (fog is pale: it holds what light there is) */;
   /* the eye does not set itself for the whole picture at once: with a light in your hand the dark ground round it still
      shows (31-weather WX.nb). Dim things are lifted, bright ones hardly, and never past each other */
   c*=1.+(uGf.z*exp(-F*F*.0012)+uGf.w*exp(-F*F*.016))/(1.+lu/.0035);}
@@ -8594,14 +8594,14 @@ function wxApply(cam, dt) {
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
-  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .4 * W.f);
+  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .62 * W.f);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
      little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
-  WX.gf = k * (.062 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd *= 1 + k * (.55 * W.f + .45 * W.r);/* the banks: 31d */
+  WX.gf = k * (.15 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd = env.fd * (1 + k * (.55 * W.f + .45 * W.r)) + k * .062 * smooth(.45, 1, W.f);/* a foggy night: the air itself, from the ground past the treetops, trunks at a dozen steps are ghosts and past thirty there is nothing (owner msg 162) *//* the banks: 31d */
   env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
   /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
      shadows are the moon's) */
@@ -8706,6 +8706,8 @@ const WX_KINDS = {
   over:    [.36, 0, .1, 0, 1],
   windy:   [.86, 0, 0, 0, .2],
   drizzle: [.32, .3, .2, 0, 1],
+  steady:  [.45, .62, .16, 0, 1],
+  haze:    [.12, 0, .84, 0, .55],
   rain:    [.55, .8, .12, 0, 1],
   storm:   [.95, 1, .06, 1, 1],
   fog:     [.07, 0, 1, 0, .55],
@@ -8720,25 +8722,25 @@ const WXN = {
 };
 const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
 
-/* which weather comes when: [kind, seconds] in order */
+/* which weather comes when: [kind, seconds] in order (owner msg 161). A weather that was chosen is there from the first second to
+   the last, only stronger and weaker. Changing: it starts as anything, and either stays or turns into something else about half
+   way or three quarters through; nine nights in ten bring rain, fog or a storm at some point. */
 function wxPlan(r, choice, len) {
-  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], k = clamp(len / 1200, .6, 1.5), out = [];
-  const quiet = () => [pick(['still', 'broken', 'broken', 'over', 'windy']), R(110, 230) * k];
-  const heavy = q => q == 'storm' ? [['over', 35], ['rain', R(45, 80)], ['storm', R(130, 240) * k], ['rain', R(50, 110)]]
-    : q == 'fog' ? [['still', R(30, 60)], ['fog', R(200, 340) * k]]
-    : [['drizzle', R(50, 100)], ['rain', R(130, 270) * k], ['drizzle', R(40, 90)]];
-  let t = 0; const add_ = L => { for (const s of L) { out.push(s); t += s[1] } };
-  if (choice == 1) while (t < len + 300) add_([[pick(['still', 'broken', 'still']), R(120, 260)]]);
-  else if (choice == 2) { add_([['over', 14]]); while (t < len + 300) add_([...heavy('rain'), [pick(['over', 'broken']), R(35, 75)]]) }
-  else if (choice == 3) { add_([['over', 12]]); while (t < len + 300) add_([['rain', R(30, 60)], ['storm', R(150, 280)], ['rain', R(60, 120)]]) }
-  else if (choice == 4) while (t < len + 300) add_([['fog', R(220, 380)], ['still', R(40, 80)]]);
-  else {
-    /* changing: about half the nights have no heavy weather at all; a storm is rare */
-    const q = r(), H = q < .5 ? null : q < .8 ? 'rain' : q < .92 ? 'fog' : 'storm';
-    if (H && r() < .35) add_([[pick(['over', 'windy', 'broken']), R(45, 90)], ...heavy(H)]);
-    else { add_([quiet()]); if (H) add_(heavy(H)) }
-    while (t < len + 300) { add_([quiet()]); if (H && r() < .3) add_(heavy(r() < .7 ? 'rain' : 'fog')) }
-  }
+  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], out = [], end = len + 300;
+  let t = 0; const add_ = (k, s) => { out.push([k, s]); t += s };
+  const fair = () => pick(['still', 'broken', 'broken', 'over', 'windy']);
+  if (choice) { const K = [0, ['still', 'broken'], ['rain', 'steady'], ['storm'], ['fog', 'haze']][choice]; let i = floor(r() * K.length); while (t < end) add_(K[i++ % K.length], R(110, 260)); return out }
+  /* what comes first, and what it turns into */
+  const heavy = no => { const q = r(), k = q < .56 ? 'rain' : q < .9 ? 'fog' : 'storm'; return k == no ? (k == 'rain' ? 'fog' : 'rain') : k };
+  const none = r() < .1, first = none || r() < .4 ? fair() : heavy(), dry = !/rain|fog|storm/.test(first);
+  const then = none ? fair() : dry ? heavy() : r() < .3 ? first : r() < .45 ? fair() : heavy(first);
+  /* (a turn takes about a minute: the wind and the clouds first, then drops, then rain) */
+  const turn = (a, b) => { if (b == 'storm') { if (a != 'rain') add_('rain', R(50, 80)) } else if (a == 'storm' && b != 'rain') add_('rain', 45); else if (b == 'rain' && a != 'storm' || a == 'rain' && b != 'storm') add_('drizzle', R(35, 60)) };
+  const at = len * pick([R(.42, .56), R(.66, .78)]);
+  if (then == first) { while (t < end) add_(first, 240); return out }
+  add_(first, at); turn(first, then);
+  if (WXN.per) { /* an endless night goes round: back to how it began before the table starts again */ add_(then, max(60, len - 110 - t)); turn(then, first); add_(first, end) }
+  else while (t < end) add_(then, 240);
   return out;
 }
 /* the whole night's table */
@@ -8746,12 +8748,12 @@ function wxNight(seed, len, choice) {
   const r = rng(codeSeed(String(seed) + 'weather')), R = (a, b) => a + (b - a) * r();
   const L = min(isFinite(len) && len > 0 ? len : 900, WX_MAX), n = WXN.n = ceil((L + 300) / WXT) + 1, T = WXN.T = new Float32Array(n * WXK);
   WXN.choice = choice; WXN.nowT = null; WXN.per = len > WX_MAX ? L : 0;
-  const P = wxPlan(r, choice, L), at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
+  const P = wxPlan(r, choice, L), wetK = choice == 2 || choice == 3, at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
   WXN.seg = P.map((s, i) => ({k: s[0], a: at[i], b: at[i] + s[1]}));
   /* a kind's value at time t, blended over 2h seconds at each change, led by `lead` seconds: the wind picks up and the
      clouds thicken before the first drops */
   const val = (c, t, lead, h) => { let v = WX_KINDS[P[0][0]][c]; for (let i = 1; i < P.length; i++) { const q = at[i] - lead; if (t < q - h) break; v = lerp(v, WX_KINDS[P[i][0]][c], smooth(q - h, q + h, t)) } return v };
-  const s1 = R(0, 99), dawn = t => WXN.per ? 0 : smooth(L * .925, L * .965, t);
+  const s1 = R(0, 99), dawn = t => WXN.per || wetK/* chosen rain rains to the very end */ ? 0 : smooth(L * .925, L * .965, t);
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK, d = dawn(t), slow = noise1(t / 41 + s1), quick = noise1(t / 13 + s1 * 3);
     T[o] = min(1, val(0, t, 28, 22) * (.8 + .4 * slow)) * (1 - .4 * d);
@@ -8761,7 +8763,7 @@ function wxNight(seed, len, choice) {
     T[o + 5] = max(val(4, t, 46, 18), val(4, t, -26, 18));/* the deck closes before the first drops and opens after the last */
   }
   /* the calm spells: once or twice in most nights, 40-120 s, where it is not raining if there is such a place */
-  WXN.calm = []; const k = r(), nc = k < .1 ? 0 : L > 540 && k > .5 ? 2 : 1;
+  WXN.calm = []; const k = r(), nc = k < .1 || wetK/* (a calm spell would stop it) */ ? 0 : L > 540 && k > .5 ? 2 : 1;
   for (let c = 0; c < nc; c++) {
     let best = null, bs = 1e9;
     for (let j = 0; j < 18; j++) {
@@ -8774,7 +8776,7 @@ function wxNight(seed, len, choice) {
   }
   /* and short silences for no reason at all, so nobody can be sure what a silence means */
   WXN.hush = []; for (let t = R(60, 200); t < L; t += R(140, 420)) WXN.hush.push({a: t, b: t + R(12, 28)});
-  let wet = 0, ph = 0;
+  let wet = smooth(0, .55, T[1])/* (rain that was there before you were) */, ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK; let calm = 0, hush = 0;
     for (const c of WXN.calm) { calm = max(calm, smooth(c.a, c.a + 14, t) * (1 - smooth(c.b - 4, c.b + 12, t))); hush = max(hush, smooth(c.a - 12, c.a + 12, t) * (1 - smooth(c.b, c.b + 22, t))) }
@@ -8861,7 +8863,7 @@ function wxEar(p) {
 /* thunder rolling over right now (0..1) */
 function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const q = t - b.t - b.d / 340; if (q > 0 && q < 5) v = max(v, b.k * smooth(0, .15, q) * (1 - smooth(1.5, 5, q))) } return v }
 /* how far an eye reaches, times its usual reach: fog, and a little in heavy rain */
-function wxSee() { const W = wxAt(); return (1 - .55 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
+function wxSee() { const W = wxAt(); return (1 - .72 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
 /* how well heat shows: rain cools and hides it a little, fog too */
 function wxHeat() { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) }
 /* insects and frogs near a listener: silent in a hush, in rain, and round a monster (0 singing .. 1 silent) */
@@ -13244,6 +13246,8 @@ function emit(type,d){const e={type,...d};G.ev.push(e);fxHook(e)}
 const hunters=()=>G.ents.filter(e=>!e.mon),monsters=()=>G.ents.filter(e=>e.mon),alive=e=>e.state!='dead'&&!e.out;
 /* every number about a person comes from 39-stats */
 const maxLife=e=>e.mon?e.maxLife||MONSTER_STATS.life:heroStatsOf(e).health.total,enMax=e=>e.mon?MONSTER_STATS.stamina:heroStatsOf(e).stamina.total,strOf=e=>e.mon?MONSTER_STATS.strength:heroStatsOf(e).strength.total/100;
+/* what a jump costs, and how much of its speed is left in tired legs: all of it down to half your energy, about half the height when you have just enough */
+const JUMP_EN=16,jumpHv=e=>.7+.3*smooth(.1,.5,e.en/enMax(e));
 function mkHunter(o){const e=mkHunter0(o);e.life=maxLife(e);e.en=enMax(e);return e}
 function mkHunter0(o){return{mon:false,pos:[0,0,0],vel:[0,0,0],yaw:PI,look:PI,pitch:0,ground:true,state:'ok',st:0,anim:null,life:100,en:100,tool:null,lt:{id:G.nid++,k:'torch',fuel:TORCH_T,lit:0},nvg:null,helm:null,limb:[1,1,1,1],wound:[0,0,0,0],brk:[0,0,0,0],belt:1,sleeve:1,hold:[null,null],cut:[0,0,0,0],skin:0,seed:random()*9,crouch:false,gore:0,cd:0,tripT:0,dz:0,rig:new Rig(false),...o}}
 /* how much life the monster has: the host's Monster toughness in game setup (owner msg 93: Weak, Normal around 700, Tough, Ridiculous) */
@@ -13347,7 +13351,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  const fwdM=!I.fp||(wx*sin(e.look)+wz*cos(e.look))>.1;let run=I.run&&want&&fwdM&&!e.crouch&&!e.tired&&!e.use&&!e.aim&&!e.prone&&!(e.stum>.2)&&!(e.bal>.35);if(run){e.en-=dt*(9+(e.tool&&TWO[e.tool.k]?2.5:0)+9*smooth(.15,.75,e.wr||0));if(e.en<=0){e.en=0;e.tired=true;emit('snd',{n:'pant',p:e.pos,id:e.id})}}else e.en=min(enMax(e),e.en+dt*(e.seat?22:want?6:11)*restOf(e));if(e.en>28)e.tired=false;
  let sp=run?heroStatsOf(e).speed.total:(e.prone?.8:e.crouch?1.05:e.aim?1.2:e.tired?1.5:2.0)*paceOf(e);sp*=(e.getup>.35?0:e.getup>0?.5:1)*(e.gdn>0?.08:1)*(1-.6*clamp((e.land||0)-.3,0,1))*(1-.42*clamp(1-e.life/65))*(e.jp>0?.6:1)*wadeMul(e,run);
  const mvY=want?atan2(wx,wz):e.yaw;const vv=hypot(e.vel[0],e.vel[2]);if(I.fp&&!e.act)e.yaw=dampA(e.yaw,e.look,11,dt);else if(want&&!e.aim&&!(e.anim&&e.anim.n!='shot')&&!e.act)e.yaw=dampA(e.yaw,vv>.5?atan2(e.vel[0],e.vel[2]):mvY,vv>.5?6.5:3.6,dt);else if(e.aim||e.anim||abs(wrapA(e.look-e.yaw))>1.05||e.turn){e.turn=abs(wrapA(e.look-e.yaw))>.15;e.yaw=dampA(e.yaw,e.look,e.anim||e.aim?9:4,dt)}
- const pk=e.kind,py=e.pos[1];if(I.jump&&e.ground&&e.en>12&&!e.prone&&!e.seat&&!e.use&&!e.act&&!(e.jp>0)&&!(e.dis>0)&&!(e.getup>0))e.jp=.15;if(e.jp>0){e.jp-=dt;if(e.jp<=0&&e.ground){const hv=1-.25*clamp(1-e.life/60)-.12*max(0,e.fat||0);e.vel[1]=4.9*hv*(1+.35*(sizeOf(e)-1));e.jv=e.vel[1];e.ground=false;e.en-=12;emit('snd',{n:'jump',p:e.pos,id:e.id})}}
+ const pk=e.kind,py=e.pos[1];/* a jump takes energy, and someone panting has none in them: a puff and a dip of the knees (owner msg 156) */if(I.jump&&e.ground&&!e.prone&&!e.seat&&!e.use&&!e.act&&!(e.jp>0)&&!(e.dis>0)&&!(e.getup>0)){if(e.en>=JUMP_EN&&!e.tired)e.jp=.15;else if(!(e.nojT>G.t)){e.nojT=G.t+.9;e.land=max(e.land||0,.22);emit('snd',{n:'pant',p:e.pos,id:e.id})}}if(e.jp>0){e.jp-=dt;if(e.jp<=0&&e.ground){const hv=(1-.25*clamp(1-e.life/60)-.12*max(0,e.fat||0))*jumpHv(e);e.vel[1]=4.9*hv*(1+.35*(sizeOf(e)-1));e.jv=e.vel[1];e.ground=false;e.en=max(0,e.en-JUMP_EN);if(e.en<=0)e.tired=true;emit('snd',{n:'jump',p:e.pos,id:e.id})}}
  /* how quickly you get going (39c-body-sim) */moveBody(e,wx,wz,sp,startOf(e),dt);
  /* coming down: a dip, a catch step, a stumble or a fall, in proportion (42-body) */landShock(e,e.landed);e.landed=0;footingStep(e,pk,e.pos[1]-py,dt);
  /* tripping only ever happens at a run */e.tripT=max(0,e.tripT-dt);if(run&&e.ground&&hypot(e.vel[0],e.vel[2])>4&&e.wL==null/* wading slows you instead (46-water-body) */){const dn=-(e.slopeV||0)/5.5;let p=0;if(e.kind!=pk&&(e.kind=='wood'||e.kind=='rock')&&e.pos[1]-py>.07)p=.13;else if(dn>.42)p=dt*(dn-.36)*.5;if(e.tripT<=0&&random()<p/footingOf(e)){e.tripT=14;e.stum=1;emit('snd',{n:'rustle',p:e.pos,id:e.id});emit('snd',{n:'grunt',p:e.pos,id:e.id});/* a stumble: catch yourself, or not */e.bal=(e.bal||0)+(.5+random()*.62)/footingOf(e);e.balA=atan2(e.vel[0],e.vel[2])}else if(p>.05)e.tripT=max(e.tripT,1.2)}
@@ -13428,8 +13432,8 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  if(m.state=='hold'){monHoldStep(m,I,dt);monCombatStep(m,I,dt);return}
  let wx=I.mx,wz=I.mz;const wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}const want=wl>.1;
  if(m.state=='tree'){/* along the real trunk: 45-climb.js */climbStep(m,I,dt);
-  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.yaw=m.look;m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
- m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
+  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.twT=.4;/* its body twists round in the air (it was the other way round from one frame to the next) */m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
+ if(m.twT>0){m.twT-=dt;m.yaw=wrapA(m.yaw+clamp(wrapA(m.look-m.yaw)*(1-exp(-15*dt)),-13*dt,13*dt))}m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
  if(m.wsw){swimStep(m,I,dt,wx,wz);/* its arms still strike from the water (46c) */monSwimStrike(m,I,dt);return}
  const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run:MONSTER_STATS.walk)*MONSTER_STATS.speedMul*sl*wadeMul(m,run)*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*monAnimMul(m);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
  const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else monTurn(m,m.look,dt);
@@ -19038,8 +19042,8 @@ function huntAI(e, A, I, face, scan) {
     if (dist2(A.hs_.p, e.pos) < 6 || G.t - A.hs_.at > 40) { const a = random() * TAU, r = 10 + random() * 25; A.hs_ = {t: hk.t, p: [hk.p[0] + cos(a) * r, hk.p[1], hk.p[2] + sin(a) * r], at: G.t} }
     p = A.hs_.p;
   } else {
-    if (!A.sw || dist2(A.sw.p, e.pos) < 8 || G.t - A.sw.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.sw = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
-    p = A.sw.p; why = 'sweep';
+    if (!A.hw_ || dist2(A.hw_.p, e.pos) < 8 || G.t - A.hw_.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.hw_ = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
+    p = A.hw_.p; why = 'sweep';
   }
   const d = dist2(p, e.pos), q = d > 12 ? [p[0] + cos(o) * 4, p[1], p[2] + sin(o) * 4] : p;
   A.why = why; go(e, I, [q[0], terrainH(q[0], q[2]), q[2]], d > 35 && e.en > 35, 1.2);
@@ -20362,6 +20366,9 @@ const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
 const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+/* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
+   see, how the camera turns) belongs to the device it was set on (owner msg 149) */
+const SET_ACC=['tut','warn','units','kbl','keys','ply','fp','torch','calm','hear'];
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
 /* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
    character screen, never lost in silence (93-customize wantFeats) */
@@ -20468,11 +20475,11 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}
  /* the short tabs: one column, each option with what it does under its name */
  if(/^(game|display|sound|access|notify|account|voice)$/.test(setTab)){p.dataset.one=1;for(const r of p.querySelectorAll('.sr[data-hint]')){const l=r.querySelector('.srl');if(l&&!l.querySelector('small'))l.append(el('small',null,r.dataset.hint))}}
- if(setTab=='controls'){const dev=S.input=='auto'?DEV:S.input,c=ctlTab||dev;
+ if(setTab=='controls'){const dev=inputNow()=='auto'?DEV:S.input,c=ctlTab||dev;
   /* sub-tabs: what is common to every way of playing, then each one's own setup */
   const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of[['gen','General'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']]){const b=el('button',null,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;drawSet()};sb.append(b)}p.append(sb);
   if(c=='gen'){p.append(
-   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'Auto uses whatever you last touched. The dot in the tabs above shows what you are using now.'),
+   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'For this device only. Auto uses whatever you last touched, and so does any other choice while that thing is not connected.'),
    sldCtl('Look speed',.3,2.5,.05,S.sens,sv(v=>S.sens=v),x=>x.toFixed(1)+'x','How fast the camera turns with a mouse, a finger or a stick.'),
    togCtl('Flip up and down',S.inv,sv(v=>S.inv=v),'Push up to look down, like a flight stick.'),
    togCtl('Hold to run',!S.runToggle,sv(v=>S.runToggle=!v),'On: run while you hold the run button. Off: tap it once to run, again to stop.'),
@@ -20499,9 +20506,13 @@ addEventListener('keydown',e=>{if(!capt)return;e.preventDefault();e.stopImmediat
 const padOf=()=>{try{return[...navigator.getGamepads()].find(g=>g&&g.connected&&g.buttons.length>9)||null}catch(e){return null}};
 const padMap=()=>({...PAD0,...(PLY[S.ply]||PLY.std)[1]});
 const padName=i=>{const g=padOf(),ps=g&&/054c|dualsense|dualshock|playstation/i.test(g.id);return(ps?['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3']:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Press left stick','Press right stick'])[i]||['D-pad up','D-pad down','D-pad left','D-pad right'][i-12]||'?'};
-function setDev(d,force){if(S.input!='auto'&&d!=S.input)return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
+/* 'Play with' can never lock anyone out (owner msg 149: an account set to Controller on the computer left the phone with
+   nothing that worked). The choice counts only while that thing is here, and a finger on the glass always works */
+const devHas=d=>d=='pad'?!!padOf():d=='touch'?TOUCH0||navigator.maxTouchPoints>0:true;
+const inputNow=()=>S.input!='auto'&&devHas(S.input)?S.input:'auto';
+function setDev(d,force){const c=inputNow();if(c!='auto'&&d!=c&&d!='touch')return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
 addEventListener('pointerdown',e=>setDev(e.pointerType=='touch'||e.pointerType=='pen'?'touch':'kb'),true);addEventListener('keydown',e=>{/* a phone's own on-screen keyboard is not a keyboard: Android reports its keys as 'Unidentified' (keyCode 229), and any key typed into a text field on a touch screen stays touch (96h-phone) */if(e.isComposing||e.keyCode==229||e.key=='Unidentified'||DEV=='touch'&&e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;setDev('kb')},true);addEventListener('mousemove',e=>{if(abs(e.movementX)+abs(e.movementY)>6&&!e.sourceCapabilities?.firesTouchEvents&&DEV=='pad')setDev('kb')},true);addEventListener('gamepadconnected',()=>{setDev('pad');toast('Controller connected')});addEventListener('gamepaddisconnected',()=>{if(!padOf())setDev(TOUCH0?'touch':'kb')});
-if(S.input!='auto')setTimeout(()=>setDev(S.input,1),0);
+if(S.input!='auto')setTimeout(()=>{if(inputNow()!='auto')setDev(S.input,1)},0);
 
 /* ===== Effects, camera, input, screens ===== */
 const FX={parts:[],lights:[],shake:0,flash:0};
@@ -20614,7 +20625,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=camFor(e,dt);fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
-  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));post.tir=me.tired?1:smooth(45,5,me.en)*.7;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz,low*.75)*(.25+.75*S.shake);fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */{const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
+  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */{const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
  }catch(x){oops('camera',x);if(!(cam||CAMV.pos)||!(D||CAMV.D))return;cam=cam||CAMV.pos;D=D||CAMV.D}
@@ -21726,7 +21737,7 @@ $('ldR').onclick=()=>reloadIn();
 function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){G.worldCode=code;for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);applyOpts(opt);gearItems(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);amountItems(opt);/* how much of each (39c) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
-function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)){/* a player's monster starts the night with its night sight on (owner, message 84: on by default; Q turns it off) */e.pow=1;e.eye=1}}else{const o=(hi-(nh-1)/2);const x=-4.2-abs(o)*.35-(hi%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);giveStartKit(e,s.opt)}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
+function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)){/* a player's monster starts the night with its night sight on (owner, message 84: on by default; Q turns it off) */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);giveStartKit(e,s.opt)}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
  /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;$('pt').textContent='The night goes on';$('pinfo').textContent=modePause()+' Nothing stops while you are in here.';pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
@@ -22140,7 +22151,16 @@ function startRise() {
     if (rimDist(p[0], p[2]) > -12) sc -= 5;
     if (sc > bs) { bs = sc; best = p }
   }
-  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, live: live.length, shown: 0});
+  /* the way the monster goes off: out of the light, close past the camera and never through it (owner msgs 158, 159); the clearest of a few */
+  let go = null, gs = -1e9;
+  if (mon) {
+    const cy = atan2(best[0] - C[0], best[2] - C[2]);
+    for (const k of [-.5, .5, -.62, .62, -1.1, 1.1, -1.75, 1.75, -2.5, 2.5]) {
+      const f = [sin(cy + k), 0, cos(cy + k)], q = madd(C, f, 13), v = 13 * sweep(add(C, [0, 1.2, 0]), [q[0], terrainH(q[0], q[2]) + 1.2, q[2]], .8) - abs(k) * 1.5 - (rimDist(q[0], q[2]) > -4 ? 30 : 0);
+      if (v > gs) { gs = v; go = f }
+    }
+  }
+  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
   for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
@@ -22160,7 +22180,7 @@ function riseCam(dt) {
   for (const e of s.subj) {
     if (e.mon) {
       if (t > 3.2 && alive(e)) {
-        const away = norm([-1, 0, -.3]), sp = smooth(3.2, 5, t) * 1.6;
+        const away = s.go || norm([-1, 0, -.3]), sp = smooth(3.2, 5, t) * 1.6 * max(.12, cos(wrapA(e.yaw - atan2(away[0], away[2]))));/* (it turns first, then walks) */
         e.vel = mul(away, sp); e.pos = madd(e.pos, e.vel, dt); e.pos[1] = terrainH(e.pos[0], e.pos[2]);
         e.yaw = dampA(e.yaw, atan2(away[0], away[2]), 2, dt); e.look = e.yaw; e.eye = damp(e.eye || 0, 0, 2, dt);
       } else { e.look = dampA(e.look ?? e.yaw, atan2(1, .25), 1.2, dt); e.vel = [0, 0, 0] }
@@ -22177,6 +22197,8 @@ function riseCam(dt) {
   const k = smooth(0, RISEL, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
+  /* and nobody stands in the camera, whoever they are */
+  for (const e of G.ents) { if (!e.pos || e.out) continue; const r = e.mon ? 2.6 : .8, x = cam[0] - e.pos[0], z = cam[2] - e.pos[2], d = hypot(x, z); if (d < r && abs(cam[1] - e.pos[1]) < (e.mon ? 4 : 2.2)) { const q = d > .01 ? 1 / d : 0; cam[0] = e.pos[0] + (q ? x * q : dir[0]) * r; cam[2] = e.pos[2] + (q ? z * q : dir[2]) * r; cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45) } }
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
@@ -22191,7 +22213,7 @@ const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody le
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
-  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they went back into the trees.' : '. Then it went back into the trees.' : two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they were gone.' : '. Then it was gone.' : two ? '. At first light they left.' : '. At first light it left.');
   if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
@@ -22742,23 +22764,28 @@ function custPadTick(dt) {
    The panel beside your person on the character screen. Nothing on that screen says what a thing does (owner message
    108): you change it and watch the numbers here. They come from heroStats (39-stats, 39d-kit-stats), the function the
    game itself plays by, for the person as they are this moment, so they move while a slider moves.
-   What a change did is marked at the end of its line for a moment: a tick for better or a cross for worse, the amount
-   with its sign, and the piece of the bar it gained or lost. A mark always says exactly the difference between the two
-   numbers shown. While a slider is held the marks count from where it was picked up, so they grow and shrink calmly
-   with it and never blink; a pick is measured against what was there before it.
+   Every line that is not average is marked at its end, all the time: a tick for better or a cross for worse, the amount
+   with its sign, and the piece of the bar. The marks always count from the same person (BASE_AP: an average body, no
+   points moved, nothing special on), never from the choice before, so two choices can be told apart by looking (owner
+   message 149). What you hold or carry has no numbers here: they never change, and they are not yours.
    Nothing here changes its height or its place (scripts/test-cust-still.mjs), and every line is always in sight
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
+/* the person themselves: with what they wear on their head, and nothing in their hands */
+const kitOfYou = ap => ['none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : [])];
+/* what every mark counts from: a plain average person */
+const BASE_AP = cleanAp({});
+const NOT_YOU = {hit: 1, far: 1, shot: 1, range: 1, mag: 1, from: 1, glow: 1, lure: 1, ties: 1, tie: 1};
+const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in && !NOT_YOU[s.k]);
 const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
-/* the order on the panel: your body, your head, then how you are found, then your things. A stat not named here comes
-   last; one that is told by another line (39-stats 'in') is not shown */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard', 'hit', 'far', 'shot', 'range', 'mag', 'from', 'glow', 'lure', 'ties', 'tie'];
+/* the order on the panel: your body, your head, then how you are found. A stat not named here comes last; one that is
+   told by another line (39-stats 'in') is not shown */
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
 const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160, hide: 160};
 const statTop = s => s.top || STAT_TOP[s.k] || (s.k == 'guard' ? 60 : 140);
 const statLower = s => !!(s.lo || STAT_LOWER_BETTER[s.k]);
-/* a hit runs from a slap to an axe: its bar is drawn by the root, so the small ones differ too */
-const statShare = (s, v) => clamp(s.k == 'hit' ? sqrt(max(0, v) / statTop(s)) : v / statTop(s), 0, 1);
+const statShare = (s, v) => clamp(v / statTop(s), 0, 1);
 /* a stat as it is shown: the number, rounded as it is written, and its unit */
 function statShown(s, v) {
   const [x, u] = statVal(s, v), t = statNum(s, x);
@@ -22767,11 +22794,12 @@ function statShown(s, v) {
 /* with its decimals only where they tell something: 8.2 ft, but 230 ft; 5.5 min, but 5 min. A speed always keeps its
    one, so it does not jump about while a slider moves */
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
-/* now: what is shown; base: what the marks count from; held: a finger on a slider; slide: the slider being moved */
-const STP = {now: null, base: null, held: false, slide: null, settle: 0, fade: 0, tidy: 0, rows: null};
+/* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
+   held: a finger on a slider */
+const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
 const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 6 6M8 2 2 8"/>'};
 /* a fresh start, nothing marked (the screen opens) */
-function statsReset() { clearTimeout(STP.settle); clearTimeout(STP.fade); STP.now = STP.base = STP.slide = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
+function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
@@ -22805,13 +22833,13 @@ function statsTidy() {
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = heroStats(ME.ap, kitOfAp(ME.ap)).list.filter(s => !s.in), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = yourStats(ME.ap), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
   const prev = STP.now, changed = prev && L.some(s => prev[s.k] && statShown(s, s.total).t != statShown(s, prev[s.k].total).t);
-  /* a new choice counts from just before it; a slider from where it was picked up (statsSlide has set that) */
-  if (changed && !STP.slide) STP.base = prev;
+  if (!STP.base) { STP.base = {}; for (const s of yourStats(BASE_AP)) STP.base[s.k] = s }
+  if (changed && !STP.from) STP.from = prev;
   STP.now = P;
   for (const s of L) {
     const o = STP.rows[s.k], v = statShown(s, s.total), was = STP.base && STP.base[s.k] ? STP.base[s.k].total : s.total, w = statShown(s, was);
@@ -22825,35 +22853,30 @@ function statsUI() {
   }
   if (changed) statsLater();
 }
-/* once nothing has changed for a moment and no finger is on a slider: say it, and a little later clear the marks */
+/* once nothing has changed for a moment and no finger is on a slider: say what it did */
 function statsLater() {
-  clearTimeout(STP.settle); clearTimeout(STP.fade);
+  clearTimeout(STP.settle);
   if (STP.held) return;
-  STP.settle = setTimeout(() => {
-    statsSay(); STP.slide = null;
-    STP.fade = setTimeout(() => { STP.base = STP.now; statsUI() }, 2200);
-  }, 600);
+  STP.settle = setTimeout(() => { statsSay(); STP.from = null }, 600);
 }
 /* for a screen reader, once per change and never on every step of a drag: the few biggest changes, "Run speed 12.7 mph,
    up 0.4" */
 function statsSay() {
-  if (!STP.base || !STP.now) return;
+  if (!STP.from || !STP.now) return;
   const D = [];
   for (const k in STP.now) {
-    const s = STP.now[k], z = STP.base[k]; if (!z) continue;
+    const s = STP.now[k], z = STP.from[k]; if (!z) continue;
     const v = statShown(s, s.total), dv = +(v.n - statShown(s, z.total).n).toFixed(s.fmt);
     if (dv) D.push([abs(statShare(s, s.total) - statShare(s, z.total)), s.name + ' ' + v.t + v.u + ', ' + (dv > 0 ? 'up ' : 'down ') + statNum(s, abs(dv))]);
   }
   D.sort((a, b) => b[0] - a[0]);
   $('sSay').textContent = D.slice(0, 4).map(x => x[1]).join('. ') + (D.length > 4 ? '. And ' + (D.length - 4) + ' more.' : D.length ? '.' : '');
 }
-/* sliders: these run before the slider's own handler (capture), so the marks know where it was when it was picked up */
+/* while a finger is on a slider nothing is said */
 {
-  const body = $('cbody'), slider = e => e.target.matches && e.target.matches('input[type=range]') ? e.target : null;
-  const start = i => { STP.slide = i; STP.base = STP.now };
-  body.addEventListener('pointerdown', e => { const i = slider(e); if (i) { clearTimeout(STP.settle); clearTimeout(STP.fade); STP.held = true; start(i) } }, true);
-  body.addEventListener('input', e => { const i = slider(e); if (i && STP.slide != i) start(i) }, true);
-  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; statsLater() } });
+  const body = $('cbody');
+  body.addEventListener('pointerdown', e => { if (e.target.matches && e.target.matches('input[type=range]')) { clearTimeout(STP.settle); STP.held = true } }, true);
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; if (STP.from) statsLater() } });
 }
 /* ===== Play: create a game, join with a code, open games, or alone =====
    A game gets its four-character code from the server when it is created and keeps it for its whole
@@ -24757,7 +24780,7 @@ function meFrom(me) {
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
   if (me.ap) ME.ap = cleanAp(me.ap);
-  if (me.set && typeof me.set == 'object') { for (const k in SET0) if (k != 'q' && typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
+  if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
   store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);
@@ -24849,7 +24872,7 @@ function signedIn(m) {
   const nm = cleanName(m.me.name) || 'your account';
   const btns = [['Done', 'big']];
   if (prev && prev.id != m.me.id) btns.unshift(['Remove the other one', 'txt', () => { accForget(prev) }]);
-  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name, look and settings are on this device now.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
+  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name and person are on this device now. Screen, sound and controls are this device\'s own.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
   accRedraw();
 }
 /* switch to another account this device has used */
@@ -25468,7 +25491,7 @@ function linkRun() {
   const fc = String(o.friend || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (fc.length == 6) { if (fc == ME.fc) toast('That is your own friend link. Send it to a friend.', 4); else acct('look', {fc}) }
   const sc = String(o.signin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name, look and settings. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
+  if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name and person. Screen, sound and controls stay this device\'s own. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
   if (o.facc) { const r = FR.rin.find(r => r.id == o.facc); if (r) frAnswer(r, true); else frOpen() }
   else if (o.fr) frOpen();
 }
@@ -27440,7 +27463,7 @@ function chatSend(text) {
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
@@ -27900,7 +27923,7 @@ Net.on.dm = m => {
   if (m.op == 'msg') { dmGot(m); return }
   if (m.op == 'send') {
     for (const id in DM.T) { const l = DM.T[id].find(l => l.n == m.n && l.me); if (!l) continue;
-      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'fast' ? 'Slow down a little.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
+      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
       dmSave(id); }
     chatChanged(); return;
   }
@@ -27918,6 +27941,24 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23m', date: '2026-12-23', title: 'Weather you can count on', items: [
+    'Pick rain, a storm or fog and it is there from the first second to the last.',
+    'Changing weather starts as anything and may turn half way through. Most nights bring rain, fog or a storm.',
+    'Fog is real fog now: past a few trees there is nothing. The monster sees less in it too.',
+    'After you die you see your own body clearly, without the blur and the swaying.',
+    'With its sight on, only the eyes of the monster glow now, not its claws.',
+    'Fixed: in Hunt the monster, a teammate who had followed you could stand still for the rest of the night.',
+    'You stand somewhere else in the line every night.',
+    'The same chat message again and again stays unsent.'
+  ]},
+  {id: '2026-12-23l', date: '2026-12-23', title: 'Your phone and your computer, each their own way', items: [
+    'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
+    'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',
+    'Your stats always count from an average person, so you can see at a glance which choice is better.',
+    'Only your own stats are shown, without numbers for guns, lights and bandages.',
+    'Jumping takes energy. Tired legs jump low, and nobody jumps while panting.',
+    'At the end of a night the monster walks off past the camera, not through it.'
+  ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',
     'The monster has its own part of game setup: who plays it, how strong it is, when it wakes and if it sees heat.',
@@ -29753,7 +29794,7 @@ const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="no
   R.innerHTML = '<div class="phm" id="phM"><div class="phb" id="phB"><canvas class="phv" id="phV" aria-hidden="true"></canvas><i class="phled"></i>' +
     '<div class="phs" id="phS"><div class="phst"><i class="phsig" id="phSig"><b></b><b></b><b></b><b></b></i><span class="phop">GRIMNET</span><span id="phClk">21:00</span><i class="phbat"><b></b><b></b></i></div>' +
     '<div class="phh" id="phH">Messages</div><button type="button" class="phw" id="phW" hidden></button><div class="phl" id="phL" role="log" aria-live="polite" aria-label="Game chat"></div><ol class="phq" id="phQ" hidden></ol>' +
-    '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea><span class="phn" id="phN"></span></form>' +
+    '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea></form>' +
     '<div class="phsk"><button type="button" id="phK1">Back</button><button type="button" id="phK2">Write</button></div>' + PH_CRACK + '<i class="phgl"></i></div>' +
     '</div></div>';
   /* just before the touch controls, lifted (z-index) over them (social3-phone.css) */
@@ -29868,7 +29909,6 @@ function phDraw() {
   const typing = PH.st == 'type', v = $('phI').value;
   $('phC').classList.toggle('on', typing);
   $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
-  $('phN').textContent = typing ? Array.from(v).length + '/' + CHAT_MAX : '';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
   $('phK1').textContent = pn(1) + (th ? 'Back' : 'Close');
