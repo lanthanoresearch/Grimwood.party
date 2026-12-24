@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="cb2d4bf8e75f">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="afeeaa41f546">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -12339,25 +12339,26 @@ function wilRun(g, an, from, w, hot) {
 }
 /* when nobody has seen a kind for a while it wanders in again, out of sight, near where people are */
 function wilArrive(E, dt) {
-  const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
+  /* near somebody who is really playing, the creature too (it startles them); near a helper only when nobody else is out */
+  const T = G.t, P = E.filter(e => !e.ai), H = P.length ? P : E.filter(e => !e.mon); if (!H.length) return;
   const i = WIL.ev++ % WILS.length, k = WILS[i].k, g = WIL.g[i]; if (T < WIL.arr[i]) return;
-  if (g) { let d = 1e9; const S = wilStop(g, wilClock(g, T)); for (const h of H) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z)); if (d < (k == 'deer' ? 150 : 90) || T - g.t < 30) return }
+  if (g) { let d = 1e9; const S = wilStop(g, wilClock(g, T)); for (const h of H) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z)); if (d < (k == 'deer' ? 105 : 75) || T - g.t < 30) return }
   const h = H[floor(random() * H.length)], v = hypot(h.vel[0], h.vel[2]), a0 = v > .5 ? atan2(h.vel[0], h.vel[2]) : random() * TAU, C = wilCast(i);
-  const [r0, r1, keep] = k == 'deer' ? [78, 118, 66] : k == 'fox' ? [42, 60, 38] : k == 'rabbit' ? [20, 38, 17] : [26, 70, 25];
+  const [r0, r1, keep] = k == 'deer' ? [46, 82, 42] : k == 'fox' ? [32, 52, 29] : k == 'rabbit' ? [20, 38, 17] : [26, 70, 25];
   WIL.arr[i] = T + 3;
   for (let q = 0; q < 6; q++) {
     let x, z;
     if (k == 'coon') { let b = null, bd = 1e9; for (const r of REGL) if (r.S || r.t == 'camp') { const d = hypot(r.x - h.pos[0], r.z - h.pos[2]); if (d < bd) { bd = d; b = r } } if (!b || bd > 130) return; const a = random() * TAU, l = 10 + random() * 5; x = b.x + sin(a) * l; z = b.z + cos(a) * l }
-    else { const a = a0 + (random() - .5) * (v > .5 ? 2.2 : 6.2), l = lerp(r0, r1, random()); x = h.pos[0] + sin(a) * l; z = h.pos[2] + cos(a) * l }
+    else { const a = a0 + (random() - .5) * (v > .5 ? 2.2 : 6.2), l = lerp(r0, r1, random()) + (h.mon ? 14 : 0); x = h.pos[0] + sin(a) * l; z = h.pos[2] + cos(a) * l }
     x = wilQ(x); z = wilQ(z);
     if (!wilOk(x, z, .7) || rimDist(x, z) > -40) continue;
     let ok = true; const y = terrainH(x, z) + .6;
-    for (const e of E) { const d = hypot(e.pos[0] - x, e.pos[2] - z); if (d < (e.mon ? 60 : keep) || (!e.mon && k != 'rabbit' && d < 100 && los([e.pos[0], e.pos[1] + 1.6, e.pos[2]], [x, y, z]))) { ok = false; break } }
+    for (const e of E) { const d = hypot(e.pos[0] - x, e.pos[2] - z); if (d < (e.mon ? e.ai ? 60 : max(48, keep) : keep) || (!(e.mon && e.ai) && k != 'rabbit' && d < 100 && los([e.pos[0], e.pos[1] + 1.6, e.pos[2]], [x, y, z]))) { ok = false; break } }
     if (!ok) continue;
     const X = []; C.forEach((c, b) => { for (let m = 0; m < 14; m++) { const e = b * 2.4 + m * .9, l = b ? 2.6 + m * .35 : 0, u = x + sin(e) * l, w = z + cos(e) * l; if (wilOk(u, w, .5) && !X.some((p, j) => !(j & 1) && hypot(p / 10 - u, X[j + 1] / 10 - w) < 1.9)) { X.push(round(u * 10), round(w * 10)); return } } });
     /* the fox crosses in front of them; deer drift past, not straight at them */
     const to = atan2(h.pos[0] - x, h.pos[2] - z), d = to + (k == 'fox' ? .62 : k == 'deer' ? .75 : 1.2) * (random() < .5 ? 1 : -1);
-    WIL.arr[i] = T + (k == 'deer' ? 80 + random() * 80 : k == 'fox' ? 110 + random() * 120 : k == 'rabbit' ? 45 + random() * 70 : 60 + random() * 60);
+    WIL.arr[i] = T + (k == 'deer' ? 60 + random() * 80 : k == 'fox' ? 70 + random() * 100 : k == 'rabbit' ? 45 + random() * 70 : 60 + random() * 60);
     return wilSay(i, {n: (g ? g.n : 0) + 1, t: r2(T), x: X, d: round(wrapA(d) * 100), m: k == 'deer' || k == 'fox' ? 2 : 0, dl: 0, tf: 0, D: 0, w: -1});
   }
 }
@@ -22938,7 +22939,7 @@ function camFor(e,dt){const m=e.mon,y=IN.yaw,p=IN.pitch;const D=norm([sin(y)*cos
 const stance=()=>{const h=IN.d.crouch&&performance.now()-(IN.ct||0)>260;return min(2,(IN.st||0)+(h?1:0))};
 function crDown(){IN.ct=performance.now();IN.d.crouch=1}function crUp(){if(IN.d.crouch&&performance.now()-IN.ct<=260)IN.st=((IN.st||0)+1)%3;IN.d.crouch=0}
 function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&(k.crouch||IN.cr)?1:0;if(I.jump&&IN.st&&!e.mon){IN.st=0;I.jump=0}I.use=k.act?1:0;if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);I.th=torchInput(e);I.fp=S.fp&&!e.mon?1:0;
- const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:madd(O,D,20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:eyeY(e,1.45),0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D;/* its second button: grab (F, Aim with empty hands, the touch Grab button); attack held winds up the smash (46c) */if(I.f){I.grab=1;I.f=0}I.gh=IN.d.grab||k.light?1:0;I.ah=IN.d.atkh?1:0}
+ const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:madd(O,D,20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:eyeY(e,1.45),0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D;/* its second button: grab (F, Aim with empty hands, the touch Grab button); attack held winds up the smash (46c) */if(I.f){I.grab=1;I.f=0}I.gh=IN.d.grab||k.light?1:0;I.ah=IN.d.atkh?1:0;if(monTurned(e,I.yaw)){I.yaw=e.yaw;I.pitch=0}}
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
@@ -23188,11 +23189,26 @@ function throwAimDown() {
 }
 function throwAimUp() { IN.d.grab = 0; if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
 const throwAiming = e => !!(IN.thw && IN.rmb && (e.tool || e.mon && e.state == 'hold'));
+/* The creature walking or running one way while the camera looks another (toward the screen, or off to a side) faces
+   where it goes. Its blows go where it faces then, not behind its back to the middle of the screen, and the dot goes
+   with them (owner message 180). Circling round someone it looks at, it still goes for them. Standing, it turns round
+   to the aim by itself; a throw is always aimed by the camera. A blow keeps the way it was started with.
+   (Two angles, so it does not flicker between the two at the edge.) */
+const MTURN = {on: 0};
+function monTurned(e, aimYaw) {
+  if (!e.mon || S.fp || throwAiming(e) || e.state == 'hold') return MTURN.on = 0;
+  if (e.anim && (e.anim.n == 'claw' || e.anim.n == 'grab' || e.anim.n == 'slam' || e.anim.n == 'bash')) return MTURN.on;
+  if (hypot(e.vel[0], e.vel[2]) < .9) return MTURN.on = 0;
+  const off = abs(wrapA(e.yaw - aimYaw));
+  if (off < (MTURN.on ? .8 : 1.05)) return MTURN.on = 0;
+  return MTURN.on = off < 2.2 && monTarget(e, MA.range, MA.cone, aimYaw) ? 0 : 1;
+}
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
   if (S.fp && !e.mon) return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
   const D = CAMV.D || aimDir(e), O = CAMV.pos, tg = e.mon ? monAimAt(e, O, D) : madd(O, D, 20), eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : 1.45, 0]), v = sub(tg, eye);
   const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
+  if (monTurned(e, y)) return [sin(e.yaw), 0, cos(e.yaw)];
   return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
 }
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
@@ -31236,6 +31252,10 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
+    'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',
+    'Deer and foxes come nearer now and then, to hunters and to the monster.'
+  ]},
   {id: '2026-12-23p', date: '2026-12-23', title: 'Rejoining, bodies and ammunition', items: [
     'Coming back to a night leaves everyone who has fallen lying exactly where they were, and cut limbs where they dropped.',
     'A body torn in two no longer grows a spare hand.',
