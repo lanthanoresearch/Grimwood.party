@@ -653,6 +653,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **243.** "Just go ahead and add the weapons I've wanted and different things, like add what would work. If there's any glitches or whatever, you can fix them, but I'd really like the stuff that I've wanted added, because I've been waiting for a long time."
 
+**244.** "Make sure the Gatling gun is actually overpowered. Like, don't make the bullets do way less damage. It should be comparable or even more powerful than the revolver, and the monster should be absolutely terrified of it. Make sure the monster's smarter too. I got up on a silo and it ended up not being able to get me and stuff, so you need to make sure, like, different things, it can actually accomplish stuff, and make sure that if it stands on the roof caves in and will collapse. Just make sure that it can get you no matter where you go. It's not a stupid AI."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
