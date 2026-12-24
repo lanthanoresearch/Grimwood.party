@@ -263,7 +263,7 @@ if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!EN.R || !
   $('enB').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>Map</span>'; }
 const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'look' || EN.mode == 'fly') && EN.at >= 0;
 /* (something of the menus over the results takes the keys itself: a profile, a question, the chat) */
-const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
+const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'more', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
 addEventListener('keydown', e => {
   if (!endLooking() || !endFree_() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
   const c = e.code, n = c == 'ArrowRight' || c == S.keys.right ? 1 : c == 'ArrowLeft' || c == S.keys.left ? -1 : 0, z = c == 'ArrowUp' || c == S.keys.fwd ? .86 : c == 'ArrowDown' || c == S.keys.back ? 1.16 : 0;

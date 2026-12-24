@@ -8,7 +8,7 @@
 /* something is over the game that needs the cursor */
 function uiBlocked() {
   if (typeof DLG != 'undefined' && DLG.on) return true;
-  for (const id of ['how', 'pause', 'set', 'adv', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line', 'chP']) {
+  for (const id of ['how', 'pause', 'set', 'adv', 'more', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line', 'chP']) {
     const e = $(id); if (e && !e.hidden) return true;
   }
   const u = $('upd'); if (u && !u.hidden && !u.classList.contains('banner')) return true;
@@ -23,7 +23,7 @@ function freePtr() {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && uiBlocked()) freePtr() });
 
 /* arrow keys inside dialogs and small screens: the same spatial focus moves as the controller's D-pad (padNav) */
-const NAV_ROOTS = ['dlg', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line', 'adv', 'lobby'];
+const NAV_ROOTS = ['dlg', 'more', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line', 'adv', 'lobby'];
 addEventListener('keydown', e => {
   if (!/^Arrow/.test(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target;
