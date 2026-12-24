@@ -11,6 +11,10 @@ play most, then new things.** Published in small batches; several jobs run side 
   strike (218: fix/grudge); touch buttons, staying sideways, voice key (210, 212, 213: fix/touch); rain (210: fix/rain); torn
   bodies (215: fix/torn); every control on every device (210, 217: fix/inputs); sections of the setup screen, then Create game
   first (210, 217: fix/create); more games by LanTHANZero (219 to 221: fix/more); under 18 (182, 183: fix/young, reviewed).
+- New, before the after-that list (222, 223): the frozen end page first; one paper map for the hands and the end, X marks and
+  blood stains only at the end (fix/inkmap); running along and down slopes (ankle, sliding, falling headlong, better footing
+  helps); houses break only by force and when the monster is there; deep wells with water; everything sits on the slope;
+  climbing over fences; endurance points that are felt; a monster that does not hang back. Causes are being looked for.
 - After that: monster attacks and kills, looks and hands, clothes and gear, sounds, smarter helpers; caves (fix/caves, half
   built), more buildings, the second monster, rescue and endings, seasons, legendary finds.
 
