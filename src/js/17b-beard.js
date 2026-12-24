@@ -37,7 +37,7 @@ function* growBeard(A, B, H, HF, bd, {rnd, few, grow, strands}) {
   /* the locks of a long beard: where each hangs from and where its point is */
   const locks = []; if (long) for (let i = 0; i < 34; i++) {
     const t = (i + .5 + (rnd() - .5) * .9) / 34 * 2 - 1, x = t * .052, dep = rnd(), mid = 1 - pow(abs(t), 1.7);
-    locks.push({x, dep, tip: [x * .46 + (rnd() - .5) * .010, chinY - .020 - (.016 + .062 * mid) * (.72 + .5 * rnd()), chinZ - .004 - .020 * dep - .16 * abs(x)], ph: rnd() * 6});
+    locks.push({x, dep, tip: [x * .46 + (rnd() - .5) * .010, chinY - (A.sc ? .008 : .020) - (.016 + .062 * mid) * (A.sc ? .3 : 1) /* (tucked into a scarf) */ * (.72 + .5 * rnd()), chinZ - .004 - .020 * dep - .16 * abs(x)], ph: rnd() * 6});
   }
   let lap = 0;
   const tang = (v, m) => { const t = sub(v, mul(m, dot(v, m))); return len(t) > .05 ? norm(t) : norm(v) };

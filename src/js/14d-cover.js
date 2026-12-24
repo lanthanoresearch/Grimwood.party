@@ -71,7 +71,7 @@ function* coverGen(F, under, fine) {
 
 /* ---------- hats, hoods and masks ----------
    What each of them covers of the head, and the cloth that covers it: 14e-headwrap (wrapSets). */
-const headKey = A => [A.f | 0, A.hat | 0, ghHood(A) ? 1 : 0, faceClothKey(A)].join();
+const headKey = A => [A.f | 0, A.hat | 0, ghHood(A) ? 1 : (A.hat | 0) == 3 && A.sc ? 2 : 0, faceClothKey(A)].join();
 const hasHeadKit = A => (A.f | 0) > 0 || (A.hat | 0) > 0;
 /* kitWarp the other way: from the head to where its parts were shaped */
 function kitUnwarp(x, y, z) {

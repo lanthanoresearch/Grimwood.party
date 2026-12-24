@@ -182,6 +182,8 @@ function* clothFieldOf(F, k, tuck) {
   const E = Float32Array.from(R); for (let j = 0; j < FC.NS; j++) for (let q = 0; q < FC.NA; q++) { const s = FC.s0 + j * FC.ds, a = q / FC.NA * TAU, e = bellAt(abs(a > PI ? a - TAU : a) - 1.62, .22) * bellAt(s - 1.655, .032); E[j * FC.NA + q] += .016 * e }
   return c[k] = yield* clothField(E, {over: (a, s) => s > 1.54 ? .9 : .3, hang: (a, s) => .10, soft: 7, off: .0085});
 }
+/* the same under a hat or a ghillie suit's hood */
+const pressOf = (A, a, s) => ghHood(A) ? max(smooth(1.735, 1.755, s), smooth(1.3, 1.55, abs(a))) : hatPress(A.hat | 0, a, s);
 /* under a hat the cloth lies flat on the head: 1 well above the hat's lower edge, 0 below it */
 const hatPress = (ht, a, s) => { const w = HAT_WR[ht]; if (!w) return 0; const y = kitMap([0, w - .014 * smooth(.5, 1.4, abs(a)), 0])[1], e = HUMLAND.eyeY; return smooth(-.004, .012, s - (y > e ? e + (y - e) * .9 : y)) };
 const bellAt = (x, w) => exp(-x * x / (w * w));
@@ -248,30 +250,30 @@ function* balaclavaMesh(o, F, C, A, fine) {
 /* ---------- sack ---------- */
 const ROPE_Y = a => 1.513 + .006 * sin(a * 1 + .6) + .007 * (1 - cos(a)) * .5;
 function* sackMesh(o, F, C, A, fine, tuck) {
-  const NU = fine ? 112 : 44, NV = fine ? 60 : 26, s1 = FC.y + FC.k * PI / 2, R = F.fcR, hat = HAT_COVERS[A.hat | 0], end = a => (tuck ? ROPE_Y(a) - .008 : 1.468 + .012 * sin(a * 3 + 1) + .008 * sin(a * 7)) + .012 * (1 - cos(a)) * .5;
+  const NU = fine ? 112 : 44, NV = fine ? 60 : 26, s1 = FC.y + FC.k * PI / 2, R = F.fcR, hat = HAT_COVERS[A.hat | 0], end = a => (tuck ? ROPE_Y(a) - .008 + ((A.hat | 0) == 3 ? .035 * (1 - cos(a)) : 0) : 1.468 + .012 * sin(a * 3 + 1) + .008 * sin(a * 7)) + .012 * (1 - cos(a)) * .5;
   const lift = (a, s) => {
     const y0 = ROPE_Y(a), w = n3(sin(a) * 1.7 + 4, cos(a) * 1.7 + 8, s * 7), w2 = n3(sin(a) * 4 + 1, cos(a) * 4 + 2, s * 16);
     /* the two corners of the bag, one flopped over; big soft folds between what it rests on; pulled in under the rope, the
        folds deepening toward it, and flaring out below */
     const lo = smooth(1.70, 1.58, s), dr = lo * smooth(1.50, 1.56, s) * (sin(a * 9 + 3 * w + 1) + .5 * sin(a * 17 + 6 * w2));
-    const cor = .030 * bellAt(abs(a) - (a > 0 ? 1.45 : 1.6), .42) * bellAt(s - (a > 0 ? 1.785 : 1.772), .022) * (hat ? 0 : 1), big = (.0085 * (w - .5) * 2 + .0028 * (w2 - .5) * 2) * smooth(.0, .06, hypot(a, (s - 1.673) * 9) - .30) + .0042 * dr;
+    const cor = .030 * bellAt(abs(a) - (a > 0 ? 1.45 : 1.6), .42) * bellAt(s - (a > 0 ? 1.785 : 1.772), .022) * (hat || tuck == 2 ? 0 : 1), big = (.0085 * (w - .5) * 2 + .0028 * (w2 - .5) * 2) * smooth(.0, .06, hypot(a, (s - 1.673) * 9) - .30) + .0042 * dr;
     const g = smooth(.105, .012, s - y0) * smooth(-.05, -.004, s - y0), pl = sin(a * 13 + 2.2 * w + sin(a * 3) * 1.4) * .6 + sin(a * 23 + 5 * w2) * .4, neck = fcAt(R, a, y0) + .0065, own = fcAt(C, a, s);
     let r = own + cor + big; const near = smooth(.052, .004, abs(s - y0) * (s < y0 ? 1.25 : 1));
     r = lerp(r, max(neck, s < y0 ? neck + (y0 - s) * 1.05 : neck), s < y0 ? 1 : near) + pl * .0052 * g * smooth(0, .010, abs(s - y0)) + (s < y0 ? pl * .005 * smooth(0, .03, y0 - s) : 0);
-    return lerp(max(r, fcAt(R, a, s) + .004), fcAt(R, a, s) + .0025, hatPress(A.hat | 0, a, s)) - own;
+    return lerp(max(r, fcAt(R, a, s) + .004), fcAt(R, a, s) + .0025, pressOf(A, a, s)) - own;
   };
   yield* clothSheet(o, F, C, {NU, NV, round: 1, mat: 27, th: .0016, lipT: 0, cover: (u, v) => !hat || v > .2, at: (u, v) => {
     const a = u * TAU, a_ = a > PI ? a - TAU : a, s = lerp(s1 - .0005, end(a_), v); return [a_, s, lift(a_, s), .25 * smooth(1.50, 1.47, s)];
   }, d: (a, s) => [clamp((s - end(a)) / .02), .5]});
   yield;
-  /* the rope: twice round the neck, tied in front at one side, two ends hanging */
-  for (const [dy, r0] of [[0, 0], [.0072, .0008]]) {
+  /* the rope: twice round the neck, tied in front at one side, two ends hanging (none under a hood: it lay outside it) */
+  if ((A.hat | 0) != 3) { for (const [dy, r0] of [[0, 0], [.0072, .0008]]) {
     const n = fine ? 60 : 28, pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU - PI, y = ROPE_Y(a) + dy + .0015 * sin(a * 2 + dy * 900); pts.push(fcPos(a, y, fcAt(R, a, ROPE_Y(a)) + .0085 + r0)) }
     cordOn(o, pts, .0042, {mat: 27, closed: 1, seg: fine ? 7 : 4, d0: 1});
   }
   const ka = .5, kp = fcPos(ka, ROPE_Y(ka) + .003, fcAt(R, ka, ROPE_Y(ka)) + .0135);
   for (const [s, L] of [[-1, .055], [1, .072]]) { const pts = [], n = fine ? 8 : 5; for (let i = 0; i < n; i++) { const t = i / (n - 1); pts.push(add(kp, [s * (.004 + .018 * t), -L * t + .006 * sin(t * 3), .004 + .016 * t - .010 * t * t])) } cordOn(o, pts, t => .0036 * (1 - .25 * t), {mat: 27, seg: fine ? 6 : 4, d0: 1, tip: .1}) }
-  cordOn(o, [add(kp, [-.009, .004, 0]), add(kp, [-.003, .001, .004]), add(kp, [.003, -.001, .004]), add(kp, [.009, .003, 0])], t => .0066 - .005 * abs(t - .5), {mat: 27, seg: fine ? 7 : 5, d0: 1});
+  cordOn(o, [add(kp, [-.009, .004, 0]), add(kp, [-.003, .001, .004]), add(kp, [.003, -.001, .004]), add(kp, [.009, .003, 0])], t => .0066 - .005 * abs(t - .5), {mat: 27, seg: fine ? 7 : 5, d0: 1}); }
   yield* clothFollows(o, F, 0, p => .85 * smooth(1.56, 1.60, p[1]));
 }
 

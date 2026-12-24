@@ -92,7 +92,7 @@ function* scatter(B, fieldAt, n, rnd, minF = -.001) {
 function hairLook(A) {
   const ht = A.hat | 0, fc = A.f | 0, covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), masked = fc == 4 || fc == 9 || (fc == 1 || fc == 8) && (A.beard | 0) == 1;
   const hs = covered ? -1 : A.hair | 0, bd = masked ? 0 : A.beard | 0, brows = covered && fc != 0 && ht != 3 || fc == 2 || fc == 3 || fc == 9 ? 0 : 1;
-  return {hs, bd, brows, key: [hs, HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 + faceClothKey(A) : 0, brows, fc == 2 || fc == 3 || fc == 7 ? fc : 0, shapeKey(A)].join()};
+  return {hs, bd, brows, key: [hs, HAT_COVERS[ht] ? ht : 0, bd == 3 && A.sc ? 'k' : bd, fc == 1 || fc == 8 ? 1 + faceClothKey(A) : 0, brows, fc == 2 || fc == 3 || fc == 7 ? fc : 0, shapeKey(A)].join()};
 }
 /* the hair of a look, or null while it is being built (a few milliseconds a frame: hairPump, from kitPump). Kept by
    look and shape, so several people share one. {cards, fur: short hair's own skin, land, eyes} */
@@ -226,13 +226,13 @@ function* buildHair(A, B, hs, bd, key) {
     /* (nothing grows from inside the throat: the scalp field reaches a few hidden mouth and neck faces) */
     const roots = (yield* scatter(B, i => HF.scalp[i], round(S.n * few), rnd, -.0015))
       .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
-    const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
+    const tie = [0, J.hea[1] + .135, H.back + .012], bun = hatOn ? [0, hatHairY(B, A.hat | 0, [0, 0, -1]) - .040, H.back + .010] /* (at the nape, below the hat's edge) */ : [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
     for (const R of roots) {
       if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
       if (mask_ && p[1] < browY && abs(atan2(p[0], p[2] - zc)) < 1.42) continue;   // (sideburns stay under a mask)
-      if (under && !S.fall && !S.tail && hs != 6) continue;
+      if (under && !S.fall && !S.tail) continue;
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
       let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28, maxOff: S.off};

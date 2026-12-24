@@ -77,7 +77,7 @@ function kitPrims(A) {
   if (ht == 5) { c([0, 1.748, -.012], [0, 1.768, -.02], .103 * big, .094 * big, H, 5, .006, {wr: 1.732, s: [.9, 1, 1.04]}); c([-.046, 1.759, .086], [.046, 1.759, .086], .029, .029, H, 6, .012, {s: [1, 1.05, .6]}); /* ear flaps: flat fur-lined slabs lying on the ears, under the crown's rim */m([.094, 1.722, -.024], [.090, 1.652, -.012], .036, .027, H, 6, .014, {s: [.36, 1, 1]}); c([0, 1.71, -.095], [0, 1.66, -.095], .045, .04, H, 6, .02) }
   if (ht == 6) { c([0, 1.765, -.012], [0, 1.772, -.014], .107 * big, .104 * big, H, 15, .004, {wr: 1.742, s: [.9, .92, 1.1]}); c([0, 1.748, .0], [0, 1.748, .0], .122, .122, H, 15, .004, {s: [.9, .07, 1.16]}); c([0, 1.85, -.07], [0, 1.855, .05], .014, .014, H, 15, .01); c([0, 1.79, .098], [0, 1.79, .122], .021, .024, H, 11, .003) }
   if (ht == 7) { c([0, 1.762, -.012], [0, 1.79, -.014], .1 * big, .088 * big, H, 5, .006, {wr: 1.738, s: [.9, .9, 1.05]}); c([0, 1.755, -.01], [0, 1.72, -.008], .108, .135, H, 5, .006, {s: [.93, .4, 1.04]}) }
-  if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {wr: 0, shell: 1, s: [.93, 1.06, 1.06]}); c([0, 1.66, -.03], [0, 1.54, -.03], .092, .11, H, 1, .03, {wr: 0, shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
+  if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {wr: 0, shell: 1, s: [.93, 1.06, 1.06]}); A.sc ? c([0, 1.66, -.03], [0, 1.60, -.026], .092, .076, H, 1, .03, {wr: 0, shell: 1}) /* (drawn in by a scarf, and ends inside it) */ : c([0, 1.66, -.03], [0, 1.54, -.03], .092, .11, H, 1, .03, {wr: 0, shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
   return p;
 }
 /* Each look's kit is built twice: a coarse mesh (cheap: a few hundredths of a second, about 7,000 triangles) that is
@@ -86,7 +86,7 @@ function kitPrims(A) {
    starts stalled the start by seconds on phones, and a person joining mid-night stalled every page; the fine ones
    are now built a few milliseconds a frame (kitPump, from draw) for people near the camera. */
 const kitCache = new Map(), kitCacheC = new Map(), KITQ = {jobs: new Map(), lo: new Map(), now: 0, fr: 0};
-const kitKey = A => [A.f, A.hat, ghHood(A) ? 1 : 0, faceClothKey(A)].join();
+const kitKey = A => [A.f, A.hat, ghHood(A) ? 1 : (A.hat | 0) == 3 && A.sc ? 2 : 0, faceClothKey(A)].join();
 /* is anything of the kit there at all */
 const kitAny = (A, pr) => faceCloth(A) > 0 || pr.some(q => !q.sub);
 /* a ghillie suit without a hat pulls its hood over the head: hair goes under it (14b-outfit) */
