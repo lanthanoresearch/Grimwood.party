@@ -41,7 +41,7 @@ function meFrom(me) {
 /* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
-  if (me.ap) ME.ap = cleanAp(me.ap);
+  if (me.ap) ME.ap = cleanAp(pwGive({...me.ap}, ME.ap.pw));
   if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   ME.at = me.at || Date.now(); store.set('at', ME.at);

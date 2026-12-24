@@ -714,7 +714,7 @@ function monRegen(m, dt) {
   if (!m.regen) return;
   /* feeding or out of everyone's reach it knits faster */
   const feed = m.state == 'hold' || m.state == 'kill', alone = !hunters().some(h => alive(h) && dist(h.pos, m.pos) < 30);
-  m.life = min(m.maxLife, m.life + dt * MC.regenRate * m.maxLife * (feed || alone ? MC.regenFast : 1) * smooth(MC.regenDelay, MC.regenDelay + 3, wait));
+  m.life = min(m.maxLife, m.life + dt * MC.regenRate * huntHeal(m) /* its usual life: no faster in a hunt (39j) */ * (feed || alone ? MC.regenFast : 1) * smooth(MC.regenDelay, MC.regenDelay + 3, wait));
 }
 /* blows from several people at once land harder: it cannot face all of them */
 function monGang(m, src) {

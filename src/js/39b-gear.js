@@ -116,6 +116,8 @@ function kitAllowed(st, rule) { const k = START_KIT[st] || 'none'; return rule =
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, rule = o.kit | 0, its = o.items || {};
   let st = e.ap.st | 0; if (!kitAllowed(st, rule) || its[CARRY_TO[START_KIT[st]] || START_KIT[st]] === false) st = 0;
+  /* on a hunt they get their power weapon, loaded (39j); an empty one in the hand makes room for a light */
+  const gun = huntGun(e.ap); if (gun != null && GUNS[START_KIT[st]]) st = 0;
   const k = START_KIT[st] || 'torch', id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = null;
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
@@ -125,6 +127,7 @@ function giveStartKit(e, opt) {
   if (hk && rule < 2 && its[hk] !== false) e[hk] = {id: id + 2, k: hk};
   const so = e.ap.so | 0, sk = so == 1 ? 'tq' : so == 2 ? 'med' : null;
   if (sk && rule < 2 && its[sk] !== false) e.pk[sk] = 1;
+  armFor(e, gun);
   refreshHold(e);
 }
 /* sim item kinds by their CARRY name */
@@ -168,9 +171,9 @@ function gearStep(e, dt) {
     e.rl = (e.rl || 0) + dt * handsOf(e);
     if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
   } else e.rl = 0;
-  /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */
+  /* an AI hunter with a loaded gun on its back or in its holster and the creature about: it takes it in hand */
   const A = e.ai;
-  if (A && e.back && (e.back.ammo > 0 || p && p.sg > 0) && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
+  if (A && e.back && (e.back.ammo > 0 || p && p[PK_OF[e.back.k]] > 0) && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && (arms(e) == 2 || !TWO[e.back.k]) && !e.act) slingSwap(e);
 }
 /* the decoy: how warm it is (0..1) from when it was set off */
 const DECOY_T = 90;
@@ -264,7 +267,7 @@ function gearHud(me, al) {
     if (p.sg > 0) b.push(p.sg + (p.sg == 1 ? ' shell' : ' shells'));
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
-    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back' + (GUNS[me.back.k] ? ' ' + (me.back.ammo | 0) + '/' + GUNS[me.back.k].cap : ''));
+    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + (me.back.k == 'revolver' ? ' in its holster' : ' on your back') + (GUNS[me.back.k] ? ' ' + (me.back.ammo | 0) + '/' + GUNS[me.back.k].cap : ''));
     if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
     t = b.join('   ');
   }
@@ -281,13 +284,15 @@ const pkTq = e => e.pk ? e.pk.tq | 0 : 0;
 function stowTq(e, it) { if (it.k != 'tq' || !e.tool || e.tool.k == 'tq') return false; const p = pkOf(e); if ((p.tq | 0) >= PK_MAX.tq) return false; p.tq = (p.tq | 0) + 1; return true }
 function sling(e) { if (!e.tool || e.tool.k != 'shotgun' || e.back) return false; e.back = e.tool; e.tool = null; return true }
 function slingFor(e) {
-  if (!e.back || arms(e) < 2 || e.state != 'ok') return null;
+  if (!e.back || arms(e) < 2 && TWO[e.back.k] || e.state != 'ok') return null;
   const t = e.tool, lt = e.lt;
+  /* a revolver waits in its holster (a hunt started with a tool in hand, 39j): the light stays in the other hand */
+  if (e.back.k == 'revolver') return {a: 'sling', t: .35, s: 'Hold to draw your revolver' + (t ? ' and drop the ' + NAMES[t.k] : '')};
   return {a: 'sling', t: .5, s: 'Hold to take the shotgun off your back' + (t && t.k != 'shotgun' ? ' and drop the ' + NAMES[t.k] : '') + (lt ? ' and drop your light' : '')};
 }
 function slingSwap(e) {
   const g = e.back; if (!g) return;
   if (e.tool) dropItem(e, 'tool');
-  if (e.lt) dropItem(e, 'lt');
+  if (e.lt && (TWO[g.k] || arms(e) < 2)) dropItem(e, 'lt');
   e.back = null; e.tool = g; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos});
 }

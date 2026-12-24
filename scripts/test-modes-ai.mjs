@@ -47,7 +47,7 @@ if (ONLY.includes('hunt')) {
   ok(E(`alive(hunters().find(h=>h.id==${id}))&&G.md.dn[${id}]==1`), 'hunt: an AI hunter killed comes back');
   ok(E(`Math.min(...monsters().map(m=>dist2(m.pos,hunters().find(h=>h.id==${id}).pos)))`) > 35, 'hunt: away from the monster');
   const l0 = E('monsters()[0].life'); run(120);
-  ok(E('monsters()[0].maxLife') <= 1300, 'hunt: the monster\'s life is in reach (' + E('monsters()[0].maxLife') + ')');
+  ok(E('monsters()[0].maxLife<=hunters().length*1500'), 'hunt: the monster\'s life is less than what is in the guns they start with (' + E('monsters()[0].maxLife') + ')');
   console.log('      the monster after 2 min: ' + Math.round(E('monsters()[0].life')) + ' of ' + l0 + ', hunters died ' + E('Object.values(G.md.dn).reduce((a,b)=>a+b,0)') + ' times');
 }
 if (ONLY.includes('night')) {

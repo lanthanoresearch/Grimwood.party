@@ -302,6 +302,8 @@ function respawnH(h) {
   const e = mkLate(d, S_.p, S_.yaw); e.late = 0;
   Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
   if (h.ai) e.ai = mkHumAI(e.id);
+  /* what they start with again is new, not what they dropped where they died: numbers of its own */
+  for (const k of ['lt', 'tool', 'back', 'nvg', 'helm']) if (e[k]) e[k].id = G.nid++;
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
   replaceEnt(h, e);
   modeSend({e: 'resp', id: e.id, d, o: packEnt(e)});

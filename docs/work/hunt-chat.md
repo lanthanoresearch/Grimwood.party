@@ -36,3 +36,34 @@ hear anybody's voices, turn them off. Make sure family friendly mode has another
 ## Proof
 A Node test for the start kits in every mode and rule, a browser test (one page, about a minute) for the switches, both in
 the must-pass list; pictures of the setup in Hunt, the character screen and the chat settings at 844x390 and 1280x720, looked at.
+
+## How it is built
+
+### Hunt (`src/js/39j-power-weapon.js`, `scripts/test-hunt-arms.mjs`)
+- `ap.pw` is an index in `APN.pw` (same order as `PW_KEYS`). A new gun joins `APN.pw`, `PW_KEYS`, `HUNT_SPARE` (and `GUNS`, `PK_OF`): nothing else.
+- **How the choices meet.** In Hunt, "Everyone starts with" (`opt.arm`: 0 their own pick, 1 revolver, 2 shotgun, 3 no guns) alone rules the guns.
+  - The general row reads "What else people start with" there and rules the light and the thing in the hand; its own "No guns" is hidden in Hunt
+    (set in another mode it counts as "Their own" in Hunt, and is back as it was in that mode).
+  - "Things to find" (weapons, bullets, ...) rules only what lies in the woods. "None" there means: what you brought is all there is.
+  - A gun picked for the hand is the ordinary, empty one; in Hunt a torch takes its place beside the loaded power weapon, so nobody has two guns.
+- Carried: hand picks a light: revolver in the other hand, shotgun over the back. Hand picks a tool: revolver in its holster at the right hip,
+  shotgun over the back. Nothing in the hands: the gun is in them. Dying gives the same kit again, loaded (`respawnH`).
+- Amount of ammo has no choice of its own (it would be a second row that says what "Bullets" to find says): a full gun and `HUNT_SPARE`.
+
+### Balance
+Measured with whole hunts of 5 AI people against the AI monster, Normal strength, 20 minutes, everyone their own pick
+(`node scripts/test-hunt-arms.mjs nights=5 log=1`):
+
+| Life (Normal, 5 people) | Spare ammo | Killed after | People died |
+|---|---|---|---|
+| 1925 (2.5 times 770) | revolver 6, shotgun 4 | 2.7, 2.9, 3.6 min | 0 to 1 times |
+| 3080 | revolver 6, shotgun 4 | 2.1, 3.1, 3.1, 5.4 min | 0 to 2 times |
+| **4200 (now)** | revolver 6, shotgun 2 | 3.8, 5.1, 6.3, 6.5, 7.7 min | 0 to 4 times |
+
+So the first meeting no longer ends it: everyone is out of bullets with it at a third of its life, and the rest is finding more, blows, and
+coming back armed. Four of the five hunts took longer than 5 minutes: a short hunt fails about as often as not, in 20 minutes the AI people get it. `HUNT_LIFE` is for one person (1680 at Normal),
+`HUNT_MORE` what each further one adds (the words beside the strength in the setup show it for the size of the game). It heals no faster
+than in the other modes. With "No guns" its life is the usual one. The guns themselves are untouched.
+
+Found while measuring, and fixed on its own: a person hit by a friend's shot froze for the rest of the night (a direction was never set),
+and the monster beside them froze too.

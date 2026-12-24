@@ -29,6 +29,7 @@ const LOOK_FALLBACK = [
   {k: 'pc', name: 'Trousers', group: 'clothing', type: 'colour', opts: TROU, cam: 'feet', sub: 'Legs'},
   {k: 'sh', name: 'Shoes', group: 'clothing', type: 'gear', opts: APN.sh, cam: 'feet', sub: 'Legs'},
   {k: 'st', name: 'In your hands', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
+  {k: 'pw', name: 'Power weapon', group: 'kit', type: 'choice', opts: APN.pw, keys: PW_KEYS, note: 'Loaded, in Hunt the monster', cam: 'hands'},
   {k: 'sg', name: 'On your head', group: 'kit', type: 'gear', opts: APN.sg, cam: 'face'},
   {k: 'so', name: 'On your belt', group: 'kit', type: 'gear', opts: APN.so, cam: 'body'},
 ];
@@ -58,7 +59,7 @@ function openCust(tab) {
 }
 function closeCust() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false);
-  $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
+  pwShow(0); $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
@@ -207,9 +208,10 @@ function custUI() {
     for (const f of F) {
       if (only && f.sub && f.sub != only) continue;
       if (!only && f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
-      d.append(f.k == 'st' ? kitField(f) : f.type == 'gear' ? gearField(f) : fieldUI(f));
+      d.append(f.k == 'st' || f.keys ? kitField(f) : f.type == 'gear' ? gearField(f) : fieldUI(f));
     }
   }
+  if (CUST.tab == 'kit') UPD.push(() => pwShow(1)); else pwShow(0);
   CUST.page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
   custValues(); custMoreBelow();
 }
@@ -294,12 +296,12 @@ function readyUI() {
   UPD.push(() => B.forEach(({b, c}) => { const a = apOfBuild(b, ME.ap); c.setAttribute('aria-pressed', FEATK.every(k => a[k] == ME.ap[k]) && abs(tallOf(a) - tallOf(ME.ap)) < .004 && abs(a.b - ME.ap.b) < .01 && abs(a.wi - (ME.ap.wi || 0)) < .01) }));
   return g;
 }
-/* the start kit: a card per choice, its picture and its name */
+/* the start kit and the power weapon: a card per choice, its picture and its name */
 function kitField(f) {
-  const r = el('div', 'cf kit'); r.append(el('div', 'cfh', f.name));
-  const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup');
+  const r = el('div', 'cf kit'), h = el('div', 'cfh', f.name); if (f.note) h.append(el('span', 'cfv', f.note)); r.dataset.k = f.k; r.append(h);
+  const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
   const B = (f.opts || APN.st).map((n, i) => {
-    const k = START_KIT[i] || 'none', b = el('button', 'kc'); b.setAttribute('role', 'radio');
+    const k = (f.keys || START_KIT)[i] || 'none', b = el('button', 'kc'); b.setAttribute('role', 'radio');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (KIT_IC[k] || '') + '</svg>';
     b.append(el('b', null, n));
     b.onclick = () => setAp({...ME.ap, [f.k]: i});

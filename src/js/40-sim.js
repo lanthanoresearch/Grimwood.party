@@ -29,7 +29,7 @@ function mkHunter0(o){return{mon:false,pos:[0,0,0],vel:[0,0,0],yaw:PI,look:PI,pi
 /* how much life the monster has: the host's Monster toughness in game setup (owner msg 93: Weak, Normal around 700, Tough, Ridiculous) */
 /* the monster's night (heat) sight can be switched off for the night in Advanced options (on unless the host says no) */
 const monSightOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.mnv===false);
-const MON_TOUGH=[400,700,1100,2500],monLife=()=>MON_TOUGH[(G.setup&&G.setup.opt&&G.setup.opt.tough)??1]||MONSTER_STATS.life;
+const MON_TOUGH=[400,700,1100,2500],monLife=()=>round((MON_TOUGH[(G.setup&&G.setup.opt&&G.setup.opt.tough)??1]||MONSTER_STATS.life)*huntLife()/* everyone armed: 39j */);
 /* what each thing does to the monster when it hits: hands almost nothing, a stick very little, heavy tools real harm; guns (fire) do a ton */
 const MON_MELEE={none:1.5,tq:1.5,flash:4,torch:6,stick:5,rock:8,revolver:9,shotgun:12,bar:18,fork:30,axe:45};
 /* thrown at the monster: less than the same thing swung (no weight behind it), except what flies point or blade first:

@@ -23,6 +23,7 @@ function modesUI(c, al) {
   pressed('sMode', id); pressed('sWake', c.wake || 0);
   $('modeD').textContent = M.d;
   /* the one choice that belongs to this mode, always in the same place (Escape has none) */
+  armUI(c);   // Hunt: what everyone starts with (39j)
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
