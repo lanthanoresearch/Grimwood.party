@@ -558,6 +558,8 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **197.** And you can add stuff like abandoned silos or giant tall, pretty much like grain silo thingies where you have stairs you can climb up and stuff, different kinds of buildings and things like that. And you can just make things more fun, maybe a cave every now and then, just some more creative stuff. And the woods need to be like absolute woods. Meadows need to actually have meadows, and farmland needs to have farmland. More vehicles, maybe a broken down tractor, a little farmhouse with stuff in it, just stuff like that. And you can be pretty detailed about it and make sure that no matter where you go, though, the monster can get to you and pretty much break everything. If you need to go somewhere for a model, just ask and I will let you have permission.
 
+**198.** fix any of the player clipping through tents or anything they're hiding in or under, and make sure that the player can't just hide under anything or inside anything, but make sure that he can hide under as much as you can. Keep on getting things and pump them out. I really appreciate it.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
