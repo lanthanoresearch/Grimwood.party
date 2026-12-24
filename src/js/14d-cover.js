@@ -139,6 +139,16 @@ function wornFor(e, A, near) {
   const w = e._wn; if (w && !w.b.gone && !(w.o && w.o.gone)) return w;
   return e._wn = null;
 }
+/* is everything A wears built as it is drawn from close by: the clothes, the body cut to them, what is on the head and the
+   hair? What is not is asked for, before anything else that waits (OUTF.ask: outfitPump). In the woods everybody's clothes have
+   long been made when you see them; the menu and the portraits showed people before theirs were, in a shirt with a ragged
+   neck, and a cloak or a coat came seconds later, on a phone half a minute (owner message 246) */
+function dressed(A) {
+  if (!HUM || !HUM.cpu) return true;
+  const kit = kitHas(A), wear = hasOutfit(A), k = wear ? outfitKey(A) : '';
+  if (wear && !OUTF.near.has(k)) { OUTF.ask = k; OUTF.askT = KITQ.fr; if (!outfitFor(A, 2)) return false }
+  return (!wear && !hasHeadKit(A) || !!cutBodyOf(A, wear ? OUTF.near.get(k) : null, 1)) && kit;
+}
 /* builds asked-for cut bodies for up to ms milliseconds (from kitPump) */
 function coverPump(ms) {
   if (!HUM || !HUM.cpu || !COV.jobs.size) return;

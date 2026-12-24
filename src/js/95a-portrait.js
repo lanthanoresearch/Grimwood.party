@@ -166,7 +166,7 @@ function portPump() {
       let c = PORT.cache.get(j.key);
       /* the fine worn things are built a few ms at a time first (made all at once, they held the page for a second
          or more on a phone, in the middle of a night if the list was opened from the pause menu) */
-      if (!c && j.ap && !j.ap.mon) { const A = wornAp(cleanAp(j.ap)); if (!kitHas(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!kitHas(A)) break } }
+      if (!c && j.ap && !j.ap.mon) { const A = wornAp(cleanAp(j.ap)); if (!dressed(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!dressed(A)) break } }
       PORT.queue.shift();
       if (!c) {
         try { c = portDraw(j.ap, j.o) } catch (e) { console.warn('portrait:', e && e.message); c = null }
@@ -228,8 +228,8 @@ function portStage(box, ap, o) {
   };
   box.tabIndex = 0; box.dataset.arrows = ''; box.setAttribute('role', 'img');
   /* the first picture once the box has its size (fonts and layout settle first) */
-  let tries = 0;
-  const first = () => { if (!box.isConnected) return; if (draw()) { requestAnimationFrame(() => box.classList.add('in')); return } if (++tries < 40) setTimeout(first, 50); else box.classList.add('none') };
+  let tries = 0, late = 0; const A = ap.mon ? null : wornAp(cleanAp(ap));
+  const first = () => { if (!box.isConnected) return; if (A && !dressed(A) && ++late < 600) { kitPump(8); setTimeout(first, 16); return } if (draw()) { requestAnimationFrame(() => box.classList.add('in')); return } if (++tries < 40) setTimeout(first, 50); else box.classList.add('none') };
   requestAnimationFrame(first);
   S.redraw = () => draw(false);
   return S;

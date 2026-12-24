@@ -24,7 +24,7 @@ const off = (a, b) => Math.max(...a.map((p, i) => Math.hypot(...p.map((x, k) => 
 
 /* 1. a portrait turned */
 const port = await g.E(`(()=>{const keep=[gl,portTarget,portOut,drawChars,portProps],o=[];gl=new Proxy(gl,{get:(t,k)=>k=='isContextLost'?()=>false:t[k]});portTarget=()=>({ms:0,read:0});portOut=()=>1;portProps=()=>{};
-  drawChars=(P,vp,f,LU,cam,E)=>{const e=E[0],L=Object.values(LU).find(v=>v&&v.length>=16&&v.BYTES_PER_ELEMENT);o.push({cam:[...cam],own:__own(e,0),yaw:e.yaw,light:L?[...L.slice(0,3)]:null})};
+  drawChars=(P,vp,f,LU,cam,E)=>{const e=E[0],L=Object.values(LU).find(v=>v&&v.length>=16&&v.BYTES_PER_ELEMENT);o.push({cam:[...cam],own:__own(e,e.yaw),yaw:e.yaw,light:L?[...L.slice(0,3)]:null})};
   try{for(const y of [0,.55,1.57,3.14,-2,0])portDraw(${JSON.stringify(bodies.man)},{frame:'full',w:60,h:100,yaw:y,dpr:1})}finally{[gl,portTarget,portOut,drawChars,portProps]=keep}return o})()`);
 {
   const yaws = [0, .55, 1.57, 3.14, -2, 0], turnOf = v => Math.atan2(v[0], v[2]), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -39,9 +39,9 @@ const port = await g.E(`(()=>{const keep=[gl,portTarget,portOut,drawChars,portPr
    alone (they breathe and shift their weight) */
 const poses = {};
 for (const [bn, A] of Object.entries(bodies)) {
-  const [o, still] = await g.E(`(()=>{const t0=T0,go=turn=>{T0=t0;__seed(5);const o=[];ME.ap={...${JSON.stringify(A)},st:0};menuScene();MENU.swap=MENU.wipe=null;MENU.spin=MENU.spinT=0;const e=G.ents[1],run=(n,sp,nm)=>{for(let i=0;i<n;i++){T0+=1/30;MENU.spin+=sp*turn/30;MENU.spinT=MENU.spin;logic(1/30);if(nm)o.push({n:nm,own:__own(e,e.yaw)})}};
+  const [o, still] = await g.E(`(()=>{const t0=T0,go=turn=>{T0=t0;__seed(5);const o=[];ME.ap={...${JSON.stringify(A)},st:0};menuScene();MENU.swap=MENU.wipe=null;MENU.spin=MENU.spinT=0;const e=G.ents[1],run=(n,sp,nm)=>{for(let i=0;i<n;i++){T0+=1/30;MENU.spin+=sp*turn/30;MENU.spinT=MENU.spin;menuCam(1/30);logic(1/30);if(nm)o.push({n:nm,own:__own(e,e.yaw)})}};
     run(60,0);const B=Float32Array.from(e.rig.B);run(12,2,'slowly');run(12,14,'in a flick');run(12,0,'after it');return{o,B}};const a=go(1),b=go(0);return[a,b]})()`);
-  poses[bn] = {menu: still.B, portrait: await g.E(`Float32Array.from(portPerson(cleanAp(${JSON.stringify(A)})).rig.B)`)};
+  poses[bn] = {menu: still.B, portrait: await g.E(`Float32Array.from(portPerson(cleanAp(${JSON.stringify(A)}),0).rig.B)`)};
   for (const n of ['slowly', 'in a flick', 'after it']) { const d = Math.max(...o.o.map((x, i) => x.n == n ? off(x.own, still.o[i].own) : 0));
     ok(d < .02, `${bn}, turned on the menu, ${n}: nothing twists (${(d * 100).toFixed(1)} cm out of place at most)`) }
 }
@@ -53,6 +53,23 @@ for (const q of ['med', 'high']) {
     try{ME.ap=${JSON.stringify(bodies.man)};menuScene();at('you',G.ents[1]);at('a portrait',portPerson(ME.ap));at('somebody in the woods',mkHunter({id:5e5,ap:ME.ap,name:'',pos:[0,0,0]}))}finally{Q=kq;wornFor=k0;KITQ.now=now}return o})()`);
   ok(r.you && r['a portrait'], `${q}: you on the menu and in a portrait wear the fine clothes, from however far (${JSON.stringify(r)})`);
   ok(r['somebody in the woods'] === false, `${q}: somebody as far off in the woods still wears the light ones`);
+}
+
+/* 3b. clothes are made a few milliseconds a frame, as on a real page: nobody is shown before theirs are */
+{
+  const r = await g.E(`(()=>{const o={},W=window,A=${JSON.stringify(bodies.man)},cl=cleanAp({...A,ol:6,tc:0});W.__KITLAZY=1;kitReset();OUTF.pre=1e9;
+    try{ME.ap=cleanAp({...A,ol:0});menuScene();MENU.swap=null;const c=G.ents[1],old=c.ap;
+      /* others are waiting for theirs already */
+      for(const ol of [1,5,4])outfitFor(cleanAp({...A,ol}),1);
+      menuWipe(old);c.ap=wornAp(cl);const k=outfitKey(c.ap);let seen=0,n=0;const run=()=>{T0+=1/30;menuCam(1/30);logic(1/30)};
+      for(let i=0;i<20;i++)run();o.held=!!(MENU.wipe&&!MENU.wipe.t&&c.part[1]>3&&MENU.ghost&&!MENU.ghost.part);
+      while(!OUTF.near.has(k)&&n++<4000){run();if(MENU.wipe)MENU.wipe.wait=0;if(MENU.wipe&&MENU.wipe.t)seen++;kitPump(4)}
+      o.made=OUTF.near.has(k);o.early=seen;o.others=OUTF.near.size-1;
+      while(MENU.wipe&&n++<8000){run();kitPump(20)}o.done=!MENU.wipe&&!c.part&&dressed(c.ap);
+    }finally{W.__KITLAZY=0;KITQ.jobs.clear();OUTF.jobs.clear();COV.jobs.clear()}return o})()`);
+  ok(r.held && !r.early, 'new clothes still being made: the old ones stay on, you are not shown without');
+  ok(r.made && r.others <= 0, 'and yours are made before those of anybody else');
+  ok(r.done, 'and then the change goes through');
 }
 
 /* 4 and 5. cloth against the body, drawn */

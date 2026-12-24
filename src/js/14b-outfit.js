@@ -713,7 +713,7 @@ function* outfitGen(A, fine) {
   yield;
   const cov = yield* coverGen(F, o.under, fine), r = obPack(o); r.cov = cov; return r;
 }
-/* the outfit to draw: the fine one near the camera once built (asked for here), else the light one */
+/* the outfit to draw: the fine one near the camera once built (asked for here), else the light one (near 2: the fine one or none) */
 function outfitFor(A, near) {
   if (!hasOutfit(A) || !HUM || !HUM.cpu) return null;
   const k = outfitKey(A), sync = KITQ.now || window.__T && !window.__KITLAZY;
@@ -723,6 +723,7 @@ function outfitFor(A, near) {
     if (m) return m;
     if (sync) return build(OUTF.near, 1);
     if (!OUTF.jobs.has(k + 'n')) OUTF.jobs.set(k + 'n', {A: {...A}, k, fine: 1});
+    if (near == 2) return null;
   }
   const f = OUTF.far.get(k);
   if (f) return f;
@@ -747,7 +748,8 @@ function outfitPump(ms) {
     const i = OUTF.pre++, A = OUT_ALL[i >> 1], fine = i & 1, k = outfitKey(A);
     if (!(fine ? OUTF.near : OUTF.far).has(k)) OUTF.jobs.set(k + (fine ? 'n' : 'f'), {A, k, fine});
   }
-  const order = [...OUTF.jobs].sort((a, b) => (b[1].first | 0) - (a[1].first | 0));
+  /* first of all the one somebody waits for to be shown in it (14d dressed) */
+  const pr = j => j.fine && j.k === OUTF.ask && KITQ.fr - OUTF.askT < 3 ? 2 : j.first | 0, order = [...OUTF.jobs].sort((a, b) => pr(b[1]) - pr(a[1]));
   for (const [jk, j] of order) {
     const C = j.fine ? OUTF.near : OUTF.far;
     if (C.has(j.k)) { OUTF.jobs.delete(jk); continue }

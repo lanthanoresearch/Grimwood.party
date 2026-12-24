@@ -90,6 +90,8 @@ function menuWipe(oldAp) {
 }
 function wipeTick(c, dt) {
   const w = MENU.wipe; if (!w) { c.part = null; return }
+  /* the new clothes are still being made: the old ones stay on till then (not for ever, should something never get ready) */
+  if (!w.t && !dressed(wornAp(c.ap)) && (w.wait = (w.wait || 0) + dt) < 8) { c.part = [1, 9, .035, 0]; if (MENU.ghost) { MENU.ghost.part = null; MENU.ghost.pos = c.pos } return }
   w.t += dt;
   const T = .62, u = clamp(w.t / T), y = lerp(2.02, -.06, u * u * (3 - 2 * u));
   c.part = [1, y, .035, 0];
