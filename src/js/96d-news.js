@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24t', date: '2026-12-24', title: 'Your phone, your way', items: [
+    'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
+    'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',
+    'The pick up button no longer jumps onto its neighbour when there is something to take.',
+    'Move your buttons: upright and sideways each keep their own places, for people and for the monster, and one never lands on another.',
+    'New, if you want it: the More button. Pick up to four calm buttons (goggles, view, drop, chat...) and tap once to see them. Settings, Controls, Touch.',
+    'Every key and controller button is picked in Settings, Controls, the talk and phone keys too, and every controller button can be changed now. A taken one trades places and tells you.',
+    'No chat or voice button over the opening film or the end of a night.'
+  ]},
   {id: '2026-12-24q', date: '2026-12-24', title: 'Play it with anything', items: [
     'Every screen works with a controller, or with only a keyboard. A frame shows where you are, and the buttons you need stand at the bottom of the screen.',
     'Write names, game codes and messages with a controller: a small keyboard comes up.',
