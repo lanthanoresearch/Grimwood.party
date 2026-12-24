@@ -66,8 +66,8 @@ function picnicMesh() {
       board(m, [x, .02, s * .72], [x, .74, s * .05], .12, .05, P, [s, 0, 0], { ou: R() });    /* A-frame legs */
     }
   }
-  for (const x of [-.62, .62]) board(m, [x, .41, -.78], [x, .41, .78], .1, .05, P, [1, 0, 0], { ou: R() });
-  board(m, [-.62, .3, 0], [.62, .3, 0], .08, .05, P, [0, 0, 1]);
+  for (const x of [-.62, .62]) board(m, [x, .425, -.78], [x, .425, .78], .07, .05, P, [1, 0, 0], { ou: R() });
+  board(m, [-.62, .66, 0], [.62, .66, 0], .08, .05, P, [0, 0, 1]);
   return m;
 }
 function fenceMesh(broken) {
@@ -107,13 +107,18 @@ function fireMesh(lit) {
 function outhouseMesh() {
   const m = new Mesh(), R = rng(21), W = .62, D = .62, H = 2.25, P = L.PLANK;
   for (const s of [-1, 1]) {
-    for (let x = -W + .06; x < W; x += .125) board(m, [s * D * 0 + x, 0, s * D], [x, H - (s > 0 ? 0 : .22) - (R() < .1 ? .1 : 0), s * D], .12, .022, P, [0, 0, s], { ou: R() });
+    for (let x = -W + .06; x < W; x += .125) if (s < 0 || abs(x) > .42) board(m, [x, 0, s * D], [x, H - (s > 0 ? 0 : .22) - (R() < .1 ? .1 : 0), s * D], .12, .022, P, [0, 0, s], { ou: R() });
     for (let z = -D + .06; z < D; z += .125) board(m, [s * W, 0, z], [s * W, H - .11 - z * .18, z], .12, .022, P, [s, 0, 0], { ou: R() });
   }
-  /* door with a crescent moon */
-  board(m, [-.42, .05, D + .03], [-.42, 1.95, D + .03], .06, .03, L.DEAD, [0, 0, 1]);
-  for (let i = 0; i < 7; i++) board(m, [-.4 + i * .115, .06, D + .05], [-.4 + i * .115, 1.92, D + .05], .11, .022, L.PAINT, [0, 0, 1], { ou: R() });
-  for (let i = 0; i < 9; i++) { const a = -1.1 + i * .27, b = a + .27; board(m, [cos(a) * .09, 1.62 + sin(a) * .09, D + .07], [cos(b) * .09, 1.62 + sin(b) * .09, D + .07], .035, .01, 22, [0, 0, 1]) }
+  /* the door stands open (go in, sit down), with its crescent moon; over it a lintel, inside the bench with its hole */
+  const dr = (x, y, z) => [-.44 - (z || 0) - x * .27, y, D + .03 + x * .96];
+  board(m, dr(.42, .05), dr(.42, 1.95), .06, .03, L.DEAD, [1, 0, .27]);
+  for (let i = 0; i < 7; i++) board(m, dr(.05 + i * .115, .06, .02), dr(.05 + i * .115, 1.92, .02), .11, .022, L.PAINT, [1, 0, .27], { ou: R() });
+  for (let i = 0; i < 9; i++) { const q = -1.1 + i * .27, b = q + .27; board(m, dr(.42 + cos(q) * .09, 1.62 + sin(q) * .09, .036), dr(.42 + cos(b) * .09, 1.62 + sin(b) * .09, .036), .035, .01, 22, [-1, 0, -.27]) }
+  board(m, [-.44, 2.05, D], [.44, 2.05, D], .22, .024, P, [0, 0, 1], { ou: R() });
+  for (let i = 0; i < 3; i++) board(m, [-W, .44, -.54 + i * .14], [W, .44, -.54 + i * .14], .135, .03, P, [0, 1, 0], { ou: R() });
+  for (let i = 0; i < 3; i++) board(m, [-W, .08 + i * .14, -.2], [W, .08 + i * .14, -.2], .135, .022, P, [0, 0, 1], { ou: R() });
+  { const n = 14; for (let i = 0; i < n; i++) { const q = i / n * TAU, b = (i + 1) / n * TAU; board(m, [cos(q) * .06, .458, -.4 + sin(q) * .06], [cos(b) * .06, .458, -.4 + sin(b) * .06], .11, .004, 24, [0, 1, 0]) } }
   /* tin roof */
   board(m, [0, H + .03, D + .18], [0, H - .24, -D - .18], W * 2 + .3, .02, L.RUST, [0, 1, 0]);
   return m;
@@ -213,8 +218,8 @@ function signMesh() {
    stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
    clear: ground kept free of trees and brush. far: drawn from further away. */
 const PT = {
-  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1]], seats: [[0, .45, .08, PI]] },
-  picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1], [0, .62, .95, .14, .47, 1], [0, -.62, .95, .14, .47, 1]], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
+  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, PI]] },
+  picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1, .35, .39], [0, .62, .95, .14, .47, 1, .35, .39], [0, -.62, .95, .14, .47, 1, .35, .39], ...[-1, 1].flatMap(s => [-.62, .62].map(x => [x, s * .58, .04, .14, .42, 0]))], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
   fence:    { mesh: () => fenceMesh(0), r: 1.7, clear: 1.6, col: [[0, 0, 1.55, .07, 1.1, 0]] },
   fenceB:   { mesh: () => fenceMesh(1), r: 1.7, clear: 1.6, col: [[-1.5, 0, .08, .08, 1.1, 0], [1.5, 0, .08, .08, 1.1, 0]] },
   lamppost: { mesh: () => lamppostMesh(1), r: 1, clear: 1.4, col: [{ c: [0, 0], r: .14, top: 4.6 }], light: [0, 3.98, .78], far: 1 },
@@ -223,7 +228,7 @@ const PT = {
   fireCold: { mesh: () => fireMesh(0), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI]] },
   car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
-  outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[0, 0, .66, .66, 2.3, 1]] },
+  outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
   stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
   tower:    { mesh: towerMesh, r: 4, clear: 7, col: [{ c: [-2.5, -2.5], r: .16, top: 9.6 }, { c: [2.5, -2.5], r: .16, top: 9.6 }, { c: [-2.5, 2.5], r: .16, top: 9.6 }, { c: [2.5, 2.5], r: .16, top: 9.6 }], far: 2 },
   well:     { mesh: wellMesh, r: 1.3, clear: 2.5, col: [{ c: [0, 0], r: .95, top: .8 }] },
@@ -412,6 +417,7 @@ function propCollide(p, rad, n) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
         if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
         if (walk == 2 && p[1] < P.y + top - 2.2) continue;      /* under a raised platform */
+        if (q[7] && p[1] + lowOf() < P.y + q[7]) continue;      /* under it (42d-lying) */
         const a = u - cx, b = w - cz, r = min(rad, .45), px = hx + r - abs(a), pz = hz + r - abs(b);
         if (px > 0 && pz > 0) { if (px < pz) u += (a < 0 ? -1 : 1) * px; else w += (b < 0 ? -1 : 1) * pz; ch = 1 }
       } else {
@@ -437,7 +443,7 @@ function propSurf(x, z, y, h) {
     if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
-      const [cx, cz, hx, hz, top] = q;
+      const [cx, cz, hx, hz, top] = q; if (q[7] && y + lowOf() < P.y + q[7] + .06) continue;   /* lying under it, not on it */
       if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
@@ -455,7 +461,7 @@ function propHit(p, rad, feet) {
     const [u, w] = pL(P, p[0], p[2]);
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     for (const q of T.col) {
-      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
+      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }

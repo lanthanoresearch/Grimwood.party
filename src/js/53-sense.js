@@ -148,7 +148,8 @@ function senseSee(v, h) {
   if (vis < .1) return 0;
   /* a clear line from the eyes to them */
   const eye = add(v.pos, [0, v.mon ? (v.crouch ? 2 : 2.6) : (v.crouch ? 1.1 : 1.6) * sizeOf(v), 0]);
-  if (!los(eye, add(h.pos, [0, S.ht * .75, 0]))) return 0;
+  const at_ = add(h.pos, [0, S.ht * .75, 0]);
+  if (!los(eye, at_) || covered(eye, at_)) return 0;   /* (under a bed, in a tent, behind a wall: 42d-lying) */
   return vis;
 }
 /* how close the creature has to be to smell someone: a few metres, further as its hunger grows over the night, much
