@@ -137,6 +137,7 @@ function bashHit(m) {
     const v = sub(o.pos, m.pos), r = hypot(v[0], v[2]); if (r > 3.0 || abs(v[1]) > 2 || (v[0] * f[0] + v[2] * f[2]) / max(r, .3) < .35 || !monCanTouch(m, o)) continue;
     V.push(o);
   }
+  wallBlow(m, 2.5, k == 'boulder' ? 3 : 1.6, 5);
   if (!V.length) { emit('snd', {n: 'whoosh', p: m.pos}); return }
   for (const o of V) {
     const v = sub(o.pos, m.pos), sd = v[0] * lf[0] + v[2] * lf[2], dir = norm(add(mul(f, .7), mul(lf, (sd >= 0 ? 1 : -1) * .5))), P = o.rig && o.rig.w;

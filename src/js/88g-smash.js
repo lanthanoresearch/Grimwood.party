@@ -45,7 +45,7 @@ function smashGap(P, x, y, z, up = .4) {
 }
 /* everything within r of a point, struck once; never through a wall */
 function smashAt(m, C, r, pow, dx, dz, v) {
-  if (!G.host) return 0; let n = 0; const seen = new Set(), eye = add(m.pos, [0, 1.6, 0]);
+  if (!G.host) return 0; let n = fitHurt(m, C[0], C[2], r * .8, pow, dx, dz, v) ? 1 : 0; const seen = new Set(), eye = add(m.pos, [0, 1.6, 0]);
   for (const P of [...propsAt(C[0], C[2]), ...propsAt(m.pos[0], m.pos[2])]) { if (seen.has(P) || !BREAKS[P.k]) continue; seen.add(P); if (smashGap(P, C[0], C[1], C[2], 1.2) > r || wallCut(eye, [P.x, P.y + 1, P.z])) continue; if (smashHurt(P, pow, dx, dz, v, m)) n++ }
   return n;
 }
@@ -54,8 +54,9 @@ function smashHost(dt) {
   if (!G.host || !PROPS.length) return; smashList();
   for (const m of G.ents) {
     if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) continue;
-    const L = propsAt(m.pos[0], m.pos[2]); if (!L.length) continue;
     const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
+    if (!(G.t < m.ftT) && fitHurt(m, x, z, .92, v > 6 ? 3 : v > 3.4 ? 1.5 : .5, hx, hz, 1.5 + v * .6)) { m.vel[0] *= .85; m.vel[2] *= .85 } if (!(G.t < m.ftT)) m.ftT = G.t + .25;   /* a table that is part of the building (88h) */
+    const L = propsAt(m.pos[0], m.pos[2]); if (!L.length) continue;
     for (const P of [...L]) { const K = BREAKS[P.k]; if (!K) continue; const top = m.ground ? 1.2 : .3, g = smashGap(P, x, m.pos[1], z, top); if (g > .92) { if (P.lean) P.lean = max(0, P.lean - dt * .5); continue }
       /* at a run it goes through; at a walk what is light gives way, and against the rest it leans until it does */
       let pow = v > 6 ? 3 : v > 3.4 ? 1.5 : v > .8 && g < .5 ? .5 : 0; if (!pow || pow < K[0] - (P.dm || 0)) { P.lean = (P.lean || 0) + dt * (G.t - (m.smT ?? -9) < .3 ? 0 : 1); if (v > 3.4 ? P.lean > .06 : P.lean > .5) { P.lean = 0; pow = max(pow, 1) } else continue }
@@ -76,37 +77,43 @@ function perchHunt(m, A, I, h, face, set) {
 
 /* ---------- a thing taken apart: once for each kind ---------- */
 const PIECES = new Map();
-/* the parts of a mesh that hang together, the long ones snapped across; each about its own middle */
-function smashParts(M, seed, cuts = 14, o = {}) {
-  const R = rng(seed), V = M.v, N = M.n, up = Array.from({length: N}, (_, i) => i), find = i => { while (up[i] != i) i = up[i] = up[up[i]]; return i }, at = new Map();
-  for (let i = 0; i < N; i++) { const k = round(V[i * 12] * 400) + '_' + round(V[i * 12 + 1] * 400) + '_' + round(V[i * 12 + 2] * 400), j = at.get(k); if (j == null) at.set(k, i); else up[find(i)] = find(j) }
+/* triangles with the box they fill */
+function partBox(T) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const t of T) for (const v of t) for (let a = 0; a < 3; a++) { if (v[a] < lo[a]) lo[a] = v[a]; if (v[a] > hi[a]) hi[a] = v[a] } return {T, lo, hi, d: hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])} }
+/* the parts of a mesh that hang together (ix: with where each stands in the mesh's own list) */
+function meshParts(M, ix) {
+  const V = M.v, N = M.n, up = Int32Array.from({length: N}, (_, i) => i), find = i => { while (up[i] != i) i = up[i] = up[up[i]]; return i }, at = new Map();
+  for (let i = 0; i < N; i++) { const k = (round(V[i * 12] * 400) + 32768) * 65536 * 32 + (round(V[i * 12 + 1] * 400) + 8192) * 65536 + round(V[i * 12 + 2] * 400) + 32768, j = at.get(k); if (j == null) at.set(k, i); else up[find(i)] = find(j) }
   for (let i = 0; i < M.i.length; i += 3) { const a = find(M.i[i]); up[find(M.i[i + 1])] = a; up[find(M.i[i + 2])] = find(a) }
-  const by = new Map(), vert = i => V.slice(i * 12, i * 12 + 12);
-  for (let i = 0; i < M.i.length; i += 3) { const k = find(M.i[i]); let a = by.get(k); if (!a) by.set(k, a = []); a.push([vert(M.i[i]), vert(M.i[i + 1]), vert(M.i[i + 2])]) }
-  const box = T => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const t of T) for (const v of t) for (let a = 0; a < 3; a++) { lo[a] = min(lo[a], v[a]); hi[a] = max(hi[a], v[a]) } return {T, lo, hi, d: hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])} };
-  let P = [...by.values()].map(box);
-  const join = (a, b) => box(a.T.concat(b.T)), gap = (a, b) => hypot(...[0, 1, 2].map(k => max(0, a.lo[k] - b.hi[k], b.lo[k] - a.hi[k])));
-  /* nails, knobs and slivers go with what they sit on; then no more than so many */
+  const by = new Map(), vs = []; for (let i = 0; i < N; i++) vs.push(V.slice(i * 12, i * 12 + 12));
+  for (let i = 0; i < M.i.length; i += 3) { const k = find(M.i[i]); let a = by.get(k); if (!a) by.set(k, a = {T: [], ix: []}); a.T.push([vs[M.i[i]], vs[M.i[i + 1]], vs[M.i[i + 2]]]); if (ix) a.ix.push(M.i[i], M.i[i + 1], M.i[i + 2]) }
+  return [...by.values()].map(a => { const p = partBox(a.T); if (ix) p.ix = a.ix; return p });
+}
+const partIn = v => { const q = [...v]; for (let k = 0; k < 3; k++) q[k] -= v[3 + k] * .013; return q };
+/* one part torn across at c0 along an axis: [the far side, the near side], or the part itself where it does not reach */
+function tear(p, a, c0, R, o = {}) {
+  const b = (a + 1) % 3, c = (a + 2) % 3, j1 = 20 + R() * 40, j2 = 20 + R() * 40, amp = min(.07, (p.hi[a] - p.lo[a]) * .1), s = v => v[a] - c0 - amp * (sin(v[b] * j1) + sin(v[c] * j2 + 1)), out = [[], []], seg = [];
+  for (const t of p.T) { const d = t.map(s); if (d.every(x => x >= 0)) { out[0].push(t); continue } if (d.every(x => x < 0)) { out[1].push(t); continue }
+    const A = [], B = [], X = []; for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; (d[i] >= 0 ? A : B).push(t[i]); if (d[i] >= 0 != d[j] >= 0) { const q = d[i] / (d[i] - d[j]), m = t[i].map((x, k) => lerp(x, t[j][k], q)); m[10] = t[i][10]; A.push(m); B.push(m); X.push(m) } }
+    for (const [L, q] of [[A, out[0]], [B, out[1]]]) for (let i = 1; i < L.length - 1; i++) { const T = [L[0], L[i], L[i + 1]]; T.edge = t.edge; q.push(T) } if (X.length == 2 && !t.edge) seg.push(X) }
+  if (!out[0].length || !out[1].length) return [p];
+  /* hollow: the thickness of the torn edge (the inside comes last) */
+  if (o.shell) { for (const sd of [0, 1]) for (const [x, y] of seg) { const n = [0, 0, 0]; n[a] = sd ? 1 : -1; const V4 = [x, y, partIn(y), partIn(x)].map(v => [v[0], v[1], v[2], ...n, v[b] * 2, v[c] * 2, 1, 0, o.cap, 0]); for (const T of [[V4[0], V4[1], V4[2]], [V4[0], V4[2], V4[3]]]) { const g = cross(sub(T[1], T[0]), sub(T[2], T[0])); const Q = g[a] * n[a] > 0 ? T : [T[0], T[2], T[1]]; Q.edge = 1; out[sd].push(Q) } } return [partBox(out[0]), partBox(out[1])] }
+  /* the torn ends: pale wood, or what it is made of */
+  const m = [0, 0, 0]; for (const x of seg) for (const v of x) for (let k = 0; k < 3; k++) m[k] += v[k] / seg.length / 2;
+  for (const sd of [0, 1]) for (const [x, y] of seg) { const n = [0, 0, 0]; n[a] = sd ? 1 : -1; const e = [...m]; e[a] += (sd ? 1 : -1) * amp * .8; const T = [x, y, e].map(v => [v[0], v[1], v[2], ...n, v[b] * 2, v[c] * 2, 1, 0, o.cap ?? x[10], 0]), g = cross(sub(T[1], T[0]), sub(T[2], T[0])); out[sd].push(g[a] * n[a] > 0 ? T : [T[0], T[2], T[1]]) }
+  return [partBox(out[0]), partBox(out[1])];
+}
+const smashParts = (M, seed, cuts = 14, o = {}) => snapParts(meshParts(M), rng(seed), cuts, o);
+/* no more than so many of them, the long ones snapped across; each about its own middle */
+function snapParts(P, R, cuts, o) {
+  if (!P.length) return []; const top = o.top || 24, join = (a, b) => partBox(a.T.concat(b.T)), gap = (a, b) => hypot(...[0, 1, 2].map(k => max(0, a.lo[k] - b.hi[k], b.lo[k] - a.hi[k])));
+  /* nails, knobs and slivers go with what they sit on */
   const fold = ok => { for (;;) { let s = -1; P.forEach((p, i) => { if (s < 0 || p.d < P[s].d) s = i }); if (P.length < 2 || !ok(P[s])) return; const [p] = P.splice(s, 1); let b = 0, bd = 1e9; P.forEach((q, i) => { const d = gap(p, q) * 2 + hypot(...[0, 1, 2].map(k => max(p.hi[k], q.hi[k]) - min(p.lo[k], q.lo[k]))) - q.d * .8; if (d < bd) { bd = d; b = i } }); P[b] = join(P[b], p) } };
-  fold(p => p.d < .16 || P.length > 24);
-  const inner = v => { const q = [...v]; for (let k = 0; k < 3; k++) q[k] -= v[3 + k] * .013; return q };
-  const cut = (p, a, f) => {
-    const c0 = lerp(p.lo[a], p.hi[a], f), b = (a + 1) % 3, c = (a + 2) % 3, j1 = 20 + R() * 40, j2 = 20 + R() * 40, amp = min(.07, (p.hi[a] - p.lo[a]) * .1), s = v => v[a] - c0 - amp * (sin(v[b] * j1) + sin(v[c] * j2 + 1)), out = [[], []], seg = [];
-    for (const t of p.T) { const d = t.map(s); if (d.every(x => x >= 0)) { out[0].push(t); continue } if (d.every(x => x < 0)) { out[1].push(t); continue }
-      const A = [], B = [], X = []; for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; (d[i] >= 0 ? A : B).push(t[i]); if (d[i] >= 0 != d[j] >= 0) { const q = d[i] / (d[i] - d[j]), m = t[i].map((x, k) => lerp(x, t[j][k], q)); m[10] = t[i][10]; A.push(m); B.push(m); X.push(m) } }
-      for (const [L, q] of [[A, out[0]], [B, out[1]]]) for (let i = 1; i < L.length - 1; i++) { const T = [L[0], L[i], L[i + 1]]; T.edge = t.edge; q.push(T) } if (X.length == 2 && !t.edge) seg.push(X) }
-    if (!out[0].length || !out[1].length) return [p];
-    /* hollow: the thickness of the torn edge (the inside comes last) */
-    if (o.shell) { for (const sd of [0, 1]) for (const [x, y] of seg) { const n = [0, 0, 0]; n[a] = sd ? 1 : -1; const V4 = [x, y, inner(y), inner(x)].map(v => [v[0], v[1], v[2], ...n, v[b] * 2, v[c] * 2, 1, 0, o.cap, 0]); for (const T of [[V4[0], V4[1], V4[2]], [V4[0], V4[2], V4[3]]]) { const g = cross(sub(T[1], T[0]), sub(T[2], T[0])); T.edge = 1; const Q = g[a] * n[a] > 0 ? T : [T[0], T[2], T[1]]; Q.edge = 1; out[sd].push(Q) } } return [box(out[0]), box(out[1])] }
-    /* the torn ends: pale wood, or what it is made of */
-    const m = [0, 0, 0]; for (const x of seg) for (const v of x) for (let k = 0; k < 3; k++) m[k] += v[k] / seg.length / 2;
-    for (const sd of [0, 1]) for (const [x, y] of seg) { const n = [0, 0, 0]; n[a] = sd ? 1 : -1; const e = [...m]; e[a] += (sd ? 1 : -1) * amp * .8; const T = [x, y, e].map(v => [v[0], v[1], v[2], ...n, v[b] * 2, v[c] * 2, 1, 0, o.cap ?? x[10], 0]), g = cross(sub(T[1], T[0]), sub(T[2], T[0])); out[sd].push(g[a] * n[a] > 0 ? T : [T[0], T[2], T[1]]) }
-    return [box(out[0]), box(out[1])];
-  };
+  fold(p => p.d < .16 || P.length > top);
   const long = p => [0, 1, 2].reduce((b, a) => p.hi[a] - p.lo[a] > p.hi[b] - p.lo[b] ? a : b, 0);
-  for (let g = 0; g < cuts; g++) { P.sort((a, b) => b.d - a.d); const i = P.findIndex(p => p.d > (P.length < 5 ? .35 : P.length < 12 ? .8 : 1.7) && !p.no); if (i < 0) break; const p = P[i], q = cut(p, long(p), .3 + R() * .4); if (q.length < 2) p.no = 1; else P.splice(i, 1, ...q) }
-  fold(p => p.d < .1 || P.length > 22);
-  if (o.shell) for (const p of P) p.T = p.T.concat(p.T.filter(t => !t.edge).map(t => [t[0], t[2], t[1]].map(v => { const q = inner(v); q[3] = -v[3]; q[4] = -v[4]; q[5] = -v[5]; q[8] = .55; if (o.cap != 20) q[10] = o.cap; return q })));
+  for (let g = 0; g < cuts; g++) { P.sort((a, b) => b.d - a.d); const i = P.findIndex(p => p.d > (P.length < 5 ? .35 : P.length < 12 ? .8 : 1.7) && !p.no); if (i < 0) break; const p = P[i], a = long(p), f = .3 + R() * .4, q = tear(p, a, lerp(p.lo[a], p.hi[a], f), R, o); if (q.length < 2) p.no = 1; else P.splice(i, 1, ...q) }
+  fold(p => p.d < .1 || P.length > max(22, top));
+  if (o.shell) for (const p of P) p.T = p.T.concat(p.T.filter(t => !t.edge).map(t => [t[0], t[2], t[1]].map(v => { const q = partIn(v); q[3] = -v[3]; q[4] = -v[4]; q[5] = -v[5]; q[8] = .55; if (o.cap != 20) q[10] = o.cap; return q })));
   return P.map(p => { const c = [0, 1, 2].map(a => (p.lo[a] + p.hi[a]) / 2), m = new Mesh(); for (const t of p.T) { const i = t.map(v => m.vt([v[0] - c[0], v[1] - c[1], v[2] - c[2]], [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11])); m.i.push(...i) } return {m, c, h: [0, 1, 2].map(a => max(.012, (p.hi[a] - p.lo[a]) / 2))} });
 }
 function piecesOf(k) { let p = PIECES.get(k); if (!p) { p = smashParts(GEARC.get(k) || PT[k].mesh(), k.length * 977 + k.charCodeAt(0), CUTS[k], {shell: SHELL.includes(k), cap: k == 'crate' ? 31 : {w: 29, m: 20}[BREAKS[k][1]]}); for (const x of p) x.g = x.m.build(); PIECES.set(k, p) } return p }
@@ -116,8 +123,8 @@ const qTurn = (q, v) => { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]),
 const qMul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 function heapStart(H) {
   const {P, dx, dz} = H, R = rng(P.id * 7919 + 13), v = min(H.v, 7);
-  H.b = piecesOf(P.k).map(k => {
-    const [x, z] = pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - P.x, z - P.z], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
+  H.b = (H.pc || piecesOf(P.k)).map(k => {
+    const [x, z] = pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - (H.o || [P.x])[0], z - (H.o ? H.o[2] : P.z)], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
     const w = [R() - .5, R() - .5, R() - .5].map(a => a * (3 + v * 1.3) * (.4 + .6 * l)); w[0] += dz * v * .5 * hi; w[2] -= dx * v * .5 * hi;
     return {k, p: [x, P.y + k.c[1], z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
   });
@@ -145,9 +152,10 @@ function pieceStep(b, dt) {
 /* when all of it lies still it becomes one thing to draw */
 function heapRest(H) {
   const m = new Mesh(), P = H.P; for (const b of H.b) { const V = b.k.m.v, o = m.n; for (let i = 0; i < b.k.m.n; i++) { const j = i * 12, a = qTurn(b.q, [V[j], V[j + 1], V[j + 2]]), n = qTurn(b.q, [V[j + 3], V[j + 4], V[j + 5]]); m.vt([a[0] + b.p[0] - P.x, a[1] + b.p[1] - P.y, a[2] + b.p[2] - P.z], n, V[j + 6], V[j + 7], V[j + 8], V[j + 9], V[j + 10], V[j + 11]) } for (const i of b.k.m.i) m.i.push(i + o) }
-  H.m = m.build(); H.b = null; bakeDirty(P.x, P.z);
+  H.m = m.build(); if (H.pc) for (const x of H.pc) meshFree(x.g); H.pc = null; H.b = null; bakeDirty(P.x, P.z);
 }
-const heapFree = H => { if (H.m && typeof gl != 'undefined' && gl) { gl.bindVertexArray(H.m.va); const v = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), i = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING); gl.bindVertexArray(null); gl.deleteVertexArray(H.m.va); gl.deleteBuffer(v); gl.deleteBuffer(i) } H.m = null };
+const meshFree = g => { if (!g || !g.va || typeof gl == 'undefined' || !gl) return; gl.bindVertexArray(g.va); const v = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), i = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING); gl.bindVertexArray(null); gl.deleteVertexArray(g.va); gl.deleteBuffer(v); gl.deleteBuffer(i) };
+const heapFree = H => { meshFree(H.m); H.m = null; if (H.pc) for (const x of H.pc) meshFree(x.g); if (H.W && H.W.g) { meshFree(H.W.g.m); H.W.g = null } };
 /* once a drawn frame (85) */
 function smashFrame(cam, dt) {
   smashList(); let late = 0;
@@ -155,7 +163,8 @@ function smashFrame(cam, dt) {
   if (G.warm || !(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {
     if (H.m) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
-    if (!H.b) { if (!H.old && d < 140) { heapStart(H); heapDust(H); bakeDirty(P.x, P.z) } else { H.old = 1; if (d > 150 || late) continue; late = 1; heapStart(H); for (const b of H.b) { b.quiet = 1; for (let i = 0; i < 300 && !b.done; i++) pieceStep(b, 1 / 60) } heapRest(H); continue } }
+    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = wallPieces(H); if (!H.pc) continue }
+    if (!H.b) { if (!H.old && d < 140) { heapStart(H); H.W ? wallPuff(H.o, [H.dx, H.dz], 1.6) : heapDust(H); bakeDirty(P.x, P.z) } else { H.old = 1; if (!H.W && (d > 150 || late)) continue; late = 1; heapStart(H); for (const b of H.b) { b.quiet = 1; for (let i = 0; i < 300 && !b.done; i++) pieceStep(b, 1 / 60) } heapRest(H); continue } }
     H.t = min(H.t + dt, .06); while (H.t >= 1 / 90) { H.t -= 1 / 90; for (const b of H.b) if (!b.done) pieceStep(b, 1 / 90) }
     if (H.b.every(b => b.done)) heapRest(H);
   }
@@ -169,7 +178,7 @@ function heapDust(H) {
 /* into the frame's batches (34-world-render) and the still shadows (32-bake) */
 function heapBatch(list, keep, o) {
   const by = new Map();
-  for (const H of HEAPS) { if (!keep(H.P)) continue; if (!H.m && !H.b) { list(MS['p_' + H.P.k], () => push(H.P.x, H.P.y, H.P.z, 1, H.P.q, 1, 1, 1, .4), o); continue }   /* (in the frame it breaks it still stands) */
+  for (const H of HEAPS) { if (!keep(H.P)) continue; if (!H.m && !H.b) { if (!H.W) list(MS['p_' + H.P.k], () => push(H.P.x, H.P.y, H.P.z, 1, H.P.q, 1, 1, 1, .4), o); continue }   /* (in the frame it breaks it still stands) */
     if (H.m) list(H.m, () => push(H.P.x, H.P.y, H.P.z, 1, [0, 0, 0, 1], 1, 1, 1, .4), o); else if (H.b) for (const b of H.b) { let a = by.get(b.k); if (!a) by.set(b.k, a = []); a.push(b) } }
   for (const [k, a] of by) list(k.g, () => { for (const b of a) push(b.p[0], b.p[1], b.p[2], 1, b.q, 1, 1, 1, .4) }, o);
 }

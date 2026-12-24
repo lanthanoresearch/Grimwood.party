@@ -10,14 +10,18 @@ function farmhouses(land) {
   if (!n && left > 1) turn(C[0]);
 }
 /* its floors, ceilings, lintels, sills and porch, for a ball of radius rad (the camera, a line of sight): 20-world sweep */
-function farmSweep(u, w, y, rad) {
+/* what is over and under the openings: lintels, sills (88h-walls holR) */
+function holeSweep(r, u, w, y, rad) {
+  for (const [a, b, c, d, y0, y1] of holR(r)) { if (y > y0 - rad * .5 && y < y1 + rad * .5 || y > HOUSE[r.t].h + .1) continue; const X = c - a, Z = d - b, q = clamp(((u - a) * X + (w - b) * Z) / (X * X + Z * Z)); if (hypot(u - a - X * q, w - b - Z * q) < rad + .1) return true }
+  return false;
+}
+function farmSweep(u, w, y, rad, r) {
   const H = FARMH; if (abs(u) > H.w + 1 || w < -H.l - 1 || w > H.porch + 1) return false;
   const in_ = abs(u) < H.w && abs(w) < H.l;
   if (in_ && y < H.fl + rad * .8) return true;
   if (in_ && farmCeil(u, w) && abs(y - H.h - .09) < rad + .05) return true;
   if (abs(u) < H.w + .15 && w > H.l && w < H.porch + .2 && abs(y - farmPorchY(w)) < rad + .05) return true;
-  for (const [a, b, c, d, y0, y1] of FARMH_HOLE) { if (y > y0 - rad * .5 && y < y1 + rad * .5 || y > H.h + .1) continue; const X = c - a, Z = d - b, q = clamp(((u - a) * X + (w - b) * Z) / (X * X + Z * Z)); if (hypot(u - a - X * q, w - b - Z * q) < rad + .1) return true }
-  return false;
+  return holeSweep(r, u, w, y, rad);
 }
 
 /* in a farmhouse, in its doors or on its porch: too low for the creature to stand up in */
@@ -84,9 +88,10 @@ function houseVia(e, T) {
   const r = [structAt(e.pos[0], e.pos[2]), structAt(T[0], T[2])].find(r => r && r.t == 'house'); if (!r) return null;
   const a = toLoc(r, e.pos[0], e.pos[2]), b = toLoc(r, T[0], T[2]), ra = farmRoom(...a), rb = farmRoom(...b); if (ra == rb) return null;
   if (e.pos[1] > r.h + 1.9) return null;   /* up on the roof: down first */
+  const ways = wallOf(r) && wallOf(r).way ? [...FARMH_WAY, ...wallOf(r).way.filter(q => !wayShut(r, q))] : FARMH_WAY;
   /* the shortest chain of openings (at most four of them) */
   const D = (p, q) => hypot(p[0] - q[0], p[1] - q[1]); let best = null, bd = 1e9;
-  const walk = (room, p, d, first, seen) => { if (d >= bd) return; if (room == rb) { const q = d + D(p, b); if (q < bd) { bd = q; best = first } return } for (const [x, xp, y, yp, half] of FARMH_WAY) for (const [f, fp, g, gp] of [[x, xp, y, yp], [y, yp, x, xp]]) if (f == room && !seen.includes(g)) walk(g, gp, d + (room == 'O' && r_far(p, fp) ? 6 : 0) + D(p, fp) + D(fp, gp), first || [fp, gp, half], seen + g) };
+  const walk = (room, p, d, first, seen) => { if (d >= bd) return; if (room == rb) { const q = d + D(p, b); if (q < bd) { bd = q; best = first } return } for (const [x, xp, y, yp, half] of ways) for (const [f, fp, g, gp] of [[x, xp, y, yp], [y, yp, x, xp]]) if (f == room && !seen.includes(g)) walk(g, gp, d + (room == 'O' && r_far(p, fp) ? 6 : 0) + D(p, fp) + D(fp, gp), first || [fp, gp, half], seen + g) };
   const r_far = (p, q) => segBox(p, q, FARMH.w, FARMH.l); walk(ra, a, 0, null, ra); if (!best) return null;
   const [fp, gp, half] = best, l = D(fp, gp), d = [(gp[0] - fp[0]) / l, (gp[1] - fp[1]) / l], q = [a[0] - fp[0], a[1] - fp[1]], al = q[0] * d[0] + q[1] * d[1], off = abs(q[0] * d[1] - q[1] * d[0]);
   const W = (p, on) => { const [x, z] = toW(r, ...p); if (on && e.ai) e.ai.wst = G.t; return [x, r.h + .16, z] };
