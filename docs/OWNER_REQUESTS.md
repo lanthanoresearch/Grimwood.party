@@ -699,6 +699,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **266.** "make sure hunters or whatever don't get extra life, don't get multiple lives or whatever, or start out with extra ammo. That's like an extra options in advanced options or whatever for any game. So like for any game, you can pick the number of lives everybody has, or just give them unlimited."
 
+**267.** "make sure that in building" / "What I meant to say was make sure that in buildings or whatever, the rain doesn't come through unless there's holes in the ceiling or whatever, and it comes through in the appropriate places and stuff like that."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
