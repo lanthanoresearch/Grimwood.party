@@ -25,7 +25,7 @@ function menuScene() {
   RS.T = null; G.phase = 'menu'; G.me = null; G.setup = null; G.humans = 0; G.winner = null;
   loadWorld('DUSK7');
   menuR = REGL.filter(r => r.t == 'lamp').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z))[0];
-  const c = mkHunter({id: 98, ap: ME.ap, name: ''});
+  const c = mkHunter({id: 98, ap: ME.ap, name: '', show: 1 /* drawn as from close by, wherever the camera stands (12-human) */});
   c.pos = menuAt(-1.0, 3.0); menuYaw0 = menuR.yaw + .12; c.yaw = c.look = menuYaw0;
   menuEquip(c, c.ap.st, true);
   const m = mkMonster({id: 99, pos: menuAt(-9, -16), yaw: menuR.yaw});
@@ -83,7 +83,7 @@ function swapTick(c, dt) {
 /* ---------- clothes change with a wipe: the new look is revealed from the head down ---------- */
 function menuWipe(oldAp) {
   const c = menuChar(); if (!c) return;
-  const g = {gib: 'wipe', rest: 1, rig: c.rig, ap: {...oldAp}, pos: c.pos, state: 'ok', mon: false, part: [-1, 2, .035, 0], cut: c.cut};
+  const g = {gib: 'wipe', rest: 1, show: 1, rig: c.rig, ap: {...oldAp}, pos: c.pos, state: 'ok', mon: false, part: [-1, 2, .035, 0], cut: c.cut};
   if (MENU.ghost) G.gibs = G.gibs.filter(x => x !== MENU.ghost);
   MENU.ghost = g; G.gibs.push(g);
   MENU.wipe = {t: 0};
@@ -214,7 +214,7 @@ function menuCam(dt) {
   if (!MENU.drag) MENU.spin = damp(MENU.spin, MENU.spinT, 2.5, dt);
   IN.spin = MENU.spin;
   const idle = MENU.mode == 'cust' ? .025 : .05;
-  c.yaw = menuYaw0 + MENU.spin + sin(T0 * .3) * idle;
+  c.yaw = menuYaw0 + MENU.spin + sin(T0 * .3) * idle; c.tt = MENU.spin;   // (turned round, not turning: 11-rig)
   const lookCam = MENU.mode == 'cust' && MENU.view == 'face';
   c.look = c.yaw + (lookCam ? -MENU.spin * .55 : .25 * sin(T0 * .23)); c.pitch = .03 * sin(T0 * .4) + (MENU.view == 'feet' ? -.25 : 0);
   /* camera on its own orbit around the person */

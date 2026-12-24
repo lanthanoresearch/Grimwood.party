@@ -62,21 +62,23 @@ function portProps(e, LU) {
     gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW); drawI(MS[p.m], 0, 1);
   }
 }
-/* a person with this look, standing at rest, turned by yaw (0 faces the camera) */
+/* a person with this look, standing at rest, facing +z. To be seen from another side the camera and the lights go round
+   them (portDraw's yaw): turned themselves, a step at a time with no time to follow, their hips, legs and arms were still
+   on the way round when the picture was made, twisted at the elbows and knees, and the clothes with them (owner message 246) */
 /* a look's key: a person's look, or a monster's ({mon: 1, sk: its skin}, for an AI monster's profile) */
 const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) : JSON.stringify(cleanAp(ap));
-function portPerson(ap, yaw) {
+function portPerson(ap) {
   const key = portKey(ap);
   let e = PORT.ent;
   if (!e || PORT.key != key) {
     if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
-    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: ''}); e.lt = null; e.tool = null; headGearOf(e); refreshHold(e) }
+    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); e.lt = null; e.tool = null; headGearOf(e); refreshHold(e) }
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
-  e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = yaw; e.pitch = -.04;
-  /* a few steps of the rig at rest, so the stance, the hands and the face settle (the first step places everything) */
-  const n = e.settled ? 2 : 24;
-  for (let i = 0; i < n; i++) e.rig.update(e, 1 / 30, () => 0);
+  e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = 0; e.pitch = -.04;
+  /* a few steps of the rig at rest, so the stance, the hands and the face settle (the first step places everything); then
+     they hold still: every side of them is a side of one figure, and turning them costs the drawing only */
+  if (!e.settled) for (let i = 0; i < 24; i++) { if (e.ap) e.fat = e.ap.b; e.rig.update(e, 1 / 30, () => 0) }
   e.settled = 1;
   return e;
 }
@@ -89,13 +91,13 @@ function portMonSize(e) {
   return e.msz = {h: clamp(y + .3, 1.6, 4.5), r: clamp(r + .3, .6, 2.5)};
 }
 /* the studio: a warm lamp front left, a cool rim behind right, a dim warm fill front right, a low bounce. up: how tall what
-   stands in it is (1: a person of 1.76 m); mon: a monster's size (0: no monster) */
-function portLight(cam, VP, up, mon = 0) {
+   stands in it is (1: a person of 1.76 m); mon: a monster's size (0: no monster); turn: goes round with the camera */
+function portLight(cam, VP, up, mon = 0, turn = v => v) {
   const LP = new Float32Array(32), LC = new Float32Array(24), LD = new Float32Array(32).fill(-2);
   const L = [[[-1.5, 2.2 * up + .3, 2.3], 9, [15, 8.2, 3.6]], [[1.6, 2.0, -1.6], 8, [3.2, 4.4, 7.5]], [[1.9, 1.0, 1.8], 8, [1.7, 1.25, .9]], [[0, -.4, 1.2], 4, [.5, .32, .2]]];
   /* a monster is bigger and the camera further back: the studio grows with it (same light on it as on a person) */
   const ls = mon || 1;
-  L.forEach(([p, r, c], i) => { LP.set([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls, r * ls], i * 4); LC.set(c.map(v => v * (mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
+  L.forEach(([p, r, c], i) => { LP.set([...turn([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls]), r * ls], i * 4); LC.set(c.map(v => v * (mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
   return {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.05, .055, .07], uAmD: [.03, .024, .02], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
     uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
 }
@@ -119,23 +121,23 @@ function portDraw(ap, o = {}) {
   if (!portReady()) return null;
   const fr = PORT_FRAME[o.frame] || PORT_FRAME.bust, dpr = min(2, o.dpr || devicePixelRatio || 1);
   const W = max(16, round(o.w * dpr)), Hh = max(16, round(o.h * dpr));
-  const e = portPerson(ap, o.yaw || 0), asp = W / Hh;
+  const e = portPerson(ap), asp = W / Hh, yw = -(o.yaw || 0), turn = v => [v[0] * cos(yw) + v[2] * sin(yw), v[1], v[2] * cos(yw) - v[0] * sin(yw)];
   let k = sizeOf(e) * HUMAN_H, ty = fr.y * k;
   if (e.mon) {
     /* a monster: the whole of it in the frame, as wide as it is (a tall narrow box backs the camera off) */
     const m = portMonSize(e), full = fr == PORT_FRAME.full, fit = full ? 1.02 * m.r / (fr.h * 1.2 * asp) : 0;
     k = max(m.h * (full ? 1.1 : 1), fit); ty = full ? .49 * m.h : fr.y * m.h;
   }
-  /* the camera, in front of the person (who faces +z at yaw 0), looking a little down */
+  /* the camera, in front of the person (who faces +z), looking a little down; yaw: how far they are turned in the picture (0: to the camera) */
   const hy = fr.h * 1.2, hx = hy * asp;
-  let cam = [0, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1], at = [0, ty, 0], half = hy * .42;
+  let cam = turn([0, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1]), at = [0, ty, 0], half = hy * .42;
   const cl = PORT_CLOSE[o.close];
   if (cl) {
     at = cl.at && e.rig.w && e.rig.w[cl.at] ? add(e.rig.w[cl.at], [cl.off || 0, 0, 0]) : [0, cl.y * k, 0];
-    cam = add(at, mul(norm([sin(cl.yaw), cl.tilt, cos(cl.yaw)]), 2)); half = cl.h / 2 * 1.02;
+    cam = add(at, turn(mul(norm([sin(cl.yaw), cl.tilt, cos(cl.yaw)]), 2))); half = cl.h / 2 * 1.02;
   }
   const view = M4.look(cam, at, [0, 1, 0]), proj = M4.persp(half * asp, half, .1, cl && cl.far ? 2 + cl.far : 30), VP = M4.mul(proj, view);
-  const LU = portLight(cam, VP, k / 1.76, e.mon ? max(1, k / HUMAN_H) : 0);
+  const LU = portLight(cam, VP, k / 1.76, e.mon ? max(1, k / HUMAN_H) : 0, turn);
   const F = portTarget(W, Hh);
   gl.bindFramebuffer(gl.FRAMEBUFFER, F.ms || F.read); gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

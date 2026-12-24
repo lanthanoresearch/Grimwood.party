@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zd', date: '2026-12-24', title: 'Dressed to be seen', items: [
+    'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
+    'The page with more games looks like the other pages now.'
+  ]},
   {id: '2026-12-24w', date: '2026-12-24', title: 'Just you and the woods', items: [
     'While you play, nothing about the game stands on your screen any more. Forgot what to do? Pause: it says what this night is about.',
     'The monster keeps all its tools, and a red arrow shows it where a hit came from.',

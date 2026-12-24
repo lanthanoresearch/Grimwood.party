@@ -158,6 +158,7 @@ const IRIS = [[.055, .028, .012], [.032, .016, .007], [.07, .05, .02], [.038, .0
 /* eye colour is not a choice: it follows from the rest of the look, darker eyes with darker skin */
 const irisOf = A => A.sk > 4 ? IRIS[1] : IRIS[(A.sk * 7 + A.hc * 3 + (A.c1 || 0)) % 6];
 
+const SHOWN_D = 2.5;   // metres: nearer than any distance below at which medium and high quality start to leave things out (low keeps its own savings)
 /* draws characters for one pass. P is PR.ch (lit) or PR.chD (depth only); LU are the lighting uniforms */
 function drawChars(P, vp, f, LU, cam, ents) {
   gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0, uHnd: 0, uHandT: handT(), uFaceT: faceT(), uFace: 0});
@@ -168,7 +169,10 @@ function drawChars(P, vp, f, LU, cam, ents) {
   for (const e of ents) try {
     if (f && !f(e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
-    const d = cam ? dist(e.pos, cam) : 0;
+    /* someone the picture is about (your person on the menu and the character screen, a portrait: e.show) is drawn as they
+       are from close by in the woods, however far back a long lens puts the camera: beyond a few metres the plain body,
+       the light clothes with their open seams, the plain hands and shoes were all that showed (owner message 246) */
+    const far = cam ? dist(e.pos, cam) : 0, d = e.show ? min(far, SHOWN_D) : far;
     /* only your own first-person view hides your head, and only once the camera is inside it */
     const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});

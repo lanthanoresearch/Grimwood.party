@@ -20,7 +20,7 @@ ok(fit[0][2] == 70 && fit[2][1] == 'Christopher W.', 'short names large, longer 
 
 /* 1 */
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx.subarray(HUM.lods[0][0],HUM.lods[0][0]+HUM.lods[0][1])})`);
-const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")]})');
+const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")],thumb:[thumbEnd("L"),thumbEnd("R")]})');
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /* the triangles of a mesh at the front of the chest (by where they are at rest) */
 const under = [-.093 - .051 - .02, -.093 + .051 + .02, 1.365 - .0165 - .02, 1.365 + .0165 + .02];   // the cloth right beneath the tag, and a little round it

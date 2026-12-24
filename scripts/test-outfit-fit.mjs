@@ -54,7 +54,7 @@ if (!kept) await g.E(POSES_JS);
 /* a look: its meshes and its cut body, built exactly as the game builds them; lod: which level of the body */
 await g.E(LOOK_JS);
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,T:COV_T,B:COV_B,F:HUMF,NECK:HUMNECK,SPLIT:HUMSPLIT,BN})`);
-const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")]})'), nv = HU.n, bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, nv * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset, nv * 44);
+const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")],thumb:[thumbEnd("L"),thumbEnd("R")]})'), nv = HU.n, bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, nv * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset, nv * 44);
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
 /* what the shader moves outward for hair and face coverings (charVS), and in for the tuck */
 function moved(L) {
