@@ -769,6 +769,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **301.** "make sure the places where you'd expect to be able to break through or fall through in the ceilings and stuff would actually work. And that you can fully destroy the houses, literally knock down every wall, and then have the whole thing fall down on itself. There should be structural destruction, just like there would be in reality. Make sure that the monster doesn't ever ragdoll and get hurt from a jump just from falling too far, but you have to jump into a tree. make sure that there is a huge amount of destruction. Pretty much monsters can, if they want, spend their time bashing a tree, and they can knock it over if they want. The tree should fall realistically. It should fall, anything under it gets killed, or at least highly, highly injured. If it falls, it doesn't glitch through trees, but it will fall and pretty much nicely interact with things. Make sure that people can cut down any tree they want if they have an axe, and make it where instead of being able to push down any tree near a riverbank or whatever, you have to cut it down, and that is the only way to do it."
 
+**302.** "buildings and stuff have to be realistic. Like, if you have a hole, that's an actual hole."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
